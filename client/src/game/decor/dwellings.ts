@@ -138,7 +138,7 @@ function villaDwelling([wide, deep, storeys, backJetty, door]: VillaHouse): Dwel
   const rises = Math.ceil(level / RISE_M);
   const [west, north] = [STAIR_FROM_M, deep - STAIR_WIDE_M];
   const east = west + (rises - 1) * TREAD_M;
-  const steps = Array.from({ length: rises - 1 }, (_, step): Solid => {
+  const steps = Array.from({ length: rises - 1 }, (_unused, step): Solid => {
     const [from, to] = [west + step * TREAD_M, west + (step + 1) * TREAD_M];
     return [from, north, to, deep, ((step + 1) * level) / rises];
   });
@@ -182,8 +182,8 @@ export const mintHome = (): string =>
 /** Every house's key: an Overlook range's, west or east, and its door's number from the sea landward, 1 to 9; and
  *  Underbough's, `villa-1` on. */
 export const HOME_KEYS: ReadonlySet<string> = new Set([
-  ...['west', 'east'].flatMap((side) => Array.from({ length: 9 }, (_, nth) => `${side}-${nth + 1}`)),
-  ...VILLAS.map((_, nth) => `villa-${nth + 1}`),
+  ...['west', 'east'].flatMap((side) => Array.from({ length: 9 }, (_unused, nth) => `${side}-${nth + 1}`)),
+  ...VILLAS.map((_unused, nth) => `villa-${nth + 1}`),
 ]);
 
 /** What a dwelling's room's name says: a home by its house's key and its own id, or a cabin by its owner's key; null

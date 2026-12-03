@@ -27,8 +27,8 @@ async function world() {
 
 /** Keeps a change to a home (its house's key and its own id) at the accounts as its room does, for an account whose
  *  character `holder` holds. */
-async function kept(database: Db, account: string, at: string, deal: 'buy' | 'sell' | 'own', more = {}) {
-  const [key = '', id = ''] = at.split('/');
+async function kept(database: Db, account: string, where: string, deal: 'buy' | 'sell' | 'own', more = {}) {
+  const [key = '', id = ''] = where.split('/');
   const holder = `home:${account}`;
   await database
     .prepare(
@@ -62,16 +62,20 @@ const id = (name: string) =>
 
 test('anyone may buy any house, each owner their own home behind its door; one home an account, in either town', async () => {
   const { database, ids } = await world();
-  const [ada = '', ben = '', cy = ''] = [ids['Ada'], ids['Ben'], ids['Cal']];
+  const [ada = '', ben = '', cal = ''] = [ids['Ada'], ids['Ben'], ids['Cal']];
   assert.equal(await kept(database, ada, `west-1/${id('ada')}`, 'buy'), 'kept');
   assert.equal(await kept(database, ben, `west-1/${id('ben')}`, 'buy'), 'kept', 'the same house, his own home in it');
-  assert.equal(await kept(database, cy, `west-1/${id('ada')}`, 'buy'), 'refused', "another's home");
+  assert.equal(await kept(database, cal, `west-1/${id('ada')}`, 'buy'), 'refused', "another's home");
   assert.equal(await kept(database, ada, `west-2/${id('ada2')}`, 'buy'), 'refused', 'one home an account');
   assert.equal(await kept(database, ada, `villa-5/${id('ada3')}`, 'buy'), 'refused', 'in either town');
-  assert.equal(await kept(database, cy, `north-1/${id('cy')}`, 'buy'), 'refused', 'no such house');
-  assert.equal(await kept(database, cy, `villa-32/${id('cy')}`, 'buy'), 'refused', 'no such house in Underbough');
-  const elsewhere = { space: `home-west-6-${id('cy')}` };
-  assert.equal(await kept(database, cy, `west-5/${id('cy')}`, 'buy', elsewhere), 'refused', "its room another house's");
+  assert.equal(await kept(database, cal, `north-1/${id('cal')}`, 'buy'), 'refused', 'no such house');
+  assert.equal(await kept(database, cal, `villa-32/${id('cal')}`, 'buy'), 'refused', 'no such house in Underbough');
+  const elsewhere = { space: `home-west-6-${id('cal')}` };
+  assert.equal(
+    await kept(database, cal, `west-5/${id('cal')}`, 'buy', elsewhere),
+    'refused',
+    "its room another house's",
+  );
   assert.equal(await homeOf(database, id('ada2')), null);
   const home = await homeOf(database, id('ada'));
   const owned = { key: 'west-1', id: id('ada'), account: ada, owner: 'Ada', entry: 'private', paid: 12_000 };
@@ -79,8 +83,8 @@ test('anyone may buy any house, each owner their own home behind its door; one h
   const saved = await database.prepare('SELECT body FROM vaults WHERE account_id = ?1').bind(ada).first();
   assert.equal(saved?.['body'], '{"aurem":5}');
   const [one, two] = await Promise.all([
-    kept(database, cy, `east-4/${id('cy1')}`, 'buy'),
-    kept(database, cy, `villa-4/${id('cy2')}`, 'buy'),
+    kept(database, cal, `east-4/${id('cy1')}`, 'buy'),
+    kept(database, cal, `villa-4/${id('cy2')}`, 'buy'),
   ]);
   assert.deepEqual([one, two].sort(), ['kept', 'refused'], 'two buys at once: one home');
 });
@@ -105,30 +109,30 @@ test('only its owner sets who comes in or sells a home, a change kept for a hold
 
 test("a house's door names the reader's own home and the homes behind it whose owners let them in", async () => {
   const { database, ids, ask, tokens } = await world();
-  const [ada = '', ben = '', cy = ''] = [ids['Ada'], ids['Ben'], ids['Cal']];
-  for (const [account, at] of [
+  const [ada = '', ben = '', cal = ''] = [ids['Ada'], ids['Ben'], ids['Cal']];
+  for (const [account, where] of [
     [ada, `villa-3/${id('ada')}`],
     [ben, `villa-3/${id('ben')}`],
-    [cy, `west-2/${id('cy')}`],
+    [cal, `west-2/${id('cal')}`],
   ] as const)
-    assert.equal(await kept(database, account, at, 'buy'), 'kept');
+    assert.equal(await kept(database, account, where, 'buy'), 'kept');
   const door = async (key: string, name: string) =>
     (await ask('GET', `/v1/homes/${key}`, undefined, tokens[name])).body;
   const ben3 = { key: 'villa-3', id: id('ben') };
   assert.deepEqual(await door('villa-3', 'Ben'), { own: ben3, homes: [] }, "his own, and Ada's shut");
-  assert.deepEqual(await door('villa-3', 'Cal'), { own: { key: 'west-2', id: id('cy') }, homes: [] });
+  assert.deepEqual(await door('villa-3', 'Cal'), { own: { key: 'west-2', id: id('cal') }, homes: [] });
   await database.prepare("UPDATE homes SET entry = 'open' WHERE account_id = ?1").bind(ada).run();
   const ada3 = { key: 'villa-3', id: id('ada') };
   assert.deepEqual(await door('villa-3', 'Ada'), { own: ada3, homes: [] }, 'her own not among those she visits');
   assert.deepEqual(await door('villa-3', 'Ben'), { own: ben3, homes: [{ id: id('ada'), owner: 'Ada' }] });
   await database.prepare("UPDATE homes SET entry = 'company' WHERE account_id = ?1").bind(ben).run();
-  await database.prepare("INSERT INTO companies (id, leader_id, created_at) VALUES ('crew', ?1, 0)").bind(cy).run();
+  await database.prepare("INSERT INTO companies (id, leader_id, created_at) VALUES ('crew', ?1, 0)").bind(cal).run();
   const join = database.prepare(
     "INSERT INTO company_members (account_id, company_id, joined_at) VALUES (?1, 'crew', 0)",
   );
-  await join.bind(cy).run();
-  const seenByCy = [{ id: id('ada'), owner: 'Ada' }];
-  assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCy, 'not of his company yet');
+  await join.bind(cal).run();
+  const seenByCal = [{ id: id('ada'), owner: 'Ada' }];
+  assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCal, 'not of his company yet');
   await join.bind(ben).run();
   const both = [
     { id: id('ada'), owner: 'Ada' },
@@ -136,7 +140,7 @@ test("a house's door names the reader's own home and the homes behind it whose o
   ];
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], both, 'of his company');
   await database.prepare("UPDATE homes SET entry = 'guild' WHERE account_id = ?1").bind(ben).run();
-  assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCy, 'not of his guild');
+  assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCal, 'not of his guild');
   await database
     .prepare("INSERT INTO guilds (id, name, name_key, tag, tag_key, created_at) VALUES ('g', 'G', 'g', 'G', 'g', 0)")
     .run();
@@ -144,7 +148,7 @@ test("a house's door names the reader's own home and the homes behind it whose o
     "INSERT INTO guild_members (account_id, guild_id, rank, joined_at) VALUES (?1, 'g', 0, 0)",
   );
   await enlist.bind(ben).run();
-  await enlist.bind(cy).run();
+  await enlist.bind(cal).run();
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], both, 'of his guild');
   assert.equal((await ask('GET', '/v1/homes/villa-32', undefined, tokens['Cal'])).status, 404, 'no such house');
   assert.equal((await ask('GET', '/v1/homes/villa-3')).status, 401, 'signed in only');

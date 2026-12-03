@@ -128,11 +128,11 @@ export function homeDoorPage(context: Pick<MenuContext, 'ui' | 'sizes'>): Node {
     ...(own?.key === door.key ? [{ id: own.id, name: 'your home', words: 'Enter your home' }] : []),
     ...homes.map((home) => ({ id: home.id, name: homeName(home.owner), words: `Enter ${homeName(home.owner)}` })),
   ];
-  const go = (home: string, buying: boolean, name: string) => {
+  const goIn = (home: string, buying: boolean, name: string) => {
     openGearWindow({ view: 'door', toggle: true });
     enter(door, home, buying, name);
   };
-  for (const way of ways) if (ui.clicked(DOOR_IDS.home(way.id))) go(way.id, false, way.name);
+  for (const way of ways) if (ui.clicked(DOOR_IDS.home(way.id))) goIn(way.id, false, way.name);
   const now = Date.now();
   const pressed = armed?.key === door.key && armed.until > now;
   if (!own && ui.clicked(DOOR_IDS.buy)) {

@@ -16,7 +16,9 @@ const rules = await startMovementRules(
 );
 
 /** Every villa house's room by its key. */
-const VILLAS = VILLA_HOUSES.map((_, nth) => [`villa-${nth + 1}`, dwellingIn('home', `villa-${nth + 1}`)] as const);
+const VILLAS = VILLA_HOUSES.map(
+  (_unused, nth) => [`villa-${nth + 1}`, dwellingIn('home', `villa-${nth + 1}`)] as const,
+);
 /** The whole of a dwelling's floors, the ground's and any storey's over it. */
 const reach = ({ space }: typeof HOME) => {
   const [west, north, east, south] = space.floor;
