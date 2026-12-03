@@ -58,7 +58,8 @@ pub struct Building {
 }
 
 /// Ground a building may stand on: the middle of its front, the unit heading from it toward what it fronts, its
-/// width and depth, how far its front stands from that edge, what it fronts, and its anchor.
+/// width and depth, how far its front stands from that edge, what it fronts, its anchor, and whether it stands in a
+/// row (its ground then only its walls' width, so its neighbours' walls stand against its own).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Lot {
     pub front: [f64; 2],
@@ -68,6 +69,7 @@ pub struct Lot {
     pub gap: f64,
     pub fronts: Front,
     pub anchor: Anchor,
+    pub abut: bool,
 }
 
 impl Lot {
@@ -107,7 +109,7 @@ pub fn placed(origin: [f64; 2], yaw: f64, local: [f64; 2]) -> [f64; 2] {
 
 /// The plan of a kind in a look that fits a width and a depth: the largest size that fits, a variant drawn; its model
 /// id, its box's width and depth, and how far its door stands behind its box's front.
-fn plan_for(
+pub(crate) fn plan_for(
     look: crate::looks::Look,
     kind: Kind,
     width: f64,
@@ -135,6 +137,21 @@ fn plan_for(
     Some((id, size_of(id), plan.doors[0].sill[2] - plan.min[2]))
 }
 
+/// How far a plan's walls stand in from either side of its box, metres: its wings' least (a ledge's left out). The
+/// library's plans stand as far in on both sides.
+#[must_use]
+pub fn side_inset(plan: u32) -> f64 {
+    let plan = &plans_library().plans[&plan];
+    let cells = plan.plan.iter().filter(|wing| !wing.platform).flat_map(|wing| &wing.rects).map(|rect| rect[0]).min();
+    f64::from(cells.unwrap_or(0)) * CELL_M
+}
+
+/// Whether a plan stands two storeys or more: its highest wing's eaves over two storeys.
+pub(crate) fn storeyed(plan: u32) -> bool {
+    let plan = &plans_library().plans[&plan];
+    plan.plan.iter().any(|wing| !wing.platform && wing.eaves >= 2.0 * crate::plans::STOREY_M)
+}
+
 /// What a town has stood so far, and the ground it has taken.
 pub(crate) struct Works<'a, L: Land> {
     pub site: &'a Site,
@@ -144,6 +161,9 @@ pub(crate) struct Works<'a, L: Land> {
     pub stands: Vec<Stand>,
     pub props: Vec<Prop>,
     pub squares: Vec<Square>,
+    /// The plots left unbuilt, each its four corners.
+    pub gardens: Vec<[[f64; 2]; 4]>,
+    pub terraces: Vec<Vec<usize>>,
     taken: Vec<[[f64; 2]; 4]>,
     buckets: Buckets,
     /// The widest way's half width, metres.
@@ -160,6 +180,8 @@ impl<'a, L: Land> Works<'a, L> {
             stands: Vec::new(),
             props: Vec::new(),
             squares: Vec::new(),
+            gardens: Vec::new(),
+            terraces: Vec::new(),
             taken: Vec::new(),
             buckets: Buckets::default(),
             widest: ways.list.iter().map(|way| way.width).fold(0.0, f64::max) / 2.0,
@@ -169,6 +191,12 @@ impl<'a, L: Land> Works<'a, L> {
     /// Whether ground is free: within the reach, off what the town keeps off (and its heart, for a town's or a
     /// hamlet's buildings, where `heart` holds), dry, `off` metres past every way's edge, and on nothing taken.
     pub fn free(&self, ring: &[[f64; 2]; 4], off: f64, heart: bool) -> bool {
+        self.clear(ring, ring, off, heart)
+    }
+
+    /// Whether ground is free as `free` asks, but only `claimed` within it kept off what is taken: a row's building
+    /// keeps its box off the ways, water and kept ground, and only its walls off its neighbours'.
+    fn clear(&self, ring: &[[f64; 2]; 4], claimed: &[[f64; 2]; 4], off: f64, heart: bool) -> bool {
         let site = self.site;
         let gathered = matches!(site.kind, Settlement::Town | Settlement::Hamlet);
         let kept: Vec<[[f64; 2]; 4]> = site
@@ -180,7 +208,7 @@ impl<'a, L: Land> Works<'a, L> {
         if !ring.iter().all(|&corner| site.inside(corner, 0.0)) || kept.iter().any(|area| overlap(area, ring)) {
             return false;
         }
-        if self.taken(ring) {
+        if self.taken(claimed) {
             return false;
         }
         let (low, high) = bounds(ring);
@@ -224,8 +252,11 @@ impl<'a, L: Land> Works<'a, L> {
         let slack = (lot.depth - deep) / 2.0;
         let back = slack.min((farthest - lot.gap - recess).max(0.0));
         let middle = along(lot.front, lot.facing, -(back + deep / 2.0));
-        let ring = corners(middle, lot.facing, wide / 2.0, deep / 2.0);
-        if !self.free(&ring, 0.2, true) {
+        // a hair inside its walls, so two that meet do not overlap
+        let half = if lot.abut { wide / 2.0 - side_inset(plan) - 0.01 } else { wide / 2.0 };
+        let ring = corners(middle, lot.facing, half, deep / 2.0);
+        let whole = corners(middle, lot.facing, wide / 2.0, deep / 2.0);
+        if !self.clear(&whole, &ring, 0.2, true) {
             return None;
         }
         let walls = corners(middle, lot.facing, wide / 2.0 - CELL_M, deep / 2.0 - CELL_M);
@@ -243,7 +274,7 @@ impl<'a, L: Land> Works<'a, L> {
             kind: kind.key(),
             at: [hundredth(middle[0]), hundredth(middle[1]), floor],
             yaw,
-            corners: ring.map(|corner| corner.map(hundredth)),
+            corners: whole.map(|corner| corner.map(hundredth)),
             door: [hundredth(door[0]), hundredth(door[1]), floor],
             front: lot.fronts,
             district: lot.anchor.district,

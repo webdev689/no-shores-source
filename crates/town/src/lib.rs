@@ -18,6 +18,7 @@ pub mod plan_library;
 pub mod plans;
 pub mod plots;
 pub mod props;
+pub mod rows;
 pub mod site;
 pub mod standing;
 pub mod streets;

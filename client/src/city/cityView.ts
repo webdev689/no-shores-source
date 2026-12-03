@@ -373,9 +373,10 @@ export class CityView implements CityDrawer {
     return drew;
   }
 
-  /** Whether a world point lies on the city's pads, quays or any of its solids: ground nature keeps off. */
-  cleared(x: number, y: number): boolean {
-    return this.drawn?.data.cleared(x, y) ?? false;
+  /** Whether a world point lies on the city's pads, quays or any of its solids, or within `reach` of them: ground
+   *  nature keeps off. */
+  cleared(x: number, y: number, reach = 0): boolean {
+    return this.drawn?.data.cleared(x, y, reach) ?? false;
   }
 
   /** Works out, once a frame, what the frame draws and casts, and writes the view's terms. */

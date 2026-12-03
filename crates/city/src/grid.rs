@@ -5,10 +5,12 @@ use serde::Serialize;
 
 /// A cell's side, metres: the city's survey lattice and the page's drawing index.
 pub const CELL_M: f64 = 102.4;
-/// The city wall's distance from the landmark, metres: half DFO's Imperial City, whose wall stands 6.9 km out.
-pub const RADIUS_M: f64 = 3456.0;
+/// The city wall's farthest from the landmark, metres: a short way past where its town's outskirts thin out, so the
+/// wall hugs the city (its houses holding the count the owner asked for), where half DFO's Imperial City's 6.9 km
+/// stood some 2 km past its houses.
+pub const RADIUS_M: f64 = 2800.0;
 /// Cells each way from the middle one: the radius and a spare cell.
-pub const REACH_CELLS: usize = 35;
+pub const REACH_CELLS: usize = 28;
 /// Cells along each side of the grid.
 pub const SIDE_CELLS: usize = 2 * REACH_CELLS + 1;
 
@@ -74,6 +76,11 @@ mod tests {
         let grid = Grid::round([1_000_000.0, 2_000_000.0]);
         assert_eq!(grid.centre(REACH_CELLS, REACH_CELLS), [1_000_000.0, 2_000_000.0]);
         assert_eq!(grid.cell_of(1_000_000.0, 2_000_000.0), Some((REACH_CELLS, REACH_CELLS)));
+    }
+
+    #[test]
+    fn a_port_city_s_middle_stands_near_enough_the_coast_for_its_wall_to_meet_the_shore() {
+        const { assert!(land::sites::CITY_REACH_M + 200.0 <= RADIUS_M) };
     }
 
     #[test]

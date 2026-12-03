@@ -40,8 +40,11 @@ pub const STREET_EVERY_M: f64 = 22.0;
 const EDGE_INSET_M: f64 = 0.8;
 /// How far a post keeps clear of a solid's footprint, metres.
 pub const CLEAR_M: f64 = 0.5;
-/// How far a lamp keeps from a building's walls and its door, from a prop, and from the plaza, metres.
+/// How far a lamp keeps from a building's walls and its door, from a prop, and from the plaza, metres. A building's
+/// walls stand a cell in from its box at least (its eaves' open ground), so a row standing a metre back from a way's
+/// edge leaves a lamp room at it.
 pub const BUILDING_CLEAR_M: f64 = 2.0;
+pub const BOX_OPEN_M: f64 = town::plans::CELL_M;
 pub const PROP_CLEAR_M: f64 = 0.6;
 pub const PLAZA_CLEAR_M: f64 = 12.0;
 /// Lanterns along the quay, and down each edge of a pier, metres apart.
@@ -113,7 +116,7 @@ pub fn lights(lit: &Lit) -> Vec<Light> {
             let building = &lit.buildings[number];
             let door = [building.door[0] - place[0], building.door[1] - place[1]];
             door[0] * door[0] + door[1] * door[1] < BUILDING_CLEAR_M * BUILDING_CLEAR_M
-                || off_ring(&building.corners, place) < BUILDING_CLEAR_M
+                || off_ring(&building.corners, place) + BOX_OPEN_M < BUILDING_CLEAR_M
         });
         let (low, high) = near(PROP_CLEAR_M);
         let by_prop = props.near(low, high).into_iter().any(|number| {

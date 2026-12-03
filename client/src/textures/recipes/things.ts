@@ -51,7 +51,7 @@ const ROOFS: Readonly<Record<number, readonly (readonly [RoofKind, string])[]>> 
   ],
   // the town's own buildings (crates/town)
   1069: [
-    ['slate', 'slate'],
+    ['slate', 'slateGrey'],
     ['tiles', 'roofTile'],
     ['shingles', 'shingle'],
     ['straw', 'thatch'],

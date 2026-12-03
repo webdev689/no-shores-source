@@ -44,6 +44,7 @@ const PALETTE_RUNS: Readonly<Record<string, readonly PaletteRun[]>> = {
   mortar: [[org, 8, 11], [gry, 13, 15, 0.2]],
   rockGrey: [[gry, 6, 13], [lav, 11, 14]],
   slate: [[lav, 7, 15], DARK],
+  slateGrey: [[lav, 3, 11], [gry, 4, 11]],
   cobbleBrown: [[snd, 9, 15], [pch, 12, 15, 0.3], [gry, 6, 13, 0.12]],
   plaster: [[snd, 1, 12], [pch, 1, 6, 0.15]],
   plasterWhite: [[gry, 0, 9], [lav, 0, 6]],

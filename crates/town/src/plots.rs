@@ -12,6 +12,8 @@ use crate::{Draws, hundredth};
 /// A plot's width along its way and depth back from it, metres (World 2.0's Breton towns').
 const WIDTH_M: [f64; 2] = [8.0, 14.0];
 const DEPTH_M: [f64; 2] = [10.0, 18.0];
+/// How far apart along its way a way's plots are sampled, metres.
+pub(crate) const SAMPLE_M: f64 = (WIDTH_M[0] + WIDTH_M[1]) / 2.0 + 2.0;
 /// How far a plot's front stands back from its way's edge, metres.
 pub(crate) const SETBACK_M: f64 = 1.0;
 /// How far a plot keeps from another, each grown by this, metres.
@@ -112,7 +114,7 @@ pub fn plots(site: &Site, land: &impl Land, ways: &Ways, district_at: impl Fn([f
     let mut grown: Vec<[[f64; 2]; 4]> = Vec::new();
     let mut taken = Buckets::default();
     for (number, way) in ways.list.iter().enumerate() {
-        let samples = crate::ways::resampled(&way.points, (WIDTH_M[0] + WIDTH_M[1]) / 2.0 + 2.0);
+        let samples = crate::ways::resampled(&way.points, SAMPLE_M);
         for (sample, (at, heading)) in samples.into_iter().enumerate() {
             for side in [1_i8, -1] {
                 let mut draws = Draws::new(land::exact::hash32(&[

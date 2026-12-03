@@ -22,6 +22,6 @@ stone terraces, the owner chose:
 - **Inside the city wall**, the ground is a town's: paved stone in the middle and along the roads, packed earth in the
   yards and lanes, and grass only in gardens.
 
-Links: [[Cities]], [[Towns]].
+Links: [[Cities]], [[Towns]], [[World 2.0's Towns as Claude Builds Them]].
 
 Replaced by [[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]].

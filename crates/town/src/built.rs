@@ -10,6 +10,7 @@ use crate::Draws;
 use crate::districts::{District, Use};
 use crate::kinds::{Kind, Trade};
 use crate::plots::{Plot, SETBACK_M, corners};
+use crate::rows::dense_reach;
 use crate::site::{Land, Settlement};
 use crate::standing::{Anchor, Front, Lot, Works, along, hypot};
 use crate::ways::WayKind;
@@ -24,6 +25,10 @@ const WAREHOUSES: usize = 3;
 const HARBOUR_NEAR_M: f64 = 60.0;
 /// How much of the town's built share thins away by its reach.
 const THIN: f64 = 0.7;
+/// How much a city's built share thins from its dense middle's edge to its farthest reach.
+const CITY_THIN: f64 = 0.2;
+/// The share of a city's plots built just past its dense middle.
+const CITY_OUTSKIRTS: f64 = 0.75;
 
 /// A run of plots along one side of a way: its middle, its bounds (least and most corner) and its buildings.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -45,6 +50,7 @@ fn lot_of(plot: &Plot) -> Lot {
         gap: SETBACK_M,
         fronts: Front::Way(plot.way),
         anchor: Anchor { district: plot.district, way: plot.way, sample: plot.sample, side: plot.side },
+        abut: false,
     }
 }
 
@@ -75,8 +81,9 @@ enum Fate {
 }
 
 impl<L: Land> Works<'_, L> {
-    /// Builds a town's or a hamlet's plots; its quarters.
-    pub fn fill(&mut self, plots: &[Plot]) -> Vec<Quarter> {
+    /// Builds a town's or a hamlet's plots, a city's dense middle in rows first; its quarters. `district_at` names
+    /// the district a row's building stands in.
+    pub fn fill(&mut self, plots: &[Plot], district_at: &impl Fn([f64; 2]) -> District) -> Vec<Quarter> {
         let site = self.site;
         let heart = crate::yards::middle(&site.heart.corners());
         let mut fates = vec![Fate::Open; plots.len()];
@@ -108,6 +115,8 @@ impl<L: Land> Works<'_, L> {
                 self.serve(plots, &mut fates, Kind::Warehouse, &by_harbour, &mut draws);
             }
         }
+        self.terraces = if site.kind == Settlement::Town { self.rows(heart, district_at) } else { Vec::new() };
+        let rows: Vec<usize> = self.terraces.iter().flatten().copied().collect();
         for (number, plot) in plots.iter().enumerate() {
             if fates[number] != Fate::Open {
                 continue;
@@ -117,7 +126,7 @@ impl<L: Land> Works<'_, L> {
                 continue;
             }
             let mut draws = Draws::new(land::exact::hash32(&[i64::from(site.seed), 32, number as i64]));
-            if !draws.chance(self.density(plot)) {
+            if !draws.chance(self.density(plot, heart)) {
                 fates[number] = Fate::Garden;
                 continue;
             }
@@ -144,21 +153,35 @@ impl<L: Land> Works<'_, L> {
                 }
             };
         }
-        self.quarters(plots, &fates)
+        self.gardens =
+            plots.iter().zip(&fates).filter(|(_, fate)| **fate == Fate::Garden).map(|(plot, _)| plot.corners).collect();
+        self.quarters(plots, &fates, &rows)
     }
 
-    /// The share of plots built about a plot: the town's at its heart, thinning toward its reach, half as fast along
-    /// the roads in and by the harbour.
-    fn density(&self, plot: &Plot) -> f64 {
+    /// The share of plots built about a plot: every one in a city's dense middle; past it the town's, thinning
+    /// toward its reach (a city's farthest), half as fast along the roads in and by the harbour.
+    fn density(&self, plot: &Plot, heart: [f64; 2]) -> f64 {
         let site = self.site;
         let at = middle_of(plot);
+        if distance(at, heart) <= dense_reach(site) {
+            return 1.0;
+        }
         let offset = [at[0] - site.centre[0], at[1] - site.centre[1]];
-        let mut out = (hypot(offset[0], offset[1]) / site.reach.toward(offset)).min(1.0);
+        let mut out = if site.kind == Settlement::Town {
+            // a city thins from its dense middle's edge out to its farthest reach, so its shore stands as close
+            let dense = dense_reach(site);
+            ((distance(at, heart) - dense) / (site.reach.most() - dense).max(1.0)).clamp(0.0, 1.0)
+        } else {
+            (hypot(offset[0], offset[1]) / site.reach.toward(offset)).min(1.0)
+        };
         // a town's roads in, or a hamlet's ways in (its only streets)
         let kind = self.ways.list[plot.way].kind;
         let by_road = kind == WayKind::Road || (site.kind == Settlement::Hamlet && kind == WayKind::Street);
         if by_road || site.harbour.is_some_and(|harbour| distance(at, harbour) < HARBOUR_NEAR_M) {
             out /= 2.0;
+        }
+        if site.kind == Settlement::Town {
+            return site.built * (CITY_OUTSKIRTS - CITY_THIN * out);
         }
         site.built * (1.0 - THIN * out)
     }
@@ -208,8 +231,12 @@ impl<L: Land> Works<'_, L> {
     }
 
     /// Each way-side's runs of plots (and each square's ring of shops) as quarters, with the buildings on them.
-    fn quarters(&self, plots: &[Plot], fates: &[Fate]) -> Vec<Quarter> {
+    fn quarters(&self, plots: &[Plot], fates: &[Fate], rows: &[usize]) -> Vec<Quarter> {
         let mut places: Vec<Place> = Vec::new();
+        for &number in rows {
+            let Anchor { way, side, sample, .. } = self.buildings[number].anchor;
+            places.push(((way, side, sample), self.buildings[number].corners.to_vec(), Some(number)));
+        }
         for (plot, fate) in plots.iter().zip(fates) {
             let key = (plot.way, plot.side, plot.sample);
             match *fate {

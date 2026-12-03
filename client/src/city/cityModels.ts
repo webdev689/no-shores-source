@@ -57,7 +57,7 @@ export function pieceNumbers(indices: ArrayLike<number>, positions: ArrayLike<nu
  *  its footing, `footings.ts`; `footing:` its footing alone, the building fallen), or the Prop Forge for a prop or a
  *  building row that names one. */
 export type ModelKey =
-  `${'building' | 'open'}:${number}${'' | ':footed'}${'' | ':snowed'}` | `prop:${number}` | `footing:${number}`;
+  `${'building' | 'open' | 'row'}:${number}${'' | ':footed'}${'' | ':snowed'}` | `prop:${number}` | `footing:${number}`;
 
 /** A placed id's model: a building's, its roof snowed (`snowedArchive`) where `snowed`, or a prop's. */
 export function modelKeyOf(
@@ -65,10 +65,10 @@ export function modelKeyOf(
   id: number,
   placedAs: 'building' | 'prop',
   open = false,
-  { snowed = false } = {},
+  { snowed = false, row = false } = {},
 ): ModelKey {
   if (placedAs !== 'building' || !tables.buildings[id]) return `prop:${id}`;
-  return `${open ? 'open' : 'building'}:${id}${snowed ? ':snowed' : ''}`;
+  return `${open ? 'open' : row ? 'row' : 'building'}:${id}${snowed ? ':snowed' : ''}`;
 }
 
 /** A building's model standing on its footing (`footings.ts`). */
@@ -85,7 +85,7 @@ export function forgedModel(
   // a fallen building's footing: walls hung under nothing (`footings.ts`)
   if (kind === 'footing')
     return { positions: EMPTY, normals: EMPTY, uvs: EMPTY, indices: new Uint32Array(), parts: [], doors: [] };
-  const model = buildingModel(tables.buildings, Number(id), { open: kind === 'open', frameOf });
+  const model = buildingModel(tables.buildings, Number(id), { open: kind === 'open', blind: kind === 'row', frameOf });
   // snowed: each set that snows takes its twin, as on ground past any snow line
   if (!model || !key.endsWith(':snowed')) return model;
   return {

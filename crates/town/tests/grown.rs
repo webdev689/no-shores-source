@@ -343,10 +343,11 @@ fn the_ground_is_sampled_within_a_budget() {
     let town = grow(&site(11), &Counting { heights: &heights, wets: &wets }, district);
     // The cost grid reads each of its 71 x 71 cells once (5,041 reads of each); each street step reads five heights
     // and one wetness, each plot kept or nearly kept reads its ground every 2 m (about 60 wetnesses); each building
-    // reads the ground under it every 2 m twice (its wetness, its footing) and each prop its own. About 8,500 heights
-    // and 9,200 wetnesses today: past 10,500 and 11,500 something reads the ground in a loop it should not.
-    assert!(heights.get() < 10_500, "{} height samples for {} ways", heights.get(), town.ways.len());
-    assert!(wets.get() < 11_500, "{} wet samples for {} plots", wets.get(), town.plots.len());
+    // reads the ground under it every 2 m twice (its wetness, its footing) and each prop its own, and its dense
+    // middle's rows and its outskirts built close out to its reach more. About 13,000 heights and 12,300 wetnesses
+    // today: past 15,000 and 14,000 something reads the ground in a loop it should not.
+    assert!(heights.get() < 15_000, "{} height samples for {} ways", heights.get(), town.ways.len());
+    assert!(wets.get() < 14_000, "{} wet samples for {} plots", wets.get(), town.plots.len());
 }
 
 #[test]

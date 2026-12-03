@@ -9,7 +9,7 @@ use crate::districts::District;
 use crate::hundredth;
 use crate::kinds::{Kind, Trade};
 use crate::plots::{corners, inside, lattice};
-use crate::props::{FENCES, GRAVES, STALLS, WELLS};
+use crate::props::{FENCES, GRAVES, MARKET_WELL, STALLS, WELLS};
 use crate::site::Land;
 use crate::standing::{Anchor, Front, Lot, Works, along, hypot, yaw_of};
 
@@ -89,7 +89,9 @@ impl<L: Land> Works<'_, L> {
             return None;
         }
         let number = self.square(SquareKind::Market, ring, level);
-        self.well(&[centre], yaw_of(facing));
+        if !self.prop(MARKET_WELL, centre, yaw_of(facing), true) {
+            self.well(&[centre], yaw_of(facing));
+        }
         let across = [-facing[1], facing[0]];
         for side in [1.0, -1.0] {
             let row = along(centre, across, side * (wide / 2.0 - STALL_IN_M));
@@ -127,6 +129,7 @@ impl<L: Land> Works<'_, L> {
                     gap: RING_GAP_M,
                     fronts: Front::Square(number),
                     anchor: Anchor { district, way, sample, side: 0 },
+                    abut: false,
                 };
                 let trade = Trade::ALL[(draws.draw() * Trade::ALL.len() as f64) as usize % Trade::ALL.len()];
                 self.stand(&lot, Kind::Shop(trade), draws);

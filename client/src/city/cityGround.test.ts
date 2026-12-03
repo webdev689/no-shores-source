@@ -566,3 +566,28 @@ test("a lit city's drawing holds its lights at night: posts by instance, glowing
   const districtOf = (column: number, row: number) => lit.cells[(row * lit.side + column) * 4 + 3];
   assert.deepEqual([districtOf(2, 1), districtOf(3, 1), districtOf(1, 2)], [6, 7, 1]);
 });
+
+test("in a city's dense middle the wild grows only in its gardens, a crown wholly inside one; past it, anywhere", () => {
+  const plan = madePlan();
+  // a ring 200 m out round the middle, and a garden 20 m square north-west of it
+  const rays = Array.from({ length: 16 }, (_unused, k) => {
+    const turn = (k / 16) * 2 * Math.PI;
+    return { direction: [Math.sin(turn), -Math.cos(turn)] as const, reach: 200 };
+  });
+  const [east, south] = [plan.centre[0] - 150, plan.centre[1] + 100];
+  const garden = [
+    [east, south],
+    [east, south + 20],
+    [east + 20, south + 20],
+    [east + 20, south],
+  ] as const;
+  // the dense middle reaches 190 m: the garden stands in it
+  const cleared = clearedGround({ ...plan, footprint: { centre: plan.centre, rays }, gardens: [garden], dense: 190 });
+  assert.ok(cleared(plan.centre[0] + 150, plan.centre[1] - 50), 'a yard in the dense middle');
+  assert.ok(!cleared(east + 10, south + 10), "the garden's middle");
+  assert.ok(!cleared(east + 10, south + 10, 6), 'a crown of 6 m standing wholly in it');
+  assert.ok(cleared(east + 10, south + 10, 12), 'a crown of 12 m reaching past it');
+  assert.ok(!cleared(plan.centre[0] + 195, plan.centre[1]), 'past the dense middle, inside the wall');
+  assert.ok(!cleared(plan.centre[0] + 250, plan.centre[1]), 'past the wall');
+  assert.ok(!clearedGround(plan)(plan.centre[0] + 150, plan.centre[1] - 50), 'a plan with no wall keeps it as before');
+});

@@ -6,6 +6,7 @@ import { addPolygon, type MeshData } from './mesh.ts';
 import { CELL_M, type CityPlan, type PlanCell, type Solid, solidReach } from './plan.ts';
 import { SOLID_TEXELS_PER_METRE } from './solidMesh.ts';
 import { finished } from './steps.ts';
+import { inDense, inRing, offRing, townGround } from './townGround.ts';
 
 /** How far a plate's skirt reaches under it where nothing built stands beside it. */
 const SKIRT_M = 30;
@@ -227,8 +228,9 @@ function skirtSpans(a: [number, number], b: [number, number], ramps: readonly Re
 const BUCKET_M = 64;
 
 /** Whether a world point lies on the city's pads, under any of its solids, on its squares or on its ways (to a metre
- *  past their edges), for nature to keep off. */
-export function clearedGround(plan: CityPlan): (x: number, y: number) => boolean {
+ *  past their edges), or within `reach` metres of them, or in its dense middle but out of its gardens, for nature to
+ *  keep off. */
+export function clearedGround(plan: CityPlan): (x: number, y: number, reach?: number) => boolean {
   return finished(clearedGroundSteps(plan));
 }
 
@@ -236,7 +238,9 @@ export function clearedGround(plan: CityPlan): (x: number, y: number) => boolean
 const CLEARED_STEP = 256;
 
 /** The clear ground as `clearedGround` finds it, its solids bucketed a few hundred a step. */
-export function* clearedGroundSteps(plan: CityPlan): Generator<void, (x: number, y: number) => boolean> {
+export function* clearedGroundSteps(
+  plan: CityPlan,
+): Generator<void, (x: number, y: number, reach?: number) => boolean> {
   // the pads, and the box round each square of the town
   const rects: (readonly [number, number, number, number])[] = [
     ...plan.pads.map((pad) => pad.bounds),
@@ -246,12 +250,12 @@ export function* clearedGroundSteps(plan: CityPlan): Generator<void, (x: number,
     }),
   ];
   const solids: Solid[] = [...plan.works, ...plan.landmark, ...plan.social.solids];
-  type Entry = { rects: number[]; solids: number[]; clearings: number[]; ways: number[] };
+  type Entry = { rects: number[]; solids: number[]; clearings: number[]; ways: number[]; gardens: number[] };
   const buckets = new Map<string, Entry>();
   const bucket = (column: number, row: number) => {
     const key = `${column},${row}`;
     let found = buckets.get(key);
-    if (!found) buckets.set(key, (found = { rects: [], solids: [], clearings: [], ways: [] }));
+    if (!found) buckets.set(key, (found = { rects: [], solids: [], clearings: [], ways: [], gardens: [] }));
     return found;
   };
   const spread = (bounds: readonly number[], add: (entry: Entry) => void): void => {
@@ -286,35 +290,57 @@ export function* clearedGroundSteps(plan: CityPlan): Generator<void, (x: number,
     }
     yield;
   }
-  return (x, y) => {
-    const entry = buckets.get(`${Math.floor(x / BUCKET_M)},${Math.floor(y / BUCKET_M)}`);
-    if (!entry) return false;
+  // Whether the point is within `out` of what one bucket holds: a box is grown by `out`, its corners square.
+  const near = (entry: Entry, x: number, y: number, out: number): boolean => {
     for (const k of entry.ways) {
       const [fromX, fromY, toX, toY, reach] = lengths[k];
       const [spanX, spanY] = [toX - fromX, toY - fromY];
       const span = spanX * spanX + spanY * spanY;
       const along = span > 0 ? Math.min(1, Math.max(0, ((x - fromX) * spanX + (y - fromY) * spanY) / span)) : 0;
-      if (Math.hypot(x - fromX - spanX * along, y - fromY - spanY * along) <= reach) return true;
+      if (Math.hypot(x - fromX - spanX * along, y - fromY - spanY * along) <= reach + out) return true;
     }
     for (const k of entry.rects) {
       const rect = rects[k];
-      if (x >= rect[0] && x <= rect[2] && y >= rect[1] && y <= rect[3]) return true;
+      if (x >= rect[0] - out && x <= rect[2] + out && y >= rect[1] - out && y <= rect[3] + out) return true;
     }
     for (const k of entry.clearings) {
       const { at, radius } = clearings[k];
-      if (Math.hypot(x - at[0], y - at[1]) <= radius) return true;
+      if (Math.hypot(x - at[0], y - at[1]) <= radius + out) return true;
     }
     for (const k of entry.solids) {
       const solid = solids[k];
       const [east, south] = [x - solid.at[0], y - solid.at[1]];
       if (solid.lean || solid.roll) {
-        if (Math.hypot(east, south) <= reaches[k]) return true;
+        if (Math.hypot(east, south) <= reaches[k] + out) return true;
         continue;
       }
       const [cosine, sine] = [Math.cos(solid.turn), Math.sin(solid.turn)];
       const [across, along] = [east * cosine + south * sine, -east * sine + south * cosine];
-      if (Math.abs(across) <= solid.size[0] / 2 && Math.abs(along) <= solid.size[1] / 2) return true;
+      if (Math.abs(across) <= solid.size[0] / 2 + out && Math.abs(along) <= solid.size[1] / 2 + out) return true;
     }
     return false;
+  };
+  // In the dense middle the wild grows only in the gardens, a crown wholly inside one; past it, anywhere off what
+  // stands.
+  const ground = townGround(plan);
+  const gardens = ground?.gardens ?? [];
+  gardens.forEach((ring, k) => {
+    const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
+    spread([Math.min(...eastings), Math.min(...southings), Math.max(...eastings), Math.max(...southings)], (entry) =>
+      entry.gardens.push(k),
+    );
+  });
+  const inGarden = (x: number, y: number, out: number) =>
+    (buckets.get(`${Math.floor(x / BUCKET_M)},${Math.floor(y / BUCKET_M)}`)?.gardens ?? []).some(
+      (k) => inRing([x, y], gardens[k]) && offRing([x, y], gardens[k]) >= out,
+    );
+  // A crown reaching `out` is read in every bucket it spreads over.
+  return (x, y, out = 0) => {
+    for (let row = Math.floor((y - out) / BUCKET_M); row <= Math.floor((y + out) / BUCKET_M); row++)
+      for (let column = Math.floor((x - out) / BUCKET_M); column <= Math.floor((x + out) / BUCKET_M); column++) {
+        const entry = buckets.get(`${column},${row}`);
+        if (entry && near(entry, x, y, out)) return true;
+      }
+    return !!ground && inDense([x, y], ground) && inRing([x, y], ground.inside) && !inGarden(x, y, out);
   };
 }
