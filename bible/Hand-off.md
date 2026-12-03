@@ -229,12 +229,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Explore's forest (#369)**: judge its seven blocks from their pictures (sent in its session; `npm run wasm`, then
   `node tools/uiShot.mjs tools/forestShots.json` makes them again), say where the ride past Underbough's gate leads
   into the first block ([[Open Questions]]), then say yes or no to the merge. It is based on #365's branch and merges
-  after it; #365's branch itself conflicts with `main` in `Ambience.md` and this note, for #365 to settle. The wilds
-  kit's first pieces are published and named in `content/islands/modules.json`. The audit's fixes to those pieces
-  (none stretched to its box, the long house's door clear, the chapel's arches standing proud of its walls, the cave
-  closed to the sky where its tunnel meets a chamber, roots and moss on the rock, solids that stop a body walking
-  through walls) are built and tested offline but not on the branch: pushing them publishes a new pack, so they wait
-  on the owner's yes to publish, and without it they end with the session's container.
+  after it. Its `check (rest)` fails only on the schema check, because #365's branch is behind `main`'s cannonball
+  `shot` fields (CI fetches `main` too shallow to find the merge base; the pull request's comment says so): it clears
+  once #365's branch takes `main` in, which also meets conflicts in `Ambience.md` and this note, for #365 to settle.
+  The wilds kit's pieces, with the audit's fixes, are published with the owner's yes and named in
+  `content/islands/modules.json`.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -338,8 +337,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   back by the way in; the cave has no underground stream, and its tunnel shows from above as a ridge of rock; what a
   player finds inside is to be talked through; the free models for its rocks, cliffs, floor pieces and set pieces wait
   on the owner's picks; a horse is not yet ridden on a trail; a block's navmesh for foes is untried (a block runs to
-  500 m, past any passage's); nothing is drawn past a block's edge. #368 also edits `Own Work`'s exceptions, so
-  whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
+  500 m, past any passage's); nothing is drawn past a block's edge. The page draws a kit's tree as a grown one whose
+  trunk (an oak's 0.6 m round at size 1) is wider than the kit's solid (0.3 to 0.45 m), so a body may stand a little
+  inside a great tree's drawn trunk, as on the islands: found in the design pass, not yet seen in play. #368 also edits
+  `Own Work`'s exceptions, so whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
