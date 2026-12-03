@@ -25,6 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
+- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 
 ## Built
 
@@ -70,6 +71,11 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The sea fight's DFO aim and four batteries (#361)**, tested offline and never played: the eye easing out over
+  each battery and the ribbons, rings and posts on a real GPU; the bow guns, a broadside and a fire barrel fired by
+  hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
+  bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
+  again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
 - **The mouse after a screen (#357)**: played by hand in a real browser and the desktop app, each screen left (a window
   or the chat shut, the held map and the dungeon's lowered, a respawn, an arrival) with the mouse looking round at once;
   a lock the browser refuses (a window shut with Escape a while after a press, a first arrival) hiding the pointer,
@@ -177,7 +183,7 @@ yet played by hand or with other players in a deployed room.
     Hulks; the ways up to Moorhold climbing their last stretch at 0.25; the Tithe Barns' corner turret; the landing
     zones' fires and fade, and a fast travel in a deployed room; the patrols on the roads, the six entrances beside the
     ways (#285), a camp standing again round a player; a patrol task, keyboard fast travel and a fire's new place.
-  - #272: the boss ring played by hand, on a real GPU and in a deployed room; the hulk waiting at its mooring.
+  - #272: the boss ring played by hand, on a real GPU and in a deployed room.
   - #236: the interface at 2x and above.
   - #274: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the feed's 44 px well; thirty places on
     the Materials shelf at small views.
@@ -301,6 +307,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by #361**, in its description: a fight's land is the coasts' outlines without the rolled islands, so a ship
+  can be brought in where a rolled island stands, as if it were open water; in the World Editor's fleet room a ship put
+  to sea after a captain is called stays where it was put; a lesson hulk with no clear water round the captain is tried
+  again each tick without a word; the lessons' gunnery records are never pruned. The owner's calls it leaves are in
+  [[Open Questions]] ("The sea fight").
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
   gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
