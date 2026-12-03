@@ -28,10 +28,10 @@ const THROATED = new Set(['saltworm-warrens']);
 const STARTED_AT_SEA = 'sea';
 const SEA_STARTED = /--sea--run-[a-z0-9]{8}$/;
 
-/** A test run's instance, after `--test-` where its real run's is after `--run-`; and the patrol zones whose Breach's
- *  gate a test copies, each zone copy named by the instance of the test run it opens (`gear::breach::DROWNED_VALE`). */
+/** A test run's instance, after `--test-` where its real run's is after `--run-`; and the zones whose Breach's gate a
+ *  test copies, each zone copy named by the instance of the test run it opens (`gear::breach::DROWNED_VALE`). */
 const TEST = /^test-([a-z0-9]{8})$/;
-const BREACH_GATES = ['saltgrass-downs'];
+const BREACH_GATES = ['underbough'];
 /** A test copy on the story's way, before its instance: the task of the file's story its test character begins at
  *  (`room::Room::set_test_story`), `story-3`. */
 const STORY = /^story-([0-9]{1,2})$/;
@@ -45,7 +45,7 @@ const missionLive = (id: string): boolean => MISSIONS.some((mission) => mission.
  *  room with `--dungeon-<number>` after that; and a run with `--run-<instance>` last. A patrol's dungeon is one shared
  *  room at Normal and only a run at Elite or Abyss. A playlist's run of an Elite Dungeon at Elite or Abyss names its
  *  foes' level before its instance, `--playlist-<level>`, and an Elite Dungeon's run started at sea `--sea`. A
- *  Breach's run names its gate's patrol zone and its tier before its instance, `--breach-<tier>`. Null for any other
+ *  Breach's run names its gate's zone and its tier before its instance, `--breach-<tier>`. Null for any other
  *  spelling, so no one opens a fresh copy of a shared room to gather or loot again, nor a shared copy of a private run.
  *  A guild's outpost's room is a bare node's with `--guild-<key>` last, and `guild` its key; its guild dungeon's run
  *  that with its tier at Elite or Abyss after it, then `--run-<instance>` (`delveRoom.ts`). */
@@ -292,15 +292,15 @@ export function passageAsk(name: string, minute: number): { readonly ask: string
   return { ask: JSON.stringify({ island: named.island, week: named.week, zone: named.zone, route, minute }) };
 }
 
-/** The ask `open_breach` opens a Breach's run from, by its name and the Unix minute it opens: its gate's patrol zone
- *  and its tier. Null for a name that is no Breach's run. */
+/** The ask `open_breach` opens a Breach's run from, by its name and the Unix minute it opens: its gate's zone and its
+ *  tier. Null for a name that is no Breach's run. */
 export function breachAsk(room: string, minute: number): string | null {
   const named = room.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null;
   return !named || named.breach === null ? null : JSON.stringify({ zone: named.id, tier: named.breach, minute });
 }
 
-/** The Breach's run a name is, by its gate's patrol zone's room and its tier: null for any other name. A test run's
- *  zone is its own copy, named by its instance. */
+/** The Breach's run a name is, by its gate's zone's room and its tier: null for any other name. A test run's zone is
+ *  its own copy, named by its instance. */
 export function breachRun(room: string): { readonly zone: string; readonly tier: number } | null {
   const named = room.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null;
   if (!named || named.breach === null) return null;

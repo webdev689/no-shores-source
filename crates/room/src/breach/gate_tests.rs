@@ -1,4 +1,4 @@
-//! The Waking at a Breach's gate in its patrol zone: one company at a time holds it, never one it opened to; its three
+//! The Waking at a Breach's gate in its zone: one company at a time holds it, never one it opened to; its three
 //! moorings held by the company's living players fill the Spire, fewer let it ebb and a minute empty loses it; a
 //! Bulwark claims a mooring left empty; its waves are sized to its holders; the gate opens to that company alone once
 //! the Spire wakes, for a day or until it clears; a lost Waking stands the company again at the gate, and its fallen
@@ -11,7 +11,7 @@ use super::*;
 use crate::encounters::encounters_tests::{hardy, ticks};
 use crate::{EventKind, PlayerId};
 
-/// A patrol's room on open ground standing the Sunken Gate at its middle, with `count` hardy players.
+/// A zone's room on open ground standing the Sunken Gate at its middle, with `count` hardy players.
 pub(crate) fn gate_room(count: usize) -> (Room, Vec<PlayerId>) {
     let module = super::plan::module("breach-gate").expect("the gate's module");
     let blocks: Vec<Block> = module

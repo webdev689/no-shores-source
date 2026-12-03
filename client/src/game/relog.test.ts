@@ -29,6 +29,7 @@ const NODES = [
   node('overlook-social', 'social'),
   node('saltgrass-downs', 'patrol'),
   node('sunspire-social', 'social', true),
+  node('underbough', 'social'),
 ];
 
 test('a kept place reads back as it was written, and anything else as none', () => {
@@ -139,6 +140,24 @@ test('where the player is now is kept aboard and on their feet in a social space
   assert.equal(placeNow({ flow: foot, sea: null, foot: { ...overlook, node: NODES[1] as NodeInfo } }, body), null);
   assert.equal(placeNow({ flow: foot, sea: null, foot: { ...overlook, dungeon: {} } }, body), null, 'in a dungeon');
   assert.equal(placeNow({ flow: { mode: 'story' }, sea, foot: null }, body), null, 'in the story');
+});
+
+test("the Breach's town is kept as a social space and its run never, so a relog from the run is back in the town", async () => {
+  const body = { x: 5, y: 6, facing: 1 };
+  const foot = { mode: 'foot', node: 'underbough' } as const;
+  const town = { node: NODES[3] as NodeInfo, fallen: false, dungeon: null };
+  assert.deepEqual(placeNow({ flow: foot, sea: null, foot: town }, body), {
+    kind: 'social',
+    node: 'underbough',
+    at: [5, 6],
+    facing: 1,
+  });
+  // The run is a place of its own, kind dungeon (`runPlace`): the town, by its gate, stays the place last kept.
+  const run = { ...town, node: { ...node('underbough--breach', 'dungeon') } };
+  assert.equal(placeNow({ flow: foot, sea: null, foot: run }, body), null, 'in the run');
+  const back = game(true, { kind: 'social', node: 'underbough', at: [1, 2, 3], facing: 0.5 });
+  await resume(back.resuming);
+  assert.deepEqual(back.went, ['ashore underbough [[10,20]] 0.5'], 'the room stands them where they last stood');
 });
 
 test('a join asks its room to stand the player before an entrance, or where they left a social space, or nothing', () => {

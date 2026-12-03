@@ -42,20 +42,18 @@ test('back at sea from the Saltgrass Downs the ship lies at the anchorage facing
   assert.equal(laid.length, 1, 'from its own region, from no zone or off another island, it lies where it was');
 });
 
-test('only a patrol zone’s own land is a zone left: never its dungeon, a run, a test copy, a passage or a dungeon', () => {
+test('only a patrol zone’s own land is a zone left: never its dungeon, a run, a town, a passage or a dungeon', () => {
   const foot = (kind: string, more: object = {}) =>
-    ({ node: { id: 'saltgrass-downs', kind }, dungeon: null, run: null, launchedFor: null, ...more }) as never;
+    ({ node: { id: 'saltgrass-downs', kind }, dungeon: null, run: null, ...more }) as never;
   assert.equal(zoneLeft(foot('patrol')), 'saltgrass-downs');
-  // Launched for a Breach's real run, the player stood in the zone's own room.
-  const launched = foot('patrol', { launchedFor: 'node-saltgrass-downs--breach-normal--run-abcd1234' });
-  assert.equal(zoneLeft(launched), 'saltgrass-downs');
   assert.equal(zoneLeft(null), null);
   for (const left of [
     foot('dungeon'),
     foot('mission'),
     foot('patrol', { dungeon: {} }),
     foot('patrol', { run: {} }),
-    foot('patrol', { launchedFor: 'node-saltgrass-downs--breach-normal--test-abcd1234' }),
+    // Underbough, the Beacon Shore's town, where a Breach's company stands at its gate and comes back to.
+    foot('social', { node: { id: 'underbough', kind: 'social' } }),
     // A passage zone above ground stands as a patrol by its own room's name, which no region lists.
     foot('patrol', { node: { id: 'passage-continent-1--1--2', kind: 'patrol' } }),
   ])

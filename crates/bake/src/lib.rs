@@ -95,8 +95,8 @@ pub struct NodeFile {
     /// At an outpost site, the ground its guilds build on and gather at.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outpost: Option<OutpostGround>,
-    /// In a patrol area with a Breach's gate, where its module stands: its foot's middle and its quarter turns
-    /// clockwise.
+    /// Where its layout stood a Breach's gate's module: its foot's middle and its quarter turns clockwise. The room
+    /// stands the gate only in the zone its Breach names (room-wasm's `stand_gate`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub breach: Option<([f64; 3], u8)>,
     /// In a patrol area, what a player's hit breaks (`layout::breakables`): its light props and the pots and barrels

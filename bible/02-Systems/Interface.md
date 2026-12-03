@@ -499,8 +499,8 @@ below).
   are down; one going down has no mark. On foot in a zone that holds public events it marks the event's ground on its
   foot with a gold diamond (the next one's between events), held at the nearer end while off the strip as a ship is,
   and the growth or the tithe-taker with an orange one, blinking, while the heroic window is open; a chest of the
-  player's waiting there with a smaller gold one, and a store under attack with a red one, blinking faster. In the
-  Saltgrass Downs it marks the Sunken Gate; in a Breach's run, the stage reached, the way on, the way out and the
+  player's waiting there with a smaller gold one, and a store under attack with a red one, blinking faster. In
+  Underbough it marks the Sunken Gate; in a Breach's run, the stage reached, the way on, the way out and the
   Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). At sea, in a fight too, the ship's
   way stands 10 px past the strip's right end in whole knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at
   the world's own time (its class's and canvas's, never the voyage's pace), at rest 0, and in a fight measured off where

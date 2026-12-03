@@ -92,7 +92,7 @@ const THROATED = 'saltworm-warrens';
 /** The node and difficulty a node's room is for (`node-<id>`, `node-<id>--elite`, a guild's outpost's
  *  `node-<id>--guild-<key>` at Normal), the patrol's dungeon it is
  *  (`--dungeon-<number>` after those, never a node's own name), a playlist's run's foes' level (`--playlist-<level>`),
- *  a Breach's run's tier (`--breach-<tier>` after its gate's patrol zone alone, 0 Normal, 1 Hard), a story mission's
+ *  a Breach's run's tier (`--breach-<tier>` after its gate's zone alone, 0 Normal, 1 Hard), a story mission's
  *  id (`--mission-<n>` after its patrol zone alone), and its run's instance (`--run-<instance>` last, or a test room's
  *  `--test-<instance>`); null for any other room. */
 export function nodeOfRoom(room: string): {

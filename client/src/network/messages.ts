@@ -275,7 +275,7 @@ export type FromRoomMessage =
       readonly public: PublicEvent | null;
       /** An Elite Dungeon's encounters; null in any other room. */
       readonly encounter: EncounterSeen | null;
-      /** A Breach, in its run or at its gate in the patrol zone; null in any other room. */
+      /** A Breach, in its run or at its gate in its zone; null in any other room. */
       readonly breach: BreachSeen | null;
       /** On land, the tick of the snapshot this one builds on (0 for none), and the players and foes gone since it:
        *  the players and foes it holds are those that changed since (`snapshots.ts` makes it whole again). */

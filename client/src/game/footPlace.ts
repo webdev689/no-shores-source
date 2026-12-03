@@ -190,7 +190,7 @@ export interface Held {
   plots: number;
   /** In a passage zone, its deal as it stands for the player (none in any other room). */
   passage: PassageSeenState | null;
-  /** A Breach as its run or its gate's patrol zone last said; null in any other room. */
+  /** A Breach as its run or its gate's zone last said; null in any other room. */
   breach: BreachSeen | null;
   /** The other players' ships lying parked by the island the room stands on, and the traffic ships its seas have taken
    *  off their routes, as it last said. */

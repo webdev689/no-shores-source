@@ -1,5 +1,5 @@
 // What a Breach says on the page, from what its room says of it (`BreachSeen`), its plan and what the page counts of
-// it (`RunCounts`): its gate's banner in the patrol zone, for everyone there, with the companies inside; the encounter
+// it (`RunCounts`): its gate's banner in its zone, for everyone there, with the companies inside; the encounter
 // under way's banner in its run, with the Lodestone and the revives left; its place line; the call over the view
 // while the player must act; and its moments in words. Nothing here judges a rule: the words only say what the room
 // said.

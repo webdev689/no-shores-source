@@ -268,11 +268,11 @@ fn every_foe_of_the_breach_runs_first_encounter_a_player_strikes_answers_them() 
     assert!(found.unanswered.is_empty(), "of {} struck: {:#?}", found.struck, found.unanswered);
 }
 
-/// The Waking, the first of the Breach's encounters, at its gate in its patrol zone as the bake lays it, its company's
+/// The Waking, the first of the Breach's encounters, at a gate where a baked layout stands its module, its company's
 /// one player on a mooring; and its first wave, landed.
 fn waking(mooring: &str) -> (Room, PlayerId) {
     let nodes = crate::quests::quest_grounds_tests::first_landmass();
-    let node = nodes.iter().find(|node| node.breach.is_some()).expect("a patrol zone stands a Breach's gate");
+    let node = nodes.iter().find(|node| node.breach.is_some()).expect("a layout stands a Breach's gate");
     let mut room = crate::quests::quest_grounds_tests::opened(node);
     let (at, quarters) = node.breach.expect("its gate");
     room.open_breach_gate(at, quarters);
@@ -317,7 +317,7 @@ fn the_wakings_foes_find_a_way_from_where_they_land_to_every_mooring() {
     let (room, _) = waking("mooring-south");
     let gate = room.breach_gate.as_ref().expect("its gate");
     let moorings: Vec<[f64; 3]> = gate::MOORINGS.iter().filter_map(|name| gate.socket(name)).collect();
-    // The Saltgrass Downs' gate stands past the node's own square: its foes think on the ground baked round its hollow.
+    // The gate stands past the node's own square: its foes think on the ground baked round its hollow.
     let ground = gate.ground.expect("the hollow's ground baked");
     assert!(ground > 0, "a ground of its own, not the node's");
     for id in gate_foes(&room) {

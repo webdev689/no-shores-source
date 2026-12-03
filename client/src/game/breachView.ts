@@ -1,4 +1,4 @@
-// A Breach as the page plays it, a frame at a time, from what its room says of it (`BreachSeen`): in its gate's patrol
+// A Breach as the page plays it, a frame at a time, from what its room says of it (`BreachSeen`): in its gate's
 // zone, the gate's banner for everyone there (or its line beside a public event's), the Spire's glow as it fills, the
 // gate's mark on the compass, and E at the gate once it is open to the player's company; in its run, its spaces, its
 // seals while shut, the Broken Stair's slabs while they stand, its bells, the Lodestone and the hidden chests as props,
@@ -38,7 +38,7 @@ import { reaches } from './reach.ts';
 
 type Point = readonly [number, number, number];
 
-/** A Breach's run the player is in: its room, its tier (0 Normal, 1 Hard), its plan and its gate's patrol zone. */
+/** A Breach's run the player is in: its room, its tier (0 Normal, 1 Hard), its plan and its gate's zone. */
 export interface InBreach {
   readonly run: string;
   readonly tier: number;
@@ -223,7 +223,7 @@ export class BreachView {
   constructor(parts: BreachParts) {
     this.parts = parts;
     const plan = parts.run?.plan ?? planOf(parts.module);
-    // Only the run, or the patrol zone its gate stands in, shows the Breach.
+    // Only the run, or the zone its gate stands in, shows the Breach.
     this.plan = parts.run || plan?.zone === parts.zone.id ? plan : null;
     this.counting = this.plan && new RunCounting(this.plan);
     if (this.plan) warmVale();

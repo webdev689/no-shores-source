@@ -44,8 +44,8 @@ const FINDING =
 /** A Breach's base, and the level each of its tiers opens at (`gear::breach::Tier::opens_at`), in the gate's words. */
 const BREACH_BASE = /--breach-(normal|hard)$/;
 export const BREACH_OPENS = { normal: 25, hard: 29 } as const;
-/** Each Breach by the patrol zone its gate stands in (`gear::breach::BREACHES`): no other zone launches one. */
-export const BREACH_ZONES: Readonly<Record<string, string>> = { 'saltgrass-downs': 'drowned-vale' };
+/** Each Breach by the zone its gate stands in (`gear::breach::BREACHES`): no other zone launches one. */
+export const BREACH_ZONES: Readonly<Record<string, string>> = { underbough: 'drowned-vale' };
 /** Why Hard is shut to one who has not won the Breach at Normal (`gear::gate::Shut::BreachHard`). */
 export const BREACH_HARD_SHUT = 'Win it at Normal to open Hard.';
 /** The Breach a base launches, by its zone; null for a base that is no Breach's. */

@@ -31,7 +31,7 @@ export interface PlaylistReward {
 
 /** What Launch and Find a Company start: a run at `seas` of `place` (null: one of the 18, drawn as it starts) with its
  *  foes at `playlist` for a playlist's (null for the week's), and the base Find a Company matches (null for none); a
- *  Breach's at its tier (0 Normal, 1 Hard), `place` its gate's patrol zone, `finds` the base its Launch asks for: a
+ *  Breach's at its tier (0 Normal, 1 Hard), `place` its gate's zone, `finds` the base its Launch asks for: a
  *  Breach is launched by its company, never matched. */
 export interface PlaylistLaunch {
   readonly place: string | null;

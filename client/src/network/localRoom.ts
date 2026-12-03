@@ -195,7 +195,7 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
-  /** Opens a Breach's run from its ask (`open_breach`'s JSON: its gate's patrol zone, its tier and the Unix minute it
+  /** Opens a Breach's run from its ask (`open_breach`'s JSON: its gate's zone, its tier and the Unix minute it
    *  opens) from the compiled `room-wasm` module, its player joined at its arrival; a development page's alone. */
   static openBreach(
     module: WebAssembly.Module,

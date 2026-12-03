@@ -281,10 +281,11 @@ impl Room {
             let counters = self.counters.iter().flatten().copied().chain(shape);
             counters.into_iter().any(|counter| counter.kind == wanted && near(counter.at, COUNTER_REACH))
         });
-        // The stranger is heard anywhere in a social space and nowhere else, the Test Ground's stall included: she
-        // keeps no counter.
+        // The stranger is heard anywhere in a living city's social space and nowhere else: not in a town's, keepers or
+        // none, nor at the Test Ground's stall. She keeps no counter, and meets the player only where the story ends.
         let social = if *ask == (Ask::Speak { keeper: gear::quests::STRANGER }) {
-            self.counters.as_ref().is_some_and(|counters| !counters.is_empty())
+            let city = self.quests.node.as_deref().is_some_and(|node| node.ends_with(land::sites::SOCIAL_SUFFIX));
+            city && self.counters.as_ref().is_some_and(|counters| !counters.is_empty())
         } else {
             at_counter || self.stall.is_some_and(|stall| near(stall, STALL_REACH))
         };

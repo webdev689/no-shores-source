@@ -1,7 +1,7 @@
-//! The welcome to Overlook in a room: the stranger is heard anywhere in a social space and nowhere else, once, giving
-//! nothing; the Bay given by the Tack at her counter, the Postmaster spoken with at the mail counter, his letter
-//! posted as he is, and the Harbourmaster at theirs, who hands over the Sloop a new player has none of until then and
-//! answers every ask for the player's ships.
+//! The welcome to Overlook in a room: the stranger is heard anywhere in a city's social space and nowhere else (a
+//! town's neither), once, giving nothing; the Bay given by the Tack at her counter, the Postmaster spoken with at the
+//! mail counter, his letter posted as he is, and the Harbourmaster at theirs, who hands over the Sloop a new player
+//! has none of until then and answers every ask for the player's ships.
 
 use crate::Room;
 use crate::asks::{Asked, Counter, CounterKind, answer_code};
@@ -31,7 +31,7 @@ fn aurem(room: &Room, player: crate::PlayerId) -> u32 {
 }
 
 #[test]
-fn the_stranger_is_heard_anywhere_in_a_social_space_once_and_gives_no_aurem() {
+fn the_stranger_is_heard_anywhere_in_a_citys_social_space_once_and_gives_no_aurem() {
     let mut room = node_room("harbour-social", &[]);
     room.counters = Some(vec![Counter { kind: CounterKind::Mage, at: [100.0, 0.0] }]);
     let player = joined(&mut room, &Character::starting(), [0.0, 0.0]);
@@ -45,6 +45,11 @@ fn the_stranger_is_heard_anywhere_in_a_social_space_once_and_gives_no_aurem() {
     afield.counters = None;
     let player = joined(&mut afield, &Character::starting(), [0.0, 0.0]);
     assert_eq!(speak(&mut afield, player, STRANGER), answer_code(Err(Refusal::NotHere)), "afield");
+    // A town's social space with its keepers' counters is where a Breach's company comes back, never her welcome.
+    let mut town = node_room("underbough", &[]);
+    town.counters = Some(vec![Counter { kind: CounterKind::Mage, at: [100.0, 0.0] }]);
+    let player = joined(&mut town, &Character::starting(), [0.0, 0.0]);
+    assert_eq!(speak(&mut town, player, STRANGER), answer_code(Err(Refusal::NotHere)), "in a town");
 }
 
 #[test]

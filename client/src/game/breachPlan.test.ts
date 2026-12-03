@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import { moduleNumber, moduleParts } from '../city/modules.ts';
 import { breachPlanOf, planBlocks, sealOpen, slabStands, spaceAt, spaceSocket, standingBlocks } from './breachPlan.ts';
 import { turned } from './breachPlan.ts';
+import { BREACH_ZONES } from '../../../server/accounts/finding.ts';
+import { testRoom } from '../../../server/roomNames.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const plan = breachPlanOf(
@@ -14,9 +16,11 @@ const plan = breachPlanOf(
   ),
 );
 
-test("the Drowned Vale's plan reads from the room module, its gate in the Saltgrass Downs, at Normal and Hard", () => {
+test("the Drowned Vale's plan reads from the room module, its gate in Underbough, at Normal and Hard", () => {
   assert.equal(plan.name, 'The Drowned Vale');
-  assert.equal(plan.zone, 'saltgrass-downs');
+  assert.equal(plan.zone, 'underbough');
+  assert.equal(BREACH_ZONES[plan.zone], plan.id, "the finder knows the Breach by its gate's zone");
+  assert.ok(testRoom(`node-${plan.zone}--test-ab12cd34`), "the server copies its gate's zone for a test");
   assert.deepEqual(
     plan.tiers.map((tier) => [tier.name, tier.level, tier.opens, tier.revives]),
     [

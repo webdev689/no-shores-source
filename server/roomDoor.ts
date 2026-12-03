@@ -26,14 +26,14 @@ export interface RoomDoor {
   openPassage(ask: string): boolean;
   /** An island's passages' web for a week, as JSON (`web_json`); empty for an island with none. */
   passageWeb(island: string, week: number): string;
-  /** Opens a Breach's run from its ask (JSON: its gate's patrol zone, its tier 0 Normal or 1 Hard and the Unix minute
+  /** Opens a Breach's run from its ask (JSON: its gate's zone, its tier 0 Normal or 1 Hard and the Unix minute
    *  it opens, as crates/room-wasm/src/breach_door.rs reads it); false for an ask naming no Breach or tier. */
   openBreach(ask: string): boolean;
-  /** In a patrol's room with a Breach's gate: a player came launched for a run (`{"run","tier"}`); whether held. */
+  /** In the zone's room with a Breach's gate: a player came launched for a run (`{"run","tier"}`); whether held. */
   breachCompany(player: number, word: string): boolean;
-  /** In a patrol's room with a Breach's gate: a run's company is inside (`{"run","tier","name","encounter"}`). */
+  /** In the zone's room with a Breach's gate: a run's company is inside (`{"run","tier","name","encounter"}`). */
   breachInside(word: string): boolean;
-  /** In a patrol's room with a Breach's gate: whether a run's gate has opened, its Spire woken by its company. */
+  /** In the zone's room with a Breach's gate: whether a run's gate has opened, its Spire woken by its company. */
   breachOpened(run: string): boolean;
   /** In the Saltworm Warrens' run: whether its wall has given way and `account` is of its company, so the Throat
    *  behind it lets them in (crates/room/src/saltfang.rs `hollow_lets`). */

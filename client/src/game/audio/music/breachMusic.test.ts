@@ -13,7 +13,7 @@ import {
 import { BREACH_EVENT } from '../../../network/breachMessages.ts';
 import { hearBreach, momentOf } from './breachHearing.ts';
 
-/** A Breach's run as the page hears it: the Saltgrass Downs' climate, no sky underground. */
+/** A Breach's run as the page hears it: its gate's zone's climate, no sky underground. */
 const RUN: Hearing = {
   place: { kind: 'island', climate: 'temperate-coast', node: 'patrol' },
   dead: false,
@@ -108,11 +108,15 @@ test("an encounter's foes bring its own song's layers, not the island family's, 
     'vale-mending-cadence',
   );
   assert.equal(songOf(scores, { kind: 'breach', song: 'ways' })?.name, 'vale-ways');
-  const gate = { ...RUN, place: { kind: 'island', climate: 'temperate-coast', node: 'patrol' } } as const;
+  const gate = { ...RUN, place: { kind: 'social', climate: 'temperate-coast' } } as const;
   const waking = run(
     times(5, { ...gate, breach: { run: false, song: 'waking', boss: null, piece: 2 }, least: 'tension' }),
   );
-  assert.deepEqual(waking.cue, { kind: 'breach', song: 'waking' }, 'the Waking at the gate');
+  assert.deepEqual(
+    waking.cue,
+    { kind: 'breach', song: 'waking' },
+    "the Waking at the gate, in its town's social space",
+  );
 });
 
 test('the Scrivener and the Steward play their own scores, the Steward even before it is engaged', () => {

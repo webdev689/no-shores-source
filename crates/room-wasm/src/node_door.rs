@@ -57,7 +57,7 @@ pub(crate) struct NodeFile {
     /// In a patrol area whose brief asks for patrol tasks, each patrol beacon a player takes one at.
     #[serde(default)]
     pub(crate) beacons: Vec<[f64; 2]>,
-    /// In a patrol area with a Breach's gate, where its module stands and its quarter turns.
+    /// Where a layout stood a Breach's gate's module and its quarter turns; its room stands the gate in its zone alone.
     #[serde(default)]
     pub(crate) breach: Option<([f64; 3], u8)>,
     /// In a patrol area, what a player's hit breaks, as its layout lists them.
@@ -123,7 +123,7 @@ pub fn open_node(text: &[u8]) -> bool {
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }
-    breach_door::stand_gate(&mut room, node.kind, node.breach);
+    breach_door::stand_gate(&mut room, &node.id, node.breach);
     let refusal = dungeon_door::lock_words(node.locked, &node.name);
     let sent = Box::new(Sent::around(protocol::pack::middle_of(Some(node.bounds))));
     keep(Opened::Land { room: Box::new(room), node: Some((node.id, node.bounds)), refusal, sent });

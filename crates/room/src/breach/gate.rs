@@ -1,4 +1,4 @@
-//! The Waking: a Breach's opening, fought at its gate in the patrol zone, in view of everyone there.
+//! The Waking: a Breach's opening, fought at its gate in its zone, in view of everyone there.
 //! The host tells the room which players
 //! came launched for which run, at which tier: their company. One company at a time holds the gate: the first whose
 //! living player steps onto a mooring stone while it is free. Its moorings held at once fill the Spire; fewer let it
@@ -69,7 +69,7 @@ pub struct Inside {
     pub heard: u64,
 }
 
-/// A Breach's gate in its patrol zone, and its Waking.
+/// A Breach's gate in its zone, and its Waking.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Gate {
     /// Where the gate's module stands and its quarter turns.
@@ -146,7 +146,7 @@ impl Gate {
 }
 
 impl Room {
-    /// The patrol room stands a Breach's gate: its module where the layout stood it.
+    /// The zone's room stands a Breach's gate: its module where the layout stood it.
     pub fn open_breach_gate(&mut self, at: [f64; 3], quarters: u8) {
         self.breach_gate = Some(Box::new(Gate { at, quarters, ..Gate::default() }));
     }

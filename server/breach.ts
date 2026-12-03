@@ -1,5 +1,5 @@
 /**
- * A Breach between its two rooms' hosts. Its patrol zone's room stands its gate, where a company launched for a run
+ * A Breach between its two rooms' hosts. Its zone's room stands its gate, where a company launched for a run
  * fights the Waking in view of the zone: a player joins it with `?breach=<run>`, and once the accounts say the run was
  * launched for them (`finding.ts`) the room holds them in that run's company. The run's room lets a character in only
  * once the zone's room says that run's gate has opened, and tells the zone how far its company has come, so the zone
@@ -39,7 +39,7 @@ export const GATE_SHUT = 'The Sunken Gate is not open to your company yet.';
  *  Saltworm Warrens' run's wall given way to an account (`hollow.ts`). */
 export type Word = 'opened' | 'inside' | 'hollow';
 
-/** A patrol zone's room with a gate, as the run's host speaks to it: the run's own words, and the gate's answer; the
+/** The zone's room with a gate, as the run's host speaks to it: the run's own words, and the gate's answer; the
  *  zone named, as its room opens for the word if no one has joined it since an eviction or a deploy. */
 export interface Zone {
   breachWord(kind: Word, text: string, zone: string): Promise<boolean>;
@@ -79,7 +79,7 @@ export function breachRoom(room: RoomDoor, guarded: <T>(call: () => T, fallback:
   };
 }
 
-/** The run a join into a patrol's room comes launched for, `?breach=<room>`: null for none, or a name that is no
+/** The run a join into the zone's room comes launched for, `?breach=<room>`: null for none, or a name that is no
  *  Breach's run of that zone. */
 export function breachAsked(request: Request, zone: string): string | null {
   const run = new URL(request.url).searchParams.get('breach');

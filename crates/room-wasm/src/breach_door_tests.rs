@@ -1,7 +1,7 @@
 //! A Breach's door: its run opens from its ask at either tier and refuses what names none, a joined player stands at
-//! the Descent's top and is sent the Breach, the page reads its plan and the host how far its company has come, a
-//! patrol's node file with a gate stands it and hears the host's words, what either keeps reads back into it opened
-//! afresh, and the predictor stands the run's blocks.
+//! the Descent's top and is sent the Breach, the page reads its plan and the host how far its company has come, its
+//! zone's node file with a gate stands it and hears the host's words while another node's module stands no gate,
+//! what either keeps reads back into it opened afresh, and the predictor stands the run's blocks.
 
 use super::*;
 use crate::{open_node, room_join, room_tick, snapshot};
@@ -11,13 +11,13 @@ fn ask(zone: &str, tier: usize) -> Vec<u8> {
     json!({ "zone": zone, "tier": tier, "minute": 29_919_420_u64 }).to_string().into_bytes()
 }
 
-/// A patrol's node file as the bake writes one standing the Sunken Gate at its middle on open land.
-fn gated_patrol() -> Value {
+/// A node's file as the bake writes one whose layout stood the Sunken Gate's module at its middle on open land.
+fn gated(id: &str, kind: &str) -> Value {
     let grid = |value: f64| {
         json!({ "width": 4, "height": 4, "left_m": -2000.0, "top_m": -2000.0, "cell_m": 1000.0,
             "first_column": 0, "first_row": 0, "data": vec![value; 16] })
     };
-    json!({ "id": "saltgrass-downs", "kind": "patrol", "name": "Saltgrass Downs", "continent": "continent-1",
+    json!({ "id": id, "kind": kind, "name": id, "continent": "continent-1",
         "ring": [[-150.0, -150.0], [150.0, -150.0], [150.0, 150.0], [-150.0, 150.0]], "spawns": [[0.0, 90.0]],
         "bounds": [-250.0, -250.0, 250.0, 250.0],
         "ground": { "land": grid(10.0), "lake_level": vec![0.0; 16], "rivers": [], "roads": [], "towns": [],
@@ -25,10 +25,22 @@ fn gated_patrol() -> Value {
         "boxes": [], "breach": [[0.0, 0.0, 10.0], 1] })
 }
 
+/// The Breach's zone, Underbough, a town's social space, with its gate.
+fn gated_zone() -> Value {
+    gated("underbough", "social")
+}
+
+/// Whether a player in the open room is sent a gate.
+fn sent_gate(player: PlayerId) -> bool {
+    let bytes = snapshot(player);
+    let message = messages::root_as_from_room(&bytes).expect("it reads");
+    protocol::breach_wire::breach_of(&message.snapshot().expect("a snapshot")).is_some_and(|seen| seen.gate)
+}
+
 #[test]
 fn a_run_opens_from_its_ask_at_either_tier_and_sends_each_player_its_breach() {
     for tier in [0, 1] {
-        assert!(open_breach(&ask("saltgrass-downs", tier)));
+        assert!(open_breach(&ask("underbough", tier)));
         let player = room_join();
         assert_ne!(player, 0);
         room_tick();
@@ -42,7 +54,8 @@ fn a_run_opens_from_its_ask_at_either_tier_and_sends_each_player_its_breach() {
         assert_eq!(progress, json!({ "tier": tier, "encounter": 1 }));
     }
     assert!(!open_breach(&ask("highwater-fells", 0)), "no Breach's gate there");
-    assert!(!open_breach(&ask("saltgrass-downs", 2)), "no third tier");
+    assert!(!open_breach(&ask("saltgrass-downs", 0)), "nor in the Downs, whose module is scenery");
+    assert!(!open_breach(&ask("underbough", 2)), "no third tier");
     assert!(!open_breach(b"not an ask"));
 }
 
@@ -59,7 +72,7 @@ fn the_page_reads_the_drowned_vales_plan_and_its_tiers() {
     assert!(plan["seals"].as_array().expect("seals").iter().all(|seal| seal["at"].is_array()));
     assert_eq!(plan["slabs"].as_array().map(Vec::len), Some(6));
     assert_eq!([&plan["slabCycle"], &plan["slabStands"]], [&json!(660), &json!(420)]);
-    assert_eq!(plan["encounters"][0]["outside"], true, "the Waking is fought in the patrol zone");
+    assert_eq!(plan["encounters"][0]["outside"], true, "the Waking is fought in its zone");
     assert_eq!(plan["encounters"][1]["space"], "mending");
     assert_eq!(plan["tiers"][0]["revives"], Value::Null);
     assert_eq!(plan["tiers"][1], json!({ "key": "hard", "name": "Hard", "level": 30, "opens": 29, "revives": 5 }));
@@ -67,8 +80,8 @@ fn the_page_reads_the_drowned_vales_plan_and_its_tiers() {
 }
 
 #[test]
-fn a_patrols_node_file_with_a_gate_stands_it_and_hears_the_hosts_words() {
-    assert!(open_node(gated_patrol().to_string().as_bytes()));
+fn the_zones_node_file_with_a_gate_stands_it_and_hears_the_hosts_words() {
+    assert!(open_node(gated_zone().to_string().as_bytes()));
     let player = room_join();
     room_tick();
     let seen = |player| {
@@ -86,28 +99,48 @@ fn a_patrols_node_file_with_a_gate_stands_it_and_hears_the_hosts_words() {
     room_tick();
     assert!(seen(player).expect("the gate").inside.is_empty(), "and dropped: the gate never opened to that run");
     assert_eq!(progress_json(), "null", "no run of its own");
-    let mut ungated = gated_patrol();
+    let mut ungated = gated_zone();
     ungated.as_object_mut().expect("an object").remove("breach");
     assert!(open_node(ungated.to_string().as_bytes()));
     assert!(!breach_company(room_join(), word.as_bytes()), "no gate to hold them");
 }
 
 #[test]
+fn the_gate_stands_in_its_town_zone_and_never_in_another_nodes_room_its_module_stood_in() {
+    let word = json!({ "run": "node-underbough--breach-normal--run-abcd1234", "tier": 0 }).to_string();
+    // Underbough is a town's social space, and stands it.
+    assert!(open_node(gated_zone().to_string().as_bytes()));
+    let player = room_join();
+    room_tick();
+    assert!(sent_gate(player), "Underbough is sent its gate");
+    assert!(breach_company(player, word.as_bytes()), "and holds a launched company at it");
+    // Any other node whose layout stood the module, the Downs' among them, stands no gate.
+    for (id, kind) in [("saltgrass-downs", "patrol"), ("overlook-social", "social")] {
+        assert!(open_node(gated(id, kind).to_string().as_bytes()));
+        let player = room_join();
+        room_tick();
+        assert!(!sent_gate(player), "{id} is sent no gate");
+        assert!(!breach_company(player, word.as_bytes()), "{id} holds no company");
+        assert_eq!(kept_json(), "null", "{id} keeps no gate's runs");
+    }
+}
+
+#[test]
 fn what_a_breach_keeps_reads_back_into_its_room_opened_afresh_and_no_other_room_keeps_any() {
     let read = || serde_json::from_str::<Value>(&kept_json()).expect("JSON");
-    assert!(open_node(gated_patrol().to_string().as_bytes()));
+    assert!(open_node(gated_zone().to_string().as_bytes()));
     let gate = json!({ "opened": { "run-a": 29_919_420_u64 }, "spent": { "run-b": 29_919_000_u64 } });
     assert!(breach_restore(gate.to_string().as_bytes()));
     assert_eq!(read(), gate);
     assert!(breach_opened(b"run-a"), "open to its company again");
     assert!(!breach_restore(br#"{"stage":2}"#), "a gate takes no run's checkpoint");
     assert!(!breach_restore(b"no word"));
-    assert!(open_breach(&ask("saltgrass-downs", 0)));
+    assert!(open_breach(&ask("underbough", 0)));
     assert_eq!(read(), json!({ "stage": 0, "chests": [] }), "a run opened afresh at its start");
     let checkpoint = json!({ "stage": 3, "chests": [1] });
     assert!(breach_restore(checkpoint.to_string().as_bytes()));
     assert_eq!(read(), checkpoint);
-    let mut ungated = gated_patrol();
+    let mut ungated = gated_zone();
     ungated.as_object_mut().expect("an object").remove("breach");
     assert!(open_node(ungated.to_string().as_bytes()));
     assert_eq!(kept_json(), "null");

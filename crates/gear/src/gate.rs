@@ -22,7 +22,7 @@ pub enum Place {
     Week(Weekly),
     /// A playlist's run for the band whose foes stand at this level.
     Playlist(Playlist, u8),
-    /// A Breach's run, or its gate in its patrol zone, at a tier (`crate::breach`).
+    /// A Breach's run, or its gate in its zone, at a tier (`crate::breach`).
     Breach(Tier),
     /// A mission's or a boss's node, the sea, a sea island, or a sea island's dungeon: shut by its seas alone.
     Node,

@@ -737,7 +737,7 @@ so every decision is Rust and the shell only carries bytes and time.
   seconds. An emptied run's room stays as its company left it for `RUN_LINGER_MS`, a minute, through a dropped
   connection, and is then forgotten: the next to come opens a fresh run.
 - **Test rooms** (`testRoom`, [[Activities]], "Test runs"): a name as a run's with `--test-<instance>` for
-  `--run-<instance>`, a Breach's gate's zone copy, `node-saltgrass-downs--test-<instance>`, or a copy on the story's
+  `--run-<instance>`, a Breach's gate's zone copy, `node-underbough--test-<instance>`, or a copy on the story's
   way with `--story-<task>` before its instance. A test run opens from its real run's ask (a mission's even before it
   is live, whose real run is no room until then) and a copy as its node does; the host then makes it a test room before
   anyone joins (`makeTest`, the door's `room_make_test`): it lays the mouths of missions not yet live and, for a copy on

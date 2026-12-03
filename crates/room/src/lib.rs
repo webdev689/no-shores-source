@@ -285,7 +285,7 @@ pub struct Room {
     pub(crate) encounters: Option<Box<encounters::Encounters>>,
     /// A guild's outpost's errands, plot and War Horn's foe (`outpost.rs`); none in any other room.
     pub(crate) outpost: Option<Box<outpost::Outpost>>,
-    /// A Breach's run (`breach/`), or a Breach's gate in its patrol zone (`breach/gate.rs`); none in any other room.
+    /// A Breach's run (`breach/`), or a Breach's gate in its zone (`breach/gate.rs`); none in any other room.
     pub(crate) breach: Option<Box<breach::Breach>>,
     pub(crate) breach_gate: Option<Box<breach::gate::Gate>>,
     /// Its fallen being revived, and where they respawn (`revive.rs`).

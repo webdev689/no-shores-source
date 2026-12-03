@@ -52,16 +52,18 @@ test("a guest lands in the room of the outpost of their companion's guild; anyon
 
 test('launched for a Breach test run, the player joins its zone copy; for a real run, the zone itself', () => {
   const context = { rooms: (name: string) => `wss://rooms/${name}` } as unknown as FootContext;
-  const zone = { id: 'saltgrass-downs', kind: 'patrol' } as NodeInfo;
+  const zone = { id: 'underbough', kind: 'social' } as NodeInfo;
   const launched = (breach: string) => ({ number: -1, x: 0, y: 0, facing: 0, breach });
-  const test = 'node-saltgrass-downs--breach-normal--test-ab12cd34';
+  const test = 'node-underbough--breach-normal--test-ab12cd34';
   assert.equal(
     nodeAddress(context, zone, 'normal', launched(test), null),
-    `wss://rooms/node-saltgrass-downs--test-ab12cd34?breach=${encodeURIComponent(test)}`,
+    `wss://rooms/node-underbough--test-ab12cd34?breach=${encodeURIComponent(test)}`,
   );
-  const real = 'node-saltgrass-downs--breach-normal--run-ab12cd34';
-  assert.equal(
-    nodeAddress(context, zone, 'normal', launched(real), null),
-    `wss://rooms/node-saltgrass-downs?breach=${encodeURIComponent(real)}`,
-  );
+  const real = 'node-underbough--breach-normal--run-ab12cd34';
+  for (const seas of ['normal', 'elite'] as const)
+    assert.equal(
+      nodeAddress(context, zone, seas, launched(real), null),
+      `wss://rooms/node-underbough?breach=${encodeURIComponent(real)}`,
+      `the town's one room, from ${seas} seas`,
+    );
 });

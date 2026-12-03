@@ -513,6 +513,11 @@ test("Underbough, the Beacon Shore's town, is landed at from the sea off its reg
   assert.equal(arrives('node-underbough', 'sea', beacon, town), true, 'off the Beacon Shore');
   assert.equal(arrives('node-underbough', 'sea', weirlands, town), false, 'off the Weirlands');
   assert.equal(arrives('node-underbough', 'node-overlook-social', beacon, town), false, 'from Overlook, no way leads');
+  // The Breach's gate stands in it: its run is gone into from the town and left back to it, wherever the ship lies.
+  const run = 'node-underbough--breach-hard--run-k3j4h5g6';
+  assert.equal(arrives(run, 'node-underbough', weirlands, town), true, 'into the Breach from its gate');
+  assert.equal(arrives('node-underbough', run, weirlands, town), true, 'back to the gate from the Breach');
+  assert.equal(arrives(run, 'sea', beacon, town), false, 'never from the sea');
 });
 
 test("a region's dungeon's run is entered from the sea alone, its ship off that region of its island", () => {
@@ -553,14 +558,14 @@ test('a character comes into each place with its ammunition full, but not by a d
     assert.equal(fillsAmmo(patrol, dungeon), false, `out of ${dungeon}`);
   }
   // A story mission's cave (its test run, as no mission is live yet), an Elite Dungeon's door at Normal and at Elite,
-  // a guild's Delve Gate, the Breach's gate.
+  // a guild's Delve Gate, the Breach's gate in its town.
   const guild = 'node-oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
   for (const [zone, run] of [
     [patrol, `${patrol}--mission-1--test-k3j4h5g6`],
     ['node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6'],
     ['node-krakens-grotto--elite', 'node-krakens-grotto--elite--run-k3j4h5g6'],
     [guild, `${guild}--run-k3j4h5g6`],
-    [patrol, `${patrol}--breach-normal--run-k3j4h5g6`],
+    ['node-underbough', 'node-underbough--breach-normal--run-k3j4h5g6'],
   ]) {
     assert.equal(fillsAmmo(run, zone), false, `into ${run}`);
     assert.equal(fillsAmmo(zone, run), false, `out of ${run}`);

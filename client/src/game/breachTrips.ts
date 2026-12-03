@@ -1,4 +1,4 @@
-// Going into a Breach and out again: launched or found from the Playlist, to its gate's patrol zone, standing at the
+// Going into a Breach and out again: launched or found from the Playlist, to its gate's zone, standing at the
 // gate in the run's company; through the gate into its run once the room says it is open to the player's company;
 // and out of the run back to the gate. The rooms judge each way: the zone's which company a player stands in, the
 // gate's whether it is open, the run's whom it lets in.

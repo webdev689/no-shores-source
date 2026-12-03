@@ -5,16 +5,13 @@ import { REGIONS } from '../../../server/arrival.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import { nearestRegion } from '../overworld/regions.ts';
 import type { Foot } from './foot.ts';
-import { testZoneOf } from './rooms.ts';
 import type { Sea } from './sea.ts';
 
-/** The patrol zone the player stands in on its own land, its id; null anywhere else (its dungeon, a run, a Breach's
- *  test copy of it, a passage zone, an Elite Dungeon, any other node). Launched for a Breach's real run, they stood
- *  in the zone's own room, as the room left says. */
-export function zoneLeft(foot: Pick<Foot, 'node' | 'dungeon' | 'run' | 'launchedFor'> | null): string | null {
+/** The patrol zone the player stands in on its own land, its id; null anywhere else (its dungeon, a run, a passage
+ *  zone, an Elite Dungeon, any other node: a town, where the Breach's gate stands, among them). */
+export function zoneLeft(foot: Pick<Foot, 'node' | 'dungeon' | 'run'> | null): string | null {
   if (foot?.node.kind !== 'patrol' || foot.dungeon || foot.run) return null;
-  const copy = foot.launchedFor !== null && testZoneOf(foot.launchedFor) !== null;
-  return !copy && REGIONS.some((region) => region.nodes.includes(foot.node.id)) ? foot.node.id : null;
+  return REGIONS.some((region) => region.nodes.includes(foot.node.id)) ? foot.node.id : null;
 }
 
 /** The anchorage of the region of node `id`, where the ship at `ship`, in the waters of `island` (a continent's id;

@@ -11,6 +11,8 @@ code:
   - client/src/game/islandWords.ts#exploreEntry
   - client/src/game/seaMarks.ts#landfallMarks
   - server/arrival.ts#offRegionOf
+  - crates/room-wasm/src/breach_door.rs#stand_gate
+  - server/accounts/finding.ts#BREACH_ZONES
 ---
 # Towns
 
@@ -38,13 +40,21 @@ the first, Underbough.
   its kind "Explore", no levels, and its press, "Explore", lands there. A landfall frames the region's places with the
   town among them; a player arrives at its first spawn facing from its spawns toward its middle. Its room takes a player
   from the sea only with the ship off its region (`offRegionOf`, [[Server]], "The host"); no gate leads into it.
+- **The Breach's gate.** Underbough is the Drowned Vale's zone ([[Breaches]]): its room stands the gate where its
+  layout stands the `breach-gate` module, and no other node's room does (`stand_gate`). The finder launches the Breach
+  from it (`BREACH_ZONES`), its runs are named for it (`node-underbough--breach-<tier>--run-<8>`), and a test of the
+  Breach copies it. A player launched for a run arrives at the gate from anywhere; one leaving the run comes back to
+  the gate, wherever the ship lies; one who logs out in the run, which keeps no place, logs back in where they last
+  stood in the town, out of the gate's company. Back at sea from the town, the ship lies where it lay: only a patrol
+  zone left finds it off the zone's own region (`regionLeft.ts`, [[Game]], "At sea").
 - **Not a city.** What reads a social space as a city's asks `isTown` first: a town's mark stands over its own
   ground, its sheet on the held map is its own land and never the city's plan, no city's pier sloops lie off it, its
   arrival does not look down over a parapet, the port's tile stays the city's, and the stranger neither meets a
-  player in it nor asks its room to hear her task, which its room would refuse.
+  player in it nor asks its room to hear her task, which its room refuses whether it has keepers or not.
 
 ## Limits
 
-- Underbough is its place and its tile alone: no streets, houses, keepers, great oak, pathway or Breach gate stand
-  in it.
+- Underbough is its place and its tile alone: no streets, houses, keepers, great oak or pathway stand in it, and its
+  layout stands no `breach-gate` module, so no Breach's gate stands anywhere. A player launched for the Breach arrives
+  at its first spawn, in no company, and no run's gate opens; the Saltgrass Downs' module is scenery alone.
 - It sounds as a city's social space does (`audio/place.ts`), and the HUD names it a social space.
