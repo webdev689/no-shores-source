@@ -1,280 +1,200 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { lookReach } from './aim.ts';
-import { AIM_CAM_TAU, type AimAsk, AimCamera, type AimShip, type Laid } from './aimCamera.ts';
-import { aimStation, byCanvas, LOWEST_ELEVATION } from './aimStation.ts';
-import { orbitClearance } from './shipClear.ts';
-import { HULL_DECKS, cellHeight } from '../ships/deck.ts';
-import { hullBox, SLOOP_HULL } from '../ships/hulls.ts';
+import {
+  AIM_CAM_TAU,
+  AIM_EYE,
+  type AimAsk,
+  AimCamera,
+  type AimShip,
+  batteryEye,
+  endEye,
+  type LyingBox,
+  mouthsOf,
+  segmentBoxEntry,
+  toLocal,
+  toWorld,
+} from './aimCamera.ts';
+import { batteryMouths, hullBox, SLOOP_HULL } from '../ships/hulls.ts';
+import type { SideName } from '../rules/fightRules.ts';
 
+type Point = readonly [number, number, number];
+/** The Frigate's hull by its wire number. */
+const FRIGATE_HULL = 3;
 // Heading north: starboard is east, forward is north (south negative).
 const SHIP: AimShip = { x: 100, y: 200, heading: 0, heave: 0, pitch: 0, roll: 0, hull: SLOOP_HULL };
-const HOME = { eye: [100, 275, 30] as const, yaw: 0, pitch: 0.3 };
-const STATION = aimStation(SLOOP_HULL);
-const ON_STARBOARD = [SHIP.x + STATION.eye[1], SHIP.y - STATION.eye[0], STATION.eye[2]] as const;
+const HOME: Point = [100, 275, 30];
 const near = (actual: number, wanted: number, within = 1e-6) => Math.abs(actual - wanted) <= within;
 const gap = (one: readonly number[], other: readonly number[]) =>
   Math.hypot(...one.map((value, axis) => value - (other[axis] ?? 0)));
-const asked = (want: 1 | -1 | null, more: Partial<AimAsk> = {}): AimAsk => ({
+const nearPoint = (actual: readonly number[], wanted: readonly number[], within = 1e-6) =>
+  assert.ok(gap(actual, wanted) <= within, `${actual.join(', ')} against ${wanted.join(', ')}`);
+const middleOf = (points: readonly Point[]): Point => {
+  const sum = points.reduce<Point>(
+    (all, point) => [all[0] + point[0], all[1] + point[1], all[2] + point[2]],
+    [0, 0, 0],
+  );
+  return [sum[0] / points.length, sum[1] / points.length, sum[2] / points.length];
+};
+/** The eye for one of the ship's batteries, from its own hull's mouths, with `others` about it. */
+const eyeOf = (side: SideName, ship = SHIP, others: readonly AimShip[] = []) =>
+  batteryEye(ship, side, mouthsOf(ship, side, null), others);
+const asked = (side: SideName | null, more: Partial<AimAsk> = {}): AimAsk => ({
   home: HOME,
-  want,
+  side,
   ship: SHIP,
-  pitch: 0.1,
   lay: null,
+  others: [],
   ...more,
 });
-/** Where a view's middle meets the sea (z = 0), from its eye. */
-const onSea = (view: { eye: readonly number[]; yaw: number; pitch: number }) => {
-  const reach = (view.eye[2] ?? 0) / Math.tan(view.pitch);
-  return [(view.eye[0] ?? 0) + Math.sin(view.yaw) * reach, (view.eye[1] ?? 0) - Math.cos(view.yaw) * reach] as const;
-};
 const settled = (camera: AimCamera, ask: AimAsk, frames = 180) => {
-  let frame = camera.frame(ask, 1 / 60);
-  for (let step = 1; step < frames; step++) frame = camera.frame(ask, 1 / 60);
-  return frame;
+  let eye = camera.eye(ask, 1 / 60);
+  for (let frame = 1; frame < frames; frame++) eye = camera.eye(ask, 1 / 60);
+  return eye;
 };
+/** How far the eye eases out in one frame from home, as DFO's: by 1 - e^(-dt / tau), smoothstepped. */
+const ONE_FRAME = 1 - Math.exp(-1 / 60 / AIM_CAM_TAU);
 
-test('pressing aim eases the view out to its battery over a fifth of a second, not in one frame', () => {
-  const camera = new AimCamera();
-  const first = camera.frame(asked(1), 1 / 60);
-  // DFO's: k eases by 1 - e^(-dt / tau), the eye moves by k smoothstepped: barely, the first frame.
-  assert.ok(AIM_CAM_TAU > 0.1 && gap(first.eye, HOME.eye) < 0.05 * gap(ON_STARBOARD, HOME.eye), 'barely moved');
-  const aimed = settled(camera, asked(1));
-  assert.ok(gap(aimed.eye, ON_STARBOARD) < 0.01, 'three seconds on it stands at the battery');
+test("over a broadside the eye stands 4 m out past its guns' middle, 3 m toward the stern and 5.5 m up", () => {
+  const starboard = middleOf(mouthsOf(SHIP, 'starboard', null));
+  nearPoint(eyeOf('starboard'), [starboard[0] + AIM_EYE.outM, starboard[1] + AIM_EYE.aftM, starboard[2] + AIM_EYE.upM]);
+  const port = middleOf(mouthsOf(SHIP, 'port', null));
+  nearPoint(eyeOf('port'), [port[0] - AIM_EYE.outM, port[1] + AIM_EYE.aftM, port[2] + AIM_EYE.upM]);
 });
 
-/** Whether a point in the world stands where the ship at `SHIP` is (under its deck or rail) or in its canvas in any
- *  wind: an eye aboard stands over its deck, clear of both, and comes in over its rail. */
-const inside = (hull: number, point: readonly number[]) => {
-  const local = [SHIP.y - (point[1] ?? 0), (point[0] ?? 0) - SHIP.x, point[2] ?? 0] as const;
-  const [low, high] = hullBox(hull);
-  const [along, out, up] = local;
-  const deck = HULL_DECKS[hull];
-  // Past the deck's edge, its rail's height across that row; past its ends, its hull's top but a metre.
-  const across = deck
-    ? Array.from({ length: deck.columns }, (_unused, column) => deck.west + (column + 0.5) * deck.cell)
-    : [];
-  const rail = Math.max(...across.map((x) => (deck && cellHeight(deck, x, -along)) ?? -Infinity));
-  const top = (deck && cellHeight(deck, out, -along)) ?? (rail > -Infinity ? rail : high[2] - 1);
-  const underRail = along > low[0] && along < high[0] && Math.abs(out) < high[1] && up < top;
-  return underRail || byCanvas(hull)(local, 0.25);
-};
-
-test('from the far beam, out to the battery and home again, the eye goes round the ship, never through its rig', () => {
-  for (const hull of [0, 2]) {
-    const ship = { ...SHIP, hull };
-    // The camera's own place across the ship from the side looked at, as the fight's orbit stands when aiming starts.
-    for (const home of [
-      { eye: [SHIP.x - 14, SHIP.y + 2, 8] as const, yaw: Math.PI / 2, pitch: 0.3 },
-      { eye: [SHIP.x - 75, SHIP.y, 30] as const, yaw: Math.PI / 2, pitch: 0.3 },
-    ]) {
-      const camera = new AimCamera();
-      const ask = (want: 1 | -1 | null) => asked(want, { ship, home });
-      for (let frame = 0; frame < 150; frame++) {
-        const { eye } = camera.frame(ask(1), 1 / 60);
-        assert.ok(!inside(hull, eye), `hull ${hull}, out, frame ${frame}: ${eye.map((value) => value.toFixed(1))}`);
-      }
-      for (let frame = 0; frame < 150; frame++) {
-        const { eye } = camera.frame(ask(null), 1 / 60);
-        assert.ok(!inside(hull, eye), `hull ${hull}, home, frame ${frame}: ${eye.map((value) => value.toFixed(1))}`);
-      }
-    }
-  }
+test('over the bow guns the eye stands 4 m on past them, or farther, clear of the jib that reaches out beyond', () => {
+  const [mouth = [0, 0, 0] as const] = batteryMouths(SLOOP_HULL, 'bow');
+  // Without its canvas, 4 m ahead of its guns.
+  nearPoint(endEye('bow', mouth, [1, 0, 0], []), [mouth[0] + AIM_EYE.aheadM, mouth[1], mouth[2] + AIM_EYE.upM]);
+  // The Sloop's jib's stay runs out 16.25 m forward of its middle: the eye stands 1.2 m past it.
+  nearPoint(toLocal(SHIP, eyeOf('bow')), [16.2511 + AIM_EYE.clearM, mouth[1], mouth[2] + AIM_EYE.upM], 1e-3);
 });
 
-test('taken from any place round any hull, near or far, the eye swings out and round in one sweep, never through a sail', () => {
-  for (const hull of [0, 1, 2, 3]) {
-    const ship = { ...SHIP, hull };
-    for (let degrees = 0; degrees < 360; degrees += 30)
-      for (const pitch of [0.05, 0.3, 0.8])
-        for (const zoom of [11.4, 25.6]) {
-          const yaw = (degrees * Math.PI) / 180;
-          const away = Math.max(zoom, orbitClearance(ship, [SHIP.x, SHIP.y, 6], yaw, pitch));
-          const back = [-Math.sin(yaw) * Math.cos(pitch), Math.cos(yaw) * Math.cos(pitch), Math.sin(pitch)];
-          const eye = [
-            SHIP.x + (back[0] ?? 0) * away,
-            SHIP.y + (back[1] ?? 0) * away,
-            6 + (back[2] ?? 0) * away,
-          ] as const;
-          for (const side of [1, -1] as const) {
-            const camera = new AimCamera();
-            const outs: number[] = [];
-            for (let frame = 0; frame < 90; frame++) {
-              const drawn = camera.frame(asked(side, { ship, home: { eye, yaw, pitch } }), 1 / 60).eye;
-              outs.push(Math.hypot((drawn[0] ?? 0) - SHIP.x, (drawn[1] ?? 0) - SHIP.y));
-              assert.ok(!inside(hull, drawn), `hull ${hull} ${degrees}° ${pitch} ${zoom} m, frame ${frame}`);
-            }
-            outs.forEach((here, index) => {
-              const [before, after] = [outs[index - 1] ?? here, outs[index + 1] ?? here];
-              const detour =
-                (here - before) * (here - after) > 0 ? Math.min(Math.abs(here - before), Math.abs(here - after)) : 0;
-              assert.ok(
-                detour < 0.05,
-                `hull ${hull} ${degrees}° ${pitch} ${zoom} m: out and back ${detour.toFixed(2)} m`,
-              );
-            });
-          }
-        }
-  }
+test('over the fire barrels the eye stands 5.5 m straight up, lifted clear of anything of its own it would stand in', () => {
+  const [mouth = [0, 0, 0] as const] = batteryMouths(SLOOP_HULL, 'stern');
+  nearPoint(toLocal(SHIP, eyeOf('stern')), [mouth[0], mouth[1], mouth[2] + AIM_EYE.upM]);
+  const box = (low: number, high: number): LyingBox => ({
+    middle: [0, 0, (low + high) / 2],
+    axes: [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ],
+    half: [2, 2, (high - low) / 2],
+  });
+  const middle: Point = [0, 0, 2];
+  nearPoint(endEye('stern', middle, [0, -1, 0], [box(5, 9)]), [0, 0, 9 + AIM_EYE.clearM], 1e-9);
+  // Lifted out of one into another over it, it is lifted again.
+  nearPoint(endEye('stern', middle, [0, -1, 0], [box(9.5, 12), box(5, 9)]), [0, 0, 12 + AIM_EYE.clearM], 1e-9);
 });
 
-test('the view looks square off the side taken at the water its guns are laid on: the sight is on the lay', () => {
-  const aimed = settled(new AimCamera(), asked(1));
-  assert.ok(aimed.look, 'it lays');
-  assert.equal(aimed.look.bearing, 90);
-  const range = STATION.eye[1] + lookReach(-0.1, STATION.eye[2]);
-  assert.ok(near(aimed.look.range, range), `${aimed.look.range} m out`);
-  const [east, south] = onSea(aimed);
-  assert.ok(near(east, SHIP.x + range, 1e-6), "the view's middle meets the sea that far out from its middle");
-  assert.ok(near(south, SHIP.y - STATION.ports[0], 1e-6), "and square off the battery's middle");
-  const ray = aimed.look.ray ?? [];
-  const way = [Math.sin(aimed.yaw) * Math.cos(aimed.pitch), -Math.cos(aimed.yaw) * Math.cos(aimed.pitch)];
-  assert.ok(near(ray[3] ?? 0, way[0] ?? 0) && near(ray[4] ?? 0, way[1] ?? 0), "the look's ray is the view's middle");
-  const port = settled(new AimCamera(), asked(-1));
-  assert.ok(port.look && port.look.bearing === -90 && near(onSea(port)[0], SHIP.x - range, 1e-6));
+test('each eye turns and heels with its ship', () => {
+  const east = { ...SHIP, heading: Math.PI / 2 };
+  const mouths = middleOf(mouthsOf(east, 'starboard', null));
+  // Heading east, its starboard side looks south and its stern lies west.
+  nearPoint(eyeOf('starboard', east), [mouths[0] - AIM_EYE.aftM, mouths[1] + AIM_EYE.outM, mouths[2] + AIM_EYE.upM]);
+  const heeled = { ...SHIP, heading: 0.7, heave: 0.4, pitch: 0.05, roll: -0.08 };
+  const local: Point = [3, -2, 5];
+  nearPoint(toLocal(heeled, toWorld(heeled, local)), local, 1e-9);
+  nearPoint(mouthsOf(heeled, 'bow', null)[0] ?? [], toWorld(heeled, batteryMouths(SLOOP_HULL, 'bow')[0] ?? [0, 0, 0]));
 });
 
-test("the view turns along the keel to stand over the volley's fall, the ship's own way carried by its balls", () => {
-  const fall = [SHIP.x + 40, SHIP.y - 1 - 4, 0] as const;
-  const lay: Laid = {
-    side: 'starboard',
-    launches: [[SHIP.x + 3, SHIP.y - 1, 2, 50, -5, 3]],
-    ends: [{ point: fall }],
-    elevation: 0,
-    reach: 300,
-  };
-  const aimed = settled(new AimCamera(), asked(1, { lay }));
-  const bearing = (to: readonly number[]) => Math.atan2((to[0] ?? 0) - aimed.eye[0], aimed.eye[1] - (to[1] ?? 0));
-  assert.ok(near(aimed.yaw, bearing(fall), 1e-6), 'its middle looks over the fall');
-  assert.ok(near(bearing(onSea(aimed)), bearing(fall), 1e-6), 'and meets the water on that line');
-  const otherSide = settled(new AimCamera(), asked(-1, { lay }));
-  assert.ok(near(onSea(otherSide)[1], SHIP.y - STATION.ports[0], 1e-6), "the other side's lay does not move it");
-});
-
-test("a look past the guns' longest throw or short of their nearest is held there, and its pitch with it", () => {
-  const lay: Laid = {
-    side: 'starboard',
-    launches: [[SHIP.x + 3, SHIP.y, 2, 0, 0, 0]],
-    ends: [],
-    elevation: 0.2,
-    reach: 60,
-  };
-  const far = settled(new AimCamera(), asked(1, { lay, pitch: -0.15 }));
-  assert.ok(far.look && near(far.look.range, 63), `held at ${far.look?.range} m`);
-  assert.ok(near(STATION.eye[1] + lookReach(-far.heldPitch, STATION.eye[2]), 63, 1e-6), 'its pitch held to match');
-  const close = settled(new AimCamera(), asked(1, { pitch: 1.2 }));
-  assert.ok(close.look && near(close.look.range, STATION.nearestM), `held at ${close.look?.range} m`);
-});
-
-test('with its guns at their lowest, the view goes no nearer than where their balls fall as the ship lies now', () => {
-  // A crest under the ship and a trough out there carry the lowest lay past its nearest at rest.
-  const lay: Laid = {
-    side: 'starboard',
-    launches: [[SHIP.x + 3, SHIP.y, 3, 0, 0, 0]],
-    ends: [{ point: [SHIP.x + 21, SHIP.y - 2, -0.7] }],
-    elevation: -LOWEST_ELEVATION,
-    reach: 150,
-  };
-  const close = settled(new AimCamera(), asked(1, { lay, pitch: 1.2 }));
-  assert.ok(close.look && near(close.look.range, 21, 1e-9), `held at ${close.look?.range} m`);
-  assert.ok(near(onSea(close)[0], SHIP.x + 21, 1e-6), 'and the sight stands there');
-  const lower = settled(new AimCamera(), asked(1, { lay: { ...lay, elevation: 0.05 - LOWEST_ELEVATION }, pitch: 1.2 }));
-  assert.ok(lower.look && near(lower.look.range, STATION.nearestM), 'guns that could go lower hold it at rest');
-});
-
-test("a ship drawn as one hull and firing another's guns lays no nearer than those guns reach", () => {
-  const brigFiringSloop = { ...SHIP, hull: 2, guns: SLOOP_HULL };
-  const close = settled(new AimCamera(), asked(1, { ship: brigFiringSloop, pitch: 1.2 }));
-  assert.ok(close.look && near(close.look.range, aimStation(SLOOP_HULL).nearestM), `${close.look?.range} m`);
-  assert.ok(aimStation(2).nearestM > aimStation(SLOOP_HULL).nearestM + 2, "the Brig's own reach nearer is longer");
-});
-
-test('letting go eases the view home again, and once home the camera is its own', () => {
-  const camera = new AimCamera();
-  settled(camera, asked(1));
-  const leaving = camera.frame(asked(null), 1 / 60);
-  assert.ok(gap(leaving.eye, ON_STARBOARD) < 0.05 * gap(HOME.eye, ON_STARBOARD), 'the first frame still stands by');
-  assert.equal(leaving.look, null, 'and lays nothing');
-  const home = settled(camera, asked(null), 240);
-  assert.deepEqual([home.eye, home.yaw, home.pitch], [HOME.eye, HOME.yaw, HOME.pitch]);
-});
-
-test('a held aim keeps the side it was taken on; taken again on the other, it goes home first, never across the ship', () => {
-  const camera = new AimCamera();
-  settled(camera, asked(1));
-  assert.equal(camera.frame(asked(-1), 1 / 60).look?.bearing, 90, 'held, the look stays on starboard');
-  camera.frame(asked(null), 1 / 60);
-  const [low, high] = hullBox(SLOOP_HULL);
-  const sides = new Set<number>();
-  let frame = camera.frame(asked(-1), 1 / 60);
-  for (let step = 0; step < 240; step++) {
-    frame = camera.frame(asked(-1), 1 / 60);
-    const [east, south, up] = frame.eye;
-    const [along, out] = [SHIP.y - south, east - SHIP.x];
-    if (along > low[0] && along < high[0] && Math.abs(out) < high[1] + 1 && up < 20) sides.add(Math.sign(out));
-  }
-  assert.ok(sides.size < 2, 'over the ship only on the side it goes out to: never across its middle');
-  assert.ok(
-    frame.look?.bearing === -90 && gap(frame.eye, [SHIP.x - STATION.eye[1], ON_STARBOARD[1], ON_STARBOARD[2]]) < 0.01,
+test("another ship's hull in the way stops the eye 1.2 m short of it, on its way out from the guns", () => {
+  const free = eyeOf('starboard');
+  const middle = middleOf(mouthsOf(SHIP, 'starboard', null));
+  // A Frigate close alongside to starboard, heading the same way: its port side 7.3 m east of the Sloop's middle.
+  const frigate = { ...SHIP, x: 113, hull: FRIGATE_HULL };
+  const side = frigate.x + hullBox(FRIGATE_HULL)[0][1];
+  const pulled = eyeOf('starboard', SHIP, [frigate]);
+  assert.ok(near(pulled[0], side - AIM_EYE.clearM, 1e-9), `${pulled[0]} against ${side - AIM_EYE.clearM}`);
+  const share = (pulled[0] - middle[0]) / (free[0] - middle[0]);
+  nearPoint(
+    pulled,
+    [0, 1, 2].map((axis) => (middle[axis] ?? 0) + ((free[axis] ?? 0) - (middle[axis] ?? 0)) * share),
   );
+  nearPoint(eyeOf('starboard', SHIP, [{ ...frigate, x: 160 }]), free, 1e-12);
+  nearPoint(eyeOf('port', SHIP, [frigate]), eyeOf('port'), 1e-12);
 });
 
-test('a held aim dragged across 120 px swings round to the other side, out over the stern, aiming all the while', () => {
-  const idle = new AimCamera();
-  idle.drag(-500);
-  assert.equal(settled(idle, asked(1)).look?.bearing, 90, 'no aim was held, so none was swung');
+test('a segment enters a box where it first meets it grown by the pad, at once if it starts in it, never passing by', () => {
+  const box: LyingBox = {
+    middle: [10, 0, 0],
+    axes: [
+      [1, 0, 0],
+      [0, 1, 0],
+      [0, 0, 1],
+    ],
+    half: [2, 2, 2],
+  };
+  assert.ok(near(segmentBoxEntry([0, 0, 0], [20, 0, 0], box, 1) ?? -1, 7 / 20, 1e-12));
+  assert.equal(segmentBoxEntry([10, 0, 0], [20, 0, 0], box, 0), 0);
+  assert.equal(segmentBoxEntry([0, 5, 0], [20, 5, 0], box, 0.5), null);
+  assert.equal(segmentBoxEntry([0, 0, 0], [5, 0, 0], box, 1), null, 'stopping short');
+});
+
+test("the battery's mouths are the lay's where it lays that battery, else the hull's; a ship firing another's guns", () => {
+  const lay = { side: 'starboard' as const, launches: [[1, 2, 3, 40, 0, 5]] };
+  assert.deepEqual(mouthsOf(SHIP, 'starboard', lay), [[1, 2, 3]]);
+  nearPoint(mouthsOf(SHIP, 'port', lay)[0] ?? [], toWorld(SHIP, batteryMouths(SLOOP_HULL, 'port')[0] ?? [0, 0, 0]));
+  // The story's Brig fires the Sloop's guns.
+  const brig = { ...SHIP, hull: 2, guns: SLOOP_HULL };
+  assert.equal(mouthsOf(brig, 'bow', null).length, 1);
+  assert.equal(mouthsOf({ ...SHIP, hull: 2 }, 'bow', null).length, 2);
+});
+
+test('pressing aim eases the eye out over a fifth of a second, smoothstepped: barely, the first frame', () => {
   const camera = new AimCamera();
-  settled(camera, asked(1));
-  camera.drag(-60);
-  assert.equal(settled(camera, asked(1), 30).look?.bearing, 90, 'half as far, and the aim holds its side');
-  for (let flick = 0; flick < 10; flick++) camera.drag(-30, 40);
-  assert.equal(
-    settled(camera, asked(1), 30).look?.bearing,
-    90,
-    'a flick laying range, more down than across, swings none',
+  const there = eyeOf('starboard');
+  const first = camera.eye(asked('starboard'), 1 / 60);
+  const eased = ONE_FRAME * ONE_FRAME * (3 - 2 * ONE_FRAME);
+  assert.ok(near(camera.eased, eased, 1e-12));
+  nearPoint(
+    first,
+    [0, 1, 2].map((axis) => (HOME[axis] ?? 0) + ((there[axis] ?? 0) - (HOME[axis] ?? 0)) * eased),
   );
-  // From starboard a drag to the left turns the look forward: the eye goes out astern, where the home now stands.
-  camera.drag(-150);
-  const [low, high] = hullBox(SLOOP_HULL);
-  const sides = new Set<number>();
-  let [frame, laid, astern] = [camera.frame(asked(1), 1 / 60), 0, false];
-  for (let step = 0; step < 240; step++) {
-    frame = camera.frame(asked(1), 1 / 60);
-    if (frame.look) laid += 1;
-    const [east, south, up] = frame.eye;
-    const [along, out] = [SHIP.y - south, east - SHIP.x];
-    astern ||= along < low[0] - 10;
-    if (along > low[0] && along < high[0] && Math.abs(out) < high[1] + 1 && up < 20) sides.add(Math.sign(out));
-  }
-  assert.ok(sides.size < 2, 'never across the ship');
-  assert.ok(astern, 'out over the stern');
-  assert.equal(frame.look?.bearing, -90, 'laid to port at the end, though the orbit still looks to starboard');
-  assert.ok(laid > 0 && laid < 240, 'nothing laid until it is there');
-  assert.ok(gap(frame.eye, [SHIP.x - STATION.eye[1], ON_STARBOARD[1], ON_STARBOARD[2]]) < 0.01);
-  camera.frame(asked(null), 1 / 60);
-  camera.drag(-500);
-  assert.equal(
-    settled(camera, asked(-1)).look?.bearing,
-    -90,
-    'let go, a drag swings nothing; the next aim is taken where it looks',
+  assert.ok(gap(first, HOME) < 0.02 * gap(there, HOME), 'not a cut');
+  nearPoint(settled(camera, asked('starboard'), 120), there, 1e-3);
+});
+
+test('let go, it eases home again, and once home the eye is the home eye itself', () => {
+  const camera = new AimCamera();
+  settled(camera, asked('starboard'));
+  const away = [camera.eye(asked(null), 1 / 60), camera.eye(asked(null), 1 / 60)].map((eye) => gap(eye, HOME));
+  assert.ok((away[1] ?? 0) < (away[0] ?? 0) && (away[0] ?? 0) > 1, `${away.join(' then ')} m from home`);
+  assert.equal(settled(camera, asked(null), 120), HOME);
+  assert.equal(camera.eased, 0);
+});
+
+test('turned to another battery while aiming, the eye slides there along its ship rather than jumping', () => {
+  const camera = new AimCamera();
+  const [starboard, stern] = [eyeOf('starboard'), eyeOf('stern')];
+  settled(camera, asked('starboard'));
+  const first = camera.eye(asked('stern'), 1 / 60);
+  assert.ok(near(gap(first, starboard) / gap(stern, starboard), ONE_FRAME, 1e-4), 'a frame of the way');
+  nearPoint(settled(camera, asked('stern')), stern, 1e-3);
+});
+
+test('the eye rides its ship: moved, turned and heaved, it keeps its place aboard at once', () => {
+  const camera = new AimCamera();
+  const before = settled(camera, asked('port'));
+  const moved = { ...SHIP, x: 130, y: 180, heading: 0.4, heave: 0.6 };
+  const after = camera.eye(asked('port', { ship: moved }), 1 / 60);
+  nearPoint(toLocal(moved, after), toLocal(SHIP, before), 1e-4);
+});
+
+test('a frame takes the battery its look bears on, goes out only while the guns can speak, and lays only aiming', () => {
+  const frame = { home: HOME, ship: SHIP, pitch: 0.2, lay: null, others: [] } as const;
+  const sides = [0, Math.PI / 2, Math.PI, -Math.PI / 2].map(
+    (yaw) => new AimCamera().frame({ ...frame, yaw, aiming: false, speaks: false }, 1 / 60).side,
   );
-});
-
-test('the eye rides the ship as drawn: its heave, its bow rising and its heel carry it', () => {
+  assert.deepEqual(sides, ['bow', 'starboard', 'stern', 'port']);
+  const silent = new AimCamera().frame({ ...frame, yaw: Math.PI / 2, aiming: true, speaks: false }, 1 / 60);
+  assert.equal(silent.eye, HOME, 'a sinking ship never moves its eye');
+  assert.ok(silent.look && near(silent.look.bearing, 90), 'yet still lays its look');
   const camera = new AimCamera();
-  settled(camera, asked(1));
-  const rolled = { ...SHIP, heave: 1.5, roll: 0.2, pitch: 0.1, heading: 0.3 };
-  const aimed = settled(camera, asked(1, { ship: rolled }), 30);
-  // Starboard heeled down by 0.2 rad: the eye stands lower than over a level deck, and moves with it.
-  const level = settled(new AimCamera(), asked(1, { ship: { ...rolled, roll: 0, pitch: 0 } }));
-  assert.ok(aimed.eye[2] < level.eye[2] - 0.1, `${aimed.eye[2]} against ${level.eye[2]}`);
-  assert.ok(near(gap(aimed.eye, [rolled.x, rolled.y, rolled.heave]), gap(ON_STARBOARD, [SHIP.x, SHIP.y, 0]), 1e-6));
-});
-
-test('the eye aboard leans in on the zoom as it eases in', () => {
-  const camera = new AimCamera();
-  const first = camera.frame(asked(1), 1 / 60);
-  assert.ok(first.eased > 0 && first.eased < 0.1, `${first.eased}`);
-  assert.ok(settled(camera, asked(1), 120).eased > 0.999);
-  assert.equal(settled(camera, asked(null), 240).eased, 0, 'home, none');
+  const aiming = { ...frame, yaw: Math.PI / 2, aiming: true, speaks: true };
+  let shown = camera.frame(aiming, 1 / 60);
+  for (let step = 0; step < 120; step++) shown = camera.frame(aiming, 1 / 60);
+  nearPoint(shown.eye, eyeOf('starboard'), 1e-3);
+  assert.deepEqual(shown.look?.ray?.slice(0, 3), [...shown.eye], 'laid from the eye drawn');
+  assert.equal(camera.frame({ ...aiming, aiming: false, speaks: false }, 1 / 60).look, null);
 });

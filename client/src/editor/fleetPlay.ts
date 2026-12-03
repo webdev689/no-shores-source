@@ -1,9 +1,10 @@
 import type { FightEvent, ShotName } from '../rules/fightRules.ts';
-import type { FleetLay, FleetLook } from '../rules/fleetRules.ts';
+import type { FightLay } from '../rules/fightRules.ts';
+import type { FleetLook } from '../rules/fleetRules.ts';
 import type { ShipFloats } from '../rules/landRules.ts';
 import { RANKS, shipName } from '../ships/shipBars.ts';
 import { Afloat } from './afloat.ts';
-import { wordsFor } from './fighting.ts';
+import { layWords, wordsFor } from './fighting.ts';
 import type { FleetInput, FleetSession, FleetVessel } from './fleetLink.ts';
 
 /** How long a message stays on the panel, seconds. */
@@ -46,7 +47,7 @@ export class FleetSloop extends Afloat {
   }
 
   /** Its look's lay, as the room would lay it now. */
-  lay(look: FleetLook, now: number): FleetLay | null {
+  lay(look: FleetLook, now: number): FightLay | null {
     return this.session.lay(look, now);
   }
 
@@ -73,16 +74,18 @@ export class FleetSloop extends Afloat {
 
   /** The panel's lines at `now`: its hurts and guns, the nearest captain's, its lay, the broadside warning, the fleet,
    *  and the messages. */
-  lines(now: number, lay: FleetLay | null): string[] {
+  lines(now: number, lay: FightLay | null): string[] {
     const own = this.session.own();
     const whole = (have: number, most: number) => `${Math.ceil(have)}/${most}`;
     const lines: string[] = [];
     if (own) {
-      const side = (index: 0 | 1) => (own.guns.left[index] > 0 ? `${own.guns.left[index].toFixed(1)} s` : 'ready');
+      const side = (index: 0 | 1 | 2 | 3) =>
+        own.guns.left[index] > 0 ? `${own.guns.left[index].toFixed(1)} s` : 'ready';
       const load = LOADS[own.load - 1] ?? 'round';
       lines.push(
         `Your Sloop: hull ${whole(own.hurts.hull, own.hurts.maxHull)}, sails ${whole(own.hurts.sail, own.hurts.maxSail)}.` +
-          ` Port ${side(0)}, starboard ${side(1)}. ${load[0]?.toUpperCase() ?? ''}${load.slice(1)} shot.` +
+          ` Bow ${side(2)}, port ${side(0)}, starboard ${side(1)}, stern ${side(3)} (${own.barrels} fire barrels).` +
+          ` ${load[0]?.toUpperCase() ?? ''}${load.slice(1)} shot.` +
           (own.braced ? ' Braced.' : ''),
       );
     } else lines.push('Putting to sea…');
@@ -101,7 +104,7 @@ export class FleetSloop extends Afloat {
           ` hull ${whole(hurts.hull, hurts.maxHull)}, sails ${whole(hurts.sail, hurts.maxSail)}, ${Math.round(hurts.crew)} men.`,
       );
     }
-    if (lay) lines.push(`Laying the ${lay.side} guns${lay.onTarget ? ': on target.' : '.'}`);
+    if (lay) lines.push(layWords(lay, true));
     const id = this.session.id;
     const broadside = captains.some(
       (vessel) => vessel.target === id && vessel.runOut !== 0 && vessel.state === 'afloat',

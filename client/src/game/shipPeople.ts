@@ -9,7 +9,7 @@ import { cardStand, frameAt, viewOf } from '../player/figures.ts';
 import type { SideName } from '../rules/fightRules.ts';
 import type { FoeType } from '../rules/roster.ts';
 import { cellHeight, type Deck, deckToWorld, HULL_DECKS, type Lying, SLOOP_DECK, worldToDeck } from '../ships/deck.ts';
-import { hullGuns } from '../ships/hulls.ts';
+import { batteryMouths, hullGuns } from '../ships/hulls.ts';
 import { captainStands, HANDS_BY_HULL, handsShown, type ShipCrew } from '../ships/shipCrew.ts';
 import type { ShipPlace } from '../ships/shipView.ts';
 import type { Shot } from './camera.ts';
@@ -84,17 +84,23 @@ function seedOf(key: string): number {
 }
 
 /** Where a hand stands to serve each gun of a hull's walked deck, by side, fore to aft: inboard of its mouth, facing
- *  out over that side. A gun whose mouth stands under that deck is a lower gun deck's, and left out. */
+ *  out over that side, or abaft a bow gun facing ahead. A gun whose mouth stands under that deck is a lower gun deck's,
+ *  and left out; the stern's fire barrels are rolled, not served. */
 const postsByHull = new Map<number, Readonly<Record<SideName, readonly Post[]>>>();
 function gunPosts(hull: number, deck: Deck): Readonly<Record<SideName, readonly Post[]>> {
   const known = postsByHull.get(hull);
   if (known) return known;
-  const posts: Record<SideName, Post[]> = { port: [], starboard: [] };
+  const posts: Record<SideName, Post[]> = { port: [], starboard: [], bow: [], stern: [] };
   for (const { side, mouth } of hullGuns(hull)) {
     const out = side === 'starboard' ? 1 : -1;
     const [x, y] = [mouth[1] - out * AT_GUN_M, -mouth[0]];
     const z = cellHeight(deck, x, y);
     if (z !== null && z <= mouth[2]) posts[side].push({ x, y, z, facing: (out * Math.PI) / 2 });
+  }
+  for (const mouth of batteryMouths(hull, 'bow')) {
+    const [x, y] = [mouth[1], AT_GUN_M - mouth[0]];
+    const z = cellHeight(deck, x, y);
+    if (z !== null && z <= mouth[2]) posts.bow.push({ x, y, z, facing: 0 });
   }
   postsByHull.set(hull, posts);
   return posts;

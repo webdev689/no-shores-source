@@ -11,7 +11,7 @@ import { BAR_TONES, VITAL_SIZES } from './barFrame.ts';
 export type SeaShot = 'round' | 'grape' | 'chain' | 'heated';
 /** The pictures the ship's bar draws its abilities with: a side's gun, the burst, the brace and each load. */
 /** The bar's pictures: a ship's abilities', and the horseshoe of a rider's boost, whose ring is drawn as theirs are. */
-export type ShipIcon = 'port' | 'starboard' | 'burst' | 'brace' | 'horseshoe' | SeaShot;
+export type ShipIcon = 'port' | 'starboard' | 'bow' | 'stern' | 'burst' | 'brace' | 'horseshoe' | SeaShot;
 
 /** One of the ship's abilities as its bar shows it, so another is one more of them: which it is and its picture, its
  *  name and the key that uses it as a keycap draws it (`pad:` before a pad's button); whether it is ready, recharging
@@ -29,6 +29,8 @@ export interface ShipAbility {
   readonly running: number;
   readonly laid: boolean;
   readonly said: string;
+  /** How many it has left to use, where it counts them (the stern's fire barrels). */
+  readonly count?: number;
 }
 
 /** What the readout shows: the player's ship, the ship the card is on, and its last volley's count; any of them

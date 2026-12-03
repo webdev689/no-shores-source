@@ -2,9 +2,8 @@
 // down from the raised sea to their Sloop at true scale, every captain in its own hull and colours, and the sea
 // room's fight is fought there, by the World Editor's own fight (its aim, lay, effects and panel), until every
 // captain sinks or is gone; then it pans back up.
-import { AIM_LOOK_TOP, lookBearing } from '../editor/aim.ts';
-import { AIM_ZOOM, AimCamera, type AimFrame, type AimShip } from '../editor/aimCamera.ts';
-import { aimStation } from '../editor/aimStation.ts';
+import { AimCamera, type AimFrame, type AimShip } from '../editor/aimCamera.ts';
+import { AIM_HIGHEST_LOOK } from '../editor/aimInput.ts';
 import { type FightInput, type FightSource, Fighting } from '../editor/fighting.ts';
 import { type MarkDrawer, Naval, type Window } from '../editor/naval.ts';
 import { cameraOf, type Orbit } from '../editor/orbit.ts';
@@ -143,8 +142,8 @@ export class SeaCombat {
   private readonly held = new Set<string>();
   private readonly presses: string[] = [];
   private aiming = false;
-  /** The aim's last frame: the view it drew and the look it laid. */
-  private aimed: AimFrame | null = null;
+  /** The battery the look bore on at the last frame, lit on the bar. */
+  private looking: AimFrame['side'] | null = null;
   private fire = false;
   /** Shift tapped since the last frame: a burst of speed asked for. */
   private boost = false;
@@ -197,8 +196,6 @@ export class SeaCombat {
     this.ownHull = own?.hull ?? first.player.hull_kind ?? SLOOP_HULL;
     this.ownGuns = own ? SLOOP_HULL : this.ownHull;
     this.ownLook = own ? { side: 'player' } : playerLook((fought as SeaRoom).ownShip);
-    // Its aim's station found as the fight opens, not on the first aim.
-    aimStation(this.ownHull);
     this.naval = new Naval(marks, shown);
     this.naval.shipsOf = (answer) => this.feelShips(answer);
     const source = own?.source ?? roomSource(fought as SeaRoom, first);
@@ -274,39 +271,31 @@ export class SeaCombat {
     this.held.clear();
   }
 
-  /** A drag of the view, in pixels: it turns the camera round the ship; while aiming, the look stays square off
-   *  the side taken, a drag up or down lays the guns farther or nearer, and one across swings the aim round to the
-   *  other side (`AimCamera.drag`). */
+  /** A drag of the view, in pixels: it turns the camera round the ship, and while aiming the look with it, as DFO's
+   *  free look turns, the battery following where the look bears. */
   drag(right: number, down: number): void {
-    const yaw = this.aiming ? this.orbit.yaw : this.orbit.yaw + right * DRAG_TURN;
-    this.orbit = { yaw, pitch: this.pitched(this.orbit.pitch + down * DRAG_TURN) };
-    if (this.aiming) this.aimCamera.drag(right, down);
+    this.orbit = { yaw: this.orbit.yaw + right * DRAG_TURN, pitch: this.pitched(this.orbit.pitch + down * DRAG_TURN) };
   }
 
-  /** A pitch within the aim's clamp while aiming, else the orbit's. */
+  /** A pitch within the aim's reach while aiming (over the horizon, where the guns throw farthest), else the
+   *  orbit's. */
   private pitched(pitch: number): number {
-    return Math.min(PITCH[1], Math.max(this.aiming ? -AIM_LOOK_TOP : PITCH[0], pitch));
+    return Math.min(PITCH[1], Math.max(this.aiming ? AIM_HIGHEST_LOOK : PITCH[0], pitch));
   }
 
-  /** The right button held aims; let go, the lay held fires. A left click while aiming holds fire. */
+  /** The right button held aims; let go, the battery the look bears on fires as it stands, or the rules say why it
+   *  cannot. A left click while aiming holds fire. */
   aim(held: boolean): void {
-    // Let go while the view still eases round to the side taken, nothing is laid, so nothing fires.
-    if (this.aiming && !held && this.aimed?.look) this.fire = true;
-    if (this.aiming && !held) this.leaveAim();
+    if (this.aiming && !held) this.fire = true;
     this.aiming = held;
     this.orbit = { ...this.orbit, pitch: this.pitched(this.orbit.pitch) };
   }
 
+  /** The aim let go unfired, as DFO says it. */
   holdFire(): void {
-    if (this.aiming) this.leaveAim();
+    if (this.aiming) this.naval.say('Hold fire.', this.waterTime);
     this.aiming = false;
     this.orbit = { ...this.orbit, pitch: this.pitched(this.orbit.pitch) };
-  }
-
-  /** Let go of the aim, the camera goes on round the ship looking the way the aim looked, so it eases home without a
-   *  swing. */
-  private leaveAim(): void {
-    if (this.aimed) this.orbit = { ...this.orbit, yaw: this.aimed.yaw };
   }
 
   /** Whether the right button holds the aim. */
@@ -351,18 +340,22 @@ export class SeaCombat {
     return { ...target, targetZ: target.targetZ + ORBIT.lookOverM, ...this.orbit, distance: this.backed };
   }
 
-  /** The aim's frame: the orbit's view eased out to the ship's battery on the side looked at while aiming (never for
-   *  a sinking ship, its guns silent), and the look it lays. */
+  /** The aim's frame (`AimCamera.frame`): the orbit's eye eased out to the battery the look bears on while aiming
+   *  (never for a sinking ship, its guns silent), clear of every captain's hull, and the look it lays. */
   private aimAt(orbit: Orbit, seconds: number): AimFrame {
     // The orbit's own eye keeps the orbit's clamp, so a look raised over the horizon never takes it under the sea.
     const [eastM, southM, upM] = cameraOf({ ...orbit, pitch: Math.max(PITCH[0], orbit.pitch) }).eye;
-    const eye = [eastM + this.window.leftM, southM + this.window.topM, upM] as const;
-    const home = { eye, yaw: orbit.yaw, pitch: orbit.pitch };
-    const ship = this.ownShip();
-    const afloat = this.last.player.state === 'afloat';
-    const want = this.aiming && afloat ? (lookBearing(this.orbit.yaw, ship.heading) >= 0 ? 1 : -1) : null;
-    const ask = { home, want, ship, pitch: this.orbit.pitch, lay: this.last.lay } as const;
-    return this.aimCamera.frame(ask, seconds);
+    const home = [eastM + this.window.leftM, southM + this.window.topM, upM] as const;
+    const others = this.vessels()
+      .filter(({ number, vessel }) => number > 0 && vessel.state !== 'sunk')
+      .map(({ vessel, hull }): AimShip => {
+        const [x = 0, y = 0, heading = 0] = vessel.ship;
+        const [heave = 0, pitch = 0, roll = 0] = vessel.pose;
+        return { x, y, heading, heave, pitch, roll, hull };
+      });
+    const [aiming, speaks] = [this.aiming, this.aiming && this.last.player.state === 'afloat'];
+    const ask = { home, ship: this.ownShip(), yaw: orbit.yaw, pitch: orbit.pitch, aiming, speaks, others };
+    return this.aimCamera.frame({ ...ask, lay: this.last.lay }, seconds);
   }
 
   /** One frame of the fight, `seconds` on at `time`: it steps, and answers the fight's own view, drawing to `far`,
@@ -372,14 +365,11 @@ export class SeaCombat {
     // The answer that came since the last frame first: the ship is drawn from it, so the eye riding it rides it too.
     this.last = this.naval.view ?? this.last;
     const aimed = this.aimAt(this.orbitAt(seconds), seconds);
-    this.aimed = aimed;
-    // The guns laid no nearer than their lowest and no farther than their longest, the look's pitch held there.
-    if (this.aiming) this.orbit = { ...this.orbit, pitch: aimed.heldPitch };
-    const look = this.aiming ? aimed.look : null;
+    this.looking = aimed.side;
     const input: FightInput = {
       held: this.held,
       press: this.presses.shift(),
-      look,
+      look: aimed.look,
       fire: this.fire,
       loadSteps: this.loadSteps,
       boost: this.boost,
@@ -399,12 +389,12 @@ export class SeaCombat {
     this.down = Math.min(1, Math.max(0, this.down + (this.going * seconds) / PAN_S));
     const jar = this.shake.jarAt(time);
     const { eye } = aimed;
+    // Only the eye moves for the aim: the view looks where the player looks, as wide as ever.
     return {
       eye: [eye[0] + jar.east, eye[1] + jar.south, eye[2] + jar.up],
-      yaw: aimed.yaw + jar.yaw,
-      pitch: aimed.pitch + jar.pitch,
-      // Zoomed a little as the aim eases in, as Black Flag's.
-      fov: FIELD_OF_VIEW * (1 - AIM_ZOOM * aimed.eased),
+      yaw: this.orbit.yaw + jar.yaw,
+      pitch: this.orbit.pitch + jar.pitch,
+      fov: FIELD_OF_VIEW,
       near: 0.3,
       far,
     };
@@ -584,7 +574,7 @@ export class SeaCombat {
    *  captain, E to board one struck alongside, and its last volley's tally; none once the fight is over. */
   display(now: number): SeaFightModel | null {
     const keys = { boardKey: boundWord('use'), braceKey: boundCap('brace'), keys: shipKeys() };
-    return this.naval.display(now, { boardable: this.room?.mayBoard ?? false, ...keys });
+    return this.naval.display(now, { boardable: this.room?.mayBoard ?? false, ...keys }, this.looking);
   }
 
   /** The fight's messages standing at `now`, DFO's toasts. */

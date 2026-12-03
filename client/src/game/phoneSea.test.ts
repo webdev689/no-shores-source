@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { sideForBearing } from '../editor/aim.ts';
 import type { MarkDrawer } from '../editor/naval.ts';
 import type { FightCaptain, FightOrders, FightVessel, FightView } from '../rules/fightRules.ts';
 import { IDLE, Input } from '../player/input.ts';
@@ -177,7 +178,7 @@ const vessel: FightVessel = {
   max_crew: 0,
   state: 'afloat',
   fires: 0,
-  guns: { left: [0, 0], progress: [1, 1], load: 'round', braced: false },
+  guns: { left: [0, 0, 0, 0], progress: [1, 1, 1, 1], load: 'round', braced: false, barrels: 4 },
   boost: [0, 1],
 };
 const captain: FightCaptain = {
@@ -229,24 +230,25 @@ function phoneFight() {
   return { ...phone, fight, orders, frames };
 }
 
-test('in a sea fight a finger held brings the guns to bear, dragged turns their aim, and lifted fires', async () => {
+test('in a sea fight a finger held lays the battery the view looks over, dragged turns the look, and lifted fires', async () => {
   const { fight, orders, frames, finger, done } = phoneFight();
   try {
     finger('pointerdown', 1, 300, 300);
     await frames(1);
     assert.equal(fight.aimingNow, true, 'held, the guns come to bear');
     await frames(45);
-    const laid = orders.at(-1)?.aim?.bearing;
-    assert.ok(laid === 90 || laid === -90, `laid on a side: ${laid}`);
+    const laid = orders.at(-1)?.aim?.bearing ?? Number.NaN;
+    assert.ok(Math.abs(laid) < 1e-6, `looking along the keel, its bow guns: ${laid}`);
     assert.equal(orders.at(-1)?.fire, false);
-    // Dragged briskly across, the aim swings round to the other side, aiming all the while.
+    // Dragged across, the look turns with the view onto a broadside, aiming all the while.
     for (let step = 1; step <= 10; step++) {
-      finger('pointermove', 1, 300 + (laid === 90 ? -1 : 1) * step * 30, 300);
+      finger('pointermove', 1, 300 + step * 30, 300);
       await frames(1);
     }
     await frames(60);
     assert.equal(fight.aimingNow, true);
-    assert.equal(orders.at(-1)?.aim?.bearing, -(laid ?? 0), 'the drag swung it to the other side');
+    const turned = orders.at(-1)?.aim?.bearing ?? Number.NaN;
+    assert.ok(['port', 'starboard'].includes(sideForBearing(turned)), `the drag turned it abeam: ${turned}`);
     finger('pointerup', 1, 600, 300);
     await frames(2);
     assert.ok(

@@ -6,9 +6,18 @@
 /** DFO's shaker: the most a jar may be, how rough it is (waves a second, about), how long it swells and dies away
  *  (seconds), and how far a jar of one moves the eye (metres) and turns it (degrees) at most either way. */
 export const SHAKE = { most: 10, roughness: 10, inS: 0.3, outS: 0.5, metres: 0.15, degrees: 1 } as const;
-/** DFO's jars: a long gun of its own firing, a ball striking it or holing it, a fall alongside at its nearest, and a
- *  magazine going up at its side, less to none at its reach (metres). */
-export const KICKS = { gun: 1.1, hit: 1.6, holed: 2.5, near: 0.7, magazine: 2.4, magazineReachM: 160 } as const;
+/** DFO's jars: a swivel of its own firing (each gun of its ripple, as its guns are swivels), a ball striking it or
+ *  holing it, a fall alongside at its nearest, a magazine going up at its side, less to none at its reach (metres),
+ *  and a fire barrel bursting on it. */
+export const KICKS = {
+  swivel: 0.45,
+  hit: 1.6,
+  holed: 2.5,
+  near: 0.7,
+  magazine: 2.4,
+  magazineReachM: 160,
+  blast: 3.2,
+} as const;
 
 /** Where the eye is moved (metres east, south and up) and turned (radians of yaw and pitch). */
 export interface Jar {

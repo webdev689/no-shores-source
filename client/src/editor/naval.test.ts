@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FightCaptain, FightLay, FightVessel, FightView } from '../rules/fightRules.ts';
 import type { LandView } from '../rules/landRules.ts';
-import { aimStation } from './aimStation.ts';
+import { batteryEye, mouthsOf } from './aimCamera.ts';
 import { type FightSource, Fighting } from './fighting.ts';
 import type { Sailed } from '../terrain/landClient.ts';
-import { aimOf, Naval } from './naval.ts';
+import { ARC_POINTS, aimOf, FALL_POINTS, fallArc, Naval } from './naval.ts';
+import { SLOOP_HULL } from '../ships/hulls.ts';
 import { countingGpu } from '../gpuForTests.ts';
 import { cameraOf, type Orbit } from './orbit.ts';
 import { Sailing, type SailSource } from './sailing.ts';
@@ -21,7 +22,7 @@ const vessel: FightVessel = {
   max_crew: 0,
   state: 'afloat',
   fires: 0,
-  guns: { left: [0, 0], progress: [1, 1], load: 'round', braced: false },
+  guns: { left: [0, 0, 0, 0], progress: [1, 1, 1, 1], load: 'round', braced: false, barrels: 4 },
   boost: [0, 1],
 };
 const captain: FightCaptain = {
@@ -183,7 +184,6 @@ const LAID: FightLay = {
     { time: 1, point: [20, 2, 0.1], water: true, strike: null },
   ],
   radius: 1,
-  spread: 1,
   on_target: true,
 };
 
@@ -201,26 +201,49 @@ test("the aim shows each gun's flight to where it stops, a strike where it meets
   assert.equal(aim.radius, 1.6, "DFO's least ring");
 });
 
-test('a lay just taken fans its arcs out as wide as it scatters, and they close in as it settles', () => {
-  const fanned = aimOf({ ...LAID, spread: 2 }, vessel, WINDOW, 1);
-  const settled = aimOf(LAID, vessel, WINDOW, 1);
-  assert.ok(fanned && settled);
-  const fallOf = (aim: typeof fanned, gun: number) => aim.arcs[gun]?.at(-1) ?? [0, 0, 0];
-  // The two falls, settled, lie apart by so much; fanned at twice the spread, twice as far from their middle.
-  const gapOf = (aim: typeof fanned) =>
-    Math.hypot(fallOf(aim, 1)[0] - fallOf(aim, 0)[0], fallOf(aim, 1)[1] - fallOf(aim, 0)[1]);
-  assert.ok(Math.abs(gapOf(fanned) - 2 * gapOf(settled)) < 1e-9, `${gapOf(fanned)} against ${gapOf(settled)}`);
-  assert.deepEqual(fanned.arcs[0]?.[0], settled.arcs[0]?.[0], 'each from its own gun');
-  assert.deepEqual(fanned.zone[0]?.slice(0, 2), fallOf(fanned, 1).slice(0, 2), 'its ring under its fanned fall');
-  assert.deepEqual(fanned.strikes, settled.strikes, 'a strike stays where the ball meets the ship');
+test("each gun's flight is drawn in eighteen points, evenly in time, and a ball still aloft for four seconds of it", () => {
+  const aim = aimOf({ ...LAID, ends: [LAID.ends[0] ?? null, null] }, vessel, WINDOW, 1);
+  assert.ok(aim);
+  const [struck = [], aloft = []] = aim.arcs;
+  assert.deepEqual([struck.length, aloft.length], [ARC_POINTS, ARC_POINTS]);
+  assert.deepEqual(aloft.at(-1)?.slice(0, 2), [20 * 4, 2], 'four seconds out');
+  assert.deepEqual(aim.zone, [], 'no ring where nothing has fallen');
+});
+
+test("a fire barrel's fall drops straight out from its mouth, its height falling with the square of the way", () => {
+  const fall = fallArc([0, 0, 2.25, 4, 0, 0.1]);
+  assert.equal(fall.length, FALL_POINTS);
+  assert.deepEqual(fall[0], [0, 0, 2.25]);
+  assert.deepEqual(fall.at(-1), [4, 0, 2.25 + (0.1 - 2.25)]);
+  const [, second] = fallArc([0, 0, 1, 7, 0, 0]);
+  assert.ok(second && Math.abs(second[0] - 1) < 1e-12 && Math.abs(second[2] - (1 - 1 / 49)) < 1e-12);
+});
+
+test("the fire barrels' lay shows each barrel's fall and a ring where it lands, never red", () => {
+  const rolled: FightLay = {
+    side: 'stern',
+    launches: [[5, 16, 2.25, 5, 18, 0.1]],
+    elevation: 0,
+    reach: 0,
+    ends: [{ time: 0, point: [5, 18, 0.1], water: true, strike: null }],
+    radius: 2,
+    on_target: true,
+  };
+  const aim = aimOf(rolled, vessel, WINDOW, 1);
+  assert.ok(aim);
+  assert.deepEqual([aim.arcs.length, aim.arcs[0]?.length, aim.strikes], [1, FALL_POINTS, []]);
+  assert.deepEqual(aim.zone, [[5, 18, 0.1]]);
+  assert.deepEqual([aim.radius, aim.tone], [2, 'laid']);
+  const gone = { ...vessel, guns: { ...vessel.guns, barrels: 0 } };
+  assert.equal(aimOf(rolled, gone, WINDOW, 1)?.tone, 'idle', 'none left to roll');
 });
 
 test("the aim's tone: hot on target while the side can fire, laid off it, not ready while it loads or braces", () => {
   assert.equal(aimOf(LAID, vessel, WINDOW, 1)?.tone, 'hot');
   assert.equal(aimOf({ ...LAID, on_target: false }, vessel, WINDOW, 1)?.tone, 'laid');
-  const loading = { ...vessel, guns: { ...vessel.guns, left: [0, 3.2] as const } };
+  const loading = { ...vessel, guns: { ...vessel.guns, left: [0, 3.2, 0, 0] as const } };
   assert.equal(aimOf(LAID, loading, WINDOW, 1)?.tone, 'idle', 'its starboard side still loads');
-  const portLoading = { ...vessel, guns: { ...vessel.guns, left: [3.2, 0] as const } };
+  const portLoading = { ...vessel, guns: { ...vessel.guns, left: [3.2, 0, 0, 0] as const } };
   assert.equal(aimOf(LAID, portLoading, WINDOW, 1)?.tone, 'hot', 'its port side is not the one laid');
   const braced = { ...vessel, guns: { ...vessel.guns, braced: true } };
   assert.equal(aimOf(LAID, braced, WINDOW, 1)?.tone, 'idle');
@@ -228,7 +251,7 @@ test("the aim's tone: hot on target while the side can fire, laid off it, not re
   assert.equal(aimOf(null, vessel, WINDOW, 1), null);
 });
 
-test("the World Editor's aim eases the eye out to its battery and home again, laying the look its view looks along", async () => {
+test("the World Editor's aim eases the eye out to the battery the look bears on and home again, laying the look its view looks along", async () => {
   const naval = new Naval(drawer);
   const answering: FightSource = {
     fightBegin: async () => VIEW,
@@ -239,9 +262,10 @@ test("the World Editor's aim eases the eye out to its battery and home again, la
   const sailing = await sloop();
   const orbit: Orbit = { targetX: 0, targetY: 0, targetZ: 6, distance: 40, yaw: Math.PI / 2, pitch: 0.2 };
   const place = sailing.place(WINDOW, 1);
-  const { eye } = aimStation(0);
-  // Heading north: its starboard battery's station stands east of it and north of its middle.
-  const battery = [place.x + eye[1], place.y - eye[0], place.z + eye[2]];
+  const { x, y, heading, pitch, roll } = place;
+  const ship = { x, y, heading, heave: place.z, pitch, roll, hull: SLOOP_HULL };
+  // Heading north and looking east: its starboard battery.
+  const battery = batteryEye(ship, 'starboard', mouthsOf(ship, 'starboard', null), []);
   const off = (seen: Orbit) => {
     const [x, y, z] = cameraOf(seen).eye;
     return Math.hypot(x - (battery[0] ?? 0), y - (battery[1] ?? 0), z - (battery[2] ?? 0));
@@ -253,7 +277,7 @@ test("the World Editor's aim eases the eye out to its battery and home again, la
   for (let frame = 0; frame < 120; frame++) seen = naval.aimCamera(orbit, sailing, WINDOW, 1, true, 1 / 60);
   assert.ok(off(seen) < 0.05, 'two seconds on it stands at the battery');
   const look = naval.look();
-  assert.ok(look && look.bearing === 90, 'square off its starboard side');
+  assert.ok(look && Math.abs(look.bearing - 90) < 1e-9, 'square off its starboard side');
   const ray = look.ray ?? [];
   assert.ok(Math.abs((ray[3] ?? 0) - Math.sin(seen.yaw) * Math.cos(seen.pitch)) < 1e-9, 'along the view');
   for (let frame = 0; frame < 240; frame++) seen = naval.aimCamera(orbit, sailing, WINDOW, 1, false, 1 / 60);
