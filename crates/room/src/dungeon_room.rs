@@ -165,8 +165,9 @@ fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
     let end = dungeon.end();
     let mut rooms: Vec<usize> =
         (0..dungeon.rooms.len()).filter(|&room| room != end && room != dungeon.way_in.room).collect();
-    // Nothing waits in the hidden vault: its walls keep every foe out; nor in a great space, crossed on its ledges.
-    rooms.retain(|&room| Some(room) != dungeon.hidden && !dungeon.in_space(room));
+    // Nothing waits in the hidden vault nor in an alcove: their walls keep every foe out; nor in a great space,
+    // crossed on its ledges.
+    rooms.retain(|&room| Some(room) != dungeon.hidden && !dungeon.alcoves.contains(&room) && !dungeon.in_space(room));
     rooms.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
     let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
     let on_way = |room: &usize| dungeon.rooms[*room].cells.iter().any(|cell| dungeon.main_way.contains(cell));

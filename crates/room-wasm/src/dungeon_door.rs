@@ -166,7 +166,9 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
 /// bottom, top): the jambs, the pillars, the props', the fixtures', the landmarks' and a pit's solids, a balustrade and
 /// a great space's ledge alike. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room
-/// and ledges in order; a fall zone (min x, min y, max x, max y) lies over each.
+/// and ledges in order; a fall zone (min x, min y, max x, max y) lies over each. A collapse is its kind as a breakable
+/// (5 a pillar, 6 a chandelier, 7 masonry, 8 a scaffold), its room, the box a hit strikes, the side it falls to (none
+/// for straight down), the floor it crushes up to its room's ceiling, and the pillar it is.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -243,6 +245,16 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
             json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges })
         })
         .collect();
+    let collapses: Vec<Value> = laid
+        .collapses
+        .iter()
+        .map(|collapse| {
+            let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
+            let fall = collapse.fall.map(side_number);
+            let (room, crushed, pillar) = (collapse.room, collapse.crushed, collapse.pillar);
+            json!({ "kind": kind, "room": room, "box": collapse.struck, "fall": fall, "crushed": crushed, "pillar": pillar })
+        })
+        .collect();
     json!({
         "name": name,
         "style": style.key,
@@ -288,6 +300,7 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "balustrades": laid.balustrades,
         "spaces": spaces,
         "fallZones": room::fall_zones(laid),
+        "collapses": collapses,
         "props": props,
         "landmarks": landmarks,
         "glows": glows,
@@ -339,10 +352,9 @@ pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
     pads
 }
 
-/// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
 /// What a hit breaks in `laid`, as its room stands it but in the rooms of `unbroken`: each its kind (0 a cracked wall,
-/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel), its box and a prop's number among the layout's, in the order the
-/// snapshot's bits name them.
+/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel, 4 rubble, 5 to 8 a collapse's), its box, and a prop's or a
+/// collapse's number among the layout's, in the order the snapshot's bits name them.
 fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
     let ground = room::dungeon_ground::DungeonGround::of_room(laid, unbroken);
     let breakables = ground.iter().flat_map(|ground| ground.breakables());
@@ -351,6 +363,7 @@ fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
     Value::Array(laid_out.collect())
 }
 
+/// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
 pub(crate) fn unbroken_of(text: &[u8], laid: &Dungeon) -> Vec<usize> {
     let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
     let plan = placed.then(|| room::encounter_plan::plan_encounters(laid));

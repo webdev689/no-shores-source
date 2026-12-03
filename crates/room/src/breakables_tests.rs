@@ -74,7 +74,7 @@ fn a_cracked_wall_walls_a_body_a_shot_and_a_look_until_a_players_swing_breaks_it
     let (mut room, laid, player) = dungeon_room();
     let (wall, before, behind) = before_and_behind(&laid);
     let walls = room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wall).count();
-    assert_eq!(walls, laid.hidden_walls().len(), "a breakable for each wall");
+    assert_eq!(walls, laid.hidden_walls().len() + laid.alcove_walls().len(), "a breakable for each wall");
     assert!(room.finds.breakables.hidden_shut());
     assert!(!clear_line(&room.blocks, &room.floor, chest(before), chest(behind)), "no look through it");
     assert!(room.floor.walled_at((before[0], before[1]), (wall[0], wall[1]), before[2]), "no body into it");
@@ -152,7 +152,7 @@ fn walls_stand_again_as_the_chests_are_drawn_again_but_never_on_a_body_nor_while
     let (wall, before, behind) = before_and_behind(&laid);
     room.finds.breakables.list[0].standing = false;
     if let Floor::Dungeon(ground) = &mut room.floor {
-        ground.set_down(room.finds.breakables.list[0].solid, true);
+        ground.set_down(room.finds.breakables.list[0].solid.expect("a wall's solid"), true);
     }
     for (at, stands) in [(wall, false), (behind, false), (before, true)] {
         stand(&mut room, player, at, wall);
@@ -217,9 +217,11 @@ fn every_art_that_strikes_breaks_what_it_reaches_and_one_that_heals_does_not() {
         room.finds.breakables.list.push(Breakable {
             kind: Kind::Wood,
             at,
-            solid: usize::MAX,
+            solid: None,
             standing: true,
             waits: false,
+            behind: None,
+            crushed: None,
         });
         wearing(&mut room, player, art, &[]);
         cast(&mut room, player, spell, aim, 240);
@@ -257,17 +259,26 @@ fn opening_the_hidden_vaults_chest_pays_its_grade_and_the_walls_books_first_chap
 }
 
 #[test]
-fn a_dungeons_light_props_smash_never_in_an_elite_dungeons_seals_or_court_and_its_heavy_ones_never() {
+fn a_dungeons_wooden_props_smash_whatever_their_size_never_in_an_elite_dungeons_seals_or_court_and_stone_never() {
     let (room, laid, _) = dungeon_room();
     let props: Vec<&Breakable> = room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wood).collect();
     assert!(!props.is_empty(), "crates, chairs and tables smash");
     assert_eq!(room.finds.breakables.list[0].kind, Kind::Wall, "the hidden vault's walls first");
     let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
-    for (_, _, prop) in ground.breakables().filter(|(kind, _, _)| *kind == Kind::Wood) {
-        let model = laid.props[prop.expect("a prop's")].model;
-        assert!(dungeon::models::smashed(model), "{model} is light");
-        assert!(dungeon::models::holder(model).is_none_or(|_| dungeon::models::smashed(model)));
+    let wood: Vec<usize> = ground
+        .breakables()
+        .filter(|(kind, _, _)| *kind == Kind::Wood)
+        .map(|(_, _, prop)| prop.expect("a prop's"))
+        .collect();
+    for &prop in &wood {
+        let model = laid.props[prop].model;
+        assert!(dungeon::models::wooden(model), "{model} is wooden");
     }
+    // Every wooden piece standing a solid smashes, a heavy one as a light one, but one bearing its light.
+    let every: Vec<usize> = (0..laid.props.len()).filter(|&prop| laid.smashes(&laid.props[prop])).collect();
+    assert_eq!(wood, every, "each wooden piece breaks, and only those");
+    let heavy = wood.iter().filter(|&&prop| !dungeon::models::smashed(laid.props[prop].model)).count();
+    assert!(heavy > 0, "{heavy} heavy pieces smash: tables, wardrobes and beds");
     let elite = gear::activities::elite_dungeons().next().expect("an Elite Dungeon");
     let room = crate::encounters::encounters_tests::elite_room(elite.id);
     let laid = crate::encounters::encounters_tests::laid_dungeon(elite.id);
@@ -376,7 +387,9 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or
             let cell = laid.cell_at(middle);
             let owner = laid.room_at(cell).expect("in a room");
             assert!(owner != laid.way_in.room && owner != laid.end() && !laid.vaults.contains(&owner), "{owner}");
-            assert!(!laid.main_way.contains(&cell) && laid.frames.iter().all(|frame| frame.cell != cell));
+            // An alcove's one cell is its doorway's.
+            let alcove = laid.alcoves.contains(&owner);
+            assert!(!laid.main_way.contains(&cell) && (alcove || laid.frames.iter().all(|frame| frame.cell != cell)));
             let style = laid.looks[laid.rooms[owner].look].key;
             if style == "mines" {
                 assert!(kind == Kind::Barrel || at[5] - at[4] < 0.6, "the mines' are mostly barrels");
@@ -407,7 +420,8 @@ fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble()
             let (seed, style) = dungeon::of_patrol(patrol, number);
             let laid = Dungeon::forge(seed, style);
             let ground = crate::dungeon_ground::DungeonGround::of_room(&laid, &[]).expect("its ground");
-            let breaks: Vec<usize> = ground.breakables().filter_map(|(_, _, prop)| prop).collect();
+            let wood = ground.breakables().filter(|(kind, _, _)| *kind == Kind::Wood);
+            let breaks: Vec<usize> = wood.filter_map(|(_, _, prop)| prop).collect();
             let candles = laid.fixtures.iter().filter(|fixture| fixture.kind == dungeon::Kind::Candles);
             for fixture in candles {
                 let [x, y, z] = fixture.at;
@@ -419,7 +433,7 @@ fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble()
                     })
                 });
                 let Some(under) = under else { continue };
-                bearing_smashable += usize::from(dungeon::models::smashed(laid.props[under].model));
+                bearing_smashable += usize::from(dungeon::models::wooden(laid.props[under].model));
                 assert!(!breaks.contains(&under), "{patrol} {number}: the piece under candles breaks");
                 kept += 1;
             }

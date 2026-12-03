@@ -185,12 +185,13 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
             let dungeon = forged(patrol, number);
             let all = band_rooms(&dungeon, usize::MAX);
             let hidden = usize::from(dungeon.hidden.is_some());
-            let spaces = dungeon.spaces.len();
+            let (spaces, alcoves) = (dungeon.spaces.len(), dungeon.alcoves.len());
             assert_eq!(
                 all.len(),
-                dungeon.rooms.len() - 2 - hidden - spaces,
-                "every room but the way in's, the end, the hidden and the great spaces'"
+                dungeon.rooms.len() - 2 - hidden - spaces - alcoves,
+                "every room but the way in's, the end, the hidden, the alcoves and the great spaces'"
             );
+            assert!(all.iter().all(|room| !dungeon.alcoves.contains(room)), "nothing waits in an alcove");
             assert!(all.iter().all(|&room| !dungeon.in_space(room)), "nothing waits in a great space");
             assert!(dungeon.hidden.is_none_or(|hidden| !all.contains(&hidden)), "nothing waits in the hidden vault");
             let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
@@ -589,11 +590,13 @@ fn reached_beside_solids(room: &Room, dungeon: &Dungeon) -> (usize, usize) {
         for column in -reach..=across + reach {
             for row in -reach..=down + reach {
                 let at = [solid[0] + f64::from(column) * STEP_M, solid[1] + f64::from(row) * STEP_M];
-                // The hidden vault's floor lies past its walls, which no path crosses, and a Chasm's under its open
-                // air, which no walk reaches.
-                let hidden = dungeon
-                    .room_at(dungeon.cell_at([at[0], at[1], floor]))
-                    .is_some_and(|room| Some(room) == dungeon.hidden || dungeon.rooms[room].walk == u32::MAX);
+                // The hidden vault's floor and an alcove's lie past their walls, which no path crosses, and a Chasm's
+                // under its open air, which no walk reaches.
+                let hidden = dungeon.room_at(dungeon.cell_at([at[0], at[1], floor])).is_some_and(|room| {
+                    Some(room) == dungeon.hidden
+                        || dungeon.alcoves.contains(&room)
+                        || dungeon.rooms[room].walk == u32::MAX
+                });
                 if hidden || off_box(at, solid) > BESIDE_M || !body_fits(dungeon, &storey, at, floor) {
                     continue;
                 }

@@ -1,8 +1,10 @@
-//! What a player's hit breaks, as in Zelda and Diablo: the hidden vault's cracked walls, and the crates, light
-//! furniture, pots, urns and barrels a room stands. Each is a solid of a dungeon's ground, or blocks of a patrol's
-//! course, while it stands; any player's hit that reaches it, a swing, a shot or an Art, breaks it at once, and nothing
-//! meets it then. All stand again as the room's chests are drawn again (a patrol's as its containers are), each only
-//! once no living body stands where it stands. Foes' blows never break one.
+//! What a player's hit breaks, as in Zelda and Diablo: the hidden vault's and the alcoves' cracked walls, the wooden
+//! furniture, pots, urns and barrels a room stands, the rubble across a corridor, and the pillars, chandeliers, leaning
+//! walls and scaffolds that come down (`dungeon_collapses.rs`). Each is a solid of a dungeon's ground (a chandelier
+//! hangs clear of every body), or blocks of a patrol's course, while it stands; any player's hit that reaches it, a
+//! swing, a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the room's chests are
+//! drawn again (a patrol's as its containers are), each only once no living body stands where it stands, or on the
+//! floor a collapse crushed. Foes' blows never break one.
 
 use crate::drops::Dropped;
 use crate::judging::EventKind;
@@ -19,25 +21,65 @@ pub const SHOT_REACH_M: f64 = 0.15;
 /// strikes (m).
 const SHORT_M: f64 = 0.05;
 
-/// What a breakable is: a cracked wall of the hidden vault, a wooden prop, a pot or an urn, or a barrel; numbered for
-/// the page.
+/// What a breakable is: a cracked wall, a wooden prop, a pot or an urn, a barrel, rubble, or what comes down: a pillar,
+/// a chandelier, a leaning wall of masonry or a timber scaffold; numbered for the page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Wall = 0,
     Wood = 1,
     Clay = 2,
     Barrel = 3,
+    Rubble = 4,
+    Pillar = 5,
+    Chandelier = 6,
+    Masonry = 7,
+    Scaffold = 8,
+}
+
+impl Kind {
+    /// What a collapse is as a breakable.
+    #[must_use]
+    pub const fn falls(falls: dungeon::Falls) -> Self {
+        match falls {
+            dungeon::Falls::Pillar => Kind::Pillar,
+            dungeon::Falls::Chandelier => Kind::Chandelier,
+            dungeon::Falls::Masonry => Kind::Masonry,
+            dungeon::Falls::Scaffold => Kind::Scaffold,
+        }
+    }
+
+    /// Whether a hit smashes it as a container: a wooden piece, a pot, an urn or a barrel, which pay as they break.
+    #[must_use]
+    pub const fn smashes(self) -> bool {
+        matches!(self, Kind::Wood | Kind::Clay | Kind::Barrel)
+    }
+}
+
+/// A breakable as a dungeon's ground lays it: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's
+/// number among the ground's (none for a chandelier), the prop or the collapse it is by its number among the dungeon's,
+/// the room a cracked wall shuts, and the floor a collapse crushes.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Breaks {
+    pub kind: Kind,
+    pub at: [f64; 6],
+    pub solid: Option<usize>,
+    pub of: Option<usize>,
+    pub behind: Option<usize>,
+    pub crushed: Option<[f64; 6]>,
 }
 
 /// A breakable: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's number among its ground's
-/// (a dungeon's; 0 in a patrol, whose breakables are blocks), whether it stands, and whether it waits to stand again.
+/// (a dungeon's, none for a chandelier; none in a patrol, whose breakables are blocks), whether it stands, whether it
+/// waits to stand again, the room a cracked wall shuts, and the floor a collapse crushes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Breakable {
     pub kind: Kind,
     pub at: [f64; 6],
-    pub solid: usize,
+    pub solid: Option<usize>,
     pub standing: bool,
     pub waits: bool,
+    pub behind: Option<usize>,
+    pub crushed: Option<[f64; 6]>,
 }
 
 /// A room's breakables, its hidden vault's walls first, and the room whose walls they are; in a patrol, the blocks of
@@ -58,12 +100,14 @@ impl Breakables {
     /// A dungeon room's: the solids its ground breaks, the hidden vault's walls first.
     #[must_use]
     pub fn of_dungeon(dungeon: &dungeon::Dungeon, ground: &crate::dungeon_ground::DungeonGround) -> Self {
-        let standing = |&(solid, kind, _): &(usize, Kind, Option<usize>)| Breakable {
-            kind,
-            at: ground.solids()[solid],
-            solid,
+        let standing = |each: &Breaks| Breakable {
+            kind: each.kind,
+            at: each.at,
+            solid: each.solid,
             standing: true,
             waits: false,
+            behind: each.behind,
+            crushed: each.crushed,
         };
         Breakables {
             list: ground.breakable.iter().map(standing).collect(),
@@ -82,10 +126,16 @@ impl Breakables {
             3 => Kind::Barrel,
             _ => Kind::Wood,
         };
-        let list = laid
-            .iter()
-            .map(|&(number, at, _)| Breakable { kind: kind(number), at, solid: 0, standing: true, waits: false })
-            .collect();
+        let standing = |&(number, at, _): &Laid| Breakable {
+            kind: kind(number),
+            at,
+            solid: None,
+            standing: true,
+            waits: false,
+            behind: None,
+            crushed: None,
+        };
+        let list = laid.iter().map(standing).collect();
         let blocks = laid.iter().map(|(_, _, boxes)| boxes.iter().map(Block::from_floats).collect()).collect();
         Breakables { list, hidden: None, blocks, course: Vec::new() }
     }
@@ -93,7 +143,8 @@ impl Breakables {
     /// Whether the hidden vault is shut: it has walls, and every one stands.
     #[must_use]
     pub fn hidden_shut(&self) -> bool {
-        let mut walls = self.list.iter().filter(|each| each.kind == Kind::Wall).peekable();
+        let own = |each: &&Breakable| each.kind == Kind::Wall && each.behind.is_some() && each.behind == self.hidden;
+        let mut walls = self.list.iter().filter(own).peekable();
         walls.peek().is_some() && walls.all(|wall| wall.standing)
     }
 
@@ -206,13 +257,17 @@ impl Room {
     /// Breaks one, every player told who broke which; its caller then lays it down (`set_breakables_down`). A smashed
     /// container pays its search while it still stands.
     fn break_one(&mut self, number: usize, by: FighterId) {
-        let Some(&each) = self.finds.breakables.list.get(number) else { return };
-        if each.kind != Kind::Wall {
+        // A piece a collapse smashed a moment before, in the same hit, is down already and pays nothing twice.
+        let Some(&each) = self.finds.breakables.list.get(number).filter(|each| each.standing) else { return };
+        if each.kind.smashes() {
             self.smashed(by, each.at);
         }
         self.finds.breakables.list[number].standing = false;
         self.tell(EventKind::Broke, None, by, by, number as f64);
         self.shown_changed();
+        if let Some(crushed) = each.crushed {
+            self.crush(by, crushed);
+        }
     }
 
     /// A prop a player smashed: a container searchable for them pays its search as if searched, once, and is
@@ -252,8 +307,8 @@ impl Room {
         }
     }
 
-    /// Each tick: each breakable waiting stands again once no living body reaches into its box, and, for the hidden
-    /// vault's walls, no living player stands in the vault.
+    /// Each tick: each breakable waiting stands again once no living body reaches into its box or stands on the floor
+    /// it crushed, and, for a cracked wall, no living player stands in the room it shuts.
     pub(crate) fn keep_breakables(&mut self) {
         if !self.finds.breakables.list.iter().any(|each| each.waits) {
             return;
@@ -261,10 +316,10 @@ impl Room {
         let feet = |fighter: &Fighter| [fighter.body.x, fighter.body.y, fighter.body.z];
         let players: Vec<[f64; 3]> =
             self.players.values().filter(|found| !found.fighter.dead()).map(|found| feet(&found.fighter)).collect();
-        let in_vault = self.finds.breakables.hidden.is_some_and(|hidden| {
+        let inside = |room: Option<usize>| {
             let Floor::Dungeon(ground) = &self.floor else { return false };
-            players.iter().any(|body| ground.room_at_feet(*body) == Some(hidden))
-        });
+            room.is_some_and(|room| players.iter().any(|body| ground.room_at_feet(*body) == Some(room)))
+        };
         // A foe in a smashed prop's place keeps it down too, so no solid stands up round a body.
         let foes = self.foes.values().filter(|foe| !foe.fighter.dead()).map(|foe| feet(&foe.fighter));
         let bodies: Vec<[f64; 3]> = players.iter().copied().chain(foes).collect();
@@ -272,11 +327,13 @@ impl Room {
         let mut stood = Vec::new();
         for number in 0..self.finds.breakables.list.len() {
             let each = self.finds.breakables.list[number];
-            let held = bodies.iter().any(|&body| {
-                let [across, _] = off_box(body, each.at);
-                across < TUNING.radius && body[2] + height >= each.at[4] && body[2] <= each.at[5]
-            });
-            if !each.waits || held || (each.kind == Kind::Wall && in_vault) {
+            let on = |at: [f64; 6], body: [f64; 3]| {
+                let [across, _] = off_box(body, at);
+                across < TUNING.radius && body[2] + height >= at[4] && body[2] <= at[5]
+            };
+            let held =
+                bodies.iter().any(|&body| on(each.at, body) || each.crushed.is_some_and(|floor| on(floor, body)));
+            if !each.waits || held || (each.kind == Kind::Wall && inside(each.behind)) {
                 continue;
             }
             self.finds.breakables.list[number] = Breakable { standing: true, waits: false, ..each };
@@ -293,10 +350,9 @@ impl Room {
     /// laid again once, as the page lays its own (client/src/rules/brokenCourse.ts).
     pub(crate) fn set_breakables_down(&mut self, numbers: &[usize], down: bool) {
         if let Floor::Dungeon(ground) = &mut self.floor {
-            for &number in numbers {
-                if let Some(each) = self.finds.breakables.list.get(number) {
-                    ground.set_down(each.solid, down);
-                }
+            let solids = numbers.iter().filter_map(|&number| self.finds.breakables.list.get(number)?.solid);
+            for solid in solids {
+                ground.set_down(solid, down);
             }
             return;
         }
@@ -355,6 +411,10 @@ impl Room {
         self.finds.breakables.broken_bits()
     }
 }
+
+/// What comes down when struck, and what it crushes.
+#[path = "dungeon_collapses.rs"]
+mod collapses;
 
 #[cfg(test)]
 #[path = "breakables_tests.rs"]

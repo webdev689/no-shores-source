@@ -152,6 +152,9 @@ impl Dungeon {
             pit: None,
             spaces: Vec::new(),
             arenas: Vec::new(),
+            collapses: Vec::new(),
+            rubble: Vec::new(),
+            alcoves: Vec::new(),
         };
         let layouts: Vec<Vec<BlockLayout>> = plans
             .iter()
@@ -263,7 +266,10 @@ impl Dungeon {
         }
         dungeon.chest_rooms = owned.iter().flatten().filter_map(|rooms| dungeon.dead_end_needing(rooms)).collect();
         dungeon.furnish(seed, &steps);
+        dungeon.carve_alcoves(seed);
         dungeon.frame();
+        dungeon.bring_down(seed);
+        dungeon.heap_rubble();
         dungeon
     }
 

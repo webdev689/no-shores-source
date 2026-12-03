@@ -130,6 +130,11 @@ pub struct Dungeon {
     pub spaces: Vec<crate::Space>,
     /// An Elite Dungeon's seal arenas (`arenas.rs`), by their rooms, along the walk.
     pub arenas: Vec<usize>,
+    /// What a hit brings down (`collapses.rs`), the corridor cells rubble blocks (`rubble.rs`), and the secret alcoves
+    /// behind cracked walls, by their rooms (`alcoves.rs`).
+    pub collapses: Vec<crate::Collapse>,
+    pub rubble: Vec<usize>,
+    pub alcoves: Vec<usize>,
 }
 
 impl Dungeon {
@@ -381,7 +386,8 @@ impl Dungeon {
     /// The wall a worm bored hollow, drawn on the lane `hollow:<seed>` so it is the same for the same seed: a room
     /// cell's side on rock, in a room off the main way where one has such a side (else in any room but the way in's
     /// and the end), never the hidden vault, that is neither the exit door nor the return portal, nor a stone's, nor
-    /// holds a torch, in a cell no prop, fixture or set piece stands in, so nothing hangs before it. It changes nothing
+    /// holds a torch, in a cell no prop, fixture, set piece or collapse stands in, so nothing hangs before it; never an
+    /// alcove's. It changes nothing
     /// of the dungeon. None for a dungeon with no such wall.
     #[must_use]
     pub fn hollow_wall(&self, seed: u32) -> Option<WallDoor> {
@@ -401,6 +407,7 @@ impl Dungeon {
             self.props.iter().any(|prop| self.cell_at(prop.at) == cell)
                 || self.fixtures.iter().any(|fixture| self.cell_at(fixture.at) == cell)
                 || self.landmarks.iter().any(|placed| placed.cells.contains(&cell))
+                || self.collapses.iter().any(|collapse| self.cell_at(collapse.struck_middle()) == cell)
         };
         let walls = |room: usize| {
             let found = &self.rooms[room];
@@ -415,6 +422,7 @@ impl Dungeon {
         };
         let rooms: Vec<usize> = (0..self.rooms.len())
             .filter(|&room| room != self.way_in.room && room != self.end && Some(room) != self.hidden)
+            .filter(|room| !self.alcoves.contains(room))
             .collect();
         let off_way = |room: &usize| !self.rooms[*room].cells.iter().any(|cell| self.main_way.contains(cell));
         let off: Vec<WallDoor> = rooms.iter().filter(|room| off_way(room)).flat_map(|&room| walls(room)).collect();

@@ -249,6 +249,9 @@ fn a_rooms_walk_is_the_fewest_cells_crossed_from_the_way_in() {
         pit: None,
         spaces: Vec::new(),
         arenas: Vec::new(),
+        collapses: Vec::new(),
+        rubble: Vec::new(),
+        alcoves: Vec::new(),
     };
     let _ = laid.walk();
     assert_eq!(laid.rooms.iter().map(|room| room.walk).collect::<Vec<_>>(), [0, 3, u32::MAX]);
@@ -328,9 +331,10 @@ fn the_end_is_the_farthest_room_of_the_last_blocks_deepest_storey_and_never_the_
         let deepest = dungeon.block_storeys[last] - 1;
         let found = &dungeon.rooms[end];
         assert_eq!((square_of(&dungeon, found.cells[0]), found.storey), (dungeon.squares[last], deepest));
-        let there = dungeon
-            .rooms
-            .iter()
+        // An alcove, two cells past its room behind a cracked wall, is off the walk the end is the far end of.
+        let there = (dungeon.rooms.iter().enumerate())
+            .filter(|(number, _)| !dungeon.alcoves.contains(number))
+            .map(|(_, room)| room)
             .filter(|room| room.storey == deepest && square_of(&dungeon, room.cells[0]) == dungeon.squares[last]);
         assert!(there.clone().all(|room| room.walk <= found.walk), "the farthest by walk there");
         let first_storey = dungeon
