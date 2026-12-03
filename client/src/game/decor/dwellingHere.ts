@@ -248,7 +248,8 @@ export class DwellingHere {
         : { words: `Place ${cataloguePiece(held.piece)?.name ?? 'it'}`, run: () => this.place(), ...ghost };
     }
     const [doorX, doorY] = this.dwelling.door;
-    if (Math.hypot(doorX - x, doorY - y) <= LEAVE_REACH_M)
+    const below = storeyOf(this.dwelling.space, z).level === 0;
+    if (below && Math.hypot(doorX - x, doorY - y) <= LEAVE_REACH_M)
       return { words: 'Leave', run: () => this.parts.leave(), at: [doorX, doorY] };
     if (!this.mine) return null;
     const faced = this.facedPiece([x, y], facing, z);

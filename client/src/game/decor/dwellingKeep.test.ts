@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { LocalRoom } from '../../network/localRoom.ts';
+import type { Snapshot } from '../../network/roomConnection.ts';
 import { startMovementRules } from '../../rules/movementRules.ts';
 import { wallsOf } from './dwellingKeep.ts';
 import { CABIN, HOME, dwellingIn } from './dwellings.ts';
@@ -40,6 +42,19 @@ test('one arriving stands on the floor: no block under them over it, as a room s
       under.every((block) => block.top <= 0 || block.bottom >= 2),
       'nothing over it under a head',
     );
+  }
+});
+
+test('played alone, one coming into a villa house stands on its ground floor at its door, under its upper storey', async () => {
+  const module = new WebAssembly.Module(
+    await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+  );
+  for (const [key, villa] of VILLAS.filter(([, each]) => each.space.upper)) {
+    const [x, y] = villa.arrive;
+    const stood: number[] = [];
+    const own = (snapshot: Snapshot) => snapshot.players[0] && stood.push(snapshot.players[0].body.z);
+    LocalRoom.openDwelling(module, { x, y }, wallsOf(villa), own, () => undefined).pump(1);
+    assert.equal(stood.at(-1), 0, `${key}: on the ground floor, not its upper storey's`);
   }
 });
 

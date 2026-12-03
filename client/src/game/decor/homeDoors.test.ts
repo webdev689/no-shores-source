@@ -4,7 +4,9 @@ import type { Happening } from '../flow.ts';
 import { socialNode } from '../nodes.ts';
 import type { HomeDoor, NodeInfo } from '../worldData.ts';
 import { drawn } from '../menuForTests.ts';
-import { CONFIRM_WITHIN_MS, DOOR_IDS, doorSeen, homeDoorPage, homeUseAt } from './homeDoors.ts';
+import { CONFIRM_WITHIN_MS, DOOR_IDS, doorSeen, homeDoorPage, homeUseAt, homesChanged } from './homeDoors.ts';
+import { keepGuild } from '../guild/guildHeld.ts';
+import type { AccountLink, HouseDoor } from '../../network/accounts.ts';
 import { dwellingTrips } from './dwellingTrips.ts';
 import { DwellingHere, standIn } from './dwellingHere.ts';
 import { decoratedIn } from './decorated.ts';
@@ -197,4 +199,32 @@ test("into the player's own cabin from her deck, by their account's room, and ba
   assert.deepEqual(travelled.at(-1), { kind: 'surface', name: 'your cabin', fell: false });
   await new Promise((done) => setTimeout(done, 0));
   assert.deepEqual(onto, ['sea', 'on deck'], "back at sea, then onto her deck at the cabin's doors");
+});
+
+// Last, as it holds an accounts link for the rest of this file.
+test('signed in, a door offers no buy until the accounts answer, and forgets the home in it once one is bought or sold', async () => {
+  const answers: ((door: HouseDoor | string) => void)[] = [];
+  const link = { guild: () => Promise.resolve('away'), homesAt: () => new Promise((done) => answers.push(done)) };
+  Object.assign(globalThis, { addEventListener: () => undefined });
+  await keepGuild(link as unknown as AccountLink);
+  const bought: boolean[] = [];
+  const enter = (_door: HomeDoor, _home: string, buy: boolean) => bought.push(buy);
+  const east = { homes: [{ ...DOOR, key: 'east-1' }] };
+  const use = (now: number) => homeUseAt(east, 101, 50, enter, now);
+  const settled = () => new Promise((done) => setTimeout(done, 0));
+  for (const now of [0, 1, 2]) use(now)?.run();
+  assert.deepEqual([use(3)?.words, use(3)?.idle, bought], ['Loading…', true, []], 'not read yet: no buy');
+  answers.shift()?.('The accounts are away.');
+  await settled();
+  assert.equal(use(4)?.words, 'Loading…', 'a read that failed offers no buy either');
+  use(30_000);
+  answers.shift()?.({ own: { key: 'east-1', id: OWN }, homes: [] });
+  await settled();
+  assert.equal(use(30_001)?.words, 'Enter your home');
+  homesChanged();
+  assert.equal(use(30_002)?.words, 'Loading…', 'sold: its home no longer offered');
+  homesChanged();
+  answers.shift()?.({ own: { key: 'east-1', id: OWN }, homes: [] });
+  await settled();
+  assert.equal(use(30_003)?.words, 'Loading…', 'nor by a read begun before it was sold');
 });

@@ -106,9 +106,13 @@ export class LocalRoom implements RoomLink {
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void,
   ): LocalRoom {
-    const room = LocalRoom.open(module, spawn, blocks, snapshot, gear);
-    if (!room.door.makeDwelling()) throw new Error('the room is not one a dwelling can be');
-    return room;
+    // Made a dwelling before its player joins, as a server's is before anyone comes in, or they stand on its top.
+    const door = startRoomDoor(module);
+    if (!door.open(spawn, blocks)) throw new Error('the course is not one a room can stand on');
+    if (!door.makeDwelling()) throw new Error('the room is not one a dwelling can be');
+    door.epoch(Date.now());
+    door.furnish(null, []);
+    return new LocalRoom(door, snapshot, gear);
   }
 
   /** Opens a room on a course laid over the open sea, as a wreck's decks are (`LocalRoom.open`, with no stall or

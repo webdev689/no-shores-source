@@ -77,6 +77,8 @@ test('anyone may buy any house, each owner their own home behind its door; one h
     "its room another house's",
   );
   assert.equal(await homeOf(database, id('ada2')), null);
+  const unmarked = await database.prepare("SELECT COUNT(*) AS rows FROM dwellings WHERE txn = ''").first();
+  assert.equal(unmarked?.['rows'], 0, 'a buy refused keeps no room behind');
   const home = await homeOf(database, id('ada'));
   const owned = { key: 'west-1', id: id('ada'), account: ada, owner: 'Ada', entry: 'private', paid: 12_000 };
   assert.deepEqual({ ...home }, owned);
@@ -95,6 +97,10 @@ test('only its owner sets who comes in or sells a home, a change kept for a hold
   const hers = `east-2/${id('ada')}`;
   assert.equal(await kept(database, ada, hers, 'buy'), 'kept');
   assert.equal(await kept(database, ben, hers, 'own', { entry: 'open' }), 'refused', 'not his');
+  const dearer = { space: `home-villa-4-${id('ada')}` };
+  assert.equal(await kept(database, ada, `villa-4/${id('ada')}`, 'own'), 'refused', 'her id behind another door');
+  assert.equal(await kept(database, ada, hers, 'own', dearer), 'refused', "its room another house's");
+  assert.equal(await kept(database, ada, `villa-4/${id('ada')}`, 'sell', dearer), 'refused', 'nor sold from there');
   assert.equal(await kept(database, ada, hers, 'own', { entry: 'guild' }), 'kept');
   assert.equal((await homeOf(database, id('ada')))?.entry, 'guild');
   assert.equal(await kept(database, ada, hers, 'own', { was: 'long ago' }), 'refused', 'changed since it was read');

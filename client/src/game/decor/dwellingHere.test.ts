@@ -226,6 +226,9 @@ test("upstairs in a house of Underbough's, a held piece stands on the floor the 
   here.use(6, 2.9, Math.PI, 0)?.run();
   assert.equal(placingNow()?.moving, 'keptkept', 'the one downstairs');
   letGo();
+  const [doorX, doorY] = here.dwelling.door;
+  assert.equal(here.use(doorX, doorY + 0.7, Math.PI, 2.95)?.words, 'Decorate', 'upstairs over the door, no way out');
+  assert.equal(here.use(doorX, doorY + 0.7, Math.PI, 0)?.words, 'Leave', 'at the door, downstairs');
 });
 
 test("the host's word of the home as it stands keeps the player's unconfirmed draft on it", () => {

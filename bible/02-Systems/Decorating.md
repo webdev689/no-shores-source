@@ -157,9 +157,9 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   given back in the room. One the accounts never answer sends the player away unsaved: they come back as the accounts
   kept them. A player who leaves mid-ask is saved last only once it is answered.
 - **Who reaches a cabin.** Its room lets a character in only from the sea or back from the cabin itself; that the ship
-  is at rest and its owner by its companionway, the page alone judges. Played alone, the same
-  law judges in the page, its homes, pieces and purse (20,000 Aurem, a bed and two chairs, no unique piece) kept for
-  the page's session.
+  is at rest and its owner by its companionway, the page alone judges. Played alone, the same law judges in the page,
+  its homes, pieces and purse (70,000 Aurem, enough for the dearest house's home, a bed and two chairs, no unique
+  piece) kept for the page's session.
 
 ## Limits
 

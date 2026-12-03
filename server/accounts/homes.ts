@@ -99,7 +99,8 @@ export const MARKED = (space: number, rid: number) =>
  *  a house there is, or the asker's own), and the home's row changes only on the mark. */
 export function dwellingKeeping(database: Db, change: DwellingChange, now: number): Statement[] {
   const { account, holder, space, rid, was, pieces, entry, home } = change;
-  const owns = 'EXISTS (SELECT 1 FROM homes WHERE id = ?8 AND account_id = ?6)';
+  // The row's own room, so a home is changed only from its house's room, never its id under another house.
+  const owns = "EXISTS (SELECT 1 FROM homes WHERE id = ?8 AND account_id = ?6 AND ?1 = 'home-' || key || '-' || id)";
   const free = 'NOT EXISTS (SELECT 1 FROM homes WHERE id = ?8 OR account_id = ?6)';
   const homeFits = home === null ? "?8 = ''" : home.deal === 'buy' ? free : owns;
   const there =
@@ -113,6 +114,8 @@ export function dwellingKeeping(database: Db, change: DwellingChange, now: numbe
          AND EXISTS (SELECT 1 FROM characters WHERE account_id = ?6 AND holder = ?7) AND ${homeFits}`,
       )
       .bind(space, pieces, entry, rid, was, account, holder, home?.id ?? ''),
+    // A change refused leaves its room unmarked: none is kept for it, or every id a buy is refused at would stay.
+    database.prepare("DELETE FROM dwellings WHERE space = ?1 AND txn = ''").bind(space),
   ];
   if (home?.deal === 'buy')
     statements.push(
