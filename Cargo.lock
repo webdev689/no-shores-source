@@ -414,6 +414,7 @@ dependencies = [
  "serde_json",
  "sky",
  "sweep",
+ "wilds",
  "world",
 ]
 

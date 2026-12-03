@@ -28,6 +28,8 @@ pub enum Place {
     Node,
     /// A zone of an island's passages: gated as its patrol zone is.
     Passage,
+    /// A block of a hub town's forest: open to any who reach the hub town, shut by its seas alone as a node is.
+    Forest,
 }
 
 /// Why a gate shuts.
@@ -96,7 +98,7 @@ pub fn shut_at(level: u8, prologue: bool, place: Place, tier: Difficulty) -> Opt
     if place == Place::Social {
         return None;
     }
-    let after_prologue = !matches!(place, Place::Node);
+    let after_prologue = !matches!(place, Place::Node | Place::Forest);
     if after_prologue && !prologue {
         return Some(Shut::Prologue);
     }

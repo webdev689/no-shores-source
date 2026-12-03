@@ -68,7 +68,7 @@ pub const CRATES: &[CrateRule] = &[
         name: "room",
         workspace: &[
             "combat", "dungeon", "foes", "gear", "isle", "land", "movement", "naval", "navmesh", "passage", "reach",
-            "sailing", "sky", "world",
+            "sailing", "sky", "wilds", "world",
         ],
         outside: &["libm"],
         door: false,

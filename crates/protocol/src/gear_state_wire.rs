@@ -183,6 +183,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         full: Some(full),
         furniture,
         uniques,
+        trek: crate::forest_wire::trek_of(&mut builder, character),
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);

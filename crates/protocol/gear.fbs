@@ -322,6 +322,8 @@ table Gear {
   // and the unique pieces they have found, by their places in content/decor/unique.json.
   furniture: [ushort];
   uniques: [ushort];
+  // Their trip into a hub town's forest, none outside one.
+  trek: GearTrek;
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor
@@ -351,6 +353,15 @@ table GearDive {
   haul: GearHaul;
   homeward: bool;
   seas: ubyte;
+}
+
+// A trip into a hub town's forest: its hub town's node id and the week of its forest, the depth of the block it is in
+// (1 the first past the hub town, 0 once it goes home), and the depth of the block it came into that one from.
+table GearTrek {
+  hub: string;
+  week: uint;
+  depth: uint;
+  from: uint;
 }
 
 // An island's passages' lamps for a player: the island, the lamps lit this week by number (1 to 4), and whether the

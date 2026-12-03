@@ -42,6 +42,7 @@ pub mod fleet;
 mod floor;
 pub mod flotsam;
 mod foes;
+mod forest_room;
 pub mod friendlies;
 mod garrison;
 mod grants;
@@ -79,6 +80,7 @@ mod run;
 pub mod sea;
 pub mod sea_weather;
 mod seeing;
+pub use seeing::Seen;
 pub mod ship_power;
 pub mod sighting;
 mod spells;
@@ -102,6 +104,7 @@ pub use find_holds::{CHEST_REACH, FIND_HEIGHT, OPEN_TICKS, SEARCH_REACH, SEARCH_
 pub use finds::{ChestPlace, Holder};
 pub use floor::{Floor, standing_on};
 pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, PATROL_FOES_MOST, SHIELD_SHIFT};
+pub use forest_room::{ForestAsk, ForestBlock, RIDE_REACH_M, WAY_REACH_M, forest_ground};
 pub use guild_book::{GuildSeen, Guilds};
 pub use judging::{Event, EventKind, How};
 pub use outpost::{Errand, Material, OutpostAsk, PENDING, What, guild_key};
@@ -133,17 +136,6 @@ use movement::{Block, Body};
 use players::Player;
 pub use reach::{Section, Standing};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
-
-/// A player as the room last stepped them: their fighter, where it stands with the room's section, what their figure
-/// showed with it, and the number of their last input it took.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Seen {
-    pub player: PlayerId,
-    pub fighter: Fighter,
-    pub standing: Standing,
-    pub shown: Shown,
-    pub acknowledged: u32,
-}
 
 /// One shared space: its floor and course, where players stand, its section if it is a node's, its clock in ticks, its
 /// players and foes in the order of their numbers, shots in flight, the blows waiting on their defenders' views, and
@@ -294,6 +286,8 @@ pub struct Room {
     pub(crate) arrivals: arrivals::Arrivals,
     /// A passage zone's deal and its dive's word, or a patrol zone's mouths into its passages (`passages.rs`).
     pub(crate) passage: Option<passages::Passage>,
+    /// A block of a hub town's forest, or its hub town's ride's end into it (`forest_room.rs`).
+    pub(crate) forest: Option<forest_room::Forest>,
     /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
     pub(crate) ring: Option<boss_ring::Ring>,
 }
@@ -391,6 +385,7 @@ impl Room {
             respawning: revive::Respawning::default(),
             arrivals: arrivals::Arrivals::default(),
             passage: None,
+            forest: None,
             ring: None,
         }
     }

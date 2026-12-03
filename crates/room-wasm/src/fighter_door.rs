@@ -119,6 +119,16 @@ pub fn set_passage(text: &[u8]) -> bool {
     true
 }
 
+/// Keeps a block of a hub town's forest's ground for predicting a fighter without a room, from the JSON ask
+/// `room_open_forest` takes (its hub town, week and depth): the tract's heights and its blocks, as `Room::forest`
+/// stands bodies on them. Answers whether the ask named a block.
+pub fn set_forest(text: &[u8]) -> bool {
+    let Some((floor, blocks)) = crate::forest_room_door::ground_of(text) else { return false };
+    FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
+    COURSE.with(|course| *course.borrow_mut() = movement::Blocks::new(blocks));
+    true
+}
+
 /// Keeps a ship's deck for predicting a fighter without a room, from its grid's numbers (`Heights::from_floats`), in
 /// place of any ground: its deck room's own floor, to the bit. Numbers that are not a grid keep open ground; answers
 /// whether they were one.
@@ -323,6 +333,17 @@ pub unsafe extern "C" fn fighter_broken(address: *const u8, length: usize) -> u3
 pub unsafe extern "C" fn fighter_passage(address: *const u8, length: usize) -> u32 {
     // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
     u32::from(set_passage(unsafe { std::slice::from_raw_parts(address, length) }))
+}
+
+/// Keeps the block of a forest asked for by the JSON written at `address` for predicting (`set_forest`); 1 if it was
+/// one, 0 if not.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes, as `reserve` gives.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn fighter_forest(address: *const u8, length: usize) -> u32 {
+    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
+    u32::from(set_forest(unsafe { std::slice::from_raw_parts(address, length) }))
 }
 
 /// Keeps a Breach's run for predicting at room tick `tick` with the seals `open` (`set_breach`); 1 if made anew.
