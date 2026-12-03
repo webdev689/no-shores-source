@@ -425,6 +425,7 @@ table Vessel {
   faction: ubyte;
   rank: ubyte;
   hull: ubyte;
+  barrels: ubyte;
 }
 
 // A ball aloft in a fleet room: the ship that fired it, where it leaves its gun and when (seconds of the fight's
@@ -709,6 +710,7 @@ table Snapshot {
   // foot's x, y and z, the way it faces into its room (radians clockwise from north), and 1. Empty while it stands,
   // so no page knows where it is, and in any other room.
   hollow: [double];
+  barrels: [double];
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it
