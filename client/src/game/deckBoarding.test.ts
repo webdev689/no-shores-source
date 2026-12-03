@@ -9,7 +9,7 @@ import { Boarding } from './deckBoarding.ts';
 import type { DeckSea } from './deckFight.ts';
 import type { Foot, FootContext, FootFrame } from './foot.ts';
 import type { StandOnDeck } from './deckFight.ts';
-import type { Uses } from './footPlace.ts';
+import { laidOf, type Uses } from './footPlace.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
 import { type BindId, DEFAULTS } from '../player/binds.ts';
 import { deckKey, fightAsk } from './seaWord.ts';
@@ -159,6 +159,26 @@ test('a struck captain alongside is boarded with E: the boarder stands on its de
   assert.equal(foot.mounting, false, 'no horse is whistled for on its deck');
   assert.equal(foot.arrived, 1, 'the boarder arrives on its deck once, as spawning into a place');
   assert.equal(shown.dark, 0.5, 'their view blinks open as their frame on foot says');
+});
+
+test('on its deck the boarder is heard where they stand, and its fight on foot where its ship lies', async () => {
+  const foot = standOnFoot();
+  const { sea } = seaRoom();
+  let laidIn: FootContext['laidIn'];
+  const stand: StandOnDeck = (context, ...rest) => ((laidIn = context.laidIn), foot.stand(context, ...rest));
+  const walker = { inFirstPerson: false, player: { body: { x: 1, y: -2, z: 1.7 } } };
+  const boarding = new Boarding({ ...CONTEXT, walker } as unknown as FootContext, stand);
+  const struck = fight('struck');
+  assert.equal(boarding.heardFrom, null, 'off its deck, heard from their own ship');
+  sea.deck = { aboard: [[1, 4]], hull: 0, snapshot: new Uint8Array(), holdLeft: null, goals: GOALS };
+  boarding.frame(sea, struck, INPUT);
+  await settle();
+  boarding.frame(sea, struck, INPUT);
+  const lying = { x: 20, y: 0, heading: 0.5, scale: 1, heave: 0.2, pitch: 0.01, roll: -0.03 };
+  assert.deepEqual(laidIn?.(), lying, 'its fight on foot heard through where its ship lies');
+  const laid = laidOf(laidIn?.() ?? null);
+  assert.deepEqual([laid?.heading, laid?.toWorld([1, -2, 1.7])], [0.5, deckToWorld(lying, 1, -2, 1.7)]);
+  assert.deepEqual(boarding.heardFrom, deckToWorld(lying, 1, -2, 1.7).slice(0, 2));
 });
 
 test('its deck won holds the boarder a minute, its time left and its hold’s take shown; Use or the minute’s end brings them back aboard their own ship', async () => {

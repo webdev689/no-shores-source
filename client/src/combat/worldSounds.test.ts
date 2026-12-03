@@ -18,7 +18,7 @@ import {
   landingCues,
   voiceToDrop,
 } from './worldSounds.ts';
-import { listen } from '../listener.ts';
+import { audioPoint, listen } from '../listener.ts';
 
 const SWORD = 2;
 const STATUSES_NONE: Statuses = {
@@ -200,6 +200,28 @@ test("at sea the ambience counts the listener's frame from the player's ship: a 
     ],
   );
   assert.deepEqual([listener.positionX.value, listener.positionY.value, listener.positionZ.value], [500, 2, -697]);
+});
+
+test("on a boarded ship's deck a blow and the ear are placed where its ship lies, as near each other as on its deck", () => {
+  const { output, play, played, listener } = fakeSound();
+  // Its deck lies at 52 km east, 15 km south, its bow turned east: its east is the world's south.
+  const toWorld = ([x, y, z]: readonly [number, number, number]) => [52_000 - y, 15_000 + x, z + 0.2] as const;
+  const laid = { heading: Math.PI / 2, toWorld };
+  // The ambience hears the sea round the player, on the deck they boarded.
+  listen(output.audio, [52_000, 15_000, 3], 0, [52_000, 15_000]);
+  const sounds = new WorldSounds(() => output, play);
+  sounds.frame({ ...frameOf({ events: [hit()] }), laid });
+  const blow = audioPoint(output.audio, toWorld([5, 0, 0]));
+  assert.deepEqual(played[0]?.at, blow, 'the foe 5 m off on its deck, in the world');
+  const ear = [listener.positionX.value, listener.positionY.value, listener.positionZ.value] as const;
+  assert.deepEqual(ear, audioPoint(output.audio, toWorld([0, 3, 2])));
+  const apart = Math.hypot(blow[0] - ear[0], blow[1] - ear[1], blow[2] - ear[2]);
+  assert.ok(Math.abs(apart - Math.hypot(5, -3, -2)) < 1e-9, `heard ${apart} m off, as on its deck`);
+  assert.deepEqual(
+    [listener.forwardX.value, listener.forwardZ.value].map((value) => Math.round(value * 1e9) / 1e9 + 0),
+    [1, 0],
+    "facing as the eye on its deck, turned by its ship's heading",
+  );
 });
 
 test("a swing's whoosh as its rush meets the blow, once; nothing for what a figure first seen was already doing", () => {

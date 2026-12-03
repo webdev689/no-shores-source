@@ -148,12 +148,15 @@ fn a_fight_steps_to_its_pinned_fingerprint() {
     let mut last = begun(7);
     let mut time = 1000.0;
     let (mut kinds, mut prints, mut bursts) = (Vec::new(), Vec::new(), Vec::new());
+    let (mut loads, mut aloft) = (Vec::new(), Vec::new());
     for leg in FIGHT_LEGS {
         last = answer(&fight_step_json(step_request(leg, time).as_bytes()));
         assert!(last.get("error").is_none(), "{last}");
-        kinds.extend(
-            last["events"].as_array().into_iter().flatten().map(|event| format!("{}{}", event["kind"], event["ship"])),
-        );
+        let events = last["events"].as_array().into_iter().flatten();
+        kinds.extend(events.clone().map(|event| format!("{}{}", event["kind"], event["ship"])));
+        let shots = events.filter(|event| event["kind"] == "muzzle" || event["kind"] == "splash");
+        loads.extend(shots.map(|event| format!("{}{}", event["kind"], event["shot"])));
+        aloft.extend(last["balls"].as_array().into_iter().flatten().cloned());
         prints.push(last["fingerprint"].as_str().unwrap_or("").to_string());
         bursts.push(last["player"]["boost"][0].as_f64().unwrap_or(f64::NAN));
         time += leg[8] / 60.0;
@@ -161,6 +164,16 @@ fn a_fight_steps_to_its_pinned_fingerprint() {
     let fired = kinds.iter().filter(|kind| kind.as_str() == r#""muzzle"0"#).count();
     assert_eq!(fired, 6, "two broadsides of three, the third refused braced or loading: {kinds:?}");
     assert_eq!(last["player"]["guns"]["load"], "grape");
+    // Every ball fired and fallen says its load, and every ball aloft its load, its flight and its launch.
+    assert!(loads.iter().any(|load| load == r#""muzzle""round""#), "{loads:?}");
+    assert!(loads.iter().all(|load| load.ends_with(r#""round""#) || load.ends_with(r#""grape""#)), "{loads:?}");
+    assert!(!aloft.is_empty(), "a leg ends with balls aloft");
+    for ball in &aloft {
+        let launch = ball["launch"].as_array().map_or(0, Vec::len);
+        assert!(ball["shot"].is_string() && ball["flown"].as_f64().is_some_and(|flown| flown >= 0.0), "{ball}");
+        assert_eq!((ball["at"].as_array().map_or(0, Vec::len), launch), (3, 3), "{ball}");
+        assert_eq!(ball["radius"].as_f64(), Some(naval::guns::SWIVEL.radius_m), "a grape's balls' own size: {ball}");
+    }
     assert!((bursts[2] - 0.75).abs() < 0.01 && bursts[6] == 0.0, "the third leg's burst runs four legs: {bursts:?}");
     // Each leg's: the balls aloft at a leg's end are in it, and the captain's commission and strike share.
     assert_eq!(prints.join(" "), crate::door_tests::pinned("fight.legs"));
@@ -265,6 +278,7 @@ fn a_balls_hit_tells_where_on_the_ship_it_struck_and_the_sea_fights_own_events_a
     assert_eq!(told[0]["kind"], "SailLost");
     assert_eq!(told[1]["kind"], "Struck");
     assert_eq!((told[2]["kind"].as_str(), told[2]["part"].as_str()), (Some("hit"), Some("hull")));
+    assert_eq!(told[2]["shot"], "round", "the ball's load, which the browser draws its hit by");
     assert_eq!(told[2]["at"], serde_json::json!([4.0, -1.0, 2.0]));
     assert_eq!((told[3]["kind"].as_str(), told[3]["kind_of"].as_str()), (Some("Flotsam"), Some("chest")));
 }

@@ -4,6 +4,7 @@ import { batteryEye, mouthsOf, toLocal } from '../editor/aimCamera.ts';
 import type { MarkDrawer } from '../editor/naval.ts';
 import { sweptBoxes } from '../editor/shipClear.ts';
 import { SLOOP_HULL } from '../ships/hulls.ts';
+import { DECK_EAR_M } from '../listener.ts';
 import { eyeFor, FIELD_OF_VIEW, HEIGHT } from '../overworld/overworldCamera.ts';
 import type { FightCaptain, FightOrders, FightVessel, FightView } from '../rules/fightRules.ts';
 import { BAR_OVER_M } from '../ships/shipBars.ts';
@@ -437,6 +438,24 @@ test("swung fast round the ship at its nearest, the fight's camera never stands 
   }
 });
 
+test("its sounds are heard from the player's ship, or where they stand on a deck they boarded, never the camera", async () => {
+  const muzzle = { kind: 'muzzle', ship: 1, point: [5300, 6000, 2], launch: [0, 300, 0] } as const;
+  const room = { ...ROOM, takeFight: () => ({ ...FIRST, events: [muzzle] }) } as unknown as SeaRoom;
+  const fight = new SeaCombat(room, FIRST, MARKS, 0);
+  const heard: { cues: readonly string[]; ear: readonly number[] }[] = [];
+  fight.playsCues = (cues, ear, from) =>
+    heard.push({ cues: cues.map(({ cue }) => cue), ear: [ear[0] + from[0], ear[1] + from[1], ear[2]] });
+  fight.frame(0.1, 1, 1000, () => undefined);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fight.frame(0.05, 1.05, 1000, () => undefined);
+  const camera = { fromEye: new Float32Array(16), eye: [4000, 5000, 400] as const };
+  fight.draw({} as GPURenderPassEncoder, camera, 1.05);
+  assert.deepEqual(heard[0]?.cues, ['ship.cannon'], "the captain's gun, once");
+  assert.deepEqual(heard[0]?.ear, [fight.lying.x, fight.lying.y, DECK_EAR_M], 'from their own ship');
+  fight.heardFrom = [5012, 6003];
+  fight.draw({} as GPURenderPassEncoder, camera, 1.06);
+  assert.deepEqual(heard.at(-1)?.ear, [5012, 6003, DECK_EAR_M], 'from where they stand on its deck');
+});
 test("each captain's plate is keyed by its own fight number, so plates in a fight of three never share a lift", () => {
   const second = { ...captain, ship: [5420, 5500, 2, 0, 0, 0, 0, 2], id: 5 };
   const third = { ...captain, ship: [5440, 5500, 2, 0, 0, 0, 0, 2], id: 3 };

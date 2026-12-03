@@ -6,6 +6,7 @@ code:
   - crates/naval/src/ballistics.rs#segment_entry
   - crates/naval/src/guns.rs#SWIVEL
   - crates/naval/src/guns.rs#loaded
+  - crates/naval/src/guns.rs#bore_m
   - crates/naval/src/random.rs#Mulberry32
   - crates/naval/src/arms.rs#SLOOP_ARMS
   - crates/naval/src/gunnery.rs#volley
@@ -53,6 +54,7 @@ code:
   - client/src/ships/flotsam.ts#Flotsam
   - client/src/ships/fightSounds.ts#playCues
   - client/src/ships/markView.ts#MarkView
+  - client/src/ships/shotPictures.ts#ballPictures
   - crates/naval/src/fight_begin.rs#meet
   - crates/naval/src/wire.rs#view_numbers
   - crates/room/src/hostiles.rs#Hostiles
@@ -456,15 +458,23 @@ left to beat.
 
 - **A gun fired** (`muzzle`): a bloom at its mouth for 0.11 s and a tongue of fire along the shot, its light, and
   eight puffs of powder smoke that roll out down the shot, slow to the wind and hang as a bank down the ship's side 9 to
-  14 s, swelling to 6 to 10 m across as they thin; a gun of the player's own ship jars the eye (1.1).
-- **A ball in flight** keeps its sphere and leaves a faint grey trail, a puff every 0.04 s that lasts half a second,
-  carried off on the wind as the guns' smoke is.
+  14 s, swelling to 6 to 10 m across as they thin; a gun of the player's own ship jars the eye (1.1). Grapeshot's smoke
+  rolls out wider and lower, four puffs more; heated shot's mouth flashes red besides.
+- **A ball in flight** is drawn by its load, as DFO's are (`shotPictures.ts`, after its `navalRender.js`
+  `ballPictures`), twice its own size so it is seen and laid across the line from it to the eye: round shot one iron
+  ball; grapeshot five small balls in a ring about its line, opening from 0.08 m off it to 0.45 m over its first
+  1.2 s as the bag splits; chain shot two half-balls 0.45 m either side of three links, tumbling twelve radians a second
+  from a turn its own launch sets, so every machine draws it alike; heated shot a red-hot ball in an orange glow, three
+  fading glows trailing it 0.7 m apart back along its way. Every fight path carries each ball's load and its own size
+  (grape's and chain's wider reach is how near they strike, never how large they are drawn). Each leaves a faint grey
+  trail, a puff every 0.04 s that lasts half a second, carried off on the wind as the guns' smoke is.
   A ball coming within 8 m of the player's hull whistles once where it passed; one of the player's going out never does.
 - **A ball in the water** (`Splash`): a column of spray thrown up and falling back, a spout of a few drops nearly
   straight up over it (10 m/s, a heavy ball's 14), and a ring of foam spreading flat on the water for 2.4 s (a heavy
   ball's larger, 3.2 s); a push on the water's ripples ([[Water]], "In the water"). A fall within 6 m of the player's
   hull throws a sheet of its water over the rail toward the deck and rocks the eye, the more the nearer (0.7 at the
-  ship's side).
+  ship's side). Grapeshot lands instead as six small spouts over 3 m, each a few drops and a little ring of foam, with
+  no column, pushing the ripples less; heated shot hisses up in a puff of steam besides.
 - **A hit** (`Hit`, its point in the struck ship's frame and the part struck; until the rules send them, the world point
   turned into its frame and the zone): on its hull, ten splinters, most of its side's paint, thrown out and falling to
   the water, a puff of smoke and a small flash, and a ragged hole, a dark middle in a rim of splintered raw timber that
@@ -472,6 +482,10 @@ left to beat.
   On a sail (a rig hit within 1.5 m of a cell of canvas), that cell is shot through for good, with nine pale scraps
   fluttering down; elsewhere in its rig, a burst of splinters at the spar. A ram's stem throws its splinters but leaves
   no hole. A ball striking the player's own ship jars the eye (1.6, a hole 2.5) and tells the side it came from.
+  Grapeshot peppers a hull instead of splintering it: sixteen small splinters over some 1.5 m and a thin puff of smoke,
+  its hole as any ball's. Heated shot throws ten embers from a hull it strikes, and in the rig an ember rising where it
+  passed and, as often as not, a gout of dark smoke. Chain shot through canvas tears twice the scraps and cracks the
+  spar as well.
 - **Torn sails**: a ship's sails' holes grow with its canvas's harm ([[Sailing]], "Its sails"). A sail torn away
   (`SailLost`) rips from its yard, head first, falls to leeward over the ship's side onto the water, and floats there
   40 s as the ship sails on from it before it sinks. A fallen mast (`MastFell`) leans over the ship's leeward side with
@@ -507,13 +521,18 @@ left to beat.
   or the fight is over.
 - **Sounds**: each plays the game's own recording where it has one, over DFO's sea distances (full within the first,
   gone past the second, metres): a gun fired `ship.cannon` (30, 2400), heard past 260 m as the far roll
-  `ship.cannon-far` (70, 3000) crossfaded over 60 m either side and played once a volley; a ball striking a ship
+  `ship.cannon-far` (70, 3000) crossfaded over 60 m either side and played once a ship's volley, so two ships firing
+  together far off are both heard; a ball striking a ship
   `ship.hit` (16, 1000); a magazine `ship.blast` (26, 1800); a boarding's grapnels `ship.grapple` (6, 240); a captain
   running out `ship.runout` (24, 900); a side of the player's come ready `ship.ready` (10, 80); a ship going down
   `ship.sinking` (18, 420); a ball going by the player's ship `ship.whistle` (8, 90); a ball in the water `shot.splash`
   (12, 600). Each `ship.` cue plays the owner's Freesound pick
   ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]), the sinking the sea's break-up; each is
-  silent until its recording has come.
+  silent until its recording has come. All are heard from the player's head however far the camera stands
+  ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]): on their own ship, or where they stand
+  on a captain's deck they boarded, whose fight on foot is heard there too, placed by where that ship lies. They are
+  the fight's only sounds, the open sea's room playing none of its own, and the prologue's are three times as loud
+  ([[The Sea Fight Is Heard Once, in Its Ships' Sounds]]).
 - **The eye's jars** (`shake.ts`): each swells over 0.3 s and dies away over 0.5 s, moving the eye up to 0.15 m and
   turning it up to a degree a unit of jar, the jars at once added together.
 - **The readout** of a sea fight is the HUD's ([[Interface]], "The sea fight's readout"): the Sloop's plate, its

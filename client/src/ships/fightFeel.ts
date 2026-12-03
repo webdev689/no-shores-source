@@ -6,7 +6,14 @@
 // sea's draw through it.
 import { flicker } from '../sky/flicker.ts';
 import type { RoomEvent } from '../rules/feelEvents.ts';
-import { type FightEvent, type FightVessel, type Point, SIDE_NAMES } from '../rules/fightRules.ts';
+import {
+  type Aloft,
+  type FightEvent,
+  type FightVessel,
+  type Point,
+  type ShotName,
+  SIDE_NAMES,
+} from '../rules/fightRules.ts';
 import { DRESSES, type ShipSide } from './dress.ts';
 import { BurstWake } from './burstWake.ts';
 import { BURN_LIGHT, Effects, type Mark, type Splash } from './effects.ts';
@@ -32,8 +39,14 @@ export type FeelEvent =
       readonly point?: Point;
       readonly at?: Point;
       readonly part?: 'hull' | 'sail' | 'rig';
+      readonly shot?: ShotName;
     }
-  | { readonly kind: 'splash'; readonly point?: Point; readonly at?: readonly number[] }
+  | {
+      readonly kind: 'splash';
+      readonly point?: Point;
+      readonly at?: readonly number[];
+      readonly shot?: ShotName;
+    }
   | TickTold<RoomEvent>;
 
 /** A room's event as the feel reads it: the sea's and the fleet's tell its tick, the World Editor's JSON none. */
@@ -71,6 +84,8 @@ export interface Cue {
   readonly at: readonly [number, number, number];
   readonly gain?: number;
   readonly kick?: number;
+  /** The ship a gun's report came from, by its number in the fight: each ship's volley rolls once. */
+  readonly from?: number;
 }
 
 type Window = (point: Point) => readonly [number, number, number];
@@ -121,7 +136,7 @@ export class FightFeel {
   readonly flotsam = new Flotsam();
   private cues: Cue[] = [];
   /** The balls aloft at the last frame, for the size of the splash each makes. */
-  private aloft: readonly (readonly [number, number, number, number])[] = [];
+  private aloft: readonly Aloft[] = [];
   /** Where each ship went down and until when its water foams, by its number. */
   private readonly wentDown = new Map<
     number,
@@ -158,8 +173,8 @@ export class FightFeel {
   frame(input: {
     readonly events: readonly FeelEvent[];
     readonly ships: ReadonlyMap<number, FeelShip>;
-    /** Each ball aloft: where it is (world metres) and its radius. */
-    readonly balls: readonly (readonly [number, number, number, number])[];
+    /** Each ball aloft: where it is (world metres), its own radius and its load. */
+    readonly balls: readonly Aloft[];
     readonly now: number;
     readonly seconds: number;
     readonly windBearing: number;
@@ -169,7 +184,7 @@ export class FightFeel {
     const burning: (readonly [number, number, number, number])[] = [];
     this.effects.blow(input.windBearing);
     this.effects.trail(
-      input.balls.map(([x, y, z]) => toWindow([x, y, z])),
+      input.balls.map((ball) => toWindow(ball.at)),
       now,
     );
     this.whistles(input.balls, ships.get(0), toWindow);
@@ -227,8 +242,8 @@ export class FightFeel {
         const ship = shipOf(event.ship);
         const middle = ship ? lying(ship.vessel).middle : event.point;
         const mouth: Point = [event.point[0] - middle[0], event.point[1] - middle[1], event.point[2] - middle[2]];
-        this.effects.fire(toWindow(middle), mouth, event.launch, now);
-        this.call('ship.cannon', toWindow(event.point));
+        this.effects.fire(toWindow(middle), mouth, event.launch, now, 1, event.shot);
+        this.call('ship.cannon', toWindow(event.point), undefined, event.ship);
         if (event.ship === 0) {
           this.volley ??= { balls: 0, hits: 0, holed: 0, rig: 0, lastShot: now };
           [this.volley.balls, this.volley.lastShot] = [this.volley.balls + 1, now];
@@ -252,7 +267,7 @@ export class FightFeel {
         const spot = toWindow([x, y, event.point?.[2] ?? 0]);
         this.call('shot.splash', spot);
         this.drench([x, y], spot, shipOf(0), now, toWindow);
-        return [this.effects.splash(spot, now, this.ballNear(x, y))];
+        return [this.effects.splash(spot, now, this.ballNear(x, y), event.shot)];
       }
       case 'land':
         this.effects.dust(toWindow(event.point), now);
@@ -332,31 +347,37 @@ export class FightFeel {
     this.call('ship.hit', struck, part === 'hull' ? 0.9 : 0.3);
     if (event.ship === 0) this.kick(event.zone === 'holed' ? KICKS.holed : KICKS.hit, struck);
     if (part === 'hull') {
-      this.hullHit(ship, spot, now, toWindow, true);
+      this.hullHit(ship, spot, now, toWindow, true, event.shot);
       if (event.zone === 'holed') this.effects.timber(toWindow([middle[0], middle[1], 0]), now);
       return;
     }
+    // Through its canvas: chain shot tears twice the scraps and cracks a spar, heated shot leaves an ember.
     const near = ship.rig?.cellNear(spot);
-    if (near && (part === 'sail' || near.distanceM < SAIL_REACH_M)) {
+    const through = near && (part === 'sail' || near.distanceM < SAIL_REACH_M);
+    if (through) {
       ship.rig?.harm.hole(near.sail, near.cell);
       this.effects.shred(anchor, offOf(axes, spot), now);
-    } else this.effects.spar(anchor, offOf(axes, spot), now);
+      if (event.shot === 'chain') this.effects.shred(anchor, offOf(axes, spot), now);
+    }
+    if (!through || event.shot === 'chain') this.effects.spar(anchor, offOf(axes, spot), now);
+    if (event.shot === 'heated') this.effects.kindle(anchor, offOf(axes, spot), now);
   }
 
-  /** A blow through its hull at `spot` (its frame): its paint's splinters, and a hole that stays unless `scars` is
-   *  false (a ram's stem). */
-  private hullHit(ship: FeelShip, spot: Point, now: number, toWindow: Window, scars: boolean): void {
+  /** A blow through its hull at `spot` (its frame), of a ball of `shot`: its paint's splinters, and a hole that stays
+   *  unless `scars` is false (a ram's stem). */
+  private hullHit(ship: FeelShip, spot: Point, now: number, toWindow: Window, scars: boolean, shot?: ShotName): void {
     const { middle, axes } = lying(ship.vessel);
     const outboard = spot[1] >= 0 ? 1 : -1;
     const out: [number, number] = [(axes[1][0] ?? 0) * outboard, (axes[1][1] ?? 0) * outboard];
-    this.effects.splinter(toWindow(middle), offOf(axes, spot), out, DRESSES[ship.side].hull, now);
+    this.effects.splinter(toWindow(middle), offOf(axes, spot), out, DRESSES[ship.side].hull, now, false, shot);
     if (scars) ship.rig?.harm.scar(spot);
   }
 
   /** A sound at `at` (window metres). A page that never takes them (the World Editor's, which has no sound) keeps only
    *  the latest. */
-  private call(cue: string, spot: readonly [number, number, number], gain?: number): void {
-    this.cues = [...this.cues.slice(-31), { cue, at: spot, ...(gain === undefined ? {} : { gain }) }];
+  private call(cue: string, spot: readonly [number, number, number], gain?: number, from?: number): void {
+    const more = { ...(gain === undefined ? {} : { gain }), ...(from === undefined ? {} : { from }) };
+    this.cues = [...this.cues.slice(-31), { cue, at: spot, ...more }];
   }
 
   /** A jar of the eye on its own ship. */
@@ -383,20 +404,17 @@ export class FightFeel {
   }
 
   /** Each ball aloft that comes within `NEAR_MISS_M` of its hull, nearing it, whistles as it goes by. */
-  private whistles(
-    balls: readonly (readonly [number, number, number, number])[],
-    ship: FeelShip | undefined,
-    toWindow: Window,
-  ) {
+  private whistles(balls: readonly Aloft[], ship: FeelShip | undefined, toWindow: Window) {
     if (!ship) return;
-    for (const [x, y, z] of balls) {
-      let last: { readonly away: number; readonly ball: readonly number[] } | null = null;
+    for (const { at } of balls) {
+      const [x, y, z] = at;
+      let last: { readonly away: number; readonly at: Point } | null = null;
       for (const ball of this.aloft) {
-        const away = Math.hypot((ball[0] ?? 0) - x, (ball[1] ?? 0) - y, (ball[2] ?? 0) - z);
-        if (away < SAME_BALL_M && (!last || away < last.away)) last = { away, ball };
+        const away = Math.hypot(ball.at[0] - x, ball.at[1] - y, ball.at[2] - z);
+        if (away < SAME_BALL_M && (!last || away < last.away)) last = { away, at: ball.at };
       }
       if (!last) continue;
-      const [gap, before] = [hullGap(ship, [x, y, z]), hullGap(ship, last.ball as unknown as Point)];
+      const [gap, before] = [hullGap(ship, at), hullGap(ship, last.at)];
       // A ball inside its box is one of its own just fired (or one striking it): neither whistles.
       if (gap > 0 && gap <= NEAR_MISS_M && before > NEAR_MISS_M)
         this.call('ship.whistle', toWindow([x, y, z]), 0.55 + 0.45 * (1 - gap / NEAR_MISS_M));
@@ -513,8 +531,8 @@ export class FightFeel {
   /** The radius of the ball last seen aloft nearest a splash at (x, y), world metres: the one that fell there. */
   private ballNear(x: number, y: number): number | undefined {
     let nearest: { readonly away: number; readonly radius: number } | null = null;
-    for (const [ballX, ballY, , radius] of this.aloft) {
-      const away = Math.hypot(ballX - x, ballY - y);
+    for (const { at, radius } of this.aloft) {
+      const away = Math.hypot(at[0] - x, at[1] - y);
       if (!nearest || away < nearest.away) nearest = { away, radius };
     }
     return nearest?.radius;

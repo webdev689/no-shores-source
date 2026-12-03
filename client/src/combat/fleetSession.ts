@@ -2,6 +2,7 @@ import { type FleetOrders, type NavalEvent, type SeenVessel, ordersBytes } from 
 import { Prediction } from '../network/prediction.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import {
+  type Aloft,
   type FightEvent,
   type FightLay,
   REFUSALS,
@@ -21,6 +22,8 @@ const MOST_AHEAD_S = 0.25;
 /** A ball's fall, m/s², as the naval crate's ballistics. */
 const GRAVITY = 9.81;
 const LOADS: readonly ShotName[] = ['round', 'grape', 'chain', 'heated'];
+/** A load as orders number it (1 round to 4 heated), round for any other number. */
+const loadOf = (code: number): ShotName => LOADS[code - 1] ?? 'round';
 const ZONES = ['hull', 'holed', 'rig'] as const;
 /** The most of the fight's events kept for its feel, or for the panel, until taken. */
 export const MOST_FELT = 512;
@@ -224,8 +227,8 @@ export class FleetSession {
     this.pose = this.poseAt(this.ship, time);
   }
 
-  /** The balls aloft at `now`, each where its closed form has it, with its radius. */
-  balls(now: number): (readonly [number, number, number, number])[] {
+  /** The balls aloft at `now`, each where its closed form has it, with its radius, its load and its flight. */
+  balls(now: number): Aloft[] {
     const snapshot = this.latest;
     if (!snapshot) return [];
     const clock = snapshot.fightClock + this.roomTime(now) - Number(snapshot.tick) * TICK_SECONDS;
@@ -235,7 +238,8 @@ export class FleetSession {
       .map(({ ball, flown }) => {
         const [x, y, z] = ball.start;
         const [east, south, up] = ball.launch;
-        return [x + east * flown, y + south * flown, z + up * flown - 0.5 * GRAVITY * flown * flown, ball.radius];
+        const spot = [x + east * flown, y + south * flown, z + up * flown - 0.5 * GRAVITY * flown * flown] as const;
+        return { at: spot, radius: ball.radius, shot: loadOf(ball.shot), flown, launch: ball.launch };
       });
   }
 
@@ -279,12 +283,15 @@ export class FleetSession {
     const mine = ship === OWN;
     switch (event.kind) {
       case 'muzzle':
-        return { kind: 'muzzle', ship, point: event.point, launch: event.launch };
-      case 'hit':
-        return { kind: 'hit', ship, by: this.known(event.by), zone: ZONES[event.detail] ?? 'hull', point: event.point };
+        return { kind: 'muzzle', ship, point: event.point, launch: event.launch, shot: loadOf(event.shot) };
+      case 'hit': {
+        const [striker, zone, shot] = [this.known(event.by), ZONES[event.detail] ?? 'hull', loadOf(event.shot)];
+        return { kind: 'hit', ship, by: striker, zone, point: event.point, shot };
+      }
       case 'splash':
+        return { kind: 'splash', point: event.point, shot: loadOf(event.shot) };
       case 'land':
-        return { kind: event.kind, point: event.point };
+        return { kind: 'land', point: event.point };
       case 'state':
         return { kind: 'state', ship, state: (STATES[event.detail] ?? 'afloat') as ShipState };
       case 'refused': {
@@ -294,7 +301,7 @@ export class FleetSession {
       case 'no-sail':
         return mine ? { kind: 'no-sail' } : null;
       case 'load':
-        return mine ? { kind: 'load', shot: LOADS[event.detail - 1] ?? 'round' } : null;
+        return mine ? { kind: 'load', shot: loadOf(event.detail) } : null;
       case 'run-out':
         return { kind: 'run-out', side: SIDE_NAMES[event.detail] ?? 'port' };
       case 'barrel':
@@ -363,13 +370,16 @@ export function fleetFeel(events: readonly NavalEvent[]): FightEvent[] {
     const feel = room && feelOf(room);
     if (feel) felt.push(feel);
     else if (event.kind === 'struck-at') struck = event;
-    else if (event.kind === 'muzzle') felt.push({ kind: 'muzzle', ship, point, launch: event.launch });
-    else if (event.kind === 'splash' || event.kind === 'land') felt.push({ kind: event.kind, point });
+    else if (event.kind === 'muzzle')
+      felt.push({ kind: 'muzzle', ship, point, launch: event.launch, shot: loadOf(event.shot) });
+    else if (event.kind === 'splash') felt.push({ kind: 'splash', point, shot: loadOf(event.shot) });
+    else if (event.kind === 'land') felt.push({ kind: 'land', point });
     else if (event.kind === 'ram') felt.push({ kind: 'ram', ship, by: event.by, point, dealt: event.left });
     else if (event.kind === 'barrel') felt.push({ kind: 'barrel', ship, point });
     else if (event.kind === 'blast') felt.push({ kind: 'blast', ship, by: event.by, point });
     else if (event.kind === 'hit') {
-      const hit = { kind: 'hit', ship, by: event.by, zone: ZONES[event.detail] ?? 'hull', point } as const;
+      const [zone, shot] = [ZONES[event.detail] ?? 'hull', loadOf(event.shot)];
+      const hit = { kind: 'hit', ship, by: event.by, zone, point, shot } as const;
       const along = struck?.ship === ship ? { at: struck.point, part: PARTS[struck.detail] ?? 'hull' } : {};
       struck = null;
       felt.push({ ...hit, ...along });

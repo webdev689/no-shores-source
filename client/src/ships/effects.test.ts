@@ -7,11 +7,12 @@ import {
   GUN_SMOKE_SWELL,
   type Mark,
   MUZZLE_LIGHT,
-  PUFF_BUDGET,
   ROUND_SHOT_M,
+  SPATTER_M,
   SPLINTERS,
 } from './effects.ts';
 import { EVICT_RANK, fadeOf } from './puffLaw.ts';
+import { PUFF_BUDGET } from './puffs.ts';
 
 const highest = (marks: readonly { z: number }[]) => Math.max(...marks.map((mark) => mark.z));
 const blended = (marks: readonly Mark[], blend: Mark['blend']) => marks.filter((mark) => mark.blend === blend);
@@ -224,4 +225,84 @@ test("each puff of a broadside's smoke is turned its own way, and keeps its turn
   assert.ok(early.every(Number.isFinite), 'every puff has a turn');
   assert.equal(new Set(early.map((turn) => turn.toFixed(3))).size, early.length, 'no two alike');
   early.forEach((turn, index) => assert.ok(Math.abs((later[index] ?? 0) - turn) < 0.1, 'a slow spin, no jump'));
+});
+
+const colourNear = (mark: Mark, colour: readonly number[], within = 0.08) =>
+  mark.colour.every((value, index) => Math.abs(value - (colour[index] ?? 0)) <= within);
+
+test("each load fires as DFO's: grapeshot's smoke a wider, lower bank, heated shot's flash red", () => {
+  const fired = (shot: 'round' | 'grape' | 'heated') => {
+    const effects = new Effects(7);
+    effects.fire([0, 0, 0], [0, 4, 2], [0, 300, 3], 0, 1, shot);
+    return effects;
+  };
+  const smoke = (effects: Effects, now: number) => blended(effects.marks(now), 'smoke');
+  const [round, grape, heated] = [fired('round'), fired('grape'), fired('heated')];
+  assert.equal(smoke(grape, 0.5).length, smoke(round, 0.5).length + 4, 'four more puffs');
+  const lowest = (effects: Effects) =>
+    mean(
+      smoke(effects, 2)
+        .slice(-4)
+        .map((mark) => mark.z),
+    );
+  assert.ok(lowest(grape) < lowest(round), "grape's last four roll out lower than round shot's");
+  const widest = (effects: Effects) =>
+    mean(
+      smoke(effects, 2)
+        .slice(-4)
+        .map((mark) => mark.radius),
+    );
+  assert.ok(widest(grape) > widest(round), 'and wider');
+  const red = blended(heated.marks(0.02), 'glow').filter((mark) => colourNear(mark, [1, 0.36, 0.1]));
+  assert.equal(red.length, 1, "heated shot's red flash");
+  assert.equal(blended(round.marks(0.02), 'glow').filter((mark) => colourNear(mark, [1, 0.36, 0.1])).length, 0);
+});
+
+test('grapeshot lands as a spatter of small spouts over three metres, and throws no post of water', () => {
+  const effects = new Effects(8);
+  const stir = effects.splash([5, 6, 0], 0, ROUND_SHOT_M, 'grape');
+  assert.deepEqual([stir.x, stir.y, stir.radiusM], [5, 6, SPATTER_M / 2]);
+  const marks = effects.marks(0.3);
+  assert.equal(marks.filter((mark) => mark.flat).length, 6, 'a little ring of foam at each');
+  assert.ok(highest(marks) < 2, 'no spout stands high');
+  const out = marks.map((mark) => Math.hypot(mark.x - 5, mark.y - 6));
+  assert.ok(out.every((metres) => metres < SPATTER_M + 1) && Math.max(...out) > 1, 'spread over the spatter');
+});
+
+test('heated shot hisses into the sea: its splash, and a puff of white steam rising over it', () => {
+  const [round, heated] = [new Effects(9), new Effects(9)];
+  round.splash([0, 0, 0], 0, ROUND_SHOT_M, 'round');
+  heated.splash([0, 0, 0], 0, ROUND_SHOT_M, 'heated');
+  assert.equal(heated.count, round.count + 4);
+  const steam = blended(heated.marks(1), 'smoke').filter((mark) => colourNear(mark, [0.95, 0.95, 0.94], 0.01));
+  assert.equal(steam.length, 4);
+  assert.ok(
+    steam.every((mark) => mark.z > 1),
+    'rising',
+  );
+  assert.ok(highest(heated.marks(0.4)) > 3, 'over its spout');
+});
+
+test('grapeshot peppers a hull with small splinters over three metres and no flash; heated shot throws embers', () => {
+  const struck = (shot: 'round' | 'grape' | 'heated') => {
+    const effects = new Effects(10);
+    effects.splinter([0, 0, 0], [0, 3, 1.5], [0, 1], [0.2, 0.3, 0.4], 0, false, shot);
+    return effects.marks(0.05);
+  };
+  const [round, grape, heated] = [struck('round'), struck('grape'), struck('heated')];
+  const solid = (marks: readonly Mark[]) => marks.filter((mark) => !mark.blend);
+  assert.equal(solid(grape).length, 16);
+  assert.ok(mean(solid(grape).map((mark) => mark.radius)) < mean(solid(round).map((mark) => mark.radius)), 'small');
+  const across = solid(grape).map((mark) => mark.x);
+  assert.ok(Math.max(...across) - Math.min(...across) > 1, 'over its spread');
+  assert.equal(blended(grape, 'glow').length, 0, 'no flash');
+  assert.equal(blended(grape, 'smoke').length, 2, 'a thin puff');
+  assert.equal(blended(heated, 'glow').length, blended(round, 'glow').length + 10, "heated shot's ten embers");
+});
+
+test('heated shot through the rig leaves an ember rising where it passed', () => {
+  const effects = new Effects(11);
+  effects.kindle([0, 0, 0], [0, 0, 12], 0);
+  const [ember] = blended(effects.marks(0.5), 'glow');
+  assert.ok(ember && ember.z > 12, 'rising');
 });

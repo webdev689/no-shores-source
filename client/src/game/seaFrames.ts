@@ -87,7 +87,11 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     for (const stir of shown.stirs) scene.stir(stir);
     parts.music.atSea(here, seconds);
     const voyage = { ...shown, deck: deckHeard(here), feet: walker.player.body };
-    parts.ambience.atSea(playing.landmass, here.position, shown.shot, voyage, seconds);
+    // Heard from the player: on a deck they boarded where they stand, in a fight on their ship as it sails now.
+    const fought = here.fight;
+    const heardFrom = here.boarding.heardFrom ?? (fought ? [fought.lying.x, fought.lying.y] : here.position);
+    if (fought) fought.heardFrom = heardFrom;
+    parts.ambience.atSea(playing.landmass, heardFrom, shown.shot, voyage, seconds);
     // Back at the helm, or called to it, the pointer is the player's again.
     const afoot = here.aboard.walking || here.boarding.onDeck;
     if (wasWalking && !afoot && input.locked) document.exitPointerLock();

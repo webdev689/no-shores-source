@@ -7,7 +7,7 @@ import { handsFree, type InputFrame } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
 import { deckControls } from '../player/whistle.ts';
 import type { FightCaptain, FightView } from '../rules/fightRules.ts';
-import { cellHeight, type Lying } from '../ships/deck.ts';
+import { cellHeight, deckToWorld, type Lying } from '../ships/deck.ts';
 import type { Shot } from './camera.ts';
 import {
   boardingSide,
@@ -72,6 +72,15 @@ export class Boarding {
   /** Whether the player plays on its deck this frame. */
   get onDeck(): boolean {
     return this.shown !== null;
+  }
+
+  /** Where the player stands on its deck, in the world (east, south), heard from there; none off it. */
+  get heardFrom(): readonly [number, number] | null {
+    const shown = this.shown;
+    if (!shown) return null;
+    const { x, y, z } = this.context.walker.player.body;
+    const [east, south] = deckToWorld(shown.lying, x, y, z);
+    return [east, south];
   }
 
   /** The number in the fight of the captain whose deck the player stands on; none off it. */

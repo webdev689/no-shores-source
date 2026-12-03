@@ -1,7 +1,7 @@
 // The laws a sea fight's puffs live by, after DFO's (navalEffects.js): its kinds, how each moves (slowed toward the
 // wind or toward rest, pushed by gravity or lift), how each fades over its life, how each is drawn, and which goes
-// first past the budget. `Effects` makes the puffs.
-import type { Blend } from './effects.ts';
+// first past the budget. `Puffs` keeps them, and `Effects` makes them.
+import type { Blend } from './puffs.ts';
 
 /** DFO's kinds of puff, each with its own law of size and fading. */
 export type PuffKind =

@@ -23,6 +23,9 @@ surf".
   fire and the rush through cloud.
 - **The sea fight** gains sounds of its own from Freesound: cannon fire, shot striking a hull, shot falling in the sea,
   and a ship breaking up as it sinks.
+
+  Replaced in part by [[The Sea Fight Is Heard Once, in Its Ships' Sounds]]: the sea fight is heard in the ships'
+  sounds alone, and these four are no longer played with them.
 - **The shore**: the surf at every island's edge and the water lapping in Saltmere's harbour.
 - Each is picked by the owner on the sound sheet ([[Sounds Come From Freesound, Judged on a Test Sheet]]). Until a
   pick comes, the synthesiser's sound plays, and the sea fight's new sounds are silent.

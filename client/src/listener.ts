@@ -4,6 +4,9 @@
 
 type Point = readonly [number, number, number];
 
+/** At sea the world is heard this high over the water, metres: from the head of the player on a deck. */
+export const DECK_EAR_M = 3;
+
 /** Each page's frame origin (world metres east and south), as the ambience last set it; the world's own where unset. */
 const origins = new WeakMap<BaseAudioContext, readonly [number, number]>();
 

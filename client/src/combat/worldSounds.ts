@@ -71,6 +71,12 @@ export type HeardFight = Pick<
 /** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
  *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that
  *  came to rest, the Ammo boxes taken in this room, and whether a menu holds the world quiet. */
+/** Where a frame of its own lies in the world: each of its points placed there, its bearings turned by `heading`. */
+export interface Laid {
+  readonly heading: number;
+  readonly toWorld: (point: Point) => Point;
+}
+
 export interface WorldFrame {
   readonly seconds: number;
   readonly quiet: boolean;
@@ -103,6 +109,9 @@ export interface WorldFrame {
   readonly heard?: readonly HeardSound[];
   /** Riders who are no player: a road's escort on its horse (quests.ts `riders`). */
   readonly riders?: readonly Rider[];
+  /** Where its frame lies in the world, where the fight is on a deck of its own (a boarded ship's): every sound and
+   *  the ear are placed through it, in the world the sea's sounds are heard in. */
+  readonly laid?: Laid | null;
 }
 
 /** A drop come to rest: where, and its rarity (none for ammunition). */
@@ -219,6 +228,8 @@ export class WorldSounds {
   private down = false;
   private felled = false;
   private voices: { readonly source: AudioBufferSourceNode; readonly fade: GainNode; readonly distance: number }[] = [];
+  /** Where this frame's deck lies in the world, where its fight is on one. */
+  private laid: Laid | null = null;
   /** When each foe voice in the last VOICE_WINDOW_S began, and when each foe last spoke, on `clock`. */
   private voiceStarts: number[] = [];
   private readonly spoke = new Map<number, number>();
@@ -234,9 +245,10 @@ export class WorldSounds {
 
   frame(frame: WorldFrame): void {
     this.clock += frame.seconds;
+    this.laid = frame.laid ?? null;
     const hidden = typeof document !== 'undefined' && document.hidden;
     const output = frame.quiet || hidden ? null : this.live();
-    if (output) listen(output.audio, frame.eye, frame.yaw);
+    if (output) listen(output.audio, this.inWorld(frame.eye), frame.yaw + (this.laid?.heading ?? 0));
     const heard: Heard[] = [];
     const hear = (cue: string | null, place: Point | null, key: number | null) => {
       if (cue && place) heard.push({ cue, at: place, key });
@@ -298,6 +310,11 @@ export class WorldSounds {
       if (!(cracked && cue === 'guard.break')) hear(cue, walker.feet, fight.player);
     this.felled = fell;
     if (output) this.playHeard(output, heard, frame.eye);
+  }
+
+  /** A point of the frame in the world: as it is, or off the deck its fight is on. */
+  private inWorld(point: Point): Point {
+    return this.laid ? this.laid.toWorld(point) : point;
   }
 
   /** Plays the frame's sounds: every one but a fighter's voice as it is, then foes' voices in their rank, each the
@@ -464,7 +481,7 @@ export class WorldSounds {
       maxDistance: most,
     });
     // Placed in the listener's frame, whose origin the ambience may have moved to the player's ship.
-    [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = audioPoint(audio, place);
+    [panner.positionX.value, panner.positionY.value, panner.positionZ.value] = audioPoint(audio, this.inWorld(place));
     panner.connect(out);
     const strays = rate === 1 && !STEADY.test(cue);
     // Every voice plays through a gain of its own, so one given way to another is faded out, never cut to a click.

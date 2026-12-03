@@ -166,7 +166,7 @@ function fleetSnapshot(guns: readonly number[], afloat: readonly number[]): Snap
   const event = (kind: number, striker: number, point: readonly number[]) => {
     const where = Naval.createPointVector(builder, [...point]);
     const launch = Naval.createLaunchVector(builder, [0, 0, 0]);
-    return Naval.createNaval(builder, 9n, kind, 3, striker, 0, 3, where, launch, 0);
+    return Naval.createNaval(builder, 9n, kind, 3, striker, 0, 3, where, launch, 0, kind === 20 ? 0 : 4);
   };
   const naval = Snapshot.createNavalVector(builder, [event(20, 0, [1, 12, 0]), event(21, 3, [40, 2, 0.4])]);
   const [vessels, barrels] = [
@@ -187,11 +187,12 @@ test("a fleet's ship reads its four batteries and its fire barrels left; a barre
   assert.deepEqual(vessel?.guns, { left: [0, 1.5, 0, 4], progress: [1, 0.5, 1, 0.2] });
   assert.deepEqual([vessel?.barrels, vessel?.runOut], [3, 5], 'its port and bow guns run out');
   assert.deepEqual(
-    fleet.naval.map((event) => [event.kind, event.ship, event.by, event.side, event.point]),
+    fleet.naval.map((event) => [event.kind, event.ship, event.by, event.side, event.point, event.shot]),
     [
-      ['barrel', 3, 0, 3, [1, 12, 0]],
-      ['blast', 3, 3, 3, [40, 2, 0.4]],
+      ['barrel', 3, 0, 3, [1, 12, 0], 0],
+      ['blast', 3, 3, 3, [40, 2, 0.4], 4],
     ],
+    'each with its load as the room tells it',
   );
   assert.deepEqual(fleet.barrels, [[7, 10, 20, 0.1]]);
   assert.throws(() => fleetOf(fleetSnapshot([0, 0, 1, 1], [])), /not whole/, 'two sides are not four');

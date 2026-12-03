@@ -297,9 +297,9 @@ and grows with each fight; Thule's cry wakes his own score, and losing to him pl
 The deep's song follows, then the shore's, its layers coming in as she comes, as she speaks and as the two rise.
 
 **The fights' sounds** are heard three times as loud as the open world's, about 10 dB (`STORY_FIGHT_GAIN`), so they
-stand over the storm's wind, rain and thunder at sea and over the wreck's fires on foot: the sea fight's guns, hits,
-splashes and ships breaking up through the fight's own gain, the wreck's blows through a gain of their own on the way
-into the world's sounds ([[The Prologue's Fights Are Heard Louder]]).
+stand over the storm's wind, rain and thunder at sea and over the wreck's fires on foot: the sea fight's ships' sounds
+and the wreck's blows each through a gain of their own on the way into the world's sounds
+([[The Prologue's Fights Are Heard Louder]], [[The Sea Fight Is Heard Once, in Its Ships' Sounds]]).
 
 **The helm** (`Making`). The account step comes first ([[Accounts]]): create an account, sign in, sign in with
 Discord or play as a guest. A player already signed in is offered "Go on as" their username, or "Go on" for an account

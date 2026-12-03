@@ -257,3 +257,40 @@ fn a_ships_four_batteries_its_barrels_and_a_stern_lay_cross_in_the_view() {
     let refused = Event::Refused { ship: PLAYER, refusal: Refusal::NoBarrels };
     assert_eq!(tail(told(refused), 5), [1.0, 7.0, 4.0, 3.0, 0.0]);
 }
+
+#[test]
+fn a_ball_aloft_and_its_shots_events_carry_its_load() {
+    use crate::ballistics::Ball;
+    use crate::damage::Zone;
+    use crate::guns::{SWIVEL, loaded};
+    use crate::shots::Flag;
+    let mut fight =
+        Fight::meet(sloop_at(0.0, 0.0, 0.0), sloop_at(0.0, -700.0, 3.0), Commission::default(), 7, &Open, 0.0);
+    let grape = loaded(&SWIVEL, Shot::Grape);
+    let (start, launch) = ([0.0, -5.0, 2.0], [0.0, -45.0, 4.0]);
+    let born = fight.clock - 0.5;
+    let rigged = Vec::new();
+    let (shooter, flag, shot) = (PLAYER, Flag::Player, Shot::Grape);
+    fight.balls.push(Ball { start, launch, born, shooter, flag, gun: grape, shot, flown: 0.5, fired: true, rigged });
+    let numbers = view_numbers(&fight, PLAYER, &[], None, &Open, 0.0);
+    let balls_at = 2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS + 1;
+    let at = flight(start, launch, 0.5);
+    let aloft = [1.0, at[0], at[1], at[2], SWIVEL.radius_m, 1.0, 0.5, 0.0, -45.0, 4.0];
+    assert_eq!(
+        numbers[balls_at..=balls_at + ALOFT_NUMBERS],
+        aloft,
+        "one ball: where, its own size, grape, half a second"
+    );
+    let told = |event: ShotEvent, count: usize| {
+        let numbers = view_numbers(&fight, PLAYER, &[Event::Shot(event)], None, &Open, 0.0);
+        numbers[numbers.len() - count..].to_vec()
+    };
+    let (point, heated, chain) = ([1.0, 2.0, 3.0], Shot::Heated, Shot::Chain);
+    let muzzle = ShotEvent::Muzzle { shooter: PLAYER, point, launch, shot: heated };
+    assert_eq!(told(muzzle, 10), [1.0, 1.0, 0.0, 1.0, 2.0, 3.0, 0.0, -45.0, 4.0, 3.0], "a gun fired heated shot");
+    let splash = ShotEvent::Splash { shooter: PLAYER, point, shot };
+    assert_eq!(told(splash, 6), [1.0, 3.0, 1.0, 2.0, 3.0, 1.0], "grape fell in the water");
+    let (target, zone, flight, sail, rigged) = (CAPTAIN, Zone::Rig, 1.0, Some(0), false);
+    let hit = ShotEvent::Hit { shooter, target, zone, point, flight, gun: SWIVEL, shot: chain, sail, rigged };
+    assert_eq!(told(hit, 9), [1.0, 2.0, 1.0, 0.0, 2.0, 1.0, 2.0, 3.0, 2.0], "chain struck its rig");
+}

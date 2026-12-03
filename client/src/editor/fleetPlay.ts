@@ -1,4 +1,4 @@
-import type { FightEvent, ShotName } from '../rules/fightRules.ts';
+import type { Aloft, FightEvent, ShotName } from '../rules/fightRules.ts';
 import type { FightLay } from '../rules/fightRules.ts';
 import type { FleetLook } from '../rules/fleetRules.ts';
 import type { ShipFloats } from '../rules/landRules.ts';
@@ -35,7 +35,7 @@ export class FleetSloop extends Afloat {
   }
 
   /** The balls aloft at `now`. */
-  balls(now: number): (readonly [number, number, number, number])[] {
+  balls(now: number): Aloft[] {
     return this.session.balls(now);
   }
 

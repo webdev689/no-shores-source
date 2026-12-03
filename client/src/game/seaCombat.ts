@@ -14,7 +14,8 @@ import type { SeaFightModel } from '../plus/seaFight.ts';
 import type { FightCaptain, FightVessel, FightView } from '../rules/fightRules.ts';
 import { type FeelShip, FightFeel } from '../ships/fightFeel.ts';
 import { FightLamps } from '../ships/fightLamps.ts';
-import { playCues } from '../ships/fightSounds.ts';
+import { DECK_EAR_M } from '../listener.ts';
+import { type HearCues, playCues } from '../ships/fightSounds.ts';
 import { Shake } from '../ships/shake.ts';
 import type { Stir } from '../ships/swellPose.ts';
 import type { ShadowMap } from '../shadow.ts';
@@ -37,7 +38,6 @@ import type { DrawnShip } from '../ships/shipModels.ts';
 import type { ShipCamera, ShipPlace } from '../ships/shipView.ts';
 import type { Sailed } from '../terrain/landClient.ts';
 import type { HullMask } from '../water/hullMask.ts';
-import type { FightHeard } from './audio/ambience/seaFight.ts';
 import type { Shot } from './camera.ts';
 import { type FightReadout, readoutOf } from './seaPanel.ts';
 import type { SeaRoom } from './seaRoom.ts';
@@ -163,6 +163,10 @@ export class SeaCombat {
   private readonly ownLook: ShipLook;
   private readonly ownGuns: number;
   ownPose: ((x: number, y: number, heading: number) => { heave: number; pitch: number; roll: number }) | null = null;
+  /** Where the player is heard from (world metres east and south), as the sea says; else their own ship. */
+  heardFrom: readonly [number, number] | null = null;
+  /** Plays the fight's sounds: through the world's, or the story's louder. */
+  playsCues: HearCues = (cues, ear, from) => playCues(worldOutput(), cues, ear, from);
   /** Where the frame's ships were last drawn from, in the window, and when. */
   private drawnFrom: { readonly eye: readonly [number, number, number]; readonly now: number } | null = null;
   /** How far down the view has come, 0 the sea's to 1 the fight's, and which way it goes. */
@@ -217,10 +221,6 @@ export class SeaCombat {
   }
 
   /** The fight's events this frame and its ships as they lie, for the sea's sounds. */
-  get heard(): FightHeard {
-    return { events: this.naval.heard, view: this.last };
-  }
-
   /** Where the fight left the player's Sloop, and its heading. */
   get lying(): { readonly x: number; readonly y: number; readonly heading: number } {
     const [x = 0, y = 0, heading = 0] = this.last.player.ship;
@@ -538,7 +538,9 @@ export class SeaCombat {
     });
     const cues = this.naval.takeCues();
     this.shake.take(cues, now);
-    playCues(worldOutput(), cues, eye, [this.window.leftM, this.window.topM]);
+    const [earX, earY] = this.heardFrom ?? [this.lying.x, this.lying.y];
+    const ear = [earX - this.window.leftM, earY - this.window.topM, DECK_EAR_M] as const;
+    this.playsCues(cues, ear, [this.window.leftM, this.window.topM]);
   }
 
   /** The fight's lights (its flashes, fires and blasts) as the last frame drew them, as lamps in world metres. */
