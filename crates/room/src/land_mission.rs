@@ -1,26 +1,30 @@
 //! A story mission's run laid on land (`MissionDef::land`): its fights at its land node's places of their names,
-//! one at a time in the way's order, on a mesh baked round each.
+//! one at a time in the way's order and the story's, on a mesh baked round each. A boss who gets away
+//! (`BossDef::escapes`), beaten, runs for the ship at the node's quay and is gone.
 
 use super::{Fight, Mission};
 use crate::Room;
 use crate::breach::waves::WAVE_MOST;
+use combat::Fighter;
+use combat::fighter::{Action, FighterId};
 use combat::sight::bearing;
-use gear::quests::Place;
+use gear::quests::{Goal, GoalDef, Place};
 use movement::{Near, Terrain};
-use std::collections::BTreeSet;
 
 impl Room {
     /// A story mission's run laid on land (`MissionDef::land`), opened at Unix `minute` on its land node's `floor`,
-    /// `blocks` and `section`, among the `places` its file names: each fight at the place of its name, its foes round
-    /// its middle facing out, its later stages up the way on toward the next place, its checkpoint back toward the
-    /// last (the spawn for the first); its boss at his, facing the way in. A mesh is baked round each place as the run
-    /// opens. None for a mission the file has not, or not on land, whose patrol is on no island, or one of whose
-    /// places the node has not.
+    /// `blocks` and `section`, among the `places`, `paths` and ships' `moorings` its file names: each fight at the
+    /// place of its name, its foes round its middle facing out, its later stages up the way on toward the next place,
+    /// its checkpoint back toward the last (the spawn for the first); its boss at his, facing the way in, and one who
+    /// gets away making for the first mooring, the ship at the quay. A mesh is baked round each place as the run opens.
+    /// None for a mission the file has not, or not on land, whose patrol is on no island, or one of whose places the
+    /// node has not.
     #[must_use]
     pub fn land_mission_run(
         id: &str,
         (floor, blocks, section): (crate::Floor, Vec<movement::Block>, crate::Section),
         (places, paths): (&[Place], Vec<Vec<[f64; 2]>>),
+        moorings: &[[f64; 3]],
         minute: u64,
     ) -> Option<Self> {
         let def = gear::missions::mission(id)?;
@@ -118,14 +122,90 @@ impl Room {
         }
         room.quests.places = fights.iter().map(|fight| fight.place.clone()).collect();
         room.set_paths(paths);
+        // The ship's side at the quay: the point of the boss's mesh nearest her middle at the height of his ground,
+        // which a way from his spot reaches.
+        let berth = fights.last().filter(|_| def.boss.escapes).and_then(|boss| {
+            let (&[x, y, _], spot) = (moorings.first()?, boss.spots.first()?);
+            let ground = room.quests.grounds.iter().position(|(name, _, _)| *name == boss.place.name)? + 1;
+            let mesh = room.mesh_by(ground);
+            let side = mesh.nearest_point_within([x, y, boss.floor], BERTH_REACH_M)?;
+            mesh.find_path([spot[0], spot[1], boss.floor], side)?;
+            Some((ground, side))
+        });
         if let Some(run) = room.run.as_mut() {
-            run.mission = Some(Mission { def, fights, cleared: Vec::new(), roster: BTreeSet::new() });
+            run.mission = Some(Mission { berth, ..Mission::new(def, fights) });
         }
         room.source = gear::Source::Dungeon;
         room.set_difficulty(gear::Difficulty::Normal);
         room.set_minute(minute);
         room.respawning.holds_ground = true;
         Some(room)
+    }
+
+    /// Whether a land fight's story lets it stand: a player here has walked the quest whose task clears its place to
+    /// that task, or past it; or no player here walks that quest, when the way's order alone holds.
+    pub(super) fn story_reached(&self, mission: &Mission, nth: usize) -> bool {
+        let defs = self.quest_defs();
+        let (node, place) = (mission.def.run_node(), &mission.fights[nth].place.name);
+        let clears = |goal: &GoalDef| matches!(&goal.goal, Goal::Clear(at) if at.node == node && at.place == *place);
+        let clearing = defs.quests.iter().enumerate().find_map(|(quest, def)| {
+            def.tasks.iter().position(|task| task.goals.iter().any(clears)).map(|task| (quest, task))
+        });
+        let Some((quest, task)) = clearing else { return true };
+        let mut walked = false;
+        for found in self.players.values() {
+            let character = &found.character;
+            if character.quests.roads.get(&defs.quests[quest].id).is_some_and(|road| road.done) {
+                return true;
+            }
+            let lanes = gear::quests::LANES.into_iter().filter_map(|lane| character.now_in(defs, lane));
+            for (_, now) in lanes.filter(|&(at, _)| at == quest) {
+                if now >= task {
+                    return true;
+                }
+                walked = true;
+            }
+        }
+        !walked
+    }
+
+    /// A blow that would kill a mission's boss who gets away (`BossDef::escapes`) leaves him a sliver of his health,
+    /// beaten: he runs for the ship from the next tick (`keep_beaten`).
+    pub(crate) fn getting_away(&mut self, id: FighterId, after: Fighter) -> Fighter {
+        if !after.dead() && after.health > 0.0 {
+            return after;
+        }
+        let garrison = &self.garrison;
+        let Some(mission) = self.run.as_mut().and_then(|run| run.mission.as_mut()) else { return after };
+        let post = mission.fights.last().filter(|fight| fight.boss).and_then(|fight| fight.post);
+        let standing = post.and_then(|post| garrison.get(post)).is_some_and(|post| post.standing.contains(&id));
+        if !mission.def.boss.escapes || !standing {
+            return after;
+        }
+        mission.beaten.get_or_insert((id, None));
+        Fighter { health: after.health_max * BEATEN_SHARE, ..after.held_from_death() }
+    }
+
+    /// A beaten boss getting away: his kill paid as he runs, once, as a felled boss's; then, the room leaving him be,
+    /// he runs for the ship at the quay and is gone aboard, or wherever he stands once his time is up. Gone, his post
+    /// has fallen and his fight is cleared.
+    pub(super) fn keep_beaten(&mut self, mission: &mut Mission) {
+        let standing = |id: &FighterId| self.foes.get(id).is_some_and(|foe| !foe.fighter.dead());
+        let Some((id, gone_by)) = mission.beaten.filter(|(id, _)| standing(id)) else { return };
+        let gone_by = gone_by.unwrap_or_else(|| {
+            self.pay_kill(id);
+            self.inert.insert(id);
+            self.clock + BEATEN_TICKS
+        });
+        mission.beaten = Some((id, Some(gone_by)));
+        // Struck as he runs, he staggers no more: he is running.
+        if let Some(foe) = self.foes.get_mut(&id) {
+            foe.fighter.action = Action::Idle;
+        }
+        let aboard = mission.berth.is_some_and(|(mesh, side)| self.walk_inert_on(id, side, BEATEN_PACE, mesh));
+        if aboard || self.clock >= gone_by {
+            self.gone(id);
+        }
     }
 
     /// The point on the mesh round a place nearest `at`, a body's width clear of what stands there: x, y and its
@@ -146,6 +226,14 @@ const LAND_TURNS: usize = 12;
 const WAY_ON_M: f64 = 20.0;
 const CHECKPOINT_BACK_M: f64 = 26.0;
 const LAND_SNAP_M: f64 = 6.0;
+
+/// The share of his health a beaten boss who gets away is left; how fast he runs for the ship (m a second); how long he
+/// has to get aboard before he is gone wherever he stands (ticks); and how far from her middle the quay's edge by her
+/// is looked for (m).
+const BEATEN_SHARE: f64 = 0.01;
+const BEATEN_PACE: f64 = 5.0;
+const BEATEN_TICKS: u64 = 8 * 60;
+const BERTH_REACH_M: f64 = 30.0;
 
 /// A way as a unit vector: north for none.
 fn unit([x, y]: [f64; 2]) -> [f64; 2] {

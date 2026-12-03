@@ -196,7 +196,7 @@
           ]
         }
       ],
-      "boss": { "place": "The Long Quay", "type": "Portreeve Calder", "wakes": "calderWakes" },
+      "boss": { "place": "The Long Quay", "type": "Portreeve Calder", "wakes": "calderWakes", "escapes": true },
       "orders": { "title": "Bound for Cragmoor", "line": "Portreeve Calder got aboard" }
     }
   ]

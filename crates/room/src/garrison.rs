@@ -516,10 +516,10 @@ impl Room {
         self.lift_sites();
         self.lead_groups();
         self.walk_beats();
-        // A wave that has fallen is gone: it never stands again.
-        let foes = &self.foes;
+        // A wave that has fallen is gone, but in a mission's run, whose fights hold their posts by number.
+        let (foes, kept) = (&self.foes, self.mission().is_some());
         let fallen = |id: &FighterId| foes.get(id).is_none_or(|foe| foe.fighter.dead());
-        self.garrison.retain(|post| !post.arrival || !post.standing.iter().all(fallen));
+        self.garrison.retain(|post| kept || !post.arrival || !post.standing.iter().all(fallen));
         let let_go = self.let_go_posts();
         for post in 0..self.garrison.len() {
             if let_go.contains(&self.garrison[post].at) {

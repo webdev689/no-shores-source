@@ -3,20 +3,21 @@
 //! stands until a living player comes into a fight's room: then its foes stand, as many as the living company calls
 //! for, its boss with more health for each player past the first. A fight is fought in stages, each later one coming
 //! up the way as the one before falls. A fight cleared, its last stage fallen, is told to every player in the run with
-//! every clear before it, and all again to a latecomer, so a story stays whole; it never stands again. Its places are
-//! quest places; its cache is its portal home alone, paying nothing.
+//! every clear before it, and all again to a latecomer and to a player whose story moves on, so a story stays whole;
+//! it never stands again. Its places are quest places; its cache is its portal home alone, paying nothing.
 
 use crate::breach::waves::{HEALTH_PER_PLAYER, WAVE_MOST};
 use crate::checkpoints::{Checkpoint, Won};
 use crate::garrison::Post;
 use crate::{PlayerId, Room};
 use ::foes::Rank;
+use combat::fighter::FighterId;
 use combat::sight::bearing;
 use dungeon::{BLOCK_CELLS, CELL_M, Dungeon, STOREY_M};
 use gear::missions::MissionDef;
 use gear::quests::{Event, Place};
 use movement::Near;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// One of a mission's fights: its place, the foes it stands in turn (its boss's alone), where they stand, the floor
 /// of its storey, its checkpoint before it is won, the post its stage standing now stood at, the company its boss was
@@ -42,7 +43,7 @@ struct Fight {
     /// Its room's span on its storey: west, north, east and south (m); on land, its place's square.
     span: [f64; 4],
     /// Whether it is fought on land (`MissionDef::land`): there a body in its span at any height is at it, and it
-    /// stands only once every fight before it is cleared.
+    /// stands only once every fight before it is cleared and the story is at it (`story_reached`).
     land: bool,
 }
 
@@ -54,9 +55,22 @@ pub struct Mission {
     fights: Vec<Fight>,
     pub cleared: Vec<usize>,
     roster: BTreeSet<String>,
+    /// Each player's quest and task in each lane as the run last told them its clears (`tell_moved_stories`).
+    stories: BTreeMap<PlayerId, [Option<(usize, usize)>; 2]>,
+    /// Where its boss makes for once beaten, if he gets away (`BossDef::escapes`): the ship's side at its quay, on the
+    /// mesh of that number; none under ground, or with no ship.
+    berth: Option<(usize, [f64; 3])>,
+    /// Its boss beaten and getting away: his number, and the tick he is gone by once he runs.
+    beaten: Option<(FighterId, Option<u64>)>,
 }
 
 impl Mission {
+    /// A run's mission as it opens: nothing cleared, no one in its company yet, and its boss not beaten.
+    fn new(def: &'static MissionDef, fights: Vec<Fight>) -> Self {
+        let (cleared, roster, stories) = (Vec::new(), BTreeSet::new(), BTreeMap::new());
+        Self { def, fights, cleared, roster, stories, berth: None, beaten: None }
+    }
+
     /// Its fights' quest places in the way's order, its boss's last: each a fight room's middle and its reach.
     pub fn places(&self) -> impl Iterator<Item = &Place> {
         self.fights.iter().map(|fight| &fight.place)
@@ -194,7 +208,7 @@ impl Room {
             .and_then(|at| crate::dungeon_room::cache_by(&room.floor, &laid, at))
             .map(|cache| crate::dungeon_room::Cache { post: usize::MAX, ..cache });
         if let Some(run) = room.run.as_mut() {
-            run.mission = Some(Mission { def, fights, cleared: Vec::new(), roster: BTreeSet::new() });
+            run.mission = Some(Mission::new(def, fights));
         }
         room.source = gear::Source::Dungeon;
         room.set_difficulty(gear::Difficulty::Normal);
@@ -231,8 +245,10 @@ impl Room {
         for nth in 0..mission.fights.len() {
             let fight = &mission.fights[nth];
             let Some(post) = fight.post else {
-                // On land the way is held to one order: nothing else walls a fight off from those before it.
-                if fight.land && (0..nth).any(|before| !mission.cleared.contains(&before)) {
+                // On land the way is held to one order, and to the story's where a player here walks it: nothing else
+                // walls a fight off from those before it, nor from a step of the story before it (the porter followed).
+                let uncleared = |before: usize| !mission.cleared.contains(&before);
+                if fight.land && ((0..nth).any(uncleared) || !self.story_reached(&mission, nth)) {
                     continue;
                 }
                 let [west, north, east, south] = fight.span;
@@ -281,8 +297,7 @@ impl Room {
             let boss = nth + 1 == mission.fights.len();
             if boss && company > fight.matched {
                 let times = company_times(company) / company_times(fight.matched.max(1));
-                // shortcut: a fallen quest wave's post leaves the garrison and shifts the numbers after it; no mission
-                // stands one in its run, so post numbers hold. Give posts lasting ids if a story ever does.
+                // A fallen wave's post stays in a mission's run (`keep_garrison`), so every post keeps its number.
                 let standing = self.garrison.get(post).and_then(|found| found.standing.first());
                 if let Some(foe) = standing.copied().and_then(|id| self.foes.get_mut(&id)) {
                     foe.grow(times);
@@ -290,6 +305,8 @@ impl Room {
                 mission.fights[nth].matched = company;
             }
         }
+        self.tell_moved_stories(&mut mission);
+        self.keep_beaten(&mut mission);
         if let Some(run) = self.run.as_mut() {
             run.mission = Some(mission);
         }
@@ -409,6 +426,25 @@ impl Room {
             }
         }
         self.tell_cleared(player, &node, &places);
+    }
+
+    /// Tells each player whose quests have moved on since the run last told them its clears every clear again, once a
+    /// move, as on arriving: one who walks a step of their story after the company cleared the fights past it (the
+    /// porter followed late) catches up on them.
+    fn tell_moved_stories(&mut self, mission: &mut Mission) {
+        let (node, places) = (mission.def.run_node(), mission.cleared_places());
+        let defs = self.quest_defs();
+        let now = |room: &Self, player: PlayerId| {
+            let found = room.players.get(&player);
+            gear::quests::LANES.map(|lane| found.and_then(|found| found.character.now_in(defs, lane)))
+        };
+        mission.stories.retain(|player, _| self.players.contains_key(player));
+        for player in self.players.keys().copied().collect::<Vec<PlayerId>>() {
+            if mission.stories.get(&player) != Some(&now(self, player)) {
+                self.tell_cleared(player, &node, &places);
+                mission.stories.insert(player, now(self, player));
+            }
+        }
     }
 
     /// Tells a player each of a run's cleared `places` in turn: a clear their story has passed, or is not yet at, is

@@ -3,6 +3,7 @@
 //! toward the last; Portreeve Calder stands alone on the quay once the four before him are cleared, and duels, calling
 //! no one.
 
+use crate::encounters::court::court_tests::strike;
 use crate::quests::quests_tests::{joined, on_road};
 use crate::steps::{Figure, HELD, Step, Stepping, WALKING, ahead, along_way};
 use crate::{Floor, PlayerId, Room, Section};
@@ -46,8 +47,9 @@ fn run() -> Room {
     let spawns = serde_json::from_value(read("spawns")).expect("its spawns");
     let places: Vec<Place> = serde_json::from_value(read("places")).expect("its places");
     let paths = serde_json::from_value(read("paths")).expect("its paths");
+    let moorings: Vec<[f64; 3]> = serde_json::from_value(read("moorings")).expect("its ships' moorings");
     let section = Section { ring, spawns, falls_kill: false };
-    Room::land_mission_run("mission-2", (Floor::land(ground), blocks, section), (&places, paths), MINUTE)
+    Room::land_mission_run("mission-2", (Floor::land(ground), blocks, section), (&places, paths), &moorings, MINUTE)
         .expect("the harbour's run opens")
 }
 
@@ -191,6 +193,52 @@ fn fight_through(room: &mut Room, player: PlayerId, nth: usize) {
     room.tick();
 }
 
+/// The porter's tail: its goal in the story.
+fn tail() -> &'static gear::quests::Tail {
+    let (story, task) = greyhythe_task("follow-the-porter");
+    let Goal::Tail(tail) = &gear::quests::quests().quests[story].tasks[task].goals[0].goal else { panic!("a tail") };
+    tail
+}
+
+/// Follows the porter until he walks, unseen, then steps in close behind him until he sees the player: the alarm's
+/// foes.
+fn seen(room: &mut Room, player: PlayerId) -> Vec<combat::fighter::FighterId> {
+    let gap = (tail().far + tail().near) / 2.0;
+    for _ in 0..60 * 60 {
+        room.tick();
+        let Some((figure, _)) = porter(room, player) else { continue };
+        if figure.state == WALKING && figure.along > gap {
+            break;
+        }
+        let [x, y] = behind(&figure, gap);
+        assert!(room.put_player(player, x, y));
+    }
+    let (figure, fails) = porter(room, player).expect("the porter");
+    assert_eq!((figure.state, fails), (WALKING, 0), "he walks, unseen");
+    let [x, y] = behind(&figure, tail().far / 3.0);
+    assert!(room.put_player(player, x, y));
+    for _ in 0..60 {
+        room.tick();
+        if let Some(ids) = porter(room, player).and_then(|(figure, _)| figure.ambush).filter(|ids| !ids.is_empty()) {
+            return ids;
+        }
+    }
+    panic!("the porter never sees the player");
+}
+
+/// A run with its first three fights cleared by a player on the story, who is now to follow the porter.
+fn past_the_wharf() -> (Room, PlayerId) {
+    let (story, yard) = greyhythe_task("the-tally-yard");
+    let mut room = run();
+    let at = room.quests.places[0].at;
+    let player = joined(&mut room, &on_road(story, yard), at);
+    for nth in 0..3 {
+        fight_through(&mut room, player, nth);
+    }
+    assert_eq!(story_now(&room, player), Some(greyhythe_task("follow-the-porter")));
+    (room, player)
+}
+
 #[test]
 fn the_story_walks_the_harbour_its_fights_in_order_the_porter_followed_unseen_to_the_quay_then_calder() {
     let (story, yard) = greyhythe_task("the-tally-yard");
@@ -223,27 +271,7 @@ fn seen_by_the_porter_the_tithe_come_at_the_player_he_waits_while_they_stand_the
     let mut room = run();
     let at = room.place(&tail.from).expect("the stores").at;
     let player = joined(&mut room, &on_road(story, task), at);
-    for _ in 0..60 * 60 {
-        room.tick();
-        let Some((figure, _)) = porter(&room, player) else { continue };
-        if figure.state == WALKING && figure.along > gap {
-            break;
-        }
-        let [x, y] = behind(&figure, gap);
-        assert!(room.put_player(player, x, y));
-    }
-    let (figure, fails) = porter(&room, player).expect("the porter");
-    assert_eq!((figure.state, fails), (WALKING, 0), "he walks, unseen");
-    let [x, y] = behind(&figure, tail.far / 3.0);
-    assert!(room.put_player(player, x, y));
-    let mut alarm = Vec::new();
-    for _ in 0..60 {
-        room.tick();
-        if let Some(ids) = porter(&room, player).and_then(|(figure, _)| figure.ambush).filter(|ids| !ids.is_empty()) {
-            alarm = ids;
-            break;
-        }
-    }
+    let alarm = seen(&mut room, player);
     assert_eq!(alarm.len(), tail.alarm.len(), "the alarm's foes stand");
     let (held, fails) = porter(&room, player).expect("the porter");
     assert_eq!((held.state, fails), (HELD, 1), "seen once, he waits");
@@ -272,4 +300,91 @@ fn a_test_copy_of_the_harbour_puts_its_tester_on_the_second_story_its_task_count
     room.set_test_story(first.tasks.len() + task);
     let tester = room.join().expect("in");
     assert_eq!(story_now(&room, tester), Some((story, task)), "at the crane wharf, the first story done");
+}
+
+#[test]
+fn the_battery_waits_for_the_porter_aboard_and_a_companion_still_behind_him_catches_up_on_what_was_cleared() {
+    let (mut room, first) = past_the_wharf();
+    let (story, task) = greyhythe_task("follow-the-porter");
+    let yard = room.quests.places[0].at;
+    let second = joined(&mut room, &on_road(story, task), yard);
+    into_fight(&mut room, first, 3);
+    room.tick();
+    room.tick();
+    assert!(room.fight_standing(3).is_empty(), "the battery stands no one while no one has seen the porter aboard");
+    follow(&mut room, first, (tail().far + tail().near) / 2.0);
+    for nth in 3..5 {
+        fight_through(&mut room, first, nth);
+    }
+    assert_eq!(story_now(&room, first), Some(greyhythe_task("set-sail")), "Calder beaten");
+    assert_eq!(story_now(&room, second), Some((story, task)), "the companion still on the porter");
+    follow(&mut room, second, (tail().far + tail().near) / 2.0);
+    room.tick();
+    assert_eq!(story_now(&room, second), Some(greyhythe_task("set-sail")), "told the battery and the quay, cleared");
+}
+
+#[test]
+fn an_alarm_fallen_in_the_run_leaves_the_fights_stood_after_it_their_own_posts() {
+    let (mut room, first) = past_the_wharf();
+    let (story, task) = greyhythe_task("follow-the-porter");
+    let yard = room.quests.places[0].at;
+    let second = joined(&mut room, &on_road(story, task), yard);
+    follow(&mut room, first, (tail().far + tail().near) / 2.0);
+    let alarm = seen(&mut room, second);
+    into_fight(&mut room, first, 3);
+    room.tick();
+    room.tick();
+    assert!(!room.fight_standing(3).is_empty(), "the battery stands after the alarm");
+    for id in &alarm {
+        let foe = room.foes.get_mut(id).expect("standing");
+        (foe.fighter.health, foe.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
+    }
+    for _ in 0..3 {
+        room.tick();
+    }
+    fell_fight(&mut room, 3);
+    assert_eq!(story_now(&room, first), Some(greyhythe_task("portreeve-calder")), "the battery cleared");
+}
+
+#[test]
+fn beaten_calder_lives_his_kill_paid_once_runs_for_the_ship_at_the_quay_and_is_gone_and_the_run_is_won() {
+    let last = mission("mission-2").unwrap().fights.len();
+    let mut room = run();
+    let player = room.join().expect("in");
+    for nth in 0..last {
+        into_fight(&mut room, player, nth);
+        room.tick();
+        fell_fight(&mut room, nth);
+    }
+    into_fight(&mut room, player, last);
+    room.tick();
+    let calder = room.fight_standing(last)[0];
+    let xp = |room: &Room| room.player(player).expect("in").character.xp;
+    let (before, most) = (xp(&room), room.foes[&calder].fighter.health_max);
+    strike(&mut room, player, calder, most * 10.0);
+    let beaten = room.foes[&calder].fighter;
+    assert!(!beaten.dead() && beaten.health > 0.0, "a blow past his health leaves him standing");
+    room.tick();
+    let paid = xp(&room);
+    assert!(paid > before, "his kill paid");
+    strike(&mut room, player, calder, most * 10.0);
+    room.tick();
+    assert_eq!(xp(&room), paid, "and paid once");
+    let (_, berth) = room.mission().and_then(|mission| mission.berth).expect("the ship's side at the quay");
+    let from = [room.foes[&calder].fighter.body.x, room.foes[&calder].fighter.body.y];
+    let mut at = from;
+    for _ in 0..super::BEATEN_TICKS {
+        let Some(foe) = room.foes.get(&calder) else { break };
+        assert!(!foe.fighter.dead(), "he never falls");
+        at = [foe.fighter.body.x, foe.fighter.body.y];
+        room.tick();
+    }
+    assert!(!room.foes.contains_key(&calder), "gone");
+    let apart = |one: [f64; 2]| libm::hypot(one[0] - berth[0], one[1] - berth[1]);
+    assert!(apart(from) > 2.0 && apart(at) < 1.0, "he ran from his post to the ship: {from:?} to {at:?}, {berth:?}");
+    for _ in 0..3 {
+        room.tick();
+    }
+    assert!(room.mission().is_some_and(|mission| mission.cleared.contains(&last)), "the quay cleared");
+    assert!(room.run.as_ref().is_some_and(|run| run.won), "the run won as he gets away");
 }

@@ -236,8 +236,9 @@ pub unsafe extern "C" fn room_hollow_lets(address: *const u8, length: usize) -> 
 }
 
 /// Opens a story mission's run laid on land (`gear::missions::MissionDef::land`) at Unix `minute` from its land node's
-/// file's text: its bodies stand on the node's ground among its boxes, within its section, and its fights at its
-/// places. Answers whether the text was that node's, with a section and a spawn, and its places held the run's.
+/// file's text: its bodies stand on the node's ground among its boxes, within its section, its fights at its places,
+/// and a boss who gets away makes for the ship at its quay. Answers whether the text was that node's, with a section
+/// and a spawn, and its places held the run's.
 fn open_land_mission(id: &str, text: &[u8], minute: u64) -> bool {
     let Ok(node) = serde_json::from_slice::<crate::node_door::NodeFile>(text) else { return false };
     let land = gear::missions::mission(id).and_then(|def| def.land.as_deref());
@@ -247,7 +248,8 @@ fn open_land_mission(id: &str, text: &[u8], minute: u64) -> bool {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
     let section = room::Section { ring: node.ring, spawns: node.spawns, falls_kill: false };
     let laid = (room::Floor::land(node.ground), blocks, section);
-    let Some(room) = Room::land_mission_run(id, laid, (&node.places, node.paths), minute) else { return false };
+    let (places, moorings) = (node.places, node.moorings);
+    let Some(room) = Room::land_mission_run(id, laid, (&places, node.paths), &moorings, minute) else { return false };
     keep(Opened::Land { room: Box::new(room), node: None, refusal: None, sent: Box::default() });
     true
 }

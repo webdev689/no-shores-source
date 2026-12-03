@@ -36,7 +36,8 @@ pub struct WaveDef {
 
 /// A mission's boss: the quest place it stands at, and its roster's name; it stands alone at Boss rank. The page
 /// says its scene `wakes` as a player first sees its floor while their story is at its fight, and barks `calls` each
-/// time it calls its own to it (content/story/'s scenes, by name); the rules read neither.
+/// time it calls its own to it (content/story/'s scenes, by name); the rules read neither. One who `escapes` is never
+/// killed: beaten, his kill is paid and he runs for the ship at the run's quay, and is gone.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BossDef {
@@ -47,6 +48,8 @@ pub struct BossDef {
     pub wakes: Option<String>,
     #[serde(default)]
     pub calls: Option<String>,
+    #[serde(default)]
+    pub escapes: bool,
 }
 
 /// The notice a boss's fall gives the player whose story is on it: its title and its line.
@@ -71,7 +74,8 @@ pub struct MissionDef {
     /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
     pub landing: String,
     /// The land node its run is laid on, by id, where it is not under ground: its fights stand at that node's places of
-    /// their names, and it lays no dungeon (no seed, styles or storeys).
+    /// their names, and it lays no dungeon (no last style or storeys); its seed and style still draw the mouth it is
+    /// entered by on its patrol zone.
     #[serde(default)]
     pub land: Option<String>,
     #[serde(default)]
@@ -125,8 +129,8 @@ pub struct MissionsDef {
 
 impl MissionsDef {
     /// What in the file the rules cannot keep, each said in a line; none when all is well. A mission under ground lays
-    /// a block for each fight and one for its boss, each of one storey or more; one on land names its land and lays
-    /// none.
+    /// a block for each fight and one for its boss, each of one storey or more; one on land names its land and its
+    /// mouth's style, and lays none.
     #[must_use]
     pub fn problems(&self) -> Vec<String> {
         let mut problems = Vec::new();
@@ -139,8 +143,9 @@ impl MissionsDef {
             if under_ground && (mission.storeys.len() != mission.fights.len() + 1 || mission.storeys.contains(&0)) {
                 problems.push(format!("{id}: a block for each fight and the boss, each a storey or more"));
             }
-            if mission.land.as_ref().is_some_and(|land| land.is_empty() || !mission.storeys.is_empty()) {
-                problems.push(format!("{id}: its land is unnamed, or it lays storeys too"));
+            let unlaid = |land: &String| land.is_empty() || !mission.storeys.is_empty() || mission.style.is_empty();
+            if mission.land.as_ref().is_some_and(unlaid) {
+                problems.push(format!("{id}: its land is unnamed, its mouth has no style, or it lays storeys too"));
             }
             let places: Vec<&str> = mission.places().collect();
             if places.iter().enumerate().any(|(at, place)| place.is_empty() || places[..at].contains(place)) {
@@ -203,5 +208,13 @@ mod tests {
         file.missions[0].storeys.pop();
         file.missions[0].boss.place = file.missions[0].fights[0].place.clone();
         assert_eq!(file.problems().len(), 2, "{:?}", file.problems());
+    }
+
+    #[test]
+    fn a_mission_on_land_with_no_style_for_its_mouth_is_refused() {
+        let mut file = super::MissionsDef { missions: vec![mission("mission-2").unwrap().clone()] };
+        assert!(file.problems().is_empty(), "{:?}", file.problems());
+        file.missions[0].style.clear();
+        assert_eq!(file.problems().len(), 1, "{:?}", file.problems());
     }
 }

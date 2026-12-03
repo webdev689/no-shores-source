@@ -215,7 +215,7 @@ impl Room {
 
     /// Whether a fallen garrison post may stand again: never an Elite Dungeon's Boss, whose Court is fought once a run,
     /// nor a group holding the ground its fall won while anyone is in the room (`checkpoints.rs`), nor a pack, which
-    /// moves to another den (`packs.rs`).
+    /// moves to another den (`packs.rs`), nor a wave, which comes once.
     pub(crate) fn stands_again(&self, post: usize) -> bool {
         // A passage zone's guards stand again only as its deal begins again (`passage_deal.rs`).
         (post != 0 || self.encounters.is_none())
@@ -223,6 +223,7 @@ impl Room {
             && !self.wild_post(post)
             && self.zone().is_none()
             && !self.mission_post(post)
+            && !self.garrison.get(post).is_some_and(|found| found.arrival)
     }
 
     /// Whether a garrison post is held back: an Elite Dungeon's Boss's while a seal holds.

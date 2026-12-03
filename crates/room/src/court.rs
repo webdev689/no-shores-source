@@ -303,4 +303,4 @@ impl Room {
 
 #[cfg(test)]
 #[path = "court_tests.rs"]
-mod court_tests;
+pub(crate) mod court_tests;
