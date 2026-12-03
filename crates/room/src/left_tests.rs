@@ -53,7 +53,7 @@ fn a_boarder_comes_onto_a_hostile_deck_whole_whatever_body_their_character_last_
 /// Overlook's social space as a room on open ground, a section 400 m square round its spawn, and a ledge to stand on.
 fn social() -> Room {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = crate::Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: true };
+    let section = crate::Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: true, fall_zones: Vec::new() };
     let ledge = movement::Block { min_x: 40.0, min_y: 40.0, max_x: 50.0, max_y: 50.0, top: 3.0, bottom: 0.0 };
     let pillar = movement::Block { min_x: -20.0, min_y: -20.0, max_x: -10.0, max_y: -10.0, top: 6.0, bottom: 0.0 };
     let kind = crate::NodeKind::Social;

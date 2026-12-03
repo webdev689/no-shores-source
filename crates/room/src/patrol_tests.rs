@@ -15,7 +15,11 @@ fn places() -> Vec<[f64; 2]> {
 
 fn patrol(difficulty: Difficulty) -> (Room, PlayerId) {
     let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-    let mut room = Room::node(Floor::Flat, Vec::new(), Section { ring, spawns: vec![SPAWN], falls_kill: false });
+    let mut room = Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring, spawns: vec![SPAWN], falls_kill: false, fall_zones: Vec::new() },
+    );
     room.start_patrol("saltgrass-downs", 0, &places());
     room.set_difficulty(difficulty);
     let player = room.join().expect("a room with space");
@@ -55,7 +59,7 @@ fn a_patrol_stands_no_camps_of_its_own_its_fights_are_its_garrisons() {
     assert_eq!(room.resource_nodes.len(), 12, "its nodes keep their places");
     // Garrisoned, as a patrol zone's room is: every foe it stands is its garrison's.
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+    let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut garrisoned = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, ("downs", None));
     garrisoned.start_patrol("downs", 0, &[]);
     garrisoned.join().expect("a room with space");

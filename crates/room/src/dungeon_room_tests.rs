@@ -185,11 +185,13 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
             let dungeon = forged(patrol, number);
             let all = band_rooms(&dungeon, usize::MAX);
             let hidden = usize::from(dungeon.hidden.is_some());
+            let spaces = dungeon.spaces.len();
             assert_eq!(
                 all.len(),
-                dungeon.rooms.len() - 2 - hidden,
-                "every room but the way in's, the end and the hidden"
+                dungeon.rooms.len() - 2 - hidden - spaces,
+                "every room but the way in's, the end, the hidden and the great spaces'"
             );
+            assert!(all.iter().all(|&room| !dungeon.in_space(room)), "nothing waits in a great space");
             assert!(dungeon.hidden.is_none_or(|hidden| !all.contains(&hidden)), "nothing waits in the hidden vault");
             let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
             let on_way = |room: &usize| dungeon.rooms[*room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
@@ -199,9 +201,15 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
                 assert!(few.iter().map(size).sum::<usize>() < most, "with the Reeve, {most} at most");
                 let chosen: Vec<usize> = few.iter().copied().filter(on_way).collect();
                 if few.len() > chosen.len() {
-                    // A room off the main way stands a band only once no more of the main way's fit.
-                    let room_left = most - chosen.iter().map(size).sum::<usize>();
-                    assert!(chosen.len() == way.len() || room_left <= 2 + 1, "{patrol} {number}: the main way first");
+                    // A room off the main way stands a band only once no more of the main way's fit, spread evenly.
+                    let spread = |count: usize| -> usize {
+                        (0..count).map(|nth| size(&way[(2 * nth + 1) * way.len() / (2 * count)])).sum()
+                    };
+                    let more = chosen.len() + 1..=way.len();
+                    assert!(
+                        more.into_iter().all(|count| spread(count) >= most),
+                        "{patrol} {number}: the main way first"
+                    );
                 }
                 // Each chosen room's place along the main way: equal stretches apart, give or take one room.
                 let places: Vec<usize> =
@@ -218,8 +226,9 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
 fn a_path_joins_the_way_in_and_the_reeves_post() {
     for number in 0..dungeon::PER_PATROL {
         let room = Room::dungeon(PATROLS[1], number, LEVELS).expect("a patrol's dungeon");
-        let (arrival, _) = forged(PATROLS[1], number).arrival();
-        let route = room.nav.find_path([arrival[0], arrival[1], 0.0], room.garrison[0].at);
+        // From the way in, or past the last great space, which no walk crosses.
+        let from = *walk_starts(&room, &forged(PATROLS[1], number)).last().expect("the way in");
+        let route = room.nav.find_path(from, room.garrison[0].at);
         let route = route.unwrap_or_else(|| panic!("dungeon {number}: down every storey between them"));
         // Every point of it on a floor or a flight's slope of its own storey, and none inside a solid.
         for &[x, y, z] in &route {
@@ -538,11 +547,38 @@ fn body_fits(dungeon: &Dungeon, near: &[&[f64; 6]], at: [f64; 2], floor: f64) ->
 
 /// Of the floor a body stands on within a metre of a solid (a rock, a pillar, a jamb, a brazier), sampled every 0.3 m,
 /// how many points there are and how many the room's navmesh finds a way to from the arrival.
+/// Where a walk on a dungeon's navmesh may start: its way in, and each great space's way out, past which no walk joins
+/// the floors to the way in's.
+pub(crate) fn walk_starts(room: &Room, dungeon: &Dungeon) -> Vec<[f64; 3]> {
+    let (arrival, _) = dungeon.arrival();
+    let way_in = [arrival[0], arrival[1], room.floor.height_at(arrival[0], arrival[1])];
+    core::iter::once(way_in).chain(dungeon.spaces.iter().map(|space| dungeon.standing_point(space.exit))).collect()
+}
+
+/// Whether the navmesh finds a way to `to` from the way in, or from past a great space.
+pub(crate) fn walked_to(room: &Room, dungeon: &Dungeon, to: [f64; 3]) -> bool {
+    walk_starts(room, dungeon).iter().any(|&from| room.nav.find_path(from, to).is_some())
+}
+
+#[test]
+fn no_walk_on_the_navmesh_crosses_a_great_space_and_the_floors_past_each_are_kept() {
+    for number in 0..dungeon::PER_PATROL {
+        let room = Room::dungeon(PATROLS[0], number, LEVELS).expect("a patrol's dungeon");
+        let dungeon = forged(PATROLS[0], number);
+        let starts = walk_starts(&room, &dungeon);
+        for (nth, space) in dungeon.spaces.iter().enumerate() {
+            let (before, past) = (starts[nth], starts[nth + 1]);
+            assert!(room.nav.nearest_point(past).is_some(), "dungeon {number}: the floor past it kept");
+            assert!(room.nav.find_path(before, past).is_none(), "dungeon {number}: no foe walks over it");
+            let entry = dungeon.standing_point(space.entry);
+            assert!(room.nav.find_path(before, entry).is_some(), "dungeon {number}: its way in walked to");
+        }
+    }
+}
+
 fn reached_beside_solids(room: &Room, dungeon: &Dungeon) -> (usize, usize) {
     const STEP_M: f64 = 0.3;
     const BESIDE_M: f64 = 1.0;
-    let (arrival, _) = dungeon.arrival();
-    let from = [arrival[0], arrival[1], room.floor.height_at(arrival[0], arrival[1])];
     let boxes = dungeon.boxes();
     let (mut stood, mut reached) = (0, 0);
     for solid in &boxes {
@@ -553,15 +589,16 @@ fn reached_beside_solids(room: &Room, dungeon: &Dungeon) -> (usize, usize) {
         for column in -reach..=across + reach {
             for row in -reach..=down + reach {
                 let at = [solid[0] + f64::from(column) * STEP_M, solid[1] + f64::from(row) * STEP_M];
-                // The hidden vault's floor lies past its walls, which no path crosses.
+                // The hidden vault's floor lies past its walls, which no path crosses, and a Chasm's under its open
+                // air, which no walk reaches.
                 let hidden = dungeon
                     .room_at(dungeon.cell_at([at[0], at[1], floor]))
-                    .is_some_and(|room| Some(room) == dungeon.hidden);
+                    .is_some_and(|room| Some(room) == dungeon.hidden || dungeon.rooms[room].walk == u32::MAX);
                 if hidden || off_box(at, solid) > BESIDE_M || !body_fits(dungeon, &storey, at, floor) {
                     continue;
                 }
                 stood += 1;
-                reached += usize::from(room.nav.find_path(from, [at[0], at[1], floor]).is_some());
+                reached += usize::from(walked_to(room, dungeon, [at[0], at[1], floor]));
             }
         }
     }
@@ -647,7 +684,7 @@ fn brine_catacombs_flight_foot_is_one_floor_on_the_navmesh() {
 fn lion_grasslands_corridor_on_its_deepest_storey_is_one_floor_on_the_navmesh() {
     // On the fifth storey (floor -32 m), corridor cell (2, 22) has rock over it on every storey and cell (3, 22) beside
     // it has the floors of the third and fourth storeys over it: the two are one flat floor, and so the way in reaches
-    // the cell beside the stacked floors and rooms 18 to 20 past it.
+    // the cell beside the stacked floors and rooms 18 to 20 past it (from past a great space, if one lies between).
     let room = Room::dungeon("lion-grasslands", 1, LEVELS).expect("a patrol's dungeon");
     let dungeon = forged("lion-grasslands", 1);
     let at = |x: usize, y: usize| {
@@ -655,7 +692,5 @@ fn lion_grasslands_corridor_on_its_deepest_storey_is_one_floor_on_the_navmesh() 
         [east, south, -32.0]
     };
     assert!(room.nav.find_path(at(2, 22), at(3, 22)).is_some(), "the two cells joined");
-    let (x, y) = room.spawn_points[0];
-    let way_in = [x, y, room.floor.height_at(x, y)];
-    assert!(room.nav.find_path(way_in, at(3, 22)).is_some(), "the way in joined to the cell beside the stacked floors");
+    assert!(walked_to(&room, &dungeon, at(3, 22)), "a way joined to the cell beside the stacked floors");
 }

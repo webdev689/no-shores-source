@@ -273,10 +273,11 @@ pub fn plan_encounters(dungeon: &Dungeon) -> EncounterPlan {
         kinds.swap(last, lane.below(last + 1));
     }
     let end = dungeon.end();
-    // A landmark fills its room, and a vault's room stands its gold chest, which a seal's room never does.
+    // A landmark fills its room, and a vault's room stands its gold chest, which a seal's room never does; a great
+    // space is crossed, not fought in.
     let shut: Vec<usize> = dungeon.landmarks.iter().map(|placed| placed.room).chain(dungeon.vaults.clone()).collect();
     let mut rooms: Vec<usize> = (0..dungeon.rooms.len())
-        .filter(|room| *room != end && *room != dungeon.way_in.room && !shut.contains(room))
+        .filter(|room| *room != end && *room != dungeon.way_in.room && !shut.contains(room) && !dungeon.in_space(*room))
         .collect();
     rooms.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
     let count = seals_for(dungeon.squares.len());

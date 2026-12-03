@@ -30,6 +30,8 @@ pub(crate) struct Respawning {
     pub revivals: BTreeMap<PlayerId, (PlayerId, u32)>,
     pub near: Vec<[f64; 2]>,
     pub checkpoints: Vec<crate::checkpoints::Checkpoint>,
+    /// The great spaces' landings, by cell, a living player has stood on: each a checkpoint won for good.
+    pub landed: std::collections::BTreeSet<usize>,
     /// Whether a fallen group holds the ground its fall won: a run's room's, kept to one company.
     pub holds_ground: bool,
 }

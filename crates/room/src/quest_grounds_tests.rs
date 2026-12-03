@@ -27,7 +27,8 @@ fn baked() -> Vec<bake::NodeFile> {
 /// entrances and its missions' mouths laid, each mouth's door one of its places.
 pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
-    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+    let section =
+        Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false, fall_zones: Vec::new() };
     let (floor, levels) = (Floor::land(node.ground.clone()), gear::world::island_levels(&node.continent));
     let arena = crate::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
     let mut room = Room::garrisoned_round(floor, blocks, section, node.kind, (&node.id, levels), arena);

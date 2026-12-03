@@ -83,7 +83,12 @@ pub fn open_node(text: &[u8]) -> bool {
         return false;
     }
     let blocks = node.boxes.iter().map(Block::from_floats);
-    let section = Section { ring: node.ring, spawns: node.spawns, falls_kill: node.kind == NodeKind::Social };
+    let section = Section {
+        ring: node.ring,
+        spawns: node.spawns,
+        falls_kill: node.kind == NodeKind::Social,
+        fall_zones: Vec::new(),
+    };
     // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; a
     // patrol keeps its island's resource nodes and lays its dungeons' entrances; an Elite Dungeon's node lays its one.
     let levels = gear::world::island_levels(&node.continent);

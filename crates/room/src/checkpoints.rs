@@ -1,6 +1,7 @@
 //! An activity's checkpoints, after Destiny's: the ground a company has won, where its fallen stand again by their
 //! own respawn. In a dungeon, each room whose band has fallen, each seal broken and the Court once its Boss wakes, each
-//! at the doorway its room is entered by, facing in; in a mission, each group's post once it is cleared. The fallen
+//! at the doorway its room is entered by, facing in, and each landing of a great space once a living player stands on
+//! it, at the landing; in a mission, each group's post once it is cleared. The fallen
 //! stand at the won checkpoint farthest along, or before any at the way in. In a run's room, kept to one company, a
 //! band holds the ground its fall won, standing no more while anyone is in it, so no company fights back through rooms
 //! it cleared; a shared room's bands, and an empty run's, stand again after their wait, and an Abyss wipe stands every
@@ -11,14 +12,18 @@ use combat::sight::{apart, bearing};
 use dungeon::{Cell, Dungeon, SIDES};
 use movement::Body;
 
-/// What wins a checkpoint: a garrison post's group fallen (by the post's number), a seal broken (by its number), or
-/// the Court's Boss woken.
+/// What wins a checkpoint: a garrison post's group fallen (by the post's number), a seal broken (by its number), the
+/// Court's Boss woken, or a great space's landing stood on (by its cell).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Won {
     Post(usize),
     Seal(usize),
     Court,
+    Landing(usize),
 }
+
+/// How near a landing's checkpoint a living player's feet stand to win it, across and up or down (m).
+const LANDED_M: (f64, f64) = (dungeon::CELL_M / 2.0, 1.0);
 
 /// One checkpoint: where a fallen player stands at it (x, y, z), the way they face, how far along the activity it lies
 /// (a dungeon room's walk from the way in, or a mission post's distance from its first spawn), and what wins it.
@@ -28,6 +33,21 @@ pub(crate) struct Checkpoint {
     pub facing: f64,
     pub along: f64,
     pub won: Won,
+}
+
+/// A great space's landing's checkpoint: at the landing, facing into the space from its way in and out of it from its
+/// way out, as far along as the landing's own walk.
+fn landing_of(dungeon: &Dungeon, walks: &[u32], space: &dungeon::Space, cell: usize) -> Option<Checkpoint> {
+    let inside = |next: &usize| dungeon.cells[*next] == Cell::Void || dungeon.room_at(*next) == Some(space.floor);
+    let inner = SIDES.into_iter().filter_map(|side| dungeon.beside(cell, side)).find(inside)?;
+    let at = dungeon.standing_point(cell);
+    let (from, to) = if cell == space.entry {
+        ([at[0], at[1]], dungeon.centre(inner))
+    } else {
+        (dungeon.centre(inner), [at[0], at[1]])
+    };
+    let along = f64::from(*walks.get(cell)?);
+    Some(Checkpoint { at, facing: bearing(from, to), along, won: Won::Landing(cell) })
 }
 
 /// Where a body stands at a dungeon room's checkpoint, and the way it faces: at the middle of the doorway cell the walk
@@ -47,12 +67,14 @@ pub(crate) fn doorway_of(dungeon: &Dungeon, walks: &[u32], room: usize) -> Optio
 
 impl Room {
     /// A dungeon's checkpoints: each room `bands` names by its post's number, then each seal of an Elite Dungeon and
-    /// its Court in the end room.
+    /// its Court in the end room, then each great space's landings, its way in's and its way out's.
     pub(crate) fn lay_dungeon_checkpoints(&mut self, dungeon: &Dungeon, bands: &[(usize, usize)]) {
         let walks = crate::encounter_plan::walks(dungeon);
         let mut laid = Vec::new();
-        // The Court is the last checkpoint, though a seal's room may lie farther by walk than the end's.
-        let farthest = dungeon.rooms.iter().map(|found| found.walk).max().unwrap_or(0);
+        // The Court is the last checkpoint, though a seal's room may lie farther by walk than the end's (a Chasm's
+        // floor, reached by no walk, aside).
+        let walked = dungeon.rooms.iter().map(|found| found.walk).filter(|&walk| walk != u32::MAX);
+        let farthest = walked.max().unwrap_or(0);
         let mut lay = |room: usize, won: Won| {
             let walk =
                 if won == Won::Court { farthest + 1 } else { dungeon.rooms.get(room).map_or(0, |found| found.walk) };
@@ -69,6 +91,9 @@ impl Room {
                 lay(plan.room, Won::Seal(seal));
             }
             lay(dungeon.end(), Won::Court);
+        }
+        for space in &dungeon.spaces {
+            laid.extend([space.entry, space.exit].iter().filter_map(|&cell| landing_of(dungeon, &walks, space, cell)));
         }
         self.respawning.checkpoints = laid;
     }
@@ -104,6 +129,23 @@ impl Room {
                 let court = &encounters.court;
                 court.woke_at.is_some() && (!encounters.plan.seals.is_empty() || court.fury_from.is_some())
             }),
+            Won::Landing(cell) => self.respawning.landed.contains(&cell),
+        }
+    }
+
+    /// Each landing a living player's feet stand on, near its checkpoint, is won for good.
+    fn keep_landings(&mut self) {
+        let (across, up) = LANDED_M;
+        for checkpoint in &self.respawning.checkpoints {
+            let (Won::Landing(cell), [x, y, z]) = (checkpoint.won, checkpoint.at) else { continue };
+            let on = |found: &crate::players::Player| {
+                let body = &found.fighter.body;
+                let near = apart([body.x, body.y], [x, y]) <= across && (body.z - z).abs() <= up;
+                found.living() && body.mode != movement::Mode::Air && near
+            };
+            if self.players.values().any(on) {
+                self.respawning.landed.insert(cell);
+            }
         }
     }
 
@@ -138,6 +180,7 @@ impl Room {
     /// Each tick, as the checkpoint stood at moves on to one farther along, every player is told, with no amount: the
     /// page takes an amount aimed at a player for a blow taken.
     pub(crate) fn keep_checkpoints(&mut self, was: Option<usize>) {
+        self.keep_landings();
         let now = self.checkpoint();
         let along = |number: Option<usize>| number.and_then(|found| self.respawning.checkpoints.get(found));
         let farther = match (along(was), along(now)) {

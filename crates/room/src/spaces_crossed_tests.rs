@@ -1,0 +1,235 @@
+//! That a body crosses every great space as a player would, by the room's own movement rules: from its way in's
+//! landing onto its first ledge, ledge to ledge (a running jump at the edge over a gap, a walk off the edge down onto a
+//! lower one, a press into the face of a higher one), and from its last onto its way out's landing; and that a long
+//! fall in one kills.
+
+use crate::{Floor, Room};
+use dungeon::{BLOCK_M, CELL_M, Dungeon, Space, SpaceKind, storey_floor};
+use movement::blocks::ground_at;
+use movement::{Block, Body, Controls, Mode, TICK_SECONDS, TUNING, step_body};
+
+/// The dungeons the crossing is run in: a seed's in each style, and every Elite Dungeon's.
+fn dungeons() -> Vec<(String, Dungeon)> {
+    let styles = dungeon::STYLES;
+    let laid =
+        (0..500_u32).map(|seed| (format!("seed {seed}"), Dungeon::forge(seed, styles[seed as usize % styles.len()])));
+    let elites = gear::activities::elite_dungeons()
+        .map(|elite| (elite.id.to_owned(), crate::encounters::encounters_tests::laid_dungeon(elite.id)));
+    laid.chain(elites).collect()
+}
+
+/// A box (min x, min y, max x, max y, bottom, top) as a block.
+fn block(&[min_x, min_y, max_x, max_y, bottom, top]: &[f64; 6]) -> Block {
+    Block { min_x, min_y, max_x, max_y, top, bottom }
+}
+
+/// A landing's cell as a footing, level with its floor.
+fn landing(laid: &Dungeon, cell: usize) -> Block {
+    let ([x, y], floor, half) = (laid.centre(cell), laid.floor_of(cell), CELL_M / 2.0);
+    Block { min_x: x - half, min_y: y - half, max_x: x + half, max_y: y + half, top: floor, bottom: floor - 1.0 }
+}
+
+/// A footing's middle.
+fn middle(footing: &Block) -> [f64; 2] {
+    [(footing.min_x + footing.max_x) / 2.0, (footing.min_y + footing.max_y) / 2.0]
+}
+
+/// The gap between two footings on the plane, edge to edge, 0 where they meet.
+fn gap(one: &Block, two: &Block) -> f64 {
+    let across = (two.min_x - one.max_x).max(one.min_x - two.max_x).max(0.0);
+    let down = (two.min_y - one.max_y).max(one.min_y - two.max_y).max(0.0);
+    (across * across + down * down).sqrt()
+}
+
+/// The floor of a space's block before its lowest ledge: out from a wall the ledge stands against, into the open, where
+/// no other ledge hangs within a body's height of the floor, so a body comes at its face square.
+fn before(laid: &Dungeon, space: &Space, ledge: &Block) -> Block {
+    let (column, row) = laid.squares[space.block];
+    let (west, north) = (column as f64 * BLOCK_M + CELL_M, row as f64 * BLOCK_M + CELL_M);
+    let (east, south) = (west + BLOCK_M - 2.0 * CELL_M, north + BLOCK_M - 2.0 * CELL_M);
+    let touches = |one: f64, two: f64| f64::from(u8::from((one - two).abs() < 1e-6));
+    let outs = [
+        [touches(ledge.min_x, west) - touches(ledge.max_x, east), 0.0],
+        [0.0, touches(ledge.min_y, north) - touches(ledge.max_y, south)],
+    ];
+    let ([x, y], half) = (middle(ledge), 0.8);
+    let floor = storey_floor(laid.block_storeys[space.block] - 1);
+    // Its middle stands this far out from the face.
+    let out = half + 0.7;
+    let spot = |[out_x, out_y]: [f64; 2]| {
+        let face = |low: f64, high: f64, toward: f64| if toward > 0.0 { high } else { low };
+        let x = if out_x == 0.0 { x } else { face(ledge.min_x, ledge.max_x, out_x) + out_x * out };
+        let y = if out_y == 0.0 { y } else { face(ledge.min_y, ledge.max_y, out_y) + out_y * out };
+        Block { min_x: x - half, min_y: y - half, max_x: x + half, max_y: y + half, top: floor, bottom: floor - 1.0 }
+    };
+    let clear = |spot: &Block| {
+        let low = |other: &&[f64; 6]| other[4] < floor + TUNING.height + 0.2;
+        space.ledges.iter().filter(low).all(|other| gap(&block(other), spot) > TUNING.radius)
+    };
+    let open = outs.into_iter().filter(|out| out != &[0.0, 0.0]).map(spot).find(clear);
+    open.unwrap_or_else(|| panic!("a clear floor before the lowest ledge {ledge:?} of {:?}", space.ledges))
+}
+
+/// The floor's cell just inside a landing on the floor, as a footing.
+fn inside(laid: &Dungeon, space: &Space, cell: usize) -> Block {
+    let beside = dungeon::SIDES.into_iter().filter_map(|side| laid.beside(cell, side));
+    let inner = beside.into_iter().find(|&next| laid.room_at(next) == Some(space.floor)).expect("the floor inside");
+    landing(laid, inner)
+}
+
+/// The middle of a space's floor, as a footing: the spot nearest it clear of every solid on the floor (its lights').
+fn floor_middle(laid: &Dungeon, space: &Space) -> Block {
+    let (column, row) = laid.squares[space.block];
+    let [x, y] = [(column as f64 + 0.5) * BLOCK_M, (row as f64 + 0.5) * BLOCK_M];
+    let (floor, half) = (storey_floor(laid.block_storeys[space.block] - 1), 0.8);
+    let spot = |[x, y]: [f64; 2]| Block {
+        min_x: x - half,
+        min_y: y - half,
+        max_x: x + half,
+        max_y: y + half,
+        top: floor,
+        bottom: floor - 1.0,
+    };
+    let boxes = laid.boxes();
+    let clear = |spot: &Block| boxes.iter().all(|solid| solid[5] < floor || gap(&block(solid), spot) > 1.0);
+    let rings = (0..8).flat_map(|ring| (0..8).map(move |nth| (f64::from(ring), f64::from(nth))));
+    let tried = rings.map(|(ring, nth)| {
+        let turn = core::f64::consts::TAU * nth / 8.0;
+        [x + ring * CELL_M / 2.0 * turn.cos(), y + ring * CELL_M / 2.0 * turn.sin()]
+    });
+    tried.map(spot).find(clear).expect("a clear floor near its middle")
+}
+
+/// The footings a body takes across a space in turn: its way in's landing, its ledges, and its way out's landing;
+/// where the way in or out is on the floor, the floor's cell inside it, its middle, out from the walls the ledges
+/// stand along, and the floor before the lowest ledge.
+fn footings(laid: &Dungeon, space: &Space) -> Vec<Block> {
+    let ledges: Vec<Block> = space.ledges.iter().map(block).collect();
+    let mut taken = vec![landing(laid, space.entry)];
+    let middle = floor_middle(laid, space);
+    if space.kind == SpaceKind::Shaft {
+        taken.extend([inside(laid, space, space.entry), middle, before(laid, space, &ledges[0])]);
+    }
+    taken.extend(ledges.iter().copied());
+    if space.kind == SpaceKind::Descent {
+        taken.extend([before(laid, space, &ledges[ledges.len() - 1]), middle, inside(laid, space, space.exit)]);
+    }
+    taken.push(landing(laid, space.exit));
+    taken
+}
+
+/// The ticks a body walks aside round what stops it dead.
+const ROUND_TICKS: u32 = 30;
+
+/// A body standing on `from`, away from `to`, heading for it: jumping at the edge over a gap (running at it if
+/// `runs`, else walking, as a short hop down wants), walking off the edge onto a lower one it meets, pressing into the
+/// face of a higher one it meets. Whether it ever stands on `to`, never once falling below the lower of the two.
+fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool) -> bool {
+    let ([x, y], [to_x, to_y]) = (middle(from), middle(to));
+    let aim = |x: f64, y: f64| (to_x - x).atan2(-(to_y - y));
+    let mut yaw = aim(x, y);
+    let mut round: u32 = 0;
+    // A leap is over open air: the ground in the gap between their near edges lies well under both.
+    let gap_middle = |low: f64, high: f64, other_low: f64, other_high: f64| {
+        f64::midpoint(low.max(other_low).min(high.min(other_high)), high.min(other_high).max(low.max(other_low)))
+    };
+    let (gap_x, gap_y) = (
+        gap_middle(from.min_x, from.max_x, to.min_x, to.max_x),
+        gap_middle(from.min_y, from.max_y, to.min_y, to.max_y),
+    );
+    let between = ground_at(blocks, floor, gap_x, gap_y, from.top + TUNING.step);
+    let leap = gap(from, to) > 1e-6 && between < from.top.min(to.top) - 1.0;
+    // A leap is run at from the far side; anything else from the middle.
+    let (half_x, half_y) = ((from.max_x - from.min_x) / 2.0, (from.max_y - from.min_y) / 2.0);
+    let back = if leap { 0.7 } else { 0.0 };
+    let (x, y) = (x - half_x * back * yaw.sin(), y + half_y * back * yaw.cos());
+    let mut body = Body { z: from.top, ..movement::standing(x, y) };
+    let lowest = from.top.min(to.top);
+    // Run at a leap and along the level; walk off a drop or up to a face, as a run would carry the body past.
+    let level = (to.top - from.top).abs() < 1e-6;
+    for _ in 0..(8.0 / TICK_SECONDS) as usize {
+        let on = (to.min_x..=to.max_x).contains(&body.x) && (to.min_y..=to.max_y).contains(&body.y);
+        if body.mode == Mode::Ground && (body.z - to.top).abs() < 1e-6 && on {
+            return true;
+        }
+        if body.z < lowest - 0.5 {
+            return false;
+        }
+        // Aimed afresh on the ground, as a player steers, and stepping round what stops it dead on a level walk;
+        // held through the air.
+        if body.mode == Mode::Ground {
+            yaw = aim(body.x, body.y) + if round > 0 { core::f64::consts::FRAC_PI_2 } else { 0.0 };
+            round = round.saturating_sub(1);
+        }
+        let ahead = ground_at(blocks, floor, body.x + yaw.sin() * 0.45, body.y - yaw.cos() * 0.45, body.z);
+        let edge = leap && body.mode == Mode::Ground && ahead < body.z - 0.05;
+        // At the face of a higher footing in reach, a jump mantles it; a taller one is climbed by pressing into it.
+        let rise = to.top - body.z;
+        let at_face = gap(&Block { min_x: body.x, min_y: body.y, max_x: body.x, max_y: body.y, ..*to }, to) < 0.5;
+        let mantle = !leap && at_face && rise > TUNING.step && rise <= TUNING.reach;
+        let walk = (body.x - to_x).hypot(body.y - to_y) > 0.3;
+        let jump = edge || mantle;
+        let controls = Controls {
+            forward: f64::from(u8::from(walk)),
+            yaw,
+            run: (leap && runs) || level,
+            jump,
+            ..Controls::default()
+        };
+        let was = body;
+        body = step_body(&body, &controls, blocks, floor, TICK_SECONDS);
+        let stopped = (body.x - was.x).hypot(body.y - was.y) < 1e-3 && body.mode == Mode::Ground;
+        if level && walk && stopped && round == 0 {
+            round = ROUND_TICKS;
+        }
+    }
+    false
+}
+
+#[test]
+fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
+    let (mut spaces, mut steps) = (0, 0);
+    for (place, laid) in dungeons() {
+        let (blocks, floor) = (crate::climbed_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
+        for space in &laid.spaces {
+            spaces += 1;
+            let taken = footings(&laid, space);
+            for (nth, pair) in taken.windows(2).enumerate() {
+                steps += 1;
+                assert!(
+                    [true, false].into_iter().any(|runs| crossed(&blocks, &floor, &pair[0], &pair[1], runs)),
+                    "{place}: {:?} step {nth} of {}",
+                    space.kind,
+                    taken.len() - 1
+                );
+            }
+        }
+    }
+    assert!(spaces > 600 && steps > 6000, "{spaces} spaces, {steps} steps");
+}
+
+#[test]
+fn a_player_who_falls_into_a_great_space_dies_of_the_fall() {
+    let (seed, laid) = (0..200_u32)
+        .map(|seed| (seed, Dungeon::forge(seed, dungeon::STYLES[seed as usize % dungeon::STYLES.len()])))
+        .find(|(_, laid)| laid.spaces.iter().any(|space| space.kind == SpaceKind::Chasm))
+        .expect("a Chasm");
+    let space = laid.spaces.iter().find(|space| space.kind == SpaceKind::Chasm).expect("a Chasm");
+    let mut room = Room::laid_dungeon(&format!("chasm {seed}"), &laid, Some((5, 9)), (1, foes::Rank::Miniboss), None)
+        .expect("a dungeon");
+    let player = room.join().expect("in");
+    // Standing on its porch, then stepped off its side into the open air.
+    let porch = block(&space.ledges[0]);
+    let found = room.players.get_mut(&player).expect("in");
+    let body = &mut found.fighter.body;
+    let [x, y] = middle(&porch);
+    (body.x, body.y, body.z) = (x, y, porch.top);
+    room.tick();
+    let into = laid.centre(laid.rooms[space.floor].cells[laid.rooms[space.floor].cells.len() / 2]);
+    let found = room.players.get_mut(&player).expect("in");
+    (found.fighter.body.x, found.fighter.body.y, found.fighter.body.mode) = (into[0], into[1], Mode::Air);
+    for _ in 0..(4.0 / TICK_SECONDS) as usize {
+        room.tick();
+    }
+    assert!(matches!(room.players[&player].standing, reach::Standing::Dead { fell: true, .. }), "dead of the fall");
+}

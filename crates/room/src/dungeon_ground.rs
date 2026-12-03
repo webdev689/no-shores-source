@@ -39,6 +39,9 @@ pub struct DungeonGround {
     pub(crate) down: Vec<bool>,
     /// The solids a hit breaks, each its number and what it is, in the order the snapshot's bits name them.
     pub(crate) breakable: Vec<(usize, breakables::Kind, Option<usize>)>,
+    /// Where each great space is left, its way out's landing: no walk joins the floors past it to the way in's, so a
+    /// navmesh keeps them by it.
+    pub(crate) beyond: Vec<[f64; 3]>,
 }
 
 /// How far a point stands from a rectangle: outside, the distance to it; inside, less than nothing by the distance to
@@ -92,6 +95,8 @@ impl DungeonGround {
         let (storeys, stairs) = (dungeon.storeys, dungeon.stairs.clone());
         let (jambs, loose) = dungeon.jamb_and_loose_boxes();
         let down = vec![false; solids.len()];
+        let landings = dungeon.spaces.iter().filter(|space| space.exit < dungeon.cells.len());
+        let beyond = landings.map(|space| dungeon.standing_point(space.exit)).collect();
         Some(Self {
             planes,
             cell,
@@ -108,6 +113,7 @@ impl DungeonGround {
             near,
             down,
             breakable: Vec::new(),
+            beyond,
         })
     }
 
@@ -266,10 +272,14 @@ impl DungeonGround {
     }
 
     /// The storey whose rock and solids wall feet at `z` at a point: the storey of the room or corridor they stand in,
-    /// so a body leaping high in a lower room keeps to it; on a flight, in the air or in rock, the nearest floor's.
+    /// so a body leaping high in a lower room keeps to it, or, in a great space open from its floor through the storeys
+    /// over it, the storey whose floor they have risen to, as on a ledge level with a landing; on a flight, in the air
+    /// or in rock, the nearest floor's.
     pub(crate) fn storey_of_feet(&self, x: f64, y: f64, z: f64) -> usize {
         match self.holding(x, y, z) {
-            Some(span) if span.stair.is_none() => span.storey,
+            Some(span) if span.stair.is_none() => {
+                (0..span.storey).find(|&storey| storey_floor(storey) <= z + TUNING.step).unwrap_or(span.storey)
+            }
             _ => self.storey_at(z),
         }
     }

@@ -148,7 +148,8 @@ fn a_player_walked_into_each_territory_and_along_each_run_of_saltmere_meets_the_
         written.sort_by(order);
         assert_eq!(written, named, "{}: its runs' beats but their ends, and its territories", node.id);
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
-        let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+        let section =
+            Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false, fall_zones: Vec::new() };
         let levels = gear::world::island_levels(&node.continent);
         let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, levels));

@@ -74,7 +74,7 @@ fn every_foe_a_road_names_is_one_of_the_roster_at_a_rank_it_comes_in() {
 /// no garrison, with these places.
 pub(crate) fn node_room(id: &str, places: &[(&str, [f64; 2], f64)]) -> Room {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+    let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Social, (id, None));
     let place = |&(name, at, radius): &(&str, [f64; 2], f64)| Place { name: name.to_owned(), at, radius };
     room.set_places(places.iter().map(place).collect());
@@ -486,7 +486,7 @@ fn a_patrols_own_garrison_stands_and_fights_the_same_whatever_meshes_its_places_
     let fought = |places: Vec<Place>| {
         let baked = places.first().cloned();
         let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-        let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+        let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
         let id = ("saltgrass-downs", None);
         let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, id);
         room.set_places(places);

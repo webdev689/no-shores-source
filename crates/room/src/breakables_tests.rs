@@ -283,18 +283,23 @@ fn a_dungeons_light_props_smash_never_in_an_elite_dungeons_seals_or_court_and_it
 #[test]
 fn a_players_swing_smashes_a_crate_which_walls_no_one_after_and_a_searchable_one_pays_its_search_once() {
     let (mut room, _, player) = dungeon_room();
+    // Beside a prop, 0.5 m past its west side, facing it: the first whose west side stands open, walked up to.
+    let beside_of = |at: &[f64; 6]| [at[0] - 0.5 - movement::TUNING.radius, f64::midpoint(at[1], at[3]), at[4]];
+    let open = |at: &[f64; 6]| {
+        let [x, y, z] = beside_of(at);
+        !room.floor.walled_at((x - 1.0, y), (x, y), z)
+    };
     let (number, crate_box) = room
         .finds
         .breakables
         .list
         .iter()
         .enumerate()
-        .find(|(_, each)| each.kind == Kind::Wood)
+        .find(|(_, each)| each.kind == Kind::Wood && open(&each.at))
         .map(|(number, each)| (number, each.at))
         .expect("a prop that smashes");
     let middle = [f64::midpoint(crate_box[0], crate_box[2]), f64::midpoint(crate_box[1], crate_box[3]), crate_box[4]];
-    // Beside it, 0.5 m past its west side, facing it.
-    let beside = [crate_box[0] - 0.5 - movement::TUNING.radius, middle[1], crate_box[4]];
+    let beside = beside_of(&crate_box);
     assert!(room.floor.walled_at((beside[0], beside[1]), (middle[0], middle[1]), beside[2]), "solid while it stands");
     stand(&mut room, player, beside, middle);
     let striker = *room.fighter(player).expect("in");
@@ -366,8 +371,6 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or
         let (seed, style) = dungeon::of_patrol(PATROL, number);
         let laid = Dungeon::forge(seed, style);
         let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
-        let (arrival, _) = laid.arrival();
-        let from = [arrival[0], arrival[1], room.floor.height_at(arrival[0], arrival[1])];
         for (kind, at, _) in ground.breakables().filter(|(kind, _, _)| matches!(kind, Kind::Clay | Kind::Barrel)) {
             let middle = [f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3]), at[4]];
             let cell = laid.cell_at(middle);
@@ -383,11 +386,12 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or
             }
             if kind == Kind::Barrel { barrels += 1 } else { pots += 1 }
         }
-        // Every room the walk reaches is still reached on the navmesh from the way in.
-        for (number, found) in laid.rooms.iter().enumerate().filter(|(number, _)| Some(*number) != laid.hidden) {
+        // Every room the walk reaches is still reached on the navmesh from the way in, or from past a great space.
+        let walked = |(number, found): &(usize, &dungeon::Room)| Some(*number) != laid.hidden && found.walk != u32::MAX;
+        for (number, found) in laid.rooms.iter().enumerate().filter(walked) {
             let reached = found.cells.iter().any(|&cell| {
-                let [x, y, z] = laid.standing_point(cell);
-                room.nav.nearest_point([x, y, z]).is_some_and(|near| room.nav.find_path(from, near).is_some())
+                let near = room.nav.nearest_point(laid.standing_point(cell));
+                near.is_some_and(|near| crate::dungeon_room::dungeon_room_tests::walked_to(&room, &laid, near))
             });
             assert!(reached, "room {number} reached past its pots");
         }

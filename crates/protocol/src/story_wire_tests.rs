@@ -22,7 +22,7 @@ const STORY: &str = r#"{
 fn the_story_walked_beside_the_road_goes_out_with_its_task_counts_and_mark_and_is_written_for_the_page() {
     let defs = quests_with(&[STORY.to_owned()]);
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room =
         Room::garrisoned(room::Floor::Flat, Vec::new(), section, room::NodeKind::Social, ("saltgrass-downs", None));
     room.set_quest_defs(defs);

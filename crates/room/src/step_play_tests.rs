@@ -360,7 +360,12 @@ fn a_puzzles_point_meant_past_its_sections_edge_stands_inside_it() {
     let (mut room, key, puzzle, far) = turned_puzzle(0.0);
     let edge = -puzzle.points[far].at / 2.0;
     let ring = vec![[-200.0, edge], [200.0, edge], [200.0, 200.0], [-200.0, 200.0]];
-    room.section = Some(crate::Section { ring: ring.clone(), spawns: vec![[0.0, 180.0]], falls_kill: false });
+    room.section = Some(crate::Section {
+        ring: ring.clone(),
+        spawns: vec![[0.0, 180.0]],
+        falls_kill: false,
+        fall_zones: Vec::new(),
+    });
     let player = joined(&mut room, &on_goal(key), [0.0, 20.0]);
     run_baked(&mut room, 1);
     for (point, def) in stood_points(&room, player).iter().zip(&puzzle.points) {

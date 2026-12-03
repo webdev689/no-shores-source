@@ -79,7 +79,7 @@ fn an_elite_dungeons_ground_predicts_on_its_ascents_pads_and_a_patrols_on_none()
     // A patrol's dungeon stands no pads: its course is its galleries' balustrades alone.
     assert!(crate::fighter_door::set_dungeon(AGREED_ASKS[0]));
     let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
-    let rails = room::balustrade_blocks(&dungeon::Dungeon::forge(seed, style)).len();
+    let rails = room::climbed_blocks(&dungeon::Dungeon::forge(seed, style)).len();
     assert_eq!(crate::fighter_door::COURSE.with(|course| movement::Near::all(&*course.borrow()).len()), rails);
 }
 
@@ -110,6 +110,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 "doorway",
                 "end",
                 "exitDoor",
+                "fallZones",
                 "fixtures",
                 "floors",
                 "frames",
@@ -124,6 +125,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 "props",
                 "rooms",
                 "rows",
+                "spaces",
                 "stairs",
                 "storeyM",
                 "storeys",
@@ -175,6 +177,17 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
             }
             assert!(breakables.len() >= walls.len() && !walls.is_empty());
             assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
+            let spaces = laid["spaces"].as_array().unwrap();
+            assert_eq!(spaces.len(), native.spaces.len());
+            assert_eq!(laid["fallZones"], serde_json::json!(room::fall_zones(&native)), "a zone over each");
+            for (read, space) in spaces.iter().zip(&native.spaces) {
+                let (kind, block, entry, exit, floor) =
+                    (space.kind as u8, space.block, space.entry, space.exit, space.floor);
+                let want = serde_json::json!({
+                    "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges,
+                });
+                assert_eq!(*read, want, "a space is its kind, its block, its landings, its floor and its ledges");
+            }
             let landmarks = laid["landmarks"].as_array().unwrap();
             assert_eq!(landmarks.len(), native.landmarks.len());
             for (read, placed) in landmarks.iter().zip(&native.landmarks) {

@@ -126,7 +126,8 @@ impl Room {
         let (arrival, facing) = plan.socket("descent", "arrival")?;
         let [west, north, east, south] = plan.bounds(RING_MARGIN_M);
         let ring = vec![[west, north], [east, north], [east, south], [west, south]];
-        let section = Section { ring, spawns: vec![[arrival[0], arrival[1]]], falls_kill: true };
+        let section =
+            Section { ring, spawns: vec![[arrival[0], arrival[1]]], falls_kill: true, fall_zones: Vec::new() };
         let standing = plan.standing();
         let nav = baked(&standing, plan.space_bounds("descent", NAV_MARGIN_M)?);
         let mut room = Room::on(Floor::Dark, standing.clone(), vec![(arrival[0], arrival[1])], Some(section), nav);

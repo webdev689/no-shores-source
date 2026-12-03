@@ -77,6 +77,7 @@ fn a_drop_stays_where_it_was_thrown_from_behind_a_thin_wall_off_a_drop_or_past_t
         ring: vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]],
         spawns: vec![],
         falls_kill: false,
+        fall_zones: Vec::new(),
     });
     assert_eq!(room.rest_at(from, north), from, "not past the section's ring");
 }

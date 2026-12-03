@@ -357,10 +357,13 @@ fn a_bolt_stops_at_the_face_of_rock_or_a_tall_solid_and_strikes_a_foe_pressed_to
                     continue;
                 }
                 let [dx, dy] = side.unit();
-                // Loosed 0.6 m back from the cell's middle, with no solid between it and the rock's face.
+                // Loosed 0.6 m back from the cell's middle, with no solid between it and the rock's face, nor one whose
+                // top the bolt grazes as it sags.
                 let back = [x - dx * 0.6, y - dy * 0.6, floor + 1.3];
                 let face = [x + dx * (CELL_M / 2.0 - 0.01), y + dy * (CELL_M / 2.0 - 0.01), floor + 1.3];
-                if ground.line_walled(back, face) || ground.clearance(back[0], back[1], storey) <= 0.0 {
+                let sagged = |[x, y, z]: [f64; 3]| [x, y, z - 0.1];
+                let between = ground.line_walled(back, face) || ground.line_walled(sagged(back), sagged(face));
+                if between || ground.clearance(back[0], back[1], storey) <= 0.0 {
                     continue;
                 }
                 let (at, _) = bolt(&ground, back, side.bearing(), &[]);

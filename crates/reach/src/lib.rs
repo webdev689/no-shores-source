@@ -1,5 +1,5 @@
 //! Where a body may go: a node's section of the land, the warning past its edge, death beyond it, death by a fall in a
-//! social space, and the respawn.
+//! social space or over a dungeon's great space, and the respawn.
 //! Judged once a tick, the same on the server and in any browser that predicts it: the maths is + - * /, square root
 //! and comparisons, which every machine rounds alike.
 
@@ -15,12 +15,23 @@ pub const FALL_M: f64 = 6.0;
 pub const RESPAWN_TICKS: u32 = 4 * TICKS_PER_SECOND;
 
 /// A node's section of the land, in metres (x east, y south): its edge, a closed ring whose last point does not repeat
-/// its first, the places a body may respawn, and whether a fall of FALL_M kills there (a social space's does).
+/// its first, the places a body may respawn, whether a fall of FALL_M kills there (a social space's does), and where
+/// else it kills, each (min x, min y, max x, max y) on the plane (a dungeon's great spaces).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Section {
     pub ring: Vec<[f64; 2]>,
     pub spawns: Vec<[f64; 2]>,
     pub falls_kill: bool,
+    pub fall_zones: Vec<[f64; 4]>,
+}
+
+impl Section {
+    /// Whether a fall of FALL_M kills at (x, y): everywhere where falls kill, else inside a fall zone, its edges too.
+    #[must_use]
+    pub fn falls_kill_at(&self, x: f64, y: f64) -> bool {
+        let within = |zone: &[f64; 4]| zone[0] <= x && x <= zone[2] && zone[1] <= y && y <= zone[3];
+        self.falls_kill || self.fall_zones.iter().any(within)
+    }
 }
 
 /// Where a body is, metres: its feet (x east, y south, z up), and whether it is in the air.
@@ -44,7 +55,8 @@ pub enum Standing {
 }
 
 impl Standing {
-    /// The standing one tick on, for a body now at `at` that last stood at the height `stood`. Where falls kill, a body
+    /// The standing one tick on, for a body now at `at` that last stood at the height `stood`. Where falls kill (all over
+    /// the section, or in a fall zone the body is over), a body
     /// in the air FALL_M or more below `stood` dies at once, inside the ring or out, and one leaving the ring in the
     /// air is warned only once its feet are down. Outside the ring the count runs down from WARNING_TICKS; back inside
     /// ends it; at 0, or LIMIT_M or more past the edge, the body dies, measured flat.
@@ -55,7 +67,8 @@ impl Standing {
             Standing::Inside => WARNING_TICKS,
             Standing::Warned { ticks_left } => ticks_left,
         };
-        if section.falls_kill && at.aloft && stood - at.z >= FALL_M {
+        let falls_kill = section.falls_kill_at(at.x, at.y);
+        if falls_kill && at.aloft && stood - at.z >= FALL_M {
             return Standing::Dead { ticks: 0, fell: true };
         }
         let Place { x, y, .. } = at;
@@ -63,7 +76,7 @@ impl Standing {
             return Standing::Inside;
         }
         // Where falls kill, going over the edge starts no warning until the feet are down: the fall is judged first.
-        if section.falls_kill && at.aloft && self == Standing::Inside {
+        if falls_kill && at.aloft && self == Standing::Inside {
             return Standing::Inside;
         }
         let ticks_left = left.saturating_sub(1);

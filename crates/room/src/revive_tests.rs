@@ -12,7 +12,11 @@ use combat::tuning::{CHARGES, RESPAWN};
 /// An open node's room with one spawn, foes standing nowhere.
 fn node() -> Room {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    Room::node(Floor::Flat, Vec::new(), Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: false })
+    Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: false, fall_zones: Vec::new() },
+    )
 }
 
 /// An Elite Dungeon's run at Elite, foes standing nowhere: its Court is dark while its Boss stands.
@@ -307,7 +311,7 @@ fn a_hold_under_way_is_kept_by_its_ally_when_another_with_a_lower_number_comes_t
 fn a_player_revived_on_a_ledge_stands_on_it_not_on_the_ground_under_it() {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
     let ledge = movement::Block { min_x: 5.0, min_y: 5.0, max_x: 20.0, max_y: 20.0, top: 3.0, bottom: 0.0 };
-    let section = Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: false };
+    let section = Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, vec![ledge], section);
     let (mut ally, mut fallen) = (Page::join(&mut room), Page::join(&mut room));
     for (page, x) in [(&ally, 10.0), (&fallen, 12.0)] {

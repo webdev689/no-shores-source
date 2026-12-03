@@ -160,7 +160,10 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
 /// bottom, top): the jambs, the pillars, then the props', the fixtures', the landmarks' and a mission pit's solids; a
-/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way.
+/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way, as is a great space's
+/// ledge. A great space is its kind (0 a Chasm, 1 a Descent, 2 a Shaft), its block, its landings' cells, its floor's
+/// room and its ledges in the order they are taken from its way in; a fall zone, (min x, min y, max x, max y), is
+/// where a long fall kills, over each great space.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -228,6 +231,15 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let (way_in_floor, portal_floor) = (laid.floor_of(laid.way_in.cell), laid.floor_of(laid.portal.cell));
     let frames: Vec<[f64; 3]> =
         laid.frames.iter().map(|frame| [frame.cell as f64, f64::from(side_number(frame.side)), frame.height]).collect();
+    let spaces: Vec<Value> = laid
+        .spaces
+        .iter()
+        .map(|space| {
+            let kind = space.kind as u8;
+            let (block, entry, exit, floor) = (space.block, space.entry, space.exit, space.floor);
+            json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges })
+        })
+        .collect();
     json!({
         "name": name,
         "style": style.key,
@@ -271,6 +283,8 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "pillarHalf": dungeon::PILLAR_HALF_M,
         "boxes": laid.boxes(),
         "balustrades": laid.balustrades,
+        "spaces": spaces,
+        "fallZones": room::fall_zones(laid),
         "props": props,
         "landmarks": landmarks,
         "glows": glows,
@@ -313,11 +327,12 @@ fn encounters_json(plan: &room::encounter_plan::EncounterPlan) -> Value {
     })
 }
 
-/// The blocks a body climbs in an ask's dungeon: an Elite Dungeon's Ascents' pads, and any gallery's balustrades.
+/// The blocks a body climbs in an ask's dungeon: an Elite Dungeon's Ascents' pads, any gallery's balustrades and any
+/// great space's ledges.
 pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
     let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
     let mut pads = if placed { room::encounter_plan::plan_encounters(laid).pads() } else { Vec::new() };
-    pads.extend(room::balustrade_blocks(laid));
+    pads.extend(room::climbed_blocks(laid));
     pads
 }
 

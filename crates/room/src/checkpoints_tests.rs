@@ -46,8 +46,10 @@ fn a_dungeon_lays_a_checkpoint_in_the_doorway_each_band_s_room_is_entered_by_fac
     let room = Room::dungeon(PATROL, 0, LEVELS).expect("a patrol's dungeon");
     let bands = room.garrison.len() - 1;
     assert!(bands > 0, "bands stand");
-    assert_eq!(room.respawning.checkpoints.len(), bands, "one for each band's room");
-    for checkpoint in &room.respawning.checkpoints {
+    let rooms: Vec<&Checkpoint> =
+        room.respawning.checkpoints.iter().filter(|found| !matches!(found.won, Won::Landing(_))).collect();
+    assert_eq!(rooms.len(), bands, "one for each band's room");
+    for checkpoint in rooms {
         let cell = |at: [f64; 3]| laid.cell_at(at);
         let inside = laid.room_at(cell(checkpoint.at)).expect("on a room's cell");
         assert!(laid.frames.iter().any(|frame| frame.cell == cell(checkpoint.at)), "a doorway's cell");
@@ -58,6 +60,59 @@ fn a_dungeon_lays_a_checkpoint_in_the_doorway_each_band_s_room_is_entered_by_fac
         ];
         assert_eq!(laid.room_at(cell(ahead)), Some(inside), "facing into its room: {checkpoint:?}");
     }
+}
+
+#[test]
+fn each_great_space_lays_a_checkpoint_at_each_landing_won_once_a_living_player_stands_there() {
+    let (seed, style) = dungeon::of_patrol(PATROL, 0);
+    let laid = dungeon::Dungeon::forge(seed, style);
+    let mut room = Room::dungeon(PATROL, 0, LEVELS).expect("a patrol's dungeon");
+    let landings: Vec<(usize, Checkpoint)> = room
+        .respawning
+        .checkpoints
+        .iter()
+        .enumerate()
+        .filter(|(_, found)| matches!(found.won, Won::Landing(_)))
+        .map(|(number, found)| (number, *found))
+        .collect();
+    let cells: Vec<usize> = laid.spaces.iter().flat_map(|space| [space.entry, space.exit]).collect();
+    assert!(!cells.is_empty(), "a great space");
+    assert_eq!(
+        landings.iter().map(|(_, found)| found.won).collect::<Vec<_>>(),
+        cells.iter().map(|&cell| Won::Landing(cell)).collect::<Vec<_>>()
+    );
+    for (_, checkpoint) in &landings {
+        let Won::Landing(cell) = checkpoint.won else { unreachable!() };
+        assert_eq!(laid.cell_at(checkpoint.at), cell, "at its landing");
+        // Facing into the space from its way in, and out of it from its way out.
+        let ahead = [
+            checkpoint.at[0] + libm::sin(checkpoint.facing) * dungeon::CELL_M,
+            checkpoint.at[1] - libm::cos(checkpoint.facing) * dungeon::CELL_M,
+            checkpoint.at[2],
+        ];
+        let space = laid.spaces.iter().find(|space| space.entry == cell || space.exit == cell).expect("its space");
+        let (column, row) = laid.squares[space.block];
+        let block =
+            |[x, y, _]: [f64; 3]| ((x / dungeon::BLOCK_M) as usize, (y / dungeon::BLOCK_M) as usize) == (column, row);
+        assert_eq!(block(ahead), cell == space.entry, "{checkpoint:?}");
+    }
+    // Not won while no one has stood there; won for good once a living player stands on it.
+    let player = room.join().expect("in");
+    let (number, first) = landings[0];
+    assert!(room.checkpoint() != Some(number));
+    let body = &mut room.players.get_mut(&player).expect("in").fighter.body;
+    (body.x, body.y, body.z) = (first.at[0], first.at[1], first.at[2]);
+    room.tick();
+    assert!(room.respawning.landed.contains(&cells[0]), "stood on");
+    let body = &mut room.players.get_mut(&player).expect("in").fighter.body;
+    (body.x, body.y, body.z) = (way_in_of(&laid)[0], way_in_of(&laid)[1], way_in_of(&laid)[2]);
+    room.tick();
+    assert!(room.respawning.landed.contains(&cells[0]), "won for good");
+}
+
+/// Where a body stands at a dungeon's way in.
+fn way_in_of(laid: &dungeon::Dungeon) -> [f64; 3] {
+    laid.standing_point(laid.way_in.cell)
 }
 
 #[test]
@@ -157,7 +212,8 @@ fn with_no_seal_to_break_the_court_s_is_won_only_once_a_living_player_has_stood_
 #[test]
 fn a_mission_lays_a_checkpoint_at_each_post_and_its_fallen_stand_at_the_cleared_one_farthest_from_the_landing() {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = Section { ring, spawns: vec![[0.0, 180.0], [15.0, 185.0]], falls_kill: false };
+    let section =
+        Section { ring, spawns: vec![[0.0, 180.0], [15.0, 185.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section.clone(), NodeKind::Mission, ("keep", None));
     let posts: Vec<usize> = (0..room.garrison.len()).filter(|&post| !room.garrison[post].arrival).collect();
     assert_eq!(room.respawning.checkpoints.len(), posts.len(), "one for each post");

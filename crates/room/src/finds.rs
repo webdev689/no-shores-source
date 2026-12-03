@@ -55,10 +55,11 @@ pub(crate) struct Chest {
     pub hidden: bool,
 }
 
-/// How many plain chests a dungeon stands: one for each storey of each block. Its vaults' chests stand besides
-/// (`Finds::vaults`).
+/// How many plain chests a dungeon stands: one for each storey of each block but a great space's, which holds none.
+/// Its vaults' chests stand besides (`Finds::vaults`).
 pub(crate) fn dungeon_chests(dungeon: &Dungeon) -> usize {
-    dungeon.block_storeys.iter().sum()
+    let spaced = |block: &usize| dungeon.spaces.iter().any(|space| space.block == *block);
+    (0..dungeon.block_storeys.len()).filter(|block| !spaced(block)).map(|block| dungeon.block_storeys[block]).sum()
 }
 
 /// A room's chests and containers: where its chests may stand, each with its group (a dungeon's room, one apiece in a
@@ -106,13 +107,16 @@ impl Finds {
     }
 
     /// A dungeon's: a chest for each storey of each block (as many as have room for one), against a wall of a room past
-    /// the way in's but the end, never in a room of `kept` (a seal's), its dead ends first; a vault's chest in each of
+    /// the way in's but the end, never in a room of `kept` (a seal's) nor a great space's, its dead ends first; a vault's chest in each of
     /// its vaults; and its props that hold things, but in those rooms.
     pub(crate) fn of_dungeon(dungeon: &Dungeon, ground: &crate::dungeon_ground::DungeonGround, kept: &[usize]) -> Self {
         let mut places = Vec::new();
         let mut groups = Vec::new();
         for (number, room) in dungeon.rooms.iter().enumerate() {
-            let shut = number == dungeon.way_in.room || number == dungeon.end() || kept.contains(&number);
+            let shut = number == dungeon.way_in.room
+                || number == dungeon.end()
+                || kept.contains(&number)
+                || dungeon.in_space(number);
             if shut {
                 continue;
             }

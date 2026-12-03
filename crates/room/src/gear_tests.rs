@@ -361,6 +361,7 @@ fn the_test_ground_alone_grants_gear() {
         ring: vec![[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0]],
         spawns: vec![[0.0, 0.0]],
         falls_kill: false,
+        fall_zones: Vec::new(),
     });
     assert_eq!(ask(&mut room, player, 3, grant), NOT_THE_TEST_GROUND, "a node's room hands nothing out");
 }

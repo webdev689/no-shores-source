@@ -185,7 +185,7 @@ impl Room {
         let island = island_named(island)?;
         let sites = &plan.sites;
         let (floor, blocks, ring) = passage_ground(plan)?;
-        let section = Section { ring, spawns: vec![sites.arrive], falls_kill: false };
+        let section = Section { ring, spawns: vec![sites.arrive], falls_kill: false, fall_zones: Vec::new() };
         let arrive = (sites.arrive[0], sites.arrive[1]);
         let mut room = match &plan.ground {
             Laid::Under(_) => Self::node(floor, blocks, section),
