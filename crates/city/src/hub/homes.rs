@@ -12,7 +12,7 @@ use serde::Serialize;
 const DOORS_ALONG_M: [f64; 3] = [-10.0, -2.0, 6.0];
 const ARCADE_BACK_M: f64 = 3.6;
 /// How far before its door one stands to open it, metres.
-const STAND_BEFORE_M: f64 = 1.2;
+pub(crate) const STAND_BEFORE_M: f64 = 1.2;
 
 /// A home's door: the home's key, the middle of its door's foot, where one stands before it, and the way they face
 /// to it (radians clockwise from north).

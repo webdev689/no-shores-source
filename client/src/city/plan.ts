@@ -123,6 +123,16 @@ export type Piece = {
   readonly yaw: number;
 };
 
+/** A house's shared door, a home bought behind it, in Overlook or Underbough (the city crate's `hub::homes`): the
+ *  house's key, the middle of its door's foot, where one stands before it, and the way they face to it (radians
+ *  clockwise from north). */
+export interface HomeDoor {
+  readonly key: string;
+  readonly door: readonly [number, number];
+  readonly stand: readonly [number, number];
+  readonly facing: number;
+}
+
 /** A plant a city stands (the city crate's `hub::plants::Plant`): a tree or a bush, where its foot stands (east,
  *  south, up), its turn and how much its drawn size is scaled. */
 export interface CityPlant {

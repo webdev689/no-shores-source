@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import type { Happening } from '../flow.ts';
 import { socialNode } from '../nodes.ts';
 import type { HomeDoor, NodeInfo } from '../worldData.ts';
-import { CONFIRM_WITHIN_MS, homeUseAt, homesSeen } from './homeDoors.ts';
+import { drawn } from '../menuForTests.ts';
+import { CONFIRM_WITHIN_MS, DOOR_IDS, doorSeen, homeDoorPage, homeUseAt } from './homeDoors.ts';
 import { dwellingTrips } from './dwellingTrips.ts';
 import { DwellingHere, standIn } from './dwellingHere.ts';
 import { decoratedIn } from './decorated.ts';
@@ -37,42 +38,94 @@ test("Overlook's plan hands its homes' doors to its social space as a node", () 
   assert.deepEqual(socialNode(plan as unknown as Parameters<typeof socialNode>[0], 'continent-1').homes, [DOOR]);
 });
 
-test("a home's door offers it bought for its price, and a second press soon after buys it, as DFO's two-press did", () => {
-  homesSeen([]);
-  const entered: [string, boolean, string][] = [];
-  const enter = (door: HomeDoor, buy: boolean, name: string) => entered.push([door.key, buy, name]);
+/** The gear window as the door's page opens and shuts it. */
+const openings: unknown[] = [];
+Object.assign(globalThis, {
+  dispatchEvent: (event: CustomEvent) => (openings.push(event.detail), true),
+});
+
+/** Homes' own ids, as the page mints them. */
+const [ADA, OWN] = ['ada0000000000000', 'abc0000000000000'];
+const VILLA: HomeDoor = { key: 'villa-1', door: [200, 50], stand: [201.2, 50], facing: -Math.PI / 2 };
+
+test("a house's door offers a home bought for its price where the player owns none, and a second press soon after buys it, as DFO's two-press did", () => {
+  doorSeen('west-2', { own: null, homes: [] });
+  const entered: [string, string, boolean, string][] = [];
+  const enter = (door: HomeDoor, home: string, buy: boolean, name: string) => entered.push([door.key, home, buy, name]);
   assert.equal(homeUseAt(NODE, 110, 50, enter, 0), null, 'away from every door');
   const first = homeUseAt(NODE, 101, 50.3, enter, 1_000);
-  assert.equal(first?.words, 'Buy this home · 12,000 Aurem');
+  assert.equal(first?.words, 'Buy a home here · 12,000 Aurem');
   assert.deepEqual(first?.at, DOOR.door, 'on a phone a tap on the door uses it');
   assert.ok(tapsOn(first, [DOOR.door[0], DOOR.door[1]], [101, 50.3]).thing);
   first?.run();
   const second = homeUseAt(NODE, 101, 50.3, enter, Date.now());
-  assert.equal(second?.words, 'Press again to buy this home for 12,000 Aurem');
-  assert.equal(homeUseAt(NODE, 101, 58, enter, Date.now())?.words, 'Buy this home · 12,000 Aurem', 'another door');
+  assert.equal(second?.words, 'Press again to buy a home here for 12,000 Aurem');
+  assert.equal(homeUseAt(NODE, 101, 58, enter, Date.now())?.words, 'Buy a home here · 12,000 Aurem', 'another door');
   assert.equal(
     homeUseAt(NODE, 101, 50.3, enter, Date.now() + CONFIRM_WITHIN_MS + 1)?.words,
-    'Buy this home · 12,000 Aurem',
+    'Buy a home here · 12,000 Aurem',
     'a first press forgotten after a while',
   );
   second?.run();
-  assert.deepEqual(entered, [['west-2', true, 'your new home']]);
+  assert.deepEqual(
+    entered.map(([key, , buy, name]) => [key, buy, name]),
+    [['west-2', true, 'your new home']],
+  );
+  assert.match(entered[0]?.[1] ?? '', /^[0-9a-f]{16}$/, 'a home of its own minted behind the door');
+  doorSeen('villa-1', { own: null, homes: [] });
+  const villa = homeUseAt({ homes: [VILLA] }, 201, 50, enter);
+  assert.equal(villa?.words, 'Buy a home here · 48,563 Aurem', "a house of Underbough's for its floors");
 });
 
-test('an owned home is entered by its owner, by whom its owner lets in, and named but shut to the rest', () => {
-  homesSeen([
-    { key: 'west-2', owner: 'Ada', entry: 'private', mine: true },
-    { key: 'west-3', owner: 'Ben', entry: 'private', mine: false },
-  ]);
+test("one's own home is entered by its door, and one owned behind another door is named at this", () => {
+  doorSeen('west-2', { own: { key: 'west-2', id: OWN }, homes: [] });
+  doorSeen('west-3', { own: { key: 'west-2', id: OWN }, homes: [] });
   const entered: string[] = [];
-  const enter = (door: HomeDoor, _buy: boolean, name: string) => entered.push(`${door.key} ${name}`);
+  const enter = (door: HomeDoor, home: string, buy: boolean, name: string) =>
+    entered.push(`${door.key} ${home} ${buy} ${name}`);
   homeUseAt(NODE, 101, 50, enter)?.run();
-  const shut = homeUseAt(NODE, 101, 58, enter);
-  assert.deepEqual([shut?.words, shut?.idle], ["Ben's home", true]);
-  shut?.run();
-  homesSeen([{ key: 'west-3', owner: 'Ben', entry: 'company', mine: false }]);
-  homeUseAt(NODE, 101, 58, enter)?.run();
-  assert.deepEqual(entered, ['west-2 your home', "west-3 Ben's home"]);
+  const elsewhere = homeUseAt(NODE, 101, 58, enter);
+  assert.deepEqual([elsewhere?.words, elsewhere?.idle], ['You own a home already', true]);
+  elsewhere?.run();
+  assert.deepEqual(entered, [`west-2 ${OWN} false your home`]);
+});
+
+test("where others' homes behind a door let the player in, its page lists them to choose from, their own and a buy with them", () => {
+  doorSeen('west-2', {
+    own: null,
+    homes: [
+      { id: ADA, owner: 'Ada' },
+      { id: 'bbb0000000000000', owner: null },
+    ],
+  });
+  const entered: string[] = [];
+  const enter = (door: HomeDoor, home: string, buy: boolean, name: string) =>
+    entered.push(`${door.key} ${home} ${buy} ${name}`);
+  const choose = homeUseAt(NODE, 101, 50, enter);
+  assert.equal(choose?.words, 'Choose a home to enter');
+  openings.length = 0;
+  choose?.run();
+  assert.deepEqual(openings, [{ view: 'door' }], "the door's page opened");
+  const page = drawn(homeDoorPage);
+  page.frame();
+  assert.equal(page.shows(), "HOMES HERE | Enter Ada's home | Enter Someone's home | Buy a home here · 12,000 Aurem");
+  page.click(DOOR_IDS.home(ADA));
+  assert.deepEqual(entered, [`west-2 ${ADA} false Ada's home`]);
+  assert.deepEqual(openings.at(-1), { view: 'door', toggle: true }, 'and shut as they go');
+  page.click(DOOR_IDS.buy);
+  assert.ok(page.shows().includes('Press again to buy a home here for 12,000 Aurem'), page.shows());
+  page.click(DOOR_IDS.buy);
+  assert.match(entered.at(-1) ?? '', /^west-2 [0-9a-f]{16} true your new home$/);
+  doorSeen('west-2', { own: { key: 'west-2', id: OWN }, homes: [{ id: ADA, owner: 'Ada' }] });
+  homeUseAt(NODE, 101, 50, enter)?.run();
+  page.frame();
+  assert.equal(page.shows(), "HOMES HERE | Enter your home | Enter Ada's home", 'their own first, and no buy');
+  page.click(DOOR_IDS.home(OWN));
+  assert.equal(entered.at(-1), `west-2 ${OWN} false your home`);
+  doorSeen('west-2', { own: { key: 'east-1', id: OWN }, homes: [{ id: ADA, owner: 'Ada' }] });
+  homeUseAt(NODE, 101, 50, enter)?.run();
+  page.frame();
+  assert.equal(page.shows(), "HOMES HERE | Enter Ada's home | You own a home already.", 'theirs elsewhere');
 });
 
 test('into a home by its door and back out before it, the social space standing the player where they left it', async () => {
@@ -83,15 +136,16 @@ test('into a home by its door and back out before it, the social space standing 
     ontoPatrol: (...asked) => Promise.resolve(void onto.push(asked)),
     ontoSea: () => Promise.resolve(void onto.push('sea')),
   });
-  homesSeen([]);
+  doorSeen('west-2', { own: null, homes: [] });
   const overlook = { id: 'overlook-social', kind: 'social', homes: [DOOR] } as unknown as NodeInfo;
   trips.homeUse(overlook, 101, 50)?.run();
   trips.homeUse(overlook, 101, 50)?.run();
-  assert.deepEqual(travelled, [{ kind: 'enter', node: 'home-west-2', name: 'your new home' }]);
   const going = into[0] as ConstructorParameters<typeof DwellingHere>[0];
+  assert.match(going.room, /^home-west-2-[0-9a-f]{16}$/, 'a home of its own behind the door');
+  assert.deepEqual(travelled, [{ kind: 'enter', node: going.room, name: 'your new home' }]);
   assert.deepEqual(
-    [going.room, going.buy, going.back],
-    ['home-west-2', true, { node: overlook, stand: DOOR.stand, facing: DOOR.facing + Math.PI }],
+    [going.key, going.buy, going.back],
+    ['west-2', true, { node: overlook, stand: DOOR.stand, facing: DOOR.facing + Math.PI }],
   );
   const foot = { outpost: null };
   const here = new DwellingHere(going, {
@@ -143,13 +197,4 @@ test("into the player's own cabin from her deck, by their account's room, and ba
   assert.deepEqual(travelled.at(-1), { kind: 'surface', name: 'your cabin', fell: false });
   await new Promise((done) => setTimeout(done, 0));
   assert.deepEqual(onto, ['sea', 'on deck'], "back at sea, then onto her deck at the cabin's doors");
-});
-
-test('a player who owns a home is told so at the doors of the rest, and is not taken in to buy one', () => {
-  homesSeen([{ key: 'west-3', owner: 'Ada', entry: 'private', mine: true }]);
-  const entered: string[] = [];
-  const door = homeUseAt(NODE, 101, 50, (each) => entered.push(each.key));
-  assert.deepEqual([door?.words, door?.idle], ['You own a home already', true]);
-  door?.run();
-  assert.deepEqual(entered, []);
 });

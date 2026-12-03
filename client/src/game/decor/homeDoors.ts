@@ -1,91 +1,169 @@
-// What E does at a home's door in Overlook: a home no one owns is bought there, its price shown and a second press
-// asked to confirm it, as DFO's two-press buy was; one's own is entered; another's is entered as its owner lets in,
-// or named and shut. Who owns each home is read from the accounts while the player is in Overlook, again a while
-// after, and at once after a home is bought or sold.
+// What E does at a house's door, in Overlook or Underbough. The door is shared, as the Elder Scrolls Online's houses'
+// are: anyone may buy a home behind any house's door, each owner walking into their own. One's own is entered there;
+// with none, a home is bought there, its price shown and a second press asked to confirm it, as DFO's two-press buy
+// was, and one owned behind another door is named. Where others' homes behind it let the player in, the door's page
+// lists them to choose whose to enter, the player's own and a buy with them. What a door offers is read from the
+// accounts as the player comes to it, again a while after, and at once after a home is bought or sold.
+import type { Node } from '../../ui/node.ts';
 import { accountsHeld } from '../guild/guildHeld.ts';
 import type { Use } from '../footGear.ts';
 import { DOOR_REACH_M } from '../entrances.ts';
+import { INK, label, pressNode, words } from '../gearNodes.ts';
+import { openGearWindow } from '../gearScreen.ts';
+import type { MenuContext } from '../menuPage.ts';
 import type { HomeDoor, NodeInfo } from '../worldData.ts';
-import type { HomeSeen } from '../../network/accounts.ts';
-import { HOME_PRICE, homeRoom } from './dwellings.ts';
-import { ownedAlone } from './dwellingTrip.ts';
+import type { HouseDoor } from '../../network/accounts.ts';
+import { dwellingIn, homePrice, mintHome } from './dwellings.ts';
+import { homeAlone } from './dwellingTrip.ts';
 
-/** How often the homes are read again while a player is at a door, and how long a first press waits for a second. */
+/** How often a door is read again while a player is at it, and how long a first press waits for a second. */
 const READ_EVERY_MS = 20_000;
 export const CONFIRM_WITHIN_MS = 6_000;
 
-let seen = new Map<string, HomeSeen>();
-let readAt = Number.NEGATIVE_INFINITY;
-let reading = false;
-/** The home a first press at its door asked to buy, until when. */
-let armed: { readonly key: string; readonly until: number } | null = null;
+/** Goes into a home behind `door`, by its own id, bought on going in or not, named so for the way in. */
+type Enter = (door: HomeDoor, home: string, buy: boolean, name: string) => void;
 
-/** Reads who owns each home again, once a while has passed since it last did. */
-function readHomes(now: number): void {
+/** What each house's door offers as last read, by its key, and when each was read. */
+const seen = new Map<string, HouseDoor>();
+const readAt = new Map<string, number>();
+const reading = new Set<string>();
+/** The door a first press asked to buy behind, until when. */
+let armed: { readonly key: string; readonly until: number } | null = null;
+/** The door whose page is open, and the way in through it. */
+let atDoor: { readonly door: HomeDoor; readonly enter: Enter } | null = null;
+
+/** Reads what a house's door offers again, once a while has passed since it last did. */
+function readDoor(key: string, now: number): void {
   const link = accountsHeld();
-  if (!link || reading || now - readAt < READ_EVERY_MS) return;
-  [reading, readAt] = [true, now];
+  if (!link || reading.has(key) || now - (readAt.get(key) ?? Number.NEGATIVE_INFINITY) < READ_EVERY_MS) return;
+  reading.add(key);
+  readAt.set(key, now);
   void link
-    .homes()
+    .homesAt(key)
     .then((answer) => {
-      if (typeof answer !== 'string') seen = new Map(answer.homes.map((home) => [home.key, home]));
+      if (typeof answer !== 'string') seen.set(key, answer);
     })
     .catch(() => undefined)
-    .finally(() => (reading = false));
+    .finally(() => reading.delete(key));
 }
 
-/** Reads the homes again at the next door, after one is bought or sold. */
+/** Reads every door again at the next, after a home is bought or sold. */
 export function homesChanged(): void {
-  readAt = Number.NEGATIVE_INFINITY;
+  readAt.clear();
 }
 
-/** The homes as last read, for a test. */
-export function homesSeen(homes: readonly HomeSeen[]): void {
-  seen = new Map(homes.map((home) => [home.key, home]));
-  readAt = Date.now();
+/** What a door offers as last read, for a test. */
+export function doorSeen(key: string, door: HouseDoor): void {
+  seen.set(key, door);
+  readAt.set(key, Date.now());
 }
+
+/** What a door offers: as read, or with none read (played alone), the player's own home alone. */
+const offered = (key: string): HouseDoor => seen.get(key) ?? { own: homeAlone(), homes: [] };
 
 /** Aurem as a player reads it. */
 const aurem = (amount: number) => `${amount.toLocaleString('en-GB')} Aurem`;
+/** What a home behind a house's door costs. */
+const priceAt = (key: string) => homePrice(dwellingIn('home', key));
+/** A home's name as the way in says it. */
+const homeName = (owner: string | null) => `${owner ?? 'Someone'}'s home`;
 
-/** What E does within reach of a home's door at (x, y) in `node`: none away from every door. */
+/** What E does within reach of a house's door at (x, y) in `node`: none away from every door. */
 export function homeUseAt(
   node: Pick<NodeInfo, 'homes'>,
   x: number,
   y: number,
-  enter: (door: HomeDoor, buy: boolean, name: string) => void,
+  enter: Enter,
   now = Date.now(),
 ): Use | null {
   const door = node.homes?.find((each) => Math.hypot(each.door[0] - x, each.door[1] - y) <= DOOR_REACH_M);
   return door ? { ...homeUse(door, now, enter), at: [door.door[0], door.door[1]] } : null;
 }
 
-/** What E does at `door`, by whose home it is and whether the player may buy or enter it. */
-function homeUse(door: HomeDoor, now: number, enter: (door: HomeDoor, buy: boolean, name: string) => void): Use {
-  readHomes(now);
-  const alone = ownedAlone(homeRoom(door.key));
-  const home =
-    seen.get(door.key) ?? (alone ? { key: door.key, owner: null, entry: 'private' as const, mine: true } : null);
-  const ownsOne = [...seen.values()].some((each) => each.mine);
-  if (!home && ownsOne) return { words: 'You own a home already', run: () => undefined, idle: true };
-  if (!home) {
-    const pressed = armed?.key === door.key && armed.until > now;
-    if (pressed)
-      return {
-        words: `Press again to buy this home for ${aurem(HOME_PRICE)}`,
-        run: () => {
-          armed = null;
-          homesChanged();
-          enter(door, true, 'your new home');
-        },
-      };
+/** What E does at `door`: its page where others' homes behind it let the player in, else their own entered, a home
+ *  bought, or theirs elsewhere named. */
+function homeUse(door: HomeDoor, now: number, enter: Enter): Use {
+  readDoor(door.key, now);
+  const { own, homes } = offered(door.key);
+  if (homes.length > 0)
     return {
-      words: `Buy this home · ${aurem(HOME_PRICE)}`,
-      run: () => void (armed = { key: door.key, until: Date.now() + CONFIRM_WITHIN_MS }),
+      words: 'Choose a home to enter',
+      run: () => ((atDoor = { door, enter }), openGearWindow({ view: 'door' })),
     };
+  if (own?.key === door.key) return { words: 'Enter your home', run: () => enter(door, own.id, false, 'your home') };
+  if (own) return { words: 'You own a home already', run: () => undefined, idle: true };
+  const price = aurem(priceAt(door.key));
+  if (armed?.key === door.key && armed.until > now)
+    return { words: `Press again to buy a home here for ${price}`, run: () => buy(door, enter) };
+  return {
+    words: `Buy a home here · ${price}`,
+    run: () => void (armed = { key: door.key, until: Date.now() + CONFIRM_WITHIN_MS }),
+  };
+}
+
+/** Goes in to buy a home of the player's own behind `door`, its id minted for it. */
+function buy(door: HomeDoor, enter: Enter): void {
+  armed = null;
+  homesChanged();
+  enter(door, mintHome(), true, 'your new home');
+}
+
+/** The door's page's presses' ids. */
+export const DOOR_IDS = {
+  buy: 'door-buy',
+  home: (id: string) => `door-home-${id}`,
+} as const;
+/** The page's title, where the menu's tabs stand. */
+export const DOOR_TITLE = 'Homes';
+
+/** The door's page: a press into the player's own home behind it, one into each other's that lets them in, and a buy
+ *  pressed twice where they own none; a home chosen is gone into, the page shut behind them. */
+export function homeDoorPage(context: Pick<MenuContext, 'ui' | 'sizes'>): Node {
+  const { ui } = context;
+  const size = context.sizes.label;
+  if (!atDoor) return { direction: 'column', children: [words('Choose a home at its door.', size)] };
+  const { door, enter } = atDoor;
+  const { own, homes } = offered(door.key);
+  const ways = [
+    ...(own?.key === door.key ? [{ id: own.id, name: 'your home', words: 'Enter your home' }] : []),
+    ...homes.map((home) => ({ id: home.id, name: homeName(home.owner), words: `Enter ${homeName(home.owner)}` })),
+  ];
+  const go = (home: string, buying: boolean, name: string) => {
+    openGearWindow({ view: 'door', toggle: true });
+    enter(door, home, buying, name);
+  };
+  for (const way of ways) if (ui.clicked(DOOR_IDS.home(way.id))) go(way.id, false, way.name);
+  const now = Date.now();
+  const pressed = armed?.key === door.key && armed.until > now;
+  if (!own && ui.clicked(DOOR_IDS.buy)) {
+    if (pressed) {
+      openGearWindow({ view: 'door', toggle: true });
+      buy(door, enter);
+    } else armed = { key: door.key, until: now + CONFIRM_WITHIN_MS };
   }
-  if (home.mine) return { words: 'Enter your home', run: () => enter(door, false, 'your home') };
-  const name = `${home.owner ?? 'Someone'}'s home`;
-  if (home.entry === 'private') return { words: name, run: () => undefined, idle: true };
-  return { words: `Enter ${name}`, run: () => enter(door, false, name) };
+  const price = aurem(priceAt(door.key));
+  const buying = armed?.key === door.key && armed.until > now;
+  const sale = own
+    ? own.key === door.key
+      ? []
+      : [words('You own a home already.', size, INK.faint)]
+    : [
+        pressNode(
+          DOOR_IDS.buy,
+          buying ? `Press again to buy a home here for ${price}` : `Buy a home here · ${price}`,
+          buying ? 'warn' : 'button',
+          '',
+          size,
+        ),
+      ];
+  return {
+    width: 'grow',
+    direction: 'column',
+    gap: 10,
+    children: [
+      label('Homes here', size),
+      ...ways.map((way) => pressNode(DOOR_IDS.home(way.id), way.words, 'primary', '', size)),
+      ...sale,
+    ],
+  };
 }

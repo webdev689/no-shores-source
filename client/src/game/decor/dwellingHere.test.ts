@@ -44,12 +44,12 @@ const VIEW = {
 };
 
 /** A home of Ada's the player stands in, what it says to its host, the walk's last course and what it tells. */
-function standing(view: object = VIEW, buy = false) {
+function standing(view: object = VIEW, buy = false, key = 'west-3') {
   const [said, courses, told, left]: [string[], unknown[][], string[], number[]] = [[], [], [], []];
   const into = {
     kind: 'home' as const,
-    key: 'west-3',
-    room: 'home-west-3',
+    key,
+    room: `home-${key}-0123456789abcdef`,
     name: 'your home',
     back: { sea: true as const },
     buy,
@@ -201,6 +201,31 @@ test('the Decorate page: only the pieces held and found, chosen held, Confirm se
   assert.ok(page.shows().includes('Press again to sell for 10,200 Aurem'), page.shows());
   page.click(DECORATE_IDS.sell);
   assert.deepEqual(JSON.parse(said.at(-1) ?? '{}'), { sell: true });
+});
+
+test("upstairs in a house of Underbough's, a held piece stands on the floor the player stands on, and only that storey's pieces are faced", () => {
+  const crate = { piece: 'crate', x: 6, y: 4, turn: 0, size: 1 };
+  const pieces = [
+    { ...crate, id: 'keptkept', z: 0 },
+    { ...crate, id: 'overover', z: 2.95 },
+  ];
+  const { here } = standing({ ...VIEW, key: 'villa-1', pieces }, false, 'villa-1');
+  here.hold('chair');
+  here.props(undefined, [3.1, 3.05], Math.PI / 2, 2.95);
+  assert.deepEqual([here.ghost?.z, here.refusal], [2.95, null], 'on the upper floor');
+  here.props(undefined, [3.1, 3.05], Math.PI / 2, 0);
+  assert.equal(here.ghost?.z, 0, 'on the ground');
+  letGo();
+  here.use(6, 2.9, Math.PI, 2.95)?.run();
+  assert.deepEqual(
+    [placingNow()?.moving, placingNow()?.holding?.lift],
+    ['overover', 0],
+    'the one upstairs, on its floor',
+  );
+  letGo();
+  here.use(6, 2.9, Math.PI, 0)?.run();
+  assert.equal(placingNow()?.moving, 'keptkept', 'the one downstairs');
+  letGo();
 });
 
 test("the host's word of the home as it stands keeps the player's unconfirmed draft on it", () => {

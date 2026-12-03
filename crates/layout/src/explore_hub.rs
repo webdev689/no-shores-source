@@ -7,6 +7,7 @@
 use crate::paths::{Path, Tier};
 use crate::seat::Seating;
 use crate::{Layout, claim_of, middle_of};
+use city::hub::homes::HomeDoor;
 use city::hub::plants::Plant;
 use city::life::{Post, Ways};
 use city::social::{Grain, NamedPlace};
@@ -46,6 +47,9 @@ pub struct Hub {
     pub areas: Vec<NamedPlace>,
     pub grains: Vec<Grain>,
     pub verges: Vec<Way>,
+    /// Its houses' doors, each a home bought behind it (`city::explore_hub::underbough`).
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub homes: Vec<HomeDoor>,
 }
 
 /// A drawn social node's layout on `ground` as it lies before any layout's sculpt: its town's, in a climate of `biome`,
@@ -114,6 +118,7 @@ pub fn laid(node: &Node, ground: &Ground, biome: Option<&str>) -> Layout {
         areas: social.areas,
         grains: social.grains,
         verges: town.verges,
+        homes: social.homes,
     });
     layout
 }

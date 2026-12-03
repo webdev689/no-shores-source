@@ -52,6 +52,13 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   leaves (a lamp's head stands under them, a house's eaves and the gatehouse never in them). Its lanes are flagstones,
   trodden earth fraying from their sides and round the square's rim into the grass; its earth paths and yards are
   painted on the ground, their edges soft and wandering, as a patrol area's paths are.
+- **Its houses for sale.** Every house of Underbough's but the Hall, the Bough and the Post House, 31 in all
+  (`villa-1` to `villa-31` in the order the town lays them), has a shared door a home is bought behind, as Overlook's
+  doors are ([[Decorating]], "Homes";
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). The town lays
+  each door's middle, where one stands 1.2 m before it and the way they face, and moves them with the town
+  (`underbough::home_doors`); its layout's hub and so its node carry them. The page keeps each house's width, depth,
+  storeys, back jetty and door along its front in a table (`villaHouses.ts`) that a test holds to the town's own.
 - **The Breach's hollow.** The Sunken Gate (`breach-gate`, [[Modules]]) stands at Gate Lane's foot 150 m east and 150 m
   north of the oak, unturned, entered from the south: its yard on floors laid in bands that hug it, so the banks
   rise within 13 m of its sides, and its cliff, with the sealed doorway, stands into the bank behind it. Gate Lane's

@@ -248,7 +248,7 @@ test('each landing zone is named for the place nearest it, never a gate, as the 
   assert.deepEqual(landingsOf({ areas }), [], 'none for a layout with none');
 });
 
-test("an explore hub's node takes its town's keepers, its townsfolk's ways and posts and its plaza, as a city's does", () => {
+test("an explore hub's node takes its town's keepers, its townsfolk's ways and posts, its plaza and its houses' doors, as a city's does", () => {
   const stations = [{ kind: 'mage', keeper: [3, 0], counter: [2, 0] }] as const;
   const ways = { points: [{ at: [0, 0], name: 'counter:mage' }], links: [] } as const;
   const posts = [{ task: 'hold', at: [1, 0], facing: 0, keep: 'kept', reached_from: 0 }] as const;
@@ -262,13 +262,14 @@ test("an explore hub's node takes its town's keepers, its townsfolk's ways and p
     areas: [],
     grains: [],
     verges: [],
+    homes: [{ key: 'villa-1', door: [4, 5], stand: [4, 6.2], facing: 0 }],
   } as const;
   const laid: NodeLayout = { ...square('underbough', 0, 0), kind: 'social', spawns: [[-40, 0]], hub };
   const drawn: Parameters<typeof laidNodes>[0][number] = { id: 'underbough', ring: [], spawns: [], centre: [0, 0] };
   const [node] = laidNodes([drawn], [laid]);
   assert.deepEqual(
-    [node?.stations, node?.ways, node?.posts, node?.visitorSpots, node?.plazaBounds],
-    [stations, ways, posts, [], [-95, -95, 95, 95]],
+    [node?.stations, node?.ways, node?.posts, node?.visitorSpots, node?.plazaBounds, node?.homes],
+    [stations, ways, posts, [], [-95, -95, 95, 95], hub.homes],
   );
   const [bare] = laidNodes([drawn], [{ ...laid, hub: undefined }]);
   assert.equal(bare?.stations, undefined, 'a layout with no town gives its node no keepers');

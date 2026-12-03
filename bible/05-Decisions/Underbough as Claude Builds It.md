@@ -33,5 +33,6 @@ and the owner judges the town from its pictures. How it works is [[Explore Hubs]
 ## Not settled by this
 
 - Explore's wilderness down the ride.
-- What its houses do, and whether a player goes into them.
+- What its houses do, and whether a player goes into them: since settled by
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]].
 - The Saltgrass Downs' removal, its Sunken Gate area with it.

@@ -97,6 +97,20 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
+  /** A home's or a cabin's room, opened as `open` on its walled floor and made a dwelling (`Room::make_dwelling`): its
+   *  players keep their own characters, and one coming in stands on its floor, under any storey over it. */
+  static openDwelling(
+    module: WebAssembly.Module | WebAssembly.Instance,
+    spawn: { readonly x: number; readonly y: number },
+    blocks: readonly CourseBlock[],
+    snapshot: (snapshot: Snapshot) => void,
+    gear: (gear: GearMessage) => void,
+  ): LocalRoom {
+    const room = LocalRoom.open(module, spawn, blocks, snapshot, gear);
+    if (!room.door.makeDwelling()) throw new Error('the room is not one a dwelling can be');
+    return room;
+  }
+
   /** Opens a room on a course laid over the open sea, as a wreck's decks are (`LocalRoom.open`, with no stall or
    *  nodes): its foes walk the blocks alone, as the sea under them is no ground. */
   static openOverSea(

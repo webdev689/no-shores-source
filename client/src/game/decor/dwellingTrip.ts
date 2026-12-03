@@ -1,6 +1,6 @@
 // The way into a home's or a cabin's room: the page's walk stood on its walled floor at its way in, and its room
-// joined, online the server's (`home-<key>`, `cabin-<owner>`, whose host speaks over its socket), alone a room in the
-// rooms' worker with the same law judging in the page, its pieces and its purse kept for the page's session.
+// joined, online the server's (`home-<house>-<id>`, `cabin-<owner>`, whose host speaks over its socket), alone a room
+// in the rooms' worker with the same law judging in the page, its pieces and its purse kept for the page's session.
 import type { CourseBlock } from '../../../../server/roomDoor.ts';
 import { RoomConnection } from '../../network/roomConnection.ts';
 import { RoomThread } from '../../network/roomThread.ts';
@@ -20,7 +20,7 @@ import {
   viewOf,
   wallsOf,
 } from './dwellingKeep.ts';
-import { AUREM_MOST, FURNITURE_MOST, dwellingIn } from './dwellings.ts';
+import { AUREM_MOST, type Dwelling, FURNITURE_MOST, dwellingIn, dwellingOf } from './dwellings.ts';
 import { codeCabin, codeForged, once } from './dwellingLooks.ts';
 import ships from '../../../../content/ships/ships.json' with { type: 'json' };
 import { contentBytes } from '../../contentCache.ts';
@@ -31,17 +31,24 @@ import { readShipMesh } from '../../ships/shipMesh.ts';
 export { letGo, placerTakes } from '../guild/decorPlacing.ts';
 
 /** The ground and the ceiling a dwelling's camera keeps between: its floor, flat at 0 under every piece, and a hand's
- *  breadth under its ceiling. */
-export function dwellingCamera(kind: 'home' | 'cabin') {
-  const { height } = dwellingIn(kind).space;
-  return { groundAt: () => 0, roof: () => height - 0.15 };
+ *  breadth under its highest storey's ceiling. A storey's floor over another is a block, which the camera keeps clear
+ *  of as of a wall. */
+export function dwellingCamera({ space: { height, upper } }: Dwelling) {
+  const top = (upper ? upper.level + upper.height : height) - 0.15;
+  return { groundAt: () => 0, roof: () => top };
 }
 
 /** The node a dwelling's room is played as: no land, its floor its ring. */
 export function dwellingNode(into: DwellingInto): NodeInfo {
-  const { floor } = dwellingIn(into.kind).space;
-  const [west, north, east, south] = floor;
-  const [x, y] = dwellingIn(into.kind).arrive;
+  const { space, arrive } = dwellingIn(into.kind, into.key);
+  // Its ring the whole of its floors, a storey jettied out over the walls under it with them.
+  const [west, north, east, south] = [space.floor, space.upper?.floor ?? space.floor].reduce((one, two) => [
+    Math.min(one[0], two[0]),
+    Math.min(one[1], two[1]),
+    Math.max(one[2], two[2]),
+    Math.max(one[3], two[3]),
+  ]);
+  const [x, y] = arrive;
   return {
     id: into.room,
     kind: 'patrol',
@@ -75,7 +82,7 @@ export async function enterDwelling(
 ): Promise<Foot> {
   const [rules] = await Promise.all([rulesOf(context), coded(import.meta.env.BASE_URL, into.kind)]);
   const { movement } = context;
-  const dwelling = dwellingIn(into.kind);
+  const dwelling = dwellingIn(into.kind, into.key);
   let blocks: readonly DwellingBlock[] = wallsOf(dwelling);
   let said: (words: string) => void = () => undefined;
   let alone: RoomThread | null = null;
@@ -96,7 +103,7 @@ export async function enterDwelling(
   movement.setGround(null);
   rules.combat.setGround(null);
   const [x, y, facing] = dwelling.arrive;
-  const { groundAt, roof } = dwellingCamera(into.kind);
+  const { groundAt, roof } = dwellingCamera(dwelling);
   stand(context, x, y, facing, false);
   const foot = await Foot.start(context, dwellingNode(into), rules, async (heard, session) => {
     const spawn = { x, y };
@@ -187,7 +194,13 @@ export function aloneHost(into: DwellingInto, told: (words: string) => void): (w
     if (ask) {
       const kept = aloneKept.get(into.room) ?? fresh;
       const purse = { aurem: alonePurse.aurem, furniture: alonePurse.furniture };
-      const judged = judge(dwellingIn(into.kind), into.kind, kept, { account: ALONE, name: null, purse }, ask);
+      const judged = judge(
+        dwellingIn(into.kind, into.key),
+        into.kind,
+        kept,
+        { account: ALONE, name: null, purse },
+        ask,
+      );
       const settled = 'refusal' in judged ? -1 : judged.settling ? settleAlone(judged.settling) : 0;
       if ('refusal' in judged) told(JSON.stringify({ said: judged.refusal }));
       else if (settled !== 0) told(JSON.stringify({ said: unsettledWords(settled) }));
@@ -200,5 +213,11 @@ export function aloneHost(into: DwellingInto, told: (words: string) => void): (w
   };
 }
 
-/** Whether a home is owned, played alone: by the player, once they have bought it this session. */
-export const ownedAlone = (room: string): boolean => (aloneKept.get(room)?.owner ?? null) !== null;
+/** The player's own home played alone, once they have bought one this session: the house it is behind and its id. */
+export function homeAlone(): { readonly key: string; readonly id: string } | null {
+  for (const [room, kept] of aloneKept) {
+    const found = dwellingOf(room);
+    if (found?.kind === 'home' && found.home && kept.owner !== null) return { key: found.key, id: found.home };
+  }
+  return null;
+}

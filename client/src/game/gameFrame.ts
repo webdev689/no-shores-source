@@ -201,7 +201,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     if (sung) parts.music.frame(sung, seconds);
     else parts.music.onFoot(parts.world, here.node, shown.fight, seconds, band, underground);
     // An outpost's plot, and a home's or a cabin's room and pieces, are drawn as the events' props are.
-    parts.eventProps.set(propsHere(here, shown.props, listener, walker.player.facing));
+    parts.eventProps.set(propsHere(here, shown.props, listener, walker.player.facing, walker.player.body.z));
     parts.eventProps.hang(here.outpost?.cloth() ?? null);
     if (!here.run) outOfRun();
     // A Breach's run is heard under the ground, as a dungeon is, but by its own spaces (`breachView.ts` tells them).

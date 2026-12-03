@@ -1192,8 +1192,9 @@ Officers ashore fight beside their player, as DFO's crew companions did
 
 ## Limits
 
-- A character holds at most 50,000 Aurem (`AUREM_MOST`, [[Ranged Picks Off and Melee Kills, After Vermintide]]): what
-  would take it past is lost, a crate refund among it.
+- A character holds at most 100,000 Aurem (`AUREM_MOST`,
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]): what would
+  take it past is lost, a crate refund among it.
 - A loadout's traits work whichever of its hands strikes, and every trait worn counts once however many pieces give
   it. Until a drawn loadout's new trim reaches the browser, the player's own screen predicts them by the old one.
 - A swing's kill gives the Grace of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,

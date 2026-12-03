@@ -10,7 +10,7 @@ import { GLASS_SHELL } from '../../ships/lanternMesh.ts';
 import { codedLamps, codedModule } from '../codedModules.ts';
 import { DRAWN_MATERIALS, STRIDE } from '../eventPropsPack.ts';
 import { CATALOGUE } from './catalogue.ts';
-import { CABIN, HOME } from './dwellings.ts';
+import { CABIN, HOME, HOME_KEYS, dwellingIn } from './dwellings.ts';
 import {
   HOME_SHELL,
   cabinModule,
@@ -19,6 +19,7 @@ import {
   forgedName,
   homeShell,
   shellProp,
+  villaShell,
 } from './dwellingLooks.ts';
 
 const TABLE = props as unknown as PropTable;
@@ -68,9 +69,67 @@ test('a home is drawn within its walls, its door on its north wall at its way ou
   codeDwellings(TABLE);
   for (const name of [HOME_SHELL, ...CATALOGUE.filter((each) => each.forged).map((each) => forgedName(each.id))])
     assert.ok(codedModule(name), `${name} is made on the page`);
-  const lamps = codedLamps([shellProp('home')]);
+  const lamps = codedLamps([shellProp({ kind: 'home', key: 'west-1' })]);
   assert.equal(lamps.length, 1);
   assert.ok((lamps[0]?.at[2] ?? 0) > 2 && (lamps[0]?.at[2] ?? 0) < HOME.space.height, 'hung under the ceiling');
+});
+
+test('an Underbough house is drawn as its rooms stand: within its walls, its stair as it is climbed, nothing over its well, a lantern on each storey', () => {
+  codeDwellings(TABLE);
+  for (const key of [...HOME_KEYS].filter((each) => each.startsWith('villa-'))) {
+    const dwelling = dwellingIn('home', key);
+    const { floor, height, upper } = dwelling.space;
+    const reach = upper?.floor ?? floor;
+    const top = upper ? upper.level + upper.height : height;
+    const boxes = villaShell(dwelling);
+    const within = ({ low, high }: (typeof boxes)[number]) =>
+      low[0] >= -0.31 && high[0] <= reach[2] + 0.31 && low[1] >= reach[1] - 0.31 && high[1] <= reach[3] + 0.31;
+    assert.ok(
+      boxes.every((box) => within(box) && box.low[2] >= -0.1 && box.high[2] <= top + 0.2),
+      `${key} within`,
+    );
+    const door = boxes.find((box) => box.material === 'timber' && box.low[1] > 0 && box.high[2] === 2.1);
+    assert.ok(door && door.low[0] < dwelling.door[0] && door.high[0] > dwelling.door[0], `${key}'s door`);
+    for (const [west, north, east, , high] of dwelling.solids)
+      assert.ok(
+        boxes.some(
+          (box) => box.low[0] === west && box.low[1] === north && box.high[0] === east && box.high[2] === high,
+        ),
+        `${key}'s step to ${high} drawn where it is climbed`,
+      );
+    const steps = new Set(dwelling.solids.map((solid) => solid[4]));
+    const well = dwelling.well;
+    if (well)
+      assert.ok(
+        boxes.every(
+          ({ low, high }) =>
+            (low[2] === 0 && steps.has(high[2])) ||
+            high[2] <= height - 0.3 ||
+            low[2] >= upper!.level ||
+            high[0] <= well[0] ||
+            low[0] >= well[2] ||
+            high[1] <= well[1] ||
+            low[1] >= well[3],
+        ),
+        `${key}: nothing but its stair under its well's head`,
+      );
+    const prop = shellProp({ kind: 'home', key });
+    assert.equal(prop.module, `dwelling-${key}`);
+    assert.ok(codedModule(prop.module), `${key} is made on the page`);
+    const lamps = codedLamps([prop]).map((lamp) => lamp.at[2]);
+    const storeys = upper
+      ? [
+          [0, height],
+          [upper.level, top],
+        ]
+      : [[0, height]];
+    assert.equal(lamps.length, storeys.length, `${key}: a lantern a storey`);
+    const flames = boxes.filter((box) => box.material === 'glow').map((box) => (box.low[2] + box.high[2]) / 2);
+    assert.deepEqual(flames, lamps, `${key}: each lantern drawn where it burns`);
+    storeys.forEach(([foot = 0, head = 0], nth) =>
+      assert.ok((lamps[nth] ?? 0) > foot + 1.9 && (lamps[nth] ?? 0) < head - 0.3, `${key}'s lantern ${nth}`),
+    );
+  }
 });
 
 test("the cabin's published mesh is drawn in the kit's materials, its windows' panes as glass", () => {

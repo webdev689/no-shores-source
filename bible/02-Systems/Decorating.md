@@ -116,11 +116,24 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   the islands' emblems drop; and a hidden vault's chest always ([[Dungeons]]). The room sends the gear again at once,
   so the placer and the Compendium hold it, and the page toasts "Found: Drowned Bell" as it toasts a chapter of the
   lore (`decor/uniquesFound.ts`, heard with the lore). No source gives an ordinary piece: they are bought.
-- **Homes** ([[Cities]], "Homes"). Each of the hub's eighteen plank doors under its ranges' arcades is a home: 8 m along
-  its range and 6 m deep behind its door, one storey (5.2 m) high, plastered over a stone dado, boarded, beamed, its
-  door in a stone surround and two windows at its back as the range shows them outside, lit by its own lantern. At its
-  door E offers it for 12,000 Aurem (250 a square metre); a second press within six seconds buys it. One home an
-  account. Its owner enters it at its door; selling it, bare of furniture, pays 85% (10,200) back.
+- **Homes** ([[Cities]], "Homes";
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Each of
+  Overlook's eighteen plank doors under its ranges' arcades, and the door of each of Underbough's 31 houses for sale
+  ([[Explore Hubs]]), is a house's shared door: anyone may buy a home behind it, and homes never run out. An Overlook
+  home is 8 m along its range and 6 m deep behind its door, one storey (5.2 m) high, plastered over a stone dado,
+  boarded, beamed, its door in a stone surround and two windows at its back as the range shows them outside, lit by its
+  own lantern. An Underbough home is as big as its house outside: its ground storey 2.7 m high; a two-storey house's
+  upper storey 2.5 m high over a 0.25 m floor, jettied 0.5 m over its front (and its back where the house is), reached
+  by a stair up its back wall (15 rises, a metre wide), its floor open over it; plastered walls with oak in their
+  corners, joists over each storey, a plank door, windows and a lantern in each storey. A home costs 250 Aurem a square
+  metre of its floors, both storeys counted: 12,000 in Overlook, 14,000 to 65,000 in Underbough. One home an account, in
+  either town.
+- **At a door.** E enters the player's own home behind it. Where they own none, E offers one bought there for its
+  price, and a second press within six seconds buys it; where they own one behind another door, E says "You own a home
+  already". Where others' homes behind it let the player in, E opens the door's page, "Homes here": their own home
+  first, then each other's by its owner's name, then a buy pressed twice where they own none; a home chosen is gone
+  into and the page shut. Selling a home, bare of furniture, pays 85% back. Upstairs, the placer stands a piece on the
+  floor of the storey the player stands in, and faces only that storey's pieces; a house's cap counts both floors.
 - **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking its deck, the player
   opens their ship's cabin at its companionway's doors; it is the one built cabin, drawn from its own published mesh
   (the ships' workflow publishes it, [[Hulls]]); a way into the cabin waits for it, and a failed read is read again
@@ -128,7 +141,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
 - **Who comes in.** A home's or a cabin's room lets in its owner and, as its owner sets it, their company, their guild
   or anyone; a home no one owns lets anyone in to buy it. Inside, E by the door leaves: a home back before its door in
   Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
-- **Rooms and stores.** Each home and cabin is a room of its own (`home-<key>`, `cabin-<owner's account key>`): a flat
+- **Rooms and stores.** Each home and cabin is a room of its own (`home-<house>-<id>`, its id 16 hex digits minted by
+  the page as the player goes in to buy; `cabin-<owner's account key>`): a flat
   floor walled in above its ceiling, so no run, jump or climb leaves it, one arriving stood on its floor, its kept
   pieces standing as blocks; the camera's boom keeps inside its walls, over its floor and under its ceiling. It is
   open ground with no section, as the Test Ground's room is, but its host marks it a dwelling as it opens

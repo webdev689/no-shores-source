@@ -2,20 +2,14 @@ import { ruinedName } from '../ruinedName.ts';
 import { type MapRegion, regionsOf } from '../overworld/regions.ts';
 import { type Post, type StationInfo, type Ways, socialLocked } from './nodes.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';
+import type { HomeDoor } from '../city/plan.ts';
 
 /** A node's kind, as the edits files and the plans name it. */
 export type NodeKind = 'social' | 'patrol' | 'mission' | 'dungeon' | 'boss' | 'outpost';
 
 type Point = readonly [number, number];
 
-/** A home's door in Overlook: its key, the middle of its door's foot, where one stands before it, and the way they
- *  face to it (radians clockwise from north). */
-export interface HomeDoor {
-  readonly key: string;
-  readonly door: Point;
-  readonly stand: Point;
-  readonly facing: number;
-}
+export type { HomeDoor } from '../city/plan.ts';
 
 /** A node: one section of a continent's land a player lands in, and its spawns. */
 export interface NodeInfo {
@@ -35,7 +29,8 @@ export interface NodeInfo {
    *  crate's `board`). */
   readonly board?: Point | null;
   readonly boardAt?: Point | null;
-  /** Overlook's homes, each by its door under its ranges' arcades (the city crate's `hub::homes`). */
+  /** Its houses' shared doors, a home bought behind each: Overlook's under its ranges' arcades (the city crate's
+   *  `hub::homes`), Underbough's in its houses' fronts. */
   readonly homes?: readonly HomeDoor[];
   /** A home's or a cabin's room played as a node: which it is (`decor/dwellingTrip.ts`). */
   readonly dwelling?: 'home' | 'cabin';
