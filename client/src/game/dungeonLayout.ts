@@ -103,8 +103,9 @@ export interface DungeonLayout {
   /** The set pieces its rooms are remembered by (content/dungeon/landmarks.json): each its module, the north-west
    *  corner of its turned footprint (x, y) and its quarter turns clockwise. */
   readonly landmarks: readonly (readonly [string, number, number, number])[];
-  /** The landmarks' lights: each x, y, z and its kind, the fixtures' kinds and then 6 spirit, 7 daylight, 8 water and
-   *  9 rune. */
+  /** The landmarks' lights and then the great spaces' sights': each x, y, z and its kind, the fixtures' kinds and then
+   *  6 spirit, 7 daylight, 8 water, 9 rune, 10 a great fire, 11 a shaft of sunlight, 12 falling water, 13 an engine's
+   *  seams and 14 a lit window. */
   readonly glows: readonly (readonly [number, number, number, number])[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
@@ -160,7 +161,69 @@ export interface SpaceLayout {
   readonly exit: number;
   readonly floor: number;
   readonly ledges: readonly Box[];
+  /** What stands and shows in it, in the whole layout's metres (crates/dungeon/src/sights.rs); none from a module
+   *  older than them. Its solids are among the layout's boxes, after the fixtures' and before the landmarks'. */
+  readonly sights?: SpaceSights;
 }
+
+/** A side by its number: 0 east, 1 south, 2 west and 3 north. */
+export type SideNumber = number;
+
+/** A great space's sights: a Chasm's piers (each its shaft, its flared foot and the ways, x and y, its arches spring
+ *  toward), its colossus, a Descent's great braziers (boxes), its style's spectacle and a Chasm's vista on its
+ *  floor. */
+export interface SpaceSights {
+  readonly piers: readonly { readonly shaft: Box; readonly foot: Box; readonly arches: readonly Pair[] }[];
+  readonly colossus: ColossusLaid | null;
+  readonly braziers: readonly Box[];
+  readonly spectacle: SpectacleLaid | null;
+  readonly vista: VistaLaid | null;
+}
+
+type Pair = readonly [number, number];
+
+/** A colossus: its figure by its style (`king`, `crowned`, `saint`, `gaoler`, `idol`, `engine` or `barrowKing`), its
+ *  height (m), whether it stands, and its parts in order: its plinth, then its legs, its body and its head (a toppled
+ *  one's feet left on its plinth first), each its box and the share of its height it runs from and to; a part lying
+ *  on its side names the side its height runs toward (`up`), and each the side it faces. */
+export interface ColossusLaid {
+  readonly figure: string;
+  readonly height: number;
+  readonly standing: boolean;
+  readonly parts: readonly {
+    readonly box: Box;
+    readonly kind: 'plinth' | 'legs' | 'body' | 'head';
+    readonly from: number;
+    readonly to: number;
+    readonly up: SideNumber | null;
+    readonly front: SideNumber;
+  }[];
+}
+
+/** A space's spectacle: a shaft of light (its middle, radius, top and foot), a waterfall down a wall's face (the
+ *  wall's side, its sheet's ends on the wall, its top and foot, and its pool: x, y and radius), or giant fires in iron
+ *  cressets (each where its fire burns, x, y and z, and its wall's side). */
+export type SpectacleLaid =
+  | { readonly kind: 'beam'; readonly at: Pair; readonly radius: number; readonly top: number; readonly foot: number }
+  | {
+      readonly kind: 'falls';
+      readonly wall: SideNumber;
+      readonly from: Pair;
+      readonly to: Pair;
+      readonly top: number;
+      readonly foot: number;
+      readonly pool: readonly [number, number, number];
+    }
+  | { readonly kind: 'fires'; readonly cressets: readonly (readonly [number, number, number, SideNumber])[] };
+
+/** A Chasm's vista: a lake (its water's height and its shore's width along the walls) or a buried city (each building
+ *  its kind, `house`, `tower`, `dome` or `colonnade`, its footprint, min x, min y, max x and max y, and its top). */
+export type VistaLaid =
+  | { readonly kind: 'lake'; readonly level: number; readonly shore: number }
+  | {
+      readonly kind: 'city';
+      readonly buildings: readonly (readonly [string, readonly [number, number, number, number], number])[];
+    };
 
 /** A flight of stairs (`DungeonLayout.stairs`). */
 export interface Stair {

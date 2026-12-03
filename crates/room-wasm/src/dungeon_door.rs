@@ -163,11 +163,10 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// passage zone under ground from. Points are x east, y south, z up from its north-west corner at its top storey's
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
-/// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, the props', the fixtures', the great spaces' sights', the landmarks' and a
-/// pit's solids, a balustrade and a great space's ledge alike. A space is its kind (0 Chasm, 1 Descent, 2 Shaft),
-/// block, landings' cells, floor room, ledges in order and sights (`sights_json`); a fall zone (min x, min y, max x,
-/// max y) lies over each. The glows are the landmarks' and then the spaces' sights', each x, y, z and its kind.
+/// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box (min x, min y, max x, max y,
+/// bottom, top) is a jamb, a pillar, a prop's, a fixture's, a sight's, a landmark's or a pit's solid, a balustrade or a
+/// ledge. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room, ledges in order and
+/// sights (`sights_json`), a fall zone over each; the glows are the landmarks' and then the sights', x, y, z and kind.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid

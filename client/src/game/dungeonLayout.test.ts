@@ -170,8 +170,16 @@ test("a patrol's great space, laid by the room module: one span from its floor t
   assert.ok(rules.setDungeon(ask));
   const ledges = spaces.flatMap((space) => space.ledges);
   const breakables = (layout.breakables ?? []).map(([, box]) => box);
+  // What stands in a space stands on its floor, and its top is the rules' ground there.
+  const sights = spaces.flatMap(({ sights }) => [
+    ...(sights?.piers ?? []).flatMap((pier) => [pier.shaft, pier.foot]),
+    ...(sights?.colossus?.parts ?? []).map((part) => part.box),
+    ...(sights?.braziers ?? []),
+  ]);
   const clear = (x: number, y: number) =>
-    [...ledges, ...breakables].every(([minX, minY, maxX, maxY]) => x < minX || x > maxX || y < minY || y > maxY);
+    [...ledges, ...breakables, ...sights].every(
+      ([minX, minY, maxX, maxY]) => x < minX || x > maxX || y < minY || y > maxY,
+    );
   spaces.forEach((space, index) => {
     const [west = 0, north = 0, east = 0, south = 0] = layout.fallZones?.[index] ?? [];
     const bottom = layout.rooms[space.floor]?.storey ?? 0;

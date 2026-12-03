@@ -136,6 +136,35 @@ test("a mission's dig: wind at its mouth, the next post's picks until it is come
   }
 });
 
+test("a great space's waterfall is heard from the stretch of it nearest, louder nearer, and in no other space", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  let heard = 0;
+  for (const style of ['caverns', 'mines', 'crypt'] as const) {
+    const layout = askLayout(roomModule, { seed: 1, style, name: '' });
+    const falls = (layout.spaces ?? []).flatMap((space) =>
+      space.sights?.spectacle?.kind === 'falls' ? [space.sights.spectacle] : [],
+    );
+    assert.equal(falls.length > 0, style !== 'crypt', `${style}: a waterfall only in the caverns and the mines`);
+    const far = dungeonHeardAt(layout, [layout.arrival.x, layout.arrival.y, 0]);
+    for (const { pool, top, foot } of falls) {
+      const beside = dungeonHeardAt(layout, [pool[0] + 2, pool[1], foot + 1.7]);
+      assert.ok((beside.falls ?? 0) > 0.9, `${style}: loud by its pool`);
+      assert.deepEqual(beside.fallsAt, [pool[0], pool[1], foot + 1.7], 'its water falling beside the ear');
+      const above = dungeonHeardAt(layout, [pool[0], pool[1] + 10, top + 30]);
+      assert.equal(above.fallsAt?.[2], top, 'from above, its cleft');
+      assert.ok((far.falls ?? 0) < (beside.falls ?? 0), `${style}: quieter far from it`);
+      heard += 1;
+    }
+    if (!falls.length) assert.deepEqual([far.falls, far.fallsAt], [0, null], `${style}: no waterfall heard`);
+  }
+  assert.ok(heard > 0, 'a waterfall was heard');
+  for (const key of ['dungeon.caverns', 'dungeon.mines'] as const)
+    assert.ok(
+      DUNGEON_SCAPES[key].beds.some((layer) => layer.at === 'falls' && layer.drive === 'falls'),
+      key,
+    );
+});
+
 test("only the mission's dig lays the dig's beds: a plain cave or mine fetches and loops none of them", (context) => {
   if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
   const quiet = { fighting: false, fallen: false };

@@ -8,6 +8,7 @@
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { ARCH_M, caveWall, type FlatSpan } from './dungeonCaveWall.ts';
 import { besideOf, ceilingHeights, closeEdge, curvedCeiling, isCave } from './dungeonCeilings.ts';
+import { grandeurMesh } from './dungeonGrandeur.ts';
 import { type Joined, joinedOn, joinsMesh, ledgesMesh } from './dungeonJoins.ts';
 import { CORRIDOR, type DungeonLayout, ROCK, SIDE_STEPS, STAIR, VOID } from './dungeonLayout.ts';
 import { raised, type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
@@ -367,8 +368,8 @@ const UNKITTED: Kitted = {
 };
 
 /** The whole dungeon's mesh, storey by storey from each one's floor, the flights and the open air joining them, the
- *  exit door wearing `door`, and the return portal; `furnish` lays what stands on each storey, from its floor, and
- *  `kitted` says what it draws instead of the mesh. */
+ *  great spaces' structures and sights, the exit door wearing `door`, and the return portal; `furnish` lays what stands
+ *  on each storey, from its floor, and `kitted` says what it draws instead of the mesh. */
 export function dungeonMesh(
   layout: DungeonLayout,
   door: Picture,
@@ -387,6 +388,7 @@ export function dungeonMesh(
     ledgesMesh(raised(mesh, plane.floor), plane.layout);
   }
   joinsMesh(mesh, layout, kitted);
+  grandeurMesh(mesh, layout);
   doorFace(raised(mesh, layout.exitDoor.z ?? 0), layout.exitDoor, layout.wayIn.side, door);
   portal(raised(mesh, layout.portal.z ?? 0), layout, !kitted.portal);
   for (const plane of planes) furnish(raised(mesh, plane.floor), plane);

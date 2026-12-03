@@ -27,13 +27,16 @@ import {
   burningOf,
   cellWords,
   type FlameAt,
+  inGreatSpace,
   LIGHT_KINDS,
   type Light,
   lightAt,
   moodOf,
   NearestLights,
+  SPACE_MOOD,
 } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
+import { shownOf, Spectacles } from './dungeonSpectacle.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
 import { layDread } from './dungeonDread.ts';
 import { digOf } from './dungeonDig.ts';
@@ -56,6 +59,8 @@ const FLAME_SEED_STEP = 0.37;
 
 /** The flames of the dungeon last shown, which its scene draws over the finished picture; none once it is let go. */
 export const DUNGEON_FLAMES: { current: Flames | null } = { current: null };
+/** The great spaces' moving spectacle of the dungeon last shown, drawn over the finished picture as its flames are. */
+export const DUNGEON_SPECTACLES: { current: Spectacles | null } = { current: null };
 
 /** The light a player carries under ground: where it burns, moved each frame, and how. */
 type CarriedLight = {
@@ -123,6 +128,8 @@ export class DungeonView {
   private readonly clusters = new LightClusters(MOST_LIGHTS);
   /** The flames its lights burn from, drawn as fires over the finished picture: one of the scene's drawers. */
   readonly flames: Flames;
+  /** Its great spaces' shafts of light and waterfalls, made on the first dungeon that shows one. */
+  private spectacles: Spectacles | null = null;
 
   constructor(gpu: Gpu) {
     this.gpu = gpu;
@@ -296,6 +303,11 @@ export class DungeonView {
     const floor = this.buffersOf(model, book);
     this.lightFlames(burning, dressing.flames);
     DUNGEON_FLAMES.current = this.flames;
+    if (shownOf(layout).length > 0) {
+      this.spectacles ??= new Spectacles(this.gpu);
+      this.spectacles.set(layout);
+      DUNGEON_SPECTACLES.current = this.spectacles;
+    }
     this.drawn = {
       layout,
       burning,
@@ -412,11 +424,13 @@ export class DungeonView {
     const cell = (storeyUnder(layout, point[2]) * layout.rows + row) * layout.columns + column;
     const look = layout.looks[Math.max(0, inside ? (layout.cellLooks[cell] ?? 0) : 0)];
     const space = spaceAt(layout, drawn.spaces, point);
+    const mood = moodOf(layout, look?.style ?? layout.style);
+    const fill = inside && inGreatSpace(layout, column, row, storeyUnder(layout, point[2])) ? SPACE_MOOD : 1;
     return lightAt(
       drawn.nearest ?? this.lights(drawn),
       point,
       time,
-      moodOf(layout, look?.style ?? layout.style),
+      [mood[0] * fill, mood[1] * fill, mood[2] * fill],
       space,
     );
   }
@@ -487,6 +501,8 @@ export class DungeonView {
     if (!drawn) return;
     this.flames.clear();
     if (DUNGEON_FLAMES.current === this.flames) DUNGEON_FLAMES.current = null;
+    this.spectacles?.clear();
+    if (DUNGEON_SPECTACLES.current === this.spectacles) DUNGEON_SPECTACLES.current = null;
     drawn.painter.destroy();
     for (const buffer of [
       drawn.view,
