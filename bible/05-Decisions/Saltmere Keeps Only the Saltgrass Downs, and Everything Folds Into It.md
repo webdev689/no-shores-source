@@ -47,7 +47,9 @@ The owner's answers to the questions that followed:
   lives on in its lore.
 - **Saltgrass grows with the best few of the Vale's and the Moors' places**, so the houses' tasks set there keep their
   scenes; the other tasks are reworded onto Saltgrass's own places. Which places come is Claude's call.
-- **Saltgrass gets a detailed design pass and a patrol zone design pass, with new enemy placements.**
+- **Saltgrass gets a detailed design pass and a patrol zone design pass, with new enemy placements.** Replaced: the
+  Downs as it stands goes, for three themed zones on new ground
+  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]).
 - **The held map on land in Saltgrass and its legend are polished**, and Saltgrass's three landing zones, the zone's
   map to choose one from and their fast travel are built
   ([[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]]).

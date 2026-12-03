@@ -54,7 +54,9 @@ The owner's answers to the questions on the Downs' design pass, its enemies, and
 - **Each landing zone is marked by a beacon fire**: a stone fire basket burning on a low cairn.
 - **Fast travel between them is Destiny 2's**: a short fade from the map, then the player stands at the landing zone.
 - **The Downs' design pass plays like Destiny 2's EDZ**: public events and patrol tasks picked up in the field. It
-  holds no lost sectors: six or more procedural dungeons in their place.
+  holds no lost sectors: six or more procedural dungeons in their place. Replaced: one main dungeon in each of the
+  first region's three zones, three in all
+  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]).
 - **The Downs' enemies stand both ways**: camps at its places, each standing again a few minutes after it falls,
   around any players still there, and patrols walking the ways between the places.
 - **The held map on land keeps its parchment**, made cleaner: clearer glyphs, names and legend.
