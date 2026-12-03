@@ -12,7 +12,7 @@ use naval::ballistics::flight;
 use naval::captain::Mode;
 use naval::damage::{SINK_SECONDS, State, Zone, founder};
 use naval::fight::{Aim, CAPTAIN, Command, End, Event, Fight, Orders, PLAYER, Part, Piece, Refusal, Sailor, Vessel};
-use naval::guns::Shot;
+use naval::guns::{Shot, bore_m};
 use naval::ranks::{Commission, Rank};
 use naval::shots::ShotEvent;
 use sailing::ship::{FULL_SAIL, Ship};
@@ -130,13 +130,16 @@ fn events_json(events: &[Event]) -> Vec<Value> {
 fn event_json(event: &Event) -> Option<Value> {
     // The editor's fight has one player, so what happens to their ship goes without its number.
     Some(match *event {
-        Event::Shot(ShotEvent::Muzzle { shooter, point, launch }) => {
-            json!({ "kind": "muzzle", "ship": shooter, "point": point, "launch": launch })
+        Event::Shot(ShotEvent::Muzzle { shooter, point, launch, shot }) => {
+            json!({ "kind": "muzzle", "ship": shooter, "point": point, "launch": launch, "shot": shot.name() })
         }
-        Event::Shot(ShotEvent::Hit { shooter, target, zone, point, .. }) => {
-            json!({ "kind": "hit", "ship": target, "by": shooter, "zone": zone_name(zone), "point": point })
+        Event::Shot(ShotEvent::Hit { shooter, target, zone, point, shot, .. }) => {
+            let zone = zone_name(zone);
+            json!({ "kind": "hit", "ship": target, "by": shooter, "zone": zone, "point": point, "shot": shot.name() })
         }
-        Event::Shot(ShotEvent::Splash { point, .. }) => json!({ "kind": "splash", "point": point }),
+        Event::Shot(ShotEvent::Splash { point, shot, .. }) => {
+            json!({ "kind": "splash", "point": point, "shot": shot.name() })
+        }
         Event::Shot(ShotEvent::Land { point, .. }) => json!({ "kind": "land", "point": point }),
         Event::Shot(ShotEvent::Gone { .. }) => return None,
         Event::RunOut { side, .. } => json!({ "kind": "run-out", "side": side_name(side) }),
@@ -247,13 +250,16 @@ fn view(fight: &Fight, events: &[Event], aim: Option<&Aim>, waters: &impl Waters
         .range(CAPTAIN + 1..)
         .filter_map(|(_, vessel)| vessel.command().map(|command| captain_json(vessel, command)))
         .collect();
-    let balls: Vec<[f64; 4]> = fight
+    // Each ball aloft with its load, how long it has flown and its launch, as the sea's view carries it, so each
+    // load is drawn as it flies.
+    let balls: Vec<Value> = fight
         .balls
         .iter()
         .filter(|ball| ball.fired)
         .map(|ball| {
-            let at = flight(ball.start, ball.launch, fight.clock - ball.born);
-            [at[0], at[1], at[2], ball.gun.radius_m]
+            let flown = fight.clock - ball.born;
+            let at = flight(ball.start, ball.launch, flown);
+            json!({ "at": at, "radius": bore_m(&ball.gun, ball.shot), "shot": ball.shot.name(), "flown": flown, "launch": ball.launch })
         })
         .collect();
     let barrels: Vec<[f64; 4]> =

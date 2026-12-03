@@ -586,17 +586,17 @@ route (`taken`) and each friendly ship it keeps at sea that the player's ship ke
 (`friendlies`: its traffic id, position, heading and hull), none when there are none; and each player off the helm on a
 ship sent, as a player whose fighter is only their body on its deck, in its frame, with the number of their last step
 taken; in a fleet every ship with its hull, a captain's with its faction and rank, the balls aloft (each where and when
-it left its gun, its launch and its radius), the fight's events since the last snapshot, and the fight's clock; and on
-land every spell: its number, kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's crack), caster and
-Art, where it is and where it heads, the foe it seeks or the struck foe nearest a crack's aim, the ticks it has lasted
-and its whole life, and how far it reaches; and in a zone's room its public event (`public_event`, left out of one built
-on a base while it stands as the base's counted on: [[Public Events]], "The wire"); and on land whether the room is a
-darkness zone (`darkness`) and each fallen player being revived, with their reviver and the hold's share per mille
-(`reviving`, [[Revives]]); and on an island's own ground (a node's room or a sea island's) every ship parked at the
-room's island, the player's own too, as the sea sends a ship (`ships`, at rest), left out of one built on a base while
-they stand as the base's, one that has none where its base had some sent whole, and every traffic id its seas have taken
-off their routes, whole each time (`taken`); and in a passage zone its deal as it stands for the player (`passage`,
-[[Passages]], "On the wire") |
+it left its gun, its launch, its own radius and its load), the fight's events since the last snapshot (a gun's, a hit's
+and a splash's with the ball's load), and the fight's clock; and on land every spell: its number, kind (1 Tempest to 9
+Vanish's veil, 10 a Tempest's orb, 11 a lash's crack), caster and Art, where it is and where it heads, the foe it seeks
+or the struck foe nearest a crack's aim, the ticks it has lasted and its whole life, and how far it reaches; and in a
+zone's room its public event (`public_event`, left out of one built on a base while it stands as the base's counted on:
+[[Public Events]], "The wire"); and on land whether the room is a darkness zone (`darkness`) and each fallen player
+being revived, with their reviver and the hold's share per mille (`reviving`, [[Revives]]); and on an island's own
+ground (a node's room or a sea island's) every ship parked at the room's island, the player's own too, as the sea sends
+a ship (`ships`, at rest), left out of one built on a base while they stand as the base's, one that has none where its
+base had some sent whole, and every traffic id its seas have taken off their routes, whole each time (`taken`); and in a
+passage zone its deal as it stands for the player (`passage`, [[Passages]], "On the wire") |
 
 **Plates.** On land each player's plate, what others read over their head ([[Interface]], "Players"), crosses as a table
 of its own: their number, their username (none for a guest), their level, whether a menu is open on their screen, as
@@ -641,13 +641,14 @@ canvas and men with their most, its state, its fires, each side's seconds left a
 burst's share still to run and its recharge's share done, and its hull: 0 the Sloop, 1 the Schooner, 2 the Brig, 3 the
 Frigate); the captain's mode, whether it is hostile (not of the players' side) and its sides run out; any other captains
 in the fight, a count and each one's faction, rank, 29 numbers, mode, hostility and sides run out; the balls aloft, a
-count and four each; the lay, 0 or 1 and its side, elevation, reach, landing zone's radius, whether on target, and a
-count of sixteen each: the gun's launch (six), then where its ball stops (whether it does, its time, point, whether in
-the water, and whether and where it strikes the ship); and the events, a count and each one's kind and numbers (a ram,
-the tenth kind: the ship struck, by whom, the point and the hull it took). The message carries the other captains in a
-field of their own (`naval::wire::parted`), out of the view, so a page that knows one captain reads the view whole; a
-page that knows them puts them back in their place, and reads a fight from a room that sends none as a fight without
-them.
+count and nine each (where it is, its own radius, its load from 0 round to 3 heated, how long it has flown and its
+launch); the lay, 0 or 1 and its side, elevation, reach, landing zone's radius, whether on target, and a count of
+sixteen each: the gun's launch (six), then where its ball stops (whether it does, its time, point, whether in the water,
+and whether and where it strikes the ship); and the events, a count and each one's kind and numbers (a gun fired, a hit
+and a splash end with the ball's load; a ram, the tenth kind: the ship struck, by whom, the point and the hull it took).
+The message carries the other captains in a field of their own (`naval::wire::parted`), out of the view, so a page that
+knows one captain reads the view whole; a page that knows them puts them back in their place, and reads a fight from a
+room that sends none as a fight without them.
 
 The server reads an input or a course only after FlatBuffers' verifier passes its bytes, so bytes that are not one,
 controls that are not 8 numbers (the rider's boost the eighth), or a course's numbers that are not pairs, are refused.

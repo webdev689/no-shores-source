@@ -177,7 +177,13 @@ export function fightViewOf(
     const other = commanded(id, { name: '', faction, rank });
     return { ...other, name: nameOf(faction, other.hull_kind ?? 0) };
   });
-  const balls = Array.from({ length: next() }, () => [next(), next(), next(), next()] as const);
+  const balls = Array.from({ length: next() }, () => ({
+    at: point(),
+    radius: next(),
+    shot: named<ShotName>(SHOT_CYCLE),
+    flown: next(),
+    launch: point(),
+  }));
   const barrels = Array.from({ length: next() }, () => [next(), next(), next(), next()] as const);
   const lay: FightLay | null = next() === 1 ? layOfNumbers(next) : null;
   const naval: NavalEvent[] = [];
@@ -193,15 +199,22 @@ export function fightViewOf(
     }
     switch (kind) {
       case 1:
-        return { kind: 'muzzle', ship: next(), point: point(), launch: point() };
+        return { kind: 'muzzle', ship: next(), point: point(), launch: point(), shot: named(SHOT_CYCLE) };
       case 2: {
-        const hit = { kind: 'hit', ship: next(), by: next(), zone: named(ZONES), point: point() } as const;
+        const hit = {
+          kind: 'hit',
+          ship: next(),
+          by: next(),
+          zone: named(ZONES),
+          point: point(),
+          shot: named(SHOT_CYCLE),
+        } as const;
         const along = struck?.ship === hit.ship ? { at: struck.at, part: struck.part } : {};
         struck = null;
         return { ...hit, ...along };
       }
       case 3:
-        return { kind: 'splash', point: point() };
+        return { kind: 'splash', point: point(), shot: named(SHOT_CYCLE) };
       case 4:
         return { kind: 'land', point: point() };
       case 5:

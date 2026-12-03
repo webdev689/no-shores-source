@@ -34,18 +34,21 @@ const shipNumbers = (left: readonly number[], barrels: number) => [
   0,
 ];
 
-test("a sea fight's view reads four batteries, the fire barrels afloat and left, a barrel's lay and its events", () => {
+test("a sea fight's view reads four batteries, the fire barrels afloat and left, a barrel's lay and its events, and each ball's load", () => {
   const view = [
     ...[12.5, 0],
     ...shipNumbers([0, 0, 0, 2], 3),
     ...shipNumbers([1, 0, 0, 0], 4),
     // The captain's mind: engaging, hostile, its port and bow guns run out.
     ...[1, 1, 1, 0, 1],
-    ...[1, 5, 6, 7, 0.2],
+    // One ball aloft: where, its own radius, chain shot, half a second out, its launch.
+    ...[1, 5, 6, 7, 0.07, 2, 0.5, 40, 0, 3],
     ...[1, 7, 10, 20, 0.1],
     // A stern lay: its side, elevation, reach, ring, not on target, one barrel from its mouth to where it lands.
     ...[1, 3, 0, 0, 2, 0, 1, 0, 10, 2.25, 0, 12, 0, 1, 0, 0, 12, 0, 1, 0, 0, 0, 0],
-    ...[5, 20, 0, 0, 12, 0, 21, 1, 0, 1000, 2000, 0.3, 7, 4, 3, 0, 7, 3, 2, 1.5, 5, 2],
+    ...[8, 20, 0, 0, 12, 0, 21, 1, 0, 1000, 2000, 0.3, 7, 4, 3, 0, 7, 3, 2, 1.5, 5, 2],
+    // A gun fired heated shot, grape struck the captain's rig, and chain fell in the water.
+    ...[1, 0, 1, 2, 3, 40, 0, 3, 3, 2, 1, 0, 2, 4, 5, 6, 1, 3, 7, 8, 0, 2],
   ];
   // The room sends its other captains apart: none here.
   const read = fightViewOf(withOthers(view, null));
@@ -57,7 +60,8 @@ test("a sea fight's view reads four batteries, the fire barrels afloat and left,
     barrels: 3,
   });
   assert.deepEqual([read.captain.guns.barrels, read.captain.run_out], [4, ['port', 'bow']]);
-  assert.deepEqual([read.others, read.balls, read.barrels], [[], [[5, 6, 7, 0.2]], [[7, 10, 20, 0.1]]]);
+  const chain = { at: [5, 6, 7], radius: 0.07, shot: 'chain', flown: 0.5, launch: [40, 0, 3] };
+  assert.deepEqual([read.others, read.balls, read.barrels], [[], [chain], [[7, 10, 20, 0.1]]]);
   assert.deepEqual(read.lay, {
     side: 'stern',
     elevation: 0,
@@ -73,6 +77,9 @@ test("a sea fight's view reads four batteries, the fire barrels afloat and left,
     { kind: 'refused', why: 'no-barrels', side: 'stern' },
     { kind: 'refused', why: 'reloading', side: 'bow', left: 1.5 },
     { kind: 'run-out', side: 'bow' },
+    { kind: 'muzzle', ship: 0, point: [1, 2, 3], launch: [40, 0, 3], shot: 'heated' },
+    { kind: 'hit', ship: 1, by: 0, zone: 'rig', point: [4, 5, 6], shot: 'grape' },
+    { kind: 'splash', point: [7, 8, 0], shot: 'chain' },
   ]);
   assert.throws(() => fightViewOf(withOthers([...view, 0], null)), /run on/);
 });

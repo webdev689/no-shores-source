@@ -1,7 +1,9 @@
 use super::*;
+use naval::ballistics::Ball;
 use naval::fight::{Aim, Fight, Orders, Refusal};
-use naval::guns::SWIVEL;
+use naval::guns::{SWIVEL, loaded};
 use naval::ranks::{Commission, GREY_TITHE, Rank};
+use naval::shots::Flag;
 use room::battle::QUIET;
 use room::fleet::{Call, Input, Levels};
 use sailing::ship::{Helm, Ship};
@@ -127,6 +129,19 @@ pub fn fleet() -> (Fight, Vec<(u64, Event)>) {
             10.0,
         )
         .unwrap_or_else(|error| panic!("{error}"));
+    // A bag of grape aloft from ship 3.
+    fight.balls.push(Ball {
+        start: [200_000.0, 300_002.0, 2.0],
+        launch: [45.0, 2.0, 4.0],
+        born: 0.0,
+        shooter: 3,
+        flag: Flag::Player,
+        gun: loaded(&SWIVEL, Shot::Grape),
+        shot: Shot::Grape,
+        flown: 0.0,
+        fired: true,
+        rigged: Vec::new(),
+    });
     let hit = ShotEvent::Hit {
         shooter: 3,
         target: 9,
@@ -139,9 +154,17 @@ pub fn fleet() -> (Fight, Vec<(u64, Event)>) {
         rigged: false,
     };
     let events = vec![
-        (7, Event::Shot(ShotEvent::Muzzle { shooter: 3, point: [1.0, 2.0, 3.0], launch: [50.0, 2.0, 4.0] })),
+        (
+            7,
+            Event::Shot(ShotEvent::Muzzle {
+                shooter: 3,
+                point: [1.0, 2.0, 3.0],
+                launch: [50.0, 2.0, 4.0],
+                shot: Shot::Heated,
+            }),
+        ),
         (8, Event::Shot(hit)),
-        (8, Event::Shot(ShotEvent::Splash { shooter: 9, point: [4.0, 5.0, -0.25] })),
+        (8, Event::Shot(ShotEvent::Splash { shooter: 9, point: [4.0, 5.0, -0.25], shot: Shot::Grape })),
         (8, Event::Shot(ShotEvent::Gone { shooter: 9 })),
         (9, Event::RunOut { ship: 9, side: naval::arms::Side::Starboard }),
         (9, Event::State { ship: 9, state: naval::damage::State::Struck }),
@@ -214,6 +237,11 @@ fn a_fleet_snapshot_reads_back_as_every_ship_and_what_happened() {
         ],
         "a ball flown out of reckoning is not told"
     );
+    let ball = read.balls().unwrap().get(0);
+    assert_eq!((ball.shooter(), ball.shot(), ball.radius()), (3, 2, SWIVEL.radius_m), "grape, its balls' own size");
+    let shots: Vec<u8> = read.naval().unwrap().iter().map(|event| event.shot()).collect();
+    assert_eq!(shots[..4], [4, 1, 2, 0], "the gun's heated shot, the hit's round, the splash's grape, then none");
+    assert!(shots[3..].iter().all(|shot| *shot == 0), "no other event tells of a ball's load");
     let refused = read.naval().unwrap().get(5);
     assert_eq!((refused.side(), refused.left()), (0, 2.5));
     assert!(read.players().is_none() && read.ships().is_none());

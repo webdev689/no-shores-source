@@ -429,14 +429,16 @@ table Vessel {
 }
 
 // A ball aloft in a fleet room: the ship that fired it, where it leaves its gun and when (seconds of the fight's
-// clock), its launch velocity, and its radius. It flies by its closed form: at t seconds it is start plus launch times
-// t, less half of 9.81 m/s² times t squared upward.
+// clock), its launch velocity, its own radius (not its load's sweep), and its load (as Orders numbers it, 1 round to 4 heated), which it is drawn
+// by. It flies by its closed form: at t seconds it is start plus launch times t, less half of 9.81 m/s² times t
+// squared upward.
 table Ball {
   shooter: uint;
   start: [double];
   launch: [double];
   born: double;
   radius: double;
+  shot: ubyte;
 }
 
 // Something that happened in a fleet room's fight, with its tick: its kind (as protocol's fleet.rs numbers them, a
@@ -445,7 +447,8 @@ table Ball {
 // struck it; a number saying more (a strike's zone, 0 hull, 1 holed, 2 canvas; a battery, 0 port, 1 starboard, 2 bow,
 // 3 stern; a state as Vessel numbers it; why guns refuse, 0 none bears, 1 silent, 2 braced, 3 loading, 4 no barrels;
 // a load as Orders numbers it; how a captain left, 0 sunk, 1 sailed off); the battery a refusal names; a point (where
-// a barrel lands or bursts), and a ball's launch; and the seconds that battery has left, or the hull a ram took.
+// a barrel lands or bursts), and a ball's launch; the seconds that battery has left, or the hull a ram took; and the
+// load of a ball leaving its gun, striking or falling in the water, as Orders numbers it.
 table Naval {
   tick: ulong;
   kind: ubyte;
@@ -456,6 +459,7 @@ table Naval {
   point: [double];
   launch: [double];
   left: double;
+  shot: ubyte;
 }
 
 // A spell every player sees: its number in the room; its kind (its spell's number among the Arts', 1 Tempest to 9
