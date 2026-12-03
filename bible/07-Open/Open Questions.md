@@ -8,7 +8,6 @@ owner has said "later" or "not now", the owner's words follow the question.
 
 - **Explore**, being talked through with the owner
   ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]):
-  - What is the hub town of Overlook's region called, and what is its centerpiece? The owner: "Suggest".
   - Where do the public events, the Breach's gate and the fights in the open go?
   - A house a player buys in the hub town: what do they do with it, or which game's do you picture?
   - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr

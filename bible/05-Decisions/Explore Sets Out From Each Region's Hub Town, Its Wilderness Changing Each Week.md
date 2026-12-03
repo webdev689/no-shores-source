@@ -57,6 +57,13 @@ what its theme is; and what the wilderness past the pathway should look like:
 > The hub area itself should be shrouded in trees, a bustling villa with its own unique centerpiece. Its own mage
 > vendor for decrypting, its own mailbox and vault shared with overlook"
 
+Offered five names for the hub (Briarholt, Thornhollow, Underbough, Oakenshade, Wychwood) and four centerpieces (a great
+old oak the villa is built around, its roots through the square; a waterfall from the cliffs into a pool; an old stone
+bridge over a ravine through the town; an overgrown statue of someone no one remembers):
+
+> "1. Underbough
+> 2. Great oak"
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -70,8 +77,9 @@ what its theme is; and what the wilderness past the pathway should look like:
 - **Each region of the island has its own theme**, within the island's biome.
 - **Each region gets a main explore hub.** Overlook's region's is built first, alone.
 - **The hub is a thematic town**: its own vendors, houses a player can buy, and a pathway out into the wilderness.
-- **Overlook's region's hub** is shrouded in trees: a bustling villa with a centerpiece of its own, its own mage vendor
-  for decrypting, and its own mailbox and vault, shared with Overlook's.
+- **Overlook's region's hub is Underbough**, shrouded in trees: a bustling villa built around a great old oak, its
+  roots running through the square. It has its own mage vendor for decrypting, and its own mailbox and vault, shared
+  with Overlook's.
 - **The wilderness is made procedurally and changes each week**, so players can always run into each other.
 - **It is built of handcrafted blocks**, much as the Passages are, made to be laid procedurally. They vary: some
   larger, some smaller, some a long narrow path. The horse still has a place in them.
