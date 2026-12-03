@@ -1,5 +1,5 @@
 ---
-id: 475
+id: 479
 title: "'The tests of what changed' ran a folder's tests and missed a test elsewhere that imports the changed module"
 status: open
 type: rule-violation
