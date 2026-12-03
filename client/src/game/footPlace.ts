@@ -138,13 +138,12 @@ export interface AtEntrance {
 }
 
 /** A story mission's run laid on land (`Mission.land`): its mission, the node it is laid on, its room's name, and the
- *  patrol zone it was gone into from, with the way out before its mouth (none where its door was not seen). */
+ *  patrol zone it was gone into from. */
 export interface InLandRun {
   readonly mission: string;
   readonly land: NodeInfo;
   readonly room: string;
   readonly zone: NodeInfo;
-  readonly back?: AtEntrance;
 }
 
 /** What a room's address asks of it for a player arriving as `arriving` says: the entrance they stand before, or the

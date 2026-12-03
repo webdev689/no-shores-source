@@ -96,9 +96,13 @@ impl Room {
                 .collect();
             let behind = unit([back[0] - middle[0], back[1] - middle[1]]);
             let back_m = place.radius.min(CHECKPOINT_BACK_M);
-            let door = [middle[0] + behind[0] * back_m, middle[1] + behind[1] * back_m];
-            let checkpoint = room
-                .on_land_mesh(door)
+            // Nearer the middle where the way back runs off the place's ground, as off a fort over the water.
+            let checkpoint = CHECKPOINT_SHARES
+                .iter()
+                .find_map(|share| {
+                    let door = [middle[0] + behind[0] * back_m * share, middle[1] + behind[1] * back_m * share];
+                    room.on_land_mesh(door)
+                })
                 .map(|[x, y, _]| (crate::standing_on(&room.floor, room.blocks.all(), x, y), bearing([x, y], middle)))
                 .map(|(body, facing)| ([body.x, body.y, body.z], facing, along));
             let floor = crate::standing_on(&room.floor, room.blocks.all(), middle[0], middle[1]).z;
@@ -209,22 +213,24 @@ impl Room {
     }
 
     /// The point on the mesh round a place nearest `at`, a body's width clear of what stands there: x, y and its
-    /// height; none off every mesh.
+    /// height; none off every mesh, or under the sea's level (the mesh walks the seabed by the shore).
     fn on_land_mesh(&self, at: [f64; 2]) -> Option<[f64; 3]> {
         let height = self.floor.height_at(at[0], at[1]);
         let found = self.mesh_at([at[0], at[1], height]).nearest_point([at[0], at[1], height])?;
-        let near = libm::hypot(found[0] - at[0], found[1] - at[1]) < LAND_SNAP_M;
+        let near = libm::hypot(found[0] - at[0], found[1] - at[1]) < LAND_SNAP_M && found[2] >= 0.0;
         near.then(|| self.floor.standing_clear(found))
     }
 }
 
 /// The rings round a land fight's middle its foes stand on, nearest first (m), and how many spots round each are tried;
 /// how far on toward the next place its later stages stand (m); how far back toward the last its checkpoint lies at
-/// most (m), within the mesh round it; and how far a spot may move to stand on the mesh (m).
+/// most (m), within the mesh round it, and the shares of that it is tried at in turn; and how far a spot may move to
+/// stand on the mesh (m).
 const LAND_RINGS_M: [f64; 4] = [5.0, 8.0, 11.0, 14.0];
 const LAND_TURNS: usize = 12;
 const WAY_ON_M: f64 = 20.0;
 const CHECKPOINT_BACK_M: f64 = 26.0;
+const CHECKPOINT_SHARES: [f64; 4] = [1.0, 0.75, 0.5, 0.25];
 const LAND_SNAP_M: f64 = 6.0;
 
 /// The share of his health a beaten boss who gets away is left; how fast he runs for the ship (m a second); how long he

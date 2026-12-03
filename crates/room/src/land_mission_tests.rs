@@ -13,6 +13,7 @@ use combat::fighter::Action;
 use core::f64::consts::PI;
 use gear::missions::mission;
 use gear::quests::{Goal, Lane, Place};
+use movement::{Near, Terrain};
 use std::sync::OnceLock;
 
 /// The Unix minute the runs open at.
@@ -387,4 +388,157 @@ fn beaten_calder_lives_his_kill_paid_once_runs_for_the_ship_at_the_quay_and_is_g
     }
     assert!(room.mission().is_some_and(|mission| mission.cleared.contains(&last)), "the quay cleared");
     assert!(room.run.as_ref().is_some_and(|run| run.won), "the run won as he gets away");
+}
+
+/// The run's quest place of the name: a fight's.
+fn place_of<'a>(room: &'a Room, name: &str) -> &'a Place {
+    room.quests.places.iter().find(|place| place.name == name).unwrap_or_else(|| panic!("{name}: a fight's place"))
+}
+
+/// How far `at` lies from the leg from `from` to `to`.
+fn off_leg(at: [f64; 2], from: [f64; 2], to: [f64; 2]) -> f64 {
+    let (east, south) = (to[0] - from[0], to[1] - from[1]);
+    let length = east * east + south * south;
+    let share = if length > 0.0 { ((at[0] - from[0]) * east + (at[1] - from[1]) * south) / length } else { 0.0 };
+    let share = share.clamp(0.0, 1.0);
+    libm::hypot(at[0] - from[0] - east * share, at[1] - from[1] - south * share)
+}
+
+/// Walking from `from` to `to` over the run's ground and boxes, looked at every 0.1 m: the most the feet rise or drop
+/// from one look to the next, and where a box first stands in the body's way, if one does.
+fn walked(room: &Room, from: [f64; 2], to: [f64; 2]) -> (f64, Option<[f64; 2]>) {
+    let blocks = room.blocks.all();
+    let looks = (libm::hypot(to[0] - from[0], to[1] - from[1]) / 0.1).ceil().max(1.0) as u32;
+    let mut feet = crate::standing_on(&room.floor, blocks, from[0], from[1]).z;
+    let (mut most, mut blocked) = (0.0_f64, None);
+    for look in 1..=looks {
+        let share = f64::from(look) / f64::from(looks);
+        let [x, y] = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+        let ground = movement::blocks::ground_at(blocks, &room.floor, x, y, feet);
+        most = most.max((ground - feet).abs());
+        if blocked.is_none() && !movement::blocks::room_at(blocks, x, y, ground, movement::TUNING.height) {
+            blocked = Some([x, y]);
+        }
+        feet = ground;
+    }
+    (most, blocked)
+}
+
+/// The way out to sea from the harbour's quay: toward the ship at its berth.
+fn seaward(room: &Room) -> [f64; 2] {
+    let quay = place_of(room, "The Long Quay").at;
+    let moorings: Vec<[f64; 3]> = serde_json::from_value(tollhaven()["moorings"].clone()).expect("its moorings");
+    let [x, y, _] = moorings[0];
+    let length = libm::hypot(x - quay[0], y - quay[1]);
+    [(x - quay[0]) / length, (y - quay[1]) / length]
+}
+
+#[test]
+fn the_porters_way_runs_along_the_paths_from_the_stores_by_the_wharf_to_the_quay_clear_of_the_battery() {
+    let (mut room, player) = past_the_wharf();
+    let way = (0..60)
+        .find_map(|_| {
+            room.tick();
+            porter(&room, player).map(|(figure, _)| figure.way)
+        })
+        .expect("the porter sets off");
+    let (stores, wharf) = (place_of(&room, "The Bonded Stores"), place_of(&room, "The Crane Wharf"));
+    let (battery, quay) = (place_of(&room, "The Battery"), place_of(&room, "The Long Quay"));
+    let points: Vec<[f64; 2]> = room.quests.paths.iter().flatten().copied().collect();
+    assert_eq!((way[0], way[way.len() - 1]), (stores.at, quay.at), "from the stores to the quay");
+    assert!(way.len() > 2, "along the paths, not straight across");
+    assert!(way[1..way.len() - 1].iter().all(|at| points.contains(at)), "every turn of it a point of the paths");
+    let off = |at: [f64; 2]| way.windows(2).map(|leg| off_leg(at, leg[0], leg[1])).fold(f64::INFINITY, f64::min);
+    assert!(off(wharf.at) < wharf.radius, "by the wharf: {} m off it", off(wharf.at));
+    assert!(off(battery.at) > battery.radius, "clear of the battery: {} m off it", off(battery.at));
+    for leg in way.windows(2) {
+        let (most, blocked) = walked(&room, leg[0], leg[1]);
+        assert!(most <= movement::TUNING.step && blocked.is_none(), "{leg:?}: a {most} m step, blocked at {blocked:?}");
+    }
+}
+
+#[test]
+fn every_step_on_the_harbours_paths_and_out_onto_its_quay_wharf_and_fort_is_a_body_s_step_at_most() {
+    let room = run();
+    for path in &room.quests.paths {
+        for leg in path.windows(2) {
+            let (most, blocked) = walked(&room, leg[0], leg[1]);
+            assert!(most <= movement::TUNING.step && blocked.is_none(), "{leg:?}: a {most} m step, {blocked:?}");
+        }
+    }
+    let sea = seaward(&room);
+    let points: Vec<[f64; 2]> = room.quests.paths.iter().flatten().copied().collect();
+    let nearest = |at: [f64; 2]| {
+        let apart = |point: &&[f64; 2]| libm::hypot(point[0] - at[0], point[1] - at[1]);
+        *points.iter().min_by(|one, other| apart(one).total_cmp(&apart(other))).expect("the harbour's paths")
+    };
+    // From the paths onto the quay and the fort, and out along the wharf's left, clear of its cargo, from its foot to
+    // near its end.
+    let wharf = place_of(&room, "The Crane Wharf").at;
+    let wharf = [wharf[0] + sea[1] * 3.0, wharf[1] - sea[0] * 3.0];
+    let ways = [
+        ("The Long Quay", nearest(place_of(&room, "The Long Quay").at), place_of(&room, "The Long Quay").at),
+        ("The Battery", nearest(place_of(&room, "The Battery").at), place_of(&room, "The Battery").at),
+        ("The Crane Wharf", wharf, [wharf[0] + sea[0] * 50.0, wharf[1] + sea[1] * 50.0]),
+    ];
+    for (name, from, to) in ways {
+        let (most, blocked) = walked(&room, from, to);
+        assert!(most <= movement::TUNING.step && blocked.is_none(), "{name}: a {most} m step, blocked at {blocked:?}");
+        // And its mesh walks it, as far of it as the mesh's square holds.
+        let (_, bounds, mesh) = room.quests.grounds.iter().find(|(ground, _, _)| ground == name).expect("its mesh");
+        let held = |[x, y]: [f64; 2]| x > bounds.min_x && x < bounds.max_x && y > bounds.min_y && y < bounds.max_y;
+        let along = |share: f64| [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+        let inside: Vec<[f64; 2]> = (0..=100).map(|nth| along(f64::from(nth) / 100.0)).filter(|&at| held(at)).collect();
+        let on = |[x, y]: [f64; 2]| {
+            let z = crate::standing_on(&room.floor, room.blocks.all(), x, y).z;
+            mesh.nearest_point_within([x, y, z], 2.0).expect("on its mesh")
+        };
+        let (from, to) = (on(inside[0]), on(inside[inside.len() - 1]));
+        assert!(mesh.find_path(from, to).is_some(), "{name}: walked from {from:?} to {to:?}");
+    }
+}
+
+#[test]
+fn calder_stands_on_the_long_quays_deck_on_its_mesh_and_the_ships_side_is_its_edge_at_the_decks_height() {
+    let room = run();
+    let mission = room.mission().expect("a mission");
+    let quay = mission.fights.last().expect("the quay's fight");
+    let [x, y, _] = quay.spots[0];
+    let deck = room.blocks.all().iter().find(|block| {
+        x > block.min_x && x < block.max_x && y > block.min_y && y < block.max_y && (block.top - quay.floor).abs() < 0.1
+    });
+    let deck = deck.expect("he stands on the quay's deck");
+    assert!(quay.floor > 0.5, "over the water: {}", quay.floor);
+    let (_, _, mesh) = room.quests.grounds.iter().find(|(name, _, _)| *name == quay.place.name).expect("its mesh");
+    let on = mesh.nearest_point_within([x, y, quay.floor], 0.5).expect("his spot on its mesh");
+    assert!((on[2] - quay.floor).abs() < 0.1, "at the deck's height: {on:?}");
+    let (_, side) = mission.berth.expect("the ship's side at the quay");
+    assert!((side[2] - quay.floor).abs() < 0.1, "at the deck's height: {side:?}");
+    let to_edge = [deck.max_x - side[0], side[0] - deck.min_x, deck.max_y - side[1], side[1] - deck.min_y];
+    assert!(to_edge.iter().all(|&off| off > -0.1) && to_edge.iter().any(|&off| off < 1.0), "its edge: {side:?}");
+}
+
+#[test]
+fn the_ships_lie_in_the_harbours_ground_in_water_she_draws_with_a_channel_out_to_its_edge() {
+    let room = run();
+    let file = tollhaven();
+    let moorings: Vec<[f64; 3]> = serde_json::from_value(file["moorings"].clone()).expect("its moorings");
+    let [west, north, east, south]: [f64; 4] = serde_json::from_value(file["bounds"].clone()).expect("its bounds");
+    let sea = seaward(&room);
+    assert_eq!(moorings.len(), 4, "one at the berth and three at anchor");
+    for [x, y, _] in moorings {
+        assert!(x > west && x < east && y > north && y < south, "({x}, {y}) in the harbour's ground");
+        // Out to the edge of its ground, square to the shore, the bottom never rises within the frigate's draught.
+        let mut out = 0.0;
+        loop {
+            let at = [x + sea[0] * out, y + sea[1] * out];
+            if at[0] <= west || at[0] >= east || at[1] <= north || at[1] >= south {
+                break;
+            }
+            let depth = room.floor.height_at(at[0], at[1]);
+            assert!(depth <= -2.4, "{out} m out from ({x}, {y}) the bottom lies {depth} m");
+            out += 2.0;
+        }
+        assert!(out > 0.0, "a way out from ({x}, {y})");
+    }
 }

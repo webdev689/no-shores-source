@@ -192,14 +192,15 @@ pub fn plan(
             pieces::build(&mut kit, area, toward, field.seaward);
         }
     }
-    // A module's area is reached at its first socket (a gate, a stair's foot), not through its walls to its middle.
+    // A module's area is reached at its first socket (a gate, a stair's foot), not through its walls to its middle; a
+    // quay or a fort from the strand behind it.
     let hubs: Vec<[f64; 2]> = areas
         .iter()
         .zip(&wanted)
         .zip(&moduled)
         .map(|((area, &blocks), &module)| match (module, blocks) {
             (true, _) => modules::hub(&seating, area),
-            (false, 0) => area.at,
+            (false, 0) => pieces_harbour::way_in(area, field.seaward).unwrap_or(area.at),
             (false, _) => hub(&seating, area.at),
         })
         .collect();
@@ -270,10 +271,12 @@ pub fn plan(
     let pockets: Vec<[f64; 2]> =
         sites.iter().filter(|site| site.kind == sites::SiteKind::Resource).map(|site| site.at).collect();
     // A run past the edge is read on a wider field, the claim carried out round it by its wing, and so is a river the
-    // brief names: its wings carry the claim along its course and its banks are floor.
+    // brief names: its wings carry the claim along its course and its banks are floor; and so is a deck out over the
+    // water, the claim carried out along it.
     let claim = claim_of(node);
     let beyond = brief.runs.iter().any(|run| run.place == brief::RunPlace::Beyond);
-    let mut wide = (patrol && (beyond || brief.river)).then(|| field.widened(ground, &claim, RUNS_MARGIN_M));
+    let wider = patrol && (beyond || brief.river) || !seating.decks.is_empty();
+    let mut wide = wider.then(|| field.widened(ground, &claim, RUNS_MARGIN_M));
     let river = wide.as_ref().filter(|_| brief.river).and_then(|wide| field::river_wing(wide, &claim, avoid));
     let meadows = river.as_ref().map_or(&[][..], |river| river.floors.as_slice());
     let levels = heights::levels(&areas, brief);
@@ -306,7 +309,7 @@ pub fn plan(
     sculpt.wings = runs.iter().filter_map(|run| runs::wing(run, &claim)).collect();
     sculpt.wings.extend(river.iter().flat_map(|river| river.wings.iter().copied()));
     if let Some(wide) = &mut wide {
-        for &wing in &sculpt.wings {
+        for &wing in sculpt.wings.iter().chain(&seating.decks) {
             wide.claim_more(wing);
         }
     }
@@ -330,7 +333,8 @@ pub fn plan(
     // The section holds what a body walks and fights in, and none of the rock beside a run on the rock's top.
     let walked =
         ring::Walked { paths: &paths, runs: &runs, climbs: &sculpt.climbs, ledges: &ledges, caverns: &caverns };
-    let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &seating.bridges);
+    let carried: Vec<[f64; 5]> = seating.bridges.iter().chain(&seating.decks).copied().collect();
+    let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &carried);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
     // The works keep off the climbs' ways as off every other, though those are walked only once the works stand.
     let kept: Vec<paths::Path> = paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).collect();
@@ -429,7 +433,11 @@ pub fn plan(
     // Fallen rock lies in no stone built before it, a run's or any other, nor on a run's climb or its way.
     let built: Vec<city::solids::Solid> =
         kit.into.solids.iter().filter(|solid| !rocks::loose(solid)).copied().collect();
-    let stone = rocks::kept_clear(&built, &runs);
+    let mut stone = rocks::kept_clear(&built, &runs);
+    // Nor on a deck the section is carried out along, whose pad raises the ground under it only once the rock lies.
+    stone.boxes.extend(kit.into.decks.iter().map(|&[x1, y1, x2, y2, half]| {
+        [x1.min(x2) - half, y1.min(y2) - half, x1.max(x2) + half, y1.max(y2) + half, f64::NEG_INFINITY, f64::INFINITY]
+    }));
     rocks::talus(&mut kit, &cliffs, (&ways, &gorges), &carved);
     rocks::clad(&mut kit, &sculpt.outcrops, &ways, &carved);
     rocks::keep_off(kit.into, fallen, &stone);

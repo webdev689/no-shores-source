@@ -197,31 +197,24 @@ export function dungeonTrips(
       await game.drawers.show(layout, outside.node, entrance);
       out = { room: named, way: (fell) => away(layout, fell) };
     };
-  /** Into a story mission's run laid on land (`Mission.land`), gone into from `zone`'s mouth `number`: on its node as
-   *  the zone's landmass lays it, that landmass opened first where another is shown (a member joined from another
-   *  island). Out again before the mouth where its door was seen (`entrance`), else where the zone is landed at. A
-   *  node its landmass does not lay is refused, and the trip that fails says so. */
+  /** Into a story mission's run laid on land (`Mission.land`), gone into from `zone`'s mouth: on its node as the
+   *  zone's landmass lays it, that landmass opened first where another is shown (a member joined from another
+   *  island). Out of it only by the player's ship, back aboard where it lies (`ontoSea`), as the owner chose. A node
+   *  its landmass does not lay is refused, and the trip that fails says so. */
   const intoLand = (
     kind: 'enter' | 'join',
-    into: { readonly zone: NodeInfo; readonly number: number; readonly mission: Mission },
+    into: { readonly zone: NodeInfo; readonly mission: Mission },
     room: () => Promise<string>,
-    entrance?: Entrance,
   ) => {
-    const { zone, number, mission } = into;
-    const props = game.drawers.props;
-    const before = entrance && props ? beforeDoor(entrance, props) : null;
-    const back = before ? { number, ...before } : undefined;
+    const { zone, mission } = into;
     const work = async () => {
       const land = game.landNodes().find((each) => each.id === mission.land);
       if (!land) throw new Error(`${mission.name} is not on its landmass`);
       const named = await room();
-      await game.intoLandRun({ mission: mission.id, land, room: named, zone, back });
+      await game.intoLandRun({ mission: mission.id, land, room: named, zone });
       out = {
         room: named,
-        way: (fell) =>
-          game.travel({ kind: fell ? 'wiped' : 'leave', node: zone.id, name: mission.name }, () =>
-            game.ontoPatrol(zone, back?.facing ?? 0, 'normal', back),
-          ),
+        way: (fell) => game.travel({ kind: 'surface', name: mission.name, fell }, () => game.ontoSea()),
       };
     };
     game.travel({ kind, node: `${zone.id}--${mission.id}`, name: mission.name }, () =>
@@ -261,7 +254,7 @@ export function dungeonTrips(
         // On a walk of the story, its test run at the task the walker stands at.
         const walked = walkRun(base);
         const room = walked ? async () => (enteringCopy(), walked) : roomFor(base, 'normal', true);
-        if (mission.land) return intoLand('enter', { zone: node, number, mission }, room, entrance);
+        if (mission.land) return intoLand('enter', { zone: node, mission }, room);
         const work = into(outside, { number, ask }, 'normal', room, away, entrance);
         game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name }, work);
         return;
@@ -346,7 +339,7 @@ export function dungeonTrips(
       const mouth = mission ? mouthOf(node.id, mission.id) : null;
       if (mission && mouth !== null) {
         // On land its zone's landmass is opened as the join's own (`opened`) would be.
-        if (mission.land) return intoLand('join', { zone: node, number: mouth, mission }, async () => place);
+        if (mission.land) return intoLand('join', { zone: node, mission }, async () => place);
         const ask = { mission: mission.id, name: mission.name };
         const work = opened((laid) =>
           into(
@@ -387,7 +380,7 @@ export function dungeonTrips(
       const mission = MISSIONS.find((each) => each.id === where.mission && each.node === node.id);
       const mouth = mission ? mouthOf(node.id, mission.id) : null;
       if (mission && mouth !== null) {
-        if (mission.land) return intoLand('enter', { zone: node, number: mouth, mission }, async () => run);
+        if (mission.land) return intoLand('enter', { zone: node, mission }, async () => run);
         const ask = { mission: mission.id, name: mission.name };
         const text = JSON.stringify({ id: node.id, kind: node.kind, name: node.name });
         const work = into(

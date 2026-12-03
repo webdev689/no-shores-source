@@ -107,8 +107,15 @@ fn an_entrance_stands_on_dry_level_ground() {
         (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol("saltgrass-downs", number)).collect();
     let dry = |x, y| floor.height_at(x, y) >= 0.0;
     let ring = ring();
-    let keeps =
-        Keeps { blocks: &[], ring: &ring, landings: SPAWNS.to_vec(), spots: Vec::new(), ways: &[], laid: Vec::new() };
+    let keeps = Keeps {
+        blocks: &[],
+        ring: &ring,
+        landings: SPAWNS.to_vec(),
+        spots: Vec::new(),
+        ways: &[],
+        laid: Vec::new(),
+        toward: None,
+    };
     let entrances = laid("saltgrass-downs", &dungeons, &floor, &dry, &keeps);
     assert!(!entrances.is_empty(), "the dry land takes some");
     for entrance in &entrances {

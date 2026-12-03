@@ -137,8 +137,21 @@ pub fn map(drawn: &Drawn, land: &Land) -> Map {
         each.leads_to.clone_from(&area.leads_to);
         map.spaces.push(each);
     }
+    // A way comes to a piece at the water off the strand (`pieces_harbour::way_in`), past its reach where it stands out
+    // over the water, as a fort does; the map runs it on along the piece's deck to its middle.
+    let onto = |area: &Area, end: [f64; 2]| {
+        let at_water = matches!(area.kind, AreaKind::Quay | AreaKind::Battery);
+        (at_water && distance(end, area.at) > area.radius).then_some(area.at)
+    };
     for (path, [from, to]) in drawn.ways {
-        let (from, to, points) = (*from, *to, path.points.clone());
+        let (from, to) = (*from, *to);
+        let (first, last) = (path.points.first(), path.points.last());
+        let points = first
+            .and_then(|&end| onto(&drawn.areas[from], end))
+            .into_iter()
+            .chain(path.points.iter().copied())
+            .chain(last.and_then(|&end| onto(&drawn.areas[to], end)))
+            .collect();
         map.connections.push(Connection { from, to, joined: Joined::Way, width: path.tier.width(), points });
     }
     for (number, pair) in drawn.climbs.iter().enumerate() {

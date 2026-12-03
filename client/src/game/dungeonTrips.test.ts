@@ -619,7 +619,7 @@ const onDowns = () => ({
   held: { entrances: { entrances: [] } },
 });
 
-test('a harbour mission’s mouth goes into its run on its node as the landmass lays it, its places with it', async () => {
+test('a harbour mission’s mouth goes into its run on its node as the landmass lays it, and out of it back aboard', async () => {
   const lands = { shown: 'continent-1', laid: { 'continent-1': [downs, HARBOUR] } };
   const { trips, happenings, ways, settled } = recorded({ foot: onDowns(), lands });
   trips.enter(PER_PATROL + 1, 'Tollhaven');
@@ -628,15 +628,19 @@ test('a harbour mission’s mouth goes into its run on its node as the landmass 
   await settled();
   assert.deepEqual(ways, [
     ['land run', HARBOUR, 'node-saltgrass-downs--mission-2--run-k3j4h5g6', 'saltgrass-downs'],
-    ['onto', 'saltgrass-downs', 0, 'normal', undefined],
+    ['sea', undefined],
   ]);
-  assert.deepEqual(
-    happenings.map((happening) => [happening.kind, 'node' in happening ? happening.node : null]),
-    [
-      ['enter', 'saltgrass-downs--mission-2'],
-      ['leave', 'saltgrass-downs'],
-    ],
-  );
+  assert.deepEqual(happenings, [
+    { kind: 'enter', node: 'saltgrass-downs--mission-2', name: 'Tollhaven' },
+    { kind: 'surface', name: 'Tollhaven', fell: false },
+  ]);
+  const fallen = recorded({ foot: onDowns(), lands: { ...lands, shown: 'continent-1' } });
+  fallen.trips.enter(PER_PATROL + 1, 'Tollhaven');
+  await fallen.settled();
+  fallen.trips.fell();
+  await fallen.settled();
+  assert.deepEqual(fallen.ways.at(-1), ['sea', undefined], 'a company that fell is taken back aboard too');
+  assert.deepEqual(fallen.happenings.at(-1), { kind: 'surface', name: 'Tollhaven', fell: true });
 });
 
 test('a harbour run joined from another island, or asked by its name, opens Saltmere first and stands on it as laid', async () => {

@@ -1,6 +1,7 @@
 //! A patrol zone's landing is a safe place to arrive: on continent 1's patrol zones as the bake makes them, a player
 //! who stands a minute where they land, or at any of its landing zones, is never struck, and the zone's garrison
-//! still stands beyond it. Its dungeons' entrances and its missions' mouths stand beside its ways, never on them.
+//! still stands beyond it. Its dungeons' entrances and its missions' mouths stand beside its ways, never on them, and
+//! a mission's run over in another region is entered by the zone's edge facing that region.
 
 use combat::sight::{apart, bearing, off};
 use movement::Block;
@@ -152,5 +153,33 @@ fn each_missions_tile_lands_at_its_zones_landing_zone_nearest_its_mouth_as_the_r
         let off = |at: [f64; 2]| libm::hypot(at[0] - mouth[0], at[1] - mouth[1]);
         let nearest = node.landings.iter().min_by(|one, other| off(one.at).total_cmp(&off(other.at)));
         assert_eq!(nearest.map(|landing| landing.name.as_str()), Some(def.landing.as_str()), "{}", def.id);
+    }
+}
+
+#[test]
+fn a_mission_run_on_another_region_s_land_is_entered_by_the_zone_s_edge_facing_that_region() {
+    let nodes = nodes();
+    let over = gear::missions::missions().missions.iter().filter_map(|def| Some((def, def.land.as_deref()?)));
+    for (def, land) in over {
+        let (here, there) = (world::regions::of_node(&def.node), world::regions::of_node(land));
+        let (Some(here), Some(there)) = (here, there) else { panic!("{}: both lie in regions", def.id) };
+        assert_ne!(here.name, there.name, "{}: its run is over in another region", def.id);
+        let node = nodes.iter().find(|node| node.id == def.node).expect("the mission's patrol zone bakes");
+        let mut room = patrol_room(node);
+        room.make_test();
+        let mouth = room.place(&def.mouth).unwrap_or_else(|| panic!("{}: its mouth laid", def.id)).at;
+        let way = [there.centre[0] - here.centre[0], there.centre[1] - here.centre[1]];
+        let corners = node.ring.len() as f64;
+        let middle = node.ring.iter().fold([0.0; 2], |sum, at| [sum[0] + at[0] / corners, sum[1] + at[1] / corners]);
+        let out =
+            |at: [f64; 2]| ((at[0] - middle[0]) * way[0] + (at[1] - middle[1]) * way[1]) / libm::hypot(way[0], way[1]);
+        let most = node.ring.iter().map(|&at| out(at)).fold(0.0, f64::max);
+        assert!(
+            out(mouth) >= 0.6 * most,
+            "{}: its mouth {} m out toward {} of the edge's {most}",
+            def.id,
+            out(mouth),
+            there.name
+        );
     }
 }

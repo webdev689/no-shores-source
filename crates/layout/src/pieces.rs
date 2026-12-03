@@ -214,8 +214,15 @@ pub fn gate_to_rock(kit: &mut Kit, middle: [f64; 2], toward: [f64; 2], carved: &
 
 /// A lantern on a post: a timber post, an iron foot, a small flame-lit glass and an iron cap over it.
 pub fn lantern(kit: &mut Kit, at: [f64; 2], height: f64) {
-    kit.stand(Shape::Column { sides: 6, top: 1.0 }, at, [0.16, 0.16, height], 0.0, Material::Timber, 0.3);
-    let top = kit.height(at) - 0.3 + height;
+    let foot = kit.height(at) - 0.3;
+    lantern_on(kit, [at[0], at[1], foot], height);
+}
+
+/// A lantern on a post whose foot stands at `at`'s height: a deck's top.
+pub fn lantern_on(kit: &mut Kit, at: [f64; 3], height: f64) {
+    let post = Solid::upright(Shape::Column { sides: 6, top: 1.0 }, at, [0.16, 0.16, height], Material::Timber);
+    kit.solid(post.turned(0.0));
+    let top = at[2] + height;
     kit.solid(Solid::upright(Shape::Block, [at[0], at[1], top], [0.3, 0.3, 0.05], Material::Iron));
     kit.solid(Solid::upright(
         Shape::Column { sides: 6, top: 0.9 },

@@ -4,6 +4,8 @@ status: live
 code:
   - crates/layout/src/pieces_coast.rs#lighthouse
   - crates/layout/src/pieces_coast.rs#light_door
+  - crates/layout/src/areas.rs#harbour_frame
+  - crates/layout/src/pieces_harbour.rs#quay
   - crates/layout/src/lib.rs#plan
   - crates/layout/src/settle.rs#settle
   - crates/layout/src/brief.rs#Briefs
@@ -370,6 +372,36 @@ west along the north jamb), and its box shut, 0.1 m thick across the whole openi
 node's boxes, nothing drawn ([[Quests]], "Hidden missions"). Every step, landing, post, rail and the gallery stands deep
 enough to be a box a body stands on or runs into, and a navmesh baked round the light walks from the ground at the door
 to the gallery.
+
+**The harbour** (`areas.rs` `harbour_frame`, `pieces_harbour.rs`) is laid square to the world, its way out to sea the
+nearest of north, east, south and west to the coast's. Its areas are not scored but stood in its frame: the waterline
+is found straight out to sea from the claim's middle, and along the shore from there the Long Quay stands in the
+middle, the Crane Wharf 0.3 of the shore's width to its left (looking out to sea) and the Battery as far to its right;
+the quay's middle and the strand where the wharf and the mole leave it 36 m in from the waterline, the fort's middle
+22 m out past it; the stores, the yard and the gate inland of them at shares of the claim's depth. The brief lists its
+quay before its battery, so its ways run from the stores to the wharf's foot, on to the quay's back and along the strand
+to the mole's root, and the way from the stores to the quay keeps clear of the fort. A way ends where a piece at the
+water is walked onto (the quay's back, the mole's root), never at its middle; the map runs it on along the deck.
+
+- **The quay**: stone, 1.9 times its place's reach long and 16 m deep, its top level with the highest strand at its
+  back and the ground under it made level 3 cm under that; a dressed edge, bollards and the Tithe's sealed cargo along
+  its face, a banner at each end and two lamps standing on its deck along its back. Before it the berth is dredged
+  4.5 m down from its face out to the roads, between stone walls 0.92 of its length apart, and the roads off it are
+  dredged as deep, 290 m along the shore, out to where the seabed lies as deep of itself. The ship at the berth lies
+  11 m off the face along the shore, so her turn out to sea swings her clear of the stone; three more ride at anchor
+  in the roads, inside the node's ground, the bottom under each and out to its edge at least 2.4 m down.
+- **The wharf**: a timber deck 12 m wide from 2 m past its foot on the strand to 24 m out past the waterline, 0.3 m
+  over the strand where it leaves it, on two rows of piles wherever the strand falls away under it; a crane at its end
+  with a crate hung over the water, sealed cargo down its right side, its left clear to walk out along, and a lamp
+  standing on its end.
+- **The stores**: two warehouses 7 m by 12 m either side of the way through, sealed cargo along their outer walls.
+- **The Battery**: a stone fort 32 m on a side, its top 2.4 m over the sea, out over the water at the end of a mole
+  8 m wide that rises from the strand to the fort's top; a parapet with embrasures to seaward and a gate landward,
+  three guns, powder and braziers at the gate.
+
+Every deck is walked onto a step at most over the ground, the ground under the quay and the fort is made level with
+their tops, and each deck is held in the node's section (`Seating::decks`), so the land under it stays walked, the
+bake's window holds it and no fallen rock lies on it.
 
 ## Runs
 

@@ -462,7 +462,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   step's alarm stands in the run keep their own post, so a fight standing after them keeps its own. A boss who
   `escapes` is never killed: the blow that would kill him leaves him 1% of his health, his kill is paid once as he
   runs, and the room leaves him be as he runs at 5 m/s for the ship at the node's first mooring, the quay's edge by
-  her within 30 m of her middle; aboard, or 8 s on wherever he stands, he is gone and his fight is cleared.
+  her within 30 m of her middle; aboard, or 8 s on wherever he stands, he is gone and his fight is cleared. The page
+  leaves it only by the player's ship: out of it, or the company fallen, back aboard where the ship lies
+  ([[Mission 2's Harbour Is Tollhaven, Kerra Comes Back on the Next Visit to Overlook, and Its Harbour Is Left by Ship]]).
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands
   a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane

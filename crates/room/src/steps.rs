@@ -211,11 +211,12 @@ pub fn way_between(paths: &[Vec<[f64; 2]>], from: &Place, to: &Place) -> Vec<[f6
     way
 }
 
-/// The point and bearing `along` a way: past its end, its end, facing as its last leg does.
+/// The point and bearing `along` a way: past its end, its end, facing as its last leg does. A leg shorter than the
+/// centimetre a node's paths are written to is no leg: a place's middle a hair off a path's end, which points nowhere.
 #[must_use]
 pub fn along_way(way: &[[f64; 2]], along: f64) -> ([f64; 2], f64) {
     let mut left = along.max(0.0);
-    let legs: Vec<&[[f64; 2]]> = way.windows(2).filter(|leg| apart(leg[0], leg[1]) > 0.0).collect();
+    let legs: Vec<&[[f64; 2]]> = way.windows(2).filter(|leg| apart(leg[0], leg[1]) >= 0.01).collect();
     for (at, leg) in legs.iter().enumerate() {
         let length = apart(leg[0], leg[1]);
         let bearing = libm::atan2(leg[1][0] - leg[0][0], leg[0][1] - leg[1][1]);

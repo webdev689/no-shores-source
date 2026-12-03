@@ -14,8 +14,8 @@ import { storyReached } from './quests/questBook.ts';
 /** Where a ship lies, metres east and south, and the bearing her bow points (radians clockwise from north). */
 type Mooring = readonly [number, number, number];
 
-/** The Tithe's hulls, mooring by mooring: a frigate at the berth, whose basin (about 51 m by 26 m) holds her 38 m by
- *  6 m, then a brig, a schooner and a brig at anchor. */
+/** The Tithe's hulls, mooring by mooring: a frigate at the berth, whose basin (about 59 m along the quay by 68 m
+ *  out) holds her 38 m by 6 m, then a brig, a schooner and a brig at anchor. */
 const HULLS: readonly HullName[] = ['frigate', 'brig', 'schooner', 'brig'];
 const TITHE: ShipLook = { side: 'tithe' };
 /** The Grey Tithe as a captain's faction numbers it, and the rank its captains here hold: Major. */
