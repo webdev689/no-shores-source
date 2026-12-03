@@ -172,6 +172,8 @@ pub struct Captain {
     pub sails: f64,
     pub run: RunOut,
     pub dead_zone: f64,
+    /// Its bow guns' dead zone, as its broadside's.
+    pub bow_dead_zone: f64,
     clock: f64,
     provoked: BTreeMap<ShipId, f64>,
     spared: BTreeMap<ShipId, f64>,
@@ -216,7 +218,8 @@ impl Captain {
             mode: Mode::Cruise,
             sails: 1.0,
             run: RunOut::new(),
-            dead_zone: aim::dead_zone(arms),
+            dead_zone: aim::dead_zone(arms, Side::Starboard),
+            bow_dead_zone: aim::dead_zone(arms, Side::Bow),
             clock: 0.0,
             provoked: BTreeMap::new(),
             spared: BTreeMap::new(),
@@ -240,8 +243,9 @@ impl Captain {
     /// It sails `kind` rather than its rank's hull, its class and its dead zone that hull's.
     #[must_use]
     pub fn in_hull(self, kind: HullKind) -> Self {
-        let dead_zone = aim::dead_zone(arms_of(kind));
-        Self { hull: kind, build: self.commission.build_in(kind, self.strength), dead_zone, ..self }
+        let (dead_zone, bow_dead_zone) =
+            (aim::dead_zone(arms_of(kind), Side::Starboard), aim::dead_zone(arms_of(kind), Side::Bow));
+        Self { hull: kind, build: self.commission.build_in(kind, self.strength), dead_zone, bow_dead_zone, ..self }
     }
 
     /// The ship it has as its enemy, if any.

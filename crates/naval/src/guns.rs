@@ -53,8 +53,8 @@ pub struct Barrel {
     pub drop_s: f64,
     /// How far astern of its mouth it lands on the sea, metres.
     pub drop_m: f64,
-    /// Its drift, metres a second down the wind.
-    pub drift_m_s: f64,
+    /// Its drift, as a share of the wind's own speed.
+    pub drift: f64,
     /// Its blast as a gun's ball harms a hull.
     pub blast: Gun,
 }
@@ -68,7 +68,7 @@ pub const BARREL: Barrel = Barrel {
     stock: 4,
     drop_s: 1.2,
     drop_m: 1.5,
-    drift_m_s: 0.1,
+    drift: 0.1,
     blast: Gun {
         speed: 0.0,
         min_elevation_deg: 0.0,

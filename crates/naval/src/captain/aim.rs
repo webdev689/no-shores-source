@@ -176,19 +176,25 @@ pub fn lay_passes(lay: &Lay, carry: [f64; 3], at: [f64; 2], band: [f64; 2]) -> b
     (band[0] - 0.25..=band[1]).contains(&height)
 }
 
-/// The nearest range, in whole metres, at which its broadside laid on a mark of its own height passes through it,
-/// set by its own gun mouths and hull box: inside that range its carriage cannot depress onto its mark.
+/// The nearest range, in whole metres from its middle, at which `side`'s guns laid on a mark of its own height pass
+/// through it, set by their mouths and its hull box: inside that range their carriage cannot depress onto its mark.
 #[must_use]
-pub fn dead_zone(arms: &Arms) -> f64 {
+pub fn dead_zone(arms: &Arms, side: Side) -> f64 {
     let ship = Ship { x: 0.0, y: 0.0, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 0 };
     let pose = Pose { heave: 0.0, pitch: 0.0, roll: 0.0, aground: false };
     let top = arms.hull[1][2];
-    let reach = lay(&ship, &pose, arms, Side::Starboard, crate::guns::Shot::Round, 0.0, None).reach;
+    let way = match side {
+        Side::Port => [-1.0, 0.0],
+        Side::Starboard => [1.0, 0.0],
+        Side::Bow => [0.0, -1.0],
+        Side::Stern => return 0.0,
+    };
+    let reach = lay(&ship, &pose, arms, side, crate::guns::Shot::Round, 0.0, None).reach;
     let mut range = 1.0;
     while range < reach {
-        let laid =
-            lay_on(&ship, &pose, arms, Side::Starboard, crate::guns::Shot::Round, [range, 0.0, top * AIM_FREEBOARD]);
-        if lay_passes(&laid, [0.0; 3], [range, 0.0], [0.0, top]) {
+        let at = [way[0] * range, way[1] * range];
+        let laid = lay_on(&ship, &pose, arms, side, crate::guns::Shot::Round, [at[0], at[1], top * AIM_FREEBOARD]);
+        if lay_passes(&laid, [0.0; 3], at, [0.0, top]) {
             return range;
         }
         range += 1.0;

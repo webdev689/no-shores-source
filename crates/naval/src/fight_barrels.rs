@@ -7,12 +7,13 @@ use crate::arms::{Side, unposed};
 use crate::ballistics::Block;
 use crate::damage::{PLAYER_CREW_TOUGHNESS, SHIP_TOUGHNESS, State, Zone, shot_harm};
 use crate::gunnery::{Lay, drops};
-use crate::guns::BARREL;
+use crate::guns::{BARREL, Gun};
 use crate::shots::{Flag, ShipId, Target};
 use sailing::TICK_SECONDS;
+use sailing::waters::Waters;
 
-/// A fire barrel afloat: its number in the fight, who rolled it and under which flag, where it floats, and when it
-/// was rolled (seconds of the fight).
+/// A fire barrel afloat: its number in the fight, who rolled it and under which flag, where it floats, when it was
+/// rolled (seconds of the fight), and its blast as it was armed then (a captain's by its rank's might).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FireBarrel {
     pub id: u32,
@@ -20,6 +21,7 @@ pub struct FireBarrel {
     pub flag: Flag,
     pub at: [f64; 3],
     pub born: f64,
+    pub gun: Gun,
 }
 
 impl FireBarrel {
@@ -41,24 +43,26 @@ fn within(block: &Block, point: [f64; 3], pad: f64) -> bool {
 }
 
 impl Fight {
-    /// A stern lay's barrels rolled by `id` under `flag`: each afloat where it lands, told, and the stern's pause
-    /// begun, a barrel fewer.
+    /// A stern lay's barrels rolled by `id` under `flag`: each afloat where it lands, armed as its blast will be,
+    /// told, and the stern's pause begun, a barrel fewer.
     pub(super) fn roll_barrels(&mut self, id: ShipId, laid: &Lay, flag: Flag, events: &mut Vec<Event>) {
         let Some(vessel) = self.ships.get_mut(&id) else { return };
+        let armed = |command: &super::Command| command.mind.commission.armed(BARREL.blast, command.mind.strength);
+        let gun = vessel.command().map_or(BARREL.blast, armed);
         for at in drops(laid, vessel.pose.heave) {
-            self.barrels.push(FireBarrel { id: self.next_barrel, shooter: id, flag, at, born: self.clock });
+            self.barrels.push(FireBarrel { id: self.next_barrel, shooter: id, flag, at, born: self.clock, gun });
             self.next_barrel = self.next_barrel.wrapping_add(1);
             events.push(Event::Barrel { ship: id, point: at });
         }
         vessel.guns.fired(Side::Stern, vessel.damage.crew_share(), true);
     }
 
-    /// Each barrel afloat a tick on: past its life it sinks; it drifts down the wind where it floats (`wind_at`, m/s;
-    /// by the wind's way alone, as DFO's drift); once armed it bursts on the first ship of another flag, by number,
-    /// afloat and not the one that rolled it, whose hull's box grown by its fuse holds it.
+    /// Each barrel afloat a tick on: past its life it sinks; it drifts with the wind where it floats (`wind_at`, m/s)
+    /// at a share of its speed, riding the sea's surface (`waters` at `time`); once armed it bursts on the first ship
+    /// of another flag, by number, afloat and not the one that rolled it, whose hull's box grown by its fuse holds it.
     pub(super) fn float_barrels(
         &mut self,
-        wind_at: &impl Fn([f64; 2]) -> [f64; 2],
+        (wind_at, waters, time): (&impl Fn([f64; 2]) -> [f64; 2], &impl Waters, f64),
         targets: &[Target],
         events: &mut Vec<Event>,
     ) {
@@ -70,10 +74,10 @@ impl Fight {
                 return false;
             }
             let wind = wind_at([barrel.at[0], barrel.at[1]]);
-            let strength = libm::hypot(wind[0], wind[1]);
-            if strength > 1e-9 {
-                barrel.at[0] += wind[0] / strength * BARREL.drift_m_s * TICK_SECONDS;
-                barrel.at[1] += wind[1] / strength * BARREL.drift_m_s * TICK_SECONDS;
+            barrel.at[0] += wind[0] * BARREL.drift * TICK_SECONDS;
+            barrel.at[1] += wind[1] * BARREL.drift * TICK_SECONDS;
+            if let Some(surface) = waters.at(barrel.at[0], barrel.at[1], time).surface {
+                barrel.at[2] = surface;
             }
             if age < BARREL.arm_s - 1e-9 {
                 return true;
@@ -97,14 +101,12 @@ impl Fight {
         }
     }
 
-    /// A barrel's blast on `target`: a hull hit of the barrel's harm as a ball's is (a captain's by its rank's might,
-    /// both ships' fittings, halved for a braced crew), the struck grace for a captain who struck within it, its fire
+    /// A barrel's blast on `target`: a hull hit of the barrel's harm as a ball's is (as it was armed, both ships'
+    /// fittings, halved for a braced crew), the struck grace for a captain who struck within it, its fire
     /// always set, burning the barrel's own while; and a captain blasted by a ship in the fight is provoked by it.
     fn blast(&mut self, barrel: &FireBarrel, target: ShipId, events: &mut Vec<Event>) {
         let clock = self.clock;
-        let armed = |command: &super::Command| command.mind.commission.armed(BARREL.blast, command.mind.strength);
-        let gun = self.ships.get(&barrel.shooter).and_then(super::Vessel::command).map_or(BARREL.blast, armed);
-        let gun = self.fitted_gun(gun, barrel.shooter, target, Zone::Hull);
+        let gun = self.fitted_gun(barrel.gun, barrel.shooter, target, Zone::Hull);
         let shooter_in_fight = self.ships.contains_key(&barrel.shooter);
         let roll = self.draws.draw();
         let Some(vessel) = self.ships.get_mut(&target) else { return };

@@ -240,8 +240,18 @@ fn a_lay_passes_where_its_middle_gun_comes_abreast_of_the_mark_within_its_height
 
 #[test]
 fn its_dead_zone_alongside_a_sloop_is_a_few_metres() {
-    let zone = dead_zone(&SLOOP_ARMS);
+    let zone = dead_zone(&SLOOP_ARMS, Side::Starboard);
     assert!((1.0..10.0).contains(&zone), "{zone}");
+}
+
+#[test]
+fn its_bow_guns_dead_zone_ahead_lies_short_of_their_reach() {
+    let zone = dead_zone(&SLOOP_ARMS, Side::Bow);
+    let ship = Ship { x: 0.0, y: 0.0, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 0 };
+    let pose = Pose { heave: 0.0, pitch: 0.0, roll: 0.0, aground: false };
+    let reach = lay(&ship, &pose, &SLOOP_ARMS, Side::Bow, crate::guns::Shot::Round, 0.0, None).reach;
+    assert!(zone >= 1.0 && zone < reach / 2.0, "{zone} of {reach}");
+    assert!(dead_zone(&SLOOP_ARMS, Side::Stern).abs() < 1e-9, "the barrels have none");
 }
 
 #[test]

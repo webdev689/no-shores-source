@@ -58,7 +58,7 @@ fn step(fight: &mut Fight, orders: Orders) -> Vec<Event> {
 /// A barrel of the player's afloat at `at`, rolled now.
 fn afloat(fight: &mut Fight, at: [f64; 3], flag: Flag) {
     let born = fight.clock;
-    fight.barrels.push(FireBarrel { id: 99, shooter: PLAYER, flag, at, born });
+    fight.barrels.push(FireBarrel { id: 99, shooter: PLAYER, flag, at, born, gun: BARREL.blast });
 }
 
 #[test]
@@ -158,7 +158,7 @@ fn a_barrel_never_bursts_on_the_ship_that_rolled_it_nor_on_one_of_its_own_flag()
     let captain = vessel(&fight, CAPTAIN);
     let (under_captain, flag) = ([captain.ship.x, captain.ship.y, captain.pose.heave], captain.flag());
     let born = fight.clock;
-    fight.barrels.push(FireBarrel { id: 100, shooter: CAPTAIN, flag, at: under_captain, born });
+    fight.barrels.push(FireBarrel { id: 100, shooter: CAPTAIN, flag, at: under_captain, born, gun: BARREL.blast });
     for _ in 0..(BARREL.arm_s / TICK_SECONDS) as u32 + 30 {
         let events = step(&mut fight, IDLE);
         assert!(!events.iter().any(|event| matches!(event, Event::Blast { .. })), "{events:?}");
@@ -174,7 +174,7 @@ fn a_barrel_drifts_down_the_wind_and_sinks_at_the_end_of_its_life() {
         step(&mut fight, IDLE);
     }
     let [x, y, _] = fight.barrels[0].at;
-    assert!((x - (-2000.0 + BARREL.drift_m_s)).abs() < 1e-6 && (y - 2000.0).abs() < 1e-9, "{x} {y}");
+    assert!((x - (-2000.0 + WIND[0] * BARREL.drift)).abs() < 1e-6 && (y - 2000.0).abs() < 1e-9, "{x} {y}");
     fight.barrels[0].born = fight.clock - BARREL.life_s + TICK_SECONDS / 2.0;
     step(&mut fight, IDLE);
     assert!(fight.barrels.is_empty(), "sunk");

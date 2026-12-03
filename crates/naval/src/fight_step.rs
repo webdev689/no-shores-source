@@ -70,7 +70,7 @@ impl Fight {
         }
         self.balls = balls;
         let targets = self.targets();
-        self.float_barrels(wind_at, &targets, &mut events);
+        self.float_barrels((wind_at, waters, time), &targets, &mut events);
         for (id, vessel) in self.ships.iter_mut().filter(|(_, vessel)| vessel.in_fight()) {
             if let Some(state) = vessel.damage.step(seconds, self.clock) {
                 events.push(Event::State { ship: *id, state });
@@ -234,12 +234,12 @@ impl Fight {
         }
     }
 
-    /// A player's laid battery fired: its scatter and its reload as its fitting trims them, its reload its class's,
-    /// and a broadside's weight its class's too (a bow gun throws its whole ball on every hull).
+    /// A player's laid battery fired: its scatter and its reload as its fitting trims them, and a broadside's weight
+    /// and reload its class's (a bow gun is a lone gun on every hull, its whole ball at its own pace).
     fn player_volley(&mut self, id: ShipId, laid: Lay) {
         let trim = self.fittings.get(&id).map(|fitted| fitted.trim).unwrap_or_default();
         let Some(class) = self.ships.get(&id).map(|player| crate::class::class_of(player.hull)) else { return };
-        let weight = if laid.side.broadside() { class.broadside } else { 1.0 };
+        let (weight, pace) = if laid.side.broadside() { (class.broadside, class.reload) } else { (1.0, 1.0) };
         let gun = crate::guns::Gun {
             yaw_spread_deg: laid.gun.yaw_spread_deg * trim.scatter,
             pitch_spread_deg: laid.gun.pitch_spread_deg * trim.scatter,
@@ -253,7 +253,7 @@ impl Fight {
         self.balls.extend(volley(&laid, carry, LARGE_BOAT.skill, seed, self.clock, (id, Flag::Player)));
         // Its hands work its guns: whole, at the pace one player alone always loaded them; thinned, slower.
         player.guns.fired(laid.side, player.damage.crew_share(), true);
-        player.guns.pace_reload(laid.side, RELOAD_SINGLEHANDED * class.reload * trim.reload);
+        player.guns.pace_reload(laid.side, RELOAD_SINGLEHANDED * pace * trim.reload);
     }
 
     /// Its Gunner's broadside, when he has one to fire: the side its own lay this tick does not take.
