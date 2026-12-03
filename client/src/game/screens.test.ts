@@ -242,6 +242,7 @@ test("a faction's rise opens its choice of fragments, and Escape steps out of it
       artLevels: [1, 1, 1],
       artXp: [8000, 0, 0],
       artOwned: [0, 0, 0],
+      skillXp: [0, 0, 0, 0],
     },
   };
   const rise = rowsOf('stormcallers', gear)

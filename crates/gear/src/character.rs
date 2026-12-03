@@ -197,6 +197,9 @@ pub struct Character {
     /// The Atheric bounties held and finished (`atheric_bounty.rs`).
     #[serde(default, skip_serializing_if = "crate::atheric_bounty::Bounties::is_empty")]
     pub atheric_bounties: crate::atheric_bounty::Bounties,
+    /// Each life skill's XP in all, in `skills::Skill::ALL`'s order (`skills.rs`).
+    #[serde(default, skip_serializing_if = "crate::skills::none_earned", deserialize_with = "crate::skills::kept_xp")]
+    pub skills: [u32; 4],
     /// The items found as themselves while the room lays what is found on the ground (`laying`), each with its foe's
     /// level: laid for their player, never kept here nor saved.
     #[serde(skip)]
@@ -324,6 +327,7 @@ impl Character {
             last: None,
             passage: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
+            skills: [0; 4],
             furniture: std::collections::BTreeMap::new(),
             uniques: std::collections::BTreeSet::new(),
             laid: None,

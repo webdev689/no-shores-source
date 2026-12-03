@@ -322,6 +322,9 @@ table Gear {
   // and the unique pieces they have found, by their places in content/decor/unique.json.
   furniture: [ushort];
   uniques: [ushort];
+  // Each life skill's XP in all, Forestry, Quarrying, Gathering then Fishing (`gear::skills`), which their page says
+  // each level, rank and the XP to the next by.
+  skill_xp: [uint];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

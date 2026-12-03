@@ -67,6 +67,7 @@ pub mod shape;
 pub mod shared;
 pub mod ship;
 pub mod shown;
+pub mod skills;
 pub mod source;
 pub mod story;
 pub mod triumphs;

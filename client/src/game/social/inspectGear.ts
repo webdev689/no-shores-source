@@ -73,6 +73,7 @@ export function inspectedGear(found: Details): GearState | null {
       artLevels: ARTS.map((each) => (each.id === art ? (shown.art_level ?? 1) : 1)),
       artXp: ARTS.map(() => 0),
       artOwned: ARTS.map(() => 0),
+      skillXp: [],
     },
   };
 }

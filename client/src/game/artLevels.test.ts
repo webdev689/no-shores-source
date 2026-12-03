@@ -28,6 +28,7 @@ const standing = (levels: number[], earned: number[], owned: number[]): GearStan
   artLevels: levels,
   artXp: earned,
   artOwned: owned,
+  skillXp: [0, 0, 0, 0],
 });
 const art = (id: number) => {
   const found = artOf(id);

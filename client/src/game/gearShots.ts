@@ -120,6 +120,6 @@ export function sampleGear(): GearState {
     shapes: 31,
     emblem: 2,
     arts: { art: 1, cores: [[null, null, null]], anima: 1, tenets: [1, 1] },
-    standing: { pledge: 0, reputation: [], packages: [], artLevels: [3], artXp: [0], artOwned: [0] },
+    standing: { pledge: 0, reputation: [], packages: [], artLevels: [3], artXp: [0], artOwned: [0], skillXp: [] },
   };
 }
