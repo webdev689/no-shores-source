@@ -1,5 +1,5 @@
 ---
-id: 474
+id: 481
 title: "An owner's answer recorded in the bible was not yet in the code: after recording one, trace each path it governs before calling the work done"
 status: open
 type: friction
