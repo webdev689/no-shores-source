@@ -6,7 +6,7 @@ import { SHADOW_CAST_WGSL, SHADOW_WGSL } from '../shadow.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { CRYSTAL_WGSL } from './crystal.ts';
 import { dyeRampWgsl } from '../dyeMotionWgsl.ts';
-import { CLEAR_GLASS, COLOUR_LAYERS, PICTURE_LAYERS } from './pictures.ts';
+import { CLEAR_GLASS, COLOUR_LAYERS, PANE_LAYER, PICTURE_LAYERS } from './pictures.ts';
 import { FAR_BAND_M, FAR_M, FOOTED, MIDDLE_BAND_M, MIDDLE_M, NEAR_BAND_M, NEAR_M } from './tiers.ts';
 import { TEXELS_PER_METRE } from '../models/parts.ts';
 import { TILE_M } from './cityGround.ts';
@@ -77,6 +77,7 @@ const GOLD = ${COLOUR_LAYERS.gold}u;
 const IRON = ${COLOUR_LAYERS.iron}u;
 const BONE = ${COLOUR_LAYERS.bone}u;
 const GLOW = ${COLOUR_LAYERS.glow}u;
+const PANE = ${PANE_LAYER}u;
 const CLEAR_GLASS = ${CLEAR_GLASS}u;
 const CRYSTAL = ${COLOUR_LAYERS.crystal}u;
 // A module's crystal in the city carries no glow of its own a vertex: its core is drawn half alight; a ruin's
@@ -190,7 +191,12 @@ fn lit(layer: u32, albedo: vec3f, normal: vec3f, from_eye: vec3f) -> vec3f {
   // here would not be in uniform control flow.
   let ripple = sky_ripple(from_eye) * puddle * (1.0 - smoothstep(4.0, 12.0, length(from_eye)));
   let mirror = normalize(facing + vec3f(ripple, 0.0));
-  return surface * (light + sky_lamps(from_eye, facing) + city_pool(from_eye, facing)) + sky_sheen(mirror, from_eye, wet);
+  let shown = surface * (light + sky_lamps(from_eye, facing) + city_pool(from_eye, facing)) + sky_sheen(mirror, from_eye, wet);
+  // A window's pane: its glass as lit as any face by day, the room's warm light through it as the lamps come on.
+  if layer == PANE {
+    return mix(shown, WINDOW_LIGHT, lamps_lit(sky_state.sun.w));
+  }
+  return shown;
 }
 
 struct Surface {

@@ -365,7 +365,8 @@ brighter at night, moving with its own light ([[Sky]], "Lamps"). Each glowing so
 (`cityLights.ts`, [[Lights as Claude Builds Them]]): coals (a brazier's, a hoop's, a pyramid's camp fire, a
 watchtower's) are not drawn: the game's fire fills their bowl from their foot up to as tall over their top as they are
 wide and a fifth more, casting its own light (`isCoals`, `bowlFire`); a window's pane (a block 10 cm thick or less,
-`isPane`: an explore hub's houses') glows as lit glass and lights nothing; a lantern
+`isPane`: an explore hub's houses') lights nothing, drawn in its own plain colour (`PANE_LAYER`) as dark glass by
+day and lit warm as the lamps come on; a lantern
 (narrower than 0.65 m: a station's, a courtyard's, a mail rack's, a lamp post's at each of its glows) shows no flame,
 its glass glowing and flickering with its lamp at the glass ([[An Enclosed Light Hides Its Flame]]); every open flame
 of a module (a candle's, a brazier's three tongues as one, a sconce's, a wall brazier's, a fire pit's, the raised lamp

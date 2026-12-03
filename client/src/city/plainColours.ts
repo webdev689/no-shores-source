@@ -82,6 +82,10 @@ fn colour_of(layer: u32, sampled: vec3f, uv: vec2f, place: vec3f, normal: vec3f)
       let bone = mix(vec3f(0.88, 0.86, 0.78), vec3f(0.8, 0.72, 0.55), aged * 0.6) * (0.94 + 0.08 * grain + 0.06 * mark);
       return bone * ${wears('bone')};
     }
+    case PANE: {
+      // a window's glass, dark and faintly green, each small pane of it a little lighter or darker than the next
+      return vec3f(0.11, 0.14, 0.15) * (1.0 + 0.3 * mark);
+    }
     case WATER: {
       // still water, deep green-blue, its face stirring slowly in light and shade
       let stir = sky_noise(place.xy * 1.6 + vec2f(view.eye.w * 0.25, view.eye.w * 0.17));
