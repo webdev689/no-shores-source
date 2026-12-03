@@ -234,7 +234,7 @@ impl Dungeon {
                 [x + east * THRESHOLD_M, y + south * THRESHOLD_M, self.floor_of(cell) + EYE_M]
             })
             .collect();
-        Measured { interior, middle, floor, eyes, walk: self.walk_of(space, interior, middle) }
+        Measured { interior, middle, floor, eyes, walk: self.floor_walk(space, interior, middle) }
     }
 
     /// The cell inside a doorway's landing on a space's floor.
@@ -248,7 +248,7 @@ impl Dungeon {
     /// The floor's walk across a Descent or a Shaft: from the cell inside its doorway on the floor to the middle, and
     /// from the middle to the floor before its lowest ledge, out from each wall the ledge stands against, as a body
     /// comes at its face. A Chasm's floor has none.
-    fn walk_of(&self, space: &Space, interior: [f64; 4], middle: [f64; 2]) -> Walk {
+    fn floor_walk(&self, space: &Space, interior: [f64; 4], middle: [f64; 2]) -> Walk {
         let (door, lowest) = match space.kind {
             SpaceKind::Chasm => return Vec::new(),
             SpaceKind::Descent => (space.exit, space.ledges.last()),
