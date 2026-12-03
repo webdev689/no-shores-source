@@ -17,13 +17,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
   port or a dev server
 - Draft #114 The gear message carries the pledge once
-- Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
-- #351 Record the owner's weapon stat tiers and their 72 picks
-- #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
-- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
-- #357 Leaving any screen takes the mouse back: no pointer is left on the screen
-- #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
+- #370 Each cannonball load looks like itself, and the sea fight is heard once and from the right place
 
 ## Built
 
@@ -149,6 +144,11 @@ yet played by hand or with other players in a deployed room.
   hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
   bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
   again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
+- **Each load's look and the sea fight's sounds (#370)**, tested offline and never pictured or heard: grapeshot's ring
+  opening, chain shot tumbling and heated shot's glow and trail at a fight's distances on a real GPU, and each load's
+  muzzle, splash and hit; heard by ear, each fight sound once, the far roll of two ships firing together, a boarded
+  deck's fight on foot placed where it happens, the fight heard from the ship in the raised view, and the prologue's
+  sea fight three times as loud in the ships' sounds.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.
