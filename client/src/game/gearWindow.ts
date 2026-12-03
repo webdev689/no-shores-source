@@ -58,6 +58,7 @@ import { shipTab } from './shipPages.ts';
 import type { HullBuild, ShipPanel } from './shipPanel.ts';
 import { stationPage, stationTitle } from './stationView.ts';
 import { decoratePage } from './decor/decoratePage.ts';
+import { homeDoorPage } from './decor/homeDoors.ts';
 import { play } from './uiSounds.ts';
 import { reelHoldsView } from './reels/reelPlayer.ts';
 
@@ -71,7 +72,10 @@ const LAYER = 'gear-layer';
 const isTab = (view: View): view is Tab => (TABS as readonly string[]).includes(view);
 /** The views drawn from the player's gear; the rest need none. */
 const ofGear = (view: View) =>
-  view === 'character' || view === 'inventory' || view === 'ship' || (!isTab(view) && view !== 'decorate');
+  view === 'character' ||
+  view === 'inventory' ||
+  view === 'ship' ||
+  (!isTab(view) && view !== 'decorate' && view !== 'door');
 
 /**
  * The menu, after Destiny's, in the Enhanced Plus kit, drawn by the game: its tabs (Character (I), Inventory (O),
@@ -229,6 +233,7 @@ export function startGearWindow(
     if (shown === 'journal') return journal.page(plain);
     if (shown === 'compendium') return compendium.page(plain, more);
     if (shown === 'decorate') return decoratePage(plain);
+    if (shown === 'door') return homeDoorPage(plain);
     const later = isTab(shown) ? TAB_PRESSES[shown].later : undefined;
     if (later !== undefined) return laterPage(TAB_PRESSES[shown as Tab].label, later);
     if (shown === 'social') return socialPage(plain, link ? (roster ??= new RosterPage({ link, travel })) : null);

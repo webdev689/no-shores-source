@@ -1,7 +1,7 @@
 import type { Change, Placed, Rect } from './decorLaw.ts';
 import { footprintOf, settleBatch } from './decorLaw.ts';
 import { cataloguePiece } from './catalogue.ts';
-import { AUREM_MOST, type Dwelling, ENTRIES, type Entry, HOME_PRICE, saleBack } from './dwellings.ts';
+import { AUREM_MOST, type Dwelling, ENTRIES, type Entry, dwellingIn, homePrice, saleBack } from './dwellings.ts';
 
 /**
  * What a home's or a cabin's host does with each ask of it, judged the same wherever the host runs: on the server
@@ -106,16 +106,11 @@ export function judge(
 ): Judged {
   const mine = kept.owner === asker.account;
   if ('buy' in ask) {
+    const price = homePrice(dwelling);
     if (kind !== 'home' || kept.owner !== null) return { refusal: 'This home is owned already.' };
-    if (asker.purse.aurem < HOME_PRICE) return { refusal: `This home costs ${aurem(HOME_PRICE)}.` };
-    const after = {
-      owner: asker.account,
-      ownerName: asker.name,
-      entry: 'private' as const,
-      paid: HOME_PRICE,
-      pieces: [],
-    };
-    return { settling: { ...NOTHING, pay: HOME_PRICE }, after, done: 'buy' };
+    if (asker.purse.aurem < price) return { refusal: `This home costs ${aurem(price)}.` };
+    const after = { owner: asker.account, ownerName: asker.name, entry: 'private' as const, paid: price, pieces: [] };
+    return { settling: { ...NOTHING, pay: price }, after, done: 'buy' };
   }
   if (!mine) return { refusal: kept.owner === null ? 'No one owns this home.' : 'Only its owner may change it.' };
   if ('sell' in ask) {
@@ -170,28 +165,52 @@ export interface DwellingBlock {
 /** How thick a dwelling's walls stand outside its floor, metres. */
 const WALL_M = 0.4;
 
-/** The walls round a dwelling's floor, its ceiling and what is built in it, which no one walks through. */
+/** The walls round a dwelling's floor and any storey's over it, that storey's floor, and what is built in it, which no
+ *  one walks through. */
 export function wallsOf(dwelling: Dwelling): DwellingBlock[] {
-  const [west, north, east, south] = dwelling.space.floor;
-  const top = dwelling.space.height + 1;
-  const wall = (rect: Rect): DwellingBlock => ({
-    minX: rect[0],
-    minY: rect[1],
-    maxX: rect[2],
-    maxY: rect[3],
+  const { floor, height, upper } = dwelling.space;
+  const block = ([minX, minY, maxX, maxY]: Rect, bottom: number, top: number): DwellingBlock => ({
+    minX,
+    minY,
+    maxX,
+    maxY,
     top,
-    bottom: -1,
+    bottom,
   });
-  return [
-    wall([west - WALL_M, north - WALL_M, east + WALL_M, north]),
-    wall([west - WALL_M, south, east + WALL_M, south + WALL_M]),
-    wall([west - WALL_M, north, west, south]),
-    wall([east, north, east + WALL_M, south]),
-    ...dwelling.solids.map(([minX, minY, maxX, maxY, high]) => ({ minX, minY, maxX, maxY, top: high, bottom: -1 })),
-    // The floor, its top at 0: a room stands one arriving on the highest top under them, so nothing lies over the
-    // floor (the camera keeps under the ceiling by itself, `dwellingCamera`), and its course opens to walk over it.
-    { minX: west, minY: north, maxX: east, maxY: south, top: 0, bottom: -1 },
+  const round = ([west, north, east, south]: Rect, bottom: number, top: number) => [
+    block([west - WALL_M, north - WALL_M, east + WALL_M, north], bottom, top),
+    block([west - WALL_M, south, east + WALL_M, south + WALL_M], bottom, top),
+    block([west - WALL_M, north, west, south], bottom, top),
+    block([east, north, east + WALL_M, south], bottom, top),
   ];
+  // A storey over the ground's: its floor from the ground's ceiling up, open over the stair, its own walls round it.
+  const over = upper
+    ? [
+        ...round(upper.floor, height, upper.level + upper.height + 1),
+        ...openOver(upper.floor, dwelling.well).map((rect) => block(rect, height, upper.level)),
+      ]
+    : [];
+  return [
+    ...round(floor, -1, upper ? upper.level : height + 1),
+    ...over,
+    ...dwelling.solids.map(([minX, minY, maxX, maxY, high]) => ({ minX, minY, maxX, maxY, top: high, bottom: -1 })),
+    // The floor, its top at 0: a room stands one arriving on it, under any storey over it (`Room::make_dwelling`),
+    // and its course opens to walk over it.
+    block(floor, -1, 0),
+  ];
+}
+
+/** A floor's rects round the well open in it, if any: before it, behind it, and either side of it. */
+export function openOver([west, north, east, south]: Rect, well: Rect | undefined): Rect[] {
+  if (!well) return [[west, north, east, south]];
+  const [wellWest, wellNorth, wellEast, wellSouth] = well;
+  const rects: Rect[] = [
+    [west, north, east, wellNorth],
+    [west, wellSouth, east, south],
+    [west, wellNorth, wellWest, wellSouth],
+    [wellEast, wellNorth, east, wellSouth],
+  ];
+  return rects.filter(([rectWest, rectNorth, rectEast, rectSouth]) => rectEast > rectWest && rectSouth > rectNorth);
 }
 
 /** The blocks a dwelling's pieces stand as: each its footprint, from its foot to its top. */
@@ -224,7 +243,7 @@ export function viewOf(
     owned,
     mine: kept.owner === account,
     entry,
-    price: HOME_PRICE,
+    price: homePrice(dwellingIn(kind, key)),
     pieces,
     purse,
   };

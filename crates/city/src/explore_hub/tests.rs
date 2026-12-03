@@ -251,6 +251,47 @@ fn the_pathway_gate_stands_open_and_a_body_walks_through_its_arch_and_on_down_th
 }
 
 #[test]
+fn each_door_swung_shut_would_fill_its_half_of_the_arch_and_stand_in_none_of_its_stone() {
+    use super::gate::{ARCH_M, CROWN_M, GATE_X, GATE_Y};
+    let social = &town().social;
+    let [oak_x, oak_y] = oak();
+    // The opening, four fifths of the arch's width, rises on straight jambs to a half-round head under its crown.
+    let radius = ARCH_M[0] * 0.4;
+    let head = |off_middle: f64| CROWN_M - radius + libm::sqrt((radius * radius - off_middle * off_middle).max(0.0));
+    for side in [-1.0, 1.0] {
+        let hinge = [oak_x + GATE_X - ARCH_M[1] / 2.0, oak_y + GATE_Y + side * radius];
+        // Each of the leaf's boards, as it would stand shut: how far from the opening's middle, and how tall.
+        let boards: Vec<([f64; 2], f64)> = social
+            .solids
+            .iter()
+            .filter(|solid| solid.material == Material::Timber && solid.shape == Shape::Block)
+            .filter(|solid| libm::hypot(solid.at[0] - hinge[0], solid.at[1] - hinge[1]) < radius + 0.2)
+            .map(|solid| {
+                let along = libm::hypot(solid.at[0] - hinge[0], solid.at[1] - hinge[1]);
+                let half = solid.size[1] / 2.0;
+                ([radius - along - half, radius - along + half], solid.at[2] + solid.size[2] - social.level)
+            })
+            .collect();
+        assert!(!boards.is_empty(), "a door hangs in the arch's town mouth");
+        let (mut opening, mut filled, mut in_stone) = (0.0, 0.0, 0.0);
+        for step in 0..320 {
+            let off_middle = (f64::from(step) + 0.5) * radius / 320.0;
+            let top = boards.iter().filter(|(across, _)| (across[0]..across[1]).contains(&off_middle)).map(|b| b.1);
+            let top = top.fold(0.0, f64::max);
+            opening += head(off_middle);
+            filled += top.min(head(off_middle));
+            in_stone += (top - head(off_middle)).max(0.0);
+        }
+        assert!(filled / opening > 0.97, "shut, a door fills {:.0}% of its half of the arch", 100.0 * filled / opening);
+        assert!(
+            in_stone / opening < 0.02,
+            "shut, {:.0}% of a door stands in the arch's stone",
+            100.0 * in_stone / opening
+        );
+    }
+}
+
+#[test]
 fn its_section_holds_the_town_and_its_hollow_and_the_ride_narrow_where_the_banks_fall_away_beside_it_and_no_further() {
     let town = town();
     let section = &town.section;

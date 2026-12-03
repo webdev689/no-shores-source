@@ -8,12 +8,12 @@ import { openGearWindow } from '../gearScreen.ts';
 import { letGo, placingNow, startPlacing, takeNudge } from '../guild/decorPlacing.ts';
 import { decoratedBy } from './decorated.ts';
 import { cataloguePiece, isUnique, reachOf } from './catalogue.ts';
-import { type Asked, type Placed, footprintOf, placedRefusal } from './decorLaw.ts';
+import { type Asked, type Placed, footprintOf, placedRefusal, storeyOf } from './decorLaw.ts';
 import { DecorDraft } from './decorDraft.ts';
 import { hotbar } from './decorHotbar.ts';
 import { HUNG_AT_M, type Holding, mintId, nudgeStep, standAt } from './decorPlace.ts';
 import { type DwellingAsk, type DwellingBlock, type DwellingView, piecesOf, wallsOf } from './dwellingKeep.ts';
-import { dwellingIn } from './dwellings.ts';
+import { type Dwelling, dwellingIn } from './dwellings.ts';
 import { pieceProp, shellProp } from './dwellingLooks.ts';
 import type { NodeInfo } from '../worldData.ts';
 
@@ -54,6 +54,8 @@ const FRESH: Holding = { turn: 0, size: 1, lift: 0, nudge: [0, 0], grid: true };
 
 export class DwellingHere {
   readonly into: DwellingInto;
+  /** Its rooms as they are built: their floors, walls and stair. */
+  readonly dwelling: Dwelling;
   private readonly parts: DwellingParts;
   /** What the host last said of the dwelling; null before it has. */
   view: DwellingView | null = null;
@@ -76,8 +78,8 @@ export class DwellingHere {
   };
 
   constructor(into: DwellingInto, parts: DwellingParts) {
-    [this.into, this.parts] = [into, parts];
-    parts.course(wallsOf(dwellingIn(into.kind)));
+    [this.into, this.parts, this.dwelling] = [into, parts, dwellingIn(into.kind, into.key)];
+    parts.course(wallsOf(this.dwelling));
   }
 
   /** Words the host sent: the dwelling as it stands, its answer to an ask, or a word to the player. */
@@ -105,7 +107,7 @@ export class DwellingHere {
     const first = this.view === null;
     [this.view, this.asking] = [view, false];
     this.draft.standing(view.pieces);
-    this.parts.course([...wallsOf(dwellingIn(this.into.kind)), ...piecesOf(view.pieces)]);
+    this.parts.course([...wallsOf(this.dwelling), ...piecesOf(view.pieces)]);
     // Come in to buy it, it is bought once its host has said no one owns it.
     if (first && this.into.buy && !view.owned && !this.bought) {
       this.bought = true;
@@ -150,16 +152,18 @@ export class DwellingHere {
     startPlacing(this.into.room, piece, { holding: { ...FRESH, lift: hangs ? HUNG_AT_M : 0 }, actions: this.actions });
   }
 
-  /** Holds a placed piece of the draft to move it. */
+  /** Holds a placed piece of the draft to move it, lifted as it is over its storey's floor. */
   pickUp(id: string): void {
     const placed = this.draft.piece(id);
     if (!placed) return;
-    const holding = { turn: placed.turn, size: placed.size, lift: placed.z, nudge: [0, 0] as const, grid: true };
+    const lift = placed.z - storeyOf(this.dwelling.space, placed.z).level;
+    const holding = { turn: placed.turn, size: placed.size, lift, nudge: [0, 0] as const, grid: true };
     startPlacing(this.into.room, placed.piece, { holding, moving: id, actions: this.actions });
   }
 
-  /** Each frame: the held piece's ghost stood before the player standing at `feet` facing `facing`. */
-  frame(feet: readonly [number, number], facing: number): void {
+  /** Each frame: the held piece's ghost stood before the player standing at `feet` facing `facing`, on the floor of
+   *  the storey their feet stand at `z` in. */
+  frame(feet: readonly [number, number], facing: number, z = 0): void {
     const held = placingNow();
     if (!held?.holding || held.site !== this.into.room) {
       [this.ghost, this.refusal] = [null, null];
@@ -174,8 +178,9 @@ export class DwellingHere {
     const piece = cataloguePiece(held.piece);
     const ahead = (piece ? reachOf(piece) * held.holding.size : 0) + HELD_AHEAD_M;
     const aim = [feet[0] + Math.sin(facing) * ahead, feet[1] - Math.cos(facing) * ahead] as const;
-    const space = dwellingIn(this.into.kind).space;
-    const spot = standAt(space, held.piece, aim, held.holding);
+    const { space } = this.dwelling;
+    const storey = storeyOf(space, z);
+    const spot = standAt({ ...space, floor: storey.floor }, held.piece, aim, held.holding, storey.level);
     this.ghost = { ...spot, id: held.moving ?? 'heldheld' };
     const others = this.draft.pieces.length - (held.moving ? 1 : 0);
     this.refusal =
@@ -214,12 +219,14 @@ export class DwellingHere {
     if (copy) this.pickUp(copy.id);
   }
 
-  /** The placed piece of the draft the player faces within reach, if any. */
-  facedPiece(feet: readonly [number, number], facing: number): Placed | null {
+  /** The placed piece of the draft the player faces within reach on the storey their feet stand at `z` in, if any. */
+  facedPiece(feet: readonly [number, number], facing: number, z = 0): Placed | null {
     const ahead = [Math.sin(facing), -Math.cos(facing)];
+    const level = storeyOf(this.dwelling.space, z).level;
     let best: Placed | null = null;
     let bestAway = PIECE_REACH_M;
     for (const placed of this.draft.pieces) {
+      if (storeyOf(this.dwelling.space, placed.z).level !== level) continue;
       const [west, north, east, south] = footprintOf(placed);
       const nearest = [Math.min(east, Math.max(west, feet[0])), Math.min(south, Math.max(north, feet[1]))];
       const [toward, across] = [(nearest[0] ?? 0) - feet[0], (nearest[1] ?? 0) - feet[1]];
@@ -231,8 +238,8 @@ export class DwellingHere {
   }
 
   /** What E does where the player stands: place the held piece; at the door, Leave; facing a piece of their own
-   *  dwelling, move it; anywhere else in their own, open the Decorate page. */
-  use(x: number, y: number, facing = this.facing): Use | null {
+   *  dwelling, move it; anywhere else in their own, open the Decorate page. Their feet stand at `z`. */
+  use(x: number, y: number, facing = this.facing, z = 0): Use | null {
     const held = placingNow();
     if (held?.holding && held.site === this.into.room) {
       const ghost = this.ghost && { at: [this.ghost.x, this.ghost.y] as const };
@@ -240,11 +247,11 @@ export class DwellingHere {
         ? { words: this.refusal, run: () => undefined, idle: true, ...ghost }
         : { words: `Place ${cataloguePiece(held.piece)?.name ?? 'it'}`, run: () => this.place(), ...ghost };
     }
-    const [doorX, doorY] = dwellingIn(this.into.kind).door;
+    const [doorX, doorY] = this.dwelling.door;
     if (Math.hypot(doorX - x, doorY - y) <= LEAVE_REACH_M)
       return { words: 'Leave', run: () => this.parts.leave(), at: [doorX, doorY] };
     if (!this.mine) return null;
-    const faced = this.facedPiece([x, y], facing);
+    const faced = this.facedPiece([x, y], facing, z);
     if (faced)
       return {
         words: `Move ${cataloguePiece(faced.piece)?.name ?? 'it'}`,
@@ -259,15 +266,15 @@ export class DwellingHere {
   facing = 0;
 
   /** What the events' props drawer draws here: the room, the draft's pieces (the one held moved left out), the held
-   *  piece's ghost stood before the player at `feet` facing `facing`. */
-  props(_besides?: readonly EventProp[], feet?: readonly [number, number], facing = this.facing): EventProp[] {
+   *  piece's ghost stood before the player at `feet` facing `facing`, their feet at `z`. */
+  props(_besides?: readonly EventProp[], feet?: readonly [number, number], facing = this.facing, z = 0): EventProp[] {
     this.facing = facing;
-    if (feet) this.frame(feet, facing);
+    if (feet) this.frame(feet, facing, z);
     const held = placingNow();
     const moving = held?.site === this.into.room ? held.moving : undefined;
     const pieces = this.draft.pieces.filter((placed) => placed.id !== moving).map((placed) => pieceProp(placed));
     const ghost = this.ghost ? [pieceProp(this.ghost, this.refusal ? MAY_NOT : MAY)] : [];
-    return [shellProp(this.into.kind), ...pieces, ...ghost];
+    return [shellProp(this.into), ...pieces, ...ghost];
   }
 }
 

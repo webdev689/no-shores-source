@@ -185,6 +185,7 @@ export function propsHere(
   besides: readonly EventProp[] | undefined,
   feet: readonly [number, number],
   facing: number,
+  z = 0,
 ): readonly EventProp[] {
-  return (decoratedIn(foot) ?? foot.outpost)?.props(besides, feet, facing) ?? besides ?? [];
+  return (decoratedIn(foot) ?? foot.outpost)?.props(besides, feet, facing, z) ?? besides ?? [];
 }

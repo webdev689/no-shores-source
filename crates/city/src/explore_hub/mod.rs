@@ -142,6 +142,10 @@ fn moved(
         plant.at[1] += by[1];
     }
     social.areas.iter_mut().for_each(|area| shift(&mut area.at));
+    for home in &mut social.homes {
+        shift(&mut home.door);
+        shift(&mut home.stand);
+    }
     for point in ways.iter_mut().chain(verges.iter_mut()).flat_map(|way| way.points.iter_mut()) {
         point[0] += by[0];
         point[1] += by[1];
@@ -156,5 +160,7 @@ fn moved(
 
 #[cfg(test)]
 mod dressing_tests;
+#[cfg(test)]
+mod homes_tests;
 #[cfg(test)]
 mod tests;

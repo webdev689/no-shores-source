@@ -448,8 +448,8 @@ Overlook's homes are the plank doors under the arcades of the hub's two stone ra
 ranges a side, eighteen in all. They are named by their range, `west` on the West Court's side and `east` on the Forge
 Yard's, and numbered from the sea landward, `west-1` to `east-9`; the plan holds each door's middle, where one stands
 1.2 m before it on the walked floor under the arcade, and the way they face to it, which the page reads to offer it
-and the city crate's test checks stands clear on the ring. Each is bought, entered and decorated as [[Decorating]]
-says.
+and the city crate's test checks stands clear on the ring. Each door is shared, anyone buying a home behind it, and
+each is bought, entered and decorated as [[Decorating]] says.
 
 ## Ruins
 

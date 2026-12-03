@@ -13,7 +13,7 @@ import { ACCOUNTS_TROUBLE, Keeper } from './keeping.ts';
 import { roomOf } from './keepingForTests.ts';
 import { partFrom, partWhenSettled } from './partFrom.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
-import { HOME_PRICE } from '../client/src/game/decor/dwellings.ts';
+import { HOME, homePrice, homeRoom } from '../client/src/game/decor/dwellings.ts';
 import { ASKS } from '../client/src/network/gearMessages.ts';
 import { inputBytes, readFromRoom } from '../client/src/network/messages.ts';
 import { intentOf } from './intentForTests.ts';
@@ -49,11 +49,22 @@ async function people() {
   return { database: made.deps.database, ids, tokens, kept };
 }
 
+/** What an Overlook home costs. */
+const HOME_PRICE = homePrice(HOME);
+/** A home's own id behind the door of the house `key`, as the page mints it: its own for each house here. */
+const homeId = (key: string) =>
+  [...key]
+    .map((letter) => letter.charCodeAt(0).toString(16))
+    .join('')
+    .padEnd(16, '0');
+/** The room of that home. */
+const home = (key: string) => homeRoom(key, homeId(key));
+
 /** A home owned as bought, who it lets in. */
 const owns = (database: Db, key: string, account: string, entry = 'private') =>
   database
-    .prepare('INSERT INTO homes (key, account_id, entry, paid, bought_at) VALUES (?1, ?2, ?3, ?4, 1)')
-    .bind(key, account, entry, HOME_PRICE)
+    .prepare('INSERT INTO homes (id, key, account_id, entry, paid, bought_at) VALUES (?1, ?2, ?3, ?4, ?5, 1)')
+    .bind(homeId(key), key, account, entry, HOME_PRICE)
     .run();
 
 /** A dwelling's room opened with its keeper and its host, the words each player is sent kept, players signing in
@@ -143,7 +154,7 @@ const chair = { id: 'chair001', piece: 'chair', x: 2, y: 3, z: 0, turn: 0, size:
 
 test('a home is bought once at its door, its price settled on the buyer and kept with her, and none buys a second', async () => {
   const { database, ids, tokens, kept } = await people();
-  const { room, host, join, last, view } = await opened('home-west-2', kept);
+  const { room, host, join, last, view } = await opened(home('west-2'), kept);
   const ada = await join(tokens['Ada'] ?? '', 20_000);
   const ben = await join(tokens['Ben'] ?? '', 20_000);
   assert.equal((view(ada) as { owned: boolean }).owned, false, 'no one owns it yet');
@@ -151,28 +162,33 @@ test('a home is bought once at its door, its price settled on the buyer and kept
   assert.deepEqual(last(ada), { done: 'buy' });
   assert.equal(aurem(room, ada), 20_000 - HOME_PRICE);
   assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 20_000 - HOME_PRICE, 'paid in the same batch');
-  assert.equal((await homeOf(database, 'west-2'))?.account, ids['Ada']);
+  assert.equal((await homeOf(database, homeId('west-2')))?.account, ids['Ada']);
   assert.deepEqual([(view(ben) as { owner: string }).owner, (view(ben) as { mine: boolean }).mine], ['Ada', false]);
   await host.heard(ben, JSON.stringify({ buy: true }));
   assert.deepEqual(last(ben), { said: 'This home is owned already.' });
   assert.equal(aurem(room, ben), 20_000, 'a refusal takes nothing');
-  const elsewhere = await opened('home-east-1', kept);
+  const beside = await opened(homeRoom('west-2', 'b'.repeat(16)), kept);
+  const his = await beside.join(tokens['Ben'] ?? '', 20_000);
+  await beside.host.heard(his, JSON.stringify({ buy: true }));
+  assert.deepEqual(beside.last(his), { done: 'buy' }, 'his own home behind the same door');
+  assert.deepEqual([(await homeOf(database, 'b'.repeat(16)))?.key, aurem(beside.room, his)], ['west-2', 8_000]);
+  const elsewhere = await opened(home('east-1'), kept);
   const again = await elsewhere.join(tokens['Ada'] ?? '', 20_000);
   await elsewhere.host.heard(again, JSON.stringify({ buy: true }));
   assert.deepEqual(elsewhere.last(again), { said: 'You own a home already.' });
   assert.equal(aurem(elsewhere.room, again), 20_000, 'given back whole');
-  assert.equal(await homeOf(database, 'east-1'), null);
-  const third = await opened('home-east-2', kept);
+  assert.equal(await homeOf(database, homeId('east-1')), null);
+  const third = await opened(home('east-2'), kept);
   const poor = await third.join(tokens['Cy'] ?? '', 100);
   await third.host.heard(poor, JSON.stringify({ buy: true }));
   assert.deepEqual(third.last(poor), { said: 'This home costs 12,000 Aurem.' });
-  assert.equal(await homeOf(database, 'east-2'), null);
+  assert.equal(await homeOf(database, homeId('east-2')), null);
 });
 
 test("the owner's batch is settled and kept whole, a refused one changes nothing, and none but the owner decorates", async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-4', ids['Ada'] ?? '', 'open');
-  const { room, host, join, last } = await opened('home-west-4', kept);
+  const { room, host, join, last } = await opened(home('west-4'), kept);
   const ada = await join(tokens['Ada'] ?? '', 1_000, { bed: 1, chair: 1 }, ['lightning-rod-lamp']);
   const bed = { id: 'ownedbed', piece: 'bed', x: 5, y: 4, z: 0, turn: 90, size: 1 };
   const lamp = (id: string, x: number) => ({ id, piece: 'lightning-rod-lamp', x, y: 2, z: 0, turn: 0, size: 1 });
@@ -180,7 +196,7 @@ test("the owner's batch is settled and kept whole, a refused one changes nothing
   assert.deepEqual(last(ada), { done: 'decor' });
   assert.equal(aurem(room, ada), 1_000, 'nothing paid at placement');
   assert.deepEqual(room.dwellingPurse(ada)?.furniture, {}, 'the chair and the bed taken from what she holds');
-  assert.deepEqual(await keptIds(database, 'home-west-4'), ['chair001', 'ownedbed']);
+  assert.deepEqual(await keptIds(database, home('west-4')), ['chair001', 'ownedbed']);
   await host.heard(ada, JSON.stringify({ decor: [{ put: chair }] }));
   assert.deepEqual(last(ada), { done: 'decor' }, 'one moved takes nothing more');
   await host.heard(ada, JSON.stringify({ decor: [{ put: lamp('lampone1', 2) }, { put: lamp('lamptwo2', 6) }] }));
@@ -191,7 +207,7 @@ test("the owner's batch is settled and kept whole, a refused one changes nothing
   const blocking = { ...chair, id: 'blocking', x: 4, y: 0.5 };
   await host.heard(ada, JSON.stringify({ decor: [{ drop: 'chair001' }, { put: blocking }] }));
   assert.deepEqual(last(ada), { said: 'Keep the way clear.' });
-  assert.equal((await keptIds(database, 'home-west-4')).length, 4, 'nothing kept changed');
+  assert.equal((await keptIds(database, home('west-4'))).length, 4, 'nothing kept changed');
   const all = ['chair001', 'ownedbed', 'lampone1', 'lamptwo2'];
   await host.heard(ada, JSON.stringify({ decor: all.map((id) => ({ drop: id })) }));
   assert.deepEqual(last(ada), { done: 'decor' });
@@ -208,24 +224,24 @@ test("the owner's batch is settled and kept whole, a refused one changes nothing
 test('a home sells back for 85% only bare and never past the most Aurem held, its refund and its row kept as one', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-3', ids['Ada'] ?? '', 'open');
-  const { room, host, join, last } = await opened('home-east-3', kept);
-  const rich = await join(tokens['Ada'] ?? '', 45_000);
+  const { room, host, join, last } = await opened(home('east-3'), kept);
+  const rich = await join(tokens['Ada'] ?? '', 95_000);
   await host.heard(rich, JSON.stringify({ sell: true }));
   assert.deepEqual(last(rich), { said: 'That would be more Aurem than you may hold.' });
-  assert.equal((await homeOf(database, 'east-3'))?.entry, 'open', 'still hers, let in as she set it');
-  assert.equal(aurem(room, rich), 45_000);
+  assert.equal((await homeOf(database, homeId('east-3')))?.entry, 'open', 'still hers, let in as she set it');
+  assert.equal(aurem(room, rich), 95_000);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
   await host.heard(ada, JSON.stringify({ sell: true }));
   assert.deepEqual(last(ada), { done: 'sell' });
   assert.equal(aurem(room, ada), 1_000 + 10_200);
   assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000 + 10_200);
-  assert.equal(await homeOf(database, 'east-3'), null);
+  assert.equal(await homeOf(database, homeId('east-3')), null);
 });
 
 test('a second tab that takes the character on while a sale is kept takes it as saved: no Aurem minted', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-5', ids['Ada'] ?? '');
-  const { room, host, keeper, asked, join } = await opened('home-east-5', kept);
+  const { room, host, keeper, asked, join } = await opened(home('east-5'), kept);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
   assert.ok(await keeper.saveNow(ada), 'saved holding 1,000');
   let second = -1;
@@ -244,7 +260,7 @@ test('a second tab that takes the character on while a sale is kept takes it as 
     );
   };
   await host.heard(ada, JSON.stringify({ sell: true }));
-  assert.equal((await homeOf(database, 'east-5'))?.account, ids['Ada'], 'still hers: the sale was not kept');
+  assert.equal((await homeOf(database, homeId('east-5')))?.account, ids['Ada'], 'still hers: the sale was not kept');
   assert.equal(aurem(room, second), 1_000, 'the second tab holds what was saved, not the refund');
   assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000);
 });
@@ -252,27 +268,27 @@ test('a second tab that takes the character on while a sale is kept takes it as 
 test('accounts that never answer a change send its asker away unsaved, the change kept whole or not at all', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-6', ids['Ada'] ?? '');
-  const { host, keeper, asked, sent, join } = await opened('home-west-6', kept);
+  const { host, keeper, asked, sent, join } = await opened(home('west-6'), kept);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
   assert.ok(await keeper.saveNow(ada), 'saved holding 1,000');
   asked.failing = true;
   await host.heard(ada, JSON.stringify({ sell: true }));
   assert.deepEqual(sent, [[ada, ACCOUNTS_TROUBLE]], 'sent away, to come back as kept');
-  assert.equal((await homeOf(database, 'west-6'))?.account, ids['Ada'], 'neither the home lost');
+  assert.equal((await homeOf(database, homeId('west-6')))?.account, ids['Ada'], 'neither the home lost');
   assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000, 'nor the refund saved');
 });
 
 test('a change whose call failed but whose batch lands after the room first looked is found kept, never undone', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-8', ids['Ada'] ?? '');
-  const { room, host, keeper, asked, sent, join, last } = await opened('home-west-8', kept);
+  const { room, host, keeper, asked, sent, join, last } = await opened(home('west-8'), kept);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
   assert.ok(await keeper.saveNow(ada));
   asked.late = true;
   await host.heard(ada, JSON.stringify({ sell: true }));
   assert.deepEqual(last(ada), { done: 'sell' }, 'a first look that misses it refuses nothing');
   assert.deepEqual(sent, []);
-  assert.equal(await homeOf(database, 'west-8'), null, 'the batch landed');
+  assert.equal(await homeOf(database, homeId('west-8')), null, 'the batch landed');
   assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 11_200, 'with its refund, once');
   assert.equal(aurem(room, ada), 11_200, 'and the room holds what was saved');
 });
@@ -300,13 +316,13 @@ test('a take-down whose answer was lost is found kept by its id: its piece given
 test('a buy the accounts refuse gives its price back whole, though Aurem came in while it was asked', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-2', ids['Ada'] ?? '');
-  const { room, host, asked, sent, join, last } = await opened('home-east-1', kept);
-  const ada = await join(tokens['Ada'] ?? '', 49_000);
+  const { room, host, asked, sent, join, last } = await opened(home('east-1'), kept);
+  const ada = await join(tokens['Ada'] ?? '', 99_000);
   // Items dismantled while the buy is asked: 1,200 Aurem in.
   asked.before = async () => assert.equal(room.dwellingSettle(ada, { pay: 0, back: 1_200, takes: {}, gives: {} }), 0);
   await host.heard(ada, JSON.stringify({ buy: true }));
   assert.deepEqual(last(ada), { said: 'You own a home already.' });
-  assert.equal(aurem(room, ada), 50_000, 'the price given back, what came in held up to the most as any gain');
+  assert.equal(aurem(room, ada), 100_000, 'the price given back, what came in held up to the most as any gain');
   assert.deepEqual(sent, [], 'and she plays on');
 });
 
@@ -331,16 +347,16 @@ test('a batch the accounts refuse gives back the piece it took, and its unique p
 test('a refused sale whose refund was spent meanwhile sends its seller away unsaved: no Aurem minted', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-7', ids['Ada'] ?? '');
-  const { room, host, keeper, asked, sent, join } = await opened('home-east-7', kept);
+  const { room, host, keeper, asked, sent, join } = await opened(home('east-7'), kept);
   const ada = await join(tokens['Ada'] ?? '', 1_000);
   assert.ok(await keeper.saveNow(ada), 'saved holding 1,000');
   asked.before = async () => {
     // Another change kept first, so the accounts refuse the sale; its refund spent meanwhile.
-    await database.prepare("INSERT INTO dwellings (space, txn) VALUES ('home-east-7', 'another')").run();
+    await database.prepare(`INSERT INTO dwellings (space, txn) VALUES ('${home('east-7')}', 'another')`).run();
     assert.equal(room.dwellingSettle(ada, { pay: 11_000, back: 0, takes: {}, gives: {} }), 0);
   };
   await host.heard(ada, JSON.stringify({ sell: true }));
-  assert.equal((await homeOf(database, 'east-7'))?.account, ids['Ada'], 'still hers');
+  assert.equal((await homeOf(database, homeId('east-7')))?.account, ids['Ada'], 'still hers');
   assert.deepEqual(sent, [[ada, ACCOUNTS_TROUBLE]], 'sent away, to come back as kept');
   assert.equal(await savedAurem(database, ids['Ada'] ?? ''), 1_000);
 });
@@ -348,7 +364,7 @@ test('a refused sale whose refund was spent meanwhile sends its seller away unsa
 test('a tab closed while its buy is asked saves its character only once the refusal gave the price back', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-2', ids['Ada'] ?? '');
-  const { room, host, keeper, asked, join } = await opened('home-east-2', kept);
+  const { room, host, keeper, asked, join } = await opened(home('east-2'), kept);
   const ada = await join(tokens['Ada'] ?? '', 20_000);
   let leaving: Promise<void> | null = null;
   const leaves = { leave: (player: number) => (leaving = keeper.leave(player)) };
@@ -365,11 +381,11 @@ test('a tab closed while its buy is asked saves its character only once the refu
 test('a change kept though its answer was lost is read again before the door next lets anyone in', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'west-3', ids['Ada'] ?? '', 'open');
-  const { host, asked, join, view } = await opened('home-west-3', kept);
+  const { host, asked, join, view } = await opened(home('west-3'), kept);
   const ada = await join(tokens['Ada'] ?? '', 0);
   [asked.lostAnswer, asked.blind] = [true, true];
   await host.heard(ada, JSON.stringify({ entry: 'private' }));
-  assert.equal((await homeOf(database, 'west-3'))?.entry, 'private', 'the batch landed');
+  assert.equal((await homeOf(database, homeId('west-3')))?.entry, 'private', 'the batch landed');
   [asked.lostAnswer, asked.blind] = [false, false];
   assert.equal(await host.gate(ids['Cy'] ?? ''), 'Only its owner comes in here.', 'shut as kept');
   const again = await join(tokens['Ada'] ?? '', 0);
@@ -381,7 +397,7 @@ test("a dwelling's room sends away one whose gate the accounts never answer, and
   const sent: [number, string | undefined][] = [];
   const room = roomOf();
   room.held.set(1, '{"starting":true}');
-  const keeper = new Keeper(kept, room, 'home-west-7', (player, why) => void sent.push([player, why]));
+  const keeper = new Keeper(kept, room, home('west-7'), (player, why) => void sent.push([player, why]));
   keeper.behindGate(() => Promise.reject(new Error('accounts down')));
   assert.equal(
     await keeper.signIn(
@@ -409,18 +425,18 @@ test("a dwelling's room sends away one whose gate the accounts never answer, and
 test("a home's door lets in its owner, and others as its owner lets them: their company, their guild, or anyone", async () => {
   const { database, ids, tokens, kept } = await people();
   const [ada = '', ben = '', newcomer = ''] = [ids['Ada'], ids['Ben'], ids['Cy']];
-  const unowned = await opened('home-west-9', kept);
+  const unowned = await opened(home('west-9'), kept);
   assert.equal(await unowned.host.gate(newcomer), '', 'anyone comes into a home for sale');
   await owns(database, 'west-9', ada);
-  const { host } = await opened('home-west-9', kept);
+  const { host } = await opened(home('west-9'), kept);
   assert.equal(await host.gate(ada), '');
   assert.equal(await host.gate(ben), 'Only its owner comes in here.');
   await database.prepare("UPDATE homes SET entry = 'company'").run();
-  const company = await opened('home-west-9', kept);
+  const company = await opened(home('west-9'), kept);
   assert.equal(await company.host.gate(ben), '', 'Ben is in her company');
   assert.equal(await company.host.gate(newcomer), "Only its owner's company comes in here.");
   await database.prepare("UPDATE homes SET entry = 'open'").run();
-  assert.equal(await (await opened('home-west-9', kept)).host.gate(newcomer), '');
+  assert.equal(await (await opened(home('west-9'), kept)).host.gate(newcomer), '');
   const cabin = await opened(`cabin-${ada.replaceAll('-', '')}`, kept);
   assert.equal(accountOfKey(ada.replaceAll('-', '')), ada, "a cabin's owner from its name");
   assert.equal(await cabin.host.gate(ada), '');
@@ -435,7 +451,7 @@ test("a home's door lets in its owner, and others as its owner lets them: their 
 
 test('a home is no Test Ground: a grant asked there changes nothing, and a newcomer joins as a starting character', async () => {
   const { kept, tokens } = await people();
-  const { room, join } = await opened('home-west-3', kept);
+  const { room, join } = await opened(home('west-3'), kept);
   const ada = await join(tokens['Ada'] ?? '', 300);
   const grant = inputBytes(1, {
     intent: intentOf({ forward: 0 }),

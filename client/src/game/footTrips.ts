@@ -59,7 +59,7 @@ export interface Trips {
   tell?(words: string): void;
   /** What E does at a home's door in a social space, and inside a home or a cabin (`decor/dwellingTrips.ts`). */
   homeUse?(node: NodeInfo, x: number, y: number): Use | null;
-  dwellingUse?(x: number, y: number): Use | null;
+  dwellingUse?(x: number, y: number, z?: number): Use | null;
   /** Out of the home or the cabin the player stands in, and into the player's own ship's cabin, by their account. */
   leaveDwelling?(): void;
   enterCabin?(account: string): void;
@@ -298,7 +298,7 @@ export function tripAt(
       return { words: `Enter ${THROAT_NAME}`, run: () => trips.throat?.(), at: [wallX, wallY] };
     return out ? { words: 'Leave', run: () => trips.leave(), at: [out.x, out.y] } : null;
   }
-  if (here.patrol.dwelling) return trips.dwellingUse?.(x, y) ?? null;
+  if (here.patrol.dwelling) return trips.dwellingUse?.(x, y, here.feet ?? 0) ?? null;
   if (here.patrol.homes) return trips.homeUse?.(here.patrol, x, y) ?? null;
   const props = trips.props();
   if ((here.patrol.kind !== 'patrol' && here.patrol.kind !== 'dungeon') || !props) return null;

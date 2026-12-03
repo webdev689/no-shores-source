@@ -83,7 +83,7 @@ export interface Characters {
   /** What a home's or a cabin's room asks (`homes.ts`): who owns a home, a dwelling as kept, and a change to one kept
    *  in one batch with its asker's save: kept, refused (the dwelling or the home is no longer as the change needs,
    *  and nothing is saved), or lost (another holds the character now). */
-  home(key: string): Promise<Home | null>;
+  home(id: string): Promise<Home | null>;
   dwelling(space: string): ReturnType<typeof dwellingKept>;
   settleDwelling(change: DwellingChange): Promise<'kept' | 'refused' | 'lost'>;
 }
@@ -137,7 +137,7 @@ export function characters(
     takeStores: (account, room, stuff, amount, rid) => takeStores(database, account, room, stuff, amount, now(), rid),
     soundHorn: (account, room, rid) => soundHorn(database, account, room, now(), rid),
     outpost: (room) => outpostFor(database, room),
-    home: (key) => homeOf(database, key),
+    home: (id) => homeOf(database, id),
     dwelling: (space) => dwellingKept(database, space),
     /** Keeps a dwelling's change, its asker's character and the account's vault in one batch: all of it, or none. */
     async settleDwelling(change) {

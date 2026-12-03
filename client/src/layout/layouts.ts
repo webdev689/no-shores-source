@@ -1,7 +1,7 @@
 // A landmass's node layouts as the layout crate serialises them (the land worker hands them over as JSON), and what
 // the game reads off them: each node's section and spawns, and which layouts stand near a point.
 import type { CityPlant, Pad, Solid, Square, Way } from '../city/plan.ts';
-import type { Post, StationInfo, Ways } from '../city/townsfolk.ts';
+import type { HomeDoor, Post, StationInfo, Ways } from '../city/townsfolk.ts';
 import type { Grain } from '../city/walkGrain.ts';
 import { breakablesOf } from './smashing.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';
@@ -78,6 +78,8 @@ export interface LaidHub {
   readonly grains: readonly Grain[];
   readonly verges: readonly Way[];
   readonly forest: Point;
+  /** Its houses' doors, each a home bought behind it; none where it has no house to buy. */
+  readonly homes?: readonly HomeDoor[];
 }
 
 /** A node's layout. */
@@ -194,14 +196,15 @@ interface Placed {
   readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
   /** A patrol's breakables, as its room lays them. */
   readonly breakables?: readonly LaidBreakable[];
-  /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, and its plaza; and its
-   *  ride's end into its forest. */
+  /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, its plaza, its houses'
+   *  doors, and its ride's end into its forest. */
   readonly stations?: readonly StationInfo[];
   readonly ways?: Ways;
   readonly posts?: readonly Post[];
   readonly visitorSpots?: readonly Point[];
   readonly plazaBounds?: readonly [number, number, number, number];
   readonly forest?: Point;
+  readonly homes?: readonly HomeDoor[];
 }
 
 /** The drawn nodes with each laid node's section, spawns and places in place of the ring it was drawn with, its
@@ -238,6 +241,7 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
           visitorSpots: [],
           plazaBounds: laid.hub.bounds,
           forest: laid.hub.forest,
+          ...(laid.hub.homes ? { homes: laid.hub.homes } : {}),
         }
       : {};
     return {

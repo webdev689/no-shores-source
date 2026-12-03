@@ -169,7 +169,11 @@ test("a candle piece placed in a home burns the game's fire indoors in the home'
     const placed = { piece: 'votive-rack', x: 2, y: 3, z: 0, turn: 0, size: 1 };
     // As the game draws a home each frame: the room's props set, then drawn by the run's drawers, which draw them.
     const frame = () => {
-      props.set([shellProp('home'), pieceProp(placed), pieceProp({ ...placed, x: 4 }, [0.2, 0.9, 0.3])]);
+      props.set([
+        shellProp({ kind: 'home', key: 'west-1' }),
+        pieceProp(placed),
+        pieceProp({ ...placed, x: 4 }, [0.2, 0.9, 0.3]),
+      ]);
       drawers.drawRun(shown, size, 1, fight, props);
       const last = handed.at(-1) ?? [];
       for (const drawer of last)

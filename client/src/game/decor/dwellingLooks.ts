@@ -16,8 +16,9 @@ import type { EventProp } from '../../city/eventProps.ts';
 import { type Coded, type CodedBox, boxesModule, codeModule } from '../codedModules.ts';
 import { DRAWN_MATERIALS, type Material, STRIDE } from '../eventPropsPack.ts';
 import { CATALOGUE, cataloguePiece } from './catalogue.ts';
-import type { Placed } from './decorLaw.ts';
-import { CABIN, HOME } from './dwellings.ts';
+import type { Placed, Rect } from './decorLaw.ts';
+import { CABIN, type Dwelling, HOME, HOME_KEYS, dwellingIn } from './dwellings.ts';
+import { openOver } from './dwellingKeep.ts';
 import { UNIQUE_LAMPS, UNIQUE_LOOKS, uniqueModel } from './uniqueLooks.ts';
 
 /** The shells' modules, and the name a forged piece is drawn by. */
@@ -91,16 +92,121 @@ export function homeShell(): CodedBox[] {
       box([x - 0.85, south - 0.2, 3.5], [x + 0.85, south - 0.02, 3.74], 'trim'),
     );
   }
-  // A lantern hung from the middle beam: its chain, its cap, its glass and its flame.
-  const [lampX, lampY, lampZ] = HOME_LAMP;
+  // A lantern hung from the middle beam.
+  boxes.push(...hungLantern(HOME_LAMP, high - 0.3));
+  return boxes;
+}
+
+/** A lantern burning at `flame`, hung on a chain from `from` over it: its chain, its cap, its glass and its flame. */
+function hungLantern([x, y, z]: Point3, from: number): CodedBox[] {
+  return [
+    box([x - 0.015, y - 0.015, z + 0.3], [x + 0.015, y + 0.015, from], 'iron'),
+    box([x - 0.16, y - 0.16, z + 0.22], [x + 0.16, y + 0.16, z + 0.3], 'iron'),
+    ...lanternPosts([x, y, z], 0.12, 0.2),
+    box([x - 0.05, y - 0.05, z - 0.08], [x + 0.05, y + 0.05, z + 0.08], 'glow'),
+    box([x - 0.14, y - 0.14, z - 0.26], [x + 0.14, y + 0.14, z - 0.2], 'iron'),
+  ];
+}
+
+/** How far apart a house's joists stand, and a window's width, height and sill over its storey's foot on its ground
+ *  storey and on its upper, as the town's windows are (`houses.rs`), metres. */
+const JOIST_EVERY_M = 1.6;
+const GROUND_WINDOW_M: Point3 = [1, 1.2, 0.85];
+const UPPER_WINDOW_M: Point3 = [0.9, 1.05, 0.7];
+
+/** An Underbough house's rooms, in their own frame: its ground storey's floor from (0, 0), its plank door on its
+ *  north wall, plastered walls with oak at their corners and joists across its ceiling; a two-storey house's upper
+ *  floor over them, open over the stair up its back wall and jettied out as the house is outside; windows in its
+ *  front, and at the back where no stair climbs it; and a lantern hung in each storey. */
+export function villaShell(dwelling: Dwelling): CodedBox[] {
+  const { space, solids, well } = dwelling;
+  const { floor, height, upper } = space;
+  const top = upper ? upper.level + upper.height : height;
+  const roofed = upper?.floor ?? floor;
+  const boxes = [
+    box([floor[0], floor[1], -0.1], [floor[2], floor[3], 0], 'timber', ['bottom']),
+    box([roofed[0], roofed[1], top], [roofed[2], roofed[3], top + 0.2], 'plaster', ['top']),
+    ...storeyWalls(floor, 0, height),
+    ...joists(floor, height, well),
+    ...villaDoor(dwelling.door[0]),
+    ...solids.map(([west, north, east, south, high]) => box([west, north, 0], [east, south, high], 'timber')),
+  ];
+  const [, , wide, deep] = floor;
+  const front = [1.3, wide - 1.3].filter((x) => Math.abs(x - dwelling.door[0]) >= 1.4);
+  boxes.push(...front.flatMap((x) => villaWindow(x, floor[1], 1, 0, GROUND_WINDOW_M)), ...villaLanterns(dwelling));
+  if (!upper)
+    return [...boxes, ...[wide / 3, (wide * 2) / 3].flatMap((x) => villaWindow(x, deep, -1, 0, GROUND_WINDOW_M))];
   boxes.push(
-    box([lampX - 0.015, lampY - 0.015, lampZ + 0.3], [lampX + 0.015, lampY + 0.015, high - 0.3], 'iron'),
-    box([lampX - 0.16, lampY - 0.16, lampZ + 0.22], [lampX + 0.16, lampY + 0.16, lampZ + 0.3], 'iron'),
-    ...lanternPosts([lampX, lampY, lampZ], 0.12, 0.2),
-    box([lampX - 0.05, lampY - 0.05, lampZ - 0.08], [lampX + 0.05, lampY + 0.05, lampZ + 0.08], 'glow'),
-    box([lampX - 0.14, lampY - 0.14, lampZ - 0.26], [lampX + 0.14, lampY + 0.14, lampZ - 0.2], 'iron'),
+    ...openOver(upper.floor, well).map(([west, north, east, south]) =>
+      box([west, north, height], [east, south, upper.level], 'timber'),
+    ),
+    ...storeyWalls(upper.floor, height, top),
+    ...joists(upper.floor, top, undefined),
+    ...[wide / 4, (wide * 3) / 4].flatMap((x) => villaWindow(x, upper.floor[1], 1, upper.level, UPPER_WINDOW_M)),
+    ...villaWindow(wide / 2, upper.floor[3], -1, upper.level, UPPER_WINDOW_M),
   );
   return boxes;
+}
+
+/** A storey's plastered walls round `floor` from `foot` to `head`, an oak post in each corner. */
+function storeyWalls([west, north, east, south]: Rect, foot: number, head: number): CodedBox[] {
+  const posts = [west, east - 0.16].flatMap((x) =>
+    [north, south - 0.16].map((y) => box([x, y, foot], [x + 0.16, y + 0.16, head], 'timber')),
+  );
+  return [
+    box([west - 0.3, north - 0.3, foot], [east + 0.3, north, head], 'plaster'),
+    box([west - 0.3, south, foot], [east + 0.3, south + 0.3, head], 'plaster'),
+    box([west - 0.3, north, foot], [west, south, head], 'plaster'),
+    box([east, north, foot], [east + 0.3, south, head], 'plaster'),
+    ...posts,
+  ];
+}
+
+/** The joists across a storey's ceiling at `head`, run back from its front, each stopping short of a `well` over it. */
+function joists([west, north, east, south]: Rect, head: number, well: Rect | undefined): CodedBox[] {
+  const placed: CodedBox[] = [];
+  for (let x = west + JOIST_EVERY_M / 2; x < east; x += JOIST_EVERY_M) {
+    const end = well && x + 0.08 > well[0] && x - 0.08 < well[2] ? well[1] : south;
+    placed.push(box([x - 0.08, north, head - 0.2], [x + 0.08, end, head], 'timber'));
+  }
+  return placed;
+}
+
+/** The plank door shut in its frame on the north wall at `x`, as the town's (`houses.rs` `DOOR_M`): two iron straps
+ *  and its ring. */
+function villaDoor(x: number): CodedBox[] {
+  const planks = [1, 2].map((plank) => {
+    const seam = x - 0.525 + plank * 0.35;
+    return box([seam - 0.01, 0.1, 0.02], [seam + 0.01, 0.11, 2.05], 'black');
+  });
+  return [
+    box([x - 0.525, 0.04, 0], [x + 0.525, 0.1, 2.1], 'timber'),
+    box([x - 0.65, 0, 0], [x - 0.525, 0.16, 2.1], 'trim'),
+    box([x + 0.525, 0, 0], [x + 0.65, 0.16, 2.1], 'trim'),
+    box([x - 0.7, 0, 2.1], [x + 0.7, 0.18, 2.3], 'trim'),
+    box([x - 0.48, 0.1, 0.35], [x + 0.48, 0.12, 0.45], 'iron'),
+    box([x - 0.48, 0.1, 1.6], [x + 0.48, 0.12, 1.7], 'iron'),
+    box([x + 0.3, 0.1, 0.95], [x + 0.38, 0.16, 1.05], 'iron'),
+    ...planks,
+  ];
+}
+
+/** A window in the wall whose face is at `face` (y), the room `inward` of it (1 south of it, -1 north), of `size` over
+ *  a storey whose foot is at `foot`: its dark light, its mullion, its sill and its lintel. */
+function villaWindow(x: number, face: number, inward: 1 | -1, foot: number, size: Point3): CodedBox[] {
+  const [wide, high, sill] = size;
+  const out = (near: number, far: number): [number, number] =>
+    inward > 0 ? [face + near, face + far] : [face - far, face - near];
+  const [lightFrom, lightTo] = out(0, 0.04);
+  const [frameFrom, frameTo] = out(0.04, 0.07);
+  const [sillFrom, sillTo] = out(0, 0.16);
+  const [low, head] = [foot + sill, foot + sill + high];
+  return [
+    box([x - wide / 2, lightFrom, low], [x + wide / 2, lightTo, head], 'black'),
+    box([x - 0.03, frameFrom, low], [x + 0.03, frameTo, head], 'timber'),
+    box([x - wide / 2 - 0.1, sillFrom, low - 0.08], [x + wide / 2 + 0.1, sillTo, low], 'trim'),
+    box([x - wide / 2 - 0.08, frameFrom, head], [x + wide / 2 + 0.08, frameTo + 0.05, head + 0.12], 'timber'),
+  ];
 }
 
 /** A lantern's iron frame round its `flame`: a post at each corner of its half width `half`, rising `high`
@@ -133,9 +239,21 @@ const CABIN_LAMPS: readonly Point3[] = [
   [1, 2.85, 1.9],
 ];
 
-/** The lamps a dwelling's own room burns, in the world's frame of its room. */
-export const dwellingLamps = (kind: 'home' | 'cabin'): readonly Point3[] =>
-  kind === 'home' ? [HOME_LAMP] : CABIN_LAMPS;
+/** Where an Underbough house's lanterns burn: one in each storey, over its middle, before any stair along its back,
+ *  hung under its joists. */
+function villaLamps({ space: { floor, height, upper }, well }: Dwelling): Point3[] {
+  const before = (north: number, south: number) => Math.min((north + south) / 2, (well?.[1] ?? south) - 1);
+  const ground: Point3 = [floor[2] / 2, before(floor[1], floor[3]), height - 0.6];
+  if (!upper) return [ground];
+  return [ground, [floor[2] / 2, before(upper.floor[1], upper.floor[3]), upper.level + upper.height - 0.6]];
+}
+
+/** The lanterns an Underbough house burns, each hung from its storey's ceiling. */
+const villaLanterns = (dwelling: Dwelling): CodedBox[] =>
+  villaLamps(dwelling).flatMap((flame) => hungLantern(flame, flame[2] + 0.6));
+
+/** The module a house of the town's (`villa-N`) is drawn by. */
+const villaShellName = (key: string): string => `dwelling-${key}`;
 
 /** A forged piece's model as a module: its foot's middle at its origin, its front toward +y, in the kit's timber, its
  *  bedding in linen. */
@@ -175,7 +293,11 @@ export function forgedModule(model: ForgedModel, measure: PropMeasure): Coded {
 /** Makes the home's shell and every forged piece of the catalogue modules the props drawer draws, the forged ones
  *  from the forged models' table. */
 export function codeDwellings(table: PropTable): void {
-  codeModule(HOME_SHELL, () => boxesModule(homeShell()), dwellingLamps('home'));
+  codeModule(HOME_SHELL, () => boxesModule(homeShell()), [HOME_LAMP]);
+  for (const key of [...HOME_KEYS].filter((each) => each.startsWith('villa-'))) {
+    const dwelling = dwellingIn('home', key);
+    codeModule(villaShellName(key), () => boxesModule(villaShell(dwelling)), villaLamps(dwelling));
+  }
   for (const piece of CATALOGUE) {
     const { forged } = piece;
     const measure = forged === undefined ? undefined : table[forged];
@@ -220,9 +342,9 @@ export function pieceProp(placed: Pick<Placed, 'piece' | 'x' | 'y' | 'z' | 'turn
   };
 }
 
-/** A dwelling's own room as the props drawer draws it. */
-export const shellProp = (kind: 'home' | 'cabin'): EventProp => ({
-  module: kind === 'home' ? HOME_SHELL : CABIN_SHELL,
+/** A dwelling's own rooms as the props drawer draws them: the cabin, a house of Underbough's, or Overlook's home. */
+export const shellProp = ({ kind, key }: { readonly kind: 'home' | 'cabin'; readonly key: string }): EventProp => ({
+  module: kind === 'cabin' ? CABIN_SHELL : key.startsWith('villa-') ? villaShellName(key) : HOME_SHELL,
   at: [0, 0, 0],
   turn: 0,
   scale: 1,
@@ -261,5 +383,5 @@ export function cabinModule(mesh: ShipMesh): Coded {
 
 /** Makes the cabin's room the module the props drawer draws, from its published mesh. */
 export function codeCabin(mesh: ShipMesh): void {
-  codeModule(CABIN_SHELL, () => cabinModule(mesh), dwellingLamps('cabin'));
+  codeModule(CABIN_SHELL, () => cabinModule(mesh), CABIN_LAMPS);
 }

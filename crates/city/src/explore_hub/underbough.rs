@@ -9,6 +9,7 @@
 use super::gate::{GATE_X, GATE_Y};
 use super::houses::{House, house, share_of};
 use super::{ExploreHub, moved, polar, ring_bounds, spliced, west_of, with_arm, yards};
+use crate::hub::homes::{HomeDoor, STAND_BEFORE_M};
 use crate::hub::plants::{Growth, Plant, plants};
 use crate::hub::{Laid, stand_at};
 use crate::landmarks::turn_toward;
@@ -144,7 +145,7 @@ pub(crate) const TREES: [[f64; 3]; 31] = [
     [121.0, 18.5, 1.5],
     [128.0, 4.6, 1.4],
     [136.0, 18.8, 1.3],
-    [138.5, 5.0, 1.5],
+    [137.5, 4.0, 1.5],
     [65.0, -68.9, 1.3],
     [76.5, -60.1, 1.5],
     [72.9, -77.1, 1.4],
@@ -208,7 +209,7 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
         plants: grown,
         areas: AREAS.iter().map(|&(name, x, y)| NamedPlace { name: name.to_owned(), at: [x, y] }).collect(),
         grains: laid.grains,
-        homes: Vec::new(),
+        homes: home_doors(&houses),
     };
     let (mut floors, mut rides) = (FLOORS.to_vec(), vec![RIDE]);
     moved(&mut social, (&mut floors, &mut rides), (&mut ways, &mut verges), origin);
@@ -271,10 +272,36 @@ pub(crate) fn houses() -> Vec<House> {
 }
 
 /// The Hall, the Bough and the Post House, in `houses()`'s order: after the lanes' and the square's.
+const NAMED: [&str; 3] = ["hall", "inn", "post"];
+fn named_from() -> usize {
+    LANES.iter().map(|lane| lane.3.len()).sum::<usize>() + ROUND_SQUARE.len()
+}
+
 pub(crate) fn named_house(houses: &[House], name: &str) -> House {
-    let lanes: usize = LANES.iter().map(|lane| lane.3.len()).sum();
-    let at = lanes + ROUND_SQUARE.len() + ["hall", "inn", "post"].iter().position(|own| *own == name).unwrap_or(0);
-    houses[at]
+    houses[named_from() + NAMED.iter().position(|own| *own == name).unwrap_or(0)]
+}
+
+/// The houses a player may buy, in `houses()`'s order: every one but the Hall, the Bough and the Post House.
+pub(crate) fn for_sale(houses: &[House]) -> Vec<House> {
+    let named = named_from()..named_from() + NAMED.len();
+    houses.iter().enumerate().filter(|(nth, _)| !named.contains(nth)).map(|(_, house)| *house).collect()
+}
+
+/// Each house for sale by its door, as Overlook's homes are (`hub::homes`), numbered `villa-1` on: the middle of its
+/// door's foot on its front, where one stands before it, and the way they face to it.
+fn home_doors(houses: &[House]) -> Vec<HomeDoor> {
+    let doors = for_sale(houses).into_iter().zip(1..).map(|(house, number)| {
+        let door = house.point(house.door, house.deep / 2.0);
+        let long = libm::hypot(house.facing[0], house.facing[1]);
+        let out = [house.facing[0] / long, house.facing[1] / long];
+        HomeDoor {
+            key: format!("villa-{number}"),
+            door,
+            stand: [door[0] + out[0] * STAND_BEFORE_M, door[1] + out[1] * STAND_BEFORE_M],
+            facing: libm::atan2(-out[0], out[1]),
+        }
+    });
+    doors.collect()
 }
 
 /// A lane's flagstones from `from` to `to`, `wide` across, each with its grain running along it, in pieces short
