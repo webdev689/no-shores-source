@@ -1,5 +1,5 @@
 ---
-id: 486
+id: 489
 title: "A scratch worktree of main built into the repo's own target/ overwrote the branch's test binaries and build-script outputs: same crate, same artifact names"
 status: open
 type: internal
