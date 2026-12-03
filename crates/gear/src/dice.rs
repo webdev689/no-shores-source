@@ -70,6 +70,9 @@ pub enum Purpose {
     AthericQuest = 3_500,
     /// Whether a player's Craft crits: Crescendo's blow (the foe's number added) or Full Draw's arrow.
     Craft = 3_600,
+    /// A life skill's gather: the material drawn, its yield and the chance of one more, and whether Aurem is found
+    /// and how much (the question added).
+    Gather = 3_700,
 }
 
 /// One player's dice for one tick of one room.

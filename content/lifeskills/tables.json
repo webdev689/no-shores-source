@@ -1,0 +1,67 @@
+{
+  "islands": {
+    "continent-1": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 30 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-2": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 30, "sunstone": 10, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-3": {
+      "forestry": { "timber": 60, "heartwood_resin": 30, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-4": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 30, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-5": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 30, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-6": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 30 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-7": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 30 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    },
+    "continent-8": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 30 }
+    },
+    "continent-9": {
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 30, "brineglass": 10 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    }
+  },
+  "regions": {
+    "beacon-shore": {
+      "island": "continent-1",
+      "forestry": { "timber": 60, "heartwood_resin": 10, "windthistle": 10 },
+      "quarrying": { "iron": 60, "cairn_iron": 10, "sunstone": 10, "rimecrystal": 10, "brineglass": 30 },
+      "gathering": { "canvas": 60, "goldgrass_seed": 10, "mistbloom": 10 },
+      "fishing": { "bog_pearl": 10 }
+    }
+  }
+}

@@ -406,6 +406,7 @@ fn standing() -> (Room, PlayerId, u64) {
     character.arts.levels = vec![3, 1, 5];
     character.arts.xp = vec![700, 0, 0];
     character.arts.owned = Some(vec![0b101, 0, 0b11_1111]);
+    character.skills = [10, 4_000, 99_990, 100_000];
     character.keep_cosmetic("ember_plate");
     character.cosmetics.barding = "ember_plate".to_owned();
     character.add_shapes(9);
@@ -429,6 +430,7 @@ fn where_a_player_stands_with_factions_arts_cosmetics_and_shape_crosses_whole() 
     assert_eq!(gear.art_levels().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![3, 1, 5]));
     assert_eq!(gear.art_xp().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![700, 0, 0]));
     assert_eq!(gear.art_owned().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![0b101, 0, 0b11_1111]));
+    assert_eq!(gear.skill_xp().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![10, 4_000, 99_990, 100_000]));
     let barding = gear::cosmetics::number_of("ember_plate").expect("a barding");
     assert_eq!((gear.dye(), gear.barding()), (gear::cosmetics::number_of("own_colours").expect("the start"), barding));
     assert!(gear.cosmetics().is_some_and(|kept| kept.iter().any(|number| number == barding)));

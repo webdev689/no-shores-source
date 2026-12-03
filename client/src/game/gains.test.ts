@@ -135,12 +135,20 @@ test('a chest opened shows its tier in four pips, the XP it gave and the reputat
   const before = state({
     xp: 1_000n,
     drops: [chest],
-    standing: { pledge: 2, reputation: [0, 400, 0], packages: [], artLevels: [], artXp: [], artOwned: [] },
+    standing: { pledge: 2, reputation: [0, 400, 0], packages: [], artLevels: [], artXp: [], artOwned: [], skillXp: [] },
   });
   const after = state({
     xp: 4_200n,
     drops: [],
-    standing: { pledge: 2, reputation: [0, 3_600, 0], packages: [], artLevels: [], artXp: [], artOwned: [] },
+    standing: {
+      pledge: 2,
+      reputation: [0, 3_600, 0],
+      packages: [],
+      artLevels: [],
+      artXp: [],
+      artOwned: [],
+      skillXp: [],
+    },
   });
   const shown = gainsOf(before, after).map((gain) => [gain.name, gain.count, gain.pips ?? null]);
   assert.deepEqual(shown, [
@@ -173,6 +181,7 @@ test('XP, reputation and an Art’s progress are short lines; a level, a fragmen
       artLevels: [1, 1, 1],
       artXp: [5, 0, 0],
       artOwned: [0, 0, 0],
+      skillXp: [0, 0, 0, 0],
     },
     ship: { xp: 50n, stocks: [1, 1, 1, 1], fleet: [], dresses: [] } as unknown as GearState['ship'],
   });
@@ -185,6 +194,7 @@ test('XP, reputation and an Art’s progress are short lines; a level, a fragmen
       artLevels: [1, 2, 1],
       artXp: [45, 0, 0],
       artOwned: [0, 0, 1],
+      skillXp: [0, 0, 0, 0],
     },
     ship: { xp: 80n, stocks: [3, 1, 1, 1], fleet: [], dresses: [] } as unknown as GearState['ship'],
   });

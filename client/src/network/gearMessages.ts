@@ -377,10 +377,10 @@ export interface GearBounty {
 
 export type { ActivityRecord } from './activityRecord.ts';
 
-/** Where a player stands with the factions and their Arts: the faction pledged (0 none); for each faction in
- *  content/gear/factions.json's order, the reputation earned and the packages it holds; for each Art in
+/** Where a player stands with the factions, their Arts and their life skills: the faction pledged (0 none); for each
+ *  faction in content/gear/factions.json's order, the reputation earned and the packages it holds; for each Art in
  *  content/arts/arts.json's order, its level (1 to 5), its XP toward the next and the fragments it owns, one bit each
- *  by place. */
+ *  by place; and each life skill's XP in all, Forestry, Quarrying, Gathering then Fishing (`game/skills.ts`). */
 export interface GearStanding {
   readonly pledge: number;
   readonly reputation: readonly number[];
@@ -388,6 +388,7 @@ export interface GearStanding {
   readonly artLevels: readonly number[];
   readonly artXp: readonly number[];
   readonly artOwned: readonly number[];
+  readonly skillXp: readonly number[];
 }
 
 /** No node chosen in a column, and no resource. */
@@ -486,6 +487,7 @@ export function gearOf(gear: Gear): GearState {
       artLevels: Array.from(gear.artLevelsArray() ?? []),
       artXp: Array.from(gear.artXpArray() ?? []),
       artOwned: Array.from(gear.artOwnedArray() ?? []),
+      skillXp: Array.from(gear.skillXpArray() ?? []),
     },
     cosmetics: Array.from(gear.cosmeticsArray() ?? []),
     worn: { dye: gear.dye(), coat: gear.coat(), barding: gear.barding() },

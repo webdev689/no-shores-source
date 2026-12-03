@@ -35,6 +35,7 @@ export const standing = (fields: Partial<GearStanding>): GearStanding => ({
   artLevels: [1, 1, 1],
   artXp: [0, 0, 0],
   artOwned: [0, 0, 0],
+  skillXp: [0, 0, 0, 0],
   ...fields,
 });
 

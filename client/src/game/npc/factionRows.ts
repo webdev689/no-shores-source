@@ -39,7 +39,15 @@ export function factionOf(id: number) {
 }
 
 /** A standing for a player the room has said nothing of yet: pledged to none, every Art at level 1. */
-const NO_STANDING: GearStanding = { pledge: 0, reputation: [], packages: [], artLevels: [], artXp: [], artOwned: [] };
+const NO_STANDING: GearStanding = {
+  pledge: 0,
+  reputation: [],
+  packages: [],
+  artLevels: [],
+  artXp: [],
+  artOwned: [],
+  skillXp: [],
+};
 
 /** The player's rank with a faction and the meter to the next: every rank is the same span of reputation. */
 export function reputationOf(id: number, standing: GearStanding = NO_STANDING) {
