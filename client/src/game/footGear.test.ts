@@ -6,7 +6,6 @@ import { MARK_FLOATS } from '../combat/marks.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { QuestState } from '../network/questMessages.ts';
 import {
-  GATHER_S,
   GATHER_STIR_M,
   LORE_REACH_M,
   NODE_REACH_M,
@@ -19,6 +18,8 @@ import {
   useAt,
 } from './footGear.ts';
 import { markedHere } from './overheadMarks.ts';
+import { PATCH } from './isleNature.ts';
+import { leastSeconds } from './skills/skillAct.ts';
 import { LORE_PICTURE } from './compendium/loreArt.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { OPEN_AT } from './gearScreen.ts';
@@ -35,22 +36,17 @@ const lying = {
   standing: { skillXp: [0, 1440, 0, 0] },
 } as unknown as GearState;
 
-test('E at a counter opens its tab, and near a node asks the room to work it, said done once held through', () => {
+test('E at a counter opens its tab, and near a node begins its act there', () => {
   const asked: GearAsk[] = [];
   const ask = (each: GearAsk) => asked.push(each);
   assert.match(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, lying, ask)?.words ?? '', /^The Weaponsmith/);
   const gather = useAt(10 + NODE_REACH_M - 0.1, 0, { stations: [WEAPONSMITH] }, lying, ask);
   assert.equal(gather?.words, 'Mine · Quarrying 12', 'its act, its skill and the level in it');
-  assert.equal(gather?.hold?.index, 3, 'held there, it gathers that node');
-  assert.equal(gather?.hold?.seconds, GATHER_S[1], "a quarrying's least time");
-  assert.equal(capOn(gather), 'Hold', "on a phone its cap says the finger's hold");
-  assert.equal(capOn(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, lying, ask)), 'Tap', 'a counter is tapped');
+  assert.equal(gather?.gather?.index, 3, 'its act begins at that node (footAct.ts)');
+  assert.equal(gather?.hold, undefined, 'never a hold: the act is played');
+  assert.equal(capOn(gather), 'Tap', 'on a phone a tap begins it');
   gather?.run();
-  gather?.hold?.done?.();
-  assert.deepEqual(asked, [
-    { kind: ASKS.gather, node: 3 },
-    { kind: ASKS.gatherDone, node: 3, slot: 0 },
-  ]);
+  assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }], 'run alone, it asks the room');
   assert.equal(
     useAt(10 + NODE_REACH_M + 0.1, 0, { stations: [WEAPONSMITH] }, lying, ask),
     null,
@@ -63,7 +59,7 @@ test('E at a counter opens its tab, and near a node asks the room to work it, sa
   );
 });
 
-test('each node is offered by its act, held its least time, and a fishing is only asked', () => {
+test('each node is offered by its act, a fishing too, which the room says comes later', () => {
   const asked: GearAsk[] = [];
   const near = 10 + NODE_REACH_M - 0.1;
   const offered = (skill: number) => {
@@ -73,19 +69,17 @@ test('each node is offered by its act, held its least time, and a fishing is onl
   const words = [0, 1, 2, 3].map((skill) => offered(skill)?.words);
   assert.deepEqual(words, ['Fell · Forestry 0', 'Mine · Quarrying 0', 'Reap · Gathering 0', 'Fish · Fishing 0']);
   assert.deepEqual(
-    [0, 1, 2].map((skill) => offered(skill)?.hold?.seconds),
-    [...GATHER_S],
+    [0, 1, 2, 3].map((skill) => offered(skill)?.gather?.skill),
+    [0, 1, 2, 3],
   );
-  const fishing = offered(3);
-  assert.equal(fishing?.hold, undefined, 'no hold: the room says fishing comes later');
-  fishing?.run();
+  offered(3)?.run();
   assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }]);
 });
 
 test('a node is not offered while the room says a full stock refuses it', () => {
   const near = 10 + NODE_REACH_M - 0.1;
   const ask = () => undefined;
-  assert.equal(useAt(near, 0, {}, { ...lying, full: [] } as GearState, ask)?.hold?.index, 3);
+  assert.equal(useAt(near, 0, {}, { ...lying, full: [] } as GearState, ask)?.gather?.index, 3);
   assert.equal(useAt(near, 0, {}, { ...lying, full: [3] } as GearState, ask), null, 'full');
 });
 
@@ -129,10 +123,9 @@ test("the page's reach and hold are the room's", async () => {
   const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
   const room = JSON.parse(written) as Record<'nodeReach' | 'gatherStirM', number> & { gatherTicks: number[] };
   assert.equal(room.nodeReach, NODE_REACH_M);
-  assert.deepEqual(
-    room.gatherTicks.map((ticks) => ticks / 60),
-    [...GATHER_S],
-    'a felling, a quarrying and a reaping',
+  const least = [leastSeconds('forestry', 0), leastSeconds('quarrying', 0), leastSeconds('gathering', PATCH.plants)];
+  room.gatherTicks.forEach((ticks, skill) =>
+    assert.ok(Math.abs(ticks / 60 - (least[skill] ?? 0)) < 1e-9, "a felling, a quarrying and a patch's reaping, least"),
   );
   assert.equal(room.gatherStirM, GATHER_STIR_M);
 });

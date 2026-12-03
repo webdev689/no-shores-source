@@ -122,13 +122,16 @@ The sea room holds its islands (`sea_islands.rs`):
   straight into the player's ship materials, a module carried as any item. The wrecks spent for them are told them in
   their gear's `scavenged`, so the page offers them no more.
 - **Resource nodes.** Each island carries the resource of the island whose waters it lies in ([[Gear]],
-  [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]): two to four nodes inland, a third to three
-  fifths of the way from its middle to its coast on gentle shores, 20 m apart and 15 m from every other place, laid on a
-  draw of their own and kept clear by the dressing. Its room stands them all at once; each is gathered by holding E as a
-  patrol's is, by a player landed there, once by each character a day: it stays spent for them, landing again or in
-  another room of the island, until the day turns at 09:00 UTC (the day's record, `gather_on`,
-  [[The Audit's Leftovers Are Fixed as Claude Suggested]]). They are drawn as the forge's picture of the resource
-  alone, with no place built round them.
+  [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]): its nodes are pieces of its own dressing, two
+  or three of its trees, one or two of its rocks and one or two of its shrubs, drawn from its seed, each standing at its
+  piece's edge with open ground beside it, 12 m apart (`isle::nodes`); the plan the page reads lists them in the room's
+  order (`nodes`). Its room stands them all at once; each is worked by its life skill's act, begun by E ([[Game]],
+  "E"), by a player landed there, once by each character a day: it stays spent for them, landing again or in another
+  room of the island, until the day turns at 09:00 UTC (the day's record, `gather_on`,
+  [[The Audit's Leftovers Are Fixed as Claude Suggested]]). Each is drawn as the piece it is: a tree as its plant, a
+  rock as its module, a shrub as a patch of five of its kind's plants laid round its place by the node's number
+  (`isleNature.ts`). A spent one stands for that player alone felled to its stump, cracked through, or reaped, until
+  the day turns; everyone else sees it whole.
 - **The door** stands where the dungeon of its style is entered: E there gives the dungeons' trip its room,
   `sea-dungeon-<continent>-<style>-<the island's seed folded to 32 bits, 8 hex digits>` and the island's room's tier
   (`--elite`, `--abyss`, none at Normal), and the door's place in the world and the bearing its front faces

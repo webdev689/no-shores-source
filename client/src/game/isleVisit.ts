@@ -52,7 +52,10 @@ export async function ashoreOn(
     hear = received;
     return link;
   };
-  const place = { boxes, facing: held.plan.facing, uses: isleUses(held, enter, gear, { continent, seas }), gear };
+  const uses = isleUses(held, enter, gear, { continent, seas });
+  // The island as the islands draw it, whose trees, rocks and shrubs its nodes are worked as.
+  const isle = { id: held.seen.id, at: held.seen.at, climate: held.climate, plan: held.plan, heights: held.own };
+  const place = { boxes, facing: held.plan.facing, uses, gear, isle };
   try {
     return await Foot.onDeck(context, node, Array.from(held.heights), open, place);
   } catch (error) {

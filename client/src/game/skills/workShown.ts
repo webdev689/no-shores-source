@@ -1,0 +1,269 @@
+// How the work answers in the world, each frame, from the act's `work` and the nodes the room says are spent. A tree
+// leans as it shudders and turns about its root as it falls (the plants' own drawing, `WorkedPlant`); where it strikes
+// it breaks into logs, leafy clumps, branches and dust, and its stump stands, cut where it was chopped. A rock cracks
+// (the islands' own drawing, `CrackedRock`); a patch's plants go under. The cut, the pieces and each blow's chips are
+// the fight's marks; the beats are heard at the blow. A node the room says is spent stands worked out until it stands
+// again for the player, at the day's turn.
+import { PUFF, WOOD_DUST } from '../../combat/breakDust.ts';
+import { type Ramp, layRuns, quadOut } from '../../combat/markSprites.ts';
+import { markStreak } from '../../combat/marks.ts';
+import type { HeardSound } from '../../combat/worldSounds.ts';
+import type { CrackedRock } from '../../islands/isleCrack.ts';
+import type { WorkedPlant } from '../../nature/natureView.ts';
+import { seeded } from '../../seeded.ts';
+import type { Vec3 } from './contact.ts';
+import { type Piece, pieceAt, shedChips } from './flight.ts';
+import type { NodeLook } from './nodeShapes.ts';
+import { PLANT_SUNK_M } from './reapAct.ts';
+import { ACT_SOUNDS, type ActStep, type SkillAct } from './skillAct.ts';
+import { CUT_GROWS, FALL, breakApart, fallAngle, logTaken } from './treeFall.ts';
+import { crackSeed } from '../../veinCrack.ts';
+
+type Colour = readonly [number, number, number];
+type Way = readonly [number, number];
+
+/** How high a stump stands where its felling was not seen, metres. */
+export const SPENT_STUMP_M = 0.5;
+/** The cut: how far round the trunk it reaches either side (a share of the trunk's half-width) and how far up and down
+ *  (metres), opened and at its deepest; its wood fresh and deep. */
+const CUT = { across: [0.35, 0.8], half: [0.06, 0.14], fresh: [0.86, 0.72, 0.5], deep: [0.42, 0.3, 0.18] } as const;
+/** The pieces' looks: a log's share of the trunk's width, a branch's length and half-width, a clump's and a puff's
+ *  width (metres), a chip's length and half-width, and their colours. */
+const LOOK = { log: 0.8, branch: [0.9, 0.035], clump: 0.9, dust: [0.5, 1.2], chip: [0.08, 0.02] } as const;
+const BARK: Colour = [0.33, 0.24, 0.16];
+const TWIG: Colour = [0.26, 0.19, 0.12];
+const CHIP_OF: Readonly<Record<string, Colour>> = {
+  forestry: [0.84, 0.7, 0.48],
+  quarrying: [0.55, 0.53, 0.5],
+  gathering: [0.42, 0.5, 0.26],
+};
+const LEAVES: Colour = [0.3, 0.42, 0.2];
+
+/** A tree felled: its look, the way it falls, when it strikes the ground (the frames' clock), its cut, and whether
+ *  it has broken apart. */
+interface Felled {
+  readonly look: NodeLook;
+  readonly way: Way;
+  readonly lands: number;
+  readonly cut: Cut | null;
+  broken: boolean;
+}
+interface Cut {
+  readonly at: Vec3;
+  readonly height: number;
+  readonly bearing: number;
+  readonly depth: number;
+}
+/** A piece flying or lying: thrown when (the frames' clock), its colour, how long (a log), and which way it lies. */
+interface Flying {
+  readonly piece: Piece;
+  readonly from: number;
+  readonly colour: Colour;
+  readonly length: number;
+  readonly thick: number;
+  readonly way: Way;
+}
+
+/** A frame of the work: the frames' clock, the act and its node, its frame, the nodes spent and those standing for the
+ *  player, the eye and the feet. */
+export interface WorkFrame {
+  readonly now: number;
+  readonly act: SkillAct | null;
+  readonly look: NodeLook | null;
+  readonly step: ActStep | null;
+  readonly spent: readonly NodeLook[];
+  readonly standing: ReadonlySet<number>;
+  readonly eye: Vec3;
+  readonly feet: Vec3;
+}
+
+/** What is drawn of the work this frame: the plants worked, the rocks cracked, the marks and the sounds. */
+export interface WorkDrawn {
+  readonly worked: WorkedPlant[];
+  readonly cracked: CrackedRock[];
+  readonly marks: number[];
+  readonly heard: HeardSound[];
+}
+
+const UPRIGHT: Way = [0, -1];
+const plantAt = (foot: Vec3, rest: Partial<WorkedPlant>): WorkedPlant => ({
+  at: [foot[0], foot[1]],
+  way: UPRIGHT,
+  lean: 0,
+  stump: null,
+  sunk: 0,
+  ...rest,
+});
+
+export class WorkScene {
+  private readonly felled = new Map<number, Felled>();
+  private flying: Flying[] = [];
+  private lastCut: Cut | null = null;
+  private readonly random = seeded(0x6c1f);
+
+  frame(frame: WorkFrame): WorkDrawn {
+    const drawn: WorkDrawn = { worked: [], cracked: [], marks: [], heard: [] };
+    const { now, act, look, step } = frame;
+    // A tree the room stands again (it refused the felling, or the day turned) stands whole, but the one just felled.
+    for (const index of this.felled.keys())
+      if (frame.standing.has(index) && index !== look?.index) this.felled.delete(index);
+    if (act && look && step) this.blow(act, look, step, frame, drawn);
+    if (act && look) this.working(act, look, now, drawn);
+    for (const felled of this.felled.values()) this.fallen(felled, now, drawn);
+    const shown = new Set([...this.felled.keys(), ...(act && look ? [look.index] : [])]);
+    for (const spent of frame.spent) if (!shown.has(spent.index)) workedOut(spent, drawn);
+    this.flying = this.flying.filter((each) => layPiece(each, now, frame, drawn.marks));
+    return drawn;
+  }
+
+  /** A frame's blow: its beats heard where it landed (the work's middle for a swing at the air), its chips thrown. */
+  private blow(act: SkillAct, look: NodeLook, step: ActStep, frame: WorkFrame, drawn: WorkDrawn): void {
+    const where = step.struck?.at ?? act.middle;
+    for (const beat of step.beats) {
+      const cue = ACT_SOUNDS[act.skill][beat];
+      if (cue) drawn.heard.push({ cue, at: where });
+    }
+    const struck = step.struck;
+    if (!struck) return;
+    const colour = CHIP_OF[look.skill] ?? LEAVES;
+    for (const piece of shedChips(struck.at, frame.eye, struck.chips, struck.floor, this.random))
+      this.flying.push({ piece, from: frame.now, colour, length: LOOK.chip[0], thick: LOOK.chip[1], way: UPRIGHT });
+  }
+
+  /** The act's work as it stands now. */
+  private working(act: SkillAct, look: NodeLook, now: number, drawn: WorkDrawn): void {
+    const work = act.work;
+    const shape = look.shape;
+    if (work.kind === 'rock' && shape?.kind === 'rock' && look.face) {
+      const { middle, radius } = shape;
+      drawn.cracked.push({ middle, radius, face: look.face, share: work.crack, seed: work.seed });
+    }
+    if (work.kind === 'patch' && shape?.kind === 'patch')
+      for (const plant of work.down) {
+        const foot = shape.plants[plant];
+        if (foot) drawn.worked.push(plantAt(foot, { sunk: (look.heights[plant] ?? 0) + PLANT_SUNK_M }));
+      }
+    if (work.kind !== 'tree' || shape?.kind !== 'tree') return;
+    if (work.felled && !this.felled.has(look.index)) {
+      const lands = now - work.felled.since + FALL.seconds;
+      this.felled.set(look.index, { look, way: work.felled.way, lands, cut: this.lastCut, broken: false });
+    }
+    if (work.felled) return;
+    this.lastCut = work.cut;
+    const lean = work.shudder ? Math.atan(work.shudder.lean) : 0;
+    drawn.worked.push(plantAt(shape.foot, { way: work.shudder?.way ?? UPRIGHT, lean }));
+    if (work.cut) layCut(drawn.marks, work.cut, shape.radius, 1);
+  }
+
+  /** A felled tree: turning about its root until it strikes, then broken apart and its stump standing. */
+  private fallen(felled: Felled, now: number, drawn: WorkDrawn): void {
+    const { look, way, lands, cut } = felled;
+    const shape = look.shape;
+    if (shape?.kind !== 'tree') return;
+    const since = now - (lands - FALL.seconds);
+    if (since < FALL.seconds) {
+      drawn.worked.push(plantAt(shape.foot, { way, lean: fallAngle(since) }));
+      return;
+    }
+    if (!felled.broken) {
+      felled.broken = true;
+      const pieces = breakApart(shape.foot, way, shape.height, seeded(look.index * 7919 + 1));
+      const logs = pieces.filter((piece) => piece.kind === 'log').length || 1;
+      const length = (shape.height * 0.62) / logs;
+      for (const piece of pieces) this.flying.push(flyingOf(piece, lands, look, way, length, shape.radius));
+    }
+    drawn.worked.push(plantAt(shape.foot, { stump: cut?.height ?? SPENT_STUMP_M }));
+    if (cut) layCut(drawn.marks, cut, shape.radius, CUT_GROWS.tall, CUT_GROWS.wide);
+  }
+}
+
+/** A point `point` from a worked plant's foot, leaned `lean` radians about the foot away along `way` and sunk `sunk`
+ *  metres: as the plants' shader draws it (natureShader.ts `worked_point`). */
+export function leanedPoint(point: Vec3, way: Way, lean: number, sunk = 0): Vec3 {
+  const along = point[0] * way[0] + point[1] * way[1];
+  const leaned = along * Math.cos(lean) + point[2] * Math.sin(lean) - along;
+  const up = point[2] * Math.cos(lean) - along * Math.sin(lean);
+  return [point[0] + way[0] * leaned, point[1] + way[1] * leaned, up - sunk];
+}
+
+/** A spent node as it stands until the day turns: a stump, a rock cracked through, a patch reaped. */
+function workedOut(look: NodeLook, drawn: WorkDrawn): void {
+  const shape = look.shape;
+  if (shape?.kind === 'tree') drawn.worked.push(plantAt(shape.foot, { stump: SPENT_STUMP_M }));
+  if (shape?.kind === 'rock' && look.face)
+    drawn.cracked.push({ ...shape, face: look.face, share: 1, seed: crackSeed(`${look.index}`) });
+  if (shape?.kind === 'patch')
+    shape.plants.forEach((foot, plant) =>
+      drawn.worked.push(plantAt(foot, { sunk: (look.heights[plant] ?? 0) + PLANT_SUNK_M })),
+    );
+}
+
+/** A piece of a felled tree as it flies: a log the trunk's bark, a clump its leaves, a branch, dust or a splinter. */
+function flyingOf(piece: Piece, from: number, look: NodeLook, way: Way, length: number, radius: number): Flying {
+  const across: Way = [-way[1], way[0]];
+  if (piece.kind === 'log') return { piece, from, colour: BARK, length, thick: radius * LOOK.log, way };
+  if (piece.kind === 'branch')
+    return { piece, from, colour: TWIG, length: LOOK.branch[0], thick: LOOK.branch[1], way: across };
+  if (piece.kind === 'leaves') return { piece, from, colour: look.leaves ?? LEAVES, length: 0, thick: 0, way };
+  const chip = CHIP_OF.forestry ?? BARK;
+  return { piece, from, colour: chip, length: LOOK.chip[0], thick: LOOK.chip[1], way: across };
+}
+
+/** The cut on the bark at `cut`, as deep as it is cut, grown `tall` and `wide` once the tree is down. */
+function layCut(out: number[], cut: Cut, radius: number, tall: number, wide = 1): void {
+  const depth = Math.min(1, Math.max(0, cut.depth));
+  const half = (CUT.half[0] + (CUT.half[1] - CUT.half[0]) * depth) * tall;
+  const reach = radius * (CUT.across[0] + (CUT.across[1] - CUT.across[0]) * depth) * wide;
+  const mix = (channel: 0 | 1 | 2) => CUT.fresh[channel] + (CUT.deep[channel] - CUT.fresh[channel]) * depth;
+  const across: Vec3 = [Math.cos(cut.bearing), Math.sin(cut.bearing), 0];
+  quadOut(out, cut.at, across, [0, 0, 1], [-reach, reach, half, -half], [mix(0), mix(1), mix(2)]);
+}
+
+/** Lays a piece where it is now into `out`; false once it is gone, or a log the feet took. */
+function layPiece(each: Flying, now: number, frame: WorkFrame, out: number[]): boolean {
+  const place = pieceAt(each.piece, now - each.from);
+  if (!place) return false;
+  const { at, sunk } = place;
+  const kind = each.piece.kind;
+  if (kind === 'log' && sunk === 0 && now - each.from > each.piece.lands && logTaken(at, frame.feet)) return false;
+  if (kind === 'leaves' || kind === 'dust') {
+    const width = kind === 'dust' ? LOOK.dust[0] + (LOOK.dust[1] - LOOK.dust[0]) * sunk : LOOK.clump;
+    const fade = kind === 'dust' ? 0.7 * (1 - sunk) : 1;
+    const cell = width / PUFF.width;
+    const [toX, toY] = [at[0] - frame.eye[0], at[1] - frame.eye[1]];
+    const apart = Math.hypot(toX, toY) || 1;
+    const lowered: Vec3 = [at[0], at[1], at[2] + width / 2 - (kind === 'dust' ? 0 : sunk * width)];
+    const ramp = kind === 'dust' ? WOOD_DUST : rampFrom(each.colour);
+    layRuns(
+      out,
+      PUFF,
+      ramp,
+      1 - sunk * 0.5,
+      lowered,
+      [(-toY / apart) * cell, (toX / apart) * cell, 0],
+      [0, 0, cell],
+      fade,
+    );
+    return true;
+  }
+  const head: Vec3 = [
+    at[0] + (each.way[0] * each.length) / 2,
+    at[1] + (each.way[1] * each.length) / 2,
+    at[2] + each.thick - sunk * each.thick * 2,
+  ];
+  markStreak(out, head, [each.way[0], each.way[1], kind === 'chip' ? 0.6 : 0], each.length, each.thick, [
+    ...each.colour,
+    1,
+  ]);
+  return true;
+}
+
+/** A four-stop ramp about one colour, its shade to its light. */
+function rampFrom([red, green, blue]: Colour): Ramp {
+  const stop = (share: number): Colour => [
+    Math.min(1, red * share),
+    Math.min(1, green * share),
+    Math.min(1, blue * share),
+  ];
+  return [stop(0.55), stop(0.8), stop(1), stop(1.2)];
+}

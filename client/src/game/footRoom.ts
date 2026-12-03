@@ -6,6 +6,7 @@ import type { Fighting } from '../combat/fighting.ts';
 import { lostWords } from '../combat/hudPlace.ts';
 import { type RoomLink, RoomConnection, type Snapshot } from '../network/roomConnection.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
+import type { Dress } from '../player/dressing.ts';
 import { cardStand, type Placed, viewOf } from '../player/figures.ts';
 import { OtherPlayers, type Others } from '../player/others.ts';
 import { PlacedLoop } from '../player/playerMoves.ts';
@@ -13,6 +14,7 @@ import { type CombatRules, startCombatRules } from '../rules/combatRules.ts';
 import { type FoeType, rosterOf } from '../rules/roster.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { heardBreaks, joinedRoom } from './patrolBreaksHeard.ts';
+import { type SkillShown, type Working, skillMove } from './skillMoves.ts';
 
 /** Other players' figures loop a move at this many frames a second where their screen gave no frame. */
 export const OTHERS_FPS = 6;
@@ -27,6 +29,21 @@ let otherIds = 100;
 export function nextOtherId(): number {
   otherIds += 1;
   return otherIds - 1;
+}
+
+/** The life skills another player's snapshot may say they work, by its number; a fishing's line is the rod's own
+ *  (its state is not in the snapshot), so it is left to the figure as it is. */
+const SWUNG: readonly (Exclude<Working['skill'], 'fishing'> | null)[] = ['forestry', 'quarrying', 'gathering', null];
+
+/** The move another player's figure shows working the life skill the room numbers `work`, `seconds` into it, in
+ *  `dress`, as `forge` draws it: none for a fishing, nor where the forge draws its move for the dress not yet. */
+export function otherWorking(work: number, seconds: number, dress: Dress, forge: Cards): SkillShown | null {
+  const skill = SWUNG[work] ?? null;
+  const moves = {
+    drawsWhole: (anim: string) => forge.drawsWhole(dress, anim),
+    frames: (anim: string) => forge.frames(dress.body, anim),
+  };
+  return skill && skillMove({ skill, seconds }, moves);
 }
 
 /** The fight's rules and roster on the room's module, made once. */
@@ -68,6 +85,7 @@ export function hearing(
       spin: false,
     }),
     remove: (placed) => forge.forget(placed.id),
+    working: (work, seconds, dress) => otherWorking(work, seconds, dress, forge),
   });
   const heard: { fight: Fighting | null } = { fight: null };
   const received = (snapshot: Snapshot) => {

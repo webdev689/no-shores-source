@@ -26,9 +26,9 @@ const WIDTH_M = [0.25, 0.9] as const;
 const COVER = 0.7;
 /** Stone's dust and wood's or clay's, from a puff's thin rim to its dense middle. */
 const STONE_DUST: Ramp = rampOf('#8a857b', '#a8a296', '#c4beb1', '#d8d3c7');
-const WOOD_DUST: Ramp = rampOf('#6e604e', '#8c7b65', '#a8977f', '#bcae98');
+export const WOOD_DUST: Ramp = rampOf('#6e604e', '#8c7b65', '#a8977f', '#bcae98');
 /** A puff: a round picture nine cells across, its middle densest and its rim ragged. */
-const PUFF = sprite(9, 9, (across, up) => {
+export const PUFF = sprite(9, 9, (across, up) => {
   const out = Math.hypot(across, up) + (((across * 7 + up * 13) & 3) - 1.5) * 0.25;
   return out <= 1.6 ? 3 : out <= 2.8 ? 2 : out <= 3.7 ? 1 : out <= 4.4 ? 0 : -1;
 });

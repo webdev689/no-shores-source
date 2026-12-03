@@ -3,14 +3,15 @@
 // (`combat/drops.ts`), and each pile node the forge's picture of its resource standing on the ground, the glass
 // over it (`nodeCards.ts`, `overheadMarks.ts`). And what E does where they stand: a station's or Shape's offer opened
 // (or its keeper spoken with, while a quest asks it), a puzzle's point used, a chapter of the lore lying there found,
-// or a node within reach worked while E is held. The room judges every use; the rings and beams only show where.
+// or a node within reach worked (its life skill's act, `footAct.ts`). The room judges every use; the rings and beams
+// only show where.
 
 import { DropsShown } from '../combat/drops.ts';
 import { itemDropPictures } from '../combat/itemDrops.ts';
 import type { Cards } from '../player/cards.ts';
 import type { Dress } from '../player/dressing.ts';
 import { markRing } from '../combat/marks.ts';
-import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
+import { ASKS, type GearAsk, type GearNode, type GearState } from '../network/gearMessages.ts';
 import { RoomConnection, type RoomLink } from '../network/roomConnection.ts';
 import { type GearHere, openGearWindow } from './gearScreen.ts';
 import { SERVED_M, offerAt, stationAt } from './plazaLife.ts';
@@ -37,9 +38,6 @@ const ACTS = [
   ['Reap', 'Gathering'],
   ['Fish', 'Fishing'],
 ] as const;
-/** How long a felling, a quarrying and a reaping are held at least, as the room has them (`gather/mod.rs`): the hold
- *  stands in for each act's own play, and says it done, rough, once full. A fishing the room refuses for now. */
-export const GATHER_S = [1.35, 0.9, 2.1] as const;
 
 /** A life skill's level at its XP in all: the highest whose ten times its square it holds, 100 at most
  *  (`skills.rs`). */
@@ -62,10 +60,10 @@ const SHAPE_OFFER = { words: KEEPERS.shape.title, opens: { view: 'shape' } } as 
 /** The stations of the place a player stands in, and where Shape may stand there. */
 type Here = Pick<NodeInfo, 'stations' | 'visitorSpots'>;
 
-/** What E held does: a node worked, or a chest opened or a container searched (`finds.ts`), by its number in the
+/** What E held does: a chest opened or a container searched (`finds.ts`), or a ship's colours, by its number in the
  *  room, held so many seconds. */
 export interface HeldUse {
-  readonly kind: 'node' | 'find' | 'colours';
+  readonly kind: 'find' | 'colours';
   readonly index: number;
   readonly seconds: number;
   /** For a hold the gear does not list, whether what it does still stands for the player. */
@@ -90,6 +88,8 @@ export interface Use {
   readonly holds?: boolean;
   /** Where the thing used stands on the ground (x, y), where it is known: a phone's tap near it uses it. */
   readonly at?: readonly [number, number];
+  /** The node whose life skill's act E begins (`footAct.ts`), in place of `run`. */
+  readonly gather?: GearNode;
 }
 
 /** What E does at a counter of a kind (its offer's view) besides opening it: speaking with its keeper, while a quest
@@ -151,12 +151,8 @@ export function useAt(
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
   if (!node || !act || gear?.full?.includes(node.index)) return null;
   const words = `${act} · ${skill} ${skillLevel(gear?.standing?.skillXp[node.skill] ?? 0)}`;
-  const run = () => ask({ kind: ASKS.gather, node: node.index });
-  const seconds = GATHER_S[node.skill];
-  // A fishing is only asked, and the room says it comes later.
-  if (seconds === undefined) return { words, run, at: [node.x, node.y] };
-  const done = () => ask({ kind: ASKS.gatherDone, node: node.index, slot: 0 });
-  return { words, run, hold: { kind: 'node', index: node.index, seconds, done }, holds: true, at: [node.x, node.y] };
+  // A fishing is asked as any node is, and the room says it comes later.
+  return { words, run: () => ask({ kind: ASKS.gather, node: node.index }), gather: node, at: [node.x, node.y] };
 }
 
 /** A beam of light standing `height` over `base`, in two crossed planes so it is seen from every side, fading

@@ -47,6 +47,7 @@ import { MODULE_NAMES } from '../../islands/isleModules.ts';
 import { floorOf, withPieces, zoneIsle, zoneLayout } from './passageZone.ts';
 import { depthWords, haulView, lampPrompt, mouthsChoice, onwardSign } from './passageWords.ts';
 import { surfacesOf } from '../../city/surfaces.ts';
+import type { WorkDrawn } from '../skills/workShown.ts';
 
 const MAP_READ = 0x1;
 const ISLAND = 'continent-1';
@@ -322,7 +323,8 @@ function zoneEye(plan: PassagePlan, floor: (x: number, y: number) => number | nu
 /** A hollow drawn as the game draws one: the islands' ground and modules and the land's own plants, lit and shadowed
  *  by the sky of its own climate over where it lies in the world (`at`) at the world's `hour`, under no sea, its
  *  embers' fires burning over it and their lamps lit (`CITY_LAMPS`); `pieces` answers what draws over it each frame.
- *  The kits' packs are the published ones, or read from `packs`, a prefix, as a page's `?islePacks=` reads them. */
+ *  The kits' packs are the published ones, or read from `packs`, a prefix, as a page's `?islePacks=` reads them; its
+ *  plants and rocks worked as `work` has them (the life skills' acts, `skills/workShots.ts`). */
 export async function hollowFrames(
   gpu: Gpu,
   shown: IsleShown,
@@ -330,6 +332,7 @@ export async function hollowFrames(
   { at, hour }: { readonly at: readonly [number, number]; readonly hour: number },
   pieces: (isles: IslesView) => PieceView,
   packs: string | null = null,
+  work: Pick<WorkDrawn, 'worked' | 'cracked'> | null = null,
 ): Promise<void> {
   const { device } = gpu;
   const law = fetch('/land.wasm')
@@ -339,6 +342,7 @@ export async function hollowFrames(
   await law;
   const isles = new IslesView(gpu, ISLE_MANIFEST, packs, undefined, GROWTH_ROLES, isleTiles(gpu), surfacesOf(gpu));
   const nature = new IslesNature(gpu);
+  [nature.worked, isles.cracked] = [work?.worked ?? [], work?.cracked ?? []];
   isles.show([shown]);
   nature.show([shown]);
   // The kits' packs and the plants' flora fetched first, as the game warms them before a place is shown.

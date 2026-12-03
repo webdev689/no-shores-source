@@ -1,0 +1,61 @@
+{
+  "size": [960, 540],
+  "shots": [
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 0, "work": "whole" }],
+      "out": "target/work/tree-whole.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 0, "work": "working", "share": 0.5 }],
+      "out": "target/work/tree-falling.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 0, "work": "felled" }],
+      "out": "target/work/tree-felled.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 1, "work": "whole", "back": 5 }],
+      "out": "target/work/rock-whole.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 1, "work": "working", "share": 0.6, "back": 5 }],
+      "out": "target/work/rock-cracking.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 1, "work": "spent", "back": 5 }],
+      "out": "target/work/rock-spent.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 2, "work": "whole", "back": 3, "up": 1.4 }],
+      "out": "target/work/patch-whole.png"
+    },
+    {
+      "module": "/src/game/skills/workShots.ts",
+      "build": "workShot",
+      "call": true,
+      "args": [{ "climate": "woodland", "growth": 2, "work": "working", "share": 0.6, "back": 3, "up": 1.4 }],
+      "out": "target/work/patch-reaping.png"
+    }
+  ]
+}

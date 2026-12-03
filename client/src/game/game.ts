@@ -188,7 +188,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     continents.map((each) => each.climate),
   );
   // The islands' trees, shrubs and grass are the land's own plants (`isleNature.ts`), not the islands' modules.
-  const { view: islesView, nature: islesNature, drawer: islesDrawer } = islesDrawing(gpu);
+  const { view: islesView, show: showIsles, drawer: islesDrawer } = islesDrawing(gpu);
   /** The island the player stands on, drawn though the sea no longer tells of it, and the sea's word it opened on. */
   let [ashore, ashoreWord]: [IsleHeld | null, string | null] = [null, null];
   const waterHere = () => waterOf(scene.land?.swell, playing.landmass.heightAt);
@@ -453,8 +453,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     // A passage's hollow stands alone: the sea's islands, as the sea last told of them, are not drawn round it.
     const hollow = passages.isles();
     const shown = hollow.length > 0 ? hollow : isles.shown(ashore);
-    islesView.show(shown);
-    islesNature.show(shown);
+    showIsles(shown, playing.foot?.act);
     const sea = playing.sea;
     landings.frame(playing.flow.mode === 'sea');
     if (!sea || playing.flow.mode !== 'sea') return;

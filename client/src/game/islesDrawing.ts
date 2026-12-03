@@ -3,6 +3,8 @@
 import { IslesNature } from './isleNature.ts';
 import { gameIsles } from './isleTiles.ts';
 import type { Drawer } from './scene.ts';
+import type { IsleShown } from '../islands/islePlan.ts';
+import type { WorkDrawn } from './skills/workShown.ts';
 
 /** The sea's islands as drawn: their modules (`IslesView`) and their land's own plants, as one drawer of the scene. */
 export function islesDrawing(gpu: ConstructorParameters<typeof IslesNature>[0]) {
@@ -18,5 +20,11 @@ export function islesDrawing(gpu: ConstructorParameters<typeof IslesNature>[0]) 
       nature.drawInto(pass, fromEye, shot, time, shadow);
     },
   };
-  return { view, nature, drawer };
+  /** The islands shown now, with the work drawn on their plants and rocks where the player works one (`footAct.ts`). */
+  const show = (isles: readonly IsleShown[], work: { readonly drawn: WorkDrawn } | null | undefined) => {
+    view.show(isles);
+    nature.show(isles);
+    [nature.worked, view.cracked] = [work?.drawn.worked ?? [], work?.drawn.cracked ?? []];
+  };
+  return { view, nature, drawer, show };
 }

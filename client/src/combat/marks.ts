@@ -226,7 +226,7 @@ export function markStuckArrow(out: number[], place: readonly number[], way: rea
 
 /** A streak `length` long behind a point flying at `velocity` (an arrow, a bolt, a spark): two crossed strips `thick`
  *  wide along its flight, so it shows from any side. */
-function markStreak(
+export function markStreak(
   out: number[],
   [x, y, z]: readonly number[],
   [eastward = 0, southward = 0, upward = 0]: readonly number[],
