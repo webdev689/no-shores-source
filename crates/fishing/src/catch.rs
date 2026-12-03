@@ -59,7 +59,9 @@ pub fn roll(waters: &Waters, mut draw: impl FnMut() -> f64) -> Option<Catch> {
     let kind = &fish()[picked];
     let trophy = draw() * TROPHY_ONE_IN < 1.0;
     let [least, most] = kind.size;
-    let size = if trophy { most * (1.0 + TROPHY_MORE * draw()) } else { least + (most - least) * draw() };
+    // A trophy is at least a centimetre over the biggest an ordinary catch rounds to.
+    let size =
+        if trophy { (most * (1.0 + TROPHY_MORE * draw())).max(most + 1.0) } else { least + (most - least) * draw() };
     Some(Catch::Fish { kind: u8::try_from(picked).ok()?, size_cm: size.round() as u16, trophy })
 }
 

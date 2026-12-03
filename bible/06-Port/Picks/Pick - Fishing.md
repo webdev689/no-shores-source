@@ -21,8 +21,8 @@ dfo_commit: fc2a8e63 (audit)
 DFO's fishing on its last branch, never released: the rod in the hand in first person, drawn back, cast, waiting, the
 bite and the reel, a line from its tip to the float, and the act under it, nibbles while waiting, a strike too early
 scaring the fish, a strike in its moment hooking it, a fighter darting and resting and tiring in the catch zone, the
-line straining off it and snapping at full strain. The owner asked for it ("Its an actual fishing rod in the forge
-along with the developed minigame") and for all of it ("I want you to build all my approved listings with 100%
+line straining off it and the hook slipping at full strain. The owner asked for it ("Its an actual fishing rod in the
+forge along with the developed minigame") and for all of it ("I want you to build all my approved listings with 100%
 fidelity and detaul"): [[Fishing Comes From DFO's Rod, Off the Deck Too, and a Keeper in Overlook Trades Fish]].
 
 ## What comes over
@@ -43,8 +43,21 @@ fidelity and detaul"): [[Fishing Comes From DFO's Rod, Off the Deck Too, and a K
   `fpheldforge.py`), not as `fptools.py`'s bare tool frames keyed to Daggerfall's WEAPON records.
 - **The fish are our own**: 19 kinds in `content/fishing/fish.json`, by water, band, hours, weather and school, none of
   DFO's deep-water names; their pictures are made in Blender by `tools/item-pictures`.
-- **The room decides everything**: the catch on its dice, the bite, the strain and the snap; the page only predicts.
+- **The room decides everything**: the catch on its dice, the bite, the strain and the slip; the page only predicts.
 - **A third-person pose** of the forge's own (`angling.py`, the rod a prop) shows others fishing, which DFO had none of.
+- **A missed bite, a slipped hook and a fight run too long lose the fish**, where DFO still brought in a plain haul
+  ([[A Missed Bite, a Thrown Hook or a Fight Run Too Long Loses the Fish]]).
+- **The hook slips at full strain**, as the owner said it and as DFO's act named it; the page says "The hook slipped".
+- **The catch is rolled as the fish bites**, not as the line flies, so a page learns nothing of it before the bite.
+- **The catch zone is a fixed 5 degrees** and the bite's window a fixed 0.6 s: DFO widened both by rank, by the
+  intelligence and agility band and by the Firmament's patient line, none of which the game has.
+- **DFO's "Gentle acts" setting**, in which nothing bites to strike and the line comes in after its wait, is left out.
+- **Schools stand at sea only**, in 1.5 km cells an hour, told within 3 km, and halve the wait; DFO's stood two to a map
+  pixel a day on any water, shores included, named within 40 m, and halved nothing.
+- **The float does not splash** as a fish darts or comes in, which DFO's did.
+- **The line is a world ribbon** sagging with its slack, where DFO drew it in whole texels of the 320 x 200 screen.
+- **Dawn and dusk** halve the wait on the sun's own ramp, where DFO halved it at the game's hours 7 and 17.
+- **DFO's fatigue guard** has no counterpart: the game keeps no fatigue.
 
 ## What stays behind
 

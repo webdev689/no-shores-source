@@ -1,10 +1,10 @@
 // The rod's sounds, made on the game's own synthesiser through the world's volume: the cast's swish, the float landing,
-// a nibble's tick, the bite's plunge, the reel's ratchet, the line's strain, the line snapping and the fish landed.
+// a nibble's tick, the bite's plunge, the reel's ratchet, the line's strain, the hook slipping and the fish landed.
 // Which plays when is `fishCues.ts`; each here is a few oscillators and a burst of filtered noise.
 import { worldOutput } from '../uiSounds.ts';
 
 /** The rod's sounds. */
-export type FishCue = 'cast' | 'plop' | 'nibble' | 'bite' | 'ratchet' | 'strain' | 'snap' | 'landed';
+export type FishCue = 'cast' | 'plop' | 'nibble' | 'bite' | 'ratchet' | 'strain' | 'slip' | 'landed';
 
 /** A burst of noise through a band filter at `pitch`, `peak` loud, over `length` seconds, `delay` from now. */
 function hiss(pitch: number, peak: number, length: number, delay = 0, sweep = 1): void {
@@ -74,7 +74,7 @@ export function playFish(cue: FishCue, strain = 0): void {
     case 'strain':
       glide('sawtooth', 180 + 260 * strain, 200 + 300 * strain, 0.05 + 0.05 * strain, 0.16);
       return;
-    case 'snap':
+    case 'slip':
       glide('square', 1800, 260, 0.2, 0.08);
       hiss(3000, 0.16, 0.12, 0, 0.3);
       return;

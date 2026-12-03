@@ -206,7 +206,8 @@ export class FootFishing {
   takeTold(weaponWord: () => string): LineTold | null {
     const own = this.own;
     if (!own) return null;
-    const key = `${own.from.join(',')}:${own.act[5]}:${own.act[6]}`;
+    // The act's own dice, which differ for every cast and stay as they were once it ends.
+    const key = `${own.act[45]}:${own.act[46]}`;
     const said = this.toldOf.has(key) ? null : told(own, weaponWord);
     if (said) this.toldOf.add(key);
     return said;

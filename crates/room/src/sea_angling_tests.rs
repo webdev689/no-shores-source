@@ -48,15 +48,19 @@ fn a_line_is_cast_off_the_deck_at_rest_and_a_fish_landed_is_counted() {
     let (mut sea, player) = at_rest();
     let mut sequence = cast(&mut sea, player);
     let angling = line(&sea, player).expect("the line is out");
-    assert!(angling.act.bitten, "the sea rolled what bites as it flew");
-    // Make it a Silver Mackerel, whatever the dice gave.
-    let aboard = sea.aboard.get_mut(&player).unwrap();
-    aboard.angling.as_mut().unwrap().catch = Some(Catch::Fish { kind: 12, size_cm: 33, trophy: false });
+    assert!(angling.act.bitten, "the sea reckoned the wait as it flew");
+    assert!(angling.catch.is_none(), "no fish chosen before it bites");
     let east = core::f64::consts::FRAC_PI_2;
     while line(&sea, player).is_some_and(|angling| angling.act.phase != Phase::Tug) {
         step(&mut sea, player, sequence, 0, east);
         sequence += 1;
     }
+    assert!(line(&sea, player).unwrap().catch.is_some(), "rolled as it bites");
+    // Make it a Silver Mackerel, whatever the dice gave.
+    let catch = Catch::Fish { kind: 12, size_cm: 33, trophy: false };
+    let angling = sea.aboard.get_mut(&player).unwrap().angling.as_mut().unwrap();
+    angling.catch = Some(catch);
+    angling.act.fish_on(fishing::catch::bite_of(catch, 1.0, false, 0));
     step(&mut sea, player, sequence, ROD_HELD, east);
     sequence += 1;
     while line(&sea, player).is_some_and(|angling| !angling.act.done()) {
@@ -98,6 +102,18 @@ fn a_line_out_is_put_away_once_the_ship_gets_under_way() {
     under_way(&mut sea, player);
     sea.tick();
     assert_eq!(line(&sea, player).unwrap().act.ended, Ended::PutAway);
+}
+
+#[test]
+fn a_line_out_is_put_away_once_its_angler_walks_off_from_where_they_cast() {
+    let (mut sea, player) = at_rest();
+    cast(&mut sea, player);
+    sea.aboard.get_mut(&player).unwrap().body.y += 2.0;
+    sea.tick();
+    let aboard = &sea.aboard[&player];
+    let angling = aboard.angling.as_ref().expect("told");
+    assert_eq!(angling.act.ended, Ended::PutAway);
+    assert!(libm::hypot(aboard.body.x - angling.from[0], aboard.body.y - angling.from[1]) > STRAY_M);
 }
 
 #[test]

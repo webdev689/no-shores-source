@@ -107,3 +107,16 @@ fn a_weapon_comes_straight_in_and_a_fish_fights_by_its_kind() {
     let pike = bite_of(Catch::Fish { kind: 2, size_cm: 60, trophy: false }, 0.5, false, 1);
     assert!((pike.fight - 0.55).abs() < 1e-12 && (pike.wait_mult - 0.5).abs() < 1e-12);
 }
+
+#[test]
+fn a_trophy_is_bigger_than_any_ordinary_catch_of_its_kind_rounds_to() {
+    let waters = Waters { place: Place::Shore, band: Band::Cold, night: false, storm: false, school: false };
+    // Not a weapon, the first kind that bites, a trophy, and the least a trophy's size can draw.
+    let mut sequence = [0.5, 0.0, 0.0, 0.0].into_iter();
+    let Some(Catch::Fish { kind, size_cm, trophy }) = roll(&waters, || sequence.next().unwrap_or(0.0)) else {
+        panic!("a fish");
+    };
+    let most = fish()[usize::from(kind)].size[1];
+    assert!(trophy);
+    assert!(f64::from(size_cm) > most.round(), "{size_cm} cm over the biggest ordinary {most} cm");
+}

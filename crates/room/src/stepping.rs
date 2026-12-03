@@ -34,8 +34,9 @@ impl Room {
                 if let Some(asked) = input.ask.take() {
                     self.take_ask(id, asked);
                 }
-                self.ask_cast(id, input.cast.filter(|_| !input.intent.controls.mounted));
+                // A line out takes the input's buttons first: no swing, spell or aim while it is (`angling.rs`).
                 self.angle(id, &mut input);
+                self.ask_cast(id, input.cast.filter(|_| !input.intent.controls.mounted));
                 // Nothing is fought from the saddle, as the page never asks it: no swing, guard, shot or aim.
                 if input.intent.controls.mounted {
                     let pitch = input.intent.combat.pitch;

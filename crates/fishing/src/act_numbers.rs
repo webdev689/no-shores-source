@@ -83,7 +83,7 @@ impl Act {
         };
         let ended = match at(1) as u8 {
             1 => Ended::Missed,
-            2 => Ended::Snapped,
+            2 => Ended::Slipped,
             3 => Ended::Slow,
             4 => Ended::PutAway,
             _ => Ended::Landed,

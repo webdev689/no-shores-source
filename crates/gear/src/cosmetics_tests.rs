@@ -238,3 +238,13 @@ fn finds_roll(id: &str, dice: &Dice) -> f64 {
     };
     dice.roll(crate::dice::Purpose::CosmeticDrop, nth)
 }
+
+#[test]
+fn a_dress_shows_only_the_rod_skin_its_character_wears() {
+    let sent = r#"{"body":"male","outfit":{"armour":{},"garments":[],"dyes":{},"rod":"gilded"}}"#;
+    let mut character = Character::starting();
+    assert_eq!(relayed(sent, &character).get("rod"), None, "a skin not worn is not shown");
+    let driftwood = crate::angler::skin_number("driftwood").expect("a skin of the file's");
+    character.catches.rod_skin = driftwood;
+    assert_eq!(relayed(sent, &character)["rod"], "driftwood", "the skin worn, whatever the page named");
+}

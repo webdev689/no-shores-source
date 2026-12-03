@@ -37,3 +37,21 @@ fn horses_are_sent_as_they_change_left_out_while_they_stand_as_the_bases_and_who
     ride(&mut room, rider, 4, true);
     assert_eq!(horses_in(&sent.snapshot_for(&mut room, rider)), (0, 0), "ridden again, none stands: sent whole");
 }
+
+#[test]
+fn a_viewer_is_sent_their_own_line_and_those_cast_near_them() {
+    let line = |player, x| room::angling::AnglerSeen {
+        player,
+        act: Vec::new(),
+        from: [x, 0.0, 0.0],
+        caught: -1,
+        size_cm: 0,
+        trophy: false,
+        record: false,
+        skin: 0,
+    };
+    let all = [line(1, 500.0), line(2, 20.0), line(3, 400.0)];
+    let sent = |viewer, body| super::lines_near(&all, viewer, body).iter().map(|seen| seen.player).collect::<Vec<_>>();
+    assert_eq!(sent(1, Some([0.0, 0.0])), [1, 2], "their own, however far, and the one 20 m off");
+    assert_eq!(sent(9, None), Vec::<PlayerId>::new(), "a viewer not standing in the room is sent none");
+}

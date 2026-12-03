@@ -145,13 +145,13 @@ fn a_fighter_reeled_with_the_look_on_it_tires_and_comes_in() {
 }
 
 #[test]
-fn a_fighter_reeled_off_the_look_snaps_the_line() {
+fn a_fighter_reeled_off_the_look_slips_the_hook() {
     let mut act = hooked(Bite { fight: 0.6, ..Bite::default() });
     while !act.done() {
         let off = wrap_degrees(act.cast_yaw + act.fish_deg + 90.0);
         act.tick(TICK, held(off));
     }
-    assert_eq!(act.ended, Ended::Snapped);
+    assert_eq!(act.ended, Ended::Slipped);
     assert!(act.tension >= 1.0);
 }
 

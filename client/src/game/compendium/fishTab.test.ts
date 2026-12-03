@@ -37,3 +37,13 @@ test("the Fish tab lists every kind under its waters, dark until caught, the roo
   assert.deepEqual([squid?.found, squid?.source], [false, 'Off the deck, at night']);
   assert.equal(entries.filter((entry) => entry.found).length, 2);
 });
+
+test('a kind once caught stays lit after every one of it is traded to the Angler', () => {
+  const traded = {
+    fish: Array.from({ length: 19 }, () => 0),
+    fishBiggest: [...Array.from({ length: 18 }, () => 0), 488],
+  };
+  const entries = fishSections({ gear: traded as never }).flatMap((section) => section.entries);
+  const marlin = entries.find((entry) => entry.name === 'Storm Marlin');
+  assert.deepEqual([marlin?.found, marlin?.held, marlin?.words], [true, 0, 'Biggest 4.9 m.']);
+});

@@ -47,6 +47,9 @@ export interface Entry {
   readonly card?: () => Node;
   /** Whether its tile leaves out its rarity's pips: a picture filling its tile, its frame alone naming its rarity. */
   readonly bare?: boolean;
+  /** Whether its tile stands on a dark ground, its frame alone naming its rarity: a pale picture would be lost on a
+   *  bright one (a white fish on a Rare's yellow). */
+  readonly dark?: boolean;
   /** Its key in the rules' record of what the character has found (`collected`), where it has one. */
   readonly record?: string;
 }
@@ -153,20 +156,23 @@ export function entryTile(context: CompendiumContext, entry: Entry, size: number
   const rarity = entry.found ? entry.rarity : null;
   const cells = size / 4;
   const icon = entry.icon(size - 16);
-  const ground: Partial<Node> = entry.found
-    ? {
-        picture: {
-          key: `compendium ground ${rarity ?? 0} ${cells}`,
-          source: { pixels: () => groundPixels(rarity ?? 0, cells) },
-          pixel: { width: cells, height: cells },
-        },
-      }
-    : {
-        fill: UNFOUND_GROUND,
-        picture: undefined,
-        draw: undefined,
-        outline: { width: 1, colour: lit ? INK.stoneHi : UNFOUND_RIM },
-      };
+  const ground: Partial<Node> =
+    entry.found && entry.dark
+      ? { fill: INK.well, picture: undefined, draw: undefined }
+      : entry.found
+        ? {
+            picture: {
+              key: `compendium ground ${rarity ?? 0} ${cells}`,
+              source: { pixels: () => groundPixels(rarity ?? 0, cells) },
+              pixel: { width: cells, height: cells },
+            },
+          }
+        : {
+            fill: UNFOUND_GROUND,
+            picture: undefined,
+            draw: undefined,
+            outline: { width: 1, colour: lit ? INK.stoneHi : UNFOUND_RIM },
+          };
   return tileNode(size, rarity, state, [entry.found ? icon : silhouette(icon)], {
     id,
     press: true,

@@ -6,7 +6,7 @@
 export const PHASES = ['wind', 'fly', 'wait', 'tug', 'haul', 'done'] as const;
 export type Phase = (typeof PHASES)[number];
 /** How an act ended, by the rules' number. */
-export const ENDINGS = ['landed', 'missed', 'snapped', 'slow', 'putAway'] as const;
+export const ENDINGS = ['landed', 'missed', 'slipped', 'slow', 'putAway'] as const;
 export type Ending = (typeof ENDINGS)[number];
 
 /** What the page reads of an act: where it stands and how it ended; the wind held (0 to 1), the throw (m) and the

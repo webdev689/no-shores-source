@@ -1,6 +1,6 @@
 // When the rod sounds: the player's own line, from one frame's act to the next, and how it ended. The cast as the line
 // leaves the rod, the float as it lands, each nibble, the bite, the reel's ratchet while Use reels, the strain once the
-// line is hard pressed, the snap, and the fish landed.
+// line is hard pressed, the hook slipping, and the fish landed.
 import { type ActView, actView } from './fishAct.ts';
 import { type FishCue, playFish } from './fishSounds.ts';
 import type { LineTold } from './footFishing.ts';
@@ -32,7 +32,7 @@ export function cuesOf(
     cues.push('strain');
     last.strain = clock;
   }
-  if (told?.words === 'The line snapped') cues.push('snap');
+  if (told?.words === 'The hook slipped') cues.push('slip');
   if (told && (told.fish !== null || told.weapon)) cues.push('landed');
   return cues;
 }

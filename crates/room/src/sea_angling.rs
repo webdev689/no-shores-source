@@ -7,11 +7,10 @@
 
 use super::Sea;
 use crate::PlayerId;
-use crate::angling::{Angling, LINGER_TICKS, ROD_HELD, ROD_PUT_AWAY, waters_at};
-use fishing::catch::bite_of;
+use crate::angling::{Angling, LINGER_TICKS, ROD_HELD, ROD_PUT_AWAY, STRAY_M, waters_at};
 use fishing::fish::Place;
 use fishing::schools::{School, TOLD_M, landed_in, near};
-use fishing::{Act, Catch, Ended, Phase, Pressed};
+use fishing::{Catch, Ended, Phase, Pressed};
 use gear::Refusal;
 use world::waters::Holder;
 
@@ -95,10 +94,15 @@ impl Sea {
     /// One step's part in a player's line off their deck.
     fn deck_step(&mut self, player: PlayerId, rod: u8, yaw: f64) {
         let clock = self.clock;
-        let refused = self.deck_cast_refused(player, yaw);
-        let skin = self.harbour.characters.get(&player).map_or(0, |character| character.catches.rod_skin);
-        let Some(aboard) = self.aboard.get_mut(&player) else { return };
         let held = rod & ROD_HELD != 0;
+        let fresh = self.aboard.get(&player).is_some_and(|aboard| {
+            held && !aboard.rod_held && aboard.angling.as_ref().is_none_or(|angling| angling.act.done())
+        });
+        // Asked only of a fresh press with no line out: the one step it decides.
+        let refused = if fresh { self.deck_cast_refused(player, yaw) } else { None };
+        let skin = self.harbour.characters.get(&player).map_or(0, |character| character.catches.rod_skin);
+        let catch_dice = gear::dice::Dice { seed: self.chart_seed(), tick: self.clock, player };
+        let Some(aboard) = self.aboard.get_mut(&player) else { return };
         let pressed = held && !aboard.rod_held;
         aboard.rod_held = held;
         let out = aboard.angling.as_ref().is_some_and(|angling| !angling.act.done());
@@ -109,7 +113,7 @@ impl Sea {
                 return;
             }
             let from = [aboard.body.x, aboard.body.y, aboard.body.z];
-            aboard.angling = Some(Angling { act: Act::new(), from, catch: None, ended_at: None, record: false, skin });
+            aboard.angling = Some(Angling::cast(from, skin));
         }
         let Some(angling) = aboard.angling.as_mut().filter(|angling| !angling.act.done()) else { return };
         if rod & ROD_PUT_AWAY != 0 {
@@ -117,7 +121,9 @@ impl Sea {
         } else {
             let before = angling.act.phase;
             angling.act.tick(movement::TICK_SECONDS, Pressed { held, attack: false, yaw_deg: yaw.to_degrees() });
-            if before == Phase::Wind && angling.act.phase == Phase::Fly {
+            if before == Phase::Wait && angling.act.phase == Phase::Tug {
+                angling.roll_catch(&catch_dice);
+            } else if before == Phase::Wind && angling.act.phase == Phase::Fly {
                 // A line turned back over the deck as it was drawn back lands on its boards: put away, refused.
                 let turn = angling.act.cast_yaw.to_radians();
                 let landing = [
@@ -143,7 +149,7 @@ impl Sea {
         self.harbour.told.push((player, vec![CAST_REFUSED, clock as f64, answer]));
     }
 
-    /// The catch rolled for a line just cast off a deck, for the sea it lands in.
+    /// The sea a line just cast off a deck lands in, kept for the catch, and the wait it gives it.
     fn deck_bite(&mut self, player: PlayerId) {
         let Some(ship) = self.ships().find(|(each, _)| *each == player).map(|(_, ship)| ship) else {
             // No ship of theirs at sea to land the line beside: it is put away, never left flying.
@@ -162,16 +168,8 @@ impl Sea {
         let school = landed_in(&self.schools_near([ship.x, ship.y]), landing[0], landing[1]).is_some();
         let (waters, dawn_or_dusk) = waters_at(Place::Deck, "sea", landing, self.world_s(), school);
         let dice = gear::dice::Dice { seed: self.chart_seed(), tick: self.clock, player };
-        let mut nth = 0;
-        let catch = fishing::roll(&waters, || {
-            nth += 1;
-            dice.roll(gear::dice::Purpose::Fishing, nth)
-        });
-        let seed = (dice.roll(gear::dice::Purpose::Fishing, 0) * (1_u64 << 53) as f64) as u64;
-        let wait_mult = fishing::tuning::wait_mult(dawn_or_dusk, waters.storm, school);
         let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) else { return };
-        angling.catch = catch;
-        angling.act.bitten_by(bite_of(catch.unwrap_or(Catch::Weapon), wait_mult, school, seed));
+        angling.wait_in(waters, dawn_or_dusk, &dice);
     }
 
     /// The seed the sea's catches are rolled from: its flotsam's, on a stream of its own.
@@ -216,7 +214,8 @@ impl Sea {
         }
     }
 
-    /// A line put away once its ship is under way or fights; an ended one let go once it has lingered.
+    /// A line put away once its ship is under way or fights, or its angler walks a metre from where they cast; an
+    /// ended one let go once it has lingered.
     fn keep_deck_line(&mut self, player: PlayerId) {
         let clock = self.clock;
         let under_way = self
@@ -225,6 +224,7 @@ impl Sea {
             .is_none_or(|berth| berth.sailing.as_ref().is_none_or(|sailing| !sailing.course.is_empty()));
         let fighting = self.fights().any(|(each, _)| each == player);
         let Some(aboard) = self.aboard.get_mut(&player) else { return };
+        let body = [aboard.body.x, aboard.body.y];
         let Some(angling) = aboard.angling.as_mut() else { return };
         if let Some(ended) = angling.ended_at {
             if clock >= ended + LINGER_TICKS {
@@ -232,7 +232,8 @@ impl Sea {
             }
             return;
         }
-        if under_way || fighting {
+        let strayed = libm::hypot(body[0] - angling.from[0], body[1] - angling.from[1]) > STRAY_M;
+        if under_way || fighting || strayed {
             angling.act.put_away();
             self.land_deck_line(player);
         }

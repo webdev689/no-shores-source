@@ -24,13 +24,13 @@ pub enum Phase {
     Done = 5,
 }
 
-/// How an act ended: landed, the bite missed, the line snapped at full strain, the fish fought too long, or put away.
+/// How an act ended: landed, the bite missed, the hook slipped at full strain, the fish fought too long, or put away.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Ended {
     #[default]
     Landed = 0,
     Missed = 1,
-    Snapped = 2,
+    Slipped = 2,
     Slow = 3,
     PutAway = 4,
 }
@@ -126,11 +126,19 @@ impl Act {
         self.phase == Phase::Done
     }
 
-    /// The fish the room rolled for this cast: it bites once the line is out.
+    /// The cast's waters as the room reckons them: how long the wait runs and the act's own dice; it bites once the
+    /// line is out, the fish itself given only as it bites (`fish_on`).
     pub fn bitten_by(&mut self, bite: Bite) {
         self.bite = bite;
         self.draws = bite.seed;
         self.bitten = true;
+    }
+
+    /// The fish on the line as it bites: its fight, rests and speed, and whether it is a school's; the wait and the
+    /// act's own dice stay as the cast set them (`bitten_by`).
+    pub fn fish_on(&mut self, bite: Bite) {
+        (self.bite.fight, self.bite.rest, self.bite.speed, self.bite.school) =
+            (bite.fight, bite.rest, bite.speed, bite.school);
     }
 
     /// Put away: the act ends with nothing.
@@ -315,7 +323,7 @@ impl Act {
         self.line_m = LINE_NEAR_M + (self.throw_m - LINE_NEAR_M) * self.stamina;
         self.fill = 1.0 - self.stamina;
         if self.tension >= 1.0 {
-            self.end(Ended::Snapped);
+            self.end(Ended::Slipped);
         } else if self.stamina <= 0.0 {
             self.fighting = false;
             self.reel_in(REEL_S * 0.5);
