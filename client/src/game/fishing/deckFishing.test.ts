@@ -4,7 +4,7 @@ import { schoolModules } from '../../city/schoolModules.ts';
 import type { Deck } from '../../ships/deck.ts';
 import { deckToWorld } from '../../ships/deck.ts';
 import { deckSpot, fishesAt, onDrawnShip } from './deckFishing.ts';
-import { schoolProps, schoolWords } from './schoolLook.ts';
+import { schoolProps, schoolWords, schoolsTold } from './schoolLook.ts';
 
 /** A deck 2 m across and 7 m long, its middle at the origin. */
 const DECK: Deck = {
@@ -81,4 +81,12 @@ test("another's deck line rides their ship as it is drawn, pitched and rolled on
   assert.deepEqual(laid, expected);
   const level = deckToWorld({ ...lying, x: 40, y: -30, heading: 1 }, ...rail);
   assert.notDeepEqual(laid, level, 'not laid level');
+});
+
+test('a school is named only to a player who could fish into it: at rest, in no fight, boarding no other deck', () => {
+  const open = { atRest: true, fighting: false, boarding: false };
+  assert.equal(schoolsTold(open), true);
+  assert.equal(schoolsTold({ ...open, atRest: false }), false, 'under way');
+  assert.equal(schoolsTold({ ...open, fighting: true }), false, 'in a fight');
+  assert.equal(schoolsTold({ ...open, boarding: true }), false, 'on another deck or below it');
 });

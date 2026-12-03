@@ -40,8 +40,14 @@ def body(length, depth, colour, belly, width=0.38, at=(0, 0), glow=0.0, metal=0.
     ball(0.5, (x, 0, z), colour, stretch=(length, width, depth), rings=16, **kinds)
     ball(0.5, (x + length * 0.04, -0.03, z - depth * 0.18), belly, stretch=(length * 0.86, width * 0.92, depth * 0.62),
          rings=16, rough=0.4, glow=glow)
-    ball(0.055 + depth * 0.04, (x + length * 0.36, -width * 0.42, z + depth * 0.12), '#f4ead2', rough=0.2)
-    ball(0.035 + depth * 0.03, (x + length * 0.365, -width * 0.47, z + depth * 0.12), '#120e0a', rough=0.2)
+    eye((x + length * 0.36, -width * 0.42, z + depth * 0.12), depth)
+
+
+def eye(at, depth=0.5):
+    """An eye: a pale ring and a dark pupil, big enough to stand two cells at the picture's 24."""
+    x, y, z = at
+    ball(0.085 + depth * 0.05, (x, y, z), '#f4ead2', rough=0.2)
+    ball(0.055 + depth * 0.035, (x + 0.005, y - 0.05, z), '#120e0a', rough=0.2)
 
 
 def dots(points, colour, size=0.05, width=0.38, **kinds):
@@ -57,7 +63,7 @@ def bars(xs, depth, colour, width=0.38, **kinds):
 
 
 def grey_char():
-    body(2.0, 0.55, '#6f7a78', '#e8d2b0')
+    body(2.0, 0.55, '#56625a', '#d8603c')
     fin([(0.1, 0.25), (-0.15, 0.48), (-0.35, 0.24)], '#56605e')
     fin([(0.35, -0.12), (0.12, -0.35), (0.02, -0.12)], '#c96a4a')
     tail((-0.95, 0), 0.45, '#56605e')
@@ -65,12 +71,12 @@ def grey_char():
 
 
 def frostjaw_cod():
-    body(2.0, 0.62, '#8a8f6e', '#ece6d2', width=0.42)
+    body(2.0, 0.66, '#7a7448', '#ece6d2', width=0.42)
     fin([(0.35, 0.28), (0.15, 0.5), (0.0, 0.28)], '#6f7458')
     fin([(-0.05, 0.28), (-0.25, 0.46), (-0.45, 0.26)], '#6f7458')
     fin([(-0.1, -0.28), (-0.35, -0.42), (-0.5, -0.24)], '#6f7458')
     tail((-0.95, 0), 0.4, '#6f7458', 'square')
-    rod((0.98, -0.05, -0.2), (1.02, -0.05, -0.38), 0.02, '#d8d2b8')
+    rod((0.98, -0.05, -0.2), (1.04, -0.05, -0.5), 0.035, '#d8d2b8')
     dots([(0.4, 0.05), (0.1, 0.12), (-0.2, 0.05), (-0.5, 0.1), (0.25, -0.05)], '#5d6148', size=0.04, width=0.42)
 
 
@@ -86,7 +92,10 @@ def ice_pike():
 def pale_sturgeon():
     body(2.9, 0.55, '#b6b3a4', '#f0ece0', width=0.36)
     for x in (0.9, 0.55, 0.2, -0.15, -0.5, -0.85):
-        ball(0.06, (x, -0.02, 0.22), '#e8e4d4', stretch=(1.4, 1, 0.8), rings=6)
+        ball(0.09, (x, -0.02, 0.26), '#4a4838', stretch=(1.4, 1, 1.1), rings=6)
+        ball(0.07, (x - 0.15, -0.2, 0.0), '#5a5846', stretch=(1.4, 1, 1), rings=6)
+    for x in (1.45, 1.55):
+        rod((x, -0.08, -0.12), (x, -0.08, -0.32), 0.025, '#4a4838')
     fin([(-0.9, 0.18), (-1.05, 0.34), (-1.25, 0.16)], '#9a9788')
     fin([(-1.35, 0.05), (-1.8, 0.45), (-1.6, -0.05), (-1.65, -0.18)], '#9a9788')
     rod((1.35, 0, -0.02), (1.75, 0, -0.1), 0.1, '#b6b3a4', tip=0.02)
@@ -94,7 +103,8 @@ def pale_sturgeon():
 
 
 def saltmere_herring():
-    body(1.8, 0.42, '#5a8aa8', '#eef4f6', width=0.3, metal=0.35)
+    body(1.8, 0.42, '#24527a', '#eef4f6', width=0.3, metal=0.35)
+    ball(0.5, (0.0, -0.15, 0.02), '#1a2e44', stretch=(1.5, 0.03, 0.035), rings=6)
     fin([(0.05, 0.2), (-0.1, 0.38), (-0.3, 0.19)], '#4a7088')
     tail((-0.85, 0), 0.38, '#4a7088')
 
@@ -111,8 +121,9 @@ def mud_eel():
         ball(0.5, (x, 0, z), '#6a5634', stretch=(0.62, 0.3, 0.4 - index * 0.03), rings=10, rough=0.3)
     ball(0.5, (0.6, -0.02, -0.16), '#8a7a4e', stretch=(1.6, 0.22, 0.12), rings=10)
     fin([(0.6, 0.1), (-1.05, 0.15), (-1.15, 0.05), (0.5, 0.06)], '#3a3020')
-    ball(0.05, (1.25, -0.12, 0.05), '#f4ead2')
-    ball(0.032, (1.255, -0.15, 0.05), '#120e0a')
+    ball(0.5, (1.35, 0, 0.02), '#4a3c22', stretch=(0.42, 0.32, 0.34), rings=10, rough=0.3)
+    rod((1.5, -0.12, -0.06), (1.62, -0.12, -0.04), 0.02, '#1a140c')
+    eye((1.38, -0.16, 0.09), 0.3)
 
 
 def ghost_carp():
@@ -157,9 +168,9 @@ def sunscale_grouper():
 
 
 def silver_mackerel():
-    body(2.0, 0.45, '#3a6a78', '#e8f0f2', width=0.32, metal=0.4)
+    body(2.0, 0.45, '#3a7a5a', '#e8f0f2', width=0.32, metal=0.4)
     for x in (0.55, 0.3, 0.05, -0.2, -0.45):
-        ball(0.5, (x, -0.15, 0.1), '#1e3a44', stretch=(0.05, 0.05, 0.22), turn=(0, 20, 0), rings=6)
+        ball(0.5, (x, -0.15, 0.1), '#10261c', stretch=(0.09, 0.06, 0.3), turn=(0, 25, 0), rings=6)
     fin([(0.15, 0.22), (0.0, 0.38), (-0.2, 0.2)], '#2e5260')
     for x in (-0.6, -0.7, -0.8):
         fin([(x, 0.13), (x - 0.04, 0.2), (x - 0.08, 0.12)], '#d8c050')
@@ -205,19 +216,18 @@ def gilded_albacore():
 
 def moonscale_eel():
     for index, (x, z) in enumerate([(1.0, 0.05), (0.55, -0.08), (0.1, 0.0), (-0.35, 0.12), (-0.8, 0.04)]):
-        ball(0.5, (x, 0, z), '#4a5a80', stretch=(0.62, 0.3, 0.4 - index * 0.03), rings=10, metal=0.5, glow=0.1)
+        ball(0.5, (x, 0, z), '#4a5a80', stretch=(0.62, 0.26, 0.34 - index * 0.05), rings=10, metal=0.5, glow=0.1)
     fin([(0.6, 0.15), (-1.05, 0.17), (-1.15, 0.07), (0.5, 0.1)], '#3a4a70', glow=0.1)
     # its moonlit scales: big pale spots glowing on a dark body, so the glow reads at 24 cells
     dots([(0.95, 0.06), (0.1, 0.02), (-0.75, 0.06)], '#e8f4ff', size=0.12, width=0.3, glow=5.0)
-    ball(0.05, (1.25, -0.12, 0.08), '#f4ead2')
-    ball(0.032, (1.255, -0.15, 0.08), '#120e0a')
+    eye((1.22, -0.13, 0.1), 0.3)
 
 
 def storm_marlin():
-    body(2.6, 0.55, '#1e2e48', '#c8d4e0', width=0.4, metal=0.3)
-    fin([(0.75, 0.24), (0.55, 0.95), (-0.3, 0.6), (-0.5, 0.24)], '#2a5a9a', glow=0.15)
-    tail((-1.25, 0), 0.68, '#1e2e48')
-    rod((1.2, 0, 0.06), (2.15, 0, 0.03), 0.1, '#5a6a88', tip=0.02)
+    body(2.9, 0.6, '#1a2440', '#9aa8c8', width=0.42, metal=0.3)
+    fin([(0.95, 0.26), (0.75, 1.25), (0.0, 1.05), (-0.75, 0.6), (-0.9, 0.26)], '#3a3a8a', glow=0.35)
+    tail((-1.4, 0), 0.8, '#1a2440')
+    rod((1.35, 0, 0.06), (2.4, 0, 0.03), 0.11, '#5a6a88', tip=0.02)
     for x, z in ((0.6, 0.0), (0.25, 0.1), (-0.1, -0.02), (-0.45, 0.08)):
         ball(0.5, (x, -0.2, z), '#9adcff', stretch=(0.04, 0.03, 0.2), turn=(0, 25, 0), rings=6, glow=4.0)
 

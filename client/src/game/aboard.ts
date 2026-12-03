@@ -22,7 +22,7 @@ import { Crew } from './crew.ts';
 import { type DeckRoom, DeckWalk } from './deckWalk.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import { DeckFishing, type DeckFishingRoom, fishesAt } from './fishing/deckFishing.ts';
-import { schoolProps, schoolWords } from './fishing/schoolLook.ts';
+import { schoolProps, schoolWords, schoolsTold } from './fishing/schoolLook.ts';
 import { MARK_FLOATS } from '../combat/marks.ts';
 import type { Use } from './footGear.ts';
 
@@ -202,10 +202,12 @@ export class Aboard {
     return this.heard?.takeCastRefused?.() ?? null;
   }
 
-  /** The sea's word on the nearest school told within 3 km of the player's ship, or none. */
-  schoolWords(): string | null {
-    const ship = this.heard?.ownShip;
-    return ship ? schoolWords([ship.x, ship.y], this.heard?.schools ?? []) : null;
+  /** The sea's word on the nearest school told within 3 km of the player's ship, or none: said only while they could
+   *  fish into it (`schoolsTold`), boarding no other deck (`boarding`). */
+  schoolWords(boarding: boolean): string | null {
+    const [room, ship] = [this.heard, this.heard?.ownShip];
+    if (!room || !ship || !schoolsTold({ atRest: ship.pace === 0, fighting: room.fighting, boarding })) return null;
+    return schoolWords([ship.x, ship.y], room.schools ?? []);
   }
 
   /** Opens Manage from the sea's view, or closes it. */
