@@ -114,6 +114,10 @@ impl Room {
 
     /// Opens a find for a player: kept as theirs and their account's, then paid at the room's level for finds.
     pub(crate) fn pay_find(&mut self, player: PlayerId, number: u32) {
+        // A forest block's dead pay by the character's week, not as a chest or a container.
+        if self.pay_forest_find(player, number) {
+            return;
+        }
         let Some(standing) = self.finds.standing(number) else { return };
         let (level, resource, difficulty, source) =
             (self.find_level(), self.resource_here(), self.difficulty, self.source);

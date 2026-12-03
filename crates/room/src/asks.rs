@@ -98,6 +98,10 @@ pub enum Asked {
     Passage(crate::PassageAsk),
     /// An ask of a hub town's forest (`forest_room.rs`).
     Forest(crate::ForestAsk),
+    /// Reads the note beside a forest block's body, by its place among the block's dead (`forest_dead.rs`).
+    ReadNote {
+        dead: u8,
+    },
     /// In a Breach, takes the Lodestone up and sets it down (`breach/lodestone.rs`); and at a Breach's gate, asks
     /// whether it is open to the player's company (`breach/gate.rs`).
     TakeLodestone,
@@ -470,6 +474,7 @@ impl Room {
             Asked::Outpost(ask) => self.ask_outpost(player, ask),
             Asked::Passage(ask) => self.ask_passage(player, ask),
             Asked::Forest(ask) => self.ask_forest(player, ask),
+            Asked::ReadNote { dead } => self.read_note(player, dead),
             Asked::TakeLodestone => {
                 if self.take_lodestone(player) {
                     0

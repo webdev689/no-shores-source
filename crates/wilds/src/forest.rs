@@ -163,3 +163,20 @@ pub fn forests() -> &'static [Forest] {
 pub fn forest(hub: &str) -> Option<&'static Forest> {
     forests().iter().find(|forest| forest.hub == hub)
 }
+
+/// The notes the forests' dead lie beside (`content/explore/notes.json`), each found by its place in the list.
+///
+/// # Panics
+/// Only if the file is not the shape this reads, which the crate's tests catch first.
+#[must_use]
+pub fn notes() -> &'static [String] {
+    #[derive(Deserialize)]
+    struct File {
+        notes: Vec<String>,
+    }
+    static NOTES: OnceLock<Vec<String>> = OnceLock::new();
+    NOTES.get_or_init(|| {
+        let text = include_str!("../../../content/explore/notes.json");
+        serde_json::from_str::<File>(text).unwrap_or_else(|error| panic!("content/explore/notes.json: {error}")).notes
+    })
+}

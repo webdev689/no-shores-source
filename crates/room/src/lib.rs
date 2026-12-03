@@ -42,6 +42,7 @@ pub mod fleet;
 mod floor;
 pub mod flotsam;
 mod foes;
+pub mod forest_dead;
 mod forest_room;
 pub mod friendlies;
 mod garrison;

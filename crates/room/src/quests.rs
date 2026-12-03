@@ -353,6 +353,7 @@ impl Room {
                     | Goal::Sea(_)
                     | Goal::Land(_)
                     | Goal::Scavenge(_)
+                    | Goal::DeadSearched(_)
                     | Goal::Enter(_)
                     | Goal::Buy(_)
                     | Goal::Wear(_)
