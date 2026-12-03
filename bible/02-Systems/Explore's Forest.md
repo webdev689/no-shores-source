@@ -62,7 +62,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   the tract says), the banks and the woods past them; ordinary trees, 1.1 to 1.8 times over, between their crowns;
   ferns off the trail, and grass along its edges, each kind drawn from draws of its own, so one kind changing moves no
   other. The cliffs, rocks and trees it places stand 9 m clear of its doors and
-  where a body arrives, and nothing with a solid stands within the trail's clear breadth; the page grows each tree as
+  where a body arrives, and nothing with a solid stands within the trail's clear breadth; each tree stands at the
+  lowest of the ground round its trunk, so on a bank its downhill side is in the ground; the page grows each tree as
   its climate's kind (on Saltmere, oaks and pines, [[Nature]]). Its set pieces stand on the lowest of the floor under
   them. A cave's mouths stand at either end of its stretch facing out, its chambers where written, their floor open
   11.5 m round, and the tunnel's stretches between, overlapping, at most 5 m apart along the trail and each turned to

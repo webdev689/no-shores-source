@@ -146,6 +146,30 @@ fn held(tract: &Tract, at: [f64; 2]) -> Option<f64> {
 }
 
 #[test]
+fn every_tree_stands_in_the_ground_round_its_trunk() {
+    let book = isle::catalog::catalog();
+    for tract in laid() {
+        for tree in
+            tract.placements.iter().filter(|placement| book.module(placement.module).role == isle::catalog::Role::Tree)
+        {
+            let trunk = book.module(tree.module).solids.first().map_or(0.5, |solid| solid[2]) * tree.scale;
+            for step in 0..32u32 {
+                let angle = f64::from(step) * core::f64::consts::TAU / 32.0;
+                let [x, y] = [tree.at[0] + trunk * libm::cos(angle), tree.at[1] + trunk * libm::sin(angle)];
+                let height = tract.ground.height_at(x, y);
+                assert!(
+                    !height.is_finite() || tree.at[2] <= height + 0.05,
+                    "{}: a tree's trunk at {:?} stands {:.2} m over the ground on its side",
+                    tract.key,
+                    tree.at,
+                    tree.at[2] - height
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn its_banks_close_it_in_and_great_trees_tower_over_it() {
     let forest = the_forest();
     for tract in laid() {

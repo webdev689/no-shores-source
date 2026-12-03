@@ -131,7 +131,7 @@ impl Tract {
         let way_on = Door { at: last, facing: bearing(last, trail[trail.len() - 2]) };
         let (arrive, onward) = ground.shape.along(ARRIVE_IN_M / ground.shape.length());
         let facing = bearing([0.0, 0.0], [onward[0], onward[1]]);
-        let (placements, bare) = dress(&ground, forest, kind, (&way_in, &way_on, arrive), seed);
+        let (placements, bare) = dress(&ground, &grid, forest, kind, (&way_in, &way_on, arrive), seed);
         let blocks = isle::dressing::blocks(&placements);
         Tract {
             key: kind.key.clone(),

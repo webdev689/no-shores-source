@@ -13,6 +13,7 @@ use core::f64::consts::TAU;
 use isle::Placement;
 use isle::catalog::{Role, catalog};
 use isle::draws::Draws;
+use movement::{Terrain, heights::Heights};
 
 /// How far apart cliffs stand along a wall, how far a cliff stands into its bank past the floor's edge, and how far a
 /// bank is looked for out from the trail, metres; and the height a cliff module stands, which its lift stretches to
@@ -201,6 +202,7 @@ fn grid(ground: &Ground, every: f64, draws: &mut Draws) -> Vec<[f64; 2]> {
 /// reach.
 pub(crate) fn dress(
     ground: &Ground,
+    drawn: &Heights,
     forest: &Forest,
     kind: &TractKind,
     (way_in, way_on, arrive): (&Door, &Door, [f64; 2]),
@@ -218,6 +220,19 @@ pub(crate) fn dress(
     let clear_of_rocks =
         |rocks: &[Footprint], at: [f64; 2], reach: f64| rocks.iter().all(|&(rock, its)| apart(rock, at) >= its + reach);
     let on_ground = |at: [f64; 2]| ground.height(at);
+    // The lowest of the ground as drawn, from its grid, under a trunk and round it: on a bank a tree stands with its
+    // downhill side in the ground, not over it.
+    let foot = |at: [f64; 2], trunk: f64, height: f64| {
+        (0..16u32)
+            .map(|step| f64::from(step) * TAU / 16.0)
+            .map(|angle| [at[0] + trunk * libm::cos(angle), at[1] + trunk * libm::sin(angle)])
+            .chain([at])
+            .map(|round| drawn.height_at(round[0], round[1]))
+            .filter(|height| height.is_finite())
+            .fold(height, f64::min)
+    };
+    let trunk_of =
+        |module: u16, scale: f64| catalog().module(module).solids.first().map_or(0.5, |solid| solid[2]) * scale;
 
     // Its set pieces where written, and its caves along the trail; nothing else stands in them.
     let mut roofed: Vec<Footprint> = Vec::new();
@@ -347,11 +362,11 @@ pub(crate) fn dress(
     let mut great: Vec<[f64; 2]> = Vec::new();
     // A tree where it stands clear, on the floor as often as its kind's share, on a bank or past its top most often.
     let stand_tree = |at: [f64; 2], scale: f64, module: u16, draws: &mut Draws| {
-        let trunk = catalog().module(module).solids.first().map_or(0.5, |solid| solid[2]) * scale;
+        let trunk = trunk_of(module, scale);
         let (z, keep) = match on_ground(at) {
-            Some(height) if shape.inside(at) >= 0.0 => (height, kind.floor_trees),
-            Some(height) => (height, BANK_KEPT),
-            None => (ground.top(at), PAST_KEPT),
+            Some(height) if shape.inside(at) >= 0.0 => (foot(at, trunk, height), kind.floor_trees),
+            Some(height) => (foot(at, trunk, height), BANK_KEPT),
+            None => (foot(at, trunk, ground.top(at)), PAST_KEPT),
         };
         let turn = draws.between(0.0, TAU);
         let kept = draws.unit() < keep;
@@ -366,7 +381,8 @@ pub(crate) fn dress(
         let mut draws = Stream::Elders.of(seed);
         for &[x, y, scale] in &shape.elders {
             let turn = draws.between(0.0, TAU);
-            placements.push(Placement { module, at: [x, y, shape.floor([x, y]) - 0.2], turn, scale, lift: 1.0 });
+            let z = foot([x, y], trunk_of(module, scale), shape.floor([x, y])) - 0.2;
+            placements.push(Placement { module, at: [x, y, z], turn, scale, lift: 1.0 });
             great.push([x, y]);
         }
     }
