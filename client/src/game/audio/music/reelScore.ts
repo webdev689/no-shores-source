@@ -7,7 +7,7 @@
 // Drowned Vale's synthesised band through the fights' press (game/reels/reelSound.ts).
 
 import { BLEED_S } from '../../../cinema/plates/reel.ts';
-import { type Song, type TrackSpec, type Tune, type Writer, makeSong, midiNote, tune } from './score.ts';
+import { type Song, type TrackSpec, type Tune, type Writer, makeSong, tune } from './score.ts';
 import { KIT as VALE_KIT, PRESS, TRACKS } from './valeParts.ts';
 
 /** A plate as the score hears it: its picture, and when it begins to bleed in and has bled away, seconds. */
@@ -524,6 +524,3 @@ export function reelScore(plan: ScorePlan): Song {
       }),
   );
 }
-
-/** The key a note's name is, for tests that name notes. */
-export const keyOf = midiNote;

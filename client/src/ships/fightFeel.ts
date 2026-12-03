@@ -15,8 +15,6 @@ import { batteryMouths, hullPaint, hullWaterline, SLOOP_HULL } from './hulls.ts'
 import { type SailRig, windOff } from './sails.ts';
 import { offOf, shipAxes } from './shipAxes.ts';
 import { scarMarks } from './shipScars.ts';
-
-export type { ShipPlaceLike } from './shipScars.ts';
 import { magazineOf, NEAR_MISS_M, NEAR_SPLASH_M } from './fightMoments.ts';
 import { KICKS } from './shake.ts';
 

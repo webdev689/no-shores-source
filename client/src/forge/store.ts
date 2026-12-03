@@ -39,6 +39,24 @@ async function jsonAt<T>(url: string): Promise<T> {
   return JSON.parse(new TextDecoder().decode((await contentBytes(url)).bytes)) as T;
 }
 
+/** Each table read, by its address: the figures, the hands and the gear all ask for the looks and the dyes, some
+ *  megabytes, so each is fetched and parsed once and shared. One that fails is read afresh the next time. */
+const tablesRead = new Map<string, Promise<unknown>>();
+
+/** One of the forge's tables (`looks`, `skins`, `hair`, `points-male`, `points-female`), read once. It needs no pack
+ *  index, so it can be asked for while the index still comes. */
+export function forgeTable<T>(name: string, manifest: Manifest = renders): Promise<T> {
+  const key = manifest.tables[name];
+  if (!key) return Promise.reject(new Error(`the forge publishes no table named ${name}`));
+  const url = manifest.base + key;
+  const kept = tablesRead.get(url);
+  if (kept) return kept as Promise<T>;
+  const reading = jsonAt<T>(url);
+  tablesRead.set(url, reading);
+  reading.catch(() => tablesRead.get(url) === reading && tablesRead.delete(url));
+  return reading;
+}
+
 /** A picture's bytes decoded to RGBA. The strips' alpha is all or nothing, so the canvas keeps every texel exact. */
 async function decode(bytes: ArrayBuffer, type: string): Promise<Strip> {
   const options = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
@@ -162,11 +180,9 @@ export class ForgeStore {
     return new ForgeStore(manifest, index);
   }
 
-  /** One of the forge's tables (`looks`, `skins`, `hair`, `points-male`, `points-female`). */
-  async table<T>(name: string): Promise<T> {
-    const key = this.manifest.tables[name];
-    if (!key) throw new Error(`the forge publishes no table named ${name}`);
-    return jsonAt<T>(this.manifest.base + key);
+  /** One of the forge's tables, read once (`forgeTable`). */
+  table<T>(name: string): Promise<T> {
+    return forgeTable<T>(name, this.manifest);
   }
 
   /** Where a strip by the forge's path lies; null where nothing was rendered there. */

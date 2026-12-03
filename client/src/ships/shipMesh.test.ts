@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readShipMesh, shipLanterns, shipSails, shipWaterline, VERTEX_BYTES } from './shipMesh.ts';
+import { loadShip, readShipMesh, shipLanterns, shipSails, shipWaterline, VERTEX_BYTES, warmShip } from './shipMesh.ts';
 
 const WATERLINE = { length_m: 6, beam_m: 2, draught_m: 0.5 };
 
@@ -38,6 +38,26 @@ test('a ship mesh reads as its header, its vertices and its triangles', () => {
   assert.deepEqual([...mesh.indices], [0, 1, 2, 2, 1, 3]);
   assert.equal(mesh.vertices.byteLength, 4 * VERTEX_BYTES);
   assert.deepEqual(mesh.waterline, { lengthM: 6, beamM: 2, draughtM: 0.5 });
+});
+
+test('a ship warmed ahead and loaded while it still comes is fetched once, and loaded later is fetched again', async () => {
+  const asked: string[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    asked.push(url);
+    await new Promise((done) => setTimeout(done, 5));
+    return new Response(meshFile(4, [0, 1, 2]));
+  }) as typeof fetch;
+  try {
+    warmShip('brig');
+    const [first, second] = await Promise.all([loadShip('brig'), loadShip('brig')]);
+    assert.equal(asked.length, 1, 'the warm and both loads share one fetch');
+    assert.deepEqual([first.vertexCount, second.vertexCount], [4, 4]);
+    await loadShip('brig');
+    assert.equal(asked.length, 2, 'once it came, nothing holds it here');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
 
 test('a mesh whose header claims more than its bytes hold, or a corner past its vertices, is refused', () => {

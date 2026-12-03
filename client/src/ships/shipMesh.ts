@@ -88,9 +88,28 @@ export function shipWaterline(name: string): Waterline {
   return { lengthM: measured.length_m, beamM: measured.beam_m, draughtM: measured.draught_m };
 }
 
-/** A published ship's mesh, fetched from R2 by the key the manifest names. */
-export async function loadShip(name: string): Promise<ShipMesh> {
+/** Each mesh's bytes while they come, so a ship warmed ahead (`warmShip`) and loaded before it came is fetched once. */
+const coming = new Map<string, Promise<ArrayBuffer>>();
+
+/** A published ship's mesh's bytes, from R2 by the key the manifest names. */
+async function meshBytes(name: string): Promise<ArrayBuffer> {
   const entry = (ships.ships as Readonly<Record<string, { readonly mesh: string }>>)[name];
   if (!entry) throw new Error(`no ship is published as "${name}"`);
-  return readShipMesh((await contentBytes(ships.base + entry.mesh)).bytes);
+  const url = ships.base + entry.mesh;
+  const kept = coming.get(url);
+  if (kept) return kept;
+  const reading = contentBytes(url).then(({ bytes }) => bytes);
+  coming.set(url, reading);
+  return reading.finally(() => coming.delete(url));
+}
+
+/** A published ship's mesh, fetched from R2 by the key the manifest names. */
+export async function loadShip(name: string): Promise<ShipMesh> {
+  return readShipMesh(await meshBytes(name));
+}
+
+/** Fetches a published ship's mesh into the browser's storage ahead of its loading; a failure is its loading's to
+ *  report. */
+export function warmShip(name: string): void {
+  void meshBytes(name).catch(() => undefined);
 }

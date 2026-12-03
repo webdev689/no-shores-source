@@ -12,13 +12,13 @@ import { openHull, ShipModels } from '../ships/shipModels.ts';
 import { ShipLights } from '../ships/shipLights.ts';
 import { startLandWorker } from '../terrain/landClient.ts';
 import { loadLandTexts } from '../terrain/landTexts.ts';
-import { seaWeatherOn } from '../water/seaWeather.ts';
 import { worldShown } from './worldShown.ts';
 import { EventPropsDraw } from './eventPropsDraw.ts';
 import { FigureView } from './figureView.ts';
 import { gearScreenOpen } from './gearScreen.ts';
 import { arriving, type Flow } from './flow.ts';
 import { StoryHost } from './prologue/host.ts';
+import { warmStoryShips } from './prologue/storyStart.ts';
 import { wakeOnGesture } from './uiSounds.ts';
 import { openForge } from './forge.ts';
 import { Hud } from './hud.ts';
@@ -55,6 +55,7 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   // The HUD starts veiled for loading; the story's tap to start stands in front of its loading instead.
   hud.veil(flow.mode === 'loading' ? flow.words : null);
   const story = flow.mode === 'story' ? new StoryHost(stack, canvas, () => hud.controls.open) : null;
+  if (story) warmStoryShips();
   const base = import.meta.env.BASE_URL;
   const rooms = roomsFrom(roomAsked(location.search));
   const { link, session } = accountOf(location, localStorage, sessionStorage);
@@ -71,9 +72,23 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   const eventProps = new EventPropsDraw(gpu);
   const shipModels = new ShipModels(openHull(gpu, SEA_SHIPS));
   const shipLights = new ShipLights(gpu);
-  const [world, landTexts, movement, { forge, firstPerson, store }, sloop] = await Promise.all([
-    loadWorld(base),
-    loadLandTexts(base),
+  const read = Promise.all([loadWorld(base), loadLandTexts(base)]);
+  // The landmass takes the land's worker seconds to open, so it opens as soon as the world is read, while the forge,
+  // the movement rules and the Sloop still come.
+  const opening = read.then(async ([world, landTexts]) => {
+    // Only arriving at another city's social space waits for the rules' module, to learn whether it is a ruin.
+    const another = asked !== FIRST_NODE && asked?.endsWith('-social');
+    const mainPorts = another ? await roomModule.then(mainPortsOf).catch(() => null) : null;
+    const start = (asked === null ? null : arrivalAt(world, asked, mainPorts)) ?? arrivalAt(world, FIRST_NODE);
+    if (!start) throw new Error('the world has no Overlook to arrive at');
+    if (start.node !== FIRST_NODE) {
+      flow = arriving(start.node, start.name);
+      if (flow.mode === 'loading') hud.veil(flow.words);
+    }
+    return { start, landmass: await openLandmass(land, world, landTexts, start.continent) };
+  });
+  const [[world, landTexts], movement, { forge, firstPerson, store }, sloop, { start, landmass }] = await Promise.all([
+    read,
     fetch(`${base}movement.wasm`)
       .then((answer) => {
         if (!answer.ok) throw new Error(`movement.wasm: ${answer.status}`);
@@ -82,28 +97,19 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
       .then(startMovementRules),
     openForge(gpu, figureView),
     shipModels.load(SLOOP_HULL),
+    opening,
   ]);
   // The chat, and the menu and Inspect holding Use on another player opens, over the HUD; after the interface, whose
   // keys it hears after them.
   startSocial(stack, link, session, () => forge);
   const { continents } = world;
   keepSites(siteOfWorld(world.nodes));
-  // The sea by weather, the swell the sea is drawn with, and how far the view last reached.
-  const [seaWeather, seaView] = [seaWeatherOn(roomModule, world.layoutText, world.cities), { reachM: 0 }];
+  // How far the sea's view last reached.
+  const seaView = { reachM: 0 };
   const cityAssets = loadCityAssets(base);
   const biomeOf = (id: string) => continents.find((continent) => continent.id === id)?.climate ?? null;
   const drawersOn = (opened: Landmass) => landDrawers(gpu, opened, scene, biomeOf(opened.id), cityAssets, shipScale);
-  // Only arriving at another city's social space waits for the rules' module, to learn whether it is a ruin.
-  const another = asked !== FIRST_NODE && asked?.endsWith('-social');
-  const mainPorts = another ? await roomModule.then(mainPortsOf).catch(() => null) : null;
-  const start = (asked === null ? null : arrivalAt(world, asked, mainPorts)) ?? arrivalAt(world, FIRST_NODE);
-  if (!start) throw new Error('the world has no Overlook to arrive at');
-  if (start.node !== FIRST_NODE) {
-    flow = arriving(start.node, start.name);
-    if (flow.mode === 'loading') hud.veil(flow.words);
-  }
   const shown = worldShown(world);
-  const landmass = await openLandmass(land, world, landTexts, start.continent);
   /** A landmass's land as the scene draws it, its biome's woods coloured on it past the reach of its drawn trees. */
   const terrainFor = (opened: Landmass) => {
     const biome = biomeOf(opened.id);
@@ -116,7 +122,6 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
     builtHulls,
     land,
     movement,
-    seaWeather,
     seaView,
     drawersOn,
     terrainFor,

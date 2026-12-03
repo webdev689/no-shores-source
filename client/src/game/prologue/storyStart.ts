@@ -20,7 +20,7 @@ import type { MovementRules } from '../../rules/movementRules.ts';
 import type { FoeType } from '../../rules/roster.ts';
 import type { MarkView } from '../../ships/markView.ts';
 import { HULL_LINES } from '../../ships/hullLines.ts';
-import { loadShip, shipSails } from '../../ships/shipMesh.ts';
+import { loadShip, shipSails, warmShip } from '../../ships/shipMesh.ts';
 import { HULL_NAMES, hullPaint } from '../../ships/hulls.ts';
 import { ShipView } from '../../ships/shipView.ts';
 import { castOf, scenesOf } from '../../speech/cast.ts';
@@ -105,6 +105,13 @@ export function onceFetched<Drawn = WreckDrawn>(
       fetched = null;
       throw error;
     }));
+}
+
+/** Fetches the story's ships, the brig and the frigate, into the browser's storage while the game loads, so the story
+ *  does not wait on them as it starts. */
+export function warmStoryShips(): void {
+  warmShip('brig');
+  warmShip('frigate');
 }
 
 export async function startStory(game: StoryGame, from: BeatName | null): Promise<Started> {

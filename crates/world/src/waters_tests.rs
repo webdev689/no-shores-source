@@ -299,6 +299,50 @@ fn isles_are_land_and_keep_their_own_clearance() {
     }
     let (centre, _) = isles[0];
     assert_eq!(waters.water_at([centre[0].floor(), centre[1].floor()]), None, "inside an isle is land");
+    for clear_m in [3_000.0, 25_000.0] {
+        let points = grid_points(9_000.0);
+        let one_by_one: Vec<bool> = points.iter().map(|&point| waters.clearance(point) >= clear_m).collect();
+        assert_eq!(waters.clear_of_land(points.into_iter(), clear_m), one_by_one, "{clear_m} m clear of the isles");
+    }
+}
+
+/// The points of a grid over the frame and a little past it, `step` apart, off the buckets' lines.
+fn grid_points(step: f64) -> Vec<[f64; 2]> {
+    let (columns, rows) = ((FRAME_WIDTH_M as f64 / step) as i64, (FRAME_HEIGHT_M as f64 / step) as i64);
+    (-1..=rows + 1)
+        .flat_map(|row| {
+            (-1..=columns + 1).map(move |column| [(column as f64 + 0.37) * step, (row as f64 + 0.61) * step])
+        })
+        .collect()
+}
+
+#[test]
+fn the_mask_of_clear_points_agrees_with_clearance_point_by_point() {
+    let waters = Waters::new(&world_layout());
+    let mut points = grid_points(7_000.0);
+    points.extend([[f64::NAN, 0.0], [0.0, 0.0], [FRAME_WIDTH_M as f64, FRAME_HEIGHT_M as f64]]);
+    for clear_m in [0.0, 3_000.0, 40_000.0] {
+        let one_by_one: Vec<bool> = points.iter().map(|&point| waters.clearance(point) >= clear_m).collect();
+        assert_eq!(waters.clear_of_land(points.iter().copied(), clear_m), one_by_one, "{clear_m} m clear");
+    }
+}
+
+#[test]
+fn each_bucket_lists_every_edge_that_measuring_them_all_keeps() {
+    let waters = Waters::new(&world_layout());
+    let half_diagonal = BUCKET_M * std::f64::consts::FRAC_1_SQRT_2 + 1.0;
+    for bucket in (0..waters.rows * waters.columns).step_by(11) {
+        let (column, row) = (bucket % waters.columns, bucket / waters.columns);
+        let middle = [(column as f64 + 0.5) * BUCKET_M, (row as f64 + 0.5) * BUCKET_M];
+        let distances: Vec<f64> =
+            waters.edges.iter().map(|edge| to_segment(middle, edge.from, edge.to).0.sqrt()).collect();
+        let least = distances.iter().copied().fold(f64::INFINITY, f64::min);
+        let kept: Vec<u32> = (0..distances.len() as u32)
+            .filter(|&edge| distances[edge as usize] <= least + 2.0 * half_diagonal)
+            .collect();
+        assert_eq!(waters.nearest_lists[bucket], kept, "bucket {bucket}");
+        assert_eq!(waters.coast_gaps[bucket], least, "bucket {bucket}");
+    }
 }
 
 #[test]

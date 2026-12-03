@@ -11,6 +11,7 @@ import {
   type WatersTable,
 } from '../rules/watersRules.ts';
 import type { Point2 } from '../overworld/ground.ts';
+import { SeaWeather } from '../water/seaWeather.ts';
 import { ISLANDS } from './hudLaw.ts';
 import { waterNamer, type WaterNamed } from './seaHostiles.ts';
 import { type PortCity, portCities, portsOf, type WorldData } from './worldData.ts';
@@ -45,20 +46,22 @@ export function watersOnce(module: Promise<WebAssembly.Module>, world: WorldData
     .then((compiled) => openWaters(compiled, world));
 }
 
-/** The waters opened once (`watersOnce`), each told to `told` as they open, and `whenOpen` running what needs them now
- *  only once they are. */
+/** The waters opened once (`watersOnce`), each told to `told` as they open, `whenOpen` running what needs them now
+ *  only once they are, and the sea by weather on the same rules, null until they open. */
 export function keptWaters(module: Promise<WebAssembly.Module>, world: WorldData, told: (open: OpenWaters) => void) {
   const waters = watersOnce(module, world);
   let opened: OpenWaters | null = null;
+  let weather: SeaWeather | null = null;
   waters.then(
     (open) => {
       opened = open;
+      weather = new SeaWeather(open.rules);
       told(open);
     },
     (error: unknown) => console.error('the waters could not be opened:', error),
   );
   const whenOpen = (use: (open: OpenWaters) => void) => void (opened && use(opened));
-  return { waters, whenOpen };
+  return { waters, whenOpen, weather: (): SeaWeather | null => weather };
 }
 
 /** The locked seas, those of the islands not yet named (`ISLANDS`), which no voyage is planned into: whether a point
@@ -68,9 +71,6 @@ export interface SeaLock {
   at(point: Point2): boolean;
   cell(x: number, y: number): boolean;
 }
-
-/** No sea locked: before the waters are open. */
-export const NO_LOCK: SeaLock = { at: () => false, cell: () => false };
 
 /** The locked seas of the opened waters, the islands named by `names`. */
 export function seaLockOf(open: OpenWaters, names: Readonly<Record<string, string>> = ISLANDS): SeaLock {

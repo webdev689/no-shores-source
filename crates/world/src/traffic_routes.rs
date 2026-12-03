@@ -145,8 +145,7 @@ impl Mask {
     pub(super) fn new(waters: &Waters) -> Self {
         let columns = (FRAME_WIDTH_M as f64 / MASK_CELL_M).ceil() as usize;
         let rows = (FRAME_HEIGHT_M as f64 / MASK_CELL_M).ceil() as usize;
-        let clear =
-            (0..rows * columns).map(|cell| waters.clearance(Self::middle(columns, cell)) >= MASK_CLEAR_M).collect();
+        let clear = waters.clear_of_land((0..rows * columns).map(|cell| Self::middle(columns, cell)), MASK_CLEAR_M);
         Self { columns, rows, clear }
     }
 
