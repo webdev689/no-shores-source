@@ -20,9 +20,8 @@ fn laid_one() -> &'static (Vec<Layout>, land::ground::Ground) {
         let continent = world.continents.into_iter().find(|each| each.id == "continent-1").expect("the continent");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
         let builders = bake::builders(&root).expect("the builders read");
-        let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
         let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
-        city::settle(&mut landmass, &city).expect("its city settles");
+        city::settle(&mut landmass).expect("its city settles");
         let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
         (layouts, landmass.surface)
     })

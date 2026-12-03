@@ -90,12 +90,19 @@ fn off_way(path: &Path, at: [f64; 2], at_least: f64) -> bool {
 /// place. The ways after the first `dressed`, the footpaths round a piece (`clearing::round_rim`), are dressed with
 /// nothing, and kept clear like the rest.
 pub fn dress(kit: &mut Kit, areas: &[Area], (paths, dressed): (&[Path], usize), moduled: &[bool]) {
+    // A village's streets and lanes are kept clear as the layout's own ways are.
+    let streets = crate::seat::streets(kit.into);
     for (number, path) in paths.iter().enumerate().take(dressed) {
-        let others: Vec<&Path> =
-            paths.iter().enumerate().filter(|(other, _)| *other != number).map(|(_, other)| other).collect();
+        let others: Vec<&Path> = paths
+            .iter()
+            .enumerate()
+            .filter(|(other, _)| *other != number)
+            .map(|(_, other)| other)
+            .chain(&streets)
+            .collect();
         along(kit, areas, path, &others);
     }
-    let all: Vec<&Path> = paths.iter().collect();
+    let all: Vec<&Path> = paths.iter().chain(&streets).collect();
     for (area, _) in areas.iter().zip(moduled.iter().chain(std::iter::repeat(&false))).filter(|(_, module)| !**module) {
         match area.kind {
             AreaKind::Shrine => stone_ring(kit, area, &all),
@@ -181,9 +188,11 @@ fn fold(kit: &mut Kit, area: &Area, ways: &[&Path]) {
 /// How many stones a shrine's ring stands, and how far past the corners of what it rings, metres.
 const RING_STONES: u32 = 12;
 const RING_PAST_M: f64 = 6.0;
+/// How far a stone steps out at a time past a way, metres.
+const RING_STEP_M: f64 = 0.5;
 
 /// A shrine's ring of standing stones round the largest thing seated about its middle (a shrine is standing stones
-/// round an altar), a few leaning, every fifth fallen; none on a way or on what is seated.
+/// round an altar), a few leaning, every fifth fallen; none on a way or on what is seated: one a way runs by steps out.
 fn stone_ring(kit: &mut Kit, area: &Area, ways: &[&Path]) {
     // Round the largest thing seated about the middle (the shrine's mound or altar), not the middle itself.
     let near = area.radius * 0.7;
@@ -198,12 +207,14 @@ fn stone_ring(kit: &mut Kit, area: &Area, ways: &[&Path]) {
     let start = kit.draw() * TAU;
     for number in 0..RING_STONES {
         let angle = start + f64::from(number) * TAU / f64::from(RING_STONES) + (kit.draw() - 0.5) * 0.15;
-        let at = ahead(centre, [0.0, -1.0], radius, angle);
         let size = [1.1 + kit.draw() * 0.4, 0.7 + kit.draw() * 0.2, 2.6 + kit.draw() * 1.6];
         let lean = (kit.draw() - 0.5) * 0.12;
-        if !clear(kit, ways, at, 2.0) {
-            continue;
-        }
+        // A stone a way runs by steps out along its bearing until it stands clear, as far again as the ring stands
+        // past what it rings at the most.
+        let out = (0..=(RING_PAST_M / RING_STEP_M) as u32)
+            .map(|step| ahead(centre, [0.0, -1.0], radius + f64::from(step) * RING_STEP_M, angle))
+            .find(|&at| clear(kit, ways, at, 2.0));
+        let Some(at) = out else { continue };
         if number % 5 == 2 {
             kit.stand(Shape::Block, at, [size[1] + 0.3, size[2], size[1]], angle, Material::Stone, 0.3);
         } else {
@@ -358,3 +369,7 @@ fn scene(kit: &mut Kit, middle: [f64; 2], way: [f64; 2]) {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "dressing_tests.rs"]
+mod tests;

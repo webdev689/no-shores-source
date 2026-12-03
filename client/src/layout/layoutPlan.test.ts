@@ -15,7 +15,8 @@ test('nothing wild grows on a run: its beats and its way are cleared', () => {
     paths: [],
     buildings: [],
     props: [{ model: 1, at: [0, 0, 0], yaw: 0, building: false, footprint: [0, 0, 1, 1], open: false }],
-    tiles: [],
+    ways: [],
+    squares: [],
     solids: [],
     rooms: [],
     pads: [],
@@ -72,7 +73,8 @@ test('nothing wild grows on a path: a track and a footpath are cleared as wide a
     ],
     buildings: [],
     props: [{ model: 1, at: [0, 0, 0], yaw: 0, building: false, footprint: [0, 0, 1, 1], open: false }],
-    tiles: [],
+    ways: [],
+    squares: [],
     solids: [],
     rooms: [],
     pads: [],
@@ -101,7 +103,8 @@ test("a chalk zone's rubble is chalk, and its other solids are as they were", ()
       ring: [],
       buildings: [],
       props: [],
-      tiles: [],
+      ways: [],
+      squares: [],
       rooms: [],
       pads: [],
       areas: [],
@@ -143,4 +146,54 @@ test("a layout's plantings reach nature as placed instances", () => {
   ]);
   assert.deepEqual(planted(0, -4), [{ kind: 'gorse', at: [10, -200] }]);
   assert.deepEqual(planted(1, 1), [], 'none where nothing is planted');
+});
+
+test("nothing wild grows on a village's ways, to a metre past their edges, nor on its squares", () => {
+  const laid = {
+    id: 'downs',
+    kind: 'patrol',
+    name: 'Downs',
+    theme: '',
+    ring: [],
+    spawns: [],
+    areas: [],
+    paths: [],
+    buildings: [],
+    props: [{ model: 1, at: [0, 0, 0], yaw: 0, building: false, footprint: [0, 0, 1, 1], open: false }],
+    ways: [
+      {
+        kind: 'Street',
+        width: 6,
+        points: [
+          [0, 0, 3],
+          [40, 0, 4],
+        ],
+      },
+    ],
+    squares: [
+      {
+        kind: 'Green',
+        ring: [
+          [50, -10],
+          [70, -10],
+          [70, 10],
+          [50, 10],
+        ],
+        level: 4,
+      },
+    ],
+    solids: [],
+    rooms: [],
+    pads: [],
+  } as unknown as NodeLayout;
+  const plan = planOfLayouts([laid]);
+  assert.ok(plan);
+  const covers = (x: number, y: number) =>
+    (plan.clearings ?? []).some((clearing) => Math.hypot(x - clearing.at[0], y - clearing.at[1]) <= clearing.radius);
+  assert.ok(covers(20, 0) && covers(20, 3.9) && covers(6, -3), 'the street, to a metre past its 6 m by its clearings');
+  assert.ok(!covers(20, 6), 'past that the wild grows');
+  const squared = plan.pads.some(
+    ({ bounds: [west, north, east, south] }) => west === 50 && north === -10 && east === 70 && south === 10,
+  );
+  assert.ok(squared, 'the green is kept clear to its ring');
 });

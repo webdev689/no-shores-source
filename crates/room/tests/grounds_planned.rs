@@ -22,9 +22,8 @@ fn continent(id: &str) -> Vec<layout::Layout> {
     let continent = world.continents.into_iter().find(|continent| continent.id == id).expect("the continent");
     let edits = land::edits::parse(&read(&format!("content/world/land/{id}.json"))).expect("the edits parse");
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
     let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     layout::settle::settle(&mut landmass, &builders.book, &builders.briefs)
 }
 
@@ -263,7 +262,8 @@ fn saltmeres_grounds_keep_every_distance_the_bake_plans_them_by() {
         }
         let across = |banner: [f64; 2]| (banner[0] - hamlet.at[0]) * toward[1] - (banner[1] - hamlet.at[1]) * toward[0];
         assert!(across(raid.banners[0]) * across(raid.banners[1]) < 0.0, "{id}: one either side");
-        let reach = raid.stores.iter().map(|store| distance(*store, raid.at)).fold(0.0, f64::max);
+        // Round its stores and its hamlet's middle, where the held map marks it.
+        let reach = raid.stores.iter().chain([&hamlet.at]).map(|at| distance(*at, raid.at)).fold(0.0, f64::max);
         assert!((raid.radius - (reach + RAID_PAST).max(RAID_LEAST)).abs() < 1e-9, "{id}: the raid's radius");
         let hit = standing.iter().find(|print| overlaps(fissure.at, FISSURE_HALF, FISSURE_CLEAR, **print));
         assert!(hit.is_none(), "{id}: the fissure is 1 m clear of everything standing, not {hit:?}");

@@ -20,9 +20,8 @@ fn continent_one(briefs: &Briefs) -> (Vec<layout::Layout>, Vec<Vec<[f64; 2]>>, l
         edits.nodes.iter().map(|node| node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect());
     let claims = claims.collect();
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
     let mut landmass = land::landmass::generate(&continent, edits).expect("continent-1 generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     let layouts = layout::settle::settle(&mut landmass, &builders.book, briefs);
     (layouts, claims, landmass.surface)
 }
@@ -93,6 +92,11 @@ fn shot_list() {
     for id in ZONES {
         let laid = layouts.iter().find(|layout| layout.id == id).expect("the zone lays out");
         let mut views = Vec::new();
+        // In the open, as the list's check below asks.
+        let floor = |at: [f64; 2]| ground.height_at(at[0], at[1]);
+        let open = |at: [f64; 2]| {
+            laid.boxes.iter().all(|b| off_box(at, b) >= 0.6 || b[5] >= floor(at) + 1.9 || b[4] <= floor(at) + 0.3)
+        };
         // Where an area's first way enters, a little inside the rim; with no way, south of its middle.
         let stand_in = |area: &layout::areas::Area| {
             let from = way_in(laid, area).unwrap_or([area.at[0], area.at[1] + area.radius]);
@@ -127,10 +131,6 @@ fn shot_list() {
                     [before.x + across[0] * off, before.y + across[1] * off]
                 })
             });
-            let floor = |at: [f64; 2]| ground.height_at(at[0], at[1]);
-            let open = |at: [f64; 2]| {
-                laid.boxes.iter().all(|b| off_box(at, b) >= 0.6 || b[5] >= floor(at) + 1.9 || b[4] <= floor(at) + 0.3)
-            };
             if let Some(stand) = banks.into_iter().find(|&at| ring_holds(&laid.ring, at[0], at[1]) && open(at)) {
                 let toward = [after.x, after.y];
                 views.push(view(stand, compass(stand, toward), "first", "river_0"));
@@ -166,9 +166,16 @@ fn shot_list() {
             let Some(socket) = found.sockets.first().filter(|_| !found.name.starts_with("cliff-stair")) else {
                 continue;
             };
-            let out =
-                solid.place([socket.at[0] + socket.facing[0] * 14.0, socket.at[1] + socket.facing[1] * 14.0, 0.0]);
-            let stand = [out[0], out[1]];
+            // 14 m out, or a little further where something stands there (a way's signpost).
+            let out = |metres: f64| {
+                let out = solid.place([
+                    socket.at[0] + socket.facing[0] * metres,
+                    socket.at[1] + socket.facing[1] * metres,
+                    0.0,
+                ]);
+                [out[0], out[1]]
+            };
+            let stand = [14.0, 16.0, 18.0, 20.0].map(out).into_iter().find(|&at| open(at)).unwrap_or(out(14.0));
             views.push(view(
                 stand,
                 compass(stand, [solid.at[0], solid.at[1]]),

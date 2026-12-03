@@ -3,8 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { BuildingTable, PropTable } from '../models/tables.ts';
 import { startLand } from '../rules/landRules.ts';
-import { parseBlockFile, type RmbBlock } from './blocks.ts';
-import { buildCity, type Chunk, type CityData } from './cityBuild.ts';
+import { buildCity, type Chunk, type CityData, type CityTables } from './cityBuild.ts';
 import { chunkDraws, withinMiddle } from './crystalInstances.ts';
 import type { CityPlan } from './plan.ts';
 import { NEAR_M } from './tiers.ts';
@@ -14,34 +13,25 @@ const LAND_WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_w
 /** The six ruined cities' continents. */
 const RUINS = ['continent-2', 'continent-3', 'continent-5', 'continent-6', 'continent-7', 'continent-8'];
 
-/** The ruins' plans as the land's worker plans them, their blocks and the forged tables, from the repository's
- *  files. */
-async function ruinsForBudget(): Promise<{ plans: CityPlan[]; blocks: Map<string, RmbBlock>; tables: object }> {
+/** The ruins' plans as the land's worker plans them, and the town's plans and forged props' tables, from the
+ *  repository's files. */
+async function ruinsForBudget(): Promise<{ plans: CityPlan[]; tables: CityTables }> {
   const land = await startLand(
     await readFile(LAND_WASM).catch(() => {
       throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
     }),
   );
-  const rmbText = await content('world/rmb/index.json');
-  const index = JSON.parse(rmbText) as { blocks: readonly (readonly [string, string])[] };
-  const files = [...new Set(index.blocks.map((row) => row[1]))].sort();
-  const texts = await Promise.all(files.map((file) => content(`world/rmb/${file}`)));
-  const [buildings, props, briefs] = await Promise.all([
-    content('forged/buildings.json'),
-    content('forged/props.json'),
-    content('world/briefs.json'),
-  ]);
-  const builders = `"rmbBlocks":[${texts.join(',')}],"forged":{"buildings":${buildings},"props":${props}},"briefs":${briefs}`;
+  const [buildings, props] = await Promise.all([content('world/town/plans.json'), content('forged/props.json')]);
   const layout = await content('world/layout.json');
   const plans: CityPlan[] = [];
   for (const continent of RUINS) {
-    land.open(layout, continent, await content(`world/land/${continent}.json`), true, rmbText, builders);
+    land.open(layout, continent, await content(`world/land/${continent}.json`), true);
     plans.push(JSON.parse(land.cityPlan() ?? 'null') as CityPlan);
   }
-  const blocks = new Map<string, RmbBlock>();
-  for (const text of texts) for (const block of parseBlockFile(text)) blocks.set(block.name, block);
-  const tables = { buildings: JSON.parse(buildings) as BuildingTable, props: JSON.parse(props) as PropTable };
-  return { plans, blocks, tables };
+  return {
+    plans,
+    tables: { buildings: JSON.parse(buildings) as BuildingTable, props: JSON.parse(props) as PropTable },
+  };
 }
 
 /** The triangles some instance runs draw. */
@@ -64,11 +54,11 @@ function seenFrom(data: CityData, eye: readonly number[], bearing: number): Chun
 }
 
 test("every ruined city's crystal stays within the city's budgets, and builds in about the time a whole one does", async () => {
-  const { plans, blocks, tables } = await ruinsForBudget();
+  const { plans, tables } = await ruinsForBudget();
   const climate = { climate: 'temperate', season: 'summer' } as const;
   const build = (plan: CityPlan, ruined: boolean) => {
     const started = performance.now();
-    const data = buildCity({ ...plan, ruined }, climate, blocks, tables as Parameters<typeof buildCity>[3]);
+    const data = buildCity({ ...plan, ruined }, climate, tables);
     return { data, ms: performance.now() - started };
   };
   for (const plan of plans) {

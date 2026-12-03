@@ -139,8 +139,25 @@ pub fn measured(ledge: &Ledge, ground: &Ground, carved: &Sculpts) -> Option<(u32
         .find(|socket| socket.name == "top")
         .map_or(0.0, |top| top.at[2]);
     let rises = (LEAST_RISE_M - 1.0..=MOST_RISE_M).contains(&(top_m - foot_m)) && top_m - foot_m <= baked + 1e-9;
-    (rises && walked && under_steps).then_some((number, run, foot_m, top_m))
+    let along = |reach: f64| land([ledge.edge[0] + ledge.way[0] * reach, ledge.edge[1] + ledge.way[1] * reach]);
+    let onto = walked_onto(along, top_m);
+    (rises && walked && under_steps && onto).then_some((number, run, foot_m, top_m))
 }
+
+/// Whether the high floor is walked on from a stair's top landing (at `top_m`): the land where the landing ends within
+/// a step of it, and on no steeper than a body walks, so a ledge never lands at a terrace's edge. `along` is the land's
+/// height a reach past the ledge's edge, metres.
+fn walked_onto(along: impl Fn(f64) -> f64, top_m: f64) -> bool {
+    let at = |step: i32| along(OVER_M + f64::from(step) * ONTO_STEP_M);
+    top_m - at(0) <= STEP_M
+        && (1..=(ONTO_M / ONTO_STEP_M) as i32).all(|step| (at(step) - at(step - 1)).abs() <= ONTO_STEP_M * ONTO_GRADE)
+}
+
+/// How far past a stair's top the high floor is walked, metres, the step it is sampled at, and the steepest grade it
+/// may take there: under a body's (`movement`'s slope, 1.19).
+const ONTO_M: f64 = 3.0;
+const ONTO_STEP_M: f64 = 0.25;
+const ONTO_GRADE: f64 = 1.0;
 
 /// How far apart the slot's floor and the land under a stair are sampled, and the most they may rise between two
 /// samples, or stand over the stair's steps, metres: a body's step.
@@ -276,4 +293,20 @@ pub fn build(kit: &mut Kit, ledge: &Ledge, carved: &Sculpts) {
     let baked = module.sockets.iter().find(|socket| socket.name == "top").map_or(module.size[2], |top| top.at[2]);
     let (name, high) = (module.name.clone(), module.size[2] * (top_m - foot_m) / baked.max(1.0));
     crate::modules::stand_stretched(kit, &name, [middle[0], middle[1], foot_m], ("top", ledge.way), high);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_ledge_lands_only_where_the_high_floor_is_walked_on_from_its_top() {
+        let top = 10.0;
+        // Level onto the high floor.
+        assert!(walked_onto(|_| top, top));
+        // The high floor falls 4 m within the landing's span: a body stepping off the landing would fall.
+        assert!(!walked_onto(|reach| if reach < 2.0 { top } else { top - 4.0 }, top));
+        // Past the landing, steeper than a body walks.
+        assert!(!walked_onto(|reach| top - (reach - OVER_M).max(0.0) * 2.0, top));
+    }
 }

@@ -5,13 +5,13 @@ import { groundPlates, plateSkirts } from './cityGround.ts';
 import { emptyMesh } from './mesh.ts';
 import { CELL_M, type CityPlan, type PlanCell, type Ramp, type Solid } from './plan.ts';
 
-/** Two avenue cells side by side round (0, 0), the west at 20 m and the east at 30 m, and the ramp across their
+/** Two forecourt cells side by side round (0, 0), the west at 20 m and the east at 30 m, and the ramp across their
  *  edge: 60 m along the road, 40.8 m across it, falling west. */
 function rampedPlan(): CityPlan {
   const [west, north] = [-CELL_M, -CELL_M / 2];
   const cells: PlanCell[] = [
-    { column: 0, row: 0, ground: 'level', level: 20, use: 'avenue' },
-    { column: 1, row: 0, ground: 'level', level: 30, use: 'avenue' },
+    { column: 0, row: 0, ground: 'level', level: 20, use: 'forecourt' },
+    { column: 1, row: 0, ground: 'level', level: 30, use: 'forecourt' },
   ];
   const ramp: Ramp = {
     piece: 'ramp',
@@ -62,7 +62,7 @@ function inside([a, b, third]: [number, number][], [x, y]: [number, number]): bo
 
 test("the cells' plates are cut round a ramp and cover the rest of the cells", () => {
   const plan = rampedPlan();
-  const found = triangles(groundPlates(plan, new Map(), [0], 1).tops);
+  const found = triangles(groundPlates(plan, 1).tops);
   // The plates are drawn from the city's middle, which is where the ramp crosses the edge.
   for (const point of [
     [-29, 0],

@@ -222,10 +222,11 @@ fn fits(
     }
     let boxed = near.iter().any(|other| overlaps(room, &other[..]) && over(other, ground));
     let propped = standing.props.iter().any(|prop| overlaps(room, &prop.footprint));
+    // Its whole swing off every building's walls, turned with it: each of its edges, and its middle inside them.
+    let swung = [[room[0], room[1]], [room[2], room[1]], [room[2], room[3]], [room[0], room[3]]];
     let housed = standing.buildings.iter().any(|building| {
         let off = if building.open { OFF_ROOMS_M } else { OFF_BUILDINGS_M };
-        let [west, north, east, south] = building.footprint;
-        overlaps(room, &[west - off, north - off, east + off, south + off])
+        building.gap(at) < off || (0..4).any(|side| building.off_line(swung[side], swung[(side + 1) % 4]) < off)
     });
     let on_way = standing.paths.iter().any(|path| {
         let reach = path.tier.width() / 2.0 + OFF_WAYS_M + HALF_WIDE_M;
@@ -247,4 +248,39 @@ pub fn rounds_of(areas: &[crate::areas::Area], climbs: &[[f64; 7]], runs: &[crat
         crate::carve::lookouts(climbs).map(|pair| Round { at: [pair[1][0], pair[1][1]], reach: LOOKOUT_REACH_M });
     let beats = runs.iter().flat_map(|run| run.beats.iter().map(|beat| Round { at: beat.at, reach: beat.radius }));
     kept.map(|area| Round { at: area.at, reach: area.radius }).chain(lookouts).chain(beats).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_turned_building_s_corner_poking_into_a_swing_between_its_corners_keeps_the_chest_out() {
+        let plan = town::plan_library::FIRST_PLAN_ID;
+        let measure = &crate::book::plans()[&plan];
+        let half = [(measure.max[0] - measure.min[0]) / 2.0, (measure.max[2] - measure.min[2]) / 2.0];
+        // A house turned 45 degrees north of the swing, its southmost corner 0.3 m into it at its north edge's middle,
+        // its own corners and middle well clear.
+        let corner = town::standing::placed([0.0, 0.0], 45.0, [half[0], -half[1]]);
+        let tip = [0.0, -HALF_DEEP_M + 0.3];
+        let at = [tip[0] - corner[0], tip[1] - corner[1], 5.0];
+        let house = Seated {
+            model: plan,
+            at,
+            yaw: 45.0,
+            building: true,
+            footprint: [0.0; 4],
+            kind: "house".to_owned(),
+            open: false,
+            grounded: false,
+        };
+        let field = Field::level(-96.0, -96.0, 24, 24);
+        let ring = [[-90.0, -90.0], [90.0, -90.0], [90.0, 90.0], [-90.0, 90.0]];
+        let buildings = [house];
+        let standing =
+            |buildings| Standing { boxes: &[], buildings, props: &[], plantings: &[], paths: &[], spawns: &[] };
+        let floor = |_: f64, _: f64| 5.0;
+        assert!(fits([0.0, 0.0], 0, &field, &ring, standing(&[]), (&[], &floor)), "open ground holds it");
+        assert!(!fits([0.0, 0.0], 0, &field, &ring, standing(&buildings), (&[], &floor)), "the corner keeps it out");
+    }
 }

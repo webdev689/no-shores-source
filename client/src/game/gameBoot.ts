@@ -92,8 +92,7 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   const [seaWeather, seaView] = [seaWeatherOn(roomModule, world.layoutText, world.cities), { reachM: 0 }];
   const cityAssets = loadCityAssets(base);
   const biomeOf = (id: string) => continents.find((continent) => continent.id === id)?.climate ?? null;
-  const drawersOn = (opened: Landmass) =>
-    landDrawers(gpu, opened, scene, biomeOf(opened.id), base, cityAssets, shipScale);
+  const drawersOn = (opened: Landmass) => landDrawers(gpu, opened, scene, biomeOf(opened.id), cityAssets, shipScale);
   // Only arriving at another city's social space waits for the rules' module, to learn whether it is a ruin.
   const another = asked !== FIRST_NODE && asked?.endsWith('-social');
   const mainPorts = another ? await roomModule.then(mainPortsOf).catch(() => null) : null;

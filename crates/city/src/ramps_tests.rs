@@ -1,9 +1,9 @@
 use super::*;
-use crate::grid::{Grid, SIDE_CELLS};
+use crate::grid::{Grid, REACH_CELLS, SIDE_CELLS};
 use crate::walls::cut;
 
-/// The middle cell (35, 35) the landmark's at 87 m; east of it an avenue's head at 52.25 m, then north 42, then 41.8
-/// (a rise too small to ramp); a second avenue from the east (41 m) shares the head's edge. The plaza stands
+/// The middle cell the landmark's at 87 m; east of it an avenue's head, its forecourt, at 52.25 m, then north
+/// 42, then 41.8; a second avenue from the east (41 m) shares the head. The plaza stands
 /// north-west, over the landmark's north side, so the switchback's top is at the head's north end.
 struct Town {
     grid: Grid,
@@ -12,11 +12,15 @@ struct Town {
     avenues: Vec<Vec<(usize, usize)>>,
 }
 
-const LANDMARK: (usize, usize) = (35, 35);
-const HEAD: (usize, usize) = (36, 35);
-const NORTH: (usize, usize) = (36, 34);
-const FAR_NORTH: (usize, usize) = (36, 33);
-const EAST: (usize, usize) = (37, 34);
+/// A cell `east` and `north` of the middle one.
+const fn off(east: usize, north: usize) -> (usize, usize) {
+    (REACH_CELLS + east, REACH_CELLS - north)
+}
+const LANDMARK: (usize, usize) = off(0, 0);
+const HEAD: (usize, usize) = off(1, 0);
+const NORTH: (usize, usize) = off(1, 1);
+const FAR_NORTH: (usize, usize) = off(1, 2);
+const EAST: (usize, usize) = off(2, 1);
 const PLAZA: [f64; 4] = [-130.0, -170.0, 40.0, -50.0];
 const BASE: [f64; 4] = [-50.0, -50.0, 50.0, 50.0];
 
@@ -25,10 +29,10 @@ fn town() -> Town {
     let mut uses = vec![Use::Open; SIDE_CELLS * SIDE_CELLS];
     for (cell, level, used) in [
         (LANDMARK, 87.0, Use::Landmark),
-        (HEAD, 52.25, Use::Avenue),
-        (NORTH, 42.0, Use::Avenue),
-        (FAR_NORTH, 41.8, Use::Avenue),
-        (EAST, 41.0, Use::Avenue),
+        (HEAD, 52.25, Use::Forecourt),
+        (NORTH, 42.0, Use::Open),
+        (FAR_NORTH, 41.8, Use::Open),
+        (EAST, 41.0, Use::Open),
     ] {
         footings[index(cell.0, cell.1)] = Footing::Level { level };
         uses[index(cell.0, cell.1)] = used;
@@ -63,53 +67,10 @@ fn close(a: f64, b: f64) -> bool {
 }
 
 #[test]
-fn a_ramp_runs_the_roads_width_along_it_centred_on_the_two_cells_edge() {
-    let town = town();
-    let laid = laid(&town);
-    let edge = town.grid.bounds(HEAD.0, HEAD.1)[1];
-    let road = town.grid.centre(HEAD.0, HEAD.1)[0];
-    let ramp = of(&laid, Piece::Ramp).into_iter().find(|ramp| holds(ramp.pad.bounds, road, edge)).expect("the ramp");
-    // 10.25 m of rise wants 61.5 m of run: half of it into each cell, its walls either side of the road.
-    let [west, north, east, south] = ramp.pad.bounds;
-    assert!(close(west, road - ROAD_M / 2.0 - WALL_M) && close(east, road + ROAD_M / 2.0 + WALL_M), "{west} {east}");
-    assert!(close(north, edge - 30.75) && close(south, edge + 30.75), "{north} {south}");
-    assert_eq!((ramp.pad.level, ramp.pad.fall), (42.0, Some(Fall::South(52.25))));
-    assert!(close(ramp.slope, 10.25 / 61.5));
-    let expected = [[road, edge + 30.75, 52.25], [road, edge - 30.75, 42.0]];
-    assert!(ramp.line.iter().flatten().zip(expected.iter().flatten()).all(|(&a, &b)| close(a, b)), "{:?}", ramp.line);
-}
-
-#[test]
-fn a_rise_under_half_a_metre_has_no_ramp_a_small_one_the_shortest_and_a_shared_edge_one_ramp() {
-    let town = town();
-    let laid = laid(&town);
-    let ramps = of(&laid, Piece::Ramp);
-    assert_eq!(ramps.len(), 2, "north to head, once for both avenues, and east to north: {ramps:?}");
-    let short = ramps.iter().find(|ramp| ramp.pad.fall == Some(Fall::East(41.0))).expect("east to north");
-    assert!(close(short.pad.bounds[2] - short.pad.bounds[0], SHORTEST_M) && close(short.pad.level, 42.0));
-    let between = |a: (usize, usize), b: (usize, usize)| {
-        let [x, y] = [town.grid.centre(a.0, a.1), town.grid.centre(b.0, b.1)];
-        ramps.iter().any(|ramp| holds(ramp.pad.bounds, (x[0] + y[0]) / 2.0, (x[1] + y[1]) / 2.0))
-    };
-    assert!(!between(FAR_NORTH, NORTH), "0.2 m of rise is walked on the pads' blend");
-}
-
-#[test]
-fn every_ramp_leaves_each_cells_middle_flat() {
-    let town = town();
-    for ramp in of(&laid(&town), Piece::Ramp) {
-        for cell in [HEAD, NORTH, FAR_NORTH, EAST] {
-            let [x, y] = town.grid.centre(cell.0, cell.1);
-            let half = ROAD_M / 2.0;
-            let [west, north, east, south] = ramp.pad.bounds;
-            assert!(
-                !(east > x - half && west < x + half && south > y - half && north < y + half),
-                "{ramp:?} reaches {cell:?}'s middle"
-            );
-        }
-        let run = (ramp.pad.bounds[2] - ramp.pad.bounds[0]).max(ramp.pad.bounds[3] - ramp.pad.bounds[1]);
-        assert!((SHORTEST_M - 1e-9..=LONGEST_M + 1e-9).contains(&run));
-    }
+fn only_the_forecourt_climbs_no_ramp_joins_an_avenues_cells() {
+    let laid = laid(&town());
+    assert!(of(&laid, Piece::Ramp).is_empty(), "the town walks the land between: {:?}", of(&laid, Piece::Ramp));
+    assert_eq!(of(&laid, Piece::Leg).len(), 3, "the head's switchback alone");
 }
 
 #[test]
@@ -210,15 +171,15 @@ fn every_wall_stands_on_its_ramps_and_every_sloped_top_follows_the_way_it_guards
 
 /// A harbour avenue's first cell at 5 m, with a pier's root 3.7 m off its north edge, and the quay past it.
 fn harbour_flights(roots: Vec<[f64; 2]>, quay: Vec<[f64; 2]>) -> (Grid, Laid) {
-    let start = (36, 30);
+    let start = off(1, 5);
     let mut footings = vec![Footing::Outside; SIDE_CELLS * SIDE_CELLS];
     let mut uses = vec![Use::Open; SIDE_CELLS * SIDE_CELLS];
-    for cell in [start, (36, 31)] {
+    for cell in [start, off(1, 4)] {
         footings[index(cell.0, cell.1)] = Footing::Level { level: 5.0 };
-        uses[index(cell.0, cell.1)] = Use::Avenue;
     }
+    uses[index(start.0, start.1)] = Use::Forecourt;
     let grid = Grid::round([0.0, 0.0]);
-    let avenues = vec![vec![start, (36, 31)]];
+    let avenues = vec![vec![start, off(1, 4)]];
     let laid = lay(&Avenues {
         grid: &grid,
         footings: &footings,
@@ -235,7 +196,7 @@ fn harbour_flights(roots: Vec<[f64; 2]>, quay: Vec<[f64; 2]>) -> (Grid, Laid) {
 #[test]
 fn the_harbour_avenue_runs_down_a_flight_from_its_first_cells_middle_onto_the_quay_at_the_nearest_pier() {
     let grid = Grid::round([0.0, 0.0]);
-    let [west, north, _, _] = grid.bounds(36, 30);
+    let [west, north, _, _] = grid.bounds(off(1, 5).0, off(1, 5).1);
     let root = [west + 20.0, north - 3.7];
     let (_, laid) = harbour_flights(vec![root, [west + 60.0, north - 40.0]], vec![]);
     let flight = laid.ramps.first().expect("the flight");
@@ -258,7 +219,7 @@ fn the_harbour_avenue_runs_down_a_flight_from_its_first_cells_middle_onto_the_qu
 #[test]
 fn with_no_pier_in_reach_the_flight_lands_on_the_quays_nearest_point_and_with_the_quay_inside_none() {
     let grid = Grid::round([0.0, 0.0]);
-    let [west, north, _, _] = grid.bounds(36, 30);
+    let [west, north, _, _] = grid.bounds(off(1, 5).0, off(1, 5).1);
     let quay: Vec<[f64; 2]> =
         (0..100).map(|step| [west + f64::from(step), north - 8.0 - f64::from(step) * 0.1]).collect();
     let (_, laid) = harbour_flights(vec![[west + 50.0, north - 90.0]], quay);
@@ -266,4 +227,63 @@ fn with_no_pier_in_reach_the_flight_lands_on_the_quays_nearest_point_and_with_th
     assert!(close(flight.pad.bounds[1], north - 8.0 - 0.1 * (PIER_M / 2.0 + WALL_M).ceil()), "{:?}", flight.pad);
     let (_, none) = harbour_flights(vec![[west + 50.0, north + 10.0]], vec![]);
     assert!(none.ramps.iter().all(|ramp| ramp.line[1][2] != QUAY_TOP_M));
+}
+
+/// A forecourt 100 m square, and a road crossing into its middle from beyond each side: west, east, north, south.
+const COURT: [f64; 4] = [0.0, 0.0, 100.0, 100.0];
+const FROM_EACH_SIDE: [([f64; 2], [f64; 2]); 4] = [
+    ([-50.0, 40.0], [0.0, 50.0]),
+    ([150.0, 40.0], [100.0, 50.0]),
+    ([60.0, -50.0], [50.0, 0.0]),
+    ([60.0, 150.0], [50.0, 100.0]),
+];
+
+#[test]
+fn a_way_s_entry_cuts_the_edge_it_crosses_from_each_side_round_where_it_crosses() {
+    for (from, middle) in FROM_EACH_SIDE {
+        let line = [[from[0], from[1], 0.0], [50.0, 50.0, 0.0]];
+        let cut = crate::walls::entry(COURT, &line, 16.0).expect("it comes in from outside");
+        assert_eq!(cut.middle, middle, "from {from:?}");
+        assert_eq!(cut.north_south, middle[0] != 50.0, "from {from:?}");
+        // where the line crosses the edge, along it
+        let crossing = if cut.north_south { 40.0 + (50.0 - 40.0) * 0.5 } else { 60.0 + (50.0 - 60.0) * 0.5 };
+        assert!(close(cut.span[0], crossing - 9.0) && close(cut.span[1], crossing + 9.0), "from {from:?}: {cut:?}");
+    }
+    // past a corner it cuts the edge it crosses last, coming in
+    let line = [[-10.0, -50.0, 0.0], [20.0, 40.0, 0.0]];
+    let cut = crate::walls::entry(COURT, &line, 16.0).expect("it comes in");
+    assert_eq!(cut.middle, [50.0, 0.0]);
+    // near a corner its cut moves along the edge to lie wholly on it
+    let cut = crate::walls::entry(COURT, &[[-50.0, 3.0, 0.0], [50.0, 3.0, 0.0]], 16.0).expect("it comes in");
+    assert!(close(cut.span[0], 0.0) && close(cut.span[1], 18.0), "{cut:?}");
+    let ramp = onto(COURT, 14.0, &cut, 10.0).expect("a rise to climb");
+    assert!(ramp.pad.bounds[1] >= 0.0 && ramp.pad.bounds[3] <= 100.0, "{ramp:?} outside its cell");
+    // a way that starts inside never comes in
+    assert!(crate::walls::entry(COURT, &[[50.0, 50.0, 0.0], [150.0, 50.0, 0.0]], 16.0).is_none());
+}
+
+#[test]
+fn a_road_s_ramp_onto_its_forecourt_runs_in_from_the_edge_it_crossed_from_each_side_up_or_down() {
+    for (from, _) in FROM_EACH_SIDE {
+        let line = [[from[0], from[1], 0.0], [50.0, 50.0, 0.0]];
+        let cut = crate::walls::entry(COURT, &line, 16.0).expect("it comes in");
+        for (edge, level) in [(10.0, 14.0), (14.0, 10.0)] {
+            let ramp = onto(COURT, level, &cut, edge).expect("a rise to climb");
+            let [west, north, east, south] = ramp.pad.bounds;
+            assert!(west >= 0.0 && north >= 0.0 && east <= 100.0 && south <= 100.0, "{ramp:?} outside its cell");
+            // at the edge crossed it stands at the ground there; at its inner end, at the forecourt's level
+            let (outer, inner) = if cut.north_south {
+                let (out, inn) = if from[0] < 0.0 { (west, east) } else { (east, west) };
+                ([out, 50.0], [inn, 50.0])
+            } else {
+                let (out, inn) = if from[1] < 0.0 { (north, south) } else { (south, north) };
+                ([60.0, out], [60.0, inn])
+            };
+            assert!(outer[0] == cut.middle[0] || outer[1] == cut.middle[1], "{ramp:?} off the edge crossed");
+            let at = |point: [f64; 2]| ramp.pad.level_at(point[0], point[1]);
+            assert!(close(at(outer), edge) && close(at(inner), level), "from {from:?}: {ramp:?}");
+            // its line runs from its top to its foot
+            assert!(ramp.line[0][2] > ramp.line[1][2], "{ramp:?}");
+        }
+    }
 }

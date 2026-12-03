@@ -1,7 +1,8 @@
-//! The set pieces of the areas no RMB block stands: each made of the forged props (tents, carts, crates, rocks, ruins,
-//! gate arches, cave mouths, boats) and the city's solids (stone, timber, glow), stood on the ground round the area's
-//! middle and turned to face the way it is entered, so every area reads as a place with a story: a landing with its
-//! jetty and lantern, a camp behind its palisade round a fire, a watchtower with a brazier on the heights.
+//! The set pieces of the areas that grow no village (compose.rs): each made of the forged props (tents, carts, crates,
+//! rocks, ruins, gate arches, cave mouths, boats) and the city's solids (stone, timber, glow), stood on the ground
+//! round the area's middle and turned to face the way it is entered, so every area reads as a place with a story: a
+//! landing with its jetty and lantern, a camp behind its palisade round a fire, a watchtower with a brazier on the
+//! heights.
 
 use crate::areas::Area;
 use crate::book::Book;
@@ -100,7 +101,8 @@ impl Kit<'_> {
     /// Stands a prop with its origin at a point, turned `yaw` degrees, covering `footprint`.
     pub fn prop_at(&mut self, model: u32, at: [f64; 3], yaw: f64, footprint: [f64; 4]) {
         let yaw = yaw.rem_euclid(360.0);
-        let seated = Seated { model, at, yaw, building: false, footprint, purpose: 0, open: false, grounded: false };
+        let seated =
+            Seated { model, at, yaw, building: false, footprint, kind: String::new(), open: false, grounded: false };
         self.into.props.push(seated);
     }
 
@@ -137,7 +139,7 @@ pub fn turn_along(toward: [f64; 2]) -> f64 {
 }
 
 /// Builds an area's set piece, facing `toward` (a unit vector): the way it is entered, or for a gate the way it
-/// leads. Areas of RMB blocks and kinds with no piece of their own are left as they are.
+/// leads. Areas that grow a village and kinds with no piece of their own are left as they are.
 pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
     match area.kind {
         AreaKind::Landing => crate::pieces_coast::landing(kit, area, seaward),

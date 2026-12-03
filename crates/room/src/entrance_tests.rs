@@ -159,9 +159,8 @@ fn content(path: &str) -> serde_json::Value {
 }
 
 #[test]
-fn the_entrance_models_are_the_forged_props_doors_raised_as_the_dungeon_blocks_raise_them() {
+fn the_entrance_models_are_the_forged_props_doors() {
     let props = content("forged/props.json");
-    let places = content("world/rmb/places.json");
     let near = |first: f64, second: &serde_json::Value| (first - second.as_f64().expect("a number")).abs() < 1e-9;
     for model in MODELS {
         let prop = &props[model.id.to_string()];
@@ -173,25 +172,10 @@ fn the_entrance_models_are_the_forged_props_doors_raised_as_the_dungeon_blocks_r
         }
         let normal = door["n"].as_array().expect("a normal");
         assert!(model.normal.iter().zip(normal).all(|(own, theirs)| near(*own, theirs)), "{}'s normal", model.id);
-        let mut stood = 0;
-        for block in places.as_array().expect("blocks") {
-            if !block["name"].as_str().is_some_and(|name| name.starts_with("DUNG") || name.starts_with("RUIN")) {
-                continue;
-            }
-            for row in ["buildings", "props"].iter().flat_map(|rows| block[rows].as_array().into_iter().flatten()) {
-                if row[0].as_u64() == Some(u64::from(model.id)) {
-                    assert!(near(model.lift, &row[3]), "{} stands {} up in {}", model.id, row[3], block["name"]);
-                    stood += 1;
-                }
-            }
-        }
-        assert!(stood > 0, "a dungeon or a ruin block stands {}", model.id);
+        // Its lift stands its lowest point on the ground, to within 5 cm.
+        let low = prop["min"][1].as_f64().expect("its lowest point");
+        assert!((model.lift + low).abs() < 0.05, "{} stands {} up over a foot {low} down", model.id, model.lift);
     }
-    let first = |name: &str| {
-        let block = places.as_array().expect("blocks").iter().find(|block| block["name"] == name).expect(name);
-        block["buildings"][0][0].as_u64()
-    };
-    assert_eq!((first("DUNGAA00.RMB"), first("DUNGAA01.RMB")), (Some(42000), Some(42001)));
 }
 
 #[test]
@@ -337,4 +321,41 @@ fn the_walk_from_a_door_to_its_way_crosses_no_box_and_no_water() {
     assert!(!walked(&Floor::Flat, &dry, &[fence], [0.0, 0.0], [20.0, 0.0]), "a fence across it");
     let brook = |x: f64, _: f64| !(10.6..11.2).contains(&x);
     assert!(!walked(&Floor::Flat, &brook, &[], [0.0, 0.0], [20.0, 0.0]), "a brook across it");
+}
+
+/// Each cave mouth a layout stands opens toward its way: its yaw turned by its model's door normal (`MODELS`), as an
+/// entrance's door is, bears where the way comes in, whichever mouth it draws.
+#[test]
+fn a_layout_s_cave_mouth_opens_toward_its_way() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let book = bake::builders(&root).expect("the builders").book;
+    let land = land::grid::Grid::new(20, 20, -500.0, -500.0, 50.0).like(10.0);
+    let coast = land.like(land::relief::COAST_REACH_M);
+    let edits = land::edits::Edits::default();
+    let ground = land::ground::Ground::new(&land, &coast, &vec![0.0; land.data.len()], &[], &edits, 1);
+    let area = layout::areas::Area {
+        kind: layout::brief::AreaKind::Cave,
+        name: String::new(),
+        at: [0.0, 0.0],
+        radius: 30.0,
+        leads_to: None,
+        crosses: false,
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    for seed in 0..40_u32 {
+        let (sine, cosine) = land::exact::sin_cos(f64::from(seed) * 0.7);
+        let toward = [sine, -cosine];
+        let mut seating = layout::seat::Seating::default();
+        let mut kit = layout::pieces::Kit { ground: &ground, book: &book, seed, draws: 0, into: &mut seating };
+        layout::pieces_land::cave(&mut kit, &area, toward);
+        let mouth = seating.props.first().expect("its mouth stands first");
+        let model = MODELS.iter().find(|model| model.id == mouth.model).expect("a mouth the entrances know");
+        seen.insert(mouth.model);
+        let door = mouth.yaw.to_radians() + libm::atan2(model.normal[0], model.normal[2]);
+        let way = bearing([0.0, 0.0], toward);
+        let off = (door - way).rem_euclid(std::f64::consts::TAU);
+        let off = off.min(std::f64::consts::TAU - off);
+        assert!(off < 0.01, "mouth {} at yaw {:.1} opens {:.2} rad off its way", mouth.model, mouth.yaw, off);
+    }
+    assert_eq!(seen.len(), 3, "every mouth model is drawn: {seen:?}");
 }

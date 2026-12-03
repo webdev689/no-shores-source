@@ -1,5 +1,5 @@
 //! The basin an area is carved round, shaped by what the area is: a farm's a long field, a hamlet's a bowl with a lobe
-//! toward each of its blocks, a graveyard's a bowl with raised shelves its graves stand on, a keep's, a camp's or a
+//! toward each of its quarters, a graveyard's a bowl with raised shelves its graves stand on, a keep's, a camp's or a
 //! plot's a bowl with a raised platform reached by ramps, the wilds' a cluster of bowls of different sizes, a ruin's a
 //! bowl broken by spurs of rock, a mill's long along its water, and the rest a round bowl. Every basin holds its area's
 //! reach, and room round its buildings; its shelves and platforms are level capsules of the land crate's climbs.
@@ -23,6 +23,8 @@ const FIELD_LONG: f64 = 1.8;
 /// How far a hamlet's lobe runs past its main bowl, and its half-width, metres.
 const LOBE_OUT_M: f64 = 56.0;
 const LOBE_HALF_M: f64 = 32.0;
+/// The most lobes a hamlet's bowl takes, toward its largest quarters, so rock stands between them.
+const LOBES_MOST: usize = 4;
 /// How far a ruin's broken bowl reaches past its main bowl, metres.
 const RUIN_OUT_M: f64 = 40.0;
 /// A terrace's level, a share of the massif's height: a graveyard's shelf, a keep's platform, a camp's.
@@ -150,9 +152,9 @@ pub(crate) fn middle_of([west, north, east, south]: [f64; 4]) -> [f64; 2] {
 fn run_of(area: &Area, seating: &Seating) -> Option<[f64; 2]> {
     let buildings = seating.buildings.iter().map(|building| middle_of(building.footprint));
     let points: Vec<[f64; 2]> = seating
-        .tiles
+        .ways
         .iter()
-        .map(|tile| tile.at)
+        .flat_map(|way| way.points.iter().map(|&[x, y, _]| [x, y]))
         .chain(buildings)
         .filter(|&at| distance(at, area.at) <= area.radius)
         .collect();
@@ -187,13 +189,24 @@ fn field(area: &Area, axis: [f64; 2], corners: &[[f64; 2]]) -> [f64; 5] {
     [area.at[0] - east, area.at[1] - south, area.at[0] + east, area.at[1] + south, half]
 }
 
-/// A hamlet's main bowl and a lobe from it toward each block it stands, so its ways out turn between rock.
+/// A hamlet's main bowl and a lobe from it toward each of its `LOBES_MOST` largest quarters within its reach, so its
+/// ways out turn between rock.
 fn lobed(area: &Area, seating: &Seating, held: f64, draw: &mut impl FnMut() -> f64) -> Vec<[f64; 5]> {
     let mut floors = vec![[area.at[0], area.at[1], area.at[0], area.at[1], held]];
-    for block in seating.blocks.iter().filter(|block| distance(block.at, area.at) <= area.radius) {
-        let off = distance(block.at, area.at);
+    let within: Vec<&crate::seat::Quarter> =
+        seating.quarters.iter().filter(|quarter| distance(quarter.at, area.at) <= area.radius).collect();
+    let size = |quarter: &crate::seat::Quarter| {
+        let [west, north, east, south] = quarter.bounds;
+        (east - west) * (south - north)
+    };
+    let mut largest: Vec<usize> = (0..within.len()).collect();
+    largest.sort_by(|&first, &second| size(within[second]).total_cmp(&size(within[first])));
+    largest.truncate(LOBES_MOST);
+    largest.sort_unstable();
+    for quarter in largest.into_iter().map(|number| within[number]) {
+        let off = distance(quarter.at, area.at);
         let toward = if off > 1e-6 {
-            [(block.at[0] - area.at[0]) / off, (block.at[1] - area.at[1]) / off]
+            [(quarter.at[0] - area.at[0]) / off, (quarter.at[1] - area.at[1]) / off]
         } else {
             let (sine, cosine) = sin_cos(draw() * TAU);
             [sine, -cosine]
@@ -401,7 +414,7 @@ fn platform(
 }
 
 /// Rows of headstones along each of a graveyard's shelves, on the land as carved (`headstones`): every shelf holds
-/// graves, whatever its block stood there.
+/// graves, whatever its town grew there.
 pub fn graves(kit: &mut Kit, terraces: &[[f64; 7]], carved: &Sculpts) {
     let ramps: Vec<[[f64; 2]; 2]> =
         terraces.iter().filter(|terrace| terrace[5] == 0.0).map(|ramp| ends(*ramp)).collect();
@@ -472,6 +485,9 @@ fn headstones(
     stones
 }
 
+/// How far past a building's turned box a pad's middle may lie and be its own: a strip's keep.
+const PAD_IN_M: f64 = crate::collide::STRIPS_KEEP_M;
+
 /// Lifts what stands on a terrace or its ramp (or within its edge's fall) onto the land as carved there, `raised` being
 /// how far the carving raises the land at a point and `floor` whether the carving makes a point floor: a building
 /// whole, with its pad, plinth, rooms and walls and all in its footprint, by the raise at its middle, and every other
@@ -489,23 +505,28 @@ pub fn seat_on_terraces(
             off <= half + TERRACE_EDGE_M || (off <= half * (1.0 + land::sculpts::WANDER) + TERRACE_EDGE_M && floor(at))
         })
     };
-    let mut lifted: Vec<([f64; 4], f64)> = Vec::new();
+    let mut seated: Vec<(crate::seat::Seated, f64)> = Vec::new();
     for building in &mut seating.buildings {
         let middle = middle_of(building.footprint);
         if on(middle) {
             let by = raised(middle);
             building.at[2] += by;
-            lifted.push((building.footprint, by));
+            seated.push((building.clone(), by));
         }
     }
-    let within = |[west, north, east, south]: [f64; 4], at: [f64; 2]| {
-        at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south
-    };
+    // What stands within a lifted building's turned box goes with it; anything else with the raise under it.
     let by_at = |at: [f64; 2]| {
-        lifted.iter().find(|(print, _)| within(*print, at)).map(|&(_, by)| by).or_else(|| on(at).then(|| raised(at)))
+        let owner = seated.iter().find(|(building, _)| building.gap(at) <= PAD_IN_M);
+        owner.map(|&(_, by)| by).or_else(|| on(at).then(|| raised(at)))
     };
     for pad in &mut seating.pads {
-        if let Some(&(_, by)) = lifted.iter().find(|(print, _)| *print == pad.bounds) {
+        // A building's pads stand under its turned footprint, each's middle in it and nearer it than any other.
+        let middle = middle_of(pad.bounds);
+        let owner = seated.iter().min_by(|first, second| first.0.gap(middle).total_cmp(&second.0.gap(middle)));
+        let others = |gap: f64| seating.buildings.iter().all(|building| building.gap(middle) >= gap - 1e-9);
+        if let Some(&(_, by)) =
+            owner.filter(|(building, _)| building.gap(middle) <= PAD_IN_M && others(building.gap(middle)))
+        {
             pad.level += by;
         }
     }

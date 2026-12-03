@@ -89,7 +89,7 @@ export interface TerrainFrame {
 const UNIFORM_FLOATS = 68 + CLIPMAP_LEVELS * 8;
 /** The low ground and snow line drawn for a landmass with no biome. */
 const DEFAULT_GROUND = [0.3, 0.48, 0.22] as const;
-const DEFAULT_SNOW_M = 2300;
+export const DEFAULT_SNOW_M = 2300;
 
 /** The order the rings' quads are drawn in, by sector (`quadOrder`): the same for every ring and every landmass. */
 const ORDER = quadOrder();

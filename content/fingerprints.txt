@@ -14,7 +14,7 @@ isle.ground_41_desert 5372bca559dd7c59
 isle.plans baa11ec6b5b25530
 dungeon.agreed 49f9f099603f1eea
 sky.weather 9ad102e7d7c276ec
-node.run 467e3da9bc5b6f9b
+node.run be6506cc2ddaf6cd
 movement.run f3c408c9a9782f6f
 combat.fight 50ac7bad8fcfc229
 climb.run f52031db

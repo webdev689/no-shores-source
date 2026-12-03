@@ -1,5 +1,5 @@
-//! Stage E, World 2.0's terraces at a city's scale: every cell the city builds on is levelled to its own ground's mean,
-//! so a city on a hill climbs it in steps, each block flat as Daggerfall's are. A cell too steep to level, or whose
+//! Stage E, World 2.0's terraces at a city's scale: every cell the city builds on is surveyed for a level at its own
+//! ground's mean, where the landmark's and the forecourts' pads are laid. A cell too steep to level, or whose
 //! level would stand too far from a built neighbour's, is left as it is: a slope garden between the terraces.
 
 use crate::footprint::{Footprint, SHORE_M};

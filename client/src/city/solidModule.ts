@@ -2,7 +2,7 @@
 import { normalised, type Vector } from './mesh.ts';
 import { moduleFlames } from './moduleFlames.ts';
 import { moduleMesh, moduleShape } from './modules.ts';
-import type { Face, Uv } from './solidMesh.ts';
+import type { Face, Uv } from './solidFace.ts';
 
 /** A surface's normal once the surface is stretched up by `stretch`: scaled by the stretch's inverse, as a slope is,
  *  so a pressed-down stair's bevels are lit, and their pictures laid, as they stand rather than as they were baked. */

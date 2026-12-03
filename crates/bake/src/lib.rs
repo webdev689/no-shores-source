@@ -3,7 +3,6 @@
 //! section and spawns, an exact window of the ground over the section and past it, and the boxes a body runs into
 //! there.
 
-use city::rmb::Blocks;
 use city::stations::StationKind;
 use land::edits::Edits;
 use land::ground::Ground;
@@ -13,7 +12,7 @@ use layout::book::Book;
 use layout::brief::Briefs;
 use serde::Serialize;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use world::layout::Continent;
 
 mod sites;
@@ -176,8 +175,7 @@ fn answers_gear(kind: StationKind) -> bool {
     kind != StationKind::Chandler
 }
 
-/// What a continent's layouts are built with: the RMB blocks' contents and the forged models' boxes, and every
-/// node's brief.
+/// What a continent's layouts are built with: the town's plans and the forged props' boxes, and every node's brief.
 #[derive(Debug, Clone, Default)]
 pub struct Builders {
     pub book: Book,
@@ -187,17 +185,12 @@ pub struct Builders {
 /// Every node of a continent, drawn and social, generated with its edits, its city settled on the land and every
 /// drawn node's layout laid on it: a drawn node's section, spawns and boxes are its layout's. Fails for edits that
 /// break their rules, a city that cannot be planned or an outpost site whose land holds no plot.
-pub fn nodes_of(
-    continent: &Continent,
-    edits: Edits,
-    blocks: &Blocks,
-    builders: &Builders,
-) -> Result<Vec<NodeFile>, String> {
+pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Result<Vec<NodeFile>, String> {
     let mut landmass = generate(continent, edits)?;
     if let Some(problem) = landmass.problems().first() {
         return Err(format!("{}: {}: {}", continent.id, problem.subject, problem.message));
     }
-    let plan = city::settle(&mut landmass, blocks)?;
+    let plan = city::settle(&mut landmass)?;
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
     let cut = |id: String, kind: NodeKind, name: String, ring: Vec<[f64; 2]>, spawns: Vec<[f64; 2]>| {
         let bounds = bounds_of(&ring);
@@ -318,30 +311,14 @@ pub fn lock(nodes: &mut [NodeFile], open: &[String]) {
     }
 }
 
-/// What the layouts are built with: every RMB block file beside the index, the forged models' boxes and the briefs,
-/// each left empty where the repository holds none, under the repository's `root`.
+/// What the layouts are built with: the town's plans (`town::plans_library`, in memory), the forged props' boxes and
+/// parts, and the briefs, each left empty where the repository holds none, under the repository's `root`.
 pub fn builders(root: &Path) -> Result<Builders, String> {
     let mut builders = Builders::default();
-    let rmb = root.join("content/world/rmb");
-    if rmb.is_dir() {
-        let mut files: Vec<PathBuf> = std::fs::read_dir(&rmb)
-            .map_err(|error| format!("{}: {error}", rmb.display()))?
-            .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-            .filter(|path| {
-                path.extension().is_some_and(|extension| extension == "json") && !path.ends_with("index.json")
-            })
-            .collect();
-        files.sort();
-        for file in files {
-            builders.book.add_blocks(&read_text(&file)?)?;
-        }
-    }
     let forged = root.join("content/forged");
-    for (name, table) in [("buildings.json", &mut builders.book.buildings), ("props.json", &mut builders.book.props)] {
-        let path = forged.join(name);
-        if path.is_file() {
-            *table = layout::book::Book::measures(&read_text(&path)?)?;
-        }
+    let props = forged.join("props.json");
+    if props.is_file() {
+        builders.book.props = layout::book::Book::measures(&read_text(&props)?)?;
     }
     let parts = forged.join("parts.json");
     if parts.is_file() {
@@ -379,13 +356,8 @@ mod tests {
 
     fn glade() -> (NodeFile, world::layout::Layout) {
         let layout = world::layout::parse(SQUARE).unwrap();
-        let mut nodes = nodes_of(
-            &layout.continents[0],
-            land::edits::parse(GLADE).unwrap(),
-            &Blocks::default(),
-            &Builders::default(),
-        )
-        .unwrap();
+        let mut nodes =
+            nodes_of(&layout.continents[0], land::edits::parse(GLADE).unwrap(), &Builders::default()).unwrap();
         assert_eq!(nodes.len(), 1);
         (nodes.remove(0), layout)
     }
@@ -442,7 +414,7 @@ mod tests {
             yaw: 0.0,
             building: false,
             footprint: [middle_x - 0.4, middle_y - 0.4, middle_x + 0.4, middle_y + 0.4],
-            purpose: 0,
+            kind: String::new(),
             open: false,
             grounded: true,
         };
@@ -494,7 +466,7 @@ mod tests {
         let brief = r#"{ "glade": { "theme": "", "areas": [{ "kind": "camp", "name": "The Camp" }] } }"#;
         let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };
         let edits = land::edits::parse(GLADE).unwrap();
-        let node = nodes_of(&layout.continents[0], edits, &Blocks::default(), &builders).unwrap().remove(0);
+        let node = nodes_of(&layout.continents[0], edits, &builders).unwrap().remove(0);
         let camp = node.places.iter().find(|place| place.name == "The Camp").expect("the camp is a place");
         assert_eq!(camp.radius, layout::areas::radius_of(layout::brief::AreaKind::Camp, 0));
         let [west, north, east, south] = node.bounds;
@@ -510,7 +482,7 @@ mod tests {
             "runs": [{ "name": "The Keep", "kind": "gorge", "place": "rock" }, { "name": "The Cut", "kind": "gorge", "place": "rock" }] } }"#;
         let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };
         let edits = land::edits::parse(GLADE).unwrap();
-        let node = nodes_of(&layout.continents[0], edits, &Blocks::default(), &builders).unwrap().remove(0);
+        let node = nodes_of(&layout.continents[0], edits, &builders).unwrap().remove(0);
         let named = |name: &str| node.places.iter().filter(|place| place.name == name).count();
         assert_eq!((named("The Keep"), named("The Cut")), (1, 1), "the area alone, and the run of its own name");
         let doors: Vec<&str> = node.doors.iter().map(|door| door.name.as_str()).collect();
@@ -526,7 +498,7 @@ mod tests {
             "spawns": [[262500, 360500]] }] }"#;
         let layout = world::layout::parse(SQUARE).unwrap();
         let edits = land::edits::parse(GLADE_AND_GROVE).unwrap();
-        let nodes = nodes_of(&layout.continents[0], edits, &Blocks::default(), &Builders::default()).unwrap();
+        let nodes = nodes_of(&layout.continents[0], edits, &Builders::default()).unwrap();
         let gates = |id: &str| nodes.iter().find(|node| node.id == id).map(|node| node.gates.clone());
         assert_eq!(gates("glade"), Some(vec!["grove".to_owned()]));
         assert_eq!(gates("grove"), Some(vec!["glade".to_owned()]));

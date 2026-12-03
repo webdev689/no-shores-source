@@ -72,6 +72,7 @@ dependencies = [
  "movement",
  "serde",
  "serde_json",
+ "town",
  "world",
 ]
 
@@ -227,6 +228,7 @@ dependencies = [
  "libm",
  "serde",
  "serde_json",
+ "town",
  "world",
 ]
 
@@ -564,6 +566,16 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "town"
+version = "0.0.0"
+dependencies = [
+ "land",
+ "libm",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

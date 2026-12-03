@@ -11,6 +11,9 @@ export const TILE_LAYERS = ['grass', 'dirt', 'stone', 'snow', 'sand', 'paving', 
 export const TILE_M = 6.4;
 export const WIDE_TILE_M = 33.9;
 export const TILE_TURN = 0.61;
+/** The height below a land's snow line over which its snow fades in, which a town's roofs read too
+ *  (textures/climate.ts snowedArchive): half its snow lies at the middle. */
+export const SNOW_FADE_M = 200;
 
 /**
  * The ground tiles' grain, which the land and the islands both wear (isleShader.ts): the tiles' order, how a tile's

@@ -79,7 +79,7 @@ fn bends(points: &[[f64; 2]], at: usize) -> bool {
 pub fn canyon_half(path: &Path, index: usize, points: &[[f64; 2]], areas: &[Area]) -> f64 {
     let (plain, slot, bay) = match path.tier {
         Tier::Track => (TRACK_HALF_M, TRACK_SLOT_M, TRACK_BAY_M),
-        Tier::Footpath => (FOOTPATH_HALF_M, FOOTPATH_SLOT_M, FOOTPATH_BAY_M),
+        Tier::Footpath | Tier::Street | Tier::Lane => (FOOTPATH_HALF_M, FOOTPATH_SLOT_M, FOOTPATH_BAY_M),
     };
     let (from, to) = (points[index], points[index + 1]);
     let wet = path.crossings.iter().flatten().any(|&dry| off_line(dry, from, to) < CROSSING_REACH_M);
@@ -233,8 +233,7 @@ pub fn carve(
     let heights = levels.iter().any(|&level| level > 0.0);
     let basins: Vec<Basin> = areas
         .iter()
-        .zip(levels)
-        .map(|(area, &level)| {
+        .map(|area| {
             // With heights, a gate stands in a cleft of the rock its palisade runs across, not a bowl it stands in.
             if heights && area.kind == AreaKind::Gate {
                 return Basin {
@@ -244,9 +243,9 @@ pub fn carve(
             }
             let water = (area.kind == AreaKind::Mill).then(|| along_water(field, area.at)).flatten();
             let basin = basin(area, seating, paths, water, &mut draw);
-            // With heights, a hamlet's blocks step up its hillside on terraces of their own.
+            // With heights, a hamlet's lanes step up its hillside on terraces of their own.
             if heights && area.kind == AreaKind::Hamlet {
-                return Basin { terraces: crate::hamlets::steps(area, seating, paths, (level, rise, seed)), ..basin };
+                return Basin { terraces: crate::hamlets::steps(area, seating), ..basin };
             }
             basin
         })
@@ -257,8 +256,8 @@ pub fn carve(
     // floor, as does every way graded to it.
     let mut floors: Vec<[f64; 5]> = Vec::new();
     let (mut terraces, mut raised): (Vec<[f64; 7]>, Vec<[f64; 7]>) = (Vec::new(), Vec::new());
-    // With heights, a ruin's spokes rise or fall from its middle to tiers of their own; a hamlet's blocks stand on
-    // terraces of their own (its basin's), on its floor at its level.
+    // With heights, a ruin's spokes rise or fall from its middle to tiers of their own; a hamlet's lanes step up onto
+    // terraces of their own (its basin's), over its floor at its level.
     let held = crate::heights::floors_of(&basins, (areas, paths), (levels, rise, heights), (&mut floors, &mut raised));
 
     // With heights each way is graded and carved on points no more than `GRADED_STEP_M` apart, so two ways that cross

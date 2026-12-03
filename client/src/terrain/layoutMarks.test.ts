@@ -28,6 +28,16 @@ const LAID = {
       crossings: [],
     },
   ],
+  ways: [
+    {
+      kind: 'Lane',
+      width: 4,
+      points: [
+        [20, 20, 5],
+        [30, 20, 6],
+      ],
+    },
+  ],
   sites: [{ kind: 'gate', at: [90, 90], radius: 40, holds: 'mill' }],
   buildings: [{ model: 1 }],
   solids: [{}],
@@ -55,6 +65,17 @@ test("a layout's marks keep what the editor draws and leave its buildings, solid
           [90, 90],
         ],
         heights: [3, 4],
+      },
+    ],
+    ways: [
+      {
+        kind: 'Lane',
+        width: 4,
+        points: [
+          [20, 20],
+          [30, 20],
+        ],
+        heights: [5, 6],
       },
     ],
     sites: [{ kind: 'gate', at: [90, 90], radius: 40, holds: 'mill' }],

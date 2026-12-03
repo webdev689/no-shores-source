@@ -1,168 +1,183 @@
-//! Which RMB blocks each area stands and how: a hamlet is a tavern, houses, a shop and a temple in a cluster of one to
-//! four blocks; a farm, a ruin, a keep, a graveyard, a coven, a shrine and a cave's mouth are each one block of their
-//! kind. Every block is tried at all four quarter turns (and a cluster in each of its shapes) and stands where the
-//! land holds most of its buildings. No block is used twice in one layout.
+//! Each area of a village's kind grows its settlement along its ground (`town::grown::grow`): a hamlet its spine street
+//! between two ways in, its green, its lanes where it is large, and its houses, tavern, shop and temple facing them; a
+//! farm, a keep, a graveyard, a coven, a shrine and a ruin at the end of its path. Each grows from its own site: its
+//! middle, its reach, a way in toward each area the layout's paths will join it to, and a seed of its own name. A
+//! cave's mouth grows nothing: it is its set piece's (pieces.rs).
 
 use crate::areas::Area;
-use crate::book::{Book, RmbBlock};
+use crate::book::Book;
 use crate::brief::AreaKind;
-use crate::field::Field;
-use crate::seat::{Seating, fit, seat};
-use city::grid::CELL_M as BLOCK_M;
-use land::exact::hash32;
-use land::ground::Ground;
-use std::collections::BTreeSet;
+use crate::field::{Field, distance};
+use crate::paths::Tier;
+use crate::seat::{Seating, holds, seat};
+use land::ground::{Ground, WaterAt};
+use town::districts::District;
+use town::looks::Look;
+use town::site::{Area as Box2, CLOSE, Land, Reach, Settlement, Site};
 
-/// The block families an area of a kind stands, one list a block: a hamlet's tavern, houses, shop and temple.
-fn families(kind: AreaKind, blocks: u8) -> Vec<&'static [&'static str]> {
-    const ONE_BLOCK_TOWNS: &[&str] = &["WAY0", "WAY1", "WAY2", "WAY3", "WAY5", "WAY6", "WAY7", "WAY8"];
-    const SHOPS: &[&str] = &["GENR", "ALCH", "ARMR", "WEAP", "CLOT", "PAWN"];
-    match kind {
-        AreaKind::Hamlet if blocks <= 1 => vec![ONE_BLOCK_TOWNS],
-        AreaKind::Hamlet => {
-            [&["TVRN"][..], &["RESI"], SHOPS, &["TEMP"]].into_iter().take(usize::from(blocks.min(4))).collect()
-        }
-        AreaKind::Farm => vec![&["FARM"]],
-        AreaKind::Ruin => vec![&["RUIN"]],
-        AreaKind::Keep => vec![&["CAST"]],
-        AreaKind::Graveyard => vec![&["GRVE"]],
-        AreaKind::Coven => vec![&["WITC"]],
-        AreaKind::Shrine => vec![&["SHRI"]],
-        AreaKind::Cave => vec![&["DUNG"]],
-        _ => Vec::new(),
-    }
-}
+/// How far inside an area's reach its ways in start, metres.
+const WAY_IN_INSIDE_M: f64 = 2.0;
+/// A village's heart, half its side, metres: a hamlet's green, a small place's yard.
+const HAMLET_HEART_M: f64 = 15.0;
+const SMALL_HEART_M: f64 = 12.0;
+/// How far past a small place's middle its heart's near edge stands, metres: its path's end, its building beyond.
+const HEART_PAST_M: f64 = 4.0;
 
-/// Whether an area of a kind stands RMB blocks.
+/// What an area of a kind grows, if it grows a settlement.
 #[must_use]
-pub fn stands_blocks(kind: AreaKind) -> bool {
-    !families(kind, 1).is_empty()
-}
-
-/// Where a cluster's blocks stand, in blocks across and down from its first, before it is turned.
-fn shape(count: usize) -> &'static [[f64; 2]] {
-    match count {
-        0 | 1 => &[[0.0, 0.0]],
-        2 => &[[0.0, 0.0], [1.0, 0.0]],
-        3 => &[[0.0, 0.0], [1.0, 0.0], [0.0, 1.0]],
-        _ => &[[0.0, 0.0], [1.0, 0.0], [0.0, 1.0], [1.0, 1.0]],
+pub fn settlement(kind: AreaKind) -> Option<Settlement> {
+    match kind {
+        AreaKind::Hamlet => Some(Settlement::Hamlet),
+        AreaKind::Farm => Some(Settlement::Farm),
+        AreaKind::Keep => Some(Settlement::Keep),
+        AreaKind::Graveyard => Some(Settlement::Graveyard),
+        AreaKind::Coven => Some(Settlement::Coven),
+        AreaKind::Shrine => Some(Settlement::Shrine),
+        AreaKind::Ruin => Some(Settlement::Ruin),
+        _ => None,
     }
 }
 
-/// How wide the lanes and greens between a hamlet's blocks are, metres, how much wider some are, and how far a block
-/// stands out of line with its neighbours.
-const LANE_M: f64 = 10.0;
-const LANE_WANDER_M: f64 = 22.0;
-const OUT_OF_LINE_M: f64 = 14.0;
-/// Where the brief asks for heights, how wide a hamlet's lanes are, metres, and how much wider some are: room between
-/// its blocks for a ramp up from its plaza to each block's terrace (basins.rs).
-const STEPPED_LANE_M: f64 = 44.0;
-const STEPPED_WANDER_M: f64 = 10.0;
-
-/// Where a cluster's block stands: its place in blocks from the cluster's middle, spaced by `across` and `down` (each a
-/// spacing in blocks and a sideways shift in metres), turned with the cluster.
-fn cluster_point(middle: [f64; 2], cell: [f64; 2], across: (f64, f64), down: (f64, f64), turns: u8) -> [f64; 2] {
-    let local = [cell[0] * across.0 + down.1 / BLOCK_M, cell[1] * down.0 + across.1 / BLOCK_M];
-    let shift = offset(local, turns);
-    [middle[0] + shift[0], middle[1] + shift[1]]
+/// The areas an area's paths will join it to, by the links' order: where its ways come in from.
+#[must_use]
+pub fn neighbours(areas: &[Area], links: &[(usize, usize, Tier)], number: usize) -> Vec<[f64; 2]> {
+    links
+        .iter()
+        .filter_map(|&(from, to, _)| match (from == number, to == number) {
+            (true, _) => Some(areas[to].at),
+            (_, true) => Some(areas[from].at),
+            _ => None,
+        })
+        .collect()
 }
 
-/// An offset in blocks turned `turns` quarter turns clockwise, in metres.
-fn offset(cell: [f64; 2], turns: u8) -> [f64; 2] {
-    let [east, south] = [cell[0] * BLOCK_M, cell[1] * BLOCK_M];
-    match turns % 4 {
-        0 => [east, south],
-        1 => [-south, east],
-        2 => [-east, -south],
-        _ => [south, -east],
+/// The ground a village grows on: the land's, with nothing past the section's land (claimed, dry) to build on.
+struct Held<'a> {
+    ground: &'a Ground,
+    field: &'a Field,
+    section: &'a [bool],
+}
+
+impl Land for Held<'_> {
+    fn height(&self, x: f64, y: f64) -> f64 {
+        self.ground.height_at(x, y)
+    }
+
+    fn wet(&self, x: f64, y: f64) -> bool {
+        self.ground.water_at(x, y) != WaterAt::Dry || !holds(self.field, self.section, [x, y])
     }
 }
 
-/// Stands every area's blocks, an area at a time in the order placed, into one seating; where the brief asks for
-/// `heights`, a hamlet's lanes are wide enough for the ramps up to its blocks' terraces.
+/// An area's site: its middle and reach, a way in toward each neighbour (toward the claim's middle `toward` where it
+/// has none), its heart (a hamlet's green round its middle, a small place's past it), and its seed from its name.
+fn site_of(area: &Area, kind: Settlement, neighbours: &[[f64; 2]], (toward, look): ([f64; 2], Look)) -> Site {
+    let inside = area.radius - WAY_IN_INSIDE_M;
+    let way_in = |at: [f64; 2]| {
+        let off = distance(at, area.at).max(1e-9);
+        [area.at[0] + (at[0] - area.at[0]) / off * inside, area.at[1] + (at[1] - area.at[1]) / off * inside]
+    };
+    let mut ways_in: Vec<[f64; 2]> = neighbours.iter().map(|&at| way_in(at)).collect();
+    if ways_in.is_empty() {
+        ways_in.push(way_in(toward));
+    }
+    // A hamlet's green is its middle. A small place's path ends at its heart and its building stands past that end,
+    // so its heart lies past its middle from its first way in: its path runs on through its middle, the open ground
+    // its ways arrive at and its quests stand on, to its building beyond.
+    let (half, heart) = if kind == Settlement::Hamlet {
+        (HAMLET_HEART_M, area.at)
+    } else {
+        let off = distance(ways_in[0], area.at).max(1e-9);
+        let past = SMALL_HEART_M + HEART_PAST_M;
+        let on = [(area.at[0] - ways_in[0][0]) / off * past, (area.at[1] - ways_in[0][1]) / off * past];
+        (SMALL_HEART_M, [area.at[0] + on[0], area.at[1] + on[1]])
+    };
+    Site {
+        centre: area.at,
+        reach: Reach::Radius(area.radius),
+        ways_in,
+        heart: Box2 { low: [heart[0] - half, heart[1] - half], high: [heart[0] + half, heart[1] + half] },
+        heads: Vec::new(),
+        keep_off: Vec::new(),
+        seed: land::exact::seed_of(0x7A1E, &area.name),
+        kind,
+        look,
+        harbour: None,
+        built: CLOSE,
+    }
+}
+
+/// Where the brief asks for heights: the massif's height, metres, each area's level and the layout's seed.
+pub type Heights<'a> = (f64, &'a [f64], u32);
+
+/// Grows and stands every area's village, an area at a time in the order placed, into one seating. An area standing a
+/// module (`moduled`) grows none; `links` are the layout's paths to be, and `look` its buildings' by its climate.
+/// Where the brief asks for heights (a massif so many metres high, each area's level and the layout's seed), a hamlet's
+/// lanes ramp up onto terraces of their own (`hamlets::plan`), and no house stands across a terrace's edge or beside a
+/// ramp's rise.
 #[must_use]
 pub fn stand(
     areas: &[Area],
-    (blocks_wanted, moduled): (&[u8], &[bool]),
+    (links, moduled): (&[(usize, usize, Tier)], &[bool]),
     book: &Book,
     (ground, field): (&Ground, &Field),
-    (seed, heights): (u32, bool),
+    (look, heights): (Look, Option<Heights>),
 ) -> Seating {
-    let (lane, wander) = if heights { (STEPPED_LANE_M, STEPPED_WANDER_M) } else { (LANE_M, LANE_WANDER_M) };
     let section: Vec<bool> =
         (0..field.columns * field.rows).map(|at| field.claimed[at] && field.inside[at] >= 12.0).collect();
+    let held = Held { ground, field, section: &section };
+    let middle = areas.iter().fold([0.0, 0.0], |sum, area| [sum[0] + area.at[0], sum[1] + area.at[1]]);
+    let middle = [middle[0] / areas.len().max(1) as f64, middle[1] / areas.len().max(1) as f64];
     let mut seating = Seating::default();
-    let mut used: BTreeSet<String> = BTreeSet::new();
-    // An area standing a module (`modules`) stands no blocks.
-    for (number, area) in areas.iter().enumerate().filter(|(number, _)| !moduled.get(*number).copied().unwrap_or(false))
-    {
-        let lists = families(area.kind, blocks_wanted.get(number).copied().unwrap_or(1));
-        let chosen: Vec<&RmbBlock> = lists
-            .iter()
-            .enumerate()
-            .filter_map(|(slot, prefixes)| {
-                let family: Vec<&RmbBlock> =
-                    book.family(prefixes).into_iter().filter(|block| !used.contains(&block.name)).collect();
-                if family.is_empty() {
-                    return None;
-                }
-                let pick = hash32(&[i64::from(seed), number as i64, slot as i64]) as usize % family.len();
-                used.insert(family[pick].name.clone());
-                Some(family[pick])
-            })
-            .collect();
-        if chosen.is_empty() {
+    for (number, area) in areas.iter().enumerate() {
+        if moduled.get(number).copied().unwrap_or(false) {
             continue;
         }
-        let cells = shape(chosen.len());
-        let middle = cells.iter().fold([0.0, 0.0], |sum, cell| [sum[0] + cell[0], sum[1] + cell[1]]);
-        let middle = [middle[0] / cells.len() as f64, middle[1] / cells.len() as f64];
-        // A hamlet's blocks stand apart, across lanes and greens of their own width, a little out of line: a village
-        // grown a house at a time, never a grid.
-        let spread = |slot: usize, axis: i64| {
-            let draw =
-                |salt: i64| f64::from(hash32(&[i64::from(seed), number as i64, slot as i64, salt]) % 1000) / 1000.0;
-            (1.0 + (lane + wander * draw(axis)) / BLOCK_M, (draw(axis + 7) - 0.5) * 2.0 * OUT_OF_LINE_M)
-        };
-        let mut best: Option<(f64, u8)> = None;
-        for turns in 0..4_u8 {
-            let held: f64 = chosen
-                .iter()
-                .zip(cells)
-                .enumerate()
-                .map(|(slot, (block, cell))| {
-                    let at = cluster_point(
-                        area.at,
-                        [cell[0] - middle[0], cell[1] - middle[1]],
-                        spread(slot, 0),
-                        spread(slot, 1),
-                        turns,
-                    );
-                    (0..4).map(|own| fit(book, block, field, &section, at, own)).fold(0.0, f64::max)
-                })
-                .sum();
-            if best.is_none_or(|(top, _)| held > top + 1e-9) {
-                best = Some((held, turns));
+        let Some(kind) = settlement(area.kind) else { continue };
+        let site = site_of(area, kind, &neighbours(areas, links, number), (middle, look));
+        let town = town::grown::grow(&site, &held, |_| District::Residential);
+        // With heights a hamlet's lanes step up: the houses its lanes' ramps and terraces would stand across give way.
+        let (terraces, out) = match heights.filter(|_| kind == Settlement::Hamlet) {
+            Some((rise, levels, seed)) => {
+                let mut first = Seating::default();
+                seat(&mut first, (book, &town), ground, (field, &section), &|_| true);
+                crate::hamlets::plan(area, &first, (levels.get(number).copied().unwrap_or(0.0), rise, seed))
             }
-        }
-        let Some((_, turns)) = best else { continue };
-        for (slot, (block, cell)) in chosen.iter().zip(cells).enumerate() {
-            let at = cluster_point(
-                area.at,
-                [cell[0] - middle[0], cell[1] - middle[1]],
-                spread(slot, 0),
-                spread(slot, 1),
-                turns,
-            );
-            // Each block takes the quarter turn the land holds best, so neighbours face their own ways.
-            let own = (0..4_u8)
-                .map(|own| (fit(book, block, field, &section, at, own), own))
-                .fold((f64::NEG_INFINITY, 0), |top, next| if next.0 > top.0 + 1e-9 { next } else { top })
-                .1;
-            seat(&mut seating, book, block, ground, field, &section, (at, own));
-        }
+            None => (Vec::new(), Vec::new()),
+        };
+        seating.terraces.extend(terraces.into_iter().map(|terrace| (area.at, terrace)));
+        let keep = |building: &town::grown::Building| !out.contains(&[building.at[0], building.at[1]]);
+        seat(&mut seating, (book, &town), ground, (field, &section), &keep);
     }
     seating
+}
+
+/// The field's cells each area's village's streets run over, by area: a path to or from it takes them as already
+/// laid, so it runs on along a street into the village; to any other path they are ground as any other.
+#[must_use]
+pub fn streets_of(field: &Field, seating: &Seating, areas: &[Area]) -> Vec<Vec<usize>> {
+    areas
+        .iter()
+        .map(|area| {
+            let mut cells = Vec::new();
+            // A lane is narrower than a track: a track runs on along a street, never squeezed between a lane's houses.
+            let streets = seating.ways.iter().filter(|way| {
+                way.width >= Tier::Track.width()
+                    && way.points.first().is_some_and(|&[x, y, _]| distance([x, y], area.at) <= area.radius)
+            });
+            for way in streets {
+                for pair in way.points.windows(2) {
+                    let (from, to) = ([pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]);
+                    let steps = (distance(from, to) / (crate::field::CELL_M / 2.0)).ceil().max(1.0);
+                    for step in 0..=steps as u32 {
+                        let share = f64::from(step) / steps;
+                        let at = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+                        cells.extend(field.cell_of(at[0], at[1]).map(|(column, row)| field.index(column, row)));
+                    }
+                }
+            }
+            cells
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -170,17 +185,36 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_hamlet_of_three_blocks_stands_a_tavern_houses_and_a_shop() {
-        let lists = families(AreaKind::Hamlet, 3);
-        assert_eq!(lists.len(), 3);
-        assert_eq!(lists[0], &["TVRN"]);
-        assert_eq!(families(AreaKind::Hamlet, 1).len(), 1);
-        assert!(families(AreaKind::Wilds, 2).is_empty());
+    fn the_village_kinds_grow_their_settlements_and_a_cave_its_mouth_alone() {
+        assert_eq!(settlement(AreaKind::Hamlet), Some(Settlement::Hamlet));
+        assert_eq!(settlement(AreaKind::Keep), Some(Settlement::Keep));
+        assert_eq!(settlement(AreaKind::Cave), None);
+        assert_eq!(settlement(AreaKind::Wilds), None);
     }
 
     #[test]
-    fn a_cluster_turned_a_half_turn_stands_the_other_way() {
-        assert_eq!(offset([1.0, 0.0], 2), [-BLOCK_M, -0.0]);
-        assert_eq!(shape(3).len(), 3);
+    fn an_area_s_ways_come_in_toward_its_neighbours_from_inside_its_reach() {
+        let area = |at: [f64; 2]| Area {
+            kind: AreaKind::Hamlet,
+            name: "Saltgrass".to_owned(),
+            at,
+            radius: 100.0,
+            leads_to: None,
+            crosses: false,
+        };
+        let areas = [area([0.0, 0.0]), area([400.0, 0.0]), area([0.0, -300.0])];
+        let links = [(0, 1, Tier::Track), (2, 0, Tier::Footpath)];
+        let near = neighbours(&areas, &links, 0);
+        assert_eq!(near, [[400.0, 0.0], [0.0, -300.0]]);
+        let site = site_of(&areas[0], Settlement::Hamlet, &near, ([0.0, 0.0], Look::Temperate));
+        assert_eq!(site.ways_in, [[98.0, 0.0], [0.0, -98.0]]);
+        assert_eq!(site.seed, site_of(&areas[1], Settlement::Hamlet, &[], ([0.0, 0.0], Look::Temperate)).seed);
+        // A hamlet's green is round its middle; a small place's heart lies past its middle from its first way in.
+        assert!(site.heart.contains([0.0, 0.0]));
+        let farm = site_of(&areas[0], Settlement::Farm, &near, ([0.0, 0.0], Look::Temperate));
+        assert!(!farm.heart.contains([0.0, 0.0]) && (farm.heart.high[0] + 4.0).abs() < 1e-9);
+        // With no neighbour, its way in comes from the claim's middle.
+        let alone = site_of(&areas[1], Settlement::Farm, &[], ([0.0, 0.0], Look::Temperate));
+        assert_eq!(alone.ways_in, [[302.0, 0.0]]);
     }
 }

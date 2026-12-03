@@ -113,9 +113,8 @@ fn baked() -> Vec<bake::NodeFile> {
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
     let found = layout.continents.iter().find(|each| each.id == "continent-1").expect("the continent is drawn");
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("its edits parse");
-    let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
     let builders = bake::builders(&root).expect("the builders read");
-    bake::nodes_of(found, edits, &blocks, &builders).expect("the continent bakes")
+    bake::nodes_of(found, edits, &builders).expect("the continent bakes")
 }
 
 #[test]

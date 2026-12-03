@@ -118,9 +118,8 @@ async function planOf(continent: string): Promise<CityPlan> {
       throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
     }),
   );
-  const rmbText = await content('world/rmb/index.json');
   const layout = await content('world/layout.json');
-  land.open(layout, continent, await content(`world/land/${continent}.json`), true, rmbText, '');
+  land.open(layout, continent, await content(`world/land/${continent}.json`), true, '');
   return JSON.parse(land.cityPlan() ?? 'null') as CityPlan;
 }
 
@@ -132,7 +131,7 @@ test("Overlook's lights stand in WebAssembly where the city crate places them na
     (total, { at }) => total + Math.round(at[0] * 100) * 3 + Math.round(at[1] * 100) * 5 + Math.round(at[2] * 100) * 7,
     0,
   );
-  assert.deepEqual([lights.length, sum], [1104, 1_593_904_071_900]);
+  assert.deepEqual([lights.length, sum], [10795, 15_586_330_534_520]);
 });
 
 /** A mesh file (modules.ts `readModuleMesh`) of `points` (x, y, z) and the triangles through them. */

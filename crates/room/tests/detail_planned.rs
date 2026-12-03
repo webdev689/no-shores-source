@@ -44,9 +44,8 @@ fn settled_by(id: &str, cut: bool, change: Change) -> (Vec<Layout>, Option<&'sta
         cut_zones::briefs(&mut builders.briefs);
     }
     change(&mut builders.briefs);
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
     let mut landmass = land::landmass::generate(&continent, edits).expect("the continent generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     let biome = landmass.biome.map(|biome| biome.key);
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
     (layouts, biome, landmass.surface)
@@ -496,7 +495,7 @@ fn off_footprint(solid: &city::solids::Solid, [x, y]: [f64; 2]) -> f64 {
 }
 
 /// Why a planted point stands where nothing may, by its kind's `reach` round it: off its section's floor or on a face,
-/// a way, a run, a yard, a building, a prop or a solid; none when it stands clear.
+/// a way (a village's too), a run, a yard, a building, a prop or a solid; none when it stands clear.
 fn misplanted(laid: &Layout, ground: &Ground, at: [f64; 2], reach: f64) -> Option<&'static str> {
     let [x, y] = at;
     let sculpt = &laid.sculpt;
@@ -508,11 +507,6 @@ fn misplanted(laid: &Layout, ground: &Ground, at: [f64; 2], reach: f64) -> Optio
     // RUN_CLEAR_M and a beat's radius and 2 m).
     let (yard, run_clear, beat_clear) = (10.0, 6.0, 2.0);
     let yards = laid.seating.buildings.iter().map(|building| building.footprint).map(|print| (print, yard + reach));
-    let half_tile = layout::seat::TILE_M / 2.0;
-    let tiles = laid.seating.tiles.iter().map(|tile| {
-        let [x, y] = tile.at;
-        ([x - half_tile, y - half_tile, x + half_tile, y + half_tile], reach)
-    });
     let pads = laid.seating.pads.iter().map(|pad| (pad.bounds, reach));
     let props = laid.seating.props.iter().map(|prop| (prop.footprint, reach));
     // A leaning or rolled solid by its box; an upright one by its own footprint (below).
@@ -520,7 +514,7 @@ fn misplanted(laid: &Layout, ground: &Ground, at: [f64; 2], reach: f64) -> Optio
         let [west, north, east, south, ..] = solid.bounds();
         ([west, north, east, south], reach)
     });
-    let mut prints = yards.chain(tiles).chain(pads).chain(props).chain(leaning);
+    let mut prints = yards.chain(pads).chain(props).chain(leaning);
     let mut upright = laid.seating.solids.iter().filter(|solid| solid.lean == 0.0 && solid.roll == 0.0);
     if !layout::field::ring_holds(&laid.ring, x, y) {
         Some("outside its section")
@@ -537,7 +531,7 @@ fn misplanted(laid: &Layout, ground: &Ground, at: [f64; 2], reach: f64) -> Optio
         Some("on an outcrop")
     } else if slope > 0.6 || ground.water_at(x, y) != land::ground::WaterAt::Dry {
         Some("on a face or in water")
-    } else if laid.paths.iter().any(|path| {
+    } else if laid.paths.iter().chain(&layout::seat::streets(&laid.seating)).any(|path| {
         path.points.windows(2).any(|pair| off_line(at, pair[0], pair[1]) <= path.tier.width() / 2.0 + reach)
     }) {
         Some("on a way")

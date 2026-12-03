@@ -43,7 +43,7 @@ const fn form(shape: Shape, weight: usize, along: (usize, usize), across: (usize
     Form { shape, weight, along, across }
 }
 
-/// The two mounds with a door the dungeon blocks stand, and the two cave mouths the ruin blocks stand.
+/// The two mounds with a door a built dungeon is entered by, and the two cave mouths of the caverns and the mines.
 const MOUNDS: &[u16] = &[43601, 43602];
 const CAVE_MOUTHS: &[u16] = &[43603, 43604];
 

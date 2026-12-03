@@ -20,8 +20,9 @@ code from their measured plans, boxes and faces.
 
 ## What comes over
 
-- The three forges, the same geometry to the bit for every building, prop and kit piece, and their measured tables
-  as JSON in `content/forged/` ([[Every Island Is Seen Whole and Reached by Nodes]]).
+- The three forges, the same geometry to the bit for every building, prop and kit piece, and the props' and the room
+  kit's measured tables as JSON in `content/forged/` ([[Every Island Is Seen Whole and Reached by Nodes]]). DFO's
+  buildings' table is a fixture the tests build from; the game's buildings are the town's own plans ([[Town Library]]).
 - New: each building's plan as solid masses, for drawing it far off.
 
 ## What stays behind
@@ -30,4 +31,5 @@ code from their measured plans, boxes and faces.
 
 ## Our version
 
-The models layer, `client/src/models/` ([[Forged Models]]), drawn in the cities ([[Cities]]).
+The models layer, `client/src/models/` ([[Forged Models]]), drawn in the cities and the layouts' villages ([[Cities]],
+[[Layouts]], [[Towns]]).

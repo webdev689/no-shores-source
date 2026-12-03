@@ -12,7 +12,7 @@ import type { NodeInfo } from './worldData.ts';
 const WHERE = { continent: 'continent-1', ring: [], spawns: [], centre: [0, 0] as const };
 const node = (id: string, kind: NodeInfo['kind'], name: string, more: object = {}) =>
   ({ ...WHERE, id, kind, name, ...more }) as unknown as NodeInfo;
-const LANDINGS = ['Hollow Coven', 'Shingle Landing', 'The Sunken Gate'].map((name) => ({
+const LANDINGS = ['Shingle Landing', 'Hollow Coven', 'The Sunken Gate'].map((name) => ({
   name,
   at: [0, 0],
   radius: 0,
