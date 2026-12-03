@@ -222,8 +222,7 @@ yet played by hand or with other players in a deployed room.
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Underbough (#365)**: judge the town, its open Pathway Gate and the forest ride from their pictures (the pull
-  request links them, by day and by night), then say yes or no to the merge. The ride runs between the dell's wooded
-  banks, 13 to 19 m tall, as its lanes do: Claude's call, the owner's to change. The story events the decision has
+  request links them, by day and by night), then say yes or no to the merge. The story events the decision has
   starting at the pathway ("choose to embark or to begin the mission") now meet an open gate with nothing pressed:
   where that choice is made is in [[Open Questions]].
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for

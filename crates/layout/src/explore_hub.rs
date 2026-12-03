@@ -89,10 +89,11 @@ pub fn laid(node: &Node, ground: &Ground, biome: Option<&str>) -> Layout {
         return layout;
     };
     let social = town.social;
-    // Its section reaches along its rides, whose floors the banks and the woods keep to as they do the dell's.
+    // Its section reaches along its rides, whose floors the woods keep to as they do the dell's; its banks close round
+    // its drawn claim alone, so a ride cuts through them and runs on through level forest.
     layout.ring.clone_from(&town.section);
     let floors: Vec<[f64; 5]> = town.floors.iter().chain(&town.rides).copied().collect();
-    layout.sculpt = sculpt(town.section.clone(), floors.clone(), RISE_M, seed);
+    layout.sculpt = sculpt(ring, floors.clone(), RISE_M, seed);
     let carved = Sculpts::from(vec![layout.sculpt.clone()]);
     let standing: Vec<[f64; 4]> = social.solids.iter().filter_map(|solid| footprint(solid, social.level)).collect();
     layout.plantings = crate::forest::woods(&town.section, &floors, (ground, &carved), &standing, (biome, seed));
