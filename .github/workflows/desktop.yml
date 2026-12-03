@@ -178,7 +178,9 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # shortcut: no Mac build while GitHub's Mac machines are short, its copies and downloads kept on the release
+        # before (publish); put macos-latest back here, and drop the Mac's version in publish, to release it whole.
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     steps:
@@ -272,8 +274,11 @@ jobs:
           pattern: desktop-*
           path: release
           merge-multiple: true
-      - name: Check the release is whole
-        run: node desktop/release/publish.ts release "$VERSION" > "$RUNNER_TEMP/order.txt"
+      - name: Check the release is whole, the Mac's kept as published
+        run: |
+          set -euo pipefail
+          mac=$(curl -fsS https://noshores.online/download/latest-mac.yml | sed -n 's/^version: //p')
+          node desktop/release/publish.ts release "$VERSION" "$mac" > "$RUNNER_TEMP/order.txt"
       # The list is read whole first: a tool run in the loop could otherwise read the rest of it as its own input.
       - name: Put the release on R2, the installers before the feeds
         env:

@@ -515,3 +515,24 @@ fn a_boss_held_from_death_by_its_ward_stands_with_its_grace_whole() {
     assert_eq!(stood.action, Action::Idle);
     assert_eq!((stood.health, stood.grace), (fighter.health_max * WARDS[0], fighter.grace_max));
 }
+
+#[test]
+fn the_reckoning_takes_its_whole_share_from_a_caster_held_aloft_by_tempest() {
+    let (mut room, player, boss) = court();
+    let other = hardy(&mut room);
+    first_ward_broken(&mut room, player, boss);
+    let (_, at) = room.reckoning_seen().expect("shown once the first ward is broken");
+    let light = anchors(&room)[usize::from(at)];
+    let whole = room.players[&other].fighter.health_max;
+    let post = room.garrison[0].at;
+    room.give(other, combat::Status::Tempest, Some(100_000), Some(other));
+    let before = room.players[&other].fighter.health;
+    for _ in 0..RECKONING_WARNING {
+        put(&mut room, player, light);
+        put(&mut room, other, post);
+        room.tick();
+    }
+    assert!(room.fighter(other).expect("in").statuses.has(combat::Status::Tempest), "aloft as it lands");
+    let lost = before - room.players[&other].fighter.health;
+    assert!(lost >= whole * RECKONING_SHARE, "a boss's mechanic, not a foe's hit: its whole share, {lost} of {whole}");
+}

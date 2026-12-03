@@ -1,5 +1,6 @@
-// The forges' tables, as content/forged holds them: each piece's measures, keyed by its classic model id. A page
-// fetches and parses the file it needs and hands the parsed table to the forge.
+// The forges' tables: each piece's measures by its id, the props and the room kit as content/forged holds them and
+// the town's buildings as its plan library does (content/world/town, from 1,100,000,000). A page fetches and
+// parses the file it needs and hands the parsed table to the forge.
 import type { Picture } from './model.ts';
 
 /** A measured point: x, y, z in metres, in the classic model's frame. */

@@ -47,6 +47,9 @@ Under "Be as detailed as possible", the owner's to change:
     gathered into the first Duskraven.
     - The second of them learned to throw the dark between the stars (Dusk Daggers).
     - The first stepped into the margin, where the book never writes (Vanish).
+  - Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the hounds are loosed from a hovering caller's
+    hand, Aud calls the sun down and walks with its ring, and the burned page's smoke becomes two forked cords, the
+    first Shadow Lashes.
 - **Each house's six fragments are named in its book**: the six ways (Storm), the six graces (Divine) and the six
   habits (Shadow).
 - **The mysteries the books add, shown and never explained**

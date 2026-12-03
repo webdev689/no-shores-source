@@ -26,7 +26,7 @@ export interface SeenFoe {
  *  the goal it marks, the foes they see, whether they are inside a dungeon (its own ground, in its own frame, its
  *  node's places and landing not where they stand) and, on a sea's island, the wrecks they have searched by their
  *  place in its `wrecks`; at sea, the ship, the isles in sight by kind, the hostile ships by faction, and the sea's own
- *  mark for the goal it marks (the Harbourmaster's hulk). */
+ *  mark for the goal it marks, if it marks one. */
 export type Standing =
   | {
       readonly on: 'land';
@@ -260,7 +260,7 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
       return kind === undefined ? { at: null, note: LEGS.ship } : onIsle(goal, standing, kind);
     }
     const found = atSea(goal, standing);
-    // The hulk lies where the sea marks it: nothing is searched for.
+    // A sailing act is done where the ship is: nothing is searched for.
     if (found || goal.kind === 'sail') return { at: found, note: null, here: goal.kind === 'sail' };
     const open = standing.open?.() ?? null;
     return open ? { at: open, note: LEGS.open } : { at: null, note: LEGS.search };

@@ -1,6 +1,7 @@
 use super::*;
 use crate::captain::Temper;
 use crate::night::{NIGHT_DARK_SIGHT_M, NIGHT_LIT_SIGHT_M};
+use crate::ranks::Commission;
 use crate::ranks::{GREY_TITHE, PLAYERS, Rank};
 use sailing::ship::FULL_SAIL;
 use sailing::waters::Spot;

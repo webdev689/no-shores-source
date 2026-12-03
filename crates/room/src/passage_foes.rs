@@ -264,9 +264,7 @@ impl Room {
         let stood: usize =
             guards.iter().filter_map(|&post| self.garrison.get(post)).map(|post| counted(post.members.len())).sum();
         let room_for = stood + counted(group.members.len()) <= self.counted_most();
-        let clear =
-            self.players.values().all(|player| apart([player.fighter.body.x, player.fighter.body.y], at) >= CLEAR_M);
-        if running && room_for && clear {
+        if running && room_for && self.clear_of_players(at) {
             // One whose post the mesh no longer reaches is let go, not tried again each tick.
             self.stand_band(&group, at, levels);
             if let Some(zone) = self.zone_mut() {
@@ -275,18 +273,23 @@ impl Room {
         }
     }
 
+    /// Whether no player stands within CLEAR_M of a place.
+    pub(crate) fn clear_of_players(&self, at: [f64; 2]) -> bool {
+        self.players.values().all(|player| apart([player.fighter.body.x, player.fighter.body.y], at) >= CLEAR_M)
+    }
+
+    /// Whether no player stands within CLEAR_M of a guard's post.
+    pub(crate) fn post_clear(&self, post: usize) -> bool {
+        self.garrison.get(post).is_some_and(|post| self.clear_of_players([post.at[0], post.at[1]]))
+    }
+
     /// A band a round begun again left down stood again, the first in turn, once the round runs, there is room for it
     /// and no player is within CLEAR_M of its post: whether one waits.
     fn stand_spare(&mut self, running: bool) -> bool {
         let Some(post) = self.zone().and_then(|zone| zone.spare.first().copied()) else { return false };
         let guards = self.zone().map(|zone| zone.round.guards.clone()).unwrap_or_default();
         let stood: usize = guards.iter().map(|&each| self.band_counted(each)).sum();
-        let at = self.garrison.get(post).map_or([0.0; 3], |post| post.at);
-        let clear = self
-            .players
-            .values()
-            .all(|player| apart([player.fighter.body.x, player.fighter.body.y], [at[0], at[1]]) >= CLEAR_M);
-        if running && clear && stood + self.band_counted(post) <= self.counted_most() {
+        if running && self.post_clear(post) && stood + self.band_counted(post) <= self.counted_most() {
             self.stand_post(post);
             self.harden(&[post]);
             self.toughen_posts(&[post]);

@@ -14,7 +14,7 @@ const VESSEL: FightVessel = {
   max_crew: 20,
   state: 'afloat',
   fires: 0,
-  guns: { left: [2.34, 0], progress: [0, 0], load: 'grape', braced: true },
+  guns: { left: [2.34, 0, 0, 0], progress: [0, 0, 1, 1], load: 'grape', braced: true, barrels: 4 },
   boost: [0, 1],
 };
 const captain = (state: FightCaptain['state'], runOut: FightCaptain['run_out'] = []): FightCaptain => ({

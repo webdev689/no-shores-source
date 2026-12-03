@@ -1,21 +1,22 @@
-// Everything a city's drawing needs, worked out once when the city is set: its pictures, the models its blocks stand
+// Everything a city's drawing needs, worked out once when the city is set: its pictures, the models its town stands
 // and where, every building's masses and hull, its solids and ground, grouped by chunks of cells so the view culls
 // and picks tiers a chunk at a time. All positions are metres from the city's middle, so the GPU's floats keep
 // their precision. The work goes a step at a time (`cityBuildSteps`), so a frame can take a few and leave the rest.
 import type { WindowFrameOf } from '../models/buildings.ts';
 import type { BuildingTable, KitTable, PropTable } from '../models/tables.ts';
 import { climateArchive, type ForgedTables, pictureUses, type PictureUse, windowFrameOf } from '../textures/picture.ts';
-import { type RmbBlock, groundTiles, placed } from './blocks.ts';
+import { snowedArchive } from '../textures/climate.ts';
 import { buildingMassesOf, type Placed } from './cityBuildings.ts';
+import { cellIndex, clearedGroundSteps, drawnCells, groundPlateSteps, plateSkirtSteps, sideOf } from './cityGround.ts';
 import {
-  cellIndex,
-  clearedGroundSteps,
-  groundPlateSteps,
-  levelledCells,
-  plateSkirtSteps,
-  sideOf,
-} from './cityGround.ts';
-import { forgedModel, type ModelBuffers, modelBufferSteps, modelKeyOf } from './cityModels.ts';
+  footedKey,
+  forgedModel,
+  type ModelBuffers,
+  modelBufferSteps,
+  type ModelKey,
+  modelKeyOf,
+} from './cityModels.ts';
+import { footedModel, FOOTING_ARCHIVE, footingsOf, type Walls, wallsOf as buildingWalls } from './footings.ts';
 import { emptyMesh, laidMeshSteps } from './mesh.ts';
 import { pictureBook, type PictureBook, type PictureWant } from './pictures.ts';
 import { CELL_M, cellCorner, type CityClimate, type CityPlan, type Solid, solidReach, type Wreck } from './plan.ts';
@@ -37,13 +38,12 @@ import { type Reach, reachesWhole, reachFrom } from './tiers.ts';
 import { cutAtWindows } from './windowCuts.ts';
 import type { GlowPoint } from '../sky/glowPoints.ts';
 import { glowsOf, LIGHT_KINDS, type PoolMap, poolMapSteps, postMeshes } from './nightLights.ts';
-import { streetLampSteps } from './streetLamps.ts';
 import { DISTRICTS } from './windowLights.ts';
 import { grainsOf } from './walkGrain.ts';
 
 /** Cells a side of a chunk: about 400 m, a few hundred buildings. */
 export const CHUNK_CELLS = 4;
-/** The highest a block's building stands over its cell, and the most one reaches past its cell's edge, for a
+/** The highest a town's building stands over its cell, and the most one reaches past its cell's edge, for a
  *  chunk's bounds. */
 const TALLEST_M = 60;
 const OVERHANG_M = 20;
@@ -109,7 +109,7 @@ export type CityData = {
    *  chunk's `solids` and `detail` its runs. */
   readonly solids: { readonly vertices: ArrayBuffer; readonly indices: Uint32Array };
   readonly plates: { readonly tops: Float32Array; readonly tiles: Uint8Array; readonly width: number };
-  readonly cleared: (x: number, y: number) => boolean;
+  readonly cleared: (x: number, y: number, reach?: number) => boolean;
   /** Whether the city is a ruin, its broken buildings open to the sky. */
   readonly ruined: boolean;
   /** The lamps a ruin's crystal lights at night, a few at each great formation. */
@@ -125,31 +125,21 @@ export type CityData = {
   readonly night: { readonly glows: readonly GlowPoint[]; readonly pools: PoolMap | null };
 };
 
-/** Works out a city's drawing from its plan, climate, blocks and the forged tables, in one go. */
-export function buildCity(
-  plan: CityPlan,
-  climate: CityClimate,
-  blocks: ReadonlyMap<string, RmbBlock>,
-  tables: CityTables,
-): CityData {
-  return finished(cityBuildSteps(plan, climate, blocks, tables));
+/** Works out a city's drawing from its plan, climate and the forged tables, in one go. */
+export function buildCity(plan: CityPlan, climate: CityClimate, tables: CityTables): CityData {
+  return finished(cityBuildSteps(plan, climate, tables));
 }
 
-/** Works out a city's drawing as `buildCity` does, a step at a time (`steps.ts`): a cell's pieces, a model, a piece's
- *  masses, a solid, a run of vertices. */
-export function* cityBuildSteps(
-  plan: CityPlan,
-  climate: CityClimate,
-  blocks: ReadonlyMap<string, RmbBlock>,
-  tables: CityTables,
-): Generator<void, CityData> {
+/** Works out a city's drawing as `buildCity` does, a step at a time (`steps.ts`): a model, a piece's masses, a solid,
+ *  a run of vertices. */
+export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: CityTables): Generator<void, CityData> {
   const origin = plan.centre;
   const side = sideOf(plan);
   const chunkSide = Math.ceil(side / CHUNK_CELLS);
   const chunkOf = (column: number, row: number): number =>
     Math.floor(Math.min(Math.max(row, 0), side - 1) / CHUNK_CELLS) * chunkSide +
     Math.floor(Math.min(Math.max(column, 0), side - 1) / CHUNK_CELLS);
-  const levelled = levelledCells(plan);
+  const levelled = drawnCells(plan);
   const cells = new Float32Array(side * side * 4);
   for (const [index, cell] of levelled) {
     const [west, north] = cellCorner(plan, cell);
@@ -157,51 +147,61 @@ export function* cityBuildSteps(
     cells.set([west + CELL_M / 2 - origin[0], north + CELL_M / 2 - origin[1], cell.level, 1 + district], index * 4);
   }
 
+  // Each model placed in the world stands in the cell under it, at its own height and yaw; a building on its footing
+  // carries it (`footings.ts`), and its roof is snowed on ground under the land's snow (`snowedArchive`).
   const placedPieces: Placed[] = [];
-  // grass and stone too: the lawns and kerbs laid where no block stands
-  const groundRecords = new Set<number>([2, 3]);
-  for (const [index, cell] of levelled) {
-    const block = cell.use === 'block' && cell.block ? blocks.get(cell.block) : undefined;
-    if (!block) continue;
-    for (const tile of groundTiles(block)) groundRecords.add(tile.record);
-    const corner = cellCorner(plan, cell);
-    const chunk = chunkOf(cell.column, cell.row);
-    for (const [rows, kind] of [
-      [block.buildings, 'building'],
-      [block.props, 'prop'],
-    ] as const)
-      for (const row of rows) {
-        const place = placed(corner, cell.level, row);
-        placedPieces.push({
-          cell: index,
-          chunk,
-          key: modelKeyOf(tables, row[0], kind),
-          at: [place.east - origin[0], place.south - origin[1], place.up, place.yaw],
-          row,
-        });
-      }
-    yield;
-  }
-
-  // models a layout placed in the world stand in the cell under them, at their own height and yaw
-  for (const piece of plan.pieces ?? []) {
+  const wallsKnown = new Map<number, Walls | null>();
+  const wallsOf = (id: number): Walls | null => {
+    if (!wallsKnown.has(id)) wallsKnown.set(id, buildingWalls(tables.buildings, id));
+    return wallsKnown.get(id) ?? null;
+  };
+  const roofed = (id: number) => tables.buildings[id]?.roofs[0]?.[0];
+  const terraceOf = new Map(
+    (plan.terraces ?? []).flatMap((run, terrace) => run.map((piece) => [piece, terrace] as const)),
+  );
+  for (const [number, piece] of (plan.pieces ?? []).entries()) {
     const [column, row] = [
       Math.floor((piece.at[0] - plan.grid.west) / CELL_M),
       Math.floor((piece.at[1] - plan.grid.north) / CELL_M),
     ];
     const index = cellIndex(side, column, row);
     if (!levelled.has(index)) continue;
-    const yaw = (piece.yaw * Math.PI) / 180;
+    const roof = roofed(piece.model);
+    const snowed = roof !== undefined && snowedArchive(roof, piece.at[2], climate.snowM ?? Infinity) !== roof;
     placedPieces.push({
       cell: index,
       chunk: chunkOf(column, row),
-      key: modelKeyOf(tables, piece.model, piece.building ? 'building' : 'prop', piece.open),
-      at: [piece.at[0] - origin[0], piece.at[1] - origin[1], piece.at[2], yaw],
+      key: modelKeyOf(tables, piece.model, piece.building ? 'building' : 'prop', piece.open, {
+        snowed,
+        row: terraceOf.has(number),
+      }),
+      at: [piece.at[0] - origin[0], piece.at[1] - origin[1], piece.at[2], (piece.yaw * Math.PI) / 180],
       row: piece.building ? [piece.model, 0, 0, 0, piece.yaw, 0, 0] : [piece.model, 0, 0, 0, piece.yaw, 1],
+      terrace: terraceOf.get(number),
     });
   }
+  yield;
+  const footings = footingsOf(
+    plan.works,
+    placedPieces.map((piece) => ({
+      place: { east: piece.at[0] + origin[0], south: piece.at[1] + origin[1], up: piece.at[2], yaw: piece.at[3] },
+      walls: piece.key.startsWith('prop:') ? null : wallsOf(piece.row[0]),
+    })),
+  );
+  for (const [number, solid] of footings) {
+    const piece = placedPieces[number];
+    const walls = wallsOf(piece.row[0]);
+    if (!walls) continue;
+    piece.key = footedKey(piece.key);
+    piece.footing = { walls, depth: piece.at[2] - plan.works[solid].at[2], solid };
+  }
+  yield;
 
-  const keys = [...new Set(placedPieces.map((piece) => piece.key))].sort();
+  // In a ruin a fallen building's footing still stands, drawn near as a model of its own, its walls alone.
+  const footingKeys = plan.ruined
+    ? placedPieces.flatMap((piece): ModelKey[] => (piece.footing ? [`footing:${piece.row[0]}`] : []))
+    : [];
+  const keys = [...new Set([...placedPieces.map((piece) => piece.key), ...footingKeys])].sort();
   const modelIndex = new Map(keys.map((key, k) => [key, k]));
   const models: ReturnType<typeof forgedModel>[] = [];
   // A window is its picture's window and frame alone, as the city's climate turns the picture.
@@ -236,13 +236,22 @@ export function* cityBuildSteps(
   const uses = pictureUses(forged);
   yield;
   const chalky = [...plan.landmark, ...plan.works, ...plan.social.solids].some((solid) => solid.material === 'chalk');
+  // grass and stone: the plates' ground, the lawns' turf
   const book = pictureBook(
     climate,
     wants.values(),
-    groundRecords,
+    new Set([2, 3]),
     (archive, record) => [...(uses.get(`${archive}.${record}`) ?? [])],
     chalky,
   );
+  // A building on its footing wears the city's stone under its walls, as the footing's solid would.
+  const stone = book.pictures[book.materials.stone] ?? { width: 64, height: 64 };
+  keys.forEach((key, k) => {
+    const [model, walls] = [models[k], wallsOf(Number(key.split(':')[1]))];
+    if (model && walls && /:footed|^footing:/.test(key)) models[k] = footedModel(model, walls, stone);
+  });
+  const layerOf = (archive: number, record: number) =>
+    archive === FOOTING_ARCHIVE ? book.materials.stone : book.layerOf(archive, record);
 
   const chunkCount = chunkSide * chunkSide;
   const formations = plan.ruined ? formationMeshes(book.materials.crystal) : [];
@@ -257,10 +266,19 @@ export function* cityBuildSteps(
   const near = new Map<number, NearInstance[]>();
   for (const piece of placedPieces) {
     yield;
-    if (piece.ruin?.fallen) continue;
+    const { ruin } = piece;
+    // a fallen building's footing still stands
+    if (ruin?.fallen && !piece.footing) continue;
+    const key: ModelKey = ruin?.fallen ? `footing:${piece.row[0]}` : piece.key;
     const list = near.get(piece.cell) ?? [];
     const footed = !piece.key.startsWith('prop:');
-    list.push({ model: modelIndex.get(piece.key) ?? 0, at: piece.at, cut: piece.ruin?.cut ?? 0, scale: 1, footed });
+    list.push({
+      model: modelIndex.get(key) ?? 0,
+      at: piece.at,
+      cut: ruin && !ruin.fallen ? ruin.cut : 0,
+      scale: 1,
+      footed,
+    });
     near.set(piece.cell, list);
   }
   // The crystal's formations, after the forged models: the near ones by instance in their buildings' cells, with
@@ -281,24 +299,9 @@ export function* cityBuildSteps(
     list.push({ model: models.length + place.formation, at: stands, cut: 0, scale: place.scale });
     near.set(cell, list);
   }
-  // A lit city's lights: the plan's, and its blocks' streets' lamps. Each post stands by instance in the levelled cell
-  // under it, or the nearest within three cells (the quay's and the piers' stand on the shore and over the sea).
-  const piecesByCell = new Map<number, { id: number; at: [number, number]; yaw: number }[]>();
-  for (const piece of placedPieces) {
-    const list = piecesByCell.get(piece.cell) ?? [];
-    list.push({ id: piece.row[0] ?? 0, at: [piece.at[0] + origin[0], piece.at[1] + origin[1]], yaw: piece.at[3] });
-    piecesByCell.set(piece.cell, list);
-  }
-  const lights = [
-    ...(plan.lights ?? []),
-    ...(yield* streetLampSteps(
-      plan,
-      blocks,
-      tables,
-      (cell) => piecesByCell.get(cellIndex(side, cell.column, cell.row)) ?? [],
-    )),
-  ];
-  yield;
+  // A lit city's lights, the plan's. Each post stands by instance in the drawn cell under it, or the nearest within
+  // three cells (the quay's and the piers' stand on the shore and over the sea).
+  const lights = plan.lights ?? [];
   for (const light of lights) {
     const cell = levelledNear(levelled, side, [
       Math.floor((light.at[0] - plan.grid.west) / CELL_M),
@@ -336,10 +339,12 @@ export function* cityBuildSteps(
   // The crate's crystal on a ruin's rubble is small, drawn near; its crown on the landmark is drawn at every distance.
   const crusting = (solid: Solid) => plan.ruined === true && solid.material === 'crystal' && solid.shape === 'column';
   const detail = plan.works.filter(crusting);
+  // a building's footing is drawn with it, standing or fallen
+  const hung = new Set(placedPieces.flatMap((piece) => (piece.footing ? [piece.footing.solid] : [])));
   const solids: Solid[] = [
     ...plan.landmark,
     ...cutAtWindows(
-      plan.works.filter((solid) => !crusting(solid)),
+      plan.works.filter((solid, k) => !crusting(solid) && !hung.has(k)),
       plan.pieces ?? [],
       tables.buildings,
       frameOf,
@@ -436,11 +441,11 @@ export function* cityBuildSteps(
   // a building's windows are lit or dark a piece at a time; a prop's cut-out texels are no window
   const modelData = yield* modelBufferSteps(
     models,
-    book.layerOf,
+    layerOf,
     [...formations, ...posts],
-    (model) => !(keys[model] ?? 'prop:').startsWith('prop:'),
+    (model) => !/^(prop|footing):/.test(keys[model] ?? 'prop:'),
   );
-  const plates = yield* groundPlateSteps(plan, blocks, book.ground, book.materials.paving);
+  const plates = yield* groundPlateSteps(plan, book.materials.paving);
   const cleared = yield* clearedGroundSteps(plan);
   const pools = yield* poolMapSteps(lights, origin);
   const crystalDrawn = crystalInstances(great, middle, origin, FORMATIONS.length, chunkCount);

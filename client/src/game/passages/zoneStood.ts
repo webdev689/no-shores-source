@@ -17,14 +17,11 @@ import { gearOf } from './passageAsks.ts';
 import type { ZoneEntry } from './passageEnter.ts';
 import { haulOf, passageWordOf } from './passageHeard.ts';
 import { passageSheet } from './passageMap.ts';
-import { haulNode, lanternNode, NARROW, signNode } from './passagePanels.ts';
+import { haulNode, LANTERN_S, lanternNode, NARROW, signNode } from './passagePanels.ts';
 import { boxedPieces, type PieceState } from './passagePieces.ts';
 import { dealTracker, haulView, leaveWarning, type OnwardSign } from './passageWords.ts';
 import { withPieces } from './passageZone.ts';
 import { passageWaypoint, type ZoneFoe } from './passageWaypoint.ts';
-
-/** How long the cold lantern found stands in the view, seconds. */
-const LANTERN_S = 6;
 
 /** The zone the player stands in: its web, its entry, the island shown for it above ground, and the zones passed this
  *  dive before it, by number, the first behind the patrol zone's mouth. */
@@ -221,12 +218,13 @@ export class ZoneStood {
   /** An onward mouth's sign, the cold lantern found and the haul; null out of a zone. */
   layer(ui: Interface, sign: OnwardSign | null): Node | null {
     if (!this.inZone()) return null;
-    const found = this.host.now() / 1000 - this.lanternFound < LANTERN_S;
+    const age = this.host.now() / 1000 - this.lanternFound;
+    const found = age < LANTERN_S;
     // Laid inside a phone's safe area.
     const room = safeSizeOf(ui.size, ui.safe);
     const children = [
       sign && signNode(sign, room),
-      found ? lanternNode(room) : null,
+      found ? lanternNode(room, age) : null,
       // On a narrow view the lantern found stands a moment where the haul does, in its place.
       found && ui.size.width <= NARROW ? null : haulNode(haulView(haulOf(gearOf(this.host.foot())?.dive?.haul)), room),
     ];

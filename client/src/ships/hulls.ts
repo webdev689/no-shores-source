@@ -105,3 +105,32 @@ export function hullGuns(hull: number): { readonly side: 'port' | 'starboard'; r
     mouth: gun.mouth_m,
   }));
 }
+
+/** Each hull's bow guns' mouths and its fire barrels' mouth, in its frame, as the rules' arms set them
+ *  (crates/naval/src/arms.rs): its export measures only its broadsides. */
+const ENDS: Readonly<Record<HullName, { readonly bow: readonly Point[]; readonly stern: readonly Point[] }>> = {
+  sloop: { bow: [[9.6, -0.35, 2.73]], stern: [[-10.0, 0, 2.25]] },
+  schooner: { bow: [[12.0, -0.35, 2.97]], stern: [[-12.9, 0, 3.39]] },
+  brig: {
+    bow: [
+      [13.6, -1.15, 3.82],
+      [13.6, 1.15, 3.82],
+    ],
+    stern: [[-15.65, 0, 3.83]],
+  },
+  frigate: {
+    bow: [
+      [18.3, -1.15, 4.49],
+      [18.3, 1.15, 4.49],
+    ],
+    stern: [[-19.3, 0, 4.39]],
+  },
+};
+
+/** The mouths of one of its batteries in its frame: a broadside's guns, its bow guns, or its fire barrels' mouth. */
+export function batteryMouths(hull: number, side: 'port' | 'starboard' | 'bow' | 'stern'): readonly Point[] {
+  if (side === 'bow' || side === 'stern') return ENDS[hullName(hull)][side];
+  return hullGuns(hull)
+    .filter((gun) => gun.side === side)
+    .map((gun) => gun.mouth);
+}

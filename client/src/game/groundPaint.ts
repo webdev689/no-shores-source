@@ -1,12 +1,13 @@
-// What the layouts lay on the land, painted for the terrain to draw (groundColour.ts `painted`): the paths and a
-// block's dirt in one channel, its paving in the next, and, where a layout's brief gives it chalk and its zone meets
-// the window, a third that holds its claim and the fade band its cliffs stand in. Each is a signed distance from its
-// edge, so the terrain draws the edges where they lie between its texels, ragged and soft, in its own ground's grain.
+// What the layouts and a city's town lay on the land, painted for the terrain to draw (groundColour.ts `painted`): the
+// paths, the streets and lanes in one channel (dirt), the roads in and the market squares in the next (paving), and,
+// where a layout's brief gives it chalk and its zone meets the window, a third that holds its claim and the fade band
+// its cliffs stand in. Each is a signed distance from its edge, so the terrain draws the edges where they lie between
+// its texels, ragged and soft, in its own ground's grain.
 import { claimField, type Grid, type Wing } from './claimField.ts';
-import { tileUvs } from '../layout/layoutPlan.ts';
-import { layoutBounds, type LaidTile, type NodeLayout, PATH_WIDTH_M } from '../layout/layouts.ts';
+import type { Square, Way } from '../city/plan.ts';
+import { inDense, inRing, ROAD_BAND_M, type TownGround } from '../city/townGround.ts';
+import { layoutBounds, type NodeLayout, PATH_WIDTH_M } from '../layout/layouts.ts';
 import type { GroundPaint } from '../terrain/groundColour.ts';
-import { CORNERS, ISLES } from '../textures/recipes/ground.ts';
 
 /** The finest a texel is and the most texels a side, so a window of layouts stays a few tens of megabytes. */
 const FINEST_M = 1;
@@ -15,50 +16,35 @@ const MOST_TEXELS = 4096;
 const CHALK_FADE_M = 140;
 /** The cell chalk's distances are worked in, metres: its fade is 140 m and its edge soft, so a few metres do. */
 const CHALK_CELL_M = 8;
-/** Bytes a texel where chalk is painted: dirt, paving, chalk, and one the texture's format needs. */
+/** Bytes a texel where chalk or a walled city is painted: dirt, paving, chalk, and a city's flags, held inverted (255
+ *  outside), so a paint of two channels, whose fourth the terrain reads full, has none. */
 const CHANNELS = 4;
+const FLAGS = 3;
 /** How far a distance reaches each way in a byte, metres: 128 at the edge, 32 a metre. */
 const REACH_M = 4;
 /** The runs through a building, whose floors are laid, and how far either side of their way, metres. */
 const RUN_FLOORS = new Set(['keep', 'mine', 'undercroft']);
 const RUN_FLOOR_HALF_M = 3;
-/** A block's tile side, metres (seat.rs TILE_M). */
-const TILE_M = 6.4;
-/** The town records (textures' ground.ts TOWN): paving, and ground paved across part of it. */
-const PAVED: Readonly<Record<number, number>> = { 46: 1, 47: 0.6, 55: 0.6 };
-const PLOUGHED = 54;
+/** The channel each square is laid in: a market paved, a field's ploughed earth as dirt; a green and a clearing keep
+ *  the land's own ground. */
+const SQUARE_CHANNELS: Readonly<Partial<Record<Square['kind'], number>>> = { Market: 1, Field: 0 };
 
-type Channels = { dirt: number; paving: number };
+/** What a town lays on the land: its ways and squares, a village's in its layout or a city's, and a walled city's
+ *  ground inside its wall. */
+export type LaidTown = {
+  readonly ways: readonly Way[];
+  readonly squares: readonly Square[];
+  readonly ground?: TownGround | null;
+};
 
-/** How much of each channel a ground class is: dirt for dirt, paving for stone. */
-const classOf = (letter: string | undefined): Channels => ({
-  dirt: letter === 'D' ? 1 : 0,
-  paving: letter === 'S' ? 1 : 0,
-});
-
-/** A tile's channels at its world corners (north-west, north-east, south-east, south-west), as its record's classes
- *  lie at the picture's corners, turned as the tile is. */
-export function tileCorners(tile: Pick<LaidTile, 'byte' | 'turns'>): Channels[] {
-  const record = tile.byte & 63;
-  const paved = PAVED[record];
-  if (paved !== undefined) return Array.from({ length: 4 }, () => ({ dirt: 1 - paved, paving: paved }));
-  if (record === PLOUGHED || record === 1) return Array.from({ length: 4 }, () => ({ dirt: 1, paving: 0 }));
-  if (record === 3) return Array.from({ length: 4 }, () => ({ dirt: 0, paving: 1 }));
-  const isle = ISLES[record];
-  const corners = CORNERS[record] ?? (isle ? isle[0].repeat(4) : 'GGGG');
-  const inner = classOf(isle?.[1]);
-  return tileUvs(tile.byte, tile.turns).map(([across, down]) => {
-    const own = classOf(corners[Math.round(down) * 2 + Math.round(across)]);
-    return isle ? { dirt: (own.dirt + inner.dirt) / 2, paving: (own.paving + inner.paving) / 2 } : own;
-  });
-}
-
-/** Paints the layouts within `reach` of a point, in window metres from the window's corner (`corner`, world). */
+/** Paints the layouts within `reach` of a point, and a city's town (`town`) there, in window metres from the window's
+ *  corner (`corner`, world). */
 export function paintOfLayouts(
   layouts: readonly NodeLayout[],
   centre: readonly [number, number],
   reach: number,
   corner: readonly [number, number],
+  town: LaidTown | null = null,
 ): GroundPaint | null {
   const window = [centre[0] - reach, centre[1] - reach, centre[0] + reach, centre[1] + reach] as const;
   const chalkBoxes = new Map(
@@ -68,150 +54,125 @@ export function paintOfLayouts(
       return meets ? [[layout, box as [number, number, number, number]] as const] : [];
     }),
   );
-  const near = layouts.filter((layout) => layout.paths.length || layout.tiles.length || chalkBoxes.has(layout));
-  if (!near.length) return null;
+  const near = layouts.filter(
+    (layout) => layout.paths.length || layout.ways.length || layout.squares.length || chalkBoxes.has(layout),
+  );
+  // of a city's town, only its ways and squares that reach into the window
+  type Box = readonly [number, number, number, number];
+  const boxOf = (points: readonly (readonly number[])[], half: number): Box => {
+    const [eastings, southings] = [points.map((point) => point[0]), points.map((point) => point[1])];
+    return [
+      Math.min(...eastings) - half,
+      Math.min(...southings) - half,
+      Math.max(...eastings) + half,
+      Math.max(...southings) + half,
+    ];
+  };
+  const meets = (box: Box) => box[0] < window[2] && box[2] > window[0] && box[1] < window[3] && box[3] > window[1];
+  const townWays = (town?.ways ?? []).flatMap((way) => {
+    const box = boxOf(way.points, way.width / 2);
+    return meets(box) ? [{ way, box }] : [];
+  });
+  const townSquares = (town?.squares ?? []).flatMap((square) => {
+    const box = boxOf(square.ring, 0);
+    return meets(box) ? [{ square, box }] : [];
+  });
+  // a walled city's ground, where its wall's ring meets the window
+  const ground = town?.ground ?? null;
+  const groundBox = ground ? boxOf(ground.inside, REACH_M) : null;
+  const walled = groundBox && meets(groundBox) ? ground : null;
+  const towned: LaidTown | null =
+    townWays.length || townSquares.length
+      ? { ways: townWays.map(({ way }) => way), squares: townSquares.map(({ square }) => square) }
+      : null;
+  if (!near.length && !towned && !walled) return null;
   const spare = REACH_M + 2;
-  const bounds = near
-    .map((layout) => {
+  const bounds = [
+    ...near.map((layout): Box => {
       const [west, north, east, south] = chalkBoxes.get(layout) ?? layoutBounds(layout);
-      return [west, north, east, south] as const;
-    })
-    .reduce(
-      ([west, north, east, south], [wide, high, far, low]) => [
-        Math.max(Math.min(west, wide - spare), centre[0] - reach),
-        Math.max(Math.min(north, high - spare), centre[1] - reach),
-        Math.min(Math.max(east, far + spare), centre[0] + reach),
-        Math.min(Math.max(south, low + spare), centre[1] + reach),
-      ],
-      [Infinity, Infinity, -Infinity, -Infinity],
-    );
+      return [west, north, east, south];
+    }),
+    ...[...townWays, ...townSquares].map(({ box }) => box),
+    ...(walled && groundBox ? [groundBox] : []),
+  ].reduce(
+    ([west, north, east, south], [wide, high, far, low]) => [
+      Math.max(Math.min(west, wide - spare), centre[0] - reach),
+      Math.max(Math.min(north, high - spare), centre[1] - reach),
+      Math.min(Math.max(east, far + spare), centre[0] + reach),
+      Math.min(Math.max(south, low + spare), centre[1] + reach),
+    ],
+    [Infinity, Infinity, -Infinity, -Infinity],
+  );
   const [west, north, east, south] = bounds;
   if (!(east > west && south > north)) return null;
   const texelM = Math.max(FINEST_M, (east - west) / MOST_TEXELS, (south - north) / MOST_TEXELS);
   const [width, height] = [Math.ceil((east - west) / texelM), Math.ceil((south - north) / texelM)];
-  const channels = chalkBoxes.size ? CHANNELS : 2;
+  const channels = chalkBoxes.size || walled ? CHANNELS : 2;
   const texels = new Uint8Array(width * height * channels);
+  // the flags' channel outside throughout: the fourth byte of each little-endian word
+  if (channels === CHANNELS) new Uint32Array(texels.buffer).fill(0xff000000);
   // Each texel keeps the largest distance any feature gives it: the union of every path and street.
   const lay = (channel: number, column: number, row: number, metres: number) => {
     if (column < 0 || row < 0 || column >= width || row >= height) return;
     const value = Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
     const index = (row * width + column) * channels + channel;
-    if (value > texels[index]) texels[index] = value;
+    if (channel === FLAGS) texels[index] = Math.min(texels[index], 255 - value);
+    else if (value > texels[index]) texels[index] = value;
   };
   const texelOf = (x: number, y: number) => [(x - west) / texelM - 0.5, (y - north) / texelM - 0.5] as const;
-  for (const layout of near) {
-    for (const path of layout.paths) {
-      const half = PATH_WIDTH_M[path.tier] / 2;
-      for (let k = 0; k + 1 < path.points.length; k++) {
-        const [from, to] = [path.points[k], path.points[k + 1]];
-        const [lowX, lowY] = texelOf(
-          Math.min(from[0], to[0]) - half - REACH_M,
-          Math.min(from[1], to[1]) - half - REACH_M,
-        );
-        const [highX, highY] = texelOf(
-          Math.max(from[0], to[0]) + half + REACH_M,
-          Math.max(from[1], to[1]) + half + REACH_M,
-        );
-        for (let row = Math.floor(lowY); row <= Math.ceil(highY); row++) {
-          for (let column = Math.floor(lowX); column <= Math.ceil(highX); column++) {
-            const [x, y] = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM];
-            lay(0, column, row, half - offLine([x, y], from, to));
-          }
-        }
+  /** Lays the texels within `half` of a line from `from` to `to` (a point, for a round spot) in a channel. */
+  const layLine = (channel: number, from: readonly number[], to: readonly number[], half: number) => {
+    const [lowX, lowY] = texelOf(Math.min(from[0], to[0]) - half - REACH_M, Math.min(from[1], to[1]) - half - REACH_M);
+    const [highX, highY] = texelOf(
+      Math.max(from[0], to[0]) + half + REACH_M,
+      Math.max(from[1], to[1]) + half + REACH_M,
+    );
+    for (let row = Math.max(0, Math.floor(lowY)); row <= Math.min(height - 1, Math.ceil(highY)); row++)
+      for (let column = Math.max(0, Math.floor(lowX)); column <= Math.min(width - 1, Math.ceil(highX)); column++) {
+        const [x, y] = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM];
+        lay(channel, column, row, half - offLine([x, y], from, to));
       }
+  };
+  /** Lays the texels inside a square's ring (its corners in turn), and the fade round it, in a channel. */
+  const layRing = (channel: number, ring: readonly (readonly [number, number])[]) => {
+    const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
+    const [lowX, lowY] = texelOf(Math.min(...eastings) - REACH_M, Math.min(...southings) - REACH_M);
+    const [highX, highY] = texelOf(Math.max(...eastings) + REACH_M, Math.max(...southings) + REACH_M);
+    for (let row = Math.max(0, Math.floor(lowY)); row <= Math.min(height - 1, Math.ceil(highY)); row++)
+      for (let column = Math.max(0, Math.floor(lowX)); column <= Math.min(width - 1, Math.ceil(highX)); column++) {
+        const point = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM] as const;
+        const edge = Math.min(...ring.map((from, k) => offLine(point, from, ring[(k + 1) % ring.length])));
+        lay(channel, column, row, inRing(point, ring) ? edge : -edge);
+      }
+  };
+  if (walled) layTownGround(walled, { west, north, texelM, width, height }, [texels, channels], layRing);
+  for (const laid of [...near, ...(towned ? [towned] : [])]) {
+    // the ways: a road in paved, a street or a lane trodden earth; inside a wall a road's paving runs past its edges,
+    // and in its dense middle a road is laid with flags and a street or a lane with cobbles
+    const band = laid === towned && walled ? ROAD_BAND_M : 0;
+    for (const way of laid.ways)
+      for (let k = 0; k + 1 < way.points.length; k++) {
+        const [from, to] = [way.points[k], way.points[k + 1]];
+        const dense = laid === towned && walled && inDense([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], walled);
+        const channel = way.kind === 'Road' ? (dense ? FLAGS : 1) : dense ? 1 : 0;
+        layLine(channel, from, to, way.width / 2 + (way.kind === 'Road' ? band : 0));
+      }
+    for (const square of laid.squares) {
+      const channel = SQUARE_CHANNELS[square.kind];
+      if (channel !== undefined) layRing(channel, square.ring);
     }
+  }
+  for (const layout of near) {
+    for (const path of layout.paths)
+      for (let k = 0; k + 1 < path.points.length; k++)
+        layLine(0, path.points[k], path.points[k + 1], PATH_WIDTH_M[path.tier] / 2);
     // A building run's floor: a keep's and an undercroft's paved, a mine's trodden earth, over its beats and along
     // its passages as wide as its rooms and galleries.
     for (const run of layout.runs ?? []) {
       if (!RUN_FLOORS.has(run.kind)) continue;
       const channel = run.kind === 'mine' ? 0 : 1;
-      const shapes: [readonly [number, number], readonly [number, number], number][] = [
-        ...run.beats.map(
-          (beat) =>
-            [beat.at, beat.at, beat.radius * 0.9] as [readonly [number, number], readonly [number, number], number],
-        ),
-        ...run.line
-          .slice(1)
-          .map(
-            (to, k) =>
-              [run.line[k] ?? to, to, RUN_FLOOR_HALF_M] as [
-                readonly [number, number],
-                readonly [number, number],
-                number,
-              ],
-          ),
-      ];
-      for (const [from, to, half] of shapes) {
-        const [lowX, lowY] = texelOf(
-          Math.min(from[0], to[0]) - half - REACH_M,
-          Math.min(from[1], to[1]) - half - REACH_M,
-        );
-        const [highX, highY] = texelOf(
-          Math.max(from[0], to[0]) + half + REACH_M,
-          Math.max(from[1], to[1]) + half + REACH_M,
-        );
-        for (let row = Math.floor(lowY); row <= Math.ceil(highY); row++) {
-          for (let column = Math.floor(lowX); column <= Math.ceil(highX); column++) {
-            const [x, y] = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM];
-            lay(channel, column, row, half - offLine([x, y], from, to));
-          }
-        }
-      }
-    }
-    // The tiles' classes at their corners, which neighbouring tiles share, read across each tile and the cells round
-    // it, so a street meets the next tile without a seam and fades out across the first tile not laid.
-    const lattice = new Map<string, Channels>();
-    const keyOf = (x: number, y: number) => `${Math.round(x * 10)},${Math.round(y * 10)}`;
-    const cells = new Map<string, readonly [number, number]>();
-    for (const tile of layout.tiles) {
-      const half = TILE_M / 2;
-      const spots = [
-        [tile.at[0] - half, tile.at[1] - half],
-        [tile.at[0] + half, tile.at[1] - half],
-        [tile.at[0] + half, tile.at[1] + half],
-        [tile.at[0] - half, tile.at[1] + half],
-      ] as const;
-      tileCorners(tile).forEach((channels, k) => {
-        const key = keyOf(...spots[k]);
-        const known = lattice.get(key) ?? { dirt: 0, paving: 0 };
-        lattice.set(key, {
-          dirt: Math.max(known.dirt, channels.dirt),
-          paving: Math.max(known.paving, channels.paving),
-        });
-      });
-      for (let east = -1; east <= 1; east++)
-        for (let south = -1; south <= 1; south++) {
-          const middle = [tile.at[0] + east * TILE_M, tile.at[1] + south * TILE_M] as const;
-          cells.set(keyOf(...middle), middle);
-        }
-    }
-    for (const [middleX, middleY] of cells.values()) {
-      const half = TILE_M / 2;
-      const cornerAt = (x: number, y: number) => lattice.get(keyOf(x, y)) ?? { dirt: 0, paving: 0 };
-      const [northWest, northEast, southEast, southWest] = [
-        cornerAt(middleX - half, middleY - half),
-        cornerAt(middleX + half, middleY - half),
-        cornerAt(middleX + half, middleY + half),
-        cornerAt(middleX - half, middleY + half),
-      ];
-      if (![northWest, northEast, southEast, southWest].some((each) => each.dirt || each.paving)) continue;
-      const [lowX, lowY] = texelOf(middleX - half, middleY - half);
-      const [highX, highY] = texelOf(middleX + half, middleY + half);
-      for (let row = Math.ceil(lowY); row <= Math.floor(highY); row++) {
-        for (let column = Math.ceil(lowX); column <= Math.floor(highX); column++) {
-          const [x, y] = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM];
-          const [across, down] = [(x - middleX) / TILE_M + 0.5, (y - middleY) / TILE_M + 0.5];
-          for (const [channel, key] of [
-            [0, 'dirt'],
-            [1, 'paving'],
-          ] as const) {
-            const share =
-              (northWest[key] * (1 - across) + northEast[key] * across) * (1 - down) +
-              (southWest[key] * (1 - across) + southEast[key] * across) * down;
-            lay(channel, column, row, (share - 0.5) * TILE_M);
-          }
-        }
-      }
+      for (const beat of run.beats) layLine(channel, beat.at, beat.at, beat.radius * 0.9);
+      for (let k = 0; k + 1 < run.line.length; k++) layLine(channel, run.line[k], run.line[k + 1], RUN_FLOOR_HALF_M);
     }
   }
   for (const [layout, box] of chalkBoxes)
@@ -219,14 +180,69 @@ export function paintOfLayouts(
   return { west: west - corner[0], north: north - corner[1], texelM, width, height, texels, channels };
 }
 
-/** How far a point lies from a line between two points. */
-function offLine(point: readonly [number, number], from: readonly [number, number], to: readonly [number, number]) {
+/** The window a painting covers: its corner (world), its texel's side, and its texels across and down. */
+type Window = { west: number; north: number; texelM: number; width: number; height: number };
+
+/** Lays a walled city's ground: packed earth in its dense middle's yards and paved stone round its markets
+ *  (`layRing`), and all taken back to the land's own grass over its gardens. Its loops make nothing a texel: a window
+ *  inside a city holds some 16 million. */
+function layTownGround(
+  ground: TownGround,
+  { west, north, texelM, width, height }: Window,
+  [texels, channels]: [Uint8Array, number],
+  layRing: (channel: number, ring: readonly (readonly [number, number])[]) => void,
+): void {
+  const value = (metres: number) => Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
+  // the yards round the dense middle's buildings
+  for (const yard of ground.yards) layRing(0, yard);
+  for (const market of ground.markets) layRing(1, market);
+  // the gardens, each a plot's rectangle: grass, the paving and the earth fading out at their edges
+  for (const garden of ground.gardens) {
+    const [one, two, three] = [garden[0], garden[1], garden[2]];
+    const [middleEast, middleSouth] = [(one[0] + three[0]) / 2, (one[1] + three[1]) / 2];
+    const [alongX, alongY, along] = [two[0] - one[0], two[1] - one[1], Math.hypot(two[0] - one[0], two[1] - one[1])];
+    const [acrossX, acrossY, deep] = [
+      three[0] - two[0],
+      three[1] - two[1],
+      Math.hypot(three[0] - two[0], three[1] - two[1]),
+    ];
+    if (along === 0 || deep === 0) continue;
+    const reach = Math.hypot(along, deep) / 2 + REACH_M;
+    const [lowX, lowY] = [(middleEast - reach - west) / texelM, (middleSouth - reach - north) / texelM];
+    const [highX, highY] = [(middleEast + reach - west) / texelM, (middleSouth + reach - north) / texelM];
+    for (let row = Math.max(0, Math.floor(lowY)); row <= Math.min(height - 1, Math.ceil(highY)); row++) {
+      const y = north + (row + 0.5) * texelM - middleSouth;
+      for (let column = Math.max(0, Math.floor(lowX)); column <= Math.min(width - 1, Math.ceil(highX)); column++) {
+        const x = west + (column + 0.5) * texelM - middleEast;
+        // how far past its long and its short sides, negative inside
+        const pastAlong = Math.abs((x * alongX + y * alongY) / along) - along / 2;
+        const pastAcross = Math.abs((x * acrossX + y * acrossY) / deep) - deep / 2;
+        const out =
+          pastAlong > 0 || pastAcross > 0
+            ? Math.hypot(Math.max(pastAlong, 0), Math.max(pastAcross, 0))
+            : Math.max(pastAlong, pastAcross);
+        if (out >= REACH_M) continue;
+        const most = value(out);
+        const slot = (row * width + column) * channels;
+        texels[slot] = Math.min(texels[slot], most);
+        texels[slot + 1] = Math.min(texels[slot + 1], most);
+        if (channels === CHANNELS) texels[slot + FLAGS] = Math.max(texels[slot + FLAGS], 255 - most);
+      }
+    }
+  }
+}
+
+/** How far a point (`x`, `y`) lies from the line between two points. */
+function offSpan(x: number, y: number, from: readonly number[], to: readonly number[]): number {
   const [spanX, spanY] = [to[0] - from[0], to[1] - from[1]];
   const length = spanX * spanX + spanY * spanY;
-  const along =
-    length > 0 ? Math.min(1, Math.max(0, ((point[0] - from[0]) * spanX + (point[1] - from[1]) * spanY) / length)) : 0;
-  return Math.hypot(point[0] - from[0] - spanX * along, point[1] - from[1] - spanY * along);
+  const along = length > 0 ? Math.min(1, Math.max(0, ((x - from[0]) * spanX + (y - from[1]) * spanY) / length)) : 0;
+  return Math.hypot(x - from[0] - spanX * along, y - from[1] - spanY * along);
 }
+
+/** How far a point lies from a line between two points. */
+const offLine = (point: readonly number[], from: readonly number[], to: readonly number[]) =>
+  offSpan(point[0], point[1], from, to);
 
 /** A layout whose brief gives it chalk and whose claim is known: that claim and its wings. */
 function chalkOf(layout: NodeLayout) {

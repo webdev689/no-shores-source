@@ -168,9 +168,13 @@ pub fn plan(
     let seed = seed_of(0x1A70, &node.id);
     let field = Field::read(ground, &claim_of(node), MARGIN_M);
     let patrol = node.kind == NodeKind::Patrol;
-    let (mut areas, wanted) = areas::place_areas(node, &field, brief, links, seed);
+    let mut areas = areas::place_areas(node, &field, brief, links, seed);
     let moduled = modules::standing(&areas, brief.heights);
-    let mut seating = compose::stand(&areas, (&wanted, &moduled), book, (ground, &field), (seed, brief.heights));
+    let joins = paths::links(&areas, patrol);
+    let look = biome.and_then(town::looks::Look::of_biome).unwrap_or(town::looks::Look::Temperate);
+    let levels = heights::levels(&areas, brief);
+    let heights = brief.heights.then_some((rise, &levels[..], seed));
+    let mut seating = compose::stand(&areas, (&joins, &moduled), book, (ground, &field), (look, heights));
     let mut buildings = std::mem::take(&mut seating.buildings);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x400D, draws: 0, into: &mut seating };
     for building in &mut buildings {
@@ -183,9 +187,13 @@ pub fn plan(
     let mut kit = pieces::Kit { ground, book, seed, draws: 0, into: &mut seating };
     let heart = areas.iter().fold([0.0, 0.0], |sum, area| [sum[0] + area.at[0], sum[1] + area.at[1]]);
     let heart = [heart[0] / areas.len().max(1) as f64, heart[1] / areas.len().max(1) as f64];
-    for (area, &module) in areas.iter().zip(&moduled) {
+    for (number, (area, &module)) in areas.iter().zip(&moduled).enumerate() {
         let linked = area.leads_to.as_ref().and_then(|id| links.iter().find(|link| &link.id == id));
-        let toward = unit(linked.map_or(heart, |link| link.towards), area.at, field.seaward);
+        // A cave's mouth faces the way its first path comes in by.
+        let way_in =
+            (area.kind == AreaKind::Cave).then(|| compose::neighbours(&areas, &joins, number).first().copied());
+        let toward =
+            unit(linked.map(|link| link.towards).or(way_in.flatten()).unwrap_or(heart), area.at, field.seaward);
         if module {
             modules::seat(&mut kit, area, toward);
         } else {
@@ -193,28 +201,31 @@ pub fn plan(
         }
     }
     // A module's area is reached at its first socket (a gate, a stair's foot), not through its walls to its middle; a
-    // quay or a fort from the strand behind it.
+    // quay or a fort from the strand behind it; a village's on its street.
     let hubs: Vec<[f64; 2]> = areas
         .iter()
-        .zip(&wanted)
         .zip(&moduled)
-        .map(|((area, &blocks), &module)| match (module, blocks) {
+        .map(|(area, &module)| match (module, pieces_harbour::way_in(area, field.seaward)) {
             (true, _) => modules::hub(&seating, area),
-            (false, 0) => pieces_harbour::way_in(area, field.seaward).unwrap_or(area.at),
-            (false, _) => hub(&seating, area.at),
+            (false, Some(way_in)) => way_in,
+            (false, None) => hub(&seating, (area.at, area.radius)),
         })
         .collect();
     let blocked = clearing::blocked_by(&field, &seating);
-    let (mut paths, joined) = paths::lay(&field, &areas, &hubs, &blocked, patrol, seed);
+    let (mut paths, joined) =
+        paths::lay(&field, (&areas, &hubs), &joins, &blocked, &compose::streets_of(&field, &seating, &areas), seed);
     // A way ending at an area's middle stops at what stands there: its set piece, tower or hull; or at a plot's rim,
     // past its square's corners.
     let mut rims = Vec::new();
     for (area, _) in areas.iter().zip(&hubs).filter(|&(area, &hub)| distance(hub, area.at) < 1e-6) {
         // A plot's rim stays inside its platform's edge, so a way crossing that edge is ramped up to it.
-        let rim =
-            if area.kind == AreaKind::Plot { areas::PLOT_CORNER_M + 1.0 } else { clearing::rim_of(&seating, area.at) };
+        let rim = if area.kind == AreaKind::Plot {
+            (area.at, areas::PLOT_CORNER_M + 1.0)
+        } else {
+            clearing::rim_of(&seating, area.at)
+        };
         clearing::end_at_rim(&mut paths, area.at, rim);
-        rims.extend((patrol && area.kind != AreaKind::Plot).then_some((area.at, rim)));
+        rims.extend((patrol && area.kind != AreaKind::Plot).then_some(rim));
     }
     let ways = clearing::join_round(&mut paths, &rims, &field, &seating);
     clearing::round_rooms(&mut paths, &seating);
@@ -279,7 +290,6 @@ pub fn plan(
     let mut wide = wider.then(|| field.widened(ground, &claim, RUNS_MARGIN_M));
     let river = wide.as_ref().filter(|_| brief.river).and_then(|wide| field::river_wing(wide, &claim, avoid));
     let meadows = river.as_ref().map_or(&[][..], |river| river.floors.as_slice());
-    let levels = heights::levels(&areas, brief);
     let network = carve::Network {
         areas: &areas,
         paths: &paths,
@@ -336,18 +346,23 @@ pub fn plan(
     let carried: Vec<[f64; 5]> = seating.bridges.iter().chain(&seating.decks).copied().collect();
     let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &carried);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
-    // The works keep off the climbs' ways as off every other, though those are walked only once the works stand.
-    let kept: Vec<paths::Path> = paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).collect();
+    // The works keep off the climbs' ways as off every other, though those are walked only once the works stand, and
+    // off the villages' ways.
+    let kept: Vec<paths::Path> =
+        paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).chain(seat::streets(kit.into)).collect();
     // And each landing zone's fire, which stands before them.
     let fires: Vec<[f64; 5]> = zones
         .iter()
         .map(|zone| [zone.fire[0], zone.fire[1], zone.fire[0], zone.fire[1], landings::FIRE_REACH_M])
         .collect();
+    // And the runs' cut floors, so no pier stands in a run's way.
+    let run_cuts = sculpt.runs.iter().map(|&[x1, y1, x2, y2, half, ..]| [x1, y1, x2, y2, half]);
     let cuts: Vec<[f64; 5]> = caverns
         .iter()
         .flat_map(caverns::Cavern::floors)
         .chain(ledges.iter().map(ledges::Ledge::cut))
         .chain(fires.iter().copied())
+        .chain(run_cuts)
         .collect();
     works::build(&mut kit, &areas, (&paths, works::Kept { ways: &kept, cuts: &cuts }), &sculpt.outcrops, &carved);
     for cavern in &caverns {
@@ -470,6 +485,7 @@ pub fn plan(
     if patrol {
         let rounds = chests::rounds_of(&areas, &sculpt.climbs, &runs);
         let (boxes, buildings, props) = (&seated, &seating.buildings, &seating.props);
+        let ways: Vec<Path> = ways.iter().cloned().chain(seat::streets(&seating)).collect();
         let standing =
             chests::Standing { boxes, buildings, props, plantings: &plantings, paths: &ways, spawns: &spawns };
         sites.extend(chests::mark(&rounds, &field, &ring, standing, (&sites, &carved_height), seed));

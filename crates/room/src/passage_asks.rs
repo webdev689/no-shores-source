@@ -91,7 +91,7 @@ impl Room {
             (PassageAsk::LightLamp, Some(Passage::Zone(zone))) => {
                 if zone.zone.deal != Deal::Lamp {
                     refused(Refusal::NoLamp)
-                } else if zone.round.done_at.is_none() {
+                } else if !self.lamp_open() {
                     refused(Refusal::LampGuarded)
                 } else if !self.dive_done_here(player) {
                     refused(Refusal::DealNotDone)
@@ -170,7 +170,8 @@ impl Room {
     /// way on that failed, `step_back`), what they find goes into its haul from now, and in a company's zone whose deal
     /// is done it is done for them; at a lamp they began at (or lit),
     /// the lamp is lit for them, and a company's guard there stands down; in any other room their dive ends, its haul
-    /// kept if they went home from a lamp, else lost.
+    /// kept if they went home from a lamp, else lost. A body joining a zone before its character is given back, as the
+    /// server claims it, is left be as an arrival (`grace_arrival`).
     pub(crate) fn passage_arrived(&mut self, player: PlayerId) {
         let here = self.zone().map(|zone| {
             let done = zone.route == Route::Company && zone.round.done_at.is_some();
@@ -182,7 +183,12 @@ impl Room {
         if let Some((island, week, number, ..)) = &here {
             found.character.step_back((island, *week, *number));
         }
-        let Some(dive) = found.character.passage.as_mut() else { return };
+        let Some(dive) = found.character.passage.as_mut() else {
+            if here.is_some() {
+                self.grace_arrival(player);
+            }
+            return;
+        };
         match here {
             Some((island, week, number, depth, (done, lamp)))
                 if dive.island == island && dive.week == week && dive.zone == number =>
@@ -197,6 +203,7 @@ impl Room {
                     zone.arrived.insert(player, clock);
                 }
                 self.first_arrival(player);
+                self.grace_arrival(player);
                 // Done for them with the dive, a company's guard there stands down.
                 if lit {
                     self.stand_down_guard();
@@ -216,6 +223,7 @@ impl Room {
                 found.gear_changed = true;
                 if let Some(mouth) = home {
                     self.stand_before_mouth(player, &island, mouth);
+                    self.grace_arrival(player);
                 }
             }
         }
@@ -223,10 +231,13 @@ impl Room {
 
     /// Holds an account's first arrival in the zone for the player it keeps now, as they come in or are owned, in
     /// either order: a reload never begins a Gauntlet's 90 s again, nor loses what its account took of the round, a
-    /// round done while they were away paying them as they come back.
+    /// round done while they were away paying them as their dive comes back, though another has begun since.
     pub(crate) fn first_arrival(&mut self, player: PlayerId) {
-        let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
+        let Some(found) = self.players.get(&player) else { return };
+        let Some(owner) = found.owner.clone() else { return };
+        let diving = found.character.passage.as_ref().map(|dive| dive.zone);
         let Some(zone) = self.zone_mut() else { return };
+        let owed = diving == Some(zone.zone.number) && zone.owed.remove(&owner);
         let round = &mut zone.round;
         if let Some([took_part, set_out, late]) = round.left.remove(&owner) {
             for (kept, held) in
@@ -242,38 +253,43 @@ impl Room {
             let first = *zone.came.entry(owner).or_insert(now);
             zone.arrived.insert(player, first);
         }
-        if paid {
+        if owed {
+            self.deal_done_paying(&[(player, true)]);
+        } else if paid {
             self.deal_done_for(&[player]);
         }
     }
 
     /// A player leaving: what they took of the round is kept for their account, so a reload's new number is paid as
-    /// they would have been (`first_arrival`).
+    /// they would have been (`first_arrival`); a part their dive was paid the zone's cache for already is not.
     pub(crate) fn keep_round_part(&mut self, player: PlayerId) {
         // A number is never given twice, and the account's first arrival is kept in `came`.
         if let Some(zone) = self.zone_mut() {
             zone.arrived.remove(&player);
         }
-        let Some(owner) = self.players.get(&player).and_then(|found| found.owner.clone()) else { return };
+        let Some(found) = self.players.get(&player) else { return };
+        let Some(owner) = found.owner.clone() else { return };
+        let dive = found.character.passage.as_ref();
+        let paid = self.zone().is_some_and(|zone| dive.is_some_and(|dive| dive.paid.contains(&zone.zone.number)));
         let Some(zone) = self.zone_mut() else { return };
         let round = &mut zone.round;
-        let part = [round.took_part.remove(&player), round.set_out.remove(&player), round.late.remove(&player)];
+        let took_part = round.took_part.remove(&player) && !paid;
+        let part = [took_part, round.set_out.remove(&player), round.late.remove(&player)];
         if part.contains(&true) {
             round.left.insert(owner, part);
         }
     }
 
-    /// A company's lamp begun at stands no guard: its guards go and its deal is done for every member there, paying
-    /// no one, as the dive that lit it was paid. A public room's guard stands for those who come the long way.
+    /// A company's lamp begun at stands no guard: its guards go and its deal is done for every member there
+    /// (`deal_done_for`), paying each who took part against it, once a dive, as one back from away is paid; the dive
+    /// that lit it was paid as it began. A public room's guard stands for those who come the long way.
     fn stand_down_guard(&mut self) {
         let Some(zone) = self.zone().filter(|zone| zone.route == Route::Company && zone.round.done_at.is_none()) else {
             return;
         };
-        let (guards, number) = (zone.round.guards.clone(), zone.zone.number);
-        for found in self.players.values_mut() {
-            found.character.dive_deal_done(number);
-            found.gear_changed = true;
-        }
+        let guards = zone.round.guards.clone();
+        let players: Vec<PlayerId> = self.players.keys().copied().collect();
+        self.deal_done_for(&players);
         let clock = self.clock;
         for post in guards {
             let Some(found) = self.garrison.get_mut(post) else { continue };
@@ -288,12 +304,12 @@ impl Room {
         }
     }
 
-    /// A cold lamp is kindled under waves: once its guard is down, while a player it stands cold for is in the zone
-    /// and has not lit it, a wave of the Tithe comes at once and every 30 s from the guard's fall, once the last is
-    /// down, as a Kindle's do.
+    /// A cold lamp is kindled under waves: while it stands open (`lamp_open`) and a player it stands cold for is in
+    /// the zone and has not lit it, a wave of the Tithe comes at once and every 30 s from the guard's fall, or from a
+    /// round's start while its guard waits to stand again, once the last is down, as a Kindle's do.
     pub(super) fn keep_cold_lamp(&mut self) {
-        let Some(zone) = self.zone() else { return };
-        let Some(done) = zone.round.done_at else { return };
+        let Some(zone) = self.zone().filter(|_| self.lamp_open()) else { return };
+        let Some(done) = zone.round.done_at.or(zone.round.began) else { return };
         let waiting = self.players.keys().any(|id| !self.lamp_lit_for(*id) && self.lamp_cold_for(*id));
         let last_down = zone.round.wave_foes.iter().all(|id| self.foes.get(id).is_none_or(|foe| foe.fighter.dead()));
         let due = zone.round.waves == 0
@@ -339,7 +355,13 @@ impl Room {
         let bits = |flags: &mut dyn Iterator<Item = bool>| {
             flags.zip(0..8).fold(0_u8, |bits, (on, at)| bits | (u8::from(on) << at))
         };
-        let broken = bits(&mut round.targets.iter().map(|id| self.foes.get(id).is_none_or(|foe| foe.fighter.dead())));
+        // A target waiting to stand again stands whole in its place; those stood fill the rest in order.
+        let mut stood = round.targets.iter();
+        let places = round.targets.len() + round.waiting_targets.len();
+        let broken = bits(&mut (0..places).map(|place| {
+            !round.waiting_targets.iter().any(|(waits, _)| *waits == place)
+                && stood.next().is_some_and(|id| self.foes.get(id).is_none_or(|foe| foe.fighter.dead()))
+        }));
         let seconds = |ticks: u64| ticks as f64 / 60.0;
         // A Gauntlet's time runs from the player's arrival or the round's start, the later, as the deal times it.
         let came = round.began.map(|began| zone.arrived.get(&player).copied().unwrap_or(began).max(began));

@@ -44,7 +44,7 @@ const PANES = 1u;
 const WALL_WINDOWS = 2u;
 
 // The warm light of a lit city's windows at night: a forged model's lit panes, or a far mass's wall laid with
-// windows as the forged buildings lay them, each lit or dark by its own draws, the pattern evened out to the windows'
+// windows as the Building Forge lays them, each lit or dark by its own draws, the pattern evened out to the windows'
 // share where a window is smaller than a pixel, so far walls never shimmer. 'wall_px' is the wall's metres a pixel.
 fn window_light(surface: Surface, alpha: f32, clear: bool, wall_px: vec2f) -> vec3f {
   let kind = u32(surface.lights.z + 0.5);

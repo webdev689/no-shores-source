@@ -172,6 +172,10 @@ pub const SINKING: u8 = 16;
 pub const FLOTSAM: u8 = 17;
 pub const GATHERED: u8 = 18;
 pub const BOARDING: u8 = 19;
+/// A fire barrel rolled (the ship that rolled it, where it lands as the point), and one bursting on a ship (the ship
+/// struck, by whom, where).
+pub const BARREL: u8 = 20;
+pub const BLAST: u8 = 21;
 
 /// An event's numbers as the messages carry them: kind, ship, who fired, detail, side, point, launch, seconds left.
 type NavalParts = (u8, ShipId, ShipId, u8, u8, [f64; 3], [f64; 3], f64);
@@ -194,6 +198,7 @@ fn naval_parts(event: &Event) -> Option<NavalParts> {
                 Refusal::Silent => (1, 0, 0.0),
                 Refusal::Braced => (2, 0, 0.0),
                 Refusal::Reloading { side, left } => (3, side_code(side), left),
+                Refusal::NoBarrels => (4, side_code(Side::Stern), 0.0),
             };
             (REFUSED, ship, 0, why, side, none, none, left)
         }
@@ -213,14 +218,16 @@ fn naval_parts(event: &Event) -> Option<NavalParts> {
         Event::Flotsam { id, at, kind } => (FLOTSAM, id, 0, kind.number(), 0, [at[0], at[1], 0.0], none, 0.0),
         Event::Gathered { id, by } => (GATHERED, id, by, 0, 0, none, none, 0.0),
         Event::Boarding { ship } => (BOARDING, ship, 0, 0, 0, none, none, 0.0),
+        Event::Barrel { ship, point } => (BARREL, ship, 0, 0, 0, point, none, 0.0),
+        Event::Blast { ship, by, point } => (BLAST, ship, by, 0, 0, point, none, 0.0),
         // A ball's splash is told with its shot's.
         Event::Splash { .. } => return None,
     })
 }
 
 /// Every ship in a fleet room after its tick `tick`, each player's ship with the number of their last orders taken
-/// (`acknowledged`), the balls aloft, what happened in the fight since the last snapshot, the fight's clock, and the
-/// world time the room's clock started at (`world_start`), which sets its weather.
+/// (`acknowledged`), the balls aloft and the barrels afloat, what happened in the fight since the last snapshot, the
+/// fight's clock, and the world time the room's clock started at (`world_start`), which sets its weather.
 #[must_use]
 pub fn fleet_snapshot_bytes(
     (tick, world_start): (u64, f64),
@@ -238,16 +245,11 @@ pub fn fleet_snapshot_bytes(
             let pose = Some(builder.create_vector(&vessel.pose.to_floats()));
             let hurts = [damage.hull, damage.max_hull, damage.sail, damage.max_sail, damage.crew, damage.max_crew];
             let hurts = Some(builder.create_vector(&hurts));
-            let loading = [
-                guns.left(Side::Port),
-                guns.left(Side::Starboard),
-                guns.progress(Side::Port),
-                guns.progress(Side::Starboard),
-            ];
-            let guns_numbers = Some(builder.create_vector(&loading));
+            let loading = [Side::ALL.map(|side| guns.left(side)), Side::ALL.map(|side| guns.progress(side))];
+            let guns_numbers = Some(builder.create_vector(loading.as_flattened()));
             let command = vessel.command();
             let run_out = command.map_or(0, |command| {
-                Side::BOTH
+                Side::ALL
                     .iter()
                     .filter(|side| command.mind.run.out(**side).is_some())
                     .fold(0, |sides, side| sides | (1 << side.index()))
@@ -270,6 +272,7 @@ pub fn fleet_snapshot_bytes(
                 faction: vessel.flag().number(),
                 rank: command.map_or(0, |command| command.mind.commission.rank.number()),
                 hull: vessel.hull.number(),
+                barrels: guns.barrels,
             };
             messages::Vessel::create(&mut builder, &args)
         })
@@ -297,11 +300,18 @@ pub fn fleet_snapshot_bytes(
         })
         .collect();
     let naval = Some(builder.create_vector(&naval));
+    let barrels: Vec<f64> = fight
+        .barrels
+        .iter()
+        .flat_map(|barrel| [f64::from(barrel.id), barrel.at[0], barrel.at[1], barrel.at[2]])
+        .collect();
+    let barrels = Some(builder.create_vector(&barrels));
     let args = messages::SnapshotArgs {
         tick,
         vessels,
         balls,
         naval,
+        barrels,
         fight_clock: fight.clock,
         world_start,
         ..messages::SnapshotArgs::default()

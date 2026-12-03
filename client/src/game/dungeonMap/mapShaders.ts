@@ -6,7 +6,7 @@
 // the held map's parchment, which shows wherever nothing is inked.
 
 /** How many floats the map's uniform holds, in groups of four (see `mapFloats`). */
-export const MAP_FLOATS = 44;
+export const MAP_FLOATS = 52;
 
 const UNIFORM = /* wgsl */ `
 struct Map {
@@ -21,6 +21,8 @@ struct Map {
   compass: vec4f,   // the compass's middle (px), its radius (px), the tilt's sine
   north: vec4f,     // the way north lies on the paper, the ring's line (px)
   at: vec4f,        // the paper's upper left on the target (device pixels), -, -
+  you: vec4f,       // the player on the paper (device pixels from its upper left), the way they look (east, south)
+  lit: vec4f,       // their light's reach (m) and strength, -, -
 }
 @group(0) @binding(0) var<uniform> map: Map;
 `;
@@ -140,6 +142,12 @@ ${UNIFORM}
 
 const INK = vec3f(58.0, 40.0, 22.0) / 255.0;
 const LEAD = vec3f(74.0, 74.0, 80.0) / 255.0;
+// The player's light: its colour, at most how strong (held to 0.3 of its reach, then fading out), and the cosines of its half width (34 degrees) and
+// of where its edge has faded out (42 degrees).
+const LIGHT = vec3f(255.0, 248.0, 226.0) / 255.0;
+const LIGHT_MOST = 0.8;
+const CONE_HALF = 0.829;
+const CONE_EDGE = 0.743;
 
 @vertex fn ink_vertex(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
   let corner = vec2f(f32((index << 1u) & 2u), f32(index & 2u));
@@ -225,7 +233,20 @@ fn depthAt(at: vec2f) -> f32 { return kindAt(at).z * map.grid.w; }
   let compass = max(max(1.0 - smoothstep(map.north.z * 0.5, map.north.z * 0.5 + 1.0, ring),
                         1.0 - smoothstep(map.north.z * 0.6, map.north.z * 0.6 + 1.0, needle)),
                     1.0 - smoothstep(0.0, 1.0, point));
+  // The player's light: a pale cone on their floor ahead of them, the way they look, fading out along its reach. The
+  // pixel is laid back onto that floor through the view's turn and tilt, so the cone lies down with the map.
+  let fromYou = local - map.you.xy;
+  let across = fromYou.x / map.centre.w;
+  let ahead = fromYou.y / (map.centre.w * max(map.turn.w, 0.05));
+  let ground = vec2f(across * map.turn.x + ahead * map.turn.y, ahead * map.turn.x - across * map.turn.y);
+  let reach = length(ground);
+  let toward = dot(ground, map.you.zw) / max(reach, 1e-4);
+  let away = clamp(reach / max(map.lit.x, 1e-4), 0.0, 1.0);
+  let glow = map.lit.y * LIGHT_MOST * smoothstep(CONE_EDGE, CONE_HALF, toward) * (1.0 - smoothstep(0.3, 1.0, away)) *
+    smoothstep(0.0, 0.4, reach);
+  let shone = inked * (1.0 - glow) + LIGHT * glow;
+  let lightCover = 1.0 - (1.0 - cover) * (1.0 - glow);
   let needled = compass * 0.9;
-  return vec4f(inked * (1.0 - needled) + INK * needled, 1.0 - (1.0 - cover) * (1.0 - needled));
+  return vec4f(shone * (1.0 - needled) + INK * needled, 1.0 - (1.0 - lightCover) * (1.0 - needled));
 }
 `;

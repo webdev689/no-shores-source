@@ -50,7 +50,7 @@ export const ARC = { widthVh: 0.003, dashM: 6, dashDim: 0.35, dashSpeed: 9 } as 
 /** A landing's post of light: half its width and half its height; a strike mark's half size; how far over the sea a
  *  ring lies, metres. */
 export const POST = { halfW: 0.45, halfH: 1.7 } as const;
-export const STRIKE_HALF_M = 1.1;
+const STRIKE_HALF_M = 1.1;
 const RING_OVER_M = 0.06;
 /** A landing's ring, DFO's foam ring: brightest this share of its radius out, falling to nothing this far either side
  *  of it, and nothing past its edge. */
@@ -139,11 +139,7 @@ export function aimCorners(
   }
   for (const point of aim.strikes) {
     if (quads() >= MOST_QUADS) break;
-    // Stood a half mark out of its side toward the eye, so the hull it lies on never hides half of it.
-    const toEye = minus(camera.eye, point);
-    const out = STRIKE_HALF_M / (Math.hypot(...toEye) || 1);
-    const middle: Point = [point[0] + toEye[0] * out, point[1] + toEye[1] * out, point[2] + toEye[2] * out];
-    quad(middle, scaled(frame.right, STRIKE_HALF_M), scaled(frame.up, STRIKE_HALF_M), tone.strike, PICTURE.soft);
+    quad(point, scaled(frame.right, STRIKE_HALF_M), scaled(frame.up, STRIKE_HALF_M), tone.strike, PICTURE.soft);
   }
   const march = time * ARC.dashSpeed;
   for (const arc of aim.arcs) {
@@ -217,7 +213,7 @@ fn fragment_main(drawn: Drawn) -> @location(0) vec4f {
   var strength = 0.0;
   if (drawn.picture == 0u) {
     // The line: solid across its middle, dashed along its flight, the dash's second half dimmer.
-    let across = 1.0 - smoothstep(0.55, 1.0, abs(drawn.uv.y));
+    let across = clamp((0.97 - abs(drawn.uv.y)) / 0.3, 0.0, 1.0);
     let dash = select(${ARC.dashDim}, 1.0, fract(drawn.uv.x) < 0.5);
     strength = across * dash;
   } else if (drawn.picture == 1u) {
@@ -225,7 +221,7 @@ fn fragment_main(drawn: Drawn) -> @location(0) vec4f {
     strength = select(0.0, max(0.0, 1.0 - abs(reach - ${RING.peak}) / ${RING.half}), reach < 1.0);
   } else {
     let reach = length(drawn.uv);
-    strength = pow(max(0.0, 1.0 - reach), 1.6);
+    strength = pow(max(0.0, 1.0 - reach), 2.0);
   }
   let alpha = drawn.colour.a * strength;
   return vec4f(drawn.colour.rgb * alpha, alpha);

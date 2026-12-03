@@ -54,6 +54,7 @@ import torch3p  # noqa: E402
 import casting  # noqa: E402
 import quaff  # noqa: E402
 import whistle  # noqa: E402
+import animas  # noqa: E402
 import playing  # noqa: E402
 import riding  # noqa: E402
 import driving  # noqa: E402
@@ -161,8 +162,8 @@ def class_records(archive):
 STAFF_ANIMS = {'walk_staff': 4, 'attack_staff': 6, 'hurt_staff': 1, 'idle_staff': 1, 'spell': 4}
 ANIMS = {'walk': 4, 'attack_axe': 6, 'attack_sword': 6, 'hurt': 1, 'idle': 1, 'bow': 4, **STAFF_ANIMS, **poses.OWN,
          **blows.BLOWS, **playing.PLAY, **onehand.ONEHAND, **riding.RIDE, **driving.DRIVE, **people.PEOPLE, **gunplay.GUNPLAY,
-         **agility.MOVES, **casting.CAST, **quaff.QUAFF, **whistle.WHISTLE, **bowhold.ANIMS, **agility.ELSEWHERE,
-         **onthemove.MOVES}
+         **agility.MOVES, **casting.CAST, **quaff.QUAFF, **whistle.WHISTLE, **animas.MOVES, **bowhold.ANIMS,
+         **agility.ELSEWHERE, **onthemove.MOVES}
 # the bow at rest in the left fist (poses.py `AT_REST`): each animation a carried weapon shows in, the right hand empty
 BOW_REST = {anim: ANIMS[base] for anim, base in poses.AT_REST.items()}
 ANIMS.update(BOW_REST)
@@ -256,8 +257,8 @@ def held_anims(weapon):
         return ['bow', *BOW_REST, 'death', 'fallen', *bowhold.ANIMS]
     if weapon == 'bow':
         return ['bow']
-    if weapon == 'spark':   # and in the player's own cast (casting.py)
-        return ['spell', *casting.CAST]
+    if weapon == 'spark':   # and in the player's own cast (casting.py), and in Tempest's aimed hand (animas.py)
+        return ['spell', *casting.CAST, 'hover']
     if weapon == 'staff' or weapon in STAFF_LAYERS:   # and its own blows, in both hands
         return [*STAFF_ANIMS, *poses.OWN, *agility.HELD, *blows.blows_of(weapon)]
     held = held_as(weapon)
@@ -272,6 +273,7 @@ def held_anims(weapon):
             and a not in casting.CAST   # a player casts with the weapon put away
             and a not in quaff.QUAFF   # and drinks with it put away
             and a not in whistle.WHISTLE   # and whistles with it put away
+            and a not in animas.MOVES   # and an Anima holds the hands with it put away
             and a not in agility.ELSEWHERE   # drawn for outside the game, the hands empty
             and a not in onthemove.WALKS   # on the move as its action is (`weapon_anims`)
             and (a not in blows.BLOWS or a in blows.blows_of(weapon))]   # each its own holds' blows

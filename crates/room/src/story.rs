@@ -50,9 +50,11 @@ impl Room {
     }
 
     /// On the wreck, the wisp gives `player` the Storm for the rest of the prologue: the room's Arts work again, and
-    /// the Storm is worn, its Anima and both Tenets earned and charged full. False outside the story or for no such
-    /// player.
+    /// the Storm is worn, its Anima and both Tenets earned and charged full; an Anima still out is let run, and the
+    /// charge given only as it ends (`step_arts`), as none is given while one is out. False outside the story or for
+    /// no such player.
     pub fn story_storm(&mut self, player: PlayerId) -> bool {
+        let out = self.anima_out(player);
         let Some(found) = self.players.get_mut(&player).filter(|_| self.story) else { return false };
         let arts = &mut found.character.arts;
         let earned = arts.earned.get_or_insert_with(Vec::new);
@@ -62,7 +64,11 @@ impl Room {
         }
         earned[at] = ALL_EARNED;
         arts.worn = STORM;
-        found.casting = crate::arts::Casting { anima: 1.0, tenets: [1.0, 1.0], ..found.casting };
+        let anima = if out { found.casting.anima } else { 1.0 };
+        found.casting = crate::arts::Casting { anima, tenets: [1.0, 1.0], ..found.casting };
+        if out {
+            self.spells.owed.insert(player);
+        }
         found.gear_changed = true;
         found.gear_urgent = true;
         self.arts = true;

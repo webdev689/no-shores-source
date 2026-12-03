@@ -4,7 +4,6 @@
 
 use crate::Link;
 use crate::brief::{AreaKind, Brief};
-use crate::compose;
 use crate::field::{CELL_M, Field, Water, distance};
 use land::exact::rand01;
 use land::sites::{Node, NodeKind};
@@ -50,7 +49,7 @@ pub fn on_plot(areas: &[Area], at: [f64; 2], margin: f64) -> bool {
         .any(|area| (at[0] - area.at[0]).abs() <= reach && (at[1] - area.at[1]).abs() <= reach)
 }
 
-/// How far an area of a kind reaches, metres; a hamlet by its blocks.
+/// How far an area of a kind reaches, metres; a hamlet by its size (`blocks`, 1 to 4).
 #[must_use]
 pub fn radius_of(kind: AreaKind, blocks: u8) -> f64 {
     match kind {
@@ -274,30 +273,22 @@ fn reached_from(field: &Field, from: [f64; 2]) -> Vec<bool> {
     reached
 }
 
-/// Places a brief's areas, and how many blocks each stands (0 for an area of no blocks). A patrol area's landing comes
+/// Places a brief's areas (a hamlet's reach by the blocks its brief names). A patrol area's landing comes
 /// first, on the seaward side, then a gate at the edge toward each instance it leads to, then the brief's other areas;
 /// an outpost site's landing too, then its plot near it.
 /// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on; a
 /// harbour's areas stand in its frame (`harbour_frame`).
-pub(crate) fn place_areas(
-    node: &Node,
-    field: &Field,
-    brief: &Brief,
-    links: &[Link],
-    seed: u32,
-) -> (Vec<Area>, Vec<u8>) {
+pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Link], seed: u32) -> Vec<Area> {
     let mut areas: Vec<Area> = Vec::new();
-    let mut wanted: Vec<u8> = Vec::new();
-    let mut put = |areas: &mut Vec<Area>,
-                   kind: AreaKind,
-                   name: &str,
-                   blocks: u8,
-                   leads_to: Option<String>,
-                   pull: &dyn Fn([f64; 2]) -> f64| {
+    let put = |areas: &mut Vec<Area>,
+               kind: AreaKind,
+               name: &str,
+               blocks: u8,
+               leads_to: Option<String>,
+               pull: &dyn Fn([f64; 2]) -> f64| {
         let radius = radius_of(kind, blocks);
         if let Some(at) = place(field, kind, radius, areas, seed ^ areas.len() as u32, pull) {
             areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to, crosses: false });
-            wanted.push(if compose::stands_blocks(kind) { blocks.max(1) } else { 0 });
         }
     };
     let span = field.columns.max(field.rows) as f64 * CELL_M;
@@ -349,7 +340,7 @@ pub(crate) fn place_areas(
             put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, &ahead);
         }
     }
-    (areas, wanted)
+    areas
 }
 
 /// Where each of a harbour's areas stands in its frame: how far along the shore from the quay, as a share of the
@@ -375,7 +366,7 @@ fn frame_of(kind: AreaKind) -> Option<(f64, f64, f64)> {
 /// inland to the claim's far edge. None for a brief with no quay, a claim with no way to the sea or no sea in the
 /// field, or an area its frame puts where it cannot stand: a piece at the water whose way in lies outside the claim, or
 /// one inland too near its edge. That leaves the areas to be scored.
-fn harbour_frame(node: &Node, field: &Field, brief: &Brief) -> Option<(Vec<Area>, Vec<u8>)> {
+fn harbour_frame(node: &Node, field: &Field, brief: &Brief) -> Option<Vec<Area>> {
     if !brief.areas.iter().any(|area| area.kind == AreaKind::Quay) || field.seaward == [0.0, 0.0] {
         return None;
     }
@@ -431,8 +422,7 @@ fn harbour_frame(node: &Node, field: &Field, brief: &Brief) -> Option<(Vec<Area>
         }
         areas.push(area);
     }
-    let wanted = areas.iter().map(|area| if compose::stands_blocks(area.kind) { 1 } else { 0 }).collect();
-    Some((areas, wanted))
+    Some(areas)
 }
 
 #[cfg(test)]

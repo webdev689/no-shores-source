@@ -84,3 +84,7 @@ developed. You got this. Dont come back until finished".
 - **The Art is chosen from the Character page**, its diamond opening its screen.
 
 The numbers, names, fragments and the rest are Claude's, in [[Arts and Loadouts as Claude Shapes Them]].
+
+Replaced in part by [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]: each Anima has a move of its own
+and goes with its caster; Tempest hovers and its orbs follow the aim, the Sunwell's radius moves with the player, and
+Shadow's Anima is the Shadow Lashes, not the duskraven.

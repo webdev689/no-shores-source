@@ -1,10 +1,32 @@
-// The forged tables as content/forged holds them, and a ray cast against a model, for this layer's tests. It holds
-// no tests itself.
+// The forged tables, and a ray cast against a model, for this layer's tests: the props and the room kit as
+// content/forged holds them, the Building Forge's buildings as DFO measured them, a fixture these tests alone keep,
+// and the town's plan library. It holds no tests itself.
 import { readFileSync } from 'node:fs';
 import type { BuildingTable, KitTable, PropTable } from './tables.ts';
 
 const read = (url: URL): unknown => JSON.parse(readFileSync(url, 'utf8'));
-export const buildingTable = read(new URL('../../../content/forged/buildings.json', import.meta.url)) as BuildingTable;
+export const buildingTable = read(
+  new URL('../../../content/fixtures/forgedBuildings.json', import.meta.url),
+) as BuildingTable;
+/** The plan library's plans, which the game's grown towns stand (crates/town writes them). */
+export const planTable = read(new URL('../../../content/world/town/plans.json', import.meta.url)) as BuildingTable;
+/** Both, for the drawer's invariants: their ids never meet, the library's running from 1,100,000,000. */
+export const drawnTable: BuildingTable = { ...buildingTable, ...planTable };
+/** The plan library's rows: each look's plans by kind, `[id, width, depth, storeys]`, smallest first. */
+const planIndex = read(new URL('../../../content/world/town/index.json', import.meta.url)) as {
+  plans: Record<string, Record<string, readonly (readonly number[])[]>>;
+};
+/** The fixture and the smallest and largest plan of each look and kind, for the drawer's ray casts, which every
+ *  plan of every size would only slow: a look's plans of one kind differ in size and draws, not in how they are
+ *  built. */
+export const rayTable: BuildingTable = {
+  ...buildingTable,
+  ...Object.fromEntries(
+    Object.values(planIndex.plans)
+      .flatMap((kinds) => Object.values(kinds).flatMap((rows) => [rows[0]?.[0], rows[rows.length - 1]?.[0]]))
+      .map((id) => [String(id), planTable[String(id)]]),
+  ),
+};
 export const propTable = read(new URL('../../../content/forged/props.json', import.meta.url)) as PropTable;
 export const kitTable = read(new URL('../../../content/forged/roomkit.json', import.meta.url)) as KitTable;
 

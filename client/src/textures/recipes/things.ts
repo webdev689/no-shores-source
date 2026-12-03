@@ -23,7 +23,7 @@ import { kitMats } from './thingMats.ts';
 
 type RoofKind = 'tiles' | 'shingles' | 'straw' | 'sod' | 'slate';
 
-/** Each climate's roofs, record by record: a kind and its material. */
+/** Each climate's roofs, and the town's own set, record by record: a kind and its material. */
 const ROOFS: Readonly<Record<number, readonly (readonly [RoofKind, string])[]>> = {
   69: [
     ['tiles', 'dirtDark'],
@@ -49,9 +49,16 @@ const ROOFS: Readonly<Record<number, readonly (readonly [RoofKind, string])[]>> 
     ['slate', 'slate'],
     ['shingles', 'shingle'],
   ],
+  // the town's own buildings (crates/town)
+  1069: [
+    ['slate', 'slateGrey'],
+    ['tiles', 'roofTile'],
+    ['shingles', 'shingle'],
+    ['straw', 'thatch'],
+  ],
 };
 
-/** Each climate's doors, record by record. */
+/** Each climate's doors, and the town's own set, record by record. */
 const DOORS: Readonly<Record<number, readonly (readonly [DoorOptions['kind'], string])[]>> = {
   74: [
     ['strapped', 'woodPale'],
@@ -76,6 +83,13 @@ const DOORS: Readonly<Record<number, readonly (readonly [DoorOptions['kind'], st
     ['plank', 'woodGrey'],
     ['strapped', 'woodGrey'],
     ['grille', 'woodGrey'],
+  ],
+  // the town's own buildings (crates/town)
+  1074: [
+    ['strapped', 'woodDark'],
+    ['xbrace', 'woodPale'],
+    ['clad', 'wood'],
+    ['grille', 'woodDark'],
   ],
 };
 

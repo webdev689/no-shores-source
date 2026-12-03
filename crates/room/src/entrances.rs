@@ -1,9 +1,8 @@
 //! A patrol's dungeon entrances: one for each of its dungeons, laid out from the node's id the same every time, clear
 //! of its ways, where bodies land, what stands at its spots and every box; and an Elite Dungeon's node's one, drawn
-//! the same way. Each is one of its dungeon style's among the six Daggerfall's dungeon blocks stand
-//! (`MODELS`), drawn from its dungeon's seed, turned so its door faces the way it stands beside, or the node's middle
-//! where it stands by none. A player may join the node's room before an entrance's door, as they come out of its
-//! dungeon.
+//! the same way. Each is one of its dungeon style's among our six entrance models (`MODELS`), drawn from its
+//! dungeon's seed, turned so its door faces the way it stands beside, or the node's middle where it stands by none. A
+//! player may join the node's room before an entrance's door, as they come out of its dungeon.
 
 use crate::{Floor, PlayerId, Room, standing_on};
 use combat::sight::{apart, bearing};
@@ -56,7 +55,7 @@ const TOWARD_SHARE: f64 = 0.6;
 pub const BEFORE_DOOR_M: f64 = 1.5;
 
 /// An entrance model as the forged props hold it, in the forged frame (x right, y up, z forward): its id, its door's
-/// quad by three corners in turn and the way it faces, and how far up its dungeon block stands it.
+/// quad by three corners in turn and the way it faces, and how far over the ground its origin stands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Model {
     pub id: u32,
@@ -66,15 +65,15 @@ pub(crate) struct Model {
 }
 
 /// Which of `MODELS` a dungeon's entrance is: one of its style's (a mound with a door for a built dungeon, a cave mouth
-/// for the caverns and the mines), drawn by its seed. DUNGAA00's boulder and DUNGAA01's great tree are never drawn and
-/// stand only by their numbers on the wire.
+/// for the caverns and the mines), drawn by its seed. The boulder (42000) and the great tree (42001) are never drawn
+/// and stand only by their numbers on the wire.
 pub(crate) fn model_of(style: &dungeon::Style, seed: u32) -> usize {
     let id = style.entrances.get(seed as usize % style.entrances.len().max(1)).copied().unwrap_or(0);
     MODELS.iter().position(|model| model.id == u32::from(id)).unwrap_or(2)
 }
 
-/// The entrances Daggerfall's blocks stand: DUNGAA00's and DUNGAA01's, the two mounds the other dungeon blocks do,
-/// and the two cave mouths its ruins do.
+/// Our entrance models: the boulder and the great tree (on the wire only), the two mounds with a door a built
+/// dungeon is entered by, and the two cave mouths of the caverns and the mines.
 #[allow(clippy::approx_constant, reason = "the forged props' own numbers, as they are written there")]
 pub(crate) const MODELS: [Model; 6] = [
     Model {
@@ -116,7 +115,7 @@ pub(crate) const MODELS: [Model; 6] = [
 ];
 
 /// An entrance: where it stands (x, y and the ground's height there), its model's yaw (radians clockwise from north,
-/// turning its +z as an RMB block's yaw does), and which of MODELS it is.
+/// turning its +z as a town building's yaw does), and which of MODELS it is.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Entrance {
     pub at: [f64; 3],

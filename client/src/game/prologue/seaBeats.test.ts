@@ -13,7 +13,7 @@ import { ambushersFrom, Battle, type Wreck } from './battle.ts';
 import { Calm, DECK_VIEW, onBrig } from './calm.ts';
 import { BRACED_S, IMPACT_S, Ram, RAMMER_SHADE, rammerAway } from './ram.ts';
 import { onDeck } from './sailing.ts';
-import { CRY_S, inboundAt, shotOnDeck, Sighted } from './sighted.ts';
+import { CRY_S, INBOUND_WAY_M_S, inboundAt, SIGHTED_CLOSE_M, shotOnDeck, Sighted } from './sighted.ts';
 import { helmInShip } from './helm.ts';
 import { captainAtSea } from '../../ships/shipCrew.ts';
 import { BARK_GAP_S, headOnView } from './stage.ts';
@@ -58,9 +58,17 @@ test('the inbound ships are where they would be sighted, without playing the sig
   const ships = inboundAt(brig);
   assert.equal(ships.length, 3);
   for (const ship of ships) {
-    assert.ok(Math.hypot(ship.x - 100, ship.y - 200) > 700, 'off its bow, far out');
+    const off = Math.hypot(ship.x - 100, ship.y - 200);
+    assert.ok(
+      off > 250 && off - 13 * INBOUND_WAY_M_S <= 250,
+      `off its bow, within a fight's 250 m once sighted: ${off}`,
+    );
     assert.ok(ship.y < 200, 'ahead of it (north)');
     assert.ok(turnBetween(ship.heading, Math.atan2(100 - ship.x, ship.y - 200)) < 1e-9, 'each heads for it');
+  }
+  for (const ship of inboundAt(brig, SIGHTED_CLOSE_M)) {
+    const off = Math.hypot(ship.x - 100, ship.y - 200);
+    assert.ok(off <= 250 && off > 200, `taken up without the sighting, within a fight's 250 m: ${off}`);
   }
   assert.deepEqual(
     ships.map((ship) => ship.crew),

@@ -1,7 +1,8 @@
 ---
 type: decision
 date: 2026-11-21
-status: in force
+status: replaced
+replaced_by: "[[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]"
 ---
 # A Held Aim Keeps the Camera on Its Side
 
@@ -23,3 +24,7 @@ status: in force
 | The ship turning (replaced: the look stands square off the side, [[Aiming a Ship Looks Square Off Its Side, Clear of Its Rig]]) | Holds the look in the arc too | Turning under a held aim must not take it out either |
 
 Links: [[Naval Combat]], [[The Sea Fight Looks and Aims as DFO's Does]].
+
+Replaced by
+[[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]: the
+aim handles as DFO's, its look choosing among the ship's four batteries.

@@ -81,10 +81,11 @@ fn vessel_json(vessel: &Vessel) -> Value {
         "state": state_name(damage.state),
         "fires": damage.fires(),
         "guns": {
-            "left": [guns.left(Side::Port), guns.left(Side::Starboard)],
-            "progress": [guns.progress(Side::Port), guns.progress(Side::Starboard)],
+            "left": Side::ALL.map(|side| guns.left(side)),
+            "progress": Side::ALL.map(|side| guns.progress(side)),
             "load": guns.load.name(),
             "braced": guns.braced,
+            "barrels": guns.barrels,
         },
         "boost": vessel.boost.shares(),
     })
@@ -146,6 +147,9 @@ fn event_json(event: &Event) -> Option<Value> {
         Event::Refused { refusal: Refusal::Reloading { side, left }, .. } => {
             json!({ "kind": "refused", "why": "reloading", "side": side_name(side), "left": left })
         }
+        Event::Refused { refusal: Refusal::NoBarrels, .. } => {
+            json!({ "kind": "refused", "why": "no-barrels", "side": side_name(Side::Stern) })
+        }
         Event::NoSail { .. } => json!({ "kind": "no-sail" }),
         Event::Load { shot, .. } => json!({ "kind": "load", "shot": shot.name() }),
         Event::Gone { .. } => return None,
@@ -161,12 +165,14 @@ fn event_json(event: &Event) -> Option<Value> {
             json!({ "kind": "Flotsam", "id": id, "at": at, "kind_of": piece_name(kind) })
         }
         Event::Gathered { id, by } => json!({ "kind": "Gathered", "id": id, "by": by }),
+        Event::Barrel { ship, point } => json!({ "kind": "barrel", "ship": ship, "point": point }),
+        Event::Blast { ship, by, point } => json!({ "kind": "blast", "ship": ship, "by": by, "point": point }),
         // A ball's own splash and hit are told with its shot's (`events_json`).
         Event::Splash { .. } | Event::Hit { .. } => return None,
     })
 }
 
-/// The lay the player's look holds (the naval crate's `Preview`), or no side.
+/// The lay the player's look holds (the naval crate's `Preview`), or no battery.
 fn lay_json(fight: &Fight, aim: Option<&Aim>, waters: &impl Waters, time: f64) -> Value {
     let Some(shown) = aim.and_then(|aim| fight.preview(PLAYER, aim, waters, time)) else {
         return Value::Null;
@@ -180,7 +186,6 @@ fn lay_json(fight: &Fight, aim: Option<&Aim>, waters: &impl Waters, time: f64) -
             "time": stop.time, "point": stop.point, "water": stop.water, "strike": stop.strike,
         }))).collect::<Vec<_>>(),
         "radius": shown.radius,
-        "spread": shown.spread,
         "on_target": shown.on_target,
     })
 }
@@ -193,7 +198,7 @@ fn the_two(fight: &Fight) -> Result<(&Vessel, &Vessel, &Command), String> {
     Ok((player, captain, command))
 }
 
-/// A captain's ship as the browser shows it: its hurts, its commission, its mind, its sides run out, and what its
+/// A captain's ship as the browser shows it: its hurts, its commission, its mind, its batteries run out, and what its
 /// hurts and its going down do to its pose (settled metres, trim, list), for a drawing on a swell of its own.
 fn captain_json(vessel: &Vessel, command: &Command) -> Value {
     let mind = &command.mind;
@@ -215,7 +220,7 @@ fn captain_json(vessel: &Vessel, command: &Command) -> Value {
     captain["mode"] = json!(mode_name(mind.mode));
     captain["hostile"] = json!(mind.hostile_to(PLAYER));
     captain["run_out"] = json!(
-        Side::BOTH.iter().filter(|side| mind.run.out(**side).is_some()).map(|side| side.name()).collect::<Vec<_>>()
+        Side::ALL.iter().filter(|side| mind.run.out(**side).is_some()).map(|side| side.name()).collect::<Vec<_>>()
     );
     captain
 }
@@ -251,12 +256,15 @@ fn view(fight: &Fight, events: &[Event], aim: Option<&Aim>, waters: &impl Waters
             [at[0], at[1], at[2], ball.gun.radius_m]
         })
         .collect();
+    let barrels: Vec<[f64; 4]> =
+        fight.barrels.iter().map(|barrel| [f64::from(barrel.id), barrel.at[0], barrel.at[1], barrel.at[2]]).collect();
     json!({
         "clock": fight.clock,
         "player": vessel_json(player),
         "captain": captain_json(captain_ship, command),
         "others": others,
         "balls": balls,
+        "barrels": barrels,
         "lay": lay_json(fight, aim, waters, time),
         "events": events_json(events),
         "over": over_name(fight),

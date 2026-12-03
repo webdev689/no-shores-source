@@ -79,12 +79,11 @@ test('the riding acts are done anywhere and the compass points at the Harbourmas
   assert.ok(doneAnywhere(goalsOf('ride-the-bay')[0] ?? { kind: '', text: '' }, false));
 });
 
-test('the sailing lesson sends the player to their ship, then points at the hulk where the sea marks it', () => {
+test('the sailing lesson sends the player to their ship, where every step is done, the hulk laid beside it', () => {
   assert.deepEqual(guideOf(onTask('learn-the-helm'), ashore, CHART).notes[0], LEGS.ship, 'from Overlook');
-  const atSea = guideOf(onTask('learn-the-helm'), afloat([200, -3500]), CHART);
-  assert.deepEqual(atSea.at, [200, -3500], 'the hulk');
-  assert.deepEqual(atSea.notes.slice(0, 5), Array(5).fill(LEGS.anywhere), 'the helm’s acts anywhere at sea');
-  assert.equal(guideOf(onTask('learn-the-helm'), afloat(null), CHART).notes[5], null, 'nothing to search for');
+  const atSea = guideOf(onTask('learn-the-helm'), afloat(null), CHART);
+  assert.equal(atSea.at, null, 'nothing pointed at');
+  assert.deepEqual(atSea.notes, Array(6).fill(LEGS.anywhere), 'the helm’s acts and the gunnery anywhere at sea');
   const home = guideOf(onTask('bring-it-home'), afloat(null), CHART);
   assert.deepEqual(home, { at: [1000, 0], notes: [LEGS.sail('Overlook')], goal: goalsOf('bring-it-home')[0] });
 });

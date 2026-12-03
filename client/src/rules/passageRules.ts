@@ -2,6 +2,7 @@
 // of it laid whole, and an above-ground zone's ground, each read whole and checked before anything is drawn from it,
 // built by the same rules the zone's room is built by, so the page draws and predicts on the room's own ground. Every
 // point of a zone is in the zone's own frame: metres, x east, y south, z up.
+import { exportsOf } from '../../../server/roomExports.ts';
 
 export type Point2 = readonly [number, number];
 /** A module set in a zone, as an island's placement is: its number in the islands' contract, its base's middle
@@ -355,8 +356,8 @@ export interface PassageDoor {
   heights(island: string, week: number, zone: number): Float64Array | null;
 }
 
-export function startPassageDoor(module: WebAssembly.Module): PassageDoor {
-  const exports = new WebAssembly.Instance(module, {}).exports as unknown as PassageExports;
+export function startPassageDoor(module: WebAssembly.Module | WebAssembly.Instance): PassageDoor {
+  const exports = exportsOf(module) as unknown as PassageExports;
   if (typeof exports.room_passage_web !== 'function') throw new Error('this room module has no passages');
   const ask = (island: string, entry: (address: number, length: number) => bigint): Uint8Array => {
     const bytes = new TextEncoder().encode(island);

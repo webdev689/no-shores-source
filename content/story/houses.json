@@ -190,7 +190,7 @@
     ],
     "lampSunwell": [
       { "who": "maren", "say": "Let it go now. It won't pour out of you like that again." },
-      { "who": "maren", "say": "Now hang a sun where you stand. All beneath it heal. That's the Sunwell." }
+      { "who": "maren", "say": "Now call the sun down, and walk in its light. That's the Sunwell." }
     ],
     "lampMend": [
       { "who": "maren", "say": "The Tithe beat folk in Saltgrass for seeing wreckers paid. They'll be back." },
@@ -270,9 +270,9 @@
     "veilOverrun": [
       { "who": "veiled", "say": "They had you. Get back to the adit, and let the dark out again." }
     ],
-    "veilRaven": [
+    "veilLashes": [
       { "who": "veiled", "say": "Enough. The dark will not come that freely again." },
-      { "who": "veiled", "say": "Take it with you. Its raven wounds them, and heals you." }
+      { "who": "veiled", "say": "Take it with you. Its lashes wound them, and heal you." }
     ],
     "veilDaggers": [
       { "who": "veiled", "say": "His guards hold Moorhold, too many to walk past. So do not walk." },

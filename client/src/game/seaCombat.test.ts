@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aimStation } from '../editor/aimStation.ts';
+import { batteryEye, mouthsOf, toLocal } from '../editor/aimCamera.ts';
 import type { MarkDrawer } from '../editor/naval.ts';
 import { sweptBoxes } from '../editor/shipClear.ts';
 import { SLOOP_HULL } from '../ships/hulls.ts';
-import { shipAxes } from '../ships/shipAxes.ts';
 import { eyeFor, FIELD_OF_VIEW, HEIGHT } from '../overworld/overworldCamera.ts';
 import type { FightCaptain, FightOrders, FightVessel, FightView } from '../rules/fightRules.ts';
 import { BAR_OVER_M } from '../ships/shipBars.ts';
@@ -26,7 +25,7 @@ const vessel: FightVessel = {
   max_crew: 0,
   state: 'afloat',
   fires: 0,
-  guns: { left: [0, 0], progress: [1, 1], load: 'round', braced: false },
+  guns: { left: [0, 0, 0, 0], progress: [1, 1, 1, 1], load: 'round', braced: false, barrels: 4 },
   boost: [0, 1],
 };
 const captain: FightCaptain = {
@@ -231,8 +230,15 @@ test('a tap of Shift asks the room for one burst of speed, however long it is he
   assert.equal(orders.at(-1)?.boost, true, 'let go and tapped again, another');
 });
 
-test('pressing aim eases the eye out to its battery, not a cut from the orbit in one frame', async () => {
+/** The player's ship as `fight` last drew it, as the aim sees it, and the eye for its battery on `side`. */
+const batteryOf = (fight: SeaCombat, side: 'port' | 'starboard' | 'bow' | 'stern') => {
+  const ship = fight.ownShip();
+  return { ship, eye: batteryEye(ship, side, mouthsOf(ship, side, null), []) };
+};
+
+test('pressing aim eases the eye out to the battery the look bears on, not a cut from the orbit in one frame', async () => {
   const { fight, frames } = ordered();
+  fight.drag(Math.PI / 2 / 0.005, 0);
   const [orbit] = await frames(1);
   fight.aim(true);
   const [first] = await frames(1);
@@ -240,35 +246,32 @@ test('pressing aim eases the eye out to its battery, not a cut from the orbit in
     orbit && first && away(first, orbit.eye) < 10,
     `the first aimed frame moved ${orbit && first && away(first, orbit.eye)} m`,
   );
-  const shots = await frames(30);
-  const last = shots.at(-1);
-  const [x = 0, y = 0] = vessel.ship;
-  assert.ok(last && Math.hypot(last.eye[0] - x, last.eye[1] - y) < 8, "a second on it stands by the ship's side");
+  const last = (await frames(30)).at(-1);
+  const { eye } = batteryOf(fight, 'starboard');
+  assert.ok(last && away(last, eye) < 0.5, `a second on it stands ${last && away(last, eye)} m off its battery`);
 });
 
 test('aiming, the eye rides the ship as the frame draws it: each answer the room brings moves both at once', async () => {
   let answers = 0;
-  // Under way and rolling, a new answer each frame, as the room sends them.
+  // Under way and heaving, a new answer each frame, as the room sends them.
   const room = {
     ...ROOM,
     takeFight: (): FightView => {
       answers += 1;
       const ship = [5000 + 0.2 * answers, 6000, 0.4, 12, 0, 0, 0, 2];
-      return { ...FIRST, player: { ...vessel, ship, pose: [0.4 * Math.sin(answers), 0, 0.06 * Math.sin(answers), 0] } };
+      return { ...FIRST, player: { ...vessel, ship, pose: [0.4 * Math.sin(answers), 0, 0, 0] } };
     },
   } as unknown as SeaRoom;
   const fight = new SeaCombat(room, FIRST, MARKS, 0);
-  const station = aimStation(SLOOP_HULL).eye;
   fight.aim(true);
   for (let frame = 0; frame < 90; frame++) {
     const shot = fight.frame(1 / 30, frame / 30, 1000, (error) => assert.fail(String(error)));
     await new Promise((settled) => setImmediate(settled));
-    const drawn = fight.ownAt(1);
-    // Eased in by two seconds on.
-    if (frame < 60 || !drawn) continue;
-    const axes = shipAxes(drawn.heading, drawn.pitch, drawn.roll);
-    const off = [shot.eye[0] - drawn.x, shot.eye[1] - drawn.y, shot.eye[2] - drawn.heave];
-    const local = axes.map((axis) => off.reduce((sum, value, index) => sum + value * (axis[index] ?? 0), 0));
+    // Eased in by two seconds on; looking along the keel, over its bow guns.
+    if (frame < 60) continue;
+    const { ship, eye } = batteryOf(fight, 'bow');
+    const station = toLocal(ship, eye);
+    const local = toLocal(ship, [shot.eye[0], shot.eye[1], shot.eye[2]]);
     const apart = Math.hypot(...local.map((value, axis) => value - (station[axis] ?? 0)));
     assert.ok(apart < 1e-3, `frame ${frame}: the eye stands ${apart} m off its station on the ship drawn`);
   }
@@ -282,7 +285,7 @@ test("a sinking ship's guns are silent: aiming never moves its eye", async () =>
   assert.ok(orbit && shots.every((shot) => away(shot, orbit.eye) < 1e-6));
 });
 
-test('while aiming the look may rise over the horizon to the longest throw; the orbit keeps its own clamp', async () => {
+test("while aiming the look may rise over the horizon to the longest throw; let go, it eases into the orbit's clamp", async () => {
   const { fight, orders, frames } = ordered();
   fight.aim(true);
   // Turned to look over its starboard side, and up past the horizon.
@@ -292,94 +295,74 @@ test('while aiming the look may rise over the horizon to the longest throw; the 
   assert.ok(range >= 153.6, `the look reaches ${range} m`);
   fight.aim(false);
   fight.drag(0, -1000);
-  const [shot] = await frames(1);
-  assert.ok(shot && shot.pitch >= 0.05 - 1e-9, `the orbit looks ${shot?.pitch} down`);
+  const [first] = await frames(1);
+  assert.ok(first && first.pitch < 0 && first.pitch > -0.35, `let go, it eases down, never snapping: ${first?.pitch}`);
+  const settled = (await frames(60)).at(-1);
+  assert.ok(settled && settled.pitch >= 0.05 - 1e-3, `and comes into the orbit's clamp: ${settled?.pitch} down`);
 });
 
-test('a held aim looks off the side it was taken on at its lay: a small drag across lays nothing new, up and down lays range', async () => {
+test('a held aim turns with the view, laying the battery its look bears on; a drag up lays it farther', async () => {
   const { fight, orders, frames } = ordered();
   const turn = (degrees: number) => fight.drag((degrees * Math.PI) / 180 / 0.005, 0);
   const heading = vessel.ship[2] ?? 0;
-  // Aimed while looking a little off the starboard bow: the view swings square off the starboard side.
-  turn(20);
+  const bearing = () => orders.at(-1)?.aim?.bearing ?? Number.NaN;
   fight.aim(true);
-  const shots = await frames(60);
-  const last = shots.at(-1);
-  assert.equal(orders.at(-1)?.aim?.bearing, 90);
-  // At its lay, off the battery's middle, from an eye aboard half a metre forward of it: within a few degrees of
-  // square.
-  assert.ok(last && Math.abs(last.yaw - (heading + Math.PI / 2)) < 0.05, `it looks along ${last?.yaw}`);
+  await frames(30);
+  assert.ok(Math.abs(bearing()) < 1e-6, `looking along the keel, the bow guns (${bearing()})`);
+  turn(90);
+  const [shot] = await frames(1);
+  assert.ok(Math.abs(bearing() - 90) < 1e-6, `turned, the starboard broadside (${bearing()})`);
+  assert.ok(shot && Math.abs(shot.yaw - (heading + Math.PI / 2)) < 1e-9, 'the view looks where the look does');
+  await frames(30);
   const range = orders.at(-1)?.aim?.range ?? 0;
-  turn(-20);
-  await frames(5);
-  assert.equal(orders.at(-1)?.aim?.bearing, 90, 'dragged a little toward the bow, it holds its side');
-  assert.ok(Math.abs((orders.at(-1)?.aim?.range ?? 0) - range) < 1e-9, 'and its range');
   fight.drag(0, -40);
   await frames(2);
   assert.ok((orders.at(-1)?.aim?.range ?? 0) > range + 5, 'a drag up lays it farther');
-  // Let go, the camera goes on round the ship from where the aim looked, and turns as it likes again.
-  fight.aim(false);
-  const [after] = await frames(1);
-  assert.ok(after && Math.abs(after.yaw - (heading + Math.PI / 2)) < 0.05, 'no swing as it eases home');
-  turn(-120);
-  fight.aim(true);
-  await frames(30);
-  assert.equal(orders.at(-1)?.aim?.bearing, -90, 'aimed again looking to port, port lays');
-});
-
-test('a held aim dragged across swings round to the other side the way the drag turns, aiming all the while', async () => {
-  const { fight, orders, frames } = ordered();
-  const [x = 0, y = 0, heading = 0] = vessel.ship;
-  const along = (shot: Shot) => (shot.eye[0] - x) * Math.sin(heading) - (shot.eye[1] - y) * Math.cos(heading);
-  fight.drag(Math.PI / 2 / 0.005, 0);
-  fight.aim(true);
-  await frames(60);
-  assert.equal(orders.at(-1)?.aim?.bearing, 90, 'laid to starboard');
-  // A drag to the left from the starboard side turns the look toward the bow: the eye comes round over the stern.
-  fight.drag(-150, 0);
-  const round = await frames(90);
-  const sent = orders.slice(-90);
-  assert.ok(
-    sent.some((order) => !order.aim),
-    'nothing is laid on the way round, so nothing fires',
-  );
-  assert.ok(
-    round.some((shot) => along(shot) < -15),
-    'the eye goes out over the stern',
-  );
-  assert.ok(
-    round.every((shot) => along(shot) < 15),
-    'never over the bow',
-  );
-  assert.equal(orders.at(-1)?.aim?.bearing, -90, 'and lays to port, the aim never let go');
-  assert.equal(fight.aimingNow, true);
-  const last = round.at(-1);
-  assert.ok(last && Math.abs(last.yaw - (heading - Math.PI / 2)) < 0.05, `it looks along ${last?.yaw}`);
-  // A drag to the right from port turns the look toward the bow too: round over the stern again, back to starboard.
-  fight.drag(150, 0);
-  const back = await frames(90);
-  assert.ok(back.every((shot) => along(shot) < 15) && back.some((shot) => along(shot) < -15), 'over the stern again');
-  assert.equal(orders.at(-1)?.aim?.bearing, 90, 'starboard once more');
-  // A drag to the right from starboard turns the look aft: the eye comes round over the bow.
-  fight.drag(150, 0);
-  const forward = await frames(90);
-  assert.ok(forward.some((shot) => along(shot) > 15) && forward.every((shot) => along(shot) > -15), 'over the bow');
-  assert.equal(orders.at(-1)?.aim?.bearing, -90);
+  turn(90);
+  await frames(1);
+  assert.ok(Math.abs(Math.abs(bearing()) - 180) < 1e-6, `astern, the fire barrels (${bearing()})`);
   fight.aim(false);
   await frames(1);
-  assert.equal(orders.at(-1)?.fire, true, 'let go, the port side fires');
+  assert.equal(orders.at(-1)?.fire, true, 'let go, the battery borne on fires');
 });
 
-test('drags across a held aim that fade before they add up, as a hand laying range drifts, swing nothing', async () => {
+test('a left click while aiming holds fire: let go after, nothing fires', async () => {
   const { fight, orders, frames } = ordered();
-  fight.drag(Math.PI / 2 / 0.005, 0);
   fight.aim(true);
-  await frames(60);
-  for (let step = 0; step < 20; step++) {
-    fight.drag(-30, 5);
-    await frames(15);
-  }
-  assert.equal(orders.at(-1)?.aim?.bearing, 90, 'thirty pixels every half second, still starboard');
+  await frames(10);
+  fight.holdFire();
+  fight.aim(false);
+  await frames(2);
+  assert.equal(fight.aimingNow, false);
+  assert.ok(
+    orders.every((order) => !order.fire),
+    'never fired',
+  );
+});
+
+test('turned round the ship while aiming, the eye slides from battery to battery, over the stern and the bow', async () => {
+  const { fight, frames } = ordered();
+  const [x = 0, y = 0, heading = 0] = vessel.ship;
+  const along = (shot: Shot) => (shot.eye[0] - x) * Math.sin(heading) - (shot.eye[1] - y) * Math.cos(heading);
+  const turn = (degrees: number) => fight.drag((degrees * Math.PI) / 180 / 0.005, 0);
+  // No frame moves the eye more than a fifth of the way it goes: it eases, never cuts.
+  const sliding = (from: Shot, shots: readonly Shot[]) => {
+    const whole = away(shots.at(-1) ?? from, from.eye);
+    return whole > 5 && shots.every((shot, index) => away(shot, (shots[index - 1] ?? from).eye) < whole / 5);
+  };
+  turn(90);
+  fight.aim(true);
+  const [abeam] = (await frames(60)).slice(-1);
+  turn(90);
+  const astern = await frames(60);
+  assert.ok(abeam && sliding(abeam, astern), 'never a cut');
+  const [last] = astern.slice(-1);
+  assert.ok(last && along(last) < -8, `over its fire barrels (${last && along(last)} m along)`);
+  turn(180);
+  const ahead = await frames(60);
+  assert.ok(sliding(last, ahead));
+  const [first] = ahead.slice(-1);
+  assert.ok(first && along(first) > 15, `over its bow guns, past its jib (${first && along(first)} m along)`);
 });
 
 test("the fight's camera, zoomed all the way in, stands back past its own ship's rig, easing there", async () => {

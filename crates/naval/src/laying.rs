@@ -2,11 +2,11 @@
 //! the look's ray meets (DFO's `lookOnShip`), else for the water's range; and where each gun's ball, unscattered,
 //! would stop. Free functions over the ships as numbers, so a browser lays the same lay the room fires.
 
-use crate::arms::{LARGE_BOAT, arms_of, hull_block, sail_blocks, side_for_bearing};
+use crate::arms::{LARGE_BOAT, Side, arms_of, hull_block, sail_blocks, side_for_bearing};
 use crate::ballistics::{Block, segment_entry};
 use crate::damage::State;
 use crate::fight::{Aim, Fight, Refusal, Vessel, carry_of};
-use crate::gunnery::{Lay, RIPPLE_S, aimed, lay, lay_on, zone_radius};
+use crate::gunnery::{Lay, RIPPLE_S, aimed, drops, lay, lay_on, zone_radius};
 use crate::guns::Shot;
 use crate::rigging::masts_of;
 use crate::shots::{Flag, ShipId, Stop, Target, stop_of};
@@ -22,6 +22,8 @@ pub const LOOK_REACH_PAD_M: f64 = 60.0;
 /// over the ship (client/src/game/seaCombat.ts `ORBIT`), and the way the ship makes before the room hears the look. A
 /// ray from farther lays nothing: no player looks from beside the ship they aim at.
 pub const LOOK_EYE_M: f64 = 100.0;
+/// A stern lay's mark where its barrel lands, metres across from its middle: DFO's barrel ring.
+pub const BARREL_MARK_M: f64 = 2.0;
 
 /// A ship as a lay sees it: its number and flag, its hull, its helm's numbers, how it lies, and whether it floats.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -61,7 +63,7 @@ impl Sighted {
 /// The side `shooter`'s look lays with `load`, as its guns would fire it now, if a side bears there: on the point
 /// of a ship of another flag the look's ray meets, else where it meets the water (`on_water`, so the balls come down
 /// under the look whatever the swell), else `range_m` out along its fire from its middle, so from its guns' middle
-/// less the way they stand out from it.
+/// less the way they stand out from it. A stern lay rolls its barrels over the stern whatever the look meets.
 #[must_use]
 pub fn lay_for(
     shooter: &Sighted,
@@ -73,6 +75,9 @@ pub fn lay_for(
     let side = side_for_bearing(aim.bearing_deg)?;
     let (ship, pose, arms) = (&shooter.ship, &shooter.pose, arms_of(shooter.hull));
     let square = lay(ship, pose, arms, side, load, 0.0, None);
+    if side == Side::Stern {
+        return Some(square);
+    }
     let met = aim.ray.and_then(|ray| {
         look_on(shooter, &square, ray, ships).or_else(|| on_water(shooter, &square, ray, (waters, time)))
     });
@@ -199,20 +204,20 @@ pub fn ends_of(shooter: &Sighted, lay: &Lay, ships: &[Sighted], waters: &impl Wa
 }
 
 /// What a lay shows before it is fired: the lay, where each gun's ball stops, each gun's unscattered launch (where
-/// its ball leaves, then its velocity), the landing zone's radius at the mean range its balls splash at, how much wider
-/// than its gun's own it scatters as long as it has been held (`spread_after`), and whether any would strike a ship.
+/// its ball leaves, then its velocity), the landing zone's radius at the mean range its balls splash at, and whether
+/// any would strike a ship. A stern lay's launch is each barrel's mouth, then where it lands, its end that landing,
+/// its mark `BARREL_MARK_M` across, and never on a ship.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Preview {
     pub lay: Lay,
     pub ends: Vec<Option<Stop>>,
     pub launches: Vec<[f64; 6]>,
     pub radius: f64,
-    pub spread: f64,
     pub on_target: bool,
 }
 
-/// The preview of `shooter`'s look laid with `load` among `ships`, if a side bears, its scatter `spread` times its
-/// gun's own.
+/// The preview of `shooter`'s look laid with `load` among `ships`, if a battery bears, its scatter `scatter` times
+/// its gun's own (as its fitting trims it).
 #[must_use]
 pub fn preview(
     shooter: &Sighted,
@@ -220,9 +225,17 @@ pub fn preview(
     aim: &Aim,
     ships: &[Sighted],
     (waters, time): (&impl Waters, f64),
-    spread: f64,
+    scatter: f64,
 ) -> Option<Preview> {
     let laid = lay_for(shooter, load, aim, ships, (waters, time))?;
+    if laid.side == Side::Stern {
+        let landings = drops(&laid, shooter.pose.heave);
+        let ends = landings.iter().map(|point| Some(Stop { time: 0.0, point: *point, water: true, strike: None }));
+        let launch = |(from, to): (&[f64; 3], &[f64; 3])| [from[0], from[1], from[2], to[0], to[1], to[2]];
+        let launches = laid.mouths.iter().zip(&landings).map(launch).collect();
+        let ends = ends.collect();
+        return Some(Preview { lay: laid, ends, launches, radius: BARREL_MARK_M, on_target: false });
+    }
     let ends = ends_of(shooter, &laid, ships, waters, time);
     let splashes: Vec<f64> = ends
         .iter()
@@ -243,22 +256,20 @@ pub fn preview(
             [ball.start[0], ball.start[1], ball.start[2], ball.launch[0], ball.launch[1], ball.launch[2]]
         })
         .collect();
-    let widened = crate::guns::Gun { yaw_spread_deg: laid.gun.yaw_spread_deg * spread, ..laid.gun };
+    let widened = crate::guns::Gun { yaw_spread_deg: laid.gun.yaw_spread_deg * scatter, ..laid.gun };
     let radius = zone_radius(&widened, LARGE_BOAT.skill, range);
     let on_target = ends.iter().flatten().any(|stop| stop.strike.is_some());
-    Some(Preview { lay: laid, ends, launches, radius, spread, on_target })
+    Some(Preview { lay: laid, ends, launches, radius, on_target })
 }
 
 impl Fight {
     /// The preview of a player's look as their guns would lay it now (`preview`), the fight's ships as they lie, its
-    /// scatter as long as they have held it and as their ship's fitting trims it.
+    /// scatter as their ship's fitting trims it.
     #[must_use]
     pub fn preview(&self, shooter: ShipId, aim: &Aim, waters: &impl Waters, time: f64) -> Option<Preview> {
         let vessel = self.vessel(shooter)?;
-        // As wide as the volley would scatter: as long as it has been held, and as its fitting trims it.
         let trim = self.fitting(shooter).map_or(1.0, |fitted| fitted.trim.scatter);
-        let spread = self.spread_of(shooter) * trim;
-        preview(&Sighted::of(shooter, vessel), vessel.guns.load, aim, &self.sighted(), (waters, time), spread)
+        preview(&Sighted::of(shooter, vessel), vessel.guns.load, aim, &self.sighted(), (waters, time), trim)
     }
 
     /// Every ship still in the fight as a lay and a ball see it, by number.
@@ -295,6 +306,9 @@ impl Fight {
         }
         if player.guns.braced {
             return Err(Refusal::Braced);
+        }
+        if lay.side == Side::Stern && player.guns.barrels == 0 {
+            return Err(Refusal::NoBarrels);
         }
         if !player.guns.ready(lay.side) {
             return Err(Refusal::Reloading { side: lay.side, left: player.guns.left(lay.side) });

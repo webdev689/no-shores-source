@@ -184,7 +184,7 @@ fn welcome() -> Vec<u8> {
     joined_bytes(7, crate::Present { dressed: &DRESSED, plates: &plates() }, Some(NODE), 1_234_567.25)
 }
 
-/// A Dawnflare heading to its end, and a Duskraven's bolt seeking a foe.
+/// A Dawnflare heading to its end, and a Tempest's orb seeking a foe.
 const SPELLS: [room::SpellSeen; 2] = [
     room::SpellSeen {
         id: 4,
@@ -200,9 +200,9 @@ const SPELLS: [room::SpellSeen; 2] = [
     },
     room::SpellSeen {
         id: 9,
-        kind: room::BOLT,
+        kind: room::ORB,
         caster: 7,
-        art: 3,
+        art: 1,
         at: [0.5, 0.0, 2.0],
         heads: None,
         seeks: Some(12),
@@ -527,11 +527,11 @@ fn a_welcome_and_snapshots_read_back_to_the_bit() {
     assert!(read.ships().is_none());
     let spells: Vec<_> = read.spells().unwrap().iter().collect();
     let numbers = |spell: &messages::Spell<'_>| (spell.id(), spell.kind(), spell.caster(), spell.art(), spell.seeks());
-    assert_eq!(spells.iter().map(numbers).collect::<Vec<_>>(), [(4, 6, 7, 2, 0), (9, 10, 7, 3, 12)]);
+    assert_eq!(spells.iter().map(numbers).collect::<Vec<_>>(), [(4, 6, 7, 2, 0), (9, 10, 7, 1, 12)]);
     let heads = spells[0].heads().map(|heads| heads.iter().collect::<Vec<_>>());
     let told = (heads, spells[0].age(), spells[0].life(), spells[0].radius());
     assert_eq!(told, (Some(vec![1.0, -26.0, 1.1]), 30, 96, 3.0));
-    assert!(spells[1].heads().is_none(), "a bolt seeks; it heads nowhere");
+    assert!(spells[1].heads().is_none(), "an orb seeks; it heads nowhere");
 
     let bytes = sea_snapshot_bytes(77, &SHIPS, &HOSTILES, &fights_seen(), &aboard_seen(), &SeaHarbour::default());
     let sea = flatbuffers::root::<messages::FromRoom>(&bytes).unwrap().snapshot().unwrap();
@@ -568,7 +568,11 @@ fn a_welcome_and_snapshots_read_back_to_the_bit() {
     // A page that knows one captain reads the view whole, the same with others in the fight or without them.
     assert_eq!((fight.player(), numbers(fight.view())), (2, numbers(alone.view())));
     let (seen, others): (Vec<f64>, Vec<f64>) = (fights_seen()[0].numbers.clone(), numbers(fight.others()).unwrap());
-    assert_eq!((others[0], others.len()), (1.0, 1 + 3 + naval::wire::VESSEL_NUMBERS + 4), "one other captain");
+    assert_eq!(
+        (others[0], others.len()),
+        (1.0, 1 + 3 + naval::wire::VESSEL_NUMBERS + naval::wire::MIND_NUMBERS),
+        "one other captain"
+    );
     assert!(seen.windows(others.len()).any(|part| part == others), "its numbers as the fight's view holds them");
     assert_eq!((alone.player(), numbers(alone.others())), (5, None), "none, as a room from before others sends it");
     let walker = sea.players().unwrap().get(0);

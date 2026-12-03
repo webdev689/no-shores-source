@@ -1,12 +1,12 @@
 // A patrol's dungeon entrances: where each stands from its room's word (`Gear.dungeons`), its forged model lifted and
-// turned as Daggerfall's dungeon blocks stand it, and its door, where E offers to enter.
+// turned as its room stands it (crates/room's entrances.rs), and its door, where E offers to enter.
 import type { ForgedModel, MeshBuilder } from '../models/model.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { StyleKey } from './dungeonLayout.ts';
 
-/** The entrance models by their number (0 to 5), and the height each one's Daggerfall block stands it at: DUNGAA00
- *  stands 42000 at 2.5 m, DUNGAA01 42001 at 4.8 m, the dungeon blocks stand 43601 at 0.775 m and 43602 at 0.475 m, and
- *  the ruins stand the cave mouths 43603 at 1.2 m and 43604 at 1.225 m (content/world/rmb/places.json). */
+/** The entrance models by their number (0 to 5), and the height each stands its origin at: the boulder 42000 at 2.5 m
+ *  and the great tree 42001 at 4.8 m (on the wire only, never drawn), the mounds 43601 at 0.775 m and 43602 at 0.475 m
+ *  and the cave mouths 43603 at 1.2 m and 43604 at 1.225 m, as crates/room's entrances.rs lifts them. */
 export const ENTRANCE_MODELS: readonly number[] = [42000, 42001, 43601, 43602, 43603, 43604];
 export const ENTRANCE_LIFTS_M: readonly number[] = [2.5, 4.8, 0.775, 0.475, 1.2, 1.225];
 /** How near a door's middle E reaches it, metres across the ground. */
@@ -17,7 +17,7 @@ export const BEFORE_DOOR_M = 1.5;
 type Point = readonly [number, number, number];
 
 /** An entrance as the room gives it: where it stands on the ground, the model's yaw (radians clockwise from north,
- *  turning its +z as an RMB block's yaw does) and which of the six models it is. */
+ *  turning its +z as a town building's yaw does) and which of the six models it is. */
 export interface Entrance {
   readonly x: number;
   readonly y: number;
@@ -71,7 +71,7 @@ export function layModel(mesh: MeshBuilder, model: ForgedModel, where: Point, ya
     }
 }
 
-/** Where an entrance's model stands: on its ground, lifted as its block lifts it. */
+/** Where an entrance's model stands: on its ground, lifted by its model's lift. */
 export function standOf(entrance: Entrance): [number, number, number] {
   return [entrance.x, entrance.y, entrance.ground + (ENTRANCE_LIFTS_M[entrance.model] ?? 0)];
 }

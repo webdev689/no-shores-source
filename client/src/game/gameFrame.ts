@@ -1,6 +1,7 @@
 // The game's frames: each one steps and draws the mode the flow is in, on foot or at sea, with the friendly ships round
 // the eye, the held map over the sea while it is up, and the veil lifted once a place has loaded. `game.ts` boots the
 // pieces and keeps the travel; this draws what they hold, as `Playing` has it this frame.
+import { liftIn } from '../combat/hover.ts';
 import { placingStrip, propsHere } from './guild/decorPlacing.ts';
 import type { CardAt } from '../player/cards.ts';
 import { type InputFrame, handsFree, pressTakenBy } from '../player/input.ts';
@@ -172,6 +173,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       eye,
       walk,
       riders: playing.quests.riders,
+      roomHeld: parts.passages.ways.overIsland(),
     });
     // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
     // asked only in a mission's run, or while its look still holds the view.
@@ -300,7 +302,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A Breach's Rewritten are marked so on their plates.
     const marked = new Set(here.held.breach?.marked.map((each) => each.player));
     chatInRun(!!here.run);
-    const plated = platedPlayers(here.otherPlayers, [body.x, body.y, body.z]);
+    const plated = platedPlayers(here.otherPlayers, [body.x, body.y, body.z], (id) => liftIn(here.fight, id, clock));
     const players = plated.map((each) => (marked.has(each.id) ? { ...each, marked: true } : each));
     const questShown = { ...shown, fight: { ...shown.fight, foes, questAt, players } };
     const fought = footView.frame(here, questShown, seconds, { size, viewport, groundAt: here.groundAt });
@@ -366,7 +368,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const near = [...shown.figures, ...nodes, ...walking, ...crews];
     const cards = [...(eye ? clearOfEye(near, eye, here.ownFigure) : near), ...met];
     const you = {
-      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.facing, name: '', seconds },
+      // The map's arrow points the way the player looks, as the land's does.
+      ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.yaw, name: '', seconds },
       sheet: helmMap.sheet,
     };
     // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
@@ -420,7 +423,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     hud.note(here.roomNote);
     // A dungeon's floor, a Breach's run and a home's or a cabin's room are all there before the veil lifts; a node
     // waits for the exact ground round the player and its city, built a few steps a frame, whole.
-    return here.mapless || (scene.closeReady(body.x, body.y) && playing.drawers.ready());
+    // A hollow's own ground is warmed before its room is joined, and none of the landmass's near ground is round it.
+    return here.mapless || ((bare || scene.closeReady(body.x, body.y)) && playing.drawers.ready());
   };
 
   const seaFrame = seaFramer(parts, playing, {
@@ -455,8 +459,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // A room gone to that shuts sends the player to their ship, as it would on foot, before its body ever comes.
     if (foot && parts.heed(foot)) return false;
     const shot = parts.passages.ways.passing(seconds, playing.ready, drawnWhole());
-    // Over the island the place gone to is drawn unseen once its room has stood the body, the HUD standing down.
-    const drawn = !!foot && (shot === 'place' || (!!shot && parts.passages.ways.landed()));
+    // Over the island the place gone to is drawn unseen once its room has stood the body, the HUD standing down; the
+    // frame the way ends on draws the place too, so its handing over is never a frame of nothing.
+    const drawn = !!foot && (shot === null || shot === 'place' || parts.passages.ways.landed());
     const settled = drawn && footFrame(foot, controls, seconds, size);
     if (shot && shot !== 'place') (scene.draw(shot, size, clock, seconds, []), heldHud(hud, footView, true));
     else if (!shot) playing.foot?.arrive(clock);

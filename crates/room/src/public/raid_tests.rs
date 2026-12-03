@@ -181,8 +181,7 @@ fn saltmeres_nodes() -> &'static [bake::NodeFile] {
             world.continents.into_iter().find(|continent| continent.id == "continent-1").expect("continent-1");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
         let builders = bake::builders(&root).expect("the builders read");
-        let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
-        let nodes = bake::nodes_of(&continent, edits, &city, &builders).expect("continent-1 bakes");
+        let nodes = bake::nodes_of(&continent, edits, &builders).expect("continent-1 bakes");
         nodes.into_iter().filter(|node| super::ZONES.contains(&node.id.as_str())).collect()
     })
 }

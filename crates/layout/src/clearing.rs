@@ -2,33 +2,91 @@
 //! set piece at an area's middle and bends round a room's corner, and what a way runs over is left out.
 
 use crate::field::{CELL_M, Field, Water, distance};
-use crate::paths::{Blocked, KEEP_OFF_M, Path, Tier};
+use crate::paths::{Blocked, KEEP_OFF_M, Path, Tier, off_line};
 use crate::seat::Seating;
-use std::f64::consts::TAU;
+use std::f64::consts::{PI, TAU};
 
 /// How far apart the points of a footpath round a piece lie, and the furthest past its ways' ends it is laid, metres.
 const ROUND_STEP_M: f64 = 6.0;
 const ROUND_WIDEST_M: f64 = 12.0;
 
-/// How far from a point the pieces standing over it reach: a set piece at an area's middle, its tower or its hull.
-pub(crate) fn rim_of(seating: &Seating, at: [f64; 2]) -> f64 {
-    let solids = seating.solids.iter().map(|solid| {
+/// How far round a point a ring of buildings at a small place's middle stands that a way ending there stops short of,
+/// as a coven's huts round its clearing, metres.
+const MIDDLE_BUILDINGS_M: f64 = 25.0;
+
+/// What stands at a point that a way ending there stops short of, as the middle of a circle round it and its reach: a
+/// set piece over the point (its tower, its hull), or a building's plinth or stairs where they stand over it, round the
+/// point itself; where none stands over it, a ring of three or
+/// more buildings within `MIDDLE_BUILDINGS_M` of it (a coven's huts), with every building as near one of those within
+/// twice that of the point, round the ring's own middle, to its farthest corner, so the ways stop at the ring's edge.
+pub(crate) fn rim_of(seating: &Seating, at: [f64; 2]) -> ([f64; 2], f64) {
+    // A building's solid (its plinth, its stairs) stands over the point where its own box, turned with it, holds it,
+    // and reaches to its turned corners, top and bottom; a set piece's wherever its box square to the world does.
+    let solids = seating.solids.iter().filter_map(|solid| {
+        let middle = [solid.at[0], solid.at[1]];
+        let built = seating.owner(middle).is_some_and(|building| building.gap(middle) <= town::standing::DOOR_STREET_M);
+        let [half_across, half_deep] = [solid.size[0] / 2.0, solid.size[1] / 2.0];
         let [west, north, east, south, _, _] = solid.bounds();
-        [west, north, east, south]
+        let holds = if built {
+            let [across, deep, _] = solid.own([at[0], at[1], solid.at[2]]);
+            across.abs() <= half_across && deep.abs() <= half_deep
+        } else {
+            at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south
+        };
+        holds.then(|| {
+            if !built {
+                return [[[west, north], [east, north], [east, south], [west, south]]; 2];
+            }
+            [0.0, solid.size[2]].map(|up| {
+                [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]].map(|[x, y]| {
+                    let [east, south, _] = solid.place([x * half_across, y * half_deep, up]);
+                    [east, south]
+                })
+            })
+        })
     });
-    let props = seating.props.iter().map(|prop| prop.footprint);
-    solids
-        .chain(props)
+    let props = seating
+        .props
+        .iter()
+        .map(|prop| prop.footprint)
         .filter(|&[west, north, east, south]| at[0] >= west && at[0] <= east && at[1] >= north && at[1] <= south)
-        .flat_map(|[west, north, east, south]| [[west, north], [east, north], [east, south], [west, south]])
-        .map(|corner| distance(corner, at))
-        .fold(0.0, f64::max)
+        .map(|[west, north, east, south]| [[west, north], [east, north], [east, south], [west, south]]);
+    let over = solids.flatten().chain(props).flatten().map(|corner| distance(corner, at)).fold(0.0, f64::max);
+    let mut near: Vec<&crate::seat::Seated> =
+        seating.buildings.iter().filter(|building| building.gap(at) <= MIDDLE_BUILDINGS_M).collect();
+    if over > 0.0 || near.len() < 3 {
+        return (at, over);
+    }
+    // The whole ring: every building as near one already in it, its far side too, within twice that of the point.
+    let mut grown = true;
+    while grown {
+        let more: Vec<&crate::seat::Seated> = seating
+            .buildings
+            .iter()
+            .filter(|building| building.gap(at) <= 2.0 * MIDDLE_BUILDINGS_M)
+            .filter(|building| !near.iter().any(|member| std::ptr::eq(*member, *building)))
+            .filter(|building| near.iter().any(|member| member.gap(building.frame().0) <= MIDDLE_BUILDINGS_M))
+            .collect();
+        grown = !more.is_empty();
+        near.extend(more);
+    }
+    let count = near.len() as f64;
+    let middle = near.iter().fold([0.0, 0.0], |sum, building| {
+        let (own, ..) = building.frame();
+        [sum[0] + own[0] / count, sum[1] + own[1] / count]
+    });
+    let corners = near.iter().flat_map(|building| {
+        let (_, _, half) = building.frame();
+        [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]
+            .map(|[across, deep]| building.world([across * half[0], deep * half[1]]))
+    });
+    (middle, corners.map(|corner| distance(corner, middle)).fold(0.0, f64::max))
 }
 
-/// Ends each way that ends at a point `rim` metres short of it, past what stands there by the room the way keeps
-/// from what stands (`keep_off_paths`), so the way stops at the piece and the piece stays; a way shorter than that
-/// is left whole.
-pub(crate) fn end_at_rim(paths: &mut [Path], at: [f64; 2], rim: f64) {
+/// Ends each way that ends at a point `at` short of a circle round `middle` of `rim` metres (`rim_of`), past what
+/// stands there by the room the way keeps from what stands (`keep_off_paths`), so the way stops at the piece and the
+/// piece stays; a way shorter than that is left whole.
+pub(crate) fn end_at_rim(paths: &mut [Path], at: [f64; 2], (middle, rim): ([f64; 2], f64)) {
     if rim <= 0.0 {
         return;
     }
@@ -39,21 +97,24 @@ pub(crate) fn end_at_rim(paths: &mut [Path], at: [f64; 2], rim: f64) {
                 path.points.reverse();
             }
             let ends_here = path.points.last().is_some_and(|&end| distance(end, at) < CELL_M);
-            let inside = path.points.iter().rposition(|&point| distance(point, at) >= keep);
-            if let (true, Some(last)) = (ends_here, inside)
-                && last > 0
-            {
+            // The first segment within the rim, coming in from the way's far end: what stands there may lie between
+            // the way and its end, as a ring of huts past a place's middle does.
+            let entered = path.points.windows(2).position(|pair| off_line(middle, pair[0], pair[1]) < keep);
+            if let (true, Some(last)) = (ends_here, entered) {
                 // The way's last point outside the rim, then on along its next segment to the rim.
                 let (out, next) = (path.points[last], path.points[last + 1]);
                 let along = |share: f64| [out[0] + (next[0] - out[0]) * share, out[1] + (next[1] - out[1]) * share];
                 let step = 0.25 / distance(out, next).max(0.25);
                 let mut share = 0.0;
-                while share + step <= 1.0 && distance(along(share + step), at) >= keep {
+                while share + step <= 1.0 && distance(along(share + step), middle) >= keep {
                     share += step;
                 }
-                path.points.truncate(last + 1);
-                if share > 0.0 {
-                    path.points.push(along(share));
+                // A way of one straight segment is cut too, as long as some of it is left.
+                if last > 0 || share > 0.0 {
+                    path.points.truncate(last + 1);
+                    if share > 0.0 {
+                        path.points.push(along(share));
+                    }
                 }
             }
             if reversed {
@@ -158,33 +219,42 @@ fn open_ground(field: &Field, prints: &[[f64; 4]], at: [f64; 2], keep: f64) -> b
     land && prints.iter().all(off)
 }
 
-/// Bends each way round the buildings walked into where it would graze one, as it may near its end's yard: where a
-/// segment passes within its half-width of one, a point pushed out to that width is put in at its nearest.
+/// Bends each way round the buildings walked into where it would graze one, as it may near its end's yard: a point of
+/// the way inside one, or within its half-width of one, is pushed out past that width, and where a segment passes
+/// within it, a point pushed out is put in at its nearest.
 pub(crate) fn round_rooms(paths: &mut [Path], seating: &Seating) {
-    let prints: Vec<[f64; 4]> =
-        seating.buildings.iter().filter(|building| building.open).map(|building| building.footprint).collect();
-    let off_print = |point: [f64; 2], [west, north, east, south]: [f64; 4]| {
-        let nearest = [point[0].clamp(west, east), point[1].clamp(north, south)];
-        (distance(point, nearest), nearest)
-    };
+    let rooms: Vec<&crate::seat::Seated> = seating.buildings.iter().filter(|building| building.open).collect();
     for path in paths {
         let reach = path.tier.width() / 2.0 + 0.3;
-        // Where a segment's point, in tenths along it, comes within reach of a room: that point pushed out past it.
-        let grazed = |from: [f64; 2], to: [f64; 2]| {
-            (1..10).map(|tenth| f64::from(tenth) / 10.0).find_map(|share| {
-                let point = [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
-                prints.iter().find_map(|&print| {
-                    let (off, nearest) = off_print(point, print);
-                    (off > 1e-6 && off < reach).then(|| {
-                        let push = (reach + 0.3) / off;
-                        [nearest[0] + (point[0] - nearest[0]) * push, nearest[1] + (point[1] - nearest[1]) * push]
-                    })
+        // A point within reach of a room, pushed out past it; one inside it, out across its nearest wall.
+        let pushed = |point: [f64; 2]| {
+            rooms.iter().find_map(|room| {
+                let (nearest, off) = room.nearest(point);
+                if off <= 1e-6 {
+                    return Some(room.out_past(point, reach + 0.3));
+                }
+                (off < reach).then(|| {
+                    let push = (reach + 0.3) / off;
+                    [nearest[0] + (point[0] - nearest[0]) * push, nearest[1] + (point[1] - nearest[1]) * push]
                 })
             })
         };
+        // Where a segment's point, in tenths along it, comes within reach of a room: that point pushed out past it.
+        let grazed = |from: [f64; 2], to: [f64; 2]| {
+            (1..10)
+                .map(|tenth| f64::from(tenth) / 10.0)
+                .find_map(|share| pushed([from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share]))
+        };
         // A point pushed off one room into another's reach would only zig-zag between them: the way is left as it
         // runs there. A segment bends three times at the most.
-        let fits = |point: [f64; 2]| prints.iter().all(|&print| off_print(point, print).0 >= reach);
+        let fits = |point: [f64; 2]| rooms.iter().all(|room| room.gap(point) >= reach);
+        // The way's own points between its ends are pushed out first, as its segments then bend.
+        let inner = path.points.len().saturating_sub(1);
+        for point in path.points.iter_mut().take(inner).skip(1) {
+            if let Some(out) = pushed(*point).filter(|&out| fits(out)) {
+                *point = out;
+            }
+        }
         let mut bent = Vec::with_capacity(path.points.len());
         bent.extend(path.points.first().copied());
         for pair in path.points.windows(2) {
@@ -215,23 +285,53 @@ pub(crate) fn keep_off_paths(seating: &mut Seating, paths: &[Path], height: &dyn
     let off_ways = |print: [f64; 4]| crate::paths::clear_of(print, paths);
     // A prop goes where any of its footprint reaches onto a way's width: a ship's hull as well as a lantern.
     seating.props.retain(|prop| off_ways(prop.footprint));
-    // So does a building not walked into, as a yard's wall a way leaves its block through, with its pad and plinth.
-    let gone: Vec<[f64; 4]> = seating
+    // So does a building not walked into that a way runs by, with what is its: its pads under it, its plinth about its
+    // origin and its stairs leaning out from its door, turned as it is, each nearer it than any other building.
+    let gone: Vec<[f64; 2]> = seating
         .buildings
         .iter()
-        .filter(|building| !building.open && !off_ways(building.footprint))
-        .map(|building| building.footprint)
-        .collect();
-    seating.buildings.retain(|building| !gone.contains(&building.footprint));
-    seating.pads.retain(|pad| !gone.contains(&pad.bounds));
-    seating.solids.retain(|solid| {
-        !gone.iter().any(|print| {
-            solid.material == city::solids::Material::Stone
-                && (solid.at[0] - (print[0] + print[2]) / 2.0).abs() < 1e-9
-                && (solid.at[1] - (print[1] + print[3]) / 2.0).abs() < 1e-9
-                && (solid.size[0] - (print[2] - print[0] + 0.3)).abs() < 1e-9
+        .filter(|building| {
+            !building.open
+                && !paths.iter().all(|path| {
+                    let reach = path.tier.width() / 2.0 + 0.3;
+                    path.points.windows(2).all(|pair| building.off_line(pair[0], pair[1]) > reach)
+                })
         })
-    });
+        .map(|building| [building.at[0], building.at[1]])
+        .collect();
+    let gone_owner = |at: [f64; 2], by: f64, turn: Option<f64>| {
+        seating.owner(at).is_some_and(|building| {
+            let turned = turn.is_none_or(|turn| {
+                (turn - building.yaw.to_radians())
+                    .rem_euclid(PI)
+                    .min(PI - (turn - building.yaw.to_radians()).rem_euclid(PI))
+                    < 1e-6
+            });
+            gone.contains(&[building.at[0], building.at[1]]) && building.gap(at) <= by && turned
+        })
+    };
+    let pads: Vec<bool> = seating
+        .pads
+        .iter()
+        .map(|pad| {
+            let [west, north, east, south] = pad.bounds;
+            gone_owner([(west + east) / 2.0, (north + south) / 2.0], crate::collide::STRIPS_KEEP_M, None)
+        })
+        .collect();
+    let solids: Vec<bool> = seating
+        .solids
+        .iter()
+        .map(|solid| {
+            let at = [solid.at[0], solid.at[1]];
+            let stairs = solid.lean != 0.0 && gone_owner(at, town::standing::DOOR_STREET_M, Some(solid.turn));
+            solid.material == city::solids::Material::Stone && (gone.contains(&at) || stairs)
+        })
+        .collect();
+    let mut flags = pads.into_iter();
+    seating.pads.retain(|_| !flags.next().unwrap_or(false));
+    let mut flags = solids.into_iter();
+    seating.solids.retain(|_| !flags.next().unwrap_or(false));
+    seating.buildings.retain(|building| !gone.contains(&[building.at[0], building.at[1]]));
     // The set pieces' small solids standing on the ground in a way's path (a lantern, a fire's stones), and what stands
     // on them, go too: a deck, a pile in the water or a work's great stones keep their places.
     let place =
@@ -266,14 +366,22 @@ pub(crate) fn blocked_by(field: &Field, seating: &Seating) -> Blocked {
         .iter()
         .map(|prop| prop.footprint)
         .filter(|print| (print[2] - print[0]) * (print[3] - print[1]) > 6.0);
-    // A building walked into blocks every cell reaching under it, so no way runs through its walls.
-    let rooms = seating.buildings.iter().filter(|building| building.open).map(|building| {
+    let prints: Vec<[f64; 4]> = solids.chain(large_props).collect();
+    // A building blocks every cell whose middle stands under it or `KEEP_OFF_M` from it, turned with it; one walked
+    // into every cell reaching under it, so no way runs through its walls.
+    for building in &seating.buildings {
+        let keep = KEEP_OFF_M + if building.open { CELL_M / 2.0 } else { 0.0 };
         let [west, north, east, south] = building.footprint;
-        let half = CELL_M / 2.0;
-        [west - half, north - half, east + half, south + half]
-    });
-    let closed = seating.buildings.iter().filter(|building| !building.open).map(|building| building.footprint);
-    let prints: Vec<[f64; 4]> = rooms.chain(closed).chain(solids).chain(large_props).collect();
+        let cell = |value: f64, cells: usize| (value / CELL_M).floor().clamp(0.0, cells as f64 - 1.0) as usize;
+        let columns = cell(west - keep - field.west, field.columns)..=cell(east + keep - field.west, field.columns);
+        for row in cell(north - keep - field.north, field.rows)..=cell(south + keep - field.north, field.rows) {
+            for column in columns.clone() {
+                if building.gap(field.centre(column, row)) <= keep {
+                    blocked[field.index(column, row)] = true;
+                }
+            }
+        }
+    }
     // A cell is blocked where its middle stands under something, or `KEEP_OFF_M` from it; a print thinner than a cell
     // is taken as a cell wide, so a thin wall never slips between the cells' middles.
     for [west, north, east, south] in prints {
@@ -296,63 +404,21 @@ pub(crate) fn blocked_by(field: &Field, seating: &Seating) -> Blocked {
             }
         }
     }
-    Blocked(blocked)
+    // A hamlet's terraces and ramps with their edges' fall: no way of the layout crosses one.
+    let capsules: Vec<[f64; 5]> = seating
+        .terraces
+        .iter()
+        .map(|&(_, [x1, y1, x2, y2, half, ..])| [x1, y1, x2, y2, half + crate::basins::TERRACE_EDGE_M])
+        .collect();
+    let walled = (0..field.columns * field.rows)
+        .map(|cell| {
+            let at = field.centre(cell % field.columns, cell / field.columns);
+            capsules.iter().any(|&[x1, y1, x2, y2, reach]| crate::paths::off_line(at, [x1, y1], [x2, y2]) <= reach)
+        })
+        .collect();
+    Blocked(blocked, walled, capsules)
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn way(points: Vec<[f64; 2]>) -> Path {
-        Path { tier: Tier::Track, points, crossings: Vec::new(), heights: Vec::new() }
-    }
-
-    #[test]
-    fn the_ways_stopped_at_a_pieces_rim_are_joined_round_it_and_never_through_it() {
-        // Three ways come to a tower at the middle from the east, the north and the west, each stopped at its rim.
-        let mut ways = vec![
-            way(vec![[100.0, 0.0], [50.0, 0.0], [0.0, 0.0]]),
-            way(vec![[0.0, -100.0], [0.0, -50.0], [0.0, 0.0]]),
-            way(vec![[-100.0, 0.0], [-50.0, 0.0], [0.0, 0.0]]),
-        ];
-        end_at_rim(&mut ways, [0.0, 0.0], 8.0);
-        let field = Field::level(-160.0, -160.0, 40, 40);
-        let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &Seating::default());
-        assert_eq!(round.len(), 2, "three ends joined by two, the widest gap (the south) left open");
-        for path in &round {
-            assert!(
-                path.points.iter().all(|&point| distance(point, [0.0, 0.0]) > 8.0),
-                "round the rim, not through it"
-            );
-            let ends = [path.points[0], path.points[path.points.len() - 1]];
-            for end in ends {
-                assert!(ways.iter().any(|way| way.points.last() == Some(&end)), "each joins a way's end: {end:?}");
-            }
-            assert!(path.points.iter().all(|point| point[1] <= 1e-9), "by the north, the way round the closed side");
-        }
-        assert!(
-            round_rim(&ways[..1], [0.0, 0.0], 8.0, &field, &Seating::default()).is_empty(),
-            "one alone joins nothing"
-        );
-        let hut = |footprint: [f64; 4]| crate::seat::Seated {
-            model: 0,
-            at: [0.0, 0.0, 0.0],
-            yaw: 0.0,
-            building: false,
-            footprint,
-            purpose: 0,
-            open: false,
-            grounded: false,
-        };
-        // A hut between the north and the east ways: the way round goes out past it.
-        let mut seating = Seating { props: vec![hut([6.0, -12.0, 10.0, -6.0])], ..Seating::default() };
-        let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &seating);
-        let past =
-            |path: &Path| path.points[1..path.points.len() - 1].iter().all(|&point| distance(point, [0.0; 2]) > 18.0);
-        assert_eq!(round.len(), 2, "both joins still laid: {round:?}");
-        assert!(round.iter().any(past), "the one by the hut runs out past it: {round:?}");
-        seating.props.push(hut([-30.0, -30.0, 30.0, -8.6]));
-        let round = round_rim(&ways, [0.0, 0.0], 8.0, &field, &seating);
-        assert!(round.iter().all(|path| path.points.iter().all(|point| point[1] > -8.0)), "none north: {round:?}");
-    }
-}
+#[path = "clearing_tests.rs"]
+mod tests;

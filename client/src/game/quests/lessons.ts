@@ -46,8 +46,9 @@ export function lessonAsks(goal: Goal): BindId | undefined {
 }
 
 /** Whether a lesson's step is done wherever the player is, so nothing is pointed at for it: a riding act but riding
- *  up to a counter, a gift used at no counter (the dye), and at sea every sailing act but the hulk's gunnery. */
+ *  up to a counter, a gift used at no counter (the dye), and at sea every sailing act, the hulk's gunnery too, as the
+ *  sea lays the hulk beside the ship. */
 export function doneAnywhere(goal: Goal, atSea: boolean): boolean {
   if (goal.kind === 'ride' || goal.kind === 'use') return goal.to === undefined;
-  return goal.kind === 'sail' && atSea && goal.act !== 'fire';
+  return goal.kind === 'sail' && atSea;
 }

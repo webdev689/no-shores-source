@@ -4,22 +4,19 @@
 //! by `walls`, the bare counters by `stations`, and its buildings are broken where the browser stands them.
 
 use crate::footprint::Footprint;
-use crate::grid::{CELL_M, Grid};
 use crate::landmarks::{ahead, turn_toward};
 use crate::solids::{Material, Shape, Solid};
-use crate::terraces::Footing;
-use crate::{Cell, Use};
 use land::exact::rand01;
 use land::ground::Ground;
+use land::pads::Pad;
 use serde::Serialize;
 
 /// How much of its height a ruined landmark keeps.
 pub const LANDMARK_KEPT: f64 = 1.0 / 3.0;
 /// How far a wreck lies heeled, radians: about 25 degrees.
 pub const WRECK_HEEL: f64 = 25.0 * core::f64::consts::PI / 180.0;
-/// Heaps of rubble a way's cell holds, and how far inside its edges they lie, metres.
-const HEAPS_PER_CELL: usize = 4;
-const HEAP_INSET_M: f64 = 12.0;
+/// How far apart the heaps of rubble lie along a road in, metres; along a street, twice as far.
+const HEAP_EVERY_M: f64 = 25.6;
 /// How far from the plaza no rubble lies, metres: past the window of ground its node is cut to, so no heap stands in
 /// its room.
 const PLAZA_CLEAR_M: f64 = 110.0;
@@ -97,24 +94,43 @@ pub fn plaza_window(plaza: [f64; 4]) -> [f64; 4] {
     [plaza[0] - PLAZA_CLEAR_M, plaza[1] - PLAZA_CLEAR_M, plaza[2] + PLAZA_CLEAR_M, plaza[3] + PLAZA_CLEAR_M]
 }
 
-/// Rubble scattered along the ways: a few heaps in each avenue's cell, seeded by the cell, none near the plaza.
+/// Rubble scattered along the ways: a heap every `HEAP_EVERY_M` along each road in and every other such step along
+/// each street, somewhere across its width, seeded by the way and the step, none near the plaza. Lanes are left clear.
 #[must_use]
-pub fn street_rubble(grid: &Grid, cells: &[Cell], plaza: [f64; 4], seed: u32) -> Vec<Solid> {
+pub fn street_rubble(
+    ways: &[town::grown::Way],
+    (ground, pads): (&Ground, &[Pad]),
+    plaza: [f64; 4],
+    seed: u32,
+) -> Vec<Solid> {
     let clear = plaza_window(plaza);
     let mut heaps = Vec::new();
-    for cell in cells.iter().filter(|cell| cell.used == Use::Avenue) {
-        let Footing::Level { level } = cell.footing else { continue };
-        let [west, north, ..] = grid.bounds(cell.column, cell.row);
-        for heap_at in 0..HEAPS_PER_CELL {
-            let draw = |salt: i64| rand01(seed, &[31, cell.column as i64, cell.row as i64, heap_at as i64, salt]);
-            let span = CELL_M - 2.0 * HEAP_INSET_M;
-            let at = [west + HEAP_INSET_M + span * draw(0), north + HEAP_INSET_M + span * draw(1)];
+    for (number, way) in ways.iter().enumerate() {
+        let every = match way.kind {
+            town::grown::WayKind::Road => HEAP_EVERY_M,
+            town::grown::WayKind::Street => 2.0 * HEAP_EVERY_M,
+            town::grown::WayKind::Lane => continue,
+        };
+        for (step, (on_line, heading)) in town::ways::resampled(&way.points, every).into_iter().enumerate() {
+            let draw = |salt: i64| rand01(seed, &[31, number as i64, step as i64, salt]);
+            let across = [-heading[1], heading[0]];
+            let off = (draw(0) - 0.5) * (way.width - 2.0).max(0.0);
+            let at = [on_line[0] + across[0] * off, on_line[1] + across[1] * off];
             let inside_clear = at[0] > clear[0] && at[0] < clear[2] && at[1] > clear[1] && at[1] < clear[3];
             if inside_clear {
                 continue;
             }
             let size = [3.0 + 4.0 * draw(2), 2.0 + 3.0 * draw(3), 0.8 + 1.2 * draw(4)];
-            heaps.push(heap([at[0], at[1], level], size, draw(5) * core::f64::consts::TAU));
+            // on the last pad laid over it, else on the land
+            let holds = |pad: &&Pad| {
+                at[0] >= pad.bounds[0] && at[0] <= pad.bounds[2] && at[1] >= pad.bounds[1] && at[1] <= pad.bounds[3]
+            };
+            let up = pads
+                .iter()
+                .rev()
+                .find(holds)
+                .map_or_else(|| ground.height_at(at[0], at[1]), |pad| pad.level_at(at[0], at[1]));
+            heaps.push(heap([at[0], at[1], up], size, draw(5) * core::f64::consts::TAU));
         }
     }
     heaps

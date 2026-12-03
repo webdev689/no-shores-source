@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import {
+  batteryMouths,
   HULL_NAMES,
   hullName,
   hullOfCaptain,
@@ -55,4 +57,14 @@ test("a fight captain's hull points are never read as its hull's number", () => 
 test('a ship at sea and a fleet vessel name their hull in `hull`', () => {
   assert.equal(hullOfCaptain({ hull: 1 }), 1, "a Hostile's Schooner at sea");
   assert.equal(hullOfCaptain({}), SLOOP_HULL, 'a room from before hulls: the Sloop');
+});
+
+test("each hull's bow guns and fire barrels stand where the rules' arms put them", async () => {
+  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const { hullEnds } = JSON.parse(written) as { hullEnds: Record<string, Record<'bow' | 'stern', number[][]>> };
+  HULL_NAMES.forEach((name, hull) => {
+    for (const end of ['bow', 'stern'] as const) {
+      assert.deepEqual(batteryMouths(hull, end), hullEnds[name]?.[end], `${name}'s ${end}`);
+    }
+  });
 });

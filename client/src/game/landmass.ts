@@ -30,16 +30,16 @@ export interface Landmass {
 }
 
 /** Opens a continent in the land's worker, kept, so its city and its nodes' layouts are settled on it as the bake
- *  settles them (with the RMB index's blocks, and what `buildersText` gives the layouts), and reads them. */
+ *  settles them (with what `buildersText` gives the layouts), and reads them. */
 export async function openLandmass(
   land: LandWorker,
   world: WorldData,
-  texts: { readonly rmbText: string | null; readonly buildersText: string | null },
+  texts: { readonly buildersText: string | null },
   id: string,
 ): Promise<Landmass> {
   const continent = world.continents.find((each) => each.id === id);
   if (!continent) throw new Error(`the layout has no continent ${id}`);
-  const view = await land.open(world.layoutText, id, continent.editsText, true, texts.rmbText, texts.buildersText);
+  const view = await land.open(world.layoutText, id, continent.editsText, true, texts.buildersText);
   const planText = await land.cityPlan();
   const plan = planText === null ? null : (JSON.parse(planText) as CityPlan);
   const layouts = JSON.parse(await land.layouts()) as NodeLayout[];

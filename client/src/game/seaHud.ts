@@ -82,11 +82,12 @@ export function seaShipMarks(
   ];
 }
 
-/** The sight while the player lays their guns in a fight: the crosshair and the aim line. */
+/** The sight in a fight, as DFO's: its crosshair whenever the fight's view is seen (not from a deck), and the aim
+ *  line while the player lays their guns. */
 function showSight(hud: Hud, here: Sea, onDeck: boolean): void {
   const fight = here.fight;
-  const aiming = fight !== null && fight.aimingNow && !onDeck;
-  hud.sight(aiming, fight ? aimLineOf(fight.view.lay, fight.view.player) : null);
+  const seen = fight !== null && !onDeck;
+  hud.sight(seen, seen && fight.aimingNow ? aimLineOf(fight.view.lay, fight.view.player) : null);
 }
 
 /** The place line at sea: the deck's fight's words on a struck ship's deck, the coast while landings are chosen, else

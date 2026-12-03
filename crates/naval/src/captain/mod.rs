@@ -172,6 +172,8 @@ pub struct Captain {
     pub sails: f64,
     pub run: RunOut,
     pub dead_zone: f64,
+    /// Its bow guns' dead zone, as its broadside's.
+    pub bow_dead_zone: f64,
     clock: f64,
     provoked: BTreeMap<ShipId, f64>,
     spared: BTreeMap<ShipId, f64>,
@@ -216,7 +218,8 @@ impl Captain {
             mode: Mode::Cruise,
             sails: 1.0,
             run: RunOut::new(),
-            dead_zone: aim::dead_zone(arms),
+            dead_zone: aim::dead_zone(arms, Side::Starboard),
+            bow_dead_zone: aim::dead_zone(arms, Side::Bow),
             clock: 0.0,
             provoked: BTreeMap::new(),
             spared: BTreeMap::new(),
@@ -240,8 +243,9 @@ impl Captain {
     /// It sails `kind` rather than its rank's hull, its class and its dead zone that hull's.
     #[must_use]
     pub fn in_hull(self, kind: HullKind) -> Self {
-        let dead_zone = aim::dead_zone(arms_of(kind));
-        Self { hull: kind, build: self.commission.build_in(kind, self.strength), dead_zone, ..self }
+        let (dead_zone, bow_dead_zone) =
+            (aim::dead_zone(arms_of(kind), Side::Starboard), aim::dead_zone(arms_of(kind), Side::Bow));
+        Self { hull: kind, build: self.commission.build_in(kind, self.strength), dead_zone, bow_dead_zone, ..self }
     }
 
     /// The ship it has as its enemy, if any.
@@ -354,9 +358,10 @@ impl Captain {
         }
     }
 
-    /// A chase marked: it gives it up, sparing its quarry, after `CHASE_GIVE_UP_S` in which it neither fired (`aim`),
-    /// was struck by its quarry within `PROVOKED_S` nor, out of the fight's range, closed by a tenth: so a ship that
-    /// sails away gets clear, by its way or by keeping its stern to the captain, but never one that strikes and runs.
+    /// A chase marked: it gives it up, sparing its quarry, after `CHASE_GIVE_UP_S` in which it neither fired a
+    /// broadside (`aim`), was struck by its quarry within `PROVOKED_S` nor, out of the fight's range, closed by a
+    /// tenth: so a ship that sails away gets clear, by its way or by keeping its stern to the captain, but never one
+    /// that strikes and runs.
     fn chase_on(&mut self, apart: f64, quarry: ShipId) -> bool {
         let clock = self.clock;
         let struck = self.provoked_by(quarry);
@@ -553,11 +558,11 @@ impl Captain {
     pub fn aim(&mut self, vessel: &Own, enemy: Option<&Sighting>, draws: &mut Mulberry32) -> Battery {
         let Some(enemy) = enemy.filter(|enemy| self.target == Some(enemy.id)) else {
             self.run.clear();
-            return Battery { run_out: None, fire: None };
+            return Battery { run_out: None, fire: None, barrel: false };
         };
         if !vessel.damage.fighting() {
             self.run.clear();
-            return Battery { run_out: None, fire: None };
+            return Battery { run_out: None, fire: None, barrel: false };
         }
         let mark = Mark {
             place: [enemy.ship.x, enemy.ship.y],
@@ -570,8 +575,10 @@ impl Captain {
         let (ship, pose, arms, guns, build) = (vessel.ship, vessel.pose, vessel.arms, vessel.guns, &self.build);
         let aboard = Aboard { ship, pose, arms, guns, build, aim_error: self.commission.rank.scale().aim_error };
         let battery = captain_guns(&mut self.run, &aboard, &mark, self.clock, draws);
-        // A volley fired keeps its chase on, however little it closes.
-        if let Some(chase) = self.chase.as_mut().filter(|_| battery.fire.is_some()) {
+        // A broadside fired keeps its chase on, however little it closes; its bow guns, fired as it runs a ship down,
+        // do not, so a ship that keeps its stern to it still gets clear.
+        let broadside = battery.fire.as_ref().is_some_and(|laid| laid.side.broadside());
+        if let Some(chase) = self.chase.as_mut().filter(|_| broadside) {
             chase.since = self.clock;
         }
         battery

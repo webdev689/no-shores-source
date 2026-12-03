@@ -21,11 +21,10 @@ fn zones() -> Vec<(bake::NodeFile, Vec<layout::runs::Run>, Vec<[f64; 2]>)> {
     let continent = layout.continents.into_iter().find(|each| each.id == "continent-1").expect("the continent");
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("its edits parse");
     let builders = bake::builders(&root).expect("the builders read");
-    let city = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
     let mut landmass = land::landmass::generate(&continent, edits.clone()).expect("the continent generates");
-    city::settle(&mut landmass, &city).expect("its city settles");
+    city::settle(&mut landmass).expect("its city settles");
     let layouts = layout::settle::settle(&mut landmass, &builders.book, &builders.briefs);
-    let nodes = bake::nodes_of(&continent, edits, &city, &builders).expect("the continent bakes");
+    let nodes = bake::nodes_of(&continent, edits, &builders).expect("the continent bakes");
     let patrols = nodes.into_iter().filter(|node| node.kind == NodeKind::Patrol);
     patrols
         .map(|node| {

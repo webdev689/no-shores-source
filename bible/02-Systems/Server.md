@@ -535,8 +535,8 @@ rank each, fight whom they choose, all in one fight ([[Naval Combat]]).
 A whole continent takes 104 to 230 MB to generate, more than a room's 128 MB. So `npm run bake` (`crates/bake`) cuts
 each node's ground at build time: it generates every continent with its edits, settles its city on it, and writes
 `generated/nodes/<node id>.json` for every node, the drawn ones and each city's social space, and an index of them,
-`generated/nodes/index.json`. It reads the RMB index in `content/world/rmb/index.json` when there is one; with none,
-a city has the same pads and walls.
+`generated/nodes/index.json`. Each city grows its town as it is settled, the plans made in memory ([[Towns]]), so the
+bake reads no town file.
 
 A drawn node's section, spawns and boxes are its layout's: the bake settles every layout on its landmass after its
 city ([[Layouts]]), so the window is cut from the carved land. A node's file holds its id, kind, name and continent; its
@@ -587,15 +587,16 @@ route (`taken`) and each friendly ship it keeps at sea that the player's ship ke
 ship sent, as a player whose fighter is only their body on its deck, in its frame, with the number of their last step
 taken; in a fleet every ship with its hull, a captain's with its faction and rank, the balls aloft (each where and when
 it left its gun, its launch and its radius), the fight's events since the last snapshot, and the fight's clock; and on
-land every spell: its number, kind (1 Tempest's orb to 9 Vanish's veil, 10 a Duskraven's bolt), caster and Art, where it
-is and where it heads, the foe it seeks, the ticks it has lasted and its whole life, and how far it reaches; and in a
-zone's room its public event (`public_event`, left out of one built on a base while it stands as the base's counted on:
-[[Public Events]], "The wire"); and on land whether the room is a darkness zone (`darkness`) and each fallen player
-being revived, with their reviver and the hold's share per mille (`reviving`, [[Revives]]); and on an island's own
-ground (a node's room or a sea island's) every ship parked at the room's island, the player's own too, as the sea sends
-a ship (`ships`, at rest), left out of one built on a base while they stand as the base's, one that has none where its
-base had some sent whole, and every traffic id its seas have taken off their routes, whole each time (`taken`); and in a
-passage zone its deal as it stands for the player (`passage`, [[Passages]], "On the wire") |
+land every spell: its number, kind (1 Tempest to 9 Vanish's veil, 10 a Tempest's orb, 11 a lash's crack), caster and
+Art, where it is and where it heads, the foe it seeks or the struck foe nearest a crack's aim, the ticks it has lasted
+and its whole life, and how far it reaches; and in a zone's room its public event (`public_event`, left out of one built
+on a base while it stands as the base's counted on: [[Public Events]], "The wire"); and on land whether the room is a
+darkness zone (`darkness`) and each fallen player being revived, with their reviver and the hold's share per mille
+(`reviving`, [[Revives]]); and on an island's own ground (a node's room or a sea island's) every ship parked at the
+room's island, the player's own too, as the sea sends a ship (`ships`, at rest), left out of one built on a base while
+they stand as the base's, one that has none where its base had some sent whole, and every traffic id its seas have taken
+off their routes, whole each time (`taken`); and in a passage zone its deal as it stands for the player (`passage`,
+[[Passages]], "On the wire") |
 
 **Plates.** On land each player's plate, what others read over their head ([[Interface]], "Players"), crosses as a table
 of its own: their number, their username (none for a guest), their level, whether a menu is open on their screen, as

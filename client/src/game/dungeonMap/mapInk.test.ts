@@ -14,6 +14,7 @@ const frame = (yaw: number, pitch: number): MapFrame => ({
   storey: 1,
   storeys: { count: 2, storeyM: 8, top: 0 },
   grid: { cell: 3.2, columns: 20, rows: 30 },
+  you: { x: 100, y: 80, look: Math.PI / 2, faint: false },
 });
 
 test('the uniform holds the view, the storeys and the grid where the shaders read them', () => {
@@ -23,6 +24,19 @@ test('the uniform holds the view, the storeys and the grid where the shaders rea
   assert.deepEqual([...floats.slice(16, 18)], [1, 8]);
   assert.deepEqual([...floats.slice(20, 24)], [3.2, 20, 30, INK.depthRange].map(Math.fround));
   assert.deepEqual([...floats.slice(40, 42)], [30, 40], "the paper's upper left, where the parchment holds it");
+});
+
+test("the player's light is laid where their mark stands on the paper, the way they look, and faint on another storey", () => {
+  const floats = mapFloats(frame(0, Math.PI / 2));
+  const [x, y, east, south] = floats.slice(44, 48);
+  assert.deepEqual([x, y], [200, 160], "device pixels from the paper's upper left");
+  assert.ok(Math.abs((east ?? 0) - 1) < 1e-6 && Math.abs(south ?? 1) < 1e-6, 'looking east');
+  const [reach, strength] = floats.slice(48, 50);
+  assert.ok((reach ?? 0) * 10 >= 56, 'never shorter than readable on the paper');
+  assert.equal(strength, 1);
+  const faint = mapFloats({ ...frame(0, Math.PI / 2), you: { x: 100, y: 80, look: 0, faint: true } });
+  assert.ok((faint[49] ?? 1) < 1 && (faint[49] ?? 0) > 0);
+  assert.equal(mapFloats({ ...frame(0, Math.PI / 2), you: null })[49], 0, 'none without a player on the map');
 });
 
 test('on the plan the light comes from the upper left of the paper and the compass points up', () => {

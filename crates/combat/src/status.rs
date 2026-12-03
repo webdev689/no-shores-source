@@ -1,6 +1,7 @@
-//! A fighter's statuses: the verbs Crit, Expose and Charge, and the buffs Haste, Linked and Veiled. Each is kept in
-//! whole ticks with the fighter who gave it, runs down a tick each time its fighter steps (so a browser predicting its
-//! own player runs it down alike), and weighs the blows its fighter strikes and takes.
+//! A fighter's statuses: the verbs Crit, Expose and Charge, the buffs Haste, Linked and Veiled, and the two an Anima
+//! holds its caster in while it lasts, Tempest and Lashes (`anima.rs`). Each is kept in whole ticks with the fighter
+//! who gave it, runs down a tick each time its fighter steps (so a browser predicting its own player runs it down
+//! alike), and weighs the blows its fighter strikes and takes.
 
 use crate::fighter::{Action, Cause, Fighter, FighterId};
 use crate::judge::{Blow, BlowKind};
@@ -27,6 +28,10 @@ pub const LINKED_TICKS: u32 = 180;
 /// The veil lasts this long; a blow landing within this of its target's back while its striker is Veiled crits.
 pub const VEILED_TICKS: u32 = 240;
 pub const BACKSTAB: f64 = 60.0 * DEGREES;
+/// Tempest holds its caster aloft, and the Shadow Lashes stay in hand, this long unless the room says (the Art's own
+/// time, by its level).
+pub const TEMPEST_TICKS: u32 = 480;
+pub const LASHES_TICKS: u32 = 600;
 
 /// The statuses, by their number in a fighter's numbers and on the wire.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -37,16 +42,26 @@ pub enum Status {
     Haste = 3,
     Linked = 4,
     Veiled = 5,
+    Tempest = 6,
+    Lashes = 7,
 }
 
 /// How many statuses there are.
-pub const KINDS: usize = 6;
+pub const KINDS: usize = 8;
 
 impl Status {
-    pub const ALL: [Status; KINDS] =
-        [Status::Crit, Status::Expose, Status::Charge, Status::Haste, Status::Linked, Status::Veiled];
+    pub const ALL: [Status; KINDS] = [
+        Status::Crit,
+        Status::Expose,
+        Status::Charge,
+        Status::Haste,
+        Status::Linked,
+        Status::Veiled,
+        Status::Tempest,
+        Status::Lashes,
+    ];
 
-    /// The status a number names (0 to 5), or none.
+    /// The status a number names (0 to 7), or none.
     #[must_use]
     pub fn from_number(number: u8) -> Option<Status> {
         Self::ALL.get(usize::from(number)).copied()
@@ -62,6 +77,8 @@ impl Status {
             Status::Haste => HASTE_TICKS,
             Status::Linked => LINKED_TICKS,
             Status::Veiled => VEILED_TICKS,
+            Status::Tempest => TEMPEST_TICKS,
+            Status::Lashes => LASHES_TICKS,
         }
     }
 }
@@ -244,8 +261,10 @@ pub fn times(blow: &Blow, striker: Option<&Fighter>, defender: &Fighter) -> f64 
     crit * linked * exposed
 }
 
-/// The share of its pace a fighter moves at: Hasted, faster.
+/// The share of its pace a fighter moves at: Hasted, faster; aloft in a Tempest, gliding slower (`anima.rs`).
 #[must_use]
 pub fn pace(fighter: &Fighter) -> f64 {
-    if fighter.statuses.has(Status::Haste) { HASTE_TIMES } else { 1.0 }
+    let haste = if fighter.statuses.has(Status::Haste) { HASTE_TIMES } else { 1.0 };
+    let aloft = if fighter.statuses.has(Status::Tempest) { crate::anima::TEMPEST_PACE } else { 1.0 };
+    haste * aloft
 }

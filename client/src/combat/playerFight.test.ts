@@ -13,6 +13,7 @@ import { newPlayer } from '../player/player.ts';
 import { Walker } from '../player/walker.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { startMovementRules } from '../rules/movementRules.ts';
+import { SPELLS } from '../network/artMessages.ts';
 import { Fighting } from './fighting.ts';
 import { PlayerFight } from './playerFight.ts';
 import { fingersOn, onPhone } from '../player/fingersForTests.ts';
@@ -534,4 +535,43 @@ test('bare hands throw no blow: the swing button makes no attack, and the first 
   // With no fight under way, the hands swing nothing either.
   walker.frame(controls(['swing'], ['swing']), movement, TICK, 1);
   assert.ok(!shown.some((each) => each.attackPressed), 'nor with none');
+});
+
+test('holding the Shadow Lashes sheathed, a click cracks a lash and never draws the weapon; the crosshair shows', () => {
+  const { fighting, walker, frame } = fightingPlayer();
+  walker.you.dress = { ...walker.you.dress, outfit: { ...walker.you.dress.outfit, drawn: false } };
+  frame(controls());
+  for (const ask of [{ kind: ASKS.wearArt, column: 3 }, { kind: ASKS.grantArts }]) {
+    fighting.askGear(ask);
+    for (let ticks = 0; ticks < 15; ticks += 1) frame(controls());
+  }
+  fighting.cast({ spell: SPELLS.shadowLashes, aim: null });
+  for (let ticks = 0; ticks < 40; ticks += 1) frame(controls());
+  assert.ok((fighting.own?.statuses?.lashes ?? 0) > 0, 'the Lashes held');
+  const clicked = frame(controls(['swing'], ['swing']));
+  for (let ticks = 0; ticks < 5; ticks += 1) frame(controls(['swing']));
+  assert.equal(fighting.own?.action.kind, 'attack', 'the click cracks a lash');
+  assert.equal(walker.you.dress.outfit.drawn, false, 'no draw: no draw sound, nothing out');
+  assert.equal(fighting.arms, startCombatRules(compiled).armsCode('sword_iron', null, false), 'the room told sheathed');
+  assert.equal(clicked.animaSights, true, 'the plain crosshair shows, though no weapon sets it');
+  // Past the Lashes' ten seconds, the weapon is as it was before them: put away.
+  for (let second = 0; second < 11; second += 1) frame(controls(), null, true, 1);
+  assert.equal(fighting.own?.statuses?.lashes ?? 0, 0, 'the Lashes ended');
+  assert.equal(walker.you.dress.outfit.drawn, false, 'still put away');
+});
+
+test('aloft in a Tempest, the figure faces the aim as the rules hold it: turned round, it turns round', () => {
+  const { fighting, walker, frame } = fightingPlayer();
+  for (let ticks = 0; ticks < 4; ticks += 1) frame(controls());
+  fighting.askGear({ kind: ASKS.grantArts });
+  for (let ticks = 0; ticks < 15; ticks += 1) frame(controls());
+  fighting.cast({ spell: SPELLS.tempest, aim: null });
+  for (let ticks = 0; ticks < 40; ticks += 1) frame(controls());
+  assert.ok((fighting.own?.statuses?.tempest ?? 0) > 0, 'aloft');
+  const before = walker.you.facing;
+  walker.player = { ...walker.player, yaw: walker.player.yaw + Math.PI };
+  for (let ticks = 0; ticks < 20; ticks += 1) frame(controls());
+  const turned = walker.you.facing - before;
+  assert.ok(Math.abs(Math.cos(turned) + 1) < 0.01, `hovering still, the figure turned round with the aim: ${turned}`);
+  assert.ok(Math.abs(Math.cos(walker.you.facing - (fighting.own?.aim ?? 0)) - 1) < 1e-6, "along the rules' aim");
 });

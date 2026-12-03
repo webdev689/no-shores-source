@@ -16,7 +16,7 @@ const vessel: FightVessel = {
   max_crew: 10,
   state: 'afloat',
   fires: 1,
-  guns: { left: [2.5, 0], progress: [0.4, 1], load: 'chain', braced: true },
+  guns: { left: [2.5, 0, 0, 0], progress: [0.4, 1, 1, 1], load: 'chain', braced: true, barrels: 4 },
   boost: [0, 1],
 };
 const captain = (name: string, east: number, more: Partial<FightCaptain> = {}): FightCaptain => ({
@@ -39,13 +39,13 @@ const VIEW: FightView = {
   captain: captain('Tithe Brig', 200),
   others: [captain('Tithe Sloop', 70, { state: 'struck', faction: 1, id: 2 })],
   balls: [],
-  lay: { side: 'starboard', launches: [], elevation: 0, reach: 150, ends: [], radius: 3, spread: 1, on_target: false },
+  lay: { side: 'starboard', launches: [], elevation: 0, reach: 150, ends: [], radius: 3, on_target: false },
   events: [],
   over: null,
   fingerprint: '',
 };
 
-test("the plate shows the ship's hurts, fire and helm, and its bar each side's reload, its burst, brace and load", () => {
+test("the plate shows the ship's hurts, fire and helm, and its bar each battery's reload, its burst, brace and load", () => {
   const model = fightDisplay(VIEW, new FightFeel(1), 0, { boardable: false, boardKey: 'E', braceKey: 'C' });
   assert.deepEqual(model.ship && [model.ship.hull, model.ship.sail, model.ship.crew, model.ship.fire], [
     0.5,
@@ -56,16 +56,18 @@ test("the plate shows the ship's hurts, fire and helm, and its bar each side's r
   assert.equal(model.ship?.helm, 'Sail 50%', 'its helm at half sail');
   const shown = (model.ship?.abilities ?? []).map((ability) => [ability.id, ability.state, ability.unable]);
   assert.deepEqual(shown, [
+    ['bow', 'ready', true],
     ['port', 'charging', true],
     ['starboard', 'ready', true],
+    ['stern', 'ready', true],
     ['burst', 'ready', false],
     ['brace', 'active', false],
     ['load', 'ready', false],
   ]);
-  assert.equal(model.ship?.abilities[4]?.icon, 'chain');
+  assert.equal(model.ship?.abilities[6]?.icon, 'chain');
   assert.deepEqual(
     model.ship?.abilities.map((ability) => ability.key),
-    ['Right button', 'Right button', 'Shift', 'C', 'Wheel'],
+    ['Right button', 'Right button', 'Right button', 'Right button', 'Shift', 'C', 'Wheel'],
     "the game's own keys where none are given",
   );
 });
@@ -77,6 +79,15 @@ test("the side the look lays glows on the bar while it may fire, with the keys t
   const starboard = model.ship?.abilities.find((ability) => ability.id === 'starboard');
   assert.deepEqual([starboard?.laid, starboard?.key], [true, 'pad:LT']);
   assert.equal(model.ship?.abilities.find((ability) => ability.id === 'port')?.laid, false);
+});
+
+test('the battery the look bears on is lit on the bar, laid or not', () => {
+  const unbraced = { ...VIEW, player: { ...vessel, guns: { ...vessel.guns, braced: false } } };
+  const board = { boardable: false, boardKey: 'E', braceKey: 'C' };
+  const lit = (model: ReturnType<typeof fightDisplay>) =>
+    model.ship?.abilities.filter((ability) => ability.laid).map((ability) => ability.id);
+  assert.deepEqual(lit(fightDisplay(unbraced, new FightFeel(1), 0, board, 'Sloop', 'bow')), ['bow']);
+  assert.deepEqual(lit(fightDisplay({ ...unbraced, lay: null }, new FightFeel(1), 0, board)), []);
 });
 
 test('the card is on the nearest captain: its name, class and distance, struck with the board key when it can be boarded', () => {

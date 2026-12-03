@@ -25,6 +25,17 @@ test("the paper's words and marks lie where the parchment holds it, and none und
   assert.deepEqual([words?.x, words?.y], [224, 120], "the dungeon's name in the paper's upper left");
 });
 
+test("on a screen whose interface pixel is not a CSS pixel, the marks and words still lie on the paper's ink", () => {
+  // At 125% an interface pixel is one of the screen's own, so a CSS pixel is 1.25 of them.
+  const node = paperNode(shown, 'The Crypt', null, 0, [], 1.25);
+  const children = (node.children ?? []).filter((child): child is Node => typeof child === 'object' && child !== null);
+  const player = children.find((child) => child.picture);
+  assert.deepEqual([player?.float?.x, player?.float?.y], [300, 188], 'the player at (240, 150) CSS px');
+  const words = children[0];
+  assert.deepEqual([words?.float?.x, words?.float?.y], [274, 145], "the name in the paper's upper left");
+  assert.equal(words?.maxWidth, 452, 'as wide as the paper leaves');
+});
+
 test("on a phone a mark's name by the paper's right edge stands on the paper, at the mark's left", () =>
   onPhone(() => {
     const ui = laid(dungeonPaper, 390, 844);

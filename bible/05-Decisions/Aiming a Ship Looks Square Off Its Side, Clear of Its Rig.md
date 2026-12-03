@@ -1,7 +1,8 @@
 ---
 type: decision
 date: 2026-11-22
-status: in force
+status: replaced
+replaced_by: "[[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]"
 ---
 # Aiming a Ship Looks Square Off Its Side, Clear of Its Rig
 
@@ -42,3 +43,7 @@ Links: [[Naval Combat]], [[The Sea Fight Looks and Aims as DFO's Does]].
 
 Replaced in part by [[Aiming a Ship Follows Black Flag, From Its Deck]]: the eye stands aboard, over its deck, comes
 in to it square over its rail, and keeps no distance from a ship alongside.
+
+Replaced by
+[[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]: the
+aim handles as DFO's, and its UI is DFO's.

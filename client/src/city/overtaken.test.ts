@@ -111,7 +111,7 @@ test('a heavily overtaken building is mostly crystal over its break, its walls s
 
 test("every foot of a building's crystal stands on its kept masses, never in the air beside them", () => {
   const table = JSON.parse(
-    readFileSync(new URL('../../../content/forged/buildings.json', import.meta.url), 'utf8'),
+    readFileSync(new URL('../../../content/world/town/plans.json', import.meta.url), 'utf8'),
   ) as BuildingTable;
   const place = { east: 480_000, south: 2_270_000, up: 30, yaw: 0.3 };
   let [buildings, feet] = [0, 0];

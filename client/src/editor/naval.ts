@@ -1,9 +1,10 @@
-import type { FightEvent, FightLay, FightLook, FightView } from '../rules/fightRules.ts';
+import type { FightCaptain, FightEvent, FightLay, FightLook, FightView, SideName } from '../rules/fightRules.ts';
 import type { ShadowMap } from '../shadow.ts';
 import type { LandView } from '../rules/landRules.ts';
 import { type AimDrawn, type AimView, aimViewOf } from '../ships/aimView.ts';
 import type { Mark, Splash } from '../ships/effects.ts';
 import { fightDisplay } from '../ships/fightDisplay.ts';
+import { barrelMarks } from '../ships/fireBarrels.ts';
 import { type Cue, type FeelShip, FightFeel } from '../ships/fightFeel.ts';
 import type { MarkView } from '../ships/markView.ts';
 import { factionSide } from '../ships/dress.ts';
@@ -15,10 +16,10 @@ import type { DrawnShip } from '../ships/shipModels.ts';
 import type { ShipCamera } from '../ships/shipView.ts';
 import type { HullMask } from '../water/hullMask.ts';
 import type { Afloat } from './afloat.ts';
-import { lookBearing } from './aim.ts';
-import { AimCamera, type AimShip, type Laid } from './aimCamera.ts';
+import { AimCamera, type AimShip } from './aimCamera.ts';
+import type { Box } from './shipClear.ts';
 import { type FightInput, type FightSource, Fighting, sideReady } from './fighting.ts';
-import { cameraOf, type Orbit } from './orbit.ts';
+import { cameraOf, type Orbit, PITCH_LIMITS } from './orbit.ts';
 import { sailsAt, type Sailing } from './sailing.ts';
 
 /** Where a ship's numbers hold its rung (crates/sailing/src/floats.rs). */
@@ -28,9 +29,12 @@ const BALL_DRAWN = 2;
 /** An arc whose ball is still aloft past its life is drawn this far (seconds). */
 const ARC_LONGEST_S = 4;
 const BALL = [0.12, 0.12, 0.12] as const;
-/** An arc is drawn in this many pieces of its flight, and a landing's ring is never smaller than this (metres). */
-const ARC_PIECES = 24;
+/** An arc is drawn through this many points of its flight, and a landing's ring is never smaller than this
+ *  (metres); a fire barrel's fall through this many, its ring this wide. */
+export const ARC_POINTS = 18;
 const LEAST_RING_M = 1.6;
+export const FALL_POINTS = 8;
+const BARREL_RING_M = 2;
 /** The panel keeps a fight's last lines this long after it ends (seconds). */
 const FAREWELL_S = 4;
 
@@ -66,8 +70,9 @@ export class Naval {
   /** What draws the aim over the water (`drawAimOver`), where the marks' device can; and the eye it is laid from. */
   private readonly aimView: AimView | null;
   private readonly aimEye = new AimCamera();
-  /** The look the aim laid at its last frame, while it lays one. */
+  /** The look the aim laid at its last frame, while it lays one; and the battery the view looks over. */
   private aimed: FightLook | null = null;
+  private looking: SideName | null = null;
   /** The hull a ship is drawn as: its own once its model has come. */
   private readonly shown: (hull: number) => number;
   private farewell: { readonly lines: string[]; readonly said: string[]; readonly until: number } | null = null;
@@ -215,21 +220,18 @@ export class Naval {
     return this.aimed;
   }
 
-  /** The camera `seconds` on (`easedAimOf`): eased to its battery while `aiming` and its guns can speak, and home
-   *  again; the look it lays is kept for the next step (`look`). */
-  aimCamera(orbit: Orbit, sailing: Aboard, view: Window, shown: number, aiming: boolean, seconds: number): Orbit {
+  /** The camera `seconds` on (`easedAimOf`): eased to the battery the look bears on while `aiming` and its guns can
+   *  speak, and home again; the look it lays while aiming, or as a release fires, is kept for the next step
+   *  (`look`). */
+  aimCamera(orbit: Orbit, sailing: Aboard, view: Window, scene: AimScene, seconds: number): Orbit {
     const answer = this.fight?.view;
-    const speaks = aiming && answer?.player.state === 'afloat';
-    const aimed = easedAimOf(
-      this.aimEye,
-      orbit,
-      sailing,
-      view,
-      { shown, aiming: speaks, hull: answer?.player.hull_kind ?? SLOOP_HULL },
-      answer?.lay ?? null,
-      seconds,
-    );
-    this.aimed = aimed.look;
+    const speaks = scene.aiming && answer?.player.state === 'afloat';
+    const others = answer ? captainShips(answer, this.shown) : [];
+    const guns = answer?.player.hull_kind ?? SLOOP_HULL;
+    const { shown, canvas } = scene;
+    const how = { shown, aiming: scene.aiming || scene.fired, speaks, hull: this.shown(guns), guns, canvas };
+    const aimed = easedAimOf(this.aimEye, orbit, sailing, view, how, answer?.lay ?? null, others, seconds);
+    [this.aimed, this.looking] = [aimed.look, aimed.side];
     return aimed.orbit;
   }
 
@@ -273,10 +275,20 @@ export class Naval {
     return this.farewell && this.farewell.until > now ? this.farewell.said : [];
   }
 
-  /** The fight's readout at `now` (`fightDisplay`): its plate and its abilities' bar, the card on the nearest captain
-   *  with `board`'s key while it can be boarded, and its last volley's tally; none out of a fight. */
-  display(now: number, board: Parameters<typeof fightDisplay>[3]): ReturnType<typeof fightDisplay> | null {
-    return this.fight ? fightDisplay(this.fight.view, this.feel, now, board, this.fight.own) : null;
+  /** The fight's readout at `now` (`fightDisplay`): its plate and its abilities' bar (the battery the look bears on,
+   *  `looking`, lit), the card on the nearest captain with `board`'s key while it can be boarded, and its last volley's
+   *  tally; none out of a fight. */
+  display(
+    now: number,
+    board: Parameters<typeof fightDisplay>[3],
+    looking: SideName | null = this.looking,
+  ): ReturnType<typeof fightDisplay> | null {
+    return this.fight ? fightDisplay(this.fight.view, this.feel, now, board, this.fight.own, looking) : null;
+  }
+
+  /** Puts `text` on the fight's panel at `now`, as its own words are. */
+  say(text: string, now: number): void {
+    this.fight?.say(text, now);
   }
 
   /** Its captain's ship while it floats, heights as drawn: in its hull and its faction's colours, its sails stepped
@@ -335,6 +347,7 @@ export class Naval {
           radius: radius * BALL_DRAWN * scale,
           colour: BALL,
         });
+      marks.push(...barrelMarks(answer.barrels ?? [], view, shown, now, sea.water ?? null, scale));
     }
     // The balls first: past the most marks a frame draws, the effects' last puffs wait.
     const floated = this.feel.marks(now, scale, sea.water ?? null, camera.eye);
@@ -373,45 +386,90 @@ function aimShipOf(ship: Aboard, view: Window, hull: number): AimShip {
   return { x: place.x + view.leftM, y: place.y + view.topM, heading, heave: place.z, pitch, roll, hull };
 }
 
-/** The aim camera while laying from a ship of `hull` (`AimCamera`): `orbit`'s eye eased to its battery's station on
- *  the side looked at while `aiming`, looking at the water its guns are laid on (`lay`,
- *  the rules' last answer), and home again once let go; heights drawn `shown` times their own. Answers the orbit
- *  drawn and the look laid. */
+/** Every captain afloat in a fight as the aim sees it, in the hull each is drawn as. */
+function captainShips(answer: FightView, shown: (hull: number) => number): AimShip[] {
+  const captains: readonly FightCaptain[] = [answer.captain, ...(answer.others ?? [])];
+  return captains
+    .filter((captain) => captain.state !== 'sunk')
+    .map((captain) => {
+      const [x = 0, y = 0, heading = 0] = captain.ship;
+      const [heave = 0, pitch = 0, roll = 0] = captain.pose;
+      return { x, y, heading, heave, pitch, roll, hull: shown(hullOfCaptain(captain)) };
+    });
+}
+
+/** What an editor's scene tells its aim each frame: heights drawn `shown` times their own; whether the aim is held;
+ *  whether a release fires this frame (a quick click fires where the look already is, as DFO's does); and the own
+ *  ship's canvas as it stands. */
+export interface AimScene {
+  readonly shown: number;
+  readonly aiming: boolean;
+  readonly fired: boolean;
+  readonly canvas: readonly Box[];
+}
+
+/** What the aim is given from its scene: heights drawn `shown` times their own; whether it lays a look; whether
+ *  the ship's guns can speak (afloat, the aim held), so the eye goes out; and the hull it is drawn as. */
+export interface AimHow {
+  readonly shown: number;
+  readonly aiming: boolean;
+  readonly speaks: boolean;
+  readonly hull: number;
+  /** The hull whose guns the rules fire, where the drawn hull is another; and its canvas as it stands. */
+  readonly guns?: number;
+  readonly canvas?: readonly Box[];
+}
+
+/** The aim camera while laying from a ship (`AimCamera`), as DFO's: `orbit`'s eye eased to the battery the look
+ *  bears on while the aim is held and its guns can speak, and home again once let go; the view still looks along the
+ *  orbit's own yaw and pitch. Answers the orbit drawn, the look laid from the eye drawn while aiming (`aimLook`), and
+ *  the battery the look bears on, aimed or not. `others` are the ships about it, `lay` the rules' last answer. */
 export function easedAimOf(
   camera: AimCamera,
   orbit: Orbit,
   ship: Aboard,
   view: Window,
-  how: { readonly shown: number; readonly aiming: boolean; readonly hull: number },
-  lay: Laid | null,
+  how: AimHow,
+  lay: FightLay | null,
+  others: readonly AimShip[],
   seconds: number,
-): { readonly orbit: Orbit; readonly look: FightLook | null } {
-  const lying = aimShipOf(ship, view, how.hull);
-  const [eastM, southM, upM] = cameraOf(orbit).eye;
-  const eye = [eastM + view.leftM, southM + view.topM, upM / how.shown] as const;
-  const want: 1 | -1 | null = how.aiming ? (lookBearing(orbit.yaw, lying.heading) >= 0 ? 1 : -1) : null;
-  const home = { eye, yaw: orbit.yaw, pitch: orbit.pitch };
-  const ask = { home, want, ship: lying, pitch: orbit.pitch, lay };
-  const aimed = camera.frame(ask, seconds);
-  if (aimed.eye === eye) return { orbit, look: null };
+): { readonly orbit: Orbit; readonly look: FightLook | null; readonly side: SideName } {
+  const lying = { ...aimShipOf(ship, view, how.hull), guns: how.guns, canvas: how.canvas };
+  // A look over the horizon would put the orbit's own eye under the water: home stands where the lowest look has it.
+  const level = { ...orbit, pitch: Math.max(orbit.pitch, PITCH_LIMITS.lowest) };
+  const [eastM, southM, upM] = cameraOf(level).eye;
+  const home = [eastM + view.leftM, southM + view.topM, upM / how.shown] as const;
+  const { yaw, pitch } = orbit;
+  const ask = { home, ship: lying, yaw, pitch, aiming: how.aiming, speaks: how.speaks, lay, others };
+  const { eye, look, side } = camera.frame(ask, seconds);
+  if (eye === home && level.pitch === orbit.pitch) return { orbit, look, side };
   const ahead = 3;
-  const flat = Math.cos(aimed.pitch) * ahead;
+  const flat = Math.cos(orbit.pitch) * ahead;
   const drawn = {
     ...orbit,
-    yaw: aimed.yaw,
-    pitch: aimed.pitch,
-    targetX: aimed.eye[0] - view.leftM + Math.sin(aimed.yaw) * flat,
-    targetY: aimed.eye[1] - view.topM - Math.cos(aimed.yaw) * flat,
-    targetZ: (aimed.eye[2] - Math.sin(aimed.pitch) * ahead) * how.shown,
+    targetX: eye[0] - view.leftM + Math.sin(orbit.yaw) * flat,
+    targetY: eye[1] - view.topM - Math.cos(orbit.yaw) * flat,
+    targetZ: (eye[2] - Math.sin(orbit.pitch) * ahead) * how.shown,
     distance: ahead,
   };
-  return { orbit: drawn, look: aimed.look };
+  return { orbit: drawn, look, side };
 }
 
-/** What the aim shows of a lay (DFO's drawn aim): each gun's unscattered flight to where the rules stop it, fanned out
- *  as wide as it scatters while it is newly held, where the volley falls on the sea and where it meets it, the landing
- *  ring (never under DFO's least), and its tone: grey while the side laid cannot fire (loading, braced, its guns
- *  silent), red while it can and would strike it, else brass. */
+/** A fire barrel's fall from its mouth to where it lands on the sea (a barrel lay's launch: the mouth, then the
+ *  landing), in `FALL_POINTS` points: out in a straight line, its height falling with the square of the way out. */
+export function fallArc(launch: readonly number[]): (readonly [number, number, number])[] {
+  const [x = 0, y = 0, z = 0, toX = x, toY = y, toZ = z] = launch;
+  return Array.from({ length: FALL_POINTS }, (_unused, index) => {
+    const share = index / (FALL_POINTS - 1);
+    return [x + (toX - x) * share, y + (toY - y) * share, z + (toZ - z) * share * share] as const;
+  });
+}
+
+/** What the aim shows of a lay, as DFO draws it: each gun's unscattered flight in `ARC_POINTS` points to where it
+ *  strikes a ship or the sea (`ARC_LONGEST_S` of it while still aloft), a ring where a ball falls on the sea and
+ *  strikes nothing, where one strikes, the ring's radius (never under DFO's least), and its tone: grey while the
+ *  battery cannot fire (loading, braced, its guns silent, its barrels gone), red while it can and would strike, else
+ *  brass. The fire barrels' lay is each barrel's fall (`fallArc`) and a ring where it lands, never red. */
 export function aimOf(
   lay: FightLay | null,
   player: Parameters<typeof sideReady>[0],
@@ -419,37 +477,29 @@ export function aimOf(
   shown: number,
 ): AimDrawn | null {
   if (!lay) return null;
-  const placed = ([x, y, z]: readonly [number, number, number] | readonly number[]) =>
+  const placed = ([x, y, z]: readonly number[]) =>
     [(x ?? 0) - view.leftM, (y ?? 0) - view.topM, (z ?? 0) * shown] as const;
-  const flights = lay.launches.map(([x = 0, y = 0, z = 0, east = 0, south = 0, up = 0], index) => {
+  const ready = sideReady(player, lay.side);
+  if (lay.side === 'stern')
+    return {
+      arcs: lay.launches.map((launch) => fallArc(launch).map(placed)),
+      zone: lay.launches.map((launch) => placed(launch.slice(3))),
+      strikes: [],
+      radius: BARREL_RING_M,
+      tone: ready ? 'laid' : 'idle',
+    };
+  const arcs = lay.launches.map(([x = 0, y = 0, z = 0, east = 0, south = 0, up = 0], index) => {
     const last = lay.ends[index]?.time ?? ARC_LONGEST_S;
-    return Array.from({ length: ARC_PIECES + 1 }, (_unused, piece) => {
-      const time = (last * piece) / ARC_PIECES;
-      return [x + east * time, y + south * time, z + up * time - (9.81 * time * time) / 2] as const;
+    return Array.from({ length: ARC_POINTS }, (_unused, point) => {
+      const time = (last * point) / (ARC_POINTS - 1);
+      return placed([x + east * time, y + south * time, z + up * time - (9.81 * time * time) / 2]);
     });
   });
-  // A lay just taken fans out as wide as it scatters, narrowing as it is held (`spread`, Black Flag's focus): each
-  // arc bent out from the volley's middle fall in step with how far it has flown, its fall with it.
-  const falls = flights.map((flight) => flight[flight.length - 1] ?? ([0, 0, 0] as const));
-  // The volley's middle from the balls that come down; one still aloft at the arc's end would pull it out.
-  const landed = falls.filter((_fall, index) => lay.ends[index]);
-  const middle = [0, 1].map((axis) => landed.reduce((sum, fall) => sum + (fall[axis] ?? 0), 0) / (landed.length || 1));
-  const wider = Math.max(0, lay.spread - 1);
-  const fanned = (point: readonly number[], fall: readonly number[], share: number) =>
-    placed([
-      (point[0] ?? 0) + wider * share * ((fall[0] ?? 0) - (middle[0] ?? 0)),
-      (point[1] ?? 0) + wider * share * ((fall[1] ?? 0) - (middle[1] ?? 0)),
-      point[2] ?? 0,
-    ]);
-  const arcs = flights.map((flight, index) =>
-    flight.map((point, piece) => fanned(point, falls[index] ?? point, piece / ARC_PIECES)),
-  );
-  const ends = lay.ends.flatMap((end, index) => (end ? [{ end, fall: falls[index] ?? end.point }] : []));
-  const ready = sideReady(player, lay.side);
+  const ends = lay.ends.flatMap((end) => (end ? [end] : []));
   return {
     arcs,
-    zone: ends.filter(({ end }) => end.water && !end.strike).map(({ end, fall }) => fanned(end.point, fall, 1)),
-    strikes: ends.flatMap(({ end }) => (end.strike ? [placed(end.strike)] : [])),
+    zone: ends.filter((end) => end.water && !end.strike).map((end) => placed(end.point)),
+    strikes: ends.flatMap((end) => (end.strike ? [placed(end.strike)] : [])),
     radius: Math.max(LEAST_RING_M, lay.radius),
     tone: !ready ? 'idle' : lay.on_target ? 'hot' : 'laid',
   };

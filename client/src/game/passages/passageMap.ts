@@ -100,12 +100,26 @@ export function passageSheet(
     at: local(zone.at),
   }));
   if (patrol) marks.push({ glyph: 'passage', at: local(patrol.at), word: 'Way in' });
-  // Each zone named by its foes' levels as its sign says them, its glyph and the table saying its kind; a lamp by its
-  // number too, and lit this week said to be.
-  const label = (zone: PassageZone): string[] => {
+  // Each depth named once by its zones' foes' levels as their signs say them, its glyphs and the table saying their
+  // kinds; a lamp by its number too, and lit this week said to be. The name stands by the outer end of those at a depth
+  // that read the same, the lane farthest from the web's middle, where it has the most room.
+  const label = (zone: PassageZone): string => {
     const lamp = zone.lamp !== null ? [`${lampWords(zone.lamp)}${lit(zone) ? ' lit' : ''}`] : [];
-    return [...lamp, ...(zone.levels ? [`Foes ${levelsWords(zone.levels)}`] : [])];
+    return [...lamp, ...(zone.levels ? [`Foes ${levelsWords(zone.levels)}`] : [])].join(' · ');
   };
+  const rows = new Map<string, PassageZone[]>();
+  for (const zone of web.zones) {
+    const key = `${zone.depth} ${label(zone)}`;
+    rows.set(key, [...(rows.get(key) ?? []), zone]);
+  }
+  const middle = [(west + east) / 2, (north + south) / 2] as const;
+  const outward = (zone: PassageZone) => Math.hypot(zone.at[0] - middle[0], zone.at[1] - middle[1]);
+  const named = [...rows.values()].flatMap((row) => {
+    const lanes = [...row].sort((one, other) => one.lane - other.lane);
+    const ends = [lanes[0], lanes.at(-1)].filter((end) => end !== undefined);
+    const [outer] = ends.sort((one, other) => outward(other) - outward(one));
+    return outer && label(outer) ? [outer] : [];
+  });
   const hard = (zone: PassageZone) => tooHard(zone, where.level ?? null);
   const come = where.come.flatMap((number) => {
     const zone = byNumber.get(number);
@@ -162,10 +176,7 @@ export function passageSheet(
     plants: [],
     ring: [],
     places: [
-      ...web.zones.flatMap((zone) => {
-        const name = label(zone).join(' · ');
-        return name ? [{ name, at: local(zone.at), near: true, loss: hard(zone) }] : [];
-      }),
+      ...named.map((zone) => ({ name: label(zone), at: local(zone.at), near: true, loss: hard(zone) })),
       ...(patrol ? [{ name: patrol.name, at: local(patrol.at), near: true }] : []),
     ],
     marks,

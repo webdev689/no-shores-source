@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AIM_FLOATS, AIM_TONES, type AimDrawn, aimCorners, ARC, POST, ringStrength, STRIKE_HALF_M } from './aimView.ts';
+import { AIM_FLOATS, AIM_TONES, type AimDrawn, aimCorners, ARC, POST, ringStrength } from './aimView.ts';
 
 /** A camera at the window's origin, 5.5 m up, looking north (south negative) along the flat, 65° high, 16 by 9. */
 const FOCAL = 1 / Math.tan((65 * Math.PI) / 180 / 2);
@@ -87,18 +87,13 @@ test("the aim wears its tone's colours: brass laid, red hot, grey idle", () => {
   assert.ok(close(colour('idle'), AIM_TONES.idle.zone));
 });
 
-test('a strike mark stands out of its side toward the eye, so its hull never hides half of it', () => {
+test('a strike mark stands where the ball struck, as DFO draws it', () => {
   const strike = [1, -50, 2] as const;
   const { corners, blended } = aimCorners({ ...AIM, zone: [], strikes: [strike] }, camera(), 0);
-  const { eye } = camera();
-  const away = (point: readonly number[]) => Math.hypot(...[0, 1, 2].map((axis) => (point[axis] ?? 0) - eye[axis]));
   const middle = [0, 1, 2].map(
     (axis) => [0, 2].reduce((sum, corner) => sum + (corners[(blended + corner) * AIM_FLOATS + axis] ?? 0), 0) / 2,
   );
-  assert.ok(
-    Math.abs(away(strike) - away(middle) - STRIKE_HALF_M) < 1e-3,
-    'its middle a half mark nearer than where it struck',
-  );
+  assert.ok(Math.hypot(...middle.map((value, axis) => value - (strike[axis] ?? 0))) < 1e-6, `${middle.join(', ')}`);
 });
 
 test("a landing's ring is DFO's foam ring: brightest at 0.7 of its radius and broad, so it reads at 140 m", () => {

@@ -59,7 +59,8 @@ impl Deck {
 
 #[test]
 fn the_window_narrows_with_range_and_its_gunners_skill() {
-    let window = |range: f64, skill: f64| fire_window([0.0, 0.0], [range, 0.0], Some(0.0), &SLOOP_ARMS, skill);
+    let window =
+        |range: f64, skill: f64| fire_window([0.0, 0.0], [range, 0.0], Some(0.0), &SLOOP_ARMS, skill, BEAR_DEG);
     assert!(window(40.0, 0.45) > window(120.0, 0.45));
     assert!(window(120.0, 0.25) >= window(120.0, 0.75));
     assert!(window(10.0, 0.45) <= BEAR_DEG);
@@ -80,15 +81,37 @@ fn a_loaded_side_bearing_in_reach_runs_out_then_fires_no_sooner_than_the_tell() 
 }
 
 #[test]
-fn an_unloaded_side_a_mark_out_of_reach_or_off_its_beam_runs_nothing_out() {
+fn an_unloaded_side_a_mark_out_of_reach_or_off_every_batterys_arc_runs_nothing_out() {
     let mut deck = Deck::new();
     deck.guns.fired(Side::Starboard, 1.0, true);
     assert_eq!(deck.step(0.0, &target_east(60.0)).run_out, None, "loading");
     let mut far = Deck::new();
     assert_eq!(far.step(0.0, &target_east(400.0)).run_out, None, "out of reach");
+    let mut between = Deck::new();
+    let off_the_bow = Mark { place: [42.4, -42.4], ..target_east(60.0) };
+    assert_eq!(
+        between.step(0.0, &off_the_bow).run_out,
+        None,
+        "45 degrees off the bow: neither the bow's nor the beam's"
+    );
+}
+
+#[test]
+fn a_mark_dead_ahead_runs_out_the_bow_battery_and_one_close_under_the_stern_meets_a_barrel() {
     let mut ahead = Deck::new();
     let dead_ahead = Mark { place: [0.0, -60.0], ..target_east(60.0) };
-    assert_eq!(ahead.step(0.0, &dead_ahead).run_out, None, "dead ahead, off its beam");
+    assert_eq!(ahead.step(0.0, &dead_ahead).run_out, Some(Side::Bow));
+    let mut astern = Deck::new();
+    let close_astern = Mark { place: [0.0, 30.0], ..target_east(60.0) };
+    let battery = astern.step(0.0, &close_astern);
+    assert!(battery.barrel && battery.run_out.is_none(), "a barrel, no gun");
+    let farther = Mark { place: [0.0, BARREL_WITHIN_M + 5.0], ..target_east(60.0) };
+    assert!(!Deck::new().step(0.0, &farther).barrel, "too far astern for a barrel");
+    let quarter = Mark { place: [20.0, 30.0], ..target_east(60.0) };
+    assert!(!Deck::new().step(0.0, &quarter).barrel, "off the quarter, not under the stern");
+    let mut empty = Deck::new();
+    empty.guns.barrels = 0;
+    assert!(!empty.step(0.0, &close_astern).barrel, "none left");
 }
 
 #[test]
@@ -217,8 +240,18 @@ fn a_lay_passes_where_its_middle_gun_comes_abreast_of_the_mark_within_its_height
 
 #[test]
 fn its_dead_zone_alongside_a_sloop_is_a_few_metres() {
-    let zone = dead_zone(&SLOOP_ARMS);
+    let zone = dead_zone(&SLOOP_ARMS, Side::Starboard);
     assert!((1.0..10.0).contains(&zone), "{zone}");
+}
+
+#[test]
+fn its_bow_guns_dead_zone_ahead_lies_short_of_their_reach() {
+    let zone = dead_zone(&SLOOP_ARMS, Side::Bow);
+    let ship = Ship { x: 0.0, y: 0.0, heading: 0.0, ahead: 0.0, abeam: 0.0, turn: 0.0, sail_way: 0.0, rung: 0 };
+    let pose = Pose { heave: 0.0, pitch: 0.0, roll: 0.0, aground: false };
+    let reach = lay(&ship, &pose, &SLOOP_ARMS, Side::Bow, crate::guns::Shot::Round, 0.0, None).reach;
+    assert!(zone >= 1.0 && zone < reach / 2.0, "{zone} of {reach}");
+    assert!(dead_zone(&SLOOP_ARMS, Side::Stern).abs() < 1e-9, "the barrels have none");
 }
 
 #[test]

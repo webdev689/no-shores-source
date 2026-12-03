@@ -1,4 +1,4 @@
-//! A gun as it fires: DFO's swivel, the bore of the Sloop's six cannons, and the loads it takes.
+//! A gun as it fires: DFO's swivel, the bore of every gun aboard, the loads it takes, and DFO's fire barrel.
 
 /// A gun: its muzzle speed (m/s), its carriage's lowest and highest elevation (degrees), its reload (seconds, a full
 /// crew's), its scatter left and right and up and down (degrees), its ball's radius (metres), the harm one ball
@@ -33,6 +33,55 @@ pub const SWIVEL: Gun = Gun {
     sail: 2.0,
     crew: 2.0,
     share: 1.0,
+};
+
+/// A fire barrel, as DFO's: rolled over the stern, it floats, drifts and, once armed, bursts on the first ship of
+/// another flag whose hull it comes within its fuse of; its blast harms as a hull hit of these numbers, and leaves a
+/// fire of its own burning.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Barrel {
+    /// Seconds it floats before it sinks unburst, and before it can burst.
+    pub life_s: f64,
+    pub arm_s: f64,
+    /// Metres past a hull's box, on every axis, that set it off.
+    pub fuse_m: f64,
+    /// Its fire: hull a second, for so many seconds.
+    pub burn_per_s: f64,
+    pub burn_s: f64,
+    /// Barrels a ship carries, and the seconds between one rolled and the next.
+    pub stock: u8,
+    pub drop_s: f64,
+    /// How far astern of its mouth it lands on the sea, metres.
+    pub drop_m: f64,
+    /// Its drift, as a share of the wind's own speed.
+    pub drift: f64,
+    /// Its blast as a gun's ball harms a hull.
+    pub blast: Gun,
+}
+
+pub const BARREL: Barrel = Barrel {
+    life_s: 90.0,
+    arm_s: 1.6,
+    fuse_m: 7.0,
+    burn_per_s: 2.5,
+    burn_s: 12.0,
+    stock: 4,
+    drop_s: 1.2,
+    drop_m: 1.5,
+    drift: 0.1,
+    blast: Gun {
+        speed: 0.0,
+        min_elevation_deg: 0.0,
+        max_elevation_deg: 0.0,
+        reload_s: 1.2,
+        yaw_spread_deg: 0.0,
+        pitch_spread_deg: 0.0,
+        radius_m: 0.5,
+        hull: 45.0,
+        sail: 6.0,
+        crew: 3.0,
+        share: 1.0,
+    },
 };
 
 /// The chance a ball into a hull sets it alight, unless its load says otherwise.

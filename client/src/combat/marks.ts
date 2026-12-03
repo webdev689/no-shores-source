@@ -72,12 +72,12 @@ export function marksMesh(
   const out: number[] = [];
   for (const telegraph of telegraphs) markTelegraph(out, telegraph);
   for (const shot of shots) markArrow(out, shot.at, shot.velocity);
-  for (const { at, velocity, age, life, look } of sparks) {
+  for (const { at, velocity, age, life, look, thin = 1 } of sparks) {
     // Each spark cools a whole stop at a time, solid until it is spent.
     const stop = 3 - Math.min(3, Math.floor((age / life) * 4));
     const colour = (look ? GLOW_RAMPS[look] : SPARK_RAMP)[stop] ?? SPARK_RAMP[0];
     const length = Math.max(look ? MOTE_M : 0, Math.hypot(...velocity) * SPARK_STREAK_S);
-    markStreak(out, at, velocity, length, SPARK_THICK, [...colour, 1]);
+    markStreak(out, at, velocity, length * thin, SPARK_THICK * thin, [...colour, 1]);
   }
   for (const value of more) out.push(value);
   for (let start = 0; start < out.length; start += MARK_FLOATS)

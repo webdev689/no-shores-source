@@ -15,32 +15,32 @@ const row = {
   boxes: [],
 } as unknown as DungeonLayout;
 
-/** The same row with a pillar standing across the corridor's fourth cell. */
-const blocked = { ...row, boxes: [[16, 0, 19.2, 3.2, 0, 4]] } as unknown as DungeonLayout;
-
 const revealOf = (layout: DungeonLayout) => new Reveal(layout, readStoreys(layout));
 
-test('a cell is drawn once it is walked or seen across the floor, as far as the sight reaches', () => {
+test('a room is drawn whole once a foot is set in it, and nothing is drawn by sight alone', () => {
   const reveal = revealOf(row);
   assert.equal(reveal.tick([1.6, 1.6, 0], REVEAL.everyS), true);
-  assert.ok(reveal.cells.has(0), 'walked');
-  assert.ok(reveal.cells.has(6), 'seen down the corridor (20.8 m to its middle edge is within reach)');
-  assert.ok(!reveal.cells.has(8), 'past the sight');
-  assert.ok(!reveal.cells.has(11) && !reveal.cells.has(12), 'rock is never drawn');
+  assert.deepEqual(
+    [...reveal.cells].sort((a, b) => a - b),
+    [0, 1, 2],
+    'the room walked into, every cell of it',
+  );
+  assert.ok(!reveal.cells.has(3), 'not the corridor seen from its doorway');
 });
 
-test('the feet are read five times a second, and a point already walked casts nothing new', () => {
+test('a corridor is drawn cell by cell as it is walked, and rock never', () => {
+  const reveal = revealOf(row);
+  reveal.tick([14.4, 1.6, 0], REVEAL.everyS);
+  assert.deepEqual([...reveal.cells], [4], 'the corridor cell walked, not those either side of it');
+  reveal.tick([35.2, 1.6, 0], REVEAL.everyS);
+  assert.ok(!reveal.cells.has(11), 'rock');
+});
+
+test('the feet are read five times a second, and a point already walked draws nothing new', () => {
   const reveal = revealOf(row);
   assert.equal(reveal.tick([1.6, 1.6, 0], REVEAL.everyS / 2), false, 'too soon');
   assert.equal(reveal.tick([1.6, 1.6, 0], REVEAL.everyS / 2), true);
   assert.equal(reveal.tick([1.7, 1.6, 0], REVEAL.everyS), false, 'the same metre');
-});
-
-test('a solid standing over the rise stops the sight', () => {
-  const reveal = revealOf(blocked);
-  reveal.tick([1.6, 1.6, 0], REVEAL.everyS);
-  assert.ok(reveal.cells.has(4));
-  assert.ok(!reveal.cells.has(6), 'behind the pillar');
 });
 
 test('a step between two reads is walked through, and the cells it crosses are walked', () => {
@@ -52,58 +52,32 @@ test('a step between two reads is walked through, and the cells it crosses are w
   assert.ok(!reveal.walked.has('15,1,0'), 'a jump of more than 3 m is a carry, not a walk');
 });
 
-test('on a storeyed layout sight goes down a flight to the storey under, never up one', () => {
-  const storeys = readStoreys(STOREYED);
-  const upper = new Reveal(STOREYED, storeys);
-  upper.tick([1.6, 1.6, 0], REVEAL.everyS);
-  assert.ok(upper.cells.has(cellIndex(STOREYED, 0, 4, 0)), 'down the flight');
-  assert.ok(upper.cells.has(cellIndex(STOREYED, 1, 4, 0)), 'a flight cell is drawn on both its storeys');
-  assert.ok(upper.cells.has(cellIndex(STOREYED, 1, 5, 0)), 'the landing at its foot, on the storey under');
-  assert.ok(!upper.cells.has(cellIndex(STOREYED, 0, 5, 0)), 'not the open air over the landing, past the flight');
-  const lower = new Reveal(STOREYED, storeys);
-  lower.tick([17.6, 1.6, -8], REVEAL.everyS);
-  assert.ok(lower.cells.has(cellIndex(STOREYED, 1, 5, 0)));
-  assert.ok(!lower.cells.has(cellIndex(STOREYED, 1, 3, 0)), 'up the flight is a rise past what is seen over');
-  assert.ok(!lower.cells.has(cellIndex(STOREYED, 0, 0, 0)), 'never the storey over');
-});
-
-test('from half way down a flight, sight goes on down it and never back up', () => {
+test('a flight walked is drawn on both the storeys it joins, and the storey under only once walked', () => {
   const storeys = readStoreys(STOREYED);
   const reveal = new Reveal(STOREYED, storeys);
-  reveal.tick([8, 1.6, -3], REVEAL.everyS);
-  assert.ok(reveal.cells.has(cellIndex(STOREYED, 1, 4, 0)), 'the flight under the feet');
-  assert.ok(reveal.cells.has(cellIndex(STOREYED, 1, 5, 0)), 'the landing at its foot');
-  assert.ok(!reveal.cells.has(cellIndex(STOREYED, 0, 0, 0)), 'not the landing at its head, a rise away');
-});
-
-test('what was revealed is kept and given back', () => {
-  const reveal = revealOf(row);
   reveal.tick([1.6, 1.6, 0], REVEAL.everyS);
-  const again = new Reveal(row, readStoreys(row), [...reveal.cells]);
-  assert.deepEqual([...again.cells].sort(), [...reveal.cells].sort());
+  assert.deepEqual([...reveal.cells], [cellIndex(STOREYED, 0, 0, 0)], 'the room at the head, not the flight beside it');
+  reveal.tick([4.8, 1.6, -1], REVEAL.everyS);
+  assert.ok(reveal.cells.has(cellIndex(STOREYED, 0, 1, 0)) && reveal.cells.has(cellIndex(STOREYED, 1, 1, 0)));
+  assert.ok(!reveal.cells.has(cellIndex(STOREYED, 1, 5, 0)), 'not the room at its foot, not yet walked');
+  reveal.tick([17.6, 1.6, -8], REVEAL.everyS);
+  assert.ok(reveal.cells.has(cellIndex(STOREYED, 1, 5, 0)), 'walked into');
 });
 
-test('sight crosses open air over the storey under, at the height it was cast from', () => {
-  const gallery = {
-    ...STOREYED,
-    stairs: [],
-    cells: [0, -3, -3, 0, -2, -2, 1, 1, 1, 1, -2, -2],
+test('a step cut across a corner between two reads never draws the room beyond it, which only a foot set in it does', () => {
+  // A corridor bending round a room's corner (a hidden vault, walled off): the room at the lower left.
+  const bend = {
+    cell: 3.2,
+    columns: 2,
+    rows: 2,
+    cells: [-1, -1, 0, -1],
+    ceilings: Array<number>(4).fill(3.2),
+    boxes: [],
   } as unknown as DungeonLayout;
-  const reveal = new Reveal(gallery, readStoreys(gallery));
-  reveal.tick([1.6, 1.6, 0], REVEAL.everyS);
-  assert.ok(reveal.cells.has(cellIndex(gallery, 0, 2, 0)), 'the open air');
-  assert.ok(reveal.cells.has(cellIndex(gallery, 0, 3, 0)), 'the floor across it');
-});
-
-test('sight never slips between two rock cells that meet at a corner', () => {
-  // A corridor cell at (5, 5) and a room's at (6, 6), touching only at a corner between rock at (6, 5) and (5, 6).
-  const cells = Array<number>(64).fill(-2);
-  cells[5 * 8 + 5] = -1;
-  cells[6 * 8 + 6] = 0;
-  const corner = { cell: 3.2, columns: 8, rows: 8, cells, ceilings: Array<number>(64).fill(3.2), boxes: [] };
-  const layout = corner as unknown as DungeonLayout;
-  const reveal = new Reveal(layout, readStoreys(layout));
-  reveal.tick([5.5 * 3.2, 5.5 * 3.2, 0], REVEAL.everyS);
-  assert.ok(reveal.cells.has(5 * 8 + 5), 'the cell walked');
-  assert.ok(!reveal.cells.has(6 * 8 + 6), 'not the room past the corner');
+  const reveal = revealOf(bend);
+  reveal.tick([2.5, 2.8, 0], REVEAL.everyS);
+  reveal.tick([3.6, 4, 0], REVEAL.everyS);
+  assert.ok(!reveal.cells.has(2), 'the line between the two reads crosses the room, the feet never did');
+  reveal.tick([1.6, 4.8, 0], REVEAL.everyS);
+  assert.ok(reveal.cells.has(2), 'walked into');
 });

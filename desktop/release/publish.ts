@@ -3,12 +3,14 @@
 // The upload order puts every installer before the feeds, so no installed copy reads a feed that names a file not yet
 // there; a release missing any file publishes nothing.
 //
-//     node desktop/release/publish.ts <folder> <version>
+//     node desktop/release/publish.ts <folder> <version> [<the Mac's published version>]
 //
 // writes `latest.json` into the folder and prints each file to upload, in order; `merge <feed> <feed>` prints Linux's
-// two feeds as one.
+// two feeds as one. Given the Mac's published version, the release has no Mac: none of its files go up, and the Mac's
+// names that never move keep that version's installers.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { partsOf } from './version.ts';
 
 /** Each name that never moves, and the installer it names. */
 export const LATEST_FILES = {
@@ -19,8 +21,11 @@ export const LATEST_FILES = {
   'linux-deb': (version: string) => `No-Shores-${version}-linux-amd64.deb`,
 } as const;
 
-/** Every file a whole release holds, the feeds last. */
-export function releaseFiles(version: string): readonly string[] {
+/** Whether a file, or a name that never moves, is the Mac's. */
+const isMac = (name: string) => /(^|-)mac[-.]/.test(name);
+
+/** Every file a whole release holds, the feeds last; with `mac` false, none of the Mac's. */
+export function releaseFiles(version: string, mac = true): readonly string[] {
   const installers = Object.values(LATEST_FILES).map((name) => name(version));
   const updates = [
     `No-Shores-${version}-windows-x64-setup.exe.blockmap`,
@@ -29,22 +34,26 @@ export function releaseFiles(version: string): readonly string[] {
     `No-Shores-${version}-mac-arm64.zip.blockmap`,
     `No-Shores-${version}-mac-x64.zip.blockmap`,
   ];
-  return [...installers, ...updates, 'latest.json', 'latest.yml', 'latest-mac.yml', 'latest-linux.yml'];
+  const all = [...installers, ...updates, 'latest.json', 'latest.yml', 'latest-mac.yml', 'latest-linux.yml'];
+  return mac ? all : all.filter((name) => !isMac(name));
 }
 
 /** The release in `found`, the folder's files: its upload order, or the files it lacks. */
 export function releasePlan(
   found: readonly string[],
   version: string,
+  mac = true,
 ): { order: readonly string[]; missing: readonly string[] } {
-  const order = releaseFiles(version);
+  const order = releaseFiles(version, mac);
   const missing = order.filter((name) => name !== 'latest.json' && !found.includes(name));
   return { order, missing };
 }
 
-/** `latest.json`: the version, and each name that never moves with its installer. */
-export function latestOf(version: string): string {
-  const files = Object.fromEntries(Object.entries(LATEST_FILES).map(([name, file]) => [name, file(version)]));
+/** `latest.json`: the version, and each name that never moves with its installer, but those `kept` name. */
+export function latestOf(version: string, kept: Readonly<Record<string, string>> = {}): string {
+  const files = Object.fromEntries(
+    Object.entries(LATEST_FILES).map(([name, file]) => [name, kept[name] ?? file(version)]),
+  );
   return `${JSON.stringify({ version, files }, null, 2)}\n`;
 }
 
@@ -73,12 +82,22 @@ if (import.meta.main && process.argv[2] === 'merge') {
   const [base = '', extra = ''] = process.argv.slice(3);
   process.stdout.write(mergeFeeds(readFileSync(base, 'utf8'), readFileSync(extra, 'utf8')));
 } else if (import.meta.main) {
-  const [folder = '', version = ''] = process.argv.slice(2);
-  const { order, missing } = releasePlan(readdirSync(folder), version);
+  const [folder = '', version = '', mac] = process.argv.slice(2);
+  if (mac !== undefined && partsOf(mac) === null) {
+    console.error(`the Mac's published version reads ${mac || 'nothing'}: nothing is published`);
+    process.exit(1);
+  }
+  // The Mac's names that never move keep its published version's installers.
+  const kept = mac
+    ? Object.fromEntries(
+        Object.entries(LATEST_FILES).flatMap(([name, file]) => (isMac(name) ? [[name, file(mac)]] : [])),
+      )
+    : {};
+  const { order, missing } = releasePlan(readdirSync(folder), version, mac === undefined);
   if (missing.length > 0) {
     console.error(`the release lacks ${missing.join(', ')}: nothing is published`);
     process.exit(1);
   }
-  writeFileSync(path.join(folder, 'latest.json'), latestOf(version));
+  writeFileSync(path.join(folder, 'latest.json'), latestOf(version, kept));
   for (const name of order) console.log(name);
 }

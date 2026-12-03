@@ -51,7 +51,7 @@ test("on a phone the player's own blow buzzes as its hit is foreseen, with the h
     );
     assert.equal(feel.shownSeconds(1, 1 / 60), 0, 'the hit-stop holds the player from the next frame');
     // The room's word comes a round trip later, its hit felt already.
-    const word = buzzed(() => frame([foresight.felt(told(104), 1)]));
+    const word = buzzed(() => frame([foresight.felt(told(104), 1, { tick: 104n, spells: [] })]));
     assert.deepEqual(word, [], 'never again at the room word');
   }));
 
@@ -59,6 +59,15 @@ test("a hit the page did not foresee (another's view of it, a shot) still buzzes
   onPhone(() => {
     const foresight = new Foresight();
     const feel = new AttackFeel({} as CombatRules, 1 / 60);
-    const sent = buzzed(() => feel.frame([foresight.felt(told(104), 1)], BODY, 1, 1 / 60, new Set(), foresight.take()));
+    const sent = buzzed(() =>
+      feel.frame(
+        [foresight.felt(told(104), 1, { tick: 104n, spells: [] })],
+        BODY,
+        1,
+        1 / 60,
+        new Set(),
+        foresight.take(),
+      ),
+    );
     assert.deepEqual(sent, [BUZZ.landed]);
   }));

@@ -1,61 +1,35 @@
-// What of a dungeon its map draws: the cells the player has walked or seen. The feet are read five times a second onto
-// a metre's grid (the walked trail), a step between two reads walked through where it is short enough to be a walk;
-// from each metre newly walked, sight is cast across the floor all round, stopped by rock, by a solid standing over
-// the rise a body sees over, or by the floor rising more than that from one cell to the next. Sight goes down a flight
-// onto the storey under and across open air, never up a flight nor onto the storey over.
+// What of a dungeon its map draws: only where the player has walked this run. The feet are read five times a second
+// onto a metre's grid (the walked trail), a step between two reads walked through where it is short enough to be a
+// walk; a room is drawn whole once a foot is set in it, a corridor or a flight cell by cell as it is walked, a
+// flight's cell on both the storeys it joins.
 import type { DungeonLayout } from '../dungeonLayout.ts';
-import { cellIndex, floorAt, kindAt, storeyOfFeet, type Storeys } from './mapStoreys.ts';
+import { cellIndex, kindAt, storeyOfFeet, type Storeys } from './mapStoreys.ts';
 
 type Point = readonly [number, number, number];
 
-/** How the trail is read and sight cast: the trail's metre, how often the feet are read (s), the longest step between
- *  two reads that is walked (m), how far sight reaches (m), along how many lines, a sample every `sightStep` (m), and
- *  the rise sight passes over (m). */
-export const REVEAL = { trailM: 1, everyS: 0.2, fillM: 3, sightM: 20, rays: 144, sightStep: 0.5, rise: 1.2 } as const;
+/** How the trail is read: the trail's metre, how often the feet are read (s), and the longest step between two reads
+ *  that is walked (m). */
+export const REVEAL = { trailM: 1, everyS: 0.2, fillM: 3 } as const;
 
-/** A solid as sight meets it: its footprint and the heights it stands between (m). */
-type Solid = { minX: number; minY: number; maxX: number; maxY: number; bottom: number; top: number };
-
-/** A layout's solids, each box's footprint, bottom and top; and the hidden vault's walls, so the map shows its room
- *  only once the player walks into it. Sight is sampled a step apart, so a wall is taken as thick as a step and as
- *  wide as its doorway's whole side, jambs and all, which no line slips past. */
-function solidsOf(layout: DungeonLayout): Solid[] {
-  const solids = layout.boxes.map(([minX, minY, maxX, maxY, bottom, top]) => ({ minX, minY, maxX, maxY, bottom, top }));
-  for (const [kind, [minX, minY, maxX, maxY, bottom, top]] of layout.breakables ?? []) {
-    if (kind !== 0) continue;
-    const jambs = layout.cell / 2 - layout.doorway.half;
-    const alongX = maxX - minX >= maxY - minY;
-    const thick = (low: number, high: number) => Math.max(0, REVEAL.sightStep - (high - low)) / 2;
-    const [growX, growY] = alongX ? [jambs, thick(minY, maxY)] : [thick(minX, maxX), jambs];
-    solids.push({ minX: minX - growX, minY: minY - growY, maxX: maxX + growX, maxY: maxY + growY, bottom, top });
-  }
-  return solids;
-}
-
-/** The walked and seen cells of one dungeon, storey-major, and the trail they were found from. */
+/** The walked cells of one dungeon, storey-major, and the trail they were found from. */
 export class Reveal {
-  /** Each cell walked or seen, by its storey-major index. */
-  readonly cells: Set<number>;
+  /** Each cell walked, or of a room walked into, by its storey-major index. */
+  readonly cells = new Set<number>();
   /** Each metre walked, as `east,south,height` (the height to the half metre). */
   readonly walked = new Set<string>();
   private readonly layout: DungeonLayout;
   private readonly storeys: Storeys;
-  /** The solids each cell of the plane holds some of, for sight to meet. */
-  private readonly solids = new Map<number, Solid[]>();
+  /** Each room's cells, by its number, as storey-major indices. */
+  private readonly rooms = new Map<number, number[]>();
   private last: Point | null = null;
   private since = 0;
 
-  constructor(layout: DungeonLayout, storeys: Storeys, kept: readonly number[] = []) {
+  constructor(layout: DungeonLayout, storeys: Storeys) {
     this.layout = layout;
     this.storeys = storeys;
-    this.cells = new Set(kept);
-    const cell = layout.cell;
-    for (const solid of solidsOf(layout))
-      for (let row = Math.floor(solid.minY / cell); row * cell < solid.maxY; row++)
-        for (let column = Math.floor(solid.minX / cell); column * cell < solid.maxX; column++) {
-          const plane = row * layout.columns + column;
-          this.solids.set(plane, [...(this.solids.get(plane) ?? []), solid]);
-        }
+    layout.cells.forEach((code, index) => {
+      if (code >= 0) this.rooms.set(code, [...(this.rooms.get(code) ?? []), index]);
+    });
   }
 
   /** `seconds` on, the feet at `feet`: read them when it is time, and answer whether anything new is drawn. */
@@ -76,77 +50,38 @@ export class Reveal {
           last[1] + (feet[1] - last[1]) * share,
           last[2] + (feet[2] - last[2]) * share,
         ];
-        found = this.walk(between) || found;
+        found = this.walk(between, false) || found;
       }
     }
     return this.walk(feet) || found;
   }
 
-  /** Marks the metre under `feet` walked; a metre new to the trail marks its cell and casts sight from it. */
-  private walk(feet: Point): boolean {
+  /** Marks the metre under `feet` walked; a metre new to the trail draws its cell, or the whole room it is in. A room
+   *  is drawn only where the feet were `read`, never from a point between two reads: a step cut across a corner never
+   *  draws the room past it (a hidden vault's above all). */
+  private walk(feet: Point, read = true): boolean {
     const key = `${Math.floor(feet[0] / REVEAL.trailM)},${Math.floor(feet[1] / REVEAL.trailM)},${Math.round(feet[2] * 2) / 2}`;
     if (this.walked.has(key)) return false;
-    this.walked.add(key);
     const size = this.cells.size;
-    const storey = storeyOfFeet(this.layout, this.storeys, feet);
-    const [column, row] = [Math.floor(feet[0] / this.layout.cell), Math.floor(feet[1] / this.layout.cell)];
-    if (kindAt(this.layout, this.storeys, storey, column, row) !== 'rock') this.see(storey, column, row);
-    for (let ray = 0; ray < REVEAL.rays; ray++) this.cast(feet, storey, (ray / REVEAL.rays) * Math.PI * 2);
+    const { layout, storeys } = this;
+    const storey = storeyOfFeet(layout, storeys, feet);
+    const [column, row] = [Math.floor(feet[0] / layout.cell), Math.floor(feet[1] / layout.cell)];
+    const room = this.rooms.get(layout.cells[cellIndex(layout, storey, column, row)] ?? -1);
+    if (room && !read) return false;
+    this.walked.add(key);
+    if (kindAt(layout, storeys, storey, column, row) === 'rock') return false;
+    for (const index of room ?? [cellIndex(layout, storey, column, row)]) this.see(index);
     return this.cells.size > size;
   }
 
-  /** Marks a cell of `storey` seen; a flight's cell on both the storeys it joins. */
-  private see(storey: number, column: number, row: number): void {
-    const plane = row * this.layout.columns + column;
-    this.cells.add(cellIndex(this.layout, storey, column, row));
-    if (kindAt(this.layout, this.storeys, storey, column, row) !== 'stair') return;
-    const flight = this.storeys.stairs.find((stair) => stair.cells.includes(plane));
-    if (flight)
-      for (const each of [flight.upper, flight.upper + 1]) this.cells.add(cellIndex(this.layout, each, column, row));
-  }
-
-  /** Casts one line of sight from `feet` on `storey` along `bearing` (radians from east toward south). */
-  private cast(feet: Point, startStorey: number, bearing: number): void {
+  /** Draws a cell by its storey-major index; a flight's cell on both the storeys it joins. */
+  private see(index: number): void {
     const { layout, storeys } = this;
-    const [east, south] = [Math.cos(bearing), Math.sin(bearing)];
-    let [lastColumn, lastRow] = [Math.floor(feet[0] / layout.cell), Math.floor(feet[1] / layout.cell)];
-    // Cast from the floor under the feet: a flight's where they stand on one.
-    const under = floorAt(layout, storeys, startStorey, lastColumn, lastRow);
-    let [storey, floor] = [startStorey, under ?? storeys.floors[startStorey] ?? 0];
-    for (let reach = REVEAL.sightStep; reach <= REVEAL.sightM; reach += REVEAL.sightStep) {
-      const [x, y] = [feet[0] + east * reach, feet[1] + south * reach];
-      const [column, row] = [Math.floor(x / layout.cell), Math.floor(y / layout.cell)];
-      if (this.blocked(x, y, row * layout.columns + column, floor)) return;
-      if (column === lastColumn && row === lastRow) continue;
-      // A step across a corner passes between the two cells beside it: rock in either stops the sight.
-      const corner =
-        column !== lastColumn &&
-        row !== lastRow &&
-        (kindAt(layout, storeys, storey, column, lastRow) === 'rock' ||
-          kindAt(layout, storeys, storey, lastColumn, row) === 'rock');
-      [lastColumn, lastRow] = [column, row];
-      const kind = kindAt(layout, storeys, storey, column, row);
-      if (corner || kind === 'rock') return;
-      const here = floorAt(layout, storeys, storey, column, row);
-      if (here !== null && here > floor + REVEAL.rise) return;
-      this.see(storey, column, row);
-      if (here !== null) floor = here;
-      // Past a flight's middle the storey under is the one walked on.
-      if (kind === 'stair' && floor < (storeys.floors[storey] ?? 0) - storeys.storeyM / 2) storey += 1;
-    }
-  }
-
-  /** Whether a solid in plane cell `plane` stands at (`x`, `y`) over the rise sight passes over, from `floor`. */
-  private blocked(x: number, y: number, plane: number, floor: number): boolean {
-    const eye = floor + REVEAL.rise;
-    return (this.solids.get(plane) ?? []).some(
-      (solid) =>
-        x >= solid.minX &&
-        x < solid.maxX &&
-        y >= solid.minY &&
-        y < solid.maxY &&
-        solid.bottom <= eye &&
-        solid.top > eye,
-    );
+    this.cells.add(index);
+    const plane = index % storeys.plane;
+    const storey = (index - plane) / storeys.plane;
+    if (kindAt(layout, storeys, storey, plane % layout.columns, Math.floor(plane / layout.columns)) !== 'stair') return;
+    const flight = storeys.stairs.find((stair) => stair.cells.includes(plane));
+    if (flight) for (const each of [flight.upper, flight.upper + 1]) this.cells.add(each * storeys.plane + plane);
   }
 }

@@ -1,7 +1,8 @@
-// The sight while the guns are laid, DFO's, drawn by the interface: a crosshair at the view's middle,
-// where the look lays, and under it the aim line: the side and its shot, the range the guns are laid to (and whether
-// that is their longest), on target in red, or why the side will not fire yet, dimmed.
-import type { FightLay, FightVessel, ShotName } from '../rules/fightRules.ts';
+// The sight in a sea fight, DFO's, drawn by the interface: a crosshair at the view's middle wherever the fight is
+// seen, where the look lays, and under it while the guns are laid the aim line: the battery and its shot, the range
+// it is laid to (and whether that is its longest), or the fire barrel rolled; on target in red, or why the battery
+// will not fire yet, dimmed.
+import { type FightLay, type FightVessel, type ShotName, SIDE_NAMES, type SideName } from '../rules/fightRules.ts';
 import { TONES } from '../plus/tones.ts';
 import type { Node, Text } from '../ui/node.ts';
 
@@ -14,6 +15,12 @@ export interface Sight {
   readonly dim: boolean;
 }
 
+const SIDE_WORDS: Readonly<Record<SideName, string>> = {
+  bow: 'Bow',
+  port: 'Port',
+  starboard: 'Starboard',
+  stern: 'Stern',
+};
 const SHOT_LINE: Readonly<Record<ShotName, string>> = {
   round: 'round shot',
   grape: 'grapeshot',
@@ -21,9 +28,34 @@ const SHOT_LINE: Readonly<Record<ShotName, string>> = {
   heated: 'heated shot',
 };
 
-/** The aim line of a lay from the player's Sloop; none while nothing is laid. */
+/** Why a battery will not fire yet, as DFO tells it, or 'ready': the ship crippled, braced, its fire barrels gone, or
+ *  the battery still loading. */
+function batteryState(player: FightVessel, side: SideName): 'silent' | 'braced' | 'empty' | 'reloading' | 'ready' {
+  const left = player.guns.left[SIDE_NAMES.indexOf(side)] ?? 0;
+  const empty = side === 'stern' && player.guns.barrels <= 0;
+  if (player.state !== 'afloat') return 'silent';
+  if (player.guns.braced) return 'braced';
+  if (empty) return 'empty';
+  return left > 0 ? 'reloading' : 'ready';
+}
+
+/** The aim line of a lay from the player's ship; none while nothing is laid. */
 export function aimLineOf(lay: FightLay | null, player: FightVessel): Sight | null {
   if (!lay) return null;
+  const left = player.guns.left[SIDE_NAMES.indexOf(lay.side)] ?? 0;
+  const state = batteryState(player, lay.side);
+  const tail = {
+    silent: ' - guns silent',
+    braced: ' - braced',
+    empty: ' - no barrels',
+    reloading: ` - reloading ${left.toFixed(1)}\u00a0s`,
+    ready: lay.on_target ? ' - on target' : '',
+  }[state];
+  const hot = lay.on_target && state === 'ready';
+  const side = SIDE_WORDS[lay.side];
+  // A barrel is rolled, not laid on a ship: its line never burns red.
+  if (lay.side === 'stern')
+    return { words: `${side} - roll a fire barrel`, range: '', tail, hot: false, dim: state !== 'ready' };
   const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / (values.length || 1);
   const [x, y, east, south] = [0, 1, 3, 4].map((field) => mean(lay.launches.map((launch) => launch[field] ?? 0)));
   const way = Math.hypot(east ?? 0, south ?? 0) || 1;
@@ -34,20 +66,11 @@ export function aimLineOf(lay: FightLay | null, player: FightVessel): Sight | nu
       )
     : lay.reach;
   const [range, longest] = [Math.round(out), Math.round(lay.reach)];
-  const left = player.guns.left[lay.side === 'port' ? 0 : 1] ?? 0;
-  const state = player.state !== 'afloat' ? 'silent' : player.guns.braced ? 'braced' : left > 0 ? 'reloading' : 'ready';
-  const tail = {
-    silent: ' - guns silent',
-    braced: ' - braced',
-    reloading: ` - reloading ${left.toFixed(1)}\u00a0s`,
-    ready: lay.on_target ? ' - on target' : '',
-  }[state];
-  const side = lay.side === 'port' ? 'Port' : 'Starboard';
   return {
-    words: `${side} broadside, ${SHOT_LINE[player.guns.load]} - `,
+    words: `${side} ${lay.side === 'bow' ? 'chasers' : 'broadside'}, ${SHOT_LINE[player.guns.load]} - `,
     range: `${range} m${range >= longest - 1 ? ' (longest)' : ''}`,
     tail,
-    hot: lay.on_target && state === 'ready',
+    hot,
     dim: state !== 'ready',
   };
 }
@@ -60,37 +83,33 @@ const AIM_INKS = {
   hot: { words: '#ffb4a6', range: '#ff8a76' },
   dim: { words: '#a39a86', range: '#8f8670' },
 } as const;
-/** The crosshair's side, CSS pixels, with room round it for its dark edge. */
-const CROSS = 22;
-const CROSS_ROOM = 26;
+/** DFO's crosshair: a plus whose arms reach this far from its middle, this thick, CSS pixels, in this colour. */
+export const CROSS = { armPx: 4, thickPx: 1, colour: 'rgba(219,209,173,0.85)' } as const;
 
-/** The sight's crosshair: a dot and two fine hairs 22 px long, under a soft dark edge a pixel deep. */
+/** The crosshair, two bars crossing at the middle of a square `width` device pixels a side. */
 function drawCross(context: OffscreenCanvasRenderingContext2D, width: number): void {
-  const unit = width / CROSS_ROOM;
-  const middle = (CROSS_ROOM / 2) * unit;
-  context.shadowColor = '#000000';
-  context.shadowBlur = unit;
-  context.fillStyle = 'rgba(242,242,242,0.75)';
-  context.fillRect(middle - 0.5 * unit, middle - (CROSS / 2) * unit, unit, CROSS * unit);
-  context.fillRect(middle - (CROSS / 2) * unit, middle - 0.5 * unit, CROSS * unit, unit);
-  context.fillStyle = '#f2f2f2';
-  context.fillRect(middle - unit, middle - unit, 2 * unit, 2 * unit);
+  const unit = width / (2 * CROSS.armPx);
+  const [middle, thick] = [CROSS.armPx * unit, CROSS.thickPx * unit];
+  context.fillStyle = CROSS.colour;
+  context.fillRect(0, middle - thick / 2, width, thick);
+  context.fillRect(middle - thick / 2, 0, thick, width);
 }
 
-/** The sight on the display, drawn by the interface: shown while aiming, its line while a lay is held. */
+/** The sight on the display, drawn by the interface: its crosshair while the fight is seen, its line while the guns
+ *  are laid. */
 export class SeaSight {
-  private aiming = false;
+  private cross = false;
   private sight: Sight | null = null;
 
-  /** Shows the crosshair while `aiming`, with `sight`'s line under it; hides both otherwise. */
-  show(aiming: boolean, sight: Sight | null): void {
-    [this.aiming, this.sight] = [aiming, sight];
+  /** Shows the crosshair while `cross`, with `sight`'s line under it where there is one; hides both otherwise. */
+  show(cross: boolean, sight: Sight | null): void {
+    [this.cross, this.sight] = [cross, sight];
   }
 
-  /** The crosshair at the view's middle and the aim line under it, letting the pointer through; none while not
-   *  aiming. */
+  /** The crosshair at the view's middle and the aim line under it, letting the pointer through; none while the fight
+   *  is not seen. */
   node(): Node | null {
-    if (!this.aiming) return null;
+    if (!this.cross) return null;
     const sight = this.sight;
     const inks = sight?.hot ? AIM_INKS.hot : sight?.dim ? AIM_INKS.dim : AIM_INKS.plain;
     const line = (shade?: string): Text => ({
@@ -111,8 +130,8 @@ export class SeaSight {
       through: true,
       children: [
         {
-          width: CROSS_ROOM,
-          height: CROSS_ROOM,
+          width: 2 * CROSS.armPx,
+          height: 2 * CROSS.armPx,
           float: { to: 'screen', at: [0.5, 0.5], anchor: [0.5, 0.5], z: 1 },
           picture: { key: 'sea sight', source: { draw: drawCross } },
         },

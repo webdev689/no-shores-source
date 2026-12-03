@@ -2,7 +2,7 @@
 //! instances of its side (the mission, dungeon and boss nodes of its region nearest it) and to every other patrol
 //! area of its island, each instance entered from that patrol area. Their sculpts carve the land, the buildings'
 //! seats become pads and the paths roads, so every later reading of the ground (a node's window, the browser's land,
-//! nature keeping off the paths) stands on them; then what is laid on the land (a block's streets, the paths) takes
+//! nature keeping off the paths) stands on them; then what is laid on the land (a village's streets, the paths) takes
 //! its heights from the ground as it now lies.
 
 use crate::book::Book;
@@ -254,11 +254,10 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
         for path in &mut layout.paths {
             path.heights = path.points.iter().map(|&[x, y]| ground.height_at(x, y)).collect();
         }
-        for tile in &mut layout.seating.tiles {
-            let half = crate::seat::TILE_M / 2.0;
-            let [x, y] = tile.at;
-            tile.corners = [[x - half, y - half], [x + half, y - half], [x + half, y + half], [x - half, y + half]]
-                .map(|[corner_x, corner_y]| ground.height_at(corner_x, corner_y));
+        for way in &mut layout.seating.ways {
+            for point in &mut way.points {
+                point[2] = ground.height_at(point[0], point[1]);
+            }
         }
         layout.boxes = boxes_of(layout, book);
         layout.boxes.extend(crate::grounds::store_boxes(&layout.sites, &|x, y| ground.height_at(x, y)));
@@ -341,7 +340,7 @@ mod tests {
             yaw: 0.0,
             building: false,
             footprint: [0.0; 4],
-            purpose: 0,
+            kind: String::new(),
             open: false,
             grounded,
         };

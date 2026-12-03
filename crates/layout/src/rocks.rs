@@ -197,16 +197,38 @@ fn round_footprint(outcrop: &Outcrop, share: f64) -> ([f64; 2], [f64; 2]) {
 /// Boulders fallen at each outcrop's foot (the sculpt's), on the floor where its face meets it, all round its
 /// footprint (a whaleback's ends too), as many as its footprint is long round; none on a path.
 pub fn clad(kit: &mut Kit, outcrops: &[Outcrop], paths: &[Path], carved: &Sculpts) {
+    use std::f64::consts::{PI, TAU};
     for outcrop in outcrops {
         let ([first, last], _) = outcrop.footprint();
-        let round = 1.0 + 2.0 * distance(first, last) / (std::f64::consts::TAU * outcrop.radius);
-        for _ in 0..((3.0 + kit.draw() * 3.0) * round) as u32 {
-            let (from, outward) = round_footprint(outcrop, kit.draw());
-            let Some(foot) = foot_of(kit, carved, from, outward, outcrop.radius) else { continue };
-            if near_path(paths, foot, PATH_CLEAR_M) {
-                continue;
+        let length = distance(first, last);
+        let round = 1.0 + 2.0 * length / (TAU * outcrop.radius);
+        let fallen = kit.into.solids.len();
+        let fall = |kit: &mut Kit, share: f64| {
+            let (from, outward) = round_footprint(outcrop, share);
+            let Some(foot) = foot_of(kit, carved, from, outward, outcrop.radius) else { return };
+            if !near_path(paths, foot, PATH_CLEAR_M) {
+                heap(kit, carved, foot, outward);
             }
-            heap(kit, carved, foot, outward);
+        };
+        for _ in 0..((3.0 + kit.draw() * 3.0) * round) as u32 {
+            let share = kit.draw();
+            fall(kit, share);
+        }
+        // A whaleback none fell past an end of is clad at its tips, the last's then the first's, where no path runs.
+        let past_an_end = |kit: &Kit| {
+            kit.into.solids[fallen..].iter().any(|solid| {
+                let along = ((solid.at[0] - first[0]) * (last[0] - first[0])
+                    + (solid.at[1] - first[1]) * (last[1] - first[1]))
+                    / length;
+                !(0.0..=length).contains(&along)
+            })
+        };
+        let whole = 2.0 * length + TAU * outcrop.radius;
+        for tip in [PI / 2.0, 3.0 * PI / 2.0] {
+            if length <= 0.0 || past_an_end(kit) {
+                break;
+            }
+            fall(kit, (2.0 * length + tip * outcrop.radius) / whole);
         }
     }
 }

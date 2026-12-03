@@ -8,7 +8,6 @@ code:
   - client/src/game/dungeonMap/mapReveal.ts#Reveal
   - client/src/game/dungeonMap/mapStoreys.ts#readStoreys
   - client/src/game/dungeonMap/mapStoreys.ts#kindAt
-  - client/src/game/dungeonMap/mapKept.ts#writeKept
   - client/src/game/dungeonMap/mapInk.ts#MapInk
   - client/src/game/dungeonMap/mapInk.ts#mapFloats
   - client/src/game/dungeonMap/mapShaders.ts#MAP_FACES_SHADER
@@ -23,7 +22,7 @@ DFO's ink map of a dungeon, rebuilt for No Shores ([[Pick - Dungeon Map]], the c
 [[Dungeons as Claude Builds Them]]): the dungeon drawn in ink on the [[Held Map]]'s parchment, raised in the player's
 hands ([[The Dungeon's Map Is Held in the Hands, as the Land's Is]]), turned and tilted, cut above the storey
 looked at, storey by storey or all at once, with the player, the way in, the portal, the stairs and the company on it.
-Only what the player has walked or seen is drawn, never the whole dungeon.
+Only where the player has walked this run is drawn, never the whole dungeon.
 
 ## How it works
 
@@ -57,30 +56,24 @@ Only what the player has walked or seen is drawn, never the whole dungeon.
   where the old one lay; Home goes back to the player's storey, centred on them. L shows every storey, each cut over its
   own floor, its flights never cut, and each storey but the one looked at inked at 0.3. The words over the paper say
   "Storey 2 of 3, you are on 1" where a dungeon has more than one.
-- **The reveal** (`mapReveal.ts`, DFO's own law over our 3.2 m cells). The feet are read five times a second, opened
-  or not, onto a metre's grid, the walked trail; a step between two reads up to 3 m is walked through, a longer one is
-  a carry. From each metre newly walked, 144 lines of sight run across the floor up to 20 m, a sample every 0.5 m,
-  each cast from the floor under the feet (a flight's where they stand on one) and stopped by rock, by a step across a
-  corner where either cell beside it is rock, by a solid that stands over 1.2 m above the floor it was cast from (a
-  hidden vault's wall among them, taken as thick as sight's step and as wide as its doorway's side, so its room is
-  drawn only once walked into), or by
-  the floor rising more than 1.2 m from one cell to the next. Sight goes down a flight onto the storey under (past the
-  flight's middle) and across open air, never up a flight nor onto the storey over. A cell is drawn once walked or seen;
-  a flight's cell on both its storeys.
-- **Kept** (`mapKept.ts`). Each dungeon's view and its revealed cells are kept in the browser's storage under
-  `noShores.dungeonMaps`, by the dungeon's ask (the same dungeon at any tier shares one), for the last 30 dungeons in
-  at most 150,000 letters, the oldest written going first, and the oldest let go while the storage is too full to take
-  the newest: on shutting the map, on leaving the dungeon, and within 3 s of new cells. The cells are kept as a bit
-  each, so a great dungeon's are a few thousand letters, with the layout's print (its columns, rows and storeys and a
-  sum of its cells): a map kept for another layout of the dungeon is dropped, and the map starts afresh.
+- **The reveal** (`mapReveal.ts`, the owner's
+  [[A Run's Dungeon Map Starts Blank, Shows Only Where You Walked, and Your Mark Casts a Light]]). Only where the player
+  has set foot this run is drawn. The feet are read five times a second, opened or not, onto a metre's grid, the walked
+  trail; a step between two reads up to 3 m is walked through, a longer one is a carry. A room is drawn whole once a
+  read of the feet stands in it, a corridor or a flight cell by cell as it is walked, a flight's cell on both its
+  storeys; nothing is drawn from being seen. A point walked through between two reads draws a corridor's cell but never
+  a room, so a step cut across a corner never draws a hidden vault.
+- **A run's map.** Each run's map starts blank: it is let go as the player comes out of the dungeon
+  (`DungeonDrawers.forget`), and kept while they stay in it or join the same run again. Nothing is kept in the
+  browser; the maps an earlier game kept there (`noShores.dungeonMaps`) are let go.
 - **The ink** (`mapShaders.ts`, `mapInk.ts`). The map draws the dungeon's own mesh, the very buffers the dungeon's
   view holds (`DungeonView.mesh`), with two pipelines of its own on the game's device, into targets of its own the
   size of the parchment's map, then inked onto the parchment there, after the held map's own ink and before its
-  gauntlets, cut to the screen while it rises. Each cell's word (walked or seen, a flight's, a landmark's) goes to the
+  gauntlets, cut to the screen while it rises. Each cell's word (walked, a flight's, a landmark's) goes to the
   device only when the reveal has grown. The first pass draws each face whose normal looks toward the eye, so a room's
   near wall is never drawn and the room lies open from any side; only where its cell (read a little into the room it
   faces, on the storey its height lies in, or the storey over where a landmark's cell there lies up to 3 m over it, so a
-  pit or a shaft sunk under its floor is its own storey's) is walked or seen, and only under the cut, 2.6 m over the
+  pit or a shaft sunk under its floor is its own storey's) is walked, and only under the cut, 2.6 m over the
   floor looked at. A face keeps its full ink down to 2 m under the cut and fades to 0.3 over the next 8 m. It writes a
   face's facing and shade into one target and its strength, its pencil and its depth into a second: floors (facing up
   more than cos 70) a graphite (74, 74, 80) wash with 1 m flagstones in running bond (joints 0.24, doubled where a stone
@@ -90,15 +83,20 @@ Only what the player has walked or seen is drawn, never the whole dungeon.
   neighbouring facings' dot is under 0.8, and where the depth bends by over 0.3 m across a pixel, the pen trembling by
   noise (0.6 to 2.2 px) and the line max(1, round(min(2.5, 0.6 + 0.1 x scale))) px, ink alone: the ink and the wash are
   laid over the held map's parchment, which shows wherever neither covers it.
-- **The marks** (`mapPaper.ts`), laid by the interface over the ink: the player's caret, red, turned with the map;
-  the company's carets, blue, each named under the pointer; the way in's staff, pulsing, once seen; the return portal
-  once seen; each flight's steps, on the storey looked at, near its head from over and near its foot from under,
-  named "Stairs down to storey 2" or "Stairs up to storey 1" under the pointer. A mark
-  on another storey than the one looked at is drawn faint. Only the mark nearest the pointer, within 14 px, is named.
-  The compass (radius 24 px, at the paper's upper right) is inked by the second pass, its ring squashed with the
-  tilt, its needle from the middle to a dot at the north, an N past
-  it. The dungeon's name stands at the top left, the storey line and the chests counted
-  under it. No key's tip is written on the paper.
+- **The marks** (`mapPaper.ts`), laid by the interface over the ink: the player's arrow, red, 30 px in a pale halo,
+  pointing the way they look and turned with the map, and a pale light on the floor ahead of it
+  ([[A Run's Dungeon Map Starts Blank, Shows Only Where You Walked, and Your Mark Casts a Light]]): up to 9 m, never
+  under 56 or over 120 paper px, 34° each side softening out by 42°, at most 0.8 strong, fading out past 0.3 of its
+  reach, laid down with the tilt, inked by the second pass under the compass, at 0.4 on another storey; the company's
+  carets, blue, each named under the pointer; the way in's staff, pulsing, once its cell is drawn; the return portal
+  likewise; each flight's steps, on the storey looked at, near its head from over and near its foot from under, named
+  "Stairs down to storey 2" or "Stairs up to storey 1" under the pointer. A mark on another storey than the one looked
+  at is drawn faint. Only the mark nearest the pointer, within 14 px, is named. The compass (radius 24 px, at the
+  paper's upper right) is inked by the second pass, its ring squashed with the tilt, its needle from the middle to a dot
+  at the north, an N past it. The dungeon's name stands at the top left, the storey line and the chests counted under
+  it. No key's tip is written on the paper. The map lies on the paper in CSS pixels and the interface in its own, so
+  each mark and word is laid at its CSS place times the interface's pixels to a CSS pixel, and stands where the ink does
+  at any screen scale or interface size.
 - **The chests counted.** The line under the storey's ("Chests 2 of 5") is the place line's own count
   (`chestsCounted`, [[Dungeons]] "Its chests and containers"): the chests the player has opened of all the dungeon
   stands.

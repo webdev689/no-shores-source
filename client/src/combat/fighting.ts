@@ -1,13 +1,5 @@
-import type {
-  FoeAsk,
-  FightEvent,
-  FlyingShot,
-  InputParts,
-  Look,
-  SeenFoe,
-  SeenPlayer,
-  Standing,
-} from '../network/messages.ts';
+export type { FightButtons, KeptFoe } from './fightParts.ts';
+import type { FoeAsk, FightEvent, FlyingShot, InputParts, Look, SeenPlayer, Standing } from '../network/messages.ts';
 import type { ArtState, CastAsk } from '../network/artMessages.ts';
 import type { GearAsk } from '../network/gearMessages.ts';
 import { inputBytes } from '../network/messages.ts';
@@ -17,115 +9,38 @@ import type { PublicEvent } from '../network/publicMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
-import { type FighterView, fighterView, glanceFrom, glanceView, intentOf, trimmed } from '../rules/fighters.ts';
+import {
+  type Action,
+  type FighterView,
+  fighterView,
+  glanceFrom,
+  glanceView,
+  intentOf,
+  trimmed,
+} from '../rules/fighters.ts';
+import { TAKES_HOLD, crackDamage, crackLands, heldBy } from './animaHold.ts';
+import { crackFoes } from './crackReach.ts';
+import { OwnAnima } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
+import { animaOf } from './animaMoment.ts';
 import { type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
-import { SpellEffects } from './spellEffects.ts';
-
-/** Where an arms code keeps the ranged weapon's number. A swing begun moves the swings so far on (`BLOWS_AT`); the
- *  action's kind is 0 at rest, 1 swinging, 12 for the dead, a swing's stroke the first of its numbers. */
-const RANGED_SHIFT = 8;
-const IDLE = 0;
-const ATTACK = 1;
-/** A ranged weapon raised to aim (a bow's draw), as the combat crate numbers the action. */
-const DRAW = 10;
-/** The most bytes of dress the room takes (room's DRESS_LIMIT); a longer one is refused as no input at all. */
-const DRESS_LIMIT = 4096;
-/** The most shots and events kept for the next frame to show. */
-const QUEUED_MOST = 256;
-const STROKES = [1, 2, 3, 4, 5, 6] as const;
-/** The player's strokes in the order their swings chain, each drawn differently: the side cut,
- *  the overhead and the thrust (the combat crate's left, down and up). */
-export const CHAIN = [3, 1, 6] as const;
-/** Ticks without a swing (a second, at the room's 60 a second) after which the chain starts over at its first. */
-const CHAIN_RESTS = 60;
-
-/** The stroke a swing takes in the chain after `last` (from the chain's first with none): the next that reaches the
- *  soft lock's target (`reaching`), passing over those that do not; else the first that reaches. */
-export function chained(last: number | null, reaching: readonly number[]): number {
-  const from = CHAIN.findIndex((stroke) => stroke === last);
-  for (let step = 1; step <= CHAIN.length; step++) {
-    const stroke = CHAIN[(from + step) % CHAIN.length] ?? CHAIN[0];
-    if (reaching.includes(stroke)) return stroke;
-  }
-  return reaching[0] ?? CHAIN[0];
-}
-
-/** The strokes, 1 to 6, whose reach (`reach`, feet to a body's middle) takes in a target `apart` metres away; all six
- *  with no target, or when none reaches it. */
-export function strokesReaching(apart: number | null, reach: (stroke: number) => number): number[] {
-  const reaching = apart === null ? [] : STROKES.filter((stroke) => reach(stroke) >= apart);
-  return reaching.length > 0 ? reaching : [...STROKES];
-}
-
-/** A foe as the page keeps it: as the room sent it (its role, type, rank, faction, phase and alert), the room's glance
- *  at it now and at the snapshot before, and the room ticks between the two. */
-export interface KeptFoe extends Omit<SeenFoe, 'glance'> {
-  readonly view: FighterView;
-  readonly before: FighterView | null;
-  readonly ticks: number;
-}
-
-/** The fight's buttons for the ticks of a frame: a swing held (and the stroke the next one takes, 1 to 6), a shot's
- *  trigger held, the guard held, a dodge pressed, a drink pressed, the look's pitch, a ranged weapon held up to aim and
- *  the point an aimed shot is laid on (the crosshair's; along the look if none), and whether the swing, the trigger or
- *  the guard was pressed since the last frame (even let go again). */
-export interface FightButtons {
-  readonly swing: boolean;
-  readonly shoot: boolean;
-  readonly guard: boolean;
-  readonly dodge: boolean;
-  readonly heal?: boolean;
-  readonly pitch: number;
-  readonly aim?: boolean;
-  readonly mark?: readonly [number, number, number] | null;
-  readonly swingPressed?: boolean;
-  readonly shootPressed?: boolean;
-  readonly guardPressed?: boolean;
-}
-
-const NO_BUTTONS: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
-
-/**
- * A button whose every press reaches the rules, which see a press as the button coming in: a press is in the next
- * tick's intent even if it was let go before that tick, and one made while the button was already in (the other
- * binding held) lets it out for a tick first.
- */
-class Latch {
-  private queued = false;
-  private was = false;
-
-  press(): void {
-    this.queued = true;
-  }
-
-  /** Whether the button is in this tick's intent, `held` the button now. */
-  tick(held: boolean): boolean {
-    let now = held;
-    if (this.queued) {
-      now = !this.was;
-      this.queued = !now;
-    }
-    this.was = now;
-    return now;
-  }
-}
-
-/** One input kept until the room takes it: its intent and the fighters it was predicted among, so a replay takes the
- *  same steps the room does, and the shot its tick let go as last predicted. */
-interface Asked {
-  readonly intent: Float64Array;
-  readonly view: readonly Glanced[];
-  readonly arms: number;
-  /** The room's tick it is expected to be stepped at: a Breach's run stands that tick's blocks under it. */
-  readonly tick: number;
-  fired: Fired | null;
-  /** Whether its tick's blow was foreseen to hit, so a replay foresees it no more. */
-  foresaw: boolean;
-}
+import {
+  ATTACK,
+  type Asked,
+  DRAW,
+  DRESS_LIMIT,
+  type FightButtons,
+  IDLE,
+  type KeptFoe,
+  NO_BUTTONS,
+  QUEUED_MOST,
+  RANGED_SHIFT,
+} from './fightParts.ts';
+import { type KeptSpell, SpellEffects } from './spellEffects.ts';
+import { CHAIN, CHAIN_RESTS, Latch, STROKES, chained, strokesReaching } from './fightChain.ts';
 
 /**
  * The page's side of a fight in a room, wherever the room runs: each tick's intent sent with what the player looks
@@ -139,6 +54,8 @@ export class Fighting {
   /** The link's welcomes the page has followed: one more means the player joined the room again. */
   private joined: number;
   private fighter: Float64Array | null = null;
+  /** The predicted fighter last read, and its reading. */
+  private ownRead: { readonly fighter: Float64Array; readonly view: FighterView } | null = null;
   /** The last inputs sent, which go again with the next on a link that may lose one (`RoomLink.resend`). */
   private sentLately: { readonly sequence: number; readonly parts: InputParts }[] = [];
   /** The trim last laid on the fighter from the room's word on the player's gear. */
@@ -148,6 +65,10 @@ export class Fighting {
    *  player bears the Lodestone, which the room makes bare handed. */
   private ahead = 0;
   private breachSeals: number | null = null;
+  /** Whether a Breach's fight is on, as the room last sent it. */
+  get inBreach(): boolean {
+    return this.breachSeals !== null;
+  }
   private bearing = false;
   /** A boss's ring as the room's last snapshot had it standing (its middle and radius), or none. */
   bossRing: readonly [number, number, number] | null = null;
@@ -164,6 +85,7 @@ export class Fighting {
   private readonly gearQueued: GearAsk[] = [];
   /** A cast waiting for the next tick's input, and the room's word on the Arts with the room tick it came by. */
   private castQueued: CastAsk | null = null;
+  private castGrounds = false;
   private artsTaken: ArtState | null = null;
   private artsAt = 0;
   private sentDress = '';
@@ -217,6 +139,9 @@ export class Fighting {
   aimRing: AimRing | null = null;
   /** The last spell the player cast, with the room tick it was asked at: its look begins as it is asked. */
   castSent: { readonly spell: number; readonly tick: number } | null = null;
+  /** A sent Anima that takes the hands, from the tick it holds them until the room's word on its release input shows
+   *  whether it did; `released` once the page has seen its fighter able to take it at the release. */
+  private anima = new OwnAnima();
   private shotsReceived: FlyingShot[] = [];
 
   constructor(rules: CombatRules, link: RoomLink) {
@@ -235,6 +160,7 @@ export class Fighting {
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
     this.sentLately = [];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
+    this.anima = new OwnAnima();
     this.foes.clear();
     this.spared.clear();
     this.others.clear();
@@ -258,9 +184,23 @@ export class Fighting {
     return Number(this.seen);
   }
 
+  /** How many ticks the player's predicted fighter runs ahead of the room's last word: the inputs it has not taken. */
+  get ticksAhead(): number {
+    return this.prediction.pending;
+  }
+
+  /** Each input the room has not taken, oldest first: the intent it sent and the player's fighter as predicted after
+   *  it (null where none was), what the player's own orbs are steered by tick by tick (`ownOrbs.ts`). */
+  get unanswered(): readonly Pick<Asked, 'intent' | 'after'>[] {
+    return this.prediction.asks;
+  }
+
   /** The player's fighter as the page predicts it, or null before the room's first word. */
   get own(): FighterView | null {
-    return this.fighter ? fighterView(this.fighter) : null;
+    // Read once a predicted fighter: each tick and each word makes a new one, never changing one in place.
+    if (this.ownRead?.fighter !== this.fighter)
+      this.ownRead = this.fighter && { fighter: this.fighter, view: fighterView(this.fighter) };
+    return this.ownRead?.view ?? null;
   }
 
   /** The fight's buttons for the ticks this frame steps; each press is kept until a tick takes it. */
@@ -288,6 +228,7 @@ export class Fighting {
    *  `seen` (the Lodestone's grounding) begins no spell's look. */
   cast(ask: CastAsk, seen = true): void {
     if (ask.spell > 0 || this.castQueued === null) this.castQueued = ask;
+    if (ask.spell > 0) this.castGrounds = !seen;
     if (ask.spell > 0 && seen) this.castSent = { spell: ask.spell, tick: this.roomTick };
   }
 
@@ -296,9 +237,31 @@ export class Fighting {
     return this.link.arts ?? null;
   }
 
-  /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock. */
+  /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock, and the
+   *  time left of the player's own Anima while it goes with them. */
   get abilities(): AbilityState | null {
-    return abilitiesAt(this.artsTaken, this.artsAt, this.roomTick);
+    const spell = this.ownAnima();
+    // Out as the room's snapshots hold it, or from the release the page foresees before their word comes. One that
+    // holds the hands counts down by its status on the predicted fighter, which runs a round trip ahead of the
+    // snapshot's spell: the snapshot's would jump back up as it takes over.
+    const held = Math.max(this.own?.statuses?.tempest ?? 0, this.own?.statuses?.lashes ?? 0);
+    const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
+    const seen = spell && { left: counted ?? 0, life: spell.life };
+    const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead, this.ticksAhead);
+    // The room charges no Anima while one is out: it runs on from the last one's end.
+    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
+    if (!state || out === null) return state;
+    // Released, the Anima is spent; a horde's lent Art is full again at once.
+    const left = Math.max(0, out.left);
+    const animaShare = state.unbounded ? state.animaShare : 0;
+    return { ...state, animaShare, out: Math.min(1, left / Math.max(1, out.life)), outLeftS: left / 60 };
+  }
+
+  /** The player's own Anima as the room's snapshots hold it, if one is out. */
+  private ownAnima(): KeptSpell | undefined {
+    for (const spell of this.spells.spells.values())
+      if (spell.caster === this.player && animaOf(spell.kind) !== null) return spell;
+    return undefined;
   }
 
   /** Asks the room, with the next tick's input, to stand the player again once fallen: where a respawn stands them
@@ -396,7 +359,9 @@ export class Fighting {
     const held = !allowed || allowed.length === 0 || allowed.includes(this.arms) ? this.arms : 0;
     const arms = this.bearing ? 0 : held;
     this.ahead += 1;
-    const asked: Asked = { intent, view, arms, tick: Number(this.seen) + this.ahead, fired: null, foresaw: false };
+    const stepAt = Number(this.seen) + this.ahead;
+    const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
+    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
@@ -404,6 +369,12 @@ export class Fighting {
     const gear = holding ? undefined : this.gearQueued.shift();
     const cast = holding ? null : this.castQueued;
     if (!holding) this.castQueued = null;
+    if (cast !== null && cast.spell > 0) {
+      const share = this.abilities?.animaShare ?? 0;
+      const [grounds, levels] = [this.castGrounds, this.link.artLevels];
+      const from = { grounds, arts: this.artsTaken?.art, share, levels, tick: stepAt, sequence };
+      this.anima.sent(cast.spell, from);
+    }
     const parts = {
       intent,
       look: this.look,
@@ -427,14 +398,17 @@ export class Fighting {
     // Dead, the room steps the fighter as it lies, whatever is asked: nothing is swung or shot, and it falls on.
     if (this.standing.kind === 'dead') {
       this.struck = null;
-      this.fighter = this.lying(this.fighter, view);
+      this.fighter = asked.after = this.lying(this.fighter, view);
       return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
     }
     const before = this.fighter[BLOWS_AT] ?? 0;
     const drawing = this.fighter[ACTION_AT] === DRAW;
     this.standBreach(asked.tick);
-    const predicted = this.rules.predict(this.fighter, intent, this.player, arms, view);
+    const was = this.own?.action;
+    const predicted = this.rules.predict(heldBy(this.fighter, asked.holds), intent, this.player, arms, view);
     this.fighter = predicted.fighter;
+    asked.after = predicted.fighter;
+    this.foreseeCrack(was, asked.tick);
     asked.fired = predicted.fired;
     asked.foresaw = this.foresight.foresee(predicted.hits, this.player, asked.tick);
     if (predicted.fired) {
@@ -448,6 +422,15 @@ export class Fighting {
     if (swinging) this.struck = this.fighter[ACTION_AT + 1] ?? this.struck;
     this.rested = swinging ? 0 : this.rested + 1;
     return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
+  }
+
+  /** The player's own crack of the Shadow Lashes, if its blow lands this tick (from `was`, the action before it):
+   *  its hits foreseen on each foe in its cone and reach as the page keeps them, felt as the player's own blow. */
+  private foreseeCrack(was: Action | undefined, tick: number): void {
+    const own = this.own;
+    if (!own || !crackLands(was, own.action, own.statuses?.lashes)) return;
+    const struck = crackFoes(this, [own.x, own.y, own.z], own.aim);
+    this.foresight.foreseeCrack(struck, this.player, tick, crackDamage(this.link.artLevels));
   }
 
   /** In a Breach's run, the blocks the room stands at `tick` (its seals open and its slabs in their cycle) made the
@@ -489,12 +472,21 @@ export class Fighting {
         // The snapshot leaves out the player's trim: it is theirs from their gear.
         const whole = trimmed(seen.fighter, this.link.trim);
         this.standing = seen.standing;
+        // The room's word past the release says whether the Anima took hold: no input is held to it after, replayed
+        // or new.
+        const holding = this.anima.heard(Number(snapshot.tick), seen.acknowledged, whole);
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
           // The room took every input after a death as the body lying, whatever the input asked.
-          if (dead) return this.lying(fighter, asked.view);
+          if (dead) return (asked.after = this.lying(fighter, asked.view));
           this.standBreach(asked.tick);
-          const replayed = this.rules.predict(fighter, asked.intent, this.player, asked.arms, asked.view);
+          const replayed = this.rules.predict(
+            heldBy(fighter, holding ? asked.holds : null),
+            asked.intent,
+            this.player,
+            asked.arms,
+            asked.view,
+          );
           // A shot this input let go only as replayed on the room's word is the player's too; one it let go before
           // has been drawn already.
           if (replayed.fired && !asked.fired) {
@@ -502,6 +494,7 @@ export class Fighting {
             this.shotsLoosed += 1;
           }
           asked.fired = replayed.fired ?? asked.fired;
+          asked.after = replayed.fighter;
           // Likewise a hit foreseen only on the room's word.
           if (!asked.foresaw) asked.foresaw = this.foresight.foresee(replayed.hits, this.player, asked.tick);
           return replayed.fighter;
@@ -523,6 +516,7 @@ export class Fighting {
     for (const id of this.foes.keys()) if (!present.has(id)) this.foes.delete(id);
     this.view = view;
     this.spells.take(snapshot.spells);
+    this.anima.seenOut(this.ownAnima() !== undefined, this.roomTick);
     // The room's word on the Arts holds from the snapshot it came with: a share runs on from that tick.
     if (this.link.arts && this.link.arts !== this.artsTaken)
       [this.artsTaken, this.artsAt] = [this.link.arts, this.roomTick];
@@ -536,7 +530,7 @@ export class Fighting {
     this.foresight.expire(this.roomTick);
     const told = snapshot.events
       .filter((event) => !isPublic(event))
-      .map((event) => this.foresight.felt(event, this.player));
+      .map((event) => this.foresight.felt(event, this.player, snapshot));
     this.events = [...this.events, ...told].slice(-QUEUED_MOST);
     this.publicEvents = [...this.publicEvents, ...snapshot.events.filter(isPublic)].slice(-QUEUED_MOST);
     this.publicWord = snapshot.public ?? null;

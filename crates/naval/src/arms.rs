@@ -7,31 +7,56 @@ use sailing::HullKind;
 use sailing::pose::{Pose, frame};
 use sailing::ship::Ship;
 
-/// A broadside: the guns along one side.
+/// A battery: the guns along one side, the bow's, or the fire barrels over the stern. Every hull carries all four.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Side {
     Port,
     Starboard,
+    Bow,
+    Stern,
 }
 
 impl Side {
+    /// The two broadsides.
     pub const BOTH: [Side; 2] = [Side::Port, Side::Starboard];
+    /// Every battery, in the order its numbers go.
+    pub const ALL: [Side; 4] = [Side::Port, Side::Starboard, Side::Bow, Side::Stern];
 
     #[must_use]
     pub fn index(self) -> usize {
         match self {
             Side::Port => 0,
             Side::Starboard => 1,
+            Side::Bow => 2,
+            Side::Stern => 3,
         }
     }
 
-    /// -1 to port, 1 to starboard.
+    /// -1 to port, 1 to starboard, 0 along the keel.
     #[must_use]
     pub fn sign(self) -> f64 {
         match self {
             Side::Port => -1.0,
             Side::Starboard => 1.0,
+            Side::Bow | Side::Stern => 0.0,
         }
+    }
+
+    /// The way it fires in its own frame: along its keel (to its bow) and out to starboard. No gun traverses: the
+    /// ship turning is the only aim across.
+    #[must_use]
+    pub fn along_out(self) -> [f64; 2] {
+        match self {
+            Side::Port => [0.0, -1.0],
+            Side::Starboard => [0.0, 1.0],
+            Side::Bow => [1.0, 0.0],
+            Side::Stern => [-1.0, 0.0],
+        }
+    }
+
+    #[must_use]
+    pub fn broadside(self) -> bool {
+        matches!(self, Side::Port | Side::Starboard)
     }
 
     #[must_use]
@@ -39,6 +64,8 @@ impl Side {
         match self {
             Side::Port => "port",
             Side::Starboard => "starboard",
+            Side::Bow => "bow",
+            Side::Stern => "stern",
         }
     }
 }
@@ -46,29 +73,37 @@ impl Side {
 /// A box in its own frame: its low and high corners.
 pub type Bounds = [[f64; 3]; 2];
 
-/// Its guns' mouths on each side, fore to aft, its hull's box and each sail's.
+/// Its guns' mouths on each side, fore to aft, its bow guns' and its fire barrels' mouths, its hull's box and each
+/// sail's.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Arms {
     pub port: &'static [[f64; 3]],
     pub starboard: &'static [[f64; 3]],
+    pub bow: &'static [[f64; 3]],
+    pub stern: &'static [[f64; 3]],
     pub hull: Bounds,
     pub sails: &'static [Bounds],
 }
 
 impl Arms {
-    /// One side's mouths, fore to aft.
+    /// One battery's mouths: a side's fore to aft, the bow's port to starboard, the barrels'.
     #[must_use]
     pub fn battery(&self, side: Side) -> &'static [[f64; 3]] {
         match side {
             Side::Port => self.port,
             Side::Starboard => self.starboard,
+            Side::Bow => self.bow,
+            Side::Stern => self.stern,
         }
     }
 
     /// The share of the Sloop's broadside each of its guns on `side` throws: a side weighs the same whatever its hull,
-    /// spread evenly over its guns.
+    /// spread evenly over its guns; a bow gun throws a whole ball, as DFO's chasers weigh.
     #[must_use]
     pub fn gun_share(&self, side: Side) -> f64 {
+        if !side.broadside() {
+            return 1.0;
+        }
         SLOOP_GUNS_A_SIDE / self.battery(side).len().max(1) as f64
     }
 }
@@ -80,6 +115,8 @@ pub const SLOOP_GUNS_A_SIDE: f64 = 3.0;
 pub const SLOOP_ARMS: Arms = Arms {
     port: &[[4.7229, -3.2218, 2.3844], [1.5322, -3.2218, 2.3595], [-1.7742, -3.1824, 2.3565]],
     starboard: &[[4.7023, 3.3269, 2.3586], [1.4848, 3.3269, 2.3456], [-1.797, 3.3663, 2.3471]],
+    bow: &[[9.6, -0.35, 2.73]],
+    stern: &[[-10.0, 0.0, 2.25]],
     hull: [[-9.8095, -3.0026, -1.7999], [11.4969, 3.0009, 3.2996]],
     sails: &[
         [[-0.1485, -0.0233, 4.6543], [16.2511, -0.0008, 13.4853]],
@@ -103,6 +140,8 @@ pub const SCHOONER_ARMS: Arms = Arms {
         [-2.1502, 3.4855, 2.4575],
         [-4.7502, 3.4855, 2.5226],
     ],
+    bow: &[[12.0, -0.35, 2.97]],
+    stern: &[[-12.9, 0.0, 3.39]],
     hull: [[-12.7002, -3.8436, -2.0], [14.3698, 3.8436, 4.8089]],
     sails: &[
         [[6.0628, 0.0, 4.8553], [20.7498, 0.0, 15.4553]],
@@ -131,6 +170,8 @@ pub const BRIG_ARMS: Arms = Arms {
         [-3.7153, 4.4665, 2.7795],
         [-6.3153, 4.4665, 2.8455],
     ],
+    bow: &[[13.6, -1.15, 3.82], [13.6, 1.15, 3.82]],
+    stern: &[[-15.65, 0.0, 3.83]],
     hull: [[-15.4653, -4.81, -2.2], [17.6047, 4.81, 5.3129]],
     sails: &[
         [[16.4847, 0.15, 7.1], [29.6847, 0.15, 15.9452]],
@@ -171,6 +212,8 @@ pub const FRIGATE_ARMS: Arms = Arms {
         [-5.3496, 5.3495, 3.198],
         [-7.4496, 4.8923, 1.6267],
     ],
+    bow: &[[18.3, -1.15, 4.49], [18.3, 1.15, 4.49]],
+    stern: &[[-19.3, 0.0, 4.39]],
     hull: [[-19.0996, -5.7237, -2.4], [21.9704, 5.7237, 5.9172]],
     sails: &[
         [[20.3504, 0.15, 8.8123], [36.8504, 0.15, 20.0427]],
@@ -220,18 +263,28 @@ pub const LARGE_BOAT: Build =
 pub const TITHE_SLOOP: Build =
     Build { name: "Tithe Sloop", hull: 264.0, sail: 96.0, crew: 10.0, skill: 0.45, range_m: 50.0, crewed: true };
 
-/// No battery bears within this of its bow or its stern, degrees: the Sloop has guns only along its sides.
+/// A look within this of its bow lays its bow guns, and one within this of dead astern its fire barrels, degrees;
+/// between, the broadside on that side.
 pub const BOW_ARC_DEG: f64 = 35.0;
 pub const STERN_ARC_DEG: f64 = 40.0;
 
-/// The side a look this many degrees off its bow (to starboard positive) lays, if any.
+/// The battery a look this many degrees off its bow (to starboard positive) lays: the split falls where it does
+/// however the look came there, so a look turned while aiming carries the aim round from battery to battery.
 #[must_use]
 pub fn side_for_bearing(bearing_deg: f64) -> Option<Side> {
     let off = bearing_deg.abs();
-    if off.is_nan() || off <= BOW_ARC_DEG || off >= 180.0 - STERN_ARC_DEG {
+    if off.is_nan() {
         return None;
     }
-    Some(if bearing_deg > 0.0 { Side::Starboard } else { Side::Port })
+    Some(if off <= BOW_ARC_DEG {
+        Side::Bow
+    } else if off >= 180.0 - STERN_ARC_DEG {
+        Side::Stern
+    } else if bearing_deg > 0.0 {
+        Side::Starboard
+    } else {
+        Side::Port
+    })
 }
 
 /// Its own axes in the world (east, south, up) through its heading, rise and heel: its bow's, its starboard's and its

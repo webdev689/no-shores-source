@@ -56,6 +56,14 @@ fn the_rooms_numbers_are_written_for_the_page() {
         .collect();
     smashing.sort_unstable();
     smashing.dedup();
+    // Each hull's bow guns' and fire barrels' mouths, which hulls.ts draws them at.
+    let hull_ends: serde_json::Map<String, serde_json::Value> = sailing::HullKind::ALL
+        .iter()
+        .map(|kind| {
+            let arms = naval::arms::arms_of(*kind);
+            (kind.hull().name.to_owned(), serde_json::json!({ "bow": arms.bow, "stern": arms.stern }))
+        })
+        .collect();
     let written = serde_json::json!({
         "climaxes": [fissure::WARDEN_NAME, raid::MARROW_NAME],
         "spires": fissure::SPIRES,
@@ -92,9 +100,13 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "rechargeS": naval::boost::RECHARGE_S,
         "runOutS": naval::captain::aim::RUN_OUT_S,
         "runInDeg": naval::captain::aim::RUN_IN_DEG,
+        "hullEnds": hull_ends,
         "broke": EventKind::Broke as u8,
         "shotBreaksM": crate::dungeon_ground::breakables::SHOT_REACH_M,
         "smashing": smashing,
+        "crackTicks": [combat::anima::LASH_TICKS.0, combat::anima::LASH_TICKS.1],
+        "breachBell": ::foes::roster::BELL,
+        "breachWatcher": ::foes::roster::IDOL,
     });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");

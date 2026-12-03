@@ -9,8 +9,9 @@ import { hullOfCaptain, HULL_NAMES } from './hulls.ts';
 import { RUNG_WORDS } from './helmKeys.ts';
 import { SHIP_KEYS, shipAbilities, type ShipKeys } from './shipAbilities.ts';
 
-/** A captain's tell (crates/naval/src/captain/aim.rs): seconds a side stands run out before it may fire, and how far
- *  off its beam, in degrees, a mark may lie before it runs in again, so a side run out bears on what lies within it. */
+/** A captain's tell (crates/naval/src/captain/aim.rs): seconds a battery stands run out before it may fire, and how
+ *  far off the way it fires (its beam, or dead ahead for its bow guns), in degrees, a mark may lie before it runs in
+ *  again, so a battery run out bears on what lies within it. */
 export const RUN_OUT_S = 1.3;
 export const RUN_IN_DEG = 45;
 
@@ -23,13 +24,18 @@ const bearingOf = (from: readonly number[], to: readonly number[], heading: numb
 /** The faction a friendly ship of the traffic fights under: the players' (crates/naval/src/ranks.rs PLAYERS). */
 const FRIENDLY = 0;
 
-/** The sides `captain` has run out at `ship`: afloat, hostile, and the ship within its tell's reach of that beam. */
+/** The way each battery a captain runs out fires, off its bow (radians, to starboard). */
+const FIRES_OFF: Readonly<Partial<Record<SideName, number>>> = { port: -Math.PI / 2, starboard: Math.PI / 2, bow: 0 };
+
+/** The batteries `captain` has run out at `ship`: afloat, hostile, and the ship within its tell's reach of the way
+ *  that battery fires. */
 export function runOutAt(captain: FightCaptain, ship: readonly number[]): SideName[] {
   if (captain.state !== 'afloat' || !captain.hostile) return [];
   const off = bearingOf(captain.ship, ship, captain.ship[2] ?? 0);
-  return captain.run_out.filter(
-    (side) => Math.abs(wrapped(off - ((side === 'starboard' ? 1 : -1) * Math.PI) / 2)) <= (RUN_IN_DEG * Math.PI) / 180,
-  );
+  return captain.run_out.filter((side) => {
+    const fires = FIRES_OFF[side];
+    return fires !== undefined && Math.abs(wrapped(off - fires)) <= (RUN_IN_DEG * Math.PI) / 180;
+  });
 }
 
 /** Where `to` lies from `vessel`'s bow, as a sailor says it: dead ahead, off its bow, on its beam, off its quarter or
@@ -48,7 +54,7 @@ const share = (have: number, most: number) => (most > 0 ? have / most : 0);
 
 /** The readout at `now`: whether the card's captain can be boarded now, the key that boards it and the key that
  *  braces in words, and the keycaps of the ship's bar (the game's own keys where none are given); the player's ship's
- *  kind (`own`) its plate names. */
+ *  kind (`own`) its plate names; and the battery the look bears on (`litSide`), lit on the bar, or the lay's. */
 export function fightDisplay(
   view: FightView,
   feel: Pick<FightFeel, 'tally' | 'ranOutFor'>,
@@ -60,6 +66,7 @@ export function fightDisplay(
     readonly keys?: ShipKeys;
   },
   own = 'Sloop',
+  litSide: SideName | null = null,
 ): SeaFightModel {
   const { player, lay } = view;
   const [ownX = 0, ownY = 0] = player.ship;
@@ -102,7 +109,7 @@ export function fightDisplay(
       crew: share(player.crew, player.max_crew),
       fire: player.fires > 0,
       helm: RUNG_WORDS[player.ship[7] ?? 0] ?? '',
-      abilities: shipAbilities(player, lay?.side ?? null, board.keys ?? SHIP_KEYS),
+      abilities: shipAbilities(player, litSide ?? lay?.side ?? null, board.keys ?? SHIP_KEYS),
     },
     card: near
       ? {

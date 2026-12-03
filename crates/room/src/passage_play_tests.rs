@@ -567,6 +567,56 @@ fn a_late_gauntlet_runner_back_from_a_reload_is_still_late() {
 }
 
 #[test]
+fn a_gauntlet_runner_away_as_its_round_begins_again_is_timed_from_coming_back_and_one_there_from_its_start() {
+    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Gauntlet), None, Route::Public);
+    let (away, stays) = (diver(&mut room, week, &plan), diver(&mut room, week, &plan));
+    assert!(room.own(away, "away") && room.own(stays, "stays"));
+    let character = room.players[&away].character.to_json();
+    run(&mut room, 1);
+    room.leave(away);
+    let far = room.far_mouth().expect("a far mouth");
+    stand_at(&mut room, stays, far);
+    run(&mut room, 2);
+    assert!(room.passage_seen(stays).is_some_and(|seen| seen.done), "the first round, run");
+    keep_clear(&mut room, super::passage_deal::AGAIN_TICKS + 60 * 60);
+    let left = |room: &Room, player| room.passage_seen(player).map(|seen| seen.left).expect("a zone");
+    let back = room.join().expect("joined");
+    assert!(room.restore_character(back, &character));
+    assert!(room.own(back, "away"), "owned after its character is given back, as the server does");
+    assert!((left(&room, back) - 90.0).abs() < 0.1, "their own 90 s from coming back, not {}", left(&room, back));
+    // One there as the round began, back from a reload, still runs from its start.
+    let (theirs, kept) = (left(&room, stays), room.players[&stays].character.to_json());
+    room.leave(stays);
+    let again = room.join().expect("joined");
+    assert!(room.restore_character(again, &kept) && room.own(again, "stays"));
+    assert!((left(&room, again) - theirs).abs() < 0.1 && theirs < 31.0, "{} of {theirs}", left(&room, again));
+    keep_clear(&mut room, 40 * 60);
+    stand_at(&mut room, back, far);
+    keep_clear(&mut room, 2);
+    assert!(dive(&room, back).is_some_and(|dive| dive.paid == [plan.zone.number]), "in their time: paid");
+}
+
+#[test]
+fn a_gauntlet_runner_paid_at_its_far_mouth_and_gone_is_paid_nothing_more_coming_back_on_a_new_dive() {
+    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Gauntlet), None, Route::Public);
+    let (first, slower) = (diver(&mut room, week, &plan), diver(&mut room, week, &plan));
+    assert!(room.own(first, "first") && room.own(slower, "slower"));
+    keep_clear(&mut room, 1);
+    let far = room.far_mouth().expect("a far mouth");
+    stand_at(&mut room, first, far);
+    keep_clear(&mut room, 2);
+    assert!(dive(&room, first).is_some_and(|dive| dive.paid == [plan.zone.number]), "paid at the far mouth");
+    room.leave(first);
+    stand_at(&mut room, slower, far);
+    keep_clear(&mut room, 2);
+    assert!(room.passage_seen(slower).is_some_and(|seen| seen.done), "done once the slower runner is there too");
+    keep_clear(&mut room, super::passage_deal::AGAIN_TICKS + 2);
+    let back = diver(&mut room, week, &plan);
+    assert!(room.own(back, "first"));
+    assert!(dive(&room, back).is_some_and(|dive| dive.paid.is_empty()), "its part was paid to the dive that ran it");
+}
+
+#[test]
 fn a_public_round_begun_again_stands_only_the_bands_the_players_there_now_make_room_for() {
     let held = (2_900..2_990).find_map(|week| {
         let web = web(week);

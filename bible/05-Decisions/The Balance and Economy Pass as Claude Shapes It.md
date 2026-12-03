@@ -91,6 +91,8 @@ What finishing a piece takes now, every node and one node a column (Aurem, fragm
 | Duskraven | 16 a bolt (was 7): 24 on a matched foe every 0.8 s, 360 over its 12 s, half of it healed | As Tempest; it struck 13 a second on a matched foe, under half a sword's; now 30 |
 | Linked (the Sunwell) | Heals 8 a second (was 5) and deals 1.3 times (was 1.2) | As Tempest; its 12 s and 3 s after now heal 120, a whole player, a support super's worth |
 
+Replaced in part by [[The Roaming Animas as Claude Builds Them]]: Tempest's and the Duskraven's rows.
+
 ### Public events
 
 | Call | Chosen | Why |

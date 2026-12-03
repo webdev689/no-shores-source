@@ -46,6 +46,11 @@ const PATHS = {
   track: { widthM: 4.5, colour: '#e2b26f', thinnestPx: 2.5 },
   footpath: { widthM: 2.6, colour: '#f6e7c4', thinnestPx: 1.5 },
 } as const;
+/** A village's ways, earth as the land paints them. */
+const WAYS = {
+  Street: { colour: '#c69a62', thinnestPx: 2 },
+  Lane: { colour: '#d8b98a', thinnestPx: 1.5 },
+} as const;
 const RING_COLOUR = '#ffffffd0';
 
 /** What the panel's legend shows: each colour and what it marks. */
@@ -53,6 +58,8 @@ export const LAYOUT_LEGEND: readonly (readonly [string, string])[] = [
   ...AREA_GROUPS.map(({ name, colour }) => [name, colour] as const),
   ['Track', PATHS.track.colour],
   ['Footpath', PATHS.footpath.colour],
+  ['Village street', WAYS.Street.colour],
+  ['Village lane', WAYS.Lane.colour],
   ['Section', RING_COLOUR],
   ['Run in the open', RUN_COLOURS.open],
   ['Run through a building', RUN_COLOURS.building],
@@ -118,6 +125,15 @@ export function layoutMarks(
     }
     for (const { tier, points, heights } of layout.paths) {
       const { widthM, colour, thinnestPx } = PATHS[tier];
+      const way = pathThrough(
+        points.map(([x, y], index) => project(x, y, heights[index])),
+        false,
+      );
+      const width = Math.max(thinnestPx, Math.round(widthM * pixelsPerMetre * 10) / 10);
+      if (way.box) below.push({ shape: 'line', runs: way.runs, closed: false, colour, width, casing: true });
+    }
+    for (const { kind, width: widthM, points, heights } of layout.ways) {
+      const { colour, thinnestPx } = WAYS[kind];
       const way = pathThrough(
         points.map(([x, y], index) => project(x, y, heights[index])),
         false,

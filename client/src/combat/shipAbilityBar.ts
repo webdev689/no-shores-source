@@ -1,9 +1,9 @@
 // The ship's abilities at the bottom left in a sea fight, built as the Art's bar is (`ringSlot.ts`): each an icon in a
-// brass ring over its key's keycap. A broadside's ring is swept dark as its side reloads, its last seconds counted,
-// lit once loaded and glowing gold while the look lays that side; the burst's drains its light as it runs and sweeps
-// as it recharges; the brace's is lit while it is held; the load's shows the shot the guns take. Each flashes as it is
-// used (a side fires, the burst begins, the brace is taken, the load changes) and greys under a hatch while it cannot
-// be. It is drawn from a list of abilities, so another is one more of them.
+// brass ring over its key's keycap. A battery's ring is swept dark as it reloads, its last seconds counted, lit once
+// loaded and glowing gold while the look bears on it, the stern's counting its fire barrels left; the burst's drains
+// its light as it runs and sweeps as it recharges; the brace's is lit while it is held; the load's shows the shot the
+// guns take. Each flashes as it is used (a battery fires, the burst begins, the brace is taken, the load changes) and
+// greys under a hatch while it cannot be. It is drawn from a list of abilities, so another is one more of them.
 import { motionReduced } from '../plus/kit.ts';
 import type { ShipAbility } from '../plus/seaFight.ts';
 import { TONES } from '../plus/tones.ts';
@@ -27,7 +27,8 @@ import { SHIP_RING, shipIconSvg } from './shipIcons.ts';
  *  one written in words. */
 export type CapFace = (key: string, texel: number) => Node | null;
 
-/** A ring's glow: once ready in its own brass; gold and stronger where the look lays its side; near white in use. */
+/** A ring's glow: once ready in its own brass; gold and stronger where the look bears on its battery, loaded or not,
+ *  as DFO's rose lights it; near white in use. */
 const GLOWS = {
   ready: { width: 2, colour: TONES.brassHi, opacity: 0.45 },
   laid: { width: 3, colour: '#ffc940', opacity: 0.9 },
@@ -44,20 +45,28 @@ export interface ShipSlotShown {
   readonly glow: Glow | null;
 }
 
-/** How `ability`'s ring shows it. */
-export function shipSlotShown(ability: ShipAbility): ShipSlotShown {
-  const { state } = ability;
-  const glow = state === 'active' ? GLOWS.active : state !== 'ready' ? null : ability.laid ? GLOWS.laid : GLOWS.ready;
+/** How many an ability has left (the stern's fire barrels), in the corner of its ring under its seconds' size. */
+function countOver(count: number, cell: number, zoom: number): Node {
   return {
-    sweep: state === 'charging' ? sweepOf(ability.charge, ability.left) : null,
-    drain: state === 'active' ? drainSteps(ability.running) : 0,
-    glow: ability.unable ? null : glow,
+    text: { words: String(count), size: (cell === 2 ? 2 : 3) * zoom, colour: TONES.word, edge: 'halo', wrap: false },
+    float: { at: [1, 1], anchor: [1, 1], z: 2 },
   };
 }
 
-/** Which of `now`'s abilities were used since `was`: its recharge begun again (a side fired, the burst spent), its
+/** How `ability`'s ring shows it. */
+export function shipSlotShown(ability: ShipAbility): ShipSlotShown {
+  const { state } = ability;
+  const glow = state === 'active' ? GLOWS.active : ability.laid ? GLOWS.laid : state === 'ready' ? GLOWS.ready : null;
+  return {
+    sweep: state === 'charging' ? sweepOf(ability.charge, ability.left) : null,
+    drain: state === 'active' ? drainSteps(ability.running) : 0,
+    glow: ability.unable && !ability.laid ? null : glow,
+  };
+}
+
+/** Which of `now`'s abilities were used since `was`: its recharge begun again (a battery fired, the burst spent), its
  *  use begun (the brace taken) or its picture changed (another load). One not there before was not. A new load puts
- *  each loaded side back on its clock, which is no side fired. */
+ *  each loaded battery back on its clock, which is no battery fired. */
 export function usedBetween(was: readonly ShipAbility[] | null, now: readonly ShipAbility[]): boolean[] {
   const changed = (ability: ShipAbility) => was?.find((each) => each.id === ability.id)?.icon !== ability.icon;
   const reloaded = now.some((ability) => ability.id === 'load' && was !== null && changed(ability));
@@ -167,6 +176,7 @@ export class ShipAbilityBar {
         drain: shown.drain,
         unable: ability.unable,
         used: this.used.get(ability.id) ?? 0,
+        ...(ability.count === undefined ? {} : { over: countOver(ability.count, cell, zoom) }),
       };
       return ringNode(look, this.pictures, cell, zoom, still);
     });

@@ -150,7 +150,7 @@ export const viewOf = (
     max_crew: 0,
     state: 'afloat',
     fires: 0,
-    guns: { left: [0, 0], progress: [1, 1], load: 'round', braced: false },
+    guns: { left: [0, 0, 0, 0], progress: [1, 1, 1, 1], load: 'round', braced: false, barrels: 4 },
     boost: [0, 1],
   } as const;
   const [first, ...rest] = states.map((state, index) => ({

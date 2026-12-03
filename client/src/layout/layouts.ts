@@ -1,6 +1,6 @@
 // A landmass's node layouts as the layout crate serialises them (the land worker hands them over as JSON), and what
 // the game reads off them: each node's section and spawns, and which layouts stand near a point.
-import type { Pad, Solid } from '../city/plan.ts';
+import type { Pad, Solid, Square, Way } from '../city/plan.ts';
 import { breakablesOf } from './smashing.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';
 
@@ -15,15 +15,6 @@ export interface Seated {
   readonly footprint: readonly [number, number, number, number];
   /** A building walked into: its doorways stand open onto its rooms. */
   readonly open: boolean;
-}
-
-/** A tile of a block's streets or yards: its middle, its byte as the block keeps it, its block's quarter turns, and
- *  the ground's height at its corners (north-west, north-east, south-east, south-west). */
-export interface LaidTile {
-  readonly at: Point;
-  readonly byte: number;
-  readonly turns: number;
-  readonly corners: readonly [number, number, number, number];
 }
 
 /** A path: its tier, its points and the ground's height at each, and its river crossings. */
@@ -87,7 +78,9 @@ export interface NodeLayout {
   readonly sites: readonly LaidSite[];
   readonly buildings: readonly Seated[];
   readonly props: readonly Seated[];
-  readonly tiles: readonly LaidTile[];
+  /** Its villages' streets and lanes, and their squares (a green, a market, a field, a clearing). */
+  readonly ways: readonly Way[];
+  readonly squares: readonly Square[];
   readonly solids: readonly Solid[];
   /** The rooms of the buildings walked into: linings, floors, ceilings, stairs. */
   readonly rooms: readonly Solid[];

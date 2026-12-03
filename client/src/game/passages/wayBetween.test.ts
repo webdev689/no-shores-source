@@ -4,13 +4,13 @@ import { READY_WAIT_S, type Flow } from '../flow.ts';
 import type { Foot } from '../foot.ts';
 import type { NodeInfo } from '../worldData.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { DOWN_S, DRAW_S, LEAVE_S, LEG_DOTS, RISE_S, WALK_S, type WayFrame } from './passageWay.ts';
+import { DIP_S, DOWN_S, DRAW_S, LEAVE_S, LEG_DOTS, RISE_S, WALK_S, type WayFrame } from './passageWay.ts';
 import { WayBetween } from './wayBetween.ts';
 
 Object.assign(globalThis, { innerWidth: 1280, innerHeight: 720, document: { exitPointerLock: () => undefined } });
 
 /** Longer than any way plays. */
-const PLAYED_S = RISE_S + DRAW_S + DOWN_S + WALK_S + 1;
+const PLAYED_S = RISE_S + DRAW_S + DIP_S + DOWN_S + WALK_S + 1;
 
 /** A game's stand-in: its flow, whether the place has come, the body its room stood, the walker's body and bearing,
  *  and what a failed way was sent back for. */
@@ -128,7 +128,8 @@ test('once come down, a frame not drawn whole never stops the way, nor keeps the
   await settle();
   held.own = { x: -50, y: 30, z: 2 };
   ways.passing(PLAYED_S, held.ready, false);
-  assert.equal(ways.passing(0.01, held.ready, true), 'place');
+  ways.passing(0.01, held.ready, true);
+  assert.equal(ways.passing(DIP_S, held.ready, true), 'place');
   // The ground round the walk is still built, a figure stands in: the place is no longer drawn whole.
   assert.equal(playOut(ways, held, 0.1, 60, false), null, 'played to its end in time');
   assert.deepEqual(held.flow, { mode: 'foot', node: 'grove' });
@@ -144,7 +145,11 @@ test('the way waits over the island until the place gone to is drawn whole, then
   assert.ok(waited && waited !== 'place', 'still over the island');
   assert.ok(ways.landed(), 'the place is drawn unseen under it');
   assert.ok(ways.passing(1, held.ready, false) !== 'place');
-  assert.equal(ways.passing(0.01, held.ready, true), 'place', 'drawn whole, the way comes down');
+  assert.ok(ways.overIsland(), 'the room gone to is sent nothing yet');
+  const dipping = ways.passing(0.01, held.ready, true);
+  assert.ok(dipping && dipping !== 'place', 'drawn whole, the way dips to black over the island');
+  assert.equal(ways.passing(DIP_S, held.ready, true), 'place', 'and comes down into the place');
+  assert.ok(!ways.overIsland(), 'the room gone to hears the player from here');
   // Down, then the walk in, stepped forward.
   let walked = false;
   let shown = ways.passing(0.01, held.ready, true);
@@ -174,14 +179,14 @@ test('a room that never stands the body is waited on as the veil waits, then the
   assert.deepEqual(held.flow, { mode: 'foot', node: 'grove' });
 });
 
-test('the way’s dots go with the way once the flow leaves it, however it ends', () => {
+test('the way’s overlay goes with the way once the flow leaves it, however it ends', () => {
   const { held, ways } = game();
   ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
   ways.passing(2, false, false);
-  assert.ok(ways.dots(ui), 'drawn over the island');
+  assert.ok(ways.overlay(ui), 'drawn over the island');
   // The room gone to shut while the way was held: the player is sent to their ship.
   held.flow = { mode: 'sea' };
-  assert.equal(ways.dots(ui), null);
+  assert.equal(ways.overlay(ui), null);
 });
 
 test('a way ended by another road while its room was joined never readies the place nor fails', async () => {
@@ -213,7 +218,7 @@ test('a way that fails is sent back as it was set out, for the place it went to'
   assert.equal(held.fellBack?.place, 'a chalk cut');
   assert.equal(held.fellBack?.back, patrol);
   assert.equal((held.fellBack?.error as Error).message, 'the room could not be reached');
-  assert.equal(ways.dots(ui), null, 'the way is over');
+  assert.equal(ways.overlay(ui), null, 'the way is over');
 });
 
 test('the way so far is drawn before the leg being taken', () => {
@@ -227,4 +232,33 @@ test('the way so far is drawn before the leg being taken', () => {
   ways.passing(1, false, false);
   const dots = (ways as unknown as { way: { frame: WayFrame } }).way.frame.dots;
   assert.equal(dots.filter((dot) => !dot.taking).length, 1 + 2 * LEG_DOTS);
+});
+
+test('a way on refused turns back to the place it left, coming down there as that place is and named as it', async () => {
+  const { held, ways } = game();
+  const played = {
+    happening: onward,
+    come: [
+      [0, 0],
+      [5_000, 0],
+    ] as const,
+    to: [9_000, 0] as const,
+  };
+  ways.play(
+    { ...played, framed: [[0, 0]], place: 'a hollow', open: true, title: { kicker: null, name: 'A hollow' } },
+    () => {
+      ways.turnBack([5_000, 0], false, { kicker: 'Depth 1', name: 'A chalk cut' });
+      return Promise.resolve();
+    },
+  );
+  ways.passing(0.01, held.ready, true);
+  await settle();
+  held.own = { x: -50, y: 30, z: 2 };
+  const frame = () => (ways as unknown as { way: { frame: WayFrame } }).way.frame;
+  ways.passing(RISE_S + DRAW_S, held.ready, true);
+  assert.deepEqual(frame().dots.at(-1)?.at.slice(0, 2), [5_000, 0], 'the leg ends where it began');
+  const overlay = JSON.stringify(ways.overlay(ui));
+  assert.ok(overlay.includes('A CHALK CUT') && !overlay.includes('A HOLLOW'), 'named as the zone come back to');
+  ways.passing(DIP_S + 0.01, held.ready, true);
+  assert.equal(frame().beat, 'walk', 'under ground: no coming down through the rock');
 });

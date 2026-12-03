@@ -7,11 +7,13 @@ use crate::captain::Temper;
 use crate::damage::{Hurt, Zone};
 use crate::gunnery::{Lay, lay, lay_on};
 use crate::laying::Sighted;
+use crate::ranks::Commission;
 use crate::shots::ShotEvent;
 use crate::shots::step_balls;
 use sailing::TICK_SECONDS;
 use sailing::ship::{FULL_SAIL, HALF_SAIL};
 use sailing::waters::Spot;
+use std::f64::consts::TAU;
 
 /// Deep, still water everywhere.
 struct Open;
@@ -81,12 +83,12 @@ fn run(fight: &mut Fight, orders: &Orders, ticks: u32) -> Vec<Event> {
 }
 
 #[test]
-fn a_captain_is_put_to_sea_on_the_ring_round_the_player() {
+fn a_captain_is_put_to_sea_on_the_ring_round_the_player_then_brought_in_to_250_m() {
     for seed in 1..50 {
         let fight = begun(seed);
         let captain_ship = captain(&fight).ship;
         let out = (captain_ship.x * captain_ship.x + captain_ship.y * captain_ship.y).sqrt();
-        assert!((SPAWN_RING[0]..=SPAWN_RING[1]).contains(&out), "{seed}: {out}");
+        assert!((out - CLOSE_IN_M).abs() < 1e-9, "{seed}: {out}");
         assert!((0.0..TAU).contains(&captain_ship.heading));
     }
 }
@@ -149,7 +151,8 @@ fn a_release_the_guns_cannot_answer_is_refused_with_its_reason() {
             })
             .collect::<Vec<_>>()
     };
-    assert_eq!(refusals(run(&mut fight, &fire(10.0), 1)), [Refusal::NoGuns]);
+    assert_eq!(refusals(run(&mut fight, &Orders { fire: true, ..IDLE }, 1)), [Refusal::NoGuns], "no look laid");
+    assert_eq!(refusals(run(&mut fight, &fire(10.0), 1)), [], "a look off the bow fires the bow guns");
     run(&mut fight, &fire(90.0), 1);
     let again = refusals(run(&mut fight, &fire(90.0), 1));
     assert!(matches!(again[..], [Refusal::Reloading { side: Side::Starboard, left }] if left > 5.0), "{again:?}");

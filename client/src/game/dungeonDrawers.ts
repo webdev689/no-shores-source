@@ -35,6 +35,7 @@ import { type Rect, stageOf } from '../heldmap/heldMapLaw.ts';
 import { PAPER, paperNode } from './dungeonMap/mapPaper.ts';
 import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { chestsCounted } from './finds.ts';
+import { interfaceScale } from '../ui/interfaceSize.ts';
 import { platedPlayers } from './social/social.ts';
 import { reelHoldsView } from './reels/reelPlayer.ts';
 
@@ -292,20 +293,26 @@ export class DungeonDrawers {
     const opened = DUNGEON_MAP.frame(you.seconds, paper, company, sheet !== null);
     const shown = sheet && opened;
     const chests = chestsCounted(foot.gear?.gear);
-    PAPER.node = shown && paperNode(shown, dungeon.layout.name, chests, performance.now() / 1000, sheet.covers);
+    const ratio = size.width / screen.width;
+    const perCss = ratio / interfaceScale(globalThis.devicePixelRatio || 1);
+    const seconds = performance.now() / 1000;
+    PAPER.node = shown && paperNode(shown, dungeon.layout.name, chests, seconds, sheet.covers, perCss);
     // The cells' words are counted again as the reveal grows, and written only then: only while the map shows.
     const walked = shown && DUNGEON_MAP.dungeon;
     if (!shown || !walked) return;
     (this.ink ??= new MapInk(this.gpu)).setCells(walked.words, walked.version);
     const { layout, storeys } = walked;
+    // The player's light is laid where their mark stands, the way they look.
+    const player = shown.marks.find((mark) => mark.kind === 'player');
     this.inked = {
       view: shown.view,
-      ratio: size.width / screen.width,
+      ratio,
       screen: size,
       every: shown.every,
       storey: shown.storey,
       storeys: { count: storeys.count, storeyM: storeys.storeyM, top: storeys.floors[0] ?? 0 },
       grid: { cell: layout.cell, columns: layout.columns, rows: layout.rows },
+      you: player ? { x: player.x, y: player.y, look: you.facing, faint: player.faint } : null,
     };
   }
 

@@ -30,8 +30,7 @@ fn tollhaven() -> &'static serde_json::Value {
         let continent = world.continents.into_iter().find(|each| each.id == "continent-1").expect("continent-1");
         let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
         let builders = bake::builders(&root).expect("the builders read");
-        let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
-        let nodes = bake::nodes_of(&continent, edits, &blocks, &builders).expect("continent-1 bakes");
+        let nodes = bake::nodes_of(&continent, edits, &builders).expect("continent-1 bakes");
         let node = nodes.into_iter().find(|node| node.id == "tollhaven").expect("Tollhaven is laid");
         serde_json::to_value(node).expect("its file writes")
     })

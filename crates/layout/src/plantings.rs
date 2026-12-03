@@ -10,7 +10,7 @@ use crate::dressing::{DRYSTONE_M, WALL_OFF_M, WALL_REACH_M, beside, samples};
 use crate::field::{distance, ring_holds};
 use crate::paths::{Path, Tier, off_line};
 use crate::runs::{Run, half_of};
-use crate::seat::{Seating, TILE_M};
+use crate::seat::{Seating, streets};
 use city::solids::Solid;
 use land::exact::{rand01, sin_cos};
 use land::ground::{Ground, WaterAt};
@@ -234,7 +234,6 @@ impl Kept {
         let round = |[x, y]: [f64; 2], reach: f64| [x - reach, y - reach, x + reach, y + reach];
         let grown = |[west, north, east, south]: [f64; 4], by: f64| [west - by, north - by, east + by, south + by];
         let yards = seating.buildings.iter().map(|building| grown(building.footprint, YARD_M));
-        let tiles = seating.tiles.iter().map(|tile| round(tile.at, TILE_M / 2.0));
         let pads = seating.pads.iter().map(|pad| pad.bounds);
         let props = seating.props.iter().map(|prop| prop.footprint);
         // A solid turned or leaned any way stays within its box's diagonal of the middle of its base.
@@ -254,8 +253,9 @@ impl Kept {
             .iter()
             .map(|solid| ([solid.at[0], solid.at[1]], [solid.size[0] / 2.0, solid.size[1] / 2.0], sin_cos(solid.turn)))
             .collect();
-        let prints = yards.chain(tiles).chain(pads).chain(props).chain(boxes).filter(meets).collect();
-        let lines = paths.iter().map(|path| (path.points.clone(), path.tier.width() / 2.0));
+        let prints = yards.chain(pads).chain(props).chain(boxes).filter(meets).collect();
+        let streets = streets(seating);
+        let lines = paths.iter().chain(&streets).map(|path| (path.points.clone(), path.tier.width() / 2.0));
         let passages = runs.iter().map(|run| (run.way(), half_of(run.kind).max(RUN_CLEAR_M)));
         let ways = lines
             .chain(passages)

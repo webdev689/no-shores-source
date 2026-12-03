@@ -39,13 +39,14 @@ DFO's sailing (its port of Come Sail Away, [[Come Sail Away's Sailing Comes Over
 - **The sails**: DFO's animated canvas (its rigs' poses, Come Sail Away's sail wind and trim), on the owner's
   Sloop's own sails ([[Sailing]]).
 - **Naval combat**: ballistics, shots and shot kinds, damage, gunnery, ramming, boarding and the captains' AI. Their
-  effects and sounds are drawn in the browser.
+  effects and sounds are drawn in the browser. The guns bear in all four directions, the bow's chasers and the stern's
+  fire barrels with the broadsides, and the aim handles as DFO's does
+  ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
 - **The fight's look**: the aim down the sights, the aim's arcs, the fight's display, its effects and its feel, as DFO's
   naval scenes and display draw them ([[The Sea Fight Looks and Aims as DFO's Does]]).
   - Brought over: the aim down the sights, its eased camera, its reach, its sight and aim line, its arcs, rings,
     posts and strike marks in DFO's three tones, and the wheel's quiet and zoom ([[Naval Combat]], "The aim, as
-    DFO's"); its eye's station, its look and its arcs replaced by
-    [[Aiming a Ship Looks Square Off Its Side, Clear of Its Rig]].
+    DFO's"), its eye's place over each battery, its look and its arcs among them.
   - Ported: `src/ui/naval/navalHud.js` (the plate, battery rose (replaced by the ship's bar,
     [[A Ship's Abilities Stand at the Bottom Left, as the Arts Do]]), target card, tally and aim line, on screen in
     every sea fight and the World Editor's), `src/render/navalRender.js` (the aim's ribbons, foam rings, posts and

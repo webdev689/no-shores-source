@@ -54,7 +54,7 @@ export const ASKS = {
   grantXp: 34,
   /** A status (its number in `slot`) on the player (`node` 0) or every foe (1), for `count` ticks or its own time. */
   grantStatus: 35,
-  /** The Test Ground's grant of the Anima full and both Tenets ready. */
+  /** The Test Ground's grant of the Anima full, unless one is out, and both Tenets ready. */
   grantArts: 36,
   /** The Ranged loadout's ammunition set to `count` parts of `AMMO_FULL`. */
   grantAmmo: 37,
