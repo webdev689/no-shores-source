@@ -24,8 +24,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
-- #360 The passages overhauled and no death on arrival; the dungeon map placed right, blank each run, walked only,
-  with a light
 
 ## Built
 
