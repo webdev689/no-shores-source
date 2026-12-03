@@ -200,7 +200,7 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   to twelve cells each way, drawn, inside the rim with rock round it, on the first spot from a drawn one clear of its
   storey's flights and landings and, where one is, of the landings of the storey over it; nine each way where its drawn
   sides find none. A hewn one stands its pillars as any great room does. Over 2000 dungeons about one block storey in
-  twenty is one.
+  thirty-five is one.
 - **Warrens** (`warren.rs`, on the lane `warren:<seed>:<block>`): in the six styles but the cells 18 storeys in 100 but
   the way in's, a great room's and the last block's deepest (the end's) are warrens (the cells, all small rooms and no
   great one, lay none, so an Elite Dungeon in them keeps rooms its seals fit), a maze to lose one's way in: two or three
@@ -220,8 +220,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   or way of that storey opens onto it, and that storey's landings and doorways stay joined round it. A balustrade
   (`balustrades`) stands along every edge where the gallery meets the air, inside the gallery, 0.25 m deep (as the
   pieces drawn there are) and 1 m high: a block a body climbs and drops from, a way down and never up. No pillar
-  stands under the open air. Over 2000 dungeons about half of those with a great room on a lower storey have one,
-  where the gallery fits.
+  stands under the open air. Over 2000 dungeons about a quarter of those with a great room on a lower storey have
+  one, where the gallery fits: beside a space a block goes as deep as it, its flights rock on every storey.
 - **Great spaces** (`spaces.rs`, [[The Vast Dungeons as Claude Builds Them]]): a block in the middle of the chain,
   the one before the last and, in five blocks, the one after the way in's too, is one open space as deep as the
   dungeon (three storeys at the least), never on a mission's linear way or in a dungeon under three storeys. Its bottom
@@ -237,7 +237,7 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   an octagon 8 cells each way where the storey's flights, landings and openings leave room, else 7, 6 or 5, one cell
   inside the rim, under a 7.2 m ceiling, with no pillar and no prop. The storeys an arena fits on, of blocks that are
   no great space and neither the way in's storey nor the end's, are taken evenly spread along the chain. No gallery
-  rises over one, and no vault, chest or landmark stands in one. Over 500 Elite Dungeons every one lays its arenas.
+  rises over one, and no vault, chest or landmark stands in one. Over 400 Elite Dungeons every one lays its arenas.
 - **A room's shape** (`outline`) lies inside its rectangle, and is always one walk. A rectangle takes all of it; an L
   leaves a corner quarter rock; a cross leaves each corner block rock, a third of each side; an octagon leaves each
   corner cell rock; a round room keeps the cells inside its rectangle's ellipse (one under 5 cells across keeps them
@@ -513,15 +513,17 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
 - **Checkpoints** ([[Revives]]): each room whose band stands lays one, and an Elite Dungeon one at each seal's room and
   one at the Court, each at the doorway cell the walk from the way in enters its room by, facing in. One is won as its
   band falls, its seal breaks or the Court's Boss wakes (with no seal, once a living player has stood in the Court with
-  it); a player who respawns stands at the one won farthest along by its room's walk, the Court's always last
-  (a seal's room may lie farther by walk than the end), before any at the arrival, and every player is told "Checkpoint
-  reached" as it moves on. In a run a band whose fall won its room's checkpoint does not stand again while anyone is in
-  the room; in a shared dungeon it stands again as any group does, and the checkpoint falls back to the one won before
-  it. A great space lays one at each of its two landings, facing into the space at the way in and out of it at the way
-  out, won once a living player stands on the ground within half a cell of it (`Won::Landing`), so a missed leap costs
-  the space, not the run.
+  it); a player who respawns stands at the one won farthest along (`checkpoint`): by the step of the main way a walk to
+  its ground leaves the main way at, its steps off the main way after it breaking ties (`progress`), so a room down a
+  long side way never outranks a great space crossed after it; the Court's always last; before any at the arrival, and
+  every player is told "Checkpoint reached" as it moves on. In a run a band whose fall won its room's checkpoint does
+  not stand again while anyone is in the room; in a shared dungeon it stands again as any group does, and the checkpoint
+  falls back to the one won before it. A great space lays one at each of its two landings, facing into the space at the
+  way in and out of it at the way out, won once a living player stands on the ground within half a cell of it
+  (`Won::Landing`), so a missed leap costs the space, not the run.
 - **A fall over a great space** of 6 m or more kills, as in Overlook: each space's block, inside its rim, is a fall
-  zone of the section (`fall_zones`), which the page judges by too ([[Reach]]).
+  zone of the section (`fall_zones`, [[Reach]]); the room judges it, and the page stands on the ledges as the room
+  does.
 - **What a body stands on** (`DungeonGround`): the dungeon's own ground, not [[Movement]]'s blocks. Under feet at z
   (`height_under`) it is the highest span floor or flight's slope at or below a step (0.5 m) over them, or a solid's
   top where the solid's bottom is; with none, a wall 10 m over the feet's storey. So a body walks down a flight and up
@@ -618,9 +620,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   again with the walls.
 - **Its pots, urns and barrels** (`dungeon_pots.rs`): two or three in a cluster in every free corner of a room
   ([[More Breakables Stand in the Dungeons]]), clear of the first place a chest may stand in it, never on a doorway's,
-  the way in's, the portal's or the main way's cell nor in the way in's, the end's, a seal's or a vault's room: clay in
-  the crypts, sanctums and barrows, barrels in the mines, a mix in the rest. They break as the light props do, after
-  them on the wire.
+  the way in's, the portal's or the main way's cell nor in the way in's, the end's, a seal's or a vault's room or on a
+  great space's floor: clay in the crypts, sanctums and barrows, barrels in the mines, a mix in the rest. They break as
+  the light props do, after them on the wire.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what

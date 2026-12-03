@@ -364,7 +364,7 @@ fn a_smashed_prop_stands_again_with_the_chests_but_never_round_a_foe_standing_in
 }
 
 #[test]
-fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or_a_kept_room_nor_closing_a_path() {
+fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_a_kept_room_or_a_space_nor_closing_a_path() {
     let (mut pots, mut barrels) = (0, 0);
     for number in 0..dungeon::PER_PATROL {
         let room = Room::dungeon(PATROL, number, Some((5, 9))).expect("a dungeon");
@@ -376,6 +376,7 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or
             let cell = laid.cell_at(middle);
             let owner = laid.room_at(cell).expect("in a room");
             assert!(owner != laid.way_in.room && owner != laid.end() && !laid.vaults.contains(&owner), "{owner}");
+            assert!(!laid.set_apart(owner), "none on a great space's floor or in an arena: {owner}");
             assert!(!laid.main_way.contains(&cell) && laid.frames.iter().all(|frame| frame.cell != cell));
             let style = laid.looks[laid.rooms[owner].look].key;
             if style == "mines" {

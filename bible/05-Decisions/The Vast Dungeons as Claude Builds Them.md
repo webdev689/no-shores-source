@@ -22,10 +22,11 @@ them.
 | How big | A whole block, 51.2 m each way, as deep as the dungeon (three to five storeys), open air to 7.2 m over its top storey's floor | The owner's "much larger areas": a great room stands 38.4 m across at the most, under a ceiling below 6 m |
 | Their kinds | A Chasm, crossed on stepping stones over the whole drop (Destiny); a Descent, worked down ledges round the walls from a doorway at the top to one on the floor (Elden Ring); a Shaft, climbed up them from the floor to the top (Tomb Raider), never in the block after the way in's, too shallow to climb from. Drawn for each space | Three of the owner's four pictures, each laid as one block's open space |
 | The ledges | Each step a running leap of 1.6 to 2.2 m, rising 0.3 m at most, or a drop of 2 to 3 m; a Chasm's stones 1.8 to 4 m across with gaps of 1.6 m; the lowest ledge 1 to 3 m over the floor | Every gap a run makes and a walk does not, every rise a jump mantles |
-| A fall | Over a space's block, inside its rim, a fall of 6 m or more kills, judged by the room and the page alike (`fall_zones`) | The owner's "Dies like they do when they fall in overlook" |
-| Coming back | A checkpoint at each of a space's two landings, won once a living player stands there | A missed leap costs the space, not the run |
+| A fall | Over a space's block, inside its rim, a fall of 6 m or more kills, judged by the room (`fall_zones`) | The owner's "Dies like they do when they fall in overlook" |
+| Coming back | A checkpoint at each of a space's two landings, won once a living player stands there; checkpoints ranked by how far along the main way their ground lies, so none won before a space outranks its far landing | A missed leap costs the space, not the run |
 | Foes | Never cross a space: the navmesh keeps the floors on each side, joined to none across it | No foe leaps, so one that tried would fall |
-| What a space keeps out | No chest, band, seal, landmark, vault or prop; a Chasm's floor is walked to by no way | Its floor is where a fall ends |
+| What a space keeps out | No chest, band, seal, landmark, vault, prop or pot; a Chasm's floor is walked to by no way | Its floor is where a fall ends |
+| A dungeon's size | Three to five blocks, a patrol's and a sea island's alike, so each holds a space between its way in's block and its last | Every dungeon gains one, as the owner chose |
 | Proven | A body run by the movement crate crosses every space of 500 dungeons and the 18 Elite Dungeons, landing to landing, ledge by ledge, by a running or a walking jump; one falling into a space dies of the fall | As every Ascent is proven climbed |
 
 ## The seal arenas

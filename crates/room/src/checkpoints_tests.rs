@@ -281,3 +281,70 @@ fn in_a_shared_dungeon_a_band_stands_again_as_any_group_does_and_its_checkpoint_
     assert_eq!(room.checkpoint(), None, "its ground retaken");
     assert!(room.players.contains_key(&player));
 }
+
+/// Every patrol's id, from the land's node files.
+fn patrols() -> Vec<String> {
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/world/land");
+    let mut ids = Vec::new();
+    for entry in std::fs::read_dir(folder).expect("the land") {
+        let land: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(entry.expect("a file").path()).expect("read")).expect("json");
+        for node in land["nodes"].as_array().into_iter().flatten() {
+            if node["kind"] == "patrol" {
+                ids.push(node["id"].as_str().expect("an id").to_owned());
+            }
+        }
+    }
+    ids.sort();
+    ids
+}
+
+/// The cells a walk from the way in reaches without stepping onto `shut`.
+fn reached_without(laid: &dungeon::Dungeon, shut: usize) -> Vec<bool> {
+    let mut reached = vec![false; laid.cells.len()];
+    let mut todo = std::collections::VecDeque::from([laid.way_in.cell]);
+    reached[laid.way_in.cell] = true;
+    while let Some(cell) = todo.pop_front() {
+        for next in laid.walk_from(cell) {
+            if next != shut && !reached[next] {
+                reached[next] = true;
+                todo.push_back(next);
+            }
+        }
+    }
+    reached
+}
+
+#[test]
+fn a_great_space_crossed_outranks_every_checkpoint_won_before_it_in_every_dungeon_laid() {
+    let patrols = patrols().into_iter().flat_map(|patrol| {
+        (0..dungeon::PER_PATROL).map(move |number| {
+            let (seed, style) = dungeon::of_patrol(&patrol, number);
+            let room = Room::dungeon(&patrol, number, LEVELS).expect("a patrol's dungeon");
+            (format!("{patrol} {number}"), room, dungeon::Dungeon::forge(seed, style))
+        })
+    });
+    let elites = gear::activities::elite_dungeons().map(|elite| {
+        let laid = crate::encounters::encounters_tests::laid_dungeon(elite.id);
+        (elite.id.to_owned(), elite_room(elite.id), laid)
+    });
+    let (mut spaces, mut before) = (0, 0);
+    for (name, room, laid) in patrols.chain(elites) {
+        let checkpoints = &room.respawning.checkpoints;
+        let landing = |cell: usize| checkpoints.iter().find(|found| found.won == Won::Landing(cell)).expect("laid");
+        for space in &laid.spaces {
+            spaces += 1;
+            let (entry, exit) = (landing(space.entry), landing(space.exit));
+            assert!(entry.along < exit.along, "{name}: its way out past its way in");
+            // Whatever ground a walk wins without crossing the space ranks under the landing past it.
+            let reached = reached_without(&laid, space.entry);
+            for checkpoint in checkpoints.iter().filter(|found| found.won != Won::Landing(space.exit)) {
+                if reached[laid.cell_at(checkpoint.at)] {
+                    before += 1;
+                    assert!(checkpoint.along < exit.along, "{name}: {checkpoint:?} outranks {exit:?}");
+                }
+            }
+        }
+    }
+    assert!(spaces >= 54 && before > 100, "{spaces} spaces, {before} checkpoints before one");
+}

@@ -36,11 +36,15 @@ fn hash(cell: usize, nth: usize, count: usize) -> usize {
 }
 
 /// The pieces a dungeon's rooms stand, each its kind and its box (min x, min y, max x, max y, bottom, top), clear of
-/// the ground's rock and solids, of each other and of `kept` rooms.
+/// the ground's rock and solids, of each other and of `kept` rooms; none on a great space's floor, where a fall ends
+/// and its ledges stand, or in a seal's arena (`Dungeon::set_apart`).
 pub(crate) fn pots_of(dungeon: &Dungeon, ground: &DungeonGround, kept: &[usize]) -> Vec<(Kind, [f64; 6])> {
     let mut laid: Vec<(Kind, [f64; 6])> = Vec::new();
     for (number, room) in dungeon.rooms.iter().enumerate() {
-        let shut = number == dungeon.way_in.room || number == dungeon.end() || dungeon.vaults.contains(&number);
+        let shut = number == dungeon.way_in.room
+            || number == dungeon.end()
+            || dungeon.vaults.contains(&number)
+            || dungeon.set_apart(number);
         if shut || kept.contains(&number) {
             continue;
         }

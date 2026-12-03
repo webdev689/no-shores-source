@@ -26,7 +26,7 @@ pub(crate) enum Won {
 const LANDED_M: (f64, f64) = (dungeon::CELL_M / 2.0, 1.0);
 
 /// One checkpoint: where a fallen player stands at it (x, y, z), the way they face, how far along the activity it lies
-/// (a dungeon room's walk from the way in, or a mission post's distance from its first spawn), and what wins it.
+/// (in a dungeon, `progress` of its ground; a mission post's distance from its first spawn), and what wins it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Checkpoint {
     pub at: [f64; 3],
@@ -35,9 +35,34 @@ pub(crate) struct Checkpoint {
     pub won: Won,
 }
 
+/// How far along a dungeon each cell lies, as its checkpoints rank: the main way's step a walk to it leaves the main
+/// way at, its steps off the main way after it breaking ties alone; none where no walk reaches. A walk's own length
+/// would rank a seal down a long side way past a space crossed after it, and so stand the fallen before that space.
+pub(crate) fn progress(dungeon: &Dungeon) -> Vec<Option<f64>> {
+    let mut joined: Vec<Option<(u32, u32)>> = vec![None; dungeon.cells.len()];
+    let mut todo = std::collections::VecDeque::new();
+    for (step, &cell) in (0_u32..).zip(&dungeon.main_way) {
+        if joined[cell].is_none() {
+            joined[cell] = Some((step, 0));
+            todo.push_back(cell);
+        }
+    }
+    while let Some(cell) = todo.pop_front() {
+        let Some((step, off)) = joined[cell] else { continue };
+        for next in dungeon.walk_from(cell) {
+            if joined[next].is_none() {
+                joined[next] = Some((step, off + 1));
+                todo.push_back(next);
+            }
+        }
+    }
+    let past = f64::from(u32::try_from(dungeon.cells.len()).unwrap_or(u32::MAX)) + 1.0;
+    joined.iter().map(|found| found.map(|(step, off)| f64::from(step) + f64::from(off) / past)).collect()
+}
+
 /// A great space's landing's checkpoint: at the landing, facing into the space from its way in and out of it from its
-/// way out, as far along as the landing's own walk.
-fn landing_of(dungeon: &Dungeon, walks: &[u32], space: &dungeon::Space, cell: usize) -> Option<Checkpoint> {
+/// way out, as far along as the landing lies.
+fn landing_of(dungeon: &Dungeon, along: &[Option<f64>], space: &dungeon::Space, cell: usize) -> Option<Checkpoint> {
     let inside = |next: &usize| dungeon.cells[*next] == Cell::Void || dungeon.room_at(*next) == Some(space.floor);
     let inner = SIDES.into_iter().filter_map(|side| dungeon.beside(cell, side)).find(inside)?;
     let at = dungeon.standing_point(cell);
@@ -46,7 +71,7 @@ fn landing_of(dungeon: &Dungeon, walks: &[u32], space: &dungeon::Space, cell: us
     } else {
         (dungeon.centre(inner), [at[0], at[1]])
     };
-    let along = f64::from(*walks.get(cell)?);
+    let along = (*along.get(cell)?)?;
     Some(Checkpoint { at, facing: bearing(from, to), along, won: Won::Landing(cell) })
 }
 
@@ -70,15 +95,14 @@ impl Room {
     /// its Court in the end room, then each great space's landings, its way in's and its way out's.
     pub(crate) fn lay_dungeon_checkpoints(&mut self, dungeon: &Dungeon, bands: &[(usize, usize)]) {
         let walks = crate::encounter_plan::walks(dungeon);
+        let along = progress(dungeon);
         let mut laid = Vec::new();
-        // The Court is the last checkpoint, though a seal's room may lie farther by walk than the end's (a Chasm's
-        // floor, reached by no walk, aside).
-        let walked = dungeon.rooms.iter().map(|found| found.walk).filter(|&walk| walk != u32::MAX);
-        let farthest = walked.max().unwrap_or(0);
+        // The Court is the last checkpoint, past every step of the main way.
+        let last = f64::from(u32::try_from(dungeon.main_way.len()).unwrap_or(u32::MAX)) + 1.0;
         let mut lay = |room: usize, won: Won| {
-            let walk =
-                if won == Won::Court { farthest + 1 } else { dungeon.rooms.get(room).map_or(0, |found| found.walk) };
-            let along = f64::from(walk);
+            let cells = dungeon.rooms.get(room).map_or(&[][..], |found| &found.cells[..]);
+            let nearest = cells.iter().filter_map(|&cell| along[cell]).min_by(f64::total_cmp).unwrap_or(0.0);
+            let along = if won == Won::Court { last } else { nearest };
             if let Some((at, facing)) = doorway_of(dungeon, &walks, room) {
                 laid.push(Checkpoint { at, facing, along, won });
             }
@@ -93,7 +117,7 @@ impl Room {
             lay(dungeon.end(), Won::Court);
         }
         for space in &dungeon.spaces {
-            laid.extend([space.entry, space.exit].iter().filter_map(|&cell| landing_of(dungeon, &walks, space, cell)));
+            laid.extend([space.entry, space.exit].iter().filter_map(|&cell| landing_of(dungeon, &along, space, cell)));
         }
         self.respawning.checkpoints = laid;
     }
