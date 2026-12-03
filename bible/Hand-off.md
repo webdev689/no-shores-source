@@ -18,7 +18,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
   port or a dev server
 - Draft #114 The gear message carries the pledge once
-- Draft #335 World 2.0 grows every town with its own buildings, and Daggerfall's town blocks go
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
@@ -72,6 +71,10 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The grown towns (#335)**: pictured headless at noon only (Overlook from the sea, from above, a street, a market,
+  its inland gate near and far). Left for a real GPU and a hand: walking in through a gate, a hamlet's stepped streets,
+  the dense middle's frontage from the street, a snowed roof. Unchecked: whether a deep footing reads darker near than
+  its far mass between 208 and 260 m, where the near tier's footing grime meets the masses.
 - **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
   first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
   and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
@@ -316,6 +319,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **The cities' look** ([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]]), as the last
+  pictures of #335 show it: no road runs on outside a gate, so the wild grows to its arch; most roofs read grey; past
+  the dense middle the houses stand on bare grass with few trees; the foreshore by Overlook's harbour holds no houses
+  and no street reaches it.
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
@@ -543,12 +550,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   embers; the figure looks' readers of the embers pad (arrival, death, the Veiled shimmer, the contact shade) have no
   behaviour test; the motion's hash has a TypeScript and a WGSL body.
 - **The longest system notes**: Interface (1,485 lines, some 150 of them its `code:`), Dungeons (1,181), Gear (1,143),
-  Server (1,079) and Game (1,042) want splitting or tightening; Interface, Dungeons, Server and Game once #335 and #348,
-  which edit them, have merged.
-- **Decisions.md's lists are gone** (#350): Decisions.base's three views list the decisions. #335 and #348 each add a
-  line to the old lists, so merging `main` into either meets a conflict there: drop the list line, keep the rest.
+  Server (1,079) and Game (1,042) want splitting or tightening; Interface, Dungeons, Server and Game can be split now
+  that #335 and #348, which edited them, have merged.
 - **Status lines left in notes an open pull request edits** ("unchecked", "tested offline"): five in [[Layouts]] and
-  one in [[Server]] (the Saltgrass Downs' size); move them here once #335 and #348 merge.
+  one in [[Server]] (the Saltgrass Downs' size); both have merged, so they move here next.
 - **Gaps against DFO**, cut from the system notes' limits: Enhanced Plus's other themes (Stone, Iron, Ember, Forest,
   Night) and a settings screen to choose them; DFO's setting to keep the vitals shown when whole; the compass's places
   on a narrow screen; compass marks for the player's own boats, a party, the way out, a profession's nodes and Detect
