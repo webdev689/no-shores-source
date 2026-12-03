@@ -1,7 +1,7 @@
 //! The Pathway Gate, where Pathway Lane leaves the town for the forest: a stone gatehouse across the lane (a round
 //! arch between two square towers, battlements over all three, a slit in each tower's faces lit as the lamps come on),
-//! its two iron-bound doors standing open, and a stone wall from its towers up either bank. Nothing there is pressed:
-//! a body walks through under the arch and out along the ride.
+//! its two iron-bound doors, cut to the arch, standing open, and a stone wall from its towers up either bank. Nothing
+//! there is pressed: a body walks through under the arch and out along the ride.
 
 use crate::hub::{Laid, stand_by_socket};
 use crate::landmarks::turn_toward;
@@ -26,8 +26,8 @@ pub(crate) const WALL_ENDS_M: [f64; 2] = [-40.0, 40.0];
 const SUNK_M: f64 = 0.5;
 /// A merlon's length along its parapet (the gap between two the same), its thickness and its height, metres.
 const MERLON_M: [f64; 3] = [0.9, 0.6, 1.0];
-/// A door leaf's width (half the opening) and height, metres, and how far it stands open past square, degrees.
-const LEAF_M: [f64; 2] = [3.2, 4.6];
+/// How many upright boards a door leaf is of, and how far it stands open past square, degrees.
+const BOARDS: u32 = 16;
 const SPLAY_DEGREES: f64 = 12.0;
 
 /// The gatehouse, its doors and its wall on `level`.
@@ -113,24 +113,39 @@ fn merlons(solids: &mut Vec<Solid>, (from, to): ([f64; 2], [f64; 2]), top: f64) 
     }
 }
 
-/// The two doors, hung in the arch's town mouth and swung open into the town past square, each of planks with three
-/// iron straps across either face.
+/// The two doors, hung in the arch's town mouth and swung open into the town past square, each of upright boards cut
+/// to the arch's round head, so that swung shut the two would fill its opening, with three iron straps across either
+/// face where its boards stand tall enough.
 fn doors(level: f64, solids: &mut Vec<Solid>) {
-    let [wide, high] = LEAF_M;
+    // A leaf spans half the opening (four fifths of the arch's width), clear of its hinge and over the ground.
+    let radius = ARCH_M[0] * 0.4;
+    let (gap, foot) = (0.05, 0.05);
+    let wide = (radius - gap) / f64::from(BOARDS);
+    // The opening's height a distance from its middle: straight jambs, then the half-round head under its crown.
+    let head = |off_middle: f64| CROWN_M - radius + libm::sqrt((radius * radius - off_middle * off_middle).max(0.0));
     let splay = SPLAY_DEGREES.to_radians();
     for side in [-1.0, 1.0] {
-        let hinge = [GATE_X - ARCH_M[1] / 2.0, GATE_Y + side * ARCH_M[0] * 0.4];
+        let hinge = [GATE_X - ARCH_M[1] / 2.0, GATE_Y + side * radius];
         let toward = [-libm::cos(splay), side * libm::sin(splay)];
         let across = [toward[1], -toward[0]];
-        let middle = [hinge[0] + toward[0] * (wide / 2.0 + 0.05), hinge[1] + toward[1] * (wide / 2.0 + 0.05)];
         let turn = turn_toward(toward);
-        let leaf =
-            Solid::upright(Shape::Block, [middle[0], middle[1], level + 0.05], [0.18, wide, high], Material::Timber);
-        solids.push(leaf.turned(turn));
-        for face in [-1.0, 1.0] {
-            for up in [0.6, 2.3, 4.0] {
-                let at = [middle[0] + across[0] * face * 0.11, middle[1] + across[1] * face * 0.11, level + up];
-                let strap = Solid::upright(Shape::Block, at, [0.04, wide - 0.15, 0.14], Material::Iron);
+        let out = |along: f64, face: f64| {
+            [hinge[0] + toward[0] * along + across[0] * face, hinge[1] + toward[1] * along + across[1] * face]
+        };
+        // Each board as tall as the opening over its middle would be, the leaf shut.
+        let tops: Vec<f64> = (0..BOARDS).map(|board| head(radius - gap - (f64::from(board) + 0.5) * wide)).collect();
+        for (board, top) in (0u32..).zip(&tops) {
+            let [x, y] = out(gap + (f64::from(board) + 0.5) * wide, 0.0);
+            let size = [0.18, wide, top - foot];
+            solids.push(Solid::upright(Shape::Block, [x, y, level + foot], size, Material::Timber).turned(turn));
+        }
+        for up in [0.6, 2.3, 4.0] {
+            // From the first board standing over the strap to the leaf's free edge.
+            let first = tops.iter().position(|&top| top > up + 0.2).unwrap_or(tops.len());
+            let (from, to) = (gap + f64::from(first as u32) * wide + 0.05, radius - 0.1);
+            for face in [-1.0, 1.0] {
+                let [x, y] = out((from + to) / 2.0, face * 0.11);
+                let strap = Solid::upright(Shape::Block, [x, y, level + up], [0.04, to - from, 0.14], Material::Iron);
                 solids.push(strap.turned(turn));
             }
         }

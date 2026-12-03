@@ -59,13 +59,14 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 - **The Pathway Gate and the ride.** Where Pathway Lane leaves the town, 150 m east of the oak, a stone gatehouse
   stands across it: a round arch 8 m wide and 9 m tall, its opening 6.4 m, between two towers 12 m tall, battlements
   over all three, a slit in each tower's faces lit as the lamps come on and a lantern hung beside the arch on each
-  tower's faces; its two timber doors, strapped with iron, stand swung open into the town, and a stone wall 6 m tall
-  runs from the towers up either bank. Nothing there is pressed: a body walks under the arch and out along the ride, a
-  straight path of earth 4 m wide cut due east through the forest on a floor 14 m wide at the land's own height,
-  running 2.3 km from the gate so its end never shows. The town's section runs out along it to 2,150 m east of the oak
-  (`RIDE_SECTION_M`), 20 m wide for the first 400 m, where the dell's banks fall away beside it, and 80 m wide on
-  through level forest (`RIDE_NARROW_M`). The town still stands round the middle of the drawn ring, and a node's middle
-  and its sheet on the held map are its town's (`laidNodes`, `landSheetOf`).
+  tower's faces; its two timber doors, strapped with iron, their boards cut to the arch's round head so that shut they
+  would fill it, stand swung open into the town, and a stone wall 6 m tall runs from the towers up either bank. Nothing
+  there is pressed: a body walks under the arch and out along the ride, a straight path of earth 4 m wide cut due east
+  through the forest on a floor 14 m wide at the land's own height, running 2.3 km from the gate so its end never shows.
+  The town's section runs out along it to 2,150 m east of the oak (`RIDE_SECTION_M`), 20 m wide for the first 400 m,
+  where the dell's banks fall away beside it, and 80 m wide on through level forest (`RIDE_NARROW_M`). The town still
+  stands round the middle of the drawn ring, and a node's middle and its sheet on the held map are its town's
+  (`laidNodes`, `landSheetOf`).
 - **Its layout.** The settle lays each hub after every other node, and its claim comes after theirs among the claims
   each layout keeps clear of, so the others are laid as they are without it (`explore_hub::laid`, [[Layouts]], "Laid on
   the land"). Its section is its claim whole where no town stands, and its spawns are as drawn.
