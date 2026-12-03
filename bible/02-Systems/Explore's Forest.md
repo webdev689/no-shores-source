@@ -1,0 +1,74 @@
+---
+type: system
+status: live
+code:
+  - content/explore/beacon-shore.json
+  - crates/wilds/src/forest.rs#forests
+  - crates/wilds/src/shape.rs#floor
+  - crates/wilds/src/tract.rs#lay
+  - crates/wilds/src/dress.rs#dress
+  - crates/wilds/src/venture.rs#stop
+  - crates/room-wasm/src/forest_door.rs#forest_tract_json
+  - client/src/rules/forestRules.ts#startForestDoors
+  - client/src/game/explore/forestShots.ts#forestShot
+---
+# Explore's Forest
+
+The wilderness past an explore hub's Pathway Gate ([[Explore Hubs]]): contained blocks of towering old forest on steep
+ground, each leading to the next without end, after Red Dead 2's Tall Trees
+([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]), laid anew each
+week from handcrafted shapes ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]).
+The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Explore's Forest as Claude Builds It]]).
+
+## How it works
+
+- **A region's forest.** Each region's forest is a file in `content/explore/` (the Beacon Shore's,
+  `beacon-shore.json`): its region, its climate, the islands' kit its modules come from, the level over the sea its
+  heights are written from (the Beacon Shore's 6 m, its floors clear of the sand the islands' drawing paints on ground
+  under 3 m), and its tracts, the blocks a trip rides through. A tract is written by hand: its names, its trail from its
+  way in to its way on, each turn with the height the ground stands at there, how far either side of the trail is kept
+  clear, its floors (the open ground off the trail, each a capsule), the heights the floor rises to off the trail, how
+  high its banks rise, its cliffs (stretches of the trail, a share of its length, and the side), its stacks, outcrops
+  and elder trees, and how thick its trees, ferns and the great trees on its floor stand.
+- **The Beacon Shore's five.** A stand of great trees, 320 m of trail climbing 6 m over broad floors, its banks 16 to
+  26 m; a gorge, 330 m between cliffs on both sides nearly all its length, its walls 26 to 36 m; a ridge path, 410 m
+  rising 13 m and falling to 5 m, a cliff along one side; a glade, a round clearing 100 m across with an elder tree and
+  a rock stack in it; and a climb, 540 m of switchbacks rising 19 m. Each has four names.
+- **Laid each week.** A tract is laid whole from its kind and a seed (`Tract::lay`): mirrored north to south or not;
+  the trail's inner turns swayed up to 3 m across its way and raised or lowered up to 0.8 m; its floors widened or
+  narrowed by up to 8 in a hundred; its rises shifted up to 1.5 m. The floor's height is eased between the heights
+  written along the trail and its rises, rolling up to 1.2 m away from the trail. Past the floor's edge the bank rises
+  to its height, drawn from the tract's range and swinging by up to three tenths round the tract, in 12 m, rough on its
+  face, and the ground ends 2 m past its top, so a body that scrambles up is held there, inside the tract, as in a
+  passage's hollow ([[Passages]]). The ground is a grid of heights 2 m apart over the floors and banks, and 44 m past
+  them, where the page draws the woods on at the bank's top.
+- **Its dressing.** From the region's kit (`dress`): cliffs every 9 m along each cliff's stretch, set into the bank at
+  the floor's edge facing the trail; stacks and outcrops as written, and boulders scattered off the trail; elder trees
+  as written, the kit's tallest tree; great trees, grown 2.4 to 3.4 times over, on a grid over the floor (as thick as
+  the tract says), the banks and the woods past them; ordinary trees, 1.1 to 1.8 times over, between their crowns;
+  ferns off the trail, and grass along its edges. The cliffs, rocks and trees it places stand 9 m clear of its doors and
+  where a body arrives, and nothing with a solid stands within the trail's clear breadth; the page grows each tree as
+  its climate's kind (on Saltmere, oaks and pines, [[Nature]]).
+- **Its doors.** Its way in stands at the trail's first turn and its way on at its last, each facing into the tract;
+  a body arrives 6 m along the trail from its way in, facing along it.
+- **A trip.** A week's forest of a region (`Venture`) stands a tract at every depth from 1, the first past the gate,
+  without end, drawn from the region and the week alone, so every player riding it that week rides the same forest. In
+  each round of five depths every tract stands once, in an order drawn for the round, never the same tract twice in a
+  row; each is named by one of its own names, the next of them each round it comes round again; and each depth's tract
+  is laid from the week's and the depth's seed.
+- **On the page.** The room module lays a tract of a region's week's trip at a depth, and its ground, as the room
+  will (`room_forest_tract`, `room_forest_heights`), and the page reads both (`startForestDoors`). Its pictures are
+  drawn through the game's own renderer as a passage's hollow is, its floor the forest's leaf litter, from a rider's eye
+  at the arrival, halfway along the trail, or over the whole tract (`forestShot`, `tools/forestShots.json`).
+
+## Limits
+
+- No player reaches it yet: the Pathway Gate stays shut, and no room stands a tract, nor the fade between blocks with
+  the block's name and how deep the player has travelled, nor the way back by the way in to the block before or to
+  Underbough. What a player finds in the blocks is still to be talked through (Open Questions, "Explore").
+- The trail is not drawn worn into the ground; logs and other floor pieces stand nowhere, the kit's driftwood having no
+  solid; the free models the owner may pick for its rocks, cliffs, floor pieces and set pieces are not yet chosen
+  ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]).
+- A tract's trees are oaks or pines by where they stand, as on an island, not by the tract.
+- A body walks every tract from its arrival to its way on and back to its way in, its trail clear and climbing no more
+  than a quarter of a metre a metre (tested offline); a horse on it is not yet tried.

@@ -1,0 +1,195 @@
+{
+  "size": [960, 540],
+  "shots": [
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 1
+        }
+      ],
+      "out": "target/forest/depth-1-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 1,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-1-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 1,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-1-above.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 2
+        }
+      ],
+      "out": "target/forest/depth-2-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 2,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-2-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 2,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-2-above.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 3
+        }
+      ],
+      "out": "target/forest/depth-3-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 3,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-3-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 3,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-3-above.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 4
+        }
+      ],
+      "out": "target/forest/depth-4-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 4,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-4-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 4,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-4-above.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 5
+        }
+      ],
+      "out": "target/forest/depth-5-arrive.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 5,
+          "along": 0.5
+        }
+      ],
+      "out": "target/forest/depth-5-along.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [
+        {
+          "week": 2900,
+          "depth": 5,
+          "above": true
+        }
+      ],
+      "out": "target/forest/depth-5-above.png"
+    }
+  ]
+}

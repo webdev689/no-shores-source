@@ -43,12 +43,12 @@ pub(crate) struct Shape {
 }
 
 impl Shape {
-    /// The tract's shape as its draws lay it.
-    pub(crate) fn of(kind: &TractKind, draws: &mut Draws, roll: Noise) -> Self {
+    /// The tract's shape as its draws lay it, its heights written from `level` over the sea.
+    pub(crate) fn of(kind: &TractKind, level: f64, draws: &mut Draws, roll: Noise) -> Self {
         let flip = if draws.unit() < 0.5 { 1.0 } else { -1.0 };
         let mirrored = |[x, y, rest]: [f64; 3]| [x, y * flip, rest];
         let last = kind.trail.len() - 1;
-        let mut trail: Vec<[f64; 3]> = kind.trail.iter().copied().map(mirrored).collect();
+        let mut trail: Vec<[f64; 3]> = kind.trail.iter().map(|&[x, y, height]| [x, y * flip, level + height]).collect();
         for at in 1..last {
             let (before, after) = (trail[at - 1], trail[at + 1]);
             let (east, south) = (after[0] - before[0], after[1] - before[1]);
@@ -81,7 +81,7 @@ impl Shape {
         }
         keys.push(trail[last]);
         for &[x, y, height] in &kind.rises {
-            keys.push([x, y * flip, height + draws.between(-RISE_SHIFT_M, RISE_SHIFT_M)]);
+            keys.push([x, y * flip, level + height + draws.between(-RISE_SHIFT_M, RISE_SHIFT_M)]);
         }
         let cliffs = kind.cliffs.iter().map(|&[from, to, side]| [from, to, side * flip]).collect();
         Shape {

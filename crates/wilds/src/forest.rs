@@ -53,6 +53,9 @@ pub struct Forest {
     pub climate: String,
     /// The islands' kit its rocks, cliffs and stacks come from.
     pub kit: String,
+    /// The height over the sea its tracts' heights are written from, metres: their floors stand clear of the shore
+    /// the islands' drawing paints on ground under 3 m.
+    pub level: f64,
     pub tracts: Vec<TractKind>,
 }
 
@@ -73,6 +76,9 @@ pub(crate) fn read(text: &str) -> Result<Forest, String> {
         if tract.wall[0] > tract.wall[1] || tract.great_every <= 0.0 || tract.trees_every <= 0.0 {
             return Err(format!("{named}: walls least to most, and trees standing apart"));
         }
+    }
+    if !forest.level.is_finite() || forest.level < 0.0 {
+        return Err(format!("{}: a level over the sea", forest.region));
     }
     if forest.tracts.len() < 2 {
         return Err(format!("{}: two tracts at least, so no tract follows itself", forest.region));

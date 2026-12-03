@@ -106,9 +106,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 
 ## Limits
 
-- Underbough is the only hub, and nothing lies past its Pathway Gate yet: Explore's wilderness is still to be built,
-  as contained blocks each leading to the next, after Red Dead 2's Tall Trees
-  ([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]).
+- Underbough is the only hub, and its Pathway Gate stays shut: its forest's blocks are laid ([[Explore's Forest]]),
+  but no room stands them yet.
 - A body still climbs the palisade and stands on its stakes, as on any wall; past them it is outside the section and
   warned back (tested offline).
 - The Saltgrass Downs still stands until its removal, its brief's Sunken Gate area and `breach-gate` module scenery

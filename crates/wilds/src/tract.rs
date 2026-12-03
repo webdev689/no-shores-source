@@ -105,7 +105,7 @@ impl Tract {
     #[must_use]
     pub fn lay(forest: &Forest, kind: &TractKind, seed: u64) -> Self {
         let mut draws = Draws::of(seed, 0x7a1);
-        let shape = Shape::of(kind, &mut draws, Noise::new(mix(seed, 0x7a2)));
+        let shape = Shape::of(kind, forest.level, &mut draws, Noise::new(mix(seed, 0x7a2)));
         let ground =
             Ground { shape, rise: draws.between(kind.wall[0], kind.wall[1]), banks: Noise::new(mix(seed, 0x7a3)) };
         let [west, north, east, south] = ground.shape.reach();

@@ -78,7 +78,7 @@ pub const CRATES: &[CrateRule] = &[
         name: "room-wasm",
         workspace: &[
             "combat", "dungeon", "foes", "gear", "isle", "land", "movement", "naval", "passage", "protocol", "room",
-            "sailing", "sky", "world",
+            "sailing", "sky", "wilds", "world",
         ],
         outside: &["serde", "serde_json"],
         door: true,

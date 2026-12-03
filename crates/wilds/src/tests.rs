@@ -12,6 +12,9 @@ const REGION: &str = "The Beacon Shore";
 const DOOR_REACH_M: f64 = 2.5;
 /// The steepest the trail climbs or falls, rise over run, over each metre ridden: a gallop's.
 const TRAIL_STEEPEST: f64 = 0.25;
+/// The height under which the islands' drawing paints the shore's sand, metres (client/src/islands/isleShader.ts
+/// `BEACH_M`, and the breadth it fades over).
+const SHORE_M: f64 = 3.0;
 
 fn the_forest() -> &'static Forest {
     forest(REGION).expect("the Beacon Shore's forest")
@@ -146,4 +149,13 @@ fn each_round_of_a_trip_holds_every_tract_once_and_none_follows_itself() {
     }
     let (one, other) = (Venture::of(forest, 2900), Venture::of(forest, 2901));
     assert!((1..=20).any(|depth| one.stop(depth) != other.stop(depth)), "another week, another forest");
+}
+
+#[test]
+fn every_tract_stands_clear_of_the_shore() {
+    for tract in laid() {
+        let lowest =
+            tract.ground.to_floats()[5..].iter().copied().filter(|height| height.is_finite()).fold(f64::MAX, f64::min);
+        assert!(lowest >= SHORE_M, "{}: its ground falls to {lowest:.1} m over the sea", tract.key);
+    }
 }

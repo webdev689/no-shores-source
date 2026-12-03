@@ -31,6 +31,7 @@ mod dress_door;
 mod dwelling_door;
 mod fighter_door;
 mod finds_door;
+mod forest_door;
 mod fleet_door;
 mod gear_door;
 mod guild_door;

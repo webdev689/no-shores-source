@@ -194,7 +194,7 @@ pub fn zone_heights(island: &str, week: u64, number: u16) -> Vec<u8> {
 ///
 /// # Safety
 /// `address` must point at `length` readable bytes.
-unsafe fn text_at(address: *const u8, length: usize) -> String {
+pub(crate) unsafe fn text_at(address: *const u8, length: usize) -> String {
     // SAFETY: the caller promises `length` readable bytes at `address`.
     String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned()
 }

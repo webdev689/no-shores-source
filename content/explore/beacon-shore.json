@@ -2,6 +2,7 @@
   "region": "The Beacon Shore",
   "climate": "temperate-coast",
   "kit": "temperate",
+  "level": 6,
   "tracts": [
     {
       "key": "stand",

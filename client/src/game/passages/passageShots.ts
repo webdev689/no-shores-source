@@ -61,7 +61,7 @@ async function doorOf() {
 }
 
 /** The texture's pixels as a PNG's data URL. */
-async function readBack(device: GPUDevice, target: GPUTexture): Promise<string> {
+export async function readBack(device: GPUDevice, target: GPUTexture): Promise<string> {
   const [width, height] = [target.width, target.height];
   const row = Math.ceil((width * 4) / 256) * 256;
   const buffer = device.createBuffer({
@@ -322,7 +322,7 @@ function zoneEye(plan: PassagePlan, floor: (x: number, y: number) => number | nu
 /** A hollow drawn as the game draws one: the islands' ground and modules and the land's own plants, lit and shadowed
  *  by the sky of its own climate over where it lies in the world (`at`) at the world's `hour`, under no sea, its
  *  embers' fires burning over it and their lamps lit (`CITY_LAMPS`); `pieces` answers what draws over it each frame. */
-async function hollowFrames(
+export async function hollowFrames(
   gpu: Gpu,
   shown: IsleShown,
   shot: Shot,
