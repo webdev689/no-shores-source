@@ -8,7 +8,7 @@ use combat::fighter::FighterId;
 use combat::shots::Line;
 use protocol::land::foe_numbers;
 use protocol::pack::quantized;
-use protocol::{Snapshot, UNTRIMMED_FLOATS, snapshot_bytes, standing_parts};
+use protocol::{Snapshot, UNTRIMMED_FLOATS, snapshot_bytes, standing_parts, work_of};
 use room::public::PublicSeen;
 use room::{Event, FoeSeen, Plate, PlayerId, Reviving, Room, Seen, SpellSeen};
 use std::collections::{BTreeMap, VecDeque};
@@ -69,7 +69,7 @@ pub struct Sent {
 /// A ship parked at the room's island: its player's account, the number it is sent under, and the ship and its looks.
 pub type Parked = (String, PlayerId, room::sea::Ship, room::sea::ShipLook);
 
-/// What a player's figure shows and where they stand, as bytes to tell whether it changed.
+/// What a player's figure shows, where they stand and what they work, as bytes to tell whether it changed.
 fn look_bytes(seen: &Seen) -> Vec<u8> {
     let mut bytes = seen.shown.anim.as_bytes().to_vec();
     bytes.extend(seen.shown.frame.to_le_bytes());
@@ -77,6 +77,7 @@ fn look_bytes(seen: &Seen) -> Vec<u8> {
     let (standing, ticks) = standing_parts(seen.standing);
     bytes.push(standing);
     bytes.extend(ticks.to_le_bytes());
+    bytes.push(work_of(seen.work));
     bytes
 }
 

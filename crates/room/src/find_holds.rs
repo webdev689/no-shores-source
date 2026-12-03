@@ -159,12 +159,12 @@ impl Room {
         self.at_seas(middle.or(garrisoned).unwrap_or(1)).max(1)
     }
 
-    /// The island's resource here, by its place in the catalogue's list: the patrol's nodes', else its island's.
+    /// The island's resource here, by its place in the catalogue's list: that of the island its nodes draw from
+    /// (`gather/`), else of its own island, else the one its first pile pictures.
     pub(crate) fn resource_here(&self) -> Option<usize> {
-        let noded = self.resource_nodes.first().map(|node| usize::from(node.resource));
-        noded.or_else(|| {
-            let island = self.island?;
-            gear::catalogue::catalogue().resources.iter().position(|resource| resource.continent == island)
-        })
+        let place = self.gather.place.or(self.island);
+        let resources = &gear::catalogue::catalogue().resources;
+        let of_place = place.and_then(|place| resources.iter().position(|resource| resource.continent == place));
+        of_place.or_else(|| self.nodes().iter().find_map(crate::gather::MaterialNode::pictured).map(usize::from))
     }
 }

@@ -3,7 +3,7 @@
 
 use crate::pack::{masked, quantized, varints};
 use crate::plates_wire::plates_vector;
-use crate::{UNTRIMMED_FLOATS, dressed_vector, finish_snapshot, messages, standing_parts};
+use crate::{UNTRIMMED_FLOATS, dressed_vector, finish_snapshot, messages, standing_parts, work_of};
 use combat::fighter::FighterId;
 use combat::shots::Line;
 use combat::{Shot, Status};
@@ -154,6 +154,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
             let (frame, facing) = (seen.shown.frame, seen.shown.facing);
             let (standing, standing_ticks) = standing_parts(seen.standing);
             let (player, acknowledged) = (seen.player, seen.acknowledged);
+            let work = work_of(seen.work);
             let args = messages::SeenArgs {
                 player,
                 acknowledged,
@@ -165,6 +166,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
                 standing_ticks,
                 packed,
                 changed,
+                work,
             };
             messages::Seen::create(&mut builder, &args)
         })

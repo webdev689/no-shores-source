@@ -189,7 +189,7 @@ impl Room {
                 round.waves >= AMBUSH_WAVES && round.wave_foes.iter().all(|&id| !self.standing_foe(id))
             }
             Deal::Reliquary => round.opened,
-            Deal::Vein => !self.resource_nodes.is_empty() && round.gathered.len() >= self.resource_nodes.len(),
+            Deal::Vein => !self.nodes().is_empty() && round.gathered.len() >= self.nodes().len(),
             Deal::Skirmish | Deal::Vault | Deal::Lamp => self.guards_down(),
         }
     }

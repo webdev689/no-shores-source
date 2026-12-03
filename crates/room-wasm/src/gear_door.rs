@@ -15,12 +15,12 @@ pub fn furnish(bytes: &[u8]) -> bool {
         return false;
     }
     let stall = stall.iter().all(|number| number.is_finite()).then_some(*stall);
-    let nodes = nodes.chunks_exact(3).map(|node| room::ResourceNode {
-        x: node[0],
-        y: node[1],
-        // A course stands on open ground at 0 m.
-        z: 0.0,
-        resource: u8::try_from(node[2] as u32).unwrap_or_default(),
+    // A course stands on open ground at 0 m; each node is worked by the skill whose material its resource is.
+    let nodes = nodes.chunks_exact(3).map(|node| {
+        room::gather::MaterialNode::of_resource(
+            [node[0], node[1], 0.0],
+            u8::try_from(node[2] as u32).unwrap_or_default(),
+        )
     });
     let nodes = nodes.collect();
     with_open(|opened| match opened {

@@ -56,6 +56,7 @@ const REFUSALS: Readonly<Record<number, string>> = {
   113: 'Set in another slot.',
   114: 'Not owned yet.',
   115: 'Not yours yet.',
+  119: 'Fishing comes later.',
   136: 'No such keeper.',
   137: 'Nothing more to say.',
   138: 'No core to choose.',

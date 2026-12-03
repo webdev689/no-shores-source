@@ -54,9 +54,11 @@ impl Room {
                     self.step_dead(id, input, seen, &view);
                     continue;
                 }
-                // The Lodestone's bearer holds no weapon: their swing is its Strike (`breach/lodestone.rs`).
+                // The Lodestone's bearer holds no weapon: their swing is its Strike (`breach/lodestone.rs`). Nor does
+                // one working a node, their weapon put away for their tool.
+                let away = bearer || found.gathering.is_some();
                 let asked_arms =
-                    if bearer { BARE_HANDS } else { allowed_arms(Arms::from_code(input.arms), &found.character) };
+                    if away { BARE_HANDS } else { allowed_arms(Arms::from_code(input.arms), &found.character) };
                 let held = found.fighter.holding(asked_arms);
                 // A player swings only with a melee weapon in hand: bare hands and a ranged weapon throw no blow, and
                 // the button takes up no weapon. The Lodestone's bearer holds it, and their swing is its Strike; the

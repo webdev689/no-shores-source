@@ -5,8 +5,10 @@
 
 use super::*;
 use crate::arts::Cast;
-use crate::asks::{Asked, Counter, CounterKind, ResourceNode, answer_code};
+use crate::asks::{Asked, Counter, CounterKind, answer_code};
 use crate::garrison::garrison_tests::{baked_ground, run_baked};
+use crate::gather::MaterialNode;
+use crate::gather::act_tests::work;
 use crate::{Floor, NodeKind, Section};
 use gear::asks::Refusal;
 use gear::quests::{Goal, GoalDef, GoalKind, TaskDef, keeper_key, quests};
@@ -291,54 +293,70 @@ fn a_node_is_entered_and_a_sea_island_landed_on_as_the_character_arrives() {
     assert_eq!(now(&cove, player).1, counted(isle, 0), "a cove is no guarded isle");
 }
 
+/// A gather goal's resource, by its place in the catalogue: the one it names, else the first.
+fn gathered_for(goal: &GoalDef) -> (Option<usize>, u8) {
+    let Goal::Gather(gather) = &goal.goal else { unreachable!("a gather") };
+    let resources = &gear::catalogue::catalogue().resources;
+    let named = gather.resource.as_ref().and_then(|id| resources.iter().position(|found| &found.id == id));
+    (named, u8::try_from(named.unwrap_or(0)).expect("a resource"))
+}
+
 #[test]
-fn a_resource_gathered_counts_for_its_goal() {
-    let (key, _) = goal_where(|task, goal| goal.kind() == GoalKind::Gather && (task.goals.len() > 1 || goal.count > 1));
+fn a_gather_counts_for_its_goal_once_it_gives_what_the_goal_names() {
+    let (key, goal) =
+        goal_where(|task, goal| goal.kind() == GoalKind::Gather && (task.goals.len() > 1 || goal.count > 1));
+    let (named, pile) = gathered_for(goal);
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.furnish(None, vec![ResourceNode { x: 1.0, y: 0.0, z: 0.0, resource: 0 }]);
+    room.furnish(None, vec![MaterialNode::of_resource([1.0, 0.0, 0.0], pile)]);
     let player = joined(&mut room, &on_goal(key), [0.0, 0.0]);
     room.answer(player, Asked::Gather { node: 0 });
+    room.answer(player, Asked::Gather { node: 0 });
     assert_eq!(now(&room, player).1, counted(key, 0), "begun, not yet gathered");
-    // Held through its two seconds, the player standing still.
-    for _ in 0..=crate::asks::GATHER_TICKS {
-        room.tick();
+    room.answer(player, Asked::StopGather);
+    // Each gather draws from its place's table: it counts where it gave the resource the goal names, or any.
+    let stock = |room: &Room| named.map_or(0, |at| room.players[&player].character.materials.resource(at));
+    for _ in 0..60 {
+        room.players.get_mut(&player).expect("in").spent.clear();
+        let before = stock(&room);
+        assert_eq!(work(&mut room, player, 0, false), 0);
+        let gave = named.is_none() || stock(&room) > before;
+        assert_eq!(now(&room, player).1, counted(key, u16::from(gave)), "counted as it gave");
+        if gave {
+            return;
+        }
     }
-    assert_eq!(now(&room, player).1, counted(key, 1));
+    panic!("sixty gathers and never the goal's resource");
 }
 
 #[test]
 fn a_full_stock_still_gathers_while_a_goal_asks_for_it_and_keeps_no_more() {
     let (key, goal) = goal_where(|task, goal| goal.kind() == GoalKind::Gather && task.goals.len() > 1);
-    let Goal::Gather(gather) = &goal.goal else { unreachable!("a gather") };
-    let resources = &gear::catalogue::catalogue().resources;
-    let named = gather.resource.as_ref().and_then(|id| resources.iter().position(|found| &found.id == id));
-    let asked = u8::try_from(named.unwrap_or(0)).expect("a resource");
-    let other = (asked + 1) % u8::try_from(resources.len()).expect("a few");
+    let (_, pile) = gathered_for(goal);
     let most = gear::character::STOCK_MOST;
     let mut character = on_goal(key);
-    for resource in [asked, other] {
-        character.materials.add(gear::character::Stuff::Resource(usize::from(resource)), most);
+    for resource in 0..gear::catalogue::catalogue().resources.len() {
+        character.materials.add(gear::character::Stuff::Resource(resource), most);
+    }
+    for ship in gear::ship::materials::ShipMaterial::ALL {
+        character.materials.ship.add(ship, most);
     }
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    let around = [[1.0, 0.0], [0.0, 1.0], [-1.0, 0.0], [0.0, -1.0], [0.7, 0.7]];
-    room.furnish(None, around.map(|[x, y]| ResourceNode { x, y, z: 0.0, resource: asked }).to_vec());
+    room.furnish(None, vec![MaterialNode::of_resource([1.0, 0.0, 0.0], pile)]);
     let player = joined(&mut room, &character, [0.0, 0.0]);
-    let wanted = u8::try_from(goal.count).expect("a few");
-    for node in 0..wanted {
-        let full = if named.is_some() { vec![other] } else { Vec::new() };
-        assert_eq!(room.full_of(player), full, "the goal still asks, for its own resource where it names one");
-        room.answer(player, Asked::Gather { node });
-        for _ in 0..=crate::asks::GATHER_TICKS {
-            room.tick();
+    for _ in 0..200 {
+        if now(&room, player).1 == counted(key, goal.count) {
+            break;
         }
+        room.players.get_mut(&player).expect("in").spent.clear();
+        assert!(room.full_of(player).is_empty(), "the goal still asks");
+        assert_eq!(work(&mut room, player, 0, false), 0, "a full stock still gathers what the goal asks for");
     }
     assert_eq!(now(&room, player).1, counted(key, goal.count), "each counted");
-    let stock = room.players[&player].character.materials.resource(usize::from(asked));
+    let stock = room.players[&player].character.materials.resource(usize::from(pile));
     assert_eq!(stock, most, "what the stock cannot hold is lost");
-    let mut full = vec![asked, other];
-    full.sort_unstable();
-    assert_eq!(room.full_of(player), full, "the goal met, nothing asks for a gather");
-    assert_eq!(room.gather_refused(player, wanted), Some(crate::asks::STOCK_FULL));
+    room.players.get_mut(&player).expect("in").spent.clear();
+    assert_eq!(room.full_of(player), [0], "the goal met, nothing asks for a gather");
+    assert_eq!(room.gather_refused(player, 0), Some(crate::asks::STOCK_FULL));
 }
 
 /// Asks a cast with its charge full, and ticks past its release.

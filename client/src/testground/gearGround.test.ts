@@ -19,11 +19,11 @@ test('a resource node is gathered within reach, and not once spent', () => {
   assert.deepEqual(nodesInReach({ x: 5, y: 0 }, NODES, null), []);
 });
 
-test("the stall wears a sealed Vestige's mark over it and each node not yet spent its resource's, as in the game", () => {
+test("the stall wears a sealed Vestige's mark over it and each node not yet spent its pile's, as in the game", () => {
   // The room sends the nodes a player may still gather: the first is spent.
   const lying = {
     spent: [0],
-    nodes: [{ index: 1, ...NODES[1] }],
+    nodes: [{ index: 1, x: 10, y: 0, skill: 1, picture: 1 }],
     drops: [{ id: 1, rarity: 3, slot: 0, at: [2, 2, 0] }],
   } as unknown as GearState;
   const marked = gearMarked({ x: 20, y: 0 }, lying);

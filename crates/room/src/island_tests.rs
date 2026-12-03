@@ -1,3 +1,4 @@
+use crate::gather::act_tests::work;
 use crate::island::WRECK_REACH;
 use crate::{PlayerId, Room, asks};
 use ::foes::factions::GREY_TITHE;
@@ -194,32 +195,28 @@ fn an_islands_nodes_all_stand_and_each_is_gathered_once_by_each_account_while_it
     let player = room.join().expect("a room with space");
     room.own(player, "account-a");
     let standing: Vec<u8> = room.nodes_for(player).map(|(index, _)| index).collect();
-    assert_eq!(standing.len(), plan.sites.nodes.len(), "every one at once");
-    assert!(room.nodes_for(player).all(|(_, node)| node.resource == BRINEGLASS), "the island's resource");
-    let node = isle::placed(plan.sites.nodes[0], AT);
+    assert_eq!(standing.len(), plan.nodes().len(), "every one at once");
+    assert_eq!(room.gather.place, Some("continent-1"), "drawing from the table of the island whose resource it is");
+    let stand = isle::placed(plan.nodes()[0].stand, AT);
     let gather = |room: &mut Room, player: PlayerId| {
-        stand_at(room, player, [node[0] + 1.0, node[1]]);
-        room.answer(player, asks::Asked::Gather { node: 0 });
-        for _ in 0..=asks::GATHER_TICKS {
-            room.tick();
-        }
-        room.player(player).expect("in").character.materials.resource(usize::from(BRINEGLASS))
+        stand_at(room, player, stand);
+        work(room, player, 0, false)
     };
-    assert!(gather(&mut room, player) > 0, "gathered");
+    assert_eq!(gather(&mut room, player), 0, "gathered");
     room.leave(player);
     let back = room.join().expect("a room with space");
     room.own(back, "account-a");
     assert!(!room.nodes_for(back).any(|(index, _)| index == 0), "spent for the account while the room is open");
     let other = room.join().expect("a room with space");
     room.own(other, "account-b");
-    assert!(gather(&mut room, other) > 0, "another account gathers it");
+    assert_eq!(gather(&mut room, other), 0, "another account gathers it");
     // The next landing opens the room again: what the room held gathered is gone with it, so the node is back for an
     // account whose character brings nothing gathered there today.
     let mut again = Room::island(&plan, AT, None, None, Some(BRINEGLASS));
     let landed = again.join().expect("a room with space");
     again.own(landed, "account-a");
     assert!(again.nodes_for(landed).any(|(index, _)| index == 0), "back on the next landing");
-    assert!(Room::island(&plan, AT, None, None, None).resource_nodes.is_empty(), "none without a resource");
+    assert!(Room::island(&plan, AT, None, None, None).nodes().is_empty(), "none without a resource");
 }
 
 #[test]
@@ -228,20 +225,16 @@ fn where_landings_are_checked_a_node_is_gathered_by_the_landed_alone_and_stands_
     const BRINEGLASS: u8 = 0;
     let mut room = Room::island(&plan, AT, None, None, Some(BRINEGLASS));
     assert!(room.check_landings());
-    let node = isle::placed(plan.sites.nodes[0], AT);
+    let stand = isle::placed(plan.nodes()[0].stand, AT);
     let gather = |room: &mut Room, player: PlayerId| {
-        stand_at(room, player, [node[0] + 1.0, node[1]]);
-        room.answer(player, asks::Asked::Gather { node: 0 });
-        room.player(player).expect("in").answer
+        stand_at(room, player, stand);
+        work(room, player, 0, false)
     };
     let player = room.join().expect("a room with space");
     room.own(player, "anchored");
     assert_eq!(gather(&mut room, player), asks::OUT_OF_REACH, "not landed: no gathering, as no scavenging");
     room.land("anchored", 7);
     assert_eq!(gather(&mut room, player), 0);
-    for _ in 0..=asks::GATHER_TICKS {
-        room.tick();
-    }
     assert!(room.player(player).expect("in").spent.iter().any(|&(node, _)| node == 0), "gathered");
     // Rejoined with its character, landed again, or in another room of the island, it stays spent for them until the
     // day turns.
@@ -275,14 +268,11 @@ fn an_islands_node_gathered_before_the_days_turn_stands_again_after_it_and_after
     const BRINEGLASS: u8 = 0;
     let mut room = Room::island(&plan, AT, None, None, Some(BRINEGLASS));
     room.set_minute(gear::clock::RESET_MINUTE - 10);
-    let node = isle::placed(plan.sites.nodes[0], AT);
+    let stand = isle::placed(plan.nodes()[0].stand, AT);
     let player = room.join().expect("a room with space");
     room.own(player, "account-a");
-    stand_at(&mut room, player, [node[0] + 1.0, node[1]]);
-    room.answer(player, asks::Asked::Gather { node: 0 });
-    for _ in 0..=asks::GATHER_TICKS {
-        room.tick();
-    }
+    stand_at(&mut room, player, stand);
+    assert_eq!(work(&mut room, player, 0, false), 0);
     assert!(!room.nodes_for(player).any(|(index, _)| index == 0), "spent the day it was gathered");
     room.set_minute(gear::clock::RESET_MINUTE + 10);
     room.tick();

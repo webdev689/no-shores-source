@@ -55,16 +55,17 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   const walk = { forward: 1, sideways: 0, yaw: 0.3, run: false, jump: false, letGo: false, mounted: false };
   for (let tick = 0; tick < 30; tick++) walked = rules.step(walked, walk);
   assert.equal(snapshot.tick, 1234n);
-  const read = snapshot.players.map(({ player, acknowledged, body, anim, frame, facing, standing }) => ({
-    seen: [player, acknowledged, anim, frame, facing, standing],
+  const read = snapshot.players.map(({ player, acknowledged, body, anim, frame, facing, standing, work }) => ({
+    seen: [player, acknowledged, anim, frame, facing, standing, work],
     body: floatsOf(body),
   }));
   assert.deepEqual(
     read.map((each) => each.seen),
     [
-      [7, 0, '', 0, 0, { kind: 'inside' }],
-      [9, 30, 'attack_sword', 4, 0.75, { kind: 'warned', ticks: 432 }],
+      [7, 0, '', 0, 0, { kind: 'inside' }, undefined],
+      [9, 30, 'attack_sword', 4, 0.75, { kind: 'warned', ticks: 432 }, 1],
     ],
+    'player 9 at a quarrying',
   );
   // The snapshot is player 9's: theirs crosses whole, and player 7's packed, each number within half a thousandth.
   assert.deepEqual(read[1]?.body, floatsOf(walked));

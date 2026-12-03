@@ -15,7 +15,7 @@ fn the_page_is_given_the_islands_plan_and_the_ground_its_room_stands_on() {
     assert_eq!(json["dungeon"], "crypt");
     assert_eq!(json["placements"].as_array().map(Vec::len), Some(plan.placements.len()));
     assert_eq!(json["wrecks"].as_array().map(Vec::len), Some(plan.sites.wrecks.len()));
-    assert_eq!(json["nodes"].as_array().map(Vec::len), Some(plan.sites.nodes.len()), "where its nodes stand");
+    assert!(json.get("nodes").is_none(), "its nodes come with each player's gear, where the room stands them");
     let at = [512_000.5, 301_000.25];
     let floats: Vec<f64> = heights_bytes(seed, "tundra", at)
         .chunks_exact(8)
@@ -43,7 +43,7 @@ fn an_islands_room_opens_on_the_seas_word_with_its_guards() {
     // As a newcomer finds them: every node standing, none yet gathered.
     let nodes = || {
         let count = with_open(|opened| match opened {
-            Opened::Land { room, .. } => room.nodes_for(u32::MAX).filter(|(_, node)| node.resource == 6).count(),
+            Opened::Land { room, .. } => room.nodes_for(u32::MAX).count(),
             _ => 0,
         });
         count.unwrap_or(0)
@@ -53,7 +53,7 @@ fn an_islands_room_opens_on_the_seas_word_with_its_guards() {
         format!(r#"{{"seed":"{seed}","climate":"steppe","at":[400000,300000],"guards":0,"levels":null,"resource":6}}"#);
     assert!(open_island(word.as_bytes()));
     let plan = Plan::new(seed, "steppe").expect("steppe dresses islands");
-    assert_eq!(nodes(), plan.sites.nodes.len(), "its water's resource stands in each of its nodes");
+    assert_eq!(nodes(), plan.nodes().len(), "its trees, rocks and shrubs, each a node");
     assert!(!open_island(br#"{"seed":"x","climate":"steppe","at":[0,0],"guards":0,"levels":null}"#));
     assert!(!open_island(br#"{"seed":"5","climate":"moon","at":[0,0],"guards":0,"levels":null}"#));
 }

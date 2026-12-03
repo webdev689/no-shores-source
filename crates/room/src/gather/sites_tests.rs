@@ -1,0 +1,113 @@
+//! Where nodes stand: a sea island's are its own dressing's, a dungeon's against its walls, each drawn the same each
+//! time and worked from open ground beside it.
+
+use super::act_tests::work;
+use super::sites::DUNGEON_APART_M;
+use super::{Look, MaterialNode};
+use crate::asks::NODE_REACH;
+use crate::{PlayerId, Room};
+use gear::skills::Skill;
+use isle::nodes::Growth;
+use movement::Terrain;
+
+/// Where the islands of these tests lie in the world.
+const AT: [f64; 2] = [612_345.5, 287_654.25];
+
+fn stand_at(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) {
+    let mut there = *room.fighter(player).expect("in");
+    (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_at(x, y));
+    room.set_fighter(player, there);
+}
+
+#[test]
+fn an_islands_nodes_are_its_trees_felled_rocks_quarried_and_shrubs_reaped_each_worked_from_beside_it() {
+    for (seed, climate) in [(3, "woodland"), (5, "highland"), (8, "rainforest"), (13, "tundra")] {
+        let plan = isle::Plan::new(seed, climate).expect("a climate that dresses islands");
+        let room = Room::island(&plan, AT, None, None, Some(2));
+        let drawn = plan.nodes();
+        assert_eq!(room.nodes().len(), drawn.len(), "{climate}: one for each the plan draws");
+        assert_eq!(room.gather.place, Some("continent-3"), "{climate}: Heartwood Resin's island's table");
+        for (node, from) in room.nodes().iter().zip(&drawn) {
+            let skill = match from.growth {
+                Growth::Tree => Skill::Forestry,
+                Growth::Rock => Skill::Quarrying,
+                Growth::Shrub => Skill::Gathering,
+            };
+            assert_eq!(node.skill, skill, "{climate}");
+            assert_eq!(node.look, Look::Placement(u32::try_from(from.placement).expect("few")), "{climate}");
+            assert_eq!([node.x, node.y], isle::placed(from.at, AT), "{climate}: moved with its island");
+            assert!((node.z - room.floor.height_at(node.x, node.y)).abs() < 1e-9, "{climate}: on its ground");
+        }
+        // Every one is worked from where it says a body stands.
+        let mut room = Room::island(&plan, AT, None, None, Some(2));
+        let player = room.join().expect("a room with space");
+        for (number, from) in (0..).zip(&drawn) {
+            stand_at(&mut room, player, isle::placed(from.stand, AT));
+            let body = room.fighter(player).expect("in").body;
+            let node = room.nodes()[usize::from(number)];
+            assert!(room.node_reached(&body, &node, NODE_REACH), "{seed} {climate}: node {number} out of reach");
+            assert_eq!(work(&mut room, player, number, true), 0, "{seed} {climate}: node {number} worked");
+        }
+    }
+}
+
+/// A patrol's dungeon by its number, laid.
+fn dungeon(number: usize) -> Room {
+    Room::dungeon("saltgrass-downs", number, Some((1, 4))).expect("a patrol's dungeon")
+}
+
+#[test]
+fn a_dungeon_stands_one_to_three_veins_and_at_most_a_pool_apart_against_its_walls_and_the_same_each_time() {
+    for number in 0..dungeon::PER_PATROL {
+        let room = dungeon(number);
+        let nodes = room.nodes();
+        let count = |skill: Skill| nodes.iter().filter(|node| node.skill == skill).count();
+        assert!((1..=3).contains(&count(Skill::Quarrying)), "{number}: {} veins", count(Skill::Quarrying));
+        assert!(count(Skill::Fishing) <= 1, "{number}: a pool at most");
+        assert_eq!(nodes.len(), count(Skill::Quarrying) + count(Skill::Fishing), "{number}: no other");
+        assert_eq!(nodes, dungeon(number).nodes(), "{number}: drawn the same each time");
+        for (nth, node) in nodes.iter().enumerate() {
+            let others = nodes[..nth].iter();
+            assert!(others.clone().all(|other| libm::hypot(other.x - node.x, other.y - node.y) >= DUNGEON_APART_M));
+            assert!(matches!(node.look, Look::Picture(_)), "{number}: a pile's picture");
+            // No chest stands where a node does.
+            let chest = room.finds.places.iter().any(|place| libm::hypot(place[0] - node.x, place[1] - node.y) < 0.1);
+            assert!(!chest, "{number}: a chest's place at {:?}", [node.x, node.y]);
+        }
+    }
+}
+
+#[test]
+fn a_dungeons_vein_is_worked_once_each_run_by_each_account() {
+    let mut room = dungeon(0);
+    let player = room.join().expect("a room with space");
+    room.own(player, "account-a");
+    let vein = room.nodes().iter().position(|node| node.skill == Skill::Quarrying).expect("a vein");
+    let (number, node) = (u8::try_from(vein).expect("few"), room.nodes()[vein]);
+    room.players.get_mut(&player).expect("in").fighter.health = 1e9;
+    stand_at(&mut room, player, [node.x, node.y]);
+    assert_eq!(work(&mut room, player, number, false), 0, "quarried");
+    room.set_minute(room.minute + 60 * 24 * 2);
+    room.leave(player);
+    let back = room.join().expect("a room with space");
+    room.own(back, "account-a");
+    assert!(!room.nodes_for(back).any(|(index, _)| index == number), "spent for the run, however long it lasts");
+    let water = room.nodes().iter().position(|node| node.skill == Skill::Fishing);
+    if let Some(pool) = water.and_then(|pool| u8::try_from(pool).ok()) {
+        let at = room.nodes()[usize::from(pool)];
+        stand_at(&mut room, back, [at.x, at.y]);
+        assert_eq!(work(&mut room, back, pool, false), super::FISHING_LATER, "fishing comes later");
+    }
+}
+
+#[test]
+fn a_passages_vein_is_quarried_and_pictured_as_ore() {
+    let resources = &gear::catalogue::catalogue().resources;
+    for (number, resource) in resources.iter().enumerate() {
+        let vein = MaterialNode::vein([0.0; 3], u8::try_from(number).expect("few"));
+        assert_eq!(vein.skill, Skill::Quarrying, "{}", resource.id);
+        let pictured = vein.pictured().and_then(|at| resources.get(usize::from(at))).expect("pictured");
+        assert_eq!(MaterialNode::of_resource([0.0; 3], vein.pictured().expect("a pile")).skill, Skill::Quarrying);
+        assert!(pictured.id == resource.id || pictured.id == "cairn_iron", "{}: {}", resource.id, pictured.id);
+    }
+}

@@ -182,9 +182,9 @@ pub struct Player {
     /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them: on a
     /// patrol until it returns (`patrol::RETURN_MINUTES`), on a sea island this landing.
     pub spent: Vec<(u8, u64)>,
-    /// The node they are gathering, E held, if they are; whether their last input rode a horse; and where their horse
-    /// is and their whistle for it (`horses.rs`).
-    pub gathering: Option<crate::asks::Gathering>,
+    /// The act they work at a node, if one is under way (`gather/`); whether their last input rode a horse; and where
+    /// their horse is and their whistle for it (`horses.rs`).
+    pub gathering: Option<crate::gather::Gathering>,
     pub mounted: bool,
     pub steed: crate::horses::Steed,
     /// The account that keeps their character, if one does: what they gathered follows it across a rejoin.

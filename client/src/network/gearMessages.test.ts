@@ -43,16 +43,26 @@ test('a patrol zone’s beacons and the task taken at one read back as the room 
   assert.equal(gear.patrolsDone, 0);
 });
 
-test('a resource the room says the stock is full of reads back as full', async () => {
-  // gear_wire_tests.rs writes it: full of the first resource, one short of full of the second, nothing asking.
+test('a node the room says a full stock refuses reads back as full, by its number', async () => {
+  // gear_wire_tests.rs writes it: every material a pile of Cairn Iron draws full, nothing asking; Goldgrass Seed's not.
   const gear = readFromRoom(await written('gear_full.bin'));
   if (gear?.kind !== 'gear') return assert.fail('a gear message');
   assert.deepEqual(gear.full, [0]);
 });
 
+test('each node reads back with its skill and its look: a pile by its picture, a tree by its placement', async () => {
+  // gear_wire_tests.rs writes it: a pile of Goldgrass Seed to reap, and the tree of a plan's seventh placement to fell.
+  const gear = readFromRoom(await written('gear_nodes.bin'));
+  if (gear?.kind !== 'gear') return assert.fail('a gear message');
+  assert.deepEqual(gear.nodes, [
+    { index: 0, x: 1.5, y: 2, skill: 2, picture: 4 },
+    { index: 1, x: -3.5, y: 4.25, skill: 0, placement: 7 },
+  ]);
+});
+
 test('a players own gear the server wrote reads back whole, every column spelled out', async () => {
-  // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed gathered at the stall's node, an
-  // Atheric Vestige for the head carried, half the ammunition, six asks answered, and an Ammo box lying.
+  // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed reaped at the stall's node, an
+  // Atheric Vestige for the head carried, half the ammunition, seven asks answered, and an Ammo box lying.
   const gear = readFromRoom(await written('gear.bin'));
   assert.equal(gear?.kind, 'gear');
   if (gear?.kind !== 'gear') return;
@@ -84,7 +94,7 @@ test('a players own gear the server wrote reads back whole, every column spelled
   );
   assert.equal(gear.bountyXp, 2_500, 'at level 20');
   assert.equal(typeof gear.day, 'number');
-  assert.deepEqual([gear.level, gear.answered, gear.answer, gear.atMage, gear.spent], [20, 6, 0, true, [0]]);
+  assert.deepEqual([gear.level, gear.answered, gear.answer, gear.atMage, gear.spent], [20, 7, 0, true, [0]]);
   assert.deepEqual([gear.ammo, gear.ammoMost, gear.ammoShare], [0, 0, 0.5]);
   assert.deepEqual(
     gear.drops.map((drop) => [drop.kind, drop.at, drop.from, drop.flying]),
@@ -101,7 +111,7 @@ test('a players own gear the server wrote reads back whole, every column spelled
     'a Normal bow found as itself lies as the item, and nothing else holds one',
   );
   assert.equal(gear.xp, 654_000n, "level 20's XP, which the rules' test grants");
-  assert.equal(gear.resources[4], 3, 'three of the node’s resource');
+  assert.ok((gear.standing?.skillXp[2] ?? 0) > 0, 'Gathering raised by the reaping at the node');
   // Each stock its own count there: Weapon and Armor Fragments, Weapon and Armor Essence, then Fruit of Dagon, the
   // order the inventory names them in (STOCK_NAMES).
   assert.deepEqual(gear.stocks, [11, 12, 13, 14, 2]);
@@ -146,9 +156,9 @@ test('a players own gear the server wrote reads back whole, every column spelled
 });
 
 test('where a player stands crosses as the server wrote it, away from Shape and while he is here', async () => {
-  // gear_wire_tests.rs writes both: the furnished player at the Test Ground's stall, its Arts mastered, and then
-  // pledged to the Lamplighters at rank 3, Arts at levels 3, 1 and 5, each life skill's XP, the Ember Plate barding
-  // worn and 9 Shapes on a Friday noon.
+  // gear_wire_tests.rs writes both: the furnished player at the Test Ground's stall, its Arts mastered and Goldgrass
+  // Seed reaped, and then pledged to the Lamplighters at rank 3, Arts at levels 3, 1 and 5, each life skill's XP, the
+  // Ember Plate barding worn and 9 Shapes on a Friday noon.
   const away = readFromRoom(await written('gear.bin'));
   const here = readFromRoom(await written('gear_shape.bin'));
   assert.ok(away?.kind === 'gear' && here?.kind === 'gear');
@@ -160,7 +170,10 @@ test('where a player stands crosses as the server wrote it, away from Shape and 
     artXp: [0, 0, 0],
     skillXp: [0, 0, 0, 0],
   };
-  assert.deepEqual(away.standing, { ...fresh, artOwned: [0b11_1111, 0b11_1111, 0b11_1111] }, 'every fragment owned');
+  const reaped = away.standing?.skillXp[2] ?? 0;
+  assert.ok(reaped > 0, 'Gathering raised by the reaping');
+  const owned = { artOwned: [0b11_1111, 0b11_1111, 0b11_1111], skillXp: [0, 0, reaped, 0] };
+  assert.deepEqual(away.standing, { ...fresh, ...owned }, 'every fragment owned');
   assert.deepEqual(away.cosmetics, [23, 0], 'the start pieces: bare, own colours');
   assert.deepEqual(away.worn, { dye: 0, coat: 0, barding: 23 }, 'no horse worn, so no coat');
   assert.deepEqual([away.shapes, away.shape], [0, null], 'he is away');
@@ -355,6 +368,7 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
       ASKS.grantOfficers,
       ASKS.scavenge,
       ASKS.stopGather,
+      ASKS.gatherDone,
       ASKS.finishPrologue,
       ASKS.takeBounty,
       ASKS.turnInBounty,
@@ -365,7 +379,8 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
     ],
     [
       ...['INFUSE', 'RECRUIT', 'STATION', 'DISMISS', 'TRAIN', 'CHOOSE_OFFICER', 'GRANT_OFFICERS', 'SCAVENGE'],
-      ...['STOP_GATHER', 'FINISH_PROLOGUE', 'TAKE_BOUNTY', 'TURN_IN_BOUNTY', 'TAKE_LETTER', 'TAKE_ALL_LETTERS'],
+      ...['STOP_GATHER', 'GATHER_DONE', 'FINISH_PROLOGUE', 'TAKE_BOUNTY', 'TURN_IN_BOUNTY', 'TAKE_LETTER'],
+      'TAKE_ALL_LETTERS',
       'FIND_LORE',
       'OPEN_FIND',
     ].map(number),

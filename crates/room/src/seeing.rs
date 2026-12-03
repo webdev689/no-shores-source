@@ -9,7 +9,7 @@ use combat::fighter::FighterId;
 use combat::shots::Line;
 
 /// A player as the room last stepped them: their fighter, where it stands with the room's section, what their figure
-/// showed with it, and the number of their last input it took.
+/// showed with it, the number of their last input it took, and the life skill whose act they work, if any (`gather/`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Seen {
     pub player: PlayerId,
@@ -17,6 +17,7 @@ pub struct Seen {
     pub standing: Standing,
     pub shown: Shown,
     pub acknowledged: u32,
+    pub work: Option<gear::skills::Skill>,
 }
 
 impl Room {
@@ -64,6 +65,7 @@ impl Room {
             standing: found.standing,
             shown: found.shown.clone(),
             acknowledged: found.acknowledged,
+            work: found.gathering.map(|gathering| gathering.skill),
         })
     }
 

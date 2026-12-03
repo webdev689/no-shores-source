@@ -44,7 +44,7 @@ fn a_task_counts_what_the_room_sees_and_pays_a_third_of_a_bounty_as_it_is_done()
     room.none_kept(player);
     room.players.get_mut(&player).expect("in").patrol.task = Some((0, 0));
     let felled = Feat::Felled { faction: 1, rank: 0, island: None };
-    room.saw(player, &Feat::Gathered { resource: 0 });
+    room.saw(player, &Feat::Gathered { resource: Some(0) });
     assert_eq!(room.player(player).expect("in").patrol.task, Some((0, 0)), "a gather is no foe felled");
     let before = room.player(player).expect("in").character.clone();
     for _ in 0..11 {

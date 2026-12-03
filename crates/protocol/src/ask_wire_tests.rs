@@ -37,6 +37,8 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gear(Ask::Train { officer: 3, column: 1, node: 2 }),
         Asked::Gear(Ask::ChooseOfficer { officer: 3, column: 1, node: 2 }),
         Asked::Gather { node: 2 },
+        Asked::GatherDone { node: 2, clean: true },
+        Asked::GatherDone { node: 3, clean: false },
         Asked::OpenChest { chest: 41 },
         Asked::StopGather,
         Asked::CutColours,

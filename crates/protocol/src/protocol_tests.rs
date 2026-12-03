@@ -40,6 +40,7 @@ pub fn players() -> Vec<Seen> {
             fighter: player(standing(1.5, -2.25), combat::arms::BARE_HANDS),
             standing: Standing::Inside,
             shown: Shown::default(),
+            work: None,
         },
         Seen {
             player: 9,
@@ -47,6 +48,7 @@ pub fn players() -> Vec<Seen> {
             fighter: fighting,
             standing: Standing::Warned { ticks_left: 432 },
             shown: swinging,
+            work: Some(gear::skills::Skill::Quarrying),
         },
     ]
 }
@@ -474,6 +476,8 @@ fn a_welcome_and_snapshots_read_back_to_the_bit() {
     let standings: Vec<Standing> =
         read.players().unwrap().iter().map(|seen| standing_of(seen.standing(), seen.standing_ticks())).collect();
     assert_eq!(standings, players.iter().map(|seen| seen.standing).collect::<Vec<_>>());
+    let work: Vec<u8> = read.players().unwrap().iter().map(|seen| seen.work()).collect();
+    assert_eq!(work, [0, 2], "working nothing, and quarrying");
     let foe = read.foes().unwrap().get(0);
     let numbers = unpack(foe.packed().unwrap().bytes(), crate::land::FOE_NUMBERS, MIDDLE).unwrap();
     assert!(foe.changed().is_none(), "a foe in a whole snapshot crosses whole");

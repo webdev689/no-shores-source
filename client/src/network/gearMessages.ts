@@ -43,10 +43,13 @@ export const ASKS = {
   dismiss: 60,
   train: 61,
   chooseOfficer: 62,
+  /** A node's act begun, by its number in `node`. */
   gather: 20,
+  /** A node's act said done (`node`), clean in `slot` 1, rough in 0: at its least time or after. */
+  gatherDone: 110,
   /** One's chest from a public event opened, by its number among one's drops in `item`. */
   openChest: 21,
-  /** A gather let go of before it is done: E released. */
+  /** A node's act let go of before it is done: E released, and nothing gathered. */
   stopGather: 67,
   grantVestige: 30,
   grantNamed: 31,
@@ -248,12 +251,16 @@ export interface GearDrop {
   readonly item?: GearItem;
 }
 
-/** A resource node standing that the player may still gather: its number in the room, where, and its resource. */
+/** A node standing that the player may still work: its number in the room, where, the skill that works it (0
+ *  Forestry, 1 Quarrying, 2 Gathering, 3 Fishing), and its look: the resource its pile pictures, or the tree, rock
+ *  or shrub of its island's plan by its placement. */
 export interface GearNode {
   readonly index: number;
   readonly x: number;
   readonly y: number;
-  readonly resource: number;
+  readonly skill: number;
+  readonly picture?: number;
+  readonly placement?: number;
 }
 
 /** A player's own gear, as the room sends it to them alone when it changes. `stocks` holds their Weapon and Armor
@@ -308,7 +315,8 @@ export interface GearState
   readonly collected?: readonly string[];
   /** The Ammo boxes they have walked over and taken in this room: a rise plays the ammo pickup. */
   readonly boxesTaken?: number;
-  /** The resources whose nodes they gather no more of, their stock full and no gather asked of them. */
+  /** The nodes standing for them, by number, that their full stock refuses: every material the node draws full, and
+   *  no gather of it asked of them. */
   readonly full?: readonly number[];
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
@@ -532,12 +540,23 @@ export function gearOf(gear: Gear): GearState {
   };
 }
 
-/** The resource nodes standing for the player, from the message's four numbers each. */
+/** The pile picturing no resource, in a node's fourth number. */
+const NO_PICTURE = 255;
+
+/** The nodes standing for the player, from the message's six numbers each: number, x, y, picture (255 for none),
+ *  skill and placement (-1 for none). */
 function nodesOf(numbers: readonly number[]): GearNode[] {
   const nodes: GearNode[] = [];
-  for (let start = 0; start + 3 < numbers.length; start += 4) {
-    const [index = 0, x = 0, y = 0, resource = 0] = numbers.slice(start, start + 4);
-    nodes.push({ index, x, y, resource });
+  for (let start = 0; start + 5 < numbers.length; start += 6) {
+    const [index = 0, x = 0, y = 0, picture = NO_PICTURE, skill = 0, placement = -1] = numbers.slice(start, start + 6);
+    nodes.push({
+      index,
+      x,
+      y,
+      skill,
+      ...(picture === NO_PICTURE ? {} : { picture }),
+      ...(placement < 0 ? {} : { placement }),
+    });
   }
   return nodes;
 }

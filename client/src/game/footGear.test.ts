@@ -14,6 +14,7 @@ import {
   STORY_BEHIND_ON_FOOT,
   gearInRoom,
   questRings,
+  skillLevel,
   tellsPrologue,
   useAt,
 } from './footGear.ts';
@@ -26,23 +27,30 @@ import type { StationInfo } from './nodes.ts';
 
 const WEAPONSMITH: StationInfo = { kind: 'weaponsmith', keeper: [0, -2], counter: [0, 0] };
 const CHANDLER: StationInfo = { kind: 'chandler', keeper: [20, -2], counter: [20, 0] };
+/** A vein to quarry, with Quarrying at level 12. */
 const lying = {
-  nodes: [{ index: 3, x: 10, y: 0, resource: 0 }],
+  nodes: [{ index: 3, x: 10, y: 0, skill: 1, picture: 0 }],
   resources: [0],
   drops: [{ id: 1, rarity: 3, slot: 0, at: [5, 5, 1] }],
+  standing: { skillXp: [0, 1440, 0, 0] },
 } as unknown as GearState;
 
-test('E at a counter opens its tab, and near a node asks the room to gather it', () => {
+test('E at a counter opens its tab, and near a node asks the room to work it, said done once held through', () => {
   const asked: GearAsk[] = [];
   const ask = (each: GearAsk) => asked.push(each);
   assert.match(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, lying, ask)?.words ?? '', /^The Weaponsmith/);
   const gather = useAt(10 + NODE_REACH_M - 0.1, 0, { stations: [WEAPONSMITH] }, lying, ask);
-  assert.match(gather?.words ?? '', /^Hold to gather /);
+  assert.equal(gather?.words, 'Mine · Quarrying 12', 'its act, its skill and the level in it');
   assert.equal(gather?.hold?.index, 3, 'held there, it gathers that node');
+  assert.equal(gather?.hold?.seconds, GATHER_S[1], "a quarrying's least time");
   assert.equal(capOn(gather), 'Hold', "on a phone its cap says the finger's hold");
   assert.equal(capOn(useAt(0.5, 0.5, { stations: [WEAPONSMITH] }, lying, ask)), 'Tap', 'a counter is tapped');
   gather?.run();
-  assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }]);
+  gather?.hold?.done?.();
+  assert.deepEqual(asked, [
+    { kind: ASKS.gather, node: 3 },
+    { kind: ASKS.gatherDone, node: 3, slot: 0 },
+  ]);
   assert.equal(
     useAt(10 + NODE_REACH_M + 0.1, 0, { stations: [WEAPONSMITH] }, lying, ask),
     null,
@@ -55,13 +63,37 @@ test('E at a counter opens its tab, and near a node asks the room to gather it',
   );
 });
 
-test('a node is not offered while the room says its resource is full', () => {
-  const ask = () => undefined;
+test('each node is offered by its act, held its least time, and a fishing is only asked', () => {
+  const asked: GearAsk[] = [];
   const near = 10 + NODE_REACH_M - 0.1;
-  // Carrying the most a bag holds, but asked to gather: the room leaves it off its full list.
-  const gear = { ...lying, resources: [999], full: [] } as GearState;
-  assert.ok(useAt(near, 0, {}, gear, ask)?.hold?.index === 3);
-  assert.equal(useAt(near, 0, {}, { ...gear, full: [0] }, ask), null, 'full');
+  const offered = (skill: number) => {
+    const gear = { ...lying, nodes: [{ index: 3, x: 10, y: 0, skill }], standing: undefined } as GearState;
+    return useAt(near, 0, {}, gear, (each) => asked.push(each));
+  };
+  const words = [0, 1, 2, 3].map((skill) => offered(skill)?.words);
+  assert.deepEqual(words, ['Fell · Forestry 0', 'Mine · Quarrying 0', 'Reap · Gathering 0', 'Fish · Fishing 0']);
+  assert.deepEqual(
+    [0, 1, 2].map((skill) => offered(skill)?.hold?.seconds),
+    [...GATHER_S],
+  );
+  const fishing = offered(3);
+  assert.equal(fishing?.hold, undefined, 'no hold: the room says fishing comes later');
+  fishing?.run();
+  assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }]);
+});
+
+test('a node is not offered while the room says a full stock refuses it', () => {
+  const near = 10 + NODE_REACH_M - 0.1;
+  const ask = () => undefined;
+  assert.equal(useAt(near, 0, {}, { ...lying, full: [] } as GearState, ask)?.hold?.index, 3);
+  assert.equal(useAt(near, 0, {}, { ...lying, full: [3] } as GearState, ask), null, 'full');
+});
+
+test("a life skill's level is the highest whose ten times its square its XP holds, 100 at most", () => {
+  assert.deepEqual(
+    [0, 9, 10, 39, 40, 1440, 99_999, 100_000, 400_000].map(skillLevel),
+    [0, 0, 1, 1, 2, 12, 99, 100, 100],
+  );
 });
 
 test('the room is told the prologue was played once for each word on the gear that says it is not kept', () => {
@@ -95,9 +127,13 @@ test('the bounty board is used where a player stands before it, though no keeper
 test("the page's reach and hold are the room's", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
   const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
-  const room = JSON.parse(written) as Record<'nodeReach' | 'gatherTicks' | 'gatherStirM', number>;
+  const room = JSON.parse(written) as Record<'nodeReach' | 'gatherStirM', number> & { gatherTicks: number[] };
   assert.equal(room.nodeReach, NODE_REACH_M);
-  assert.equal(room.gatherTicks / 60, GATHER_S);
+  assert.deepEqual(
+    room.gatherTicks.map((ticks) => ticks / 60),
+    [...GATHER_S],
+    'a felling, a quarrying and a reaping',
+  );
   assert.equal(room.gatherStirM, GATHER_STIR_M);
 });
 

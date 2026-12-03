@@ -95,9 +95,16 @@ fn a_guild_bounty_that_asks_for_gathers_lets_a_full_stock_gather_and_is_sent_as_
     let minute = (0..52).map(|weeks| IN_THE_WEEK + weeks * 7 * 1_440).find(|&at| drawn(at)).expect("a week drawing it");
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     room.set_minute(minute);
+    room.furnish(None, vec![crate::gather::MaterialNode::of_resource([0.0, 1.5, 0.0], 0)]);
     let player = room.join().expect("a room with space");
     let most = gear::character::STOCK_MOST;
-    room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
+    let materials = &mut room.players.get_mut(&player).expect("in").character.materials;
+    for resource in 0..gear::catalogue::catalogue().resources.len() {
+        materials.add(gear::character::Stuff::Resource(resource), most);
+    }
+    for ship in gear::ship::materials::ShipMaterial::ALL {
+        materials.ship.add(ship, most);
+    }
     while room.take_gear_change(player) {
         room.tick();
     }

@@ -81,13 +81,13 @@ test('asks the room let go hold it on for a second at most, and the next ask is 
   assert.ok(counted.ticks <= 13, `${counted.ticks} ticks`);
 });
 
-test('with the pointer free, a gather from the panel is done: the room runs on through its two seconds', () => {
+test('with the pointer free, a gather from the panel is done: the room runs on through its least time', () => {
   const { fighting, gear, tick, counted } = paused([{ x: course.start.x, y: course.start.y + 1, resource: 0 }]);
   const asks = new PanelAsks();
   asks.ask(fighting, { kind: ASKS.gather, node: 0 });
   asks.carry(fighting, () => gear()?.answered ?? 0, tick);
-  assert.equal(gear()?.answer, 0, 'the gather begun');
+  assert.equal(gear()?.answer, 0, 'the gather begun, and said done');
   assert.ok(counted.ticks >= GATHER_TICKS_MOST, `${counted.ticks} ticks`);
   assert.deepEqual(gear()?.spent, [0], 'the node gathered, spent for the player');
-  assert.ok((gear()?.resources[0] ?? 0) > 0, 'its Brineglass in their stock');
+  assert.ok((gear()?.standing?.skillXp[1] ?? 0) > 0, 'a pile of Brineglass quarried, for Quarrying XP');
 });

@@ -40,7 +40,7 @@ pub const PATROL_FOES: f64 = 12.0;
 /// A cleared group stands again 120 s after it fell (`room::garrison::STAND_AGAIN`); the player gathers meanwhile.
 pub const STAND_AGAIN_SECONDS: f64 = 120.0;
 /// Resource places lie 180 m apart along a zone's paths (`layout::sites::RESOURCE_EVERY_M`), run at 7.59 m/s
-/// (`movement::TUNING.run`), each held 2 s (`room::asks::GATHER_TICKS`).
+/// (`movement::TUNING.run`), each worked about 2 s: an act takes 0.9 to 2.1 s at least (`room::gather`).
 pub const NODE_APART_M: f64 = 180.0;
 pub const RUN_M_A_SECOND: f64 = 7.59;
 pub const GATHER_SECONDS: f64 = 2.0;

@@ -69,9 +69,9 @@ fn posts_navmesh(blocks: &[movement::Block], floor: &Floor, posts: &[[f64; 2]]) 
 impl Room {
     /// A sea island's room from its plan, its middle at `at` in the world, where every body, block and post of it
     /// stands, as a node's do. An isle's guards are the Grey Tithe's, standing where `guards` names a faction, at its
-    /// water's `levels`; with none, or on a cove, none stand. Its nodes are of `resource`, the island's whose water it
-    /// lies in, all standing, each gathered once by each account until the day turns, kept with its character; with
-    /// none, none stand.
+    /// water's `levels`; with none, or on a cove, none stand. Its nodes are its own trees, rocks and shrubs, drawing
+    /// from the table of `resource`'s island, in whose water it lies, all standing, each gathered once by each account
+    /// until the day turns, kept with its character; with none, none stand.
     #[must_use]
     pub fn island(
         plan: &Plan,
@@ -109,10 +109,7 @@ impl Room {
             room.stand_guards(&posts, levels);
         }
         if let Some(resource) = resource {
-            let floor = &room.floor;
-            let nodes = place(&plan.sites.nodes).into_iter();
-            room.resource_nodes =
-                nodes.map(|[x, y]| crate::ResourceNode { x, y, z: floor.height_at(x, y), resource }).collect();
+            room.gather = crate::gather::Nodes::of_isle(plan, at, resource, &room.floor);
         }
         room
     }
