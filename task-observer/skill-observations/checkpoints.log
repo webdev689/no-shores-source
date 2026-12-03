@@ -265,3 +265,4 @@
 2026-12-03 checkpoint: 0482, 0483 written (PR #370)
 2026-12-03T15:37:54Z checkpoint: 0485 written (audit, PR #370)
 2026-12-03 15:52 [no-shores-source] session-start scan: files=207 parsed=198 principles=0
+2026-12-03 13:49 [no-shores-source] session-start scan: files=203 parsed=194 principles=0
