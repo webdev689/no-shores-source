@@ -10,6 +10,7 @@ code:
   - crates/town/src/plots.rs#plots
   - crates/town/src/districts.rs#District
   - crates/town/src/built.rs#fill
+  - crates/town/src/rows.rs#dense_reach
   - crates/town/src/standing.rs#stand
   - crates/town/src/footings.rs#seat
   - crates/town/src/yards.rs#market
@@ -59,7 +60,13 @@ squares, buildings, props, stands and quarters, every number to the hundredth.
    (`districts.rs`), built by a chance that thins from the heart out to the reach, less along the roads in and by the
    harbour; a plot left unbuilt is a garden. Each building is the largest plan of its kind and look the plot holds
    (`plan_library.rs`), its door turned to its way and pulled forward until it stands no more than 4.5 m from the
-   way's edge. A kind no plot holds stands as a house, or the plot stays a garden.
+   way's edge. A kind no plot holds stands as a house, or the plot stays a garden. A city's dense middle, within a
+   0.22 of its reach of its heart (some 615 m in a port city), is built first in rows (`rows.rs`): along each side of
+   every way there, each building laid to its plan's width against the last so their side walls stand together, two
+   storeys or more where a plan of its kind stands so, shallower or through to the way behind where the block is narrow,
+   and now and then a bench or a trough on its doorstep; its streets leave their way 44 m apart, not 32. Every plot
+   there is then built where the rows left room. Each run of row buildings standing together is a terrace, which the
+   page draws far off as one mass ([[Cities]]).
 6. **The footings** (`footings.rs`): a building's floor stands 0.15 m under the highest ground beneath its walls, on a
    plinth where the ground under it spans 0.6 m or less and on a stone podium up to 6 m; past that its plot is a
    garden. Stairs climb to a sill standing more than 0.4 m off the land before its door, their foot on the land where
@@ -126,8 +133,11 @@ once in memory (`plan_library.rs`) and written for the page ([[Town Library]]).
   one stone mass. The ways and squares are painted on the land: a road and a market as paving, a street, a lane and a
   field as earth, a green and a clearing keeping the land's own ground, within 2.5 km of the eye; a way fades to half
   strength as a pixel spans 3 to 12 m of ground and out by 60 m, so the streets still read from the plaza and the
-  air. The wild is kept off the ways and squares. A roof takes its snowed twin where its floor stands at or above the
-  land's snow line less 100 m ([[Procedural Textures]]).
+  air. The wild is kept off the ways, squares and buildings as far as its crown reaches. In a city's dense middle
+  every street, lane and market is cobbled, each road in laid with large flags, and the yards round its buildings
+  packed earth, and the wild grows only in the gardens; past it toward the wall the land keeps its own grass and its
+  wild, its streets trodden earth ([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]]). A roof
+  takes its snowed twin where its floor stands at or above the land's snow line less 100 m ([[Procedural Textures]]).
 
 ## Limits
 

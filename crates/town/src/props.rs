@@ -16,6 +16,9 @@ pub struct Prop {
 pub const STALLS: &[u32] = &[41126, 41002, 41214, 41239, 41241];
 /// Wells, the smaller first.
 pub const WELLS: &[u32] = &[43204, 43202];
+/// A market's well: the well house standing over its ground (the smaller well's box is mostly its shaft, which the
+/// page draws as its roof lying on the ground).
+pub const MARKET_WELL: u32 = 43202;
 /// Fences, each 3.2 m along its z.
 pub const FENCES: &[u32] = &[41206, 41207];
 /// Ruins' broken pieces and rubble.
@@ -47,6 +50,8 @@ pub const FEET: &[(u32, Foot)] = &[
     // its shaft hangs 6.125 m under its origin, which stands at the ground
     (43204, foot([1.775, 8.05], [2.05, 7.875], 0.0)),
     (43202, foot([2.25, 9.25], [1.45, 11.0], -0.05)),
+    (41105, foot([-0.9, 0.9], [-0.25, 0.25], -0.375)),
+    (41209, foot([-0.25, 0.25], [-1.026, 1.024], -0.25)),
     (41206, foot([-0.196, 0.184], [-1.192, 2.008], -0.947)),
     (41207, foot([-0.196, 0.184], [-1.192, 2.008], -0.947)),
     (41723, foot([-0.425, 0.425], [-0.55, 0.35], 0.0)),

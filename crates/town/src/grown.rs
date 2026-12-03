@@ -24,7 +24,7 @@ const HAMLET_LANES_M: f64 = 100.0;
 
 /// What a town grows: its ways (the roads in first, one a way in that reaches the heart, in the ways in's order, a
 /// hamlet's first two joined as its spine; then the streets; then the lanes), its plots, its squares and fields, its
-/// buildings, its yards' props, its stands (footings, stairs and walls) and its quarters.
+/// buildings, its yards' props, its stands (footings, stairs and walls), its quarters, and its gardens.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Town {
     pub ways: Vec<Way>,
@@ -34,6 +34,12 @@ pub struct Town {
     pub props: Vec<Prop>,
     pub stands: Vec<Stand>,
     pub quarters: Vec<Quarter>,
+    /// The plots left unbuilt, each its four corners: a city's plan names them for the page (`city::Plan`).
+    #[serde(skip)]
+    pub gardens: Vec<[[f64; 2]; 4]>,
+    /// A city's dense middle's terraces: runs of its buildings' numbers standing wall to wall (`rows`).
+    #[serde(skip)]
+    pub terraces: Vec<Vec<usize>>,
 }
 
 /// Grows a town on its site: `district_at` names the district a point stands in (a village stands in one). A cave
@@ -91,8 +97,7 @@ pub fn grow(site: &Site, land: &impl Land, district_at: impl Fn([f64; 2]) -> Dis
             .collect();
         for parent in parents {
             let width = ways.list[parent].width;
-            let samples = resampled(&ways.list[parent].points, SPACING_M);
-            for (at, heading) in samples.into_iter().skip(1) {
+            for (at, heading) in parent_samples(site, &marcher, &ways.list[parent].points) {
                 for side in [1.0, -1.0] {
                     let normal = [side * -heading[1], side * heading[0]];
                     let off = width / 2.0 + 1.0;
@@ -107,11 +112,34 @@ pub fn grow(site: &Site, land: &impl Land, district_at: impl Fn([f64; 2]) -> Dis
     let plots = if gathered { plots(site, land, &ways, &district_at) } else { Vec::new() };
     let mut works = Works::new(site, land, &ways);
     let quarters = if gathered {
-        works.fill(&plots)
+        works.fill(&plots, &district_at)
     } else {
         works.outpost(site.kind);
         Vec::new()
     };
-    let Works { buildings, stands, props, squares, .. } = works;
-    Town { ways: ways.list, plots, squares, buildings, props, stands, quarters }
+    let Works { buildings, stands, props, squares, gardens, terraces, .. } = works;
+    Town { ways: ways.list, plots, squares, buildings, props, stands, quarters, gardens, terraces }
+}
+
+/// Where the streets off a parent way start, past its first point: `SPACING_M` apart, or a city's wider spacing in its
+/// dense middle (`Marcher::spacing`).
+fn parent_samples<L: Land, D: Fn([f64; 2]) -> District>(
+    site: &Site,
+    marcher: &Marcher<'_, L, D>,
+    points: &[[f64; 3]],
+) -> Vec<([f64; 2], [f64; 2])> {
+    if site.kind != Settlement::Town {
+        return resampled(points, SPACING_M).into_iter().skip(1).collect();
+    }
+    let step = SPACING_M / 4.0;
+    let mut last = 0.0;
+    let mut out = Vec::new();
+    for (number, sample) in resampled(points, step).into_iter().enumerate().skip(1) {
+        let along = number as f64 * step;
+        if along - last >= marcher.spacing(sample.0) - 1e-9 {
+            last = along;
+            out.push(sample);
+        }
+    }
+    out
 }

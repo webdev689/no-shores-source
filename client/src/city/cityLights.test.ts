@@ -123,7 +123,7 @@ test("Overlook's lights stand in WebAssembly where the city crate places them na
     (total, { at }) => total + Math.round(at[0] * 100) * 3 + Math.round(at[1] * 100) * 5 + Math.round(at[2] * 100) * 7,
     0,
   );
-  assert.deepEqual([lights.length, sum], [13763, 19_872_255_379_645]);
+  assert.deepEqual([lights.length, sum], [10795, 15_586_330_534_520]);
 });
 
 test("an open flame's glowing shape is not drawn, as its drawn fire burns there; a lantern's glass and the rest are", async (context) => {

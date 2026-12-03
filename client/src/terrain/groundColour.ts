@@ -12,7 +12,8 @@ export { TILE_LAYERS, TILE_M, TILE_TURN, WIDE_TILE_M } from '../groundGrain.ts';
  * inside).
  */
 export interface GroundPaint {
-  /** Bytes a texel: 2, or 4 where a chalk layout is painted (its claim is the third). */
+  /** Bytes a texel: 2, or 4 where a chalk layout or a walled city is painted (a chalk claim the third, a city's
+   *  flags the fourth, held inverted: 255 outside). */
   readonly channels: 2 | 4;
   readonly west: number;
   readonly north: number;
@@ -44,6 +45,10 @@ const STONE_HUE = 0.6;
 // A path's trodden earth and a street's stone, under their tiles' grain.
 const PATH_EARTH = vec3f(0.47, 0.38, 0.27);
 const PAVING_STONE = vec3f(0.60, 0.58, 0.54);
+// A road's large flags inside a city: a paler stone, a flag's length along its course and a course's depth.
+const FLAG_STONE = vec3f(0.66, 0.64, 0.6);
+const FLAG_LONG_M = 1.3;
+const FLAG_DEEP_M = 0.85;
 
 // A ground tile's grain at a point (metres from the noise's anchor), read from where the anchor falls in the tiles.
 fn tile_grain(layer: i32, at: vec2f) -> vec3f {
@@ -99,39 +104,55 @@ fn land_colour(bed: f32, slope: f32, coast: f32, at: vec2f, normal: vec3f, dirt_
   return land.rgb * mix(1.0, WET, wet);
 }
 
-// The painting at a point (GroundPaint), read once a pixel: each channel's distance from its edge in metres (a channel
-// the paint lacks reads as outside), and in w whether a painting lies there.
+// The painting at a point (GroundPaint), read once a pixel: each channel's distance from its edge in metres, and
+// outside every channel where no painting lies (a channel the paint lacks reads as outside). The fourth, a city's
+// flags, is held inverted, so a paint of two channels, whose fourth reads full, has none.
 fn paint_at(point: vec2f) -> vec4f {
   let uv = (point - view.paint.xy) * view.paint.z / vec2f(textureDimensions(ground_paint));
   let held = view.paint.w > 0.5 && all(uv >= vec2f(0.0)) && all(uv <= vec2f(1.0));
-  let reach = (textureSampleLevel(ground_paint, paint_sampler, uv, 0.0).rgb * 255.0 - 128.0) / 32.0;
-  return vec4f(reach, select(0.0, 1.0, held));
+  let texel = textureSampleLevel(ground_paint, paint_sampler, uv, 0.0) * 255.0;
+  return select(vec4f(-4.0), vec4f(texel.rgb - 128.0, 127.0 - texel.a) / 32.0, held);
 }
 
 // How far in a chalk claim a painting puts a point: 0 outside, 1 a metre in. Only the rock class reads it, so a chalk
 // zone's floors keep their grass.
 fn chalk_share(laid: vec4f) -> f32 {
-  return select(0.0, smoothstep(-1.0, 1.0, laid.z), laid.w > 0.5);
+  return smoothstep(-1.0, 1.0, laid.z);
+}
+
+// A road's large flags: laid in courses, each flag its own tone over the stone's grain, the joints between them dark
+// and fading out as a pixel spans more of them than a joint is wide.
+fn flags_colour(at: vec2f, footprint: f32) -> vec3f {
+  let course = floor(at.y / FLAG_DEEP_M);
+  let shift = select(0.0, 0.5, (i32(course) & 1) == 1);
+  let cell = vec2f(at.x / FLAG_LONG_M + shift, at.y / FLAG_DEEP_M);
+  let inner = min(fract(cell), vec2f(1.0) - fract(cell)) * vec2f(FLAG_LONG_M, FLAG_DEEP_M);
+  let joint = smoothstep(0.02, 0.02 + max(footprint, 0.02), min(inner.x, inner.y));
+  let line = mix(joint, 1.0, smoothstep(0.1, 0.6, footprint));
+  let tone = mix(0.84, 1.1, fine_noise(floor(cell) * 3.1, 1.0, 97));
+  let grain = mix(vec3f(1.0), tile_grain(STONE_TILE, at), 0.5);
+  return FLAG_STONE * grain * tone * mix(0.55, 1.0, line);
 }
 
 // The paths and streets painted on the land (GroundPaint): each channel's distance from its edge, with a noise on it so
 // an edge wanders as a trodden one does, soft across a pixel; a path paler in its middle and darker at its edges,
-// where the grass is worn into it. Read only where a painting lies (view.paint.w), and only on dry land.
+// where the grass is worn into it; a city's streets in cobbles and its roads in large flags. Read only on dry land.
 fn painted(colour: vec3f, laid: vec4f, at: vec2f, footprint: f32, dirt_grain: vec3f) -> vec3f {
   let earth = PATH_EARTH * dirt_grain;
   let stones = PAVING_STONE * tile_grain(PAVING_TILE, at);
   let reach = laid.xy;
-  let held = laid.w > 0.5;
   let ragged = (fine_noise(at, 1.0, 83) - 0.5) * 0.9 + (fine_noise(at, 0.5, 89) - 0.5) * 0.35;
   // The edge softens with a pixel's footprint but stays well inside the 4 m the paint reaches, so ground no path is
   // near never takes its colour. A way fades to half strength as a pixel spans 3 to 12 m, so the streets still read
   // from the plaza and from the air, and out to nothing by 60 m, short of where the painting ends.
   let soft = clamp(footprint, 0.15, 3.0);
-  let shown = select(0.0, (1.0 - 0.5 * smoothstep(3.0, 12.0, footprint)) * (1.0 - smoothstep(24.0, 60.0, footprint)), held);
+  let shown = (1.0 - 0.5 * smoothstep(3.0, 12.0, footprint)) * (1.0 - smoothstep(24.0, 60.0, footprint));
   let dirt = smoothstep(-soft, soft, reach.x + ragged) * shown;
   let paving = smoothstep(-soft, soft, reach.y + ragged * 0.5) * shown;
+  let flagged = smoothstep(-soft, soft, laid.w + ragged * 0.5) * shown;
   let worn = mix(0.8, 1.06, smoothstep(0.0, 1.4, reach.x));
-  return mix(mix(colour, earth * worn, dirt), stones, paving);
+  // the flags read on every pixel: a texture sample must stand in uniform control flow
+  return mix(mix(mix(colour, earth * worn, dirt), stones, paving), flags_colour(at, footprint), flagged);
 }
 
 // The bed under water: wet sand in the shallows, as the beach is at the waterline, giving way to silt and darker

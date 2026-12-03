@@ -75,10 +75,11 @@ one that did nothing says why on the console, which the driver prints.
   over, and a chest opened stands again. The room stands the body clear of boxes, so check `__qaWhere()` against the
   point before reading a prompt, and try another side.
 - `__qaWhere()` gives the body's `x`, `y`, whether it lies `dead`, and whether the place is drawn `whole`: a city is
-  built and the plants laid a few milliseconds of the page's clock a frame, some 200 frames after the arrival, and a
-  headless frame takes seconds. A `views` step, and a `{ "whole": true }` step after a `__qaEye` and a frame, wait
-  for `whole` with the page's clock run 20 times slower, so each frame does that many frames' work (Overlook comes
-  whole in some 3 to 5 minutes); the clock then catches up to the page's own.
+  built and the plants laid a few milliseconds of the page's clock a frame: some 200 frames after an arrival behind
+  its veil, some 1,000 after a `__qaView`, which raises none (the plants take 6 ms a frame in play, 30 behind a veil),
+  and a headless frame takes seconds. A `views` step, and a `{ "whole": true }` step after a `__qaEye` and a frame,
+  wait for `whole` with the page's clock run 60 times slower, so each frame does that many frames' work; the clock
+  then catches up to the page's own.
 - `__qaEye([east, south, up, bearing, degrees down])` stands the camera anywhere, on foot, at sea and in the story;
   `__qaEye(null)` lets it go. At sea it takes the sea's own metres.
 - `__qaLook(view)` turns the camera to a view without arriving again (development).

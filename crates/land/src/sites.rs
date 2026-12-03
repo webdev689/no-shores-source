@@ -7,8 +7,9 @@ use crate::places::distance_to_ring;
 use serde::{Deserialize, Serialize};
 use world::geometry::{Point, doubled_area, edges, ring_contains, ring_is_simple, segments_meet};
 
-/// How far inland from the coast a port city's middle may stand, metres.
-pub const CITY_REACH_M: f64 = 3000.0;
+/// How far inland from the coast a port city's middle may stand, metres: short of its wall's farthest reach (the
+/// city crate's `grid::RADIUS_M`, 2,800 m), so its footprint always meets the shore for its harbour.
+pub const CITY_REACH_M: f64 = 2500.0;
 /// A node's section: the least and most land it may hold, square metres.
 pub const SECTION_AREA_M2: (u128, u128) = (10_000, 9_000_000);
 /// The longest name a city or a node may carry, in characters.

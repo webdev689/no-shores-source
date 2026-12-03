@@ -13,6 +13,7 @@ import {
   MASS_TIER_HULLS,
   MASS_TIER_MASSES,
   massShape,
+  terraceMass,
   writeMass,
 } from './cityMasses.ts';
 import type { ModelKey } from './cityModels.ts';
@@ -41,6 +42,8 @@ export type Placed = {
   footing?: { readonly walls: Walls; readonly depth: number; readonly solid: number };
   /** In a ruin, how a building stands. */
   ruin?: BuildingRuin;
+  /** The terrace it stands in (the plan's `terraces`), whose far masses are drawn as one. */
+  terrace?: number;
 };
 
 /** Every building's masses (for the middle distance) and hull (for far off), grouped by chunk: all the masses in
@@ -114,9 +117,10 @@ export function* buildingMassesOf(
     up: piece.at[2],
     yaw: piece.at[3],
   });
+  const terraced = new Map<number, Placed[]>();
   for (const piece of pieces) {
     yield;
-    const building = piece.key.startsWith('building:') || piece.key.startsWith('open:');
+    const building = !piece.key.startsWith('prop:') && !piece.key.startsWith('footing:');
     if (!building && !(piece.row.length === 7 && tables.props[piece.row[0]])) continue;
     const shapes = shapesOf(piece.row[0]);
     if (plan.ruined && shapes.hull) {
@@ -156,8 +160,27 @@ export function* buildingMassesOf(
       continue;
     }
     footed(piece);
+    if (piece.terrace !== undefined && shapes.hull) {
+      terraced.set(piece.terrace, [...(terraced.get(piece.terrace) ?? []), piece]);
+      continue;
+    }
     for (const mass of shapes.kept) byChunk[piece.chunk].masses.push([mass, piece]);
     if (shapes.hull) byChunk[piece.chunk].hulls.push([shapes.hull, piece]);
+  }
+  // A terrace far off: one mass along its row, in the masses and the hulls alike, placed as its first building
+  // stands and drawn in its middle one's cell, so the cell whose distance turns it from models to its mass lies
+  // nearest the middle of the run (shortcut: a long terrace's ends turn with that cell, up to some 70 m off their
+  // own; split terraces by cell if the far ends pop, at some 15% more masses).
+  for (const run of terraced.values()) {
+    const members = run.flatMap((piece) => {
+      const hull = shapesOf(piece.row[0]).hull;
+      return hull ? [{ hull, place: placeOf(piece) }] : [];
+    });
+    const [first, middle] = [run[0], run[Math.floor(run.length / 2)]];
+    const drawn: Placed = { ...first, cell: middle.cell, chunk: middle.chunk };
+    const mass = terraceMass(members);
+    byChunk[drawn.chunk].masses.push([mass, drawn]);
+    byChunk[drawn.chunk].hulls.push([mass, drawn]);
   }
   const total = byChunk.reduce((sum, chunk) => sum + chunk.masses.length + chunk.hulls.length, 0);
   const masses = new ArrayBuffer(total * MASS_FLOATS * 4);

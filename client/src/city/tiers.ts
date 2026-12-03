@@ -2,9 +2,10 @@
 // hull a building past that, with a band at each change where the two dither into each other so nothing pops. Every
 // test is on the eye's distance to the cell's middle at its level, the same on the CPU and in the shaders.
 
-/** Within this the cells are whole (forged models and props); the band below it dithers them into masses. */
-export const NEAR_M = 700;
-export const NEAR_BAND_M = 140;
+/** Within this the cells are whole (forged models and props); the band below it dithers them into masses. A city's
+ *  dense middle stands its rows within it of the plaza, and past it each terrace is one mass. */
+export const NEAR_M = 260;
+export const NEAR_BAND_M = 52;
 /** Within this the cells are masses; past it each building is one hull. */
 export const FAR_M = 2600;
 export const FAR_BAND_M = 400;

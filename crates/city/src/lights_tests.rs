@@ -107,7 +107,8 @@ fn a_lamp_stands_at_a_road_or_streets_edge_clear_of_buildings_doors_and_props() 
             .iter()
             .filter(|building| (building.at[0] - place[0]).abs() < 40.0 && (building.at[1] - place[1]).abs() < 40.0)
         {
-            assert!(off_ring(&building.corners, place) >= BUILDING_CLEAR_M - 1e-9, "{lamp:?} by {building:?}");
+            let walls = off_ring(&building.corners, place) + super::BOX_OPEN_M;
+            assert!(walls >= BUILDING_CLEAR_M - 1e-9, "{lamp:?} by {building:?}");
             let door = [building.door[0] - place[0], building.door[1] - place[1]];
             assert!((door[0] * door[0] + door[1] * door[1]).sqrt() >= BUILDING_CLEAR_M - 1e-9, "{lamp:?} at a door");
         }
@@ -148,5 +149,5 @@ fn digest(plan: &Plan) -> (usize, i64) {
 #[test]
 fn overlooks_lights_stand_where_the_page_finds_them() {
     let (_, plan) = planned();
-    assert_eq!(digest(plan), (13763, 19_872_255_379_645));
+    assert_eq!(digest(plan), (10795, 15_586_330_534_520));
 }

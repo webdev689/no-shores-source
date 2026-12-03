@@ -4,6 +4,7 @@ import { standIn } from '../standIns.ts';
 import { CityView } from '../city/cityView.ts';
 import { loadModules } from '../city/modules.ts';
 import { type CityClimate, cityClimate } from '../city/plan.ts';
+import { townGround } from '../city/townGround.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
 import { paintOfLayouts } from './groundPaint.ts';
@@ -167,7 +168,7 @@ export function landDrawers(
       });
   }
   // The layouts near the eye, and the city's ways, painted on the land round the eye.
-  const town = plan ? { ways: plan.ways ?? [], squares: plan.squares ?? [] } : null;
+  const town = plan ? { ways: plan.ways ?? [], squares: plan.squares ?? [], ground: townGround(plan) } : null;
   const laid =
     landmass.layouts.length || town
       ? layoutDrawer(
@@ -185,10 +186,11 @@ export function landDrawers(
         )
       : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.
-  const cleared = (x: number, y: number) =>
+  // A crown reaching `reach` keeps off the city's and the layouts' ground by it; the pads and the works by their own.
+  const cleared = (x: number, y: number, reach = 0) =>
     landmass.cleared(x, y) ||
-    (city?.cleared(x, y) ?? false) ||
-    (laid?.view.cleared(x, y) ?? false) ||
+    (city?.cleared(x, y, reach) ?? false) ||
+    (laid?.view.cleared(x, y, reach) ?? false) ||
     clearedForWorks(x, y);
   // A story mission's works clear their ground as their mouth is laid, and nature grows again round them.
   const unhearWorks = onWorksCleared((area) => changes.change([area]));

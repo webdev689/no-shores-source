@@ -104,6 +104,13 @@ pub struct Plan {
     pub ways: Vec<town::grown::Way>,
     /// The town's market squares.
     pub squares: Vec<town::grown::Square>,
+    /// The plots the town left unbuilt, each its four corners: the only grass inside the wall.
+    pub gardens: Vec<[[f64; 2]; 4]>,
+    /// How far from its centre the town stands in rows, its dense middle, metres.
+    pub dense: f64,
+    /// The dense middle's terraces: runs of `buildings` (and of `pieces`, which lead with them) standing wall to wall
+    /// in turn, which the page draws far off as one mass each; none in a ruin, whose buildings break one by one.
+    pub terraces: Vec<Vec<usize>>,
     /// The town's buildings and its yards' props, standing where they are.
     pub pieces: Vec<grown::Piece>,
     /// The town's buildings as it grew them, their walls' corners and doors: the server's and the tests', not the
@@ -277,6 +284,7 @@ pub fn plan_as(city: &City, ground: &Ground, look: Look, ruined: bool) -> Result
         seed,
     };
     let grown = grown::town(&grounds, &surveyed, |at| districts.at(at));
+    let dense = town::rows::dense_reach(&grown::site(&grounds));
     for building in &grown.buildings {
         if let Some((column, row)) = grid.cell_of(building.at[0], building.at[1])
             && uses[index(column, row)] == Use::Open
@@ -454,6 +462,9 @@ pub fn plan_as(city: &City, ground: &Ground, look: Look, ruined: bool) -> Result
         ramps: onto.into_iter().chain(laid.ramps).collect(),
         ways: grown.ways.clone(),
         squares: grown.squares.clone(),
+        gardens: grown.gardens.clone(),
+        dense,
+        terraces: if ruined { Vec::new() } else { grown.terraces.clone() },
         pieces: grown::pieces(&grown),
         buildings: grown.buildings.clone(),
         pads,

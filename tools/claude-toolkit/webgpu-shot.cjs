@@ -52,7 +52,7 @@ const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
 /** How many times slower the page's clock runs while a view waits for its place to be drawn whole. */
-const WHOLE_SLOWED = 20;
+const WHOLE_SLOWED = 60;
 
 /** Where the run that holds the machine's one picture run writes its pid. */
 const LOCK = join(tmpdir(), 'webgpu-shot.lock');

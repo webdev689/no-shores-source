@@ -1,8 +1,8 @@
 use super::*;
-use crate::grid::{Grid, SIDE_CELLS};
+use crate::grid::{Grid, REACH_CELLS, SIDE_CELLS};
 use crate::walls::cut;
 
-/// The middle cell (35, 35) the landmark's at 87 m; east of it an avenue's head, its forecourt, at 52.25 m, then north
+/// The middle cell the landmark's at 87 m; east of it an avenue's head, its forecourt, at 52.25 m, then north
 /// 42, then 41.8; a second avenue from the east (41 m) shares the head. The plaza stands
 /// north-west, over the landmark's north side, so the switchback's top is at the head's north end.
 struct Town {
@@ -12,11 +12,15 @@ struct Town {
     avenues: Vec<Vec<(usize, usize)>>,
 }
 
-const LANDMARK: (usize, usize) = (35, 35);
-const HEAD: (usize, usize) = (36, 35);
-const NORTH: (usize, usize) = (36, 34);
-const FAR_NORTH: (usize, usize) = (36, 33);
-const EAST: (usize, usize) = (37, 34);
+/// A cell `east` and `north` of the middle one.
+const fn off(east: usize, north: usize) -> (usize, usize) {
+    (REACH_CELLS + east, REACH_CELLS - north)
+}
+const LANDMARK: (usize, usize) = off(0, 0);
+const HEAD: (usize, usize) = off(1, 0);
+const NORTH: (usize, usize) = off(1, 1);
+const FAR_NORTH: (usize, usize) = off(1, 2);
+const EAST: (usize, usize) = off(2, 1);
 const PLAZA: [f64; 4] = [-130.0, -170.0, 40.0, -50.0];
 const BASE: [f64; 4] = [-50.0, -50.0, 50.0, 50.0];
 
@@ -167,15 +171,15 @@ fn every_wall_stands_on_its_ramps_and_every_sloped_top_follows_the_way_it_guards
 
 /// A harbour avenue's first cell at 5 m, with a pier's root 3.7 m off its north edge, and the quay past it.
 fn harbour_flights(roots: Vec<[f64; 2]>, quay: Vec<[f64; 2]>) -> (Grid, Laid) {
-    let start = (36, 30);
+    let start = off(1, 5);
     let mut footings = vec![Footing::Outside; SIDE_CELLS * SIDE_CELLS];
     let mut uses = vec![Use::Open; SIDE_CELLS * SIDE_CELLS];
-    for cell in [start, (36, 31)] {
+    for cell in [start, off(1, 4)] {
         footings[index(cell.0, cell.1)] = Footing::Level { level: 5.0 };
     }
     uses[index(start.0, start.1)] = Use::Forecourt;
     let grid = Grid::round([0.0, 0.0]);
-    let avenues = vec![vec![start, (36, 31)]];
+    let avenues = vec![vec![start, off(1, 4)]];
     let laid = lay(&Avenues {
         grid: &grid,
         footings: &footings,
@@ -192,7 +196,7 @@ fn harbour_flights(roots: Vec<[f64; 2]>, quay: Vec<[f64; 2]>) -> (Grid, Laid) {
 #[test]
 fn the_harbour_avenue_runs_down_a_flight_from_its_first_cells_middle_onto_the_quay_at_the_nearest_pier() {
     let grid = Grid::round([0.0, 0.0]);
-    let [west, north, _, _] = grid.bounds(36, 30);
+    let [west, north, _, _] = grid.bounds(off(1, 5).0, off(1, 5).1);
     let root = [west + 20.0, north - 3.7];
     let (_, laid) = harbour_flights(vec![root, [west + 60.0, north - 40.0]], vec![]);
     let flight = laid.ramps.first().expect("the flight");
@@ -215,7 +219,7 @@ fn the_harbour_avenue_runs_down_a_flight_from_its_first_cells_middle_onto_the_qu
 #[test]
 fn with_no_pier_in_reach_the_flight_lands_on_the_quays_nearest_point_and_with_the_quay_inside_none() {
     let grid = Grid::round([0.0, 0.0]);
-    let [west, north, _, _] = grid.bounds(36, 30);
+    let [west, north, _, _] = grid.bounds(off(1, 5).0, off(1, 5).1);
     let quay: Vec<[f64; 2]> =
         (0..100).map(|step| [west + f64::from(step), north - 8.0 - f64::from(step) * 0.1]).collect();
     let (_, laid) = harbour_flights(vec![[west + 50.0, north - 90.0]], quay);

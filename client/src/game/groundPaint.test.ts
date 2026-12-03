@@ -4,6 +4,8 @@ import type { Square, Way } from '../city/plan.ts';
 import type { LaidPath, NodeLayout } from '../layout/layouts.ts';
 import { paintFormat } from '../terrain/groundColour.ts';
 import { paintOfLayouts } from './groundPaint.ts';
+import { townGround } from '../city/townGround.ts';
+import type { CityPlan } from '../city/plan.ts';
 
 const ring = [
   [-50, -50],
@@ -220,4 +222,86 @@ test('the paint has four channels only where a chalk zone meets its window', () 
   assert.ok(away && here);
   assert.deepEqual([away.channels, here.channels], [2, 4]);
   assert.ok(away.width < 400, `the window stays about the lane, not out to the far zone: ${away.width}`);
+});
+
+test("in a city's dense middle a yard is earth, a street cobbled, a road flagged and a garden grass; past it the land's own", () => {
+  // a city 1 km from its middle each way, its dense middle 700 m round it; a road in from the west and a street
+  // across the middle, each running out past the dense middle; a garden north-east of the middle
+  const rays = Array.from({ length: 24 }, (_unused, k) => {
+    const turn = (k / 24) * 2 * Math.PI;
+    return { direction: [Math.sin(turn), -Math.cos(turn)] as const, reach: 1000 };
+  });
+  const garden = [
+    [500, -460],
+    [540, -460],
+    [540, -420],
+    [500, -420],
+  ] as const;
+  const plan = {
+    centre: [0, 0],
+    footprint: { centre: [0, 0], rays },
+    gardens: [garden],
+    dense: 700,
+    // a house at (200, 200), in the dense middle, and one past it
+    pieces: [
+      { model: 1, building: true, at: [200, 200, 0], yaw: 0 },
+      { model: 1, building: true, at: [900, 200, 0], yaw: 0 },
+    ],
+    squares: [
+      {
+        kind: 'Market',
+        ring: [
+          [-400, -300],
+          [-376, -300],
+          [-376, -280],
+          [-400, -280],
+        ],
+        level: 0,
+      },
+    ],
+  } as unknown as CityPlan;
+  const road = {
+    kind: 'Road',
+    width: 16,
+    points: [
+      [-1000, 300, 0],
+      [-750, 300, 0],
+      [0, 300, 0],
+    ],
+  } as Way;
+  const street = {
+    kind: 'Street',
+    width: 6,
+    points: [
+      [0, -100, 0],
+      [600, -100, 0],
+      [900, -100, 0],
+    ],
+  } as Way;
+  const ground = townGround(plan);
+  const paint = paintOfLayouts([], [0, 0], 1100, [0, 0], { ways: [road, street], squares: [], ground });
+  assert.ok(paint);
+  assert.equal(paint.channels, 4);
+  const [earth, paved] = [
+    (x: number, y: number) => reachAt(paint, x, y, 0),
+    (x: number, y: number) => reachAt(paint, x, y, 1),
+  ];
+  // the flags' channel is held inverted
+  const flagged = (x: number, y: number) => -reachAt(paint, x, y, 3);
+  assert.ok(
+    earth(200, 208) > 3 && paved(200, 208) <= -3.9 && flagged(200, 208) < -3.8,
+    "a house's yard, 8 m from its middle: packed earth",
+  );
+  assert.ok(earth(200, 225) <= -3.9, "past its yard: the land's own");
+  assert.ok(earth(900, 208) <= -3.9, "a yard past the dense middle: the land's own");
+  assert.ok(flagged(-500, 300) > 3 && paved(-500, 300) <= -3.9, 'the road in the dense middle: flags');
+  assert.ok(flagged(-500, 300 + 8 + 3) > 0, 'its band of flags past its edge');
+  assert.ok(paved(-800, 300) > 3 && flagged(-800, 300) < -3.8, 'the road past the dense middle: paving');
+  assert.ok(paved(300, -100) > 2, 'the street in the dense middle: cobbles');
+  assert.ok(earth(800, -100) > 2 && paved(800, -100) <= -3.9, 'the street past it: trodden earth');
+  assert.ok(paved(-388, -290 - 10 - 6) > 0, 'the shops round a market: paved 12 m past it');
+  assert.ok(earth(520, -440) <= -3.9 && paved(520, -440) <= -3.9 && flagged(520, -440) < -3.8, 'a garden: grass');
+  assert.ok(earth(850, 0) <= -3.9 && paved(850, 0) <= -3.9, "past the dense middle, inside the wall: the land's own");
+  const [outX, outY] = [999 * Math.sin(Math.PI / 24), -999 * Math.cos(Math.PI / 24)];
+  assert.ok(earth(outX, outY) <= -3.9 && paved(outX, outY) <= -3.9, "past the wall: the land's own");
 });

@@ -214,7 +214,7 @@ fn a_building_s_yaw_follows_its_plot_at_any_angle() {
 }
 
 #[test]
-fn no_building_stands_on_water_on_a_way_or_on_another() {
+fn no_building_stands_on_water_on_a_way_or_on_another_s_walls() {
     let land = slope_and_lake();
     for (name, town) in every_town() {
         for (number, building) in town.buildings.iter().enumerate() {
@@ -222,14 +222,21 @@ fn no_building_stands_on_water_on_a_way_or_on_another() {
                 lattice(&building.corners, 1.0).iter().all(|at| !land.wet(at[0], at[1]) || name != "lakeside"),
                 "{name}: on water"
             );
+            // a terrace's buildings share their side walls, their boxes' open ground over each other's
+            let terraced: Vec<usize> = town.terraces.iter().flatten().copied().collect();
+            let walls = |at: usize| {
+                let building = &town.buildings[at];
+                let by = if terraced.contains(&at) { town::standing::side_inset(building.plan) + 0.02 } else { 0.0 };
+                inset(&building.corners, by)
+            };
             for way in &town.ways {
                 assert!(
                     segment_gap(&building.corners, &way.points) >= way.width / 2.0,
                     "{name}: on a way: {building:?}"
                 );
             }
-            for other in &town.buildings[number + 1..] {
-                assert!(!overlap(&building.corners, &other.corners), "{name}: {building:?} on {other:?}");
+            for (other, standing) in town.buildings.iter().enumerate().skip(number + 1) {
+                assert!(!overlap(&walls(number), &walls(other)), "{name}: {building:?} on {standing:?}");
             }
         }
     }

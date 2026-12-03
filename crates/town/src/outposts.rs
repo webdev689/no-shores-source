@@ -60,6 +60,7 @@ fn lot_for(kind: Kind, front: [f64; 2], facing: [f64; 2], gap: f64, fronts: Fron
         gap,
         fronts,
         anchor: Anchor { district: District::Residential, way: 0, sample, side },
+        abut: false,
     }
 }
 

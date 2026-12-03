@@ -88,7 +88,7 @@ walks only its social space, a plaza the size of Destiny 1's Tower beside its la
 
 ## The site
 
-A continent's edits file names its city: an id, a name, the landmark's site within 3 km of the coast, and a motif
+A continent's edits file names its city: an id, a name, the landmark's site within 2.5 km of the coast, and a motif
 ([[Land]]). The strokes in the same file shape the ground it stands on: Overlook's headland, Cairnwatch's hill.
 
 | Continent | City | Motif | Its landmark |
@@ -109,7 +109,8 @@ World 2.0's settlement stages ([[Pick - World 2.0 Settlements]]), at a city's sc
 generated and shaped, before any city stands on it:
 
 1. **The footprint.** 48 rays out from the landmark, 25 m a step, until the sea, a lake, ground steeper than 0.45, or
-   the city's radius of 3,456 m (half DFO's Imperial City). Each ray's reach is smoothed with its neighbours'.
+   the city's radius of 2,800 m, a short way past where its outskirts thin out, so the wall hugs the town. Each ray's
+   reach is smoothed with its neighbours'.
 2. **The cells.** A grid square to the world, 102.4 m a side, its middle cell on the landmark: the lattice the
    ground is surveyed and the districts are sown on, and the page's drawing index. A cell inside the footprint is
    built on unless any of it is shore.
@@ -126,8 +127,9 @@ generated and shaped, before any city stands on it:
 6. **The town.** The town grows on the land over the footprint, 12 m inside the wall ([[Towns]]): its roads in from
    the gates and from beside the harbour's forecourt, each to its own forecourt (the landmark's base for one with
    none), its streets and lanes along the hills and the shore, and each district's buildings on its plots, about the
-   number of houses the owner asked for
-   ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
+   number of houses the owner asked for, standing in rows wall to wall in its dense middle round the landmark and
+   thinning toward the wall ([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]],
+   [[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
    [[The Towns Grow Along Their Ground Before Their Pull Request Merges]],
    [[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]). It
    keeps off the plaza, the landmark's cells, the forecourts and the flights. Where the harbour's forecourt meets the
@@ -295,9 +297,9 @@ tiers, and a 4 x 4 dither pattern gives each pixel to exactly one, so nothing po
 
 | Tier | Out to | What stands |
 |---|---|---|
-| Whole | 700 m (band from 560 m) | Every building and prop standing in the cell, the forged models instanced per model in their own pictures |
-| Masses | 2,600 m (band from 2,200 m) | Each building's masses over 1.5 m high and 6 m² (`buildingMasses`): walls in its wall picture, a gabled, hipped or flat roof in its roof picture. Props are left out; a prop standing for a building is a flat box |
-| Hulls | the horizon | One box a building round its masses, walled to its largest's eaves and roofed as it is |
+| Whole | 260 m (band from 208 m) | Every building and prop standing in the cell, the forged models instanced per model in their own pictures; a terraced house's sides blind, its neighbours hiding them |
+| Masses | 2,600 m (band from 2,200 m) | Each building's masses over 1.5 m high and 6 m² (`buildingMasses`): walls in its wall picture, a gabled, hipped or flat roof in its roof picture; a terrace of the dense middle one mass along its row, its roof one line. Props are left out; a prop standing for a building is a flat box |
+| Hulls | the horizon | One box a building round its masses, walled to its largest's eaves and roofed as it is; a terrace one, as in the masses |
 
 The landmark, the works and the plaza's solids are drawn at every distance, meshed from their specs, their
 pictures laid at 24 texels a metre, coarser than the forged models' 40, so their courses read as ashlar from the
@@ -312,7 +314,11 @@ footing stands alone ([[Towns]]).
 **The ground.** The landmark's cells and each forecourt have a paved plate at their level at every distance, so the 1 km
 land's smoothing never shows them floating or buried. The town's ways and squares are painted on the land as a layout's
 paths are ([[Game]], "The ground's pictures"): a road and a market as paving, a street, a lane and a field as earth,
-within 2.5 km of the eye, and nature keeps off them. The retaining walls and a plate's skirts, 30 m down its open sides
+within 2.5 km of the eye, and nature keeps off them. In the dense middle the ground is a town's
+([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]], `townGround.ts`): streets, lanes and
+markets cobbled, roads in flagged, packed earth round each building, and the wild only in the gardens the plan names;
+past it the land keeps its grass and its wild, off the ways and what stands. The
+retaining walls and a plate's skirts, 30 m down its open sides
 or to the lower plate beside it, are rubble near the ground's colour, so the walls between the terraces read as
 terracing, not as a grid. The whole city is drawn nearer in depth than it stands (not on screen) by 5 cm and 1.2 % of
 the distance, above the sea only, since the 1 km land stands up to about 20 m off a terrace's level (`PULL_WGSL`); a

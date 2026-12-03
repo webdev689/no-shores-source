@@ -3,13 +3,18 @@
 //! another district stops them.
 
 use crate::districts::District;
+use crate::rows::dense_reach;
 use crate::site::{Land, Site};
+use crate::standing::hypot;
 use crate::ways::{Way, WayKind, Ways, on_ground};
 
 /// A street's step, metres.
 const STEP_M: f64 = 8.0;
 /// Metres between the streets off a way (World 2.0's organic towns').
 pub const SPACING_M: f64 = 32.0;
+/// Metres between the streets off a way in a city's dense middle: room for a row each side of every street, back to
+/// back with the next street's, and yards between.
+pub const DENSE_SPACING_M: f64 = 44.0;
 /// How far a step turns toward the contour where the ground is steep (World 2.0's `bend`), and the slopes over which
 /// it comes to turn that far.
 const BEND: f64 = 0.5;
@@ -36,6 +41,12 @@ impl<L: Land, D: Fn([f64; 2]) -> District> Marcher<'_, L, D> {
             && !self.land.wet(at[0], at[1])
             && !self.site.heart.grown(clear).contains(at)
             && !self.site.kept_off(at, clear)
+    }
+
+    /// Metres between the streets about a point: wider in a city's dense middle (`rows`).
+    pub fn spacing(&self, at: [f64; 2]) -> f64 {
+        let heart = crate::yards::middle(&self.site.heart.corners());
+        if hypot(at[0] - heart[0], at[1] - heart[1]) <= dense_reach(self.site) { DENSE_SPACING_M } else { SPACING_M }
     }
 
     /// The ground's fall at a point, as its slope across and down.

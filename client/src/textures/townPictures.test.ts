@@ -56,11 +56,11 @@ const TOWN_PICTURES: readonly (readonly [number, number, string, string | null])
   [1066, 0, '95f589e26a6c8c22', null], [1066, 1, '815dfa718b3293b2', null],
   [1066, 3, '275bed7d3d12154d', '01cd1e613be39b7d'], [1067, 0, '08847ca59a9e291c', null],
   [1067, 1, '981a3a23bda473f7', null], [1067, 3, '7388265026e3172e', 'd1fa7eeb736d96a6'],
-  [1069, 0, 'b710fc243a324912', null], [1069, 1, 'bf4ff9044bd9c67e', null],
+  [1069, 0, '3dcefb4aea17582e', null], [1069, 1, 'bf4ff9044bd9c67e', null],
   [1069, 2, 'c8755c1cce7bd0b3', null], [1069, 3, 'd91bfc1b25a6c2f0', null],
   [1074, 0, 'd9857e6cd4cfefc2', null], [1074, 1, '5a524c2eae5f93a8', null],
   [1074, 2, 'a61f0cc22644fcd3', null], [1074, 3, '99c76557603bf4ff', null],
-  [1569, 0, 'af7ff3dd299c0f27', null], [1569, 1, '56a65f8636490e1c', null],
+  [1569, 0, '5671025363061cbe', null], [1569, 1, '56a65f8636490e1c', null],
   [1569, 2, 'fd60af4e9cc032fe', null], [1569, 3, '517c3987331d14b4', null],
 ];
 
@@ -163,4 +163,25 @@ test("the wall sets' unworn third record is catalogued nowhere and paints nothin
     assert.equal(paintPicture(set, 2, 0, uses), null);
     assert.ok(pictureSize(set, 3), `${set}'s window stays record 3`);
   }
+});
+
+test("the town's slate roof reads a dark blue-grey, lighter than near-black and darker than a plastered wall", () => {
+  const mean = (archive: number, record: number) => {
+    const { rgba } = paint(archive, record);
+    const sum = [0, 0, 0];
+    for (let offset = 0; offset < rgba.length; offset += 4)
+      for (let channel = 0; channel < 3; channel++) sum[channel] += rgba[offset + channel]!;
+    return sum.map((value) => value / (rgba.length / 4));
+  };
+  const [slate, plaster] = [mean(1069, 0), mean(1060, 0)];
+  const [red, green, blue] = slate as [number, number, number];
+  assert.ok(
+    Math.min(red, green, blue) > 70 && Math.max(red, green, blue) < 110,
+    `slate's mean ${slate.map(Math.round)}`,
+  );
+  assert.ok(blue >= red && blue - red < 15, `grey, a little blue: ${slate.map(Math.round)}`);
+  assert.ok(
+    plaster.every((value, channel) => value > (slate[channel] ?? 0) + 20),
+    'darker than plaster',
+  );
 });

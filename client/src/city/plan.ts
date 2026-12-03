@@ -165,6 +165,19 @@ export type CityPlan = {
   /** The town's ways and squares, painted on the land (the game's groundPaint.ts). A layout's plan has none. */
   readonly ways?: readonly Way[];
   readonly squares?: readonly Square[];
+  /** The ground the city's wall closes round (the city crate's `Footprint`): its middle and each ray's way out and
+   *  reach, whose ends in turn ring the ground inside the wall. A layout's plan has none. */
+  readonly footprint?: {
+    readonly centre: readonly [number, number];
+    readonly rays: readonly { readonly direction: readonly [number, number]; readonly reach: number }[];
+  };
+  /** The plots the town left unbuilt, each its four corners: the only grass inside the wall. */
+  readonly gardens?: readonly (readonly (readonly [number, number])[])[];
+  /** How far from its centre the town stands in rows, its dense middle, metres (the town crate's `rows`). */
+  readonly dense?: number;
+  /** The dense middle's terraces: runs of `pieces` (its buildings lead them) standing wall to wall in turn, each drawn
+   *  far off as one mass (`cityMasses.ts` terraceMass); none in a ruin. */
+  readonly terraces?: readonly (readonly number[])[];
   /** Round ground kept clear of the wild: a camp's floor, a landing's shore, an arena. */
   readonly clearings?: readonly { readonly at: readonly [number, number]; readonly radius: number }[];
   /** The lights the city burns at night (the city crate's `lights`): Overlook's alone, never a ruin's. */

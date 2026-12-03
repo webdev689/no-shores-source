@@ -107,7 +107,7 @@ export type CityData = {
    *  chunk's `solids` and `detail` its runs. */
   readonly solids: { readonly vertices: ArrayBuffer; readonly indices: Uint32Array };
   readonly plates: { readonly tops: Float32Array; readonly tiles: Uint8Array; readonly width: number };
-  readonly cleared: (x: number, y: number) => boolean;
+  readonly cleared: (x: number, y: number, reach?: number) => boolean;
   /** Whether the city is a ruin, its broken buildings open to the sky. */
   readonly ruined: boolean;
   /** The lamps a ruin's crystal lights at night, a few at each great formation. */
@@ -154,7 +154,10 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     return wallsKnown.get(id) ?? null;
   };
   const roofed = (id: number) => tables.buildings[id]?.roofs[0]?.[0];
-  for (const piece of plan.pieces ?? []) {
+  const terraceOf = new Map(
+    (plan.terraces ?? []).flatMap((run, terrace) => run.map((piece) => [piece, terrace] as const)),
+  );
+  for (const [number, piece] of (plan.pieces ?? []).entries()) {
     const [column, row] = [
       Math.floor((piece.at[0] - plan.grid.west) / CELL_M),
       Math.floor((piece.at[1] - plan.grid.north) / CELL_M),
@@ -166,9 +169,13 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     placedPieces.push({
       cell: index,
       chunk: chunkOf(column, row),
-      key: modelKeyOf(tables, piece.model, piece.building ? 'building' : 'prop', piece.open, { snowed }),
+      key: modelKeyOf(tables, piece.model, piece.building ? 'building' : 'prop', piece.open, {
+        snowed,
+        row: terraceOf.has(number),
+      }),
       at: [piece.at[0] - origin[0], piece.at[1] - origin[1], piece.at[2], (piece.yaw * Math.PI) / 180],
       row: piece.building ? [piece.model, 0, 0, 0, piece.yaw, 0, 0] : [piece.model, 0, 0, 0, piece.yaw, 1],
+      terrace: terraceOf.get(number),
     });
   }
   yield;

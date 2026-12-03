@@ -61,7 +61,7 @@ fn overlook_is_planned_as_it_was() {
     assert_eq!(cabinet.count(), 1, "and the Cabinetmaker's");
     // The plan with its hub's bounty board, mail counter, Cabinetmaker's counter and homes, pinned: a port city's plan
     // must not change with the ruins.
-    assert_eq!(fingerprint(&plan), "b20a25eaf1daf60d");
+    assert_eq!(fingerprint(&plan), "d29a93c768f98bf5");
 }
 
 #[test]
@@ -135,8 +135,8 @@ fn a_ruin_keeps_its_site_and_breaks_what_stands_on_it() {
     let mut bare = ruin.clone();
     bare.landmark.retain(|solid| solid.material != Material::Crystal);
     bare.works.retain(|solid| solid.material != Material::Crystal);
-    assert_eq!(fingerprint(&bare), "aa7ea296efa81e1c");
-    assert_eq!(fingerprint(&ruin), "0df46477454dda5f");
+    assert_eq!(fingerprint(&bare), "05492f284ad62587");
+    assert_eq!(fingerprint(&ruin), "e31cdf27a13561b9");
 }
 
 #[test]

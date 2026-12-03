@@ -5,6 +5,7 @@
 // its texels, ragged and soft, in its own ground's grain.
 import { claimField, type Grid, type Wing } from './claimField.ts';
 import type { Square, Way } from '../city/plan.ts';
+import { inDense, inRing, ROAD_BAND_M, type TownGround } from '../city/townGround.ts';
 import { layoutBounds, type NodeLayout, PATH_WIDTH_M } from '../layout/layouts.ts';
 import type { GroundPaint } from '../terrain/groundColour.ts';
 
@@ -15,8 +16,10 @@ const MOST_TEXELS = 4096;
 const CHALK_FADE_M = 140;
 /** The cell chalk's distances are worked in, metres: its fade is 140 m and its edge soft, so a few metres do. */
 const CHALK_CELL_M = 8;
-/** Bytes a texel where chalk is painted: dirt, paving, chalk, and one the texture's format needs. */
+/** Bytes a texel where chalk or a walled city is painted: dirt, paving, chalk, and a city's flags, held inverted (255
+ *  outside), so a paint of two channels, whose fourth the terrain reads full, has none. */
 const CHANNELS = 4;
+const FLAGS = 3;
 /** How far a distance reaches each way in a byte, metres: 128 at the edge, 32 a metre. */
 const REACH_M = 4;
 /** The runs through a building, whose floors are laid, and how far either side of their way, metres. */
@@ -26,8 +29,13 @@ const RUN_FLOOR_HALF_M = 3;
  *  the land's own ground. */
 const SQUARE_CHANNELS: Readonly<Partial<Record<Square['kind'], number>>> = { Market: 1, Field: 0 };
 
-/** What a town lays on the land: its ways and squares, a village's in its layout or a city's. */
-export type LaidTown = { readonly ways: readonly Way[]; readonly squares: readonly Square[] };
+/** What a town lays on the land: its ways and squares, a village's in its layout or a city's, and a walled city's
+ *  ground inside its wall. */
+export type LaidTown = {
+  readonly ways: readonly Way[];
+  readonly squares: readonly Square[];
+  readonly ground?: TownGround | null;
+};
 
 /** Paints the layouts within `reach` of a point, and a city's town (`town`) there, in window metres from the window's
  *  corner (`corner`, world). */
@@ -69,11 +77,15 @@ export function paintOfLayouts(
     const box = boxOf(square.ring, 0);
     return meets(box) ? [{ square, box }] : [];
   });
+  // a walled city's ground, where its wall's ring meets the window
+  const ground = town?.ground ?? null;
+  const groundBox = ground ? boxOf(ground.inside, REACH_M) : null;
+  const walled = groundBox && meets(groundBox) ? ground : null;
   const towned: LaidTown | null =
     townWays.length || townSquares.length
       ? { ways: townWays.map(({ way }) => way), squares: townSquares.map(({ square }) => square) }
       : null;
-  if (!near.length && !towned) return null;
+  if (!near.length && !towned && !walled) return null;
   const spare = REACH_M + 2;
   const bounds = [
     ...near.map((layout): Box => {
@@ -81,6 +93,7 @@ export function paintOfLayouts(
       return [west, north, east, south];
     }),
     ...[...townWays, ...townSquares].map(({ box }) => box),
+    ...(walled && groundBox ? [groundBox] : []),
   ].reduce(
     ([west, north, east, south], [wide, high, far, low]) => [
       Math.max(Math.min(west, wide - spare), centre[0] - reach),
@@ -94,14 +107,17 @@ export function paintOfLayouts(
   if (!(east > west && south > north)) return null;
   const texelM = Math.max(FINEST_M, (east - west) / MOST_TEXELS, (south - north) / MOST_TEXELS);
   const [width, height] = [Math.ceil((east - west) / texelM), Math.ceil((south - north) / texelM)];
-  const channels = chalkBoxes.size ? CHANNELS : 2;
+  const channels = chalkBoxes.size || walled ? CHANNELS : 2;
   const texels = new Uint8Array(width * height * channels);
+  // the flags' channel outside throughout: the fourth byte of each little-endian word
+  if (channels === CHANNELS) new Uint32Array(texels.buffer).fill(0xff000000);
   // Each texel keeps the largest distance any feature gives it: the union of every path and street.
   const lay = (channel: number, column: number, row: number, metres: number) => {
     if (column < 0 || row < 0 || column >= width || row >= height) return;
     const value = Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
     const index = (row * width + column) * channels + channel;
-    if (value > texels[index]) texels[index] = value;
+    if (channel === FLAGS) texels[index] = Math.min(texels[index], 255 - value);
+    else if (value > texels[index]) texels[index] = value;
   };
   const texelOf = (x: number, y: number) => [(x - west) / texelM - 0.5, (y - north) / texelM - 0.5] as const;
   /** Lays the texels within `half` of a line from `from` to `to` (a point, for a round spot) in a channel. */
@@ -129,11 +145,18 @@ export function paintOfLayouts(
         lay(channel, column, row, inRing(point, ring) ? edge : -edge);
       }
   };
+  if (walled) layTownGround(walled, { west, north, texelM, width, height }, [texels, channels], layRing);
   for (const laid of [...near, ...(towned ? [towned] : [])]) {
-    // the ways: a road in paved, a street or a lane trodden earth
+    // the ways: a road in paved, a street or a lane trodden earth; inside a wall a road's paving runs past its edges,
+    // and in its dense middle a road is laid with flags and a street or a lane with cobbles
+    const band = laid === towned && walled ? ROAD_BAND_M : 0;
     for (const way of laid.ways)
-      for (let k = 0; k + 1 < way.points.length; k++)
-        layLine(way.kind === 'Road' ? 1 : 0, way.points[k], way.points[k + 1], way.width / 2);
+      for (let k = 0; k + 1 < way.points.length; k++) {
+        const [from, to] = [way.points[k], way.points[k + 1]];
+        const dense = laid === towned && walled && inDense([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], walled);
+        const channel = way.kind === 'Road' ? (dense ? FLAGS : 1) : dense ? 1 : 0;
+        layLine(channel, from, to, way.width / 2 + (way.kind === 'Road' ? band : 0));
+      }
     for (const square of laid.squares) {
       const channel = SQUARE_CHANNELS[square.kind];
       if (channel !== undefined) layRing(channel, square.ring);
@@ -157,25 +180,69 @@ export function paintOfLayouts(
   return { west: west - corner[0], north: north - corner[1], texelM, width, height, texels, channels };
 }
 
-/** Whether a point lies inside a ring of corners (the even-odd rule). */
-function inRing(point: readonly number[], ring: readonly (readonly [number, number])[]): boolean {
-  let inside = false;
-  for (let k = 0, last = ring.length - 1; k < ring.length; last = k++) {
-    const [a, b] = [ring[k], ring[last]];
-    if (a[1] > point[1] !== b[1] > point[1] && point[0] < ((b[0] - a[0]) * (point[1] - a[1])) / (b[1] - a[1]) + a[0])
-      inside = !inside;
+/** The window a painting covers: its corner (world), its texel's side, and its texels across and down. */
+type Window = { west: number; north: number; texelM: number; width: number; height: number };
+
+/** Lays a walled city's ground: packed earth in its dense middle's yards and paved stone round its markets
+ *  (`layRing`), and all taken back to the land's own grass over its gardens. Its loops make nothing a texel: a window
+ *  inside a city holds some 16 million. */
+function layTownGround(
+  ground: TownGround,
+  { west, north, texelM, width, height }: Window,
+  [texels, channels]: [Uint8Array, number],
+  layRing: (channel: number, ring: readonly (readonly [number, number])[]) => void,
+): void {
+  const value = (metres: number) => Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
+  // the yards round the dense middle's buildings
+  for (const yard of ground.yards) layRing(0, yard);
+  for (const market of ground.markets) layRing(1, market);
+  // the gardens, each a plot's rectangle: grass, the paving and the earth fading out at their edges
+  for (const garden of ground.gardens) {
+    const [one, two, three] = [garden[0], garden[1], garden[2]];
+    const [middleEast, middleSouth] = [(one[0] + three[0]) / 2, (one[1] + three[1]) / 2];
+    const [alongX, alongY, along] = [two[0] - one[0], two[1] - one[1], Math.hypot(two[0] - one[0], two[1] - one[1])];
+    const [acrossX, acrossY, deep] = [
+      three[0] - two[0],
+      three[1] - two[1],
+      Math.hypot(three[0] - two[0], three[1] - two[1]),
+    ];
+    if (along === 0 || deep === 0) continue;
+    const reach = Math.hypot(along, deep) / 2 + REACH_M;
+    const [lowX, lowY] = [(middleEast - reach - west) / texelM, (middleSouth - reach - north) / texelM];
+    const [highX, highY] = [(middleEast + reach - west) / texelM, (middleSouth + reach - north) / texelM];
+    for (let row = Math.max(0, Math.floor(lowY)); row <= Math.min(height - 1, Math.ceil(highY)); row++) {
+      const y = north + (row + 0.5) * texelM - middleSouth;
+      for (let column = Math.max(0, Math.floor(lowX)); column <= Math.min(width - 1, Math.ceil(highX)); column++) {
+        const x = west + (column + 0.5) * texelM - middleEast;
+        // how far past its long and its short sides, negative inside
+        const pastAlong = Math.abs((x * alongX + y * alongY) / along) - along / 2;
+        const pastAcross = Math.abs((x * acrossX + y * acrossY) / deep) - deep / 2;
+        const out =
+          pastAlong > 0 || pastAcross > 0
+            ? Math.hypot(Math.max(pastAlong, 0), Math.max(pastAcross, 0))
+            : Math.max(pastAlong, pastAcross);
+        if (out >= REACH_M) continue;
+        const most = value(out);
+        const slot = (row * width + column) * channels;
+        texels[slot] = Math.min(texels[slot], most);
+        texels[slot + 1] = Math.min(texels[slot + 1], most);
+        if (channels === CHANNELS) texels[slot + FLAGS] = Math.max(texels[slot + FLAGS], 255 - most);
+      }
+    }
   }
-  return inside;
+}
+
+/** How far a point (`x`, `y`) lies from the line between two points. */
+function offSpan(x: number, y: number, from: readonly number[], to: readonly number[]): number {
+  const [spanX, spanY] = [to[0] - from[0], to[1] - from[1]];
+  const length = spanX * spanX + spanY * spanY;
+  const along = length > 0 ? Math.min(1, Math.max(0, ((x - from[0]) * spanX + (y - from[1]) * spanY) / length)) : 0;
+  return Math.hypot(x - from[0] - spanX * along, y - from[1] - spanY * along);
 }
 
 /** How far a point lies from a line between two points. */
-function offLine(point: readonly number[], from: readonly number[], to: readonly number[]) {
-  const [spanX, spanY] = [to[0] - from[0], to[1] - from[1]];
-  const length = spanX * spanX + spanY * spanY;
-  const along =
-    length > 0 ? Math.min(1, Math.max(0, ((point[0] - from[0]) * spanX + (point[1] - from[1]) * spanY) / length)) : 0;
-  return Math.hypot(point[0] - from[0] - spanX * along, point[1] - from[1] - spanY * along);
-}
+const offLine = (point: readonly number[], from: readonly number[], to: readonly number[]) =>
+  offSpan(point[0], point[1], from, to);
 
 /** A layout whose brief gives it chalk and whose claim is known: that claim and its wings. */
 function chalkOf(layout: NodeLayout) {
