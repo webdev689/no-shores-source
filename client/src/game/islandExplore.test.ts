@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { regionsOf } from '../overworld/regions.ts';
+import { fakeInterface } from '../ui/uiForTests.ts';
+import { islandScreen } from './islandPanel.ts';
+import { entriesOf, islandPanelOf } from './islandWords.ts';
+import type { NodeInfo } from './worldData.ts';
+
+const node = (id: string, kind: NodeInfo['kind'], name: string) =>
+  ({ continent: 'continent-1', ring: [], spawns: [], centre: [0, 0], id, kind, name }) as unknown as NodeInfo;
+/** Saltmere in two regions: the Beacon Shore holding Overlook, its town Underbough and a patrol zone, the Weirlands a
+ *  patrol zone of its own. */
+const SALTMERE = {
+  id: 'continent-1',
+  plan: { id: 'overlook', name: 'Overlook', harbour: [0, 0], ruined: false, social: { moorings: [] } },
+  nodes: [
+    node('saltgrass-downs', 'patrol', 'The Saltgrass Downs'),
+    node('underbough', 'social', 'Underbough'),
+    node('weir-fen', 'patrol', 'Weir Fen'),
+    node('overlook-social', 'social', 'Overlook'),
+  ],
+  outline: [],
+  regions: regionsOf(
+    JSON.stringify([
+      {
+        island: 'continent-1',
+        regions: [
+          {
+            ...{ name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600] },
+            nodes: ['saltgrass-downs', 'underbough'],
+          },
+          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['weir-fen'] },
+        ],
+      },
+    ]),
+    [],
+  ),
+};
+const FACTS = { activities: null, gates: null, named: (id: string) => id };
+const [BEACON, WEIRLANDS] = [
+  [100, -700],
+  [4_800, -700],
+] as const;
+
+test("a region's town has an Explore tile, docked or ashore, and the port stays the city's", () => {
+  for (const docked of [true, false]) {
+    const panel = islandPanelOf(SALTMERE as never, docked, FACTS, BEACON);
+    const explore = entriesOf(panel).filter((entry) => entry.kind === 'explore');
+    assert.deepEqual(
+      explore.map((entry) => [entry.id, entry.name, entry.line, entry.levels, entry.shut, entry.act]),
+      [['underbough', 'Underbough', 'Explore', null, null, { words: 'Explore', does: 'land' }]],
+      docked ? 'docked' : 'ashore',
+    );
+    assert.equal(panel.groups[0]?.title, 'Explore', 'its places after it');
+    assert.equal(panel.port?.id ?? null, docked ? 'overlook-social' : null, "the port is the city's social space");
+  }
+  const weirlands = islandPanelOf(SALTMERE as never, false, FACTS, WEIRLANDS);
+  assert.ok(!entriesOf(weirlands).some((entry) => entry.kind === 'explore'), 'none off a region with no town');
+});
+
+test('the Explore tile lands at its town', () => {
+  const done: string[] = [];
+  const screen = islandScreen({
+    landmass: () => SALTMERE as never,
+    sea: () => ({ position: BEACON, view: { docked: false } }) as never,
+    chosen: () => null,
+    facts: () => null,
+    named: (id) => id,
+    zoneMap: { sheet: () => assert.fail('a town lands with no map'), parchment: () => null },
+    choose: () => undefined,
+    back: () => undefined,
+    does: {
+      land: (id) => void done.push(`land ${id}`),
+      dungeon: () => undefined,
+      depths: () => undefined,
+      playlist: () => undefined,
+    },
+  });
+  screen.node(fakeInterface().ui);
+  screen.act('underbough');
+  assert.deepEqual(done, ['land underbough']);
+});

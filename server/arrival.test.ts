@@ -498,6 +498,23 @@ test("from the sea a node a region lists is landed on only with the ship off tha
   assert.equal(arrives('node-overlook-social', 'sea', weirlands, social), true);
 });
 
+test("Underbough, the Beacon Shore's town, is landed at from the sea off its region alone, and through no gate", () => {
+  const anchorage = (name: string): [number, number] => {
+    const [x = 0, y = 0] = regions[0]?.regions.find((region) => region.name === name)?.anchorage ?? [];
+    return [x, y];
+  };
+  const [beacon, weirlands] = [anchorage('The Beacon Shore'), anchorage('The Weirlands')];
+  const town = reachOf(
+    [{ id: 'underbough', kind: 'social', continent: 'continent-1' }],
+    layout.continents,
+    'underbough',
+  );
+  assert.ok(town && toCoast(weirlands, town.coast) <= LANDFALL_M, 'off the Weirlands, in reach of the island');
+  assert.equal(arrives('node-underbough', 'sea', beacon, town), true, 'off the Beacon Shore');
+  assert.equal(arrives('node-underbough', 'sea', weirlands, town), false, 'off the Weirlands');
+  assert.equal(arrives('node-underbough', 'node-overlook-social', beacon, town), false, 'from Overlook, no way leads');
+});
+
 test("a region's dungeon's run is entered from the sea alone, its ship off that region of its island", () => {
   const anchorage = (name: string): [number, number] => {
     const [x = 0, y = 0] = regions[0]?.regions.find((region) => region.name === name)?.anchorage ?? [];

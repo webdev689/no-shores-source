@@ -782,21 +782,21 @@ nodes of its side), the city's social space among them when docking, so each reg
 island's tiles hold them ([[Interface]], "The island's tiles", `islandPanel.ts`, `islandWords.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]), even rectangles in a grid
 with space between them. First the island's own, with its chart and Back to the sea; docked, the port's snapshot and the
-Playlist's banner (only where the region holds the port); then every patrol zone and Elite Dungeon of that region, with
-any place no region lists, and the region's three dungeons of the day ([[Activities]], "A region's dungeons"); gone
-ashore, the places alone. The missions, the world boss and the outposts have no tile until they are integrated
-([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The room a place lands in holds to the
-same rule: from the sea it takes only a player whose ship lies off the region that lists the place ([[Server]],
-"Arrivals"). A click on a tile does what it does: a place lands there (the player stands at its first spawn, facing
-inland from the ship, or at a social space out from its landmark over the city, as on arriving), choosing its node
-first; an Elite Dungeon opens its card to go in from the sea ([[Activities]], "The Elite Dungeons"); a region's dungeon
-opens its card to go in from the sea; the Playlist's opens the Playlist; a patrol zone with landing zones (the
-Saltgrass Downs) opens its map in the tiles' place (`landingZones.ts`), its section, ways and places with a beacon fire
-at each landing zone, the landing's lit first: a click on a fire, Enter on the one lit, or its Land press lands there,
-the room standing the player at it (`?landing=`, [[Server]], "Arrivals"). Tab, the arrows
-and the pad's cross walk the tiles, and Enter or the pad's A presses the one they reach; else Enter does what the lit
-tile does (the one under the pointer, else the first place's). Escape, the pad's B, or Back to the sea, flies back
-down; over a zone's map, they close it first, back to the tiles.
+Playlist's banner (only where the region holds the port); then the region's town under Explore ([[Towns]]), every patrol
+zone and Elite Dungeon of that region, with any place no region lists, and the region's three dungeons of the day
+([[Activities]], "A region's dungeons"); gone ashore, the places alone. The missions, the world boss and the outposts
+have no tile until they are integrated ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]).
+The room a place lands in holds to the same rule: from the sea it takes only a player whose ship lies off the region
+that lists the place ([[Server]], "Arrivals"). A click on a tile does what it does: a place lands there (the player
+stands at its first spawn, facing inland from the ship, at a city's social space out from its landmark over the city, or
+in a town from its spawns toward its middle, as on arriving), choosing its node first; an Elite Dungeon opens its card
+to go in from the sea ([[Activities]], "The Elite Dungeons"); a region's dungeon opens its card to go in from the sea;
+the Playlist's opens the Playlist; a patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles'
+place (`landingZones.ts`), its section, ways and places with a beacon fire at each landing zone, the landing's lit
+first: a click on a fire, Enter on the one lit, or its Land press lands there, the room standing the player at it
+(`?landing=`, [[Server]], "Arrivals"). Tab, the arrows and the pad's cross walk the tiles, and Enter or the pad's A
+presses the one they reach; else Enter does what the lit tile does (the one under the pointer, else the first place's).
+Escape, the pad's B, or Back to the sea, flies back down; over a zone's map, they close it first, back to the tiles.
 
 On foot in a patrol zone with landing zones, each is fast travelled to from the land's held map ([[Held Map]], "On
 land"), as Destiny 2's are: the veil falls with "Travelling to" its name, the room is asked (`fastTravel.ts`, the

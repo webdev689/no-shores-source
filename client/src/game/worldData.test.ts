@@ -5,11 +5,11 @@ import { arrivalAt, ringMiddle, sitesOf, type WorldData } from './worldData.ts';
 
 const saltmere = readFileSync(new URL('../../../content/world/land/continent-1.json', import.meta.url), 'utf8');
 
-test("Saltmere's edits file holds Overlook, its eight places and its nine outpost slots", () => {
+test("Saltmere's edits file holds Overlook, its eight places, its nine outpost slots and its town", () => {
   const { city, nodes } = sitesOf('continent-1', saltmere, []);
   assert.equal(city?.name, 'Overlook');
   assert.equal(city?.motif, 'beacon');
-  assert.equal(nodes.length, 17);
+  assert.equal(nodes.length, 18);
   const kinds = nodes.map((node) => node.kind).sort();
   assert.deepEqual(kinds, [
     'boss',
@@ -21,6 +21,7 @@ test("Saltmere's edits file holds Overlook, its eight places and its nine outpos
     'mission',
     ...Array<string>(9).fill('outpost'),
     'patrol',
+    'social',
   ]);
   for (const node of nodes) assert.equal(node.continent, 'continent-1');
 });

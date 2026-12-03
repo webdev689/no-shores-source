@@ -12,6 +12,7 @@ import { chaikin } from '../nature/ground.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { RiverCourse } from '../rules/landRules.ts';
 import type { Landmass } from './landmass.ts';
+import { isTown } from './nodes.ts';
 import { stationWords } from './plazaLife.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -152,7 +153,7 @@ export function landSheetOf(
   const landingWord = (node.landings?.length ?? 0) > 1 ? 'Landing zone' : SITE_WORDS.landing;
   const landing = (): LandMark[] =>
     node.spawns.length ? [{ glyph: 'landing', at: local(middleOf(node.spawns)), word: landingWord }] : [];
-  const social = node.kind === 'social' ? landmass.drawnPlan : null;
+  const social = node.kind === 'social' && !isTown(node) ? landmass.drawnPlan : null;
   if (social) {
     // Its own solids, the city's landmark, and any of the city's works within its ring; not the avenues round it,
     // which are not the social space's.

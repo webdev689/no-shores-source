@@ -127,7 +127,8 @@ test('her task still waiting is asked heard only once this room holds the player
   const other = story({ now: gearOf(true) });
   other.after.leave();
   other.frame(afield);
-  assert.deepEqual(other.asks, [], 'only in a social space');
+  other.frame({ ...SOCIAL, id: 'underbough' });
+  assert.deepEqual(other.asks, [], "only in a city's social space, never afield nor in a town");
 });
 
 test('while she speaks the HUD of the player’s own play is hidden, the dialogue box left to her', () => {

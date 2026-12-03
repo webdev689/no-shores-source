@@ -326,6 +326,16 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
   assert.equal(town.marks.at(-1)?.word, 'The Bounty Board');
 });
 
+test("a town's sheet is its own land, never its city's plan", () => {
+  const town: NodeInfo = { ...SOCIAL, id: 'underbough', name: 'Underbough', stations: [] };
+  const sheet = landSheetOf(town, landmass(), flat);
+  assert.deepEqual([sheet.places, sheet.standing, sheet.plants], [[], [], []]);
+  assert.deepEqual(
+    sheet.marks.map((mark) => mark.glyph),
+    ['landing'],
+  );
+});
+
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {
   const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'patrol', name: 'A cove', stations: [] };
   const sheet = landSheetOf(isle, landmass(), (x) => (x < 1000 ? -1 : 3));

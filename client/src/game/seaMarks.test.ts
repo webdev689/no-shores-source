@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Point2 } from '../overworld/ground.ts';
 import { eyeFor, poseOf, TILT } from '../overworld/overworldCamera.ts';
 import type { Mark } from '../overworld/overworldMarks.ts';
-import { islandMarksOf, landfallMarks, seaMarks } from './seaMarks.ts';
+import { islandMarksOf, landable, landfallMarks, seaMarks } from './seaMarks.ts';
 import type { NodeKind } from './worldData.ts';
 
 const viewport = { width: 1600, height: 900 };
@@ -88,5 +88,30 @@ test('a landfall frames only the nodes on its side, its city among them when doc
     landfallMarks(island, ship, centre, false, [{ centre: ship, nodes: ['elsewhere'] }]).map((mark) => mark.id),
     ['downs'],
     'a region with none of its places marked frames the side',
+  );
+});
+
+test("a region's town is framed and landed at as its places are, and docking still frames the city's social space", () => {
+  const centre: Point2 = [ship[0], ship[1] - 2_000];
+  const island: Mark[] = [
+    { id: 'downs', kind: 'patrol', name: 'The Downs', at: [ship[0], ship[1] - 300, 0] },
+    { id: 'underbough', kind: 'social', name: 'Underbough', at: [ship[0] + 900, ship[1] - 4_000, 0] },
+    { id: 'sunspire-social', kind: 'social', name: 'Sunspire', at: [ship[0], ship[1] - 3_800, 0] },
+  ];
+  const regions = [{ centre: ship, nodes: ['downs', 'underbough'] }];
+  const ids = (docking: boolean) => landfallMarks(island, ship, centre, docking, regions).map((mark) => mark.id);
+  assert.deepEqual(ids(false), ['downs', 'underbough']);
+  assert.deepEqual(ids(true), ['sunspire-social', 'downs', 'underbough']);
+  assert.equal(landable(island, 'underbough')?.name, 'Underbough');
+  const nodes = [
+    { ...node('underbough', 'social', 'Underbough', [ship[0], ship[1] - 4_000], false) },
+    { ...node('sunspire-social', 'social', 'Sunspire', [ship[0], ship[1] - 3_800], false) },
+  ];
+  const plan = { id: 'sunspire', name: 'Sunspire', harbour: null, social: { level: 40 } };
+  const marks = islandMarksOf({ nodes, plan, heightAt: () => 5 } as unknown as Parameters<typeof islandMarksOf>[0]);
+  assert.deepEqual(
+    marks.map((mark) => mark.at[2]),
+    [7, 42],
+    "a town's mark over its own ground, the city's over the plaza",
   );
 });

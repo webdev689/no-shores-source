@@ -14,7 +14,7 @@ import type { HullMask } from '../water/hullMask.ts';
 import { freePlaces } from './berths.ts';
 import type { Berthed } from './docking.ts';
 import type { FriendlyWater } from './friendlyShips.ts';
-import type { CityPlan } from './nodes.ts';
+import { type CityPlan, isTown } from './nodes.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** A ship lying still: where, the way her bow points, and her hull. */
@@ -58,8 +58,8 @@ function onIsland(node: Pick<NodeInfo, 'id' | 'continent'>, docked: Berthed): bo
 
 /** The ships lying by the island a player walks at `node`: their own where it lies, while it is docked at this island;
  *  every ship parked here (`parked`, the land room's word), but the one lying where the page draws their own, and none
- *  in a passage zone; and at a social space its city's pier's sloops (`plan`), in the places of it no player's ship
- *  lies in. */
+ *  in a passage zone; and at a city's social space (not a town) its pier's sloops (`plan`), in the places of it no
+ *  player's ship lies in. */
 export function shipsLying(
   node: Pick<NodeInfo, 'id' | 'continent' | 'kind'>,
   plan: Pick<CityPlan, 'social'> | null,
@@ -73,7 +73,7 @@ export function shipsLying(
     (ship) => byTheCoast(node) && ownLying.every((each) => Math.hypot(each.x - ship.x, each.y - ship.y) > SAME_M),
   );
   const players = [...ownLying, ...others.map(({ x, y, heading, hull }) => ({ x, y, heading, hull }))];
-  const pier = node.kind === 'social' ? (plan?.social.moorings ?? []) : [];
+  const pier = node.kind === 'social' && !isTown(node) ? (plan?.social.moorings ?? []) : [];
   return [...players, ...freePlaces(pier, players).map(([x, y, heading]) => ({ x, y, heading, hull: SLOOP_HULL }))];
 }
 

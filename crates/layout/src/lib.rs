@@ -47,6 +47,7 @@ pub mod sites;
 pub mod skyline;
 pub mod spaces;
 mod spawns;
+pub mod town;
 pub mod walked_ground;
 pub mod works;
 

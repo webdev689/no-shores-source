@@ -67,8 +67,8 @@ export interface FootContext {
  *  arrival looks out over the City. */
 const OVER_THE_PARAPET = 0.3;
 
-/** Stands the player's body at (x, y) facing `facing`, keeping how they hold the camera; in a social space looking
- *  over the parapet. */
+/** Stands the player's body at (x, y) facing `facing`, keeping how they hold the camera; in a city's social space
+ *  looking over the parapet. */
 export function stand(context: FootContext, x: number, y: number, facing: number, social: boolean): void {
   const { walker, movement } = context;
   const arrived = { ...newPlayer(movement, x, y), view: walker.player.view, yaw: facing, facing };

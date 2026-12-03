@@ -154,15 +154,21 @@ fn dense(points: &[[f64; 2]], step: f64) -> Vec<(f64, f64)> {
     out
 }
 
-/// Plans every drawn node's layout on a landmass whose city is already settled, and lays them on its ground.
+/// Plans every drawn node's layout on a landmass whose city is already settled, a town's as `town::laid` lays it, and
+/// lays them on its ground.
 #[must_use]
 pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layout> {
-    let nodes: Vec<Node> = landmass.edits.nodes.iter().filter(|node| node.kind != NodeKind::Social).cloned().collect();
+    let (towns, nodes): (Vec<Node>, Vec<Node>) =
+        landmass.edits.nodes.iter().cloned().partition(|node| node.kind == NodeKind::Social);
     let links = links_of(&nodes, &|id| briefs.region_of(id).map(str::to_owned));
     let biome = landmass.biome.map(|biome| biome.key);
     let resource = crate::resources::of(&landmass.id);
-    let claims: Vec<Vec<[f64; 2]>> =
-        nodes.iter().map(|node| node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect()).collect();
+    // The towns' claims follow every other node's, so drawing a town leaves the others' order as it is.
+    let claims: Vec<Vec<[f64; 2]>> = nodes
+        .iter()
+        .chain(&towns)
+        .map(|node| node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect())
+        .collect();
     let mut layouts: Vec<Layout> = nodes
         .iter()
         .enumerate()
@@ -178,6 +184,7 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
             plan(node, &landmass.surface, &brief, linked, book, biome, resource, &avoid)
         })
         .collect();
+    layouts.extend(towns.iter().map(crate::town::laid));
     landmass.surface.sculpts = Sculpts::from(layouts.iter().map(|layout| layout.sculpt.clone()).collect::<Vec<_>>());
     // The ruins along each layout's cliff tops stand on the land as every sculpt leaves it, the ground settled here: a
     // neighbour's massif may rise over a rim, or its floor hold one down, and a river keeps its banks through it. The

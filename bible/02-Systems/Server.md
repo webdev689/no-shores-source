@@ -547,18 +547,18 @@ that serve a player's gear (the Mage's, the vaults', the Armorsmith's, the Weapo
 the three factions'), Shape's eight places (`shape_spots`, Overlook's alone) and in Overlook's, `board`, the bounty
 board's counter, where a player stands before it (none in any other node); and whether it is locked: each patrol area
 and mission the open list, `content/world/open.json`, does not name ([[World Map]], "Seen whole, reached by nodes"), and
-each social space but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its layout's
-gates and way in lead to, each with a layout of its own, as the [[Game]]'s passages go (a patrol area's instances of its
-region, [[World Map]], "Regions"); the host lets a player into a node from any node whose gates lead there
-(`server/arrival.ts`, `gatedFrom`), so a patrol area is walked into from each instance whose way in leads to it.
+each city's social space but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its
+layout's gates and way in lead to, each with a layout of its own, as the [[Game]]'s passages go (a patrol area's
+instances of its region, [[World Map]], "Regions"); the host lets a player into a node from any node whose gates lead
+there (`server/arrival.ts`, `gatedFrom`), so a patrol area is walked into from each instance whose way in leads to it.
 The index lists each node's id, kind, name,
 continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes no player, and
 so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's file. The bake
-takes about 16 s on a CI runner for the nine continents' 162 nodes (153 drawn, nine social spaces), a few at a time,
-and writes about 51 MB in all, a patrol area's file the largest, its boxes keeping to what is drawn ([[Layouts]],
-"Boxes"); the Saltgrass Downs' size is unchecked. `server`, `server:bundle` and `server:deploy` run it first. It fails,
-writing nothing, when two nodes of the world share an id, when one is called `index`, or when an id is too long for
-its rooms' longest name,
+takes about 16 s on a CI runner for the nine continents' 163 nodes (154 drawn, the town Underbough among them, and
+nine cities' social spaces), a few at a time, and writes about 51 MB in all, a patrol area's file the largest, its
+boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked. `server`,
+`server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share an id,
+when one is called `index`, or when an id is too long for its rooms' longest name,
 `node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.
 
 ## Messages
@@ -812,10 +812,11 @@ so every decision is Rust and the shell only carries bytes and time.
   moment after the page offers it, but never on an island not yet named, whose sea is locked
   ([[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]]), and for a node a region lists, only
   with the ship off that region, the region of the island whose centre is nearest it, the rule the island's tiles keep
-  (`arrival.ts` `offRegionOf`, over `overworld/regions.ts` `nearestRegion` and `regionHolds`); a social space and any
-  node no region lists, anywhere in reach of the island; that comes through a gate from a node whose gate leads there,
-  at the same seas (the bake's `gates`); or that comes out of the node's own dungeon or run, at the seas it went in at
-  (a patrol's dungeon's, met at a harder tier, back to the patrol at any easier seas). A dungeon's room or a run takes
+  (`arrival.ts` `offRegionOf`, over `overworld/regions.ts` `nearestRegion` and `regionHolds`), a town among them
+  ([[Towns]]); a city's social space and any node no region lists, anywhere in reach of the island; that comes
+  through a gate from a node whose gate leads there, at the same seas (the bake's `gates`); or that comes out of the
+  node's own dungeon or run, at the seas it went in at (a patrol's dungeon's, met at a harder tier, back to the patrol
+  at any easier seas). A dungeon's room or a run takes
   one from its node's room at its seas, a patrol's dungeon's at a harder tier too (`harder`), and an Elite Dungeon's
   run (at Normal, or the week's at its own tier) from its node at any seas. A region's dungeon's run
   (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its island's coast and off that region,

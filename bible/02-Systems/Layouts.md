@@ -457,9 +457,11 @@ land ([[Land]], [[Server]]). Every prop and stone that stood on the ground as it
 laid, by as far as the pads and roads moved it (`follow_ground`), and what stands on one (a lantern's cage on its
 post) moves with it; a pile in the water, a battlement or a building's plinth keeps its height. A bridge's timbers
 move together, by as far as the land under its deck's higher end moved, never one length on its own. The streets' and
-paths' heights are then read from the ground as it lies. How long Saltmere's layouts take to plan and lay natively is
-unchecked. The bake and the land's worker settle them alike; a node's
-file takes its section, spawns and boxes from its layout.
+paths' heights are then read from the ground as it lies. A town, a drawn social node, is laid after every other node,
+its claim last among those each layout keeps clear of, so the others are laid as they are without it: its section its
+claim, its spawns as drawn and one lane from its first spawn to its middle, carving nothing (`town::laid`,
+[[Towns]]). How long Saltmere's layouts take to plan and lay natively is unchecked. The bake and the land's worker
+settle them alike; a node's file takes its section, spawns and boxes from its layout.
 
 ## Boxes
 

@@ -161,6 +161,12 @@ const LATER_SOCIAL_SPACES: readonly string[] = social.later;
 export const LOCKED_WORDS = 'Opens later';
 const SOCIAL_SUFFIX = '-social';
 
+/** Whether a node is a town: a social space drawn on its island's land, a region's own, not a city's
+ *  (`<city id>-social`). */
+export function isTown(node: { readonly kind: string; readonly id: string }): boolean {
+  return node.kind === 'social' && !node.id.endsWith(SOCIAL_SUFFIX);
+}
+
 /** Whether the node `id` is a city's social space still locked. */
 export function socialLocked(id: string): boolean {
   return id.endsWith(SOCIAL_SUFFIX) && !OPEN_SOCIAL_SPACES.includes(id.slice(0, -SOCIAL_SUFFIX.length));
@@ -198,10 +204,12 @@ export function clearedBy(pads: readonly Pad[]): (x: number, y: number) => boole
 }
 
 /** The way a player faces on arriving in a node: in a city's social space, out from its landmark through the middle
- *  of its spawns, over the city, however far its ring reaches elsewhere; elsewhere, inland, the way they came ashore
- *  from `from` (their ship), or north with nowhere to come from. */
+ *  of its spawns, over the city, however far its ring reaches elsewhere; in a town, from the middle of its spawns in
+ *  toward its own middle; elsewhere, inland, the way they came ashore from `from` (their ship), or north with nowhere
+ *  to come from. */
 export function arrivalFacing(node: NodeInfo, plan: CityPlan | null, from: Point | null): number {
   const spawn = node.spawns[0] ?? node.centre;
+  if (isTown(node)) return bearingTo(spawnsMiddle(node), node.centre);
   if (node.kind === 'social' && plan) return bearingTo(plan.centre, spawnsMiddle(node));
   return from && Math.hypot(spawn[0] - from[0], spawn[1] - from[1]) > 1 ? bearingTo(from, spawn) : 0;
 }

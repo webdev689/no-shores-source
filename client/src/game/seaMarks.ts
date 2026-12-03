@@ -12,7 +12,7 @@ import type { ScreenMark } from './hud.ts';
 import { distanceText } from '../plus/compass.ts';
 import { HOSTILE_PREFIX, hostileLook, hostileMarks, hostileNote } from './seaHostiles.ts';
 import type { Landmass } from './landmass.ts';
-import { portOf, socialLocked } from './nodes.ts';
+import { isTown, portOf, socialLocked } from './nodes.ts';
 import { declutter, namesShown, PORT_SEEN_M } from './seaLaw.ts';
 
 /** How far in from the picture's top and foot a held mark stands, clear of the place's name and the ship's console. */
@@ -22,13 +22,13 @@ const MARK_GAP_PX = 30;
 /** A mark stands this far over the ground it marks, metres. */
 const MARK_RISE_M = 2;
 
-/** A landmass's marks: each node over its ground (its social space on the city's level), a locked node marked so (a
- *  patrol area or mission until a pass is done on it, or a social space still locked), and its port over its
+/** A landmass's marks: each node over its ground (its city's social space on the city's level), a locked node marked
+ *  so (a patrol area or mission until a pass is done on it, or a social space still locked), and its port over its
  *  harbour. */
 export function islandMarksOf(landmass: Pick<Landmass, 'nodes' | 'plan' | 'heightAt'>): Mark[] {
   const marks: Mark[] = landmass.nodes.map((node) => {
-    const ground =
-      node.kind === 'social' && landmass.plan ? landmass.plan.social.level : landmass.heightAt(...node.centre);
+    const city = node.kind === 'social' && !isTown(node) && landmass.plan;
+    const ground = city ? landmass.plan.social.level : landmass.heightAt(...node.centre);
     const place: Vec3 = [node.centre[0], node.centre[1], Math.max(0, ground) + MARK_RISE_M];
     const locked = node.locked === true || socialLocked(node.id);
     return { id: node.id, kind: node.kind, name: node.name, at: place, edge: true, locked };
@@ -42,8 +42,8 @@ export function islandMarksOf(landmass: Pick<Landmass, 'nodes' | 'plan' | 'heigh
 }
 
 /** The nodes over the island's side a landfall frames, the ship at `ship` off an island whose middle is `centre`: the
- *  places the region of `regions` it lies off holds, wherever they lie, else those on the ship's side; the city's
- *  social space among them when `docking`. */
+ *  places the region of `regions` it lies off holds, wherever they lie, its town among them, else those on the ship's
+ *  side; the city's social space among them when `docking`. */
 export function landfallMarks(
   island: readonly Mark[],
   ship: Point2,
@@ -53,10 +53,11 @@ export function landfallMarks(
 ): Mark[] {
   const nodes = island.filter((mark) => mark.kind !== 'port');
   const region = nearestRegion(regions, ship);
-  const own = (mark: Mark) => region !== null && mark.kind !== 'social' && regionHolds(regions, region, mark.id);
+  const city = (mark: Mark) => mark.kind === 'social' && !isTown(mark);
+  const own = (mark: Mark) => region !== null && !city(mark) && regionHolds(regions, region, mark.id);
   const listed = nodes.filter(own);
   const near = listed.length ? listed : sideNodes(ship, centre, nodes);
-  const social = nodes.find((mark) => mark.kind === 'social');
+  const social = nodes.find(city);
   return docking && social && !near.includes(social) ? [social, ...near] : near;
 }
 

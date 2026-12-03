@@ -15,7 +15,7 @@ import { stand } from './footPlace.ts';
 import { nodeText, standOn } from './footGround.ts';
 import { openNodeAlone } from './footNode.ts';
 import { type AtEntrance, closedIfThrown, nodeAddress, outpostJoined } from './footPlace.ts';
-import { windowRect } from './nodes.ts';
+import { isTown, windowRect } from './nodes.ts';
 import { gateArrival } from './breachTrips.ts';
 import { rulesOf } from './footRoom.ts';
 import { dungeonPlace, openAlone, standInDungeon, standInPassage } from './footTrips.ts';
@@ -111,7 +111,7 @@ export async function enterNode(
   // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
   const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
   const [x, y] = placed ? [placed.x, placed.y] : (landedOn(node) ?? node.spawns[0] ?? node.centre);
-  stand(context, x, y, placed?.facing ?? facing, node.kind === 'social');
+  stand(context, x, y, placed?.facing ?? facing, node.kind === 'social' && !isTown(node));
   const outpost = await outpostJoined(node, guild);
   const address = nodeAddress(context, node, seas, asked, outpost?.guild ?? null);
   return Foot.start(context, node, rules, async (said, session) => {

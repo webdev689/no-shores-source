@@ -95,6 +95,8 @@ test("ashore, the player's ship lies where it docked and others' where they park
     [131, 211, 2],
   ]);
   assert.deepEqual(where(shipsLying(DOWNS, PLAN, OWN, [])), [[101, 199, FRIGATE]], 'no pier off a social space');
+  const town = { ...SOCIAL, id: 'underbough' };
+  assert.deepEqual(where(shipsLying(town, PLAN, OWN, [])), [[101, 199, FRIGATE]], "a town's is no city's pier");
   assert.deepEqual(where(shipsLying(SOCIAL, PLAN, { ...OWN, docked: null }, [])), [
     [100, 200, SLOOP_HULL],
     [130, 210, SLOOP_HULL],

@@ -9,6 +9,7 @@ import type { Block } from '../../rules/movementRules.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
 import type { Shot } from '../camera.ts';
 import type { Epilogue } from '../prologue/epilogue.ts';
+import { isTown } from '../nodes.ts';
 import { COUNTERS, talkAt } from '../quests/questBook.ts';
 import { lineClear, pairLamp } from './framing.ts';
 import { type CallHere, type KerraCall, callOn } from './kerraCall.ts';
@@ -36,7 +37,7 @@ type You = { readonly x: number; readonly y: number; readonly z: number; readonl
  *  the blocks the camera's lines must clear, this room's word on the player's gear, and how an ask reaches it; and what
  *  Kerra's call comes by (`CallHere`). */
 export interface Arrival extends Omit<CallHere, 'node'> {
-  readonly node: { readonly kind: string; readonly id?: string };
+  readonly node: { readonly kind: string; readonly id: string };
   readonly floor: (x: number, y: number) => number;
   readonly blocks: readonly Block[];
   readonly gear: GearState | null;
@@ -48,6 +49,10 @@ export interface Arrival extends Omit<CallHere, 'node'> {
 /** Whether a word of the room on the player's own character (`claimed`) shows the stranger's task waiting. */
 const waiting = (gear: GearState | null): boolean =>
   gear?.quest?.claimed === true && talkAt(gear.quest, 'stranger') !== null;
+
+/** Whether the player stands in a city's social space, where she meets them and her task is heard; a town is none,
+ *  and its room hears her not. */
+const inCity = (node: Arrival['node']): boolean => node.kind === 'social' && !isTown(node);
 
 export class AfterStory {
   /** The stranger's last moment, set as the story hands the player over; null once she has gone or been left. */
@@ -93,7 +98,7 @@ export class AfterStory {
       [this.epilogue, this.welcome, this.lit] = [null, null, false];
       return this.call?.frame(shot, viewport, seconds, clock, you, veiled, here) ?? [];
     }
-    if (!this.welcome && here.node.kind === 'social') {
+    if (!this.welcome && inCity(here.node)) {
       const welcome = new StrangerWelcome(here.blocks, {
         play: (scene) => epilogue.say(scene),
         heard: () => {
@@ -122,10 +127,10 @@ export class AfterStory {
   }
 
   /** Her task, asked heard of the room once in a page: after her farewell, or waiting with no welcome to hear in a
-   *  social space (a reload mid-welcome, a browser that played the story before); never before this room's gear is
-   *  the player's own and shows her task waiting, so no temporary character, nor another room's, has it heard. */
+   *  city's social space (a reload mid-welcome, a browser that played the story before); never before this room's gear
+   *  is the player's own and shows her task waiting, so no temporary character, nor another room's, has it heard. */
   private hear(here: Arrival): void {
-    const due = here.node.kind === 'social' && (this.farewell || this.past);
+    const due = inCity(here.node) && (this.farewell || this.past);
     if (this.told || !due || !waiting(here.gear)) return;
     this.told = true;
     here.ask({ kind: ASKS.speakWith, column: COUNTERS.stranger ?? 0 });
