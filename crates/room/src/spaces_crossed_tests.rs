@@ -1,7 +1,7 @@
 //! That a body crosses every great space as a player would, by the room's own movement rules: from its way in's
 //! landing onto its first ledge, ledge to ledge (a running jump at the edge over a gap, a walk off the edge down onto a
-//! lower one, a press into the face of a higher one), and from its last onto its way out's landing; and that a long
-//! fall in one kills.
+//! lower one, a press into the face of a higher one), and from its last onto its way out's landing; that a body falling
+//! past a ledge catches its lip and hangs; and that a long fall in one kills.
 
 use crate::{Floor, Room};
 use dungeon::{BLOCK_M, CELL_M, Dungeon, Space, SpaceKind, storey_floor};
@@ -232,4 +232,72 @@ fn a_player_who_falls_into_a_great_space_dies_of_the_fall() {
         room.tick();
     }
     assert!(matches!(room.players[&player].standing, reach::Standing::Dead { fell: true, .. }), "dead of the fall");
+}
+
+#[test]
+fn a_body_falling_past_a_great_space_ledge_and_pressing_into_its_open_face_catches_the_lip() {
+    let (mut caught, mut tried) = (0, 0);
+    for (place, laid) in dungeons().into_iter().step_by(4) {
+        let (blocks, floor) = (crate::climbed_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
+        for space in &laid.spaces {
+            let (column, row) = laid.squares[space.block];
+            let centre = [(column as f64 + 0.5) * BLOCK_M, (row as f64 + 0.5) * BLOCK_M];
+            for (nth, ledge) in space.ledges.iter().map(block).enumerate() {
+                // Out from its face toward the space's middle, where a body comes at it from the open air.
+                let [x, y] = middle(&ledge);
+                let (east, south) = (centre[0] - x, centre[1] - y);
+                let out = if east.abs() >= south.abs() { [east.signum(), 0.0] } else { [0.0, south.signum()] };
+                let off = TUNING.radius + 0.05;
+                let face = |low: f64, high: f64, mid: f64, toward: f64| match toward {
+                    t if t > 0.0 => high + off,
+                    t if t < 0.0 => low - off,
+                    _ => mid,
+                };
+                let at = [face(ledge.min_x, ledge.max_x, x, out[0]), face(ledge.min_y, ledge.max_y, y, out[1])];
+                // Its feet falling past the lip's hang window: over a vault under it, within a reach in the air.
+                let z = ledge.top - f64::midpoint(TUNING.vault, TUNING.reach + TUNING.reach_in_air);
+                // Only where open air stands round the body (out from the face and to either side) and well under it,
+                // as over the drop beside a ledge.
+                let [side_x, side_y] = [out[1] * off, out[0] * off];
+                let round = [[0.0, 0.0], [out[0] * off, out[1] * off], [side_x, side_y], [-side_x, -side_y]];
+                let open = round.iter().all(|[dx, dy]| {
+                    ground_at(&blocks, &floor, at[0] + dx, at[1] + dy, z + TUNING.height) < z - TUNING.step - 0.5
+                });
+                // Nor any other ledge in the room the body falls through to its lip.
+                let body_box = Block {
+                    min_x: at[0] - off,
+                    min_y: at[1] - off,
+                    max_x: at[0] + off,
+                    max_y: at[1] + off,
+                    bottom: z - 1.0,
+                    top: z + TUNING.height,
+                };
+                let others = space.ledges.iter().map(block).enumerate().filter(|&(other, _)| other != nth);
+                let crowded = others.into_iter().any(|(_, other)| {
+                    gap(&other, &body_box) < 1e-6 && other.bottom < body_box.top && other.top > body_box.bottom
+                });
+                if !open || crowded {
+                    continue;
+                }
+                tried += 1;
+                let yaw = libm::atan2(-out[0], out[1]);
+                let mut body = Body { z, vz: -4.0, mode: Mode::Air, facing: yaw, ..movement::standing(at[0], at[1]) };
+                let pressing = Controls { forward: 1.0, yaw, ..Controls::default() };
+                for _ in 0..10 {
+                    body = step_body(&body, &pressing, &blocks, &floor, TICK_SECONDS);
+                    if body.mode != Mode::Air {
+                        break;
+                    }
+                }
+                let held = body.mode == Mode::Hang;
+                assert!(
+                    held && (body.lip - ledge.top).abs() < 1e-6,
+                    "{place}: {:?} {ledge:?} gave {body:?}",
+                    space.kind
+                );
+                caught += 1;
+            }
+        }
+    }
+    assert!(tried > 1500 && caught == tried, "{caught} of {tried} lips caught");
 }

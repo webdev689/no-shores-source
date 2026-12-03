@@ -27,7 +27,7 @@ them.
 | Foes | Never cross a space: the navmesh keeps the floors on each side, joined to none across it | No foe leaps, so one that tried would fall |
 | What a space keeps out | No chest, band, seal, landmark, vault, prop or pot; a Chasm's floor is walked to by no way | Its floor is where a fall ends |
 | A dungeon's size | Three to five blocks, a patrol's and a sea island's alike, so each holds a space between its way in's block and its last | Every dungeon gains one, as the owner chose |
-| Proven | A body run by the movement crate crosses every space of 500 dungeons and the 18 Elite Dungeons, landing to landing, ledge by ledge, by a running or a walking jump; one falling into a space dies of the fall | As every Ascent is proven climbed |
+| Proven | A body run by the movement crate crosses every space of 500 dungeons and the 18 Elite Dungeons, landing to landing, ledge by ledge, by a running or a walking jump; a body falling past a ledge's open face, pressing into it, catches its lip and hangs (over 1,500 ledges); one falling into a space dies of the fall | As every Ascent is proven climbed; the hang is the Tomb Raider climb's |
 
 ## The seal arenas
 
