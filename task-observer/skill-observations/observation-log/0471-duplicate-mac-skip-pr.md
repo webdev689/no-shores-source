@@ -1,0 +1,14 @@
+---
+id: 471
+date: 2026-12-03
+status: open
+skill: none (CLAUDE.md "Every session" step 2, no-shores-source)
+kind: correction
+---
+# Two sessions built the same Mac skip; mine (#362) was closed as a duplicate of #363
+
+After the owner said "Skip mac for now", I built and opened #362 without listing the account's running sessions.
+Another session built the same change as #363 and it merged first; mine then conflicted on every file and was closed.
+CLAUDE.md asks for the sessions list before resuming work from the hand-off; the owner's short directive reached
+more than one session. Lesson: before starting a change the owner names in one line, list running sessions and
+open pull requests for the same files (desktop.yml here), and stop if another already has it.
