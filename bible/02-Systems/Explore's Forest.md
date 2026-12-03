@@ -14,6 +14,8 @@ code:
   - client/src/rules/forestRules.ts#startForestDoors
   - client/src/game/explore/forestIsle.ts#tractIsle
   - client/src/game/explore/forestShots.ts#forestShot
+  - crates/room/src/forest_waves.rs#barren
+  - crates/room/src/forest_dungeon.rs#door_of
 ---
 # Explore's Forest
 
@@ -78,6 +80,22 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   round of as many depths as the forest has tracts (the Beacon Shore's seven) every tract stands once, in an order drawn
   for the round, never the same tract twice in a row; each is named by one of its own names, the next of them each round
   it comes round again; and each depth's tract is laid from the week's and the depth's seed.
+- **Barren blocks.** A glade is always barren, and a stand one week in three, drawn from its own seed, so every copy
+  of the block agrees; no other tract is. As a player stands in one, the Grey Tithe's airship brings its foes in
+  waves, each next once the last is down, stood and sent hunting as a passage's are ([[Passages]]): two waves in the
+  first five blocks, one more each five blocks deeper, at most five; each wave two to four foes, one more for each
+  player past the first up to three more, from the roster at the block's depth, at its hub town's island's levels
+  raised by depth as a passage zone's are. Until the last wave is down its way on is shut: the room refuses it and the
+  page says there "The way on stays closed until the last wave is down"; its ways back and home never are. The last
+  wave down is told to every player in the block, an event a quest can count (its goal's kind `waves`), and the block
+  stays open for its room's life; a new copy of it starts again.
+- **A block's dungeon.** One block in four holds a dungeon, drawn from its seed, never a village nor a glade. Its door,
+  one of a sea island's three (the caverns, the crypt or the mines, the style the dungeon is laid in), stands at one of
+  the block's spots off the trail facing it, the same in every copy, and offers a sea island's door's words. Through
+  it, the room willing, a player goes behind the forest's fade into a regular dungeon's run, laid from the block's seed
+  as a sea island's is ([[Dungeons]]), its tier rising with depth: Normal to depth 10, Elite to 20, Abyss deeper, each
+  asking what a sea's dungeon of its tier asks. The trip is kept in it; out of it, by its exit or a fall, the player
+  stands 1.5 m before the door in the block, facing out.
 - **On the page.** The room module lays a tract of a hub's week's trip at a depth, and its ground, as the room will
   (`room_forest_tract`, `room_forest_heights`), with the middle of the hub's region, whose sky lights it, and where
   nothing grows (under a cave's roof); the page reads both, checking every field before it draws from it, and refuses a
@@ -94,8 +112,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   Pathway Gate and the ride"; where it should is an open question), and no room stands a tract, nor the fade between
   blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
   or to Underbough. What a player finds in the blocks is decided
-  ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]) and
-  none of it built.
+  ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]); of
+  it the barren blocks' waves and the blocks' dungeons are built, and no picture yet shows them.
 - The cave has no underground stream, and from over it its tunnel shows as a ridge of rock between its banks, since
   the ground cannot run over it.
 - A set piece stands on the floor as it rolls, not levelled under it: its stone footing hides up to 0.6 m. A body
