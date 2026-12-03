@@ -6,6 +6,8 @@
 // fell. Rubble is dungeonRubble.ts's.
 import type { MeshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
+import type { Cc0, Motion } from './dungeonCc0.ts';
+import { cc0Drum, cc0Leaning, cc0Ring } from './dungeonCc0Rooms.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
 import type { CollapseLaid } from './dungeonPieces.ts';
 import { BASE_M, COLOUR, face, HEAD_M, IRON, lookAt, ROLE } from './dungeonMesh.ts';
@@ -158,6 +160,13 @@ function tipped({ pivot, fall, angle }: Tipping, [along, across, up]: Point): Po
   return [pivot[0] + fall[0] * out - fall[1] * across, pivot[1] + fall[1] * out + fall[0] * across, pivot[2] + rise];
 }
 
+/** A tipping frame as a move from its own measure into the dungeon (`dungeonCc0.ts`). */
+function motionOf(tip: Tipping): Motion {
+  const origin = tipped(tip, [0, 0, 0]);
+  const way = (point: Point) => plus(tipped(tip, point), origin, -1);
+  return { origin, x: way([1, 0, 0]), y: way([0, 1, 0]), z: way([0, 0, 1]) };
+}
+
 /** A block from `low` to `high` in a tipping frame's own measure, drawn as it has turned. */
 function tippedBlock(mesh: MeshBuilder, picture: Picture, tip: Tipping, low: Point, high: Point): void {
   const middle = (axis: number) => ((low[axis] ?? 0) + (high[axis] ?? 0)) / 2;
@@ -205,13 +214,13 @@ function seam(
 }
 
 /** A pillar: standing, cracked on the faces toward and away from its fall; toppling about its foot's edge; or lying
- *  as its drums. */
+ *  as its drums, cut from the broken pillar of the CC0 picks where `cc0` has come. */
 function pillar(
   mesh: MeshBuilder,
   layout: DungeonLayout,
   collapse: CollapseLaid,
-  index: number,
-  seconds: number | null,
+  [index, seconds]: readonly [number, number | null],
+  cc0: Cc0 | null,
 ) {
   const [minX, minY, maxX, maxY, floor, top] = collapse.box;
   const [half, tall] = [(maxX - minX) / 2, top - floor];
@@ -234,6 +243,11 @@ function pillar(
     // The head's drum lies where it fell, at the crushed floor's far end; those under it slide back toward the foot.
     const slide = -(drums - 1 - drum) * 0.09 * apart;
     const shift: Tipping = { ...tip, pivot: plus(pivot, [fall[0], fall[1], 0], slide) };
+    const lying = [
+      [-2 * half, -half, low + (drum > 0 ? 0.02 : 0)],
+      [0, half, high],
+    ] as const;
+    if (landed > 0 && cc0Drum(mesh, cc0, look, motionOf(shift), lying, [drum, drums])) continue;
     const bands: [number, number, Picture][] = [
       [Math.max(low, 0), Math.min(high, BASE_M), trim],
       [Math.max(low, BASE_M), Math.min(high, tall - HEAD_M), shaft],
@@ -252,8 +266,8 @@ function pillar(
 }
 
 /** A chandelier: hanging on its chains, its candles burning (`dungeonLight.ts` lights them); dropping as they snap;
- *  or lying bent, its candles strewn. */
-function chandelier(mesh: MeshBuilder, collapse: CollapseLaid, index: number, seconds: number | null): void {
+ *  or lying bent, its candles strewn; its ring and chains the CC0 picks' iron ring where `cc0` has come. */
+function chandelier(mesh: MeshBuilder, collapse: CollapseLaid, index: number, seconds: number | null, cc0: Cc0 | null) {
   const [minX, minY, maxX, maxY, bottom] = collapse.box;
   const [floor, ceiling] = [collapse.crushed[4], collapse.crushed[5]];
   const middle: Point = [(minX + maxX) / 2, (minY + maxY) / 2, bottom + RING_RISE_M];
@@ -274,9 +288,21 @@ function chandelier(mesh: MeshBuilder, collapse: CollapseLaid, index: number, se
     return [middle[0] + x, middle[1] + y, middle[2] - down + draw() * 0.1 * lying + lift(x) * lying];
   };
   const joints = Array.from({ length: segments }, (_unused, nth) => joint(nth));
-  joints.forEach((one, nth) => bar(mesh, IRON, [one, joints[(nth + 1) % segments]!], [0.022, 0.03]));
+  const worn = cc0Ring(mesh, cc0, collapse, RING_M, { down, lying, tilt });
+  // Worn, it hangs from the ring's own chains, and on from where they end to its hook.
+  if (worn !== null && lying <= 0 && worn < ceiling - 0.05)
+    bar(
+      mesh,
+      IRON,
+      [
+        [middle[0], middle[1], worn - down],
+        [middle[0], middle[1], ceiling - 0.05 - down],
+      ],
+      [0.012, 0.012],
+    );
+  if (worn === null) joints.forEach((one, nth) => bar(mesh, IRON, [one, joints[(nth + 1) % segments]!], [0.022, 0.03]));
   // Its chains run from the ring to the hook in the ceiling; snapped, they fall with it and lie coiled on it.
-  for (let chain = 0; chain < 4; chain += 1) {
+  for (let chain = 0; chain < 4 && worn === null; chain += 1) {
     const from = joints[chain * 3]!;
     const hook: Point = [middle[0], middle[1], ceiling - 0.05 - down];
     const to: Point = lying > 0 ? plus(from, [(middle[0] - from[0]) * 0.6, (middle[1] - from[1]) * 0.6, 0.02]) : hook;
@@ -360,18 +386,27 @@ function slab(
   collapse: CollapseLaid,
   index: number,
   seconds: number | null,
-  wood: Picture,
+  [wood, cc0]: readonly [Picture, Cc0 | null],
 ) {
   const { masonry, fall, floor, tip, breaks, crushed } = slabOf(collapse);
-  const look = lookAt(layout, cellAt(layout, tip.pivot));
+  const cell = cellAt(layout, tip.pivot);
+  const look = lookAt(layout, cell);
   const picture: Picture = masonry ? [look.set, look.wall] : wood;
+  const style = layout.looks[layout.cellLooks[cell] ?? 0]?.style ?? layout.style;
   const topple = masonry ? TOPPLE_S.masonry : TOPPLE_S.scaffold;
   const draw = randomFromSeed(8_317 + index * 23).next;
   const pieces = piecesOf(collapse, draw);
   if (seconds === null || seconds < topple) {
     const share = seconds === null ? 0 : seconds / topple;
     const leaning = { ...tip, angle: tip.angle + (breaks - tip.angle) * share * share };
-    for (const { low, high } of pieces) tippedBlock(mesh, picture, leaning, low, high);
+    const least = (axis: number) => Math.min(...pieces.map((piece) => piece.low[axis] ?? 0));
+    const most = (axis: number) => Math.max(...pieces.map((piece) => piece.high[axis] ?? 0));
+    const extent: readonly [Point, Point] = [
+      [least(0), least(1), least(2)],
+      [most(0), most(1), most(2)],
+    ];
+    const worn = cc0Leaning(mesh, cc0, masonry, [style, look], motionOf(leaning), extent);
+    if (!worn) for (const { low, high } of pieces) tippedBlock(mesh, picture, leaning, low, high);
     // Standing, a leaning wall is cracked down the face it leans out over.
     if (masonry && seconds === null) {
       const long = Math.max(...pieces.map((piece) => piece.high[1]));
@@ -462,14 +497,21 @@ export function cellAt(layout: DungeonLayout, [x, y, z]: Point): number {
   );
 }
 
-/** A collapse as drawn now, into `mesh`; `wood` the timber a scaffold is built of. */
-export function comingMesh(mesh: MeshBuilder, layout: DungeonLayout, shown: Coming, wood: Picture): void {
+/** A collapse as drawn now, into `mesh`; `wood` the timber a scaffold is built of, and `cc0` the CC0 picks' pack it
+ *  wears where it has come (`dungeonCc0Rooms.ts`). */
+export function comingMesh(
+  mesh: MeshBuilder,
+  layout: DungeonLayout,
+  shown: Coming,
+  wood: Picture,
+  cc0: Cc0 | null = null,
+): void {
   const seconds = shown.fallen === null ? null : shown.fallen * CRUMBLE_S;
   const collapse = shown.prop === undefined ? undefined : layout.collapses?.[shown.prop];
   if (!collapse) return;
-  if (collapse.kind === FALLS.pillar) pillar(mesh, layout, collapse, shown.index, seconds);
-  else if (collapse.kind === FALLS.chandelier) chandelier(mesh, collapse, shown.index, seconds);
-  else slab(mesh, layout, collapse, shown.index, seconds, wood);
+  if (collapse.kind === FALLS.pillar) pillar(mesh, layout, collapse, [shown.index, seconds], cc0);
+  else if (collapse.kind === FALLS.chandelier) chandelier(mesh, collapse, shown.index, seconds, cc0);
+  else slab(mesh, layout, collapse, shown.index, seconds, [wood, cc0]);
 }
 
 /** The pillars a collapse is, by their number among the layout's: drawn as it stands each frame, not with the rest. */

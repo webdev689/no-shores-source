@@ -48,6 +48,7 @@ import { layDig } from './dungeonDigMesh.ts';
 import { drownedNow, layEncounters, waterMesh } from './encounterMesh.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { ModulePack } from './dungeonModules.ts';
+import type { Cc0 } from './dungeonCc0.ts';
 import { type DungeonPipelines, dungeonPipelines } from './dungeonPipelines.ts';
 import { bedOf, fixtureMesh } from './dungeonFixtures.ts';
 import { layModel } from './entrances.ts';
@@ -123,6 +124,8 @@ type Drawn = {
   /** The relics as they last turned (`dungeonRelics.ts`), and the step of their turn they stand at. */
   relics: Buffers | null;
   relicStep: number;
+  /** The owner's CC0 picks it wears, where their pack had come when it was set. */
+  readonly cc0: Cc0 | null;
   /** The light the player carries, while they carry one. */
   carried: CarriedLight | null;
 };
@@ -202,7 +205,8 @@ export class DungeonView {
 
   /** Draws this dungeon from now on, in the island's climate: its exit door in `door`, its cache's wood the
    *  climate's timber, and each style's pieces and landmarks from its pack in `packs`; `pieces` lays a passage
-   *  zone's pieces as they first stand, so the pictures they wear are in the dungeon's book (`setPieces`). */
+   *  zone's pieces as they first stand, so the pictures they wear are in the dungeon's book (`setPieces`); and the
+   *  owner's CC0 picks from `cc0`, their pack, where it has come. */
   set(
     layout: DungeonLayout,
     climate: CityClimate,
@@ -210,6 +214,7 @@ export class DungeonView {
     props: PropTable,
     packs: ReadonlyMap<StyleKey, ModulePack> = new Map(),
     pieces?: (mesh: MeshBuilder) => void,
+    cc0: ModulePack | null = null,
   ): void {
     this.clear();
     const { device } = this.gpu;
@@ -226,7 +231,8 @@ export class DungeonView {
     const falling = fallingPillars(layout);
     // Each storey is furnished from its own floor, with its own props, fixtures and seals.
     const forgedOn = (plane: StoreyPlane) => plane.props.map((index) => forged[index] ?? null);
-    const dressing = dressingOf(layout, packs, climate.climate, (plane) => propPlans(plane.layout, forgedOn(plane)));
+    const plans = (plane: StoreyPlane) => propPlans(plane.layout, forgedOn(plane));
+    const dressing = dressingOf(layout, packs, climate.climate, plans, cc0);
     const joined = joinedOn(layout);
     const dig = digOf(layout);
     const model = dungeonMesh(
@@ -244,13 +250,13 @@ export class DungeonView {
         const digHere = dig?.storeys[plane.storey];
         if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
         layEncounters(mesh, plane.layout);
-        layDress(mesh, plane);
+        layDress(mesh, plane, dressing.cc0);
       },
       { ...dressing, pillars: new Set([...dressing.pillars, ...falling]) },
     );
     const laid = meshBuilder();
     pieces?.(laid);
-    const relics = relicsMesh(layout, 0);
+    const relics = relicsMesh(layout, 0, dressing.cc0);
     // The pictures of what smashes, in the book as the rest's are.
     for (const prop of smashing) {
       const [, x, y, z, yaw] = layout.props[prop] ?? [0, 0, 0, 0, 0];
@@ -359,6 +365,7 @@ export class DungeonView {
       piecesKey: '',
       relics: relics ? this.buffersOf(relics, book) : null,
       relicStep: 0,
+      cc0: dressing.cc0 ?? null,
       carried: null,
     };
   }
@@ -369,7 +376,7 @@ export class DungeonView {
     const step = relicStep(time);
     if (!drawn.relics || step === drawn.relicStep) return;
     drawn.relicStep = step;
-    const model = relicsMesh(drawn.layout, step);
+    const model = relicsMesh(drawn.layout, step, drawn.cc0);
     if (!model) return;
     const packed = modelBuffers([model], (archive, record) => drawn.book.layerOf(archive, record));
     this.gpu.device.queue.writeBuffer(drawn.relics.vertices, 0, packed.vertices);
@@ -441,7 +448,7 @@ export class DungeonView {
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
     drawn.breaks =
       shown.length > 0
-        ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props, drawn.wood), drawn.book)
+        ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props, drawn.wood, drawn.cc0), drawn.book)
         : null;
   }
 

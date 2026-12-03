@@ -3,6 +3,8 @@
 // drawn the same every time from its number over the 1.5 s a break takes (`CRUMBLE_S`).
 import type { MeshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
+import type { Cc0 } from './dungeonCc0.ts';
+import { cc0Heap } from './dungeonCc0Rooms.ts';
 import { bar, cellAt, type Coming, CRUMBLE_S, ease, plus, stone } from './dungeonCollapses.ts';
 import { type DungeonLayout, ROCK } from './dungeonLayout.ts';
 import { COLOUR, face, lookAt, ROLE } from './dungeonMesh.ts';
@@ -21,8 +23,8 @@ const CRACK_M = 0.12;
 /** Rubble across a corridor: a heap of rough rock in a cave or a mine and of dressed blocks elsewhere, wall to wall
  *  and up past a body's head, each course standing back from the one under it along the corridor, and a crack down
  *  through it lit from within, as the light past it would show; cleared, its stones tumble from the top down and
- *  spill low along the corridor, and the crack is gone. */
-export function rubbleMesh(mesh: MeshBuilder, layout: DungeonLayout, shown: Coming): void {
+ *  spill low along the corridor, and the crack is gone; heaped of the CC0 picks' rocks where `cc0` has come. */
+export function rubbleMesh(mesh: MeshBuilder, layout: DungeonLayout, shown: Coming, cc0: Cc0 | null = null): void {
   const [minX, minY, maxX, maxY, floor, top] = shown.solid;
   const seconds = shown.fallen === null ? null : shown.fallen * CRUMBLE_S;
   const cell = cellAt(layout, [(minX + maxX) / 2, (minY + maxY) / 2, floor]);
@@ -59,6 +61,9 @@ export function rubbleMesh(mesh: MeshBuilder, layout: DungeonLayout, shown: Comi
       face(mesh, [COLOUR.ember, 0], [...corners, place(along, left, raised)], normal, raised);
     }
   }
+  const cleared = { seconds, index: shown.index, picture, place, length, width, floor, top };
+  const crackAt = [crack - CRACK_M / 2, crack + CRACK_M / 2] as const;
+  if (cc0Heap(mesh, cc0, { ...cleared, crack: crackAt, open: [before, after] })) return;
   for (let course = 0; course < COURSES; course += 1) {
     const back = course * STEP_BACK_M;
     const count = Math.max(1, 4 - Math.floor(course * 0.7));

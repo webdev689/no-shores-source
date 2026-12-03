@@ -431,8 +431,15 @@ function kept(mesh: MeshBuilder, across: number, deep: number, long: number): Me
 /** How far a broken end's raw stone stands back from where its part broke, as a share of the height. */
 const BROKEN = 0.012;
 
-/** A colossus: its plinth, then each part laid in its box from the whole figure, standing or toppled. */
-export function colossusMesh(mesh: MeshBuilder, look: Look, colossus: ColossusLaid, floor: number): void {
+/** A colossus: its plinth, then each part laid in its box from the whole figure, standing or toppled, or as `worn`
+ *  lays it (the owner's CC0 giant, `cc0Colossus`) where it does. */
+export function colossusMesh(
+  mesh: MeshBuilder,
+  look: Look,
+  colossus: ColossusLaid,
+  floor: number,
+  worn?: (() => boolean) | null,
+): void {
   const figure = FIGURES[colossus.figure] ?? FIGURES.king!;
   const paints: Readonly<Record<Paint, Picture>> = {
     stone: look.trim,
@@ -443,11 +450,13 @@ export function colossusMesh(mesh: MeshBuilder, look: Look, colossus: ColossusLa
     eyes: [COLOUR.eyes, 0],
   };
   const fallen = colossus.parts.find((part) => part.up !== null)?.up ?? null;
+  const figured = worn?.() ?? false;
   for (const part of colossus.parts) {
     if (part.kind === 'plinth') {
       plinth(mesh, look, part.box);
       continue;
     }
+    if (figured) continue;
     const height = colossus.height;
     const lying = part.up !== null;
     const [x, y] = [(part.box[0] + part.box[2]) / 2, (part.box[1] + part.box[3]) / 2];

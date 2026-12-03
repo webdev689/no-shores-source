@@ -7,6 +7,7 @@
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
+import type { Cc0 } from './dungeonCc0.ts';
 import { box, COLOUR, face, lookAt } from './dungeonMesh.ts';
 import { layModel } from './entrances.ts';
 import { CLAY, standingBarrel, standingPot } from './dungeonVessels.ts';
@@ -352,22 +353,23 @@ function splinters(
 
 /** Every breakable as drawn now, as one mesh: a standing wall cracked, a broken one falling or lying as rubble; a prop
  *  standing as `models` (by its number among the layout's props) lays it, or smashed; rubble and what comes down as
- *  they stand, fall or lie (`comingMesh`), a scaffold in `wood`. */
+ *  they stand, fall or lie (`comingMesh`), a scaffold in `wood`, wearing the CC0 picks where `cc0` has come. */
 export function breakablesMesh(
   layout: DungeonLayout,
   shown: readonly BreakableShown[],
   models: readonly (ForgedModel | null)[] = [],
   wood: Picture = [67, 0],
+  cc0: Cc0 | null = null,
 ): ForgedModel {
   const mesh = meshBuilder();
   for (const each of shown) {
     const { kind, solid, index, fallen, prop } = each;
     if (kind === RUBBLE) {
-      rubbleMesh(mesh, layout, each);
+      rubbleMesh(mesh, layout, each, cc0);
       continue;
     }
     if (kind > RUBBLE) {
-      comingMesh(mesh, layout, each, wood);
+      comingMesh(mesh, layout, each, wood, cc0);
       continue;
     }
     if (kind === BREAKABLE.clay || kind === BREAKABLE.barrel) {

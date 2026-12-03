@@ -129,6 +129,13 @@ code:
   - tools/dungeon/cc0_build.py#make
   - tools/dungeon/envelope.py#cc0_problems
   - client/src/game/dungeonModules.ts#CC0_PACK
+  - client/src/game/dungeonCc0.ts#cc0Fit
+  - client/src/game/dungeonCc0.ts#cc0Lay
+  - client/src/game/dungeonCc0Sights.ts#cc0Colossus
+  - client/src/game/dungeonCc0Sights.ts#CC0_SPACE_TRIANGLES
+  - client/src/game/dungeonCc0Rooms.ts#cc0Relief
+  - client/src/game/dungeonCc0Rooms.ts#cc0Ring
+  - client/src/game/dungeonCc0Rooms.ts#cc0Heap
 ---
 # Dungeons
 
@@ -1315,13 +1322,34 @@ as standing none (`readDungeon`).
   body a player leaves with, whether they left by a way out: within 3.5 m of the exit door or the open portal, and
   alive (`gear::left`'s `out`); the patrol's room stands them before the dungeon's door only then, else at a spawn
   ([[The Patrol Audit's Leftovers Are Fixed as the Owner Chose]]).
+- **The CC0 picks worn** (`dungeonCc0.ts`): where the CC0 pack has come (`dungeonDrawers` fetches it beside the
+  style's), a pick is drawn over the piece the rules lay, scaled into the box it dresses, turned square to it and every
+  point kept inside it; nothing a body meets moves, and a piece whose pick has not come is drawn as before. A great
+  space's (`dungeonCc0Sights.ts`): a toppled colossus but the idol and the engine is the armoured giant fallen on its
+  back, its legs and body cut where the rules broke them, its broken ends capped in raw stone and its head lying off
+  its neck; a Chasm's piers the great bridge's banded column in drums; its stones'
+  decks the arched bridge's span (the crypt, the sanctum, the cells, the chalk), the twin-arch bridge's railed deck
+  (the halls, the barrow) or a rope bridge's planks (the caverns, the mines), its broken teeth kept; a lake's crystals
+  the two lighter crystal picks and its boulders the rock pile or the stalagmite; the engine's broken gear stood on
+  its edge on its plinth beside its feet. A space lays at most 36,000 of their triangles, its piers first, then its
+  decks, its colossus and its lake; one past that is drawn as before. A room's (`dungeonCc0Rooms.ts`): a mural's
+  panel carved with a relief drawn for it from its motif and its style's (the slab and the ogre in the crypt, the
+  halls, the sanctum and the chalk, the aurochs too in the barrow, the aurochs alone in the caverns); a statue the
+  kneeling knight (the crypt, the halls, the barrow) or the demon (the sanctum, the cells) on his own pedestal, filling
+  its solid and facing the nearest of the four ways; a relic the chalice (the sanctum) or the grave vase (the barrow),
+  turning as before; a mines waterfall's mill wheel under its sheet, its side to the wall going down with the water,
+  turning with the relics; a chandelier the iron ring, hanging from its chains and on up to its hook, dropping, and
+  lying tilted with its chains coiled in it, its candles the page's own; a toppled pillar's drums cut from the broken
+  pillar, capped where they broke; a leaning wall the ruined wall and a scaffold in the mines or the chalk the timber
+  pier, standing and tipping (what they break into is drawn as before); and rubble heaped of the mossy rocks, a few
+  each side of its lit crack, clearing as before.
 
 ## The CC0 pieces
 
 The owner's picks of others' CC0 models ([[The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick]])
 are built into one more pack, `cc0.modules`, beside the styles' and the passages' ([[Dungeon Modules]]). The choices
-are Claude's ([[The Vast Dungeons as Claude Builds Them]]). No dungeon lays a piece of it yet: where each stands comes
-with the rooms that wear it.
+are Claude's ([[The Vast Dungeons as Claude Builds Them]]). The page wears them over the pieces the rules lay ("In the
+Game", "The CC0 picks worn").
 
 - **The manifest** (`content/dungeon/cc0.json`): each pick's id, name, source, author, page, licence, the file's URL,
   SHA-256 and size, the styles it fits, the part its faces wear (by material name, else its default) and the modules

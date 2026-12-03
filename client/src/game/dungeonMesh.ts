@@ -8,6 +8,7 @@
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { ARCH_M, caveWall, type FlatSpan } from './dungeonCaveWall.ts';
 import { besideOf, ceilingHeights, closeEdge, curvedCeiling, isCave } from './dungeonCeilings.ts';
+import type { Cc0 } from './dungeonCc0.ts';
 import { grandeurMesh } from './dungeonGrandeur.ts';
 import { type Joined, joinedOn, joinsMesh, ledgesMesh } from './dungeonJoins.ts';
 import { CORRIDOR, type DungeonLayout, ROCK, SIDE_STEPS, STAIR, VOID } from './dungeonLayout.ts';
@@ -362,6 +363,8 @@ export type Kitted = {
   readonly arches?: ReadonlySet<number>;
   readonly courses?: ReadonlySet<number>;
   readonly rails?: ReadonlySet<number>;
+  /** The owner's CC0 picks, where their pack has come: the great spaces' sights wear them (`grandeurMesh`). */
+  readonly cc0?: Cc0 | null;
 };
 const UNKITTED: Kitted = {
   pillars: new Set(),
@@ -392,7 +395,7 @@ export function dungeonMesh(
     ledgesMesh(raised(mesh, plane.floor), plane.layout);
   }
   joinsMesh(mesh, layout, kitted);
-  grandeurMesh(mesh, layout);
+  grandeurMesh(mesh, layout, kitted.cc0);
   doorFace(raised(mesh, layout.exitDoor.z ?? 0), layout.exitDoor, layout.wayIn.side, door);
   portal(raised(mesh, layout.portal.z ?? 0), layout, !kitted.portal);
   for (const plane of planes) furnish(raised(mesh, plane.floor), plane);

@@ -84,12 +84,14 @@ export function kitPlane(layout: DungeonLayout, landings: ReadonlySet<number>): 
   return { ...layout, cells: layout.cells.map((kind, cell) => (kind === STAIR && !ends.has(cell) ? ROCK : kind)) };
 }
 
-/** A dungeon's dressing from its styles' packs, on an island of `climate`, its kits clear of its props' plans. */
+/** A dungeon's dressing from its styles' packs, on an island of `climate`, its kits clear of its props' plans, and
+ *  the owner's CC0 picks from `cc0`, their pack, where it has come. */
 export function dressingOf(
   layout: DungeonLayout,
   packs: ReadonlyMap<StyleKey, ModulePack>,
   climate: Climate,
   props: PropPlans,
+  cc0: ModulePack | null = null,
 ): Dressing {
   const cells = layout.columns * layout.rows;
   const storeys = planeKits(layout, packs, props).map(({ plane, placed, fitted }) => {
@@ -164,6 +166,7 @@ export function dressingOf(
     arches: joins.arches,
     courses: joins.courses,
     rails: joins.rails,
+    cc0: cc0 ? { pack: cc0, climate } : null,
     lay,
     flames,
   };

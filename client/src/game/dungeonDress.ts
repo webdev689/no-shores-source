@@ -22,6 +22,8 @@ import {
   stroke,
   wornBy,
 } from './dungeonDressShapes.ts';
+import type { Cc0 } from './dungeonCc0.ts';
+import { cc0Relief, cc0Statue } from './dungeonCc0Rooms.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, type StyleKey } from './dungeonLayout.ts';
 import type { MuralLayout, StatueLayout } from './dungeonPieces.ts';
 import { IRON } from './dungeonMesh.ts';
@@ -35,19 +37,26 @@ const MURAL = { high: 2.6, proud: 0.12, frame: 0.12, shelf: 1.54, along: 2.9, ou
 /** A statue's plinth's top (crates/dungeon/src/statues.rs) (m). */
 const STATUE_PLINTH_M = 0.5;
 
-/** Lays a storey's dressing into its mesh: its murals, statues and relics' plinths, and its seals' arenas' dress. */
-export function layDress(mesh: MeshBuilder, plane: StoreyPlane): void {
+/** Lays a storey's dressing into its mesh: its murals, statues and relics' plinths, and its seals' arenas' dress; a
+ *  relief or a statue of the owner's CC0 picks where `cc0`, their pack, has come (`dungeonCc0Rooms.ts`). */
+export function layDress(mesh: MeshBuilder, plane: StoreyPlane, cc0: Cc0 | null = null): void {
   const { layout, floor } = plane;
   const here = (top: number) => top - floor > 0 && top - floor <= (layout.storeyM ?? STOREY_M);
-  for (const mural of layout.murals ?? []) if (here(mural.solid[4])) muralMesh(mesh, layout, mural, floor);
-  for (const statue of layout.statues ?? []) if (here(statue.solid[4])) statueMesh(mesh, layout, statue, floor);
+  for (const mural of layout.murals ?? []) if (here(mural.solid[4])) muralMesh(mesh, layout, mural, floor, cc0);
+  for (const statue of layout.statues ?? []) if (here(statue.solid[4])) statueMesh(mesh, layout, statue, floor, cc0);
   for (const relic of layout.relics ?? []) if (here(relic.solid[4])) plinthMesh(mesh, layout, relic, floor);
   for (const seal of layout.encounters?.seals ?? []) arenaMesh(mesh, layout, seal.room, seal.kind);
 }
 
-/** A mural: a panel of its style's stone framed proud of its wall, its motif carved, scratched or painted on it, and a
- *  shelf under each sconce's candles. */
-export function muralMesh(mesh: MeshBuilder, layout: DungeonLayout, mural: MuralLayout, floor: number): void {
+/** A mural: a panel of its style's stone framed proud of its wall, its motif carved, scratched or painted on it, or a
+ *  relief of the CC0 picks drawn for it (`cc0Relief`), and a shelf under each sconce's candles. */
+export function muralMesh(
+  mesh: MeshBuilder,
+  layout: DungeonLayout,
+  mural: MuralLayout,
+  floor: number,
+  cc0: Cc0 | null = null,
+): void {
   const [minX, minY, maxX, maxY, top] = mural.solid;
   const [wallX, wallY] = SIDE_STEPS[mural.wall] ?? [0, -1];
   // On its wall's face at the panel's foot, `a` to the right of one facing the wall, `c` out into the room.
@@ -73,7 +82,9 @@ export function muralMesh(mesh: MeshBuilder, layout: DungeonLayout, mural: Mural
     ])
       raised(outline, 0.05);
   }
-  MOTIFS[style](raised);
+  const panel = { ...axes, half, high: MURAL.high, proud: MURAL.proud };
+  const look = { set: trim[0], wall: (style === 'caverns' ? wall : trim)[1] };
+  if (!cc0Relief(mesh, cc0, style, panel, look)) MOTIFS[style](raised);
   for (const end of [-1, 1]) {
     const along = end * MURAL.along;
     prism(
@@ -350,22 +361,30 @@ const MOTIFS: Readonly<Record<StyleKey, (raised: Raise) => void>> = {
   },
 };
 
-/** A statue: its plinth in its room's trim and its style's figure on it, facing the room's middle. */
-export function statueMesh(mesh: MeshBuilder, layout: DungeonLayout, statue: StatueLayout, floor: number): void {
+/** A statue: its plinth in its room's trim and its style's figure on it, facing the room's middle; or the CC0 pick's
+ *  figure on his own pedestal (`cc0Statue`). */
+export function statueMesh(
+  mesh: MeshBuilder,
+  layout: DungeonLayout,
+  statue: StatueLayout,
+  floor: number,
+  cc0: Cc0 | null = null,
+): void {
+  const { style, trim, wall } = wornBy(layout, statue.room);
+  const stone = style === 'caverns' ? wall : trim;
+  if (cc0Statue(mesh, cc0, style, statue, floor, { set: stone[0], wall: stone[1] })) return;
   const [x, y, z] = statue.at;
   const [forwardX, forwardY] = statue.facing;
   const origin: Point = [x, y, z - floor];
   // Seen from above, `a` to the figure's right and `b` ahead of it; seen from ahead, `b` up and `c` toward its eyes.
   const plan: Axes = { origin, a: [-forwardY, forwardX, 0], b: [forwardX, forwardY, 0], c: [0, 0, 1] };
   const front: Axes = { origin, a: [-forwardY, forwardX, 0], b: [0, 0, 1], c: [forwardX, forwardY, 0] };
-  const { style, trim, wall } = wornBy(layout, statue.room);
   // The plinth square to the room as its solid is; the figure on it turned, within a circle that solid holds.
   const square = (half: number) => rect(-half, -half, half, half);
   const level: Axes = { origin, a: [1, 0, 0], b: [0, 1, 0], c: [0, 0, 1] };
   prism(mesh, trim, level, square(0.6), 0, 0.1);
   prism(mesh, trim, level, square(0.52), 0.1, STATUE_PLINTH_M - 0.08);
   prism(mesh, trim, level, square(0.58), STATUE_PLINTH_M - 0.08, STATUE_PLINTH_M);
-  const stone = style === 'caverns' ? wall : trim;
   const up = (outline: readonly Flat[], low: number, high: number, picture = stone) =>
     prism(mesh, picture, plan, outline, low, high);
   const ahead = (outline: readonly Flat[], low: number, high: number, picture = stone) =>

@@ -6,6 +6,17 @@
 // giant fires' iron cressets. What moves (the light's dust, the falling water) is drawn over the picture
 // (`dungeonSpectacle.ts`); the colossi and the vistas have their own (`dungeonColossi.ts`, `dungeonVistas.ts`).
 import type { MeshBuilder } from '../models/model.ts';
+import { type Cc0, cc0Pictures } from './dungeonCc0.ts';
+import {
+  CC0_SPACE_TRIANGLES,
+  cc0Colossus,
+  cc0Crystals,
+  cc0Deck,
+  cc0Gear,
+  cc0PierShaft,
+  cc0Rock,
+  type Worn,
+} from './dungeonCc0Sights.ts';
 import { colossusMesh } from './dungeonColossi.ts';
 import { type Box, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import type { SpaceLayout, SpectacleLaid } from './dungeonPieces.ts';
@@ -68,8 +79,9 @@ const middle = ([west, north, east, south]: Rect): readonly [number, number] => 
 ];
 const between = (seed: number, [low, high]: readonly [number, number]) => low + seed * (high - low);
 
-/** Every great space's structures and sights, in the whole layout's metres. */
-export function grandeurMesh(mesh: MeshBuilder, layout: DungeonLayout): void {
+/** Every great space's structures and sights, in the whole layout's metres; each the owner's CC0 pick wears where
+ *  `cc0` holds it (`dungeonCc0Sights.ts`). */
+export function grandeurMesh(mesh: MeshBuilder, layout: DungeonLayout, cc0?: Cc0 | null): void {
   for (const space of layout.spaces ?? []) {
     const sights = space.sights;
     const room = layout.rooms[space.floor];
@@ -87,13 +99,33 @@ export function grandeurMesh(mesh: MeshBuilder, layout: DungeonLayout): void {
       interior: [room.x * cell, room.y * cell, (room.x + room.width) * cell, (room.y + room.depth) * cell],
       floor: floorOf(layout, room.storey ?? 0),
     };
-    for (const pier of sights.piers) pierMesh(mesh, look, pier, stoneOver(space, pier.shaft));
-    if (space.kind === 0) deckMesh(mesh, look, space.ledges);
+    const style = layout.looks[room.look ?? 0]?.style ?? layout.style;
+    // Its picks wear its stone as the procedural sights do: the colossus the trim's, the rest the wall's.
+    const budget = { left: CC0_SPACE_TRIANGLES };
+    const worn = (record: number): Worn | null =>
+      cc0 ? { pictureOf: cc0Pictures(cc0, { set, wall: record }), raw: look.floor, budget } : null;
+    const [walled, trimmed] = [worn(ROLE.wall), worn(ROLE.trim)];
+    for (const pier of sights.piers)
+      pierMesh(
+        mesh,
+        look,
+        pier,
+        stoneOver(space, pier.shaft),
+        walled && ((box) => cc0PierShaft(mesh, cc0, box, walled)),
+      );
+    const decked = walled && ((stone: Box, alongX: boolean) => cc0Deck(mesh, cc0, style, stone, alongX, walled));
+    if (space.kind === 0) deckMesh(mesh, look, space.ledges, decked);
     if (space.kind === 1) carvedMesh(mesh, look, space.ledges, measured);
     for (const brazier of sights.braziers) greatBrazier(mesh, look, brazier);
     if (sights.spectacle) spectacleMesh(mesh, look, sights.spectacle);
-    if (sights.colossus) colossusMesh(mesh, look, sights.colossus, measured.floor);
-    if (sights.vista) vistaMesh(mesh, look, sights.vista, measured, layout, sights.piers);
+    const figure = trimmed && (() => cc0Colossus(mesh, cc0, sights.colossus!, trimmed));
+    if (sights.colossus) colossusMesh(mesh, look, sights.colossus, measured.floor, figure);
+    if (sights.colossus && trimmed) cc0Gear(mesh, cc0, sights.colossus, trimmed);
+    const shore = walled && {
+      rock: (box: Box) => cc0Rock(mesh, cc0, box, walled),
+      crystals: (box: Box) => cc0Crystals(mesh, cc0, box, walled),
+    };
+    if (sights.vista) vistaMesh(mesh, look, sights.vista, measured, layout, sights.piers, shore);
   }
 }
 
@@ -103,8 +135,8 @@ function stoneOver(space: SpaceLayout, shaft: Box): Box | undefined {
   return space.ledges.find((ledge) => x > ledge[0] && x < ledge[2] && y > ledge[1] && y < ledge[3]);
 }
 
-/** A pier: a plinth, a foot flaring up to its shaft, its shaft banded in courses, a capital flaring under its stone,
- *  and each arch's broken stub. */
+/** A pier: a plinth, a foot flaring up to its shaft, its shaft banded in courses (or as `wornShaft` lays it), a
+ *  capital flaring under its stone, and each arch's broken stub. */
 function pierMesh(
   mesh: MeshBuilder,
   look: Look,
@@ -114,13 +146,15 @@ function pierMesh(
     arches,
   }: { readonly shaft: Box; readonly foot: Box; readonly arches: readonly (readonly [number, number])[] },
   stone: Box | undefined,
+  wornShaft: ((box: Box) => boolean) | null,
 ): void {
   const [floor, footTop, head] = [foot[4], foot[5], shaft[5]];
   block(mesh, look.trim, rectOf(foot), floor, floor + PIER.plinth);
   taper(mesh, look.wall, grown(rectOf(foot), -0.06), floor + PIER.plinth, rectOf(shaft), footTop, false);
   const recessed = grown(rectOf(shaft), -PIER.recess);
   const neck = head - PIER.capital;
-  for (let from = footTop; from < neck - 0.01; from += PIER.banded) {
+  const worn = wornShaft?.([shaft[0], shaft[1], shaft[2], shaft[3], footTop, neck]) ?? false;
+  for (let from = footTop; !worn && from < neck - 0.01; from += PIER.banded) {
     const band = Math.min(neck, from + PIER.band);
     block(mesh, look.trim, rectOf(shaft), from, band);
     if (band < neck) block(mesh, look.wall, recessed, band, Math.min(neck, from + PIER.banded), false);
@@ -190,14 +224,21 @@ function archStub(mesh: MeshBuilder, look: Look, shaft: Box, [wayX, wayY]: reado
 }
 
 /** A Chasm's stones as a broken bridge's deck: between its landings' aprons, each stone's sides along the crossing
- *  keep a parapet's stubs, and its ends toward the stones before and after it hang the teeth of its broken vault. */
-function deckMesh(mesh: MeshBuilder, look: Look, stones: readonly Box[]): void {
+ *  keep a parapet's stubs (where `worn` lays no deck of its own over it), and its ends toward the stones before and
+ *  after it hang the teeth of its broken vault. */
+function deckMesh(
+  mesh: MeshBuilder,
+  look: Look,
+  stones: readonly Box[],
+  worn: ((stone: Box, alongX: boolean) => boolean) | null,
+): void {
   for (let nth = 1; nth + 1 < stones.length; nth++) {
     const stone = stones[nth]!;
     const [before, after] = [middle(rectOf(stones[nth - 1]!)), middle(rectOf(stones[nth + 1]!))];
     const alongX = Math.abs(after[0] - before[0]) >= Math.abs(after[1] - before[1]);
     const [west, north, east, south, bottom, top] = stone;
-    for (const edge of [0, 1]) {
+    const decked = worn?.(stone, alongX) ?? false;
+    for (const edge of decked ? [] : [0, 1]) {
       const seed = (count: number) => seeded(west + edge, north, count);
       const run = alongX ? east - west : south - north;
       const long = Math.min(run * 0.45, between(seed(1), PARAPET.long));
