@@ -21,6 +21,10 @@ pub struct Trek {
     /// block's way in, and stands at this one's way on.
     #[serde(default)]
     pub from: u32,
+    /// Whether it has gone into its block's dungeon by the block's door: the dungeon's room keeps it, and it comes
+    /// back out into its block at the door.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub dungeon: bool,
     #[serde(flatten)]
     pub unknown: UnknownKeys,
 }
@@ -37,7 +41,8 @@ impl Character {
     /// Sets out into `hub`'s forest in `week`, into its first block from the hub town: a trip under way is left
     /// behind.
     pub fn set_out(&mut self, hub: &str, week: u64) {
-        self.trek = Some(Trek { hub: hub.to_owned(), week, depth: 1, from: 0, unknown: UnknownKeys::new() });
+        let unknown = UnknownKeys::new();
+        self.trek = Some(Trek { hub: hub.to_owned(), week, depth: 1, from: 0, dungeon: false, unknown });
     }
 
     /// The trip if it rides `hub`'s forest of `week` and is in the block at `depth`.
@@ -70,6 +75,17 @@ impl Character {
         let trek = self.trek_in(block)?;
         (trek.from, trek.depth) = (trek.depth, 0);
         Ok(())
+    }
+
+    /// Goes into the dungeon of the block at `depth` of `hub`'s forest of `week` by its door.
+    pub fn trek_into_dungeon(&mut self, block: (&str, u64, u32)) -> Result<(), Refusal> {
+        self.trek_in(block)?.dungeon = true;
+        Ok(())
+    }
+
+    /// Comes back out of the dungeon of the block at `depth` into the block: whether the trip had gone into it.
+    pub fn trek_out_of_dungeon(&mut self, block: (&str, u64, u32)) -> bool {
+        self.trek_in(block).is_ok_and(|trek| core::mem::take(&mut trek.dungeon))
     }
 
     /// Takes the trip back into the block at `depth` of `hub`'s forest of `week`, the one it left, while it has not
