@@ -75,6 +75,8 @@ the resources' own nodes and "Match the resource").
   resource. Ore, herbs, timber and salvage are no longer kinds of node. (Replaced in part for Overlook's region,
   whose nodes are placed procedurally and whose weighted drop tables hold every world material and the ship materials,
   [[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]].)
+  (Replaced in part: life skills work trees, ore, flora and water, each giving its own materials,
+  [[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]].)
 - **The sea's procedural islands carry the resource** of the island whose waters they lie in ([[Islands]]): two to four
   nodes on each, all standing at once, each gathered once per player a visit and standing again on the next landing.
   (Replaced in part: an island's spent nodes are kept with the character until the day turns at 09:00 UTC,
