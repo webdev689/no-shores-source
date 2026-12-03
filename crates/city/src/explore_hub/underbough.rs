@@ -120,7 +120,7 @@ const COTTAGES: [[f64; 4]; 5] = [
 /// arrival green, the stable yard, Pathway Lane to the gate, and Gate Lane past its houses: each where it stands and
 /// how much it is grown over the world's own tree.
 pub(crate) const TREES: [[f64; 3]; 31] = [
-    [-124.0, -7.5, 1.3],
+    [-124.5, -7.5, 1.3],
     [-129.0, 7.8, 1.5],
     [-136.0, -8.2, 1.4],
     [-141.0, 8.0, 1.2],
@@ -142,8 +142,8 @@ pub(crate) const TREES: [[f64; 3]; 31] = [
     [121.0, 18.5, 1.5],
     [128.0, 4.6, 1.4],
     [136.0, 18.8, 1.3],
-    [141.0, 5.0, 1.5],
-    [61.5, -67.4, 1.3],
+    [138.5, 5.0, 1.5],
+    [65.0, -68.9, 1.3],
     [76.5, -60.1, 1.5],
     [72.9, -77.1, 1.4],
     [88.8, -70.4, 1.3],
@@ -152,6 +152,12 @@ pub(crate) const TREES: [[f64; 3]; 31] = [
     [99.5, -98.3, 1.5],
     [115.9, -92.5, 1.3],
 ];
+/// How far a town tree's crown reaches from its trunk, metres, at the world's own size: the largest oak the land draws
+/// (the town's trees are its climate's commonest), as far as the woods keep theirs from the town.
+pub(crate) const CROWN_M: f64 = 5.0;
+/// How high a town tree's lowest leaves hang, metres, at the world's own size, on the smallest oak the land draws: a
+/// lamp's head stands under a lane tree's, a house's eaves and the gatehouse rise into them.
+pub(crate) const LEAVES_FROM_M: f64 = 3.7;
 /// The places as the held map names them, at their middles.
 const AREAS: [(&str, f64, f64); 9] = [
     ("Oak Square", 0.0, 0.0),
@@ -397,14 +403,15 @@ pub(crate) fn on_floor(point: [f64; 2], margin: f64) -> bool {
 fn trees(level: f64, houses: &[House], ways: &Ways, solids: &[Solid], grown: &[Plant]) -> Vec<Plant> {
     let links: Vec<[[f64; 2]; 2]> =
         ways.links.iter().map(|&[one, two]| [ways.points[one as usize].at, ways.points[two as usize].at]).collect();
-    // Each solid's footprint, and whether it stands low enough to meet a bush: not a roof or an eave over one.
-    let boxes: Vec<([f64; 4], bool)> = solids
+    // Each solid's footprint, whether it stands low enough to meet a bush (not a roof or an eave over one), and how far
+    // over the town it rises.
+    let boxes: Vec<([f64; 4], bool, f64)> = solids
         .iter()
         .filter(|solid| !matches!(solid.material, Material::Paving | Material::Path | Material::Lawn | Material::Earth))
         .filter(|solid| !matches!(solid.shape, Shape::Module { group, .. } if group > 0))
         .map(|solid| {
-            let [west, north, east, south, bottom, _] = solid.bounds();
-            ([west, north, east, south], bottom < level + 1.2)
+            let [west, north, east, south, bottom, top] = solid.bounds();
+            ([west, north, east, south], bottom < level + 1.2, top - level)
         })
         .collect();
     let mut planted: Vec<Plant> = Vec::new();
@@ -412,9 +419,13 @@ fn trees(level: f64, houses: &[House], ways: &Ways, solids: &[Solid], grown: &[P
         let (from_way, apart) = if growth == Growth::Tree { (3.0, 5.5) } else { (1.6, 1.0) };
         let clear = on_floor(at, if growth == Growth::Tree { 2.0 } else { 0.5 })
             && links.iter().all(|&link| crate::hub::dress::point_to_segment(at, link) > from_way)
-            && boxes.iter().filter(|(_, low)| growth == Growth::Tree || *low).all(
-                |&([west, north, east, south], _)| {
-                    at[0] < west - 0.4 || at[0] > east + 0.4 || at[1] < north - 0.4 || at[1] > south + 0.4
+            && boxes.iter().filter(|(_, low, _)| growth == Growth::Tree || *low).all(
+                |&([west, north, east, south], _, rises)| {
+                    // A tree's crown keeps clear of what rises into its leaves, as its trunk does of the rest.
+                    let reach =
+                        if growth == Growth::Tree && rises > LEAVES_FROM_M * scale { CROWN_M * scale } else { 0.4 };
+                    let across = (west - at[0]).max(at[0] - east).max(0.0);
+                    libm::hypot(across, (north - at[1]).max(at[1] - south).max(0.0)) >= reach
                 },
             )
             && grown

@@ -47,9 +47,11 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   limbs sweeping up into its crown, a lantern hung on a chain from each, its crown one of the world's own trees grown
   3.3 times over and sunk in the trunk so its leaves spread from the bark's head; West Lane runs in from the arrival
   green, Gate Lane north-east to the Breach's gate in a hollow of its own, Pathway Lane east to the Pathway Gate,
-  standing open onto a ride through the forest; its keepers are the Mage, the vault and the mail. Its lanes are
-  flagstones, trodden earth fraying from their sides and round the square's rim into the grass; its earth paths and
-  yards are painted on the ground, their edges soft and wandering, as a patrol area's paths are.
+  standing open onto a ride through the forest; its keepers are the Mage, the vault and the mail. Its trees stand over
+  the lanes' edges, round its greens and in the gardens behind its houses, each crown clear of whatever rises into its
+  leaves (a lamp's head stands under them, a house's eaves and the gatehouse never in them). Its lanes are flagstones,
+  trodden earth fraying from their sides and round the square's rim into the grass; its earth paths and yards are
+  painted on the ground, their edges soft and wandering, as a patrol area's paths are.
 - **The Breach's hollow.** The Sunken Gate (`breach-gate`, [[Modules]]) stands at Gate Lane's foot 150 m east and 150 m
   north of the oak, unturned, entered from the south: its yard on floors laid in bands that hug it, so the banks
   rise within 13 m of its sides, and its cliff, with the sealed doorway, stands into the bank behind it. Gate Lane's
