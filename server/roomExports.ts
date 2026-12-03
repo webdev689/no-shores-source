@@ -1,3 +1,9 @@
+/** The room module's exports from its compiled module, or from an instance a page made asynchronously: Chromium
+ *  refuses `new WebAssembly.Instance` of a module over 8 MiB on a page's main thread, so a page instantiates it with
+ *  `WebAssembly.instantiate` first. */
+export const exportsOf = (from: WebAssembly.Module | WebAssembly.Instance): WebAssembly.Exports =>
+  (from instanceof WebAssembly.Instance ? from : new WebAssembly.Instance(from, {})).exports;
+
 /** What the compiled `room-wasm` module exports, as `roomDoor.ts` calls it: its memory, the reserving and releasing of
  *  memory to lend it bytes, and each door of the room. */
 export interface RoomExports {

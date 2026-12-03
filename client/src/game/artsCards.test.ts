@@ -57,15 +57,23 @@ test('each Art has its three spells and six fragments, named and worded as the A
 test('a spell’s card lists its numbers with their units, and each spell its key', () => {
   const art = storm();
   assert.deepEqual(spellNumbers(art.anima), [
-    ['Damage', '48'],
-    ['Orbs', '6'],
+    ['Damage', '20'],
     ['Reach', '30 m'],
-    ['Speed', '14 m/s'],
-    ['Lasts', '4 s'],
+    ['Speed', '18 m/s'],
+    ['An orb every', '0.5 s'],
+    ['Lasts', '8 s'],
   ]);
-  const raven = artOf(3)?.anima;
-  assert.ok(raven);
-  assert.ok(spellNumbers(raven).some(([label, value]) => label === 'Heals you' && value === '50% of its damage'));
+  const lashes = artOf(3)?.anima;
+  assert.ok(lashes);
+  assert.deepEqual(spellNumbers(lashes), [
+    ['Damage', '14'],
+    ['Reach', '5.5 m'],
+    ['Cone', '110 degrees'],
+    ['Cracks every', '0.4 s'],
+    ['Lasts', '10 s'],
+    ['Heals you', '50% of its damage'],
+    ['Exposes for', '6 s'],
+  ]);
   assert.deepEqual(
     [art.anima, ...art.tenets].map((spell) => keyOf(art, spell)),
     ['R', 'Q', 'G'],

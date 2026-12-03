@@ -1,5 +1,5 @@
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
-import { BINDS, type InputFrame } from '../player/input.ts';
+import { type Action as Control, BINDS, type InputFrame } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
 import { aimOf, TAP_AIM_S, tapGround } from '../player/phoneLook.ts';
 import { SHOOTERS, type Walker } from '../player/walker.ts';
@@ -8,6 +8,9 @@ import type { MovementRules } from '../rules/movementRules.ts';
 import { CastKeys } from './casting.ts';
 import { type Reticle, reticleOf } from './reticle.ts';
 import type { Fighting } from './fighting.ts';
+import { liftIn } from './hover.ts';
+import { thrustAge } from './ownOrbs.ts';
+import { animaDoing } from '../player/animaShown.ts';
 
 type Point = readonly [number, number, number];
 
@@ -15,16 +18,21 @@ type Point = readonly [number, number, number];
 const PHONE_RING_AHEAD = 6;
 type Outfit = Walker['wornDress']['outfit'];
 
+/** The presses that draw the weapon: a swing, the ready key and either loadout's. */
+const DRAWS: ReadonlySet<Control> = new Set(['swing', 'ready', 'melee', 'ranged']);
+
 /** What the display needs of the player's frame in a fight: whether a ranged weapon is out to fight with, whether the
  *  Ranged loadout is drawn on a body free to shoot (from the outfit shown, the pointer held or not), the reticle of the
- *  weapon drawn on a free body (none while none is), whether it aims, and whether its trigger was pulled (an empty
- *  gun clicks). */
+ *  weapon drawn on a free body (none while none is), whether it aims, whether Tempest or the Shadow Lashes hold the
+ *  hands (the plain crosshair shows, with no weapon of its own to set it), and whether its trigger was pulled (an
+ *  empty gun clicks). */
 export interface PlayerFightFrame {
   readonly shooter: boolean;
   readonly ranged: boolean;
   readonly rangedDrawn: boolean;
   readonly reticle: Reticle | null;
   readonly aiming: boolean;
+  readonly animaSights: boolean;
   readonly pulled: boolean;
 }
 
@@ -88,16 +96,21 @@ export class PlayerFight {
     const markAt = PHONE.on ? () => this.phoneMark((x, y) => steps.standing(x, y).z) : markOf;
     const free = player.body.mode === 'ground' || player.body.mode === 'air';
     const ready = hands && free && !player.mounted;
+    // While an Anima holds the hands the weapon stays away: the swing's button cracks the lashes, aloft nothing does.
+    const [aloft, lashing] = [(fight.own?.statuses?.tempest ?? 0) > 0, (fight.own?.statuses?.lashes ?? 0) > 0];
+    const animaHeld = aloft || lashing;
     // The click that draws the weapon swings it too: the fight is told it is out before the ticks that swing it.
-    const drawing = ready && !you.dress.outfit.drawn && controls.pressed('swing');
+    const drawing = ready && !animaHeld && !you.dress.outfit.drawn && controls.pressed('swing');
     if (drawing) this.tellArms({ ...walker.wornDress.outfit, drawn: true });
-    const armed = ready && (you.dress.outfit.drawn || drawing);
+    const armed = ready && !animaHeld && (you.dress.outfit.drawn || drawing);
     const shooter = SHOOTERS.test(you.dress.outfit.right ?? '');
     const ranged = armed && shooter;
     // A swing needs a melee weapon in hand, or the Lodestone borne: bare hands make no attack.
     const swinging = armed && !shooter && (!!you.dress.outfit.right || bearer !== null);
     const aiming = ranged && controls.held('swing');
-    const guards = hands && free && !player.mounted && !ranged;
+    const guards = hands && free && !player.mounted && !ranged && !animaHeld;
+    // Under the lashes the swing's button cracks them, whatever the hands held before.
+    const swings = swinging || (ready && lashing);
     // Each press is the fight's even when let go within the frame; one of the guard's two keys pressed while the other
     // is held is a fresh press.
     const floorAt = (x: number, y: number) => steps.standing(x, y).z;
@@ -107,15 +120,16 @@ export class PlayerFight {
     // On a phone the look turns to a tap's or a bow's aim this frame: its first shot is sent with that pitch.
     const aimed = PHONE.on ? this.aimedOnPhone(controls, ranged, clock) : null;
     fight.press({
-      swing: swinging && controls.held('swing'),
+      swing: swings && controls.held('swing'),
       shoot: ranged && controls.held('guard'),
       guard: guards && controls.held('guard'),
       dodge: hands && controls.pressed('dodge'),
       heal: hands && controls.pressed('heal') && !casting,
       pitch: -(aimed?.pitch ?? player.pitch),
       aim: aiming,
-      mark: aiming ? markAt() : null,
-      swingPressed: swinging && controls.pressed('swing'),
+      // Aloft, every input says where the crosshair lies, and the Tempest's orbs follow it; on a phone, the ring's.
+      mark: aiming || aloft ? markAt() : null,
+      swingPressed: swings && controls.pressed('swing'),
       shootPressed: ranged && controls.pressed('guard'),
       guardPressed: guards && controls.pressed('guard'),
     });
@@ -124,7 +138,11 @@ export class PlayerFight {
     // The fight steps only while the room's clock runs: inputs sent while it is held (a cutscene) would wait in its
     // queue after, and every blow with them. A slow frame's ticks are made up, a room in the page's clock with them.
     const ticked = running ? seconds + fight.late : 0;
-    walker.step(controls, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle', aimed);
+    // Under an Anima no press draws the weapon: the swing's cracks the lashes, and it is as it was once the Anima ends.
+    const stepped = animaHeld
+      ? { ...controls, pressed: (action: Control) => !DRAWS.has(action) && controls.pressed(action) }
+      : controls;
+    walker.step(stepped, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle', aimed);
     if (running) fight.pump(ticked);
     const shown = {
       own: fight.own,
@@ -134,6 +152,8 @@ export class PlayerFight {
       aiming,
       handsSeconds,
       holds: (outfit: Outfit) => fight.own?.arms === this.armsOf(outfit),
+      anima: animaDoing(fight.own, thrustAge(fight)),
+      lift: liftIn(fight, fight.player, clock),
     };
     [fight.swingsBegun, fight.drawsDropped, fight.shotsLoosed] = [0, 0, 0];
     walker.show(controls, seconds, clock, shown, zoomOf());
@@ -148,7 +168,9 @@ export class PlayerFight {
     const rangedDrawn = reticle !== null && reticle !== 'melee';
     // A ranged weapon drawn turns the pad's triggers round, on whichever page the player fights.
     BINDS.ranged = rangedDrawn;
-    return { shooter, ranged, rangedDrawn, reticle, aiming, pulled: ranged && controls.pressed('guard') };
+    // Under Tempest and the Lashes the weapon is away, yet the crosshair shows where the orbs and the cracks go.
+    const animaSights = animaHeld;
+    return { shooter, ranged, rangedDrawn, reticle, aiming, animaSights, pulled: ranged && controls.pressed('guard') };
   }
 
   /** Where a phone's look turns this frame (`phoneLook.ts`): to a tap's swing or shot, held through the wind-up; with
@@ -235,6 +257,6 @@ export class PlayerFight {
     fight.cast(cast, !grounds);
     if (grounds) return;
     const element = arts.arts.find((art) => art.id === state?.art)?.element ?? 0;
-    if (cast.spell > 0 && (element === 1 || element === 2 || element === 3)) walker.beginCast(element);
+    if (cast.spell > 0 && (element === 1 || element === 2 || element === 3)) walker.beginCast(element, cast.spell);
   }
 }

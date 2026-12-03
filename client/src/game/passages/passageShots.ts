@@ -57,7 +57,7 @@ const SKY: GPUColor = [0.55, 0.66, 0.78, 1];
 
 async function doorOf() {
   const answer = await fetch('/room.wasm');
-  return startPassageDoor(await WebAssembly.compile(await answer.arrayBuffer()));
+  return startPassageDoor((await WebAssembly.instantiate(await answer.arrayBuffer(), {})).instance);
 }
 
 /** The texture's pixels as a PNG's data URL. */
@@ -185,7 +185,7 @@ export interface IsleAsked {
  *  (a camp's fire, a mine's adit) from in front of its face, as a PNG's data URL. */
 export async function isleShot(asked: IsleAsked): Promise<string> {
   const view = asked.view ?? { width: 1280, height: 720 };
-  const planner = islePlanner(await WebAssembly.compileStreaming(fetch('/room.wasm')));
+  const planner = islePlanner((await WebAssembly.instantiateStreaming(fetch('/room.wasm'), {})).instance);
   for (let seed = asked.seed ?? 1; seed < (asked.seed ?? 1) + 200; seed++) {
     const built = planner(String(seed), asked.climate, [0, 0]);
     const plan = built && readIslePlan(built.json);

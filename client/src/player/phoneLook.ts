@@ -1,14 +1,15 @@
-// The phone's camera and look. The camera stands high and angled down and swings round behind the way the player walks
-// by itself; the look, which the fight's blows, shots, casts and soft lock follow, is the phone's own, apart from the
-// camera: toward a tapped spot or foe, the foe a bow or gun aims itself at, the foe fought, the way walked, or the way
-// the figure faces.
+// The phone's camera and look. The camera stands as the computer's does, behind the head and nearly level, and swings
+// round behind the way the player walks by itself; the look, which the fight's blows, shots, casts and soft lock
+// follow, is the phone's own, apart from the camera: toward a tapped spot or foe, the foe a bow or gun aims itself at,
+// the foe fought, the way walked, or the way the figure faces.
 import type { Seen } from './phone.ts';
 import type { Spot } from './touch.ts';
-import { eased, type ViewMode } from './playerCamera.ts';
+import { CAMERA, eased, type ViewMode } from './playerCamera.ts';
 
-/** The phone's camera: how far it looks down (radians), how far it stands behind the head upright and sideways
- *  (metres), and how fast it swings behind the walk and toward a foe fought (a share of the way a second). */
-export const PHONE_CAMERA = { pitch: 0.7, upright: 8.5, sideways: 7, follow: 1.6, foe: 3 } as const;
+/** The phone's camera: how far it looks down (radians), as the computer's look starts (`newPlayer`); how far it stands
+ *  behind the head (metres), the computer's own; and how fast it swings behind the walk and toward a foe fought (a
+ *  share of the way a second). */
+export const PHONE_CAMERA = { pitch: 0.1, back: CAMERA.back, follow: 1.6, foe: 3 } as const;
 
 /** A tap's aim holds the look this long, seconds, so a swing's wind-up turns after the spot tapped. */
 export const TAP_AIM_S = 0.45;
@@ -56,24 +57,16 @@ export function cameraYawEased(
   return camera + turn * Math.min(1, seconds * rate);
 }
 
-/** How near and how far back a pinch or Settings sets the phone's camera, metres. */
-export const CAMERA_REACH = { near: 5, far: 12 } as const;
+/** How near and how far back a pinch or Settings sets the phone's camera, metres: the computer's wheel's third
+ *  person. */
+export const CAMERA_REACH = { near: CAMERA.nearest, far: CAMERA.farthest } as const;
 
-/** How far back the camera stands, metres, chosen to stand `reach` back held upright: as far held upright, and nearer
- *  by as much as the sideways camera's own nearer stand held sideways, within `CAMERA_REACH`. */
-export function cameraDistance(reach: number, upright: boolean): number {
-  const back = upright ? reach : (reach * PHONE_CAMERA.sideways) / PHONE_CAMERA.upright;
-  return Math.min(CAMERA_REACH.far, Math.max(CAMERA_REACH.near, back));
-}
-
-/** The phone's view, eased over `seconds`: third person, as far back as it stands held `upright` or sideways, chosen
- *  to stand `reach` back held upright (`cameraDistance`). */
-export const phoneView = (
-  view: ViewMode,
-  upright: boolean,
-  seconds: number,
-  reach: number = PHONE_CAMERA.upright,
-): ViewMode => eased({ ...view, firstPerson: false, distance: cameraDistance(reach, upright) }, seconds);
+/** The phone's view, eased over `seconds`: third person, `reach` back within `CAMERA_REACH`. */
+export const phoneView = (view: ViewMode, seconds: number, reach: number = PHONE_CAMERA.back): ViewMode =>
+  eased(
+    { ...view, firstPerson: false, distance: Math.min(CAMERA_REACH.far, Math.max(CAMERA_REACH.near, reach)) },
+    seconds,
+  );
 
 /** Where a tap at `spot` on a view `width` by `height` CSS pixels, drawn from `shot`, meets the level `floor`: the
  *  ray the game's `onScreen` (`game/camera.ts`) projects along, turned back. Null where it never comes down to it. */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EVENT } from '../../combat/cues.ts';
+import { EVENT, HOW } from '../../combat/cues.ts';
 import type { GearState } from '../../network/gearMessages.ts';
 import type { FightEvent } from '../../network/messages.ts';
 import { WORN } from '../../player/gear.ts';
@@ -146,6 +146,9 @@ test('the teaching on the wreck: bare hands until the arms are worn, a boarder o
     step();
   }
   state.action = 'idle';
+  state.events = [{ kind: EVENT.healed, how: HOW.spell, striker: 1, defender: 1 } as FightEvent];
+  onFor(2);
+  assert.deepEqual(stood, [], "a spell's heal (a crack's, Linked's) is no drink: the lesson still waits on one");
   state.events = [{ kind: EVENT.healed, striker: 1, defender: 1 } as FightEvent];
   onFor(2);
   assert.ok(waves.every(Boolean), 'the waves wait');

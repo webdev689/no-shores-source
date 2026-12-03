@@ -168,6 +168,8 @@ pub(crate) struct Pending {
     pub defender: FighterId,
     pub tick: u64,
     pub check: Check,
+    /// A boss's mechanic (its roar), weighed as no foe's hit is (`settle_as`).
+    pub scripted: bool,
 }
 
 /// A telegraphed blow's landing, waiting for every player in its reach to be judged: whether any was struck or
@@ -225,6 +227,19 @@ impl Room {
         verdict: Verdict,
         hand: Option<Slot>,
     ) -> Option<Verdict> {
+        self.settle_as(blow, how, defender, verdict, hand, false)
+    }
+
+    /// `settle`, a `scripted` harm (a boss's mechanic or harmful ground, `harm_share`) weighed as no foe's hit is.
+    pub(crate) fn settle_as(
+        &mut self,
+        blow: &Blow,
+        how: How,
+        defender: FighterId,
+        verdict: Verdict,
+        hand: Option<Slot>,
+        scripted: bool,
+    ) -> Option<Verdict> {
         let before = self.fighter(defender).copied()?;
         // A shot on a fighter set aside strikes no one, which breaks Strikethrough's row as a miss does.
         if self.sets_aside(blow.striker, defender) {
@@ -240,7 +255,7 @@ impl Room {
             found.struck_at = Some(self.clock);
         }
         let crit = harms && crits(blow, self.fighter(blow.striker), &before);
-        let verdict = self.weighed(blow, &before, verdict);
+        let verdict = self.weighed(blow, &before, verdict, scripted);
         let (verdict, shielded) = self.shielded(defender, blow, verdict);
         let held = self.held_up(defender, suffer(&before, blow, &verdict));
         let court = self.warded(defender, held);
@@ -435,7 +450,7 @@ impl Room {
             _ => Some(judge(&pending.blow, then)),
         };
         if let Some(verdict) = verdict {
-            self.settle(&pending.blow, pending.how, pending.defender, verdict, None);
+            self.settle_as(&pending.blow, pending.how, pending.defender, verdict, None, pending.scripted);
         }
         self.group_judged(pending, verdict);
     }
@@ -557,7 +572,7 @@ impl Room {
     /// their view.
     pub(crate) fn blow_lands(&mut self, blow: &Blow, how: How, defender: FighterId, check: Check) -> Option<Verdict> {
         if self.players.contains_key(&defender) {
-            self.pending.push(Pending { blow: *blow, how, defender, tick: self.clock, check });
+            self.pending.push(Pending { blow: *blow, how, defender, tick: self.clock, check, scripted: false });
             None
         } else {
             let then = self.fighter(defender).copied()?;

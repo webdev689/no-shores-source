@@ -5,9 +5,10 @@ import { litMarksSeen, marksHidden, marksSeen } from '../combat/marksOver.ts';
 import { FightEffects, quietEdges } from '../combat/fightEffects.ts';
 import { Fighting } from '../combat/fighting.ts';
 import { FoeFigures } from '../combat/foeFigures.ts';
+import { liftOf } from '../combat/hover.ts';
 import { PlayerFight } from '../combat/playerFight.ts';
 import type { Vector } from '../combat/swingArcs.ts';
-import { figureMuzzle, screenMuzzle } from '../combat/tracers.ts';
+import { figureMuzzle, screenFists, screenMuzzle } from '../combat/tracers.ts';
 import { WorldSounds } from '../combat/worldSounds.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { DROPPED, type GearState } from '../network/gearMessages.ts';
@@ -48,7 +49,8 @@ import { useHere } from './footUse.ts';
 import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
-import { type Dressed, dressInGear, figureWhere, figuresEye, otherCards, ownCard, strikersOf } from './footFigures.ts';
+import { type Dressed, dressInGear, fightShown, figureWhere, figuresEye, otherCards } from './footFigures.ts';
+import { ownCard, strikersOf } from './footFigures.ts';
 import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
 import { closedIfThrown } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
@@ -324,8 +326,13 @@ export class Foot {
     dressInGear(walker, forge, this.held.gear, this.dressed, bearer !== null);
     this.prologueTold = tellPrologue(this.held.gear, this.prologueTold, this.gear);
     this.plaza?.frame(WORLD_CLOCK.seconds(), this.gear?.gear ?? null);
-    const near = [...foes.placed.values(), ...this.otherPlayers.placed.values()];
-    const bodies = near.map((placed) => [placed.x, placed.y, placed.z] as const);
+    // A shot meets another player a Tempest holds aloft where their figure hangs.
+    const bodies = [
+      ...[...foes.placed.values()].map((placed) => [placed.x, placed.y, placed.z] as const),
+      ...[...this.otherPlayers.placed].map(
+        ([id, placed]) => [placed.x, placed.y, placed.z + liftOf(fight, id)] as const,
+      ),
+    ];
     const { feel } = this;
     // The tumble starts the way the figure was last drawn facing (the aim, while aiming).
     walker.fall = this.falling.figure(fight.standing, walker.player.body, walker.you.facing);
@@ -361,7 +368,7 @@ export class Foot {
     const firstPerson = walker.inFirstPerson;
     // The crosshair shows while a ranged weapon aims, and whenever the Ranged loadout is drawn in first person (a bow's
     // draw rings it); while it shows, the kick moves the view but never turns it, so it stays where shots land.
-    const sights = shown.aiming || (shown.rangedDrawn && firstPerson);
+    const sights = shown.aiming || shown.animaSights || (shown.rangedDrawn && firstPerson);
     const kicked = pushedIn(feel.camera(aimed(), fight.player, fight.own, firstPerson, sights), effects.anima.push);
     const { x: fallX, y: fallY, z: fallZ } = walker.player.body;
     const orbit = shotOfOrbit(kicked, WALK_LENS, cameraGround, CAMERA_CLEARANCE_M);
@@ -438,9 +445,12 @@ export class Foot {
       origin: shot.eye,
       groundAt,
       sea,
-      drawn: { foes: foes.placed, others: this.otherPlayers.placed },
+      drawn: { foes: foes.placed, others, figures: drawnAt, right, points: (body) => forge.points.ofBody(body) },
+      clock,
       more: dropped.marks,
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
+      ownHands: screenFists(kicked, aspect, walker.fists),
+      firstPerson: firstPerson && !cutscene,
     });
     const told = (this.standing.kind === 'dead' && this.standing.told) || this.fell !== null;
     const nameOf = (id: number) => foes.marked(fight).find((foe) => foe.id === id)?.name;
@@ -455,15 +465,7 @@ export class Foot {
       shots: effects.shotsHeard,
       eye: ear,
       yaw: shot.yaw,
-      walker: {
-        feet: [body.x, body.y, body.z],
-        walked: walker.walked,
-        drawn: walker.you.dress.outfit.drawn,
-        mounted,
-        boosting,
-        look: effects.ownLook,
-        pulled: shown.pulled,
-      },
+      walker: walker.heard(effects.ownLook, shown.pulled),
       others: this.otherPlayers.placed,
       foes: foes.placed,
       ground: { blocks: this.boxes, groundAt, sea },
@@ -497,19 +499,10 @@ export class Foot {
     // The room leaves an Ammo box lying while the ammunition is full, whether a Ranged weapon is worn or not.
     const full = (held?.ammoShare ?? 1) >= 1;
     const fought: FootFight = {
-      own: ownView,
-      foes: foes.marked(fight),
-      where,
-      events,
-      blocks: this.boxes,
-      player: fight.player,
-      firstPerson,
-      parryOpen: fight.parryOpen,
-      parryWindow: fight.parryWindow,
-      abilities: fight.abilities,
+      ...fightShown(fight, foes, where, events, this.boxes, firstPerson),
       rider: walker.player.mounted ? walker.player.body : null,
       // The shots left stand beside the crosshair, wherever it shows; the Lodestone's bearer holds no weapon.
-      ammo: sights && !bearer ? (ownView?.ammo ?? null) : null,
+      ammo: sights && !bearer && !shown.animaSights ? (ownView?.ammo ?? null) : null,
       ammoMost: held?.ammoMost ?? null,
       ammoFull:
         !!ownView &&
@@ -517,7 +510,7 @@ export class Foot {
           reaches([ownView.x, ownView.y, ownView.z], rest),
         ),
       asksToRespawn: true, // every room on foot waits for the ask, its own death screen telling of it
-      crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach),
+      crosshair: bearer ? null : crosshairOf(shown.reticle, sights, ownView, fight.reach, fight),
       arms: armsOf(this.gear?.gear ?? null, walker),
       public: shownPublic.shown,
     };

@@ -158,6 +158,12 @@ impl Brain {
         self.leashed
     }
 
+    /// Whether the blow it is winding up, or has just landed, is its roar into a new phase: a mechanic, not a hit.
+    #[must_use]
+    pub fn roaring(&self) -> bool {
+        self.tells.windup.as_ref().is_some_and(|windup| windup.roar)
+    }
+
     pub(crate) fn new(foe_type: &'static FoeType, rank: Rank, facing: f64) -> Self {
         Brain {
             foe_type,

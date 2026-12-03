@@ -15,7 +15,7 @@ use gear::{Ask, Refusal, Slot};
 const SUNWELL: u8 = 4;
 const MEND: u8 = 5;
 const DAWNFLARE: u8 = 6;
-const DUSKRAVEN: u8 = 7;
+const LASHES: u8 = 7;
 /// Minutes since 1970 at the start of a Thursday, UTC, and at noon the day after, a Friday.
 const THURSDAY: u64 = (1_793_491_200 / 60) + 18 * 1_440;
 const FRIDAY_NOON: u64 = THURSDAY + 1_440 + 12 * 60;
@@ -226,26 +226,36 @@ fn linked_lingers_and_heals_by_its_sunwell_s_level_after_its_caster_leaves() {
     );
 }
 
-/// The health a Shadow caster's Duskraven gives back over its first bolts, cast with the Core `fragments`, `then`
-/// asked once the raven is out.
-fn raven_heal(fragments: &[u8], then: impl FnOnce(&mut Room, PlayerId)) -> f64 {
+/// The health a Shadow caster's lashes give back over their first two cracks, cast with the Core `fragments`, `then`
+/// asked once they are out.
+fn lashes_heal(fragments: &[u8], then: impl FnOnce(&mut Room, PlayerId)) -> f64 {
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 3, fragments);
     let mut hurt = *room.fighter(player).expect("in");
     hurt.health = 50.0;
     room.set_fighter(player, hurt);
-    stand_foe(&mut room, 0.0, -15.0, 1000.0);
-    cast(&mut room, player, DUSKRAVEN, None, 0);
+    stand_foe(&mut room, 0.0, -3.0, 1000.0);
+    cast(&mut room, player, LASHES, None, 0);
     then(&mut room, player);
-    for _ in 0..120 {
-        room.tick();
-    }
+    crack(&mut room, player, 2 * combat::anima::LASH_TICKS.1);
     room.fighter(player).expect("in").health - 50.0
 }
 
-/// The health a Duskraven with Hunger gives back, the caster wearing Storm once the raven is out if `switch`.
+/// The player's swing held `ticks` ticks, an input a tick, looking north: the lashes' cracks while they hold them.
+fn crack(room: &mut Room, player: PlayerId, ticks: u32) {
+    let combat = combat::CombatInput { attack: Some(combat::Stroke::Down), ..combat::CombatInput::default() };
+    let after = room.player(player).expect("in").received;
+    for sequence in after + 1..=after + ticks {
+        let controls = movement::Controls { yaw: 0.0, ..movement::Controls::default() };
+        let intent = combat::Intent { controls, combat };
+        room.input(player, Input { sequence, intent, seen: room.clock(), ..Input::default() }).expect("taken");
+        room.tick();
+    }
+}
+
+/// The health the lashes with Hunger give back, the caster wearing Storm once they are out if `switch`.
 fn hunger_heal(switch: bool) -> f64 {
-    raven_heal(&[place_of(3, "hunger")], |room, player| {
+    lashes_heal(&[place_of(3, "hunger")], |room, player| {
         if switch {
             room.answer(player, Asked::Art(ArtAsk::Wear { art: 1 }));
         }
@@ -258,14 +268,14 @@ fn a_core_set_after_a_cast_changes_nothing_already_out() {
     let set_hunger = |room: &mut Room, player| {
         room.answer(player, Asked::Art(ArtAsk::SetCore { art: 3, slot: 0, fragment: hunger }));
     };
-    let (without, set_after) = (raven_heal(&[], |_, _| ()), raven_heal(&[], set_hunger));
+    let (without, set_after) = (lashes_heal(&[], |_, _| ()), lashes_heal(&[], set_hunger));
     assert!(without > 0.0);
     assert!((without - set_after).abs() < 1e-9, "Hunger set after the cast heals all: {without} against {set_after}");
     let night = place_of(3, "night");
     let replaced = |room: &mut Room, player| {
         room.answer(player, Asked::Art(ArtAsk::SetCore { art: 3, slot: 0, fragment: night }));
     };
-    assert!((hunger_heal(false) - raven_heal(&[hunger], replaced)).abs() < 1e-9, "Hunger taken out after the cast");
+    assert!((hunger_heal(false) - lashes_heal(&[hunger], replaced)).abs() < 1e-9, "Hunger taken out after the cast");
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 2, &[]);
     let foe = stand_foe(&mut room, 2.0, -10.0, 1000.0);
@@ -284,7 +294,7 @@ fn a_core_set_after_a_cast_changes_nothing_already_out() {
 fn a_spell_already_out_keeps_the_core_of_the_art_that_cast_it() {
     let (kept, switched) = (hunger_heal(false), hunger_heal(true));
     assert!(kept > 0.0);
-    assert!((kept - switched).abs() < 1e-9, "Hunger heals all a bolt deals after a swap: {kept} against {switched}");
+    assert!((kept - switched).abs() < 1e-9, "Hunger heals all a crack deals after a swap: {kept} against {switched}");
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 2, &[place_of(2, "searing")]);
     let foe = stand_foe(&mut room, 2.0, -10.0, 1000.0);
@@ -299,16 +309,14 @@ fn a_spell_already_out_keeps_the_core_of_the_art_that_cast_it() {
     assert!(room.fighter(foe).expect("in").statuses.has(Status::Expose), "Searing Exposes after a swap");
     let (mut room, player) = room_with_player();
     wearing(&mut room, player, 3, &[place_of(3, "dread")]);
-    let foe = stand_foe(&mut room, 0.0, -10.0, 7.0);
-    cast(&mut room, player, DUSKRAVEN, None, 0);
+    let foe = stand_foe(&mut room, 0.0, -3.0, 5.0);
+    cast(&mut room, player, LASHES, None, 0);
     room.answer(player, Asked::Art(ArtAsk::Wear { art: 1 }));
     room.give(foe, Status::Expose, None, None);
-    for _ in 0..40 {
-        room.tick();
-    }
+    crack(&mut room, player, combat::anima::LASH_TICKS.0 + 2);
     assert!(room.fighter(foe).expect("lying there").dead());
-    let raven = room.spells_seen().find(|seen| seen.kind == DUSKRAVEN).map(|raven| raven.life);
-    assert_eq!(raven, Some(840), "Dread keeps the raven 2 s longer after a swap");
+    let lashes = room.spells_seen().find(|seen| seen.kind == LASHES).map(|lashes| lashes.life);
+    assert_eq!(lashes, Some(720), "Dread keeps the lashes 2 s longer after a swap");
 }
 
 #[test]
@@ -373,19 +381,36 @@ fn given(art: u8, fragments: &[&str], spell: u8, at: [f64; 2], status: Status) -
     0.0
 }
 
-/// The seconds a level 1 Shadow caster's Duskraven is kept longer by a Cosmic kill on an Exposed foe, with Dread.
+/// The seconds a level 1 Shadow caster's lashes are kept longer by a Cosmic kill on an Exposed foe, with Dread.
 fn dread_more() -> f64 {
     let (mut room, player) = room_with_player();
     room.players.get_mut(&player).expect("in").character.arts.levels.fill(1);
     wearing(&mut room, player, 3, &[place_of(3, "dread")]);
-    let foe = stand_foe(&mut room, 0.0, -10.0, 4.0);
-    cast(&mut room, player, DUSKRAVEN, None, 0);
+    let foe = stand_foe(&mut room, 0.0, -3.0, 4.0);
+    cast(&mut room, player, LASHES, None, 0);
     room.give(foe, Status::Expose, None, None);
-    for _ in 0..40 {
-        room.tick();
+    crack(&mut room, player, combat::anima::LASH_TICKS.0 + 2);
+    let life = room.spells_seen().find(|seen| seen.kind == LASHES).map_or(0, |lashes| lashes.life);
+    f64::from(life) / 60.0 - measured(3, &[], LASHES, None)
+}
+
+/// Seconds of Expose a Minor foe 3 m ahead first holds from a level 1 Shadow caster's first crack of the lashes.
+fn crack_exposes() -> f64 {
+    let (mut room, player) = room_with_player();
+    room.players.get_mut(&player).expect("in").character.arts.levels.fill(1);
+    wearing(&mut room, player, 3, &[]);
+    let foe = stand_foe(&mut room, 0.0, -3.0, 1000.0);
+    room.foes.get_mut(&foe).expect("stood").brain.rank = ::foes::Rank::Minor;
+    cast(&mut room, player, LASHES, None, 0);
+    for _ in 0..2 * combat::anima::LASH_TICKS.1 {
+        crack(&mut room, player, 1);
+        let left = room.fighter(foe).expect("in").statuses.left(Status::Expose);
+        // A crack lands in the players' step, and the foe's own step runs its Expose down a tick before it is read.
+        if left > 0 {
+            return f64::from(left + 1) / 60.0;
+        }
     }
-    let life = room.spells_seen().find(|seen| seen.kind == DUSKRAVEN).map_or(0, |raven| raven.life);
-    f64::from(life) / 60.0 - measured(3, &[], DUSKRAVEN, None)
+    0.0
 }
 
 /// The harm a Dawnflare does to a foe on its path, cast at a Divine level: its burn, which nothing but power weighs.
@@ -407,7 +432,8 @@ fn what_an_art_does_at_its_first_level_is_written_for_the_clients_test() {
         "level": 1,
         "life": {
             "sunwell": measured(2, &[], SUNWELL, None),
-            "duskraven": measured(3, &[], 7, None),
+            "tempest": measured(1, &[], 1, None),
+            "shadowLashes": measured(3, &[], LASHES, None),
             "duskDaggers": measured(3, &[], 8, None),
         },
         "more": {
@@ -425,7 +451,7 @@ fn what_an_art_does_at_its_first_level_is_written_for_the_clients_test() {
             "sunwell": measured(2, &[], SUNWELL, Some(Status::Linked)),
             "arcLash": given(1, &[], 3, [0.0, -3.0], Status::Charge),
             "duskDaggers": given(3, &[], 8, [0.0, -10.0], Status::Expose),
-            "duskraven": given(3, &[], DUSKRAVEN, [0.0, -15.0], Status::Expose),
+            "shadowLashes": crack_exposes(),
             "searing": given(2, &["searing"], DAWNFLARE, [2.0, -10.0], Status::Expose),
             "overload": given(1, &["overload"], 3, [0.0, -3.0], Status::Expose),
         },

@@ -1232,6 +1232,16 @@
       "page": "https://freesound.org/people/mikiko850/sounds/848736/",
       "changes": "Unchanged."
     },
+    "anima.divine.end": {
+      "key": "sounds/fe4b02fb4d8268ac75468b2670901cad71d53241719d9bba20a86897491d995a.mp3",
+      "freesound": 831929,
+      "name": "Flamethrower",
+      "author": "1bob",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/1bob/sounds/831929/",
+      "changes": "Unchanged."
+    },
     "anima.shadow": {
       "key": "sounds/f419cfcbe88516521e5943cdb75ae5d641b0e47651ecdae0277da1875d17262c.mp3",
       "freesound": 855451,
@@ -1242,6 +1252,16 @@
       "page": "https://freesound.org/people/Bisqo/sounds/855451/",
       "changes": "Unchanged."
     },
+    "anima.shadow.end": {
+      "key": "sounds/868bd6cdbc0fed34ae656110c7a1f111635de0aa63825ac86bf5172473de0baf.mp3",
+      "freesound": 714258,
+      "name": "Cloud Poof",
+      "author": "qubodup",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/qubodup/sounds/714258/",
+      "changes": "Unchanged."
+    },
     "anima.storm": {
       "key": "sounds/bb856f95bda7ce3d2dfb4efab0ae835779c6df6387d36054b7759bb5b195b082.mp3",
       "freesound": 871778,
@@ -1250,6 +1270,16 @@
       "licence": "CC0",
       "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "page": "https://freesound.org/people/CAT-FOX_ALEX/sounds/871778/",
+      "changes": "Unchanged."
+    },
+    "anima.storm.end": {
+      "key": "sounds/0183a3f61f384c077045659d53ebfb6f4c4085f313b04c39ac350d7fb06b09f9.mp3",
+      "freesound": 159399,
+      "name": "Power Down",
+      "author": "noirenex",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/noirenex/sounds/159399/",
       "changes": "Unchanged."
     },
     "arrow.hit": {
@@ -2562,16 +2592,6 @@
       "page": "https://freesound.org/people/kev_durr/sounds/426208/",
       "changes": "Unchanged."
     },
-    "spell.duskraven": {
-      "key": "sounds/b779e6a64489810919d20669949f1bc2e1b18455b3d58d9bfebcac44128e9eb4.mp3",
-      "freesound": 512780,
-      "name": "CrowOrRaven2.wav",
-      "author": "iwanPlays",
-      "licence": "CC0",
-      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "page": "https://freesound.org/people/iwanPlays/sounds/512780/",
-      "changes": "Unchanged."
-    },
     "spell.duskraven.fire": {
       "key": "sounds/6efe2948027044a596512af15d94d45be0304a05ed12c4400bc70ba376a1585b.mp3",
       "freesound": 426208,
@@ -2620,6 +2640,26 @@
       "licence": "CC-BY",
       "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
       "page": "https://freesound.org/people/Bisqo/sounds/855451/",
+      "changes": "Unchanged."
+    },
+    "spell.shadowlashes": {
+      "key": "sounds/6b58e5398290fc83b7b7d5166d942abb59831f977b44a11e51e712cb37bb1c76.mp3",
+      "freesound": 715784,
+      "name": "Magic Whoosh",
+      "author": "DustyWind",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/DustyWind/sounds/715784/",
+      "changes": "Unchanged."
+    },
+    "spell.shadowlashes.crack": {
+      "key": "sounds/5ea89235091f7c04bbba400d21a4478d95924bc86677ea57d2b9b319860bc694.mp3",
+      "freesound": 89770,
+      "name": "Whip Crack.mp3",
+      "author": "CGEffex",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/CGEffex/sounds/89770/",
       "changes": "Unchanged."
     },
     "spell.sunwell": {

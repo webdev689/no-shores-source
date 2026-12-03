@@ -95,6 +95,12 @@ test('the scripted fight through WebAssembly moves to the same fingerprint as th
   );
 });
 
+test('the rules start from an instance a page made asynchronously, as from the compiled module', async () => {
+  // Chromium refuses `new WebAssembly.Instance` of a module over 8 MiB on a page's main thread.
+  const rules = startCombatRules(await WebAssembly.instantiate(compiled, {}));
+  assert.equal(rules.armsCode('sword_iron', 'shield_kite_steel', true), SWORD_AND_SHIELD);
+});
+
 test('the arms of a forge layer pair read as the combat crate reads them', () => {
   const rules = startCombatRules(compiled);
   assert.equal(rules.armsCode('sword_iron', 'shield_kite_steel', true), SWORD_AND_SHIELD);

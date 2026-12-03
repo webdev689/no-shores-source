@@ -4,6 +4,10 @@
 
 import type { GlowLook } from '../elementGlow.ts';
 import type { FightEvent } from '../network/messages.ts';
+import { cracking } from '../player/animaPoses.ts';
+import { animaHolds } from '../player/animaShown.ts';
+import { SPELLS } from '../network/artMessages.ts';
+import { crackLands } from './animaHold.ts';
 import type { Placed } from '../player/figures.ts';
 import { ridersOf } from '../player/others.ts';
 import type { Fired } from '../rules/combatRules.ts';
@@ -13,6 +17,7 @@ import { playSample, recorded, rushOfCue } from '../soundSamples.ts';
 import { EVENT, blowLook, feltNow } from './cues.ts';
 import { HorseSounds, type Rider } from './horseSounds.ts';
 import type { Fighting } from './fighting.ts';
+import { FRESH_TICKS, SpellSounds } from './spellSounds.ts';
 import { elementOfArt } from './spellLooks.ts';
 import { HOLLOW_KNOCK, isHollowWall } from './saltworm.ts';
 import type { Struck } from './tracers.ts';
@@ -26,7 +31,6 @@ import {
   FELLED_CUES,
   isAnima,
   isGun,
-  orbBurst,
   shotCue,
   spellCues,
   statusCues,
@@ -61,7 +65,8 @@ export interface WorldOutput {
 export type HeardFight = Pick<
   Fighting,
   'player' | 'own' | 'others' | 'foes' | 'spells' | 'shots' | 'castSent' | 'standing'
->;
+> &
+  Partial<Pick<Fighting, 'joins'>>;
 
 /** One frame as the page has it: the fight and its events since the last, what its shots did (FightEffects'), the eye
  *  and its yaw, the player's walker, every other figure where it is drawn, the ground's blocks and land, the drops that
@@ -150,10 +155,6 @@ const STRAY_DB = 3;
 const STEADY = /^(amb|breach|story|ui|respawn)\b/;
 /** A figure that moved farther than this in a frame was placed afresh, not walked. */
 const LEAP_M = 3;
-/** A shot or spell first seen within this many ticks of its start is heard starting. */
-const FRESH_TICKS = 10;
-/** An Anima's release is heard once a caster in this long (seconds): a Tempest's later orbs are the same cast. */
-const ONE_RELEASE_S = 2;
 const FOE_ALERT = 2;
 /** Foes' voices, so a fight is never a din of them: at most FOE_VOICES begin within VOICE_WINDOW_S seconds besides a
  *  death, which is never kept back, an alert first, then a hurt and a swing (`VOICE_RANK`); and one foe's swing or
@@ -210,8 +211,7 @@ export class WorldSounds {
   private clock = 0;
   private readonly kept = new Map<number, Kept>();
   private readonly horses = new HorseSounds();
-  private readonly spells = new Map<number, { kind: number; at: Point; age: number; life: number }>();
-  private readonly released = new Map<number, number>();
+  private readonly spells = new SpellSounds();
   private readonly heardAt = new Map<string, number>();
   private youngest = new Map<number, number>();
   private castSent: object | null = null;
@@ -275,7 +275,7 @@ export class WorldSounds {
         hear(voiceCue(voice, 'hurt', recorded), defender.at, event.defender);
     }
     this.shots(frame, hear);
-    this.spellsCast(fight, hear);
+    this.spells.frame(fight, this.clock, hear);
     for (const { at, rarity } of frame.landed) for (const cue of landingCues(rarity)) hear(cue, at, null);
     for (const { cue, at, rate, whole } of frame.heard ?? [])
       heard.push(whole ? { cue, at, key: null, rate, whole } : { cue, at, key: null, short: true, rate });
@@ -334,7 +334,8 @@ export class WorldSounds {
         id: fight.player,
         view: own,
         at: walker.feet,
-        drawn: walker.drawn,
+        // The weapon put away while an Anima holds the hands, as others' is (`dressNow`).
+        drawn: walker.drawn && !animaHolds(own),
         statuses: own.statuses ?? {},
         alert: 0,
         voice: null,
@@ -381,16 +382,23 @@ export class WorldSounds {
       const air = airCue(kept?.air ?? null, view.mode, view.z);
       this.kept.set(id, { action: view.action, air: air.air, travelled, at, drawn, statuses, alert });
       if (!kept) continue;
-      const action = actionCue(kept.action, view.action, view.arms, (cue) => this.rush(cue) / TICK_S);
+      // A crack of the Shadow Lashes is heard as the lash's own crack (`spellCues`), never a swing of the weapon away,
+      // to its end.
+      const lashing = cracking(statuses.lashes, view.action);
+      const action = lashing ? null : actionCue(kept.action, view.action, view.arms, (cue) => this.rush(cue) / TICK_S);
       hear(action, at, id);
+      // The player's own crack is heard as its predicted blow lands; the room's word on it is not heard again.
+      if (own && crackLands(kept.action, view.action, statuses.lashes))
+        for (const cue of spellCues(SPELLS.crack, recorded)) hear(cue, at, id);
       if (voice && action?.startsWith('swing.')) hear(voiceCue(voice, 'attack', recorded), at, id);
       hear(air.cue, at, id);
       for (const cue of statusCues(kept.statuses, statuses)) hear(cue, at, id);
       if (drawn !== null && kept.drawn !== null && drawn !== kept.drawn)
         hear(drawn ? 'weapon.draw' : 'weapon.sheathe', at, id);
-      // A rider's horse is heard instead (`HorseSounds`).
+      // A rider's horse is heard instead (`HorseSounds`), and one a Tempest holds aloft takes no steps.
       const riding = own ? walker.mounted : (others.get(id)?.anim.startsWith('horse') ?? false);
-      if (!riding && stepsBetween(kept.travelled, travelled) > 0) hear(stepCue(at, ground), at, id);
+      const aloft = (statuses.tempest ?? 0) > 0;
+      if (!riding && !aloft && stepsBetween(kept.travelled, travelled) > 0) hear(stepCue(at, ground), at, id);
       if (alert === FOE_ALERT && kept.alert !== FOE_ALERT)
         hear(voice ? voiceCue(voice, 'alert', recorded) : 'foe.alert', at, id);
     }
@@ -415,28 +423,6 @@ export class WorldSounds {
     }
     this.youngest = youngest;
     for (const struck of shots.struck) hear(struckCue(struck.surface, struck.ball), struck.at, null);
-  }
-
-  /** Each spell as it first appears, an Anima's release once a cast, and a Tempest orb bursting on what it sought. */
-  private spellsCast(fight: HeardFight, hear: (cue: string | null, at: Point, key: number | null) => void): void {
-    const present = fight.spells.spells;
-    for (const [id, spell] of present) {
-      const known = this.spells.has(id);
-      this.spells.set(id, { kind: spell.kind, at: spell.at, age: spell.age, life: spell.life });
-      if (known || spell.age > FRESH_TICKS) continue;
-      if (isAnima(spell.kind)) {
-        if (this.clock - (this.released.get(spell.caster) ?? -Infinity) < ONE_RELEASE_S) continue;
-        this.released.set(spell.caster, this.clock);
-        if (this.released.size > 64)
-          for (const [each, when] of this.released) if (this.clock - when >= ONE_RELEASE_S) this.released.delete(each);
-      }
-      for (const cue of spellCues(spell.kind)) hear(cue, spell.at, spell.caster);
-    }
-    for (const [id, last] of this.spells)
-      if (!present.has(id)) {
-        this.spells.delete(id);
-        if (orbBurst(last.kind, last.age, last.life)) hear('spell.orb', last.at, null);
-      }
   }
 
   /** Plays one cue at `place` through its own panner, at `rate` (a blow's strays a little), once its fighter has not

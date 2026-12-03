@@ -9,6 +9,7 @@ import {
   actionCue,
   airCue,
   eventCues,
+  animaEndCue,
   orbBurst,
   reloadCue,
   shotCue,
@@ -77,6 +78,7 @@ test('a guard by what holds it, a parry, a guard broken, a kill and its finisher
   assert.deepEqual(cuesOf({ kind: EVENT.shieldBroken }), ['shield.break']);
   assert.deepEqual(cuesOf({ kind: EVENT.dodged }), [], 'a dodge is heard as its roll');
   assert.deepEqual(cuesOf({ kind: EVENT.healed }), ['respawn'], 'a drink’s heal sounds as standing again whole');
+  assert.deepEqual(cuesOf({ kind: EVENT.healed, how: HOW.spell }), [], "a spell's heal plays no sound yet");
   assert.ok(eventCues(event({ kind: EVENT.parried }), { striker: 0, defender: 0, look: 0 })[0]?.at === 'defender');
 });
 
@@ -194,14 +196,24 @@ test('a status as it is given, not while it lasts, and Exposed, Charged and Hast
   ]);
 });
 
-test("a spell as it appears, an Anima with its Art's release, and an orb that bursts before its time", () => {
-  assert.deepEqual(spellCues(SPELLS.tempest), ['spell.tempest', 'anima.storm']);
+test("a spell as it appears, an Anima with its Art's release, each orb loosed, and an orb that bursts early", () => {
+  assert.deepEqual(spellCues(SPELLS.tempest), ['anima.storm']);
+  assert.deepEqual(spellCues(SPELLS.orb), ['spell.tempest'], 'each orb its own cast');
   assert.deepEqual(spellCues(SPELLS.sunwell), ['spell.sunwell', 'anima.divine']);
-  assert.deepEqual(spellCues(SPELLS.duskraven), ['spell.duskraven', 'spell.duskraven.fire', 'anima.shadow']);
-  assert.deepEqual(spellCues(SPELLS.bolt), ['spell.ravenbolt']);
-  assert.ok(orbBurst(SPELLS.tempest, 30, 240));
-  assert.ok(!orbBurst(SPELLS.tempest, 239, 240), 'spent at its time');
-  assert.ok(!orbBurst(SPELLS.bolt, 30, 240));
+  assert.deepEqual(spellCues(SPELLS.shadowLashes), ['spell.shadowlashes', 'spell.duskraven.fire', 'anima.shadow']);
+  assert.deepEqual(spellCues(SPELLS.crack), ['spell.ravenbolt'], 'a dark quick cast as each crack goes out');
+  assert.deepEqual(
+    spellCues(SPELLS.crack, (cue) => cue === 'spell.shadowlashes.crack'),
+    ['spell.shadowlashes.crack'],
+  );
+  assert.deepEqual(
+    [SPELLS.tempest, SPELLS.sunwell, SPELLS.shadowLashes, SPELLS.orb].map(animaEndCue),
+    ['anima.storm.end', 'anima.divine.end', 'anima.shadow.end', null],
+    'each Anima sounds as it ends',
+  );
+  assert.ok(orbBurst(SPELLS.orb, 30, 240));
+  assert.ok(!orbBurst(SPELLS.orb, 239, 240), 'spent at its time');
+  assert.ok(!orbBurst(SPELLS.tempest, 30, 240), 'the storm itself never bursts');
 });
 
 test('every cue the world can play is one the Freesound list searches for', () => {
@@ -234,7 +246,10 @@ test('every cue the world can play is one the Freesound list searches for', () =
   for (const voice of [...Object.values(VOICES), ...animals])
     if (voice)
       for (const moment of ['alert', 'attack', 'hurt', 'death'] as const) add(voiceCue(voice, moment, () => true));
-  for (const kind of Object.values(SPELLS)) spellCues(kind).forEach(add);
+  for (const kind of Object.values(SPELLS)) {
+    [...spellCues(kind), ...spellCues(kind, () => true)].forEach(add);
+    add(animaEndCue(kind));
+  }
   statusCues({}, { crit: 1, expose: 1, charge: 1, haste: 1, linked: 1, veiled: 1 }).forEach(add);
   for (const ground of [
     [1, 1, 1],

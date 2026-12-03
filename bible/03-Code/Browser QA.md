@@ -86,7 +86,11 @@ one that did nothing says why on the console, which the driver prints.
 - `__qaLook(view)` turns the camera to a view without arriving again (development).
 - `__qaDrops(laid, { yaw, pitch, view })`, on a development page of the Test Ground (`/testground/`), lays each kind of
   drop (a Vestige or an Ammo box, or an item as itself by its kind's name) where the player stands and faces,
-  flying or at rest (`testground/qaDrops.ts`).
+  flying or at rest (`testground/qaDrops.ts`); its `view` (`{ firstPerson, distance, shown }`) and `pitch` stand the
+  camera for a picture. `__qaOwn()` there reads the player's fighter as predicted, whether the pointer is held, the
+  move and frame the figure shows, and its facing. The Test Ground's panels are driven by `press` (an Art worn by
+  `tg:arts:worn` then `tg:arts:worn:<number>`, filled by `tg:arts:fill`), the view's click holds the pointer, `r` casts
+  the Anima and the right button swings.
 - `__qaSea()` sets out for the ship as "Return to ship" does, only from on foot: under the arrival's veil it answers
   false. A sea plan asks it again until `self.__qaGame.flow.mode === 'sea'`, and pictures only then.
 - `__qaShip({ hull, dress, emblem })` dresses the own ship as a page alone cannot, holding no gear; `null` lets go.

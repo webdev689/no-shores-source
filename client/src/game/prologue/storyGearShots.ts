@@ -12,7 +12,7 @@ const layout = readWreck();
 const [x, y] = layout.wake.at;
 let sent: GearState | null = null;
 const room = LocalRoom.openOverSea(
-  await WebAssembly.compileStreaming(fetchRoomWasm(import.meta.env.BASE_URL)),
+  (await WebAssembly.instantiateStreaming(fetchRoomWasm(import.meta.env.BASE_URL), {})).instance,
   { x, y },
   courseOf(layout),
   () => undefined,

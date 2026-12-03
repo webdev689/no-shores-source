@@ -558,7 +558,7 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     then drops nothing, and none comes after. Steps: Take up the bow, Equip it from the Ranged slot (I), Switch to the
     bow (2), Loose an arrow (Left button or F, an arrow gone from the bow), Back to your sword (1).
   - The wisp ([[The Game Shows the Mystery and Explains Almost None of It]]): once the bow is taught, one of the
-    Stormcallers' hounds ("The Six Hounds") comes out of the storm, shown and never explained (`WispScene`), the
+    Stormcallers' hounds ("The Hounds") comes out of the storm, shown and never explained (`WispScene`), the
     fight held and the tracker hidden: an apple's size of white-blue light in Volt's colours, a white-hot core in
     steps, a soft halo laid as light (dithered far off, as six finer discs within 4 m), a trail of motes falling away (a
     mote near the eye laid no larger than it shows from 4 m) and small arcs crackling off it, its light a pool of Volt's
@@ -605,10 +605,10 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
     Tempest" once a foe stands within 12 m, each with its charge full. Each step is ticked once cast, read from its
     charge spent: Cast Arc Lash (G), Cast Quicken (Q), Release Tempest (R); then the fight runs as any. Each ability's
     first cast, asked or not, is paced so it can be felt: the room charges the Storm full again (`Room::story_storm`
-    once more), so it can be cast again, and the next is not asked until the fight has run 12 s more (`STORM_PAUSE_S`,
-    Quicken's Haste twice over), or 6 s after it is cast again (`AGAIN_PAUSE_S`, its moment played out), the seconds
-    counted only while a hostile foe stands. The foes are the zones' own waves: a wave down before the lesson ends
-    leaves the rest to the next zone's.
+    once more; Tempest's only as it ends, as no charge is given while it is out), so it can be cast again, and the
+    next is not asked until the fight has run 12 s more (`STORM_PAUSE_S`, Quicken's Haste twice over), or 9 s after
+    it is cast again (`AGAIN_PAUSE_S`, its moment played out), the seconds counted only while a hostile foe stands.
+    The foes are the zones' own waves: a wave down before the lesson ends leaves the rest to the next zone's.
   - "Fight your way through the wreck", counting the hostile foes standing while any do. Until the Storm is given,
     the zones' waves wait: a zone reached keeps its wave waiting and its way on shut (`WreckProgress.held`).
   - The boss fight's task is "Face Captain Brannoc Thule", whatever stands before. The tracker hides while a cutscene

@@ -1533,7 +1533,7 @@
               "text": "The adit's horde"
             }
           ],
-          "end": "veilRaven"
+          "end": "veilLashes"
         },
         {
           "id": "follow-reckoner",
@@ -1544,8 +1544,8 @@
           "goals": [
             {
               "kind": "cast",
-              "spell": "Duskraven",
-              "text": "Loose the raven"
+              "spell": "Shadow Lashes",
+              "text": "Raise the lashes"
             },
             {
               "kind": "reach",

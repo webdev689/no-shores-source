@@ -22,6 +22,8 @@ export interface Outfit {
   readonly drawn: boolean;
   readonly grip?: 'hilt' | null;
   readonly hair: Hair | null;
+  /** Whether the weapons put away are left off the figure: an Anima's hands hold them. */
+  readonly bare?: boolean;
   /** The cosmetics worn over it by id (forge/cosmetics.ts): the dye laid on the armour, the horse's coat and the
    *  barding over the horse; none keeps the own colours and the bare horse. */
   readonly dye?: string | null;
@@ -83,8 +85,8 @@ export function wornWeapon(weapon: string, out: boolean): string[] {
  * well (`face_hooded`); armour with nothing over the chest has its set's padding under it; a drape hangs over plate
  * (`_plated`) or over a skirt to the ankles (`_skirted`), which also hides greaves; hair is hung clear of plate and
  * over a cloak, and neither it nor its beard and brows is drawn under a helm or a hood. Weapons put away are worn on
- * the body. Given a move, a weapon or shield the forge does not draw in it is worn for it, as the forge's game plays a
- * move with what is held or worn.
+ * the body, unless the outfit is bare of them. Given a move, a weapon or shield the forge does not draw in it is worn
+ * for it, as the forge's game plays a move with what is held or worn.
  */
 export function outfitLayers(
   outfit: Outfit,
@@ -123,7 +125,7 @@ export function outfitLayers(
   }
   const holds = (hand: string) => outfit.drawn && (anim === undefined || !!drawn[hand]?.includes(anim));
   for (const hand of [outfit.right, outfit.left])
-    if (hand) for (const layer of wornWeapon(hand, holds(hand))) add(layer);
+    if (hand && !outfit.bare) for (const layer of wornWeapon(hand, holds(hand))) add(layer);
   for (const hand of [outfit.right, outfit.left]) if (hand && holds(hand)) add(hand);
   const covered = gear.some((layer) => /^(face|helm|hood)(_|$)/.test(layer) || /_hooded(_|$)/.test(layer));
   const cloaked = gear.some((layer) => /(^|_)cloak(_|$)/.test(layer));

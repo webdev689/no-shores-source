@@ -551,6 +551,17 @@ export function screenMuzzle(orbit: Orbit, aspect: number, design: readonly [num
   return add(origin, direction, MUZZLE_OUT);
 }
 
+/** The first person's two hands under an Anima in the world, as `screenMuzzle` carries a muzzle out (left, then
+ *  right); each null while not shown, none while neither is. */
+export function screenFists(
+  orbit: Orbit,
+  aspect: number,
+  fists: readonly [readonly [number, number] | null, readonly [number, number] | null] | null,
+): readonly [Point | null, Point | null] | null {
+  const out = (fist: readonly [number, number] | null) => fist && screenMuzzle(orbit, aspect, fist);
+  return fists && [out(fists[0]), out(fists[1])];
+}
+
 /** The arrows and bolts in flight the scene draws from the room's word: everyone's but the player's own, whose own
  *  ticks fly theirs; a ball's line is a tracer's, not an arrow. */
 export function othersArrows(

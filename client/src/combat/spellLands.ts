@@ -14,6 +14,9 @@ const MOST = 120;
 const NEAR_EYE_M = 1.2;
 const PICTURES = new Set<LandKind>(['impact', 'pop', 'nova', 'flame', 'smoke']);
 
+/** How wide an Anima's shaft from the sky stands through each three of its frames, a share of its own. */
+const PILLAR_THINS = [1, 0.6, 0.35, 0.18] as const;
+
 /** Each kind of mark and how long it lives (seconds). */
 export const LAND = {
   impact: 3 * FRAME_S,
@@ -25,7 +28,7 @@ export const LAND = {
   pop: 4 * FRAME_S,
   smoke: 1,
   zap: 8 * FRAME_S,
-  pillar: 5 * FRAME_S,
+  pillar: 12 * FRAME_S,
   ring: 6 * FRAME_S,
 } as const;
 export type LandKind = keyof typeof LAND;
@@ -155,8 +158,8 @@ function drawLand(frame: Frame, land: Land, age: number): void {
     }
     case 'pillar': {
       if (!land.to) break;
-      // A shaft of the element from on high, full at first and thinning in two steps.
-      const thin = lived < 2 ? 1 : lived < 4 ? 0.6 : 0.3;
+      // A shaft of the element from on high, full at first and thinning in held steps over its twelve frames.
+      const thin = PILLAR_THINS[Math.floor(lived / 3)] ?? 0;
       const points = look === 2 ? jagged(at, land.to, 10, 0.35, seed + Math.floor(lived / 2)) : [at, land.to];
       boltLine(out, eye, points, look, { core: 0.14 * size * thin, glow: 0.4 * size * thin });
       break;

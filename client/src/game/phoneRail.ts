@@ -69,10 +69,12 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
   const kept: Node[] = [];
   for (const [name, piece] of shown.slice(from)) {
     const sized = typeof piece.width === 'number' ? { width: Math.min(piece.width, rail.width) } : {};
-    // Each laid in the column, not floating alone.
+    // Each laid in the column, not floating alone, and taking no finger but where it is pressed (the tracker, folded
+    // and opened at a tap).
     const inner: Node = { ...piece, ...sized, maxWidth: rail.width };
     delete (inner as { float?: unknown }).float;
-    kept.push({ id: `hud:rail-${name}`, alignX: rail.left ? 'start' : 'end', through: true, children: [inner] });
+    const through = !inner.press;
+    kept.push({ id: `hud:rail-${name}`, alignX: rail.left ? 'start' : 'end', through, children: [inner] });
   }
   if (kept.length === 0) return null;
   // A last piece cut at the rail's foot is cut under its last whole line of words, as it was laid last frame.
@@ -87,7 +89,6 @@ export function railNode(ui: Interface, pieces: readonly (readonly [string, Chil
     clip: true,
     // Room for the tracker's frame, which stands a little past its box.
     padding: 3,
-    through: true,
     float: rail.left
       ? { to: 'screen', x: rail.right - 3, y: top - 3 }
       : { to: 'screen', at: [1, 0], anchor: [1, 0], x: 3 - rail.right, y: top - 3 },

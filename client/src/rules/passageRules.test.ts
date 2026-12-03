@@ -98,3 +98,9 @@ test('what does not read is refused, saying why', () => {
   assert.equal(readPassagePlan(''), null);
   assert.equal(readPassageHeights(new Uint8Array()), null);
 });
+
+test('the door starts from an instance a page made asynchronously, as from the compiled module', async () => {
+  // A page's main thread refuses the room module's `new WebAssembly.Instance`: over 8 MiB.
+  const made = await WebAssembly.instantiate(new WebAssembly.Module(readFileSync(built)), {});
+  assert.deepEqual(startPassageDoor(made).web('continent-1', WEEK), door.web('continent-1', WEEK));
+});

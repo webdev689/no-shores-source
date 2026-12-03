@@ -33,9 +33,12 @@ function frameAt(lights: HealLights, clock: number, id: number, eye: Point, stil
     clock,
     sparks: new Sparks(),
     random: Math.random,
-    players: [{ id, feet: FEET, aim: 0, statuses: undefined }],
+    players: [{ id, feet: FEET, aim: 0, facing: 0, statuses: undefined, lift: 0 }],
     foes: [],
     own: OWN,
+    firstPerson: false,
+    cracks: new Map(),
+    crackAims: new Map(),
   };
   const jobs: { far: number; run: () => void }[] = [];
   lights.frame(frame, jobs, still);

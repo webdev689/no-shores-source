@@ -242,7 +242,7 @@ fn hits_of(
 }
 
 /// A fighter's number from a float, 0 for anything that is not one.
-fn whole(number: f64) -> u32 {
+pub(crate) fn whole(number: f64) -> u32 {
     if number.is_finite() && (0.0..=f64::from(u32::MAX)).contains(&number) { number as u32 } else { 0 }
 }
 

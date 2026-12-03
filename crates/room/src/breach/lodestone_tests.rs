@@ -96,3 +96,65 @@ fn the_lodestone_is_never_taken_up_through_a_post_nor_from_a_storey_up() {
     stand_at(&mut room, players[0], beside);
     assert!(room.take_lodestone(players[0]), "in the open, beside it");
 }
+
+/// The player wears `art`, every ability earned, its Anima full.
+fn armed(room: &mut Room, player: PlayerId, art: u8) {
+    let found = room.players.get_mut(&player).expect("in");
+    let arts = &mut found.character.arts;
+    let earned = arts.earned.get_or_insert_with(Vec::new);
+    earned.resize(earned.len().max(usize::from(art)), 0);
+    earned[usize::from(art) - 1] = gear::arts::ALL_EARNED;
+    arts.worn = art;
+    found.casting.anima = 1.0;
+}
+
+/// Asks for a cast and runs the room to its release.
+fn cast(room: &mut Room, player: PlayerId, spell: u8) {
+    room.ask_cast(player, Some(crate::Cast { spell, aim: None }));
+    ticks(room, 19);
+}
+
+fn out(room: &Room, player: PlayerId, spell: u8) -> bool {
+    room.spells_seen().any(|seen| seen.caster == player && seen.kind == spell)
+}
+
+#[test]
+fn taking_up_the_stone_lets_tempest_or_the_lashes_go_never_the_sunwell_and_neither_is_released_to_its_bearer() {
+    // One run (opening one is the cost): each player in turn takes up the stone with their Anima out, and sets it down.
+    let (mut room, players) = run(Tier::Normal, 3);
+    let mut breach_box = room.breach.take().expect("run");
+    room.set_on_plinth(&mut breach_box, "choir", false);
+    room.breach = Some(breach_box);
+    let plinth = at(&room, "choir", "plinth");
+    let held = [(1, 1, Some(combat::Status::Tempest)), (3, 7, Some(combat::Status::Lashes)), (2, 4, None)];
+    for (player, (art, spell, status)) in players.into_iter().zip(held) {
+        stand_at(&mut room, player, plinth);
+        armed(&mut room, player, art);
+        cast(&mut room, player, spell);
+        assert!(out(&room, player, spell), "spell {spell} out");
+        assert!(room.take_lodestone(player));
+        room.tick();
+        let Some(status) = status else {
+            assert!(out(&room, player, spell), "the Sunwell leaves the hands free");
+            continue;
+        };
+        assert!(!out(&room, player, spell), "spell {spell} let go as the stone is taken up");
+        assert!(!room.players[&player].fighter.statuses.has(status), "{status:?} with it");
+        // Hold True rises at once (the first time: then it rests, as the stone's own rest).
+        if spell == 1 {
+            guard(&mut room, player);
+            room.tick();
+            assert!(breach(&room).lodestone.held_from.is_some(), "Hold True rises at once");
+            room.players.get_mut(&player).expect("in").fighter.action = combat::Action::Idle;
+        }
+        // A cast asked for before the stone was taken up is let go at its release, costing nothing.
+        assert!(room.drop_lodestone(player));
+        room.players.get_mut(&player).expect("in").casting.anima = 1.0;
+        room.ask_cast(player, Some(crate::Cast { spell, aim: None }));
+        assert!(room.take_lodestone(player));
+        ticks(&mut room, 19);
+        assert!(!out(&room, player, spell), "spell {spell} not released to the bearer");
+        assert_eq!(room.players[&player].casting.anima, 1.0);
+        assert!(room.drop_lodestone(player));
+    }
+}
