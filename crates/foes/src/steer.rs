@@ -4,7 +4,7 @@
 //! and dropping where they cross a block with the controls a player would use.
 
 use crate::brain::Brain;
-use crate::senses::Here;
+use crate::senses::{Here, on_another_storey};
 use crate::tuning::{CLEAR, SPACING, SPACING_PACE, SQUARE, TURN, WALK_FACE};
 use combat::sight::{apart, bearing, off, turned, wrap};
 use combat::{CombatInput, Intent};
@@ -73,19 +73,24 @@ pub fn way_to(here: &Here<'_, '_>, spot: [f64; 3]) -> Option<f64> {
     Some(bearing([from[0], from[1]], [point[0], point[1]]))
 }
 
-/// Whether an ally of its side already stands nearer a place than it does, within SPACING of it: walking on for the
-/// place would only press into that ally, so foes making for one place stand behind the first there.
+/// Whether an ally of its side already stands nearer a place than it does, within SPACING of it on its own storey:
+/// walking on for the place would only press into that ally, so foes making for one place stand behind the first
+/// there. One on a dungeon's other floor, straight over or under it, is in no one's way.
 #[must_use]
 pub fn taken(here: &Here<'_, '_>, place: [f64; 3]) -> bool {
     let (at, to) = (here.at(), [place[0], place[1]]);
     let mine = apart(at, to);
     here.world.fighters.iter().any(|(id, other)| {
         let there = [other.body.x, other.body.y];
-        here.ally(*id, other) && apart(there, at) < SPACING && apart(there, to) < mine
+        here.ally(*id, other)
+            && apart(there, at) < SPACING
+            && apart(there, to) < mine
+            && !on_another_storey(here, other)
     })
 }
 
-/// Its move, as shares of a walk east and south, steered clear of the foes of its side standing too near: inside
+/// Its move, as shares of a walk east and south, steered clear of the foes of its side standing too near on its own
+/// storey: inside
 /// SPACING each pushes it away, harder the nearer, and the part of its move that walks into one turns aside round it,
 /// all of it within CLEAR, so a foe pressing on toward its target slips past an ally rather than through it. It turns
 /// the way its move already leans, and dead on the side its number picks, the same on every machine. Each ally turns
@@ -98,7 +103,7 @@ fn spaced(here: &Here<'_, '_>, wish: [f64; 2]) -> [f64; 2] {
             continue;
         }
         let distance = apart(at, [other.body.x, other.body.y]);
-        if distance >= SPACING {
+        if distance >= SPACING || on_another_storey(here, other) {
             continue;
         }
         // Two on one spot part along a bearing their ids pick, the same on every machine.
@@ -290,3 +295,7 @@ fn climbs_ahead(here: &Here<'_, '_>, heading: f64, share: [f64; 2], run: bool) -
     let held = walls.iter().flatten().find_map(|wall| held_by(&wall.block));
     held.filter(|_| onward && body.mode == Mode::Ground)
 }
+
+#[cfg(test)]
+#[path = "steer_tests.rs"]
+mod steer_tests;

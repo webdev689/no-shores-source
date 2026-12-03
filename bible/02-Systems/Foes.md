@@ -120,8 +120,9 @@ strikes ([[Public Events]]).
   the target stands within 14 m of it; then it **searches**: walks to within 1.4 m
   of the place, sweeps its gaze at 2.2 radians a second out and back for 2.6 s, then lets go, and its level bleeds back
   to idle. Suspicious, hunting or searching, it stops short of the place behind an ally that already stands nearer it,
-  within 1.2 m. The foe's soft lock holds its target, but while it answers a blow, the striker. A player just stood
-  again is left be for 3 s, unless they strike first, and their feet make no noise.
+  within 1.2 m, on its own storey: one straight over or under it on a dungeon's other floor is in no one's way. The
+  foe's soft lock holds its target, but while it answers a blow, the striker. A player just stood again is left be for
+  3 s, unless they strike first, and their feet make no noise.
 - **The veil.** A Veiled fighter ([[Combat]], "Statuses") is not one a foe sees, takes as a target, answers or aims at:
   a foe fighting one lets it go at once and swings or winds up at it no more, though a wind-up already under way still
   lands. Its noises still stir a foe. Its own blow ends the veil, and the foe it strikes takes it as its target.
@@ -146,13 +147,13 @@ strikes ([[Public Events]]).
   a walk it would never close on: it closes in by as far as the target walks on while its blow comes round, but no
   nearer than their bodies touch, and there keeps the target's pace; it follows it through its swing at a swing's pace,
   so the blow lands. Foes without a turn keep their places on the ring. It finds its way by the room's routes, and stops
-  by its distance to the target, never to a route's corner. Foes of one side steer apart inside 1.2 m of each other,
-  pushed at up to 0.7 of a walk, and the part of a foe's move that walks into an ally turns aside round it, all of it
-  within 0.8 m, so a foe going in slips past an ally rather than through it. Each ally turns the move as asked, not as
-  another already turned it, so a foe between two is held back rather than tossed from one to the other. A step the
-  [[Movement]] rules would cut short (they slide a body along a wall an axis at a time, so one square into a wall,
-  grazing a corner beside its way, a dungeon's rock or solid or a Breach's block, or pushed into one by an ally at the
-  same narrow gap makes under nearly half of it: 0.45) lets the allies' push go, unless the foe is still turning to
+  by its distance to the target, never to a route's corner. Foes of one side on one storey steer apart inside 1.2 m of
+  each other, pushed at up to 0.7 of a walk, and the part of a foe's move that walks into an ally turns aside round it,
+  all of it within 0.8 m, so a foe going in slips past an ally rather than through it. Each ally turns the move as
+  asked, not as another already turned it, so a foe between two is held back rather than tossed from one to the other. A
+  step the [[Movement]] rules would cut short (they slide a body along a wall an axis at a time, so one square into a
+  wall, grazing a corner beside its way, a dungeon's rock or solid or a Breach's block, or pushed into one by an ally at
+  the same narrow gap makes under nearly half of it: 0.45) lets the allies' push go, unless the foe is still turning to
   face its way: it steps its own way, or that way bent by the least of up to a quarter turn, by fifteen degrees, that
   makes 0.45 of its step or more and walks off no edge. Of two turns alike it takes the side where half a metre's slide
   frees its own way; bent in the last half second, it bends that side first while that side has any way, so along a
