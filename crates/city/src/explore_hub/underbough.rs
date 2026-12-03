@@ -8,7 +8,7 @@
 
 use super::gate::{GATE_X, GATE_Y};
 use super::houses::{House, house, share_of};
-use super::{ExploreHub, moved, polar, ring_bounds, west_of, with_arm, yards};
+use super::{ExploreHub, moved, polar, ring_bounds, spliced, west_of, with_arm, yards};
 use crate::hub::plants::{Growth, Plant, plants};
 use crate::hub::{Laid, stand_at};
 use crate::landmarks::turn_toward;
@@ -40,10 +40,12 @@ pub(crate) const FLOORS: [[f64; 5]; 14] = [
     [150.0, -16.0, 150.0, 40.0, 4.0],
 ];
 /// The ride out through the Pathway Gate, due east through the forest: its floor, at the land's own height (no pad),
-/// running on past the section's end so the eye never sees it stop; and how far east of the oak the town's section
-/// reaches along it, and how far either side of its middle.
+/// running on past the section's end so the eye never sees it stop; how far east of the oak the town's section reaches
+/// along it, and how far either side of its middle; and, nearer, how far east it holds only the ride, and how far
+/// either side, so no body walks up the dell's banks where they fall away beside the ride and in over their tops.
 pub(crate) const RIDE: [f64; 5] = [GATE_X, GATE_Y, 2450.0, GATE_Y, 7.0];
 pub(crate) const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
+pub(crate) const RIDE_NARROW_M: [f64; 2] = [400.0, 10.0];
 /// How far past the Pathway Gate's line the dell's banks stand before they fall away to the forest, metres, and the
 /// wing (`[x1, y1, x2, y2, half]`) carrying them on round the Breach's hollow, which reaches past that line.
 const BANKS_PAST_GATE_M: f64 = 10.0;
@@ -115,9 +117,9 @@ const COTTAGES: [[f64; 4]; 5] = [
     [21.0, 66.5, 9.0, 7.0],
 ];
 /// Trees over the lanes' edges and round the greens, where they stand clear of every way: West Lane's west end, the
-/// arrival green, the stable yard, Pathway Lane to the gate and the path beyond it, and Gate Lane past its houses:
-/// each where it stands and how much it is grown over the world's own tree.
-const TREES: [[f64; 3]; 40] = [
+/// arrival green, the stable yard, Pathway Lane to the gate, and Gate Lane past its houses: each where it stands and
+/// how much it is grown over the world's own tree.
+pub(crate) const TREES: [[f64; 3]; 31] = [
     [-124.0, -7.5, 1.3],
     [-129.0, 7.8, 1.5],
     [-136.0, -8.2, 1.4],
@@ -134,7 +136,6 @@ const TREES: [[f64; 3]; 40] = [
     [-165.0, 32.0, 1.3],
     [-135.5, 31.0, 1.2],
     [-164.0, 56.0, 1.5],
-    [-136.0, 57.0, 1.4],
     [98.0, 3.0, 1.4],
     [104.0, 18.0, 1.6],
     [112.0, 4.0, 1.3],
@@ -142,14 +143,6 @@ const TREES: [[f64; 3]; 40] = [
     [128.0, 4.6, 1.4],
     [136.0, 18.8, 1.3],
     [141.0, 5.0, 1.5],
-    [162.0, 7.5, 1.6],
-    [170.0, 19.5, 1.4],
-    [182.0, 10.0, 1.7],
-    [190.0, 21.5, 1.5],
-    [204.0, 13.0, 1.6],
-    [214.0, 24.5, 1.4],
-    [226.0, 16.5, 1.7],
-    [230.0, 27.0, 1.3],
     [61.5, -67.4, 1.3],
     [76.5, -60.1, 1.5],
     [72.9, -77.1, 1.4],
@@ -211,12 +204,29 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
     };
     let (mut floors, mut rides) = (FLOORS.to_vec(), vec![RIDE]);
     moved(&mut social, (&mut floors, &mut rides), (&mut ways, &mut verges), origin);
-    let [reach, half] = RIDE_SECTION_M;
-    let section = with_arm(ring, origin[1] + GATE_Y, half, origin[0] + reach);
-    let claim = west_of(ring, origin[0] + GATE_X + BANKS_PAST_GATE_M);
+    let ([reach, half], [narrow_to, narrow], cut) = (RIDE_SECTION_M, RIDE_NARROW_M, GATE_X + BANKS_PAST_GATE_M);
+    let claim = west_of(ring, origin[0] + cut);
     let [x1, y1, x2, y2, wide] = HOLLOW_WING;
     let wings = vec![[x1 + origin[0], y1 + origin[1], x2 + origin[0], y2 + origin[1], wide]];
-    ExploreHub { social, floors, rides, section, claim, wings, ways, verges }
+    // Past the cut, the hollow's yard to its wing's end, then the ride's arm.
+    let past = [
+        [cut, y1 - wide],
+        [x2, y1 - wide],
+        [x2, y1 + wide],
+        [cut, y1 + wide],
+        [cut, GATE_Y - narrow],
+        [narrow_to, GATE_Y - narrow],
+        [narrow_to, GATE_Y - half],
+        [reach, GATE_Y - half],
+        [reach, GATE_Y + half],
+        [narrow_to, GATE_Y + half],
+        [narrow_to, GATE_Y + narrow],
+        [cut, GATE_Y + narrow],
+    ]
+    .map(|[x, y]| [x + origin[0], y + origin[1]]);
+    let section = spliced(&claim, &past);
+    let wooded = with_arm(ring, origin[1] + GATE_Y, half, origin[0] + RIDE[2]);
+    ExploreHub { social, floors, rides, claim, wings, section, wooded, ways, verges }
 }
 
 /// Every house of the town: West Lane's and the other lanes', those round the square, the Hall, the Bough, the Post
@@ -237,7 +247,8 @@ pub(crate) fn houses() -> Vec<House> {
     let hall = House::varied([0.0, -44.0], [0.0, 1.0], 18.0, 12.0);
     houses.push(House { storeys: 2, gable_front: true, door: 0.0, stone_ground: true, thatched: false, ..hall });
     let inn = House::varied(polar(45.0, 45.0), polar(1.0, 225.0), 16.0, 11.0);
-    houses.push(House { storeys: 2, gable_front: false, door: 0.0, thatched: false, flower_boxes: true, ..inn });
+    let stack = Some(4.3);
+    houses.push(House { storeys: 2, gable_front: false, door: 0.0, thatched: false, flower_boxes: true, stack, ..inn });
     let post = House::varied([0.0, 41.0], [0.0, -1.0], 13.0, 9.0);
     houses.push(House { storeys: 2, gable_front: false, door: 3.0, thatched: false, ..post });
     houses.push(House::varied([-19.5, 42.0], [1.0, 0.0], 9.0, 8.0));
@@ -283,7 +294,7 @@ pub(crate) fn round(at: [f64; 2], level: f64, radius: f64, high: f64, material: 
 
 /// The flagstone walks, each its turns and its width: West Lane, Gate Lane, Pathway Lane to the gate, the alley to the
 /// Well Green, and the Hall's walk.
-const WALKS: [(&[[f64; 2]], f64); 5] = [
+pub(crate) const WALKS: [(&[[f64; 2]], f64); 5] = [
     (&[[-29.6, 0.0], [-160.0, 0.0]], 7.0),
     (&[[20.9, -20.9], [40.0, -40.0], [122.0, -107.3], [150.0, -114.5]], 5.0),
     (&[[29.6, 0.0], [92.0, 10.0], [GATE_X + 3.0, GATE_Y]], 5.0),

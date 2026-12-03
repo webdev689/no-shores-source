@@ -8,9 +8,11 @@ code:
   - crates/layout/src/forest.rs#woods
   - crates/layout/src/settle.rs#settle
   - crates/city/src/explore_hub/mod.rs#lay
+  - crates/city/src/explore_hub/mod.rs#spliced
   - crates/city/src/explore_hub/mod.rs#with_arm
   - crates/city/src/explore_hub/gate.rs#gate
   - crates/city/src/explore_hub/underbough.rs#RIDE_SECTION_M
+  - crates/city/src/explore_hub/underbough.rs#RIDE_NARROW_M
   - crates/city/src/explore_hub/underbough.rs#BREACH_AT
   - crates/bake/src/sites.rs#counters_of
   - client/src/layout/layouts.ts#laidNodes
@@ -50,7 +52,7 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   yards are painted on the ground, their edges soft and wandering, as a patrol area's paths are.
 - **The Breach's hollow.** The Sunken Gate (`breach-gate`, [[Modules]]) stands at Gate Lane's foot 150 m east and 150 m
   north of the oak, unturned, entered from the south: its yard on floors laid in bands that hug it, so the banks
-  rise close round its ledges and its cliff, with the sealed doorway, stands into the bank behind it. Gate Lane's
+  rise within 13 m of its sides, and its cliff, with the sealed doorway, stands into the bank behind it. Gate Lane's
   flagstones run on to its way in, and townsfolk walk out to look at it as they do at the Pathway Gate.
 - **The Pathway Gate and the ride.** Where Pathway Lane leaves the town, 150 m east of the oak, a stone gatehouse
   stands across it: a round arch 8 m wide and 9 m tall, its opening 6.4 m, between two towers 12 m tall, battlements
@@ -58,18 +60,21 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   tower's faces; its two timber doors, strapped with iron, stand swung open into the town, and a stone wall 6 m tall
   runs from the towers up either bank. Nothing there is pressed: a body walks under the arch and out along the ride, a
   straight path of earth 4 m wide cut due east through the forest on a floor 14 m wide at the land's own height,
-  running 2.3 km from the gate so its end never shows. The town's section runs out along it 80 m wide, to 2,150 m east
-  of the oak (`RIDE_SECTION_M`): the city crate splices that arm into the drawn ring on the ride's line (`with_arm`),
-  so the town still stands round the middle of the drawn ring, and a node's middle and its sheet on the held map are
-  its town's (`laidNodes`, `landSheetOf`).
+  running 2.3 km from the gate so its end never shows. The town's section runs out along it to 2,150 m east of the oak
+  (`RIDE_SECTION_M`), 20 m wide for the first 400 m, where the dell's banks fall away beside it, and 80 m wide on
+  through level forest (`RIDE_NARROW_M`). The town still stands round the middle of the drawn ring, and a node's middle
+  and its sheet on the held map are its town's (`laidNodes`, `landSheetOf`).
 - **Its layout.** The settle lays each hub after every other node, and its claim comes after theirs among the claims
   each layout keeps clear of, so the others are laid as they are without it (`explore_hub::laid`, [[Layouts]], "Laid on
-  the land"). Its section is its claim whole, with the ride's arm where a town has a ride, and its spawns are as drawn.
+  the land"). Its section is its claim whole where no town stands, and its spawns are as drawn.
   Where a town stands in it, its sculpt claims the drawn ring cut back 10 m past the Pathway Gate's line, a wing
   carrying it on round the Breach's hollow, and leaves the town's floors at the land's level, the banks round them
   rising about 18 m (the massif's roll takes them between 13 and 21 m): Underbough's floors keep their level a little
   past their capsules, their edges wandering out by up to a third, and the banks then climb in ledges of about 4 m to a
-  rolling top 14 to 17 m over the dell, closing it all round, the carving fading to the land 140 m past the claim. Flat
+  rolling top 14 to 17 m over the dell, closing it all round, the carving fading to the land 140 m past the claim. Its
+  section is that claim, with the hollow's yard past the cut, to the wing's end, and the ride's arm spliced in along
+  the cut (`spliced`): the banks' tops past the cut, which fall away to the forest, lie outside it, so no body on foot
+  walks up them from the ride and in over the dell's rim before straying kills it. Flat
   pads at the town's level cover its floors, gathered from a 2 m grid into about 110 rectangles, so every solid stands
   where it was laid: the town's solids are the layout's, in their order, their boxes the layout's boxes, its earth paths
   and yards the layout's ways, lanes painted as a village's are (`paintOfLayouts`), and it lays no paths of its own. The
@@ -78,23 +83,25 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   only) is the layout's `hub`, written only where a town stands. A hub with no town is walked along one lane, a track,
   from its first spawn to the middle of its claim, and carves nothing.
 - **Its woods.** A town stands shrouded in forest (`forest::woods`), of the trees its climate grows tall in its groves,
-  in the shares its cast grows them (on Saltmere six oaks to four pines): one about every 7 m over the claim, in nine
-  squares of ten, thinning to none 120 m past its edge; each at least 2.5 m off every floor as laid (on the level
+  in the shares its cast grows them (on Saltmere six oaks to four pines): one about every 7 m over the drawn ring and
+  40 m either side of the ride to its end, past the section's (the town's `wooded`), in nine squares of ten, thinning to
+  none 120 m past their edge; each at least 2.5 m off every floor as laid (on the level
   ground where a floor's edge wanders out too), on dry ground, up the banks' rocky risers as on their ledges and tops so
   their crowns close over the faces, its crown clear of all the town stands. Along each lane, about
   every 24 m on either side, a great one grown 1.7 times over stands at the foot of the bank, its crown reaching out
   over the lane, and down the ride to its end. The ride leaves the dell through a cut in its bank, its sides 12 to
   16 m high for 50 m past the gate and falling away over the next 100 m, and from 200 m past the gate it runs through
   level forest, the land either side lying within a metre of it and the land under it falling 0.45 m in its 2 km.
-  Underbough's are some 7,150 oaks, 4,470 pines and 176 great oaks, 152 of them down the ride.
+  Underbough's are some 7,700 oaks, 4,850 pines and 200 great oaks, 190 of them down the ride.
 - **Its room.** The bake writes its node file as any drawn node's ([[Server]], "The bake"), and a town's counters from
   its keepers' stations as a city's social space's are (`counters_of`): every keeper's but the chandler's. As a social
   space its room stands no garrison and serves those counters, Underbough's Mage, vault and mail, and a fall there
   kills as it does in a city's. The bake seats the Breach's gate where its layout stands the module, and its room
   stands the gate there (`breach_of`, `stand_gate`). From each spawn a body walks the town's ways to each of the three
   counters and up Gate Lane to the gate's arrival, and one running east down Pathway Lane goes under the arch and down
-  the ride to its end without leaving the section (`underbough_walked.rs`). Past the section's end or off the ride's
-  arm a body is warned back, and dies if it stays out, as past any section's edge ([[Reach]]).
+  the ride to its end without leaving the section, and none running off the ride gets up the dell's banks before
+  straying kills it (`underbough_walked.rs`). Past the section's end or off the ride's arm a body is warned back, and
+  dies if it stays out, as past any section's edge ([[Reach]]).
 - **On the page.** The page's node takes the town's keepers, ways, posts and plaza as a city's social space's does
   (`laidNodes`), so its townsfolk walk and its keepers answer at their counters. Its solids are drawn as a city's
   social space's, its walks' flagstones in their grain; its woods are planted among the land's nature, the great ones
@@ -110,9 +117,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   layout stands the `breach-gate` module, and no other node's room does (`stand_gate`). The finder launches the Breach
   from it (`BREACH_ZONES`), its runs are named for it (`node-underbough--breach-<tier>--run-<8>`), and a test of the
   Breach copies it. A player launched for a run arrives at the gate from anywhere; one leaving the run comes back to
-  the gate, wherever the ship lies; one who logs out in the run, which keeps no place, logs back in where they last
-  stood in the town, out of the gate's company. Back at sea from the town, the ship lies where it lay: only a patrol
-  zone left finds it off the zone's own region (`regionLeft.ts`, [[Game]], "At sea").
+  the gate, wherever the ship lies; one who logs out in the run, or anywhere else that keeps no place, logs back in
+  where they last stood in the town, out of the gate's company. Back at sea from the town, the ship lies where it lay:
+  only a patrol zone left finds it off the zone's own region (`regionLeft.ts`, [[Game]], "At sea").
 - **Not a city.** What reads a social space as a city's asks `isExploreHub` first: a town's mark stands over its own
   ground, its sheet on the held map is its own land and never the city's plan, no city's pier sloops lie off it, its
   arrival does not look down over a parapet, the port's tile stays the city's, and the stranger neither meets a
@@ -124,6 +131,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   section's end a body is warned back.
 - A body climbs the gatehouse's towers and wall as any wall on the land; they stand inside the section, so a body on
   them is not warned back.
+- A rider galloping on the horse's boost can leave the ride's arm, climb the dell's banks where they fall away beside
+  it and come in over their tops before its warning runs out: a body may stand 10 s outside its section, and a
+  boosted horse covers about 140 m in that time, more than the climb. On foot no body can.
 - The Saltgrass Downs still stands until its removal, its brief's Sunken Gate area and `breach-gate` module scenery
   alone, since only Underbough's room stands the gate.
 - Every hub sounds as Underbough's woods do, whatever its climate, and its banner names it a social space, as

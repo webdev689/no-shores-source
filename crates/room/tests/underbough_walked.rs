@@ -15,9 +15,13 @@ const THERE_M: f64 = 1.2;
 /// The Pathway Gate's line east of the oak, and Pathway Lane's middle there south of it (`city::explore_hub::gate`).
 const GATE_X: f64 = 150.0;
 const GATE_Y: f64 = 12.0;
-/// How far east of the oak the section's arm holds the ride, and how far either side of its middle
-/// (`city::explore_hub::underbough::RIDE_SECTION_M`).
+/// Where the Breach's gate stands, east and south of the oak (`city::explore_hub::underbough::BREACH_AT`).
+const BREACH_AT: [f64; 2] = [150.0, -150.0];
+/// How far east of the oak the section's arm holds the ride, and how far either side of its middle; and, nearer, how
+/// far it holds only the ride, and how far either side (`city::explore_hub::underbough::RIDE_SECTION_M`,
+/// `RIDE_NARROW_M`).
 const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
+const RIDE_NARROW_M: [f64; 2] = [400.0, 10.0];
 
 struct Town {
     layout: layout::Layout,
@@ -197,13 +201,64 @@ fn the_ride_lies_in_underboughs_section_to_its_end_and_past_its_end_or_off_its_s
     for east in [GATE_X + 5.0, 500.0, 1200.0, reach_m - 10.0] {
         assert!(reach::inside(ring, oak[0] + east, lane), "the ride {east} m east of the oak is in the section");
     }
-    // Past the drawn ring, the forest either side of the ride's arm and the ride past its end are outside it.
-    for east in [500.0, 1200.0] {
-        for across in [-(half + 5.0), half + 5.0] {
+    // The forest either side of the ride's arm, narrow where the dell's banks fall away beside it, and the ride past
+    // its end are outside it.
+    let [narrow_to, narrow] = RIDE_NARROW_M;
+    for (east, wide) in [(GATE_X + 20.0, narrow), (narrow_to - 10.0, narrow), (500.0, half), (1200.0, half)] {
+        for across in [-(wide + 5.0), wide + 5.0] {
             assert!(!reach::inside(ring, oak[0] + east, lane + across), "{east} m east, {across} m off: outside");
         }
     }
     assert!(!reach::inside(ring, oak[0] + reach_m + 10.0, lane), "past the ride's end is outside the section");
+}
+
+#[test]
+fn from_the_ride_no_body_on_foot_gets_up_the_dells_banks_before_straying_outside_the_section_kills_it() {
+    let town = town();
+    let (oak, level) = (town.oak(), town.hub().level);
+    let section = reach::Section { ring: town.node.ring.clone(), spawns: Vec::new(), falls_kill: true };
+    let at = |[x, y]: [f64; 2]| [oak[0] + x, oak[1] + y];
+    // Off the ride at a run where its flanks lie low, then up them, straight or squarely, to the dell's banks by the
+    // gate and on in, or to the banks round the Breach's hollow and down into it: back inside with its feet over the
+    // town's level, it got up them. A rider galloping on its boost does, before its warning runs out.
+    let mut aims: Vec<([f64; 2], [f64; 2])> =
+        vec![([200.0, -100.0], [175.0, -150.0]), ([215.0, -120.0], [175.0, -150.0])];
+    for across in [-70.0, -55.0, -45.0, -40.0, 40.0, 45.0, 55.0, 70.0] {
+        aims.push(([GATE_X + 10.0, GATE_Y + across], [100.0, GATE_Y + across]));
+    }
+    for leaves in (0..14).map(|step| 170.0 + 20.0 * f64::from(step)) {
+        for out in [-40.0, -30.0, -20.0, -12.0, 12.0, 20.0, 30.0, 40.0] {
+            for &(aim, on) in &aims {
+                let off = [leaves, GATE_Y + out];
+                for path in [vec![off, aim, on], vec![off, [leaves, aim[1]], aim, on]] {
+                    let mut body = standing_on(&town.floor, &town.blocks, oak[0] + leaves, oak[1] + GATE_Y);
+                    let (mut standing, mut stood, mut next) = (reach::Standing::Inside, body.z, 0);
+                    for _ in 0..(90.0 / TICK_SECONDS) as u32 {
+                        let Some(&target) = path.get(next) else { break };
+                        let [east, south] = [at(target)[0] - body.x, at(target)[1] - body.y];
+                        if libm::hypot(east, south) < THERE_M {
+                            next += 1;
+                            continue;
+                        }
+                        let controls =
+                            Controls { forward: 1.0, yaw: libm::atan2(east, -south), run: true, ..Controls::default() };
+                        body = step_body(&body, &controls, &town.blocks, &town.floor, TICK_SECONDS);
+                        let place = reach::Place { x: body.x, y: body.y, z: body.z, aloft: body.mode == Mode::Air };
+                        (standing, stood) = (standing.tick(&section, place, stood), reach::stood(stood, place));
+                        if matches!(standing, reach::Standing::Dead { .. }) {
+                            break;
+                        }
+                        let (x, y, up) = (body.x - oak[0], body.y - oak[1], body.z - level);
+                        let got_up = standing == reach::Standing::Inside && up >= 1.5;
+                        assert!(
+                            !got_up,
+                            "off the ride {leaves} m east, a body runs {up:.1} m up into the section at {x:.1},{y:.1}"
+                        );
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[test]
@@ -261,19 +316,66 @@ fn feet(solid: &city::solids::Solid) -> Vec<[f64; 2]> {
     pads.iter().flat_map(|&[west, north, east, south, _]| corners([west, north, east, south]).map(turned)).collect()
 }
 
+/// How far past the wall's floor's end, off the lane's middle, the Pathway Gate's wall runs on into either bank, metres
+/// (`city::explore_hub::gate`): there its stones stand in the bank's first rise.
+const WALL_FLOOR_ENDS_M: f64 = 30.2;
+
 #[test]
-fn every_built_thing_stands_on_the_ground_as_it_settled_none_floating_none_sunk() {
+fn the_ground_under_every_built_thing_lies_at_the_towns_level_as_it_settled_no_dip_under_it_and_no_rise() {
     let town = town();
-    let (ground, level) = (&town.node.ground, town.hub().level);
+    let (ground, level, oak) = (&town.node.ground, town.hub().level, town.oak());
+    // The Pathway Gate's wall past its floor's ends, where its stones, sunk half a metre, stand in the bank's first
+    // rise.
+    let into_the_bank =
+        |[x, y]: [f64; 2]| (x - oak[0] - GATE_X).abs() < 1.5 && (y - oak[1] - GATE_Y).abs() > WALL_FLOOR_ENDS_M;
     for solid in &town.layout.seating.solids {
-        for [x, y] in std::iter::once([solid.at[0], solid.at[1]]).chain(feet(solid)) {
-            let off = ground.height_at(x, y) - level;
+        for point in std::iter::once([solid.at[0], solid.at[1]]).chain(feet(solid)) {
+            let off = ground.height_at(point[0], point[1]) - level;
+            let fits = if into_the_bank(point) { off > -0.25 } else { off.abs() < 1e-3 };
+            let [x, y] = point;
+            assert!(fits, "a {:?} {:?} stands {off:.3} m off the ground at {x:.1},{y:.1}", solid.material, solid.shape);
+        }
+    }
+}
+
+#[test]
+fn the_pathway_gates_wall_runs_into_either_bank_so_no_body_walks_round_its_ends() {
+    let town = town();
+    let o = town.oak();
+    let at = |x: f64, y: f64| [o[0] + x, o[1] + y];
+    for side in [-1.0, 1.0] {
+        // From the lane inside the gate, out past the wall's floor's end and back to the ride beyond it.
+        let path =
+            [at(GATE_X - 3.0, GATE_Y + side * 33.0), at(GATE_X + 7.0, GATE_Y + side * 33.0), at(GATE_X + 25.0, GATE_Y)];
+        let (body, _) = walked(town, at(GATE_X - 10.0, GATE_Y + side * 12.0), &path, 120.0);
+        let east = body.x - o[0];
+        assert!(east < GATE_X, "round the wall's {side} end, a body reaches {east:.1} m east of the oak");
+    }
+}
+
+#[test]
+fn the_sunken_gates_hollow_closes_round_it_its_banks_rising_by_its_sides_and_its_cliff_set_into_the_bank() {
+    let town = town();
+    let (oak, level, ground) = (town.oak(), town.hub().level, &town.node.ground);
+    let number = city::modules::number_of("breach-gate").expect("the gate's module");
+    let [wide, deep, _] = city::modules::all()[number as usize].size;
+    let up = |x: f64, y: f64| ground.height_at(oak[0] + BREACH_AT[0] + x, oak[1] + BREACH_AT[1] + y) - level;
+    // Its yard's floors run a few metres past its sides; the banks rise a metre within 13 m of them, all down its
+    // depth.
+    for share in [-0.4, -0.2, 0.0, 0.2, 0.4] {
+        for side in [-1.0, 1.0] {
+            let risen = (0..=130)
+                .map(|tenth| f64::from(tenth) / 10.0)
+                .find(|&past| up(side * (wide / 2.0 + past), share * deep) > 1.0);
             assert!(
-                off.abs() < 1e-3,
-                "a {:?} {:?} stands {off:.3} m off the ground at {x:.1},{y:.1}",
-                solid.material,
-                solid.shape
+                risen.is_some(),
+                "{side} of it, {share} of the way down, the bank does not rise within 13 m of its side"
             );
         }
+    }
+    // Behind it, its cliff stands into the bank, the ground there over 10 m up.
+    for share in [-0.4, 0.0, 0.4] {
+        let behind = up(share * wide, -deep / 2.0 - 2.0);
+        assert!(behind > 10.0, "behind its cliff, {share} of the way across, the ground stands only {behind:.1} m up");
     }
 }

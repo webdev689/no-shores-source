@@ -176,7 +176,7 @@ fn a_hidden_chest_tells_itself_once_to_a_character_whose_week_is_past_the_rooms(
 }
 
 #[test]
-fn a_foe_of_the_waking_felled_at_the_gate_counts_as_felled_in_the_drowned_vale_and_one_of_the_patrol_does_not() {
+fn a_foe_of_the_waking_felled_at_the_gate_counts_as_felled_in_the_drowned_vale_and_any_other_foe_does_not() {
     let (mut room, players) = gate_room(1);
     let player = players[0];
     assert!(room.breach_company(player, "run-a", Tier::Normal), "a launched company");
@@ -192,9 +192,9 @@ fn a_foe_of_the_waking_felled_at_the_gate_counts_as_felled_in_the_drowned_vale_a
         }
     }
     let waking = waking.expect("the Waking stood a foe");
-    let patrol = crate::arts::arts_tests::stand_foe(&mut room, 30.0, 30.0, 1.0);
+    let other = crate::arts::arts_tests::stand_foe(&mut room, 30.0, 30.0, 1.0);
     let host = |room: &Room| gear::triumphs::progress_of(&room.players[&player].character, "the-drowned-host");
-    for foe in [patrol, waking] {
+    for foe in [other, waking] {
         let clock = room.clock;
         room.foes.get_mut(&foe).expect("standing").struck_by.insert(player, (clock, gear::Slot::Melee));
         room.pay_kill(foe);

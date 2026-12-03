@@ -12,6 +12,7 @@ import { type Goal, SMITH_OF, openGoals } from './questBook.ts';
 import { doneAnywhere } from './lessons.ts';
 import { askedKey } from '../controls.ts';
 import { missionOfGoal, mouthOf } from '../missions.ts';
+import { isExploreHub } from '../nodes.ts';
 
 type Point = readonly [number, number];
 
@@ -142,11 +143,11 @@ function zoneOf(goal: Goal, standing: Standing, chart: Chart): NodeInfo | 'sea' 
   if (atCounter(goal)) {
     const counters = countersOf(goal);
     const socials = open.filter((node) => node.kind === 'social');
-    const keeping = socials.filter(
-      (node) => counters.length === 0 || (node.stations ?? []).some((station) => counters.includes(station.kind)),
-    );
-    // A social space whose stations are not yet known still holds its keepers.
-    return nearest(from, keeping.length > 0 ? keeping : socials, landingOf);
+    const keeping = socials.filter((node) => (node.stations ?? []).some((station) => counters.includes(station.kind)));
+    // The stranger is heard in a city's social space alone, and one whose stations are not yet known still holds its
+    // keepers; an explore hub keeps only its own.
+    const cities = socials.filter((node) => !isExploreHub(node));
+    return nearest(from, keeping.length > 0 ? keeping : cities, landingOf);
   }
   if (goal.kind === 'gather') {
     if (standing.on === 'land' && (standing.node.resources ?? []).length > 0 && ofAsked(goal, standing.node))

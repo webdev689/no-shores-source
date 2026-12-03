@@ -18,10 +18,10 @@ pub(crate) const CROWN_M: f64 = 5.8;
 /// A tower's width along the wall and depth along the lane, and its top over the level.
 const TOWER_M: [f64; 2] = [6.0, 7.0];
 const TOWER_TOP_M: f64 = 12.0;
-/// The wall's thickness and top over the level, and how far it runs north and south of the lane's middle: up either
-/// bank to the floor's ends.
+/// The wall's thickness and top over the level, and how far it runs north and south of the lane's middle: on past its
+/// floor's ends into either bank's first rise, so no body walks round it.
 const WALL_M: [f64; 2] = [1.8, 6.0];
-pub(crate) const WALL_ENDS_M: [f64; 2] = [-30.2, 30.2];
+pub(crate) const WALL_ENDS_M: [f64; 2] = [-40.0, 40.0];
 /// How far every stone foot is sunk, so no slope shows under it, metres.
 const SUNK_M: f64 = 0.5;
 /// A merlon's length along its parapet (the gap between two the same), its thickness and its height, metres.

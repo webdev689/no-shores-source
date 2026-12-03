@@ -305,8 +305,8 @@ walked by `crates/room/tests/modules_walked.rs`, a walk stopping where the body 
 flights to the upper tier; up the citadel's ramp, through its gate and up to its ward and its wall-walk; from the
 coven in under the tunnel's mouth to the chamber, and up its steps onto its shelf; up every ledge's stair from the low
 floor onto the high one; over every stone bridge both ways, on its deck at its middle; from the Sunken Gate's way to
-each mooring, onto its dais and up each ledge to its perch. The Old Stones and the citadel
-stand on the ground at every edge, and no cliff stair stands taller than it was baked.
+each mooring, onto its dais and up each ledge to its perch, there and in Underbough's hollow. The Old Stones and the
+citadel stand on the ground at every edge, and no cliff stair stands taller than it was baked.
 
 ## Limits
 

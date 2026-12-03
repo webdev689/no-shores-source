@@ -2,7 +2,7 @@
 //! the workshop, the Bough, the Hall, the Well Green, the Pathway Gate and the Breach's, and the posts where they
 //! work, play or stay a while: a bard by the oak with listeners, smiths at the anvil, drinkers at the Bough's tables,
 //! sweepers on their rounds, carriers at the woodpile, the Post House and the stable, a stable hand, someone at the
-//! well, talkers in pairs, and walkers who stop to look at the oak, the anvil, the stable and both gates.
+//! well, talkers in pairs, and walkers who stop to look at the oak, the anvil, the stable, both gates and the well.
 
 use super::bearing_of;
 use super::yards::INN_TABLES;
@@ -156,10 +156,13 @@ const POSTS: &[(Task, f64, f64, f64, Keep, &str)] = &[
     (Task::Gesture, 8.8, 76.5, 270.0, Keep::Kept, "wg-e"),
     (Task::Gesture, -188.0, 5.0, 90.0, Keep::Kept, "gr"),
     (Task::Gesture, -186.4, 5.0, 270.0, Keep::Kept, "gr"),
-    // Walkers stopping to watch the smiths, to look into the stable and out through the gate.
+    // Walkers stopping to watch the smiths, to look into the stable, out through the gate, up at the Breach's gate
+    // from Gate Lane's foot and at the Well Green's well.
     (Task::Idle, -62.5, 9.2, 180.0, Keep::Visited, "anvil"),
     (Task::Idle, -147.4, 44.0, 180.0, Keep::Visited, "stable"),
     (Task::Idle, 146.3, 13.3, 90.0, Keep::Visited, "gate"),
+    (Task::Idle, 140.44, -112.25, 14.0, Keep::Visited, "sunken"),
+    (Task::Idle, -2.4, 70.0, 90.0, Keep::Visited, "wg-w"),
 ];
 
 /// Which of each of the Bough's tables' seats a drinker keeps: all four at the first, two face to face at the second.

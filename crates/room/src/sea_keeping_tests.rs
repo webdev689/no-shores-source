@@ -555,26 +555,32 @@ fn a_kept_character_back_from_a_patrol_zone_of_another_region_finds_their_ship_a
 fn back_from_anything_but_a_patrol_zones_own_room_or_from_its_own_region_the_ship_stays_where_it_was_kept() {
     let mut sea = world_sea();
     let mut character = sailor();
-    character.ship_at = Some([2_805_282, 1_196_621]);
+    // Kept off the Weirlands, away from the Beacon Shore its patrol zone would find it off.
+    character.ship_at = Some([2_334_343, 1_824_977]);
     for room in [
-        // A Playlist's or the sea's run of the Weirlands' Elite Dungeon, the dungeon itself, a mission and a zone's
-        // dungeon: none is a patrol zone left.
+        // A Playlist's or the sea's run of the Weirlands' Elite Dungeon, the dungeon itself, a mission, a zone's
+        // dungeon and the Breach: none is a patrol zone left; nor the sea, a social space or the Beacon Shore's hub.
         "node-krakens-grotto--sea--run-abcd1234",
         "node-krakens-grotto--elite--playlist-12--run-abcd1234",
         "node-krakens-grotto",
         "node-shrine-tides",
         "node-saltgrass-downs--dungeon-0",
         "node-underbough--breach-normal--run-abcd1234",
-        // The zone of the region it lies off, the sea, a social space.
-        "node-saltgrass-downs",
         "sea",
         "node-overlook-social",
+        "node-underbough",
     ] {
         let player = sea.join();
         sea.came_from(player, room);
         assert!(sea.restore_character(player, &character.to_json()));
-        assert_eq!(lying(&sea, player).map(|(x, y, _)| (x, y)), Some((BEACON_SHORE[0], BEACON_SHORE[1])), "{room}");
+        assert_eq!(lying(&sea, player).map(|(x, y, _)| (x, y)), Some((WEIRLANDS[0], WEIRLANDS[1])), "{room}");
     }
+    // Kept off the Beacon Shore, back from its own zone.
+    character.ship_at = Some([2_805_282, 1_196_621]);
+    let player = sea.join();
+    sea.came_from(player, "node-saltgrass-downs");
+    assert!(sea.restore_character(player, &character.to_json()));
+    assert_eq!(lying(&sea, player).map(|(x, y, _)| (x, y)), Some((BEACON_SHORE[0], BEACON_SHORE[1])));
 }
 
 #[test]

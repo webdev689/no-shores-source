@@ -562,6 +562,11 @@ fn plantings_stand_off_ways_yards_runs_and_buildings() {
     let (mut planted, mut failed) = (0, Vec::new());
     let (cut, _, cut_ground) = laid_cut();
     let cut = cut.iter().filter(|laid| matches!(laid.id.as_str(), "gullwing-vale" | "driftwood-moors"));
+    for laid in layouts.iter().filter(|laid| laid.hub.is_some()) {
+        for planting in &laid.plantings {
+            assert!(grown.get(&planting.kind).is_some(), "{}: {} is no kind its nature grows", laid.id, planting.kind);
+        }
+    }
     // An explore hub's woods stand off its floors, on the banks round its town (`layout::forest`, tested there).
     let zones = layouts.iter().filter(|laid| laid.hub.is_none());
     for (laid, ground) in zones.map(|laid| (laid, ground)).chain(cut.map(|laid| (laid, cut_ground))) {

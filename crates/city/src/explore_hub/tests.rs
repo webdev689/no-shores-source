@@ -1,10 +1,12 @@
 //! Underbough as continent 1's ground lays it, on the node drawn there: its three keepers, its townsfolk's ways walked
-//! with the movement rules over its own boxes, every built thing clear of its ways and on its floors, the open Pathway
-//! Gate and its ride, the Breach's gate in its hollow, the oak's roots, its named places and its talkers.
+//! with the movement rules over its own boxes and walked out to the Breach's gate and the Well Green, every built thing
+//! clear of its ways and on its floors, the open Pathway Gate, its section and its ride, the Breach's gate in its
+//! hollow, its earth, its named places and its talkers.
 
-use super::underbough::{BREACH_AT, FLOORS, SQUARE_M, VERGE_M};
-use super::{ExploreHub, lay};
+use super::underbough::{BREACH_AT, FLOORS, SQUARE_M, VERGE_M, WELL_AT};
+use super::{ExploreHub, lay, with_arm};
 use crate::collision::{Box2, into_boxes};
+use crate::hub::dress::point_to_segment as from_segment;
 use crate::hub::tests::{Ground, planned};
 use crate::life::check::faults;
 use crate::life::{CLEAR_M, Keep, Task, Ways};
@@ -15,7 +17,7 @@ use std::sync::OnceLock;
 use town::grown::WayKind;
 
 /// Underbough laid on continent 1's ground with the ring and spawns drawn for it there, once for every test.
-fn town() -> &'static ExploreHub {
+pub(super) fn town() -> &'static ExploreHub {
     static HUB: OnceLock<ExploreHub> = OnceLock::new();
     HUB.get_or_init(|| {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -30,31 +32,26 @@ fn town() -> &'static ExploreHub {
 }
 
 /// The town's origin, the oak, in the world.
-fn oak() -> [f64; 2] {
-    let bounds = crate::hub::tests::ring_bounds(&town().social.ring);
+pub(super) fn oak() -> [f64; 2] {
+    let bounds = super::ring_bounds(&town().social.ring);
     [(bounds[0] + bounds[2]) / 2.0, (bounds[1] + bounds[3]) / 2.0]
 }
 
-fn boxes() -> Vec<Box2> {
+pub(super) fn boxes() -> Vec<Box2> {
     town().social.solids.iter().flat_map(into_boxes).collect()
 }
 
 /// Whether a box stands in a body's way on the town's level: over a step, under a head.
-fn in_the_way(found: &Box2) -> bool {
+pub(super) fn in_the_way(found: &Box2) -> bool {
     let level = town().social.level;
     found[4] > level + TUNING.step && found[5] < level + TUNING.height
 }
 
 /// How far a point stands from a box's footprint, metres; none inside it.
-fn from_box(point: [f64; 2], found: &Box2) -> f64 {
+pub(super) fn from_box(point: [f64; 2], found: &Box2) -> f64 {
     let out_x = (found[0] - point[0]).max(point[0] - found[2]).max(0.0);
     let out_y = (found[1] - point[1]).max(point[1] - found[3]).max(0.0);
     libm::hypot(out_x, out_y)
-}
-
-/// How far a point stands from a segment, metres.
-fn from_segment(point: [f64; 2], [from, to]: [[f64; 2]; 2]) -> f64 {
-    crate::hub::dress::point_to_segment(point, [from, to])
 }
 
 /// How near a segment comes to a box's footprint, metres: nothing where it runs into it.
@@ -97,6 +94,62 @@ fn its_townsfolk_walk_every_way_and_reach_every_post_by_the_movement_rules() {
 }
 
 #[test]
+fn walkers_go_out_along_gate_lane_to_look_at_the_breachs_gate_and_down_the_alley_to_the_well_green() {
+    let social = &town().social;
+    let ways = &social.ways;
+    // Walkers loop between the posts they visit, walking the shortest way along the ways between them (`walkers.ts`).
+    let visited: Vec<usize> =
+        social.posts.iter().filter(|post| post.keep == Keep::Visited).map(|post| post.reached_from as usize).collect();
+    let mut walked = vec![false; ways.points.len()];
+    for &from in &visited {
+        let came = shortest_from(ways, from);
+        for &to in &visited {
+            let mut at = Some(to);
+            while let Some(here) = at {
+                walked[here] = true;
+                at = came[here];
+            }
+        }
+    }
+    let gate = ways.points.iter().position(|point| point.name == "view:sunken-gate").expect("the Breach's gate's view");
+    assert!(walked[gate], "walkers go out along Gate Lane to look at the Breach's gate");
+    let [oak_x, oak_y] = oak();
+    let well = [oak_x + WELL_AT[0], oak_y + WELL_AT[1]];
+    let green: Vec<usize> = (0..ways.points.len())
+        .filter(|&at| libm::hypot(ways.points[at].at[0] - well[0], ways.points[at].at[1] - well[1]) < 8.0)
+        .collect();
+    assert!(!green.is_empty() && green.iter().any(|&at| walked[at]), "walkers come down the alley to the Well Green");
+}
+
+/// The point each way point is reached from on the shortest way from `from` along the ways, by their links' lengths.
+fn shortest_from(ways: &crate::life::Ways, from: usize) -> Vec<Option<usize>> {
+    let count = ways.points.len();
+    let (mut far, mut came, mut done) = (vec![f64::INFINITY; count], vec![None; count], vec![false; count]);
+    far[from] = 0.0;
+    while let Some(here) =
+        (0..count).filter(|&at| !done[at] && far[at].is_finite()).min_by(|a, b| far[*a].total_cmp(&far[*b]))
+    {
+        done[here] = true;
+        for &[one, two] in &ways.links {
+            let (one, two) = (one as usize, two as usize);
+            let next = if one == here {
+                two
+            } else if two == here {
+                one
+            } else {
+                continue;
+            };
+            let [a, b] = [ways.points[here].at, ways.points[next].at];
+            let through = far[here] + libm::hypot(b[0] - a[0], b[1] - a[1]);
+            if through < far[next] {
+                (far[next], came[next]) = (through, Some(here));
+            }
+        }
+    }
+    came
+}
+
+#[test]
 fn every_house_and_piece_stands_clear_of_every_way_and_no_one_stands_in_one() {
     let social = &town().social;
     let boxes: Vec<Box2> = boxes().into_iter().filter(in_the_way).collect();
@@ -118,13 +171,32 @@ fn every_house_and_piece_stands_clear_of_every_way_and_no_one_stands_in_one() {
 fn every_built_thing_stands_on_the_dells_floor() {
     let town = town();
     assert_eq!(town.floors.len(), FLOORS.len(), "every floor is the town's");
+    // The Pathway Gate's wall runs on past its floor's ends into either bank.
+    let [north_end, south_end] = super::gate::WALL_ENDS_M;
+    let gate = [oak()[0] + super::gate::GATE_X, oak()[1] + super::gate::GATE_Y];
+    let walled = |[x, y]: [f64; 2]| (x - gate[0]).abs() < 1.5 && (north_end..=south_end).contains(&(y - gate[1]));
     for solid in &town.social.solids {
-        let foot = [solid.at[0], solid.at[1]];
-        let on = town.floors.iter().any(|&[x1, y1, x2, y2, half]| from_segment(foot, [[x1, y1], [x2, y2]]) <= half);
-        assert!(on, "a {:?} {:?} at {foot:?} stands off every floor", solid.material, solid.shape);
+        for foot in std::iter::once([solid.at[0], solid.at[1]]).chain(feet(solid)) {
+            let on = town.floors.iter().any(|&[x1, y1, x2, y2, half]| from_segment(foot, [[x1, y1], [x2, y2]]) <= half);
+            assert!(on || walled(foot), "a {:?} {:?} at {foot:?} stands off every floor", solid.material, solid.shape);
+        }
     }
     let level = town.social.level;
     assert!((level - planned().0.height_at(oak()[0], oak()[1])).abs() < 1e-9, "its level is the ground's at the oak");
+}
+
+/// Where a solid meets the ground: a module's levelled pads' corners, turned with it (a module's cliff runs into the
+/// bank past them), else its footprint's.
+fn feet(solid: &crate::solids::Solid) -> Vec<[f64; 2]> {
+    let corners = |[west, north, east, south]: [f64; 4]| [[west, north], [east, north], [east, south], [west, south]];
+    let Shape::Module { module, .. } = solid.shape else {
+        let [west, north, east, south, ..] = solid.bounds();
+        return corners([west, north, east, south]).to_vec();
+    };
+    let (sine, cosine) = (libm::sin(solid.turn), libm::cos(solid.turn));
+    let turned = |[x, y]: [f64; 2]| [solid.at[0] + x * cosine - y * sine, solid.at[1] + x * sine + y * cosine];
+    let pads = &crate::modules::all()[module as usize].pads;
+    pads.iter().flat_map(|&[west, north, east, south, _]| corners([west, north, east, south]).map(turned)).collect()
 }
 
 /// Where a body walking east from `from` for `seconds` ends, on the town's boxes over the land, and whether it took
@@ -170,43 +242,63 @@ fn the_pathway_gate_stands_open_and_a_body_walks_through_its_arch_and_on_down_th
         assert!(body.x > gate + 20.0, "a body walking {across} m off the lane's middle gets through the gate");
     }
     // Into a tower or the wall either side, a body is stopped at its face, as at any wall.
-    let [south_end, north_end] = super::gate::WALL_ENDS_M;
+    let [north_end, south_end] = super::gate::WALL_ENDS_M;
     for across in [-25.0, -15.0, -7.0, 7.0, 15.0, 25.0] {
-        assert!(across > south_end && across < north_end, "the wall runs {across} m off the lane");
+        assert!(across > north_end && across < south_end, "the wall runs {across} m off the lane");
         let (body, held) = walked_east([gate - 12.0, lane + across], 30.0);
         assert!(held && body.x < gate, "a body walking {across} m off the lane's middle gets past the wall");
     }
 }
 
 #[test]
-fn its_section_holds_the_drawn_ring_and_the_ride_out_to_its_end_and_no_further() {
+fn its_section_holds_the_town_and_its_hollow_and_the_ride_narrow_where_the_banks_fall_away_beside_it_and_no_further() {
     let town = town();
     let section = &town.section;
-    let [reach, half] = super::underbough::RIDE_SECTION_M;
+    let ([reach, half], [narrow_to, narrow]) = (super::underbough::RIDE_SECTION_M, super::underbough::RIDE_NARROW_M);
     let [oak_x, oak_y] = oak();
     let lane = oak_y + super::gate::GATE_Y;
-    let inside = |at: [f64; 2]| crate::life::check::inside(section, at);
-    assert!(inside(oak()), "the oak is in the section");
+    let inside = |ring: &[[f64; 2]], at: [f64; 2]| crate::life::check::inside(ring, at);
+    assert!(inside(section, oak()), "the oak is in the section");
     let breach = [oak_x + BREACH_AT[0], oak_y + BREACH_AT[1]];
-    assert!(inside(breach), "the Breach's gate is in the section");
+    assert!(inside(section, breach), "the Breach's gate is in the section");
     for point in &town.social.ways.points {
-        assert!(inside(point.at), "the way point {} is in the section", point.name);
+        assert!(inside(section, point.at), "the way point {} is in the section", point.name);
     }
-    for along in [super::gate::GATE_X + 5.0, 400.0, 1000.0, reach - 10.0] {
-        for across in [-(half - 2.0), 0.0, half - 2.0] {
-            assert!(inside([oak_x + along, lane + across]), "{along} m east, {across} m off the ride is in it");
+    for [x1, y1, x2, y2, _] in FLOORS {
+        for [x, y] in [[x1, y1], [x2, y2]] {
+            assert!(inside(section, [oak_x + x, oak_y + y]), "the floor's end {x},{y} is in the section");
         }
     }
-    // Past the drawn ring's east edge, only the ride's arm is in it.
-    let east = crate::hub::tests::ring_bounds(&town.social.ring)[2];
-    for along in [east - oak_x + 20.0, 1000.0, reach - 10.0] {
-        for across in [-(half + 5.0), half + 5.0] {
-            assert!(!inside([oak_x + along, lane + across]), "{along} m east, {across} m off the ride is out of it");
+    let ride = |along: f64, across: f64| [oak_x + along, lane + across];
+    for (alongs, wide) in [
+        ([super::gate::GATE_X + 15.0, 300.0, narrow_to - 10.0], narrow),
+        ([narrow_to + 10.0, 1000.0, reach - 10.0], half),
+    ] {
+        for along in alongs {
+            for across in [-(wide - 2.0), 0.0, wide - 2.0] {
+                assert!(inside(section, ride(along, across)), "{along} m east, {across} m off the ride is in it");
+            }
+            // Where the dell's banks fall away beside it, as past the drawn ring's east edge, only the ride's arm is in
+            // it.
+            for across in [-(wide + 5.0), wide + 5.0] {
+                assert!(!inside(section, ride(along, across)), "{along} m east, {across} m off the ride is out of it");
+            }
         }
     }
-    assert!(!inside([oak_x + reach + 10.0, lane]), "past the ride's end is out of the section");
-    let ride = town.rides.iter().find(|ride| ride[1] == ride[3]).expect("the ride is a floor of its own");
-    assert!(ride[2] > oak_x + reach + 200.0, "the ride's floor runs on past the section's end, so its end never shows");
+    assert!(!inside(section, ride(reach + 10.0, 0.0)), "past the ride's end is out of the section");
+    let floor = town.rides.iter().find(|ride| ride[1] == ride[3]).expect("the ride is a floor of its own");
+    assert!(
+        floor[2] > oak_x + reach + 200.0,
+        "the ride's floor runs on past the section's end, so its end never shows"
+    );
+    // The woods stand over the drawn ring, the dell's banks where they fall away beside the ride, and the ride's arm,
+    // on past the section's end to the ride's, so its path never runs out of the forest.
+    let end = floor[2] - oak_x - 10.0;
+    for at in
+        [[oak_x + 250.0, oak_y - 50.0], [oak_x + 250.0, oak_y + 120.0], ride(300.0, half - 2.0), ride(end, half - 2.0)]
+    {
+        assert!(inside(&town.wooded, at), "{at:?} is in the woods' ground");
+    }
 }
 
 #[test]
@@ -270,64 +362,13 @@ fn the_breachs_gate_stands_in_its_hollow_facing_gate_lane_on_the_floor_its_cliff
             }
         }
     }
-    // Its way in meets Gate Lane's foot; past its cliff and its ledges the banks rise.
+    // Its way in meets Gate Lane's foot; behind its cliff and 9 m past its sides its floor has ended, where the banks
+    // rise (`underbough_walked.rs` reads them on the carved ground).
     let way = module.sockets.iter().find(|socket| socket.name == "way").expect("its way in").at;
     assert!(on_floor([at[0] + way[0], at[1] + way[1] + 2.0]), "the floor runs on out of its way in");
     let half = module.size[0] / 2.0;
     for off in [[0.0, -module.size[1] / 2.0 - 1.0], [-half - 9.0, 0.0], [half + 9.0, 0.0]] {
-        assert!(!on_floor([at[0] + off[0], at[1] + off[1]]), "the bank rises {off:?} off its middle");
-    }
-}
-
-#[test]
-fn the_oaks_roots_run_through_the_square_and_leave_a_way_round_it() {
-    let social = &town().social;
-    let oak = oak();
-    let bark: Vec<&crate::solids::Solid> =
-        social.solids.iter().filter(|solid| solid.material == Material::Bark).collect();
-    let rooted = bark.iter().filter(|solid| solid.lean > 0.0).map(|solid| {
-        let [west, north, east, south, ..] = solid.bounds();
-        [[west, north], [east, north], [east, south], [west, south]]
-            .iter()
-            .map(|corner| libm::hypot(corner[0] - oak[0], corner[1] - oak[1]))
-            .fold(0.0, f64::max)
-    });
-    let reach = rooted.fold(0.0, f64::max);
-    assert!((6.0..=13.5).contains(&reach), "the roots and limbs reach {reach:.1} m from the trunk");
-    // The way round the oak (the first eight points) alone, walked with every box of the town.
-    let mut round = Ways::default();
-    for point in &social.ways.points[..8] {
-        round.point(point.at, "");
-    }
-    round.links = (0..8).map(|nth| [nth, (nth + 1) % 8]).collect();
-    for point in &round.points {
-        let out = libm::hypot(point.at[0] - oak[0], point.at[1] - oak[1]);
-        assert!((out - 16.0).abs() < 0.1, "the way round the oak keeps 16 m out, not {out:.1}");
-    }
-    let found = faults(&round, &[], &social.ring, &boxes(), &Ground(&planned().0));
-    assert!(found.is_empty(), "the way round the oak: {}", found.join("\n"));
-    let crown = social.plants.iter().find(|plant| libm::hypot(plant.at[0] - oak[0], plant.at[1] - oak[1]) < 0.1);
-    assert!(crown.is_some_and(|plant| plant.scale > 3.0), "the oak's crown is a great tree's over its trunk");
-}
-
-#[test]
-fn a_lantern_hangs_from_each_of_the_oaks_limbs_over_its_roots() {
-    let social = &town().social;
-    let oak = oak();
-    let lanterns: Vec<_> = social
-        .solids
-        .iter()
-        .filter(|solid| {
-            solid.material == Material::Glow && libm::hypot(solid.at[0] - oak[0], solid.at[1] - oak[1]) < 12.0
-        })
-        .collect();
-    assert_eq!(lanterns.len(), 3, "a lantern under each of the three limbs");
-    for lantern in lanterns {
-        let (out, high) = (libm::hypot(lantern.at[0] - oak[0], lantern.at[1] - oak[1]), lantern.at[2] - social.level);
-        // Over the roots' bed, under the limb, over a head: its light reaches the trunk and the benches.
-        assert!((5.0..super::oak::ROOT_BED_M).contains(&out), "a lantern hangs {out:.1} m from the trunk");
-        assert!((3.0..5.5).contains(&high), "a lantern's glass hangs {high:.1} m over the square");
-        assert!(lantern.size[0] < 0.65 && lantern.size[1] > 0.1, "a lantern's glass, neither coals nor a pane");
+        assert!(!on_floor([at[0] + off[0], at[1] + off[1]]), "its floor has ended {off:?} off its middle");
     }
 }
 
@@ -405,4 +446,15 @@ fn talkers_side_by_side_face_each_other() {
         assert!(off.abs() < 0.2, "the talker at {:?} faces the other, {off:.2} off", post.at);
         assert_eq!(post.keep, Keep::Kept, "a talker stays at his post");
     }
+}
+
+#[test]
+#[should_panic(expected = "clockwise")]
+fn an_arm_is_spliced_into_a_ring_drawn_clockwise_and_one_drawn_the_other_way_is_refused() {
+    let clockwise = [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
+    let armed = with_arm(&clockwise, 5.0, 1.0, 50.0);
+    assert!(armed.contains(&[50.0, 4.0]) && armed.contains(&[50.0, 6.0]), "{armed:?}");
+    let mut other_way = clockwise;
+    other_way.reverse();
+    with_arm(&other_way, 5.0, 1.0, 50.0);
 }

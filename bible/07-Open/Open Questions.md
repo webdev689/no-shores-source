@@ -19,6 +19,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Back at sea from Underbough, which stands inland, the ship lies where the player left it. Should it?
   - A story that sends a player to a mission has them go to the pathway and choose to embark or begin the mission,
     and the pathway is now an open gate with nothing to press. Where does a player make that choice?
+  - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map no
+    longer shows where they are (traced through the code, not pictured). Should the map show the ride as well?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of

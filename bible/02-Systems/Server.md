@@ -707,14 +707,14 @@ so every decision is Rust and the shell only carries bytes and time.
   `startedAtSea` reads these and a playlist's run as started at sea; `sea` is never read as a tier, a patrol's dungeon
   takes no `--sea`, and `--sea` with no run after it is no room. A sea island's dungeon is
   `sea-dungeon-<continent>-<style>-<seed, 8 hex digits>`, shared at
-  Normal, with `--elite--run-<i>` or `--abyss--run-<i>` after it a run (`seaDungeonRoom`). A Breach's run names its
-  gate's patrol zone and its tier, `node-<zone>--breach-<normal|hard>--run-<i>` (`nodeRoom`'s `breach`), and opens from
-  `breachAsk`'s ask; it lets a character in only once its zone's room says its company's gate opened, and holds eight
-  accounts ([[Breaches]]). A story mission's run names its patrol zone and its id, `node-<zone>--mission-<n>--run-<i>`
-  (`nodeRoom`'s `mission`), only for a mission `content/quests/missions.json` lays under that zone, at Normal alone,
-  and opens from `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered from its zone's room and left back
-  to it, a player who leaves standing before its mouth, the zone's entrance after its dungeons' (`cameOutOf`). No
-  name opens a shared
+  Normal, with `--elite--run-<i>` or `--abyss--run-<i>` after it a run (`seaDungeonRoom`). A Breach's run names the
+  zone its gate stands in and its tier, `node-<zone>--breach-<normal|hard>--run-<i>` (`nodeRoom`'s `breach`), and opens
+  from `breachAsk`'s ask; it lets a character in only once its zone's room says its company's gate opened, and holds
+  eight accounts ([[Breaches]]). A story mission's run names its patrol zone and its id,
+  `node-<zone>--mission-<n>--run-<i>` (`nodeRoom`'s `mission`), only for a mission `content/quests/missions.json` lays
+  under that zone, at Normal alone, and opens from `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered
+  from its zone's room and left back to it, a player who leaves standing before its mouth, the zone's entrance after its
+  dungeons' (`cameOutOf`). No name opens a shared
   Elite or Abyss dungeon, a private Normal one, or a run without its whole instance. A run and a sea island's
   dungeon (on the one sea's word, "The sea") open from their name: `runAsk` makes the ask the room module's `open_run`
   takes, at the minute the first player joins, and a patrol's dungeon's run is given its patrol's node file too, so it
@@ -807,31 +807,32 @@ so every decision is Rust and the shell only carries bytes and time.
   the character before ([[Accounts]], "Moving between rooms"), and a node's room, its dungeons' and its runs' judge by
   it alone how it arrives (`arrival.ts`), never by the page, on a look before the claim, so a character turned away
   stays with the room that plays it. Overlook's social space, where every session begins and
-  where a new character first stands, takes anyone. Any other node's room takes a character that rejoins it; that
-  lands from the sea at whatever tier the room stands at, the sea sailing at Normal, the ship the sea kept in it
-  (`ship_at`) lying within the landfall's 30 km of the node's island's coast, and 2 km more, since the ship heaves to a
-  moment after the page offers it, but never on an island not yet named, whose sea is locked
+  where a new character first stands, takes anyone. Any other node's room takes a character that rejoins it; a social
+  space's, one whose kept body last stood in it (`last`, `stoodIn`), whatever room held it since, as a character logs
+  back in where it left one ([[Accounts]], "Where a player logs back in"); that lands from the sea at whatever tier the
+  room stands at, the sea sailing at Normal, the ship the sea kept in it (`ship_at`) lying within the landfall's 30 km
+  of the node's island's coast, and 2 km more, since the ship heaves to a moment after the page offers it, but never on
+  an island not yet named, whose sea is locked
   ([[Locked Seas Are Not Sailed or Travelled Into, Their Ports Locked With Them]]), and for a node a region lists, only
   with the ship off that region, the region of the island whose centre is nearest it, the rule the island's tiles keep
   (`arrival.ts` `offRegionOf`, over `overworld/regions.ts` `nearestRegion` and `regionHolds`), a town among them
   ([[Explore Hubs]]); a city's social space and any node no region lists, anywhere in reach of the island; that comes
   through a gate from a node whose gate leads there, at the same seas (the bake's `gates`); or that comes out of the
   node's own dungeon or run, at the seas it went in at (a patrol's dungeon's, met at a harder tier, back to the patrol
-  at any easier seas). A dungeon's room or a run takes
-  one from its node's room at its seas, a patrol's dungeon's at a harder tier too (`harder`), and an Elite Dungeon's
-  run (at Normal, or the week's at its own tier) from its node at any seas. A region's dungeon's run
-  (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its island's coast and off that region,
-  the region whose centre is nearest it (`offRegion`), and leads back out to the sea; it opens only for a day within an
-  hour of today's (`regionAsk`). A run started at sea (`startedAtSea`: a playlist's, or an Elite
-  Dungeon's marked `--sea`, the week's or one at Normal) takes one from the sea alone, as the Playlist beside a port or
-  the island's tile starts it (one at Normal only with the ship within 32 km of its island's coast, where its tile
-  stands), and never leads out to its node or by its door, so no run carries a player across the sea onto an island. The
-  week's run started at sea takes one only with their kept ship docked at a port, lying within 5 km of a living port
-  city's centre (`PORT_REACH_M`; its pier and its roadstead, 3.7 km out, lie within it), whichever way they come, a
-  companion's join too, and sends any other away saying "Dock at a port to enter the dungeon of the week."
-  (`DOCK_AT_PORT`); the port cities are the rules' (`room_main_ports`). A character that came by none of these ways may
-  still join one of its company who plays in the room, as the Roster's "Go to them" does (`companions`). Any other is
-  let go untouched, and the socket closed with 4003 and "Unreachable from here.", so the page
+  at any easier seas). A dungeon's room or a run takes one from its node's room at its seas, a patrol's dungeon's at a
+  harder tier too (`harder`), and an Elite Dungeon's run (at Normal, or the week's at its own tier) from its node at any
+  seas. A region's dungeon's run (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its
+  island's coast and off that region, the region whose centre is nearest it (`offRegion`), and leads back out to the
+  sea; it opens only for a day within an hour of today's (`regionAsk`). A run started at sea (`startedAtSea`: a
+  playlist's, or an Elite Dungeon's marked `--sea`, the week's or one at Normal) takes one from the sea alone, as the
+  Playlist beside a port or the island's tile starts it (one at Normal only with the ship within 32 km of its island's
+  coast, where its tile stands), and never leads out to its node or by its door, so no run carries a player across the
+  sea onto an island. The week's run started at sea takes one only with their kept ship docked at a port, lying within
+  5 km of a living port city's centre (`PORT_REACH_M`; its pier and its roadstead, 3.7 km out, lie within it), whichever
+  way they come, a companion's join too, and sends any other away saying "Dock at a port to enter the dungeon of the
+  week." (`DOCK_AT_PORT`); the port cities are the rules' (`room_main_ports`). A character that came by none of these
+  ways may still join one of its company who plays in the room, as the Roster's "Go to them" does (`companions`). Any
+  other is let go untouched, and the socket closed with 4003 and "Unreachable from here.", so the page
   takes the player back to their ship, saying so. A player unkept is not judged, as they keep nothing. The sea, its
   islands and their dungeons keep their own rules ("The sea").
 - Sockets are the object's own: the room lives only in its memory, so a socket never outlasts it, and a browser whose

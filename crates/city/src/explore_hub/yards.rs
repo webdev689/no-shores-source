@@ -30,7 +30,7 @@ const GREEN_BED: [f64; 2] = [-188.0, 0.0];
 /// lane's start and way, and each lamp's distance along it and out of its middle (to its left, or to its right where
 /// less than nothing).
 type LampRow = ([f64; 2], [f64; 2], &'static [[f64; 2]]);
-const LANE_LAMPS: [LampRow; 4] = [
+const LANE_LAMPS: [LampRow; 5] = [
     (
         [0.0, 0.0],
         [-1.0, 0.0],
@@ -42,14 +42,18 @@ const LANE_LAMPS: [LampRow; 4] = [
             [94.5, -4.1],
             [110.25, 4.1],
             [121.0, -4.1],
+            [139.0, 4.1],
             [161.0, -4.8],
             [161.0, 4.8],
         ],
     ),
     ([40.0, -40.0], [0.7731, -0.6343], &[[32.0, 3.4], [58.0, -3.4], [84.0, 3.4]]),
+    ([122.0, -107.3], [0.9685, -0.2490], &[[4.0, 3.4], [24.0, -3.4]]),
     ([29.6, 0.0], [0.9872, 0.1592], &[[20.0, 3.4], [55.0, -3.4]]),
     ([92.0, 10.0], [0.99935, 0.03595], &[[20.0, 3.4], [45.0, -3.4]]),
 ];
+/// Lamp posts on the Well Green's lawn, from its well: one at the alley's mouth, one beside the bench, each facing it.
+const GREEN_LAMPS: [[f64; 2]; 2] = [[-5.0, -7.5], [10.5, 3.5]];
 
 /// Everything the yards and lanes stand, among `houses` on `level`.
 pub(crate) fn dress(level: f64, houses: &[House], laid: &mut Laid) {
@@ -219,7 +223,9 @@ fn inn(level: f64, inn: &House, laid: &mut Laid) {
         laid.piece(stand_at("table-benches", "front", at, level, [0.0, -1.0]));
     }
     let front = inn.deep / 2.0 + 0.15;
-    laid.piece(stand_against("barrel-stack", "front", inn.point(inn.door + 4.3, front), level, inn.facing));
+    if let Some(along) = inn.stack {
+        laid.piece(stand_against("barrel-stack", "front", inn.point(along, front), level, inn.facing));
+    }
     let plot = Plot::new(inn.at, inn.facing, level);
     let along = inn.door - 2.2;
     laid.solids.push(plot.block([along, front + 0.55, 3.3], [0.06, 1.1, 0.06], Material::Iron));
@@ -244,6 +250,10 @@ fn well_green(level: f64, laid: &mut Laid) {
     laid.piece(stand_at("bench", "front", [WELL_AT[0] + 9.5, WELL_AT[1]], level, [-1.0, 0.0]));
     laid.piece(stand_at("flower-cart", "front", [WELL_AT[0] + 7.6, WELL_AT[1] - 8.2], level, [-1.0, 0.0]));
     laid.piece(stand_at("lawn-bed", "front", [WELL_AT[0], WELL_AT[1] + 11.0], level, [0.0, -1.0]));
+    for [east, south] in GREEN_LAMPS {
+        let facing = [-east / libm::hypot(east, south), -south / libm::hypot(east, south)];
+        laid.piece(stand_at("lamp-post", "front", [WELL_AT[0] + east, WELL_AT[1] + south], level, facing));
+    }
     let plot = Plot::new([WELL_AT[0] - 10.0, WELL_AT[1] + 0.5], [1.0, 0.0], level);
     for end in [-3.5, 3.5] {
         laid.solids.push(plot.block([end, 0.0, -0.4], [0.12, 0.12, 2.6], Material::Timber));

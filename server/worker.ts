@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import course from '../content/testground/course.json' with { type: 'json' };
 import roomModule from '../target/wasm32-unknown-unknown/release/room_wasm.wasm';
 import type { CharacterKeeper } from './accounts/worker.ts';
-import { arrives, cameOutOf, type JoinPlaces, joinPlace, joinPlacesOf, shipOf } from './arrival.ts';
+import { arrives, cameOutOf, type JoinPlaces, joinPlace, joinPlacesOf, shipOf, stoodIn } from './arrival.ts';
 import { nodeText, roomReach } from './nodeFiles.ts';
 import { Ashore, placeOf } from './ashore.ts';
 import { addressKey } from './address.ts';
@@ -311,7 +311,7 @@ export class RoomHost extends DurableObject<Env> {
     const ports = this.guarded(() => this.room.mainPorts(), '[]');
     const reach = await roomReach(this.env.NODES, reached && !tested ? reached.id : null, region, ports);
     const judge = (from: string | null, body: string | null) =>
-      arrives(name, from, shipOf(body), reach, passagesOf(websOn(this.room, guard), body));
+      arrives(name, from, shipOf(body), reach, passagesOf(websOn(this.room, guard), body), stoodIn(body));
     if (judged) this.keeper.judgingArrivals(judge, passage !== null);
     if ((reached && !tested) || passage) this.shore.stand(placeOf(name, reach, null));
     // Every room on land, and the sea's flotsam and decks, roll their loot from seeds of their own that no player sees:

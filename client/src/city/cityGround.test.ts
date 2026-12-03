@@ -8,7 +8,7 @@ import { MASS_BUILDING, MASS_FLOATS, MASS_RUIN, toWorld } from './cityMasses.ts'
 import { MODEL_FLOATS } from './cityModels.ts';
 import { FOOTING_M, wallsOf } from './footings.ts';
 import { emptyMesh } from './mesh.ts';
-import { PICTURE_LAYERS } from './pictures.ts';
+import { PANE_LAYER, PICTURE_LAYERS } from './pictures.ts';
 import { FORMATIONS } from './crystalFormations.ts';
 import { chunkDraws, withinMiddle } from './crystalInstances.ts';
 import { CELL_M, type CityPlan, type PlanCell, type Piece, type Solid } from './plan.ts';
@@ -228,6 +228,30 @@ test('a made-up city is built: every piece of its town placed near, its masses a
     for (const instance of list)
       assert.ok(Math.abs(instance.at[0]) < 3 * CELL_M && Math.abs(instance.at[1]) < 3 * CELL_M);
   assert.ok(data.book.pictures.length > 10 && data.book.pictures.length <= PICTURE_LAYERS);
+});
+
+test("a window's pane is drawn in its own layer, glass the shader lights as the lamps come on, not as glowing coals", () => {
+  const plan = madePlan();
+  const pane: Solid = {
+    shape: 'block',
+    at: [5, 5, 1],
+    size: [1, 0.075, 1.2],
+    turn: 0,
+    lean: 0,
+    roll: 0,
+    material: 'glow',
+  };
+  const data = buildCity(
+    { ...plan, social: { ...plan.social, solids: [...plan.social.solids, pane] } },
+    TEMPERATE,
+    TABLES,
+  );
+  const whole = new Uint32Array(data.solids.vertices);
+  const layers = new Set<number>();
+  for (let vertex = 0; vertex < whole.length / MODEL_FLOATS; vertex++)
+    layers.add(whole[vertex * MODEL_FLOATS + 8] & 0xffff);
+  assert.ok(layers.has(PANE_LAYER), 'its glass in the pane layer');
+  assert.ok(!layers.has(data.book.materials.glow), 'and none in the glow');
 });
 
 test("a house's footing is drawn with it: stone walls under its model and a stone mass, not a solid of its own", () => {

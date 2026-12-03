@@ -56,8 +56,9 @@ pub(crate) struct House {
     pub flower_boxes: bool,
     /// Where its chimney stands along its ridge, a share of the way to the ridge's ends (-1 to 1).
     pub chimney: f64,
-    /// How steep its roof is: its rise over half its span.
-    pub pitch: f64,
+    /// Where barrels stand stacked against its front, along it from the middle toward its own +x: no window of its
+    /// ground storey stands behind them.
+    pub stack: Option<f64>,
 }
 
 /// A share of one (0 to 1) from a hash of a place and a salt: the same for the same place on every machine.
@@ -84,8 +85,14 @@ impl House {
             back_jetty: roll(6) < 0.3,
             flower_boxes: roll(7) < 0.6,
             chimney: if roll(8) < 0.5 { -0.55 } else { 0.55 },
-            pitch: if thatched { 1.25 + roll(9) * 0.15 } else { 0.95 + roll(9) * 0.3 },
+            stack: None,
         }
+    }
+
+    /// How steep its roof is, its rise over half its span: a thatch's steeper than tiles', each by a hash of its place.
+    pub(crate) fn pitch(&self) -> f64 {
+        let roll = share_of(self.at, 9);
+        if self.thatched { 1.25 + roll * 0.15 } else { 0.95 + roll * 0.3 }
     }
 
     /// A point of its own frame (metres along its front toward its own +x, and out of its front) in the town.
@@ -209,6 +216,11 @@ impl Plot {
     }
 }
 
+/// How far the barrel stack stood against a house's front runs along it, metres: its piece's width.
+fn stack_long() -> f64 {
+    crate::modules::number_of("barrel-stack").map_or(0.0, |number| crate::modules::all()[number as usize].size[0])
+}
+
 /// A window on a face: its middle along it, its sill over the level, and its width and height.
 #[derive(Clone, Copy)]
 struct Window {
@@ -241,8 +253,11 @@ pub(crate) fn house(house: &House, level: f64) -> Vec<Solid> {
     };
     let ground = storey(PLINTH_TOP_M, ground_head, -deep / 2.0, deep / 2.0);
     let door = (house.door, DOOR_M[0]);
+    // Its front's windows keep clear of its door and of barrels stacked against it.
+    let stack = house.stack.map(|along| (along, stack_long()));
+    let kept: Vec<(f64, f64)> = std::iter::once(door).chain(stack).collect();
     for (number, face) in ground.iter().enumerate() {
-        let windows = windows_of(face, number, GROUND_WINDOW_M, (number == 0).then_some(door));
+        let windows = windows_of(face, number, GROUND_WINDOW_M, if number == 0 { &kept } else { &[] });
         if !house.stone_ground {
             frame(&plot, face, &windows, (number == 0).then_some(door), number == 1, &mut solids);
         }
@@ -268,7 +283,7 @@ pub(crate) fn house(house: &House, level: f64) -> Vec<Solid> {
         eaves = foot + UPPER_STOREY_M;
         solids.push(plot.block([0.0, middle, foot], [wide, long, UPPER_STOREY_M], Material::Plaster));
         for (number, face) in storey(foot, eaves, roof_back, roof_front).iter().enumerate() {
-            let windows = windows_of(face, number, UPPER_WINDOW_M, None);
+            let windows = windows_of(face, number, UPPER_WINDOW_M, &[]);
             frame(&plot, face, &windows, None, number == 1, &mut solids);
             for window in &windows {
                 glaze(&plot, face, window, false, &mut solids);
@@ -291,9 +306,9 @@ fn joists(plot: &Plot, wide: f64, face_out: f64, side: f64, head: f64, solids: &
 }
 
 /// The windows of a face (its place among a storey's: front, back, right, left) of window size `size` (width,
-/// height, sill over its foot), clear of its door: the front's spread along it, a side's one or two, the back's one
-/// or two.
-fn windows_of(face: &Face, number: usize, size: [f64; 3], door: Option<(f64, f64)>) -> Vec<Window> {
+/// height, sill over its foot), clear of what stands in it or against it (`kept`, each where along it and how wide):
+/// the front's spread along it, a side's one or two, the back's one or two.
+fn windows_of(face: &Face, number: usize, size: [f64; 3], kept: &[(f64, f64)]) -> Vec<Window> {
     let [wide, high, sill] = size;
     let room = face.length - 1.4;
     let count = match number {
@@ -304,7 +319,7 @@ fn windows_of(face: &Face, number: usize, size: [f64; 3], door: Option<(f64, f64
     };
     (0..count as u32)
         .map(|nth| -room / 2.0 + room * (f64::from(nth) + 0.5) / count)
-        .filter(|along| door.is_none_or(|(at, door_wide)| (along - at).abs() > (wide + door_wide) / 2.0 + 0.45))
+        .filter(|along| kept.iter().all(|&(at, kept_wide)| (along - at).abs() > (wide + kept_wide) / 2.0 + 0.45))
         .map(|along| Window { along, sill: face.foot + sill, wide, high })
         .collect()
 }
@@ -406,7 +421,7 @@ fn roof(plot: &Plot, house: &House, eaves: f64, (back, front): (f64, f64), out: 
     let (across, along) = if ridge_along { (front - back, house.wide) } else { (house.wide, front - back) };
     let middle = (back + front) / 2.0;
     let span = across + 2.0 * overhang;
-    let rise = span / 2.0 * house.pitch;
+    let rise = span / 2.0 * house.pitch();
     out.push(plot.gable([0.0, middle, eaves], [span, along + 2.0 * overhang, rise], ridge_along, material));
     let ridge_at = |share: f64| if ridge_along { [share, middle] } else { [0.0, middle + share] };
     if !house.thatched {

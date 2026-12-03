@@ -118,6 +118,16 @@ export function shipOf(body: string | null): Point | null {
   }
 }
 
+/** The social space a kept body last stood in (its `last`, `gear::last::Last`): its node, null for none. */
+export function stoodIn(body: string | null): string | null {
+  try {
+    const last = (JSON.parse(body ?? 'null') as { last?: { kind?: unknown; node?: unknown } | null } | null)?.last;
+    return last?.kind === 'social' && typeof last.node === 'string' ? last.node : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A node's room by its whole name, or null for a room that is no node's. */
 const nodeOf = (room: string | null) => (room?.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null);
 
@@ -129,20 +139,23 @@ const harder = (dungeon: NonNullable<ReturnType<typeof nodeRoom>>, patrol: NonNu
   dungeon.dungeon !== null && dungeon.seas > patrol.seas;
 
 /** Whether a kept character may arrive in `room` by a way that needs no one there: from `from`, the room that held it
- *  before (null for none), its ship lying at `ship` as the sea kept it; `reach` is the node's, null where unknown. A
- *  room that is no node's is not judged here. Words instead turn the character away whatever way it came, one of its
- *  company playing there or not. */
+ *  before (null for none), its ship lying at `ship` as the sea kept it, the social space it last stood in `stood` (its
+ *  node, null for none: `stoodIn`); `reach` is the node's, null where unknown. A room that is no node's is not
+ *  judged here. Words instead turn the character away whatever way it came, one of its company playing there or not. */
 export function arrives(
   room: string,
   from: string | null,
   ship: Point | null,
   reach: Reach | null,
   passages: Passages | null = null,
+  stood: string | null = null,
 ): boolean | string {
   if (passageRoom(room)) return passages !== null && intoPassage(room, from, passages);
   const region = room === from ? null : regionDungeonRoom(room);
   if (region) return offRegion(region, from, ship, reach);
   if (!room.startsWith('node-') || room === from || room === FIRST_ROOM) return true;
+  // Back to the social space it last stood in, as a character logs back in where it left one, whatever held it since.
+  if (stood !== null && room === `node-${stood}`) return true;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (!to) return false;
   const left = passageRoom(from);

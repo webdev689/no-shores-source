@@ -485,7 +485,8 @@ move together, by as far as the land under its deck's higher end moved, never on
 paths' heights are then read from the ground as it lies. An explore hub, a drawn social node, is laid after every
 other node, its claim last among those each layout keeps clear of, so the others are laid as they are without it: its
 section its claim and its spawns as drawn; where the city crate lays a town there, its dell carved to the town's
-floors between wooded banks, the town standing on pads at its level and its woods planted round it, else one lane
+floors between wooded banks, the town standing on pads at its level and its woods planted round it, its section the
+banks' claim with what stands past their cut and an arm along its ride, else one lane
 from its first spawn to its middle, carving nothing (`explore_hub::laid`, [[Explore Hubs]]). How long Saltmere's layouts
 take to plan and lay natively is unchecked. The bake and the land's worker settle them alike; a node's file takes its
 section, spawns and boxes from its layout.
