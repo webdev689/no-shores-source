@@ -34,7 +34,7 @@ fn defs() -> (&'static QuestsDef, usize) {
 
 /// A foe's fall anywhere.
 const FELLED: Event<'static> =
-    Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None });
+    Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None, art: false });
 
 /// A character pledged to the first house with every road done, so only the story counts.
 fn pledged_past_the_roads(defs: &QuestsDef) -> Character {
@@ -215,6 +215,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
         foe: "Collector",
         rank: 1,
         island: None,
+        art: false,
     });
     for _ in 0..3 {
         assert!(character.tell_in(defs, &guard), "a guard felled at the mouth");

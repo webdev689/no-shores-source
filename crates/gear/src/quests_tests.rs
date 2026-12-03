@@ -49,12 +49,14 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
             foe: slay.types.first().map_or("Collector", String::as_str),
             rank: 5,
             island: slay.island.as_deref(),
+            art: slay.art,
         }),
         Goal::Gather(gather) => Event::Gather(gather.resource.as_deref().unwrap_or("brineglass")),
         Goal::Cast(cast) => Event::Cast(&cast.spell),
         Goal::Sea(sea) => Event::Sea { side: &sea.side, how: sea.how.as_deref().unwrap_or("sink") },
         Goal::Land(land) => Event::Land(&land.island),
         Goal::Scavenge(_) => Event::Scavenge,
+        Goal::Dungeon(_) => Event::Finished,
         Goal::Enter(enter) => Event::Enter(&enter.node),
         Goal::Escort(_) => stepped(GoalKind::Escort),
         Goal::Tail(_) => stepped(GoalKind::Tail),
@@ -149,7 +151,7 @@ fn a_lesson_is_met_by_its_own_act_and_an_arrival_only_at_its_own_counter() {
 
 /// A foe's fall at the world's middle, with no places.
 fn kill<'told>(foe: &'told str, rank: u8, node: Option<&'told str>) -> Kill<'told> {
-    Kill { node, at: [0.0, 0.0], places: &[], foe, rank, island: None }
+    Kill { node, at: [0.0, 0.0], places: &[], foe, rank, island: None, art: false }
 }
 
 #[test]
@@ -170,6 +172,10 @@ fn a_kill_counts_within_its_place_and_forty_metres_past_of_its_type_rank_node_an
     let on = |island| Kill { island, ..kill("Captain", 3, None) };
     assert!(isle.met_by(&Event::Kill(on(Some("isle")))));
     assert!(!isle.met_by(&Event::Kill(on(Some("cove")))) && !isle.met_by(&Event::Kill(on(None))));
+    let art = goal(r#"{ "kind": "kill", "node": "moors", "art": true, "text": "t" }"#);
+    assert!(art.met_by(&Event::Kill(Kill { art: true, ..kill("Brute", 1, Some("moors")) })), "felled by the Art");
+    assert!(!art.met_by(&Event::Kill(kill("Brute", 1, Some("moors")))), "felled by a weapon");
+    assert!(tomb.met_by(&Event::Kill(Kill { art: true, ..kill("Reeve", 4, Some("pearl-tomb")) })), "any blow");
 }
 
 #[test]
