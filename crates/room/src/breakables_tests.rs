@@ -364,7 +364,7 @@ fn a_smashed_prop_stands_again_with_the_chests_but_never_round_a_foe_standing_in
 }
 
 #[test]
-fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_a_kept_room_or_a_space_nor_closing_a_path() {
+fn pots_urns_and_barrels_stand_in_corners_by_style_clear_of_the_way_doorways_kept_rooms_spaces_and_paths() {
     let (mut pots, mut barrels) = (0, 0);
     for number in 0..dungeon::PER_PATROL {
         let room = Room::dungeon(PATROL, number, Some((5, 9))).expect("a dungeon");
