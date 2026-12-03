@@ -30,9 +30,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 ## Built
 
 All on `main` and deployed: a merge deploys the page, the site, the rooms and the bot, updates the Reddit app, and
-releases the desktop app when its code changed ([[The Rooms Deploy When Their Code Changes]],
-[[The Discord Bot Deploys on Each Merge]], [[The Reddit App Updates on Each Merge]],
-[[The Desktop App Releases With Each Merge That Changes It]]).
+releases the desktop app for Windows and Linux when its code changed; the Mac's is run by hand
+([[The Rooms Deploy When Their Code Changes]], [[The Discord Bot Deploys on Each Merge]],
+[[The Reddit App Updates on Each Merge]], [[The Desktop App Releases With Each Merge That Changes It]],
+[[A Merge Releases the Desktop App for Windows and Linux Without Waiting for the Mac]]).
 
 - **The scaffold**: the client on WebGPU, the Rust repo checks, CI, this vault, the [[Pick List]] and [[Decisions]],
   the [[Toolkit]]; the [[World Map]] with the owner's nine continents, and the [[World Editor]].
