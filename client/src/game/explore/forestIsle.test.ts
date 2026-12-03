@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { groundHeight } from '../../islands/isleGround.ts';
+import { roleOf } from '../../islands/isleModules.ts';
 import { gridOf, type Point2 } from '../../islands/islePlan.ts';
 import { type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
+import { isleNodeLook } from '../skills/nodeShapes.ts';
 import { forestMeadow, tractIsle } from './forestIsle.ts';
 
 const doors = startForestDoors(
@@ -73,4 +75,23 @@ test("a tract shows as an island of its own: its modules, its dungeon's door and
     assert.ok(isle.ground, "its floor wears a grove's leaf litter");
   }
   assert.equal(ids.size, tracts.length, 'each depth its own island');
+});
+
+test("a tract's island lists its nodes, each one of its trees or ferns, worked as the tree or fern it is", () => {
+  for (const { tract, heights } of tracts) {
+    const isle = tractIsle(tract, heights, [5, 7]);
+    assert.deepEqual(isle.plan.nodes, tract.nodes, `${tract.stop.kind}: in the room's order`);
+    tract.nodes.forEach(([placement, growth], node) => {
+      const look = isleNodeLook(isle, node);
+      assert.equal(look?.skill, growth === 0 ? 'forestry' : 'gathering', `${tract.stop.kind}: node ${node}`);
+      const [module = NaN, x = NaN, y = NaN] = tract.placements[placement] ?? [];
+      assert.equal(roleOf(module), growth === 0 ? 'tree' : 'shrub', `${tract.stop.kind}: the piece it says it is`);
+      const shape = look?.shape;
+      const foot = shape?.kind === 'tree' ? shape.foot : shape?.kind === 'patch' ? shape.plants[0] : undefined;
+      assert.ok(
+        foot && Math.hypot(foot[0] - x - 5, foot[1] - y - 7) < 3,
+        `${tract.stop.kind}: node ${node} at its piece`,
+      );
+    });
+  }
 });

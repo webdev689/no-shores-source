@@ -99,7 +99,7 @@ const BLOCKS: Copies = {
 
 /** Stands the player in `block`, joining its room: the server's by its name, copy by copy, or playing alone the same
  *  room in the rooms' worker opened from its ask at `minute`; predicted on the tract's own ground, as its room stands
- *  bodies on it. */
+ *  bodies on it, its trees and ferns worked as the block's island shows them. */
 async function enterBlock(context: FootContext, block: InBlock, minute: number): Promise<Foot> {
   const ask = blockAsk(block.hub.id, block.week, block.depth, minute);
   const { node, facing } = blockPlace(block.tract, block.room, block.hub, block.came);
@@ -118,7 +118,7 @@ async function enterBlock(context: FootContext, block: InBlock, minute: number):
   const boxes = solidBlocks(tractBlocks(block.tract), -100);
   return grounded(
     link,
-    () => Foot.onDeck(context, node, Array.from(block.heights), open, { boxes, facing, gear }),
+    () => Foot.onDeck(context, node, Array.from(block.heights), open, { boxes, facing, gear, isle: block.isle }),
     async () => (await rulesOf(context)).combat.setForest(ask),
   );
 }

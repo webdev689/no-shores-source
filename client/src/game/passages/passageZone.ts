@@ -3,7 +3,14 @@
 // and no continent's land round it; and in both the floor a body is predicted on, as the room stands it.
 import { type DungeonLayout, readDungeon } from '../dungeonLayout.ts';
 import { groundHeight, type GroundLook } from '../../islands/isleGround.ts';
-import { gridOf, type IsleBlock, type IslePlacement, type IsleShown, type Point2 } from '../../islands/islePlan.ts';
+import {
+  gridOf,
+  type IsleBlock,
+  type IslePlacement,
+  type IslePlan,
+  type IsleShown,
+  type Point2,
+} from '../../islands/islePlan.ts';
 import { MODULE_NAMES } from '../../islands/isleModules.ts';
 import type { PassagePlan } from '../../rules/passageRules.ts';
 import { hollowGround, meadow } from './hollowLook.ts';
@@ -26,6 +33,8 @@ export interface OpenGround {
   readonly ring: readonly Point2[];
   readonly placements: readonly IslePlacement[];
   readonly blocks: readonly IsleBlock[];
+  /** Its life skills' nodes, as an island's plan lists them; none where the room stands none. */
+  readonly nodes?: IslePlan['nodes'];
   readonly sites: {
     readonly arrive: Point2;
     readonly facing: number;
@@ -61,6 +70,7 @@ export function openIsle(open: OpenGround, heights: Float64Array, place: Point2 
       wrecks: [],
       ring: open.ring,
       placements: open.placements,
+      ...(open.nodes ? { nodes: open.nodes } : {}),
       blocks: open.blocks,
     },
   };

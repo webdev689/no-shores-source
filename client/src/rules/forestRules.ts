@@ -46,8 +46,9 @@ export interface ForestDead {
  *  middle of the region round its hub in the world (whose sky lights it), every module set in it, the blocks they
  *  stand as, where nothing grows (under a cave's roof), the square its ground is laid in, its trail and how far either
  *  side of it is kept clear, where a body arrives and faces, its way in and its way on, whether it is barren (the
- *  Grey Tithe's waves shut its way on until the last is down), its dungeon's door, where it has one, its dead, and
- *  where its questline's marked body lies and its cache stands. */
+ *  Grey Tithe's waves shut its way on until the last is down), its dungeon's door, where it has one, its dead,
+ *  where its questline's marked body lies and its cache stands, and its life skills' nodes in the room's order, as an
+ *  island's plan lists them (`islePlan.ts`): the placement each is, and 0 a tree or 2 a fern. */
 export interface ForestTract {
   readonly stop: { readonly depth: number; readonly kind: string; readonly name: string };
   readonly climate: string;
@@ -68,6 +69,7 @@ export interface ForestTract {
   readonly door: ForestDungeonDoor | null;
   readonly dead: readonly ForestDead[];
   readonly marks: { readonly body: Point2; readonly cache: Point2 };
+  readonly nodes: readonly (readonly [placement: number, growth: number])[];
 }
 
 /** Every block a body stands against in a tract: its modules' and its dungeon's door's. */
@@ -91,6 +93,8 @@ const bareOf = (value: unknown): ForestBare => {
 };
 
 const DEAD_KINDS: readonly ForestDead['kind'][] = ['posed', 'note', 'search'];
+/** What a block's node is, as an island's plan numbers it: 0 a tree, 2 a fern (a shrub); its rocks are none. */
+const NODE_GROWTHS: readonly number[] = [0, 2];
 
 const deadOf = (value: unknown): ForestDead => {
   const raw = objectOf(value, 'a body');
@@ -150,6 +154,12 @@ export function readForestTract(answer: string): ForestTract | null {
   )
     fail(`arrival [${arrive.join(', ')}] lies outside its ground`);
   const [wayIn, wayOn] = [doorOf(sites.wayIn, 'way in'), doorOf(sites.wayOn, 'way on')];
+  const placements = list(ground.placements, 'placements', placement);
+  const nodeOf = (value: unknown): readonly [number, number] => {
+    const [piece = NaN, growth = NaN] = numbers(value, 2, 'a node');
+    if (whole(piece, "a node's placement") >= placements.length) fail(`a node is placement ${piece}, past the tract's`);
+    return NODE_GROWTHS.includes(growth) ? [piece, growth] : fail(`a node's growth ${growth} is no tree's nor fern's`);
+  };
   // The doors stand at the trail's ends (crates/wilds `Tract::lay`).
   for (const [door, end, what] of [
     [wayIn, trail[0], 'way in'],
@@ -161,7 +171,7 @@ export function readForestTract(answer: string): ForestTract | null {
     stop: { depth, kind: text(stop.kind, "stop's kind"), name: text(stop.name, "stop's name") },
     climate: text(raw.climate, "tract's climate"),
     regionAt: point(raw.regionAt, "region's middle"),
-    placements: list(ground.placements, 'placements', placement),
+    placements,
     blocks: list(ground.blocks, 'blocks', (each) => block(each)),
     bare: list(raw.bare, 'bare grounds', bareOf),
     ring: laidRing,
@@ -172,6 +182,7 @@ export function readForestTract(answer: string): ForestTract | null {
     door: dungeonDoorOf(raw.door ?? null),
     dead: list(raw.dead, 'dead', deadOf),
     marks: { body: point(marks.body, "the marked body's place"), cache: point(marks.cache, "the cache's place") },
+    nodes: list(raw.nodes, 'nodes', nodeOf),
   };
 }
 

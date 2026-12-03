@@ -56,7 +56,8 @@ export function forestMeadow(tract: ForestTract, heights: Float64Array) {
 }
 
 /** A tract as the islands' layer shows an island, in its own frame at `place` in the world: its modules, its
- *  dungeon's door where it has one, and its meadow on its heights, its floor a grove's leaf litter. */
+ *  dungeon's door where it has one, and its meadow on its heights, its floor a grove's leaf litter; and its nodes, so
+ *  its trees and ferns are worked and shown worked as an island's are. */
 export function tractIsle(tract: ForestTract, heights: Float64Array, place: Point2 = [0, 0]): IsleShown {
   return openIsle(
     {
@@ -71,6 +72,7 @@ export function tractIsle(tract: ForestTract, heights: Float64Array, place: Poin
         ...forestMeadow(tract, heights),
       ],
       blocks: tractBlocks(tract),
+      nodes: tract.nodes,
       sites: tract.sites,
     },
     heights,
