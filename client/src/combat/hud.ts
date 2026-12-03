@@ -109,6 +109,7 @@ export class Hud {
   private veil: ReturnType<typeof veilOf> = null;
   private ammo: { readonly ammo: number | null | undefined; readonly most: number | null } = { ammo: null, most: null };
   private actMeter: Node | null = null;
+  private overCrosshair: Node | null = null;
   private heading: number | null = null;
   /** The public event's banner under the compass, its stores' bars, the places the compass marks round the player
    *  (`from`), and how long the display has run, which the marks blink by. */
@@ -192,6 +193,7 @@ export class Hud {
     this.flash(frame, seconds);
     this.veil = veilOf(frame);
     [this.ammo, this.actMeter] = [{ ammo: frame.ammo, most: frame.ammoMost ?? null }, frame.actMeter ?? null];
+    this.overCrosshair = frame.overCrosshair ?? null;
     const spot = (point: readonly [number, number, number]) => {
       const onScreen = project(frame.matrix, point, frame.width, frame.height);
       return onScreen && { ...onScreen, depth: clipOf(frame.matrix, point)[2] };
@@ -487,6 +489,7 @@ export class Hud {
         // A life skill's act takes the crosshair's place, on a phone too: its look aims each blow.
         this.actMeter ?? (!PHONE.on && this.crosshair.node()),
         !PHONE.on && ammoNode(this.ammo.ammo, this.ammo.most),
+        this.overCrosshair,
         top,
         !inColumn &&
           this.callout.node(

@@ -246,6 +246,7 @@ impl Sent {
             hollow: room.hollow(),
             broken: &room.broken_bits(),
             forest_shut: room.forest_shut(),
+            anglers: &room.anglers_seen(),
         })
     }
 }

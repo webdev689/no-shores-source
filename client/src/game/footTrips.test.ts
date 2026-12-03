@@ -156,7 +156,8 @@ test("a land room's word on the ships parked by its island and the traffic ships
     { online: true, asks: false },
   );
   const parked = { player: 4, x: 10, y: 20, heading: 1, pace: 0, hull: 2, dress: [], name: [], emblem: 0 };
-  const word = { cache: [], revives: -1, events: [], encounter: null, darkness: false, reviving: [], outpost: 0 };
+  const quiet = { encounter: null, darkness: false, reviving: [], outpost: 0, players: [] };
+  const word = { cache: [], revives: -1, events: [], ...quiet };
   heard.snapshot({ ...word, ships: [parked], taken: [2_605] } as never);
   assert.deepEqual([held.ships, [...held.taken]], [[parked], [2_605]]);
   heard.snapshot({ ...word, ships: [], taken: [] } as never);

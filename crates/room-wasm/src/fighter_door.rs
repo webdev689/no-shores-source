@@ -21,6 +21,11 @@ thread_local! {
     static BREACH: std::cell::Cell<Option<(u8, u8)>> = const { std::cell::Cell::new(None) };
 }
 
+/// What `read` makes of the ground predicted on.
+pub(crate) fn with_floor<T>(read: impl FnOnce(&Floor) -> T) -> T {
+    FLOOR.with(|floor| read(&floor.borrow()))
+}
+
 /// Keeps `blocks` as the course predicted on, a Breach's run's forgotten.
 pub(crate) fn keep_course(blocks: movement::Blocks) {
     BREACH.with(|kept| kept.set(None));

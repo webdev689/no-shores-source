@@ -53,9 +53,10 @@ jobs:
           # (bot.yml), the schema's maker and its list (tools/numbered.json), the content they read, the toolchain, the
           # locks and the scripts that deploy, and this workflow.
           CODE: >-
-            crates/bake crates/city crates/combat crates/dungeon crates/foes crates/gear crates/isle crates/land
-            crates/layout crates/movement crates/naval crates/navmesh crates/passage crates/protocol crates/reach
-            crates/room crates/room-wasm crates/sailing crates/sky crates/town crates/wilds crates/world server
+            crates/bake crates/city crates/combat crates/dungeon crates/fishing crates/foes crates/gear crates/isle
+            crates/land crates/layout crates/movement crates/naval crates/navmesh crates/passage crates/protocol
+            crates/reach crates/room crates/room-wasm crates/sailing crates/sky crates/town crates/wilds crates/world
+            server
             :!server/bot tools/schema.mjs tools/numbered.json content/world content/passages content/explore
             content/islands/kits.json content/testground content/gear content/arts content/modules content/dungeon
             content/lore content/quests content/lifeskills

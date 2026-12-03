@@ -65,6 +65,7 @@ fn bare() -> Snapshot<'static> {
         hollow: None,
         broken: &[],
         forest_shut: false,
+        anglers: &[],
     }
 }
 

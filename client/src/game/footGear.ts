@@ -36,7 +36,6 @@ const ACTS = [
   ['Fell', 'Forestry'],
   ['Mine', 'Quarrying'],
   ['Reap', 'Gathering'],
-  ['Fish', 'Fishing'],
 ] as const;
 
 /** A life skill's level at its XP in all: the highest whose ten times its square it holds, 100 at most
@@ -148,10 +147,10 @@ export function useAt(
   const node = gear?.nodes.find(
     (each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M && there([each.x, each.y]),
   );
+  // A node of water has no act here: the rod offers its cast there (`footFishing.ts`).
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
   if (!node || !act || gear?.full?.includes(node.index)) return null;
   const words = `${act} · ${skill} ${skillLevel(gear?.standing?.skillXp[node.skill] ?? 0)}`;
-  // A fishing is asked as any node is, and the room says it comes later.
   return { words, run: () => ask({ kind: ASKS.gather, node: node.index }), gather: node, at: [node.x, node.y] };
 }
 

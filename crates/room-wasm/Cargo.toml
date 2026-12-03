@@ -14,6 +14,7 @@ gear = { path = "../gear" }
 isle = { path = "../isle" }
 combat = { path = "../combat" }
 dungeon = { path = "../dungeon" }
+fishing = { path = "../fishing" }
 foes = { path = "../foes" }
 land = { path = "../land" }
 movement = { path = "../movement" }

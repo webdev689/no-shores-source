@@ -8,6 +8,7 @@ import type { ArrivalSeen } from '../network/arrivalMessages.ts';
 import type { PublicEvent } from '../network/publicMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
+import type { Angling } from '../rules/fishingRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
 import {
   type Action,
@@ -92,6 +93,8 @@ export class Fighting {
   private respawnAsked = false;
   /** Whether Use is held over a fallen ally beside the player, sent with each tick's input (`footRevive.ts`). */
   reviving = false;
+  /** The rod at the water (`footFishing.ts`), each input's buttons for it. */
+  angling: Angling | null = null;
   /** Whether a menu is open on the player's screen, sent with each input for others to see over their head. */
   menuOpen = false;
   /** The seconds a slow frame ran past the page's cap, set each frame on foot: the player's own ticks and a room in
@@ -357,12 +360,16 @@ export class Fighting {
     // Arms the room would not let the player take up are bare hands, as the room makes them.
     const allowed = this.link.arms;
     const held = !allowed || allowed.length === 0 || allowed.includes(this.arms) ? this.arms : 0;
-    const arms = this.bearing ? 0 : held;
+    const arms = this.bearing || this.angling?.out ? 0 : held;
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
     const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
     const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
+    const rod = this.angling?.tick(sequence, controls.yaw, pitch, swing) ?? { rod: 0, out: false };
+    // While a line is out the room takes the attack as the rod's strike and swings nothing: none is predicted.
+    if (rod.out) intent.set(intentOf(controls, { pitch }));
+    const sentIntent = rod.out && swing ? intentOf(controls, { pitch, stroke: this.stroke }) : intent;
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
     const spawned = holding ? undefined : this.spawnsQueued.shift();
@@ -376,7 +383,7 @@ export class Fighting {
       this.anima.sent(cast.spell, from);
     }
     const parts = {
-      intent,
+      intent: sentIntent,
       look: this.look,
       arms,
       seen: this.seen,
@@ -384,6 +391,7 @@ export class Fighting {
       spawnLevel: spawned?.level ?? 0,
       respawn: this.respawnAsked && !holding,
       revive: this.reviving && !holding,
+      rod: rod.rod,
       menu: this.menuOpen,
       ...(gear === undefined ? {} : { ask: gear }),
       ...(cast === null ? {} : { cast }),

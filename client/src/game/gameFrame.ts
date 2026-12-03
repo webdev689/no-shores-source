@@ -406,7 +406,13 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());
     const patrols = patrolNews.hear(here.gear?.gear);
-    hud.toast(...toldNow(), ...reviveNotices.lines(performance.now()), ...patrols, ...playing.lore.toasts);
+    hud.toast(
+      ...toldNow(),
+      ...reviveNotices.lines(performance.now()),
+      ...patrols,
+      ...playing.lore.toasts,
+      ...(shown.said ?? []),
+    );
     heldHud(hud, footView, told);
     hideSeaHud(hud);
     hud.note(here.roomNote);

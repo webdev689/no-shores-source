@@ -413,7 +413,7 @@ fn an_arts_refusal_shares_its_number_with_no_other_answer_the_room_sends() {
         TRAVELLED,
         crate::patrol_tasks::PATROL_TAKEN,
         crate::breach::gate::GATE_SHUT,
-        crate::gather::FISHING_LATER,
+        crate::gather::fishing::NO_WATER,
     ]);
     let refused = [
         ArtRefusal::NoSuchArt,

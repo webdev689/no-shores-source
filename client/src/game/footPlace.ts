@@ -10,6 +10,7 @@ import type { GearAsk, GearState } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { FoeAsk, Reviving, SeenShip } from '../network/messages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import type { LinesHeard } from '../network/anglerMessages.ts';
 import type { Hollow } from '../network/bossRingMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { Cards } from '../player/cards.ts';
@@ -204,6 +205,8 @@ export interface Held {
   horses: readonly SeenHorse[];
   /** The Saltworm Warrens' hollow wall in its run at Elite, as the room last said; null in any other room. */
   hollow: Hollow | null;
+  /** Every line out or just ended, as the room last said (`footFishing.ts`). */
+  lines: LinesHeard;
 }
 
 /** What a join into a node's room asks of it besides: to stand before an entrance's door, coming out of its dungeon,
@@ -270,6 +273,8 @@ export interface FootFrame {
   readonly sting?: 'cadence' | 'victory' | 'defeat' | null;
   /** What moves on the land's held map, worked out only while it is up. */
   readonly map?: () => MapMarks;
+  /** What the player is told now of their own doing, toasted: how a line lost ended (`footFishing.ts`). */
+  readonly said?: readonly string[];
 }
 
 /** Runs `work` on a room just joined by `link`; should it throw, the link is let go first, so a trip that failed after

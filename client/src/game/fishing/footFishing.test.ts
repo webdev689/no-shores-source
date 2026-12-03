@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { MARK_FLOATS } from '../../combat/marks.ts';
+import type { LinesHeard } from '../../network/anglerMessages.ts';
+import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
+import type { Use } from '../footGear.ts';
+import { CAST, REEL, STRIKE } from './fishWords.ts';
+import { type AnglerHere, FootFishing, ROD_HELD, ROD_PUT_AWAY, lineDeed, pondAt } from './footFishing.ts';
+import { actView } from './fishAct.ts';
+
+/** Rules standing in for the room's: an act winds while Use is held and flies once it is let go; the sea lies due
+ *  north of wherever the player stands, and nowhere else. */
+const RULES: Pick<FishingRules, 'fishStep' | 'seaAhead'> = {
+  fishStep: (act, held) => {
+    const next = Float64Array.from(act ?? new Float64Array(ACT_NUMBERS));
+    if (act && next[0] === 0 && !held) next[0] = 1;
+    next[3] = Math.min(1, (next[3] ?? 0) + 0.25);
+    return next;
+  },
+  seaAhead: (_feet, yaw) => yaw === 0,
+};
+
+const POND = { index: 2, x: 2, y: 0, skill: 3 };
+const ORE = { index: 4, x: -2, y: 0, skill: 1 };
+const HERE: AnglerHere = {
+  feet: [0, 0, 0],
+  able: true,
+  mounted: false,
+  menu: false,
+  island: false,
+  social: false,
+  gear: { nodes: [POND, ORE], full: [] },
+  held: false,
+};
+const DRY: AnglerHere = { ...HERE, gear: null };
+
+/** An act at `phase`, its numbers at `set` laid too. */
+const actAt = (phase: number, set: Record<number, number> = {}) => {
+  const act = new Float64Array(ACT_NUMBERS);
+  act[0] = phase;
+  for (const [index, value] of Object.entries(set)) act[Number(index)] = value;
+  return act;
+};
+const lines = (act: Float64Array, acknowledged: number, node: number | null = null): LinesHeard => ({
+  anglers: [{ player: 1, act, from: [0, 0, 0], node }],
+  acknowledged,
+});
+
+test('E offers a cast at a node of water within reach, never past a fuller one or another use', () => {
+  const fishing = new FootFishing(RULES);
+  const offered = fishing.frame(HERE, null);
+  assert.deepEqual([offered?.words, offered?.holds, offered?.at], [CAST, true, [2, 0]]);
+  assert.equal(pondAt([0, 0, 0], [POND, ORE], [2]), null, 'a bag full for it');
+  assert.equal(pondAt([9, 0, 0], [POND], []), null, 'out of reach');
+  const other: Use = { words: 'Gather', run: () => undefined };
+  assert.equal(fishing.frame(HERE, other), other, 'anything else within reach comes first');
+  assert.equal(fishing.frame({ ...HERE, mounted: true }, null), null, 'not riding');
+  assert.equal(fishing.frame({ ...HERE, menu: true }, null), null, 'nor with a menu open');
+});
+
+test('E offers a cast at the sea only where the look met it at the last input, off social ground', () => {
+  const fishing = new FootFishing(RULES);
+  assert.equal(fishing.frame(DRY, null), null, 'no input yet');
+  fishing.tick(1, 0, 0, false);
+  assert.equal(fishing.frame(DRY, null)?.words, CAST, 'looking north at the sea');
+  fishing.tick(2, Math.PI, 0, false);
+  assert.equal(fishing.frame(DRY, null), null, 'looking south, inland');
+  fishing.frame({ ...DRY, social: true }, null);
+  fishing.tick(3, 0, 0, false);
+  assert.equal(fishing.frame({ ...DRY, social: true }, null), null, 'a social space or a home');
+});
+
+test('a press casts with its input, the rod held; the line flies once let go and says nothing then', () => {
+  const fishing = new FootFishing(RULES);
+  fishing.frame({ ...HERE, held: true }, null);
+  assert.deepEqual(fishing.tick(7, 0, 0, false), { rod: ROD_HELD, out: true });
+  fishing.tick(8, 0, 0, false);
+  const winding = fishing.frame({ ...HERE, held: true }, null);
+  assert.deepEqual([winding?.words, winding?.held], [CAST, 0.5], 'its ring gathering with the wind');
+  fishing.frame(HERE, null);
+  assert.deepEqual(fishing.tick(9, 0, 0, false), { rod: 0, out: true });
+  assert.equal(actView(fishing.line.act ?? []).phase, 'fly');
+  assert.equal(fishing.frame(HERE, null)?.words, '', 'nothing said while the line is in the air');
+  assert.equal(fishing.frame(HERE, { words: 'Gather', run: () => undefined })?.words, '', 'the line keeps E');
+});
+
+test("the room's word sets the line: the bite says Strike, the fight Reel with its ring, and the meter shows", () => {
+  const fishing = new FootFishing(RULES);
+  fishing.frame({ ...HERE, held: true }, null);
+  fishing.tick(1, 0, 0, false);
+  fishing.heard(lines(actAt(3), 1), 1, 0);
+  assert.equal(fishing.frame(HERE, null)?.words, STRIKE);
+  assert.equal(fishing.meter()?.id, 'hud:reel');
+  fishing.heard(lines(actAt(4, { 40: 0.25 }), 1), 1, 0);
+  assert.deepEqual(lineDeed(actView(fishing.line.act ?? [])), { words: REEL, held: 0.25 });
+  assert.equal(fishing.frame(HERE, null)?.held, 0.25);
+});
+
+test('a line lost is told once, for a while; a fish landed or a line put away says nothing', () => {
+  const fishing = new FootFishing(RULES);
+  const missed = actAt(5, { 1: 1, 45: 7, 46: 8 });
+  fishing.heard(lines(missed, 0), 1, 10);
+  assert.deepEqual(fishing.said(11), ['It got away']);
+  assert.deepEqual(fishing.said(14), [], 'told for three seconds');
+  fishing.heard(lines(missed, 0), 1, 20);
+  assert.deepEqual(fishing.said(20), [], 'the same line is not told again');
+  fishing.heard(lines(actAt(5, { 1: 2, 45: 9, 46: 9 }), 0), 1, 30);
+  assert.deepEqual(fishing.said(30), ['The hook slipped']);
+  fishing.heard(lines(actAt(5, { 1: 0, 45: 1, 46: 2 }), 0), 1, 30.5);
+  fishing.heard(lines(actAt(5, { 1: 4, 45: 3, 46: 4 }), 0), 1, 30.5);
+  assert.deepEqual(fishing.said(31), ['The hook slipped'], 'nothing new said');
+});
+
+test('a menu opened puts the line away, and the weapon stays away while it is out', () => {
+  const fishing = new FootFishing(RULES);
+  fishing.frame({ ...HERE, held: true }, null);
+  fishing.tick(1, 0, 0, false);
+  fishing.frame({ ...HERE, menu: true }, null);
+  assert.deepEqual(fishing.tick(2, 0, 0, false), { rod: ROD_PUT_AWAY, out: true });
+  assert.ok(fishing.out);
+});
+
+test("the walker holds the rod while the line is out, the figure's move only where the forge draws it whole", () => {
+  const fishing = new FootFishing(RULES);
+  const moves = (whole: boolean) => ({ drawsWhole: () => whole, frames: () => 6 });
+  assert.equal(fishing.held(moves(true)), null, 'no line');
+  fishing.frame({ ...HERE, held: true }, null);
+  fishing.tick(1, 0, 0, false);
+  const held = fishing.held(moves(true));
+  assert.equal(held?.tool.tool, 'rod');
+  assert.deepEqual(held?.move, { anim: 'angle', progress: 0.25 }, "the wind's frame, the second of six");
+  assert.equal(fishing.held(moves(false))?.move, null);
+});
+
+test("every line near is drawn: the player's own and another's into a node of water", () => {
+  const fishing = new FootFishing(RULES);
+  fishing.frame(HERE, null);
+  const other = { player: 2, act: actAt(2, { 5: 6, 6: 90 }), from: [0, 1, 0] as const, node: 2 };
+  fishing.heard({ anglers: [other], acknowledged: 0 }, 1, 0);
+  const marks = fishing.marks([0, -10, 3], 0, () => 0.5);
+  assert.ok(marks.length > 0);
+  assert.equal(marks.length % MARK_FLOATS, 0);
+  fishing.heard({ anglers: [{ ...other, act: actAt(5) }], acknowledged: 0 }, 1, 0);
+  assert.deepEqual(
+    fishing.marks([0, -10, 3], 0, () => 0.5),
+    [],
+    'none once it has ended',
+  );
+});

@@ -3,6 +3,7 @@ import type { Contact, FirstPerson } from '../firstperson/firstPerson.ts';
 import { FIELD_OF_VIEW } from '../editor/orbit.ts';
 import { widened } from './playerCamera.ts';
 import { ART_LIGHTS } from '../firstperson/fpFrames.ts';
+import type { ToolHeld } from '../firstperson/toolPictures.ts';
 import type { Pace } from '../firstperson/weaponMachine.ts';
 import type { Look } from '../network/messages.ts';
 import { SPELLS } from '../network/artMessages.ts';
@@ -31,7 +32,6 @@ import {
   fpWarmingOf,
 } from './animaShown.ts';
 import { cracking } from './animaPoses.ts';
-import type { ToolHeld } from '../firstperson/toolPictures.ts';
 import { HOVER_MOVE, SPARK_MOVES } from './castMoves.ts';
 
 /** Nearer than this, the third-person camera is inside the figure, so it is not drawn. */
@@ -113,6 +113,10 @@ export class Walker {
   fall: { readonly tumbling: boolean; readonly facing: number } | null = null;
   /** A life skill's tool in the right hand while it works a node (`game/footAct.ts`), the weapon put away. */
   tool: ToolHeld | null = null;
+  /** The rod while the player's line is out: the first person's tool, and the figure's move where the forge draws it
+   *  whole (the game's `footFishing.ts` sets it); null otherwise. */
+  rod: { readonly tool: ToolHeld; readonly move: { readonly anim: string; readonly progress: number } | null } | null =
+    null;
   lookDress: string;
   private readonly firstPerson: FirstPerson;
   private readonly forge: Cards;
@@ -303,7 +307,9 @@ export class Walker {
     const speed = Math.hypot(body.vx, body.vy);
     if (body.moving && body.mode === 'ground') this.stride += speed * seconds;
     // The weapon swings only while it is out, on foot, with the hands free; the click that draws it swings too.
-    const swings = controls.locked && outfit.drawn && holding && !player.mounted && !this.tool;
+    // A life skill's tool or the rod in hand holds the weapon off.
+    const working = this.tool ?? this.rod?.tool ?? null;
+    const swings = controls.locked && outfit.drawn && holding && !player.mounted && !working;
     const shooter = SHOOTERS.test(outfit.right ?? '');
     // A swing the rules end early (a dodge, a flinch, a guard) ends in the first person too, as does a bow's draw let
     // go too soon to shoot.
@@ -323,9 +329,9 @@ export class Walker {
       right: outfit.right,
       left: outfit.left,
       armour: { gauntlets: outfit.armour.gauntlets, boots: outfit.armour.boots },
-      drawn: outfit.drawn && !this.tool,
+      drawn: outfit.drawn && !working,
       moving: body.moving,
-      tool: this.tool,
+      tool: working,
       running: speed > (player.mounted ? GALLOP : RUNNING),
       stride: this.stride,
       casting: player.cast !== null,
@@ -393,9 +399,7 @@ export class Walker {
         anima: fight?.anima ?? null,
         act: player.act
           ? { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds }
-          : whistling === null
-            ? null
-            : { anim: WHISTLE_MOVE, progress: whistling },
+          : (this.rod?.move ?? (whistling === null ? null : { anim: WHISTLE_MOVE, progress: whistling })),
         // A bow's draw plays with the first person's, and a shot's frames over a gun's aim pose.
         fight: this.fall
           ? { kind: this.fall.tumbling ? 'tumble' : 'down', progress: 1 }

@@ -92,12 +92,6 @@ fn a_dungeons_vein_is_worked_once_each_run_by_each_account() {
     let back = room.join().expect("a room with space");
     room.own(back, "account-a");
     assert!(!room.nodes_for(back).any(|(index, _)| index == number), "spent for the run, however long it lasts");
-    let water = room.nodes().iter().position(|node| node.skill == Skill::Fishing);
-    if let Some(pool) = water.and_then(|pool| u8::try_from(pool).ok()) {
-        let at = room.nodes()[usize::from(pool)];
-        stand_at(&mut room, back, [at.x, at.y]);
-        assert_eq!(work(&mut room, back, pool, false), super::FISHING_LATER, "fishing comes later");
-    }
 }
 
 #[test]

@@ -3,6 +3,7 @@ import { FIGHTER_FLOATS, GLANCE_FLOATS, INTENT_FLOATS } from './fighters.ts';
 import { type Block, blockFloats } from './movementRules.ts';
 import { BrokenCourse, type LaidBox } from './brokenCourse.ts';
 import { exportsOf } from '../../../server/roomExports.ts';
+import { type FishingExports, type FishingRules, fishingOf } from './fishingRules.ts';
 
 /** The address of the room's rules a page serves under `base`. It names the protocol, which hashes the fight's
  *  layouts, so a cache never hands a new page an old `room.wasm`. */
@@ -75,7 +76,7 @@ const ORB_LEAD = 17;
 const ORB_FOE = 4;
 
 /** The combat crate's player tick and arms, running in WebAssembly: the same tick, to the bit, the room takes. */
-export interface CombatRules {
+export interface CombatRules extends FishingRules {
   readonly sizes: CombatSizes;
   /** Keeps these blocks as the course every later prediction moves on, less what lies broken (`setBroken`). */
   setCourse(blocks: readonly Block[]): void;
@@ -150,7 +151,7 @@ export interface CombatRules {
 /** A point in the world: x east, y south, z up, metres. */
 type Point3 = readonly [number, number, number];
 
-interface FightExports {
+interface FightExports extends FishingExports {
   readonly memory: WebAssembly.Memory;
   reserve(length: number): number;
   release(address: number, length: number): void;
@@ -217,6 +218,7 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
     lend(floatBytes(floats), (address) => exports.fighter_course(address, floats.byteLength));
   });
   return {
+    ...fishingOf(exports, lend, take),
     sizes,
     setCourse: (blocks) => course.setCourse(blocks),
     setBreakables: (sets) => course.setBreakables(sets),

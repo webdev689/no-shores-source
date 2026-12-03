@@ -65,7 +65,10 @@ impl Room {
             standing: found.standing,
             shown: found.shown.clone(),
             acknowledged: found.acknowledged,
-            work: found.gathering.map(|gathering| gathering.skill),
+            work: found
+                .gathering
+                .map(|gathering| gathering.skill)
+                .or_else(|| self.angling(player).then_some(gear::skills::Skill::Fishing)),
         })
     }
 

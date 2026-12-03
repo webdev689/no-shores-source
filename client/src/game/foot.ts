@@ -48,6 +48,7 @@ import { WalkView } from './widowsWalk.ts';
 import { hearRoom, type InDungeon, roomNameAt, unheard } from './footTrips.ts';
 import { type Fallen, fallenMarks, fallenOf } from './footRevive.ts';
 import { useHere } from './footUse.ts';
+import { FootFishing, movesOf } from './fishing/footFishing.ts';
 import { cameraFelt } from './dungeonCanvas.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
@@ -151,6 +152,8 @@ export class Foot {
   private readonly horses = new FootHorses();
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */
   private uses: Uses | null = null;
+  /** The rod at the water: E casts where the room would take it (`footFishing.ts`). */
+  private readonly fishing: FootFishing;
 
   private constructor(
     context: FootContext,
@@ -173,6 +176,8 @@ export class Foot {
     this.link = parts.link;
     this.fight = parts.fight;
     this.player = new PlayerFight(parts.fight, parts.combat, context.walker);
+    this.fishing = new FootFishing(parts.combat);
+    parts.fight.angling = this.fishing;
     this.steps = parts.fight.steps(context.movement);
     [this.otherPlayers, this.held, this.folk] = [people.otherPlayers, people.held, people.folk];
     this.foes = new FoeFigures(parts.roster);
@@ -410,6 +415,7 @@ export class Foot {
     const { trips, speak } = this.context;
     // The finds and drops stand alone too, as a public event's chests do: the room's word on the gear, online or alone.
     const gearHeard = this.held.gear ?? this.held.alone;
+    this.fishing.heard(this.held.lines, fight.player, clock);
     const found = this.finds.frame(gearHeard, clock, !!this.dungeon, paused);
     const shownAt = { forge, eye: shot.eye, clock, seconds, quiet: paused, holding: controls.held('use') };
     const horse = this.horses.frame(walker, fight, this.held.horses, this.otherPlayers, shownAt);
@@ -457,7 +463,7 @@ export class Foot {
       sea,
       drawn: { foes: foes.placed, others, figures: drawnAt, right, points: (body) => forge.points.ofBody(body) },
       clock,
-      more: [...dropped.marks, ...this.act.drawn.marks],
+      more: [...dropped.marks, ...this.act.drawn.marks, ...this.fishing.marks(shot.eye, clock, groundAt)],
       riders: [{ id: fight.player, feet, facing, mounted, boosting }, ...ridersOf(others, fight.others)],
       ownHands: screenFists(kicked, aspect, walker.fists),
       firstPerson: firstPerson && !cutscene,
@@ -501,7 +507,12 @@ export class Foot {
     const place = { node, held: this.held, dungeon, module, outpost, uses, publicView, nameOf: this.nameOf, context };
     const now = { able, body: walker.player.body, feet, facing, controls, fight, clock, gear, gearHeard, chests };
     const chosen = useHere({ ...place, horse: this.horses.use }, now);
-    this.using = this.act.using(chosen.using);
+    // Only a sea island's visit hands this foot its uses, whose ground the page holds as a deck's (`fishing_sea`).
+    const angler = { feet, able, mounted, menu: fight.menuOpen, island: this.uses !== null, gear: gearHeard };
+    const social = node.kind === 'social' || node.dwelling !== undefined;
+    const fished = this.fishing.frame({ ...angler, social, held: controls.held('use') }, chosen.using);
+    walker.rod = this.fishing.held(movesOf(forge, walker.shownDress));
+    this.using = this.act.using(fished);
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.
     if (!controls.held('use')) this.hold.release();
     const gathered = this.using?.held ?? this.hold.share(clock, able && !mounted, gearHeard);
@@ -525,6 +536,7 @@ export class Foot {
       arms: armsOf(this.gear?.gear ?? null, walker),
       public: shownPublic.shown,
       actMeter: this.act.meter,
+      overCrosshair: this.fishing.meter(),
     };
     const standing = this.standing;
     const hints = keysShown(standing, onFoot(walker, shown, fight, !controls.locked && !paused, bearer), this.fell);
@@ -532,20 +544,8 @@ export class Foot {
     const { quest, sting } = shownPublic;
     const props = [...(shownPublic.props ?? []), ...found.props];
     const map = () => mapMarksOf(fight.public, this.otherPlayers);
-    const framed = {
-      shot: this.act.drawnShot(shot),
-      ear,
-      figures,
-      standing,
-      marks,
-      lit,
-      hidden,
-      swings,
-      fight: fought,
-      hints,
-      dark,
-    };
-    return { ...framed, props, quest, sting, map };
+    const framed = { shot: this.act.drawnShot(shot), ear, figures, standing, marks, lit, hidden, swings, hints, dark };
+    return { ...framed, fight: fought, props, quest, sting, map, said: this.fishing.said(clock) };
   }
 
   /** Where the player stands with the section's edge, as the room said. */

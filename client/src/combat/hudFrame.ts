@@ -35,6 +35,8 @@ export interface HudFrame {
   /** A life skill's act under way: its meter, which stands over the crosshair in its place
    *  (`game/skills/actMeter.ts`). */
   readonly actMeter?: Node | null;
+  /** What stands over the crosshair besides it, drawn by its own maker: a line's reel meter (`reelMeter.ts`). */
+  readonly overCrosshair?: Node | null;
   /** The shots left, beside the crosshair, while the Ranged loadout is drawn; null while they are not shown. */
   readonly ammo?: number | null;
   /** The Ranged loadout's capacity, by which few shots left read as low; null unknown. */

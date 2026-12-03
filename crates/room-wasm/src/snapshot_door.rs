@@ -323,6 +323,7 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
     let spells: Vec<room::SpellSeen> = room.spells_seen().collect();
     let public = room.public_seen();
     let reviving = room.reviving_seen();
+    let anglers = room.anglers_seen();
     aboard
         .iter()
         .map(|&(at_sea, viewer)| {
@@ -363,6 +364,7 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
                 hollow: None,
                 broken: &[],
                 forest_shut: false,
+                anglers: &anglers,
             };
             (at_sea, protocol::snapshot_bytes(&snapshot))
         })
