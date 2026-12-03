@@ -156,10 +156,9 @@ Asked whether its work goes into the first mission's pull request or one of its 
   Flag's ports**: timber wharves, sailing ships at anchor, a fort over the water. Black Flag is the reference for the
   feel; nothing of it comes over ([[Own Work]]).
 - **Its tile is among the Weirlands' tiles** on the island screen ([[World Map]], "Regions").
-- **It starts across the open Saltgrass Downs**, with other players about, as the first mission does, and **the Downs
-  lead into the Weirlands**: the player crosses the Downs and goes over into the Weirlands, to the harbour near the
-  edge between them. This is the one way from the Downs into a place of another region; every other place of the
-  Weirlands is still reached from the sea.
+- **It starts across the open Saltgrass Downs**, as the first mission does, and **the Downs lead into the
+  Weirlands**: the player crosses the Downs and goes over into the Weirlands, to the harbour near the edge between
+  them.
 - **On the Downs the player fights once, on the way over.**
 - **In the harbour the player goes through four fights** before the officer, and **follows a Tithe porter unseen**,
   carrying one of the sealed crates to the ship. **If the player is seen, a fight starts**: the alarm goes up, the

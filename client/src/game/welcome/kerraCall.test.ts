@@ -345,3 +345,18 @@ test('the introduction alone, from the Test Room: its reel at once wherever the 
   assert.equal(walking(), null, 'the walk done, back to the Test Room');
   endWalk();
 });
+
+test('her word for a later story waits for the player’s next visit once an earlier story’s was said in this one', async () => {
+  const { call, said, frame, finish } = staged(state({ standing: standing({ pledge: 1 }), story: lane(8) }));
+  for (let frames = 0; said.length === 0 && frames < 300; frames++) frame();
+  assert.deepEqual(said, ['kerraOrders'], 'the first story’s last word: get some rest, she will come find them');
+  finish();
+  await settled();
+  const harbour = { ...lane(0), quest: QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1 };
+  const next = state({ standing: standing({ pledge: 1 }), story: harbour });
+  for (let frames = 0; frames < 240 / STEP_S; frames++) frame({ gear: next });
+  assert.deepEqual(said, ['kerraOrders'], 'not back with the second story while they are still here');
+  call.leave();
+  for (let frames = 0; said.length === 1 && frames < 300; frames++) frame({ gear: next });
+  assert.deepEqual(said, ['kerraOrders', 'kerraHarbour'], 'the next time they come to Overlook');
+});

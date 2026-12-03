@@ -264,21 +264,13 @@
     "kerraHarbour": [
       {
         "who": "kerra",
-        "say": "There you are. I've been over Thule's orders all night."
-      },
-      {
-        "who": "kerra",
-        "say": "One harbour comes up twice in them, on the Weirland shore. Tollhaven."
+        "say": "There you are. The line Thule went over twice names a harbour. Tollhaven."
       }
     ],
     "kerraHarbourAsks": [
       {
         "who": "kerra",
-        "say": "Whatever comes out of that dig goes to Tollhaven. Crated, sealed, and shipped."
-      },
-      {
-        "who": "kerra",
-        "say": "Tollhaven's ships answer to Thule. I want to know where these go."
+        "say": "Everything they dig out is crated there. I want to know where it goes."
       }
     ],
     "kerraCrates": [
@@ -308,7 +300,7 @@
       },
       {
         "who": "kerra",
-        "say": "They say he's never once called for help. He's never needed to."
+        "say": "They say he fights his own fights. He won't call for help."
       }
     ],
     "kerraSendsHarbour": [
@@ -336,7 +328,7 @@
     "harbourFirst": [
       {
         "who": "kerra",
-        "say": "That's Tollhaven below you. The yard first. Everything that comes through is counted there."
+        "say": "Their tally yard comes first. Everything that comes in is counted there."
       }
     ],
     "heardTallyYard": [
@@ -360,13 +352,14 @@
     "tallyYardCalls": [
       {
         "who": "guard",
-        "say": "The yard! Someone's in the yard!"
+        "say": "Someone's in the yard!",
+        "kind": "bark"
       }
     ],
     "tallyYardWon": [
       {
         "who": "kerra",
-        "say": "All those tallies, and the crates on none of them. Keep going."
+        "say": "Counted and never written down. Someone wants no record of these. Keep going."
       }
     ],
     "heardBondedStores": [
@@ -390,7 +383,8 @@
     "bondedStoresCalls": [
       {
         "who": "guard",
-        "say": "Shut the stores! Get the doors shut!"
+        "say": "Shut the stores!",
+        "kind": "bark"
       }
     ],
     "bondedStoresWon": [
@@ -402,7 +396,7 @@
     "heardCraneWharf": [
       {
         "who": "calder",
-        "say": "Easy on that line. One goes in the water, you go after it."
+        "say": "Someone's loose in the yard. Double the stores and keep loading."
       },
       {
         "who": "porter",
@@ -416,7 +410,8 @@
     "craneWharfCalls": [
       {
         "who": "guard",
-        "say": "On the wharf! Get down here!"
+        "say": "On the wharf!",
+        "kind": "bark"
       }
     ],
     "craneWharfWon": [
@@ -432,13 +427,13 @@
     "porterSets": [
       {
         "who": "porter",
-        "say": "Last one for the Cragmoor run. Mind the seal, he says. As if."
+        "say": "Last one for the Cragmoor run. Mind the seal, he says."
       }
     ],
     "porterAlarm": [
       {
         "who": "porter",
-        "say": "Thief! There's a thief on the stores!"
+        "say": "Thief! Someone's after the cargo!"
       },
       {
         "who": "guard",
@@ -452,11 +447,7 @@
       },
       {
         "who": "kerra",
-        "say": "Cragmoor. That's Thule's port."
-      },
-      {
-        "who": "kerra",
-        "say": "The battery's guns cover that quay. Take them before you go near the ship."
+        "say": "The battery's guns cover that quay. Silence them before you go near her."
       }
     ],
     "heardBattery": [
@@ -472,13 +463,14 @@
     "batteryCalls": [
       {
         "who": "guard",
-        "say": "Up on the guns! Up!"
+        "say": "Up on the guns!",
+        "kind": "bark"
       }
     ],
     "batteryReeve": [
       {
         "who": "reeve",
-        "say": "You've had your fun. The Portreeve wants you alive, if it's all the same."
+        "say": "Hold them here. The Portreeve will want this one himself."
       }
     ],
     "batteryWon": [
@@ -494,7 +486,7 @@
       },
       {
         "who": "calder",
-        "say": "You've cost me a tide. Let's see what you cost yourself."
+        "say": "The tide won't wait for either of us."
       }
     ],
     "calderAboard": [
@@ -504,7 +496,7 @@
       },
       {
         "who": "kerra",
-        "say": "He's aboard. Let him go. Watch where she heads."
+        "say": "He's aboard. Let him go."
       },
       {
         "who": "calder",
@@ -514,11 +506,11 @@
     "kerraAboard": [
       {
         "who": "kerra",
-        "say": "Don't look so surprised. Someone had to bring her round."
+        "say": "I've brought your ship round. I'll take the helm."
       },
       {
         "who": "kerra",
-        "say": "I'll take the helm. Get aboard, and we'll follow them."
+        "say": "Get aboard. We're not done with Calder yet."
       }
     ]
   },

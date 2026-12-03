@@ -5,8 +5,9 @@ status: in force
 ---
 # Mission 2's Harbour Is Tollhaven, Kerra Comes Back on the Next Visit to Overlook, and Its Harbour Is Left by Ship
 
-With the second mission built ([[Mission 2 Runs Through a Tithe Harbour, Duels Portreeve Calder, and Ends as the Ship
-Gets Away]]), the owner asked for its audit: "Audit this and ensure its perfect".
+With the second mission built
+([[Mission 2 Runs Through a Tithe Harbour, Duels Portreeve Calder, and Ends as the Ship Gets Away]]), the owner asked
+for its audit: "Audit this and ensure its perfect".
 
 Told that the harbour needs a name the player hears from Kerra and reads on its tile, that Claude had made up
 "Greyhythe", and that no line may name a place the owner has not named ([[Dialogue]], rule 7), and asked what it should

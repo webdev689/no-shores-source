@@ -109,6 +109,8 @@ export class KerraCall {
   private readonly asked = new Set<string>();
   /** A word said while the room was out of reach (no gear of its word), asked of it once a frame has its gear again. */
   private owed: string | null = null;
+  /** The story whose word she said on this visit: a later story's first waits for the player's next visit. */
+  private saidOf: string | null = null;
   /** The bearing to turn the player to, until the frame takes it. */
   private turn: number | null = null;
   /** Seconds since she set off back into the town. */
@@ -172,7 +174,8 @@ export class KerraCall {
     const due = callDue(here.gear);
     // A reel holding the view (Thule's orders, after Hask's fall said here) is something said too.
     const quiet = here.quiet !== false && !here.held && !this.voice.reeling;
-    const said = this.asked.has(due?.key ?? '') || this.owed === due?.key;
+    const rested = this.saidOf === null || this.saidOf === due?.quest;
+    const said = this.asked.has(due?.key ?? '') || this.owed === due?.key || !rested;
     if (!due || !quiet || said || here.node.id !== FIRST_NODE || here.node.kind !== 'social') return;
     const way = this.wayIn(you, here);
     if (!way) return;
@@ -184,7 +187,7 @@ export class KerraCall {
       {
         play: (scene) => this.voice.say(scene),
         heard: () => {
-          this.owed = due.key;
+          [this.owed, this.saidOf] = [due.key, due.quest];
           [this.phase, this.going] = ['going', 0];
         },
         faces: () => {
@@ -361,7 +364,7 @@ export class KerraCall {
     if (this.phase !== 'idle' || this.voice.reeling) this.voice.hush();
     this.letGo();
     this.asked.clear();
-    this.owed = null;
+    [this.owed, this.saidOf] = [null, null];
   }
 }
 
