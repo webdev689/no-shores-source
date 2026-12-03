@@ -15,6 +15,7 @@ import {
   toWorld,
 } from './aimCamera.ts';
 import { batteryMouths, hullBox, SLOOP_HULL } from '../ships/hulls.ts';
+import type { Box } from './shipClear.ts';
 import type { SideName } from '../rules/fightRules.ts';
 
 type Point = readonly [number, number, number];
@@ -61,12 +62,19 @@ test("over a broadside the eye stands 4 m out past its guns' middle, 3 m toward 
   nearPoint(eyeOf('port'), [port[0] - AIM_EYE.outM, port[1] + AIM_EYE.aftM, port[2] + AIM_EYE.upM]);
 });
 
-test('over the bow guns the eye stands 4 m on past them, or farther, clear of the jib that reaches out beyond', () => {
+test('over the bow guns the eye stands 4 m on past them, or farther, clear of the canvas set out beyond', () => {
   const [mouth = [0, 0, 0] as const] = batteryMouths(SLOOP_HULL, 'bow');
-  // Without its canvas, 4 m ahead of its guns.
-  nearPoint(endEye('bow', mouth, [1, 0, 0], []), [mouth[0] + AIM_EYE.aheadM, mouth[1], mouth[2] + AIM_EYE.upM]);
-  // The Sloop's jib's stay runs out 16.25 m forward of its middle: the eye stands 1.2 m past it.
-  nearPoint(toLocal(SHIP, eyeOf('bow')), [16.2511 + AIM_EYE.clearM, mouth[1], mouth[2] + AIM_EYE.upM], 1e-3);
+  const ahead: Point = [mouth[0] + AIM_EYE.aheadM, mouth[1], mouth[2] + AIM_EYE.upM];
+  // Without its canvas, 4 m ahead of its guns: the Sloop's hull ends short of that.
+  nearPoint(endEye('bow', mouth, [1, 0, 0], []), ahead);
+  nearPoint(toLocal(SHIP, eyeOf('bow')), ahead, 1e-3);
+  // A jib set out to 16.25 m forward of its middle, as DFO's own boxes hold its canvas: the eye stands 1.2 m past it.
+  const jib: Box = [
+    [2, -1, 3],
+    [16.2511, 1, 9],
+  ];
+  const rigged = { ...SHIP, canvas: [jib] };
+  nearPoint(toLocal(rigged, eyeOf('bow', rigged)), [16.2511 + AIM_EYE.clearM, mouth[1], mouth[2] + AIM_EYE.upM], 1e-3);
 });
 
 test('over the fire barrels the eye stands 5.5 m straight up, lifted clear of anything of its own it would stand in', () => {

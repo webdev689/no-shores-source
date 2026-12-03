@@ -2,9 +2,9 @@
 // them in. The display draws it as it draws the on-foot HUD (`combat/seaReadout.ts`): the player's SHIP PLATE at the
 // top left is the vitals' long thin bars (Hull over Sails over Crew, the helm's step and a fire chip under them); the
 // SHIP'S BAR at the bottom left holds its abilities as the Arts' bar holds theirs (each battery's reload, bow, port,
-// starboard and stern, the burst, the brace and the load); the TARGET CARD under the compass is the target's plate (the faction's emblem, its name, one
-// hull bar in its rank's colour, its class, distance and state as small words); the TALLY of the last volley; and the
-// WARNING under the card while a battery is run out at the player's ship.
+// starboard and stern, the burst, the brace and the load); the TARGET CARD under the compass is the target's plate (the
+// faction's emblem, its name, one hull bar in its rank's colour, its class, distance and state as small words); the
+// TALLY of the last volley; and the WARNING under the card while a battery is run out at the player's ship.
 import { BAR_TONES, VITAL_SIZES } from './barFrame.ts';
 
 /** The loads a ship's guns take. */

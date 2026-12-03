@@ -62,10 +62,10 @@ pub(crate) fn afloat(vessel: &Vessel) -> bool {
 }
 
 impl Clash {
-    /// The fight of a Tithe ship and the friendly ship it met, each under its sails, the Tithe ship where it lay and the
-    /// friendly ship brought in close to it (`Fight::bring_in`), under the swell and the wind of `weather`: the Tithe
-    /// ship's seed draws the fight's chances. The friendly ship fights in its own hull under the players' flag, at the
-    /// Tithe ship's level.
+    /// The fight of a Tithe ship and the friendly ship it met, each under its sails, the Tithe ship where it lay and
+    /// the friendly ship brought in close to it (`Fight::bring_in`), under the swell and the wind of `weather`: the
+    /// Tithe ship's seed draws the fight's chances. The friendly ship fights in its own hull under the players' flag,
+    /// at the Tithe ship's level.
     #[must_use]
     pub(crate) fn begin(
         (tithe, friend): (Hostile, Friendly),

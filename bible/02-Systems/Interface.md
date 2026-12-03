@@ -1318,16 +1318,17 @@ lost strip and falling pieces), and the ship's bar is built of the Arts' bar's o
   The rings are the Tenets' ring in brass, the icons drawn cell by cell as the Arts' are (`combat/shipIcons.ts`). An
   ability ready has its ring lit and glowing in brass. A battery reloading is dimmed under the Tenets' dark wedge,
   sweeping clockwise away as it loads, its whole seconds standing in it under 10 s (the stern's short pause between
-  barrels counts none); the battery the look bears on glows a wider gold whatever it is doing, as DFO's lights it. The burst, while it runs, is lit near white round its ring, the light draining
-  clockwise as its 4 s run out, then sweeps as it recharges, counting its last seconds. The brace is lit the same
-  way, whole, while it is held. An ability flashes as it is used (a battery fires, the burst begins, the brace is
-  taken, the load changes), its frame brightening for 0.25 s, or ringed white for 0.5 s with less motion asked for. One that
-  cannot be used greys under a hatch: the batteries while braced or once the ship is no longer afloat (the stern too
-  once its barrels are rolled), the burst once it is no longer afloat, the brace and the load once it is going down. The keycaps show each key as bound, for
-  the keys or the pad played last: a key in words, a mouse's button as the key strip's pixel mouse with that button
-  lit in brass, drawn on the cap, and the pad's button as its picture; the load's is the wheel while no key steps the
-  load. The bar is laid from a list of abilities (`ships/shipAbilities.ts`), so another ability is one more entry,
-  and it goes with the readout.
+  barrels counts none); the battery the look bears on glows a wider gold whatever it is doing, as DFO's lights it. The
+  burst, while it runs, is lit near white round its ring, the light draining clockwise as its 4 s run out, then sweeps
+  as it recharges, counting its last seconds. The brace is lit the same way, whole, while it is held. An ability flashes
+  as it is used (a battery fires, the burst begins, the brace is taken, the load changes), its frame brightening for
+  0.25 s, or ringed white for 0.5 s with less motion asked for. One that cannot be used greys under a hatch: the
+  batteries while braced or once the ship is no longer afloat (the stern too once its barrels are rolled), the burst
+  once it is no longer afloat, the brace and the load once it is going down. The keycaps show each key as bound, for the
+  keys or the pad played last: a key in words, a mouse's button as the key strip's pixel mouse with that button lit in
+  brass, drawn on the cap, and the pad's button as its picture; the load's is the wheel while no key steps the load. The
+  bar is laid from a list of abilities (`ships/shipAbilities.ts`), so another ability is one more entry, and it goes
+  with the readout.
 - **The horse's ring**
   ([[Other Ships Wear Their Players' Marks, the Sea Map Has No Fog, and New Players Ride a Bay That Bursts]]): while the
   player rides, the rider's boost stands at the bottom left in the Arts' place (no Art is cast from the saddle), one

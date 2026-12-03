@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type AimShip, batteryEye, mouthsOf, toLocal } from '../editor/aimCamera.ts';
+import { batteryEye, mouthsOf, toLocal } from '../editor/aimCamera.ts';
 import type { MarkDrawer } from '../editor/naval.ts';
 import { sweptBoxes } from '../editor/shipClear.ts';
 import { SLOOP_HULL } from '../ships/hulls.ts';

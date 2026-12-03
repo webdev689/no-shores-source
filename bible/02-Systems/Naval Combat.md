@@ -133,11 +133,11 @@ sea's soundscape ([[Ambience]]).
   ([[Shipyard]]).
 - **Fire barrels** (`fight_barrels.rs`, `BARREL`): a ship carries 4, and a release with the look astern rolls one over
   the stern, the next ready 1.2 s later, whatever its crew; none left, the release is refused. A barrel lands 1.5 m
-  astern of its mouth and floats there, drifting with the wind at a tenth of its speed; armed after 1.6 s, it bursts on the first ship
-  of another flag whose hull it lies within 7 m of (never the one that rolled it), and one that meets none sinks after
-  90 s. Its blast is a hull hit of 45, half again in a sea fight and through both ships' gear as a ball's is, halved
-  for a braced crew, and it always sets a fire that burns 2.5 hull a second for 12 s. A stern lay shows each barrel's
-  fall from its mouth to where it lands, a 2 m mark there, and is never on target.
+  astern of its mouth and floats there, drifting with the wind at a tenth of its speed; armed after 1.6 s, it bursts on
+  the first ship of another flag whose hull it lies within 7 m of (never the one that rolled it), and one that meets
+  none sinks after 90 s. Its blast is a hull hit of 45, half again in a sea fight and through both ships' gear as a
+  ball's is, halved for a braced crew, and it always sets a fire that burns 2.5 hull a second for 12 s. A stern lay
+  shows each barrel's fall from its mouth to where it lands, a 2 m mark there, and is never on target.
 - **The loads** are round, grape, chain and heated shot, with DFO's factors over round shot: grape is slower and wider
   and kills men (less as its flight lengthens), chain tears canvas, heated shot sets a ship alight. A loaded side drawn
   for a new load takes half its reload; one loading keeps its progress.
@@ -251,18 +251,19 @@ share of their rudder and the sail the rung whose way is nearest. Under the ladd
   round: so they are round to their broadside as the range comes to their reach, as a player who turns at it is, and
   rank, not the order of the turns, decides the fight. A ship running from them they run down astern, then sheer out to
   its beam; with their bow guns loaded they run it down for where those guns' ball would meet it, while that lies
-  within their reach and past their dead zone (DFO's `chaserLead`). Otherwise they bring the side that costs least to bear on where their balls will meet him, laid abeam once
-  they will be round within their reach, else bent off the beam to open or close their range of 50 m, and once presented
-  keep station with sail. They bend round his hull and sound the land ahead, swinging off a foul course.
+  within their reach and past their dead zone (DFO's `chaserLead`). Otherwise they bring the side that costs least to
+  bear on where their balls will meet him, laid abeam once they will be round within their reach, else bent off the beam
+  to open or close their range of 50 m, and once presented keep station with sail. They bend round his hull and sound
+  the land ahead, swinging off a foul course.
 - **Their guns.** A battery loaded, in reach, near its way (a broadside within 30 degrees of its beam, the bow guns
   within 24 of the bow), bearing soon and whose lay would strike runs out: the tell. Their reach is reckoned centre to
   centre as a player's balls strike them: their guns' reach, their own half beam (or, for the bow guns, how far forward
-  of their middle they stand) out to their mouths, and the mark's depth along the line of fire (half its length end-on, half its beam abeam); their
-  lay strikes if it passes through the mark's middle or its near side. With the ship they fight within 20 degrees of
-  dead astern and under 45 m, they roll a fire barrel over the stern as soon as one is ready, with no tell.
-  It fires no sooner than 1.3 s on, within their gunners' window, long or short by the gunners' want of skill. Their
-  gunners lead the mark by its way as they last saw it (smoothed over a second, so a mark that comes about is led
-  where it was going), and each volley they misjudge as its side runs out
+  of their middle they stand) out to their mouths, and the mark's depth along the line of fire (half its length end-on,
+  half its beam abeam); their lay strikes if it passes through the mark's middle or its near side. With the ship they
+  fight within 20 degrees of dead astern and under 45 m, they roll a fire barrel over the stern as soon as one is ready,
+  with no tell. It fires no sooner than 1.3 s on, within their gunners' window, long or short by the gunners' want of
+  skill. Their gunners lead the mark by its way as they last saw it (smoothed over a second, so a mark that comes about
+  is led where it was going), and each volley they misjudge as its side runs out
   ([[Ships Show Their People, and Captains' Gunners Misjudge]]): where the mark stands across their line as they fire
   (up to 80 m at the mark), its speed (up to 80%) and course (up to 40°) as they lead it, and their elevation (up to
   3°), each at their whole want of skill and a Major's rank, scaled by both, and most often small (the mean of two
@@ -720,18 +721,18 @@ from DFO's `aimCamera.js`, `navalRender.js`, `navalHud.js`, `navalLoads.js` and 
 - **The eye** (`AimCamera`, `batteryEye`) eases over DFO's 0.22 s, smoothstepped, from the view's own to its
   battery's place, and home once let go. Over a broadside it stands 4 m out past its guns' middle along their fire,
   3 m toward the stern and 5.5 m up. Over the bow chasers it stands 5.5 m up and ahead along the keel, 4 m past them or
-  1.2 m past the farthest reach of the hull and its canvas as set (DFO's own boxes), whichever is farther (`endEye`), so nothing of
-  the ship stands between the eye and the arcs. Over the fire barrels it stands 5.5 m straight over their mouth,
-  lifted 1.2 m clear of the hull and canvas there, so a barrel's fall and its ring lie under it. On its way out from
-  the guns it stops 1.2 m short of any other ship's hull. From one battery to the next its place eases in the ship's
-  own frame, so it slides round the hull and never jumps, and it rides the ship as drawn, its heave, pitch and heel.
-  Only the eye moves: the view looks where the player looks, as wide as ever. A sinking ship's guns are silent: its
-  eye never moves.
+  1.2 m past the farthest reach of the hull and its canvas as set (DFO's own boxes), whichever is farther (`endEye`), so
+  nothing of the ship stands between the eye and the arcs. Over the fire barrels it stands 5.5 m straight over their
+  mouth, lifted 1.2 m clear of the hull and canvas there, so a barrel's fall and its ring lie under it. On its way out
+  from the guns it stops 1.2 m short of any other ship's hull. From one battery to the next its place eases in the
+  ship's own frame, so it slides round the hull and never jumps, and it rides the ship as drawn, its heave, pitch and
+  heel. Only the eye moves: the view looks where the player looks, as wide as ever. A sinking ship's guns are silent:
+  its eye never moves.
 - **Where it lays** (`aimLook`): along the view's middle from the eye. Its bearing picks the battery; its range is
   how far out along that battery's fire it meets the water (DFO's `lookReach`: where the look meets the water while
   that moves out less than 30 m a degree, then on at that rate through the horizon, up to 0.35 rad over it); and its
-  ray runs on from the eye, so a ship under the crosshair is laid on. Out of the aim the orbit keeps its own clamp; let go under it, the
-  view eases back up into it over the same 0.22 s.
+  ray runs on from the eye, so a ship under the crosshair is laid on. Out of the aim the orbit keeps its own clamp; let
+  go under it, the view eases back up into it over the same 0.22 s.
 - **Firing**: letting go fires the battery the look bears on, as it stands (a quick click, let go before the eye has
   come round, fires where the look already is, as DFO's does), or the rules say why it cannot ("No fire
   barrels left.", a battery still loading). A left click while aiming holds fire; the sea's fight says "Hold fire."

@@ -60,16 +60,11 @@ test('a ship at sea and a fleet vessel name their hull in `hull`', () => {
 });
 
 test("each hull's bow guns and fire barrels stand where the rules' arms put them", async () => {
-  const arms = await readFile(new URL('../../../crates/naval/src/arms.rs', import.meta.url), 'utf8');
+  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const { hullEnds } = JSON.parse(written) as { hullEnds: Record<string, Record<'bow' | 'stern', number[][]>> };
   HULL_NAMES.forEach((name, hull) => {
-    const block = new RegExp(`pub const ${name.toUpperCase()}_ARMS: Arms = Arms \\{([\\s\\S]*?)\\n\\};`).exec(
-      arms,
-    )?.[1];
-    assert.ok(block, `${name}'s arms`);
     for (const end of ['bow', 'stern'] as const) {
-      const set = new RegExp(`\\b${end}: &(\\[\\[.*?\\]\\]),`).exec(block)?.[1];
-      assert.ok(set, `${name}'s ${end}`);
-      assert.deepEqual(batteryMouths(hull, end), JSON.parse(set), `${name}'s ${end}`);
+      assert.deepEqual(batteryMouths(hull, end), hullEnds[name]?.[end], `${name}'s ${end}`);
     }
   });
 });

@@ -352,14 +352,14 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   left: the captain at sea and in no fight for 3 s more (so the held map's step ticks and the gunnery's is read), the
   sea lays it 100 m off their ship, on their heading, its side to them, within a Sloop's 149 m throw: abeam to
   starboard, else to port, else 60 or 120 degrees off the bow on either side, the first whose water lies 40 m clear of
-  every coast, a rolled island's too, and is reached from the ship over no land (`hulk_spot`); with none, it waits. It is laid in a fight of
-  the captain's own, their ship hove to (`lay_hulk`): it lies hove to with its hull at the share it struck at, is
-  never boarded, and fires nothing. A ball of the captain's that strikes it is the step, and the last of the task;
-  the hulk is scuttled and goes down, and its fight ends with it. Sailed more than 600 m from it before the ball is
-  in, it leaves the fight, which ends, and is laid off their beam again 3 s later. Gone down, it lays nothing, pays
-  nothing, and counts for no road and no bounty. Every step reads "Anywhere" at sea, the gunnery's too; in the hulk's
-  fight (the sea's word says which fight is the hulk's, `lesson`) the tracker keeps the quest in place of the fight's
-  own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task
+  every coast, a rolled island's too, and is reached from the ship over no land (`hulk_spot`); with none, it waits. It
+  is laid in a fight of the captain's own, their ship hove to (`lay_hulk`): it lies hove to with its hull at the share
+  it struck at, is never boarded, and fires nothing. A ball of the captain's that strikes it is the step, and the last
+  of the task; the hulk is scuttled and goes down, and its fight ends with it. Sailed more than 600 m from it before the
+  ball is in, it leaves the fight, which ends, and is laid off their beam again 3 s later. Gone down, it lays nothing,
+  pays nothing, and counts for no road and no bounty. Every step reads "Anywhere" at sea, the gunnery's too; in the
+  hulk's fight (the sea's word says which fight is the hulk's, `lesson`) the tracker keeps the quest in place of the
+  fight's own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task
   ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
 - **Bring it home**: docking at Overlook enters its social space, which meets it.
 
