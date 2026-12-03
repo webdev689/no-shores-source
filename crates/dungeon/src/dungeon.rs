@@ -448,7 +448,8 @@ impl Dungeon {
     /// What a body runs into beside the rock, each (min x, min y, max x, max y, bottom, top), absolute: every
     /// doorway's two jambs, up to its ceiling, then every pillar, then every prop's solid (a hanging has none), then
     /// every fixture's, then every great space's sights' (`sights.rs`), then every mural's, statue's and relic's
-    /// (`dress.rs`), then every landmark's, then a mission pit's. A sights' solid stands from its own bottom in one storey, every other on the floor of the storey under its top.
+    /// (`dress.rs`), then every landmark's, then a mission pit's. A sights' solid stands from its own bottom in one
+    /// storey, every other on the floor of the storey under its top.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
         let mut boxes = Vec::with_capacity(self.frames.len() * 2 + self.pillars.len());
