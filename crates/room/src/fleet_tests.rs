@@ -186,7 +186,7 @@ fn their_ship_is_their_orders_stepped_by_the_rules_to_the_bit() {
 }
 
 #[test]
-fn a_captain_is_called_round_their_ship_four_at_most_and_all_sent_off_at_once() {
+fn a_captain_is_called_round_their_ship_and_brought_in_four_at_most_and_all_sent_off_at_once() {
     let (mut fleet, player) = rowing(1);
     let mut sequence = 4;
     let mut call = |fleet: &mut Fleet, call: Call| {
@@ -204,7 +204,8 @@ fn a_captain_is_called_round_their_ship_four_at_most_and_all_sent_off_at_once() 
     for vessel in fleet.fight().ships.values().filter(|vessel| vessel.command().is_some()) {
         let (east, south) = (vessel.ship.x - own.x, vessel.ship.y - own.y);
         let apart = (east * east + south * south).sqrt();
-        assert!((600.0..=1050.0).contains(&apart), "{apart}");
+        // Brought in to 250 m of it, give or take the ticks both have sailed since.
+        assert!((naval::fight::CLOSE_IN_M - 50.0..=naval::fight::CLOSE_IN_M + 50.0).contains(&apart), "{apart}");
     }
     fleet.take_events();
     call(&mut fleet, Call::SendOff);
