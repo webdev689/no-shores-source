@@ -1,6 +1,8 @@
 //! The dressing's laws over hundreds of dungeons: the murals, statues and relics, where each stands and what it keeps
 //! clear of, and each arena's great braziers.
 
+use crate::dress::apart;
+use crate::furnish::POST_CLEAR_M;
 use crate::{
     ARENA_BRAZIER_HALF_M, ARENA_BRAZIER_TOP_M, BLOCK_CELLS, CELL_M, Cell, Dungeon, EVERY_STYLE, Kind, MURAL_FOOT_M,
     MURAL_HIGH_M, MURAL_PROUD_M, MURAL_ROOM_CELLS, MURAL_WIDE_M, RELIC_HALF_M, RELIC_LIGHT_M, RELIC_PLINTH_M, SCONCE_M,
@@ -143,13 +145,20 @@ fn every_dungeon_holds_its_relics_on_plinths_in_dead_ends_off_the_main_way_where
 
 #[test]
 fn the_dressing_blocks_no_doorway_walk_post_portal_or_way_in_and_keeps_clear_of_every_other_solid() {
-    let mut dressed = 0;
+    let (mut dressed, mut by_post) = (0, 0);
     for (seed, laid) in every_dungeon() {
         let boxes = laid.boxes();
         let plane = laid.plane();
+        let post = laid.nearest_middle(laid.end, 1)[0];
         for solid in laid.dress_solids() {
             dressed += 1;
             let storey = laid.storey_under(solid[4] - 0.1);
+            // The floor round the Reeve's post stays open, as every piece and fixture with a solid leaves it.
+            if storey == laid.storey_of(post) {
+                by_post += 1;
+                let near = apart(laid.centre(post), &solid);
+                assert!(near >= POST_CLEAR_M, "seed {seed}: {solid:?} {near} m from the Reeve's post");
+            }
             // Every other solid on its storey stands clear of it: the one box it meets is its own.
             let others = boxes.iter().filter(|held| laid.storey_under(held[5]) == storey);
             let near = others.filter(|held| gap(&held[..4], &solid) < 0.05).count();
@@ -170,7 +179,7 @@ fn the_dressing_blocks_no_doorway_walk_post_portal_or_way_in_and_keeps_clear_of_
             assert!(free >= posts_for(laid.rooms[room].cells.len()), "seed {seed}: its band's posts");
         }
     }
-    assert!(dressed > 0, "nothing dressed");
+    assert!(dressed > 0 && by_post > 100, "{dressed} dressed, {by_post} on the Reeve's storey");
 }
 
 #[test]

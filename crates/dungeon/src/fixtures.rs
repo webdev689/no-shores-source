@@ -114,14 +114,25 @@ impl Fitting {
         } else {
             (CELL_M / 2.0 - LANTERN_OFF_WALL_M, None)
         };
-        if !self.may(dungeon, cell, Some(wall), solid.as_ref()) {
+        let z = if solid.is_some() { top / 2.0 } else { LANTERN_M };
+        let at = [x + dx * off, y + dy * off, z];
+        if !self.may(dungeon, cell, Some(wall), solid.as_ref()) || self.in_ledge(solid.as_ref(), at) {
             return false;
         }
         // A lantern fills no floor, but its cell then holds nothing else, as a hanging's does.
         self.take(cell, Some(wall), solid.is_some());
-        let z = if solid.is_some() { top / 2.0 } else { LANTERN_M };
-        self.fixtures.push(Fixture { at: [x + dx * off, y + dy * off, z], kind, solid });
+        self.fixtures.push(Fixture { at, kind, solid });
         true
+    }
+
+    /// Whether a light meets one of a great space's ledges: its solid, up from the floor, or where it has none its
+    /// flame.
+    fn in_ledge(&self, solid: Option<&[f64; 5]>, [x, y, z]: [f64; 3]) -> bool {
+        let ([min_x, min_y, max_x, max_y, top], bottom) = solid.map_or(([x, y, x, y, z], z), |&solid| (solid, 0.0));
+        self.ledges.iter().any(|ledge| {
+            let across = ledge[0] <= max_x && min_x <= ledge[2] && ledge[1] <= max_y && min_y <= ledge[3];
+            across && ledge[4] < top && bottom < ledge[5]
+        })
     }
 
     /// The pieces laid in this room of a kind, each its model and where its box stands.
