@@ -15,8 +15,6 @@ const BODY: Body = {
   vz: -12,
   facing: 1,
   mode: 'air',
-  crouched: false,
-  crouch: 0,
   grounded: 0,
   over: null,
   lip: 0,

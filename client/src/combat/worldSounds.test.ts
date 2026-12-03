@@ -41,7 +41,6 @@ const view = (over: Partial<FighterView> = {}): FighterView => ({
   z: 0,
   facing: 0,
   mode: 'ground',
-  crouched: false,
   aim: 0,
   side: 'players',
   arms: SWORD,
@@ -443,8 +442,6 @@ test("another rider's boost is heard as it begins, from their body as the room l
     vz: 0,
     facing: 0,
     mode: 'ground',
-    crouched: false,
-    crouch: 0,
   } as const;
   const seen = (boosting: number): SeenPlayer => ({
     player: 5,

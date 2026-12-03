@@ -1,5 +1,5 @@
-//! How a body moves, the same on the server and in a browser: walking, running and crouching on the ground and up
-//! steps, jumping and falling, catching a lip to hang, mantle or vault, shimmying along it, and climbing a wall too
+//! How a body moves, the same on the server and in a browser: walking and running on the ground and up steps,
+//! jumping and falling, catching a lip to hang, mantle or vault, shimmying along it, and climbing a wall too
 //! high to grab, on blocks standing on any terrain, a ship's deck among them. Bodies step by whole ticks of
 //! `TICK_SECONDS`, so a server and a browser predicting its own player step them alike.
 

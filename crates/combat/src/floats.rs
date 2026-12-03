@@ -23,10 +23,9 @@ pub const FIGHTER_FLOATS: usize = BODY_FLOATS + COMBAT_FLOATS + STATUS_FLOATS + 
 /// An intent's numbers: the controls', then the stroke held (0 none), guard, dodge, shoot, pitch, aim, the point an
 /// aimed shot is laid on (none for the look), and a drink asked.
 pub const INTENT_FLOATS: usize = CONTROLS_FLOATS + 10;
-/// A glance at a fighter, all another browser needs to draw it and mark it: x, y, z, facing, the body's mode,
-/// crouched, aim, side, arms, weight, health and its most, Grace and its whole, target (id + 1), then the action's kind
-/// and numbers.
-pub const GLANCE_FLOATS: usize = 16 + ACTION_NUMBERS;
+/// A glance at a fighter, all another browser needs to draw it and mark it: x, y, z, facing, the body's mode, aim,
+/// side, arms, weight, health and its most, Grace and its whole, target (id + 1), then the action's kind and numbers.
+pub const GLANCE_FLOATS: usize = 15 + ACTION_NUMBERS;
 
 /// The most a swap's ticks are kept as, in the buttons' number's six bits for them.
 const SWAP_MOST: u32 = 0x3f;
@@ -329,7 +328,6 @@ impl Fighter {
             body.z,
             body.facing,
             body.mode.number(),
-            flag(body.crouched),
             self.aim,
             f64::from(self.side.number()),
             f64::from(self.arms.code()),
@@ -357,17 +355,16 @@ impl Fighter {
             z: at(2),
             facing: at(3),
             mode: movement::Mode::from_number(at(4)),
-            crouched: at(5) != 0.0,
             ..movement::standing(at(0), at(1))
         };
         full[..BODY_FLOATS].copy_from_slice(&body.to_floats());
         // Side, arms, weight, health and its most, Grace and its whole; aim and target; might 1; the action's kind.
         let mut combat = [0.0; 21];
-        combat[..7].copy_from_slice(&[at(7), at(8), at(9), at(10), at(11), at(12), at(13)]);
-        (combat[9], combat[10], combat[19], combat[20]) = (at(6), at(14), 1.0, at(15));
+        combat[..7].copy_from_slice(&[at(6), at(7), at(8), at(9), at(10), at(11), at(12)]);
+        (combat[9], combat[10], combat[19], combat[20]) = (at(5), at(13), 1.0, at(14));
         full[BODY_FLOATS..BODY_FLOATS + combat.len()].copy_from_slice(&combat);
         let actions = BODY_FLOATS + combat.len();
-        full[actions..actions + ACTION_NUMBERS].copy_from_slice(&floats[16..]);
+        full[actions..actions + ACTION_NUMBERS].copy_from_slice(&floats[15..]);
         // A glance carries no statuses and no trim: the fighter seen reads as holding none, untrimmed.
         full[FIGHTER_FLOATS - TRIM_FLOATS..].copy_from_slice(&crate::trim::Trim::PLAIN.to_floats());
         Fighter::from_floats(&full)

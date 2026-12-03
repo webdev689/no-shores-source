@@ -115,7 +115,7 @@ test("death's words and Respawn stand inside a phone's safe area, its dark over 
 });
 
 const standing: FighterView = {
-  ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', crouched: false, aim: 0, side: 'players', arms: 0 },
+  ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', aim: 0, side: 'players', arms: 0 },
   ...{ health: 100, healthMax: 100, grace: 100, graceMax: 100, target: null, action: { kind: 'idle' } },
 };
 /** A public event's banner at its fullest, as a Court's Boss's slam is shown. */

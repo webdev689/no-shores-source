@@ -37,7 +37,7 @@ function paused(nodes: readonly { x: number; y: number; resource: number }[] = c
   fight = fighting;
   room.pump(TICK);
   const steps = fighting.steps({ tickSeconds: TICK } as unknown as MovementRules);
-  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const counted = { ticks: 0 };
   const tick = () => {
     steps.step({} as never, still);

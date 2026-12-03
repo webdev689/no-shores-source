@@ -21,8 +21,8 @@ code:
 ---
 # Movement
 
-How a body moves, by rules built to run the same on a server and in every browser: walking, running and crouching, up
-steps and off edges, jumping and falling, catching a lip to hang, mantle or vault, shimmying along it, and climbing a
+How a body moves, by rules built to run the same on a server and in every browser: walking and running, up steps
+and off edges, jumping and falling, catching a lip to hang, mantle or vault, shimmying along it, and climbing a
 wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The Player Plays as in DFO]]).
 
 ## How it works
@@ -33,7 +33,7 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   library compiled into it, so every machine rounds them alike ([[Agree to the Bit]]).
 - **Ticks.** A body moves in whole ticks of 1/60 s. Each tick takes the body and the player's controls: forward and
   sideways (held to -1 to 1), the look's bearing (wrapped within half a turn either way, as the fight's rules take it,
-  so a browser's step and a room's agree), run, mounted, and jump, crouch and the rider's boost pressed. A control
+  so a browser's step and a room's agree), run, mounted, and jump, let go and the rider's boost pressed. A control
   that is not a number counts as none, so a body never takes one in. A press between two ticks is kept for the next.
   The view turns every frame. The body is drawn eased from the tick before toward the last, so it moves smoothly, a tick
   behind.
@@ -67,12 +67,10 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   two points, a look's or a noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads
   every block a cell cannot hold (inside out, or not finite) besides, so a line is clear over the grid exactly as
   over the whole list (`crates/combat/tests/sight.rs`).
-- **Head room.** The body is 1.8 m tall standing and 1.0 m crouched. Rising, by a jump, a climb or going over a lip,
-  its head stops at the lowest underside over it: its feet stay that far below and its upward speed ends. A crouched
-  body under a ceiling too low to stand stays crouched, and a crouched jump there leaves it crouched; pressed into a
-  wall there, it does not start a climb, since a climb stands it up. A lip is a
-  block's top, and a slab overhead is never in the way, so it is never caught as a lip; a lip with no room
-  to stand over it, under a floor above, is not gone over.
+- **Head room.** The body is 1.8 m tall. Rising, by a jump, a climb or going over a lip, its head stops at the lowest
+  underside over it: its feet stay that far below and its upward speed ends. A lip is a block's top, and a slab
+  overhead is never in the way, so it is never caught as a lip; a lip with no room to stand over it, under a floor
+  above, is not gone over.
 - **Terrain.** The blocks stand on a terrain: any ground known by its height at a point (`Terrain`), so the rules
   need nothing of the crate that makes it. A node's room stands its bodies on the [[Land]]'s window round its node,
   and its city's boxes as blocks ([[Server]]); the [[Test Ground]] and its rooms use open ground at 0 m. A dungeon's
@@ -121,9 +119,9 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
 
 | Mode | What moves it on |
 |---|---|
-| Ground | Walks, runs, crouches or rides where the controls point. A jump, once the feet have stood 0.1 s, lifts it into the air, or goes over a lip within reach (1.8 m). Pressed into a wall too high to grab, stopped across its face however it slides along it and looking within 45° of square, it takes hold square to the wall and climbs ([[A Tall Wall Is Climbed Within 45° of Square]]). Off an edge higher than a step, it falls |
+| Ground | Walks, runs or rides where the controls point; let go does nothing. A jump, once the feet have stood 0.1 s, lifts it into the air, or goes over a lip within reach (1.8 m). Pressed into a wall too high to grab, stopped across its face however it slides along it and looking within 45° of square, it takes hold square to the wall and climbs ([[A Tall Wall Is Climbed Within 45° of Square]]). Off an edge higher than a step, it falls |
 | Air | Falls under gravity. Pressed into a wall with the lip within reach (1.95 m in the air), it hangs, facing the way it looked as it caught the lip, square or not, or goes over a low lip |
-| Hang | Hung as it was caught, never turned square. Sideways shimmies along the lip's face, only while the lip is still held both as caught and square to it, so a shimmy never rounds its end; forward goes over, square to the face, so it lands on the top as from a square hold; crouch lets go |
+| Hang | Hung as it was caught, never turned square. Sideways shimmies along the lip's face, only while the lip is still held both as caught and square to it, so a shimmy never rounds its end; forward goes over, square to the face, so it lands on the top as from a square hold; let go lets go |
 | Climb | Forward climbs and sideways moves along the wall; a jump kicks off it; at 1.8 m below the lip, it hangs. The
 lip of a face built of blocks stacked flush is the top of the stack, so a seam is climbed past, and a hold caught at a
 seam climbs on. A block on the wall's top is stacked on it only where its face is as near as the wall's, it reaches back
@@ -134,13 +132,12 @@ out past the face, or a post beside the hold, is not |
 
 ## Tuning
 
-DFO's numbers ([[The Player Plays as in DFO]]), in `TUNING`: walking 4.43 m/s, running 7.59, crouched 2.53; a foe on the
-ground at three quarters of those ([[Foes]], "Moving"). A jump leaves at 4.5 m/s against gravity of 20 m/s², about half
-a metre high; crouched, it leaves at 0.8 of that speed. Shimmying and climbing go at 1 m/s. Riding goes at 6 m/s and
-galloping at 12, until No Shores has riding speeds of its own; a rider's boost goes at 1.5 times the horse's pace
-(`ride_boost`) for 4 s (`boost_seconds`), then takes 12 s to recharge (`recharge_seconds`), the owner's numbers. A
-mantle or vault takes (0.25 + 0.22 × rise) × 1.05 seconds, DFO's time at middling skill. The eye stands 1.7 m over
-the feet, 0.8 m crouched; the crown 1.8 m, 1.0 m crouched.
+DFO's numbers ([[The Player Plays as in DFO]]), in `TUNING`: walking 4.43 m/s, running 7.59; a foe on the ground at
+three quarters of those ([[Foes]], "Moving"). A jump leaves at 4.5 m/s against gravity of 20 m/s², about half a metre
+high. Shimmying and climbing go at 1 m/s. Riding goes at 6 m/s and galloping at 12, until No Shores has riding speeds of
+its own; a rider's boost goes at 1.5 times the horse's pace (`ride_boost`) for 4 s (`boost_seconds`), then takes 12 s to
+recharge (`recharge_seconds`), the owner's numbers. A mantle or vault takes (0.25 + 0.22 × rise) × 1.05 seconds, DFO's
+time at middling skill. The eye stands 1.7 m over the feet; the crown 1.8 m.
 
 The slope limit is the game's own: terrain rising 1.19 m a metre, about 50°, is the steepest walked up, Claude's
 choice ([[The World Is Claude's to Mold]]). The pace is the same up a slope as on the flat.
@@ -158,7 +155,7 @@ browser's (`client/src/rules/nodeWindow.test.ts`) generates the continent and se
 cuts the same windows there, and steps them through the movement door. Both hold the same value.
 
 A tick's cost among a patrol area's boxes: bodies run 600 ticks each from the Saltgrass Downs' spawns and from
-every fiftieth of its 21,971 boxes, turning, running, jumping and crouching among its buildings. Natively
+every fiftieth of its 21,971 boxes, turning, running, jumping and letting go among its buildings. Natively
 (`cargo test --release -p room --test near_blocks -- --ignored --nocapture`) a tick takes 238 µs over the whole list
 and 8.0 µs through the grid; its boxes keep to what is drawn ([[Layouts]],
 "Boxes", [[What a Body Meets Keeps to What Is Drawn]]). The same test steps every run over the list and over the grid

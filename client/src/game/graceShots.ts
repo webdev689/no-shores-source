@@ -11,7 +11,7 @@ import type { Interface } from '../ui/ui.ts';
 const huds = new WeakMap<Interface, FightHud>();
 
 const FELLED = {
-  ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', crouched: false, aim: 0, side: 'players', arms: 0 },
+  ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', aim: 0, side: 'players', arms: 0 },
   ...{ health: 80, healthMax: 100, grace: 0, graceMax: 100, target: null, charges: 2 },
   action: { kind: 'staggered', elapsed: 0, cause: 'felled' },
 } as unknown as FighterView;

@@ -123,7 +123,7 @@ export function wardPlate(
   const healthMax = 100;
   const view = {
     ...{ x: ward.x, y: ward.y, z: goal.who ? floor : floor + WARD_RISE_M, facing: 0, mode: 'ground' as const },
-    ...{ crouched: false, aim: 0, side: 'players' as const, arms: 0, grace: 0, graceMax: 0 },
+    ...{ aim: 0, side: 'players' as const, arms: 0, grace: 0, graceMax: 0 },
     ...{ health: Math.round(Math.min(1, Math.max(0, ward.health)) * healthMax), healthMax, target: null },
     action: { kind: 'idle' as const },
   };

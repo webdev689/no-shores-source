@@ -51,7 +51,7 @@ chose "Yes, as XP does".
 |---|---|---|
 | The drink's length | 60 ticks, 1 s | "About 1 s" |
 | When the charge is spent | As the drink ends, with its health | A drink cut short then keeps its charge with nothing to give back |
-| The walk | The movement rules' walk, 4.43 m/s: no running, jumping or crouching; Haste still quickens it | "Walking pace" |
+| The walk | The movement rules' walk, 4.43 m/s: no running or jumping; Haste still quickens it | "Walking pace" |
 | Where a drink begins | Only at rest, standing on the ground, on foot, out of a loadout swap, with a charge held and health short of its most; never from a guard, a swing or a draw | As a ranged weapon's aim begins, from rest and never in a swap; a drink at full health would waste a charge |
 | The press | Kept 8 ticks, as the attack's, the guard's and the dodge's are | A press in a swing's or a dodge's last 8 ticks is not lost |
 | What cuts it short | Any blow that lands: a flinch, a stagger, a fall, a Charge's hold | "Hit only interrupts"; a drinker raises no guard, so no blow is blocked or parried |

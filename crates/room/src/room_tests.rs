@@ -8,7 +8,7 @@ const WALK: Controls = Controls {
     yaw: 0.3,
     run: false,
     jump: false,
-    crouch: false,
+    let_go: false,
     mounted: false,
     boost: false,
 };
@@ -164,7 +164,7 @@ fn a_move_name_that_is_not_one_and_a_look_past_its_limit_are_refused() {
     assert_eq!(room.input(player, showing(&"a".repeat(MOVE_LIMIT + 1))), Err(Refused::BadLook));
     let huge = Input { dress: Some("x".repeat(DRESS_LIMIT + 1)), ..input(1, WALK) };
     assert_eq!(room.input(player, huge), Err(Refused::BadLook));
-    assert_eq!(room.input(player, showing("crouch_walk")), Ok(()));
+    assert_eq!(room.input(player, showing("walk_left")), Ok(()));
 }
 
 #[test]
