@@ -38,7 +38,8 @@ export function openPassageRoom(room: Pick<RoomDoor, 'openPassage'>, name: strin
   return room.openPassage(asked.ask) ? '' : 'No such passage.';
 }
 
-/** Opens the block of a hub town's forest's room `name` at Unix minute `minute`: '' when it opened, else why not. */
+/** Opens the block of a hub town's forest's room `name`, or its dungeon's run's, at Unix minute `minute`: '' when it
+ *  opened, else why not. */
 export function openForestRoom(room: Pick<RoomDoor, 'openForest'>, name: string, minute: number): string {
   const asked = forestAsk(name, minute);
   if ('why' in asked) return asked.why;

@@ -70,6 +70,8 @@ export interface PassageHost {
   readonly now: () => number;
   /** The veil a block of the forest is gone into behind (`travel.ts`). */
   readonly behindVeil: ForestHost['behindVeil'];
+  /** The way into a block's dungeon by its door (`dungeonTrips.ts`). */
+  readonly forestDungeon: ForestHost['forestDungeon'];
 }
 
 export class PassageGame {

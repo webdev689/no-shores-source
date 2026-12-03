@@ -1,0 +1,142 @@
+//! A barren block's waves: a glade is always barren, and a stand one week in three by its own seed, so every copy of
+//! the block agrees. As players go through it the Grey Tithe's airship brings its foes in waves (`by_airship`), the
+//! first as a player stands in it and each next as the last is down, stood and sent hunting as a passage zone's are
+//! (`passage_foes.rs`): the roster at the block's depth, at its hub town's island's levels raised by depth as a zone's
+//! are (`passage::levels`). The deeper the block, the more waves. Its way on is shut until the last wave is down, which
+//! is told to every player in it (`Event::Waves`); after that it stays open for the room's life.
+
+use crate::Room;
+use crate::forest_room::Forest;
+use crate::garrison::{SPREAD, draws_of, index};
+use crate::passages::passage_foes::wave_from;
+use combat::fighter::FighterId;
+use combat::sight::bearing;
+use wilds::Tract;
+
+/// How many waves a barren block brings: two in the first five blocks, one more each five deeper, at most five.
+const WAVES_FIRST: u32 = 2;
+const DEPTHS_A_WAVE: u32 = 5;
+const WAVES_MOST: u32 = 5;
+/// How many foes a wave brings: two to four, and one more for each player past the first, at most three more.
+const WAVE_FEWEST: usize = 2;
+const WAVE_DRAWN: usize = 3;
+const WAVE_MORE_MOST: usize = 3;
+/// The draws a stand's barrenness and the waves' foes are drawn from, apart from the block's other draws.
+const BARREN_STREAM: u64 = 0xba44_e400;
+const WAVE_STREAM: u64 = 0x0f0e_57a7;
+
+/// A barren block's waves as they go: how many its airship brings and has brought, the foes of the last brought, the
+/// levels they stand at, and whether the last is down.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Waves {
+    pub most: u32,
+    pub called: u32,
+    pub standing: Vec<FighterId>,
+    pub levels: Option<(u8, u8)>,
+    pub cleared: bool,
+}
+
+/// Whether a block is barren by its tract's kind's key and seed: a glade always, a stand one week in three, no other
+/// kind.
+#[must_use]
+pub fn barren(key: &str, seed: u64) -> bool {
+    match key {
+        "glade" => true,
+        "stand" => index(&mut draws_of(seed ^ BARREN_STREAM), 3) == 0,
+        _ => false,
+    }
+}
+
+/// How many waves a barren block at `depth` brings.
+#[must_use]
+pub fn waves_at(depth: u32) -> u32 {
+    (WAVES_FIRST + depth.saturating_sub(1) / DEPTHS_A_WAVE).min(WAVES_MOST)
+}
+
+/// A barren block's waves at `depth` of `hub`'s forest, none brought yet; none for a block that is not barren. Its
+/// foes stand at the hub town's island's band raised by depth, or at no level where the hub town is on no island.
+pub(crate) fn waves_of(tract: &Tract, hub: &str, depth: u32) -> Option<Waves> {
+    let band = world::regions::of_node(hub).and_then(|region| gear::world::island_levels(&region.island));
+    let levels = band.map(|band| passage::levels(band, u8::try_from(depth).unwrap_or(u8::MAX)));
+    barren(&tract.key, tract.seed).then(|| Waves {
+        most: waves_at(depth),
+        called: 0,
+        standing: Vec::new(),
+        levels,
+        cleared: false,
+    })
+}
+
+impl Room {
+    /// Whether the block's way on is shut: its waves are not all down.
+    #[must_use]
+    pub fn forest_shut(&self) -> bool {
+        self.forest_block().and_then(|block| block.waves.as_ref()).is_some_and(|waves| !waves.cleared)
+    }
+
+    fn waves_mut(&mut self) -> Option<&mut Waves> {
+        match self.forest.as_mut() {
+            Some(Forest::Block(block)) => block.waves.as_mut(),
+            _ => None,
+        }
+    }
+
+    /// Each tick in a barren block: once the wave brought last is down, the next is brought while a player stands in
+    /// it; once the last is down, every player in it is told so, once.
+    pub(crate) fn keep_forest_waves(&mut self) {
+        let Some(waves) = self.forest_block().and_then(|block| block.waves.as_ref()) else { return };
+        let up = |id: &FighterId| self.foes.get(id).is_some_and(|foe| !foe.fighter.dead());
+        if waves.cleared || waves.standing.iter().any(up) {
+            return;
+        }
+        let (called, most) = (waves.called, waves.most);
+        if called >= most {
+            let players: Vec<_> = self.players.keys().copied().collect();
+            for player in players {
+                self.tell_quest(player, &gear::quests::Event::Waves);
+            }
+            if let Some(waves) = self.waves_mut() {
+                waves.cleared = true;
+            }
+            return;
+        }
+        let standing = self.bring_wave(called);
+        if !standing.is_empty()
+            && let Some(waves) = self.waves_mut()
+        {
+            (waves.called, waves.standing) = (called + 1, standing);
+        }
+    }
+
+    /// The `called`th wave brought by airship to the block's post or spot nearest a player of those at least CLEAR_M
+    /// from every one, each foe hunting the player nearest it: none with no player standing, or no place open.
+    fn bring_wave(&mut self, called: u32) -> Vec<FighterId> {
+        let Some(block) = self.forest_block() else { return Vec::new() };
+        let places: Vec<[f64; 2]> = block.posts.iter().chain(&block.spots).copied().collect();
+        let levels = block.waves.as_ref().and_then(|waves| waves.levels);
+        let depth = u8::try_from(block.depth).unwrap_or(u8::MAX);
+        let players = self.players_standing();
+        if players.is_empty() {
+            return Vec::new();
+        }
+        let Some(from) = wave_from(&players, places) else { return Vec::new() };
+        let mut draws = draws_of(self.world_seed ^ WAVE_STREAM ^ u64::from(called));
+        let more = self.players_judged().saturating_sub(1).min(WAVE_MORE_MOST);
+        let size = WAVE_FEWEST + index(&mut draws, WAVE_DRAWN) + more;
+        let mut ids = Vec::new();
+        for nth in 0..size {
+            let member = self.member(&mut draws, depth);
+            let turn = core::f64::consts::TAU * nth as f64 / size as f64;
+            let at = [from[0] + libm::sin(turn) * SPREAD, from[1] - libm::cos(turn) * SPREAD];
+            let facing = players.first().map_or(0.0, |(_, body)| bearing(at, [body[0], body[1]]));
+            ids.extend(self.stand_wave_foe(member, at, facing, (called * 16 + nth as u32, levels)));
+        }
+        self.by_airship(&ids);
+        self.hunt_wave(&ids, &players);
+        ids
+    }
+}
+
+#[cfg(test)]
+#[path = "forest_waves_tests.rs"]
+mod forest_waves_tests;

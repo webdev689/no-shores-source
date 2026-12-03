@@ -7,12 +7,12 @@ import { ASKS, gearOf } from './gearMessages.ts';
 
 test('a trip into a hub town’s forest reads back from the gear, and none outside one', () => {
   const builder = new flatbuffers.Builder(64);
-  const trek = GearTrek.createGearTrek(builder, builder.createString('underbough'), 2900, 3, 4);
+  const trek = GearTrek.createGearTrek(builder, builder.createString('underbough'), 2900, 3, 4, true);
   Gear.startGear(builder);
   Gear.addTrek(builder, trek);
   builder.finish(Gear.endGear(builder));
   const read = gearOf(Gear.getRootAsGear(new flatbuffers.ByteBuffer(builder.asUint8Array())));
-  assert.deepEqual(read.trek, { hub: 'underbough', week: 2900, depth: 3, from: 4 });
+  assert.deepEqual(read.trek, { hub: 'underbough', week: 2900, depth: 3, from: 4, dungeon: true });
   const bare = new flatbuffers.Builder(16);
   Gear.startGear(bare);
   bare.finish(Gear.endGear(bare));
@@ -24,7 +24,7 @@ test('the forest’s asks cross as the rules number them', async () => {
   const written = await readFile(new URL('../../../target/protocol/asks.json', import.meta.url), 'utf8');
   const asks = JSON.parse(written) as Record<string, number>;
   assert.deepEqual(
-    [ASKS.setOut, ASKS.forestOn, ASKS.forestBack, ASKS.forestHome],
-    ['SET_OUT', 'GO_ON', 'GO_BACK', 'GO_HOME'].map((name) => asks[`FOREST_${name}`]),
+    [ASKS.setOut, ASKS.forestOn, ASKS.forestBack, ASKS.forestHome, ASKS.forestDungeon],
+    ['SET_OUT', 'GO_ON', 'GO_BACK', 'GO_HOME', 'DUNGEON'].map((name) => asks[`FOREST_${name}`]),
   );
 });

@@ -26,6 +26,7 @@ pub enum GoalKind {
     Sea,
     Land,
     Scavenge,
+    Waves,
     Enter,
     Escort,
     Tail,
@@ -56,6 +57,7 @@ impl GoalKind {
             | Self::Sea
             | Self::Land
             | Self::Scavenge
+            | Self::Waves
             | Self::Enter
             | Self::Buy
             | Self::Wear
@@ -267,6 +269,8 @@ pub enum Goal {
     Sea(Beaten),
     Land(Landing),
     Scavenge(Plain),
+    /// A forest block's waves cleared, any block's.
+    Waves(Plain),
     Enter(Arrival),
     Escort(Escort),
     Tail(Tail),
@@ -329,6 +333,7 @@ impl Goal {
             Goal::Sea(_) => GoalKind::Sea,
             Goal::Land(_) => GoalKind::Land,
             Goal::Scavenge(_) => GoalKind::Scavenge,
+            Goal::Waves(_) => GoalKind::Waves,
             Goal::Enter(_) => GoalKind::Enter,
             Goal::Escort(_) => GoalKind::Escort,
             Goal::Tail(_) => GoalKind::Tail,
@@ -366,6 +371,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Waves(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
             | Goal::Ride(_)
@@ -391,6 +397,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Waves(_)
             | Goal::Enter(_)
             | Goal::Escort(_)
             | Goal::Tail(_)
@@ -421,6 +428,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Waves(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -446,6 +454,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Waves(_)
             | Goal::Enter(_)
             | Goal::Tail(_)
             | Goal::Puzzle(_)
@@ -478,6 +487,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Waves(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -523,6 +533,7 @@ impl Goal {
             ),
             Goal::Land(land) => matches!(event, Event::Land(island) if *island == land.island),
             Goal::Scavenge(_) => matches!(event, Event::Scavenge),
+            Goal::Waves(_) => matches!(event, Event::Waves),
             Goal::Enter(enter) => matches!(event, Event::Enter(node) if *node == enter.node),
             Goal::Escort(_) => stepped(GoalKind::Escort),
             Goal::Tail(_) => stepped(GoalKind::Tail),

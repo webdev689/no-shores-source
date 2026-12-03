@@ -80,3 +80,19 @@ fn a_trip_is_kept_with_the_character_and_a_save_without_one_reads() {
     character.end_trek();
     assert!(character.trek.is_none());
 }
+
+#[test]
+fn a_trip_goes_into_its_blocks_dungeon_and_comes_back_out_into_the_block() {
+    let mut character = Character::starting();
+    character.set_out(HUB, WEEK);
+    character.trek_on((HUB, WEEK, 1)).expect("on");
+    assert_eq!(character.trek_into_dungeon((HUB, WEEK, 1)), Err(Refusal::NoTrek), "another block's door");
+    assert!(!character.trek_out_of_dungeon((HUB, WEEK, 2)), "not gone into it");
+    assert_eq!(character.trek_into_dungeon((HUB, WEEK, 2)), Ok(()));
+    let read = Character::from_json(&character.to_json()).expect("reads");
+    assert!(read.trek.as_ref().is_some_and(|trek| trek.dungeon), "kept as it goes");
+    assert!(character.trek_out_of_dungeon((HUB, WEEK, 2)));
+    assert_eq!(trek(&character), (2, 1), "the trek as it was");
+    assert!(!character.trek_out_of_dungeon((HUB, WEEK, 2)), "once out, out");
+    assert!(!character.to_json().contains("dungeon"), "none written outside a dungeon");
+}

@@ -245,6 +245,7 @@ impl Sent {
             horses,
             hollow: room.hollow(),
             broken: &room.broken_bits(),
+            forest_shut: room.forest_shut(),
         })
     }
 }

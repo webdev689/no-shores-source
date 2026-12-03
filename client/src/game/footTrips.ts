@@ -1,6 +1,6 @@
 // Going into a dungeon and out again on foot: what E offers at a patrol's or an Elite Dungeon's entrance's door or a
 // dungeon's exit door, and the place a dungeon is played as.
-import { runAsk } from '../../../server/roomNames.ts';
+import { forestAsk, forestRoom, runAsk } from '../../../server/roomNames.ts';
 import { EVENT } from '../combat/cues.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { roomNow } from '../sky/worldClock.ts';
@@ -158,8 +158,9 @@ export function takeWipe(held: { wiped: boolean }, onFoot: boolean): boolean {
 }
 
 /** A dungeon's room played alone, in the rooms' worker: a patrol's shared dungeon from the patrol's node file at the
- *  voyage's `seas`, any other room (a run, a sea island's dungeon) from its name, which carries its tier, a patrol's
- *  run with the patrol's file too, as the servers open them (`runAsk`). */
+ *  voyage's `seas`, a forest block's from its block's ask (`forestAsk`), any other room (a run, a sea island's
+ *  dungeon) from its name, which carries its tier, a patrol's run with the patrol's file too, as the servers open them
+ *  (`runAsk`). */
 export function openAlone(
   module: WebAssembly.Module,
   outsideText: string,
@@ -167,7 +168,13 @@ export function openAlone(
   heard: Heard,
   seas: Difficulty = 'normal',
 ): Promise<RoomThread> {
-  const ask = runAsk(into.room, Math.floor(roomNow() / 60_000));
+  const minute = Math.floor(roomNow() / 60_000);
+  const forest = forestRoom(into.room)?.dungeon ? forestAsk(into.room, minute) : null;
+  if (forest) {
+    if ('why' in forest) return Promise.reject(new Error(forest.why));
+    return RoomThread.openForest(module, forest.ask, heard.snapshot, heard.gear);
+  }
+  const ask = runAsk(into.room, minute);
   const tier = Math.max(0, TIERS.indexOf(seas));
   return ask === null
     ? RoomThread.openDungeon(module, outsideText, into.number, heard.snapshot, heard.gear, tier)

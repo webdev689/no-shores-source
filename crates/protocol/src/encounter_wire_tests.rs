@@ -64,6 +64,7 @@ fn bare() -> Snapshot<'static> {
         horses: &[],
         hollow: None,
         broken: &[],
+        forest_shut: false,
     }
 }
 

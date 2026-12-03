@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ForestTract } from '../../rules/forestRules.ts';
+import type { ForestDungeonDoor, ForestTract } from '../../rules/forestRules.ts';
+import { answerText } from '../../player/gear.ts';
+import { DOOR_WORDS } from '../isleLaw.ts';
 import { forestRoom, forestRoomName } from '../rooms.ts';
 import {
   HOME_HOLD_S,
   RIDE_REACH_M,
+  SHUT,
   TURNED,
   WAY_REACH_M,
+  atDoor,
   atRide,
   blockAsk,
   blockPlace,
@@ -45,16 +49,18 @@ test('a block’s way on leads on, and its way in back a block, held home, and f
   assert.equal(wayAt(TRACT.sites, 120 - WAY_REACH_M, 0), 'on');
   assert.equal(wayAt(TRACT.sites, -120, WAY_REACH_M), 'in');
   assert.equal(wayAt(TRACT.sites, 0, 0), null, 'between them, neither');
-  assert.deepEqual(wayOffer('on', 3, 'The Glade', UNDERBOUGH, false), { words: 'Go on', press: 'on' });
-  assert.deepEqual(wayOffer('in', 3, 'The Glade', UNDERBOUGH, false), {
+  const open = { turned: false, shut: false };
+  assert.deepEqual(wayOffer('on', 3, 'The Glade', UNDERBOUGH, open), { words: 'Go on', press: 'on' });
+  assert.deepEqual(wayOffer('in', 3, 'The Glade', UNDERBOUGH, open), {
     words: 'Back to The Glade',
     under: 'Hold to go home to Underbough',
     press: 'back',
     hold: 'home',
   });
-  assert.deepEqual(wayOffer('in', 1, null, UNDERBOUGH, false), { words: 'Home to Underbough', press: 'home' });
-  assert.deepEqual(wayOffer('on', 3, 'The Glade', UNDERBOUGH, true), { words: TURNED, press: null }, 'week turned');
-  assert.deepEqual(wayOffer('in', 3, 'The Glade', UNDERBOUGH, true), { words: 'Home to Underbough', press: 'home' });
+  assert.deepEqual(wayOffer('in', 1, null, UNDERBOUGH, open), { words: 'Home to Underbough', press: 'home' });
+  const turned = { turned: true, shut: false };
+  assert.deepEqual(wayOffer('on', 3, 'The Glade', UNDERBOUGH, turned), { words: TURNED, press: null }, 'week turned');
+  assert.deepEqual(wayOffer('in', 3, 'The Glade', UNDERBOUGH, turned), { words: 'Home to Underbough', press: 'home' });
   assert.ok(atRide([200, 0], 200 - RIDE_REACH_M, 0) && !atRide([200, 0], 200 - RIDE_REACH_M - 1, 0));
 });
 
@@ -67,10 +73,10 @@ test('E let go of at a way in goes back, and held long enough home', () => {
 
 test('a block stands the player at its arrival, or come back just inside its way on facing in, as its room does', () => {
   const room = forestRoomName('underbough', 2900, 3);
-  const arrived = blockPlace(TRACT, room, HUB, false);
+  const arrived = blockPlace(TRACT, room, HUB, 'in');
   assert.deepEqual([arrived.node.spawns, arrived.facing], [[[-110, 0]], Math.PI / 2]);
   assert.deepEqual([arrived.node.id, arrived.node.name, arrived.node.continent], [room, 'The Stand', 'continent-1']);
-  const back = blockPlace(TRACT, room, HUB, true);
+  const back = blockPlace(TRACT, room, HUB, 'back');
   const [[x = NaN, y = NaN] = []] = back.node.spawns;
   assert.ok(Math.abs(x - 112) < 1e-9 && Math.abs(y) < 1e-9, `8 m inside the way on: ${x}, ${y}`);
   assert.equal(back.facing, -Math.PI / 2);
@@ -103,4 +109,33 @@ test('a room took the player once the kept character’s trip is in that very bl
   assert.ok(!trekIn(forestRoom('forest-underbough-w2901-d2'), trek), 'another week');
   assert.ok(!trekIn(forestRoom('forest-underbough-w2900-d2'), null), 'no trip yet');
   assert.ok(!trekIn(null, trek));
+});
+
+test('a barren block’s way on stays closed while its waves stand, and its ways back and home never do', () => {
+  const shut = { turned: false, shut: true };
+  assert.deepEqual(wayOffer('on', 3, 'The Glade', UNDERBOUGH, shut), { words: SHUT, press: null });
+  assert.equal(wayOffer('in', 3, 'The Glade', UNDERBOUGH, shut).press, 'back');
+  assert.equal(wayOffer('in', 3, 'The Glade', UNDERBOUGH, shut).hold, 'home');
+  assert.equal(SHUT, 'The way on stays closed until the last wave is down');
+  assert.equal(answerText(192), `${SHUT}.`, 'the room’s refusal says so');
+  const trek = { hub: 'underbough', week: 2900, depth: 2, from: 1 };
+  assert.deepEqual(trekHeard({ answered: 4, trek }, { answered: 5, answer: 192, trek }, false), { refused: 192 });
+});
+
+test('a block’s dungeon’s door is offered within reach, and one come out of it stands before it facing out', () => {
+  const door: ForestDungeonDoor = {
+    ...{ at: [40, 30], facing: Math.PI, module: null, blocks: [] },
+    ...{ style: 'crypt', seed: 7, tier: 'elite' },
+  };
+  assert.ok(atDoor(door, 40, 30 + WAY_REACH_M) && !atDoor(door, 40, 31 + WAY_REACH_M));
+  assert.equal(DOOR_WORDS[door.style], 'Descend into the crypt', 'its words a sea island’s door’s');
+  const out = blockPlace({ ...TRACT, door }, forestRoomName('underbough', 2900, 3), HUB, 'dungeon');
+  const [[x = NaN, y = NaN] = []] = out.node.spawns;
+  assert.ok(Math.abs(x - 40) < 1e-9 && Math.abs(y - 31.5) < 1e-9, `1.5 m before the door: ${x}, ${y}`);
+  assert.equal(out.facing, Math.PI);
+  const trek = { hub: 'underbough', week: 2900, depth: 2, from: 1 };
+  assert.equal(
+    trekHeard({ answered: 4, trek }, { answered: 5, answer: 0, trek: { ...trek, dungeon: true } }, false),
+    'yes',
+  );
 });

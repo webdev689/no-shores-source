@@ -73,6 +73,9 @@ pub enum Event<'told> {
     /// Landed on a sea island of a kind.
     Land(&'told str),
     Scavenge,
+    /// A forest block's waves cleared: the last wave the Grey Tithe's airship brought there down, told to every player
+    /// in the block.
+    Waves,
     /// Arrived in a node, by its id.
     Enter(&'told str),
     /// A smith's ware bought, by its slot.

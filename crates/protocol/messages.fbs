@@ -718,6 +718,9 @@ table Snapshot {
   hollow: [double];
   // In a fleet room, each fire barrel afloat: its number, then where it floats (x, y, z), four numbers a barrel.
   barrels: [double];
+  // In a block of a hub town's forest, whether its way on is shut while the Grey Tithe's waves stand over it
+  // (crates/room/src/forest_waves.rs); false in any other room.
+  forest_shut: bool;
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it

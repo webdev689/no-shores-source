@@ -34,12 +34,34 @@ fn door_json(door: &Door) -> serde_json::Value {
     json!({ "at": door.at, "facing": door.facing })
 }
 
+/// A block's dungeon's door as JSON: where it stands and faces out, its module set as the ground's are, the blocks it
+/// stands as, the style and seed of the dungeon behind it and its tier at `depth`; null for a block with none.
+fn dungeon_door_json(tract: &Tract, depth: u32) -> serde_json::Value {
+    let Some(door) = room::door_of(tract) else { return serde_json::Value::Null };
+    let module = room::door_placement(tract, &door);
+    let placed = module
+        .map(|each| [f64::from(each.module), each.at[0], each.at[1], each.at[2], each.turn, each.scale, each.lift]);
+    let blocks = module.map(|each| isle::dressing::blocks(&[each])).unwrap_or_default();
+    let blocks: Vec<[f64; 5]> =
+        blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
+    json!({
+        "at": door.at,
+        "facing": door.facing,
+        "module": placed,
+        "blocks": blocks,
+        "style": door.style,
+        "seed": door.seed,
+        "tier": room::dungeon_tier(depth),
+    })
+}
+
 /// The tract a hub's week's trip stands at `depth`, laid whole, as JSON: its stop (its depth, its kind's key and the
 /// name it is shown by), the forest's climate, the middle of the region round its hub in the world (whose sky lights
 /// it), its ground (every module set in it as [number, x, y, z, turn, scale, lift], the blocks its modules stand as, as
 /// [west, north, east, south, top], and the square its ground is laid in), where nothing grows (each [x, y, reach]),
-/// its trail and how far either side of it is kept clear, and its sites (where a body arrives and faces, its way in and
-/// its way on). Empty for a hub with no forest.
+/// its trail and how far either side of it is kept clear, its sites (where a body arrives and faces, its way in and
+/// its way on), whether it is barren, where the Grey Tithe's waves shut its way on until the last is down, and its
+/// dungeon's door where it has one (`dungeon_door_json`), else null. Empty for a hub with no forest.
 #[must_use]
 pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
     let json = |stop: &Stop, tract: &Tract| {
@@ -67,6 +89,8 @@ pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
                     "wayIn": door_json(&tract.way_in),
                     "wayOn": door_json(&tract.way_on),
                 },
+                "barren": room::barren(&tract.key, tract.seed),
+                "door": dungeon_door_json(tract, stop.depth),
             })
             .to_string(),
         )
@@ -126,6 +150,19 @@ mod tests {
         let number = |at: usize| f64::from_le_bytes(floats[at * 8..at * 8 + 8].try_into().unwrap());
         let (columns, rows) = (number(3), number(4));
         assert_eq!(floats.len() / 8, 5 + (columns * rows) as usize);
+    }
+
+    #[test]
+    fn a_page_reads_whether_a_tract_is_barren_and_its_dungeons_door() {
+        let read = |depth: u32| serde_json::from_str::<Value>(&forest_tract_json(HUB, 2_900, depth)).unwrap();
+        let with = (1..).map(read).find(|tract| !tract["door"].is_null()).expect("a block with a door");
+        let door = &with["door"];
+        assert_eq!(door["module"].as_array().map(Vec::len), Some(7), "its module set");
+        assert!(!door["blocks"].as_array().unwrap().is_empty(), "solid");
+        assert!(["caverns", "crypt", "mines"].contains(&door["style"].as_str().unwrap()));
+        assert!(["normal", "elite", "abyss"].contains(&door["tier"].as_str().unwrap()));
+        let glade = (1..).map(read).find(|tract| tract["stop"]["kind"] == "glade").expect("a glade");
+        assert_eq!((&glade["barren"], &glade["door"]), (&json!(true), &Value::Null), "barren, no dungeon");
     }
 
     #[test]

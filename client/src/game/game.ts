@@ -319,7 +319,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     setReady: (ready) => void ([playing.ready, playing.waited] = [ready, 0]),
     showDungeon: (layout, node) => dungeons.show(layout, node, undefined, () => passages.pieces()),
     companyPlaces: () => companyPlaces(link),
-    ...{ fallback: wayOut, isles: islesView, behindVeil },
+    ...{ fallback: wayOut, isles: islesView, behindVeil, forestDungeon: trips.forestDungeon },
     modelled: (hollow, module) => (hollow ? islesView.hasModule('passage', module) : dungeons.hasPassageModule(module)),
   });
   const pieces = piecesDrawer(gpu, () => passages.pieces());

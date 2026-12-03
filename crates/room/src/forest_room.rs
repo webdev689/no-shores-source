@@ -6,6 +6,8 @@
 //! word kept with the character (`gear::trek`), by which the next room judges the arrival (`server/arrival.ts`).
 
 use crate::asks::answer_code;
+use crate::forest_dungeon::{BlockDoor, door_of, door_placement};
+use crate::forest_waves::{Waves, waves_of};
 use crate::garrison::{node_seed, ring_bounds};
 use crate::{Floor, PlayerId, Room, Standing};
 use combat::sight::apart;
@@ -31,10 +33,13 @@ pub enum ForestAsk {
     GoBack,
     /// Goes home to the hub town by the block's way in.
     GoHome,
+    /// Goes into the block's dungeon by its door (`forest_dungeon.rs`).
+    EnterDungeon,
 }
 
 /// A block's room's own: its hub town, the week whose forest it stands in and its depth, its ways, the ring a little
-/// inside its floor's edge, and its posts and spots, where what comes will stand.
+/// inside its floor's edge, its posts and spots, where what comes will stand, its waves where it is barren
+/// (`forest_waves.rs`) and its dungeon's door where it has one (`forest_dungeon.rs`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ForestBlock {
     pub hub: String,
@@ -45,24 +50,30 @@ pub struct ForestBlock {
     pub floor: Vec<[f64; 2]>,
     pub posts: Vec<[f64; 2]>,
     pub spots: Vec<[f64; 2]>,
+    pub waves: Option<Waves>,
+    pub door: Option<BlockDoor>,
 }
 
-/// What the room keeps of the forest: a block's own, or its hub town's ride's end.
+/// What the room keeps of the forest: a block's own, its hub town's ride's end, or the block's whose dungeon it is.
 #[derive(Debug)]
 pub(crate) enum Forest {
     Block(Box<ForestBlock>),
     Ride { hub: String, at: [f64; 2] },
+    Dungeon { hub: String, week: u64, depth: u32 },
 }
 
-fn refused(refusal: Refusal) -> u8 {
+pub(crate) fn refused(refusal: Refusal) -> u8 {
     answer_code(Err(refusal))
 }
 
 /// A tract's ground as its block's room stands bodies on it, and a page predicts them on it: its heights and the
-/// blocks its modules stand as.
+/// blocks its modules stand as, its dungeon's door's among them.
 #[must_use]
 pub fn forest_ground(tract: &Tract) -> (Floor, Vec<movement::Block>) {
-    (Floor::Island(Box::new(tract.ground.clone())), tract.blocks.clone())
+    let door = door_of(tract).and_then(|door| door_placement(tract, &door));
+    let blocks =
+        tract.blocks.iter().cloned().chain(door.map(|door| isle::dressing::blocks(&[door])).unwrap_or_default());
+    (Floor::Island(Box::new(tract.ground.clone())), blocks.collect())
 }
 
 impl Room {
@@ -87,6 +98,8 @@ impl Room {
             floor: tract.floor.clone(),
             posts: tract.posts.clone(),
             spots: tract.spots.clone(),
+            waves: waves_of(tract, hub, depth),
+            door: door_of(tract),
         })));
         room
     }
@@ -128,10 +141,15 @@ impl Room {
         if self.forest_turned() && ask != ForestAsk::GoHome {
             return refused(Refusal::ForestChanged);
         }
+        if ask == ForestAsk::EnterDungeon {
+            return self.enter_forest_dungeon(player, [fighter.body.x, fighter.body.y]);
+        }
         let week_now = gear::clock::week_of(self.minute);
         let (way, reach, hub, week, depth) = match (ask, self.forest.as_ref()) {
             (ForestAsk::SetOut, Some(Forest::Ride { hub, at })) => (*at, RIDE_REACH_M, hub.clone(), week_now, 0),
-            (ForestAsk::SetOut, _) | (_, None | Some(Forest::Ride { .. })) => return refused(Refusal::NotInForest),
+            (ForestAsk::SetOut, _) | (_, None | Some(Forest::Ride { .. } | Forest::Dungeon { .. })) => {
+                return refused(Refusal::NotInForest);
+            }
             (_, Some(Forest::Block(block))) => {
                 let way = if ask == ForestAsk::GoOn { block.way_on } else { block.way_in };
                 (way.at, WAY_REACH_M, block.hub.clone(), block.week, block.depth)
@@ -139,6 +157,9 @@ impl Room {
         };
         if apart([fighter.body.x, fighter.body.y], way) > reach {
             return refused(Refusal::NotAtWay);
+        }
+        if ask == ForestAsk::GoOn && self.forest_shut() {
+            return refused(Refusal::WavesStanding);
         }
         let Some(found) = self.players.get_mut(&player) else { return refused(Refusal::NoTrek) };
         let (character, block) = (&mut found.character, (hub.as_str(), week, depth));
@@ -150,23 +171,39 @@ impl Room {
             ForestAsk::GoOn => character.trek_on(block).map(|_| ()),
             ForestAsk::GoBack => character.trek_back(block).map(|_| ()),
             ForestAsk::GoHome => character.trek_home(block),
+            ForestAsk::EnterDungeon => Err(Refusal::NotAtWay),
         };
         found.gear_changed |= answer.is_ok();
         answer_code(answer)
     }
 
     /// As a player comes into the room with their character: in a block of their trip (or the one it left, a way that
-    /// failed, `trek_step_back`), stood just inside its way on, facing in, where they came back from the next block,
-    /// else at its arrival; in any other room their trip ends, and at the ride's end of the hub town it went home to
-    /// they stand there, facing the town.
+    /// failed, `trek_step_back`), stood before its dungeon's door come out of it, just inside its way on, facing in,
+    /// where they came back from the next block, else at its arrival; in its dungeon gone into by the door their trip
+    /// is kept; in any other room it ends, and at the ride's end of the hub town it went home to they stand there,
+    /// facing the town.
     pub(crate) fn forest_arrived(&mut self, player: PlayerId) {
         let (block, ride) = match self.forest.as_ref() {
             Some(Forest::Block(block)) => (Some((block.hub.clone(), block.week, block.depth, block.way_on)), None),
             Some(Forest::Ride { hub, at }) => (None, Some((hub.clone(), *at))),
+            Some(Forest::Dungeon { hub, week, depth }) => {
+                let block = (hub.clone(), *week, *depth);
+                let gone_in =
+                    |trek: &Trek| trek.dungeon && (&trek.hub, trek.week, trek.depth) == (&block.0, block.1, block.2);
+                let Some(found) = self.players.get_mut(&player) else { return };
+                if !found.character.trek.as_ref().is_some_and(gone_in) {
+                    found.gear_changed |= found.character.trek.take().is_some();
+                }
+                return;
+            }
             None => (None, None),
         };
         let Some(found) = self.players.get_mut(&player) else { return };
         if let Some((hub, week, depth, way_on)) = block {
+            if found.character.trek_out_of_dungeon((&hub, week, depth)) {
+                found.gear_changed = true;
+                return self.stand_out_of_dungeon(player);
+            }
             found.character.trek_step_back((&hub, week, depth));
             let here = |trek: &&Trek| trek.hub == hub && trek.week == week && trek.depth == depth;
             if found.character.trek.as_ref().filter(here).is_some_and(Trek::came_back) {
@@ -185,7 +222,7 @@ impl Room {
         self.stand_facing(player, at, libm::atan2(town.0 - at[0], -(town.1 - at[1])));
     }
 
-    fn stand_facing(&mut self, player: PlayerId, at: [f64; 2], facing: f64) {
+    pub(crate) fn stand_facing(&mut self, player: PlayerId, at: [f64; 2], facing: f64) {
         let body = movement::Body { facing, ..crate::standing_on(&self.floor, &self.blocks, at[0], at[1]) };
         if let Some(found) = self.players.get_mut(&player) {
             found.fighter.body = body;

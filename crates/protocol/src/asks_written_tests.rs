@@ -36,6 +36,7 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("FOREST_GO_ON", forest_wire::FOREST_GO_ON),
         ("FOREST_GO_BACK", forest_wire::FOREST_GO_BACK),
         ("FOREST_GO_HOME", forest_wire::FOREST_GO_HOME),
+        ("FOREST_DUNGEON", forest_wire::FOREST_DUNGEON),
         ("FAST_TRAVEL", gear_wire::FAST_TRAVEL),
         ("TAKE_PATROL", gear_wire::TAKE_PATROL),
         ("WEAR_TITLE", gear_wire::WEAR_TITLE),

@@ -163,6 +163,7 @@ export function nodeOfRoom(room: string): {
 export {
   FOREST_COPIES,
   FOREST_FULL,
+  forestDungeonBase,
   forestRoom,
   forestRoomName,
   PASSAGE_COPIES,

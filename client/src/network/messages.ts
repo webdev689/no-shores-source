@@ -304,6 +304,9 @@ export type FromRoomMessage =
       /** In a dungeon's room, what a hit breaks there broken: a bit each in the room's order, eight to a byte, lowest
        *  bit first (crates/room/src/breakables.rs); empty in any other. */
       readonly broken?: readonly number[];
+      /** In a block of a hub town's forest, whether its way on is shut while the Grey Tithe's waves stand
+       *  (crates/room/src/forest_waves.rs); false in any other room. */
+      readonly forestShut?: boolean;
     } & FleetPart &
       HarbourPart &
       HorsesPart &
@@ -504,6 +507,7 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       passage: passageSeenOf(snapshot),
       ...ringPartOf(snapshot),
       broken: Array.from(snapshot.brokenArray() ?? []),
+      forestShut: snapshot.forestShut(),
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
       ...horsesOf(snapshot),

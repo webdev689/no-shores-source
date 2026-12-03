@@ -42,7 +42,9 @@ pub mod fleet;
 mod floor;
 pub mod flotsam;
 mod foes;
+mod forest_dungeon;
 mod forest_room;
+mod forest_waves;
 pub mod friendlies;
 mod garrison;
 pub mod gather;
@@ -105,7 +107,9 @@ pub use find_holds::{CHEST_REACH, FIND_HEIGHT, OPEN_TICKS, SEARCH_REACH, SEARCH_
 pub use finds::{ChestPlace, Holder};
 pub use floor::{Floor, standing_on};
 pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, PATROL_FOES_MOST, SHIELD_SHIFT};
+pub use forest_dungeon::{BEFORE_DOOR_M, BlockDoor, door_of, door_placement, dungeon_tier, holds_dungeon};
 pub use forest_room::{ForestAsk, ForestBlock, RIDE_REACH_M, WAY_REACH_M, forest_ground};
+pub use forest_waves::{Waves, barren, waves_at};
 pub use guild_book::{GuildSeen, Guilds};
 pub use judging::{Event, EventKind, How};
 pub use outpost::{Errand, Material, OutpostAsk, PENDING, What, guild_key};
@@ -532,6 +536,7 @@ impl Room {
         self.keep_public();
         self.keep_cache();
         self.keep_passage();
+        self.keep_forest_waves();
         self.keep_quests();
         self.keep_lessons();
         self.give_guilds();

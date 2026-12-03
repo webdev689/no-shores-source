@@ -1,8 +1,9 @@
 // Going into a dungeon and out again: a patrol's or an Elite Dungeon's from its node's entrance, and a story mission's
 // run from its mouth, back out before the door the player went in by, facing away from it; a sea island's from its
 // door on the sea, back out onto the island; and a run gone into from the sea (the Playlist's, the island's tiles'),
-// back aboard where the ship lies. Every dungeon at Elite or Abyss and every Elite Dungeon is a run: the company's
-// where a member is in one.
+// back aboard where the ship lies; and a forest block's from its door, back out by the way the forest gives. Every
+// dungeon at Elite or Abyss, every Elite Dungeon and every forest block's dungeon is a run: the company's where a
+// member is in one.
 import type { DwellingInto } from './decor/dwellingHere.ts';
 import { enteringCopy, walkRun } from './characters/storyWalk.ts';
 import { delveInstance, delveWeek, regionDungeonRoom, seaDungeonRoom } from '../../../server/roomNames.ts';
@@ -83,6 +84,16 @@ export interface TripGame {
   };
 }
 
+/** A forest block's dungeon as its door leads into it: its run's name before the instance, how it is laid, its tier,
+ *  the continent of the hub town whose forest it is, and the way out of it, the company fallen or not. */
+export interface ForestDungeonInto {
+  readonly base: string;
+  readonly ask: DungeonAsk;
+  readonly seas: Difficulty;
+  readonly continent: string;
+  readonly out: (fell: boolean) => void;
+}
+
 /** A new run's instance and the Unix minute it opens, by the rooms' clock, unless a test pins them. */
 const CHANCE = { instance: () => runInstance(), minute: () => Math.floor(roomNow() / 60_000) };
 
@@ -113,6 +124,10 @@ export function dungeonTrips(
   /** Into a sea island's dungeon by its door's room name (`sea-dungeon-...`, server/roomNames.ts), back out before
    *  the door; a name that is none goes nowhere. */
   enterSeaDungeon(door: DungeonDoor): void;
+  /** The work of going into a forest block's dungeon (`explore/forestGame.ts`), which the forest's veil runs: the
+   *  company's run of `base` or a new one, laid by `ask` at `seas`, its place outside on `continent`; out of it by its
+   *  exit or a fall by `out`. */
+  forestDungeon(into: ForestDungeonInto): Promise<void>;
   /** Into a run of the Elite Dungeon `node` by its room's name, from the sea, as the Playlist launches or finds one;
    *  out of it back aboard (`ontoSea`). A patrol's dungeon's run (`--dungeon-<n>`, the address's `&run=` under `npm run
    *  dev`) is gone into as its entrance goes, and out to its patrol. */
@@ -421,6 +436,11 @@ export function dungeonTrips(
         const work = into(outside, { number: 0, ask }, seas, roomOf(room, seas, false), away);
         game.travel({ kind: 'enter', node: `${room}--dungeon`, name: layout.name }, work);
       });
+    },
+    forestDungeon: async ({ base, ask, seas, continent, out: away }) => {
+      const layout = askLayout(await game.module, ask);
+      const outside = { node: seaPlace(continent, layout), text: '' };
+      await into(outside, { number: 0, ask }, seas, roomOf(base, seas, true), (laid, fell) => away(fell))();
     },
   };
 }

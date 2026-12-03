@@ -294,32 +294,48 @@ export function passageAsk(name: string, minute: number): { readonly ask: string
 
 /** A block of a hub town's forest's room: its hub town's node id, the week whose forest it is (`gear::clock::week_of`),
  *  its depth (1 the first past the hub town), then `--<copy>` (2 to `FOREST_COPIES`) for a public room opened when the
- *  ones before it were full, or a company's `--run-<instance>`. Numbers are spelled without leading zeros. */
-const FOREST = /^forest-([a-z][a-z0-9]{0,23})-w([1-9][0-9]{0,5})-d([1-9][0-9]{0,5})(?:--([2-9])|--run-([a-z0-9]{8}))?$/;
+ *  ones before it were full, or a company's `--run-<instance>`; or the run of the dungeon behind the block's door,
+ *  `--dungeon--run-<instance>`, always a company's. Numbers are spelled without leading zeros. */
+const FOREST =
+  /^forest-([a-z][a-z0-9]{0,23})-w([1-9][0-9]{0,5})-d([1-9][0-9]{0,5})(?:--([2-9])|(--dungeon)?--run-([a-z0-9]{8}))?$/;
 
 /** The most public copies of a block's room, and the most players a public one holds, as a passage zone's. */
 export const FOREST_COPIES = PASSAGE_COPIES;
 export const FOREST_MOST = PASSAGE_MOST;
 
 /** A block of a hub town's forest's room by its whole name (`forest-...`): its hub town, week and depth, its copy (1
- *  for the first public room) and its company's instance (null for a public room); null for any other spelling. */
+ *  for the first public room), its company's instance (null for a public room) and whether it is the run of the
+ *  block's dungeon; null for any other spelling. */
 export function forestRoom(name: string | null): {
   readonly hub: string;
   readonly week: number;
   readonly depth: number;
   readonly copy: number;
   readonly run: string | null;
+  readonly dungeon: boolean;
 } | null {
-  const [, hub = '', week = '', depth = '', copy, run] = FOREST.exec(name ?? '') ?? [];
+  const [, hub = '', week = '', depth = '', copy, dungeon, run] = FOREST.exec(name ?? '') ?? [];
   if (hub === '') return null;
-  const [weekNumber, depthNumber] = [Number(week), Number(depth)];
-  return { hub, week: weekNumber, depth: depthNumber, copy: copy === undefined ? 1 : Number(copy), run: run ?? null };
+  const [weekNumber, depthNumber, copyNumber] = [Number(week), Number(depth), copy === undefined ? 1 : Number(copy)];
+  return {
+    hub,
+    week: weekNumber,
+    depth: depthNumber,
+    copy: copyNumber,
+    run: run ?? null,
+    dungeon: dungeon !== undefined,
+  };
 }
 
 /** A block's room's name: the first public room, a later copy, or a company's by its instance. */
 export function forestRoomName(hub: string, week: number, depth: number, after: number | string = 1): string {
   const ending = typeof after === 'string' ? `--run-${after}` : after > 1 ? `--${after}` : '';
   return `forest-${hub}-w${week}-d${depth}${ending}`;
+}
+
+/** The name of the dungeon behind a block's door before its run's instance: a run of it is `<this>--run-<instance>`. */
+export function forestDungeonBase(hub: string, week: number, depth: number): string {
+  return `${forestRoomName(hub, week, depth)}--dungeon`;
 }
 
 /** The ask `open_forest` opens a block's room from, at the Unix minute `minute`, or why it opens none: a name that is
@@ -331,7 +347,8 @@ export function forestAsk(name: string, minute: number): { readonly ask: string 
   if (named.week === week - 1) return { why: 'The forest has changed' };
   if (named.week !== week) return { why: "That week's forest is gone." };
   const route = named.run === null ? 'public' : 'company';
-  return { ask: JSON.stringify({ hub: named.hub, week: named.week, depth: named.depth, route, minute }) };
+  const { hub, depth, dungeon } = named;
+  return { ask: JSON.stringify({ hub, week: named.week, depth, route, minute, ...(dungeon ? { dungeon } : {}) }) };
 }
 
 /** The ask `open_breach` opens a Breach's run from, by its name and the Unix minute it opens: its gate's zone and its

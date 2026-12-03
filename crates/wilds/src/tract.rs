@@ -41,8 +41,9 @@ pub struct Door {
 /// A tract laid: its frame its own, metres from its middle, x east, y south.
 #[derive(Clone, Debug)]
 pub struct Tract {
-    /// Its kind's key in its forest.
+    /// Its kind's key in its forest, and the seed it was laid from, which draws what else stands in it.
     pub key: String,
+    pub seed: u64,
     pub ground: Heights,
     /// Every module standing in it: its trees and ferns, its cliffs, stacks, outcrops and boulders.
     pub placements: Vec<Placement>,
@@ -147,6 +148,7 @@ impl Tract {
         let sites = sites(&ground.shape, BANK_RUN_M + LIP_M, (&blocks, &bare), doors, seed);
         Tract {
             key: kind.key.clone(),
+            seed,
             ground: grid,
             placements,
             blocks,

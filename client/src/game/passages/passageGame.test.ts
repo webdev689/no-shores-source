@@ -140,6 +140,7 @@ function game(foot: unknown, now = () => Date.now(), more: Partial<PassageHost> 
     modelled: () => held.kit,
     fallback: () => () => undefined,
     behindVeil: () => undefined,
+    forestDungeon: async () => undefined,
     now,
     ...more,
   });

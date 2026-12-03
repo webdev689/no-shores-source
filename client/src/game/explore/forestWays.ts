@@ -1,9 +1,9 @@
 // Explore's forest's ways as the page offers them: at a hub town's ride's end the way into its forest, and in a block
-// its way on and its way in, each within the reach the room takes it from (crates/room `forest_room.rs`); where a
-// block stands the player; the room's answer to an ask of them, heard on the trip in the gear; and the words its
-// prompts and its veil say.
+// its way on (shut while the Grey Tithe's waves stand), its way in and its dungeon's door, each within the reach the
+// room takes it from (crates/room `forest_room.rs`); where a block stands the player; the room's answer to an ask of
+// them, heard on the trip in the gear; and the words its prompts and its veil say.
 import type { TrekState } from '../../network/forestMessages.ts';
-import type { ForestDoor, ForestTract } from '../../rules/forestRules.ts';
+import type { ForestDoor, ForestDungeonDoor, ForestTract } from '../../rules/forestRules.ts';
 import type { NodeInfo } from '../worldData.ts';
 
 type Point = readonly [number, number];
@@ -19,6 +19,10 @@ export const HOME_HOLD_S = 1.2;
 
 /** The words a block's room refuses with once its week has turned, and a way of it offers then. */
 export const TURNED = 'The forest has changed';
+/** The words a barren block's way on offers while the Grey Tithe's waves stand (`forest_waves.rs`). */
+export const SHUT = 'The way on stays closed until the last wave is down';
+/** How far before a dungeon's door one come out of it stands, metres, as the room stands them (`BEFORE_DOOR_M`). */
+const BEFORE_DOOR_M = 1.5;
 
 /** The ask a block's room is opened by, as room-wasm's `open_forest` and the server's host read it. */
 export function blockAsk(hub: string, week: number, depth: number, minute: number): string {
@@ -39,6 +43,9 @@ export function wayAt(sites: ForestTract['sites'], x: number, y: number): 'on' |
   return within([x, y], sites.wayIn.at, WAY_REACH_M) ? 'in' : null;
 }
 
+/** Whether (x, y) is within reach of a block's dungeon's door. */
+export const atDoor = (door: ForestDungeonDoor, x: number, y: number): boolean => within([x, y], door.at, WAY_REACH_M);
+
 /** Where to an ask of a block's way goes. */
 export type Going = 'on' | 'back' | 'home';
 
@@ -52,15 +59,17 @@ export interface WayOffer {
 }
 
 /** The way `way` of the block at `depth`: on, or back to the block before (`back`, its name), home to the hub town
- *  (`home`, its name) held; from the first block only home. Once its week has turned only home is open. */
+ *  (`home`, its name) held; from the first block only home. Once its week has turned only home is open; while its
+ *  waves stand (`shut`) its way on is closed, and back and home are not. */
 export function wayOffer(
   way: 'on' | 'in',
   depth: number,
   back: string | null,
   home: string,
-  turned: boolean,
+  { turned, shut }: { readonly turned: boolean; readonly shut: boolean },
 ): WayOffer {
-  if (way === 'on') return turned ? { words: TURNED, press: null } : { words: 'Go on', press: 'on' };
+  if (way === 'on' && turned) return { words: TURNED, press: null };
+  if (way === 'on') return shut ? { words: SHUT, press: null } : { words: 'Go on', press: 'on' };
   if (depth > 1 && back !== null && !turned)
     return { words: `Back to ${back}`, under: `Hold to go home to ${home}`, press: 'back', hold: 'home' };
   return { words: `Home to ${home}`, press: 'home' };
@@ -79,34 +88,43 @@ const inside = (door: ForestDoor): Point => [
   door.at[1] - Math.cos(door.facing) * INSIDE_WAY_M,
 ];
 
+/** Before a dungeon's door, facing out, as the room stands one come out of it. */
+const beforeDoor = (door: ForestDoor): Point => [
+  door.at[0] + Math.sin(door.facing) * BEFORE_DOOR_M,
+  door.at[1] - Math.cos(door.facing) * BEFORE_DOOR_M,
+];
+
 /** A block as the foot stands in it, the room `room` of the hub town `hub`'s forest: at its arrival facing as it
- *  does, or, come back from the next block, just inside its way on facing in, as the room stands the player. */
+ *  does, come back from the next block just inside its way on facing in, or come out of its dungeon before its door
+ *  facing out, as the room stands the player. */
 export function blockPlace(
   tract: ForestTract,
   room: string,
   hub: Pick<NodeInfo, 'continent'>,
-  cameBack: boolean,
+  came: 'in' | 'back' | 'dungeon',
 ): { readonly node: NodeInfo; readonly facing: number } {
   const { arrive, facing, wayOn } = tract.sites;
-  const stand = cameBack ? inside(wayOn) : arrive;
+  const door = came === 'dungeon' ? tract.door : null;
+  const back = came === 'back' ? wayOn : null;
+  const stand = door ? beforeDoor(door) : back ? inside(back) : arrive;
   const node: NodeInfo = {
     ...{ id: room, kind: 'patrol', name: tract.stop.name, continent: hub.continent },
     ...{ ring: tract.ring, spawns: [stand], centre: stand },
   };
-  return { node, facing: cameBack ? wayOn.facing : facing };
+  return { node, facing: (door ?? back)?.facing ?? facing };
 }
 
 /** The forest's refusals, as the room numbers its answers (crates/gear `Refusal`, plus one): fallen, and NoTrek to
- *  ForestChanged. */
+ *  WavesStanding. */
 const FALLEN = 184;
-const REFUSED = { first: 188, last: 191 } as const;
+const REFUSED = { first: 188, last: 192 } as const;
 
 const where = (trek: TrekState | null | undefined) =>
-  trek ? `${trek.hub} ${trek.week} ${trek.depth} ${trek.from}` : 'none';
+  trek ? `${trek.hub} ${trek.week} ${trek.depth} ${trek.from} ${trek.dungeon === true}` : 'none';
 
 /** What the room has said of an ask of the forest sent when it had answered `asked.answered` asks, the trip then
- *  `asked.trek`: yes once the trip has moved (set out, on, back or home), whatever other asks it answered meanwhile;
- *  a refusal of the forest's own; unanswered once `late`; else nothing yet. */
+ *  `asked.trek`: yes once the trip has moved (set out, on, back, home or into a dungeon), whatever other asks it
+ *  answered meanwhile; a refusal of the forest's own; unanswered once `late`; else nothing yet. */
 export function trekHeard(
   asked: { readonly answered: number; readonly trek: TrekState | null },
   gear: { readonly answered: number; readonly answer: number; readonly trek?: TrekState | null },
