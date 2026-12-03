@@ -8,10 +8,7 @@ owner has said "later" or "not now", the owner's words follow the question.
 
 - **The first region's three zones**, being talked through with the owner
   ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]):
-  - What is each zone's name and theme?
-  - The orb over a public event: what should it look like, or which game's do you picture?
-  - Does the orb's timer count down to the event's start, or the time it has left?
-  - Is the orb seen from anywhere in its zone, or only from nearby?
+  - What is each zone's name and theme? The owner: "Suggest some".
   - How often should a public event happen?
   - Which zone gets the Fissure, which the Grey Tithe raid, and what is the third zone's event?
   - Which marks should the map still show?

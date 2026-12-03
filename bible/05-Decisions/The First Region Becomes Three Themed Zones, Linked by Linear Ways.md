@@ -46,6 +46,18 @@ The owner's answers to the questions that followed:
 >
 > Asked how a player learns that a public event has begun, with events off the map: a banner in its zone, a banner in
 > the whole region, or only seen or heard: "A orb with a timer hovers over the destination"
+>
+> Asked what the orb should look like: a ball of light floating high over the event's spot, its timer under it; a
+> round marker drawn on the screen over the spot, like a waypoint; or a game's version the owner pictures: "Ball of
+> light in the sky"
+>
+> Asked what the orb's timer counts: the time to the event's start, so players can gather; the time it has left; or
+> both: "Time to start"
+>
+> Asked from where a player can see the orb: anywhere in its zone, anywhere in the region, or only nearby: "Anywhere in
+> its zone"
+>
+> Asked how the zones' names and themes are chosen: "Suggest some"
 
 ## What it settles
 
@@ -63,7 +75,9 @@ The owner's answers to the questions that followed:
 - **The pathways may have scattered enemy patrols**, never large groups.
 - **Each zone has one main dungeon**, its outside designed for that zone alone: three dungeons in all.
 - **Public events are no longer shown on the map.** They happen at random among the three zones, each at a set place,
-  and each zone has a public event of its own. An orb with a timer hovers over where one is.
+  and each zone has a public event of its own.
+- **An orb tells of a public event before it begins**: a ball of light floating high over its spot, seen from
+  anywhere in its zone, its timer under it counting down to the event's start.
 
 It replaces, in part, [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (the Downs' design
 pass), [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]] (six or more
