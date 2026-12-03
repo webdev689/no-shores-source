@@ -10,6 +10,8 @@ import { FILLS } from '../plus/tones.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { announce } from '../ui/announce.ts';
 import type { Node } from '../ui/node.ts';
+import { type Face, letterSpacing, widthOf } from '../ui/text.ts';
+import { PHONE } from '../player/phone.ts';
 import { edges, paintBox, type Pen, thinBarNode } from './barDraw.ts';
 import { felled } from './vitals.ts';
 
@@ -25,10 +27,14 @@ const EDGE_BANDS = [0.6, 0.3, 0.12] as const;
  *  that felled the player stays in sight. */
 const BAND_AT = 0.64;
 /** The words' size in steps of the face's grid, a step larger as they strike in; how widely they are spaced; the
- *  rules' length and height and the band's height, in CSS pixels at the display's own size. */
+ *  rules' length, height and least length beside the words, and the band's height, in CSS pixels at the display's own
+ *  size. */
 const WORD_SIZE = 3;
 const TRACKING = 6;
-const RULE = { length: 150, height: 5 } as const;
+const WORDS = 'GRACE FELLED';
+/** The gap either side of the words, CSS pixels at the display's own size, kept where the rules give way. */
+const GAP = 18;
+const RULE = { length: 150, height: 5, least: 40 } as const;
 const BAND_TALL = 64;
 /** The band's darkness at its middle, and how many held steps it fades in from each end over its outer third. */
 const BAND_DARK = 0.62;
@@ -79,11 +85,18 @@ export class GraceFelled {
     return { opacity: 1 - Math.floor((this.ended / FADE_S) * 3 + 1e-9) / 3, size: WORD_SIZE, edge: 0 };
   }
 
-  /** What it draws over a view `width` CSS pixels wide at `zoom`: the band with its words, and the edge's flash; none
-   *  while it shows nothing. */
-  nodes(width: number, zoom: number): Node[] {
-    const { opacity, size, edge } = this.shown;
+  /** What it draws over a view `width` CSS pixels wide at `zoom`, its words measured in `face`: the band with its
+   *  words, and the edge's flash; none while it shows nothing. */
+  nodes(width: number, zoom: number, face: Face): Node[] {
+    const { opacity, edge } = this.shown;
     if (opacity <= 0) return [];
+    // A view too narrow for the words (a phone's, upright) strikes them in no larger, and stands them a step smaller.
+    const fits = (step: number) => widthOf(face, WORDS, step * zoom, TRACKING) + 2 * GAP * zoom <= width;
+    let size = this.shown.size;
+    while (size > 1 && !fits(size)) size -= 1;
+    // The rules stand only where each has some length beside the words: squeezed to nothing, their brass points
+    // would stand alone at the band's ends.
+    const ruled = (width - widthOf(face, WORDS, size * zoom, TRACKING)) / 2 - GAP * zoom >= RULE.least * zoom;
     // The rules give way to the words in a narrow view.
     const rule = (): Node => ({
       ...thinBarNode({
@@ -106,14 +119,17 @@ export class GraceFelled {
       direction: 'row',
       alignX: 'center',
       alignY: 'center',
-      gap: 18 * zoom,
-      float: { to: 'screen', at: [0.5, BAND_AT], anchor: [0.5, 0.5], z: 1 },
+      gap: GAP * zoom,
+      // Inside a phone's safe area, as wide as it is (`width`); the edges' flash fills the screen.
+      float: { to: 'safe', at: [0.5, BAND_AT], anchor: [0.5, 0.5], z: 1 },
       draw: (ui, box, scale, clip, fade) => darkBand({ ui, box, scale, clip, fade }),
       children: [
-        rule(),
+        ruled && rule(),
         {
+          // On a phone, the space after its last letter matched before its first, so its letters stand in the middle.
+          ...(PHONE.on && { padding: [0, 0, 0, letterSpacing(size * zoom, TRACKING)] as const }),
           text: {
-            words: 'GRACE FELLED',
+            words: WORDS,
             size: size * zoom,
             colour: FILLS.grace,
             edge: 'halo',
@@ -122,7 +138,7 @@ export class GraceFelled {
             wrap: false,
           },
         },
-        rule(),
+        ruled && rule(),
       ],
     };
     return edge > 0 ? [band, edgeFlash(edge)] : [band];

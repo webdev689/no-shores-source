@@ -3,24 +3,19 @@
 // as they build this frame's tree, which is then laid out and drawn. Events are plain data, so the interface runs
 // wherever the game does; a page's events reach it through `canvasEvents.ts`.
 import { announce } from './announce.ts';
-import { DOUBLE, edited, emptyField, type FieldState, keyed, placeNear, typed, wordAt } from './field.ts';
+import { DrawnKeys } from './drawnKeys.ts';
+import { DOUBLE, edited, type FieldState, typed } from './field.ts';
 import { ARROWS, inside, modalOf, reachable, scrollToShow, stepped, toward } from './focus.ts';
-import { hitAt, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
-import { layout, sidesOf } from './layout.ts';
+import { Fingers } from './fingers.ts';
+import { hitAt, indexLaid, keptIn, pressedOutside, scrolledAt, targetAt } from './hit.ts';
+import { KeptFields } from './keptFields.ts';
+import { layout } from './layout.ts';
 import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
 import type { State } from './paint.ts';
+import { type Insets, NO_INSETS } from './safeArea.ts';
 import type { Box } from './quads.ts';
-import {
-  keyAt,
-  keyLabel,
-  keysFor,
-  movedOn,
-  pressed,
-  SCREEN_KEY,
-  type ScreenKeys,
-  screenKeysNode,
-} from './screenKeys.ts';
+import { SCREEN_KEY, screenKeysNode } from './screenKeys.ts';
 import { type PadButton, type Typing, type UiEvent, inwardOf, typingOf } from './uiEvent.ts';
 import type { UiRenderer } from './uiRenderer.ts';
 import { WindowMotion } from './windowMotion.ts';
@@ -38,6 +33,9 @@ export class Interface {
   private free = true;
   private hover: string | null = null;
   private held: string | null = null;
+  /** On a phone, what the finger last lifted from tapped (null for nothing), while its place stands as the pointer's:
+   *  undefined once the pointer is no lifted finger's. */
+  private lifted: string | null | undefined = undefined;
   /** What the pointer let go of this frame, and where. */
   private dropped: { readonly id: string; readonly x: number; readonly y: number } | null = null;
   /** The field the pointer went down in, its selection following the pointer until it is let go. */
@@ -51,10 +49,7 @@ export class Interface {
   private toSpeak: string | null = null;
   private focusByKeys = false;
   /** How the player last reached the interface, which says whether the keys the game draws are wanted. */
-  private way: 'keys' | 'pointer' | 'touch' | 'pad' = 'keys';
-  /** The keys the game draws, while open, and the field a touch or the pad reached this frame, which opens them. */
-  private screen: ScreenKeys | null = null;
-  private opening: string | null = null;
+  private way: 'keys' | 'pointer' | 'touch' | 'pen' | 'pad' = 'keys';
   private keyMoved = false;
   private readonly clicks = new Set<string>();
   private readonly rightClicks = new Set<string>();
@@ -73,18 +68,27 @@ export class Interface {
   /** How far the pad's right stick scrolled this frame, in the interface's pixels (down positive). */
   stickScroll = 0;
   private readonly scrolls = new Map<string, number>();
-  private readonly fields = new Map<string, FieldState>();
-  /** Fields whose words were asked for or set since the last draw: kept though they are not laid. */
-  private readonly asked = new Set<string>();
-  /** Hidden fields laid last frame, whose words go the frame they do. */
-  private secrets = new Set<string>();
-  /** How far each field's words are scrolled left to keep its caret in sight, in the interface's pixels. */
-  private readonly fieldScroll = new Map<string, number>();
+  /** The finger the interface follows on a phone, scrolling what scrolls under it. */
+  private readonly fingers = new Fingers();
+  private readonly scrollAt = (x: number, y: number, pixels: number, across = false) =>
+    scrolledAt(this.laid, x, y, pixels, this.scrolls, across);
+  private readonly fields = new KeptFields();
+  /** The keys the game draws. */
+  private readonly keys = new DrawnKeys(
+    this.fields,
+    (id) => this.byId.get(id),
+    this.submits,
+    (w) => this.speak(w),
+  );
   private born = new Map<string, number>();
   private clock = 0;
   private scale = 1;
   /** The interface's pixels a CSS pixel of the page: its ratio over the interface's whole scale. */
   inward = 1;
+  /** On a phone, the least a press stands across and down, CSS px (`LayoutContext.thumbs`); 0 elsewhere. */
+  thumbs = 0;
+  /** On a phone, the safe area's insets in the interface's pixels (`LayoutContext.safe`); none elsewhere. */
+  safe: Insets = NO_INSETS;
   private view = { width: 0, height: 0 };
 
   constructor(renderer: UiRenderer) {
@@ -106,7 +110,7 @@ export class Interface {
     this.clock += seconds;
     this.free = free;
     this.scale = view.scale;
-    this.inward = (view.ratio ?? view.scale) / view.scale;
+    this.inward = this.fingers.inward = (view.ratio ?? view.scale) / view.scale;
     this.view = { width: view.width / view.scale, height: view.height / view.scale };
     this.clicks.clear();
     this.rightClicks.clear();
@@ -116,6 +120,7 @@ export class Interface {
     this.submits.clear();
     [this.escape, this.wheel, this.keyMoved, this.stickScroll] = [false, false, false, 0];
     this.turn = 0;
+    if (this.thumbs === 0) this.fingers.letGo(); // no phone's: a finger it followed lifts unheard
     const before = this.hover;
     this.reach = false;
     for (const event of events) {
@@ -124,9 +129,16 @@ export class Interface {
       else if (!typing && ((event.kind === 'key' && !keys) || (event.kind === 'pad' && !pad))) continue;
       else this.hear(inwardOf(event, this.inward), free);
     }
+    // A finger held still long enough on a phone right-clicks what it holds.
+    const long = this.fingers.frame(seconds, this.clock, this.scrollAt);
+    const longId = long && targetAt(this.laid, long.x, long.y)?.node.id;
+    if (longId) this.rightClicks.add(longId);
     this.padFrame(seconds, pad || this.typing !== null);
-    this.screenKeysHeard();
-    const over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
+    this.keys.heard(this.way === 'keys', this.focus, this.clicks);
+    let over = free && this.pointer ? targetAt(this.laid, this.pointer.x, this.pointer.y) : null;
+    // A lifted finger keeps its card only on what it tapped, and none once something else is laid under it.
+    if (this.lifted !== undefined && (over?.node.id ?? null) !== this.lifted)
+      [over, this.pointer, this.lifted] = [null, null, undefined];
     this.hover = over?.node.id ?? null;
     if (this.hover && this.hover !== before) this.reach = true;
   }
@@ -228,18 +240,19 @@ export class Interface {
   stateOf(id: string, disabled = false): State {
     if (disabled) return 'disabled';
     if (this.held === id && this.hover === id) return 'active';
-    if (this.hover === id || (this.focus === id && this.focusByKeys)) return 'hover';
+    if (this.focus === id && this.focusByKeys) return 'hover';
+    // A phone's finger has no hover: one lifted keeps its card (`lifted`), never a lit look.
+    if (this.hover === id && !(this.thumbs > 0 && this.way === 'touch')) return 'hover';
     return 'rest';
   }
 
   /** The words in field `id`, starting from `initial` the first time it is asked. */
   fieldText(id: string, initial = ''): string {
-    return this.fieldOf(id, initial).text;
+    return this.fields.stateOf(id, initial).text;
   }
 
   setFieldText(id: string, text: string): void {
-    this.asked.add(id);
-    this.fields.set(id, emptyField(text));
+    this.fields.setText(id, text);
   }
 
   /** Whether Enter was pressed in field `id` this frame. */
@@ -250,7 +263,9 @@ export class Interface {
   /** The field being typed in, if focus is on one. */
   get typing(): Typing | null {
     const laid = this.current;
-    return laid?.node.field && this.focus ? typingOf(laid, this.fieldOf(this.focus), this.inward, !!this.screen) : null;
+    return laid?.node.field && this.focus
+      ? typingOf(laid, this.fields.stateOf(this.focus), this.inward, !!this.keys.shown)
+      : null;
   }
 
   /** What has the focus as last laid, while the keys can reach it (inside the topmost modal node, where one is). */
@@ -295,33 +310,30 @@ export class Interface {
     this.renderer.quads.clear();
     const view = { x: 0, y: 0, ...this.view };
     const scrollOf = (id: string) => this.scrolls.get(id) ?? 0;
-    const keys = this.screen;
+    const keys = this.keys.shown;
     const withKeys: Node = keys
-      ? { children: [root, screenKeysNode(keys, view, this.boxOf(keys.field), this.way === 'pad')] }
+      ? {
+          children: [
+            root,
+            screenKeysNode(keys, view, this.boxOf(keys.field), this.way === 'pad', this.safe, this.thumbs),
+          ],
+        }
       : root;
     const cursor = this.padCursor.node();
     const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;
-    const laid = layout(shown, view, { face: this.renderer.face, scrollOf });
+    const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs, safe: this.safe });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
-      field: (id) => this.fields.get(id) ?? null,
+      field: (id) => this.fields.peek(id),
       focused: (id) => this.focus === id,
       state: (laid) => (laid.node.id ? this.stateOf(laid.node.id, laid.node.disabled) : 'rest'),
-      fieldScroll: this.fieldScroll,
+      fieldScroll: this.fields.scroll,
+      // On a phone nothing behind a window reads through it.
+      solidWindows: this.thumbs > 0,
+      phone: this.thumbs > 0,
     });
     this.laid = laid;
-    const born = new Map<string, number>();
-    const byId = new Map<string, Laid>();
-    const secrets = new Set<string>();
-    for (const each of laid) {
-      const id = each.node.id;
-      if (!id) continue;
-      if (!byId.has(id)) byId.set(id, each);
-      born.set(id, this.born.get(id) ?? this.clock);
-      if (each.node.field?.secret) secrets.add(id);
-      if (each.node.scroll)
-        this.scrolls.set(id, Math.max(0, Math.min(this.scrolls.get(id) ?? 0, each.content - each.box.height)));
-    }
+    const { born, byId, secrets } = indexLaid(laid, this.born, this.clock, this.scrolls);
     [this.born, this.byId] = [born, byId];
     this.forgetGone(secrets);
     const modal = modalOf(laid);
@@ -333,46 +345,46 @@ export class Interface {
     if (this.keyMoved && this.focus && focused) this.padCursor.spot.y += scrollToShow(focused, this.scrolls);
   }
 
-  /** What is kept by id lets go of the ids not laid: a press held, a field being selected across, scrolls; a field's
-   *  words unless asked for since the last frame, and a hidden field's words the frame it goes, asked for or not. */
+  /** What is kept by id lets go of the ids not laid: a press held, a field being selected across, scrolls, and the
+   *  fields' words as `KeptFields.forget` says. */
   private forgetGone(secrets: Set<string>): void {
     const laid = this.born;
     if (this.held && !laid.has(this.held)) this.held = null;
     if (this.selecting && !laid.has(this.selecting)) this.selecting = null;
-    for (const kept of [this.scrolls, this.fieldScroll])
-      for (const id of kept.keys()) if (!laid.has(id)) kept.delete(id);
-    for (const id of this.fields.keys())
-      if (!laid.has(id) && (this.secrets.has(id) || !this.asked.has(id))) this.fields.delete(id);
-    this.secrets = secrets;
-    this.asked.clear();
-  }
-
-  private fieldOf(id: string, initial = ''): FieldState {
-    this.asked.add(id);
-    let state = this.fields.get(id);
-    if (!state) {
-      state = emptyField(initial);
-      this.fields.set(id, state);
-    }
-    return state;
+    for (const id of this.scrolls.keys()) if (!laid.has(id)) this.scrolls.delete(id);
+    this.fields.forget(laid, secrets);
   }
 
   private hear(event: UiEvent, free: boolean): void {
+    // The finger rules are a phone's (`thumbs`): a tablet's fingers and a pen press as the mouse does.
+    const hits = (x: number, y: number) => hitAt(this.laid, x, y) !== null;
+    if (this.thumbs > 0 && !this.fingers.heard(event, this.clock, hits)) return;
     switch (event.kind) {
       case 'pointer':
         // The page's own jump as the pointer is let go is no move of the mouse.
         if (this.padCursor.out && event.still) return;
         this.padCursor.away();
         this.pointer = { x: event.x, y: event.y };
+        // A mouse moved after a touch is the pointer's way again, whose leave clears its hover.
+        if (event.finger === undefined && this.way === 'touch') [this.way, this.lifted] = ['pointer', undefined];
+        // A finger that scrolls presses and selects nothing, and leaves no pointer for a card to follow.
+        if (this.fingers.move(event.x, event.y, this.clock, this.scrollAt))
+          [this.held, this.selecting, this.pointer] = [null, null, null];
         if (this.selecting) this.selectTo(this.selecting, event.x);
         return;
       case 'leave':
-        if (!this.padCursor.out) this.pointer = null;
+        // A finger lifted leaves its place as the pointer's, so what it tapped keeps its card.
+        if (!this.padCursor.out && !(this.way === 'touch' && this.thumbs > 0)) this.pointer = null;
         return;
       case 'down':
         this.padCursor.away();
-        this.way = event.touch ? 'touch' : 'pointer';
+        // A pen is no finger: lifted, it keeps no pointer; on a field it opens the drawn keys as a finger does.
+        this.way = event.touch ? (event.finger !== undefined ? 'touch' : 'pen') : 'pointer';
         this.down(event.x, event.y, event.button, Boolean(event.shift), free);
+        // A phone's finger says the label of what it lands on, as a key's focus does.
+        if (this.thumbs > 0 && this.way === 'touch') this.sayAt(event.x, event.y);
+        // A finger on the world is never followed to its lift: its place stands as a lifted one's, on nothing.
+        if (this.thumbs > 0 && this.way === 'touch' && !targetAt(this.laid, event.x, event.y)) this.lifted = null;
         return;
       case 'up':
         this.up(event.x, event.y, event.button, free);
@@ -399,9 +411,9 @@ export class Interface {
         this.way = 'pad';
         if (this.padAtCursor(event.button, Boolean(event.up), free)) return;
         if (event.button === 'previous' || event.button === 'next') this.turn = event.button === 'next' ? 1 : -1;
-        else if (this.screen) this.padOnKeys(event.button);
+        else if (this.keys.shown) this.keys.pad(event.button);
         // A on a field opens the keys again, once B has put them away.
-        else if (event.button === 'accept' && this.current?.node.field) this.opening = this.focus;
+        else if (event.button === 'accept' && this.current?.node.field) this.keys.opening = this.focus;
         else if (event.button === 'accept') this.key('enter', false, false, false);
         else if (event.button === 'back') this.key('escape', false, false, false);
         // The cross's up and down always move focus, even off what takes the arrows itself (a slider).
@@ -415,7 +427,7 @@ export class Interface {
   /** The pointer, or the pad's cursor, goes down at `x`, `y` with `button`: the left presses, the right
    *  right-clicks. */
   private down(x: number, y: number, button: number, shift: boolean, free: boolean): void {
-    this.pointer = { x, y };
+    [this.pointer, this.lifted] = [{ x, y }, undefined];
     if (!free) return;
     this.downs.push(hitAt(this.laid, x, y));
     if (button === 0) this.pressAt(x, y, shift);
@@ -423,14 +435,26 @@ export class Interface {
     if (id) this.rightClicks.add(id);
   }
 
+  /** Says the label of the topmost laid node at `x`, `y` that has one, or of the nearest of its parents. */
+  private sayAt(x: number, y: number): void {
+    for (let each = hitAt(this.laid, x, y); each; each = each.parent)
+      if (each.node.label) return this.speak(each.node.label);
+  }
+
   /** The pointer, or the pad's cursor, lets `button` go at `x`, `y`: what it held is clicked if it is still over it. */
   private up(x: number, y: number, button: number, free: boolean): void {
     if (button !== 0) return;
     this.selecting = null;
     this.padCursor.pressing = false;
+    // On a phone a field touched opens the keys the game draws as its press lifts, unless it scrolled.
+    const lifted = targetAt(this.laid, x, y)?.node;
+    const touched = this.thumbs > 0 && (this.way === 'touch' || this.way === 'pen');
+    if (touched && !this.fingers.scrolled && lifted?.field && lifted.id === this.focus) this.keys.opening = this.focus;
+    if (this.thumbs > 0 && this.way === 'touch') this.lifted = lifted?.id ?? null;
     if (!this.held) return;
     this.dropped = { id: this.held, x, y };
-    if (free && targetAt(this.laid, x, y)?.node.id === this.held) this.clicks.add(this.held);
+    const long = this.fingers.heldLong;
+    if (free && !long && targetAt(this.laid, x, y)?.node.id === this.held) this.clicks.add(this.held);
     this.held = null;
   }
 
@@ -440,7 +464,8 @@ export class Interface {
     this.held = target?.node.press ? id : null;
     // A key the game draws types into the field it opened for, which keeps the focus.
     if (id?.startsWith(SCREEN_KEY)) return;
-    if (id && target?.node.field && this.way !== 'pointer') this.opening = id;
+    if (id && target?.node.field && this.way !== 'pointer' && (this.thumbs === 0 || this.way === 'pad'))
+      this.keys.opening = id;
     const last = this.lastDown;
     const double =
       last !== null && this.clock - last.at <= DOUBLE.seconds && Math.hypot(x - last.x, y - last.y) <= DOUBLE.reach;
@@ -450,35 +475,23 @@ export class Interface {
     this.focus = id;
     if (!id || !target?.node.field) return;
     // As a page's field takes the mouse: Shift grows the selection, a double click takes the word, a drag selects.
-    const state = this.fieldOf(id);
-    const place = this.placeAt(target, x);
-    if (extend) this.fields.set(id, { ...state, caret: place });
-    else this.fields.set(id, double ? wordAt(state, place) : { ...state, caret: place, anchor: place });
+    this.fields.pressed(id, this.placeAt(target, x), extend, double);
     this.selecting = double ? null : id;
   }
 
   /** The caret of field `id` moved to `x`, its selection's other end kept, as a drag across it moves it. */
   private selectTo(id: string, x: number): void {
     const laid = this.byId.get(id);
-    if (laid) this.fields.set(id, { ...this.fieldOf(id), caret: this.placeAt(laid, x) });
+    if (laid) this.fields.set(id, { ...this.fields.stateOf(id), caret: this.placeAt(laid, x) });
   }
 
-  /** The place in field `laid`'s words nearest `x`, as its words are drawn: stars for a hidden one. */
   private placeAt(laid: Laid, x: number): number {
-    const id = laid.node.id ?? '';
-    const { text } = this.fieldOf(id);
-    const size = laid.node.field?.size ?? 1;
-    const left = laid.box.x + sidesOf(laid.node.padding)[3];
-    const shown = (place: number) =>
-      laid.node.field?.secret ? '*'.repeat([...text.slice(0, place)].length) : text.slice(0, place);
-    const units = x - left + (this.fieldScroll.get(id) ?? 0);
-    return placeNear(text, units, (place) => this.renderer.measure(shown(place), size));
+    return this.fields.placeAt(laid, x, (words, size) => this.renderer.measure(words, size));
   }
 
   private edit(change: (state: FieldState, most: number) => FieldState): void {
     const field = this.current?.node.field;
-    if (!this.focus || !field) return;
-    this.fields.set(this.focus, change(this.fieldOf(this.focus), field.most ?? Number.POSITIVE_INFINITY));
+    if (this.focus && field) this.fields.edit(this.focus, field.most ?? Number.POSITIVE_INFINITY, change);
   }
 
   private key(key: string, shift: boolean, ctrl: boolean, typedAlready: boolean): void {
@@ -504,41 +517,8 @@ export class Interface {
     if (key === 'tab' || key === 'arrowup' || key === 'arrowdown') return false;
     if (key === 'enter') this.submits.add(id);
     else if (key === 'escape') this.focus = null;
-    const next = keyed(this.fieldOf(id), key, shift, ctrl, typedAlready);
-    if (next) this.fields.set(id, next);
+    this.fields.key(id, key, shift, ctrl, typedAlready);
     return true;
-  }
-
-  /** The keys the game draws: sent away once a keyboard is used or the field loses the focus, opened where a touch
-   *  or the pad reached a field, and each of their presses typed. */
-  private screenKeysHeard(): void {
-    if (this.screen && (this.way === 'keys' || this.focus !== this.screen.field)) this.screen = null;
-    if (this.opening !== null && this.focus === this.opening) this.screen = keysFor(this.opening);
-    this.opening = null;
-    for (const id of this.clicks) if (id.startsWith(SCREEN_KEY)) this.pressScreenKey(id.slice(SCREEN_KEY.length));
-  }
-
-  private pressScreenKey(key: string): void {
-    const keys = this.screen;
-    if (!keys) return;
-    const most = this.byId.get(keys.field)?.node.field?.most ?? Number.POSITIVE_INFINITY;
-    const done = pressed(keys, key, this.fieldOf(keys.field), most);
-    this.fields.set(keys.field, done.state);
-    if (done.submit) this.submits.add(keys.field);
-    this.screen = done.keys;
-  }
-
-  /** The pad on the keys the game draws: its cross walks them, A presses the one it stands on, B puts them away. */
-  private padOnKeys(button: PadButton): void {
-    const keys = this.screen;
-    if (!keys) return;
-    if (button === 'back') this.screen = null;
-    else if (button === 'accept') this.pressScreenKey(keyAt(keys));
-    else {
-      const [across, down] = ARROWS[`arrow${button}`] ?? [0, 0];
-      this.screen = movedOn(keys, across, down);
-      this.speak(keyLabel(keyAt(this.screen), this.screen.shift));
-    }
   }
 
   /** Where the pad's cursor comes out and acts while it is away: the focus, else where the pointer was, else the
@@ -576,7 +556,7 @@ export class Interface {
       return true;
     }
     const under = targetAt(this.laid, x, y);
-    if (!this.screen && under?.node.id && inside(under, modalOf(this.laid))) this.focus = under.node.id;
+    if (!this.keys.shown && under?.node.id && inside(under, modalOf(this.laid))) this.focus = under.node.id;
     return false;
   }
 
@@ -590,7 +570,7 @@ export class Interface {
     if (!laid?.node.id) return;
     if (this.padCursor.out) this.padCursor.carry(laid.box);
     this.focus = laid.node.id;
-    if (laid.node.field && this.way === 'pad') this.opening = laid.node.id;
+    if (laid.node.field && this.way === 'pad') this.keys.opening = laid.node.id;
     this.focusByKeys = true;
     this.keyMoved = true;
     this.reach = true;

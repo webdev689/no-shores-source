@@ -6,6 +6,8 @@
 // player's blows fill it, each brightening as a charge is gained or drunk; then the player's buffs in a row. Whole and
 // untouched, every charge held, with no buff and no foe on the target plate, the bars rest out of sight, and the first
 // point lost brings them back at once.
+import { phoneSide, vitalsTop } from './hudLayout.ts';
+import { PHONE } from '../player/phone.ts';
 import { BAR_EDGE, BAR_TONES, type BarTone, CORNER, diamondCells, VITAL_SIZES } from '../plus/barFrame.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { FILLS, TONES } from '../plus/tones.ts';
@@ -187,7 +189,8 @@ export class Vitals {
       direction: 'column',
       gap: sizes.gap * zoom,
       opacity: this.fade.now,
-      float: { to: 'screen', x: CORNER.side * zoom, y: CORNER.top * zoom, z: 1 },
+      // A phone's stand nearer its edge, where its top's buttons leave the bars little room (`hudLayout`).
+      float: { to: 'screen', x: (PHONE.on ? phoneSide() : CORNER.side) * zoom, y: vitalsTop() * zoom, z: 1 },
       children: [
         ...VITALS.map(([name, label]) => this.barNode(name, label, sizes[name], zoom)),
         this.chargesNode(sizes.drinks, sizes.gap, zoom),
@@ -224,6 +227,13 @@ export class Vitals {
           ? CHARGE_FLASH_SECONDS
           : Math.max(0, (this.flashes[index] ?? 0) - seconds);
     this.charges = shown;
+  }
+
+  /** The healing charges as the vitals show them, at `zoom` times their size: a phone's drink button wears them; and
+   *  how many are held. */
+  drinks(zoom: number): { readonly node: Node; readonly held: number } {
+    const sizes = VITAL_SIZES.base;
+    return { node: this.chargesNode(sizes.drinks, sizes.gap, zoom), held: this.charges.held ?? CHARGES_MOST };
   }
 
   /** The healing charges' three diamonds, `size` pixels across: one held whole in health's red, the next filling from

@@ -229,6 +229,9 @@ export class CastKeys {
       return { cast: { spell: 0, aim: asked }, ring };
     }
     this.aiming = false;
+    // On a phone a thumb slid off the Tenet, or taken back by the browser, lets the aim go unspent: sliding off is how
+    // a phone's press is cancelled.
+    if (controls.dropped?.(ABILITY_ACTIONS[DAGGERS])) return { cast: null, ring: null };
     this.sent = { art: state.art, ability: DAGGERS, seconds: 0 };
     return { cast: { spell: SPELLS.duskDaggers, aim: asked }, ring: null };
   }

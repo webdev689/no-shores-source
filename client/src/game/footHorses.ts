@@ -136,7 +136,9 @@ export class FootHorses {
     if (reach?.called && !walker.player.mounted && free && !tried) this.ride(walker);
     if (own && shown.clock - this.rodeAt > UNTAKEN_S) walker.getDown();
     this.use =
-      reach && !walker.player.mounted && !held ? { words: 'Ride your horse', run: () => this.ride(walker) } : null;
+      reach && !walker.player.mounted && !held
+        ? { words: 'Ride your horse', run: () => this.ride(walker), at: [reach.at[0], reach.at[1]] }
+        : null;
     const mine = this.mine(walker, own, player, shown.clock);
     const marks: Marked[] =
       mine && !mine.galloping

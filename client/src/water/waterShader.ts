@@ -1,4 +1,5 @@
 import { SHADOW_WGSL } from '../shadow.ts';
+import { AIR_WGSL } from './air.ts';
 import { LAMPS_MOST } from '../sky/skyUniform.ts';
 import { HULL_WGSL } from './hullMask.ts';
 import { SHELTER_WGSL } from './seaWeather.ts';
@@ -16,6 +17,7 @@ import { WAKE_WGSL } from './wakes.ts';
 export const WATER_SHADER = /* wgsl */ `
 ${SHARED_WGSL}
 ${WATER_WGSL}
+${AIR_WGSL}
 ${SKY_DOME_WGSL}
 ${HULL_WGSL}
 ${WAKE_WGSL}
@@ -67,10 +69,10 @@ fn backdrop_fragment(@builtin(position) position: vec4f) -> @location(0) vec4f {
     let look = clamp(pixel + wobble, vec2f(0.0), frame.view.xy - 1.0);
     let seen = select(vec3f(0.0), textureSampleLevel(scene_colour, smooth_sampler, look / frame.view.xy, 0.0).rgb, far < 1e8);
     let colour = through_water(seen, eye_fresh(), eye_below(), min(far, 1e4)) + shafts(direction, min(far, 60.0), pixel);
-    return vec4f(colour, 1.0);
+    return vec4f(graded(colour, pixel), 1.0);
   }
-  if (far >= 1e8) { return vec4f(sky(direction, 0.0), 1.0); }
-  return vec4f(aerial(textureLoad(scene_colour, vec2i(pixel), 0).rgb, direction, far), 1.0);
+  if (far >= 1e8) { return vec4f(graded(sky(direction, 0.0), pixel), 1.0); }
+  return vec4f(graded(aerial(textureLoad(scene_colour, vec2i(pixel), 0).rgb, direction, far), pixel), 1.0);
 }
 
 // How hard the local wind works the water against the moderate breeze the chop was tuned in (5 m/s): near glassy in
@@ -352,8 +354,8 @@ fn surface_fragment(surface: Surface, @builtin(front_facing) facing: bool) -> @l
   colour += lamps_on_water(surface.drawn, normal, to_eye, foam);
   // Past its edge the water gives way to what the backdrop drew there; open water hides it wholly.
   let water = aerial(colour, -to_eye, distance_to);
-  if (cover >= 1.0) { return vec4f(water, 1.0); }
+  if (cover >= 1.0) { return vec4f(graded(water, pixel), 1.0); }
   let land = aerial(textureLoad(scene_colour, vec2i(pixel), 0).rgb, normalize(ray_through(pixel)), scene_distance(pixel));
-  return vec4f(mix(land, water, cover), 1.0);
+  return vec4f(graded(mix(land, water, cover), pixel), 1.0);
 }
 `;

@@ -8,6 +8,7 @@
 import type { Point2 } from '../overworld/ground.ts';
 import { coastPoint } from '../overworld/islandView.ts';
 import { nearestRegion, regionWords } from '../overworld/regions.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Pick as Picked } from '../overworld/overworldPick.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -223,11 +224,12 @@ export function landingAskNode(ui: Interface, asking: Asking, answer: (yes: bool
     role: 'window',
     unfolds: true,
     direction: 'column',
-    width: 420,
+    // A phone narrower than the question has it across the view, inset as its buttons are.
+    width: PHONE.on ? Math.min(420, ui.size.width - 24) : 420,
     padding: 2,
     solid: true,
     label: `${words.title} ${words.line}`,
-    float: { to: 'screen', at: [0.5, 0.42], anchor: [0.5, 0.5] },
+    float: { to: 'safe', at: [0.5, 0.42], anchor: [0.5, 0.5] },
     children: [
       {
         width: 'grow',

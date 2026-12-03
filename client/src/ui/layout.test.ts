@@ -345,3 +345,24 @@ test('a scroll kept past the end of what a list now holds is laid at its end, ne
   const long = lay({ children: [list(20)] }, () => 500);
   assert.equal(boxOf(long, 'row-19')?.y, 80, 'twenty: its last row at its foot');
 });
+
+test("on a phone a press or field stands at least a thumb's 44 px each way, its content in its middle; else as sized", () => {
+  const root: Node = {
+    direction: 'column',
+    children: [
+      { id: 'small', press: true, width: 20, height: 12, children: [{ id: 'mark', width: 10, height: 10 }] },
+      { id: 'field', field: {}, width: 120, height: 20 },
+      { id: 'plain', width: 20, height: 12 },
+      { id: 'wide', press: true, width: 'grow', height: 60 },
+    ],
+  };
+  const thumbs = layout(root, VIEW, { face, thumbs: 44 });
+  assert.deepEqual(boxOf(thumbs, 'small'), { x: 0, y: 0, width: 44, height: 44 });
+  assert.deepEqual(boxOf(thumbs, 'mark'), { x: 17, y: 17, width: 10, height: 10 });
+  assert.deepEqual(boxOf(thumbs, 'field'), { x: 0, y: 44, width: 120, height: 44 });
+  assert.deepEqual(boxOf(thumbs, 'plain'), { x: 0, y: 88, width: 20, height: 12 });
+  assert.equal(boxOf(thumbs, 'wide')?.height, 60);
+  const desk = lay(root);
+  assert.deepEqual(boxOf(desk, 'small'), { x: 0, y: 0, width: 20, height: 12 });
+  assert.deepEqual(boxOf(desk, 'mark'), { x: 0, y: 0, width: 10, height: 10 });
+});

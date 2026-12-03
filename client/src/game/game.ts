@@ -28,6 +28,7 @@ import { FriendlyTraffic, waterOf } from './friendlyShips.ts';
 import { shipPeopleOf } from './shipPeople.ts';
 import { type IsleHeld, Isles } from './isles.ts';
 import { islePlanWorker } from '../network/islePlans.ts';
+import { RoomConnection } from '../network/roomConnection.ts';
 import { islesDrawing } from './islesDrawing.ts';
 import { SeaLandings } from './seaLandings.ts';
 import { seaLayer } from './seaScreen.ts';
@@ -87,9 +88,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const { hud, stack, ui, story, rooms, link, session, world, landTexts, start, shown, roomModule, land } = boot;
   const { scene, shipModels, figureView, forge, firstPerson, store, sloop, movement, drawersOn, terrainFor } = boot;
   const { builtHulls: hulls } = boot;
-  const dungeons = new DungeonDrawers(gpu, figureView, boot.cityAssets, boot.biomeOf, canvas);
+  const dungeons = new DungeonDrawers(gpu, figureView, boot.cityAssets, boot.biomeOf, canvas, ui);
   const { continents } = world;
-  const input = new Input(canvas, (name) => ui.typing || placerTakes(name));
+  const input = new Input(canvas, (name) => ui.typing || placerTakes(name), ui);
   const dress = plainDressOf(keptLook(localStorage) ?? FIRST_LOOK);
   const you: Placed = { id: 1, x: 0, y: 0, z: 0, facing: 0, dress, anim: 'idle', frame: null, spin: false };
   // Arriving, the camera stands back to show the whole figure; the address may ask for another view (`&view=`).
@@ -325,9 +326,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const arrived = playing.landmass.nodes.find((node) => node.id === start.node) ?? playing.landmass.nodes[0];
   if (!arrived) throw new Error(`${start.name} has no place to arrive at`);
   const { node: firstNode, facing: firstFacing } = askedArrival(arrived, location.search);
-  /** Arrives at Overlook behind the veil; or, `resuming` after the title, back where the player last left the
-   *  overworld or a social space (`relog.ts`). */
+  /** Logs in: at Overlook behind the veil, or, `resuming` after the title, where the player left (`relog.ts`). */
   const arrive = (resuming = false) => {
+    RoomConnection.loggingIn = true;
     const overlook = () => goFoot(firstNode, firstFacing ?? arrivalFacing(firstNode, playing.landmass.plan, null));
     // Into the social space logging back in: its room stands the player where they left it (`?relog=1`).
     const ashore = (node: NodeInfo, facing: number | null) =>

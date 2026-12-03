@@ -179,17 +179,22 @@ export class AbilityBar {
     const unable = this.unable;
     const free = shown.unbounded && !unable ? 'unbounded, ' : '';
     const lock = (index: number, how: string) => (shown.locked[index] ? `earned on ${roadOf(art.id)}` : free + how);
+    // A key in brackets after the name, none where there is no key (a phone's).
+    const key = (index: number) => {
+      const cap = capWords(this.keys[index] ?? '');
+      return cap ? ` (${cap})` : '';
+    };
     const left = Math.ceil(share(this.state.out ?? 0) * 100);
     const charging = `charging, ${Math.floor(share(this.state.animaShare) * 100)}%`;
     const animaWords = shown.animaOut ? `out, ${left}% left` : shown.animaFull ? 'ready' : charging;
     return [
-      `${art.anima.name} (${capWords(this.keys[0])}), ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
+      `${art.anima.name}${key(0)}, ${lock(0, unable ? 'cannot be cast now' : animaWords)}`,
       ...shown.tenets.map((tenet, index) => {
         const name = art.tenets[index]?.name ?? '';
         const rechargeS = (art.tenets[index]?.rechargeS ?? 0) * (this.state?.recharge ?? 1);
         const left = Math.ceil((1 - share(this.state?.tenets[index] ?? 0)) * rechargeS);
         const how = unable ? 'cannot be cast now' : tenet.ready ? 'ready' : `${left} s to recharge`;
-        return `${name} (${capWords(this.keys[index + 1] ?? '')}), ${lock(index + 1, how)}`;
+        return `${name}${key(index + 1)}, ${lock(index + 1, how)}`;
       }),
     ];
   }
@@ -197,15 +202,44 @@ export class AbilityBar {
   /** The bar at its step (`wide`) and `zoom`: the Anima's diamond and the two Tenets' rings, each over its key; none
    *  without an Art drawn. */
   node(wide: boolean, zoom = 1): Node | null {
+    const faces = this.faces(wide, zoom);
+    if (!faces) return null;
+    const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const words = this.words();
+    const texel = (cell === 2 ? 1 : 2) * zoom;
+    const slot = (made: Node, index: number) => {
+      const key = this.keys[index] ?? '';
+      return slotNode(made, capWords(key), words[index] ?? '', cell, zoom, this.face?.(key, texel) ?? null);
+    };
+    return {
+      label: 'Your Art',
+      direction: 'row',
+      alignY: 'end',
+      gap: gap * zoom,
+      children: faces.map(slot),
+    };
+  }
+
+  /** Which of the Anima and the two Tenets can be cast now: charged or ready, earned, and the player able to cast; none
+   *  without an Art shown. */
+  get ready(): readonly [boolean, boolean, boolean] | null {
+    const shown = this.shown;
+    if (!shown) return null;
+    const able = (index: number, charged: boolean) => charged && !(shown.locked[index] ?? true) && !this.unable;
+    return [able(0, shown.animaFull), able(1, shown.tenets[0].ready), able(2, shown.tenets[1].ready)];
+  }
+
+  /** The Anima's diamond and the two Tenets' rings at the bar's step (`wide`) and `zoom`, with no keycaps: the bar's,
+   *  and a phone's buttons' faces; none without an Art drawn. */
+  faces(wide: boolean, zoom = 1): readonly [Node, Node, Node] | null {
     const shown = this.shown;
     const pictures = shown && this.pictures(shown.art);
     const element = shown && ELEMENTS[arts.arts.find((each) => each.id === shown.art)?.element ?? 0];
     if (!shown || !pictures || !element) return null;
-    const { cell, gap } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
+    const { cell } = wide ? ARMS_SIZES.wide : ARMS_SIZES.base;
     const unit = cell * zoom;
     const still = motionReduced();
     const unable = this.unable;
-    const words = this.words();
     const turned = this.turned;
     const keyOf = (name: string) => `art ${shown.art} ${name}`;
     const glowing = (this.clock / 0.4) % 8;
@@ -307,17 +341,6 @@ export class AbilityBar {
       } as const;
       return ringNode(look, turned, cell, zoom, still);
     };
-    const texel = (cell === 2 ? 1 : 2) * zoom;
-    const slot = (made: Node, index: number) => {
-      const key = this.keys[index] ?? '';
-      return slotNode(made, capWords(key), words[index] ?? '', cell, zoom, this.face?.(key, texel) ?? null);
-    };
-    return {
-      label: 'Your Art',
-      direction: 'row',
-      alignY: 'end',
-      gap: gap * zoom,
-      children: [slot(anima, 0), slot(tenet(0), 1), slot(tenet(1), 2)],
-    };
+    return [anima, tenet(0), tenet(1)];
   }
 }

@@ -3,7 +3,7 @@
 
 use crate::arms::Ranged;
 use crate::fighter::{Action, Fighter, Intent};
-use crate::shots::{BRACE_GAP, DRAW_FULL, Shot, aimed_power, by_foe, loose, shot_numbers, toward};
+use crate::shots::{BRACE_GAP, DRAW_FULL, Shot, by_foe, drawn_power, loose, shot_numbers, toward};
 use crate::sight::{apart, bearing};
 use crate::step::Happening;
 use crate::tuning::BODY_RADIUS;
@@ -32,8 +32,8 @@ pub(crate) fn draw(next: &mut Fighter, elapsed: u32, intent: &Intent, pulled: bo
         // its power sooner.
         let player = next.is_player();
         let drawn = (f64::from(elapsed) / next.trim.draw).round().min(f64::from(DRAW_FULL)) as u32;
-        let power = if player { aimed_power(ranged, drawn) * next.trim.aimed } else { 1.0 };
-        let shot = loose(0, ranged, chest, heading, pitch, power * next.might);
+        let power = if player { drawn_power(ranged, drawn, &next.trim, next.might) } else { next.might };
+        let shot = loose(0, ranged, chest, heading, pitch, power);
         return Some(shoot(next, if player { shot } else { by_foe(&shot) }));
     }
     next.action = Action::Draw { elapsed: (elapsed + 1).min(DRAW_FULL) };

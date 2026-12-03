@@ -16,8 +16,8 @@ dungeon.agreed 49f9f099603f1eea
 sky.weather 9ad102e7d7c276ec
 node.run 467e3da9bc5b6f9b
 movement.run f3c408c9a9782f6f
-combat.fight 57159c08d1114269
-climb.run 50e60017
-garrison.run 5a68ea38
-garrison.patrol_site 73bbecf8
-garrison.pair 64c5e3c9
+combat.fight 50ac7bad8fcfc229
+climb.run f52031db
+garrison.run 01190c19
+garrison.patrol_site 5a6a310a
+garrison.pair 85844258

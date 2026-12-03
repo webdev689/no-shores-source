@@ -236,3 +236,28 @@ test('a room asked after its worker failed is answered none at once, never left 
   const hung = new Promise((unused, reject) => setTimeout(() => reject(new Error('still waiting')), 200));
   assert.equal(await Promise.race([sea.isleWord(1), hung]), '');
 });
+
+test('a passage zone played alone is carried into with the ammunition full, but not the zone left and joined again', (context) => {
+  const fills: boolean[] = [];
+  const zone = {
+    player: 1,
+    epoch: 0,
+    keptCharacter: () => '{}',
+    restore: (kept: string, fill: boolean) => fills.push(fill),
+  };
+  context.mock.method(LocalRoom, 'openPassage', () => zone);
+  const serve = serveRooms(() => undefined);
+  const ask = (number: number, minute: number) =>
+    JSON.stringify({ island: 'continent-1', week: 2900, zone: number, route: 'public', minute });
+  // In from the patrol zone, which carries nothing played alone; on to zone 12, back into 4 as a way out failed, on.
+  for (const [id, number, minute] of [
+    [1, 4, 1],
+    [2, 12, 2],
+    [3, 12, 3],
+    [4, 4, 4],
+  ]) {
+    serve({ kind: 'open', id, module: compiled, opening: { how: 'passage', ask: ask(number, minute) } });
+    serve({ kind: 'close', id });
+  }
+  assert.deepEqual(fills, [true, false, true]);
+});

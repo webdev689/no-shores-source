@@ -84,3 +84,6 @@ crate), [[The Balance and Economy Pass as Claude Shapes It]] (a player's shots a
 Replaced in part by [[Each Weapon Type Is Rated in Tiers, and Players See Its Stats]]: each shot strikes its loadout's
 Damage tier (an aimed one, a quick one half), a weapon carries its Ammo tier's shots, and an aimed shot keeps pace with
 a blade only as the tiers have it.
+
+Replaced in part by [[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]: arriving in a place fills the
+ammunition too, but by a dungeon's door.

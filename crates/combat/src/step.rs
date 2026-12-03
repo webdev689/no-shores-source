@@ -365,7 +365,7 @@ fn begin<B: Near + ?Sized>(next: &mut Fighter, intent: &Intent, around: &Surroun
     }
     // The trigger shoots at once, at the soft lock's target if it holds one the look is toward (turned away from it,
     // the shot flies along the look, as a swing turns only after a target within the lock's arc); the swing's button
-    // swings a ranged holder's fists.
+    // swings a ranged holder's fists: a foe's or a companion's, for a player's room asks no swing of bare hands.
     let trigger = input.shoot || next.kept.shoot > 0;
     if let Some(ranged) = next.arms.ranged.filter(|_| trigger && next.swap == 0 && next.loaded() && hands_free(next)) {
         let (chest, yaw) = (next.chest(), intent.controls.yaw);

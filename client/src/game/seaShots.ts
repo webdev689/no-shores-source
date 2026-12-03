@@ -1,6 +1,7 @@
 // Pictures of the sea's own layer, headless (`tools/uiShot.mjs`): the ship's console in each view, the landing's
 // confirmation over it, and the island's tiles docked at Overlook, over sample draws. The game never imports it.
 import type { QuestState } from '../network/questMessages.ts';
+import { PHONE } from '../player/phone.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import type { Activities } from './activities.ts';
@@ -13,7 +14,7 @@ import { type ConsoleState, shipConsoleNode } from './shipConsole.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** Under way at ×200 for Overlook's harbour, a quarter of the way there, the wind from the east. */
-const UNDER_WAY: ConsoleState = {
+export const UNDER_WAY: ConsoleState = {
   ...{ level: 'oversea', name: 'The Gull', hull: 'Sloop', heading: 4.8, sailing: true, resumable: false },
   ...{ wind: { toward: 4.2, speed: 6.4 }, pace: 200, paceNow: 200, held: false, speed: 2_400, share: 0.27 },
   ...{ bound: "Overlook's harbour, to dock", line: 'Sailing · 31 km to go · 13 s' },
@@ -62,6 +63,14 @@ export const landingAskShot = (ui: Interface): Node =>
     ),
     landingAskNode(ui, { aim: { kind: 'dock', port: 'Overlook', harbour: [0, 0] }, near: false }, nothing),
   ]);
+
+/** The landing's confirmation as a narrow phone shows it, across the view. */
+export const phoneLandingAskShot = (ui: Interface): Node => {
+  PHONE.on = true;
+  return over(ui, [
+    landingAskNode(ui, { aim: { kind: 'dock', port: 'Overlook', harbour: [0, 0] }, near: false }, nothing),
+  ]);
+};
 
 const WHERE = { continent: 'continent-1', ring: [], spawns: [], centre: [0, 0] as const };
 const node = (id: string, kind: NodeInfo['kind'], name: string, more: object = {}) =>

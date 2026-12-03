@@ -5,6 +5,7 @@
 import type { Node } from '../ui/node.ts';
 import { type VaultShelf, vaultOf } from './gearCards.ts';
 import { INK, label, words } from './gearNodes.ts';
+import { PHONE_VIEW } from './gearShell.ts';
 import { cellNode, vacantNode } from './inventoryPage.ts';
 import type { MenuContext } from './menuPage.ts';
 
@@ -51,5 +52,12 @@ export function vaultPage(context: MenuContext, size: number): Node {
     padding: [16, 18],
     children: [words(title, 2, INK.brassLit), ...shelves.map((shelf) => shelfNode(context, shelf, size))],
   });
-  return { width: 'grow', gap: 18, children: [side('In the vault', vault.kept), side('Carried', vault.carried)] };
+  // On a phone's narrow view the two stand one over the other.
+  const direction = context.room.width < PHONE_VIEW.width ? 'column' : 'row';
+  return {
+    width: 'grow',
+    direction,
+    gap: 18,
+    children: [side('In the vault', vault.kept), side('Carried', vault.carried)],
+  };
 }

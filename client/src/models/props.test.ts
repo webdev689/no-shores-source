@@ -3,10 +3,11 @@ import { test } from 'node:test';
 import type { ForgedModel } from './model.ts';
 import { PROP_FAMILIES, propModel } from './props.ts';
 import { PROP_ROLES } from './propRoles.ts';
-import { PLAIN_WOOD, TEXELS_PER_METRE, partBuilder } from './parts.ts';
+import { PLAIN_WOOD, TEXELS_PER_METRE, facePlace, partBuilder } from './parts.ts';
 import { boxFrame, doorAxes, towardDoor } from './frame.ts';
 import { DOOR_FRAME_M, carve, passageOf, type CutVertex } from './doors.ts';
 import { CHAIR_SEAT_M } from './familiesHome.ts';
+import { faceLook } from './familiesIndoor.ts';
 import { dot, idsOf, propTable, rayHit, vertexOf, woundOutward } from './fixtures.test.ts';
 
 const ids = idsOf(propTable);
@@ -224,7 +225,8 @@ test("a piece wears its first picture among its own, each laid at 40 texels a me
     if (measure.doorLook) pictures.push(measure.doorLook);
     if (measure.bedding) pictures.push(measure.bedding);
     const sizeOf = new Map(pictures.map(([archive, record, wide, tall]) => [`${archive}.${record}`, [wide, tall]]));
-    // A door's picture is laid once over the door, not by the metre.
+    // A door's picture is laid once over the door, not by the metre, and a sign's over its board.
+    const board = SIGNS.has(PROP_ROLES.get(id) ?? '') ? faceLook(measure.looks) : null;
     const onDoor = (i: number): boolean =>
       (measure.doors ?? []).some((door) => {
         const { n, centre } = doorAxes(door);
@@ -232,19 +234,89 @@ test("a piece wears its first picture among its own, each laid at 40 texels a me
         return Math.abs(dot(vertexOf(model, i), n) - dot(centre, n) - 0.004) < 1e-4 && dot(normal, n) > 0.999;
       });
     for (const part of model.parts) {
+      if (board && part.archive === board[0] && part.record === board[1]) continue;
       const [wide, tall] = sizeOf.get(`${part.archive}.${part.record}`) ?? [NaN, NaN];
       for (let t = part.start; t < part.start + part.count; t += 3) {
         const [i, j] = [model.indices[t], model.indices[t + 1]];
         if (onDoor(i) && onDoor(j)) continue;
-        const n = [0, 1, 2].map((axis) => Math.abs(model.normals[i * 3 + axis]));
-        const [uAxis, vAxis] = n[0] >= n[1] && n[0] >= n[2] ? [2, 1] : n[1] >= n[2] ? [0, 2] : [0, 1];
-        const acrossStep = model.positions[j * 3 + uAxis] - model.positions[i * 3 + uAxis],
-          upStep = model.positions[j * 3 + vAxis] - model.positions[i * 3 + vAxis];
+        const n = [0, 1, 2].map((axis) => model.normals[i * 3 + axis]);
+        const [from, to] = [facePlace(vertexOf(model, i), n), facePlace(vertexOf(model, j), n)];
+        const [acrossStep, upStep] = [to[0] - from[0], to[1] - from[1]];
         const uStep = Math.abs(model.uvs[j * 2] - model.uvs[i * 2]),
           vStep = Math.abs(model.uvs[j * 2 + 1] - model.uvs[i * 2 + 1]);
         assert.ok(Math.abs(uStep - (Math.abs(acrossStep) * 40) / wide) < 1e-4, `${id}: u at 40 texels a metre`);
         assert.ok(Math.abs(vStep - (Math.abs(upStep) * 40) / tall) < 1e-4, `${id}: v at 40 texels a metre`);
       }
+    }
+  }
+});
+
+/** Whether a face of `model` over (x, z), higher than `over`, faces down at a body under it. */
+function seenFromBelow(model: ForgedModel, [x, z]: readonly [number, number], over: number): boolean {
+  for (let t = 0; t < model.indices.length; t += 3) {
+    const [first, second, third] = [0, 1, 2].map((k) => vertexOf(model, model.indices[t + k]));
+    const normalY = (second[2] - first[2]) * (third[0] - first[0]) - (second[0] - first[0]) * (third[2] - first[2]);
+    if (normalY >= 0) continue;
+    // Whether (x, z) lies in the triangle's shadow on the floor, and the face over it is above `over`.
+    const side = (from: readonly number[], to: readonly number[]) =>
+      (to[0] - from[0]) * (z - from[2]) - (to[2] - from[2]) * (x - from[0]);
+    const turns = [side(first, second), side(second, third), side(third, first)];
+    const inside = turns.every((turn) => turn >= 0) || turns.every((turn) => turn <= 0);
+    if (inside && Math.min(first[1], second[1], third[1]) > over) return true;
+  }
+  return false;
+}
+
+test("a roof over open ground shows its underside to a body under it, as drawn; its open shape is DFO's", () => {
+  // A well house and the gazebos, stood under at head height away from the well's curb and its crossbar.
+  for (const id of [43202, 43204, 43109, 43110, 43111, 43112]) {
+    const { min, max } = propTable[id];
+    const under: [number, number] = [(min[0] + max[0]) / 2 + (max[0] - min[0]) * 0.2, (min[2] + max[2]) / 2 + 0.4];
+    const head = min[1] + 1.7;
+    const drawn = propModel(propTable, id);
+    const open = propModel(propTable, id, { closed: false });
+    assert.ok(drawn && open);
+    assert.ok(seenFromBelow(drawn, under, head), `${id}: its roof is seen from under it`);
+    assert.ok(!seenFromBelow(open, under, head), `${id}: DFO's own is open under its roof`);
+  }
+});
+
+/** The families whose board wears a sign's picture. */
+const SIGNS: ReadonlySet<string> = new Set(['signboard', 'signFrame', 'signPole', 'signpost']);
+
+test("a sign's board wears its picture once on each face, upright and the right way round from outside", () => {
+  const signs = ids.filter((id) => SIGNS.has(PROP_ROLES.get(id) ?? ''));
+  assert.ok(signs.length >= 30, `the signs measured: ${signs.length}`);
+  for (const id of signs) {
+    const model = modelOf(id),
+      face = faceLook(propTable[id].looks);
+    const part = model.parts.find((each) => each.archive === face[0] && each.record === face[1]);
+    assert.ok(part, `${id}: its board wears ${face[0]}.${face[1]}`);
+    const corners = new Set<number>();
+    for (let t = part.start; t < part.start + part.count; t++) corners.add(model.indices[t]);
+    const byNormal = new Map<string, number[]>();
+    for (const i of corners) {
+      const n = [0, 1, 2].map((axis) => Math.round(model.normals[i * 3 + axis]));
+      byNormal.set(n.join(','), [...(byNormal.get(n.join(',')) ?? []), i]);
+    }
+    assert.equal(byNormal.size, 2, `${id}: the picture on the board's two faces alone, its edges in wood`);
+    for (const [key, face] of byNormal) {
+      const n = key.split(',').map(Number);
+      // Seen from outside, up is +y and right is n x up (x east, z north at no yaw).
+      const right = [-n[2], 0, n[0]];
+      const uValues = face.map((i) => model.uvs[i * 2]),
+        vValues = face.map((i) => model.uvs[i * 2 + 1]);
+      const spans = [Math.min(...uValues), Math.max(...uValues), Math.min(...vValues), Math.max(...vValues)];
+      assert.deepEqual(spans, [0, 1, 0, 1], `${id}: once`);
+      for (const i of face)
+        for (const j of face) {
+          const [from, to] = [vertexOf(model, i), vertexOf(model, j)];
+          const [across, up] = [dot(right, to) - dot(right, from), to[1] - from[1]];
+          const [uStep, vStep] = [model.uvs[j * 2] - model.uvs[i * 2], model.uvs[j * 2 + 1] - model.uvs[i * 2 + 1]];
+          if (Math.abs(across) > 1e-6)
+            assert.ok(Math.sign(uStep) === Math.sign(across), `${id} ${key}: reads left to right`);
+          if (Math.abs(up) > 1e-6) assert.ok(Math.sign(vStep) === -Math.sign(up), `${id} ${key}: its top row up`);
+        }
     }
   }
 });

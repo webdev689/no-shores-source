@@ -129,7 +129,7 @@ test("a passage's dead lamp behind a post is not held at; its own plinth never h
   } as unknown as PassagePlan;
   const plinth = { minX: 9.5, minY: -0.5, maxX: 10.5, maxY: 0.5, top: 1.4, bottom: -0.5 };
   judgedBy([plinth, post(8.5, 0)], () => assert.equal(holdAt(plan, 7.5, 0, 0), null, 'behind the post'));
-  judgedBy([plinth], () => assert.deepEqual(holdAt(plan, 7.5, 0, 0), { kindle: 0 }));
+  judgedBy([plinth], () => assert.deepEqual(holdAt(plan, 7.5, 0, 0), { kindle: 0, at: [10, 0] }));
   judgedBy([plinth], () => assert.equal(holdAt(plan, 7.5, 0, 3.2), null, 'from a storey up'));
 });
 

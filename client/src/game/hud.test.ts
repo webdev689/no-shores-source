@@ -6,6 +6,7 @@ import type { Laid, Node } from '../ui/node.ts';
 import { QuadList } from '../ui/quads.ts';
 import { type Face, widthOf } from '../ui/text.ts';
 import { Interface, type UiEvent } from '../ui/ui.ts';
+import { wordsOf } from '../ui/uiForTests.ts';
 import { BINDS } from '../player/input.ts';
 import type { FightVessel } from '../rules/fightRules.ts';
 import { shipAbilities } from '../ships/shipAbilities.ts';
@@ -17,6 +18,9 @@ import { PAPER } from './dungeonMap/mapPaper.ts';
 import { setGearScreenOpen } from './gearScreen.ts';
 import { placeNode } from './hudPieces.ts';
 import { forwardOf, poseOf } from '../overworld/overworldCamera.ts';
+import { onPhone } from '../player/fingersForTests.ts';
+import { PHONE } from '../player/phone.ts';
+import { topButtonsOf } from '../player/phoneLayout.ts';
 
 const block = glyphDrawn({ rows: ['##', '##'], advance: 600 });
 const face: Face = { glyph: () => block };
@@ -52,6 +56,8 @@ function frame(ui: Interface, hud: Hud, events: UiEvent[] = [], free = true): La
 }
 
 const boxOf = (laid: Laid[], id: string) => laid.find((each) => each.node.id === id)?.box;
+const meets = (one: Box, two: Box) =>
+  one.x < two.x + two.width && two.x < one.x + one.width && one.y < two.y + two.height && two.y < one.y + one.height;
 const words = (laid: Laid[]) =>
   laid.flatMap((each) =>
     each.node.text ? [each.lines.map((line) => line.map((span) => span.words).join('')).join(' ')] : [],
@@ -700,3 +706,74 @@ test("a piece held in a home or a cabin shows every one of its placer's controls
   for (const [, doing] of HOLDING_STRIP.hints) assert.ok(said.includes(doing), `${doing} is shown: ${said.join(', ')}`);
   assert.equal(said.at(-1), 'All controls');
 });
+
+test("at sea on a phone the compass and its knots stand clear of the top's buttons, the column under them", () =>
+  onPhone(() => {
+    const [ui, hud] = [new Interface(renderer()), new Hud()];
+    hud.veil(null);
+    hud.place('At sea', 'Off Saltmere');
+    hud.compass({ heading: 0.5, from: [0, 0], ships: [], knots: 3 });
+    for (const [width, height] of [
+      [390, 844],
+      [360, 640],
+      [844, 390],
+      [667, 375],
+    ] as const) {
+      Object.assign(PHONE, { width, height, upright: height >= width });
+      laidAt(ui, hud, width, height);
+      const laid = laidAt(ui, hud, width, height);
+      const knots = laid.find((each) => words([each]).join() === '3 kn')?.box;
+      assert.ok(knots, `${width}: the knots laid`);
+      for (const top of topButtonsOf(width, height, 2))
+        assert.ok(!meets(knots, top), `${width}: the knots ${JSON.stringify(knots)} on ${JSON.stringify(top)}`);
+      const compass = boxOf(laid, 'hud:compass');
+      const place = boxOf(laid, 'hud:rail');
+      assert.ok(knots && compass && place, `${width}: laid`);
+      // Two buttons stand at sea: the menu and the chat.
+      for (const top of topButtonsOf(width, height, 2))
+        for (const box of [knots, compass, place])
+          assert.ok(!meets(box, top), `${width}: ${JSON.stringify(box)} on a top button ${JSON.stringify(top)}`);
+      assert.ok(place.y >= compass.y + compass.height, `${width}: the column under the compass`);
+    }
+  }));
+
+test("on a phone the place's name keeps to its column's edge, the map up or not, upright and sideways", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const)
+      for (const fight of [true, false]) {
+        Object.assign(PHONE, { width, height, upright: height >= width, left: false });
+        const view = { width, height, big: false, doubled: false, fight, map: !fight, bossed: false, speaking: false };
+        const place = placeNode(view as Parameters<typeof placeNode>[0], 'The Saltgrass Downs', 'Patrol · Saltmere');
+        const texts = (node: Node): Node[] => [
+          ...(node.text ? [node] : []),
+          ...(node.children ?? []).flatMap((child) => (child && typeof child === 'object' ? texts(child) : [])),
+        ];
+        const aligned = (place ? texts(place) : []).map((child) => child.text?.align);
+        const where = `${width}x${height}, ${fight ? 'fighting' : 'the map up'}`;
+        assert.ok(aligned.length >= 2 && aligned.every((align) => align === 'end'), `${where}: ${aligned}`);
+      }
+  }));
+
+test("on a phone the held map's parchment and its legend's press have no column, place nor compass by them", () =>
+  onPhone(() => {
+    for (const [width, height] of [
+      [390, 844],
+      [844, 390],
+    ] as const)
+      for (const left of [false, true]) {
+        const [ui, hud] = [new Interface(renderer()), new Hud()];
+        hud.veil(null);
+        hud.place('At sea', 'Off Saltmere');
+        hud.compass({ heading: 0.5, from: [0, 0], ships: [], knots: 3 });
+        hud.onBesides(() => ({ fight: false, bossed: false, speaking: false, map: true }));
+        Object.assign(PHONE, { width, height, upright: height >= width, left });
+        laidAt(ui, hud, width, height);
+        const laid = laidAt(ui, hud, width, height);
+        for (const id of ['hud:rail', 'hud:compass'])
+          assert.equal(Boolean(boxOf(laid, id)), false, `${width}x${height} (left hand: ${left}): ${id}`);
+        assert.ok(!wordsOf(laid).includes('At sea'), `${width}x${height} (left hand: ${left}): the place's name`);
+      }
+  }));

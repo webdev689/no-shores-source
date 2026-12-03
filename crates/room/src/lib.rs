@@ -21,6 +21,7 @@ mod clears;
 mod coast;
 mod companions;
 mod course;
+mod crafts;
 pub mod crew;
 pub mod deck;
 mod deck_fight;

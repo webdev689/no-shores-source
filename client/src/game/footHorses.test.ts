@@ -10,6 +10,7 @@ import { Walker } from '../player/walker.ts';
 import { Whistle } from '../player/whistle.ts';
 import { FootHorses, RIDE_OFFER_M, UNTAKEN_S } from './footHorses.ts';
 import { SEARCH_PICTURE } from './overheadMarks.ts';
+import { tapsOn } from './phoneRig.test.ts';
 
 const PLAYER = 1;
 const OTHER = 2;
@@ -124,6 +125,9 @@ test('E rides the player’s own horse standing within reach, and the glass stan
   const rider = walker();
   const near = horses.frame(rider, fight(), [horse([RIDE_OFFER_M - 0.1, 0, 0])], people, shown(forge().cards));
   assert.equal(horses.use?.words, 'Ride your horse');
+  const horseAt = [RIDE_OFFER_M - 0.1, 0] as const;
+  assert.deepEqual(horses.use?.at, horseAt, 'on a phone a tap on the horse rides it');
+  assert.deepEqual(tapsOn(horses.use, horseAt, [0, 0]), { thing: true, own: false });
   assert.deepEqual(near.marks, [{ picture: SEARCH_PICTURE, at: [RIDE_OFFER_M - 0.1, 0, 1.9 + OVER_HEAD_M] }]);
   horses.use?.run();
   assert.equal(rider.player.mounted, true);

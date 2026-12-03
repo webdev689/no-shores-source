@@ -9,7 +9,7 @@ export const WARM_CASTS: Readonly<Record<string, () => Cast>> = {
       tall(
         'cactus',
         SMALL_TREE,
-        { chance: 0.014, grove: 0.6, byWater: { reachM: 300, boost: 3 }, ...TREES, slopes: [0, 0.45] },
+        { chance: 0.014, grove: 0.6, byWater: { reachM: 300, boost: 3 }, ...TREES },
         2,
         [0.6, 1.3],
         0.4,

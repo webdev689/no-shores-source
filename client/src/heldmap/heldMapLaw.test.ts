@@ -138,3 +138,53 @@ test('a window shorter than the head and foot the map keeps clear still holds a 
     );
   }
 });
+
+test("on a phone held upright the map stands across the view and over the thumb stick's zone", () => {
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+  ]) {
+    const { ink } = stageOf({ width, height, band: { head: 62, foot: height * 0.58 } });
+    const plain = stageOf({ width, height }).ink;
+    assert.ok(ink.x >= 0 && ink.x + ink.width <= width, `${width} by ${height}: across the view`);
+    assert.ok(ink.width > plain.width, 'wider than the PC would lay it');
+    // The stick's zone is the lower 42% of an upright view (`inStickZone`).
+    assert.ok(ink.y >= 0 && ink.y + ink.height <= height * 0.58, `${width} by ${height}: over the stick`);
+  }
+});
+
+test('on a phone held upright the parchment stands from under the top buttons to the stick, its map on the view', () => {
+  for (const [width, height] of [
+    [390, 844],
+    [360, 640],
+    [430, 932],
+  ]) {
+    const { sprite, ink } = stageOf({ width, height, band: { head: 62, foot: height * 0.58 } });
+    const sheetTop = sprite.y + SHEET.y0 * sprite.height;
+    const sheetFoot = sprite.y + SHEET.y1 * sprite.height;
+    // The top buttons' row ends 62 px down (`railOf`); the stick's zone starts at 58% of the height.
+    assert.ok(Math.abs(sheetTop - 62) < 1 && Math.abs(sheetFoot - height * 0.58) < 1, `${width} by ${height}`);
+    assert.ok(sheetFoot - sheetTop > 0.4 * height, 'the parchment stands over two fifths of the view');
+    assert.ok(ink.x >= 8 && ink.x + ink.width <= width - 8, 'its map kept on the view');
+    assert.ok(ink.y > sheetTop && ink.y + ink.height < sheetFoot, 'and on the parchment');
+  }
+});
+
+test("on a phone held upright the parchment's torn sides stand whole on the view, the band's height kept", () => {
+  for (const [width, height, head] of [
+    [390, 844, 62],
+    [390, 844, 111],
+    [360, 640, 62],
+    [430, 932, 62],
+  ] as const) {
+    const band = { head, foot: height * 0.58 };
+    const { sprite, ink } = stageOf({ width, height, band });
+    const [sheetLeft, sheetRight] = [sprite.x + SHEET.x0 * sprite.width, sprite.x + SHEET.x1 * sprite.width];
+    const named = `${width} by ${height} under ${head}`;
+    assert.ok(sheetLeft >= 8 - 0.01 && sheetRight <= width - 8 + 0.01, `${named}: the torn sides on the view`);
+    assert.ok(Math.abs(sprite.y + SHEET.y1 * sprite.height - band.foot) < 1, `${named}: the band's foot kept`);
+    // Its map nearly as wide as the view, and as tall as the band less the torn edge.
+    assert.ok(ink.width >= 0.9 * (width - 16), `${named}: the map ${ink.width} px wide`);
+    assert.ok(ink.height >= 0.9 * (band.foot - head), `${named}: the map ${ink.height} px tall`);
+  }
+});

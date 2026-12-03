@@ -17,7 +17,7 @@ import { askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } fr
 import { missionAt } from './missions.ts';
 import { THROAT_NAME } from './saltfang.ts';
 import { cacheOf } from './dungeonChest.ts';
-import { DOOR_REACH_M, type Entrance, entranceAt, type EntranceLook, entrancesOf } from './entrances.ts';
+import { DOOR_REACH_M, doorOf, type Entrance, entranceAt, type EntranceLook, entrancesOf } from './entrances.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
@@ -284,11 +284,12 @@ export function tripAt(
     const { exitDoor, portal } = dungeon.layout;
     const reaches = (door: { x: number; y: number; z?: number }) =>
       Math.hypot(door.x - x, door.y - y) <= DOOR_REACH_M && Math.abs((door.z ?? 0) - (here.feet ?? 0)) < STOREY_M / 2;
-    const out = reaches(exitDoor) || (here.portalOpen && reaches(portal));
+    // Each way names where it stands, so a phone's tap on it is a use.
+    const out = reaches(exitDoor) ? exitDoor : here.portalOpen && reaches(portal) ? portal : null;
     const [wallX, wallY, wallZ] = here.hollow?.at ?? [0, 0, 0];
     if (here.hollow?.open && trips.throat && reaches({ x: wallX, y: wallY, z: wallZ }))
-      return { words: `Enter ${THROAT_NAME}`, run: () => trips.throat?.() };
-    return out ? { words: 'Leave', run: () => trips.leave() } : null;
+      return { words: `Enter ${THROAT_NAME}`, run: () => trips.throat?.(), at: [wallX, wallY] };
+    return out ? { words: 'Leave', run: () => trips.leave(), at: [out.x, out.y] } : null;
   }
   if (here.patrol.dwelling) return trips.dwellingUse?.(x, y) ?? null;
   if (here.patrol.homes) return trips.homeUse?.(here.patrol, x, y) ?? null;
@@ -297,7 +298,8 @@ export function tripAt(
   const number = entranceAt(here.entrances.entrances, props, x, y);
   if (number === null) return null;
   const name = here.entrances.nameOf(here.module, here.patrol, number);
-  return { words: `Enter ${name}`, run: () => trips.enter(number, name) };
+  const door = doorOf(here.entrances.entrances[number]!, props)?.middle;
+  return { words: `Enter ${name}`, run: () => trips.enter(number, name), ...(door && { at: [door[0], door[1]] }) };
 }
 
 /** What E does at (x, y) on foot: the place's own use, else a counter's within reach (the board's among them; its

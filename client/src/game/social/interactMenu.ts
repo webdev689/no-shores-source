@@ -6,6 +6,7 @@ import type { Person, Roster } from '../../network/accounts.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { INK, pressNode, words } from '../gearNodes.ts';
+import { PHONE_VIEW } from '../gearShell.ts';
 import { actionsFor } from '../rosterRows.ts';
 import { type PlatedPlayer, plateNode } from '../../combat/playerPlates.ts';
 
@@ -114,6 +115,13 @@ export function interactNode(
         }
       : pressNode(pressOf(row.key), row.label, 'button', '', 1, { width: 'grow', disabled: busy }),
   );
+  // A phone held sideways has the presses in two columns, so the menu stands whole in the view's short height.
+  const short = ui.size.height < PHONE_VIEW.height;
+  const half = Math.ceil(presses.length / 2);
+  const column = (some: readonly Node[]): Node => ({ width: 'grow', direction: 'column', gap: 6, children: some });
+  const shown: readonly Node[] = short
+    ? [{ width: 'grow', gap: 6, children: [column(presses.slice(0, half)), column(presses.slice(half))] }]
+    : presses;
   return {
     width: 'grow',
     height: 'grow',
@@ -127,14 +135,14 @@ export function interactNode(
         role: 'panel',
         modal: true,
         label: `${player.plate.name}'s menu`,
-        width: 360,
+        width: Math.min(short ? 560 : 360, ui.size.width - 16),
         direction: 'column',
         gap: 6,
         padding: [16, 16],
         children: [
           plateNode(player, 1),
           { width: 'grow', height: 6 },
-          ...(rows ? presses : [words('Loading…', 1, INK.faint)]),
+          ...(rows ? shown : [words('Loading…', 1, INK.faint)]),
           said !== '' && { width: 'grow', text: { words: said, colour: INK.word } },
           { width: 'grow', height: 6 },
           pressNode(INTERACT_CLOSE, 'Close', 'button', 'Esc', 1, { width: 'grow' }),

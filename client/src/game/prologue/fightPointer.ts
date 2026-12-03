@@ -3,7 +3,7 @@
 // held to the canvas while a button is down.
 
 import { BINDS } from '../../player/input.ts';
-import { holdPointer } from '../seaPointer.ts';
+import { fingerOfPhone, holdPointer } from '../seaPointer.ts';
 
 /** What the pointer drives in a fight. */
 export interface Aimed {
@@ -29,6 +29,7 @@ export function fightPointer(
   canvas.addEventListener(
     'pointerdown',
     (event) => {
+      if (fingerOfPhone(event)) return;
       const fought = fight();
       if (!fought) return;
       taken(event);
@@ -47,6 +48,7 @@ export function fightPointer(
   canvas.addEventListener(
     'pointermove',
     (event) => {
+      if (fingerOfPhone(event)) return;
       const fought = fight();
       if (!fought || !held) return;
       taken(event);
@@ -57,6 +59,7 @@ export function fightPointer(
   canvas.addEventListener(
     'pointerup',
     (event) => {
+      if (fingerOfPhone(event)) return;
       const fought = holding();
       held = false;
       if (!fought) return;

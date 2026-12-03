@@ -4,7 +4,8 @@
 // then every box placed. Every length comes out in whole CSS pixels, so every edge lands on whole screen pixels at the
 // interface's whole scale.
 import type { Box } from './quads.ts';
-import type { Align, Laid, Node, Padding, Size, Span, Text } from './node.ts';
+import type { Align, Float, Laid, Node, Padding, Size, Span, Text } from './node.ts';
+import { type Insets, NO_INSETS } from './safeArea.ts';
 import { type Face, lineHeight, styled, widthOf, wrapped } from './text.ts';
 
 /** A node at work: its children in the flow and those floated, its size, the least it can shrink to, and its place. */
@@ -26,7 +27,21 @@ interface Item {
 export interface LayoutContext {
   readonly face: Face;
   readonly scrollOf?: (id: string) => number;
+  /** On a phone, the least a press or a field stands across and down, CSS px, so a thumb can tap it; none unless
+   *  said. */
+  readonly thumbs?: number;
+  /** On a phone, the screen's safe area's insets from each edge, the interface's pixels (`ui/safeArea.ts`): what a
+   *  float set against `safe` keeps inside; none unless said. */
+  readonly safe?: Insets;
 }
+
+/** `view` less the safe area's `insets`. */
+export const safeIn = (view: Box, insets: Insets = NO_INSETS): Box => ({
+  x: view.x + insets.left,
+  y: view.y + insets.top,
+  width: Math.max(0, view.width - insets.left - insets.right),
+  height: Math.max(0, view.height - insets.top - insets.bottom),
+});
 
 /** A node's padding on each side: top, right, bottom and left. */
 export const sidesOf = (padding: Padding | undefined): readonly [number, number, number, number] => {
@@ -36,11 +51,27 @@ export const sidesOf = (padding: Padding | undefined): readonly [number, number,
   return padding;
 };
 
-function build(node: Node): Item {
+function build(given: Node, thumbs: number): Item {
+  const node = thumbs > 0 && (given.press || given.field || given.focusable) ? thumbed(given, thumbs) : given;
   const kids: Item[] = [];
   const floats: Item[] = [];
-  for (const child of node.children ?? NONE) if (child) (child.float ? floats : kids).push(build(child));
+  for (const child of node.children ?? NONE) if (child) (child.float ? floats : kids).push(build(child, thumbs));
   return { node, kids, floats, pad: sidesOf(node.padding), w: 0, h: 0, least: 0, x: 0, y: 0, lines: NONE, content: 0 };
+}
+/** Whether a side sized `size` may grow to a thumb's least `thumbs`: fitted to its content, or a number under it. */
+const fitted = (size: Node['width'], thumbs: number) =>
+  size === undefined || size === 'fit' || (typeof size === 'number' && size < thumbs);
+
+/** A press or field at least `thumbs` across and down, what it holds in its middle on a side that grew. */
+function thumbed(node: Node, thumbs: number): Node {
+  const [across, down] = [fitted(node.width, thumbs), fitted(node.height, thumbs)];
+  return {
+    ...node,
+    minWidth: node.narrow ? node.minWidth : Math.max(node.minWidth ?? 0, thumbs),
+    minHeight: Math.max(node.minHeight ?? 0, thumbs),
+    alignX: node.alignX ?? (across ? 'center' : undefined),
+    alignY: node.alignY ?? (down ? 'center' : undefined),
+  };
 }
 
 const NONE: readonly never[] = [];
@@ -309,18 +340,27 @@ function crossSize(kid: Item, room: number, side: 'w' | 'h', shrinks: boolean): 
   else if (shrinks && typeof size !== 'number') kid[side] = clamp(Math.min(kid[side], room), Math.max(low, kid.least));
 }
 
-const floatRoom = (item: Item, view: Box, side: 'w' | 'h') =>
-  item.node.float?.to === 'screen' ? (side === 'w' ? view.width : view.height) : null;
+/** The box a float is set against: the screen, the screen's safe area, or its parent's `box`. */
+const targetOf = (float: Float | undefined, view: Box, safe: Box, box: Box): Box =>
+  float?.to === 'screen' ? view : float?.to === 'safe' ? safe : box;
+
+const floatRoom = (item: Item, view: Box, safe: Box, side: 'w' | 'h') => {
+  const to = item.node.float?.to;
+  const target = to === 'screen' ? view : to === 'safe' ? safe : null;
+  return target && (side === 'w' ? target.width : target.height);
+};
 
 /** Pass two, root down: each node's final width. */
-function shareWidths(item: Item, view: Box): void {
+function shareWidths(item: Item, view: Box, safe: Box): void {
   const { node, pad } = item;
   const room = Math.max(0, item.w - pad[1] - pad[3]);
   const row = node.direction !== 'column';
-  if (row && !node.wrap) shareMain(item.kids, room, node.gap ?? 0, 'w', true);
+  // A row that scrolls across keeps its children's widths, however many.
+  if (node.scroll === 'across') for (const kid of item.kids) crossSize(kid, room, 'w', false);
+  else if (row && !node.wrap) shareMain(item.kids, room, node.gap ?? 0, 'w', true);
   else for (const kid of item.kids) crossSize(kid, room, 'w', true);
-  for (const kid of item.floats) crossSize(kid, floatRoom(kid, view, 'w') ?? item.w, 'w', true);
-  eachKid(item, (kid) => shareWidths(kid, view));
+  for (const kid of item.floats) crossSize(kid, floatRoom(kid, view, safe, 'w') ?? item.w, 'w', true);
+  eachKid(item, (kid) => shareWidths(kid, view, safe));
 }
 
 /** Pass three, leaves up: words wrapped to their widths, then each node's height as its content needs it. */
@@ -357,7 +397,7 @@ function fitHeights(face: Face, item: Item): void {
     fit += down;
     least += down;
   }
-  if (node.clip || node.scroll) least = down;
+  if (node.clip || node.scroll === true) least = down;
   item.h = clamp(fit, node.minHeight, node.maxHeight);
   item.least = clamp(Math.min(least, item.h), node.minHeight, node.maxHeight);
 }
@@ -383,14 +423,14 @@ function wrappedRows(item: Item): Item[][] {
 }
 
 /** Pass four, root down: each node's final height. A scrolled node's children keep their heights; it scrolls. */
-function shareHeights(item: Item, view: Box): void {
+function shareHeights(item: Item, view: Box, safe: Box): void {
   const { node, pad } = item;
   const room = Math.max(0, item.h - pad[0] - pad[2]);
   const column = node.direction === 'column';
   if (column) shareMain(item.kids, room, node.gap ?? 0, 'h', !node.scroll);
   else if (!node.wrap) for (const kid of item.kids) crossSize(kid, room, 'h', false);
-  for (const kid of item.floats) crossSize(kid, floatRoom(kid, view, 'h') ?? item.h, 'h', false);
-  eachKid(item, (kid) => shareHeights(kid, view));
+  for (const kid of item.floats) crossSize(kid, floatRoom(kid, view, safe, 'h') ?? item.h, 'h', false);
+  eachKid(item, (kid) => shareHeights(kid, view, safe));
 }
 
 const startOf = (align: Align | undefined, free: number) =>
@@ -427,6 +467,7 @@ function place(
   const gap = node.gap ?? 0;
   const column = node.direction === 'column';
   const asked = node.scroll && node.id ? (context.scrollOf?.(node.id) ?? 0) : 0;
+  const across = node.scroll === 'across' && !column;
   const lines = node.wrap && !column ? wrappedRows(item) : null;
   const main = total(item.kids, column ? 'h' : 'w') + gap * Math.max(0, item.kids.length - 1);
   // What a node holds is as tall as its rows, its column, or its row's tallest; it scrolls up and down either way.
@@ -436,7 +477,9 @@ function place(
       ? main
       : most(item.kids, 'h');
   // Scrolled no further than its end as it lies now: what it holds may have shrunk since the scroll was kept.
-  const scrolled = Math.max(0, Math.min(asked, content + pad[0] + pad[2] - item.h));
+  const scrolled = across
+    ? Math.max(0, Math.min(asked, main + pad[1] + pad[3] - item.w))
+    : Math.max(0, Math.min(asked, content + pad[0] + pad[2] - item.h));
   if (lines) {
     let top = 0;
     for (const line of lines) {
@@ -458,13 +501,14 @@ function place(
         kid.y = inner.y + along - scrolled;
         along += kid.h + gap;
       } else {
-        kid.x = inner.x + along;
-        kid.y = inner.y + startOf(node.alignY, inner.height - kid.h) - scrolled;
+        kid.x = inner.x + along - (across ? scrolled : 0);
+        kid.y = inner.y + startOf(node.alignY, inner.height - kid.h) - (across ? 0 : scrolled);
         along += kid.w + gap;
       }
     }
   }
-  item.content = content + pad[0] + pad[2];
+  // Across, what it holds is as wide as its row.
+  item.content = across ? main + pad[1] + pad[3] : content + pad[0] + pad[2];
   const fade = (parent?.fade ?? 1) * (node.opacity ?? 1);
   const laid: Laid = { node, box, clip, z, lines: item.lines, content: item.content, fade, parent };
   out.push({ laid, order: out.length });
@@ -472,14 +516,16 @@ function place(
   for (const kid of item.kids) place(kid, context, view, within, z, laid, out);
   for (const kid of item.floats) {
     const float = kid.node.float ?? {};
-    const target = float.to === 'screen' ? view : box;
+    const target = targetOf(float, view, safeIn(view, context.safe), box);
     const [atX, atY] = float.at ?? [0, 0];
     const [anchorX, anchorY] = float.anchor ?? [0, 0];
     kid.x = Math.round(target.x + atX * target.width - anchorX * kid.w + (float.x ?? 0));
     kid.y = Math.round(target.y + atY * target.height - anchorY * kid.h + (float.y ?? 0));
     if (float.kept) {
-      kid.x = Math.max(view.x, Math.min(kid.x, view.x + view.width - kid.w));
-      kid.y = Math.max(view.y, Math.min(kid.y, view.y + view.height - kid.h));
+      // Kept on the screen, or within the safe area where it is set against it.
+      const keep = float.to === 'safe' ? target : view;
+      kid.x = Math.max(keep.x, Math.min(kid.x, keep.x + keep.width - kid.w));
+      kid.y = Math.max(keep.y, Math.min(kid.y, keep.y + keep.height - kid.h));
     }
     place(kid, context, view, float.clipped ? within : view, float.z ?? z + 1, laid, out);
   }
@@ -488,13 +534,14 @@ function place(
 /** Lays `root` out in `view` (CSS pixels): the root takes the view's room if it grows, else its own. Answers every
  *  node in drawing order, the lowest `z` first and, at one `z`, parents before children. */
 export function layout(root: Node, view: Box, context: LayoutContext): Laid[] {
-  const item = build(root);
+  const item = build(root, context.thumbs ?? 0);
   fitWidths(context.face, item);
   crossSize(item, view.width, 'w', true);
-  shareWidths(item, view);
+  const safe = safeIn(view, context.safe);
+  shareWidths(item, view, safe);
   fitHeights(context.face, item);
   crossSize(item, view.height, 'h', false);
-  shareHeights(item, view);
+  shareHeights(item, view, safe);
   item.x = view.x;
   item.y = view.y;
   const out: { laid: Laid; order: number }[] = [];

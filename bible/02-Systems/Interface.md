@@ -181,8 +181,9 @@ below).
   colours, the point it presses at its fingertip in the top left. The canvas wears it as its cursor, a picture at 1x
   and at 2x for a denser screen, never past 32 CSS pixels a side; while a mouse button is down over the canvas it
   shows its press frame at once, the finger drawn in, but not for a touch nor while the pointer is locked. A field
-  keeps the text caret, and while the pad's cursor is out the mouse's pointer is hidden. The World Editor keeps the
-  system's pointers.
+  keeps the text caret, and while the pad's cursor is out, or the pointer's lock is owed ([[Game]], "The world goes
+  on"), the mouse's pointer is hidden. A look asked for while the pointer is locked is worn as it is let go. The World
+  Editor keeps the system's pointers.
 - **Notices of what is obtained** (`obtained.ts`), after the reference's: a band across the foot of the view, over every
   layer (the menu's too) but the pad's cursor, edged at its top by a 2 px cyan line, a translucent grey under it (alpha
   0.72, the screen showing through, its line still 4.5:1 over white); in its middle a round icon in a cyan ring (a
@@ -215,7 +216,8 @@ below).
   (spans in their own colours, bold or italic, wrapped at spaces with a paragraph's leading spaces kept and the spaces
   at a break dropped, or kept to one line and cut short with '...', a newline a space there; with a hard shadow or a
   halo), a picture, or its own drawing. A node can float over the rest, against its parent or the screen, clip or scroll
-  its children, and be drawn moved or faded. `layout` lays it out after Clay's model, every length in whole CSS pixels.
+  its children (up and down, or a row across, which a finger drags: a phone's strip of tabs), and be drawn moved or
+  faded. `layout` lays it out after Clay's model, every length in whole CSS pixels.
 - **Pictures.** A picture is laid into the atlas at the size it is drawn, as it is first wanted: a file, SVG markup,
   RGBA pixels, 2D drawing, or a live image copied in again as its version changes; pixel art keeps its own texels. The
   atlas grows a layer at a time, up to 8 of 2048 square; full, it is laid afresh once the frame is
@@ -564,7 +566,10 @@ below).
   left. The player's buffs (Tempest, the Shadow Lashes, Crit, Haste, Linked, Veiled) stand in a row under the vitals,
   24 px each (36 at the larger step) and 6 apart, and keep the vitals awake while one holds. A foe's debuffs (Expose,
   then Charge, or the Charge's immunity as a faded Charge) stand beside the bar of each of its plates, 24 px each: over
-  a figure the row keeps its size as the plate shrinks with distance, so it never reads smaller.
+  a figure the row keeps its size as the plate shrinks with distance, so it never reads smaller. A weapon's Craft gives
+  these statuses as any perk does (Concuss's and Stopping Power's Charge, Volley's Expose); what a Craft counts or
+  times itself (Agile's reach, Crescendo's chance, Rebuke's swing) is the room's and shows nowhere ([[Gear]],
+  "Crafts"; [[Every Weapon Type Has a Craft, and an Atheric's Own Replaces It]]).
 - **A bar's losses.** After a loss a strip holds where the bar stood for 0.55 s (1.2 s at most however the losses
   keep coming), then drains at 70% of the bar a second: on a vital it is the bar's own colour, faint; on a foe's or a
   ship's, pale. A frame that takes a real bite (1.5% of a vital, 0.5% of a foe's health, 1% of a hull) breaks the
@@ -1215,7 +1220,8 @@ with no look on the accounts, while the browser keeps one, has that look sent on
 the helm's creation keeps each look it makes with the character too. What the page keeps by account (the lore, the
 quests' begins) is kept by account and character (`keptFor`: the first slot's under the account alone).
 
-**Switch character** stands in Settings above Exit to Menu, online alone, held as it is: it marks the tab
+**Switch character** stands in Settings above Exit to Menu (on a phone, with the exits, at the foot of Account),
+online alone, held as it is: it marks the tab
 (`noshores.characters.open`) and loads the page at its title, and the page loaded again opens the character screen at
 once, the title's scene coming up behind it from black.
 
@@ -1424,8 +1430,8 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
 
 ## Limits
 
-- On a view under 386 px tall (a phone held sideways) the broadside warning reaches down over the sight; the sea
-  fight has no touch controls.
+- On a view under 386 px tall (a phone held sideways) the broadside warning reaches down over the sight; a phone plays
+  the sea fight by touch ([[Touch]]).
 - The sea fight's readout and the sight's aim line write at the face's 11 px; the laid side's glow stands as a hard
   gold halo round its broadside's ring; and a long ship's name on the card is cut short where the face's letters run
   past it.
@@ -1483,8 +1489,9 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
   read again when they take a username or their guild changes on the page they play from; a guild changed elsewhere
   shows from their next room.
 - The world's sounds play on foot, on the Test Ground and on a boarded deck at sea; nowhere else at sea.
-- There is no touch layer. The pad has no way to the land's held map (the cross's up whistles there), to the menu's
-  Details or a hold to dismantle, nor to a press the pointer alone reaches (the sea's marks, the map's places).
+- On a phone the game plays by touch ([[Touch]]); a tablet keeps the PC's. The pad has no way to the land's held map
+  (the cross's up whistles there), to the menu's Details or a hold to dismantle, nor to a press the pointer alone
+  reaches (the sea's marks, the map's places).
 - At sea the ship's console stays at the screen's foot, and a Boss ship's plate is drawn at a set place under the
   compass, not measured each frame.
 - The compass marks ships, the public events and the quest's waypoint, a brass diamond on the strip's top edge with

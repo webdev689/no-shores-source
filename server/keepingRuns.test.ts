@@ -242,6 +242,29 @@ test('a second socket of one account takes on what the first gained since this r
   assert.equal(looked?.body, taken, 'and saved under the new hold as soon as a change is');
 });
 
+test('a second socket come from another place takes on the first’s body with its ammunition full', async () => {
+  const { clock, kept, token } = await world();
+  const room = roomOf();
+  const fills: [string, boolean | undefined][] = [];
+  const restore = room.restoreJoined;
+  room.restoreJoined = (player, body, vault, from, fill) => (
+    fills.push([body, fill]),
+    restore(player, body, vault, from, fill)
+  );
+  room.held.set(1, '{}');
+  room.held.set(2, '{}');
+  const keeper = new Keeper(kept, room, 'node-saltgrass-downs', () => undefined);
+  const [now, here] = [() => clock.now, () => true];
+  assert.equal(await keeper.signIn(1, token, now, here), true);
+  room.held.set(1, '{"aurem":40}');
+  // The account is claimed at sea meanwhile, as a second tab sails; this room has not yet seen the first socket go.
+  const sea = roomOf();
+  sea.held.set(1, '{}');
+  assert.equal(await new Keeper(kept, sea, 'sea', () => undefined).signIn(1, token, now, here), true);
+  assert.equal(await keeper.signIn(2, token, now, here), true);
+  assert.deepEqual(fills.at(-1), ['{"aurem":40}', true], 'the first socket’s body, filled as one come from the sea');
+});
+
 test('a second socket keeps the answer the accounts gave a carried errand over the first socket’s body', async () => {
   const { clock, kept, token } = await world();
   const room = roomOf();

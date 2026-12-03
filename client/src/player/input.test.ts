@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { DEFAULTS, HOLD_S } from './binds.ts';
 import { BINDS, handsFree, IDLE, Input, type InputFrame, axis, keyNameOf, pressTakenBy } from './input.ts';
 import { CHORD_S, type PadState } from './pad.ts';
+import { PHONE } from './phone.ts';
 
 /** A page with one standard pad whose buttons `held` are down (a trigger by its pull) and sticks at `axes`, read
  *  through a stubbed Gamepad API, and a clock the test moves; its key listeners kept to press keys with. */
@@ -280,17 +281,39 @@ test('a side button comes to the game as a key of its name, heard with the point
   delete page['document'];
 });
 
-test('the last window over the game shutting is heard, so the mouse can look round again at once', () => {
+test('each frame the window over the game is said is heard, so the mouse can look round again as one shuts', () => {
   const { input, done } = padPage();
-  let shut = 0;
-  input.onShut(() => (shut += 1));
+  const heard: boolean[] = [];
+  input.onWindow(() => heard.push(input.covered));
   input.window('gear');
   input.window('sheet');
-  assert.equal(shut, 0, 'one window giving way to another');
   input.window(null);
   input.window(null);
-  assert.equal(shut, 1);
+  assert.deepEqual(heard, [true, true, false, false]);
   done();
+});
+
+test("a lock owed is the view's: the pointer's moves look round, its presses are no control, the interface's none", () => {
+  const page = globalThis as unknown as Record<string, unknown>;
+  const [heard, onCanvas] = [new Map<string, (event: unknown) => void>(), new Map<string, (event: unknown) => void>()];
+  Object.assign(page, {
+    addEventListener: (kind: string, run: (event: unknown) => void) => heard.set(kind, run),
+    document: { pointerLockElement: null },
+  });
+  const canvas = { addEventListener: (kind: string, run: (event: unknown) => void) => onCanvas.set(kind, run) };
+  const input = new Input(canvas as unknown as HTMLCanvasElement);
+  const event = { preventDefault: () => undefined };
+  const move = () => heard.get('mousemove')?.({ ...event, movementX: 5, movementY: 0 });
+  move();
+  assert.equal([input.frame().lookX, input.frame().locked, input.pointerFree].join(), '0,false,true', 'free');
+  input.owed = true;
+  move();
+  const owed = input.frame();
+  assert.equal([owed.lookX, owed.locked, input.pointerFree].join(), '5,true,false', 'its moves look round');
+  onCanvas.get('mousedown')?.({ ...event, button: 0 });
+  assert.equal(input.frame().pressed('guard'), false, 'the press that takes the lock guards not');
+  delete page['addEventListener'];
+  delete page['document'];
 });
 
 test("a press a waiting line takes is no other control's: Space jumps not, E uses not, the left button guards not", () => {
@@ -304,4 +327,55 @@ test("a press a waiting line takes is no other control's: Space jumps not, E use
   assert.equal(taken.pressed('forward'), true, 'a key the line does not take still acts');
   assert.equal(taken.held('forward'), true);
   assert.equal(pressTakenBy(frame, 'continue', false, DEFAULTS).held('jump'), true, 'in the story Space held skips');
+});
+
+test("a phone's fingers on the canvas walk, swing, guard and dodge as the controls, and a window takes them", () => {
+  const page = globalThis as unknown as Record<string, unknown>;
+  Object.assign(page, { addEventListener: () => undefined, document: { pointerLockElement: null } });
+  const listening = new Map<string, (event: unknown) => void>();
+  const canvas = {
+    addEventListener: (kind: string, run: (event: unknown) => void) => listening.set(kind, run),
+    getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    clientWidth: 390,
+    clientHeight: 844,
+  } as unknown as HTMLCanvasElement;
+  const now = performance.now;
+  let clock = 0;
+  performance.now = () => clock;
+  const was = PHONE.on;
+  PHONE.on = true;
+  try {
+    const input = new Input(canvas, () => false, { takes: (x, y) => x > 350 && y < 40 });
+    const finger = (kind: string, id: number, x: number, y: number) =>
+      listening.get(kind)?.({ pointerType: 'touch', pointerId: id, clientX: x, clientY: y });
+    finger('pointerdown', 1, 100, 700);
+    finger('pointermove', 1, 100, 650);
+    finger('pointerdown', 2, 300, 300);
+    clock += 50;
+    finger('pointerup', 2, 300, 300);
+    const tapped = input.frame();
+    assert.ok(tapped.held('forward') && (tapped.amount?.('forward') ?? 0) > 0.9, 'the stick walks');
+    assert.ok(tapped.pressed('swing') && tapped.touched?.('swing'), 'the tap swings');
+    assert.deepEqual(tapped.tapAt, { x: 300, y: 300 });
+    assert.ok(tapped.locked, 'a phone plays without the pointer');
+    assert.ok(input.frame().released('swing'), "a tap's swing lets go the next frame");
+    finger('pointerdown', 3, 300, 300);
+    clock += 300;
+    const guarding = input.frame();
+    assert.ok(guarding.pressed('guard') && guarding.held('guard'), 'a hold guards');
+    finger('pointerup', 3, 300, 300);
+    assert.ok(input.frame().released('guard'));
+    finger('pointerdown', 4, 370, 20);
+    finger('pointerup', 4, 370, 20);
+    assert.ok(!input.frame().pressed('swing'), 'a finger the interface takes is no swing');
+    input.window('gear');
+    finger('pointerdown', 5, 300, 300);
+    finger('pointerup', 5, 300, 300);
+    assert.ok(!input.frame().pressed('swing'), 'nor one under a window');
+  } finally {
+    PHONE.on = was;
+    performance.now = now;
+    delete page['addEventListener'];
+    delete page['document'];
+  }
 });

@@ -5,13 +5,14 @@
 // draw, loose and put away; a wisp gives them the Storm, and the next fight teaches each of its abilities. Each step
 // is ticked once it is done, read from what their body and their fight did, and steps done early stay done. The
 // wreck's waves wait until the Storm is given.
+import { PHONE } from '../../player/phone.ts';
 import { EVENT } from '../../combat/cues.ts';
 import type { FightEvent } from '../../network/messages.ts';
 import type { BindId } from '../../player/binds.ts';
 import { BINDS } from '../../player/input.ts';
 import { RUNNING } from '../../player/others.ts';
 import type { FighterView } from '../../rules/fighters.ts';
-import { askedKey } from '../controls.ts';
+import { askedKey, buttonAsked } from '../controls.ts';
 import { keysOf } from '../hints.ts';
 import type { Quest, Step } from '../tasks.ts';
 
@@ -25,7 +26,11 @@ const LOOKED_RAD = 1;
 const MET_HOLD_S = 1.5;
 /** Once both the parry and the dodge are made, a short reminder of both, for this long, seconds, naming their keys
  *  as bound now on the keys or the pad. */
-export const reminder = (): string => `${askedKey('guard')} parries a blow as it lands; ${askedKey('dodge')} dodges it`;
+export const reminder = (): string =>
+  // A phone names the gestures, which are no keys to press.
+  PHONE.on
+    ? 'Hold to parry a blow as it lands; swipe to dodge it'
+    : `${askedKey('guard')} parries a blow as it lands; ${askedKey('dodge')} dodges it`;
 const REMIND_S = 6;
 /** Once each of the Storm's abilities is first cast, how long the fight runs on before the next is asked, seconds
  *  counted while a foe stands to try it on: long enough for Quicken's Haste (6 s) to run out twice. Cast again, the
@@ -111,7 +116,8 @@ type Learned = keyof typeof STEPS;
 function stepOf(learned: Learned, done: boolean): Step {
   const { text, keys, asks }: Taught = STEPS[learned];
   const shown = asks ? [askedKey(asks, true)] : keys ? keysOf(keys, BINDS.device, BINDS.now, true) : [];
-  return { text, ...(shown.length > 0 && { keys: shown.filter(Boolean) }), done };
+  const button = !done && keys ? buttonAsked(keys) : undefined;
+  return { text, ...(shown.length > 0 && { keys: shown.filter(Boolean) }), ...(button && { asks: button }), done };
 }
 
 /** Each stage's task and its steps. */
@@ -127,6 +133,8 @@ const TASKS: Readonly<
   storm: { task: 'Call the Storm', steps: SPELLS },
 };
 const GUARDS = new Set(['guard', 'parry']);
+/** The steps a phone is never taught, having no way to do them. */
+const ON_A_PHONE_NONE: ReadonlySet<Learned> = new Set<Learned>(['look', 'jump']);
 
 export class Tutorial {
   private from: readonly [number, number] | null = null;
@@ -210,7 +218,9 @@ export class Tutorial {
       const steps: Step[] = done.foes > 0 ? [{ text: 'Foes standing', count: done.foes }] : [];
       return { name: QUEST, task: 'Fight your way through the wreck', steps };
     }
-    const { task, steps } = TASKS[stage];
+    const { task, steps: all } = TASKS[stage];
+    // A phone has no jump and no turning of the view by hand: its camera follows the walk by itself.
+    const steps = PHONE.on ? all.filter((step) => !ON_A_PHONE_NONE.has(step)) : all;
     const met = steps.every((step) => this.learned.has(step));
     this.metFor = met ? this.metFor + done.seconds : 0;
     const shown = { name: QUEST, task, steps: steps.map((step) => stepOf(step, this.learned.has(step))) };

@@ -5,6 +5,9 @@
 // and a tip each come here (quests/questNews.ts, acquiredFeed.ts); DFO's messages stay toasts. One stands at a time,
 // in the order they came, a repeat merged with the one waiting; none stands while a named speaker's words are up, its
 // while held until they end. It stands over every layer, the menu's among them, and lets the pointer through.
+import { bandOf } from '../player/phoneLayout.ts';
+import { noticeCard } from './noticeCard.ts';
+import { PHONE } from '../player/phone.ts';
 import { announce } from '../ui/announce.ts';
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -194,6 +197,23 @@ export function noticeNode(
   view: { readonly width: number; readonly height: number },
   come: number,
 ): Node {
+  // A phone's stands on the notices' one card, the thing's picture at its left, clear of its stick and arc (`bandOf`),
+  // its foot on the band's.
+  if (PHONE.on) {
+    const band = bandOf(view.width, view.height, 0);
+    return {
+      ...noticeCard(
+        'hud:obtained',
+        iconNode(notice, 28),
+        [{ text: { words: [{ words: notice.title, style: 'bold' }], size: 1, colour: INK.word } }, lineNode(notice, 1)],
+        come,
+        band.width,
+      ),
+      width: band.width,
+      label: said(notice),
+      float: { to: 'screen', anchor: [0, 1], x: band.x, y: band.y, z: NOTICE_Z },
+    };
+  }
   const narrow = view.width < 600;
   const size = narrow ? 1 : 2;
   const tall = narrow ? 84 : 128;
@@ -218,11 +238,16 @@ export function noticeNode(
           ],
         }
       : null;
+  // A phone's stands clear of its stick and arc (`bandOf`).
+  const band = PHONE.on ? bandOf(view.width, view.height, tall) : null;
+  const rise = Math.round((1 - come) * 12);
   return {
-    width: view.width,
+    width: band?.width ?? view.width,
     height: tall,
     through: true,
-    float: { to: 'screen', at: [0, 1], anchor: [0, 1], y: Math.round((1 - come) * 12), z: NOTICE_Z },
+    float: band
+      ? { to: 'screen', x: band.x, y: band.y + rise, z: NOTICE_Z }
+      : { to: 'screen', at: [0, 1], anchor: [0, 1], y: rise, z: NOTICE_Z },
     opacity: come,
     direction: 'column',
     fill: NOTICE_FILL,

@@ -5,7 +5,49 @@
 import { randomFromSeed } from './random.ts';
 import { behindDoor, clampTo, doorAxes, lengthwise, room } from './frame.ts';
 import { faceLook, woodLook } from './familiesIndoor.ts';
+import type { PartBuilder } from './parts.ts';
 import type { Family } from './propRoles.ts';
+
+/**
+ * A sign's board over the three ranges, its face toward +z and -z: each face wears the sign's picture once, upright
+ * and the right way round from that side, so its frame runs round the board's edge and its device sits in the middle
+ * whatever size the board is; its edges and underside are wood.
+ */
+function signBoard(
+  add: PartBuilder,
+  face: readonly number[],
+  wood: readonly number[],
+  [west, east]: readonly number[],
+  [foot, head]: readonly number[],
+  [back, front]: readonly number[],
+): void {
+  if (east - west <= 1e-6 || head - foot <= 1e-6 || front - back <= 1e-6) return;
+  // Seen from +z the model's x runs right to left (it faces north at no yaw, x east), from -z left to right.
+  add.once(
+    face,
+    [
+      [east, foot, front],
+      [west, foot, front],
+      [west, head, front],
+      [east, head, front],
+    ],
+    [0, 0, 1],
+  );
+  add.once(
+    face,
+    [
+      [west, foot, back],
+      [east, foot, back],
+      [east, head, back],
+      [west, head, back],
+    ],
+    [0, 0, -1],
+  );
+  add.box(wood, [west, east], [foot, head], [back, front], ['+z', '-z']);
+}
+
+/** How far a ruin's walls stand inside its plinth's faces, metres. */
+const LIP_M = 0.02;
 
 export const OUTDOOR_FAMILIES = {
   wallPanel(add, fit, looks) {
@@ -67,12 +109,13 @@ export const OUTDOOR_FAMILIES = {
     const wood = woodLook(looks),
       post = clampTo(long.length * 0.06, 0.06, 0.12);
     for (const x of [long.x0, long.x1 - post]) along.box(wood, [x, x + post], [long.y0, long.y1], [long.z0, long.z1]);
-    along.box(
+    signBoard(
+      along,
       faceLook(looks),
+      wood,
       [long.x0 + post, long.x1 - post],
       [long.y0 + long.height * 0.5, long.y1 - 0.05],
       [long.middleZ - 0.03, long.middleZ + 0.03],
-      [],
     );
   },
   gateFrame(add, fit, looks) {
@@ -206,9 +249,11 @@ export const OUTDOOR_FAMILIES = {
     };
     const deep = long.depth > Math.max(1.2, long.length * 0.35);
     const thick = deep ? Math.min(0.6, long.depth * 0.2) : long.depth * 0.8;
-    if (!deep) return wall(along, long.x0, long.x1, long.z0 + long.depth * 0.1, long.z1 - long.depth * 0.1, [0, -1]);
-    wall(along, long.x0, long.x1, long.z0, long.z0 + thick, [0]);
-    wall(along.crosswise(), long.z0 + thick, long.z1, long.x0, long.x0 + thick, [-1]);
+    // The walls stand a hand inside the plinth's faces, never in their planes, where the two pictures would fight.
+    const [west, east, north, south] = [long.x0 + LIP_M, long.x1 - LIP_M, long.z0 + LIP_M, long.z1 - LIP_M];
+    if (!deep) return wall(along, west, east, long.z0 + long.depth * 0.1, long.z1 - long.depth * 0.1, [0, -1]);
+    wall(along, west, east, north, long.z0 + thick, [0]);
+    wall(along.crosswise(), long.z0 + thick, south, west, long.x0 + thick, [-1]);
   },
   ruinArch(add, fit, looks) {
     const { add: along, fit: long } = lengthwise(add, fit);
@@ -254,12 +299,13 @@ export const OUTDOOR_FAMILIES = {
       [arm - (long.y1 - long.y0) * 0.12, arm],
       [long.middleZ - 0.02, long.middleZ + 0.02],
     );
-    along.box(
+    signBoard(
+      along,
       faceLook(looks),
+      wood,
       [long.x0 + post + 0.1, long.x1 - 0.02],
       [arm - Math.min(0.9, long.height * 0.3), arm - 0.08],
       [long.middleZ - 0.03, long.middleZ + 0.03],
-      [],
     );
   },
   signFrame(add, fit, looks) {
@@ -270,12 +316,13 @@ export const OUTDOOR_FAMILIES = {
     for (const x of [long.x0, long.x1 - post])
       along.box(wood, [x, x + post], [long.y0, long.y1 - bar], [long.z0, long.z1]);
     along.box(wood, [long.x0, long.x1], [long.y1 - bar, long.y1], [long.middleZ - post / 2, long.middleZ + post / 2]);
-    along.box(
+    signBoard(
+      along,
       faceLook(looks),
+      wood,
       [long.x0 + post + 0.06, long.x1 - post - 0.06],
       [long.y1 - bar - Math.min(0.9, long.height * 0.3), long.y1 - bar - 0.08],
       [long.middleZ - 0.03, long.middleZ + 0.03],
-      [],
     );
   },
   signPole(add, fit, looks) {
@@ -294,12 +341,13 @@ export const OUTDOOR_FAMILIES = {
       [long.y0 + 0.3, long.y1 - board],
       [long.middleZ - 0.04, long.middleZ + 0.04],
     );
-    along.box(
+    signBoard(
+      along,
       faceLook(looks),
+      wood,
       [long.x0, long.x1],
       [long.y1 - board, long.y1],
       [long.middleZ - 0.03, long.middleZ + 0.03],
-      [],
     );
   },
   mound(add, fit, looks) {

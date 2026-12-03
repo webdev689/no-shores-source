@@ -113,7 +113,7 @@ fn a_lashs_crack_strikes_no_one_by_the_weapons_sweep() {
     let (cracking, happenings) = run(striker, swinging(0.0, Stroke::Down), LASH_TICKS.0 + 1, None);
     let Some((_, Happening::Struck(attack))) = happenings.last() else { panic!("a crack: {happenings:?}") };
     let view = [(1, cracking), (2, foe)];
-    assert!(struck(1, &cracking, attack, &view, &[], &movement::Flat).is_empty());
+    assert!(struck((1, &cracking), attack, 0.0, &view, &[], &movement::Flat).is_empty());
     let sword = player_at(0.0, 0.0);
     let (swung, happenings) = run(sword, swinging(0.0, Stroke::Down), 40, None);
     let Some(attack) = happenings.iter().find_map(|(_, happening)| match happening {
@@ -122,7 +122,11 @@ fn a_lashs_crack_strikes_no_one_by_the_weapons_sweep() {
     }) else {
         panic!("a blow: {happenings:?}")
     };
-    assert_eq!(struck(1, &swung, &attack, &[(1, swung), (2, foe)], &[], &movement::Flat), vec![2], "a sword's does");
+    assert_eq!(
+        struck((1, &swung), &attack, 0.0, &[(1, swung), (2, foe)], &[], &movement::Flat),
+        vec![2],
+        "a sword's does"
+    );
 }
 
 #[test]
@@ -181,7 +185,7 @@ fn a_crack_whose_lashes_end_before_its_blow_strikes_no_one_by_the_weapons_sweep(
     let Some((_, Happening::Struck(attack))) = happenings.last() else { panic!("a crack: {happenings:?}") };
     // The lashes gone by its blow, as a crack begun in their last ticks lands: still a crack, the room's to judge.
     let after = player_at(0.0, 0.0);
-    assert!(struck(1, &after, attack, &[(1, after), (2, foe)], &[], &movement::Flat).is_empty());
+    assert!(struck((1, &after), attack, 0.0, &[(1, after), (2, foe)], &[], &movement::Flat).is_empty());
 }
 
 #[test]

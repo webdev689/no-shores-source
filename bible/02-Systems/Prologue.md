@@ -670,6 +670,6 @@ the cutscenes, the camera's moves, the nameplate, the fires and the lines are th
 - The decks are boxes laid in 0.3 m squares: a deck's camber and the slope of its sheer are steps of 5 cm, a mast or a
   gun inside its deck is walked through, and its hatches are walked over.
 - The heaps are not in the foes' navmesh: a foe that runs at one stops against it until it clears.
-- The sea fight has no touch controls.
+- On a phone the sea fight plays by touch, with the sea's own buttons ([[Touch]]).
 - No figures swim or float in the forge, so no men are drawn in the water by the wrecks; the calm's talk asks only
   about the wrecks the camera shows.
