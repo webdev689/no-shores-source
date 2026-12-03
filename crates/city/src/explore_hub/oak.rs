@@ -1,8 +1,8 @@
 //! The great oak the town is built round, its roots running through its square. Its trunk is stacked elliptical
 //! rounds of bark flaring to the ground; buttress roots leave it in chains of leaning, tapering rounds (as the
 //! whalebone gate's tusks are laid, `landmarks`) that arch over the paving and dive under it, with room to walk between
-//! them; heavy low limbs reach out over the square. Its crown is one of the world's own trees grown three times over
-//! at the trunk's head, with smaller crowns at the limbs' ends.
+//! them; heavy low limbs reach out over the square and sweep up into its crown. Its crown is one of the world's own
+//! trees grown three times over, its foot sunk in the trunk so its leaves spread from the bark's head.
 
 use super::houses::share_of;
 use crate::hub::plants::{Growth, Plant};
@@ -10,7 +10,8 @@ use crate::landmarks::turn_toward;
 use crate::solids::{Material, Shape, Solid};
 
 /// The trunk's rounds from its sunk foot up: width, depth, height, its top's share of its foot, and its turn.
-const TRUNK: [[f64; 5]; 3] = [[6.4, 5.8, 1.5, 0.72, 0.2], [4.7, 4.3, 3.6, 0.86, 0.6], [4.1, 3.75, 3.4, 0.8, 1.1]];
+const TRUNK: [[f64; 5]; 4] =
+    [[6.4, 5.8, 1.5, 0.72, 0.2], [4.7, 4.3, 3.6, 0.86, 0.6], [4.1, 3.75, 3.4, 0.8, 1.1], [3.4, 3.1, 2.8, 0.86, 1.6]];
 /// How far under the level the trunk's flare is sunk, metres.
 const SUNK_M: f64 = 0.3;
 /// The roots: how many, where each leaves the flare (out from the middle and up), and how wide it is there and at
@@ -21,11 +22,14 @@ const ROOT_WIDE_M: [f64; 2] = [1.5, 0.35];
 /// How much less a root stands than it is wide.
 const ROOT_FLAT: f64 = 0.8;
 /// The limbs: their bearing (degrees from east toward south), the height they leave the trunk at, how far they reach
-/// and how much they rise to their ends, metres.
+/// and how much they rise to their elbows, metres; from there each sweeps a metre further out and up into the crown,
+/// to `LIMB_TIP_M` over the level.
 const LIMBS: [[f64; 4]; 3] = [[200.0, 4.6, 9.5, 2.4], [315.0, 5.4, 8.5, 2.8], [95.0, 5.0, 8.0, 2.2]];
-/// How much the crown is grown over the world's own tree, and each limb's crown.
+const LIMB_TIP_M: f64 = 14.0;
+/// How much the crown is grown over the world's own tree, and how far under the bark's head its foot is sunk, metres:
+/// its own trunk stands inside the bark, and its leaves spread from about the bark's head.
 const CROWN_SCALE: f64 = 3.3;
-const LIMB_CROWN_SCALE: f64 = 1.25;
+const CROWN_SUNK_M: f64 = 16.0;
 /// How wide the bed of earth round the trunk is, metres.
 pub(crate) const ROOT_BED_M: f64 = 9.0;
 
@@ -131,15 +135,10 @@ pub(crate) fn oak(level: f64, solids: &mut Vec<Solid>, plants: &mut Vec<Plant>) 
     for [bearing, high, reach, rise] in LIMBS {
         let way = [libm::cos(bearing.to_radians()), libm::sin(bearing.to_radians())];
         let at = |out: f64, up: f64| [way[0] * out, way[1] * out, level + high + up];
-        let (from, middle, end) = (at(1.4, 0.0), at(reach * 0.5, rise * 0.35), at(reach, rise));
+        let (from, middle, elbow) = (at(1.4, 0.0), at(reach * 0.5, rise * 0.35), at(reach, rise));
         solids.push(limb(from, middle, 1.25, 0.68, 0.9));
-        solids.push(limb(middle, end, 0.85, 0.6, 0.9));
-        plants.push(Plant {
-            growth: Growth::Tree,
-            at: [end[0], end[1], end[2] - 0.6],
-            turn: bearing.to_radians(),
-            scale: LIMB_CROWN_SCALE,
-        });
+        solids.push(limb(middle, elbow, 0.85, 0.6, 0.9));
+        solids.push(limb(elbow, at(reach + 1.0, LIMB_TIP_M - high), 0.55, 0.55, 0.9));
     }
-    plants.push(Plant { growth: Growth::Tree, at: [0.0, 0.0, foot - 0.6], turn: 0.4, scale: CROWN_SCALE });
+    plants.push(Plant { growth: Growth::Tree, at: [0.0, 0.0, foot - CROWN_SUNK_M], turn: 0.4, scale: CROWN_SCALE });
 }

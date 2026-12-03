@@ -1,8 +1,9 @@
 //! The woods an explore hub's town stands shrouded in, of the trees its climate's nature grows in its groves
-//! (`plantings::woods_of`): close on the banks and the rim all round its dell, off every floor and on ground no steeper
-//! than a tree stands on (its banks' ledges and tops), thinning out past its claim's edge into the land round it; and
-//! at the foot of the banks along its lanes, clear of its houses, great ones whose crowns reach out over the lanes.
-//! Every crown keeps clear of what the town stands, so none grows into a roof.
+//! (`plantings::woods_of`): close on the banks and the rim all round its dell, off every floor as laid (on the level
+//! ground where a floor's edge wanders out too), on the banks' ledges and up their rocky risers so their crowns close
+//! over the faces, thinning out past its claim's edge into the land round it; and at the foot of the banks along its
+//! lanes, clear of its houses, great ones whose crowns reach out over the lanes. Every crown keeps clear of what the
+//! town stands, so none grows into a roof.
 
 use crate::field::{distance, ring_holds};
 use crate::paths::off_line;
@@ -19,9 +20,11 @@ const SHAKEN: f64 = 0.8;
 /// metres: down the banks' outer slopes into the land round them.
 const KEPT: f64 = 0.9;
 const THIN_M: f64 = 120.0;
-/// How far off the dell's floor a tree's foot stands at least, metres: on the level foot of a bank, a ledge or a top.
+/// How far off the dell's floors as laid a tree's foot stands at least, metres: where a floor's edge wanders out, on
+/// the level foot of a bank, up its face or on its top; a great tree, off the floor's wandered edge.
 const OFF_FLOOR_M: f64 = 2.5;
-/// Half the run the ground's slope is read across, metres, and the steepest a tree stands on: a ledge, not its riser.
+/// Half the run the ground's slope is read across, metres, and the steepest a great tree stands on: the level foot of
+/// a bank, not its riser.
 const LEVEL_M: f64 = 0.75;
 const STEEPEST: f64 = 0.5;
 /// How far a tree's crown reaches from its foot, metres (a large oak's), kept clear of what the town stands.
@@ -66,15 +69,19 @@ pub fn woods(
                 across * across + down * down > reach * reach
             })
     };
-    let stands = |at: [f64; 2], reach: f64| {
-        let off_floor = carved.floor_distance(at[0], at[1]);
-        off_floor > OFF_FLOOR_M
-            && ground.water_at(at[0], at[1]) == WaterAt::Dry
-            && level(at)
-            && clear_of_town(at, reach, off_floor)
+    let stands = |at: [f64; 2], reach: f64, off_floor: f64| {
+        off_floor > OFF_FLOOR_M && ground.water_at(at[0], at[1]) == WaterAt::Dry && clear_of_town(at, reach, off_floor)
+    };
+    // Off the floors as laid: the woods also stand where a floor's edge wanders out, level ground with nothing on it.
+    let off_floors = |at: [f64; 2]| {
+        floors
+            .iter()
+            .map(|&[x1, y1, x2, y2, half]| off_line(at, [x1, y1], [x2, y2]) - half)
+            .fold(f64::INFINITY, f64::min)
     };
     let great = great_trees(floors, claim, &|at| {
-        stands(at, CROWN_M * GREAT_SCALE) && carved.floor_distance(at[0], at[1]) < OFF_FLOOR_M + 2.0
+        let off_floor = carved.floor_distance(at[0], at[1]);
+        stands(at, CROWN_M * GREAT_SCALE, off_floor) && off_floor < OFF_FLOOR_M + 2.0 && level(at)
     });
     let mut planted: Vec<Vec<[f64; 2]>> = vec![Vec::new(); trees.len()];
     let start = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
@@ -95,7 +102,9 @@ pub fn woods(
             if draw(3) >= KEPT * (1.0 - smooth(0.0, THIN_M, past)) {
                 continue;
             }
-            if great.iter().any(|&tree| distance(tree, at) < CROWN_M * GREAT_SCALE) || !stands(at, CROWN_M) {
+            if great.iter().any(|&tree| distance(tree, at) < CROWN_M * GREAT_SCALE)
+                || !stands(at, CROWN_M, off_floors(at))
+            {
                 continue;
             }
             let pick = draw(4);

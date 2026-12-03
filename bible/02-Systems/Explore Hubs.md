@@ -38,8 +38,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 - **The town.** The city crate lays a hub's town by hand where it has one (`city::explore_hub::lay`; Underbough
   alone): its streets, houses, keepers and townsfolk in a frame of its own round its centrepiece, moved onto the drawn
   node, every built thing on the floors it names, each a capsule, at one level, the land's at the centrepiece.
-  Underbough is built round a great oak whose roots run through Oak Square, its crown one of the world's own trees
-  grown 3.3 times over at the trunk's head; West Lane runs in from the arrival green, Gate Lane north-east to the
+  Underbough is built round a great oak whose roots run through Oak Square, its trunk 11 m of bark, its three great
+  limbs sweeping up into its crown, one of the world's own trees grown 3.3 times over and sunk in the trunk so its
+  leaves spread from the bark's head; West Lane runs in from the arrival green, Gate Lane north-east to the
   Breach's gate in a hollow of its own, Pathway Lane east to the Pathway Gate, shut, its palisade running up either
   bank; its keepers are the Mage, the vault and the mail.
 - **The Breach's hollow.** The Sunken Gate (`breach-gate`, [[Modules]]) stands at Gate Lane's foot 150 m east and 150 m
@@ -60,10 +61,11 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   is walked along one lane, a track, from its first spawn to the middle of its claim, and carves nothing.
 - **Its woods.** A town stands shrouded in forest (`forest::woods`), of the trees its climate grows tall in its groves,
   in the shares its cast grows them (on Saltmere six oaks to four pines): one about every 7 m over the claim, in nine
-  squares of ten, thinning to none 120 m past its edge; each at least 2.5 m off every floor, on dry ground no steeper
-  than 0.5 (the banks' ledges and tops, never a riser), its crown clear of all the town stands. Along each lane, about
+  squares of ten, thinning to none 120 m past its edge; each at least 2.5 m off every floor as laid (on the level
+  ground where a floor's edge wanders out too), on dry ground, up the banks' rocky risers as on their ledges and tops so
+  their crowns close over the faces, its crown clear of all the town stands. Along each lane, about
   every 24 m on either side, a great one grown 1.7 times over stands at the foot of the bank, its crown reaching out
-  over the lane. Underbough's are some 3,400 oaks, 2,150 pines and 15 great oaks.
+  over the lane. Underbough's are some 3,650 oaks, 2,350 pines and 10 great oaks.
 - **Its room.** The bake writes its node file as any drawn node's ([[Server]], "The bake"), and a town's counters from
   its keepers' stations as a city's social space's are (`counters_of`): every keeper's but the chandler's. As a social
   space its room stands no garrison and serves those counters, Underbough's Mage, vault and mail, and a fall there

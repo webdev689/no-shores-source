@@ -1,14 +1,14 @@
 // The light a city's glowing solids give, and a layout's (its solids are among the city's works), as the land's fires
 // and lamps (../sky/lamps.ts): a brazier's, a hoop's, a camp's or a watchtower's fire burning on its coals; a
 // lantern's glass glowing, no flame seen, its light at the lantern; a module's every open flame (a candle's, a
-// brazier's, a sconce's); the Beacon's great fire burning round the foot of its glass; a sunstone breathing. A ruin
-// has none: its glow is put out (the city crate's `ruins`).
+// brazier's, a sconce's); the Beacon's great fire burning round the foot of its glass; a sunstone breathing; a
+// window's pane glowing and lighting nothing. A ruin has none: its glow is put out (the city crate's `ruins`).
 import { bowlFire, type FirePlace, glowLamp, type LampPlace, lanternLamp, seedAt } from '../sky/lamps.ts';
 import { moduleFlames } from './moduleFlames.ts';
 import { LIGHT_CELL_M, moduleLights } from './moduleLights.ts';
 import { moduleHeight } from './modules.ts';
 import type { CityPlan, Solid } from './plan.ts';
-import { isCoals, solidTurn } from './solidMesh.ts';
+import { isCoals, isPane, solidTurn } from './solidMesh.ts';
 
 type Point = readonly [number, number, number];
 
@@ -85,6 +85,8 @@ function lightOf(solid: Solid, into: CityLights, modules: Set<string>): void {
     modules.add(stood);
     return moduleLanterns(solid, into, middle);
   }
+  // A window's pane glows as lit glass and lights nothing: a town's hundreds would take every lamp near the eye.
+  if (isPane(solid)) return;
   if (solid.shape === 'dome') into.lamps.push(glowLamp(middle, largest, seedAt(middle), 'stone'));
   else if (solid.shape === 'column' && wide >= BEACON_LEAST_M) beacon(solid, into, middle, largest);
   else if (isCoals(solid)) into.fires.push(bowlFire(solid.at, wide, height));

@@ -73,6 +73,15 @@ test("a brazier's, a hoop's and a camp's coals are not drawn: the game's fire fi
   assert.ok(solidFaces(glass, surface).length > 0, "a lantern's glass still is");
 });
 
+test("a window's pane, a glow thin as glass, burns no fire and lights no lamp: it is drawn glowing alone", () => {
+  // As wide as a brazier's coals, but 7.5 cm thick: Underbough's houses' windows.
+  const pane = solid('glow', [0, 0, 1], [1, 0.075, 1.2]);
+  const turned = { ...solid('glow', [10, 0, 1], [0.075, 0.9, 1.05]), turn: Math.PI / 2 };
+  assert.deepEqual(glowLights(plan([], [pane, turned], [])), { lamps: [], fires: [] });
+  const surface = { width: 1, height: 1 } as Parameters<typeof solidFaces>[1];
+  assert.ok(solidFaces(pane, surface).length > 0, 'its glass is drawn');
+});
+
 test("the Beacon's fire burns round the foot of its glass, its light one great lamp; a sunstone breathes", () => {
   const beacon = solid('glow', [100, 200, 40], [22, 22, 24], column);
   const sunstone = solid('glow', [0, 0, 0], [0.4, 0.34, 0.3], { shape: 'dome', sides: 6 });
