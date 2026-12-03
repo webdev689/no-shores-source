@@ -22,6 +22,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - #351 Record the owner's weapon stat tiers and their 72 picks
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
+- #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 - #360 The passages overhauled and no death on arrival; the dungeon map placed right, blank each run, walked only,
@@ -146,6 +147,11 @@ yet played by hand or with other players in a deployed room.
   Lattice's figures' night shading and glow and the seal's wave, never looked at in the game.
 - **The desktop app**: a Windows or Mac installer run, an update installed, a Discord sign-in in its window, the
   AppImage on Ubuntu 23.10 or later.
+- **The sea fight's DFO aim and four batteries (#361)**, tested offline and never played: the eye easing out over
+  each battery and the ribbons, rings and posts on a real GPU; the bow guns, a broadside and a fire barrel fired by
+  hand, a barrel drifting onto a ship and its fire; captains firing their bow guns and rolling barrels; the bar's
+  bow and stern cells and the wheel's load; the helm lesson's hulk laid alongside at the gunnery step, sunk, and laid
+  again after sailing off; the prologue's ambush and every other fight beginning within 250 m.
 - **From the merged pull requests**, each tested offline only (its pull request says what was built and checked):
   - #318, wildlife: a pack crossing a player's path on patrol, a pack replaced unseen, a dungeon's pack room, a Major
     scorpion's sting knocking a player down, the animals' sounds in the game.
@@ -182,7 +188,7 @@ yet played by hand or with other players in a deployed room.
     Hulks; the ways up to Moorhold climbing their last stretch at 0.25; the Tithe Barns' corner turret; the landing
     zones' fires and fade, and a fast travel in a deployed room; the patrols on the roads, the six entrances beside the
     ways (#285), a camp standing again round a player; a patrol task, keyboard fast travel and a fire's new place.
-  - #272: the boss ring played by hand, on a real GPU and in a deployed room; the hulk waiting at its mooring.
+  - #272: the boss ring played by hand, on a real GPU and in a deployed room.
   - #236: the interface at 2x and above.
   - #274: the bounty's poster at 24 px, the lamp and the banner at 16 by 24 in the feed's 44 px well; thirty places on
     the Materials shelf at small views.
@@ -330,6 +336,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   (the zone's rule); a foreseen blow the room then refuses still buzzes, with its hit-stop; a ship's world plates cut at
   the view's edges and overlap in a row (as on the PC). Decorate and setting the borne Lodestone down are used by their
   prompt alone.
+- **Left by #361**, in its description: a fight's land is the coasts' outlines without the rolled islands, so a ship
+  can be brought in where a rolled island stands, as if it were open water; in the World Editor's fleet room a ship put
+  to sea after a captain is called stays where it was put; a lesson hulk with no clear water round the captain is tried
+  again each tick without a word; the lessons' gunnery records are never pruned. The owner's calls it leaves are in
+  [[Open Questions]] ("The sea fight").
 - **Left by the phone's design pass (#349)**, in its workers' reports: exports used only in their own file and the
   test-only `clearOfStick` and `floraBytes` (the system audit's list); the held map's 6 px tap slop against the
   windows' 10, the dialogue box's scroll and the keepers' Close over the home bar at 640x360 (touch audit P3s); the

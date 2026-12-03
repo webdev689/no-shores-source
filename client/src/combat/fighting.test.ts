@@ -37,8 +37,7 @@ const TICK = 1 / 60;
 /** The movement rules as the fight wraps them: only its step is asked here. */
 const movement = { tickSeconds: TICK } as unknown as MovementRules;
 
-/** Ticks, the controls held, and the fight's buttons held through them: walk, swing a sword, walk on guarding, dodge
- *  aside, stand still. */
+/** Ticks, the controls and the fight's buttons held through them: walk, swing, walk guarding, dodge, stand still. */
 const SCRIPT: readonly [number, Partial<Controls>, Partial<FightButtons>][] = [
   [30, { forward: 1, yaw: 0.2 }, {}],
   [70, { yaw: 0.2 }, { swing: true }],
@@ -421,6 +420,7 @@ test('a foe’s two glances are as many ticks apart as the snapshots that brough
     vessels: [],
     balls: [],
     naval: [],
+    barrels: [],
     fightClock: 0,
     worldStart: 0,
     spells: [],

@@ -4,7 +4,10 @@ import type { Helm, ShipFloats } from './landRules.ts';
 export type ShotName = 'round' | 'grape' | 'chain' | 'heated';
 /** The loads in the order a gunner steps through them. */
 export const SHOT_CYCLE: readonly ShotName[] = ['round', 'grape', 'chain', 'heated'];
-export type SideName = 'port' | 'starboard';
+/** A ship's batteries in their order on the wire (crates/naval/src/arms.rs Side): both broadsides, its bow guns and
+ *  its stern's fire barrels. */
+export const SIDE_NAMES = ['port', 'starboard', 'bow', 'stern'] as const;
+export type SideName = (typeof SIDE_NAMES)[number];
 export type ShipState = 'afloat' | 'struck' | 'sinking' | 'sunk';
 export type CaptainMode = 'cruise' | 'engage' | 'flee' | 'struck' | 'sinking';
 export type Point = readonly [number, number, number];
@@ -32,8 +35,12 @@ export interface FightOrders {
  *  recharge done, 1 once it may burst again. */
 export type FightBoost = readonly [burst: number, charged: number];
 
-/** A ship in the fight: its numbers and pose, its hurts, its guns (port, then starboard), its burst, and its hull (0
- *  the Sloop, 1 the Schooner, 2 the Brig, 3 the Frigate) where the rules name it. */
+/** A number for each of a ship's batteries, in `SIDE_NAMES`' order. */
+export type Batteries = readonly [port: number, starboard: number, bow: number, stern: number];
+
+/** A ship in the fight: its numbers and pose, its hurts, its guns (each battery's seconds left to load and how far it
+ *  has loaded, in `SIDE_NAMES`' order, and the fire barrels it has left), its burst, and its hull (0 the Sloop, 1 the
+ *  Schooner, 2 the Brig, 3 the Frigate) where the rules name it. */
 export interface FightVessel {
   readonly hull_kind?: number;
   readonly ship: readonly number[];
@@ -47,10 +54,11 @@ export interface FightVessel {
   readonly state: ShipState;
   readonly fires: number;
   readonly guns: {
-    readonly left: readonly [number, number];
-    readonly progress: readonly [number, number];
+    readonly left: Batteries;
+    readonly progress: Batteries;
     readonly load: ShotName;
     readonly braced: boolean;
+    readonly barrels: number;
   };
   readonly boost: FightBoost;
 }
@@ -73,6 +81,10 @@ export interface FightCaptain extends FightVessel {
   readonly sinks_in?: number;
 }
 
+/** Why the player's guns will not fire, as the rules refuse them. */
+export const REFUSALS = ['no-guns', 'silent', 'braced', 'reloading', 'no-barrels'] as const;
+export type RefusalName = (typeof REFUSALS)[number];
+
 export type FightEvent =
   | { readonly kind: 'muzzle'; readonly ship: number; readonly point: Point; readonly launch: Point }
   | {
@@ -85,10 +97,13 @@ export type FightEvent =
   | { readonly kind: 'splash'; readonly point: Point }
   | { readonly kind: 'land'; readonly point: Point }
   | { readonly kind: 'run-out'; readonly side: SideName }
+  /** A fire barrel `ship` dropped, where it lands; one bursting on `ship`, dropped by `by`. */
+  | { readonly kind: 'barrel'; readonly ship: number; readonly point: Point }
+  | { readonly kind: 'blast'; readonly ship: number; readonly by: number; readonly point: Point }
   | { readonly kind: 'state'; readonly ship: number; readonly state: ShipState }
   | {
       readonly kind: 'refused';
-      readonly why: 'no-guns' | 'silent' | 'braced' | 'reloading';
+      readonly why: RefusalName;
       readonly side?: SideName;
       readonly left?: number;
     }
@@ -106,8 +121,9 @@ export interface FightEnd {
   readonly strike: Point | null;
 }
 
-/** The side the look lays: each gun's unscattered launch (its mouth, then its velocity) and where it stops (null:
- *  still aloft), the landing zone's radius (metres), and whether any would strike it. */
+/** The battery the look lays: each gun's unscattered launch (its mouth, then its velocity) and where it stops (null:
+ *  still aloft), the landing zone's radius (metres), and whether any would strike it. The stern's fire barrels fly
+ *  nowhere: each launch is its barrel's mouth, then where it lands on the sea, and its end is that landing. */
 export interface FightLay {
   readonly side: SideName;
   readonly launches: readonly (readonly number[])[];
@@ -115,9 +131,27 @@ export interface FightLay {
   readonly reach: number;
   readonly ends: readonly (FightEnd | null)[];
   readonly radius: number;
-  /** How much wider than its gun's own it scatters, as long as it has been held: 2 just taken, 1 settled. */
-  readonly spread: number;
   readonly on_target: boolean;
+}
+
+/** A lay from its numbers, read on with `next`, as the sea room's view and the fleet room's lay door send it once
+ *  they have said one is laid: its side, elevation, reach, zone's radius, 1 if on target, how many guns, then each
+ *  gun's launch (six numbers) and where it stops (1, the seconds, the point, 1 in the water, then 1 and a strike's
+ *  point or 0 and three of anything; or 0 and nine of anything, still aloft). Throws on a side that is none. */
+export function layOfNumbers(next: () => number): FightLay {
+  const side = SIDE_NAMES[next()];
+  if (side === undefined) throw new Error('a lay’s side is none');
+  const [elevation, reach, radius, onTarget] = [next(), next(), next(), next() === 1];
+  const guns = Array.from({ length: next() }, () => {
+    const launch = Array.from({ length: 6 }, next);
+    const [stops, time, x, y, z, water, struck, strikeX, strikeY, strikeZ] = Array.from({ length: 10 }, next);
+    const strike: Point | null = struck === 1 ? [strikeX ?? 0, strikeY ?? 0, strikeZ ?? 0] : null;
+    const end: FightEnd | null =
+      stops === 1 ? { time: time ?? 0, point: [x ?? 0, y ?? 0, z ?? 0], water: water === 1, strike } : null;
+    return { launch, end };
+  });
+  const [launches, ends] = [guns.map((gun) => gun.launch), guns.map((gun) => gun.end)];
+  return { side, elevation, reach, radius, on_target: onTarget, launches, ends };
 }
 
 /** The fight as the rules answer it (crates/land-wasm/src/fight.rs). Ships are numbered 0 the player, 1 the captain;
@@ -128,6 +162,8 @@ export interface FightView {
   readonly captain: FightCaptain;
   readonly others?: readonly FightCaptain[];
   readonly balls: readonly (readonly [number, number, number, number])[];
+  /** Each fire barrel afloat: its number, then where it floats (east, south, up). */
+  readonly barrels?: readonly (readonly [number, number, number, number])[];
   readonly lay: FightLay | null;
   readonly events: readonly FightEvent[];
   /** How it ended: the last captain sunk or gone, or (an ambush) every captain beaten, sunk or struck. */

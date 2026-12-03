@@ -12,7 +12,12 @@ pub enum Refusal {
     NoGuns,
     Silent,
     Braced,
-    Reloading { side: Side, left: f64 },
+    Reloading {
+        side: Side,
+        left: f64,
+    },
+    /// Its stern has no fire barrel left to roll.
+    NoBarrels,
 }
 
 /// What happened in a tick, for the browser to show; each names the ship it happened to.
@@ -93,6 +98,17 @@ pub enum Event {
     /// Players went aboard it.
     Boarding {
         ship: ShipId,
+    },
+    /// It rolled a fire barrel over its stern, afloat there.
+    Barrel {
+        ship: ShipId,
+        point: [f64; 3],
+    },
+    /// A fire barrel rolled `by` a ship burst on it, there.
+    Blast {
+        ship: ShipId,
+        by: ShipId,
+        point: [f64; 3],
     },
 }
 

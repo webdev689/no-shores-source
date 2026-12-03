@@ -10,14 +10,33 @@ fn ship_at(heading: f64) -> Ship {
 const LEVEL: Pose = Pose { heave: 0.5, pitch: 0.0, roll: 0.0, aground: false };
 
 #[test]
-fn a_look_off_the_bow_or_the_stern_lays_no_battery() {
-    assert_eq!(side_for_bearing(20.0), None);
-    assert_eq!(side_for_bearing(-35.0), None);
+fn a_look_picks_its_battery_by_its_bearing_the_bow_within_35_degrees_the_stern_from_140() {
+    assert_eq!(side_for_bearing(20.0), Some(Side::Bow));
+    assert_eq!(side_for_bearing(-35.0), Some(Side::Bow));
+    assert_eq!(side_for_bearing(36.0), Some(Side::Starboard));
     assert_eq!(side_for_bearing(60.0), Some(Side::Starboard));
     assert_eq!(side_for_bearing(-100.0), Some(Side::Port));
     assert_eq!(side_for_bearing(139.0), Some(Side::Starboard));
-    assert_eq!(side_for_bearing(150.0), None);
+    assert_eq!(side_for_bearing(-140.0), Some(Side::Stern));
+    assert_eq!(side_for_bearing(150.0), Some(Side::Stern));
+    assert_eq!(side_for_bearing(180.0), Some(Side::Stern));
     assert_eq!(side_for_bearing(f64::NAN), None);
+}
+
+#[test]
+fn every_hull_carries_a_bow_battery_forward_on_its_stem_and_a_barrel_mouth_past_its_stern() {
+    for hull in HullKind::ALL {
+        let arms = arms_of(hull);
+        let (bow, stern) = (arms.battery(Side::Bow), arms.battery(Side::Stern));
+        let broadside = arms.battery(Side::Port);
+        let forward = broadside.iter().map(|mouth| mouth[0]).fold(f64::MIN, f64::max);
+        let aft = broadside.iter().map(|mouth| mouth[0]).fold(f64::MAX, f64::min);
+        assert!(!bow.is_empty() && bow.iter().all(|mouth| mouth[0] > forward), "{hull:?}: {bow:?}");
+        assert!(stern.len() == 1 && stern[0][0] < aft && stern[0][1] == 0.0, "{hull:?}: {stern:?}");
+        assert!((arms.gun_share(Side::Bow) - 1.0).abs() < 1e-12, "{hull:?}: a bow gun throws a whole ball");
+    }
+    assert_eq!(arms_of(HullKind::Sloop).battery(Side::Bow).len(), 1);
+    assert_eq!(arms_of(HullKind::Frigate).battery(Side::Bow).len(), 2);
 }
 
 #[test]

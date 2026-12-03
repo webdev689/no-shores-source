@@ -200,9 +200,10 @@ export class Hud {
     this.shipPlates.top = this.fight.under;
   }
 
-  /** Shows the sight at the view's middle while `aiming`, with `line` under it; hides both otherwise. */
-  sight(aiming: boolean, line: Sight | null): void {
-    this.seaSight.show(aiming, line);
+  /** Shows the sea fight's crosshair at the view's middle while `cross`, with the aim's `line` under it where there
+   *  is one; hides both otherwise. */
+  sight(cross: boolean, line: Sight | null): void {
+    this.seaSight.show(cross, line);
   }
 
   /** The notices standing now (DFO's toasts), the newest last; none for no notice. */

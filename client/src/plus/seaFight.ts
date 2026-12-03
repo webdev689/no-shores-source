@@ -1,22 +1,21 @@
 // The sea fight's readout in the Plus kit, after DFO's helm readout (navalHud.js): what it shows and the words it says
 // them in. The display draws it as it draws the on-foot HUD (`combat/seaReadout.ts`): the player's SHIP PLATE at the
 // top left is the vitals' long thin bars (Hull over Sails over Crew, the helm's step and a fire chip under them); the
-// SHIP'S BAR at the bottom left holds its abilities as the Arts' bar holds theirs (each broadside's reload, the burst,
-// the brace and the load); the TARGET CARD under the compass is the target's plate (the faction's emblem, its name, one
-// hull bar in its rank's colour, its class, distance and state as small words); the TALLY of the last volley; and the
-// WARNING under the card while a battery is run out at the player's ship.
+// SHIP'S BAR at the bottom left holds its abilities as the Arts' bar holds theirs (each battery's reload, bow, port,
+// starboard and stern, the burst, the brace and the load); the TARGET CARD under the compass is the target's plate (the
+// faction's emblem, its name, one hull bar in its rank's colour, its class, distance and state as small words); the
+// TALLY of the last volley; and the WARNING under the card while a battery is run out at the player's ship.
 import { BAR_TONES, VITAL_SIZES } from './barFrame.ts';
 
 /** The loads a ship's guns take. */
 export type SeaShot = 'round' | 'grape' | 'chain' | 'heated';
-/** The pictures the ship's bar draws its abilities with: a side's gun, the burst, the brace and each load. */
 /** The bar's pictures: a ship's abilities', and the horseshoe of a rider's boost, whose ring is drawn as theirs are. */
-export type ShipIcon = 'port' | 'starboard' | 'burst' | 'brace' | 'horseshoe' | SeaShot;
+export type ShipIcon = 'port' | 'starboard' | 'bow' | 'stern' | 'burst' | 'brace' | 'horseshoe' | SeaShot;
 
 /** One of the ship's abilities as its bar shows it, so another is one more of them: which it is and its picture, its
  *  name and the key that uses it as a keycap draws it (`pad:` before a pad's button); whether it is ready, recharging
  *  or in use, and whether it cannot be used now; how far it has recharged (1 ready) and the seconds still to go; the
- *  share of a use still to run; whether its side is laid by the look; and how it stands, in words, for a reader. */
+ *  share of a use still to run; whether the look bears on its battery; and how it stands, in words, for a reader. */
 export interface ShipAbility {
   readonly id: string;
   readonly icon: ShipIcon;
@@ -29,6 +28,8 @@ export interface ShipAbility {
   readonly running: number;
   readonly laid: boolean;
   readonly said: string;
+  /** How many it has left to use, where it counts them (the stern's fire barrels). */
+  readonly count?: number;
 }
 
 /** What the readout shows: the player's ship, the ship the card is on, and its last volley's count; any of them

@@ -60,7 +60,11 @@ fn numbers_that_are_not_orders_are_refused() {
 fn a_fights_view_holds_its_clock_both_ships_its_captain_and_counts_for_the_rest() {
     let fight = Fight::meet(sloop_at(0.0, 0.0, 0.0), sloop_at(0.0, -700.0, 3.0), Commission::default(), 7, &Open, 0.0);
     let numbers = view_numbers(&fight, PLAYER, &[], None, &Open, 0.0);
-    assert_eq!(numbers.len(), 2 + 2 * VESSEL_NUMBERS + 4 + 4, "no other captains, no balls, no lay, no events");
+    assert_eq!(
+        numbers.len(),
+        2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS + 5,
+        "no other captains, no balls, no barrels, no lay, no events"
+    );
     assert_eq!(numbers[..2], [0.0, 0.0]);
     let ship_of = |id| fight.vessel(id).map(|vessel| vessel.ship.to_floats()).unwrap_or_default();
     assert_eq!(numbers[2..10], ship_of(PLAYER));
@@ -75,10 +79,10 @@ fn a_fights_view_holds_its_clock_both_ships_its_captain_and_counts_for_the_rest(
     let aim = Aim { bearing_deg: 90.0, range_m: 80.0, ray: None };
     let laid =
         view_numbers(&fight, PLAYER, &[Event::RunOut { ship: CAPTAIN, side: Side::Port }], Some(&aim), &Open, 0.0);
-    let lay_at = 2 + 2 * VESSEL_NUMBERS + 4 + 2;
+    let lay_at = 2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS + 3;
     assert_eq!(laid[lay_at..lay_at + 2], [1.0, 1.0], "a lay on its starboard side");
-    assert_eq!(laid[lay_at + 7], 3.0, "three guns a side");
-    assert_eq!(laid.len(), lay_at + 8 + 3 * (6 + STOP_NUMBERS) + 3);
+    assert_eq!(laid[lay_at + 6], 3.0, "three guns a side");
+    assert_eq!(laid.len(), lay_at + 7 + 3 * (6 + STOP_NUMBERS) + 3);
     assert_eq!(laid[laid.len() - 3..], [1.0, 5.0, 0.0], "one event: its port guns run out");
 }
 
@@ -90,12 +94,11 @@ fn a_lay_crosses_as_the_fight_shows_it_each_gun_with_its_launch_and_its_stop() {
     let shown = fight.preview(PLAYER, &aim, &Open, 0.0).expect("a side bears");
     assert!(shown.on_target, "laid on it, close abeam");
     let numbers = view_numbers(&fight, PLAYER, &[], Some(&aim), &Open, 0.0);
-    let lay_at = 2 + 2 * VESSEL_NUMBERS + 4 + 2;
-    let head = [1.0, 1.0, shown.lay.elevation, shown.lay.reach, shown.radius, shown.spread, 1.0, 3.0];
-    assert_eq!(numbers[lay_at..lay_at + 8], head);
-    assert_eq!(numbers[lay_at + 5], crate::fight::focus::FIRST_SPREAD, "no order has held it yet: the widest");
+    let lay_at = 2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS + 3;
+    let head = [1.0, 1.0, shown.lay.elevation, shown.lay.reach, shown.radius, 1.0, 3.0];
+    assert_eq!(numbers[lay_at..lay_at + 7], head);
     for (index, (launch, stop)) in shown.launches.iter().zip(&shown.ends).enumerate() {
-        let at = lay_at + 8 + index * (6 + STOP_NUMBERS);
+        let at = lay_at + 7 + index * (6 + STOP_NUMBERS);
         assert_eq!(numbers[at..at + 6], *launch);
         let stop = stop.expect("each ball stops");
         let strike = stop.strike.map_or([0.0; 4], |[x, y, z]| [1.0, x, y, z]);
@@ -123,7 +126,7 @@ fn a_fight_with_more_captains_shows_each_other_one_with_its_faction_and_rank() {
     let mut fight = Fight::among(&captains, &Open, 0.0);
     fight.put_to_sea(PLAYER, sloop_at(0.0, 0.0, 0.0), &Open, 0.0);
     let numbers = view_numbers(&fight, PLAYER, &[], None, &Open, 0.0);
-    let others_at = 2 + 2 * VESSEL_NUMBERS + 4;
+    let others_at = 2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS;
     assert_eq!(
         numbers[others_at..others_at + 4],
         [1.0, 2.0, 1.0, 3.0],
@@ -131,10 +134,10 @@ fn a_fight_with_more_captains_shows_each_other_one_with_its_faction_and_rank() {
     );
     let second = fight.vessel(CAPTAIN + 1).map(|vessel| vessel.ship.to_floats()).unwrap_or_default();
     assert_eq!(numbers[others_at + 4..others_at + 12], second);
-    assert_eq!(numbers.len(), others_at + 4 + VESSEL_NUMBERS + 4 + 3);
+    assert_eq!(numbers.len(), others_at + 4 + VESSEL_NUMBERS + MIND_NUMBERS + 4);
     // Parted for the messages, the others go whole and the view is as a page that knows one captain reads it.
     let (view, others) = parted(&numbers);
-    assert_eq!(others, numbers[others_at..others_at + 4 + VESSEL_NUMBERS + 4]);
+    assert_eq!(others, numbers[others_at..others_at + 4 + VESSEL_NUMBERS + MIND_NUMBERS]);
     assert_eq!(view, [&numbers[..others_at], &numbers[others_at + others.len()..]].concat());
     assert!(view_numbers(&Fight::among(&captains, &Open, 0.0), PLAYER, &[], None, &Open, 0.0).is_empty(), "no player");
 }
@@ -177,7 +180,7 @@ fn a_first_captain_that_has_left_the_fight_is_no_longer_shown_hostile() {
     }
     let numbers = view_numbers(&fight, PLAYER, &[], None, &Open, 0.0);
     assert_eq!(numbers[hostile_at], 0.0, "gone, it is no foe the player has left to beat");
-    assert_eq!(numbers[2 + 2 * VESSEL_NUMBERS + 4..][..2], [1.0, 2.0], "the other keeps its number");
+    assert_eq!(numbers[2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS..][..2], [1.0, 2.0], "the other keeps its number");
 }
 
 #[test]
@@ -202,7 +205,7 @@ fn a_tithe_captain_is_hostile_to_the_player_whichever_ship_it_marks_and_a_friend
     let numbers = view_numbers(&fight, PLAYER, &[], None, &Open, 0.0);
     let hostile_at = 2 + 2 * VESSEL_NUMBERS + 1;
     assert_eq!(numbers[hostile_at], 1.0, "the Tithe's captain, though it marks the friendly ship");
-    let other = &numbers[2 + 2 * VESSEL_NUMBERS + 4..];
+    let other = &numbers[2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS..];
     let mind_at = 1 + 3 + VESSEL_NUMBERS;
     assert_eq!((other[2], other[mind_at + 1]), (0.0, 0.0), "the friendly captain, of the players' side, is no foe");
 }
@@ -217,4 +220,40 @@ fn a_view_names_its_player_its_first_captain_and_every_other_ship_one_number_eac
     assert_eq!(all.len(), 5, "no two ships share a number");
     assert_eq!(seen(7), 7, "a ship none was swapped with keeps its own");
     assert_eq!([seen_in(PLAYER, CAPTAIN, CAPTAIN), seen_in(PLAYER, CAPTAIN, 4)], [CAPTAIN, 4], "nothing to swap");
+}
+
+#[test]
+fn a_ships_four_batteries_its_barrels_and_a_stern_lay_cross_in_the_view() {
+    let mut fight =
+        Fight::meet(sloop_at(0.0, 0.0, 0.0), sloop_at(0.0, -700.0, 3.0), Commission::default(), 7, &Open, 0.0);
+    let guns_at = 2 + 8 + 4 + 8;
+    let numbers = view_numbers(&fight, PLAYER, &[], None, &Open, 0.0);
+    assert_eq!(numbers[guns_at..guns_at + 8], [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0], "four batteries loaded");
+    assert_eq!(numbers[guns_at + 10], f64::from(crate::guns::BARREL.stock), "the barrels left");
+    let astern = Aim { bearing_deg: 180.0, range_m: 30.0, ray: None };
+    let rolled = Orders { aim: Some(astern), fire: true, ..orders_from(&[0.0; ORDERS]).expect("idle orders") };
+    let events = fight.step(&[(PLAYER, rolled)], &Open, &|_| [1.5, 0.0], 0.0);
+    let numbers = view_numbers(&fight, PLAYER, &events, Some(&astern), &Open, 0.0);
+    assert_eq!(numbers[guns_at + 10], f64::from(crate::guns::BARREL.stock - 1));
+    let barrels_at = 2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS + 2;
+    let barrel = fight.barrels[0];
+    assert_eq!(
+        numbers[barrels_at..barrels_at + 5],
+        [1.0, f64::from(barrel.id), barrel.at[0], barrel.at[1], barrel.at[2]]
+    );
+    let lay_at = barrels_at + 5;
+    let shown = fight.preview(PLAYER, &astern, &Open, 0.0).expect("the stern bears");
+    let head = [1.0, 3.0, 0.0, crate::guns::BARREL.drop_m, crate::laying::BARREL_MARK_M, 0.0, 1.0];
+    assert_eq!(numbers[lay_at..lay_at + 7], head, "a stern lay: one barrel, never on a ship");
+    let [mouth_x, mouth_y, mouth_z, x, y, z] = shown.launches[0];
+    assert_eq!(numbers[lay_at + 7..lay_at + 13], [mouth_x, mouth_y, mouth_z, x, y, z], "its mouth, then its landing");
+    assert_eq!(numbers[lay_at + 13..lay_at + 23], [1.0, 0.0, x, y, z, 1.0, 0.0, 0.0, 0.0, 0.0], "it ends there");
+    let told = |event: Event| view_numbers(&fight, PLAYER, &[event], None, &Open, 0.0);
+    let tail = |numbers: Vec<f64>, count: usize| numbers[numbers.len() - count..].to_vec();
+    let barrel_event = Event::Barrel { ship: PLAYER, point: [1.0, 2.0, 3.0] };
+    assert_eq!(tail(told(barrel_event), 6), [1.0, 20.0, 0.0, 1.0, 2.0, 3.0]);
+    let blast = Event::Blast { ship: CAPTAIN, by: PLAYER, point: [1.0, 2.0, 3.0] };
+    assert_eq!(tail(told(blast), 7), [1.0, 21.0, 1.0, 0.0, 1.0, 2.0, 3.0]);
+    let refused = Event::Refused { ship: PLAYER, refusal: Refusal::NoBarrels };
+    assert_eq!(tail(told(refused), 5), [1.0, 7.0, 4.0, 3.0, 0.0]);
 }

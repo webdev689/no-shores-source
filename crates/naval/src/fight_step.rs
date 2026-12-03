@@ -1,6 +1,6 @@
 //! One tick of a fight: each player's ship by its orders, each captain by its own lights, the guns' clocks, the
-//! captains' volleys and then the players', the balls and what they strike, fire and sinking, mending, and the
-//! captains who leave.
+//! captains' volleys and barrels and then the players', the balls and what they strike, the barrels afloat and what
+//! they burst on, fire and sinking, mending, and the captains who leave.
 
 use super::{
     DESPAWN_BEYOND, End, Event, FIGHT_PACE, FIGHT_SAIL, FIGHT_TURN, Fight, HOSTILE_NEAR_M, Hurts, Orders, Part,
@@ -30,7 +30,8 @@ impl Fight {
 
     /// One tick. `orders` are the players' in the order they are taken: each steps their ship once, so a player whose
     /// orders are late is caught up by several in one tick, and one with none this tick lies as before, riding the
-    /// swell. Then the captains, the guns, the volleys, the balls, the hurts, mending, and the captains who leave.
+    /// swell. Then the captains, the guns, the volleys and barrels, the balls, the barrels afloat, the hurts, mending,
+    /// and the captains who leave.
     /// Each ship sails in the wind where it is, `wind_at` its place (m/s, east and south).
     pub fn step(
         &mut self,
@@ -42,7 +43,6 @@ impl Fight {
         let mut events = Vec::new();
         let seconds = TICK_SECONDS;
         self.clock += seconds;
-        self.hold_lays(orders);
         self.sail_players(orders, waters, wind_at, time, &mut events);
         for id in self.ids(true) {
             self.sail_captain(id, waters, wind_at, time);
@@ -69,6 +69,8 @@ impl Fight {
             events.push(Event::Shot(event));
         }
         self.balls = balls;
+        let targets = self.targets();
+        self.float_barrels((wind_at, waters, time), &targets, &mut events);
         for (id, vessel) in self.ships.iter_mut().filter(|(_, vessel)| vessel.in_fight()) {
             if let Some(state) = vessel.damage.step(seconds, self.clock) {
                 events.push(Event::State { ship: *id, state });
@@ -193,7 +195,8 @@ impl Fight {
             Pose { heave: afloat.heave - drop, pitch: afloat.pitch + pitch, roll: afloat.roll + roll, ..afloat };
     }
 
-    /// A captain's guns after its step: run out at its enemy, and fired as its rank arms and paces them.
+    /// A captain's guns after its step: run out at its enemy, and fired as its rank arms and paces them; and a barrel
+    /// rolled over its stern when its enemy is close astern.
     fn captain_fires(&mut self, id: ShipId, wind_at: &impl Fn([f64; 2]) -> [f64; 2], events: &mut Vec<Event>) {
         let sightings = self.sightings(id);
         let Some(vessel) = self.ships.get_mut(&id) else { return };
@@ -215,26 +218,32 @@ impl Fight {
             vessel.guns.fired(laid.side, vessel.damage.crew_share(), true);
             vessel.guns.pace_reload(laid.side, commission.rank.scale().reload);
         }
+        if battery.barrel {
+            let flag = Flag::numbered(command.mind.commission.faction);
+            let laid = lay(&vessel.ship, &vessel.pose, arms_of(vessel.hull), Side::Stern, vessel.guns.load, 0.0, None);
+            self.roll_barrels(id, &laid, flag, events);
+        }
     }
 
     /// A player's release: their lay fired, or why their guns would not.
     fn player_fires(&mut self, id: ShipId, order: &Orders, sea: (&impl Waters, f64), events: &mut Vec<Event>) {
         match self.fire_order(id, order.aim.as_ref(), sea) {
-            Ok(laid) => self.player_volley(id, laid, self.spread_of(id)),
+            Ok(laid) if laid.side == Side::Stern => self.roll_barrels(id, &laid, Flag::Player, events),
+            Ok(laid) => self.player_volley(id, laid),
             Err(refusal) => events.push(Event::Refused { ship: id, refusal }),
         }
     }
 
-    /// A player's laid side fired: its scatter `spread` times its gun's own (as long as its lay was held), its
-    /// scatter and its reload as its fitting trims them, and its broadside's weight and reload its class's.
-    fn player_volley(&mut self, id: ShipId, laid: Lay, spread: f64) {
+    /// A player's laid battery fired: its scatter and its reload as its fitting trims them, and a broadside's weight
+    /// and reload its class's (a bow gun is a lone gun on every hull, its whole ball at its own pace).
+    fn player_volley(&mut self, id: ShipId, laid: Lay) {
         let trim = self.fittings.get(&id).map(|fitted| fitted.trim).unwrap_or_default();
         let Some(class) = self.ships.get(&id).map(|player| crate::class::class_of(player.hull)) else { return };
-        let scatter = |gun_spread: f64| gun_spread * trim.scatter * spread;
+        let (weight, pace) = if laid.side.broadside() { (class.broadside, class.reload) } else { (1.0, 1.0) };
         let gun = crate::guns::Gun {
-            yaw_spread_deg: scatter(laid.gun.yaw_spread_deg),
-            pitch_spread_deg: scatter(laid.gun.pitch_spread_deg),
-            share: laid.gun.share * class.broadside,
+            yaw_spread_deg: laid.gun.yaw_spread_deg * trim.scatter,
+            pitch_spread_deg: laid.gun.pitch_spread_deg * trim.scatter,
+            share: laid.gun.share * weight,
             ..laid.gun
         };
         let laid = Lay { gun, ..laid };
@@ -244,7 +253,7 @@ impl Fight {
         self.balls.extend(volley(&laid, carry, LARGE_BOAT.skill, seed, self.clock, (id, Flag::Player)));
         // Its hands work its guns: whole, at the pace one player alone always loaded them; thinned, slower.
         player.guns.fired(laid.side, player.damage.crew_share(), true);
-        player.guns.pace_reload(laid.side, RELOAD_SINGLEHANDED * class.reload * trim.reload);
+        player.guns.pace_reload(laid.side, RELOAD_SINGLEHANDED * pace * trim.reload);
     }
 
     /// Its Gunner's broadside, when he has one to fire: the side its own lay this tick does not take.
@@ -252,8 +261,7 @@ impl Fight {
         let own = order.aim.as_ref().and_then(|aim| self.laid(id, aim, waters, time)).map(|laid| laid.side);
         let afloat = self.ships.get(&id).is_some_and(|vessel| vessel.damage.fighting() && !vessel.guns.braced);
         if let Some(laid) = self.gunners_lay(id, own).filter(|_| afloat) {
-            // A Gunner's lay is his own, laid as he fires it: it scatters as the gun's own.
-            self.player_volley(id, laid, 1.0);
+            self.player_volley(id, laid);
         }
     }
 

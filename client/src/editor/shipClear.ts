@@ -14,10 +14,6 @@ export const STAY_SWAY_M = 0.9;
 export const BELLY_M = 1.2;
 /** How far the fight's camera keeps back from the nearest part of its ship it would otherwise stand in, metres. */
 export const ORBIT_CLEAR_M = 2;
-/** On its way between the camera's own place and the battery the aim's eye keeps this far out past the ship and its
- *  rig, and this far over and under each part of it, metres, coming in to the battery's station at the end. */
-export const ROUND_CLEAR_M = 0.6;
-
 /** How a sail swings, in its ship's frame: about the point along its keel it turns on (its mast, or its luff), as
  *  far as its farthest corner from there, between its lowest and highest corners; a gaff aft of its luff alone, a
  *  staysail swaying on its stay. */
@@ -110,16 +106,27 @@ export function sweptBoxes(hull: number): readonly Box[] {
   return boxes;
 }
 
-/** How far out from its centreline the aim's eye comes abeam of `to` (a point in a hull's frame), clear of the hull
- *  and of every sail's swing there, before it goes straight in over the rail to it. */
-export function abeamOut(hull: number, to: Point): number {
-  const past = sweptBoxes(hull)
-    .filter(
-      ([low, top]) =>
-        to[0] > low[0] && to[0] < top[0] && to[2] > low[2] - ROUND_CLEAR_M && to[2] < top[2] + ROUND_CLEAR_M,
-    )
-    .map(([, top]) => top[1]);
-  return Math.max(Math.abs(hullBox(hull)[1][1]), ...past) + ROUND_CLEAR_M;
+/** Each sail of a rig as it stands now, set and trimmed to its wind or furled on its spars, as a box in its ship's
+ *  frame: the canvas the aim's eye keeps clear of over an end of the ship. */
+export function canvasBoxes(rig: { canvas(): Float32Array[] }): Box[] {
+  return rig.canvas().flatMap((points): Box[] => {
+    if (points.length < 3) return [];
+    const low = [Infinity, Infinity, Infinity];
+    const high = [-Infinity, -Infinity, -Infinity];
+    points.forEach((value, index) => {
+      const axis = index % 3;
+      low[axis] = Math.min(low[axis] ?? Infinity, value);
+      high[axis] = Math.max(high[axis] ?? -Infinity, value);
+    });
+    const [lowAlong = 0, lowOut = 0, lowUp = 0] = low;
+    const [highAlong = 0, highOut = 0, highUp = 0] = high;
+    return [
+      [
+        [lowAlong, lowOut, lowUp],
+        [highAlong, highOut, highUp],
+      ],
+    ];
+  });
 }
 
 /** Where a ray from `from` along `way` (both in a box's frame) leaves the box, if it ever is in it ahead of `from`. */
@@ -163,14 +170,4 @@ export function orbitClearance(ship: ClearShip, target: Point, yaw: number, pitc
   const way: Point = [onto(bow, back), onto(starboard, back), onto(up, back)];
   const exits = sweptBoxes(ship.hull).flatMap((box) => exitOf(box, from, way) ?? []);
   return exits.length ? Math.max(...exits) + ORBIT_CLEAR_M : 0;
-}
-
-/** How far out from its middle, level at `up` over its waterline, a look along `bearing` (radians from its bow, to
- *  starboard positive) leaves every part of a hull (by its number) it passes through, metres; 0 where it passes
- *  none. */
-export function clearAround(hull: number, bearing: number, up: number): number {
-  const from: Point = [0, 0, up];
-  const way: Point = [Math.cos(bearing), Math.sin(bearing), 0];
-  const exits = sweptBoxes(hull).flatMap((box) => exitOf(box, from, way) ?? []);
-  return exits.length ? Math.max(...exits) : 0;
 }

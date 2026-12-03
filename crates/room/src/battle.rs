@@ -172,12 +172,13 @@ impl SeaFight {
     }
 
     /// A player's ship of `hull` put into the fight hove to at `own`, with the hurts it keeps, under the next player's
-    /// number: the first `PLAYER`, the rest from `PLAYERS_FROM` on, none given twice.
+    /// number: the first `PLAYER`, the rest from `PLAYERS_FROM` on, none given twice; brought in close to its foes.
     fn put_in(&mut self, (player, own, kept, hull): (PlayerId, Ship, [f64; 3], HullKind), coasts: &[Coast], time: f64) {
         let waters = CoastWaters { coasts, swell: &self.swell };
         let ship = self.given.map_or(PLAYER, |given| given.max(PLAYERS_FROM - 1) + 1);
         self.given = Some(ship);
         self.fight.put_to_sea_kept(ship, (own, hull), kept, &waters, time);
+        self.close_in(ship, coasts, time);
         self.crews.insert(player, Crew { ship, orders: QUIET, furled_from: None });
         if !self.fought.contains(&player) {
             self.fought.push(player);
@@ -412,6 +413,7 @@ impl Fights {
         let captain = ship_at(hostile.x, hostile.y, hostile.heading, FULL_SAIL);
         let waters = CoastWaters { coasts, swell: &weather.0 };
         let mut fight = Fight::meet(own.1, captain, hostile.commission, hostile.seed, &waters, time);
+        fight.bring_in(naval::fight::CAPTAIN, [own.1.x, own.1.y], &waters, time);
         fight.raise(naval::fight::CAPTAIN, hostile.strength());
         let mut fought = SeaFight::new(fight, BTreeMap::from([(naval::fight::CAPTAIN, *hostile)]), weather);
         fought.put_in(own, coasts, time);
@@ -432,30 +434,6 @@ impl Fights {
         let mut fought = SeaFight { friends, ..SeaFight::new(clash.fight, hostiles, (clash.swell, clash.wind)) };
         fought.put_in(own, coasts, time);
         self.list.push(fought);
-    }
-
-    /// The first fight a player's ship (`own`) comes within `ENGAGE_RANGE` of; whether they joined one, their ship hove
-    /// to.
-    pub(crate) fn join(&mut self, own: (PlayerId, Ship, [f64; 3], HullKind), coasts: &[Coast], time: f64) -> bool {
-        let Some(fought) = self.list.iter_mut().find(|fought| fought.near([own.1.x, own.1.y])) else { return false };
-        fought.put_in(own, coasts, time);
-        true
-    }
-
-    /// The first fight a hostile ship at sea comes within `ENGAGE_RANGE` of; whether the ship joined it, on its own
-    /// side, where it lay and under sail, its temper and its chances drawn from its seed.
-    pub(crate) fn join_hostile(&mut self, hostile: &Hostile, coasts: &[Coast], time: f64) -> bool {
-        let Some(fought) = self.list.iter_mut().find(|fought| fought.near([hostile.x, hostile.y])) else {
-            return false;
-        };
-        let captains = fought.fight.ships.keys().copied().filter(|id| *id < PLAYERS_FROM);
-        let id = captains.max().unwrap_or(PLAYER) + 1;
-        let ship = ship_at(hostile.x, hostile.y, hostile.heading, FULL_SAIL);
-        let waters = CoastWaters { coasts, swell: &fought.swell };
-        fought.fight.enlist(id, ship, hostile.commission, hostile.seed, &waters, time);
-        fought.fight.raise(id, hostile.strength());
-        fought.hostiles.insert(id, *hostile);
-        true
     }
 
     /// After the sea's ships sailed: each ship that met a player (`met`) begins their fight; each player at sea not
@@ -592,6 +570,8 @@ impl Fights {
 
 #[path = "battle_at_sea.rs"]
 mod at_sea;
+#[path = "battle_join.rs"]
+mod join;
 #[path = "battle_views.rs"]
 mod views;
 

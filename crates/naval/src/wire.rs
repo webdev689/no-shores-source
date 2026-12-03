@@ -15,7 +15,9 @@ use sailing::ship::Helm;
 use sailing::waters::Waters;
 
 pub const ORDERS: usize = 16;
-pub const VESSEL_NUMBERS: usize = 29;
+pub const VESSEL_NUMBERS: usize = 34;
+/// A captain's mind's numbers in a view (`captain_numbers`).
+pub const MIND_NUMBERS: usize = 5;
 pub const STOP_NUMBERS: usize = 10;
 /// The farthest a look may lay, metres: past every gun's reach.
 const MOST_RANGE_M: f64 = 1e5;
@@ -82,8 +84,9 @@ pub fn orders_numbers(orders: &Orders) -> Vec<f64> {
     numbers
 }
 
+/// A battery as every wire numbers it: 0 port, 1 starboard, 2 bow, 3 stern.
 fn side_number(side: Side) -> f64 {
-    if side == Side::Port { 0.0 } else { 1.0 }
+    side.index() as f64
 }
 
 fn state_number(state: State) -> f64 {
@@ -101,9 +104,9 @@ fn vessel_numbers(vessel: &Vessel) -> Vec<f64> {
     numbers.extend(vessel.pose.to_floats());
     numbers.extend([damage.hull, damage.max_hull, damage.sail, damage.max_sail, damage.crew, damage.max_crew]);
     numbers.extend([state_number(damage.state), damage.fires() as f64]);
-    numbers.extend([guns.left(Side::Port), guns.left(Side::Starboard)]);
-    numbers.extend([guns.progress(Side::Port), guns.progress(Side::Starboard)]);
-    numbers.extend([shot_number(guns.load), f64::from(u8::from(guns.braced))]);
+    numbers.extend(Side::ALL.map(|side| guns.left(side)));
+    numbers.extend(Side::ALL.map(|side| guns.progress(side)));
+    numbers.extend([shot_number(guns.load), f64::from(u8::from(guns.braced)), f64::from(guns.barrels)]);
     numbers.extend(vessel.boost.shares());
     numbers.push(f64::from(vessel.hull.number()));
     numbers
@@ -114,7 +117,8 @@ fn vessel_numbers(vessel: &Vessel) -> Vec<f64> {
 /// (point), run-out (side), state (ship, state), refused (why, side, seconds left), no-sail, load (shot), ram (ship
 /// struck, by, point, hull dealt); then, each naming the fight's tick it happened on first: splash (x, y), hit (ship,
 /// point in its frame, part), sail lost (ship, sail), mast fell (ship, mast), struck (ship), sinking (ship), flotsam
-/// (its number, x, y, kind), gathered (its number, the player), boarding (ship).
+/// (its number, x, y, kind), gathered (its number, the player), boarding (ship); then a barrel rolled (ship, where it
+/// lands) and a barrel's blast (ship struck, by, point).
 fn event_numbers(event: &Event, tick: f64, seen: &impl Fn(ShipId) -> f64) -> Option<Vec<f64>> {
     let point = |at: [f64; 3]| at.to_vec();
     let part = |part: Part| f64::from(part.number());
@@ -142,6 +146,7 @@ fn event_numbers(event: &Event, tick: f64, seen: &impl Fn(ShipId) -> f64) -> Opt
             Refusal::Silent => vec![7.0, 1.0, 0.0, 0.0],
             Refusal::Braced => vec![7.0, 2.0, 0.0, 0.0],
             Refusal::Reloading { side, left } => vec![7.0, 3.0, side_number(side), left],
+            Refusal::NoBarrels => vec![7.0, 4.0, side_number(Side::Stern), 0.0],
         },
         Event::NoSail { .. } => vec![8.0, 0.0],
         Event::Load { shot, .. } => vec![9.0, shot_number(shot)],
@@ -158,6 +163,8 @@ fn event_numbers(event: &Event, tick: f64, seen: &impl Fn(ShipId) -> f64) -> Opt
         Event::Flotsam { id, at: [x, y], kind } => vec![17.0, tick, f64::from(id), x, y, piece(kind)],
         Event::Gathered { id, by } => vec![18.0, tick, f64::from(id), f64::from(by)],
         Event::Boarding { ship } => vec![19.0, tick, seen(ship)],
+        Event::Barrel { ship, point: at } => [vec![20.0, seen(ship)], point(at)].concat(),
+        Event::Blast { ship, by, point: at } => [vec![21.0, seen(ship), seen(by)], point(at)].concat(),
     })
 }
 
@@ -194,8 +201,8 @@ fn stop_numbers(stop: Option<&Stop>) -> [f64; STOP_NUMBERS] {
 }
 
 /// A captain's mind as a player's browser shows it: its mode, whether it is hostile to them (any captain not of the
-/// players' side, whichever ship it marks now), and its sides run out.
-fn captain_numbers(mind: &Captain) -> [f64; 4] {
+/// players' side, whichever ship it marks now), and its batteries run out (port, starboard, bow).
+fn captain_numbers(mind: &Captain) -> [f64; MIND_NUMBERS] {
     let mode = match mind.mode {
         Mode::Cruise => 0.0,
         Mode::Engage => 1.0,
@@ -205,7 +212,7 @@ fn captain_numbers(mind: &Captain) -> [f64; 4] {
     };
     let run_out = |side: Side| f64::from(u8::from(mind.run.out(side).is_some()));
     let hostile = mind.commission.faction != crate::ranks::PLAYERS;
-    [mode, f64::from(u8::from(hostile)), run_out(Side::Port), run_out(Side::Starboard)]
+    [mode, f64::from(u8::from(hostile)), run_out(Side::Port), run_out(Side::Starboard), run_out(Side::Bow)]
 }
 
 /// The fight as the browser of the player sailing `me` shows it, after a tick whose events are `events`, its lay the
@@ -261,20 +268,16 @@ pub fn view_numbers(
         let at = flight(ball.start, ball.launch, fight.clock - ball.born);
         numbers.extend([at[0], at[1], at[2], ball.gun.radius_m]);
     }
+    numbers.push(fight.barrels.len() as f64);
+    for barrel in &fight.barrels {
+        numbers.extend([f64::from(barrel.id), barrel.at[0], barrel.at[1], barrel.at[2]]);
+    }
     match aim.and_then(|aim| fight.preview(me, aim, waters, time)) {
         None => numbers.push(0.0),
         Some(shown) => {
             let on_target = f64::from(u8::from(shown.on_target));
             let lay = &shown.lay;
-            numbers.extend([
-                1.0,
-                side_number(lay.side),
-                lay.elevation,
-                lay.reach,
-                shown.radius,
-                shown.spread,
-                on_target,
-            ]);
+            numbers.extend([1.0, side_number(lay.side), lay.elevation, lay.reach, shown.radius, on_target]);
             numbers.push(shown.launches.len() as f64);
             for (launch, stop) in shown.launches.iter().zip(&shown.ends) {
                 numbers.extend(launch);
@@ -296,8 +299,8 @@ pub fn view_numbers(
 
 /// Where a view's other captains begin (after its clock, its end, the player's Sloop, the captain's ship and its mind),
 /// and each one's numbers (the number its events name it by, its faction and rank, its ship and its mind).
-const OTHERS_AT: usize = 2 + 2 * VESSEL_NUMBERS + 4;
-const OTHER_NUMBERS: usize = 3 + VESSEL_NUMBERS + 4;
+const OTHERS_AT: usize = 2 + 2 * VESSEL_NUMBERS + MIND_NUMBERS;
+const OTHER_NUMBERS: usize = 3 + VESSEL_NUMBERS + MIND_NUMBERS;
 
 /// A view (`view_numbers`) parted for the messages: the view without its other captains, as a page that knows one
 /// captain reads it, and the other captains (their count, then each one's numbers), empty when there are none, for a

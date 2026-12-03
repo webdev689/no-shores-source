@@ -28,8 +28,8 @@ pub const MOST_RANGE_M: f64 = 1e5;
 /// Where a fleet room's open sea lies in the weather: the world frame's middle, metres east and south.
 pub const FLEET_AT: [f64; 2] = [FRAME_WIDTH_M as f64 / 2.0, FRAME_HEIGHT_M as f64 / 2.0];
 
-/// A captain asked for with a player's orders: one of a faction and rank called onto the ring round their ship at a
-/// level, their own ship fitted at its level from then on, or every one sent off.
+/// A captain asked for with a player's orders: one of a faction and rank called to their ship and brought in close
+/// at a level, their own ship fitted at its level from then on, or every one sent off.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Call {
     #[default]
@@ -323,8 +323,8 @@ impl Fleet {
         Taken { orders, calls }
     }
 
-    /// A captain of the faction and rank asked for called onto the ring round the player's ship, while the room holds
-    /// fewer than `CAPTAINS_MOST`; or every captain sent off.
+    /// A captain of the faction and rank asked for called to the player's ship and brought in close (`call_captain`),
+    /// while the room holds fewer than `CAPTAINS_MOST`; or every captain sent off.
     fn answer_call(&mut self, player: PlayerId, call: Call, time: f64) {
         let captains: Vec<ShipId> =
             self.fight.ships.iter().filter(|(_, vessel)| vessel.command().is_some()).map(|(id, _)| *id).collect();

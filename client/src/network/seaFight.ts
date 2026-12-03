@@ -1,30 +1,40 @@
 // A fight at sea as the sea room sends it and takes its orders: the naval crate's numbers (crates/naval/src/wire.rs),
 // read back into the fight's view the World Editor's fight shows, so both show a fight alike.
 import {
+  type Batteries,
   type CaptainMode,
   type FightCaptain,
-  type FightEnd,
   type FightEvent,
   type FightLay,
   type FightOrders,
   type FightVessel,
   type FightView,
+  layOfNumbers,
   type Point,
+  REFUSALS,
   SHOT_CYCLE,
   type ShipState,
   type ShotName,
-  type SideName,
+  SIDE_NAMES,
 } from '../rules/fightRules.ts';
 import { feelOf, type NavalEvent, PARTS, PIECES } from '../rules/feelEvents.ts';
 
 const STATES: readonly ShipState[] = ['afloat', 'struck', 'sinking', 'sunk'];
 const MODES: readonly CaptainMode[] = ['cruise', 'engage', 'flee', 'struck', 'sinking'];
-const SIDES: readonly SideName[] = ['port', 'starboard'];
+/** The batteries a captain runs out, in the order its mind tells them. */
+const RUN_OUT_SIDES = ['port', 'starboard', 'bow'] as const;
 const ZONES = ['hull', 'holed', 'rig'] as const;
-const WHYS = ['no-guns', 'silent', 'braced', 'reloading'] as const;
 const OVER = [null, 'sunk', 'gone'] as const;
 const SHIP_NUMBERS = 8;
 const POSE_NUMBERS = 4;
+/** A ship's numbers after its helm's and its pose's: its hurts (6), state, fires, each battery's seconds left and
+ *  how far it has loaded (4 each), its load, brace and fire barrels left, its burst (2) and its hull. */
+const VESSEL_REST = 6 + 2 + 4 + 4 + 3 + 2 + 1;
+/** A captain's mind: its mode, whether it is hostile, and each battery it may run out. */
+const MIND_NUMBERS = 2 + RUN_OUT_SIDES.length;
+/** The sea's events past the World Editor's and its own: a fire barrel dropped, and one bursting on a ship. */
+const BARREL_DROPPED = 20;
+const BARREL_BLAST = 21;
 /** A look's ray: the aim eye (east, south, up), then the way it looks. */
 const RAY_NUMBERS = 6;
 
@@ -50,7 +60,7 @@ export function ordersNumbers(orders: FightOrders): number[] {
 
 /** Where a view's other captains sit (after its clock, its end, the player's Sloop, the captain's ship and its mind:
  *  crates/naval/src/wire.rs OTHERS_AT); each ship's numbers end with its hull. */
-const OTHERS_AT = 2 + 2 * (SHIP_NUMBERS + POSE_NUMBERS + 17) + 4;
+const OTHERS_AT = 2 + 2 * (SHIP_NUMBERS + POSE_NUMBERS + VESSEL_REST) + MIND_NUMBERS;
 
 /** A fight's numbers as `fightViewOf` reads them, from a room's view and its other captains, which the room sends apart
  *  so a page that knows one captain reads the view whole: their count and each one's numbers, or none. */
@@ -128,6 +138,7 @@ export function fightViewOf(
     return name;
   };
   const point = (): Point => [next(), next(), next()];
+  const batteries = (): Batteries => [next(), next(), next(), next()];
   const vessel = (): FightVessel => ({
     ship: many(SHIP_NUMBERS),
     pose: many(POSE_NUMBERS),
@@ -140,20 +151,22 @@ export function fightViewOf(
     state: named(STATES),
     fires: next(),
     guns: {
-      left: [next(), next()],
-      progress: [next(), next()],
+      left: batteries(),
+      progress: batteries(),
       load: named<ShotName>(SHOT_CYCLE),
       braced: next() === 1,
+      barrels: next(),
     },
     boost: [next(), next()],
     hull_kind: next(),
   });
-  // A captain's Sloop, then its mode, whether it is hostile to the player (not of their side), and its sides run out.
+  // A captain's ship, then its mode, whether it is hostile to the player (not of their side), and its batteries run
+  // out.
   const commanded = (id: number, commission: Commissioned): FightCaptain => {
     const base = vessel();
     const mode = named(MODES);
     const hostile = next() === 1;
-    return { ...base, id, ...commission, mode, hostile, run_out: SIDES.filter(() => next() === 1) };
+    return { ...base, id, ...commission, mode, hostile, run_out: RUN_OUT_SIDES.filter(() => next() === 1) };
   };
   const clock = next();
   const over = named(OVER);
@@ -165,27 +178,15 @@ export function fightViewOf(
     return { ...other, name: nameOf(faction, other.hull_kind ?? 0) };
   });
   const balls = Array.from({ length: next() }, () => [next(), next(), next(), next()] as const);
-  // Where a gun's ball stops: whether it does, its time and point, whether in the water, and where it strikes the ship.
-  const stop = (): FightEnd | null => {
-    const [stops, time, where, water, struck, strike] = [next() === 1, next(), point(), next() === 1, next(), point()];
-    return stops ? { time, point: where, water, strike: struck === 1 ? strike : null } : null;
-  };
-  let lay: FightLay | null = null;
-  if (next() === 1) {
-    const [side, elevation, reach, radius, spread] = [named(SIDES), next(), next(), next(), next()];
-    const onTarget = next() === 1;
-    const guns = Array.from({ length: next() }, () => ({ launch: many(6), end: stop() }));
-    const [launches, ends] = [guns.map((gun) => gun.launch), guns.map((gun) => gun.end)];
-    lay = { side, elevation, reach, ends, radius, spread, on_target: onTarget, launches };
-  }
+  const barrels = Array.from({ length: next() }, () => [next(), next(), next(), next()] as const);
+  const lay: FightLay | null = next() === 1 ? layOfNumbers(next) : null;
   const naval: NavalEvent[] = [];
   // The hit the room tells just before its ball's, where on the ship it struck and on which part, for that ball's hit.
   let struck: Extract<NavalEvent, { kind: 'Hit' }> | null = null;
   const told = Array.from({ length: next() }, (): FightEvent | null => {
     const kind = next();
-    if (kind > 10) {
-      const event = navalEventOf(kind, next);
-      if (!event) throw new Error('a fight’s event is of no kind');
+    const event = kind > 10 ? navalEventOf(kind, next) : null;
+    if (event) {
       naval.push(event);
       if (event.kind === 'Hit') struck = event;
       return feelOf(event);
@@ -204,12 +205,13 @@ export function fightViewOf(
       case 4:
         return { kind: 'land', point: point() };
       case 5:
-        return { kind: 'run-out', side: named(SIDES) };
+        return { kind: 'run-out', side: named(SIDE_NAMES) };
       case 6:
         return { kind: 'state', ship: next(), state: named(STATES) };
       case 7: {
-        const [why, side, left] = [named(WHYS), named(SIDES), next()];
-        return why === 'reloading' ? { kind: 'refused', why, side, left } : { kind: 'refused', why };
+        const [why, side, left] = [named(REFUSALS), named(SIDE_NAMES), next()];
+        if (why === 'reloading') return { kind: 'refused', why, side, left };
+        return why === 'no-barrels' ? { kind: 'refused', why, side } : { kind: 'refused', why };
       }
       case 8:
         // Its one number is always 0.
@@ -219,11 +221,15 @@ export function fightViewOf(
         return { kind: 'load', shot: named(SHOT_CYCLE) };
       case 10:
         return { kind: 'ram', ship: next(), by: next(), point: point(), dealt: next() };
+      case BARREL_DROPPED:
+        return { kind: 'barrel', ship: next(), point: point() };
+      case BARREL_BLAST:
+        return { kind: 'blast', ship: next(), by: next(), point: point() };
       default:
         throw new Error('a fight’s event is of no kind');
     }
   });
   if (read !== numbers.length) throw new Error('a fight’s numbers run on past its view');
   const events = told.filter((event): event is FightEvent => event !== null);
-  return { clock, player, captain, others, balls, lay, events, over, fingerprint: '', naval };
+  return { clock, player, captain, others, balls, barrels, lay, events, over, fingerprint: '', naval };
 }

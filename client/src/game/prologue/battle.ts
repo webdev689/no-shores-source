@@ -250,7 +250,7 @@ export class Battle implements Beat {
     hud.strip(stripOf(fight.aiming ? 'aim' : 'fight'));
     const taught = shown.over ? null : this.lesson.frame(fight.aiming, tick.seconds);
     if (taught !== this.taught) stage.parts.screen.showPrompt((this.taught = taught));
-    hud.sight(fight.aiming && !shown.over, fight.aimLine);
+    hud.sight(!shown.over, fight.aiming && !shown.over ? fight.aimLine : null);
     hud.seaFight(shown.over ? null : shown.display);
     hud.tasks.show(seaFightQuest(QUEST, shown.readout));
     hud.toast(...shown.readout.said);

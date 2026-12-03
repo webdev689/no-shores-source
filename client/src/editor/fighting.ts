@@ -2,12 +2,15 @@ import {
   type CaptainMode,
   type FightCaptain,
   type FightEvent,
+  type FightLay,
   type FightLook,
   type FightOrders,
   type FightVessel,
   type FightView,
   SHOT_CYCLE,
   type ShipState,
+  SIDE_NAMES,
+  type SideName,
 } from '../rules/fightRules.ts';
 import type { Pose, ShipFloats } from '../rules/landRules.ts';
 import { helmOf } from '../ships/helmKeys.ts';
@@ -37,7 +40,12 @@ export interface FightInput {
 
 /** How long a message stays on the panel, seconds. */
 const MESSAGE_S = 3.5;
-const SIDE_WORDS = { port: 'port', starboard: 'starboard' } as const;
+const SIDE_WORDS: Readonly<Record<SideName, string>> = {
+  port: 'port',
+  starboard: 'starboard',
+  bow: 'bow',
+  stern: 'stern',
+};
 /** The panel has a line for each captain within this of the player's ship, metres. */
 export const LINE_REACH_M = 400;
 /** What a captain is about, in plain words: the rules' modes, and its state once it is not afloat. */
@@ -57,6 +65,7 @@ export function wordsFor(event: FightEvent, nameOf: (ship: number) => string): s
     if (event.why === 'no-guns') return 'No guns bear there.';
     if (event.why === 'silent') return 'Your guns are silent. The ship is crippled.';
     if (event.why === 'braced') return 'You are braced. Let go of the brace to fire.';
+    if (event.why === 'no-barrels') return 'No fire barrels left.';
     const side = SIDE_WORDS[event.side ?? 'port'];
     return `The ${side} guns are reloading (${(event.left ?? 0).toFixed(1)} s).`;
   }
@@ -139,7 +148,8 @@ export class Fighting {
     return { ship: new Float64Array(this.answer.player.ship), pose: { heave, pitch, roll, aground: aground !== 0 } };
   }
 
-  private say(text: string, now: number): void {
+  /** Puts `text` on the panel at `now` for `MESSAGE_S`, in place of the same words standing. */
+  say(text: string, now: number): void {
     this.said = [...this.said.filter((message) => message.text !== text), { text, until: now + MESSAGE_S }];
   }
 
@@ -149,8 +159,8 @@ export class Fighting {
     if (input.press) this.presses.push(input.press);
     if (input.fire) this.fires++;
     if (input.boost) this.boosts++;
-    // A frame aimed with no look laid (the view easing round to the other side) lets the last look go, so a release
-    // then fires nothing rather than the side laid before; one owed a release keeps it until it is sent.
+    // A frame with no look laid (the aim not held) lets the last look go, so a release then fires nothing rather than
+    // a battery laid before; one owed a release keeps it until it is sent.
     if (input.look) this.lastLook = input.look;
     else if (!input.fire && this.fires === 0) this.lastLook = null;
     this.loadSteps += input.loadSteps;
@@ -220,8 +230,7 @@ export class Fighting {
           `${Math.round(captain.crew)} men.`,
       ),
     ];
-    if (lay)
-      lines.push(`Laying the ${lay.side} guns${lay.on_target && sideReady(player, lay.side) ? ': on target.' : '.'}`);
+    if (lay) lines.push(layWords(lay, sideReady(player, lay.side)));
     const warning = captainsOf(this.answer)
       .filter((captain) => captain.run_out.length > 0 && captain.state === 'afloat')
       .sort((one, other) => apart(this.answer, one) - apart(this.answer, other))[0];
@@ -241,12 +250,21 @@ export class Fighting {
   }
 }
 
-/** Whether the ship's `side` can fire now: it is afloat, not braced, and its guns are loaded. */
+/** Whether the ship's `side` can fire now: it is afloat, not braced, and that battery is loaded, with a fire barrel
+ *  left for the stern's. */
 export function sideReady(
-  player: { readonly state: string; readonly guns: Pick<FightVessel['guns'], 'braced' | 'left'> },
-  side: 'port' | 'starboard',
+  player: { readonly state: string; readonly guns: Pick<FightVessel['guns'], 'braced' | 'left' | 'barrels'> },
+  side: SideName,
 ): boolean {
-  return player.state === 'afloat' && !player.guns.braced && (player.guns.left[side === 'port' ? 0 : 1] ?? 0) <= 0;
+  const loaded = (player.guns.left[SIDE_NAMES.indexOf(side)] ?? 0) <= 0;
+  const stocked = side !== 'stern' || player.guns.barrels > 0;
+  return player.state === 'afloat' && !player.guns.braced && loaded && stocked;
+}
+
+/** The panel's line for a lay: the battery laid, and on target only while it is `ready` to fire. */
+export function layWords(lay: Pick<FightLay, 'side' | 'on_target'>, ready: boolean): string {
+  if (lay.side === 'stern') return 'Stern: roll a fire barrel.';
+  return `Laying the ${lay.side} guns${lay.on_target && ready ? ': on target.' : '.'}`;
 }
 
 /** Every captain in the fight: the first, then any other. */

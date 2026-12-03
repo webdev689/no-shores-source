@@ -19,7 +19,7 @@ import { Calm } from './calm.ts';
 import { Ram } from './ram.ts';
 import type { Sailed } from './sailing.ts';
 import { Shore } from './shore.ts';
-import { inboundAt, Sighted } from './sighted.ts';
+import { inboundAt, SIGHTED_CLOSE_M, Sighted } from './sighted.ts';
 import { StormDive } from './storm.ts';
 import type { Story } from './story.ts';
 import { Wake } from './wake.ts';
@@ -123,7 +123,8 @@ export class Prologue {
       case 'sighted':
         return new Sighted(story, carried.shot);
       case 'battle':
-        return new Battle(story, carried.inbound.length ? carried.inbound : inboundAt(story.brig));
+        // Taken up without the sighting, they lie where it would have brought them.
+        return new Battle(story, carried.inbound.length ? carried.inbound : inboundAt(story.brig, SIGHTED_CLOSE_M));
       case 'calm':
         return new Calm(story, shot(), wrecks());
       case 'ram':

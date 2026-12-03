@@ -1,9 +1,9 @@
-//! A ship's guns: a reload clock for each broadside, the brace, the load, a side laid square to its hull for a range,
-//! and the volley it fires, rippled down the side and scattered by its seed.
+//! A ship's guns: a reload clock for each of its four batteries, its fire barrels, the brace, the load, a battery laid
+//! along its fixed direction for a range, and the volley it fires, rippled down the battery and scattered by its seed.
 
 use crate::arms::{Arms, Side, posed};
 use crate::ballistics::{Ball, elevation_for_range, launch_velocity, max_range, scatter};
-use crate::guns::{Gun, SHOT_SWITCH, SWIVEL, Shot, loaded};
+use crate::guns::{BARREL, Gun, SHOT_SWITCH, SWIVEL, Shot, loaded};
 use crate::random::Mulberry32;
 use crate::shots::{Flag, ShipId};
 use sailing::pose::{Pose, frame};
@@ -24,13 +24,14 @@ pub fn reload_seconds(gun: &Gun, crew_share: f64, crewed: bool) -> f64 {
     gun.reload_s * (1.0 + RELOAD_UNDERMANNED * (1.0 - crew_share.clamp(0.0, 1.0)))
 }
 
-/// A ship's two broadsides: each one's seconds left to load and the length of its last reload, the load both fire,
-/// and whether its crew is braced (no gun fires and no gun loads).
+/// A ship's four batteries: each one's seconds left to load and the length of its last reload, the load its guns
+/// fire, the fire barrels left, and whether its crew is braced (no gun fires and no gun loads).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Guns {
-    clocks: [f64; 2],
-    lengths: [f64; 2],
+    clocks: [f64; 4],
+    lengths: [f64; 4],
     pub load: Shot,
+    pub barrels: u8,
     pub braced: bool,
 }
 
@@ -43,61 +44,73 @@ impl Default for Guns {
 impl Guns {
     #[must_use]
     pub fn new() -> Self {
-        Self { clocks: [0.0; 2], lengths: [1.0; 2], load: Shot::Round, braced: false }
+        Self { clocks: [0.0; 4], lengths: [1.0; 4], load: Shot::Round, barrels: BARREL.stock, braced: false }
     }
 
-    /// Seconds left before a side is loaded.
+    /// Seconds left before a battery is loaded.
     #[must_use]
     pub fn left(&self, side: Side) -> f64 {
         self.clocks[side.index()]
     }
 
-    /// The share of its reload a side has done: 1 loaded.
+    /// The share of its reload a battery has done: 1 loaded.
     #[must_use]
     pub fn progress(&self, side: Side) -> f64 {
         let at = side.index();
         if self.clocks[at] > 0.0 { (1.0 - self.clocks[at] / self.lengths[at]).clamp(0.0, 1.0) } else { 1.0 }
     }
 
+    /// Whether a battery would fire now: loaded and unbraced, and for the stern a barrel left to roll.
     #[must_use]
     pub fn ready(&self, side: Side) -> bool {
-        !self.braced && self.clocks[side.index()] <= 0.0
+        !self.braced && self.clocks[side.index()] <= 0.0 && (side != Side::Stern || self.barrels > 0)
     }
 
-    /// The gun as both sides fire it now.
+    /// The gun as every battery but the barrels fires it now.
     #[must_use]
     pub fn gun(&self) -> Gun {
         loaded(&SWIVEL, self.load)
     }
 
-    /// A side fired: its reload starts.
+    /// A battery fired: its reload starts. A barrel rolled takes one from the stock, and the next is ready to roll
+    /// after DFO's fixed pause, however the crew stands.
     pub fn fired(&mut self, side: Side, crew_share: f64, crewed: bool) {
-        let seconds = reload_seconds(&self.gun(), crew_share, crewed);
+        let seconds = if side == Side::Stern {
+            self.barrels = self.barrels.saturating_sub(1);
+            BARREL.drop_s
+        } else {
+            reload_seconds(&self.gun(), crew_share, crewed)
+        };
         self.clocks[side.index()] = seconds;
         self.lengths[side.index()] = seconds;
     }
 
-    /// A side's reload, as it stands, taken at `share` of its length: a rank's quicker or slower gunners.
+    /// A battery's reload, as it stands, taken at `share` of its length: a rank's quicker or slower gunners. The
+    /// barrels' pause is no gunner's.
     pub fn pace_reload(&mut self, side: Side, share: f64) {
+        if side == Side::Stern {
+            return;
+        }
         self.clocks[side.index()] *= share;
         self.lengths[side.index()] *= share;
     }
 
-    /// Both sides loaded at once.
+    /// Every battery loaded at once.
     pub fn reload_at_once(&mut self) {
-        self.clocks = [0.0; 2];
+        self.clocks = [0.0; 4];
     }
 
-    /// Loads `shot`: a side standing loaded is drawn and loaded again in a share of the new load's reload, at `pace`
-    /// as a volley's reload is paced; one loading takes the new load in, its clock scaled to the new reload. False
-    /// when it is the load already.
+    /// Loads `shot`: a gun battery standing loaded is drawn and loaded again in a share of the new load's reload, at
+    /// `pace` as a volley's reload is paced; one loading takes the new load in, its clock scaled to the new reload. A
+    /// barrel takes no load. False when it is the load already.
     pub fn set_load(&mut self, shot: Shot, crew_share: f64, crewed: bool, pace: f64) -> bool {
         if shot == self.load {
             return false;
         }
         let was = reload_seconds(&self.gun(), crew_share, crewed);
         let now = reload_seconds(&loaded(&SWIVEL, shot), crew_share, crewed);
-        for at in 0..2 {
+        for side in [Side::Port, Side::Starboard, Side::Bow] {
+            let at = side.index();
             if self.clocks[at] > 0.0 {
                 self.clocks[at] *= now / was;
                 self.lengths[at] *= now / was;
@@ -112,9 +125,11 @@ impl Guns {
 
     /// Every number the guns hold, in a fixed order.
     #[must_use]
-    pub fn numbers(&self) -> [f64; 6] {
+    pub fn numbers(&self) -> Vec<f64> {
         let load = Shot::CYCLE.iter().position(|shot| *shot == self.load).unwrap_or(0) as f64;
-        [self.clocks[0], self.clocks[1], self.lengths[0], self.lengths[1], load, f64::from(u8::from(self.braced))]
+        let mut numbers = [self.clocks, self.lengths].concat();
+        numbers.extend([load, f64::from(u8::from(self.braced)), f64::from(self.barrels)]);
+        numbers
     }
 
     /// The clocks run, unless its crew is braced.
@@ -170,15 +185,21 @@ impl Lay {
 }
 
 /// `side` laid to throw `range` metres out along its fire, from its pose over still water at its heave: onto the
-/// water there, or onto a point `rise` metres above it. Each of its guns throws its share of the Sloop's broadside.
+/// water there, or onto a point `rise` metres above it. Each of its guns throws its share of the Sloop's broadside,
+/// a bow gun a whole ball. The stern's barrels are not thrown: they roll over the stern (`drops`).
 #[must_use]
 pub fn lay(ship: &Ship, pose: &Pose, arms: &Arms, side: Side, shot: Shot, range: f64, rise: Option<f64>) -> Lay {
-    let gun = Gun { share: arms.gun_share(side), ..loaded(&SWIVEL, shot) };
     let mouths: Vec<[f64; 3]> = arms.battery(side).iter().map(|mouth| posed(ship, pose, *mouth)).collect();
     let guns = mouths.len().max(1) as f64;
     let centre = [0, 1, 2].map(|axis| mouths.iter().map(|mouth| mouth[axis]).sum::<f64>() / guns);
-    let (_, starboard) = frame(ship.heading);
-    let direction = [starboard[0] * side.sign(), starboard[1] * side.sign()];
+    let (forward, starboard) = frame(ship.heading);
+    let [along, out] = side.along_out();
+    let direction = [forward[0] * along + starboard[0] * out, forward[1] * along + starboard[1] * out];
+    if side == Side::Stern {
+        let gun = BARREL.blast;
+        return Lay { side, mouths, centre, direction, elevation: 0.0, gun, shot, reach: BARREL.drop_m, on: None };
+    }
+    let gun = Gun { share: arms.gun_share(side), ..loaded(&SWIVEL, shot) };
     let above = centre[2] - pose.heave;
     let (low, high) = (gun.min_elevation_deg.to_radians(), gun.max_elevation_deg.to_radians());
     let elevation = elevation_for_range(range, gun.speed, above - rise.unwrap_or(0.0), low, high);
@@ -189,11 +210,23 @@ pub fn lay(ship: &Ship, pose: &Pose, arms: &Arms, side: Side, shot: Shot, range:
 #[must_use]
 pub fn lay_on(ship: &Ship, pose: &Pose, arms: &Arms, side: Side, shot: Shot, target: [f64; 3]) -> Lay {
     let square = lay(ship, pose, arms, side, shot, 0.0, None);
+    if side == Side::Stern {
+        return square;
+    }
     let range =
         (target[0] - square.centre[0]) * square.direction[0] + (target[1] - square.centre[1]) * square.direction[1];
     let (low, high) = (square.gun.min_elevation_deg.to_radians(), square.gun.max_elevation_deg.to_radians());
     let elevation = elevation_for_range(range, square.gun.speed, square.centre[2] - target[2], low, high);
     Lay { elevation, ..square }
+}
+
+/// Where each of a stern lay's barrels lands as it rolls over: `BARREL.drop_m` on astern of its mouth, on the sea at
+/// `sea` (the ship's waterline).
+#[must_use]
+pub fn drops(lay: &Lay, sea: f64) -> Vec<[f64; 3]> {
+    let [east, south] = lay.direction;
+    let landing = |mouth: &[f64; 3]| [mouth[0] + east * BARREL.drop_m, mouth[1] + south * BARREL.drop_m, sea];
+    lay.mouths.iter().map(landing).collect()
 }
 
 /// The balls a laid side fires: one from each mouth, each `RIPPLE_S` after the one before and from where its port is
