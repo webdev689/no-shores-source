@@ -102,6 +102,9 @@ pub struct NodeFile {
     /// it stands, each with the boxes of `boxes` it is.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub breakables: Vec<layout::breakables::Breakable>,
+    /// In a hub town, its ride's end into its forest, where a trip sets out and comes home.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub forest: Option<[f64; 2]>,
 }
 
 pub use layout::grounds::{EVENT_ZONES, FISSURE_RADIUS, FissureGround, Grounds, RaidGround, grounds_of};
@@ -224,6 +227,7 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             outpost: None,
             breach: None,
             breakables: Vec::new(),
+            forest: None,
         }
     };
     let whole =
@@ -253,7 +257,8 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let breach = laid.and_then(breach_of);
         let breakables = patrol.map(breakables_of).unwrap_or_default();
         let landings = laid.map(landings_of).unwrap_or_default();
-        let counters = laid.and_then(|layout| layout.hub.as_ref()).map(|hub| counters_of(&hub.stations));
+        let hub = laid.and_then(|layout| layout.hub.as_ref());
+        let (counters, forest) = (hub.map(|hub| counters_of(&hub.stations)), hub.map(|hub| hub.forest));
         let beacons = laid.map(|layout| layout.patrol_beacons.clone()).unwrap_or_default();
         let cut = cut(node.id.clone(), node.kind, node.name.clone(), ring, spawns);
         let outpost =
@@ -276,6 +281,7 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             breach,
             breakables,
             counters: counters.unwrap_or_default(),
+            forest,
             ..cut
         }
     });

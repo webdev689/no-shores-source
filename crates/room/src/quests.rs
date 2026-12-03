@@ -300,6 +300,7 @@ impl Room {
         }
         self.tell_landed(player);
         self.passage_arrived(player);
+        self.forest_arrived(player);
         self.mission_arrived(player);
     }
 

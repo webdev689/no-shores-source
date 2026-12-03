@@ -21,6 +21,7 @@ navmesh = { path = "../navmesh" }
 reach = { path = "../reach" }
 sailing = { path = "../sailing" }
 sky = { path = "../sky" }
+wilds = { path = "../wilds" }
 world = { path = "../world" }
 
 # Only to read the Breaches' plans and the modules they stand as the crate builds (build.rs).

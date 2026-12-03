@@ -20,6 +20,9 @@ export type Opening =
   /** A passage zone's room from its ask (`open_passage`'s JSON: the island, the week, the zone, the route, the
    *  minute). */
   | { readonly how: 'passage'; readonly ask: string }
+  /** A block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week, the depth,
+   *  the route, the minute). */
+  | { readonly how: 'forest'; readonly ask: string }
   | { readonly how: 'breach'; readonly ask: string }
   | {
       readonly how: 'sea';
@@ -118,17 +121,27 @@ export type FromRooms =
   | { readonly kind: 'word'; readonly id: number; readonly word: string }
   | { readonly kind: 'lost'; readonly id: number; readonly error: string };
 
-/** A passage zone's ask's zone, whichever its route and minute. */
-function zoneOf(ask: string): string {
-  const { island, week, zone } = JSON.parse(ask) as { island?: string; week?: number; zone?: number };
-  return `${island}-w${week}-z${zone}`;
+/** The passage zone or the forest's block an opening's ask names, whichever its route and minute; none for any other
+ *  room. */
+function zoneOf(opening: Opening): string | null {
+  if (opening.how !== 'passage' && opening.how !== 'forest') return null;
+  const asked = JSON.parse(opening.ask) as {
+    island?: string;
+    hub?: string;
+    week?: number;
+    zone?: number;
+    depth?: number;
+  };
+  return opening.how === 'passage'
+    ? `${asked.island}-w${asked.week}-z${asked.zone}`
+    : `forest-${asked.hub}-w${asked.week}-d${asked.depth}`;
 }
 
 /** The rooms' side: each room opened, told and ticked as the game's thread says, what it sends said back by `say`. */
 export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => void {
   const rooms = new Map<number, LocalRoom>();
-  // A dive goes on from room to room with the character, so a passage zone played alone is given the one its last
-  // room let go of, as the server's keeper hands it on.
+  // A dive or a trip goes on from room to room with the character, so a passage zone or a forest's block played alone
+  // is given the one its last room let go of, as the server's keeper hands it on.
   let kept: string | null = null;
   // The passage zone the last room opened was, so the zone left and joined again, as a way out that failed takes the
   // player back, is carried into with the ammunition kept, as the server's host judges (`fillsAmmo`).
@@ -145,6 +158,7 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
       return LocalRoom.openDungeon(module, opening.patrolText, opening.number, snapshot, gear, opening.seas);
     if (opening.how === 'run') return LocalRoom.openRun(module, opening.ask, opening.patrolText, snapshot, gear);
     if (opening.how === 'passage') return LocalRoom.openPassage(module, opening.ask, snapshot, gear);
+    if (opening.how === 'forest') return LocalRoom.openForest(module, opening.ask, snapshot, gear);
     if (opening.how === 'breach') return LocalRoom.openBreach(module, opening.ask, snapshot, gear);
     if (opening.how === 'island') return LocalRoom.openIsland(module, opening.word, snapshot, opening.seas, gear);
     if (opening.how === 'flat') return LocalRoom.open(module, opening.spawn, opening.blocks, snapshot, gear);
@@ -156,7 +170,7 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
     if (told.kind === 'open') {
       try {
         const room = open(told.id, told.module, told.opening);
-        const into = told.opening.how === 'passage' ? zoneOf(told.opening.ask) : null;
+        const into = zoneOf(told.opening);
         if (into !== null && kept) room.restore(kept, into !== zone);
         zone = into;
         rooms.set(told.id, room);

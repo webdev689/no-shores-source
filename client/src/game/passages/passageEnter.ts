@@ -43,18 +43,36 @@ export const hollowBoxes = (plan: PassagePlan): Block[] =>
 
 const SETTLE_MS = 10_000;
 
+/** Rooms of a kind joined copy by copy: how many public copies of one there are, the words a full one refuses with,
+ *  and whether the gear heard on joining the room `name` is the kept character's, so the room took the player. */
+export interface Copies {
+  readonly most: number;
+  readonly full: string;
+  readonly kept: (name: string, gear: GearState) => boolean;
+}
+
+/** A passage zone's rooms: the kept character's dive is in this very zone. */
+const PASSAGES: Copies = {
+  most: PASSAGE_COPIES,
+  full: PASSAGE_FULL,
+  kept: (name, { dive }) => {
+    const named = passageRoom(name);
+    return !!dive && dive.island === named?.island && dive.week === named.week && dive.zone === named.zone;
+  },
+};
+
 /** A room joined, and whether it turned the player away for being full. */
 export type Joining = (name: string) => Promise<{ readonly link: RoomLink; readonly full: boolean }>;
 
 /** The first public copy of `base`'s room with room for the player (`--2`, `--3` after the first), or a company's
  *  route's own room (`base` holding its `--run-` already), as the server keeps them; a copy that shuts on the player
  *  for another reason fails with its words. */
-export async function joinPassage(base: string, join: Joining): Promise<RoomLink> {
+export async function joinPassage(base: string, join: Joining, rooms: Copies = PASSAGES): Promise<RoomLink> {
   const route = base.includes('--run-');
-  for (let copy = 1; copy <= (route ? 1 : PASSAGE_COPIES); copy++) {
+  for (let copy = 1; copy <= (route ? 1 : rooms.most); copy++) {
     // A copy at its most sockets turns the player away before it welcomes them: full, as one at its most accounts.
     const joined = await join(copy > 1 ? `${base}--${copy}` : base).catch((error: unknown) => {
-      if (error instanceof Error && error.message.includes(PASSAGE_FULL)) return null;
+      if (error instanceof Error && error.message.includes(rooms.full)) return null;
       throw error;
     });
     if (!joined) continue;
@@ -63,7 +81,7 @@ export async function joinPassage(base: string, join: Joining): Promise<RoomLink
     link.close?.();
     if (!full && link.shut) throw new Error(link.shut);
   }
-  throw new Error(PASSAGE_FULL);
+  throw new Error(rooms.full);
 }
 
 const noWayHere = (error: unknown) => error instanceof Error && error.message.includes(NO_WAY_HERE);
@@ -97,23 +115,23 @@ export async function onwardOrBack(
 
 /** Joins a server's room by `open` (its gear told to the second argument too) and waits to hear whether it takes the
  *  player: once it keeps their character, or it shuts, or `SETTLE_MS` pass. */
-export function joiner(open: (name: string, gear: (sent: GearState) => void) => Promise<RoomLink>): Joining {
+export function joiner(
+  open: (name: string, gear: (sent: GearState) => void) => Promise<RoomLink>,
+  rooms: Copies = PASSAGES,
+): Joining {
   return async (name) => {
     // A room holds a player it has not judged yet and sends its snapshots meanwhile, so only the kept character's
-    // gear, its dive in this very zone, says the room took them.
-    const named = passageRoom(name);
+    // gear says the room took them.
     let kept = false;
-    const link = await open(name, ({ dive }) => {
-      kept ||= !!dive && dive.island === named?.island && dive.week === named.week && dive.zone === named.zone;
-    });
+    const link = await open(name, (sent) => void (kept ||= rooms.kept(name, sent)));
     for (let waited = 0; !kept && link.shut === null && waited < SETTLE_MS; waited += 100)
       await new Promise((done) => setTimeout(done, 100));
-    return { link, full: link.shut === PASSAGE_FULL };
+    return { link, full: link.shut === rooms.full };
   };
 }
 
 /** Opens the server's room by its name, its snapshots to `snapshot` and its gear to `gear` and `heard`. */
-const opener =
+export const opener =
   (context: FootContext, snapshot: (seen: Snapshot) => void, gear: (sent: GearState) => void) =>
   async (name: string, heard: (sent: GearState) => void) =>
     RoomConnection.open(

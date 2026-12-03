@@ -1,0 +1,67 @@
+//! A hub town's forest on the wire: a player's asks of it, and their trip, kept with their character, which the
+//! room's answer of done says has moved.
+
+use crate::messages;
+use flatbuffers::{FlatBufferBuilder, WIPOffset};
+use gear::Character;
+use room::{Asked, ForestAsk};
+
+/// The player's trip into a hub town's forest, as their gear sends it; none outside one.
+pub fn trek_of<'built>(
+    builder: &mut FlatBufferBuilder<'built>,
+    character: &Character,
+) -> Option<WIPOffset<messages::GearTrek<'built>>> {
+    let trek = character.trek.as_ref()?;
+    let hub = Some(builder.create_string(&trek.hub));
+    let week = u32::try_from(trek.week).unwrap_or(u32::MAX);
+    let args = messages::GearTrekArgs { hub, week, depth: trek.depth, from: trek.from };
+    Some(messages::GearTrek::create(builder, &args))
+}
+
+/// The forest's asks' numbers: set out from the hub town's ride's end; go on by a block's way on; go back by its way
+/// in; go home by it.
+pub const FOREST_SET_OUT: u8 = 106;
+pub const FOREST_GO_ON: u8 = 107;
+pub const FOREST_GO_BACK: u8 = 108;
+pub const FOREST_GO_HOME: u8 = 109;
+
+/// An ask of the forest as a browser wrote it; none for any other kind.
+#[must_use]
+pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
+    Some(Asked::Forest(match ask.kind() {
+        FOREST_SET_OUT => ForestAsk::SetOut,
+        FOREST_GO_ON => ForestAsk::GoOn,
+        FOREST_GO_BACK => ForestAsk::GoBack,
+        FOREST_GO_HOME => ForestAsk::GoHome,
+        _ => return None,
+    }))
+}
+
+/// An ask of the forest's fields, as a browser writes them.
+#[must_use]
+pub fn ask_args(ask: ForestAsk, args: messages::AskArgs<'_>) -> messages::AskArgs<'_> {
+    let kind = match ask {
+        ForestAsk::SetOut => FOREST_SET_OUT,
+        ForestAsk::GoOn => FOREST_GO_ON,
+        ForestAsk::GoBack => FOREST_GO_BACK,
+        ForestAsk::GoHome => FOREST_GO_HOME,
+    };
+    messages::AskArgs { kind, ..args }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use flatbuffers::FlatBufferBuilder;
+
+    #[test]
+    fn every_ask_of_the_forest_crosses_as_it_was_asked() {
+        for ask in [ForestAsk::SetOut, ForestAsk::GoOn, ForestAsk::GoBack, ForestAsk::GoHome] {
+            let mut builder = FlatBufferBuilder::new();
+            let written = messages::Ask::create(&mut builder, &ask_args(ask, messages::AskArgs::default()));
+            builder.finish_minimal(written);
+            let read = flatbuffers::root::<messages::Ask>(builder.finished_data()).expect("an ask");
+            assert_eq!(asked_of(&read), Some(Asked::Forest(ask)));
+        }
+    }
+}

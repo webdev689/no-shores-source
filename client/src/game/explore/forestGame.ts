@@ -1,0 +1,309 @@
+// Explore's forest as the game plays it: E at a hub town's ride's end sets out into its first block; in a block, E at
+// its way on goes on to the next, and at its way in back to the block before, or held home to the hub town (from the
+// first block only home). The room judges every ask (crates/room `forest_room.rs`), its yes seen once the trip in the
+// gear has moved; the next room is then joined behind the veil, which shows the block's name and depth. Should the
+// way fail, the room left is joined again and takes the trip back (`onwardOrBack`).
+import { Foot } from '../foot.ts';
+import { rulesOf } from '../footRoom.ts';
+import type { FootContext, Uses } from '../footPlace.ts';
+import type { Flow } from '../flow.ts';
+import { weekOf } from '../guild/guildLaw.ts';
+import type { Alone } from '../scene.ts';
+import type { NodeInfo } from '../worldData.ts';
+import { FOREST_COPIES, FOREST_FULL, forestRoom, forestRoomName } from '../rooms.ts';
+import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
+import type { TrekState } from '../../network/forestMessages.ts';
+import type { Snapshot } from '../../network/roomConnection.ts';
+import { RoomThread } from '../../network/roomThread.ts';
+import type { IsleShown } from '../../islands/islePlan.ts';
+import { answerText } from '../../player/gear.ts';
+import { type ForestDoors, type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
+import { AWAITING, gearOf } from '../passages/passageAsks.ts';
+import {
+  type Copies,
+  grounded,
+  joinPassage,
+  joiner,
+  onwardOrBack,
+  opener,
+  solidBlocks,
+} from '../passages/passageEnter.ts';
+import { tractIsle } from './forestIsle.ts';
+import {
+  atRide,
+  blockAsk,
+  blockPlace,
+  type Going,
+  heldTo,
+  HOME_HOLD_S,
+  trekHeard,
+  trekIn,
+  veilWords,
+  wayAt,
+  wayOffer,
+} from './forestWays.ts';
+
+const NOT_LAID = 'The next block failed to load. The way stays shut.';
+const UNANSWERED = 'No answer. Try again.';
+/** How long the page waits on the room's answer to an ask of the forest before saying it did not come, seconds. */
+const ANSWER_WAIT_S = 10;
+
+/** What the forest asks of the game: much as the passages ask (`PassageHost`), and the veil a way is gone behind. */
+export interface ForestHost {
+  readonly module: Promise<WebAssembly.Module>;
+  readonly context: FootContext;
+  readonly foot: () => Foot | null;
+  setFlow(flow: Flow): void;
+  readonly land: () => { readonly nodes: readonly NodeInfo[] };
+  readonly goInto: (entering: () => Promise<Foot>) => Promise<void>;
+  readonly isles: { readonly warm: (isle: IsleShown) => Promise<void> };
+  readonly tell: (words: string) => void;
+  readonly now: () => number;
+  readonly behindVeil: (words: string, work: () => Promise<void>) => void;
+}
+
+/** A block stood in: its hub town, its week and depth, the room joined, its tract laid and its ground, how the islands'
+ *  layer shows it, the name of the block before it (none from the first), and whether the player came back into it
+ *  from the next. */
+interface InBlock {
+  readonly hub: NodeInfo;
+  readonly week: number;
+  readonly depth: number;
+  readonly room: string;
+  readonly tract: ForestTract;
+  readonly heights: Float64Array;
+  readonly isle: IsleShown;
+  readonly back: string | null;
+  readonly cameBack: boolean;
+}
+
+/** A block's rooms, joined copy by copy: the kept character's trip is in this very block. */
+const BLOCKS: Copies = {
+  most: FOREST_COPIES,
+  full: FOREST_FULL,
+  kept: (name, { trek }) => trekIn(forestRoom(name), trek),
+};
+
+/** Stands the player in `block`, joining its room: the server's by its name, copy by copy, or playing alone the same
+ *  room in the rooms' worker opened from its ask at `minute`; predicted on the tract's own ground, as its room stands
+ *  bodies on it. */
+async function enterBlock(context: FootContext, block: InBlock, minute: number): Promise<Foot> {
+  const ask = blockAsk(block.hub.id, block.week, block.depth, minute);
+  const { node, facing } = blockPlace(block.tract, block.room, block.hub, block.cameBack);
+  const gear: { gear: GearState | null } = { gear: null };
+  let hear: (snapshot: Snapshot) => void = () => undefined;
+  const heard = (snapshot: Snapshot) => hear(snapshot);
+  const told = (sent: GearState) => void (gear.gear = sent);
+  const link = context.rooms
+    ? await joinPassage(block.room, joiner(opener(context, heard, told), BLOCKS), BLOCKS)
+    : await RoomThread.openForest(await context.roomModule, ask, heard, told);
+  const open = (received: (snapshot: Snapshot) => void) => ((hear = received), link);
+  // Its ground stands under its modules everywhere, so their blocks reach down past it, as a hollow's do.
+  const boxes = solidBlocks(block.tract.blocks, -100);
+  return grounded(
+    link,
+    () => Foot.onDeck(context, node, Array.from(block.heights), open, { boxes, facing, gear }),
+    async () => (await rulesOf(context)).combat.setForest(ask),
+  );
+}
+
+export class ForestGame {
+  private readonly host: ForestHost;
+  private doors: ForestDoors | null = null;
+  private block: InBlock | null = null;
+  /** The names of the blocks laid, by hub town, week and depth, so a way back is named without laying it again. */
+  private readonly names = new Map<string, string>();
+  /** An ask awaiting the room's answer: the foot it was asked on, the room's count of answers and the trip as it went,
+   *  when, and what its yes does. */
+  private asked: {
+    readonly foot: Foot;
+    readonly answered: number;
+    readonly trek: TrekState | null;
+    readonly since: number;
+    readonly yes: (trek: TrekState) => void;
+  } | null = null;
+  /** E pressed at a way in with a block behind it: the foot, the block, when, and how its ask is sent. */
+  private pressed: {
+    readonly foot: Foot;
+    readonly block: InBlock;
+    readonly at: number;
+    readonly ask: (asked: GearAsk) => void;
+  } | null = null;
+
+  constructor(host: ForestHost) {
+    this.host = host;
+    // The doors are the room module's own; with none (a build without the forest) nothing of it is offered.
+    void host.module.then((module) => {
+      try {
+        this.doors = startForestDoors(module);
+      } catch {
+        this.doors = null;
+      }
+    });
+  }
+
+  /** The block stood in, while the foot is in its room. */
+  private inBlock(): InBlock | null {
+    return this.block && this.host.foot()?.node.id === this.block.room ? this.block : null;
+  }
+
+  /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
+  readonly uses = (): Uses | null => {
+    const foot = this.host.foot();
+    if (!foot || !this.doors) return null;
+    const block = this.inBlock();
+    if (block) return (x, y, ask) => this.wayUse(foot, block, [x, y], ask);
+    const ride = foot.node.forest;
+    if (!ride || foot.dungeon) return null;
+    const end = [ride[0], ride[1]] as const;
+    return (x, y, ask) =>
+      atRide(ride, x, y) ? { words: 'Into the forest', run: () => this.setOut(foot, ask), at: end } : null;
+  };
+
+  private wayUse(foot: Foot, block: InBlock, [x, y]: readonly [number, number], ask: (asked: GearAsk) => void) {
+    const way = wayAt(block.tract.sites, x, y);
+    if (!way) return null;
+    const door = (way === 'on' ? block.tract.sites.wayOn : block.tract.sites.wayIn).at;
+    const stands = { at: [door[0], door[1]] as const };
+    const turned = weekOf(this.host.now()) > block.week;
+    const { words, under, press, hold } = wayOffer(way, block.depth, block.back, block.hub.name, turned);
+    if (!press) return { words, run: () => undefined, idle: true, ...stands };
+    if (!hold) return { words, run: () => this.take(foot, block, press, ask), ...stands };
+    const run = () => void (this.pressed = { foot, block, at: this.host.now(), ask });
+    const since = this.pressed?.foot === foot ? this.pressed.at : null;
+    const held = since === null ? {} : { held: Math.min(1, (this.host.now() - since) / 1000 / HOME_HOLD_S) };
+    return { words, under: under ?? null, run, ...stands, ...held };
+  }
+
+  /** Each frame on foot, before the foot's own: E pressed at a way in goes back once let go of, home once held long,
+   *  or nowhere once walked away from it; and the room's answer to an ask awaited. */
+  frame(useHeld: boolean): void {
+    const foot = this.host.foot();
+    const pressed = this.pressed;
+    if (pressed) {
+      const { x, y } = this.host.context.walker.player.body;
+      const there = pressed.foot === foot && wayAt(pressed.block.tract.sites, x, y) === 'in';
+      const going = there ? heldTo((this.host.now() - pressed.at) / 1000, useHeld) : null;
+      if (!there || going) this.pressed = null;
+      if (going) this.take(pressed.foot, pressed.block, going, pressed.ask);
+    }
+    this.heard(foot);
+  }
+
+  private heard(foot: Foot | null): void {
+    if (this.asked && this.asked.foot !== foot) this.asked = null;
+    const [asked, gear] = [this.asked, gearOf(foot)];
+    if (!asked || !gear) return;
+    const heard = trekHeard(asked, gear, this.host.now() / 1000 - asked.since > ANSWER_WAIT_S);
+    if (!heard) return;
+    this.asked = null;
+    const trek = gear.trek;
+    // After this frame, so the foot's own frame runs on the place it was asked in before the way leaves it.
+    if (heard === 'yes') return void (trek && setTimeout(() => asked.yes(trek)));
+    this.host.tell(heard === 'unanswered' ? UNANSWERED : answerText(heard.refused));
+  }
+
+  /** Sends the ask `kind`, its yes (the trip moved) doing `yes`; while another awaits its answer, the player is told
+   *  so and nothing is sent. */
+  private ask(foot: Foot, kind: GearAsk['kind'], yes: (trek: TrekState) => void, send: (asked: GearAsk) => void): void {
+    const gear = gearOf(foot);
+    if (this.asked) return this.host.tell(AWAITING);
+    if (!gear) return;
+    this.asked = { foot, answered: gear.answered, trek: gear.trek ?? null, since: this.host.now() / 1000, yes };
+    send({ kind });
+  }
+
+  private setOut(foot: Foot, send: (asked: GearAsk) => void): void {
+    const hub = this.host.land().nodes.find((node) => node.id === foot.node.id) ?? foot.node;
+    // A way is asked of the room only once the block it goes to is laid, so a yes never leaves the player behind.
+    if (!this.laid(hub.id, weekOf(this.host.now()), 1)) return;
+    this.ask(foot, ASKS.setOut, (trek) => this.into(trek, hub, null), send);
+  }
+
+  /** Takes the block's way `going`, once the block it goes to is laid and the room says yes. */
+  private take(foot: Foot, block: InBlock, going: Going, send: (asked: GearAsk) => void): void {
+    if (going === 'home') return this.ask(foot, ASKS.forestHome, () => this.home(block), send);
+    if (!this.laid(block.hub.id, block.week, going === 'on' ? block.depth + 1 : block.depth - 1)) return;
+    const kind = going === 'on' ? ASKS.forestOn : ASKS.forestBack;
+    this.ask(foot, kind, (trek) => this.into(trek, block.hub, block), send);
+  }
+
+  /** The block's tract at `depth` of `hub`'s forest of `week` laid, its name kept; else the player told so. */
+  private laid(hub: string, week: number, depth: number): ForestTract | null {
+    let tract: ForestTract | null = null;
+    try {
+      tract = this.doors?.tract(hub, week, depth) ?? null;
+    } catch (error) {
+      console.warn(`block ${depth} of ${hub}'s forest in week ${week} does not lay:`, error);
+    }
+    if (tract) this.names.set(`${hub} ${week} ${depth}`, tract.stop.name);
+    else this.host.tell(NOT_LAID);
+    return tract;
+  }
+
+  /** Into the block the trip is in now, from the hub town (`left` none) or the block left. */
+  private into(trek: TrekState, hub: NodeInfo, left: InBlock | null): void {
+    const named = (depth: number) => this.names.get(`${trek.hub} ${trek.week} ${depth}`) ?? null;
+    const back = trek.depth > 1 ? (named(trek.depth - 1) ?? this.laid(trek.hub, trek.week, trek.depth - 1)) : null;
+    const tract = this.laid(trek.hub, trek.week, trek.depth);
+    const heights = tract && this.doors?.heights(trek.hub, trek.week, trek.depth);
+    if (!tract || !heights) return;
+    const block: InBlock = {
+      ...{ hub, week: trek.week, depth: trek.depth, room: forestRoomName(trek.hub, trek.week, trek.depth) },
+      ...{ tract, heights, isle: tractIsle(tract, heights), cameBack: trek.from > trek.depth },
+      back: typeof back === 'string' ? back : (back?.stop.name ?? null),
+    };
+    const words = veilWords(tract.stop.name, trek.depth);
+    this.pass(words, block.room, () => this.standIn(block), left ? () => this.standIn(left) : () => this.toHub(hub));
+  }
+
+  private home(left: InBlock): void {
+    const hub = left.hub;
+    this.pass(
+      `Returning to ${hub.name}`,
+      hub.id,
+      () => this.toHub(hub),
+      () => this.standIn(left),
+    );
+  }
+
+  /** Goes to the room `room` behind the veil, showing `words`, by `onward`; should that fail, back by `back`, the
+   *  player told why. */
+  private pass(words: string, room: string, onward: () => Promise<void>, back: () => Promise<void>): void {
+    this.pressed = null;
+    this.host.setFlow({ mode: 'loading', words, then: { mode: 'foot', node: room } });
+    this.host.behindVeil(words, async () => {
+      const why = await onwardOrBack(onward, back);
+      if (why !== null) this.host.tell(why);
+    });
+  }
+
+  private async standIn(block: InBlock): Promise<void> {
+    const warmed = this.host.isles.warm(block.isle);
+    const minute = Math.floor(this.host.now() / 60_000);
+    await this.host.goInto(() => enterBlock(this.host.context, block, minute));
+    this.block = block;
+    await warmed;
+  }
+
+  /** Into the hub town, at its ride's end facing the town, as its room stands one come home. */
+  private async toHub(hub: NodeInfo): Promise<void> {
+    const town = hub.spawns[0] ?? hub.centre;
+    const ride = hub.forest ?? town;
+    const facing = Math.atan2(town[0] - ride[0], -(town[1] - ride[1]));
+    await this.host.goInto(() => Foot.enter(this.host.context, { ...hub, spawns: [ride] }, facing));
+    this.block = null;
+  }
+
+  /** The block's tract the islands' layer draws while the player stands in it, alone; none out of one. */
+  isles(): readonly IsleShown[] {
+    const block = this.inBlock();
+    return block ? [block.isle] : [];
+  }
+
+  /** The air the block stood in is drawn in: its forest's climate's, where its hub town's region lies. */
+  air(): Alone | null {
+    const block = this.inBlock();
+    return block && { climate: block.tract.climate, at: block.tract.regionAt };
+  }
+}

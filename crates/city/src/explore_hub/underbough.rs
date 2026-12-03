@@ -46,6 +46,8 @@ pub(crate) const FLOORS: [[f64; 5]; 14] = [
 pub(crate) const RIDE: [f64; 5] = [GATE_X, GATE_Y, 2450.0, GATE_Y, 7.0];
 pub(crate) const RIDE_SECTION_M: [f64; 2] = [2150.0, 40.0];
 pub(crate) const RIDE_NARROW_M: [f64; 2] = [400.0, 10.0];
+/// How far short of the section's end along the ride its end into the forest stands, metres.
+const RIDE_END_SHORT_M: f64 = 8.0;
 /// How far past the Pathway Gate's line the dell's banks stand before they fall away to the forest, metres, and the
 /// wing (`[x1, y1, x2, y2, half]`) carrying them on round the Breach's hollow, which reaches past that line.
 const BANKS_PAST_GATE_M: f64 = 10.0;
@@ -232,7 +234,8 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
     .map(|[x, y]| [x + origin[0], y + origin[1]]);
     let section = spliced(&claim, &past);
     let wooded = with_arm(ring, origin[1] + GATE_Y, half, origin[0] + RIDE[2]);
-    ExploreHub { social, floors, rides, claim, wings, section, wooded, ways, verges }
+    let forest = [origin[0] + reach - RIDE_END_SHORT_M, origin[1] + GATE_Y];
+    ExploreHub { social, floors, rides, claim, wings, section, wooded, ways, verges, forest }
 }
 
 /// Every house of the town: West Lane's and the other lanes', those round the square, the Hall, the Bough, the Post

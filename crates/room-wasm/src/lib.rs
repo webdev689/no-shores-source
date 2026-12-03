@@ -33,6 +33,7 @@ mod fighter_door;
 mod finds_door;
 mod fleet_door;
 mod forest_door;
+mod forest_room_door;
 mod gear_door;
 mod guild_door;
 mod isle_door;
@@ -51,6 +52,7 @@ mod waters_door;
 
 pub use dungeon_door::open_dungeon;
 pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights, set_ring};
+pub use forest_room_door::open_forest;
 pub use gear_door::{character, furnish, gear, restore_character, set_difficulty, set_minute, shut};
 use node_door::NodeFile;
 pub use node_door::open_node;
@@ -137,7 +139,8 @@ fn open_course(bytes: &[u8], room_on: fn(Vec<Block>, (f64, f64)) -> Room) -> boo
     true
 }
 
-/// Why the open room takes no player: a locked node's says so, a passage zone's once its week turned; else None.
+/// Why the open room takes no player: a locked node's says so, a passage zone's or a forest's block's once its week
+/// turned; else None.
 pub fn refusal() -> Option<String> {
     with_open(|opened| match opened {
         Opened::Land { room, refusal, .. } => passage_room_door::refusal_of(room, refusal.as_deref()),
@@ -428,7 +431,7 @@ pub extern "C" fn room_epoch(unix_ms: f64) {
 #[unsafe(no_mangle)]
 pub extern "C" fn room_join() -> PlayerId {
     with_open(|opened| match opened {
-        Opened::Land { room, refusal: None, .. } if !room.shifted() => room.join(),
+        Opened::Land { room, refusal: None, .. } if !room.shifted() && !room.forest_turned() => room.join(),
         Opened::Land { .. } => None,
         Opened::Sea(sea) => Some(sea.join()),
         Opened::Fleet(fleet) => fleet.join(),

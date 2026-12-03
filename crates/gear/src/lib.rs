@@ -70,6 +70,7 @@ pub mod shown;
 pub mod skills;
 pub mod source;
 pub mod story;
+pub mod trek;
 pub mod triumphs;
 mod vault;
 pub mod vendor;

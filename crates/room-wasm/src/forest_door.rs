@@ -17,7 +17,7 @@ thread_local! {
 
 /// The tract a hub's week's trip stands at `depth`, laid once for every ask of it in turn; none for a hub with no
 /// forest.
-fn with_tract<T>(hub: &str, week: u64, depth: u32, use_tract: impl FnOnce(&Stop, &Tract) -> T) -> Option<T> {
+pub(crate) fn with_tract<T>(hub: &str, week: u64, depth: u32, use_tract: impl FnOnce(&Stop, &Tract) -> T) -> Option<T> {
     let key = (hub.to_owned(), week, depth);
     let laid = TRACT.with(|laid| laid.borrow().as_ref().is_some_and(|(kept, _, _)| *kept == key));
     if !laid {

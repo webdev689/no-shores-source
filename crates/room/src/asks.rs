@@ -96,6 +96,8 @@ pub enum Asked {
     Outpost(crate::OutpostAsk),
     /// An ask of the passages (`passage_asks.rs`).
     Passage(crate::PassageAsk),
+    /// An ask of a hub town's forest (`forest_room.rs`).
+    Forest(crate::ForestAsk),
     /// In a Breach, takes the Lodestone up and sets it down (`breach/lodestone.rs`); and at a Breach's gate, asks
     /// whether it is open to the player's company (`breach/gate.rs`).
     TakeLodestone,
@@ -467,6 +469,7 @@ impl Room {
             Asked::ClaimGuild { slot } => self.claim_guild(player, slot),
             Asked::Outpost(ask) => self.ask_outpost(player, ask),
             Asked::Passage(ask) => self.ask_passage(player, ask),
+            Asked::Forest(ask) => self.ask_forest(player, ask),
             Asked::TakeLodestone => {
                 if self.take_lodestone(player) {
                     0

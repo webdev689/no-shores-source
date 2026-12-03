@@ -74,10 +74,14 @@ pub fn open_passage(text: &[u8]) -> bool {
     true
 }
 
-/// Why a room on land takes no player: its own refusal, or a passage zone's once the week on its clock is past its
-/// web's, judged as each join comes.
+/// Why a room on land takes no player: its own refusal, or a passage zone's or a forest's block's once the week on its
+/// clock is past its own, judged as each join comes.
 pub(crate) fn refusal_of(room: &Room, refusal: Option<&str>) -> Option<String> {
-    refusal.map(str::to_owned).or_else(|| room.shifted().then(|| SHIFTED.to_owned()))
+    let turned = || match (room.shifted(), room.forest_turned()) {
+        (true, _) => Some(SHIFTED.to_owned()),
+        (false, turned) => turned.then(|| crate::forest_room_door::TURNED.to_owned()),
+    };
+    refusal.map(str::to_owned).or_else(turned)
 }
 
 /// Opens a passage zone's room from its ask's JSON written at `address`, `length` bytes long; 1 if it opened, 0 if

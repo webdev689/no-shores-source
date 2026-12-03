@@ -196,6 +196,21 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
+  /** Opens a block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week of its
+   *  forest, the depth and the minute) from the compiled `room-wasm` module, its player joined at its arrival; the
+   *  player's own gear goes to `gear`. */
+  static openForest(
+    module: WebAssembly.Module,
+    ask: string,
+    snapshot: (snapshot: Snapshot) => void,
+    gear: (gear: GearMessage) => void = () => undefined,
+  ): LocalRoom {
+    const door = startRoomDoor(module);
+    if (!door.openForest(ask)) throw new Error('the forest is not one a room can stand in');
+    door.epoch(Date.now());
+    return new LocalRoom(door, snapshot, gear);
+  }
+
   /** Opens a Breach's run from its ask (`open_breach`'s JSON: its gate's zone, its tier and the Unix minute it
    *  opens) from the compiled `room-wasm` module, its player joined at its arrival; a development page's alone. */
   static openBreach(

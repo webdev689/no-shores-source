@@ -1,19 +1,21 @@
 /**
- * Where a kept character may arrive, judged by the room that held it before (the accounts' word, `characters.ts`),
- * never by its page. Overlook's social space, where every session begins, takes anyone. Any other node's room takes a
- * character that rejoins it, lands from the sea with its ship lying off the node's island and region, comes through a
- * gate from a node whose gate leads there, or comes out of the node's own dungeon; a dungeon's room or a run takes one
- * from its node's room, and a guild dungeon's run from its guild's outpost alone. A join to one of the company playing
- * in the room is the keeper's to judge (`keeping.ts`). A passage zone's room takes a character on the dive its kept
- * body holds, by the ways the dive allows (`intoPassage`), and an island's patrol zone one that lit a lamp in the zone
- * it comes from. A region's dungeon's run takes one from the sea with its ship lying off that region of its island.
+ * Where a kept character may arrive, judged by the room that held it before (`characters.ts`), never by its page.
+ * Overlook's social space takes anyone. Any other node's room takes a character that rejoins it, lands from the sea
+ * with its ship off the node's island and region, comes through a gate from a node whose gate leads there, or comes
+ * out of the node's own dungeon; a dungeon's room or a run takes one from its node's room, and a guild dungeon's run
+ * from its guild's outpost alone. A join to the company in the room is the keeper's to judge (`keeping.ts`). A
+ * passage zone's room takes a character on the dive its kept body holds (`intoPassage`), an island's patrol zone one
+ * that lit a lamp in the zone it comes from, a forest's block one on its trip and its hub town one come home from it
+ * (`forestArrival.ts`), and a region's dungeon's run one from the sea with its ship lying off that region's coast.
  */
 
 import islands from '../content/world/islands.json' with { type: 'json' };
 import regionsTable from '../content/world/regions.json' with { type: 'json' };
 import { nearestRegion, regionHolds } from '../client/src/overworld/regions.ts';
 import { mouthOf } from '../client/src/game/missions.ts';
+import { homeFromForest, intoForest } from './forestArrival.ts';
 import {
+  forestRoom,
   isleRoom,
   nodeRoom,
   passageRoom,
@@ -151,6 +153,7 @@ export function arrives(
   stood: string | null = null,
 ): boolean | string {
   if (passageRoom(room)) return passages !== null && intoPassage(room, from, passages);
+  if (forestRoom(room)) return passages !== null && intoForest(room, from, passages.body, passages.week);
   const region = room === from ? null : regionDungeonRoom(room);
   if (region) return offRegion(region, from, ship, reach);
   if (!room.startsWith('node-') || room === from || room === FIRST_ROOM) return true;
@@ -160,6 +163,7 @@ export function arrives(
   if (!to) return false;
   const left = passageRoom(from);
   if (left) return passages !== null && !inside(to) && to.guild === null && litHome(left, to, passages);
+  if (forestRoom(from)) return passages !== null && homeFromForest(room, from, passages.body);
   // A run started at sea (from the Playlist, beside any port, or an Elite Dungeon's at Normal) is entered from the
   // sea alone; one at Normal, from its island's tile, with the ship off that island's coast. The week's run, launched
   // from the Playlist, only with the ship docked at a port, by any way.
