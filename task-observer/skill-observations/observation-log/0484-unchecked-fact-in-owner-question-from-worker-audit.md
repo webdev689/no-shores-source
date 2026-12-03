@@ -1,5 +1,5 @@
 ---
-id: 482
+id: 484
 title: "Second time after 0281's fix: an owner question carried a fact taken from a worker's audit unchecked (the prologue 'plays only one set'); it was wrong"
 status: open
 type: internal
