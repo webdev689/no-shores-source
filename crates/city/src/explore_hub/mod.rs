@@ -14,12 +14,16 @@ use land::ground::Ground;
 use town::grown::Way;
 
 /// A town's hand-laid plan in the world: its social space; its dell's floor as capsules `[x1, y1, x2, y2, half]`
-/// (world metres) for the layout's sculpt to leave at the land's level; its earth paths and yards, laid as a village's
-/// lanes are; and the trodden earth fraying from its flagstones into the grass, painted on the ground only.
+/// (world metres) for the layout's sculpt to leave at the land's level, padded at the town's; its rides, floors out
+/// through the woods left at the land's own height, unpadded; its section, the drawn ring with an arm along each ride;
+/// its earth paths and yards, laid as a village's lanes are; and the trodden earth fraying from its flagstones into the
+/// grass, painted on the ground only.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExploreHub {
     pub social: Social,
     pub floors: Vec<[f64; 5]>,
+    pub rides: Vec<[f64; 5]>,
+    pub section: Vec<[f64; 2]>,
     pub ways: Vec<Way>,
     pub verges: Vec<Way>,
 }
@@ -40,6 +44,29 @@ fn ring_bounds(ring: &[[f64; 2]]) -> [f64; 4] {
     })
 }
 
+/// A section: `ring` (drawn clockwise, its east side running south) with an arm spliced into its east side, `half`
+/// either side of the line `y` (world metres south) and reaching east to `east`.
+fn with_arm(ring: &[[f64; 2]], y: f64, half: f64, east: f64) -> Vec<[f64; 2]> {
+    let [west, _, far, _] = ring_bounds(ring);
+    let (north, south, middle) = (y - half, y + half, (west + far) / 2.0);
+    let crossing = |a: [f64; 2], b: [f64; 2], at: f64| [a[0] + (b[0] - a[0]) * (at - a[1]) / (b[1] - a[1]), at];
+    let mut section = Vec::new();
+    for (number, &a) in ring.iter().enumerate() {
+        let b = ring[(number + 1) % ring.len()];
+        let east_side = a[0] > middle && b[0] > middle;
+        if !(east_side && a[1] > north && a[1] < south) {
+            section.push(a);
+        }
+        if east_side && a[1] <= north && b[1] > north {
+            section.extend([crossing(a, b, north), [east, north], [east, south]]);
+        }
+        if east_side && a[1] < south && b[1] >= south {
+            section.push(crossing(a, b, south));
+        }
+    }
+    section
+}
+
 /// A point `out` metres from the origin along a bearing (degrees from east toward south, as the town's frame runs).
 fn polar(out: f64, bearing: f64) -> [f64; 2] {
     let radians = bearing.to_radians();
@@ -54,7 +81,12 @@ fn bearing_of(direction: [f64; 2]) -> f64 {
 /// Everything laid in a town's own frame moved by `by` onto the world: its solids and their grains, its keepers, its
 /// townsfolk's ways and posts, its plants, its places, its floors, and its laid and trodden ground. Its ring and spawns
 /// are the drawn ones, already there.
-fn moved(social: &mut Social, floors: &mut [[f64; 5]], (ways, verges): (&mut [Way], &mut [Way]), by: [f64; 2]) {
+fn moved(
+    social: &mut Social,
+    (floors, rides): (&mut [[f64; 5]], &mut [[f64; 5]]),
+    (ways, verges): (&mut [Way], &mut [Way]),
+    by: [f64; 2],
+) {
     let shift = |at: &mut [f64; 2]| {
         at[0] += by[0];
         at[1] += by[1];
@@ -79,7 +111,7 @@ fn moved(social: &mut Social, floors: &mut [[f64; 5]], (ways, verges): (&mut [Wa
         point[0] += by[0];
         point[1] += by[1];
     }
-    for floor in floors {
+    for floor in floors.iter_mut().chain(rides.iter_mut()) {
         floor[0] += by[0];
         floor[1] += by[1];
         floor[2] += by[0];

@@ -349,6 +349,28 @@ test("a town's sheet is its own land, never its city's plan", () => {
   );
 });
 
+test("an explore hub's sheet is framed on its town, though its section runs on along a ride", () => {
+  const ring = [
+    [1000, 2000],
+    [1200, 2000],
+    [1200, 2040],
+    [3000, 2040],
+    [3000, 2060],
+    [1200, 2060],
+    [1200, 2100],
+    [1000, 2100],
+  ] as const;
+  const town: NodeInfo = {
+    ...SOCIAL,
+    id: 'underbough',
+    name: 'Underbough',
+    ring,
+    plazaBounds: [1000, 2000, 1200, 2100],
+  };
+  const sheet = landSheetOf(town, landmass(), flat);
+  assert.deepEqual([sheet.origin, sheet.width, sheet.height], [[960, 1960], 280, 180]);
+});
+
 test("an explore hub's sheet is its layout's: its town standing, its keepers, its places and its woods", () => {
   const layout = {
     id: 'underbough',

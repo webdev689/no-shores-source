@@ -1,6 +1,6 @@
 //! Underbough as continent 1's ground lays it, on the node drawn there: its three keepers, its townsfolk's ways walked
-//! with the movement rules over its own boxes, every built thing clear of its ways and on its floors, the shut Pathway
-//! Gate, the Breach's gate in its hollow, the oak's roots, its named places and its talkers.
+//! with the movement rules over its own boxes, every built thing clear of its ways and on its floors, the open Pathway
+//! Gate and its ride, the Breach's gate in its hollow, the oak's roots, its named places and its talkers.
 
 use super::underbough::{BREACH_AT, FLOORS, SQUARE_M, VERGE_M};
 use super::{ExploreHub, lay};
@@ -127,44 +127,86 @@ fn every_built_thing_stands_on_the_dells_floor() {
     assert!((level - planned().0.height_at(oak()[0], oak()[1])).abs() < 1e-9, "its level is the ground's at the oak");
 }
 
-#[test]
-fn the_pathway_gate_stands_shut_across_its_lane() {
-    let social = &town().social;
-    let gate = oak()[0] + super::gate::GATE_X;
-    assert!(social.ways.points.iter().all(|point| point.at[0] < gate - 2.0), "no way leads past the gate");
+/// Where a body walking east from `from` for `seconds` ends, on the town's boxes over the land, and whether it took
+/// hold of a wall on the way: a walker pressed into one takes hold of it, and its walk ends there.
+fn walked_east(from: [f64; 2], seconds: f64) -> (Body, bool) {
     let list: Vec<Block> = boxes()
         .iter()
         .map(|&[min_x, min_y, max_x, max_y, top, bottom]| Block { min_x, min_y, max_x, max_y, top, bottom })
         .collect();
     let blocks = Blocks::new(list);
     let terrain = Ground(&planned().0);
-    let lane = oak()[1] + super::gate::GATE_Y;
-    // Walked east from the lane before the gate, down its middle, through either leaf and along the palisade.
-    for across in [-12.0, -1.2, 0.0, 1.2, 12.0] {
-        let from = [gate - 12.0, lane + across];
-        let mut body = Body { z: terrain.0.height_at(from[0], from[1]), ..standing(from[0], from[1]) };
-        for _ in 0..(30.0 / TICK_SECONDS) as u32 {
-            let controls = Controls {
-                forward: 1.0,
-                sideways: 0.0,
-                yaw: std::f64::consts::FRAC_PI_2,
-                run: false,
-                jump: false,
-                crouch: false,
-                mounted: false,
-                boost: false,
-            };
-            let next = step_body(&body, &controls, &blocks, &terrain, TICK_SECONDS);
-            // Pressed into the gate or the palisade, a walker takes hold of it as of any wall: its walk ends there.
-            if next.mode != Mode::Ground {
-                break;
-            }
-            body = next;
-            assert!(body.x < gate, "a body walking {across} m off the lane's middle gets past the gate");
+    let controls = Controls {
+        forward: 1.0,
+        sideways: 0.0,
+        yaw: std::f64::consts::FRAC_PI_2,
+        run: false,
+        jump: false,
+        crouch: false,
+        mounted: false,
+        boost: false,
+    };
+    let mut body = Body { z: terrain.0.height_at(from[0], from[1]), ..standing(from[0], from[1]) };
+    for _ in 0..(seconds / TICK_SECONDS) as u32 {
+        let next = step_body(&body, &controls, &blocks, &terrain, TICK_SECONDS);
+        if next.mode != Mode::Ground {
+            return (body, true);
         }
-        assert!(body.x > gate - 3.0, "a body walking {across} m off the lane's middle is stopped at the gate");
-        assert!(body.x < gate, "a body {across} m off the lane's middle is stopped by the gate, at {:.2}", body.x);
+        body = next;
     }
+    (body, false)
+}
+
+#[test]
+fn the_pathway_gate_stands_open_and_a_body_walks_through_its_arch_and_on_down_the_ride() {
+    let social = &town().social;
+    let gate = oak()[0] + super::gate::GATE_X;
+    let lane = oak()[1] + super::gate::GATE_Y;
+    assert!(social.ways.points.iter().all(|point| point.at[0] < gate - 2.0), "no townsfolk walks out of the gate");
+    // Through the arch: down the lane's middle and either side of it, between the open doors.
+    for across in [-2.0, 0.0, 2.0] {
+        let (body, held) = walked_east([gate - 12.0, lane + across], 30.0);
+        assert!(!held, "a body walking {across} m off the lane's middle is stopped at {:.1}", body.x - gate);
+        assert!(body.x > gate + 20.0, "a body walking {across} m off the lane's middle gets through the gate");
+    }
+    // Into a tower or the wall either side, a body is stopped at its face, as at any wall.
+    let [south_end, north_end] = super::gate::WALL_ENDS_M;
+    for across in [-25.0, -15.0, -7.0, 7.0, 15.0, 25.0] {
+        assert!(across > south_end && across < north_end, "the wall runs {across} m off the lane");
+        let (body, held) = walked_east([gate - 12.0, lane + across], 30.0);
+        assert!(held && body.x < gate, "a body walking {across} m off the lane's middle gets past the wall");
+    }
+}
+
+#[test]
+fn its_section_holds_the_drawn_ring_and_the_ride_out_to_its_end_and_no_further() {
+    let town = town();
+    let section = &town.section;
+    let [reach, half] = super::underbough::RIDE_SECTION_M;
+    let [oak_x, oak_y] = oak();
+    let lane = oak_y + super::gate::GATE_Y;
+    let inside = |at: [f64; 2]| crate::life::check::inside(section, at);
+    assert!(inside(oak()), "the oak is in the section");
+    let breach = [oak_x + BREACH_AT[0], oak_y + BREACH_AT[1]];
+    assert!(inside(breach), "the Breach's gate is in the section");
+    for point in &town.social.ways.points {
+        assert!(inside(point.at), "the way point {} is in the section", point.name);
+    }
+    for along in [super::gate::GATE_X + 5.0, 400.0, 1000.0, reach - 10.0] {
+        for across in [-(half - 2.0), 0.0, half - 2.0] {
+            assert!(inside([oak_x + along, lane + across]), "{along} m east, {across} m off the ride is in it");
+        }
+    }
+    // Past the drawn ring's east edge, only the ride's arm is in it.
+    let east = crate::hub::tests::ring_bounds(&town.social.ring)[2];
+    for along in [east - oak_x + 20.0, 1000.0, reach - 10.0] {
+        for across in [-(half + 5.0), half + 5.0] {
+            assert!(!inside([oak_x + along, lane + across]), "{along} m east, {across} m off the ride is out of it");
+        }
+    }
+    assert!(!inside([oak_x + reach + 10.0, lane]), "past the ride's end is out of the section");
+    let ride = town.rides.iter().find(|ride| ride[1] == ride[3]).expect("the ride is a floor of its own");
+    assert!(ride[2] > oak_x + reach + 200.0, "the ride's floor runs on past the section's end, so its end never shows");
 }
 
 #[test]

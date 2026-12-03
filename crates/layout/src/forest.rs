@@ -29,7 +29,7 @@ const LEVEL_M: f64 = 0.75;
 const STEEPEST: f64 = 0.5;
 /// How far a tree's crown reaches from its foot, metres (a large oak's), kept clear of what the town stands.
 const CROWN_M: f64 = 5.0;
-/// How far apart the great trees stand along a lane, the least floor a lane has to be one (not the gate's palisade
+/// How far apart the great trees stand along a lane, the least floor a lane has to be one (not the gate's wall
 /// line), and how much each is grown over its kind.
 const GREAT_EVERY_M: f64 = 24.0;
 const LANE_HALF_M: f64 = 5.0;

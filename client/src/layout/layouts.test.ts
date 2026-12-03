@@ -272,4 +272,16 @@ test("an explore hub's node takes its town's keepers, its townsfolk's ways and p
   );
   const [bare] = laidNodes([drawn], [{ ...laid, hub: undefined }]);
   assert.equal(bare?.stations, undefined, 'a layout with no town gives its node no keepers');
+  const ring = [
+    [-95, -95],
+    [95, -95],
+    [95, -10],
+    [2000, -10],
+    [2000, 10],
+    [95, 10],
+    [95, 95],
+    [-95, 95],
+  ] as const;
+  const [ridden] = laidNodes([drawn], [{ ...laid, ring }]);
+  assert.deepEqual(ridden?.centre, [0, 0], "its middle is its town's, though its section runs on along a ride");
 });

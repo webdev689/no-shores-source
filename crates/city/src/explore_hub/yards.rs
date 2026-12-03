@@ -1,7 +1,7 @@
 //! What stands about the town's lanes and yards: the stable and its yard, the hitching rails and trough on the arrival
 //! green, the smiths' workshop off West Lane, the Hall's porch, the Bough's tables and barrels and its sign, the Post
 //! House's crates, sacks and cart, the Well Green's well, washing line and flowers, lamp posts down every lane, carts
-//! and crates at the lanes' edges, and the shut Pathway Gate.
+//! and crates at the lanes' edges, and the Pathway Gate's gatehouse.
 
 use super::houses::{House, Plot};
 use super::underbough::{WELL_AT, named_house};
