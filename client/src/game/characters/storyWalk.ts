@@ -18,8 +18,11 @@ interface Walk {
 }
 let walk: Walk | null = null;
 
-/** The places on the story's way: Overlook's social space and each mission's patrol zone (`STORY_PLACES`). */
-const PLACES = new Set(['overlook-social', ...MISSIONS.map((mission) => mission.node)]);
+/** The places on the story's way: Overlook's social space and each story mission's patrol zone (`STORY_PLACES`). */
+const PLACES = new Set([
+  'overlook-social',
+  ...MISSIONS.filter((mission) => !('house' in mission)).map((mission) => mission.node),
+]);
 
 /** The walk under way, or null. */
 export const walking = (): Readonly<Walk> | null => walk;

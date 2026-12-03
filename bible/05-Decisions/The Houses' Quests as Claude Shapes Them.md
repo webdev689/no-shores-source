@@ -17,9 +17,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 
 | Step | What the player does | What it gives |
 |---|---|---|
-| 1 | Take from the Tithe in the forest what the house lost (found on the Tithe's foes past the pathway) | |
-| 2 | Finish a dungeon from the region panel | **The Art**, with its Anima |
-| 3 | Show the Art off against a horde, past the pathway | |
+| 1 | Find in the forest, past the pathway, what the Tithe took from the house | |
+| 2 | Finish a dungeon | **The Art**, with its Anima |
+| 3 | Show the Art off against a horde | |
 | 4 | Back to the faction leader in Overlook, who sends the player on the first mission | |
 | 5 | **The first mission**, under the forest: through its fights to its boss | **The first Tenet** |
 | 6 | Back to the faction leader | |
@@ -27,8 +27,8 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 | 8 | Finish a dungeon | |
 | 9 | **The second mission**, out in the forest: through its fights to its boss | **The second Tenet** |
 | 10 | Back to the faction leader | |
-| 11 | Take from the Tithe in the forest what the house's enemy left behind | A fragment to choose |
-| 12 | Fell foes with the Art's spells in the forest | A fragment to choose |
+| 11 | Find in the forest what the house's enemy left behind | A fragment to choose |
+| 12 | Fell more foes with the Art's spells, anywhere | A fragment to choose |
 | 13 | **The last mission**, under the forest: the house's enemy at its end | |
 | 14 | Home to the faction leader | A fragment to choose |
 
@@ -38,11 +38,27 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]] has it; it
   is no ward to hold, so it is not one of the deprecated tasks.
 - **The faction leader** is the house's keeper at its counter in Overlook: Arlo Kestrel, Elder Maren Hale, Sable.
-- **What is found** drops from the Tithe's foes in the forest, one in each foe at most, until the step has its count.
-- **A dungeon finished** is any dungeon begun from the region panel, run to its end.
+- **What is found** is found in the forest. How it is found (on foes, in chests or caches) waits on what the owner
+  says the forest's blocks hold (Open Questions, "Explore"), and the steps that find things wait for a room to stand a
+  block. Where the horde stands waits with them.
+- **A dungeon finished** is any dungeon run to its end with the player in it, as its cache opens: a patrol's, an Elite
+  Dungeon's, a playlist's, a guild's, a sea island's or one begun from the region panel. A mission, a passage or a
+  Breach is not one.
 - **The three mission places** are laid out once each and dressed for the house walking them: the foes in their
-  fights, the boss, the house's colours on the dressing, and the lines. The first is in the Caverns, the last in the
-  Halls, both under the forest; the second is out in the forest, laid from its blocks once they are built.
+  fights, the places' names, the boss, the notice the boss's fall gives, the house's colours on the dressing, and the
+  lines. Each is three fights, then the boss. The first is in the Caverns, its last block the Cells; the last is in the
+  Halls; both are under the forest. The second is out in the forest, laid from its blocks once they are built; until
+  then it is laid in the Mines.
+- **The bosses** are Elite Dungeons' wardens whose titles fit, and the High Assessor:
+
+| | First mission | Second mission | Last mission |
+|---|---|---|---|
+| The Stormcallers | Digmaster Ulf Hargreave, the foreman | Tithe-Warden Mabry Hollis, over the tally riders | High Assessor Corvane |
+| The Lamplighters | Wrecker Dunstan Black, at the wreckers' den | Wreck-Reeve Oswin Tarr, who bought the lens | Lord-Assessor Edric Barrow, the Reeve's master |
+| The Veiled | Treasurer Lucan Deeps, the reckoner | Sister-Assessor Aldith, carrying the vault's key | Vaultwarden Hesk Amaro, the vault's keeper |
+
+- **Until the mouth at the pathway is built**, a house's mission is opened by name in a test room: how a mission
+  starts from the pathway is still the owner's to answer (the Underbough session asked it).
 - **A mission's run** holds only players pledged to the house whose quest it is. Each fight in it is a step the
   tracker shows, as the first story mission's are.
 - **Players who walked a road** keep every Art, Tenet and fragment. The new quest is offered to them from its first
@@ -55,7 +71,7 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 ## The Stormcallers: The Stolen Storm
 
 The Tithe took the storm-glass from the house, and Pell went after it. Arlo sends the player into the forest past
-Underbough, where the Tithe carried it: they take its shards back from the Tithe's foes, and once they have finished a
+Underbough, where the Tithe carried it: they find its shards there, and once they have finished a
 dungeon the glass is whole enough to call into: **Tempest**. The first mission follows Pell's trail down into caves
 under the forest, where the Tithe's foreman keeps the rods that hold the storm (**Quicken**). Out in the forest, the
 second mission catches the tally riders carrying the rods away, and there is Pell: he lit the way for the Tithe, who
@@ -74,10 +90,11 @@ ends with the Reeve's master fallen and the lens lit again on the Beacon.
 
 ## The Veiled: What the Tithe Writes
 
-The Tithe wrote the player's name in its book before they washed ashore, and Sable wants the page. The player lifts the
-collectors' tallies from the Tithe in the forest, each with their name and a sum, and once they have finished a dungeon
+The Tithe wrote the player's name in its book before they washed ashore, and Sable wants the page. The player finds the
+collectors' tallies in the forest, each with their name and a sum, and once they have finished a dungeon
 the dark takes them in: **Duskraven**. The first mission goes into the collectors' counting room under the forest, after
 the reckoner who keeps the book (**Dusk Daggers**). Out in the forest, the second meets Wren, a Veiled runner, who reads
-the twist in the reckoner's ledger: half the debt is paid already, by someone in Overlook (**Vanish**). The last mission
+the twist in the reckoner's ledger: half the debt is paid already, by someone in Overlook; the vault's key is taken
+from the assessor carrying it (**Vanish**). The last mission
 goes down to the reckoner's vault, where its keeper falls, and the quest ends with the book in Sable's hands and the
 page burned unread. Who paid half stays a mystery.

@@ -25,6 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 - #365 Underbough, the first explore hub: a villa round a great oak, and the Breach's gate in a hollow of its own
+- #372 The houses' quests share one shape, after Destiny 2's subclass quests
 
 ## Built
 
@@ -225,6 +226,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   sprite-forge files, which start `freesound.yml`'s and `modules.yml`'s publishing from the branch: on the owner's
   yes it is pushed as #332's were, `[skip actions]` with `ALLOW_PUBLISH=1`, and CI runs on the next push. Then the
   merge, on the owner's yes.
+- **The houses' quests (#372)**: read the Claude's calls ([[The Houses' Quests as Claude Shapes Them]]: the
+  fourteen steps, the three stories retold, the nine missions' bosses, Elite Dungeons' wardens whose titles fit) and
+  change any. Its steps that find things in the forest, and the horde, wait on what the owner says the forest's blocks
+  hold ([[Open Questions]], "Explore"); its missions' mouth waits on where a mission is begun at the pathway. It is
+  stacked on #369 and merges after it.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -323,6 +329,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   as through the world's; the Saltgrass Downs' removal, the next step the owner named, its Sunken Gate module left as
   scenery until then; Explore's wilderness past the Pathway Gate; what the houses do. Pictured headless only
   (SwiftShader), never on a real GPU or a phone.
+- **Left by the houses' quests (#372)**: the three quests and their scenes are not written; the rules' two new steps
+  (a foe felled by the player's own Art, a dungeon finished) and the nine missions under Underbough are built and
+  tested offline, the missions opened by name in a test room alone (`&run=node-underbough--stormcallers-1--test-…`
+  under `npm run dev`). Old saves need no change: a quest's Art and Tenets are earned once and a spare fragment is paid
+  in Aurem. The six varied kinds leave the game when the new quests replace the roads. Not walked in a browser.
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and

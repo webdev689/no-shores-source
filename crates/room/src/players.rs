@@ -409,7 +409,8 @@ impl Room {
         if self.test {
             return None;
         }
-        self.place.and_then(|place| gear::gate::shut(character, place, self.difficulty))
+        let place = || self.place.and_then(|place| gear::gate::shut(character, place, self.difficulty));
+        self.house_shut(character).or_else(place)
     }
 
     /// Why the room's gate shuts to a player's kept character as it would be given them: with the story they already

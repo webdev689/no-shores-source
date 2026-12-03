@@ -47,6 +47,8 @@ pub enum Shut {
     BreachLevel(Tier),
     /// A Breach's Hard before its Normal is won.
     BreachHard,
+    /// A house's mission's run, to one pledged elsewhere, by the house's number.
+    House(u8),
 }
 
 impl Shut {
@@ -70,6 +72,11 @@ impl Shut {
             Shut::NoShip => NO_SHIP.to_owned(),
             Shut::BreachLevel(tier) => format!("A Breach at {} opens at level {}.", tier.name(), tier.opens_at()),
             Shut::BreachHard => "Win it at Normal to open Hard.".to_owned(),
+            Shut::House(house) => {
+                let named = crate::factions::factions().factions.iter().find(|faction| faction.id == house);
+                let name = named.map_or("house", |faction| faction.name.trim_start_matches("The "));
+                format!("Only the {name} go in.")
+            }
         }
     }
 }

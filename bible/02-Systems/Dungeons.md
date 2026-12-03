@@ -440,6 +440,13 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
   grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
   the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+- **A house's mission** ([[The Houses' Quests as Claude Shapes Them]]) is a story mission's run that names its house
+  (`house`, its key in `content/gear/factions.json`), its id the key and its number (`stormcallers-1`). Its zone is
+  Underbough, a hub town in no patrol, so its run takes its island from the region it stands in. The three houses'
+  missions of one number are laid alike (seed, styles, storeys: the file is refused otherwise), each dressed in its own
+  fights, places, boss and notice. Its run keeps out a character pledged to another house (`Shut::House`, "Only the
+  Lamplighters go in."); a test room lets its tester in. Its mouth at the pathway is not laid yet: until it is, its run
+  is opened by name in a test room (`&run=` under `npm run dev`).
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands
   a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane
