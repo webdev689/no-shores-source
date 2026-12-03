@@ -215,7 +215,7 @@ fn measure_the_pace() {
         let Some(mut room) = Room::dungeon_run(&of, Difficulty::Normal, 29_919_420) else { continue };
         crate::encounters::encounters_tests::unseal(&mut room);
         let (seed, style) = crate::elite_laid(elite.id).expect("its dungeon");
-        let laid = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+        let laid = dungeon::Dungeon::forge_elite(seed, style);
         if laid.storeys > 1 {
             continue;
         }

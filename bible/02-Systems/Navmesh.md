@@ -74,8 +74,9 @@ say.
    outline stays a plain loop and the two floors meet by an edge (`regions.rs`). Only the largest part a walk or a link
    joins is kept: a block's top that neither a step nor a link reaches is dropped. Over open sea (`bake_over_sea`) the
    water is no floor, so no ground joins the blocks' tops: every part of 4 m² or more is kept, as a ship's decks are. An
-   anchored bake keeps instead the part joined to the floor nearest a point it is given, the way in of a dungeon, whose
-   rock stands as walls 10 m tall with flat tops larger than its floor. A dungeon bakes in cells of 0.4 m, an eighth
+   anchored bake keeps instead the parts joined to the floor nearest each point it is given, the way in of a dungeon
+   and the way out of each of its great spaces, whose rock stands as walls 10 m tall with flat tops larger than its
+   floor; no way joins the parts, so no foe crosses a great space. A dungeon bakes in cells of 0.4 m, an eighth
    of its own, so every wall of it lies on a cell's edge and the bake holds a third of the columns 0.25 m would. Its
    terrain is each column's lowest floor, a flight's slope (0.625, under the 0.7 walked) where it is one; the rock
    between a storey's ceiling and the floor over it stands as a block with a bottom, so the storey under is walked

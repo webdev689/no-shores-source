@@ -60,7 +60,7 @@ pub(crate) fn middle_of(room: &Room, cell: usize) -> [f64; 3] {
 /// An Elite Dungeon as its run lays it.
 pub(crate) fn laid_dungeon(place: &str) -> dungeon::Dungeon {
     let (seed, style) = crate::elite_laid(place).expect("an Elite Dungeon's seed and style");
-    dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS)
+    dungeon::Dungeon::forge_elite(seed, style)
 }
 
 pub(crate) fn told(events: &[Event], kind: EventKind) -> usize {

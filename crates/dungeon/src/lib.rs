@@ -6,6 +6,7 @@
 //! of their own heights. The same seed lays the same dungeon on every machine: the maths is + - * / and comparisons,
 //! and every draw is made on a lane of its own (`lane`).
 
+mod arenas;
 mod banks;
 mod block;
 mod descent;
@@ -30,6 +31,7 @@ mod torches;
 mod warren;
 mod ways;
 
+pub use arenas::{ARENA_CELLS, ARENA_HEIGHT_M, arenas_for};
 pub use block::{BLOCK_CELLS, Opening};
 pub use dungeon::{
     BLOCKS, DOORWAY_HALF_M, Dungeon, ELITE_BLOCKS, EXIT_HEIGHT_M, EXIT_WIDTH_M, FLOOR_M, Frame, JAMB_DEPTH_M, LINTEL_M,
@@ -158,6 +160,8 @@ pub fn of_patrol(patrol: &str, number: usize) -> (u32, Style) {
     (lane::named(&format!("dungeon:{patrol}:{number}")), STYLES[order[number % order.len()]])
 }
 
+#[cfg(test)]
+mod arenas_tests;
 #[cfg(test)]
 mod block_tests;
 #[cfg(test)]

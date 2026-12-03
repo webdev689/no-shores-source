@@ -87,7 +87,7 @@ fn the_hollow_wall_stands_only_in_the_warrens_run_at_elite_on_a_wall_its_layout_
     assert!(room.inert.contains(&foe) && room.quests.spoilless.contains(&foe), "still, and drops nothing");
     // On the wall the run's own layout has: its foot a body's width off the face the dungeon draws from its seed.
     let (seed, style) = crate::elite_laid(WARRENS).expect("the Warrens");
-    let laid = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+    let laid = dungeon::Dungeon::forge_elite(seed, style);
     let door = laid.hollow_wall(seed).expect("a hollow wall");
     let [x, y] = laid.on_wall(door);
     assert!(libm::hypot(hollow[0] - x, hollow[1] - y) < dungeon::CELL_M / 2.0, "against its wall");

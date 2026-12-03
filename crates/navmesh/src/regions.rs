@@ -249,8 +249,8 @@ fn anchored_span(field: &CompactField, flat: &Flat, region: &[usize], point: [f6
 
 /// Partitions the walkable surface into regions, writing each span's region (1 up, 0 for none) and clearing
 /// `walkable` on every span dropped: every part neither a walk nor one of `joins` joins to the largest, or to the floor
-/// nearest one of `anchors` when there are any. The spans each of `joins` names, (column, index), are joined as a walk joins
-/// them, so a floor a link reaches is kept. With `every_part` each part big enough to stand in is kept, not the
+/// nearest one of `anchors` when there are any. The spans each of `joins` names, (column, index), are joined as a walk
+/// joins them, so a floor a link reaches is kept. With `every_part` each part big enough to stand in is kept, not the
 /// largest alone.
 pub(crate) fn partition(
     field: &mut CompactField,

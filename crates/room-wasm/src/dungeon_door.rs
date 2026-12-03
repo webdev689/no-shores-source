@@ -4,7 +4,7 @@
 //! at its spawn after all, when the server learns the player did not come out of that entrance's dungeon).
 
 use crate::{NodeFile, Opened, keep, with_open};
-use dungeon::{BLOCKS, Cell, Dungeon, ELITE_BLOCKS, Side};
+use dungeon::{BLOCKS, Cell, Dungeon, Side};
 use room::{NodeKind, PlayerId, Room};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -37,13 +37,13 @@ const fn side_number(side: Side) -> u8 {
     }
 }
 
-/// The seed and style of the dungeon an ask names and the blocks it is laid within, or None for an ask that does not
+/// The seed and style of the dungeon an ask names and whether it is an Elite Dungeon, or None for an ask that does not
 /// read, a number past the patrol's dungeons, a place that is no Elite Dungeon, or a seed without a style that is one.
-pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))> {
+pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, bool)> {
     let asked = serde_json::from_slice::<Asked>(text).ok()?;
     let (seed, style) = match (asked.patrol, asked.place, asked.seed, asked.style) {
         (_, Some(place), None, None) => {
-            return room::elite_laid(&place).map(|(seed, style)| (seed, style, ELITE_BLOCKS));
+            return room::elite_laid(&place).map(|(seed, style)| (seed, style, true));
         }
         (_, None, Some(seed), Some(key)) => (seed, dungeon::style_of(&key)?),
         (Some(patrol), None, None, None) => {
@@ -51,7 +51,12 @@ pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))
         }
         _ => return None,
     };
-    Some((seed, style, BLOCKS))
+    Some((seed, style, false))
+}
+
+/// The dungeon a seed lays in a style, an Elite Dungeon's with its seals' arenas.
+fn forged(seed: u32, style: dungeon::Style, elite: bool) -> Dungeon {
+    if elite { Dungeon::forge_elite(seed, style) } else { Dungeon::forge_within(seed, style, BLOCKS) }
 }
 
 /// The dungeon an ask names, laid: a story mission's as its run lays it, any other as `asked` names it; none for
@@ -64,7 +69,7 @@ pub(crate) fn laid(text: &[u8]) -> Option<Dungeon> {
     if let Some(place) = found.as_ref().and_then(|asked| asked.throat.as_deref()) {
         return room::throat_laid(place);
     }
-    asked(text).map(|(seed, style, blocks)| Dungeon::forge_within(seed, style, blocks))
+    asked(text).map(|(seed, style, elite)| forged(seed, style, elite))
 }
 
 /// A story mission's run as JSON, under its own name (`layout_json`), with what the page hangs its dressing on
@@ -136,7 +141,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
         layout["throat"] = json!({ "place": place });
         return layout.to_string();
     }
-    let (Some(found), Some((seed, style, blocks))) = (found, asked(text)) else {
+    let (Some(found), Some((seed, style, elite))) = (found, asked(text)) else {
         return Value::Null.to_string();
     };
     // An Elite Dungeon has a name of its own; any other is named by its seed and style.
@@ -144,7 +149,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
     if found.name_only {
         return json!({ "name": name }).to_string();
     }
-    let laid = Dungeon::forge_within(seed, style, blocks);
+    let laid = forged(seed, style, elite);
     let mut layout = layout_json(&laid, &name);
     layout["breakables"] = breakables_json(&laid, &unbroken_of(text, &laid));
     // An Elite Dungeon's encounters, laid by the room's own rules from the same dungeon.
@@ -159,11 +164,9 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
 /// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, then the props', the fixtures', the landmarks' and a mission pit's solids; a
-/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way, as is a great space's
-/// ledge. A great space is its kind (0 a Chasm, 1 a Descent, 2 a Shaft), its block, its landings' cells, its floor's
-/// room and its ledges in the order they are taken from its way in; a fall zone, (min x, min y, max x, max y), is
-/// where a long fall kills, over each great space.
+/// bottom, top): the jambs, the pillars, the props', the fixtures', the landmarks' and a pit's solids, a balustrade and
+/// a great space's ledge alike. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room
+/// and ledges in order; a fall zone (min x, min y, max x, max y) lies over each.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid

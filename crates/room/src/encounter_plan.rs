@@ -1,10 +1,9 @@
-//! Where an Elite Dungeon's encounters stand, from its laid dungeon alone, so the room and the page lay the same: its
-//! seals, two in four blocks and three in five where its rooms fit three kinds, each in its own room along the walk
-//! (never the way in's, the end, a landmark's or a vault's) and never two alike, and the Court's three anchors round
-//! the end foe's post. Every draw is made on a lane of the plan's own (`encounters:<fingerprint>`), and its maths is
-//! sums, products, quotients and comparisons, exact on every machine. A room too small or too cluttered for a kind is
-//! passed over for one that fits.
-
+//! Where an Elite Dungeon's encounters stand, from its laid dungeon alone, so the room and the page lay the same: a
+//! seal in each of its arenas (`dungeon::arenas_for`, two in four blocks and three in five), never two alike, each the
+//! first kind left in the order drawn that fits its arena, and no climb in the walk's first room past the way in's; and
+//! the Court's three anchors round the end foe's post. Every draw
+//! is made on a lane of the plan's own (`encounters:<fingerprint>`), and its maths is sums, products, quotients and
+//! comparisons, exact on every machine.
 use dungeon::lane::{Lane, named};
 use dungeon::{CELL_M, Cell, Dungeon, SIDES};
 use encounter_ascent::{ascent, open_air};
@@ -29,7 +28,7 @@ pub const PLATES_AHEAD: f64 = 0.35;
 pub const PAD_HALF_M: f64 = 0.8;
 pub const FIRST_PAD_TOP_M: f64 = 1.6;
 pub const PAD_RISE_M: f64 = 0.4;
-pub const ASCENT_PADS: (usize, usize) = (4, 6);
+pub const ASCENT_PADS: (usize, usize) = (4, 8);
 pub const PAD_OVER_REACH_M: f64 = 0.1;
 pub const LEAP_M: (f64, f64) = (4.4, 5.2);
 pub const HEAD_ROOM_M: f64 = 0.3;
@@ -123,10 +122,10 @@ impl EncounterPlan {
     }
 }
 
-/// How many seals a dungeon of `blocks` blocks holds at the most: fewer where its rooms fit fewer kinds.
+/// How many seals a dungeon of `blocks` blocks holds: one in each of its arenas.
 #[must_use]
 pub const fn seals_for(blocks: usize) -> usize {
-    if blocks >= 5 { 3 } else { 2 }
+    dungeon::arenas_for(blocks)
 }
 
 /// A lane's name from the dungeon's own cells and its way in, so the plan is the dungeon's whoever lays it.
@@ -263,7 +262,7 @@ impl<'laid> Reading<'laid> {
     }
 }
 
-/// An Elite Dungeon's encounters: as many seals as its blocks hold where rooms fit them, and the Court's anchors.
+/// An Elite Dungeon's encounters: a seal in each of its arenas (`dungeon::arenas_for`), and the Court's anchors.
 #[must_use]
 pub fn plan_encounters(dungeon: &Dungeon) -> EncounterPlan {
     let reading = Reading::of(dungeon);
@@ -273,85 +272,20 @@ pub fn plan_encounters(dungeon: &Dungeon) -> EncounterPlan {
         kinds.swap(last, lane.below(last + 1));
     }
     let end = dungeon.end();
-    // A landmark fills its room, and a vault's room stands its gold chest, which a seal's room never does; a great
-    // space is crossed, not fought in.
-    let shut: Vec<usize> = dungeon.landmarks.iter().map(|placed| placed.room).chain(dungeon.vaults.clone()).collect();
-    let mut rooms: Vec<usize> = (0..dungeon.rooms.len())
-        .filter(|room| *room != end && *room != dungeon.way_in.room && !shut.contains(room) && !dungeon.in_space(*room))
-        .collect();
-    rooms.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
-    let count = seals_for(dungeon.squares.len());
     let mut seals: Vec<SealPlan> = Vec::new();
-    // The first room of the walk where there are four or more, which no climb stands in, so the way in is not
-    // straight into one, and another seal only where no other room of the walk fits it.
-    let first = usize::from(rooms.len() >= 4);
-    let target_of = |nth: usize| (2 * nth + 1) * rooms.len() / (2 * count).max(1);
-    let stretch_of = |nth: usize| (nth * rooms.len() / count).max(first)..(nth + 1) * rooms.len() / count;
-    // A Holdfast wants a great room, few in a dungeon: the stretch it stands in is the one whose great room lies
-    // nearest its middle, the room it takes, so it stands wherever the dungeon has one and the seals keep their
-    // stretches. Its fit draws nothing, so finding it moves no other draw.
-    let holdfast = (0..count)
-        .filter_map(|nth| {
-            let target = target_of(nth);
-            let mut fits: Vec<usize> = stretch_of(nth)
-                .filter(|&at| relic(&reading, rooms[at], &reading.spots(rooms[at], false)).is_some())
-                .collect();
-            fits.sort_by_key(|&at| (at.abs_diff(target), at));
-            fits.first().map(|&at| (at.abs_diff(target), nth, at))
-        })
-        .min();
-    for nth in 0..count {
-        // Nearest the middle of its stretch of the walk first, then outward.
-        let target = target_of(nth);
-        let mut order: Vec<usize> = (0..rooms.len()).collect();
-        order.sort_by_key(|&at| (at.abs_diff(target), at));
-        order.retain(|&at| seals.iter().all(|seal| seal.room != rooms[at]));
-        let stretch = stretch_of(nth);
-        if let Some((_, _, at)) = holdfast.filter(|&(_, stretch, _)| stretch == nth) {
-            seals.extend(laid(&reading, &mut lane, SealKind::Holdfast, rooms[at]));
-            continue;
-        }
-        // The Holdfast's stretch, where it has one, is its own: no other lays one.
+    // Each arena, along the walk, holds the first kind left, in the order drawn, that fits it; the walk's first room
+    // past the way in's no climb, so the way in is not straight into one.
+    let first = (0..dungeon.rooms.len())
+        .filter(|&room| room != dungeon.way_in.room)
+        .min_by_key(|&room| (dungeon.rooms[room].walk, room));
+    for &room in &dungeon.arenas {
         let left: Vec<SealKind> = kinds
             .iter()
             .copied()
             .filter(|kind| seals.iter().all(|seal| seal.kind != *kind))
-            .filter(|&kind| kind != SealKind::Holdfast || holdfast.is_none())
+            .filter(|&kind| kind != SealKind::Ascent || Some(room) != first)
             .collect();
-        // The rooms each pass tries, nearest the stretch's middle first, none tried twice: the stretch's, then the rest
-        // of the walk but its first room, then that first room.
-        let rooms_of = |pass: usize| -> Vec<usize> {
-            let tried = |at: usize| match pass {
-                0 => stretch.contains(&at),
-                1 => at >= first && !stretch.contains(&at),
-                _ => at < first,
-            };
-            order.iter().copied().filter(|&at| tried(at)).collect()
-        };
-        let mut found = None;
-        // An Ascent first wherever a room of the stretch fits one, as the climb is the rarest fit; then each kind left,
-        // in the order drawn, in the stretch's room nearest its middle that fits it; then each in any room of the
-        // walk but the first; then any but a climb in the first room.
-        let passes: [(usize, &dyn Fn(SealKind) -> bool); 4] = [
-            (0, &|kind| kind == SealKind::Ascent),
-            (0, &|kind| kind != SealKind::Ascent),
-            (1, &|_| true),
-            (2, &|kind| kind != SealKind::Ascent),
-        ];
-        for (pass, takes) in passes {
-            if found.is_some() {
-                break;
-            }
-            let tried = rooms_of(pass);
-            found = left
-                .iter()
-                .copied()
-                .filter(|&kind| takes(kind))
-                .find_map(|kind| tried.iter().find_map(|&at| laid(&reading, &mut lane, kind, rooms[at])));
-        }
-        if let Some(seal) = found {
-            seals.push(seal);
-        }
+        seals.extend(left.into_iter().find_map(|kind| laid(&reading, &mut lane, kind, room)));
     }
     seals.sort_by_key(|seal| (dungeon.rooms[seal.room].walk, seal.room));
     let seals = seals

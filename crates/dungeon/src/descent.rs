@@ -109,6 +109,8 @@ pub(crate) struct StoreyPlan {
     pub gallery: Option<Gallery>,
     /// Whether the storey is a warren, a maze round a few chambers.
     pub maze: bool,
+    /// Whether its great room is a seal's arena (`arenas.rs`).
+    pub arena: bool,
 }
 
 /// A block's plan: a plan for each of its storeys, and its flights.
@@ -310,7 +312,7 @@ impl BlockPlan {
     }
 
     /// The cells a storey's ways must reach: the cell inside each of its openings, and its landings.
-    fn ends(&self, storey: usize) -> Vec<At> {
+    pub(crate) fn ends(&self, storey: usize) -> Vec<At> {
         let plan = &self.storeys[storey];
         let inner =
             plan.openings.iter().filter_map(|opening| along(opening_cell(*opening), opening.side.opposite(), 1));
@@ -375,7 +377,14 @@ impl BlockPlan {
 
     /// The first spot for a great room on a storey, from a drawn spot round the rest, clear of its taken cells, and
     /// where `under_free` of the landings on the storey over it.
-    fn great_spot(&self, storey: usize, width: usize, depth: usize, order: usize, under_free: bool) -> Option<Great> {
+    pub(crate) fn great_spot(
+        &self,
+        storey: usize,
+        width: usize,
+        depth: usize,
+        order: usize,
+        under_free: bool,
+    ) -> Option<Great> {
         let plan = &self.storeys[storey];
         let over: &[At] = match storey.checked_sub(1) {
             Some(over) if under_free => &self.storeys[over].landings,
@@ -396,7 +405,9 @@ impl BlockPlan {
     /// of the room's sides one after another round it, drawn, a cell wide, and open air over the rest; the rock round
     /// the open air on the sides with no gallery is kept, so no room or way opens onto it. None where it does not fit.
     pub(crate) fn plan_gallery(&mut self, storey: usize, lane: &mut Lane) -> bool {
-        let Some(great) = self.storeys.get(storey).and_then(|plan| plan.great) else { return false };
+        let Some(great) = self.storeys.get(storey).filter(|plan| !plan.arena).and_then(|plan| plan.great) else {
+            return false;
+        };
         let Some(over) = storey.checked_sub(1) else { return false };
         let above = &self.storeys[over];
         // Never into a storey that is a great room itself or keeps a gallery already: two galleries may rise.
@@ -434,15 +445,15 @@ impl BlockPlan {
 }
 
 /// Every block's plan: its storeys' doorways (`linear` and `spaces` as `doorways` takes them), its flights and its
-/// great rooms, a space's its doorways alone; and, where a great room stands under another storey, the first of them
-/// that fits rising into a gallery.
+/// great rooms, a space's its doorways alone; then `arenas` seals' arenas (`arenas.rs`); and, where a great room that
+/// is no arena stands under another storey, the first of them that fits rising into a gallery.
 pub(crate) fn plan_blocks(
     seed: u32,
     squares: &[(usize, usize)],
     storeys: &[usize],
     styles: &[Style],
-    linear: bool,
-    spaces: &[SpacePlan],
+    (linear, spaces): (bool, &[SpacePlan]),
+    arenas: usize,
 ) -> Vec<BlockPlan> {
     let mut plans: Vec<BlockPlan> = doorways(seed, squares, storeys, linear, spaces)
         .into_iter()
@@ -457,6 +468,7 @@ pub(crate) fn plan_blocks(
             plan
         })
         .collect();
+    crate::arenas::plan_arenas(&mut plans, seed, arenas, spaces);
     let lower = |plan: &BlockPlan| plan.storeys.iter().skip(1).any(|storey| storey.great.is_some());
     let mut lane = Lane::named(&format!("gallery:{seed}"));
     let most = if styles.first().is_some_and(deep) { GALLERIES_MOST } else { 1 };

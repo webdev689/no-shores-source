@@ -211,7 +211,7 @@ fn in_the_court_while_its_boss_stands_no_one_respawns_by_their_ask_but_an_ally_r
     // Both in the Court, where it holds, as far from the Boss as it lies, on a cell where nothing stands.
     let post = room.garrison[0].at;
     let (seed, style) = crate::elite_laid("krakens-grotto").expect("its seed and style");
-    let laid = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+    let laid = dungeon::Dungeon::forge_elite(seed, style);
     let mut cells = room.encounters.as_ref().expect("encounters").court_cells.clone();
     cells.retain(|&cell| !laid.holds_solid(cell));
     let middle = |cell: usize| crate::encounters::encounters_tests::middle_of(&room, cell);

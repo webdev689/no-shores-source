@@ -95,7 +95,7 @@ fn floor_middle(laid: &Dungeon, space: &Space) -> Block {
     let rings = (0..8).flat_map(|ring| (0..8).map(move |nth| (f64::from(ring), f64::from(nth))));
     let tried = rings.map(|(ring, nth)| {
         let turn = core::f64::consts::TAU * nth / 8.0;
-        [x + ring * CELL_M / 2.0 * turn.cos(), y + ring * CELL_M / 2.0 * turn.sin()]
+        [x + ring * CELL_M / 2.0 * libm::cos(turn), y + ring * CELL_M / 2.0 * libm::sin(turn)]
     });
     tried.map(spot).find(clear).expect("a clear floor near its middle")
 }
@@ -126,7 +126,7 @@ const ROUND_TICKS: u32 = 30;
 /// face of a higher one it meets. Whether it ever stands on `to`, never once falling below the lower of the two.
 fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool) -> bool {
     let ([x, y], [to_x, to_y]) = (middle(from), middle(to));
-    let aim = |x: f64, y: f64| (to_x - x).atan2(-(to_y - y));
+    let aim = |x: f64, y: f64| libm::atan2(to_x - x, -(to_y - y));
     let mut yaw = aim(x, y);
     let mut round: u32 = 0;
     // A leap is over open air: the ground in the gap between their near edges lies well under both.
@@ -142,7 +142,7 @@ fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool
     // A leap is run at from the far side; anything else from the middle.
     let (half_x, half_y) = ((from.max_x - from.min_x) / 2.0, (from.max_y - from.min_y) / 2.0);
     let back = if leap { 0.7 } else { 0.0 };
-    let (x, y) = (x - half_x * back * yaw.sin(), y + half_y * back * yaw.cos());
+    let (x, y) = (x - half_x * back * libm::sin(yaw), y + half_y * back * libm::cos(yaw));
     let mut body = Body { z: from.top, ..movement::standing(x, y) };
     let lowest = from.top.min(to.top);
     // Run at a leap and along the level; walk off a drop or up to a face, as a run would carry the body past.
@@ -161,13 +161,13 @@ fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool
             yaw = aim(body.x, body.y) + if round > 0 { core::f64::consts::FRAC_PI_2 } else { 0.0 };
             round = round.saturating_sub(1);
         }
-        let ahead = ground_at(blocks, floor, body.x + yaw.sin() * 0.45, body.y - yaw.cos() * 0.45, body.z);
+        let ahead = ground_at(blocks, floor, body.x + libm::sin(yaw) * 0.45, body.y - libm::cos(yaw) * 0.45, body.z);
         let edge = leap && body.mode == Mode::Ground && ahead < body.z - 0.05;
         // At the face of a higher footing in reach, a jump mantles it; a taller one is climbed by pressing into it.
         let rise = to.top - body.z;
         let at_face = gap(&Block { min_x: body.x, min_y: body.y, max_x: body.x, max_y: body.y, ..*to }, to) < 0.5;
         let mantle = !leap && at_face && rise > TUNING.step && rise <= TUNING.reach;
-        let walk = (body.x - to_x).hypot(body.y - to_y) > 0.3;
+        let walk = libm::hypot(body.x - to_x, body.y - to_y) > 0.3;
         let jump = edge || mantle;
         let controls = Controls {
             forward: f64::from(u8::from(walk)),
@@ -178,7 +178,7 @@ fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool
         };
         let was = body;
         body = step_body(&body, &controls, blocks, floor, TICK_SECONDS);
-        let stopped = (body.x - was.x).hypot(body.y - was.y) < 1e-3 && body.mode == Mode::Ground;
+        let stopped = libm::hypot(body.x - was.x, body.y - was.y) < 1e-3 && body.mode == Mode::Ground;
         if level && walk && stopped && round == 0 {
             round = ROUND_TICKS;
         }

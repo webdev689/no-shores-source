@@ -567,7 +567,7 @@ fn an_elite_dungeon_is_laid_for_a_browser_by_its_place_and_its_node_sends_its_on
     let laid: Value = serde_json::from_str(&dungeon_door::dungeon_json(ask)).unwrap();
     assert_eq!((laid["name"].as_str(), laid["style"].as_str()), (Some("Kraken's Grotto"), Some("caverns")));
     let (seed, style) = room::elite_laid("krakens-grotto").unwrap();
-    let native = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+    let native = dungeon::Dungeon::forge_elite(seed, style);
     assert_eq!(
         (laid["columns"].as_u64(), laid["rows"].as_u64()),
         (Some(native.columns as u64), Some(native.rows as u64))

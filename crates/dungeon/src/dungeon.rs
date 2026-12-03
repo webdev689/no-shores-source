@@ -128,6 +128,8 @@ pub struct Dungeon {
     pub pit: Option<crate::Pit>,
     /// The great spaces in the middle of its chain (`spaces.rs`), each crossed on its ledges.
     pub spaces: Vec<crate::Space>,
+    /// An Elite Dungeon's seal arenas (`arenas.rs`), by their rooms, along the walk.
+    pub arenas: Vec<usize>,
 }
 
 impl Dungeon {
@@ -231,12 +233,13 @@ impl Dungeon {
         }
     }
 
-    /// The corners a room's pillars stand on: every second inner corner of a hewn room (no cave) at least
+    /// The corners a room's pillars stand on: every second inner corner of a hewn room (no cave, no arena) at least
     /// PILLAR_ROOM_CELLS each way, all four cells round it the room's own and no open air over them, since a gallery's
     /// hall rises there; each corner and the room's ceiling.
     pub(crate) fn pillars_of(&self, number: usize) -> Vec<[f64; 3]> {
         let room = &self.rooms[number];
-        if room.width < PILLAR_ROOM_CELLS || room.depth < PILLAR_ROOM_CELLS || room.shape == Shape::Cave {
+        let small = room.width < PILLAR_ROOM_CELLS || room.depth < PILLAR_ROOM_CELLS;
+        if small || room.shape == Shape::Cave || self.arenas.contains(&number) {
             return Vec::new();
         }
         let first = room.storey * self.plane();

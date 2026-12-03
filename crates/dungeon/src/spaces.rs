@@ -1,9 +1,9 @@
 //! The great spaces: a block in the middle of a dungeon's chain laid as one open space as deep as the dungeon goes,
-//! after Destiny's chasms, Elden Ring's descents and Tomb Raider's shafts. Its bottom storey is one floor room and every
-//! storey over it open air, its rim rock but where its two doorways open, each onto a landing in the rim; and the way
-//! through it is ledges, solids a body leaps, drops and climbs between. A Chasm is crossed at the top on stepping stones
-//! over the whole drop; a Descent is worked down from a doorway at the top round the walls to the floor, its doorway
-//! out; a Shaft is climbed from a doorway on the floor round the walls to one at the top. A fall in one kills.
+//! after Destiny's chasms, Elden Ring's descents and Tomb Raider's shafts. Its bottom storey is one floor room and
+//! every storey over it open air, its rim rock but where its two doorways open, each onto a landing in the rim; and the
+//! way through it is ledges, solids a body leaps, drops and climbs between. A Chasm is crossed at the top on stepping
+//! stones over the whole drop; a Descent is worked down from a doorway at the top round the walls to the floor, its
+//! doorway out; a Shaft is climbed from a doorway on the floor round the walls to one at the top. A fall in one kills.
 
 use crate::block::{AREA, BLOCK_CELLS, BlockLayout, BlockRoom, Opening, opening_cell};
 use crate::descent::{BlockPlan, StoreyPlan};
@@ -281,8 +281,8 @@ fn middle(ledge: &[f64; 6]) -> [f64; 2] {
 }
 
 /// The stepping stones of a Chasm between two porches (block metres) at `top`, by way of `turns`, a stone standing at
-/// each: on each leg as many stones as leave gaps nearest STONE_GAP_M, sized so each gap along the way the leg runs most
-/// is that, each straying across that way and standing over or under the porches a little.
+/// each: on each leg as many stones as leave gaps nearest STONE_GAP_M, sized so each gap along the way the leg runs
+/// most is that, each straying across that way and standing over or under the porches a little.
 fn stones(lane: &mut Lane, from: &[f64; 6], to: &[f64; 6], top: f64, turns: &[[f64; 2]]) -> Vec<[f64; 6]> {
     let mut points = vec![(middle(from), (from[2] - from[0]) / 2.0)];
     points.extend(turns.iter().map(|&turn| (turn, between(lane, STONE_M) / 2.0)));

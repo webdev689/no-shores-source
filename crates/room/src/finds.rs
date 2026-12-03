@@ -107,8 +107,8 @@ impl Finds {
     }
 
     /// A dungeon's: a chest for each storey of each block (as many as have room for one), against a wall of a room past
-    /// the way in's but the end, never in a room of `kept` (a seal's) nor a great space's, its dead ends first; a vault's chest in each of
-    /// its vaults; and its props that hold things, but in those rooms.
+    /// the way in's but the end, never in a room of `kept` (a seal's) nor a great space's, its dead ends first; a
+    /// vault's chest in each of its vaults; and its props that hold things, but in those rooms.
     pub(crate) fn of_dungeon(dungeon: &Dungeon, ground: &crate::dungeon_ground::DungeonGround, kept: &[usize]) -> Self {
         let mut places = Vec::new();
         let mut groups = Vec::new();

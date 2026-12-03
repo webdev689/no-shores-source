@@ -423,8 +423,8 @@ impl Dungeon {
             }
             let purpose = self.rooms[room].purpose;
             let mut lane = Lane::named(&format!("props:{seed}:{room}"));
-            // A space's floor keeps clear of props, where its ledges come down.
-            let lays = if self.in_space(room) { &[][..] } else { purpose.lays };
+            // A space's floor keeps clear of props, where its ledges come down, and an arena for its seal.
+            let lays = if self.set_apart(room) { &[][..] } else { purpose.lays };
             for lay in lays {
                 fitting.lay(self, &mut lane, lay);
             }

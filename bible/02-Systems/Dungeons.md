@@ -220,6 +220,22 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   pieces drawn there are) and 1 m high: a block a body climbs and drops from, a way down and never up. No pillar
   stands under the open air. Over 2000 dungeons about half of those with a great room on a lower storey have one,
   where the gallery fits.
+- **Great spaces** (`spaces.rs`, [[The Vast Dungeons as Claude Builds Them]]): a block in the middle of the chain,
+  the one before the last and, in five blocks, the one after the way in's too, is one open space as deep as the
+  dungeon (three storeys at the least), never on a mission's linear way or in a dungeon under three storeys. Its bottom
+  storey is one floor room, every storey over it open air up to 7.2 m over the top storey's floor, its rim rock but its
+  two doorways, each onto a landing. The way across is ledges (`Space::ledges`, solids in the order a body takes
+  them): a Chasm's stepping stones across the top over the whole drop, a Descent's ledges round the walls from a
+  doorway at the top down to one on the floor, a Shaft's up from a doorway on the floor to one at the top (never the
+  block after the way in's, too shallow to climb from), the kind drawn on the lane `space:<seed>:<block>`. The walk
+  crosses a space landing to landing; a Chasm's floor is walked to by no way. No chest, band, seal, landmark, vault or
+  prop stands in one.
+- **Seal arenas** (`arenas.rs`, on the lane `arena:<seed>`): an Elite Dungeon (`forge_elite`) lays a hall for each
+  of its seals (`arenas_for`: two in four blocks, three in five), each a block storey's one room, as a great room is:
+  an octagon 8 cells each way where the storey's flights, landings and openings leave room, else 7, 6 or 5, one cell
+  inside the rim, under a 7.2 m ceiling, with no pillar and no prop. The storeys an arena fits on, of blocks that are
+  no great space and neither the way in's storey nor the end's, are taken evenly spread along the chain. No gallery
+  rises over one, and no vault, chest or landmark stands in one. Over 500 Elite Dungeons every one lays its arenas.
 - **A room's shape** (`outline`) lies inside its rectangle, and is always one walk. A rectangle takes all of it; an L
   leaves a corner quarter rock; a cross leaves each corner block rock, a third of each side; an octagon leaves each
   corner cell rock; a round room keeps the cells inside its rectangle's ellipse (one under 5 cells across keeps them
@@ -482,7 +498,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   Warrens run stands its wall again.
 
 - **An Elite Dungeon's room** lays its dungeon from its place (`elite_laid`: the seed `elite:<place>` and the style
-  `gear::activities` names) in four or five blocks, its Boss alone on the end post. The week's two hold every foe
+  `gear::activities` names) in four or five blocks with its seals' arenas (`forge_elite`), its Boss alone on the end
+  post. The week's two hold every foe
   at their own level whatever difficulty the host sets after (`at_seas`).
 - **Its world is the dungeon's frame**: x east and y south from the north-west corner, the top storey's floor at 0 m.
   Every point its snapshots, its cache and its spawn name is in it, its z absolute: the end foe, the bands, the cache
@@ -496,7 +513,11 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   (a seal's room may lie farther by walk than the end), before any at the arrival, and every player is told "Checkpoint
   reached" as it moves on. In a run a band whose fall won its room's checkpoint does not stand again while anyone is in
   the room; in a shared dungeon it stands again as any group does, and the checkpoint falls back to the one won before
-  it.
+  it. A great space lays one at each of its two landings, facing into the space at the way in and out of it at the way
+  out, won once a living player stands on the ground within half a cell of it (`Won::Landing`), so a missed leap costs
+  the space, not the run.
+- **A fall over a great space** of 6 m or more kills, as in Overlook: each space's block, inside its rim, is a fall
+  zone of the section (`fall_zones`), which the page judges by too ([[Reach]]).
 - **What a body stands on** (`DungeonGround`): the dungeon's own ground, not [[Movement]]'s blocks. Under feet at z
   (`height_under`) it is the highest span floor or flight's slope at or below a step (0.5 m) over them, or a solid's
   top where the solid's bottom is; with none, a wall 10 m over the feet's storey. So a body walks down a flight and up
@@ -532,7 +553,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   sees it, rock from its ceiling to 10 m over the top storey, as a rock column stands, so the firing spots of the top
   storey see no lane over a lower room; every solid on its own floor as its colliders, each a body's height at least
   over that floor, since the ground walls a solid however low, and an Ascent's pads with them, and kept to the floor
-  joined to the arrival ([[Navmesh]]), so the rock's flat tops are left out. It lays no links: no foe paths up a solid's
+  joined to the arrival or to a great space's way out ([[Navmesh]]), so the rock's flat tops are left out and no foe
+  crosses a space. It lays no links: no foe paths up a solid's
   or a pad's side or off its top.
 - **Its garrison** ([[Enemies]]): the end foe (the Reeve, a Miniboss, or an Elite Dungeon's Boss, held back until its
   seals are broken: "Encounters") alone on the end room's cell nearest its middle; a band of
@@ -631,18 +653,11 @@ break before its Boss stands, and a Court round the Boss
 
 - **The plan** (`plan_encounters`) is laid from the dungeon alone, so the room and the page lay the same: its draws on
   a lane of its own, named for the dungeon's cells, its way in and its portal (`encounters:<hash>:<way in>:<portal>`),
-  its maths + - * / and comparisons. A dungeon of four blocks holds two seals at the most and one of five three, each in
-  its own room, never two of a kind. The rooms past the way in's, but the end, every landmark's and every vault's (which
-  stands its gold chest), are taken in walk order and split into as many stretches as there are seals. A Holdfast, which
-  wants a great room, takes the stretch whose great room lies nearest its middle, and that room, so it stands wherever
-  the dungeon has one; no other stretch lays one. In each other stretch, while no Ascent is laid, an Ascent is tried
-  first in every room of the stretch (never the first room of the walk where there are four or more), nearest its middle
-  first; else each kind left, in an order drawn once, in the stretch's room nearest its middle that fits it; then in any
-  room of the walk but the first; then, but a climb, in the first. No kind is tried twice in a room. A room too small,
-  too low or too cluttered for a kind is passed over. Sixteen of the 18 lay their full count; `smugglers-labyrinth` and
-  `saltworm-warrens`, of five blocks, lay two, as no room of theirs is great enough for a Holdfast or tall enough for an
-  Ascent, and a test holds that no kind left fits a room of a dungeon a seal short. Nine lay an Ascent, and a test holds
-  it to nine or more; seven a Holdfast.
+  its maths + - * / and comparisons. A dungeon of four blocks holds two seals and one of five three, one in each of its
+  arenas ("Seal arenas", above), never two of a kind: the kinds in an order drawn once, each arena along the walk takes
+  the first kind left that fits it, and the walk's first room past the way in's never an Ascent, so the way in is not
+  straight into a climb. Every one of the 18 lays its full count; a test holds nine or more to an Ascent and five or
+  more to a Holdfast.
 - **Where pieces stand.** A piece stands on a spot of its room: a cell's middle or one of its four quarters' (0.8 m
   each way toward a corner), never on the way in's or the portal's cell, nor a doorway's (but an anchor), each 0.9 m
   from every solid and 1.4 m from every prop's and fixture's middle, so no brazier or candle stands on a piece. Only the
@@ -667,7 +682,7 @@ break before its Boss stands, and a Court round the Boss
   stays held 3 s after the last steps off, and for a lone player the walk between its two plates besides
   (`plate_linger`), so a lone player walking, not only sprinting, can hold both. It is held each tick every plate in
   play is, and broken once held 20 s in all; a wave comes at its doorways 3 s after it starts, then every 12 s.
-- **The Ascent** (a climb): four to six pads, each 1.6 m square. The first stands on a cell beside the doorway a
+- **The Ascent** (a climb): four to eight pads, each 1.6 m square. The first stands on a cell beside the doorway a
   company comes in by, reaching back to that doorway's cell, 1.6 m high, mantled from the dry doorway. Each next stands
   a leap from the one before, 4.4 m to 5.2 m edge to edge along the line between their middles, through open air (no
   solid, and no cell but the room's own, within a body's width and a hand of that line, as the dungeon's solids and

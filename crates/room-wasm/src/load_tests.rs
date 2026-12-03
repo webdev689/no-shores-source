@@ -348,7 +348,7 @@ fn load_of_opening_the_deepest_dungeons() {
     for elite in gear::activities::elite_dungeons() {
         let started = Instant::now();
         let (seed, style) = room::elite_laid(elite.id).unwrap();
-        let laid = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+        let laid = dungeon::Dungeon::forge_elite(seed, style);
         let forged = started.elapsed().as_secs_f64() * 1000.0;
         let started = Instant::now();
         let of = room::RunOf::Elite { place: elite.id.into() };

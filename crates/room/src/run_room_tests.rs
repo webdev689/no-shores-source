@@ -57,7 +57,7 @@ fn every_elite_dungeon_lays_by_its_style_in_four_or_five_blocks_and_ends_at_a_bo
     for elite in gear::activities::elite_dungeons() {
         let (seed, style) = elite_laid(elite.id).expect(elite.id);
         assert_eq!(style.key, elite.style);
-        assert!((4..=5).contains(&Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS).squares.len()));
+        assert!((4..=5).contains(&Dungeon::forge_elite(seed, style).squares.len()));
         assert_eq!(::foes::foe_type(elite.boss).map(|boss| boss.ranks), Some(&[::foes::Rank::Boss][..]));
     }
     for place in ["krakens-grotto", "smugglers-labyrinth", "brine-catacombs"] {
@@ -174,7 +174,9 @@ fn a_weeks_run_cleared_after_the_week_turns_pays_as_a_clear_again() {
         clear_the_end(&mut room);
         let week = &room.players[&player].character.activity.this_week;
         assert_eq!((week.abyss, week.boon), (paid, paid), "cleared at {cleared_at}");
-        assert_eq!(vestiges_for(&room, player), (1, usize::from(paid)));
+        // The cache throws its own Vestige one time in three, by the room's rolls: the week's is the one kept.
+        let (thrown, kept) = vestiges_for(&room, player);
+        assert!(thrown <= 1 && kept == usize::from(paid), "cleared at {cleared_at}: {thrown} thrown, {kept} kept");
     }
 }
 

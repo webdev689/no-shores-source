@@ -78,7 +78,7 @@ impl Room {
             RunOf::Elite { place } | RunOf::Playlist { place, .. } => {
                 let (elite, island) = (elite_dungeon(place)?, island_of(place)?);
                 let (seed, style) = elite_laid(place)?;
-                let laid = Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+                let laid = Dungeon::forge_elite(seed, style);
                 let played = match of {
                     RunOf::Playlist { foes_at, .. } => {
                         Some(super::playlist_run::playlist_run(tier, *foes_at, (day, week), revives)?)

@@ -64,4 +64,5 @@ open to your change, and comes back when it's done.").
   ([[The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick]]).
 
 Builds on [[The Dungeons Are Perfect and Insanely Varied]], [[Each Dungeon Style Has Its Own Pieces, Built in Blender]]
-and [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]. How it works: [[Dungeons]].
+and [[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]]. How it works: [[Dungeons]]; Claude's
+calls in building it: [[The Vast Dungeons as Claude Builds Them]].

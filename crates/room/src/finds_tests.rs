@@ -366,7 +366,7 @@ fn every_elite_dungeons_chests_keep_out_of_its_seals_rooms() {
     let mut laid = 0;
     for elite in gear::activities::elite_dungeons() {
         let (seed, style) = crate::elite_laid(elite.id).expect("its seed and style");
-        let dungeon = Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+        let dungeon = Dungeon::forge_elite(seed, style);
         let end = (crate::garrison::DUNGEON[0].0, foes::Rank::Boss);
         let mut room = Room::laid_dungeon(elite.id, &dungeon, Some((20, 24)), end, None).expect("its room");
         room.tick();
@@ -510,7 +510,7 @@ fn a_dungeons_chest_draws_keep_lanes_of_their_own_for_every_chest_an_elite_dunge
     let most = gear::activities::elite_dungeons()
         .map(|elite| {
             let (seed, style) = crate::elite_laid(elite.id).expect("its seed and style");
-            let dungeon = Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+            let dungeon = Dungeon::forge_elite(seed, style);
             (crate::finds::dungeon_chests(&dungeon), dungeon.vaults.len())
         })
         .fold((0, 0), |(chests, vaults), (each, vault)| (chests.max(each), vaults.max(vault)));
