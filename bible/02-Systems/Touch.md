@@ -56,14 +56,17 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   finger held aims, dragged turns the aim, lifted fires. The phone's drawn buttons hold their controls through
   `buttonsHeld`. Under a window the touches press nothing of the game's, its drawn buttons at sea among them, and the
   pointer is never locked.
-- **The camera and the look** (`phoneLook.ts`, `player.ts`). The phone's camera (`player.camera`) stands 8.5 m behind
-  the head upright, 7 m sideways, looking 0.7 rad down; it swings behind the walk as far as the walk goes ahead of it
-  (a walk across the view or back toward it turns it none, so it never circles a sideways walk), and turns to a foe
-  fought. The look the fight follows is the phone's own, apart from the camera: a tap's swing or shot turns it to the
-  spot tapped, or a foe within 2.5 m of it, held 0.45 s through the wind-up; a bow or gun held aims itself at the foe
-  nearest that way or the look within 45° and 40 m, else the foe fought, its pitch at the foe's chest; otherwise the
-  look is the foe fought, the walk, or the way the figure faces. The stick's walk is told the movement rules ahead and
-  to the right of the look, so a fighter backs off a foe it faces. A ring is laid on the foe fought, else 6 m ahead.
+- **The camera and the look** (`phoneLook.ts`, `player.ts`). The phone's camera (`player.camera`) stands as the
+  computer's does
+  ([[On a Phone the Camera Stands as the Computer's, Follows the Ship at Sea, and the Quest List Folds at a Tap]]): 2 m
+  behind the head, looking 0.1 rad down as the computer's look starts, upright and sideways alike; it swings behind the
+  walk as far as the walk goes ahead of it (a walk across the view or back toward it turns it none, so it never circles
+  a sideways walk), and turns to a foe fought. The look the fight follows is the phone's own, apart from the camera: a
+  tap's swing or shot turns it to the spot tapped, or a foe within 2.5 m of it, held 0.45 s through the wind-up; a bow
+  or gun held aims itself at the foe nearest that way or the look within 45° and 40 m, else the foe fought, its pitch at
+  the foe's chest; otherwise the look is the foe fought, the walk, or the way the figure faces. The stick's walk is told
+  the movement rules ahead and to the right of the look, so a fighter backs off a foe it faces. A ring is laid on the
+  foe fought, else 6 m ahead.
 - **The HUD on foot** (`phoneControls.ts`, `phoneNow.ts`). The stick is drawn where it acts (on foot, at the helm,
   in a sea fight), under the thumb while held and faint where it waits. By the right thumb an arc of round buttons:
   the Anima at the corner (76 px), the First Tenet beside it, the Second above-left and the drink above (54 px), each
@@ -83,22 +86,25 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   lamp or mouth, a mast. Only what stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt
   alone, never by the player's figure. No key strip, crosshair or melee reticle stands, and no word names a key: the
   lessons, hints, footers and prompts name the touch or the deed. Upright the vitals stand top left and the buttons top
-  right, the right column (place, status, notices, the tracker, giving way from its top) under the compass and toasts in
-  the left half above the stick; sideways the place name under the vitals and toasts between the stick and the column.
-  The place's name keeps to its column's edge however its words wrap, on a soft backing, and gives way while a target is
-  up. Toasts, gains, the Acquired feed and finds share one notice card, the kind told by a pip or a picture at its left,
-  and let a tap through. The company stands as compact plates under the vitals, as many as fit, taking no fingers (none
-  sideways). The chat is a band at the safe area's foot, over the game's keys while typing, with its channel and Close
-  by a thumb; shut, its lines are not drawn and Chat wears a pip for others' unread lines. The game's keys fit the safe
-  area's width, never shorter than 44 px. At sea the compass stands under the top's buttons upright, and sideways
-  narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's card and
-  the guns' row, and sideways, where the card stands over it, gives way. The XP bar runs along the top.
+  right, the right column (place, status, notices, the tracker, giving way from its top; a tap on the tracker while it
+  shows and no Acquired card stands over it folds it to its quest's name, 44 px tall, and another opens it, kept by
+  the page) under the compass and toasts
+  in the left half above the stick; sideways the place name under the vitals and toasts between the stick and the
+  column. The place's name keeps to its column's edge however its words wrap, on a soft backing, and gives way while a
+  target is up. Toasts, gains, the Acquired feed and finds share one notice card, the kind told by a pip or a picture at
+  its left, and let a tap through. The company stands as compact plates under the vitals, as many as fit, taking no
+  fingers (none sideways). The chat is a band at the safe area's foot, over the game's keys while typing, with its
+  channel and Close by a thumb; shut, its lines are not drawn and Chat wears a pip for others' unread lines. The game's
+  keys fit the safe area's width, never shorter than 44 px. At sea the compass stands under the top's buttons upright,
+  and sideways narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's
+  card and the guns' row, and sideways, where the card stands over it, gives way. The XP bar runs along the top.
   The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
   never sets sail. A tap on the sea sails there in either view, as the PC's click plans its voyage; a brass ring and
   dot marks the point until it is reached or another control takes over, held at the view's edge under the compass
-  when off it. On a phone the console gives way to a card over buttons by the right thumb (one column upright; sideways
+  when off it. The view over the ship swings round behind it by itself as it turns (`SeaView.turn`), at the walk's
+  rate. On a phone the console gives way to a card over buttons by the right thumb (one column upright; sideways
   as many abreast as stand clear of the stick's zone, three on a wide phone, two on a small one; on a view too short
   for the whole card over them it drops where the ship is bound, and Large gives way first): the view, the map,
   sail on, stop or resume, dock or go ashore when offered, manage (repair in it), leave the helm, and the legend and
@@ -127,15 +133,15 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   scaled, and a foe under one shows through. Under reduced motion each stands at its full size and only fades.
 - **A pinch.** A second finger landing on the world while the gesture finger is down pinches with it (but in a sea
   fight, where it leaves the aim be, so the lift still fires): drawn apart the
-  foot's camera comes nearer, pinched together it stands farther, between 5 and 12 m (held sideways nearer by the
-  sideways camera's own share), kept in the browser once the fingers part; the gesture finger then taps, holds and
+  foot's camera comes nearer, pinched together it stands farther, between 0.8 and 10 m as the computer's wheel, kept in
+  the browser once the fingers part; the gesture finger then taps, holds and
   swipes nothing until it lifts.
 - **Settings** (Gameplay's Phone heading, on a phone only: [[Menu]]). Vibration; Left-handed, which mirrors all
   below the top's buttons: the stick's zone and its waiting ring at the right, the arc, the weapons, the use prompt, the
   Acquired feed and the column of notices and tracker at the left, the toasts and the notice of what is obtained to the
   right half upright, the place's name in the left column upright and under the top's buttons sideways, and the helm's
-  and sea fight's buttons at the foot left, the notices and the feed sliding in from the left; Camera, Near (6 m),
-  Middle (8.5 m) or Far (11 m) held upright, the pinch's choice the same; Buttons, Large growing every thumb control
+  and sea fight's buttons at the foot left, the notices and the feed sliding in from the left; Camera, Near (1.5 m),
+  Middle (2 m, the computer's) or Far (4 m), the pinch's choice the same; Buttons, Large growing every thumb control
   where it fits (the arc a gap apart and clear of the stick's zone, the top's buttons to 52 px where the vitals or the
   compass keep their room, the weapon cards to 168 px, the sea's plates taller, but not where the helm's card over
   them would then meet the top's buttons); Interface size, Auto alone on a phone, rounded up so no word is under 11

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CAMERA } from './playerCamera.ts';
 import { AIM_REACH, aimOf, bearingTo, cameraYawEased, PHONE_CAMERA, walkAlong, walkOf, wrapped } from './phoneLook.ts';
 
 const near = (actual: number, expected: number, within = 1e-6) =>
@@ -34,7 +35,10 @@ test('the camera swings behind a walk ahead of it, never for a walk across or ba
   near(cameraYawEased(0, 10, null, 2), 2);
   // Across the turn of the circle it swings the short way.
   assert.ok(cameraYawEased(3, 0.1, { bearing: -3, lean: 1 }, null) > 3);
-  assert.ok(PHONE_CAMERA.pitch > 0.5, 'high and angled down');
+  assert.ok(
+    PHONE_CAMERA.pitch < 0.2 && PHONE_CAMERA.back === CAMERA.back,
+    "the computer's: behind the head, near level",
+  );
 });
 
 test('a tap aims a swing at its spot, or at a foe near it; a bow or gun aims itself at the foe ahead', () => {

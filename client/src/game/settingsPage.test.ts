@@ -169,7 +169,7 @@ test("on a phone Gameplay shows the phone's own choices under Phone, each kept a
     page.click('phone-saver');
     page.click('phone-saver:on');
     phoneChosen();
-    assert.deepEqual([PHONE.left, PHONE.reach, PHONE.large, PHONE.buzz, PHONE.saver], [true, 11, true, false, true]);
+    assert.deepEqual([PHONE.left, PHONE.reach, PHONE.large, PHONE.buzz, PHONE.saver], [true, 4, true, false, true]);
     assert.match(page.shows(), /Vibration \| Off .*Left-handed \| On .*Camera \| Far .*Buttons \| Large .*saver \| On/);
   } finally {
     VIBRATION.set('on');
@@ -187,14 +187,14 @@ test("on a phone Settings' Camera stands the step picked, though a pinch left it
   PHONE.on = true;
   try {
     const page = settingsAt('gameplay', null, fakePage().page, { width: 390, height: 844 });
-    pinchCamera(PHONE_CAMERA.upright / 7.2);
+    pinchCamera(PHONE_CAMERA.back / 1.6);
     phoneChosen();
     page.frame();
-    assert.match(page.shows(), /Camera \| Near/, 'a pinch to 7.2 m shows Near');
+    assert.match(page.shows(), /Camera \| Near/, 'a pinch to 1.6 m shows Near');
     page.click('phone-camera');
     page.click('phone-camera:near');
     phoneChosen();
-    assert.equal(PHONE.reach, 6, 'Near picked stands the camera at Near');
+    assert.equal(PHONE.reach, 1.5, 'Near picked stands the camera at Near');
   } finally {
     CAMERA.set('middle');
     phoneChosen();
