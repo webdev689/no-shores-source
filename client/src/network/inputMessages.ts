@@ -20,7 +20,8 @@ export const SHIELD_SHIFT = 4;
 /** One tick's input beyond its number: the intent's numbers (the controls', then the fight's), what the player's figure
  *  shows, their dress when it changed, what their hands hold, the room tick their screen showed, what they ask of the
  *  foes (none if nothing) and the foe's level (0 for none), whether they ask to respawn, fallen, an ask of their gear,
- *  a spell cast (spell 0 carries only Dusk Daggers' aim while it is held), and whether they hold Use to revive. */
+ *  a spell cast (spell 0 carries only Dusk Daggers' aim while it is held), whether they hold Use to revive, and the
+ *  rod's buttons. */
 export interface InputParts {
   readonly intent: Float64Array;
   readonly look: Look;
@@ -36,6 +37,8 @@ export interface InputParts {
   readonly menu?: boolean;
   /** Use is held to revive a fallen ally beside the player (crates/room/src/revive.rs). */
   readonly revive?: boolean;
+  /** The rod's buttons: 1 Use held for it, 2 the line put away (crates/room/src/gather/fishing.rs). */
+  readonly rod?: number;
 }
 
 /** The most a ulong field holds. */
@@ -106,5 +109,6 @@ function inputOffset(builder: flatbuffers.Builder, sequence: number, parts: Inpu
   if (earlier) Input.addEarlier(builder, earlier);
   if (parts.menu) Input.addMenu(builder, true);
   if (parts.revive) Input.addRevive(builder, true);
+  if (parts.rod) Input.addRod(builder, wholeIn(parts.rod, 0, 3, "the rod's buttons"));
   return Input.endInput(builder);
 }

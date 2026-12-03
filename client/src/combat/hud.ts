@@ -108,6 +108,7 @@ export class Hud {
   private view = { width: 0, height: 0 };
   private veil: ReturnType<typeof veilOf> = null;
   private ammo: { readonly ammo: number | null | undefined; readonly most: number | null } = { ammo: null, most: null };
+  private overCrosshair: Node | null = null;
   private heading: number | null = null;
   /** The public event's banner under the compass, its stores' bars, the places the compass marks round the player
    *  (`from`), and how long the display has run, which the marks blink by. */
@@ -191,6 +192,7 @@ export class Hud {
     this.flash(frame, seconds);
     this.veil = veilOf(frame);
     this.ammo = { ammo: frame.ammo, most: frame.ammoMost ?? null };
+    this.overCrosshair = frame.overCrosshair ?? null;
     const spot = (point: readonly [number, number, number]) => {
       const onScreen = project(frame.matrix, point, frame.width, frame.height);
       return onScreen && { ...onScreen, depth: clipOf(frame.matrix, point)[2] };
@@ -485,6 +487,7 @@ export class Hud {
         // A phone aims nothing by the view's middle (a bow or a gun aims itself): no crosshair, nor shots beside it.
         !PHONE.on && this.crosshair.node(),
         !PHONE.on && ammoNode(this.ammo.ammo, this.ammo.most),
+        this.overCrosshair,
         top,
         !inColumn &&
           this.callout.node(

@@ -1,0 +1,206 @@
+// The rod on foot, as the page plays it: E offers a cast where the room would take one (a node of water within reach,
+// or the sea where the look meets it), the line is played ahead of the room input by input (`linePrediction.ts`), and
+// the room's word on each line sets it and tells how it ended. The room decides every catch
+// (crates/room/src/gather/fishing.rs); what a fish landed pays comes in the feed as any gather's does.
+import type { LinesHeard } from '../../network/anglerMessages.ts';
+import type { GearNode } from '../../network/gearMessages.ts';
+import type { Angling, FishingRules, RodTick } from '../../rules/fishingRules.ts';
+import type { Node } from '../../ui/node.ts';
+import { ribbon } from '../../combat/tracers.ts';
+import { rodHeld } from '../../firstperson/rodFrames.ts';
+import type { ToolHeld } from '../../firstperson/toolPictures.ts';
+import type { Cards } from '../../player/cards.ts';
+import type { Dress } from '../../player/dressing.ts';
+import { NODE_REACH_M, type Use } from '../footGear.ts';
+import { reachesGround } from '../reach.ts';
+import { type ForgeMoves, ROD_PHASES, skillMove } from '../skillMoves.ts';
+import { type ActView, actView } from './fishAct.ts';
+import { CAST, REEL, STRIKE, endWords } from './fishWords.ts';
+import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
+import { LinePrediction } from './linePrediction.ts';
+import { meterNode } from './reelMeter.ts';
+
+type Point = readonly [number, number, number];
+
+/** The rod's buttons in an input (crates/room/src/gather/fishing.rs `ROD_HELD`, `ROD_PUT_AWAY`). */
+export const ROD_HELD = 1;
+export const ROD_PUT_AWAY = 2;
+/** Fishing's number among the life skills, as a node names its skill. */
+const FISHING = 3;
+/** How long a line's end is told, seconds. */
+const TOLD_S = 3;
+
+/** Where the player stands this frame, as the page judges a cast: their feet, whether they may use E at all, ride or
+ *  have a menu open, whether they stand on a sea island's ground or in a social space or a home, the room's word on
+ *  their gear (the nodes they may gather, those their bag is full for), and whether E is held. */
+export interface AnglerHere {
+  readonly feet: Point;
+  readonly able: boolean;
+  readonly mounted: boolean;
+  readonly menu: boolean;
+  readonly island: boolean;
+  readonly social: boolean;
+  readonly gear: { readonly nodes: readonly GearNode[]; readonly full?: readonly number[] } | null;
+  readonly held: boolean;
+}
+
+/** What the forge draws for `dress`, as `skillMove` asks it. */
+export const movesOf = (forge: Pick<Cards, 'drawsWhole' | 'frames'>, dress: Dress): ForgeMoves => ({
+  drawsWhole: (anim) => forge.drawsWhole(dress, anim),
+  frames: (anim) => forge.frames(dress.body, anim),
+});
+
+/** The deed a line shows, its ring's share (null for none), for the prompt; none while it flies and waits. */
+export function lineDeed(view: ActView): { readonly words: string; readonly held: number | null } | null {
+  if (view.phase === 'wind') return { words: CAST, held: view.wind };
+  if (view.phase === 'tug') return { words: STRIKE, held: null };
+  if (view.phase === 'haul') return { words: REEL, held: view.fill };
+  return null;
+}
+
+/** A node of water within reach of `feet` that the player may still fish, as the room finds the first: on their level
+ *  with nothing solid between (`reach.ts`). */
+export function pondAt(feet: Point, nodes: readonly GearNode[], full: readonly number[]): GearNode | null {
+  const near = (node: GearNode) =>
+    Math.hypot(node.x - feet[0], node.y - feet[1]) <= NODE_REACH_M && reachesGround(feet, node.x, node.y);
+  return nodes.find((node) => node.skill === FISHING && near(node) && !full.includes(node.index)) ?? null;
+}
+
+/** Whether the player may cast at all where they stand: E free, on foot, no menu open. */
+const free = (here: AnglerHere): boolean => here.able && !here.mounted && !here.menu;
+
+/** The rod as the walker holds it (`Walker.rod`). */
+export interface Rod {
+  readonly tool: ToolHeld;
+  readonly move: { readonly anim: string; readonly progress: number } | null;
+}
+
+export class FootFishing implements Angling {
+  readonly line: LinePrediction;
+  /** Whether Use is held for the rod this frame, and at the last input; where the player stood last frame, the node
+   *  of water within reach then, and whether the look met the sea at the last input. */
+  private rodHeld = false;
+  private wasHeld = false;
+  private here: AnglerHere | null = null;
+  private pond: GearNode | null = null;
+  private sea = false;
+  /** The room's word on every line, the player's number, where the player stood as they cast, the nodes they may fish,
+   *  the lines whose end has been told and what is being told until when. */
+  private lines: LinesHeard = { anglers: [], acknowledged: 0 };
+  private player = -1;
+  private castFrom: Point = [0, 0, 0];
+  private nodes: readonly GearNode[] = [];
+  private readonly toldOf = new Set<string>();
+  private told: { readonly words: string; readonly until: number } | null = null;
+
+  private readonly rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>;
+
+  constructor(rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>) {
+    this.rules = rules;
+    this.line = new LinePrediction(rules);
+  }
+
+  /** Whether the player's line is out, which puts their weapon away. */
+  get out(): boolean {
+    return this.line.out;
+  }
+
+  /** Each input's part (`Fighting.angling`), its look `yaw` and `pitch` (radians) as the room takes them: a press of
+   *  Use for the rod casts where the room would take it, a line out steps on, and the input carries the rod's buttons.
+   *  A menu open puts the line away. */
+  tick(sequence: number, yaw: number, pitch: number, swing: boolean): RodTick {
+    const here = this.here;
+    this.sea = !!here && free(here) && !here.social && this.rules.seaAhead(here.feet, yaw, pitch, here.island);
+    const held = this.rodHeld;
+    const pressed = held && !this.wasHeld;
+    this.wasHeld = held;
+    if (!this.line.out && pressed && (this.pond || this.sea)) this.line.cast(sequence, swing, yaw);
+    else if (this.line.out) this.line.step(sequence, held, swing, yaw);
+    const away = here?.menu && this.line.out ? ROD_PUT_AWAY : 0;
+    return { rod: (held ? ROD_HELD : 0) | away, out: this.line.out };
+  }
+
+  /** The room's word on the lines, once each word: the player's own sets the page's. */
+  heard(lines: LinesHeard, player: number, clock: number): void {
+    if (lines === this.lines && player === this.player) return;
+    [this.lines, this.player] = [lines, player];
+    const own = lines.anglers.find((angler) => angler.player === player) ?? null;
+    this.line.heard(own?.act ?? null, lines.acknowledged);
+    // The act's own dice differ for every cast and stay as they were once it ends: its end is told once.
+    const view = own && actView(own.act);
+    const key = own ? `${own.act[45]}:${own.act[46]}` : '';
+    const words = view?.phase === 'done' && !this.toldOf.has(key) ? endWords(view.ending) : null;
+    if (own && view?.phase === 'done') this.toldOf.add(key);
+    if (words) this.told = { words, until: clock + TOLD_S };
+  }
+
+  /** One frame: the Use E offers: the line's while it is out (its words empty while it flies and waits), else `other`
+   *  (anything else within reach), else a cast where one is taken (the look's sea as at the last input). E held holds
+   *  the rod while its Use is the one offered. */
+  frame(here: AnglerHere, other: Use | null): Use | null {
+    this.here = here;
+    this.nodes = here.gear?.nodes ?? [];
+    const pond = free(here) ? pondAt(here.feet, this.nodes, here.gear?.full ?? []) : null;
+    this.pond = pond;
+    if (!this.line.out) this.castFrom = here.feet;
+    const act = this.line.act;
+    const rod = this.line.out || (!other && (!!pond || (this.sea && free(here))));
+    this.rodHeld = rod && here.held;
+    if (!rod) return other;
+    const deed = this.line.out && act ? lineDeed(actView(act)) : { words: CAST, held: null };
+    const where = pond ? { at: [pond.x, pond.y] as const } : {};
+    return { words: deed?.words ?? '', run: () => undefined, holds: true, ...where, ...this.ringOf(deed) };
+  }
+
+  /** The prompt's ring for a deed: its share, where it has one. */
+  private ringOf(deed: { readonly held: number | null } | null): { readonly held?: number } {
+    return deed?.held === null || deed?.held === undefined ? {} : { held: deed.held };
+  }
+
+  /** What the player is told of their line now, at `clock` seconds: how one lost ended, for a while. */
+  said(clock: number): string[] {
+    return this.told && clock < this.told.until ? [this.told.words] : [];
+  }
+
+  /** The reel meter over the crosshair for the player's line, or none. */
+  meter(): Node | null {
+    return meterNode(this.line.out && this.line.act ? actView(this.line.act) : null);
+  }
+
+  /** The rod in the player's hands while their line is out: the first person's tool, and the figure's move by the
+   *  line's state where the forge draws it whole for them (`skillMoves.ts`); none otherwise. */
+  held(moves: ForgeMoves): Rod | null {
+    const act = this.line.act;
+    if (!this.line.out || !act) return null;
+    const view = actView(act);
+    const phase = ROD_PHASES.find((each) => each === view.phase) ?? 'idle';
+    const shown = skillMove({ skill: 'fishing', phase }, moves);
+    // The walker plays a move by its progress: the middle of the frame keeps it there.
+    const move = shown && { anim: shown.move, progress: (shown.frame + 0.5) / Math.max(1, moves.frames(shown.move)) };
+    return { tool: rodHeld(view), move };
+  }
+
+  /** Every line near as ribbons of marks seen from `eye`, at `now` seconds: each line from its rod's tip, and its
+   *  float, on the sea at 0 m or on the node of water it went into, `ground` the height there. */
+  marks(eye: Point, now: number, ground: (x: number, y: number) => number | null): number[] {
+    const marks: number[] = [];
+    const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
+    const own = this.lines.anglers.find((angler) => angler.player === this.player);
+    const ownLine = this.line.act && { act: this.line.act, from: own?.from ?? this.castFrom, node: own?.node ?? null };
+    for (const line of [...(ownLine ? [ownLine] : []), ...others]) {
+      const view = actView(line.act);
+      const tip = figureTip(line.from, view.castYaw);
+      const pond = line.node === null ? null : this.nodes.find((node) => node.index === line.node);
+      const thrown = castOf(line.from, view.castYaw, view.throwM);
+      const [x, y] = pond ? [pond.x, pond.y] : [thrown.at[0], thrown.at[1]];
+      const surface = line.node === null ? 0 : (ground(x, y) ?? line.from[2]);
+      const cast = { ...thrown, at: [x, y, surface] as const };
+      const float = floatOf(view, tip, cast, now);
+      if (!float) continue;
+      const length = Math.hypot(float.at[0] - tip[0], float.at[1] - tip[1], float.at[2] - tip[2]);
+      ribbon(marks, eye, lineRibbon(linePoints(tip, float.at, sagOf(view, length))));
+      for (const piece of floatRibbons(float)) ribbon(marks, eye, piece);
+    }
+    return marks;
+  }
+}

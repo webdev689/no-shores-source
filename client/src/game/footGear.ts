@@ -38,7 +38,7 @@ const ACTS = [
   ['Fish', 'Fishing'],
 ] as const;
 /** How long a felling, a quarrying and a reaping are held at least, as the room has them (`gather/mod.rs`): the hold
- *  stands in for each act's own play, and says it done, rough, once full. A fishing the room refuses for now. */
+ *  stands in for each act's own play, and says it done, rough, once full. Water is fished with the rod. */
 export const GATHER_S = [1.35, 0.9, 2.1] as const;
 
 /** A life skill's level at its XP in all: the highest whose ten times its square it holds, 100 at most
@@ -153,8 +153,8 @@ export function useAt(
   const words = `${act} · ${skill} ${skillLevel(gear?.standing?.skillXp[node.skill] ?? 0)}`;
   const run = () => ask({ kind: ASKS.gather, node: node.index });
   const seconds = GATHER_S[node.skill];
-  // A fishing is only asked, and the room says it comes later.
-  if (seconds === undefined) return { words, run, at: [node.x, node.y] };
+  // A node of water is fished with the rod, which offers its cast (`footFishing.ts`).
+  if (seconds === undefined) return null;
   const done = () => ask({ kind: ASKS.gatherDone, node: node.index, slot: 0 });
   return { words, run, hold: { kind: 'node', index: node.index, seconds, done }, holds: true, at: [node.x, node.y] };
 }

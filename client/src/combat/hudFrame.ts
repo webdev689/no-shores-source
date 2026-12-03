@@ -32,6 +32,8 @@ export interface HudFrame {
   /** The crosshair: a ranged one while it aims or is out in first person, the melee one while a melee weapon is
    *  drawn. */
   readonly crosshair?: CrosshairFrame | null;
+  /** What stands over the crosshair besides it, drawn by its own maker: a line's reel meter (`reelMeter.ts`). */
+  readonly overCrosshair?: Node | null;
   /** The shots left, beside the crosshair, while the Ranged loadout is drawn; null while they are not shown. */
   readonly ammo?: number | null;
   /** The Ranged loadout's capacity, by which few shots left read as low; null unknown. */

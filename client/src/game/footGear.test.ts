@@ -63,7 +63,7 @@ test('E at a counter opens its tab, and near a node asks the room to work it, sa
   );
 });
 
-test('each node is offered by its act, held its least time, and a fishing is only asked', () => {
+test('each node is offered by its act, held its least time, and a node of water is left to the rod', () => {
   const asked: GearAsk[] = [];
   const near = 10 + NODE_REACH_M - 0.1;
   const offered = (skill: number) => {
@@ -71,15 +71,13 @@ test('each node is offered by its act, held its least time, and a fishing is onl
     return useAt(near, 0, {}, gear, (each) => asked.push(each));
   };
   const words = [0, 1, 2, 3].map((skill) => offered(skill)?.words);
-  assert.deepEqual(words, ['Fell · Forestry 0', 'Mine · Quarrying 0', 'Reap · Gathering 0', 'Fish · Fishing 0']);
+  assert.deepEqual(words, ['Fell · Forestry 0', 'Mine · Quarrying 0', 'Reap · Gathering 0', undefined]);
   assert.deepEqual(
     [0, 1, 2].map((skill) => offered(skill)?.hold?.seconds),
     [...GATHER_S],
   );
-  const fishing = offered(3);
-  assert.equal(fishing?.hold, undefined, 'no hold: the room says fishing comes later');
-  fishing?.run();
-  assert.deepEqual(asked, [{ kind: ASKS.gather, node: 3 }]);
+  assert.equal(offered(3), null, 'the rod offers its cast there (`footFishing.ts`)');
+  assert.deepEqual(asked, [], 'nothing asked');
 });
 
 test('a node is not offered while the room says a full stock refuses it', () => {

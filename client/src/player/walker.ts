@@ -3,6 +3,7 @@ import type { Contact, FirstPerson } from '../firstperson/firstPerson.ts';
 import { FIELD_OF_VIEW } from '../editor/orbit.ts';
 import { widened } from './playerCamera.ts';
 import { ART_LIGHTS } from '../firstperson/fpFrames.ts';
+import type { ToolHeld } from '../firstperson/toolPictures.ts';
 import type { Pace } from '../firstperson/weaponMachine.ts';
 import type { Look } from '../network/messages.ts';
 import { SPELLS } from '../network/artMessages.ts';
@@ -110,6 +111,10 @@ export class Walker {
   /** A fall the player died of, as the figure shows it: tumbling down or lying where it landed, facing `facing`; null
    *  for none. */
   fall: { readonly tumbling: boolean; readonly facing: number } | null = null;
+  /** The rod while the player's line is out: the first person's tool, and the figure's move where the forge draws it
+   *  whole (the game's `footFishing.ts` sets it); null otherwise. */
+  rod: { readonly tool: ToolHeld; readonly move: { readonly anim: string; readonly progress: number } | null } | null =
+    null;
   lookDress: string;
   private readonly firstPerson: FirstPerson;
   private readonly forge: Cards;
@@ -336,6 +341,7 @@ export class Walker {
       dye: outfit.dye ?? null,
       own: ownColours(outfit),
       body: dress.body,
+      tool: this.rod?.tool ?? null,
       yaw: player.yaw,
       pitch: player.pitch,
       // The lens as first person sees it, widened, so the fists on a wall stand where it shows them.
@@ -389,9 +395,7 @@ export class Walker {
         anima: fight?.anima ?? null,
         act: player.act
           ? { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds }
-          : whistling === null
-            ? null
-            : { anim: WHISTLE_MOVE, progress: whistling },
+          : (this.rod?.move ?? (whistling === null ? null : { anim: WHISTLE_MOVE, progress: whistling })),
         // A bow's draw plays with the first person's, and a shot's frames over a gun's aim pose.
         fight: this.fall
           ? { kind: this.fall.tumbling ? 'tumble' : 'down', progress: 1 }
