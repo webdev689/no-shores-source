@@ -241,6 +241,27 @@ fn the_oaks_roots_run_through_the_square_and_leave_a_way_round_it() {
 }
 
 #[test]
+fn a_lantern_hangs_from_each_of_the_oaks_limbs_over_its_roots() {
+    let social = &town().social;
+    let oak = oak();
+    let lanterns: Vec<_> = social
+        .solids
+        .iter()
+        .filter(|solid| {
+            solid.material == Material::Glow && libm::hypot(solid.at[0] - oak[0], solid.at[1] - oak[1]) < 12.0
+        })
+        .collect();
+    assert_eq!(lanterns.len(), 3, "a lantern under each of the three limbs");
+    for lantern in lanterns {
+        let (out, high) = (libm::hypot(lantern.at[0] - oak[0], lantern.at[1] - oak[1]), lantern.at[2] - social.level);
+        // Over the roots' bed, under the limb, over a head: its light reaches the trunk and the benches.
+        assert!((5.0..super::oak::ROOT_BED_M).contains(&out), "a lantern hangs {out:.1} m from the trunk");
+        assert!((3.0..5.5).contains(&high), "a lantern's glass hangs {high:.1} m over the square");
+        assert!(lantern.size[0] < 0.65 && lantern.size[1] > 0.1, "a lantern's glass, neither coals nor a pane");
+    }
+}
+
+#[test]
 fn its_places_are_named_inside_its_ring() {
     let social = &town().social;
     let names: Vec<&str> = social.areas.iter().map(|area| area.name.as_str()).collect();
