@@ -1,7 +1,7 @@
 //! The act that works a node: begun within reach, said done no sooner than its least time, kept while the body stays
 //! within a metre past its reach, let go of losing nothing, and paid by the skill, more XP for a clean act.
 
-use super::{ACT_MOST_TICKS, ACT_REACH_MORE_M, FISHING_LATER, MaterialNode, least_ticks};
+use super::{ACT_MOST_TICKS, ACT_REACH_MORE_M, MaterialNode, least_ticks};
 use crate::asks::{Asked, GATHER_GRACE_TICKS, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH};
 use crate::{Input, PlayerId, Room, Standing};
 use gear::skills::{Skill, gather_xp};
@@ -89,7 +89,7 @@ fn an_act_is_refused_out_of_reach_spent_down_mounted_at_water_and_where_no_table
     room.players.get_mut(&player).expect("in").spent.push((0, 0));
     assert_eq!(begin(&mut room, player, 0, 0), OUT_OF_REACH, "spent for them");
     stand(&mut room, player, [60.0, 0.0]);
-    assert_eq!(begin(&mut room, player, 3, 0), FISHING_LATER, "water: fishing comes later");
+    assert_eq!(begin(&mut room, player, 3, 0), OUT_OF_REACH, "water: fished with the rod, never held");
     stand(&mut room, player, [80.0, 0.0]);
     assert_eq!(begin(&mut room, player, 4, 0), OUT_OF_REACH, "a pile no table gives");
     assert!(!working(&room, player), "none of them begun");

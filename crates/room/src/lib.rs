@@ -506,6 +506,7 @@ impl Room {
         self.keep_arrivals();
         self.keep_patrol();
         self.keep_gathering();
+        self.keep_angling();
         self.keep_horses();
         self.keep_finds();
         self.keep_opening();

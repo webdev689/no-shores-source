@@ -4,7 +4,7 @@
 //! One asked for stays in the draw, counts, and what the stock cannot hold is lost. A node left nothing to draw is
 //! refused, and the page is told so it offers none. While diving, an island's resource fills the haul's stock.
 
-use super::{MaterialNode, least_ticks};
+use super::MaterialNode;
 use crate::{PlayerId, Room};
 use gear::character::STOCK_MOST;
 use gear::errand::Material;
@@ -60,17 +60,14 @@ impl Room {
                 .is_some_and(|table| table.of(node.skill).iter().all(|drawn| left_out.contains(&drawn.material)))
     }
 
-    /// The numbers of the nodes standing for `player` that their full stock refuses (`STOCK_FULL`), sent with their
-    /// gear so the page offers none of them.
+    /// The numbers of the nodes standing for `player` that their full stock refuses (`STOCK_FULL`), a pool fished
+    /// with the rod among them, sent with their gear so the page offers none of them.
     #[must_use]
     pub fn full_of(&self, player: PlayerId) -> Vec<u8> {
         let left_out = self.left_out(player);
         if left_out.is_empty() {
             return Vec::new();
         }
-        self.nodes_for(player)
-            .filter(|(_, node)| least_ticks(node.skill).is_some() && self.drawn_full(node, &left_out))
-            .map(|(number, _)| number)
-            .collect()
+        self.nodes_for(player).filter(|(_, node)| self.drawn_full(node, &left_out)).map(|(number, _)| number).collect()
     }
 }

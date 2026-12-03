@@ -2,9 +2,10 @@
 //! within reach (`Asked::Gather`), their page plays it, and says it done, clean or not (`Asked::GatherDone`): the room
 //! pays it once the act's least time has passed and the body still reaches the node, from the table of the room's
 //! place, and the node is spent for the player until it returns (`patrol.rs`). Let go of (`Asked::StopGather`), the
-//! act ends and nothing is lost. Where each room's nodes stand is `sites.rs`; what a full stock leaves out of a
-//! node's draw, `full.rs`.
+//! act ends and nothing is lost. Water is fished with the rod instead, from the player's own inputs (`fishing.rs`).
+//! Where each room's nodes stand is `sites.rs`; what a full stock leaves out of a node's draw, `full.rs`.
 
+pub mod fishing;
 mod full;
 mod sites;
 
@@ -34,8 +35,6 @@ pub const REAP: Act = Act { blows: 5, least_ticks: 126 };
 pub const ACT_REACH_MORE_M: f64 = 1.0;
 /// How long an act stands at most, ticks: thirty seconds, past which one no page said done ends.
 pub const ACT_MOST_TICKS: u64 = 30 * 60;
-/// A node of water is not worked yet: fishing comes with its own act.
-pub const FISHING_LATER: u8 = 119;
 
 /// How a node looks: a piece of a sea island's dressing, by its place in the island's plan; or a resource's pile, by
 /// its place in the catalogue, where a layout or a dungeon stands one.
@@ -57,11 +56,13 @@ pub struct MaterialNode {
 }
 
 /// A room's nodes, numbered by their place here as the page numbers them, and the place whose table they draw from
-/// where the room names one: a sea island's, or Beacon Shore's Explore (`Room::set_gather_place`).
+/// where the room names one: a sea island's, or Beacon Shore's Explore (`Room::set_gather_place`); and each player's
+/// rod at the water (`fishing.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Nodes {
     pub(crate) list: Vec<MaterialNode>,
     pub(crate) place: Option<&'static str>,
+    pub(crate) rods: std::collections::BTreeMap<PlayerId, fishing::Rod>,
 }
 
 /// An act under way: its node, the skill working it, the tick it began, and the body's health last tick.
@@ -73,7 +74,7 @@ pub struct Gathering {
     pub health: f64,
 }
 
-/// A skill's act; none for fishing, whose act is yet to come.
+/// A skill's act held at its node; none for fishing, whose act is the rod's (`fishing.rs`).
 #[must_use]
 pub fn act(skill: Skill) -> Option<Act> {
     match skill {
@@ -84,7 +85,7 @@ pub fn act(skill: Skill) -> Option<Act> {
     }
 }
 
-/// The least time a skill's act takes, ticks; none for fishing.
+/// The least time a skill's act held at its node takes, ticks; none for fishing.
 #[must_use]
 pub fn least_ticks(skill: Skill) -> Option<u64> {
     act(skill).map(|act| act.least_ticks)
@@ -132,6 +133,11 @@ impl Room {
         place.and_then(gear::skills::table)
     }
 
+    /// The table of the room's place, its sea island's or its island's, which the sea off its shore is fished from.
+    pub(crate) fn place_table(&self) -> Option<&'static Table> {
+        self.gather.place.or(self.island).and_then(gear::skills::table)
+    }
+
     /// Begins `player`'s act at `node`: refused as `gather_refused` says, or out of `NODE_REACH`. Their weapon is put
     /// away while it lasts (`stepping.rs`).
     pub(crate) fn gather(&mut self, player: PlayerId, node: u8) -> u8 {
@@ -150,33 +156,41 @@ impl Room {
         0
     }
 
+    /// Why `player` may not hold an act at `node` now, as its answer's code: refused as `node_refused` says, or it is
+    /// water, fished with the rod (`fishing.rs`) and never held.
+    pub(crate) fn gather_refused(&self, player: PlayerId, node: u8) -> Option<u8> {
+        let water = self.gather.list.get(usize::from(node)).is_some_and(|spot| least_ticks(spot.skill).is_none());
+        self.node_refused(player, node).or(water.then_some(OUT_OF_REACH))
+    }
+
     /// Why `player` may not work `node` now, as its answer's code, wherever they stand: it does not stand for them
     /// (they gathered it and it has not returned for them) or draws from no table, they are down or not landed, on
-    /// horseback, it is water, whose act is yet to come, or their full stock leaves it nothing to draw (`full.rs`).
-    pub(crate) fn gather_refused(&self, player: PlayerId, node: u8) -> Option<u8> {
+    /// horseback, or their full stock leaves it nothing to draw (`full.rs`).
+    pub(crate) fn node_refused(&self, player: PlayerId, node: u8) -> Option<u8> {
         let Some(spot) = self.gather.list.get(usize::from(node)) else { return Some(OUT_OF_REACH) };
         let (Some(fighter), Some(found)) = (self.fighter(player), self.players.get(&player)) else {
             return Some(OUT_OF_REACH);
         };
         let dead = fighter.dead() || matches!(found.standing, Standing::Dead { .. });
-        // On a sea island, only an account the sea says is landed there gathers, as only one scavenges.
-        let landed = self
-            .isle
-            .as_ref()
-            .and_then(|isle| isle.landed.as_ref())
-            .is_none_or(|landed| found.owner.as_ref().is_some_and(|owner| landed.contains_key(owner)));
+        let landed = self.landed_here(player);
         let spent = found.spent.iter().any(|&(spent, _)| spent == node);
         if spent || dead || !landed || self.table_of(spot).is_none() {
             Some(OUT_OF_REACH)
         } else if found.mounted {
             Some(MOUNTED)
-        } else if least_ticks(spot.skill).is_none() {
-            Some(FISHING_LATER)
         } else if self.drawn_full(spot, &self.left_out(player)) {
             Some(STOCK_FULL)
         } else {
             None
         }
+    }
+
+    /// Whether `player` may gather here: anywhere but a sea island, where only an account the sea says is landed there
+    /// gathers, as only one scavenges.
+    pub(crate) fn landed_here(&self, player: PlayerId) -> bool {
+        let owner = self.players.get(&player).and_then(|found| found.owner.as_ref());
+        let landed = self.isle.as_ref().and_then(|isle| isle.landed.as_ref());
+        landed.is_none_or(|landed| owner.is_some_and(|owner| landed.contains_key(owner)))
     }
 
     /// Whether a body reaches a node: within `reach` across, on its level and with nothing solid between but the
@@ -230,23 +244,41 @@ impl Room {
         }
     }
 
-    /// Pays `player` for working `node`: what its skill draws from its table (`Character::gather_by_skill`), but what
-    /// their full stock leaves out (`full.rs`), one more of it under a Rich Seam and one more for the Forager trait,
-    /// its Vestiges and gear thrown out as a kill's, and the node spent for them; told to their quests, bounties and
-    /// the passages' vein.
+    /// Pays `player` for working `node`: a gather of its skill from its table, but what their full stock leaves out
+    /// (`full.rs`, `pay_skill`), and the node spent for them; told to the passages' vein.
     fn pay_gather(&mut self, player: PlayerId, node: u8, clean: bool) -> u8 {
         let Some(spot) = self.gather.list.get(usize::from(node)).copied() else { return OUT_OF_REACH };
         let Some(table) = self.draw_of(player, &spot) else { return OUT_OF_REACH };
-        let (dice, level, source) = (self.dice(player), self.find_level(), self.source);
+        if self.pay_skill(player, spot.skill, &table, clean).is_none() {
+            return OUT_OF_REACH;
+        }
         let (isle, day, minute) = (self.isle.as_ref().map(|isle| isle.seed), self.day(), self.minute);
-        let rich_seam = self.current(passage::Current::RichSeam).is_some();
         let Some(found) = self.players.get_mut(&player) else { return OUT_OF_REACH };
+        found.spent.push((node, minute));
+        // On a sea island the node stays spent for the character until the day turns, in any room of it.
+        if let Some(seed) = isle {
+            found.character.activity.gather_on(day, seed, node);
+        }
+        if let Some(owner) = &found.owner {
+            self.gathered.entry(owner.clone()).or_default().push((node, minute));
+        }
+        self.vein_gathered(player, node);
+        0
+    }
+
+    /// Pays `player` a gather of `skill` from `table` (`Character::gather_by_skill`), one more of what it gave under a
+    /// Rich Seam and one more for the Forager trait, its Vestiges and gear thrown out as a kill's; told to their
+    /// quests and bounties. Answers the material it gave, none where the table gives nothing.
+    pub(crate) fn pay_skill(&mut self, player: PlayerId, skill: Skill, table: &Table, clean: bool) -> Option<Material> {
+        let (dice, level, source) = (self.dice(player), self.find_level(), self.source);
+        let rich_seam = self.current(passage::Current::RichSeam).is_some();
+        let found = self.players.get_mut(&player)?;
         let mut gathered = None;
         let spoils = crate::drops::laid(&mut found.character, |character| {
-            gathered = character.gather_by_skill(spot.skill, &table, clean, (level, source), &dice);
+            gathered = character.gather_by_skill(skill, table, clean, (level, source), &dice);
             gathered.as_mut().map(|gathered| std::mem::take(&mut gathered.vestiges)).unwrap_or_default()
         });
-        let Some(gathered) = gathered else { return OUT_OF_REACH };
+        let gathered = gathered?;
         let more = u16::from(rich_seam) + u16::from(found.character.has_trait("forager"));
         match gathered.material {
             Material::Island(resource) if more > 0 => {
@@ -257,14 +289,6 @@ impl Room {
             }
             _ => {}
         }
-        found.spent.push((node, minute));
-        // On a sea island the node stays spent for the character until the day turns, in any room of it.
-        if let Some(seed) = isle {
-            found.character.activity.gather_on(day, seed, node);
-        }
-        if let Some(owner) = &found.owner {
-            self.gathered.entry(owner.clone()).or_default().push((node, minute));
-        }
         found.character.tell(&gear::quests::Event::Gather(gear::skills::id_of(gathered.material)));
         found.gear_changed = true;
         let body = found.fighter.body;
@@ -274,8 +298,7 @@ impl Room {
             Material::Ship(_) => None,
         };
         self.saw(player, &gear::objectives::Feat::Gathered { resource });
-        self.vein_gathered(player, node);
-        0
+        Some(gathered.material)
     }
 }
 

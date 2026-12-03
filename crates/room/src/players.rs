@@ -67,7 +67,7 @@ pub struct Shown {
 /// hands hold (`combat::Arms` as its code); the room tick of the last snapshot their screen showed; a foe to stand
 /// before them, or every foe sent away, if they asked (the Test Ground's panel), and the foe's level (0 for none: it
 /// fights by combat's own numbers); whether they ask to respawn, fallen; an ask of their gear; a spell they cast;
-/// whether a menu is open on their screen; and whether they hold Use to revive a fallen ally (`revive.rs`).
+/// whether a menu is open; whether they hold Use to revive a fallen ally (`revive.rs`); the rod's buttons (`fishing.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Input {
     pub sequence: u32,
@@ -83,6 +83,7 @@ pub struct Input {
     pub cast: Option<crate::arts::Cast>,
     pub menu: bool,
     pub revive: bool,
+    pub rod: u8,
 }
 
 /// What a player asks of the room's foes: one of a type (the roster's number) at a rank (its number; a rank the type

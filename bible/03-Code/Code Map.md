@@ -137,6 +137,8 @@ decision, made in the same change as its entry here.
 | `crates/layout` | The [[Layouts]] of patrol areas and instances: areas, paths, carved land, villages grown along their ground (`town::grown`), set pieces, great works, walk-in rooms, sites and sections |
 | `crates/reach` | [[Reach]]: a node's section of the land, the warning past its edge, death beyond it and the respawn |
 | `crates/dungeon` | [[Dungeons]]: the patrol areas' dungeons, laid by DFO's Forge from a seed, rooms and corridors on a grid of 3.2 m cells |
+| `crates/fishing` | [[Fishing]]: the rod's act, DFO's, from the cast to the fish landed or lost, ticked once an input and crossing the wire whole as its numbers; its catch zone widened by the angler's Fishing |
+| `crates/room/src/gather/fishing.rs` | [[Fishing]] in the room: where a cast is taken, the bite rolled, the line run on each input and put away, and a fish landed paid as a clean gather of Fishing |
 | `crates/passage` | [[Passages]]: an island's week's web of passage zones, each zone laid whole (under ground by the Forge, or a hollow above it), its sites and pieces, and the depth's levels and currents' strength; the cache's pay is the gear's (`crates/gear/src/lamps.rs`) |
 | `crates/wilds` | [[Explore Hubs]]' wilderness: a region's handcrafted forest blocks (`content/explore/beacon-shore.json`), each laid whole from the week's seed (its ground, its trail, its trees, cliffs and rocks, its set pieces and caves, its way in and way on), and the endless line of them a trip rides through |
 | `crates/sweep` | How many cases a test sweeping the world checks: a fixed sample, or every case where `NO_SHORES_FULL_SWEEP` is set, as the nightly run does ([[Checks]]); only tests depend on it |

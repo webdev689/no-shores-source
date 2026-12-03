@@ -48,7 +48,7 @@ impl Nodes {
     /// Piles where a layout stands them (`MaterialNode::of_resource`), drawing from the room's place's table.
     #[must_use]
     pub fn of(list: Vec<MaterialNode>) -> Self {
-        Self { list, place: None }
+        Self { list, ..Self::default() }
     }
 
     /// A sea island's, with its middle at `at` in the world on `floor`: its plan's nodes (`isle::Plan::nodes`), a tree
@@ -66,7 +66,7 @@ impl Nodes {
             Some(MaterialNode { x, y, z: floor.height_at(x, y), skill, look })
         });
         let place = catalogue().resources.get(usize::from(resource)).map(|found| found.continent.as_str());
-        Self { list: list.collect(), place }
+        Self { list: list.collect(), place, ..Self::default() }
     }
 
     /// A dungeon's, drawn from `seed`: one to three veins of ore, pictured as Cairn Iron, and none or one pool of

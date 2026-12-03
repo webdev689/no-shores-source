@@ -34,6 +34,8 @@ impl Room {
                 if let Some(asked) = input.ask.take() {
                     self.take_ask(id, asked);
                 }
+                // A line out takes the attack as its strike and casts no spell (`gather/fishing.rs`).
+                self.angle(id, &mut input);
                 self.ask_cast(id, input.cast.filter(|_| !input.intent.controls.mounted));
                 // Nothing is fought from the saddle, as the page never asks it: no swing, guard, shot or aim.
                 if input.intent.controls.mounted {
@@ -47,6 +49,7 @@ impl Room {
                     found.fighter.kept.heal = 0;
                 }
                 let bearer = self.bears_lodestone(id);
+                let fishing = self.angling(id);
                 let kept = past.iter().find(|(kept, _)| *kept == seen).map(|(_, view)| view.as_slice());
                 let view = kept.map_or_else(|| Cow::Owned(self.fighters()), Cow::Borrowed);
                 let Some(found) = self.players.get_mut(&id) else { break };
@@ -55,8 +58,8 @@ impl Room {
                     continue;
                 }
                 // The Lodestone's bearer holds no weapon: their swing is its Strike (`breach/lodestone.rs`). Nor does
-                // one working a node, their weapon put away for their tool.
-                let away = bearer || found.gathering.is_some();
+                // one working a node or fishing, their weapon put away for their tool.
+                let away = bearer || found.gathering.is_some() || fishing;
                 let asked_arms =
                     if away { BARE_HANDS } else { allowed_arms(Arms::from_code(input.arms), &found.character) };
                 let held = found.fighter.holding(asked_arms);
