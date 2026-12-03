@@ -40,7 +40,7 @@ impl Dungeon {
     pub(crate) fn off_way_rooms(&self) -> Vec<usize> {
         let on_way = |room: usize| self.rooms[room].cells.iter().any(|cell| self.main_way.contains(cell));
         let mut off: Vec<usize> = (0..self.rooms.len())
-            .filter(|&room| room != self.way_in.room && room != self.end && !on_way(room))
+            .filter(|&room| room != self.way_in.room && room != self.end && !on_way(room) && !self.in_space(room))
             .filter(|&room| self.rooms[room].walk != u32::MAX)
             .collect();
         off.sort_by_key(|&room| {
@@ -74,8 +74,9 @@ impl Dungeon {
             return None;
         }
         // A dungeon of two rooms alone carves it beside the way in's, else the end's.
-        let mut hosts: Vec<usize> =
-            (0..self.rooms.len()).filter(|&room| room != self.way_in.room && room != self.end).collect();
+        let mut hosts: Vec<usize> = (0..self.rooms.len())
+            .filter(|&room| room != self.way_in.room && room != self.end && !self.in_space(room))
+            .collect();
         hosts.extend([self.way_in.room, self.end]);
         for size in CARVED {
             for &host in &hosts {

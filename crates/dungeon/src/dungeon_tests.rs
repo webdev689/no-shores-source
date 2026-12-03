@@ -21,16 +21,17 @@ fn every_dungeon(count: u32) -> impl Iterator<Item = Dungeon> {
 }
 
 #[test]
-fn every_dungeon_is_two_to_five_blocks_side_by_side_and_one_walk_from_its_way_in() {
+fn every_dungeon_is_three_to_five_blocks_side_by_side_and_one_walk_from_its_way_in() {
     for dungeon in every_dungeon(600) {
-        assert!((2..=5).contains(&dungeon.squares.len()));
+        assert!((BLOCKS.0..=BLOCKS.1).contains(&dungeon.squares.len()));
         for (number, square) in dungeon.squares.iter().enumerate().skip(1) {
             let touches = dungeon.squares[..number]
                 .iter()
                 .any(|other| square.0.abs_diff(other.0) + square.1.abs_diff(other.1) == 1);
             assert!(touches, "each block beside one laid before it");
         }
-        // Down the flights too; open air is no floor, a way down alone.
+        // Down the flights and over the spaces' ledges too; open air is no floor, a way down alone, and a Chasm's floor
+        // is reached by a fall alone.
         let mut reached = vec![false; dungeon.cells.len()];
         let mut todo = vec![dungeon.way_in.cell];
         reached[dungeon.way_in.cell] = true;
@@ -42,11 +43,15 @@ fn every_dungeon_is_two_to_five_blocks_side_by_side_and_one_walk_from_its_way_in
                 }
             }
         }
+        let fallen_to = |room: usize| {
+            dungeon.spaces.iter().any(|space| space.floor == room && space.kind == crate::SpaceKind::Chasm)
+        };
         for (cell, kind) in dungeon.cells.iter().enumerate() {
-            let floored = !matches!(kind, Cell::Rock | Cell::Void);
+            let floored =
+                !matches!(kind, Cell::Rock | Cell::Void) && dungeon.room_at(cell).is_none_or(|room| !fallen_to(room));
             assert!(!floored || reached[cell], "every open cell is walked to from the way in");
         }
-        assert!(dungeon.rooms.iter().all(|room| room.walk < u32::MAX));
+        assert!((0..dungeon.rooms.len()).all(|room| dungeon.rooms[room].walk < u32::MAX || fallen_to(room)));
     }
 }
 
@@ -242,6 +247,7 @@ fn a_rooms_walk_is_the_fewest_cells_crossed_from_the_way_in() {
         landmarks: Vec::new(),
         warrens: Vec::new(),
         pit: None,
+        spaces: Vec::new(),
     };
     let _ = laid.walk();
     assert_eq!(laid.rooms.iter().map(|room| room.walk).collect::<Vec<_>>(), [0, 3, u32::MAX]);
@@ -420,14 +426,16 @@ fn the_passages_two_styles_are_found_by_key_and_never_drawn_for_a_patrol() {
 }
 
 #[test]
-fn sizes_span_two_to_five_blocks_each_about_as_often() {
+fn sizes_span_three_to_five_blocks_each_about_as_often() {
     let mut counts = [0; 6];
     for dungeon in every_dungeon(2000) {
         counts[dungeon.squares.len()] += 1;
     }
     for (blocks, &count) in counts.iter().enumerate() {
         let drawn = (BLOCKS.0..=BLOCKS.1).contains(&blocks);
-        assert!(if drawn { (400..600).contains(&count) } else { count == 0 }, "{blocks} blocks in {count} of 2000");
+        let even = 2000 / (BLOCKS.1 - BLOCKS.0 + 1);
+        let near = (even * 9 / 10)..(even * 11 / 10);
+        assert!(if drawn { near.contains(&count) } else { count == 0 }, "{blocks} blocks in {count} of 2000");
     }
 }
 

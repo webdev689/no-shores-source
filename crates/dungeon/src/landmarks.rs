@@ -128,6 +128,7 @@ impl Dungeon {
     fn landmark_rooms(&self) -> Vec<usize> {
         let mut along: Vec<usize> = (0..self.rooms.len())
             .filter(|&room| room != self.way_in.room && room != self.end && !self.vaults.contains(&room))
+            .filter(|&room| !self.in_space(room))
             .collect();
         along.sort_by_key(|&room| (self.rooms[room].walk, room));
         let last = along.len().saturating_sub(1);

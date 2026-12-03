@@ -238,8 +238,9 @@ fn essentially_every_room_is_furnished_and_every_pattern_is_laid() {
                 scattered += 1;
             }
         }
-        rooms += dungeon.rooms.len();
-        furnished += holding.iter().filter(|&&holds| holds).count();
+        // A space's floor stands no props, where its ledges come down.
+        rooms += (0..dungeon.rooms.len()).filter(|&room| !dungeon.in_space(room)).count();
+        furnished += holding.iter().enumerate().filter(|&(room, &holds)| holds && !dungeon.in_space(room)).count();
     }
     let share = furnished as f64 / rooms as f64;
     assert!(share > 0.96, "{furnished} of {rooms} rooms furnished: {share}");

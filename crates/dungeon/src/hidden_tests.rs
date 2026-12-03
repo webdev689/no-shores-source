@@ -2,7 +2,18 @@
 //! off leaving every other room reached from the way in; where no room could be walled off, a small vault carved.
 
 use crate::descent_tests::DUNGEONS;
-use crate::{CELL_M, Cell, DOORWAY_HALF_M, Dungeon, JAMB_DEPTH_M, SIDES};
+use crate::{CELL_M, Cell, DOORWAY_HALF_M, Dungeon, JAMB_DEPTH_M, SIDES, STYLES};
+use std::sync::LazyLock;
+
+/// Dungeons of two blocks, which a vault must most often be carved into: from three blocks every dungeon has a room
+/// off its way to wall off.
+static PAIRS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
+    (0..1000_u32)
+        .map(|seed| {
+            Dungeon::forge_within(seed.wrapping_mul(2_654_435_761), STYLES[seed as usize % STYLES.len()], (2, 2))
+        })
+        .collect()
+});
 
 /// The cells a walk from the way in reaches with a room's cells shut, walked here apart from the forge's own check.
 fn reached_without(dungeon: &Dungeon, room: usize) -> Vec<bool> {
@@ -27,7 +38,9 @@ fn every_dungeon_hides_a_vault_whose_walls_fill_its_doorways_and_whose_walling_l
         assert!(dungeon.vaults.contains(&hidden), "{seed}: the hidden room is one of the vaults");
         assert!(hidden != dungeon.way_in.room && hidden != dungeon.end(), "{seed}: never the way in's or the end");
         let reached = reached_without(dungeon, hidden);
-        for (number, room) in dungeon.rooms.iter().enumerate().filter(|(number, _)| *number != hidden) {
+        // A Chasm's floor is reached by a fall alone, walled or not.
+        let walked = |(number, room): &(usize, &crate::Room)| *number != hidden && room.walk != u32::MAX;
+        for (number, room) in dungeon.rooms.iter().enumerate().filter(walked) {
             assert!(room.cells.iter().any(|&cell| reached[cell]), "{seed}: room {number} reached with it walled");
         }
         let doorways: Vec<_> =
@@ -59,7 +72,7 @@ fn every_dungeon_hides_a_vault_whose_walls_fill_its_doorways_and_whose_walling_l
 #[test]
 fn where_no_room_can_be_walled_off_a_small_vault_is_carved_one_cell_from_a_room_in_a_ring_of_rock() {
     let mut carved = 0;
-    for dungeon in DUNGEONS.iter() {
+    for dungeon in PAIRS.iter() {
         let Some(hidden) = dungeon.hidden else { continue };
         let room = &dungeon.rooms[hidden];
         // A carved vault's one doorway opens onto one cell of corridor whose far side is another room.
@@ -69,9 +82,10 @@ fn where_no_room_can_be_walled_off_a_small_vault_is_carved_one_cell_from_a_room_
         let Some(corridor) = dungeon.beside(frame.cell, frame.side) else { continue };
         let Some(host) = dungeon.beside(corridor, frame.side).and_then(|next| dungeon.room_at(next)) else { continue };
         carved += 1;
-        // Beside a room but the way in's and the end, or the way in's where those two are all it has.
-        assert!(host != hidden && host != dungeon.end());
-        assert!(host != dungeon.way_in.room || dungeon.rooms.len() == 3);
+        // Beside a room but the way in's and the end, or one of those two where no other room has room for it.
+        assert!(host != hidden);
+        let last_resort = host == dungeon.way_in.room || host == dungeon.end();
+        assert!(!last_resort || dungeon.rooms.len() <= 4, "the way in's or the end's in a dungeon of few rooms alone");
         assert!(room.width * room.depth <= 4 && room.cells.len() == room.width * room.depth);
         // Rock all round it but the corridor.
         for &cell in &room.cells {

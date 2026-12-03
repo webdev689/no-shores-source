@@ -6,6 +6,7 @@
 use crate::block::{BLOCK_CELLS, BlockLayout};
 use crate::descent::{BlockPlan, Gallery, plan_blocks, storey_counts};
 use crate::lane::Lane;
+use crate::spaces::{SpacePlan, plan_spaces, space_layout};
 use crate::styles::Style;
 use crate::{
     BLOCKS, CELL_M, CORRIDOR_HEIGHT_M, Cell, Dungeon, FLIGHT_CEILING_M, SIDES, STOREYS_MOST, Side, Stair, WallDoor,
@@ -37,12 +38,13 @@ fn grow(lane: &mut Lane, count: usize) -> Vec<(isize, isize)> {
 }
 
 /// How a dungeon's blocks are laid before their rooms: its looks, the first its own; each block's look among them;
-/// each block's storeys; and whether a block is joined only to the one before it and the one after.
+/// each block's storeys; whether a block is joined only to the one before it and the one after; and its spaces.
 struct Laying {
     looks: Vec<Style>,
     block_looks: Vec<usize>,
     block_storeys: Vec<usize>,
     linear: bool,
+    spaces: Vec<SpacePlan>,
 }
 
 impl Dungeon {
@@ -61,7 +63,7 @@ impl Dungeon {
     }
 
     /// The dungeon a seed lays in a style within `blocks`, no block deeper than `most` storeys (1 to STOREYS_MOST):
-    /// at 1, every block one storey.
+    /// at 1, every block one storey; at SPACE_STOREYS_LEAST or more, with its spaces (`spaces.rs`).
     #[must_use]
     pub fn forge_storeys(seed: u32, style: Style, blocks: (usize, usize), most: usize) -> Self {
         let count = Lane::named(&format!("size:{seed}")).int(blocks.0, blocks.1);
@@ -69,8 +71,10 @@ impl Dungeon {
         let deeper = Lane::named(&format!("deeper:{seed}")).chance(DEEPER_SHARE) && count > 1;
         let looks = if deeper { vec![style, style.style_below()] } else { vec![style] };
         let block_looks = (0..count).map(|number| usize::from(deeper && number + 1 == count)).collect();
-        let block_storeys = storey_counts(seed, count, most.clamp(1, STOREYS_MOST));
-        Self::forge_laid(seed, Laying { looks, block_looks, block_storeys, linear: false })
+        let most = most.clamp(1, STOREYS_MOST);
+        let mut block_storeys = storey_counts(seed, count, most);
+        let spaces = plan_spaces(seed, &mut block_storeys, most, false);
+        Self::forge_laid(seed, Laying { looks, block_looks, block_storeys, linear: false, spaces })
     }
 
     /// A mission's way down: a block for each of `storeys` (each its storeys, 1 to STOREYS_MOST), one after another,
@@ -82,11 +86,12 @@ impl Dungeon {
         let block_looks = (0..count).map(|number| usize::from(number + 1 == count)).collect();
         let block_storeys =
             (0..count).map(|number| storeys.get(number).map_or(1, |&storeys| storeys.clamp(1, STOREYS_MOST))).collect();
-        Self::forge_laid(seed, Laying { looks: vec![style, last], block_looks, block_storeys, linear: true })
+        let laying = Laying { looks: vec![style, last], block_looks, block_storeys, linear: true, spaces: Vec::new() };
+        Self::forge_laid(seed, laying)
     }
 
     /// The dungeon a seed lays as `laying` shapes it.
-    fn forge_laid(seed: u32, Laying { looks, block_looks, block_storeys, linear }: Laying) -> Self {
+    fn forge_laid(seed: u32, Laying { looks, block_looks, block_storeys, linear, spaces }: Laying) -> Self {
         let (style, count) = (looks[0], block_looks.len());
         let grown = grow(&mut Lane::named(&format!("squares:{seed}")), count);
         let (west, north) =
@@ -96,7 +101,7 @@ impl Dungeon {
         let columns = (squares.iter().map(|square| square.0).max().unwrap_or(0) + 1) * BLOCK_CELLS;
         let rows = (squares.iter().map(|square| square.1).max().unwrap_or(0) + 1) * BLOCK_CELLS;
         let styles: Vec<Style> = block_looks.iter().map(|&look| looks[look]).collect();
-        let plans = plan_blocks(seed, &squares, &block_storeys, &styles, linear);
+        let plans = plan_blocks(seed, &squares, &block_storeys, &styles, linear, &spaces);
         let storeys = block_storeys.iter().copied().max().unwrap_or(1);
         let plane = columns * rows;
         let door = WallDoor { cell: 0, side: Side::North, room: 0 };
@@ -129,13 +134,19 @@ impl Dungeon {
             landmarks: Vec::new(),
             warrens: Vec::new(),
             pit: None,
+            spaces: Vec::new(),
         };
         let layouts: Vec<Vec<BlockLayout>> = plans
             .iter()
             .enumerate()
             .map(|(number, plan)| {
+                let bottom = plan.storeys.len() - 1;
+                let spaced = spaces.iter().any(|space| space.block == number);
                 (0..plan.storeys.len())
                     .map(|storey| {
+                        if spaced {
+                            return space_layout(&plan.storeys[storey], storey, bottom);
+                        }
                         let name = if storey == 0 {
                             format!("block:{seed}:{number}")
                         } else {
@@ -165,6 +176,10 @@ impl Dungeon {
             .flat_map(|(number, storeys)| {
                 storeys.iter().enumerate().filter(|(_, layout)| layout.warren).map(move |(storey, _)| (number, storey))
             })
+            .collect();
+        dungeon.spaces = spaces
+            .iter()
+            .map(|space| dungeon.lay_space(seed, space, &plans[space.block], &owned[space.block]))
             .collect();
         dungeon.pillars = (0..dungeon.rooms.len()).flat_map(|room| dungeon.pillars_of(room)).collect();
         if let Some((x, y, side)) = layouts[0][0].exit_spot() {
@@ -327,6 +342,7 @@ impl Dungeon {
     fn dead_end_needing(&self, rooms: &core::ops::Range<usize>) -> Option<usize> {
         rooms.clone().find(|&room| {
             self.dead_end(room)
+                && !self.in_space(room)
                 && room != self.way_in.room
                 && room != self.end
                 && !self.vaults.contains(&room)

@@ -15,7 +15,7 @@ use crate::{CELL_M, Cell, SIDES, Side};
 
 /// Blocks a dungeon grows to, fewest and most, each count as likely; and the share of dungeons whose last block is
 /// laid in the style below.
-pub const BLOCKS: (usize, usize) = (2, 5);
+pub const BLOCKS: (usize, usize) = (3, 5);
 /// Blocks an Elite Dungeon grows to: four or five, longer than a patrol's.
 pub const ELITE_BLOCKS: (usize, usize) = (4, 5);
 /// A doorway's frame: the opening's half width, the jambs' depth into the corridor, and the lintel's underside (m).
@@ -126,6 +126,8 @@ pub struct Dungeon {
     pub warrens: Vec<(usize, usize)>,
     /// A mission's pit in its end room (`pit.rs`): only a linear way digs one.
     pub pit: Option<crate::Pit>,
+    /// The great spaces in the middle of its chain (`spaces.rs`), each crossed on its ledges.
+    pub spaces: Vec<crate::Space>,
 }
 
 impl Dungeon {

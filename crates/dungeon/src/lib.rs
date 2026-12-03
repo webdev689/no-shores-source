@@ -23,6 +23,7 @@ mod pit;
 mod props;
 mod purposes;
 mod shapes;
+mod spaces;
 mod storeys;
 mod styles;
 mod torches;
@@ -45,6 +46,7 @@ pub use pit::{PIT_KERB_M, Pit};
 pub use props::{HUNG_M, POSTS_A_ROOM, Prop, posts_for};
 pub use purposes::{Bank, Facing, Lay, Light, Lit, Pattern, Purpose};
 pub use shapes::{Ceiling, Roof, Shape};
+pub use spaces::{LEDGE_THICK_M, SPACE_ROOF_M, SPACE_STOREYS_LEAST, Space, SpaceKind};
 pub use storeys::{
     FLIGHT_CEILING_M, FLIGHT_CELLS, FLIGHT_M, STOREY_M, STOREYS_MOST, Span, Stair, storey_at, storey_floor,
     storey_under,
@@ -174,6 +176,8 @@ mod props_tests;
 mod purposes_tests;
 #[cfg(test)]
 mod shapes_tests;
+#[cfg(test)]
+mod spaces_tests;
 #[cfg(test)]
 mod storeys_tests;
 #[cfg(test)]
