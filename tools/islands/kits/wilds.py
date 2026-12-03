@@ -6,7 +6,11 @@ y south, z up, metres; the front at -y.
 import math
 import random
 
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
 import catalog
+import details
 import shapes
 
 # A wall's stones: how long and how high, metres (a range).
@@ -18,10 +22,41 @@ BOARD_M = 0.06
 RAFTER = (0.12, 0.16)
 # A chapel's stones, larger and squarer: dressed, not rubble.
 BIG = {'block': (0.8, 1.4), 'course': (0.42, 0.58)}
+# How far an arch's stones stand proud of its wall's faces, and a spandrel's slab sits back from them, metres.
+PROUD_M = 0.03
+# How far a piece's mesh may stray past its size, metres: the envelope's own tolerance.
+OVER_M = 0.02
 
 
 def _size(module):
     return catalog.MODULES[module]['size']
+
+
+def _kept(item, module, floor):
+    """A piece as built, neither moved nor stretched, so the numbers it was built by are its module's and its solids
+    (kits.json) and its joints with the pieces beside it stand where they were written. Refuses one that strays past
+    its size."""
+    x, y, z = _size(module)
+    points = [(vertex.co.x, -vertex.co.y, vertex.co.z) for vertex in item.data.vertices]
+    for axis, (low, high) in enumerate(((-x / 2, x / 2), (-y / 2, y / 2), (floor, z))):
+        least, most = min(point[axis] for point in points), max(point[axis] for point in points)
+        if least < low - OVER_M or most > high + OVER_M:
+            raise ValueError(f'{module} runs {least:.2f}..{most:.2f} along {"xyz"[axis]}, past its size '
+                             f'{low:g}..{high:g}')
+    return item
+
+
+def _caster(item):
+    """How high an object's faces first stand over or under a point of the module's frame, straight up (`up`) or
+    down from it; None where none do."""
+    data = item.data
+    tree = BVHTree.FromPolygons([vertex.co for vertex in data.vertices],
+                                [tuple(polygon.vertices) for polygon in data.polygons])
+
+    def height(x, y, z, up):
+        hit = tree.ray_cast(Vector((x, -y, z)), Vector((0.0, 0.0, 1.0 if up else -1.0)), 100.0)[0]
+        return None if hit is None else hit.z
+    return height
 
 
 def _wall(kit, runs, thick, seed, low=-0.6, alt=0.25, block=BLOCK, course=COURSE):
@@ -53,8 +88,8 @@ def _gable(kit, half, eave, ridge, thick, seed, broken=0.0, block=BLOCK, course=
 
 
 def _beam(kit, start, end, size=(0.2, 0.2), part='wood'):
-    """A squared timber from `start` to `end`, `size` across: a post, a sill, a brace, a fallen rafter."""
-    return kit.prism(start, end, size[0] * 0.7, sides=4, turn=45.0, part=part, smooth=None)
+    """A squared timber from `start` to `end`, `size[0]` square: a post, a sill, a brace, a fallen rafter."""
+    return kit.prism(start, end, size[0] / math.sqrt(2.0), sides=4, turn=45.0, part=part, smooth=None)
 
 
 def _roof(kit, x0, x1, half, eave, ridge, side, boards=True, seed=None):
@@ -94,10 +129,11 @@ def longhouse(kit, module):
     """A long house of stone below and timber above, its west gable stone to the ridge, its door in the front; its
     roof fallen in over the east half, rafters standing bare and two lying in it where they fell."""
     x, y, z = _size(module)
-    half_x, half_y, thick = x / 2 - 0.4, y / 2 - 0.3, 0.5
+    half_x, half_y, thick = x / 2 - 0.4, y / 2 - 0.6, 0.5
     eave, ridge = 3.2, z - 0.35
+    door = 0.6
     made = []
-    front = _wall(kit, [(-half_x, -0.6, 1.4), (-0.6, 0.6, None), (0.6, 2.4, 1.4), (2.4, half_x, 0.8)], thick,
+    front = _wall(kit, [(-half_x, -door, 1.4), (-door, door, None), (door, 2.4, 1.4), (2.4, half_x, 0.8)], thick,
                   f'{module}.front')
     made.append(kit.translate(front, 0, -half_y + thick / 2))
     back = _wall(kit, [(-half_x, 1.6, 1.4), (1.6, half_x, 1.0)], thick, f'{module}.back')
@@ -112,7 +148,13 @@ def longhouse(kit, module):
     inner = half_x - thick
     for side, plate_to in ((-1, 0.8), (1, 2.2)):
         wall_y = side * (half_y - thick / 2)
-        made.append(_beam(kit, (-inner, wall_y, 1.5), (inner if side > 0 else 2.4, wall_y, 1.5)))
+        if side > 0:
+            made.append(_beam(kit, (-inner, wall_y, 1.5), (inner, wall_y, 1.5)))
+        else:
+            # The front's sill stops either side of the door, a lintel over it on the posts beside it.
+            made.append(_beam(kit, (-inner, wall_y, 1.5), (-door - 0.1, wall_y, 1.5)))
+            made.append(_beam(kit, (door + 0.1, wall_y, 1.5), (2.4, wall_y, 1.5)))
+            made.append(_beam(kit, (-inner * 0.2 - 0.1, wall_y, 2.15), (inner * 0.2 + 0.1, wall_y, 2.15)))
         made.append(_beam(kit, (-inner, wall_y, eave), (plate_to, wall_y, eave)))
         for post in range(6):
             px = -inner + (2 * inner) * post / 5
@@ -126,21 +168,21 @@ def longhouse(kit, module):
                                along='z', across='x', width=0.22, split=0.3, seed=f'{module}.infill{side}'))
     # The roof: whole at the west, its boards gone from the east half, the ridge snapped.
     made.append(_beam(kit, (-half_x, 0, ridge - 0.05), (0.9, 0, ridge - 0.05), (0.22, 0.22)))
-    made.append(_roof(kit, -half_x, 0.6, half_y + 0.4, eave - 0.2, ridge, 1, seed=f'{module}.roofS'))
-    made.append(_roof(kit, -half_x, -1.8, half_y + 0.4, eave - 0.2, ridge, -1, seed=f'{module}.roofN'))
-    made.append(_roof(kit, -1.0, 0.9, half_y + 0.4, eave - 0.2, ridge, -1, boards=False))
+    made.append(_roof(kit, -half_x, 0.6, half_y + 0.3, eave - 0.2, ridge, 1, seed=f'{module}.roofS'))
+    made.append(_roof(kit, -half_x, -1.8, half_y + 0.3, eave - 0.2, ridge, -1, seed=f'{module}.roofN'))
+    made.append(_roof(kit, -1.0, 0.9, half_y + 0.3, eave - 0.2, ridge, -1, boards=False))
     made.append(_beam(kit, (1.8, -half_y + 0.4, 0.05), (2.6, 0.2, 2.2), RAFTER))
     made.append(_beam(kit, (3.6, half_y - 0.6, 0.05), (2.9, -0.4, 1.6), RAFTER))
-    made.append(_rubble(kit, [(3.2, -half_y - 0.5, 0.5), (4.3, -half_y - 0.2, 0.4), (half_x + 0.4, 1.4, 0.45)],
+    made.append(_rubble(kit, [(3.2, -half_y - 0.3, 0.5), (4.3, -half_y - 0.15, 0.4), (half_x + 0.1, 1.4, 0.45)],
                         f'{module}.rubble'))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.6), (x / 2, y / 2, z))
+    return _kept(kit.join(made), module, -0.6)
 
 
 def cottage(kit, module):
     """A stone cottage, its walls broken down to the sill on one side, its roof gone but for its ridge and a few
     rafters, its chimney standing whole against its east gable."""
     x, y, z = _size(module)
-    half_x, half_y, thick = x / 2 - 0.9, y / 2 - 0.2, 0.55
+    half_x, half_y, thick = x / 2 - 0.9, y / 2 - 0.35, 0.55
     eave, ridge = 2.6, 5.3
     made = []
     front = _wall(kit, [(-half_x, -1.6, 2.6), (-1.6, -0.6, None), (-0.6, 1.0, 1.9), (1.0, half_x, 1.0)], thick,
@@ -167,9 +209,9 @@ def cottage(kit, module):
     made.append(_beam(kit, (half_x - 0.3, 0, ridge), (half_x - 2.6, 0, ridge - 0.15), (0.2, 0.2)))
     made.append(_roof(kit, half_x - 2.4, half_x - 0.5, half_y + 0.3, eave - 0.1, ridge, -1, boards=False))
     made.append(_beam(kit, (-half_x + 0.6, half_y - 0.8, 0.05), (0.4, -half_y + 0.9, 1.4), RAFTER))
-    made.append(_rubble(kit, [(-half_x - 0.3, 0.6, 0.6), (-0.2, -half_y - 0.6, 0.5), (1.6, -half_y - 0.4, 0.4),
+    made.append(_rubble(kit, [(-half_x - 0.3, 0.6, 0.6), (-0.2, -half_y - 0.1, 0.5), (1.6, -half_y - 0.1, 0.4),
                               (-1.4, 0.5, 0.5)], f'{module}.rubble'))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.6), (x / 2, y / 2, z))
+    return _kept(kit.join(made), module, -0.6)
 
 
 def barn(kit, module):
@@ -179,7 +221,9 @@ def barn(kit, module):
     half_x, half_y = x / 2 - 0.3, y / 2 - 0.6
     eave, ridge = 3.4, z - 0.3
     made = [kit.translate(_wall(kit, [(-half_x, half_x, 0.45)], 0.5, f'{module}.plinthN'), 0, -half_y),
-            kit.translate(_wall(kit, [(-half_x, half_x, 0.45)], 0.5, f'{module}.plinthS'), 0, half_y)]
+            kit.translate(_wall(kit, [(-half_x, half_x, 0.45)], 0.5, f'{module}.plinthS'), 0, half_y),
+            kit.translate(kit.rotate_z(_wall(kit, [(-half_y + 0.25, half_y - 0.25, 0.45)], 0.5, f'{module}.plinthW'),
+                                       -90), -half_x, 0)]
     bays = 5
     for bay in range(bays + 1):
         px = -half_x + 0.2 + (2 * half_x - 0.4) * bay / bays
@@ -198,13 +242,13 @@ def barn(kit, module):
                            across='y', width=0.28, split=0.4, seed=f'{module}.gable'))
     made.append(_beam(kit, (-half_x, 0, ridge), (half_x - 2.2, 0, ridge), (0.24, 0.24)))
     for side in (-1, 1):
-        made.append(_roof(kit, -half_x, 0.4, half_y + 0.5, eave - 0.3, ridge, side, seed=f'{module}.roof{side}'))
-        made.append(_roof(kit, 0.4, half_x - 2.4, half_y + 0.5, eave - 0.3, ridge, side, boards=False))
+        made.append(_roof(kit, -half_x, 0.4, half_y + 0.35, eave - 0.3, ridge, side, seed=f'{module}.roof{side}'))
+        made.append(_roof(kit, 1.3, half_x - 2.4, half_y + 0.35, eave - 0.3, ridge, side, boards=False))
     made.append(_beam(kit, (half_x - 1.6, -half_y + 0.3, 0.05), (half_x - 2.4, 0.6, 2.8), RAFTER))
     made.append(_beam(kit, (half_x - 0.6, half_y - 0.8, 0.05), (half_x - 2.5, -0.2, 3.3), RAFTER))
     made.append(kit.planks((half_x - 3.0, -1.4, 0.0), (half_x - 0.8, 0.2, BOARD_M), along='x', across='y',
                            width=0.24, split=0.3, seed=f'{module}.fallen'))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.6), (x / 2, y / 2, z))
+    return _kept(kit.join(made), module, -0.6)
 
 
 def well(kit, module):
@@ -216,23 +260,28 @@ def well(kit, module):
             kit.jitter(kit.ring((0.0, 0.0, 0.88), 0.92, 0.08, sides=14, tube_sides=4, part='moss'), 0.03,
                        seed=f'{module}.moss')]
     for side in (-1, 1):
-        made.append(_beam(kit, (side * 0.95, 0, 0.6), (side * 0.95, 0, z - 0.9), (0.16, 0.16)))
-    made.append(_beam(kit, (-1.05, 0, z - 0.95), (1.05, 0, z - 0.95), (0.14, 0.14)))
-    made.append(kit.cylinder((-0.85, 0, 1.75), (0.85, 0, 1.75), 0.11, sides=8, part='wood'))
-    made.append(kit.rope([(0.0, 0.0, 1.75), (0.02, 0.0, 1.2), (0.0, 0.0, 0.7)], 0.02, sides=4, part='rope'))
+        made.append(_beam(kit, (side * 0.95, 0, 0.6), (side * 0.95, 0, z - 0.32), (0.16, 0.16)))
+    made.append(_beam(kit, (-1.05, 0, z - 0.37), (1.05, 0, z - 0.37), (0.14, 0.14)))
+    made.append(kit.cylinder((-0.85, 0, 2.2), (0.85, 0, 2.2), 0.11, sides=8, part='wood'))
+    made.append(kit.rope([(0.0, 0.0, 2.2), (0.02, 0.0, 1.45), (0.0, 0.0, 0.7)], 0.02, sides=4, part='rope'))
     slope = kit.planks((-1.25, 0, 0), (1.25, 0.95, BOARD_M), along='y', across='x', width=0.25, seed=f'{module}.roof')
-    made.append(kit.translate(kit.rotate(slope, -35, 'x'), 0, 0, z - 0.75))
+    made.append(kit.translate(kit.rotate(slope, -35, 'x'), 0, 0, z - 0.14))
     fallen = kit.planks((-1.1, 0, 0), (1.1, 0.9, BOARD_M), along='y', across='x', width=0.25,
                         seed=f'{module}.fallen')
     made.append(kit.translate(kit.rotate(fallen, 70, 'x'), 0, -1.22, 0.0))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.5), (x / 2, y / 2, z))
+    return _kept(kit.join(made), module, -0.5)
 
 
-def _window(kit, x0, x1, top, thick):
-    """A pointed window's head over a gap in a wall along x: the arch, thick as the wall."""
-    half = (x1 - x0) / 2
-    return kit.arch(half, top - half * 1.1, 0.3, -thick / 2, thick / 2, shape='pointed', stones=5, x=(x0 + x1) / 2,
-                    part='stoneAlt')
+def _pointed(kit, x0, x1, spring, ring, head, thick, stones, keystone=0.0):
+    """A pointed head over a gap x0..x1 in a wall along x, `thick` deep: its arch `ring` deep springing at `spring`,
+    standing a little proud of the wall's faces, and the spandrels over it up to `head` a little back from them."""
+    half, middle = (x1 - x0) / 2, (x0 + x1) / 2
+    arch = kit.arch(half, spring, ring, -thick / 2 - PROUD_M, thick / 2 + PROUD_M, shape='pointed', stones=stones,
+                    keystone=keystone, x=middle, part='stoneAlt')
+    under = details.arch_curve(half, spring, shape='pointed', x=middle)
+    slab = kit.extrude_outline(under + [(x1, head), (x0, head)], -thick / 2 + PROUD_M, thick / 2 - PROUD_M, 'xz',
+                               part='stone', smooth=None)
+    return kit.join([arch, slab])
 
 
 def chapel(kit, module):
@@ -240,15 +289,14 @@ def chapel(kit, module):
     windows down its sides; its roof fallen in but for a few rafters at the front, its east wall broken down at the
     back, its altar standing."""
     x, y, z = _size(module)
-    half_x, half_y, thick = x / 2 - 0.5, y / 2 - 0.3, 0.7
+    half_x, half_y, thick = x / 2 - 0.6, y / 2 - 0.6, 0.7
     eave, ridge = 4.8, 7.6
     made = []
     door = (-0.9, 0.9)
     front = kit.join([_wall(kit, [(-half_x, door[0], eave), (door[0], door[1], None), (door[1], half_x, eave)],
                             thick, f'{module}.front', **BIG),
-                      _wall(kit, [(door[0], door[1], eave)], thick, f'{module}.overDoor', low=3.4, **BIG),
-                      kit.arch(-door[0], 2.4, 0.35, -thick / 2, thick / 2, shape='pointed', stones=7, keystone=0.1,
-                               part='stoneAlt'),
+                      _wall(kit, [(door[0], door[1], eave)], thick, f'{module}.overDoor', low=4.4, **BIG),
+                      _pointed(kit, door[0], door[1], 2.4, 0.35, 4.4, thick, 7, keystone=0.1),
                       _gable(kit, half_x, eave, ridge, thick, f'{module}.frontGable', **BIG)])
     made.append(kit.translate(front, 0, -half_y + thick / 2))
     # The bell-cote: two piers and a pointed arch on the gable's peak, a little gable over, the bell hung in it.
@@ -273,8 +321,7 @@ def chapel(kit, module):
         for number, (w0, w1) in enumerate(windows):
             wall.append(_wall(kit, [(w0, w1, 2.0)], thick, f'{module}.sill{side}.{number}', **BIG))
             if not (broken and number == 2):
-                wall.append(_wall(kit, [(w0, w1, eave)], thick, f'{module}.head{side}.{number}', low=3.9, **BIG))
-                wall.append(_window(kit, w0, w1, 4.2, thick))
+                wall.append(_pointed(kit, w0, w1, 3.5, 0.3, eave, thick, 5))
         wall = kit.join(wall)
         wall = kit.rotate_z(wall, -90 if side < 0 else 90)
         made.append(kit.translate(wall, side * (half_x - thick / 2), 0))
@@ -299,9 +346,9 @@ def chapel(kit, module):
     made.append(_beam(kit, (-1.6, 1.0, 0.05), (1.2, -1.6, 1.0), RAFTER))
     made.append(_beam(kit, (1.8, 3.5, 0.05), (-0.8, 2.2, 0.7), RAFTER))
     made.append(kit.bevelled_box(-1.2, half_y - 2.2, -0.3, 1.2, half_y - 1.2, 1.0, bevel=0.05, part='stoneAlt'))
-    made.append(_rubble(kit, [(half_x + 0.6, 3.5, 0.6), (half_x + 0.9, 5.0, 0.5), (1.8, 4.0, 0.5),
-                              (half_x + 0.4, 6.2, 0.45)], f'{module}.rubble'))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.6), (x / 2, y / 2, z))
+    made.append(_rubble(kit, [(half_x + 0.15, 3.5, 0.6), (half_x + 0.2, 5.0, 0.5), (1.8, 4.0, 0.5),
+                              (half_x + 0.15, 6.2, 0.45)], f'{module}.rubble'))
+    return _kept(kit.join(made), module, -0.6)
 
 
 def _noise(seed, count=4):
@@ -317,12 +364,20 @@ def _noise(seed, count=4):
 
 def _faces_out(faces):
     """Faces wound the other way when the topmost faces down: a sweep's band, its outside out."""
-    def normal(face):
-        (a, _), (b, _), (c, _) = face[0], face[1], face[2]
-        u, v = [b[k] - a[k] for k in range(3)], [c[k] - a[k] for k in range(3)]
-        return (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
     top = max(faces, key=lambda face: sum(point[2] for point, _ in face))
-    return faces if normal(top)[2] > 0 else [list(reversed(face)) for face in faces]
+    return faces if shapes.normal_of([point for point, _ in top])[2] > 0 else [face[::-1] for face in faces]
+
+
+def _capped(sections):
+    """A band's two ends closed, each across its section from its outer arch to its inner (a section is the outer arch
+    and then the inner, back the other way, as many points each), so its hollow never shows where it ends."""
+    caps = []
+    for section, way in ((sections[0], -1.0), (sections[-1], 1.0)):
+        count = len(section) // 2
+        for number in range(count - 1):
+            quad = [section[number], section[number + 1], section[-2 - number], section[-1 - number]]
+            caps.append(shapes.facing(shapes.flat(quad), (0.0, way, 0.0)))
+    return caps
 
 
 def _finer(arch):
@@ -358,8 +413,12 @@ def _band(outer, inner, length, slices, seed, rough=(1.1, 0.55), flare=None):
                 ring.append((ax * scale + out[0] * push, y,
                              -0.8 if foot else max(az * (scale if az > 0 else 1.0) + out[1] * push, -0.6)))
         sections.append(ring)
-    return _faces_out(shapes.sweep(sections, closed=True))
+    return _faces_out(shapes.sweep(sections, closed=True)) + _capped(sections)
 
+
+# How far a mouth's band stops behind its rocks' faces, and how high its brow stands, metres.
+RECESS_M = 1.2
+BROW_M = 9.0
 
 TUNNEL_INNER = [(-5.4, -0.8), (-5.6, 1.2), (-5.4, 2.8), (-5.0, 4.2), (-4.1, 5.5), (-2.8, 6.5), (-1.4, 7.1), (0.0, 7.3),
                 (1.4, 7.1), (2.8, 6.5), (4.1, 5.5), (5.0, 4.2), (5.4, 2.8), (5.6, 1.2), (5.4, -0.8)]
@@ -375,54 +434,86 @@ def _arch_out(width, height, foot=-0.8):
     return points
 
 
-def _roots(kit, spots, seed):
-    """Roots hanging through a roof: each spot (x, y, z of the roof there, length)."""
+def _roots(kit, roof, spots, seed):
+    """Roots hanging through a roof (`roof`, a caster over the rock): each spot (x, y, length), three roots round it,
+    each from a little up inside the rock right over where it hangs; none where no roof is over it (a shaft)."""
     draw = kit.seeded(seed)
     made = []
-    for x, y, z, length in spots:
+    for x, y, length in spots:
         for _ in range(3):
             sx, sy = x + draw.uniform(-0.6, 0.6), y + draw.uniform(-0.6, 0.6)
             drop = length * draw.uniform(0.5, 1.0)
             bow = (draw.uniform(-0.6, 0.6), draw.uniform(-0.6, 0.6), 0.0)
-            points = kit.bent((sx, sy, z + 0.3), (sx + bow[0] * 0.5, sy + bow[1] * 0.5, z - drop), bow, steps=4)
+            z = roof(sx, sy, 1.0, True)
+            if z is None:
+                continue
+            points = kit.bent((sx, sy, z + 0.25), (sx + bow[0] * 0.5, sy + bow[1] * 0.5, z - drop), bow, steps=4)
             made.append(kit.tube(points, [0.09, 0.07, 0.05, 0.035, 0.02], sides=5, part='bark'))
     return kit.join(made)
+
+
+def _draped(kit, ground, x0, x1, y0, y1, step, part, seed, lift=0.06, steep=0.5):
+    """A sheet laid over the top of rock (`ground`, a caster), x0..x1 by y0..y1 in cells `step` apart, `lift` over
+    it: moss on a brow. A cell over a drop (its corners further apart in height than `steep`) is left out."""
+    columns, rows = round((x1 - x0) / step), round((y1 - y0) / step)
+    height = {}
+    for column in range(columns + 1):
+        for row in range(rows + 1):
+            x, y = x0 + column * step, y0 + row * step
+            height[column, row] = ground(x, y, 40.0, False)
+    faces = []
+    for column in range(columns):
+        for row in range(rows):
+            corners = [(column, row), (column + 1, row), (column + 1, row + 1), (column, row + 1)]
+            zs = [height[corner] for corner in corners]
+            if None in zs or max(zs) - min(zs) > steep:
+                continue
+            quad = [(x0 + c * step, y0 + r * step, z + lift) for (c, r), z in zip(corners, zs)]
+            faces.append(shapes.facing(shapes.flat(quad), (0.0, 0.0, 1.0)))
+    return kit.jitter(kit.mesh(faces, part=part, name='draped', smooth=60.0, closed=False), 0.03, seed=seed)
 
 
 def tunnel(kit, module):
     """A stretch of rock tunnel, its walls rough and its roof arched, roots hanging through it: laid end to end along
     a trail, overlapping, it winds as the trail does."""
     x, y, z = _size(module)
-    faces = _band(_arch_out(x / 2 - 0.6, z - 0.8), TUNNEL_INNER, y, 10, module)
-    made = [kit.mesh(faces, part='rock', name='tunnel', smooth=50.0, closed=False),
-            _roots(kit, [(-1.6, -1.5, 6.6, 2.4), (2.2, 2.0, 6.3, 1.8)], f'{module}.roots'),
-            kit.rock(-4.4, 1.6, -0.3, (1.6, 2.2, 1.3), seed=f'{module}.foot0', detail=1, roughness=0.3),
-            kit.rock(4.3, -2.2, -0.3, (1.4, 1.8, 1.0), seed=f'{module}.foot1', detail=1, roughness=0.3)]
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.8), (x / 2, y / 2, z))
+    faces = _band(_arch_out(x / 2 - 0.75, z - 0.8), TUNNEL_INNER, y, 10, module)
+    rock = kit.mesh(faces, part='rock', name='tunnel', smooth=50.0, closed=False)
+    made = [_roots(kit, _caster(rock), [(-1.6, -1.5, 2.4), (2.2, 2.0, 1.8)], f'{module}.roots'), rock,
+            kit.rock(-4.8, 1.6, -0.3, (1.3, 2.2, 1.3), seed=f'{module}.foot0', detail=1, roughness=0.3),
+            kit.rock(4.8, -2.2, -0.3, (1.2, 1.8, 1.0), seed=f'{module}.foot1', detail=1, roughness=0.3)]
+    return _kept(kit.join(made), module, -0.8)
 
 
 def mouth(kit, module):
     """A cave's mouth in a rock face: the tunnel's rock widening to the front, where great rocks stand as its cheeks
     and its brow, ferns hanging over it and moss on its brow."""
     x, y, z = _size(module)
-    faces = _band(_arch_out(x / 2 - 1.6, z - 3.2), TUNNEL_INNER, y, 12, module,
-                  flare=lambda share: 1.0 + 0.22 * max(0.0, 1.0 - share * 2.2))
-    made = [kit.mesh(faces, part='rock', name='mouth', smooth=50.0, closed=False)]
     front = -y / 2
+    # The band stops a little behind the rocks' faces, which close round its front.
+    faces = _band(_arch_out(x / 2 - 1.6, z - 3.2), TUNNEL_INNER, y - RECESS_M, 12, module,
+                  flare=lambda share: 1.0 + 0.22 * max(0.0, 1.0 - share * 2.2))
+    made = [kit.translate(kit.mesh(faces, part='rock', name='mouth', smooth=50.0, closed=False), 0, RECESS_M / 2)]
     for number, (cx, cz, sx, sy, sz) in enumerate([(-8.8, -0.6, 6.2, 4.0, 10.0), (8.8, -0.6, 6.2, 4.2, 9.0),
                                                    (0.0, 7.4, 13.0, 4.4, 5.2), (-4.5, 9.0, 8.0, 4.0, 4.6),
                                                    (4.8, 8.6, 7.0, 4.2, 4.6), (-10.5, -0.6, 3.0, 4.0, 6.0),
                                                    (10.5, -0.6, 3.0, 4.0, 5.0)]):
-        made.append(kit.rock(cx, front + sy / 2 - 0.4, cz, (sx, sy, sz), seed=f'{module}.face{number}', detail=2,
+        made.append(kit.rock(cx, front + sy / 2 + 0.6, cz, (sx, sy, sz), seed=f'{module}.face{number}', detail=2,
                              roughness=0.22, base=0.15))
-    made.append(kit.jitter(kit.box(-5.0, front - 0.2, 12.0, 5.0, front + 3.2, 12.6, part='moss'), 0.3,
-                           seed=f'{module}.moss'))
+    rock = kit.join(made)
+    over = _caster(rock)
+    made = [rock, _draped(kit, over, -5.0, 5.0, front + 1.0, front + 3.4, 0.4, 'moss', f'{module}.moss')]
     for number in range(7):
         fx = -4.2 + 1.4 * number
-        made.append(kit.frond((fx, front + 0.6, 11.6), -90 + 8 * (number - 3), 1.8, 0.5, 1.3,
-                              part='leaf' if number % 2 else 'leafAlt'))
-    made.append(_roots(kit, [(-1.2, front + 3.0, 7.6, 1.6), (1.8, front + 6.0, 7.0, 2.0)], f'{module}.roots'))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.8), (x / 2, y / 2, z))
+        # Each frond from the brow's front edge: the first rock high over the mouth, looking in from its front.
+        edge = next(((fy, top) for fy in (front + 0.6 + 0.2 * step for step in range(20))
+                     if (top := over(fx, fy, 40.0, False)) is not None and top > BROW_M), None)
+        if edge:
+            # Out over the edge as far as the mouth's face, no further.
+            made.append(kit.frond((fx, edge[0] + 0.1, edge[1] - 0.05), -90 + 8 * (number - 3),
+                                  min(1.1, edge[0] - front - 0.1), 0.5, 1.6, part='leaf' if number % 2 else 'leafAlt'))
+    made.append(_roots(kit, over, [(-1.2, front + 3.0, 1.6), (1.8, front + 6.0, 2.0)], f'{module}.roots'))
+    return _kept(kit.join(made), module, -0.8)
 
 
 def chamber(kit, module):
@@ -431,7 +522,10 @@ def chamber(kit, module):
     through its roof, fallen rocks along its walls."""
     x, y, z = _size(module)
     outer_r, inner_r, inner_z, hole = x / 2, x / 2 - 3.0, z - 3.6, 2.6
-    door_half, door_high = 5.4, 7.6
+    # Each door is the tunnel's own arch, so a tunnel's end (crates/wilds `CHAMBER_DOOR_M` from the middle) stands under
+    # its roof whole; the rock round it stays quiet, so that roof reaches out as far as the tunnel needs it.
+    door_half = max(abs(px) for px, _ in TUNNEL_INNER)
+    door_high = max(pz for _, pz in TUNNEL_INNER) + 0.3
     bump, lump = _noise(f'{module}.bump', 6), _noise(f'{module}.lump', 3)
     sides, rows = 72, 13
     sections = []
@@ -442,6 +536,7 @@ def chamber(kit, module):
         floor = -0.8
         if abs(x_at_door) < door_half:
             floor = max(floor, door_high * math.sqrt(1.0 - (x_at_door / door_half) ** 2))
+        quiet = min(1.0, max(0.2, (abs(x_at_door) - door_half) / 2.0))
         ring = []
         for radius, height, sign in ((outer_r, z, 1), (inner_r, inner_z, -1)):
             low = math.asin(max(-1.0, min(1.0, floor / height)))
@@ -452,13 +547,16 @@ def chamber(kit, module):
             for number, angle in enumerate(angles):
                 amount = 1.4 if sign > 0 else 1.0
                 push = (bump(turn * 5.0, angle * 6.0) * 0.6 + lump(turn * 2.0, angle * 2.5)) * amount * sign
-                push *= min(1.0, (top - angle) * 4.0)
+                push *= min(1.0, (top - angle) * 4.0) * quiet
                 reach = radius * math.cos(angle) + push * math.cos(angle)
                 ring.append((reach * across, reach * along, max(floor, height * math.sin(angle) +
                                                                 push * math.sin(angle) * 0.5)))
         sections.append(ring)
     faces = _faces_out(shapes.sweep(sections + [sections[0]], closed=True))
-    made = [kit.mesh(faces, part='rock', name='chamber', smooth=50.0, closed=False)]
+    dome = kit.mesh(faces, part='rock', name='chamber', smooth=50.0, closed=False)
+    # Roots round the shaft's rim, hanging from just past its edge, and two more through the roof.
+    rim = [(hole * 1.3 * math.cos(math.tau * k / 6), hole * 1.3 * math.sin(math.tau * k / 6), 3.0) for k in range(6)]
+    made = [_roots(kit, _caster(dome), rim + [(5.0, -4.0, 2.4), (-6.0, 3.0, 2.0)], f'{module}.roots'), dome]
     draw = kit.seeded(module)
     for number in range(9):
         turn = math.tau * (number + 0.5) / 9 + draw.uniform(-0.15, 0.15)
@@ -468,13 +566,9 @@ def chamber(kit, module):
         made.append(kit.rock(at * math.cos(turn), at * math.sin(turn), -0.4,
                              (draw.uniform(2.0, 3.4), draw.uniform(2.0, 3.0), draw.uniform(1.4, 2.6)),
                              seed=f'{module}.fallen{number}', detail=1, roughness=0.3))
-    rim = [(hole * math.cos(math.tau * k / 6), hole * math.sin(math.tau * k / 6), inner_z - 0.6, 3.0)
-           for k in range(6)]
-    made.append(_roots(kit, rim + [(5.0, -4.0, inner_z - 2.5, 2.4), (-6.0, 3.0, inner_z - 3.5, 2.0)],
-                       f'{module}.roots'))
-    made.append(kit.jitter(kit.ring((0.0, 0.0, z - 0.4), hole + 0.6, 0.5, sides=12, tube_sides=5, part='moss'),
+    made.append(kit.jitter(kit.ring((0.0, 0.0, z - 0.7), hole + 0.6, 0.5, sides=12, tube_sides=5, part='moss'),
                            0.15, seed=f'{module}.moss'))
-    return kit.fit(kit.join(made), (-x / 2, -y / 2, -0.8), (x / 2, y / 2, z))
+    return _kept(kit.join(made), module, -0.8)
 
 
 def build(kit):

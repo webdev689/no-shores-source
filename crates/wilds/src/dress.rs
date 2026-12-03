@@ -56,10 +56,12 @@ const MOUTH: &str = "wilds.cave.mouth";
 const TUNNEL: &str = "wilds.cave.tunnel";
 const CHAMBER: &str = "wilds.cave.chamber";
 /// How far a tunnel's stretches run into a mouth, metres; how far apart their middles stand at most, so they overlap
-/// as the trail winds; and how far a chamber's walls are from its middle at the tunnel's foot, inside its outer face.
+/// as the trail winds; and how far from a chamber's middle a tunnel ends: under the roof over the chamber's door
+/// (tools/islands/kits/wilds.py `chamber`), which runs from 9.5 m out to past 12.5 m, so no sky shows between them
+/// even where the tunnel turns off the chamber's way.
 const TUNNEL_INTO_M: f64 = 2.0;
 const TUNNEL_EVERY_M: f64 = 5.0;
-const CHAMBER_DOOR_M: f64 = 13.5;
+const CHAMBER_DOOR_M: f64 = 11.5;
 /// How far in from a cave piece's sides its roof covers, metres: no fern or grass grows under it; how far in from a
 /// tunnel's or a mouth's sides a tree may stand, its trunk through the rock's flank and its crown over the rock, as on
 /// the banks; and how far past a chamber's outer face a tree stands, so its crown keeps out of the dome.
