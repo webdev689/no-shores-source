@@ -25,7 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
-- #371 Character screen about 1.8 s sooner, and unused code removed
+- #374 Crouch removed: C and B held only let go of a ledge or a wall
 
 ## Built
 
@@ -71,6 +71,9 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **Crouch removed (#374)**: tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a wall
+  in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
+  loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
 - **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
   first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
   and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
