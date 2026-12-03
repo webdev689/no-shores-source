@@ -421,9 +421,10 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   room is told so, clean or not; if it says too soon, it is told again once the act's least time has passed, and a
   second time the act is let go. Escape, a window opened, a blow taken, the saddle or walking off stops it, and the room
   is told to stop. A refusal stands beneath the deed a moment; a fishing is asked and the room says it comes later. A
-  spent node stands worked out for the player alone until the room stands it again at the day's turn ([[Islands]]),
-  and another player working shows the skill's move where the forge draws it for them; what their work does to the
-  node is not in the snapshot, so it is not shown. Within 2.5 m of a chest it reads "Hold to open the chest", within
+  spent node stands worked out for the player alone until the room stands it again at the day's turn ([[Islands]],
+  [[Explore's Forest]]), and another player working shows the skill's move where the forge draws it for them; what
+  their work does to the node is not in the snapshot, so it is not shown. Within 2.5 m of a chest it reads "Hold to
+  open the chest", within
   1.5 m of a container's sides "Hold to search the" and its kind (crate, cabinet, cupboard, dresser, shelves,
   wardrobe, sarcophagus or tomb, by its model's family); held a second, or a
   second and a half, on the same ring and sound, it asks the room to open it, before any other use but a public

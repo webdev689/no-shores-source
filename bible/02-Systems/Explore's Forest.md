@@ -20,6 +20,7 @@ code:
   - crates/room/src/forest_dead.rs#bands_of
   - crates/room/src/forest_dead.rs#pay_forest_find
   - crates/gear/src/forest_week.rs#ForestWeek
+  - crates/room/src/gather/sites.rs#forest_nodes
   - content/explore/notes.json
   - client/src/game/explore/forestDead.ts#ForestDeadShown
 ---
@@ -122,6 +123,14 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   as a sea island's is ([[Dungeons]]), its tier rising with depth: Normal to depth 10, Elite to 20, Abyss deeper, each
   asking what a sea's dungeon of its tier asks. The trip is kept in it; out of it, by its exit or a fall, the player
   stands 1.5 m before the door in the block, facing out.
+- **Its nodes.** Each block stands two or three of its own trees, felled with the woodaxe (Forestry), and one or two
+  of its own ferns, reaped with the sickle (Gathering), where the ground beside them lets a body stand. They are chosen
+  as a sea island chooses its trees and shrubs ([[Islands]], "Resource nodes"): each at its piece's edge, at least 12 m
+  from the others, drawn from the block's own seed, so every copy of the block stands the same. A block has no rock to
+  quarry ([[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]]). Each
+  pays from the region's table, the Beacon Shore's, as its bodies do. A node worked stays spent for that character
+  until the day turns at 09:00 UTC, in every copy of the block, kept beside their week (`gear::forest_week`); the page
+  draws it worked, a stump or a reaped patch, until then.
 - **On the page.** The room module lays a tract of a hub's week's trip at a depth, and its ground, as the room will
   (`room_forest_tract`, `room_forest_heights`), with the middle of the hub's region, whose sky lights it, and where
   nothing grows (under a cave's roof); the page reads both, checking every field before it draws from it, and refuses a
@@ -139,8 +148,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   blocks with the block's name and how deep the player has travelled, nor the way back by the way in to the block before
   or to Underbough. What a player finds in the blocks is decided
   ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]); of
-  it the Grey Tithe's bands, the dead, the questlines, the barren blocks' waves and the blocks' dungeons are built,
-  and the material nodes are not; no picture yet shows them.
+  it the Grey Tithe's bands, the dead, the questlines, the barren blocks' waves, the blocks' dungeons and their trees'
+  and ferns' nodes are built; no pond stands for Fishing, and no picture yet shows them.
 - A note lies nowhere to be seen: it is read at its body. The questline's cache is the plain chest.
 - The cave has no underground stream, and from over it its tunnel shows as a ridge of rock between its banks, since
   the ground cannot run over it.
