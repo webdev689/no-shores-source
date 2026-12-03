@@ -36,9 +36,7 @@ status: in force
 
 - **On a clock.** A patrol space's public events come at set times, the next one's time shown ahead, and each has a
   countdown to finish it, as Destiny 1's ([[Gear and Power Follow Destiny 1 Vanilla]],
-  [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]]). Replaced: the events happen at random among
-  the first region's three zones, each at a set place, each zone with one of its own
-  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]).
+  [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]]).
 - **Nothing lasting.** A failed or ignored event ends and comes round again; the space does not change.
 - **What it pays**: gear (a chest at its end, a better tier for a bonus objective), materials and faction reputation
   ([[Factions]]), for now.

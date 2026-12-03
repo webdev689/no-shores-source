@@ -1,9 +1,12 @@
 ---
 type: decision
 date: 2026-12-03
-status: in force
+status: replaced
 ---
 # The First Region Becomes Three Themed Zones, Linked by Linear Ways
+
+Replaced the same day, before it was built, by
+[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]].
 
 > "So I think I want to stick with the region we have everything in instead of expanding to new zones. They can of
 > course remain, but I really want to focus on our first region.
@@ -107,8 +110,7 @@ Fissure and which the Grey Tithe raid, and what becomes of what stands in the Do
 - **An orb tells of a public event before it begins**: a ball of light floating high over its spot, seen from
   anywhere in its zone, its timer under it counting down to the event's start.
 
-It replaces, in part, [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (the Downs' design
-pass), [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]] (six or more
-dungeons), [[Public Events Run on a Clock, After Destiny 1]] (the clock) and
-[[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]] (the event on
-the map). The rest of the design is being talked through with the owner: its questions are in [[Open Questions]].
+It would have replaced, in part, [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]],
+[[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]],
+[[Public Events Run on a Clock, After Destiny 1]] and
+[[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]].

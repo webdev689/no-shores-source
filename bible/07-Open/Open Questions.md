@@ -6,15 +6,15 @@ type: index
 Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]]. Where the
 owner has said "later" or "not now", the owner's words follow the question.
 
-- **The first region's three zones**, being talked through with the owner
-  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]):
-  - Cairnmoor's public event is "one or the other": the Fissure, the Grey Tithe raid, or either at random each time it
-    comes?
-  - Which marks should the map still show?
+- **Explore**, being talked through with the owner
+  ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]):
+  - Does the Saltgrass Downs go, Explore taking its place?
+  - What is the hub town of Overlook's region called, and what is its theme?
+  - What should the wilderness past the pathway look like, or which game's do you picture?
+  - Where do the public events, the Breach's gate and the fights in the open go?
+  - A house a player buys in the hub town: what do they do with it, or which game's do you picture?
   - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr
     unique mission types."
-  - Where do the story's first mission, Under the Downs, and the Downs' three linear stretches (the Chalk Adit, the
-    Beacon Stair and the Tithe Barns) go?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of
