@@ -146,7 +146,7 @@ impl Room {
 
     /// The players the zone's foes count: those the room keeps, where it keeps anyone, so a joiner not yet let in, or
     /// turned away, adds none.
-    fn players_judged(&self) -> usize {
+    pub(crate) fn players_judged(&self) -> usize {
         let keeps = self.players.values().any(|found| found.owner.is_some());
         self.players.values().filter(|found| !keeps || found.owner.is_some()).count()
     }
@@ -350,7 +350,7 @@ impl Room {
     }
 
     /// One of the roster's foes at a depth, Veteran's share of its Minors standing as Majors.
-    fn member(&self, draws: &mut Mulberry32, depth: u8) -> (u8, Rank) {
+    pub(crate) fn member(&self, draws: &mut Mulberry32, depth: u8) -> (u8, Rank) {
         let members = roster(depth, self.strand()).members;
         let veteran = self.current(Current::Veteran).map_or(0.0, |strength| passage::zone::VETERAN * strength);
         let (number, rank) = members[index(draws, members.len())];
@@ -404,16 +404,8 @@ impl Room {
         if waves + size > self.counted_most() + self.crowding() {
             return;
         }
-        let players: Vec<(PlayerId, [f64; 3])> = self
-            .players
-            .iter()
-            .filter(|(_, player)| !player.fighter.dead())
-            .map(|(id, player)| (*id, [player.fighter.body.x, player.fighter.body.y, player.fighter.body.z]))
-            .collect();
-        let nearest =
-            |at: [f64; 2]| players.iter().map(|(_, body)| apart([body[0], body[1]], at)).fold(f64::INFINITY, f64::min);
-        let open = places.into_iter().filter(|at| nearest(*at) >= CLEAR_M);
-        let Some(from) = open.min_by(|one, two| nearest(*one).total_cmp(&nearest(*two))) else { return };
+        let players = self.players_standing();
+        let Some(from) = wave_from(&players, places) else { return };
         let mut ids = Vec::new();
         for nth in 0..size {
             let member = self.member(&mut draws, depth);
@@ -425,17 +417,7 @@ impl Room {
             let facing = players.first().map_or(0.0, |(_, body)| bearing(at, [body[0], body[1]]));
             ids.extend(self.stand_deal_foe(member, at, facing, 1_000 + called * 16 + nth as u32));
         }
-        let clock = self.clock;
-        for id in &ids {
-            let Some(foe) = self.foes.get(id) else { continue };
-            let here = [foe.fighter.body.x, foe.fighter.body.y];
-            let hunted = players.iter().min_by(|one, two| {
-                apart(here, [one.1[0], one.1[1]]).total_cmp(&apart(here, [two.1[0], two.1[1]])).then(one.0.cmp(&two.0))
-            });
-            if let (Some((player, body)), Some(foe)) = (hunted.copied(), self.foes.get_mut(id)) {
-                foe.brain.hunt(player, body, clock);
-            }
-        }
+        self.hunt_wave(&ids, &players);
         if let Some(zone) = self.zone_mut() {
             zone.round.waves = zone.round.waves.saturating_add(1);
             zone.round.wave_foes.extend(ids);
@@ -452,6 +434,24 @@ impl Room {
         nth: u32,
     ) -> Option<FighterId> {
         let levels = self.zone()?.levels;
+        let id = self.stand_wave_foe((number, rank), at, facing, (nth, Some(levels)))?;
+        if let Some(strength) = self.current(Current::Hardened)
+            && let Some(foe) = self.foes.get_mut(&id)
+        {
+            foe.grow(1.0 + passage::zone::HARDENED * strength);
+        }
+        Some(id)
+    }
+
+    /// A foe stood outside a band at `levels` (a wave's, a target's), on the mesh nearest `at`, posted where it stands:
+    /// the `nth` such foe's level and shield drawn from the room's seed.
+    pub(crate) fn stand_wave_foe(
+        &mut self,
+        (number, rank): (u8, Rank),
+        at: [f64; 2],
+        facing: f64,
+        (nth, levels): (u32, Option<(u8, u8)>),
+    ) -> Option<FighterId> {
         // Placed on the floor's level: a dungeon's rock and solids stand as tall as its walls, and a place inside one
         // read at its top finds no floor near and stands its foe up there, out of every player's reach.
         let ground = [at[0], at[1], self.floor.floor_at(at[0], at[1])];
@@ -471,14 +471,40 @@ impl Room {
         let place = self.floor.standing_clear(place);
         let id = self.stand_foe(::foes::foe_type(number)?, rank, place, facing, None);
         let (level, shield) =
-            crate::garrison::gird_of(self.world_seed ^ BAND_STREAM ^ 2, nth, Some(levels), self.shield_chance());
+            crate::garrison::gird_of(self.world_seed ^ BAND_STREAM ^ 2, nth, levels, self.shield_chance());
         self.gird(id, self.at_seas(level), shield);
-        if let Some(strength) = self.current(Current::Hardened)
-            && let Some(foe) = self.foes.get_mut(&id)
-        {
-            foe.grow(1.0 + passage::zone::HARDENED * strength);
-        }
         self.foes.get_mut(&id)?.brain.posted_at(place, facing);
         Some(id)
     }
+
+    /// The players standing, each with where they stand.
+    pub(crate) fn players_standing(&self) -> Vec<(PlayerId, [f64; 3])> {
+        let living = self.players.iter().filter(|(_, player)| !player.fighter.dead());
+        living
+            .map(|(id, player)| (*id, [player.fighter.body.x, player.fighter.body.y, player.fighter.body.z]))
+            .collect()
+    }
+
+    /// Sets each of a wave's foes `ids` hunting the player of `players` nearest it.
+    pub(crate) fn hunt_wave(&mut self, ids: &[FighterId], players: &[(PlayerId, [f64; 3])]) {
+        let clock = self.clock;
+        for id in ids {
+            let Some(foe) = self.foes.get(id) else { continue };
+            let here = [foe.fighter.body.x, foe.fighter.body.y];
+            let hunted = players.iter().min_by(|one, two| {
+                apart(here, [one.1[0], one.1[1]]).total_cmp(&apart(here, [two.1[0], two.1[1]])).then(one.0.cmp(&two.0))
+            });
+            if let (Some((player, body)), Some(foe)) = (hunted.copied(), self.foes.get_mut(id)) {
+                foe.brain.hunt(player, body, clock);
+            }
+        }
+    }
+}
+
+/// Where a wave stands of `places`: the one nearest a player of those at least CLEAR_M from every one.
+pub(crate) fn wave_from(players: &[(PlayerId, [f64; 3])], places: Vec<[f64; 2]>) -> Option<[f64; 2]> {
+    let nearest =
+        |at: [f64; 2]| players.iter().map(|(_, body)| apart([body[0], body[1]], at)).fold(f64::INFINITY, f64::min);
+    let open = places.into_iter().filter(|at| nearest(*at) >= CLEAR_M);
+    open.min_by(|one, two| nearest(*one).total_cmp(&nearest(*two)))
 }

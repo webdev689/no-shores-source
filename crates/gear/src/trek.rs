@@ -55,7 +55,7 @@ impl Character {
     /// it is in from now.
     pub fn trek_on(&mut self, block: (&str, u64, u32)) -> Result<u32, Refusal> {
         let trek = self.trek_in(block)?;
-        (trek.from, trek.depth) = (trek.depth, trek.depth + 1);
+        (trek.from, trek.depth, trek.dungeon) = (trek.depth, trek.depth + 1, false);
         Ok(trek.depth)
     }
 
@@ -66,14 +66,14 @@ impl Character {
         if trek.depth <= 1 {
             return Err(Refusal::NoTrek);
         }
-        (trek.from, trek.depth) = (trek.depth, trek.depth - 1);
+        (trek.from, trek.depth, trek.dungeon) = (trek.depth, trek.depth - 1, false);
         Ok(trek.depth)
     }
 
     /// Goes home to the hub town from the block at `depth`: the trip ends as the player comes into the hub town.
     pub fn trek_home(&mut self, block: (&str, u64, u32)) -> Result<(), Refusal> {
         let trek = self.trek_in(block)?;
-        (trek.from, trek.depth) = (trek.depth, 0);
+        (trek.from, trek.depth, trek.dungeon) = (trek.depth, 0, false);
         Ok(())
     }
 

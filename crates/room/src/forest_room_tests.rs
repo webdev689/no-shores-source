@@ -34,6 +34,10 @@ fn tract() -> &'static Tract {
 fn block() -> Room {
     let mut room = Room::forest(tract(), (HUB, WEEK, DEPTH));
     room.set_minute(minute_of(WEEK));
+    // A barren block's waves are `forest_waves_tests.rs`'s: here no wave comes and its way on stands open.
+    if let Some(super::Forest::Block(block)) = room.forest.as_mut() {
+        block.waves = None;
+    }
     room
 }
 
