@@ -326,4 +326,7 @@ fn the_levels_for_the_pages_test_are_written() {
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/skill_levels.json"), serde_json::Value::from(numbers).to_string())
         .expect("written");
+    // The card's chances of a gather's finds (`client/src/game/gearCards.test.ts`): each at level 0 and what 100 adds.
+    let chances = serde_json::json!({ "aurem": AUREM_CHANCE, "vestige": VESTIGE_CHANCE, "item": ITEM_CHANCE });
+    std::fs::write(format!("{folder}/skill_chances.json"), chances.to_string()).expect("written");
 }

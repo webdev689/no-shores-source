@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ASKS, type GearItem, type GearState } from '../network/gearMessages.ts';
 import { standing } from '../network/gearForTests.ts';
-import { cardOf, flyoutOf, inventoryPageOf, vaultOf, wearIn, wornFor } from './gearCards.ts';
+import { readFile } from 'node:fs/promises';
+import { GATHER_CHANCES, cardOf, flyoutOf, inventoryPageOf, vaultOf, wearIn, wornFor } from './gearCards.ts';
 import words from '../../../content/gear/words.json' with { type: 'json' };
 
 const item = (fields: Partial<GearItem>): GearItem => ({
@@ -345,4 +346,17 @@ test('a skill’s card says what it works, where, what it gives, and what its le
     'one material, so no rarer finds',
   );
   assert.deepEqual(fishing?.helps, ['Gives 100% more.', 'Each gather: Aurem 20.0%, a Vestige 5.0% and gear 2.0%.']);
+});
+
+test("a skill card's chances of Aurem, a Vestige and gear are the rules' own", async () => {
+  const written = await readFile(new URL('../../../target/protocol/skill_chances.json', import.meta.url), 'utf8').catch(
+    () => {
+      throw new Error('skill_chances.json is not written: run `cargo test -p gear`');
+    },
+  );
+  const rules = JSON.parse(written) as Record<'aurem' | 'vestige' | 'item', [number, number]>;
+  assert.deepEqual(
+    GATHER_CHANCES.map(([, base, more]) => [base, more]),
+    [rules.aurem, rules.vestige, rules.item],
+  );
 });

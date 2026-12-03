@@ -272,7 +272,7 @@ export const SKILLS = [
 
 /** A gather's chances of Aurem, a Vestige and a piece of gear: each at level 0, and what level 100 adds to it (gear's
  *  `AUREM_CHANCE`, `VESTIGE_CHANCE` and `ITEM_CHANCE`). */
-const GATHER_CHANCES = [
+export const GATHER_CHANCES = [
   ['Aurem', 0.12, 0.08],
   ['a Vestige', 0.02, 0.03],
   ['gear', 0.005, 0.015],
