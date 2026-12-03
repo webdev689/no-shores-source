@@ -14,7 +14,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #277 The game's copy on GitHub Pages starts again at webdev689.github.io: the bucket answers it and a sign-in comes
   back to it
 - #292 Hand-off: #285 merged and deployed
-- #364 A foe on another floor holds no one back: the nightly's dungeon sweep passes again
 - Draft #93 The toolkit's first review: workers start on a free disk and a tested claude-mem; pictures never share a
   port or a dev server
 - Draft #114 The gear message carries the pledge once
@@ -25,8 +24,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
-- #360 The passages overhauled and no death on arrival; the dungeon map placed right, blank each run, walked only,
-  with a light
 
 ## Built
 
