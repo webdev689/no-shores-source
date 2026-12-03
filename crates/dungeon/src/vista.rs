@@ -51,7 +51,9 @@ impl Dungeon {
         piers: &[Pier],
     ) -> (Vista, Vec<[f64; 4]>) {
         let Measured { interior, floor, .. } = *measured;
-        if matches!(style, "caverns" | "mines" | "barrow") {
+        // A flood's water is its lake whatever its style.
+        let flood = space.crossing.as_ref().is_some_and(|crossing| crossing.kind == crate::CrossingKind::Flood);
+        if flood || matches!(style, "caverns" | "mines" | "barrow") {
             let kind = if style == "barrow" { FUNGUS } else { CRYSTALS };
             let mut lane = Lane::named(&format!("shore:{seed}:{}", space.block));
             let run = interior[2] - interior[0];

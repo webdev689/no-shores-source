@@ -203,6 +203,7 @@ impl DungeonGround {
             ground.add_solid(at, dungeon.storey_at(at[4]));
         }
         ground.breakable.extend(after);
+        ground.breakable.extend(breakables::crossings::crossing_pieces(dungeon));
         Some(ground)
     }
 

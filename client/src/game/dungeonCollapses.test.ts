@@ -6,6 +6,7 @@ import { meshBuilder } from '../models/model.ts';
 import { BREAK_CUES, BREAKABLE, BreaksSeen, CRUMBLE_S, smashedProp } from './dungeonBreakables.ts';
 import { comingMesh, dustOf, fallingPillars, landsAfter, ringLight, RUBBLE, tremorAt } from './dungeonCollapses.ts';
 import { rubbleMesh } from './dungeonRubble.ts';
+import { worksCrossing } from './dungeonCrossings.ts';
 import { planeKits } from './dungeonDressing.ts';
 import { type Box, type DungeonLayout, ROCK, seenBlocks, seenBreakables, standWallBlocks } from './dungeonLayout.ts';
 import type { CollapseLaid } from './dungeonPieces.ts';
@@ -39,7 +40,9 @@ const COLLAPSES = LAYOUTS.flatMap((layout) => {
     layout,
     collapse,
     number,
-    index: breakables.findIndex(([kind, , its]) => kind >= BREAKABLE.pillar && its === number),
+    index: breakables.findIndex(
+      ([kind, , its]) => kind >= BREAKABLE.pillar && kind <= BREAKABLE.scaffold && its === number,
+    ),
   }));
 });
 
@@ -64,13 +67,20 @@ function drawn({ layout, collapse, number, index }: (typeof COLLAPSES)[number], 
 const outside = ([x, y]: readonly number[], [minX, minY, maxX, maxY]: Box) =>
   Math.hypot(Math.max(minX - (x ?? 0), (x ?? 0) - maxX, 0), Math.max(minY - (y ?? 0), (y ?? 0) - maxY, 0));
 
-test('every kind comes down in some dungeon, each the breakable its room breaks, last among them', () => {
+test("every kind comes down in some dungeon, each the breakable its room breaks, last but a Crossing's", () => {
   const kinds = new Set(COLLAPSES.map(({ collapse }) => collapse.kind));
   assert.deepEqual([...kinds].sort(), [5, 6, 7, 8], 'a pillar, a chandelier, a leaning wall and a scaffold');
   for (const { layout, collapse, number, index } of COLLAPSES) {
     const breakables = layout.breakables ?? [];
-    const count = layout.collapses?.length ?? 0;
-    assert.equal(index, breakables.length - count + number, 'the collapses last, in their order');
+    const [count, crossings] = [
+      layout.collapses?.length ?? 0,
+      breakables.filter(([kind]) => worksCrossing(kind)).length,
+    ];
+    assert.equal(
+      index,
+      breakables.length - crossings - count + number,
+      "the collapses last but a Crossing's, in order",
+    );
     assert.deepEqual(breakables[index], [collapse.kind, collapse.box, number]);
   }
   assert.ok(
@@ -83,7 +93,7 @@ test('the camera, the shots and a body meet what stands and pass where it fell, 
   let checked = 0;
   for (const layout of LAYOUTS) {
     const breakables = layout.breakables ?? [];
-    const falls = breakables.flatMap(([kind], index) => (kind >= RUBBLE ? [index] : []));
+    const falls = breakables.flatMap(([kind], index) => (kind >= RUBBLE && !worksCrossing(kind) ? [index] : []));
     if (falls.length === 0) continue;
     let seen: readonly Block[] = [];
     const opened = { boxes: seenBlocks(layout), dungeon: { layout } } as unknown as Opened;

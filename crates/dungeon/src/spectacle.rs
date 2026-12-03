@@ -192,7 +192,7 @@ impl Dungeon {
                 let [x, y] = on_face(interior, wall, CRESSET_OUT_M, along);
                 let near = |height: f64| height > z - NEAR_M.0 && height < z + NEAR_M.1;
                 let fits = (CORNER_M..=run - CORNER_M).contains(&along)
-                    && (space.ledges.iter().filter(|ledge| near(ledge[5])))
+                    && (space.crossing_walk().iter().filter(|ledge| near(ledge[5])))
                         .all(|ledge| from_rect([x, y], rect(ledge)) >= CRESSET_LEDGE_CLEAR_M)
                     && landings.iter().all(|&landing| from_rect(landing, [x, y, x, y]) >= LANDING_CLEAR_M)
                     && (torches.iter().filter(|torch| near(torch[2])))
@@ -240,7 +240,7 @@ fn falls_on(
             let pool_m =
                 whole.iter().fold(POOL_M.0, |most, solid| most.min(from_rect(pool, rect(solid)) - SOLID_CLEAR_M));
             let near_sheet = |[x, y]: [f64; 2], keep: f64| rect_from_segment([x, y, x, y], sheet[0], sheet[1]) < keep;
-            let clear = space.ledges.iter().all(|ledge| gap(rect(ledge), reach) > 0.0)
+            let clear = space.crossing_walk().iter().all(|ledge| gap(rect(ledge), reach) > 0.0)
                 && landings.iter().all(|&landing| !near_sheet(landing, LANDING_CLEAR_M))
                 && torches.iter().all(|torch| !near_sheet([torch[0], torch[1]], TORCH_CLEAR_M))
                 && pool_m >= POOL_M.1;

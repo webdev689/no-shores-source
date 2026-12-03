@@ -19,7 +19,12 @@ thread_local! {
     static FLOOR: RefCell<Floor> = const { RefCell::new(Floor::Flat) };
     /// The seals open and the slabs standing the course was last made for in a Breach's run, a bit each.
     static BREACH: std::cell::Cell<Option<(u8, u8)>> = const { std::cell::Cell::new(None) };
+    /// A dungeon's course as set, the blocks each Crossing's piece lays once worked by its number, and those worked
+    /// when its course was last made.
+    static CROSSINGS: RefCell<Crossings> = RefCell::new(Crossings::default());
 }
+
+type Crossings = (Vec<movement::Block>, Vec<(usize, movement::Block)>, Vec<usize>);
 
 /// Keeps `blocks` as the course predicted on, a Breach's run's forgotten.
 pub(crate) fn keep_course(blocks: movement::Blocks) {
@@ -74,21 +79,41 @@ pub fn set_dungeon(text: &[u8]) -> bool {
     let unbroken = crate::dungeon_door::unbroken_of(text, &laid);
     let Some(floor) = Floor::of_dungeon_room(&laid, &unbroken) else { return false };
     let pads = crate::dungeon_door::pads_of(text, &laid);
+    let opens = match &floor {
+        Floor::Dungeon(ground) => room::dungeon_ground::breakables::crossings::crossing_opens(&laid, ground),
+        _ => Vec::new(),
+    };
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
+    CROSSINGS.with(|kept| *kept.borrow_mut() = (pads.clone(), opens, Vec::new()));
     keep_course(movement::Blocks::new(pads));
     true
 }
 
 /// Breaks down and stands again what a hit breaks in the dungeon predicted on, as the room's snapshot's bits say
-/// (`DungeonGround::set_broken`). Answers whether that ground is a dungeon's.
+/// (`DungeonGround::set_broken`), and lays each Crossing's sections and floats as its levers and floods say, its
+/// course made anew only as one changes. Answers whether that ground is a dungeon's.
 pub fn set_broken(bits: &[u8]) -> bool {
-    FLOOR.with(|floor| match &mut *floor.borrow_mut() {
+    let dungeon = FLOOR.with(|floor| match &mut *floor.borrow_mut() {
         Floor::Dungeon(ground) => {
             ground.set_broken(bits);
             true
         }
         _ => false,
-    })
+    });
+    let worked = |number: usize| bits.get(number / 8).is_some_and(|byte| byte & (1 << (number % 8)) != 0);
+    let course = CROSSINGS.with(|kept| {
+        let (course, opens, was) = &mut *kept.borrow_mut();
+        let now: Vec<usize> = opens.iter().map(|&(number, _)| number).filter(|&number| worked(number)).collect();
+        (dungeon && now != *was).then(|| {
+            *was = now;
+            let laid = opens.iter().filter(|(number, _)| was.contains(number)).map(|&(_, block)| block);
+            course.iter().copied().chain(laid).collect::<Vec<_>>()
+        })
+    });
+    if let Some(course) = course {
+        COURSE.with(|kept| *kept.borrow_mut() = movement::Blocks::new(course));
+    }
+    dungeon
 }
 
 /// Keeps a Breach's run for predicting a fighter without a room: the dark (`Floor::Dark`, never climbed) under its

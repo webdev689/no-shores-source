@@ -247,10 +247,10 @@ impl Dungeon {
 
     /// The floor's walk across a Descent or a Shaft: from the cell inside its doorway on the floor to the middle, and
     /// from the middle to the floor before its lowest ledge, out from each wall the ledge stands against, as a body
-    /// comes at its face. A Chasm's floor has none.
+    /// comes at its face. A Chasm's floor has none, nor a Crossing's.
     fn floor_walk(&self, space: &Space, interior: [f64; 4], middle: [f64; 2]) -> Walk {
         let (door, lowest) = match space.kind {
-            SpaceKind::Chasm => return Vec::new(),
+            SpaceKind::Chasm | SpaceKind::Crossing => return Vec::new(),
             SpaceKind::Descent => (space.exit, space.ledges.last()),
             SpaceKind::Shaft => (space.entry, space.ledges.first()),
         };
@@ -281,6 +281,12 @@ impl Dungeon {
         let mut lane = Lane::named(&format!("colossus:{seed}:{}", space.block));
         match space.kind {
             SpaceKind::Chasm => sights.piers = piers(&space.ledges, floor),
+            // A drawbridge's platforms stand on piers as a Chasm's stones do; a flood's floats on its water.
+            SpaceKind::Crossing => {
+                if space.crossing.as_ref().is_some_and(|crossing| crossing.kind == crate::CrossingKind::Drawbridge) {
+                    sights.piers = piers(&space.ledges, floor);
+                }
+            }
             SpaceKind::Descent => {
                 sights.colossus = topple(Figure::of(style), &room, middle, &mut lane);
                 sights.braziers = self.great_braziers(space, floor);
@@ -297,6 +303,7 @@ impl Dungeon {
         sights.solids = whole.iter().flat_map(|&solid| split(solid, self.storeys)).collect();
         let mut blockers = whole.clone();
         blockers.extend(space.ledges.iter().copied());
+        blockers.extend(space.crossing.iter().flat_map(|crossing| crossing.opens.iter().copied()));
         sights.glows.extend(sights.braziers.iter().map(|solid| {
             let [x, y] = [(solid[0] + solid[2]) / 2.0, (solid[1] + solid[3]) / 2.0];
             [x, y, solid[5] + FIRE_OVER_M, f64::from(GREAT_FIRE)]
@@ -307,10 +314,10 @@ impl Dungeon {
         sights.spectacle = match style {
             "caverns" | "mines" => self.falls(space, &measured, &whole, &blockers),
             "cells" => self.cressets(seed, space, &measured),
-            _ => beam(&measured, &sights, &whole, &blockers, &space.ledges),
+            _ => beam(&measured, &sights, &whole, &blockers, &space.crossing_walk()),
         };
         sights.glows.extend(spectacle_glows(&sights.spectacle));
-        if space.kind == SpaceKind::Chasm {
+        if matches!(space.kind, SpaceKind::Chasm | SpaceKind::Crossing) {
             let (vista, glows) = self.vista(seed, space, style, &measured, &sights.piers);
             sights.vista = vista;
             sights.glows.extend(glows);

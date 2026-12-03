@@ -123,8 +123,9 @@ export interface DungeonLayout {
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
   /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
-   *  barrel, 4 rubble, 5 to 8 a collapse's), its box, and a prop's number among `props` or a collapse's among
-   *  `collapses`, in the order the snapshot's bits name them; none in a passage zone. */
+   *  barrel, 4 rubble, 5 to 8 a collapse's, 9 a Crossing's lever, 10 its wheel and 11 its flood risen), its box, and a
+   *  prop's number among `props`, a collapse's among `collapses` or a Crossing's space's among `spaces`, in the order
+   *  the snapshot's bits name them; none in a passage zone. */
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
   /** What comes down when struck (crates/dungeon/src/collapses.rs); none from a module older than collapses. */
   readonly collapses?: readonly CollapseLaid[];

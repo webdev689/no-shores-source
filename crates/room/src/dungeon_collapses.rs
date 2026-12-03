@@ -51,14 +51,16 @@ fn enters(from: [f64; 3], to: [f64; 3], at: [f64; 6]) -> Option<f64> {
 }
 
 impl Room {
-    /// A shot's flight this tick, stopped where it first meets a standing chandelier's ring before anything else, so
-    /// the ring breaks where the shot stops (`break_at`).
+    /// A shot's flight this tick, stopped where it first meets a standing chandelier's ring, or a Crossing's lever or
+    /// wheel not yet worked, before anything else, so the ring breaks or the lever is thrown where the shot stops
+    /// (`break_at`).
     pub(crate) fn ring_stops(&self, shot: &Shot, flight: Flight) -> Flight {
         let end = match &flight {
             Flight::Flying(next) => next.at,
             Flight::Stopped { at, .. } => *at,
         };
-        let rings = self.finds.breakables.list.iter().filter(|each| each.kind == Kind::Chandelier && each.standing);
+        let hung = |kind: Kind| matches!(kind, Kind::Chandelier | Kind::Lever | Kind::Wheel);
+        let rings = self.finds.breakables.list.iter().filter(|each| hung(each.kind) && each.standing);
         let first = rings.filter_map(|each| enters(shot.at, end, each.at)).min_by(f64::total_cmp);
         let Some(share) = first.filter(|&share| share < 1.0) else { return flight };
         let at = core::array::from_fn(|axis| shot.at[axis] + (end[axis] - shot.at[axis]) * share);

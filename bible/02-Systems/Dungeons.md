@@ -250,9 +250,25 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   two doorways, each onto a landing. The way across is ledges (`Space::ledges`, solids in the order a body takes
   them): a Chasm's stepping stones across the top over the whole drop, a Descent's ledges round the walls from a
   doorway at the top down to one on the floor, a Shaft's up from a doorway on the floor to one at the top (never the
-  block after the way in's, too shallow to climb from), the kind drawn on the lane `space:<seed>:<block>`. The walk
-  crosses a space landing to landing; a Chasm's floor is walked to by no way. No chest, band, seal, landmark, vault or
-  prop stands in one.
+  block after the way in's, too shallow to climb from), a Crossing's across the top once the company opens it (below),
+  the kind drawn on the lane `space:<seed>:<block>`, a Crossing after the others so a space that is none keeps its
+  kind, each of the four about as often. The walk crosses a space landing to landing; a Chasm's floor is walked to by
+  no way, nor a Crossing's. No chest, band, seal, landmark, vault or prop stands in one.
+- **A Crossing** (`crossing.rs`, on the lane `crossing:<seed>:<block>`): crossed at the top as a Chasm is, but over
+  nothing till the company opens it, as Zelda's rooms. Half are a drawbridge: three or four sections, each 6.8 m long
+  (past a leap's and a hang's reach, short of the roof stood upright) and a cell wide, on legs running along the axes
+  from porch to porch, turning at the corner or twice over the middle as a Chasm's stones do; each turn a square
+  platform, a pier's square between two sections on one leg, a causeway between two turns, and what a leg has over
+  lengthening the porches' platforms. Each section hinges on the platform before it, which holds its lever 0.8 m back
+  from the hinge and 1 m to one side (the outer side at a turn), a stone post 0.4 m square and 1.4 m high with its
+  handle up; the first lever is walked to from the way in's landing. The rest are a flood: floats a cell square laid
+  as a Chasm's stones are, 0.8 to 2.6 m apart, a float at each turn, on a dark lake 0.3 m over the floor, and on the
+  way in's porch, beside the way and by the wall, the wheel that raises the water, 1.8 m broad and 2 m high. The rules
+  lay a Crossing as though it stands open (`Crossing::opens`: each section lowered, each float risen, level with the
+  doorways); its ledges are its platforms, or a flood's porches alone, and `Space::crossing_walk` its whole way open.
+  Its sights: a drawbridge's platforms between its porches stand on piers as a Chasm's stones do, and its floor holds
+  a Chasm's vista; a flood's floor is always the lake; each holds its style's spectacle clear of its sections and
+  floats, in view off each of them as off its ledges.
 - **A great space's sights** (`sights.rs`, `colossus.rs`, `spectacle.rs`, `vista.rs`): what makes a space read as vast
   from its doorways. Under each of a Chasm's stones whose middle stands 2.4 m or more from every other's stands a pier
   from the floor to its underside, 2.4 m square or as much less as keeps it 0.15 m inside its stone, so a body that
@@ -489,16 +505,19 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   its origin and its yaw), landmarks (each its
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
   kind: the fixtures' kinds to 5, then 6 spirit, 7 daylight, 8 water, 9 rune, then the sights' 10 to 14), its great
-  spaces (`spaces`: each its kind, 0 a Chasm, 1 a Descent, 2 a Shaft; its block; its entry and exit landings' cells;
-  its floor room; its ledges as boxes in the order a body takes them; and its `sights`: each pier's shaft, foot and
-  arches' ways, its colossus's figure, height, whether it stands, and its parts, each its box, kind, share of the height
-  from and to, the side its height runs toward lying and the side it faces; its great braziers' boxes; its spectacle, a
-  beam, a waterfall or cressets; and its vista, a lake or a city), where a fall kills (`fallZones`: each min x, min y,
-  max x, max y), and its murals (each its room, its two cells, its wall's side and its solid), statues (each its room,
-  its plinth's middle on the floor, the way it faces and its solid) and relics (each its room, where it rests, its light
-  and its plinth's solid), each z absolute; null for a number past the patrol's six or a place that is no Elite
-  Dungeon. An Elite Dungeon's answers its encounters too (above, "Encounters"): each seal's kind, room, pieces, pads
-  (min x, min y, max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z); the anchors; and
+  spaces (`spaces`: each its kind, 0 a Chasm, 1 a Descent, 2 a Shaft, 3 a Crossing; its block; its entry and exit
+  landings' cells; its floor room; its ledges as boxes in the order a body takes them; a Crossing's `crossing`: its
+  kind, 0 a drawbridge or 1 a flood, what opening lays, each section's platform among the ledges and the side its hinge
+  faces (0 east, 1 south, 2 west, 3 north), its levers' boxes or its wheel's, and its water's level; and its `sights`:
+  each pier's shaft, foot and arches' ways, its colossus's figure, height, whether it stands, and its parts, each its
+  box, kind, share of the height from and to, the side its height runs toward lying and the side it faces; its great
+  braziers' boxes; its spectacle, a beam, a waterfall or cressets; and its vista, a lake or a city), where a fall kills
+  (`fallZones`: each min x, min y, max x, max y), and its murals (each its room, its two cells, its wall's side and its
+  solid), statues (each its room, its plinth's middle on the floor, the way it faces and its solid) and relics (each its
+  room, where it rests, its light and its plinth's solid), each z absolute; null for a number past the patrol's six or
+  a place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too (above, "Encounters"): each seal's
+  kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z); the
+  anchors; and
   how near a piece a player stands on it. The room door's `dungeon` and `layout` ask it. Five dungeons' answers are
   pinned by their hash, natively and through WebAssembly, so a dungeon is the same bytes on every machine: four
   patrols', one of five blocks whose last is a style deeper, and one laid by a seed and a style.
@@ -734,6 +753,15 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   blow, its spoils as any kill's, but a Miniboss, a Boss or the room's end foe, which loses a quarter of its whole
   health; every wooden piece, pot and barrel there is smashed by them; no player is ever harmed. It stands again with
   the walls, waiting while a living body stands in its box or on the floor it crushed.
+- **A Crossing's levers, wheel and flood** (`dungeon_crossings.rs`), after what comes down on the wire, each naming
+  its space: each drawbridge's levers in the order its sections are crossed, each flood's wheel and then the flood
+  itself; none a solid, and each still standing to be seen once worked. Any player's hit that would break a wall
+  throws a lever or turns a wheel, a shot stopping at either; a foe's never does, and no hit reaches a flood. A lever
+  thrown lays its section in the ground at once; a wheel turned raises its flood 12 s on, unless it has stood again
+  first, and the flood risen lays every float. Every player is told each (`Broke`), and the snapshot carries each in
+  its bit. They stand again with the walls and the chests, taking their sections and floats with them, never while a
+  living body stands over the space inside its rim; an Abyss wipe keeps them as they stand. The navmesh is baked with
+  a Crossing shut, so no foe crosses one.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
@@ -1253,6 +1281,15 @@ as standing none (`readDungeon`).
   rest stone's) and shakes the view a little (0.35 over 0.3 s) for an eye within 12 m on its storey; what lies stays
   drawn, with no solid, until it stands again, and one down as the dungeon is first heard lies at once. Each is heard as
   the rock tumble.
+- **A Crossing** (`dungeonCrossings.ts`, from its space's `crossing` and its breakables): each drawbridge section a
+  timber deck on two stringers (stone in the sanctum and the barrow) standing upright on its hinge till its lever is
+  thrown, then swinging down about it over 1.5 s, its chains running out from two iron posts 4.2 m tall behind the
+  hinge to its far end; each lever an iron handle on a stone post, leaning back from the gap while it stands and
+  thrown over toward it in the first 0.4 s. A flood's wheel is a great iron wheel, its rim and six spokes on a stone
+  stand, turning three times over the 12 s its water rises; the water rises over the space inside its rim with the
+  floats on it, level with the doorways once the room says it has risen. One open as the dungeon is first heard is
+  drawn open. A lever is heard as iron dropping, a wheel as a creak and a flood risen as cave water; none raises dust
+  or shakes the view. The prediction stands on each section and float as the room lays it (`set_broken`).
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
 - **Its pictures**, every one painted by the procedural textures: each look's sets (records 0 to 4, each turned by

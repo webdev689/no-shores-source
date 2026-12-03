@@ -183,11 +183,12 @@ pub(crate) fn doorways(
     openings
 }
 
-/// The cells along its edge a Chasm's doorway is drawn among, where its two doorways open on walls that meet at a
-/// corner: the half of its wall away from that corner, so its stones cross a long way; None for any other doorway.
+/// The cells along its edge a Chasm's or a Crossing's doorway is drawn among, where its two doorways open on walls that
+/// meet at a corner: the half of its wall away from that corner, so its way across runs long; None for any other.
 fn chasm_half(squares: &[(usize, usize)], spaces: &[SpacePlan], after: usize) -> Option<(usize, usize)> {
-    let space =
-        spaces.iter().find(|space| space.kind == SpaceKind::Chasm && (after - 1..=after).contains(&space.block))?;
+    let space = spaces.iter().find(|space| {
+        matches!(space.kind, SpaceKind::Chasm | SpaceKind::Crossing) && (after - 1..=after).contains(&space.block)
+    })?;
     let (here, other) = if space.block == after { (after - 1, after + 1) } else { (after, after - 2) };
     let side = side_between(squares[space.block], *squares.get(here)?)?;
     let other = side_between(squares[space.block], *squares.get(other)?)?;

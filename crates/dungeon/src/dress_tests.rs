@@ -242,3 +242,28 @@ fn nothing_dressed_stands_where_a_collapse_is_struck_or_falls() {
     }
     assert!(dressed > 1000 && beside > 300, "{dressed} dressed, {beside} beside collapses");
 }
+
+#[test]
+fn nothing_dressed_or_brought_down_stands_where_a_crossing_opens_or_is_worked() {
+    let (mut crossings, mut checked) = (0, 0);
+    for (seed, laid) in every_dungeon() {
+        let worked: Vec<[f64; 6]> = laid
+            .spaces
+            .iter()
+            .filter_map(|space| space.crossing.as_ref())
+            .flat_map(|crossing| crossing.opens.iter().chain(&crossing.levers).copied())
+            .collect();
+        crossings += laid.spaces.iter().filter(|space| space.crossing.is_some()).count();
+        let fallen = laid.collapses.iter().flat_map(|collapse| [collapse.struck, collapse.crushed]);
+        let solids =
+            laid.dress_solids().map(|[min_x, min_y, max_x, max_y, top]| [min_x, min_y, max_x, max_y, top, top]);
+        for solid in solids.chain(fallen) {
+            let storey = laid.storey_under(solid[4]);
+            for held in worked.iter().filter(|held| laid.storey_under(held[4]) == storey) {
+                checked += 1;
+                assert!(gap(&solid, held) >= 0.0, "seed {seed}: {solid:?} stands in a crossing's {held:?}");
+            }
+        }
+    }
+    assert!(crossings > 50 && checked > 1000, "{crossings} crossings, {checked} pairs checked");
+}

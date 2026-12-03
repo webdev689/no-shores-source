@@ -1,10 +1,11 @@
 //! What a player's hit breaks, as in Zelda and Diablo: the hidden vault's and the alcoves' cracked walls, the wooden
 //! furniture, pots, urns and barrels a room stands, the rubble across a corridor, and the pillars, chandeliers, leaning
-//! walls and scaffolds that come down (`dungeon_collapses.rs`). Each is a solid of a dungeon's ground (a chandelier
-//! hangs clear of every body), or blocks of a patrol's course, while it stands; any player's hit that reaches it, a
-//! swing, a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the room's chests are
-//! drawn again (a patrol's as its containers are), each only once no living body stands where it stands, or on the
-//! floor a collapse crushed. Foes' blows never break one.
+//! walls and scaffolds that come down (`dungeon_collapses.rs`), and the Crossings' levers and wheels, worked as they
+//! are broken (`dungeon_crossings.rs`). Each is a solid of a dungeon's ground (a chandelier hangs clear of every body,
+//! a lever stands clear), or blocks of a patrol's course, while it stands; any player's hit that reaches it, a swing,
+//! a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the room's chests are drawn
+//! again (a patrol's as its containers are), each only once no living body stands where it stands, or on the floor a
+//! collapse crushed, or over the space a Crossing's piece opens. Foes' blows never break one.
 
 use crate::drops::Dropped;
 use crate::judging::EventKind;
@@ -22,7 +23,8 @@ pub const SHOT_REACH_M: f64 = 0.15;
 const SHORT_M: f64 = 0.05;
 
 /// What a breakable is: a cracked wall, a wooden prop, a pot or an urn, a barrel, rubble, or what comes down: a pillar,
-/// a chandelier, a leaning wall of masonry or a timber scaffold; numbered for the page.
+/// a chandelier, a leaning wall of masonry or a timber scaffold; or what opens a Crossing: a drawbridge's lever, a
+/// flood's wheel, and the flood itself, risen, which no hit reaches; numbered for the page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Wall = 0,
@@ -34,6 +36,9 @@ pub enum Kind {
     Chandelier = 6,
     Masonry = 7,
     Scaffold = 8,
+    Lever = 9,
+    Wheel = 10,
+    Flood = 11,
 }
 
 impl Kind {
@@ -56,8 +61,9 @@ impl Kind {
 }
 
 /// A breakable as a dungeon's ground lays it: what it is, its box (min x, min y, max x, max y, bottom, top), its
-/// solid's number among the ground's (none for a chandelier), the prop or the collapse it is by its number among the
-/// dungeon's, the room a cracked wall shuts, and the floor a collapse crushes.
+/// solid's number among the ground's (none for a chandelier nor a Crossing's piece), the prop, the collapse or the
+/// Crossing's space it is by its number among the dungeon's, the room a cracked wall shuts, and the floor a collapse
+/// crushes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Breaks {
     pub kind: Kind,
@@ -83,13 +89,17 @@ pub struct Breakable {
 }
 
 /// A room's breakables, its hidden vault's walls first, and the room whose walls they are; in a patrol, the blocks of
-/// its course each one is, in the list's order, and its course as laid, every one standing.
+/// its course each one is, in the list's order, and its course as laid, every one standing; in a dungeon, the blocks
+/// each Crossing's piece lays once worked, by its number, and each flood rising: its number, the tick it has risen
+/// by, and who turned its wheel.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Breakables {
     pub list: Vec<Breakable>,
     pub hidden: Option<usize>,
     pub blocks: Vec<Vec<Block>>,
     pub course: Vec<Block>,
+    pub opens: Vec<(usize, Block)>,
+    pub rising: Vec<(usize, u64, FighterId)>,
 }
 
 /// A patrol's breakable as its node file names it: what it is (`Kind`'s number), its box, and the boxes of the course
@@ -112,8 +122,8 @@ impl Breakables {
         Breakables {
             list: ground.breakable.iter().map(standing).collect(),
             hidden: dungeon.hidden,
-            blocks: Vec::new(),
-            course: Vec::new(),
+            opens: crossings::crossing_opens(dungeon, ground),
+            ..Breakables::default()
         }
     }
 
@@ -137,7 +147,7 @@ impl Breakables {
         };
         let list = laid.iter().map(standing).collect();
         let blocks = laid.iter().map(|(_, _, boxes)| boxes.iter().map(Block::from_floats).collect()).collect();
-        Breakables { list, hidden: None, blocks, course: Vec::new() }
+        Breakables { list, blocks, ..Breakables::default() }
     }
 
     /// Whether the hidden vault is shut: it has walls, and every one stands.
@@ -250,8 +260,15 @@ impl Room {
         self.set_breakables_down(&reached, true);
     }
 
+    /// What a hit may break: each standing, but a flood, which its wheel raises.
     fn standing_breakables(&self) -> impl Iterator<Item = (usize, Breakable)> + '_ {
-        self.finds.breakables.list.iter().copied().enumerate().filter(|(_, each)| each.standing)
+        self.finds
+            .breakables
+            .list
+            .iter()
+            .copied()
+            .enumerate()
+            .filter(|(_, each)| each.standing && each.kind != Kind::Flood)
     }
 
     /// Breaks one, every player told who broke which; its caller then lays it down (`set_breakables_down`). A smashed
@@ -263,6 +280,9 @@ impl Room {
             self.smashed(by, each.at);
         }
         self.finds.breakables.list[number].standing = false;
+        if each.kind == Kind::Wheel {
+            self.turn_wheel(number, by);
+        }
         self.tell(EventKind::Broke, None, by, by, number as f64);
         self.shown_changed();
         if let Some(crushed) = each.crushed {
@@ -307,9 +327,11 @@ impl Room {
         }
     }
 
-    /// Each tick: each breakable waiting stands again once no living body reaches into its box or stands on the floor
-    /// it crushed, and, for a cracked wall, no living player stands in the room it shuts.
+    /// Each tick: each flood whose water has risen stands its floats; each breakable waiting stands again once no
+    /// living body reaches into its box or stands on the floor it crushed, or over the space a Crossing's piece opens,
+    /// and, for a cracked wall, no living player stands in the room it shuts.
     pub(crate) fn keep_breakables(&mut self) {
+        self.keep_crossings();
         if !self.finds.breakables.list.iter().any(|each| each.waits) {
             return;
         }
@@ -332,7 +354,8 @@ impl Room {
                 across < TUNING.radius && body[2] + height >= at[4] && body[2] <= at[5]
             };
             let held =
-                bodies.iter().any(|&body| on(each.at, body) || each.crushed.is_some_and(|floor| on(floor, body)));
+                bodies.iter().any(|&body| on(each.at, body) || each.crushed.is_some_and(|floor| on(floor, body)))
+                    || (crossings::works_crossing(each.kind) && self.over_crossing(each.at, &bodies));
             if !each.waits || held || (each.kind == Kind::Wall && inside(each.behind)) {
                 continue;
             }
@@ -354,6 +377,7 @@ impl Room {
             for solid in solids {
                 ground.set_down(solid, down);
             }
+            self.open_crossings(numbers, down);
             return;
         }
         let breakables = &self.finds.breakables;
@@ -415,6 +439,10 @@ impl Room {
 /// What comes down when struck, and what it crushes.
 #[path = "dungeon_collapses.rs"]
 mod collapses;
+
+/// What opens a Crossing, and what it opens.
+#[path = "dungeon_crossings.rs"]
+pub mod crossings;
 
 #[cfg(test)]
 #[path = "breakables_tests.rs"]

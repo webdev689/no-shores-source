@@ -243,8 +243,13 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
             let kind = space.kind as u8;
             let (block, entry, exit, floor) = (space.block, space.entry, space.exit, space.floor);
             let (ledges, sights) = (&space.ledges, sights_json(&space.sights));
+            let crossing = space.crossing.as_ref().map(|crossing| {
+                let hinges: Vec<u8> = crossing.hinges.iter().map(|&side| side_number(side)).collect();
+                json!({ "kind": crossing.kind as u8, "opens": crossing.opens, "platforms": crossing.platforms,
+                    "hinges": hinges, "levers": crossing.levers, "low": crossing.low })
+            });
             json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": ledges,
-                "sights": sights })
+                "sights": sights, "crossing": crossing })
         })
         .collect();
     let collapses: Vec<Value> = laid
@@ -446,8 +451,9 @@ pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
 }
 
 /// What a hit breaks in `laid`, as its room stands it but in the rooms of `unbroken`: each its kind (0 a cracked wall,
-/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel, 4 rubble, 5 to 8 a collapse's), its box, and a prop's or a
-/// collapse's number among the layout's, in the order the snapshot's bits name them.
+/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel, 4 rubble, 5 to 8 a collapse's, 9 a drawbridge's lever, 10 a
+/// flood's wheel, 11 the flood risen), its box, and a prop's, a collapse's or a Crossing's space's number among the
+/// layout's, in the order the snapshot's bits name them.
 fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
     let ground = room::dungeon_ground::DungeonGround::of_room(laid, unbroken);
     let breakables = ground.iter().flat_map(|ground| ground.breakables());

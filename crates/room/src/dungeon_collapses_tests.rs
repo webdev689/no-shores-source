@@ -331,6 +331,7 @@ fn every_collapse_heap_and_alcove_wall_breaks_laid_after_the_pots_in_the_order_t
             Kind::Wall => 3,
             Kind::Rubble => 4,
             Kind::Pillar | Kind::Chandelier | Kind::Masonry | Kind::Scaffold => 5,
+            Kind::Lever | Kind::Wheel | Kind::Flood => 6,
         };
         assert!(list.windows(2).all(|pair| rank(&pair[0]) <= rank(&pair[1])), "{patrol} {number}: in order");
         let walls: Vec<&Breaks> = list.iter().filter(|each| rank(each) == 3).collect();

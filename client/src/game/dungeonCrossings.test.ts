@@ -1,0 +1,245 @@
+// A Crossing as the page draws it from the room's bits: each lever's section upright on its hinge till thrown, then
+// swinging down across its gap with its chains running out, its lever thrown first; a wheel turning as its water rises
+// with the floats on it; one open when first heard drawn open; each heard, and none raising dust or shaking the view.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import bank from '../../../content/audio/sounds.json' with { type: 'json' };
+import { layBreakDust } from '../combat/breakDust.ts';
+import {
+  BREAK_CUES,
+  BREAKABLE,
+  type BreakableShown,
+  BreaksSeen,
+  breakablesMesh,
+  CRUMBLE_S,
+} from './dungeonBreakables.ts';
+import { dustOf, tremorAt } from './dungeonCollapses.ts';
+import { CROSSING, CROSSING_RISE_S } from './dungeonCrossings.ts';
+import { askLayout, type DungeonLayout, SIDE_STEPS, type SpaceLayout, type StyleKey } from './dungeonLayout.ts';
+import { COLOUR, IRON } from './dungeonMesh.ts';
+
+const roomModule = (() => {
+  try {
+    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
+  } catch {
+    return null;
+  }
+})();
+const STYLES: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];
+const WOOD = [77, 3] as const;
+const NEAR = 1e-3;
+
+type Point = readonly [number, number, number];
+type Found = { readonly layout: DungeonLayout; readonly space: SpaceLayout; readonly number: number };
+
+/** The first laid Crossing that opens by `kind` (0 a drawbridge, 1 a flood) in one of `styles`. */
+function crossingOf(kind: number, styles: readonly StyleKey[] = STYLES): Found {
+  for (let seed = 1; seed < 80; seed += 1)
+    for (const style of styles) {
+      const layout = askLayout(roomModule!, { seed, style, name: '' });
+      const number = (layout.spaces ?? []).findIndex((space) => space.crossing?.kind === kind);
+      const space = layout.spaces?.[number];
+      if (space) return { layout, space, number };
+    }
+  throw new Error(`no Crossing of kind ${kind}`);
+}
+
+/** Each breakable of a Crossing, as its space's are laid, by its number among the breakables. */
+function piecesOf({ layout, number }: Found): number[] {
+  const laid = layout.breakables ?? [];
+  return laid.flatMap(([kind, , space], index) => (kind >= CROSSING.lever && space === number ? [index] : []));
+}
+
+/** Every corner of the breakables drawn as `shown`, in a picture of archive `archive` (and record `record`, if
+ *  named), or in any. */
+function pointsIn(layout: DungeonLayout, shown: readonly BreakableShown[], archive?: number, record?: number) {
+  const model = breakablesMesh(layout, shown, [], WOOD);
+  const points: Point[] = [];
+  for (const part of model.parts) {
+    if ((archive ?? part.archive) !== part.archive || (record ?? part.record) !== part.record) continue;
+    for (const corner of model.indices.subarray(part.start, part.start + part.count))
+      points.push([model.positions[corner * 3]!, model.positions[corner * 3 + 1]!, model.positions[corner * 3 + 2]!]);
+  }
+  return points;
+}
+const highest = (points: readonly Point[]) => Math.max(...points.map((point) => point[2]));
+
+/** A breakable as drawn, `fallen` of the way worked (null standing). */
+function shownOf(layout: DungeonLayout, index: number, fallen: number | null): BreakableShown {
+  const [kind, solid, prop] = (layout.breakables ?? [])[index]!;
+  return prop === undefined ? { kind, solid, index, fallen } : { kind, solid, index, fallen, prop };
+}
+
+const bitsOf = (indices: readonly number[]) => {
+  const bits: number[] = [];
+  for (const index of indices) bits[index >> 3] = (bits[index >> 3] ?? 0) | (1 << (index & 7));
+  return Array.from(bits, (byte) => byte ?? 0);
+};
+
+test("a Crossing's levers, or its wheel and then its flood, are breakables after every other, naming its space", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  for (const found of [crossingOf(0), crossingOf(1)]) {
+    const { layout, space, number } = found;
+    const laid = layout.breakables ?? [];
+    const first = laid.findIndex(([kind]) => kind >= CROSSING.lever);
+    assert.ok(
+      laid.slice(first).every(([kind]) => kind >= CROSSING.lever),
+      'after every other',
+    );
+    const pieces = piecesOf(found).map((index) => laid[index]!);
+    const crossing = space.crossing!;
+    if (crossing.kind === 0) {
+      assert.deepEqual(
+        pieces.map(([kind]) => kind),
+        crossing.levers.map(() => CROSSING.lever),
+      );
+      assert.deepEqual(
+        pieces.map(([, box]) => box),
+        crossing.levers,
+        'a lever on each section’s platform',
+      );
+      assert.equal(crossing.opens.length, crossing.hinges.length);
+    } else {
+      assert.deepEqual(
+        pieces.map(([kind]) => kind),
+        [CROSSING.wheel, CROSSING.flood],
+      );
+      assert.deepEqual(pieces[0]?.[1], crossing.levers[0], 'its wheel');
+    }
+    assert.ok(pieces.every(([, , space]) => space === number));
+  }
+});
+
+test('a section stands on its hinge till its lever is thrown, then swings down over its crumble across its gap', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(0, ['crypt', 'halls', 'cells', 'caverns', 'mines', 'chalk']);
+  const { layout, space } = found;
+  const crossing = space.crossing!;
+  const lever = piecesOf(found)[0]!;
+  const section = crossing.opens[0]!;
+  const top = section[5];
+  const seen = new BreaksSeen();
+  const laid = layout.breakables ?? [];
+  assert.deepEqual(seen.frame(laid, [], 0).broke, [], 'nothing heard while all stands');
+  const thrown = seen.frame(laid, bitsOf([lever]), 1);
+  assert.deepEqual(
+    thrown.broke.map(({ cue }) => cue),
+    [BREAK_CUES[BREAKABLE.lever]],
+    'heard as it is thrown',
+  );
+  const when = (clock: number) => seen.frame(laid, bitsOf([lever]), clock).shown[lever]!;
+  assert.equal(when(1 + CRUMBLE_S / 2).fallen, 0.5);
+  const deck = (shown: BreakableShown) => pointsIn(layout, [shown], ...WOOD);
+  const upright = deck(shownOf(layout, lever, null));
+  assert.ok(Math.abs(highest(upright) - (top + Math.max(section[2] - section[0], section[3] - section[1]))) < 0.2);
+  const halfway = highest(deck(when(1 + CRUMBLE_S / 2)));
+  assert.ok(halfway > top + 1 && halfway < highest(upright) - 1, 'swinging down');
+  const lowered = deck(when(1 + CRUMBLE_S));
+  assert.ok(highest(lowered) < top + NEAR, 'lying level with the doorways');
+  for (const axis of [0, 1]) {
+    const along = lowered.map((point) => point[axis]!);
+    assert.ok(Math.min(...along) > section[axis]! - 0.05 && Math.max(...along) < section[axis + 2]! + 0.05);
+    assert.ok(Math.max(...along) - Math.min(...along) > section[axis + 2]! - section[axis]! - 0.1, 'across its gap');
+  }
+  // Its chains pay out as it falls: more links between its posts and its far end.
+  const links = (shown: BreakableShown) => pointsIn(layout, [shown], ...IRON).length;
+  assert.ok(links(when(1 + CRUMBLE_S)) > links(shownOf(layout, lever, null)));
+});
+
+test('a lever leans back from its gap while it stands and over toward it once thrown, before its section is down', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(0);
+  const { layout, space } = found;
+  const crossing = space.crossing!;
+  const lever = piecesOf(found)[0]!;
+  const [west, north, east, south, bottom] = crossing.levers[0]!;
+  const way = SIDE_STEPS[(crossing.hinges[0]! + 2) % 4]!;
+  const middle = [(west + east) / 2, (north + south) / 2];
+  // The handle's iron over its post, its lean along the way the section reaches.
+  const lean = (fallen: number | null) => {
+    const handle = pointsIn(layout, [shownOf(layout, lever, fallen)], ...IRON).filter((point) => {
+      const [out, aside] = [point[0] - middle[0]!, point[1] - middle[1]!];
+      const [along, across] = [out * way[0] + aside * way[1], out * -way[1] + aside * way[0]];
+      return Math.abs(across) < 0.1 && Math.abs(along) < 0.7 && point[2] > bottom + 1.1 && point[2] < bottom + 2;
+    });
+    assert.ok(handle.length > 0, 'its handle');
+    return Math.max(...handle.map((point) => (point[0] - middle[0]!) * way[0] + (point[1] - middle[1]!) * way[1]));
+  };
+  assert.ok(lean(null) < 0, 'back while it stands');
+  assert.ok(lean(0.25) > 0.3, 'over within a quarter of its crumble');
+});
+
+test("a drawbridge's sections are stone in the sanctum and the barrow", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(0, ['sanctum', 'barrow']);
+  const lever = piecesOf(found)[0]!;
+  const shown = shownOf(found.layout, lever, 1);
+  assert.equal(pointsIn(found.layout, [shown], ...WOOD).length, 0, 'no timber');
+  assert.ok(highest(pointsIn(found.layout, [shown])) > found.space.crossing!.opens[0]![5] + 4, 'its posts over it');
+});
+
+test('a turned wheel turns over twelve seconds as its water rises with its floats, risen level with the doorways', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(1);
+  const { layout, space } = found;
+  const crossing = space.crossing!;
+  const [wheel, flood] = piecesOf(found) as [number, number];
+  const laid = layout.breakables ?? [];
+  const seen = new BreaksSeen();
+  seen.frame(laid, [], 0);
+  const turned = seen.frame(laid, bitsOf([wheel]), 1);
+  assert.deepEqual(
+    turned.broke.map(({ cue }) => cue),
+    [BREAK_CUES[BREAKABLE.wheel]],
+  );
+  const half = seen.frame(laid, bitsOf([wheel]), 1 + CROSSING_RISE_S / 2).shown;
+  assert.equal(half[wheel]?.fallen, 0.5, 'half turned');
+  const risenTop = crossing.opens[0]![5];
+  // Its wheel and its flood as drawn among every breakable `shown`.
+  const pair = (shown: readonly BreakableShown[]) => [shown[wheel]!, shown[flood]!];
+  const water = (shown: readonly BreakableShown[]) => pointsIn(layout, pair(shown), COLOUR.water);
+  // The first float's top, over its footprint.
+  const [west, north, east, south] = crossing.opens[0]!;
+  const floatsTop = (shown: readonly BreakableShown[]) =>
+    highest(
+      pointsIn(layout, pair(shown)).filter(
+        ([x, y]) => x > west - NEAR && x < east + NEAR && y > north - NEAR && y < south + NEAR,
+      ),
+    );
+  const standing = laid.map((_unused, index) => shownOf(layout, index, null));
+  assert.ok(Math.abs(floatsTop(standing) - (crossing.low + 0.4)) < NEAR, 'resting on the lake');
+  assert.equal(water(standing).length, 0, 'no water over the lake while it stands');
+  const halfway = crossing.low + (risenTop - 0.4 - crossing.low) / 2 + 0.4;
+  assert.ok(Math.abs(floatsTop(half) - halfway) < NEAR, 'half risen');
+  assert.ok(water(half).every((point) => Math.abs(point[2] - (halfway - 0.4)) < NEAR) && water(half).length > 0);
+  const risen = seen.frame(laid, bitsOf([wheel, flood]), 1 + CROSSING_RISE_S).shown;
+  assert.ok(Math.abs(floatsTop(risen) - risenTop) < NEAR, 'level with the doorways');
+  // Its wheel turns as it rises: its iron lies elsewhere half turned.
+  const iron = (fallen: number | null) => pointsIn(layout, [shownOf(layout, wheel, fallen)], ...IRON).join(';');
+  assert.notEqual(iron(0.5), iron(null));
+});
+
+test('a Crossing open when first heard is drawn open, heard by its own recording, and raises no dust nor tremor', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const published = bank.sounds as Record<string, unknown>;
+  for (const kind of Object.values(CROSSING)) assert.ok(published[BREAK_CUES[kind] ?? ''], `kind ${kind}`);
+  for (const found of [crossingOf(0), crossingOf(1)]) {
+    const pieces = piecesOf(found);
+    const { shown, broke } = new BreaksSeen().frame(found.layout.breakables ?? [], bitsOf(pieces), 5);
+    assert.deepEqual(broke, [], 'none heard breaking');
+    assert.ok(
+      pieces.every((index) => shown[index]?.fallen === 1),
+      'all open',
+    );
+    const working = pieces.map((index) => shownOf(found.layout, index, 0.5));
+    const out: number[] = [];
+    layBreakDust(out, [0, 0, 0], working);
+    assert.equal(out.length, 0, 'no dust');
+    assert.deepEqual(dustOf(found.layout, working), working);
+    assert.equal(
+      tremorAt(found.layout, working, [working[0]!.solid[0], working[0]!.solid[1], working[0]!.solid[4]]),
+      0,
+    );
+  }
+});
