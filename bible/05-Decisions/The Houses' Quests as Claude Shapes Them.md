@@ -18,14 +18,14 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 
 | Step | What the player does | What it gives |
 |---|---|---|
-| 1 | Find in the forest, past the pathway, what the Tithe took from the house | |
+| 1 | Search the dead in a ruin past the pathway, which the Tithe patrols, for what it took from the house | |
 | 2 | Finish a dungeon from the region panel | **The Art**, with its Anima |
-| 3 | Show the Art off against a horde | |
+| 3 | Show the Art off against a horde, dropped by the Tithe's airship on a barren block | |
 | 4 | **The first mission**, under the forest, sent by the faction leader in Overlook: through its fights to its boss | **The first Tenet** |
 | 5 | Fell foes with the Art's spells, anywhere | |
 | 6 | Finish a dungeon from the region panel | |
 | 7 | **The second mission**, out in the forest, sent by the faction leader: through its fights to its boss | **The second Tenet** |
-| 8 | Find in the forest what the house's enemy left behind | A fragment to choose |
+| 8 | Search the dead in another ruin for what the house's enemy left behind | A fragment to choose |
 | 9 | Fell more foes with the Art's spells, anywhere | A fragment to choose |
 | 10 | **The last mission**, under the forest, sent by the faction leader: the house's enemy at its end, where the quest ends | A fragment to choose |
 
@@ -37,12 +37,14 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 - **The horde stays** after the Art, as
   [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]] has it: a
   horde stood against the player (a `defend` goal marked `horde`), not one of the deprecated tasks. Holding a ward
-  against waves is one, and leaves the game with them.
+  against waves is one, and leaves the game with them. The horde is a barren block's: the Tithe's airship drops it off
+  in waves, and the way on stays shut until the last wave is down, as the owner has a barren block do.
 - **The faction leader** is the house's keeper at its counter in Overlook: Arlo Kestrel, Elder Maren Hale, Sable. The
   owner wrote "faction leader"; Claude reads it as the keeper, the owner's to change.
-- **What is found** is found in the forest. How it is found (on foes, in chests or caches) waits on what the owner
-  says the forest's blocks hold (Open Questions, "Explore"), and the steps that find things wait for a room to stand a
-  block. Where the horde stands waits with them.
+- **What is found** is found on the dead in a ruined villa in a block past the pathway, which the Tithe patrols: a
+  body to search, one of the three ways the owner gave the dead ("Explore's Blocks Hold Patrolled Ruins, Airship Waves,
+  Dungeons and Questlines, and Material Nodes Return").
+  The quest's ruin is one of the block's own, the house's find on its dead.
 - **A dungeon finished** is one begun from the region panel, as the owner's choice said, run to its end with the player
   in it, as its cache opens. No other dungeon, mission, passage or Breach counts.
 - **The three mission places** are laid out once each and dressed for the house walking them: the foes in their

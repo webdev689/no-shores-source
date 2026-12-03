@@ -23,7 +23,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #353 The patrol zone draws whole as you arrive and the Saltgrass Downs gets its design pass toward Destiny 2's EDZ
 - #361 Sea fights begin close, the helm lesson's hulk comes alongside, and the combat follows DFO
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
-- #372 The houses' quests share one shape, after Destiny 2's subclass quests
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
 - #365 Underbough, the first explore hub: a villa round a great oak, and the Breach's gate in a hollow of its own
 
@@ -233,10 +232,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
 - **The houses' quests (#372)**: read the Claude's calls ([[The Houses' Quests as Claude Shapes Them]]: the
   ten steps, the three stories retold, the nine missions' bosses, Elite Dungeons' wardens whose titles fit, the faction
-  leader read as the keeper) and change any. Its steps that find things in the forest, and the horde, wait on what the
-  owner says the forest's blocks hold ([[Open Questions]], "Explore"); its missions' mouth waits on where a player
-  chooses at the pathway to embark or to begin the mission ([[Open Questions]], "Explore"). Its base is #369's branch:
-  it merges there.
+  leader read as the keeper, the things found on the dead in a Tithe-patrolled ruin, the horde a barren block's
+  airship waves) and change any. Its missions' mouth waits on where a player chooses at the pathway to embark or to
+  begin the mission ([[Open Questions]], "Explore"). Its base is #369's branch: it merges there.
 - **No Shores on a phone (#349), live in beta**
   ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
   upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
