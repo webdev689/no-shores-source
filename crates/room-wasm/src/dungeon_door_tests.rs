@@ -90,7 +90,7 @@ fn keys(value: &Value) -> Vec<&str> {
 
 #[test]
 fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
-    let (mut deeper, mut placing) = (0, 0);
+    let (mut deeper, mut placing, mut dressed) = (0, 0, 0);
     // 180 dungeons, every patrol's every one.
     for nth in 0..180 / dungeon::PER_PATROL {
         for number in 0..dungeon::PER_PATROL {
@@ -117,16 +117,19 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 "glows",
                 "landmarks",
                 "looks",
+                "murals",
                 "name",
                 "pictures",
                 "pillarHalf",
                 "pillars",
                 "portal",
                 "props",
+                "relics",
                 "rooms",
                 "rows",
                 "spaces",
                 "stairs",
+                "statues",
                 "storeyM",
                 "storeys",
                 "style",
@@ -166,7 +169,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
             for fixture in laid["fixtures"].as_array().unwrap() {
                 let numbers = fixture.as_array().unwrap();
                 assert_eq!(numbers.len(), 4);
-                assert!((0.0..=5.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the six");
+                assert!((0.0..=6.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the seven");
             }
             assert_eq!(laid["boxes"].as_array().unwrap().len(), native.boxes().len());
             // The hidden vault's walls first, a cracked wall each, as the room's breakables are listed.
@@ -177,6 +180,20 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
             }
             assert!(breakables.len() >= walls.len() && !walls.is_empty());
             assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
+            let murals = native.murals.iter().map(|mural| {
+                let wall = super::side_number(mural.wall);
+                serde_json::json!({ "room": mural.room, "cells": mural.cells, "wall": wall, "solid": mural.solid })
+            });
+            assert_eq!(laid["murals"], Value::from(murals.collect::<Vec<_>>()), "a mural, its cells, wall and solid");
+            let statues = native.statues.iter().map(|statue| {
+                serde_json::json!({ "room": statue.room, "at": statue.at, "facing": statue.facing, "solid": statue.solid })
+            });
+            assert_eq!(laid["statues"], Value::from(statues.collect::<Vec<_>>()), "a statue, where and which way");
+            let relics = native.relics.iter().map(|relic| {
+                serde_json::json!({ "room": relic.room, "at": relic.at, "glow": relic.glow, "solid": relic.solid })
+            });
+            assert_eq!(laid["relics"], Value::from(relics.collect::<Vec<_>>()), "a relic, its rest and its light");
+            dressed += native.murals.len() + native.statues.len() + native.relics.len();
             let spaces = laid["spaces"].as_array().unwrap();
             assert_eq!(spaces.len(), native.spaces.len());
             assert_eq!(laid["fallZones"], serde_json::json!(room::fall_zones(&native)), "a zone over each");
@@ -202,6 +219,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
         }
     }
     assert!(deeper > 30 && deeper < 150, "{deeper} of 180 break into the style below");
+    assert!(dressed > 0, "no dressing answered");
     assert!(placing > 170, "{placing} of 180 place a landmark");
 }
 

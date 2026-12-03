@@ -130,6 +130,10 @@ pub struct Dungeon {
     pub spaces: Vec<crate::Space>,
     /// An Elite Dungeon's seal arenas (`arenas.rs`), by their rooms, along the walk.
     pub arenas: Vec<usize>,
+    /// What its rooms hold worth stopping at (`dress.rs`): its murals, statues and relics.
+    pub murals: Vec<crate::Mural>,
+    pub statues: Vec<crate::Statue>,
+    pub relics: Vec<crate::Relic>,
 }
 
 impl Dungeon {
@@ -401,6 +405,7 @@ impl Dungeon {
             self.props.iter().any(|prop| self.cell_at(prop.at) == cell)
                 || self.fixtures.iter().any(|fixture| self.cell_at(fixture.at) == cell)
                 || self.landmarks.iter().any(|placed| placed.cells.contains(&cell))
+                || self.holds_solid(cell)
         };
         let walls = |room: usize| {
             let found = &self.rooms[room];
@@ -434,8 +439,8 @@ impl Dungeon {
 
     /// What a body runs into beside the rock, each (min x, min y, max x, max y, bottom, top), absolute: every
     /// doorway's two jambs, up to its ceiling, then every pillar, then every prop's solid (a hanging has none), then
-    /// every fixture's, then every landmark's, then a mission pit's. Each stands on the floor of the storey its top is
-    /// over.
+    /// every fixture's, then every mural's, statue's and relic's, then every landmark's, then a mission pit's. Each
+    /// stands on the floor of the storey its top is over.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
         let mut boxes = Vec::with_capacity(self.frames.len() * 2 + self.pillars.len());
@@ -451,6 +456,7 @@ impl Dungeon {
             .collect();
         solids.extend(self.props.iter().filter_map(|prop| prop.solid));
         solids.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid));
+        solids.extend(self.dress_solids());
         solids.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()));
         solids.extend(self.pit.iter().map(crate::Pit::solid));
         boxes.extend(solids.into_iter().map(|[min_x, min_y, max_x, max_y, top]| {

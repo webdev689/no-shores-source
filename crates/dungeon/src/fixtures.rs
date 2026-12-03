@@ -20,6 +20,8 @@ pub enum Kind {
     Hearth,
     /// A cluster of fungus against a wall, its caps glowing.
     Fungus,
+    /// A great brazier before a seal's arena's cut corner, lighting the hall (`arena_dress.rs`).
+    GreatBrazier,
 }
 
 impl Kind {
@@ -32,6 +34,7 @@ impl Kind {
             Kind::Lantern => 3,
             Kind::Hearth => 4,
             Kind::Fungus => 5,
+            Kind::GreatBrazier => 6,
         }
     }
 }

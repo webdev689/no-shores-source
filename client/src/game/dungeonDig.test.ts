@@ -40,7 +40,8 @@ test("the dig is laid from the run's layout alone, the same each time, and in no
   assert.deepEqual(JSON.parse(JSON.stringify(twice)), JSON.parse(JSON.stringify(dig)));
   assert.equal(digOf(askLayout(roomModule, { seed: 11, style: 'caverns', name: '' })), null);
   const plain = askLayout(roomModule, { seed: 11, style: 'caverns', name: '' });
-  assert.equal(burningOf(plain).length, plain.torches.length + plain.fixtures.length + plain.glows.length);
+  const lit = plain.torches.length + plain.fixtures.length + plain.glows.length + (plain.relics?.length ?? 0);
+  assert.equal(burningOf(plain).length, lit);
 });
 
 test("the Tithe's lamps thin out going deeper, and more of the torches stand cold, never a fight's or the dig's", (context) => {

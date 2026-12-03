@@ -18,8 +18,13 @@ export const FOUL_FLAG = 1024;
  *  silver, a pot's clay, a cracked wall's cracks and the dread's blood, bone and shrouds, lit as a surface; an
  *  ember's, a lantern's glass, a crystal's and a fungus cap's glow, the daylight down an open mouth and the eyes in the
  *  dark, each drawn as its colour; and the dig's frost, canvas, rope and blackened iron, lit, and the cold light under
- *  its canvas, drawn as its colour. A dungeon's pictures never reach them. */
+ *  its canvas, drawn as its colour; and each seal's cloth, its arena's banners. A dungeon's pictures never reach
+ *  them. */
 export const DUNGEON_LAYERS = {
+  litany: 229,
+  weighing: 230,
+  ascent: 231,
+  holdfast: 232,
   clay: 233,
   silver: 234,
   crack: 235,
@@ -88,6 +93,10 @@ export function smallBook(climate: CityClimate, wanted: Iterable<Wanted>): Small
       if (archive === COLOUR.gold) return DUNGEON_LAYERS.gold;
       if (archive === COLOUR.silver) return DUNGEON_LAYERS.silver;
       if (archive === COLOUR.clay) return DUNGEON_LAYERS.clay;
+      if (archive === COLOUR.litany) return DUNGEON_LAYERS.litany;
+      if (archive === COLOUR.weighing) return DUNGEON_LAYERS.weighing;
+      if (archive === COLOUR.ascent) return DUNGEON_LAYERS.ascent;
+      if (archive === COLOUR.holdfast) return DUNGEON_LAYERS.holdfast;
       if (archive === COLOUR.crack) return DUNGEON_LAYERS.crack;
       if (archive === COLOUR.blood) return DUNGEON_LAYERS.blood;
       if (archive === COLOUR.bone) return DUNGEON_LAYERS.bone;

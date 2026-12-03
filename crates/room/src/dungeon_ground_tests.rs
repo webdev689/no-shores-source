@@ -56,8 +56,9 @@ fn a_body_run_at_a_wall_stops_its_half_width_off_it_on_the_floor() {
                         && (min_y + max_y) / 2.0 - y < CELL_M / 2.0
                         && y - (min_y + max_y) / 2.0 < CELL_M / 2.0
                 });
-                // A prop, a fixture or a landmark may stand over the cell's middle: their own tests run at them.
-                if furnished || dungeon.under_landmark(cell) {
+                // A prop, a fixture, a landmark or a mural may stand there: their own tests run at them.
+                let mural = dungeon.murals.iter().any(|mural| mural.cells.contains(&cell));
+                if furnished || mural || dungeon.under_landmark(cell) {
                     continue;
                 }
                 // A doorway's jamb stops it sooner.
@@ -134,7 +135,9 @@ fn a_body_run_slantwise_into_a_wall_slides_along_it() {
 /// The props' and the fixtures' solids.
 fn solids_of(dungeon: &Dungeon) -> Vec<[f64; 5]> {
     let props = dungeon.props.iter().filter_map(|prop| prop.solid);
-    props.chain(dungeon.fixtures.iter().filter_map(|fixture| fixture.solid)).collect()
+    let fixtures = props.chain(dungeon.fixtures.iter().filter_map(|fixture| fixture.solid));
+    let statues = fixtures.chain(dungeon.statues.iter().map(|statue| statue.solid));
+    statues.chain(dungeon.relics.iter().map(|relic| relic.solid)).collect()
 }
 
 /// A dungeon's solids as its ground holds them, without their bottoms: each stands on its storey's floor, the highest

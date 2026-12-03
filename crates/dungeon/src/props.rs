@@ -98,11 +98,11 @@ impl Dungeon {
         self.storey_under(at[2]) * self.plane() + (at[1] / CELL_M) as usize * self.columns + (at[0] / CELL_M) as usize
     }
 
-    /// Whether a cell holds a solid: a prop's or a fixture's, each of which stands inside its own cell, or a
-    /// landmark's footprint.
+    /// Whether a cell holds a solid: a prop's or a fixture's, each of which stands inside its own cell, a landmark's
+    /// footprint, or a statue or a relic.
     #[must_use]
     pub fn holds_solid(&self, cell: usize) -> bool {
-        if self.under_landmark(cell) {
+        if self.under_landmark(cell) || self.dressed(cell) {
             return true;
         }
         let mut solids = self

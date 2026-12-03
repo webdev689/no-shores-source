@@ -22,6 +22,8 @@ import type { ChestDrawn } from './finds.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type StyleKey } from './dungeonLayout.ts';
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
 import { dressingOf } from './dungeonDressing.ts';
+import { layDress } from './dungeonDress.ts';
+import { relicsMesh, relicStep } from './dungeonRelics.ts';
 import { joinedOn } from './dungeonJoins.ts';
 import {
   burningOf,
@@ -108,6 +110,9 @@ type Drawn = {
   /** A passage zone's pieces from their pack, and what they were last laid for. */
   pieces: Buffers | null;
   piecesKey: string;
+  /** The relics as they last turned (`dungeonRelics.ts`), and the step of their turn they stand at. */
+  relics: Buffers | null;
+  relicStep: number;
   /** The light the player carries, while they carry one. */
   carried: CarriedLight | null;
 };
@@ -221,18 +226,20 @@ export class DungeonView {
         const digHere = dig?.storeys[plane.storey];
         if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
         layEncounters(mesh, plane.layout);
+        layDress(mesh, plane);
       },
       dressing,
     );
     const laid = meshBuilder();
     pieces?.(laid);
+    const relics = relicsMesh(layout, 0);
     // The pictures of what smashes, in the book as the rest's are.
     for (const prop of smashing) {
       const [, x, y, z, yaw] = layout.props[prop] ?? [0, 0, 0, 0, 0];
       const model = forged[prop];
       if (model) layModel(laid, model, [x, y, z], yaw);
     }
-    const book = dungeonBook(layout, climate, door, [...model.parts, ...laid.model().parts]);
+    const book = dungeonBook(layout, climate, door, [...model.parts, ...laid.model().parts, ...(relics?.parts ?? [])]);
     const painter = new CityPainter(this.gpu, book, () => undefined);
     const view = device.createBuffer({
       size: VIEW_FLOATS.all * 4,
@@ -325,8 +332,22 @@ export class DungeonView {
       nearest: null,
       pieces: null,
       piecesKey: '',
+      relics: relics ? this.buffersOf(relics, book) : null,
+      relicStep: 0,
       carried: null,
     };
+  }
+
+  /** Turns the relics to their step at `time`, writing their mesh again only as the step changes; each step lays as
+   *  many corners as the last, so they are written over the buffer they stand in. */
+  private turnRelics(drawn: Drawn, time: number): void {
+    const step = relicStep(time);
+    if (!drawn.relics || step === drawn.relicStep) return;
+    drawn.relicStep = step;
+    const model = relicsMesh(drawn.layout, step);
+    if (!model) return;
+    const packed = modelBuffers([model], (archive, record) => drawn.book.layerOf(archive, record));
+    this.gpu.device.queue.writeBuffer(drawn.relics.vertices, 0, packed.vertices);
   }
 
   /** A passage zone's pieces as `lay` lays them and the lights they burn (`passagePieceLights`), built again only
@@ -463,6 +484,7 @@ export class DungeonView {
     frame[VIEW_FLOATS.lights + 1] = open ? 1 : 0;
     frame[VIEW_FLOATS.lights + 2] = listed ? 1 : 0;
     device.queue.writeBuffer(drawn.view, 0, frame);
+    this.turnRelics(drawn, time);
     pass.setBindGroup(0, drawn.group);
     pass.setPipeline(this.pipelines.depth);
     this.drawMeshes(pass, drawn);
@@ -470,10 +492,11 @@ export class DungeonView {
     this.drawMeshes(pass, drawn);
   }
 
-  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water and a
-   *  passage's pieces with the pipeline set. */
+  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water, a
+   *  passage's pieces and the relics with the pipeline set. */
   private drawMeshes(pass: GPURenderPassEncoder, drawn: Drawn): void {
-    for (const buffers of [drawn.floor, drawn.chest, drawn.finds, drawn.breaks, drawn.water, drawn.pieces]) {
+    const meshes = [drawn.floor, drawn.chest, drawn.finds, drawn.breaks, drawn.water, drawn.pieces, drawn.relics];
+    for (const buffers of meshes) {
       if (!buffers) continue;
       pass.setVertexBuffer(0, buffers.vertices);
       pass.setIndexBuffer(buffers.indices, 'uint32');
@@ -505,6 +528,8 @@ export class DungeonView {
       drawn.water?.indices,
       drawn.pieces?.vertices,
       drawn.pieces?.indices,
+      drawn.relics?.vertices,
+      drawn.relics?.indices,
     ])
       buffer?.destroy();
     this.drawn = null;

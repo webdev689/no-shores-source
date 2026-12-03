@@ -47,6 +47,10 @@ export const COLOUR = {
   crack: -22,
   silver: -23,
   clay: -24,
+  litany: -25,
+  weighing: -26,
+  ascent: -27,
+  holdfast: -28,
 } as const;
 /** The textures' ironwork (archive 93), for the torches' brackets and the cache's bands. */
 export const IRON: Picture = [93, 0];

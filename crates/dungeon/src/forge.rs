@@ -89,7 +89,13 @@ impl Dungeon {
         let mut block_storeys = storey_counts(seed, count, most);
         let spaces = plan_spaces(seed, &mut block_storeys, most, false);
         let arenas = if elite { crate::arenas_for(count) } else { 0 };
-        Self::forge_laid(seed, Laying { looks, block_looks, block_storeys, linear: false, spaces, arenas })
+        let laying = Laying { looks, block_looks, block_storeys, linear: false, spaces, arenas };
+        let mut dungeon = Self::forge_laid(seed, laying);
+        // A passage's zone under ground, one storey deep, keeps its floor for its deal's sites.
+        if most > 1 {
+            dungeon.dress(seed);
+        }
+        dungeon
     }
 
     /// A mission's way down: a block for each of `storeys` (each its storeys, 1 to STOREYS_MOST), one after another,
@@ -152,6 +158,9 @@ impl Dungeon {
             pit: None,
             spaces: Vec::new(),
             arenas: Vec::new(),
+            murals: Vec::new(),
+            statues: Vec::new(),
+            relics: Vec::new(),
         };
         let layouts: Vec<Vec<BlockLayout>> = plans
             .iter()

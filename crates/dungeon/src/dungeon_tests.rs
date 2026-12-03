@@ -126,7 +126,9 @@ fn a_doorway_narrows_to_its_frame_and_its_jambs_stand_in_the_corridor() {
         let props = dungeon.props.iter().filter(|prop| prop.solid.is_some()).count();
         let fixtures = dungeon.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
         let landmarks: usize = dungeon.landmarks.iter().map(|placed| placed.solids.len()).sum();
-        assert_eq!(boxes.len(), dungeon.frames.len() * 2 + dungeon.pillars.len() + props + fixtures + landmarks);
+        let dressed = dungeon.dress_solids().count();
+        let laid = dungeon.frames.len() * 2 + dungeon.pillars.len() + props + fixtures + dressed + landmarks;
+        assert_eq!(boxes.len(), laid);
         for (frame, pair) in dungeon.frames.iter().zip(boxes.chunks(2)) {
             assert!(dungeon.room_at(frame.cell).is_some());
             assert_eq!(dungeon.cells[dungeon.beside(frame.cell, frame.side).unwrap()], Cell::Corridor);
@@ -249,6 +251,9 @@ fn a_rooms_walk_is_the_fewest_cells_crossed_from_the_way_in() {
         pit: None,
         spaces: Vec::new(),
         arenas: Vec::new(),
+        murals: Vec::new(),
+        statues: Vec::new(),
+        relics: Vec::new(),
     };
     let _ = laid.walk();
     assert_eq!(laid.rooms.iter().map(|room| room.walk).collect::<Vec<_>>(), [0, 3, u32::MAX]);

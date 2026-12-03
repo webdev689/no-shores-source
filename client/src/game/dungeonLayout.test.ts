@@ -120,7 +120,7 @@ test('an older room module that answers no landmarks or glows is read as standin
   assert.ok(read);
   assert.deepEqual([read.landmarks, read.glows], [[], []]);
   assert.deepEqual(placedLandmarks(read), []);
-  assert.equal(burningOf(read).length, laid.torches.length + laid.fixtures.length);
+  assert.equal(burningOf(read).length, laid.torches.length + laid.fixtures.length + (laid.relics?.length ?? 0));
   assert.ok(
     dungeonMesh(read, [56, 2], dressingOf(read, FULL_PACKS, 'temperate', propPlansOf(read)).lay).indices.length > 0,
   );

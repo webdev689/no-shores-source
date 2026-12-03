@@ -26,6 +26,7 @@ code:
   - crates/dungeon/src/fixtures.rs#Fixture
   - crates/dungeon/src/landmarks.rs#place_landmarks
   - crates/dungeon/src/landmarks.rs#LANDMARKS
+  - crates/dungeon/src/dress.rs#dress
   - crates/dungeon/build.rs
   - crates/dungeon/src/props.rs#nearest_middle
   - crates/dungeon/src/torches.rs#Torch
@@ -74,6 +75,7 @@ code:
   - client/src/game/dungeonCeilings.ts#ceilingHeights
   - client/src/game/dungeonCaveWall.ts#caveWall
   - client/src/game/dungeonFixtures.ts#fixtureMesh
+  - client/src/game/dungeonDress.ts#layDress
   - client/src/game/footTrips.ts#roomNameAt
   - client/src/game/dungeonChest.ts#chestMesh
   - client/src/game/dungeonChest.ts#chestsMesh
@@ -354,6 +356,32 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
 - **A landmark's room** takes its role and name, a name taken again taking a word before it. Its purpose furnishes it
   round the piece: no prop, fixture or foe stands on its cells, which wall the walk as a solid does, and no pillar
   whose box would meet it is stood.
+- **What a room holds worth stopping at** (`dress.rs`, [[The Vast Dungeons as Claude Builds Them]]): a patrol's
+  dungeon and an Elite Dungeon lay it after everything else, on lanes of its own, so no other draw moves; a passage's
+  zone and a mission's way down lay none. Its relics come first, then its statues, then its murals. Each is a solid
+  0.05 m clear of every solid on its storey and 0.5 m from every torch and every fixture with no solid of its own, on no
+  doorway's, way in's, portal's or landmark's cell, in no great space, arena, vault or warren, and its room's free cells
+  stay one walk and as many as its band.
+- **Murals** (`murals.rs`, on the lane `mural:<seed>`): a panel two cells (6.4 m) wide and 2.6 m high, its foot 0.4 m
+  over the floor, standing 0.12 m proud of a rock wall two quiet cells of its room run along unbroken, with no torch,
+  prop or fixture against them, 0.2 m or more under the ceiling. A sconce of candles lights each end, 2.2 m up, 0.3 m
+  in from it and 0.25 m off the wall. One stands in a room 4 cells or more each way, up to one a block storey, never
+  in the way in's room or a statue's; where that lays fewer than two, more from the rooms left. Its cells' floor stays
+  free. Over 400 dungeons more than half hold two or more.
+- **Statues** (`statues.rs`, on the lane `statue:<seed>`): its style's figure on a plinth 1.2 m square and 0.5 m high,
+  the figure's top 2.7 m up, in a corner of its room off the main way, 0.15 m off each wall, facing the room's middle.
+  A room 5 cells or more each way, tall enough, with a free corner, neither the end nor a landmark's room, stands one
+  on a draw of one in three. Its cell holds a solid, as a prop's does. Most big rooms' corners hold a torch, a prop or
+  a light, so over 400 dungeons more than one in twelve big rooms stands one.
+- **Relics** (`relics.rs`): one in a dungeon, two in one of four or five blocks, each in a room of its own on a stone
+  plinth 0.6 m square and 0.9 m high, on the bare cell nearest its room's middle, its own light 1.4 m over the
+  plinth. Rooms are tried off the main way first, then dead ends, then the farthest from the main way; where no room
+  has a place, a vault but the hidden one, and at the last the way in's room. Over 400 dungeons every one sets its
+  relics, more than three in four in a dead end off the main way. Drawn only: no text and no pickup.
+- **An arena's great braziers** (`arena_dress.rs`): before each of the octagon's four cut corners, in the cell inside
+  it, 0.15 m off the corner of rock, a great brazier: a fixture of its own kind, its bowl 0.9 m across and 1.2 m high.
+  The seals' pieces are planned after, clear of it as of every fixture ("Encounters"). An arena burns no purpose's
+  light; its torches and a way on's braziers stay.
 - **Where foes stand** (`nearest_middle`): a room's free cells nearest its middle, its quiet cells first and then the
   rest, so a smaller band's cells are always the first of a larger's.
 - **The walk.** Each room's walk is the fewest cells crossed from the way in's cell, down and up the flights; open
@@ -380,8 +408,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   span under it to the Void's own ceiling (a Void over rock opens nothing). Rock holds none.
 - **What a body stands on** (`heights`, `boxes`): each storey's plane of open cells (a flight's and a Void's open) and
   none for rock, in cells of 3.2 m; and as boxes (min x, min y, max x, max y, bottom, top) the jambs, then the
-  pillars, then the props' solids, then the fixtures', then the landmarks'. A box stands on the highest floor at or
-  under its top (`storey_under`), so a solid is laid on a lower storey by its top alone.
+  pillars, then the props' solids, then the fixtures', then the murals', statues' and relics', then the landmarks'. A
+  box stands on the highest floor at or under its top (`storey_under`), so a solid is laid on a lower storey by its top
+  alone.
 - **For a browser,** the `room-wasm` door's `room_dungeon` answers a dungeon as JSON, from its patrol's id and name and
   its number, from an Elite Dungeon's place (laid by `elite_laid` in four or five blocks, and named as the ask names
   it), or from a seed and a style's key, as the page's `DungeonLayout` reads it: its name, first style and pictures; its
@@ -390,16 +419,18 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   -4 a Void, or a room's number), ceilings and cell looks, storey by storey; rooms (each its rectangle, height, walk,
   role, name, ceiling form, look and storey), end, way in, arrival, exit door and portal (each with its absolute z),
   torches, fixtures (each where its light burns and its kind: 0 brazier, 1 candles, 2 crystals, 3
-  lantern, 4 hearth), frames, pillars, boxes, balustrades (each gallery rail's box, as a box is: the page's course
-  takes them, so its aim, shots and marks stop on a rail as the rules' do), props (each its model, its origin and its
-  yaw), landmarks (each its
+  lantern, 4 hearth, 5 fungus, 6 great brazier), frames, pillars, boxes, balustrades (each gallery rail's box, as a box
+  is: the page's course takes them, so its aim, shots and marks stop on a rail as the rules' do), props (each its model,
+  its origin and its yaw), landmarks (each its
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
-  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune), its great spaces (`spaces`: each its kind,
-  0 a Chasm, 1 a Descent, 2 a Shaft; its block; its entry and exit landings' cells; its floor room; and its ledges as
-  boxes in the order a body takes them) and where a fall kills (`fallZones`: each min x, min y, max x, max y); null for
-  a number past the patrol's six or a place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too
-  (above, "Encounters"): each seal's kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells
-  and doorways' middles (x, y, z); the anchors; and
+  kind: the fixtures' kinds to 5, then 6 spirit, 7 daylight, 8 water, 9 rune), its great spaces (`spaces`: each its
+  kind, 0 a Chasm, 1 a Descent, 2 a Shaft; its block; its entry and exit landings' cells; its floor room; and its ledges
+  as boxes in the order a body takes them), where a fall kills (`fallZones`: each min x, min y, max x, max y), and its
+  murals (each its room, its two cells, its wall's side and its solid), statues (each its room, its plinth's middle on
+  the floor, the way it faces and its solid) and relics (each its room, where it rests, its light and its plinth's
+  solid), each z absolute; null for a number past the patrol's six or a place that is no Elite Dungeon. An Elite
+  Dungeon's answers its encounters too (above, "Encounters"): each seal's kind, room, pieces, pads (min x, min y, max x,
+  max y, top, bottom), drowned cells and doorways' middles (x, y, z); the anchors; and
   how near a piece a player stands on it. The room door's `dungeon` and `layout` ask it. Five dungeons' answers are
   pinned by their hash, natively and through WebAssembly, so a dungeon is the same bytes on every machine: four
   patrols', one of five blocks whose last is a style deeper, and one laid by a seed and a style.
@@ -857,12 +888,31 @@ as standing none (`readDungeon`).
 - **Where kits never go.** A cell with a doorway, a torch, the exit or the portal holds only their own pieces, its
   floor's and a boss. No wall piece stands within 0.05 m of a prop as its forged model is drawn (`propPlans`), a
   picture hung on the wall among them. No floor piece lies under a solid,
-  on the arrival's cell, in the end room, where the cache stands, or in an alcove. Nothing stands on a landmark.
+  on the arrival's cell, in the end room, where the cache stands, or in an alcove. Nothing stands on a landmark, and
+  no piece on a floor or a wall meets a mural, a statue or a relic's plinth, solids all (`crowded`).
   Variants are drawn by `kitHash`: FNV-1a over the dungeon's name, the cell and a salt, then murmur3's fmix32, so
   a cell's variant, turn and draw are each its own.
 - **Its landmarks** (`dungeonDressing.ts`): each is laid from its style's pack, turned within its footprint, and lays
   its own floor, so the mesh lays none on its cells. Without a pack its floor stays and its solids stand as plain stone
   boxes. Its glows burn as lights beside the torches and the fixtures (`burningOf`).
+- **Its dressing** (`dungeonDress.ts`): each mural, statue and relic in its room's style and trim, on the storey its
+  floor stands on. A mural is a panel of the style's stone framed in its trim (a cave's its own rock, unframed),
+  carved with its style's motif up to 0.12 m past its solid's face: the crypt's hooded mourners toward a bier, the
+  halls' line of shields and spears under banners, the sanctum's radiant figure over kneeling pilgrims, the cells'
+  tallies and two chained figures scratched in, the caverns' beasts and hands painted in ochre and red, the mines' ore
+  seams with crossed picks and a lamp, the chalk's cut horse under a sun, the barrow's knotwork round a crowned face;
+  an iron shelf stands under each sconce's candles. A statue is its style's figure, drawn by the page for each style,
+  on a plinth of its trim square to the room, turned to face its middle. A relic is its style's own (the crypt's
+  crowned skull, the halls' notched horn, the sanctum's reliquary, the cells' ring of keys, the caverns' glowing
+  geode, the mines' gold idol, the chalk's figurine, the barrow's torc) over a plinth of its trim; it turns once in
+  18 s in 120 steps, its own small mesh written again at each step (`dungeonRelics.ts`), in its own light.
+- **An arena's dress** (`dungeonArenaDress.ts`): on each straight wall's middle cell, or the nearest with rock past it
+  and no doorway, a banner of its seal's colour 1.4 m wide from 3.4 m to 6.3 m up, on an iron rod, the seal's mark
+  worked on it in gold; the mark inlaid in its trim in the floor's middle inside a ring 4 m across; and a tall arch of
+  its trim round each doorway, 1 m over its head and 0.1 m proud. All are drawn only. Each seal's colour is a city dye
+  (`SEAL_CLOTH`): the Litany's veiled dusk, the Weighing's lamplighters' gold, the Ascent's stormcallers' blue and the
+  Holdfast's crimson. Its mark is the Litany's rune, the Weighing's scales, the Ascent's stair or the Holdfast's
+  shield.
 - **Its ceilings** (`dungeonCeilings.ts`): a room's ceiling is flat, a barrel vault across its narrower side, a dome
   over its middle, or rough rock over a cave. A vault rises up to 1.6 m and a dome up to 2.2 m, each at most 0.6 of
   its half span; under a storey (a room on any storey but the top) at most to 0.4 m under that storey's floor, so a
@@ -873,13 +923,13 @@ as standing none (`readDungeon`).
   and rises). The wall is cut at those edges, each piece within one of its lattice's triangles, so everywhere else the
   rock bulges exactly as its lattice lays it.
   Where two cells' ceilings differ along an edge, the higher one's side is closed up to it.
-- **Its light** (`dungeonLight.ts`): each torch, fixture and landmark's glow, and the open portal, burns in its own
-  colour and reach (`LIGHT_KINDS`): a torch to `torchReach` (8 m), a brazier to 9 m, candles 4.5 m, crystals 7 m, a
-  lantern 8 m, a hearth 9.5 m and fungus 5.5 m, the open portal cold to 8 m, and a glow's spirit, daylight, water and
-  rune. A fire's kind flickers and the rest breathe, by the game's one flicker and
-  one breath ([[Sky]], "Lights at night"), each seeded by its light's number (`burns`). The torch or lantern in the
-  player's left hand is a light among them, at their hand, a torch's or a lantern's kind
-  ([[Every Light Is Redesigned and Animated, and Each Casts Light]]). Each look has its own faint light,
+- **Its light** (`dungeonLight.ts`): each torch, fixture, landmark's glow and relic, and the open portal, burns in its
+  own colour and reach (`LIGHT_KINDS`): a torch to `torchReach` (8 m), a brazier to 9 m and a great brazier to 12 m,
+  candles 4.5 m, crystals 7 m, a lantern 8 m, a hearth 9.5 m and fungus 5.5 m, the open portal cold to 8 m, a glow's
+  spirit, daylight, water and rune, and a relic's light, warm and steady, to 5 m. A fire's kind flickers and the rest
+  breathe, by the game's one flicker and one breath ([[Sky]], "Lights at night"), each seeded by its light's number
+  (`burns`). The torch or lantern in the player's left hand is a light among them, at their hand, a torch's or a
+  lantern's kind ([[Every Light Is Redesigned and Animated, and Each Casts Light]]). Each look has its own faint light,
   its mood (`MOODS`: the crypt's cold grey-blue, the halls' grey, the cells' sickly green, the sanctum's pale gold,
   the caverns' teal, the mines' dusty brown, the chalk's pale cream and the barrow's grey-green), enough that a room
   past every light's reach still shows its walls. The shader takes the 32 lights that reach farthest past the eye
@@ -912,8 +962,9 @@ as standing none (`readDungeon`).
   one vertex stage with its position invariant, so each lays a face's depth alike; each covered sample is lit once
   however many faces lie behind it.
 - **Its fixtures** (`dungeonFixtures.ts`): a brazier on three legs with embers, a cluster of three to five candles,
-  five to eight glowing crystals, a lantern on its chain, a hearth's embers, and six to ten fungi, each a pale stalk
-  under a glowing cap. Each is shaped by where it stands, so no two are alike.
+  five to eight glowing crystals, a lantern on its chain, a hearth's embers, six to ten fungi, each a pale stalk
+  under a glowing cap, and a great brazier's broad bowl on four legs, its fire twice a brazier's. Each is shaped by
+  where it stands, so no two are alike.
 - **Its flames** are fires, the prologue's ([[Cinema]], "Flames"), not the mesh's: one out of each torch's cup, over a
   brazier's embers, on each candle's wick, and along a hearth (`torchFlame`, `fixtureFlames`), each seeded by its
   light's number, so a flame and the light it casts flicker together ([[Lights as Claude Builds Them]]). A kit
