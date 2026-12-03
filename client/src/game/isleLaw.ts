@@ -198,7 +198,7 @@ export function dungeonRoomName(seed: string, style: string, continent: string, 
 }
 
 /** The words for the dungeon's door by its style. */
-const DOOR_WORDS: Readonly<Record<string, string>> = {
+export const DOOR_WORDS: Readonly<Record<string, string>> = {
   caverns: 'Enter the caverns',
   crypt: 'Descend into the crypt',
   mines: 'Enter the mine',

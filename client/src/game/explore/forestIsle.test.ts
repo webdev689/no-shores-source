@@ -59,15 +59,16 @@ test("a tract's meadow grows off its trail and its banks' rock, out from under a
   }
 });
 
-test('a tract shows as an island of its own: its modules and meadow, its blocks and its arrival', () => {
+test("a tract shows as an island of its own: its modules, its dungeon's door and meadow, their blocks and its arrival", () => {
   const ids = new Set<number>();
   for (const { tract, heights } of tracts) {
     const isle = tractIsle(tract, heights, [5, 7]);
     ids.add(isle.id);
     assert.ok(isle.id < 0, "none of the sea's islands' ids");
     assert.deepEqual(isle.at, [5, 7]);
-    assert.equal(isle.plan.placements.length, tract.placements.length + forestMeadow(tract, heights).length);
-    assert.equal(isle.plan.blocks, tract.blocks);
+    const door = tract.door?.module ? 1 : 0;
+    assert.equal(isle.plan.placements.length, tract.placements.length + door + forestMeadow(tract, heights).length);
+    assert.deepEqual(isle.plan.blocks, [...tract.blocks, ...(tract.door?.blocks ?? [])], "its dungeon's door's too");
     assert.deepEqual(isle.plan.spawns, [tract.sites.arrive]);
     assert.ok(isle.ground, "its floor wears a grove's leaf litter");
   }

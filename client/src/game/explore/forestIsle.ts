@@ -4,7 +4,7 @@
 // meadow stands nothing solid, so the page alone draws it and the room's ground and blocks are as it lays them.
 import { groundHeight } from '../../islands/isleGround.ts';
 import { gridOf, type IsleShown, type Point2 } from '../../islands/islePlan.ts';
-import type { ForestTract } from '../../rules/forestRules.ts';
+import { type ForestTract, tractBlocks } from '../../rules/forestRules.ts';
 import { CLEAR_OF_ARRIVAL_M, growMeadow, growthOf, hollowGround } from '../passages/hollowLook.ts';
 import { openIsle } from '../passages/passageZone.ts';
 
@@ -42,7 +42,7 @@ export function forestMeadow(tract: ForestTract, heights: Float64Array) {
     {
       drawnFrom: tract.stop.depth,
       ring: tract.ring,
-      blocks: tract.blocks,
+      blocks: tractBlocks(tract),
       growth: growthOf('grove', tract.stop.name),
       grows: (spot) =>
         Math.hypot(spot[0] - sites.arrive[0], spot[1] - sites.arrive[1]) >= CLEAR_OF_ARRIVAL_M &&
@@ -55,8 +55,8 @@ export function forestMeadow(tract: ForestTract, heights: Float64Array) {
   );
 }
 
-/** A tract as the islands' layer shows an island, in its own frame at `place` in the world: its modules and its
- *  meadow on its heights, its floor a grove's leaf litter. */
+/** A tract as the islands' layer shows an island, in its own frame at `place` in the world: its modules, its
+ *  dungeon's door where it has one, and its meadow on its heights, its floor a grove's leaf litter. */
 export function tractIsle(tract: ForestTract, heights: Float64Array, place: Point2 = [0, 0]): IsleShown {
   return openIsle(
     {
@@ -65,8 +65,12 @@ export function tractIsle(tract: ForestTract, heights: Float64Array, place: Poin
       climate: tract.climate,
       ground: hollowGround('grove', tract.stop.name, tract.climate),
       ring: tract.ring,
-      placements: [...tract.placements, ...forestMeadow(tract, heights)],
-      blocks: tract.blocks,
+      placements: [
+        ...tract.placements,
+        ...(tract.door?.module ? [tract.door.module] : []),
+        ...forestMeadow(tract, heights),
+      ],
+      blocks: tractBlocks(tract),
       sites: tract.sites,
     },
     heights,

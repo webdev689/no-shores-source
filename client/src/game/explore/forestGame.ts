@@ -1,7 +1,8 @@
 // Explore's forest as the game plays it: E at a hub town's ride's end sets out into its first block; in a block, E at
-// its way on goes on to the next, and at its way in back to the block before, or held home to the hub town (from the
-// first block only home). The room judges every ask (crates/room `forest_room.rs`), its yes seen once the trip in the
-// gear has moved; the next room is then joined behind the veil, which shows the block's name and depth. Should the
+// its way on goes on to the next (closed while a barren block's waves stand), at its way in back to the block before,
+// or held home to the hub town (from the first block only home), and at its dungeon's door into the dungeon, whose way
+// out comes back to the door. The room judges every ask (crates/room `forest_room.rs`), its yes seen once the trip in
+// the gear has moved; the next room is then joined behind the veil, which shows the block's name and depth. Should the
 // way fail, the room left is joined again and takes the trip back (`onwardOrBack`).
 import { Foot } from '../foot.ts';
 import { rulesOf } from '../footRoom.ts';
@@ -10,14 +11,17 @@ import type { Flow } from '../flow.ts';
 import { weekOf } from '../guild/guildLaw.ts';
 import type { Alone } from '../scene.ts';
 import type { NodeInfo } from '../worldData.ts';
-import { FOREST_COPIES, FOREST_FULL, forestRoom, forestRoomName } from '../rooms.ts';
+import { FOREST_COPIES, FOREST_FULL, forestDungeonBase, forestRoom, forestRoomName } from '../rooms.ts';
+import type { ForestDungeonInto } from '../dungeonTrips.ts';
+import type { StyleKey } from '../dungeonLayout.ts';
+import { DOOR_WORDS } from '../isleLaw.ts';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
 import type { TrekState } from '../../network/forestMessages.ts';
 import type { Snapshot } from '../../network/roomConnection.ts';
 import { RoomThread } from '../../network/roomThread.ts';
 import type { IsleShown } from '../../islands/islePlan.ts';
 import { answerText } from '../../player/gear.ts';
-import { type ForestDoors, type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
+import { type ForestDoors, type ForestTract, startForestDoors, tractBlocks } from '../../rules/forestRules.ts';
 import { AWAITING, gearOf } from '../passages/passageAsks.ts';
 import {
   type Copies,
@@ -30,6 +34,7 @@ import {
 } from '../passages/passageEnter.ts';
 import { tractIsle } from './forestIsle.ts';
 import {
+  atDoor,
   atRide,
   blockAsk,
   blockPlace,
@@ -60,11 +65,13 @@ export interface ForestHost {
   readonly tell: (words: string) => void;
   readonly now: () => number;
   readonly behindVeil: (words: string, work: () => Promise<void>) => void;
+  /** The work of going into a block's dungeon by its door (`dungeonTrips.ts`). */
+  readonly forestDungeon: (into: ForestDungeonInto) => Promise<void>;
 }
 
 /** A block stood in: its hub town, its week and depth, the room joined, its tract laid and its ground, how the islands'
- *  layer shows it, the name of the block before it (none from the first), and whether the player came back into it
- *  from the next. */
+ *  layer shows it, the name of the block before it (none from the first), whether the player came into it by its way
+ *  in, back from the next or out of its dungeon, and whether its room last said its way on is shut. */
 interface InBlock {
   readonly hub: NodeInfo;
   readonly week: number;
@@ -74,7 +81,8 @@ interface InBlock {
   readonly heights: Float64Array;
   readonly isle: IsleShown;
   readonly back: string | null;
-  readonly cameBack: boolean;
+  readonly came: 'in' | 'back' | 'dungeon';
+  readonly seen: { shut: boolean };
 }
 
 /** A block's rooms, joined copy by copy: the kept character's trip is in this very block. */
@@ -89,17 +97,20 @@ const BLOCKS: Copies = {
  *  bodies on it. */
 async function enterBlock(context: FootContext, block: InBlock, minute: number): Promise<Foot> {
   const ask = blockAsk(block.hub.id, block.week, block.depth, minute);
-  const { node, facing } = blockPlace(block.tract, block.room, block.hub, block.cameBack);
+  const { node, facing } = blockPlace(block.tract, block.room, block.hub, block.came);
   const gear: { gear: GearState | null } = { gear: null };
   let hear: (snapshot: Snapshot) => void = () => undefined;
-  const heard = (snapshot: Snapshot) => hear(snapshot);
+  const heard = (snapshot: Snapshot) => {
+    block.seen.shut = snapshot.forestShut ?? false;
+    hear(snapshot);
+  };
   const told = (sent: GearState) => void (gear.gear = sent);
   const link = context.rooms
     ? await joinPassage(block.room, joiner(opener(context, heard, told), BLOCKS), BLOCKS)
     : await RoomThread.openForest(await context.roomModule, ask, heard, told);
   const open = (received: (snapshot: Snapshot) => void) => ((hear = received), link);
   // Its ground stands under its modules everywhere, so their blocks reach down past it, as a hollow's do.
-  const boxes = solidBlocks(block.tract.blocks, -100);
+  const boxes = solidBlocks(tractBlocks(block.tract), -100);
   return grounded(
     link,
     () => Foot.onDeck(context, node, Array.from(block.heights), open, { boxes, facing, gear }),
@@ -152,7 +163,7 @@ export class ForestGame {
     const foot = this.host.foot();
     if (!foot || !this.doors) return null;
     const block = this.inBlock();
-    if (block) return (x, y, ask) => this.wayUse(foot, block, [x, y], ask);
+    if (block) return (x, y, ask) => this.doorUse(foot, block, [x, y], ask) ?? this.wayUse(foot, block, [x, y], ask);
     const ride = foot.node.forest;
     if (!ride || foot.dungeon) return null;
     const end = [ride[0], ride[1]] as const;
@@ -160,13 +171,22 @@ export class ForestGame {
       atRide(ride, x, y) ? { words: 'Into the forest', run: () => this.setOut(foot, ask), at: end } : null;
   };
 
+  /** The block's dungeon's door where the player stands at it: into the dungeon behind it. */
+  private doorUse(foot: Foot, block: InBlock, [x, y]: readonly [number, number], ask: (asked: GearAsk) => void) {
+    const door = block.tract.door;
+    if (!door || !atDoor(door, x, y)) return null;
+    const run = () => this.ask(foot, ASKS.forestDungeon, () => this.intoDungeon(block), ask);
+    return { words: DOOR_WORDS[door.style] ?? 'Enter', run, at: door.at };
+  }
+
   private wayUse(foot: Foot, block: InBlock, [x, y]: readonly [number, number], ask: (asked: GearAsk) => void) {
     const way = wayAt(block.tract.sites, x, y);
     if (!way) return null;
     const door = (way === 'on' ? block.tract.sites.wayOn : block.tract.sites.wayIn).at;
     const stands = { at: [door[0], door[1]] as const };
     const turned = weekOf(this.host.now()) > block.week;
-    const { words, under, press, hold } = wayOffer(way, block.depth, block.back, block.hub.name, turned);
+    const shut = block.seen.shut;
+    const { words, under, press, hold } = wayOffer(way, block.depth, block.back, block.hub.name, { turned, shut });
     if (!press) return { words, run: () => undefined, idle: true, ...stands };
     if (!hold) return { words, run: () => this.take(foot, block, press, ask), ...stands };
     const run = () => void (this.pressed = { foot, block, at: this.host.now(), ask });
@@ -250,11 +270,41 @@ export class ForestGame {
     if (!tract || !heights) return;
     const block: InBlock = {
       ...{ hub, week: trek.week, depth: trek.depth, room: forestRoomName(trek.hub, trek.week, trek.depth) },
-      ...{ tract, heights, isle: tractIsle(tract, heights), cameBack: trek.from > trek.depth },
+      ...{ tract, heights, isle: tractIsle(tract, heights), came: trek.from > trek.depth ? 'back' : 'in' },
       back: typeof back === 'string' ? back : (back?.stop.name ?? null),
+      seen: { shut: tract.barren },
     };
     const words = veilWords(tract.stop.name, trek.depth);
     this.pass(words, block.room, () => this.standIn(block), left ? () => this.standIn(left) : () => this.toHub(hub));
+  }
+
+  /** Into the dungeon behind the block's door, its run the company's or a new one; out of it by its exit or a fall,
+   *  back into the block before the door, where the room stands one whose way in fails too. */
+  private intoDungeon(block: InBlock): void {
+    const door = block.tract.door;
+    if (!door) return;
+    const ask = { seed: door.seed, style: door.style as StyleKey, name: block.tract.stop.name };
+    const base = forestDungeonBase(block.hub.id, block.week, block.depth);
+    const out = () => this.outOfDungeon(block);
+    const into = { base, ask, seas: door.tier, continent: block.hub.continent, out };
+    this.pass(
+      `Into the ${door.style}`,
+      base,
+      () => this.host.forestDungeon(into),
+      () => this.standIn({ ...block, came: 'dungeon' }),
+    );
+  }
+
+  /** Out of the block's dungeon into the block, before its door; should that fail, home to the hub town. */
+  private outOfDungeon(block: InBlock): void {
+    const words = veilWords(block.tract.stop.name, block.depth);
+    const out: InBlock = { ...block, came: 'dungeon', seen: { shut: block.seen.shut } };
+    this.pass(
+      words,
+      block.room,
+      () => this.standIn(out),
+      () => this.toHub(block.hub),
+    );
   }
 
   private home(left: InBlock): void {

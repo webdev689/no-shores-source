@@ -97,6 +97,23 @@ test('the next depth stands another tract, and a hub with no forest answers noth
   assert.equal(doors.heights('nowhere', WEEK, 1), null);
 });
 
+test("a tract reads whether it is barren and its dungeon's door, which stands off its trail", () => {
+  const tracts = [...Array(24).keys()].map((depth) => doors.tract(HUB, WEEK, depth + 1));
+  const doored = tracts.filter((tract) => tract?.door);
+  assert.ok(doored.length > 0, 'a dungeon in some block');
+  for (const tract of tracts) {
+    assert.ok(tract);
+    if (tract.stop.kind === 'glade') assert.ok(tract.barren, 'a glade is barren');
+    if (!['stand', 'glade'].includes(tract.stop.kind)) assert.ok(!tract.barren, tract.stop.kind);
+    const { door } = tract;
+    if (!door) continue;
+    assert.ok(!['village', 'glade'].includes(tract.stop.kind), `no dungeon in a ${tract.stop.kind}`);
+    const depth = tract.stop.depth;
+    assert.equal(door.tier, depth <= 10 ? 'normal' : depth <= 20 ? 'elite' : 'abyss', `its tier at depth ${depth}`);
+    assert.ok(door.module && door.blocks.length > 0, 'its door stands as a module and blocks');
+  }
+});
+
 test('a week or depth the room module would cut to another is refused', () => {
   for (const [week, depth] of [
     [WEEK, 0],

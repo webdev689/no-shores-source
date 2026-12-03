@@ -12,6 +12,19 @@ export interface ForestDoor {
   readonly facing: number;
 }
 
+/** A dungeon's tiers, as the held map names them. */
+type Tier = 'normal' | 'elite' | 'abyss';
+
+/** A block's dungeon's door (crates/room/src/forest_dungeon.rs): where it stands and the way out of it, its module
+ *  set on the ground and the blocks it stands as, and the style, seed and tier of the dungeon behind it. */
+export interface ForestDungeonDoor extends ForestDoor {
+  readonly module: IslePlacement | null;
+  readonly blocks: readonly IsleBlock[];
+  readonly style: string;
+  readonly seed: number;
+  readonly tier: Tier;
+}
+
 /** Where nothing grows: a middle and how far round it, metres. */
 export interface ForestBare {
   readonly at: Point2;
@@ -21,7 +34,8 @@ export interface ForestBare {
 /** A tract laid whole: its stop on the trip (how deep, its kind, the name it is shown by), the forest's climate, the
  *  middle of the region round its hub in the world (whose sky lights it), every module set in it, the blocks they
  *  stand as, where nothing grows (under a cave's roof), the square its ground is laid in, its trail and how far either
- *  side of it is kept clear, and where a body arrives and faces, its way in and its way on. */
+ *  side of it is kept clear, where a body arrives and faces, its way in and its way on, whether it is barren (the
+ *  Grey Tithe's waves shut its way on until the last is down) and its dungeon's door, where it has one. */
 export interface ForestTract {
   readonly stop: { readonly depth: number; readonly kind: string; readonly name: string };
   readonly climate: string;
@@ -38,9 +52,17 @@ export interface ForestTract {
     readonly wayIn: ForestDoor;
     readonly wayOn: ForestDoor;
   };
+  readonly barren: boolean;
+  readonly door: ForestDungeonDoor | null;
 }
 
-const { fail, objectOf, finite, text, numbers, point, list, parsed, placement, block, ring } =
+/** Every block a body stands against in a tract: its modules' and its dungeon's door's. */
+export const tractBlocks = (tract: ForestTract): readonly IsleBlock[] => [
+  ...tract.blocks,
+  ...(tract.door?.blocks ?? []),
+];
+
+const { fail, objectOf, finite, text, numbers, point, list, oneOf, parsed, placement, block, ring } =
   answerChecks("the forest's");
 
 /** A bearing in radians, clockwise from north: one past a whole turn either way was sent in degrees. */
@@ -57,6 +79,25 @@ const bareOf = (value: unknown): ForestBare => {
 const doorOf = (value: unknown, what: string): ForestDoor => {
   const raw = objectOf(value, what);
   return { at: point(raw.at, `${what}'s place`), facing: bearing(raw.facing, `${what}'s facing`) };
+};
+
+const TIERS: readonly Tier[] = ['normal', 'elite', 'abyss'];
+
+/** A block's dungeon's door as the room module answers it; null where the block has none. */
+const dungeonDoorOf = (value: unknown): ForestDungeonDoor | null => {
+  if (value === null) return null;
+  const raw = objectOf(value, "dungeon's door");
+  const tier = oneOf(raw.tier, TIERS, "dungeon's tier");
+  const seed = finite(raw.seed, "dungeon's seed");
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffff_ffff) fail(`dungeon's seed ${seed} is no 32-bit seed`);
+  return {
+    ...doorOf(raw, "dungeon's door"),
+    module: raw.module === null ? null : placement(raw.module),
+    blocks: list(raw.blocks, "door's blocks", (each) => block(each)),
+    style: text(raw.style, "dungeon's style"),
+    seed,
+    tier,
+  };
 };
 
 /** A tract as the room module answers it; null where the hub has no forest. */
@@ -101,6 +142,8 @@ export function readForestTract(answer: string): ForestTract | null {
     trail,
     trailHalf,
     sites: { arrive, facing: bearing(sites.facing, "arrival's facing"), wayIn, wayOn },
+    barren: raw.barren === true,
+    door: dungeonDoorOf(raw.door ?? null),
   };
 }
 

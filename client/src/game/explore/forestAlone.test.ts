@@ -30,7 +30,7 @@ test('a block of the forest in the page stands a trip come back from the next bl
   const kept = JSON.parse(room.keptCharacter() ?? 'null') as object;
   assert.ok(room.restore(JSON.stringify({ ...kept, trek: { hub, week, depth: 2, from: 3 } })), 'its trip carried in');
   room.pump(0.5);
-  const [inside] = blockPlace(tract, 'forest', { continent: '' }, true).node.spawns;
+  const [inside] = blockPlace(tract, 'forest', { continent: '' }, 'back').node.spawns;
   const stood = seen.at(-1);
   assert.ok(inside && stood && Math.hypot(stood.x - inside[0], stood.y - inside[1]) < 1, JSON.stringify(stood));
   const turned = blockAsk(hub, week - 1, 2, Math.floor(now / 60_000));
