@@ -403,33 +403,6 @@ impl Sea {
         laid_for
     }
 
-    /// For a development page's pictures only, a step of the strike's fight brought on at once: 1 sinks its escorts in
-    /// it, 2 wears the flagship to under half its hull, 3 sinks the flagship. Whether its fight held the ships.
-    pub fn qa_strike(&mut self, step: u8) -> bool {
-        let wanted: Vec<usize> = match step {
-            1 => ESCORTS.to_vec(),
-            2 | 3 => vec![FLAGSHIP],
-            _ => return false,
-        };
-        let mut done = false;
-        for nth in wanted {
-            let Some(id) = self.strike.ships.get(nth).map(|ship| ship.hostile.id) else { continue };
-            let Some(index) = self.fight_of(id) else { continue };
-            let fought = &mut self.fights.list[index];
-            let Some(number) = fought.hostiles.iter().find(|(_, hostile)| hostile.id == id).map(|(number, _)| *number)
-            else {
-                continue;
-            };
-            let Some(vessel) = fought.fight.ships.get_mut(&number) else { continue };
-            vessel.damage.hull = vessel.damage.max_hull * if step == 2 { 0.45 } else { 0.0 };
-            if step != 2 {
-                vessel.damage.scuttle();
-            }
-            done = true;
-        }
-        done
-    }
-
     /// Where the strike stands today and how it stands, for the snapshot and the held map.
     #[must_use]
     pub fn strike_seen(&self) -> Option<StrikeSeen> {

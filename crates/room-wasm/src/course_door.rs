@@ -91,18 +91,6 @@ pub extern "C" fn room_story_storm(player: u32) -> u32 {
     u32::from(on_land(|room| room.story_storm(player)).unwrap_or(false))
 }
 
-/// For a development page's pictures, a step of the sea strike's fight brought on at once (`Sea::qa_strike`); 1 if
-/// done, 0 if not.
-#[unsafe(no_mangle)]
-pub extern "C" fn room_qa_strike(step: u32) -> u32 {
-    let step = u8::try_from(step).unwrap_or(0);
-    let done = crate::with_open(|opened| match opened {
-        crate::Opened::Sea(sea) => sea.qa_strike(step),
-        _ => false,
-    });
-    u32::from(done.unwrap_or(false))
-}
-
 /// The story sends a foe at a player (`Room::story_hunt`); 1 if sent, 0 if not.
 #[unsafe(no_mangle)]
 pub extern "C" fn room_story_hunt(foe: u32, player: u32) -> u32 {

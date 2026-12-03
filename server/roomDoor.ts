@@ -490,7 +490,7 @@ export function startRoomDoor(module: WebAssembly.Module): RoomDoor {
     putPlayer: (player, x, y) => exports.room_put_player(player, x, y) === 1,
     storyTake: (player, kind) => exports.room_story_take(player, kind) === 1,
     storyStorm: (player) => exports.room_story_storm(player) === 1,
-    qaStrike: (step) => exports.room_qa_strike(step) === 1,
+    qaStrike: (step) => exports.room_qa_strike?.(step) === 1,
     storyHunt: (foe, player) => exports.room_story_hunt(foe, player) === 1,
     storyPost: (crew, x, y, facing) => exports.room_story_post(crew, x, y, facing) === 1,
     standBlock: ({ minX, minY, maxX, maxY, top, bottom }) =>

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds a scratch room.wasm for picturing dungeons headless (dungeon-plan.ts and encounter-plan.ts write the plans):
-# never committed, it adds `room_qa_entrance(n)`, so a land room's next join stands before entrance n,
+# never committed, it adds `room_qa_strike(step)` (the sea strike's fight brought a step on at once),
+# `room_qa_entrance(n)`, so a land room's next join stands before entrance n,
 # `room_qa_move(x, y)`, which stands every player of the open room there, `room_qa_freeze(on)`, which holds the
 # encounters' clock while the room ticks on (a moment held for a picture), and `room_qa_encounter(what, a, b)`, which
 # sets an Elite Dungeon's encounters to a moment, holds the players' health or stands the Boss (`QA_ENCOUNTER` below
@@ -195,6 +196,52 @@ edit('crates/room/src/encounters.rs',
      '            return;\n'
      '        }\n'
      '        for seal in 0..encounters.seals.len() {')
+# The sea strike's fight brought on a step at once, for its pictures: `room_qa_strike(step)`.
+strike = pathlib.Path('crates/room/src/sea_strike.rs')
+strike.write_text(strike.read_text() + '''
+impl Sea {
+    /// For a development page's pictures only, a step of the strike's fight brought on at once: 1 sinks its escorts in
+    /// it, 2 wears the flagship to under half its hull, 3 sinks the flagship. Whether its fight held the ships.
+    pub fn qa_strike(&mut self, step: u8) -> bool {
+        let wanted: Vec<usize> = match step {
+            1 => ESCORTS.to_vec(),
+            2 | 3 => vec![FLAGSHIP],
+            _ => return false,
+        };
+        let mut done = false;
+        for nth in wanted {
+            let Some(id) = self.strike.ships.get(nth).map(|ship| ship.hostile.id) else { continue };
+            let Some(index) = self.fight_of(id) else { continue };
+            let fought = &mut self.fights.list[index];
+            let Some(number) = fought.hostiles.iter().find(|(_, hostile)| hostile.id == id).map(|(number, _)| *number)
+            else {
+                continue;
+            };
+            let Some(vessel) = fought.fight.ships.get_mut(&number) else { continue };
+            vessel.damage.hull = vessel.damage.max_hull * if step == 2 { 0.45 } else { 0.0 };
+            if step != 2 {
+                vessel.damage.scuttle();
+            }
+            done = true;
+        }
+        done
+    }
+}
+''')
+course = pathlib.Path('crates/room-wasm/src/course_door.rs')
+course.write_text(course.read_text() + '''
+/// For a development page's pictures, a step of the sea strike's fight brought on at once (`Sea::qa_strike`); 1 if
+/// done, 0 if not.
+#[unsafe(no_mangle)]
+pub extern "C" fn room_qa_strike(step: u32) -> u32 {
+    let step = u8::try_from(step).unwrap_or(0);
+    let done = crate::with_open(|opened| match opened {
+        crate::Opened::Sea(sea) => sea.qa_strike(step),
+        _ => false,
+    });
+    u32::from(done.unwrap_or(false))
+}
+''')
 if os.environ.get('QA_NOFOES') == '1':
     edit('crates/room/src/dungeon_room.rs', '        let bands = room.stand_dungeon_garrison(dungeon, levels, end);',
          '        let bands = room.stand_dungeon_garrison(dungeon, levels, end);\n'
