@@ -367,6 +367,9 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),
         Asked::Passage(ask) => args = crate::passage_wire::ask_args(*ask, args),
         Asked::Forest(ask) => args = crate::forest_wire::ask_args(*ask, args),
+        Asked::ReadNote { dead } => {
+            args = messages::AskArgs { kind: crate::forest_wire::FOREST_READ, node: *dead, ..args }
+        }
         Asked::TakeLodestone => args = messages::AskArgs { kind: TAKE_LODESTONE, ..args },
         Asked::DropLodestone => args = messages::AskArgs { kind: DROP_LODESTONE, ..args },
         Asked::EnterBreach => args = messages::AskArgs { kind: ENTER_BREACH, ..args },
