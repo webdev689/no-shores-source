@@ -64,6 +64,14 @@ bridge over a ravine through the town; an overgrown statue of someone no one rem
 > "1. Underbough
 > 2. Great oak"
 
+Asked where public events happen now (in blocks of the wilderness made for them, in Underbough, or not in Explore);
+where the Breach's gate stands (in the wilderness, in Underbough, or started from the region panel as the dungeons
+are); and what a player does with a house in Underbough:
+
+> "1. Reworked. Defer for now
+> 2. B
+> 3. Defe4"
+
 ## What it settles
 
 - **The content, as the owner wants to see it**:
@@ -80,6 +88,8 @@ bridge over a ravine through the town; an overgrown statue of someone no one rem
 - **Overlook's region's hub is Underbough**, shrouded in trees: a bustling villa built around a great old oak, its
   roots running through the square. It has its own mage vendor for decrypting, and its own mailbox and vault, shared
   with Overlook's.
+- **The Breach's gate stands in Underbough.**
+- **Public events are reworked**, later. What a player does with a house waits too.
 - **The wilderness is made procedurally and changes each week**, so players can always run into each other.
 - **It is built of handcrafted blocks**, much as the Passages are, made to be laid procedurally. They vary: some
   larger, some smaller, some a long narrow path. The horse still has a place in them.
@@ -89,5 +99,5 @@ bridge over a ravine through the town; an overgrown statue of someone no one rem
 
 It replaces [[The First Region Becomes Three Themed Zones, Linked by Linear Ways]], decided earlier the same day and
 never built; [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]; and, in part,
-[[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (Saltmere's one patrol zone and its design
-pass). Its questions are in [[Open Questions]].
+[[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (Saltmere's one patrol zone, its design
+pass and the Breach's gate). Its questions are in [[Open Questions]].
