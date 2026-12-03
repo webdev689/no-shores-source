@@ -4,7 +4,7 @@
 //! at its spawn after all, when the server learns the player did not come out of that entrance's dungeon).
 
 use crate::{NodeFile, Opened, keep, with_open};
-use dungeon::{BLOCKS, Cell, Dungeon, Side};
+use dungeon::{BLOCKS, Building, Cell, Dungeon, PartKind, Side, Sights, Spectacle, Vista};
 use room::{NodeKind, PlayerId, Room};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -163,10 +163,10 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// passage zone under ground from. Points are x east, y south, z up from its north-west corner at its top storey's
 /// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
 /// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
-/// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, the props', the fixtures', the landmarks' and a pit's solids, a balustrade and
-/// a great space's ledge alike. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room
-/// and ledges in order; a fall zone (min x, min y, max x, max y) lies over each.
+/// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box (min x, min y, max x, max y,
+/// bottom, top) is a jamb, a pillar, a prop's, a fixture's, a sight's, a landmark's or a pit's solid, a balustrade or a
+/// ledge. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room, ledges in order and
+/// sights (`sights_json`), a fall zone over each; the glows are the landmarks' and then the sights', x, y, z and kind.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -224,7 +224,9 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         .iter()
         .map(|placed| json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]))
         .collect();
-    let glows: Vec<[f64; 4]> = laid.landmarks.iter().flat_map(|placed| placed.glows.iter().copied()).collect();
+    let sights_glows = laid.spaces.iter().flat_map(|space| space.sights.glows.iter().copied());
+    let glows: Vec<[f64; 4]> =
+        laid.landmarks.iter().flat_map(|placed| placed.glows.iter().copied()).chain(sights_glows).collect();
     let stairs: Vec<Value> = laid
         .stairs
         .iter()
@@ -240,7 +242,9 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         .map(|space| {
             let kind = space.kind as u8;
             let (block, entry, exit, floor) = (space.block, space.entry, space.exit, space.floor);
-            json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges })
+            let (ledges, sights) = (&space.ledges, sights_json(&space.sights));
+            json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": ledges,
+                "sights": sights })
         })
         .collect();
     let collapses: Vec<Value> = laid
@@ -303,6 +307,76 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "landmarks": landmarks,
         "glows": glows,
     })
+}
+
+/// A great space's sights as JSON (crates/dungeon/src/sights.rs), all drawn by the page: its piers (shaft and foot
+/// boxes, and each arch stub's way x, y); its colossus or null (its figure's key, height, whether it stands, and each
+/// part's box, kind, share of the height from and to, the side its head points to or null standing, and the side its
+/// front faces); its great braziers' boxes; its spectacle or null (a beam's middle, radius, top and foot; a falls'
+/// wall's side, ends on the wall's face, top, foot and pool x, y, radius; or each cresset's fire x, y, z and wall's
+/// side); and its vista or null (a lake's level and its shore's width, or a city's buildings, each its kind, footprint
+/// and top).
+fn sights_json(sights: &Sights) -> Value {
+    let piers: Vec<Value> = sights
+        .piers
+        .iter()
+        .map(|pier| json!({ "shaft": pier.shaft, "foot": pier.foot, "arches": pier.arches }))
+        .collect();
+    let colossus = sights.colossus.as_ref().map(|colossus| {
+        let parts: Vec<Value> = colossus
+            .parts
+            .iter()
+            .map(|part| {
+                let kind = match part.kind {
+                    PartKind::Plinth => "plinth",
+                    PartKind::Legs => "legs",
+                    PartKind::Body => "body",
+                    PartKind::Head => "head",
+                };
+                let up = part.up.map(side_number);
+                json!({ "box": part.solid, "kind": kind, "from": part.from, "to": part.to, "up": up,
+                    "front": side_number(part.front) })
+            })
+            .collect();
+        json!({ "figure": colossus.figure.key(), "height": colossus.height, "standing": colossus.standing,
+            "parts": parts })
+    });
+    let spectacle = match &sights.spectacle {
+        Spectacle::None => Value::Null,
+        &Spectacle::Beam { at, radius, top, foot } => {
+            json!({ "kind": "beam", "at": at, "radius": radius, "top": top, "foot": foot })
+        }
+        &Spectacle::Falls { wall, from, to, top, foot, pool } => {
+            json!({ "kind": "falls", "wall": side_number(wall), "from": from, "to": to, "top": top, "foot": foot,
+                "pool": pool })
+        }
+        Spectacle::Fires { cressets } => {
+            let cressets: Vec<[f64; 4]> =
+                cressets.iter().map(|&([x, y, z], wall)| [x, y, z, f64::from(side_number(wall))]).collect();
+            json!({ "kind": "fires", "cressets": cressets })
+        }
+    };
+    let vista = match &sights.vista {
+        Vista::None => Value::Null,
+        Vista::Lake { level } => json!({ "kind": "lake", "level": level, "shore": dungeon::SHORE_M }),
+        Vista::City { buildings } => {
+            let buildings: Vec<Value> = buildings
+                .iter()
+                .map(|&(kind, plot, top)| {
+                    let kind = match kind {
+                        Building::House => "house",
+                        Building::Tower => "tower",
+                        Building::Dome => "dome",
+                        Building::Colonnade => "colonnade",
+                    };
+                    json!([kind, plot, top])
+                })
+                .collect();
+            json!({ "kind": "city", "buildings": buildings })
+        }
+    };
+    json!({ "piers": piers, "colossus": colossus, "braziers": sights.braziers, "spectacle": spectacle,
+        "vista": vista })
 }
 
 /// An Elite Dungeon's encounters as JSON: each seal's kind (1 the Litany, 2 the Weighing, 3 the Ascent, 4 the

@@ -363,7 +363,7 @@ fn a_bolt_stops_at_the_face_of_rock_or_a_tall_solid_and_strikes_a_foe_pressed_to
                 let face = [x + dx * (CELL_M / 2.0 - 0.01), y + dy * (CELL_M / 2.0 - 0.01), floor + 1.3];
                 let sagged = |[x, y, z]: [f64; 3]| [x, y, z - 0.1];
                 let between = ground.line_walled(back, face) || ground.line_walled(sagged(back), sagged(face));
-                if between || ground.clearance(back[0], back[1], storey) <= 0.0 {
+                if between || ground.clearance(back[0], back[1], storey, floor) <= 0.0 {
                     continue;
                 }
                 let (at, _) = bolt(&ground, back, side.bearing(), &[]);
@@ -384,7 +384,7 @@ fn a_bolt_stops_at_the_face_of_rock_or_a_tall_solid_and_strikes_a_foe_pressed_to
             });
             if top - storey_floor(storey) <= 1.6
                 || !open
-                || ground.clearance(from[0], from[1], storey) <= 0.0
+                || ground.clearance(from[0], from[1], storey, storey_floor(storey)) <= 0.0
                 || ground.line_walled(from, [min_x - 0.01, middle_y, chest])
             {
                 continue;

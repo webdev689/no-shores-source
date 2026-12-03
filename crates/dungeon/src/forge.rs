@@ -267,6 +267,7 @@ impl Dungeon {
         dungeon.chest_rooms = owned.iter().flatten().filter_map(|rooms| dungeon.dead_end_needing(rooms)).collect();
         dungeon.furnish(seed, &steps);
         dungeon.carve_alcoves(seed);
+        dungeon.lay_sights(seed);
         dungeon.frame();
         dungeon.bring_down(seed);
         dungeon.heap_rubble();

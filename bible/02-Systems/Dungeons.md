@@ -237,6 +237,28 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   block after the way in's, too shallow to climb from), the kind drawn on the lane `space:<seed>:<block>`. The walk
   crosses a space landing to landing; a Chasm's floor is walked to by no way. No chest, band, seal, landmark, vault or
   prop stands in one.
+- **A great space's sights** (`sights.rs`, `colossus.rs`, `spectacle.rs`, `vista.rs`): what makes a space read as vast
+  from its doorways. Under each of a Chasm's stones whose middle stands 2.4 m or more from every other's stands a pier
+  from the floor to its underside, 2.4 m square or as much less as keeps it 0.15 m inside its stone, so a body that
+  leaps short of a stone never lands on its pier, on a foot 1.2 m tall standing 0.45 m out past it. A Descent's floor
+  holds its style's colossus toppled, broken at the waist and the neck, its head apart, lying 5.2 m high at the most,
+  3.2 m clear of every ledge and of the floor's walk from its doorway to its lowest ledge; and two great braziers
+  1.3 m tall either side of its doorway out. A Shaft holds its colossus standing on a 1.2 m plinth, its head 4 m under
+  the top storey's floor, 6 m off every ledge. The figures, by style: the crypt's hooded king, his sword point-down;
+  the halls' crowned king with his shield; the sanctum's robed saint, arms raised; the cells' gaoler with keys and
+  chain; the caverns' squat idol; the mines' drill engine, its toothed bore head on a frame; the chalk's and the
+  barrow's barrow-king with torc and spear. Piers, colossi and braziers are solids, cut at the storey floors they pass,
+  and each walls only feet under its top, so a body on a ledge over one walks on. Each space holds its style's
+  spectacle, in view from both doorways and off every ledge, none of it solid: a shaft of light 2 m in radius from a
+  crack in its roof to its floor (the crypt, the halls, the sanctum, the chalk, the barrow); a waterfall from a cleft
+  high in a wall down its face into a pool on the floor (the caverns, the mines), no torch within 2 m of it; or six
+  giant fires in iron cressets on its walls round the space (the cells, on the lane `cressets:<seed>:<block>`), none
+  within 4.4 m of a landing. A Chasm's floor holds a lake (the caverns, the mines, the barrow: still water 0.3 m over
+  the floor, its shore 2 m wide along the walls, where eight crystals or fungus caps glow, on the lane
+  `shore:<seed>:<block>`) or a buried city (the rest: a tower, a dome, houses and colonnades on a grid of streets, a
+  few windows lit, its tallest 6 m under the stones, on the lane `city:<seed>:<block>`). A colossus is laid on the lane
+  `colossus:<seed>:<block>`. Their lights are glows of kinds past the landmarks': 10 a great fire, 11 a shaft of
+  light, 12 a waterfall, 13 the engine's seams, 14 a lit window. A fixture whose solid meets a sight is not laid.
 - **Seal arenas** (`arenas.rs`, on the lane `arena:<seed>`): an Elite Dungeon (`forge_elite`) lays a hall for each
   of its seals (`arenas_for`: two in four blocks, three in five), each a block storey's one room, as a great room is:
   an octagon 8 cells each way where the storey's flights, landings and openings leave room, else 7, 6 or 5, one cell
@@ -423,12 +445,15 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   takes them, so its aim, shots and marks stop on a rail as the rules' do), props (each its model, its origin and its
   yaw), landmarks (each its
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
-  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune), its great spaces (`spaces`: each its kind,
-  0 a Chasm, 1 a Descent, 2 a Shaft; its block; its entry and exit landings' cells; its floor room; and its ledges as
-  boxes in the order a body takes them) and where a fall kills (`fallZones`: each min x, min y, max x, max y); null for
-  a number past the patrol's six or a place that is no Elite Dungeon. An Elite Dungeon's answers its encounters too
-  (above, "Encounters"): each seal's kind, room, pieces, pads (min x, min y, max x, max y, top, bottom), drowned cells
-  and doorways' middles (x, y, z); the anchors; and
+  kind: the fixtures' kinds, then 6 spirit, 7 daylight, 8 water, 9 rune, then the sights' 10 to 14), its great spaces
+  (`spaces`: each its kind, 0 a Chasm, 1 a Descent, 2 a Shaft; its block; its entry and exit landings' cells; its
+  floor room; its ledges as boxes in the order a body takes them; and its `sights`: each pier's shaft, foot and arches'
+  ways, its colossus's figure, height, whether it stands, and its parts, each its box, kind, share of the height from
+  and to, the side its height runs toward lying and the side it faces; its great braziers' boxes; its spectacle, a
+  beam, a waterfall or cressets; and its vista, a lake or a city) and where a fall kills (`fallZones`: each min x, min
+  y, max x, max y); null for a number past the patrol's six or a place that is no Elite Dungeon. An Elite Dungeon's
+  answers its encounters too (above, "Encounters"): each seal's kind, room, pieces, pads (min x, min y, max x, max y,
+  top, bottom), drowned cells and doorways' middles (x, y, z); the anchors; and
   how near a piece a player stands on it. The room door's `dungeon` and `layout` ask it. Five dungeons' answers are
   pinned by their hash, natively and through WebAssembly, so a dungeon is the same bytes on every machine: four
   patrols', one of five blocks whose last is a style deeper, and one laid by a seed and a style.
@@ -867,6 +892,28 @@ as standing none (`readDungeon`).
   stone in its floor room's set: its top in the floor's picture, its sides in the wall's with a trim band 0.08 m high
   round its top, its underside in the wall's. The page's course takes them (`courseOf`), so a body stands, leaps and
   hangs on them as the room's does, and a column's spans run up through the open air as the rules' do (`spansAt`).
+- **A great space's structures and sights** (`dungeonGrandeur.ts`, `dungeonColossi.ts`, `dungeonVistas.ts`,
+  `dungeonShapes.ts`), drawn from the layout's `sights` in its floor room's set. A Chasm's stones are a broken bridge's
+  deck: on each stone but the landings', stubs of a parapet 0.22 m thick and 0.22 to 0.48 m tall along its sides, and
+  four teeth of broken stone hanging from its ends. Each pier is banded, a trim course 0.35 m tall every 4.8 m with the
+  wall recessed 0.06 m between, on a plinth and a flared foot, a capital flaring under its stone, and from its head
+  the broken stub of an arch springing 2.2 m under the stone toward each neighbour, its broken face raw. A Descent's
+  ledges are landings carved out of the wall: two corbels under each along every wall it stands against (none that
+  would reach the floor or another ledge), and great steps cut in the wall, 0.45 m proud, across each gap down to the
+  next landing along the same wall; the steps and the parapets are drawn only. A great brazier is a stone plinth, an
+  iron column and a wide iron bowl heaped with coals, its fire's flame 1.5 m tall over them. Each colossus is drawn in
+  its figure's shapes (tapers, lathed rounds and pyramids, in the trim's picture, its sword, chain and engine's frame in
+  iron, its torc and crown in gold), each part's shapes kept inside that part's box, a toppled one's broken ends shown
+  as raw shards. The crack a shaft of light falls through is outlined in the roof, the waterfall's cleft and the lip
+  of rock it spills from in the wall, its pool kerbed in stone, and each cresset an iron basket of coals on an arm
+  from a wall plate. A lake is dark water inset from the walls, its banks sloping to the shore, boulders along it and
+  its glows' crystals or fungus; a city's buildings stand on kerbed plots: houses gabled or broken open, a tower with
+  merlons and slits, a dome on its drum with a lantern, colonnades with fallen drums, dark windows and a lit few.
+- **What moves in a great space** (`dungeonSpectacle.ts`, `Spectacles`), drawn over the finished picture as the
+  flames are, hidden behind nearer surfaces: a shaft of light is a soft beam turned to the eye, dust drifting in it,
+  and a pool of light where it lands; a waterfall is a sheet falling from its cleft, bowing out 2.4 m from the wall by
+  its foot, its water running down it, with rings spreading on its pool and mist rising where it lands. None of it is
+  solid. Near a waterfall its water is heard ([[Ambience]]).
 - **Kits on a storey.** A storey's kits are laid as a one-storey dungeon's, its props' plans its own; none stands in
   a flight, in open air, or on the walls or under the ceiling of a hall under open air, whose ceiling is far over it
   (its floor pieces stay); a storey without the exit door or the portal lays neither arch. Its kits read a flight's
@@ -927,18 +974,22 @@ as standing none (`readDungeon`).
   (`NearestLights`), and the figures are lit by the same 32, each at 1.2 m over its feet in place of the sun, so the
   walls and the figures sum the same light (`lightAt`). Each channel of the sum
   stays as it is up to 0.8 and past that eases toward 1.4 (`shoulder`), so a room lit by many lights at once keeps
-  its walls' colour and pictures rather than clipping to flat.
+  its walls' colour and pictures rather than clipping to flat. A great space's lights reach across it: a great fire
+  18 m, a shaft of light 22 m, a waterfall's light 14 m and the engine's seams 14 m, a city's lit window 8 m; each of
+  the four ranks 24 m nearer than its reach among the 32 (`seenAcross`), so from a doorway it lights the space before
+  the torches of corridors out of sight on its storeys. A great space's faint light is its mood 1.6 times over
+  (`SPACE_MOOD`, `CELL_SPACE` in a cell's word), so its far walls read as shapes past every light.
 - **Light by storey** (`dungeonSpaces.ts`): a light lights its own storey, and the storey beside it only inside
   what joins the two, never through a slab. A join is a flight (its cells on both storeys and its two landings) or a
-  run of open air side by side (its cells and the hall's cells under them), each with a bit of its own (23 bits, reused
-  past the 23rd). A space is a mask: its storey's bit and its joins' bits. A surface's space is its storey's (the one
-  its height lies on, as `storeyUnder` gives it) and the joins its cell lies in (`space_at` in the shader, from each
-  cell's word: its look, `CELL_ROCK`, and its joins' bits from `JOINS_SHIFT`); a figure's the same (`lightAt`). A
-  light (`Light.space`, a u32 lane of its own, its bits as they are) reaches its storey and each join of its storey with
-  a cell within its reach. The shader skips a light whose mask shares no bit with the surface's, still water's gleams
-  too. The 32 lights are picked by distance among those that reach a space the eye may see (`seenFrom`): its storey's,
-  and within 16 m of a join the join's and the storey beside it. The clusters pick no light by storey, so the
-  storeys cost a mask test a listed light.
+  run of open air, side by side and stacked, with the hall's cells under it (a great space's air one join from its
+  roof to its floor), each with a bit of its own (23 bits, reused past the 23rd). A space is a mask: its storey's bit
+  and its joins' bits. A surface's space is its storey's (the one its height lies on, as `storeyUnder` gives it) and the
+  joins its cell lies in (`space_at` in the shader, from each cell's word: its look, `CELL_ROCK`, and its joins' bits
+  from `JOINS_SHIFT`); a figure's the same (`lightAt`). A light (`Light.space`, a u32 lane of its own, its bits as they
+  are) reaches its storey and each join of its storey with a cell within its reach. The shader skips a light whose mask
+  shares no bit with the surface's, still water's gleams too. The 32 lights are picked by distance among those that
+  reach a space the eye may see (`seenFrom`): its storey's, and within 16 m of a join the join's and every storey it
+  spans. The clusters pick no light by storey, so the storeys cost a mask test a listed light.
 - **The camera on a flight** keeps under its sloped ceiling: the ceiling over a point of a flight is its slope there
   and 3.2 m (`ceilingAt`).
 - **What its light costs.** Each frame the page cuts the view into clusters (`LightClusters`): 16 tiles across the

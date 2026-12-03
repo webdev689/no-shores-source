@@ -31,8 +31,8 @@ export type Spot =
 /** What scales a bed or a voice besides the hour: a ship's way, its stillness, the coast's nearness, the deck's
  *  nearness to the ear, the wind's strength, how hard rain falls, how hard sand blows, and how full a Breach's Spire
  *  stands for the listener's company; under ground, how deep, a room of dread, a torch burning near; and in a story
- *  mission's dig its mouth's nearness, its diggers at work ahead, the pit's hum near and the dig itself
- *  (`dungeonHeard.ts`). */
+ *  mission's dig its mouth's nearness, its diggers at work ahead, the pit's hum near and the dig itself; a great
+ *  space's waterfall near (`dungeonHeard.ts`). */
 export type Drive =
   | 'way'
   | 'still'
@@ -48,7 +48,8 @@ export type Drive =
   | 'mouth'
   | 'picks'
   | 'hum'
-  | 'tithe';
+  | 'tithe'
+  | 'falls';
 
 /** A bed: wide about the listener, or standing at a point (the sea's edge, the harbour, the nearest river, the city
  *  below, a Breach's gate or its Spire) through a panner. */
@@ -58,7 +59,7 @@ export interface BedLayer {
   readonly when: ByPhase;
   /** How deep its slow breathing goes, 0 to 1. */
   readonly breath: number;
-  readonly at: 'wide' | 'shore' | 'harbour' | 'river' | 'city' | 'gate' | 'spire' | 'pit';
+  readonly at: 'wide' | 'shore' | 'harbour' | 'river' | 'city' | 'gate' | 'spire' | 'pit' | 'falls';
   /** What scales it; several scale it together. */
   readonly drive?: Drive | readonly Drive[];
   /** Its gain rides the sea's swell. */

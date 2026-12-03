@@ -126,7 +126,9 @@ fn a_doorway_narrows_to_its_frame_and_its_jambs_stand_in_the_corridor() {
         let props = dungeon.props.iter().filter(|prop| prop.solid.is_some()).count();
         let fixtures = dungeon.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
         let landmarks: usize = dungeon.landmarks.iter().map(|placed| placed.solids.len()).sum();
-        assert_eq!(boxes.len(), dungeon.frames.len() * 2 + dungeon.pillars.len() + props + fixtures + landmarks);
+        let sights: usize = dungeon.spaces.iter().map(|space| space.sights.solids.len()).sum();
+        let built = dungeon.pillars.len() + props + fixtures + sights + landmarks;
+        assert_eq!(boxes.len(), dungeon.frames.len() * 2 + built);
         for (frame, pair) in dungeon.frames.iter().zip(boxes.chunks(2)) {
             assert!(dungeon.room_at(frame.cell).is_some());
             assert_eq!(dungeon.cells[dungeon.beside(frame.cell, frame.side).unwrap()], Cell::Corridor);

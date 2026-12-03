@@ -11,6 +11,7 @@ mod arenas;
 mod banks;
 mod block;
 mod collapses;
+mod colossus;
 mod descent;
 mod dungeon;
 mod fixtures;
@@ -27,10 +28,13 @@ mod props;
 mod purposes;
 mod rubble;
 mod shapes;
+mod sights;
 mod spaces;
+mod spectacle;
 mod storeys;
 mod styles;
 mod torches;
+mod vista;
 mod warren;
 mod ways;
 
@@ -39,6 +43,7 @@ pub use block::{BLOCK_CELLS, Opening};
 pub use collapses::{
     Collapse, Falls, PILLAR_CRUSH_HALF_M, RING_HALF_M, RING_OVER_M, RING_TALL_M, SLAB_DEEP_M, SLAB_HIGH_M,
 };
+pub use colossus::{Colossus, Figure, HEAD_UNDER_M, LYING_M, Measures, PLINTH_M, Part, PartKind};
 pub use dungeon::{
     BLOCKS, DOORWAY_HALF_M, Dungeon, ELITE_BLOCKS, EXIT_HEIGHT_M, EXIT_WIDTH_M, FLOOR_M, Frame, JAMB_DEPTH_M, LINTEL_M,
     PILLAR_HALF_M, Room, WallDoor,
@@ -55,7 +60,12 @@ pub use props::{HUNG_M, POSTS_A_ROOM, Prop, posts_for};
 pub use purposes::{Bank, Facing, Lay, Light, Lit, Pattern, Purpose};
 pub use rubble::RUBBLE_HIGH_M;
 pub use shapes::{Ceiling, Roof, Shape};
+pub use sights::{
+    Building, ENGINE, FALLS, FIRE_OVER_M, GREAT_BRAZIER_HALF_M, GREAT_BRAZIER_TOP_M, GREAT_FIRE, PIER_APART_M, PIER_M,
+    Pier, SUNBEAM, Sights, Spectacle, Vista, WINDOW,
+};
 pub use spaces::{LEDGE_THICK_M, SPACE_ROOF_M, SPACE_STOREYS_LEAST, Space, SpaceKind};
+pub use spectacle::{BEAM_RADIUS_M, FALLS_HALF_M, POOL_M};
 pub use storeys::{
     FLIGHT_CEILING_M, FLIGHT_CELLS, FLIGHT_M, STOREY_M, STOREYS_MOST, Span, Stair, storey_at, storey_floor,
     storey_under,
@@ -64,6 +74,7 @@ pub use storeys::{
 pub(crate) use styles::EVERY_STYLE;
 pub use styles::{Form, PASSAGE_STYLES, STYLES, Style};
 pub use torches::{TORCH_M, TORCH_REACH_M, Torch};
+pub use vista::{LAKE_OVER_M, SHORE_M};
 
 /// A cell's side in metres, and a block's.
 pub const CELL_M: f64 = 3.2;
@@ -195,6 +206,8 @@ mod purposes_tests;
 mod rubble_tests;
 #[cfg(test)]
 mod shapes_tests;
+#[cfg(test)]
+mod sights_tests;
 #[cfg(test)]
 mod spaces_tests;
 #[cfg(test)]

@@ -1,7 +1,8 @@
 //! That a body crosses every great space as a player would, by the room's own movement rules: from its way in's
 //! landing onto its first ledge, ledge to ledge (a running jump at the edge over a gap, a walk off the edge down onto a
 //! lower one, a press into the face of a higher one), and from its last onto its way out's landing; that a body falling
-//! past a ledge catches its lip and hangs; and that a long fall in one kills.
+//! past a ledge catches its lip and hangs; that a long fall in one kills; that a Chasm's piers wall a falling body; and
+//! that a fallen colossus bears one dropped on it.
 
 use crate::{Floor, Room};
 use dungeon::{BLOCK_M, CELL_M, Dungeon, Space, SpaceKind, storey_floor};
@@ -209,29 +210,113 @@ fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
 }
 
 #[test]
-fn a_player_who_falls_into_a_great_space_dies_of_the_fall() {
+fn a_player_who_falls_into_a_great_space_dies_of_the_fall_on_its_floor_or_a_piers_foot() {
     let (seed, laid) = (0..200_u32)
         .map(|seed| (seed, Dungeon::forge(seed, dungeon::STYLES[seed as usize % dungeon::STYLES.len()])))
         .find(|(_, laid)| laid.spaces.iter().any(|space| space.kind == SpaceKind::Chasm))
         .expect("a Chasm");
     let space = laid.spaces.iter().find(|space| space.kind == SpaceKind::Chasm).expect("a Chasm");
-    let mut room = Room::laid_dungeon(&format!("chasm {seed}"), &laid, Some((5, 9)), (1, foes::Rank::Miniboss), None)
-        .expect("a dungeon");
-    let player = room.join().expect("in");
-    // Standing on its porch, then stepped off its side into the open air.
-    let porch = block(&space.ledges[0]);
-    let found = room.players.get_mut(&player).expect("in");
-    let body = &mut found.fighter.body;
-    let [x, y] = middle(&porch);
-    (body.x, body.y, body.z) = (x, y, porch.top);
-    room.tick();
-    let into = laid.centre(laid.rooms[space.floor].cells[laid.rooms[space.floor].cells.len() / 2]);
-    let found = room.players.get_mut(&player).expect("in");
-    (found.fighter.body.x, found.fighter.body.y, found.fighter.body.mode) = (into[0], into[1], Mode::Air);
-    for _ in 0..(4.0 / TICK_SECONDS) as usize {
+    let pier = space.sights.piers.first().expect("a pier").shaft;
+    // Into the open air over the floor's middle, and pressed to a pier's side, where its foot breaks the fall.
+    let beside = [pier[2] + TUNING.radius + 0.01, (pier[1] + pier[3]) / 2.0];
+    for into in [laid.centre(laid.rooms[space.floor].cells[laid.rooms[space.floor].cells.len() / 2]), beside] {
+        let mut room =
+            Room::laid_dungeon(&format!("chasm {seed}"), &laid, Some((5, 9)), (1, foes::Rank::Miniboss), None)
+                .expect("a dungeon");
+        let player = room.join().expect("in");
+        // Standing on its porch, then stepped off its side into the open air.
+        let porch = block(&space.ledges[0]);
+        let found = room.players.get_mut(&player).expect("in");
+        let body = &mut found.fighter.body;
+        let [x, y] = middle(&porch);
+        (body.x, body.y, body.z) = (x, y, porch.top);
         room.tick();
+        let found = room.players.get_mut(&player).expect("in");
+        (found.fighter.body.x, found.fighter.body.y, found.fighter.body.mode) = (into[0], into[1], Mode::Air);
+        for _ in 0..(4.0 / TICK_SECONDS) as usize {
+            room.tick();
+        }
+        let standing = room.players[&player].standing;
+        assert!(matches!(standing, reach::Standing::Dead { fell: true, .. }), "dead of the fall at {into:?}");
     }
-    assert!(matches!(room.players[&player].standing, reach::Standing::Dead { fell: true, .. }), "dead of the fall");
+}
+
+/// How far a point lies from a box's rectangle, 0 inside.
+fn from_box(x: f64, y: f64, solid: &[f64; 6]) -> f64 {
+    let across = (solid[0] - x).max(x - solid[2]).max(0.0);
+    let down = (solid[1] - y).max(y - solid[3]).max(0.0);
+    (across * across + down * down).sqrt()
+}
+
+#[test]
+fn a_pier_walls_a_body_falling_at_it_from_every_side_all_the_way_down_to_its_foot_or_the_floor() {
+    let (mut falls, mut pressed) = (0, 0);
+    for (place, laid) in dungeons().into_iter().take(150) {
+        let (blocks, floor) = (crate::climbed_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
+        for space in laid.spaces.iter().filter(|space| space.kind == SpaceKind::Chasm) {
+            let bottom = storey_floor(laid.block_storeys[space.block] - 1);
+            for pier in space.sights.piers.iter().take(2) {
+                let ([x, y], half) = (middle(&block(&pier.shaft)), (pier.shaft[2] - pier.shaft[0]) / 2.0);
+                for side in dungeon::SIDES {
+                    // Under its stone, a little way out from the shaft, flung at it.
+                    let ([out_x, out_y], off) = (side.unit(), half + TUNING.radius + 0.6);
+                    let mut body = Body {
+                        z: pier.shaft[5] - TUNING.height - 0.2,
+                        vx: -out_x * TUNING.run,
+                        vy: -out_y * TUNING.run,
+                        mode: Mode::Air,
+                        ..movement::standing(x + out_x * off, y + out_y * off)
+                    };
+                    let yaw = libm::atan2(-out_x, out_y);
+                    let controls = Controls { forward: 1.0, yaw, run: true, ..Controls::default() };
+                    let mut nearest = f64::MAX;
+                    for _ in 0..(6.0 / TICK_SECONDS) as usize {
+                        body = step_body(&body, &controls, &blocks, &floor, TICK_SECONDS);
+                        nearest = nearest.min(from_box(body.x, body.y, &pier.shaft));
+                        for solid in [&pier.shaft, &pier.foot] {
+                            let apart = from_box(body.x, body.y, solid);
+                            assert!(body.z >= solid[5] || apart >= TUNING.radius - 1e-6, "{place}: in a pier, {apart}");
+                        }
+                    }
+                    let landed = [bottom, pier.foot[5]].into_iter().any(|top| (body.z - top).abs() < 1e-6);
+                    assert!(body.mode == Mode::Ground && landed, "{place}: down at {} {:?}", body.z, body.mode);
+                    falls += 1;
+                    // Stopped within one tick's run of its face.
+                    pressed += usize::from(nearest < TUNING.radius + TUNING.run * TICK_SECONDS);
+                }
+            }
+        }
+    }
+    assert!(falls > 300 && pressed == falls, "{pressed} of {falls} falls pressed to their pier");
+}
+
+#[test]
+fn a_body_dropped_onto_a_fallen_colossus_stands_on_it_and_walks_off_it_onto_the_floor() {
+    let mut dropped = 0;
+    for (place, laid) in dungeons().into_iter().take(150) {
+        let (blocks, floor) = (crate::climbed_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
+        for space in laid.spaces.iter().filter(|space| space.kind == SpaceKind::Descent) {
+            let bottom = storey_floor(laid.block_storeys[space.block] - 1);
+            let colossus = space.sights.colossus.as_ref().expect("a Descent's");
+            let body_part = colossus.parts.iter().find(|part| part.kind == dungeon::PartKind::Body).expect("its body");
+            let [x, y] = middle(&block(&body_part.solid));
+            let mut body = Body { z: body_part.solid[5] + 2.0, mode: Mode::Air, ..movement::standing(x, y) };
+            for _ in 0..(2.0 / TICK_SECONDS) as usize {
+                body = step_body(&body, &Controls::default(), &blocks, &floor, TICK_SECONDS);
+            }
+            assert!(body.mode == Mode::Ground && (body.z - body_part.solid[5]).abs() < 1e-6, "{place}: on its top");
+            // Walked off its long side, it drops to the floor.
+            let [aside_x, aside_y] = body_part.up.expect("fallen").clockwise().unit();
+            let controls = Controls { forward: 1.0, yaw: libm::atan2(aside_x, -aside_y), ..Controls::default() };
+            let down = (0..(4.0 / TICK_SECONDS) as usize).any(|_| {
+                body = step_body(&body, &controls, &blocks, &floor, TICK_SECONDS);
+                body.mode == Mode::Ground && (body.z - bottom).abs() < 1e-6
+            });
+            assert!(down, "{place}: on the floor, not at {}", body.z);
+            dropped += 1;
+        }
+    }
+    assert!(dropped > 40, "{dropped}");
 }
 
 #[test]

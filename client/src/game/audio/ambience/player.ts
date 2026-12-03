@@ -48,6 +48,8 @@ export interface Heard {
   readonly gate?: { readonly at: Point3; readonly spire: Point3 } | null;
   /** In a story mission's dig, its pit's hum and the next post's picks (`dungeonHeard.ts`). */
   readonly dig?: { readonly pit: Point3 | null; readonly picks: Point3 | null } | null;
+  /** A great space's waterfall, where its falling water is nearest the ear (`dungeonHeard.ts`). */
+  readonly falls?: Point3 | null;
 }
 
 /** Thunder is placed this far along the way it comes from, metres, heard whole there: its level and its darkness are
@@ -101,6 +103,7 @@ const NEAR_M: Readonly<Record<BedLayer['at'], number>> = {
   gate: 20,
   spire: 15,
   pit: 6,
+  falls: 8,
 };
 
 interface BedPlaying {
@@ -316,6 +319,8 @@ export class ScapePlayer {
         return heard.gate ? [heard.gate.spire] : [];
       case 'pit':
         return heard.dig?.pit ? [heard.dig.pit] : [];
+      case 'falls':
+        return heard.falls ? [heard.falls] : [];
     }
   }
 

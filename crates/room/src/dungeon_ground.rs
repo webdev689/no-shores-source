@@ -18,7 +18,8 @@ const CLEAR_BEARINGS: u32 = 16;
 /// A dungeon's ground: each storey's plane of open cells (a flight's and a Void's open), its cells, each column's
 /// spans, the flights, its solids (min x, min y, max x, max y, bottom, top, as the dungeon's `boxes` give them) with
 /// the storey each stands on, which of them are the jambs and which stand loose on the floor
-/// (`Dungeon::jamb_and_loose_boxes`), and for each column the solids within a body's half-width of it.
+/// (`Dungeon::jamb_and_loose_boxes`), which are the great spaces' sights (`Dungeon::sights_boxes`), and for each
+/// column the solids within a body's half-width of it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DungeonGround {
     planes: Vec<Heights>,
@@ -32,6 +33,7 @@ pub struct DungeonGround {
     pub(crate) solids: Vec<[f64; 6]>,
     pub(crate) jambs: core::ops::Range<usize>,
     pub(crate) loose: core::ops::Range<usize>,
+    sights: core::ops::Range<usize>,
     solid_storeys: Vec<usize>,
     pub(crate) near: Vec<Vec<usize>>,
     /// Each solid broken down, which nothing meets (`breakables.rs`): the Forge's boxes, then the hidden vault's walls,
@@ -79,7 +81,8 @@ impl DungeonGround {
             .collect::<Option<Vec<_>>>()?;
         let cells = dungeon.cells.clone();
         let solids = dungeon.boxes();
-        let solid_storeys = solids.iter().map(|solid| dungeon.storey_at(solid[4])).collect();
+        // A great space's sights stand from their own bottoms, each in the storey whose floor is the highest under it.
+        let solid_storeys = solids.iter().map(|solid| dungeon.storey_under(solid[4])).collect();
         let reach = TUNING.radius;
         let mut near = vec![Vec::new(); plane];
         for (number, solid) in solids.iter().enumerate() {
@@ -94,6 +97,7 @@ impl DungeonGround {
         let spans = (0..plane).map(|at| dungeon.spans(at)).collect();
         let (storeys, stairs) = (dungeon.storeys, dungeon.stairs.clone());
         let (jambs, loose) = dungeon.jamb_and_loose_boxes();
+        let sights = dungeon.sights_boxes();
         let down = vec![false; solids.len()];
         let landings = dungeon.spaces.iter().filter(|space| space.exit < dungeon.cells.len());
         let beyond = landings.map(|space| dungeon.standing_point(space.exit)).collect();
@@ -109,6 +113,7 @@ impl DungeonGround {
             solids,
             jambs,
             loose,
+            sights,
             solid_storeys,
             near,
             down,
@@ -354,9 +359,11 @@ impl DungeonGround {
         })
     }
 
-    /// How far a point stands from the nearest rock and solid of a storey, less than nothing inside one; no more
-    /// than a body's half-width is ever asked, so only the cells round it are looked at.
-    fn clearance(&self, x: f64, y: f64, storey: usize) -> f64 {
+    /// How far a point with feet at `z` stands from the nearest rock and solid of a storey, less than nothing inside
+    /// one; no more than a body's half-width is ever asked, so only the cells round it are looked at. A great space's
+    /// sights stand from their own bottoms in a storey eight metres tall, so one walls only feet under its top: a body
+    /// on a ledge over a brazier walks on, and one that drops onto a fallen colossus stands on it.
+    fn clearance(&self, x: f64, y: f64, storey: usize, z: f64) -> f64 {
         let Some(at) = self.column_at(x, y) else { return 0.0 };
         let (column, row) = (at % self.columns, at / self.columns);
         let first = storey * self.columns * self.rows;
@@ -373,7 +380,8 @@ impl DungeonGround {
                 nearest = nearest.min(apart_from(x, y, west, north, west + self.cell, north + self.cell));
             }
         }
-        for number in self.standing_near(at).filter(|&number| self.on_storey(number, storey)) {
+        let under = |number: usize| !self.sights.contains(&number) || z < self.solids[number][5];
+        for number in self.standing_near(at).filter(|&number| self.on_storey(number, storey) && under(number)) {
             let [min_x, min_y, max_x, max_y, _, _] = self.solids[number];
             nearest = nearest.min(apart_from(x, y, min_x, min_y, max_x, max_y));
         }
@@ -387,7 +395,7 @@ impl DungeonGround {
     /// and its outlines may cut a solid's corner, so a point it gives is moved clear by this.
     pub(crate) fn standing_clear(&self, at: [f64; 3]) -> [f64; 3] {
         let storey = self.storey_of_feet(at[0], at[1], at[2]);
-        let clear = |x: f64, y: f64| self.clearance(x, y, storey) >= TUNING.radius - 1e-9;
+        let clear = |x: f64, y: f64| self.clearance(x, y, storey, at[2]) >= TUNING.radius - 1e-9;
         if clear(at[0], at[1]) {
             return at;
         }
@@ -410,7 +418,7 @@ impl DungeonGround {
 
     /// How deep a point with feet at `z` lies inside a solid of their storey, metres: 0 on open floor.
     pub(crate) fn depth_in_solid(&self, x: f64, y: f64, z: f64) -> f64 {
-        (-self.clearance(x, y, self.storey_of_feet(x, y, z))).max(0.0)
+        (-self.clearance(x, y, self.storey_of_feet(x, y, z), z)).max(0.0)
     }
 
     /// Whether the straight line between two points of a storey passes `keep` metres or more from all its rock, the
@@ -516,8 +524,8 @@ impl Terrain for DungeonGround {
         if self.planes[storey].walled(from, to) || held.is_none() {
             return true;
         }
-        let ends = self.clearance(to.0, to.1, storey);
-        ends < TUNING.radius && ends < self.clearance(from.0, from.1, storey)
+        let ends = self.clearance(to.0, to.1, storey, z);
+        ends < TUNING.radius && ends < self.clearance(from.0, from.1, storey, z)
     }
 
     /// The floor or slope a shot at `z` falls onto: the highest at or below a step under it, under the rock and the

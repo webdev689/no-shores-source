@@ -402,7 +402,8 @@ impl Dungeon {
     }
 
     /// Furnishes and lights every room by its purpose, each on lanes of its own, after a pair of braziers flanking the
-    /// doorway the main way leaves it by, on the room's wall either side of it or, where that holds none, outside it.
+    /// doorway the main way leaves it by, on the room's wall either side of it or, where that holds none, outside it. A
+    /// great space's floor takes only the lights on its walls: its sights stand in its open floor (`sights.rs`).
     /// The Reeve's post, and the floor round it where his cache and its Vestiges lie, are kept clear. Each room's
     /// pieces and lights are laid on its own storey's floor.
     pub(crate) fn furnish(&mut self, seed: u32, steps: &[u32]) {
@@ -411,7 +412,8 @@ impl Dungeon {
         kept.extend(post);
         for room in 0..self.rooms.len() {
             let mut fitting = self.fitting(room, &kept, post, steps);
-            let way_on = self.way_on(room).filter(|_| room != self.end);
+            let spaced = self.in_space(room);
+            let way_on = self.way_on(room).filter(|_| room != self.end && !spaced);
             if let Some(door) = way_on {
                 let anchor = fitting.anchor.replace(door);
                 fitting.light(self, &mut Lane::named(&format!("way:{seed}:{room}")), &crate::purposes::WAY_ON);
@@ -429,7 +431,8 @@ impl Dungeon {
                 fitting.lay(self, &mut lane, lay);
             }
             let mut lane = Lane::named(&format!("lights:{seed}:{room}"));
-            for light in purpose.lights {
+            for light in purpose.lights.iter().filter(|light| !spaced || matches!(light.lit, crate::Lit::Walls { .. }))
+            {
                 fitting.light(self, &mut lane, light);
             }
             let floor = crate::storey_floor(self.rooms[room].storey);

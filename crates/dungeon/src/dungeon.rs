@@ -442,8 +442,8 @@ impl Dungeon {
 
     /// What a body runs into beside the rock, each (min x, min y, max x, max y, bottom, top), absolute: every
     /// doorway's two jambs, up to its ceiling, then every pillar, then every prop's solid (a hanging has none), then
-    /// every fixture's, then every landmark's, then a mission pit's. Each stands on the floor of the storey its top is
-    /// over.
+    /// every fixture's, then every great space's sights' (`sights.rs`), then every landmark's, then a mission pit's.
+    /// A sights' solid stands from its own bottom in one storey, every other on the floor of the storey under its top.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
         let mut boxes = Vec::with_capacity(self.frames.len() * 2 + self.pillars.len());
@@ -452,18 +452,17 @@ impl Dungeon {
                 boxes.push(self.frame_box(frame, along));
             }
         }
-        let mut solids: Vec<[f64; 5]> = self
-            .pillars
-            .iter()
-            .map(|&[x, y, top]| [x - PILLAR_HALF_M, y - PILLAR_HALF_M, x + PILLAR_HALF_M, y + PILLAR_HALF_M, top])
-            .collect();
-        solids.extend(self.props.iter().filter_map(|prop| prop.solid));
-        solids.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid));
-        solids.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()));
-        solids.extend(self.pit.iter().map(crate::Pit::solid));
-        boxes.extend(solids.into_iter().map(|[min_x, min_y, max_x, max_y, top]| {
+        let standing = |[min_x, min_y, max_x, max_y, top]: [f64; 5]| {
             [min_x, min_y, max_x, max_y, crate::storey_floor(self.storey_under(top)), top]
-        }));
+        };
+        let pillar =
+            |&[x, y, top]: &[f64; 3]| [x - PILLAR_HALF_M, y - PILLAR_HALF_M, x + PILLAR_HALF_M, y + PILLAR_HALF_M, top];
+        boxes.extend(self.pillars.iter().map(pillar).map(standing));
+        boxes.extend(self.props.iter().filter_map(|prop| prop.solid).map(standing));
+        boxes.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid).map(standing));
+        boxes.extend(self.spaces.iter().flat_map(|space| space.sights.solids.iter().copied()));
+        boxes.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()).map(standing));
+        boxes.extend(self.pit.iter().map(crate::Pit::solid).map(standing));
         boxes
     }
 
@@ -475,6 +474,13 @@ impl Dungeon {
         let props = self.props.iter().filter(|prop| prop.solid.is_some()).count();
         let fixtures = self.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
         (0..jambs, first..first + props + fixtures)
+    }
+
+    /// Which of `boxes` are the great spaces' sights', which stand from their own bottoms (`sights.rs`).
+    #[must_use]
+    pub fn sights_boxes(&self) -> core::ops::Range<usize> {
+        let first = self.jamb_and_loose_boxes().1.end;
+        first..first + self.spaces.iter().map(|space| space.sights.solids.len()).sum::<usize>()
     }
 
     /// The storey a point at a height is in, or a solid with that top stands on: the highest floor at or under it.
