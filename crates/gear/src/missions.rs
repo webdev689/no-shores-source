@@ -95,10 +95,10 @@ pub fn live_for(quest: &crate::quests::QuestDef) -> bool {
     !goals().any(|goal| unshipped().any(|mission| mission.holds(&goal.goal)))
 }
 
-/// A house's mission's number: its id past its house's key and a dash.
-fn numbered(mission: &MissionDef) -> Option<&str> {
-    let house = mission.house.as_deref()?;
-    mission.id.strip_prefix(house)?.strip_prefix('-').filter(|number| !number.is_empty())
+/// A house's mission's number: its id past its house's key and a dash, from 1, spelled one way.
+fn numbered(mission: &MissionDef) -> Option<u8> {
+    let spelled = mission.id.strip_prefix(mission.house.as_deref()?)?.strip_prefix('-')?;
+    spelled.parse::<u8>().ok().filter(|number| *number > 0 && number.to_string() == spelled)
 }
 
 /// What keeps a house's mission from the rules: a house of none, an id not the house's key and a number, or a run
@@ -204,11 +204,13 @@ mod tests {
         (second.id, second.seed) = ("lamplighters-2".to_owned(), lamp.seed + 1);
         assert_eq!(file(vec![storm.clone(), second]), 0, "a mission of another number is laid its own way");
         let mut nobody = storm.clone();
-        nobody.house = Some("tithe".to_owned());
+        (nobody.id, nobody.house) = ("tithe-1".to_owned(), Some("tithe".to_owned()));
         assert_eq!(file(vec![nobody]), 1, "a house of none");
-        let mut misnamed = storm;
-        misnamed.id = "lamplighters-1".to_owned();
-        assert_eq!(file(vec![misnamed]), 1, "an id not its house's");
+        for id in ["lamplighters-1", "stormcallers-first", "stormcallers-01", "stormcallers-+1", "stormcallers-0"] {
+            let mut misnamed = storm.clone();
+            misnamed.id = id.to_owned();
+            assert_eq!(file(vec![misnamed]), 1, "{id} is not the house's key and a number");
+        }
     }
 
     #[test]

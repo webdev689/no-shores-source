@@ -238,7 +238,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
 fn a_story_whose_mission_is_not_live_is_walked_by_the_test_character_alone() {
     let defs = crate::quests::quests();
     let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
-    assert!(crate::missions::missions().missions.iter().any(|mission| !mission.live), "a mission not yet shipped");
+    assert!(!crate::missions::mission("mission-1").expect("the story's first").live, "its mission not yet shipped");
     let mut player = Character::starting();
     player.quests = std::mem::take(&mut player.quests).kept_in(defs);
     player.allegiance.pledge = 1;

@@ -96,8 +96,11 @@ come between missions, and who retells the three stories into the new shape, the
   into the new shape ([[The Houses' Quests as Claude Shapes Them]]).
 
 It replaces in part [[Each House Has Its Own Road to Its Art]] (a road that takes the player round the game as it is),
-[[The Houses' Roads as Claude Shapes Them]] (every road's shape, the way round, the instances that end them and the
-varied steps) and [[Missions Are Varied, Not Only Simple Tasks]] (the varied kinds). What stands from them: the pledge
-is the Art, the other two Arts are earned by switching and walking those houses' quests, the Art comes early, its two
-Tenets and a selection of fragments are earned as the player presses on, and the server is the authority on all of
-it. The houses' quests stay the baseline for every quest ([[The Factions Are the Baseline for Every Quest]]).
+[[The Houses' Roads as Claude Shapes Them]] (every road's shape, the way round, the instances that end them, the
+varied steps, and the keeper telling the player on from afar between missions),
+[[Missions Are Varied, Not Only Simple Tasks]] (the varied kinds) and
+[[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]] (the escort).
+What stands from them: the pledge is the Art, the other two Arts are earned by switching and walking those houses'
+quests, the Art comes early, its two Tenets and a selection of fragments are earned as the player presses on, and the
+server is the authority on all of it. The houses' quests stay the baseline for every quest
+([[The Factions Are the Baseline for Every Quest]]). The rules: [[Quests]], [[Factions]], [[Dungeons]].

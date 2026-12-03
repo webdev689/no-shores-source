@@ -77,3 +77,6 @@ going to each place she names, and buying the starting gear) and
 [[The Tack Gives the First Horse, the Prologue Ends in Plain Clothes, and Each Speaker Is Named in a Colour]] (the
 stranger's 400 Aurem). Claude's calls:
 [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]].
+
+Replaced in part by [[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]]:
+the escort, one of the roads' varied tasks, leaves the game once the new quests replace the roads. The horde stays.

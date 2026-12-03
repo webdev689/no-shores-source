@@ -252,6 +252,12 @@ impl Room {
         }
     }
 
+    /// Pays a foe's kill as `pay_kill_by` does, felled by no Art's spell.
+    #[cfg(test)]
+    pub(crate) fn pay_kill(&mut self, defender: FighterId) {
+        self.pay_kill_by(defender, None);
+    }
+
     /// Pays a foe's kill to every player who struck it within its last ten seconds, or whose companion did, throwing
     /// out what it drops for each, and tells each one's quest log and triumphs, with the chance at the island's emblem
     /// off a ship's deck and out of a sea dungeon, and at the world's unique furniture for a foe of the Grey Tithe or
@@ -259,13 +265,7 @@ impl Room {
     /// ashore and the Abyss boon's share, and the kill counts toward their bounties. On a boarded deck, or from a
     /// defence tried again, a kill drops no Vestige or item: the hold, or the first try, is the loot. A foe of the
     /// room's own garrison, not a wave's or a quest's, counts each player paid as having fought it, for its clear
-    /// (`clears.rs`).
-    #[cfg(test)]
-    pub(crate) fn pay_kill(&mut self, defender: FighterId) {
-        self.pay_kill_by(defender, None);
-    }
-
-    /// Pays a foe's kill as `pay_kill` does, telling the player whose Art's spell felled it, if one did.
+    /// (`clears.rs`). `art` is the player whose own Art's spell felled it, if one did, whose quests hear so.
     pub(crate) fn pay_kill_by(&mut self, defender: FighterId, art: Option<PlayerId>) {
         let Some(Foe { fighter, brain, level, struck_by, .. }) = self.foes.get(&defender).cloned() else { return };
         let Some(worth) = worth_of(brain.role() as u8) else { return };

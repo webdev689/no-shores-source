@@ -232,10 +232,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
 - **The houses' quests (#372)**: read the Claude's calls ([[The Houses' Quests as Claude Shapes Them]]: the
-  fourteen steps, the three stories retold, the nine missions' bosses, Elite Dungeons' wardens whose titles fit) and
-  change any. Its steps that find things in the forest, and the horde, wait on what the owner says the forest's blocks
-  hold ([[Open Questions]], "Explore"); its missions' mouth waits on where a mission is begun at the pathway. It is
-  stacked on #369 and merges after it.
+  ten steps, the three stories retold, the nine missions' bosses, Elite Dungeons' wardens whose titles fit, the faction
+  leader read as the keeper) and change any. Its steps that find things in the forest, and the horde, wait on what the
+  owner says the forest's blocks hold ([[Open Questions]], "Explore"); its missions' mouth waits on where a player
+  chooses at the pathway to embark or to begin the mission ([[Open Questions]], "Explore"). Its base is #369's branch:
+  it merges there.
 - **No Shores on a phone (#349), live in beta**
   ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
   upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
@@ -334,10 +335,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
   a phone, and the arrival's grace in a live room, unseen.
 - **Left by the houses' quests (#372)**: the three quests and their scenes are not written; the rules' two new steps
-  (a foe felled by the player's own Art, a dungeon finished) and the nine missions under Underbough are built and
-  tested offline, the missions opened by name in a test room alone (`&run=node-underbough--stormcallers-1--test-…`
-  under `npm run dev`). Old saves need no change: a quest's Art and Tenets are earned once and a spare fragment is paid
-  in Aurem. The six varied kinds leave the game when the new quests replace the roads. Not walked in a browser.
+  (a foe felled by the player's own Art, a dungeon from the region panel finished) and the nine missions under
+  Underbough are built and tested offline, the missions opened by name in a test room alone
+  (`&run=node-underbough--stormcallers-1--test-…` under `npm run dev`; the page reads the name, tested offline). The
+  house's colours on a mission's dressing are not built. Old saves need no change: a quest's Art and Tenets are earned
+  once and a spare fragment is paid in Aurem. The six varied kinds leave the game when the new quests replace the roads.
+  Not walked in a browser.
 - **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
   device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
   light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan

@@ -110,7 +110,10 @@ The houses' roads and the opening that leads to them ([[Each House Has Its Own R
 [[The Houses' Roads as Claude Shapes Them]]), the base every other quest is built on
 ([[The Factions Are the Baseline for Every Quest]]). The rules are the authority: a player's place in every road is kept
 in their character, every goal is judged by the room the player stands in, and every reward is given there. The page
-only shows what the rules say: the tracker, the lines, the marks, and the Art's locks.
+only shows what the rules say: the tracker, the lines, the marks, and the Art's locks. The houses' quests that will
+replace the roads share one shape
+([[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]],
+[[The Houses' Quests as Claude Shapes Them]]); until they ship, the roads below are what a player walks.
 
 ## The file
 
@@ -136,7 +139,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |
 | `scavenge` | A wreck searched on a sea island | |
-| `dungeon` | A dungeon run to its end with the player in it: its cache opening pays them its clear (a patrol's, an Elite Dungeon's, a playlist's, a guild's, a sea island's or the region panel's; no mission, passage or Breach) | |
+| `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
 | `enter` | Arriving in a node | `node` |
 | `escort` | A figure met at a place riding a horse at a gallop to another while the player rides with it; it waits while they lag, while they are off their horse and while an ambush stands | `node`, `from`, `to` (places), `who` (a speaker of the cast), `horse` (the coat its horse wears), `near` (metres; 30 on both roads), `ambush` (`[type, rank]`s stood halfway), `shout` (its bark as they come), `greet` (said as its figure first rides), `mount` (said as it waits for the player to get on their horse) |
 | `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |

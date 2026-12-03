@@ -122,6 +122,7 @@ fn each_kind_of_goal_is_met_by_its_own_event_alone() {
         r#"{ "kind": "wear", "slot": "melee", "text": "t" }"#,
         r#"{ "kind": "ride", "act": "gallop", "text": "t" }"#,
         r#"{ "kind": "sail", "act": "fire", "text": "t" }"#,
+        r#"{ "kind": "dungeon", "text": "t" }"#,
     ]
     .map(goal);
     for (at, one) in goals.iter().enumerate() {

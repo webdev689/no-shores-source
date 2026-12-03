@@ -355,10 +355,11 @@ impl Room {
         kept
     }
 
-    /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear and
-    /// telling their quests a dungeon finished, and shuts as the Reeve stands again; a mission's run keeps its fights,
-    /// and its cache by the boss's post is its portal home alone, paying nothing: the mission's reward is paid at its
-    /// end, with Kerra (`quests.json`); and so is the Worm's Throat's, whose reward is Saltfang (`saltfang.rs`).
+    /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear
+    /// and, in a run begun from the region panel, telling their quests a dungeon finished, and shuts as the Reeve
+    /// stands again; a mission's run keeps its fights, and its cache by the boss's post is its portal home alone,
+    /// paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`); and so is the Worm's
+    /// Throat's, whose reward is Saltfang (`saltfang.rs`).
     pub(crate) fn keep_cache(&mut self) {
         self.keep_mission();
         self.keep_saltfang();
@@ -380,7 +381,9 @@ impl Room {
             for player in players {
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
-                self.tell_quest(player, &gear::quests::Event::Finished);
+                if self.run.as_ref().is_some_and(|run| run.region) {
+                    self.tell_quest(player, &gear::quests::Event::Finished);
+                }
                 // Toward the triumphs once a room for each account, however often its cache opens again; after the
                 // pay, so the run's roll at a unique piece leaves the cache's and the clear's rolls as they were.
                 let owner = self.players.get(&player).and_then(|found| found.owner.clone());

@@ -570,7 +570,7 @@ test("a region's dungeon is a run named by its island, region, day and slot, ope
   });
   const drawn = regionDungeons('continent-1', 2, today)[1];
   const dungeon = { seed: drawn?.seed, style: drawn?.style, continent: 'continent-1' };
-  assert.equal(regionAsk(name, minute), JSON.stringify({ dungeon, tier: 2, minute }));
+  assert.equal(regionAsk(name, minute), JSON.stringify({ dungeon, tier: 2, minute, region: true }));
   assert.equal(runAsk(name, minute), null, 'not a node run');
   assert.notEqual(regionAsk(name.replace(`-d${today}-`, `-d${today - 1}-`), minute), null, "yesterday's, opened late");
   assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today - 2}-`), minute), null, 'an older day');
@@ -648,6 +648,7 @@ test('a house’s mission’s run names Underbough and the house’s mission, in
   for (const other of ['underbough--veiled-4--test-k3j4h5g6', 'saltgrass-downs--veiled-3--test-k3j4h5g6'])
     assert.equal(nodeRoom(other), null, `${other} is no house’s mission’s run`);
   assert.equal(nodeRoom('underbough--story-1--test-k3j4h5g6'), null, 'Underbough is on no story’s way');
+  assert.equal(nodeRoom('underbough--veiled-3--story-2--test-k3j4h5g6'), null, 'nor is a house’s mission');
 });
 
 test("a test copy on the story's way names the story's task its test character begins at: Overlook's, a mission's zone's or its run", () => {

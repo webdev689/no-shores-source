@@ -141,8 +141,8 @@ function realNode(parts: string[], testing: boolean): ReturnType<typeof nodeRoom
 /** A test room's node by its name's parts (`testRoom`): a Breach's gate's zone copy, or a test run named as its real
  *  run is but for its last part. A run marked `--sea`, a patrol's dungeon's, a guild's and one at Normal have no
  *  test, but a story mission's. A copy on the story's way names the story's task its test character begins at,
- *  `--story-<task>`, before its instance: Overlook's or a mission's patrol zone's (`STORY_PLACES`), or a mission's
- *  run. */
+ *  `--story-<task>`, before its instance: Overlook's or a mission's patrol zone's (`STORY_PLACES`), or a story
+ *  mission's run there. */
 function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
   const instance = TEST.exec(parts.pop() ?? '')?.[1];
   if (instance === undefined) return null;
@@ -160,7 +160,9 @@ function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
     real &&
     real.dungeon === null &&
     real.guild === null &&
-    (real.mission !== null || ((real.seas > 0 || real.breach !== null) && told === undefined));
+    (real.mission !== null
+      ? told === undefined || STORY_PLACES.has(id)
+      : (real.seas > 0 || real.breach !== null) && told === undefined);
   return fits ? { ...real, test: true, ...story } : null;
 }
 

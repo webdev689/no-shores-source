@@ -1,9 +1,10 @@
 //! The houses' quests' steps between missions in a room: a foe counts for a kill goal asking for the Art's spells only
-//! when the player's own Art spell fells it, and a dungeon run to its end counts once its cache opens.
+//! when the player's own Art spell fells it, and a dungeon begun from the region panel counts once its cache opens.
 
 use crate::arts::arts_tests::stand_foe;
+use crate::encounters::encounters_tests::FRIDAY_NINE;
 use crate::quests::quests_tests::{joined, node_room};
-use crate::{How, PlayerId, Room};
+use crate::{How, PlayerId, Room, RunOf};
 use combat::Verdict;
 use combat::fighter::Action;
 use combat::judge::{Blow, BlowKind};
@@ -35,9 +36,17 @@ fn counted(room: &Room, defs: &QuestsDef, player: PlayerId) -> u16 {
     character.counts_in(defs, Lane::Story)[0]
 }
 
-/// A killing blow by the player: an Art's spell, the Atheric chain, or a sword.
+/// A killing blow by the player at a fresh foe: an Art's spell, the Atheric chain, or a sword; after `helper`'s
+/// sword struck it, if any.
 fn felled_by(room: &mut Room, player: PlayerId, kind: BlowKind) {
+    felled_after(room, player, kind, None);
+}
+
+fn felled_after(room: &mut Room, player: PlayerId, kind: BlowKind, helper: Option<PlayerId>) {
     let foe = stand_foe(room, 2.0, 0.0, 1.0);
+    if let Some(helper) = helper {
+        room.mark_struck(helper, foe, gear::Slot::Melee);
+    }
     let blow = Blow {
         striker: player,
         kind,
@@ -70,22 +79,38 @@ fn a_foe_counts_for_the_arts_step_only_when_the_players_own_art_spell_fells_it()
     felled_by(&mut room, player, BlowKind::Spell(crate::atheric::CHAIN));
     felled_by(&mut room, player, BlowKind::Swing(combat::arms::Stroke::Down));
     assert_eq!(counted(&room, defs, player), 1, "the Atheric chain and a sword count for nothing");
+    let helper = joined(&mut room, &on_it(defs), [0.0, 1.0]);
+    felled_after(&mut room, player, BlowKind::Spell(1), Some(helper));
+    assert_eq!([player, helper].map(|it| counted(&room, defs, it)), [2, 0], "the caster's alone, not the sword's beside");
+    felled_after(&mut room, helper, BlowKind::Swing(combat::arms::Stroke::Down), Some(player));
+    assert_eq!([player, helper].map(|it| counted(&room, defs, it)), [2, 0], "nor a sword's beside the caster");
 }
 
-#[test]
-fn a_dungeon_counts_as_finished_for_every_player_in_it_as_its_cache_opens() {
-    let defs = defs(&serde_json::json!({ "kind": "dungeon", "text": "Finish a dungeon", "count": 2 }));
-    let mut room = Room::dungeon("saltgrass-downs", 0, Some((10, 14))).expect("a patrol's dungeon");
-    room.set_quest_defs(defs);
-    let players = [joined(&mut room, &on_it(defs), [0.0, 0.0]), joined(&mut room, &on_it(defs), [0.0, 0.0])];
+/// Fells the foes at the room's end post and lets two ticks pass, so its cache opens.
+fn win(room: &mut Room) {
     let end = room.cache.expect("its cache").post;
-    room.tick();
-    assert_eq!(players.map(|player| counted(&room, defs, player)), [0, 0], "not yet");
     for id in room.garrison[end].standing.clone() {
         let foe = room.foes.get_mut(&id).expect("standing");
         (foe.fighter.health, foe.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
     }
     room.tick();
     room.tick();
-    assert_eq!(players.map(|player| counted(&room, defs, player)), [1, 1], "once each, however long it stays open");
+}
+
+#[test]
+fn a_dungeon_from_the_region_panel_counts_as_finished_for_every_player_in_it_as_its_cache_opens_and_no_other() {
+    let defs = defs(&serde_json::json!({ "kind": "dungeon", "text": "Finish a dungeon", "count": 2 }));
+    let of = RunOf::Sea { seed: 4_242, style: "caverns".into(), continent: "continent-1".into() };
+    let opened = || Room::dungeon_run(&of, gear::Difficulty::Normal, FRIDAY_NINE).expect("a sea island's dungeon");
+    let mut patrol = Room::dungeon("saltgrass-downs", 0, Some((10, 14))).expect("a patrol's dungeon");
+    let (mut region, mut sea) = (opened(), opened());
+    assert!(region.begun_from_region(), "a run");
+    for (room, counts, what) in [(&mut region, 1, "the region's"), (&mut patrol, 0, "a patrol's"), (&mut sea, 0, "an isle's")] {
+        room.set_quest_defs(defs);
+        let players = [joined(room, &on_it(defs), [0.0, 0.0]), joined(room, &on_it(defs), [0.0, 0.0])];
+        room.tick();
+        assert_eq!(players.map(|player| counted(room, defs, player)), [0, 0], "{what}: not yet");
+        win(room);
+        assert_eq!(players.map(|player| counted(room, defs, player)), [counts; 2], "{what}: once each, as it opens");
+    }
 }
