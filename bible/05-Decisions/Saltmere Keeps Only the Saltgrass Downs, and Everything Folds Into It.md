@@ -44,7 +44,8 @@ The owner's answers to the questions that followed:
 - **Every function of the two zones folds into Saltgrass**: what the story, the activities and the systems ran there
   runs in Saltgrass.
 - **The Breach's Sunken Gate moves into Saltgrass.** The Drowned Vale keeps its name and its run; the Gullwing Vale
-  lives on in its lore.
+  lives on in its lore. Replaced: the gate stands in Cairnmoor
+  ([[The First Region Becomes Three Themed Zones, Linked by Linear Ways]]).
 - **Saltgrass grows with the best few of the Vale's and the Moors' places**, so the houses' tasks set there keep their
   scenes; the other tasks are reworded onto Saltgrass's own places. Which places come is Claude's call.
 - **Saltgrass gets a detailed design pass and a patrol zone design pass, with new enemy placements.** Replaced: the

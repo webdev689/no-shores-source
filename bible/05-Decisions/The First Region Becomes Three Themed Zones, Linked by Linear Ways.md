@@ -65,6 +65,22 @@ The owner's answers to the questions that followed:
 >
 > Asked whether one of the three zones keeps the name "Saltgrass Downs": "No, all new names"
 
+Offered three names for each zone (Brackenhold, Wardale or Thornwick for the keep's; Cairnmoor, Hollowstones or
+Barrowmere for the barrows'; Lanternhead, Tithe's Head or Grey Point for the headland's), and asked which zone gets the
+Fissure and which the Grey Tithe raid, and what becomes of what stands in the Downs now:
+
+> "Wardale, Cairnmoor, Grey Point
+>
+> Wardale Recieves the fissure
+>
+> Carirnmoor recieves one or the other
+>
+> Grey Point the tithe
+>
+> The breach is placed in Carinmoor
+>
+> We revisit faction quests and thr unique mission types."
+
 ## What it settles
 
 - **The work stays on the first region**, the one everything stands in now
@@ -74,9 +90,9 @@ The owner's answers to the questions that followed:
   and its story quests all remain.
 - **Three main zones**, each with its own name and its own theme, all on new ground. The Saltgrass Downs as it stands
   goes, and no zone keeps its name. The themes:
-  - **A walled keep and its farms**, the last farmers holding on.
-  - **Grave mounds and standing stones**, where a coven gathers.
-  - **A rocky headland** with a lighthouse and the Grey Tithe's watchtowers.
+  - **Wardale**: a walled keep and its farms, the last farmers holding on.
+  - **Cairnmoor**: grave mounds and standing stones, where a coven gathers.
+  - **Grey Point**: a rocky headland with a lighthouse and the Grey Tithe's watchtowers.
 - **Linear traversal pathways** link all three, as Destiny 2's links do: a short, walled-in way from one open zone to
   the next.
 - **Each zone has its own landing area**, with no enemies near it.
@@ -84,7 +100,10 @@ The owner's answers to the questions that followed:
 - **The pathways may have scattered enemy patrols**, never large groups.
 - **Each zone has one main dungeon**, its outside designed for that zone alone: three dungeons in all.
 - **Public events are no longer shown on the map.** They happen at random among the three zones, each at a set place,
-  and each zone has a public event of its own.
+  and each zone has a public event of its own: Wardale the Fissure, Grey Point the Grey Tithe raid, and Cairnmoor one
+  or the other.
+- **The Breach's gate stands in Cairnmoor.**
+- **The faction quests and the unique mission types are revisited** with the owner.
 - **An orb tells of a public event before it begins**: a ball of light floating high over its spot, seen from
   anywhere in its zone, its timer under it counting down to the event's start.
 
