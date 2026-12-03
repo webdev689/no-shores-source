@@ -1,0 +1,13 @@
+[package]
+name = "fishing"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+description = "Fishing's act, the life skill's rod at the water: the cast, the wait, the bite and the fight, ticked from the player's own inputs the same in the room and in the browser."
+
+[dependencies]
+libm.workspace = true
+
+[lints]
+workspace = true
