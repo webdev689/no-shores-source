@@ -34,11 +34,12 @@ code:
   - client/src/editor/naval.ts#Naval
   - client/src/editor/fighting.ts#Fighting
   - client/src/editor/aim.ts#lookReach
+  - client/src/editor/aim.ts#sideForBearing
+  - client/src/editor/aim.ts#aimLook
   - client/src/editor/aimCamera.ts#AimCamera
-  - client/src/editor/aimStation.ts#aimStation
-  - client/src/editor/aimCamera.ts#wayAboard
-  - client/src/editor/aimCamera.ts#laidNearest
-  - client/src/editor/aimCamera.ts#laidAlong
+  - client/src/editor/aimCamera.ts#batteryEye
+  - client/src/editor/aimCamera.ts#endEye
+  - client/src/ships/fireBarrels.ts#barrelMarks
   - client/src/editor/shipClear.ts#orbitClearance
   - client/src/editor/shipClear.ts#swingOf
   - client/src/editor/naval.ts#aimOf
@@ -397,9 +398,9 @@ rules and drawing. While sailing, `F` calls a Grey Tithe captain, a Major in the
 round the ship, where the water floats it, heading across its waters on a slant, then brought in to 250 m ("Close
 in"); `F` again sends the captain off. The
 fight then steps the ship in its helm's place. Holding the right mouse aims as the game's fight does ("The aim, as
-DFO's"): the camera goes round to the battery's eye aboard on the side looked at and looks off it at the lay, and a drag
-up or down lays the range, unless the view's middle is on the captain's ship: then the guns are laid on the point it
-meets. Letting go fires the lay held; a left click holds fire, the wheel changes shot, `C` braces, and `Shift` bursts.
+DFO's"): the eye eases out to the battery the look bears on, and a drag turns the look, laying that battery where the
+view's middle meets the water, or on the point of the captain's ship it meets. Letting go fires that battery; a left
+click holds fire, the wheel changes shot, `C` braces, and `Shift` bursts.
 
 The captain's ship is drawn in their hull and their faction's colours ([[Sailing]], "Its look"), and the water cuts its
 footprint as it does the player's. The balls are small lit spheres, the lay is drawn over the water as the game's fight
@@ -701,95 +702,64 @@ ashore ([[Server]], "Parked ships") is out of play: no hostile ship sights, chas
 
 ## The aim, as DFO's
 
-The owner: the sea fight looks and aims as DFO's does ([[The Sea Fight Looks and Aims as DFO's Does]]), but for the
-eye's station and where it looks, which follow Black Flag ([[Aiming a Ship Follows Black Flag, From Its Deck]]). Ported
+The aim comes over from DFO's own: the way it handles and its UI
+([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]),
 from DFO's `aimCamera.js`, `navalRender.js`, `navalHud.js`, `navalLoads.js` and `seaZoom.js`:
 
-- **The side** is the one the camera looks toward as the aim is taken, the nearer one even over the bow or the stern,
-  and it is held until the aim is let go ([[A Held Aim Keeps the Camera on Its Side]]) or swung to the other. Taken
-  again on the other side, the view eases home first and then to the other battery, never across the ship.
-- **Swinging to the other side**
-  ([[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]): a drag
-  across of 120 px while the aim is held, its last fading over 0.3 s and each move counted only where it goes more
-  across than down, so a flick laying range swings nothing (the right stick leant whole, in half a second), holds the
-  other side and turns the aim's home round the ship to look along the keel the way the drag turns the
-  view (`AimCamera.drag`): from starboard astern for a drag to the right and ahead for one to the left, the mirror
-  from port, so the eye comes round over the bow or the stern. The view eases out there and in to the other battery
-  as an aim taken again does, aiming all the while. Nothing is laid on the way round, so letting go then fires
-  nothing. Between the camera's own place and
-  the battery the eye goes out to one distance that clears its hull and every sail's swing all the way round, and 0.6 m
-  over and under each, felt every 5° and every half metre of its climb or drop (`roundShip`), round at that distance
-  the shorter way to a point abeam of its station at its height, and then straight in over the rail, square to the side
-  (`wayAboard`).
-- **The eye** (`AimCamera`) eases over DFO's 0.22 s, smoothstepped, to its battery's station (`aimStation`), aboard as
-  Black Flag's is: over its own deck, its rail and guns along the foot of the view
-  ([[Captains Lay Gun by Gun, and Each Ship's Aim Follows Its Guns]]). Each hull's station is searched for once a page
-  (and as a sea fight opens), its spots tried best first: within 4 m of its battery's ends, where no canvas comes
-  within a metre in any wind from ahead round to astern on either side, its sails set and trimmed as its rig trims
-  them (`byCanvas`: the canvas itself, so a square yard braced round its mast sweeps a wedge, not the box its swing
-  spans), nor within 0.8 m of a mast 0.4 m thick each side of its line, its way in from abeam passing through no sail;
-  2 m over the deck at best (a sailor's eye, under a square course's foot), 1.7 m at least, 0.4 m over its rail, its
-  rail's top at least 10° under the look to the water at its guns' nearest lay, so the rail stands at the foot of the
-  view (the rail read as the highest its deck stands within 2.5 m along its keel: the deck's grid holds where a body
-  stands, so a bulwark shows in it only by its posts); by its battery's middle, out toward the side laid at three
-  quarters of its half beam at best, so its masts' canvas keeps out of the view. Each stands within half a metre of
-  its guns' middle: the Sloop's 1.6 m forward of its mast, 2 m out; the Schooner's between its masts, 2.9 m out; the
-  Brig's between its masts, 3.6 m out and 1.2 m over its rail; the Frigate's forward of its mainmast, 4.3 m out and
-  0.9 m over its rail. A hull whose rig left no such spot would
-  keep an eye 1.5 m out past its side, clear of its sails' swing. It rides the ship as drawn, its heave, pitch and heel
-  (the story's Brig on the story's swell), from the same answer of the rules the frame draws the ship from, so the ship
-  holds still in the view however unevenly the answers come; the view itself stays level, and narrows 15% as it eases in
-  (`AIM_ZOOM`) in the sea's fights and the story's. Once it is there, no way round is looked for again, however the ship
-  heels. A sinking ship's guns are silent: its eye never moves.
-- **Where it looks**: off the side, at the water its guns are laid on square off its battery's middle, so the crosshair
-  at the view's middle stands on the landing zone ([[Aiming a Ship Looks Square Off Its Side, Clear of Its Rig]]).
-  A smaller drag across lays nothing while the aim is held; a drag up
-  or down lays the guns farther or nearer, the range read from the drag as DFO's lookReach reads a look from the eye's
-  height (where it meets the water, then on at 30 m a degree past the dip, up to 0.15 rad over the horizon), and the
-  view pitched down to that point. The range is held between the guns' nearest (their lowest elevation, -10°, from their
-  mouths, or, while the rules answer that the guns stand there, where their balls fall as the ship lies now, which a
-  crest under it carries farther: `laidNearest`) and their longest throw from where they leave. The rules lay where the
-  view's middle meets the water, so the landing zone stands under the crosshair. The view turns along the keel so
-  its middle stands over the volley's fall (`laidAlong`): the ship's own way the balls carry, and a look grazing the
-  swell that meets a crest short of the range asked (read from the lay's ends, eased over 0.25 s so a late answer
-  never jerks it). Measured on the rules' swell, the fall stands within a few pixels of the crosshair on a 1080-line
-  screen, settled (`seaAim.test.ts`). The
-  look's ray runs from the eye along the view's middle, so a ship under the crosshair is laid on. Let go, the camera
-  goes on round the ship looking the way the aim looked, so it eases home without a swing; out of the aim the orbit
-  keeps its own clamp, 0.05 to 1.2 rad down.
+- **The battery** is the one the look bears on by its bearing off the bow (`sideForBearing`): the bow chasers within
+  35° of dead ahead, the stern's fire barrels from 140°, between them the broadside on the side it looks to. It
+  changes the moment the look crosses from one to the next, with nothing held, so a look turned while aiming carries
+  the aim round to the next battery, still aiming
+  ([[A Held Aim Swings Between the Sides, the Oversea View Keeps Its Height, and No Ship Is Sailed Through]]). While
+  aiming a drag turns the look as it does out of the aim: across round the ship, up or down nearer or farther.
+- **The eye** (`AimCamera`, `batteryEye`) eases over DFO's 0.22 s, smoothstepped, from the view's own to its
+  battery's place, and home once let go. Over a broadside it stands 4 m out past its guns' middle along their fire,
+  3 m toward the stern and 5.5 m up. Over the bow chasers it stands 5.5 m up and ahead along the keel, 4 m past them or
+  1.2 m past the farthest reach of the hull and every sail's swing, whichever is farther (`endEye`), so nothing of
+  the ship stands between the eye and the arcs. Over the fire barrels it stands 5.5 m straight over their mouth,
+  lifted 1.2 m clear of the hull and canvas there, so a barrel's fall and its ring lie under it. On its way out from
+  the guns it stops 1.2 m short of any other ship's hull. From one battery to the next its place eases in the ship's
+  own frame, so it slides round the hull and never jumps, and it rides the ship as drawn, its heave, pitch and heel.
+  Only the eye moves: the view looks where the player looks, as wide as ever. A sinking ship's guns are silent: its
+  eye never moves.
+- **Where it lays** (`aimLook`): along the view's middle from the eye. Its bearing picks the battery; its range is
+  how far out along that battery's fire it meets the water (DFO's `lookReach`: where the look meets the water while
+  that moves out less than 30 m a degree, then on at that rate through the horizon, up to 0.35 rad over it); and its
+  ray runs on from the eye, so a ship under the crosshair is laid on. Out of the aim the orbit keeps its own clamp.
+- **Firing**: letting go fires the battery the look bears on, as it stands, or the rules say why it cannot ("No fire
+  barrels left.", a battery still loading). A left click while aiming holds fire; the sea's fight says "Hold fire."
 - **The fight's camera** stands back from the ship's middle, 6 m over its waterline, at least as far as clears every
   part of the ship its look back passes through (`orbitClearance`): its hull's box and each sail's box as far as it
   swings, and 2 m more; the wheel's zoom goes no nearer. Swung fast, it eases out only that last metre: it never
   stands nearer than a metre clear.
-- **The sight** (`seaSight.ts`): a crosshair at the view's middle while aiming, in the sea's fights and the story's,
-  and under it DFO's aim line at the face's 11 px (DFO's 13) in
-  the HUD's outline: the side and its shot, the range the guns are laid to (the mean of where each gun stops, out
-  along the fire from the ship's ports), "(longest)" within a metre of their longest throw, " - on target" in red while
-  the side can fire, or dimmed " - reloading 4.2 s", " - braced" or " - guns silent".
+- **The sight** (`seaSight.ts`): DFO's crosshair, a plus 4 px each way from its middle and a pixel thick, in
+  rgba(219,209,173,0.85), at the view's middle whenever the fight is seen, in the sea's fights and the story's; under
+  it, while aiming, DFO's aim line at the face's 11 px (DFO's 13) in the HUD's outline: the battery ("Port broadside",
+  "Starboard broadside", "Bow chasers") and its shot, the range it is laid to (the mean of where each gun stops, out
+  along the fire from the ship's ports), "(longest)" within a metre of its longest throw, " - on target" in red while
+  it can fire, or dimmed " - reloading 4.2 s", " - braced" or " - guns silent". Over the stern it reads "Stern - roll
+  a fire barrel", never red, dimmed " - no barrels" once they are rolled.
 - **What the aim shows** (`aimOf`, drawn by `AimView`, one a GPU that every fight draws with, `aimViewOf`): each gun's
-  unscattered flight to where the rules stop it, fanned out from the volley's middle fall in step with its flight as far
-  as the lay scatters wider than its guns' own (the rules' `spread`, above), its fall and ring with it, so the arcs
-  close in as the aim is held (the volley's middle taken from the balls that come down, never one still aloft); a
-  ribbon 0.003 of the view's height across at any distance, dashed every 6 m of flight (the second half 0.35 as
-  strong) and marching out at 9 m/s; each splash a ring flat on the sea, at least 1.6 m across its radius, and a post
-  of light 3.4 m tall over it, the ring DFO's foam ring (brightest at 0.7 of its radius, lit from 0.42 to 0.98 of
-  it, so a grazing look still reads it); each strike a 2.2 m mark where the ball meets the target, stood a half mark out
-  of its side toward the eye so its hull never hides half of it. DFO's three tones: brass laid, red
-  on target, grey while the side cannot fire (loading, braced, its guns silent). The ring is blended over the sea; the
-  posts, strikes and arcs are light added onto the frame, unlit and unfogged; all are drawn over the finished
-  picture after the water, hidden where the world's depth stands nearer.
+  unscattered flight, drawn through 18 points, to where the rules stop it on a ship or the sea (4 s of it where they
+  answer none); a ribbon 0.003 of the view's height across at any distance, its edges fading over their last 0.3,
+  dashed every 6 m of flight (the second half 0.35 as strong) and marching out at 9 m/s; where a ball falls on the sea
+  and strikes nothing a ring flat on it, at least 1.6 m across its radius, and a post of light 3.4 m tall over it,
+  fading as the square of its height, the ring DFO's foam ring (brightest at 0.7 of its radius, lit from 0.42 to 0.98
+  of it, so a grazing look still reads it); where one strikes a ship a 2.2 m mark at the point struck. The fire
+  barrels' lay is each barrel's fall from its mouth to where it lands, through 8 points, its height falling as the
+  square of the way out, and a 2 m ring where it lands. DFO's three tones: brass laid, red on target (never for a
+  barrel), grey while the battery cannot fire (loading, braced, its guns silent, its barrels gone). The ring is
+  blended over the sea; the posts, strikes and arcs are light added onto the frame, unlit and unfogged; all are drawn
+  over the finished picture after the water, hidden where the world's depth stands nearer.
 - **The wheel**: while aiming a notch steps the load, but only after 0.18 s of quiet since the last, so a trackpad's
   stream of small turns steps it once; out of the aim it zooms the fight's camera, a notch half again nearer or
   farther, from 11.4 m (DFO's nearest, or as near as clears the ship) to the fight camera's own 75 m.
 - **The screen**: a captain's plate stands under the compass, never over it; the sea's status line ("Fighting") stands
   in the top right corner while the fight's readout shows, off the sky the aim looks at.
 
-The World Editor's fight and its fleet room aim the same way (`easedAimOf`) but for the zoom, keeping their field of
-view, their look laid from the aim's last
-frame, and draw the lay with `AimView` after the water; a drag across while aiming turns nothing there, nor swings. Let
-go, the editor's camera eases back to its own place round the ship. The editor keeps its own camera: a drag past
-the guns' nearest or longest runs on unheld until it comes back, and its fight's orbit keeps no clearance off the
-ship (its zoom comes to 3 m).
+The World Editor's fight and its fleet room aim the same way (`easedAimOf`), and draw the lay with `AimView` after the
+water. Let go, the editor's camera eases back to its own place round the ship. The editor keeps its own camera: its
+fight's orbit keeps no clearance off the ship (its zoom comes to 3 m).
 
 ## An ambush
 
