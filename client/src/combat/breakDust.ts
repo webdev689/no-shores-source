@@ -34,7 +34,8 @@ const PUFF = sprite(9, 9, (across, up) => {
 });
 
 /** The kinds that throw a wall's cloud (game/dungeonBreakables.ts `BREAKABLE`): a wall, rubble and all that comes
- *  down; and of those, the one whose dust is wood's, a scaffold. */
+ *  down; and of those, the one whose dust is wood's, a scaffold, the last kind with dust: a Crossing's lever, wheel
+ *  and flood after it raise none. */
 const CLOUDED = new Set([0, 4, 5, 6, 7, 8]);
 const SCAFFOLD = 8;
 
@@ -46,7 +47,7 @@ export function layBreakDust(out: number[], eye: Point, shown: readonly Breaking
   const across: [number, number, number] = [0, 0, 0];
   const upright: [number, number, number] = [0, 0, 0];
   for (const { kind, solid, index, fallen } of shown) {
-    if (fallen === null || fallen >= 1) continue;
+    if (fallen === null || fallen >= 1 || kind > SCAFFOLD) continue;
     const draw = seeded(3_331 + index * 7);
     const wall = CLOUDED.has(kind);
     const [minX, minY, maxX, maxY, bottom, top] = solid;

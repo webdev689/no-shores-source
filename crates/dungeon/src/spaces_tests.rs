@@ -21,7 +21,7 @@ fn bottom(dungeon: &Dungeon, space: &Space) -> usize {
 
 #[test]
 fn the_block_before_the_last_is_a_space_as_deep_as_the_dungeon_and_in_five_the_one_after_the_way_ins_too() {
-    let mut kinds = [0; 3];
+    let mut kinds = [0; 4];
     for dungeon in DUNGEONS.iter() {
         let blocks: Vec<usize> = dungeon.spaces.iter().map(|space| space.block).collect();
         let count = dungeon.squares.len();
@@ -66,7 +66,7 @@ fn a_space_is_its_floor_room_under_open_air_to_its_roof_in_a_rim_of_rock_opened_
             assert_eq!((floor.width, floor.depth), (BLOCK_CELLS - 2, BLOCK_CELLS - 2));
             assert!(dungeon.in_space(space.floor));
             let (entry_storey, exit_storey) = match space.kind {
-                SpaceKind::Chasm => (0, 0),
+                SpaceKind::Chasm | SpaceKind::Crossing => (0, 0),
                 SpaceKind::Descent => (0, bottom),
                 SpaceKind::Shaft => (bottom, 0),
             };
@@ -139,7 +139,8 @@ fn a_spaces_ledges_stand_inside_it_from_porch_to_porch_or_floor_none_in_another_
     for dungeon in DUNGEONS.iter() {
         for space in &dungeon.spaces {
             let (west, north) = origin(dungeon, space);
-            let ledges = &space.ledges;
+            // A Crossing's ledges as it stands open, its sections or floats among them.
+            let ledges = &space.crossing_walk();
             assert!(ledges.len() >= 4, "{:?} of {} ledges", space.kind, ledges.len());
             let (top, floor) = (storey_floor(0), storey_floor(bottom(dungeon, space)));
             for ledge in ledges {
@@ -158,7 +159,7 @@ fn a_spaces_ledges_stand_inside_it_from_porch_to_porch_or_floor_none_in_another_
             // stand from the floor, within a drop or a climb of it.
             let [first, last] = [ledges[0], ledges[ledges.len() - 1]];
             match space.kind {
-                SpaceKind::Chasm => assert!(first[5] == top && last[5] == top),
+                SpaceKind::Chasm | SpaceKind::Crossing => assert!(first[5] == top && last[5] == top),
                 SpaceKind::Descent => assert!(first[5] == top && last[4] == floor && last[5] - floor <= 3.0 + 1e-9),
                 SpaceKind::Shaft => assert!(last[5] == top && first[4] == floor && first[5] - floor <= 3.0 + 1e-9),
             }
@@ -178,7 +179,7 @@ fn a_spaces_ledges_stand_inside_it_from_porch_to_porch_or_floor_none_in_another_
             }
             // Nothing that comes down near the floor stands before a doorway there.
             let floor_door = match space.kind {
-                SpaceKind::Chasm => None,
+                SpaceKind::Chasm | SpaceKind::Crossing => None,
                 SpaceKind::Descent => Some(space.exit),
                 SpaceKind::Shaft => Some(space.entry),
             };

@@ -3,7 +3,8 @@
 //! every storey over it open air, its rim rock but where its two doorways open, each onto a landing in the rim; and the
 //! way through it is ledges, solids a body leaps, drops and climbs between. A Chasm is crossed at the top on stepping
 //! stones over the whole drop; a Descent is worked down from a doorway at the top round the walls to the floor, its
-//! doorway out; a Shaft is climbed from a doorway on the floor round the walls to one at the top. A fall in one kills.
+//! doorway out; a Shaft is climbed from a doorway on the floor round the walls to one at the top; a Crossing is crossed
+//! at the top once the company opens it (`crossing.rs`). A fall in one kills.
 
 use crate::block::{AREA, BLOCK_CELLS, BlockLayout, BlockRoom, Opening, opening_cell};
 use crate::descent::{BlockPlan, StoreyPlan};
@@ -36,7 +37,7 @@ const STONE_STRAY_M: f64 = 0.8;
 /// A stepping stone's side once sized to its gaps, least and most (m).
 const STONE_SIZED_M: (f64, f64) = (1.8, 4.0);
 /// How far off line two doorways facing each other across a Chasm stand before its stones turn twice to meet them (m).
-const STONE_OFF_LINE_M: f64 = 8.0;
+pub(crate) const STONE_OFF_LINE_M: f64 = 8.0;
 const STONE_RISE_M: f64 = 0.4;
 /// How many draws a space's ledges take before keeping the last.
 const LEDGE_TRIES: usize = 8;
@@ -54,6 +55,7 @@ pub enum SpaceKind {
     Chasm,
     Descent,
     Shaft,
+    Crossing,
 }
 
 /// A space as planned before its block is laid: its block, its kind, and the storeys its doorway in and its doorway out
@@ -68,7 +70,7 @@ pub(crate) struct SpacePlan {
 
 /// A space as laid: its block, its kind, its landings (the rim cells its doorways open onto, the one a body comes in at
 /// and the one it leaves by), its floor room, its ledges in the order a body takes them from the entry, each a box
-/// (min x, min y, max x, max y, bottom, top), and its sights (`sights.rs`).
+/// (min x, min y, max x, max y, bottom, top), its sights (`sights.rs`), and a Crossing's way of opening.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Space {
     pub block: usize,
@@ -78,6 +80,7 @@ pub struct Space {
     pub floor: usize,
     pub ledges: Vec<[f64; 6]>,
     pub sights: crate::Sights,
+    pub crossing: Option<crate::Crossing>,
 }
 
 /// The spaces of a dungeon of `counts` storeys a block, none deeper than `most`: none on a linear way or in one too
@@ -106,16 +109,20 @@ pub(crate) fn plan_spaces(seed: u32, counts: &mut [usize], most: usize, linear: 
         } else {
             &[SpaceKind::Chasm, SpaceKind::Descent]
         };
-        let kind = kinds[Lane::named(&format!("space:{seed}:{block}")).below(kinds.len())];
+        // A Crossing is drawn after the others, as often as each, so a space that is none keeps its kind and every
+        // dungeon without one is laid as it was before them.
+        let mut lane = Lane::named(&format!("space:{seed}:{block}"));
+        let drawn = kinds[lane.below(kinds.len())];
+        let kind = if lane.chance(1.0 / (kinds.len() + 1) as f64) { SpaceKind::Crossing } else { drawn };
         let (entry, exit) = match kind {
-            SpaceKind::Chasm => (0, 0),
+            SpaceKind::Chasm | SpaceKind::Crossing => (0, 0),
             SpaceKind::Descent => (0, bottom),
             SpaceKind::Shaft => (bottom, 0),
         };
         match kind {
             SpaceKind::Descent => counts[block + 1] = deep,
             SpaceKind::Shaft => counts[block - 1] = deep,
-            SpaceKind::Chasm => {}
+            SpaceKind::Chasm | SpaceKind::Crossing => {}
         }
         plans.push(SpacePlan { block, kind, entry, exit });
     }
@@ -270,14 +277,14 @@ fn meets(run: &Run, from: f64, to: f64) -> bool {
 }
 
 /// A porch's square before a doorway's landing (block metres), its top the landing's floor.
-fn porch_box(opening: Opening, top: f64) -> [f64; 6] {
+pub(crate) fn porch_box(opening: Opening, top: f64) -> [f64; 6] {
     let at = porch_at(opening);
     let [west, north, east, south] = on_wall(at, at + CELL_M);
     [west, north, east, south, top - LEDGE_THICK_M, top]
 }
 
 /// The middle of a box on the plane.
-fn middle(ledge: &[f64; 6]) -> [f64; 2] {
+pub(crate) fn middle(ledge: &[f64; 6]) -> [f64; 2] {
     [(ledge[0] + ledge[2]) / 2.0, (ledge[1] + ledge[3]) / 2.0]
 }
 
@@ -366,6 +373,7 @@ impl Dungeon {
                 floor: floor_room,
                 ledges: Vec::new(),
                 sights: crate::Sights::default(),
+                crossing: None,
             };
         };
         let landing = |storey: usize, opening: Opening| {
@@ -374,26 +382,25 @@ impl Dungeon {
         };
         let (top, floor) = (storey_floor(0), storey_floor(bottom));
         let mut lane = Lane::named(&format!("ledges:{seed}:{}", planned.block));
+        let mut crossing = None;
         let ledges = match planned.kind {
             SpaceKind::Chasm => {
                 let (from, to) = (porch_box(entry, top), porch_box(exit, top));
-                // Round the corner in line with both porches: across from the one on a north or south wall, along
-                // from the other.
-                let ([from_x, from_y], [to_x, to_y]) = (middle(&from), middle(&to));
-                let across = matches!(entry.side, Side::North | Side::South);
-                let centre = BLOCK_M / 2.0;
-                let turns = if entry.side != exit.side.opposite() {
-                    vec![if across { [from_x, to_y] } else { [to_x, from_y] }]
-                } else if (if across { from_x - to_x } else { from_y - to_y }).abs() < STONE_OFF_LINE_M {
-                    Vec::new()
-                } else if across {
-                    vec![[from_x, centre], [to_x, centre]]
-                } else {
-                    vec![[centre, from_y], [centre, to_y]]
-                };
+                let turns = crate::crossing::crossing_turns(
+                    entry.side,
+                    exit.side,
+                    middle(&from),
+                    middle(&to),
+                    STONE_OFF_LINE_M,
+                );
                 let mut ledges = vec![from];
                 ledges.extend(stones(&mut lane, &from, &to, top, &turns));
                 ledges.push(to);
+                ledges
+            }
+            SpaceKind::Crossing => {
+                let (ledges, laid) = crate::crossing::lay_crossing(seed, planned.block, (entry, exit), top, floor);
+                crossing = Some(laid);
                 ledges
             }
             SpaceKind::Descent | SpaceKind::Shaft => {
@@ -450,6 +457,7 @@ impl Dungeon {
             floor: floor_room,
             ledges,
             sights: crate::Sights::default(),
+            crossing: crossing.map(|crossing| crossing.moved(west, north)),
         }
     }
 

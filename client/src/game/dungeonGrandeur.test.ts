@@ -34,8 +34,8 @@ const roomModule = (() => {
 })();
 
 const STYLES = ['crypt', 'halls', 'sanctum', 'cells', 'caverns', 'mines', 'chalk', 'barrow'] as const;
-/** Seed 1 lays Chasms, 2 Descents and 5 a Shaft, in every style. */
-const SEEDS = [1, 2, 5] as const;
+/** Seed 11 lays Chasms, 2 Descents, 6 a Chasm and a Shaft, and 5 a Crossing, in every style. */
+const SEEDS = [11, 2, 6, 5] as const;
 const FIRST_SIGHT_GLOW = GREAT_FIRE;
 const WINDOW_GLOW = FIRST_SIGHT_GLOW + 4;
 const LOOK: Look = { wall: [1, 0], trim: [1, 4], floor: [1, 2], ceiling: [1, 3], water: [-9, 1] };
@@ -323,7 +323,7 @@ test("a great space's faint light is brighter, in its cells' words and in the sh
 test("every style's colossus is its own figure, drawn as none of the others", (context) => {
   if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
   const colossi = STYLES.flatMap((style) =>
-    (layoutOf(5, style).spaces ?? []).flatMap((space) => (space.sights?.colossus ? [space.sights.colossus] : [])),
+    (layoutOf(6, style).spaces ?? []).flatMap((space) => (space.sights?.colossus ? [space.sights.colossus] : [])),
   );
   const figures = [...new Set(colossi.map((colossus) => colossus.figure))];
   assert.equal(figures.length, 7, figures.join(', '));

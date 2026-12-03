@@ -44,7 +44,8 @@ fn every_dungeon_is_three_to_five_blocks_side_by_side_and_one_walk_from_its_way_
             }
         }
         let fallen_to = |room: usize| {
-            dungeon.spaces.iter().any(|space| space.floor == room && space.kind == crate::SpaceKind::Chasm)
+            let from_top = |kind| matches!(kind, crate::SpaceKind::Chasm | crate::SpaceKind::Crossing);
+            dungeon.spaces.iter().any(|space| space.floor == room && from_top(space.kind))
         };
         for (cell, kind) in dungeon.cells.iter().enumerate() {
             let floored =

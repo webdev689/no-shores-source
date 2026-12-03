@@ -4,9 +4,9 @@
 
 use crate::descent_tests::DUNGEONS;
 use crate::{
-    BEAM_RADIUS_M, BLOCK_M, Building, CELL_M, Cell, DOORWAY_HALF_M, Dungeon, FALLS, FALLS_HALF_M, FIRE_OVER_M,
-    GREAT_FIRE, HEAD_UNDER_M, Kind, LAKE_OVER_M, LYING_M, PIER_APART_M, PIER_M, PartKind, SHORE_M, SPACE_ROOF_M,
-    SUNBEAM, Space, SpaceKind, Spectacle, Vista, WINDOW, storey_floor, storey_under,
+    BEAM_RADIUS_M, BLOCK_M, Building, CELL_M, Cell, CrossingKind, DOORWAY_HALF_M, Dungeon, FALLS, FALLS_HALF_M,
+    FIRE_OVER_M, GREAT_FIRE, HEAD_UNDER_M, Kind, LAKE_OVER_M, LYING_M, PIER_APART_M, PIER_M, PartKind, SHORE_M,
+    SPACE_ROOF_M, SUNBEAM, Space, SpaceKind, Spectacle, Vista, WINDOW, storey_floor, storey_under,
 };
 
 /// A space's interior (min x, min y, max x, max y), middle and floor.
@@ -85,9 +85,10 @@ fn eyes(dungeon: &Dungeon, space: &Space) -> Vec<[f64; 3]> {
         .collect()
 }
 
-/// What hides a sight from an eye: the ledges and the sights' solids.
+/// What hides a sight from an eye: the ledges, a Crossing's sections or floats as it stands open, and the sights'
+/// solids.
 fn blockers(space: &Space) -> Vec<[f64; 6]> {
-    space.ledges.iter().chain(&space.sights.solids).copied().collect()
+    space.crossing_walk().iter().chain(&space.sights.solids).copied().collect()
 }
 
 /// The floor's walk across a Descent or a Shaft, as a body takes it in the room's crossing: the cell inside its
@@ -181,7 +182,7 @@ fn every_sights_solid_stands_in_one_storey_on_the_floor_rooms_cells_clear_of_the
                     from_rect([solid[0], solid[1]], interior) == 0.0
                         && from_rect([solid[2], solid[3]], interior) == 0.0
                 );
-                for ledge in &space.ledges {
+                for ledge in &space.crossing_walk() {
                     let meets = apart(flat(ledge), flat(solid)) == 0.0
                         && ledge[4] < solid[5] - 1e-9
                         && solid[4] < ledge[5] - 1e-9;
@@ -327,12 +328,14 @@ fn each_space_shows_its_styles_spectacle_in_view_from_both_doorways_and_off_ever
         for space in &dungeon.spaces {
             let (interior, _, floor) = measures(dungeon, space);
             let (eyes, blockers) = (eyes(dungeon, space), blockers(space));
+            // A Crossing's sections and floats as it stands open, among its ledges.
+            let walk = space.crossing_walk();
             let landings = [space.entry, space.exit].map(|cell| dungeon.centre(cell));
             match (&space.sights.spectacle, style(dungeon, space)) {
                 (&Spectacle::Beam { at, radius, top, foot }, "crypt" | "halls" | "sanctum" | "chalk" | "barrow") => {
                     shown[0] += 1;
                     assert!((radius, top, foot) == (BEAM_RADIUS_M, SPACE_ROOF_M, floor));
-                    assert!(space.ledges.iter().all(|ledge| from_rect(at, flat(ledge)) >= radius + 1.0 - 1e-9));
+                    assert!(walk.iter().all(|ledge| from_rect(at, flat(ledge)) >= radius + 1.0 - 1e-9));
                     assert!(space.sights.solids.iter().all(|solid| from_rect(at, flat(solid)) >= radius + 0.4 - 1e-9));
                     let heights = [0.05, 0.25, 0.5, 0.75, 0.95].map(|share| foot + (top - foot) * share);
                     for eye in &eyes {
@@ -347,7 +350,7 @@ fn each_space_shows_its_styles_spectacle_in_view_from_both_doorways_and_off_ever
                     let [in_x, in_y] = wall.opposite().unit();
                     let out = [from[0] + in_x * 3.6, from[1] + in_y * 3.6, to[0], to[1]];
                     let reach = [out[0].min(out[2]), out[1].min(out[3]), out[0].max(out[2]), out[1].max(out[3])];
-                    for ledge in &space.ledges {
+                    for ledge in &walk {
                         assert!(apart(flat(ledge), reach) > 0.0, "its sheet, reaching out, never meets a ledge");
                     }
                     for landing in landings {
@@ -376,7 +379,7 @@ fn each_space_shows_its_styles_spectacle_in_view_from_both_doorways_and_off_ever
                         assert!(face == 0.0 && at[2] > floor && at[2] < SPACE_ROOF_M, "inside, on its wall");
                         let [out_x, out_y] = wall.unit();
                         assert!(from_rect([x + out_x * 0.81, y + out_y * 0.81], interior) > 0.0, "0.8 m off its wall");
-                        for ledge in space.ledges.iter().filter(|ledge| ledge[5] > z - 4.0 && ledge[5] < z + 3.0) {
+                        for ledge in walk.iter().filter(|ledge| ledge[5] > z - 4.0 && ledge[5] < z + 3.0) {
                             assert!(from_rect([x, y], flat(ledge)) >= 2.4 - 1e-9, "off the ledges near its height");
                         }
                         for landing in landings {
@@ -428,9 +431,12 @@ fn a_chasms_floor_holds_a_lake_or_a_buried_city_by_its_style_and_a_space_floor_o
             for glow in &space.sights.glows {
                 assert!(from_rect([glow[0], glow[1]], interior) == 0.0 && glow[2] > floor && glow[2] < SPACE_ROOF_M);
             }
-            match (&space.sights.vista, space.kind, style(dungeon, space)) {
-                (Vista::None, SpaceKind::Descent | SpaceKind::Shaft, _) => {}
-                (&Vista::Lake { level }, SpaceKind::Chasm, "caverns" | "mines" | "barrow") => {
+            // A flood's water is its lake whatever its style; a drawbridge's floor is a Chasm's.
+            let flood = space.crossing.as_ref().is_some_and(|crossing| crossing.kind == CrossingKind::Flood);
+            match (&space.sights.vista, space.kind, style(dungeon, space), flood) {
+                (Vista::None, SpaceKind::Descent | SpaceKind::Shaft, _, _) => {}
+                (&Vista::Lake { level }, SpaceKind::Chasm | SpaceKind::Crossing, "caverns" | "mines" | "barrow", _)
+                | (&Vista::Lake { level }, SpaceKind::Crossing, _, true) => {
                     lakes += 1;
                     assert_eq!(level, floor + LAKE_OVER_M);
                     let shore: Vec<_> =
@@ -446,7 +452,12 @@ fn a_chasms_floor_holds_a_lake_or_a_buried_city_by_its_style_and_a_space_floor_o
                         assert!(from_rect([glow[0], glow[1]], inset) > 0.0, "on the shore");
                     }
                 }
-                (Vista::City { buildings }, SpaceKind::Chasm, "crypt" | "halls" | "sanctum" | "cells" | "chalk") => {
+                (
+                    Vista::City { buildings },
+                    SpaceKind::Chasm | SpaceKind::Crossing,
+                    "crypt" | "halls" | "sanctum" | "cells" | "chalk",
+                    false,
+                ) => {
                     cities += 1;
                     assert!(buildings.iter().any(|building| building.0 == Building::Tower));
                     assert!(buildings.iter().any(|building| building.0 == Building::Dome));
@@ -473,7 +484,7 @@ fn a_chasms_floor_holds_a_lake_or_a_buried_city_by_its_style_and_a_space_floor_o
                         assert!(at_house, "at a house's face");
                     }
                 }
-                (vista, kind, key) => panic!("a {key} {kind:?}'s floor holds {vista:?}"),
+                (vista, kind, key, _) => panic!("a {key} {kind:?}'s floor holds {vista:?}"),
             }
             let sunbeams = space.sights.glows.iter().filter(|glow| glow[3] == f64::from(SUNBEAM)).count();
             assert_eq!(sunbeams, if matches!(space.sights.spectacle, Spectacle::Beam { .. }) { 3 } else { 0 });

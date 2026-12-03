@@ -20,7 +20,7 @@ them.
 |---|---|---|
 | Where they stand | The block before the last, and in a dungeon of five blocks the one after the way in's too, so none stands beside another; none on a mission's linear way or in a dungeon under three storeys deep | In the middle of the run, between its beginning and its end |
 | How big | A whole block, 51.2 m each way, as deep as the dungeon (three to five storeys), open air to 7.2 m over its top storey's floor | The owner's "much larger areas": a great room stands 38.4 m across at the most, under a ceiling below 6 m |
-| Their kinds | A Chasm, crossed on stepping stones over the whole drop (Destiny); a Descent, worked down ledges round the walls from a doorway at the top to one on the floor (Elden Ring); a Shaft, climbed up them from the floor to the top (Tomb Raider), never in the block after the way in's, too shallow to climb from. Drawn for each space | Three of the owner's four pictures, each laid as one block's open space |
+| Their kinds | A Chasm, crossed on stepping stones over the whole drop (Destiny); a Descent, worked down ledges round the walls from a doorway at the top to one on the floor (Elden Ring); a Shaft, climbed up them from the floor to the top (Tomb Raider), never in the block after the way in's, too shallow to climb from; a Crossing, crossed at the top once the company opens it (Zelda). Drawn for each space, each about as often | The owner's four pictures, each laid as one block's open space |
 | The ledges | Each step a running leap of 1.6 to 2.2 m, rising 0.3 m at most, or a drop of 2 to 3 m; a Chasm's stones 1.8 to 4 m across with gaps of 1.6 m; the lowest ledge 1 to 3 m over the floor | Every gap a run makes and a walk does not, every rise a jump mantles |
 | A fall | Over a space's block, inside its rim, a fall of 6 m or more kills, judged by the room (`fall_zones`) | The owner's "Dies like they do when they fall in overlook" |
 | Coming back | A checkpoint at each of a space's two landings, won once a living player stands there; checkpoints ranked by how far along the main way their ground lies, so none won before a space outranks its far landing | A missed leap costs the space, not the run |
@@ -28,6 +28,22 @@ them.
 | What a space keeps out | No chest, band, seal, landmark, vault, prop or pot; a Chasm's floor is walked to by no way | Its floor is where a fall ends |
 | A dungeon's size | Three to five blocks, a patrol's and a sea island's alike, so each holds a space between its way in's block and its last | Every dungeon gains one, as the owner chose |
 | Proven | A body run by the movement crate crosses every space of 500 dungeons and the 18 Elite Dungeons, landing to landing, ledge by ledge, by a running or a walking jump; a body falling past a ledge's open face, pressing into it, catches its lip and hangs (over 1,500 ledges); one falling into a space dies of the fall | As every Ascent is proven climbed; the hang is the Tomb Raider climb's |
+
+## The puzzle crossing
+
+| Choice | Chosen | Why |
+|---|---|---|
+| Which spaces | A space's kind drawn as before, then on the same lane made a Crossing as often as each other kind | A dungeon with no Crossing is laid as it was before them |
+| How it opens | Drawn on the Crossing's own lane, half a drawbridge and half a flood | Two of the ways the owner named, "water raised or lowered, bridges dropped, blocks moved": a bridge dropped and water raised; no block is moved and no water lowered |
+| A drawbridge | Three or four sections, each 6.8 m long and a cell wide, past any leap or hang and short of the 7.2 m roof stood upright; on legs along the axes, each turn a square platform, a pier's square between two sections, a causeway between two turns, the porches' platforms taking what is over | A section spans what no body leaps, and swings up and down clear of the roof |
+| Its levers | Each on the platform its section hinges on, 0.8 m back from the hinge and 1 m to one side (the outer side at a turn), 1.4 m high | The company lowers a section, crosses it and lowers the next; a lever stands beside the way, never a solid in it |
+| A flood | Floats a cell square laid as a Chasm's stones, 0.8 to 2.6 m apart, on a lake 0.3 m over the floor; a wheel 1.8 m broad and 2 m high on the way in's porch, beside the way by the wall | Every leap between floats within a Chasm's; the wheel is the first thing met |
+| Working one | Any player's hit that breaks a wall throws a lever or turns a wheel, a shot stopping at either; no foe's; the piece stays standing | As the walls break, so nothing new is learned to open it |
+| Its timing | A section's solid laid the moment its lever is thrown, drawn swinging down over 1.5 s; a flood's water risen 12 s after its wheel is turned, its floats solid only then | The room's word is the ground at once; no body rides a float up |
+| Standing again | With the chests, never while a living body stands over the space inside its rim; an Abyss wipe keeps it | As the breakables, so no way is taken from under anyone |
+| Its sights | A drawbridge's platforms on piers and a Chasm's vista on its floor; a flood's floor the lake in every style; each its style's spectacle, clear of its sections and floats | What a Chasm shows, and the flood's water is its lake |
+| Its sounds | A lever as iron dropping, a wheel as a wood creak, a flood risen as cave water; no dust and no shake | Sounds the game already plays |
+| Proven | A body run by the movement crate crosses every Crossing opened, landing to landing, and none shut; each lever is reached from the way in's landing over the sections before it lowered | As every space is proven crossed |
 
 ## The seal arenas
 

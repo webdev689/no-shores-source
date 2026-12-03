@@ -489,11 +489,17 @@ export function landsAfter(collapse: CollapseLaid): number {
   return DROP_S;
 }
 
+/** A breakable's collapse, if it is one: a Crossing's piece names its space by its number, not a collapse. */
+const collapseOf = (layout: DungeonLayout, each: Coming) =>
+  each.kind > RUBBLE && each.kind <= FALLS.scaffold && each.prop !== undefined
+    ? layout.collapses?.[each.prop]
+    : undefined;
+
 /** Each breakable as its dust rises (combat/breakDust.ts): a collapse's over the floor it crushes, from when it lands,
  *  the rest as they are; one standing or down already raises none. */
 export function dustOf<Shown extends Coming>(layout: DungeonLayout, shown: readonly Shown[]): readonly Coming[] {
   return shown.map((each) => {
-    const collapse = each.kind > RUBBLE && each.prop !== undefined ? layout.collapses?.[each.prop] : undefined;
+    const collapse = collapseOf(layout, each);
     if (!collapse || each.fallen === null) return each;
     const lands = landsAfter(collapse) / CRUMBLE_S;
     const [minX, minY, maxX, maxY, floor] = collapse.crushed;
@@ -507,7 +513,7 @@ export function dustOf<Shown extends Coming>(layout: DungeonLayout, shown: reado
 export function tremorAt(layout: DungeonLayout, shown: readonly Coming[], feet: Point): number {
   let most = 0;
   for (const each of shown) {
-    const collapse = each.kind > RUBBLE && each.prop !== undefined ? layout.collapses?.[each.prop] : undefined;
+    const collapse = collapseOf(layout, each);
     if (!collapse || each.fallen === null || each.fallen >= 1) continue;
     const since = each.fallen * CRUMBLE_S - landsAfter(collapse);
     const [minX, minY, maxX, maxY, floor, ceiling] = collapse.crushed;

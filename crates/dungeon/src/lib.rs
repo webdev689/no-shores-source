@@ -12,6 +12,7 @@ mod banks;
 mod block;
 mod collapses;
 mod colossus;
+mod crossing;
 mod descent;
 mod dungeon;
 mod fixtures;
@@ -44,6 +45,10 @@ pub use collapses::{
     Collapse, Falls, PILLAR_CRUSH_HALF_M, RING_HALF_M, RING_OVER_M, RING_TALL_M, SLAB_DEEP_M, SLAB_HIGH_M,
 };
 pub use colossus::{Colossus, Figure, HEAD_UNDER_M, LYING_M, Measures, PLINTH_M, Part, PartKind};
+pub use crossing::{
+    CROSSING_FLOAT_OVER_M, CROSSING_LEVER_HIGH_M, CROSSING_SECTION_M, CROSSING_SECTIONS, CROSSING_WHEEL_HIGH_M,
+    Crossing, CrossingKind,
+};
 pub use dungeon::{
     BLOCKS, DOORWAY_HALF_M, Dungeon, ELITE_BLOCKS, EXIT_HEIGHT_M, EXIT_WIDTH_M, FLOOR_M, Frame, JAMB_DEPTH_M, LINTEL_M,
     PILLAR_HALF_M, Room, WallDoor,
@@ -186,6 +191,8 @@ mod arenas_tests;
 mod block_tests;
 #[cfg(test)]
 mod collapses_tests;
+#[cfg(test)]
+mod crossing_tests;
 #[cfg(test)]
 mod descent_tests;
 #[cfg(test)]

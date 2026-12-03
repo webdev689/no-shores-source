@@ -12,13 +12,14 @@ import { layModel } from './entrances.ts';
 import { CLAY, standingBarrel, standingPot } from './dungeonVessels.ts';
 import { comingMesh, CRUMBLE_S, FALLS, RUBBLE, stone } from './dungeonCollapses.ts';
 import { rubbleMesh } from './dungeonRubble.ts';
+import { CROSSING, CROSSING_RISE_S, crossingMesh, worksCrossing } from './dungeonCrossings.ts';
 
 export { CRUMBLE_S };
 
 /** What a breakable is, as the room numbers it. */
-export const BREAKABLE = { wall: 0, wood: 1, clay: 2, barrel: 3, rubble: RUBBLE, ...FALLS } as const;
+export const BREAKABLE = { wall: 0, wood: 1, clay: 2, barrel: 3, rubble: RUBBLE, ...FALLS, ...CROSSING } as const;
 /** Each break's sound by what broke, an existing recording each (content/audio/sounds.json): what comes down and
- *  rubble as a wall does. */
+ *  rubble as a wall does; a lever thrown clanks, a wheel turned creaks and a flood risen laps. */
 export const BREAK_CUES: Readonly<Record<number, string>> = {
   [BREAKABLE.wall]: 'amb.rock.fall',
   [BREAKABLE.wood]: 'sea.ship.break',
@@ -29,6 +30,9 @@ export const BREAK_CUES: Readonly<Record<number, string>> = {
   [BREAKABLE.chandelier]: 'amb.rock.fall',
   [BREAKABLE.masonry]: 'amb.rock.fall',
   [BREAKABLE.scaffold]: 'amb.rock.fall',
+  [BREAKABLE.lever]: 'amb.breach.chain',
+  [BREAKABLE.wheel]: 'amb.breach.creak',
+  [BREAKABLE.flood]: 'amb.breach.pool',
 };
 
 /** A wall's stones as it falls: so many across and so many up. */
@@ -62,8 +66,8 @@ type Picture = readonly [number, number];
 /** A breakable as the layout gives it: what it is and its box. */
 export type BreakableLaid = readonly [number, Box] | readonly [number, Box, number];
 
-/** How a breakable is drawn now: standing, falling (0 to 1 of its crumble), or broken; a prop with its number among
- *  the layout's props. */
+/** How a breakable is drawn now: standing, falling (0 to 1 of its crumble, a wheel of its water's rise), or broken; a
+ *  prop with its number among the layout's props. */
 export interface BreakableShown {
   readonly kind: number;
   readonly solid: Box;
@@ -122,7 +126,8 @@ export class BreaksSeen {
       const which = prop === undefined ? { kind, solid, index } : { kind, solid, index, prop };
       if (!now[index]) return { ...which, fallen: null };
       const since = this.fell.get(index);
-      return { ...which, fallen: since === undefined ? 1 : Math.min(1, (clock - since) / CRUMBLE_S) };
+      const takes = kind === BREAKABLE.wheel ? CROSSING_RISE_S : CRUMBLE_S;
+      return { ...which, fallen: since === undefined ? 1 : Math.min(1, (clock - since) / takes) };
     });
     return { shown, broke };
   }
@@ -352,7 +357,8 @@ function splinters(
 
 /** Every breakable as drawn now, as one mesh: a standing wall cracked, a broken one falling or lying as rubble; a prop
  *  standing as `models` (by its number among the layout's props) lays it, or smashed; rubble and what comes down as
- *  they stand, fall or lie (`comingMesh`), a scaffold in `wood`. */
+ *  they stand, fall or lie (`comingMesh`), a scaffold in `wood`; a Crossing's pieces as they stand or are worked
+ *  (`crossingMesh`), a drawbridge's sections in `wood`. */
 export function breakablesMesh(
   layout: DungeonLayout,
   shown: readonly BreakableShown[],
@@ -364,6 +370,10 @@ export function breakablesMesh(
     const { kind, solid, index, fallen, prop } = each;
     if (kind === RUBBLE) {
       rubbleMesh(mesh, layout, each);
+      continue;
+    }
+    if (worksCrossing(kind)) {
+      crossingMesh(mesh, layout, each, shown, wood);
       continue;
     }
     if (kind > RUBBLE) {

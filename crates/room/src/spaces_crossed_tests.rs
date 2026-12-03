@@ -1,8 +1,9 @@
 //! That a body crosses every great space as a player would, by the room's own movement rules: from its way in's
 //! landing onto its first ledge, ledge to ledge (a running jump at the edge over a gap, a walk off the edge down onto a
 //! lower one, a press into the face of a higher one), and from its last onto its way out's landing; that a body falling
-//! past a ledge catches its lip and hangs; that a long fall in one kills; that a Chasm's piers wall a falling body; and
-//! that a fallen colossus bears one dropped on it.
+//! past a ledge catches its lip and hangs; that a long fall in one kills; that a Chasm's piers wall a falling body;
+//! that a fallen colossus bears one dropped on it; and that a Crossing is crossed only once open, each lever and wheel
+//! reached on the way.
 
 use crate::{Floor, Room};
 use dungeon::{BLOCK_M, CELL_M, Dungeon, Space, SpaceKind, storey_floor};
@@ -101,11 +102,19 @@ fn floor_middle(laid: &Dungeon, space: &Space) -> Block {
     tried.map(spot).find(clear).expect("a clear floor near its middle")
 }
 
-/// The footings a body takes across a space in turn: its way in's landing, its ledges, and its way out's landing;
+/// The blocks a body climbs in a dungeon with every Crossing open: its ledges, and each one's sections or floats.
+fn opened_blocks(laid: &Dungeon) -> Vec<Block> {
+    let crossings = laid.spaces.iter().filter_map(|space| space.crossing.as_ref());
+    let opens = crossings.flat_map(|crossing| crossing.opens.iter().map(block));
+    crate::climbed_blocks(laid).into_iter().chain(opens).collect()
+}
+
+/// The footings a body takes across a space in turn: its way in's landing, its ledges (a Crossing's open, its
+/// sections or floats among them), and its way out's landing;
 /// where the way in or out is on the floor, the floor's cell inside it, its middle, out from the walls the ledges
 /// stand along, and the floor before the lowest ledge.
 fn footings(laid: &Dungeon, space: &Space) -> Vec<Block> {
-    let ledges: Vec<Block> = space.ledges.iter().map(block).collect();
+    let ledges: Vec<Block> = space.crossing_walk().iter().map(block).collect();
     let mut taken = vec![landing(laid, space.entry)];
     let middle = floor_middle(laid, space);
     if space.kind == SpaceKind::Shaft {
@@ -189,11 +198,12 @@ fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool
 
 #[test]
 fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
-    let (mut spaces, mut steps) = (0, 0);
+    let (mut spaces, mut steps, mut crossings) = (0, 0, 0);
     for (place, laid) in dungeons() {
-        let (blocks, floor) = (crate::climbed_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
+        let (blocks, floor) = (opened_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
         for space in &laid.spaces {
             spaces += 1;
+            crossings += usize::from(space.kind == SpaceKind::Crossing);
             let taken = footings(&laid, space);
             for (nth, pair) in taken.windows(2).enumerate() {
                 steps += 1;
@@ -206,7 +216,44 @@ fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
             }
         }
     }
-    assert!(spaces > 600 && steps > 6000, "{spaces} spaces, {steps} steps");
+    assert!(spaces > 600 && steps > 6000 && crossings > 100, "{spaces} spaces, {steps} steps, {crossings} crossings");
+}
+
+#[test]
+fn a_shut_crossing_is_crossed_by_no_leap_and_each_lever_and_wheel_is_reached_as_the_sections_before_it_lie_lowered() {
+    let (mut shut, mut reached) = (0, 0);
+    for (place, laid) in dungeons() {
+        let (closed, floor) = (crate::climbed_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
+        for space in &laid.spaces {
+            let Some(crossing) = &space.crossing else { continue };
+            // Each gap a section spans, or a flood's whole way, from porch to porch.
+            let spans = if crossing.platforms.is_empty() { vec![0] } else { crossing.platforms.clone() };
+            for nth in spans {
+                shut += 1;
+                let (from, to) = (block(&space.ledges[nth]), block(&space.ledges[nth + 1]));
+                let leapt = [true, false].into_iter().any(|runs| crossed(&closed, &floor, &from, &to, runs));
+                assert!(!leapt, "{place}: no leap over a shut {:?}", crossing.kind);
+            }
+            // The n-th lever stands on the n-th section's platform, crossed to over the sections before it lowered.
+            let (walk, platforms) = (space.crossing_walk(), &crossing.platforms);
+            for (nth, lever) in crossing.levers.iter().enumerate() {
+                let mut blocks = closed.clone();
+                blocks.extend(crossing.opens[..nth].iter().map(block));
+                let mut taken = vec![landing(&laid, space.entry)];
+                taken.extend(walk[..=platforms.get(nth).map_or(0, |platform| platform + nth)].iter().map(block));
+                let ([x, y], half) = ([(lever[0] + lever[2]) / 2.0, (lever[1] + lever[3]) / 2.0], 0.3);
+                let (top, bottom) = (lever[4], lever[4] - 1.0);
+                taken.push(Block { min_x: x - half, min_y: y - half, max_x: x + half, max_y: y + half, top, bottom });
+                for pair in taken.windows(2) {
+                    let walked =
+                        [true, false].into_iter().any(|runs| crossed(&blocks, &floor, &pair[0], &pair[1], runs));
+                    assert!(walked, "{place}: {:?}'s lever {nth} reached", crossing.kind);
+                }
+                reached += 1;
+            }
+        }
+    }
+    assert!(shut > 300 && reached > 300, "{shut} shut, {reached} levers and wheels reached");
 }
 
 #[test]

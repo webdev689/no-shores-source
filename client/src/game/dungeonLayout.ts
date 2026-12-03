@@ -2,6 +2,7 @@
 // on in it.
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import type { LaidBox } from '../rules/brokenCourse.ts';
+import type { CrossingLaid } from './dungeonCrossings.ts';
 import type { Block } from '../rules/movementRules.ts';
 
 type Triple = readonly [number, number, number];
@@ -110,8 +111,9 @@ export interface DungeonLayout {
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
   /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
-   *  barrel, 4 rubble, 5 to 8 a collapse's), its box, and a prop's number among `props` or a collapse's among
-   *  `collapses`, in the order the snapshot's bits name them; none in a passage zone. */
+   *  barrel, 4 rubble, 5 to 8 a collapse's, 9 a Crossing's lever, 10 its wheel and 11 its flood risen), its box, and a
+   *  prop's number among `props`, a collapse's among `collapses` or a Crossing's space's among `spaces`, in the order
+   *  the snapshot's bits name them; none in a passage zone. */
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
   /** What comes down when struck (crates/dungeon/src/collapses.rs); none from a module older than collapses. */
   readonly collapses?: readonly CollapseLaid[];
@@ -153,9 +155,9 @@ export interface MissionLaid {
 export type Box = readonly [number, number, number, number, number, number];
 
 /** A great space: a whole block as deep as the dungeon, its floor room on its bottom storey and open air over it. Its
- *  kind is 0 a Chasm, 1 a Descent or 2 a Shaft; its block is its number in the way's order; its entry and exit are the
- *  landings its doorways open onto (cells of the whole layout); and its ledges are boxes, in the order a body takes
- *  them from the entry. */
+ *  kind is 0 a Chasm, 1 a Descent, 2 a Shaft or 3 a Crossing; its block is its number in the way's order; its entry
+ *  and exit are the landings its doorways open onto (cells of the whole layout); and its ledges are boxes, in the
+ *  order a body takes them from the entry. */
 export interface SpaceLayout {
   readonly kind: number;
   readonly block: number;
@@ -166,6 +168,8 @@ export interface SpaceLayout {
   /** What stands and shows in it, in the whole layout's metres (crates/dungeon/src/sights.rs); none from a module
    *  older than them. Its solids are among the layout's boxes, after the fixtures' and before the landmarks'. */
   readonly sights?: SpaceSights;
+  /** How a Crossing opens; none in any other kind, nor from a module older than them. */
+  readonly crossing?: CrossingLaid | null;
 }
 
 /** A collapse: its kind as a breakable (5 a pillar, 6 a chandelier, 7 a leaning wall of masonry, 8 a scaffold), its

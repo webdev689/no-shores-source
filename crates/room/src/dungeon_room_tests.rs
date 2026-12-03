@@ -677,15 +677,32 @@ fn foes_find_a_way_to_the_floor_beside_a_dungeons_rocks_pillars_and_jambs() {
 
 #[test]
 fn brine_catacombs_flight_foot_is_one_floor_on_the_navmesh() {
-    // At the foot of the flight up from the third storey (x 4.8, y 8 to 24), the floor either side of a diagonal edge,
-    // 0.2 m apart on one flat floor, is one floor, and rooms 14 to 17 past it are reached: there the watershed would
-    // grow one region up the flight and back over the storey's own corridor, whose outline then crosses itself.
+    // At the foot of each flight, its landing is one floor, points 0.2 m apart on it joined, and a walk reaches it
+    // (from the way in or past a great space): there the watershed would grow one region up a flight and back over
+    // the storey's own corridor, whose outline then crosses itself, parting one flat floor along a diagonal edge.
     let room = crate::encounters::encounters_tests::elite_room("brine-catacombs");
-    let (west, east) = ([4.3, 8.4, -16.0], [4.5, 8.4, -16.0]);
-    assert!(room.nav.find_path(west, east).is_some(), "the foot's two sides joined");
-    let (x, y) = room.spawn_points[0];
-    let way_in = [x, y, room.floor.height_at(x, y)];
-    assert!(room.nav.find_path(way_in, [24.0, 11.2, 0.0]).is_some(), "the way in joined to room 14");
+    let (seed, style) = crate::elite_laid("brine-catacombs").expect("an Elite Dungeon");
+    let dungeon = Dungeon::forge_elite(seed, style);
+    let on_mesh = |at: [f64; 3]| {
+        let near = room.nav.nearest_point(at);
+        near.is_some_and(|near| libm::hypot(near[0] - at[0], near[1] - at[1]) < 0.05 && (near[2] - at[2]).abs() < 0.6)
+    };
+    let mut joined = 0;
+    for stair in &dungeon.stairs {
+        let ([east, south], floor) = (dungeon.centre(stair.bottom), dungeon::storey_floor(stair.upper + 1));
+        assert!(walked_to(&room, &dungeon, [east, south, floor]), "a walk joined to a flight's foot");
+        for row in -3..=3 {
+            for column in -3..=2 {
+                let west = [east + f64::from(column) * 0.4, south + f64::from(row) * 0.4, floor];
+                let beside = [west[0] + 0.2, west[1], floor];
+                if on_mesh(west) && on_mesh(beside) {
+                    assert!(room.nav.find_path(west, beside).is_some(), "the foot's two sides joined");
+                    joined += 1;
+                }
+            }
+        }
+    }
+    assert!(joined > 100, "{joined} pairs joined");
 }
 
 #[test]

@@ -90,7 +90,7 @@ fn keys(value: &Value) -> Vec<&str> {
 
 #[test]
 fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
-    let (mut deeper, mut placing, mut collapsed, mut sighted) = (0, 0, 0, 0);
+    let (mut deeper, mut placing, mut collapsed, mut sighted, mut crossed) = (0, 0, 0, 0, 0);
     // 180 dungeons, every patrol's every one.
     for nth in 0..180 / dungeon::PER_PATROL {
         for number in 0..dungeon::PER_PATROL {
@@ -177,10 +177,26 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                 assert_eq!(*read, serde_json::json!([0, wall]), "a cracked wall and its box");
             }
             assert!(breakables.len() >= walls.len() && !walls.is_empty());
-            // The collapses last, each its kind, its struck box and its number, its own laid out with it.
+            // The Crossings' levers, wheels and floods last, each its kind, its box and its space's number.
+            let mut pieces = Vec::new();
+            for (number, space) in native.spaces.iter().enumerate() {
+                let Some(crossing) = &space.crossing else { continue };
+                if crossing.kind == dungeon::CrossingKind::Flood {
+                    let float = |axis: usize| crossing.opens.iter().map(move |float| float[axis]);
+                    let low = |axis: usize| float(axis).fold(f64::MAX, f64::min);
+                    let high = |axis: usize| float(axis).fold(f64::MIN, f64::max);
+                    pieces.push(serde_json::json!([10, crossing.levers[0], number]));
+                    pieces.push(serde_json::json!([11, [low(0), low(1), high(2), high(3), low(4), high(5)], number]));
+                } else {
+                    pieces.extend(crossing.levers.iter().map(|lever| serde_json::json!([9, lever, number])));
+                }
+                crossed += 1;
+            }
+            assert_eq!(breakables[breakables.len() - pieces.len()..], pieces[..], "a Crossing's pieces");
+            // Before them the collapses, each its kind, its struck box and its number, its own laid out with it.
             let collapses = laid["collapses"].as_array().unwrap();
             assert_eq!(collapses.len(), native.collapses.len());
-            let falls = &breakables[breakables.len() - collapses.len()..];
+            let falls = &breakables[breakables.len() - pieces.len() - collapses.len()..breakables.len() - pieces.len()];
             for (nth, ((read, fell), collapse)) in collapses.iter().zip(falls).zip(&native.collapses).enumerate() {
                 let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
                 assert_eq!(*fell, serde_json::json!([kind, collapse.struck, nth]), "its breakable");
@@ -213,6 +229,13 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                         "a space is its kind, its block, its landings, its floor, its ledges"
                     );
                 }
+                let crossing = space.crossing.as_ref().map(|crossing| {
+                    let hinges: Vec<u8> = crossing.hinges.iter().map(|&side| super::side_number(side)).collect();
+                    serde_json::json!({ "kind": crossing.kind as u8, "opens": crossing.opens,
+                        "platforms": crossing.platforms, "hinges": hinges, "levers": crossing.levers,
+                        "low": crossing.low })
+                });
+                assert_eq!(read["crossing"], serde_json::json!(crossing), "how a Crossing opens");
                 read_sights(&read["sights"], &space.sights);
                 sighted += 1;
             }
@@ -237,7 +260,7 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
     assert!(deeper > 30 && deeper < 150, "{deeper} of 180 break into the style below");
     assert!(placing > 170, "{placing} of 180 place a landmark");
     assert!(collapsed > 180, "{collapsed} collapses over 180");
-    assert!(sighted > 30, "{sighted} spaces read");
+    assert!(sighted > 30 && crossed > 5, "{sighted} spaces read, {crossed} Crossings");
 }
 
 /// That a space's sights read as the rules lay them: its piers, its colossus part by part, its great braziers, its
