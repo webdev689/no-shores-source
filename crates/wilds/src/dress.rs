@@ -55,23 +55,28 @@ const CHAMBER: &str = "wilds.cave.chamber";
 const TUNNEL_INTO_M: f64 = 2.0;
 const TUNNEL_EVERY_M: f64 = 5.0;
 const CHAMBER_DOOR_M: f64 = 13.5;
-/// How far in from a cave piece's sides its roof covers, metres: no fern or grass grows under it; and how far in
-/// from them a tree may stand, its trunk through the rock's flank and its crown over the rock, as on the banks.
+/// How far in from a cave piece's sides its roof covers, metres: no fern or grass grows under it; how far in from a
+/// tunnel's or a mouth's sides a tree may stand, its trunk through the rock's flank and its crown over the rock, as on
+/// the banks; and how far past a chamber's outer face a tree stands, so its crown keeps out of the dome.
 const ROOF_IN_M: f64 = 3.0;
 const ROCK_IN_M: f64 = 2.0;
+const CROWN_OFF_M: f64 = 4.0;
 
 /// Where a thing stands, and how far its footprint reaches.
 type Footprint = ([f64; 2], f64);
 
-/// A cave's pieces along the trail, each its module, its middle and the bearing its front faces: its mouths facing out
-/// at either end, its chambers, and the tunnel's stretches between, overlapping.
-fn cave_pieces(shape: &Shape) -> Vec<(u16, [f64; 2], f64)> {
+/// A cave's pieces along the trail, each its module, its middle, the bearing its front faces and how far from its
+/// middle a tree stands: its mouths facing out at either end, its chambers, and the tunnel's stretches between,
+/// overlapping.
+fn cave_pieces(shape: &Shape) -> Vec<(u16, [f64; 2], f64, f64)> {
     let book = catalog();
     let (Some(mouth), Some(tunnel), Some(chamber)) = (book.number(MOUTH), book.number(TUNNEL), book.number(CHAMBER))
     else {
         return Vec::new();
     };
     let (mouth_long, tunnel_long) = (book.module(mouth).size[1], book.module(tunnel).size[1]);
+    let flank = |module: u16| book.module(module).size[0] / 2.0 - ROCK_IN_M;
+    let dome = book.module(chamber).size[0] / 2.0 + CROWN_OFF_M;
     let length = shape.length();
     let at = |metres: f64| {
         let (point, way) = shape.along(metres / length);
@@ -81,14 +86,14 @@ fn cave_pieces(shape: &Shape) -> Vec<(u16, [f64; 2], f64)> {
     for cave in &shape.caves {
         let (from, to) = (cave.from * length, cave.to * length);
         let (inward, outward) = (at(from + mouth_long / 2.0), at(to - mouth_long / 2.0));
-        pieces.push((mouth, inward.0, inward.1 + core::f64::consts::PI));
-        pieces.push((mouth, outward.0, outward.1));
+        pieces.push((mouth, inward.0, inward.1 + core::f64::consts::PI, flank(mouth)));
+        pieces.push((mouth, outward.0, outward.1, flank(mouth)));
         let mut runs = Vec::new();
         let mut start = from + mouth_long - TUNNEL_INTO_M;
         for &share in &cave.chambers {
             let middle = share * length;
             let (point, facing) = at(middle);
-            pieces.push((chamber, point, facing));
+            pieces.push((chamber, point, facing, dome));
             runs.push((start, middle - CHAMBER_DOOR_M));
             start = middle + CHAMBER_DOOR_M;
         }
@@ -103,7 +108,7 @@ fn cave_pieces(shape: &Shape) -> Vec<(u16, [f64; 2], f64)> {
                     first + (last - first) * f64::from(step) / f64::from(count)
                 };
                 let (point, facing) = at(metres);
-                pieces.push((tunnel, point, facing));
+                pieces.push((tunnel, point, facing, flank(tunnel)));
             }
         }
     }
@@ -181,7 +186,7 @@ pub(crate) fn dress(
         });
         rocks.push((piece.at, reach));
     }
-    for (module, at, facing) in cave_pieces(shape) {
+    for (module, at, facing, trees_off) in cave_pieces(shape) {
         placements.push(Placement {
             module,
             at: [at[0], at[1], shape.floor(at) - 0.1],
@@ -189,9 +194,8 @@ pub(crate) fn dress(
             scale: 1.0,
             lift: 1.0,
         });
-        let half = catalog().module(module).size[0] / 2.0;
-        rocks.push((at, half - ROCK_IN_M));
-        roofed.push((at, half - ROOF_IN_M));
+        rocks.push((at, trees_off));
+        roofed.push((at, catalog().module(module).size[0] / 2.0 - ROOF_IN_M));
     }
     let under_roof = |at: [f64; 2]| roofed.iter().any(|&(middle, reach)| apart(middle, at) < reach);
 
