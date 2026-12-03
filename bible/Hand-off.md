@@ -21,7 +21,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - Draft #345 Reddit setup: AutoModerator's rules are written one at a time when Reddit refuses the page
 - Draft #348 The three Animas roam with their casters: Tempest hovers and aims, the Sunwell walks, the Shadow Lashes
   crack
-- #360 The passages: no death on arrival, the audit's fixes, and the way between zones and the panels overhauled
+- #360 The passages overhauled and no death on arrival; the dungeon map placed right, blank each run, walked only,
+  with a light
 
 ## Built
 
@@ -208,6 +209,13 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **#360 waits on a yes to push its merge of main**: it conflicts with main, so no CI run starts on it (CI was run
+  by hand on its head). Merging main brings main's changes to `freesound.yml`'s and `modules.yml`'s paths, so the
+  push guard refuses it without `ALLOW_PUBLISH=1`, which takes the owner's yes for that push (pushed with
+  `[skip actions]`, as #332's was). The merge is two conflicts: the hand-off's open pull requests take both sides,
+  and `PASSAGE_HASH` in `crates/room-wasm/src/passage_room_door_tests.rs` becomes the merged rooms' own (`f20f03f3`
+  against main at 0464b187; rerun its test against a newer main).
+
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -302,6 +310,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
   a phone, and the arrival's grace in a live room, unseen.
+- **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
+  device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
+  light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan
+  would let a picture check a screen at 125 %, a toolkit change to agree.
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's
   gauntlets are narrowed and cut by the view's edges (the sheet's torn sides now whole), and sideways the stick's
   waiting ring stands over the left gauntlet's arm; a lesson tracker cut short sideways has no bottom edge; a story
