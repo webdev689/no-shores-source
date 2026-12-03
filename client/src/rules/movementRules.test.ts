@@ -25,7 +25,7 @@ const COURSE: readonly Block[] = [
   { minX: -2, minY: 3, maxX: 2, maxY: 5, top: 0.4, bottom: 0 },
 ];
 
-/** Ticks, then forward, sideways, yaw, run, jump and crouch (on the first tick only) and mounted (its boost tapped on
+/** Ticks, then forward, sideways, yaw, run, jump and let go (on the first tick only) and mounted (its boost tapped on
  *  the first tick). */
 type Phase = readonly [number, number, number, number, boolean, boolean, boolean, boolean];
 
@@ -51,7 +51,7 @@ async function runScript(): Promise<Body[]> {
   rules.setCourse(COURSE);
   const bodies: Body[] = [];
   let body = rules.standing(0.3, 0.7);
-  for (const [ticks, forward, sideways, yaw, run, jump, crouch, mounted] of SCRIPT)
+  for (const [ticks, forward, sideways, yaw, run, jump, letGo, mounted] of SCRIPT)
     for (let tick = 0; tick < ticks; tick++) {
       const first = tick === 0;
       const controls: Controls = {
@@ -60,7 +60,7 @@ async function runScript(): Promise<Body[]> {
         yaw,
         run,
         jump: jump && first,
-        crouch: crouch && first,
+        letGo: letGo && first,
         mounted,
         boost: mounted && first,
       };
@@ -96,7 +96,7 @@ test('a body stands facing south, its eye at a standing height', async () => {
   const rules = await movement();
   const body = rules.standing(2, -3);
   assert.deepEqual([body.x, body.y, body.z, body.facing, body.mode], [2, -3, 0, Math.PI, 'ground']);
-  assert.equal(rules.eyeHeight(body), 1.7);
+  assert.equal(rules.eyeHeight(), 1.7);
   assert.equal(rules.tickSeconds, 1 / 60);
 });
 
@@ -144,7 +144,7 @@ test("a social space's section kills a body in the air 6 m below where it stood,
 
 test('a block crosses the door with its underside: a bridge over the head is walked under, a rail at the chest stops', async () => {
   const rules = await movement();
-  const north: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const north: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const walk = (course: readonly Block[]) => {
     rules.setCourse(course);
     let body = rules.standing(0, 0);
@@ -159,7 +159,7 @@ test('a block crosses the door with its underside: a bridge over the head is wal
 
 test("a patrol's barrel stops a body until the room's bits say it broke, and again once they say it stands", async () => {
   const rules = await movement();
-  const north: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const north: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const barrel = [-0.3, -2.6, 0.3, -2, 0.9, 0] as const;
   const wall = { minX: 10, minY: -4, maxX: 12, maxY: -1, top: 3, bottom: 0 };
   const walked = () => {

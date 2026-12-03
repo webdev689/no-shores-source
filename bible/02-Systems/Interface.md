@@ -735,7 +735,7 @@ below).
   The moment's names: on foot, On foot, Melee, Ranged, Aiming, Dusk Daggers, Ledge, Climbing, Riding, Fallen and Map
   (the land's held map); at sea, Oversea, Sea level, Manage, On deck, Sea fight, Guns laid, Chart (the helm's map) and
   Landing; on a boarded deck, the stance's, its keys less the leave held.
-  On foot: with the weapon put away, draw, run, jump, crouch and the leave held; a melee weapon drawn, the swing, the
+  On foot: with the weapon put away, draw, run, jump and the leave held; a melee weapon drawn, the swing, the
   guard or parry, the dodge, the drink and the Ranged loadout; a ranged one, the aim, the fire, the dodge, the drink
   and the Melee loadout; aiming, the fire and letting go; Dusk Daggers aimed, only letting go of the first Tenet;
   riding, getting down, the gallop, the boost and the leave held; hanging from a ledge, the climb and letting go, and on
@@ -819,9 +819,9 @@ below).
   as the owner chose it ([[Every Control Can Be Rebound, and the Pad Plays as Destiny's]]): on foot the left stick moves
   and its click runs until the stick comes to rest, the right stick turns and looks, RT swings and LT guards or parries
   (a ranged weapon drawn, RT fires and LT aims, in every fight on foot: ashore, on a boarded deck and in the story), A
-  jumps, B tapped dodges and held crouches, X uses, Y draws or sheathes, LB and RB cast the Tenets and both together the
-  Anima, the cross's left and right draw the loadouts, its down drinks and its up whistles for the horse on foot and
-  gets a rider down, the right stick's click
+  jumps, B tapped dodges and held lets go of a ledge or a wall, X uses, Y draws or sheathes, LB and RB cast the Tenets
+  and both together the Anima, the cross's left and right draw the loadouts, its down drinks and its up whistles for the
+  horse on foot and gets a rider down, the right stick's click
   changes the view, Start opens the menu at Character, View the sheet and View held leaves ("The leave held"); dead, A
   respawns. View and Start pressed together open the chat ([[Chat]]) on foot, dead, at the helm and in a sea fight,
   so each waits 0.12 s for the other before it acts alone, the menu's own Start and View too.
@@ -833,7 +833,7 @@ below).
   left stick steers and sets the sails, its click bursts, LT aims, RT fires, LT let go unfired holds fire, the cross's
   left and right change the shot, B braces as it goes down and while it is held, X boards, and the right stick turns
   the view; a tap presses and lets go in one frame. A button with a hold bound where the player is (on foot, B's
-  crouch) waits to be told a tap from a hold, and one of two bound together waits 0.12 s for the other, so one press
+  let go) waits to be told a tap from a hold, and one of two bound together waits 0.12 s for the other, so one press
   never does both. In a window (the menu, the sheet,
   the story's creation) the pad's buttons are the window's: the cross steps the focus, the left stick moves the pad's
   cursor, A presses (at the cursor while it is out), B steps back, Y and X press at the cursor, the right stick scrolls,

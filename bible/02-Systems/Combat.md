@@ -144,8 +144,7 @@ table says, and bare fists reach 1.0 m for everyone ([[A Player's Melee Weapon R
   48 ticks strikes half again as hard and twice as heavily. A dodge cancels a swing's wind-up or its follow-through
   (never the blow's own tick), a bow's draw, and a flinch from its eighth tick; a swing, a guard or another dodge may
   follow it 18 ticks after the press, as it lands. The movement rules carry the hop with no steering, so it slides along
-  a wall and falls off a ledge, and never catches a lip. From a crouch under a ceiling too low to stand, the hop stays
-  crouched, as a crouched jump does.
+  a wall and falls off a ledge, and never catches a lip.
 - **Blows that land.** A player struck flinches for a quarter of a second, losing a swing's wind-up; a foe stands
   through a blow until its Grace is felled. A blow on a player already flinching does not start the flinch again, and
   a blow in a swing's follow-through or a reload does not flinch at all (that would end it sooner).
@@ -297,7 +296,7 @@ gives every one through one door, `Room::give`, for the status's own time unless
 | Charge | Cuts what its fighter was doing, as a stagger of its own cause, and holds it still: no action, no step. It counts as staggered, so it takes a quarter more. Given while its fighter is staggered by another cause, down, overreached or reloading, it waits, still, for that to end, then holds for its whole time. None begins while one holds, or for 3 s after it has held | By rank: Minor 2 s, Major 1.5, Elite 1, Miniboss 0.6, Boss 0.4; a player's as a Minor's |
 | Haste | Its fighter moves 1.3 times as fast on the ground | 6 s |
 | Linked | Heals 8 health at each second of the room's clock, a player told of it as a spell's heal, and its fighter deals 1.3 times | 3 s |
-| Tempest | Holds its fighter aloft in its Anima: it glides at three quarters of its pace and its hands cast, so it neither jumps, crouches, dodges, swings, guards, shoots nor drinks, takes half of each foe's hit (a boss's mechanic, its roar into a phase among them, and harmful ground whole), and a guard, a parry, a draw or a weapon's swing in hand ends as it takes hold, the swing's blow never landing ([[Arts]]) | The Anima's time |
+| Tempest | Holds its fighter aloft in its Anima: it glides at three quarters of its pace and its hands cast, so it neither jumps, dodges, swings, guards, shoots nor drinks, takes half of each foe's hit (a boss's mechanic, its roar into a phase among them, and harmful ground whole), and a guard, a parry, a draw or a weapon's swing in hand ends as it takes hold, the swing's blow never landing ([[Arts]]) | The Anima's time |
 | Lashes | Holds the Shadow Lashes in its fighter's hands: each swing is a crack, the hands taking turns, its blow 9 ticks in and the next able 24 ticks in, at full pace, judged as the spell, which no guard stops; it neither guards nor shoots, and a guard, a parry or a draw in hand ends as it takes hold ([[Arts]]) | The Anima's time |
 | Veiled | Foes do not notice it, take it as a target or aim at it, and a foe fighting it lets it go; a wind-up already under way still lands. Its swing landing within 60 degrees of a fighter's back is a crit. Its own blow or shot ends it, and so does casting any spell but Vanish: the veil holds through the tick that blow lands or that spell is cast, and is gone the next | 4 s |
 
@@ -341,8 +340,8 @@ A foe never drinks.
 
 - **The drink.** A press begins it only at rest, standing on the ground and on foot, out of a loadout swap, with a
   charge held and health short of its most; it is kept 8 ticks as any press, so one made in a swing's or a dodge's
-  last 8 ticks begins as it ends. It lasts a second (60 ticks), in which the player walks, never running, jumping or
-  crouching (Haste still quickens the walk), facing the look, the weapon put away, and casts no Art ([[Arts]]); none
+  last 8 ticks begins as it ends. It lasts a second (60 ticks), in which the player walks, never running or jumping
+  (Haste still quickens the walk), facing the look, the weapon put away, and casts no Art ([[Arts]]); none
   begins aloft in a Tempest, whose hands cast. As it
   ends it spends its charge and gives back 40% of the player's most health, never past the most (half that under a
   run's Exposure, as every heal on a player, carried in the trim the page predicts by: [[Activities]]), and the room

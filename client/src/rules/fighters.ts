@@ -54,7 +54,6 @@ export interface FighterView {
   readonly z: number;
   readonly facing: number;
   readonly mode: Mode;
-  readonly crouched: boolean;
   readonly aim: number;
   readonly side: 'players' | 'foes';
   readonly arms: number;
@@ -85,7 +84,7 @@ export type Statuses = Readonly<Record<StatusName, number>> & { readonly chargeI
 /** The combat crate's layouts: a fighter's numbers after its body's, a glance's, and an action's numbers. */
 const COMBAT_AT = BODY_FLOATS;
 const ACTION_NUMBERS = 10;
-export const GLANCE_FLOATS = 16 + ACTION_NUMBERS;
+export const GLANCE_FLOATS = 15 + ACTION_NUMBERS;
 /** A whole fighter: its body, the fight's numbers, its action's, the shots its Ranged weapon has left (+ 1, 0 for none
  *  counted), its drinks (the healing charges in the low two bits, the drink's press kept and held above them) and the
  *  meter toward the next charge, its statuses (each one's ticks, a Charge's immunity, each one's giver), then its
@@ -203,20 +202,9 @@ export function glanceFrom(fighter: ArrayLike<number>): Float64Array {
   const valueAt = (index: number) => fighter[index] ?? 0;
   const combat = (index: number) => valueAt(COMBAT_AT + index);
   const glance = new Float64Array(GLANCE_FLOATS);
-  glance.set([
-    valueAt(0),
-    valueAt(1),
-    valueAt(2),
-    valueAt(6),
-    valueAt(7),
-    valueAt(8),
-    combat(9),
-    combat(0),
-    combat(1),
-    combat(2),
-  ]);
-  glance.set([combat(3), combat(4), combat(5), combat(6), combat(10), combat(20)], 10);
-  for (let index = 0; index < ACTION_NUMBERS; index += 1) glance[16 + index] = combat(21 + index);
+  glance.set([valueAt(0), valueAt(1), valueAt(2), valueAt(6), valueAt(7), combat(9), combat(0), combat(1), combat(2)]);
+  glance.set([combat(3), combat(4), combat(5), combat(6), combat(10), combat(20)], 9);
+  for (let index = 0; index < ACTION_NUMBERS; index += 1) glance[15 + index] = combat(21 + index);
   return glance;
 }
 
@@ -229,18 +217,17 @@ export function glanceView(glance: ArrayLike<number>): FighterView {
     z: valueAt(2),
     facing: valueAt(3),
     mode: MODES[valueAt(4)] ?? 'ground',
-    crouched: valueAt(5) !== 0,
-    aim: valueAt(6),
-    side: valueAt(7) === 0 ? 'players' : 'foes',
-    arms: valueAt(8),
-    health: valueAt(10),
-    healthMax: valueAt(11),
-    grace: valueAt(12),
-    graceMax: valueAt(13),
-    target: valueAt(14) === 0 ? null : valueAt(14) - 1,
+    aim: valueAt(5),
+    side: valueAt(6) === 0 ? 'players' : 'foes',
+    arms: valueAt(7),
+    health: valueAt(9),
+    healthMax: valueAt(10),
+    grace: valueAt(11),
+    graceMax: valueAt(12),
+    target: valueAt(13) === 0 ? null : valueAt(13) - 1,
     action: actionOf(
-      valueAt(15),
-      Array.from({ length: ACTION_NUMBERS }, (unused, index) => valueAt(16 + index)),
+      valueAt(14),
+      Array.from({ length: ACTION_NUMBERS }, (unused, index) => valueAt(15 + index)),
     ),
   };
 }

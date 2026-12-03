@@ -214,7 +214,7 @@ fn walked_east(from: [f64; 2], seconds: f64) -> (Body, bool) {
         yaw: std::f64::consts::FRAC_PI_2,
         run: false,
         jump: false,
-        crouch: false,
+        let_go: false,
         mounted: false,
         boost: false,
     };

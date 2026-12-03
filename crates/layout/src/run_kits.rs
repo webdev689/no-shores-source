@@ -226,7 +226,7 @@ fn cover(kit: &mut Kit, run: &Run, beat: &Beat, carved: &Sculpts, kept: (Option<
                 continue;
             }
             let ground = carved_at(kit, carved, at);
-            // Tall enough to crouch behind wherever the floor rises toward a passage.
+            // A rock's height wherever the floor rises toward a passage.
             let tall = 1.5 + kit.draw() * 0.4;
             if matches!(run.kind, RunKind::Gorge | RunKind::Mine) {
                 let size = [across, across * (0.7 + kit.draw() * 0.3), tall];

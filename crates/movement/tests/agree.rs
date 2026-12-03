@@ -14,13 +14,13 @@ const COURSE: [Block; 4] = [
     Block { min_x: -2.0, min_y: 3.0, max_x: 2.0, max_y: 5.0, top: 0.4, bottom: 0.0 },
 ];
 
-/// Ticks, then forward, sideways, yaw, run, jump and crouch (on the first tick only) and mounted (its boost tapped on
+/// Ticks, then forward, sideways, yaw, run, jump and let go (on the first tick only) and mounted (its boost tapped on
 /// the first tick).
 type Phase = (usize, f64, f64, f64, bool, bool, bool, bool);
 
-/// Walk to the ledge, jump and catch it on the seventh tick, shimmy and climb over; run off it onto the step; crouch
-/// and walk west, stand and run on; vault the thin wall; run to the tower, edge along it, climb it and go over; then
-/// gallop off it mounted and boosted, the jump refused.
+/// Walk to the ledge, jump and catch it on the seventh tick, shimmy and climb over; run off it onto the step; walk
+/// west, the let go pressed on the ground doing nothing, and run on; vault the thin wall; run to the tower, edge along
+/// it, climb it and go over; then gallop off it mounted and boosted, the jump refused.
 const SCRIPT: [Phase; 14] = [
     (20, 1.0, 0.0, 0.05, false, false, false, false),
     (7, 1.0, 0.0, 0.05, false, true, false, false),
@@ -41,7 +41,7 @@ const SCRIPT: [Phase; 14] = [
 fn run_script() -> Vec<Body> {
     let mut bodies = Vec::new();
     let mut body = standing(0.3, 0.7);
-    for (ticks, forward, sideways, yaw, run, jump, crouch, mounted) in SCRIPT {
+    for (ticks, forward, sideways, yaw, run, jump, let_go, mounted) in SCRIPT {
         for tick in 0..ticks {
             let first = tick == 0;
             let controls = Controls {
@@ -50,7 +50,7 @@ fn run_script() -> Vec<Body> {
                 yaw,
                 run,
                 jump: jump && first,
-                crouch: crouch && first,
+                let_go: let_go && first,
                 mounted,
                 boost: mounted && first,
             };

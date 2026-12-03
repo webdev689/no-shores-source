@@ -9,6 +9,9 @@ use dungeon::{CANDLES_OVER_M, Cell, Dungeon, FLIGHT_CELLS, Span, Stair, storey_a
 use movement::heights::WALL_RISE_M;
 use movement::{Heights, TUNING, Terrain};
 
+/// The least room over the feet that a span holds a body in: a standing body's head may reach into the slab over it,
+/// as the ground knows the feet alone.
+const SPAN_HEAD_ROOM_M: f64 = 1.0;
 /// How far apart the rings `standing_clear` looks on are, how many there are (out to 0.6 m), and how many points each
 /// holds.
 const CLEAR_STEP_M: f64 = 0.05;
@@ -254,14 +257,14 @@ impl DungeonGround {
         (low, high)
     }
 
-    /// The span of a column that holds feet at `z`: its floor within a step of them and its ceiling over a crouched
-    /// body's head.
+    /// The span of a column that holds feet at `z`: its floor within a step of them and its ceiling `SPAN_HEAD_ROOM_M`
+    /// over them.
     fn holding(&self, x: f64, y: f64, z: f64) -> Option<&Span> {
         let column = self.column_at(x, y)?;
         self.spans[column].iter().find(|span| {
             let (low, high) = self.span_reach(span);
             let low = if low == f64::NEG_INFINITY { low } else { self.span_floor(span, x, y) };
-            low <= z + TUNING.step && z + TUNING.crouched_height <= high
+            low <= z + TUNING.step && z + SPAN_HEAD_ROOM_M <= high
         })
     }
 

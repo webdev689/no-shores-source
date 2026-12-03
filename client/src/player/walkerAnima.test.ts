@@ -28,7 +28,7 @@ const NONE: Statuses = {
   chargeImmune: 0,
 };
 const fighter = (statuses: Partial<Statuses>): FighterView => ({
-  ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', crouched: false, aim: 0, side: 'players', arms: 0 },
+  ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', aim: 0, side: 'players', arms: 0 },
   ...{ health: 100, healthMax: 100, grace: 100, graceMax: 100, target: null },
   action: { kind: 'idle' },
   statuses: { ...NONE, ...statuses },

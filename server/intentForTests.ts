@@ -1,7 +1,7 @@
 import { INTENT_FLOATS } from '../client/src/rules/fighters.ts';
 import { CONTROLS_FLOATS, type Controls, floatsOfControls } from '../client/src/rules/movementRules.ts';
 
-const STANDING: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+const STANDING: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
 
 /** An intent as the page writes one (`fighting.ts`), built from the layout so a number added to it reaches every test
  *  at once: the controls given, the stroke held, and nothing else asked, no mark aimed at (its three numbers, before

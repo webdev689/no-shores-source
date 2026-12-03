@@ -220,8 +220,8 @@ test('a key chosen waits for the next; one another control there uses is swapped
   assert.ok(!sheet.takesKeys, 'the drawn keys rest while it waits');
   key('c');
   frame();
-  assert.deepEqual([BINDS.now.jump.keys, BINDS.now.crouch.keys], [['c'], [' ']]);
-  assert.ok(footWords().includes('Swapped with Crouch; let go'));
+  assert.deepEqual([BINDS.now.jump.keys, BINDS.now.letGo.keys], [['c'], [' ']]);
+  assert.ok(footWords().includes('Swapped with Let go'));
   assert.ok(sheet.open && sheet.takesKeys);
   BINDS.set(DEFAULTS);
 });

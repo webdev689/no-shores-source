@@ -13,8 +13,9 @@ export type PropPart = readonly [number, number, number, number, number, number]
 export const PART_CELL_M = 0.25;
 /** Columns are joined whose tops lie within this of each other, metres: a body stands no further off the mesh. */
 export const TOP_KEEP_M = 0.25;
-/** A crouched body's height: a gap lower is filled, and an underside lower than this over the floor is the floor. */
-export const CROUCHED_M = 1.0;
+/** The least room over the feet a body is held in, as the dungeon's spans hold one: a gap lower is filled, and an
+ *  underside lower than this over the floor is the floor. */
+export const HEAD_ROOM_M = 1.0;
 /** Undersides over a body's head are joined within this of each other, metres. */
 export const UNDERSIDE_KEEP_M = 0.5;
 /** What reaches no higher than this over the floor is stepped over, as the layouts step over it, metres. */
@@ -59,19 +60,19 @@ function reachIn(triangle: number[][], fromX: number, toX: number, fromZ: number
 }
 
 /** A column's spans: gaps no body fits joined, each at least THINNEST_M thick, what is stepped over left out, and an
- *  underside too low to crouch under taken down to the floor. */
+ *  underside too low to hold a body under taken down to the floor. */
 function spansOf(reached: Span[], floor: number): Span[] {
   const joined: Span[] = [];
   for (const span of [...reached].sort((a, b) => a[0] - b[0])) {
     const last = joined[joined.length - 1];
-    if (last && span[0] - last[1] < CROUCHED_M) last[1] = Math.max(last[1], span[1]);
+    if (last && span[0] - last[1] < HEAD_ROOM_M) last[1] = Math.max(last[1], span[1]);
     else joined.push([span[0], span[1]]);
   }
   return joined
     .filter(([, top]) => top - floor >= STEPPED_OVER_M)
     .map(([bottom, top]): Span => {
       const thick = Math.min(bottom, top - THINNEST_M);
-      return [thick - floor < CROUCHED_M ? floor : thick, top];
+      return [thick - floor < HEAD_ROOM_M ? floor : thick, top];
     });
 }
 

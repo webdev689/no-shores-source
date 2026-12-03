@@ -48,7 +48,6 @@ const foe = (action: Action, target: number | null): FighterView => ({
   z: 0,
   facing: 0,
   mode: 'ground',
-  crouched: false,
   aim: 0,
   side: 'foes',
   arms: 0,

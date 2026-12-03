@@ -129,7 +129,7 @@ test('the runs over three nodes’ windows, cut by the land’s door, move to th
           yaw,
           run,
           jump: jump && tick === 0,
-          crouch: false,
+          letGo: false,
           mounted: false,
         };
         body = movement.step(body, controls);

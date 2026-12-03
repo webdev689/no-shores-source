@@ -248,7 +248,7 @@ test('a node’s room warns a player past its edge, kills them 60 m out, and res
   const near = (number: number, index: number) => Math.abs(number - (standing[index] ?? 0)) <= 0.0005 + 1e-9;
   assert.ok(bodies[1]?.every(near), 'in turn');
 
-  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   const east = { ...still, forward: 1, yaw: Math.PI / 2, run: true };
   let sequence = 0;
   let seen = play(room, second, ++sequence, east);
