@@ -262,13 +262,14 @@ test("an explore hub's node takes its town's keepers, its townsfolk's ways and p
     areas: [],
     grains: [],
     verges: [],
+    forest: [60, 0],
   } as const;
   const laid: NodeLayout = { ...square('underbough', 0, 0), kind: 'social', spawns: [[-40, 0]], hub };
   const drawn: Parameters<typeof laidNodes>[0][number] = { id: 'underbough', ring: [], spawns: [], centre: [0, 0] };
   const [node] = laidNodes([drawn], [laid]);
   assert.deepEqual(
-    [node?.stations, node?.ways, node?.posts, node?.visitorSpots, node?.plazaBounds],
-    [stations, ways, posts, [], [-95, -95, 95, 95]],
+    [node?.stations, node?.ways, node?.posts, node?.visitorSpots, node?.plazaBounds, node?.forest],
+    [stations, ways, posts, [], [-95, -95, 95, 95], [60, 0]],
   );
   const [bare] = laidNodes([drawn], [{ ...laid, hub: undefined }]);
   assert.equal(bare?.stations, undefined, 'a layout with no town gives its node no keepers');

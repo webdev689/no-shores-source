@@ -175,6 +175,16 @@ export class RoomThread implements RoomLink {
     return RoomThread.open(module, { how: 'passage', ask }, snapshot, gear);
   }
 
+  /** A block of a hub town's forest's room from its ask, as `LocalRoom.openForest`. */
+  static openForest(
+    module: WebAssembly.Module,
+    ask: string,
+    snapshot: (snapshot: Snapshot) => void,
+    gear?: (gear: GearMessage) => void,
+  ): Promise<RoomThread> {
+    return RoomThread.open(module, { how: 'forest', ask }, snapshot, gear);
+  }
+
   /** A Breach's run from its ask, as `LocalRoom.openBreach`. */
   static openBreach(
     module: WebAssembly.Module,
