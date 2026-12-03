@@ -22,7 +22,7 @@ pub(crate) fn planned() -> &'static (land::ground::Ground, Plan) {
 }
 
 /// The plan's ground as the movement rules read it.
-struct Ground<'plan>(&'plan land::ground::Ground);
+pub(crate) struct Ground<'plan>(pub(crate) &'plan land::ground::Ground);
 
 impl movement::Terrain for Ground<'_> {
     fn height_at(&self, x: f64, y: f64) -> f64 {
@@ -30,7 +30,7 @@ impl movement::Terrain for Ground<'_> {
     }
 }
 
-pub(super) fn ring_bounds(ring: &[[f64; 2]]) -> [f64; 4] {
+pub(crate) fn ring_bounds(ring: &[[f64; 2]]) -> [f64; 4] {
     ring.iter().fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |[west, north, east, south], &[x, y]| {
         [west.min(x), north.min(y), east.max(x), south.max(y)]
     })

@@ -236,7 +236,7 @@ fn off_line(from: [f64; 2], to: [f64; 2], place: [f64; 2]) -> f64 {
 }
 
 /// Whether a point stands inside a ring, its edges included.
-fn inside(ring: &[[f64; 2]], [x, y]: [f64; 2]) -> bool {
+pub(crate) fn inside(ring: &[[f64; 2]], [x, y]: [f64; 2]) -> bool {
     let mut within = false;
     for (index, &[x1, y1]) in ring.iter().enumerate() {
         let [x2, y2] = ring[(index + 1) % ring.len()];

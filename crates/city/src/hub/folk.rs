@@ -374,7 +374,7 @@ pub(crate) fn life(frame: &Frame, laid: &Laid) -> (Ways, Vec<Post>) {
 /// A walker browsing each keeper's counter: standing 1.2 m before it, facing it, reached from the way point named for
 /// the counter's kind nearest it. A station's facing is the turn that points out of its counter (`turn_toward`), so
 /// out is (-sin, cos) and a customer facing in faces that same angle as a bearing.
-fn customers(stations: &[Station], ways: &Ways) -> Vec<Post> {
+pub(crate) fn customers(stations: &[Station], ways: &Ways) -> Vec<Post> {
     stations
         .iter()
         .filter_map(|station| {

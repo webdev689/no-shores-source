@@ -1,0 +1,145 @@
+//! The great oak the town is built round, its roots running through its square. Its trunk is stacked elliptical
+//! rounds of bark flaring to the ground; buttress roots leave it in chains of leaning, tapering rounds (as the
+//! whalebone gate's tusks are laid, `landmarks`) that arch over the paving and dive under it, with room to walk between
+//! them; heavy low limbs reach out over the square. Its crown is one of the world's own trees grown three times over
+//! at the trunk's head, with smaller crowns at the limbs' ends.
+
+use super::houses::share_of;
+use crate::hub::plants::{Growth, Plant};
+use crate::landmarks::turn_toward;
+use crate::solids::{Material, Shape, Solid};
+
+/// The trunk's rounds from its sunk foot up: width, depth, height, its top's share of its foot, and its turn.
+const TRUNK: [[f64; 5]; 3] = [[6.4, 5.8, 1.5, 0.72, 0.2], [4.7, 4.3, 3.6, 0.86, 0.6], [4.1, 3.75, 3.4, 0.8, 1.1]];
+/// How far under the level the trunk's flare is sunk, metres.
+const SUNK_M: f64 = 0.3;
+/// The roots: how many, where each leaves the flare (out from the middle and up), and how wide it is there and at
+/// its tip, metres.
+const ROOTS: u32 = 8;
+const ROOT_FROM_M: [f64; 2] = [1.9, 1.6];
+const ROOT_WIDE_M: [f64; 2] = [1.5, 0.35];
+/// How much less a root stands than it is wide.
+const ROOT_FLAT: f64 = 0.8;
+/// The limbs: their bearing (degrees from east toward south), the height they leave the trunk at, how far they reach
+/// and how much they rise to their ends, metres.
+const LIMBS: [[f64; 4]; 3] = [[200.0, 4.6, 9.5, 2.4], [315.0, 5.4, 8.5, 2.8], [95.0, 5.0, 8.0, 2.2]];
+/// How much the crown is grown over the world's own tree, and each limb's crown.
+const CROWN_SCALE: f64 = 3.3;
+const LIMB_CROWN_SCALE: f64 = 1.25;
+/// How wide the bed of earth round the trunk is, metres.
+pub(crate) const ROOT_BED_M: f64 = 9.0;
+
+/// A round of bark from `from` to `to` (east, south, up), `wide` at its foot and `top` of that at its head: leaned
+/// along its run as the whalebone's tusks are, and as long again as a third of its width so the next overlaps it.
+fn limb(from: [f64; 3], to: [f64; 3], wide: f64, top: f64, flat: f64) -> Solid {
+    let (east, south, up) = (to[0] - from[0], to[1] - from[1], to[2] - from[2]);
+    let run = libm::hypot(east, south).max(1e-9);
+    let length = libm::hypot(run, up) + wide * 0.3;
+    let shape = Shape::Column { sides: 10, top };
+    let solid = Solid::upright(shape, from, [wide, wide * flat, length], Material::Bark);
+    Solid { lean: libm::atan2(run, up), ..solid.turned(turn_toward([east / run, south / run])) }
+}
+
+/// A root: where it leaves the trunk or the root it parts from (metres out of the trunk's middle), its bearing there
+/// (degrees from east toward south) and how far that turns by its tip, how far out it reaches, how high its top stands
+/// where it leaves, how far it arches over the paving, and how wide it is there and at its tip.
+struct Root {
+    from: f64,
+    bearing: f64,
+    bend: f64,
+    reach: f64,
+    rise: f64,
+    arch: f64,
+    wide: [f64; 2],
+}
+
+impl Root {
+    /// Its bearing a share of the way along it, degrees.
+    fn bearing_at(&self, share: f64) -> f64 {
+        self.bearing + self.bend * share
+    }
+
+    /// Its top over the paving a share of the way along it: out of the flare, arched over the paving, and under the
+    /// paving at its tip.
+    fn top(&self, share: f64) -> f64 {
+        let rest = 1.0 - share;
+        rest * rest * self.rise + 2.0 * rest * share * self.arch * 1.35 - share * share * 0.12
+    }
+
+    fn wide_at(&self, share: f64) -> f64 {
+        self.wide[0] + (self.wide[1] - self.wide[0]) * share
+    }
+
+    /// The middle of its section a share of the way along it, on a town at `level`.
+    fn point(&self, level: f64, share: f64) -> [f64; 3] {
+        let out = self.from + (self.reach - self.from) * share;
+        let bearing = self.bearing_at(share).to_radians();
+        let middle = level + self.top(share) - self.wide_at(share) * ROOT_FLAT / 2.0;
+        [libm::cos(bearing) * out, libm::sin(bearing) * out, middle]
+    }
+
+    /// The root laid as `segments` leaning rounds, each tapering into the next.
+    fn lay(&self, level: f64, segments: u32, solids: &mut Vec<Solid>) {
+        for segment in 0..segments {
+            let (from, to) = (f64::from(segment) / f64::from(segments), f64::from(segment + 1) / f64::from(segments));
+            let wide = self.wide_at(from);
+            solids.push(limb(self.point(level, from), self.point(level, to), wide, self.wide_at(to) / wide, ROOT_FLAT));
+        }
+    }
+}
+
+/// The oak at the town's origin on `level`: its solids, and its crowns among `plants`.
+pub(crate) fn oak(level: f64, solids: &mut Vec<Solid>, plants: &mut Vec<Plant>) {
+    let bed = Shape::Column { sides: 40, top: 1.0 };
+    solids.push(Solid::upright(bed, [0.0, 0.0, level], [2.0 * ROOT_BED_M, 2.0 * ROOT_BED_M, 0.06], Material::Earth));
+    let mut foot = level - SUNK_M;
+    for [wide, deep, high, top, turn] in TRUNK {
+        let shape = Shape::Column { sides: 24, top };
+        solids.push(Solid::upright(shape, [0.0, 0.0, foot], [wide, deep, high], Material::Bark).turned(turn));
+        foot += high;
+    }
+    for nth in 0..ROOTS {
+        let place = [f64::from(nth), 0.0];
+        let bearing = 22.5 + 45.0 * f64::from(nth) + (share_of(place, 1) - 0.5) * 16.0;
+        let root = Root {
+            from: ROOT_FROM_M[0],
+            bearing,
+            bend: (share_of(place, 5) - 0.5) * 24.0,
+            reach: 8.5 + 3.0 * share_of(place, 2),
+            rise: ROOT_FROM_M[1],
+            arch: 0.5 + 0.7 * share_of(place, 3),
+            wide: ROOT_WIDE_M,
+        };
+        root.lay(level, 2 + (share_of(place, 4) * 2.99) as u32, solids);
+        // Some roots part: a lesser one leaves the side of a main one a third of the way out, and dives sooner.
+        if share_of(place, 6) < 0.5 {
+            let side = if share_of(place, 7) < 0.5 { -1.0 } else { 1.0 };
+            let [east, south, _] = root.point(level, 0.35);
+            let out = libm::hypot(east, south);
+            let fork = Root {
+                from: out,
+                bearing: root.bearing_at(0.35) + side * 28.0,
+                bend: -side * 10.0,
+                reach: out + 3.5 + 1.5 * share_of(place, 8),
+                rise: root.top(0.35),
+                arch: root.arch * 0.55,
+                wide: [root.wide_at(0.35) * 0.62, 0.3],
+            };
+            fork.lay(level, 2, solids);
+        }
+    }
+    for [bearing, high, reach, rise] in LIMBS {
+        let way = [libm::cos(bearing.to_radians()), libm::sin(bearing.to_radians())];
+        let at = |out: f64, up: f64| [way[0] * out, way[1] * out, level + high + up];
+        let (from, middle, end) = (at(1.4, 0.0), at(reach * 0.5, rise * 0.35), at(reach, rise));
+        solids.push(limb(from, middle, 1.25, 0.68, 0.9));
+        solids.push(limb(middle, end, 0.85, 0.6, 0.9));
+        plants.push(Plant {
+            growth: Growth::Tree,
+            at: [end[0], end[1], end[2] - 0.6],
+            turn: bearing.to_radians(),
+            scale: LIMB_CROWN_SCALE,
+        });
+    }
+    plants.push(Plant { growth: Growth::Tree, at: [0.0, 0.0, foot - 0.6], turn: 0.4, scale: CROWN_SCALE });
+}

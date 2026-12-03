@@ -235,14 +235,15 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
   } as unknown as ForgedTables;
   const uses = pictureUses(forged);
   yield;
-  const chalky = [...plan.landmark, ...plan.works, ...plan.social.solids].some((solid) => solid.material === 'chalk');
+  const planned = [...plan.landmark, ...plan.works, ...plan.social.solids];
   // grass and stone: the plates' ground, the lawns' turf
   const book = pictureBook(
     climate,
     wants.values(),
     new Set([2, 3]),
     (archive, record) => [...(uses.get(`${archive}.${record}`) ?? [])],
-    chalky,
+    planned.some((solid) => solid.material === 'chalk'),
+    planned.some((solid) => solid.material === 'bark'),
   );
   // A building on its footing wears the city's stone under its walls, as the footing's solid would.
   const stone = book.pictures[book.materials.stone] ?? { width: 64, height: 64 };
