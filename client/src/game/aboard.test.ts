@@ -17,10 +17,10 @@ const built = (name: string) =>
   readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}`, import.meta.url));
 const rules = await startMovementRules(await built('movement_wasm.wasm'));
 
-const GREYHYTHE = QUESTS.findIndex((quest) => quest.id === 'greyhythe');
+const TOLLHAVEN = QUESTS.findIndex((quest) => quest.id === 'tollhaven');
 const storyAt = (task: string): QuestState => ({
-  quest: GREYHYTHE + 1,
-  task: QUESTS[GREYHYTHE]?.tasks.findIndex((each) => each.id === task) ?? -1,
+  quest: TOLLHAVEN + 1,
+  task: QUESTS[TOLLHAVEN]?.tasks.findIndex((each) => each.id === task) ?? -1,
   counts: [],
   done: [],
   choices: [],
@@ -61,13 +61,13 @@ function drawnAboard(story: QuestState | undefined) {
   return { walking, atHelm: drawn };
 }
 
-test('from setting sail out of Greyhythe Kerra is her helmsman, at the wheel while the player walks her deck', () => {
+test('from setting sail out of Tollhaven Kerra is her helmsman, at the wheel while the player walks her deck', () => {
   assert.ok(!drawnAboard(storyAt('portreeve-calder')).walking.includes(STRANGER_DRESS), 'before, a plain hand');
   assert.ok(!drawnAboard(undefined).walking.includes(STRANGER_DRESS), 'before the story’s word, a plain hand');
   const sailing = drawnAboard(storyAt('set-sail'));
   assert.ok(sailing.walking.includes(STRANGER_DRESS), 'Kerra at the wheel');
   assert.ok(!sailing.atHelm.includes(STRANGER_DRESS), 'the player holding the helm stands at it in her place');
-  const done = Array.from({ length: GREYHYTHE + 1 }, (_each, index) => (index === GREYHYTHE ? 1 : 0));
+  const done = Array.from({ length: TOLLHAVEN + 1 }, (_each, index) => (index === TOLLHAVEN ? 1 : 0));
   const after = drawnAboard({ ...storyAt('set-sail'), quest: 0, done });
   assert.ok(after.walking.includes(STRANGER_DRESS), 'and on after the quest is done');
 });

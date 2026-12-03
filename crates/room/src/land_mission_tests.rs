@@ -1,4 +1,4 @@
-//! A story mission's run laid on land: the second mission's harbour, Greyhythe, as the bake lays it on Saltmere. Its
+//! A story mission's run laid on land: the second mission's harbour, Tollhaven, as the bake lays it on Saltmere. Its
 //! fights stand at the node's places of their names, one at a time in the way's order, each with a checkpoint back
 //! toward the last; Portreeve Calder stands alone on the quay once the four before him are cleared, and duels, calling
 //! no one.
@@ -18,8 +18,8 @@ use std::sync::OnceLock;
 /// The Unix minute the runs open at.
 const MINUTE: u64 = 29_000_000;
 
-/// Greyhythe's node file as the bake writes it, its continent baked once for every test.
-fn greyhythe() -> &'static serde_json::Value {
+/// Tollhaven's node file as the bake writes it, its continent baked once for every test.
+fn tollhaven() -> &'static serde_json::Value {
     static FILE: OnceLock<serde_json::Value> = OnceLock::new();
     FILE.get_or_init(|| {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
@@ -31,14 +31,14 @@ fn greyhythe() -> &'static serde_json::Value {
         let builders = bake::builders(&root).expect("the builders read");
         let blocks = city::rmb::Blocks::from_index(&read("content/world/rmb/index.json")).expect("the RMB index reads");
         let nodes = bake::nodes_of(&continent, edits, &blocks, &builders).expect("continent-1 bakes");
-        let node = nodes.into_iter().find(|node| node.id == "greyhythe").expect("Greyhythe is laid");
+        let node = nodes.into_iter().find(|node| node.id == "tollhaven").expect("Tollhaven is laid");
         serde_json::to_value(node).expect("its file writes")
     })
 }
 
 /// The harbour's run, opened from its node's file.
 fn run() -> Room {
-    let file = greyhythe();
+    let file = tollhaven();
     let read = |key: &str| file[key].clone();
     let ground = serde_json::from_value(read("ground")).expect("its ground reads");
     let boxes: Vec<[f64; movement::floats::BLOCK_FLOATS]> = serde_json::from_value(read("boxes")).expect("its boxes");
@@ -80,7 +80,7 @@ fn fell_fight(room: &mut Room, nth: usize) {
 }
 
 #[test]
-fn the_harbours_run_opens_on_greyhythe_its_fights_at_its_places_in_the_ways_order_with_nothing_standing() {
+fn the_harbours_run_opens_on_tollhaven_its_fights_at_its_places_in_the_ways_order_with_nothing_standing() {
     let room = run();
     let def = mission("mission-2").expect("the second mission");
     let names: Vec<&str> = room.quests.places.iter().map(|place| place.name.as_str()).collect();
@@ -138,9 +138,9 @@ fn on_land_the_fights_stand_one_at_a_time_in_the_ways_order_and_calder_last_alon
 }
 
 /// The second story's place among the file's quests, and the place of its task `id` in it.
-fn greyhythe_task(id: &str) -> (usize, usize) {
+fn tollhaven_task(id: &str) -> (usize, usize) {
     let defs = gear::quests::quests();
-    let story = defs.quests.iter().position(|quest| quest.id == "greyhythe").expect("the second story");
+    let story = defs.quests.iter().position(|quest| quest.id == "tollhaven").expect("the second story");
     let task = defs.quests[story].tasks.iter().position(|task| task.id == id);
     (story, task.unwrap_or_else(|| panic!("{id} is a task of the story")))
 }
@@ -170,7 +170,7 @@ fn behind(figure: &Figure, gap: f64) -> [f64; 2] {
 
 /// Follows the porter `gap` behind along his way until the task moves on, as long as his way could take.
 fn follow(room: &mut Room, player: PlayerId, gap: f64) {
-    let task = greyhythe_task("follow-the-porter");
+    let task = tollhaven_task("follow-the-porter");
     for _ in 0..60 * 600 {
         if story_now(room, player) != Some(task) {
             return;
@@ -195,7 +195,7 @@ fn fight_through(room: &mut Room, player: PlayerId, nth: usize) {
 
 /// The porter's tail: its goal in the story.
 fn tail() -> &'static gear::quests::Tail {
-    let (story, task) = greyhythe_task("follow-the-porter");
+    let (story, task) = tollhaven_task("follow-the-porter");
     let Goal::Tail(tail) = &gear::quests::quests().quests[story].tasks[task].goals[0].goal else { panic!("a tail") };
     tail
 }
@@ -228,20 +228,20 @@ fn seen(room: &mut Room, player: PlayerId) -> Vec<combat::fighter::FighterId> {
 
 /// A run with its first three fights cleared by a player on the story, who is now to follow the porter.
 fn past_the_wharf() -> (Room, PlayerId) {
-    let (story, yard) = greyhythe_task("the-tally-yard");
+    let (story, yard) = tollhaven_task("the-tally-yard");
     let mut room = run();
     let at = room.quests.places[0].at;
     let player = joined(&mut room, &on_road(story, yard), at);
     for nth in 0..3 {
         fight_through(&mut room, player, nth);
     }
-    assert_eq!(story_now(&room, player), Some(greyhythe_task("follow-the-porter")));
+    assert_eq!(story_now(&room, player), Some(tollhaven_task("follow-the-porter")));
     (room, player)
 }
 
 #[test]
 fn the_story_walks_the_harbour_its_fights_in_order_the_porter_followed_unseen_to_the_quay_then_calder() {
-    let (story, yard) = greyhythe_task("the-tally-yard");
+    let (story, yard) = tollhaven_task("the-tally-yard");
     let mut room = run();
     let at = room.quests.places[0].at;
     let player = joined(&mut room, &on_road(story, yard), at);
@@ -249,23 +249,23 @@ fn the_story_walks_the_harbour_its_fights_in_order_the_porter_followed_unseen_to
         fight_through(&mut room, player, nth);
         assert_eq!(story_now(&room, player), Some((story, yard + nth + 1)), "fight {nth} cleared moves the story on");
     }
-    assert_eq!(story_now(&room, player), Some(greyhythe_task("follow-the-porter")), "the porter to follow");
+    assert_eq!(story_now(&room, player), Some(tollhaven_task("follow-the-porter")), "the porter to follow");
     into_fight(&mut room, player, 1);
-    let (story_at, task) = greyhythe_task("follow-the-porter");
+    let (story_at, task) = tollhaven_task("follow-the-porter");
     let Goal::Tail(tail) = &gear::quests::quests().quests[story_at].tasks[task].goals[0].goal else { panic!("a tail") };
     follow(&mut room, player, (tail.far + tail.near) / 2.0);
-    assert_eq!(story_now(&room, player), Some(greyhythe_task("the-battery")), "followed to the ship, unseen");
+    assert_eq!(story_now(&room, player), Some(tollhaven_task("the-battery")), "followed to the ship, unseen");
     assert!(room.foes.values().all(|foe| foe.fighter.dead()), "his way keeps clear of the battery: nothing stood");
     for nth in 3..5 {
         fight_through(&mut room, player, nth);
     }
-    assert_eq!(story_now(&room, player), Some(greyhythe_task("set-sail")), "Calder beaten, the ship to board");
+    assert_eq!(story_now(&room, player), Some(tollhaven_task("set-sail")), "Calder beaten, the ship to board");
     assert!(room.run.as_ref().is_some_and(|run| run.won), "the run won");
 }
 
 #[test]
 fn seen_by_the_porter_the_tithe_come_at_the_player_he_waits_while_they_stand_then_walks_on_noticing_no_more() {
-    let (story, task) = greyhythe_task("follow-the-porter");
+    let (story, task) = tollhaven_task("follow-the-porter");
     let Goal::Tail(tail) = &gear::quests::quests().quests[story].tasks[task].goals[0].goal else { panic!("a tail") };
     let gap = (tail.far + tail.near) / 2.0;
     let mut room = run();
@@ -292,7 +292,7 @@ fn seen_by_the_porter_the_tithe_come_at_the_player_he_waits_while_they_stand_the
 
 #[test]
 fn a_test_copy_of_the_harbour_puts_its_tester_on_the_second_story_its_task_counted_after_the_first_storys() {
-    let (story, task) = greyhythe_task("the-crane-wharf");
+    let (story, task) = tollhaven_task("the-crane-wharf");
     let defs = gear::quests::quests();
     let first = defs.quests.iter().find(|quest| quest.story).expect("the first story");
     let mut room = run();
@@ -305,7 +305,7 @@ fn a_test_copy_of_the_harbour_puts_its_tester_on_the_second_story_its_task_count
 #[test]
 fn the_battery_waits_for_the_porter_aboard_and_a_companion_still_behind_him_catches_up_on_what_was_cleared() {
     let (mut room, first) = past_the_wharf();
-    let (story, task) = greyhythe_task("follow-the-porter");
+    let (story, task) = tollhaven_task("follow-the-porter");
     let yard = room.quests.places[0].at;
     let second = joined(&mut room, &on_road(story, task), yard);
     into_fight(&mut room, first, 3);
@@ -316,17 +316,17 @@ fn the_battery_waits_for_the_porter_aboard_and_a_companion_still_behind_him_catc
     for nth in 3..5 {
         fight_through(&mut room, first, nth);
     }
-    assert_eq!(story_now(&room, first), Some(greyhythe_task("set-sail")), "Calder beaten");
+    assert_eq!(story_now(&room, first), Some(tollhaven_task("set-sail")), "Calder beaten");
     assert_eq!(story_now(&room, second), Some((story, task)), "the companion still on the porter");
     follow(&mut room, second, (tail().far + tail().near) / 2.0);
     room.tick();
-    assert_eq!(story_now(&room, second), Some(greyhythe_task("set-sail")), "told the battery and the quay, cleared");
+    assert_eq!(story_now(&room, second), Some(tollhaven_task("set-sail")), "told the battery and the quay, cleared");
 }
 
 #[test]
 fn an_alarm_fallen_in_the_run_leaves_the_fights_stood_after_it_their_own_posts() {
     let (mut room, first) = past_the_wharf();
-    let (story, task) = greyhythe_task("follow-the-porter");
+    let (story, task) = tollhaven_task("follow-the-porter");
     let yard = room.quests.places[0].at;
     let second = joined(&mut room, &on_road(story, task), yard);
     follow(&mut room, first, (tail().far + tail().near) / 2.0);
@@ -343,7 +343,7 @@ fn an_alarm_fallen_in_the_run_leaves_the_fights_stood_after_it_their_own_posts()
         room.tick();
     }
     fell_fight(&mut room, 3);
-    assert_eq!(story_now(&room, first), Some(greyhythe_task("portreeve-calder")), "the battery cleared");
+    assert_eq!(story_now(&room, first), Some(tollhaven_task("portreeve-calder")), "the battery cleared");
 }
 
 #[test]

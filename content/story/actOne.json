@@ -268,17 +268,17 @@
       },
       {
         "who": "kerra",
-        "say": "One harbour comes up twice in them, on the Weirland shore. Greyhythe."
+        "say": "One harbour comes up twice in them, on the Weirland shore. Tollhaven."
       }
     ],
     "kerraHarbourAsks": [
       {
         "who": "kerra",
-        "say": "Whatever comes out of that dig goes to Greyhythe. Crated, sealed, and shipped."
+        "say": "Whatever comes out of that dig goes to Tollhaven. Crated, sealed, and shipped."
       },
       {
         "who": "kerra",
-        "say": "Greyhythe's ships answer to Thule. I want to know where these go."
+        "say": "Tollhaven's ships answer to Thule. I want to know where these go."
       }
     ],
     "kerraCrates": [
@@ -336,7 +336,7 @@
     "harbourFirst": [
       {
         "who": "kerra",
-        "say": "That's Greyhythe below you. The yard first. Everything that comes through is counted there."
+        "say": "That's Tollhaven below you. The yard first. Everything that comes through is counted there."
       }
     ],
     "heardTallyYard": [
@@ -565,7 +565,7 @@
         },
         {
           "kind": "seek",
-          "say": "Who runs Greyhythe?",
+          "say": "Who runs Tollhaven?",
           "scene": "kerraCalder"
         },
         {

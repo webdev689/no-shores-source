@@ -184,3 +184,6 @@ It builds on
 [[Missions Are Varied, Not Only Simple Tasks]].
 
 Still open: the first act's third mission, beyond its setting sail with Kerra at the helm ([[Open Questions]]).
+
+Its harbour's name, Kerra's return and the way out of it were settled after its audit:
+[[Mission 2's Harbour Is Tollhaven, Kerra Comes Back on the Next Visit to Overlook, and Its Harbour Is Left by Ship]].

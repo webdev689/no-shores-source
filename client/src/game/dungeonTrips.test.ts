@@ -605,9 +605,9 @@ test('a story mission’s mouth goes into its run, the company’s or a new one,
   assert.deepEqual(joining.ways, [['into', '', member, 'Under the Downs', 'normal']]);
 });
 
-/** Greyhythe as Saltmere's landmass lays it, with the places its layout names, which the world's edits never hold. */
+/** Tollhaven as Saltmere's landmass lays it, with the places its layout names, which the world's edits never hold. */
 const HARBOUR = {
-  ...{ id: 'greyhythe', kind: 'mission', name: 'Greyhythe', continent: 'continent-1', spawns: [[5, 6]] },
+  ...{ id: 'tollhaven', kind: 'mission', name: 'Tollhaven', continent: 'continent-1', spawns: [[5, 6]] },
   places: [{ name: 'The Tally Yard', at: [9, 9], radius: 20 }],
 } as unknown as NodeInfo;
 const downs = { ...patrol, continent: 'continent-1' } as NodeInfo;
@@ -622,7 +622,7 @@ const onDowns = () => ({
 test('a harbour mission’s mouth goes into its run on its node as the landmass lays it, its places with it', async () => {
   const lands = { shown: 'continent-1', laid: { 'continent-1': [downs, HARBOUR] } };
   const { trips, happenings, ways, settled } = recorded({ foot: onDowns(), lands });
-  trips.enter(PER_PATROL + 1, 'Greyhythe');
+  trips.enter(PER_PATROL + 1, 'Tollhaven');
   await settled();
   trips.leave();
   await settled();
@@ -657,8 +657,8 @@ test('a harbour run joined from another island, or asked by its name, opens Salt
 
 test('a harbour run whose node its landmass does not lay is refused and said, never laid as a cave', async () => {
   const bare = recorded({ foot: onDowns(), lands: { shown: 'continent-1', laid: { 'continent-1': [downs] } } });
-  bare.trips.enter(PER_PATROL + 1, 'Greyhythe');
-  await assert.rejects(bare.settled(), /Greyhythe is not on its landmass/);
+  bare.trips.enter(PER_PATROL + 1, 'Tollhaven');
+  await assert.rejects(bare.settled(), /Tollhaven is not on its landmass/);
   assert.deepEqual(bare.ways, [], 'nothing gone into');
 });
 

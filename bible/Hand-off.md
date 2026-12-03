@@ -26,7 +26,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #357 Leaving any screen takes the mouse back: no pointer is left on the screen
 - #356 Arriving in another place fills your ammo, but not a dungeon's door or a rejoin
 - #359 A phone's quest list folds at a tap, its camera is the computer's, and its sea view follows the ship
-- #358 Mission 1 goes deeper, and mission 2 takes the player to Greyhythe
+- #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
 
 ## Built
 
@@ -156,9 +156,9 @@ yet played by hand or with other players in a deployed room.
   - #358, Mission 1 deeper: the five storeys' way walked end to end, each post's later stages coming up the way and
     their barks, the Tithe's talk overheard before each post, the Reeve last at the fourth, the new dig's look round
     its pit (a dead end, its portal on the west wall); tested offline only.
-  - #358, Mission 2: Greyhythe's harbour on a real GPU, Kerra's word in Overlook, the way over the Downs, the four
+  - #358, Mission 2: Tollhaven's harbour on a real GPU, Kerra's word in Overlook, the way over the Downs, the four
     fights at the harbour's places, the porter followed (and seen, his alarm), Calder's duel on the quay, the Test
-    Room's two Greyhythe entries; tested offline only, and the land run's test copy on the server unchecked.
+    Room's two Tollhaven entries; tested offline only, and the land run's test copy on the server unchecked.
   - #319: the dialogue, lore and flavour read in the game, the Compendium and on a hover card.
   - #306: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the
     wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a
@@ -318,7 +318,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 ## Next
 
 - **Mission 2's end, not yet shown (#358)**: beaten, Calder falls as a Boss does, where the owner chose that he gets
-  aboard and the ship gets away toward Cragmoor; the ships at Greyhythe's berth and anchorage are written by the quay's
+  aboard and the ship gets away toward Cragmoor; the ships at Tollhaven's berth and anchorage are written by the quay's
   piece and not drawn; the porter carries no crate; Kerra arriving on the player's ship at the helm is said, not shown
   ([[Mission 2 as Claude Builds It]], "Not yet built").
 - **Left by the phone build (#349)**, each in its workers' reports and the pull request: upright the held map's

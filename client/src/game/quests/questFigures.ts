@@ -109,8 +109,8 @@ export function questActors(
   return [...actors, { id: WARD_ID, ...speakerFace(who), anim: 'idle', x: ward.x, y: ward.y, z, facing: 0 }];
 }
 
-/** The story's step whose quarry carries one of the sealed crates to the ship: the porter at Greyhythe. */
-const CRATE_STEP = { quest: 'greyhythe', task: 'follow-the-porter' } as const;
+/** The story's step whose quarry carries one of the sealed crates to the ship: the porter at Tollhaven. */
+const CRATE_STEP = { quest: 'tollhaven', task: 'follow-the-porter' } as const;
 /** How the porter holds his crate: its foot this far over his feet, metres, and its size a share of a chest's. */
 const CRATE = { liftM: 0.75, scale: 0.5 } as const;
 

@@ -40,7 +40,7 @@ test('leaving a place on the walk goes on along the story’s way: Overlook to t
 test('leaving the harbour on the walk goes on along the story’s way, as leaving its mission’s zone does', () => {
   beginWalk('k3j4h5g6', 1);
   const orders = [{ goal: { node: 'overlook-social' } }];
-  assert.deepEqual(walkOn('greyhythe', orders), { node: 'overlook-social', landing: null }, 'the walk goes on');
+  assert.deepEqual(walkOn('tollhaven', orders), { node: 'overlook-social', landing: null }, 'the walk goes on');
   endWalk();
 });
 
@@ -50,7 +50,7 @@ test('a story lane’s task counts along every story quest’s one after another
   const first = place('under-the-downs');
   const before = QUESTS[first - 1]?.tasks.length ?? 0;
   assert.equal(storyIndex(lane(first, 3)), 3);
-  assert.equal(storyIndex(lane(place('greyhythe'), 1)), before + 1, 'the way over, after the first story');
+  assert.equal(storyIndex(lane(place('tollhaven'), 1)), before + 1, 'the way over, after the first story');
   assert.equal(storyIndex(lane(place('house'), 0)), undefined, 'a road is no story');
   assert.equal(storyIndex(null), undefined);
 });

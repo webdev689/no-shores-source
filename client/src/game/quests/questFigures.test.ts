@@ -193,11 +193,11 @@ test("the ward stands with a plate in the players' green, its name and health; a
 });
 
 test('the porter followed to the ship carries a sealed crate at his hands, toward the eye; no other step’s figure does', () => {
-  const greyhythe = QUESTS.findIndex((quest) => quest.id === 'greyhythe');
-  const task = QUESTS[greyhythe]?.tasks.findIndex((each) => each.id === 'follow-the-porter') ?? -1;
+  const tollhaven = QUESTS.findIndex((quest) => quest.id === 'tollhaven');
+  const task = QUESTS[tollhaven]?.tasks.findIndex((each) => each.id === 'follow-the-porter') ?? -1;
   const porter = { look: ROSTER_LOOKS + COLLECTOR.type, x: 10, y: 20, z: 3, facing: 0, state: 1 };
   const story: QuestState = {
-    quest: greyhythe + 1,
+    quest: tollhaven + 1,
     task,
     counts: [],
     done: [],

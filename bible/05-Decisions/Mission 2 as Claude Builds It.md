@@ -14,7 +14,7 @@ is Claude's, and the owner may change any of it. The first mission's calls stand
 
 | Call | Choice |
 |---|---|
-| Its name | Greyhythe, on Saltmere's south coast in the Weirlands, by the edge of the Beacon Shore |
+| Its name | Tollhaven, on Saltmere's south coast in the Weirlands, by the edge of the Beacon Shore |
 | Its places | Laid along the shore: the Landward Gate, the Tally Yard and the Bonded Stores behind, the Crane Wharf, the Battery and the Long Quay at the water |
 | Its pieces | A stone quay with a berth dredged before its face and a channel out to the anchorage; a timber wharf with its crane; two bonded warehouses either side of a lane run seaward, clear of the footpaths; a gun battery |
 | The quay's steps | The quay's middle stands behind its steps, so the way to it ends on the deck and not at the deck's rim |
@@ -26,8 +26,8 @@ is Claude's, and the owner may change any of it. The first mission's calls stand
 |---|---|
 | Its mouth | The way over, on the Saltgrass Downs; the player lands at Shingle Landing, the landing nearest it |
 | The fight on the way over | Three of the Tithe's watch on it: a Runner and a Crossbowman, both Minor, and an Enforcer, Major |
-| The run | Laid on Greyhythe's own ground as the bake lays it, not under the ground: its fights stand at the harbour's places of their names, one at a time in the way's order, each with a checkpoint back toward the last |
-| Its tile | Listed among the Weirlands' tiles, where Greyhythe is, from the way over until Calder is aboard; its kind reads "A harbour the Grey Tithe hold, then its quay" |
+| The run | Laid on Tollhaven's own ground as the bake lays it, not under the ground: its fights stand at the harbour's places of their names, one at a time in the way's order, each with a checkpoint back toward the last |
+| Its tile | Listed among the Weirlands' tiles, where Tollhaven is, from the way over until Calder is aboard; its kind reads "A harbour the Grey Tithe hold, then its quay" |
 
 ## The fights
 
@@ -54,7 +54,7 @@ is Claude's, and the owner may change any of it. The first mission's calls stand
 
 | Call | Choice |
 |---|---|
-| Kerra's word | In Overlook, as she came for the first mission: Thule's orders name Greyhythe twice; the replies ask what is in the crates, how to get there and who runs Greyhythe |
+| Kerra's word | In Overlook, as she came for the first mission: Thule's orders name Tollhaven twice; the replies ask what is in the crates, how to get there and who runs Tollhaven |
 | From afar | Kerra speaks at the way over, as its watch falls, at the harbour's first sight and after each fight |
 | Heard | At each place the Tithe are overheard before the fight; Calder himself at the Crane Wharf and the Battery, and as the porter reaches the ship. The porter grumbles as he sets out |
 | Calder | Waking, he sends his own away: "Nobody else is to touch this one." Beaten: "Enough. Cast off! Cast off!", and from his deck, "Make sail for Cragmoor" |

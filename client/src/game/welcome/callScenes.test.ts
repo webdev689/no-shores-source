@@ -22,8 +22,8 @@ test('the call says the story’s begin and its words with the stranger: Kerra�
   assert.deepEqual(callDue(gear(story(8)))?.scene, 'kerraOrders', 'Thule’s orders, read back in Overlook');
   assert.equal(callDue(gear(story(8, [1]))), null, 'a word heard asks no call');
   assert.equal(callDue(gear(story(0, [0], false))), null, 'none on a word not the player’s own');
-  const harbour = { ...story(0), quest: QUESTS.findIndex((quest) => quest.id === 'greyhythe') + 1 };
-  const due = { key: 'greyhythe hear-kerra-out', scene: 'kerraHarbour' };
+  const harbour = { ...story(0), quest: QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1 };
+  const due = { key: 'tollhaven hear-kerra-out', scene: 'kerraHarbour' };
   assert.deepEqual(callDue(gear(harbour)), due, 'the second story begins with her word in Overlook');
 });
 

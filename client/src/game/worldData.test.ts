@@ -72,5 +72,5 @@ test('a port city’s social space is arrived at by its name; a desolate city’
 test('every patrol area and mission is locked but those the open list names; other kinds never are', () => {
   const { nodes } = sitesOf('continent-1', saltmere, ['saltgrass-downs', 'tidewall']);
   const locked = nodes.filter((node) => node.locked).map((node) => node.id);
-  assert.deepEqual(locked.sort(), ['broken-causeway', 'burned-mill', 'greyhythe', 'shrine-tides']);
+  assert.deepEqual(locked.sort(), ['broken-causeway', 'burned-mill', 'shrine-tides', 'tollhaven']);
 });

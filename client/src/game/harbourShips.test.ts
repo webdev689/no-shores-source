@@ -12,14 +12,14 @@ const MOORINGS = [
   [150, -100, 1.8],
   [60, -150, 1.4],
 ] as const;
-const LAYOUTS = [{ id: 'greyhythe', moorings: MOORINGS }];
-const HARBOUR = { id: 'greyhythe' };
+const LAYOUTS = [{ id: 'tollhaven', moorings: MOORINGS }];
+const HARBOUR = { id: 'tollhaven' };
 const STILL = { swell: undefined };
 
-const GREYHYTHE = QUESTS.findIndex((quest) => quest.id === 'greyhythe') + 1;
-const taskOf = (id: string) => QUESTS[GREYHYTHE - 1]?.tasks.findIndex((task) => task.id === id) ?? -1;
+const TOLLHAVEN = QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1;
+const taskOf = (id: string) => QUESTS[TOLLHAVEN - 1]?.tasks.findIndex((task) => task.id === id) ?? -1;
 const lane = (task: string): QuestState => ({
-  quest: GREYHYTHE,
+  quest: TOLLHAVEN,
   task: taskOf(task),
   counts: [],
   done: [],

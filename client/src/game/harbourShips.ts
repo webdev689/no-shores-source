@@ -21,7 +21,7 @@ const TITHE: ShipLook = { side: 'tithe' };
 /** The Grey Tithe as a captain's faction numbers it, and the rank its captains here hold: Major. */
 const CAPTAIN = { faction: 1, rank: 2 } as const;
 /** The story's task once the ship at the berth has got away: setting sail with Kerra, after Calder's duel. */
-const AWAY_AT = { quest: 'greyhythe', task: 'set-sail' } as const;
+const AWAY_AT = { quest: 'tollhaven', task: 'set-sail' } as const;
 /** How the ship at the berth gets away: seconds her sails take to set where she lies, how fast she gathers way
  *  (m/s each second) to her top speed (m/s), the radius of her turn out to sea (metres), and how far she has sailed
  *  once she is gone (metres). */

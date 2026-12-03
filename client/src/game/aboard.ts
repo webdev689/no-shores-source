@@ -40,7 +40,7 @@ const LOOP_FPS = 6;
 /** The forge keeps a figure's last card by its number: the helmsman's and the hands' are their own. */
 const HELMSMAN_ID = 950;
 /** The story's task from which Kerra sails with the player, at the helm while they walk the deck. */
-const KERRA_ABOARD = { quest: 'greyhythe', task: 'set-sail' } as const;
+const KERRA_ABOARD = { quest: 'tollhaven', task: 'set-sail' } as const;
 const HAND_IDS = 960;
 
 /** What the view aboard needs of the game: the movement rules, the player, and the forge's cards. */

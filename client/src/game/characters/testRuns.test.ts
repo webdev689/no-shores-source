@@ -99,13 +99,13 @@ test('the six entries in the Playlist order, then each story mission’s, named 
       ],
       [
         'story',
-        'Greyhythe · The whole mission',
+        'Tollhaven · The whole mission',
         "From Kerra's call in Overlook to setting sail · Not yet live",
         'node-overlook-social--story-9--test-ab12cd34',
       ],
       [
         'story',
-        'Greyhythe · The harbour',
+        'Tollhaven · The harbour',
         "From the way over to Portreeve Calder's duel · Not yet live",
         'node-saltgrass-downs--mission-2--story-10--test-ab12cd34',
       ],

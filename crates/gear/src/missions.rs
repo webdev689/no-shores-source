@@ -196,7 +196,7 @@ mod tests {
         assert_eq!(first.run_node(), "saltgrass-downs--mission-1");
         assert_eq!((first.fights.len(), first.storeys.len()), (4, 5), "four fights before the boss, a block each");
         let second = mission("mission-2").expect("the second mission");
-        assert_eq!((second.land.as_deref(), second.fights.len()), (Some("greyhythe"), 4), "four fights in a harbour");
+        assert_eq!((second.land.as_deref(), second.fights.len()), (Some("tollhaven"), 4), "four fights in a harbour");
         assert!(second.storeys.is_empty(), "laid on land, it lays no storeys");
         assert_eq!(of_node("saltgrass-downs").count(), 2);
         assert_eq!(of_node("highwater-fells").count(), 0);

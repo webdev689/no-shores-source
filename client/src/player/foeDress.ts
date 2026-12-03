@@ -217,7 +217,7 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     tone: 0,
     outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
   },
-  // Portreeve Calder, the Tithe's officer over Greyhythe, dressed for the quay and not the field: iron at the
+  // Portreeve Calder, the Tithe's officer over Tollhaven, dressed for the quay and not the field: iron at the
   // shoulders over leather, a short cloak, bareheaded, so he is never taken for Hask or the High Assessor.
   55: clothes(
     'male',
