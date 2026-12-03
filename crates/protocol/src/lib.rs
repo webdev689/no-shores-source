@@ -88,9 +88,8 @@ where
 
 /// The input an input's bytes hold: its number, its intent, what the player's figure shows, their dress when it
 /// changed, what their hands hold, the tick their screen showed, a foe asked for (a type and a rank) or every foe sent
-/// away, whether they ask to respawn, and whether they hold Use to revive an ally; or why they do not read. The bytes
-/// come from a player's machine, so the
-/// verifier passes them first. An input with no fight's numbers asks for nothing in the fight.
+/// away, whether they ask to respawn, whether they hold Use to revive an ally, and the rod's buttons; or why they do
+/// not read. The bytes come from a player's machine, so the verifier passes them first. An input with no fight's numbers asks for nothing in the fight.
 pub fn read_input(bytes: &[u8]) -> Result<Input, String> {
     input_of(&from_a_browser::<messages::Input>(bytes)?)
 }
@@ -128,8 +127,8 @@ fn input_of(input: &messages::Input<'_>) -> Result<Input, String> {
     let (sequence, arms, seen, respawn) = (input.sequence(), input.arms(), input.seen(), input.respawn());
     let ask = input.ask().and_then(|ask| gear_wire::asked_of(&ask));
     let spawn_level = input.spawn_level();
-    let (cast, menu, revive) = (cast_of(input), input.menu(), input.revive());
-    Ok(Input { sequence, intent, shown, dress, arms, seen, spawn, respawn, ask, spawn_level, cast, menu, revive })
+    let (cast, menu, revive, rod) = (cast_of(input), input.menu(), input.revive(), input.rod());
+    Ok(Input { sequence, intent, shown, dress, arms, seen, spawn, respawn, ask, spawn_level, cast, menu, revive, rod })
 }
 
 /// The cast an input carries, if it carries one: its aim only when it is three numbers, every one a number.
@@ -204,6 +203,7 @@ fn input_offset<'built>(
         earlier,
         menu: input.menu,
         revive: input.revive,
+        rod: input.rod,
     };
     messages::Input::create(builder, &args)
 }
@@ -497,6 +497,9 @@ pub fn body_of(numbers: &[f64]) -> Option<Body> {
     numbers.try_into().ok().map(Body::from_floats)
 }
 
+#[cfg(test)]
+#[path = "angler_wire_tests.rs"]
+mod angler_wire_tests;
 #[cfg(test)]
 #[path = "arrival_wire_tests.rs"]
 mod arrival_wire_tests;

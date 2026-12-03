@@ -434,6 +434,7 @@ dependencies = [
  "city",
  "combat",
  "dungeon",
+ "fishing",
  "foes",
  "gear",
  "isle",

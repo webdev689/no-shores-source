@@ -332,6 +332,7 @@ pub(crate) fn snapshot<'snapshot>(
         horses: &[],
         hollow: None,
         broken: &[],
+        anglers: &[],
     }
 }
 
@@ -377,6 +378,7 @@ fn an_input_reads_back_as_its_number_intent_look_dress_arms_view_ask_and_respawn
         cast: Some(room::Cast { spell: 8, aim: Some([3.0, -12.5, 0.25]) }),
         menu: true,
         revive: true,
+        rod: 3,
     };
     assert_eq!(read_input(&input_bytes(&sent)).unwrap(), sent);
     let unaimed = Input { cast: Some(room::Cast { spell: 2, aim: None }), ..sent.clone() };
@@ -386,8 +388,8 @@ fn an_input_reads_back_as_its_number_intent_look_dress_arms_view_ask_and_respawn
     let clearing = Input { spawn: Some(SpawnAsk::Clear), ..input(2, Controls::default()) };
     assert_eq!(read_input(&input_bytes(&clearing)).unwrap(), clearing);
     let plain = read_input(&input_bytes(&input(1, Controls::default()))).unwrap();
-    let asked = (plain.dress, plain.spawn, plain.intent.combat, plain.respawn, plain.revive);
-    assert_eq!(asked, (None, None, CombatInput::default(), false, false));
+    let asked = (plain.dress, plain.spawn, plain.intent.combat, plain.respawn, plain.revive, plain.rod);
+    assert_eq!(asked, (None, None, CombatInput::default(), false, false, 0));
     // An input with no fight's numbers at all asks nothing in the fight, and lays no aim's mark at the world's origin.
     let mut builder = flatbuffers::FlatBufferBuilder::new();
     let controls = Some(builder.create_vector(&[0.0; CONTROLS_FLOATS]));

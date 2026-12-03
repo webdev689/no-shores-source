@@ -62,19 +62,31 @@ pub struct AnglerSeen {
 pub fn sea_under(floor: &Floor, x: f64, y: f64) -> Option<f64> {
     match floor {
         Floor::Land(ground, _) => matches!(ground.water_at(x, y), land::ground::WaterAt::Sea).then_some(0.0),
-        Floor::Island(heights) => (movement::Terrain::height_at(heights.as_ref(), x, y) < 0.0).then_some(0.0),
+        Floor::Island(heights) => island_sea_under(heights, x, y),
         Floor::Flat | Floor::Dark | Floor::Sea(_) | Floor::Deck(_) | Floor::Dungeon(_) => None,
     }
 }
 
-/// Whether a look from feet at `feet` (yaw, radians clockwise from north, and pitch, up positive) meets the sea
-/// `CAST_AHEAD_M` ahead, within the rod's reach of it, in a room that is no social space nor a home. The page's
-/// prompt asks it too.
+/// The sea's surface under a point of a sea island's ground, 0 m where the ground lies under it.
 #[must_use]
-pub fn sea_ahead(floor: &Floor, social: bool, feet: [f64; 3], [yaw, pitch]: [f64; 2]) -> bool {
+pub fn island_sea_under(heights: &movement::Heights, x: f64, y: f64) -> Option<f64> {
+    (movement::Terrain::height_at(heights, x, y) < 0.0).then_some(0.0)
+}
+
+/// Whether a look from feet at `feet` (yaw, radians clockwise from north, and pitch, up positive) meets the sea
+/// `CAST_AHEAD_M` ahead, within the rod's reach of it, in a room that is no social space nor a home.
+#[must_use]
+pub fn sea_ahead(floor: &Floor, social: bool, feet: [f64; 3], look: [f64; 2]) -> bool {
+    !social && looks_at_sea(|x, y| sea_under(floor, x, y), feet, look)
+}
+
+/// Whether a look from `feet` meets the sea `under` gives, as `sea_ahead` asks it; the page's prompt asks it of the
+/// ground it predicts on.
+#[must_use]
+pub fn looks_at_sea(under: impl Fn(f64, f64) -> Option<f64>, feet: [f64; 3], [yaw, pitch]: [f64; 2]) -> bool {
     let eye = [feet[0], feet[1], feet[2] + movement::TUNING.eye];
     let point = cast_point(eye, libm::sin(yaw), libm::cos(yaw), libm::sin(pitch));
-    !social && sea_under(floor, point[0], point[1]).is_some_and(|surface| over_water(point[2], surface))
+    under(point[0], point[1]).is_some_and(|surface| over_water(point[2], surface))
 }
 
 impl Room {

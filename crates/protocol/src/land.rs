@@ -71,6 +71,8 @@ pub struct Snapshot<'snapshot> {
     pub hollow: Option<[f64; 5]>,
     /// What a hit breaks broken, a bit each (`Room::broken_bits`); empty, and left out of the bytes, with none.
     pub broken: &'snapshot [u8],
+    /// Every line out or just ended (`Room::anglers_seen`), whole each time; left out when there are none.
+    pub anglers: &'snapshot [room::gather::fishing::AnglerSeen],
 }
 
 /// How many numbers a foe crosses as, packed: its glance, then its role, type, rank, faction, phase, alertness and
@@ -256,6 +258,7 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
     let ships = (!ships.is_empty()).then(|| builder.create_vector(&ships));
     let taken = (!snapshot.taken.is_empty()).then(|| builder.create_vector(snapshot.taken));
     let horses = (!snapshot.horses.is_empty()).then(|| horses_vector(&mut builder, snapshot.horses));
+    let anglers = (!snapshot.anglers.is_empty()).then(|| anglers_vector(&mut builder, snapshot.anglers));
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -285,9 +288,26 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         horses,
         hollow,
         broken,
+        anglers,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
+}
+
+/// Every line out or just ended, as the snapshot carries them: a line cast at the sea is node -1.
+fn anglers_vector<'built>(
+    builder: &mut flatbuffers::FlatBufferBuilder<'built>,
+    anglers: &[room::gather::fishing::AnglerSeen],
+) -> flatbuffers::WIPOffset<flatbuffers::Vector<'built, flatbuffers::ForwardsUOffset<messages::Angler<'built>>>> {
+    let each: Vec<_> = (anglers.iter())
+        .map(|angler| {
+            let act = Some(builder.create_vector(&angler.act));
+            let from = Some(builder.create_vector(&angler.from));
+            let node = angler.node.map_or(-1, i16::from);
+            messages::Angler::create(builder, &messages::AnglerArgs { player: angler.player, act, from, node })
+        })
+        .collect();
+    builder.create_vector(&each)
 }
 
 /// Every horse standing or galloping, as the snapshot carries them.

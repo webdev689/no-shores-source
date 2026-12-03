@@ -60,6 +60,8 @@ table Input {
   menu: bool;
   // Whether the player holds Use to revive a fallen ally beside them.
   revive: bool;
+  // The rod's buttons (crates/room/src/gather/fishing.rs): 1 while Use is held for it, 2 to put the line away.
+  rod: ubyte;
 }
 
 // A ship's course in the sea room: the world points it sails through in turn, x then y in metres, and its pace, one of
@@ -209,8 +211,8 @@ table Joined {
 // stand with a node's section: 0 inside it or on its edge, 1 outside and warned to go back, with the ticks left, 2
 // dead by straying, 3 dead by a fall in a social space, each with the ticks since. A number, not a schema enum, so the
 // TypeScript flatc makes stays erasable. The player the snapshot is for has their fighter whole (`fighter`); everyone
-// else's is `packed` (crates/protocol/src/pack.rs). Last, the life skill whose act they work at a node: 0 none, else
-// the skill's number and one (1 Forestry, 2 Quarrying, 3 Gathering, 4 Fishing).
+// else's is `packed` (crates/protocol/src/pack.rs). Last, the life skill whose act they work at a node, or Fishing
+// while their line is out: 0 none, else the skill's number and one (1 Forestry, 2 Quarrying, 3 Gathering, 4 Fishing).
 table Seen {
   player: uint;
   acknowledged: uint;
@@ -718,6 +720,18 @@ table Snapshot {
   hollow: [double];
   // In a fleet room, each fire barrel afloat: its number, then where it floats (x, y, z), four numbers a barrel.
   barrels: [double];
+  // On land, every line out or just ended (Angler), whole in each snapshot.
+  anglers: [Angler];
+}
+
+// A line out or just ended (crates/room/src/gather/fishing.rs): its angler, the rod's act as its numbers
+// (crates/fishing/src/act_numbers.rs), where the angler stood as they cast (x, y, z), and the node of water it was cast
+// into by its number among the room's, or -1 for the sea.
+table Angler {
+  player: uint;
+  act: [double];
+  from: [double];
+  node: short = -1;
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it
