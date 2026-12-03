@@ -15,7 +15,17 @@ fn the_page_is_given_the_islands_plan_and_the_ground_its_room_stands_on() {
     assert_eq!(json["dungeon"], "crypt");
     assert_eq!(json["placements"].as_array().map(Vec::len), Some(plan.placements.len()));
     assert_eq!(json["wrecks"].as_array().map(Vec::len), Some(plan.sites.wrecks.len()));
-    assert!(json.get("nodes").is_none(), "its nodes come with each player's gear, where the room stands them");
+    // Each node as the room numbers it, so a spent one is drawn worked: where it stands for a player is the gear's
+    // word.
+    let nodes: Vec<[usize; 2]> = serde_json::from_value(json["nodes"].clone()).expect("nodes");
+    let growth = |node: &isle::nodes::Node| match node.growth {
+        isle::nodes::Growth::Tree => 0,
+        isle::nodes::Growth::Rock => 1,
+        isle::nodes::Growth::Shrub => 2,
+    };
+    let planned: Vec<[usize; 2]> = plan.nodes().iter().map(|node| [node.placement, growth(node)]).collect();
+    assert!(!planned.is_empty(), "a ruin grows nodes");
+    assert_eq!(nodes, planned);
     let at = [512_000.5, 301_000.25];
     let floats: Vec<f64> = heights_bytes(seed, "tundra", at)
         .chunks_exact(8)

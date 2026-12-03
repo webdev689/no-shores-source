@@ -42,6 +42,9 @@ export interface IslePlan {
   readonly wrecks: readonly (readonly [x: number, y: number, lies: number])[];
   readonly ring: readonly Point2[];
   readonly placements: readonly IslePlacement[];
+  /** Its life skills' nodes in the room's order, spent or not: the placement each is, and 0 a tree, 1 a rock, 2 a
+   *  shrub. None from a plan that does not send them. */
+  readonly nodes?: readonly (readonly [placement: number, growth: number])[];
   /** The blocks the room stands the modules' solids as; empty from a room that does not send them. */
   readonly blocks: readonly IsleBlock[];
 }
@@ -127,6 +130,10 @@ export function readIslePlan(text: string): IslePlan {
     ),
     ring: list(plan.ring, 'ring points', (each) => point(each, 'a ring point')),
     placements,
+    nodes:
+      plan.nodes === undefined
+        ? []
+        : list(plan.nodes, 'nodes', (each) => numbers(each, 2, 'a node') as unknown as readonly [number, number]),
     blocks:
       plan.blocks === undefined
         ? []
