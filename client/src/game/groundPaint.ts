@@ -55,7 +55,12 @@ export function paintOfLayouts(
     }),
   );
   const near = layouts.filter(
-    (layout) => layout.paths.length || layout.ways.length || layout.squares.length || chalkBoxes.has(layout),
+    (layout) =>
+      layout.paths.length ||
+      layout.ways.length ||
+      layout.squares.length ||
+      layout.hub?.verges.length ||
+      chalkBoxes.has(layout),
   );
   // of a city's town, only its ways and squares that reach into the window
   type Box = readonly [number, number, number, number];
@@ -163,9 +168,13 @@ export function paintOfLayouts(
     }
   }
   for (const layout of near) {
+    // its paths, and an explore hub's trodden earth along its flagstones, under them, fraying out into the grass
     for (const path of layout.paths)
       for (let k = 0; k + 1 < path.points.length; k++)
         layLine(0, path.points[k], path.points[k + 1], PATH_WIDTH_M[path.tier] / 2);
+    for (const verge of layout.hub?.verges ?? [])
+      for (let k = 0; k + 1 < verge.points.length; k++)
+        layLine(0, verge.points[k], verge.points[k + 1], verge.width / 2);
     // A building run's floor: a keep's and an undercroft's paved, a mine's trodden earth, over its beats and along
     // its passages as wide as its rooms and galleries.
     for (const run of layout.runs ?? []) {

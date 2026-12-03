@@ -42,7 +42,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   limbs sweeping up into its crown, a lantern hung on a chain from each, its crown one of the world's own trees grown
   3.3 times over and sunk in the trunk so its leaves spread from the bark's head; West Lane runs in from the arrival
   green, Gate Lane north-east to the Breach's gate in a hollow of its own, Pathway Lane east to the Pathway Gate, shut,
-  its palisade running up either bank; its keepers are the Mage, the vault and the mail.
+  its palisade running up either bank; its keepers are the Mage, the vault and the mail. Its lanes are flagstones,
+  trodden earth fraying from their sides and round the square's rim into the grass; its earth paths and yards are
+  painted on the ground, their edges soft and wandering, as a patrol area's paths are.
 - **The Breach's hollow.** The Sunken Gate (`breach-gate`, [[Modules]]) stands at Gate Lane's foot 150 m east and 150 m
   north of the oak, unturned, entered from the south: its yard on floors laid in bands that hug it, so the banks
   rise close round its ledges and its cliff, with the sealed doorway, stands into the bank behind it. Gate Lane's
@@ -55,10 +57,12 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   wandering out by up to a third, and the banks then climb in ledges of about 4 m to a rolling top 14 to 17 m over the
   dell, closing it all round, the carving fading to the land 140 m past the claim. Flat pads at the town's level cover
   its floors, gathered from a 2 m grid into about 110 rectangles, so every solid stands where it was laid: the town's
-  solids are the layout's, in their order, their boxes the layout's boxes, and it lays no paths of its own. The rest of
-  the town (its plaza's bounds and level, its keepers' stations, its townsfolk's ways and posts, its trees and bushes,
-  its places by name and its walks' grain) is the layout's `hub`, written only where a town stands. A hub with no town
-  is walked along one lane, a track, from its first spawn to the middle of its claim, and carves nothing.
+  solids are the layout's, in their order, their boxes the layout's boxes, its earth paths and yards the layout's ways,
+  lanes painted as a village's are (`paintOfLayouts`), and it lays no paths of its own. The rest of the town (its
+  plaza's bounds and level, its keepers' stations, its townsfolk's ways and posts, its trees and bushes, its places by
+  name, its walks' grain and the trodden earth along its flagstones and round its square, painted only) is the layout's
+  `hub`, written only where a town stands. A hub with no town is walked along one lane, a track, from its first spawn to
+  the middle of its claim, and carves nothing.
 - **Its woods.** A town stands shrouded in forest (`forest::woods`), of the trees its climate grows tall in its groves,
   in the shares its cast grows them (on Saltmere six oaks to four pines): one about every 7 m over the claim, in nine
   squares of ten, thinning to none 120 m past its edge; each at least 2.5 m off every floor as laid (on the level

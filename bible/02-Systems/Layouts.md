@@ -678,16 +678,16 @@ with their lamps (Grey Point Light's is open between eight iron posts, its lamp 
 the paths, and grows each layout's plantings where they were planted, as its own kind, a great tree grown as it was
 laid (`plantedOf`). An explore hub's town stands as a city's social space does, its walks' flagstones in their grain.
 
-The paths and a village's ways and squares are the terrain's own ground ([[Game]], "The ground's pictures"): painted
-within 2.5 km of the eye (`paintOfLayouts`) as a distance from their edges, a metre a texel at finest, the paths, a
-street, a lane and a field in one channel (earth), a road and a market in the next (paving), a green and a clearing in
-neither, so they keep the land's own ground, and a third (only where a chalk layout is painted) holds that layout's
-claim, its wings and the 140 m fade band past them, where its cliffs stand, up to any other layout's claim; the claim is
-filled a row at a time and measured by a distance transform, so its cost is the texels, not the texels times its edges.
-The terrain draws them in its dirt's and paving's grain, their edges wandering as trodden ones do, a path paler in its
-middle and darker where the grass is worn into it. The terrain lays carved cliffs in strata of rock, white in a chalk
-claim and only on its raised, steep ground, so its floors keep their grass, and draws the land's carving as far as the
-layouts are drawn (the middle ground, [[Game]]).
+The paths, a village's ways and squares and an explore hub's trodden earth along its flagstones are the terrain's own
+ground ([[Game]], "The ground's pictures"): painted within 2.5 km of the eye (`paintOfLayouts`) as a distance from their
+edges, a metre a texel at finest, the paths, a street, a lane, a field and a hub's trodden earth in one channel (earth),
+a road and a market in the next (paving), a green and a clearing in neither, so they keep the land's own ground, and a
+third (only where a chalk layout is painted) holds that layout's claim, its wings and the 140 m fade band past them,
+where its cliffs stand, up to any other layout's claim; the claim is filled a row at a time and measured by a distance
+transform, so its cost is the texels, not the texels times its edges. The terrain draws them in its dirt's and paving's
+grain, their edges wandering as trodden ones do, a path paler in its middle and darker where the grass is worn into it.
+The terrain lays carved cliffs in strata of rock, white in a chalk claim and only on its raised, steep ground, so its
+floors keep their grass, and draws the land's carving as far as the layouts are drawn (the middle ground, [[Game]]).
 
 ## In the World Editor
 

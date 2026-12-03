@@ -261,6 +261,7 @@ test("an explore hub's node takes its town's keepers, its townsfolk's ways and p
     plants: [],
     areas: [],
     grains: [],
+    verges: [],
   } as const;
   const laid: NodeLayout = { ...square('underbough', 0, 0), kind: 'social', spawns: [[-40, 0]], hub };
   const drawn: Parameters<typeof laidNodes>[0][number] = { id: 'underbough', ring: [], spawns: [], centre: [0, 0] };

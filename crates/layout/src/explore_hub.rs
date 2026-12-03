@@ -18,6 +18,7 @@ use land::pads::Pad;
 use land::sculpts::{Sculpt, Sculpts};
 use land::sites::Node;
 use serde::Serialize;
+use town::grown::Way;
 
 /// How high a town's banks stand over its dell, metres, before the massif's slow roll (`massif_at`, 0.7 to 1.15 of
 /// it): over two storeys' roofs, so a dell's woods close round its houses, its trees standing on the banks' ledges and
@@ -32,7 +33,8 @@ const SUNK_M: f64 = 1.2;
 
 /// What the page and the bake take of an explore hub's town that its seating does not carry: its plaza's bounds and
 /// its level, its keepers' stations, the ways its townsfolk walk and the posts they keep, its trees and bushes, its
-/// places by name, and the grain its walks' flagstones run in (each indexing the layout's solids, the town's own).
+/// places by name, the grain its walks' flagstones run in (each indexing the layout's solids, the town's own), and the
+/// trodden earth fraying from its flagstones and its square's rim into the grass, painted on the ground.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Hub {
     pub bounds: [f64; 4],
@@ -43,6 +45,7 @@ pub struct Hub {
     pub plants: Vec<Plant>,
     pub areas: Vec<NamedPlace>,
     pub grains: Vec<Grain>,
+    pub verges: Vec<Way>,
 }
 
 /// A drawn social node's layout on `ground` as it lies before any layout's sculpt: its town's, in a climate of `biome`,
@@ -90,8 +93,12 @@ pub fn laid(node: &Node, ground: &Ground, biome: Option<&str>) -> Layout {
     let carved = Sculpts::from(vec![layout.sculpt.clone()]);
     let standing: Vec<[f64; 4]> = social.solids.iter().filter_map(|solid| footprint(solid, social.level)).collect();
     layout.plantings = crate::forest::woods(&ring, &town.floors, (ground, &carved), &standing, (biome, seed));
-    layout.seating =
-        Seating { pads: pads_over(&town.floors, social.level), solids: social.solids, ..Seating::default() };
+    layout.seating = Seating {
+        pads: pads_over(&town.floors, social.level),
+        solids: social.solids,
+        ways: town.ways,
+        ..Seating::default()
+    };
     layout.hub = Some(Hub {
         bounds: social.bounds,
         level: social.level,
@@ -101,6 +108,7 @@ pub fn laid(node: &Node, ground: &Ground, biome: Option<&str>) -> Layout {
         plants: social.plants,
         areas: social.areas,
         grains: social.grains,
+        verges: town.verges,
     });
     layout
 }

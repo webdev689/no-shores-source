@@ -1,7 +1,7 @@
 // A landmass's node layouts as the layout crate serialises them (the land worker hands them over as JSON), and what
 // the game reads off them: each node's section and spawns, and which layouts stand near a point.
 import type { CityPlant, Pad, Solid, Square, Way } from '../city/plan.ts';
-import type { Post, StationInfo, Ways } from '../game/nodes.ts';
+import type { Post, StationInfo, Ways } from '../city/townsfolk.ts';
 import type { Grain } from '../city/walkGrain.ts';
 import { breakablesOf } from './smashing.ts';
 import type { LaidBreakable } from '../laidBreakable.ts';
@@ -64,8 +64,8 @@ export interface LaidRun {
 }
 
 /** An explore hub's town (the layout crate's `explore_hub::Hub`): its plaza's bounds and level, its keepers' stations,
- *  its townsfolk's ways and posts, its trees and bushes, its places by name, and the grain of its walks' flagstones
- *  (each by its place among the layout's solids). */
+ *  its townsfolk's ways and posts, its trees and bushes, its places by name, the grain of its walks' flagstones (each
+ *  by its place among the layout's solids), and the trodden earth fraying from its flagstones into the grass. */
 export interface LaidHub {
   readonly bounds: readonly [number, number, number, number];
   readonly level: number;
@@ -75,6 +75,7 @@ export interface LaidHub {
   readonly plants: readonly CityPlant[];
   readonly areas: readonly { readonly name: string; readonly at: Point }[];
   readonly grains: readonly Grain[];
+  readonly verges: readonly Way[];
 }
 
 /** A node's layout. */

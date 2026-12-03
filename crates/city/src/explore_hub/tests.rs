@@ -2,7 +2,7 @@
 //! with the movement rules over its own boxes, every built thing clear of its ways and on its floors, the shut Pathway
 //! Gate, the Breach's gate in its hollow, the oak's roots, its named places and its talkers.
 
-use super::underbough::{BREACH_AT, FLOORS};
+use super::underbough::{BREACH_AT, FLOORS, SQUARE_M, VERGE_M};
 use super::{ExploreHub, lay};
 use crate::collision::{Box2, into_boxes};
 use crate::hub::tests::{Ground, planned};
@@ -12,6 +12,7 @@ use crate::solids::{Material, Shape};
 use crate::stations::StationKind;
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, TUNING, standing, step_body};
 use std::sync::OnceLock;
+use town::grown::WayKind;
 
 /// Underbough laid on continent 1's ground with the ring and spawns drawn for it there, once for every test.
 fn town() -> &'static ExploreHub {
@@ -259,6 +260,43 @@ fn a_lantern_hangs_from_each_of_the_oaks_limbs_over_its_roots() {
         assert!((3.0..5.5).contains(&high), "a lantern's glass hangs {high:.1} m over the square");
         assert!(lantern.size[0] < 0.65 && lantern.size[1] > 0.1, "a lantern's glass, neither coals nor a pane");
     }
+}
+
+#[test]
+fn its_earth_is_painted_on_the_ground_and_trodden_earth_frays_from_its_flagstones_and_the_squares_rim() {
+    let hub = town();
+    let oak = oak();
+    let from_oak = |at: [f64; 2]| libm::hypot(at[0] - oak[0], at[1] - oak[1]);
+    // Its paths and yards of earth are laid as a village's lanes, painted, not built: the only earth built is the bed
+    // round the oak's roots.
+    assert_eq!(hub.ways.len(), 4, "the path past the gate, the stable's lane and yard, the smiths' yard");
+    assert!(hub.ways.iter().all(|way| way.kind == WayKind::Lane));
+    let earth = hub.social.solids.iter().filter(|solid| solid.material == Material::Earth);
+    assert!(earth.clone().count() == 1 && earth.into_iter().all(|bed| from_oak([bed.at[0], bed.at[1]]) < 0.01));
+    // Every flagstone of the lanes stands in trodden earth reaching VERGE_M past its sides.
+    let lines = |points: &[[f64; 3]]| -> Vec<[[f64; 2]; 2]> {
+        points.windows(2).map(|pair| [[pair[0][0], pair[0][1]], [pair[1][0], pair[1][1]]]).collect()
+    };
+    let flags =
+        hub.social.solids.iter().filter(|solid| solid.material == Material::Path && solid.shape == Shape::Block);
+    for flag in flags.filter(|flag| flag.size[0] < 10.0) {
+        let middle = [flag.at[0], flag.at[1]];
+        let in_verge = hub.verges.iter().any(|verge| {
+            verge.width >= flag.size[0] + 2.0 * VERGE_M - 1e-9
+                && lines(&verge.points).into_iter().any(|line| from_segment(middle, line) < 1e-6)
+        });
+        assert!(in_verge, "a flagstone at {middle:?} has trodden earth along its sides");
+    }
+    // The square's rim is ringed with it, under the paving's edge and out into the grass.
+    let rim = hub.verges.last().expect("the square's rim");
+    assert!(rim.points.first() == rim.points.last(), "the rim's ring closes");
+    for point in &rim.points {
+        assert!(
+            (from_oak([point[0], point[1]]) - SQUARE_M).abs() < 1e-6,
+            "the rim's ring runs round the paving's edge"
+        );
+    }
+    assert!((rim.width - 2.0 * VERGE_M).abs() < 1e-9);
 }
 
 #[test]

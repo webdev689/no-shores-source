@@ -11,13 +11,17 @@ mod yards;
 
 use crate::social::Social;
 use land::ground::Ground;
+use town::grown::Way;
 
-/// A town's hand-laid plan in the world: its social space, and its dell's floor as capsules
-/// `[x1, y1, x2, y2, half]` (world metres) for the layout's sculpt to leave at the land's level.
+/// A town's hand-laid plan in the world: its social space; its dell's floor as capsules `[x1, y1, x2, y2, half]`
+/// (world metres) for the layout's sculpt to leave at the land's level; its earth paths and yards, laid as a village's
+/// lanes are; and the trodden earth fraying from its flagstones into the grass, painted on the ground only.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExploreHub {
     pub social: Social,
     pub floors: Vec<[f64; 5]>,
+    pub ways: Vec<Way>,
+    pub verges: Vec<Way>,
 }
 
 /// The town drawn as node `id` with its ring and spawns, laid on `ground`; None for an id with no town.
@@ -48,8 +52,9 @@ fn bearing_of(direction: [f64; 2]) -> f64 {
 }
 
 /// Everything laid in a town's own frame moved by `by` onto the world: its solids and their grains, its keepers, its
-/// ways and posts, its plants, its places and its floors. Its ring and spawns are the drawn ones, already there.
-fn moved(social: &mut Social, floors: &mut [[f64; 5]], by: [f64; 2]) {
+/// townsfolk's ways and posts, its plants, its places, its floors, and its laid and trodden ground. Its ring and spawns
+/// are the drawn ones, already there.
+fn moved(social: &mut Social, floors: &mut [[f64; 5]], (ways, verges): (&mut [Way], &mut [Way]), by: [f64; 2]) {
     let shift = |at: &mut [f64; 2]| {
         at[0] += by[0];
         at[1] += by[1];
@@ -70,6 +75,10 @@ fn moved(social: &mut Social, floors: &mut [[f64; 5]], by: [f64; 2]) {
         plant.at[1] += by[1];
     }
     social.areas.iter_mut().for_each(|area| shift(&mut area.at));
+    for point in ways.iter_mut().chain(verges.iter_mut()).flat_map(|way| way.points.iter_mut()) {
+        point[0] += by[0];
+        point[1] += by[1];
+    }
     for floor in floors {
         floor[0] += by[0];
         floor[1] += by[1];

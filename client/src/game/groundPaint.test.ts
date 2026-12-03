@@ -70,6 +70,15 @@ test("a village's street and lane are painted in earth to their widths, and are 
   assert.ok(Math.abs(reachAt(paint, 0, 31, 0) - 1) < 0.2 && reachAt(paint, 0, 33.5, 0) < 0, 'a lane is 4 m wide');
 });
 
+test("an explore hub's trodden earth along its flagstones is painted in earth to its width, and is not paving", () => {
+  const hub = { ...layout([]), hub: { verges: [way('Lane', 9.8)] } } as unknown as NodeLayout;
+  const paint = paintOfLayouts([hub], [0, 0], 2500, [0, 0]);
+  assert.ok(paint, 'a hub with only its verges is painted');
+  assert.ok(Math.abs(reachAt(paint, 0, 4.5, 0) - 0.9) < 0.2, 'four metres off its middle, 0.9 m inside its 9.8 m');
+  assert.ok(reachAt(paint, 0, 7.5, 0) < -1, 'past its edge it is outside');
+  assert.ok(reachAt(paint, 0, 0.5, 1) <= -3.9, 'it is not paving');
+});
+
 test("a city's road in is paved and its streets earth, painted round them, and a town out of the window not at all", () => {
   const town = { ways: [way('Road', 16), way('Street', 6, 40.5)], squares: [] };
   const paint = paintOfLayouts([], [0, 0], 100, [0, 0], town);

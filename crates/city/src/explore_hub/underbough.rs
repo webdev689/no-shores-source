@@ -16,6 +16,7 @@ use crate::social::{Grain, NamedPlace, Social};
 use crate::solids::{Material, Shape, Solid};
 use crate::stations::StationKind;
 use land::ground::Ground;
+use town::grown::{Way, WayKind};
 
 /// The dell's floors, `[x1, y1, x2, y2, half]`: the villa's basin, West Lane, the arrival green, the stable yard and
 /// the lane to it, Gate Lane and its foot before the Breach's hollow, the hollow in bands hugging the gate's yard (so
@@ -168,7 +169,7 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
     let level = ground.height_at(origin[0], origin[1]);
     let mut laid = Laid::default();
     let mut grown = Vec::new();
-    lanes(level, &mut laid);
+    let (mut ways, mut verges) = lanes(level, &mut laid);
     square(level, &mut laid);
     super::oak::oak(level, &mut laid.solids, &mut grown);
     laid.piece(stand_at("breach-gate", "way", BREACH_AT, level, [0.0, 1.0]));
@@ -177,9 +178,9 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
         laid.solids.extend(house(each, level));
     }
     yards::dress(level, &houses, &mut laid);
-    let (ways, posts) = super::underbough_folk::life(&laid);
+    let (walked, posts) = super::underbough_folk::life(&laid);
     grown.extend(plants(&laid.solids));
-    grown.extend(trees(level, &houses, &ways, &laid.solids, &grown));
+    grown.extend(trees(level, &houses, &walked, &laid.solids, &grown));
     let mut social = Social {
         bounds,
         level,
@@ -189,7 +190,7 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
         stations: laid.stations,
         board: None,
         visitor_spots: Vec::new(),
-        ways,
+        ways: walked,
         posts,
         moorings: Vec::new(),
         plants: grown,
@@ -198,8 +199,8 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
         homes: Vec::new(),
     };
     let mut floors = FLOORS.to_vec();
-    moved(&mut social, &mut floors, origin);
-    ExploreHub { social, floors }
+    moved(&mut social, &mut floors, (&mut ways, &mut verges), origin);
+    ExploreHub { social, floors, ways, verges }
 }
 
 /// Every house of the town: West Lane's and the other lanes', those round the square, the Hall, the Bough, the Post
@@ -240,28 +241,21 @@ pub(crate) fn named_house(houses: &[House], name: &str) -> House {
     houses[at]
 }
 
-/// A strip of ground from `from` to `to`, `wide` across, in pieces short enough that the city's drawing a few
-/// centimetres nearer than it stands bends none: a lane's flagstones (each with its grain, running along it), a yard's
-/// trodden earth, a lawn.
-pub(crate) fn strip(laid: &mut Laid, level: f64, (from, to): ([f64; 2], [f64; 2]), wide: f64, material: Material) {
+/// A lane's flagstones from `from` to `to`, `wide` across, each with its grain running along it, in pieces short
+/// enough that the city's drawing a few centimetres nearer than it stands bends none.
+pub(crate) fn strip(laid: &mut Laid, level: f64, (from, to): ([f64; 2], [f64; 2]), wide: f64) {
     let along = [to[0] - from[0], to[1] - from[1]];
     let long = libm::hypot(along[0], along[1]);
     let pieces = (long / 4.0).ceil().max(1.0);
     let turn = turn_toward([along[0] / long, along[1] / long]);
-    let high = if material == Material::Path { 0.06 } else { 0.05 };
     for piece in 0..pieces as u32 {
         let share = (f64::from(piece) + 0.5) / pieces;
         let middle = [from[0] + along[0] * share, from[1] + along[1] * share, level];
-        if material == Material::Path {
-            let grain = Grain {
-                solid: laid.solids.len(),
-                turn: turn.rem_euclid(std::f64::consts::PI),
-                middle: from,
-                width: wide,
-            };
-            laid.grains.push(grain);
-        }
-        laid.solids.push(Solid::upright(Shape::Block, middle, [wide, long / pieces, high], material).turned(turn));
+        let grain =
+            Grain { solid: laid.solids.len(), turn: turn.rem_euclid(std::f64::consts::PI), middle: from, width: wide };
+        laid.grains.push(grain);
+        laid.solids
+            .push(Solid::upright(Shape::Block, middle, [wide, long / pieces, 0.06], Material::Path).turned(turn));
     }
 }
 
@@ -271,22 +265,36 @@ pub(crate) fn round(at: [f64; 2], level: f64, radius: f64, high: f64, material: 
     Solid::upright(disc, [at[0], at[1], level], [2.0 * radius, 2.0 * radius, high], material)
 }
 
-/// The lanes laid as flagstones (West Lane, Gate Lane, Pathway Lane to the gate, the alley to the Well Green, the
-/// Hall's walk), a round at each bend; the path on past the gate as a track of earth; the Well Green's lawn and the
-/// paving round its well; the earth of the stable's lane and yard and of the smiths' yard; the Bough's flagged yard
-/// before its door, from the square's rim.
-fn lanes(level: f64, laid: &mut Laid) {
+/// The flagstone walks, each its turns and its width: West Lane, Gate Lane, Pathway Lane to the gate, the alley to the
+/// Well Green, and the Hall's walk.
+const WALKS: [(&[[f64; 2]], f64); 5] = [
+    (&[[-29.6, 0.0], [-160.0, 0.0]], 7.0),
+    (&[[20.9, -20.9], [40.0, -40.0], [122.0, -107.3], [150.0, -114.5]], 5.0),
+    (&[[29.6, 0.0], [92.0, 10.0], [147.6, 12.0]], 5.0),
+    (&[[-10.5, 27.8], [-10.5, 50.0], [-4.5, 59.0], [-1.2, 63.8]], 3.2),
+    (&[[0.0, -29.8], [0.0, -36.0]], 3.0),
+];
+
+/// The town's trodden earth, each its turns and its width: the path on past the Pathway Gate, the stable's lane and
+/// its yard (a round, its one point twice), and the smiths' yard, its far end short so its round end keeps to the yard.
+const EARTH: [(&[[f64; 2]], f64); 4] = [
+    (&[[152.6, 12.0], [235.0, 22.0]], 3.5),
+    (&[[-150.0, 3.6], [-150.0, 38.0]], 4.0),
+    (&[[-150.0, 38.0], [-150.0, 38.0]], 24.0),
+    (&[[-65.25, 3.6], [-65.25, 15.75]], 15.5),
+];
+
+/// How far trodden earth spreads from the flagstones' sides and the square's rim into the grass, metres.
+pub(crate) const VERGE_M: f64 = 1.4;
+
+/// The lanes laid as flagstones, a round at each bend; the Well Green's lawn and the paving round its well; the
+/// Bough's flagged yard before its door, from the square's rim. Returns the town's earth paths and yards, painted on
+/// the ground as a village's lanes are, and the trodden earth fraying from its flagstones and the square's rim.
+fn lanes(level: f64, laid: &mut Laid) -> (Vec<Way>, Vec<Way>) {
     let path = Material::Path;
-    let walks: [(&[[f64; 2]], f64); 5] = [
-        (&[[-29.6, 0.0], [-160.0, 0.0]], 7.0),
-        (&[[20.9, -20.9], [40.0, -40.0], [122.0, -107.3], [150.0, -114.5]], 5.0),
-        (&[[29.6, 0.0], [92.0, 10.0], [147.6, 12.0]], 5.0),
-        (&[[-10.5, 27.8], [-10.5, 50.0], [-4.5, 59.0], [-1.2, 63.8]], 3.2),
-        (&[[0.0, -29.8], [0.0, -36.0]], 3.0),
-    ];
-    for (points, wide) in walks {
+    for (points, wide) in WALKS {
         for pair in points.windows(2) {
-            strip(laid, level, (pair[0], pair[1]), wide, path);
+            strip(laid, level, (pair[0], pair[1]), wide);
         }
         // A bend's round runs its flagstones on as the way into it runs.
         for pair in points.windows(2).take(points.len() - 2) {
@@ -296,14 +304,25 @@ fn lanes(level: f64, laid: &mut Laid) {
             laid.solids.push(round(pair[1], level, wide / 2.0, 0.065, path));
         }
     }
-    strip(laid, level, ([152.6, 12.0], [235.0, 22.0]), 3.5, Material::Earth);
     laid.solids.push(round(WELL_AT, level, 13.0, 0.04, Material::Lawn));
     laid.grains.push(Grain { solid: laid.solids.len(), turn: 0.0, middle: WELL_AT, width: 13.0 });
     laid.solids.push(round(WELL_AT, level, 6.5, 0.07, Material::Paving));
-    strip(laid, level, ([-150.0, 3.6], [-150.0, 28.0]), 4.0, Material::Earth);
-    laid.solids.push(round([-150.0, 38.0], level, 12.0, 0.05, Material::Earth));
-    strip(laid, level, ([-65.25, 3.6], [-65.25, 23.5]), 15.5, Material::Earth);
-    strip(laid, level, (polar(39.6, 45.0), polar(29.1, 45.0)), 19.0, path);
+    let (yard_from, yard_to, yard_wide) = (polar(29.1, 45.0), polar(39.6, 45.0), 19.0);
+    strip(laid, level, (yard_from, yard_to), yard_wide);
+    let way = |points: &[[f64; 2]], width: f64| Way {
+        kind: WayKind::Lane,
+        width,
+        points: points.iter().map(|&[x, y]| [x, y, level]).collect(),
+    };
+    let earth = EARTH.iter().map(|&(points, wide)| way(points, wide)).collect();
+    let mut verges: Vec<Way> = WALKS.iter().map(|&(points, wide)| way(points, wide + 2.0 * VERGE_M)).collect();
+    // The yard's verge stops short of the door by as far as its round end reaches past the yard's far corners.
+    let (half, reach) = (yard_wide / 2.0, yard_wide / 2.0 + VERGE_M);
+    let short = polar(39.6 - (reach * reach - half * half).sqrt(), 45.0);
+    verges.push(way(&[yard_from, short], yard_wide + 2.0 * VERGE_M));
+    let rim: Vec<[f64; 2]> = (0..=48).map(|step| polar(SQUARE_M, f64::from(step) * 7.5)).collect();
+    verges.push(way(&rim, 2.0 * VERGE_M));
+    (earth, verges)
 }
 
 /// Oak Square: its paving, benches facing the oak, lamp posts round its rim, the Mage's stall and the vault's facing
