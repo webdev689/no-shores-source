@@ -95,7 +95,7 @@ interface InBlock {
 }
 
 /** A block's rooms, joined copy by copy: the kept character's trip is in this very block. */
-const BLOCKS: Copies = {
+export const BLOCKS: Copies = {
   most: FOREST_COPIES,
   full: FOREST_FULL,
   kept: (name, { trek }) => trekIn(forestRoom(name), trek),

@@ -2,15 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GearState } from '../../network/gearMessages.ts';
 import type { RoomLink } from '../../network/roomConnection.ts';
-import { FOREST_COPIES, FOREST_FULL, forestRoom, NO_WAY_HERE } from '../rooms.ts';
-import { type Copies, grounded, joinCopies, joiner, onwardBackOrHome, onwardOrBack } from './roomJoin.ts';
+import { FOREST_FULL, NO_WAY_HERE } from '../rooms.ts';
+import { BLOCKS } from './forestGame.ts';
+import { grounded, joinCopies, joiner, onwardBackOrHome, onwardOrBack } from './roomJoin.ts';
 
-/** A block's rooms, as the forest joins them: the kept character's trip is in this very block. */
-const BLOCKS: Copies = {
-  most: FOREST_COPIES,
-  full: FOREST_FULL,
-  kept: (name, { trek }) => !!trek && trek.depth === forestRoom(name)?.depth,
-};
 const BLOCK = 'forest-underbough-w2900-d3';
 
 /** A join that finds the first `full` copies full, recording each name joined and each link closed. */
