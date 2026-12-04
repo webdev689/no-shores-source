@@ -25,7 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   forest ride
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
-- #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
+- #369 Life skills and Explore's forest in full: Forestry, Quarrying, Gathering and Fishing, and blocks without end
 
 ## Built
 
@@ -245,14 +245,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   story's choice to embark is made now the pathway is an open gate, and whether the held map should show the ride.
   #369 (Explore's forest) is built on this branch. At the owner's word it carries #372's houses' quests too (below),
   with the two records of the owner's answers on the forest they were built on.
-- **Explore's forest (#369)**: judge its seven blocks from their pictures (sent in its session; `npm run wasm`, then
-  `node tools/uiShot.mjs tools/forestShots.json` makes them again), say where the ride past Underbough's gate leads
-  into the first block ([[Open Questions]]), then say yes or no to the merge. It is based on #365's branch and merges
-  after it. Its `check (rest)` fails only on the schema check, because #365's branch is behind `main`'s cannonball
-  `shot` fields (CI fetches `main` too shallow to find the merge base; the pull request's comment says so): it clears
-  once #365's branch takes `main` in, which also meets conflicts in `Ambience.md` and this note, for #365 to settle.
-  The wilds kit's pieces, with the audit's fixes, are published with the owner's yes and named in
-  `content/islands/modules.json`.
+- **Life skills and Explore's forest (#369)**: try the four skills and the forest on the Test Ground (its course's
+  tree, rock, patch and pond; its panel's levels and its Explore button); read Claude's calls
+  ([[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]]); say whether a clean act should
+  be judged blow by blow in the room, which today takes the page's word for it (the pull request says what that would
+  take); then say yes or no to the merge. It is based on #365's branch and merges after it.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -364,16 +361,16 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   unseen, and two
   owners behind one door are unplayed in a deployed room. The migration that gives each home owned its id runs on the
   live accounts with the merge.
-- **Left by Explore's forest (#369)**: no room stands a block yet, nor the fade with its name and depth, nor the way
-  back by the way in; the cave has no underground stream, and its tunnel shows from above as a ridge of rock; what a
-  player finds inside is decided
-  ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]) and
-  none of it built; the free models for its rocks, cliffs, floor pieces and set pieces wait on the owner's picks; a
-  horse is not yet ridden on a trail; a block's navmesh for foes is untried (a block runs to 500 m, past any passage's);
-  nothing is drawn past a block's edge. The page draws a kit's tree as a grown one whose trunk (an oak's 0.6 m round at
-  size 1) is wider than the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk,
-  as on the islands: found in the design pass, not yet seen in play. #368 also edits `Own Work`'s exceptions, so
-  whichever merges second meets a conflict there. Pictured headless only (SwiftShader).
+- **Left by life skills and Explore's forest (#369)**, tested offline only, pictured headless (SwiftShader): no
+  block is played in a deployed room, nor a gather or a cast; a company rides the public copies, its own copy not built;
+  fishing's keeper in Overlook, fishing off a deck and weapons caught from the water are not built; the cave has no
+  underground stream, and its tunnel shows from above as a ridge of rock; the free models for its rocks, cliffs, floor
+  pieces and set pieces wait on the owner's picks; a horse is not yet ridden on a trail; nothing is drawn past a
+  block's edge. The page draws a kit's tree as a grown one whose trunk (an oak's 0.6 m round at size 1) is wider than
+  the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk, as on the islands.
+  The figures run for the tools' moves (felling, quarrying, reaping, angling) had two renders still running at the
+  session's end: its manifest is still to be taken into `content/forge/renders.json`. #368 also edits `Own Work`'s
+  exceptions, so whichever merges second meets a conflict there.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's

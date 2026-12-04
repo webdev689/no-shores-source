@@ -18,6 +18,7 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | Clean | A fish landed is always a clean gather, as the other acts' care is; a lost one pays nothing |
 | Where the sea is fished | Off a node's land and a sea island's ground, where the look meets the sea; not lakes or rivers, which the owner named no catch for, and not decks |
 | A node of water within reach | Comes before the sea, and E's other uses within reach come before the rod |
+| Where else a line is cast | About half of Explore's blocks hold a small woodland pond, off the trail, fished as a node; a dungeon's own water landmarks are each a node, and a dungeon with none stands none or one pool, pictured as Bog Pearl, where a chest would stand |
 | The wait's weather | A storm over the water where the sky's storm stands over half its strength; no weather under a dungeon's roof |
 | The bite's dice | The room's dice for the gather, a question of their own apart from the pay's |
 | A rod | No rod item is asked for: every player casts |
