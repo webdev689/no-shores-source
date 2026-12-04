@@ -140,6 +140,10 @@ def gate(files):
 
 def main():
     os.chdir(git('rev-parse', '--show-toplevel').strip() or '.')
+    # From a worktree git hands a hook an absolute GIT_DIR; a check that makes its own scratch repository (the deploy
+    # tests do) would write into this one: its index, and `git init` sets core.bare. From here git finds it by the folder.
+    for name in git('rev-parse', '--local-env-vars').split():
+        os.environ.pop(name, None)
     head = git('rev-parse', 'HEAD').strip()
     refused, gate_files = [], set()
     for line in sys.stdin.read().splitlines():
