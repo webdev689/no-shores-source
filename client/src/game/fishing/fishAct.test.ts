@@ -3,7 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { ROD_FLY_S, ROD_TUG_S } from '../../firstperson/rodFrames.ts';
 import { ACT_NUMBERS } from '../../rules/fishingRules.ts';
-import { type ActView, ENDINGS, FLY_S, PHASES, TUG_S, actView, lineBeats, lineOut } from './fishAct.ts';
+import { type ActView, ENDINGS, FLY_S, LINE_NEAR_M, PHASES, TUG_S, actView, lineBeats, lineOut } from './fishAct.ts';
+import { castOf } from './fishWorld.ts';
 
 test("the page reads every field of the room's act where the rules lay it", async () => {
   // fishing_door_tests.rs writes it: an act mid-fight, its numbers and its fields by name.
@@ -28,6 +29,17 @@ test("the page reads every field of the room's act where the rules lay it", asyn
 
 test("the rod in the hand keeps the act's flight and bite", () => {
   assert.deepEqual([ROD_FLY_S, ROD_TUG_S], [FLY_S, TUG_S]);
+});
+
+test("the page's flight, bite, nearest line and landing are the room's", async () => {
+  // page_numbers_tests.rs writes them, the landing of a cast 7.5 m from (3, -2) along 120 degrees.
+  const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const { fishing } = JSON.parse(written) as {
+    fishing: { tugS: number; flyS: number; lineNearM: number; landing: [number, number] };
+  };
+  assert.deepEqual([TUG_S, FLY_S, LINE_NEAR_M], [fishing.tugS, fishing.flyS, fishing.lineNearM]);
+  const { at } = castOf([3, -2, 0], 120, 7.5);
+  assert.ok(Math.hypot(at[0] - fishing.landing[0], at[1] - fishing.landing[1]) < 1e-9, `${at} vs ${fishing.landing}`);
 });
 
 test('a line sounds as it is thrown, lands, nibbles, bites, darts, is reeled, is landed or lost; first seen, nothing', () => {

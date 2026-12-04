@@ -6,7 +6,7 @@ import { FOREST_HUBS, exploreHref } from '../network/forestLink.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
-import { field, heading, hint, labelled, numberIn, press, presses } from './panelKit.ts';
+import { field, heading, hint, labelled, press, presses, wholeIn } from './panelKit.ts';
 
 /** The life skills by the number the room gives each. */
 export const SKILL_NAMES = ['Forestry', 'Quarrying', 'Gathering', 'Fishing'] as const;
@@ -22,7 +22,7 @@ export function skillsNodes(ui: Interface, gear: GearState, ask: (asked: GearAsk
   const rows = SKILL_NAMES.map((name, skill): Node => {
     const id = `tg:skill:${skill}`;
     const level = levelAt(gear.standing?.skillXp[skill] ?? 0);
-    const asked = Math.round(numberIn(ui, id, level, 0, LEVEL_MOST, level));
+    const asked = wholeIn(ui, id, level, 0, LEVEL_MOST, level);
     return labelled(`${name} ${level}`, {
       gap: 6,
       width: 'grow',
@@ -44,7 +44,7 @@ export function skillsNodes(ui: Interface, gear: GearState, ask: (asked: GearAsk
 
 /** Explore's forest past each hub town's ride, opened at the block typed, in a new tab of the game played alone. */
 function exploreNodes(ui: Interface): Node[] {
-  const depth = Math.round(numberIn(ui, 'tg:forest', 1, 1, DEPTH_MOST));
+  const depth = wholeIn(ui, 'tg:forest', 1, 1, DEPTH_MOST);
   const open = (hub: string) => () => window.open(`${import.meta.env.BASE_URL}${exploreHref(hub, depth)}`, '_blank');
   return [
     heading('Explore'),

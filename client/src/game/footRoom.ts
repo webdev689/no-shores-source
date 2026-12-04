@@ -14,7 +14,8 @@ import { type CombatRules, startCombatRules } from '../rules/combatRules.ts';
 import { type FoeType, rosterOf } from '../rules/roster.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import { heardBreaks, joinedRoom } from './patrolBreaksHeard.ts';
-import { type SkillShown, type Working, skillMove } from './skillMoves.ts';
+import { type SkillShown, skillMove } from './skillMoves.ts';
+import { SKILLS } from './skills/nodeShapes.ts';
 
 /** Other players' figures loop a move at this many frames a second where their screen gave no frame. */
 export const OTHERS_FPS = 6;
@@ -33,7 +34,7 @@ export function nextOtherId(): number {
 
 /** The life skills another player's snapshot may say they work, by its number; a fishing's line is the rod's own
  *  (its state is not in the snapshot), so it is left to the figure as it is. */
-const SWUNG: readonly (Exclude<Working['skill'], 'fishing'> | null)[] = ['forestry', 'quarrying', 'gathering', null];
+const SWUNG = SKILLS.map((skill) => (skill === 'fishing' ? null : skill));
 
 /** The move another player's figure shows working the life skill the room numbers `work`, `seconds` into it, in
  *  `dress`, as `forge` draws it: none for a fishing, nor where the forge draws its move for the dress not yet. */

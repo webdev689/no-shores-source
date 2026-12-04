@@ -20,6 +20,7 @@ import { CAST, REEL, STRIKE, endWords } from './fishWords.ts';
 import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
 import { LinePrediction } from './linePrediction.ts';
 import { meterNode } from './reelMeter.ts';
+import { SKILLS } from '../skills/nodeShapes.ts';
 
 type Point = readonly [number, number, number];
 
@@ -27,7 +28,7 @@ type Point = readonly [number, number, number];
 export const ROD_HELD = 1;
 export const ROD_PUT_AWAY = 2;
 /** Fishing's number among the life skills, as a node names its skill. */
-const FISHING = 3;
+const FISHING = SKILLS.indexOf('fishing');
 /** How long a line's end is told, seconds. */
 const TOLD_S = 3;
 /** The cue (content/audio/freesound.json) each beat of a line plays, silent until the owner picks its recording; null
