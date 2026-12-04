@@ -10,14 +10,23 @@ export const FRAME_MOST_S = 0.1;
  *  and never so many at once that they wait behind its clock. */
 export const TICKS_MOST_S = 0.3;
 
-/** The seconds past `FRAME_MOST_S` of a frame `elapsed` seconds long that the player's own ticks make up. */
+/** The seconds past `FRAME_MOST_S` of a frame `elapsed` seconds long that the player's own ticks make up: none while
+ *  a picture holds the page's clock. */
 export function lateSeconds(elapsed: number): number {
-  return Math.max(0, Math.min(TICKS_MOST_S, elapsed) - FRAME_MOST_S);
+  return QA_AHEAD.held ? 0 : Math.max(0, Math.min(TICKS_MOST_S, elapsed) - FRAME_MOST_S);
+}
+
+/** The seconds a frame `elapsed` seconds long moves the page on: at most `FRAME_MOST_S`, none while a picture holds
+ *  the page's clock (`__qaHold`). */
+export function frameSeconds(elapsed: number): number {
+  return QA_AHEAD.held ? 0 : Math.min(FRAME_MOST_S, elapsed);
 }
 
 /** Seconds a development page's picture driver asks the page's clock moved on by, all at the next frame
- *  (`__qaClock`, qaViews.ts): a headless frame moves it too little to picture what time drives. */
-export const QA_AHEAD = { seconds: 0 };
+ *  (`__qaClock`, qaViews.ts): a headless frame moves it too little to picture what time drives. `held`, the page's
+ *  clock stands still between those steps (`__qaHold`), so an effect a tenth of a second long can be pictured at a
+ *  moment of its own. */
+export const QA_AHEAD = { seconds: 0, held: false };
 
 /** The seconds asked ahead since the last frame, taken once. */
 export function aheadTaken(): number {

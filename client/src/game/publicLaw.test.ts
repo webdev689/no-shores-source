@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { HEROIC, MARK, PUBLIC_KIND, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import {
+  askedHour,
   askedMinute,
   askedPublic,
   bannerOf,
@@ -146,6 +147,10 @@ test('the dev address asks for an event, and the minute that starts it at once i
   assert.equal(askedMinute('?at=saltgrass-downs&minute=29891550'), 29_891_550);
   for (const search of ['?at=x', '?minute=', '?minute=1.5', '?minute=-3', '?minute=noon'])
     assert.equal(askedMinute(search), null, search);
+  assert.equal(askedHour('?at=saltgrass-downs&hour=21.5'), 21.5);
+  assert.equal(askedHour('?hour=0'), 0, 'midnight');
+  for (const search of ['?at=x', '?hour=', '?hour=24', '?hour=-1', '?hour=dusk'])
+    assert.equal(askedHour(search), null, search);
   // The Downs run the Fissure in even slots, minute 0, 30, 60..., and the raid in odd ones, minute 15, 45, 75...
   // (crates/room/src/public/mod.rs schedule).
   assert.equal(minuteShift('saltgrass-downs', 'fissure', 31), 29);
