@@ -1,6 +1,13 @@
 // Reading what the room module answers the page: a text lent to it and its answer taken back, and the answer's JSON
 // checked whole at the boundary, each fault thrown naming whose answer it was, so nothing unchecked is drawn from.
-import type { IsleBlock, IslePlacement, Point2 } from './passageRules.ts';
+
+/** A point of a ground's own frame: metres, x east, y south. */
+export type Point2 = readonly [number, number];
+/** A module set on a ground, as an island's placement is: its number in the islands' contract, its base's middle
+ *  (x, y, z), the bearing it faces, its size and its lift. */
+export type IslePlacement = readonly [number, number, number, number, number, number, number];
+/** A solid: west, north, east, south, top. */
+export type IsleBlock = readonly [number, number, number, number, number];
 
 /** A JSON object as it comes, every field still unchecked. */
 export type Raw = Record<string, unknown>;
@@ -96,3 +103,22 @@ export const u32 = (value: number, what: string): number =>
     : (() => {
         throw new Error(`${what} ${value} is no whole number the room module takes`);
       })();
+
+/** Reads a ground's heights (`movement::Heights::to_floats`, little-endian) as its numbers, as an island's are held,
+ *  or throws by `fail` if they are no grid; empty bytes (no ground above) are null. */
+export function readHeights(bytes: Uint8Array, fail: (what: string) => never): Float64Array | null {
+  if (bytes.length === 0) return null;
+  if (bytes.length % 8 !== 0) fail(`ground of ${bytes.length} bytes is no whole count of numbers`);
+  const floats = new Float64Array(bytes.slice().buffer);
+  // A grid's west, north, cell, columns and rows, then a height for each of its cells.
+  const [columns = NaN, rows = NaN] = [floats[3], floats[4]];
+  if (
+    !Number.isInteger(columns) ||
+    !Number.isInteger(rows) ||
+    columns < 2 ||
+    rows < 2 ||
+    floats.length !== 5 + columns * rows
+  )
+    fail(`ground of ${floats.length} numbers is no grid`);
+  return floats;
+}

@@ -3,8 +3,15 @@
 // laid by the same rules the room lays it by, so the page draws and predicts on the room's own ground. Every point of
 // a tract is in its own frame: metres, x east, y south, z up.
 import { exportsOf } from '../../../server/roomExports.ts';
-import { type IsleBlock, type IslePlacement, type Point2, readPassageHeights } from './passageRules.ts';
-import { answerChecks, askRoom, u32 } from './roomAnswers.ts';
+import {
+  answerChecks,
+  askRoom,
+  type IsleBlock,
+  type IslePlacement,
+  type Point2,
+  readHeights,
+  u32,
+} from './roomAnswers.ts';
 
 /** A way into or out of a tract: its middle on the trail and the way it faces, into the tract. */
 export interface ForestDoor {
@@ -91,6 +98,8 @@ export const tractBlocks = (tract: ForestTract): readonly IsleBlock[] => [
 
 const { fail, objectOf, finite, whole, text, numbers, point, list, oneOf, parsed, placement, block, ring } =
   answerChecks("the forest's");
+// shortcut: a block's heights' faults are worded as a passage zone's are; `fail` once the owner agrees the words.
+const GROUND_FAIL = answerChecks("the passages'").fail;
 
 /** A bearing in radians, clockwise from north: one past a whole turn either way was sent in degrees. */
 const bearing = (value: unknown, what: string): number => {
@@ -248,8 +257,9 @@ export function startForestDoors(module: WebAssembly.Module | WebAssembly.Instan
     },
     heights: (hub, week, depth) => {
       const [onWeek, atDepth] = stop(week, depth);
-      return readPassageHeights(
+      return readHeights(
         askRoom(exports, hub, (address, length) => exports.room_forest_heights(onWeek, atDepth, address, length)),
+        GROUND_FAIL,
       );
     },
   };
