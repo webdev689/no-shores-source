@@ -87,7 +87,7 @@ impl Room {
         self.finds.places.push([x, y, self.floor.height_at(x, y), 0.0]);
         let place = self.finds.places.len() - 1;
         self.finds.groups.push(place);
-        let chest = crate::finds::Chest { place, number: CHAPEL_NUMBER, until: u64::MAX, vault: false, hidden: false };
+        let chest = crate::finds::Chest { place, number: CHAPEL_NUMBER, vault: false, hidden: false };
         self.finds.chests.push(chest);
         self.finds.count = self.finds.chests.len();
     }

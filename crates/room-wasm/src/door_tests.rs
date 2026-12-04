@@ -394,42 +394,6 @@ fn a_course_is_furnished_and_each_players_gear_is_theirs_alone() {
 }
 
 #[test]
-fn a_patrol_on_overlooks_island_sends_its_nodes_chests_and_searchables() {
-    let mut patrol = node_file();
-    patrol["continent"] = json!("continent-1");
-    patrol["ring"] = json!([[-400.0, -400.0], [400.0, -400.0], [400.0, 400.0], [-400.0, 400.0]]);
-    patrol["bounds"] = json!([-500.0, -500.0, 500.0, 500.0]);
-    // Its layout's twelve resource places, as the bake writes them.
-    let places: Vec<[f64; 2]> =
-        (0..12).map(|at| [f64::from(at % 4) * 80.0 - 120.0, f64::from(at / 4) * 80.0 - 80.0]).collect();
-    patrol["resources"] = json!(places);
-    // And its ten chest places and six crates, as the bake writes them; and seven crates and a rock among the props a
-    // page playing alone sends, of which the room takes the crates.
-    patrol["chests"] = json!((0..10).map(|at| [f64::from(at) * 30.0 - 150.0, 300.0, 0.0]).collect::<Vec<_>>());
-    patrol["holders"] =
-        json!((0..6).map(|at| [f64::from(at), 0.0, f64::from(at) + 0.8, 0.8, 0.0, 0.8, 41_816.0]).collect::<Vec<_>>());
-    patrol["props"] =
-        json!((0..8).map(|at| [if at < 7 { 41_816.0 } else { 41_704.0 }, 0.0, 9.0, 0.8, 9.8, 0.0]).collect::<Vec<_>>());
-    assert!(open_node(patrol.to_string().as_bytes()));
-    assert!(set_difficulty(2), "Abyss");
-    assert!(!set_difficulty(3), "no such seas");
-    let player = room_join();
-    room_tick();
-    let sent = gear(player);
-    let nodes: Vec<f64> = messages::root_as_from_room(&sent).unwrap().gear().unwrap().nodes().unwrap().iter().collect();
-    assert_eq!(nodes.len(), 12 * 7, "every one of its twelve places, seven numbers each");
-    let quarried = |node: &[f64]| node[3] == 0.0 && node[4] == 1.0 && node[5] == -1.0;
-    assert!(nodes.chunks(7).all(quarried), "piles of Brineglass, the island's own, quarried");
-    let gear = messages::root_as_from_room(&sent).unwrap().gear().unwrap();
-    assert_eq!(gear.chests().unwrap().len(), 2 * 6, "a chest for each five places, six numbers each");
-    assert_eq!(
-        gear.searchables().unwrap().len(),
-        3 * 8,
-        "one of thirteen crates in six searchable, eight numbers each"
-    );
-}
-
-#[test]
 fn a_social_space_shows_the_days_wares_and_sells_them_for_aurem_at_the_vendors_counter() {
     let mut social = node_file();
     social["id"] = json!("harbour-social");

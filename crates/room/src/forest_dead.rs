@@ -202,16 +202,15 @@ impl Room {
         searchable.push((holders.len() - 1, MARKED_NUMBER));
         let [x, y] = marks.cache;
         let place = [x, y, self.floor.height_at(x, y), 0.0];
-        let chest = Chest { place: 0, number: CACHE_NUMBER, until: u64::MAX, vault: false, hidden: false };
+        let chest = Chest { place: 0, number: CACHE_NUMBER, vault: false, hidden: false };
         self.finds = Finds {
             places: vec![place],
             groups: vec![0],
             holders,
-            patrol: true,
+            open_land: true,
             count: 1,
             chests: vec![chest],
             searchable,
-            searchable_until: u64::MAX,
             drawn: true,
             ..Finds::default()
         };

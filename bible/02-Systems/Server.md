@@ -197,28 +197,15 @@ on Cloudflare.
   dungeon's seed draws. A kill, in any node, pays by
   the room's seas ([[Gear]], "Where foes stand").
 - **Chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], Claude's
-  calls in [[Chests and Searchable Containers as Claude Builds Them]]): a patrol's room reads its node file's chest
-  places (`chests`, x, y and facing, [[Layouts]]) and its props that hold things (`holders`: box, foot, top and
-  model; from a page playing alone, every prop of its layout, `props`, keeping those the dungeon crate's families say
-  hold things, as the bake does), and stands a chest for every five places, two to four, each at a place no other holds;
-  each moves on after 5 minutes to another as a new chest, the first ones staggered so one moves every 5 minutes over
-  their count. One holder in six is searchable at once, 16 at most, drawn again every 10 minutes; a holder no body has
-  room to stand beside, at any of eight spots 0.6 m out round its box (a crate inside a tent, one walled in by others),
-  never is. A dungeon's room lays its own ([[Dungeons]], "In the rooms"). Every draw is made on the room's loot seed, on
-  a stream and a count of its own, at its first tick, after its host seeds it. A player opens each find once: it stays
-  for the rest, and the room keeps it opened for their account however often they rejoin. Opened, it pays them
-  ([[Gear]], "A find"): a chest's Vestige poured out of it toward them (`pour`; [[Gear]], "Drops"), a container's thrown
-  to their feet. A player's gear carries the chests standing they have not opened, six numbers each (number, x, y, z,
-  facing, 1 for a vault's chest), the containers, eight each (number, box, foot, top, model), the number of the last
-  find the room paid them for (`opened`), and in a dungeon how many of its chests they have opened of all it stands
-  (`chests_opened`, `chests_total`; `Room::chests_counted`).
-- **What breaks in a patrol** ([[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]];
-  [[Layouts]], "Breakables"): its room lays the node file's `breakables` (each its kind, its box and the boxes of
-  `boxes` it is; from a page playing alone, its layout's, kept as the bake keeps them), every one standing, numbered as
-  the layout lists them. A player's hit breaks one as a dungeon's: its boxes leave the room's course, its grid laid
-  again once, every player is told (`Broke`), and it drops as a dungeon's does; the snapshot's `broken` carries a bit
-  each. All stand again with the containers, every 10 minutes, each once no living body stands in its box, their boxes
-  back in the course.
+  calls in [[Chests and Searchable Containers as Claude Builds Them]]): a dungeon's room lays its own ([[Dungeons]],
+  "In the rooms"), and a forest block's its cache and searched dead ([[Explore's Forest]]). Every draw is made on the
+  room's loot seed, on a stream and a count of its own, at its first tick, after its host seeds it. A player opens each
+  find once: it stays for the rest, and the room keeps it opened for their account however often they rejoin. Opened, it
+  pays them ([[Gear]], "A find"): a chest's Vestige poured out of it toward them (`pour`; [[Gear]], "Drops"), a
+  container's thrown to their feet. A player's gear carries the chests standing they have not opened, six numbers each
+  (number, x, y, z, facing, 1 for a vault's chest), the containers, eight each (number, box, foot, top, model), the
+  number of the last find the room paid them for (`opened`), and in a dungeon how many of its chests they have opened of
+  all it stands (`chests_opened`, `chests_total`; `Room::chests_counted`).
 - **A patrol's dungeon** has a room of its own ([[Dungeons]], "In the rooms"), opened from its patrol's node file:
   its floor, its one spawn at the way in, a body standing there facing into the room, and the patrol's island band
   for its garrison's levels. The Grey Tithe's dungeon garrison stands where the Forge puts foes ([[Enemies]]). Beside

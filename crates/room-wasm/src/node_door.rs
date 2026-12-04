@@ -1,7 +1,7 @@
 //! A node's room opened from its file as the bake writes it (`bake::NodeFile`): its section, window and boxes, its
 //! garrison, counters, places, paths, resources, finds, public events, landing zones and Breach's gate.
 
-use crate::{Opened, breach_door, dungeon_door, finds_door, gear_door, keep, public_door, sent::Sent};
+use crate::{Opened, breach_door, dungeon_door, gear_door, keep, public_door, sent::Sent};
 use land::ground::Ground;
 use movement::Block;
 use movement::floats::BLOCK_FLOATS;
@@ -37,8 +37,6 @@ pub(crate) struct NodeFile {
     pub(crate) grounds: Option<public_door::NodeGrounds>,
     #[serde(default)]
     pub(crate) resources: Vec<[f64; 2]>,
-    #[serde(flatten)]
-    pub(crate) finds: finds_door::Finds,
     #[serde(default)]
     pub(crate) places: Vec<gear::quests::Place>,
     #[serde(default)]
@@ -51,26 +49,14 @@ pub(crate) struct NodeFile {
     /// Where a layout stood a Breach's gate's module and its quarter turns; its room stands the gate in its zone alone.
     #[serde(default)]
     pub(crate) breach: Option<([f64; 3], u8)>,
-    /// In a patrol area, what a player's hit breaks, as its layout lists them.
-    #[serde(default)]
-    pub(crate) breakables: Vec<Breakable>,
     /// In a hub town, its ride's end into its forest, where a trip sets out and comes home.
     #[serde(default)]
     pub(crate) forest: Option<[f64; 2]>,
 }
 
-/// A patrol's breakable as the layout writes it (`layout::breakables::Breakable`): what it is, its box, and the boxes
-/// of the course it is.
-#[derive(Debug, Deserialize, Clone)]
-pub(crate) struct Breakable {
-    kind: u8,
-    at: [f64; 6],
-    boxes: Vec<[f64; BLOCK_FLOATS]>,
-}
-
 /// Opens a new node's room from its file's text: its bodies stand on its window of the ground among its boxes, its
-/// kind's garrison stands (a patrol's territories' and runs' groups as players come near), and it judges against its
-/// section. Answers whether the text was a node with a section and a spawn.
+/// kind's garrison stands, and it judges against its section. Answers whether the text was a node with a section and a
+/// spawn.
 pub fn open_node(text: &[u8]) -> bool {
     let Ok(node) = serde_json::from_slice::<NodeFile>(text) else { return false };
     if node.ring.len() < 3 || node.spawns.is_empty() {
@@ -105,12 +91,6 @@ pub fn open_node(text: &[u8]) -> bool {
     let resource = gear::catalogue::catalogue().resources.iter().position(|found| found.continent == node.continent);
     if let Some(resource) = resource.filter(|_| patrol) {
         room.start_patrol(&node.id, u8::try_from(resource).unwrap_or_default(), &node.resources);
-        finds_door::lay(&mut room, node.finds);
-    }
-    if patrol {
-        let laid: Vec<room::dungeon_ground::breakables::Laid> =
-            node.breakables.into_iter().map(|each| (each.kind, each.at, each.boxes)).collect();
-        room.lay_breakables(&laid);
     }
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
@@ -124,10 +104,6 @@ pub fn open_node(text: &[u8]) -> bool {
     keep(Opened::Land { room: Box::new(room), node: Some((node.id, node.bounds)), refusal, sent });
     true
 }
-
-#[cfg(test)]
-#[path = "node_breakables_tests.rs"]
-mod node_breakables_tests;
 
 #[cfg(test)]
 #[path = "node_counters_tests.rs"]

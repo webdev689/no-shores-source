@@ -30,7 +30,6 @@ mod aboard_door;
 mod dress_door;
 mod dwelling_door;
 mod fighter_door;
-mod finds_door;
 mod fishing_door;
 mod fleet_door;
 mod forest_door;
