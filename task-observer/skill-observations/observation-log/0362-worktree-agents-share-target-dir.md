@@ -25,3 +25,8 @@ build scripts read files by manifest path if a build script panics with NotFound
 
 **Principle:** Isolating a worker's checkout does not isolate its build cache; a shared cache keyed only partly on the
 path can hand stale, path-baked artefacts back to the main tree.
+
+**Another instance (2026-12-04, PR #369):** removing twelve finished agent worktrees after an audit pass left room's
+and dungeon's build scripts in the shared `target/` pointing at a removed worktree; the next `npm run -s wasm` failed
+with "the content file: NotFound" until `cargo clean --release -p dungeon -p room`. A worktree removal step in the kit
+that cleans those two packages afterwards would close it.

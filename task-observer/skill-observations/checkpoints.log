@@ -273,3 +273,7 @@
 2026-12-03 23:30 [no-shores-source] session-start scan: files=225 parsed=216 principles=0
 2026-12-04 02:22 [no-shores-source] session-start scan: files=225 parsed=216 principles=0
 2026-12-04T04:31:20Z #365 third audit: findings fixed and pushed; pictures retaken on 15f6653c1; observations 504 (new) and 502 (second instance) logged
+2026-12-03T18:19:46Z session 19c432a7: checkpoint after research done; no new observations beyond 0488
+2026-12-03T18:48:17Z session 19c432a7: checkpoint, rules core merged; no new observations
+2026-12-03T20:27:50Z checkpoint: 0489, 0490 written
+2026-12-04T01:59:37Z checkpoint: wrote 0494 0495 0496
