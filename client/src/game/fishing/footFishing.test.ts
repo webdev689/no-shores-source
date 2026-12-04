@@ -177,7 +177,7 @@ test("the player's own line cast into a node of water lands on it before the roo
 test("in the first person the player's own line is tied at the rod's tip as drawn; another's at its figure's", () => {
   const fishing = new FootFishing(RULES);
   const waiting = actAt(2, { 5: 6, 6: 90 });
-  const other = { player: 2, act: waiting, from: [0, 1, 0] as const, node: POND.index };
+  const other = { player: 2, act: waiting, from: [0, 1, 0] as const, node: POND.index, ...PLAIN };
   fishing.heard({ anglers: [other], acknowledged: 0 }, 1, 0);
   const asked: (readonly [number, number])[] = [];
   const tipAt = (design: readonly [number, number]) => (asked.push(design), [0, 0, 1.5] as const);
