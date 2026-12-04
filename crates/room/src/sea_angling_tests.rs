@@ -148,6 +148,17 @@ fn the_schools_told_are_the_sea_laws_within_reach_in_open_water() {
 }
 
 #[test]
+fn near_a_coast_the_schools_over_its_land_are_not_told() {
+    let (mut sea, player) = at_rest();
+    // 500 m off the continent's west coast, x = 100 km: half the reach told lies over its land.
+    lie_at(&mut sea, player, [99_500.0, 150_000.0]);
+    let law = fishing::schools::near(99_500.0, 150_000.0, TOLD_M, sea.world_s());
+    let told = sea.schools_told(player);
+    assert!(law.iter().any(|school| school.x > 100_000.0), "the law stands some over the land");
+    assert!(!told.is_empty() && told.iter().all(|[x, _]| *x < 100_000.0), "only those at sea are told: {told:?}");
+}
+
+#[test]
 fn a_cast_into_a_school_is_a_schools_and_waits_half_as_long() {
     let (mut sea, player) = at_rest();
     let ship = sea.ships().find(|(each, _)| *each == player).map(|(_, ship)| ship).expect("at sea");
