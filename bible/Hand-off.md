@@ -241,10 +241,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   merge (no one in a home or buying one, no company in a Breach run). It carries #372's houses' quests, merged in at the
   owner's word, and all of it merges with #369, the one pull request the owner wants, whose description carries the
   steps before merging. Four questions on Underbough wait in [[Open Questions]] under Explore, and two on the houses'
-  quests. Two things in it need the owner's named yes, as deploys and publishing do: the rooms deploy even when the
-  accounts' deploy fails after their migration (`rooms.yml`); and the Sunken Gate's sound, which the owner said to
-  fix ("Fix the sound file"), still listed as on the Downs in `content/audio/freesound.json`, since a push of that
-  file from a branch starts its publishing workflow there and the push guard's bypass was refused.
+  quests, and four on what else gives materials every time. One thing in it needs the owner's named yes, as deploys
+  do: the rooms deploy even when the accounts' deploy fails after their migration (`rooms.yml`).
 - **Life skills and Explore's forest (#369)**: try the four skills and the forest on the Test Ground (its course's
   tree, rock, patch and pond; its panel's levels and its Explore button); read Claude's calls
   ([[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]]); say whether a clean act should

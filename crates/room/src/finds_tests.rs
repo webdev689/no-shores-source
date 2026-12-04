@@ -134,7 +134,7 @@ fn a_chest_held_open_a_second_within_reach_pays_its_player_and_stays_for_another
     room.tick();
     assert!(aurem(&room, player) > before, "opened at a second");
     let resource = room.player(player).expect("in").character.materials.resource(0);
-    assert!(resource >= 2, "two to four of the island's resource");
+    assert!(resource == 0 || (2..=4).contains(&resource), "none, or two to four of the island's resource");
     assert!(room.chests_for(player).iter().all(|(each, _)| *each != number), "gone for them");
     assert!(room.chests_for(other).iter().any(|(each, _)| *each == number), "still standing for another");
     assert_eq!((room.last_opened(player), room.last_opened(other)), (number, 0), "named as theirs alone");

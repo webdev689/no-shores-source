@@ -95,14 +95,13 @@ fn a_chests_vestige_is_of_its_level_and_its_source_and_a_search_finds_one_of_the
         .next()
         .expect("a Vestige");
     assert_eq!(dungeon.source, Source::Dungeon, "of the content it was found in");
+    // How often each holds the resource is measured below, one time in ten alike.
     for (find, holds) in [(Find::Search, SEARCH), (Find::DungeonSearch, DUNGEON_SEARCH)] {
         let searched = opened(find, 5, Difficulty::Normal, 2_000);
-        let with = searched.iter().filter(|each| each.resource > 0).count() as f64 / 2_000.0;
-        assert!((with - holds.resource_chance).abs() < 0.05, "{find:?}: {with}");
-        assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == holds.aurem));
+        assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == holds.aurem), "{find:?}");
     }
-    // A dungeon's chests hold fewer of the resource than a patrol's (2 to 4), its vault's 2 or 3; a dungeon's search
-    // as a patrol's.
+    // A dungeon's chest and its vault's hold fewer of the resource than a patrol's (2 to 4); a dungeon's search as
+    // a patrol's.
     assert_eq!([DUNGEON_CHEST.resource, VAULT_CHEST.resource, DUNGEON_SEARCH.resource], [[1, 3], [2, 3], [1, 1]]);
 }
 

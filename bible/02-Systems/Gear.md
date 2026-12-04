@@ -314,11 +314,11 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure Vestige
   coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
   smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
-  a Minor's Vestige; a container searched 8 Aurem, one of the resource and a Vestige one time in twenty, coloured as a
-  Minor's. Every chest and search holds its resource one time in ten alone (`MATERIAL_CHANCE`), the life skills being
+  a Minor's Vestige; a container searched 8 Aurem, one of the resource, and a Vestige one time in twenty coloured as a
+  Minor's. Every chest and search holds its resource only one time in ten (`MATERIAL_CHANCE`), the life skills being
   where materials come from
   ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]); a
-  dungeon's chests hold fewer of it than a patrol's, so a dungeon run again is no easy farm of it
+  dungeon's chest and its vault's hold less of it than a patrol's, so a dungeon run again is no easy farm of it
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
   the Aurem and the chances of a Vestige and an item by its reward, as a kill's. None pays XP or Essence. It is of the
   island's band's middle, raised by the room's seas, and a full stock takes none of the resource while the rest is paid

@@ -87,3 +87,7 @@ of a room.
 
 Replaced in part by [[The Roaming Animas as Claude Builds Them]]: the Duskraven's bolt is gone, and a crack of the
 Shadow Lashes breaks a wall its cone reaches.
+
+Replaced in part by
+[[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: the hidden
+vault's chest holds its resource one time in ten.

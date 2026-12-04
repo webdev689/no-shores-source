@@ -3,9 +3,9 @@
 //! began, so each begins one once; the questline under way, one at a time; and the nodes worked today, each spent for
 //! them until the day turns, as a sea island's are (`crate::activity`). A questline begun by a note at a block's
 //! depth leads two blocks deeper, to a marked body to search, then two more, to a cache to open. A body searched pays
-//! from the region's tables (`skills::Table`): one of all its materials by their weights, ship materials among them,
-//! as much of it as a gather at level 0 gives, and a gather's chances at level 0 of Aurem, a Vestige and a piece of
-//! gear. A cache pays a material drawn so, and Aurem by its block's depth.
+//! from the region's tables (`skills::Table`): one time in ten one of all its materials by their weights, ship
+//! materials among them, as much of it as a gather at level 0 gives; and a gather's chances at level 0 of Aurem, a
+//! Vestige and a piece of gear. A cache pays a material drawn so, one time in ten too, and Aurem by its block's depth.
 
 use crate::character::{Character, Stuff, UnknownKeys, Vestige};
 use crate::dice::{Dice, Purpose};
