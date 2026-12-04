@@ -64,7 +64,7 @@ const ISLAND = {
 
 /** The day's and week's draws as the panel reads them. */
 const DRAWN = {
-  ofTheDay: [{ continent: 'continent-1', patrol: 'saltgrass-downs', number: 1 }],
+  ofTheDay: [{ continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' }],
   dayModifier: 'burn-shadow',
   weekElite: { place: 'krakens-grotto', modifiers: ['brawler'], level: 26, opens: 24 },
   weekAbyss: { place: 'coral-halls', modifiers: [], level: 30, opens: 28 },
@@ -197,24 +197,23 @@ test('the port’s snapshot names its counters and moorings; the Playlist’s ba
   assert.equal(panel.playlist?.act.does, 'playlist');
 });
 
-test('a patrol zone’s snapshot: its levels, its dungeon of the day, resources, foes and the harder seas', () => {
+test('a patrol zone’s snapshot: its levels, its dungeons, resources, foes and the harder seas', () => {
   const patrol = entriesOf(islandPanelOf(ISLAND, true, FACTS)).find((entry) => entry.id === 'saltgrass-downs');
   assert.equal(patrol?.line, 'Patrol zone · Levels 1 to 5');
   const rows = Object.fromEntries(patrol?.rows ?? []);
-  assert.equal(rows['Dungeons'], "Three; today's is second");
+  assert.equal(rows['Dungeons'], 'Three');
   assert.equal(rows['Resources'], '3 places: iron, herbs');
   assert.equal(rows['Foes'], '2 Grey Tithe sites');
   assert.deepEqual([rows['Elite seas'], rows['Abyss seas']], ['Levels 10 to 14', 'Levels 20 to 24']);
-  assert.equal(rows['Today'], 'Burn (Shadow)');
+  assert.equal(rows['Today'], undefined, 'no dungeon of the day');
   assert.deepEqual(
     patrol?.glyphs.map((glyph) => [glyph.icon, glyph.says]),
     [
-      ['dungeon', "Dungeons: Three; today's is second"],
+      ['dungeon', 'Dungeons: Three'],
       ['resources', 'Resources: 3 places: iron, herbs'],
       ['foes', 'Foes: 2 Grey Tithe sites'],
       ['seas-elite', 'Elite seas: Levels 10 to 14'],
       ['seas-abyss', 'Abyss seas: Levels 20 to 24'],
-      ['burn', 'Today: Burn (Shadow)'],
     ],
   );
   assert.equal(patrol?.levels, 'Lv 1–5');
@@ -293,7 +292,7 @@ test('every tile is the same size, and a click on one does what it does, the Pla
   );
   assert.deepEqual(wordsIn(byId(node, 'island:overlook-social') ?? node), ['Overlook', 'Port']);
   assert.deepEqual(wordsIn(byId(node, 'island:overlook-playlist') ?? node), ['Playlist'], 'its kind its title');
-  assert.match(patrolTile?.label ?? '', /Dungeons: Three; today's is second/, 'its details read out');
+  assert.match(patrolTile?.label ?? '', /Dungeons: Three/, 'its details read out');
   assert.ok(byId(node, 'island:back'));
 });
 

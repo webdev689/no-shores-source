@@ -43,8 +43,8 @@ export interface RoomDoor {
   /** Gives the room back what its Breach kept (`breachKept`); whether it was taken. */
   breachRestore(kept: string): boolean;
   /** What is on at a Unix minute, as JSON: the day's and the week's numbers, the minutes to the next of each, each
-   *  island's dungeon of the day, the day's modifier, the week's two with their modifiers and levels, each island's
-   *  band at each tier, the revives, and each modifier's name and words. */
+   *  hub town's forest's dungeons of the day, the day's modifier, the week's two with their modifiers and levels, each
+   *  island's band at each tier, the revives, and each modifier's name and words. */
   activities(minute: number): string;
   /** Why each place is shut to a character of `level`, past the prologue or not, as JSON (each reason, or null where
    *  it is open): the dungeon of the day and the seas at each tier, an Elite Dungeon, and the week's two. */

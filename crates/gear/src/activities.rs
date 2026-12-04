@@ -1,6 +1,6 @@
-//! What is on, drawn by the day and the week: each island's dungeon of the day and the day's modifier, and the week's
-//! Elite and Abyss Dungeons with their modifiers. Every draw is seeded by the clock's day or week number alone, so
-//! every room and every page sees the same.
+//! What is on, drawn by the day and the week: the draw the dungeons of the day are picked by (the room's `forest_day`)
+//! and the day's modifier, and the week's Elite and Abyss Dungeons with their modifiers. Every draw is seeded by the
+//! clock's day or week number alone, so every room and every page sees the same.
 
 use crate::arts::arts;
 use crate::dice::Dice;
@@ -271,9 +271,6 @@ const DRAWS: u64 = 0x4143_5449_5649_5459;
 /// The kinds of draw: the day's dungeons, the day's modifier, the week's dungeons and the week's modifiers, and the
 /// board's bounties.
 const DAY_DUNGEONS: u64 = 0;
-/// A patrol zone's dungeons, which the day's is drawn among: the dungeon crate's `PER_PATROL`, which gear does not
-/// depend on (a room test holds them alike).
-pub const DUNGEONS_A_PATROL: usize = 6;
 const DAY_MODIFIER: u64 = 1;
 const WEEK_DUNGEONS: u64 = 2;
 const WEEK_MODIFIERS: u64 = 3;
@@ -298,13 +295,11 @@ pub(crate) fn burning(period: u64, kind: u64, nth: u32) -> u8 {
     every.get(drawn(period, kind, nth, every.len())).map_or(0, |art| art.id)
 }
 
-/// The patrol an island's dungeon of the day is in and its number there; none for a continent with no island.
+/// Which of `count` dungeons is the day's, drawn by the day and its place `nth` among the day's draws of dungeons (the
+/// room's `forest_day` draws one for each tier of each hub town's forest).
 #[must_use]
-pub fn dungeon_of_the_day(day: u64, continent: &str) -> Option<(&'static str, usize)> {
-    let index = ISLAND_PLACES.iter().position(|island| island.continent == continent)?;
-    let patrols = ISLAND_PLACES[index].patrols;
-    let pick = drawn(day, DAY_DUNGEONS, u32::try_from(index).ok()?, patrols.len() * DUNGEONS_A_PATROL);
-    Some((patrols[pick / DUNGEONS_A_PATROL], pick % DUNGEONS_A_PATROL))
+pub fn dungeon_of_the_day(day: u64, nth: u32, count: usize) -> usize {
+    drawn(day, DAY_DUNGEONS, nth, count)
 }
 
 /// The modifier every dungeon of the day carries at Elite and Abyss.

@@ -80,3 +80,30 @@ test('the Explore tile lands at its town', () => {
   screen.act('underbough');
   assert.deepEqual(done, ['land underbough']);
 });
+
+test("the Explore tile names its forest's dungeons of the day, the block and depth to ride to, and the day's modifier", () => {
+  const ofTheDay = [
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' },
+    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 13, block: 'The Stand' },
+    { continent: 'continent-1', hub: 'elsewhere', tier: 'abyss', depth: 22, block: 'Gorge' },
+  ];
+  const modifiers = { 'burn-shadow': { name: 'Burn (Shadow)', words: '' } };
+  const activities = { ofTheDay, dayModifier: 'burn-shadow', modifiers, bands: {} };
+  const facts = { ...FACTS, activities } as never;
+  const explore = entriesOf(islandPanelOf(SALTMERE as never, false, facts, BEACON)).find(
+    (entry) => entry.id === 'underbough',
+  );
+  assert.deepEqual(explore?.rows, [
+    ['Dungeons', "Today's: Hartswood · Depth 4, Normal dungeon; The Stand · Depth 13, Elite dungeon"],
+    ['Today', 'Burn (Shadow)'],
+  ]);
+  assert.deepEqual(
+    explore?.glyphs.map((glyph) => glyph.icon),
+    ['dungeon', 'burn'],
+    'its dungeons and the modifier they carry at Elite and Abyss',
+  );
+  const none = entriesOf(islandPanelOf(SALTMERE as never, false, FACTS, BEACON)).find(
+    (entry) => entry.id === 'underbough',
+  );
+  assert.deepEqual([none?.rows, none?.glyphs], [[], []], 'nothing drawn yet, nothing said');
+});

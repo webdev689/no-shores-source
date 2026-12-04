@@ -20,10 +20,7 @@ pub const REVIVES: u8 = 5;
 pub enum Pays {
     #[default]
     Nothing,
-    /// The shared patrol room's: the dungeon of the day's at Normal alone, while this patrol's dungeon is its island's
-    /// as the cache opens. It carries no day's modifier, so it pays no harder tier.
-    Today { patrol: String, number: usize },
-    /// A run's opened as its island's dungeon of the day, with that day's modifier: the day's, in that day alone.
+    /// A run's opened as a dungeon of the day, with that day's modifier: the day's, in that day alone.
     Day { day: u64 },
     /// The week's Elite or Abyss Dungeon's, in the week the run was opened for.
     Week { weekly: Weekly, week: u64 },
@@ -68,13 +65,6 @@ pub struct Run {
 }
 
 impl Run {
-    /// A patrol's shared dungeon's: the day's clear at Normal while it is its island's dungeon of the day, and nothing
-    /// more.
-    #[must_use]
-    pub fn today(patrol: &str, number: usize) -> Self {
-        Run { pays: Pays::Today { patrol: patrol.to_owned(), number }, zone: Some(patrol.to_owned()), ..Run::default() }
-    }
-
     /// Notes a clear counted toward an account's bounties on `day`: false for one counted already that day,
     /// since a cleared end post stands again ten minutes on with no player near, and its cache opens again.
     pub(crate) fn count_clear(&mut self, owner: &str, day: u64) -> bool {

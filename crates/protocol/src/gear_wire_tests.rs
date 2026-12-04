@@ -761,13 +761,22 @@ fn the_gear_message_carries_how_much_longer_an_art_recharges_in_the_room() {
     let mut plain = Room::new(Vec::new(), (0.0, 0.0));
     let player = plain.join().expect("a room with space");
     assert!((recharge(&plain, player) - 1.0).abs() < 1e-9, "no run: as tuned");
-    // A day whose modifier is Trickle, its dungeon of the day run at Elite.
-    let day = (0..400).find(|&day| gear::activities::modifier_of_the_day(day) == gear::activities::Modifier::Trickle);
-    let day = day.expect("a Trickle day");
-    let (patrol, number) = gear::activities::dungeon_of_the_day(day, "continent-1").expect("its dungeon");
-    let minute = day * 24 * 60;
-    assert_eq!(gear::clock::day_of(minute), day);
-    let of = room::RunOf::Patrol { patrol: patrol.to_owned(), number };
+    // A day whose modifier is Trickle, its Elite dungeon of the day run at Elite.
+    let elite_on = |day: u64| {
+        let minute = day * gear::clock::DAY_MINUTES;
+        let today = room::dungeons_of_the_day(minute).into_iter().find(|one| one.tier == gear::Difficulty::Elite);
+        (gear::activities::modifier_of_the_day(day) == gear::activities::Modifier::Trickle).then_some((minute, today?))
+    };
+    let (minute, today) = (0..400).find_map(elite_on).expect("a Trickle day");
+    let (hub, week) = (today.hub.to_owned(), gear::clock::week_of(minute));
+    let of = room::RunOf::Forest {
+        seed: 7,
+        style: "caverns".into(),
+        continent: today.continent.into(),
+        hub,
+        week,
+        depth: today.depth,
+    };
     let mut run = Room::dungeon_run(&of, gear::Difficulty::Elite, minute).expect("its run");
     let player = run.join().expect("a room with space");
     assert!((recharge(&run, player) - 1.5).abs() < 1e-9, "Trickle: half as long again");

@@ -190,8 +190,7 @@ fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
 
 impl Room {
     /// A patrol's dungeon by its number as its patrol's shared room, its garrison standing at the patrol's island band
-    /// of `levels`, its first clear at Normal paying the day's while it is its island's dungeon of the day: none for a
-    /// number past the patrol's dungeons.
+    /// of `levels`: none for a number past the patrol's dungeons.
     #[must_use]
     pub fn dungeon(patrol: &str, number: usize, levels: Option<(u8, u8)>) -> Option<Self> {
         if number >= dungeon::PER_PATROL {
@@ -199,7 +198,8 @@ impl Room {
         }
         let (seed, style) = dungeon::of_patrol(patrol, number);
         let (name, laid) = (format!("{patrol}--dungeon-{number}"), Dungeon::forge(seed, style));
-        let mut room = Self::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(Run::today(patrol, number)))?;
+        let run = Run { zone: Some(patrol.to_owned()), ..Run::default() };
+        let mut room = Self::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(run))?;
         room.place = Some(gear::gate::Place::PatrolDungeon);
         room.source = gear::Source::Dungeon;
         room.island = gear::activities::island_of(patrol).map(|island| island.continent);

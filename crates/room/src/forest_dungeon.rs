@@ -1,9 +1,9 @@
 //! A block's dungeon: one block in four by its seed holds one, never a village nor a glade. Its door stands at one of
 //! the block's spots off the trail, drawn from its seed, facing the trail: one of a sea island's three doors, whose
 //! style the dungeon behind it is laid in. Through it a player goes into a regular dungeon's run, laid and opened as a
-//! sea island's is (`RunOf::Sea`), from the block's seed at its hub town's island's levels, its tier rising with depth:
-//! Normal to depth 10, Elite to 20, Abyss deeper. The trip is kept in it (`gear::trek`), and coming out of it the
-//! player stands before the door in the block.
+//! sea island's is (`RunOf::Forest`), from the block's seed at its hub town's island's levels, its tier rising with
+//! depth: Normal to depth 10, Elite to 20, Abyss deeper; a dungeon of the day's run pays as one (`forest_day.rs`). The
+//! trip is kept in it (`gear::trek`), and coming out of it the player stands before the door in the block.
 
 use crate::forest_room::{Forest, refused};
 use crate::garrison::{draws_of, index};
@@ -19,8 +19,8 @@ const STYLES: [&str; 3] = ["caverns", "crypt", "mines"];
 /// One block in this many holds a dungeon.
 const ONE_IN: usize = 4;
 /// The deepest block whose dungeon is at Normal, and at Elite; deeper, Abyss.
-const NORMAL_DEEPEST: u32 = 10;
-const ELITE_DEEPEST: u32 = 20;
+pub(crate) const NORMAL_DEEPEST: u32 = 10;
+pub(crate) const ELITE_DEEPEST: u32 = 20;
 /// How far into the ground the door's module is sunk, as a sea island's (metres).
 const DOOR_SINK_M: f64 = 0.6;
 /// How far before the door a player coming out of it stands, as before a sea island's (metres).
@@ -89,7 +89,8 @@ impl Room {
     pub fn forest_dungeon(tract: &Tract, (hub, week, depth): (&str, u64, u32), minute: u64) -> Option<Self> {
         let door = door_of(tract)?;
         let continent = world::regions::of_node(hub)?.island.clone();
-        let of = RunOf::Sea { seed: door.seed, style: door.style.to_owned(), continent };
+        let (style, block) = (door.style.to_owned(), hub.to_owned());
+        let of = RunOf::Forest { seed: door.seed, style, continent, hub: block, week, depth };
         let mut room = Self::dungeon_run(&of, dungeon_tier(depth), minute)?;
         room.forest = Some(Forest::Dungeon { hub: hub.to_owned(), week, depth });
         Some(room)
