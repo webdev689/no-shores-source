@@ -72,7 +72,11 @@ jobs:
     # The longest part runs about 20 minutes on a hosted runner; the limit stops only a hung one.
     timeout-minutes: 60
     steps:
+      # The schema check holds every FlatBuffers table's fields to main where this branch left it, the merge base, which
+      # git finds only in whole histories: the rest's part fetches them all, main's among them.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: ${{ matrix.part == 'rest' && '0' || '1' }}
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -121,17 +125,14 @@ jobs:
             kept="/tmp/overlook-ships/${key//\//-}"
             [ -s "$kept" ] || curl -sSf --retry 5 -o "$kept" "$base$key"
           done
-      # The schema check holds every FlatBuffers table's fields to main's tip.
-      - name: Fetch main for the schema check
-        if: matrix.part == 'rest'
-        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
       - name: cargo xtask check ${{ matrix.part }}
         run: cargo xtask check ${{ matrix.part }}
-      # How the Lattice's renders lay into the forge's tables, on the runner's own Python: the wave's frame-cutting
-      # test needs Pillow, so it runs in the Lattice workflow, which installs it.
+      # How the Lattice's renders lay into the forge's tables, and the publisher's refusals, on the runner's own Python.
+      # The tests that need Pillow do not run here: the wave's frame-cutting runs in the Lattice workflow, which
+      # installs it, and the dark strip's (test_forge_publish.py DarkStrip) in the figures workflow's publish job.
       - name: Check the forge publisher lays the Lattice in
         if: matrix.part == 'rest'
-        run: python3 -I tools/test_forge_lattice.py MergeFoe
+        run: python3 -I tools/test_forge_lattice.py MergeFoe && python3 -I tools/test_forge_publish.py Pinned LayIn Workflow
 
   # Every Rust test built once, with what the check builds first, into a nextest archive for the two runners that share
   # running them: each would otherwise compile the whole workspace's tests for its half.

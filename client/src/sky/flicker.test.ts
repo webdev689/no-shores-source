@@ -68,7 +68,7 @@ test('the WGSL twins give what the TypeScript gives', () => {
 });
 
 test("a light's motion code carries its kind and its seed's phase, and moves as the light itself", () => {
-  for (const seed of [0, 1, 7.3, 4095, 123456]) {
+  for (const seed of [0, 1, 2, 7.3, 99, 512, 1000.5, 4095, 65535, 123456]) {
     for (const seconds of [0.37, 12.81, 101.2]) {
       const near = (code: number, shown: number) => Math.abs(lightMotion(Math.fround(code), seconds) - shown) < 1e-5;
       assert.ok(near(motionCode('fire', seed), flicker(seed, seconds)), `fire ${seed}`);

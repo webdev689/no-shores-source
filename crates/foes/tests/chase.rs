@@ -20,7 +20,7 @@ fn walking_away(_room: &Room, _me: u32) -> Intent {
 
 #[test]
 fn a_foe_in_its_turn_runs_after_a_target_walking_away_and_strikes_it() {
-    for seed in 1..=4 {
+    for seed in 1..=10 {
         let room = Room::new(seed).player(PLAYER, 0.0, 0.0, PI).foe(10, SWORDSMAN, Major, 0.0, -4.0, PI);
         let mut room = room.alert(10, PLAYER);
         let (mut swung, mut ran) = (0, false);
@@ -42,7 +42,7 @@ fn a_foe_in_its_turn_runs_after_a_target_walking_away_and_strikes_it() {
 #[test]
 fn a_chaser_closes_no_nearer_than_bodies_touch_and_keeps_pace_rather_than_stop_and_start() {
     // A dagger's short reach and quick blow lead it in closest.
-    for seed in 1..=4 {
+    for seed in 1..=10 {
         let room = Room::new(seed).player(PLAYER, 0.0, 0.0, PI).foe(10, SKIRMISHER, Major, 0.0, -4.0, PI);
         let mut room = room.alert(10, PLAYER);
         let (mut nearest, mut stops, mut was_moving) = (f64::MAX, 0, false);
@@ -71,7 +71,7 @@ fn running_away(_room: &Room, _me: u32) -> Intent {
 #[test]
 fn a_player_running_away_gets_away_no_foe_outrunning_three_quarters_of_their_run_even_pushed_by_an_ally() {
     let most = foes::tuning::FOE_PACE * movement::TUNING.run;
-    for seed in 1..=4 {
+    for seed in 1..=10 {
         let room = Room::new(seed).player(PLAYER, 0.0, 0.0, PI);
         let room = room.foe(10, SWORDSMAN, Major, 0.0, -3.0, PI).foe(11, SWORDSMAN, Major, 0.0, -3.5, PI);
         let mut room = room.alert(10, PLAYER).alert(11, PLAYER);

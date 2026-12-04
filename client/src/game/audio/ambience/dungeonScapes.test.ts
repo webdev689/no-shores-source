@@ -74,7 +74,7 @@ test("a style's ambience: the passages' chalk as the caverns, their barrow as th
 
 test('where the listener stands: its style, deeper by its storey, dread in a room of dread, unlit in a cold room', () => {
   let [dreadSeen, coldSeen, deepest] = [false, false, 0];
-  for (const seed of [11, 23, 37, 41, 59, 61, 73, 89]) {
+  for (const seed of [11, 23, 37, 41, 59, 61, 73, 89, 97, 101]) {
     const layout = askLayout(roomModule, { seed, style: 'crypt', name: '' });
     const cold = coldRooms(layout);
     const plane = layout.columns * layout.rows;

@@ -172,7 +172,7 @@ class Cut(unittest.TestCase):
                 json.dump(index, file)
             os.makedirs(os.path.join(folder, 'male'))
             open(os.path.join(folder, 'male', 'cuirass_lattice_roll.png'), 'w').close()
-            layin.cut(folder)
+            layin.cut(folder, layin.keeping(''))
             with open(os.path.join(folder, 'forgeLooks.json')) as file:
                 got = json.load(file)['bodies']
         self.assertEqual(list(got), ['male'])
