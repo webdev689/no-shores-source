@@ -51,11 +51,11 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
 - **What the page's and server's tests read is built, not committed**: the messages, the WebAssembly and the files
   the Rust tests write into `target/`. `npm run -s fixtures` builds them all (the messages, the WebAssembly, the
   protocol's files, the schedule, the arts' first levels, the rooms' numbers and the Elite Dungeons' answers): run it
-  after any change under `crates/` or to a `.fbs`, and after every merge or rebase, before any test. A test reads such
-  a file through `builtFile` (`server/builtForTests.ts`), which refuses one missing or stale with
+  after any change under `crates/` or `content/` or to a `.fbs`, and after every merge or rebase, before any test. A
+  test reads such a file through `builtFile` (`server/builtForTests.ts`), which refuses one missing or stale with
   "stale: run npm run -s fixtures": a WebAssembly module older than a source cargo lists for it, the page's copy older
-  than the module, a file a Rust test writes older than a change under `crates/`. A missing `generated/messages/rust`
-  stops the `protocol` crate's build naming `npm ci && npm run -s schema`.
+  than the module, a file a Rust test writes older than a change under `crates/` or `content/`. A missing
+  `generated/messages/rust` stops the `protocol` crate's build naming `npm ci && npm run -s schema`.
   The type check is `npm run -s types`, which covers the server's, the Reddit app's, the site's and the desktop app's;
   a bare `tsc -p tsconfig.json` covers only the client.
 - **GPU code** is checked in a browser with WebGPU; the pure parts around it (sizes, layouts, maths) are unit-tested.

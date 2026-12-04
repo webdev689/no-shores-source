@@ -7,8 +7,8 @@ of that clone shares it. It refuses a push when
    generated/messages is older than any .fbs; `npm run -s types` (every tsconfig) and eslint on the changed files
    when TypeScript or JavaScript changed; `cargo fmt --all -- --check` and CI's clippy (`-D warnings`) when Rust
    changed; the four deploy-path tests when TypeScript under client/src or server, or a workflow, changed;
-   `cargo xtask shaders` when a .ts holding WGSL changed; room-wasm's agreement tests when crates/room or
-   crates/dungeon changed. These are what CI's full check most often fails on; the other tests stay CI's.
+   `cargo xtask shaders` when a .ts holding WGSL changed; room-wasm's agreement tests when a crate (but xtask's and
+   the bake's) or content/ changed. These are what CI's full check most often fails on; the other tests stay CI's.
 The orphan data branch toolkit-data (toolkit-data.sh) and branch deletes are not checked."""
 import glob, os, re, subprocess, sys
 
@@ -91,8 +91,9 @@ def publishing(local, files):
 
 DEPLOY_TESTS = ('server/roomsDeploy.test.ts', 'server/accounts/accountsDeploy.test.ts', 'server/keepingDeploys.test.ts',
                 'server/bot/botDeploy.test.ts')
-WGSL = re.compile(r'@(vertex|fragment|compute)\b|@group\(\d|\bvar<(uniform|storage|private|workgroup)')
-# The room-wasm tests that hold the room to the browser's bytes (the pins in content/fingerprints.txt).
+WGSL = re.compile(r'@(vertex|fragment|compute)\b|@group\(\d|\bvar<(uniform|storage|private|workgroup)|/\*\s*wgsl\s*\*/')
+# The room-wasm tests that hold the room to the browser's bytes (the pins in content/fingerprints.txt). They move with
+# any crate the room is built from and with the content it reads, so any change there but the tools' crates runs them.
 AGREEMENT = ['cargo', 'test', '-q', '--locked', '-p', 'room-wasm', '--lib', '--', 'fingerprint', 'the_agreed_dungeons',
              'the_page_pins']
 
@@ -125,7 +126,8 @@ def gate(files):
     if any(f.endswith('.ts') and not f.endswith('.test.ts') and WGSL.search(open(f, errors='replace').read())
            for f in code('.ts')):
         steps.append((['cargo', 'xtask', 'shaders'], rerun))
-    if any(f.startswith(('crates/room/', 'crates/dungeon/')) for f in files):
+    tools = ('crates/xtask/', 'crates/bake/')
+    if any(f.startswith(('crates/', 'content/')) and not f.startswith(tools) for f in files):
         steps.append((AGREEMENT, 'A pin moved: find the change that moves it (Testing.md), then update content/'
                       'fingerprints.txt and say why in the commit. ' + rerun))
     for s, fix in steps:

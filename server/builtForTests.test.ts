@@ -37,6 +37,11 @@ test('a file a Rust test writes is stale once anything under crates/ changes aft
   assert.equal(fresh.builtFile('target/protocol/gear.bin'), 'target/protocol/gear.bin');
 });
 
+test('a file a Rust test writes is stale once a content file it is built from changes after it', async () => {
+  const { builtFile } = await repo({ 'content/gear/catalogue.json': 20, 'target/protocol/gear.bin': 10 });
+  assert.throws(() => builtFile('target/protocol/gear.bin'), /stale: run npm run -s fixtures/);
+});
+
 test('a WebAssembly module is stale only once one of its own sources changes after it', async () => {
   const own = await repo({ 'crates/room/src/lib.rs': 20, [ROOM]: 10, [ROOM_SOURCES]: 10 });
   assert.throws(() => own.builtFile(ROOM), /stale: run npm run -s fixtures/);

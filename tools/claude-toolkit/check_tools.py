@@ -1094,6 +1094,24 @@ def _():
         case('slow suite in the background', 'cargo test -p room', False, run_in_background=True)
         case('slow suite filtered', 'cargo test -p room written_for', False)
         case('room-wasm whole', 'cargo test -p room-wasm', False)
+        case('quoted CI poll', 'while true; do gh api "repos/o/r/actions/runs/7" --jq .status; sleep 30; done', True)
+        case('--no-verify inside then', 'if true; then\n  git push --no-verify\nfi', True)
+        case('--no-verify inside do', 'for b in x; do\n  git commit --no-verify -m x\ndone', True)
+        case('a quoted word may be -n', 'git commit -m "-n"', False)
+        case('room suite, long timeout', 'cargo test -p room', True, timeout=600000)
+        case('whole workspace', 'cargo test', True)
+        case('--workspace', 'cargo test --workspace', True)
+        case('nextest room', 'cargo nextest run -p room', True)
+        case('room suite built, not run', 'cargo test -p room --no-run', False)
+        case('room suite listed', 'cargo test -p room -- --list', False)
+        case('a file named like a check', 'git add eslint.config.js; git commit -m x', False)
+        case('if ! check; then exit', 'if ! cargo xtask repo; then exit 1; fi; git commit -m x', False)
+        case('a comment with for', '# check for failures\ngh pr checks 42\necho done', False)
+        case('one read grepped -w', 'gh pr checks 42 | grep -w fail', False)
+        case('watch flag on the read', 'gh pr checks 42 -w', True)
+        case('a crate named test-', 'cargo tree -p test-utils | head', False)
+        case('test |& tail', 'cargo test -p gear |& tail -5', True)
+        case('hooks path away', 'git -c core.hooksPath=/dev/null commit -m x', True)
         verdicts = {}
         for what, cmd, refused, cwd, tool in cases:
             verdicts[what] = (guard_says(cmd, cwd, {'CLAUDE_CODE_REMOTE': 'true'}, **tool) is not None) == refused
@@ -1104,8 +1122,13 @@ def _():
                'checkout rev': guard_says('git checkout HEAD~0 a.txt', repo),
                'restore': guard_says('git restore a.txt', repo), 'npm ci': guard_says('npm ci', repo),
                'restore over lines': guard_says('git add b.txt\ngit restore a.txt', repo),
+               'quoted checkout': guard_says('git checkout -- "a.txt"', repo),
+               'quoted -C reset': guard_says(f'git -C "{repo}" reset --hard', other),
+               'reset after cd': guard_says(f'cd {repo} && git reset --hard', other),
+               'reset inside then': guard_says('if true; then\n  git reset --hard\nfi', repo),
                'npm install': guard_says('npm install', repo)}
-        verdicts['refused over work'] = all(why.values())
+        verdicts['refused over work'] = all(why.values()) or [k for k, v in why.items() if not v]
+        verdicts['reset after cd into a clean one'] = not guard_says(f'cd {other} && git reset --hard', repo)
         os.remove(repo + '/b.txt')                    # a deleted file brought back loses nothing
         verdicts['clean path passes'] = not guard_says('git checkout -- b.txt', repo) and not guard_says(
             'git restore --staged a.txt', repo) and not guard_says('git checkout -b side', repo)
@@ -1113,11 +1136,19 @@ def _():
         verdicts['npm ci with its own folder'] = not guard_says('npm ci', repo)
         sh('git checkout -q -- a.txt', cwd=repo)
         verdicts['reset over a clean tree'] = not guard_says('git reset --hard', repo)
+        # Mid-merge, --ours and --theirs take one side of a conflict: nothing to keep.
+        m = tmp + '/m'
+        sh(f'git init -q -b main {m} && cd {m} && git config user.email t@t && git config user.name t', cwd=tmp)
+        open(m + '/f.txt', 'w').write('a\n')
+        sh('git add f.txt && git commit -qm a && git checkout -qb side && echo b > f.txt && git commit -qam b && '
+           'git checkout -q main && echo c > f.txt && git commit -qam c && git merge -q side', cwd=m)
+        verdicts['a conflict takes a side'] = not any(guard_says(c, m) for c in (
+            'git checkout --theirs f.txt', 'git checkout --ours -- f.txt', 'git restore --theirs f.txt'))
         said = why['checkout'] or ''
         verdicts['says what to do'] = 'scratchpad' in said and said.startswith('kit Bash guard: Nothing in this command ran')
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    bad = [k for k, v in verdicts.items() if not v]
+    bad = [k if v is False or not v else f'{k} {v}' for k, v in verdicts.items() if v is not True]
     out('FAIL' if bad else 'PASS', 'bash guard slips', f'wrong: {bad}' if bad else
         f'{len(verdicts)} cases: refuses --no-verify, a commit after a `;`-joined check, a test piped into head/tail, CI '
         'polls on jobs, a target dir in another checkout, the room suite in the foreground, npm ci over a linked '
@@ -1196,6 +1227,10 @@ def _():
         ts = push({'client/src/plain.ts': 'export const A = 2;\n'})
         wgsl = push({'client/src/shade.ts': 'export const S = /* wgsl */ `@fragment fn f() {}`;\n'})
         room = push({'crates/room/src/lib.rs': 'fn r() {}\n'})
+        combat = push({'crates/combat/src/lib.rs': 'fn c() {}\n'})
+        foes = push({'content/foes/x.json': '{}\n'})
+        xtask = push({'crates/xtask/src/main.rs': 'fn x() {}\n'})
+        helper = push({'client/src/fade.ts': 'export const FADE = /* wgsl */ `fn fade() -> f32 { return 1.0; }`;\n'})
         os.utime(w + '/generated/messages/ts/version.ts', (1, 1))      # older than gear.fbs: the messages are stale
         gear = push({'crates/protocol/gear.fbs': 'table T {}\n'})
     finally:
@@ -1211,6 +1246,9 @@ def _():
         and 'xtask shaders' not in ts[2],
         'wgsl: the shaders': wgsl[0] == 0 and 'cargo xtask shaders' in wgsl[2],
         'room: the agreement tests': room[0] == 0 and '-p room-wasm' in room[2] and 'fingerprint' in room[2],
+        'combat and content: the agreement tests': '-p room-wasm' in combat[2] and '-p room-wasm' in foes[2],
+        'xtask: no agreement tests': xtask[0] == 0 and '-p room-wasm' not in xtask[2],
+        'a /* wgsl */ helper: the shaders': 'cargo xtask shaders' in helper[2],
         'any .fbs: the schema': gear[0] == 0 and 'npm run -s schema' in gear[2],
     }
     bad = [k for k, v in checks.items() if not v]

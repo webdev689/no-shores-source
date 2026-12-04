@@ -4,16 +4,19 @@ import { fileURLToPath } from 'node:url';
 const ROOT = new URL('../', import.meta.url);
 const RELEASE = 'target/wasm32-unknown-unknown/release/';
 
-let newestCrate: number | undefined;
+let newestSource: number | undefined;
 
-/** When anything under crates/ last changed: what the files the Rust tests write under target/ come from. */
-function cratesChanged(): number {
-  if (newestCrate === undefined) {
-    newestCrate = 0;
-    for (const entry of readdirSync(new URL('crates/', ROOT), { recursive: true, withFileTypes: true }))
-      if (entry.isFile()) newestCrate = Math.max(newestCrate, statSync(`${entry.parentPath}/${entry.name}`).mtimeMs);
+/** When anything under crates/ or content/ last changed: what the files the Rust tests write under target/ come from
+ *  (the content through `include_str!` too). */
+function sourcesChanged(): number {
+  if (newestSource === undefined) {
+    newestSource = 0;
+    for (const folder of ['crates/', 'content/'].filter((each) => existsSync(new URL(each, ROOT))))
+      for (const entry of readdirSync(new URL(folder, ROOT), { recursive: true, withFileTypes: true }))
+        if (entry.isFile())
+          newestSource = Math.max(newestSource, statSync(`${entry.parentPath}/${entry.name}`).mtimeMs);
   }
-  return newestCrate;
+  return newestSource;
 }
 
 /** When the newest of a WebAssembly module's sources last changed, from cargo's own list of them (its `.d` file), so
@@ -37,9 +40,9 @@ export function builtFile<T extends URL | string>(file: T): T {
     ? `${RELEASE}${shipped[1]}_wasm.wasm`
     : /target\/wasm32-unknown-unknown\/release\/\w+\.wasm$/.exec(path)?.[0];
   // The page's copy is as fresh as the module it copies, and that module as its sources; a file a Rust test writes,
-  // as fresh as the crates.
+  // as fresh as the crates and the content.
   const from = !wasm
-    ? cratesChanged()
+    ? sourcesChanged()
     : Math.max(sourcesOf(wasm), shipped && existsSync(new URL(wasm, ROOT)) ? statSync(new URL(wasm, ROOT)).mtimeMs : 0);
   if (statSync(path).mtimeMs < from)
     throw new Error(`stale: run npm run -s fixtures (${path} is older than what it is built from)`);
