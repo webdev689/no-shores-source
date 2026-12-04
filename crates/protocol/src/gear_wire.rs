@@ -267,8 +267,8 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         DROP_LODESTONE => Asked::DropLodestone,
         ENTER_BREACH => Asked::EnterBreach,
         _ => {
-            let passage_or_forest = || crate::passage_wire::asked_of(ask).or_else(|| crate::forest_wire::asked_of(ask));
-            return crate::field_wire::asked_of(ask.kind(), node).or_else(passage_or_forest);
+            let field = crate::field_wire::asked_of(ask.kind(), node);
+            return field.or_else(|| crate::passage_wire::asked_of(ask)).or_else(|| crate::forest_wire::asked_of(ask));
         }
     })
 }
