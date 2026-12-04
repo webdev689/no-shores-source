@@ -50,7 +50,7 @@ export const QUEUED_MOST = 256;
 export interface Asked {
   readonly intent: Float64Array;
   readonly view: readonly Glanced[];
-  readonly arms: number;
+  arms: number;
   /** The room's tick it is expected to be stepped at: a Breach's run stands that tick's blocks under it. */
   readonly tick: number;
   fired: Fired | null;

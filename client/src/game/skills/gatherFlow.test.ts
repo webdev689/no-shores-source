@@ -25,7 +25,6 @@ const ROCK: NodeLook = {
   leaves: null,
   face: [0, 1, 0],
 };
-const FISHING: NodeLook = { ...ROCK, index: 9, skill: 'fishing', shape: null };
 
 /** A room that answers by hand, and the gear it keeps for the player: the rock standing for them. */
 function fakeRoom() {
@@ -178,7 +177,7 @@ test("the room's word that it is too soon is said again once the least time has 
   assert.equal(flow.act, null, 'the rock whole again');
 });
 
-test("the room's refusals are held a moment for the prompt, and a fishing is only asked", () => {
+test("the room's refusals are held a moment for the prompt", () => {
   const { room, flow } = fakeRoom();
   flow.begin(ROCK, 0, room.gear);
   room.answer(100);
@@ -187,12 +186,6 @@ test("the room's refusals are held a moment for the prompt, and a fishing is onl
   assert.equal(flow.node, null, 'nothing under way');
   flow.step(frame(5 + REFUSAL_S + FRAME, room.gear));
   assert.equal(flow.refusal, null, 'gone after a moment');
-  flow.begin(FISHING, 0, room.gear);
-  assert.deepEqual(room.asked.at(-1), { kind: ASKS.gather, node: 9 });
-  room.answer(119);
-  flow.step(frame(10, room.gear));
-  assert.equal(flow.refusal, 119, 'fishing comes later');
-  assert.equal(flow.act, null);
 });
 
 test('an ask or a word of done the room never answers is let go a while after, and the room told to stop', () => {

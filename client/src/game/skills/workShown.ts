@@ -17,7 +17,7 @@ import type { NodeLook } from './nodeShapes.ts';
 import { PLANT_SUNK_M } from './reapAct.ts';
 import { ACT_SOUNDS, type ActStep, type SkillAct } from './skillAct.ts';
 import { CUT_GROWS, FALL, breakApart, fallAngle, logTaken } from './treeFall.ts';
-import { crackSeed } from '../../veinCrack.ts';
+import { rockCrackSeed } from '../../veinCrack.ts';
 
 type Colour = readonly [number, number, number];
 type Way = readonly [number, number];
@@ -173,7 +173,7 @@ export class WorkScene {
         const foot = shape.plants[plant];
         if (foot) drawn.worked.push(plantAt(foot, { sunk: (look.heights[plant] ?? 0) + PLANT_SUNK_M }));
       }
-    if (work.kind !== 'tree' || shape?.kind !== 'tree') return;
+    if (work.kind !== 'tree' || shape?.kind !== 'tree' || look.pictured) return;
     if (work.felled && !this.felled.has(look.index)) {
       const lands = now - work.felled.since + FALL.seconds;
       this.felled.set(look.index, { look, way: work.felled.way, lands, cut: this.lastCut, broken: false });
@@ -283,14 +283,14 @@ export function leanedPoint(point: Vec3, way: Way, lean: number, sunk = 0): Vec3
  *  `struck`, if broken here), a patch reaped. */
 function workedOut(look: NodeLook, drawn: WorkDrawn, struck?: Vec3): void {
   const shape = look.shape;
-  if (shape?.kind === 'tree') {
+  if (shape?.kind === 'tree' && !look.pictured) {
     const stump = (shape.rise ?? 0) + SPENT_STUMP_M;
     drawn.worked.push(plantAt(shape.foot, { stump }));
     layStump(drawn.marks, shape.foot, stump, shape.radius);
   }
   const face = struck ?? look.face;
   if (shape?.kind === 'rock' && face)
-    drawn.cracked.push({ ...shape, face, share: 1, seed: crackSeed(`${look.index}`) });
+    drawn.cracked.push({ ...shape, face, share: 1, seed: rockCrackSeed(shape.middle) });
   if (shape?.kind === 'patch')
     shape.plants.forEach((foot, plant) =>
       drawn.worked.push(plantAt(foot, { sunk: (look.heights[plant] ?? 0) + PLANT_SUNK_M })),

@@ -6,7 +6,7 @@ import { TEXTURE_USAGE, type Gpu } from '../../gpu.ts';
 import { type IsleShown, gridOf, readIslePlan } from '../../islands/islePlan.ts';
 import { groundHeight } from '../../islands/isleGround.ts';
 import { islePlanner } from '../../network/islePlans.ts';
-import { crackSeed } from '../../veinCrack.ts';
+import { rockCrackSeed } from '../../veinCrack.ts';
 import type { Shot } from '../camera.ts';
 import { hollowFrames, readBack } from '../passages/passageShots.ts';
 import { PieceView } from '../passages/pieceView.ts';
@@ -49,7 +49,7 @@ function workOn(
   if (asked.work === 'spent') return drawnAt(0, null, [look]);
   if (asked.work === 'whole' || !shape) return drawnAt(0, null);
   if (shape.kind === 'rock')
-    return drawnAt(0, { kind: 'rock', crack: share, seed: crackSeed(`${look.index}`), broken: false, face: null });
+    return drawnAt(0, { kind: 'rock', crack: share, seed: rockCrackSeed(shape.middle), broken: false, face: null });
   if (shape.kind === 'patch') {
     const down = shape.plants.map((_plant, index) => index).slice(0, Math.round(share * shape.plants.length));
     return drawnAt(0, { kind: 'patch', down });

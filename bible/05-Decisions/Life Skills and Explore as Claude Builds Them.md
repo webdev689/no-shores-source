@@ -31,8 +31,9 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 |---|---|
 | Which acts | DFO's last, undeployed overhaul: a blow lands where the look meets the trunk or the rock, never on a timing |
 | How many blows | A felling five chops, a quarrying four strikes (DFO's lowest rank's), a reaping the patch's plants; a blow in the cut or the crack counts two |
-| The quickest an act can be | A felling 1.35 s, a quarrying 0.9 s, a reaping 0.42 s a plant; the room pays nothing said done sooner |
+| The quickest an act can be | A felling 1.35 s, a quarrying 0.9 s, a reaping 0.42 s a plant, from the room's answer; the room pays nothing said done sooner, the page timing its act from that answer |
 | How the skill helps the act | The cut a chop must land in widens from 0.16 m to 0.26 m by level; at 100 a strike may land 1.3 times as far from the heart and still be in the crack |
+| Which node E works | Of the nodes within reach, the one nearest the look, as its blows land where the look meets it |
 | Stepping off | Walking more than a metre past a node's reach ends the act and loses nothing, as Esc or a window does |
 | DFO's extras left out | Its attribute bands, gentle acts, specialisations and wet ground |
 | The feel | Each blow dips the view and the hand a little, more for a blow in the cut; chips lie about 1.2 s and dust 2.2 s; a felled tree's branches and leaves lie 9 s, its logs 45 s |
@@ -47,6 +48,8 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 | A log | A ten-sided length of bark lit as the sun falls on it, its ends cut wood as the stump's top |
 | A rock | On a sea island, its crack spreads from the heart until it covers the rock; a spent rock stands cracked through. A dungeon's vein and a pile are not drawn cracking |
 | A spent node | Stands worked out (a stump, a rock cracked through, a patch reaped) until it stands again for that player at the day's turn |
+| A pile | Its forge picture shows it worked and spent: no tree of it falls, breaks or stands a stump or a cut |
+| Another's swing | A blow at a time, as fast as the player's own swing and at rest between, a blow every 1.2 s (a reap every 1 s): the room tells only that the work goes on |
 
 ## The skills on the page
 

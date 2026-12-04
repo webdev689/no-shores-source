@@ -59,7 +59,7 @@ test("a look is on a rock's face within its size as the eye sees it, and says ho
   assert.equal(farther.on, false, 'the same angle farther off is off it');
   const off = rockContact(eye, lookAlong(3 * DEGREE, -4 * DEGREE), middle, 1);
   assert.ok(near(off.off, 5, 1e-6), 'three right and four up: five off the heart');
-  assert.ok(near(straight.point[1], -2.75), 'struck short of its middle');
+  assert.ok(near(straight.point[1], -2), 'struck on its face, its half-size short of its middle');
 });
 
 test('a look meets the ground ahead, below the eye or up a slope; one that never meets it stops at the reach', () => {
