@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { WEAPON_CAUGHT } from './anglerMessages.ts';
+import { answerText } from '../player/refusals.ts';
 import { readFromRoom } from './messages.ts';
+import { TOLD } from './seaHarbour.ts';
 
 test("every line the room sends reads back whole from its snapshot, a node's or the sea's", async () => {
   // angler_wire_tests.rs writes it: two lines, the first out at sea, the second into the room's node 2, and a third
@@ -38,4 +40,16 @@ test("a sea's snapshot reads back its lines off decks and the schools its ship i
     [1_500.5, 2_250.25],
     [9_000, 4_000],
   ]);
+});
+
+test("fishing's numbers the page copies are the room's, and each refusal says its own words", async () => {
+  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const { fishing } = JSON.parse(written) as {
+    fishing: { weaponCaught: number; castRefused: number; noWater: number; shipNotAtRest: number; fishShort: number };
+  };
+  assert.deepEqual([WEAPON_CAUGHT, TOLD.CAST_REFUSED], [fishing.weaponCaught, fishing.castRefused]);
+  assert.equal(answerText(fishing.noWater), 'Cast at the water.');
+  assert.equal(answerText(fishing.shipNotAtRest), 'Bring the ship to rest.');
+  assert.equal(answerText(fishing.fishShort), 'Not enough fish.');
 });
