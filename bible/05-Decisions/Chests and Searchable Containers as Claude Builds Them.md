@@ -64,3 +64,7 @@ owner can change any of them.
 | The pour | Its Vestige thrown from the chest's foot 0.22 s after the lid begins to open, leaving 0.7 m over the foot at 6.2 to 7.6 m/s, then as any Vestige; fanned toward its opener and resting 2 m out as a kill's, a cache's onto the floor it keeps clear before it | project-final's cache (`CHEST_POP`, `CHEST_POP_DELAY`, raised 5 cm as every drop's heights are); its ring round the chest would throw into the wall a chest is tucked against |
 | A poured Vestige's wait | 122 ticks before it can be taken: the 0.22 s and the longest the pour bounces | As every drop: never taken in the air |
 | An event chest not opened by its player | Lapsing, or opened as they leave: its Vestige into the ten, else the vault, else the ground, as before | Nobody sees it opened, and a leaver's ground is lost |
+
+Replaced in part by
+[[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: a chest's
+and a search's resource one time in ten.

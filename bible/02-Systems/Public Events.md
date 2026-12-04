@@ -142,17 +142,18 @@ server opens a leaver's chests (`room_parting`) before it keeps their character.
 by the voyage's seas, and its XP and Aurem are the seas' reward times as much, as a kill's are. It holds, by tier:
 1,500, 2,200, 3,200 and 4,500 XP and 120, 180, 260 and 360 Aurem at level 5, each growing with the event's level as a
 kill's worth does, the XP growing the worn Art and the faction pledged while its cape is worn as a kill's XP does; 2, 3,
-5 and 7 of each Fragment and 3, 4, 6 and 8 of the island's resource, the same at any level; one Essence of each stock
-from the first heroic chest a player opens each day, at any level, and none from any other, as Destiny 1's first gold
-event of the day sent an Ascendant material (`FIRST_HEROIC_ESSENCE`, kept with the day's record); and a Vestige always,
-of the event's level, a foe's colours from a plain chest (a Major's) and a Boss's from a heroic one ([[Gear]]'s colours
-by rank), the bonus's tier rolling twice and keeping the better; a Normal one comes as its item, kept in its slot's
-nine, else the vault, else the mail ([[Gear]], "Commons drop as themselves"). Opened by its player, the chest pours its
-Vestige out toward them, to be taken by walking over it ([[Gear]], "Drops"). One opened for them as it lapses puts its
-Vestige in the ten, else the vault, and with no room there either on the ground where the chest stood, as any drop does;
-a leaver's goes to the vault however full, since the ground they leave would lose it. Any chest, the raid's among
-them, also gives 1 in 8 one of the public events' unique pieces of furniture not yet found, the Fissure Crystals then
-the Tithe Strongbox ([[Decorating]], "Where a unique piece is found").
+5 and 7 of each Fragment, the same at any level; one time in ten 3, 4, 6 and 8 of the island's resource
+([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]); one
+Essence of each stock from the first heroic chest a player opens each day, at any level, and none from any other, as
+Destiny 1's first gold event of the day sent an Ascendant material (`FIRST_HEROIC_ESSENCE`, kept with the day's record);
+and a Vestige always, of the event's level, a foe's colours from a plain chest (a Major's) and a Boss's from a heroic
+one ([[Gear]]'s colours by rank), the bonus's tier rolling twice and keeping the better; a Normal one comes as its item,
+kept in its slot's nine, else the vault, else the mail ([[Gear]], "Commons drop as themselves"). Opened by its player,
+the chest pours its Vestige out toward them, to be taken by walking over it ([[Gear]], "Drops"). One opened for them as
+it lapses puts its Vestige in the ten, else the vault, and with no room there either on the ground where the chest
+stood, as any drop does; a leaver's goes to the vault however full, since the ground they leave would lose it. Any
+chest, the raid's among them, also gives 1 in 8 one of the public events' unique pieces of furniture not yet found, the
+Fissure Crystals then the Tithe Strongbox ([[Decorating]], "Where a unique piece is found").
 
 **The wire.** A snapshot of a zone's room carries `public_event` ([[Server]]), but one built on a base leaves it
 out while it stands as the base's counted on, the page counting its countdowns on alike ("Limits"): the event running or

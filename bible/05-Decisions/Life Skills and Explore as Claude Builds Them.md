@@ -85,3 +85,7 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 | A block's nodes | Two or three of its own trees for Forestry and one or two of its ferns for Gathering, as many as a sea island's trees and shrubs; no rocks, which a block stands none of; any tree, the great and elder ones too |
 | Their table | The hub town's region's, Beacon Shore's for Underbough, the table a body searched there draws from |
 | A node worked | Spent for that character in every copy of the block until the day turns at 09:00 UTC, as a sea island's; a new week's forest starts afresh |
+
+Replaced in part by
+[[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: a body's and
+a cache's material one time in ten.

@@ -146,14 +146,13 @@ fn a_body_is_searched_once_a_week_by_each_character_whichever_copy_and_pays_from
     let (mut room, [body, _]) = stand_block();
     let player = joined(&mut room, &Character::starting(), [body[0], body[1] - 1.2]);
     assert!(room.searchables_for(player).iter().any(|&(number, _)| number == 1));
-    let before = character(&room, player).clone();
     room.answer(player, Asked::Find { number: 1 });
     for _ in 0..=SEARCH_TICKS {
         room.tick();
     }
     let after = character(&room, player).clone();
     assert!(after.dead_searched((HUB, WEEK, depth_of("stand")), 0), "kept on the character");
-    assert_ne!(after.materials, before.materials, "paid a material of the region's");
+    // What it pays, a material one time in ten among it, is the gear's to measure (`forest_week_tests`).
     assert_eq!(forest_table(HUB), gear::skills::table("beacon-shore"), "the Beacon Shore's own");
     assert!(room.searchables_for(player).iter().all(|&(number, _)| number != 1), "searched here");
     let (mut copy, _) = stand_block();
