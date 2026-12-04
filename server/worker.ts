@@ -2,12 +2,13 @@ import { DurableObject } from 'cloudflare:workers';
 import course from '../content/testground/course.json' with { type: 'json' };
 import roomModule from '../target/wasm32-unknown-unknown/release/room_wasm.wasm';
 import type { CharacterKeeper } from './accounts/worker.ts';
+import type { HeldPlayer } from './heldPlayer.ts';
 import { arrives, cameOutOf, type JoinPlaces, joinPlace, joinPlacesOf, shipOf, stoodIn } from './arrival.ts';
 import { nodeText, roomReach } from './nodeFiles.ts';
 import { Ashore, placeOf } from './ashore.ts';
 import { addressKey } from './address.ts';
 import { Breach, type Word, breachAsked, breachRoom, restoring, toldBreach } from './breach.ts';
-import { type Count, MESSAGE_MOST, admitsFrom, counted, tellsTaken } from './budget.ts';
+import { MESSAGE_MOST, admitsFrom, counted, tellsTaken } from './budget.ts';
 import { delveAsk } from './delveHost.ts';
 import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
 import { type Keep, Keeper, TOKEN, TOKEN_WAIT_MS } from './keeping.ts';
@@ -83,32 +84,7 @@ export class RoomHost extends DurableObject<Env> {
   private ticking: ReturnType<typeof setInterval> | null = null;
   /** Each player's socket, by its player's number, and their messages in the second they last sent in (`budget.ts`);
    *  a player let go of is gone from it, though their socket may still be closing. */
-  private readonly players = new Map<
-    WebSocket,
-    {
-      readonly player: number;
-      /** The address it joined from (`addressKey`), which holds only so many sockets unsigned (`admitsFrom`). */
-      readonly address: string;
-      count: Count | undefined;
-      signed: boolean;
-      spoke: boolean;
-      token: string | null;
-      /** The entrance a player was joined before, or the crossing gate by the node it leads to, until the room learns
-       *  whether they came out of its dungeon or across from that node; and whether they log back in here
-       *  (`?relog=1`), to stand where their kept character left this social space. */
-      door: number | string | null;
-      relog?: boolean;
-      /** Whether the page is logging in, its first room since the title (`?login=1`), so the character's ammunition is
-       *  kept as it was, wherever the log-in puts it. */
-      login?: boolean;
-      /** At sea, the water their ship lay in as the accounts last took it (unset till they do), which the chat's Region
-       *  is; and the word on it in flight, so each is said after the last. */
-      water?: string | null;
-      presenting?: Promise<unknown>;
-      /** When their token last came again, naming them anew. */
-      renamed?: number;
-    }
-  >();
+  private readonly players = new Map<WebSocket, HeldPlayer>();
   private keeper: Keeper | null = null;
   private tester: TestRun | null = null;
   private breach: Breach | null = null;
