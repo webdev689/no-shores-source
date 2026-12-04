@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { type Passages, type Reach, arrives, fillsAmmo, stoodIn } from './arrival.ts';
-import { tripOf } from './forestArrival.ts';
-import { openForestRoom } from './passageHost.ts';
+import { type Reach, arrives, fillsAmmo, stoodIn } from './arrival.ts';
+import { type KeptBody, tripOf } from './forestArrival.ts';
+import { openForestRoom } from './forestHost.ts';
 import {
   FOREST_COPIES,
   FOREST_FULL,
@@ -26,9 +26,9 @@ const HOME = `node-${HUB}`;
 const block = (depth: number, after: number | string = 1, week = WEEK) => forestRoomName(HUB, week, depth, after);
 
 /** A kept character's body on a trip in the block at `depth` come from `from`, as gear keeps it, judged at `minute`. */
-function trekking(depth: number, from: number, trip: Record<string, unknown> = {}, minute = MINUTE): Passages {
+function trekking(depth: number, from: number, trip: Record<string, unknown> = {}, minute = MINUTE): KeptBody {
   const body = JSON.stringify({ trek: { hub: HUB, week: WEEK, depth, from, ...trip } });
-  return { body, week: weekOf(minute * 60_000), web: () => null };
+  return { body, week: weekOf(minute * 60_000) };
 }
 
 test('a block of a forest’s room is named by its hub town, week and depth, a public copy or a company, by one spelling each', () => {
@@ -114,7 +114,7 @@ test('a trip comes into the first block from its hub town, and on or back a bloc
   for (const from of ['sea', null, 'node-tidewall', 'passage-continent-1-w2900-z1'])
     assert.equal(arrives(block(1), from, null, null, trekking(1, 0)), false, String(from));
   assert.equal(arrives(block(1), HOME, null, null, trekking(1, 0, {}, MINUTE + 7 * 24 * 60)), false, 'week turned');
-  assert.equal(arrives(block(1), HOME, null, null, { body: '{}', week: WEEK, web: () => null }), false, 'no trip');
+  assert.equal(arrives(block(1), HOME, null, null, { body: '{}', week: WEEK }), false, 'no trip');
   assert.equal(arrives(block(1), HOME, null, null, null), false, 'nothing to judge by');
 });
 
@@ -133,16 +133,16 @@ test('a trip rejoins its own block, a copy of it, or the block its failed way le
 
 test('a reload mid-trip, in a block or its dungeon, this week or the next, logs back in at the hub town last stood in', () => {
   const cave = `${forestDungeonBase(HUB, WEEK, 3)}--run-ab12cd34`;
-  const kept = (trip: Record<string, unknown>, minute = MINUTE): Passages => {
+  const kept = (trip: Record<string, unknown>, minute = MINUTE): KeptBody => {
     const body = JSON.stringify({
       trek: { hub: HUB, week: WEEK, depth: 3, from: 2, ...trip },
       last: { kind: 'social', node: HUB, at: [0, 0, 0], facing: 0 },
     });
-    return { body, week: weekOf(minute * 60_000), web: () => null };
+    return { body, week: weekOf(minute * 60_000) };
   };
   // The hub town's node file reads it as a social space, which a kept body comes back to where it last stood.
   const hub: Reach = { continent: 'continent-1', coast: [], gatedFrom: [], locked: false, ports: [], social: true };
-  const relog = (from: string, passages: Passages) => arrives(HOME, from, null, hub, passages, stoodIn(passages.body));
+  const relog = (from: string, kept: KeptBody) => arrives(HOME, from, null, hub, kept, stoodIn(kept.body));
   const nextWeek = MINUTE + 7 * 24 * 60;
   assert.equal(relog(block(3), kept({})), true, 'from a block');
   assert.equal(relog(block(3), kept({}, nextWeek)), true, 'the week turned');

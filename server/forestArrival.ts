@@ -8,6 +8,13 @@
 
 import { forestRoom, nodeRoom } from './roomNames.ts';
 
+/** What a kept character's arrivals are judged by: its body as the keeper holds it (never what a page says), and the
+ *  week it is now. */
+export interface KeptBody {
+  readonly body: string | null;
+  readonly week: number;
+}
+
 /** A trip as the kept body holds it: its hub town, week, the depth of the block it is in (0 once it goes home), the
  *  depth it came from (0 the hub town) and whether it has gone into the block's dungeon. */
 interface Trip {

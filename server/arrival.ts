@@ -13,7 +13,7 @@ import islands from '../content/world/islands.json' with { type: 'json' };
 import regionsTable from '../content/world/regions.json' with { type: 'json' };
 import { nearestRegion, regionHolds } from '../client/src/overworld/regions.ts';
 import { mouthOf } from '../client/src/game/missions.ts';
-import { homeFromForest, intoForest } from './forestArrival.ts';
+import { type KeptBody, homeFromForest, intoForest } from './forestArrival.ts';
 import {
   forestRoom,
   isleRoom,
@@ -153,11 +153,11 @@ export function arrives(
   from: string | null,
   ship: Point | null,
   reach: Reach | null,
-  passages: Passages | null = null,
+  kept: KeptBody | null = null,
   stood: string | null = null,
 ): boolean | string {
-  if (passageRoom(room)) return passages !== null && intoPassage(room, from, passages);
-  if (forestRoom(room)) return passages !== null && intoForest(room, from, passages.body, passages.week);
+  if (passageRoom(room)) return withWebs(kept) && intoPassage(room, from, kept);
+  if (forestRoom(room)) return kept !== null && intoForest(room, from, kept.body, kept.week);
   const region = room === from ? null : regionDungeonRoom(room);
   if (region) return offRegion(region, from, ship, reach);
   if (!room.startsWith('node-') || room === from || room === FIRST_ROOM) return true;
@@ -166,8 +166,8 @@ export function arrives(
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (!to) return false;
   const left = passageRoom(from);
-  if (left) return passages !== null && !inside(to) && to.guild === null && litHome(left, to, passages);
-  if (forestRoom(from)) return passages !== null && homeFromForest(room, from, passages.body);
+  if (left) return withWebs(kept) && !inside(to) && to.guild === null && litHome(left, to, kept);
+  if (forestRoom(from)) return kept !== null && homeFromForest(room, from, kept.body);
   // A run started at sea (from the Playlist, beside any port, or an Elite Dungeon's at Normal) is entered from the
   // sea alone; one at Normal, from its island's tile, with the ship off that island's coast. The week's run, launched
   // from the Playlist, only with the ship docked at a port, by any way.
@@ -361,12 +361,15 @@ export interface PassageWeb {
   }[];
 }
 
-/** What a passage's arrivals are judged by: the character's body as the keeper holds it (never what a page says), the
- *  week it is now, and an island's passages' web for a week, null for none. */
-export interface Passages {
-  readonly body: string | null;
-  readonly week: number;
+/** What a passage's arrivals are judged by: the kept body and the week (`KeptBody`), and an island's passages' web for
+ *  a week, null for none. */
+export interface Passages extends KeptBody {
   readonly web: (island: string, week: number) => PassageWeb | null;
+}
+
+/** Whether what arrivals are judged by holds the passages' webs. */
+function withWebs(kept: KeptBody | null): kept is Passages {
+  return kept !== null && 'web' in kept;
 }
 
 /** The dive of a kept character's body, as `gear::dive::Dive` keeps it; empty for a body that does not read. */
