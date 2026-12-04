@@ -980,6 +980,24 @@
       "picked": 714258
     },
     {
+      "id": "spell.daggers.whirl",
+      "use": "Dusk Daggers out: their blades whirling round the ring, heard at each of its strikes, every half second",
+      "query": "blade whoosh",
+      "seconds": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "id": "spell.daggers.hit",
+      "use": "Dusk Daggers cutting the enemies in their ring, at each strike that finds one",
+      "query": "knife slash",
+      "seconds": [
+        0.1,
+        0.6
+      ]
+    },
+    {
       "id": "spell.vanish",
       "use": "Vanish: a puff of dusk",
       "query": "smoke poof",

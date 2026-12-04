@@ -6,6 +6,7 @@ import type { FightEvent } from '../network/messages.ts';
 import type { Action } from '../rules/fighters.ts';
 import { EVENT, HOW } from './cues.ts';
 import {
+  DAGGERS_CUES,
   actionCue,
   airCue,
   eventCues,
@@ -250,6 +251,7 @@ test('every cue the world can play is one the Freesound list searches for', () =
     [...spellCues(kind), ...spellCues(kind, () => true)].forEach(add);
     add(animaEndCue(kind));
   }
+  Object.values(DAGGERS_CUES).forEach(add);
   statusCues({}, { crit: 1, expose: 1, charge: 1, haste: 1, linked: 1, veiled: 1 }).forEach(add);
   for (const ground of [
     [1, 1, 1],

@@ -6,6 +6,14 @@ import { type Action, type FighterView, type Shape, actionProgress, directionOf 
 /** How long a dodge, a parry's deflect and a flinch last, a death's fall, a bow's full draw and a drink, in ticks, as
  *  the combat crate times them. */
 export const FIGHT_TICKS = { dodge: 26, parry: 18, flinch: 15, death: 48, drawFull: 60, drink: 60 } as const;
+/** How much quicker Haste draws a bow, as the combat crate's `HASTE_TIMES` quickens every attack. */
+const HASTE_TIMES = 1.3;
+
+/** How far a fighter's bow is drawn, 0 to 1, from `elapsed` ticks in its draw: quicker while it is Hasted. */
+export function drawProgress(view: FighterView, elapsed: number): number {
+  const quickened = (view.statuses?.haste ?? 0) > 0 ? HASTE_TIMES : 1;
+  return Math.min(1, (elapsed * quickened) / FIGHT_TICKS.drawFull);
+}
 /** A stagger reels: its figure's hurt frames play forth and back over this many ticks while it lasts. */
 const REEL_TICKS = 24;
 
@@ -77,7 +85,7 @@ export function fightOf(view: FighterView): Fight | null {
     case 'overreach':
       return { kind: 'overreach', stroke: 'chop', progress: 1 };
     case 'draw':
-      return { kind: 'draw', progress: Math.min(1, action.elapsed / FIGHT_TICKS.drawFull) };
+      return { kind: 'draw', progress: drawProgress(view, action.elapsed) };
     case 'drink':
       return { kind: 'drink', progress: Math.min(1, action.elapsed / FIGHT_TICKS.drink) };
     default:

@@ -1,7 +1,6 @@
 // Each spell's look through its life, from the frame it is first seen to the frame after the room lets it go: what it
 // shows as it starts, what it does while it lasts, and what it leaves as it lands or ends. The Animas' own drawers,
 // going with their casters, are `animaDrawers.ts`'s.
-import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowElement } from '../elementGlow.ts';
 import { SPELLS } from '../network/artMessages.ts';
 import { animaEnded, crack, orb, shadowLashes, storm, sunwell } from './animaDrawers.ts';
@@ -16,9 +15,9 @@ import {
   CHEST_UP,
   COSMIC,
   type Frame,
+  DAGGER_EVERY_TICKS,
   LASH_BOLTS,
   type Point,
-  TICK_S,
   VOLT,
   apartFrom,
   blinking,
@@ -80,11 +79,6 @@ const BLADE_UP_M = 0.9;
 const BLADE_ORBIT = 3;
 const BLADE_SPIN = 9;
 const STRUCK_TICKS = 2;
-
-const daggers: { readonly key: string; readonly everyS?: number } | undefined = arts.arts
-  .find((one) => one.key === 'shadow')
-  ?.tenets.find((tenet) => tenet.key === 'duskDaggers');
-const DAGGER_EVERY_TICKS = Math.max(1, Math.round((daggers?.everyS ?? 1) / TICK_S));
 
 /** What a drawer keeps of each spell from frame to frame: the aim its caster had as it was first seen, the way it last
  *  flew (its caster's aim until it has flown), the place and clock it last left a mark at, and the strikes it has

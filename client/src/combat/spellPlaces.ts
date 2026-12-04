@@ -15,6 +15,11 @@ export const VOLT: GlowElement = 2;
 export const COSMIC: GlowElement = 3;
 /** A room tick (seconds). */
 export const TICK_S = 1 / 60;
+const daggers: { readonly key: string; readonly everyS?: number } | undefined = arts.arts
+  .find((one) => one.key === 'shadow')
+  ?.tenets.find((tenet) => tenet.key === 'duskDaggers');
+/** Dusk Daggers strike every foe in their ring this often (ticks), from their first tick. */
+export const DAGGER_EVERY_TICKS = Math.max(1, Math.round((daggers?.everyS ?? 1) / TICK_S));
 /** Lightning is struck afresh this often a second, as Volt's glow is. */
 export const STRIKE_HZ = 12;
 /** How long an orb's trail lasts (seconds). */

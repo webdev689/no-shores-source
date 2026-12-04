@@ -393,7 +393,9 @@ fn swing(next: &mut Fighter, intent: &Intent) -> Option<Happening> {
         return None;
     }
     let stroke = intent.combat.attack.or(next.kept.stroke.filter(|_| next.kept.attack > 0))?;
+    let quickened = crate::status::quickened(next);
     let (strike, end) = next.swing_ticks();
+    let (strike, end) = (crate::status::quicker(strike, quickened), crate::status::quicker(end, quickened));
     let swing = if let Some((foe, _)) = next.riposte.take() {
         Swing::Riposte(foe)
     } else if next.counter > 0 {

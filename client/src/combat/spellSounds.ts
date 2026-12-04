@@ -1,13 +1,14 @@
 // What the world sounds of the Arts' spells (`worldSounds.ts`): each as it first appears, an Anima's release once a
-// cast, a Tempest orb bursting on what it sought, an Anima's end, and the player's own orbs as the page looses them.
+// cast, a Tempest orb bursting on what it sought, an Anima's end, the player's own orbs as the page looses them, and
+// Dusk Daggers whirling while they are out and cutting the enemies in their ring.
 import { SPELLS } from '../network/artMessages.ts';
 import { recorded } from '../soundSamples.ts';
 import { Fighting } from './fighting.ts';
 import { SAME_ORB_TICKS, ownLoosed } from './ownOrbs.ts';
-import { animaEndCue, isAnima, orbBurst, spellCues } from './worldCues.ts';
+import { DAGGERS_CUES, animaEndCue, isAnima, orbBurst, spellCues } from './worldCues.ts';
 import { seenFighter } from './seenFighters.ts';
 import type { KeptSpell } from './spellEffects.ts';
-import { CHEST_M } from './spellPlaces.ts';
+import { CHEST_M, DAGGER_EVERY_TICKS } from './spellPlaces.ts';
 import type { HeardFight } from './worldSounds.ts';
 
 type Point = readonly [number, number, number];
@@ -21,6 +22,8 @@ const FORGET_CUED_TICKS = 120;
 /** An Anima gone within this many ticks of its life's end, its age run on from the word that last moved it, has run
  *  its time: a server stalled behind sends its words late and bunched, and a page's slow frame hears them so. */
 const ENDING_TICKS = 2;
+/** A Dusk Daggers' strike is heard cutting an enemy standing within this height of its ring (metres). */
+const DAGGERS_HEIGHT_M = 2;
 /** The player's own Animas that hold them, by kind and the status that holds them. */
 const OWN_HELD = [
   [SPELLS.tempest, 'tempest'],
@@ -50,6 +53,8 @@ export class SpellSounds {
   private readonly held = new Map<number, number>();
   private readonly ownOut = new Map<number, number>();
   private readonly ownEnded = new Set<number>();
+  /** Each Dusk Daggers' ring by the room's number: the last of its strikes heard. */
+  private readonly strikes = new Map<number, number>();
   /** The room all this is of: another room's spells and ticks start again. */
   private joins = Number.NaN;
 
@@ -61,7 +66,7 @@ export class SpellSounds {
       // Another room: what the last one held goes unheard.
       this.joins = fight.joins;
       this.cued = [];
-      for (const kept of [this.spells, this.held, this.ownOut, this.ownEnded]) kept.clear();
+      for (const kept of [this.spells, this.held, this.ownOut, this.ownEnded, this.strikes]) kept.clear();
     }
     const own = fight instanceof Fighting ? ownLoosed(fight) : null;
     const cued = (tick: number) => this.cued.some((each) => Math.abs(each - tick) <= SAME_ORB_TICKS);
@@ -96,6 +101,7 @@ export class SpellSounds {
       for (const cue of spellCues(spell.kind, recorded)) hear(cue, spell.at, spell.caster);
     }
     this.ownEnds(fight, present, hear);
+    this.daggers(fight, present, hear);
     for (const [id, last] of this.spells)
       if (!present.has(id)) {
         this.spells.delete(id);
@@ -119,6 +125,30 @@ export class SpellSounds {
       if (!own || was <= 0 || left > 0 || out === undefined || this.ownEnded.has(out)) continue;
       this.ownEnded.add(out);
       hear(animaEndCue(kind), [own.x, own.y, own.z + CHEST_M], fight.player);
+    }
+  }
+
+  /** Dusk Daggers while out: a whirl at each of the ring's strikes, every half second from its first tick, and a cut
+   *  where a strike finds a living enemy inside it, as the room strikes them. A ring first seen past a strike's first
+   *  ticks is heard from its next. Each stays silent until the owner picks its sound. */
+  private daggers(fight: HeardFight, present: ReadonlyMap<number, KeptSpell>, hear: Hear): void {
+    for (const id of this.strikes.keys()) if (!present.has(id)) this.strikes.delete(id);
+    for (const [id, spell] of present) {
+      if (spell.kind !== SPELLS.duskDaggers) continue;
+      const strike = Math.floor(spell.age / DAGGER_EVERY_TICKS);
+      const heard = this.strikes.get(id) ?? (spell.age % DAGGER_EVERY_TICKS <= FRESH_TICKS ? strike - 1 : strike);
+      this.strikes.set(id, strike);
+      if (strike <= heard) continue;
+      hear(DAGGERS_CUES.whirl, spell.at, spell.caster);
+      const [x, y, z] = spell.at;
+      const cuts = [...fight.foes.values()].some(
+        ({ arrival, view }) =>
+          !arrival &&
+          view.action.kind !== 'dead' &&
+          Math.hypot(view.x - x, view.y - y) <= spell.radius &&
+          Math.abs(view.z - z) <= DAGGERS_HEIGHT_M,
+      );
+      if (cuts) hear(DAGGERS_CUES.hit, spell.at, spell.caster);
     }
   }
 
