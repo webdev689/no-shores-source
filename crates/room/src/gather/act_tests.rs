@@ -132,6 +132,25 @@ fn an_act_holds_while_the_body_keeps_within_a_metre_past_reach_and_ends_beyond()
 }
 
 #[test]
+fn an_act_hurt_or_walked_off_since_the_last_tick_is_not_paid_when_said_done() {
+    for walked_off in [false, true] {
+        let (mut room, player) = ground();
+        assert_eq!(begin(&mut room, player, 0, least_ticks(Skill::Forestry).expect("timed")), 0);
+        let mut there = *room.fighter(player).expect("in");
+        if walked_off {
+            there.body.y = -NODE_REACH - ACT_REACH_MORE_M;
+        } else {
+            there.health -= 1.0;
+        }
+        room.set_fighter(player, there);
+        room.answer(player, Asked::GatherDone { node: 0, clean: true });
+        assert_eq!(room.player(player).expect("in").answer, OUT_OF_REACH, "walked off {walked_off}");
+        assert_eq!(xp(&room, player, Skill::Forestry), 0, "nothing paid, walked off {walked_off}");
+        assert!(!working(&room, player), "the act ended, walked off {walked_off}");
+    }
+}
+
+#[test]
 fn letting_go_ends_an_act_and_loses_nothing() {
     let (mut room, player) = ground();
     assert_eq!(begin(&mut room, player, 0, 60), 0);

@@ -125,6 +125,17 @@ fn a_fish_landed_at_a_pile_pays_bog_pearl_and_fishings_xp_as_a_clean_gather_and_
 }
 
 #[test]
+fn a_line_into_a_node_of_water_is_fought_where_the_water_is_whatever_the_look() {
+    let mut angler = Angler::at_pile();
+    angler.calm = true;
+    assert_eq!(angler.cast(90.0), 0, "cast looking east, the pile south within reach");
+    angler.wait_for_bite(90.0);
+    let act = angler.act().expect("a line out");
+    assert!((act.cast_yaw - 180.0).abs() < 1e-6, "the line runs south, to the pile, not along the look");
+    assert!((act.throw_m - 1.5).abs() < 1e-6, "as far as the pile: {}", act.throw_m);
+}
+
+#[test]
 fn a_masters_catch_gives_more_by_the_skills_yield() {
     let mut angler = Angler::at_pile();
     angler.room.players.get_mut(&angler.player).expect("in").character.skills[Skill::Fishing as usize] =
@@ -294,6 +305,19 @@ fn the_sea_is_fished_off_a_shore_from_the_islands_table_and_a_cast_turned_inland
     angler.input(0, -90.0, false);
     assert_eq!(angler.act().map(|act| act.ended), Some(Ended::PutAway));
     assert_eq!(angler.answer(), NO_WATER);
+}
+
+#[test]
+fn a_pile_spent_for_the_angler_leaves_the_cast_to_the_sea_ahead() {
+    let (mut room, player, spot) = shore();
+    let pile = u8::try_from(bog_pearl()).expect("few");
+    let number = u8::try_from(room.gather.list.len()).expect("few nodes");
+    let ground = room.floor.height_at(spot[0], spot[1] - 1.0);
+    room.gather.list.push(MaterialNode::of_resource([spot[0], spot[1] - 1.0, ground], pile));
+    room.players.get_mut(&player).expect("in").spent.push((number, 0));
+    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    assert_eq!(angler.cast(90.0), 0, "the sea taken, as the page casts it");
+    assert_eq!(angler.room.line_of(player).map(|line| line.node), Some(None), "out to sea");
 }
 
 #[test]

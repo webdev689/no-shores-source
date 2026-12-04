@@ -47,6 +47,16 @@ fn the_wind_held_sets_the_throw() {
 }
 
 #[test]
+fn the_rod_drawn_back_points_where_the_look_does() {
+    let mut act = Act::new();
+    for yaw in [90.0, 120.0] {
+        act.tick(TICK, held(yaw));
+        assert_eq!(act.phase, Phase::Wind);
+        assert!((act.cast_yaw - yaw).abs() < 1e-9, "drawn back looking {yaw}, the rod points {}", act.cast_yaw);
+    }
+}
+
+#[test]
 fn the_line_waits_in_the_air_until_the_room_says_what_bites() {
     let mut act = Act::new();
     act.tick(TICK, idle(0.0));
@@ -76,11 +86,17 @@ fn the_wait_runs_by_the_hour_and_the_weather() {
 
 #[test]
 fn a_strike_at_a_nibble_spooks_the_fish_and_the_wait_runs_longer() {
-    let mut act = cast(1.0, 0.0, Bite { seed: 7, ..Bite::default() });
+    let seed = (0..100).find(|&seed| cast(1.0, 0.0, Bite { seed, ..Bite::default() }).nibbles > 0).unwrap();
+    let mut act = cast(1.0, 0.0, Bite { seed, ..Bite::default() });
+    while act.nibble <= 0.0 {
+        act.tick(TICK, idle(0.0));
+        assert_eq!(act.phase, Phase::Wait, "a nibble comes before the bite");
+    }
     let before = act.wait_left;
     act.tick(TICK, Pressed { attack: true, ..idle(0.0) });
     assert_eq!(act.spooks, 1);
     assert!((act.wait_left - (before - TICK + 3.0)).abs() < 1e-9);
+    assert_eq!(act.nibble, 0.0, "the nibble under way ends");
     assert_eq!(act.phase, Phase::Wait);
 }
 

@@ -52,10 +52,11 @@ impl Character {
     }
 
     /// Goes on from the block at `depth` of `hub`'s forest of `week` into the next, by its way on: the deeper depth
-    /// it is in from now.
+    /// it is in from now. The deepest block a depth can name has none.
     pub fn trek_on(&mut self, block: (&str, u64, u32)) -> Result<u32, Refusal> {
         let trek = self.trek_in(block)?;
-        (trek.from, trek.depth, trek.dungeon) = (trek.depth, trek.depth + 1, false);
+        let deeper = trek.depth.checked_add(1).ok_or(Refusal::NoTrek)?;
+        (trek.from, trek.depth, trek.dungeon) = (trek.depth, deeper, false);
         Ok(trek.depth)
     }
 
