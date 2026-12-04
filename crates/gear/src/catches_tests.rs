@@ -30,11 +30,25 @@ fn a_count_stops_at_999() {
 fn fish_are_kept_in_a_save_and_an_old_save_reads_as_none() {
     let mut character = Character::starting();
     character.land_fish(18, 333);
-    let saved = serde_json::to_string(&character).unwrap();
-    let read: Character = serde_json::from_str(&saved).unwrap();
+    let read = Character::from_json(&character.to_json()).expect("read back");
     assert_eq!(read.catches, character.catches);
     let plain = serde_json::to_string(&Character::starting()).unwrap();
     assert!(!plain.contains("catches"), "a character who never fished writes none");
+    // A save kept before fishing: the same character, written with no catches at all.
+    let mut old: serde_json::Value = serde_json::from_str(&character.to_json()).expect("json");
+    assert!(old.as_object_mut().expect("an object").remove("catches").is_some());
+    let read = Character::from_json(&old.to_string()).expect("an old save reads");
+    assert!(read.catches.is_empty(), "with no fish");
+}
+
+#[test]
+fn a_broken_saves_fish_counts_are_held_to_999_as_the_stocks_are() {
+    let mut old: serde_json::Value = serde_json::from_str(&Character::starting().to_json()).expect("json");
+    old["catches"] = serde_json::json!({ "counts": [u16::MAX, 5_000, 7] });
+    let mut read = Character::from_json(&old.to_string()).expect("a broken one is made whole");
+    assert_eq!(read.catches.counts[..3], [STOCK_MOST, STOCK_MOST, 7]);
+    assert_eq!(read.land_fish(0, 40), Some(true), "one more lands, held at its cap");
+    assert_eq!(read.catches.count(0), STOCK_MOST);
 }
 
 #[test]
