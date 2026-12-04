@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+import { MARK_FLOATS } from '../../combat/marks.ts';
+import type { LinesHeard } from '../../network/anglerMessages.ts';
+import { TOLD } from '../../network/seaHarbour.ts';
+import { startCombatRules } from '../../rules/combatRules.ts';
+import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
+import { SLOOP_DECK } from '../../ships/deck.ts';
+import { linesOf } from '../seaWord.ts';
+import { DeckFishing, type DeckFishingRoom } from './deckFishing.ts';
+import { CAST } from './fishWords.ts';
+import { FootFishing, ROD_HELD } from './footFishing.ts';
+import { schoolProps, schoolWords } from './schoolLook.ts';
+
+const compiled = new WebAssembly.Module(
+  await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(
+    () => {
+      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
+    },
+  ),
+);
+
+/** The player's own Sloop at rest, no line out. */
+const room = (lines: LinesHeard = { anglers: [], acknowledged: 0 }): DeckFishingRoom => ({
+  lines,
+  own: 1,
+  ownShip: { hull: 0, x: 0, y: 0, pace: 0 },
+  gearSent: { rodSkin: 0 },
+});
+/** The Sloop's starboard rail, at the middle of its length. */
+const RAIL = [SLOOP_DECK.west + SLOOP_DECK.cell * SLOOP_DECK.columns - 0.3, SLOOP_DECK.north + 6, 1] as const;
+const STARBOARD = Math.PI / 2;
+const here = (held = false, other = false) => ({ feet: RAIL, held, menu: false, other });
+
+test("E offers a cast off the deck only where the room's own rule meets the sea, never before another use", () => {
+  const rules = startCombatRules(compiled);
+  const fishing = new DeckFishing(rules);
+  assert.equal(fishing.frame(room(), here(), 0), null, 'no step yet');
+  fishing.tick(1, STARBOARD);
+  assert.equal(fishing.frame(room(), here(), 0)?.words, CAST, 'over the starboard rail');
+  assert.ok(rules.offDeck(0, [RAIL[0], RAIL[1]], STARBOARD), "the sea's own judgement agrees");
+  fishing.tick(2, -STARBOARD);
+  assert.equal(fishing.frame(room(), here(), 0), null, 'looking back across the deck');
+  assert.equal(rules.offDeck(0, [RAIL[0], RAIL[1]], -STARBOARD), false);
+  fishing.tick(3, STARBOARD);
+  assert.equal(fishing.frame(room(), here(false, true), 0), null, "at the wheel or the cabin's doors, theirs first");
+});
+
+test('Use held where the cast is offered sends the rod held with the step, and casts', () => {
+  const fishing = new DeckFishing(startCombatRules(compiled));
+  fishing.frame(room(), here(), 0);
+  fishing.tick(1, STARBOARD);
+  fishing.frame(room(), here(true), 0);
+  assert.equal(fishing.tick(2, STARBOARD), ROD_HELD);
+  assert.ok(fishing.fishing.out, 'the line is out on the page');
+  fishing.frame(room(), here(false), 0);
+  assert.equal(fishing.tick(3, STARBOARD), 0, 'let go');
+});
+
+test('a cast the sea refuses is told in its own words', () => {
+  const words = { kinds: new Map(), ports: [], nameOf: () => null, boardable: () => false };
+  assert.deepEqual(
+    linesOf(
+      [
+        [TOLD.CAST_REFUSED, 40, 195],
+        [TOLD.CAST_REFUSED, 41, 120],
+      ],
+      [],
+      words,
+    ),
+    ['Bring the ship to rest.', 'Cast at the water.'],
+  );
+});
+
+/** Rules standing in for the room's: the act at it is, and the sea everywhere. */
+const STILL: Pick<FishingRules, 'fishStep' | 'offDeck'> = {
+  fishStep: (act) => Float64Array.from(act ?? new Float64Array(ACT_NUMBERS)),
+  offDeck: () => true,
+};
+
+test("each deck line is laid into the world on its own ship as drawn, the player's on theirs; none undrawn", () => {
+  // Waiting lines (phase 2) cast 6 m along the bearing 90 degrees, the player's and player 2's.
+  const act = new Float64Array(ACT_NUMBERS);
+  [act[0], act[5], act[6]] = [2, 6, 90];
+  const line = { act, from: [1, 2, 1] as const, node: null, caught: null, sizeCm: 0, trophy: false, record: false };
+  const lines = { anglers: [{ ...line, player: 1, skin: 0 }], acknowledged: 0 };
+  const lying = { x: 100, y: 200, heading: 0, scale: 1, heave: 0, pitch: 0, roll: 0 };
+  const plain = new FootFishing(STILL as never);
+  plain.heard(lines, 1, 0);
+  const expected = plain.marks([0, 0, 5], 0, () => null);
+  const fishing = new DeckFishing(STILL);
+  fishing.frame(room(lines), here(), 0);
+  const shown = fishing.marks(room(lines), [100, 200, 5], 0, lying, () => null);
+  assert.ok(expected.length > 0);
+  assert.equal(shown.length, expected.length);
+  const shifted = expected.map(
+    (value, index) => value + (index % MARK_FLOATS === 0 ? 100 : 0) + (index % MARK_FLOATS === 1 ? 200 : 0),
+  );
+  shown.forEach((value, index) => assert.ok(Math.abs(value - (shifted[index] ?? 0)) < 1e-9, `value ${index}`));
+  // Another's line rides their own ship where it was drawn; with their ship not drawn, it is not either.
+  const theirs = room({ anglers: [{ ...line, player: 2, skin: 0 }], acknowledged: 0 });
+  const drawn = { x: -50, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, scale: 1 };
+  fishing.frame(theirs, here(), 0);
+  const onTheirs = fishing.marks(theirs, [-50, 0, 5], 0, lying, (player) => (player === 2 ? drawn : null));
+  assert.equal(onTheirs.length, expected.length);
+  assert.ok(Math.abs((onTheirs[0] ?? 0) - ((expected[0] ?? 0) - 50)) < 1e-9);
+  assert.deepEqual(
+    fishing.marks(theirs, [0, 0, 5], 0, lying, () => null),
+    [],
+  );
+});
+
+test("a school is drawn where the sea tells it, its broken water, leaping fish and birds; and its word's way", () => {
+  const props = schoolProps([1_000, -2_000], 0.5, 2);
+  assert.equal(props[0]?.module, 'school-foam');
+  assert.deepEqual(props[0]?.at, [1_000, -2_000, 0]);
+  assert.ok(props.some((prop) => prop.module === 'school-bird'));
+  assert.equal(schoolWords([0, 0], [[0, -1_000]]), 'A school rises to the north');
+  assert.equal(schoolWords([0, 0], [[1_000, 1_000]]), 'A school rises to the south-east');
+  assert.equal(schoolWords([0, 0], [[0, -4_000]]), null, 'past what the sea tells of');
+});

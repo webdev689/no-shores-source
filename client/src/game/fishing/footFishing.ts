@@ -19,7 +19,16 @@ import { type ActView, type LineBeat, actView, lineBeats } from './fishAct.ts';
 import { CAST, REEL, STRIKE, WEAPON_WORDS, endWords } from './fishWords.ts';
 import { caughtNotice } from './fishNews.ts';
 import { type Notice, OBTAINED } from '../obtained.ts';
-import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
+import {
+  type RibbonPoint,
+  castOf,
+  figureTip,
+  floatOf,
+  floatRibbons,
+  linePoints,
+  lineRibbon,
+  sagOf,
+} from './fishWorld.ts';
 import { LinePrediction } from './linePrediction.ts';
 import { floatCap } from './rodSkins.ts';
 import { meterNode } from './reelMeter.ts';
@@ -233,12 +242,15 @@ export class FootFishing implements Angling {
    *  each line from its rod's tip, and its float, on the sea at 0 m or on the water of the node it went into, at its
    *  height (`ground` the height there for a node no longer told). In the first person the player's own is tied where
    *  `tipAt` carries the tip the hand shows into the world (a point on the design screen, as a muzzle is); else at the
-   *  figure's. Before the room's word it goes where the page cast it. */
+   *  figure's. Before the room's word it goes where the page cast it. Off a deck `placed` lays each line's points,
+   *  in its deck's frame with the sea at 0 m, into the world, `tipAt` giving the tip in that frame; a line it cannot
+   *  lay is not drawn. */
   marks(
     eye: Point,
     now: number,
     ground: (x: number, y: number) => number | null,
     tipAt: ((design: readonly [number, number]) => Point) | null = null,
+    placed: ((player: number, point: Point) => Point | null) | null = null,
   ): number[] {
     const marks: number[] = [];
     const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
@@ -264,14 +276,23 @@ export class FootFishing implements Angling {
       const surface = line.node === null ? 0 : (pond?.z ?? ground(x, y) ?? line.from[2]);
       const cast = { ...thrown, at: [x, y, surface] as const };
       const float = floatOf(view, tip, cast, now);
+      // Off a deck each point of a line is in its deck's frame, laid into the world as that ship lies.
+      const toWorld = (point: Point) => (placed ? placed(line.player, point) : point);
       for (const beat of lineBeats(this.views.get(line.player) ?? null, view)) {
         const cue = LINE_SOUNDS[beat];
-        if (cue) this.sounds.push({ cue, at: beat === 'cast' || beat === 'snap' ? tip : (float?.at ?? cast.at) });
+        const heardAt = toWorld(beat === 'cast' || beat === 'snap' ? tip : (float?.at ?? cast.at));
+        if (cue && heardAt) this.sounds.push({ cue, at: heardAt });
       }
       if (!float) continue;
       const length = Math.hypot(float.at[0] - tip[0], float.at[1] - tip[1], float.at[2] - tip[2]);
-      ribbon(marks, eye, lineRibbon(linePoints(tip, float.at, sagOf(view, length))));
-      for (const piece of floatRibbons(float, floatCap(line.skin))) ribbon(marks, eye, piece);
+      const ribbons = [
+        lineRibbon(linePoints(tip, float.at, sagOf(view, length))),
+        ...floatRibbons(float, floatCap(line.skin)),
+      ];
+      for (const piece of ribbons) {
+        const laid = piece.map((point) => ({ ...point, at: toWorld(point.at) }));
+        if (laid.every((point): point is RibbonPoint => point.at !== null)) ribbon(marks, eye, laid);
+      }
     }
     this.views.clear();
     for (const [player, view] of seen) this.views.set(player, view);

@@ -7,10 +7,10 @@ import type { Walker } from '../player/walker.ts';
 import { type Body, type Controls, type MovementRules, floatsOfControls } from '../rules/movementRules.ts';
 import { type Deck, deckFloats } from '../ships/deck.ts';
 
-/** What the walk needs of the sea room: to send a step, and its last word on the player's body on deck (the number
- *  of their last step it took), counted so each word is taken once. */
+/** What the walk needs of the sea room: to send a step with the rod's buttons, and its last word on the player's body
+ *  on deck (the number of their last step it took), counted so each word is taken once. */
 export interface DeckRoom {
-  walk(sequence: number, controls: readonly number[]): void;
+  walk(sequence: number, controls: readonly number[], rod?: number): void;
   readonly onDeck: { readonly acknowledged: number; readonly body: Body } | null;
   readonly words: number;
   /** Whether the room has gone unheard so long that no step is sent until it speaks (`UNHEARD_MOST`). */
@@ -24,6 +24,8 @@ export class DeckWalk {
   private readonly walker: Walker;
   private readonly room: DeckRoom;
   private wordTaken: number;
+  /** The rod off the deck (`fishing/deckFishing.ts`): each step's buttons for it, by the step's number and look. */
+  angling: ((sequence: number, yaw: number) => number) | null = null;
 
   constructor(movement: MovementRules, walker: Walker, deck: Deck, room: DeckRoom, spot = deck.helm) {
     [this.movement, this.walker, this.room] = [movement, walker, room];
@@ -44,7 +46,8 @@ export class DeckWalk {
         const controls = { ...asked, mounted: false };
         // A room long unheard takes no step until it speaks, and the body stands meanwhile.
         if (room.quiet === true) return body;
-        room.walk(prediction.next(controls), floatsOfControls(controls));
+        const sequence = prediction.next(controls);
+        room.walk(sequence, floatsOfControls(controls), this.angling?.(sequence, controls.yaw) ?? 0);
         return movement.step(body, controls);
       },
     };

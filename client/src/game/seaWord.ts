@@ -5,7 +5,7 @@
 import { PHONE } from '../player/phone.ts';
 import type { NavalEvent } from '../network/seaFight.ts';
 import { TOLD } from '../network/seaHarbour.ts';
-import { capital } from '../player/gear.ts';
+import { answerText, capital } from '../player/gear.ts';
 import type { SeaFacts } from '../rules/watersRules.ts';
 import { shipName } from '../ships/shipBars.ts';
 import { boundWord } from './controls.ts';
@@ -91,6 +91,9 @@ export function linesOf(told: readonly (readonly number[])[], naval: readonly Na
     } else if (code === TOLD.HELD && numbers.slice(3).every((held) => held === 0)) {
       // What a piece held the feed tells, from the gear; one that gave nothing is said here.
       lines.push(`Gathered a ${words.kinds.get(first) ?? 'crate'}: nothing fit.`);
+    } else if (code === TOLD.CAST_REFUSED) {
+      // A cast off the deck the sea refused, in its answer's words ("Bring the ship to rest.").
+      lines.push(answerText(first));
     } else if (code === TOLD.JOINED) {
       lines.push(first > 0 ? `Player ${first} joined the fight.` : `The ${shipName(second, fourth)} joined the fight.`);
     }

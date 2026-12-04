@@ -105,6 +105,9 @@ export class Hud {
   readonly tasks = new TaskTracker();
   /** What E does where the player stands, low in the middle of the view. */
   readonly usePrompt = new UsePrompt();
+  /** At sea, the reel meter over the view's middle for the player's line off their deck (`fishing/reelMeter.ts`); on
+   *  foot the fight's display shows it. */
+  reel: Node | null = null;
   /** The leave held on foot, back to the ship, where the use prompt stands. */
   readonly leaving = new LeaveHold();
   /** Every control, opened with K over everything else. */
@@ -446,6 +449,7 @@ export class Hud {
       standing.kind !== 'dead' && this.fallen && fallenNode(ui, this.fallen, () => this.respawnWanted(), still),
       this.veilNode(width, clock, still),
       !this.quiet && (this.leaving.node(view, this.title, this.leaveWarning) ?? this.usePrompt.node(view)),
+      !this.quiet && this.reel,
       this.seaSight.node(),
       // The page raised each mark over the rest of the display, so they stand over it here too.
       ...markNodes(ui, this.marksShown, (id) => this.markChosen(id)),

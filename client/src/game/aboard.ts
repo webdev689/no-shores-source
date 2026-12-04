@@ -17,6 +17,15 @@ import { CAMERA_CLEARANCE_M, type Shot, WALK_LENS, shotOfOrbit } from './camera.
 import { Crew } from './crew.ts';
 import { type DeckRoom, DeckWalk } from './deckWalk.ts';
 import type { GearState } from '../network/gearMessages.ts';
+import type { ShipPlace } from '../ships/shipView.ts';
+import type { EventProp } from '../city/eventProps.ts';
+import type { Use } from './footGear.ts';
+import { rulesOf } from './footRoom.ts';
+import { DeckFishing, type DeckFishingRoom, fishesAt } from './fishing/deckFishing.ts';
+import { movesOf } from './fishing/footFishing.ts';
+import { schoolProps, schoolWords } from './fishing/schoolLook.ts';
+import { MARK_FLOATS } from '../combat/marks.ts';
+import type { Node } from '../ui/node.ts';
 
 /** Seconds the view takes to come down aboard, or go back up. */
 const PAN_S = 1.4;
@@ -38,15 +47,19 @@ const LOOP_FPS = 6;
 const HELMSMAN_ID = 950;
 const HAND_IDS = 960;
 
-/** What the view aboard needs of the game: the movement rules, the player, and the forge's cards. */
+/** What the view aboard needs of the game: the movement rules, the player, the forge's cards, and the room's module,
+ *  whose rules play the line off the deck (none, no rod comes out). */
 export interface AboardContext {
   readonly movement: MovementRules;
   readonly walker: Walker;
   readonly forge: Cards;
+  readonly roomModule?: Promise<WebAssembly.Module>;
 }
 
-/** What it needs of the sea room: the walk's, and to leave or take the helm, and its word that the player is off it. */
-export interface HelmRoom extends DeckRoom {
+/** What it needs of the sea room: the walk's, and to leave or take the helm, and its word that the player is off it;
+ *  and its word on the lines off decks and the schools near. */
+export interface HelmRoom extends DeckRoom, Partial<Omit<DeckFishingRoom, 'gearSent'>> {
+  readonly schools?: readonly (readonly [number, number])[];
   /** Leaves the helm; at the cabin's doors, back up from the cabin. */
   leaveHelm(atCabin?: boolean): void;
   takeHelm(): void;
@@ -76,12 +89,27 @@ export class Aboard {
   private sinceLeft = 0;
   private turn: number = MANAGE.turn;
   private distance: number = MANAGE.distanceM;
+  /** The rod off the deck once the room's module has come, the Use it offers this frame, the sea room as the last
+   *  step heard it, and the ship as last drawn, which the lines and the schools are laid on. */
+  private fishing: DeckFishing | null = null;
+  angled: Use | null = null;
+  private heard: (HelmRoom & DeckFishingRoom) | null = null;
+  private lying: Lying | null = null;
+  /** Where another player's ship was last drawn, by their number, so the line off its deck rides with it. */
+  private readonly ships: { drawnOf(player: number): ShipPlace | null };
 
-  constructor(context: AboardContext, deck: Deck | (() => Deck)) {
+  constructor(
+    context: AboardContext,
+    deck: Deck | (() => Deck),
+    ships: { drawnOf(player: number): ShipPlace | null } = { drawnOf: () => null },
+  ) {
     this.context = context;
     this.deckOf = typeof deck === 'function' ? deck : () => deck;
     const laid = this.deckOf();
     this.laidOn = { deck: laid, crew: new Crew(laid, 7) };
+    this.ships = ships;
+    const module = context.roomModule;
+    if (module) void rulesOf({ roomModule: module }).then(({ combat }) => (this.fishing = new DeckFishing(combat)));
   }
 
   /** The deck walked, the one the player sails now, and its stand-in crew, laid again on another hull's. */
@@ -166,6 +194,7 @@ export class Aboard {
     room.leaveHelm(atCabin);
     const spot = atCabin ? this.deck.cabin : this.deck.helm;
     this.walk = new DeckWalk(this.context.movement, this.context.walker, this.deck, room, spot);
+    this.walk.angling = (sequence, yaw) => this.fishing?.tick(sequence, yaw) ?? 0;
     [this.heardOff, this.sinceLeft] = [false, 0];
     this.view = { kind: 'deck', at: 0, going: 'down' };
     return true;
@@ -197,6 +226,9 @@ export class Aboard {
    *  taken. */
   step(seconds: number, clock: number, controls: InputFrame, paused: boolean, room: HelmRoom | null): void {
     this.crew.step(seconds);
+    // The rod is out only while the walk offers it, the frame on.
+    [this.angled, this.context.walker.rod] = [null, null];
+    this.heard = room && fishesAt(room) ? room : null;
     // The horse worn is read from the gear wherever it arrives, at sea as ashore.
     if (room?.gearSent) this.context.walker.ridesIn(room.gearSent);
     if (!this.view) return;
@@ -224,9 +256,47 @@ export class Aboard {
     if (this.view.going === 'up') return;
     walk.correct();
     const { walker } = this.context;
+    this.fish(controls.held('use') && !paused, paused, clock);
     walker.frame(paused ? IDLE : deckControls(controls), walk.rules(), seconds, clock);
     // A deck is no saddle: the walk is on foot, as the room steps it.
     if (walker.player.mounted) walker.player = { ...walker.player, mounted: false };
+  }
+
+  /** The rod off the deck this frame: the Use it offers where the wheel's and the cabin's do not, and the rod in the
+   *  walker's hands while its line is out. */
+  private fish(held: boolean, menu: boolean, clock: number): void {
+    const [fishing, room] = [this.fishing, this.heard];
+    if (!fishing || !room || !this.view || this.view.at < 1) return;
+    const { walker, forge } = this.context;
+    const { body } = walker.player;
+    const here = { feet: [body.x, body.y, body.z] as const, held, menu, other: this.atWheel || this.atCabin };
+    this.angled = fishing.frame(room, here, clock);
+    walker.rod = fishing.fishing.held(movesOf(forge, walker.shownDress));
+  }
+
+  /** Every deck line near and every school told, laid into the world for an eye at `eye` at `now` seconds: the
+   *  lines' marks, measured from the eye, and the schools' props; and the reel meter for the player's own line. None
+   *  before the sea's word, or before the ship is drawn. */
+  fishingWorld(
+    eye: readonly [number, number, number],
+    now: number,
+  ): { readonly marks: number[]; readonly props: EventProp[]; readonly meter: Node | null } {
+    const [fishing, room, lying] = [this.fishing, this.heard, this.lying];
+    if (!fishing || !room || !lying) return { marks: [], props: [], meter: null };
+    const drawnOf = (player: number) => this.ships.drawnOf(player);
+    const marks = fishing.marks(room, eye, now, lying, drawnOf);
+    for (let start = 0; start < marks.length; start += MARK_FLOATS)
+      for (let axis = 0; axis < 3; axis += 1) marks[start + axis] = (marks[start + axis] ?? 0) - eye[axis];
+    const props = (room.schools ?? []).flatMap((school) => schoolProps(school, now, lying.scale));
+    return { marks, props, meter: this.walking ? fishing.fishing.meter() : null };
+  }
+
+  /** The sea's word on the nearest school its ship is told of, while the player could fish into it: their ship at
+   *  rest, boarding no other deck (`boarding`). */
+  schoolWords(boarding: boolean): string | null {
+    const ship = this.heard?.ownShip;
+    if (!ship || ship.pace !== 0 || boarding) return null;
+    return schoolWords([ship.x, ship.y], this.heard?.schools ?? []);
   }
 
   /** The shot aboard all the way down as it `lying` lies, which the view eases down to by `share`; none while the
@@ -275,6 +345,8 @@ export class Aboard {
     eyeAtHelm: boolean,
   ): CardAt[] {
     const { walker, forge } = this.context;
+    // Asked each frame the ship is drawn: the lines off its deck are laid into the world as it lies.
+    this.lying = lying;
     const [eyeX, eyeY] = worldToDeck(lying, ...eye);
     const shown: CardAt[] = [];
     const lay = (aboard: CardAt | null) => {
