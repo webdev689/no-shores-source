@@ -4,8 +4,67 @@ import type { QuestState } from '../../network/questMessages.ts';
 import { BINDS } from '../../player/input.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { PER_PATROL } from '../missions.ts';
-import { goalNodes, QUESTS } from './questBook.ts';
+import { goalNodes, QUESTS, type QuestLine } from './questBook.ts';
 import { type Chart, LEGS, type Standing, guideOf } from './waypoint.ts';
+
+/** A test's road after the file's, whose goals are of the kinds the houses' quests ask none of now. */
+const TEST_ROAD: QuestLine = {
+  id: 'test-road',
+  name: 'A Test Road',
+  begin: 'stormBegin',
+  tasks: [
+    {
+      id: 'take-back-storm',
+      task: 'Take back the storm-glass',
+      goals: [
+        { kind: 'reach', node: 'saltgrass-downs', place: 'The Tithe Barns', text: 'The Tithe Barns' },
+        { kind: 'kill', node: 'saltgrass-downs', place: 'Tithe Camp', count: 5, text: 'Tithe at Tithe Camp' },
+        { kind: 'gather', resource: 'brineglass', count: 3, text: 'Brineglass to gather' },
+      ],
+    },
+    { id: 'catch-tithe-sea', task: 'At sea', goals: [{ kind: 'sea', side: 'tithe', text: 'A Tithe ship beaten' }] },
+    {
+      id: 'search-hoard-isle',
+      task: 'Search the hoard isle',
+      goals: [
+        { kind: 'land', island: 'isle', text: 'Land on a guarded isle' },
+        { kind: 'scavenge', count: 2, text: 'Wrecks to search' },
+      ],
+    },
+    {
+      id: 'face-high-assessor',
+      task: 'Face the High Assessor',
+      goals: [
+        { kind: 'enter', node: 'maw-shallows', text: 'The Maw of the Shallows' },
+        { kind: 'cast', count: 2, text: 'Lash the Tithe with lightning' },
+        { kind: 'kill', node: 'maw-shallows', types: ['High Assessor Corvane'], text: 'High Assessor Corvane' },
+      ],
+    },
+    {
+      id: 'tail-collector',
+      task: 'Tail a collector',
+      goals: [
+        {
+          kind: 'tail',
+          node: 'saltgrass-downs',
+          from: 'Saltgrass',
+          to: 'Chalkpit Ruin',
+          foe: 'Collector',
+          text: 'Follow',
+        },
+      ],
+    },
+    {
+      id: 'reckoner-isle',
+      task: "Take the reckoner's isle",
+      goals: [
+        { kind: 'land', island: 'isle', text: 'Land on a guarded isle' },
+        { kind: 'kill', types: ['Reeve'], rank: 'Elite', island: 'isle', text: "The isle's leader" },
+      ],
+    },
+  ],
+} as unknown as QuestLine;
+(QUESTS as QuestLine[]).push(TEST_ROAD);
 
 /** The room's word on a character at the task `task` of the quest `quest`, its goals' counts `counts`. */
 function onTask(quest: string, task: string, counts: readonly number[] = []): QuestState {
@@ -70,7 +129,7 @@ const sea = (ship: readonly [number, number], more: Partial<Extract<Standing, { 
   ({ on: 'sea', at: ship, isles: [], hostiles: [], ...more }) as const;
 
 test('a tail points at its start in its zone, the room’s mark once it walks, its landing from the sea and from Overlook', () => {
-  const tail = onTask('veiled', 'tail-collector');
+  const tail = onTask('test-road', 'tail-collector');
   assert.deepEqual(guide(tail, land(SALTGRASS, [5000, 0]), CHART), { at: [5200, 300], notes: [null] });
   assert.deepEqual(guide(tail, land(SALTGRASS, [5000, 0], { marked: [5300, 320] }), CHART).at, [5300, 320]);
   assert.deepEqual(guide(tail, sea([0, -2000]), CHART), { at: [5000, 0], notes: [LEGS.sail('Saltgrass Downs')] });
@@ -110,21 +169,21 @@ test('the stranger is sought in a city’s social space, never in an explore hub
 });
 
 test('a goal in a zone through a gate points at the gate in its patrol, and the patrol’s landing from the sea', () => {
-  const maw = onTask('stormcallers', 'face-high-assessor');
+  const maw = onTask('test-road', 'face-high-assessor');
   assert.deepEqual(guide(maw, land(GULLWING, [-8000, 0]), CHART), {
     at: [-8300, 400],
     notes: [LEGS.gate('The Maw of the Shallows'), LEGS.anywhere],
   });
   assert.deepEqual(guide(maw, sea([-6000, 0]), CHART).at, [-8000, 0]);
   const inside = { foes: [{ name: 'High Assessor Corvane', rank: 5, at: [-8150, 60] as const }] };
-  assert.deepEqual(guide(onTask('stormcallers', 'face-high-assessor', [1]), land(MAW, [-8100, 0], inside), CHART), {
+  assert.deepEqual(guide(onTask('test-road', 'face-high-assessor', [1]), land(MAW, [-8100, 0], inside), CHART), {
     at: [-8150, 60],
     notes: [null, LEGS.anywhere, null],
   });
 });
 
 test('a goal done at sea points at the nearest of its kind in sight, and says to search where none is', () => {
-  const ship = onTask('stormcallers', 'catch-tithe-sea');
+  const ship = onTask('test-road', 'catch-tithe-sea');
   const hostiles = [
     { faction: 1, at: [300, 0] as const },
     { faction: 1, at: [900, 0] as const },
@@ -137,7 +196,7 @@ test('a goal done at sea points at the nearest of its kind in sight, and says to
   BINDS.device = 'pad';
   assert.equal(LEGS.ship, 'Hold View to return to your ship');
   BINDS.device = 'keys';
-  const isle = onTask('stormcallers', 'search-hoard-isle');
+  const isle = onTask('test-road', 'search-hoard-isle');
   const isles = [
     { kind: 'cove', at: [100, 0] as const },
     { kind: 'ruin', at: [400, 0] as const },
@@ -152,7 +211,7 @@ test('a goal done at sea points at the nearest of its kind in sight, and says to
 });
 
 test('a goal done anywhere says so and leaves the compass to the next, and gathering points at the nearest materials', () => {
-  const storm = onTask('stormcallers', 'take-back-storm', [1, 5]);
+  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
   const gathered = guide(storm, land(SALTGRASS, [5000, 0]), CHART);
   assert.deepEqual(gathered.at, [5100, 100], 'the nearest Brineglass');
   const cast = QUESTS.flatMap((quest) => quest.tasks.map((task) => ({ quest, task }))).find(({ task }) =>
@@ -165,7 +224,7 @@ test('a goal done anywhere says so and leaves the compass to the next, and gathe
 });
 
 test('in an instance reached through a gate, the way back is that gate to the zone the goal is in', () => {
-  const tail = onTask('veiled', 'tail-collector');
+  const tail = onTask('test-road', 'tail-collector');
   assert.deepEqual(guide(tail, land(MILL, [5600, 900]), CHART), {
     at: [5550, 880],
     notes: [LEGS.gate('Saltgrass Downs')],
@@ -173,20 +232,20 @@ test('in an instance reached through a gate, the way back is that gate to the zo
 });
 
 test('inside a dungeon only what stands in it is pointed at, the rest waiting until the player is out', () => {
-  const tail = onTask('veiled', 'tail-collector');
+  const tail = onTask('test-road', 'tail-collector');
   assert.deepEqual(guide(tail, land(SALTGRASS, [100, 100], { inside: true }), CHART), { at: null, notes: [null] });
   const inside = { inside: true, foes: [{ name: 'High Assessor Corvane', rank: 5, at: [12, 30] as const }] };
-  const boss = onTask('stormcallers', 'face-high-assessor', [1]);
+  const boss = onTask('test-road', 'face-high-assessor', [1]);
   assert.deepEqual(guide(boss, land(MAW, [10, 10], inside), CHART).at, [12, 30]);
 });
 
 test('gathering points at the materials of the zone the player stands in before another patrol’s', () => {
-  const storm = onTask('stormcallers', 'take-back-storm', [1, 5]);
+  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
   assert.deepEqual(guide(storm, land(SALTGRASS, [5900, 1000]), CHART).at, [5900, 900]);
 });
 
 test('a gather of brineglass points at a patrol of its own island, never at a nearer one of another resource', () => {
-  const storm = onTask('stormcallers', 'take-back-storm', [1, 5]);
+  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
   const cairn = node({
     ...{ id: 'cairn-moor', kind: 'patrol', name: 'Cairn Moor', continent: 'continent-2', spawns: [[-1000, 0]] },
     resources: [{ at: [-1100, 0] }],
@@ -198,7 +257,7 @@ test('a gather of brineglass points at a patrol of its own island, never at a ne
 });
 
 test('from the sea, a gather points at a patrol of its island though the world’s nodes carry no resource places', () => {
-  const storm = onTask('stormcallers', 'take-back-storm', [1, 5]);
+  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
   const world = { ...CHART, nodes: CHART.nodes.map((each) => ({ ...each, resources: undefined })) };
   const guided = guide(storm, sea([3000, 0]), world);
   assert.deepEqual([guided.at, guided.notes.at(-1)], [[5000, 0], LEGS.sail('Saltgrass Downs')]);
@@ -211,18 +270,18 @@ test('on a sea’s island: its wrecks not yet searched, its leader if it is of t
   ] as const;
   const isle = (kind: string) =>
     node({ id: 'isle-1-00000000000000ff', kind: 'patrol', name: 'An isle', isle: kind, wrecks });
-  const search = onTask('stormcallers', 'search-hoard-isle', [1]);
+  const search = onTask('test-road', 'search-hoard-isle', [1]);
   assert.deepEqual(guide(search, land(isle('ruin'), [0, 0]), CHART).at, [100, 0]);
   assert.deepEqual(guide(search, land(isle('ruin'), [0, 0], { spent: [0] }), CHART).at, [300, 0], 'one searched');
   assert.deepEqual(guide(search, land(isle('ruin'), [0, 0], { spent: [0, 1] }), CHART), {
     at: null,
     notes: [null, LEGS.ship],
   });
-  const leader = onTask('veiled', 'reckoner-isle', [1]);
+  const leader = onTask('test-road', 'reckoner-isle', [1]);
   const reeve = { foes: [{ name: 'Reeve', rank: 3, at: [50, 50] as const }] };
   assert.deepEqual(guide(leader, land(isle('ruin'), [0, 0], reeve), CHART).at, [50, 50]);
   assert.deepEqual(guide(leader, land(isle('cove'), [0, 0], reeve), CHART), { at: null, notes: [null, LEGS.ship] });
-  const ship = onTask('stormcallers', 'catch-tithe-sea');
+  const ship = onTask('test-road', 'catch-tithe-sea');
   assert.deepEqual(guide(ship, land(isle('ruin'), [0, 0]), CHART), { at: null, notes: [LEGS.ship] });
 });
 

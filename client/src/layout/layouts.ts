@@ -146,19 +146,6 @@ export function placesOf(layout: Pick<NodeLayout, 'areas' | 'runs'>): NodePlace[
   return [...areas, ...runs.map(({ name, mouth }) => ({ name, at: mouth, radius: RUN_REACH_M }))];
 }
 
-/** The way straight in at each run's mouth that is a place of its own (`placesOf`), radians clockwise from north: from
- *  its mouth along its line's first leg, as the bake's `headings_of` writes them for its rooms, which read a search's
- *  bearings there from it. */
-export function headingsOf(layout: Pick<NodeLayout, 'areas' | 'runs'>): Record<string, number> {
-  const runs = (layout.runs ?? []).filter((run) => !layout.areas.some((area) => area.name === run.name));
-  return Object.fromEntries(
-    runs.map(({ name, mouth, line, door }) => {
-      const toward = line[1] ?? door;
-      return [name, Math.atan2(toward[0] - mouth[0], mouth[1] - toward[1])];
-    }),
-  );
-}
-
 /** A layout's landing zones, each named for the place nearest it, where a body lands, as the bake's `landings_of`
  *  writes them for its rooms. */
 export function landingsOf(layout: Pick<NodeLayout, 'areas' | 'landings'>): NodePlace[] {
@@ -257,7 +244,6 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
       foes,
       folk,
       places,
-      headings: headingsOf(laid),
       doors,
       landings,
       beacons: laid.patrol_beacons ?? [],

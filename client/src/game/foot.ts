@@ -31,7 +31,7 @@ import type { FoeType } from '../rules/roster.ts';
 import { WORLD_CLOCK } from '../sky/worldClock.ts';
 import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
-import { armsOf, type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
+import { armsOf, type Use, gearInRoom, shownDrops, tellPrologue } from './footGear.ts';
 import { footHold } from './gatherHold.ts';
 import { isleGround } from './footAct.ts';
 import type { IsleShown } from '../islands/islePlan.ts';
@@ -306,16 +306,7 @@ export class Foot {
     controls: InputFrame,
     seconds: number,
     clock: number,
-    {
-      paused,
-      looking = false,
-      hands,
-      aspect,
-      eye: cutscene = null,
-      riders = [],
-      walk = null,
-      roomHeld = false,
-    }: FootAsk,
+    { paused, looking = false, hands, aspect, eye: cutscene = null, walk = null, roomHeld = false }: FootAsk,
   ): FootFrame {
     const still = paused || looking;
     const { walker, movement, forge } = this.context;
@@ -422,7 +413,6 @@ export class Foot {
     const hidden = marksHidden(marked, shot.eye, clock);
     const laid = (gearHeard?.drops ?? []).filter((drop) => drop.kind !== DROPPED.chest);
     const dropped = this.drops.frame(laid, clock, shot.eye, [
-      ...questRings(gearNow, floor, clock),
       ...marksSeen(marked, shot.eye, clock),
       ...foes.overheads(shot.eye, clock),
     ]);
@@ -480,7 +470,6 @@ export class Foot {
       landed: dropped.landed,
       boxesTaken: gearHeard?.boxesTaken ?? null,
       heard: [...shownPublic.sounds, ...found.sounds, ...hurt, ...this.skills.heard(this.otherPlayers, fight, events)],
-      riders,
       laid: laidOf(this.context.laidIn?.() ?? null),
     });
     const playerFall = { id: fight.player, feet, tumbling: !!walker.fall?.tumbling };

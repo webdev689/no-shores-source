@@ -326,7 +326,7 @@ test("with no Art worn, the Character page says a house's road gives one, and th
   const { ui, click, open, asked, labelOf } = menu(gear);
   open('character');
   assert.equal(labelOf('art-diamond'), `Art: none. ${NO_ART_WORDS}`);
-  assert.equal(NO_ART_WORDS, 'Pledge to a house; its road gives its Art.');
+  assert.equal(NO_ART_WORDS, 'Pledge to a house; its quest gives its Art.');
   click('art-diamond');
   assert.ok(ui.boxOf('arts-page'), "the Arts' screen opens");
   for (const art of ARTS) {

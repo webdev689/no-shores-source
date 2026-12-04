@@ -10,14 +10,11 @@ import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
 import actOne from '../../../../content/story/actOne.json' with { type: 'json' };
 import type { EventProp } from '../../city/eventProps.ts';
-import type { MarkedFoe } from '../../combat/foePlate.ts';
-import type { Rider } from '../../combat/horseSounds.ts';
 import type { GearState } from '../../network/gearMessages.ts';
 import type { QuestState } from '../../network/questMessages.ts';
 import { forwardOf, poseOf } from '../../overworld/overworldCamera.ts';
 import { placeMarks } from '../../overworld/overworldMarks.ts';
 import type { CardAt, Cards } from '../../player/cards.ts';
-import { MOUNT_SLOT, worn } from '../../player/gear.ts';
 import type { FoeType } from '../../rules/roster.ts';
 import { type Cast, type Line, castOf, scenesOf } from '../../speech/cast.ts';
 import { DialogueBox } from '../../speech/dialogue.ts';
@@ -41,7 +38,7 @@ import { buyAt, goalNodes, talkAt, trackedOf, underWay, walked } from './questBo
 import { activeOf } from './activeQuest.ts';
 import { lessonAsks, lessonKeys } from './lessons.ts';
 import { artIcon } from './questNews.ts';
-import { FIGURE_MOVES, FigureGlides, cratesCarried, questActors, wardPlate } from './questFigures.ts';
+import { FIGURE_MOVES, FigureGlides, cratesCarried, questActors } from './questFigures.ts';
 import { type Chart, type Guide, type Standing, guideOf } from './waypoint.ts';
 import { QuestWatch } from './questWatch.ts';
 import { calledScenes } from '../welcome/callScenes.ts';
@@ -100,8 +97,6 @@ export class Quests {
   private readonly notify: (...notices: readonly Notice[]) => void;
   /** The step's figures, drawn between the room's words on them. */
   private readonly glides = new FigureGlides();
-  /** The step's figures on horseback as last drawn, heard as riders are, by numbers no fighter has. */
-  private riding: Rider[] = [];
   /** When the room's last word on the quest came, milliseconds on `now`. */
   private heardAt = 0;
   /** Where the compass last pointed for the quest walked, and each step's word, from where the player stood. */
@@ -131,21 +126,9 @@ export class Quests {
     this.notify = parts.notify ?? notify;
   }
 
-  /** The step's figures and its ward's figure in the room the player is in, as cards for an eye at `eye` at `clock`
-   *  (seconds), standing on `groundAt`'s ground. */
-  cards(
-    eye: readonly [number, number, number],
-    clock: number,
-    groundAt: (x: number, y: number) => number | null,
-  ): CardAt[] {
-    const actors = this.actors(groundAt);
-    const ridden = actors.filter((actor) => actor.anim.startsWith('horse'));
-    this.riding = ridden.map((actor) => ({
-      id: -actor.id,
-      feet: [actor.x, actor.y, actor.z],
-      mounted: true,
-      boosting: 0,
-    }));
+  /** The step's figures in the room the player is in, as cards for an eye at `eye` at `clock` (seconds). */
+  cards(eye: readonly [number, number, number], clock: number): CardAt[] {
+    const actors = this.actors();
     const forge = this.forge;
     if (!forge) return [];
     for (const actor of actors) forge.warm(actor.dress, () => FIGURE_MOVES, 0, actor.id);
@@ -155,25 +138,15 @@ export class Quests {
   /** The sealed crate the story's porter carries to the ship, at his hands as he is drawn for an eye at `eye`; none
    *  while no porter walks. */
   carried(eye: readonly [number, number, number]): EventProp[] {
-    return cratesCarried(
-      this.here?.story,
-      this.actors(() => null),
-      eye,
-    );
+    return cratesCarried(this.here?.story, this.actors(), eye);
   }
 
-  /** The step's figures as drawn now, between the room's words on them, standing on `groundAt`'s ground. */
-  private actors(groundAt: (x: number, y: number) => number | null) {
+  /** The step's figures as drawn now, between the room's words on them. */
+  private actors() {
     const now = this.now();
-    return questActors(this.here?.quest, this.roster, groundAt, (index, figure) => {
+    return questActors(this.here?.quest, this.roster, (index, figure) => {
       return this.glides.place(index, now) ?? [figure.x, figure.y, figure.z, figure.facing];
     });
-  }
-
-  /** The plate over the ward the step defends in the room the player is in, as the fight's display draws a
-   *  companion's; none without one. */
-  wardPlate(groundAt: (x: number, y: number) => number | null): MarkedFoe | null {
-    return wardPlate(this.here?.quest, this.cast, groundAt);
   }
 
   /** The room's word on the player's gear, wherever they are: none, as a room just joined has given, keeps the last
@@ -283,18 +256,12 @@ export class Quests {
     return activeOf(underWay(road, story)) === walked(story)?.quest.id ? story : road;
   }
 
-  /** The step's figures on horseback as last drawn (`cards`), for their hooves to be heard. */
-  get riders(): readonly Rider[] {
-    return this.riding;
-  }
-
   /** What the tracker shows: the active quest (`activeQuest.ts`), the road's walked or the story's once the player
    *  makes it active, once the story and the welcome are past, each step with its way, and a lesson's step its keys as
    *  bound now on the keys or the pad played last. */
   get tracked(): Quest | null {
-    const horsed = !this.gear || worn(this.gear, MOUNT_SLOT) !== undefined;
     const state = this.active(this.gear);
-    const tracked = this.past ? trackedOf(state, (this.now() - this.heardAt) / 1000, horsed) : null;
+    const tracked = this.past ? trackedOf(state, (this.now() - this.heardAt) / 1000) : null;
     if (!tracked) return null;
     const { notes } = this.guided;
     const goals = walked(state)?.task.goals ?? [];

@@ -70,23 +70,6 @@ const HALL = node('harbour-social', 'social', {
   ],
 });
 
-/** The Stormcallers' road as the file lays it: its first task's place reached, and the next task's kill goal with a
- *  group to stand, by its place among that task's goals. */
-const STORM = book.quests.find((quest) => quest.id === 'stormcallers');
-const REACHED = STORM?.tasks[0]?.goals[0];
-const TAKEN = STORM?.tasks[1]?.goals ?? [];
-const KILL = TAKEN.findIndex((goal) => goal.kind === 'kill' && 'spawn' in goal);
-const KILLED = TAKEN[KILL];
-const BEACON = [120, -120, 30];
-const CAMP = [-120, -120, 48];
-/** The Saltgrass Downs, holding the road's first place and its camp as its file names them. */
-const DOWNS = node(REACHED && 'node' in REACHED ? String(REACHED.node) : '', 'patrol', {
-  places: [
-    { name: REACHED && 'place' in REACHED ? REACHED.place : '', at: BEACON.slice(0, 2), radius: BEACON[2] },
-    { name: KILLED && 'place' in KILLED ? KILLED.place : '', at: CAMP.slice(0, 2), radius: CAMP[2] },
-  ],
-});
-
 /** The quest fields off a gear message, as a page reads them. */
 interface Quests {
   readonly quest: number;
@@ -162,7 +145,7 @@ class Walker {
   }
 }
 
-test('the opening is walked by speaking with each keeper and pledging, and the road reaches its place and counts a kill of the group it stands', () => {
+test("the opening is walked by speaking with each keeper and pledging, and the house's quest is acquired from its leader", () => {
   const hall = startRoomDoor(compiled);
   assert.equal(hall.openNode(JSON.stringify(HALL)), true);
   const walker = new Walker(hall, hall.join()).tick(2);
@@ -194,56 +177,12 @@ test('the opening is walked by speaking with each keeper and pledging, and the r
   assert.deepEqual(
     [pledged.quest, pledged.task, pledged.done],
     [2, 0, book.quests.map((_quest, nth) => Number(nth === 0))],
-    "the Stormcallers' road",
+    "the Stormcallers' quest",
   );
-  // The road is offered by its leader at their counter, where it is acquired before anything of it counts.
+  // The quest is offered by its leader at their counter, where it is acquired before anything of it counts.
   assert.equal(walker.standAt(10, 151, { kind: ASKS.acquire, column: 1 }).answer, 0, 'acquired from the leader');
-  // On foot the page tells its room the story is behind it, which a patrol's gate asks.
-  walker.standAt(10, 151, { kind: ASKS.finishPrologue });
-  const character = hall.character(walker.player);
-  assert.ok(character);
-
-  const downs = startRoomDoor(compiled);
-  assert.equal(downs.openNode(JSON.stringify(DOWNS)), true);
-  const player = downs.join();
-  assert.equal(downs.restoreCharacter(player, character), true);
-  const road = new Walker(downs, player).tick(2);
-  assert.deepEqual([road.quests?.quest, road.quests?.task, road.quests?.at], [2, 0, BEACON], "the beacon's mark");
-  const reached = road.standAt(BEACON[0] ?? 0, (BEACON[1] ?? 0) + 25);
-  assert.deepEqual(
-    [reached.task, reached.counts, reached.at],
-    [1, TAKEN.map(() => 0), CAMP],
-    'the camp next, its mark',
-  );
-  const near = (foe: { readonly x: number; readonly y: number }) =>
-    Math.hypot(foe.x - (CAMP[0] ?? 0), foe.y - (CAMP[1] ?? 0)) < 6;
-  road.standAt(CAMP[0] ?? 0, (CAMP[1] ?? 0) + 160);
-  assert.equal(road.foes.filter(near).length, 0, '160 m off, nothing stands');
-  road.standAt(CAMP[0] ?? 0, (CAMP[1] ?? 0) + 149);
-  // The mesh round the camp is baked a slice a tick, so its group stands within a second or two.
-  for (let waited = 0; waited < 120 && road.foes.filter(near).length < 5; waited += 1) road.tick(1);
-  assert.equal(road.foes.filter(near).length, 5, 'within 150 m, its group stands');
-  assert.ok(downs.putPlayer(player, CAMP[0] ?? 0, (CAMP[1] ?? 0) - 1.3));
-  // The camp's first foe stands 2.5 m north of its middle, 1.2 m before the player: the player takes the nearest foe,
-  // turns to it each half second and swings at it until one falls, as a player keeps at one foe of a group.
-  const stand = [CAMP[0] ?? 0, (CAMP[1] ?? 0) - 1.3] as const;
-  const away = (foe: { readonly x: number; readonly y: number }) => Math.hypot(foe.x - stand[0], foe.y - stand[1]);
-  const nearest = () =>
-    road.foes.reduce<(typeof road.foes)[number] | null>(
-      (best, foe) => (best === null || away(foe) < away(best) ? foe : best),
-      null,
-    );
-  let target = nearest()?.id;
-  const facing = (): number => {
-    const foe = road.foes.find((each) => each.id === target) ?? nearest();
-    target = foe?.id;
-    return foe ? Math.atan2(foe.x - stand[0], -(foe.y - stand[1])) : 0;
-  };
-  for (let tick = 0; tick < 3600 && (road.quests?.counts[KILL] ?? 0) === 0; tick += 30) {
-    road.tick(30, undefined, facing(), 15);
-  }
-  assert.ok((road.quests?.counts[KILL] ?? 0) >= 1, `a kill counts: ${JSON.stringify(road.quests)}`);
-  assert.equal(road.quests?.task, 1);
+  const quest = walker.standAt(10, 151);
+  assert.deepEqual([quest.quest, quest.task, quest.counts], [2, 0, [0]], "the Stormcallers' quest, its first step");
 });
 
 test('a player whose page keeps no character plays the room’s as their own, and its word says so', () => {

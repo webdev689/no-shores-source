@@ -182,8 +182,8 @@ function gatedFrom(zone: string, chart: Chart): { readonly node: string; readonl
 /** A goal's point in the zone it is done in, the player standing there: the room's mark, a place, a counter, a foe of
  *  its types, the nearest materials; none where it has none to show. */
 function within(goal: Goal, zone: NodeInfo, standing: Extract<Standing, { on: 'land' }>): Point | null {
-  const named = goal.place ?? goal.from ?? goal.checkpoints?.[0];
-  // A goal at a place is the one the room marks: its figure walking, its next checkpoint, its ward.
+  const named = goal.place ?? goal.from;
+  // A goal at a place is the one the room marks: its figure walking.
   if (named !== undefined && standing.marked) return standing.marked;
   const place = named === undefined ? undefined : zone.places?.find((each) => each.name === named);
   if (place) return place.at;

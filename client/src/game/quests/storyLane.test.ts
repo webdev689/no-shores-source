@@ -29,7 +29,7 @@ test('the story the room sends beside the road reads as its own lane: its tracke
   if (gear?.kind !== 'gear') return assert.fail('a gear message');
   assert.equal(gear.story?.quest, quests.length, 'the story, after every road');
   assert.deepEqual(gear.story?.at, [50, -20, 30], 'its next goal marked apart from the road’s');
-  assert.deepEqual(trackedOf(gear.story, 0, true, quests), {
+  assert.deepEqual(trackedOf(gear.story, 0, quests), {
     name: 'Fixture story',
     task: 'Fixture go',
     steps: [{ text: 'Fixture gate', done: false }],

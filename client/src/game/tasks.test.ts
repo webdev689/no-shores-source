@@ -142,33 +142,23 @@ test('a clock is told as it starts, each 30 s, and each of its last 10 s; a ward
     'Run the road 0:30',
     ...[10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((seconds) => `Run the road 0:${String(seconds).padStart(2, '0')}`),
   ]);
-  const ward = (share: number): Quest => ({ name: 'Road', task: 'Hold', steps: [{ text: 'The glass', share }] });
-  const told: string[] = [];
-  page['document'] = { ariaNotify: (words: string) => told.push(words) };
-  const holding = new TaskTracker();
-  for (const share of [1, 0.98, 0.9, 0.74, 0.7, 0.5, 0.49]) holding.show(ward(share), 0);
-  delete page['document'];
-  assert.deepEqual(told, ['Road: Hold', 'The glass 74%', 'The glass 50%']);
   assert.equal(toldChange({ text: 'A', count: '1/4' }, { text: 'A', count: '2/4' }), true, 'a count is told');
 });
 
-test('a step shows its clock as m:ss and its share as a percentage where a count stands', () => {
+test('a step shows its clock as m:ss where a count stands', () => {
   const tracker = new TaskTracker();
   tracker.show(
     {
       name: 'Road',
       task: 'Run',
-      steps: [
-        { text: 'Run', clock: 84.2 },
-        { text: 'Hold', share: 0.641 },
-      ],
+      steps: [{ text: 'Run', clock: 84.2 }],
     },
     0,
   );
   const words = lay(tracker.node({ width: 1280, height: 720 }, 0, true)).flatMap((laid) =>
     laid.node.text ? [String(laid.node.text.words)] : [],
   );
-  assert.ok(words.includes('1:25') && words.includes('64%'), words.join(' | '));
+  assert.ok(words.includes('1:25'), words.join(' | '));
 });
 
 test('a step’s way stands under its words while it is not met, and a new way redraws the tracker', () => {
