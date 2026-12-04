@@ -75,7 +75,8 @@ yet played by hand or with other players in a deployed room.
 
 - **The Tenets revisited (#389)**: tested offline. Unplayed: Arc Lash held on `G` and on a phone's button, its cone
   turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash, the Dawnflare
-  and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground).
+  and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground); the owner's two Dusk Daggers
+  picks, published to R2, not yet heard in play (the sound host refused this machine).
 
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
@@ -234,10 +235,6 @@ yet played by hand or with other players in a deployed room.
 ## Waiting on the owner
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
-
-- **Dusk Daggers' two sounds (#389)**: the whirl while they are out and the cut as they hit, on the
-  "Dusk Daggers Sound Picks" sheet (claude.ai). Each stays silent until picked; a pick then goes in through the
-  `freesound` workflow ([[Sounds Come From Freesound, Judged on a Test Sheet]]).
 
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
