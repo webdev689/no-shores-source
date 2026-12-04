@@ -17,3 +17,5 @@ proposed_rule: "Toolkit.md says a beast forge run rewrites its spec's places: ru
 reference: "branch ccr-66213cb2-0rv19j"
 commands_verified: "git diff origin/main HEAD -- tools/forge/tools/sprite-forge/beasts/specs/255.json showed place [87,49] -> [87,50]"
 ---
+
+The branch half is done by #378 (542c30dc): a branch push starts no publishing. Left: beastforge.py still rewrites its spec under a publishing path, so a run merged to main publishes.

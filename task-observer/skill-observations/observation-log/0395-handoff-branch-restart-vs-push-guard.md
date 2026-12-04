@@ -1,7 +1,7 @@
 ---
 id: 395
 title: "A merged branch restarted from main cannot be pushed: the push guard sees main's publishing paths, and the proxy refuses branch deletes"
-status: open
+status: actioned
 type: friction
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "hand-off after a merge"
 date: 2026-11-29
 session_context: "#295 merged (eb48e770). The harness says to restart the branch from main; the hand-off commit on origin/main was refused (freesound.yml paths in 86c6bdfc..main), and deleting the remote branch first got 403."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#378 (542c30dc): the seven asset workflows publish on a push to main only, so a branch push or a merge of main starts none and the push guard no longer refuses it"
 proposed_rule: "After a merge, build the hand-off commit on the branch's old merged head, check git merge-tree --write-tree origin/main HEAD is clean and its diff is only the hand-off, and push it as a fast-forward."
 reference: "PR #298"
 commands_verified: "git merge-tree --write-tree origin/main HEAD: clean, 3-line diff; push of 3c8077a23 and ac8a2d980 passed pre-push"

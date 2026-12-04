@@ -1,7 +1,7 @@
 ---
 id: 401
 title: "An owner-approved publishing push is refused by the session's auto mode, and a main merge needs one"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,6 +11,8 @@ area: "no-shores-source, pushing PR branches"
 date: "2026-11-30"
 session_context: "PR #301 conflicted with main; merging main brought main's freesound.json change, so the push would start freesound.yml. The owner said 'Approve'; `ALLOW_PUBLISH=1 git push` was then denied by the auto mode classifier as a safety bypass."
 commands_verified: "ALLOW_PUBLISH=1 git push -q origin ccr-ed63f3c3-qjwoc1 (denied by the classifier); git push (refused by pre-push naming freesound.yml); ALLOW_PUBLISH=1 git push origin HEAD:ccr-ed63f3c3-qjwoc1 (run, pushed 9f0396359..f02316551 after a dialog yes)"
+resolved: 2026-12-04
+resolution: "#378 (542c30dc): the seven asset workflows publish on a push to main only, so a branch push or a merge of main starts none and the push guard no longer refuses it"
 ---
 
 Two frictions stack. Any long-lived PR branch that merges main where main changed an asset path cannot be pushed

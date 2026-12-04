@@ -1,6 +1,6 @@
 ---
 id: 566
-title: "check-tools.sh run from a worktree tests the main checkout's kit when KIT_DIR is set in the session, so a worker's `--worker` run checks the wrong kit"
+title: "check-tools tests the installed or main checkout's kit, not a worktree's (KIT_DIR, installed hooks), and cannot run one check: a worker changing the kit cannot check its own change"
 status: open
 type: internal
 skill: []
@@ -9,7 +9,7 @@ target_file: ["tools/claude-toolkit/check-tools.sh", "bible/03-Code/Toolkit.md"]
 siblings_checked: "checked: the target is a kit script, not a skill; audit.py is run with an explicit worktree path and is unaffected"
 area: "no-shores-source, worker self-checks"
 date: 2026-12-04
-session_context: "Observations review apply phase, kit-workers worker (decisions 4, 5, 7, 14): its report's OBSERVATIONS line."
+session_context: "Observations review apply phase: the kit-workers worker's OBSERVATIONS line, then the kit-gates worker's (decisions 1, 2, 10)."
 parked_until:
 resolved:
 resolution:
@@ -25,3 +25,9 @@ or names the kit it checks in its first line.
 
 The brief's "runs the pinned tests" was also read by the worker as "checks the transcript and resumes", as result-B F
 designs it: no change needed.
+
+Second instance, same day: the kit-gates worker, changing the hooks, found check_tools.py tests the installed hooks
+(~/.claude/hooks, .git/hooks), so its worktree's hook edits could not be checked; it pointed its new checks at the
+checkout's sources (KIT/hooks, KIT/git-hooks) while the older checks still read the installed copies. check_tools.py
+also has no way to run one check, so it wrote a scratch runner. Proposal widened: `check-tools.sh --only <name>` and
+every check reading the kit beside the script.

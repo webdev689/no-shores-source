@@ -1,7 +1,7 @@
 ---
 id: 354
 title: "Merging main into a feature branch carries main's publishing-path changes, so its push is refused (twice: a hand-off branch, then a dirty PR)"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "hand-off / pushing"
 date: 2026-11-27
 session_context: "Dungeon overhaul resumed from a hand-off naming claude/dungeon-system-overhaul-n04i0s (remote head 4b998f31). Main had moved 42 commits, including tools/forge/tools/sprite-forge/**; after merging main, the pre-push hook refused: modules.yml would run from the branch. Pushed instead to the session's own branch ccr-d58ab3d1-cxb4di, which sat at main's head."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#378 (542c30dc): the seven asset workflows publish on a push to main only, so a branch push or a merge of main starts none and the push guard no longer refuses it"
 reference:
 commands_verified: "git push to the old branch: refused by pre-push naming modules.yml; git push to ccr-d58ab3d1-cxb4di: passed"
 ---

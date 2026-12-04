@@ -12,3 +12,5 @@ what is drawn) starts modules.yml, a 25-60 minute Blender bake on GitHub's runne
 paths take tools/forge/tools/sprite-forge/** whole. The module tools read none of those files (grep of tools/modules).
 Cancelled on run 46572959768 (#328). Proposed: modules.yml's paths leave out sprite-forge/fitted/** and keys/**, and
 the pre-push guard names the workflows a push would start, so the owner's yes covers them.
+
+The branch half is done by #378 (542c30dc): no branch push starts the bake. Left: on a merge to main, modules.yml still takes tools/forge/tools/sprite-forge/** whole, so forge records start the bake.

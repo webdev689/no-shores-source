@@ -1,6 +1,6 @@
 ---
 id: 390
-status: open
+status: actioned
 type: tool-clash
 skill: []
 proposes_skill: []
@@ -10,8 +10,8 @@ area: "pr-ci"
 date: 2026-11-29
 session_context: "#293 went dirty (a hand-off open-list conflict) after #278 merged; merging main brought content/audio/freesound.json, so the pre-push guard refused the push (it would start freesound.yml from a branch with the R2 token). Undid the unpushed merge (git reset --keep), set the branch's hand-off open list to main's lines with #293 under them, and merge-tree then merged clean; pushed with no publish and CI started."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#378 (542c30dc): the seven asset workflows publish on a push to main only, so a branch push or a merge of main starts none and the push guard no longer refuses it"
 reference: "PR #293"
 commands_verified: "git merge-tree --write-tree --name-only origin/main HEAD → CONFLICT in bible/Hand-off.md, then clean after the list matched main's; git push refused naming freesound.yml; ci.yml run started for 37b9e2bc"
 ---

@@ -1,7 +1,7 @@
 ---
 id: 400
 title: "Merging main into a feature branch (to fix CI, or only to refresh it) pulls main's asset paths and trips the publish guard"
-status: open
+status: actioned
 type: friction
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "pre-push"
 date: 2026-11-29
 session_context: "PR #299 (2026-11-30): main merged only to have CI run against today's main; the push was refused naming freesound.yml; the merge was dropped, since ci.yml runs on pull_request and its merge ref already holds current main. PR #300: CI merged the head with main, whose new rankUps.test.ts failed against the branch's emblem catalogue; fixing it needed main's file, so main was merged, and main's content/audio/freesound.json change made the push start freesound.yml from the branch."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#378 (542c30dc): the seven asset workflows publish on a push to main only, so a branch push or a merge of main starts none and the push guard no longer refuses it"
 proposed_rule: "A path main already published (its change is on origin/main) should not count against a branch's merge of main; the guard compares the push's asset-path diff against origin/main, not against the branch's old head."
 reference: "PR #300, push of 6d03081b5 with the owner's ALLOW_PUBLISH yes"
 commands_verified: "git push refused naming freesound.yml; ALLOW_PUBLISH=1 git push succeeded"

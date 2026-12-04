@@ -14,3 +14,5 @@ commands_verified: "node --test client/src/combat/worldCues.test.ts (failed with
 ---
 When a removed feature was a cue's only player, ask the owner early whether another moment should play it, or whether
 the cue goes with a sound-list publish (needs their yes); either way, before the client half is finished.
+
+The branch half is done by #378 (542c30dc): editing freesound.json on a branch starts nothing. Left: no note says to ask early when a removal orphans a cue (a lesson, decision 13).
