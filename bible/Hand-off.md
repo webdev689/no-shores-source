@@ -269,9 +269,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `main` has no protection: the API reads it `protected: false`, and the repository has no ruleset. A pattern scan of
   every branch's history found no key (tested offline, not exhaustive).
 - **Security and deploys found by the tooling audit** (each needs the owner's named approval, as a rule on keys,
-  security or deploys does): any branch's push runs the asset workflows (`modules.yml`, flora, ships, wreck, freesound,
-  dungeon-modules, island-modules; lattice on every branch but main) with `CLOUDFLARE_TOKEN`, which writes the bucket
-  the desktop app's update feed (`desktop/latest*.yml`) is read from, so a branch could replace the feed: the feed
+  security or deploys does): a branch can still run the asset workflows by hand, and `lattice` runs on a push to
+  any branch but main, each with `CLOUDFLARE_TOKEN`, which writes the bucket the desktop app's update feed
+  (`desktop/latest*.yml`) is read from, so a branch could replace the feed: the feed
   wants a bucket of its own whose token is a `desktop` environment's secret, main only. `lattice.yml`'s publish job
   runs pip-installed code holding the token, and `server/r2Token.test.ts` checks only workflows naming
   `tools/r2.py upload`. The hash-named builds install unpinned Pillow and NumPy and keep checkout credentials. Workflow
@@ -312,11 +312,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   to say.
 - **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
   formatting a push let through; adding it is a new check, the owner's to agree.
-- **Publishing from a branch**: `modules.yml` bakes and publishes to R2 on a push from any branch that touches its
-  paths, and main now holds sprite-forge files among them, so every branch that merges main meets the push guard's
-  refusal. Giving its push trigger `branches: [main]` (a branch can still run it by hand) is a workflow change, the
-  owner's to agree; until then such a merge is pushed with `[skip actions]` and `ALLOW_PUBLISH=1` on the owner's yes
-  for that push, as #332's were, and CI then runs on the next push.
 - **Node meshes baked ahead**: a node's room opens in 0.7 to 0.9 s natively on the roads' nodes, about 95% of it
   navmesh bakes. Baking a node's meshes with `npm run bake` would open a room at once but ship larger node files: the
   owner's call, not asked yet.

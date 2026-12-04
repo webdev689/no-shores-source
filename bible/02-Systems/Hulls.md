@@ -102,9 +102,9 @@ own for its owner that they decorate as a home is ([[Decorating]]); "Leave" at t
 ship.
 3. `paint_ship.py` sorts its faces into the five parts and lays its UVs; `export_ship.py` measures its waterline,
    guns, boxes, sails and deck, its helm where the model's empty named `Helm` stands, and publishes it to R2 with its
-   entry in `content/ships/ships.json`. The `ships` workflow does this for every ship built, from any branch
-   ([[Model Packs Upload From Any Branch]]), in a job that holds no secret and stages what it makes; a second job
-   uploads it with the repository's `CLOUDFLARE_TOKEN` ([[Toolchain]]).
+   entry in `content/ships/ships.json`. The `ships` workflow does this for every ship built, on `main` or when a
+   branch starts it by hand ([[Asset Workflows Publish Only From Main]]), in a job that holds no secret and stages what
+   it makes; a second job uploads it with the repository's `CLOUDFLARE_TOKEN` ([[Toolchain]]).
    A square sail is measured by its four corners, each named by its side.
 
 ## Lanterns
