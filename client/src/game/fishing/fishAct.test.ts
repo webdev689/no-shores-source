@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { ROD_FLY_S, ROD_TUG_S } from '../../firstperson/rodFrames.ts';
+import { WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
+import { TOLD } from '../../network/seaHarbour.ts';
+import { answerText } from '../../player/refusals.ts';
 import { ACT_NUMBERS } from '../../rules/fishingRules.ts';
 import { ENDINGS, FLY_S, LINE_NEAR_M, PHASES, TUG_S, actView, lineOut } from './fishAct.ts';
 import { castOf } from './fishWorld.ts';
@@ -40,4 +43,16 @@ test("the page's flight, bite, nearest line and landing are the room's", async (
   assert.deepEqual([TUG_S, FLY_S, LINE_NEAR_M], [fishing.tugS, fishing.flyS, fishing.lineNearM]);
   const { at } = castOf([3, -2, 0], 120, 7.5);
   assert.ok(Math.hypot(at[0] - fishing.landing[0], at[1] - fishing.landing[1]) < 1e-9, `${at} vs ${fishing.landing}`);
+});
+
+test("fishing's numbers the page copies are the room's, and each refusal says its own words", async () => {
+  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const { fishing } = JSON.parse(written) as {
+    fishing: { weaponCaught: number; castRefused: number; noWater: number; shipNotAtRest: number; fishShort: number };
+  };
+  assert.deepEqual([WEAPON_CAUGHT, TOLD.CAST_REFUSED], [fishing.weaponCaught, fishing.castRefused]);
+  assert.equal(answerText(fishing.noWater), 'Cast at the water.');
+  assert.equal(answerText(fishing.shipNotAtRest), 'Bring the ship to rest.');
+  assert.equal(answerText(fishing.fishShort), 'Not enough fish.');
 });
