@@ -70,12 +70,16 @@ Houses":
 
 | Book | House | Cover | Found |
 |---|---|---|---|
-| The Old Beacon Rolls | Stormcallers | storm blue, the bolt | a chapter for each task of "The Stolen Storm" |
-| The Keeper's Hours | Lamplighters | dark amber, the lantern | a chapter for each task of "The Keeper's Lamp" |
-| Unwritten | The Veiled | dusk purple, the moon | a chapter for each task of "What the Tithe Writes"; Moorhold's last margin hints at Widow's Walk ([[Quests]], "Hidden missions") |
+| The Old Beacon Rolls | Stormcallers | storm blue, the bolt | along the steps of "The Stolen Storm" |
+| The Keeper's Hours | Lamplighters | dark amber, the lantern | along the steps of "The Keeper's Lamp" |
+| Unwritten | The Veiled | dusk purple, the moon | along the steps of "What the Tithe Writes"; Moorhold's last margin hints at Widow's Walk ([[Quests]], "Hidden missions") |
 
-Each house's book's twelve chapters come one as each task of its road is done, in the road's order, the last as the road
-ends. Together they tell where each Art came from.
+Each house's book's twelve chapters are found along its house's quest's ten steps ([[Quests]], "The houses' quests"),
+in the book's order: two as its first step is done, one at each step between, and two as the quest ends. The Art's
+chapter comes with the Art, the horde's with the horde, and each Tenet's at the boss that gives it, so the
+Lamplighters' Dawnflare chapter is found at the first mission's boss and their Mend chapter at the second's, out of the
+book's order. Together they tell where each Art came from. Claude's call: the chapters' words stand as written, their
+closing margins sending the player on as they always did ([[The Houses' Quests as Claude Shapes Them]]).
 
 In "The Passages" (the lantern), "Longer Than the Chart" (grey-green, the lantern) holds one chapter, "The First
 Lamp", a Grey Tithe reckoning of the ways under Saltmere, found as the first of Underbough's forest's dead is searched.
@@ -114,12 +118,12 @@ the Breach and the find).
   refused. It is shown and found only while the room holds the player's own character: never on a page playing
   alone, nor before a signed-in player's kept character has come. A chapter the room gave before then (the story's)
   is carried into it, as the story is.
-- **Checked.** Each house's book gives a chapter for every task of its road, in its order, and walking a road
-  through the rules leaves its character holding exactly the chapters of the tasks done. The file's ids are unique and
-  hold no `/`, each category has a book and each book a chapter, each book's category is one of its own, each quest and
-  task named is one, and each chapter laid in the world lies at a node the world holds, at a place that node holds,
-  inside its ring, as the bake lays it. The file is hashed into the protocol's version (`tools/numbered.json`), as
-  chapters cross the wire by their place in it.
+- **Checked.** Each house's book is found along its house's quest, two chapters at its first step and two at its last,
+  and walking the quest through the rules leaves its character holding exactly the chapters of the steps done. The
+  file's ids are unique and hold no `/`, each category has a book and each book a chapter, each book's category is one
+  of its own, each quest and task named is one, and each chapter laid in the world lies at a node the world holds, at a
+  place that node holds, inside its ring, as the bake lays it. The file is hashed into the protocol's version
+  (`tools/numbered.json`), as chapters cross the wire by their place in it.
 
 ## On the wire
 
@@ -143,5 +147,5 @@ number in `item`.
 ## Limits
 
 - **Online only.** A page playing alone keeps no character, so no lore lies for it and it finds none, as it walks no
-  road ([[Quests]]).
+  quest ([[Quests]]).
 - **Read in one browser.** Another browser, or a cleared one, shows every chapter found as new again.

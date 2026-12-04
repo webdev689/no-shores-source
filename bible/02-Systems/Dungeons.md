@@ -687,10 +687,13 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   (`house`, its key in `content/gear/factions.json`), its id the key and its number (`stormcallers-1`). Its zone is
   Underbough, a hub town in no patrol, so its run takes its island from the region it stands in. The three houses'
   missions of one number are laid alike (seed, styles, storeys: the file is refused otherwise), each dressed in its own
-  fights, places, boss and notice. Its run keeps out a character pledged to another house (`Shut::House`, "Only the
-  Lamplighters go in."); a test room lets its tester in. Its mouth at the pathway is not laid yet: until it is, its run
-  is opened by name in a test room, which only a room server makes (`server/worker.ts`): locally `npm run server`
-  beside `npm run dev`, the page at `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`.
+  fights, places, boss and notice. Each is every player's (`live`), a step of its house's quest ([[Quests]], "The
+  houses' quests"): the first in the Caverns with the Cells last, the second in the Mines, the last in the Halls. Its
+  run keeps out a character pledged to another house (`Shut::House`, "Only the Lamplighters go in."); a test room lets
+  its tester in. It is begun at the pathway gate, whose choice reads the mission from the quest's step (its `clear`
+  goals name the run); a room server opens its run by name too (`server/worker.ts`): locally `npm run server` beside
+  `npm run dev`, the page at `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`. Its
+  dressing wears no house's colours yet: what they look like is the owner's to say ([[Open Questions]]).
 - **A story mission's run on land** (`land_mission.rs`; [[Mission 2 as Claude Builds It]], "The way there"): a
   mission whose file names a `land` node is laid on that node's own ground as the bake lays it, never under it, from
   its mouth's door: its fights at the node's places of their names, a mesh baked round each as the run opens, and its

@@ -24,7 +24,7 @@ code:
   - crates/gear/src/arts.rs#ArtRefusal
   - client/src/game/artLevels.ts#levelOf
   - crates/room/src/arts.rs#Casting
-  - crates/room/src/steps_horde.rs#unbounded
+  - crates/room/src/forest_waves.rs#unbounded
   - crates/room/src/arts.rs#spell_power
   - crates/room/src/spells.rs#SpellSeen
   - crates/protocol/src/gear_wire.rs#WEAR_ART
@@ -206,8 +206,8 @@ asks for a cast, and how each spell looks.
   (`Room::unbounded`): its Anima and both Tenets are full every tick, a cast spending its share for that tick alone,
   and all three abilities cast, earned or not; the page lends the worn Art whole to its bar and keys while the gear
   message's `quest_horde` says it runs (`ArtState.lent`), `arts_earned` saying only what is earned. It
-  holds for that player alone, and ends with the horde, by its fall, the player's or a leave ([[Quests]], "A house's
-  horde").
+  holds for that player alone, and ends with the horde, as its barren block's last wave falls or the player leaves
+  ([[Quests]], "A house's horde").
 - **Asks.** The room answers `wearArt` and `setCore` as it does the gear's asks, in turn with the player's inputs.
   An unknown Art is refused (answer 110), a slot outside 0 to 2 (111), a core outside 0 to 5 (112), one set
   already in another slot of that Art (113), and one not owned (114). Only the worn Art's Core changes its spells.
