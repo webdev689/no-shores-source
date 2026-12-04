@@ -23,7 +23,7 @@ function fakeRoom() {
   const asked: GearAsk[] = [];
   const room = {
     asked,
-    gear: { answered: 0, answer: 0, nodes: [{ index: 4, x: 0, y: -3, skill: 1 }] } as FlowGear,
+    gear: { answered: 0, answer: 0, nodes: [{ index: 4, x: 0, y: -3, z: 0, skill: 1 }] } as FlowGear,
     answer(answer: number) {
       room.gear = { ...room.gear, answered: room.gear.answered + 1, answer };
     },

@@ -80,11 +80,11 @@ test("an island's shrub is worked as the patch of plants laid round it, the same
 
 test("a node the room stands is the island's piece by its placement, else its picture on the floor", () => {
   const floor = () => 3;
-  const onIsle = nodeLookOf({ index: 11, x: 0, y: 0, skill: 1, placement: 1 }, ISLE, floor);
+  const onIsle = nodeLookOf({ index: 11, x: 0, y: 0, z: 3, skill: 1, placement: 1 }, ISLE, floor);
   assert.equal(onIsle.index, 11, 'numbered as the room numbers it');
   assert.deepEqual(onIsle.shape, isleNodeLook(ISLE, 1)?.shape);
   const width = NODE_WIDTH_M.cairn_iron ?? 0;
-  const pile = (skill: number) => nodeLookOf({ index: 7, x: 5, y: 6, skill, picture: 1 }, null, floor);
+  const pile = (skill: number) => nodeLookOf({ index: 7, x: 5, y: 6, z: 3, skill, picture: 1 }, null, floor);
   assert.deepEqual(pile(1).shape, { kind: 'rock', middle: [5, 6, 3 + width / 2], radius: width / 2 }, 'a vein');
   assert.deepEqual(pile(0).shape, { kind: 'tree', foot: [5, 6, 3], radius: width / 4, height: width });
   assert.deepEqual(

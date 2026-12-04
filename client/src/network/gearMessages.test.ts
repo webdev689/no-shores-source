@@ -50,13 +50,15 @@ test('a node the room says a full stock refuses reads back as full, by its numbe
   assert.deepEqual(gear.full, [0]);
 });
 
-test('each node reads back with its skill and its look: a pile by its picture, a tree by its placement', async () => {
-  // gear_wire_tests.rs writes it: a pile of Goldgrass Seed to reap, and the tree of a plan's seventh placement to fell.
+test('each node reads back with its skill, its look and its height: a pile by its picture, a tree by its placement, a pond by neither', async () => {
+  // gear_nodes_wire_tests.rs writes it: a pile of Goldgrass Seed to reap, the tree of a plan's seventh placement to
+  // fell, and a pond to fish, its water 9.5 m up.
   const gear = readFromRoom(await written('gear_nodes.bin'));
   if (gear?.kind !== 'gear') return assert.fail('a gear message');
   assert.deepEqual(gear.nodes, [
-    { index: 0, x: 1.5, y: 2, skill: 2, picture: 4 },
-    { index: 1, x: -3.5, y: 4.25, skill: 0, placement: 7 },
+    { index: 0, x: 1.5, y: 2, z: 0.25, skill: 2, picture: 4 },
+    { index: 1, x: -3.5, y: 4.25, z: 0, skill: 0, placement: 7 },
+    { index: 2, x: 6, y: -2, z: 9.5, skill: 3 },
   ]);
 });
 

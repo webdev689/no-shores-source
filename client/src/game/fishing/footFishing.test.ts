@@ -20,8 +20,8 @@ const RULES: Pick<FishingRules, 'fishStep' | 'seaAhead'> = {
   seaAhead: (_feet, yaw) => yaw === 0,
 };
 
-const POND = { index: 2, x: 2, y: 0, skill: 3 };
-const ORE = { index: 4, x: -2, y: 0, skill: 1 };
+const POND = { index: 2, x: 2, y: 0, z: 0, skill: 3 };
+const ORE = { index: 4, x: -2, y: 0, z: 0, skill: 1 };
 const HERE: AnglerHere = {
   feet: [0, 0, 0],
   able: true,

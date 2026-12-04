@@ -1,6 +1,7 @@
-//! Fishing with the rod: a cast taken at a pool or a pile of Bog Pearl within reach and at the sea off a shore, refused
-//! elsewhere and as any node is; the bite rolled by the room; a fish landed paid as a clean gather of Fishing, its Bog
-//! Pearl and XP by the skill's rules and the full bag's; nothing for a bite missed, a hook slipped or a line put away.
+//! Fishing with the rod: a cast taken at a pool or a pile of Bog Pearl within reach, at a forest block's pond and a
+//! dungeon's water landmark from beside them, and at the sea off a shore, refused elsewhere and as any node is; the
+//! bite rolled by the room; a fish landed paid as a clean gather of Fishing, its Bog Pearl and XP by the skill's rules
+//! and the full bag's; nothing for a bite missed, a hook slipped or a line put away.
 
 use super::{NO_WATER, ROD_HELD, ROD_PUT_AWAY, STRAY_M, sea_under};
 use crate::asks::{FALLEN, FIGHTING, MOUNTED, OUT_OF_REACH, STOCK_FULL};
@@ -289,7 +290,8 @@ fn a_dungeons_pool_is_fished_once_each_run_by_each_account() {
     let pool = room.nodes().iter().position(|node| node.skill == Skill::Fishing).expect("a pool");
     let node = room.nodes()[pool];
     let mut there = *room.fighter(player).expect("in");
-    (there.body.x, there.body.y, there.body.z) = (node.x, node.y, node.z);
+    let beside = room.stood_beside([node.x, node.y, node.z]).expect("a body on the floor beside it");
+    (there.body.x, there.body.y, there.body.z) = (beside.x, beside.y, beside.z);
     room.set_fighter(player, there);
     let mut angler = Angler { room, player, sequence: 0, calm: true };
     assert_eq!(angler.fish(0.0), Ended::Landed);
@@ -300,4 +302,57 @@ fn a_dungeons_pool_is_fished_once_each_run_by_each_account() {
     let back = angler.room.join().expect("a room with space");
     angler.room.own(back, "account-a");
     assert!(!angler.room.nodes_for(back).any(|(index, _)| index == number), "spent for the run");
+}
+
+#[test]
+fn a_dungeons_water_landmark_is_fished_from_the_floor_beside_it() {
+    let (mut room, ..) = crate::gather::sites_tests::watered().into_iter().next().expect("a dungeon with water");
+    let player = room.join().expect("a room with space");
+    let pool = room.nodes().iter().position(|node| node.skill == Skill::Fishing).expect("its water's node");
+    let node = room.nodes()[pool];
+    let beside = room.stood_beside([node.x, node.y, node.z]).expect("a body on the floor beside it");
+    let mut there = *room.fighter(player).expect("in");
+    (there.body.x, there.body.y, there.body.z) = (beside.x, beside.y, beside.z);
+    room.set_fighter(player, there);
+    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    assert_eq!(angler.fish(0.0), Ended::Landed);
+    assert!(angler.bog_pearls() >= 1, "Bog Pearl, the table of its island's pearl where no place is named");
+    assert!(!angler.room.nodes_for(player).any(|(index, _)| usize::from(index) == pool), "spent for the run");
+}
+
+#[test]
+fn a_forest_blocks_pond_is_fished_from_its_shore_from_the_blocks_table_and_stays_spent_until_the_day_turns() {
+    let (hub, week, depth) = ("underbough", 2_900, 7);
+    let venture = wilds::Venture::of(wilds::forest(hub).expect("Underbough's forest"), week);
+    let tract = venture.tract(&venture.stop(depth));
+    let pond = tract.pond.expect("a pond at the seventh block of week 2 900");
+    let block = || Room::forest(&tract, (hub, week, depth));
+    let mut room = block();
+    let at = room.nodes().iter().position(|node| node.skill == Skill::Fishing).expect("its pond's node");
+    let node = room.nodes()[at];
+    assert_eq!([node.x, node.y, node.z], [pond.at[0], pond.at[1], pond.level], "at its middle, at its level");
+    assert!(matches!(node.look, crate::gather::Look::Water(_)), "drawn as nothing but its water");
+    // On its shore to the east: the first ground out of its water.
+    let out = (0..100).map(|step| f64::from(step) * 0.05);
+    let shore = out.map(|out| [pond.at[0] + out, pond.at[1]]).find(|&[x, y]| room.floor.height_at(x, y) >= pond.level);
+    let [x, y] = shore.expect("its shore");
+    let player = room.join().expect("a room with space");
+    let mut there = *room.fighter(player).expect("in");
+    (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_at(x, y));
+    room.set_fighter(player, there);
+    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    assert_eq!(angler.fish(270.0), Ended::Landed, "cast from its shore");
+    assert_eq!(angler.room.gather.place, Some("beacon-shore"), "the block's own table");
+    assert!(angler.bog_pearls() >= 1, "its Bog Pearl");
+    assert!(xp(&angler.room, player, Skill::Fishing) > 0, "Fishing's XP");
+    let number = u8::try_from(at).expect("few");
+    assert!(!angler.room.nodes_for(player).any(|(index, _)| index == number), "spent for them");
+    let kept = angler.room.player(player).expect("in").character.clone();
+    let mut copy = block();
+    let again = copy.join().expect("a room with space");
+    assert!(copy.restore_character(again, &kept.to_json()), "let in");
+    assert!(!copy.nodes_for(again).any(|(index, _)| index == number), "spent in another copy of the block");
+    copy.set_minute(copy.minute + 60 * 24);
+    copy.tick();
+    assert!(copy.nodes_for(again).any(|(index, _)| index == number), "back once the day turns");
 }

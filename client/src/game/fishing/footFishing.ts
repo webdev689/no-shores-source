@@ -12,7 +12,7 @@ import type { ToolHeld } from '../../firstperson/toolPictures.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
 import { NODE_REACH_M, type Use } from '../footGear.ts';
-import { reachesGround } from '../reach.ts';
+import { reachesStanding } from '../reach.ts';
 import { type ForgeMoves, ROD_PHASES, skillMove } from '../skillMoves.ts';
 import { type ActView, actView } from './fishAct.ts';
 import { CAST, REEL, STRIKE, endWords } from './fishWords.ts';
@@ -58,11 +58,11 @@ export function lineDeed(view: ActView): { readonly words: string; readonly held
   return null;
 }
 
-/** A node of water within reach of `feet` that the player may still fish, as the room finds the first: on their level
- *  with nothing solid between (`reach.ts`). */
+/** A node of water within reach of `feet` that the player may still fish, as the room finds the first: its foot (its
+ *  water) on their level with nothing solid between but the water's own (`reach.ts`). */
 export function pondAt(feet: Point, nodes: readonly GearNode[], full: readonly number[]): GearNode | null {
   const near = (node: GearNode) =>
-    Math.hypot(node.x - feet[0], node.y - feet[1]) <= NODE_REACH_M && reachesGround(feet, node.x, node.y);
+    Math.hypot(node.x - feet[0], node.y - feet[1]) <= NODE_REACH_M && reachesStanding(feet, [node.x, node.y, node.z]);
   return nodes.find((node) => node.skill === FISHING && near(node) && !full.includes(node.index)) ?? null;
 }
 
@@ -181,7 +181,8 @@ export class FootFishing implements Angling {
   }
 
   /** Every line near as ribbons of marks seen from `eye`, at `now` seconds: each line from its rod's tip, and its
-   *  float, on the sea at 0 m or on the node of water it went into, `ground` the height there. */
+   *  float, on the sea at 0 m or on the water of the node it went into, at its height (`ground` the height there for
+   *  a node no longer told). */
   marks(eye: Point, now: number, ground: (x: number, y: number) => number | null): number[] {
     const marks: number[] = [];
     const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
@@ -193,7 +194,7 @@ export class FootFishing implements Angling {
       const pond = line.node === null ? null : this.nodes.find((node) => node.index === line.node);
       const thrown = castOf(line.from, view.castYaw, view.throwM);
       const [x, y] = pond ? [pond.x, pond.y] : [thrown.at[0], thrown.at[1]];
-      const surface = line.node === null ? 0 : (ground(x, y) ?? line.from[2]);
+      const surface = line.node === null ? 0 : (pond?.z ?? ground(x, y) ?? line.from[2]);
       const cast = { ...thrown, at: [x, y, surface] as const };
       const float = floatOf(view, tip, cast, now);
       if (!float) continue;

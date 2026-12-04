@@ -251,13 +251,15 @@ export interface GearDrop {
   readonly item?: GearItem;
 }
 
-/** A node standing that the player may still work: its number in the room, where, the skill that works it (0
- *  Forestry, 1 Quarrying, 2 Gathering, 3 Fishing), and its look: the resource its pile pictures, or the tree, rock
- *  or shrub of its island's plan by its placement. */
+/** A node standing that the player may still work: its number in the room, where (`z` its foot's height, a pond's or
+ *  a pool's its water's), the skill that works it (0 Forestry, 1 Quarrying, 2 Gathering, 3 Fishing), and its look:
+ *  the resource its pile pictures, or the tree, rock or shrub of its island's plan by its placement; neither for
+ *  water, drawn as nothing but the water it is. */
 export interface GearNode {
   readonly index: number;
   readonly x: number;
   readonly y: number;
+  readonly z: number;
   readonly skill: number;
   readonly picture?: number;
   readonly placement?: number;
@@ -547,12 +549,16 @@ const NO_PICTURE = 255;
  *  skill and placement (-1 for none). */
 function nodesOf(numbers: readonly number[]): GearNode[] {
   const nodes: GearNode[] = [];
-  for (let start = 0; start + 5 < numbers.length; start += 6) {
-    const [index = 0, x = 0, y = 0, picture = NO_PICTURE, skill = 0, placement = -1] = numbers.slice(start, start + 6);
+  for (let start = 0; start + 6 < numbers.length; start += 7) {
+    const [index = 0, x = 0, y = 0, picture = NO_PICTURE, skill = 0, placement = -1, z = 0] = numbers.slice(
+      start,
+      start + 7,
+    );
     nodes.push({
       index,
       x,
       y,
+      z,
       skill,
       ...(picture === NO_PICTURE ? {} : { picture }),
       ...(placement < 0 ? {} : { placement }),

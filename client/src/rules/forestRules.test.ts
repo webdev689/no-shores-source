@@ -41,6 +41,7 @@ const answerOf = (tract: ForestTract): Record<string, unknown> => ({
   dead: tract.dead,
   marks: tract.marks,
   nodes: tract.nodes,
+  pond: tract.pond,
 });
 
 const first = (): ForestTract => {
@@ -175,9 +176,38 @@ test('a tract that is not one is refused', () => {
     'a node past its placements': (answer) => ({ ...answer, nodes: [[1e6, 0]] }),
     'a node of a rock': (answer) => ({ ...answer, nodes: [[0, 1]] }),
     'no nodes': (answer) => ({ ...answer, nodes: undefined }),
+    'a pond whose water stands under its bed': (answer) => ({
+      ...answer,
+      pond: { at: [0, 0], level: 4, bed: 5, reach: 5.5 },
+    }),
+    'a pond of no reach': (answer) => ({ ...answer, pond: { at: [0, 0], level: 5, bed: 4, reach: 0 } }),
+    'a pond with no middle': (answer) => ({ ...answer, pond: { level: 5, bed: 4, reach: 5.5 } }),
   };
   for (const [what, spoil] of Object.entries(spoiled))
     assert.throws(() => readForestTract(JSON.stringify(spoil(good))), /the forest's/, what);
+});
+
+test("a block's pond reads from its tract, its ground dug to its bed under its middle", () => {
+  assert.equal(first().pond, null, 'none in the first block');
+  const tract = doors.tract(HUB, WEEK, 7);
+  const heights = doors.heights(HUB, WEEK, 7);
+  assert.ok(tract?.pond && heights, 'a pond in the seventh block');
+  const { at, level, bed, reach } = tract.pond;
+  assert.ok(level - bed > 0.5 && level - bed < 1, 'to a body knee, no deeper');
+  assert.ok(reach > 5);
+  const [west = NaN, north = NaN, cell = NaN, columns = NaN] = heights;
+  const cellAt = (x: number, y: number) =>
+    heights[5 + Math.floor((y - north) / cell) * columns + Math.floor((x - west) / cell)];
+  for (const [across, down] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const)
+    assert.equal(cellAt(at[0] + across, at[1] + down), bed, 'its bowl at its bed');
+  assert.ok((cellAt(at[0] + 3, at[1] + 1) ?? NaN) > level, 'its shore over its water');
+  const planted = tract.placements.filter(([, x, y]) => Math.hypot(x - at[0], y - at[1]) < reach);
+  assert.deepEqual(planted, [], 'nothing stands in it');
 });
 
 test('a tract reads its nodes: at most three trees and two ferns, each a piece of its own', () => {
