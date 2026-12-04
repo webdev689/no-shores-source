@@ -88,7 +88,7 @@ fn a_patrol_zone_s_dungeon_entrances_stand_beside_its_ways_clear_of_them_and_of_
     for node in nodes().iter().filter(|node| node.kind == NodeKind::Patrol) {
         let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
         let mut room = patrol_room(node);
-        // Laid as a test room lays them, so a mission not yet live is checked too.
+        // Laid as a test room lays them, so a mission's mouth, were one laid in it, is checked too.
         room.make_test();
         let mouths = gear::missions::of_node(&node.id).count();
         let laid = room.entrances().len();
@@ -143,18 +143,23 @@ fn only_the_downs_node_lists_patrol_beacons_two_at_most_of_its_places() {
 }
 
 #[test]
-fn each_missions_tile_lands_at_its_zones_landing_zone_nearest_its_mouth_as_the_room_lays_it() {
+fn each_missions_tile_lands_at_its_town_as_the_towns_own_does_and_its_mouth_is_laid_at_the_towns_gate() {
     let nodes = nodes();
-    // shortcut: a house's mission's mouth at Underbough's pathway is not laid yet; check it here once it is.
-    for def in gear::missions::missions().missions.iter().filter(|def| def.house.is_none()) {
-        let node = nodes.iter().find(|node| node.id == def.node).expect("the mission's patrol zone bakes");
-        let mut room = patrol_room(node);
-        // Laid as a test room lays it, so a mission not yet live is checked too.
-        room.make_test();
+    for def in gear::missions::missions().missions.iter() {
+        let node = nodes.iter().find(|node| node.id == def.node).expect("the mission's town bakes");
+        assert!(
+            node.landings.iter().all(|landing| landing.name != def.landing),
+            "{}: lands as its town's tile",
+            def.id
+        );
+        let gate = node.pathway.unwrap_or_else(|| panic!("{}: its town has a Pathway Gate", def.id));
+        let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
+        let section =
+            Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: true, fall_zones: Vec::new() };
+        let mut room = Room::garrisoned(Floor::land(node.ground.clone()), blocks, section, node.kind, (&node.id, None));
+        room.open_pathway(gate);
         let mouth = room.place(&def.mouth).unwrap_or_else(|| panic!("{}: its mouth laid", def.id)).at;
-        let off = |at: [f64; 2]| libm::hypot(at[0] - mouth[0], at[1] - mouth[1]);
-        let nearest = node.landings.iter().min_by(|one, other| off(one.at).total_cmp(&off(other.at)));
-        assert_eq!(nearest.map(|landing| landing.name.as_str()), Some(def.landing.as_str()), "{}", def.id);
+        assert_eq!(mouth, [gate[0], gate[1]], "{}: at the gate's arch", def.id);
     }
 }
 

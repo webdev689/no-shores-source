@@ -457,13 +457,14 @@ impl Room {
     }
 
     /// A new player standing BEFORE_DOOR_M before the door of the entrance numbered `number`, facing away from it, as
-    /// they come out of its dungeon, or at an outpost before its Delve Gate as 0; none when the room has no such
-    /// entrance or is full.
+    /// they come out of its dungeon, under a hub town's Pathway Gate as they come out of a mission's run begun there
+    /// (`pathway.rs`), or at an outpost before its Delve Gate as 0; none when the room has no such entrance or is full.
     pub fn join_at(&mut self, number: usize) -> Option<PlayerId> {
-        let ([x, y], facing) = match self.entrances().get(number) {
-            Some(entrance) => entrance.door(),
-            None if number == 0 => self.outpost.as_ref()?.gate?,
-            None => return None,
+        let ([x, y], facing) = match (self.entrances().get(number), self.pathway_mouth(number)) {
+            (Some(entrance), _) => entrance.door(),
+            (None, Some(gate)) => gate,
+            (None, None) if number == 0 => self.outpost.as_ref()?.gate?,
+            (None, None) => return None,
         };
         if self.players.len() >= crate::PLAYERS_MOST {
             return None;

@@ -18,6 +18,8 @@ const GATE_X: f64 = 150.0;
 const GATE_Y: f64 = 12.0;
 /// Where the Breach's gate stands, east and south of the oak (`city::explore_hub::underbough::BREACH_AT`).
 const BREACH_AT: [f64; 2] = [150.0, -150.0];
+/// How far inside the Pathway Gate's arch one out of a mission's run stands (the room's `entrances::BEFORE_DOOR_M`).
+const BEFORE_DOOR_M: f64 = 1.5;
 /// How far east of the oak the section's arm holds the ride, and how far either side of its middle; and, nearer, how
 /// far it holds only the ride, and how far either side (`city::explore_hub::underbough::RIDE_SECTION_M`,
 /// `RIDE_NARROW_M`).
@@ -191,6 +193,20 @@ fn a_body_runs_east_down_pathway_lane_through_the_open_gate_and_down_the_ride_to
         }
         assert!(body.x > end - 20.0, "a body {across} m off the lane's middle runs only to {:.1}", body.x - oak[0]);
     }
+}
+
+#[test]
+fn its_file_seats_the_pathway_gate_in_its_arch_facing_in_where_one_out_of_a_missions_run_stands_on_open_ground() {
+    let town = town();
+    let oak = town.oak();
+    let [x, y, inward] = town.node.pathway.expect("its Pathway Gate is in its file");
+    assert!((x - oak[0] - GATE_X).abs() < 1e-9 && (y - oak[1] - GATE_Y).abs() < 1e-9, "at the arch's middle");
+    assert!((inward + std::f64::consts::FRAC_PI_2).abs() < 1e-9, "the way into the town due west");
+    // Stood under the arch on the town's side (`Room::join_at`), and free to walk on into the town.
+    let before = BEFORE_DOOR_M;
+    let (body, passed) = walked(town, [x - before, y], &[[x - 20.0, y]], 10.0);
+    assert!(reach::inside(&town.node.ring, x - before, y), "under the arch, in the section");
+    assert_eq!(passed, 1, "walked on into the town from under the arch, stopped at {:.1}", body.x - x);
 }
 
 #[test]
