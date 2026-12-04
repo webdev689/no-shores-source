@@ -21,11 +21,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #352 The sea, the islands and fishing (paused): the owner's listings of 1 December
 - #355 Hand-off: #353 merged and deployed; the nightly's Rust sweep fails on main since #351
 - #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
-- #365 Underbough, the first explore hub: a villa round a great oak with houses to buy, the Breach's gate, and a
-  forest ride
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
-- #369 Life skills and Explore's forest in full: Forestry, Quarrying, Gathering and Fishing, and blocks without end
+- #369 Underbough and Explore's forest: the first explore hub with its houses and the Breach's gate, life skills,
+  fishing and blocks without end
 - #373 Hand-off: #370 merged and deployed
 
 ## Built
@@ -230,20 +229,20 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **Underbough (#365)**: judge the town, its open Pathway Gate, the forest ride and a villa home's open stair with a
-  rail from their pictures (the pull request links the gallery), then say yes or no to the merge. Four audits are done;
-  the pull request lists each finding, its test and what it leaves, and when to merge (no one in a home or buying one,
-  no company in a Breach run). It carries #372's houses' quests, merged in at the owner's word, and at the owner's word
-  all of it is merged into #369's branch too, to group the work there. Five questions on Underbough wait in
-  [[Open Questions]] under Explore, one on the homes and two on the houses' quests. Two things in it need the owner's
-  named yes, as deploys and publishing do: the rooms deploy even when the accounts' deploy fails after their migration
-  (`rooms.yml`), and the Sunken Gate's sound still says "on the Downs" (`content/audio/freesound.json`, which starts the
-  publishing workflow).
+- **Underbough (#365, closed into #369 at the owner's word)**: judge the town, its open Pathway Gate, the forest ride
+  and a villa home's open stair with a rail from their pictures (the pull request links the gallery), then say yes or no
+  to the merge. Four audits are done; the pull request lists each finding, its test and what it leaves, and when to
+  merge (no one in a home or buying one, no company in a Breach run). It carries #372's houses' quests, merged in at the
+  owner's word, and all of it merges with #369, the one pull request the owner wants, whose description carries the
+  steps before merging. Five questions on Underbough wait in [[Open Questions]] under Explore, one on the homes and two
+  on the houses' quests. Two things in it need the owner's named yes, as deploys and publishing do: the rooms deploy
+  even when the accounts' deploy fails after their migration (`rooms.yml`), and the Sunken Gate's sound still says "on
+  the Downs" (`content/audio/freesound.json`, which starts the publishing workflow).
 - **Life skills and Explore's forest (#369)**: try the four skills and the forest on the Test Ground (its course's
   tree, rock, patch and pond; its panel's levels and its Explore button); read Claude's calls
   ([[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]]); say whether a clean act should
   be judged blow by blow in the room, which today takes the page's word for it (the pull request says what that would
-  take); then say yes or no to the merge. It is based on #365's branch and holds all of it.
+  take); then say yes or no to the merge. It holds all of #365 and merges into main.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy

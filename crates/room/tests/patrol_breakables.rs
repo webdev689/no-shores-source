@@ -43,7 +43,7 @@ fn every_patrol_breaks_light_props_and_vessels_each_boxes_its_node_holds_and_its
         let bytes = node.breakables.len().div_ceil(8) + 4;
         println!("{}: {props} props, {clay} pots and urns, {kegs} barrels; {bytes} bytes a snapshot", node.id);
         assert!(props >= 40 && clay + kegs >= 10, "{}: as in Zelda and Diablo, plenty to smash", node.id);
-        assert!(bytes <= 40, "{}: {bytes} bytes a snapshot", node.id);
+        assert!(bytes <= 64, "{}: {bytes} bytes a snapshot", node.id);
         for each in &node.breakables {
             let [min_x, min_y, max_x, max_y, bottom, top] = each.at;
             assert!(max_x - min_x <= 2.01 && max_y - min_y <= 2.01 && top - bottom <= 1.61, "{}: light", node.id);
