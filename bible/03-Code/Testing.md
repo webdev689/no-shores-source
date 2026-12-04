@@ -129,8 +129,9 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
 - A change on a per-foe or per-tick path is timed by a microbench of that path on real inputs: a whole room's rate
   hides it. A speedup exact only under an invariant another module checks greps every caller for that check; where
   one skips it, the function tests the invariant itself, with a test whose input breaks it.
-- When a content or generator change fails scenario tests across a region, sweep the seeds first (three test files,
-  then the whole suite) to tell failures at every seed from chaotic ones, and fix the first kind in the generator.
+- When a content or generator change fails scenario tests across a region, sweep the seeds first (over three of the
+  failing test files, then the whole suite) to tell failures at every seed from chaotic ones, and fix the first kind in
+  the generator.
 
 ## What we do not do
 

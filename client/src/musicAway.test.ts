@@ -7,7 +7,7 @@ import { type Instrument, VOICES } from './game/audio/music/voices.ts';
 import { soundAway } from './thread/audioAway.ts';
 import type { AudioOp } from './thread/audioOps.ts';
 
-test("the synthesiser's music plays through the worker's audio stand-ins, made ahead and then played", async () => {
+test("the synthesiser's music plays through the worker's audio stand-ins", async () => {
   const sent: AudioOp[] = [];
   soundAway((ops) => sent.push(...ops));
   const audio = new AudioContext();

@@ -117,7 +117,8 @@ async function render(name, seconds, mood, seed = 1, keep = false) {
   const song = songs()[name];
   if (!song) throw new Error(`no song ${name}`);
   // The noise's samples and start offsets come from Math.random in the game; here from a die of the render's own, so
-  // a song measured again on unchanged music gives the same figures, whatever was rendered before it.
+  // a song measured again on unchanged music gives the same figures (to a thousandth of a decibel), whatever was
+  // rendered before it.
   Math.random = die(seed + 0x9e3779b9);
   const audio = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
   let now = 0;

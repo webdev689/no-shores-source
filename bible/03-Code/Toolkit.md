@@ -43,8 +43,8 @@ when to install it and what each session does at its start and end; this note sa
   request merged, and `HAND-OFF MISSING` for an open one not listed. Then read each head's CI state with the GitHub
   tools.
 - Send an edit as its own call, never after `&&` on a probe or beside a step a guard may refuse, and see it landed
-  (`git diff --stat <file>`) before any check: an edit chained after a grep that found nothing never ran, and the
-  checks after it passed on the old file.
+  (`git diff --stat <file>`) before any check: an edit chained after a grep that finds nothing never runs, and the
+  checks after it pass on the old file.
 - A scripted write builds the whole new text before it opens the file, or writes a temporary file and `os.replace`s
   it over the old: `open(p, 'w')` empties the file before an error in building the text can stop it.
 - A scripted or replayed replacement takes only whole quoted strings of 20 characters or more, with a replacement that
@@ -157,7 +157,7 @@ the one full check on the pull request.
   the kit's `cargo-lock.sh` as `cargo` in `~/.local/bin`, ahead of `~/.cargo/bin`. A build, test, check, clippy, bench,
   doc or xtask takes the lock `/tmp/cargo-build.lock` and holds it until it ends; another waits, saying so. A cargo
   under the lock already, rust-analyzer's checks, `run` and the other subcommands go at once. A build killed midway
-  (a link failing on undefined hidden symbols), or one a removed worktree's build shared, is cured by
+  (a link failing on undefined hidden symbols) is cured by
   `cargo clean -p <crate>` on the crates that fail, in the profile that failed.
 - A cargo-free worker or read-only reviewer gets every built output the tests read from a built checkout with
   `bash tools/claude-toolkit/workers/page-worker-setup.sh <worktree> [<built checkout>]`: the packages, `generated/`
@@ -176,7 +176,8 @@ the one full check on the pull request.
   Its shell refuses compound commands, a git command after another, `git -C`, `$(...)` and heredocs; the kit's
   SubagentStart hook tells every sub-agent so, beside its caveman voice.
 - Every brief starts from `tools/claude-toolkit/workers/brief-common-template.md`.
-- When the owner approves several listings at once, the controller proposes one pull request for each.
+- When the owner approves several separate pieces of work at once, the controller proposes one pull request for each,
+  unless a decision sets one pull request for the whole.
 - The controller commits the owner's decision notes a brief links before launching the workers, or the brief names
   that link's vault failure as expected.
 - Before a brief names which model dresses which piece, compare their sizes (`content/dungeon/kits.json` against the
