@@ -121,7 +121,8 @@ distance.
   - **Explore**: venturing into a region's wilderness.
 - **The sea stays its own place**, where players meet, with a progression of its own.
 - **The island itself is the patrol**, in place of one whole patrol zone: the Saltgrass Downs goes. Explore builds on
-  the [[Passages]] into a new idea.
+  the [[Passages]] into a new idea. What goes with the Downs is settled in
+  [[Every Patrol Zone Goes With All It Holds, and the Passages With It]].
 - **Each region of the island has its own theme**, within the island's biome.
 - **Each region gets a main explore hub.** Overlook's region's is built first, alone.
 - **The hub is a thematic town**: its own vendors, houses a player can buy, and a pathway out into the wilderness.

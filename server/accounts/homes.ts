@@ -54,7 +54,7 @@ export async function homesAt(database: Db, own: string, key: string) {
 }
 
 /** A dwelling's pieces (as JSON) and a cabin's entry as kept, and the id of the change that kept them last ('' for
- *  none yet). A home's entry is its row's in `homes_owned`, which the page reads. */
+ *  none yet). A home's entry is its row's in `homes_owned`, which the room reads and the page learns from its view. */
 export interface DwellingKept {
   readonly pieces: string;
   readonly entry: Entry;

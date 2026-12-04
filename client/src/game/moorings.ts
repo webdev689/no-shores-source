@@ -14,7 +14,7 @@ import type { HullMask } from '../water/hullMask.ts';
 import { freePlaces } from './berths.ts';
 import type { Berthed } from './docking.ts';
 import type { FriendlyWater } from './friendlyShips.ts';
-import { type CityPlan, isExploreHub } from './nodes.ts';
+import { type CityPlan, isCitySocial } from './nodes.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** A ship lying still: where, the way her bow points, and her hull. */
@@ -73,7 +73,7 @@ export function shipsLying(
     (ship) => byTheCoast(node) && ownLying.every((each) => Math.hypot(each.x - ship.x, each.y - ship.y) > SAME_M),
   );
   const players = [...ownLying, ...others.map(({ x, y, heading, hull }) => ({ x, y, heading, hull }))];
-  const pier = node.kind === 'social' && !isExploreHub(node) ? (plan?.social.moorings ?? []) : [];
+  const pier = isCitySocial(node) ? (plan?.social.moorings ?? []) : [];
   return [...players, ...freePlaces(pier, players).map(([x, y, heading]) => ({ x, y, heading, hull: SLOOP_HULL }))];
 }
 

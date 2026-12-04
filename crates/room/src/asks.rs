@@ -16,9 +16,8 @@ pub const COUNTER_REACH: f64 = 4.0;
 pub const NODE_REACH: f64 = 2.5;
 /// How far the body may stir while E is held to open a find or cut colours, metres.
 pub const GATHER_STIR_M: f64 = 0.3;
-/// How near its end a hold let go of, or stepped off, is done all the same, ticks, and how much sooner than its least
-/// time an act may be said done: the room counts from its answer and the page from the press, a crossing of the wire
-/// apart.
+/// How near its end a hold let go of, or stepped off, is done all the same, ticks: the room counts from its answer and
+/// the page from the press, a crossing of the wire apart.
 pub const GATHER_GRACE_TICKS: u64 = 15;
 /// How often, in ticks, one player's asks are answered: five a second, no more often than their gear is sent, so each
 /// answer reaches them before the next is made. How many asks are held for their turn; past those, they are let go.

@@ -120,3 +120,26 @@ fn a_dungeon_from_the_region_panel_counts_as_finished_for_every_player_in_it_as_
         assert_eq!(players.map(|player| counted(room, defs, player)), [counts; 2], "{what}: once each, as it opens");
     }
 }
+
+#[test]
+fn a_region_dungeon_counts_once_however_often_its_cache_opens_again() {
+    let defs = defs(&serde_json::json!({ "kind": "dungeon", "text": "Finish a dungeon", "count": 3 }));
+    let of = RunOf::Sea { seed: 4_242, style: "caverns".into(), continent: "continent-1".into() };
+    let mut room = Room::dungeon_run(&of, gear::Difficulty::Normal, FRIDAY_NINE).expect("a sea island's dungeon");
+    assert!(room.begun_from_region(), "a run");
+    room.set_quest_defs(defs);
+    let players = [joined(&mut room, &on_it(defs), [0.0, 0.0]), joined(&mut room, &on_it(defs), [0.0, 0.0])];
+    room.tick();
+    win(&mut room);
+    let end = room.cache.expect("its cache").post;
+    let far = [room.garrison[end].at[0] + 200.0, room.garrison[end].at[1]];
+    for player in players {
+        crate::quests::quests_tests::stand_at(&mut room, player, far);
+    }
+    room.clock += crate::garrison::GREAT_STAND_AGAIN;
+    room.tick();
+    assert!(room.garrison[end].cleared_at.is_none(), "the Reeve stands again");
+    win(&mut room);
+    assert!(room.cache.expect("its cache").open, "open again");
+    assert_eq!(players.map(|player| counted(&room, defs, player)), [1, 1], "the run's first win alone");
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { type Passages, arrives, fillsAmmo, stoodIn } from './arrival.ts';
+import { type Passages, type Reach, arrives, fillsAmmo, stoodIn } from './arrival.ts';
 import { tripOf } from './forestArrival.ts';
 import { openForestRoom } from './passageHost.ts';
 import {
@@ -140,7 +140,9 @@ test('a reload mid-trip, in a block or its dungeon, this week or the next, logs 
     });
     return { body, week: weekOf(minute * 60_000), web: () => null };
   };
-  const relog = (from: string, passages: Passages) => arrives(HOME, from, null, null, passages, stoodIn(passages.body));
+  // The hub town's node file reads it as a social space, which a kept body comes back to where it last stood.
+  const hub: Reach = { continent: 'continent-1', coast: [], gatedFrom: [], locked: false, ports: [], social: true };
+  const relog = (from: string, passages: Passages) => arrives(HOME, from, null, hub, passages, stoodIn(passages.body));
   const nextWeek = MINUTE + 7 * 24 * 60;
   assert.equal(relog(block(3), kept({})), true, 'from a block');
   assert.equal(relog(block(3), kept({}, nextWeek)), true, 'the week turned');

@@ -388,9 +388,9 @@ impl Room {
         let Some(post) = self.garrison.get(cache.post) else { return };
         let open = post.cleared_at.is_some();
         if open && !cache.open {
-            if let Some(run) = self.run.as_mut() {
-                run.won = true;
-            }
+            // A run's first win alone finishes it for a quest: its end post stands again later, and its cache opens
+            // again when it falls.
+            let first_win = self.run.as_mut().is_some_and(|run| !std::mem::replace(&mut run.won, true));
             if self.mission().is_some() || self.throat().is_some() {
                 self.cache = Some(Cache { open, ..cache });
                 return;
@@ -402,7 +402,7 @@ impl Room {
             for player in players {
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
-                if self.run.as_ref().is_some_and(|run| run.region) {
+                if first_win && self.run.as_ref().is_some_and(|run| run.region) {
                     self.tell_quest(player, &gear::quests::Event::Finished);
                 }
                 // Toward the triumphs once a room for each account, however often its cache opens again; after the

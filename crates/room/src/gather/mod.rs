@@ -13,28 +13,27 @@ mod sites;
 
 pub use sites::forest_nodes;
 
-use crate::asks::{GATHER_GRACE_TICKS, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH, STOCK_FULL};
+use crate::asks::{MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH, STOCK_FULL};
 use crate::{PlayerId, Room, Standing};
 use gear::catalogue::catalogue;
 use gear::character::Stuff;
 use gear::errand::Material;
 use gear::skills::{Skill, Table};
 
-/// What a skill's act takes: its blows as the page plays them (a felling's chops, a quarrying's strikes, a reaping's
-/// plants), and its least time, ticks, the quickest a perfect act can be done. The page plays the act and judges
-/// whether it was clean; the room bounds it by time alone, so no page says one done sooner.
+/// What a skill's act takes: its least time, ticks, the quickest a perfect act can be done. The page plays the act,
+/// its blows (a felling's chops, a quarrying's strikes, a reaping's plants), and judges whether it was clean; the room
+/// bounds it by time alone, so no page says one done sooner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Act {
-    pub blows: u8,
     pub least_ticks: u64,
 }
 
 /// A felling: five chops, a chop in the cut counting two, so three swings of 0.45 s: 1.35 s at least.
-pub const FELL: Act = Act { blows: 5, least_ticks: 81 };
+pub const FELL: Act = Act { least_ticks: 81 };
 /// A quarrying: four strikes, a strike in the crack counting two, so two swings of 0.45 s: 0.9 s at least.
-pub const MINE: Act = Act { blows: 4, least_ticks: 54 };
+pub const MINE: Act = Act { least_ticks: 54 };
 /// A reaping: a patch of five plants, one a swing of 0.42 s: 2.1 s at least.
-pub const REAP: Act = Act { blows: 5, least_ticks: 126 };
+pub const REAP: Act = Act { least_ticks: 126 };
 /// How far past `NODE_REACH` a body may come during an act, metres: a swing or a step carries it about.
 pub const ACT_REACH_MORE_M: f64 = 1.0;
 /// How long an act stands at most, ticks: thirty seconds, past which one no page said done ends.
@@ -209,14 +208,15 @@ impl Room {
             && self.within_reach_solid(body, [node.x, node.y, node.z])
     }
 
-    /// `player`'s act at `node` said done, `clean` as their page judged it: paid once its least time has passed (within
-    /// `GATHER_GRACE_TICKS`, a crossing of the wire), else refused as not yet and still under way. None under way at
-    /// that node, or one broken since the last tick (`act_broken`), is out of reach.
+    /// `player`'s act at `node` said done, `clean` as their page judged it: paid once its least time has passed, else
+    /// refused as not yet and still under way. The page times its act from the room's answer, so its done comes after
+    /// that time by a round trip. None under way at that node, or one broken since the last tick (`act_broken`), is out
+    /// of reach.
     pub(crate) fn gather_done(&mut self, player: PlayerId, node: u8, clean: bool) -> u8 {
         let under_way = self.players.get(&player).and_then(|found| found.gathering);
         let Some(gathering) = under_way.filter(|gathering| gathering.node == node) else { return OUT_OF_REACH };
         let least = least_ticks(gathering.skill).unwrap_or(u64::MAX);
-        if self.clock + GATHER_GRACE_TICKS < gathering.since.saturating_add(least) {
+        if self.clock < gathering.since.saturating_add(least) {
             return NOT_YET;
         }
         // Heard between ticks, it is judged as the tick judges: an act broken since the last is not paid.

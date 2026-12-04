@@ -345,13 +345,14 @@ fn the_pathway_gates_wall_runs_into_either_bank_so_no_body_walks_round_its_ends(
     let town = town();
     let middle = town.oak();
     let at = |x: f64, y: f64| [middle[0] + x, middle[1] + y];
-    for side in [-1.0, 1.0] {
-        // From the lane inside the gate, out past the wall's floor's end and back to the ride beyond it.
-        let path =
-            [at(GATE_X - 3.0, GATE_Y + side * 33.0), at(GATE_X + 7.0, GATE_Y + side * 33.0), at(GATE_X + 25.0, GATE_Y)];
+    // Out past the wall's floor's end, and out past the wall's own end (`WALL_ENDS_M`, 40 m), up the bank.
+    for (side, off) in [-1.0, 1.0].into_iter().flat_map(|side| [(side, 33.0), (side, 45.0)]) {
+        // From the lane inside the gate, out along the wall and back to the ride beyond it.
+        let out = side * off;
+        let path = [at(GATE_X - 3.0, GATE_Y + out), at(GATE_X + 7.0, GATE_Y + out), at(GATE_X + 25.0, GATE_Y)];
         let (body, _) = walked(town, at(GATE_X - 10.0, GATE_Y + side * 12.0), &path, 120.0);
         let east = body.x - middle[0];
-        assert!(east < GATE_X, "round the wall's {side} end, a body reaches {east:.1} m east of the oak");
+        assert!(east < GATE_X, "round the wall's {side} end {off} m out, a body reaches {east:.1} m east of the oak");
     }
 }
 

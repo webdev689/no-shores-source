@@ -21,12 +21,14 @@ fn bog_pearl() -> usize {
     catalogue().resource_index("bog_pearl").expect("Bog Pearl")
 }
 
-/// A player's angling, driven an input at a time; `calm` clears the foes before each tick.
+/// A player's angling, driven an input at a time with the arms they ask to hold; `calm` clears the foes before each
+/// tick.
 struct Angler {
     room: Room,
     player: PlayerId,
     sequence: u32,
     calm: bool,
+    arms: u32,
 }
 
 impl Angler {
@@ -37,7 +39,7 @@ impl Angler {
         room.furnish(None, vec![MaterialNode::of_resource([0.0, 1.5, 0.0], pile)]);
         let player = room.join().expect("a room with space");
         stand(&mut room, player, [0.0, 0.0]);
-        Angler { room, player, sequence: 0, calm: false }
+        Angler { room, player, sequence: 0, calm: false, arms: 0 }
     }
 
     /// One input with the rod's buttons, the look along `yaw_deg` (degrees clockwise from north), the attack pressed
@@ -47,7 +49,8 @@ impl Angler {
         let controls = Controls { yaw: yaw_deg.to_radians(), ..Controls::default() };
         let combat = CombatInput { attack: attack.then_some(Stroke::Down), ..CombatInput::default() };
         let intent = combat::Intent { controls, combat };
-        let input = Input { sequence: self.sequence, intent, seen: self.room.clock(), rod, ..Input::default() };
+        let (sequence, seen, arms) = (self.sequence, self.room.clock(), self.arms);
+        let input = Input { sequence, intent, seen, rod, arms, ..Input::default() };
         self.room.input(self.player, input).expect("taken");
         if self.calm {
             self.room.foes.clear();
@@ -233,10 +236,16 @@ fn one_thing_is_worked_at_a_time_an_act_refuses_a_cast_and_a_line_out_an_act() {
 #[test]
 fn a_line_out_takes_the_attack_as_its_strike_puts_the_weapon_away_and_shows_the_angler_fishing() {
     let mut angler = Angler::at_pile();
+    let character = &angler.room.player(angler.player).expect("in").character;
+    let weapon = crate::power::arms_allowed(character).into_iter().find(|arms| *arms != combat::arms::BARE_HANDS);
+    angler.arms = weapon.expect("a weapon worn").code();
+    angler.input(0, 0.0, false);
+    assert_ne!(angler.room.fighter(angler.player).expect("in").arms, combat::arms::BARE_HANDS, "a weapon in hand");
     assert_eq!(angler.cast(0.0), 0);
     let seen = angler.room.seen().find(|seen| seen.player == angler.player).expect("seen");
     assert_eq!(seen.work, Some(Skill::Fishing));
-    assert_eq!(angler.room.fighter(angler.player).expect("in").arms, combat::arms::BARE_HANDS);
+    let held = angler.room.fighter(angler.player).expect("in").arms;
+    assert_eq!(held, combat::arms::BARE_HANDS, "put away while the line is out, the weapon still asked for");
     while angler.act().is_some_and(|act| act.phase == Phase::Fly) {
         angler.input(0, 0.0, false);
     }
@@ -285,7 +294,7 @@ fn shore() -> (Room, PlayerId, [f64; 2]) {
 #[test]
 fn the_sea_is_fished_off_a_shore_from_the_islands_table_and_a_cast_turned_inland_is_refused() {
     let (room, player, spot) = shore();
-    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    let mut angler = Angler { room, player, sequence: 0, calm: true, arms: 0 };
     let back_to_the_shore = |angler: &mut Angler| {
         let mut there = *angler.room.fighter(angler.player).expect("in");
         (there.body.x, there.body.y, there.body.z) = (spot[0], spot[1], angler.room.floor.height_at(spot[0], spot[1]));
@@ -315,7 +324,7 @@ fn a_pile_spent_for_the_angler_leaves_the_cast_to_the_sea_ahead() {
     let ground = room.floor.height_at(spot[0], spot[1] - 1.0);
     room.gather.list.push(MaterialNode::of_resource([spot[0], spot[1] - 1.0, ground], pile));
     room.players.get_mut(&player).expect("in").spent.push((number, 0));
-    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    let mut angler = Angler { room, player, sequence: 0, calm: true, arms: 0 };
     assert_eq!(angler.cast(90.0), 0, "the sea taken, as the page casts it");
     assert_eq!(angler.room.line_of(player).map(|line| line.node), Some(None), "out to sea");
 }
@@ -334,7 +343,7 @@ fn a_dungeons_pool_is_fished_once_each_run_by_each_account() {
     let beside = room.stood_beside([node.x, node.y, node.z]).expect("a body on the floor beside it");
     (there.body.x, there.body.y, there.body.z) = (beside.x, beside.y, beside.z);
     room.set_fighter(player, there);
-    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    let mut angler = Angler { room, player, sequence: 0, calm: true, arms: 0 };
     assert_eq!(angler.fish(0.0), Ended::Landed);
     assert!(angler.bog_pearls() >= 1);
     let number = u8::try_from(pool).expect("few");
@@ -355,7 +364,7 @@ fn a_dungeons_water_landmark_is_fished_from_the_floor_beside_it() {
     let mut there = *room.fighter(player).expect("in");
     (there.body.x, there.body.y, there.body.z) = (beside.x, beside.y, beside.z);
     room.set_fighter(player, there);
-    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    let mut angler = Angler { room, player, sequence: 0, calm: true, arms: 0 };
     assert_eq!(angler.fish(0.0), Ended::Landed);
     assert!(angler.bog_pearls() >= 1, "Bog Pearl, the table of its island's pearl where no place is named");
     assert!(!angler.room.nodes_for(player).any(|(index, _)| usize::from(index) == pool), "spent for the run");
@@ -381,7 +390,7 @@ fn a_forest_blocks_pond_is_fished_from_its_shore_from_the_blocks_table_and_stays
     let mut there = *room.fighter(player).expect("in");
     (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_at(x, y));
     room.set_fighter(player, there);
-    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    let mut angler = Angler { room, player, sequence: 0, calm: true, arms: 0 };
     assert_eq!(angler.fish(270.0), Ended::Landed, "cast from its shore");
     assert_eq!(angler.room.gather.place, Some("beacon-shore"), "the block's own table");
     assert!(angler.bog_pearls() >= 1, "its Bog Pearl");
@@ -429,7 +438,7 @@ fn a_forest_ponds_bite_waits_by_the_sky_drawn_over_its_block_not_by_its_place_in
     let mut there = *room.fighter(player).expect("in");
     (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_at(x, y));
     room.set_fighter(player, there);
-    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    let mut angler = Angler { room, player, sequence: 0, calm: true, arms: 0 };
     assert_eq!(angler.cast(270.0), 0, "the cast taken");
     for _ in 0..600 {
         if angler.act().is_some_and(|act| act.bitten) {

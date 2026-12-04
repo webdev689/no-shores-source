@@ -181,8 +181,9 @@ pub struct Player {
     pub answer: u8,
     pub identified: u32,
     pub answered: u32,
-    /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them: on a
-    /// patrol until it returns (`patrol::RETURN_MINUTES`), on a sea island this landing.
+    /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them in this
+    /// room: on a patrol until it returns (`patrol::RETURN_MINUTES`), else while the room stands. A sea island's and a
+    /// forest block's are kept on the character too, and are spent again in any room of the place until the day turns.
     pub spent: Vec<(u8, u64)>,
     /// The act they work at a node, if one is under way (`gather/`); whether their last input rode a horse; and where
     /// their horse is and their whistle for it (`horses.rs`).

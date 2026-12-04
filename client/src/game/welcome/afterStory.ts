@@ -9,7 +9,7 @@ import type { Block } from '../../rules/movementRules.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
 import type { Shot } from '../camera.ts';
 import type { Epilogue } from '../prologue/epilogue.ts';
-import { isExploreHub } from '../nodes.ts';
+import { isCitySocial } from '../nodes.ts';
 import { COUNTERS, talkAt } from '../quests/questBook.ts';
 import { lineClear, pairLamp } from './framing.ts';
 import { type CallHere, type KerraCall, callOn } from './kerraCall.ts';
@@ -52,7 +52,7 @@ const waiting = (gear: GearState | null): boolean =>
 
 /** Whether the player stands in a city's social space, where she meets them and her task is heard; a town is none,
  *  and its room hears her not. */
-const inCity = (node: Arrival['node']): boolean => node.kind === 'social' && !isExploreHub(node);
+const inCity = (node: Arrival['node']): boolean => isCitySocial(node);
 
 export class AfterStory {
   /** The stranger's last moment, set as the story hands the player over; null once she has gone or been left. */
