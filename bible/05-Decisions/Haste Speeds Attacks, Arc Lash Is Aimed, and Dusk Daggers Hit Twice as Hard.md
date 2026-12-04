@@ -33,6 +33,10 @@ now"). Asked whether holding it longer builds it up: "Holding only aims" (offere
 same however long you hold"). Asked how much harder Dusk Daggers should hit, from twice, three times or four times as
 hard: "Twice as hard" (offered as "6 a hit, about 68 in all").
 
+The owner then wrote: "Take autonomy and develop this in full, only leaving audio picks for me. Dont come back until
+this is 100%". So the looks, and how the sounds are heard, are Claude's calls (below); the recordings are the owner's
+picks on the sound sheet.
+
 ## What it settles
 
 - **Haste speeds attacks as much as it speeds moving**, whoever gives it (Quicken, Squall Step, Bleed the Tide): a
@@ -46,4 +50,21 @@ hard: "Twice as hard" (offered as "6 a hit, about 68 in all").
 - **Dusk Daggers sound while they are out and as they hit enemies**, with new sounds.
 - **Mend and Vanish stay as they are.**
 
-Links: [[Arts]], [[Arts and Loadouts as Claude Shapes Them]].
+## Claude's calls
+
+| Call | Chosen | Why |
+|---|---|---|
+| Which swings Haste quickens | Every swing, a lash's crack among them, and a Hasted foe's | One status, one rule: "Every Haste" |
+| A quickened time | Its ticks over 1.3, to the nearest tick, never under one | The rules count whole ticks |
+| A Hasted bow's meter | Fills as much faster as its draw | It shows the power the shot will have |
+| Arc Lash aimed | A cone on the ground in Storm's colours, made as Dusk Daggers' aimed ring is, its far edge jagged and struck afresh 12 times a second | Reads as the daggers' aim does, and as lightning |
+| Arc Lash's key and card | "Hold to aim Arc Lash", then "Release to strike"; its card begins "Hold to aim, let go to strike" | As Dusk Daggers' say theirs |
+| Arc Lash's look | White-hot first ticks, a fork off each bolt, a wave over the cone's ground, a jolt ring and a zap on each foe struck | Weight as it lands, and its cone seen as it strikes |
+| The Dawnflare's look | A flare as it leaves, a trail of fire, flames licking off its lane, larger burns with embers, a ring of fire at its end | Fire that reads as moving and burning |
+| Dusk Daggers' look | Blades raining in with a burst; two rings of blades turning against each other, the outer with afterimages; a dashed ring turning inside; stars rising; a blade lunging at each foe at each strike; blades flying apart at its end | An overhaul, kept to the pixel-art rules: the element's four colours, held steps |
+| How "while out" sounds | A whirl at each of the ring's strikes, every half second | The world plays one-shot cues; the strikes are its beat |
+| How a hit sounds | One cut a strike that finds a living enemy, however many it finds | A ring among a crowd stays one sound |
+| What was searched | "blade whoosh" (0.2 to 0.8 s) and "knife slash" (0.1 to 0.6 s) | Short enough to sound twice a second |
+
+Links: [[Arts]], [[Combat]], [[Interface]], [[Arts and Loadouts as Claude Shapes Them]],
+[[Sounds Come From Freesound, Judged on a Test Sheet]].

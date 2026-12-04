@@ -7,7 +7,7 @@ import { type Action, type FighterView, type Shape, actionProgress, directionOf 
  *  the combat crate times them. */
 export const FIGHT_TICKS = { dodge: 26, parry: 18, flinch: 15, death: 48, drawFull: 60, drink: 60 } as const;
 /** How much quicker Haste draws a bow, as the combat crate's `HASTE_TIMES` quickens every attack. */
-const HASTE_TIMES = 1.3;
+export const HASTE_TIMES = 1.3;
 
 /** How far a fighter's bow is drawn, 0 to 1, from `elapsed` ticks in its draw: quicker while it is Hasted. */
 export function drawProgress(view: FighterView, elapsed: number): number {

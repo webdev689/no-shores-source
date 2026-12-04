@@ -27,7 +27,16 @@ import {
 import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
 import { BREACH_BELL, BREACH_WATCHER } from './crackReach.ts';
 import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
-import { CRACK_KEYS, CRACK_TICKS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
+import {
+  CRACK_KEYS,
+  CRACK_TICKS,
+  GRIP_REST,
+  HOVER_M,
+  LASH_REACH_M,
+  cracking,
+  gripAt,
+  inWorld,
+} from '../player/animaPoses.ts';
 import { PX_PER_M } from '../player/figures.ts';
 import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
 import { type Where, landed } from './spellDrawers.ts';
@@ -64,6 +73,15 @@ test('a picture flying across the view to the left is mirrored; one flying right
   ];
   assert.equal(facesLeft(eye, place, [1, 0]), false, 'an eye to the south looking north has the east on its right');
   assert.equal(facesLeft(eye, place, [-1, 0]), true);
+});
+
+test("a crack is told by its pace once the lashes are gone, Hasted or not; a weapon's swing is not", () => {
+  const swing = (strike: number, end: number) => ({ kind: 'attack', strike, end });
+  assert.ok(cracking(0, swing(9, 24)));
+  assert.ok(cracking(0, swing(7, 18)), 'Hasted: 9 and 24 ticks at 1.3 times');
+  assert.ok(!cracking(0, swing(14, 36)), 'the quickest weapon');
+  assert.ok(!cracking(0, swing(11, 28)), 'the quickest weapon, Hasted');
+  assert.ok(cracking(100, swing(14, 36)), 'any swing while the lashes are held');
 });
 
 test("a lash's grip hangs at the hip at rest, is thrown back over the shoulder as its crack begins, left mirrored", () => {
