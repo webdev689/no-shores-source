@@ -23,7 +23,9 @@ import { DAY_S } from '../../sky/worldClock.ts';
 import { type PassagePiece, type PassagePlan, type PassageZone, startPassageDoor } from '../../rules/passageRules.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
+import type { ShoreField } from '../../water/shore.ts';
 import { SAMPLES } from '../../water/waterView.ts';
+import { StillShots } from './stillShots.ts';
 import { MarkDraw } from '../../combat/markDraw.ts';
 import { MARKS_LIFT_M } from '../../combat/marks.ts';
 import { fromEyeMatrix, shifted, type Shot } from '../camera.ts';
@@ -323,15 +325,16 @@ function zoneEye(plan: PassagePlan, floor: (x: number, y: number) => number | nu
 }
 
 /** A hollow drawn as the game draws one: the islands' ground and modules and the land's own plants, lit and shadowed
- *  by the sky of its own climate over where it lies in the world (`at`) at the world's `hour`, under no sea, its
- *  embers' fires burning over it and their lamps lit (`CITY_LAMPS`); `pieces` answers what draws over it each frame.
+ *  by the sky of its own climate over where it lies in the world (`at`) at the world's `hour`, under no sea but its
+ *  `still` water where it holds some (a forest block's pond, drawn as the game's scene draws it), its embers' fires
+ *  burning over it and their lamps lit (`CITY_LAMPS`); `pieces` answers what draws over it each frame.
  *  The kits' packs are the published ones, or read from `packs`, a prefix, as a page's `?islePacks=` reads them; its
  *  plants and rocks worked as `work` has them (the life skills' acts, `skills/workShots.ts`). */
 export async function hollowFrames(
   gpu: Gpu,
   shown: IsleShown,
   shot: Shot,
-  { at, hour }: { readonly at: readonly [number, number]; readonly hour: number },
+  { at, hour, still }: { readonly at: readonly [number, number]; readonly hour: number; readonly still?: ShoreField },
   pieces: (isles: IslesView) => PieceView,
   packs: string | null = null,
   work: Pick<WorkDrawn, 'worked' | 'cracked' | 'marks'> | null = null,
@@ -371,6 +374,7 @@ export async function hollowFrames(
     usage: usage | TEXTURE_USAGE.textureBinding,
   });
   const ground = isles.groundAt(shot.eye[0], shot.eye[1]) ?? 0;
+  const water = still ? new StillShots(gpu, still, [width, height]) : null;
   let daylight = 1;
   for (let frame = 0; frame < 6; frame++) {
     // A matrix of each frame's own, as the game's: the plants keep their tiles once a frame, known by it.
@@ -390,7 +394,7 @@ export async function hollowFrames(
       colorAttachments: [
         {
           view: colour.createView(),
-          resolveTarget: gpu.context.getCurrentTexture().createView(),
+          resolveTarget: (water?.land ?? gpu.context.getCurrentTexture()).createView(),
           clearValue: SKY,
           loadOp: 'clear',
           storeOp: 'discard',
@@ -410,6 +414,8 @@ export async function hollowFrames(
     flames.drawInto(pass, fromEye, shot, seconds);
     pass.end();
     copy.encode(encoder, depth, flat);
+    const drawn = { flat, multisampled: colour, multidepth: depth };
+    water?.encode(encoder, shot, { fromEye, time: seconds, ground, shadow }, drawn, gpu.context.getCurrentTexture());
     flames.overWater(encoder, gpu.context.getCurrentTexture().createView(), fromEye, flat);
     device.queue.submit([encoder.finish()]);
     await device.queue.onSubmittedWorkDone();
@@ -421,6 +427,7 @@ export async function hollowFrames(
   flames.destroy();
   flat.destroy();
   marks?.destroy();
+  water?.destroy();
 }
 
 /** The passages' door this module opened, for the interface's pictures, which build without waiting; and the moment

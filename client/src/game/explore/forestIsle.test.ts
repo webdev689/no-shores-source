@@ -42,6 +42,19 @@ function rise(heights: Float64Array, [x, y]: Point2): number {
   return Math.max(Math.abs(height(1, 0) - height(-1, 0)), Math.abs(height(0, 1) - height(0, -1)));
 }
 
+/** The islands' mesh over a grid at (x, y): a vertex at each cell's middle, each square split from its north-east
+ *  corner to its south-west (`groundMesh`). */
+function meshHeight(grid: ReturnType<typeof gridOf>, x: number, y: number): number {
+  const [along, onward] = [(x - grid.west) / grid.cell - 0.5, (y - grid.north) / grid.cell - 0.5];
+  const [column, row] = [Math.floor(along), Math.floor(onward)];
+  const [east, south] = [along - column, onward - row];
+  const at = (across: number, down: number) => grid.heights[(row + down) * grid.columns + column + across] ?? NaN;
+  // Over the north-west triangle (east + south < 1), else the south-east one.
+  return east + south < 1
+    ? at(0, 0) + (at(1, 0) - at(0, 0)) * east + (at(0, 1) - at(0, 0)) * south
+    : at(1, 1) + (at(0, 1) - at(1, 1)) * (1 - east) + (at(1, 0) - at(1, 1)) * (1 - south);
+}
+
 test("a tract's meadow grows off its trail and its banks' rock, out from under a cave's roof and clear of the arrival, the same each time", () => {
   assert.ok(
     tracts.some(({ tract }) => tract.bare.length > 0),
@@ -93,5 +106,29 @@ test("a tract's island lists its nodes, each one of its trees or ferns, worked a
         `${tract.stop.kind}: node ${node} at its piece`,
       );
     });
+  }
+});
+
+test("a block's meadow grows out of its pond, and its ground is drawn at half its cells, a quarter as far off the room's", () => {
+  assert.ok(tracts.some(({ tract }) => tract.pond));
+  for (const { tract, heights } of tracts) {
+    const { pond } = tract;
+    const shown = gridOf(tractIsle(tract, heights).heights);
+    assert.equal(shown.cell, pond ? 1 : 2, `${tract.stop.kind}: drawn finer only with a pond`);
+    if (!pond) continue;
+    for (const [, x, y] of forestMeadow(tract, heights))
+      assert.ok(Math.hypot(x - pond.at[0], y - pond.at[1]) >= pond.reach, `[${x}, ${y}] grows in the pond`);
+    // The room's blend at every point, and the mesh drawn on it a quarter as far off as one at the room's own cells.
+    const room = gridOf(heights);
+    let [fine, coarse] = [0, 0];
+    for (let x = -4; x <= 4; x += 0.25)
+      for (let y = -4; y <= 4; y += 0.25) {
+        const [east, south] = [pond.at[0] + x, pond.at[1] + y];
+        const blended = groundHeight(room, east, south) ?? NaN;
+        assert.ok(Math.abs((groundHeight(shown, east, south) ?? NaN) - blended) < 1e-9, `[${x}, ${y}]`);
+        fine = Math.max(fine, Math.abs(meshHeight(shown, east, south) - blended));
+        coarse = Math.max(coarse, Math.abs(meshHeight(room, east, south) - blended));
+      }
+    assert.ok(fine <= coarse / 4 + 1e-9 && fine < 0.1, `${fine} m off where the room's cells would be ${coarse} m`);
   }
 });

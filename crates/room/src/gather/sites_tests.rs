@@ -84,9 +84,12 @@ fn a_dungeon_stands_one_to_three_veins_and_at_most_a_pool_apart_against_its_wall
     }
 }
 
-/// Dungeons of each style that hold a water landmark, laid from the first seeds that place one, each with its water
-/// glows (x, y, z) and its landmarks' footprints (west, north, east, south).
-pub(crate) fn watered() -> Vec<(Room, Vec<[f64; 3]>, Vec<[f64; 4]>)> {
+/// A dungeon's room laid with its water landmarks: their water glows (x, y, z) and their footprints (west, north, east,
+/// south).
+pub(crate) type Watered = (Room, Vec<[f64; 3]>, Vec<[f64; 4]>);
+
+/// Dungeons of each style that hold a water landmark, laid from the first seeds that place one.
+pub(crate) fn watered() -> Vec<Watered> {
     let mut found = Vec::new();
     for style in dungeon::STYLES {
         let mut of_style = 0;

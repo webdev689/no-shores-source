@@ -21,6 +21,7 @@ import type { TrekState } from '../../network/forestMessages.ts';
 import type { Snapshot } from '../../network/roomConnection.ts';
 import { RoomThread } from '../../network/roomThread.ts';
 import type { IsleShown } from '../../islands/islePlan.ts';
+import type { ShoreField } from '../../water/shore.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import type { Quest } from '../tasks.ts';
@@ -38,6 +39,7 @@ import {
 } from '../passages/passageEnter.ts';
 import { type DeadBlock, ForestDeadShown } from './forestDead.ts';
 import { tractIsle } from './forestIsle.ts';
+import { pondField } from './forestPond.ts';
 import {
   atDoor,
   atRide,
@@ -75,8 +77,9 @@ export interface ForestHost {
 }
 
 /** A block stood in: its hub town, its week and depth, the room joined, its tract laid and its ground, how the islands'
- *  layer shows it, the name of the block before it (none from the first), whether the player came into it by its way
- *  in, back from the next or out of its dungeon, and whether its room last said its way on is shut. */
+ *  layer shows it and the water its pond's still water (none without), the name of the block before it (none from the
+ *  first), whether the player came into it by its way in, back from the next or out of its dungeon, and whether its
+ *  room last said its way on is shut. */
 interface InBlock {
   readonly hub: NodeInfo;
   readonly week: number;
@@ -85,6 +88,7 @@ interface InBlock {
   readonly tract: ForestTract;
   readonly heights: Float64Array;
   readonly isle: IsleShown;
+  readonly still: ShoreField | null;
   readonly back: string | null;
   readonly came: 'in' | 'back' | 'dungeon';
   readonly seen: { shut: boolean };
@@ -311,6 +315,7 @@ export class ForestGame {
     const block: InBlock = {
       ...{ hub, week: trek.week, depth: trek.depth, room: forestRoomName(trek.hub, trek.week, trek.depth) },
       ...{ tract, heights, isle: tractIsle(tract, heights), came: trek.from > trek.depth ? 'back' : 'in' },
+      still: tract.pond && pondField(tract.pond, heights),
       back: typeof back === 'string' ? back : (back?.stop.name ?? null),
       seen: { shut: tract.barren },
     };
@@ -391,9 +396,10 @@ export class ForestGame {
     return block ? [block.isle] : [];
   }
 
-  /** The air the block stood in is drawn in: its forest's climate's, where its hub town's region lies. */
+  /** The air the block stood in is drawn in: its forest's climate's, where its hub town's region lies; and its pond's
+   *  still water. */
   air(): Alone | null {
     const block = this.inBlock();
-    return block && { climate: block.tract.climate, at: block.tract.regionAt };
+    return block && { climate: block.tract.climate, at: block.tract.regionAt, still: block.still };
   }
 }

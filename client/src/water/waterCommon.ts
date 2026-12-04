@@ -288,7 +288,8 @@ struct Frame {
   swell_terms: vec4f,
   local: vec4f,
   // The sea by weather: the swell's height at the view's middle as a share of a moderate sea's, the shelter grid's
-  // north-west corner from the eye and its cell; then its cells a side and whether it is there.
+  // north-west corner from the eye and its cell; then its cells a side, whether it is there, and 1 for a place drawn
+  // alone (alone()).
   sea: vec4f,
   sea_grid: vec4f,
   waves: array<vec4f, ${MOST_WAVES * 2}>,
@@ -345,6 +346,16 @@ fn inside_patch(offset: vec2f) -> f32 {
   return min(min(at.x, at.y), min(size.x - at.x, size.y - at.y));
 }
 
+// A place drawn alone (a forest block): no sea and no land beyond its close-up, whose still water is all it holds.
+fn alone() -> bool {
+  return frame.sea_grid.z > 0.5;
+}
+
+// How much of a point is the close-up's (close_share's); all of it for a place drawn alone, which has nothing else.
+fn patch_share(close_at: vec2f) -> f32 {
+  return select(close_share(patch_heights, close_at, frame.patch_area.w > 0.5), 1.0, alone());
+}
+
 struct Water {
   bed: f32,
   level: f32,
@@ -352,10 +363,12 @@ struct Water {
 };
 
 // The bed and the water's still level at a point, read as the land's own drawing reads them: fresh water's level
-// before its dip, as its mesh lies flat and its edge is drawn by the pixel.
+// before its dip, as its mesh lies flat and its edge is drawn by the pixel. A place drawn alone's water lies flat at
+// its level everywhere, its edge all the pixel's.
 fn water_at(offset: vec2f) -> Water {
-  let share = close_share(patch_heights, close_at(offset), frame.patch_area.w > 0.5);
+  let share = patch_share(close_at(offset));
   let ground = ground_at(coarse_heights, wide_at(offset), frame.coarse_area.x, patch_heights, close_at(offset), frame.patch_area.z, share);
+  if (alone()) { return Water(ground.ground.x, grid_at(patch_levels, close_at(offset)).r - FRESH_SINK, true); }
   let still = still_at(coarse_lakes, wide_at(offset), patch_levels, close_at(offset), share);
   return Water(ground.ground.x, still.z, still.y > 0.0);
 }
