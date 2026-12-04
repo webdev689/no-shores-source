@@ -439,7 +439,7 @@ def _():
                 sh(['git', '-C', tmp] + c)
             os.remove(tmp + '/k.py')     # gone from the tree, still in the history the scan reads
             rc, o = sh(['gitleaks', 'git', '--no-banner', '--redact', tmp])
-            if rc == 0:
+            if rc != 1 or 'leaks found' not in o:
                 probs.append(f'gitleaks found no key in a history holding one: {o[-150:]}')
             open(tmp + '/s.sh', 'w').write('#!/bin/bash\nrm -rf $1/*\n')
             rc, o = sh(['shellcheck', tmp + '/s.sh'])

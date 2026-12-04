@@ -85,7 +85,7 @@ when to install it and what each session does at its start and end; this note sa
 | superpowers | brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, test-driven-development, verification-before-completion, systematic-debugging; requesting-code-review for the final review. |
 | ponytail | The smallest complete change; a ponytail review before each merge and on the final diff. |
 | Caveman | Through the kit's SubagentStart hook only: sub-agents and workers are terse; replies to the owner stay in full sentences. |
-| rtk | Compacts `git status`, `git log` and `ls` only; reads, greps, diffs, test runs and `git push` stay exact. If an output looks cut, run it again as `rtk bypass <command>`; write `git --no-pager log ...` for an exact log. A search whose empty answer is the finding (`git log -S`, `git grep`, the `ls` of a folder) runs exact from the start: `git --no-pager ...` or `rtk bypass`. |
+| rtk | Compacts `git status`, `git log` and `ls` only; reads, greps, diffs, test runs and `git push` stay exact. If an output looks cut, run it again as `rtk bypass <command>`; write `git --no-pager log ...` for an exact log. A search whose empty answer is the finding (`git log -S`, the `ls` of a folder) runs exact from the start: `git --no-pager ...` or `rtk bypass`. |
 | Secret scan | `gitleaks git <checkout>` (pinned by the install) reads every commit for keys. Before the repository's visibility changes, fetch every branch and scan the whole history. |
 | Shell lint | `shellcheck <script>` (pinned by the install) lints the kit's shell scripts in an audit. |
 | MarkItDown | Convert uploaded files (PDF, Word, Excel, PowerPoint) with `markitdown <file>` before reading them. |
@@ -216,5 +216,6 @@ the one full check on the pull request.
   its later steps locally on the run's own artifact, under the runner's conditions.
 - Read a failed long job whole: `gh api repos/<owner>/<repo>/actions/jobs/<id>/logs > <file>`, then grep it for
   `^not ok|FAILED|panicked`; the summary at a test run's end may name no test.
-- A merge's own run on `main` is cancelled when the next merge's starts; that merge's deploy is the newest `main` run
-  whose commit holds it (`git merge-base --is-ancestor <merge> <run's commit>`).
+- A merge's deploy may come from a later run on `main`: a deploy job still waiting is replaced by a newer merge's.
+  The deploy that carried a merge is the newest `main` run whose commit holds it (`git merge-base --is-ancestor
+  <merge> <run's commit>`).

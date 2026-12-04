@@ -165,7 +165,8 @@ async function render(name, seconds, mood, seed = 1, keep = false) {
  *  ceiling, and what sounds after its plan says it is silent. */
 async function voices() {
   const found = {};
-  Math.random = die(0x9e3779b9); // the drums' noise, as render() seeds it
+  // The drums' noise from a die of its own, as in render().
+  Math.random = die(0x9e3779b9);
   for (const [name, voice] of Object.entries(VOICES)) {
     const drum = ['taiko', 'frame', 'boom', 'metal', 'bowed', 'riser'].includes(name);
     const shapes = { taiko: [58, 0.002, 0.6], frame: [96, 0.002, 0.3], boom: [38, 0.002, 1.4] };
