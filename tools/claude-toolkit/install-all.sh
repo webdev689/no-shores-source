@@ -232,6 +232,23 @@ bash "$KIT_DIR/task-observer/install.sh"
 tmp=$(mktemp -d) && (cd "$tmp" && npm pack -q knip@6.45.1 >/dev/null) \
   && echo "499f07ae7839508f05affe2d5870f069ab5164a873b45145c3d22670bb5b8c18  $tmp/knip-6.45.1.tgz" | sha256sum -c --quiet - \
   && npm install -g -q "$tmp/knip-6.45.1.tgz" && rm -rf "$tmp"
+# gitleaks, the secret scanner (`gitleaks git <repo>` reads every commit), and shellcheck, the shell linter for the
+# audits: each release archive checked against the SHA-256 read from its own download when pinned, as rtk's is.
+case "$(uname -m)" in
+  x86_64) gl_target=x64; gl_sum=79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    sc_target=x86_64; sc_sum=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 ;;
+  aarch64) gl_target=arm64; gl_sum=b4cbbb6ddf7d1b2a603088cd03a4e3f7ce48ee7fd449b51f7de6ee2906f5fa2f
+    sc_target=aarch64; sc_sum=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588 ;;
+  *) gl_target=unknown; gl_sum=none; sc_target=unknown; sc_sum=none ;;
+esac
+tmp=$(mktemp -d) && curl -fsSL -o "$tmp/gitleaks.tgz" \
+  "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_$gl_target.tar.gz" \
+  && echo "$gl_sum  $tmp/gitleaks.tgz" | sha256sum -c --quiet - && tar -xzf "$tmp/gitleaks.tgz" -C "$tmp" gitleaks \
+  && mkdir -p ~/.local/bin && install -m 755 "$tmp/gitleaks" ~/.local/bin/gitleaks && rm -rf "$tmp"
+tmp=$(mktemp -d) && curl -fsSL -o "$tmp/shellcheck.txz" \
+  "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.$sc_target.tar.xz" \
+  && echo "$sc_sum  $tmp/shellcheck.txz" | sha256sum -c --quiet - && tar -xJf "$tmp/shellcheck.txz" -C "$tmp" \
+  && mkdir -p ~/.local/bin && install -m 755 "$tmp/shellcheck-v0.11.0/shellcheck" ~/.local/bin/shellcheck && rm -rf "$tmp"
 # MarkItDown: turn uploaded PDF/Word/Excel/PowerPoint files into Markdown: `markitdown file.xlsx > file.md`
 pip install --break-system-packages -q "markitdown[pdf,docx,xlsx,pptx]==0.1.7"
 # Context7 (Upstash): current docs for libraries/tools (Playwright, npm packages). Needs mcp.context7.com allowed in the

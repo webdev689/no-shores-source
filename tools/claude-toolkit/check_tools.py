@@ -420,6 +420,37 @@ def _():
     out('PASS' if 'MarkItDownCheck' in o else 'FAIL', 'markitdown', 'converted a sample .xlsx to Markdown' if 'MarkItDownCheck' in o else f'conversion failed: {o[:150]}')
 
 
+@check('scanners')
+def _():
+    """the pinned gitleaks finds a key planted in a scratch repository's history, and shellcheck names a bad script"""
+    probs = []
+    rc, v = sh(['gitleaks', 'version'])
+    if v.strip() != '8.30.0':
+        probs.append(f'gitleaks is not the pinned 8.30.0 (got {v.strip()[:60]}): re-run install-all.sh')
+    rc, v = sh(['shellcheck', '--version'])
+    if 'version: 0.11.0' not in v:
+        probs.append(f'shellcheck is not the pinned 0.11.0 (got {v.strip()[:60]}): re-run install-all.sh')
+    if not probs:
+        tmp = tempfile.mkdtemp()
+        try:
+            key = 'AKIA' + 'QYLPMN5HHHFPZAM2'  # split so a scan of this repository does not find it here
+            open(tmp + '/k.py', 'w').write(f'aws_access_key_id = "{key}"\n')
+            for c in (['init', '-q'], ['add', 'k.py'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'k']):
+                sh(['git', '-C', tmp] + c)
+            os.remove(tmp + '/k.py')     # gone from the tree, still in the history the scan reads
+            rc, o = sh(['gitleaks', 'git', '--no-banner', '--redact', tmp])
+            if rc == 0:
+                probs.append(f'gitleaks found no key in a history holding one: {o[-150:]}')
+            open(tmp + '/s.sh', 'w').write('#!/bin/bash\nrm -rf $1/*\n')
+            rc, o = sh(['shellcheck', tmp + '/s.sh'])
+            if rc == 0 or 'SC2086' not in o:
+                probs.append(f'shellcheck passed an unquoted variable: {o[-150:]}')
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    out('FAIL' if probs else 'PASS', 'scanners', '; '.join(probs) if probs else
+        'gitleaks 8.30.0 finds a key in a scratch history; shellcheck 0.11.0 names an unquoted variable')
+
+
 @check('context7')
 def _():
     cfg = user_mcp.get('context7')
