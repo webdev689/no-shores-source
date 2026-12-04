@@ -411,10 +411,10 @@ export const RUN_MOST = 4;
 export const BREACH_MOST = 8;
 
 /** The most accounts a run holds: a Breach's eight (and its test's zone copy's) and a company's block of a forest's,
- *  any other's four. */
+ *  any other's four, a block's dungeon's run as a sea island's. */
 export function runMost(room: string): number {
   const zoneCopy = testRoom(room) && nodeRoom(room.slice('node-'.length))?.run === null;
-  return breachRun(room) === null && !zoneCopy && forestRoom(room) === null ? RUN_MOST : BREACH_MOST;
+  return breachRun(room) === null && !zoneCopy && forestRoom(room)?.dungeon !== false ? RUN_MOST : BREACH_MOST;
 }
 
 /** The most sockets a room holds: a guard against one client opening sockets without end, since every snapshot

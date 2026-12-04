@@ -16,6 +16,7 @@ import {
   privateRun,
   roomFull,
   runFull,
+  runMost,
   socketsMost,
 } from './roomNames.ts';
 
@@ -154,7 +155,7 @@ test('a trip is read from a kept body leniently', () => {
     assert.equal(tripOf(body), null, String(body));
 });
 
-test('a block’s dungeon is a company’s run, opened from its block’s ask, gone into by its door and out into its block', () => {
+test('a block’s dungeon is a company’s run of four, opened from its block’s ask, gone into by its door and out into its block', () => {
   const cave = `${forestDungeonBase(HUB, WEEK, 3)}--run-ab12cd34`;
   assert.deepEqual(forestRoom(cave), { hub: HUB, week: WEEK, depth: 3, copy: 1, run: 'ab12cd34', dungeon: true });
   assert.ok(privateRun(cave), 'a run');
@@ -173,4 +174,6 @@ test('a block’s dungeon is a company’s run, opened from its block’s ask, g
   assert.equal(fillsAmmo(cave, block(3)), false, 'its door kept the ammunition, as a dungeon’s does');
   assert.equal(fillsAmmo(block(3), cave), false, 'and back out');
   assert.equal(fillsAmmo(block(4), block(3)), true, 'a block on');
+  for (const copy of [block(3, 2), block(3, 'ab12cd34')]) assert.equal(fillsAmmo(copy, block(3)), false, copy);
+  assert.equal(runMost(cave), RUN_MOST, 'it holds a regular dungeon’s run');
 });

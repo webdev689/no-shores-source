@@ -269,14 +269,14 @@ function behindIsle(cave: string, isle: string | null): boolean {
 /** Whether a kept character arriving in `room` from `from`, the room that held it before (null for none), comes in
  *  with its ammunition full: in any place but the one it left, unless it goes into a dungeon by its door or back out
  *  of it, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door, a guild's Delve Gate, the Breach's
- *  gate, a sea island's door and a forest block's are gone into; another copy of the passage zone it was in is no
- *  other place. */
+ *  gate, a sea island's door and a forest block's are gone into; another copy of the passage zone or the forest block
+ *  it was in is no other place. */
 export function fillsAmmo(room: string, from: string | null): boolean {
   if (room === from || behindIsle(room, from) || (seaDungeonRoom(from ?? '') !== null && seaRoom(room) !== null))
     return false;
   const [block, left] = [forestRoom(room), forestRoom(from)];
   const sameBlock = block && left && block.hub === left.hub && block.week === left.week && block.depth === left.depth;
-  if (sameBlock && block.dungeon !== left.dungeon) return false;
+  if (sameBlock) return false;
   const [here, there] = [passageRoom(room), passageRoom(from)];
   if (here && there && here.island === there.island && here.week === there.week && here.zone === there.zone)
     return false;
