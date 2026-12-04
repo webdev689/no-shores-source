@@ -236,6 +236,7 @@ test("armour holds each place's four pieces, then the houses' and the named; shi
   open('ship');
   assert.match(byId(tree(), 'compendium-hull-1')?.label ?? '', /found$/);
   assert.match(byId(tree(), 'compendium-hull-2')?.label ?? '', /not found$/);
+  assert.ok(cardOf('compendium-dress-deepwater').includes('Traded for fish by the Angler in Overlook.'));
   open('cosmetics');
   assert.match(byId(tree(), 'compendium-coat-bay')?.label ?? '', /found$/, 'a coat kept');
   assert.match(byId(tree(), 'compendium-dye-own_colours')?.label ?? '', /found$/, 'the start dye');
