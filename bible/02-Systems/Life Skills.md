@@ -88,7 +88,8 @@ on the page, and its end is one ask: done, clean or not, paid once its least tim
   under as it is cut. Once the feet have moved from where they stood, a foot among the uncut plants bruises the patch.
   Clean when unbruised.
 - **The room's bounds**: a felling takes 1.35 s at least, a quarrying 0.9 s, a reaping 2.1 s; an act stands 30 s at
-  most. Walking a metre past reach, being struck, a window opened or Esc ends it, nothing lost.
+  most. Walking a metre past reach, being struck, a window opened or Esc ends it, nothing lost. One thing is worked at
+  a time: no act begins while a line is out, and no cast while an act is under way.
 - **The feel**: the hands and the look dip as each blow lands; a ring round the crosshair is lit brass while a blow now
   would land in the cut or the crack, the count as pips under it (`actMeter.ts`). Each blow is heard where it landed.
 - **What others see**: the figure swings the tool in the forge's moves (felling, quarrying, reaping, angling), and

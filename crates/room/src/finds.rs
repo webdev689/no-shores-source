@@ -311,11 +311,13 @@ impl Room {
         self.finds.last_paid.retain(|player, _| players.contains_key(player));
     }
 
-    /// The finds an account opened here are opened again for the player it is now.
+    /// The finds an account opened here are opened again for the player it is now; a block's dead as its character's
+    /// week judges them over that (`dead_arrived`), so a later questline's marked body or cache stands unopened.
     pub(crate) fn give_finds_back(&mut self, player: PlayerId, owner: &str) {
         let kept = self.finds.opened.get(owner).cloned().unwrap_or_default();
         let opened = self.finds.by_player.entry(player).or_default();
         opened.extend(kept.into_iter().filter(|number| !opened.contains(number)).collect::<Vec<_>>());
+        self.dead_arrived(player);
     }
 
     /// The number of the last find a player was paid for here, 0 for none.

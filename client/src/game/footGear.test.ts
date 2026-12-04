@@ -73,6 +73,15 @@ test('each node is offered by its act, and a node of water is left to the rod', 
     [0, 1, 2, undefined],
   );
   assert.equal(offered(3), null, 'the rod offers its cast there (`footFishing.ts`)');
+  const pond = { index: 1, x: 10, y: 0, skill: 3 };
+  const both = { ...lying, nodes: [pond, { index: 3, x: 10.5, y: 0, skill: 0 }], standing: undefined } as GearState;
+  assert.equal(useAt(near, 0, {}, both, () => {})?.gather?.index, 3, 'water within reach hides no tree beside it');
+  const full = { ...both, full: [3] } as GearState;
+  assert.equal(
+    useAt(near, 0, {}, full, () => {}),
+    null,
+    'nor offers one the full bag refuses',
+  );
   assert.deepEqual(asked, [], 'nothing asked');
 });
 

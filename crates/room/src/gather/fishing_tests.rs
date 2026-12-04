@@ -202,6 +202,23 @@ fn a_cast_is_refused_away_from_water_down_mounted_struck_and_with_a_full_bag() {
 }
 
 #[test]
+fn one_thing_is_worked_at_a_time_an_act_refuses_a_cast_and_a_line_out_an_act() {
+    let mut angler = Angler::at_pile();
+    let resin = u8::try_from(catalogue().resource_index("heartwood_resin").expect("Heartwood Resin")).expect("few");
+    let pearl = u8::try_from(bog_pearl()).expect("few");
+    let piles =
+        vec![MaterialNode::of_resource([0.0, 1.5, 0.0], pearl), MaterialNode::of_resource([1.5, 0.0, 0.0], resin)];
+    angler.room.furnish(None, piles);
+    let (room, player) = (&mut angler.room, angler.player);
+    assert_eq!(room.gather(player, 1), 0, "the tree's act under way");
+    assert_eq!(room.cast_at(player, &Input::default()), Err(OUT_OF_REACH), "no cast while it lasts");
+    room.stop_gather(player);
+    assert_eq!(angler.cast(0.0), 0, "let go, the cast taken");
+    assert!(angler.room.angling(angler.player), "the line out");
+    assert_eq!(angler.room.gather(angler.player, 1), OUT_OF_REACH, "no act while it is");
+}
+
+#[test]
 fn a_line_out_takes_the_attack_as_its_strike_puts_the_weapon_away_and_shows_the_angler_fishing() {
     let mut angler = Angler::at_pile();
     assert_eq!(angler.cast(0.0), 0);

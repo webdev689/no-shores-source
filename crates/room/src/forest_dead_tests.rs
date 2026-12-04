@@ -212,6 +212,29 @@ fn a_questlines_marked_body_and_cache_stand_for_its_reader_alone_two_and_four_bl
 }
 
 #[test]
+fn a_second_questlines_marked_body_stands_unsearched_in_a_copy_where_the_account_searched_the_first() {
+    let mut reader = Character::starting();
+    assert!(reader.read_note((HUB, WEEK, 1), 0, true));
+    let [mut marked_room, mut cache_room] =
+        [3, 5].map(|depth| Room::forest(&tract_at(WEEK, depth), (HUB, WEEK, depth)));
+    let marked = |room: &Room, player| room.searchables_for(player).iter().any(|&(number, _)| number == MARKED_NUMBER);
+    let at = marked_room.forest_block().expect("a block").marks.body;
+    let read = joined(&mut marked_room, &reader, at);
+    assert!(marked_room.own(read, "reader"));
+    marked_room.pay_find(read, MARKED_NUMBER);
+    let reader = character(&marked_room, read).clone();
+    marked_room.leave(read);
+    let cache_at = cache_room.forest_block().expect("a block").marks.body;
+    let read = joined(&mut cache_room, &reader, cache_at);
+    cache_room.pay_find(read, CACHE_NUMBER);
+    let mut reader = character(&cache_room, read).clone();
+    assert!(reader.read_note((HUB, WEEK, 1), 1, true), "a second questline, the same week");
+    let again = joined(&mut marked_room, &reader, at);
+    assert!(marked_room.own(again, "reader"));
+    assert!(marked(&marked_room, again), "its marked body stands for the same account in the same copy");
+}
+
+#[test]
 fn a_body_searched_counts_for_a_quest_that_asks_for_one() {
     let defs = quests_with(&[serde_json::json!({
         "id": "fixture-dead", "name": "Fixture dead", "faction": 0, "story": true, "begin": "fixtureBegin",

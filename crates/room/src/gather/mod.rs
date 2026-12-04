@@ -161,10 +161,11 @@ impl Room {
     }
 
     /// Why `player` may not hold an act at `node` now, as its answer's code: refused as `node_refused` says, or it is
-    /// water, fished with the rod (`fishing.rs`) and never held.
+    /// water, fished with the rod (`fishing.rs`) and never held, or their line is out: one thing worked at a time.
     pub(crate) fn gather_refused(&self, player: PlayerId, node: u8) -> Option<u8> {
         let water = self.gather.list.get(usize::from(node)).is_some_and(|spot| least_ticks(spot.skill).is_none());
-        self.node_refused(player, node).or(water.then_some(OUT_OF_REACH))
+        let busy = water || self.angling(player);
+        self.node_refused(player, node).or(busy.then_some(OUT_OF_REACH))
     }
 
     /// Why `player` may not work `node` now, as its answer's code, wherever they stand: it does not stand for them

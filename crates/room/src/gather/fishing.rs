@@ -96,9 +96,9 @@ impl Room {
     }
 
     /// Where a cast by `player` would go now, or why none is taken, as its answer's code: down, mounted, struck within
-    /// ten seconds; else the node of water within reach, refused as any node is (`Room::node_refused`: spent for them,
-    /// say), else the sea ahead of the look, which the room's place must give a table for and their full bag leave
-    /// something to draw from.
+    /// ten seconds, or working a node (one thing worked at a time); else the node of water within reach, refused as any
+    /// node is (`Room::node_refused`: spent for them, say), else the sea ahead of the look, which the room's place must
+    /// give a table for and their full bag leave something to draw from.
     pub(crate) fn cast_at(&self, player: PlayerId, input: &Input) -> Result<Option<u8>, u8> {
         let (Some(found), Some(fighter)) = (self.players.get(&player), self.fighter(player)) else {
             return Err(OUT_OF_REACH);
@@ -111,6 +111,9 @@ impl Room {
         }
         if found.struck_at.is_some_and(|struck| self.clock <= struck + TO_SHIP_AFTER_TICKS) {
             return Err(FIGHTING);
+        }
+        if found.gathering.is_some() {
+            return Err(OUT_OF_REACH);
         }
         let mut waters = (0..=u8::MAX).zip(&self.gather.list);
         let water =

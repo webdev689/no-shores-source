@@ -45,7 +45,7 @@ fn the_door_steps_an_act_as_the_crate_does() {
 /// The page's test runs the same script through WebAssembly and holds its numbers to these (`fishingRules.test.ts`),
 /// with an act mid-fight's fields by name for its reading of the numbers (`fishAct.test.ts`).
 #[test]
-fn the_act_script_and_fields_are_written_for_the_page() {
+fn the_act_script_and_fields_the_door_writes_them_for_the_browser() {
     let (start, steps) = script();
     let mut act = Act::from_numbers(&start).expect("an act");
     let mut fields = serde_json::Value::Null;

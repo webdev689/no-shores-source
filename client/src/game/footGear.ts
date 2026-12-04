@@ -144,12 +144,16 @@ export function useAt(
   }
   const beacon = beaconUse(x, y, gear, ask);
   if (beacon) return beacon;
+  // A node of water has no act here, the rod offers its cast there (`footFishing.ts`), so it hides no tree beside it.
   const node = gear?.nodes.find(
-    (each) => Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M && there([each.x, each.y]),
+    (each) =>
+      ACTS[each.skill] &&
+      !gear.full?.includes(each.index) &&
+      Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M &&
+      there([each.x, each.y]),
   );
-  // A node of water has no act here: the rod offers its cast there (`footFishing.ts`).
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
-  if (!node || !act || gear?.full?.includes(node.index)) return null;
+  if (!node || !act) return null;
   const words = `${act} · ${skill} ${skillLevel(gear?.standing?.skillXp[node.skill] ?? 0)}`;
   return { words, run: () => ask({ kind: ASKS.gather, node: node.index }), gather: node, at: [node.x, node.y] };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { type Passages, arrives, fillsAmmo } from './arrival.ts';
+import { type Passages, arrives, fillsAmmo, stoodIn } from './arrival.ts';
 import { tripOf } from './forestArrival.ts';
 import { openForestRoom } from './passageHost.ts';
 import {
@@ -128,6 +128,23 @@ test('a trip rejoins its own block, a copy of it, or the block its failed way le
   assert.equal(arrives(HOME, block(2), null, null, trekking(3, 2)), false, 'went on, not home');
   assert.equal(arrives(HOME, block(3), null, null, trekking(0, 2)), false, 'home from another block');
   assert.equal(arrives('node-tidewall', block(2), null, null, trekking(0, 2)), false, 'home is its own hub town');
+});
+
+test('a reload mid-trip, in a block or its dungeon, this week or the next, logs back in at the hub town last stood in', () => {
+  const cave = `${forestDungeonBase(HUB, WEEK, 3)}--run-ab12cd34`;
+  const kept = (trip: Record<string, unknown>, minute = MINUTE): Passages => {
+    const body = JSON.stringify({
+      trek: { hub: HUB, week: WEEK, depth: 3, from: 2, ...trip },
+      last: { kind: 'social', node: HUB, at: [0, 0, 0], facing: 0 },
+    });
+    return { body, week: weekOf(minute * 60_000), web: () => null };
+  };
+  const relog = (from: string, passages: Passages) => arrives(HOME, from, null, null, passages, stoodIn(passages.body));
+  const nextWeek = MINUTE + 7 * 24 * 60;
+  assert.equal(relog(block(3), kept({})), true, 'from a block');
+  assert.equal(relog(block(3), kept({}, nextWeek)), true, 'the week turned');
+  assert.equal(relog(cave, kept({ dungeon: true }, nextWeek)), true, 'from its dungeon, the week turned');
+  assert.equal(arrives(HOME, block(3), null, null, kept({})), false, "never by the forest's own way, gone on");
 });
 
 test('a trip is read from a kept body leniently', () => {
