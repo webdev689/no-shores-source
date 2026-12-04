@@ -119,6 +119,11 @@ pub const WHISTLE: u8 = 102;
 pub const TAKE_OUT: u8 = 104;
 /// The Atheric quest a keeper offers taken (`column`: the keeper's number, as `SPEAK`'s): at their counter.
 pub const TAKE_QUEST: u8 = 105;
+/// One of the Angler's wares bought for fish, by its place in content/fishing/angler.json's `wares` in `column`.
+pub const BUY_FROM_ANGLER: u8 = 118;
+/// A rod's skin worn, by its number in `column` (its place in content/fishing/angler.json's `skins` plus one; 0 the
+/// plain rod).
+pub const WEAR_ROD_SKIN: u8 = 119;
 /// A node's act said done (`GATHER` began it), its number in `node` and `slot` 1 for a clean act, else 0.
 pub const GATHER_DONE: u8 = 110;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
@@ -237,6 +242,8 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         SPEAK => Asked::Gear(Ask::Speak { keeper: column }),
         ACQUIRE => Asked::Gear(Ask::Acquire { keeper: column }),
         TAKE_QUEST => Asked::Gear(Ask::TakeQuest { keeper: column }),
+        BUY_FROM_ANGLER => Asked::Gear(Ask::BuyFromAngler { ware: column }),
+        WEAR_ROD_SKIN => Asked::Gear(Ask::WearRodSkin { skin: column }),
         CHOOSE_FRAGMENT => Asked::Gear(Ask::ChooseFragment { art: column, fragment: node }),
         USE_POINT => Asked::UsePoint { point: column },
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
@@ -344,6 +351,8 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             Ask::Speak { keeper } => args = messages::AskArgs { kind: SPEAK, column: keeper, ..args },
             Ask::Acquire { keeper } => args = messages::AskArgs { kind: ACQUIRE, column: keeper, ..args },
             Ask::TakeQuest { keeper } => args = messages::AskArgs { kind: TAKE_QUEST, column: keeper, ..args },
+            Ask::BuyFromAngler { ware } => args = messages::AskArgs { kind: BUY_FROM_ANGLER, column: ware, ..args },
+            Ask::WearRodSkin { skin } => args = messages::AskArgs { kind: WEAR_ROD_SKIN, column: skin, ..args },
             Ask::ChooseFragment { art, fragment } => {
                 args = messages::AskArgs { kind: CHOOSE_FRAGMENT, column: art, node: fragment, ..args };
             }

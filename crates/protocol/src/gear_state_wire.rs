@@ -81,6 +81,10 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let collected = Some(builder.create_vector(&collected));
     let full = builder.create_vector(&room.full_of(player));
     let skill_xp = builder.create_vector(&character.skills);
+    let catches = &character.catches;
+    let (fish, fish_biggest) = (builder.create_vector(&catches.counts), builder.create_vector(&catches.biggest));
+    let rod_skins: Vec<u16> = catches.skins.iter().filter_map(|id| gear::angler::skin_number(id)).collect();
+    let rod_skins = builder.create_vector(&rod_skins);
     let args = messages::GearArgs {
         xp: character.xp,
         level: character.level(),
@@ -187,6 +191,10 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         skill_xp: Some(skill_xp),
         trek: crate::forest_wire::trek_of(&mut builder, character),
         forest_quest: crate::forest_wire::forest_quest_of(&mut builder, character),
+        fish: Some(fish),
+        fish_biggest: Some(fish_biggest),
+        rod_skin: catches.rod_skin,
+        rod_skins: Some(rod_skins),
         ..Default::default()
     };
     let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);

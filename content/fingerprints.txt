@@ -8,7 +8,7 @@ land.sail_square f9d41251f0a46b3d
 land.shore_voyage 45394d9a313ab2c3
 fight.legs b92f02c0003beeaf fbaafd09fd3d0ce2 1db7c05a658def1b 3828fac31613d753 9a2263ff0029a216 905b610ac639b9f8 ddeb617aeb4a51d3 635fad5322c8d533 a57cd6aa708f3ccc
 fight.hulls a57cd6aa708f3ccc 456f088b61de6643 33099892787f9a03 e3594618d4898055
-sea.clash 16d9159d41ac8513
+sea.clash 88ebe6890538c01f
 sea.world aa8b7cd0624a292d
 isle.ground_41_desert 5372bca559dd7c59
 isle.plans c92319cb91cd948f

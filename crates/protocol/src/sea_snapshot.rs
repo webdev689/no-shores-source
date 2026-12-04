@@ -170,6 +170,9 @@ pub fn sea_snapshot_bytes(
         .map(|&([x, y], kind)| messages::ChartMark::create(&mut builder, &messages::ChartMarkArgs { x, y, kind }))
         .collect();
     let chart_marks = (!each.is_empty()).then(|| builder.create_vector(&each));
+    let anglers = (!harbour.anglers.is_empty()).then(|| crate::land::anglers_vector(&mut builder, &harbour.anglers));
+    let schools: Vec<f64> = harbour.schools.iter().flatten().copied().collect();
+    let schools = (!schools.is_empty()).then(|| builder.create_vector(&schools));
     let args = messages::SnapshotArgs {
         tick,
         players,
@@ -186,6 +189,8 @@ pub fn sea_snapshot_bytes(
         plates,
         charted,
         chart_marks,
+        anglers,
+        schools,
         ..messages::SnapshotArgs::default()
     };
     finish_snapshot(builder, &args)
@@ -212,7 +217,8 @@ pub(crate) fn ship_offset<'built>(
 /// its repair has left, what each player is told this tick, and each deck boarded (each boarder's number at sea with
 /// theirs on its deck, its hull, and its deck room's snapshot), the islands the player sees or has found, each traffic
 /// id the room has taken off its route, the friendly ships it keeps at sea, the plate over each other player's ship
-/// the player is sent, and the sea's chart when it is sent (`charted`, and `chart_marks` for the player's water).
+/// the player is sent, the sea's chart when it is sent (`charted`, and `chart_marks` for the player's water), every
+/// line off a deck near the player's ship, and the schools their ship is told of.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SeaHarbour {
     pub flotsam: Vec<(PlayerId, u32, [f64; 2], u8)>,
@@ -231,6 +237,10 @@ pub struct SeaHarbour {
     /// With the chart, every hostile ship and standing island in the water the player's ship lies in: where it lies,
     /// and 0 for a hostile ship or its island's kind's number and 1.
     pub chart_marks: Vec<([f64; 2], u8)>,
+    /// Every line off a deck the player is sent, each in its deck's own frame (`Sea::deck_anglers`); and the schools of
+    /// fish their ship is told of, where each stands (`Sea::schools_told`).
+    pub anglers: Vec<room::gather::fishing::AnglerSeen>,
+    pub schools: Vec<[f64; 2]>,
 }
 
 /// A sea island as a player is told of it: its number and seed, where its middle is, its kind's number, its water's

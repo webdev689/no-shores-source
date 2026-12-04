@@ -76,6 +76,9 @@ pub enum Purpose {
     /// A dead body searched in a block of a hub town's forest, or a questline's cache opened (`forest_week.rs`): the
     /// material drawn, its yield, and whether Aurem is found and how much (the question added).
     Dead = 3_800,
+    /// A fishing line's catch as the fish bites (`fishing::catch`), its draws in turn added; and a weapon from the
+    /// water's colour and slot are the world's own purposes.
+    Fishing = 3_900,
 }
 
 /// One player's dice for one tick of one room.

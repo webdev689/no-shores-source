@@ -60,8 +60,6 @@ adapted.
 
 - `toolArt.js`'s Daggerfall tool pictures: the forge draws ours.
 - DFO's "Gentle acts" setting, its fatigue guard and its splashes.
-- Schools, fishing off a deck, fish kinds, trophies, weapons from the water, the keeper trading fish and rod skins:
-  the paused pull request's, not yet brought.
 
 ## Where it lives
 

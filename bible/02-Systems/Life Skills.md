@@ -71,7 +71,7 @@ Claude's choices are in [[Life Skills and Explore as Claude Builds Them]].
 | A dungeon | One to three veins of ore, pictured as Cairn Iron, and none or one water | For the run |
 | A patrol, a passage's vein | A resource's piles where the layout stands them | Until the node returns |
 | The Test Ground | A tree, a rock, a patch of plants and a pond on its course ([[Test Ground]]) | Until its panel's "Stand the nodes again" |
-| The sea | Cast off a node's land or a sea island's ground ([[Fishing]]) | Never |
+| The sea | Cast off a node's land or a sea island's ground, or off the player's own deck with the ship stopped ([[Fishing]]) | Never |
 
 ## The acts
 

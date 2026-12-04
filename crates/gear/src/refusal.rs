@@ -147,6 +147,8 @@ pub enum Refusal {
     ForestChanged = 190,
     /// A forest block's way on, shut while the Grey Tithe's waves stand over it (`forest_waves.rs`, the room's).
     WavesStanding = 191,
+    /// A cast off the deck while the ship is under way (`room::sea::angling`).
+    ShipNotAtRest = 194,
     /// The Angler's: fewer of a kind of fish held than a ware costs (`angler.rs`).
     FishShort = 203,
 }

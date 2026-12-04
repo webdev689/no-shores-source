@@ -7,6 +7,7 @@
 //! inputs (`fishing.rs`). Where each room's nodes stand is `sites.rs`; what a full stock leaves out of a node's draw,
 //! `full.rs`.
 
+pub mod catches;
 pub mod fishing;
 mod full;
 mod sites;

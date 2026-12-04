@@ -178,7 +178,9 @@ generated and shaped, before any city stands on it:
    Cabinetmaker's counter (`cabinetmaker`, [[Decorating]]), a station of its own as the mail's is: a timber counter
    4.4 m wide 5.5 m out from the parapet with a board and a plane on it, Hollis Thorne behind it facing the court,
    served a metre before it, and against the parapet behind them a planter, a bench and a potted tree of the
-   decorating catalogue. Its node is
+   decorating catalogue. On the seaward walk, at the parapet over the harbour 95 m across between the benches, stands
+   the Angler's counter (`angler`, [[Fishing]]): a timber counter 3.2 m wide with a creel and a coil of line on it,
+   Wenna Brack behind it facing the walk, and against the parapet a rack of rods and a barrel. Its node is
    `<city id>-social`. The landmark and the plaza stand on one platform 12 m over the highest ground under either and
    over every terrace within 250 m of the plaza, so from the plaza the city below is seen whole, over its roofs, as
    from Destiny 1's Tower. Only the cells under the landmark's base rise to it; under the plaza the cells keep

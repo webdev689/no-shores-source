@@ -332,6 +332,13 @@ table Gear {
   trek: GearTrek;
   // The questline under way in a hub town's forest, none without one.
   forest_quest: GearForestQuest;
+  // Their fish (crates/gear/src/catches.rs): how many of each kind of content/fishing/fish.json in its order, and the
+  // biggest of each caught in centimetres (0 for none); the rod's skin worn (0 the plain rod) and the skins held, each
+  // by its number (its place in content/fishing/angler.json's skins plus one).
+  fish: [ushort];
+  fish_biggest: [ushort];
+  rod_skin: ushort;
+  rod_skins: [ushort];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

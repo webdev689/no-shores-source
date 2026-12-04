@@ -1,16 +1,17 @@
 //! Fishing, the fourth life skill, worked with the rod (`fishing::Act`) from the player's own inputs: Use newly held
 //! where a cast is taken casts, and the act runs once an input from then on, its attack a strike and never a swing. A
-//! cast is taken at a node of water within reach (a dungeon's pool, a pile of Bog Pearl), standing for the player as
-//! any node does, or where the look meets the sea from its shore. The room rolls the bite as the line lands, on its own
-//! dice, and pays a fish landed as a gather of Fishing from the node's table or the room's place's, clean as DFO's act
-//! lands a tired or a small fish clean, the full bag's rule as any gather's (`full.rs`). A missed bite, a slipped hook
-//! or a fight run too long pays nothing. A line is put away when its angler strays, falls, mounts, is struck, opens
-//! the menu, or its water stands for them no more.
+//! cast is taken at a node of water within reach, standing for the player as any node does, or where the look meets
+//! the sea from its shore. The room rolls the bite as the line lands and what bites as it bites (`catches.rs`); it pays
+//! a catch landed as a gather of Fishing, clean as DFO's act lands a tired or a small fish clean, the full bag's rule
+//! as any gather's (`full.rs`), and keeps its kind or the weapon that came up. A missed bite, a slipped hook or a fight
+//! run too long pays nothing. A line is put away when its angler strays, falls, mounts, is struck, opens the menu, or
+//! its water stands for them no more.
 
+use super::catches::{climate_of, keep_catch, waters_at};
 use crate::asks::{FALLEN, FIGHTING, MOUNTED, NODE_REACH, OUT_OF_REACH, STOCK_FULL, TO_SHIP_AFTER_TICKS};
 use crate::{Floor, Input, PlayerId, Room, Standing};
 use fishing::tuning::{cast_point, landing, over_water, wait_mult, zone_deg};
-use fishing::{Act, Bite, Ended, Phase, Pressed};
+use fishing::{Bite, Catch, Ended, Phase, Place, Pressed, Waters};
 use gear::dice::Purpose;
 use gear::skills::Skill;
 
@@ -30,13 +31,18 @@ pub const STORM_HIGH: f64 = 0.5;
 const BITE_ROLL: u32 = 8;
 
 /// A player's line: the act, where their feet stood as they cast, the node of water it was cast into (none for the
-/// sea), and once ended, its tick.
+/// sea), once ended its tick; the waters it landed in and the catch rolled as the fish bit (`catches.rs`), whether a
+/// landed fish was the biggest of its kind yet, and the rod's skin its angler wore as they cast.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Angling {
-    pub act: Act,
+    pub act: fishing::Act,
     pub from: [f64; 3],
     pub node: Option<u8>,
     pub ended_at: Option<u64>,
+    pub waters: Option<Waters>,
+    pub catch: Option<Catch>,
+    pub record: bool,
+    pub skin: u16,
 }
 
 /// A player's rod: their line, out or just ended, and whether their last input held Use for it.
@@ -46,14 +52,20 @@ pub struct Rod {
     pub held: bool,
 }
 
-/// A line as everyone near sees it: whose, the act's numbers, where its angler stood, and the node of water it was
-/// cast into (none for the sea).
+/// A line as everyone near sees it: whose, the act's numbers, where its angler stood, the node of water it was cast
+/// into (none for the sea); once landed what came up (`caught`: the fish's number, `catches::WEAPON_CAUGHT`, or -1),
+/// its size in centimetres, whether a trophy and the biggest of its kind yet; and the rod's skin it is cast with.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AnglerSeen {
     pub player: PlayerId,
     pub act: Vec<f64>,
     pub from: [f64; 3],
     pub node: Option<u8>,
+    pub caught: i16,
+    pub size_cm: u16,
+    pub trophy: bool,
+    pub record: bool,
+    pub skin: u16,
 }
 
 /// The surface of the sea under a point of a room's ground, or none where it is dry, a lake or a river, or the floor
@@ -147,7 +159,7 @@ impl Room {
             match cast {
                 Ok(node) => {
                     let from = [found.fighter.body.x, found.fighter.body.y, found.fighter.body.z];
-                    let line = Angling { act: Act::new(), from, node, ended_at: None };
+                    let line = Angling::cast(from, node, found.character.catches.rod_skin);
                     self.gather.rods.entry(player).or_default().line = Some(line);
                 }
                 Err(refused) => {
@@ -169,8 +181,14 @@ impl Room {
             let before = angling.act.phase;
             let yaw_deg = input.intent.controls.yaw.to_degrees();
             angling.act.tick(movement::TICK_SECONDS, Pressed { held, attack, yaw_deg });
-            if before == Phase::Wind && angling.act.phase == Phase::Fly {
+            let after = angling.act.phase;
+            if before == Phase::Wind && after == Phase::Fly {
                 self.line_lands(player);
+            } else if before == Phase::Wait && after != Phase::Wait {
+                let dice = self.dice(player);
+                if let Some(angling) = self.line_out_or_ended(player) {
+                    angling.roll_catch(&dice);
+                }
             }
         }
         self.land_line(player);
@@ -178,23 +196,34 @@ impl Room {
 
     /// `player`'s line, while it is out.
     fn line_out(&mut self, player: PlayerId) -> Option<&mut Angling> {
-        let rod = self.gather.rods.get_mut(&player)?;
-        rod.line.as_mut().filter(|angling| !angling.act.done())
+        self.line_out_or_ended(player).filter(|angling| !angling.act.done())
+    }
+
+    /// `player`'s line, out or just ended.
+    fn line_out_or_ended(&mut self, player: PlayerId) -> Option<&mut Angling> {
+        self.gather.rods.get_mut(&player)?.line.as_mut()
     }
 
     /// A line just cast lands: on the sea, the point it lands at must be the sea's, else it is put away and the cast
     /// refused as a dry look's is (the look turned off the water while it was drawn back); into a node of water, it
     /// lands in it. Then the room rolls the bite: its wait by the sky over the water (none under a dungeon's roof), the
-    /// catch zone by the angler's Fishing, and the act's own dice. A forest block is laid in its tract's own frame,
+    /// catch zone by the angler's Fishing, and the act's own dice; and keeps the waters for the catch, a shore's of the
+    /// place's climate band, at night or in a storm by the same sky. A forest block is laid in its tract's own frame,
     /// under the sky of the region round its hub town, as the page draws it: its water is judged there, in its climate.
     fn line_lands(&mut self, player: PlayerId) {
         let dice = self.dice(player);
         let world_s = sky::clock::world_seconds(self.minute as f64 * 60_000.0);
         let roofed = matches!(self.floor, Floor::Dungeon(_));
-        let region = self.forest_block().and_then(|block| {
+        let forest = self.forest_block().and_then(|block| wilds::forest(&block.hub).map(|forest| (block, forest)));
+        let region = forest.and_then(|(block, forest)| {
             let centre = world::regions::of_node(&block.hub)?.centre;
-            Some((centre, sky::air::Air::of_climate(&wilds::forest(&block.hub)?.climate, centre[1])))
+            Some((centre, sky::air::Air::of_climate(&forest.climate, centre[1])))
         });
+        let climate = forest.map_or_else(
+            || climate_of(self.gather.place.or(self.island).unwrap_or("")),
+            |(_, forest)| forest.climate.as_str(),
+        );
+        let band = fishing::Band::of_climate(climate);
         let Some(found) = self.players.get_mut(&player) else { return };
         let level = found.character.skill_level(Skill::Fishing);
         let Some(angling) = self.gather.rods.get_mut(&player).and_then(|rod| rod.line.as_mut()) else { return };
@@ -208,20 +237,22 @@ impl Room {
             (found.answer, found.answered, found.gear_changed) = (NO_WATER, found.answered.wrapping_add(1), true);
             return;
         }
-        let mult = if roofed {
-            1.0
+        let (waters, dawn_or_dusk) = if roofed {
+            // Under a dungeon's roof there is no sky: no night, no storm, no first or last hour of daylight.
+            (Waters { place: Place::Shore, band, night: false, storm: false, school: false }, false)
         } else {
             let (under, air) = region.unwrap_or_else(|| (at, sky::air::Air::of_sea(at[1])));
-            let daylight = sky::heavens::heavens_at(under[1], world_s).daylight();
-            let storm = sky::weather::storm_at(&air, under[0], under[1], world_s) > STORM_HIGH;
-            wait_mult(daylight > 0.0 && daylight < 1.0, storm)
+            waters_at(Place::Shore, band, &air, under, world_s)
         };
+        let mult = wait_mult(dawn_or_dusk, waters.storm);
+        angling.waters = Some(waters);
         let seed = (dice.roll(Purpose::Gather, BITE_ROLL) * (1_u64 << 53) as f64) as u64;
         angling.act.bitten_by(Bite { wait_mult: mult, zone: zone_deg(level), seed, ..Bite::default() });
     }
 
     /// Pays a line just ended, once: a fish landed is a clean gather of Fishing, from its node (which is then spent
-    /// for the player as any node gathered is) or from the room's place's table for the sea. Then the line lingers,
+    /// for the player as any node gathered is) or from the room's place's table for the sea; and what came up is kept
+    /// (`catches::keep_catch`), a weapon's sealed Vestige laid at the angler's feet as a kill's. Then the line lingers,
     /// told, and is gone.
     fn land_line(&mut self, player: PlayerId) {
         let clock = self.clock;
@@ -244,6 +275,16 @@ impl Room {
                     self.pay_skill(player, Skill::Fishing, &table, true);
                 }
             }
+        }
+        let (level, dice) = (self.find_level(), self.dice(player));
+        let (Some(found), Some(rod)) = (self.players.get_mut(&player), self.gather.rods.get_mut(&player)) else {
+            return;
+        };
+        let Some(angling) = rod.line.as_mut() else { return };
+        let from = angling.from;
+        found.gear_changed = true;
+        if let Some(vestige) = keep_catch(angling, &mut found.character, level, &dice) {
+            self.lay(player, crate::Dropped::Vestige(vestige), from, from);
         }
     }
 
@@ -297,14 +338,7 @@ impl Room {
     #[must_use]
     pub fn anglers_seen(&self) -> Vec<AnglerSeen> {
         let lines = self.gather.rods.iter().filter_map(|(&player, rod)| Some((player, rod.line.as_ref()?)));
-        lines
-            .map(|(player, angling)| AnglerSeen {
-                player,
-                act: angling.act.numbers(),
-                from: angling.from,
-                node: angling.node,
-            })
-            .collect()
+        lines.map(|(player, angling)| angling.seen(player)).collect()
     }
 }
 

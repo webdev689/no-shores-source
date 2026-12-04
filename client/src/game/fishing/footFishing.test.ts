@@ -41,8 +41,10 @@ const actAt = (phase: number, set: Record<number, number> = {}) => {
   for (const [index, value] of Object.entries(set)) act[Number(index)] = value;
   return act;
 };
+/** What a line sends besides its act, its angler, where they cast from and its node: nothing landed, the plain rod. */
+const PLAIN = { caught: null, sizeCm: 0, trophy: false, record: false, skin: 0 } as const;
 const lines = (act: Float64Array, acknowledged: number, node: number | null = null): LinesHeard => ({
-  anglers: [{ player: 1, act, from: [0, 0, 0], node }],
+  anglers: [{ player: 1, act, from: [0, 0, 0], node, ...PLAIN }],
   acknowledged,
 });
 
@@ -136,7 +138,7 @@ test("the walker holds the rod while the line is out, the figure's move only whe
 test("every line near is drawn: the player's own and another's into a node of water", () => {
   const fishing = new FootFishing(RULES);
   fishing.frame(HERE, null);
-  const other = { player: 2, act: actAt(2, { 5: 6, 6: 90 }), from: [0, 1, 0] as const, node: 2 };
+  const other = { player: 2, act: actAt(2, { 5: 6, 6: 90 }), from: [0, 1, 0] as const, node: 2, ...PLAIN };
   fishing.heard({ anglers: [other], acknowledged: 0 }, 1, 0);
   const marks = fishing.marks([0, -10, 3], 0, () => 0.5);
   assert.ok(marks.length > 0);

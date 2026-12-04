@@ -85,6 +85,9 @@ table Course {
   chase: uint;
   ask: ubyte;
   travel: bool;
+  // With a step of the walk on deck, the rod's buttons (crates/room/src/sea_angling.rs): 1 while Use is held for it,
+  // 2 to put the line away.
+  rod: ubyte;
 }
 
 // A piece of what floats at sea, kept for one player: theirs, its number, where it floats (x, y in metres) and what it
@@ -723,18 +726,30 @@ table Snapshot {
   // In a block of a hub town's forest, whether its way on is shut while the Grey Tithe's waves stand over it
   // (crates/room/src/forest_waves.rs); false in any other room.
   forest_shut: bool;
-  // On land, every line out or just ended (Angler), whole in each snapshot.
+  // On land, every line out or just ended (Angler), whole in each snapshot. At sea, every line off a deck out or just
+  // ended near the player's ship, in its deck's own frame (x to its starboard, y to its stern), the angler's number
+  // telling whose ship it is cast from.
   anglers: [Angler];
+  // At sea, the schools of fish the player's ship is told of (crates/fishing/src/schools.rs): each's middle, x then y
+  // in metres. Empty in any other room.
+  schools: [double];
 }
 
 // A line out or just ended (crates/room/src/gather/fishing.rs): its angler, the rod's act as its numbers
 // (crates/fishing/src/act_numbers.rs), where the angler stood as they cast (x, y, z), and the node of water it was cast
-// into by its number among the room's, or -1 for the sea.
+// into by its number among the room's, or -1 for the sea. Once landed, what came up (crates/room/src/gather/catches.rs):
+// a fish's number in content/fishing/fish.json, 255 a weapon, -1 nothing yet; its size in centimetres, whether it was a
+// trophy and the biggest of its kind yet. And the rod's skin it is cast with (0 the plain rod).
 table Angler {
   player: uint;
   act: [double];
   from: [double];
   node: short = -1;
+  caught: short = -1;
+  size_cm: ushort;
+  trophy: bool;
+  record: bool;
+  skin: ushort;
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it

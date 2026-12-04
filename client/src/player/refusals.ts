@@ -104,6 +104,8 @@ const REFUSALS: Readonly<Record<number, string>> = {
   190: 'No forest here.',
   191: 'The forest has changed. Only the way home is open.',
   192: 'The way on stays closed until the last wave is down.',
+  195: 'Bring the ship to rest.',
+  204: 'Not enough fish.',
 };
 
 /** What a room's answer to an ask says: nothing for done. */

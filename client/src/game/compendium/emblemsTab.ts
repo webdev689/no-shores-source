@@ -21,6 +21,7 @@ const SECTIONS: readonly { readonly heading: string; readonly kinds: readonly st
   { heading: 'The playlists', kinds: ['playlist'] },
   { heading: 'The houses', kinds: ['faction'] },
   { heading: 'The Tailor', kinds: ['sold'] },
+  { heading: 'The Angler', kinds: ['angler'] },
 ];
 
 /** An emblem's source as the catalogue writes it. */
@@ -57,6 +58,8 @@ export function emblemSource(emblem: Emblem): string {
     }
     case 'sold':
       return `Sold by the Tailor from level ${level}, for ${(source.aurem ?? 0).toLocaleString()} Aurem.`;
+    case 'angler':
+      return 'Traded for fish by the Angler in Overlook.';
     default:
       return emblem.words;
   }

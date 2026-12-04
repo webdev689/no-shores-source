@@ -19,7 +19,8 @@ fn a_course_reads_back_as_its_points_and_pace_and_odd_numbers_are_refused() {
 #[test]
 fn a_step_of_a_walk_on_deck_and_the_helm_cross_in_a_course_message() {
     let controls = Controls { forward: 1.0, sideways: -0.5, yaw: 0.25, run: true, ..Controls::default() };
-    assert_eq!(read_sea_input(&walk_bytes(12, &controls)), Ok(SeaInput::Walk(12, controls)));
+    assert_eq!(read_sea_input(&walk_bytes(12, &controls, 0)), Ok(SeaInput::Walk(12, controls, 0)));
+    assert_eq!(read_sea_input(&walk_bytes(13, &controls, 1)), Ok(SeaInput::Walk(13, controls, 1)), "with the rod held");
     assert_eq!(read_sea_input(&helm_bytes(true)), Ok(SeaInput::LeaveHelm));
     assert_eq!(read_sea_input(&helm_bytes(false)), Ok(SeaInput::TakeHelm));
     assert_eq!(read_sea_input(&face_bytes(1.25)), Ok(SeaInput::Face(1.25)));

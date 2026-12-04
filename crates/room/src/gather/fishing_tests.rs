@@ -360,6 +360,8 @@ fn a_forest_blocks_pond_is_fished_from_its_shore_from_the_blocks_table_and_stays
     let mut angler = Angler { room, player, sequence: 0, calm: true };
     assert_eq!(angler.fish(270.0), Ended::Landed, "cast from its shore");
     assert_eq!(angler.room.gather.place, Some("beacon-shore"), "the block's own table");
+    let band = fishing::Band::of_climate(&wilds::forest(hub).expect("its forest").climate);
+    assert_eq!(caught(&angler).0.band, band, "its kinds those of a shore of its forest's climate");
     assert!(angler.bog_pearls() >= 1, "its Bog Pearl");
     assert!(xp(&angler.room, player, Skill::Fishing) > 0, "Fishing's XP");
     let number = u8::try_from(at).expect("few");
@@ -417,4 +419,73 @@ fn a_forest_ponds_bite_waits_by_the_sky_drawn_over_its_block_not_by_its_place_in
     let act = angler.act().expect("a line out");
     assert!(act.bitten, "landed, its bite rolled");
     assert_eq!(act.bite.wait_mult, fishing::tuning::wait_mult(dawn_or_dusk, storm), "the block's own sky");
+}
+
+/// The line's waters and catch, once it has bitten.
+fn caught(angler: &Angler) -> (fishing::Waters, Option<fishing::Catch>) {
+    let line = angler.room.line_of(angler.player).expect("a line");
+    (line.waters.expect("its waters kept as it landed"), line.catch)
+}
+
+#[test]
+fn a_fish_landed_is_one_of_a_kind_biting_there_kept_measured_and_told_and_nothing_of_it_crosses_before_it_bites() {
+    let mut angler = Angler::at_pile();
+    assert_eq!(angler.cast(0.0), 0);
+    angler.input(0, 0.0, false);
+    let plain = fishing::Bite::default();
+    assert_eq!(angler.act().map(|act| act.bite.fight), Some(plain.fight), "the fight is no kind's while it waits");
+    assert_eq!(caught(&angler).1, None, "nothing rolled before the bite");
+    angler.wait_for_bite(0.0);
+    let (waters, catch) = caught(&angler);
+    assert_eq!(waters.band, fishing::Band::Mild, "a room of no climate's shore is mild");
+    let Some(fishing::Catch::Fish { kind, size_cm, .. }) = catch else {
+        // One cast in 40 brings up a weapon; this seed's does not.
+        panic!("a fish on this seed: {catch:?}");
+    };
+    assert!(fishing::fish()[usize::from(kind)].bites(&waters), "a kind that bites in these waters");
+    let fight = fishing::catch::bite_of(catch.expect("caught"), false).fight;
+    assert_eq!(angler.act().map(|act| act.bite.fight), Some(fight), "its kind's fight given the act as it bites");
+    angler.input(0, 0.0, true);
+    while let Some(act) = angler.act().filter(|act| !act.done()) {
+        let on = act.cast_yaw + act.fish_deg;
+        angler.input(ROD_HELD, on, false);
+    }
+    assert_eq!(angler.act().map(|act| act.ended), Some(Ended::Landed));
+    let catches = &angler.room.player(angler.player).expect("in").character.catches;
+    assert_eq!((catches.count(usize::from(kind)), catches.biggest(usize::from(kind))), (1, size_cm));
+    assert!(angler.bog_pearls() >= 1, "and the gather paid as ever");
+    let seen = &angler.room.anglers_seen()[0];
+    assert_eq!((seen.caught, seen.size_cm, seen.record), (i16::from(kind), size_cm, true), "told to everyone near");
+}
+
+#[test]
+fn a_weapon_from_the_water_comes_straight_in_pays_the_gather_and_is_laid_at_the_anglers_feet() {
+    let mut angler = Angler::at_pile();
+    assert_eq!(angler.cast(0.0), 0);
+    angler.wait_for_bite(0.0);
+    // The room's roll, one cast in 40, set by hand: a weapon on the hook.
+    let line = angler.room.gather.rods.get_mut(&angler.player).and_then(|rod| rod.line.as_mut()).expect("a line");
+    line.catch = Some(fishing::Catch::Weapon);
+    line.act.fish_on(fishing::catch::bite_of(fishing::Catch::Weapon, false));
+    angler.input(0, 0.0, true);
+    for _ in 0..120 {
+        angler.input(0, 0.0, false);
+    }
+    assert_eq!(angler.act().map(|act| act.ended), Some(Ended::Landed), "dead weight, in without a fight");
+    let found = angler.room.player(angler.player).expect("in");
+    assert!(found.character.catches.is_empty(), "no kind of fish kept");
+    assert!(angler.bog_pearls() >= 1, "the gather paid as for any catch");
+    let kept = found.character.items.values().any(|(item, _)| item.source == gear::Source::Fishing);
+    let laid = angler.room.drops_for(angler.player).any(|drop| matches!(drop.what, crate::Dropped::Vestige(_)));
+    assert!(kept || laid, "a Normal weapon kept as found, a finer one laid sealed");
+    assert_eq!(angler.room.anglers_seen()[0].caught, crate::gather::catches::WEAPON_CAUGHT);
+}
+
+#[test]
+fn a_continents_climate_names_the_band_its_shores_bite_in() {
+    let layout =
+        world::layout::parse(include_str!("../../../../content/world/layout.json")).expect("the layout parses");
+    let named = layout.continents.iter().find(|continent| continent.climate.is_some()).expect("a climate named");
+    assert_eq!(crate::gather::catches::climate_of(&named.id), named.climate.as_deref().unwrap_or_default());
+    assert_eq!(crate::gather::catches::climate_of("nowhere"), "");
 }

@@ -493,7 +493,7 @@ test('furniture shows every piece by where it comes from: a unique one dark unti
   assert.match(byId(tree(), 'compendium-furniture-crate')?.label ?? '', /, found$/, 'an ordinary piece, never locked');
   assert.ok(cardOf('compendium-furniture-bed').includes('Found. 3 held.'));
   assert.ok(cardOf('compendium-furniture-bed').includes('Hollis Thorne, the Cabinetmaker'));
-  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 69 found$/);
+  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 75 found$/);
 });
 
 test("each piece's tile is its own model's picture, a locked one's darkened as every locked entry's is", () => {

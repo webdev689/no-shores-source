@@ -221,7 +221,7 @@ pub fn read_course(bytes: &[u8]) -> Result<(Vec<[f64; 2]>, u16), String> {
 }
 
 /// What a ship's message asks of the sea room: a course; in a fight, its orders; off the helm, a numbered step of the
-/// player's walk on its deck; or the helm left or taken again; or the hostile ship it chases.
+/// player's walk on its deck with the rod's buttons; or the helm left or taken again; or the hostile ship it chases.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SeaInput {
     Course(Vec<[f64; 2]>, u16),
@@ -230,7 +230,7 @@ pub enum SeaInput {
     /// No points and one heading: the ship comes to rest turned to it.
     Face(f64),
     Orders(Orders),
-    Walk(u32, Controls),
+    Walk(u32, Controls, u8),
     LeaveHelm,
     /// The helm left as the player comes back up from their cabin, standing at its doors.
     LeaveHelmAtCabin,
@@ -282,7 +282,7 @@ pub fn read_sea_input(bytes: &[u8]) -> Result<SeaInput, String> {
             .as_slice()
             .try_into()
             .map_err(|_| format!("a step's controls are {CONTROLS_FLOATS} numbers, not {}", numbers.len()))?;
-        return Ok(SeaInput::Walk(course.walk_sequence(), Controls::from_floats(&controls)));
+        return Ok(SeaInput::Walk(course.walk_sequence(), Controls::from_floats(&controls), course.rod()));
     }
     if let Some(orders) = course.orders() {
         return orders_from(&orders.iter().collect::<Vec<_>>()).map(SeaInput::Orders);
@@ -311,12 +311,13 @@ pub fn orders_bytes(orders: &Orders) -> Vec<u8> {
     builder.finished_data().to_vec()
 }
 
-/// A step of a walk on deck as its bytes: what a browser sends the sea room off the helm, written from Rust for tests.
+/// A step of a walk on deck with the rod's buttons as its bytes: what a browser sends the sea room off the helm,
+/// written from Rust for tests.
 #[must_use]
-pub fn walk_bytes(sequence: u32, controls: &Controls) -> Vec<u8> {
+pub fn walk_bytes(sequence: u32, controls: &Controls, rod: u8) -> Vec<u8> {
     let mut builder = flatbuffers::FlatBufferBuilder::new();
     let walk = Some(builder.create_vector(&controls.to_floats()));
-    let args = messages::CourseArgs { walk, walk_sequence: sequence, ..messages::CourseArgs::default() };
+    let args = messages::CourseArgs { walk, walk_sequence: sequence, rod, ..messages::CourseArgs::default() };
     let course = messages::Course::create(&mut builder, &args);
     builder.finish(course, None);
     builder.finished_data().to_vec()

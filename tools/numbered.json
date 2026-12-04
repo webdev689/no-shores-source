@@ -1,5 +1,5 @@
 {
-  "about": "The content whose entries cross the wire by their place in its lists: cosmetics, emblems, factions, items, island resources, rolled names, the ships' dresses, the shipyard's hulls and name words, Arts, the lore's chapters, the quests' tasks and the keepers spoken with, the cast's speakers, the titles and their triumphs (a title and a triumph's progress cross by their place), the smiths' stock, the items' kinds and slots, the passages' mouths (a dive's mouth and the ask that begins one name a mouth by its place) and the Atheric bounties' steps (a bounty's step crosses by its place). The protocol's version hashes them (tools/schema.mjs), and the rooms deploy when they change (server/roomsDeploy.test.ts holds them to the rooms' code).",
+  "about": "The content whose entries cross the wire by their place in its lists: cosmetics, emblems, factions, items, island resources, rolled names, the ships' dresses, the shipyard's hulls and name words, Arts, the lore's chapters, the quests' tasks and the keepers spoken with, the cast's speakers, the titles and their triumphs (a title and a triumph's progress cross by their place), the smiths' stock, the items' kinds and slots, the passages' mouths (a dive's mouth and the ask that begins one name a mouth by its place) and the Atheric bounties' steps (a bounty's step crosses by its place), the fish (a fish's count and size cross by its place) and the Angler's wares and rod skins (a ware and a skin cross by their place). The protocol's version hashes them (tools/schema.mjs), and the rooms deploy when they change (server/roomsDeploy.test.ts holds them to the rooms' code).",
   "paths": [
     "content/gear/cosmetics.json",
     "content/gear/emblems.json",
@@ -11,6 +11,8 @@
     "content/gear/shipyard.json",
     "content/gear/triumphs.json",
     "content/gear/atheric_bounties.json",
+    "content/fishing/fish.json",
+    "content/fishing/angler.json",
     "content/passages/saltmere.json",
     "content/arts/arts.json",
     "content/lore/lore.json",

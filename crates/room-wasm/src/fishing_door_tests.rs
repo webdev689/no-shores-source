@@ -85,3 +85,17 @@ fn a_sea_islands_ground_predicted_on_takes_a_cast_only_where_the_look_meets_its_
     crate::fighter_door::set_ground(&[]);
     assert!(!sea_spot(shore, [east, 0.0], true), "open ground holds no sea");
 }
+
+#[test]
+fn a_look_off_a_decks_rail_meets_the_sea_and_one_along_it_the_deck() {
+    let sloop = crate::deck_door::sloop_deck();
+    let [helm_x, helm_y] = sloop.helm;
+    assert_eq!(fishing_deck(0, helm_x, helm_y, 0.0), 0, "along the deck to the bow, over its boards");
+    let starboard = sloop.bounds[1][0];
+    assert_eq!(fishing_deck(0, starboard - 0.3, helm_y, core::f64::consts::FRAC_PI_2), 1, "over the starboard rail");
+    assert_eq!(
+        fishing_deck(99, starboard - 0.3, helm_y, core::f64::consts::FRAC_PI_2),
+        1,
+        "a hull past the last is a sloop"
+    );
+}

@@ -1,0 +1,163 @@
+use super::*;
+use crate::sea::sea_tests::ticks;
+use fishing::Catch;
+use movement::Controls;
+
+/// The sea round one square continent, and a player at rest on it, off the helm at their wheel.
+fn at_rest() -> (Sea, PlayerId) {
+    let text = r#"{ "continents": [{ "id": "continent-4", "outline": [[100000, 100000], [200000, 100000], [200000, 200000], [100000, 200000]] }], "isles": [] }"#;
+    let mut sea = Sea::new(&world::layout::parse(text).unwrap(), crate::deck::test_deck(), 7, &[]);
+    let player = sea.join();
+    sea.harbour.characters.insert(player, gear::Character::starting());
+    sea.course(player, &[[50_000.0, 150_000.0]], 10).unwrap();
+    sea.tick();
+    sea.leave_helm(player).unwrap();
+    (sea, player)
+}
+
+/// A step on deck with the rod's buttons, looking along `yaw`, and the sea's tick.
+fn step(sea: &mut Sea, player: PlayerId, sequence: u32, rod: u8, yaw: f64) {
+    sea.walk(player, sequence, Controls { yaw, ..Controls::default() }, rod).unwrap();
+    sea.tick();
+}
+
+/// Sets the ship under way again: a point ahead on its course, as its helmsman sails it.
+fn under_way(sea: &mut Sea, player: PlayerId) {
+    let sailing = sea.berths.get_mut(&player).and_then(|berth| berth.sailing.as_mut()).expect("at sea");
+    let ahead = [sailing.ship.x, sailing.ship.y - 5_000.0];
+    sailing.course.push_back(ahead);
+}
+
+fn line(sea: &Sea, player: PlayerId) -> Option<&Angling> {
+    sea.aboard.get(&player).and_then(|aboard| aboard.angling.as_ref())
+}
+
+/// The last thing told `player`.
+fn told(sea: &Sea, player: PlayerId) -> Option<Vec<f64>> {
+    sea.harbour.told.iter().rev().find(|(each, _)| *each == player).map(|(_, numbers)| numbers.clone())
+}
+
+const EAST: f64 = core::f64::consts::FRAC_PI_2;
+
+/// Casts over the starboard rail (east) with Use held a second; answers the next step's number.
+fn cast(sea: &mut Sea, player: PlayerId) -> u32 {
+    for sequence in 1..=60 {
+        step(sea, player, sequence, ROD_HELD, EAST);
+    }
+    step(sea, player, 61, 0, EAST);
+    62
+}
+
+#[test]
+fn a_line_cast_off_the_deck_at_rest_bites_a_deck_kind_and_a_fish_landed_is_counted_and_told() {
+    let (mut sea, player) = at_rest();
+    let mut sequence = cast(&mut sea, player);
+    let angling = line(&sea, player).expect("the line is out");
+    assert!(angling.act.bitten, "the sea reckoned the wait as it flew");
+    assert_eq!(angling.waters.map(|waters| waters.place), Some(fishing::Place::Deck), "a deck's waters");
+    assert!(angling.catch.is_none(), "no fish chosen before it bites");
+    while line(&sea, player).is_some_and(|angling| angling.act.phase != Phase::Tug) {
+        step(&mut sea, player, sequence, 0, EAST);
+        sequence += 1;
+    }
+    let angling = line(&sea, player).expect("a line");
+    if let Some(Catch::Fish { kind, .. }) = angling.catch {
+        let waters = angling.waters.expect("waters");
+        assert!(fishing::fish()[usize::from(kind)].bites(&waters), "a kind that bites off a deck");
+    }
+    // Make it a Silver Mackerel, whatever the dice gave.
+    let catch = Catch::Fish { kind: 12, size_cm: 33, trophy: false };
+    let angling = sea.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()).expect("a line");
+    angling.catch = Some(catch);
+    angling.act.fish_on(fishing::catch::bite_of(catch, false));
+    step(&mut sea, player, sequence, ROD_HELD, EAST);
+    sequence += 1;
+    while let Some(act) = line(&sea, player).map(|angling| &angling.act).filter(|act| !act.done()) {
+        let on = (act.cast_yaw + act.fish_deg).to_radians();
+        step(&mut sea, player, sequence, ROD_HELD, on);
+        sequence += 1;
+    }
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::Landed));
+    assert_eq!(sea.harbour.characters[&player].catches.count(12), 1);
+    assert!(sea.harbour.changed.contains(&player));
+    let seen = sea.deck_anglers();
+    assert_eq!((seen[0].player, seen[0].caught, seen[0].size_cm, seen[0].node), (player, 12, 33, None));
+    ticks(&mut sea, LINGER_TICKS as usize);
+    assert!(sea.deck_anglers().is_empty(), "let go once it lingered");
+}
+
+#[test]
+fn no_cast_is_taken_under_way_nor_over_the_deck_and_each_refusal_is_told() {
+    let (mut sea, player) = at_rest();
+    // Looking along the deck to the bow, the cast's point is still over the deck.
+    step(&mut sea, player, 1, ROD_HELD, 0.0);
+    assert_eq!(told(&sea, player).map(|numbers| (numbers[0], numbers[2])), Some((CAST_REFUSED, f64::from(NO_WATER))));
+    assert!(line(&sea, player).is_none());
+    under_way(&mut sea, player);
+    step(&mut sea, player, 2, 0, EAST);
+    step(&mut sea, player, 3, ROD_HELD, EAST);
+    let moving = f64::from(answer_code(Err(gear::Refusal::ShipNotAtRest)));
+    assert_eq!(told(&sea, player).map(|numbers| numbers[2]), Some(moving), "the ship must be stopped");
+    assert!(line(&sea, player).is_none());
+}
+
+#[test]
+fn a_line_out_is_put_away_once_the_ship_moves_off_or_its_angler_walks_off() {
+    let (mut sea, player) = at_rest();
+    cast(&mut sea, player);
+    under_way(&mut sea, player);
+    sea.tick();
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway), "moving off reels it in");
+    let (mut sea, player) = at_rest();
+    cast(&mut sea, player);
+    if let Some(aboard) = sea.aboard.get_mut(&player) {
+        aboard.body.y += 2.0;
+    }
+    sea.tick();
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway), "a step away puts it away");
+}
+
+#[test]
+fn a_cast_turned_back_over_the_deck_as_it_is_drawn_back_lands_on_its_boards() {
+    let (mut sea, player) = at_rest();
+    for sequence in 1..=21 {
+        step(&mut sea, player, sequence, ROD_HELD, EAST);
+    }
+    // Let go looking along the deck to the bow: the short cast falls on the boards.
+    step(&mut sea, player, 22, 0, 0.0);
+    let angling = line(&sea, player).expect("told");
+    assert_eq!(angling.act.ended, Ended::PutAway);
+    assert!(angling.catch.is_none(), "nothing bites a line on the boards");
+    assert_eq!(told(&sea, player).map(|numbers| numbers[2]), Some(f64::from(NO_WATER)));
+}
+
+#[test]
+fn the_schools_told_are_the_sea_laws_within_reach_in_open_water() {
+    let (sea, player) = at_rest();
+    let ship = sea.ships().find(|(each, _)| *each == player).map(|(_, ship)| ship).expect("at sea");
+    let told = sea.schools_told(player);
+    let law = fishing::schools::near(ship.x, ship.y, TOLD_M, sea.world_s());
+    for school in &law {
+        let open = sea.chart.water([school.x, school.y]).is_some_and(|(water, _)| water.holder != Holder::Home);
+        assert_eq!(told.contains(&[school.x, school.y]), open, "{school:?}");
+    }
+    assert_eq!(told.len(), law.iter().filter(|school| told.contains(&[school.x, school.y])).count());
+}
+
+#[test]
+fn a_cast_into_a_school_is_a_schools_and_waits_half_as_long() {
+    let (mut sea, player) = at_rest();
+    let ship = sea.ships().find(|(each, _)| *each == player).map(|(_, ship)| ship).expect("at sea");
+    let school = *sea.schools_near([ship.x, ship.y]).first().expect("a school within reach of open water");
+    // The ship lies at rest over the school's middle, so a line over the rail lands in it.
+    let sailing = sea.berths.get_mut(&player).and_then(|berth| berth.sailing.as_mut()).expect("at sea");
+    (sailing.ship.x, sailing.ship.y) = (school.x, school.y);
+    cast(&mut sea, player);
+    let angling = line(&sea, player).expect("the line is out");
+    let waters = angling.waters.expect("its waters");
+    assert!(waters.school, "cast into the school");
+    let dawn_or_dusk = sky::heavens::heavens_at(school.y, sea.world_s()).daylight();
+    let plain = wait_mult(dawn_or_dusk > 0.0 && dawn_or_dusk < 1.0, waters.storm);
+    assert!((angling.act.bite.wait_mult - plain * fishing::schools::WAIT).abs() < 1e-9, "half the wait");
+    assert!(sea.schools_told(player).contains(&[school.x, school.y]), "and told to its ship");
+}

@@ -297,8 +297,9 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
     finish_snapshot(builder, &args)
 }
 
-/// Every line out or just ended, as the snapshot carries them: a line cast at the sea is node -1.
-fn anglers_vector<'built>(
+/// Every line out or just ended, as the snapshot carries them: a line cast at the sea is node -1, and one with nothing
+/// landed yet caught -1.
+pub(crate) fn anglers_vector<'built>(
     builder: &mut flatbuffers::FlatBufferBuilder<'built>,
     anglers: &[room::gather::fishing::AnglerSeen],
 ) -> flatbuffers::WIPOffset<flatbuffers::Vector<'built, flatbuffers::ForwardsUOffset<messages::Angler<'built>>>> {
@@ -307,7 +308,9 @@ fn anglers_vector<'built>(
             let act = Some(builder.create_vector(&angler.act));
             let from = Some(builder.create_vector(&angler.from));
             let node = angler.node.map_or(-1, i16::from);
-            messages::Angler::create(builder, &messages::AnglerArgs { player: angler.player, act, from, node })
+            let room::gather::fishing::AnglerSeen { player, caught, size_cm, trophy, record, skin, .. } = *angler;
+            let args = messages::AnglerArgs { player, act, from, node, caught, size_cm, trophy, record, skin };
+            messages::Angler::create(builder, &args)
         })
         .collect();
     builder.create_vector(&each)

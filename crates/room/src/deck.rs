@@ -36,16 +36,21 @@ pub enum WalkRefused {
 
 /// A player's body on deck, the number of their last step taken, the steps waiting, the room's tick they left the
 /// helm at with how many ticks have been theirs since, which together bound how fast steps are taken, whether they
-/// were stood out since their last step taken (or have taken none), and the way they last looked.
+/// were stood out since their last step taken (or have taken none), and the way they last looked; the rod's buttons
+/// and the look's bearing of each step taken this tick, in order, for the sea to play a line by (`sea_angling.rs`),
+/// the line, and whether the last step held Use for the rod.
 #[derive(Clone, Debug)]
 pub struct Aboard {
     pub body: Body,
     pub acknowledged: u32,
-    waiting: VecDeque<(u32, Controls)>,
+    waiting: VecDeque<(u32, Controls, u8)>,
     since: u64,
     taken: u64,
     stalled: bool,
     yaw: f64,
+    pub(crate) rods: Vec<(u8, f64)>,
+    pub angling: Option<crate::gather::fishing::Angling>,
+    pub(crate) rod_held: bool,
 }
 
 impl Aboard {
@@ -54,12 +59,26 @@ impl Aboard {
     pub fn left_helm(deck: &Deck, clock: u64) -> Self {
         let [x, y] = deck.helm;
         let body = deck.heights.standing(x, y);
-        Self { body, acknowledged: 0, waiting: VecDeque::new(), since: clock, taken: 0, stalled: true, yaw: 0.0 }
+        let (rods, angling, rod_held) = (Vec::new(), None, false);
+        let waiting = VecDeque::new();
+        Self {
+            body,
+            acknowledged: 0,
+            waiting,
+            since: clock,
+            taken: 0,
+            stalled: true,
+            yaw: 0.0,
+            rods,
+            angling,
+            rod_held,
+        }
     }
 
-    /// Keeps a step's controls for the ticks to come, in order. Past `WAITING_LIMIT` waiting, the oldest is let go
-    /// as taken, so a flood never refuses one and never breaks the order. A body aboard rides nothing.
-    pub fn walk(&mut self, sequence: u32, controls: Controls) -> Result<(), WalkRefused> {
+    /// Keeps a step's controls and the rod's buttons for the ticks to come, in order. Past `WAITING_LIMIT` waiting,
+    /// the oldest is let go as taken, its rod's buttons kept with the next, so a flood never refuses one and never
+    /// breaks the order. A body aboard rides nothing.
+    pub fn walk(&mut self, sequence: u32, controls: Controls, rod: u8) -> Result<(), WalkRefused> {
         let numbers = [controls.forward, controls.sideways, controls.yaw];
         if numbers.iter().any(|number| !number.is_finite())
             || controls.forward.abs() > 1.0
@@ -71,12 +90,18 @@ impl Aboard {
         if sequence != expected {
             return Err(WalkRefused::OutOfOrder { expected, got: sequence });
         }
+        let mut rod = rod;
         if self.waiting.len() >= WAITING_LIMIT
-            && let Some((dropped, _)) = self.waiting.pop_front()
+            && let Some((dropped, _, dropped_rod)) = self.waiting.pop_front()
         {
             self.acknowledged = dropped;
+            // Its rod's buttons go on with the next step, so a press or a putting away is never lost with it.
+            match self.waiting.front_mut() {
+                Some((_, _, next)) => *next |= dropped_rod,
+                None => rod |= dropped_rod,
+            }
         }
-        self.waiting.push_back((sequence, Controls { mounted: false, ..controls }));
+        self.waiting.push_back((sequence, Controls { mounted: false, ..controls }, rod));
         Ok(())
     }
 
@@ -86,8 +111,10 @@ impl Aboard {
     /// and as there, the steps coming again count from then (`resumed`).
     pub fn tick(&mut self, deck: &Deck, clock: u64) {
         let due = self.waiting.len().min(CATCH_UP).min(self.allowed(clock));
+        self.rods.clear();
         for _ in 0..due {
-            let Some((sequence, controls)) = self.waiting.pop_front() else { break };
+            let Some((sequence, controls, rod)) = self.waiting.pop_front() else { break };
+            self.rods.push((rod, controls.yaw));
             self.body = step_body(&self.body, &controls, &[], &deck.heights, TICK_SECONDS);
             (self.acknowledged, self.yaw) = (sequence, controls.yaw);
             self.taken += 1;
@@ -117,7 +144,7 @@ impl Aboard {
             .waiting
             .iter()
             .take(self.allowed(clock))
-            .fold(self.body, |body, (_, controls)| step_body(&body, controls, &[], &deck.heights, TICK_SECONDS));
+            .fold(self.body, |body, (_, controls, _)| step_body(&body, controls, &[], &deck.heights, TICK_SECONDS));
         let [x, y] = deck.helm;
         let (east, south) = (body.x - x, body.y - y);
         body.mode == Mode::Ground && (east * east + south * south).sqrt() <= WHEEL_REACH_M

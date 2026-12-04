@@ -10,6 +10,17 @@ code:
   - crates/fishing/src/tuning.rs#wait_mult
   - crates/fishing/src/tuning.rs#throw_m
   - crates/fishing/src/tuning.rs#cast_point
+  - crates/fishing/src/fish.rs#Fish
+  - crates/fishing/src/catch.rs#roll
+  - crates/fishing/src/catch.rs#bite_of
+  - crates/fishing/src/schools.rs#near
+  - crates/gear/src/catches.rs#Catches
+  - crates/gear/src/angler.rs#wares
+  - crates/room/src/gather/catches.rs#keep_catch
+  - crates/room/src/sea_angling.rs#looks_off_deck
+  - crates/city/src/hub/courts.rs#angler
+  - content/fishing/fish.json
+  - content/fishing/angler.json
   - crates/room/src/gather/fishing.rs#angle
   - crates/room/src/gather/fishing.rs#cast_at
   - crates/room/src/gather/fishing.rs#sea_ahead
@@ -22,8 +33,10 @@ code:
   - crates/protocol/messages.fbs
   - crates/room-wasm/src/fishing_door.rs#fish_step
   - crates/room-wasm/src/fishing_door.rs#sea_spot
+  - crates/room-wasm/src/fishing_door.rs#fishing_deck
   - client/src/rules/fishingRules.ts#fishingOf
   - client/src/network/anglerMessages.ts#anglersOf
+  - client/src/network/fishMessages.ts#fishOf
   - client/src/game/fishing/footFishing.ts#FootFishing
   - client/src/game/fishing/linePrediction.ts#LinePrediction
   - client/src/game/fishing/fishWorld.ts#floatOf
@@ -50,10 +63,46 @@ is Claude's ([[Fishing as Claude Builds It]]).
 | A dungeon's water | A Fishing node at each water landmark it stands, at the nearest point of the water a body beside it reaches | The node's table, spent for the run |
 | A dungeon's pool | A dungeon with no water landmark stands none or one a run at a wall | The node's table, spent for the run |
 | A pile of Bog Pearl | A Fishing node an island already stood | The node's table, spent as any node is |
+| The sea off the deck | The player's own ship's deck at sea, the ship stopped, the look over the rail | The table of the island whose water the ship lies in |
 
 The sea is under the look when the cast's point (3 m ahead at the look's height, within 4.5 m of the eye) lies over
-the sea no more than 5.5 m above its surface. Lakes, rivers, decks, social spaces and homes take no cast. A node of
-water within reach comes before the sea.
+the sea no more than 5.5 m above its surface; off a deck, when that point lies off the deck. Lakes, rivers, a deck
+boarded, social spaces and homes take no cast. A node of water within reach comes before the sea.
+
+## What bites
+
+Nineteen kinds of fish (`content/fishing/fish.json`), each with its waters (the shore, off a deck, or either), its
+climate band, its hours, its weather and whether it bites only in a school:
+
+| Fish | Where | Rarity |
+|---|---|---|
+| Grey Char, Frostjaw Cod | Shore, cold (tundra, highland, steppe) | Common |
+| Ice Pike | Shore, cold | Uncommon |
+| Pale Sturgeon | Shore, cold | Rare |
+| Saltmere Herring, Copper Bream | Shore, mild (any other climate) | Common |
+| Mud Eel | Shore, mild | Uncommon |
+| Ghost Carp | Shore, mild | Rare |
+| Sandfin Mullet, Reef Snapper | Shore, warm (desert, savanna, rainforest) | Common |
+| Parrot Wrasse | Shore, warm | Uncommon |
+| Sunscale Grouper | Shore, warm | Rare |
+| Silver Mackerel, Bluefin Bonito | Off the deck | Common |
+| Lantern Squid | Off the deck, at night | Uncommon |
+| Pale Swordfish | Off the deck | Rare |
+| Gilded Albacore | Off the deck, in a school | Rare |
+| Moonscale Eel | Anywhere, at night | Rare |
+| Storm Marlin | Off the deck, in a storm | Legendary |
+
+- **The water's band.** The sea off a shore, a forest block's pond and a dungeon's water all bite the shore kinds of
+  the place's climate band: a forest block's by its hub town's forest, else the island's own. A deck bites the deck
+  kinds whatever the band.
+- **The roll.** As the fish bites, the room rolls what it is: one catch in 40 a weapon; else a kind that bites in
+  these waters at this hour and in this weather, by its rarity's weight (common 100, uncommon 35, rare 10, legendary
+  3). Night is where the sun is down; a storm where the sky's stands over half its strength. Under a dungeon's roof
+  there is neither.
+- **Its size.** An ordinary catch grows within its kind's sizes; one catch in 50 is a trophy, a centimetre to three
+  tenths over the biggest.
+- **Its fight.** The kind fights, rests and darts by its own numbers, given the act as it bites, so nothing of it
+  crosses before then; a school's fish fight a quarter harder. A weapon is dead weight and comes straight in.
 
 ## How it works
 
@@ -70,10 +119,28 @@ water within reach comes before the sea.
   (`zone_deg`), as DFO's rank widened it.
 - **The room rolls the bite** as the line lands: the wait by the sky over the water, the zone by the angler's level
   and the act's own dice, on the room's dice for the gather. Nothing of it crosses before then.
-- **The pay.** Only a fish landed pays, and it is always clean; a missed bite, a slipped hook and a fight run too long
-  pay nothing ([[A Missed Bite, a Thrown Hook or a Fight Run Too Long Loses the Fish]]). A landed fish is a gather of
-  Fishing: Bog Pearl by the yield rules, the XP, the extra chances, and the full bag's rule
-  ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
+- **The pay.** Only a catch landed pays, and it is always clean; a missed bite, a slipped hook and a fight run too
+  long pay nothing ([[A Missed Bite, a Thrown Hook or a Fight Run Too Long Loses the Fish]]). A landed catch is a
+  gather of Fishing: Bog Pearl by the yield rules, the XP, the extra chances, and the full bag's rule
+  ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]). Besides, a fish is kept
+  as one of its kind, a count up to 999, its size kept as the kind's biggest when it is; a weapon is rolled as the
+  world's loot of a Minor foe at the water's level, a melee or ranged weapon from the water, a Normal one kept as found
+  and a finer one sealed, laid at the angler's feet ashore and carried or posted off a deck.
+- **Off the deck.** Off the helm on their own ship at sea, a player casts over the rail only while the ship lies
+  stopped ([[Fishing Off the Deck Waits for the Ship to Stop]]) and out of a fight. Each step on deck carries the rod's
+  buttons, and the line is played once a step in the deck's own frame. The ship moving off, a fight, or a step a metre
+  from the cast puts the line away. A cast refused off the deck is told to the player ("Bring the ship to rest." while
+  under way).
+- **Schools.** The sea is cut into cells 1.5 km across; each hour of world time a cell holds a school one time in five,
+  at a point the cell and the hour draw, the same on every machine, none over land or in home waters. Each ship is told
+  the schools within 3 km. A line off a deck landing within 25 m of one is in it: the wait halved, its fish fighting
+  harder, and the Gilded Albacore biting there alone.
+- **The Angler.** Wenna Brack keeps a counter on Overlook's seaward walk at the parapet over the harbour, between the
+  benches. Her wares (`content/fishing/angler.json`) are held once and priced in kinds of fish, the commons in tens,
+  the uncommons in fives, the rares and the legendary by the one: six unique pieces of furniture, four of ship's dress,
+  four dyes, the Angler's Mark emblem and six rod skins. A ware held is asked for no more; too few fish is "Not enough
+  fish.". A rod skin bought is worn anywhere, the plain rod always back, and every line cast with it shows it to all.
+- **The Angler title.** Its triumph counts a catch of each kind; fish kept before it count once what is due is earned.
 - **Refused casts.** A cast is refused, its refusal the player's answer, fallen, mounted, struck in the last ten
   seconds, at a node spent for them, with a bag full of all the water gives, or with no water under the look ("Cast at
   the water."). A menu open takes no cast. A line that lands on dry ground, the look turned while it was drawn back, is
@@ -81,9 +148,13 @@ water within reach comes before the sea.
 - **A line is put away** when its angler strays a metre from where they cast, is struck, falls, mounts or opens the
   menu, or its node stands for them no more. While it is out the attack is the rod's strike and the weapon is put away.
   An ended line stays told 1.5 s.
-- **On the wire.** Each input carries the rod's buttons (`Input.rod`: Use held for the rod, the rod put away). Every
-  line out or just ended crosses whole in each snapshot to everyone in the room (`Snapshot.anglers`): its act's 47
-  numbers, where its angler stood and the node it went into, none for the sea.
+- **On the wire.** Each input carries the rod's buttons (`Input.rod`: Use held for the rod, the rod put away), and at
+  sea each step on deck (`Course.rod`). Every line out or just ended crosses whole in each snapshot to everyone in the
+  room (`Snapshot.anglers`): its act's 47 numbers, where its angler stood, the node it went into (none for the sea),
+  once landed what came up, its size, whether a trophy and a record, and the rod's skin. At sea the lines off decks
+  cross in the same field to their anglers and to those their ship is sent to, in the deck's frame, with the schools
+  the ship is told of (`Snapshot.schools`). The gear carries each kind's count and biggest, the skin worn and those
+  held (`Gear.fish`, `fish_biggest`, `rod_skin`, `rod_skins`); the Angler's asks are 118 (a ware) and 119 (a skin).
 - **On the page.** E offers "Hold to cast" at a node of water within reach, or where the page's rules judge the look
   meets the sea on the ground they predict on (`fishing_sea`); any other use within reach comes first, and a line out
   keeps E. The page plays the line ahead of the room input by input through the same act in the room's WebAssembly
@@ -101,8 +172,12 @@ water within reach comes before the sea.
 
 ## Limits
 
-- One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
-- No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
+- The page draws none of what came up yet: no fish in the Compendium, no school seen from the deck, no rod skins, no
+  Angler's page or keeper at her counter, no feed line for a kind, a trophy or a weapon, and no prompt to cast off the
+  deck; the rules and the wire for each stand. Her six pieces of furniture are modelled; her emblem, dyes and ship's
+  dress are not drawn.
+- Off a deck, a full stock is paid what it can hold as any find is: no material an ask wants is kept aside, as the
+  full bag's rule does ashore.
 - The forge has published the rod's rest alone, so the first person moves that one picture; the figure's rod prop and
   its bent form are not drawn yet.
 - No sounds or cues of its own.
