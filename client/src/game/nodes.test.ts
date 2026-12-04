@@ -5,6 +5,7 @@ import {
   bearingTo,
   type CityPlan,
   clearedBy,
+  isCitySocial,
   isExploreHub,
   portOf,
   socialNode,
@@ -86,6 +87,8 @@ test('a town is a social space drawn on the land, and arriving in one faces in f
     [isExploreHub(town), isExploreHub(social), isExploreHub({ ...town, kind: 'patrol' })],
     [true, false, false],
   );
+  const kinds = [town, social, { ...social, kind: 'outpost' }];
+  assert.deepEqual(kinds.map(isCitySocial), [false, true, false], "a city's social space alone");
   const facing = arrivalFacing(town, plan, [9000, 5000]);
   assert.ok(Math.abs(facing - Math.PI / 2) < 1e-12, 'east, into the town, whatever the ship or the city');
 });

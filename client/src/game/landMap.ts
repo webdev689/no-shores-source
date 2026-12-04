@@ -12,7 +12,7 @@ import { chaikin } from '../nature/ground.ts';
 import type { Point2 } from '../overworld/ground.ts';
 import type { RiverCourse } from '../rules/landRules.ts';
 import type { Landmass } from './landmass.ts';
-import { isExploreHub } from './nodes.ts';
+import { isCitySocial, isExploreHub } from './nodes.ts';
 import { stationWords } from './plazaLife.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -162,7 +162,7 @@ export function landSheetOf(
     const word = stationWords(station.kind) ?? KEEPER_WORDS[station.kind];
     return word && isGlyph(station.kind) ? [{ glyph: station.kind, at: local(station.counter), word }] : [];
   });
-  const social = node.kind === 'social' && !isExploreHub(node) ? landmass.drawnPlan : null;
+  const social = isCitySocial(node) ? landmass.drawnPlan : null;
   if (social) {
     // Its own solids, the city's landmark, and any of the city's works within its ring; not the avenues round it,
     // which are not the social space's.
