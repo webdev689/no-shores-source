@@ -77,6 +77,7 @@ fn every_ask() -> Vec<Asked> {
         Asked::UsePoint { point: 3 },
         Asked::ToShip,
         Asked::Whistle,
+        Asked::Creak,
         Asked::FastTravel { zone: 2 },
         Asked::TakePatrol { beacon: 5 },
         Asked::Gear(Ask::TakeLetter { letter: 41 }),

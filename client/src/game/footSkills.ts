@@ -4,8 +4,9 @@
 // casts no line after it.
 import type { Fighting } from '../combat/fighting.ts';
 import { screenMuzzle } from '../combat/tracers.ts';
+import { EVENT } from '../combat/cues.ts';
 import type { HeardSound } from '../combat/worldSounds.ts';
-import type { SeenPlayer } from '../network/messages.ts';
+import type { FightEvent, SeenPlayer } from '../network/messages.ts';
 import type { Orbit } from '../editor/orbit.ts';
 import type { OtherPlayers } from '../player/others.ts';
 import type { Walker } from '../player/walker.ts';
@@ -61,10 +62,15 @@ export class FootSkills {
   }
 
   /** What the work and every line near sounded this frame, once `marks` has drawn them, and each other player working
-   *  a node since last asked, heard where their figure stands: each blow it is seen swinging (`workBeats`), on the cues
-   *  the player's own blows play. */
-  heard(players: Pick<OtherPlayers, 'placed' | 'workedFor'>, seen: ReadonlyMap<number, SeenPlayer>): HeardSound[] {
+   *  a node since last asked, heard where their figure stands: each blow it is seen swinging (`workBeats`), and the
+   *  tree creaking and the act done as the room tells them (`events`), on the cues the player's own play. */
+  heard(
+    players: Pick<OtherPlayers, 'placed' | 'workedFor'>,
+    fight: { readonly player: number; readonly others: ReadonlyMap<number, SeenPlayer> },
+    events: readonly FightEvent[],
+  ): HeardSound[] {
     const heard: HeardSound[] = [...this.act.drawn.heard, ...this.fishing.sounds];
+    const seen = fight.others;
     const worked = new Map<number, number>();
     for (const [player, figure] of players.placed) {
       const skill = SKILLS[seen.get(player)?.work ?? -1];
@@ -77,6 +83,13 @@ export class FootSkills {
       worked.set(player, seconds);
     }
     this.othersWorked = worked;
+    for (const event of events) {
+      const done = event.kind === EVENT.worked;
+      if ((!done && event.kind !== EVENT.creaked) || event.striker === fight.player) continue;
+      const [skill, figure] = [SKILLS[event.amount], players.placed.get(event.striker)];
+      const cue = skill && skill !== 'fishing' ? ACT_SOUNDS[skill][done ? 'done' : 'creak'] : null;
+      if (cue && figure) heard.push({ cue, at: [figure.x, figure.y, figure.z] });
+    }
     return heard;
   }
 

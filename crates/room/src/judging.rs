@@ -111,6 +111,10 @@ pub enum EventKind {
     ShutOut = 69,
     /// A player's hit broke something (`breakables.rs`), told to every player: the amount its number among the room's.
     Broke = 70,
+    /// A player's act at a node half done, the tree creaking (`Asked::Creak`, once an act), and an act done and paid,
+    /// each told to every player: the amount the act's skill's number.
+    Creaked = 71,
+    Worked = 72,
 }
 
 /// How a blow was struck, for the words a client shows: an Atheric's leap from one foe to the next, its burst round

@@ -251,7 +251,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The life skills' sounds (#380)**: every moment of the four skills plays the owner's Freesound pick
   ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); hear
   them on the Test Ground's course, then say yes or no to the merge. It is based on #369's branch and merges after it.
-  Other players' work is heard, distance based, a blow at a time as their figure swings.
+  Other players' work is heard, distance based: a blow at a time as their figure swings, and their tree's creak and
+  fall and rock breaking as the room tells them (a new ask and two event kinds: the room and the page deploy
+  together).
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy

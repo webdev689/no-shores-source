@@ -70,7 +70,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "tugS": fishing::tuning::TUG_S, "flyS": fishing::tuning::FLY_S, "lineNearM": fishing::tuning::LINE_NEAR_M,
         "landing": fishing::tuning::landing([3.0, -2.0], 120.0, 7.5),
     });
-    let written = serde_json::json!({
+    let mut written = serde_json::json!({
         "climaxes": [fissure::WARDEN_NAME, raid::MARROW_NAME],
         "spires": fissure::SPIRES,
         "spireSunk": fissure::SPIRE_SUNK,
@@ -119,6 +119,8 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "breachWatcher": ::foes::roster::IDOL,
         "fishing": rod,
     });
+    // Kept apart: one more key in the object above is past the macro's recursion limit.
+    written["acts"] = serde_json::json!({ "creaked": EventKind::Creaked as u8, "worked": EventKind::Worked as u8 });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/room-numbers.json"), written.to_string()).expect("written");
