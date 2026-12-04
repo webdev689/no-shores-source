@@ -49,7 +49,6 @@ pub struct Aboard {
     stalled: bool,
     yaw: f64,
     pub(crate) rods: Vec<(u8, f64)>,
-    pub angling: Option<crate::gather::fishing::Angling>,
     pub(crate) rod_held: bool,
 }
 
@@ -59,20 +58,9 @@ impl Aboard {
     pub fn left_helm(deck: &Deck, clock: u64) -> Self {
         let [x, y] = deck.helm;
         let body = deck.heights.standing(x, y);
-        let (rods, angling, rod_held) = (Vec::new(), None, false);
+        let (rods, rod_held) = (Vec::new(), false);
         let waiting = VecDeque::new();
-        Self {
-            body,
-            acknowledged: 0,
-            waiting,
-            since: clock,
-            taken: 0,
-            stalled: true,
-            yaw: 0.0,
-            rods,
-            angling,
-            rod_held,
-        }
+        Self { body, acknowledged: 0, waiting, since: clock, taken: 0, stalled: true, yaw: 0.0, rods, rod_held }
     }
 
     /// Keeps a step's controls and the rod's buttons for the ticks to come, in order. Past `WAITING_LIMIT` waiting,

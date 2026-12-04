@@ -2,9 +2,9 @@
 //! the line is played once a step as on land (`gather::fishing`), in the deck's own frame (x to its starboard, y to
 //! its stern). A cast is taken only with the ship at rest and in no fight, the look off the deck; refused, it is told
 //! (`CAST_REFUSED`). The line lands in the sea beside the ship, in a school's waters where one stands
-//! (`fishing::schools`). The ship moving off, a fight, or a step a metre away puts the line away. A landed catch is a
-//! gather of Fishing from the table of the island whose water the ship lies in, its fish kept or its weapon carried.
-//! Each ship is told the schools near it; none stands over land or in home waters.
+//! (`fishing::schools`). The helm taken, the ship moving off, a fight, or a step a metre away puts the line away. A
+//! landed catch is a gather of Fishing from the table of the island whose water the ship lies in, its fish kept or its
+//! weapon carried. Each ship is told the schools near it; none stands over land or in home waters.
 
 use super::Sea;
 use crate::PlayerId;
@@ -15,7 +15,7 @@ use crate::gather::fishing::{AnglerSeen, Angling, LINGER_TICKS, NO_WATER, ROD_HE
 use crate::gather::gathered_more;
 use fishing::schools::{School, TOLD_M, landed_in, near};
 use fishing::tuning::{CAST_AHEAD_M, landing, wait_mult, zone_deg};
-use fishing::{Band, Bite, Ended, Phase, Place, Pressed};
+use fishing::{Band, Bite, Phase, Place, Pressed};
 use gear::dice::{Dice, Purpose};
 use gear::skills::Skill;
 
@@ -106,7 +106,8 @@ impl Sea {
     /// Each tick, after the steps aboard: every line off a deck played on each step taken, cast where the sea allows
     /// it; then each kept (`keep_deck_line`).
     pub(crate) fn keep_deck_lines(&mut self) {
-        let players: Vec<PlayerId> = self.aboard.keys().copied().collect();
+        let players: std::collections::BTreeSet<PlayerId> =
+            self.aboard.keys().chain(self.deck_lines.keys()).copied().collect();
         for player in players {
             let steps = self.aboard.get_mut(&player).map(|aboard| std::mem::take(&mut aboard.rods)).unwrap_or_default();
             for (rod, yaw) in steps {
@@ -125,8 +126,7 @@ impl Sea {
     /// is told); a line out runs its act on the step, landing as it flies and rolling its catch as the fish bites.
     fn deck_step(&mut self, player: PlayerId, rod: u8, yaw: f64) {
         let held = rod & ROD_HELD != 0;
-        let out =
-            self.aboard.get(&player).and_then(|aboard| aboard.angling.as_ref()).is_some_and(|line| !line.act.done());
+        let out = self.deck_lines.get(&player).is_some_and(|line| !line.act.done());
         let pressed = self.aboard.get(&player).is_some_and(|aboard| held && !aboard.rod_held);
         let refused = if !out && pressed { self.deck_cast_refused(player, yaw) } else { None };
         let skin = self.harbour.characters.get(&player).map_or(0, |character| character.catches.rod_skin);
@@ -138,9 +138,10 @@ impl Sea {
                 self.harbour.told.push((player, vec![CAST_REFUSED, clock as f64, f64::from(answer)]));
                 return;
             }
-            aboard.angling = Some(Angling::cast([aboard.body.x, aboard.body.y, aboard.body.z], None, skin));
+            let from = [aboard.body.x, aboard.body.y, aboard.body.z];
+            self.deck_lines.insert(player, Angling::cast(from, None, skin));
         }
-        let Some(angling) = aboard.angling.as_mut().filter(|angling| !angling.act.done()) else { return };
+        let Some(angling) = self.deck_lines.get_mut(&player).filter(|angling| !angling.act.done()) else { return };
         if rod & ROD_PUT_AWAY != 0 {
             angling.act.put_away();
         } else {
@@ -161,12 +162,12 @@ impl Sea {
     fn deck_line_lands(&mut self, player: PlayerId) {
         let level = self.harbour.characters.get(&player).map_or(0, |character| character.skill_level(Skill::Fishing));
         let dice = self.catch_dice(player, CATCH_STREAM);
-        let Some(angling) = self.aboard.get(&player).and_then(|aboard| aboard.angling.as_ref()) else { return };
+        let Some(angling) = self.deck_lines.get(&player) else { return };
         let on_deck = landing([angling.from[0], angling.from[1]], angling.act.cast_yaw, angling.act.throw_m);
         let at =
             self.deck_to_world(player, on_deck).filter(|&at| !self.over_own_deck(player, on_deck) && self.over_sea(at));
         let Some(at) = at else {
-            if let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) {
+            if let Some(angling) = self.deck_lines.get_mut(&player) {
                 angling.act.put_away();
             }
             self.harbour.told.push((player, vec![CAST_REFUSED, self.clock as f64, f64::from(NO_WATER)]));
@@ -179,7 +180,7 @@ impl Sea {
         let schooled = if school { fishing::schools::WAIT } else { 1.0 };
         let wait = wait_mult(dawn_or_dusk, waters.storm) * schooled;
         let seed = (dice.roll(Purpose::Fishing, 0) * (1_u64 << 53) as f64) as u64;
-        let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) else { return };
+        let Some(angling) = self.deck_lines.get_mut(&player) else { return };
         angling.waters = Some(waters);
         angling.act.bitten_by(Bite { wait_mult: wait, zone: zone_deg(level), seed, ..Bite::default() });
     }
@@ -197,7 +198,7 @@ impl Sea {
         let (dice, weapon_dice) = (self.catch_dice(player, CATCH_STREAM), self.catch_dice(player, WEAPON_STREAM));
         let (day, week) = (gear::clock::day_of(self.minute), gear::clock::week_of(self.minute));
         let present: Vec<PlayerId> = self.harbour.characters.keys().copied().collect();
-        let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) else { return };
+        let Some(angling) = self.deck_lines.get_mut(&player) else { return };
         if !angling.act.done() || angling.ended_at.is_some() {
             return;
         }
@@ -225,22 +226,22 @@ impl Sea {
         self.harbour.changed.insert(player);
     }
 
-    /// A line put away once its ship gets under way or fights, or its angler walks `STRAY_M` from where they cast; an
-    /// ended one let go once it has lingered.
+    /// A line put away once its angler leaves the deck (the helm taken, or a fight calling them to it), its ship gets
+    /// under way or fights, or its angler walks `STRAY_M` from where they cast; an ended one let go once it has
+    /// lingered.
     fn keep_deck_line(&mut self, player: PlayerId) {
         let clock = self.clock;
         let moving = !self.at_rest(player);
         let fighting = self.fights().any(|(each, _)| each == player);
-        let Some(aboard) = self.aboard.get_mut(&player) else { return };
-        let body = [aboard.body.x, aboard.body.y];
-        let Some(angling) = aboard.angling.as_mut() else { return };
+        let body = self.aboard.get(&player).map(|aboard| [aboard.body.x, aboard.body.y]);
+        let Some(angling) = self.deck_lines.get_mut(&player) else { return };
         if let Some(ended) = angling.ended_at {
             if clock >= ended + LINGER_TICKS {
-                aboard.angling = None;
+                self.deck_lines.remove(&player);
             }
             return;
         }
-        let strayed = libm::hypot(body[0] - angling.from[0], body[1] - angling.from[1]) > STRAY_M;
+        let strayed = body.is_none_or(|[x, y]| libm::hypot(x - angling.from[0], y - angling.from[1]) > STRAY_M);
         if moving || fighting || strayed {
             angling.act.put_away();
             self.land_deck_line(player);
@@ -251,8 +252,7 @@ impl Sea {
     /// ship it is cast from.
     #[must_use]
     pub fn deck_anglers(&self) -> Vec<AnglerSeen> {
-        let lines = self.aboard.iter().filter_map(|(&player, aboard)| Some((player, aboard.angling.as_ref()?)));
-        lines.map(|(player, angling)| angling.seen(player)).collect()
+        self.deck_lines.iter().map(|(&player, angling)| angling.seen(player)).collect()
     }
 }
 

@@ -1,6 +1,6 @@
 use super::*;
 use crate::sea::sea_tests::ticks;
-use fishing::Catch;
+use fishing::{Catch, Ended};
 use movement::Controls;
 use world::waters::Holder;
 
@@ -30,7 +30,7 @@ fn under_way(sea: &mut Sea, player: PlayerId) {
 }
 
 fn line(sea: &Sea, player: PlayerId) -> Option<&Angling> {
-    sea.aboard.get(&player).and_then(|aboard| aboard.angling.as_ref())
+    sea.deck_lines.get(&player)
 }
 
 /// The last thing told `player`.
@@ -68,7 +68,7 @@ fn a_line_cast_off_the_deck_at_rest_bites_a_deck_kind_and_a_fish_landed_is_count
     }
     // Make it a Silver Mackerel, whatever the dice gave.
     let catch = Catch::Fish { kind: 12, size_cm: 33, trophy: false };
-    let angling = sea.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()).expect("a line");
+    let angling = sea.deck_lines.get_mut(&player).expect("a line");
     angling.catch = Some(catch);
     angling.act.fish_on(fishing::catch::bite_of(catch, false));
     step(&mut sea, player, sequence, ROD_HELD, EAST);
@@ -172,7 +172,7 @@ fn hooked(sea: &mut Sea, player: PlayerId, catch: Catch) -> u32 {
         step(sea, player, sequence, 0, EAST);
         sequence += 1;
     }
-    let angling = sea.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()).expect("a line");
+    let angling = sea.deck_lines.get_mut(&player).expect("a line");
     angling.catch = Some(catch);
     angling.act.fish_on(fishing::catch::bite_of(catch, false));
     sequence
@@ -314,4 +314,38 @@ fn a_line_ended_for_a_player_with_no_character_kept_still_lingers_and_is_let_go(
     assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway));
     ticks(&mut sea, LINGER_TICKS as usize);
     assert!(line(&sea, player).is_none(), "let go once it lingered");
+}
+
+/// Asserts `player`'s line off the deck was put away and is told until it has lingered, then let go.
+fn put_away_and_lingers(sea: &mut Sea, player: PlayerId, how: &str) {
+    assert_eq!(line(sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway), "{how}");
+    assert!(sea.deck_anglers().iter().any(|seen| seen.player == player), "{how}: still told");
+    ticks(sea, LINGER_TICKS as usize);
+    assert!(line(sea, player).is_none(), "{how}: let go once it lingered");
+}
+
+#[test]
+fn a_line_out_ends_put_away_and_lingers_when_the_helm_is_taken_the_ship_moves_off_or_a_fight_begins() {
+    let (mut sea, player) = at_rest();
+    cast(&mut sea, player);
+    sea.take_helm(player).expect("at the wheel");
+    sea.tick();
+    put_away_and_lingers(&mut sea, player, "the helm taken");
+    // Moving off is done from the helm, so the line is put away as the helm is taken, before the ship gets under way.
+    let (mut sea, player) = at_rest();
+    cast(&mut sea, player);
+    sea.take_helm(player).expect("at the wheel");
+    sea.course(player, &[[50_000.0, 140_000.0]], 10).expect("a course");
+    sea.tick();
+    put_away_and_lingers(&mut sea, player, "the ship moving off");
+    let (mut sea, player) = at_rest();
+    cast(&mut sea, player);
+    let ship = sea.ships().find(|(each, _)| *each == player).map(|(_, ship)| [ship.x, ship.y]).expect("at sea");
+    let commission = naval::ranks::Commission::default();
+    let bold = crate::hostiles::Hostile::standing(1, 7, commission, [ship[0], ship[1] - 700.0], 0.0, true);
+    sea.hostiles.sailing.push(bold);
+    sea.tick();
+    assert_eq!(sea.fights().count(), 1, "a bold hostile in sight begins the fight");
+    sea.tick();
+    put_away_and_lingers(&mut sea, player, "a fight");
 }

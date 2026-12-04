@@ -123,6 +123,8 @@ pub struct Sea {
     chart: Charted,
     deck: Deck,
     aboard: BTreeMap<PlayerId, Aboard>,
+    /// Each player's line off their deck, out or just ended, kept apart from their walk so it lingers once they leave.
+    deck_lines: BTreeMap<PlayerId, crate::gather::fishing::Angling>,
     weather: SeaWeather,
     clock: u64,
     next_player: PlayerId,
@@ -158,6 +160,7 @@ impl Sea {
             chart: Charted::new(layout, ports),
             deck,
             aboard: BTreeMap::new(),
+            deck_lines: BTreeMap::new(),
             weather: SeaWeather::new(layout, &harbours),
             clock: 0,
             next_player: 1,
@@ -200,6 +203,7 @@ impl Sea {
         self.berths.remove(&player);
         self.fights.leave(player);
         self.aboard.remove(&player);
+        self.deck_lines.remove(&player);
     }
 
     /// The player chases the hostile ship numbered `ship`, or none: within 750 m of it the ship is met, whatever its

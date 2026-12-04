@@ -129,9 +129,11 @@ climate band, its hours, its weather and whether it bites only in a school:
   and a finer one sealed, laid at the angler's feet ashore and carried or posted off a deck.
 - **Off the deck.** Off the helm on their own ship at sea, a player casts over the rail only while the ship lies
   stopped ([[Fishing Off the Deck Waits for the Ship to Stop]]) and out of a fight. Each step on deck carries the rod's
-  buttons, and the line is played once a step in the deck's own frame. The ship moving off, a fight, or a step a metre
-  from the cast puts the line away. A cast refused off the deck is told to the player ("Bring the ship to rest." while
-  under way).
+  buttons, and the line is played once a step in the deck's own frame. Taking the helm (and so moving off), a fight
+  calling the player to the helm, or a step a metre from the cast puts the line away, and it stays told 1.5 s as any
+  ended line. A line that falls on the deck or on land, a coast's or a standing island's, is put away and refused as a
+  cast over the deck is. A cast refused off the deck is told to the player ("Bring the ship to rest." while under
+  way).
 - **Schools.** The sea is cut into cells 1.5 km across; each hour of world time a cell holds a school one time in five,
   at a point the cell and the hour draw, the same on every machine, none over land or in home waters. Each ship is told
   the schools within 3 km. A line off a deck landing within 25 m of one is in it: the wait halved, its fish fighting
