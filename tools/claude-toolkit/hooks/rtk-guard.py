@@ -121,7 +121,11 @@ def unquoted(code):
     never read as options or commands; a quoted single word (a path, a URL) keeps its text. Comments go too."""
     def plain(m):
         inner = m.group(0)[1:-1]
-        return inner if re.fullmatch(r'[^\s;&|<>()`-][^\s;&|<>()`]*', inner) else '""'
+        if re.fullmatch(r'[^\s;&|<>()`-][^\s;&|<>()`]*', inner):
+            return inner
+        # A command run inside double quotes (`"$(gh api ...)"`) still runs: keep it, empty only the words around it.
+        runs = re.findall(r'\$\((?:[^()]|\([^()]*\))*\)|`[^`]*`', inner) if m.group(0)[0] == '"' else []
+        return ' '.join(runs) or '""'
     code = re.sub(r'"(?:[^"\\]|\\.)*"|\'[^\']*\'', plain, code)
     return re.sub(r'(^|\s)#[^\n]*', r'\1', code)
 

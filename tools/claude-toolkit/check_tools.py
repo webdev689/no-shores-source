@@ -1143,6 +1143,9 @@ def _():
         case('slow suite filtered', 'cargo test -p room written_for', False)
         case('room-wasm whole', 'cargo test -p room-wasm', False)
         case('quoted CI poll', 'while true; do gh api "repos/o/r/actions/runs/7" --jq .status; sleep 30; done', True)
+        case('CI read in a quoted $()', 'until [ "$(gh api repos/o/r/actions/runs/$RUN --jq .status)" = completed ]; '
+             'do sleep 60; done', True)
+        case('a message naming a command in $()', 'git commit -m "note $(date +%F): reset --hard is refused"', False)
         case('--no-verify inside then', 'if true; then\n  git push --no-verify\nfi', True)
         case('--no-verify inside do', 'for b in x; do\n  git commit --no-verify -m x\ndone', True)
         case('a quoted word may be -n', 'git commit -m "-n"', False)
