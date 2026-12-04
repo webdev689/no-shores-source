@@ -44,19 +44,24 @@ test('This Week says what is on, what each pays, and what this character has tak
   // Friday's in Underbough's forest of week 2,968: its Normal at depth 2 and its Abyss at 22, no block at Elite's
   // depths holding a dungeon that week.
   assert.deepEqual(board.today.dungeons[0], {
-    name: 'The Greatpine Stand · Depth 2',
-    about: 'Underbough’s forest · Normal dungeon · Levels 1 to 4',
+    name: 'The Greatpine Stand · Depth 2, Normal dungeon',
+    about: 'Underbough’s forest · Levels 1 to 4',
     state: null,
     shut: false,
     standing: null,
     band: [1, 4],
     yours: false,
   });
-  const at5 = thisWeekOf(drawn, null, record, named, 5).today.dungeons.filter((row) => row.yours);
+  const yoursAt = async (level: number) =>
+    thisWeekOf(drawn, gatesAt(await module, level, true), record, named, level)
+      .today.dungeons.filter((row) => row.yours)
+      .map((row) => row.name);
+  assert.deepEqual(await yoursAt(3), ['The Greatpine Stand · Depth 2, Normal dungeon'], 'the one a level 3 stands in');
+  assert.deepEqual(await yoursAt(5), [], 'Abyss’s band holds a level 5, but Abyss is shut to it');
+  const shut = thisWeekOf(drawn, gatesAt(await module, 5, true), record, named, 5).today.dungeons;
   assert.deepEqual(
-    at5.map((row) => row.about),
-    ['Underbough’s forest · Abyss dungeon · Levels 4 to 7'],
-    'the one whose band a level 5 stands in',
+    shut.map((row) => row.shut),
+    [false, true],
   );
   assert.deepEqual(
     board.today.tiers.map((row) => row.standing),
@@ -66,7 +71,7 @@ test('This Week says what is on, what each pays, and what this character has tak
   assert.deepEqual(board.today.rewards, ['vestige', 'cache']);
   assert.deepEqual(
     board.today.dungeons.map((row) => row.name),
-    ['The Greatpine Stand · Depth 2', 'Hartswood · Depth 22'],
+    ['The Greatpine Stand · Depth 2, Normal dungeon', 'Hartswood · Depth 22, Abyss dungeon'],
   );
   const [elite, abyss] = board.week.dungeons;
   assert.deepEqual(

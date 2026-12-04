@@ -153,13 +153,14 @@ export function thisWeekOf(
     const [state, standing] = [stateOf(shut, record, taken), standingOf(shut, record, taken)];
     return { name, about: '', state, shut: shut !== null, standing, band: null, yours: false };
   });
-  // Each forest's at each tier, named as the forest's blocks are shown, with the hub town it lies past.
+  // Each forest's at each tier, named as the forest's blocks are shown with its tier, and the hub town it lies past.
   const dungeons = drawn.ofTheDay.map(({ continent, hub, tier, depth, block }) => {
     const band = bandAt(drawn, continent, TIERS.indexOf(tier));
-    const where = `${named.place(hub)}’s forest · ${dayDungeonTier(tier)}`;
-    const about = band ? `${where} · ${levelWords(band)}` : where;
-    const yours = band !== null && level !== null && level >= band[0] && level <= band[1];
-    return { name: veilWords(block, depth), about, state: null, shut: false, standing: null, band, yours };
+    const shut = (gates?.day[TIERS.indexOf(tier)] ?? null) !== null;
+    const about = `${named.place(hub)}’s forest${band ? ` · ${levelWords(band)}` : ''}`;
+    const yours = !shut && band !== null && level !== null && level >= band[0] && level <= band[1];
+    const name = `${veilWords(block, depth)}, ${dayDungeonTier(tier)}`;
+    return { name, about, state: null, shut, standing: null, band, yours };
   });
   const weekly = (which: 'elite' | 'abyss'): WeekDungeon => {
     const weekOn = which === 'elite' ? drawn.weekElite : drawn.weekAbyss;

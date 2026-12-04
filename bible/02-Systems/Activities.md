@@ -501,16 +501,17 @@ count beside it, where no public event's or passage's steps stand; a toast says 
 
 - **The Journal** is the menu's ([[Menu]]). Its timers hold the dungeon of the day and its pay, the
   day's modifier with what it does, each tier's seas taken or not today, each dungeon of the day named as the forest's
-  blocks are shown ("Hartswood · Depth 4"), with its hub town's forest, its tier and its levels, then the week's two
-  with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while held, each counting to its reset.
-  A shut line says why in its gate's words. "Taken" is the character's record as their gear last carried it, judged
-  against the page's own day and week, so yesterday's clear reads as not taken today. Its right column holds the day's
-  bounties taken, as the gear last carried them, as the board's tiles with no press, a slot for each bounty the board
-  shows the player (the town's eight, the pledged faction's three and any other faction's held that day), each tile's
-  card floated beside it while it is pointed at or holds the keys; or before the prologue the board's shut line alone.
-  Gear of another day than the page's (a word heard before the reset, as at sea, where the character is sent only as it
-  changes) shows no bounty, only "Posted each day on the board in Overlook’s plaza.", as before any room sent one. Its
-  middle holds the houses' roads as story missions: the one the player walks at its task, and each done.
+  blocks are shown with its tier ("Hartswood · Depth 4, Normal dungeon"), with its hub town's forest and its levels,
+  then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while held, each
+  counting to its reset. A shut line says why in its gate's words. "Taken" is the character's record as their gear last
+  carried it, judged against the page's own day and week, so yesterday's clear reads as not taken today. Its right
+  column holds the day's bounties taken, as the gear last carried them, as the board's tiles with no press, a slot for
+  each bounty the board shows the player (the town's eight, the pledged faction's three and any other faction's held
+  that day), each tile's card floated beside it while it is pointed at or holds the keys; or before the prologue the
+  board's shut line alone. Gear of another day than the page's (a word heard before the reset, as at sea, where the
+  character is sent only as it changes) shows no bounty, only "Posted each day on the board in Overlook’s plaza.", as
+  before any room sent one. Its middle holds the houses' roads as story missions: the one the player walks at its task,
+  and each done.
 - **At the bounty board**, E opens its screen in the menu ([[Counters]]), after
   Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "Bounties
   from Overlook and its factions.", the player's Aurem and their faction's rank; "Available bounties" with the town's

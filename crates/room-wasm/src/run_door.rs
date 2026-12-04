@@ -130,6 +130,12 @@ fn of_week(week: u64, weekly: Weekly) -> Value {
     json!({ "place": place, "modifiers": modifiers, "level": weekly.foes_at(), "opens": weekly.opens_at() })
 }
 
+/// A dungeon of the day as the page reads it: its island, hub town, tier, depth and block's name.
+fn day_dungeon_json(today: room::DayDungeon) -> Value {
+    let room::DayDungeon { hub, continent, tier, depth, block } = today;
+    json!({ "continent": continent, "hub": hub, "tier": tier.name(), "depth": depth, "block": block })
+}
+
 /// What is on at a Unix minute, as JSON: the day's and the week's numbers, the minutes to the next of each and to
 /// Shape's leaving (none while he is away), each hub town's forest's dungeons of the day, the day's modifier, the
 /// week's two with their modifiers and levels, each island's band at each tier as its foes are raised, the revives an
@@ -151,13 +157,7 @@ pub fn activities_json(minute: u64) -> String {
         .chain(Playlist::Abyss.modifiers(day));
     let modifiers: serde_json::Map<String, Value> =
         on.map(|modifier| (modifier.key(), json!({ "name": modifier.name(), "words": modifier.words() }))).collect();
-    let of_the_day: Vec<Value> = room::dungeons_of_the_day(minute)
-        .into_iter()
-        .map(|today| {
-            let (hub, continent, block) = (today.hub, today.continent, today.block);
-            json!({ "continent": continent, "hub": hub, "tier": today.tier.name(), "depth": today.depth, "block": block })
-        })
-        .collect();
+    let of_the_day: Vec<Value> = room::dungeons_of_the_day(minute).into_iter().map(day_dungeon_json).collect();
     json!({
         "day": day,
         "week": week,
@@ -335,11 +335,12 @@ mod tests {
         let on: Value = serde_json::from_str(&activities_json(29_919_420)).expect("JSON");
         assert_eq!([&on["day"], &on["week"], &on["untilDay"], &on["untilWeek"]], [20_778, 2_968, 1_440, 5_760]);
         assert_eq!(on["untilShapeGoes"], 3_600, "Friday 09:00: Shape has come, till Sunday 21:00");
-        let rooms: Vec<Value> = room::dungeons_of_the_day(29_919_420)
-            .into_iter()
-            .map(|today| json!({ "continent": today.continent, "hub": today.hub, "tier": today.tier.name(), "depth": today.depth, "block": today.block }))
-            .collect();
-        assert_eq!(on["ofTheDay"], json!(rooms), "the room's own picks");
+        let rooms = room::dungeons_of_the_day(29_919_420);
+        assert_eq!(on["ofTheDay"].as_array().map(Vec::len), Some(rooms.len()), "the room's own picks");
+        for (sent, today) in on["ofTheDay"].as_array().into_iter().flatten().zip(rooms) {
+            assert_eq!([&sent["hub"], &sent["continent"], &sent["block"]], [today.hub, today.continent, &today.block]);
+            assert_eq!([sent["tier"].clone(), sent["depth"].clone()], [json!(today.tier.name()), json!(today.depth)]);
+        }
         assert_eq!(on["ofTheDay"][0]["hub"], "underbough", "Underbough's forest, its Normal first");
         assert_eq!(on["ofTheDay"][0]["tier"], "normal");
         assert_eq!(on["dayModifier"], "burn-shadow");

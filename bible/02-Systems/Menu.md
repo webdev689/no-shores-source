@@ -370,7 +370,8 @@ never while a press is held. Each press is an ask the room answers.
     is its icon in a sunk well, its name and its marks. Under Today: the dungeon of the day (an arched door), each
     tier's seas (calm water, a rearing wave, a maelstrom) with this character's tick or padlock, the day's modifier's
     icon on the Elite and the Abyss seas it is on, what it pays (the Vestige glyph and a chest), and each dungeon of
-    the day by its block and depth ("Hartswood · Depth 4"), with its hub town's forest, its tier and its levels, read
+    the day by its block, depth and tier ("Hartswood · Depth 4, Normal dungeon") with its levels, its hub town's forest
+    in its words, lit only while open to this character's level, read
     down its columns, the band this character's level falls in lit; and the bounties (a
     sealed notice), "Posted each day on the board in Overlook’s plaza." said at the foot; and each island's lamp of
     the day (the passages' lamp, gold once it has paid today, grey until then).
