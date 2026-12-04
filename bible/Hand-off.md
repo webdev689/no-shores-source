@@ -374,9 +374,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   pieces and set pieces wait on the owner's picks; a horse is not yet ridden on a trail; nothing is drawn past a
   block's edge. The page draws a kit's tree as a grown one whose trunk (an oak's 0.6 m round at size 1) is wider than
   the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk, as on the islands.
-  The figures run for the tools' moves (felling, quarrying, reaping, angling) had two renders still running at the
-  session's end: its manifest is still to be taken into `content/forge/renders.json`. #368 also edits `Own Work`'s
-  exceptions, so whichever merges second meets a conflict there.
+  The tools' moves (felling, quarrying, reaping, angling) are drawn and published for both bodies and every layer, and
+  named in `content/forge/renders.json`, but five male wardrobe strips a runner drew solid black (`shirt_long_v`,
+  `peasant_blouse`, `casual_dress_plated` and `evening_gown_plated` felling, `khajiit_suit` quarrying) are being drawn
+  again by the figures request: that run's manifest is still to be taken in. #368 also edits `Own Work`'s exceptions,
+  so whichever merges second meets a conflict there.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
