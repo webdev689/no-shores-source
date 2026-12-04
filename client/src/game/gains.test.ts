@@ -421,7 +421,10 @@ test('a word with an empty board, then the board, takes no bounty; an Atheric bo
   const found = gainsOf(state({ athericBounties: [] }), state({ athericBounties: [lantern] }));
   assert.deepEqual(
     found.map((each) => [each.key, each.name, each.rarity, each.bare]),
-    [['atheric-lanternfall', 'Lanternfall', 4, true]],
+    [
+      ['atheric-lanternfall', 'Lanternfall', 4, true],
+      ['atheric-find-lanternfall', 'Cold Lantern', 4, true],
+    ],
   );
   assert.ok(found[0]?.icon?.includes('<svg'), "the passages' lamp");
   const counted = gainsOf(

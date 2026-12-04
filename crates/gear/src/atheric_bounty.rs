@@ -16,9 +16,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 /// Where a find drops, and its chance there: from the cache of a lamp's zone of the quest's island, by the lamp's
-/// number, or of any deal's zone past a depth; as the company fills the Spire in the Waking; or in the flotsam of a
-/// ship the player sank of that rank or above (the foes' ranks, Minor 1 to Boss 5). A weekly drop rolls on the
-/// character's first chance of the week alone.
+/// number, or of any deal's zone past a depth; as the company fills the Spire in the Waking; in the flotsam of a
+/// ship the player sank of that rank or above (the foes' ranks, Minor 1 to Boss 5); from a questline's cache in a hub
+/// town's forest, by the hub town's node id; or from a forest's dungeon's cache past a depth. A weekly drop rolls on
+/// the character's first chance of the week alone.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 pub struct Drop {
     #[serde(default)]
@@ -31,7 +32,18 @@ pub struct Drop {
     pub sank: Option<u8>,
     #[serde(default)]
     pub weekly: bool,
+    #[serde(default)]
+    pub questline: Option<String>,
+    #[serde(default)]
+    pub forest_cache: Option<ForestCache>,
     pub chance: f64,
+}
+
+/// A cache of a block's dungeon in a hub town's forest, by the hub town's node id, at a block deeper than `past`.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+pub struct ForestCache {
+    pub forest: String,
+    pub past: u32,
 }
 
 /// What a step counts: a lamp lit on the quest's island (that lamp alone, if it names one); a Kindle finished there;
@@ -40,7 +52,7 @@ pub struct Drop {
 /// pieces are held); the Waking won; a place of a node reached under a thunderstorm; wreckage scavenged on different
 /// sea islands; a counter landed after a perfect dodge; a boarding won with the colours cut and no fall; the step's
 /// pieces gathered; a blow blocked, or a riposte landed, with a weapon of that kind; a Tenet cast in the Abyss
-/// Playlist.
+/// Playlist; in a hub town's forest (`forest`), a foe downed, one of its dead searched, waves beaten, a storm.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum StepKind {
@@ -58,11 +70,13 @@ pub enum StepKind {
     Block,
     Riposte,
     Tenet,
+    Search,
+    Waves,
 }
 
 /// Where a piece drops: from the Boss of that roster type at the Elite tier; in the flotsam of a ship the player
 /// sank of that rank or above, or of any ship sunk in the Lattice's waters; from Marrow, the Tithe raid's heroic boss;
-/// from a reliquary opened in an island's passages past a depth.
+/// from a reliquary opened in an island's passages past a depth; from a forest's dungeon's cache past a depth.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Source {
@@ -71,6 +85,7 @@ pub enum Source {
     LatticeSank,
     Marrow,
     Reliquary { island: String, past: u8 },
+    ForestCache(ForestCache),
 }
 
 /// A piece of a step of pieces: its name, its words and where it drops.
@@ -106,6 +121,12 @@ pub struct Step {
     pub climate: Option<String>,
     #[serde(default)]
     pub pieces: Vec<Piece>,
+    /// The hub town, by its node id, whose forest a fell, a search, waves or a storm counts in; and the depth waves
+    /// count deeper than.
+    #[serde(default)]
+    pub forest: Option<String>,
+    #[serde(default)]
+    pub past: Option<u32>,
     pub words: String,
 }
 
@@ -223,7 +244,18 @@ impl Drop {
         match at {
             At::Waking => self.waking,
             At::Sank { rank, .. } => self.sank.is_some_and(|least| rank >= least),
+            At::ForestCache { forest, questline: true, .. } => self.questline.as_deref() == Some(forest),
+            At::ForestCache { .. } => self.forest_cache.as_ref().is_some_and(|cache| cache.fits(at)),
             At::Boss { .. } | At::Marrow | At::Reliquary { .. } => false,
+        }
+    }
+}
+
+impl ForestCache {
+    fn fits(&self, at: At<'_>) -> bool {
+        match at {
+            At::ForestCache { forest, depth, questline: false } => forest == self.forest && depth > self.past,
+            _ => false,
         }
     }
 }
@@ -236,6 +268,7 @@ impl Source {
             (Self::LatticeSank, At::Sank { lattice, .. }) => lattice,
             (Self::Marrow, At::Marrow) => true,
             (Self::Reliquary { island, past }, At::Reliquary { island: on, depth }) => island == on && depth > *past,
+            (Self::ForestCache(cache), at) => cache.fits(at),
             _ => false,
         }
     }
@@ -250,7 +283,7 @@ impl Step {
             }
             (StepKind::Kindle, Toward::Kindled { island: on }) => on == island,
             (StepKind::Fell, Toward::Felled { island: on, weapon }) => {
-                self.node.is_none() && on == island && weapon_fits(weapon)
+                self.node.is_none() && self.forest.is_none() && on == island && weapon_fits(weapon)
             }
             (StepKind::Fell, Toward::Downed { node, weapon, aimed }) => {
                 self.node.as_deref() == Some(node) && weapon_fits(weapon) && (aimed || !self.aimed)
@@ -263,6 +296,15 @@ impl Step {
                 weapon_fits(weapon)
             }
             (StepKind::Tenet, Toward::Tenet { abyss_playlist }) => abyss_playlist,
+            (StepKind::Fell, Toward::ForestDowned { forest, weapon, aimed }) => {
+                self.forest.as_deref() == Some(forest) && weapon_fits(weapon) && (aimed || !self.aimed)
+            }
+            (StepKind::Search, Toward::Searched { forest }) | (StepKind::Storm, Toward::ForestStorm { forest }) => {
+                self.forest.as_deref() == Some(forest)
+            }
+            (StepKind::Waves, Toward::Waves { forest, depth }) => {
+                self.forest.as_deref() == Some(forest) && self.past.is_none_or(|past| depth > past)
+            }
             (StepKind::Waking, Toward::Waking)
             | (StepKind::Counter, Toward::Counter)
             | (StepKind::Board, Toward::Boarded)

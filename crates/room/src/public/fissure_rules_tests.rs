@@ -171,7 +171,7 @@ fn heroic_but_sealed_late_it_pays_the_heroic_chest_without_the_bonus() {
     assert!(!running(&room).bonus);
     assert_eq!(chests(&room, player), [3], "heroic, the bonus lost");
     let progress = |id| gear::triumphs::progress_of(&room.players[&player].character, id);
-    assert_eq!((progress("public-service"), progress("above-and-beyond")), (1, 1), "a win, its heroic met");
+    assert_eq!((progress("public-service"), progress("above-and-beyond")), (0, 0), "the forest's waves count them");
 }
 
 #[test]

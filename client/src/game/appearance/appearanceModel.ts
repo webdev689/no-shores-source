@@ -81,6 +81,9 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
   if (source.kind === 'dungeon') return "Found now and then as a dungeon's run is finished.";
   if (source.kind === 'event') return `Found very rarely as a public event is won in ${zoneName(source.zone)}.`;
   if (source.kind === 'felled') return `Found very rarely on a foe felled in ${zoneName(source.zone)}.`;
+  if (source.kind === 'waves')
+    return `Found very rarely as the airship's waves are beaten in ${forestName(source.forest)}.`;
+  if (source.kind === 'forest_felled') return `Found very rarely on a foe felled in ${forestName(source.forest)}.`;
   return 'Yours from the start.';
 }
 
@@ -91,6 +94,9 @@ const capitalised = (word: string): string => word.charAt(0).toUpperCase() + wor
 
 /** A zone named from its node's id: saltgrass-downs, the Saltgrass Downs. */
 const zoneName = (zone = ''): string => `the ${zone.split('-').map(capitalised).join(' ')}`;
+
+/** A hub town's forest named from the hub town's node id: underbough, Underbough's forest. */
+const forestName = (forest = ''): string => `${forest.split('-').map(capitalised).join(' ')}'s forest`;
 
 /** The screen's rows for the gear the room last sent: every emblem and every dye, those kept to be worn and the rest
  *  dim. A start piece is always kept; with no word of what is worn, the start piece is. */

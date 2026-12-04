@@ -52,18 +52,52 @@ pub enum Toward<'a> {
     Tenet {
         abyss_playlist: bool,
     },
+    /// In a hub town's forest, by the hub town's node id: one of its dead searched; a barren block's waves beaten, at
+    /// its depth; a foe brought down in a block or its dungeon (the killing blow's weapon kind, and whether it was an
+    /// aimed shot); a player standing in it while a thunderstorm stands over it.
+    Searched {
+        forest: &'a str,
+    },
+    Waves {
+        forest: &'a str,
+        depth: u32,
+    },
+    ForestDowned {
+        forest: &'a str,
+        weapon: Option<Kind>,
+        aimed: bool,
+    },
+    ForestStorm {
+        forest: &'a str,
+    },
 }
 
 /// Where something a quest wants dropped: the Spire filled in the Waking; a ship the player sank (its rank, and
 /// whether in the Lattice's waters); an Elite Dungeon's Boss downed (its roster type, and whether at Elite); Marrow
-/// downed; a reliquary opened in an island's passages at a depth.
+/// downed; a reliquary opened in an island's passages at a depth; a cache opened in a hub town's forest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum At<'a> {
     Waking,
-    Sank { rank: u8, lattice: bool },
-    Boss { foe: u8, elite: bool },
+    Sank {
+        rank: u8,
+        lattice: bool,
+    },
+    Boss {
+        foe: u8,
+        elite: bool,
+    },
     Marrow,
-    Reliquary { island: &'a str, depth: u8 },
+    Reliquary {
+        island: &'a str,
+        depth: u8,
+    },
+    /// A cache opened in a hub town's forest, by the hub town's node id, at a block's depth: a questline's, or a
+    /// block's dungeon's.
+    ForestCache {
+        forest: &'a str,
+        depth: u32,
+        questline: bool,
+    },
 }
 
 /// A find or a piece a drop gave a character, to be taken (`Character::take_found`): the quest's id, and the piece's.

@@ -401,6 +401,7 @@ impl Room {
             for player in players {
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
+                self.forest_cache_drop(player, false);
                 if first_win && self.run.as_ref().is_some_and(|run| run.region) {
                     self.tell_quest(player, &gear::quests::Event::Finished);
                 }
@@ -442,6 +443,8 @@ impl Room {
         let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];
         fields.extend(self.island.map(|island| ("island", island)));
         fields.extend(place.as_deref().map(|place| ("place", place)));
+        let forest = self.forest_hub().map(str::to_owned);
+        fields.extend(forest.as_deref().map(|forest| ("forest", forest)));
         let unique = match (self.difficulty, kind) {
             (gear::Difficulty::Abyss, _) => Some((gear::furniture::UniqueSource::Abyss, gear::furniture::ABYSS_UNIQUE)),
             (_, "elite" | "playlist") => Some((gear::furniture::UniqueSource::Elite, gear::furniture::ELITE_UNIQUE)),

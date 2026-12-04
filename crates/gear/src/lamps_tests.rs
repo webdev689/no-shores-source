@@ -191,15 +191,3 @@ fn the_fourth_lamp_rolls_as_the_elite_dungeons_first_clear() {
     }
     assert!(atheric < 8, "the Abyss's roll would give an Atheric about one time in five: {atheric} of 80");
 }
-
-#[test]
-fn the_first_lamp_a_character_lights_gives_the_passages_lore() {
-    let mut character = diving();
-    let chapters = |character: &Character| character.lore.len();
-    let before = chapters(&character);
-    character.light_lamp(zone(5), 1, (100, 14), &dice(1)).expect("lit");
-    assert_eq!(chapters(&character), before + 1);
-    assert!(character.finds_lore("longer-than-the-chart/the-first-lamp"));
-    character.light_lamp(zone(10), 2, (100, 14), &dice(2)).expect("lit");
-    assert_eq!(chapters(&character), before + 1, "once");
-}

@@ -160,6 +160,7 @@ impl Character {
             return None;
         }
         kept.searched.push([depth, dead]);
+        self.searched_in_forest(hub);
         self.pay_body(table, (level, source), dice)
     }
 
@@ -174,6 +175,7 @@ impl Character {
     ) -> Option<DeadFound> {
         let line = self.questline(hub, week).filter(|line| line.step == Step::Marked && line.at() == depth)?;
         self.forest_week_mut(hub, week).questline = Some(Questline { step: Step::Cache, ..line });
+        self.searched_in_forest(hub);
         self.pay_body(table, (level, source), dice)
     }
 

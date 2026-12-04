@@ -322,6 +322,7 @@ impl Room {
     /// within `STAND_AGAIN`; and a group no player here pursues, fighting no one, is sent away.
     pub(crate) fn keep_quests(&mut self) {
         self.keep_storm_steps();
+        self.keep_forest_storms();
         self.keep_widows_walk();
         let Some(node) = self.quests.node.as_deref() else { return };
         let (mut reached, mut near, mut pursued) = (Vec::new(), Vec::new(), Vec::new());

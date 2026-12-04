@@ -92,6 +92,14 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
     howHad({ kind: 'felled', zone: 'saltgrass-downs' }, 'dye'),
     'Found very rarely on a foe felled in the Saltgrass Downs.',
   );
+  assert.equal(
+    howHad({ kind: 'waves', forest: 'underbough' }, 'dye'),
+    "Found very rarely as the airship's waves are beaten in Underbough's forest.",
+  );
+  assert.equal(
+    howHad({ kind: 'forest_felled', forest: 'underbough' }, 'dye'),
+    "Found very rarely on a foe felled in Underbough's forest.",
+  );
   assert.equal(howHad({ kind: 'faction', faction: 2, rank: 2 }, 'dye'), "Reach the Lamplighters' second rank.");
   assert.equal(howHad({ kind: 'faction', faction: 3, rank: 2 }, 'dye'), "Reach the Veiled's second rank.");
   assert.equal(howHad({ kind: 'start' }, 'coat'), 'Yours from the start.');

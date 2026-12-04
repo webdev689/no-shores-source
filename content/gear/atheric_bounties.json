@@ -2,19 +2,18 @@
   {
     "id": "lanternfall",
     "item": "lanternfall",
-    "island": "continent-1",
     "find": "Cold Lantern",
     "words": "Cold, and heavier than it looks. Something in it still wants to burn.",
     "level": 27,
     "drops": [
-      {"lamp": 4, "chance": 0.12},
-      {"past": 14, "chance": 0.03}
+      {"questline": "underbough", "chance": 0.12},
+      {"forest_cache": {"forest": "underbough", "past": 14}, "chance": 0.03}
     ],
     "steps": [
-      {"kind": "lamp", "count": 1, "words": "Bring the cold lantern to a lamp"},
-      {"kind": "kindle", "count": 5, "words": "Finish 5 Kindles in Saltmere's passages"},
-      {"kind": "fell", "count": 100, "weapon": "thunderlock", "words": "Defeat 100 foes there with a thunderlock"},
-      {"kind": "lamp", "count": 1, "lamp": 4, "words": "Kindle lamp 4 there while the Tithe come"}
+      {"kind": "search", "count": 1, "forest": "underbough", "words": "Search one of the dead in Underbough's forest, the lantern carried"},
+      {"kind": "waves", "count": 5, "forest": "underbough", "words": "Beat the airship's waves there 5 times"},
+      {"kind": "fell", "count": 100, "forest": "underbough", "weapon": "thunderlock", "words": "Defeat 100 foes there with a thunderlock"},
+      {"kind": "waves", "count": 1, "forest": "underbough", "past": 10, "words": "Beat its waves there deeper than depth 10 while the Tithe come"}
     ]
   },
   {
@@ -26,9 +25,9 @@
     "drops": [{"waking": true, "weekly": true, "chance": 0.1}],
     "steps": [
       {"kind": "talk", "count": 1, "to": "stormcallers", "words": "Bring the stave to Arlo Kestrel in the Stormcallers' chapel"},
-      {"kind": "fell", "count": 150, "node": "saltgrass-downs", "weapon": "bow", "aimed": true, "words": "Down 150 foes in the Saltgrass Downs with aimed shots from a bow"},
+      {"kind": "fell", "count": 150, "forest": "underbough", "weapon": "bow", "aimed": true, "words": "Down 150 foes in Underbough's forest with aimed shots from a bow"},
       {"kind": "waking", "count": 1, "words": "Win the Waking at the Sunken Gate again, the stave carried"},
-      {"kind": "storm", "count": 1, "node": "saltgrass-downs", "place": "The High Downs", "climate": "temperate-coast", "words": "String it on the High Downs while a thunderstorm stands over them"}
+      {"kind": "storm", "count": 1, "forest": "underbough", "climate": "temperate-coast", "words": "String it in Underbough's forest while a thunderstorm stands over it"}
     ]
   },
   {
@@ -79,7 +78,7 @@
         "count": 3,
         "words": "Gather the lens, the chain and the log",
         "pieces": [
-          {"id": "keepers_lens", "name": "The Keeper's Lens", "words": "Cracked glass from the lightship's lamp. It still finds the light.", "from": {"reliquary": {"island": "continent-1", "past": 10}}},
+          {"id": "keepers_lens", "name": "The Keeper's Lens", "words": "Cracked glass from the lightship's lamp. It still finds the light.", "from": {"forest_cache": {"forest": "underbough", "past": 10}}},
           {"id": "lightships_chain", "name": "The Lightship's Chain", "words": "Three links of the anchor chain. The Lattice never let them rust.", "from": "lattice_sank"},
           {"id": "drowned_log", "name": "The Drowned Log", "words": "The keeper's last nights, in ink the sea could not lift.", "from": {"elite_boss": 22}}
         ]

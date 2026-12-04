@@ -439,7 +439,10 @@ test('the Atherics stand in four sections, every one of the catalogue, each card
   assert.match(words('deepwatch'), /from the Mage from level 24\./);
   assert.match(words('saltfang'), /Its own Atheric quest\./, 'a hidden mission tells its own');
   assert.doesNotMatch(words('gullwing'), /Shape/, "a quest's Atheric Shape never sells");
-  assert.match(words('lanternfall'), /Cold Lantern in Saltmere/);
+  assert.match(
+    words('lanternfall'),
+    /Its own Atheric quest: the Cold Lantern, found in a questline's cache in Underbough's forest, from level 27\./,
+  );
   for (const named of items.items.filter((each) => (each as { given?: string }).given === 'steward'))
     assert.match(words(named.id), /The Steward, in the Hard Drowned Vale, now and then\./);
   open('weapons');

@@ -300,6 +300,8 @@ impl Room {
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
         fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
         let zone = self.felled_zone().map(str::to_owned);
+        let forest = self.forest_hub().map(str::to_owned);
+        fields.extend(forest.as_deref().map(|forest| ("forest", forest)));
         for (player, (tick, hand)) in struck_by {
             if self.clock.saturating_sub(tick) > SHARE_TICKS {
                 continue;
@@ -315,6 +317,9 @@ impl Room {
             }
             if let Some(zone) = &zone {
                 character.felled_in(zone, rank, &dice);
+            }
+            if let Some(forest) = &forest {
+                character.felled_in_forest(forest, rank, &dice);
             }
             if world_foe {
                 let (lesser, great) = gear::furniture::WORLD_UNIQUE;

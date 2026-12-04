@@ -36,7 +36,12 @@ interface Quest {
   readonly words?: string;
   readonly keeper?: string;
   readonly offer?: string;
-  readonly drops?: readonly { readonly waking?: boolean; readonly sank?: number }[];
+  readonly drops?: readonly {
+    readonly waking?: boolean;
+    readonly sank?: number;
+    readonly questline?: string;
+    readonly forest_cache?: { readonly forest: string; readonly past: number };
+  }[];
   readonly hidden?: boolean;
   readonly steps?: readonly QuestStep[];
 }
@@ -134,9 +139,14 @@ export function questStart(item: string): string | null {
   const keeper = quest.keeper ? keeperOf(quest.keeper) : null;
   if (keeper) return `Its own Atheric quest, from ${keeper.title.replace(/^The /, 'the ')} from level ${quest.level}.`;
   const [drop] = quest.drops ?? [];
+  const forest = (hub: string): string => `${hub.charAt(0).toUpperCase()}${hub.slice(1)}'s forest`;
   const where = drop?.waking
     ? 'as the Spire fills in the Waking, once a week'
-    : `in the flotsam of a ship you sank, ${RANKS[(drop?.sank ?? 1) - 1] ?? 'Minor'} or stronger`;
+    : drop?.questline
+      ? `in a questline's cache in ${forest(drop.questline)}`
+      : drop?.forest_cache
+        ? `in a dungeon's cache in ${forest(drop.forest_cache.forest)} deeper than depth ${drop.forest_cache.past}`
+        : `in the flotsam of a ship you sank, ${RANKS[(drop?.sank ?? 1) - 1] ?? 'Minor'} or stronger`;
   return `Its own Atheric quest: the ${quest.find ?? 'find'}, found ${where}, from level ${quest.level}.`;
 }
 
@@ -163,7 +173,7 @@ export function athericTalkAt(held: readonly AthericBountyState[] | undefined, k
 }
 
 /** A found quest's find, or a piece newly held, between two words of the rules: its name and its words, for the
- *  moment it is told. Lanternfall's lantern is told in its passages, so it is none of these. */
+ *  moment it is told. A find told in its passages (a quest of an island's) is none of these. */
 export function athericFinds(
   before: readonly AthericBountyState[] | undefined,
   after: readonly AthericBountyState[] | undefined,
