@@ -25,7 +25,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
-- #377 The nightly passes again: every patrol area keeps all its things to smash
+- #373 Hand-off: #370 merged and deployed
+- #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
 
 ## Built
 
@@ -310,11 +311,18 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The assets check and its rule**: [[Generated Files Stay Out of Git]] lets only the [[Sprite Forge]] hold a file over
   1 MB, but the check also passes `tools/claude-toolkit/` (`checks/mod.rs`): the rule's words or the check, the owner's
   to say.
-- **A format check before a push**: the push guard runs no `cargo fmt --all --check`, so #295's CI failed on
-  formatting a push let through; adding it is a new check, the owner's to agree.
 - **Node meshes baked ahead**: a node's room opens in 0.7 to 0.9 s natively on the roads' nodes, about 95% of it
   navmesh bakes. Baking a node's meshes with `npm run bake` would open a room at once but ship larger node files: the
   owner's call, not asked yet.
+- **Two tests kept on lucky seeds** (#387): over seeds 1 to 10, the crowds' turning rate is 0.4 a second against its
+  bound of 0.2 (`crates/foes/tests/crowds.rs`), and townLife's walkers come 0.41 m and 0.59 m apart on seeds 2 and 7
+  ("never walk in each other, whatever the seed"). Each stays on its passing seeds with a `shortcut:`; mending the
+  walkers is the owner's call.
+- **The forge mirror's `redraw.yml`** (observations 0427, 0449): it needs `webdev689/no-shores-forge` attached to a
+  session, which this account's session could not do; the owner attaches it.
+- **Merged branches**: a session's branch delete is refused (the REST delete by the proxy, `git push origin --delete` by
+  the auto mode classifier), so the merged `claude/*` branches and `claude/owner-questions-179639209213810` stay until
+  the owner deletes them or allows the delete.
 
 ## Next
 
@@ -384,9 +392,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   `prologue/wreckFight.ts`, `ships/fightFeel.ts`, `ships/effects.ts`, `city/cityView.ts`, `prologue/creation.ts` and
   `combat/fighting.ts`. Split one before growing it.
 - **The forge's records** (#328): the fitted lists file only the cloaks and the Lattice's suit under the roll, though
-  every set's roll is published. The forge's `layin.py` lays only the Lattice, so a mirror redraw of other layers is
-  laid in by hand. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner than the calves
-  (#325).
+  every set's roll is published. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner
+  than the calves (#325).
 - **Props and breakables (#301)**, to judge as a player sees them: the break's dust reads as a large opaque cloud from
   close by; the outpost hall's shields are flat discs; a Breach gate's side walls are near black; a candle's wax sinks
   into its table. Frame cost on a real GPU: the props' surfaces; falling pieces rebuild the smashed mesh each frame. The
@@ -565,9 +572,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   captains wandering between waypoints.
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
-- **The cloud environment.** A session runs on the Default environment: its network is unrestricted, so R2's public
-  bucket answers, and it has no setup script, so run `npm ci` once. The `no-shores-source` environment that the kit's
-  R2 advice and the Toolkit note name is not listed for this account (observation 349). Run the check as
+- **The cloud environment.** The Default environment's network is limited (package registries and MCP hosts only):
+  R2's public bucket does not answer there (tested live, 2026-12-04). The `no-shores-source` environment, saved for this
+  repository, allows the bucket and some of GitHub's artifact hosts and has a setup script; a session moves onto it with
+  `switch_environment`. The Default has no setup script: run `npm ci` once there. Run the check as
   `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. The Context7 and SkillsMP
   keys are on no environment.
 - **Workflows**: `tools/install-flatc.sh` joins `CODE` in `.github/workflows/rooms.yml` (a deploy change, the owner's
@@ -756,3 +764,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
     on one and NE on the other.
   - Repo checks: the html script check reads `.append(`'s receiver by its last name only, and a bare package import
     that resolves to CSS (`@fontsource-variable/pixelify-sans`) passes as a script.
+- **Gear's dice share rolls** (traced, unchecked whether it matters): `roll(purpose, nth)` is
+  `roll_numbered(purpose + nth)` (`crates/gear/src/dice.rs:94-95`), so Name's second roll (6 + 1) is Essence's first
+  (7), and Emblem's (10 + n) run over AmmoBox's 11 and Cosmetic's 12, against the file's "no two questions share a
+  roll". Whether one room's loot asks both of the same dice is unchecked.
+- **One room-side helper for where the sky is drawn** (observation 497, point 2): structural room code, a pull request
+  of its own; the forest pond rule it names is not on `main`.
+- **The worker audit's NEVER FAILS** keeps the code of a file named `*_tests.rs` (xtask's `client_tests.rs` check), so
+  its new tests read as never failing (observation 0577).
