@@ -540,7 +540,7 @@ fn the_cabinetmaker_keeps_a_counter_beside_the_tailors_the_catalogues_pieces_sto
 }
 
 #[test]
-fn the_angler_keeps_a_counter_on_the_seaward_walk_over_the_harbour() {
+fn the_angler_keeps_one_counter_served_before_it_and_clear_of_every_other() {
     let (_, plan) = planned();
     let anglers: Vec<_> = plan.social.stations.iter().filter(|station| station.kind == StationKind::Angler).collect();
     assert_eq!(anglers.len(), 1, "one Angler, in Overlook's hub");
