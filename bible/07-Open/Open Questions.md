@@ -20,6 +20,9 @@ owner has said "later" or "not now", the owner's words follow the question.
     and the pathway is now an open gate with nothing to press. Where does a player make that choice?
   - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map no
     longer shows where they are (traced through the code, not pictured). Should the map show the ride as well?
+- **The houses' quests** ([[The Houses' Quests as Claude Shapes Them]]):
+  - The fifth step asks a player to fell foes with their house's spells. By then a Lamplighter has only Sunwell and
+    Mend, and neither harms a foe; Dawnflare comes with the second mission. What should a Lamplighter do at that step?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of
@@ -160,8 +163,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Should the Spire keep each third?
   - Should a pad have a way to call the Steward's order without voice?
   - Should a new sound warn of danger?
-  - Should the Sunken Gate's area sink into the Saltgrass Downs? (Since asked, the gate stands in Underbough, in a
-    hollow cut into a cliff off Gate Lane, [[Underbough as Claude Builds It]].)
 - **The dungeons** ([[Dungeons as Claude Builds Them]]). The owner: "Later".
   - Are the dungeons' rooms and their encounters as wanted?
   - Should the timers keep the rows DFO's timers window laid?

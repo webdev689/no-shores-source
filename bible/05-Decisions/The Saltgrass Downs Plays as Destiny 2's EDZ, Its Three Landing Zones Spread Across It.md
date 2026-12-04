@@ -2,6 +2,7 @@
 type: decision
 date: 2026-11-28
 status: replaced
+replaced_by: "[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]"
 ---
 # The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It
 

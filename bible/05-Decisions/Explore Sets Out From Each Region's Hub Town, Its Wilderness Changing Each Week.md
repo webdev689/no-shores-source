@@ -155,4 +155,5 @@ It replaces [[The First Region Becomes Three Themed Zones, Linked by Linear Ways
 never built; [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]; and, in part,
 [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (Saltmere's one patrol zone, its design
 pass and the Breach's gate) and [[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]] (where its
-beginning stands). Its questions are in [[Open Questions]].
+beginning stands), and with them, in part, [[The Saltgrass Fold-In as Claude Builds It]] and
+[[The Drowned Vale as Claude Builds It]] (where the Sunken Gate stands). Its questions are in [[Open Questions]].

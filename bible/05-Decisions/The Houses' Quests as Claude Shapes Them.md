@@ -45,8 +45,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   body to search, one of the three ways the owner gave the dead ("Explore's Blocks Hold Patrolled Ruins, Airship Waves,
   Dungeons and Questlines, and Material Nodes Return").
   The quest's ruin is one of the block's own, the house's find on its dead.
-- **A dungeon finished** is one begun from the region panel, as the owner's choice said, run to its end with the player
-  in it, as its cache opens. No other dungeon, mission, passage or Breach counts.
+- **A dungeon finished** is one begun from the region panel, where the owner starts dungeons ("Dungeons: Started from an
+  islands region panel"), run to its end with the player in it, as its cache opens. That no other dungeon, mission,
+  passage or Breach counts is Claude's reading.
 - **The three mission places** are laid out once each and dressed for the house walking them: the foes in their
   fights, the places' names, the boss, the notice the boss's fall gives, the house's colours on the dressing, and the
   lines. The colours are not built yet: a house's run stands its own foes and names, on the place's own dressing. Each
@@ -97,9 +98,9 @@ ends with the Reeve's master fallen and the lens in the player's hands, to light
 
 The Tithe wrote the player's name in its book before they washed ashore, and Sable wants the page. The player finds the
 collectors' tallies in the forest, each with their name and a sum, and once they have finished a dungeon
-the dark takes them in: **Duskraven**. The first mission goes into the collectors' counting room under the forest, after
-the reckoner who keeps the book (**Dusk Daggers**). Out in the forest, the second meets Wren, a Veiled runner, who reads
-the twist in the reckoner's ledger: half the debt is paid already, by someone in Overlook; the vault's key is taken
-from the assessor carrying it (**Vanish**). The last mission
+the dark takes them in: **Shadow Lashes**. The first mission goes into the collectors' counting room under the forest,
+after the reckoner who keeps the book (**Dusk Daggers**). Out in the forest, the second meets Wren, a Veiled runner, who
+reads the twist in the reckoner's ledger: half the debt is paid already, by someone in Overlook; the vault's key is
+taken from the assessor carrying it (**Vanish**). The last mission
 goes down to the reckoner's vault, and the quest ends as its keeper falls and the book is the player's, for Sable. Who
 paid half stays a mystery.

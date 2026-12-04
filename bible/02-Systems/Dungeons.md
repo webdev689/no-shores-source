@@ -446,7 +446,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   missions of one number are laid alike (seed, styles, storeys: the file is refused otherwise), each dressed in its own
   fights, places, boss and notice. Its run keeps out a character pledged to another house (`Shut::House`, "Only the
   Lamplighters go in."); a test room lets its tester in. Its mouth at the pathway is not laid yet: until it is, its run
-  is opened by name in a test room (`&run=node-underbough--stormcallers-1--test-<instance>` under `npm run dev`).
+  is opened by name in a test room, which only a room server makes (`server/worker.ts`): locally `npm run server`
+  beside `npm run dev`, the page at `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`.
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands
   a wall a worm bored hollow on a wall face its layout already has: `Dungeon::hollow_wall` draws it on the lane
