@@ -2592,6 +2592,26 @@
       "page": "https://freesound.org/people/fthgurdy/sounds/626465/",
       "changes": "Unchanged."
     },
+    "skill.fish.cast": {
+      "key": "sounds/7030e6c8ade3348c288f07fdddf158e34e826908c963da560f3b14f7c140117c.mp3",
+      "freesound": 855729,
+      "name": "Whoosh - Thin wand Bamboo stick - OS ST",
+      "author": "Sadiquecat",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/855729/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.landed": {
+      "key": "sounds/a3d03aca8e7c9647545cde1344d46c8f5e4cdb60b57035ffeba97ff7b085220f.mp3",
+      "freesound": 649003,
+      "name": "FishFlappingTail.wav",
+      "author": "ramattahatta",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/ramattahatta/sounds/649003/",
+      "changes": "Unchanged."
+    },
     "skill.fish.nibble": {
       "key": "sounds/6d3a77eaa7e29d20934945a0c506d84380adc6de4b6504c5759d0fa4c2e8e6da.mp3",
       "freesound": 607803,

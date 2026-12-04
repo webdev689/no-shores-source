@@ -27,6 +27,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Life skills and Explore's forest in full: Forestry, Quarrying, Gathering and Fishing, and blocks without end
 - #373 Hand-off: #370 merged and deployed
+- Draft #380 Life skills' sounds: heavy at the tree, crisp at the rock, soft in the plants, quiet at the water (on
+  #369's branch)
 
 ## Built
 
@@ -72,6 +74,8 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The life skills' sounds (#380)**: tested offline only; no pick yet heard in play, their levels against the
+  fight's and the ambience's, nor the reel's three seconds over a short haul.
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
   loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
@@ -256,6 +260,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   ([[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]]); say whether a clean act should
   be judged blow by blow in the room, which today takes the page's word for it (the pull request says what that would
   take); then say yes or no to the merge. It is based on #365's branch and merges after it.
+- **The life skills' sounds (#380)**: every moment of the four skills plays the owner's Freesound pick
+  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); hear
+  them on the Test Ground's course, then say yes or no to the merge. It is based on #369's branch and merges after it.
+  Other players' acts at a node are not heard, only their lines: whether they should be is the owner's call.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
