@@ -414,10 +414,10 @@ never while a press is held. Each press is an ask the room answers.
     of it, else left, else under or over it, never on it): its name on its rarity's band and its kind, its words,
     "Found." (with how many are held) or "Not found yet.", and where it comes from where anything gives it.
     - **Emblems**: by source (the start and the Founder, levels, the ship's levels, the islands, the Breach, the
-      playlists, the houses, the Tailor), each its sign; its card the Appearance screen's (its banner, name, rarity and
-      words), with where it comes from only where that says more than its words (an island's, the Breach's and the
-      playlists'); a kept one is worn with a click (`wearEmblem`) where the room can be asked, its card then saying
-      Click to wear, the one worn set in brass with a brass corner.
+      playlists, the houses, the Tailor, the Angler), each its sign; its card the Appearance screen's (its banner, name,
+      rarity and words), with where it comes from only where that says more than its words (an island's, the Breach's
+      and the playlists'); a kept one is worn with a click (`wearEmblem`) where the room can be asked, its card then
+      saying Click to wear, the one worn set in brass with a brass corner.
     - **Atherics** (`athericsTab.ts`): Melee, Ranged, Armour and Ship, each every Atheric of the catalogue of that kind,
       found once held (`named:<id>`, or one held now); each Atheric stands here alone, in no other tab. Its card says
       where it comes from in short words, from the catalogue: its home ("Drops in the Elite Dungeons.", "Drops in the

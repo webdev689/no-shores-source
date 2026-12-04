@@ -119,7 +119,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   not in a defence tried again) 1 in 500, or a Miniboss's or a Boss's 1 in 50, to each player who shares its kill, as
   the islands' emblems drop; and a hidden vault's chest always ([[Dungeons]]). The room sends the gear again at once,
   so the placer and the Compendium hold it, and the page toasts "Found: Drowned Bell" as it toasts a chapter of the
-  lore (`decor/uniquesFound.ts`, heard with the lore). No source gives an ordinary piece: they are bought.
+  lore (`decor/uniquesFound.ts`, heard with the lore). The Angler trades her six for fish, each held once
+  ([[Fishing]]). No source gives an ordinary piece: they are bought.
 - **Homes** ([[Cities]], "Homes";
   [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Each of
   Overlook's eighteen plank doors under its ranges' arcades, and the door of each of Underbough's 31 houses for sale
