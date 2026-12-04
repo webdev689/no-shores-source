@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ test('another player’s figure number is never given twice in the page’s life
 
 test('the fight’s rules are made once for a room module, however many places ask', async () => {
   const bytes = await readFile(
-    new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
+    builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
   );
   const module = Promise.resolve(new WebAssembly.Module(bytes));
   const context = { roomModule: module } as unknown as FootContext;

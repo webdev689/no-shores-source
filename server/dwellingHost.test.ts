@@ -1,6 +1,7 @@
 // A home's and a cabin's host through a real room, a real keeper and real accounts: a home bought once, a batch
 // settled on its owner and kept whole with their character or refused whole, Aurem never past the most held, never
 // minted by a second tab or a lost answer, and its door open only to whom it lets in.
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -19,9 +20,7 @@ import { inputBytes, readFromRoom } from '../client/src/network/messages.ts';
 import { intentOf } from './intentForTests.ts';
 
 const compiled = new WebAssembly.Module(
-  await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+  await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
 );
 
 /** Accounts for Ada, Ben and Cy, Ada and Ben in one company, with their sessions' tokens. */

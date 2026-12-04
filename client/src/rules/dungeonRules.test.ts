@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -16,12 +17,8 @@ const AGREED_ASKS: readonly (readonly [string, string, number])[] = [
 ];
 const AGREED_SEEDED = [4242, 'caverns', 'The Gull Cove'] as const;
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** FNV-1a over bytes, as the crate takes it. */
 function fnv1a(bytes: Uint8Array): string {
@@ -70,14 +67,10 @@ const ELITE_PLACES = [
   'frozen-sepulchre',
   'brine-catacombs',
 ] as const;
-const NATIVE_ELITE = new URL('../../../target/room-wasm/elite_layouts.json', import.meta.url);
+const NATIVE_ELITE = builtFile(new URL('../../../target/room-wasm/elite_layouts.json', import.meta.url));
 
 test("every Elite Dungeon's encounters laid through WebAssembly are the ones the crate lays natively", async () => {
-  const native = JSON.parse(
-    await readFile(NATIVE_ELITE, 'utf8').catch(() => {
-      throw new Error('the native layouts are not written: run `cargo test -p room-wasm` first');
-    }),
-  ) as unknown[];
+  const native = JSON.parse(await readFile(NATIVE_ELITE, 'utf8')) as unknown[];
   const door = startRoomDoor(compiled);
   assert.equal(native.length, ELITE_PLACES.length);
   ELITE_PLACES.forEach((place, index) => {

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -82,15 +83,8 @@ test('each named piece wears its own look and make, its shield too', () => {
   }
 });
 
-const ROOM = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const room = new WebAssembly.Instance(
-  new WebAssembly.Module(
-    await readFile(ROOM).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-  {},
-).exports as unknown as {
+const ROOM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const room = new WebAssembly.Instance(new WebAssembly.Module(await readFile(ROOM)), {}).exports as unknown as {
   readonly memory: WebAssembly.Memory;
   reserve(length: number): number;
   release(address: number, length: number): void;

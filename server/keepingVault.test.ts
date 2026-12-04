@@ -1,5 +1,6 @@
 // The account's vault and Aurem through a real room: the keeper gives the room the character with the vault joined in,
 // and every save parts them again, the character to its row and the vault to the account's.
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -11,9 +12,7 @@ import { keptRoomOn } from './keptRoom.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 
 const compiled = new WebAssembly.Module(
-  await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+  await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
 );
 
 interface Body {

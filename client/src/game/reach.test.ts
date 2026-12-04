@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -18,12 +19,8 @@ import { STONE } from '../network/breachMessages.ts';
 import { DROPPED, type GearAsk, type GearDrop, type GearState } from '../network/gearMessages.ts';
 import type { QuestState } from '../network/questMessages.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** A post standing from far under to far over the ground, 0.2 m across, at (x, y). */
 const post = (x: number, y: number): Block => ({

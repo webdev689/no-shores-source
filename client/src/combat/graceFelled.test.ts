@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -15,12 +16,8 @@ import { Hud, type HudFrame } from './hud.ts';
 import { withMotionReduced } from './page.test.ts';
 import { Vitals } from './vitals.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 const TICK = 1 / 60;
 /** The stand-in face the tests lay words in (`laidOf`), which Grace Felled measures its words in too. */
 const FACE = fakeRenderer().face;

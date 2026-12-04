@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -5,16 +6,9 @@ import type { FighterView } from '../rules/fighters.ts';
 import { BREATH, type Breather, breathersOf, breathMarks, coldAir, NO_BREATH } from './dungeonBreath.ts';
 import { askLayout } from './dungeonLayout.ts';
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
-test("in the dig's cold each player's breath shows every few seconds, at a moment of their own, lit where it hangs", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("in the dig's cold each player's breath shows every few seconds, at a moment of their own, lit where it hangs", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const pit = layout.mission?.pit;
   assert.ok(pit);
@@ -52,8 +46,7 @@ test("in the dig's cold each player's breath shows every few seconds, at a momen
   );
 });
 
-test("the breath leaves a standing body's mouth; one's own never fills a first-person view", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the breath leaves a standing body's mouth; one's own never fills a first-person view", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const pit = layout.mission!.pit!;
   const dig: readonly [number, number, number] = [pit.span[0] - 1.2, (pit.span[1] + pit.span[3]) / 2, pit.floor];
@@ -74,8 +67,7 @@ test("the breath leaves a standing body's mouth; one's own never fills a first-p
   }
 });
 
-test('out of the cold, no breath is built: the frame makes nothing', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('out of the cold, no breath is built: the frame makes nothing', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const pit = layout.mission!.pit!;
   const view = (x: number, y: number, z: number) => ({ x, y, z, facing: 0, health: 1 });

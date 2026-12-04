@@ -66,7 +66,11 @@ export type StoryAsk =
   /** The boarder met one on one, `foe`, sent at the player again: once they rise, it has no one to fight. */
   | { readonly ask: 'hunt'; readonly foe: number }
   | { readonly ask: 'spawn' | 'put'; readonly x: number; readonly y: number }
-  | { readonly ask: 'block'; readonly block: CourseBlock; readonly stands: boolean };
+  | { readonly ask: 'block'; readonly block: CourseBlock; readonly stands: boolean }
+  /** A development page's picture hooks: the player's own health set to `share` of their most (`__qaHealth`), and a
+   *  captain stood `metres` off their ship at sea (`__qaFight`), -1 from a module without that door. */
+  | { readonly ask: 'health'; readonly share: number }
+  | { readonly ask: 'hostile'; readonly metres: number };
 
 /** A story's ask of `room` made, and its answer, as the rooms' worker makes it. */
 export function storyOn(room: LocalRoom, story: StoryAsk): number {
@@ -101,6 +105,12 @@ export function storyOn(room: LocalRoom, story: StoryAsk): number {
       if (story.stands) room.standBlock(story.block);
       else room.takeBlock(story.block);
       return 1;
+    case 'health':
+      return done(room.healthTo(story.share));
+    case 'hostile': {
+      const stood = room.qaHostile(story.metres);
+      return stood === null ? -1 : done(stood);
+    }
   }
 }
 

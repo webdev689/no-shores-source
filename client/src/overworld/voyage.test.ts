@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -97,6 +98,9 @@ test('a point is found along the voyage where the nearest leg passes it, looking
 
 test("the page's paces are the sea room's ladder, step for step, so no eased step is refused", () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = readFileSync(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   assert.deepEqual([...PACE_STEPS], (JSON.parse(written) as { paces: number[] }).paces);
 });

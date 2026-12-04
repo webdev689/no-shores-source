@@ -52,7 +52,7 @@ import { HULLS } from '../water/hullMask.ts';
 import { chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { drawnWhole, frameDrawn, setBehindVeil, standIns } from '../standIns.ts';
-import { aheadTaken, FRAME_MOST_S, lateSeconds } from './lateTicks.ts';
+import { aheadTaken, frameSeconds, lateSeconds } from './lateTicks.ts';
 import { LOW_HEALTH } from '../combat/lowHealth.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { startPhone } from './phoneNow.ts';
@@ -484,7 +484,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   const step = (now: number) => {
     phone.step();
     const elapsed = (now - last) / 1000;
-    const seconds = Math.min(FRAME_MOST_S, elapsed);
+    const seconds = frameSeconds(elapsed);
     late = lateSeconds(elapsed);
     last = now;
     clock += seconds + aheadTaken();

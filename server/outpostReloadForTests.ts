@@ -1,6 +1,7 @@
 // A guild's outpost's room as the worker runs it, for the reload tests: the room's WebAssembly on a small outpost
 // node, the real Keeper (for the guild) and OutpostHost, and the real accounts on a test database, each of whose
 // answers a test may hold back. A second room, any other room that keeps characters, stands for where a player sails.
+import { builtFile } from './builtForTests.ts';
 import { readFile } from 'node:fs/promises';
 import { accounts } from './accounts/accountsForTests.ts';
 import { type Characters, characters } from './accounts/characters.ts';
@@ -12,9 +13,7 @@ import { OutpostHost, outpostGround } from './outpostHost.ts';
 import { type RoomDoor, startRoomDoor } from './roomDoor.ts';
 
 const compiled = new WebAssembly.Module(
-  await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+  await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
 );
 
 /** A small node with an outpost's ground, as the bake writes one (`crates/bake` `OutpostGround`). */

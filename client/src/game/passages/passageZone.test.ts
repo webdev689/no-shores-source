@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -12,7 +13,9 @@ import { drawnHeights, floorOf, UNDER_FLOOR_M, withPieces, zoneIsle, zoneLayout 
 
 const door = startPassageDoor(
   new WebAssembly.Module(
-    readFileSync(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    readFileSync(
+      builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    ),
   ),
 );
 const WEEK = 2_900;

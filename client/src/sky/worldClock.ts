@@ -23,6 +23,8 @@ export function hourOf(worldS: number): number {
 export class WorldClock {
   private offset = 0;
   private told = false;
+  /** The world time a development page holds the clock at (`&hour=`), seconds; null lets it run. */
+  private held: number | null = null;
   private readonly now: () => number;
 
   constructor(now: () => number = Date.now) {
@@ -31,7 +33,7 @@ export class WorldClock {
 
   /** World time now, seconds. */
   seconds(): number {
-    return worldSeconds(this.now()) + this.offset;
+    return this.held ?? worldSeconds(this.now()) + this.offset;
   }
 
   /** A room's word that its world time is `worldS` now: the first word sets the clock, later ones nudge it. */
@@ -41,6 +43,18 @@ export class WorldClock {
     this.offset = this.told ? this.offset + (gap - this.offset) * 0.05 : gap;
     this.told = true;
   }
+
+  /** Holds the clock still at world time `worldS`, whatever a room says, for a picture's steady light; null lets it
+   *  run on from the wall again. */
+  hold(worldS: number | null): void {
+    this.held = worldS;
+  }
+}
+
+/** The moment, milliseconds since 1970, at hour `hour` (0 to 24) of the world's day that `unixMs` falls in. */
+export function atHour(unixMs: number, hour: number): number {
+  const dayStart = Math.floor(worldSeconds(unixMs) / DAY_S) * DAY_S;
+  return EPOCH_UNIX_MS + (dayStart + (hour / 24) * DAY_S) * 1000;
 }
 
 /** The page's one world clock, which the rooms' snapshots set right and the sky reads. */

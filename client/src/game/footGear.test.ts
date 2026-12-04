@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -139,7 +140,10 @@ test('the bounty board is used where a player stands before it, though no keeper
 
 test("the page's reach and hold are the room's", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const room = JSON.parse(written) as Record<'nodeReach' | 'gatherStirM', number> & { gatherTicks: number[] };
   assert.equal(room.nodeReach, NODE_REACH_M);
   const least = [leastSeconds('forestry', 0), leastSeconds('quarrying', 0), leastSeconds('gathering', PATCH.plants)];

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -78,7 +79,9 @@ test('the throw overboard cut short leaves the screen black at once, so the deep
 
 test('Thule and his crew crow turned toward the camera from the rail: none shows it his back', async () => {
   const compiled = new WebAssembly.Module(
-    await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    await readFile(
+      builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    ),
   );
   const { story } = recorded(FOOT_VIEW, { 'stage.parts.roster': rosterOf(compiled) }, armouredDress(FIRST_LOOK));
   const beat = new Overboard(story, layout, scenery);
@@ -524,7 +527,9 @@ function drawnIn(body: string, moves: ReadonlySet<string>): Record<string, strin
 
 test('every figure the wake, the throw overboard and the deep stand is drawn clothed in the move it makes', async () => {
   const compiled = new WebAssembly.Module(
-    await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    await readFile(
+      builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    ),
   );
   const roster = rosterOf(compiled);
   const parts = { 'stage.parts.roster': roster, look: FIRST_LOOK };

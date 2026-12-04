@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -21,9 +22,7 @@ interface Piece {
 
 const pieces = async (): Promise<readonly Piece[]> =>
   JSON.parse(
-    await readFile(new URL('../../../target/protocol/dress_layers.json', import.meta.url), 'utf8').catch(() => {
-      throw new Error('dress_layers.json is not written: run `cargo test -p protocol`');
-    }),
+    await readFile(builtFile(new URL('../../../target/protocol/dress_layers.json', import.meta.url)), 'utf8'),
   ) as Piece[];
 
 const sets = ['chain', 'steel', 'iron', 'leather', 'knights', 'fighters', 'mages', 'brotherhood'];

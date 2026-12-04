@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -23,12 +24,8 @@ import { layBreakDust } from '../combat/breakDust.ts';
 import { meshBuilder } from '../models/model.ts';
 import { EVENT } from '../combat/cues.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** A patrol's first dungeon as the room-wasm door lays it, its breakables with it. */
 const layout = JSON.parse(
@@ -119,7 +116,10 @@ test('a wall already broken as the dungeon is first heard lies as rubble at once
 
 test("the page's break event and a shot's reach on a breakable are the room's", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const room = JSON.parse(written) as { broke: number };
   assert.equal(EVENT.broke, room.broke);
 });

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -11,10 +12,8 @@ import { VILLA_HOUSES } from './villaHouses.ts';
 const IDLE = { forward: 0, sideways: 0, run: false, jump: false, letGo: false, mounted: false };
 const rules = await startMovementRules(
   await readFile(
-    new URL('../../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url),
-  ).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+    builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url)),
+  ),
 );
 
 /** Every villa house's room by its key. */

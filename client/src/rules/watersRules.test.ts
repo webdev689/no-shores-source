@@ -1,16 +1,15 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { LAND_CELL, type PortInfo, startWatersRules } from './watersRules.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const WORLD = new URL('../../../content/world/', import.meta.url);
 
 async function opened() {
-  const bytes = await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  });
+  const bytes = await readFile(MODULE);
   const rules = startWatersRules(new WebAssembly.Module(bytes));
   const layoutText = await readFile(new URL('layout.json', WORLD), 'utf8');
   const ports: PortInfo[] = [];

@@ -1,8 +1,10 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { HEROIC, MARK, PUBLIC_KIND, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import {
+  askedHour,
   askedMinute,
   askedPublic,
   bannerOf,
@@ -145,6 +147,10 @@ test('the dev address asks for an event, and the minute that starts it at once i
   assert.equal(askedMinute('?at=saltgrass-downs&minute=29891550'), 29_891_550);
   for (const search of ['?at=x', '?minute=', '?minute=1.5', '?minute=-3', '?minute=noon'])
     assert.equal(askedMinute(search), null, search);
+  assert.equal(askedHour('?at=saltgrass-downs&hour=21.5'), 21.5);
+  assert.equal(askedHour('?hour=0'), 0, 'midnight');
+  for (const search of ['?at=x', '?hour=', '?hour=24', '?hour=-1', '?hour=dusk'])
+    assert.equal(askedHour(search), null, search);
   // The Downs run the Fissure in even slots, minute 0, 30, 60..., and the raid in odd ones, minute 15, 45, 75...
   // (crates/room/src/public/mod.rs schedule).
   assert.equal(minuteShift('saltgrass-downs', 'fissure', 31), 29);
@@ -177,9 +183,7 @@ test("the raid's next wave counts down in its objective while one is coming", ()
 
 test("the page's schedule is the room's: every minute of a day, the shift to each event", async () => {
   // Written by `cargo test -p room` (crates/room/src/public/schedule_tests.rs): each zone's [kind, start] a minute.
-  const text = await readFile(new URL('../../../target/protocol/schedule.json', import.meta.url), 'utf8').catch(() => {
-    throw new Error('run `cargo test -p room` first: it writes target/protocol/schedule.json');
-  });
+  const text = await readFile(builtFile(new URL('../../../target/protocol/schedule.json', import.meta.url)), 'utf8');
   const { first, zones } = JSON.parse(text) as { first: number; zones: Record<string, [number, number][]> };
   const slotOf = (zone: string, minute: number): [number, number] => {
     const slot = zones[zone]?.[minute - first];

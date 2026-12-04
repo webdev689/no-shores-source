@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -66,7 +67,7 @@ async function realWorld() {
     nodes.push(...sites.nodes);
   }
   const bytes = await readFile(
-    new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
+    builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
   );
   const rules = startWatersRules(new WebAssembly.Module(bytes));
   const table = rules.open(layoutText, cities);

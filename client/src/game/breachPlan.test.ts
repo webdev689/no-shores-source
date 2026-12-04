@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,14 +8,8 @@ import { turned } from './breachPlan.ts';
 import { BREACH_ZONES } from '../../../server/accounts/finding.ts';
 import { testRoom } from '../../../server/roomNames.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const plan = breachPlanOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const plan = breachPlanOf(new WebAssembly.Module(await readFile(MODULE)));
 
 test("the Drowned Vale's plan reads from the room module, its gate in Underbough, at Normal and Hard", () => {
   assert.equal(plan.name, 'The Drowned Vale');

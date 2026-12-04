@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -135,9 +136,7 @@ test('a drink’s heal says what it gave back: green over the player who drank, 
 });
 
 test("an Elite Dungeon's moments are numbered as the room numbers them on the wire", async () => {
-  const written = await readFile(new URL('../../../target/protocol/snapshot.bin', import.meta.url)).catch(() => {
-    throw new Error('protocol/snapshot.bin is not built: run `cargo test -p protocol`');
-  });
+  const written = await readFile(builtFile(new URL('../../../target/protocol/snapshot.bin', import.meta.url)));
   const snapshot = readFromRoom(new Uint8Array(written));
   if (snapshot?.kind !== 'snapshot') throw new Error('a snapshot');
   const kinds = snapshot.events.filter((each) => each.tick === 1235n).map((each) => each.kind);

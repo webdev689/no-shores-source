@@ -34,5 +34,9 @@ serde_json.workspace = true
 bake = { path = "../bake" }
 city = { path = "../city" }
 
+[features]
+# The scratch module for pictures alone (`qa_door.rs`): never the module the game ships.
+qa = []
+
 [lints]
 workspace = true

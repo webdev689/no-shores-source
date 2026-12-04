@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -10,12 +11,8 @@ import { pinned } from '../../../server/pinnedForTests.ts';
 /** The combat crate's agreement test holds the same fingerprint, course and script (crates/combat/tests/agree.rs). */
 const FIGHT_HASH = pinned('combat.fight');
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 const COURSE = [{ minX: -3, minY: -8, maxX: 3, maxY: -7, top: 1.2, bottom: 0 }];
 /** The arms codes of a sword with a shield and of a bow, as the combat crate packs them. */
 const SWORD_AND_SHIELD = 2 | (1 << 16);

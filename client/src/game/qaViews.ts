@@ -9,6 +9,9 @@ import { drawnWhole } from '../standIns.ts';
 import { QA_EYE } from './camera.ts';
 import { QA_SHIP } from './qaShip.ts';
 import { QA_AHEAD } from './lateTicks.ts';
+import { askRoom } from './qaRoom.ts';
+import { doorOf, type Entrance } from './entrances.ts';
+import type { PropTable } from '../models/tables.ts';
 import type { Ring } from './bossRingLook.ts';
 import { QA_RING } from './bossRingView.ts';
 import { QA_RANK } from './rankLayer.ts';
@@ -45,8 +48,17 @@ export interface QaHost {
   readonly dead?: () => boolean;
   /** Sets out for the ship, as the menu's "Return to ship" does. */
   readonly sea?: () => void;
-  /** The game's state, for a development page's picture steps: its flow says whether the player stands on foot. */
-  readonly game?: { readonly flow: { readonly mode: string } };
+  /** The game's state, for a development page's picture steps: its flow says whether the player stands on foot, and
+   *  the rooms it plays alone on foot and at sea take the hooks' asks (`qaRoom.ts`). */
+  readonly game?: {
+    readonly flow: { readonly mode: string };
+    readonly foot?: {
+      readonly link: unknown;
+      readonly held?: { readonly entrances: { readonly entrances: readonly Entrance[] } };
+      readonly context?: { readonly trips: { props(): PropTable | null } };
+    } | null;
+    readonly sea?: { readonly sighted: { readonly link: unknown } | null } | null;
+  };
   /** The sky drawn, which a told sky overrides. */
   readonly sky?: { told: ToldSky | null };
 }
@@ -70,10 +82,11 @@ export function qaEye(eye: readonly number[] | null): boolean {
 
 /** Puts `__qaView(view)`, `__qaEye(eye)` and `__qaWhere()` on `target` for the picture driver, when the page plays
  *  alone (`offline`) and asks for a spawn, and on a development page (`dev`) `__qaLook(view)`, `__qaSea()`,
- *  `__qaSky(weather)`, `__qaShip(look)`, `__qaRing(ring)`, `__qaRank(gear, clock)`, `__qaBoss(staged)` and
- *  `__qaClock(seconds)` too; a development page lends `__qaGame` whether it plays alone or in a live room. A view
- *  arrives again in the same node with its point as the spawn, as `&spawn=` does, then sets the camera. Each hook
- *  answers whether it did, and one that did nothing says why on the console. */
+ *  `__qaSky(weather)`, `__qaShip(look)`, `__qaRing(ring)`, `__qaRank(gear, clock)`, `__qaBoss(staged)`,
+ *  `__qaClock(seconds)`, `__qaHold(held)`, `__qaHealth(share)`, `__qaFight(metres)` and `__qaDoors()` too; a
+ *  development page lends `__qaGame` whether it plays alone or in a live room. A view arrives again in the same node
+ *  with its point as the spawn, as `&spawn=` does, then sets the camera. Each hook answers whether it did, and one that
+ *  did nothing says why on the console. */
 export function installQaViews(
   target: object,
   search: string,
@@ -143,6 +156,42 @@ export function installQaViews(
     Number.isFinite(seconds) && seconds > 0
       ? ((QA_AHEAD.seconds += seconds), true)
       : refused('__qaClock', `${seconds} is not seconds ahead`);
+  // The page's clock held still between `__qaClock` steps (`true`), so an effect a tenth of a second long is pictured
+  // at a moment of its own; `false` lets it run.
+  const holdClock = (held: boolean) => ((QA_AHEAD.held = held), true);
+  // The player's own health set to `share` of their most (0 fells them), on foot in the room played alone.
+  const health = async (share: number) => {
+    const link = host.game?.foot?.link;
+    if (!link) return refused('__qaHealth', `the player is ${host.game?.flow.mode ?? 'nowhere'}, not on foot`);
+    const answer = await askRoom(link, { ask: 'health', share });
+    if (answer === null) return refused('__qaHealth', 'the room is no room played alone');
+    return answer === 1 || refused('__qaHealth', `the room did not take ${share} as a share of the player's health`);
+  };
+  // Each of a patrol's entrances' doors as its room last gave them: the door's middle, the way its face looks out and
+  // its sill (null for a model with no door), for a plan to picture each from its front.
+  const doors = () => {
+    const foot = host.game?.foot;
+    const props = foot?.context?.trips.props() ?? null;
+    if (!foot?.held || !props)
+      return (refused('__qaDoors', 'the player is not on foot, or the props are not read'), []);
+    return foot.held.entrances.entrances.map((entrance) => {
+      const door = doorOf(entrance, props);
+      return door && { middle: door.middle, out: door.out, bottom: door.bottom };
+    });
+  };
+  // A sea fight started offline: a captain stood `metres` east of the player's ship, which meets it.
+  const fight = async (metres = 300) => {
+    const link = host.game?.sea?.sighted?.link;
+    if (!link) return refused('__qaFight', `the player is ${host.game?.flow.mode ?? 'nowhere'}, not at sea in a room`);
+    const answer = await askRoom(link, { ask: 'hostile', metres });
+    if (answer === null) return refused('__qaFight', 'the room is no room played alone');
+    if (answer === -1)
+      return refused(
+        '__qaFight',
+        "this room module has no picture door: route the page's room.wasm to the scratch one",
+      );
+    return answer === 1 || refused('__qaFight', 'no ship of the player at sea to meet');
+  };
   // The gear the rank-ups read in the room's place: its level, shares and ship (`{ level: 10, toNext: 0.4, ship: {
   // level: 7, toNext: 0.5 } }`), each call a message of its own, and the seconds their clock stands at (the page's
   // own unless given); null lets it go.
@@ -159,5 +208,9 @@ export function installQaViews(
     __qaRing: standRing,
     __qaBoss: stageBoss,
     __qaClock: clockAhead,
+    __qaHold: holdClock,
+    __qaHealth: health,
+    __qaFight: fight,
+    __qaDoors: doors,
   });
 }

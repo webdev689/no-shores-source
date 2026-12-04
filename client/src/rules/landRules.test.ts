@@ -1,15 +1,14 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startLand } from './landRules.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 
 async function land() {
-  const bytes = await readFile(MODULE).catch(() => {
-    throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
-  });
+  const bytes = await readFile(MODULE);
   return startLand(bytes);
 }
 

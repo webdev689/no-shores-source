@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { COLOUR_LAYERS } from '../city/pictures.ts';
@@ -57,15 +58,8 @@ test("still water is drawn over its bed, the floor of the set it lies in, by a f
   assert.ok(WATER_FLAG > PORTAL_FLAG);
 });
 
-test("a dungeon's own pictures, a mission's dig among them, stay under the dungeon's first colour layer", (context) => {
-  const roomModule = (() => {
-    try {
-      return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-    } catch {
-      return null;
-    }
-  })();
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("a dungeon's own pictures, a mission's dig among them, stay under the dungeon's first colour layer", () => {
+  const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
   const props = JSON.parse(readFileSync('content/forged/props.json', 'utf8')) as PropTable;
   const first = Math.min(...Object.values(DUNGEON_LAYERS));
   const styles: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];

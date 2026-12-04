@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -18,11 +19,7 @@ import { inputBytes, readFromRoom } from './messages.ts';
 import { INTENT_FLOATS } from '../rules/fighters.ts';
 
 const written = async (name: string) =>
-  new Uint8Array(
-    await readFile(new URL(`../../../target/protocol/${name}`, import.meta.url)).catch(() => {
-      throw new Error(`${name} is not written: run \`cargo test -p protocol\``);
-    }),
-  );
+  new Uint8Array(await readFile(builtFile(new URL(`../../../target/protocol/${name}`, import.meta.url))));
 
 /** Each ask's number by its name in the protocol (asks_written_tests.rs writes them). */
 const askNumber = async () => {

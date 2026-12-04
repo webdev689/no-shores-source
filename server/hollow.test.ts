@@ -1,3 +1,4 @@
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Breach, breachHeard } from './breach.ts';
@@ -48,13 +49,10 @@ test('the Throat lets in only the company of the run behind it whose wall gave w
   assert.equal(await failing?.('account-a'), WALL_STANDS, 'a run that cannot answer lets no one in');
 });
 
-test("a Warrens run's room answers for its wall through the room door", (context) => {
-  let module: WebAssembly.Module;
-  try {
-    module = new WebAssembly.Module(readFileSync('target/wasm32-unknown-unknown/release/room_wasm.wasm'));
-  } catch {
-    return context.skip('room_wasm.wasm is not built: run `npm run wasm`');
-  }
+test("a Warrens run's room answers for its wall through the room door", () => {
+  const module = new WebAssembly.Module(
+    readFileSync(builtFile('target/wasm32-unknown-unknown/release/room_wasm.wasm')),
+  );
   const room = startRoomDoor(module);
   // A room that is no Warrens run lets no one through a wall it has not.
   assert.equal(room.hollowLets('account-a'), false);

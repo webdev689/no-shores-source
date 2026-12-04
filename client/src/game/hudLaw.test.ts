@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -94,7 +95,9 @@ test('distances read in metres near and kilometres far', () => {
 });
 
 test("the warning's count and the wait to respawn are the reach rules' own, read through the movement door", async () => {
-  const module = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
+  const module = builtFile(
+    new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url),
+  );
   const movement = await startMovementRules(await readFile(module));
   movement.setSection({
     ring: [

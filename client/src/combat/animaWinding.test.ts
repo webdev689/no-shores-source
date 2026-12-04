@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,12 +6,8 @@ import { SPELLS } from '../network/artMessages.ts';
 import { swordsman } from './animaRoomForTests.ts';
 import { type Frame, WINDING_TICKS, windingOf } from './spellPlaces.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** The first tick after casting `spell` (of the Art worn, `art`, at level 1) its drawing begins to wind down, and the
  *  first the bar's Anima pulses its last seconds: the player's own in the room's late-word rig. */

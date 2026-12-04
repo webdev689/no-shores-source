@@ -107,4 +107,6 @@ export interface RoomExports {
   room_outpost_gate(x: number, y: number, facing: number): number;
   room_dwelling_purse(player: number): bigint;
   room_dwelling_settle(player: number, address: number, length: number): number;
+  /** Only in the scratch module for pictures (`--features qa`): stands a captain `metres` east of the first ship. */
+  room_qa_hostile?(metres: number): number;
 }
