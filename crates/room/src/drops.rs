@@ -125,8 +125,8 @@ impl Room {
         combat::sight::reaches_box(&self.blocks, &self.floor, [body.x, body.y, body.z], held)
     }
 
-    /// Whether a body reaches a thing here whose own solids stand over its foot, as a wreck's hull or a passage's
-    /// piece does (`combat::sight::reaches_solid`).
+    /// Whether a body reaches a thing here whose own solids stand over its foot, as a wreck's hull does
+    /// (`combat::sight::reaches_solid`).
     pub(crate) fn within_reach_solid(&self, body: &movement::Body, foot: [f64; 3]) -> bool {
         combat::sight::reaches_solid(&self.blocks, &self.floor, [body.x, body.y, body.z], foot)
     }

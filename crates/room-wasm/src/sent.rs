@@ -240,7 +240,6 @@ impl Sent {
             arrivals: &now.arrivals,
             ships: &ships,
             taken: &self.taken,
-            passage: room.passage_seen(viewer),
             boss_ring: room.boss_ring_seen(),
             horses,
             hollow: room.hollow(),

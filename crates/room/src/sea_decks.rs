@@ -382,15 +382,13 @@ pub(crate) fn foe_rank(rank: naval::ranks::Rank) -> ::foes::Rank {
 
 /// A boarder's character as their deck's room holds it, with what only the sea changes while they fight on foot: their
 /// ship, where it lies, its experience, materials, crew and modules, the ships sunk in a fight they sailed in, counted
-/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends; their Atheric quests are
-/// both copies' together, the deck's counts and the sea's flotsam alike (`Bounties::merge`). An officer who joined at
-/// sea while they fought took the sea's next id, which an item picked up on the deck may hold too: they sign on again,
-/// under an id of this character's.
+/// toward their bounties (a deck counts none); their Atheric quests are both copies' together, the deck's counts and
+/// the sea's flotsam alike (`Bounties::merge`). An officer who joined at sea while they fought took the sea's next id,
+/// which an item picked up on the deck may hold too: they sign on again, under an id of this character's.
 pub(crate) fn with_sea_kept(mut character: gear::Character, held: &gear::Character) -> gear::Character {
     (character.ship, character.ship_at) = (held.ship, held.ship_at);
     (character.ship_xp, character.materials.ship) = (held.ship_xp, held.materials.ship);
     character.activity.clone_from(&held.activity);
-    character.passage.clone_from(&held.passage);
     character.atheric_bounties.merge(&held.atheric_bounties);
     let joined: Vec<_> =
         held.crew.officers.values().filter(|each| !character.crew.officers.contains_key(&each.id)).cloned().collect();

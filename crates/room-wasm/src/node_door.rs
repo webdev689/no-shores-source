@@ -1,9 +1,7 @@
 //! A node's room opened from its file as the bake writes it (`bake::NodeFile`): its section, window and boxes, its
 //! garrison, counters, places, paths, resources, finds, public events, landing zones and Breach's gate.
 
-use crate::{
-    Opened, breach_door, dungeon_door, finds_door, gear_door, keep, passage_room_door, public_door, sent::Sent,
-};
+use crate::{Opened, breach_door, dungeon_door, finds_door, gear_door, keep, public_door, sent::Sent};
 use land::ground::Ground;
 use movement::Block;
 use movement::floats::BLOCK_FLOATS;
@@ -12,7 +10,7 @@ use room::{Floor, NodeKind, Room, Section};
 use serde::Deserialize;
 
 /// A node's file as the bake writes it: its id, kind, name, section, window, rect, boxes, whether it is locked, a
-/// patrol's resource places, the roads' places and paths, and its passages' doors; a page alone writes its own, open.
+/// patrol's resource places, and the roads' places and paths; a page alone writes its own, open.
 #[derive(Debug, Deserialize)]
 pub(crate) struct NodeFile {
     pub(crate) id: String,
@@ -52,8 +50,6 @@ pub(crate) struct NodeFile {
     /// In a harbour, where its ships lie, the first at its quay: a story mission's run there sends its boss to her.
     #[serde(default)]
     pub(crate) moorings: Vec<[f64; 3]>,
-    #[serde(default)]
-    pub(crate) doors: Vec<gear::quests::Place>,
     /// In a patrol area with landing zones, each where a body lands, fast travelled to.
     #[serde(default)]
     pub(crate) landings: Vec<gear::quests::Place>,
@@ -107,7 +103,6 @@ pub fn open_node(text: &[u8]) -> bool {
         node.counters.iter().filter_map(gear_door::counter_of).chain(board).collect()
     });
     room.shape_spots = node.shape_spots;
-    passage_room_door::open_mouths(&mut room, &node.continent, &node.doors, &node.places);
     room.set_places(node.places);
     room.set_headings(node.headings);
     room.set_foe_sites(&node.foes);

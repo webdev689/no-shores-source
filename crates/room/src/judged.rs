@@ -1,5 +1,4 @@
-//! What the next room judges a player's arrival by (`server/arrival.ts`): their dive's island, week, zone, route, lamp
-//! and whether it goes home, their trip's hub town, week and depths, and the lamps they lit this week with that week.
+//! What the next room judges a player's arrival by (`server/arrival.ts`): their trip's hub town, week and depths.
 //! The room keeps a mark of it for each player and says when it moved, so the keeper saves such a move at once without
 //! reading the whole character.
 
@@ -10,13 +9,8 @@ use std::hash::{Hash, Hasher};
 /// an instant save, and the keeper's ordinary save follows a moment later.
 pub(crate) fn mark(character: &gear::Character) -> u64 {
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
-    let dive = character.passage.as_ref().map(|dive| {
-        let route = std::mem::discriminant(&dive.route);
-        (&dive.island, dive.week, dive.zone, route, dive.lamp, dive.homeward)
-    });
     let trek = character.trek.as_ref().map(|trek| (&trek.hub, trek.week, trek.depth, trek.from));
-    let week = &character.activity.this_week;
-    (dive, trek, week.week, &week.passage_lamps).hash(&mut hasher);
+    trek.hash(&mut hasher);
     hasher.finish()
 }
 

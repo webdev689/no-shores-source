@@ -1,6 +1,6 @@
 // Pictures of open ground headless, for `tools/uiShot.mjs`, each drawn by the game's own drawers (a block of a hub
-// town's forest, a passage zone's hollow, a node's island worked by the life skills), and the picture read back as a
-// PNG. The game never imports it.
+// town's forest, a node's island worked by the life skills), and the picture read back as a PNG. The game never
+// imports it.
 import { isleTiles } from './isleTiles.ts';
 import { REVERSED_DEPTH } from '../editor/orbit.ts';
 import { BUFFER_USAGE, type Gpu, TEXTURE_USAGE } from '../gpu.ts';

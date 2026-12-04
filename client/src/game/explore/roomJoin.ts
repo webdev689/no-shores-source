@@ -1,6 +1,6 @@
-// Into a room of a kind joined copy by copy (a block of a hub town's forest, a passage zone): its first public copy
-// with room for the player, or a company's own room; a way on that fails taken back to the room left, or home; and the
-// foot stood on the room's ground once it is laid.
+// Into a room of a kind joined copy by copy (a block of a hub town's forest): its first public copy with room for the
+// player, or a company's own room; a way on that fails taken back to the room left, or home; and the foot stood on
+// the room's ground once it is laid.
 import type { GearState } from '../../network/gearMessages.ts';
 import { RoomConnection, type RoomLink, type Snapshot } from '../../network/roomConnection.ts';
 import type { Block } from '../../rules/movementRules.ts';

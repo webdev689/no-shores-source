@@ -1,18 +1,7 @@
-// The passages' three doors in the room module (crates/room-wasm/src/passage_door.rs): an island's week's web, a zone
-// of it laid whole, and an above-ground zone's ground, each read whole and checked before anything is drawn from it,
-// built by the same rules the zone's room is built by, so the page draws and predicts on the room's own ground. Every
-// point of a zone is in the zone's own frame: metres, x east, y south, z up.
-import { exportsOf } from '../../../server/roomExports.ts';
-import {
-  answerChecks,
-  askRoom,
-  type IsleBlock,
-  type IslePlacement,
-  type Point2,
-  type Raw,
-  readHeights,
-  u32,
-} from './roomAnswers.ts';
+// The passages' answers as the room module wrote them: an island's week's web, a zone of it laid whole, and an
+// above-ground zone's ground, each read whole and checked before anything is drawn from it. Every point of a zone is
+// in the zone's own frame: metres, x east, y south, z up.
+import { answerChecks, type IsleBlock, type IslePlacement, type Point2, type Raw, readHeights } from './roomAnswers.ts';
 
 /** A zone's deal: a skirmish, one of the seven missions, a vault, a vein, a reliquary or its lamp. */
 export type PassageDeal =
@@ -279,49 +268,3 @@ export function readPassagePlan(answer: string): PassagePlan | null {
 
 /** Reads an above-ground zone's ground as its numbers (`readHeights`); empty bytes (a zone under ground) are null. */
 export const readPassageHeights = (bytes: Uint8Array): Float64Array | null => readHeights(bytes, fail);
-
-/** The room module's exports the passages' doors use. */
-interface PassageExports {
-  readonly memory: WebAssembly.Memory;
-  reserve(length: number): number;
-  release(address: number, length: number): void;
-  room_passage_web(week: number, address: number, length: number): bigint;
-  room_passage_zone(week: number, zone: number, address: number, length: number): bigint;
-  room_passage_heights(week: number, zone: number, address: number, length: number): bigint;
-}
-
-/** The passages' doors on an instance of the room module of their own: a week's web, a zone laid whole and its
- *  ground, each read whole. A module older than the passages has none of the doors, and this throws saying so. */
-export interface PassageDoor {
-  web(island: string, week: number): PassageWeb | null;
-  plan(island: string, week: number, zone: number): PassagePlan | null;
-  heights(island: string, week: number, zone: number): Float64Array | null;
-}
-
-export function startPassageDoor(module: WebAssembly.Module | WebAssembly.Instance): PassageDoor {
-  const exports = exportsOf(module) as unknown as PassageExports;
-  if (typeof exports.room_passage_web !== 'function') throw new Error('this room module has no passages');
-  const ask = (island: string, entry: (address: number, length: number) => bigint): Uint8Array =>
-    askRoom(exports, island, entry);
-  const words = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
-  return {
-    web: (island, week) =>
-      readPassageWeb(
-        words(ask(island, (address, length) => exports.room_passage_web(u32(week, 'week'), address, length))),
-      ),
-    plan: (island, week, zone) =>
-      readPassagePlan(
-        words(
-          ask(island, (address, length) =>
-            exports.room_passage_zone(u32(week, 'week'), u32(zone, 'zone'), address, length),
-          ),
-        ),
-      ),
-    heights: (island, week, zone) =>
-      readPassageHeights(
-        ask(island, (address, length) =>
-          exports.room_passage_heights(u32(week, 'week'), u32(zone, 'zone'), address, length),
-        ),
-      ),
-  };
-}

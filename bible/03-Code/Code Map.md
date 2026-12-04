@@ -69,8 +69,8 @@ decision, made in the same change as its entry here.
 | `client/src/game/seaWord.ts`, `client/src/network/seaHarbour.ts` | The sea's word to the player as the game tells it: the joins, the board offer and E's asks in a fight, what floats gathered, washing up and Manage's repair, from the sea snapshot's own part and its told codes (`TOLD`) ([[Game]], "At sea") |
 | `client/src/game/deckBoarding.ts`, `client/src/game/deckFight.ts`, `client/src/ships/spars.ts` | The fight on a boarded ship's deck: `Foot` on its grid of heights, its deck room reached through the sea's link, every figure, mark and the display laid on its ship as the fight lies it, its goals' line, its colours cut at the mast, its minute and its hold's take; its masts and spars as boxes the deck camera keeps a clear line past ([[Sinking and Boarding]], "The fight on a struck deck, on the page") |
 | `client/src/game/seaHostiles.ts` | The hostile ships the sea's view marks, the voyage's line on each first sighted and on other waters entered, and the water named for the status line ([[Game]], "At sea") |
-| `client/src/game/passages/` | The page in the [[Passages]]: into a passage zone's room on foot (the server's, or the rooms' worker's alone), a zone as the page draws and stands it, the way between zones, the held map of the week's web, and the panels (the mouths' choice, an onward mouth's sign, the haul) |
-| `client/src/game/explore/`, `client/src/game/groundShots.ts`, `client/src/game/stillShots.ts` | The page in [[Explore's Forest]]: a block's room joined copy by copy and stood on (`roomJoin.ts`, by which the passages' zones are joined too), open ground and its meadow as the islands' layer shows it (`openGround.ts`), a tract shown (`forestIsle.ts`), its ways, its dead and its pond, and its pictures headless (`forestShots.ts`, drawn by `groundShots.ts` with the pond's water by `stillShots.ts`) |
+| `client/src/game/passages/` | What stands of the page's [[Passages]]: the way between places played over the island (`wayBetween.ts`, which the crossings between patrol zones play), the held map's lamps and the passage pieces' looks |
+| `client/src/game/explore/`, `client/src/game/groundShots.ts`, `client/src/game/stillShots.ts` | The page in [[Explore's Forest]]: a block's room joined copy by copy and stood on (`roomJoin.ts`), open ground and its meadow as the islands' layer shows it (`openGround.ts`), a tract shown (`forestIsle.ts`), its ways, its dead and its pond, and its pictures headless (`forestShots.ts`, drawn by `groundShots.ts` with the pond's water by `stillShots.ts`) |
 | `client/src/game/athericBounty.ts`, `client/src/network/athericMessages.ts` | The Atheric quests' cards in the Journal, their finds and pieces told, and their starts in the Compendium, read from the gear as the room's word carries them (`crates/protocol` `atheric_wire.rs`); the keepers' offer is `npc/athericOffer.ts` ([[Quests]], "Atheric quests") |
 | `client/src/rules/watersRules.ts` | The waters' and the friendly traffic's doors for a page, on the room module ([[World Map]]) |
 | `client/src/islands/` | The sea's procedural islands drawn: an island's plan read and checked, each kit's module pack read, its ground meshed near and far, its modules instanced by kit and distance, near, middle and far ([[Island Drawing]]) |
@@ -86,7 +86,6 @@ decision, made in the same change as its entry here.
 | `server/breach.ts` | A Breach between its two rooms' hosts: the zone holding launched players in their run's company, the run asking its zone whether its gate opened and telling it how far its company has come ([[Breaches]]) |
 | `server/seaPorts.ts` | The ports the sea room is opened with, each continent's city read from its land file as the game reads it ([[Server]]) |
 | `server/outpostHost.ts`, `server/delveHost.ts` | The host's side of a guild's outpost's room, which stands the guild's plot as blocks and takes its errands to the accounts, and of a guild dungeon's run behind the Delve Gate, laid by the guild's key and the week ([[Outposts]]) |
-| `server/passageHost.ts` | The host's side of the [[Passages]]: opens a passage zone's room from its name, and lays an island's week's web with the room's module, by which a kept character's arrival is judged |
 | `server/forestHost.ts` | The host's side of [[Explore's Forest]]: opens a block's room, or its dungeon's run, from its name |
 | `client/src/editor/aim.ts`, `client/src/editor/aimCamera.ts`, `client/src/editor/shipClear.ts`, `client/src/ships/aimView.ts`, `client/src/ships/fireBarrels.ts`, `client/src/game/seaSight.ts` | The sea fight's aim, as DFO's: the battery the look bears on (the bow chasers, a broadside or the stern's fire barrels), the eye eased out over it and home, the lay drawn as screen-wide dashed ribbons, rings, posts and strike marks in three tones, a barrel's fall and its ring, the fire barrels afloat, and the crosshair and aim line ([[Naval Combat]], "The aim, as DFO's") |
 | `client/src/overworld/` | The overworld layer: the [[Overworld]]'s camera, pick, sea routes, voyages, marks and bird's-eye view of an island's side, pure, with no page or drawing |
@@ -221,7 +220,6 @@ decision, made in the same change as its entry here.
 | `tools/forge_figures_local.py` | The `figures` workflow's run on one of the owner's machines: the jobs a GitHub run left undrawn drawn side by side, then every job laid in and published ([[Heavy Renders Run on the Owner's PC, Not on Actions]]) |
 | `tools/music/` | Measures the Drowned Vale's music as it plays, offline in headless Chromium through the game's own song player, and the fingerprint of the songs and instruments the figures were measured on ([[Music]]) |
 | `tools/botCommands.ts` | Writes the [[Discord Bot]]'s slash commands to its application, as each deploy of the bot does |
-| `tools/passageShots.json` | The standing set of the [[Passages]]' pictures, which `tools/uiShot.mjs` draws into `target/passages/` |
 | `tools/rewrap/` | Rewraps the note and comment lines `cargo xtask repo` finds past 120 characters, changing no word, only where lines break ([[Checks]]) |
 | `bible/` | This vault |
 | `.github/workflows/` | CI (`ci.yml`), which runs `cargo xtask check` and on `main` then calls `rooms.yml` to deploy the accounts and the rooms when their code changed, then `pages.yml` and `site.yml` to publish the client to GitHub Pages and the site, once the rooms deployed or had nothing to, while that commit is still `main`'s head or its own run deployed the rooms, `bot.yml` to deploy the Discord bot when its code changed, and `desktop.yml` to release the desktop app when what its installers are built from changed ([[Desktop App]]); `reddit.yml` to update the [[Reddit App]] on the subreddit when its code changed; actions are pinned by commit |
@@ -275,12 +273,12 @@ and outside crates it may use (`CRATES`, [[Checks]]):
   `libm`; and `gear`, which may use `serde`, `serde_json` and `libm`.
 - **The server**, at multiplayer ([[Server-Authoritative Multiplayer]]): the authority. It depends on the rules and its
   own platform crates, never on the client. Its core is `room`, which may use `combat`, `dungeon`, `fishing`, `foes`,
-  `gear`, `isle`, `land`, `movement`, `naval`, `navmesh`, `passage`, `reach`, `sailing`, `sky`, `wilds`, `world` and
-  `libm`; its messages are `protocol`, which may use `combat`, `gear`, `movement`, `naval`, `room`, `sailing` and
-  `flatbuffers`; and `room-wasm` puts them behind a WebAssembly door for the Cloudflare shell in `server/`, and for a
-  browser playing alone or predicting its ship in a fleet, reading a node's baked file, an island's word and the layout
-  with `combat`, `dungeon`, `fishing`, `foes`, `gear`, `isle`, `land`, `movement`, `naval`, `passage`, `protocol`,
-  `room`, `sailing`, `sky`, `wilds`, `world`, `serde` and `serde_json`.
+  `gear`, `isle`, `land`, `movement`, `naval`, `navmesh`, `reach`, `sailing`, `sky`, `wilds`, `world` and `libm`
+  (`passage` in its tests alone); its messages are `protocol`, which may use `combat`, `gear`, `movement`, `naval`,
+  `room`, `sailing` and `flatbuffers`; and `room-wasm` puts them behind a WebAssembly door for the Cloudflare shell in
+  `server/`, and for a browser playing alone or predicting its ship in a fleet, reading a node's baked file, an island's
+  word and the layout with `combat`, `dungeon`, `fishing`, `foes`, `gear`, `isle`, `land`, `movement`, `naval`,
+  `protocol`, `room`, `sailing`, `sky`, `wilds`, `world`, `serde` and `serde_json`.
 - **Tools** run at build time, never in a room or a browser. `bake` may use `city`, `dungeon`, `land`, `layout`,
   `world`, `serde` and `serde_json`.
 - **Test helpers** are depended on by tests alone. `sweep`, which uses no other crate, says how many cases a sweep of

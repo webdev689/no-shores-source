@@ -224,21 +224,12 @@ fn measure_the_pace() {
 }
 
 #[test]
-fn the_bands_tables_are_the_rooms_and_the_passages_own() {
+fn the_bands_tables_are_the_rooms_own() {
     use gear::band;
     assert_eq!(band::SEA_RANKS, crate::sighting::RANKS_BY_BAND, "the sea's ranks by band");
     for (rank, pieces) in crate::sighting::RANKS_AT_SEA.into_iter().zip(band::SEA_PIECES) {
         assert_eq!(crate::flotsam::pieces_of(rank) as f64, pieces, "{rank:?}'s pieces");
     }
-    for depth in 1..=passage::DEPTHS {
-        assert_eq!(band::depth_levels(band::PASSAGE_BAND, depth), passage::levels(band::PASSAGE_BAND, depth));
-    }
-    assert_eq!(band::DEPTHS, passage::DEPTHS);
-    assert_eq!(passage::BAND_SPREAD_M, crate::garrison::SPREAD, "a band's spread round its post");
-    assert_eq!(
-        passage::island("continent-1").and_then(|_| gear::world::island_levels("continent-1")),
-        Some(band::PASSAGE_BAND)
-    );
     assert_eq!(band::STAND_AGAIN_SECONDS, (crate::garrison::STAND_AGAIN / 60) as f64);
     assert_eq!(band::RUN_M_A_SECOND, movement::TUNING.run);
     let least = |act: crate::gather::Act| act.least_ticks as f64 / 60.0;
@@ -247,19 +238,4 @@ fn the_bands_tables_are_the_rooms_and_the_passages_own() {
     assert_eq!(band::EVENTS_AN_HOUR, (60 / crate::public::PERIOD_MINUTES) as f64);
     let ranks = crate::sighting::RANKS_AT_SEA;
     assert_eq!(ranks.map(crate::flotsam::foe_of), band::SEA_FOES, "the foe each rank at sea pays as");
-}
-
-#[test]
-fn the_bands_passage_rosters_are_the_rooms() {
-    let pays = |number: u8| {
-        let role = ::foes::roster::foe_type(number).expect("a foe type").role;
-        crate::power::worth_of(role as u8).expect("paid")
-    };
-    for depth in 1..=passage::DEPTHS {
-        let (members, elites) = crate::forest_waves::forest_foes::roster_of(depth);
-        let members: Vec<_> = members.iter().map(|&(number, rank)| (pays(number), rank as u8)).collect();
-        let elites: Vec<_> = elites.iter().map(|&number| pays(number)).collect();
-        let (band_members, band_elites) = gear::band::passage_roster(depth);
-        assert_eq!((members.as_slice(), elites.as_slice()), (band_members, band_elites), "depth {depth}");
-    }
 }

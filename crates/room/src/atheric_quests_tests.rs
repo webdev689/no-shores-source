@@ -1,6 +1,6 @@
 //! Each Atheric quest driven from its start to its Atheric through the rooms that play it: the Waking's fill, a
 //! keeper's word at their counter, a patrol node's kills by aimed arrows, a storm over a place, the sea's sinkings and
-//! flotsam, islands scavenged, a boarding won, an Elite run's Boss at Elite, the raid's Marrow, a passage reliquary
+//! flotsam, islands scavenged, a boarding won, an Elite run's Boss at Elite, the raid's Marrow, a reliquary's drop
 //! and an Abyss Playlist's Tenets. Where a count runs long, the character starts just short of the step's number and
 //! the last ones are driven through the room. The sea's, the raid's and the Breach's rigs are their own modules'.
 
@@ -458,57 +458,14 @@ fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_temper
     assert!(owns(&tempered, "the_reefwall") && tempered.atheric_bounties.finished.contains("the_reefwall"));
 }
 
-/// The first zone of a reliquary past depth 10 in Saltmere's passages, over the weeks from 2_900.
-fn reliquary_plan() -> (u64, passage::Plan) {
-    for week in 2_900..2_960 {
-        let web = passage::Web::of(passage::island("continent-1").expect("Saltmere's passages"), week);
-        let fits = |zone: &&passage::Zone| zone.deal == passage::Deal::Reliquary && zone.depth > 10;
-        if let Some(plan) = web.zones.iter().filter(fits).find_map(|zone| passage::Plan::of(&web, zone.number)) {
-            return (week, plan);
-        }
-    }
-    panic!("no reliquary past depth 10");
-}
-
-/// A reliquary opened in Saltmere's passages past depth 10 by the character diving there.
+/// A reliquary past depth 10 of Saltmere opened by the character, as its drop pays them (`find_now`): no room
+/// stands one.
 fn reliquary(character: &Character) -> Character {
-    let (week, plan) = reliquary_plan();
-    let band = gear::world::island_levels("continent-1").expect("Saltmere's band");
-    let modifiers = gear::passages::week_modifiers("continent-1", week);
-    let route = gear::dive::Route::Public;
-    let mut room = Room::passage(&plan, band, modifiers, ("continent-1", week, route)).expect("a zone's room");
-    let mut diver = character.clone();
-    let (zone, depth) = (plan.zone.number, plan.zone.depth);
-    let start = gear::dive::Start {
-        island: "continent-1",
-        week,
-        route,
-        mouth: 0,
-        zone,
-        depth,
-        lamp: None,
-        seas: gear::Difficulty::Normal,
-    };
-    diver.begin_dive(&start).expect("begun");
-    let player = kept(&mut room, &diver);
-    let chest = plan.pieces.iter().find(|piece| piece.kind == passage::PieceKind::Reliquary).expect("a reliquary").at;
-    let kill_all = |room: &mut Room| {
-        for foe in room.foes.values_mut() {
-            (foe.fighter.health, foe.fighter.action) = (0.0, combat::Action::Dead { elapsed: 0 });
-        }
-    };
-    kill_all(&mut room);
-    room.tick();
-    let body = crate::standing_on(&room.floor, &room.blocks, chest[0] + 1.0, chest[1]);
-    room.players.get_mut(&player).expect("in").fighter.body = body;
-    assert_eq!(room.ask_passage(player, crate::PassageAsk::Open), 0);
-    for _ in 0..600 {
-        kill_all(&mut room);
-        room.players.get_mut(&player).expect("in").fighter.health = 1e9;
-        room.tick();
-    }
-    assert!(room.passage_seen(player).is_some_and(|seen| seen.done), "opened");
-    of(&room, player)
+    let mut opened = character.clone();
+    let at = gear::atheric_bounty::At::Reliquary { island: "continent-1", depth: 11 };
+    let dice = gear::dice::Dice { seed: 9, tick: 3, player: 1 };
+    assert_eq!(opened.find_now(at, 2_900, &dice).len(), 1, "the reliquary's piece");
+    opened
 }
 
 /// A sinking's flotsam in the Lattice's waters, laid by the sea as it knows them from its chart.

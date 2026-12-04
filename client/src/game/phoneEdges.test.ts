@@ -14,14 +14,11 @@ import type { FighterView } from '../rules/fighters.ts';
 import { castOf } from '../speech/cast.ts';
 import { DialogueBox } from '../speech/dialogue.ts';
 import type { Laid, Node } from '../ui/node.ts';
-import { safeSizeOf } from '../ui/safeArea.ts';
 import { Stack } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
 import { wordsOf } from '../ui/uiForTests.ts';
 import { EntranceCardView } from './entranceCard.ts';
 import { fakeWindow } from './pageForTests.ts';
-import { haulNode, lanternNode, MouthsCardView, signNode } from './passages/passagePanels.ts';
-import { haulView, type MouthsChoice, onwardSign } from './passages/passageWords.ts';
 import { phoneInterface } from './phoneNow.ts';
 import { phoneLessonShot, phoneOver } from './phoneShots.ts';
 import { laid, onPhone, PHONES, underInsets } from './phoneRig.test.ts';
@@ -163,7 +160,7 @@ test("a public event's banner, the Boss's bar, its call and Grace Felled keep in
   }
 });
 
-test("a Breach's entrance card and the mouths' card keep inside a phone's safe area, their scrims over all", () => {
+test("a Breach's entrance card keeps inside a phone's safe area, its scrim over all", () => {
   fakeWindow();
   const entrance = new EntranceCardView({ enter: () => {}, close: () => {}, find: () => {}, stop: () => {} });
   entrance.show({
@@ -177,41 +174,6 @@ test("a Breach's entrance card and the mouths' card keep inside a phone's safe a
     [],
     'the entrance',
   );
-  const zone = {
-    ...{ number: 0, depth: 1, lane: 0, at: [0, 0] as const, size: 'small', deal: 'reliquary', currents: [] },
-    ...{ ground: { kind: 'under', style: 'chalk' }, name: 'A chalk cut', onward: [1], lamp: null, public: false },
-  } as Parameters<typeof onwardSign>[0];
-  const choice: MouthsChoice = {
-    ...{ run: 'The Chalk Adit', beyond: onwardSign(zone, true), modifiers: [] },
-    routes: [
-      { route: 'public', words: 'Public' },
-      { route: 'alone', words: 'Alone' },
-    ],
-    starts: [
-      { lamp: null, words: 'Go in' },
-      { lamp: 2, words: 'Lamp 2 · Foes 7-10' },
-    ],
-  };
-  const mouths = new MouthsCardView({ go: () => undefined, close: () => undefined });
-  mouths.show(choice);
-  assert.deepEqual(
-    outside((ui) => ({ width: 'grow', height: 'grow', children: [mouths.layer(ui)] })),
-    [],
-    'the mouths',
-  );
-  // A zone's sign, its haul and the lantern found, in the safe area's room as the zone lays them (`ZoneStood.layer`).
-  const haul = haulView({
-    items: [{ name: 'Gorse Hauberk', rarity: 'Rare' }],
-    vestiges: 2,
-    materials: [{ name: 'Brineglass', count: 3 }],
-    lantern: true,
-  });
-  const panels = (ui: Interface): Node => {
-    const room = safeSizeOf(ui.size, ui.safe);
-    const children = [signNode(onwardSign(zone, true), room), lanternNode(room), haulNode(haul, room)];
-    return { width: 'grow', height: 'grow', children };
-  };
-  assert.deepEqual(outside(panels), [], "a zone's panels");
 });
 
 test("the dungeon's held map lays its name, its storey and its marks inside a phone's safe area", () => {

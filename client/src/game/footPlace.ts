@@ -62,8 +62,8 @@ export interface FootContext {
   readonly speak?: Speak;
   /** What the third-person camera keeps a clear line past, beside the place's boxes: a ship's masts and spars. */
   readonly cameraBlocks?: readonly Block[];
-  /** What E does at the passages where the player stands: a patrol zone's mouths, a zone's ways on and lamps. */
-  readonly passageUses?: () => Uses | null;
+  /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
+  readonly forestUses?: () => Uses | null;
   /** Where the place's own frame lies in the world, where it has one (a boarded ship's deck): heard there. */
   readonly laidIn?: () => Lying | null;
 }

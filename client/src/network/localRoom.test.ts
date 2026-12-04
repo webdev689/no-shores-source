@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import course from '../../../content/testground/course.json' with { type: 'json' };
 import type { GearState } from './gearMessages.ts';
 import { LocalRoom } from './localRoom.ts';
-import { passageAsk } from './passageRoomDoor.ts';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { ROOM_TICK_S } from '../sky/worldClock.ts';
 
@@ -86,11 +85,10 @@ test("a node's room in the page stands its player at the landing zone chosen, as
 });
 
 test('a room in the page that turns its player away does not open, as the servers’ room closes on them', () => {
-  // A week long gone (the rules' own tests' first), with the clock at now: its passages have shifted.
-  const week = 2_900;
-  const web = JSON.parse(startRoomDoor(compiled).passageWeb('continent-1', week)) as { zones: { number: number }[] };
-  const ask = passageAsk('continent-1', week, web.zones[0]?.number ?? 0, false, Math.floor(Date.now() / 60_000));
-  assert.throws(() => LocalRoom.openPassage(compiled, ask, () => undefined), /The passage has shifted/);
+  // A week long gone, with the clock at now: its forest has changed.
+  const minute = Math.floor(Date.now() / 60_000);
+  const ask = JSON.stringify({ hub: 'underbough', week: 2_900, depth: 1, route: 'public', minute });
+  assert.throws(() => LocalRoom.openForest(compiled, ask, () => undefined), /The forest has changed/);
 });
 
 test("a development page's picture hook sets the player's own health in the room, and none fells them", () => {

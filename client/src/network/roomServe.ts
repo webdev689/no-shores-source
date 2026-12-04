@@ -18,9 +18,6 @@ export type Opening =
     }
   | { readonly how: 'dungeon'; readonly patrolText: string; readonly number: number; readonly seas: number }
   | { readonly how: 'run'; readonly ask: string; readonly patrolText: string }
-  /** A passage zone's room from its ask (`open_passage`'s JSON: the island, the week, the zone, the route, the
-   *  minute). */
-  | { readonly how: 'passage'; readonly ask: string }
   /** A block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week, the depth,
    *  the route, the minute); with `trek`, the character comes into it on that trip, as one ridden there would. */
   | { readonly how: 'forest'; readonly ask: string; readonly trek?: TrekState | undefined }
@@ -132,23 +129,14 @@ export type FromRooms =
   | { readonly kind: 'word'; readonly id: number; readonly word: string }
   | { readonly kind: 'lost'; readonly id: number; readonly error: string };
 
-/** The passage zone or the forest's block an opening's ask names, whichever its route and minute; none for any other
- *  room. */
+/** The forest's block an opening's ask names, whichever its route and minute; none for any other room. */
 function zoneOf(opening: Opening): string | null {
-  if (opening.how !== 'passage' && opening.how !== 'forest') return null;
-  const asked = JSON.parse(opening.ask) as {
-    island?: string;
-    hub?: string;
-    week?: number;
-    zone?: number;
-    depth?: number;
-  };
-  return opening.how === 'passage'
-    ? `${asked.island}-w${asked.week}-z${asked.zone}`
-    : `forest-${asked.hub}-w${asked.week}-d${asked.depth}`;
+  if (opening.how !== 'forest') return null;
+  const asked = JSON.parse(opening.ask) as { hub?: string; week?: number; depth?: number };
+  return `forest-${asked.hub}-w${asked.week}-d${asked.depth}`;
 }
 
-/** The character (JSON) a passage zone's or a forest block's room `room` is given: the one `kept`; where the opening
+/** The character (JSON) a forest block's room `room` is given: the one `kept`; where the opening
  *  carries a trip, that one, else the room's own, on that trip. */
 function carriedInto(opening: Opening, kept: string | null, room: LocalRoom): string | null {
   if (opening.how !== 'forest' || !opening.trek) return kept;
@@ -159,11 +147,11 @@ function carriedInto(opening: Opening, kept: string | null, room: LocalRoom): st
 /** The rooms' side: each room opened, told and ticked as the game's thread says, what it sends said back by `say`. */
 export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => void {
   const rooms = new Map<number, LocalRoom>();
-  // A dive or a trip goes on from room to room with the character, so a passage zone or a forest's block played alone
-  // is given the one its last room let go of, as the server's keeper hands it on.
+  // A trip goes on from room to room with the character, so a forest's block played alone is given the one its last
+  // room let go of, as the server's keeper hands it on.
   let kept: string | null = null;
-  // The passage zone the last room opened was, so the zone left and joined again, as a way out that failed takes the
-  // player back, is carried into with the ammunition kept, as the server's host judges (`fillsAmmo`).
+  // The block the last room opened was, so the block left and joined again, as a way out that failed takes the player
+  // back, is carried into with the ammunition kept, as the server's host judges (`fillsAmmo`).
   let zone: string | null = null;
   const open = (id: number, module: WebAssembly.Module, opening: Opening): LocalRoom => {
     const snapshot = (whole: Snapshot) => say({ kind: 'snapshot', id, snapshot: whole });
@@ -176,7 +164,6 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
     if (opening.how === 'dungeon')
       return LocalRoom.openDungeon(module, opening.patrolText, opening.number, snapshot, gear, opening.seas);
     if (opening.how === 'run') return LocalRoom.openRun(module, opening.ask, opening.patrolText, snapshot, gear);
-    if (opening.how === 'passage') return LocalRoom.openPassage(module, opening.ask, snapshot, gear);
     if (opening.how === 'forest') return LocalRoom.openForest(module, opening.ask, snapshot, gear);
     if (opening.how === 'breach') return LocalRoom.openBreach(module, opening.ask, snapshot, gear);
     if (opening.how === 'island') return LocalRoom.openIsland(module, opening.word, snapshot, opening.seas, gear);

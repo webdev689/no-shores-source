@@ -93,9 +93,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const entrances = playing.foot && parts.dungeons.entrancesOf(playing.foot);
     const drawn = standingDrawers(
       {
-        ...(parts.passages.inHollow() || parts.forest.isles().length > 0
-          ? { city: null, layouts: null, nature: null }
-          : playing.drawers),
+        ...(parts.forest.isles().length > 0 ? { city: null, layouts: null, nature: null } : playing.drawers),
         isles: parts.isles,
         shipModels: parts.shipModels,
         shipLights: parts.shipLights,
@@ -166,8 +164,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // While she speaks the figures are drawn for the tour's eye (last frame's), not the player's own camera.
     const eye = playing.after.seen?.eye ?? null;
     parts.forest.frame(heard.held('use'));
-    parts.passages.frame(heard.held('use'));
-    const [walk, freeHands] = [parts.passages.ways.walk(), handsFree(heard, paused)];
+    const [walk, freeHands] = [parts.ways.walk(), handsFree(heard, paused)];
     const own = here.frame(heard, seconds, clock, {
       paused,
       looking,
@@ -176,7 +173,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       eye,
       walk,
       riders: playing.quests.riders,
-      roomHeld: parts.passages.ways.overIsland(),
+      roomHeld: parts.ways.overIsland(),
     });
     // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
     // asked only in a mission's run, or while its look still holds the view.
@@ -193,7 +190,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
         now: clock,
       }))
         playing.quests.moment(scene, bossMoments.turnOf(scene));
-    const passed = parts.passages.ways.shot(playing.after.shot(own.shot, seconds));
+    const passed = parts.ways.shot(playing.after.shot(own.shot, seconds));
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A phone's next tap is aimed through the shot it sees.
     PHONE.shot = shown.shot;
@@ -233,9 +230,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       dungeonHeard,
     );
     const { body } = walker.player;
-    // A passage's hollow or a forest's block stands alone, under its own climate's sky: none of the landmass's ground
-    // is near it.
-    const bare = parts.passages.hollowAir() ?? parts.forest.air();
+    // A forest's block stands alone, under its own climate's sky: none of the landmass's ground is near it.
+    const bare = parts.forest.air();
     if (!here.mapless && !bare) {
       scene.keepClose([body.x, body.y], parts.closeSource, () => undefined);
       scene.keepMiddle([body.x, body.y], parts.closeSource);
@@ -294,16 +290,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       entrances: here.held.entrances.entrances.map((entrance) => [entrance.x, entrance.y] as const),
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
-    // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows; in
-    // a forest's block, at its questline's marked body or cache there.
-    const inZone = () =>
-      [...here.fight.foes.values()].map((foe) => {
-        const standing = foe.view.health > 0 && foe.view.action.kind !== 'dead';
-        return { at: [foe.view.x, foe.view.y] as const, name: foe.name ?? '', standing };
-      });
-    const questAt = parts.passages.standsIn()
-      ? parts.passages.waypoint(inZone())
-      : (parts.forest.waypoint() ?? guided.at);
+    // In a forest's block the compass points at its questline's marked body or cache there.
+    const questAt = parts.forest.waypoint() ?? guided.at;
     const ward = quests.wardPlate(parts.groundAt);
     const foes = ward ? [...shown.fight.foes, ward] : shown.fight.foes;
     // A Breach's Rewritten are marked so on their plates.
@@ -312,12 +300,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const plated = platedPlayers(here.otherPlayers, [body.x, body.y, body.z], (id) => liftIn(here.fight, id, clock));
     const players = plated.map((each) => (marked.has(each.id) ? { ...each, marked: true } : each));
     const questShown = { ...shown, fight: { ...shown.fight, foes, questAt, players } };
-    const fought = footView.frame(here, questShown, seconds, { size, viewport, groundAt: here.groundAt });
-    const under = (...args: Parameters<Drawer['drawInto']>) => (
-      fought.under.drawInto(...args),
-      parts.pieces.drawInto(...args)
-    );
-    const fight = { ...fought, under: { drawInto: under } };
+    const fight = footView.frame(here, questShown, seconds, { size, viewport, groundAt: here.groundAt });
     // Use held on another player opens their menu, where it does nothing else (a deed or a gate) and no menu or map is
     // up.
     const offered = !paused && !looking && !here.fallen && !hud.usePrompt.showing && !playing.through;
@@ -400,8 +383,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     playing.through = gated ? null : gateWay(playing.landmass, here.node.id, [body.x, body.y]);
     hud.passageOffer(playing.through?.offer ?? null);
     // N raises a map on foot unless a menu is up, the player has fallen or is in a Breach's run, as `openMap` has it:
-    // in a dungeon, the dungeon's; in a passage zone, the web's.
-    const mapless = paused || here.fallen || (here.run !== null && !here.dungeon && !parts.passages.standsIn());
+    // in a dungeon, the dungeon's.
+    const mapless = paused || here.fallen || (here.run !== null && !here.dungeon);
     // While the map is up its button stays, to lower it: a phone has no Escape.
     [offers.map, offers.looking] = [!mapless || looking, looking];
     const placing = placingStrip();
@@ -419,14 +402,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
     // The tracker is set once a frame, so a public event's steps stand in it unblinking, in the quest's place.
-    hud.tasks.show(
-      shown.quest ??
-        parts.passages.tracker() ??
-        parts.forest.tracker() ??
-        patrolTracked(here.gear?.gear) ??
-        quests.tracked,
-    );
-    hud.leaveWarning = parts.passages.leaveWarning();
+    hud.tasks.show(shown.quest ?? parts.forest.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());
     const patrols = patrolNews.hear(here.gear?.gear);
@@ -477,10 +453,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const { foot } = playing;
     // A room gone to that shuts sends the player to their ship, as it would on foot, before its body ever comes.
     if (foot && parts.heed(foot)) return false;
-    const shot = parts.passages.ways.passing(seconds, playing.ready, drawnWhole());
+    const shot = parts.ways.passing(seconds, playing.ready, drawnWhole());
     // Over the island the place gone to is drawn unseen once its room has stood the body, the HUD standing down; the
     // frame the way ends on draws the place too, so its handing over is never a frame of nothing.
-    const drawn = !!foot && (shot === null || shot === 'place' || parts.passages.ways.landed());
+    const drawn = !!foot && (shot === null || shot === 'place' || parts.ways.landed());
     const settled = drawn && footFrame(foot, controls, seconds, size);
     if (shot && shot !== 'place') (scene.draw(shot, size, clock, seconds, []), heldHud(hud, footView, true));
     else if (!shot) playing.foot?.arrive(clock);

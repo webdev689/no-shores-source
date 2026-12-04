@@ -69,7 +69,6 @@ code:
   - server/arrival.ts#cameOutOf
   - server/roomNames.ts#passageRoom
   - server/roomNames.ts#passageAsk
-  - server/passageHost.ts#openPassageRoom
   - server/keeping.ts#changed
   - crates/room/src/judged.rs#mark
   - crates/room/src/entrances.rs#stand_at_spawn
@@ -102,8 +101,8 @@ on Cloudflare.
 - **Its ground:** a node's room stands its bodies on the node's window of the [[Land]], among the boxes of its city a
   body runs into ([[Movement]]). A dungeon's room stands them on the dungeon's own ground in its own frame, whose
   rock, doorways' jambs and pillars are walls no body passes or climbs, kept a body's half-width off ([[Dungeons]]).
-  A passage zone's room stands them on its zone's ground in the zone's own frame, the Forge's under ground or a
-  hollow's heights above it, among its pieces' solids, and runs its deal ([[Passages]]). Any other room stands them on
+  A block of a forest's room stands them on its tract's heights among its blocks ([[Explore's Forest]]). Any other
+  room stands them on
   its course of blocks on open ground at 0 m, or, for a course laid over open sea (`room_open_over_sea`, the
   [[Prologue]]'s wreck), on its blocks over the sea at 0 m.
 - **Joining:** a player gets a number no one else in the room has had, and comes in with all three healing charges
@@ -595,8 +594,7 @@ zone's room its public event (`public_event`, left out of one built on a base wh
 being revived, with their reviver and the hold's share per mille (`reviving`, [[Revives]]); and on an island's own
 ground (a node's room or a sea island's) every ship parked at the room's island, the player's own too, as the sea sends
 a ship (`ships`, at rest), left out of one built on a base while they stand as the base's, one that has none where its
-base had some sent whole, and every traffic id its seas have taken off their routes, whole each time (`taken`); and in a
-passage zone its deal as it stands for the player (`passage`, [[Passages]], "On the wire") |
+base had some sent whole, and every traffic id its seas have taken off their routes, whole each time (`taken`) |
 
 **Plates.** On land each player's plate, what others read over their head ([[Interface]], "Players"), crosses as a table
 of its own: their number, their username (none for a guest), their level, whether a menu is open on their screen, as
@@ -862,44 +860,11 @@ so every decision is Rust and the shell only carries bytes and time.
 
 ## A passage zone's room
 
-- **Its name** (`passageRoom`): `passage-<island>-w<week>-z<zone>`, the island's continent's id, its web's week as
-  `gear::clock::week_of` counts it and the zone's number in the web ([[Passages]]), each number without leading
-  zeros. That is the zone's first public room; `--2` to `--9` after it (`PASSAGE_COPIES`, as many as the page tries)
-  are the next public rooms, each opened when the ones before were full, and `--run-<instance>` a company's route, a run
-  as any other (`privateRun`). Any other spelling is no room, so no other spelling opens a fresh room, nor a public copy
-  of a route. A page may join any copy by its number; each dive is still paid a zone's cache once.
-- **Opening** (`passageHost.ts`): the first join opens the room from its name with the room module's
-  `open_passage`, its ask the island, week, zone, route and the minute (`passageAsk`). Last week's web ("The passage
-  has shifted"), any other week but this one ("That week's passages are gone.") and a zone the web does not hold ("No
-  such passage.") open nothing, the zone never laid, and the host takes the socket only to close it with 4003 and
-  why. A room opened in its week refuses every join with "The passage has shifted" once the week on its clock turns,
-  judged as each join comes (`refusal`).
-- **Who comes in**: it keeps characters as a node's room does. A public room holds eight accounts (`PASSAGE_MOST`),
-  judged as each signs in and again as each is kept, so two signing in together never make nine, and a ninth is
-  closed with 4003 and "Passage full.", for the page to join the next copy; nor is one judged full before its
-  character is given to it, so a ninth is never sent it as kept. Its sockets are held to sixteen, and a socket past
-  them is closed with "Passage full." too (`roomFull`), so the page joins the next copy. A judge of arrivals
-  that throws (the module not laying the web) refuses for now, as accounts that do not answer do. As in a run, no one
-  plays before the room keeps their character, and it keeps no one unkept. A route keeps to its company and its four
-  accounts as a run does. A company's member taking its route joins the room of a member already in that zone's route,
-  as the page finds it among the company's places (`sharedRun`), else the page draws a new instance (`runInstance`).
-- **Arrivals** (`arrives`, judged from the keeper's copy of the character, never the page's): only a character on a
-  dive (`gear::dive::Dive`) of the room's island, week and zone, by its route (a company's dive into a route, a public
-  one into a public room), and only from the island's patrol zone at the seas the dive began at (`Dive::seas`), where
-  the dive begins at the mouth leading to the zone or at the zone's lamp lit this week; from a passage zone of the
-  same web and route whose ways on lead to it, where the rules went on only once its deal was done; from another
-  public copy of its zone, as a full one sends the page on; or rejoining its own room with the dive still in it. Once
-  the week turns, last week's rooms take no one, whoever is still in them. No company playing there lets anyone else
-  in. Out of a lamp's zone a character comes home to the island's patrol zone at the seas its dive began at, once its
-  dive went home from that zone (`go_home`, its lamp lit this dive): the dive is judged, not the week's lamps, which a
-  week turned since may have cleared. The web is laid by the room's own module (`room_passage_web`).
-- **What an arrival is judged by is saved at once** when it moves (`Keeper.changed`): the dive's island, week, zone,
-  route, lamp and Home, and the lamps lit this week with their week. The room keeps a mark of these for each player,
-  set from the character as restored and compared as their gear changes (`crates/room/src/judged.rs`), and the host
-  asks it whether it moved (`room_judged_moved`), so no change reads the character. A move is saved without waiting
-  `SAVE_AFTER_CHANGE_MS`, so the next room reads where the dive went; while a move is unsaved, the next change tries
-  again. A join to
-  any land room that is not the dive's zone ends the dive, its haul lost, as the room's rules do.
+No room is a passage zone's ([[Passages]]): the host opens none, and answers a join asking for one "No such room".
+What an arrival is judged by moves the keeper to save at once (`Keeper.changed`): the trip's hub town, week and depths
+in Explore's forest ([[Explore's Forest]]). The room keeps a mark of these for each player, set from the character as
+restored and compared as their gear changes (`crates/room/src/judged.rs`), and the host asks it whether it moved
+(`room_judged_moved`), so no change reads the character; a move is saved without waiting `SAVE_AFTER_CHANGE_MS`.
 
 ## An outpost's room
 

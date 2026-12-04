@@ -64,7 +64,6 @@ fn public_bytes() -> (usize, usize) {
         arrivals: &[],
         ships: &[],
         taken: &[],
-        passage: None,
         boss_ring: None,
         horses: &[],
         hollow: None,

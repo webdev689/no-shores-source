@@ -234,26 +234,26 @@ test('a room asked after its worker failed is answered none at once, never left 
   assert.equal(await Promise.race([sea.isleWord(1), hung]), '');
 });
 
-test('a passage zone played alone is carried into with the ammunition full, but not the zone left and joined again', (context) => {
+test('a forest’s block played alone is carried into with the ammunition full, but not the block left and joined again', (context) => {
   const fills: boolean[] = [];
-  const zone = {
+  const block = {
     player: 1,
     epoch: 0,
     keptCharacter: () => '{}',
     restore: (kept: string, fill: boolean) => fills.push(fill),
   };
-  context.mock.method(LocalRoom, 'openPassage', () => zone);
+  context.mock.method(LocalRoom, 'openForest', () => block);
   const serve = serveRooms(() => undefined);
-  const ask = (number: number, minute: number) =>
-    JSON.stringify({ island: 'continent-1', week: 2900, zone: number, route: 'public', minute });
-  // In from the patrol zone, which carries nothing played alone; on to zone 12, back into 4 as a way out failed, on.
-  for (const [id, number, minute] of [
-    [1, 4, 1],
-    [2, 12, 2],
-    [3, 12, 3],
-    [4, 4, 4],
+  const ask = (depth: number, minute: number) =>
+    JSON.stringify({ hub: 'underbough', week: 2900, depth, route: 'public', minute });
+  // In from the hub town, which carries nothing played alone; on to depth 2, back into 1 as a way out failed, on.
+  for (const [id, depth, minute] of [
+    [1, 1, 1],
+    [2, 2, 2],
+    [3, 2, 3],
+    [4, 1, 4],
   ]) {
-    serve({ kind: 'open', id, module: compiled, opening: { how: 'passage', ask: ask(number, minute) } });
+    serve({ kind: 'open', id, module: compiled, opening: { how: 'forest', ask: ask(depth, minute) } });
     serve({ kind: 'close', id });
   }
   assert.deepEqual(fills, [true, false, true]);

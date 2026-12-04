@@ -42,8 +42,7 @@ export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'>
   /** Opens the landmass left again in place of the one shown, in the land's worker and drawn, when the hub is not
    *  reached. */
   readonly putBack: (landmass: Playing['landmass']) => Promise<void>;
-  /** The passage zone stood in joined again on its dive, or the forest's block on its trip (`PassageGame.rejoin`);
-   *  none outside one. */
+  /** The forest's block stood in joined again on its trip (`ForestGame.rejoin`); none outside one. */
   readonly zoneBack: () => (() => Promise<void>) | null;
 }
 

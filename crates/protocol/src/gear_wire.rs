@@ -268,7 +268,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         ENTER_BREACH => Asked::EnterBreach,
         _ => {
             let field = crate::field_wire::asked_of(ask.kind(), node);
-            return field.or_else(|| crate::passage_wire::asked_of(ask)).or_else(|| crate::forest_wire::asked_of(ask));
+            return field.or_else(|| crate::forest_wire::asked_of(ask));
         }
     })
 }
@@ -392,7 +392,6 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::Find { number } => args = messages::AskArgs { kind: OPEN_FIND, item: *number, ..args },
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),
-        Asked::Passage(ask) => args = crate::passage_wire::ask_args(*ask, args),
         Asked::Forest(ask) => args = crate::forest_wire::ask_args(*ask, args),
         Asked::ReadNote { dead } => {
             args = messages::AskArgs { kind: crate::forest_wire::FOREST_READ, node: *dead, ..args }

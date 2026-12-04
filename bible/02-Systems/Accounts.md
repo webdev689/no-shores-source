@@ -205,8 +205,8 @@ they play in holds it while they are there.
   `GET /v1/me` answers it beside the account (`place`: `{ "kind": "sea" }`,
   `{ "kind": "social", "node", "at", "facing" }` in metres and radians, `{ "kind": "passage", "room" }` the zone's first
   public room or its company's route's own, or null; `lastPlace.ts`). After the title the page goes there (`relog.ts`):
-  aboard, where the sea room puts the ship it kept; into the dive's zone, which takes the dive back as its rejoin
-  (`PassageGame.resumeIn`; a zone the page cannot lay or join leaves them at Overlook); or into that social space,
+  aboard, where the sea room puts the ship it kept; to Overlook for a passage zone, which no room stands; or into
+  that social space,
   joining its room with `?relog=1`, and the room stands a player whose character last stood in it where they left it, on
   the floor they stood on (`stand_where_left`; where a body no longer fits there, at a spawn). Only logging back in asks
   it: travelling there, taking a gate or coming back from an activity arrives at the arrival. A link dropped and

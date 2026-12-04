@@ -56,7 +56,7 @@ function furled(hull: number): SailRig {
 }
 
 /** Whether `node` stands by its island's coast, where ships lying off it are seen: any but a passage zone, which
- *  stands apart from it (`passages/passageReach.ts`, `zonePlace`). */
+ *  stands apart from it. */
 const byTheCoast = (node: Pick<NodeInfo, 'id'>): boolean => !node.id.startsWith('passage-');
 
 /** Whether `node` is of the island a ship `docked` lies at, by its coast: that sea island's beach (its room named for
