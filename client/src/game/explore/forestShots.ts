@@ -1,14 +1,13 @@
 // Pictures of Explore's forest for judging its look, drawn headless through the game's own renderer: a tract of a
-// hub town's week's trip, laid by the room module as the room lays it, drawn as a passage's hollow is (the islands'
-// ground and modules and the land's own plants, lit by the sky over the region), and its pond's water as the game's
-// scene draws it. The game never imports it.
+// hub town's week's trip, laid by the room module as the room lays it, drawn as open ground is (`groundShots.ts`: the
+// islands' ground and modules and the land's own plants, lit by the sky over the region), and its pond's water as the
+// game's scene draws it. The game never imports it.
 import { type Gpu, TEXTURE_USAGE } from '../../gpu.ts';
 import { gridOf } from '../../islands/islePlan.ts';
 import { groundHeight } from '../../islands/isleGround.ts';
 import { type ForestTract, startForestDoors } from '../../rules/forestRules.ts';
 import type { Shot } from '../camera.ts';
-import { hollowFrames, readBack } from '../passages/passageShots.ts';
-import { PieceView } from '../passages/pieceView.ts';
+import { groundFrames, readBack } from '../groundShots.ts';
 import { tractIsle } from './forestIsle.ts';
 import { pondField } from './forestPond.ts';
 
@@ -123,12 +122,11 @@ async function drawn(
   const gpu = { device, format, context: { getCurrentTexture: () => target } } as unknown as Gpu;
   const grid = gridOf(heights);
   const shot = forestEye(tract, (x, y) => groundHeight(grid, x, y), asked);
-  const pieces = new PieceView(gpu);
   const lit = {
     at: tract.regionAt,
     hour: asked.hour ?? 11,
     ...(tract.pond && { still: pondField(tract.pond, heights) }),
   };
-  await hollowFrames(gpu, tractIsle(tract, heights), shot, lit, () => pieces, asked.packs ?? null);
+  await groundFrames(gpu, tractIsle(tract, heights), shot, lit, null, asked.packs ?? null);
   return readBack(device, target);
 }

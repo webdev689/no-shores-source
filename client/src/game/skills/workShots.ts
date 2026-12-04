@@ -1,15 +1,14 @@
 // Pictures of the life skills' work on an island, headless, for `tools/uiShot.mjs` (`tools/workShots.json`): an
 // island's node as the room module plans it, worked as its act's answer draws it (a tree falling or down to its stump,
 // a rock cracked, a patch reaped, or a node spent), by the islands' own drawers and the fight's marks (the cut, the
-// stump's top, the pieces and chips), as `passageShots.ts` `hollowFrames` draws them. The game never imports it.
+// stump's top, the pieces and chips), as `groundShots.ts` `groundFrames` draws them. The game never imports it.
 import { TEXTURE_USAGE, type Gpu } from '../../gpu.ts';
 import { type IsleShown, gridOf, readIslePlan } from '../../islands/islePlan.ts';
 import { groundHeight } from '../../islands/isleGround.ts';
 import { islePlanner } from '../../network/islePlans.ts';
 import { rockCrackSeed } from '../../veinCrack.ts';
 import type { Shot } from '../camera.ts';
-import { hollowFrames, readBack } from '../passages/passageShots.ts';
-import { PieceView } from '../passages/pieceView.ts';
+import { groundFrames, readBack } from '../groundShots.ts';
 import type { Vec3 } from './contact.ts';
 import { isleNodeLook, type NodeLook } from './nodeShapes.ts';
 import type { SkillAct, WorkShown } from './skillAct.ts';
@@ -97,9 +96,8 @@ export async function workShot(asked: WorkAsked): Promise<string> {
     const usage = TEXTURE_USAGE.renderAttachment | TEXTURE_USAGE.copySource;
     const target = device.createTexture({ size: [960, 540], format: 'rgba8unorm', usage });
     const gpu = { device, format: 'rgba8unorm', context: { getCurrentTexture: () => target } } as unknown as Gpu;
-    const pieces = new PieceView(gpu);
     const lit = { at: [0, 0] as const, hour: asked.hour ?? 11 };
-    await hollowFrames(gpu, shown, shot, lit, () => pieces, null, workOn(look, asked, toward, ground));
+    await groundFrames(gpu, shown, shot, lit, null, null, workOn(look, asked, toward, ground));
     const picture = await readBack(device, target);
     device.destroy();
     return picture;
