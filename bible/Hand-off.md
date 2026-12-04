@@ -25,7 +25,10 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
-- #377 The nightly passes again: every patrol area keeps all its things to smash
+- #373 Hand-off: #370 merged and deployed
+- #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
+- #388 Hand-off: the observations review's last pull requests merged (#385, #386, #387)
+- #389 Haste speeds attacks, Arc Lash is aimed, Dusk Daggers hit harder; three Tenets' new looks
 
 ## Built
 
@@ -70,6 +73,10 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
 Sessions test offline and picture headless. Headless Chromium can lose the game's WebGPU device when other jobs share
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
+
+- **The Tenets revisited (#389)**: tested offline. Unplayed: Arc Lash held on `G` and on a phone's button, its cone
+  turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash, the Dawnflare
+  and Dusk Daggers on a real GPU.
 
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
@@ -228,6 +235,10 @@ yet played by hand or with other players in a deployed room.
 ## Waiting on the owner
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
+
+- **Dusk Daggers' two sounds (#389)**: the whirl while they are out and the cut as they hit, on the
+  "Dusk Daggers Sound Picks" sheet (claude.ai). Each stays silent until picked; a pick then goes in through the
+  `freesound` workflow ([[Sounds Come From Freesound, Judged on a Test Sheet]]).
 
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
