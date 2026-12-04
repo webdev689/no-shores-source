@@ -73,8 +73,8 @@ form) and 16 m more, measured from its own place (the ground's middle, or a Coll
 the room's mesh covers, or anywhere within 14 m of it ([[A Foe Gives Up Only When the Player Is Far Away]]); past that
 it gives them up and walks back. A zone's room that holds events stands 48 foes alive at most and keeps 16 of them for
 its event (the most it stands at once: a Fissure's living foes short of a wave, its fullest wave and its growth or
-Warden); its garrison stands again, calls and arrives, its territories stand, a road's kill goal stands its group, and a
-road's ward, waves, ambush and watchers stand, only while the foes not of the event stay within 32, as in any patrol
+Warden); its garrison stands again, calls and arrives, its territories stand, a quest's kill goal stands its group, and
+a tail's alarm stands, only while the foes not of the event stay within 32, as in any patrol
 ([[Enemies]], "Limits"). The growth, the Warden and Marrow stand half their health more for each player at the event
 beyond the first (the most seen at the Fissure; those on the raid's ground as Marrow comes). The Fissure's growth and
 the raid's tithe-taker the room handles itself: their brains are left be, so neither moves on its own nor strikes; the

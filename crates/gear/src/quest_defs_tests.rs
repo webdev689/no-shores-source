@@ -281,7 +281,7 @@ fn a_task_kept_by_an_id_it_had_before_reads_as_the_task_it_became() {
 }
 
 /// Every task id the file has had, by its quest: one gone from the file must be an old id (`was`) of a task there. A
-/// quest gone whole is no longer listed: a save's place in it is kept as read (`QuestLog::kept_in`).
+/// quest the file does not hold is not listed: a save's place in it is kept as read (`QuestLog::kept_in`).
 const TASK_IDS: &[(&str, &str)] = &[
     ("house", "hear-the-stranger"),
     ("house", "find-your-way"),

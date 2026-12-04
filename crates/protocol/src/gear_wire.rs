@@ -103,7 +103,7 @@ pub const BUY_FROM_SHAPE: u8 = 57;
 pub const SPEAK: u8 = 64;
 /// A fragment chosen for a choice a house's road gave: the Art in `column`, the fragment's place in `node`.
 pub const CHOOSE_FRAGMENT: u8 = 65;
-// 66 stood for a puzzle's point used: retired, never reused.
+// 66 is unassigned: never reuse it.
 /// Acquires the quest walked from the keeper who offers it (`column`: the keeper's number, as `SPEAK`'s).
 pub const ACQUIRE: u8 = 85;
 /// A return to the player's ship asked, which the room answers before the page leaves for the sea.

@@ -213,7 +213,8 @@ impl Sea {
             character.gather_by_skill(Skill::Fishing, table, true, (level, gear::Source::World), &dice)
         });
         let mut vestiges = paid.map_or_else(Vec::new, |paid| {
-            let feat = gathered_more(character, paid.material, false, gear::quests::quests());
+            let feat =
+                gathered_more(character, paid.material, false, self.quest_defs.unwrap_or_else(gear::quests::quests));
             character.saw(&feat, day);
             self.harbour.guilds.saw(player, character, week, &feat, &present);
             paid.vestiges

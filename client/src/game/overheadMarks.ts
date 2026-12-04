@@ -194,8 +194,8 @@ export const glassAt = (x: number, y: number, ground: number, up: number): Marke
 });
 
 /** The marks over the uses the gear and a dungeon tell of that wear none of their own (the owner's "Unmarked ones"):
- *  the glass over each node standing for the player that their full stock does not refuse, each patrol beacon, each
- *  quest puzzle point not yet lit, and a dungeon's portal once it opens, and the Warrens' hollow wall once it has given
+ *  the glass over each node standing for the player that their full stock does not refuse, each patrol beacon, and a
+ *  dungeon's portal once it opens, and the Warrens' hollow wall once it has given
  *  way (never before: nothing marks it); and over a dungeon's way out its door, over its lintel, but in a passage zone
  *  under ground, whose way in is no way out. */
 export function glassOver(

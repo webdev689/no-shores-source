@@ -82,12 +82,11 @@ export type Speak = (counter: string, ask: (asked: GearAsk) => void) => Use | nu
 
 /** The use within reach of a player at (x, y): a station's offer (its keeper spoken with where `speak` says so), then
  *  Shape's, before a node, so a counter is never lost to one. A node is offered by its act and skill, with the
- *  player's level in it, but not one the room says their full stock refuses (`full`). A puzzle's point, a chapter of
- *  lore and a node are offered only on the player's level with nothing solid between, as the room judges it
- *  (`reach.ts`), where their feet's height `feet` is said. A chest or a container is offered before all of these
- *  (`finds.ts`); every one on horseback too, where E gets the rider down first (`Foot.use`). Of nodes within reach,
- *  the one nearest the `look` (a bearing, radians clockwise from north) is offered, as the act is worked where the
- *  look meets it. */
+ *  player's level in it, but not one the room says their full stock refuses (`full`). A chapter of lore and a node are
+ *  offered only on the player's level with nothing solid between, as the room judges it (`reach.ts`), where their
+ *  feet's height `feet` is said. A chest or a container is offered before all of these (`finds.ts`); every one on
+ *  horseback too, where E gets the rider down first (`Foot.use`). Of nodes within reach, the one nearest the `look` (a
+ *  bearing, radians clockwise from north) is offered, as the act is worked where the look meets it. */
 export function useAt(
   x: number,
   y: number,

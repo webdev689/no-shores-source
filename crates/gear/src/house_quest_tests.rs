@@ -1,4 +1,4 @@
-//! The houses' quests over the roads they replace: a save part-way along a road, or with it done, walks the house's
+//! The houses' quests and a save from a road: a save part-way along a road, or with it done, walks the house's
 //! quest from its first step keeping all it earned, and the quest gives its Art and Tenets nothing twice; the
 //! Lamplighters hold Dawnflare before foes are felled with their Art; and only the quest's own house's spells fell
 //! foes for it.

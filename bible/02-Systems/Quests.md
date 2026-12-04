@@ -507,8 +507,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 ## On the wire
 
 - **Asks**: 85 acquires the quest walked from the keeper who offers it (`column`: their number, as 64's), answered
-  only within reach of their counter and while it waits for them. 66 is retired. 64 speaks with a keeper (`column`: a
-  house's
+  only within reach of their counter and while it waits for them. 66 is unassigned, never reused. 64 speaks with a
+  keeper (`column`: a house's
   number, or 10 the Mage, 11 the vault, 12 the Armorsmith, 13 the Weaponsmith, 14 the Tailor, 15 the Tack, 16 the
   Harbourmaster, 17 the Postmaster), answered only within reach of that counter; 18 the stranger, answered anywhere in
   a social space; 65 chooses a core (`column`: the Art's number, `node`: the core's place in its Art's list).

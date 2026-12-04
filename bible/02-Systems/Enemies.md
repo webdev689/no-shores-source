@@ -426,7 +426,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
 Some foes stand already and others arrive, as in Destiny
 ([[Some Foes Stand Already, Others Arrive by the Tithe's Airships and the Lattice's Crystal]]; every number Claude's,
 in [[Foe Arrivals as Claude Builds Them]]). Already standing: a garrison as its room opens, a site's or a quest's
-group as a player comes near, an escort's ambush and a step's watchers, a dungeon's bands, the prologue's boarders,
+group as a player comes near, a tail's alarm, a dungeon's bands, the prologue's boarders,
 companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
 
 - **By airship**, the Grey Tithe's, under the open sky (a node's land or an island's; nowhere else, where they stand as

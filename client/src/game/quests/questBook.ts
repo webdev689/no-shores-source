@@ -201,11 +201,6 @@ export function trackedOf(
   return { name: now.quest.name, task: now.task.task, steps };
 }
 
-/** The task's first goal of `kind`, if it has one. */
-export function goalOf(state: QuestState | null | undefined, kind: string): Goal | null {
-  return walked(state)?.task.goals.find((goal) => goal.kind === kind) ?? null;
-}
-
 /** The line a goal says as it fails: a tail's quarry noticing the player. */
 export const failLine = (goal: Goal): string | undefined => goal.noticed;
 

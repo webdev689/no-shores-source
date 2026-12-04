@@ -27,7 +27,7 @@ export function reachesBox(feet: Point3, held: readonly [number, number, number,
 }
 
 /** Whether the player reaches a thing with no height of its own lying on the ground at (x, y), as the room lays it: a
- *  resource node, a chapter of lore, a wreck's heap, a puzzle's point. */
+ *  resource node, a chapter of lore, a wreck's heap. */
 export function reachesGround(feet: Point3, x: number, y: number): boolean {
   return judged ? judged.reaches(feet, [x, y, judged.groundAt(x, y)]) : true;
 }

@@ -103,7 +103,7 @@ export const ASKS = {
    *  (`column` the Art, `node` the fragment's place in its Art's list). */
   speakWith: 64,
   chooseFragment: 65,
-  // 66 stood for a puzzle's point used: retired, never reused.
+  // 66 is unassigned: never reuse it.
   /** The quest walked acquired from the keeper who offers it, by their number in `column` as `speakWith`'s: at their
    *  counter. */
   acquire: 85,

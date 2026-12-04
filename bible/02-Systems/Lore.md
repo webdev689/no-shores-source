@@ -55,8 +55,7 @@ as the pages disagree ([[Soundings Follows the Breach, and Valeguard's Chapel St
   - `story`: as the story ends.
   - `quest`: as a quest's task is done, the quest's id and the task's ([[Quests]]).
   - `place`: lying in the world, at a place of a node as its layout names it (as a quest's goals name them), `at`
-    metres from its middle at `bearing` degrees clockwise from north, at a run too, where a puzzle's point is turned by
-    the run's way in and moved onto walked ground (a chapter is neither; none lies at a run).
+    metres from its middle at `bearing` degrees clockwise from north (none lies at a run).
   - `breach`: as a Breach's encounter is first won or its hidden chest first opened, the Breach's id and the find's
     key ([[Breaches]]).
   - `lamp`: as the character lights their first lamp in the passages ([[Passages]]); no chapter is found so.

@@ -90,7 +90,8 @@ fn a_horde_lends_only_its_houses_art_not_another_worn() {
     let lamp = gear::factions::factions().faction(2).expect("another house").art;
     let (mut room, player, _) = horde(1, Some(lamp));
     run(&mut room, 2);
-    assert!(!room.unbounded(player), "another house's Art worn");
+    let brought = room.forest_block().and_then(|block| block.waves.as_ref()).is_some_and(|waves| waves.called > 0);
+    assert!(brought && !room.unbounded(player), "its waves brought, and another house's Art worn");
     room.players.get_mut(&player).expect("in").casting.tenets = [1.0; 2];
     assert!(!cast(&mut room, player, 1), "the other house's unearned Tenet refused");
 }

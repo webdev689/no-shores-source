@@ -188,7 +188,7 @@ impl Room {
     }
 
     /// An Anima of the caster's still out, ended as another is cast in its place: none charges while one is out, so
-    /// only an Art held unbounded (a horde's, `steps_horde.rs`) casts one over another.
+    /// only an Art held unbounded (a horde's, `forest_waves.rs`) casts one over another.
     pub(crate) fn end_anima(&mut self, caster: PlayerId) {
         self.end_animas(caster, |_| true);
     }

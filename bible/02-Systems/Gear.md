@@ -734,7 +734,7 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a player takes, opens, searches, gathers,
 reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
 across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a public event's chest, a
-Fissure's shard, a resource node, a chapter of the lore, a wreck, a quest's puzzle point, the Breach's Lodestone and its
+Fissure's shard, a resource node, a chapter of the lore, a wreck, the Breach's Lodestone and its
 hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
 are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
 
@@ -751,8 +751,7 @@ are not among them: a keeper is reached across their counter, and the marks over
   (`reaches_solid`).
 - **Its foot.** A thing with no height of its own (a node on a sea island or a patrol, a chapter of the lore, a
   wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it; a
-  passage's node and its pieces keep the height they are laid at, and a puzzle's point the height of the floor it
-  stands on.
+  passage's node and its pieces keep the height they are laid at.
 - **On the page.** The page offers E only where the room would take it (`client/src/game/reach.ts`): it asks the same
   rule of the room's rules running in the browser (`fighter_reaches`, `fighter_reaches_box`, `fighter_reaches_solid`),
   on the course and ground the player's prediction stands on, set as each room on foot is entered.

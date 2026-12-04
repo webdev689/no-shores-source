@@ -147,7 +147,7 @@ impl Room {
             self.ground_lodestone(player);
             return;
         }
-        // A horde lends the worn Art whole: a Tenet its road has not yet given is cast too (`steps_horde.rs`).
+        // A horde lends the worn Art whole: a Tenet its quest has not yet given is cast too (`forest_waves.rs`).
         let lent = self.unbounded(player);
         let Some((cast, found)) = cast.zip(self.players.get_mut(&player)) else { return };
         let character = &found.character;
@@ -180,7 +180,7 @@ impl Room {
                 casting.anima = 0.0;
                 (found.gear_changed, found.gear_urgent) = (true, true);
             }
-            // Unbounded, what a cast spent last tick is full again, its word sent at once (`steps_horde.rs`).
+            // Unbounded, what a cast spent last tick is full again, its word sent at once (`forest_waves.rs`).
             if unbounded.contains(id) && (casting.anima < 1.0 || casting.tenets.iter().any(|tenet| *tenet < 1.0)) {
                 (casting.anima, casting.tenets) = (1.0, [1.0; 2]);
                 (found.gear_changed, found.gear_urgent) = (true, true);
