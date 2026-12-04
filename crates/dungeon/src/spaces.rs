@@ -70,7 +70,8 @@ pub(crate) struct SpacePlan {
 
 /// A space as laid: its block, its kind, its landings (the rim cells its doorways open onto, the one a body comes in at
 /// and the one it leaves by), its floor room, its ledges in the order a body takes them from the entry, each a box
-/// (min x, min y, max x, max y, bottom, top), its sights (`sights.rs`), and a Crossing's way of opening.
+/// (min x, min y, max x, max y, bottom, top), its sights (`sights.rs`), a Crossing's way of opening, and a Chasm's
+/// moving platform (`platform.rs`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Space {
     pub block: usize,
@@ -81,6 +82,7 @@ pub struct Space {
     pub ledges: Vec<[f64; 6]>,
     pub sights: crate::Sights,
     pub crossing: Option<crate::Crossing>,
+    pub platform: Option<crate::Platform>,
 }
 
 /// The spaces of a dungeon of `counts` storeys a block, none deeper than `most`: none on a linear way or in one too
@@ -374,6 +376,7 @@ impl Dungeon {
                 ledges: Vec::new(),
                 sights: crate::Sights::default(),
                 crossing: None,
+                platform: None,
             };
         };
         let landing = |storey: usize, opening: Opening| {
@@ -382,7 +385,7 @@ impl Dungeon {
         };
         let (top, floor) = (storey_floor(0), storey_floor(bottom));
         let mut lane = Lane::named(&format!("ledges:{seed}:{}", planned.block));
-        let mut crossing = None;
+        let (mut crossing, mut platform) = (None, None);
         let ledges = match planned.kind {
             SpaceKind::Chasm => {
                 let (from, to) = (porch_box(entry, top), porch_box(exit, top));
@@ -396,6 +399,7 @@ impl Dungeon {
                 let mut ledges = vec![from];
                 ledges.extend(stones(&mut lane, &from, &to, top, &turns));
                 ledges.push(to);
+                platform = crate::platform::lay_platform(seed, planned.block, &mut ledges, &turns, top);
                 ledges
             }
             SpaceKind::Crossing => {
@@ -458,6 +462,7 @@ impl Dungeon {
             ledges,
             sights: crate::Sights::default(),
             crossing: crossing.map(|crossing| crossing.moved(west, north)),
+            platform: platform.map(|platform| platform.moved(west, north)),
         }
     }
 

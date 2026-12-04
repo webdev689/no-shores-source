@@ -65,6 +65,8 @@ export class Fighting {
    *  player bears the Lodestone, which the room makes bare handed. */
   private ahead = 0;
   private breachSeals: number | null = null;
+  /** The room ticks the last input was stepped between: its input before's and its own (`Asked.before`). */
+  private stepped: readonly [number, number] | null = null;
   /** Whether a Breach's fight is on, as the room last sent it. */
   get inBreach(): boolean {
     return this.breachSeals !== null;
@@ -158,7 +160,7 @@ export class Fighting {
     if (this.link.joins === this.joined) return;
     this.joined = this.link.joins;
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
-    this.sentLately = [];
+    [this.sentLately, this.stepped] = [[], null];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
     this.anima = new OwnAnima();
     this.foes.clear();
@@ -182,6 +184,12 @@ export class Fighting {
   /** The room tick of the last snapshot taken. */
   get roomTick(): number {
     return Number(this.seen);
+  }
+
+  /** The room ticks the player's last input was stepped between, a Chasm's platform drawn between them as the frame
+   *  comes from one to the other (`Foot.platformTick`); the last word's before any. */
+  get platformTicks(): readonly [number, number] {
+    return this.stepped ?? [this.roomTick, this.roomTick];
   }
 
   /** How many ticks the player's predicted fighter runs ahead of the room's last word: the inputs it has not taken. */
@@ -361,7 +369,9 @@ export class Fighting {
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
     const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
-    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
+    this.stepped = [this.stepped?.[1] ?? stepAt - 1, stepAt];
+    const [before] = this.stepped;
+    const asked: Asked = { intent, view, arms, tick: stepAt, before, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
@@ -395,13 +405,14 @@ export class Fighting {
     // Kept to go again with the next, on a link that may lose one; a WebSocket keeps none.
     const resend = this.link.resend ?? 0;
     this.sentLately = resend > 0 ? [...this.sentLately, sent].slice(-resend) : [];
+    this.rules.setPlatformTicks(asked.before, asked.tick);
     // Dead, the room steps the fighter as it lies, whatever is asked: nothing is swung or shot, and it falls on.
     if (this.standing.kind === 'dead') {
       this.struck = null;
       this.fighter = asked.after = this.lying(this.fighter, view);
       return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
     }
-    const before = this.fighter[BLOWS_AT] ?? 0;
+    const blows = this.fighter[BLOWS_AT] ?? 0;
     const drawing = this.fighter[ACTION_AT] === DRAW;
     this.standBreach(asked.tick);
     const was = this.own?.action;
@@ -416,7 +427,7 @@ export class Fighting {
       this.shotsLoosed += 1;
     }
     if (drawing && this.fighter[ACTION_AT] === IDLE) this.drawsDropped += 1;
-    if ((this.fighter[BLOWS_AT] ?? 0) !== before) this.swingsBegun += 1;
+    if ((this.fighter[BLOWS_AT] ?? 0) !== blows) this.swingsBegun += 1;
     // The swing under way, the page's or one the room's word began, is the chain's last.
     const swinging = this.fighter[ACTION_AT] === ATTACK;
     if (swinging) this.struck = this.fighter[ACTION_AT + 1] ?? this.struck;
@@ -477,6 +488,7 @@ export class Fighting {
         const holding = this.anima.heard(Number(snapshot.tick), seen.acknowledged, whole);
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
+          this.rules.setPlatformTicks(asked.before, asked.tick);
           // The room took every input after a death as the body lying, whatever the input asked.
           if (dead) return (asked.after = this.lying(fighter, asked.view));
           this.standBreach(asked.tick);

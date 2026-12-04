@@ -4,6 +4,7 @@ import { startRoomDoor } from '../../../server/roomDoor.ts';
 import type { LaidBox } from '../rules/brokenCourse.ts';
 import type { Block } from '../rules/movementRules.ts';
 import type { CollapseLaid, MuralLayout, RelicLayout, SpaceLayout, StatueLayout } from './dungeonPieces.ts';
+import { platformBlocks } from './dungeonPlatforms.ts';
 
 type Triple = readonly [number, number, number];
 
@@ -500,12 +501,13 @@ const CHANDELIER = 6;
 const OWN_SOLIDS: ReadonlySet<number> = new Set([2, 3, 4, 7, 8]);
 
 /** The course, every cell of rock beside an open one on its storey (on the top storey standing over the ceilings,
- *  on any other up to the floor over it), the slabs between storeys, the cracked walls while they stand, and the
- *  pots, urns, barrels, rubble, leaning walls and scaffolds: what the camera keeps short of and the shots stop on. */
+ *  on any other up to the floor over it), the slabs between storeys, the cracked walls while they stand, the pots,
+ *  urns, barrels, rubble, leaning walls and scaffolds, and the Chasms' platforms where they stand
+ *  (`standPlatforms`): what the camera keeps short of and the shots stop on. */
 export function seenBlocks(layout: DungeonLayout): Block[] {
   const own = (layout.breakables ?? []).filter(([kind]) => OWN_SOLIDS.has(kind));
   const stood = own.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
-  const blocks = [...courseOf(layout), ...wallBlocksOf(layout), ...stood];
+  const blocks = [...courseOf(layout), ...wallBlocksOf(layout), ...stood, ...platformBlocks(layout)];
   for (let storey = 0; storey < storeysOf(layout); storey++) {
     const bottom = floorOf(layout, storey);
     const top = storey === 0 ? ROCK_TOP_M : floorOf(layout, storey - 1);

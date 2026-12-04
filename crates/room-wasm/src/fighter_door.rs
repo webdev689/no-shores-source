@@ -12,6 +12,7 @@ use movement::Heights;
 use movement::floats::BLOCK_FLOATS;
 use movement::heights::RIM_CELL_M;
 use room::Floor;
+use room::dungeon_ground::platforms::{platform_blocks, platform_tick};
 use std::cell::RefCell;
 
 thread_local! {
@@ -22,6 +23,8 @@ thread_local! {
     /// A dungeon's course as set, the blocks each Crossing's piece lays once worked by its number, and those worked
     /// when its course was last made.
     static CROSSINGS: RefCell<Crossings> = RefCell::new(Crossings::default());
+    /// The room ticks the next prediction rides a dungeon's platforms between, as the room reckons its input's.
+    static PLATFORM_TICKS: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) };
 }
 
 type Crossings = (Vec<movement::Block>, Vec<(usize, movement::Block)>, Vec<usize>);
@@ -134,6 +137,12 @@ pub fn set_breach(open: u8, tick: u64) -> bool {
     true
 }
 
+/// Keeps the room ticks every later prediction rides a dungeon's platforms between (`platform_tick`): the tick the
+/// input before was stepped at and its own, as the room reckons them from what each input said it saw.
+pub fn set_platform_ticks(before: u64, tick: u64) {
+    PLATFORM_TICKS.with(|kept| kept.set((before, tick)));
+}
+
 /// Keeps a passage zone's ground for predicting a fighter without a room, from the JSON ask `room_open_passage` takes
 /// (its island, week and zone): under ground the Forge's floor and the pieces' solids, above ground the hollow's
 /// heights and its blocks, as `Room::passage` stands bodies on them. Answers whether the ask named a zone.
@@ -202,10 +211,11 @@ pub fn predict(bytes: &[u8]) -> Vec<u8> {
     let fighter = Fighter::from_floats(fighter).holding(combat::Arms::from_code(whole(*arms)));
     let intent = combat::Intent::from_floats(intent);
     let mut hits = Vec::new();
+    let ticks = PLATFORM_TICKS.with(std::cell::Cell::get);
     let (next, shot) = COURSE.with(|course| {
         FLOOR.with(|floor| {
             let (blocks, floor) = (course.borrow(), floor.borrow());
-            let (next, happening) = combat::player_tick(whole(*id), &fighter, &intent, &view, &*blocks, &*floor);
+            let (next, happening) = platform_tick(whole(*id), &fighter, &intent, &view, (&*blocks, &*floor), ticks);
             if let Some(combat::Happening::Struck(attack)) = &happening {
                 hits = hits_of(whole(*id), &next, attack, &view, &blocks, &floor);
             }
@@ -218,7 +228,9 @@ pub fn predict(bytes: &[u8]) -> Vec<u8> {
                 .filter(|(_, other)| other.side != fighter.side && !other.dead())
                 .map(|(other, seen)| (*other, [seen.body.x, seen.body.y, seen.body.z]))
                 .collect();
-            let stop = match combat::shots::fly(&shot, &blocks, &*floor, &bodies) {
+            // A ball meets a dungeon's platforms where they stand at its input's tick, as the room flies it.
+            let met: Vec<Block> = blocks.iter().copied().chain(platform_blocks(floor.platforms(), ticks.1)).collect();
+            let stop = match combat::shots::fly(&shot, &met, &*floor, &bodies) {
                 combat::shots::Flight::Stopped { at, .. } => at,
                 combat::shots::Flight::Flying(flown) => flown.at,
             };
@@ -354,6 +366,12 @@ pub unsafe extern "C" fn fighter_passage(address: *const u8, length: usize) -> u
 #[unsafe(no_mangle)]
 pub extern "C" fn fighter_breach(open: u32, tick: u32) -> u32 {
     u32::from(set_breach(u8::try_from(open).unwrap_or(u8::MAX), u64::from(tick)))
+}
+
+/// Keeps the room ticks every later prediction rides a dungeon's platforms between (`set_platform_ticks`).
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_platforms(before: u32, tick: u32) {
+    set_platform_ticks(u64::from(before), u64::from(tick));
 }
 
 /// Keeps the deck whose grid's numbers are written at `address` for predicting; 1 if they were a grid, 0 if not.

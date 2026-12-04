@@ -163,8 +163,12 @@ fn a_spaces_ledges_stand_inside_it_from_porch_to_porch_or_floor_none_in_another_
                 SpaceKind::Descent => assert!(first[5] == top && last[4] == floor && last[5] - floor <= 3.0 + 1e-9),
                 SpaceKind::Shaft => assert!(last[5] == top && first[4] == floor && first[5] - floor <= 3.0 + 1e-9),
             }
-            for pair in ledges.windows(2) {
+            for (at, pair) in ledges.windows(2).enumerate() {
                 let (rise, apart) = (pair[1][5] - pair[0][5], gap(&pair[0], &pair[1]));
+                // A Chasm's platform carries a body across its one gap (`platform_tests`).
+                if space.platform.is_some_and(|platform| platform.after == at) {
+                    continue;
+                }
                 if apart > 1e-9 {
                     leaps += 1;
                     assert!((0.8..=2.6).contains(&apart), "a leap of {apart} m");

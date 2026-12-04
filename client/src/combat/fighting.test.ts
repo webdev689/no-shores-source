@@ -198,6 +198,7 @@ function fightByHand() {
     ),
     strokeReach: () => 1,
     setRing: (ring: unknown) => (calls.push(`ring ${JSON.stringify(ring)}`), false),
+    setPlatformTicks: () => undefined,
   } as unknown as CombatRules;
   const sent: Uint8Array[] = [];
   const link = { player: 1, dressed: [], joins: 1, rejoining: false, lost: null, quiet: false, sent, pump: () => {} };

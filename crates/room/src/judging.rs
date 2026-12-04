@@ -501,7 +501,7 @@ impl Room {
                 .filter(|(id, fighter)| fighter.side != side && !fighter.dead() && !self.spares(shot.owner, *id))
                 .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
                 .collect();
-            let flight = self.ring_stops(&shot, fly(&shot, &self.blocks, &self.floor, &bodies));
+            let flight = self.ring_stops(&shot, fly(&shot, &self.shot_course(self.clock), &self.floor, &bodies));
             if let Flight::Stopped { at, .. } = flight
                 && combat::shots::shot_numbers(shot.ranged).0 <= 0.0
             {
@@ -546,7 +546,10 @@ impl Room {
             .filter(|(id, fighter)| self.foes.contains_key(id) && !fighter.dead() && !fighter.side.is_players())
             .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
             .collect();
-        let (stop, struck, stopped) = match self.ring_stops(shot, fly(shot, &self.blocks, &self.floor, &bodies)) {
+        // A ball flies among the platforms where they stood as the shooter's screen stepped it.
+        let tick = self.players.get(&shot.owner).map_or(self.clock, |found| found.riding.input().1);
+        let flight = fly(shot, &self.shot_course(tick), &self.floor, &bodies);
+        let (stop, struck, stopped) = match self.ring_stops(shot, flight) {
             Flight::Stopped { at, struck } => (at, struck, true),
             Flight::Flying(next) => (next.at, None, false),
         };

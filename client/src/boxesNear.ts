@@ -116,10 +116,13 @@ class BoxGrid {
   }
 }
 
-/** Whether a box is binned on the grid: one not finite, or inside out, is kept apart. */
+/** The boxes that move where they stand once binned (a Chasm's platform, `dungeonPlatforms.ts`), kept apart. */
+export const MOVING = new WeakSet<Block>();
+
+/** Whether a box is binned on the grid: one not finite, inside out or moving is kept apart. */
 function binnable(block: Block): boolean {
   const { minX, minY, maxX, maxY } = block;
-  return Number.isFinite(minX + minY + maxX + maxY) && minX <= maxX && minY <= maxY;
+  return Number.isFinite(minX + minY + maxX + maxY) && minX <= maxX && minY <= maxY && !MOVING.has(block);
 }
 
 /** Each list's grid, with the list's length and ends as it was binned: a list made anew in place (a Breach's, as its

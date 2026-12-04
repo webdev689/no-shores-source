@@ -101,6 +101,9 @@ export interface CombatRules {
   /** Keeps a Breach's run for every later prediction: open ground under its blocks as its room stands them at room tick
    *  `tick` with the seals `open` (a bit each), made anew only as a seal or a slab changes; true if it was. */
   setBreach(open: number, tick: number): boolean;
+  /** Keeps the room ticks every later prediction rides a dungeon's platforms between: the input before's and its own,
+   *  as the room reckons them (crates/room/src/dungeon_platforms.rs). */
+  setPlatformTicks(before: number, tick: number): void;
   /** Breaks down in the dungeon predicted on what the snapshot's bits say a hit broke there, and stands the rest
    *  again (crates/room/src/breakables.rs), and in a patrol takes their boxes out of the course; false where the
    *  ground is no dungeon's. */
@@ -157,6 +160,7 @@ interface FightExports {
   fighter_passage(address: number, length: number): number;
   fighter_heights(address: number, length: number): number;
   fighter_breach(open: number, tick: number): number;
+  fighter_platforms(before: number, tick: number): void;
   fighter_broken(address: number, length: number): number;
   fighter_rim(address: number, length: number): number;
   fighter_predict(address: number, length: number): bigint;
@@ -244,6 +248,8 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
       course.forget();
       return exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1;
     },
+    setPlatformTicks: (before, tick) =>
+      exports.fighter_platforms(Math.max(0, Math.floor(before)) >>> 0, Math.max(0, Math.floor(tick)) >>> 0),
     setBroken: (bits) => {
       course.setBroken(bits);
       const bytes = Uint8Array.from(bits);
