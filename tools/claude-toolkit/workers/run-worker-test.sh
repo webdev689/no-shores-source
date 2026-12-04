@@ -10,7 +10,10 @@ git config user.email test@example.invalid; git config user.name test; git remot
 git commit -q --allow-empty -m pushed; git push -q origin HEAD:refs/heads/main 2>/dev/null; git fetch -q origin
 pushed=$(git rev-parse HEAD); git commit -q --allow-empty -m local
 mkdir -p "$T/wt"; git worktree add -q --detach "$T/wt/w1" "$pushed"; git worktree add -q --detach "$T/wt/w2" HEAD
-start() { bash "$KIT/workers/run-worker.sh" "$T/wt/$1" "$T/brief" 2>&1; echo "exit $?"; }
+# A refusal that breaks reaches these stand-ins, which fail loudly, never a live headless session.
+mkdir -p "$T/bin"; for c in claude serena headroom; do printf '#!/bin/sh\necho "STARTED %s"; exit 99\n' "$c" > "$T/bin/$c"; done
+chmod +x "$T/bin"/*
+start() { PATH="$T/bin:$PATH" bash "$KIT/workers/run-worker.sh" "$T/wt/$1" "$T/brief" 2>&1; echo "exit $?"; }
 printf 'The task.\nBase: %s\n' "$(git rev-parse HEAD)" > "$T/brief"
 said=$(start w1); grep -q "is not the brief's Base" <<<"$said" && grep -q 'exit 2' <<<"$said" ||
   fail "a worktree at another commit than the brief's Base: was not refused: $said"

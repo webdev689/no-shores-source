@@ -34,6 +34,8 @@ write('client/src/draw.ts', 'export const look = (d: GPUDevice) => d;\n')
 write('client/src/sum.mjs', 'export const sum = (a, b) => a - b;\n')
 write('bible/note.md', '# Note\n\nThe ship sails at 42 knots (`crates/gear/src/lib.rs`).\nAnother 42 unrelated.\n')
 write('bible/other.md', '# Other\n\nIt holds 42 too.\n')
+write('client/src/old.mjs', 'export const old = 1;\n')
+write('bible/05-Decisions/Within 45° of Square.md', '# Within 45° of Square\n')
 sh('git', 'add', '-A'); sh('git', 'commit', '-qm', 'base'); base = sh('git', 'rev-parse', 'HEAD').strip()
 os.makedirs(os.path.join(T, 'wt', 'reports')); open(os.path.join(T, 'wt', 'reports', 'w1.base'), 'w').write(base + '\n')
 time.sleep(1.1)  # the change's commit is a second newer than anything before it
@@ -43,6 +45,8 @@ write('client/src/sum.mjs', 'export const sum = (a, b) => a + b;\n')
 write('client/src/sum.test.mjs', "import test from 'node:test';\nimport assert from 'node:assert';\nimport { sum } from "
       "'./sum.mjs';\ntest('adds two numbers', () => assert.equal(sum(2, 2), 4));\ntest('always holds', () => "
       "assert.ok(true));\n")
+os.remove(os.path.join(wt, 'client/src/old.mjs'))
+write('bible/05-Decisions/Within 45° of Square.md', '# Within 45° of Square\n\nChanged.\n')
 sh('git', 'add', '-A'); sh('git', 'commit', '-qm', 'change')
 
 if a.base_of(wt) != base: fail('the base is not the fork commit run-worker.sh wrote')
@@ -75,6 +79,8 @@ open(report, 'w').write('- always holds and\n  the like: Not needed, because it 
 if a.never_fails(wt, base, diff, files, [], report): fail('a test the report excuses was still marked')
 if a.never_fails(wt, base, diff, files, ['?? x']) != ['NEVER FAILS not checked: the worktree has uncommitted files']:
     fail('a dirty worktree was reverted')
+if not any('Within 45° of Square' in l for l in a.decision_edits(files)):
+    fail('a decision note whose name git quotes was not named: ' + str(files))
 if len(a.decision_edits(['bible/05-Decisions/X.md', 'bible/Claude-Calls.md', 'bible/03-Code/Y.md'])) != 2:
     fail('an edit to a decision or a calls note was not named')
 open(report, 'w').write('- P0 a.rs:3 crash. reproduced: cargo test -p a crash\n- P1 b.rs:9 wrong sum\n'

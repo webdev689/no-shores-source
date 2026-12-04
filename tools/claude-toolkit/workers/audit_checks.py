@@ -8,7 +8,8 @@ DRAWS = re.compile(r'\b(GPU\w*|WGSL|@vertex|@fragment|CanvasRenderingContext2D|g
 
 
 def git(wt, *args):
-    return subprocess.run(['git', '-C', wt, *args], capture_output=True, text=True).stdout
+    # quotePath off: a name such as a decision's "45°" comes back as itself, not quoted with octal escapes.
+    return subprocess.run(['git', '-C', wt, '-c', 'core.quotePath=false', *args], capture_output=True, text=True).stdout
 
 
 def base_of(wt):
@@ -27,7 +28,7 @@ def base_of(wt):
 
 
 def changed(wt, base):
-    return [f for f in git(wt, 'diff', '--no-renames', '--name-only', f'{base}...HEAD').splitlines() if f]
+    return [f for f in git(wt, 'diff', '--no-renames', '--name-only', '-z', f'{base}...HEAD').split('\0') if f]
 
 
 def packages(wt):
@@ -206,37 +207,41 @@ def never_fails(wt, base, diff, files, dirty, report=''):
     if pid and pid != os.environ.get('RUN_WORKER_PID') and os.path.exists('/proc/' + pid):
         return [f'NEVER FAILS not checked: the worker is still running (pid {pid}); audit it once it ends']
     crates = packages(wt)
-    at_base = set(git(wt, 'ls-tree', '-r', '--name-only', base, '--', *code).split())
+    at_base = set(git(wt, 'ls-tree', '-r', '-z', '--name-only', base, '--', *code).split('\0')) - {''}
+    before = git(wt, 'status', '--porcelain')
     out = []
     # stop-worker.sh's TERM must still write the worktree back: Python skips `finally` on a TERM it does not handle.
     def stop(*_): raise SystemExit(143)
     signal.signal(signal.SIGTERM, stop)
     try:
-        if at_base:
-            git(wt, 'checkout', base, '--', *sorted(at_base))
+        if at_base and subprocess.run(['git', '-C', wt, 'checkout', base, '--', *sorted(at_base)],
+                                      capture_output=True).returncode:
+            return ['NEVER FAILS not checked: the base\'s code could not be checked out (is the worktree\'s git busy?)']
         for f in set(code) - at_base:
             if os.path.exists(os.path.join(wt, f)):
                 os.remove(os.path.join(wt, f))
         for f, names in tests.items():
             for name in names:   # one at a time: a sibling failing on the base's code must not hide one that passes
                 if f.startswith('crates/'):
-                    run = ['cargo', 'test', '-q', '-p', crates.get(f.split('/')[1], ('',))[0], '--', name]
-                    passed = r'test result: ok\. [1-9]'
+                    run = ['cargo', 'test', '-p', crates.get(f.split('/')[1], ('',))[0], '--', name]
+                    passed = rf'(?m)^test (\S+::)?{re.escape(name)} \.\.\. ok$'
+                    ran = rf'(?m)^test (\S+::)?{re.escape(name)} \.\.\. '
                 else:
                     run = ['node', '--test', f'--test-name-pattern=^{re.escape(name)}$', f]
-                    passed = r'(?m)^# pass [1-9]'
-                try:
-                    r = subprocess.run(run, cwd=wt, capture_output=True, text=True, timeout=1800)
-                except subprocess.TimeoutExpired:
+                    passed = ran = r'(?m)^# pass [1-9]'
+                # coreutils timeout stops its whole group: flock, cargo and the test, not flock alone.
+                r = subprocess.run(['timeout', '-k', '10', '1800', *run], cwd=wt, capture_output=True, text=True)
+                if r.returncode == 124:
                     out.append(f'NEVER FAILS not checked: {f}: {name} took over 30 min on the base\'s code'); continue
+                if f.startswith('crates/') and not re.search(ran, r.stdout + r.stderr):
+                    out.append(f'NEVER FAILS not checked: {f}: {name} did not run on the base\'s code'); continue
                 if r.returncode == 0 and re.search(passed, r.stdout + r.stderr):
                     out.append(f'NEVER FAILS (defect): {f}: {name} passes with the change\'s code taken back to '
                                f'{base[:12]}; a test that cannot fail proves nothing, unless the report says "not needed, because"')
     finally:
-        at_head = set(git(wt, 'ls-tree', '-r', '--name-only', 'HEAD', '--', *code).split())
-        if at_head:
-            git(wt, 'checkout', 'HEAD', '--', *sorted(at_head))
-        for f in set(code) - at_head:
-            if os.path.exists(os.path.join(wt, f)):
-                os.remove(os.path.join(wt, f))
+        # The check runs only on a clean worktree, so HEAD is the whole of it: files, the index and deletions alike.
+        # Ignored files (target/, node_modules) stay as they are.
+        subprocess.run(['git', '-C', wt, 'reset', '-q', '--hard', 'HEAD'], capture_output=True)
+        if (left := git(wt, 'status', '--porcelain')) != before:
+            print(f'  NEVER FAILS LEFT THE WORKTREE CHANGED: run `git -C {wt} reset --hard HEAD`: {left.strip()[:200]}')
     return out

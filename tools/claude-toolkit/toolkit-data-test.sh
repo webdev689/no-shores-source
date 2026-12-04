@@ -95,4 +95,15 @@ SHARED_DIR="$T/E" REPO_DIR="$T/repo" bash "$KIT/toolkit-data.sh" restore | grep 
 echo "completed 2026-12-04" > "$A/review-started.txt"; run A save
 ! SHARED_DIR="$T/F" REPO_DIR="$T/repo" bash "$KIT/toolkit-data.sh" restore | grep -q 'a review' ||
   fail "a restore reported a completed review"
+# A note past 64 KB is still read as headed (a `grep -q` at a pipe's end, under pipefail, read it as bare). An older
+# note sharing the renumbered note's name does not take the paragraph: the highest-numbered one does.
+obs "$A/observation-log/0010-gamma.md" open; head -c 100000 /dev/zero | tr '\0' 'x' | fold -w 100 >> "$A/observation-log/0010-gamma.md"
+run A save || fail "a note past 64 KB was refused as having no front matter"
+run B save; obs "$A/observation-log/0011-gamma.md" open; obs "$B/observation-log/0011-delta.md" open
+run B save; run A save
+[ -f "$A/observation-log/0012-gamma.md" ] || fail "the clash this case needs did not renumber 0011-gamma"
+printf '**Second instance:** at the old path.\n' >> "$A/observation-log/0011-gamma.md"; run A save
+git fetch -q origin toolkit-data; tip=$(git rev-parse FETCH_HEAD)
+show observation-log/0012-gamma.md | grep -q 'Second instance' && ! show observation-log/0010-gamma.md | grep -q 'Second' ||
+  fail "a paragraph at a renumbered note's old path went to an older note of the same name"
 echo "toolkit-data-test: passed"

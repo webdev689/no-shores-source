@@ -14,7 +14,7 @@ for wt in sys.argv[1:]:
     # Serena's replace_symbol_body takes a symbol's doc comment and attributes with it: a hunk that drops `///` or `#[`
     # lines but keeps its item (every `fn`, `struct` ... it removes comes back) is a slip until the report says
     # otherwise.
-    diff = subprocess.run(['git', '-C', wt, 'diff', '-U0', f'{base}...HEAD'], capture_output=True, text=True).stdout
+    diff = subprocess.run(['git', '-C', wt, '-c', 'core.quotePath=false', 'diff', '-U0', f'{base}...HEAD'], capture_output=True, text=True).stdout
     hunks, f = [], ''
     for l in diff.splitlines():
         if l.startswith('+++ '):

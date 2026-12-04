@@ -29,7 +29,7 @@ renumber() {
     number=$(basename "$file" | cut -c1-4)
     # Only an observation moves, on another observation's number: a claim marker (`.id-claims/0004`) is neither.
     [[ $(basename "$file") =~ ^[0-9]{4}-.+\.md$ ]] || continue
-    git -C "$wt" ls-tree -r --name-only "$tip" -- "$OBS" | grep -qE "/$number-[^/]+\.md$" || continue
+    git -C "$wt" ls-tree -r --name-only "$tip" -- "$OBS" | grep -E "/$number-[^/]+\.md$" >/dev/null || continue
     top=$((top + 1)); name="$(dirname "$file")/$(printf '%04d' "$top")-$(basename "$file" | cut -c6-)"
     git -C "$wt" mv "$file" "$name"
     sed "s/^id: 0*$((10#$number))\$/id: $top/" "$wt/$name" > "$wt/$name.new" && mv "$wt/$name.new" "$wt/$name"
@@ -38,12 +38,14 @@ renumber() {
   [ "$moved" = no ] || NO_SESSION_TRAILER=1 git -C "$wt" commit -q -m "The kit's observation log: numbers another session took, moved on"
 }
 
-# Whether a note opens and closes its front matter.
-headed() { [ "$(head -1 "$1")" = --- ] && tail -n +2 "$1" | grep -qx -- ---; }
+# Whether a note opens and closes its front matter. grep reads all its input: `grep -q` would stop at the first match
+# and, under pipefail, tail's SIGPIPE on a long note would read as no front matter.
+headed() { [ "$(head -1 "$1")" = --- ] && tail -n +2 "$1" | grep -x -- --- >/dev/null; }
 notes() { git -C "$1" ls-files -- "$OBS" | grep -E '/[0-9]{4}-[^/]+\.md$' || true; }
 
 # A paragraph appended to a note's old path after another save renumbered the note comes back as a numbered file with
 # no front matter: each such file in the worktree `$1` is appended to the headed note of the same name, and committed.
+# Where several notes share the name, the highest-numbered: renumbering moves a note past every number there.
 fold() {
   local wt=$1 file home f moved=no all
   all=$(notes "$wt")
@@ -52,7 +54,7 @@ fold() {
     home=
     while IFS= read -r f; do
       [ "$f" != "$file" ] && [[ $f == */[0-9][0-9][0-9][0-9]-"$(basename "$file" | cut -c6-)" ]] && headed "$wt/$f" &&
-        { home=$f; break; }
+        { [ -z "$home" ] || [ "$(basename "$f" | cut -c1-4)" \> "$(basename "$home" | cut -c1-4)" ]; } && home=$f
     done <<<"$all"
     [ -n "$home" ] || continue
     { echo; cat "$wt/$file"; } >>"$wt/$home"; git -C "$wt" rm -q "$file"; git -C "$wt" add "$home"; moved=yes
