@@ -8,7 +8,7 @@ import { LocalRoom } from '../network/localRoom.ts';
 import type { Snapshot } from '../network/roomConnection.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
-import { ANSWER_TICKS_MOST, GATHER_TICKS_MOST, PanelAsks } from './panelAsks.ts';
+import { ANSWER_TICKS_MOST, PanelAsks } from './panelAsks.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -81,13 +81,18 @@ test('asks the room let go hold it on for a second at most, and the next ask is 
   assert.ok(counted.ticks <= 13, `${counted.ticks} ticks`);
 });
 
-test('with the pointer free, a gather from the panel is done: the room runs on through its least time', () => {
-  const { fighting, gear, tick, counted } = paused([{ x: course.start.x, y: course.start.y + 1, resource: 0 }]);
+test("with the pointer free, a skill's level is set from the panel, to any level, and the nodes stood again", () => {
+  const { fighting, gear, tick } = paused();
   const asks = new PanelAsks();
-  asks.ask(fighting, { kind: ASKS.gather, node: 0 });
-  asks.carry(fighting, () => gear()?.answered ?? 0, tick);
-  assert.equal(gear()?.answer, 0, 'the gather begun, and said done');
-  assert.ok(counted.ticks >= GATHER_TICKS_MOST, `${counted.ticks} ticks`);
-  assert.deepEqual(gear()?.spent, [0], 'the node gathered, spent for the player');
-  assert.ok((gear()?.standing?.skillXp[1] ?? 0) > 0, 'a pile of Brineglass quarried, for Quarrying XP');
+  const carried = () => asks.carry(fighting, () => gear()?.answered ?? 0, tick);
+  asks.ask(fighting, { kind: ASKS.grantSkillLevel, column: 3, level: 64 });
+  carried();
+  assert.equal(gear()?.answer, 0);
+  assert.equal(gear()?.standing?.skillXp[3], 10 * 64 * 64, 'Fishing at 64: the least XP that level takes');
+  asks.ask(fighting, { kind: ASKS.grantSkillLevel, column: 0, level: 0 });
+  asks.ask(fighting, { kind: ASKS.grantNodesBack });
+  carried();
+  assert.equal(gear()?.answered, 3, 'each answered');
+  assert.equal(gear()?.standing?.skillXp[0] ?? 0, 0, 'Forestry set back to none');
+  assert.deepEqual(gear()?.spent, [], 'every node standing');
 });

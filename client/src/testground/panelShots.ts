@@ -214,7 +214,7 @@ function built(): (ui: Interface) => Node {
     playing: false,
     status: 'Click the view to play.',
   };
-  const view = { gear: sampleGearState(), atStall: true, nodesInReach: [{ node: 0, resource: 1 }] };
+  const view = { gear: sampleGearState(), atStall: true };
   return (ui) => {
     if (ui.store.get('shot:open')) gear.open = 1;
     return panels(

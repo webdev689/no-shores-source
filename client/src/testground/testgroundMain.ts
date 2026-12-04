@@ -42,7 +42,9 @@ import { type CardAt, type Cards, openCards } from '../player/cards.ts';
 import { loadForgedBirds } from '../combat/forgedBirds.ts';
 import { COURSE, RESOURCE_NODES, ROCKS_SHOWN, STALL, START, STOOD, WOODEN } from './course.ts';
 import { rockTriangles } from './rockRow.ts';
-import { STALL_REACH, gearMarked, nodesInReach } from './gearGround.ts';
+import { STALL_REACH, gearMarked } from './gearGround.ts';
+import { CourseSkills } from './courseSkills.ts';
+import { courseNodes } from './courseLooks.ts';
 import { marksSeen } from '../combat/marksOver.ts';
 import { GearPanel, type GearView } from './gearPanel.ts';
 import { PanelAsks } from './panelAsks.ts';
@@ -145,6 +147,7 @@ async function start(): Promise<void> {
   let cards: Cards | null = null;
   // Declared before the panel: a foe asked for while the forge loads is not asked for.
   let fight: Fighting | null = null;
+  let skills: CourseSkills | null = null;
   const asks = new PanelAsks();
   // The light the player's left carries, where the loadout drawn lets it: the dress panel's pick.
   let light: string | null = null;
@@ -212,7 +215,7 @@ async function start(): Promise<void> {
   });
   // What the panels show, as the page last knew it; drawn each frame from the first.
   let shownPanel = panelState({ bodies: {} }, { bodies: {} }, status);
-  let shownGear: GearView = { gear: null, atStall: false, nodesInReach: [] };
+  let shownGear: GearView = { gear: null, atStall: false };
   let shownArts: { state: ArtState | null; standing?: GearStanding } = { state: null };
   page.stack.add((drawn) =>
     panels(
@@ -272,6 +275,7 @@ async function start(): Promise<void> {
     }
     otherPlayers.take(snapshot);
     fight?.receive(snapshot);
+    skills?.hear(snapshot);
     otherPlayers.seen(snapshot.players, fight?.player ?? null, forge);
   };
   const gearReceived = (message: GearMessage) => {
@@ -286,6 +290,10 @@ async function start(): Promise<void> {
       });
   const fighting = new Fighting(combatRules, link);
   fight = fighting;
+  // The life skills on the course, worked as on foot in the game.
+  const played = { fighting, walker: player, movement, forge };
+  skills = new CourseSkills(played, combatRules, courseNodes(RESOURCE_NODES), [START.x, START.y]);
+  const courseSkills = skills;
   // The room in the page runs one tick at once, so the player's fighter and gear are known before they first play.
   if (!roomUrl) link.pump(movement.tickSeconds);
   otherPlayers.take(link);
@@ -377,7 +385,7 @@ async function start(): Promise<void> {
     }
     const shown = playerFight.frame(controls, steps, seconds, clock, {
       running,
-      hands: controls.locked,
+      hands: controls.locked && courseSkills.hands,
       markOf: () => crosshairPoint(aimView(player.player), aspect, STOOD, bodies),
       zoomOf: () => handsZoom(aimView(player.player), player.player.view),
       handsSeconds: feel.shownSeconds(fighting.player, seconds),
@@ -396,6 +404,7 @@ async function start(): Promise<void> {
     const camera = pushedIn(feltCamera, effects.anima.push);
     // Through the player's own eyes no other figure stands so near that it fills the view, as in the game.
     const eye = { ...eyeOf(camera), nearest: inFirstPerson ? CARD_NEAREST_M : 0 };
+    courseSkills.frame(controls, [clock, seconds], gear, camera);
     // Each figure drawn off where it stands by the attack feel; each fighter's figure as drawn, which its arc follows.
     const shift = (id: number, view: FighterView | null): Vector => feel.shift(id, view, camera.yaw);
     const figuresDrawn = new Map<number, DrawnFigure>();
@@ -470,7 +479,8 @@ async function start(): Promise<void> {
       muzzleOf: () =>
         fpMuzzle ? screenMuzzle(camera, aspect, fpMuzzle) : figureMuzzle([body.x, body.y, body.z], you.facing),
       more: [
-        ...marksSeen(gearMarked(STALL, gear), cameraOf(camera).eye, clock),
+        ...marksSeen(gearMarked(STALL), cameraOf(camera).eye, clock),
+        ...courseSkills.marks(cameraOf(camera).eye, clock),
         ...dropped.marks,
         ...foes.overheads(cameraOf(camera).eye, clock),
       ],
@@ -501,6 +511,7 @@ async function start(): Promise<void> {
       ground: { blocks: STOOD, wooden: WOODEN },
       landed: dropped.landed,
       boxesTaken: gear?.boxesTaken ?? null,
+      heard: courseSkills.heard,
     });
     effects.showEdges();
     scene.setMarks(marks);
@@ -556,12 +567,13 @@ async function start(): Promise<void> {
         ammoFull: !!own && dropsShown.ammoFull(gear?.drops ?? [], [own.x, own.y, own.z], (gear?.ammoShare ?? 1) >= 1),
         crosshair: crosshairOf(shown.reticle, sights, own, fighting.reach, fighting),
         arms: { gear, loadout: player.player.loadout, drawn: you.dress.outfit.drawn, dress: you.dress },
+        ...courseSkills.meters,
       },
       seconds,
     );
     if (ui) {
       ui.frame({ width: viewWidth, height: viewHeight, scale }, [], seconds, false, false);
-      ui.draw(hud.node(ui));
+      ui.draw({ children: [hud.node(ui), courseSkills.promptNode(viewWidth / scale, viewHeight / scale)] });
       ui.renderer.present(viewWidth, viewHeight);
     }
     viewTexture.show(side.left * scale);
@@ -572,7 +584,7 @@ async function start(): Promise<void> {
       given !== null && link instanceof RoomConnection ? ` ${roomLine(given, link.player, link.measured)}` : '';
     shownPanel = panelState(looks, hair, line + composing + failure + room);
     const atStall = Math.hypot(player.player.body.x - STALL.x, player.player.body.y - STALL.y) <= STALL_REACH;
-    shownGear = { gear, atStall, nodesInReach: nodesInReach(player.player.body, RESOURCE_NODES, gear) };
+    shownGear = { gear, atStall };
     shownArts = { state: fighting.arts, standing: gear?.standing };
     page.draw();
     requestAnimationFrame(frame);

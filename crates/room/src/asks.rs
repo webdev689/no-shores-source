@@ -164,6 +164,14 @@ pub enum Grant {
         art: u8,
         level: u8,
     },
+    /// A life skill at this level (0 to `gear::skills::LEVEL_MOST`), its XP the least that level takes: to try its
+    /// act at every level.
+    SkillLevel {
+        skill: gear::skills::Skill,
+        level: u8,
+    },
+    /// Every node the player has worked stands for them again, to work it once more.
+    NodesBack,
 }
 
 /// A social space's counter that serves a player's gear: the Mage's identifies Vestiges, a vault's keeps gear, a

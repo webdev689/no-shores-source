@@ -74,6 +74,10 @@ export const ASKS = {
   scavenge: 63,
   /** An Art, its number in `column`, set at `level` (1 to 5) owning all its fragments: the Test Ground's grant. */
   grantArtLevel: 42,
+  /** A life skill, its number in `column`, set at `level` (0 to 100); and every node worked stood again: the Test
+   *  Ground's grants. */
+  grantSkillLevel: 44,
+  grantNodesBack: 45,
   /** A faction's asks, its number in `column`: pledging, one of its wares (its place among them in `node`),
    *  collecting a package. */
   pledge: 50,

@@ -78,6 +78,9 @@ pub const TAKE_LETTER: u8 = 71;
 pub const TAKE_ALL_LETTERS: u8 = 72;
 /// An Art, its number in `column`, set at `level` owning all its fragments: the Test Ground's grant.
 pub const GRANT_ART_LEVEL: u8 = 42;
+/// A life skill, its number in `column`, set at `level`; and every node worked stood again: the Test Ground's grants.
+pub const GRANT_SKILL_LEVEL: u8 = 44;
+pub const GRANT_NODES_BACK: u8 = 45;
 /// A Core slot with no fragment, as the gear message carries it.
 pub const NO_FRAGMENT: u8 = 255;
 /// A faction's asks, the faction's number in `column`: to pledge to it, to buy one of its wares (its place among
@@ -216,6 +219,11 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         GRANT_OFFICERS => Asked::Grant(Grant::Officers(ask.level())),
         GRANT_WORN => Asked::Grant(Grant::Worn(Kind::from_number(ask.item_kind())?)),
         GRANT_ART_LEVEL => Asked::Grant(Grant::ArtLevel { art: column, level: ask.level() }),
+        GRANT_SKILL_LEVEL => Asked::Grant(Grant::SkillLevel {
+            skill: *gear::skills::Skill::ALL.get(usize::from(column))?,
+            level: ask.level(),
+        }),
+        GRANT_NODES_BACK => Asked::Grant(Grant::NodesBack),
         PLEDGE => Asked::Gear(Ask::Pledge { faction: column }),
         BUY_FACTION_WARE => Asked::Gear(Ask::BuyFactionWare { faction: column, ware: node }),
         COLLECT_PACKAGE => Asked::Gear(Ask::CollectPackage { faction: column }),
@@ -423,6 +431,10 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::Grant(Grant::ArtLevel { art, level }) => {
             args = messages::AskArgs { kind: GRANT_ART_LEVEL, column: *art, level: *level, ..args };
         }
+        Asked::Grant(Grant::SkillLevel { skill, level }) => {
+            args = messages::AskArgs { kind: GRANT_SKILL_LEVEL, column: *skill as u8, level: *level, ..args };
+        }
+        Asked::Grant(Grant::NodesBack) => args = messages::AskArgs { kind: GRANT_NODES_BACK, ..args },
     }
     messages::Ask::create(builder, &args)
 }

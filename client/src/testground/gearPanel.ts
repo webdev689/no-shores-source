@@ -22,13 +22,12 @@ import {
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
 import { LOOK, field, presses, heading, hint, labelled, line, numberIn, pick, press, title } from './panelKit.ts';
+import { skillsNodes } from './skillsPanel.ts';
 
-/** What the gear panel shows: the player's gear as the room last sent it, whether they stand at the stall, and the
- *  course's resource nodes within their reach and not yet spent. */
+/** What the gear panel shows: the player's gear as the room last sent it, and whether they stand at the stall. */
 export interface GearView {
   readonly gear: GearState | null;
   readonly atStall: boolean;
-  readonly nodesInReach: readonly { readonly node: number; readonly resource: number }[];
 }
 
 /** How long a Fruit of Dagon is held before it is eaten, in milliseconds. */
@@ -314,11 +313,6 @@ export class GearPanel {
         ],
       };
     });
-    const nodes = view.nodesInReach.map(({ node, resource }) => ({
-      children: [
-        press(ui, `tg:gather:${node}`, `Gather ${resourceName(resource)}`, () => ask({ kind: ASKS.gather, node })),
-      ],
-    }));
     return [
       title('Gear'),
       answer && hint(answer),
@@ -337,7 +331,7 @@ export class GearPanel {
           ? 'At the stall: Vestiges open, and the vault is here.'
           : 'The stall is south-east of the start.',
       ),
-      ...nodes,
+      ...skillsNodes(ui, gear, ask),
       heading('Worn'),
       ...wornItems.map(row),
       heading('Carried'),

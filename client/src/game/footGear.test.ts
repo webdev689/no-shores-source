@@ -30,7 +30,7 @@ const WEAPONSMITH: StationInfo = { kind: 'weaponsmith', keeper: [0, -2], counter
 const CHANDLER: StationInfo = { kind: 'chandler', keeper: [20, -2], counter: [20, 0] };
 /** A vein to quarry, with Quarrying at level 12. */
 const lying = {
-  nodes: [{ index: 3, x: 10, y: 0, skill: 1, picture: 0 }],
+  nodes: [{ index: 3, x: 10, y: 0, z: 0, skill: 1, picture: 0 }],
   resources: [0],
   drops: [{ id: 1, rarity: 3, slot: 0, at: [5, 5, 1] }],
   standing: { skillXp: [0, 1440, 0, 0] },
@@ -73,8 +73,12 @@ test('each node is offered by its act, and a node of water is left to the rod', 
     [0, 1, 2, undefined],
   );
   assert.equal(offered(3), null, 'the rod offers its cast there (`footFishing.ts`)');
-  const pond = { index: 1, x: 10, y: 0, skill: 3 };
-  const both = { ...lying, nodes: [pond, { index: 3, x: 10.5, y: 0, skill: 0 }], standing: undefined } as GearState;
+  const pond = { index: 1, x: 10, y: 0, z: 0, skill: 3 };
+  const both = {
+    ...lying,
+    nodes: [pond, { index: 3, x: 10.5, y: 0, z: 0, skill: 0 }],
+    standing: undefined,
+  } as GearState;
   assert.equal(useAt(near, 0, {}, both, () => {})?.gather?.index, 3, 'water within reach hides no tree beside it');
   const full = { ...both, full: [3] } as GearState;
   assert.equal(

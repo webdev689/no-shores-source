@@ -11,7 +11,7 @@ import type { Shot } from './camera.ts';
 import { type Use, skillLevel } from './footGear.ts';
 import type { Vec3 } from './skills/contact.ts';
 import { GatherFlow } from './skills/gatherFlow.ts';
-import { isleNodeLook, nodeLookOf } from './skills/nodeShapes.ts';
+import { type NodeLook, isleNodeLook, nodeLookOf } from './skills/nodeShapes.ts';
 import { actNode } from './skills/actMeter.ts';
 import type { Node } from '../ui/node.ts';
 import { type WorkDrawn, WorkScene } from './skills/workShown.ts';
@@ -32,6 +32,22 @@ export interface ActFrame {
   readonly health: number;
 }
 
+/** The ground the act works on: a node as its act works it, those the room says are spent for the player (by their
+ *  numbers) as they stand worked out, and the floor's height under a point. */
+export interface ActGround {
+  look(node: GearNode): NodeLook;
+  spent(spent: readonly number[]): readonly NodeLook[];
+  readonly floor: (east: number, south: number) => number;
+}
+
+/** The ground of `isle` where the player stands on one, the floor under it `floor`: its pieces worked as the island
+ *  shows them, else each node's picture on the floor. */
+export const isleGround = (isle: IsleShown | null, floor: ActGround['floor']): ActGround => ({
+  look: (node) => nodeLookOf(node, isle, floor),
+  spent: (spent) => (isle ? spent.flatMap((node) => isleNodeLook(isle, node) ?? []) : []),
+  floor,
+});
+
 /** Where the look is taken from: the camera's eye moved along its look to abreast of the head. */
 export function actEye(shot: Pick<Shot, 'eye' | 'yaw' | 'pitch'>, head: Vec3): Vec3 {
   const level = Math.cos(shot.pitch);
@@ -50,17 +66,17 @@ export class FootAct {
   tool: ToolHeld | null = null;
   look = 0;
   meter: Node | null = null;
-  private floor: ((east: number, south: number) => number) | undefined;
+  private floor: ActGround['floor'] | undefined;
 
   constructor(ask: ConstructorParameters<typeof GatherFlow>[0]) {
     this.flow = new GatherFlow(ask);
   }
 
-  /** E at `node`: its act asked for, on `isle` where the player stands on one, the floor under it `floor`. */
-  begin(node: GearNode, gear: GearState | null, isle: IsleShown | null, floor: (x: number, y: number) => number): void {
+  /** E at `node`: its act asked for, the node as `ground` shows it. */
+  begin(node: GearNode, gear: GearState | null, ground: ActGround): void {
     const level = skillLevel(gear?.standing?.skillXp[node.skill] ?? 0);
-    this.floor = floor;
-    this.flow.begin(nodeLookOf(node, isle, floor), level, gear);
+    this.floor = ground.floor;
+    this.flow.begin(ground.look(node), level, gear);
   }
 
   /** What E offers: nothing while an act is under way; with the room's refusal of one beneath it a moment. */
@@ -70,14 +86,14 @@ export class FootAct {
     return use && refused !== null ? { ...use, under: answerText(refused) } : use;
   }
 
-  frame(frame: ActFrame, isle: IsleShown | null): void {
+  frame(frame: ActFrame, ground: ActGround): void {
     const { controls, gear, shot } = frame;
     const hurt = frame.health < this.health;
     this.health = frame.health;
     const eye = actEye(shot, frame.head);
     const input = { ...frame, eye, yaw: shot.yaw, pitch: shot.pitch, cancel: !frame.able || hurt };
     const step = this.flow.step({ ...input, press: controls.pressed('swing'), held: controls.held('use') });
-    const spent = isle ? (gear?.spent ?? []).flatMap((node) => isleNodeLook(isle, node) ?? []) : [];
+    const spent = ground.spent(gear?.spent ?? []);
     const standing = new Set(gear?.nodes.map((node) => node.index));
     const { act, worked: look } = this.flow;
     const floor = this.floor;

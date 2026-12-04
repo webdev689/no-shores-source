@@ -9,6 +9,11 @@ code:
   - client/src/combat/worldSounds.ts#WorldSounds
   - client/src/testground/aimPanel.ts#AimPanel
   - client/src/testground/gearPanel.ts#GearPanel
+  - client/src/testground/skillsPanel.ts#skillsNodes
+  - client/src/testground/courseSkills.ts#CourseSkills
+  - client/src/testground/courseLooks.ts#courseGround
+  - client/src/testground/courseShown.ts#courseMarks
+  - client/src/network/forestLink.ts#exploreHref
   - client/src/testground/panelKit.ts#panels
   - client/src/testground/statusPanel.ts#statusNodes
   - client/src/testground/artsPanel.ts#artsNodes
@@ -287,15 +292,24 @@ XP; each item's nodes, column by column, bought and chosen, with what a node cos
 Vestiges, those lying for them on the ground, and the vault; and the answer to their last ask.
 
 - **Asks.** Its buttons wear an item in its slot, take one off, buy a node or choose among
-  those bought, dismantle, identify a Vestige, put into the vault and take out, and gather; a Fruit of Dagon is used by
+  those bought, dismantle, identify a Vestige, and put into the vault and take out; a Fruit of Dagon is used by
   holding its button beside what is held, growing every piece worn. While the mouse is free the room in the page waits,
   but an ask still goes: the room runs on, the player standing still, until it has answered, a second of its time at
   most, so each answer shows at once. A refusal says why.
 - **The stall** stands south-east of the start, a sealed Vestige's mark over it as over a keeper ([[Game]], "Over
   what a player can use"): within 4 m of it a Vestige opens and the vault is reached, as in a social space.
-- **Resource nodes** stand west of the start, each with its resource's mark over it as the course's marker (the
-  game's nodes wear none), two of Saltmere's Brineglass and one of Cairnwatch's Cairn Iron; within 2.5 m one is
-  gathered two seconds after its panel's press, the player standing still, and its mark goes once it is spent.
+- **The life skills** ([[The Life Skills Are Tried on the Test Ground's Course, Explore From Its Panel]]): west of the
+  start stand a tree, a rock, a patch of plants and a pond, worked as the game works them on foot ([[Life Skills]],
+  [[Fishing]]; [[The Test Ground May Use the Game's Code]]). Within reach, E begins the tree's felling, the rock's
+  quarrying or the patch's reaping, the attack swings the tool, and the room pays the act it says done; at the pond E
+  casts the rod. Each is drawn as its act works it, lit by the blocks' sun: the tree leans and falls whole about its
+  root, leaving its stump; the rock's seams open from where it is struck; the plants go under as each is reaped; the
+  pond's still water glints. The ground is flat, so the pond is walked over, its water drawn 2.5 cm up. Nothing hangs
+  over the nodes, as over the game's. A node worked stays spent for the player until the panel's "Stand the nodes
+  again". The panel sets each skill's level, 0 to 100, its XP the least that level takes, so every act is tried at
+  every level.
+- **Explore**: the panel opens the game played alone in a new tab, standing in the block of the forest past the ride
+  that is typed, from 1 ([[Explore's Forest]], "Straight into a block, alone").
 - **Drops** a kill leaves (a Vestige, an Ammo box) are thrown out of the foe and hover, a Vestige as its
   crystal, under their lines, as in the game ([[Gear]], "Drops"), and are taken by walking over them. The stall
   wears a Vestige's crystal for its mark.

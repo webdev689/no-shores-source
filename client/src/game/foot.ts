@@ -33,7 +33,7 @@ import { CAMERA_CLEARANCE_M, WALK_LENS, shotOfOrbit } from './camera.ts';
 import { FallWatch } from './fallWatch.ts';
 import { armsOf, type Use, gearInRoom, questRings, shownDrops, tellPrologue } from './footGear.ts';
 import { footHold } from './gatherHold.ts';
-import { FootAct } from './footAct.ts';
+import { FootAct, isleGround } from './footAct.ts';
 import type { IsleShown } from '../islands/islePlan.ts';
 import { FootHorses } from './footHorses.ts';
 import { FootFinds } from './finds.ts';
@@ -286,7 +286,7 @@ export class Foot {
     // From the saddle E gets the rider down first: every use is done on foot.
     if (this.using && !this.using.idle) this.context.walker.getDown();
     const gather = this.using?.gather;
-    if (gather) this.act.begin(gather, this.held.gear, this.isle, this.floor);
+    if (gather) this.act.begin(gather, this.held.gear, isleGround(this.isle, this.floor));
     else this.using?.run();
     this.hold.begin(this.using?.hold, this.held.gear ?? this.held.alone);
   }
@@ -388,7 +388,8 @@ export class Foot {
     const eye = figuresEye(cutscene, shot.eye, firstPerson);
     const acting = { now: clock, seconds, controls, gear: this.held.gear ?? this.held.alone, shot, head: ear };
     const free = hands && !still && !this.fallen && !walker.player.mounted;
-    this.act.frame({ ...acting, feet: [fallX, fallY, fallZ], health: fight.own?.health ?? 0, able: free }, this.isle);
+    const ground = isleGround(this.isle, this.floor);
+    this.act.frame({ ...acting, feet: [fallX, fallY, fallZ], health: fight.own?.health ?? 0, able: free }, ground);
     walker.tool = this.act.tool;
     const { x: eyeX, y: eyeY, nearest } = eye;
     const frameTicks = seconds / movement.tickSeconds;

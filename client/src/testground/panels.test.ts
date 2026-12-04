@@ -88,7 +88,7 @@ test('the gear panel opens an item’s nodes, eats a Fruit of Dagon only once he
   const panel = new GearPanel((ask) => asked.push(ask));
   const column = { kind: 0, traits: ['a', 'b'], xp: 100, aurem: 0, fragments: 0, essence: 0, resource: 0 };
   const sword = item({ id: 7, at: 2, columns: [column] });
-  let view = { gear: gearState({ items: [sword], stocks: [0, 0, 0, 0, 1] }), atStall: false, nodesInReach: [] };
+  let view = { gear: gearState({ items: [sword], stocks: [0, 0, 0, 0, 1] }), atStall: false };
   const driven = new Driven((ui) => panel.node(ui, view, 1 / 60));
   assert.ok(!driven.has('tg:gear:7:grid'));
   driven.press('tg:gear:7:nodes');
@@ -107,7 +107,7 @@ test('the gear panel opens an item’s nodes, eats a Fruit of Dagon only once he
 test('the gear panel waits for the room, then hands out what is asked at the level typed', () => {
   const asked: GearAsk[] = [];
   const panel = new GearPanel((ask) => asked.push(ask));
-  let view = { gear: null as ReturnType<typeof gearState> | null, atStall: false, nodesInReach: [] };
+  let view = { gear: null as ReturnType<typeof gearState> | null, atStall: false };
   const driven = new Driven((ui) => panel.node(ui, view, 1 / 60));
   assert.ok(!driven.has('tg:grant:item'));
   view = { ...view, gear: gearState({}) };

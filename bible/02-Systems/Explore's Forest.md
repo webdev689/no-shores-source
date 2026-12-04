@@ -155,6 +155,15 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   meadow stands nothing solid. Its pictures are drawn through the game's own renderer from a rider's eye at the arrival,
   halfway along the trail, over the whole tract, or on foot at its pond's shore (`forestShot`,
   `tools/forestShots.json`, `tools/workShots.json`).
+- **Straight into a block, alone.** Playing alone, the game page's address `?offline&at=<hub town>&forest=<depth>`
+  stands the player in that block of the hub town's forest of this week by the rooms' clock, as if they had ridden
+  there from the block before: they arrive in the hub town, and once they stand there on foot with their gear heard
+  the forest goes on into the block as a yes to set out does, once a page. The rooms' worker gives the block's room
+  the character on the trip, depth N from N - 1, so its ways and its dungeon's door take it, and the player stands at
+  its way in. A depth that does not lay is told as any block that fails to load; a hub town with no ride, or none
+  given, drops the depth with a warning in the console. Online the depth is not read: a server's room judges an
+  arrival by the trip kept on the character. The [[Test Ground]]'s panel builds the address (`exploreHref`,
+  `client/src/network/forestLink.ts`).
 
 ## Limits
 

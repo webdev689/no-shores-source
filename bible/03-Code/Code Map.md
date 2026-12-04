@@ -242,14 +242,15 @@ Declared so far: `rules`, `sky`, `art`, `forge`, `textures`, `models`, `overworl
 `rules`, `water`, `terrain`, `ships`, `islands`, `city`, `layout`, `sky` and `ui`, which draws its panel and the names
 over its views), `combat` (imports `rules`, `network`, `plus`, `player`, the editor's camera, `sky` and `ui`, whose
 nodes its display builds), `player` (imports `rules`, `network`, `forge`, `firstperson` and the editor's camera),
-`testground` (imports what `player` does, `player` itself, `combat`, the editor's panel helpers and `ui`, which draws
-the fight's display there), `firstperson` (imports `forge`), `city` (imports `models`, `textures`, `rules`, `water`
-and `sky`), `layout` (imports `city`), `heldmap` (imports `forge`, `overworld`, `plus`, the first person's picture
-drawer and `ui`), `ui` (imports `plus`), `thread` (imports `ui`), `islands` (imports `rules`, `water`, `textures`,
-`models` and `sky`), `speech` (imports `plus` and `ui`), `cinema` (imports `water`, `combat`, `plus`, `sky` and `ui`;
-[[The Cinema May Import the Sky Layer]]) and `game` (imports the layers it wires, `combat`, `cinema` and `speech`
-among them; [[The Bars and the Fight Wear the Plus Kit]]). The code `flatc` makes, in `generated/`, is groundwork any
-layer may import.
+`testground` (imports what `player` does, `player` itself, `combat`, the editor's panel helpers, `ui`, which draws
+the fight's display there, and `game`, whose life skills' acts, rod and prompt its course plays;
+[[The Test Ground May Use the Game's Code]]), `firstperson` (imports `forge`), `city` (imports `models`, `textures`,
+`rules`, `water` and `sky`), `layout` (imports `city`), `heldmap` (imports `forge`, `overworld`, `plus`, the first
+person's picture drawer and `ui`), `ui` (imports `plus`), `thread` (imports `ui`), `islands` (imports `rules`, `water`,
+`textures`, `models` and `sky`), `speech` (imports `plus` and `ui`), `cinema` (imports `water`, `combat`, `plus`, `sky`
+and `ui`; [[The Cinema May Import the Sky Layer]]) and `game` (imports the layers it wires, `combat`, `cinema` and
+`speech` among them; [[The Bars and the Fight Wear the Plus Kit]]). The code `flatc` makes, in `generated/`, is
+groundwork any layer may import.
 
 ## The Rust crates
 
