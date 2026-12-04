@@ -1,7 +1,7 @@
 ---
 id: 575
 title: "A git hook that runs tests hands them a worktree's absolute GIT_DIR: a test's scratch repository writes into the real one (index emptied, core.bare set); the kit's hook harness pushed only from a main checkout"
-status: open
+status: actioned
 type: kit-defect
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "no-shores-source, kit hooks"
 date: 2026-12-04
 session_context: "Observations review apply phase, #383's catch-up push after #382 merged (pending-observations session)."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#384 (5775ea59): tools/claude-toolkit/git-hooks/pre-push main() drops `git rev-parse --local-env-vars` after moving to the top folder; check_tools.py push guard gates pushes from a worktree (red on the old hook, green fixed; tested live on #383's push)"
 ---
 
 ## Issue

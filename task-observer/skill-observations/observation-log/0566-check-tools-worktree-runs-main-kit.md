@@ -31,3 +31,6 @@ Second instance, same day: the kit-gates worker, changing the hooks, found check
 checkout's sources (KIT/hooks, KIT/git-hooks) while the older checks still read the installed copies. check_tools.py
 also has no way to run one check, so it wrote a scratch runner. Proposal widened: `check-tools.sh --only <name>` and
 every check reading the kit beside the script.
+
+
+Another instance (2026-12-04, kit-notes worker, decision 13): it ran check_tools.py's new `scanners` check through a scratch runner, as there is no way to run one check; the controller did the same for "push guard gates" (a scratch run_gates.py that execs the helpers and one block).
