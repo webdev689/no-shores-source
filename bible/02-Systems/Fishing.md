@@ -41,6 +41,12 @@ code:
   - client/src/game/fishing/linePrediction.ts#LinePrediction
   - client/src/game/fishing/fishWorld.ts#floatOf
   - client/src/game/fishing/reelMeter.ts#meterOf
+  - client/src/game/fishing/deckFishing.ts#DeckFishing
+  - client/src/game/fishing/schoolLook.ts#schoolProps
+  - client/src/game/fishing/fishNews.ts#caughtNotice
+  - client/src/game/fishing/rodSkins.ts#rodSkinSvg
+  - client/src/game/compendium/fishTab.ts#fishSections
+  - client/src/game/npc/anglerWares.ts#anglerRows
   - client/src/firstperson/rodFrames.ts#rodFrame
   - client/src/game/skillMoves.ts#skillMove
 ---
@@ -170,8 +176,22 @@ climate band, its hours, its weather and whether it bites only in a school:
   "Reel" with the ring filling as the fish tires. Use held through a reap to its end casts nothing until let go. A room
   joined again holds no line, and the page's goes with it. The reel meter stands over the crosshair: a float dipping at
   each nibble, "Strike!" at the bite, and in the fight an arc with the catch zone, the fish's mark, the line's strain
-  and the fish's tiring. "It got away" and "The hook slipped" come as toasts; a landed fish's pay comes in the feed as
-  any gather's.
+  and the fish's tiring. "It got away", "The hook slipped" and "A weapon from the water" come as toasts; a fish landed
+  comes as a notice, its own picture in the ring, its name ("Trophy Storm Marlin" for a trophy) and its size ("41 cm",
+  "3.1 m"), "Your biggest yet." after it for the biggest of its kind; what a catch pays comes in the feed as any
+  gather's. The fish's pictures are baked from Blender models (`tools/item-pictures/fish_models.py`).
+- **Off the deck, on the page.** Walking their own deck, E offers "Hold to cast" where the room's own rule
+  (`fishing_deck`) says the look meets the sea off the deck, after the wheel's and the cabin's doors' uses; each step on
+  deck carries the rod's buttons, and the line, its prompt, its reel meter (over the view's middle) and its end's words
+  are as ashore. Whether the ship lies stopped is the sea's to judge: a cast under way is refused, its words ("Bring the
+  ship to rest.") among the sea's lines. Every deck line the sea tells of is drawn on its own ship as drawn, the
+  player's on theirs. Each school told is drawn on the sea where it stands: its broken water, three fish leaping in
+  turn and four birds circling and diving over it; with the ship at rest the sea's lines say where the nearest rises ("A
+  school rises to the north").
+- **The Angler's page** ([[Counters]]): her wares under their kinds, each priced on one line in fish, the player's fish
+  in her purse; held to buy. **Rod skins**: a row on the Appearance screen to wear one or the plain rod, their tiles in
+  the Compendium's Cosmetics, and the float's cap the page draws in the skin's colour ([[Menu]]). **The Compendium's
+  Fish**: every kind, how many held, the biggest and where it bites ([[Menu]]).
 - **In the world**, every line in the room is drawn as ribbons: the line from the rod's tip, sagging while it waits,
   and the float, white under a crimson cap, dangling, flying, bobbing, dipping and running with the fish. In first
   person the player's own line is tied where the hand draws the rod's tip, as a shot leaves the muzzle drawn; else at
@@ -188,9 +208,11 @@ climate band, its hours, its weather and whether it bites only in a school:
 
 ## Limits
 
-- The page draws no fish in the Compendium, no school seen from the deck, no rod skin, no Angler's page to trade at,
-  no feed line for a kind, a trophy or a weapon, and no prompt to cast off the deck; the rules and the wire for each
-  stand. A rod skin worn is told to others only on a line out.
+- The rod held in the hand, in first person and on the figure, is the forge's picture of the plain rod: a skin on it
+  needs a forge render, which waits on the owner's yes. A rod skin worn shows only on the float's cap, and is told to
+  others only on a line out.
+- Off a deck the player's own line runs from the figure's hand, not the first person's drawn rod tip, and no line off a
+  deck is heard: the sea plays none of the line's sounds.
 - Off a deck, a full stock is paid what it can hold as any find is: no material an ask wants is kept aside, as the
   full bag's rule does ashore.
 - A line another casts into a water spent for the player since before they came floats on the ground there, under

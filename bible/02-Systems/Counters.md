@@ -12,6 +12,7 @@ code:
   - client/src/game/npc/npcFigure.ts#keeperFigure
   - client/src/game/npc/npcSpeech.ts#speechBand
   - client/src/game/npc/factionRows.ts#factionRows
+  - client/src/game/npc/anglerWares.ts#anglerRows
   - content/story/keepers.json
   - client/src/game/bountyBoard.ts#boardPage
   - client/src/game/bountyStage.ts#boardFigure
@@ -62,7 +63,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   saying. At the top right their crest: a faction's emblem in its diamond with the player's reputation as a bar
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
   a keeper of no faction their own mark and a plain rule. Under it the currencies they deal in, each its glyph and
-  count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes), named by a card. The menu's
+  count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes; at the Angler's each kind of fish
+  the player holds, its own picture), named by a card. The menu's
   banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the Atheric
   quest they offer at the scroll's head (the Armorsmith the Reefwall from level 22, the Mage Deepwatch from 24, to one
   who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card with every step to
@@ -71,7 +73,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
   of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
   does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
-  gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
+  gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus, and a fade at
+  the scroll's foot (and head, once scrolled) where they run past it (`scrollFades`); a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the
   Tailor and the Tack, or "Leaves in" and the time left for Shape, to Sunday 21:00 UTC: both counted in minutes by the
@@ -107,7 +110,12 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   would ([[Quests]], "The opening"). Eighteen pieces fill the screen, so once the gift is taken the day's wares lead.
   The Tailor: DYES, the day's four, each a swatch of its ramp, then EMBLEMS, his six. The Tack: MOUNT, the Bay Horse
   first, then the day's four horses and bardings, a horse as any item ware is, its picture, its card and "Normal Horse",
-  kept once a horse in its coat is held. A piece kept says so.
+  kept once a horse in its coat is held. A piece kept says so. The Angler (`anglerWares.ts`, [[Fishing]]): FOR A
+  HOME, FOR THE SHIP, DYES, EMBLEM and ROD SKINS, her wares from `content/fishing/angler.json`, each its own picture (a
+  piece's model, a ship's dress as the Harbourmaster's swatch, a dye's ramp, her emblem, the rod in its skin), its
+  price under it on one line as each fish's picture and how many, a count red where fewer are held; its card says
+  "Takes 10 Grey Char, 5 Ice Pike." Held to buy (ask 118); one held says "Held". Too few fish is "Not enough fish."
+  and her own line for it.
 - **A faction's rows** (`factionRows`), the faction's own services first and its wares after, so a short screen scrolls
   to its armour: REPUTATION (the rank, the meter, what the next ranks keep, and each package waiting held to collect),
   PLEDGE (a press, priced when it is a switch, or "Pledged"), CAPE (the faction's cape, a Legendary cloak worn at any

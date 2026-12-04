@@ -43,7 +43,7 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | The float | Drawn as two short ribbons, white under a crimson cap, the line as a ribbon from the rod's tip; no model of its own |
 | The line in first person | Tied where each published rod frame draws its tip, measured from its pixels, since the forge publishes no keyed points for them |
 | The rod in first person | Each state's published frames, each placed where its grip meets the keyed hand, within a texel |
-| What a line's end says | "It got away" for a missed bite or a fight run too long, "The hook slipped" at full strain, each as a toast; a landed fish's pay comes in the feed alone |
+| What a line's end says | "It got away" for a missed bite or a fight run too long, "The hook slipped" at full strain, "A weapon from the water" for a weapon, each as a toast; a fish landed as the paused pull request's notice, its picture, name, size and "Your biggest yet."; what it pays comes in the feed |
 | The prompt's words | "Hold to cast", "Strike" and "Reel", the paused pull request's |
 | The weapon while a line is out | The page puts it away as the room does, from the input after the cast |
 | The Angler | Wenna Brack, at a counter on Overlook's seaward walk at the parapet over the harbour, between the benches, since the quay below is seen and never walked |
@@ -54,3 +54,7 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | A rod skin | Worn anywhere, the plain rod always back; every line is cast with the skin worn and shows it to all |
 | Her title | Angler, its seal Every Water, one triumph: land one of each kind; fish kept before it count once what is due is earned |
 | Her words | Short and plain: three hellos, two thanks, and "Not enough fish for that." when short |
+| The plain rod's tile | Named "Plain Rod", its card "Pale cane and a corded grip." and "Every player casts with it.", as she gives no rod |
+| A rod skin on the page | Shown on the float's cap, the line's own colour kept; the rod in the hand waits on a forge render |
+| The cast offered under way | Offered off the deck as at rest, the sea judging the ship's rest and saying why it refuses |
+| A keeper's wares running past the screen | A fade at the foot of their scroll, and at its head once scrolled, at every counter, as a phone's menu page fades |
