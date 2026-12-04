@@ -1,7 +1,7 @@
 ---
 id: 523
 title: "audit.py's DROPPED DOCS check diffs origin/main...HEAD, so a worker forked from a feature branch is charged with the branch's own hunks"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "no-shores-source, auditing a worker before its merge"
 date: 2026-12-01
 session_context: "PR #348's fix round: two workers forked from the PR's head 22acc50b. audit.py flagged DROPPED DOCS in crates/room/src/spells.rs for both, the same three lines; the page worker never edited crates/, and all three lines stand in both worktrees. The hunk is the PR's own rewrap of the Spell doc block against main."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#381 (4e368be0): kit/workers/audit.py:12,17 diffs from base_of(wt) (kit/workers/audit_checks.py:15-27: <reports>/<name>.base, else main's newest merge into the branch, else origin/main's merge-base)"
 reference: "PR #348; ~/wt/reports/anima-rules.base and anima-page.base (22acc50b)"
 commands_verified: "python3 tools/claude-toolkit/workers/audit.py ~/wt/anima-rules and ~/wt/anima-page: run, both flag spells.rs; grep of the three lines in both worktrees: run, present; audit.py line 11 diffs origin/main...HEAD: read"
 ---

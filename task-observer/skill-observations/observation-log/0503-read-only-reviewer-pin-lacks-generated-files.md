@@ -1,7 +1,7 @@
 ---
 id: 503
 title: "Read-only reviewers on a pinned worktree could not run a test: the pin had no generated files or wasm, and the brief forbade cargo"
-status: open
+status: actioned
 type: workflow
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "reviewing"
 date: 2026-12-04
 session_context: "#365 second audit: reviewers were briefed read-only on an audit-pin worktree at 4e8c707a7 with cargo forbidden (to keep their builds out of the shared target). The pin lacked the schema, wasm and bake outputs, so the reviewers reported they could not run the tests that would show their findings. The controller then reproduced every finding with a failing test in the main checkout."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#381 (4e368be0): kit/workers/page-worker-setup.sh hands a read-only reviewer the generated files, WebAssembly and fixtures of a built checkout (Toolkit.md:148-152; template:2-5)"
 reference: "PR #365, commits 6618dc050 to c0286e02d"
 commands_verified: "none run by the reviewers; findings reproduced by the controller's failing tests"
 ---

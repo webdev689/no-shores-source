@@ -1,7 +1,7 @@
 ---
 id: 456
 title: "In an Agent isolation worktree the shell refuses compound commands (cd chains with spaced paths, pipes, heredocs into python); two workers lost calls finding out"
-status: open
+status: actioned
 type: tool-clash
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "workers"
 date: 2026-12-01
 session_context: "2026-12-01 bible review: two Agent-tool workers with isolation worktree, editing notes. One was refused a cd-and-cat chain with a quoted spaced path and a python heredoc; the other was refused pipes, heredocs into python and && chains with cd, and wrote scripts to the scratchpad to run with python3 -I <file>. Both reported it on their OBSERVATIONS line. Again 2026-12-04 (#368 picture worker): refused rm -rf on a variable target and some multi-line heredocs."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#381 (4e368be0): same hook text: no compound commands, one git command a call, no git -C, $(...) or heredoc, scripts in the scratchpad, files with Write (kit/install-all.sh:136-141; Toolkit.md:162-163)"
 reference: "the workers' reports in this session (bible-working, bible-systems branches, merged into PR #350)"
 commands_verified: "none (reported by the workers; not reproduced by the controller)"
 ---

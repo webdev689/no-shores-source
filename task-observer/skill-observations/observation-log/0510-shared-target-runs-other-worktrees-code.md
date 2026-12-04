@@ -1,7 +1,7 @@
 ---
 id: 510
 title: "A CARGO_TARGET_DIR shared by worktrees runs another worktree's build of a crate: path crates hash alike and freshness is by mtime"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "parallel Rust builds in worktrees"
 date: 2026-11-27
 session_context: "Nine builders in worktrees shared one target dir. The repo builder's shots test ran without its fix three times (once right after 'Compiling combat'); the lore builder's wasm compiled protocol against another worktree's gear. A test binary vanished mid-run."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "#381 (4e368be0): every cargo build/test/check/clippy takes one machine-wide flock: kit/cargo-lock.sh:21, laid as ~/.local/bin/cargo by kit/install-all.sh:157-158 (Toolkit.md:144-147); a private target per worker was already in run-worker.sh"
 reference: "PR #234, builders repo and lore"
 commands_verified: "reported by two builders; fixed by private target dirs under a flock"
 ---
