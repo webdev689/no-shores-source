@@ -57,6 +57,7 @@ import { keptWaters } from './pageWaters.ts';
 import { companyPlaces } from './rooms.ts';
 import { companyJoin } from './companyJoin.ts';
 import { PassageGame } from './passages/passageGame.ts';
+import { ForestGame } from './explore/forestGame.ts';
 import { piecesDrawer } from './passages/pieceView.ts';
 import { sailOrTravel } from './seaTravel.ts';
 import { openSea, seaJoin } from './seaJoin.ts';
@@ -135,7 +136,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     trips: onFoot,
     usePrompt: hud.usePrompt,
     speak: (counter) => quests.speak(counter),
-    passageUses: () => passages.uses(),
+    passageUses: () => forest.uses() ?? passages.uses(),
   };
   // The fight's display keeps clear of the HUD's hints, where the interface last laid them.
   const footView = new FootView(gpu, stack, forge, (drawn) => [hud.hintsBox(drawn)].filter((box) => box !== null));
@@ -291,7 +292,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     );
   const { travel, behindVeil, retry, tell, wayOut } = startTravel({
     ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, intoLandRun, ontoPatrol },
-    ...{ ashore: () => ashore, zoneBack: () => passages.rejoin() },
+    ...{ ashore: () => ashore, zoneBack: () => passages.rejoin() ?? forest.rejoin() },
     backAshore: async (held) => {
       await goInto(() => isleFoot(held, ashoreWord));
       ashore = held;
@@ -299,14 +300,23 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     // Overlook's landmass, opened where the player was on another.
     hubLand: () => landOf(arrivalAt(world, FIRST_NODE)?.continent),
   });
-  const passages: PassageGame = new PassageGame({
-    ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow, forestDepth: boot.forestDepth },
+  const placeHost = {
+    ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow, isles: islesView },
     ...{ foot: () => playing.foot, flow: () => playing.flow, land: () => playing.landmass },
-    setFlow: (flow) => void (playing.flow = flow),
+    setFlow: (flow: Flow) => void (playing.flow = flow),
+  };
+  const forest = new ForestGame({
+    ...placeHost,
+    behindVeil,
+    forestDungeon: trips.forestDungeon,
+    forestDepth: boot.forestDepth,
+  });
+  const passages: PassageGame = new PassageGame({
+    ...placeHost,
     setReady: (ready) => void ([playing.ready, playing.waited] = [ready, 0]),
     showDungeon: (layout, node) => dungeons.show(layout, node, undefined, () => passages.pieces()),
     companyPlaces: () => companyPlaces(link),
-    ...{ fallback: wayOut, isles: islesView, behindVeil, forestDungeon: trips.forestDungeon },
+    fallback: wayOut,
     modelled: (hollow, module) => (hollow ? islesView.hasModule('passage', module) : dungeons.hasPassageModule(module)),
   });
   const pieces = piecesDrawer(gpu, () => passages.pieces());
@@ -430,8 +440,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const isleFrame = () => {
     // Off the island's beach, at sea or in a node, the island is the sea's again; under the veil ashore it is kept.
     if (playing.flow.mode === 'sea' || (playing.foot && !playing.foot.node.id.startsWith('isle-'))) ashore = null;
-    // A passage's hollow stands alone: the sea's islands, as the sea last told of them, are not drawn round it.
-    const hollow = passages.isles();
+    // A passage's hollow or a forest's block stands alone: the sea's islands, as the sea last told of them, are not
+    // drawn round it.
+    const hollow = [...passages.isles(), ...forest.isles()];
     const shown = hollow.length > 0 ? hollow : isles.shown(ashore);
     showIsles(shown, playing.foot?.skills.act);
     const sea = playing.sea;
@@ -539,7 +550,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   stack.add(rankLayer(rankParts({ playing, hud, story: story ?? null, aboard: () => aboard, module: roomModule })));
   stack.add(startGearWindow(fighting, link, gearHere, shipNow, joinAt, resting, fed, screens, playing.lore, hulls));
   inspectAgainst({ roomModule }, () => fed()?.gear ?? null); // at sea the sea's word on the player's own pieces
-  for (const layer of [screens.layer, passages.layer, obtainedLayer()]) stack.add(layer); // card, passages, notices
+  const placeLayer = (layer: Parameters<typeof forest.layer>[0]) => passages.layer(layer) || forest.layer(layer);
+  for (const layer of [screens.layer, placeLayer, obtainedLayer()]) stack.add(layer); // card, passages, forest, notices
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({
     ...{ playing, input, ui, hud, story, retry, change, respawn, landings, stopOrResume, openMap },
@@ -571,7 +583,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       ...{ shown, charting, seaWeather: weather, seaView: boot.seaView, waterline: sailed.waterline },
       ...{ builtShip: sailed.build, closeSource, waterHere, leave, travel, goFoot, isleFrame, groundAt, story, arrive },
       ...{ isles: islesDrawer, eventProps: boot.eventProps, docked: () => landings.docked },
-      ...{ world, music, ambience, dungeons, passages, pieces, shipLights: boot.shipLights },
+      ...{ world, music, ambience, dungeons, passages, forest, pieces, shipLights: boot.shipLights },
       heed: (here) => heed(here, shutOut, playing.flow.mode === 'foot'),
     },
     playing,

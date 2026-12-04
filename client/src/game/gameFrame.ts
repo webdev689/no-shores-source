@@ -93,7 +93,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const entrances = playing.foot && parts.dungeons.entrancesOf(playing.foot);
     const drawn = standingDrawers(
       {
-        ...(parts.passages.inHollow() ? { city: null, layouts: null, nature: null } : playing.drawers),
+        ...(parts.passages.inHollow() || parts.forest.isles().length > 0
+          ? { city: null, layouts: null, nature: null }
+          : playing.drawers),
         isles: parts.isles,
         shipModels: parts.shipModels,
         shipLights: parts.shipLights,
@@ -163,6 +165,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const heard = playing.after.heard(controls);
     // While she speaks the figures are drawn for the tour's eye (last frame's), not the player's own camera.
     const eye = playing.after.seen?.eye ?? null;
+    parts.forest.frame(heard.held('use'));
     parts.passages.frame(heard.held('use'));
     const [walk, freeHands] = [parts.passages.ways.walk(), handsFree(heard, paused)];
     const own = here.frame(heard, seconds, clock, {
@@ -230,8 +233,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       dungeonHeard,
     );
     const { body } = walker.player;
-    // A passage's hollow stands alone, under its own climate's sky: none of the landmass's ground is near it.
-    const bare = parts.passages.hollowAir();
+    // A passage's hollow or a forest's block stands alone, under its own climate's sky: none of the landmass's ground
+    // is near it.
+    const bare = parts.passages.hollowAir() ?? parts.forest.air();
     if (!here.mapless && !bare) {
       scene.keepClose([body.x, body.y], parts.closeSource, () => undefined);
       scene.keepMiddle([body.x, body.y], parts.closeSource);
@@ -290,13 +294,16 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       entrances: here.held.entrances.entrances.map((entrance) => [entrance.x, entrance.y] as const),
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
-    // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows.
+    // In a passage zone (read only standing in one) the compass points at what its deal asks, as its tracker shows; in
+    // a forest's block, at its questline's marked body or cache there.
     const inZone = () =>
       [...here.fight.foes.values()].map((foe) => {
         const standing = foe.view.health > 0 && foe.view.action.kind !== 'dead';
         return { at: [foe.view.x, foe.view.y] as const, name: foe.name ?? '', standing };
       });
-    const questAt = parts.passages.standsIn() ? parts.passages.waypoint(inZone()) : guided.at;
+    const questAt = parts.passages.standsIn()
+      ? parts.passages.waypoint(inZone())
+      : (parts.forest.waypoint() ?? guided.at);
     const ward = quests.wardPlate(parts.groundAt);
     const foes = ward ? [...shown.fight.foes, ward] : shown.fight.foes;
     // A Breach's Rewritten are marked so on their plates.
@@ -412,7 +419,13 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
     // The tracker is set once a frame, so a public event's steps stand in it unblinking, in the quest's place.
-    hud.tasks.show(shown.quest ?? parts.passages.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
+    hud.tasks.show(
+      shown.quest ??
+        parts.passages.tracker() ??
+        parts.forest.tracker() ??
+        patrolTracked(here.gear?.gear) ??
+        quests.tracked,
+    );
     hud.leaveWarning = parts.passages.leaveWarning();
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());

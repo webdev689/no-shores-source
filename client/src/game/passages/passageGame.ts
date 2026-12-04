@@ -2,7 +2,6 @@
 // (mouthsCard.ts), and its choice asks to begin; in a zone, E at an open mouth asks to go on, E held at the lamp
 // lights it (then Home), E held at a dead lamp kindles it. The room judges every ask (passageAsks.ts); its yes plays
 // the way between zones while the next room is joined. What the zone stood in shows each frame is zoneStood.ts's.
-// Explore's forest's ways go with them (explore/forestGame.ts), its blocks drawn alone as a hollow is.
 import { arriving, type Flow } from '../flow.ts';
 import type { Alone } from '../scene.ts';
 import { Foot } from '../foot.ts';
@@ -42,7 +41,6 @@ import {
 import { zoneIsle, zoneLayout } from './passageZone.ts';
 import { type InZone, lampsLit, type Pieces, ZoneStood } from './zoneStood.ts';
 import type { ZoneFoe } from './passageWaypoint.ts';
-import { ForestGame, type ForestHost } from '../explore/forestGame.ts';
 
 const NOT_LAID = 'The next zone failed to load. The way on stays shut.';
 
@@ -70,12 +68,6 @@ export interface PassageHost {
   readonly fallback: WayHost['fallback'];
   /** The moment now, milliseconds since 1970, by the rooms' clock (`roomNow`), so the week turns with theirs. */
   readonly now: () => number;
-  /** The veil a block of the forest is gone into behind (`travel.ts`). */
-  readonly behindVeil: ForestHost['behindVeil'];
-  /** The way into a block's dungeon by its door (`dungeonTrips.ts`). */
-  readonly forestDungeon: ForestHost['forestDungeon'];
-  /** The block of the forest the page's address asks to stand in, playing alone. */
-  readonly forestDepth?: ForestHost['forestDepth'];
 }
 
 export class PassageGame {
@@ -89,7 +81,6 @@ export class PassageGame {
   /** The way between places, shared with the crossings between patrol zones. */
   readonly ways: WayBetween;
   readonly card: MouthsCard;
-  readonly forest: ForestGame;
   private useHeld = false;
   /** Whether E let go of was told the room once already, so it is not told again each frame until it is heard. */
   private letGo = false;
@@ -102,7 +93,6 @@ export class PassageGame {
     this.ways = new WayBetween({ ...host, player: () => walker.player, face, groundAt: host.context.groundAt });
     this.asks = new PassageAsks(host.now, host.tell);
     this.stood = new ZoneStood({ ...host, body });
-    this.forest = new ForestGame(host);
     this.card = new MouthsCard({
       ...{ foot: host.foot, body, companyPlaces: host.companyPlaces },
       onFoot: () => host.flow().mode === 'foot',
@@ -148,8 +138,6 @@ export class PassageGame {
   /** What E does at the passages where the player stands, for the foot's frame. */
   readonly uses = (): Uses | null => {
     const foot = this.host.foot();
-    const forest = this.forest.uses();
-    if (forest) return forest;
     if (!foot || !this.door) return null;
     const zone = this.stood.zone;
     if (zone && foot.node.id === zone.entry.room) {
@@ -355,11 +343,10 @@ export class PassageGame {
     this.pass(happening, web, come, zone.at, work, more);
   }
 
-  /** The zone or the forest's block stood in joined again, as a way out of it that failed takes the player back; none
-   *  outside one. */
+  /** The zone stood in joined again, as a way out of it that failed takes the player back; none outside one. */
   readonly rejoin = (): (() => Promise<void>) | null => {
     const zone = this.stood.zone;
-    return zone && this.host.foot()?.node.id === zone.entry.room ? () => this.standIn(zone) : this.forest.rejoin();
+    return zone && this.host.foot()?.node.id === zone.entry.room ? () => this.standIn(zone) : null;
   };
 
   /** Joins the zone `zone` stands for and stands the player there, its dungeon shown under ground. */
@@ -436,7 +423,6 @@ export class PassageGame {
    *  the card kept or closed, and the zone stood in. */
   frame(useHeld: boolean): void {
     this.useHeld = useHeld;
-    this.forest.frame(useHeld);
     const foot = this.host.foot();
     this.asks.frame(foot);
     this.card.keep(foot);
@@ -444,12 +430,12 @@ export class PassageGame {
   }
 
   tracker(): Quest | null {
-    return this.stood.tracker() ?? this.forest.tracker();
+    return this.stood.tracker();
   }
 
   /** Where the compass points in a zone, at what its deal asks next; null out of one. */
   waypoint(foes: readonly ZoneFoe[]): readonly [number, number] | null {
-    return this.stood.waypoint(foes) ?? this.forest.waypoint();
+    return this.stood.waypoint(foes);
   }
 
   leaveWarning(): string | null {
@@ -465,29 +451,25 @@ export class PassageGame {
     return this.stood.inZone() !== null;
   }
 
-  /** Whether the player stands in a hollow above ground or a block of the forest, which is drawn alone, no land round
-   *  it. */
+  /** Whether the player stands in a hollow above ground, which is drawn alone, no land round it. */
   inHollow(): boolean {
-    return !!this.stood.inZone()?.isle || this.forest.isles().length > 0;
+    return !!this.stood.inZone()?.isle;
   }
 
   hollowAir(): Alone | null {
-    return this.stood.hollowAir() ?? this.forest.air();
+    return this.stood.hollowAir();
   }
 
   isles(): readonly IsleShown[] {
-    const hollow = this.stood.isles();
-    return hollow.length > 0 ? hollow : this.forest.isles();
+    return this.stood.isles();
   }
 
   readonly map = (): LandSheet | null => this.stood.map();
 
-  /** The card, the way's overlay, a zone's onward mouth's sign and the haul, and a forest block's note read. */
+  /** The card, the way's overlay, and a zone's onward mouth's sign and the haul. */
   readonly layer = (ui: Interface): Node | null => {
     // The card goes with the place on foot however it is left, a shut room's way to the ship among them.
     if (this.host.flow().mode !== 'foot') this.card.keep(this.host.foot());
-    return (
-      this.card.view.layer(ui) || this.ways.overlay(ui) || this.stood.layer(ui, this.sign) || this.forest.layer(ui)
-    );
+    return this.card.view.layer(ui) || this.ways.overlay(ui) || this.stood.layer(ui, this.sign);
   };
 }

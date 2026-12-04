@@ -24,6 +24,7 @@ import type { FriendlyTraffic, FriendlyWater } from './friendlyShips.ts';
 import type { Hud } from './hud.ts';
 import type { Landmass } from './landmass.ts';
 import type { PassageGame } from './passages/passageGame.ts';
+import type { ForestGame } from './explore/forestGame.ts';
 import type { StoryHost } from './prologue/host.ts';
 import type { Drawer, GameScene } from './scene.ts';
 import type { showSeaHud } from './seaHud.ts';
@@ -90,5 +91,7 @@ export interface FrameParts {
   readonly heed: (here: Foot) => boolean;
   /** The passages as played (`passages/passageGame.ts`), and their pieces in a zone, drawn under the figures. */
   readonly passages: PassageGame;
+  /** Explore's forest as played (`explore/forestGame.ts`). */
+  readonly forest: ForestGame;
   readonly pieces: Drawer;
 }
