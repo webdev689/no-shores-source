@@ -1,5 +1,19 @@
 ---
-id: 570
+id: 583
+title: "Bringing Blender output into Bevy 0.20: the rustc pin, emissive strength in nits, metal black without an environment light, lights turned with the stage"
+status: open
+type: lesson
+skill: []
+proposes_skill: []
+target_file: []
+siblings_checked: "not checked: written without a closed header; header completed at save by another session"
+area: "Stargrim (Bevy stage)"
+date: 2026-12-04
+session_context: "A Stargrim session; its header was left open (id only), so every save refused the log. Header completed, body unchanged, number moved from 0570 (0570 was taken), by the no-shores pending-observations session."
+parked_until:
+resolved:
+resolution:
+---
 
 Bringing Blender output into Bevy 0.20:
 - Bevy 0.20.1 needs rustc 1.97.1; the repo pinned 1.97.0, found only at the first build. Check a new dependency's

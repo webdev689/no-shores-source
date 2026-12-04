@@ -1,5 +1,19 @@
 ---
 id: 582
+title: "The controller switched branch and committed in the tree a read-only auditor was reading; a clone without a fetch refspec has no origin/* refs"
+status: open
+type: own-slip
+skill: []
+proposes_skill: []
+target_file: []
+siblings_checked: "not checked: written without a closed header; header completed at save by another session"
+area: "Stargrim (Bevy stage)"
+date: 2026-12-04
+session_context: "A Stargrim session; its header was left open (id only), so every save refused the log. Header completed, body unchanged, by the no-shores pending-observations session."
+parked_until:
+resolved:
+resolution:
+---
 
 While a read-only audit agent read the Stargrim checkout, I switched its branch and committed bible, kit and CI
 changes in the same tree; the auditor noticed and had to report against the old commit. The Toolkit's Audits rule
