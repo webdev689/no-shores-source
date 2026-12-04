@@ -53,17 +53,15 @@ import { listenForLook } from './lookRound.ts';
 import { inspectAgainst } from './social/social.ts';
 import { rejoinOnGuild } from './footPlace.ts';
 import { listenForControls } from './gameKeys.ts';
-import { keptWaters, seaWatersOf } from './pageWaters.ts';
+import { keptWaters } from './pageWaters.ts';
 import { companyPlaces } from './rooms.ts';
 import { companyJoin } from './companyJoin.ts';
 import { PassageGame } from './passages/passageGame.ts';
 import { piecesDrawer } from './passages/pieceView.ts';
-import { Sea } from './sea.ts';
 import { sailOrTravel } from './seaTravel.ts';
-import { seaJoin } from './seaJoin.ts';
-import { SeaWord } from './seaWord.ts';
+import { openSea, seaJoin } from './seaJoin.ts';
 import { seaPointer } from './seaPointer.ts';
-import { firstAnchorage, tilesLandFrom } from './seaLaw.ts';
+import { tilesLandFrom } from './seaLaw.ts';
 import { arrivalAt, type NodeInfo } from './worldData.ts';
 import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
@@ -247,31 +245,18 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     playing.foot = null;
     scene.sky.shelterUnder([]);
     playing.sea?.leaveRoom(); // at sea already, as one boards a company member's ship
-    if (!playing.sea) {
-      // The ship first lies facing the city, so the view over it looks at the island.
-      const { anchorage, heading } = start ?? firstAnchorage(playing.landmass);
-      playing.sea = new Sea(
-        playing.landmass,
-        continents.map((each) => each.outline),
-        {
-          waterline: sloop.waterline,
-          marks: new MarkView(gpu),
-          shown: (hull) => shipModels.shown(hull),
-          way: (hull) => hulls()?.[hull]?.way ?? 1,
-          warm: () => Promise.all(HULL_NAMES.map((name) => shipModels.load(HULL_NAMES.indexOf(name)))),
-        },
-        anchorage,
-        heading,
-        footContext,
-      );
-      const { waterAt, ports, facts } = seaWatersOf(await waters, world);
-      playing.sea.waterAt = waterAt;
-      playing.sea.isles = isles;
-      playing.sea.facts = facts;
-      playing.seaWord = new SeaWord(ports, facts);
+    let sea = playing.sea;
+    if (!sea) {
+      const hull = {
+        ...{ waterline: sloop.waterline, marks: new MarkView(gpu), shown: (hull: number) => shipModels.shown(hull) },
+        way: (hull: number) => hulls()?.[hull]?.way ?? 1,
+        warm: () => Promise.all(HULL_NAMES.map((name) => shipModels.load(HULL_NAMES.indexOf(name)))),
+      };
+      const outlines = continents.map((each) => each.outline);
+      sea = await openSea(playing, { hull, outlines, context: footContext, waters, world, isles }, start);
     }
-    lieOffRegionLeft(playing.sea, left);
-    playing.sea.cameAboard();
+    lieOffRegionLeft(sea, left);
+    sea.cameAboard();
     // The held map's coasts are worked out behind the veil, not on its first raising.
     void playing.helmMap.made;
     await enterSea();

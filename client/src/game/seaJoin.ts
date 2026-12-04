@@ -4,6 +4,14 @@ import { RoomConnection } from '../network/roomConnection.ts';
 import { RoomThread } from '../network/roomThread.ts';
 import type { bootGame } from './gameBoot.ts';
 import type { Playing } from './gameFrame.ts';
+import type { Isles } from './isles.ts';
+import { type OpenWaters, seaWatersOf } from './pageWaters.ts';
+import { Sea } from './sea.ts';
+import { firstAnchorage } from './seaLaw.ts';
+import type { SeaHull } from './seaShips.ts';
+import { SeaWord } from './seaWord.ts';
+import type { FootContext } from './foot.ts';
+import type { Point2 } from '../overworld/ground.ts';
 import { portsOf } from './worldData.ts';
 
 type Boot = Awaited<ReturnType<typeof bootGame>>;
@@ -38,4 +46,29 @@ export function seaJoin(
             RoomThread.openSea(await roomModule, world.layoutText, snapshot, undefined, ports, 0, gear),
     );
   };
+}
+
+/** The sea opened for `playing` off its landmass, its ship `hull` lying at `start` (where none is given, first facing
+ *  the city, so the view over it looks at the island), its waters, the sea's islands `isles` and its word kept. */
+export async function openSea(
+  playing: Playing,
+  parts: {
+    readonly hull: SeaHull;
+    readonly outlines: readonly (readonly Point2[])[];
+    readonly context: FootContext;
+    readonly waters: Promise<OpenWaters>;
+    readonly world: Boot['world'];
+    readonly isles: Isles;
+  },
+  start?: { readonly anchorage: Point2; readonly heading: number },
+): Promise<Sea> {
+  const { anchorage, heading } = start ?? firstAnchorage(playing.landmass);
+  const sea = new Sea(playing.landmass, parts.outlines, parts.hull, anchorage, heading, parts.context);
+  playing.sea = sea;
+  const { waterAt, ports, facts } = seaWatersOf(await parts.waters, parts.world);
+  sea.waterAt = waterAt;
+  sea.isles = parts.isles;
+  sea.facts = facts;
+  playing.seaWord = new SeaWord(ports, facts);
+  return sea;
 }
