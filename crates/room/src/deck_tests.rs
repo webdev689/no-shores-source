@@ -70,6 +70,18 @@ fn steps_come_no_faster_than_the_clock_and_its_slack_so_time_away_is_never_banke
 }
 
 #[test]
+fn a_rod_press_let_go_with_a_flooded_step_goes_on_with_the_next() {
+    let deck = test_deck();
+    let mut flooded = Aboard::left_helm(&deck, 0);
+    flooded.walk(1, FORWARD, 2).unwrap();
+    for sequence in 2..=WAITING_LIMIT as u32 + 1 {
+        flooded.walk(sequence, FORWARD, 0).unwrap();
+    }
+    flooded.tick(&deck, 1);
+    assert_eq!(flooded.rods.first().map(|(rod, _)| *rod), Some(2), "its putting away kept with the next");
+}
+
+#[test]
 fn a_walk_never_leaves_the_deck_nor_passes_the_mast() {
     let deck = test_deck();
     let mut aboard = Aboard::left_helm(&deck, 0);

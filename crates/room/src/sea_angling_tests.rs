@@ -78,7 +78,9 @@ fn a_line_cast_off_the_deck_at_rest_bites_a_deck_kind_and_a_fish_landed_is_count
         sequence += 1;
     }
     assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::Landed));
-    assert_eq!(sea.harbour.characters[&player].catches.count(12), 1);
+    let character = &sea.harbour.characters[&player];
+    assert_eq!(character.catches.count(12), 1);
+    assert!(character.skills[Skill::Fishing as usize] > 0, "a gather of Fishing from the water's island's table");
     assert!(sea.harbour.changed.contains(&player));
     let seen = sea.deck_anglers();
     assert_eq!((seen[0].player, seen[0].caught, seen[0].size_cm, seen[0].node), (player, 12, 33, None));
@@ -160,4 +162,44 @@ fn a_cast_into_a_school_is_a_schools_and_waits_half_as_long() {
     let plain = wait_mult(dawn_or_dusk > 0.0 && dawn_or_dusk < 1.0, waters.storm);
     assert!((angling.act.bite.wait_mult - plain * fishing::schools::WAIT).abs() < 1e-9, "half the wait");
     assert!(sea.schools_told(player).contains(&[school.x, school.y]), "and told to its ship");
+}
+
+/// Casts, waits for the bite and sets what bit to `catch`; answers the next step's number.
+fn hooked(sea: &mut Sea, player: PlayerId, catch: Catch) -> u32 {
+    let mut sequence = cast(sea, player);
+    while line(sea, player).is_some_and(|angling| angling.act.phase != Phase::Tug) {
+        step(sea, player, sequence, 0, EAST);
+        sequence += 1;
+    }
+    let angling = sea.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()).expect("a line");
+    angling.catch = Some(catch);
+    angling.act.fish_on(fishing::catch::bite_of(catch, false));
+    sequence
+}
+
+#[test]
+fn a_weapon_off_the_deck_comes_straight_in_and_is_carried_or_posted() {
+    let (mut sea, player) = at_rest();
+    let mut sequence = hooked(&mut sea, player, Catch::Weapon);
+    // Use held at the bite strikes it, and the weight comes in.
+    while line(&sea, player).is_some_and(|angling| !angling.act.done()) {
+        step(&mut sea, player, sequence, ROD_HELD, EAST);
+        sequence += 1;
+    }
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::Landed), "dead weight");
+    let character = &sea.harbour.characters[&player];
+    let carried = character.vestiges.values().any(|(vestige, _)| vestige.source == gear::Source::Fishing);
+    let kept = character.items.values().any(|(item, _)| item.source == gear::Source::Fishing);
+    assert!(carried || kept || !character.mail.is_empty(), "the weapon from the water kept");
+    assert!(character.catches.is_empty(), "no kind of fish");
+    assert_eq!(sea.deck_anglers()[0].caught, crate::gather::catches::WEAPON_CAUGHT);
+}
+
+#[test]
+fn a_line_off_the_deck_is_put_away_by_the_rods_own_button() {
+    let (mut sea, player) = at_rest();
+    let sequence = hooked(&mut sea, player, Catch::Fish { kind: 12, size_cm: 33, trophy: false });
+    step(&mut sea, player, sequence, ROD_PUT_AWAY, EAST);
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway));
+    assert_eq!(sea.harbour.characters[&player].catches.count(12), 0, "nothing kept");
 }

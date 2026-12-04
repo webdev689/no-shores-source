@@ -12,4 +12,4 @@ pub mod tuning;
 
 pub use act::{Act, Bite, Ended, Phase, Pressed};
 pub use catch::{Catch, Waters, roll};
-pub use fish::{Band, Fish, Place, fish, kind_of};
+pub use fish::{Band, Fish, Place, fish};

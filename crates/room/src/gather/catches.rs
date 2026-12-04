@@ -79,7 +79,7 @@ impl Angling {
 pub(crate) fn keep_catch(angling: &mut Angling, character: &mut Character, level: u8, dice: &Dice) -> Option<Vestige> {
     match angling.catch? {
         Catch::Fish { kind, size_cm, .. } => {
-            angling.record = character.land_fish(usize::from(kind), size_cm).is_some_and(|landed| landed.record);
+            angling.record = character.land_fish(usize::from(kind), size_cm).unwrap_or(false);
             None
         }
         Catch::Weapon => character.land_weapon(level, dice),

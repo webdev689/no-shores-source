@@ -91,12 +91,6 @@ pub fn fish() -> &'static [Fish] {
     &table().fish
 }
 
-/// A kind by its number, or none past the last.
-#[must_use]
-pub fn kind_of(number: usize) -> Option<&'static Fish> {
-    fish().get(number)
-}
-
 /// A rarity's weight in the catch roll.
 #[must_use]
 pub fn weight_of(rarity: &str) -> u32 {

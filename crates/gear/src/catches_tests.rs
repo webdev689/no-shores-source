@@ -11,10 +11,8 @@ fn dice(seed: u64) -> Dice {
 fn a_fish_landed_is_counted_and_its_biggest_kept() {
     let mut character = Character::starting();
     assert_eq!(character.catches.count(5), 0);
-    let first = character.land_fish(5, 30).unwrap();
-    assert!(first.kept && first.record);
-    let smaller = character.land_fish(5, 22).unwrap();
-    assert!(smaller.kept && !smaller.record);
+    assert_eq!(character.land_fish(5, 30), Some(true), "the first, the biggest yet");
+    assert_eq!(character.land_fish(5, 22), Some(false), "a smaller one kept, no record");
     assert_eq!((character.catches.count(5), character.catches.biggest(5)), (2, 30));
     assert!(character.land_fish(fishing::fish().len(), 10).is_none());
 }
@@ -23,9 +21,8 @@ fn a_fish_landed_is_counted_and_its_biggest_kept() {
 fn a_count_stops_at_999() {
     let mut character = Character::starting();
     character.catches.counts = vec![STOCK_MOST - 1; fishing::fish().len()];
-    assert!(character.land_fish(0, 40).unwrap().kept);
-    let full = character.land_fish(0, 41).unwrap();
-    assert!(!full.kept && full.record, "a full count still keeps the record");
+    assert_eq!(character.land_fish(0, 40), Some(true));
+    assert_eq!(character.land_fish(0, 41), Some(true), "a full count still keeps the record");
     assert_eq!(character.catches.count(0), STOCK_MOST);
 }
 

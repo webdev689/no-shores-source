@@ -54,18 +54,10 @@ impl Catches {
     }
 }
 
-/// What a landed fish did to the record: whether it was kept (the count not already full) and whether it is the
-/// biggest of its kind yet.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct Landed {
-    pub kept: bool,
-    pub record: bool,
-}
-
 impl Character {
     /// A fish of `kind` landed at `size_cm`: one more kept, up to `STOCK_MOST`, and its size on the record if it is
-    /// the biggest. None for a kind the table does not hold.
-    pub fn land_fish(&mut self, kind: usize, size_cm: u16) -> Option<Landed> {
+    /// the biggest. Answers whether it is the biggest of its kind yet; none for a kind the table does not hold.
+    pub fn land_fish(&mut self, kind: usize, size_cm: u16) -> Option<bool> {
         if kind >= fishing::fish().len() {
             return None;
         }
@@ -73,7 +65,6 @@ impl Character {
         let kinds = fishing::fish().len();
         catches.counts.resize(kinds.max(catches.counts.len()), 0);
         catches.biggest.resize(kinds.max(catches.biggest.len()), 0);
-        let kept = catches.counts[kind] < STOCK_MOST;
         catches.counts[kind] = (catches.counts[kind] + 1).min(STOCK_MOST);
         let record = size_cm > catches.biggest[kind];
         if record {
@@ -81,7 +72,7 @@ impl Character {
         }
         let id = fishing::fish()[kind].id.as_str();
         self.count(&crate::triumphs::Moment::new("fish", &[("fish", id)]));
-        Some(Landed { kept, record })
+        Some(record)
     }
 
     /// A weapon brought up from water of `level`: coloured as the world's loot of a Minor foe there, gated by its

@@ -71,6 +71,10 @@ fn the_seas_snapshot_carries_the_lines_off_decks_and_the_schools_told() {
         ..crate::SeaHarbour::default()
     };
     let bytes = crate::sea_snapshot::sea_snapshot_bytes(1, &[], &[], &[], &[], &harbour);
+    // The client's test reads these bytes back (`anglerMessages.test.ts`).
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
+    std::fs::create_dir_all(folder).unwrap();
+    std::fs::write(format!("{folder}/sea_anglers.bin"), &bytes).unwrap();
     let seen = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").snapshot().expect("a snapshot");
     let angler = seen.anglers().expect("the line off the deck").get(0);
     assert_eq!((angler.player(), angler.caught(), angler.skin(), angler.node()), (4, 255, 2, -1));
