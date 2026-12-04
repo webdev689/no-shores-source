@@ -7,6 +7,8 @@ name: modules
 # the ships' hull builder for the Grey Tithe's airship (tools/modules/shipkit.py), so their files start it too.
 on:
   push:
+    # Only main publishes on a push, so a branch merging main starts nothing; a branch starts it by hand.
+    branches: [main]
     paths:
       - tools/modules/**
       - tools/lattice/props.py
