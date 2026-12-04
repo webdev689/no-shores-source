@@ -231,22 +231,23 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **Underbough (#365)**: judge the town, its open Pathway Gate and the forest ride from their pictures (the pull
-  request links them, by day and by night), and a villa home's open stair with a rail, the owner's pick, from its
-  day and night pictures; then say yes or no to the merge. Three audits are done: every finding in code was shown by a
-  failing test or play, fixed, and the fix reverted to see it fail again; the pull request lists them. Its houses are
-  bought as Overlook's are, one home an account, each owner entering their own behind a shared door
+- **Underbough (#365)**: judge the town, its open Pathway Gate, the forest ride and a villa home's open stair with a
+  rail, the owner's pick, from their pictures (the pull request links the gallery, by day and by night, taken on its
+  head); then say yes or no to the merge. Three audits are done: every finding in code was shown by a
+  failing test or play, fixed, and the fix reverted to see it fail again; the pull request lists them. CI passed on
+  15f6653c1, the commit before this hand-off. Its houses are bought as Overlook's are, one home an account, each owner
+  entering their own behind a shared door
   ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Merge when
-  no one is in a home or buying one: the accounts' migration and the new accounts go live minutes before the new
-  rooms. The migration keeps its table under a new name, so the old accounts code, serving the seconds before its own
-  deploy, finds no table and fails, changing nothing (tested offline); in the minutes until the new rooms deploy, an old
-  room opens a home by its old name, reads it bare and no one's, and its changes are refused (traced, not played).
-  Merge also when no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs
-  no longer reads as a run on the page, so one under way could not be rejoined or left back to a gate (traced on the
-  page's side; the room's unchecked). The Sunken Gate's sound still says "on the Downs": changing
-  `content/audio/freesound.json` starts the publishing workflow, so it waits for the owner's yes. Four questions wait
-  in [[Open Questions]] under Explore: whether a fall in Underbough kills, where the ship lies back at sea, where the
-  story's choice to embark is made now the pathway is an open gate, and whether the held map should show the ride.
+  no one is in a home or buying one: the accounts' migration and the new accounts go live minutes before the new rooms.
+  The migration keeps its table under a new name, so the old accounts code, serving the seconds before its own deploy,
+  finds no table and fails, changing nothing (tested offline); in the minutes until the new rooms deploy, an old room
+  opens a home by its old name, reads it bare and no one's, and its changes are refused (traced, not played). Merge also
+  when no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs no longer reads
+  as a run on the page, so one under way could not be rejoined or left back to a gate (traced on the page's side; the
+  room's unchecked). The Sunken Gate's sound still says "on the Downs": changing `content/audio/freesound.json` starts
+  the publishing workflow, so it waits for the owner's yes. Four questions wait in [[Open Questions]] under Explore:
+  whether a fall in Underbough kills, where the ship lies back at sea, where the story's choice to embark is made now
+  the pathway is an open gate, and whether the held map should show the ride.
   #369 (Explore's forest) is built on this branch. At the owner's word it carries #372's houses' quests too (below),
   with the two records of the owner's answers on the forest they were built on. The houses' quests' calls quote the
   owner's decision on what Explore's blocks hold, which #369 brings: until #369 is merged here, that decision is not
@@ -358,10 +359,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   section's edge, and a rider on the horse's boost can still come in over the dell's banks from the ride before the
   warning runs out (on foot none can). Untested glue, each over a tested function: the hub's arrival not looking over
   a parapet, its plants reaching the city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a
-  phone; the last town pictures predate the great trees' sink on a slope (at most 0.17 m) and the woods kept clear of
-  roofs. The houses are tested offline only: the stair is pictured by day, its night and the upstairs furnishing
-  unseen, and two
-  owners behind one door are unplayed in a deployed room. The migration that gives each home owned its id runs on the
+  phone. The houses are tested offline only: a furnished upstairs is unseen, and two owners behind one door are
+  unplayed in a deployed room. The migration that gives each home owned its id runs on the
   live accounts with the merge.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
