@@ -27,6 +27,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
 - #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
+- #389 Haste speeds attacks, Arc Lash is aimed, Dusk Daggers hit harder; three Tenets' new looks
 
 ## Built
 
@@ -71,6 +72,11 @@ releases the desktop app when its code changed ([[The Rooms Deploy When Their Co
 Sessions test offline and picture headless. Headless Chromium can lose the game's WebGPU device when other jobs share
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
+
+- **The Tenets revisited (#389)**: tested offline. Unplayed: Arc Lash held on `G` and on a phone's button, its cone
+  turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash, the Dawnflare
+  and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground); the owner's two Dusk Daggers
+  picks, published to R2, not yet heard in play (the sound host refused this machine).
 
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page

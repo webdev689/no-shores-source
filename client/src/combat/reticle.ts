@@ -5,7 +5,7 @@
 // holding the Shadow Lashes, into Cosmic ones while a crack would strike a foe; aloft, an orb's hit marks as a shot's.
 // Drawn by the interface at the view's middle, each look one picture drawn in 2D.
 import type { FightEvent } from '../network/messages.ts';
-import { FIGHT_TICKS } from '../player/fightMoves.ts';
+import { drawProgress } from '../player/fightMoves.ts';
 import { ELEMENTS } from '../player/gear.ts';
 import { SHOOTERS } from '../player/walker.ts';
 import type { FighterView } from '../rules/fighters.ts';
@@ -60,8 +60,7 @@ export function crosshairOf(
     return { reticle: 'melee', charge: null, reach: null, crack: !!field && crackReaches(field, own) };
   if (!sights) return reticle === 'melee' && own?.action.kind !== 'dead' ? { reticle, charge: null, reach } : null;
   const action = own?.action;
-  const charge =
-    reticle === 'bow' && action?.kind === 'draw' ? Math.min(1, action.elapsed / FIGHT_TICKS.drawFull) : null;
+  const charge = reticle === 'bow' && own && action?.kind === 'draw' ? drawProgress(own, action.elapsed) : null;
   return { reticle: reticle === null || reticle === 'melee' ? 'pistolet' : reticle, charge, reach: null };
 }
 

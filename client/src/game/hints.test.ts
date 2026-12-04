@@ -57,6 +57,7 @@ test("the strip's head names the moment: the stance on foot, what the player doe
   assert.equal(title({ drawn: true, ranged: true }), 'Ranged');
   assert.equal(title({ drawn: true, ranged: true, aiming: true }), 'Aiming');
   assert.equal(title({ worn: 3, daggers: true }), 'Dusk Daggers');
+  assert.equal(title({ worn: 1, lash: true }), 'Arc Lash');
   assert.equal(title({ mounted: true, drawn: true }), 'Riding');
   assert.equal(title({ mode: 'hang' }), 'Ledge');
   assert.equal(title({ mode: 'climb', drawn: true }), 'Climbing');
@@ -97,10 +98,10 @@ test('aiming shows the shot and the way out of the aim, and Dusk Daggers aimed o
 test("the Arts' keys show only while an Art is worn and the hands are free to cast", () => {
   const cast = 'R / Q / G Arts';
   assert.ok(!shown({}).includes(cast), 'none worn, as in the prologue');
-  assert.ok(shown({ worn: 1 }).includes(cast));
-  assert.ok(shown({ worn: 1, drawn: true }).includes(cast));
-  assert.ok(!shown({ worn: 1, drawn: true, ranged: true, aiming: true }).includes(cast));
-  assert.ok(!shown({ worn: 1, mounted: true }).includes(cast), 'no cast on horseback');
+  assert.ok(shown({ worn: 2 }).includes(cast));
+  assert.ok(shown({ worn: 2, drawn: true }).includes(cast));
+  assert.ok(!shown({ worn: 2, drawn: true, ranged: true, aiming: true }).includes(cast));
+  assert.ok(!shown({ worn: 2, mounted: true }).includes(cast), 'no cast on horseback');
 });
 
 test("Shadow worn offers holding Q to aim Dusk Daggers until they are aimed; no other Art's Q does", () => {
@@ -120,6 +121,20 @@ test("Shadow worn offers holding Q to aim Dusk Daggers until they are aimed; no 
   const holdsQ = (entry: string) => entry.startsWith('Q ') && /hold/i.test(entry);
   assert.ok(!shown({ worn: shadow, daggers: true }).some(holdsQ), 'aimed, only the release');
   for (const art of [1, 2]) assert.ok(!shown({ worn: art }).some(holdsQ), `Art ${art}`);
+});
+
+test('Storm worn offers holding G to aim Arc Lash until it is aimed, then only the release', () => {
+  const holdsG = (entry: string) => entry.startsWith('G ') && /hold/i.test(entry);
+  for (const foot of [{}, { drawn: true }, { drawn: true, ranged: true }]) {
+    const strip = shown({ worn: 1, ...foot });
+    assert.ok(strip.some(holdsG), strip.join(', '));
+    assert.ok(
+      strip.some((entry) => entry.startsWith('R / Q ')),
+      'the other Arts still show',
+    );
+  }
+  assert.deepEqual(shown({ worn: 1, lash: true }), ['G Release to strike', 'K All controls']);
+  for (const art of [2, 3]) assert.ok(!shown({ worn: art }).some(holdsG), `Art ${art}`);
 });
 
 test('hanging or climbing shows only the climb’s keys, the weapon drawn or not', () => {
@@ -240,8 +255,9 @@ test('every strip is a handful of keys, ends with the key to every control, and 
   );
   const stances: Partial<OnFoot>[] = [
     { free: true, worn: 1 },
-    { free: true, worn: 1, drawn: true },
-    { free: true, worn: 1, drawn: true, ranged: true },
+    // Storm's or Shadow's hold with the mouse free and a weapon drawn makes nine: the strip as shown gives way.
+    { free: true, worn: 2, drawn: true },
+    { free: true, worn: 2, drawn: true, ranged: true },
     { drawn: true, ranged: true, aiming: true },
     { daggers: true },
     { mounted: true },
@@ -249,6 +265,9 @@ test('every strip is a handful of keys, ends with the key to every control, and 
     { mode: 'climb' },
     { free: true, worn: 1, bearer: { charged: false } },
     { free: true, worn: 3, drawn: true, bearer: { charged: true } },
+    { worn: 1, drawn: true },
+    { worn: 3, drawn: true },
+    { worn: 1, lash: true },
   ];
   const strips = [...Object.values(HINTS), ...stances.map((foot) => footHints({ ...AT_REST, ...foot }))];
   const known: ReadonlySet<string> = new Set(BIND_IDS);
@@ -275,7 +294,11 @@ test("the strip shows the pad's buttons while the pad was played last, a stick f
     'pad:LT Aim',
     'pad:RT Fire',
   ]);
-  assert.deepEqual(words(footHints({ ...AT_REST, worn: 1 }), 'pad').at(-3), 'pad:LB+RB / pad:LB / pad:RB Arts');
+  assert.deepEqual(words(footHints({ ...AT_REST, worn: 2 }), 'pad').at(-3), 'pad:LB+RB / pad:LB / pad:RB Arts');
+  assert.deepEqual(words(footHints({ ...AT_REST, worn: 1 }), 'pad').slice(-4, -2), [
+    'pad:RB Hold to aim Arc Lash',
+    'pad:LB+RB / pad:LB Arts',
+  ]);
   assert.deepEqual(words(HINTS.sealevel, 'pad'), [
     'pad:LS across Steer',
     'pad:LS up Sail on',

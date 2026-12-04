@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Action, FighterView } from '../rules/fighters.ts';
-import { FIGHT_TICKS, fightOf, foeDoing, struckProgress } from './fightMoves.ts';
+import { FIGHT_TICKS, drawProgress, fightOf, foeDoing, struckProgress } from './fightMoves.ts';
 import { foeDress } from './foeDress.ts';
 import type { FoeType } from '../rules/roster.ts';
 import { shownMove } from './playerMoves.ts';
@@ -142,4 +142,24 @@ test('a flinch plays its hurt frames once; a stagger reels through them forth an
     }),
   );
   assert.deepEqual([...hurtFrames].sort(), [0, 1, 2], 'a staggered figure moves');
+});
+
+test('a Hasted bow is drawn quicker, by the share Haste quickens every attack, and full at its full draw', () => {
+  const none = {
+    crit: 0,
+    expose: 0,
+    charge: 0,
+    haste: 0,
+    linked: 0,
+    veiled: 0,
+    tempest: 0,
+    lashes: 0,
+    chargeImmune: 0,
+  };
+  const plain = { ...standing, statuses: none };
+  const hasted = { ...standing, statuses: { ...none, haste: 120 } };
+  assert.equal(drawProgress(plain, 30), 0.5);
+  assert.equal(drawProgress(hasted, 30), 0.65);
+  assert.equal(drawProgress(hasted, FIGHT_TICKS.drawFull), 1);
+  assert.equal(drawProgress(standing, 30), 0.5, 'a glance carries no statuses');
 });

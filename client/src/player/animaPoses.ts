@@ -6,6 +6,7 @@
 // read a crack's progress through the same breakpoints, its blow landing where the rules' swing strikes.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { Action } from '../rules/fighters.ts';
+import { HASTE_TIMES } from './fightMoves.ts';
 
 type Point = readonly [number, number, number];
 type Body3 = readonly [right: number, ahead: number, up: number];
@@ -84,11 +85,16 @@ export interface Paced {
   readonly end?: number;
 }
 
+/** A crack's ticks under Haste, which quickens every swing as the rules do (combat's `quicker`). */
+const HASTED_CRACK = CRACK_TICKS.map((ticks) => Math.max(1, Math.round(ticks / HASTE_TIMES)));
+
 /** Whether `action` is a lash's crack, as the room holds it (`swung`): a swing while the Shadow Lashes are held
- *  (`lashes` ticks left), and one begun under them, paced as a crack, to its end, however soon after they go. */
+ *  (`lashes` ticks left), and one begun under them, paced as a crack (or as a Hasted one), to its end, however soon
+ *  after they go. */
 export function cracking(lashes: number | undefined, action: Paced | undefined): boolean {
   if (action?.kind !== 'attack') return false;
-  return (lashes ?? 0) > 0 || (action.strike === CRACK_TICKS[0] && action.end === CRACK_TICKS[1]);
+  const paced = (pace: readonly number[]) => action.strike === pace[0] && action.end === pace[1];
+  return (lashes ?? 0) > 0 || paced(CRACK_TICKS) || paced(HASTED_CRACK);
 }
 
 /** A grip in body space: at rest, or at the key of the crack's frame shown, as the figure's frames step; the left hand

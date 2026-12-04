@@ -179,8 +179,8 @@ fn dusk_daggers_whirl_where_aimed_within_sixteen_metres_striking_and_exposing_ev
     cast(&mut room, player, DUSK_DAGGERS, Some([0.0, -10.0, 0.0]), 0);
     let ring = seen(&room, DUSK_DAGGERS);
     assert_eq!(ring.first().map(|ring| (ring.at, ring.life, ring.radius)), Some(([0.0, -10.0, 0.0], 300, 4.0)));
-    let first = 3.0 * PLAYER_HARM * combat::tuning::STAGGER_TAKEN;
-    assert!((1000.0 - health(&room, inside) - first).abs() < 1e-6, "3 at once, on a foe held staggered");
+    let first = 6.0 * PLAYER_HARM * combat::tuning::STAGGER_TAKEN;
+    assert!((1000.0 - health(&room, inside) - first).abs() < 1e-6, "6 at once, on a foe held staggered");
     assert!(has(&room, inside, Status::Expose) > 0);
     room.take_events();
     for _ in 0..300 {

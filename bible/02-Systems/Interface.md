@@ -732,20 +732,21 @@ below).
   where gains come in (whether or not they show, so the strip keeps its size as they come), and the task tracker where
   it stands across from it, 8 px clear of each; with too little room it gives up its head first, then its rows, those
   just before All controls first, never All controls. A last row that is not All controls is drawn as the others are.
-  The moment's names: on foot, On foot, Melee, Ranged, Aiming, Dusk Daggers, Ledge, Climbing, Riding, Fallen and Map
-  (the land's held map); at sea, Oversea, Sea level, Manage, On deck, Sea fight, Guns laid, Chart (the helm's map) and
-  Landing; on a boarded deck, the stance's, its keys less the leave held.
+  The moment's names: on foot, On foot, Melee, Ranged, Aiming, Dusk Daggers, Arc Lash, Ledge, Climbing, Riding, Fallen
+  and Map (the land's held map); at sea, Oversea, Sea level, Manage, On deck, Sea fight, Guns laid, Chart (the helm's
+  map) and Landing; on a boarded deck, the stance's, its keys less the leave held.
   On foot: with the weapon put away, draw, run, jump and the leave held; a melee weapon drawn, the swing, the
   guard or parry, the dodge, the drink and the Ranged loadout; a ranged one, the aim, the fire, the dodge, the drink
-  and the Melee loadout; aiming, the fire and letting go; Dusk Daggers aimed, only letting go of the first Tenet;
+  and the Melee loadout; aiming, the fire and letting go; Dusk Daggers aimed, only letting go of the first Tenet; Arc
+  Lash aimed, only letting go of the second;
   riding, getting down, the gallop, the boost and the leave held; hanging from a ledge, the climb and letting go, and on
   a wall the kick off too, whatever is drawn; the Arts' three while one is worn and the hands are free to cast, Shadow's
-  first Tenet apart as held to aim Dusk Daggers; the held map's key wherever it can be raised, before the leave's,
-  and where the leave's shows, the chat's last before All controls, so it is the first row to give way;
-  the click that takes the mouse to look round first while the mouse is free; dead, Respawn once death is told and
-  the room would take it, and nothing while the fall plays out; fallen in a fight, Respawn once it may be pressed,
-  and nothing before it or in a darkness zone; Follow first in a Breach while a company member stands. In a home or a
-  cabin, no map's key; holding a piece there (Decorating), Place, Turn · Lift, Size · Nudge, Fine · Grid,
+  first Tenet apart as held to aim Dusk Daggers and Storm's second as held to aim Arc Lash; the held map's key wherever
+  it can be raised, before the leave's, and where the leave's shows, the chat's last before All controls, so it is the
+  first row to give way; the click that takes the mouse to look round first while the mouse is free; dead, Respawn once
+  death is told and the room would take it, and nothing while the fall plays out; fallen in a fight, Respawn once it may
+  be pressed, and nothing before it or in a darkness zone; Follow first in a Breach while a company member stands. In a
+  home or a cabin, no map's key; holding a piece there (Decorating), Place, Turn · Lift, Size · Nudge, Fine · Grid,
   Take down · Copy, Hotbar and Let go, two to an entry where their keys pair. The prompt for
   Use says what it does, with Use's key or button, so the strip leaves it out. At sea: in the Oversea view the click to
   sail there, the map and the switch to sea level; at sea level the helm's controls and the switch back (the console
@@ -915,8 +916,11 @@ chosen by pure rules (`combat/worldCues.ts`):
 - **The Arts.** The player's own Anima gathering as it is cast; each spell as it first appears, an Anima with its
   Art's release, once a cast; each Tempest orb as it leaves the hand (Tempest's own cast) and as it bursts on what it
   sought; the Shadow Lashes rising, with a sound of their own and the fire under them; each crack of the lashes (its
-  whip's crack); each Anima as it ends; Linked and Veiled as
-  they are given (Exposed, Charged and Haste make no sound: [[Exposed, Charged and Haste Make No Sound]]).
+  whip's crack); each Anima as it ends; Dusk Daggers while they are out, their blades whirling at each of the
+  ring's strikes, every half second from its first tick (a ring first seen past a strike's first ticks heard from its
+  next), and a cut at each strike that finds a living enemy inside the ring and within 2 m of its height
+  (`spell.daggers.whirl`, `spell.daggers.hit`); Linked and Veiled as they are given (Exposed, Charged and Haste make no
+  sound: [[Exposed, Charged and Haste Make No Sound]]).
 - **The rest.** A drop coming to rest, with a chime in its rarity's weight ([[Gear]], "Drops"), an Ammo box taken
   (the ammo pickup, as the room's count of the boxes the player has walked over and taken in it rises: [[Gear]],
   "Drops"), a

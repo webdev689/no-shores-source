@@ -122,3 +122,30 @@ test("the player's own Lashes kept longer by a kill after the page ended them ar
   );
   assert.deepEqual(heard, [1]);
 });
+
+test('Dusk Daggers whirl at each strike while out, and cut where a strike finds a living enemy in their ring', () => {
+  const ring = (age: number): SeenSpell => ({
+    ...storm(7, PLAYER, age),
+    kind: SPELLS.duskDaggers,
+    life: 300,
+    radius: 4,
+  });
+  const foe = (x: number, kind = 'idle') => ({ id: 9, arrival: false, view: { x, y: 0, z: 2, action: { kind } } });
+  const heardAt = (ages: readonly number[], x: number, kind?: string): string[][] => {
+    const sounds = new SpellSounds();
+    return ages.map((age, index) => {
+      const heard: string[] = [];
+      const fight = { ...fightOf([ring(age)]), foes: new Map([[9, foe(x, kind)]]) } as unknown as HeardFight;
+      sounds.frame(fight, index, (cue) => {
+        if (cue?.startsWith('spell.daggers.')) heard.push(cue);
+      });
+      return heard;
+    });
+  };
+  const both = ['spell.daggers.whirl', 'spell.daggers.hit'];
+  assert.deepEqual(heardAt([0, 10, 30, 31, 60], 3), [both, [], both, [], both], 'each strike once, a foe 3 m in');
+  assert.deepEqual(heardAt([0, 30], 5), [['spell.daggers.whirl'], ['spell.daggers.whirl']], 'a foe past the ring');
+  assert.deepEqual(heardAt([0], 3, 'dead'), [['spell.daggers.whirl']], 'the dead are not cut');
+  assert.deepEqual(heardAt([45, 50, 60], 3), [[], [], both], 'first seen mid-strike: heard from the next');
+  assert.deepEqual(heardAt([33, 60], 3), [both, both], "first seen within a strike's first ticks: heard at once");
+});

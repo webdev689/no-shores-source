@@ -341,3 +341,49 @@ export function runeRing(
   const edge = eye ? groundWidth(eye, middle, RUNE.edge) : RUNE.edge;
   groundRing(out, middle, radius - edge, radius, colourOf(look, struck ? HOT : LIGHT, 1));
 }
+
+/** A cone's far edge: the joints it is struck in, and how far each is thrown along its reach (metres). */
+const CONE_JOINTS = 14;
+const CONE_JITTER_M = 0.22;
+
+/** A cone of magic on the ground from `apex` along `bearing` (radians clockwise from north), `reach` metres long and
+ *  `half` radians either side, in `look`'s stops as a rune ring is: its far edge in light, a jagged line struck afresh
+ *  for each `strike`, as lightning is, over a steady one in the element's body; its sides dotted in its body; its floor
+ *  dithered an eighth in its dark. */
+export function runeCone(
+  out: Laid,
+  apex: Point,
+  bearing: number,
+  reach: number,
+  half: number,
+  look: GlowElement,
+  strike: number,
+): void {
+  if (!(reach > 0) || !(half > 0)) return;
+  const lift = apex[2] + LIFT;
+  const square = (x: number, y: number, size: number, colour: Colour) => {
+    const [west, east, north, south] = [x - size / 2, x + size / 2, y - size / 2, y + size / 2];
+    out.quad(west, north, lift, east, north, lift, east, south, lift, west, south, lift, colour, colour[3]);
+  };
+  const off = (angle: number) => Math.abs(Math.atan2(Math.sin(angle - bearing), Math.cos(angle - bearing)));
+  const dark = colourOf(look, DARK, 1);
+  const fill = fillOf(reach - RUNE.dotsIn);
+  for (let index = 0; index < fill.length; index += 2) {
+    const [east, south] = [fill[index] ?? 0, fill[index + 1] ?? 0];
+    if (off(Math.atan2(east, -south)) <= half) square(apex[0] + east, apex[1] + south, RUNE.grid / 2, dark);
+  }
+  const body = colourOf(look, BODY, 1);
+  for (const side of [bearing - half, bearing + half])
+    for (let away = RUNE.dotsIn * 2; away < reach - RUNE.dotsIn; away += RUNE.dotEvery)
+      square(apex[0] + Math.sin(side) * away, apex[1] - Math.cos(side) * away, RUNE.dot, body);
+  const [steady, struck]: [Point[], Point[]] = [[], []];
+  for (let joint = 0; joint <= CONE_JOINTS; joint++) {
+    const angle = bearing - half + (2 * half * joint) / CONE_JOINTS;
+    const ends = joint === 0 || joint === CONE_JOINTS;
+    const far = reach - (ends ? 0 : hashOf(strike, joint) * CONE_JITTER_M);
+    steady.push([apex[0] + Math.sin(angle) * reach, apex[1] - Math.cos(angle) * reach, apex[2]]);
+    struck.push([apex[0] + Math.sin(angle) * far, apex[1] - Math.cos(angle) * far, apex[2]]);
+  }
+  groundStrip(out, steady, RUNE.edge * 2, colourOf(look, BODY, 0.75));
+  groundStrip(out, struck, RUNE.edge, colourOf(look, LIGHT, 1));
+}
