@@ -56,3 +56,17 @@ It replaces in part [[Every Patrol Zone Goes With All It Holds, and the Passages
 after the merges) and settles two of the houses' quests' open questions
 ([[The Houses' Quests as Claude Shapes Them]]). It builds on
 [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]] (the pathway's choice).
+
+## Claude's calls
+
+Claude's, for the pathway's choice and missions 1 and 2 at Underbough; the owner's to change.
+
+| Call | Chosen | Why |
+|---|---|---|
+| Walking through | Out through the arch, from the town's side to the ride's, within 4 m of its middle; asked again each time it is walked out through | The owner's "walk through the gate", nothing pressed; the arch's opening is 6.4 m |
+| The choice's look | The dock's landing question, in its window: "Begin Under the Downs?", "Or ride on into the forest.", Ride on (Esc) and Begin (Enter); the game's keys rest under it as under an entrance's card | The game's choice of two that opens by itself; the forest's ways and the Breach's gate are pressed |
+| Two waiting | The story's mission, before the house's quest's | One question at a time; the story leads |
+| A mission's mouth | A quest place of its own name 20 m round the arch: the story's keep "The cave mouth" and "The way over", each house's mission takes its own name ("The Foreman's Dig") | Mouths laid at one gate are told apart by name, so a step at the town's own Pathway Gate is no mission's, and entering one run meets no other's goal |
+| The way down and the way over | Met coming up to the gate (the mission's mouth), their words "The Pathway Gate, in Underbough"; the guards and the watch stand at the gate, their words as they were | The story's steps keep their order and their lines; only where to go names the pathway |
+| Out of a run | Under the arch, 1.5 m on the town's side, facing into the town; out of the harbour's, back aboard as before | Back where it was begun, as out of a mouth |
+| The mission's tile | In Underbough's region, its landing "Underbough", landing as the town's own tile does | Its press lands where the mission is begun |

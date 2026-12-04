@@ -1066,7 +1066,9 @@ stands clear of.
 A click that asks to land (a port's icon, its island, a coast with no port, a sea island's water; [[Game]], "Landings")
 stands a window 420 px across a little above the middle of the view, clear of the console under it (`landingAskNode`):
 its question in brass at the face's larger size ("Dock at Overlook?"), what yes does under it in dim ink, and Cancel
-(Esc) and its yes (a primary, with Enter's key) on its footer; Cancel names the pad's B while the pad is in use.
+(Esc) and its yes (a primary, with Enter's key) on its footer; Cancel names the pad's B while the pad is in use. A hub
+town's Pathway Gate asks its mission waiting in the same window (`askNode`, `foot:gate`), its no "Ride on"
+([[Explore Hubs]], "The Pathway Gate's choice").
 
 ## The island's tiles
 
@@ -1081,7 +1083,7 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 those its nodes list, its town first under Explore ([[Explore Hubs]]), any place no region lists, and the region's three
 dungeons of the day; the port and the Playlist only where that region holds the living port; and first of all, while the
 story's task leads to a mission (its way down, its guards, its fights and its boss, [[Quests]]), that mission's tile in
-the region holding the land it is laid on, else its patrol zone; in Overlook's region alone, last, an Outposts tile over
+the region holding the town it is begun from; in Overlook's region alone, last, an Outposts tile over
 the region's outpost sites ([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world
 boss has no tile until it is integrated. They are rectangles of one size in a grid with 16 px between them, across the
 view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a
@@ -1122,9 +1124,9 @@ words stand, dithered from 60% of its height to solid at 95%:
   dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") a book lying open, its
   pages bowed to the spine and written in lines, a ribbon marker across the right-hand page and the story's light over
   it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
-  details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing (a click lands at
-  the Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
-  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on); the Outposts tile and each
+  details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing, "Underbough" (a
+  click lands at Underbough as its own tile does, `content/quests/missions.json` `landing` and `missionLanding`, with no
+  map to choose on); the Outposts tile and each
   outpost site a guild's banner hung from a pole's crossbar, a gem at its heart and its foot a swallowtail, the pole
   planted behind eight sharpened stakes lashed twice across, tallest in the middle (the Outposts tile's card names its
   sites, and a click stands their tiles in the tiles' place, "Outpost" under each name and no levels, a click on one
