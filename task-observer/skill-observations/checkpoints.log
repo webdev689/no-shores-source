@@ -279,3 +279,6 @@
 2026-12-04T01:59:37Z checkpoint: wrote 0494 0495 0496
 2026-12-03 12:48 [no-shores-source] session-start scan: files=203 parsed=194 principles=0
 2026-12-04T04:46Z #368 picture fixes and hand-off: no observations (the picture brief's missing wasm and the stale QA module are already on 0494 and 0488)
+2026-12-04 12:42 [no-shores-source] session-start scan: files=251 parsed=242 principles=0
+2026-12-04 12:42 [no-shores-source] session-start scan: files=251 parsed=242 principles=0
+2026-12-04 13:08 [observation-log] session-start scan: files=251 parsed=251 principles=0

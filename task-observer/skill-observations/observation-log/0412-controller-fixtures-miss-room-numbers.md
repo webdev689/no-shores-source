@@ -28,3 +28,8 @@ everyone, the structural fix), or name both steps wherever the kit says "fixture
 
 **Principle:** When one setup step has two halves and only the automated path runs both, the hand-run path will
 miss the second: put both halves behind the one name people type.
+
+**Second instance, same session:** after merging a worker whose fix changed gear's `settle_words`, the controller's
+checkout ran `server/dwellingHost.test.ts` on its old `target/` WebAssembly room and the new refund test failed
+(1 of 13); `npm run -s fixtures` rebuilt it and all 13 passed. Any merge that touches `crates/` needs the fixtures
+rebuilt in the controller's checkout before its page or server tests mean anything.

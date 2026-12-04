@@ -1,7 +1,7 @@
 ---
 id: 337
 title: "Reached for gh api to list a run's jobs, though the cloud session allows gh only for search"
-status: open
+status: declined
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "reading CI from a cloud session"
 date: 2026-11-26
 session_context: "Watching #218's deploy on main: the MCP actions_list list_workflow_jobs answer was 10 KB of steps, so a compact gh api ... --jq call was used for the second look; the session's rules say gh is for search only."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "obsolete: the GitHub MCP tools are retired and one gh read passes (One Read of CI Passes the Toolkit's Guard) (12-04 review)"
 reference:
 commands_verified: "gh api repos/.../actions/runs/<id>/jobs --jq: run, answered (the rule, not the tool, forbids it)"
 ---

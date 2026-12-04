@@ -2,7 +2,9 @@
 id: 366
 title: A page test read the bake's node file, which CI's page check never builds
 date: 2026-11-28
-status: open
+status: superseded
+resolved: 2026-12-04
+resolution: "duplicate of 0369 (12-04 review)"
 ---
 
 **What happened.** On #265 a new page test (`client/src/network/localRoom.test.ts`) read

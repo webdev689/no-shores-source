@@ -1,0 +1,19 @@
+---
+id: 531
+title: "A worker's Serena replace_content missed its text after cargo fmt had rewrapped the lines it was copied from"
+status: open
+type: friction
+skill: []
+proposes_skill: []
+target_file: ["bible/03-Code/Toolkit.md"]
+siblings_checked: "checked: the Toolkit names Serena's symbol tools for edits but says nothing of fmt rewrapping a remembered passage"
+area: "workers"
+date: 2026-12-02
+session_context: "#335 S5 (layout): long rewrites in compose/seat; after cargo fmt, replace_content's needle no longer matched; the worker fell back to Python scripts keeping line endings"
+parked_until:
+resolved:
+resolution:
+proposed_rule: "After cargo fmt, re-read a passage before replace_content, or edit by symbol (replace_symbol_body)."
+reference: "PR #335, ~/wt/reports/s5-layouts.md Tools"
+commands_verified: "the worker's report: replace_content misses after fmt rewraps lines"
+---

@@ -16,3 +16,6 @@ resolution:
 proposed_rule: "A display test of a bar's warning reads the tile keys drawn, not the colours; tilesDrawn could move to nodes.test.ts beside coloursDrawn if a second test needs it."
 reference: "branch ccr-8cdedb43-qy8156"
 commands_verified: "npx tsx --test client/src/combat/hud.test.ts (fails at frame 28 with motionReduced() dropped from vitals.ts' alert)"
+---
+
+The whole entry is in its header: the title, session_context and proposed_rule (header closed by the 12-04 review).

@@ -16,3 +16,6 @@ resolution: "The test checks six seeds over the first half minute; anchoring the
 proposed_rule: "A test of an emergent group property samples a dozen seeds before it is pinned, and says over how long the property holds."
 reference: "branch ccr-8cdedb43-qy8156"
 commands_verified: "cargo test -p foes --test groups (scratch probe over seeds 1..12, main and branch)"
+---
+
+The whole entry is in its header: the title, session_context and proposed_rule (header closed by the 12-04 review).

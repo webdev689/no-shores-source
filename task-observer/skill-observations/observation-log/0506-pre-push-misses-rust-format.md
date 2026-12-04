@@ -1,10 +1,12 @@
 ---
 id: 506
 title: "Pushed a Rust change unformatted: cargo xtask repo and the pre-push hook do not run cargo fmt --check, CI does"
-status: duplicate
+status: superseded
 target_file: tools/claude-toolkit (the pre-push hook) and CLAUDE.md "Before a push"
 siblings_checked: checked — instance-specific, no propagation
 session_context: No Shores session 2026-12-03 (vast dungeons, commit 08e045fc failed CI's "format (Rust)")
+resolved: 2026-12-04
+resolution: "duplicate of 0394; carried by decision 1 (12-04 review)"
 ---
 
 **Issue.** A renamed test made its signature longer than 120 characters; rustfmt breaks it over two lines, so CI's

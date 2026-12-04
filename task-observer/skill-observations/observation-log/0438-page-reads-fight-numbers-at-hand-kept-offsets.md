@@ -16,3 +16,6 @@ resolution: "The offsets now live in fighters.ts alone and the page and tests im
 proposed_rule: "A change to a FLOATS file greps the page for `BODY_FLOATS + ` and fixed indices before its first commit; the layout's offsets are exported from fighters.ts only."
 reference: "branch ccr-8cdedb43-qy8156"
 commands_verified: "grep -rn 'BODY_FLOATS + [0-9]' client/src; node --test client/src/combat/playerFight.test.ts"
+---
+
+The whole entry is in its header: the title, session_context and proposed_rule (header closed by the 12-04 review).

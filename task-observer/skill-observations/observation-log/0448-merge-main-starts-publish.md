@@ -16,3 +16,6 @@ resolution:
 proposed_rule: "For the owner to choose: give modules.yml's push trigger `branches: [main]` (a branch's push then bakes nothing; a branch can still run it by workflow_dispatch), or keep the guard and say ALLOW_PUBLISH=1 per merge. Either way every open branch that merges main meets this until then."
 reference: "branch ccr-8cdedb43-qy8156, merge 409db6ed (local)"
 commands_verified: "git diff --name-only 60324335 HEAD | grep sprite-forge; git push (refused by pre-push)"
+---
+
+The whole entry is in its header: the title, session_context and proposed_rule (header closed by the 12-04 review).

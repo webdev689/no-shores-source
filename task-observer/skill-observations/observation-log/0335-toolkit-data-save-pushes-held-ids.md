@@ -1,6 +1,6 @@
 ---
 id: 335
-title: "toolkit-data.sh save pushed a log where two observations held each of six ids, and two sessions ran the same weekly review in parallel unaware"
+title: "toolkit-data.sh save pushes a log where ids are held twice (six on 11-27, 38 by 12-04), loses an appended body, and two sessions ran one review unaware"
 status: open
 type: internal
 skill: []
@@ -9,7 +9,7 @@ target_file: ["tools/claude-toolkit/toolkit-data.sh", "bible/03-Code/Toolkit.md"
 siblings_checked: "checked: the target is a kit script and the Toolkit note, not a skill; restore and save are the only writers of the branch"
 area: "carrying the observation log over between sessions"
 date: 2026-11-27
-session_context: "#232's audit session, running the task-observer review asked for by the owner; its save met the branch's 7573222e"
+session_context: "#232's audit session, running the task-observer review asked for by the owner; its save met the branch's 7573222e. Again 2026-12-04, the observations review: 38 ids held by two or more live files (42 with archive/)."
 parked_until:
 resolved:
 resolution:
@@ -28,3 +28,16 @@ only when its save failed to merge, and spent the merge reconciling two renumber
 Proposal (kit, standing order): (1) `save` refuses to push when any id is held twice in the final tree, naming them;
 (2) a review saves `review-started.txt` to the branch as it starts, and `restore` (or the review's Step 0) says
 "a review started <date> in another session" when the branch's says so.
+
+**Second instance (2026-12-04, observations review):** after restore, 38 four-digit ids are each held by two or more
+files in `observation-log/` (0457 by four, 0494 by three) and 42 counting `archive/`; `ls [0-9]*.md | grep -oE
+'^[0-9]+' | sort | uniq -d | wc -l` printed 38. And a save wrote a fragment as an entry: on 11-30 one save moved
+0406-deploy-path-and-clippy-misses-reach-ci.md to 0413 (cc2cc6f9) and the next (60f7cafe) wrote a new 0406 holding
+only a paragraph another container had appended, no header; it was renamed 0434 later (4eae5fdd). Nothing was
+lost: the fragment is folded into 0413. The same commit cc2cc6f9 moved 0405-controller-fixtures-miss-room-numbers to
+0412, and 0433 is that note's appended paragraph alone: a paragraph appended to a note another save renumbers comes
+back as a headerless file at the old path (traced in the branch's history, not re-run). Why 38 ids are shared is
+unchecked. The
+proposal's (1) stands and is now failed twice, so it is a barrier: `save` refuses a tree holding an id twice or a
+numbered file with no header.
+

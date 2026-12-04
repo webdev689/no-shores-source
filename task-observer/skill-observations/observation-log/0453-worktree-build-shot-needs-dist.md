@@ -1,7 +1,7 @@
 ---
 id: 453
 title: "webgpu-shot.cjs refuses a worktree's preview build unless it sits in that worktree's own dist; Browser QA does not say so"
-status: open
+status: superseded
 type: friction
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "browser-qa"
 date: 2026-12-01
 session_context: "Pictures of the roaming Animas on the Test Ground from a scratch worktree (target/qa-wt, a QA hook added, never committed): the build went to target/qa-dist and the driver refused it; a dist symlink in the worktree let it through. The worktree's build first failed for want of generated/messages."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "duplicate of 0404 (12-04 review)"
 proposed_rule: "To picture a scratch worktree: copy generated/ and client/public/*.wasm into it, link node_modules, build with --outDir <worktree>/dist (or link dist there), serve that dist, and run the worktree's own driver."
 reference: "PR #348"
 commands_verified: "servesThisCheckout in tools/claude-toolkit/webgpu-shot.cjs: existsSync(join(top, 'dist', script)); with dist linked the driver no longer refused the server"

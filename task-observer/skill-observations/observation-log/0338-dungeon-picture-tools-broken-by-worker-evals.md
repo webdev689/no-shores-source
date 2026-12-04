@@ -1,7 +1,7 @@
 ---
 id: 338
 title: "Dungeon pictures cannot be taken: dungeon-plan.ts drives the page, but eval steps now run in the game's worker"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "dungeon pictures"
 date: 2026-11-26
 session_context: "Worker lights-core could not picture a dungeon with many torches before/after; it also found dungeon-qa-build.sh's room-wasm join anchor moved (fixed) and its QA_NOFOES garrison anchor in dungeon_room.rs moved (not fixed)."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "dungeon-plan.ts:84 drives __qaEye; dungeon-qa-build.sh:131 refuses a moved patch (12-04 review)"
 reference:
 commands_verified: "reported by worker lights-core, not rerun by the lead"
 ---
