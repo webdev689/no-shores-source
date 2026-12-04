@@ -17,6 +17,7 @@ import { FOREST_COPIES, FOREST_FULL, forestDungeonBase, forestRoom, forestRoomNa
 import type { ForestDungeonInto } from '../dungeonTrips.ts';
 import type { StyleKey } from '../dungeonLayout.ts';
 import { DOOR_WORDS } from '../isleLaw.ts';
+import { arrivalFacing } from '../nodes.ts';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
 import type { TrekState } from '../../network/forestMessages.ts';
 import type { Snapshot } from '../../network/roomConnection.ts';
@@ -392,18 +393,27 @@ export class ForestGame {
       `Returning to ${hub.name}`,
       hub.id,
       hub,
-      () => this.toHub(hub),
+      () => this.toHub(hub, true),
       () => this.standIn({ ...left, came: 'in' }),
+      true,
     );
   }
 
   /** Goes to the room `room` behind the veil, showing `words`, by `onward`; should that fail, back by `back`, and
-   *  should that fail too, home to `hub`'s town, the player told why. */
-  private pass(words: string, room: string, hub: NodeInfo, onward: () => Promise<void>, back: () => Promise<void>) {
+   *  should that fail too, home to `hub`'s town, the player told why: at its ride's end where the trip went `home`,
+   *  else where the town's room stands one whose trip it ends. */
+  private pass(
+    words: string,
+    room: string,
+    hub: NodeInfo,
+    onward: () => Promise<void>,
+    back: () => Promise<void>,
+    home = false,
+  ) {
     this.pressed = null;
     this.host.setFlow({ mode: 'loading', words, then: { mode: 'foot', node: room } });
     this.host.behindVeil(words, async () => {
-      const why = await onwardBackOrHome(onward, back, () => this.toHub(hub));
+      const why = await onwardBackOrHome(onward, back, () => this.toHub(hub, home));
       if (why !== null) this.host.tell(why);
     });
   }
@@ -416,12 +426,14 @@ export class ForestGame {
     await warmed;
   }
 
-  /** Into the hub town, at its ride's end facing the town, as its room stands one come home. */
-  private async toHub(hub: NodeInfo): Promise<void> {
+  /** Into the hub town, as its room stands one: come `home`, at its ride's end facing the town; else, the trip ended
+   *  elsewhere, where any arrival stands. */
+  private async toHub(hub: NodeInfo, home = false): Promise<void> {
     const town = hub.spawns[0] ?? hub.centre;
-    const ride = hub.forest ?? town;
-    const facing = Math.atan2(town[0] - ride[0], -(town[1] - ride[1]));
-    await this.host.goInto(() => Foot.enter(this.host.context, { ...hub, spawns: [ride] }, facing));
+    const ride = home ? (hub.forest ?? town) : null;
+    const facing = ride ? Math.atan2(town[0] - ride[0], -(town[1] - ride[1])) : arrivalFacing(hub, null, null);
+    const node = ride ? { ...hub, spawns: [ride] } : hub;
+    await this.host.goInto(() => Foot.enter(this.host.context, node, facing));
     this.block = null;
   }
 

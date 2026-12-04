@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { TrekState } from '../../network/forestMessages.ts';
 import { startForestDoors } from '../../rules/forestRules.ts';
+import { Foot } from '../foot.ts';
 import { weekOf } from '../guild/guildLaw.ts';
 import { forestRoomName } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
@@ -20,7 +21,7 @@ const compiled = new WebAssembly.Module(
 const doors = startForestDoors(compiled);
 
 const HUB = {
-  ...{ id: 'underbough', name: 'Underbough', kind: 'explore', continent: 'continent-1' },
+  ...{ id: 'underbough', name: 'Underbough', kind: 'social', continent: 'continent-1' },
   ...{ spawns: [[10, 20]], centre: [0, 0], forest: [100, 200] },
 } as unknown as NodeInfo;
 
@@ -119,4 +120,39 @@ test('a Go on the room answers only after the page said no answer still takes th
   game.frame(false);
   await settled();
   assert.deepEqual(went, trek(3, 2, week), 'the trip the room moved is followed');
+});
+
+test('a way that fails home stands the player where the hub town’s room does: the ride’s end only for a trip home', async () => {
+  const { inner, state, entered, settled } = forest();
+  const stands: { at: unknown; facing: number }[] = [];
+  const enter = Foot.enter;
+  Foot.enter = async (_context, node, facing) => (stands.push({ at: node.spawns[0], facing }), null as never);
+  try {
+    inner.into(trek(2, 1), HUB, null);
+    await settled();
+    const two = inner.block;
+    // On, back and home all failing: the trip is still in a block, and the hub town's room stands one at its spawn.
+    state.fails = 2;
+    inner.into(trek(3, 2), HUB, two);
+    await settled();
+    await entered.at(-1)?.();
+    // Home, and back, failing: the trip went home, and the room stands one at the ride's end facing the town.
+    state.fails = 2;
+    inner.home(two);
+    await settled();
+    await entered.at(-1)?.();
+    // Setting out failing: back at the hub town's spawn.
+    state.fails = 1;
+    inner.into(trek(1, 0), HUB, null);
+    await settled();
+    await entered.at(-1)?.();
+  } finally {
+    Foot.enter = enter;
+  }
+  const ride = Math.atan2(10 - 100, -(20 - 200));
+  assert.deepEqual(stands, [
+    { at: [10, 20], facing: Math.atan2(0 - 10, -(0 - 20)) },
+    { at: [100, 200], facing: ride },
+    { at: [10, 20], facing: Math.atan2(0 - 10, -(0 - 20)) },
+  ]);
 });
