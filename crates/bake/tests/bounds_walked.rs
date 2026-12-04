@@ -1,8 +1,9 @@
 //! Every section of the first landmass as the bake lays it holds the ground a body walks to from its ways and its
 //! arrivals: sampled on a grid of 2 m, flooded from them over the settled ground, onto ground and up rises no steeper
 //! than a body walks up (movement's slope; no climb, vault or mantle) and never onto the rock the carving raises, on
-//! land and in its node's claim (a town's, the claim its banks close round), and none of it outside the section's ring
-//! but within a few metres of the claim's edge or of the sea, where the ring's cells end.
+//! land and in its node's claim (a town's, the claim its banks close round and the wings carrying it round its
+//! hollows), and none of it outside the section's ring but within a few metres of the claim's edge or of the sea, where
+//! the ring's cells end.
 use layout::Layout;
 use std::collections::VecDeque;
 use std::path::Path;
@@ -18,9 +19,30 @@ const CLAIM_EDGE_M: f64 = 6.0;
 /// sea (`ring::SHORE_KEEP_M`), measured from the cells' middles, so their far corners stand a cell's diagonal further.
 const SHORE_M: f64 = 20.0;
 
+/// Where a section's walk is flooded: its node's claim, and a town's wings, each a capsule round a segment.
+struct Claim {
+    ring: Vec<[f64; 2]>,
+    wings: Vec<[f64; 5]>,
+}
+
+impl Claim {
+    fn holds(&self, x: f64, y: f64) -> bool {
+        let in_wing = |&[x1, y1, x2, y2, half]: &[f64; 5]| layout::paths::off_line([x, y], [x1, y1], [x2, y2]) <= half;
+        layout::field::ring_holds(&self.ring, x, y) || self.wings.iter().any(in_wing)
+    }
+
+    /// Its bounds, the wings' ends and widths with them.
+    fn bounds(&self) -> [f64; 4] {
+        let ends = self.wings.iter().flat_map(|&[x1, y1, x2, y2, half]| {
+            [[x1 - half, y1 - half], [x1 + half, y1 + half], [x2 - half, y2 - half], [x2 + half, y2 + half]]
+        });
+        bake::bounds_of(&self.ring.iter().copied().chain(ends).collect::<Vec<_>>())
+    }
+}
+
 struct Landmass {
     ground: land::ground::Ground,
-    layouts: Vec<(Layout, Vec<[f64; 2]>)>,
+    layouts: Vec<(Layout, Claim)>,
 }
 
 fn first_landmass() -> &'static Landmass {
@@ -41,11 +63,15 @@ fn first_landmass() -> &'static Landmass {
             .into_iter()
             .map(|layout| {
                 let node = claims.iter().find(|node| node.id == layout.id).expect("a layout's node");
-                // A town's, the claim its banks close round: past it its section holds only its ride, whose level
-                // forest a body walks into and is warned back from, walked in the room's tests (`underbough_walked`).
+                // A town's, the claim its banks close round and its wings: past them its section holds only its ride,
+                // whose level forest a body walks into and is warned back from, walked in the room's tests
+                // (`underbough_walked`).
                 let claim = match &layout.hub {
-                    Some(_) => layout.sculpt.claim.clone(),
-                    None => node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect(),
+                    Some(_) => Claim { ring: layout.sculpt.claim.clone(), wings: layout.sculpt.wings.clone() },
+                    None => Claim {
+                        ring: node.ring.iter().map(|point| [point.x as f64, point.y as f64]).collect(),
+                        wings: Vec::new(),
+                    },
                 };
                 (layout, claim)
             })
@@ -64,8 +90,8 @@ struct Strayed {
 
 /// The points outside a layout's ring that a body walks to from its ways, flooded on the grid, and how many points it
 /// walks to in all.
-fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &[[f64; 2]]) -> (Vec<Strayed>, usize) {
-    let [west, north, east, south] = bake::bounds_of(claim);
+fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &Claim) -> (Vec<Strayed>, usize) {
+    let [west, north, east, south] = claim.bounds();
     let columns = ((east - west) / STEP_M).ceil() as usize + 1;
     let rows = ((south - north) / STEP_M).ceil() as usize + 1;
     let point = |at: usize| [west + (at % columns) as f64 * STEP_M, north + (at / columns) as f64 * STEP_M];
@@ -82,7 +108,7 @@ fn strayed(ground: &land::ground::Ground, layout: &Layout, claim: &[[f64; 2]]) -
             // Not the rock: the land the carving raises past a step is the massif, reached only up its faces.
             let rock = ground.sculpts.raise(x, y, ground.coast.at(x, y)) > movement::TUNING.step;
             let walked = east * east + south * south <= slope * slope && !rock;
-            if dry && walked && layout::field::ring_holds(claim, x, y) { ground.height_at(x, y) } else { f64::NAN }
+            if dry && walked && claim.holds(x, y) { ground.height_at(x, y) } else { f64::NAN }
         })
     };
     let rise = slope * STEP_M;
@@ -173,7 +199,7 @@ fn no_ground_a_body_walks_to_from_its_ways_lies_outside_its_section() {
         // Only at the claim's own edge: the section's cells are whole cells whose middles lie in the claim.
         let strayed: Vec<&Strayed> = points
             .iter()
-            .filter(|point| reach::distance_to_ring(claim, point.at[0], point.at[1]) > CLAIM_EDGE_M)
+            .filter(|point| reach::distance_to_ring(&claim.ring, point.at[0], point.at[1]) > CLAIM_EDGE_M)
             .collect();
         let Some(farthest) = strayed.iter().max_by(|first, second| first.past.total_cmp(&second.past)) else {
             continue;
