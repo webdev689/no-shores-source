@@ -149,10 +149,12 @@ function priceLine(ware: Ware, look: KeeperLook): Node {
       ware.price && coinGlyph(ware.price.currency),
       ware.price && words(ware.price.amount.toLocaleString('en'), look.text, short ? INK.loss : INK.brassLit),
       ware.fish && fishPriceNode(ware.fish, look),
-      said !== '' && {
-        maxWidth: look.wide ? 121 : 77,
-        text: { words: said, size: look.text, colour: short ? INK.loss : INK.faint, align: 'center', balance: true },
-      },
+      // A fish price shows what is short in its red counts, its card in words.
+      said !== '' &&
+        !ware.fish && {
+          maxWidth: look.wide ? 121 : 77,
+          text: { words: said, size: look.text, colour: short ? INK.loss : INK.faint, align: 'center', balance: true },
+        },
     ],
   };
 }
