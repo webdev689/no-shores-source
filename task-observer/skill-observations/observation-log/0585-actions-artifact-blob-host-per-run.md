@@ -1,5 +1,5 @@
 ---
-id: 577
+id: 585
 title: "A GitHub Actions artifact download (the Freesound candidates) is refused until its own productionresultssaN.blob.core.windows.net host is allowed; each run can land on another N, so the environment grows one host per sound sheet"
 status: open
 type: kit-friction
