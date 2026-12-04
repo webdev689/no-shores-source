@@ -85,8 +85,8 @@ test("each deck line is laid into the world on its own ship as drawn, the player
   [act[0], act[5], act[6]] = [2, 6, 90];
   const line = { act, from: [1, 2, 1] as const, node: null, caught: null, sizeCm: 0, trophy: false, record: false };
   const lines = { anglers: [{ ...line, player: 1, skin: 0 }], acknowledged: 0 };
-  // The player's ship heading east, lifted 3 m by the swell: each mark is the deck's own laid into the world.
-  const lying = { x: 100, y: 200, heading: Math.PI / 2, scale: 1, heave: 3, pitch: 0, roll: 0 };
+  // The player's ship heading east: each mark is the deck's own laid into the world.
+  const lying = { x: 100, y: 200, heading: Math.PI / 2, scale: 1, heave: 0, pitch: 0, roll: 0 };
   const plain = new FootFishing(STILL as never);
   plain.heard(lines, 1, 0);
   const expected = plain.marks([0, 0, 5], 0, () => null);
@@ -100,6 +100,9 @@ test("each deck line is laid into the world on its own ship as drawn, the player
     const laid = deckToWorld(lying, x, y, z);
     laid.forEach((value, axis) => assert.ok(Math.abs((shown[start + axis] ?? 0) - value) < 1e-9, `mark ${start}`));
   }
+  // Lifted 3 m by the swell, the ship holds its line's float on the sea's face all the same, not on its waterline.
+  const lifted = fishing.marks(room(lines), deckToWorld(lying, 0, 0, 5), 0, { ...lying, heave: 3 }, () => null);
+  assert.ok(Math.abs((lifted.at(-5) ?? 0) - (shown.at(-5) ?? 0)) < 1e-9, "the float's height in the world");
   // Another's line rides their own ship where it was drawn; with their ship not drawn, it is not either.
   const theirs = room({ anglers: [{ ...line, player: 2, skin: 0 }], acknowledged: 0 });
   const drawn = { x: -50, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, scale: 1 };

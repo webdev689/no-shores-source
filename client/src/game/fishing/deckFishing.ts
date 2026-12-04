@@ -36,7 +36,7 @@ export interface DeckHere {
 }
 
 /** A ship as the sea last drew it, as its deck lies in the world. */
-export const lyingOf = ({ x, y, z, heading, pitch, roll, scale = 1 }: ShipPlace): Lying => ({
+const lyingOf = ({ x, y, z, heading, pitch, roll, scale = 1 }: ShipPlace): Lying => ({
   ...{ x, y, heading, scale, pitch, roll },
   heave: z,
 });
@@ -78,9 +78,20 @@ export class DeckFishing {
     lying: Lying,
     drawnOf: (player: number) => ShipPlace | null,
   ): number[] {
-    const placed = (player: number, [x, y, z]: Point): Point | null => {
+    const lyingAt = (player: number): Lying | null => {
       const drawn = player === room.own ? lying : drawnOf(player);
-      return drawn && deckToWorld('heave' in drawn ? drawn : lyingOf(drawn), x, y, z);
+      return drawn && ('heave' in drawn ? drawn : lyingOf(drawn));
+    };
+    const placed = {
+      at: (player: number, [x, y, z]: Point) => {
+        const ship = lyingAt(player);
+        return ship && deckToWorld(ship, x, y, z);
+      },
+      // The float lies on the sea at 0 m, not at the ship's waterline the swell lifts or sinks.
+      sea: (player: number) => {
+        const ship = lyingAt(player);
+        return ship ? -ship.heave / ship.scale : 0;
+      },
     };
     // shortcut: the player's own line runs from the figure's hand, not the first person's drawn rod tip; tie it there
     // (`FootSkills.marks`) once the deck's first person has a hands view to carry the tip into the world.

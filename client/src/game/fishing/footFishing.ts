@@ -99,6 +99,13 @@ export function pondAt(feet: Point, nodes: readonly GearNode[], full: readonly n
 /** Whether the player may cast at all where they stand: E free, on foot, no menu open. */
 const free = (here: AnglerHere): boolean => here.able && !here.mounted && !here.menu;
 
+/** Where lines off decks lie: each angler's deck-frame point laid into the world (none where their ship is not drawn),
+ *  and the sea's face in their deck's frame. */
+export interface LinesPlaced {
+  at(player: number, point: Point): Point | null;
+  sea(player: number): number;
+}
+
 /** The rod as the walker holds it (`Walker.rod`). */
 export interface Rod {
   readonly tool: ToolHeld;
@@ -243,14 +250,13 @@ export class FootFishing implements Angling {
    *  height (`ground` the height there for a node no longer told). In the first person the player's own is tied where
    *  `tipAt` carries the tip the hand shows into the world (a point on the design screen, as a muzzle is); else at the
    *  figure's. Before the room's word it goes where the page cast it. Off a deck `placed` lays each line's points,
-   *  in its deck's frame with the sea at 0 m, into the world, `tipAt` giving the tip in that frame; a line it cannot
-   *  lay is not drawn. */
+   *  in its deck's frame, into the world, `tipAt` giving the tip in that frame; a line it cannot lay is not drawn. */
   marks(
     eye: Point,
     now: number,
     ground: (x: number, y: number) => number | null,
     tipAt: ((design: readonly [number, number]) => Point) | null = null,
-    placed: ((player: number, point: Point) => Point | null) | null = null,
+    placed: LinesPlaced | null = null,
   ): number[] {
     const marks: number[] = [];
     const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
@@ -273,11 +279,11 @@ export class FootFishing implements Angling {
       const pond = line.node === null ? null : this.ponds.get(line.node);
       const thrown = castOf(line.from, view.castYaw, view.throwM);
       const [x, y] = pond ? [pond.x, pond.y] : [thrown.at[0], thrown.at[1]];
-      const surface = line.node === null ? 0 : (pond?.z ?? ground(x, y) ?? line.from[2]);
+      const surface = line.node === null ? (placed?.sea(line.player) ?? 0) : (pond?.z ?? ground(x, y) ?? line.from[2]);
       const cast = { ...thrown, at: [x, y, surface] as const };
       const float = floatOf(view, tip, cast, now);
       // Off a deck each point of a line is in its deck's frame, laid into the world as that ship lies.
-      const toWorld = (point: Point) => (placed ? placed(line.player, point) : point);
+      const toWorld = (point: Point) => (placed ? placed.at(line.player, point) : point);
       for (const beat of lineBeats(this.views.get(line.player) ?? null, view)) {
         const cue = LINE_SOUNDS[beat];
         const heardAt = toWorld(beat === 'cast' || beat === 'snap' ? tip : (float?.at ?? cast.at));
