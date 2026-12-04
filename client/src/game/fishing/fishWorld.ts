@@ -112,8 +112,9 @@ export type RibbonPoint = { readonly at: Point; readonly width: number; readonly
 export const lineRibbon = (points: readonly Point[]): RibbonPoint[] =>
   points.map((point) => ({ at: point, width: LINE_WIDTH, colour: LINE_COLOUR }));
 
-/** The float as two short upright ribbons, its white body and its crimson cap, the water hiding `sunk` of it. */
-export function floatRibbons(float: Float): RibbonPoint[][] {
+/** The float as two short upright ribbons, its white body and its cap (crimson on the plain rod, else the skin's),
+ *  the water hiding `sunk` of it. */
+export function floatRibbons(float: Float, cap: Colour = FLOAT_CAP): RibbonPoint[][] {
   const [x, y, z] = float.at;
   const shown = FLOAT.height * (1 - Math.max(0, Math.min(1, float.sunk)));
   if (shown <= 0.005) return [];
@@ -121,5 +122,5 @@ export function floatRibbons(float: Float): RibbonPoint[][] {
     { at: [x, y, z + from], width: FLOAT_WIDTH, colour },
     { at: [x, y, z + to], width: FLOAT_WIDTH, colour },
   ];
-  return [piece(0, shown * 0.6, FLOAT_BODY), piece(shown * 0.6, shown, FLOAT_CAP)];
+  return [piece(0, shown * 0.6, FLOAT_BODY), piece(shown * 0.6, shown, cap)];
 }

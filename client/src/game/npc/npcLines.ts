@@ -22,8 +22,9 @@ export function voiceOf(speaker: string): VoiceProfile | null {
 /** The name a speaker's words are shown under, as the dialogue box shows it. */
 export const nameOf = (speaker: string): string => CAST.speakers[speaker]?.name ?? '';
 
-/** The answer the room gives an ask the player could not pay for. */
-const SHORT_ANSWER = 15;
+/** The answers the room gives an ask the player could not pay for: short of the price, and at the Angler's, short of
+ *  the fish (`gear::Refusal::FishShort`, answered plus one). */
+const SHORT_ANSWERS: ReadonlySet<number> = new Set([15, 204]);
 
 /** The asks a screen waits on: how many asks the room had answered at the first, and how many were made. */
 export interface Asked {
@@ -36,7 +37,7 @@ export interface Asked {
  *  again while it is held, so the answers are counted from the first ask and the keeper speaks to the last. */
 export function answeredWith(waiting: Asked, answered: number, answer: number): Moment | null | undefined {
   if (answered - waiting.from < waiting.asked) return undefined;
-  return answer === 0 ? 'Thanks' : answer === SHORT_ANSWER ? 'Short' : null;
+  return answer === 0 ? 'Thanks' : SHORT_ANSWERS.has(answer) ? 'Short' : null;
 }
 
 /** Each speaker's lines for each moment, said in turn from the first. */

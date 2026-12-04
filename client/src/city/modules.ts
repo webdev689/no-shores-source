@@ -1,11 +1,13 @@
 // Handcrafted modules' surfaces (tools/modules), read from R2 as content/modules/modules.json names them, once for
 // every city built after: a module's solid is drawn from its group's mesh in its material's picture. A city built
 // before they come draws no module; the loaders that build cities wait for them. A Breach's run's are read only for
-// the run, and let go after it. The chests are built in code (chestModules.ts) and listed after the manifest's.
+// the run, and let go after it. The chests and a school of fish are built in code (chestModules.ts, schoolModules.ts)
+// and listed after the manifest's.
 import manifest from '../../../content/modules/modules.json' with { type: 'json' };
 import { contentBytes } from '../contentCache.ts';
 import { chestModules } from './chestModules.ts';
 import { lightDoorModule, lightLampModule } from './doorModule.ts';
+import { schoolModules } from './schoolModules.ts';
 
 /** One surface group: positions in the module's frame (x east, y south, z up), normals in 127ths, each vertex's glow
  *  in 127ths (only crystal's is ever more than none), triangles. */
@@ -32,7 +34,7 @@ type Listed = {
 };
 
 const listed = manifest as unknown as Listed;
-const built = [...chestModules(), lightDoorModule(), lightLampModule()];
+const built = [...chestModules(), lightDoorModule(), lightLampModule(), ...schoolModules()];
 const modules: Listed['modules'] = [...listed.modules, ...built];
 
 const meshes = new Map<string, ModuleMesh>();

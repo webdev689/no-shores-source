@@ -219,8 +219,8 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
 }
 
 /** Takes down what the sea alone shows, once the player is on land: the ships' plates, the marks over other players'
- *  ships and the sight, the fight's readout, Manage's panel and the wheel's offer. The ship's console is the sea's own
- *  layer (`seaScreen.ts`). The tracker is the land's own to show. */
+ *  ships and the sight, the fight's readout, Manage's panel, the wheel's offer and the reel meter. The ship's console
+ *  is the sea's own layer (`seaScreen.ts`). The tracker is the land's own to show. */
 export function hideSeaHud(hud: Hud): void {
   // With no plate to place, the pose is never read.
   hud.shipBars([], poseOf({ eye: [0, 0, 0], forward: forwardOf(0, 0) }, 1));
@@ -229,4 +229,5 @@ export function hideSeaHud(hud: Hud): void {
   hud.shipPanel(null);
   hud.wheelOffer(null);
   hud.sight(false, null);
+  hud.reel = null;
 }

@@ -33,14 +33,14 @@ function boxFaces(low: readonly number[], high: readonly number[]): { corners: n
 }
 
 /** A box from `low` to `high` in a module's own frame, of one material. */
-interface Box {
+export interface Box {
   readonly low: readonly number[];
   readonly high: readonly number[];
   readonly material: string;
 }
 
 /** A module of boxes, each material a surface group of its own, as a chest's parts are (chestModules.ts). */
-function boxModule(name: string, boxes: readonly Box[]): BuiltModule {
+export function boxModule(name: string, boxes: readonly Box[]): BuiltModule {
   const materials = [...new Set(boxes.map((box) => box.material))];
   const meshes = materials.map((wears) => {
     const faces = boxes.filter((box) => box.material === wears).flatMap((box) => boxFaces(box.low, box.high));

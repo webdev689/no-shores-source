@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MARK_FLOATS } from '../../combat/marks.ts';
-import type { LinesHeard } from '../../network/anglerMessages.ts';
+import { type LinesHeard, type SeenAngler, WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
+import type { Notice } from '../obtained.ts';
+import { fishSvg } from './fishGlyph.ts';
+import { floatCap } from './rodSkins.ts';
+import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
@@ -115,6 +119,27 @@ test('a line lost is told once, for a while; a fish landed or a line put away sa
   assert.deepEqual(fishing.said(31), ['The hook slipped'], 'nothing new said');
 });
 
+test('a fish landed is told once as a notice, its picture, size and record; a weapon brought up as a toast', () => {
+  const notices: Notice[] = [];
+  const fishing = new FootFishing(RULES, (notice) => notices.push(notice));
+  const landed = (dice: number, caught: number, more: Partial<SeenAngler> = {}): LinesHeard => ({
+    anglers: [{ ...lines(actAt(5, { 1: 0, 45: dice, 46: dice }), 0).anglers[0]!, caught, ...more }],
+    acknowledged: 0,
+  });
+  const marlin = landed(1, 18, { sizeCm: 312, trophy: true, record: true });
+  fishing.heard(marlin, 1, 10);
+  fishing.heard({ ...marlin }, 1, 10.1);
+  assert.deepEqual(
+    notices.map(({ title, line, icon }) => [title, line, icon?.key, icon?.svg === fishSvg(18)]),
+    [['Trophy Storm Marlin', '3.1 m. Your biggest yet.', 'fish:18', true]],
+    'told once, the same line heard again telling nothing',
+  );
+  fishing.heard(landed(2, 0, { sizeCm: 41.4 }), 1, 11);
+  assert.deepEqual([notices[1]?.title, notices[1]?.line], ['Grey Char', '41 cm']);
+  fishing.heard(landed(3, WEAPON_CAUGHT), 1, 12);
+  assert.deepEqual([notices.length, fishing.said(12)], [2, ['A weapon from the water']]);
+});
+
 test('a menu opened puts the line away, and the weapon stays away while it is out', () => {
   const fishing = new FootFishing(RULES);
   fishing.frame({ ...HERE, held: true }, null);
@@ -156,6 +181,22 @@ test("another's line into a node of water is drawn on its water, fished out for 
     [],
     'none once it has ended',
   );
+});
+
+test("a line's float wears its rod's skin on its cap, the plain rod's crimson, a skin's from the Angler's file", () => {
+  const fishing = new FootFishing(RULES);
+  const rounded = (colour: readonly number[]) => colour.map((value) => Number(value.toFixed(3)));
+  fishing.frame(DRY, null);
+  for (const skin of [0, 5]) {
+    const other = { player: 2, act: actAt(2, { 5: 6 }), from: [0, 1, 0] as const, node: null, ...PLAIN, skin };
+    fishing.heard({ anglers: [other], acknowledged: 0 }, 1, skin);
+    // The last mark drawn is the float's cap.
+    const cap = fishing.marks([0, -10, 3], 0, () => 0).slice(-4);
+    assert.deepEqual(rounded(cap), rounded(floatCap(skin)), `skin ${skin}`);
+  }
+  assert.deepEqual(rounded(floatCap(0)), [0.878, 0.341, 0.29, 1], "the plain rod's crimson");
+  const gilded = angler.skins[4]?.float ?? '';
+  assert.deepEqual(floatCap(5), [1, 3, 5].map((from) => parseInt(gilded.slice(from, from + 2), 16) / 255).concat(1));
 });
 
 test("the player's own line cast into a node of water lands on it before the room's word, as after", () => {

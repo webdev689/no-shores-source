@@ -185,6 +185,21 @@ test('Appearance wears a piece kept with a click, refuses one not kept, and Esca
   assert.equal(ui.focusedId, 'appearance');
 });
 
+test('Appearance wears a rod skin bought, or the plain rod again, with a click on its row', () => {
+  const gear = { ...sampleGear(), rodSkins: [2], rodSkin: 2 };
+  const { click, open, asked } = menu(gear);
+  open('character');
+  click('appearance');
+  const rods = appearanceRows(gear).find((row) => row.kind === 'rod')?.tiles ?? [];
+  const [plain, bought, missing] = [rods[0], rods[2], rods[3]];
+  assert.ok(plain && bought && missing);
+  click(`${bought.kind}-${bought.id}`);
+  click(`${missing.kind}-${missing.id}`);
+  assert.equal(asked.length, 0, 'the skin worn, and one not bought, ask nothing');
+  click(`${plain.kind}-${plain.id}`);
+  assert.deepEqual(asked, [{ kind: ASKS.wearRodSkin, column: 0 }]);
+});
+
 test("the vault's cells move a piece across with a click", () => {
   const gear = sampleGear();
   const { click, open, asked } = menu(gear);

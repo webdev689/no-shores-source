@@ -3,7 +3,7 @@
 // the room's word on each line sets it and tells how it ended. The room decides every catch
 // (crates/room/src/gather/fishing.rs); what a fish landed pays comes in the feed as any gather's does.
 import type { HeardSound } from '../../combat/worldSounds.ts';
-import type { LinesHeard } from '../../network/anglerMessages.ts';
+import { type LinesHeard, WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
 import type { GearNode } from '../../network/gearMessages.ts';
 import type { Angling, FishingRules, RodTick } from '../../rules/fishingRules.ts';
 import type { Node } from '../../ui/node.ts';
@@ -16,9 +16,21 @@ import { NODE_REACH_M, type Use } from '../footGear.ts';
 import { reachesStanding } from '../reach.ts';
 import { type ForgeMoves, ROD_PHASES, skillMove } from '../skillMoves.ts';
 import { type ActView, type LineBeat, actView, lineBeats } from './fishAct.ts';
-import { CAST, REEL, STRIKE, endWords } from './fishWords.ts';
-import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
+import { CAST, REEL, STRIKE, WEAPON_WORDS, endWords } from './fishWords.ts';
+import { caughtNotice } from './fishNews.ts';
+import { type Notice, OBTAINED } from '../obtained.ts';
+import {
+  type RibbonPoint,
+  castOf,
+  figureTip,
+  floatOf,
+  floatRibbons,
+  linePoints,
+  lineRibbon,
+  sagOf,
+} from './fishWorld.ts';
 import { LinePrediction } from './linePrediction.ts';
+import { floatCap } from './rodSkins.ts';
 import { meterNode } from './reelMeter.ts';
 import { SKILLS } from '../skills/nodeShapes.ts';
 
@@ -46,7 +58,7 @@ export const LINE_SOUNDS: Readonly<Record<LineBeat, string | null>> = {
 
 /** Where the player stands this frame, as the page judges a cast: their feet, whether they may use E at all, ride or
  *  have a menu open, whether they stand on a sea island's ground or in a social space or a home, the room's word on
- *  their gear (the nodes they may gather, those their bag is full for), and whether E is held. */
+ *  their gear (the nodes they may gather, those their bag is full for, the rod's skin worn), and whether E is held. */
 export interface AnglerHere {
   readonly feet: Point;
   readonly able: boolean;
@@ -54,7 +66,11 @@ export interface AnglerHere {
   readonly menu: boolean;
   readonly island: boolean;
   readonly social: boolean;
-  readonly gear: { readonly nodes: readonly GearNode[]; readonly full?: readonly number[] } | null;
+  readonly gear: {
+    readonly nodes: readonly GearNode[];
+    readonly full?: readonly number[];
+    readonly rodSkin?: number;
+  } | null;
   readonly held: boolean;
 }
 
@@ -82,6 +98,13 @@ export function pondAt(feet: Point, nodes: readonly GearNode[], full: readonly n
 
 /** Whether the player may cast at all where they stand: E free, on foot, no menu open. */
 const free = (here: AnglerHere): boolean => here.able && !here.mounted && !here.menu;
+
+/** Where lines off decks lie: each angler's deck-frame point laid into the world (none where their ship is not drawn),
+ *  and the sea's face in their deck's frame. */
+export interface LinesPlaced {
+  at(player: number, point: Point): Point | null;
+  sea(player: number): number;
+}
 
 /** The rod as the walker holds it (`Walker.rod`). */
 export interface Rod {
@@ -119,8 +142,15 @@ export class FootFishing implements Angling {
 
   private readonly rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>;
 
-  constructor(rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>) {
+  /** Tells the player of a fish landed (`OBTAINED`'s notice). */
+  private readonly notify: (notice: Notice) => void;
+
+  constructor(
+    rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>,
+    notify: (notice: Notice) => void = (notice) => OBTAINED.notify(notice),
+  ) {
     this.rules = rules;
+    this.notify = notify;
     this.line = new LinePrediction(rules);
   }
 
@@ -155,9 +185,14 @@ export class FootFishing implements Angling {
     // The act's own dice differ for every cast and stay as they were once it ends: its end is told once.
     const view = own && actView(own.act);
     const key = own ? `${own.act[45]}:${own.act[46]}` : '';
-    const words = view?.phase === 'done' && this.toldOf !== key ? endWords(view.ending) : null;
-    if (own && view?.phase === 'done') this.toldOf = key;
+    const fresh = own !== null && view?.phase === 'done' && this.toldOf !== key;
+    const words = fresh && view ? endWords(view.ending) : null;
+    if (fresh) this.toldOf = key;
     if (words) this.told = { words, until: clock + TOLD_S };
+    // What came up is told once: a weapon as a line lost is, a fish as the obtained notice.
+    const caught = fresh && own && view?.ending === 'landed' ? own.caught : null;
+    if (caught === WEAPON_CAUGHT) this.told = { words: WEAPON_WORDS, until: clock + TOLD_S };
+    else if (caught !== null && own) this.notify(caughtNotice(caught, own));
   }
 
   /** One frame: the Use E offers: the line's while it is out (its words empty while it flies and waits), else `other`
@@ -214,22 +249,26 @@ export class FootFishing implements Angling {
    *  each line from its rod's tip, and its float, on the sea at 0 m or on the water of the node it went into, at its
    *  height (`ground` the height there for a node no longer told). In the first person the player's own is tied where
    *  `tipAt` carries the tip the hand shows into the world (a point on the design screen, as a muzzle is); else at the
-   *  figure's. Before the room's word it goes where the page cast it. */
+   *  figure's. Before the room's word it goes where the page cast it. Off a deck `placed` lays each line's points,
+   *  in its deck's frame, into the world, `tipAt` giving the tip in that frame; a line it cannot lay is not drawn. */
   marks(
     eye: Point,
     now: number,
     ground: (x: number, y: number) => number | null,
     tipAt: ((design: readonly [number, number]) => Point) | null = null,
+    placed: LinesPlaced | null = null,
   ): number[] {
     const marks: number[] = [];
     const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
     const own = this.lines.anglers.find((angler) => angler.player === this.player);
     const node = own ? own.node : this.castNode;
+    // Before the room's word the player's own float is drawn in the skin they wear.
     const ownLine = this.line.act && {
       act: this.line.act,
       from: own?.from ?? this.castFrom,
       node,
       player: this.player,
+      skin: own?.skin ?? this.here?.gear?.rodSkin ?? 0,
     };
     const seen = new Map<number, ActView>();
     this.sounds = [];
@@ -240,17 +279,26 @@ export class FootFishing implements Angling {
       const pond = line.node === null ? null : this.ponds.get(line.node);
       const thrown = castOf(line.from, view.castYaw, view.throwM);
       const [x, y] = pond ? [pond.x, pond.y] : [thrown.at[0], thrown.at[1]];
-      const surface = line.node === null ? 0 : (pond?.z ?? ground(x, y) ?? line.from[2]);
+      const surface = line.node === null ? (placed?.sea(line.player) ?? 0) : (pond?.z ?? ground(x, y) ?? line.from[2]);
       const cast = { ...thrown, at: [x, y, surface] as const };
       const float = floatOf(view, tip, cast, now);
+      // Off a deck each point of a line is in its deck's frame, laid into the world as that ship lies.
+      const toWorld = (point: Point) => (placed ? placed.at(line.player, point) : point);
       for (const beat of lineBeats(this.views.get(line.player) ?? null, view)) {
         const cue = LINE_SOUNDS[beat];
-        if (cue) this.sounds.push({ cue, at: beat === 'cast' || beat === 'snap' ? tip : (float?.at ?? cast.at) });
+        const heardAt = toWorld(beat === 'cast' || beat === 'snap' ? tip : (float?.at ?? cast.at));
+        if (cue && heardAt) this.sounds.push({ cue, at: heardAt });
       }
       if (!float) continue;
       const length = Math.hypot(float.at[0] - tip[0], float.at[1] - tip[1], float.at[2] - tip[2]);
-      ribbon(marks, eye, lineRibbon(linePoints(tip, float.at, sagOf(view, length))));
-      for (const piece of floatRibbons(float)) ribbon(marks, eye, piece);
+      const ribbons = [
+        lineRibbon(linePoints(tip, float.at, sagOf(view, length))),
+        ...floatRibbons(float, floatCap(line.skin)),
+      ];
+      for (const piece of ribbons) {
+        const laid = piece.map((point) => ({ ...point, at: toWorld(point.at) }));
+        if (laid.every((point): point is RibbonPoint => point.at !== null)) ribbon(marks, eye, laid);
+      }
     }
     this.views.clear();
     for (const [player, view] of seen) this.views.set(player, view);
