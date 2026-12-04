@@ -109,8 +109,8 @@ test("a node's room in the worker keeps the player's gear as the same room in th
   worker.close();
 });
 
-/** A patrol zone on Saltmere's island, 400 m square round its spawns, on level land 10 m up. */
-function patrol(): string {
+/** A node of `kind` on Saltmere's island, 400 m square round its spawns, on level land 10 m up. */
+function patrol(kind = 'patrol'): string {
   const node = JSON.parse(glade()) as Record<string, unknown>;
   const ring = [
     [-200, -200],
@@ -122,19 +122,20 @@ function patrol(): string {
     [0, 180],
     [15, 185],
   ];
-  return JSON.stringify({ ...node, id: 'downs', kind: 'patrol', continent: 'continent-1', ring, spawns });
+  return JSON.stringify({ ...node, id: 'downs', kind, continent: 'continent-1', ring, spawns });
 }
 
 /** The levels of the foes in the first snapshot that holds any. */
 const levels = (snapshots: readonly Snapshot[]) =>
   (snapshots.find((snapshot) => snapshot.foes.length > 0)?.foes ?? []).map((foe) => foe.level);
 
-test("a patrol played alone stands its garrison at the voyage's seas, as the server's room does", async () => {
+test("a mission played alone stands its garrison at the voyage's seas, as the server's room does", async () => {
   joinedPort();
   const [normal, elite, worker]: Snapshot[][] = [[], [], []];
-  const plain = LocalRoom.openNode(compiled, patrol(), (snapshot) => normal.push(snapshot));
-  const raised = LocalRoom.openNode(compiled, patrol(), (snapshot) => elite.push(snapshot), false, { seas: 1 });
-  const thread = await RoomThread.openNode(compiled, patrol(), (snapshot) => worker.push(snapshot), false, {
+  const mission = patrol('mission');
+  const plain = LocalRoom.openNode(compiled, mission, (snapshot) => normal.push(snapshot));
+  const raised = LocalRoom.openNode(compiled, mission, (snapshot) => elite.push(snapshot), false, { seas: 1 });
+  const thread = await RoomThread.openNode(compiled, mission, (snapshot) => worker.push(snapshot), false, {
     seas: 1,
   });
   for (let frame = 0; frame < 4; frame++) {

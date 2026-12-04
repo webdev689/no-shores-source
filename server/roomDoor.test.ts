@@ -287,7 +287,8 @@ test('a locked node’s room takes no player and says why, so the host turns eve
 test('a node’s room stands the foes a player asks for only once a page playing alone tells it to', () => {
   const foesAfterAsking = (told: boolean) => {
     const room = startRoomDoor(compiled);
-    assert.equal(room.openNode(nodeFile().text), true);
+    const mission = { ...(JSON.parse(nodeFile().text) as Record<string, unknown>), kind: 'mission' };
+    assert.equal(room.openNode(JSON.stringify(mission)), true);
     if (told) room.takeFoeAsks();
     const player = room.join();
     const spawn = { type: 2, rank: 1 };
@@ -296,7 +297,7 @@ test('a node’s room stands the foes a player asks for only once a page playing
     const snapshot = readFromRoom(room.snapshot(player));
     return snapshot?.kind === 'snapshot' ? snapshot.foes.map((foe) => foe.type) : [];
   };
-  // The patrol node's own garrison stands either way; the ask adds a Collector only when the room is told to take it.
+  // The mission node's own garrison stands either way; the ask adds a Collector only when the room is told to take it.
   const garrison = foesAfterAsking(false);
   assert.ok(garrison.length > 0, 'its garrison');
   assert.deepEqual(foesAfterAsking(true), [...garrison, 2]);
