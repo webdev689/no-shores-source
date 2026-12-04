@@ -9,6 +9,7 @@
 import type { ForgedModel } from '../../models/model.ts';
 import { type ShipMesh, VERTEX_BYTES } from '../../ships/shipMesh.ts';
 import { GLASS_SHELL } from '../../ships/lanternMesh.ts';
+import { BODY_HEIGHT } from '../../player/crosshair.ts';
 import { propModel } from '../../models/props.ts';
 import type { PropMeasure, PropTable } from '../../models/tables.ts';
 import { worldText } from '../../terrain/landTexts.ts';
@@ -311,13 +312,17 @@ const CABIN_LAMPS: readonly Point3[] = [
   [1, 2.85, 1.9],
 ];
 
+/** How far a hung lantern's foot, its lowest band, hangs under its flame (`hungLantern`). */
+const LANTERN_FOOT_M = 0.26;
+
 /** Where an Underbough house's lanterns burn: one in each storey, over its middle, before any stair along its back,
- *  hung under its joists. */
+ *  hung under its joists, its foot over a head on its floor. */
 function villaLamps({ space: { floor, height, upper }, well }: Dwelling): Point3[] {
   const before = (north: number, south: number) => Math.min((north + south) / 2, (well?.[1] ?? south) - 1);
-  const ground: Point3 = [floor[2] / 2, before(floor[1], floor[3]), height - 0.6];
+  const hung = (level: number, high: number) => Math.max(level + high - 0.6, level + BODY_HEIGHT + LANTERN_FOOT_M);
+  const ground: Point3 = [floor[2] / 2, before(floor[1], floor[3]), hung(0, height)];
   if (!upper) return [ground];
-  return [ground, [floor[2] / 2, before(upper.floor[1], upper.floor[3]), upper.level + upper.height - 0.6]];
+  return [ground, [floor[2] / 2, before(upper.floor[1], upper.floor[3]), hung(upper.level, upper.height)]];
 }
 
 /** The lanterns an Underbough house burns, each hung from its storey's ceiling. */

@@ -7,6 +7,7 @@ import { HULL_DECKS, cellHeight } from '../../ships/deck.ts';
 import { HULL_NAMES } from '../../ships/hulls.ts';
 import { VERTEX_BYTES } from '../../ships/shipMesh.ts';
 import { GLASS_SHELL } from '../../ships/lanternMesh.ts';
+import { BODY_HEIGHT } from '../../player/crosshair.ts';
 import { codedLamps, codedModule } from '../codedModules.ts';
 import { DRAWN_MATERIALS, STRIDE } from '../eventPropsPack.ts';
 import { CATALOGUE } from './catalogue.ts';
@@ -141,7 +142,8 @@ test('an Underbough house is drawn as its rooms stand: within its walls, its sta
     const prop = shellProp({ kind: 'home', key });
     assert.equal(prop.module, `dwelling-${key}`);
     assert.ok(codedModule(prop.module), `${key} is made on the page`);
-    const lamps = codedLamps([prop]).map((lamp) => lamp.at[2]);
+    const hung = codedLamps([prop]).map((lamp) => lamp.at);
+    const lamps = hung.map((spot) => spot[2]);
     const storeys = upper
       ? [
           [0, height],
@@ -151,9 +153,20 @@ test('an Underbough house is drawn as its rooms stand: within its walls, its sta
     assert.equal(lamps.length, storeys.length, `${key}: a lantern a storey`);
     const flames = boxes.filter((box) => box.material === 'glow').map((box) => (box.low[2] + box.high[2]) / 2);
     assert.deepEqual(flames, lamps, `${key}: each lantern drawn where it burns`);
-    storeys.forEach(([foot = 0, head = 0], nth) =>
-      assert.ok((lamps[nth] ?? 0) > foot + 1.9 && (lamps[nth] ?? 0) < head - 0.3, `${key}'s lantern ${nth}`),
-    );
+    // Each lantern's lowest part, of the boxes round its flame, hangs clear over a head on its floor.
+    const lowest = ([x, y, z]: readonly number[]) =>
+      Math.min(
+        ...boxes
+          .filter((box) => Math.abs((box.low[0] + box.high[0]) / 2 - (x ?? 0)) < 0.2)
+          .filter((box) => Math.abs((box.low[1] + box.high[1]) / 2 - (y ?? 0)) < 0.2)
+          .filter((box) => box.low[2] > (z ?? 0) - 0.5 && box.high[2] < (z ?? 0) + 0.5)
+          .map((box) => box.low[2]),
+      );
+    storeys.forEach(([foot = 0, head = 0], nth) => {
+      assert.ok((lamps[nth] ?? 0) < head - 0.3, `${key}'s lantern ${nth} under its ceiling`);
+      const over = lowest(hung[nth] ?? []) - foot;
+      assert.ok(over >= BODY_HEIGHT - 1e-9, `${key}'s lantern ${nth} hangs ${over.toFixed(2)} m over its floor`);
+    });
   }
 });
 
