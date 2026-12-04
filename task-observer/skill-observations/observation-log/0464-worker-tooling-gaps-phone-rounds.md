@@ -29,3 +29,5 @@ What the workers reported:
 - The layer rule (`cinema` may not import `player`) showed only at `cargo xtask repo` (phone-play).
 
 Partly done by #382 (5a456230) (2026-12-04 review): its `;`-chain item: a commit after a `;`-joined check is refused (kit/hooks/rtk-guard.py:195-203); left (decisions 8, 13): touch steps and &insets= in webgpu-shot.cjs and Browser QA, the dist-only check, client/target lint, picture renames, &foes= without a GPU
+
+Partly done by #382 (5a456230), #383 (01f26c43) (2026-12-04 review): done: touch, tap, scale (webgpu-shot.cjs:26-29,269,407-422,460-462), &insets= (Browser QA.md:82-85), dist refusal names its fix (webgpu-shot.cjs:80-87), eslint.config.js:37, ;-chain refused (#382); left: picture renames by a checked script, &foes= without a GPU.

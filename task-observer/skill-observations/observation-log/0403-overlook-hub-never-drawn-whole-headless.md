@@ -21,3 +21,5 @@ dungeonBreakables.test.ts needs target/protocol/room-numbers.json, which `cargo 
 pictures of the old page.
 
 Partly done by #382 (5a456230) (2026-12-04 review): its fixtures point: package.json:18 now runs the room's written_for tests, which write room-numbers.json; left (decision 8): why the plants never settle headless, naming the missing city, small-frame advice, vite preview's background limit
+
+Partly done by #382 (5a456230), #383 (01f26c43) (2026-12-04 review): done: small-frame advice Browser QA.md:74-75, warnings printed (webgpu-shot.cjs:270-276), fixtures write room-numbers (package.json:18, #382); left: why the plants never settle headless, a not-whole line naming what is missing, vite preview's background limit.

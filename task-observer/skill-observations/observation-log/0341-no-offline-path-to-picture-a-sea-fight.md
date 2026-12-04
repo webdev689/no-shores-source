@@ -22,3 +22,5 @@ commands_verified: "reported by worker lights-sea, not rerun by the lead"
 **Suggested improvement:** a development hook that starts a sea fight offline at a set hour (like __qaSea plus a hostile), and a fix for the probe dying on the battle beat.
 
 **Principle:** every visual system needs a reachable offline scene, or its changes ship unseen.
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: __qaFight stands a hostile captain off the ship (qaViews.ts:183-193, qa_door.rs:15-31, scratch module only), &hour= sets the hour (footNode.ts:40-52), Browser QA.md:146-150; left: the probe dying on the story's battle beat, not reproduced or fixed.

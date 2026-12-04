@@ -22,3 +22,5 @@ commands_verified: "webgpu-shot.cjs facade2-plan.json and facade-old-plan.json: 
 **Suggested improvement:** A plan step (or `dungeon-plan.ts` mode) that pictures each of a patrol's entrances from its door's front, using `doorOf` and waiting until the room's word has been heard again; and a check whether `EntranceView` draws on an offline page.
 
 **Principle:** A visual feature needs a picture path that is known to work on the unchanged build before its change is pictured; otherwise an empty picture cannot tell a regression from a broken probe.
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: dungeon-plan.ts's entrances mode (:58-62, :259-271) pictures each entrance from its door's front via __qaDoors (qaViews.ts:172-181) once the HUD shows; left: no run yet shows EntranceView drawn offline (#383 untested on a GPU).

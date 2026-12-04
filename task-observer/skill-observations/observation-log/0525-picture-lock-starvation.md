@@ -17,3 +17,5 @@ proposed_rule: "The driver's lock queues its waiters in order (a ticket file), o
 reference: "PR #352"
 commands_verified: "cat /tmp/webgpu-shot.lock and /proc/<pid>/cwd showed the holder's worktree; pstree of the waiting worker showed three shoot.sh sleeping"
 ---
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: waiters take tickets served in the order they came, the wait names the holder's pid (shot-guards.cjs:43-89, test webgpu-shot.test.cjs:60); left: briefs asking for one plan of many shots rather than many plans (not in brief-common-template.md).

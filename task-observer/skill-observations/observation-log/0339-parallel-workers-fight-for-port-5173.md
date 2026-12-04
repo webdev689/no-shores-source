@@ -22,3 +22,5 @@ commands_verified: "reported by workers polish, textures, lights-core; uiShot pr
 **Suggested improvement:** Give webgpu-shot's anyPort route the worker's R2 fetches too, let webgpu-perf.cjs take a free port with the same R2 route, and say in Toolkit.md that parallel workers queue for these.
 
 **Principle:** Shared single resources (a port) need either a queue or a way around them before work fans out.
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: probes refuse 5173 held by another server, naming it (shot-guards.cjs:124-136, webgpu-perf.cjs:150, webgpu-stall.cjs:57); driver runs queue (shot-guards.cjs:43-89); left: perf probe on a free port fetching R2 as 5173; anyPort for worker reads unchecked.

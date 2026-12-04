@@ -17,3 +17,5 @@ proposed_rule: "Browser QA.md says headless Chromium grants every lock and ignor
 reference: "this session's plan4.json in its scratchpad; commit a8402d13f"
 commands_verified: "probe2.cjs: 'fresh, no gesture: granted', 'page let go, 6.5 s, no gesture: granted'; plan4 with the stub: 'LOCK asked: refused' after a menu shut with Escape 6 s after a press"
 ---
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: "pointerLock" stub of Chrome's gesture rule (webgpu-shot.cjs:109-130,323), pageEval step (:459), Browser QA.md:86-88; left: the stub refuses a re-lock the page itself let go (Chrome grants it), and nothing says headless ignores Escape.

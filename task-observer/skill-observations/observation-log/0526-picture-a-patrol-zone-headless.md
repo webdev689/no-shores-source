@@ -17,3 +17,5 @@ proposed_rule: "__qaView arrives in the node of the landmass that holds the view
 reference: "PR #335"
 commands_verified: "noGpu rehearsal: eval __qaView([2806880.4,1207811.3,286,'first']) -> true, then foot.node.id saltgrass-downs, with the scratch hook"
 ---
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: Browser QA.md:176-177 arrive with ?at=<zone> and waitFor the HUD before the views step; left: __qaView arriving in the node that holds the point (still refused outside the loaded node, qaViews.ts:102); ?at=<zone> reaching the Downs is traced, not run.

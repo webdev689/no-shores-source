@@ -24,3 +24,5 @@ shots. The controller's own `;`-chained check let a merge commit through after a
 again): gate commits with `&&` or `set -o pipefail`.
 
 Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): the `;`-chained commit is refused (kit/hooks/rtk-guard.py:195-203) and worker findings must say "reproduced:" or "unchecked" (template:129-130, FINDING UNSHOWN); left: the lead relaying an unreproduced picture finding to the owner is not barred by these PRs
+
+Partly done by #349 (834ae4fc), #381 (4e368be0), #382 (5a456230) (2026-12-04 review): done: each shot a fresh interface (phoneShots.ts:190-191, socialShots.ts:109), findings say reproduced/unchecked (audit_checks.py:157-164), CLAUDE.md:26, ;-chain refused (rtk-guard.py:206); left: no barrier on the lead's chat relay; one-offs (ForTests types, glyph).

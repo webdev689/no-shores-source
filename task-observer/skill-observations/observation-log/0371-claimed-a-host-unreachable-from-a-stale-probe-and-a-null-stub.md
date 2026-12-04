@@ -27,3 +27,5 @@ start, when check-tools fails a host the hand-off says an environment allows, sw
 
 **Principle:** A failure reported to a person is reproduced on the path in question at the moment of reporting; an
 earlier probe of a neighbouring path, or a harness that stubbed the input, is not evidence.
+
+Partly done by #379 (9e92e666), #381 (4e368be0), #383 (01f26c43) (2026-12-04 review): done: every picture tool names a refused R2 (shot-guards.cjs:91-119), check_tools.py:907-909 says switch network, CLAUDE.md:26, findings say reproduced/unchecked (audit_checks.py:157-164); left: a scratch harness saying what it stubbed.

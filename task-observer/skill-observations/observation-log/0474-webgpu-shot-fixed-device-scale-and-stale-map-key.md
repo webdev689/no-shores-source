@@ -1,7 +1,7 @@
 ---
 id: 474
 title: "webgpu-shot pictures only at device scale 1, and dungeon-plan's map pictures pressed a key the map no longer uses"
-status: open
+status: actioned
 type: friction
 skill: []
 proposes_skill: []
@@ -11,7 +11,8 @@ area: "pictures"
 date: 2026-12-03
 session_context: "Dungeon map fix (#360): the mark's misplacement shows only where CSS and interface pixels differ (a 125 % screen). The driver hard-codes deviceScaleFactor: 1, so the check needed a scratch copy reading `plan.scale`. dungeon-plan.ts opened the map with N; the map moved to M (binds.ts landMap), so its 'map on each storey' pictures showed no map until fixed to M in #360."
 parked_until:
-resolved:
+resolved: 2026-12-04
+resolution: "#383 (01f26c43): webgpu-shot.cjs:269 deviceScaleFactor: plan.scale ?? 1 (header :26); dungeon-plan.ts:241-253 each map key waits for the map's own words, so a moved binding fails the plan instead of picturing nothing."
 ---
 
 ## Issue

@@ -17,3 +17,5 @@ proposed_rule: "Toolkit says how to recover from a restart (reinstall, clear sta
 reference: "/root/wt/PLAN.md log"
 commands_verified: "pgrep showed no worker after each restart; run-worker.sh --resume restarted them; git log showed their commits intact"
 ---
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: a picture lock left from before a restart is cleared by boot id (shot-guards.cjs:20-33); left: Toolkit.md's restart recovery (reinstall, resume each worker whose pid is gone) and a brief line to commit each finished fix (grep restart: empty).

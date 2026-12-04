@@ -23,3 +23,5 @@ in the scratchpad, by place, from the layout). Its stand throws when the body ne
 Eyes placed by rule often land in a solid (a pier, an engine, a city building) and fill the frame: checking each eye
 against the layout's boxes would save the retakes. Browser QA.md's 'a frame takes some 20 s' is stale: 2.5 s idle,
 about 5 s beside a build.
+
+Partly done by #383 (01f26c43) (2026-12-04 review): done: each great space from a landing and its hall (dungeon-plan.ts:195-234), a body that never stands skips its view (:70-85), frame time fixed (Browser QA.md:212-213); left: an Elite Dungeon plan, a room-wasm spans export, eyes checked against solids.
