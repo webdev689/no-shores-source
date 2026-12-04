@@ -210,6 +210,7 @@ test('a node’s reach reads from the bake’s index, and a ship’s place from 
     gatedFrom: ['saltgrass-downs'],
     locked: false,
     ports: [PORT],
+    social: false,
   });
   const sunspire = reachOf(
     [{ id: 'sunspire-social', kind: 'social', continent: 'continent-4' }],
@@ -537,6 +538,16 @@ test('a character comes back on foot to the social space it last stood in, from 
   );
   assert.equal(arrives('node-underbough', downs, null, town), false, 'it never stood in a social space');
   assert.equal(arrives('node-underbough--elite', downs, null, town, null, 'underbough'), false, 'only its own room');
+  // A guild outpost's site is no social space, though its room keeps where a body last stood as one does: it is
+  // entered by its own ways alone.
+  const outpost = reachOf(
+    [{ id: 'tern-strand-outpost', kind: 'outpost', continent: 'continent-1' }],
+    layout.continents,
+    'tern-strand-outpost',
+  );
+  const grotto = 'node-krakens-grotto';
+  const into = arrives('node-tern-strand-outpost', grotto, null, outpost, null, 'tern-strand-outpost');
+  assert.equal(into, false, 'not into an outpost by where it last stood');
   // As its kept body says it.
   const kept = (last: unknown) => JSON.stringify({ ship_at: [1, 2], last });
   assert.equal(stoodIn(kept({ kind: 'social', node: 'underbough', at: [0, 0, 0], facing: 0 })), 'underbough');
