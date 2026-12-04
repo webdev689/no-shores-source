@@ -340,5 +340,484 @@
         "glows": []
       }
     }
+  },
+  "cc0": {
+    "about": "The owner's CC0 picks made modules (cc0.json names each pick): each module's pick, the file of it, how it is cut, its size, its triangle budget and the parts it wears.",
+    "modules": {
+      "cc0.colossus.standing": {
+        "pick": "colossus",
+        "file": "Statue/Statue_With_Lamp_LP.obj",
+        "size": [11.74, 5.34, 16.0],
+        "budget": 4000,
+        "parts": ["stone"],
+        "largest": 1
+      },
+      "cc0.colossus.fallen": {
+        "pick": "colossus",
+        "file": "Statue/Statue_With_Lamp_LP.obj",
+        "size": [11.74, 16.0, 5.34],
+        "budget": 4000,
+        "parts": ["stone"],
+        "largest": 1,
+        "tilt": [-90, 0]
+      },
+      "cc0.colossus.head": {
+        "pick": "colossus",
+        "file": "Statue/Statue_With_Lamp_LP.obj",
+        "size": [2.39, 2.97, 2.6],
+        "budget": 2500,
+        "parts": ["stone"],
+        "keep": [[0.28, 0, 0.63], [0.52, 1, 1]],
+        "cut": {
+          "at": [0.5, 0.5, 0.3],
+          "toward": [0, 0, -1]
+        },
+        "largest": 1
+      },
+      "cc0.bridge.span": {
+        "pick": "bridge-arches",
+        "file": "stone_bridge_2/stone_bridge_2.blend",
+        "size": [12.8, 4.0, 5.2],
+        "budget": 4000,
+        "parts": ["stone"]
+      },
+      "cc0.bridge.pier": {
+        "pick": "bridge-big",
+        "file": "bridge/bridge_1.blend",
+        "size": [12.8, 2.99, 19.09],
+        "budget": 4000,
+        "parts": ["stone"],
+        "turn": 90
+      },
+      "cc0.bridge.stone": {
+        "pick": "bridge-twin",
+        "file": "stone_bridge_mesh.blend",
+        "size": [9.6, 7.54, 7.07],
+        "budget": 2500,
+        "parts": ["stone"]
+      },
+      "cc0.bridge.arch": {
+        "pick": "ruins-blend",
+        "size": [13.25, 6.21, 8.97],
+        "budget": 2500,
+        "parts": ["stone", "trim", "stoneAlt"],
+        "objects": ["Object.002"]
+      },
+      "cc0.bridge.gate": {
+        "pick": "fort",
+        "size": [7.4, 2.67, 8.6],
+        "budget": 2500,
+        "parts": ["stone", "trim"],
+        "objects": ["modular_fort_01_wall_thin_gate_01"]
+      },
+      "cc0.bridge.rope": {
+        "pick": "bridge-rope",
+        "file": "bridge_mesh.blend",
+        "size": [12.8, 3.29, 2.66],
+        "budget": 2500,
+        "parts": ["wood"],
+        "turn": 90
+      },
+      "cc0.bridge.rock": {
+        "pick": "rock-arch",
+        "file": "rocky_arch/rocky_arch.blend",
+        "size": [12.8, 2.56, 3.83],
+        "budget": 2500,
+        "parts": ["stone"],
+        "join": 0.3
+      },
+      "cc0.stair.flight": {
+        "pick": "stairs-stone",
+        "size": [11.35, 4.99, 4.0],
+        "budget": 2500,
+        "parts": ["stone", "trim"],
+        "objects": ["StairsStoneWideTall6"],
+        "turn": 180
+      },
+      "cc0.stair.well": {
+        "pick": "stairwell",
+        "file": "set_of_stairs.obj",
+        "size": [7.25, 8.3, 8.0],
+        "budget": 2500,
+        "parts": ["stone"]
+      },
+      "cc0.stair.vault": {
+        "pick": "stairs-dungeon",
+        "size": [1.6, 1.57, 4.26],
+        "budget": 800,
+        "parts": ["stone", "floor", "ceiling", "trim"],
+        "turn": 270
+      },
+      "cc0.chandelier.ring": {
+        "pick": "megakit",
+        "file": "Exports/OBJ/Chandelier.obj",
+        "size": [1.95, 1.96, 2.19],
+        "budget": 2500,
+        "parts": ["iron", "wood", "wax"]
+      },
+      "cc0.chain.coil": {
+        "pick": "megakit",
+        "file": "Exports/OBJ/Chain_Coil.obj",
+        "size": [1.4, 1.2, 0.12],
+        "budget": 1500,
+        "parts": ["iron"]
+      },
+      "cc0.lantern.bracket": {
+        "pick": "megakit",
+        "file": "Exports/OBJ/Lantern_Wall.obj",
+        "size": [0.36, 1.25, 1.4],
+        "budget": 1200,
+        "parts": ["iron"],
+        "turn": 180
+      },
+      "cc0.candles": {
+        "pick": "megakit",
+        "file": "Exports/OBJ/CandleStick_Triple.obj",
+        "size": [0.5, 0.16, 0.52],
+        "budget": 800,
+        "parts": ["iron", "wax"]
+      },
+      "cc0.chandelier.iron": {
+        "pick": "chandelier-iron",
+        "size": [2.4, 2.4, 3.2],
+        "budget": 2500,
+        "parts": ["iron", "glow"]
+      },
+      "cc0.chandelier.brass": {
+        "pick": "chandelier-brass",
+        "size": [1.58, 1.6, 2.1],
+        "budget": 2500,
+        "parts": ["brass", "glow"]
+      },
+      "cc0.chandelier.lantern": {
+        "pick": "chandelier-lantern",
+        "size": [0.86, 0.84, 1.3],
+        "budget": 800,
+        "parts": ["iron", "glow"]
+      },
+      "cc0.mine.timber": {
+        "pick": "mine-assets",
+        "file": "mine_parts.blend",
+        "size": [3.18, 0.15, 3.4],
+        "budget": 800,
+        "parts": ["wood"],
+        "objects": ["Wooden_05"]
+      },
+      "cc0.mine.cart": {
+        "pick": "mine-assets",
+        "file": "mine_parts.blend",
+        "size": [1.04, 1.8, 0.81],
+        "budget": 800,
+        "parts": ["wood", "iron"],
+        "objects": ["minecart"]
+      },
+      "cc0.mine.hoist": {
+        "pick": "mine-objects",
+        "file": "FBXs/ContraptionCollection.fbx",
+        "size": [1.16, 1.63, 4.4],
+        "budget": 2500,
+        "parts": ["iron"],
+        "objects": ["Chain", "ContraptionBase", "ContraptionChain", "Lever", "LeverContraption"]
+      },
+      "cc0.mine.scaffold": {
+        "pick": "pier",
+        "size": [3.2, 4.53, 5.5],
+        "budget": 2500,
+        "parts": ["wood"],
+        "objects": ["modular_wooden_pier_section_01"]
+      },
+      "cc0.mine.lantern": {
+        "pick": "lantern-wooden",
+        "size": [0.21, 0.22, 0.5],
+        "budget": 800,
+        "parts": ["wood", "glow"]
+      },
+      "cc0.mine.winch": {
+        "pick": "well",
+        "size": [2.13, 1.96, 3.2],
+        "budget": 800,
+        "parts": ["stone", "wood"],
+        "split": {
+          "above": 0.3,
+          "part": "wood"
+        }
+      },
+      "cc0.mine.headframe": {
+        "pick": "watchtower",
+        "file": "watchtower_wood/wachturm_holz.blend",
+        "size": [3.03, 3.03, 7.2],
+        "budget": 2500,
+        "parts": ["wood"],
+        "without": ["Cube.001"],
+        "keep": [[0, 0, 0], [1, 1, 0.8]]
+      },
+      "cc0.rubble.1": {
+        "pick": "rocks-moss",
+        "size": [1.95, 1.54, 1.31],
+        "budget": 800,
+        "parts": ["stone"],
+        "objects": ["rock_moss_set_02_rock11"]
+      },
+      "cc0.rubble.2": {
+        "pick": "rocks-moss",
+        "size": [2.1, 1.15, 1.26],
+        "budget": 800,
+        "parts": ["stone"],
+        "objects": ["rock_moss_set_02_rock13"]
+      },
+      "cc0.rubble.3": {
+        "pick": "rock-07",
+        "size": [0.69, 1.3, 0.59],
+        "budget": 800,
+        "parts": ["stone"],
+        "objects": ["rock_07_LOD3"]
+      },
+      "cc0.rubble.4": {
+        "pick": "rocks-yughues",
+        "file": "rocks_03.obj",
+        "size": [2.45, 0.83, 1.49],
+        "budget": 800,
+        "parts": ["stone"],
+        "turn": 90
+      },
+      "cc0.rubble.5": {
+        "pick": "stone-mossy",
+        "file": "stone.OBJ",
+        "size": [1.8, 1.9, 1.55],
+        "budget": 800,
+        "parts": ["stone"]
+      },
+      "cc0.pillar.broken": {
+        "pick": "pillars",
+        "file": "05_greek/greek_pillar.obj",
+        "size": [0.68, 0.67, 2.2],
+        "budget": 800,
+        "parts": ["stone"],
+        "cut": {
+          "at": [0.5, 0.5, 0.7],
+          "toward": [0.35, 0.1, 1]
+        }
+      },
+      "cc0.pillar.segment": {
+        "pick": "ruins-dae",
+        "file": "FantasyRuins_Ready/game/art/shapes/Ruins/PillarSegment_01/PillarSegment_01.DAE",
+        "size": [1.38, 1.31, 5.0],
+        "budget": 800,
+        "parts": ["stone"],
+        "objects": ["PillarSegmentOne200"]
+      },
+      "cc0.wall.ruin": {
+        "pick": "ruins-dae",
+        "file": "FantasyRuins_Ready/game/art/shapes/Ruins/RuinWallSegment_01/RuinWallSegment_01.dae",
+        "size": [12.6, 1.05, 5.12],
+        "budget": 2500,
+        "parts": ["stone", "stoneAlt"],
+        "objects": ["node0"]
+      },
+      "cc0.crate.1": {
+        "pick": "crates",
+        "file": "Crate-04.obj",
+        "size": [0.8, 0.8, 0.8],
+        "budget": 800,
+        "parts": ["wood"]
+      },
+      "cc0.crate.2": {
+        "pick": "crates",
+        "file": "Crate-01.obj",
+        "size": [0.75, 0.44, 0.28],
+        "budget": 800,
+        "parts": ["wood"]
+      },
+      "cc0.crate.3": {
+        "pick": "crates",
+        "file": "Crate-03.obj",
+        "size": [1.5, 0.38, 0.36],
+        "budget": 800,
+        "parts": ["wood"]
+      },
+      "cc0.relief.slab": {
+        "pick": "slab",
+        "file": "stone.blend",
+        "size": [1.76, 0.68, 1.6],
+        "budget": 1200,
+        "parts": ["relief"],
+        "turn": 90
+      },
+      "cc0.relief.ogre": {
+        "pick": "relief-ogre",
+        "file": "ogreRelief.obj",
+        "size": [2.0, 0.35, 1.99],
+        "budget": 2500,
+        "parts": ["stone"],
+        "turn": 180
+      },
+      "cc0.relief.aurochs": {
+        "pick": "relief-aurochs",
+        "size": [2.4, 0.26, 2.4],
+        "budget": 2500,
+        "parts": ["stone"],
+        "heightmap": [0.06, 0.05]
+      },
+      "cc0.statue.kneeling": {
+        "pick": "knight-kneeling",
+        "size": [1.07, 1.19, 2.6],
+        "budget": 2500,
+        "parts": ["stone"],
+        "turn": 180
+      },
+      "cc0.statue.effigy": {
+        "pick": "knight-lying",
+        "size": [2.2, 3.32, 3.34],
+        "budget": 2500,
+        "parts": ["stone"],
+        "without": ["Cube.001"]
+      },
+      "cc0.statue.demon": {
+        "pick": "demon",
+        "size": [2.48, 2.3, 3.0],
+        "budget": 2500,
+        "parts": ["stone"],
+        "turn": 180
+      },
+      "cc0.relic.1": {
+        "pick": "goblets",
+        "size": [0.15, 0.15, 0.27],
+        "budget": 1200,
+        "parts": ["brass"],
+        "objects": ["brass_goblet_02"]
+      },
+      "cc0.relic.2": {
+        "pick": "vase",
+        "size": [0.23, 0.23, 0.69],
+        "budget": 1200,
+        "parts": ["brass"]
+      },
+      "cc0.relic.3": {
+        "pick": "candleholders",
+        "size": [0.41, 0.37, 0.84],
+        "budget": 2500,
+        "parts": ["brass", "glow"],
+        "objects": ["brass_candleholder_03"]
+      },
+      "cc0.coffin": {
+        "pick": "coffin",
+        "file": "Stone_coffin.obj",
+        "size": [2.2, 1.35, 1.22],
+        "budget": 2500,
+        "parts": ["stone"]
+      },
+      "cc0.urn": {
+        "pick": "urn",
+        "file": "cremation_urn/urn_highpoly.blend",
+        "size": [0.41, 0.41, 0.68],
+        "budget": 1200,
+        "parts": ["stone"]
+      },
+      "cc0.ship.hull": {
+        "pick": "ship",
+        "size": [22.0, 5.06, 7.89],
+        "budget": 4000,
+        "parts": ["wood"],
+        "objects": ["dutch_ship_medium_hull"],
+        "turn": 90,
+        "breach": {
+          "at": [0.5, 0.35],
+          "radius": [0.16, 0.3]
+        }
+      },
+      "cc0.chapel.altar": {
+        "pick": "altar",
+        "file": "bloody_altar/altar.blend",
+        "size": [3.0, 1.0, 1.35],
+        "budget": 800,
+        "parts": ["stone"],
+        "objects": ["Cube.002"],
+        "turn": 90
+      },
+      "cc0.chapel.pew": {
+        "pick": "church",
+        "size": [2.6, 1.09, 1.38],
+        "budget": 800,
+        "parts": ["wood"],
+        "objects": ["pew"],
+        "turn": 180,
+        "cut": {
+          "at": [0.5, 0.5, 0.45],
+          "toward": [0, 0, -1]
+        }
+      },
+      "cc0.crystal.1": {
+        "pick": "crystals-simple",
+        "file": "crystals.blend",
+        "size": [1.76, 2.19, 2.4],
+        "budget": 2500,
+        "parts": ["crystal", "stone"],
+        "objects": ["crystal_2_bevel", "rocks_2"],
+        "flat": true
+      },
+      "cc0.crystal.2": {
+        "pick": "crystals-lowpoly",
+        "file": "OBJ/crystal_1.obj",
+        "size": [1.33, 1.37, 1.2],
+        "budget": 800,
+        "parts": ["crystal"],
+        "flat": true
+      },
+      "cc0.crystal.3": {
+        "pick": "crystals-lowpoly",
+        "file": "OBJ/crystal_18.obj",
+        "size": [1.19, 0.86, 1.2],
+        "budget": 800,
+        "parts": ["crystal"],
+        "flat": true
+      },
+      "cc0.cave.1": {
+        "pick": "cave-pack",
+        "file": "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/CaveFeatures/Stalagmite_01/Stalagmite_01.DAE",
+        "size": [4.01, 3.57, 6.0],
+        "budget": 2500,
+        "parts": ["stone"],
+        "objects": ["node0"]
+      },
+      "cc0.cave.2": {
+        "pick": "cave-pack",
+        "file": "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/CaveFeatures/Stalagtite_03/Stalagtite_03.DAE",
+        "size": [4.02, 4.21, 12.0],
+        "budget": 2500,
+        "parts": ["stone"],
+        "objects": ["node0"]
+      },
+      "cc0.cave.3": {
+        "pick": "cave-pack",
+        "file": "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/Cave_Rocks/RockPile_01/RockPile_01.DAE",
+        "size": [10.9, 10.1, 10.01],
+        "budget": 2500,
+        "parts": ["stone"],
+        "objects": ["RockPileOne200"]
+      },
+      "cc0.cave.4": {
+        "pick": "cave-pack",
+        "file": "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/Cave_Rocks/CliffEdge_01/CliffEdge_01.DAE",
+        "size": [10.62, 16.0, 9.19],
+        "budget": 2500,
+        "parts": ["stone"],
+        "objects": ["CliffEdgeONE300"]
+      },
+      "cc0.gear.broken": {
+        "pick": "gear",
+        "size": [2.2, 2.2, 0.47],
+        "budget": 800,
+        "parts": ["iron"],
+        "tilt": [0, 90]
+      },
+      "cc0.mill.wheel": {
+        "pick": "sawmill",
+        "file": "WaterPoweredSawmillUpload.blend",
+        "size": [6.4, 5.37, 6.4],
+        "budget": 2500,
+        "parts": ["iron", "wood"],
+        "objects": ["Wheel"]
+      }
+    }
   }
 }

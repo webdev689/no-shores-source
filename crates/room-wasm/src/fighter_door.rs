@@ -12,6 +12,7 @@ use movement::Heights;
 use movement::floats::BLOCK_FLOATS;
 use movement::heights::RIM_CELL_M;
 use room::Floor;
+use room::dungeon_ground::platforms::{platform_blocks, platform_tick};
 use std::cell::RefCell;
 
 thread_local! {
@@ -19,6 +20,11 @@ thread_local! {
     static FLOOR: RefCell<Floor> = const { RefCell::new(Floor::Flat) };
     /// The seals open and the slabs standing the course was last made for in a Breach's run, a bit each.
     static BREACH: std::cell::Cell<Option<(u8, u8)>> = const { std::cell::Cell::new(None) };
+    /// A dungeon's course as set, the blocks each Crossing's piece lays once worked by its number, and those worked
+    /// when its course was last made.
+    static CROSSINGS: RefCell<Crossings> = RefCell::new(Crossings::default());
+    /// The room ticks the next prediction rides a dungeon's platforms between, as the room reckons its input's.
+    static PLATFORM_TICKS: std::cell::Cell<(u64, u64)> = const { std::cell::Cell::new((0, 0)) };
 }
 
 /// What `read` makes of the ground predicted on.
@@ -26,9 +32,12 @@ pub(crate) fn with_floor<T>(read: impl FnOnce(&Floor) -> T) -> T {
     FLOOR.with(|floor| read(&floor.borrow()))
 }
 
-/// Keeps `blocks` as the course predicted on, a Breach's run's forgotten.
+type Crossings = (Vec<movement::Block>, Vec<(usize, movement::Block)>, Vec<usize>);
+
+/// Keeps `blocks` as the course predicted on, a Breach's run's and a dungeon's Crossings forgotten.
 pub(crate) fn keep_course(blocks: movement::Blocks) {
     BREACH.with(|kept| kept.set(None));
+    CROSSINGS.with(|kept| *kept.borrow_mut() = Crossings::default());
     COURSE.with(|course| *course.borrow_mut() = blocks);
 }
 
@@ -79,21 +88,41 @@ pub fn set_dungeon(text: &[u8]) -> bool {
     let unbroken = crate::dungeon_door::unbroken_of(text, &laid);
     let Some(floor) = Floor::of_dungeon_room(&laid, &unbroken) else { return false };
     let pads = crate::dungeon_door::pads_of(text, &laid);
+    let opens = match &floor {
+        Floor::Dungeon(ground) => room::dungeon_ground::breakables::crossings::crossing_opens(&laid, ground),
+        _ => Vec::new(),
+    };
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
-    keep_course(movement::Blocks::new(pads));
+    keep_course(movement::Blocks::new(pads.clone()));
+    CROSSINGS.with(|kept| *kept.borrow_mut() = (pads, opens, Vec::new()));
     true
 }
 
 /// Breaks down and stands again what a hit breaks in the dungeon predicted on, as the room's snapshot's bits say
-/// (`DungeonGround::set_broken`). Answers whether that ground is a dungeon's.
+/// (`DungeonGround::set_broken`), and lays each Crossing's sections and floats as its levers and floods say, its
+/// course made anew only as one changes. Answers whether that ground is a dungeon's.
 pub fn set_broken(bits: &[u8]) -> bool {
-    FLOOR.with(|floor| match &mut *floor.borrow_mut() {
+    let dungeon = FLOOR.with(|floor| match &mut *floor.borrow_mut() {
         Floor::Dungeon(ground) => {
             ground.set_broken(bits);
             true
         }
         _ => false,
-    })
+    });
+    let worked = |number: usize| bits.get(number / 8).is_some_and(|byte| byte & (1 << (number % 8)) != 0);
+    let course = CROSSINGS.with(|kept| {
+        let (course, opens, was) = &mut *kept.borrow_mut();
+        let now: Vec<usize> = opens.iter().map(|&(number, _)| number).filter(|&number| worked(number)).collect();
+        (dungeon && now != *was).then(|| {
+            *was = now;
+            let laid = opens.iter().filter(|(number, _)| was.contains(number)).map(|&(_, block)| block);
+            course.iter().copied().chain(laid).collect::<Vec<_>>()
+        })
+    });
+    if let Some(course) = course {
+        COURSE.with(|kept| *kept.borrow_mut() = movement::Blocks::new(course));
+    }
+    dungeon
 }
 
 /// Keeps a Breach's run for predicting a fighter without a room: the dark (`Floor::Dark`, never climbed) under its
@@ -114,13 +143,19 @@ pub fn set_breach(open: u8, tick: u64) -> bool {
     true
 }
 
+/// Keeps the room ticks every later prediction rides a dungeon's platforms between (`platform_tick`): the tick the
+/// input before was stepped at and its own, as the room reckons them from what each input said it saw.
+pub fn set_platform_ticks(before: u64, tick: u64) {
+    PLATFORM_TICKS.with(|kept| kept.set((before, tick)));
+}
+
 /// Keeps a passage zone's ground for predicting a fighter without a room, from the JSON ask `room_open_passage` takes
 /// (its island, week and zone): under ground the Forge's floor and the pieces' solids, above ground the hollow's
 /// heights and its blocks, as `Room::passage` stands bodies on them. Answers whether the ask named a zone.
 pub fn set_passage(text: &[u8]) -> bool {
     let Some((floor, blocks)) = crate::passage_room_door::ground_of(text) else { return false };
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
-    COURSE.with(|course| *course.borrow_mut() = movement::Blocks::new(blocks));
+    keep_course(movement::Blocks::new(blocks));
     true
 }
 
@@ -192,10 +227,11 @@ pub fn predict(bytes: &[u8]) -> Vec<u8> {
     let fighter = Fighter::from_floats(fighter).holding(combat::Arms::from_code(whole(*arms)));
     let intent = combat::Intent::from_floats(intent);
     let mut hits = Vec::new();
+    let ticks = PLATFORM_TICKS.with(std::cell::Cell::get);
     let (next, shot) = COURSE.with(|course| {
         FLOOR.with(|floor| {
             let (blocks, floor) = (course.borrow(), floor.borrow());
-            let (next, happening) = combat::player_tick(whole(*id), &fighter, &intent, &view, &*blocks, &*floor);
+            let (next, happening) = platform_tick(whole(*id), &fighter, &intent, &view, (&*blocks, &*floor), ticks);
             if let Some(combat::Happening::Struck(attack)) = &happening {
                 hits = hits_of(whole(*id), &next, attack, &view, &blocks, &floor);
             }
@@ -208,7 +244,14 @@ pub fn predict(bytes: &[u8]) -> Vec<u8> {
                 .filter(|(_, other)| other.side != fighter.side && !other.dead())
                 .map(|(other, seen)| (*other, [seen.body.x, seen.body.y, seen.body.z]))
                 .collect();
-            let stop = match combat::shots::fly(&shot, &blocks, &*floor, &bodies) {
+            // A ball meets a dungeon's platforms where they stand at its input's tick, as the room flies it.
+            let platforms = floor.platforms();
+            let met: std::borrow::Cow<'_, [Block]> = if platforms.is_empty() {
+                std::borrow::Cow::Borrowed(&blocks)
+            } else {
+                blocks.iter().copied().chain(platform_blocks(platforms, ticks.1)).collect()
+            };
+            let stop = match combat::shots::fly(&shot, &met, &*floor, &bodies) {
                 combat::shots::Flight::Stopped { at, .. } => at,
                 combat::shots::Flight::Flying(flown) => flown.at,
             };
@@ -355,6 +398,12 @@ pub unsafe extern "C" fn fighter_forest(address: *const u8, length: usize) -> u3
 #[unsafe(no_mangle)]
 pub extern "C" fn fighter_breach(open: u32, tick: u32) -> u32 {
     u32::from(set_breach(u8::try_from(open).unwrap_or(u8::MAX), u64::from(tick)))
+}
+
+/// Keeps the room ticks every later prediction rides a dungeon's platforms between (`set_platform_ticks`).
+#[unsafe(no_mangle)]
+pub extern "C" fn fighter_platforms(before: u32, tick: u32) {
+    set_platform_ticks(u64::from(before), u64::from(tick));
 }
 
 /// Keeps the deck whose grid's numbers are written at `address` for predicting; 1 if they were a grid, 0 if not.

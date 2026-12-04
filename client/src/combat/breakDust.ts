@@ -8,7 +8,7 @@ import { seeded } from '../seeded.ts';
 
 type Point = readonly [number, number, number];
 
-/** A breakable as its dust needs it (game/dungeonBreakables.ts `BreakableShown`): its kind (0 a wall), its box, its
+/** A breakable as its dust needs it (game/dungeonBreakables.ts `BreakableShown`): its kind (`BREAKABLE`), its box, its
  *  number and how far it has fallen (null standing). */
 export interface Breaking {
   readonly kind: number;
@@ -33,6 +33,12 @@ export const PUFF = sprite(9, 9, (across, up) => {
   return out <= 1.6 ? 3 : out <= 2.8 ? 2 : out <= 3.7 ? 1 : out <= 4.4 ? 0 : -1;
 });
 
+/** The kinds that throw a wall's cloud (game/dungeonBreakables.ts `BREAKABLE`): a wall, rubble and all that comes
+ *  down; and of those, the one whose dust is wood's, a scaffold, the last kind with dust: a Crossing's lever, wheel
+ *  and flood after it raise none. */
+const CLOUDED = new Set([0, 4, 5, 6, 7, 8]);
+const SCAFFOLD = 8;
+
 /** What is breaking now, which the fight's marks lay over the dungeon each frame; none outside one. */
 export const BREAK_DUST: { shown: readonly Breaking[] } = { shown: [] };
 
@@ -41,9 +47,9 @@ export function layBreakDust(out: number[], eye: Point, shown: readonly Breaking
   const across: [number, number, number] = [0, 0, 0];
   const upright: [number, number, number] = [0, 0, 0];
   for (const { kind, solid, index, fallen } of shown) {
-    if (fallen === null || fallen >= 1) continue;
+    if (fallen === null || fallen >= 1 || kind > SCAFFOLD) continue;
     const draw = seeded(3_331 + index * 7);
-    const wall = kind === 0;
+    const wall = CLOUDED.has(kind);
     const [minX, minY, maxX, maxY, bottom, top] = solid;
     for (let puff = 0; puff < (wall ? PUFFS.wall : PUFFS.prop); puff += 1) {
       // Each puff starts a little after the break, so the cloud rolls out rather than appearing whole.
@@ -64,7 +70,8 @@ export function layBreakDust(out: number[], eye: Point, shown: readonly Breaking
       upright[2] = cell;
       // Its cells thin away as it settles, so it frays rather than fading as one sheet.
       const kept = Math.min(1, 1.4 * (1 - share));
-      layRuns(out, PUFF, wall ? STONE_DUST : WOOD_DUST, kept, middle, across, upright, Math.min(COVER, opacity * 1.5));
+      const ramp = wall && kind !== SCAFFOLD ? STONE_DUST : WOOD_DUST;
+      layRuns(out, PUFF, ramp, kept, middle, across, upright, Math.min(COVER, opacity * 1.5));
     }
   }
 }

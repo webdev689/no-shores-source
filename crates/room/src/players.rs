@@ -4,6 +4,7 @@
 
 use crate::Room;
 use crate::asks::Asked;
+use crate::dungeon_ground::platforms::platform_tick;
 use combat::Fighter;
 use combat::fighter::FighterId;
 use gear::Character;
@@ -207,8 +208,9 @@ pub struct Player {
     pub(crate) plate: crate::plates::Plated, // What others read over their head.
     /// The tick a foe's blow last landed on them: they return to their ship only ten seconds past it (`Asked::ToShip`).
     pub(crate) struck_at: Option<u64>,
-    /// Where their swings' chain stands (`chain.rs`).
+    /// Where their swings' chain stands (`chain.rs`), and the ticks their inputs ride a dungeon's platforms by.
     pub(crate) chain: crate::chain::Chain,
+    pub(crate) riding: crate::dungeon_ground::platforms::Riding,
     /// Whether their last input held Use to revive a fallen ally, and whether one this tick asked to respawn.
     pub(crate) reviving: bool,
     pub(crate) respawn_asked: bool,
@@ -274,6 +276,7 @@ impl Player {
             plate: crate::plates::Plated::default(),
             struck_at: None,
             chain: crate::chain::Chain::default(),
+            riding: crate::dungeon_ground::platforms::Riding::default(),
             reviving: false,
             respawn_asked: false,
             left_at: None,
@@ -541,7 +544,7 @@ impl Room {
         found.reviving = false;
         let dead = matches!(found.standing, Standing::Dead { .. });
         let standing = if dead {
-            lying_still(&found.fighter)
+            crate::revive::lying_still(&found.fighter)
         } else {
             let controls = movement::Controls { yaw: found.fighter.aim, ..movement::Controls::default() };
             combat::Intent { controls, combat: combat::CombatInput::default() }
@@ -551,7 +554,8 @@ impl Room {
         found.stepped += 1;
         found.stalled = true;
         let fighter = if dead { found.armed(found.fighter) } else { found.fighter };
-        let (next, happening) = combat::player_tick(id, &fighter, &standing, &view, &self.blocks, &self.floor);
+        let course = (&self.blocks, &self.floor);
+        let (next, happening) = platform_tick(id, &fighter, &standing, &view, course, found.riding.stood());
         found.fighter = next;
         // A dead body only falls: nothing it was doing as it died lands now.
         if !dead {
@@ -568,6 +572,7 @@ impl Room {
             return None;
         }
         let input = found.waiting.pop_front()?;
+        found.riding.take(input.seen, clock);
         found.stepped += 1;
         if std::mem::take(&mut found.stalled) {
             found.stepped = resumed(found.stepped, clock - found.joined, found.waiting.len());
@@ -585,14 +590,4 @@ impl Room {
 /// screen never foresees; time is only ever taken from them this way, never banked.
 pub(crate) fn resumed(stepped: u64, ticks: u64, waiting: usize) -> u64 {
     stepped.max(ticks.saturating_sub(waiting as u64 + SLACK_TICKS))
-}
-
-/// What a body the section killed is stepped by each tick: no push and its facing kept, letting go of any wall or lip
-/// it held, so it falls under its own weight and lies where it lands, as a fight's dead do. The page steps its own
-/// dead body by the same (`combat/fighting.ts`).
-#[must_use]
-pub(crate) fn lying_still(fighter: &combat::Fighter) -> combat::Intent {
-    let holding = matches!(fighter.body.mode, movement::Mode::Hang | movement::Mode::Climb);
-    let controls = movement::Controls { yaw: fighter.body.facing, let_go: holding, ..movement::Controls::default() };
-    combat::Intent { controls, combat: combat::CombatInput::default() }
 }

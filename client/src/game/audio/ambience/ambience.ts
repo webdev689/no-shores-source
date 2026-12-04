@@ -160,8 +160,13 @@ export class Ambience {
     const place = placeOf(this.continents, node);
     const climate = place.kind === 'sea' ? 'temperate-coast' : place.climate;
     this.space = null;
-    const { dig, ...heard } = dungeon;
-    this.hear({ kind: 'dungeon', climate, ...heard }, ear.eye, ear.yaw, [0, 0], NO_LAND, { coast: 0, folk: [], dig });
+    const { dig, fallsAt, ...heard } = dungeon;
+    this.hear({ kind: 'dungeon', climate, ...heard }, ear.eye, ear.yaw, [0, 0], NO_LAND, {
+      coast: 0,
+      folk: [],
+      dig,
+      falls: fallsAt,
+    });
   }
 
   /** The space of a Breach's run under the ear, or the last while it stands between them; the Descent at first. */
@@ -289,6 +294,7 @@ export class Ambience {
       readonly folk: Heard['folk'];
       readonly gate?: { readonly gate: Point3; readonly spire: Point3; readonly hum: number } | null;
       readonly dig?: Heard['dig'];
+      readonly falls?: Heard['falls'];
     },
   ): void {
     const way = place.kind === 'sea' ? this.way : 0;
@@ -329,12 +335,14 @@ export class Ambience {
         picks: place.kind === 'dungeon' ? (place.picks ?? 0) : 0,
         hum: place.kind === 'dungeon' ? (place.hum ?? 0) : 0,
         tithe: place.kind === 'dungeon' ? (place.tithe ?? 0) : 0,
+        falls: place.kind === 'dungeon' ? (place.falls ?? 0) : 0,
       },
       weather,
       shelter: shelterOf(weather, phases),
       folk: more.folk,
       gate: gate ? { at: gate.gate, spire: gate.spire } : null,
       dig: more.dig ?? null,
+      falls: more.falls ?? null,
     };
   }
 

@@ -298,6 +298,10 @@ test('a surface is laid as the forged props lay their pictures, and the dungeons
     bone: 'bone',
     shroud: 'weave',
     clay: 'clay',
+    litany: 'weave',
+    weighing: 'weave',
+    ascent: 'weave',
+    holdfast: 'weave',
   });
 });
 

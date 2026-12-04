@@ -56,6 +56,15 @@ pub fn two_storeys() -> Dungeon {
         landmarks: Vec::new(),
         warrens: Vec::new(),
         pit: None,
+        spaces: Vec::new(),
+        arenas: Vec::new(),
+        collapses: Vec::new(),
+        rubble: Vec::new(),
+        alcoves: Vec::new(),
+        murals: Vec::new(),
+        statues: Vec::new(),
+        relics: Vec::new(),
+        chamber: None,
     };
     let mut set = |cell: usize, kind: Cell, ceiling: f64| {
         dungeon.cells[cell] = kind;

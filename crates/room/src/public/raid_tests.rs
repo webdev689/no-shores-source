@@ -202,7 +202,12 @@ pub(super) fn saltmeres_rooms() -> Vec<(&'static str, Room, super::RaidGround, s
                 banners: raid.banners,
             };
             let fissure = super::FissureGround { at: fissure.at, radius: fissure.radius, growth: fissure.growth };
-            let section = crate::Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+            let section = crate::Section {
+                ring: node.ring.clone(),
+                spawns: node.spawns.clone(),
+                falls_kill: false,
+                fall_zones: Vec::new(),
+            };
             let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
             let floor = crate::Floor::land(node.ground.clone());
             let levels = gear::world::island_levels(&node.continent);

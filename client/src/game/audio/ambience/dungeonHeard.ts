@@ -3,6 +3,7 @@
 // torches burn or stand cold (`dungeonDread.ts`). In a story mission's dig (`dungeonDig.ts`) besides: the wind at the
 // mouth dying out as they go in, the picks of the next post's diggers heard from its room ahead until they come
 // into it or a fight begins, and the hum from the pit at the dig, growing nearer it, quiet once its boss has fallen.
+// By a great space's waterfall, its water falling, heard from the stretch of it nearest the listener.
 import { coldRooms, DREAD_ROLES } from '../../dungeonDread.ts';
 import { digOf } from '../../dungeonDig.ts';
 import { type DungeonLayout, floorOf, storeyAt, styleAt } from '../../dungeonLayout.ts';
@@ -24,6 +25,9 @@ export interface DungeonHeard {
   readonly hum?: number;
   readonly tithe?: number;
   readonly dig?: { readonly pit: Point3 | null; readonly picks: Point3 | null };
+  /** A great space's waterfall: 1 by it, dying out away from it; where its water falls nearest the listener. */
+  readonly falls?: number;
+  readonly fallsAt?: Point3 | null;
 }
 
 /** What a dig's sounds hang on as it goes: whether the listener's fight is on, and whether its boss has fallen. */
@@ -40,6 +44,8 @@ export interface DigNow {
 const DEEPEST = 4;
 /** How far the wind is heard in from the mouth, the picks from their post and the hum from the pit, metres. */
 export const DIG_HEARD_M = { mouth: 45, picks: 55, hum: 40 } as const;
+/** How far a waterfall is heard, metres: a great space's whole width. */
+export const FALLS_HEARD_M = 45;
 /** Each layout's cold rooms, worked out once. */
 const cold = new WeakMap<DungeonLayout, ReadonlySet<number>>();
 /** Each trip's posts its listener has come into or seen cleared, so their diggers are heard no more. */
@@ -66,7 +72,21 @@ export function dungeonHeardAt(
     dread,
     lit: room >= 0 && colds.has(room) ? 0 : 1,
   };
-  return { ...heard, ...digHeard(layout, [x, y, z], room, now) };
+  return { ...heard, ...digHeard(layout, [x, y, z], room, now), ...fallsHeard(layout, [x, y, z]) };
+}
+
+/** The nearest waterfall's sound: its water falls the whole height of its column, from its cleft to its pool. */
+function fallsHeard(layout: DungeonLayout, listener: Point3) {
+  let [falls, fallsAt] = [0, null as Point3 | null];
+  for (const space of layout.spaces ?? []) {
+    const spectacle = space.sights?.spectacle;
+    if (spectacle?.kind !== 'falls') continue;
+    const [x, y] = spectacle.pool;
+    const water: Point3 = [x, y, Math.min(spectacle.top, Math.max(spectacle.foot, listener[2]))];
+    const near = 1 - Math.hypot(water[0] - listener[0], water[1] - listener[1], water[2] - listener[2]) / FALLS_HEARD_M;
+    if (near > falls) [falls, fallsAt] = [near, water];
+  }
+  return { falls, fallsAt };
 }
 
 /** A dig's own drives where the listener stands in room `room` (or a way, below 0); none outside a dig. */

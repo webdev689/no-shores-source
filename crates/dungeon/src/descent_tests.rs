@@ -2,7 +2,10 @@
 //! rooms, galleries, vaults and the main way. Each share's bounds were set from what 2000 dungeons measured.
 
 use crate::dungeon_tests::square_of;
-use crate::{BALUSTRADE_M, Cell, Dungeon, FLIGHT_CELLS, Kind, SIDES, STOREYS_MOST, STYLES, Side, storey_floor};
+use crate::{
+    BALUSTRADE_M, BLOCKS, Cell, Dungeon, FLIGHT_CELLS, Kind, PASSAGE_STYLES, SIDES, STOREYS_MOST, STYLES, Side,
+    SpaceKind, storey_floor,
+};
 use std::sync::LazyLock;
 
 const COUNT: usize = 2000;
@@ -12,6 +15,21 @@ pub(crate) static DUNGEONS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
         .map(|seed| Dungeon::forge(seed.wrapping_mul(2_654_435_761), STYLES[seed as usize % STYLES.len()]))
         .collect()
 });
+
+/// Whether a block is laid as a space (`spaces.rs`).
+pub(crate) fn spaced(dungeon: &Dungeon, block: usize) -> bool {
+    dungeon.spaces.iter().any(|space| space.block == block)
+}
+
+/// Whether a block's storeys are a space's to set: the space's own, or the block a Descent leads down into or a Shaft
+/// is climbed from.
+fn deepened(dungeon: &Dungeon, block: usize) -> bool {
+    dungeon.spaces.iter().any(|space| {
+        space.block == block
+            || (space.kind == SpaceKind::Descent && space.block + 1 == block)
+            || (space.kind == SpaceKind::Shaft && space.block == block + 1)
+    })
+}
 
 /// A share of the 2000, as a fraction.
 fn share(count: usize, of: usize) -> f64 {
@@ -24,8 +42,8 @@ fn the_way_ins_block_holds_one_or_two_storeys_any_other_one_to_five_each_about_a
     for dungeon in DUNGEONS.iter() {
         let counts = &dungeon.block_storeys;
         first[counts[0]] += 1;
-        for &count in &counts[1..counts.len() - 1] {
-            others[count] += 1;
+        for block in (1..counts.len() - 1).filter(|&block| !deepened(dungeon, block)) {
+            others[counts[block]] += 1;
         }
         assert_eq!(counts.last(), counts.iter().max(), "the last block as deep as the deepest");
         assert_eq!(dungeon.storeys, counts.iter().copied().max().unwrap());
@@ -43,8 +61,9 @@ fn the_way_ins_block_holds_one_or_two_storeys_any_other_one_to_five_each_about_a
 fn each_flight_runs_four_cells_in_rock_from_a_landing_above_to_one_below_one_for_each_two_storeys_of_a_block() {
     for dungeon in DUNGEONS.iter() {
         let plane = dungeon.plane();
-        let wanted: usize = dungeon.block_storeys.iter().map(|count| count - 1).sum();
-        assert_eq!(dungeon.stairs.len(), wanted, "a flight for each two storeys one over the other");
+        let flighted = (0..dungeon.squares.len()).filter(|&block| !spaced(dungeon, block));
+        let wanted: usize = flighted.map(|block| dungeon.block_storeys[block] - 1).sum();
+        assert_eq!(dungeon.stairs.len(), wanted, "a flight for each two storeys one over the other but in a space");
         for (number, stair) in dungeon.stairs.iter().enumerate() {
             let own = Cell::Stair(u16::try_from(number).unwrap());
             let line = [stair.top].into_iter().chain(stair.cells).chain([stair.bottom]).collect::<Vec<_>>();
@@ -97,7 +116,14 @@ fn doorways(dungeon: &Dungeon) -> std::collections::BTreeMap<(usize, usize), Vec
 #[test]
 fn blocks_next_in_the_chain_share_the_way_on_on_their_deepest_storey_and_others_side_by_side_one_time_in_two() {
     let (mut others, mut shared) = (0, 0);
-    for dungeon in DUNGEONS.iter() {
+    // A space stands between any two of the six styles' blocks that are not next in the chain, so the passages, which
+    // lay none, show the others.
+    let passages: Vec<Dungeon> = (0..600_u32)
+        .map(|seed| {
+            Dungeon::forge_storeys(seed.wrapping_mul(2_654_435_761), PASSAGE_STYLES[seed as usize % 2], BLOCKS, 1)
+        })
+        .collect();
+    for dungeon in DUNGEONS.iter().chain(&passages) {
         let found = doorways(dungeon);
         let squares = &dungeon.squares;
         for first in 0..squares.len() {
@@ -106,8 +132,17 @@ fn blocks_next_in_the_chain_share_the_way_on_on_their_deepest_storey_and_others_
                     squares[first].0.abs_diff(squares[second].0) + squares[first].1.abs_diff(squares[second].1);
                 let storeys = found.get(&(first, second));
                 let deepest = dungeon.block_storeys[first].min(dungeon.block_storeys[second]) - 1;
+                // A space opens at the top, but onto a Shaft's foot and out of a Descent's on the floor.
+                let space_door = |block: usize, out: bool| {
+                    let space = dungeon.spaces.iter().find(|space| space.block == block)?;
+                    let floor = (space.kind == SpaceKind::Descent && out) || (space.kind == SpaceKind::Shaft && !out);
+                    Some(if floor { dungeon.block_storeys[block] - 1 } else { 0 })
+                };
                 if second == first + 1 {
-                    assert_eq!(storeys, Some(&vec![deepest]), "the way on, one doorway on the deepest both hold");
+                    let want = space_door(second, false).or(space_door(first, true)).unwrap_or(deepest);
+                    assert_eq!(storeys, Some(&vec![want]), "the way on, one doorway on the deepest both hold");
+                } else if dungeon.spaces.iter().any(|space| (first..=second).contains(&space.block)) {
+                    assert!(storeys.is_none(), "a space opens onto the blocks before and after it alone, unskirted");
                 } else if beside == 1 {
                     others += 1;
                     if let Some(storeys) = storeys {
@@ -120,20 +155,23 @@ fn blocks_next_in_the_chain_share_the_way_on_on_their_deepest_storey_and_others_
             }
         }
     }
-    assert!(others > 200 && (0.4..0.6).contains(&share(shared, others)), "{shared} of {others}");
+    assert!(others > 100 && (0.4..0.6).contains(&share(shared, others)), "{shared} of {others}");
 }
 
 #[test]
 fn every_dead_end_holds_a_chest_a_vault_a_landmark_the_way_in_or_the_end_and_a_storey_has_one_at_most() {
     let (mut dead, mut rooms) = (0, 0);
     for dungeon in DUNGEONS.iter() {
-        rooms += dungeon.rooms.len();
-        for room in (0..dungeon.rooms.len()).filter(|&room| dungeon.dead_end(room)) {
+        // An alcove is its room's own, carved off it.
+        rooms += dungeon.rooms.len() - dungeon.alcoves.len();
+        for room in (0..dungeon.rooms.len()).filter(|&room| dungeon.dead_end(room) && !dungeon.alcoves.contains(&room))
+        {
             dead += 1;
             let holds = room == dungeon.way_in.room
                 || room == dungeon.end()
                 || dungeon.vaults.contains(&room)
                 || dungeon.chest_rooms.contains(&room)
+                || dungeon.in_space(room)
                 || dungeon.landmarks.iter().any(|placed| placed.room == room);
             assert!(holds, "{} is a dead end holding nothing", dungeon.rooms[room].name);
         }
@@ -208,30 +246,34 @@ fn loops_come_now_and_then_as_the_forge_joins_a_storey_and_often_in_a_warren() {
     }
     let average = share(found, COUNT);
     assert!((3.0..6.0).contains(&average) && most < 40, "{average} loops a dungeon on average, at most {most}");
-    assert!(
-        (0.1..0.25).contains(&share(
-            warrens,
-            DUNGEONS.iter().map(|dungeon| dungeon.block_storeys.iter().sum::<usize>()).sum()
-        )),
-        "{warrens} warrens"
-    );
+    assert!((0.1..0.25).contains(&share(warrens, DUNGEONS.iter().map(laid_storeys).sum())), "{warrens} warrens");
     assert!((6.0..11.0).contains(&share(warren_loops, warrens)), "{warren_loops} loops in {warrens} warrens");
+}
+
+/// The block storeys a dungeon lays rooms on: every block's but a space's.
+fn laid_storeys(dungeon: &Dungeon) -> usize {
+    (0..dungeon.squares.len()).filter(|&block| !spaced(dungeon, block)).map(|block| dungeon.block_storeys[block]).sum()
 }
 
 #[test]
 fn now_and_then_a_block_storey_is_one_great_room_and_one_under_a_storey_rises_into_a_gallery_where_it_fits() {
     let (mut great, mut storeys, mut under, mut galleries) = (0, 0, 0, 0);
     for dungeon in DUNGEONS.iter() {
-        storeys += dungeon.block_storeys.iter().sum::<usize>();
+        storeys += laid_storeys(dungeon);
         let greats: Vec<usize> = (0..dungeon.rooms.len())
-            .filter(|&room| dungeon.rooms[room].width.min(dungeon.rooms[room].depth) >= 9)
+            .filter(|&room| dungeon.rooms[room].width.min(dungeon.rooms[room].depth) >= 9 && !dungeon.in_space(room))
             .collect();
         great += greats.len();
         if greats.iter().any(|&room| dungeon.rooms[room].storey > 0) {
             under += 1;
         }
         let plane = dungeon.plane();
-        let voids: Vec<usize> = (0..dungeon.cells.len()).filter(|&cell| dungeon.cells[cell] == Cell::Void).collect();
+        let in_space = |cell: usize| {
+            let square = square_of(dungeon, cell);
+            dungeon.spaces.iter().any(|space| dungeon.squares[space.block] == square)
+        };
+        let voids: Vec<usize> =
+            (0..dungeon.cells.len()).filter(|&cell| dungeon.cells[cell] == Cell::Void && !in_space(cell)).collect();
         if voids.is_empty() {
             assert!(dungeon.balustrades.is_empty());
             continue;
@@ -255,8 +297,9 @@ fn now_and_then_a_block_storey_is_one_great_room_and_one_under_a_storey_rises_in
         let floors: Vec<f64> = voids.iter().map(|&cell| storey_floor(dungeon.storey_of(cell))).collect();
         assert!(dungeon.balustrades.iter().all(|rail| floors.contains(&rail[4]) && rail[5] == rail[4] + BALUSTRADE_M));
     }
-    assert!((0.03..0.07).contains(&share(great, storeys)), "{great} great rooms in {storeys} block storeys");
-    assert!((0.4..0.75).contains(&share(galleries, under)), "{galleries} galleries of {under}");
+    assert!((0.02..0.04).contains(&share(great, storeys)), "{great} great rooms in {storeys} block storeys");
+    // Beside a space a block goes as deep as it, its flights rock on every storey, so fewer great rooms rise.
+    assert!((0.15..0.4).contains(&share(galleries, under)), "{galleries} galleries of {under}");
 }
 
 #[test]
@@ -266,6 +309,7 @@ fn a_vault_stands_off_the_main_way_one_in_a_short_dungeon_two_in_a_long_one_on_i
         let on_way = |room: usize| dungeon.rooms[room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
         let off: Vec<usize> = (0..dungeon.rooms.len())
             .filter(|&room| room != dungeon.way_in.room && room != dungeon.end() && !on_way(room))
+            .filter(|&room| !dungeon.set_apart(room) && !dungeon.alcoves.contains(&room))
             .collect();
         assert_eq!(dungeon.vaults.len(), want.min(off.len()));
         let deepest = off.iter().map(|&room| dungeon.rooms[room].storey).max();

@@ -25,6 +25,7 @@ fn section() -> Section {
         ring: vec![[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0], [-50.0, 50.0]],
         spawns: vec![[0.0, 0.0], [30.0, -40.0]],
         falls_kill: false,
+        fall_zones: Vec::new(),
     }
 }
 

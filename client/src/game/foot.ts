@@ -148,6 +148,12 @@ export class Foot {
   /** A find opened while E is held, and the island landed on, whose nodes an act works. */
   readonly hold = footHold(() => ({ fight: this.fight, body: this.context.walker.player.body }));
   private isle: IsleShown | null = null;
+  /** The room's tick a Chasm's platform is drawn at this frame: between the ticks the player's last input was stepped
+   *  between, as far as the frame has come from its body before to its body now, so a rider is drawn on it. */
+  get platformTick(): number {
+    const [before, tick] = this.fight.platformTicks;
+    return before + (tick - before) * this.context.walker.player.blend;
+  }
   /** Everyone's horse standing or galloping, the player's own ridden by E (`footHorses.ts`). */
   private readonly horses = new FootHorses();
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */
@@ -278,6 +284,11 @@ export class Foot {
   /** Whether the player has fallen and waits to respawn. */
   get fallen(): boolean {
     return this.standing.kind === 'dead' || this.fight.own?.action.kind === 'dead';
+  }
+
+  /** Shakes the player's view at least this hard (0 to 1), as the ground does under something come down near them. */
+  tremor(trauma: number): void {
+    this.feel.tremor(trauma);
   }
 
   /** Does what E does where the player stands, if anything is within reach: at a node, begins its act. */

@@ -18,6 +18,7 @@ fn square() -> Section {
         ring: vec![[0.0, 0.0], [100.0, 0.0], [100.0, 100.0], [0.0, 100.0]],
         spawns: vec![[50.0, 50.0]],
         falls_kill: false,
+        fall_zones: Vec::new(),
     }
 }
 
@@ -220,6 +221,19 @@ fn away_from_a_social_space_a_fall_does_no_harm() {
     let section = square();
     assert!(!section.falls_kill);
     assert_eq!(Standing::Inside.tick(&section, falling(40.0), 87.0), Standing::Inside);
+}
+
+#[test]
+fn over_a_fall_zone_a_fall_of_six_metres_kills_and_beside_it_does_no_harm() {
+    // A dungeon's great space: a zone over the middle of the square, edges included.
+    let section = Section { fall_zones: vec![[40.0, 40.0, 60.0, 60.0]], ..square() };
+    assert!(
+        section.falls_kill_at(40.0, 60.0) && !section.falls_kill_at(39.9, 50.0) && social().falls_kill_at(0.0, 0.0)
+    );
+    assert_eq!(Standing::Inside.tick(&section, falling(5.9), 87.0), Standing::Inside);
+    assert_eq!(Standing::Inside.tick(&section, falling(6.0), 87.0), FELL);
+    let beside = Place { x: 30.0, ..falling(40.0) };
+    assert_eq!(Standing::Inside.tick(&section, beside, 87.0), Standing::Inside);
 }
 
 #[test]

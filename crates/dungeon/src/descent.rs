@@ -4,6 +4,7 @@
 
 use crate::block::{BLOCK_CELLS, OPENING_FIRST, OPENING_LAST, Opening, opening_cell};
 use crate::lane::Lane;
+use crate::spaces::{SpaceKind, SpacePlan, space_plan};
 use crate::styles::Style;
 use crate::{FLIGHT_CELLS, SIDES, Side};
 
@@ -108,6 +109,10 @@ pub(crate) struct StoreyPlan {
     pub gallery: Option<Gallery>,
     /// Whether the storey is a warren, a maze round a few chambers.
     pub maze: bool,
+    /// Whether its great room is a seal's arena (`arenas.rs`).
+    pub arena: bool,
+    /// The hand-built chamber its great room is, if it is one (`chamber.rs`).
+    pub chamber: Option<crate::ChamberKind>,
 }
 
 /// A block's plan: a plan for each of its storeys, and its flights.
@@ -139,13 +144,16 @@ fn side_between(before: (usize, usize), after: (usize, usize)) -> Option<Side> {
 }
 
 /// The doorways blocks side by side share, each block's own as an opening on a storey: a block and the next in the
-/// chain one on the deepest storey both hold, its cell drawn on the edge's lane, the way on; any two others side by
-/// side one time in two, on a storey both hold, unless the way is `linear`.
+/// chain one on the deepest storey both hold, its cell drawn on the edge's lane, the way on, but a space's on the
+/// storeys its kind opens it on; any two others side by side one time in two, on a storey both hold, unless the way is
+/// `linear`, either is a space, which opens onto its chain alone, or a space lies between them on the chain, which no
+/// way goes round.
 pub(crate) fn doorways(
     seed: u32,
     squares: &[(usize, usize)],
     storeys: &[usize],
     linear: bool,
+    spaces: &[SpacePlan],
 ) -> Vec<Vec<Vec<Opening>>> {
     let mut openings: Vec<Vec<Vec<Opening>>> = storeys.iter().map(|&count| vec![Vec::new(); count]).collect();
     let mut join = |first: usize, second: usize, side: Side, cell: usize, storey: usize| {
@@ -154,8 +162,12 @@ pub(crate) fn doorways(
     };
     for after in 1..squares.len() {
         let Some(side) = side_between(squares[after - 1], squares[after]) else { continue };
-        let cell = Lane::named(&format!("edge:{seed}:{after}")).int(OPENING_FIRST, OPENING_LAST);
-        join(after - 1, after, side, cell, storeys[after - 1].min(storeys[after]) - 1);
+        let (first, last) = chasm_half(squares, spaces, after).unwrap_or((OPENING_FIRST, OPENING_LAST));
+        let cell = Lane::named(&format!("edge:{seed}:{after}")).int(first, last);
+        let spaced = spaces.iter().find_map(|space| {
+            (space.block == after).then_some(space.entry).or((space.block + 1 == after).then_some(space.exit))
+        });
+        join(after - 1, after, side, cell, spaced.unwrap_or(storeys[after - 1].min(storeys[after]) - 1));
     }
     let mut lane = Lane::named(&format!("doorways:{seed}"));
     for first in (0..squares.len()).filter(|_| !linear) {
@@ -163,11 +175,34 @@ pub(crate) fn doorways(
             let Some(side) = side_between(squares[first], squares[second]) else { continue };
             if lane.chance(OTHER_DOORWAY_SHARE) {
                 let cell = lane.int(OPENING_FIRST, OPENING_LAST);
-                join(first, second, side, cell, lane.below(storeys[first].min(storeys[second])));
+                let storey = lane.below(storeys[first].min(storeys[second]));
+                if !spaces.iter().any(|space| (first..=second).contains(&space.block)) {
+                    join(first, second, side, cell, storey);
+                }
             }
         }
     }
     openings
+}
+
+/// The cells along its edge a Chasm's or a Crossing's doorway is drawn among, where its two doorways open on walls that
+/// meet at a corner: the half of its wall away from that corner, so its way across runs long; None for any other.
+fn chasm_half(squares: &[(usize, usize)], spaces: &[SpacePlan], after: usize) -> Option<(usize, usize)> {
+    let space = spaces.iter().find(|space| {
+        matches!(space.kind, SpaceKind::Chasm | SpaceKind::Crossing) && (after - 1..=after).contains(&space.block)
+    })?;
+    let (here, other) = if space.block == after { (after - 1, after + 1) } else { (after, after - 2) };
+    let side = side_between(squares[space.block], *squares.get(here)?)?;
+    let other = side_between(squares[space.block], *squares.get(other)?)?;
+    if other == side.opposite() {
+        return None;
+    }
+    let corner_high = match side {
+        Side::North | Side::South => other == Side::East,
+        Side::East | Side::West => other == Side::South,
+    };
+    let middle = (OPENING_FIRST + OPENING_LAST) / 2;
+    Some(if corner_high { (OPENING_FIRST, middle) } else { (middle + 1, OPENING_LAST) })
 }
 
 /// Whether the cells inside the rim that are not `closed` join every one of `ends`, none of them closed.
@@ -201,7 +236,7 @@ fn open_round(ends: &[At], closed: &[At]) -> Option<usize> {
 
 /// Whether the ways round a storey's ends are room enough for its rooms: at least half the cells inside the rim that
 /// are not `closed`, so two flights' landings walled in together are never a pocket no room reaches.
-fn roomy(ends: &[At], closed: &[At]) -> bool {
+pub(crate) fn roomy(ends: &[At], closed: &[At]) -> bool {
     let open = (1..BLOCK_CELLS - 1)
         .flat_map(|y| (1..BLOCK_CELLS - 1).map(move |x| (x, y)))
         .filter(|cell| !closed.contains(cell))
@@ -280,7 +315,7 @@ impl BlockPlan {
     }
 
     /// The cells a storey's ways must reach: the cell inside each of its openings, and its landings.
-    fn ends(&self, storey: usize) -> Vec<At> {
+    pub(crate) fn ends(&self, storey: usize) -> Vec<At> {
         let plan = &self.storeys[storey];
         let inner =
             plan.openings.iter().filter_map(|opening| along(opening_cell(*opening), opening.side.opposite(), 1));
@@ -345,7 +380,14 @@ impl BlockPlan {
 
     /// The first spot for a great room on a storey, from a drawn spot round the rest, clear of its taken cells, and
     /// where `under_free` of the landings on the storey over it.
-    fn great_spot(&self, storey: usize, width: usize, depth: usize, order: usize, under_free: bool) -> Option<Great> {
+    pub(crate) fn great_spot(
+        &self,
+        storey: usize,
+        width: usize,
+        depth: usize,
+        order: usize,
+        under_free: bool,
+    ) -> Option<Great> {
         let plan = &self.storeys[storey];
         let over: &[At] = match storey.checked_sub(1) {
             Some(over) if under_free => &self.storeys[over].landings,
@@ -366,7 +408,11 @@ impl BlockPlan {
     /// of the room's sides one after another round it, drawn, a cell wide, and open air over the rest; the rock round
     /// the open air on the sides with no gallery is kept, so no room or way opens onto it. None where it does not fit.
     pub(crate) fn plan_gallery(&mut self, storey: usize, lane: &mut Lane) -> bool {
-        let Some(great) = self.storeys.get(storey).and_then(|plan| plan.great) else { return false };
+        let Some(great) =
+            self.storeys.get(storey).filter(|plan| !plan.arena && plan.chamber.is_none()).and_then(|plan| plan.great)
+        else {
+            return false;
+        };
         let Some(over) = storey.checked_sub(1) else { return false };
         let above = &self.storeys[over];
         // Never into a storey that is a great room itself or keeps a gallery already: two galleries may rise.
@@ -403,25 +449,35 @@ impl BlockPlan {
     }
 }
 
-/// Every block's plan: its storeys' doorways (`linear` as `doorways` takes it), its flights and its great rooms; and,
-/// where a great room stands under another storey, the first of them that fits rising into a gallery.
+/// Every block's plan: its storeys' doorways (`linear` and `spaces` as `doorways` takes them), its flights and its
+/// great rooms, a space's its doorways alone; then `arenas` seals' arenas (`arenas.rs`), and its hand-built chamber
+/// where it lays one (`chamber.rs`); and, where a great room that is no arena nor chamber stands under another storey,
+/// the first of them that fits rising into a gallery.
 pub(crate) fn plan_blocks(
     seed: u32,
     squares: &[(usize, usize)],
     storeys: &[usize],
     styles: &[Style],
-    linear: bool,
+    (linear, spaces): (bool, &[SpacePlan]),
+    (arenas, chamber): (usize, bool),
 ) -> Vec<BlockPlan> {
-    let mut plans: Vec<BlockPlan> = doorways(seed, squares, storeys, linear)
+    let mut plans: Vec<BlockPlan> = doorways(seed, squares, storeys, linear, spaces)
         .into_iter()
         .enumerate()
         .map(|(number, openings)| {
+            if spaces.iter().any(|space| space.block == number) {
+                return space_plan(openings);
+            }
             let mut plan = BlockPlan::planned(seed, number, openings);
             plan.plan_great(seed, number, &styles[number]);
             plan.plan_warrens(seed, number, &styles[number], number + 1 == squares.len());
             plan
         })
         .collect();
+    crate::arenas::plan_arenas(&mut plans, seed, arenas, spaces);
+    if chamber {
+        crate::chamber::plan_chamber(&mut plans, seed, styles, spaces);
+    }
     let lower = |plan: &BlockPlan| plan.storeys.iter().skip(1).any(|storey| storey.great.is_some());
     let mut lane = Lane::named(&format!("gallery:{seed}"));
     let most = if styles.first().is_some_and(deep) { GALLERIES_MOST } else { 1 };

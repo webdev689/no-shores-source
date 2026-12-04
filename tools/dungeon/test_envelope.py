@@ -5,12 +5,16 @@
 
 Under -I unittest cannot import a file by its path, and discovery would import the kit, which needs Blender.
 """
+import importlib.util
 import json
 import math
 import os
+import shutil
 import struct
 import sys
+import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -499,6 +503,134 @@ class Catalog(unittest.TestCase):
         self.assertTrue(all(name.startswith('passage.') for name in names))
         self.assertTrue(all(catalog.piece_of(name) is None and catalog.landmark(name) is None for name in names))
         self.assertIn(catalog.PASSAGE_PICTURES, catalog.STYLES)
+
+
+def as_packed(faces):
+    """A shape's triangles as a pack holds a piece made of it: Blender's winding, its y mirrored, so each turns."""
+    return [tuple(reversed(corners)) for corners in triangles(faces)]
+
+
+class CC0Envelopes(unittest.TestCase):
+    CONTRACT = {'size': [1.0, 2.0, 1.0], 'budget': 12, 'parts': ['stone']}
+    STONE = catalog.PARTS.index('stone')
+
+    def found(self, faces, parts=None, contract=None):
+        packed = as_packed(faces)
+        return envelope.cc0_problems('cc0.test', contract or self.CONTRACT, packed, parts or [self.STONE] * len(packed))
+
+    def test_a_piece_within_its_size_seated_and_wound_outward_passes(self):
+        self.assertEqual(self.found(shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9)), [])
+
+    def test_a_piece_past_its_size_or_filling_no_side_of_it_is_refused(self):
+        self.assertIn('not within its size', self.found(shapes.box(-0.52, -0.4, 0, 0.52, 0.4, 0.9))[0])
+        self.assertIn('not within its size', self.found(shapes.box(-0.4, -0.4, 0, 0.4, 0.4, 0.9))[0])
+        self.assertEqual(self.found(shapes.box(-0.505, -0.4, 0, 0.505, 0.4, 0.9)), [], 'within 2%')
+
+    def test_a_piece_off_its_foot_or_its_middle_is_refused(self):
+        self.assertIn('not at 0, 0, 0', self.found(shapes.box(-0.5, -0.4, 0.1, 0.5, 0.4, 1.0))[0])
+        self.assertIn('not at 0, 0, 0', self.found(shapes.box(-0.4, -0.4, 0, 0.6, 0.4, 0.9))[0])
+
+    def test_a_piece_over_its_budget_is_refused(self):
+        contract = dict(self.CONTRACT, budget=11)
+        self.assertIn('over its budget of 11', self.found(shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9), None, contract)[0])
+
+    def test_every_part_a_piece_names_is_worn_and_none_other(self):
+        box = shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9)
+        contract = dict(self.CONTRACT, parts=['stone', 'iron'])
+        self.assertEqual(self.found(box, None, contract), ['cc0.test: no face in iron, a part it names'])
+        wood = [self.STONE] * 11 + [catalog.PARTS.index('wood')]
+        self.assertEqual(self.found(box, wood), ['cc0.test: a face in wood, a part it does not name'])
+
+    def test_a_piece_wound_inward_is_refused(self):
+        inward = [tuple(reversed(corners)) for corners in as_packed(shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.9))]
+        found = envelope.cc0_problems('cc0.test', self.CONTRACT, inward, [self.STONE] * len(inward))
+        self.assertEqual(len(found), 1)
+        self.assertIn('wind inward', found[0])
+
+    def test_each_loose_piece_winds_about_its_own_middle_so_an_open_one_far_below_another_passes(self):
+        # A lidless bin on the floor and a block hung high above: about the whole's middle the bin's faces hold less
+        # than nothing, about its own they hold the bin.
+        bin_, block = shapes.box(-0.5, -0.4, 0, 0.5, 0.4, 0.2)[1:], shapes.box(-0.1, -0.1, 2.0, 0.1, 0.1, 2.1)
+        contract = dict(self.CONTRACT, size=[1.0, 2.0, 3.0], budget=40)
+        self.assertEqual(self.found(bin_ + block, None, contract), [])
+        turned = [tuple(reversed(corners)) for corners in as_packed(bin_)] + as_packed(block)
+        found = envelope.cc0_problems('cc0.test', contract, turned, [self.STONE] * len(turned))
+        self.assertEqual(found, ['cc0.test: 1 of its loose pieces wind inward (one a volume of -0.1333 m³ about its '
+                                 'middle)'])
+
+    @unittest.skipUnless(os.environ.get('DUNGEON_MODULES'), "set DUNGEON_MODULES to a build's --out folder")
+    def test_a_builds_cc0_pack_reads_whole_and_holds_every_module_in_order_within_its_envelope(self):
+        with open(os.path.join(os.environ['DUNGEON_MODULES'], 'cc0.modules'), 'rb') as file:
+            header, modules = read_pack(file.read())
+        self.assertEqual((header['style'], list(modules)), ('cc0', catalog.required('cc0')))
+        self.assertEqual(len(modules), len(catalog.CC0_MODULES))
+        for name, read in modules.items():
+            found = envelope.cc0_problems(name, catalog.CC0_MODULES[name],
+                                          [[vertex[0:3] for vertex in corners] for corners in read],
+                                          [corners[0][9] for corners in read])
+            self.assertEqual(found, [])
+
+
+def write_png(path, width, height, bright):
+    """A grey PNG, white where `bright(x, y)` holds, y counted up from its foot as Blender counts its rows."""
+    rows = b''.join(b'\0' + bytes(255 if bright(x, height - 1 - row) else 0 for x in range(width))
+                    for row in range(height))
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+    with open(path, 'wb') as file:
+        file.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+                   + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+
+
+@unittest.skipUnless(importlib.util.find_spec('bpy'), 'needs Blender (bpy), as the dungeon-modules build has')
+class CC0Shaping(unittest.TestCase):
+    ENTRY = {'part': 'stone'}
+
+    def setUp(self):
+        # Imported here, bpy first (it brings bmesh): without Blender this file's other tests still run.
+        self.bpy, self.bmesh, self.build = (importlib.import_module(name) for name in ('bpy', 'bmesh', 'cc0_build'))
+        self.folder = tempfile.mkdtemp(prefix='cc0-shaping-')
+        self.addCleanup(shutil.rmtree, self.folder)
+
+    def relief(self, width, height, bright):
+        """The relief a heightmap raises, a slab 0.1 thick risen 0.2 where the picture is white: its bmesh."""
+        path = os.path.join(self.folder, f'{width}x{height}.png')
+        write_png(path, width, height, bright)
+        made = self.bmesh.new()
+        self.addCleanup(made.free)
+        self.build._from_heightmap(made, path, {'heightmap': [0.1, 0.2]}, self.ENTRY)
+        return made
+
+    def test_a_relief_reads_its_whole_heightmap_each_way(self):
+        # 400 is no multiple of the grid's 160 cells: the picture's far side and top must still be read, and its rows
+        # by its height's step, not its width's.
+        right = [vertex.co for vertex in self.relief(400, 400, lambda x, y: x >= 350).verts if vertex.co.y > 0.15]
+        self.assertTrue(right, 'the right side of the picture raised nothing')
+        self.assertGreater(min(co.x for co in right), 0.8)
+        top = [vertex.co for vertex in self.relief(400, 200, lambda x, y: y >= 150).verts if vertex.co.y > 0.15]
+        self.assertTrue(top, 'the top of the picture raised nothing')
+        self.assertGreater(min(co.z for co in top), 0.7)
+
+    def test_a_relief_is_one_closed_slab(self):
+        made = self.relief(320, 320, lambda x, y: (x - 160) ** 2 + (y - 160) ** 2 < 80 ** 2)
+        self.assertEqual(len(self.build._islands(made)), 1)
+        self.assertEqual(self.build._open(made), [])
+
+    def test_a_contract_that_cuts_its_pick_to_nothing_is_refused_by_name(self):
+        path = os.path.join(self.folder, 'cube.obj')
+        with open(path, 'w') as file:
+            file.write(''.join(f'v {x} {y} {z}\n' for x in (0, 1) for y in (0, 1) for z in (0, 1))
+                       + 'f 1 3 4 2\nf 5 6 8 7\nf 1 2 6 5\nf 3 7 8 4\nf 1 5 7 3\nf 2 4 8 6\n')
+        # A corner's sliver of the box keeps no face's middle.
+        contract = {'parts': ['stone'], 'budget': 12, 'size': [1.0, 1.0, 1.0],
+                    'keep': [[0, 0, 0.999], [0.001, 0.001, 1]]}
+        collection = self.bpy.data.collections.new('cc0-shaping')
+        self.addCleanup(self.bpy.data.collections.remove, collection)
+        with self.assertRaises(ValueError) as refused:
+            self.build.make('cc0.test', contract, self.ENTRY, path, collection)
+        self.assertIn('cc0.test: its keep, cut, largest or breach leaves no face', str(refused.exception))
 
 
 if __name__ == '__main__':

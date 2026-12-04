@@ -1,5 +1,5 @@
 // A storeyed dungeon cut into its storeys, each a one-storey dungeon of its own with z from its floor: its plane of
-// cells, and the torches, fixtures, glows, props, pillars, doorways, solids, landmarks and seals that stand on it. The
+// cells, and the torches, fixtures, glows, props, pillars, doorways, solids, landmarks, seals and ledges on it. The
 // mesh, the kits and the furnishing draw a storey as they draw a one-storey dungeon, into a mesh raised to its floor,
 // so nothing that lays a room needs to know of storeys. A one-storey dungeon is its own only storey, unchanged.
 import type { MeshBuilder } from '../models/model.ts';
@@ -55,10 +55,12 @@ function onStorey<T>(layout: DungeonLayout, list: readonly T[], storey: number, 
   return list.flatMap((each, index) => (storeyUnder(layout, height(each)) === storey ? [index] : []));
 }
 
-/** Each landmark's storey: its first solid's, the landmarks' solids ending the boxes in the landmarks' order. */
+/** Each landmark's storey: its first solid's, the landmarks' solids coming last among the boxes in the landmarks'
+ *  order but for a mission pit's after them. */
 export function landmarkStoreys(layout: DungeonLayout): number[] {
   const counts = placedLandmarks(layout).map((landmark) => landmark.solids.length);
-  let first = layout.boxes.length - counts.reduce((sum, count) => sum + count, 0);
+  const pit = layout.mission?.pit ? 1 : 0;
+  let first = layout.boxes.length - pit - counts.reduce((sum, count) => sum + count, 0);
   return counts.map((count) => {
     const solid = layout.boxes[first];
     first += count;
@@ -98,6 +100,12 @@ function planeOfStorey(layout: DungeonLayout, storey: number): StoreyPlane {
   });
   const exit = here(layout.wayIn.cell);
   const portal = storeyUnder(layout, (layout.portal.z ?? 0) + 0.01) === storey;
+  const spaces = layout.spaces?.map((space) => ({
+    ...space,
+    entry: here(space.entry) ? planeOf(layout, space.entry) : -1,
+    exit: here(space.exit) ? planeOf(layout, space.exit) : -1,
+    ledges: space.ledges.filter((ledge) => storeyUnder(layout, ledge[4] + 0.01) === storey).map(lowered),
+  }));
   const encounters = layout.encounters && {
     ...layout.encounters,
     seals: layout.encounters.seals.filter(sealHere).map(seal),
@@ -134,7 +142,10 @@ function planeOfStorey(layout: DungeonLayout, storey: number): StoreyPlane {
     }),
     boxes: [...jambs, ...solids],
     landmarks: layout.landmarks.filter((_landmark, index) => (landmarkAt[index] ?? 0) === storey),
+    // What comes down is drawn and lit from the whole dungeon's, numbered by its pillars, not a storey's.
+    collapses: [],
     ...(encounters ? { encounters } : {}),
+    ...(spaces ? { spaces } : {}),
   };
   return { storey, floor, layout: local, torches, pillars, props, exit, portal };
 }

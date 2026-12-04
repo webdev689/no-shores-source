@@ -28,8 +28,15 @@ export interface DigLook {
   readonly timber: Picture;
 }
 
-/** Lays one storey's dig into `mesh`, from that storey's floor (`plane.layout`). */
-export function layDig(mesh: MeshBuilder, plane: StoreyPlane, dig: DigStorey, look: DigLook, props: PropTable): void {
+/** Lays one storey's dig into `mesh`, from that storey's floor (`plane.layout`); nothing where it has none. */
+export function layDig(
+  mesh: MeshBuilder,
+  plane: StoreyPlane,
+  dig: DigStorey | undefined,
+  look: DigLook,
+  props: PropTable,
+) {
+  if (!dig) return;
   const { layout } = plane;
   const rock = (x: number, y: number): Picture => {
     const found = lookAt(layout, cellAt(layout, x, y));

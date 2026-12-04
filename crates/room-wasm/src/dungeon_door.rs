@@ -4,7 +4,7 @@
 //! at its spawn after all, when the server learns the player did not come out of that entrance's dungeon).
 
 use crate::{NodeFile, Opened, keep, with_open};
-use dungeon::{BLOCKS, Cell, Dungeon, ELITE_BLOCKS, Side};
+use dungeon::{BLOCKS, Building, Cell, Dungeon, PartKind, Side, Sights, Spectacle, Vista};
 use room::{NodeKind, PlayerId, Room};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -37,13 +37,13 @@ const fn side_number(side: Side) -> u8 {
     }
 }
 
-/// The seed and style of the dungeon an ask names and the blocks it is laid within, or None for an ask that does not
+/// The seed and style of the dungeon an ask names and whether it is an Elite Dungeon, or None for an ask that does not
 /// read, a number past the patrol's dungeons, a place that is no Elite Dungeon, or a seed without a style that is one.
-pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))> {
+pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, bool)> {
     let asked = serde_json::from_slice::<Asked>(text).ok()?;
     let (seed, style) = match (asked.patrol, asked.place, asked.seed, asked.style) {
         (_, Some(place), None, None) => {
-            return room::elite_laid(&place).map(|(seed, style)| (seed, style, ELITE_BLOCKS));
+            return room::elite_laid(&place).map(|(seed, style)| (seed, style, true));
         }
         (_, None, Some(seed), Some(key)) => (seed, dungeon::style_of(&key)?),
         (Some(patrol), None, None, None) => {
@@ -51,7 +51,12 @@ pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, (usize, usize))
         }
         _ => return None,
     };
-    Some((seed, style, BLOCKS))
+    Some((seed, style, false))
+}
+
+/// The dungeon a seed lays in a style, an Elite Dungeon's with its seals' arenas.
+fn forged(seed: u32, style: dungeon::Style, elite: bool) -> Dungeon {
+    if elite { Dungeon::forge_elite(seed, style) } else { Dungeon::forge_within(seed, style, BLOCKS) }
 }
 
 /// The dungeon an ask names, laid: a story mission's as its run lays it, any other as `asked` names it; none for
@@ -64,7 +69,7 @@ pub(crate) fn laid(text: &[u8]) -> Option<Dungeon> {
     if let Some(place) = found.as_ref().and_then(|asked| asked.throat.as_deref()) {
         return room::throat_laid(place);
     }
-    asked(text).map(|(seed, style, blocks)| Dungeon::forge_within(seed, style, blocks))
+    asked(text).map(|(seed, style, elite)| forged(seed, style, elite))
 }
 
 /// A story mission's run as JSON, under its own name (`layout_json`), with what the page hangs its dressing on
@@ -133,10 +138,11 @@ pub fn dungeon_json(text: &[u8]) -> String {
             return if found.name_only { json!({ "name": found.name }) } else { Value::Null }.to_string();
         };
         let mut layout = layout_json(&laid, &found.name);
+        layout["breakables"] = breakables_json(&laid, &[]);
         layout["throat"] = json!({ "place": place });
         return layout.to_string();
     }
-    let (Some(found), Some((seed, style, blocks))) = (found, asked(text)) else {
+    let (Some(found), Some((seed, style, elite))) = (found, asked(text)) else {
         return Value::Null.to_string();
     };
     // An Elite Dungeon has a name of its own; any other is named by its seed and style.
@@ -144,7 +150,7 @@ pub fn dungeon_json(text: &[u8]) -> String {
     if found.name_only {
         return json!({ "name": name }).to_string();
     }
-    let laid = Dungeon::forge_within(seed, style, blocks);
+    let laid = forged(seed, style, elite);
     let mut layout = layout_json(&laid, &name);
     layout["breakables"] = breakables_json(&laid, &unbroken_of(text, &laid));
     // An Elite Dungeon's encounters, laid by the room's own rules from the same dungeon.
@@ -154,13 +160,14 @@ pub fn dungeon_json(text: &[u8]) -> String {
     layout.to_string()
 }
 
-/// A laid dungeon as JSON, as the page's `DungeonLayout` reads it, under its name: what a page draws a dungeon or a
-/// passage zone under ground from. Points are x east, y south, z up from its north-west corner at its top storey's
-/// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
-/// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
-/// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box is (min x, min y, max x, max y,
-/// bottom, top): the jambs, the pillars, then the props', the fixtures', the landmarks' and a mission pit's solids; a
-/// balustrade, the rules' rail along a gallery's edge over the open air, is a box the same way.
+/// A laid dungeon as JSON, as the page's `DungeonLayout` reads it, under its name. Points are x east, y south, z up
+/// from its north-west corner at its top storey's floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a
+/// plane for each storey, storey by storey. A cell is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the
+/// storey under it, or its room's number; a side is 0 east, 1 south, 2 west, 3 north; a bearing is radians clockwise
+/// from north. A box (min x, min y, max x, max y, bottom, top) is a jamb's, pillar's, prop's, fixture's, sight's,
+/// dressing's, chamber's, landmark's or pit's solid, a balustrade or a ledge. A space is its kind (0 Chasm, 1 Descent,
+/// 2 Shaft, 3 Crossing), block, landings' cells, floor room, ledges, sights (`sights_json`), a Crossing's parts, a
+/// Chasm's platform and fall zones; glows (x, y, z, kind) are the landmarks', sights' and chamber's.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -218,7 +225,15 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         .iter()
         .map(|placed| json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]))
         .collect();
-    let glows: Vec<[f64; 4]> = laid.landmarks.iter().flat_map(|placed| placed.glows.iter().copied()).collect();
+    let sights_glows = laid.spaces.iter().flat_map(|space| space.sights.glows.iter().copied());
+    let chamber_glows = laid.chamber.iter().flat_map(|chamber| chamber.glows.iter().copied());
+    let glows: Vec<[f64; 4]> = laid
+        .landmarks
+        .iter()
+        .flat_map(|placed| placed.glows.iter().copied())
+        .chain(sights_glows)
+        .chain(chamber_glows)
+        .collect();
     let stairs: Vec<Value> = laid
         .stairs
         .iter()
@@ -228,6 +243,56 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let (way_in_floor, portal_floor) = (laid.floor_of(laid.way_in.cell), laid.floor_of(laid.portal.cell));
     let frames: Vec<[f64; 3]> =
         laid.frames.iter().map(|frame| [frame.cell as f64, f64::from(side_number(frame.side)), frame.height]).collect();
+    let spaces: Vec<Value> = laid
+        .spaces
+        .iter()
+        .map(|space| {
+            let kind = space.kind as u8;
+            let (block, entry, exit, floor) = (space.block, space.entry, space.exit, space.floor);
+            let (ledges, sights) = (&space.ledges, sights_json(&space.sights));
+            let crossing = space.crossing.as_ref().map(|crossing| {
+                let hinges: Vec<u8> = crossing.hinges.iter().map(|&side| side_number(side)).collect();
+                json!({ "kind": crossing.kind as u8, "opens": crossing.opens, "platforms": crossing.platforms,
+                    "hinges": hinges, "levers": crossing.levers, "low": crossing.low })
+            });
+            // A Chasm's platform, with the pace the page moves it at by the room's clock (`Platform::share_at`).
+            let platform = space.platform.map(|platform| {
+                json!({ "after": platform.after, "from": platform.from, "to": platform.to, "half": platform.half,
+                    "bottom": platform.bottom, "top": platform.top, "wait": dungeon::PLATFORM_WAIT_S,
+                    "speed": dungeon::PLATFORM_SPEED_M })
+            });
+            json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": ledges,
+                "sights": sights, "crossing": crossing, "platform": platform })
+        })
+        .collect();
+    let collapses: Vec<Value> = laid
+        .collapses
+        .iter()
+        .map(|collapse| {
+            let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
+            let fall = collapse.fall.map(side_number);
+            let (room, crushed, pillar) = (collapse.room, collapse.crushed, collapse.pillar);
+            json!({ "kind": kind, "room": room, "box": collapse.struck, "fall": fall, "crushed": crushed, "pillar": pillar })
+        })
+        .collect();
+    let murals: Vec<Value> = laid
+        .murals
+        .iter()
+        .map(|mural| {
+            let (room, cells, wall) = (mural.room, mural.cells, side_number(mural.wall));
+            json!({ "room": room, "cells": cells, "wall": wall, "solid": mural.solid })
+        })
+        .collect();
+    let statues: Vec<Value> = laid
+        .statues
+        .iter()
+        .map(|statue| json!({ "room": statue.room, "at": statue.at, "facing": statue.facing, "solid": statue.solid }))
+        .collect();
+    let relics: Vec<Value> = laid
+        .relics
+        .iter()
+        .map(|relic| json!({ "room": relic.room, "at": relic.at, "glow": relic.glow, "solid": relic.solid }))
+        .collect();
     json!({
         "name": name,
         "style": style.key,
@@ -271,10 +336,112 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "pillarHalf": dungeon::PILLAR_HALF_M,
         "boxes": laid.boxes(),
         "balustrades": laid.balustrades,
+        "spaces": spaces,
+        "fallZones": room::fall_zones(laid),
+        "collapses": collapses,
         "props": props,
         "landmarks": landmarks,
+        "chamber": laid.chamber.as_ref().map(chamber_json),
         "glows": glows,
+        "murals": murals,
+        "statues": statues,
+        "relics": relics,
     })
+}
+
+/// A hand-built chamber as JSON (crates/dungeon/src/chamber.rs): its kind's key, its room, the side its far end lies
+/// on, the water over its floor (m), and its pieces, each its kind, box, the side it faces and how it stands (0 a
+/// solid, also among the boxes; 1 a block a body climbs, among the climbed blocks; 2 drawn alone).
+fn chamber_json(chamber: &dungeon::Chamber) -> Value {
+    let pieces: Vec<Value> = chamber
+        .pieces
+        .iter()
+        .map(|piece| {
+            let stands = match piece.stands {
+                dungeon::ChamberStands::Solid => 0,
+                dungeon::ChamberStands::Climbed => 1,
+                dungeon::ChamberStands::Drawn => 2,
+            };
+            json!({ "kind": piece.kind, "box": piece.bounds, "facing": side_number(piece.facing), "stands": stands })
+        })
+        .collect();
+    json!({
+        "kind": chamber.kind.key(),
+        "room": chamber.room,
+        "far": side_number(chamber.far),
+        "water": chamber.water,
+        "pieces": pieces,
+    })
+}
+
+/// A great space's sights as JSON (crates/dungeon/src/sights.rs), all drawn by the page: its piers (shaft and foot
+/// boxes, and each arch stub's way x, y); its colossus or null (its figure's key, height, whether it stands, and each
+/// part's box, kind, share of the height from and to, the side its head points to or null standing, and the side its
+/// front faces); its great braziers' boxes; its spectacle or null (a beam's middle, radius, top and foot; a falls'
+/// wall's side, ends on the wall's face, top, foot and pool x, y, radius; or each cresset's fire x, y, z and wall's
+/// side); and its vista or null (a lake's level and its shore's width, or a city's buildings, each its kind, footprint
+/// and top).
+fn sights_json(sights: &Sights) -> Value {
+    let piers: Vec<Value> = sights
+        .piers
+        .iter()
+        .map(|pier| json!({ "shaft": pier.shaft, "foot": pier.foot, "arches": pier.arches }))
+        .collect();
+    let colossus = sights.colossus.as_ref().map(|colossus| {
+        let parts: Vec<Value> = colossus
+            .parts
+            .iter()
+            .map(|part| {
+                let kind = match part.kind {
+                    PartKind::Plinth => "plinth",
+                    PartKind::Legs => "legs",
+                    PartKind::Body => "body",
+                    PartKind::Head => "head",
+                };
+                let up = part.up.map(side_number);
+                json!({ "box": part.solid, "kind": kind, "from": part.from, "to": part.to, "up": up,
+                    "front": side_number(part.front) })
+            })
+            .collect();
+        json!({ "figure": colossus.figure.key(), "height": colossus.height, "standing": colossus.standing,
+            "parts": parts })
+    });
+    let spectacle = match &sights.spectacle {
+        Spectacle::None => Value::Null,
+        &Spectacle::Beam { at, radius, top, foot } => {
+            json!({ "kind": "beam", "at": at, "radius": radius, "top": top, "foot": foot })
+        }
+        &Spectacle::Falls { wall, from, to, top, foot, pool } => {
+            json!({ "kind": "falls", "wall": side_number(wall), "from": from, "to": to, "top": top, "foot": foot,
+                "pool": pool })
+        }
+        Spectacle::Fires { cressets } => {
+            let cressets: Vec<[f64; 4]> =
+                cressets.iter().map(|&([x, y, z], wall)| [x, y, z, f64::from(side_number(wall))]).collect();
+            json!({ "kind": "fires", "cressets": cressets })
+        }
+    };
+    let vista = match &sights.vista {
+        Vista::None => Value::Null,
+        Vista::Lake { level } => json!({ "kind": "lake", "level": level, "shore": dungeon::SHORE_M }),
+        Vista::City { buildings } => {
+            let buildings: Vec<Value> = buildings
+                .iter()
+                .map(|&(kind, plot, top)| {
+                    let kind = match kind {
+                        Building::House => "house",
+                        Building::Tower => "tower",
+                        Building::Dome => "dome",
+                        Building::Colonnade => "colonnade",
+                    };
+                    json!([kind, plot, top])
+                })
+                .collect();
+            json!({ "kind": "city", "buildings": buildings })
+        }
+    };
+    json!({ "piers": piers, "colossus": colossus, "braziers": sights.braziers, "spectacle": spectacle,
+        "vista": vista })
 }
 
 /// An Elite Dungeon's encounters as JSON: each seal's kind (1 the Litany, 2 the Weighing, 3 the Ascent, 4 the
@@ -313,18 +480,19 @@ fn encounters_json(plan: &room::encounter_plan::EncounterPlan) -> Value {
     })
 }
 
-/// The blocks a body climbs in an ask's dungeon: an Elite Dungeon's Ascents' pads, and any gallery's balustrades.
+/// The blocks a body climbs in an ask's dungeon: an Elite Dungeon's Ascents' pads, any gallery's balustrades and any
+/// great space's ledges.
 pub(crate) fn pads_of(text: &[u8], laid: &Dungeon) -> Vec<movement::Block> {
     let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
     let mut pads = if placed { room::encounter_plan::plan_encounters(laid).pads() } else { Vec::new() };
-    pads.extend(room::balustrade_blocks(laid));
+    pads.extend(room::climbed_blocks(laid));
     pads
 }
 
-/// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
 /// What a hit breaks in `laid`, as its room stands it but in the rooms of `unbroken`: each its kind (0 a cracked wall,
-/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel), its box and a prop's number among the layout's, in the order the
-/// snapshot's bits name them.
+/// 1 a wooden prop, 2 a pot or an urn, 3 a barrel, 4 rubble, 5 to 8 a collapse's, 9 a drawbridge's lever, 10 a
+/// flood's wheel, 11 the flood risen), its box, and a prop's, a collapse's or a Crossing's space's number among the
+/// layout's, in the order the snapshot's bits name them.
 fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
     let ground = room::dungeon_ground::DungeonGround::of_room(laid, unbroken);
     let breakables = ground.iter().flat_map(|ground| ground.breakables());
@@ -333,6 +501,7 @@ fn breakables_json(laid: &Dungeon, unbroken: &[usize]) -> Value {
     Value::Array(laid_out.collect())
 }
 
+/// The rooms where nothing breaks in an ask's dungeon: an Elite Dungeon's seals' and its Court's.
 pub(crate) fn unbroken_of(text: &[u8], laid: &Dungeon) -> Vec<usize> {
     let placed = serde_json::from_slice::<Asked>(text).is_ok_and(|asked| asked.place.is_some());
     let plan = placed.then(|| room::encounter_plan::plan_encounters(laid));

@@ -5,6 +5,7 @@ import kits from '../../../content/dungeon/kits.json' with { type: 'json' };
 import { ceilingHeights, isCave } from './dungeonCeilings.ts';
 import { centreOf } from './dungeonCells.ts';
 import { planeKits } from './dungeonDressing.ts';
+import { joinedOn } from './dungeonJoins.ts';
 import { HEAD_M, kitHash, type KitPlacement, kitPlacements } from './dungeonKits.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import {
@@ -33,7 +34,12 @@ const PLANES = Array.from({ length: 40 }, (_unused, patrol) =>
   [0, 1, 2].map((number) => askDungeon(module, `patrol-${patrol}`, 'The Patrol', number)),
 )
   .flat()
-  .flatMap((layout) => planeKits(layout, FULL_PACKS, (plane) => propPlansOf(plane.layout)));
+  .flatMap((layout) =>
+    planeKits(layout, FULL_PACKS, (plane) => propPlansOf(plane.layout)).map((each) => ({
+      ...each,
+      opened: joinedOn(layout)(each.plane.storey).opened,
+    })),
+  );
 const LAYOUTS: readonly DungeonLayout[] = PLANES.map(({ plane }) => plane.layout);
 // Each storey's pieces by its plane as its kits read it, a flight's cells rock but across its landings.
 const PLACED = new Map(PLANES.map(({ read, placed }) => [read, placed] as const));
@@ -314,6 +320,20 @@ test('features: at most the style’s number a room, each on a quiet cell’s wa
     laid += features.length;
   });
   assert.ok(laid > 100);
+});
+
+test('no ceiling piece hangs under open air, where the ceiling is a great space’s or a gallery’s far over it', () => {
+  let opened = 0;
+  for (const { placed, opened: open } of PLANES) {
+    opened += open.size;
+    const hung = kind(placed, /^ceiling\./).filter((piece) => open.has(piece.cell));
+    assert.deepEqual(
+      hung.map((piece) => piece.module),
+      [],
+      'none in a cell opened to the storey over it',
+    );
+  }
+  assert.ok(opened > 100, `${opened} cells under open air`);
 });
 
 test('ceilings: a boss at each dome’s top and along a vault’s ridge, beams across the narrower way, stalactites only under rock', () => {

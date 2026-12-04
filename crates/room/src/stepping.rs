@@ -1,9 +1,9 @@
 //! Each tick's stepping of the players: their inputs taken in order, their asks, casts and blows, the dead lying
 //! still or standing again, and each judged against the section.
 
+use crate::dungeon_ground::platforms::platform_tick;
 use crate::{CATCH_UP, PlayerId, Room, Standing, allowed_arms, chain};
 use combat::arms::{Arms, BARE_HANDS, WeaponClass};
-use combat::player_tick;
 use movement::{Body, Mode};
 use reach::Place;
 use std::borrow::Cow;
@@ -73,7 +73,8 @@ impl Room {
                 let fighter = found.armed(held);
                 let asked = &mut input.intent.combat.attack;
                 *asked = asked.map(|asked| chain::stroke(found.chain, asked, &fighter, &view));
-                let (next, happening) = player_tick(id, &fighter, &input.intent, &view, &self.blocks, &self.floor);
+                let (course, ticks) = ((&self.blocks, &self.floor), found.riding.input());
+                let (next, happening) = platform_tick(id, &fighter, &input.intent, &view, course, ticks);
                 (found.fighter, found.chain) = (next, found.chain.after(&next));
                 found.casting.aimed = crate::Aimed::of(&input.intent.combat);
                 found.shown = input.shown;

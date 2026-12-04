@@ -53,6 +53,8 @@ fn solids(dungeon: &Dungeon) -> Vec<(usize, [f64; 5])> {
 fn taken(dungeon: &Dungeon) -> Vec<usize> {
     let mut cells: Vec<usize> = solids(dungeon).into_iter().map(|(cell, _)| cell).collect();
     cells.extend(dungeon.landmarks.iter().flat_map(|placed| placed.cells.iter().copied()));
+    cells.extend(dungeon.statues.iter().map(|statue| statue.cell).chain(dungeon.relics.iter().map(|relic| relic.cell)));
+    cells.extend(dungeon.chamber.iter().flat_map(|chamber| chamber.cells.iter().copied()));
     cells
 }
 
@@ -188,7 +190,9 @@ fn no_piece_stands_on_a_doorway_the_way_in_the_portal_the_reeves_post_or_a_torch
 fn a_furnished_rooms_free_cells_are_one_walk_joining_its_doorways_and_enough_for_its_foes() {
     for dungeon in every_dungeon(600) {
         let taken = taken(&dungeon);
-        for (number, room) in dungeon.rooms.iter().enumerate() {
+        // An alcove holds no foe: its pots are the room's (`room::dungeon_pots`).
+        let rooms = dungeon.rooms.iter().enumerate().filter(|(number, _)| !dungeon.alcoves.contains(number));
+        for (number, room) in rooms {
             let free: Vec<usize> = room.cells.iter().copied().filter(|cell| !taken.contains(cell)).collect();
             assert!(free.len() >= posts_for(room.cells.len()), "room {number}: {} free", free.len());
             let doorways = room.cells.iter().copied().filter(|cell| !room.quiet.contains(cell));
@@ -238,8 +242,11 @@ fn essentially_every_room_is_furnished_and_every_pattern_is_laid() {
                 scattered += 1;
             }
         }
-        rooms += dungeon.rooms.len();
-        furnished += holding.iter().filter(|&&holds| holds).count();
+        // A space's floor stands no props, where its ledges come down, nor an alcove, which holds pots, nor a chamber,
+        // which stands its own pieces.
+        let bare = |room: usize| dungeon.in_space(room) || dungeon.in_chamber(room) || dungeon.alcoves.contains(&room);
+        rooms += (0..dungeon.rooms.len()).filter(|&room| !bare(room)).count();
+        furnished += holding.iter().enumerate().filter(|&(room, &holds)| holds && !bare(room)).count();
     }
     let share = furnished as f64 / rooms as f64;
     assert!(share > 0.96, "{furnished} of {rooms} rooms furnished: {share}");

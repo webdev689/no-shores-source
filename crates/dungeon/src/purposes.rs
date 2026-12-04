@@ -131,7 +131,10 @@ impl Dungeon {
         for room in order {
             let (look, shape) = (self.rooms[room].look, self.rooms[room].shape);
             let bank = self.looks[look].purposes;
-            let purpose = if room == self.way_in.room {
+            let chamber = self.chamber.as_ref().filter(|chamber| chamber.room == room);
+            let purpose = if let Some(chamber) = chamber {
+                chamber.kind.purpose()
+            } else if room == self.way_in.room {
                 &self.looks[0].purposes.way_in
             } else if room == self.end {
                 &bank.end

@@ -79,6 +79,8 @@ type Site = {
   readonly packs: ReadonlyMap<StyleKey, ModulePack>;
   readonly props: readonly Rect[];
   readonly busy: ReadonlySet<number>;
+  /** The storey's own cells that hold no piece (`Ends.busy`), whose ceiling, if any, is far over them. */
+  readonly bare: ReadonlySet<number>;
   readonly covered: ReadonlySet<number>;
   readonly height: (cell: number) => (x: number, y: number) => number;
   readonly placed: KitPlacement[];
@@ -377,8 +379,8 @@ function stalactite(site: Site, cell: number): void {
   hang(site, cell, piece, [x, y, top], turns);
 }
 
-/** The ceiling pieces: a boss at each dome's top and every second cell of a vault's ridge; a beam across the
- *  narrower way of every flat cell; stalactites from one cave cell in six. */
+/** The ceiling pieces: a boss at each dome's top and every second cell of a vault's ridge, none under open air; a
+ *  beam across the narrower way of every flat cell; stalactites from one cave cell in six. */
 function ceilings(site: Site): void {
   const { layout } = site;
   const size = layout.cell;
@@ -388,7 +390,8 @@ function ceilings(site: Site): void {
     const [middleX, middleY] = [(room.x + room.width / 2) * size, (room.y + room.depth / 2) * size];
     const boss = (x: number, y: number, turns: Turns) => {
       const cell = cellAt(layout, x, y);
-      if (layout.cells[cell] !== number || site.covered.has(cell) || alcove(layout, cell)) return;
+      if (layout.cells[cell] !== number || site.bare.has(cell) || site.covered.has(cell) || alcove(layout, cell))
+        return;
       hang(site, cell, `ceiling.${variant(site, cell, 'boss', 3)}`, [x, y, site.height(cell)(x, y)], turns);
     };
     if (room.ceiling === 'dome') boss(middleX, middleY, 0);
@@ -487,6 +490,7 @@ function fittings(site: Site): void {
     put(site, cell, [[door, top > frame + EPS && frame > HEAD_M ? { ...place, fit } : place]]);
   }
   layout.pillars.forEach(([x, y], index) => {
+    if (site.ends.falling?.has(index)) return;
     const cell = cellAt(layout, x, y);
     const [base, cap] = [pieceOf(site, cell, 'pillar.base'), pieceOf(site, cell, 'pillar.capital')];
     if (!base || !cap) return;
@@ -519,8 +523,14 @@ function fittings(site: Site): void {
 }
 
 /** Whether a storey holds the portal and the exit door, and its cells that hold no piece: a flight's, open air's and
- *  a hall's under open air, whose ceiling is far over it. */
-type Ends = { readonly exit?: boolean; readonly portal?: boolean; readonly busy?: Iterable<number> };
+ *  a hall's under open air, whose ceiling is far over it; and its pillars that come down when struck, by their number
+ *  among its own, which no kit piece stands for (`dungeonCollapses.ts` draws them). */
+type Ends = {
+  readonly exit?: boolean;
+  readonly portal?: boolean;
+  readonly busy?: Iterable<number>;
+  readonly falling?: ReadonlySet<number>;
+};
 
 /** Every kit piece of a dungeon, each from the pack of the style its cell wears (a style with no pack lays none),
  *  clear of its props' plans (`propPlans`), and the mesh's own pieces they stand in place of. */
@@ -530,7 +540,8 @@ export function kitsOf(
   props: readonly Rect[],
   ends: Ends = {},
 ): { readonly placed: readonly KitPlacement[]; readonly fitted: Fitted } {
-  const busy = new Set<number>([layout.wayIn.cell, ...(ends.busy ?? [])]);
+  const bare = new Set(ends.busy ?? []);
+  const busy = new Set<number>([layout.wayIn.cell, ...bare]);
   for (const [cell, side] of layout.frames) {
     busy.add(cell);
     busy.add(besideCell(layout, cell, side) ?? cell);
@@ -543,10 +554,11 @@ export function kitsOf(
     packs,
     props,
     busy,
+    bare,
     covered: new Set(placedLandmarks(layout).flatMap((landmark) => landmark.cells)),
     height: ceilingHeights(layout),
     placed: [],
-    ends: { exit: ends.exit ?? true, portal: ends.portal ?? true },
+    ends: { exit: ends.exit ?? true, portal: ends.portal ?? true, falling: ends.falling ?? new Set() },
     walled: new Set(),
     fitted: { pillars: new Set(), torches: new Set(), portal: false, flats: new Map() },
   };

@@ -5,7 +5,8 @@ import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
 
 /** The room-wasm crate's dungeon door holds the same asks and hash (crates/room-wasm/src/dungeon_door.rs): four
- *  patrols' dungeons, the last of five blocks with its last a style deeper, then one laid by a seed and a style. */
+ *  patrols' dungeons, the first holding a great space, the last of five blocks with its last a style deeper, then one
+ *  laid by a seed and a style. */
 const AGREED_HASH = pinned('dungeon.agreed');
 const AGREED_ASKS: readonly (readonly [string, string, number])[] = [
   ['saltgrass-downs', 'The Saltgrass Downs', 0],
@@ -35,6 +36,9 @@ test('a dungeon laid through WebAssembly is the bytes the crate lays natively', 
     AGREED_ASKS.map(([patrol, name, number]) => door.dungeon(patrol, name, number)).join('') +
     door.layout(JSON.stringify({ seed: AGREED_SEEDED[0], style: AGREED_SEEDED[1], name: AGREED_SEEDED[2] }));
   assert.equal(fnv1a(new TextEncoder().encode(text)), AGREED_HASH);
+  const [patrol, name, number] = AGREED_ASKS[0] ?? ['', '', 0];
+  const first = JSON.parse(door.dungeon(patrol, name, number)) as { spaces: unknown[]; fallZones: unknown[] };
+  assert.ok(first.spaces.length > 0 && first.fallZones.length === first.spaces.length, 'a great space is agreed too');
 });
 
 test('a dungeon is named by its seed and style, as the rules name it, and an ask the door cannot read is null', () => {

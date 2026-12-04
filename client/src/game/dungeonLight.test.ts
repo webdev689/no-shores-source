@@ -17,6 +17,7 @@ import {
   CELL_ROCK,
   MOODS,
   shoulder,
+  SIGHT_GLOW_KINDS,
   LIGHT_WGSL,
 } from './dungeonLight.ts';
 import { type DungeonLayout, FIXTURE } from './dungeonLayout.ts';
@@ -88,7 +89,8 @@ test("a landmark's glows burn by their kind's number: the fixtures' kinds, then 
   landmarks.glowKinds.forEach((name, kind) =>
     assert.equal(GLOW_KINDS[kind], LIGHT_KINDS[name as keyof typeof LIGHT_KINDS], name),
   );
-  FIXTURE_KINDS.forEach((burning, kind) => assert.equal(GLOW_KINDS[kind], burning));
+  // The great brazier, an arena's alone, is no landmark's.
+  FIXTURE_KINDS.slice(0, -1).forEach((burning, kind) => assert.equal(GLOW_KINDS[kind], burning));
   for (const landmark of landmarks.landmarks)
     for (const [, , , kind] of landmark.glows) assert.ok(GLOW_KINDS[kind], `${landmark.module} glows as kind ${kind}`);
 });
@@ -100,7 +102,9 @@ test('a spirit glows pale green, daylight cool and far and steady, water a faint
   assert.ok(Math.min(...spirit.colour) > spirit.colour[1] / 2, 'and pale');
   assert.ok(daylight.colour[2] >= daylight.colour[1] && daylight.colour[1] >= daylight.colour[0], 'daylight cool');
   for (const burning of Object.values(LIGHT_KINDS) as Burning[]) {
-    if (burning !== daylight) assert.ok(daylight.reach > burning.reach, 'daylight reaches farthest');
+    // A great space's lights reach across its whole height, past any a room holds.
+    if (burning !== daylight && !SIGHT_GLOW_KINDS.includes(burning))
+      assert.ok(daylight.reach > burning.reach, 'daylight reaches farthest');
     if (burning !== water) assert.ok(sum(water) < sum(burning), 'water the faintest');
   }
   assert.equal(daylight.flicker, 0);

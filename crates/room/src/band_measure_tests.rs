@@ -191,7 +191,7 @@ fn measure_the_pace() {
     eprintln!("| Clear | Foes felled | Given up | Seconds | Seconds a foe |");
     for id in ["saltgrass-downs", "highwater-fells", "whitewind-tundra"] {
         let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-        let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+        let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
         let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, (id, Some((1, 1))));
         room.start_patrol(id, 0, &[]);
         row(&format!("Patrol garrison ({id})"), clear_all(&mut room, None));
@@ -215,7 +215,7 @@ fn measure_the_pace() {
         let Some(mut room) = Room::dungeon_run(&of, Difficulty::Normal, 29_919_420) else { continue };
         crate::encounters::encounters_tests::unseal(&mut room);
         let (seed, style) = crate::elite_laid(elite.id).expect("its dungeon");
-        let laid = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+        let laid = dungeon::Dungeon::forge_elite(seed, style);
         if laid.storeys > 1 {
             continue;
         }

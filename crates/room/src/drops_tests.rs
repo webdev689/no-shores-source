@@ -77,6 +77,7 @@ fn a_drop_stays_where_it_was_thrown_from_behind_a_thin_wall_off_a_drop_or_past_t
         ring: vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]],
         spawns: vec![],
         falls_kill: false,
+        fall_zones: Vec::new(),
     });
     assert_eq!(room.rest_at(from, north), from, "not past the section's ring");
 }
@@ -92,11 +93,12 @@ fn a_drop_thrown_onto_a_low_landmark_rests_within_its_players_reach() {
         let room = Room::dungeon(patrol, number, Some((10, 14))).expect("a patrol's dungeon");
         for placed in &dungeon.landmarks {
             for &[min_x, min_y, max_x, max_y, top] in &placed.solids {
-                if top > TUNING.step || max_x - min_x < 2.0 {
+                let floor = dungeon::storey_floor(dungeon.storey_under(top));
+                if top - floor > TUNING.step || max_x - min_x < 2.0 {
                     continue;
                 }
-                // Felled a half-width off its west edge, the drop thrown straight across it, east.
-                let from = [min_x - TUNING.radius - 0.01, (min_y + max_y) / 2.0, 0.0];
+                // Felled a half-width off its west edge on its floor, the drop thrown straight across it, east.
+                let from = [min_x - TUNING.radius - 0.01, (min_y + max_y) / 2.0, floor];
                 let at = room.rest_at(from, core::f64::consts::FRAC_PI_2);
                 let depth = room.floor.depth_in_solid(at[0], at[1], at[2]);
                 assert!(

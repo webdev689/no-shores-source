@@ -1,20 +1,25 @@
 // What joins a dungeon's storeys, as the mesh draws it: its flights (`dungeonFlights.ts`), and its open air, a hall
-// rising through the storey over it. Under open air the hall keeps its floor but no ceiling; its walls go on up to
-// the open air's ceiling where rock stands beside it on both storeys, up to the gallery's floor where a gallery
-// stands over the rock, and from the next room's ceiling up where a room stands beside it; a gallery's edge over the
-// open air is closed by its balustrade, waist high, unless a kit's balustrade stands there.
+// rising through the storeys over it, and a great space's ledges in it. Under open air the hall keeps its floor but no
+// ceiling; its walls go on up to the open air's ceiling where rock stands beside it, up to a gallery's floor where a
+// gallery stands over the rock, and from the next room's ceiling up where a room stands beside it; a gallery's edge
+// over the open air is closed by its balustrade, waist high, unless a kit's balustrade stands there or it is a great
+// space's landing, which has none. A ledge is dressed stone, as an Ascent's pads are (`encounterMesh.ts`).
 import type { MeshBuilder } from '../models/model.ts';
 import { closeEdge, ceilingHeights } from './dungeonCeilings.ts';
 import { flightsMesh } from './dungeonFlights.ts';
-import { type DungeonLayout, floorOf, ROCK, SIDE_STEPS, STAIR, storeysOf, VOID } from './dungeonLayout.ts';
-import { box, face, type Kitted, lookAt, ROLE, wall } from './dungeonMesh.ts';
+import { type Box, type DungeonLayout, floorOf, ROCK, SIDE_STEPS, STAIR, storeysOf, VOID } from './dungeonLayout.ts';
+import { platformAt } from './dungeonPlatforms.ts';
+import { box, face, type Kitted, lookAt, lookOf, ROLE, wall } from './dungeonMesh.ts';
 
 type Point = readonly [number, number, number];
+type Height = (x: number, y: number) => number;
 
 /** A gallery's balustrade, metres: its height (a body's waist, which a body climbs) and how deep it stands on the
  *  gallery's floor from the edge; its plinth's and its rail's height, and its balusters, how many to a cell and how
  *  wide. The rules stand a solid of its height and depth along the edge. */
 export const BALUSTRADE = { height: 1, depth: 0.25, plinth: 0.15, rail: 0.12, balusters: 7, baluster: 0.12 } as const;
+/** A ledge's trim band under its top (m), as an Ascent's pad's. */
+const LEDGE_TRIM_M = 0.08;
 
 /** What a storey's own drawing leaves to the joins, by its plane's cells: the cells under open air, which keep only
  *  their floor, and the landings' sides that open onto a flight, `cell * 4 + side`; every other side meeting a
@@ -43,24 +48,30 @@ export function joinedOn(layout: DungeonLayout): (storey: number) => Joined {
   };
 }
 
-/** The flights and the open air of a layout, drawn into `mesh` at their own heights. */
+/** The flights and the open air of a layout, drawn into `mesh` at their own heights: a hall's open air up through
+ *  every storey of open air stacked over it, as a great space's, with its one ceiling at the top. */
 export function joinsMesh(mesh: MeshBuilder, layout: DungeonLayout, kitted: Kitted): void {
   flightsMesh(mesh, layout, kitted.arches, kitted.courses);
   const plane = layout.columns * layout.rows;
   const heightOf = ceilingHeights(layout);
   const joined = joinedOn(layout);
+  const landed = spaceLandings(layout);
   const { columns, rows, cell } = layout;
+  const kindAt = (storey: number, index: number) => layout.cells[storey * plane + index] ?? ROCK;
   for (let storey = 1; storey < storeysOf(layout); storey++) {
-    const [base, up] = [floorOf(layout, storey), floorOf(layout, storey - 1)];
+    const base = floorOf(layout, storey);
     const { landings } = joined(storey);
     for (let row = 0; row < rows; row++)
       for (let column = 0; column < columns; column++) {
         const index = row * columns + column;
-        const [air, hall] = [(storey - 1) * plane + index, storey * plane + index];
-        const hallKind = layout.cells[hall] ?? ROCK;
-        if (layout.cells[air] !== VOID || hallKind === ROCK || hallKind === STAIR || hallKind === VOID) continue;
-        const top = up + (layout.ceilings[air] ?? 0);
-        const [airLook, hallLook] = [lookAt(layout, air), lookAt(layout, hall)];
+        const hallKind = kindAt(storey, index);
+        if (kindAt(storey - 1, index) !== VOID || hallKind === ROCK || hallKind === STAIR || hallKind === VOID)
+          continue;
+        let highest = storey - 1;
+        while (highest > 0 && kindAt(highest - 1, index) === VOID) highest--;
+        const air = highest * plane + index;
+        const top = floorOf(layout, highest) + (layout.ceilings[air] ?? 0);
+        const hallLook = lookAt(layout, storey * plane + index);
         const [west, north] = [column * cell, row * cell];
         const square: Point[] = [
           [west, north, top],
@@ -68,17 +79,12 @@ export function joinsMesh(mesh: MeshBuilder, layout: DungeonLayout, kitted: Kitt
           [west + cell, north + cell, top],
           [west, north + cell, top],
         ];
-        face(mesh, [airLook.set, ROLE.ceiling], square, [0, 0, -1], top);
+        face(mesh, [lookAt(layout, air).set, ROLE.ceiling], square, [0, 0, -1], top);
         SIDE_STEPS.forEach(([east, south], side) => {
           const [nextColumn, nextRow] = [column + east, row + south];
           const inside = nextColumn >= 0 && nextRow >= 0 && nextColumn < columns && nextRow < rows;
           const next = nextRow * columns + nextColumn;
-          const kindOf = (level: number) => (inside ? (layout.cells[level * plane + next] ?? ROCK) : ROCK);
-          const [lower, upper] = [kindOf(storey), kindOf(storey - 1)];
-          // A flight is open to its landing alone, and open air over rock opens nothing.
-          const lowerOpen = lower !== ROCK && (lower !== STAIR || landings.has(index * 4 + side));
-          const upperOpen = upper !== ROCK && upper !== STAIR && (upper !== VOID || lowerOpen);
-          if (upper === VOID && lowerOpen) return;
+          const kindOf = (level: number) => (inside ? kindAt(level, next) : ROCK);
           const where = { column, row, side, cell };
           const half = cell / 2;
           const [edgeX, edgeY] = [(column + 0.5) * cell + east * half, (row + 0.5) * cell + south * half];
@@ -88,26 +94,45 @@ export function joinsMesh(mesh: MeshBuilder, layout: DungeonLayout, kitted: Kitt
             facing: [-east, -south, 0] as const,
             top,
           };
-          if (!lowerOpen) wall(mesh, hallLook, where, [base, upperOpen ? up : top], { foot: true, head: true, top });
-          else {
+          // What is still to close on this side, from the hall's floor up, storey by storey: a wall from a height,
+          // or the edge over the next room's ceiling; ended where the side opens.
+          let run: { from: number; look: typeof hallLook; foot: boolean } | { over: Height } | null = null;
+          const end = (to: number) => {
+            if (run && 'over' in run) closeEdge(mesh, [hallLook.set, hallLook.wall], edge, run.over, () => to);
+            else if (run) wall(mesh, run.look, where, [run.from, to], { foot: run.foot, head: true, top });
+            run = null;
+          };
+          // A flight is open to its landing alone; open air is open only over what is open under it.
+          const lower = kindOf(storey);
+          let under = lower !== ROCK && (lower !== STAIR || landings.has(index * 4 + side));
+          if (!under) run = { from: base, look: hallLook, foot: true };
+          else if (kindOf(storey - 1) !== VOID) {
             const ceiling = heightOf(storey * plane + next);
-            const reach = upperOpen ? up : top;
-            closeEdge(
-              mesh,
-              [hallLook.set, hallLook.wall],
-              edge,
-              (x, y) => base + ceiling(x, y),
-              () => reach,
-            );
+            run = { over: (x, y) => base + ceiling(x, y) };
           }
-          if (!upperOpen || upper === VOID) return;
-          const gallery = (storey - 1) * plane + next;
-          const step = up + (layout.ceilings[gallery] ?? 0);
-          if (step < top) wall(mesh, airLook, where, [step, top], { foot: false, head: true, top });
-          if (!kitted.rails?.has(gallery * 4 + ((side + 2) % 4))) balustrade(mesh, layout, gallery, edge, up);
+          for (let level = storey - 1; level >= highest; level--) {
+            const [kind, floor] = [kindOf(level), floorOf(layout, level)];
+            const airLook = lookAt(layout, level * plane + index);
+            under = kind !== ROCK && kind !== STAIR && (kind !== VOID || under);
+            if (!under) run ??= { from: floor, look: airLook, foot: false };
+            else if (kind === VOID) end(floor);
+            else {
+              end(floor);
+              const gallery = level * plane + next;
+              const railed = kitted.rails?.has(gallery * 4 + ((side + 2) % 4)) || landed.has(gallery);
+              if (!railed) balustrade(mesh, layout, gallery, edge, floor);
+              run = { from: floor + (layout.ceilings[gallery] ?? 0), look: airLook, foot: false };
+            }
+          }
+          end(top);
         });
       }
   }
+}
+
+/** The landings of a layout's great spaces, cells of the whole layout: open onto the open air, but never railed. */
+function spaceLandings(layout: DungeonLayout): Set<number> {
+  return new Set((layout.spaces ?? []).flatMap((space) => [space.entry, space.exit]));
 }
 
 /** A gallery's code-drawn balustrade on its edge over open air (`edge` faces into the air), on its floor `floor`: a
@@ -148,4 +173,38 @@ function balustrade(
     const middle = (index + 0.5) / balusters;
     piece(middle - thick / 2, middle + thick / 2, inset, inset + baluster, plinth, height - rail);
   }
+}
+
+/** A layout's great spaces' ledges, each from its own floor: dressed stone in its space's floor room's set, a band of
+ *  trim round its top, its top in the floor's picture and its underside in the wall's, seen from under it. */
+export function ledgesMesh(mesh: MeshBuilder, layout: DungeonLayout): void {
+  for (const space of layout.spaces ?? []) {
+    const set = lookOf(layout, space.floor, layout.rooms[space.floor]?.look ?? 0).set;
+    for (const ledge of space.ledges) ledgeMesh(mesh, set, ledge);
+  }
+}
+
+/** A Chasm's moving platform at the room's tick `tick` (`dungeonPlatforms.ts`), in the whole layout's metres: its
+ *  space's stones' own dressed stone. */
+export function platformsMesh(mesh: MeshBuilder, layout: DungeonLayout, tick: number): void {
+  for (const space of layout.spaces ?? []) {
+    if (!space.platform) continue;
+    const set = lookOf(layout, space.floor, layout.rooms[space.floor]?.look ?? 0).set;
+    ledgeMesh(mesh, set, platformAt(space.platform, tick));
+  }
+}
+
+/** One ledge in its set's dressed stone. */
+function ledgeMesh(mesh: MeshBuilder, set: number, [minX, minY, maxX, maxY, bottom, top]: Box): void {
+  const corners = (z: number): Point[] => [
+    [minX, minY, z],
+    [maxX, minY, z],
+    [maxX, maxY, z],
+    [minX, maxY, z],
+  ];
+  const band = Math.max(bottom, top - LEDGE_TRIM_M);
+  box(mesh, [set, ROLE.wall], [minX, minY, bottom], [maxX, maxY, band], false);
+  box(mesh, [set, ROLE.trim], [minX, minY, band], [maxX, maxY, top], false);
+  face(mesh, [set, ROLE.floor], corners(top), [0, 0, 1], top);
+  face(mesh, [set, ROLE.wall], corners(bottom), [0, 0, -1], top);
 }

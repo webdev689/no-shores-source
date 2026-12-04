@@ -8,7 +8,7 @@ import { type SurfaceName, surfaceLayer, surfaceWgsl } from '../city/surfaces.ts
 import { DUNGEON_LAYERS, FOUL_FLAG, PORTAL_FLAG, WATER_FLAG } from './dungeonBook.ts';
 import { CAVE_BULGE_M } from './dungeonCeilings.ts';
 import { CLUSTER_WGSL } from './dungeonClusters.ts';
-import { CELL_ROCK, JOINS_SHIFT, type Light, LIGHT_WGSL } from './dungeonLight.ts';
+import { CELL_ROCK, CELL_SPACE, JOINS_SHIFT, type Light, LIGHT_WGSL, SPACE_MOOD } from './dungeonLight.ts';
 import { EVERY_SPACE, STOREY_BITS } from './dungeonSpaces.ts';
 
 /** The most lights lighting one frame: the nearest to the eye. */
@@ -47,8 +47,8 @@ export function lightFloats(
 }
 
 /** The surface each of the dungeons' plain colours wears, cast on it in its colour (dungeonLight.ts): candle wax, a
- *  vault chest's gold and the hidden vault's chest's silver gilt, the blood's dried earth, bone, the shroud's weave and
- *  a pot's fired clay. */
+ *  vault chest's gold and the hidden vault's chest's silver gilt, the blood's dried earth, bone, the shroud's weave, a
+ *  pot's fired clay and each seal's cloth its weave. */
 export const PLAIN_SURFACES = {
   wax: 'wax',
   gold: 'gilt',
@@ -57,6 +57,10 @@ export const PLAIN_SURFACES = {
   bone: 'bone',
   shroud: 'weave',
   clay: 'clay',
+  litany: 'weave',
+  weighing: 'weave',
+  ascent: 'weave',
+  holdfast: 'weave',
 } as const satisfies Partial<Record<keyof typeof DUNGEON_LAYERS, SurfaceName>>;
 
 /** Each plain colour's case of the fragment shader: its colour over its surface, lit; the silver with its sheen. */
@@ -91,6 +95,8 @@ struct View {
 @group(0) @binding(5) var<storage, read> clusters: array<u32>;
 ${surfaceWgsl(0, 6)}
 const CELL_ROCK = ${CELL_ROCK}u;
+const CELL_SPACE = ${CELL_SPACE}u;
+const SPACE_MOOD = ${SPACE_MOOD.toFixed(2)};
 const JOINS_SHIFT = ${JOINS_SHIFT}u;
 // Where a space's join bits start (dungeonSpaces.ts), and every space: a point off the grid.
 const STOREY_BITS = ${STOREY_BITS}u;
@@ -187,12 +193,14 @@ fn cell_at(point: vec3f, normal: vec3f) -> i32 {
   return i32(storey_at(point.z + normal.z * 0.05) * plane + u32(row) * u32(view.grid.y) + u32(column));
 }
 
-// The faint light of the cell a surface lies in.
+// The faint light of the cell a surface lies in, brighter in a great space (dungeonLight.ts SPACE_MOOD).
 fn mood_at(point: vec3f, normal: vec3f) -> vec3f {
   let cell = cell_at(point, normal);
   if cell < 0 { return view.moods[0].rgb; }
-  let look = cell_looks[cell] & (CELL_ROCK - 1u);
-  return view.moods[min(look, ${MOST_LOOKS - 1}u)].rgb;
+  let word = cell_looks[cell];
+  let look = word & (CELL_SPACE - 1u);
+  let fill = select(1.0, SPACE_MOOD, (word & CELL_SPACE) != 0u);
+  return view.moods[min(look, ${MOST_LOOKS - 1}u)].rgb * fill;
 }
 
 // The space a surface lies in (dungeonSpaces.ts spaceAt): its storey, and the joins its cell lies in.

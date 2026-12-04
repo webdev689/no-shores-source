@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dressingOf } from './dungeonDressing.ts';
 import { kitsOf } from './dungeonKits.ts';
+import { dungeonMesh } from './dungeonMesh.ts';
 import { FULL_PACKS } from './dungeonPacks.test.ts';
 import { storeyKits } from './dungeonStoreyKits.ts';
 import { STOREYED } from './dungeonStoreyMesh.test.ts';
@@ -54,4 +55,18 @@ test('no kit piece stands in a flight or in open air, and under it only on the f
       assert.ok(plane.layout.cells[piece.cell]! >= -1, `${piece.module} on an open cell`);
     }
   }
+});
+
+test("a great space's landing over its open air has no balustrade, a kit's nor the mesh's", () => {
+  // The gallery's two cells taken as a space's landings.
+  const space = { kind: 1, block: 0, entry: 7, exit: 15, floor: 2, ledges: [] };
+  const landed = { ...STOREYED, spaces: [space] };
+  const { placed, rails } = storeyKits(landed, FULL_PACKS);
+  assert.deepEqual([rails.size, placed.filter((piece) => piece.module.endsWith('.balustrade')).length], [0, 0]);
+  const balusters = (layout: typeof STOREYED) => {
+    const { positions } = dungeonMesh(layout, [56, 2]);
+    // A balustrade stands 0.25 m deep on the gallery's floor: here to x 3.45, east of the open air's east side.
+    return [...positions].filter((value, index) => index % 3 === 0 && Math.abs(value - 3.45) < 1e-4).length;
+  };
+  assert.ok(balusters(STOREYED) > 0 && balusters(landed) === 0);
 });

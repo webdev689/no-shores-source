@@ -32,7 +32,8 @@ fn saltgrass() -> &'static bake::NodeFile {
 fn patrol() -> (Room, PlayerId) {
     let node = saltgrass();
     let blocks = node.boxes.iter().map(|&floats| Block::from_floats(&floats)).collect();
-    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+    let section =
+        Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::garrisoned(Floor::land(node.ground.clone()), blocks, section, node.kind, (&node.id, None));
     room.lay_finds(&node.chests, node.holders.clone());
     let laid: Vec<super::Laid> = node.breakables.iter().map(|each| (each.kind, each.at, each.boxes.clone())).collect();

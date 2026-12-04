@@ -88,14 +88,16 @@ export interface MovementRules {
    *  movement crate makes it from the blocks (`Heights::rim`), so it agrees with the room's to the bit. Answers whether
    *  the blocks were taken. */
   setRim(blocks: readonly Block[]): boolean;
-  /** Judges every later `reachTick` against a node's section (its ring and spawns, world metres, and whether a fall
-   *  kills there, as a social space's does), by the room's own reach rules, the body standing as `standing` says (a
-   *  room's last word) or inside; null clears it. */
+  /** Judges every later `reachTick` against a node's section (its ring and spawns, world metres, whether a fall kills
+   *  there, as a social space's does, and where else one of 6 m or more does, as over a dungeon's great spaces: each
+   *  min x, min y, max x, max y), by the room's own reach rules, the body standing as `standing` says (a room's last
+   *  word) or inside; null clears it. */
   setSection(
     section: {
       readonly ring: readonly Point[];
       readonly spawns: readonly Point[];
       readonly fallsKill?: boolean;
+      readonly fallZones?: readonly (readonly [number, number, number, number])[];
       readonly standing?: Reach;
     } | null,
   ): void;
@@ -316,8 +318,15 @@ export async function startMovementRules(moduleBytes: BufferSource): Promise<Mov
     setSection: (section) => {
       const standing = section?.standing ? packedOf(section.standing) : 0;
       const fallsKill = section?.fallsKill ?? false;
+      const zones = section?.fallZones ?? [];
       const text = section
-        ? JSON.stringify({ ring: section.ring, spawns: section.spawns, falls_kill: fallsKill, standing })
+        ? JSON.stringify({
+            ring: section.ring,
+            spawns: section.spawns,
+            falls_kill: fallsKill,
+            fall_zones: zones,
+            standing,
+          })
         : 'null';
       const bytes = new TextEncoder().encode(text);
       const address = exports.reserve(bytes.length);

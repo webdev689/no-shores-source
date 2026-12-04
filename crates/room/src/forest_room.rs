@@ -86,7 +86,12 @@ impl Room {
     #[must_use]
     pub fn forest(tract: &Tract, (hub, week, depth): (&str, u64, u32)) -> Self {
         let (floor, blocks) = forest_ground(tract);
-        let section = Section { ring: tract.section.clone(), spawns: vec![tract.arrive], falls_kill: false };
+        let section = Section {
+            ring: tract.section.clone(),
+            spawns: vec![tract.arrive],
+            falls_kill: false,
+            fall_zones: Vec::new(),
+        };
         // Foes walk the floor alone: the navmesh is baked over it, not the banks the section holds too.
         let nav = navmesh::NavMesh::bake_on(&blocks, &floor, ring_bounds(&tract.floor), &navmesh::AGENT);
         let mut room = Self::on(floor, blocks, vec![(tract.arrive[0], tract.arrive[1])], Some(section), nav);

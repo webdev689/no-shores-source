@@ -217,7 +217,8 @@ fn the_ride_lies_in_underboughs_section_to_its_end_and_past_its_end_or_off_its_s
 fn from_the_ride_no_body_on_foot_gets_up_the_dells_banks_before_straying_outside_the_section_kills_it() {
     let town = town();
     let (oak, level) = (town.oak(), town.hub().level);
-    let section = reach::Section { ring: town.node.ring.clone(), spawns: Vec::new(), falls_kill: true };
+    let section =
+        reach::Section { ring: town.node.ring.clone(), spawns: Vec::new(), falls_kill: true, fall_zones: Vec::new() };
     let at = |[x, y]: [f64; 2]| [oak[0] + x, oak[1] + y];
     // Off the ride at a run where its flanks lie low, then up them, straight or squarely, to the dell's banks by the
     // gate and on in, or to the banks round the Breach's hollow and down into it: back inside with its feet over the

@@ -1,5 +1,6 @@
 // A dungeon of two storeys as the page reads it: the ground and the ceiling under a body on its own storey, a flight's
-// slope, a Void's fall, the rooms' names by storey, and the solids and slabs standing on their own floors.
+// slope, a Void's fall, the rooms' names by storey, and the solids and slabs standing on their own floors; and a great
+// space's open air stacked storeys deep, and its ledges.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { surfaceAt } from '../combat/shotMarks.ts';
@@ -16,6 +17,7 @@ import {
   planeOf,
   seenBlocks,
   slopeAt,
+  spansAt,
   storeyAt,
   storeyOf,
 } from './dungeonLayout.ts';
@@ -127,4 +129,41 @@ test("a shot down from the gallery falls on the hall's floor under the storey ov
 test('a line stopped on the storey over the player is told as ground, felt from where it stopped', () => {
   const below = feltAt(layout, () => -8);
   assert.deepEqual(surfaceAt([4.8, 4.8, 0], [], [], below.line, false), { surface: 'ground' });
+});
+
+/** Three columns in a row on four storeys, as a great space stacks them: at (0, 0) a room on the bottom storey under
+ *  open air on every storey over it, the top's 7.2 m high; at (1, 0) the same room under open air closed by rock; at
+ *  (2, 0) open air over rock, then a room on storey 1 under open air on the top. One ledge hangs over the room. */
+const ledge = [0.4, 0.4, 2.8, 2.8, -13, -12] as const;
+const stacked = {
+  cell: 3.2,
+  columns: 3,
+  rows: 1,
+  storeys: 4,
+  storeyM: 8,
+  floors: [0, -8, -16, -24],
+  cells: [-4, -4, -4, -4, -2, 1, -4, -4, -4, 0, 0, -2],
+  ceilings: [7.2, 7.2, 7.2, 8, 0, 4, 8, 8, 8, 8, 8, 0],
+  rooms: [{ name: 'the Drop' }, { name: 'the Ledge Hall' }],
+  boxes: [],
+  spaces: [{ kind: 1, block: 0, entry: 0, exit: 9, floor: 0, ledges: [ledge] }],
+} as unknown as DungeonLayout;
+
+test('open air over open air lifts the span under it on up through every storey of it, as the rules do', () => {
+  assert.deepEqual(spansAt(stacked, 0, 0), [{ storey: 3, floor: -24, ceiling: 7.2, stair: null }]);
+  assert.deepEqual(spansAt(stacked, 1, 0), [{ storey: 3, floor: -24, ceiling: -8, stair: null }], 'closed by rock');
+  assert.deepEqual(spansAt(stacked, 2, 0), [{ storey: 1, floor: -8, ceiling: 7.2, stair: null }], 'over rock, none');
+  assert.equal(ceilingAt(stacked, 1.6, 1.6, -24), 7.2, "from the space's floor the camera rises to its roof");
+  assert.equal(groundAt(stacked, 1.6, 1.6, 5), -24, 'a fall from the top lands on its floor');
+  const across = seenBlocks(stacked).filter((block) => block.minX === 0 && block.maxX === 3.2 && block.minY === 0);
+  assert.ok(
+    across.every((block) => block.top <= block.bottom),
+    'no slab across the open air',
+  );
+});
+
+test("a great space's ledges stand in the page's course, from their own bottoms, as the room's climbed blocks", () => {
+  const [minX, minY, maxX, maxY, bottom, top] = ledge;
+  assert.deepEqual(courseOf(stacked), [{ minX, minY, maxX, maxY, top, bottom }]);
+  assert.ok(seenBlocks(stacked).some((block) => block.top === top && block.bottom === bottom));
 });

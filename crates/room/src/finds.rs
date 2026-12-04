@@ -55,10 +55,11 @@ pub(crate) struct Chest {
     pub hidden: bool,
 }
 
-/// How many plain chests a dungeon stands: one for each storey of each block. Its vaults' chests stand besides
-/// (`Finds::vaults`).
+/// How many plain chests a dungeon stands: one for each storey of each block but a great space's, which holds none.
+/// Its vaults' chests stand besides (`Finds::vaults`).
 pub(crate) fn dungeon_chests(dungeon: &Dungeon) -> usize {
-    dungeon.block_storeys.iter().sum()
+    let spaced = |block: &usize| dungeon.spaces.iter().any(|space| space.block == *block);
+    (0..dungeon.block_storeys.len()).filter(|block| !spaced(block)).map(|block| dungeon.block_storeys[block]).sum()
 }
 
 /// A room's chests and containers: where its chests may stand, each with its group (a dungeon's room, one apiece in a
@@ -106,21 +107,35 @@ impl Finds {
     }
 
     /// A dungeon's: a chest for each storey of each block (as many as have room for one), against a wall of a room past
-    /// the way in's but the end, never in a room of `kept` (a seal's), its dead ends first; a vault's chest in each of
-    /// its vaults; and its props that hold things, but in those rooms.
+    /// the way in's but the end, never in a room of `kept` (a seal's), a great space's or an alcove, nor where a
+    /// collapse falls but in a room with no other place, its dead ends first; a
+    /// vault's chest in each of its vaults; and its props that hold things, but in those rooms.
     pub(crate) fn of_dungeon(dungeon: &Dungeon, ground: &crate::dungeon_ground::DungeonGround, kept: &[usize]) -> Self {
         let mut places = Vec::new();
         let mut groups = Vec::new();
         for (number, room) in dungeon.rooms.iter().enumerate() {
-            let shut = number == dungeon.way_in.room || number == dungeon.end() || kept.contains(&number);
+            let shut = number == dungeon.way_in.room
+                || number == dungeon.end()
+                || kept.contains(&number)
+                || dungeon.in_space(number)
+                || dungeon.alcoves.contains(&number);
             if shut {
                 continue;
             }
-            for &cell in &room.cells {
-                for place in against_walls(dungeon, ground, cell) {
-                    places.push(place);
-                    groups.push(number);
-                }
+            // A chest stands where none of the room's collapses would fall on it, unless the room has no other place.
+            let crushed = |&[x, y, _, _]: &ChestPlace| {
+                dungeon.collapses.iter().filter(|collapse| collapse.room == number).any(|collapse| {
+                    let [min_x, min_y, max_x, max_y, _, _] = collapse.crushed;
+                    let reach = CHEST_HALF_WIDE_M;
+                    x > min_x - reach && x < max_x + reach && y > min_y - reach && y < max_y + reach
+                })
+            };
+            let fit: Vec<ChestPlace> =
+                room.cells.iter().flat_map(|&cell| against_walls(dungeon, ground, cell)).collect();
+            let clear: Vec<ChestPlace> = fit.iter().copied().filter(|place| !crushed(place)).collect();
+            for place in if clear.is_empty() { fit } else { clear } {
+                places.push(place);
+                groups.push(number);
             }
         }
         // A seal's room's containers are none of them searchable either: its floor is the seal's.
