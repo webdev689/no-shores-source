@@ -4,7 +4,8 @@
 // a passage's has only its picture standing on the floor: a rock or a patch that size there, or a tree as tall.
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 import { roleOf, sizeOf } from '../../islands/isleModules.ts';
-import type { IslePlacement, IsleShown } from '../../islands/islePlan.ts';
+import { groundHeight } from '../../islands/isleGround.ts';
+import { type IslePlacement, type IsleShown, gridOf } from '../../islands/islePlan.ts';
 import type { GearNode } from '../../network/gearMessages.ts';
 import { castOf } from '../../nature/cast.ts';
 import { formsOf } from '../../nature/flora.ts';
@@ -54,6 +55,17 @@ function drawnPlant(
   return { kind, width: look.width, height: form ? form.top * look.height : null, leaves: form?.canopy ?? null };
 }
 
+/** How far the ground round a trunk `radius` wide at `spot` (the island's own metres) stands over its `foot` at the
+ *  highest, metres: its uphill side on a slope, from which a stump is cut (`workShown.ts`). */
+function riseRound(isle: IsleShown, [x, y]: readonly [number, number], radius: number, foot: number): number {
+  if (isle.heights.length < 5) return 0;
+  const grid = gridOf(isle.heights);
+  const round = Array.from({ length: 8 }, (_unused, step) => (step * Math.PI) / 4).map(
+    (bearing) => groundHeight(grid, x + radius * Math.cos(bearing), y + radius * Math.sin(bearing)) ?? foot,
+  );
+  return Math.max(0, ...round.map((ground) => ground - foot));
+}
+
 /** The node an island's plan lists `node`th, as its act works it; null past the list. */
 export function isleNodeLook(isle: IsleShown, node: number): NodeLook | null {
   const [index, growth] = isle.plan.nodes?.[node] ?? [];
@@ -67,7 +79,9 @@ export function isleNodeLook(isle: IsleShown, node: number): NodeLook | null {
     const plant = drawnPlant(isle, roleOf(module) ?? 'tree', placement, world, scale);
     const height = plant?.height ?? (size[2] ?? 1) * scale;
     const radius = plant ? plant.kind.footM * plant.width : BARE_TRUNK_M;
-    const shape: NodeShape = { kind: 'tree', foot: [...world, z - FOOT_SUNK_M], radius, height };
+    const foot = z - FOOT_SUNK_M;
+    const rise = riseRound(isle, [x, y], radius, foot);
+    const shape: NodeShape = { kind: 'tree', foot: [...world, foot], radius, height, rise };
     return { ...look, skill: 'forestry', shape, heights: [height], leaves: plant?.leaves ?? null };
   }
   if (growth === 1) {

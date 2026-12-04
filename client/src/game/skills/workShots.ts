@@ -32,14 +32,19 @@ export interface WorkAsked {
 
 /** The work drawn on `look`, the eye looking from `toward` (along the ground, unit): a tree's fall `share` of the way
  *  down, a rock's crack `share` open, a patch's plants `share` reaped. */
-function workOn(look: NodeLook, asked: WorkAsked, toward: readonly [number, number]): WorkDrawn {
+function workOn(
+  look: NodeLook,
+  asked: WorkAsked,
+  toward: readonly [number, number],
+  floor: (east: number, south: number) => number,
+): WorkDrawn {
   const scene = new WorkScene();
   const share = asked.share ?? 0.5;
   const shape = look.shape;
   const still: Vec3 = [0, 0, 0];
   const drawnAt = (now: number, work: WorkShown | null, spent: readonly NodeLook[] = []) => {
     const act = work && ({ skill: look.skill, work, middle: still } as unknown as SkillAct);
-    return scene.frame({ now, act, look, step: null, spent, standing: new Set(), eye: still, feet: still });
+    return scene.frame({ now, act, look, step: null, spent, standing: new Set(), eye: still, feet: still, floor });
   };
   if (asked.work === 'spent') return drawnAt(0, null, [look]);
   if (asked.work === 'whole' || !shape) return drawnAt(0, null);
@@ -73,7 +78,9 @@ export async function workShot(asked: WorkAsked): Promise<string> {
     const toward = [-spot[0] / apart, -spot[1] / apart] as const;
     const [back, up] = [asked.back ?? 7, asked.up ?? 1.7];
     const [eyeX, eyeY] = [spot[0] + toward[0] * back, spot[1] + toward[1] * back];
-    const floor = groundHeight(gridOf(built.heights), eyeX, eyeY) ?? spot[2];
+    const grid = gridOf(built.heights);
+    const ground = (east: number, south: number) => groundHeight(grid, east, south) ?? spot[2];
+    const floor = ground(eyeX, eyeY);
     const aim = spot[2] + (shape.kind === 'tree' ? shape.height / 3 : 0.3);
     const eye: [number, number, number] = [eyeX, eyeY, floor + up];
     const shot: Shot = {
@@ -92,7 +99,7 @@ export async function workShot(asked: WorkAsked): Promise<string> {
     const gpu = { device, format: 'rgba8unorm', context: { getCurrentTexture: () => target } } as unknown as Gpu;
     const pieces = new PieceView(gpu);
     const lit = { at: [0, 0] as const, hour: asked.hour ?? 11 };
-    await hollowFrames(gpu, shown, shot, lit, () => pieces, null, workOn(look, asked, toward));
+    await hollowFrames(gpu, shown, shot, lit, () => pieces, null, workOn(look, asked, toward, ground));
     const picture = await readBack(device, target);
     device.destroy();
     return picture;

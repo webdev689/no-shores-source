@@ -90,3 +90,21 @@ test('a felled tree breaks into logs on its line, crown clumps and branches, dus
   assert.equal(logTaken([1, 0, 0], [0, 0.5, 1]), true);
   assert.equal(logTaken([2, 0, 0], [0, 0, 0]), false);
 });
+
+test("a felled tree's pieces leave from over the ground under them and lie on it where they come down", () => {
+  const floor = (east: number) => 2 + 0.3 * east;
+  const pieces = breakApart([0, 0, 1.9], [1, 0], 10, seeded(), floor);
+  for (const log of pieces.filter((piece) => piece.kind === 'log')) {
+    assert.ok(near(log.from[2], floor(log.from[0]) + 0.35), 'a log leaves from over the ground uphill');
+    assert.ok(near(log.floor, floor(log.from[0])), 'and lies on it, hopping only across the slope');
+  }
+  for (const piece of pieces.filter((each) => each.kind === 'leaves' || each.kind === 'branch')) {
+    const down = pieceAt(piece, piece.lands);
+    assert.ok(down && Math.abs(piece.floor - floor(down.at[0])) < 0.25, 'a clump lies near the ground it fell on');
+  }
+  const level = breakApart([0, 0, 1.9], [1, 0], 10, seeded());
+  assert.ok(
+    level.every((piece) => piece.kind === 'dust' || piece.floor === 1.9),
+    "with no ground known, the foot's",
+  );
+});

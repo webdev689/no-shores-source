@@ -4,7 +4,7 @@
 // it strikes the ground it breaks into logs that hop and lie along its line, its crown into leafy clumps and branches,
 // under dust; then its stump stands. Each a function of the time since it began. World metres: x east, y south, z up.
 import type { Vec3 } from './contact.ts';
-import { DUST, type Piece, thrown } from './flight.ts';
+import { DUST, type Piece, landing, thrown } from './flight.ts';
 import type { Cut } from './chopAct.ts';
 
 /** The shudder: how far the crown leans at its first swing (a share of the tree's height), how often it swings a
@@ -61,20 +61,32 @@ export function cutPoint(foot: Vec3, cut: Cut, radius: number): Vec3 {
 
 /**
  * The pieces a felled tree breaks into where it strikes, thrown from the moment it lands: `foot` its foot, `way` its
- * fall's way along the ground, `height` the tree's. Logs along the trunk's line, a hop each; leafy clumps and branches
- * about where the crown struck, thrown up and out; dust along the line; splinters at the stump.
+ * fall's way along the ground, `height` the tree's, `floor` the ground's height under a point where it is known (else
+ * the foot's). Logs along the trunk's line, a hop each; leafy clumps and branches about where the crown struck, thrown
+ * up and out; dust along the line; splinters at the stump. Each leaves from over the ground and lies where it comes
+ * down.
  */
-export function breakApart(foot: Vec3, way: Way, height: number, random: () => number): Piece[] {
+export function breakApart(
+  foot: Vec3,
+  way: Way,
+  height: number,
+  random: () => number,
+  floor?: (east: number, south: number) => number,
+): Piece[] {
   const tall = Math.max(3, height || 6);
   const across: Way = [-way[1], way[0]];
-  const place = (along: number, side: number, up: number): Vec3 => [
-    foot[0] + way[0] * along + across[0] * side,
-    foot[1] + way[1] * along + across[1] * side,
-    foot[2] + up,
-  ];
+  const ground = (east: number, south: number): number => floor?.(east, south) ?? foot[2];
+  const place = (along: number, side: number, up: number): Vec3 => {
+    const [east, south] = [foot[0] + way[0] * along + across[0] * side, foot[1] + way[1] * along + across[1] * side];
+    return [east, south, ground(east, south) + up];
+  };
   const either = (most: number) => (random() * 2 - 1) * most;
-  const lying = (kind: Piece['kind'], from: Vec3, velocity: Vec3, lieS: number) =>
-    thrown(kind, from, velocity, foot[2], lieS, DEBRIS.sinkS);
+  // Where it comes down on level ground from where it left, then the ground there.
+  const lying = (kind: Piece['kind'], from: Vec3, velocity: Vec3, lieS: number) => {
+    const { seconds } = landing(from, velocity, ground(from[0], from[1]));
+    const down = ground(from[0] + velocity[0] * seconds, from[1] + velocity[1] * seconds);
+    return thrown(kind, from, velocity, down, lieS, DEBRIS.sinkS);
+  };
   const pieces: Piece[] = [];
   const logs = Math.max(3, Math.min(6, Math.round(tall / 2.2)));
   for (let log = 0; log < logs; log++) {

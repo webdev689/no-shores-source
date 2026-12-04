@@ -5,11 +5,18 @@
 
 export type Vec3 = readonly [number, number, number];
 
-/** A node as its act works it, world metres: a tree by its trunk's foot, half the trunk's width and the tree's height;
- *  a rock by its middle and half its size; a patch by its plants' feet on the ground, in the order the room numbers
- *  them. */
+/** A node as its act works it, world metres: a tree by its trunk's foot, half the trunk's width, the tree's height and
+ *  how far the ground round its trunk stands over its foot at the highest (its uphill side on a slope; none given,
+ *  none); a rock by its middle and half its size; a patch by its plants' feet on the ground, in the order the room
+ *  numbers them. */
 export type NodeShape =
-  | { readonly kind: 'tree'; readonly foot: Vec3; readonly radius: number; readonly height: number }
+  | {
+      readonly kind: 'tree';
+      readonly foot: Vec3;
+      readonly radius: number;
+      readonly height: number;
+      readonly rise?: number;
+    }
   | { readonly kind: 'rock'; readonly middle: Vec3; readonly radius: number }
   | { readonly kind: 'patch'; readonly plants: readonly Vec3[] };
 

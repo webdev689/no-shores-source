@@ -102,6 +102,20 @@ test("a stump's top covers its cut trunk: rings at the cut's height, as far roun
   assert.ok(reach > 0.3, 'past the bark, so no ground shows at its edge');
 });
 
+test('a spent stump stands its height over the ground at its uphill side, not over its foot', () => {
+  const sloped: NodeLook = { ...TREE, shape: { kind: 'tree', foot: [10, 0, 2], radius: 0.3, height: 8, rise: 0.4 } };
+  const drawn = new WorkScene().frame(frame({ spent: [sloped] }));
+  assert.equal(drawn.worked[0]?.stump, 0.4 + SPENT_STUMP_M);
+  const tops = Array.from(
+    { length: drawn.marks.length / MARK_FLOATS },
+    (_unused, corner) => drawn.marks[corner * MARK_FLOATS + 2] ?? NaN,
+  );
+  assert.ok(
+    tops.every((z) => z > 2 + 0.4 + SPENT_STUMP_M - MARKS_LIFT_M),
+    'its top at the cut',
+  );
+});
+
 test('a felled tree falls about its root, breaks where it strikes into pieces that lie and go, and leaves its stump', () => {
   const scene = new WorkScene();
   const felled: WorkShown = { kind: 'tree', cut: null, shudder: null, felled: { way: [1, 0], since: 0 } };
@@ -120,6 +134,22 @@ test('a felled tree falls about its root, breaks where it strikes into pieces th
   assert.equal(gone.worked[0]?.stump, SPENT_STUMP_M, 'its stump stays');
   const again = scene.frame(frame({ now: 100, standing: new Set([3]) }));
   assert.deepEqual(again.worked, [], 'stood again for the player, it is whole');
+});
+
+test("a felled tree's logs lie round and whole on the ground under them, apart along its line", () => {
+  const scene = new WorkScene();
+  const felled: WorkShown = { kind: 'tree', cut: null, shudder: null, felled: { way: [1, 0], since: 0 } };
+  const atTime = (now: number) => scene.frame(frame({ now, act: actOf(TREE, felled), look: TREE, floor: () => 3 }));
+  atTime(10);
+  // Past the stump's top, laid first: only the logs lie on.
+  const marks = atTime(10 + FALL.seconds + DEBRIS.lieS + DEBRIS.sinkS + 3).marks.slice(STUMP_TOP_FLOATS);
+  const heights = Array.from(
+    { length: marks.length / MARK_FLOATS },
+    (_unused, corner) => marks[corner * MARK_FLOATS + 2] ?? 0,
+  );
+  const lowest = Math.min(...heights);
+  assert.ok(lowest >= 3 - MARKS_LIFT_M - 1e-9, `no log under the ground: ${lowest}`);
+  assert.ok(lowest < 3 - MARKS_LIFT_M + 0.02, `nor over it: ${lowest}`);
 });
 
 test("a blow's beats are heard where it landed and throw its chips; a crack and a reap answer as they go", () => {

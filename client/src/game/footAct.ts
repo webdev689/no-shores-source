@@ -50,6 +50,7 @@ export class FootAct {
   tool: ToolHeld | null = null;
   look = 0;
   meter: Node | null = null;
+  private floor: ((east: number, south: number) => number) | undefined;
 
   constructor(ask: ConstructorParameters<typeof GatherFlow>[0]) {
     this.flow = new GatherFlow(ask);
@@ -58,6 +59,7 @@ export class FootAct {
   /** E at `node`: its act asked for, on `isle` where the player stands on one, the floor under it `floor`. */
   begin(node: GearNode, gear: GearState | null, isle: IsleShown | null, floor: (x: number, y: number) => number): void {
     const level = skillLevel(gear?.standing?.skillXp[node.skill] ?? 0);
+    this.floor = floor;
     this.flow.begin(nodeLookOf(node, isle, floor), level, gear);
   }
 
@@ -78,7 +80,8 @@ export class FootAct {
     const spent = isle ? (gear?.spent ?? []).flatMap((node) => isleNodeLook(isle, node) ?? []) : [];
     const standing = new Set(gear?.nodes.map((node) => node.index));
     const { act, worked: look } = this.flow;
-    this.drawn = this.scene.frame({ now: frame.now, act, look, step, spent, standing, eye, feet: frame.feet });
+    const floor = this.floor;
+    this.drawn = this.scene.frame({ now: frame.now, act, look, step, spent, standing, eye, feet: frame.feet, floor });
     const working = this.flow.working;
     [this.tool, this.look] = [working ? (step?.tool ?? null) : null, step?.look ?? 0];
     this.meter = working ? actNode(act?.view ?? null) : null;

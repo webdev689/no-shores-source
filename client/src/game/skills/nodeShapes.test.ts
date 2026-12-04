@@ -50,6 +50,19 @@ test("an island's tree is worked as the plant drawn in its place: its trunk's fo
   assert.deepEqual(tree.leaves, form.canopy ?? null, 'its leaves as baked');
 });
 
+test('a tree on a slope tells how far its ground rises round its trunk, so its stump is cut from the uphill side', () => {
+  // The ground rising half a metre a metre eastward, through the tree's place 10 m east at 3 m.
+  const [west, north, cell, columns, rows] = [0, -10, 1, 20, 20];
+  const ground = Array.from({ length: columns * rows }, (_unused, sample) => 3 + 0.5 * ((sample % columns) + 0.5 - 10));
+  const sloped: IsleShown = { ...ISLE, heights: new Float64Array([west, north, cell, columns, rows, ...ground]) };
+  const tree = isleNodeLook(sloped, 0)?.shape;
+  assert.equal(tree?.kind, 'tree');
+  if (tree?.kind !== 'tree') return;
+  assert.ok(Math.abs((tree.rise ?? NaN) - (0.1 + 0.5 * tree.radius)) < 1e-9, `its uphill edge: ${tree.rise}`);
+  const flat = isleNodeLook(ISLE, 0)?.shape;
+  assert.equal(flat?.kind === 'tree' ? flat.rise : NaN, 0, 'none where the island sends no ground');
+});
+
 test("an island's rock is worked by its module's size, struck from the island's middle", () => {
   const rock = isleNodeLook(ISLE, 1);
   assert.equal(rock?.skill, 'quarrying');

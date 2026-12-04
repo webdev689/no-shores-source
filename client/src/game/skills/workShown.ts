@@ -22,14 +22,23 @@ import { crackSeed } from '../../veinCrack.ts';
 type Colour = readonly [number, number, number];
 type Way = readonly [number, number];
 
-/** How high a stump stands where its felling was not seen, metres. */
+/** How high a stump stands over the ground round it, at its uphill side, where its felling was not seen, metres. */
 export const SPENT_STUMP_M = 0.5;
 /** The cut: how far round the trunk it reaches either side (a share of the trunk's half-width) and how far up and down
  *  (metres), opened and at its deepest; its wood fresh and deep. */
 const CUT = { across: [0.35, 0.8], half: [0.06, 0.14], fresh: [0.86, 0.72, 0.5], deep: [0.42, 0.3, 0.18] } as const;
-/** The pieces' looks: a log's share of the trunk's width, a branch's length and half-width, a clump's and a puff's
- *  width (metres), a chip's length and half-width, and their colours. */
-const LOOK = { log: 0.8, branch: [0.9, 0.035], clump: 0.9, dust: [0.5, 1.2], chip: [0.08, 0.02] } as const;
+/** The pieces' looks: a log's share of the trunk's width and of its stretch of the trunk (so its cut ends show), a
+ *  branch's length and half-width, a clump's and a puff's width (metres), a chip's length and half-width. */
+const LOOK = {
+  log: 0.8,
+  logFill: 0.86,
+  branch: [0.9, 0.035],
+  clump: 0.9,
+  dust: [0.5, 1.2],
+  chip: [0.08, 0.02],
+} as const;
+/** How many sides round a log is drawn. */
+const LOG_SIDES = 10;
 /** The stump's top: its rim's, its wood's and its heart's reach (shares of the trunk's half-width, the rim a little
  *  past the bark so no ground shows at its edge) and how many sides round. */
 const STUMP = { rim: 1.08, wood: 0.86, heart: 0.28, sides: 12 } as const;
@@ -87,6 +96,8 @@ export interface WorkFrame {
   readonly standing: ReadonlySet<number>;
   readonly eye: Vec3;
   readonly feet: Vec3;
+  /** The ground's height under a point, where it is known: a felled tree's pieces lie on it. */
+  readonly floor?: (east: number, south: number) => number;
 }
 
 /** What is drawn of the work this frame: the plants worked, the rocks cracked, the marks and the sounds. */
@@ -121,7 +132,7 @@ export class WorkScene {
       if (frame.standing.has(index) && index !== look?.index) this.felled.delete(index);
     if (act && look && step) this.blow(act, look, step, frame, drawn);
     if (act && look) this.working(act, look, now, drawn);
-    for (const felled of this.felled.values()) this.fallen(felled, now, drawn);
+    for (const felled of this.felled.values()) this.fallen(felled, now, drawn, frame.floor);
     const shown = new Set([...this.felled.keys(), ...(act && look ? [look.index] : [])]);
     for (const spent of frame.spent) if (!shown.has(spent.index)) workedOut(spent, drawn);
     this.flying = this.flying.filter((each) => layPiece(each, now, frame, drawn.marks));
@@ -168,7 +179,7 @@ export class WorkScene {
   }
 
   /** A felled tree: turning about its root until it strikes, then broken apart and its stump standing. */
-  private fallen(felled: Felled, now: number, drawn: WorkDrawn): void {
+  private fallen(felled: Felled, now: number, drawn: WorkDrawn, floor: WorkFrame['floor']): void {
     const { look, way, lands, cut } = felled;
     const shape = look.shape;
     if (shape?.kind !== 'tree') return;
@@ -179,69 +190,57 @@ export class WorkScene {
     }
     if (!felled.broken) {
       felled.broken = true;
-      const pieces = breakApart(shape.foot, way, shape.height, seeded(look.index * 7919 + 1));
+      const pieces = breakApart(shape.foot, way, shape.height, seeded(look.index * 7919 + 1), floor);
       const logs = pieces.filter((piece) => piece.kind === 'log').length || 1;
-      const length = (shape.height * 0.62) / logs;
+      const length = ((shape.height * 0.62) / logs) * LOOK.logFill;
       for (const piece of pieces) this.flying.push(flyingOf(piece, lands, look, way, length, shape.radius));
     }
-    const stump = cut?.height ?? SPENT_STUMP_M;
+    const stump = cut?.height ?? (shape.rise ?? 0) + SPENT_STUMP_M;
     drawn.worked.push(plantAt(shape.foot, { stump }));
     layStump(drawn.marks, shape.foot, stump, shape.radius);
     if (cut) layCut(drawn.marks, cut, shape.radius, CUT_GROWS.tall, CUT_GROWS.wide);
   }
 }
 
-/** A log lying along `way` about `middle`: a six-sided length of bark, each side lit as the sun falls on it, its ends
- *  cut as a stump's top is. */
+/** A log lying along `way` about `middle`: a round length of bark, lit smoothly round as the sun falls on it, its ends
+ *  cut as a stump's top is, its bark's ring no wider than the log. */
 export function layLog(out: number[], middle: Vec3, way: Way, length: number, radius: number): void {
   const across: Vec3 = [-way[1], way[0], 0];
   const along: Vec3 = [way[0], way[1], 0];
-  const toward = (angle: number, reach: number): Vec3 => [
-    across[0] * Math.cos(angle) * reach,
-    across[1] * Math.cos(angle) * reach,
-    Math.sin(angle) * reach,
-  ];
-  for (let side = 0; side < 6; side++) {
-    const angle = ((side + 0.5) / 6) * Math.PI * 2;
-    const facing = toward(angle, 1);
-    const light = 1 - LOG_SHADE + LOG_SHADE * Math.max(0, dot(facing, SUN));
-    const outward = toward(angle, radius * Math.cos(Math.PI / 6));
-    const face: Vec3 = [middle[0] + outward[0], middle[1] + outward[1], middle[2] + outward[2]];
-    const round = toward(angle + Math.PI / 2, 1);
-    const half = radius / 2;
-    quadOut(
-      out,
-      face,
-      along,
-      round,
-      [-length / 2, length / 2, half, -half],
-      [BARK[0] * light, BARK[1] * light, BARK[2] * light],
-    );
-  }
-  for (const end of [-1, 1]) {
-    const centre: Vec3 = [
-      middle[0] + (along[0] * length * end) / 2,
-      middle[1] + (along[1] * length * end) / 2,
-      middle[2],
-    ];
+  const toward = (side: number, reach: number): Vec3 => {
+    const angle = (side / LOG_SIDES) * Math.PI * 2;
+    return [across[0] * Math.cos(angle) * reach, across[1] * Math.cos(angle) * reach, Math.sin(angle) * reach];
+  };
+  const point = (side: number, end: number, reach: number): Vec3 => {
+    const rim = toward(side, reach);
+    return [middle[0] + rim[0] + along[0] * end, middle[1] + rim[1] + along[1] * end, middle[2] + rim[2]];
+  };
+  const half = length / 2;
+  for (let side = 0; side < LOG_SIDES; side++)
+    for (const [turn, end] of [
+      [side, -half],
+      [side + 1, -half],
+      [side + 1, half],
+      [side, -half],
+      [side + 1, half],
+      [side, half],
+    ] as const) {
+      const light = 1 - LOG_SHADE + LOG_SHADE * Math.max(0, dot(toward(turn, 1), SUN));
+      out.push(...point(turn, end, radius), BARK[0] * light, BARK[1] * light, BARK[2] * light, 1);
+    }
+  for (const sign of [-1, 1])
     STUMP_RINGS.forEach(([share, colour], ring) => {
-      const lift = end * ring * 0.002;
-      for (let side = 0; side < 6; side++) {
-        for (const corner of [null, side, side + 1]) {
-          const rim = corner === null ? [0, 0, 0] : toward((corner / 6) * Math.PI * 2, radius * share);
+      const face = sign * (half + ring * 0.002);
+      for (let side = 0; side < LOG_SIDES; side++)
+        for (const turn of [null, side, side + 1])
           out.push(
-            centre[0] + (rim[0] ?? 0) + along[0] * lift,
-            centre[1] + (rim[1] ?? 0) + along[1] * lift,
-            centre[2] + (rim[2] ?? 0),
+            ...point(turn ?? 0, face, turn === null ? 0 : radius * Math.min(1, share)),
             colour[0],
             colour[1],
             colour[2],
             1,
           );
-        }
-      }
     });
-  }
 }
 
 const dot = (one: Vec3, two: Vec3) => one[0] * two[0] + one[1] * two[1] + one[2] * two[2];
@@ -277,8 +276,9 @@ export function leanedPoint(point: Vec3, way: Way, lean: number, sunk = 0): Vec3
 function workedOut(look: NodeLook, drawn: WorkDrawn): void {
   const shape = look.shape;
   if (shape?.kind === 'tree') {
-    drawn.worked.push(plantAt(shape.foot, { stump: SPENT_STUMP_M }));
-    layStump(drawn.marks, shape.foot, SPENT_STUMP_M, shape.radius);
+    const stump = (shape.rise ?? 0) + SPENT_STUMP_M;
+    drawn.worked.push(plantAt(shape.foot, { stump }));
+    layStump(drawn.marks, shape.foot, stump, shape.radius);
   }
   if (shape?.kind === 'rock' && look.face)
     drawn.cracked.push({ ...shape, face: look.face, share: 1, seed: crackSeed(`${look.index}`) });
@@ -314,16 +314,18 @@ function layCut(out: number[], cut: Cut, radius: number, tall: number, wide = 1)
 function layPiece(each: Flying, now: number, frame: WorkFrame, out: number[]): boolean {
   const place = pieceAt(each.piece, now - each.from);
   if (!place) return false;
-  const { at, sunk } = place;
+  const { sunk } = place;
+  // The marks are drawn lifted over the land; a piece lies on it.
+  const where: Vec3 = [place.at[0], place.at[1], place.at[2] - MARKS_LIFT_M];
   const kind = each.piece.kind;
-  if (kind === 'log' && sunk === 0 && now - each.from > each.piece.lands && logTaken(at, frame.feet)) return false;
+  if (kind === 'log' && sunk === 0 && now - each.from > each.piece.lands && logTaken(where, frame.feet)) return false;
   if (kind === 'leaves' || kind === 'dust') {
     const width = kind === 'dust' ? LOOK.dust[0] + (LOOK.dust[1] - LOOK.dust[0]) * sunk : LOOK.clump;
     const fade = kind === 'dust' ? 0.7 * (1 - sunk) : 1;
     const cell = width / PUFF.width;
-    const [toX, toY] = [at[0] - frame.eye[0], at[1] - frame.eye[1]];
+    const [toX, toY] = [where[0] - frame.eye[0], where[1] - frame.eye[1]];
     const apart = Math.hypot(toX, toY) || 1;
-    const lowered: Vec3 = [at[0], at[1], at[2] + width / 2 - (kind === 'dust' ? 0 : sunk * width)];
+    const lowered: Vec3 = [where[0], where[1], where[2] + width / 2 - (kind === 'dust' ? 0 : sunk * width)];
     const ramp = kind === 'dust' ? WOOD_DUST : rampFrom(each.colour);
     layRuns(
       out,
@@ -338,13 +340,13 @@ function layPiece(each: Flying, now: number, frame: WorkFrame, out: number[]): b
     return true;
   }
   if (kind === 'log') {
-    layLog(out, [at[0], at[1], at[2] + each.thick - sunk * each.thick * 2], each.way, each.length, each.thick);
+    layLog(out, [where[0], where[1], where[2] + each.thick - sunk * each.thick * 2], each.way, each.length, each.thick);
     return true;
   }
   const head: Vec3 = [
-    at[0] + (each.way[0] * each.length) / 2,
-    at[1] + (each.way[1] * each.length) / 2,
-    at[2] + each.thick - sunk * each.thick * 2,
+    where[0] + (each.way[0] * each.length) / 2,
+    where[1] + (each.way[1] * each.length) / 2,
+    where[2] + each.thick - sunk * each.thick * 2,
   ];
   markStreak(out, head, [each.way[0], each.way[1], kind === 'chip' ? 0.6 : 0], each.length, each.thick, [
     ...each.colour,
