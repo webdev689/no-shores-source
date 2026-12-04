@@ -32,10 +32,15 @@ when to install it and what each session does at its start and end; this note sa
 - The install sets `NODE_USE_ENV_PROXY=1` in the settings' `env`, and `cargo xtask check` sets it for its steps:
   Node's fetch ignores `HTTPS_PROXY` without it, and the page's tests fetch ship meshes from R2. check-tools fetches
   one; its FAIL means the environment's network rule refuses R2, so start the session in `no-shores-source`.
-- After each push, and before rewriting the hand-off, run `bash tools/claude-toolkit/pr-state.sh`. For each local
-  branch with commits not on `origin/main` it prints them, whether the branch merges cleanly (a pull request that
-  conflicts starts no CI run, and the script fails) and whether origin holds its head. Then read that head's CI
-  state with the GitHub tools.
+- At a session's start, after each push, and before rewriting the hand-off, run `bash tools/claude-toolkit/pr-state.sh`.
+  For each local branch with commits not on `origin/main` it prints them, whether the branch merges cleanly (a pull
+  request that conflicts starts no CI run, and the script fails) and whether origin holds its head. It warns
+  `ANOTHER SESSION` when the branch's newest commit, here or on origin, carries another session's `Claude-Session:`
+  trailer from the last 6 hours (ask before working on it), and `TOO BIG` past 100 files against `origin/main` (the
+  owner's limit). From one `gh api` read of the open pull requests it prints `BASE NOT MAIN` for one that merges into
+  another branch, and for the hand-off its line count, `HAND-OFF STALE` for an "Open pull requests" entry whose pull
+  request merged, and `HAND-OFF MISSING` for an open one not listed. Then read each head's CI state with the GitHub
+  tools.
 - Everything the install fetches is pinned: a commit's full hash, a version, or rtk's archive by its SHA-256. A
   session holds the owner's keys, so what it runs is what was read when it was pinned. Bump a pin on purpose, after
   reading what changed. Git trusts only `REPO_DIR` when another user owns it, never every repository.
@@ -48,9 +53,12 @@ when to install it and what each session does at its start and end; this note sa
   again. `toolkit-data.sh save`, last at a session's end, commits it over the commit it was restored from and rebases
   that onto the branch's tip: a parallel session's save is kept, lines both appended to a log (`*.log`) are both kept,
   where both changed one line this container's wins, and an observation number both took moves past the highest there.
-  A log never restored, or a save with origin out of reach, saves nothing. `toolkit-data-test.sh`, run by check-tools,
-  holds all of that. The claude-mem store, an archive the repository keeps out of git, carries over only where
-  `SHARED_DIR` points at storage that survives.
+  A log never restored, or a save with origin out of reach, saves nothing. A paragraph appended to a note's old path
+  after another save renumbered it is folded into the note at its new number. A save refuses a log holding one number
+  twice or a numbered note with no front matter, naming each. A review saves the log as it starts, with its
+  `review-started.txt`; each restore and save then says "a review started ... and has not completed" until it reads
+  `completed`. `toolkit-data-test.sh`, run by check-tools, holds all of that. The claude-mem store, an archive the
+  repository keeps out of git, carries over only where `SHARED_DIR` points at storage that survives.
 - The SkillsMP and Context7 keys are network secrets the proxy adds to requests; their variables hold only the
   placeholder `proxy-injected`, which check-tools' key check passes without scanning. A real key is still looked for
   on disk.
@@ -74,7 +82,7 @@ when to install it and what each session does at its start and end; this note sa
 | Web research | WebSearch, then WebFetch on the pages that hold the answer. A page that answers 200 with almost no text was built by JavaScript, not refused: read it with the preinstalled Chromium (`page.goto(url, { waitUntil: 'networkidle' })`, then `document.body.innerText`). reddit is closed to WebSearch; GameSpot, GameFAQs, Tom's Hardware and dotesports refuse WebFetch, and fandom answers 402, so spend no calls on them. A research worker tags each fact as read on the page or taken from a search summary, and says up front which fetches failed. A DNS failure is the environment's allowlist, which the owner can widen, not a refusal. A PDF comes back as binary: run `pdftotext -layout` on the file WebFetch saved. |
 | claude-code-setup | Run "recommend Claude Code automations for this project" when the setup is reviewed or a new stack arrives; adopt only what the other tools do not already cover. |
 | task-observer | Log each correction, tool clash or slow rule with its `new-observation.sh` into `$SHARED_DIR/task-observer`, never the repo. Workers never log; they end with an "OBSERVATIONS:" line and the controller logs it. The owner approves every rule change at a review. |
-| Numbers in flight | `bash tools/claude-toolkit/numbers-in-flight.sh [pull request...]` lists the asks, refusals and foe types each pull request's head adds over `main` (git only: it fetches `refs/pull/*/head`; a closed head never merged shows too). Run it before taking a new wire number ([[Branches and Merging]]). |
+| Numbers in flight | `bash tools/claude-toolkit/numbers-in-flight.sh [pull request...]` prints, registry by registry, the numbers `main` holds and those each pull request's head adds over it: asks, refusals, foe types, dice purposes, fleet events, event kinds and marks (git only: it fetches `refs/pull/*/head`; a closed head never merged shows too). Run it before taking a new number, and take one none of them holds ([[Branches and Merging]]). Each registry the compiler does not hold (an enum's) has a test that its values are distinct. |
 | Syntax hook | "syntax check failed" after an Edit or Write means fix it now. |
 | Commit guard | The clone's pre-commit hook refuses `.zip` archives, C2PA-stamped PNGs, line-ending flips, symbolic links and staged files Prettier would rewrite; its commit-msg hook refuses a first line over 100 characters or holding a trailer, and in a cloud session a commit without its `Claude-Session:` trailer. Write a body with `git commit -F - <<'EOF'`. Never bypass a hook with `--no-verify`. |
 | Push guard | The clone's pre-push hook runs the quick checks on the worktree pushed, over the files the push changes (`cargo xtask repo`; `npm run -s schema` when `generated/` is older than the schema; `npm run -s types` when a script, a `tsconfig.json`, a `package.json` or a `.fbs` changed; ESLint on the changed TypeScript and JavaScript; `cargo check --workspace --all-targets` when Rust changed) and refuses the push at the first that fails, naming it; run the push with a Bash timeout of 600000 ms. It refuses to push a commit that is not the worktree's `HEAD`, since the checks read the worktree. It also refuses a push from a branch other than `main` that would start a publishing workflow (one with push paths and no branch filter), naming it; `ALLOW_PUBLISH=1 git push ...` only with the owner's yes. A branch that merged `main` where `main` changed such a path is refused too: the push would start that workflow. |
@@ -109,9 +117,11 @@ when to install it and what each session does at its start and end; this note sa
   `node --test --test-concurrency=1 <file>` (each test's milliseconds). A new test stays under about 1 s on one core.
 - Each finding is measured before it is fixed: write the test that would catch it, with fixture values where the buggy
   output differs from the expected, run it, and size the fix to what fails, not to the finding's wording.
-- The fixes are done when reverting each one's own lines alone (never the whole file or a stash) fails its new
-  assertion with that assertion's message, a side-effect review of the merged diff finds nothing beyond each fix's
-  stated change, and each finding is checked off against the pull request's text.
+- The fixes are done when reverting each one's own lines alone fails its new assertion with that assertion's message
+  (`bash tools/claude-toolkit/mutate.sh <file> <old text> <new text> -- <test command>` swaps the passage, runs the
+  test and writes the file back with a fresh time; never the whole file from git or a stash), a side-effect review of
+  the merged diff finds nothing beyond each fix's stated change, and each finding is checked off against the pull
+  request's text.
 
 ## Workers
 
@@ -126,18 +136,29 @@ the one full check on the pull request.
   gets Serena pinned to its worktree, Context7, Headroom, claude-mem and SkillsMP, and a
   worktree ready to test: the main checkout's `node_modules` linked, `CARGO_TARGET_DIR` unset so it builds into its
   own `target/`, and `npm run -s fixtures` run with the other files Rust tests write for the page ([[Testing]]), again
-  whenever the branch or head moved, one worktree at a time.
-  `$WORKER_BASE` is the worktree's fork commit, which the worker's reviewer diffs from.
-  A read-only reviewer sub-agent in a worktree of its own links `node_modules`, `generated/`, `target/` and
-  `client/public/` from the main checkout instead. Only a read-only reviewer links `target/`: a worktree that builds
-  gets its own `CARGO_TARGET_DIR`, since builds keep the path of the checkout that made them.
-- run-worker.sh refuses a start while 2 workers run (the owner's cap; `WORKERS_MAX`), with under 15 GB free, or with a
-  brief naming vitest or a single `tsc -p`. As a worker exits it is audited, resumed once if its reply lacks the INBOX
-  or OBSERVATIONS line, and what it left running in its worktree is stopped.
+  whenever the branch or head moved, under the machine's cargo lock.
+  `$WORKER_BASE` is the worktree's fork commit, which the worker's reviewer diffs from. The waiter finds the reports
+  folder beside the worktree of that name (`git worktree list`), as run-worker.sh makes it.
+- One cargo build runs at a time on the machine, across checkouts, workers and Agent-tool sub-agents: the install lays
+  the kit's `cargo-lock.sh` as `cargo` in `~/.local/bin`, ahead of `~/.cargo/bin`. A build, test, check, clippy, bench,
+  doc or xtask takes the lock `/tmp/cargo-build.lock` and holds it until it ends; another waits, saying so. A cargo
+  under the lock already, rust-analyzer's checks, `run` and the other subcommands go at once.
+- A cargo-free worker or read-only reviewer gets every built output the tests read from a built checkout with
+  `bash tools/claude-toolkit/workers/page-worker-setup.sh <worktree> [<built checkout>]`: the packages, `generated/`
+  and `client/public/` linked, the protocol's fixtures and the WebAssembly copied into a `target/` of its own. It
+  fails naming each `target/` file a test reads that is still missing. Never link a whole `target/`: builds keep the
+  path of the checkout that made them.
+- run-worker.sh refuses a start while 2 workers run (the owner's cap; `WORKERS_MAX`), with under 15 GB free, under the
+  name of a live worker, or with a brief naming vitest or a single `tsc -p`. A fresh start is refused on a HEAD no
+  origin branch holds (a pushed head passed the push checks), and, when the brief has a line `Base: <commit>`, on any
+  other commit. As a worker exits it is audited, resumed once if its reply lacks the INBOX or OBSERVATIONS line or the
+  audit says PINS NOT RUN, and what it left running in its worktree is stopped.
 - After a merge, `bash tools/claude-toolkit/workers/clear-target.sh <name>` deletes that worktree's `target/` once its
   head is on origin/main; the worktree and its scratch stay. Delete an Agent sub-agent's own `CARGO_TARGET_DIR` too.
 - An Agent-tool isolation worktree starts from main: its brief gives the base, makes its first command
   `git switch -c <name> <base>`, and says "run the code-review skill on your diff", since a sub-agent has no Agent tool.
+  Its shell refuses compound commands, a git command after another, `git -C`, `$(...)` and heredocs; the kit's
+  SubagentStart hook tells every sub-agent so, beside its caveman voice.
 - Every brief starts from `tools/claude-toolkit/workers/brief-common-template.md`.
 - A run that ends with tracked work left uncommitted, or with its report (`~/wt/reports/<name>.md`) older than its last
   commit, is resumed once with the finish steps; its log says `WORKER <name> UNCOMMITTED` or `REPORT STALE`. A worker
@@ -150,7 +171,14 @@ the one full check on the pull request.
   ponytail:ponytail-review on its diff, even for a one-line change.
 - Before merging a worker's branch: `python3 tools/claude-toolkit/workers/audit.py <worktree>` (its MISSING line must
   say none; it says UNCOMMITTED for edits left out of the worker's commits and TYPES FAIL when `npm run -s types`
-  fails) and a ponytail review of its diff.
+  fails) and a ponytail review of its diff. It reads the worker's own change, from its fork commit (`BASE`), or main's
+  newest merge into the branch, and prints `PINS NOT RUN` for each test the change reaches that the transcript never
+  ran (each changed crate's whole tests, not `--lib` alone; room-wasm's fingerprints and the server's tests of the
+  room's WebAssembly for a crate it builds on; the room's planned-layout tests for a layout change); `DRAWN, NO PICTURE`
+  for a change to what the game draws with no picture under `target/` or in the report newer than it; `NOTE QUOTES`
+  for a line of a note on the changed code that quotes a number the diff removed; and `NEVER FAILS` for a new test that
+  passes with the change's code taken back to the base (run in the worktree, which comes back as it was), each to clear
+  or answer with "not needed, because".
 - Before a sweep goes into a brief, count its reach repo-wide. Past a handful, a rule's breaches are swept whole by one
   hand, or put to the owner first if the rule's reach is unclear. A content line to reword is grepped by its opening
   across code, tests and notes, its scene's consumers are read for order coupling, and the brief names which content

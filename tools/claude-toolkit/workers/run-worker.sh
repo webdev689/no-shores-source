@@ -11,7 +11,9 @@
 # Late owner changes: append them to <worktree>/../reports/inbox-<name>.md; the worker re-reads it before each commit
 # and before its final report. Stop/--resume only for changes that invalidate work in progress.
 # Stop a worker: `bash stop-worker.sh <worktree>` (pid file); never pkill -f.
-# Refused (exit 3): a start past WORKERS_MAX live workers (the owner's 2) or with under 15 GB free on the disk.
+# Refused (exit 3): a start past WORKERS_MAX live workers (the owner's 2), with under 15 GB free on the disk, or under a
+# name a live worker holds. Refused (exit 2), on a fresh start: a worktree whose HEAD no origin branch holds (a pushed
+# head has passed the pre-push checks), or not at the commit the brief names on a line `Base: <commit>`.
 KIT_DIR=${KIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}; SHARED_DIR=${SHARED_DIR:-$HOME/toolkit-data}; export KIT_DIR SHARED_DIR
 set -u; WT=$(cd "$1" && pwd); BRIEF=$2; MODE=${3:-}; NAME=$(basename "$WT"); OUT=$(dirname "$WT")/reports; mkdir -p "$OUT"
 cd "$WT"
@@ -26,16 +28,28 @@ PROMPT=$(cat "$BRIEF" 2>/dev/null); [ -n "$PROMPT" ] || refuse "brief $BRIEF is 
 # client's tests. A line that forbids them ("never", "not", "no", "avoid", "instead", "refuse") passes.
 bad=$(grep -inE 'vitest|tsc -p [^ `<]' "$BRIEF" | grep -viE "never|not |n't|no |avoid|instead|refuse" | head -2 | tr '\n' ' ')
 [ -z "$bad" ] || refuse "brief $BRIEF names vitest or a single tsc -p: $bad(use npm run -s types, node --test)" 2
+# A fresh start begins on checked code: the commit the brief names, held by an origin branch.
+if [ "$MODE" != "--resume" ] && head=$(git rev-parse -q --verify HEAD 2>/dev/null); then
+  base=$(sed -nE 's/^Base: *`?([^` ]+)`?.*/\1/p' "$BRIEF" | head -1)
+  [ -z "$base" ] || [ "$(git rev-parse -q --verify "$base^{commit}")" = "$head" ] ||
+    refuse "the worktree's HEAD ${head:0:12} is not the brief's Base: $base; make the worktree at it" 2
+  held() { [ -n "$(git branch -r --contains HEAD 2>/dev/null)" ]; }
+  held || { git fetch -q origin 2>/dev/null; held; } ||
+    refuse "no origin branch holds the worktree's HEAD ${head:0:12}; push it first, so the worker starts on checked code" 2
+fi
 # At most WORKERS_MAX workers at once (the owner's 2 on this 4-core machine), and none with under 15 GB free: more
 # swamped the CPU, and a full disk killed checks mid-run. The lock makes two starts at once count each other.
 exec 8> "$OUT/.start.lock"; flock 8
+# A name is claimed once: a second start would share the first's log, inbox and pid file.
+[ -s "$OUT/$NAME.pid" ] && kill -0 "$(cat "$OUT/$NAME.pid")" 2>/dev/null &&
+  refuse "a worker named $NAME is running (pid $(cat "$OUT/$NAME.pid")); stop it (stop-worker.sh) or pick another name" 3
 live=0; for f in "$OUT"/*.pid; do
   [ "$f" != "$OUT/$NAME.pid" ] && [ -s "$f" ] && kill -0 "$(cat "$f")" 2>/dev/null && live=$((live + 1))
 done
 [ "$live" -lt "${WORKERS_MAX:-2}" ] || refuse "$live workers already running (the cap is ${WORKERS_MAX:-2}); start this one when one ends" 3
 free=$(df -Pk "$WT" | awk 'NR == 2 {print $4}')
 [ "$free" -ge $((15 * 1024 * 1024)) ] || refuse "$((free / 1048576)) GB free, under 15 GB; clear merged worktrees' target/ (clear-target.sh)" 3
-echo $$ > "$OUT/$NAME.pid"; trap 'rm -f "$OUT/$NAME.pid"' EXIT; exec 8>&-
+echo $$ > "$OUT/$NAME.pid"; trap '[ "$(cat "$OUT/$NAME.pid" 2>/dev/null)" != $$ ] || rm -f "$OUT/$NAME.pid"' EXIT; exec 8>&-
 INBOX="$OUT/inbox-$NAME.md"
 # A fresh run starts an empty inbox: one left by an earlier worker of this name is kept aside, not handed on.
 [ "$MODE" != "--resume" ] && [ -f "$INBOX" ] && mv "$INBOX" "$OUT/inbox-$NAME.$(date +%Y%m%d%H%M%S).md"
@@ -51,16 +65,16 @@ unset CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
 # A worktree holds only what git tracks. Link the main checkout's packages, and build here what the client's tests read
 # and git ignores (the generated messages, the WebAssembly, and the fixtures Rust tests write: the protocol's messages,
 # the schedule, the arts' first levels and the native elite layouts), so the worker's tests run as the main checkout's
-# do, on its own Rust. Built again when the branch or head moved since the last build; one worktree builds at a time,
-# so parallel starts queue instead of racing for the CPU.
+# do, on its own Rust. Built again when the branch or head moved since the last build, under the machine's one cargo
+# lock (cargo-lock.sh), so parallel starts and other checkouts' builds queue instead of racing for the CPU and disk.
 MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 [ -e node_modules ] || [ ! -d "$MAIN/node_modules" ] || ln -s "$MAIN/node_modules" node_modules
 stamp="$(git rev-parse --abbrev-ref HEAD) $(git rev-parse HEAD)"
 if [ -f package.json ] && [ "$(cat target/.worker-built 2>/dev/null)" != "$stamp" ]; then
-  ( flock 9
+  ( flock 9; export CARGO_LOCK_HELD=1
     { npm run -s fixtures && cargo test -q -p room written_for &&
       cargo test -q -p room-wasm every_elite_dungeon_answers; } >> "$OUT/$NAME.log" 2>&1 && echo "$stamp" > target/.worker-built
-  ) 9> "$OUT/.setup.lock" ||
+  ) 9>> "${CARGO_LOCK:-/tmp/cargo-build.lock}" ||
     echo "run-worker.sh: the worktree's generated messages, WebAssembly or test fixtures did not build; see $OUT/$NAME.log" >&2
 fi
 [ -f .serena/project.yml ] || yes n | serena project create --name "$NAME" $(bash "$KIT_DIR/serena-languages.sh" "$WT") "$WT" >/dev/null 2>&1   # "n": extra-server prompts abort without a terminal
@@ -127,11 +141,12 @@ if [ ! -f "$REPORT" ] || [ "$(stat -c %Y "$REPORT")" -lt "$(git log -1 --format=
   echo "WORKER $NAME REPORT STALE: resumed once to finish and write it" >> "$OUT/$NAME.log"
   work "Your run ended with your report ($REPORT) older than your last commit. Re-read your inbox, finish what your brief and inbox still ask (a review you started included), run the brief's checks, commit, write this round's report and give the final reply the brief asks for." -c
 fi
-# Audit the run as it ends; a final reply without its INBOX or OBSERVATIONS line is resumed once to add them.
+# Audit the run as it ends; a final reply without its INBOX or OBSERVATIONS line is resumed once to add them, and a run
+# that skipped the pinned tests its change reaches is resumed once to run them.
 aud=$(python3 "$KIT_DIR/workers/audit.py" "$WT" 2>&1); printf '%s\n' "$aud" >> "$OUT/$NAME.log"
-if grep -qE 'OBSERVATIONS: line|INBOX NOT ACKED' <<< "$aud"; then
-  echo "WORKER $NAME REPLY LINES MISSING: resumed once" >> "$OUT/$NAME.log"
-  work "Your final reply lacks its INBOX or OBSERVATIONS line (audit: $(grep -E 'OBSERVATIONS: line|INBOX NOT ACKED' <<< "$aud" | tr '\n' ' ')). Re-read your inbox and give the final reply again, ending with the INBOX and OBSERVATIONS lines the brief asks for." -c
+if grep -qE 'OBSERVATIONS: line|INBOX NOT ACKED|PINS NOT RUN' <<< "$aud"; then
+  echo "WORKER $NAME REPLY LINES OR PINS MISSING: resumed once" >> "$OUT/$NAME.log"
+  work "The audit of your run says: $(grep -E 'OBSERVATIONS: line|INBOX NOT ACKED|PINS NOT RUN' <<< "$aud" | tr '\n' ' '). Run each pinned test it names (fix and commit what fails), re-read your inbox, and give the final reply again, ending with the INBOX and OBSERVATIONS lines the brief asks for." -c
 fi
 # Stop what the worker left running (a preview server, a watcher): each process whose folder is in its worktree, but
 # this script and its callers. The Bash tool gives each command a session of its own, so the session can't find them.

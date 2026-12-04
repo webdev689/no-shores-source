@@ -3,7 +3,9 @@
 # archive and a review on one side, a new observation on the other, and lines both append to a log), an observation
 # number both take is moved on, the merged log comes back to the container that saved, a log never restored is not
 # saved over the branch, an origin out of reach saves and restores nothing, and a restore that failed can be made
-# again, but never twice. Exits non-zero naming what failed; check_tools.py runs it.
+# again, but never twice. A paragraph appended at a renumbered note's old path is folded into it, a tree holding a
+# number twice or a note with no front matter is refused, naming them, and a review another session started and saved
+# is reported by restore until it completes. Exits non-zero naming what failed; check_tools.py runs it.
 set -euo pipefail
 KIT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 git init -q --bare "$T/origin.git"; git init -q "$T/repo"; cd "$T/repo"
@@ -65,4 +67,32 @@ grep -q 'status: actioned' "$D/observation-log/0001-one.md" || fail "a restore m
 far save >/dev/null || fail "a log restored late could not be saved"
 mv "$D/observation-log/0003-three.md" "$D/observation-log/archive/"; far restore >/dev/null
 [ ! -f "$D/observation-log/0003-three.md" ] || fail "a second restore brought back a file moved to the archive"
+# A note renumbered by a save, then a paragraph appended at its old path: folded into the note, no headerless file.
+run A save; run B save
+obs "$A/observation-log/0006-alpha.md" open; obs "$B/observation-log/0006-beta.md" open
+run B save; run A save
+[ -f "$A/observation-log/0007-alpha.md" ] || fail "the clash this case needs did not renumber 0006-alpha"
+printf '**Second instance:** appended at the old path.\n' >> "$A/observation-log/0006-alpha.md"
+folded=$(SHARED_DIR="$T/A" REPO_DIR="$T/repo" bash "$KIT/toolkit-data.sh" save) || fail "a fragment's save failed"
+git fetch -q origin toolkit-data; tip=$(git rev-parse FETCH_HEAD)
+show observation-log/0007-alpha.md | grep -q 'Second instance' && ! show observation-log/0006-alpha.md >/dev/null ||
+  fail "a paragraph appended to a renumbered note came back as a file at its old path"
+grep -q 'folded into 0007-alpha.md' <<<"$folded" || fail "the fold was not said: $folded"
+# A tree holding one number twice, or a note with no front matter, is refused, naming them, and origin keeps its tip.
+# (A number the branch's tip holds is moved on, so the two here are both new.)
+obs "$A/observation-log/0009-one.md" open; obs "$A/observation-log/archive/0009-two.md" open
+printf 'no header\n' > "$A/observation-log/0008-bare.md"
+said=$(SHARED_DIR="$T/A" REPO_DIR="$T/repo" bash "$KIT/toolkit-data.sh" save 2>&1) && fail "a doubled number was saved"
+grep -q 'share a number: .*0009-one.md .*0009-two.md' <<<"$said" ||
+  grep -q 'share a number: .*0009-two.md .*0009-one.md' <<<"$said" || fail "the doubled number was not named: $said"
+grep -q 'no front matter: .*0008-bare.md' <<<"$said" || fail "the note with no front matter was not named: $said"
+[ "$(git ls-remote origin refs/heads/toolkit-data | cut -f1)" = "$tip" ] || fail "a refused save changed origin"
+rm "$A/observation-log/archive/0009-two.md" "$A/observation-log/0008-bare.md"
+# A review started in one session and saved: a fresh container's restore says so; a completed one is not said.
+echo "started 2026-12-04 13:00" > "$A/review-started.txt"; run A save
+SHARED_DIR="$T/E" REPO_DIR="$T/repo" bash "$KIT/toolkit-data.sh" restore | grep -q 'a review started 2026-12-04 13:00' ||
+  fail "a restore did not report the review another session started"
+echo "completed 2026-12-04" > "$A/review-started.txt"; run A save
+! SHARED_DIR="$T/F" REPO_DIR="$T/repo" bash "$KIT/toolkit-data.sh" restore | grep -q 'a review' ||
+  fail "a restore reported a completed review"
 echo "toolkit-data-test: passed"

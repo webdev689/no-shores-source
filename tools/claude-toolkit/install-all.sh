@@ -133,6 +133,12 @@ if not os.path.exists(p): sys.exit(0)
 body = re.sub(r'\A---.*?---\s*', '', open(p, encoding='utf-8').read(), flags=re.S)
 note = ('\n\nScope: you are a sub-agent. Your report goes to the main Claude, never straight to the user. '
         'Keep code, comments, commits, docs, ledger and memory files, and anything a person will read in normal prose.')
+# The Agent tool's isolation worktree has a stricter shell than the session that sends a sub-agent there, which the
+# sender cannot see from its side: every sub-agent is told it here, so no brief has to remember it.
+note += ('\n\nIn an Agent-tool isolation worktree (.claude/worktrees/agent-*): it starts from main, so your first command '
+         'is `git switch -c <name> <base>` with the base your brief names. Its shell refuses compound commands: run '
+         'one plain command per call, and one git command per call with no `git -C`, no `$(...)` and no heredoc; '
+         'put anything longer in a script in your scratchpad and run it alone; write files with the Write tool.')
 print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SubagentStart', 'additionalContext': 'CAVEMAN MODE ACTIVE (sub-agent only)\n\n' + body + note}}))
 EOF
 # rtk (rtk-ai/rtk, Apache-2.0 edition): PreToolUse hook that compacts noisy Bash output (git status/log, ls, find).
@@ -148,6 +154,8 @@ tmp=$(mktemp -d) && curl -fsSL -o "$tmp/rtk.tgz" \
   && echo "$rtk_sum  $tmp/rtk.tgz" | sha256sum -c --quiet - && tar -xzf "$tmp/rtk.tgz" -C "$tmp" rtk \
   && mkdir -p ~/.local/bin && install -m 755 "$tmp/rtk" ~/.local/bin/rtk && rm -rf "$tmp" \
   && rtk init -g --auto-patch
+# One cargo build at a time on the machine: the kit's cargo (cargo-lock.sh) in ~/.local/bin, ahead of ~/.cargo/bin.
+mkdir -p ~/.local/bin && install -m 755 "$KIT_DIR/cargo-lock.sh" ~/.local/bin/cargo
 mkdir -p ~/.config/rtk && cat > ~/.config/rtk/config.toml <<'EOF'
 # Code reads, searches and diffs pass through untouched; only status/log/ls noise is compacted.
 # find stays exact too: rtk's find silently skipped .worktrees/, out/ and .serena/, so a search could miss files.
