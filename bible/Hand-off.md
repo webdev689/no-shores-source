@@ -21,8 +21,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #352 The sea, the islands and fishing (paused): the owner's listings of 1 December
 - #355 Hand-off: #353 merged and deployed; the nightly's Rust sweep fails on main since #351
 - #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
-- #365 Underbough, the first explore hub: a villa round a great oak, the Breach's gate in a hollow of its own, and its
-  Pathway Gate open onto a forest ride
+- #365 Underbough, the first explore hub: a villa round a great oak with houses to buy, the Breach's gate, and a
+  forest ride
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
@@ -231,15 +231,20 @@ yet played by hand or with other players in a deployed room.
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Underbough (#365)**: judge the town, its open Pathway Gate and the forest ride from their pictures (the pull
-  request links them, by day and by night), then say yes or no to the merge. Its audit is done: every finding was
-  shown by a failing test, fixed, and the fix reverted to see that test fail. Its houses are bought as Overlook's are,
-  one home an account, each owner entering their own behind a shared door
+  request links them, by day and by night), and a villa home's open stair with a rail, the owner's pick, from its
+  day pictures; then say yes or no to the merge. Both audits are done: every finding was shown by a failing test,
+  fixed, and the fix reverted to see that test fail; the pull request lists them. Its houses are bought as Overlook's
+  are, one home an account, each owner entering their own behind a shared door
   ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Merge when
-  no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs no longer reads as
-  a run on the page, so one under way could not be rejoined or left back to a gate (traced on the page's side; the
-  room's unchecked). Two questions wait in [[Open Questions]]: where the story's choice to embark is made now the
-  pathway is an open gate, and whether the held map should show the ride. #369 (Explore's forest) is built on this
-  branch.
+  no one is in a home or buying one: the accounts' migration and the new accounts go live minutes before the new
+  rooms, whose old code still opens a home by the name the migration moved its pieces from (the effect unchecked).
+  Merge also when no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs
+  no longer reads as a run on the page, so one under way could not be rejoined or left back to a gate (traced on the
+  page's side; the room's unchecked). The Sunken Gate's sound still says "on the Downs": changing
+  `content/audio/freesound.json` starts the publishing workflow, so it waits for the owner's yes. Four questions wait
+  in [[Open Questions]] under Explore: whether a fall in Underbough kills, where the ship lies back at sea, where the
+  story's choice to embark is made now the pathway is an open gate, and whether the held map should show the ride.
+  #369 (Explore's forest) is built on this branch.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -340,8 +345,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   section's edge, and a rider on the horse's boost can still come in over the dell's banks from the ride before the
   warning runs out (on foot none can). Untested glue, each over a tested function: the hub's arrival not looking over
   a parapet, its plants reaching the city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a
-  phone; the last pictures predate the great trees' sink on a slope (at most 0.17 m) and the houses' insides. The
-  houses are tested offline only: a villa's two storeys, its stair and its upstairs furnishing are unseen, and two
+  phone; the last town pictures predate the great trees' sink on a slope (at most 0.17 m) and the woods kept clear of
+  roofs. The houses are tested offline only: the stair is pictured by day, its night and the upstairs furnishing
+  unseen, and two
   owners behind one door are unplayed in a deployed room. The migration that gives each home owned its id runs on the
   live accounts with the merge.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
