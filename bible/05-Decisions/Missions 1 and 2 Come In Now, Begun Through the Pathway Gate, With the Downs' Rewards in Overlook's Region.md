@@ -30,11 +30,21 @@ The owner's answers to the questions that followed:
 > Asked whether foes felled at that step with another house's spells, by a player who also holds another house's Art,
 > should count, the owner chose "Only their own house's" ("Only foes felled with the spells of the house whose quest it
 > is count").
+>
+> Asked whether Missions 1 and 2 should be playable by every player once this change merges, or stay in the Test Room
+> until the owner has walked them there, the owner chose "Every player" ("Missions 1 and 2 are in the game for everyone
+> when this merges").
+>
+> Asked whether the three new house quests should be playable by every player once it merges, the houses' old roads,
+> the only way to earn a house's Art, all running through the Saltgrass Downs, the owner chose "Every player" ("The new
+> house quests replace the roads for everyone when this merges").
 
 ## What it settles
 
 - **Missions 1 and 2 come in with Underbough's change**, working with the new system, not after it.
 - **Every patrol zone, the passages and all they hold are gone**, with the code that served them.
+- **Missions 1 and 2 and the three new house quests are played by everyone once Underbough's change merges**;
+  the houses' quests replace the roads.
 - **A mission is begun by walking through Underbough's pathway gate**, which offers the choice: begin a mission
   waiting, or ride on into the forest.
 - **The dungeon of the day is picked each day from the forest's dungeons.**
