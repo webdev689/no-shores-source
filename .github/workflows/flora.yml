@@ -7,6 +7,8 @@ name: flora
 # the run has published.
 on:
   push:
+    # Only main publishes on a push, so a branch merging main starts nothing; a branch starts it by hand.
+    branches: [main]
     paths: [tools/flora/**, .github/workflows/flora.yml]
   workflow_dispatch:
 
