@@ -114,6 +114,16 @@ export function blockPlace(
   return { node, facing: (door ?? back)?.facing ?? facing };
 }
 
+/** How the room stands one joining the block at `depth` on the trip `trek`: back into the block a way that failed
+ *  left, the trip is swapped back (`trek_step_back`); then out of its dungeon before its door, come back from the next
+ *  block inside its way on, else at its arrival (`forest_arrived`). */
+export function cameInto(trek: TrekState | null | undefined, depth: number): 'in' | 'back' | 'dungeon' {
+  if (!trek) return 'in';
+  if (trek.dungeon && trek.depth === depth) return 'dungeon';
+  const [now, from] = trek.from === depth && trek.depth !== depth ? [depth, trek.depth] : [trek.depth, trek.from];
+  return now > 0 && from > now ? 'back' : 'in';
+}
+
 /** The forest's refusals, as the room numbers its answers (crates/gear `Refusal`, plus one): fallen, and NoTrek to
  *  WavesStanding. */
 export const FALLEN = 184;

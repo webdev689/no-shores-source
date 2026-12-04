@@ -7,7 +7,7 @@ import type { TrekState } from '../../network/forestMessages.ts';
 import { startForestDoors } from '../../rules/forestRules.ts';
 import { Foot } from '../foot.ts';
 import { weekOf } from '../guild/guildLaw.ts';
-import { forestRoomName } from '../rooms.ts';
+import { forestDungeonBase, forestRoomName } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { TURNED } from './forestWays.ts';
 import { ForestGame, type ForestHost } from './forestGame.ts';
@@ -33,7 +33,7 @@ type Stood = { readonly room: string; readonly came: string } | null;
 function forest(now = Date.now()) {
   const told: string[] = [];
   const entered: (() => Promise<unknown>)[] = [];
-  const state = { fails: 0, now, foot: null as unknown };
+  const state = { fails: 0, now, foot: null as unknown, dungeons: [] as string[] };
   const host = {
     module: Promise.resolve(compiled),
     context: { forge: { forget: () => undefined }, walker: { player: { body: { x: 0, y: 0 } } } },
@@ -49,7 +49,7 @@ function forest(now = Date.now()) {
     tell: (words: string) => void told.push(words),
     now: () => state.now,
     behindVeil: (_words: string, work: () => Promise<void>) => void work(),
-    forestDungeon: async () => undefined,
+    forestDungeon: async (into: { base: string }) => void state.dungeons.push(into.base),
   } as unknown as ForestHost;
   const game = new ForestGame(host);
   const inner = game as unknown as {
@@ -57,7 +57,7 @@ function forest(now = Date.now()) {
     block: { room: string; came: string } | null;
     into(trek: TrekState, hub: NodeInfo, left: unknown): void;
     home(left: unknown): void;
-    ask(foot: unknown, kind: string, yes: (trek: TrekState) => void, send: () => void): void;
+    ask(foot: unknown, kind: string, hub: NodeInfo, from: unknown, send: () => void): void;
   };
   inner.doors = doors;
   const settled = () => new Promise((done) => setTimeout(done, 0));
@@ -95,32 +95,33 @@ test('a Go on or Back whose next block fails stands the player back where the ro
   assert.deepEqual(stood()?.came, 'in', 'home failed stands one at the way in');
 });
 
-test('a Go on the room answers only after the page said no answer still takes the player on', async () => {
-  const { game, inner, state, told, settled } = forest();
+test('an ask the room answers only after the page said no answer is still followed where the trip went', async () => {
+  const { game, inner, state, told, settled, stood } = forest();
   const week = weekOf(state.now);
-  const held = { gear: { answered: 3, answer: 0, trek: trek(2, 1) } };
+  const depth = [1, 2, 3, 4, 5, 6, 7, 8].find((each) => doors.tract(HUB.id, week, each)?.door) ?? 0;
+  inner.into(trek(depth, depth - 1), HUB, null);
+  await settled();
+  const block = inner.block;
+  const held = { gear: { answered: 3, answer: 0, trek: trek(depth, depth - 1) } };
   state.foot = { node: { id: 'elsewhere' }, held };
-  let went: TrekState | null = null;
-  inner.ask(
-    state.foot,
-    'forestOn',
-    (moved) => void (went = moved),
-    () => undefined,
-  );
+  inner.ask(state.foot, 'forestOn', HUB, block, () => undefined);
   state.now += 11_000;
   game.frame(false);
   assert.deepEqual(told, ['No answer. Try again.']);
-  inner.ask(
-    state.foot,
-    'forestOn',
-    (moved) => void (went = moved),
-    () => undefined,
-  );
-  assert.deepEqual(told, ['No answer. Try again.'], 'the player may ask again');
-  held.gear = { answered: 4, answer: 0, trek: trek(3, 2, week) };
+  held.gear = { answered: 4, answer: 0, trek: trek(depth + 1, depth) };
   game.frame(false);
   await settled();
-  assert.deepEqual(went, trek(3, 2, week), 'the trip the room moved is followed');
+  assert.equal(stood()?.room, forestRoomName(HUB.id, week, depth + 1), 'the trip the room moved is followed');
+  // The door asked, unanswered, then a Go on asked: the door's late yes goes into the dungeon, not on.
+  held.gear = { answered: 5, answer: 0, trek: trek(depth, depth - 1) };
+  inner.ask(state.foot, 'forestDungeon', HUB, block, () => undefined);
+  state.now += 11_000;
+  game.frame(false);
+  inner.ask(state.foot, 'forestOn', HUB, block, () => undefined);
+  held.gear = { answered: 6, answer: 0, trek: { ...trek(depth, depth - 1), dungeon: true } };
+  game.frame(false);
+  await settled();
+  assert.deepEqual(state.dungeons, [forestDungeonBase(HUB.id, week, depth)], 'into the dungeon behind the door');
 });
 
 test('a way that fails home stands the player where the hub town’s room does: the ride’s end only for a trip home', async () => {
@@ -198,4 +199,8 @@ test('a trip that fails from a block joins the block again, standing the player 
   state.foot = { node: { id: forestRoomName(HUB.id, week, 2) }, held: { gear: { trek: trek(2, 1) } } };
   await game.rejoin()?.();
   assert.equal(stood()?.came, 'in', 'come in by its way in');
+  // A Go on the room said yes to that the page had not followed yet: the room swaps the trip back (`trek_step_back`).
+  state.foot = { node: { id: forestRoomName(HUB.id, week, 2) }, held: { gear: { trek: trek(3, 2) } } };
+  await game.rejoin()?.();
+  assert.equal(stood()?.came, 'back', 'the trip swapped back, inside its way on');
 });
