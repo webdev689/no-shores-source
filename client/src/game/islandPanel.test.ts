@@ -24,7 +24,7 @@ const node = (id: string, kind: NodeInfo['kind'], name: string, more: object = {
   ({ ...WHERE, id, kind, name, ...more }) as unknown as NodeInfo;
 const NODES = [
   node('overlook-social', 'social', 'Overlook', {
-    stations: [{ kind: 'weaponsmith' }, { kind: 'mail' }, { kind: 'veiled' }],
+    stations: [{ kind: 'weaponsmith' }, { kind: 'mail' }, { kind: 'veiled' }, { kind: 'angler' }],
   }),
   node('saltgrass-downs', 'patrol', 'The Saltgrass Downs', {
     resources: [{ at: [0, 0], holds: 'iron' }, { at: [0, 0], holds: 'herbs' }, { at: [0, 0] }],
@@ -187,7 +187,7 @@ test('each region shows its own places: the port and the Playlist only in the po
 test('the port’s snapshot names its counters and moorings; the Playlist’s banner what is on today and this week', () => {
   const panel = islandPanelOf(ISLAND, true, FACTS);
   const rows = Object.fromEntries(panel.port?.rows ?? []);
-  assert.equal(rows['Counters'], 'Weaponsmith, Postmaster, the houses');
+  assert.equal(rows['Counters'], 'Weaponsmith, Postmaster, the houses, Angler');
   assert.equal(rows['Moorings'], '2 ships by its pier');
   assert.equal(panel.port?.act.words, 'Land in its plaza');
   const banner = Object.fromEntries(panel.playlist?.rows ?? []);
