@@ -1,6 +1,6 @@
-// A Chasm's moving platform on the page (crates/dungeon/src/platform.rs): where the room's clock puts it, by the same
-// pure function of the tick the rules move it by, so the page draws it, stands it in its course and hears it grind
-// with nothing sent for it. The page predicts a rider on it through the rules (`combat/fighting.ts`).
+// A Chasm's moving platform on the page: the rules' `Platform::box_at` (crates/dungeon/src/platform.rs) written again
+// here, so the page draws it where the room's clock puts it, stands it in its course and hears it grind with nothing
+// sent for it. The page predicts a rider on it through the rules themselves (`combat/fighting.ts`).
 import { MOVING } from '../boxesNear.ts';
 import type { Block } from '../rules/movementRules.ts';
 import { ROOM_TICK_S } from '../sky/worldClock.ts';

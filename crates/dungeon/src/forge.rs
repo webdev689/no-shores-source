@@ -1,7 +1,7 @@
-//! A whole dungeon laid from its seed: two to five blocks in a chain from the way in's, each one to five storeys deep
-//! (`descent.rs`), each block storey laid to its plan (`block.rs`) and copied into the grid, its flights and its
-//! gallery with it; then the way in, the end on the deepest storey of the last block, the main way between them, the
-//! vaults off it, and everything the rooms stand.
+//! A whole dungeon laid from its seed: a chain of blocks from the way in's (three to five as `forge` draws them), each
+//! one to five storeys deep (`descent.rs`), each block storey laid to its plan (`block.rs`) and copied into the grid,
+//! its flights and its gallery with it; then the way in, the end on the deepest storey of the last block, the main way
+//! between them, the vaults off it, and everything the rooms stand.
 
 use crate::block::{BLOCK_CELLS, BlockLayout};
 use crate::descent::{BlockPlan, Gallery, plan_blocks, storey_counts};

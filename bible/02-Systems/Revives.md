@@ -10,6 +10,8 @@ code:
   - crates/room/src/checkpoints.rs#Checkpoint
   - crates/room/src/checkpoints.rs#doorway_of
   - crates/room/src/checkpoints.rs#holds_ground
+  - crates/room/src/checkpoints.rs#landing_of
+  - crates/room/src/checkpoints.rs#give_up_landings
   - crates/room/src/encounters.rs#court_start_over
   - client/src/game/footRevive.ts#reviveHere
   - client/src/game/footRevive.ts#fallenOf
@@ -57,6 +59,13 @@ shows what the room says.
   (`holds_ground`) a band or group whose fall won a checkpoint holds its ground: it does not stand again while anyone is
   in the room. In a shared room it stands again as any group does, and its checkpoint falls back to the one won before
   it ([[Enemies]], "Standing again").
+- **A great space's landings** (`landing_of`; Claude's calls in [[The Vast Dungeons as Claude Builds Them]]). A
+  dungeon lays a checkpoint at each of a great space's two landings, facing into the space at its way in and out of
+  it at its way out. Each is won for good once a living player's feet stand on the ground within half a cell (1.6 m)
+  across and 1 m up or down of it, so a missed leap costs the space, not the run. A dungeon's checkpoints rank by the
+  step of the main way a walk to their ground leaves it at (`progress`), so none won before a space outranks its far
+  landing. A band standing again, in a shared room or at an Abyss wipe, gives up every landing won farther along than
+  its own checkpoint (`give_up_landings`), so no fallen player stands past it.
 - **Darkness zones** (`darkness_for`). A body lying on a cell of an Elite Dungeon's Court while its Boss stands, at
   Elite or Abyss (`court_dark`; at Normal the Court is no darkness zone: a company down there stands again by its own
   asks at the Court's checkpoint, and the Court runs on as it stood), or anywhere in an Abyss run with no revive left,

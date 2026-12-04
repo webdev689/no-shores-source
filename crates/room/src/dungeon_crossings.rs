@@ -1,7 +1,7 @@
 //! The Crossings' levers, wheels and floods as the room keeps them (`dungeon::Crossing`): each a breakable a player's
 //! hit works as one is broken, standing still to be seen. A lever thrown lays its section at once; a wheel turned
 //! raises its flood, whose floats stand risen CROSSING_RISE_TICKS on. Each stands again with the breakables, never
-//! while a living body is over its space, so no section or float is taken from under one.
+//! while a player, fallen or not, or a living foe is over its space, so no section or float is taken from under one.
 
 use super::{Breaks, Kind};
 use crate::Room;

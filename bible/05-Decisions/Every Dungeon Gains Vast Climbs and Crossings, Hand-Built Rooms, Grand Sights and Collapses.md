@@ -55,7 +55,8 @@ open to your change, and comes back when it's done.").
 - **More to look at**: views onto huge spaces seen before they are reached, spectacle that draws the eye, and murals
   and relics each style has of its own.
 - **More breaks**: collapses that crush foes, walls broken open onto shortcuts and secrets, and rooms whose woodwork
-  splinters in a fight. Floors do not crumble.
+  splinters in a fight. What comes down is walls, pillars, chandeliers and scaffolds; crumbling floors are not among
+  them.
 - **The four seals stay**, improved, not replaced
   ([[Matchmade Dungeons Gain Encounters, Puzzles, Climbs and Raid Mechanics]]).
 - **How it is built is Claude's call**, on the owner's autonomy, recorded as it is built and open to the owner's

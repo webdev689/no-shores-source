@@ -1,7 +1,7 @@
 // The owner's CC0 picks worn over the pieces the rules lay (the cc0 pack, `CC0_PACK`): each a module of the pack
 // scaled whole into a box the rules lay or the page already draws in, turned square to it, every point it lays kept
 // inside that box. Nothing a body meets moves: the solids stay the rules', and a piece the pack lacks, or every piece
-// while no pack has come, is drawn as it was before. The rooms' and the spaces' pieces are dungeonCc0Rooms.ts's and
+// while no pack has come, is drawn as the page's own. The rooms' and the spaces' pieces are dungeonCc0Rooms.ts's and
 // dungeonCc0Sights.ts's.
 import type { MeshBuilder } from '../models/model.ts';
 import type { Climate } from '../textures/climate.ts';

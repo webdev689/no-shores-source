@@ -15,6 +15,8 @@ code:
   - crates/movement-wasm/src/lib.rs#movement_step
   - crates/movement-wasm/src/lib.rs#set_ground
   - crates/room/src/floor.rs#standing_on
+  - crates/movement/src/platforms.rs#PlatformCourse
+  - crates/movement/src/platforms.rs#platform_ride
   - client/src/rules/movementRules.ts#startMovementRules
   - client/src/player/player.ts#updatePlayer
   - client/src/game/lateTicks.ts#lateSeconds
@@ -67,6 +69,12 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   two points, a look's or a noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads
   every block a cell cannot hold (inside out, or not finite) besides, so a line is clear over the grid exactly as
   over the whole list (`crates/combat/tests/sight.rs`).
+- **Moving platforms** (`platforms.rs`). A moving platform is a block that stands among a course's blocks, after
+  them, where it is this tick (`PlatformCourse`). A body on the ground standing on its top, its middle over it, is
+  carried with it before its own step, as far as the platform moved level that tick (`platform_ride`), sliding as a
+  walk does, so a wall stops a body the platform would carry into it. The carry moves the body's place alone: a body
+  that leaves the platform keeps only its own velocity. A Chasm's platform in a dungeon is one ([[Dungeons]], "A
+  Chasm's platform").
 - **Head room.** The body is 1.8 m tall. Rising, by a jump, a climb or going over a lip, its head stops at the lowest
   underside over it: its feet stay that far below and its upward speed ends. A lip is a block's top, and a slab
   overhead is never in the way, so it is never caught as a lip; a lip with no room to stand over it, under a floor
@@ -74,12 +82,14 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
 - **Terrain.** The blocks stand on a terrain: any ground known by its height at a point (`Terrain`), so the rules
   need nothing of the crate that makes it. A node's room stands its bodies on the [[Land]]'s window round its node,
   and its city's boxes as blocks ([[Server]]); the [[Test Ground]] and its rooms use open ground at 0 m. A dungeon's
-  room stands its bodies on the dungeon's own ground, its only blocks an Elite Dungeon's Ascents' pads, climbed as
-  any block is ([[Dungeons]], "Encounters"). Where a terrain stands floors over one another, as a dungeon's storeys,
-  it answers by the feet's height as well: the ground under them (`height_under`), its walls across a move
-  (`walled_at`) and the floor under a shot (`floor_under`); a terrain of one floor answers these as it answers by
-  (x, y). The rules ask them at every read of the ground under a body and every wall across its move. A body that
-  joins or respawns in a node's room stands on the ground at its spawn, or on a block's top within a step of it.
+  room stands its bodies on the dungeon's own ground, its blocks a gallery's balustrades, a great space's ledges, a
+  Crossing's sections and floats once opened, a chamber's climbed pieces and an Elite Dungeon's Ascents' pads, climbed
+  as any block is ([[Dungeons]]). Where a
+  terrain stands floors over one another, as a dungeon's storeys, it answers by the feet's height as well: the ground
+  under them (`height_under`), its walls across a move (`walled_at`) and the floor under a shot (`floor_under`); a
+  terrain of one floor answers these as it answers by (x, y). The rules ask them at every read of the ground under a
+  body and every wall across its move. A body that joins or respawns in a node's room stands on the ground at its
+  spawn, or on a block's top within a step of it.
   The ground under the feet is the higher of the
   terrain and the highest block top within a step. The feet follow the terrain up and down while a tick's drop is
   no more than a step; past that the body falls, and a fall lands on the terrain. A move whose path rises more

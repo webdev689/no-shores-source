@@ -111,8 +111,8 @@ pub(crate) fn plan_spaces(seed: u32, counts: &mut [usize], most: usize, linear: 
         } else {
             &[SpaceKind::Chasm, SpaceKind::Descent]
         };
-        // A Crossing is drawn after the others, as often as each, so a space that is none keeps its kind and every
-        // dungeon without one is laid as it was before them.
+        // A Crossing is drawn second, as often as each other kind, so the first draw alone settles which of the
+        // others a space is when it is no Crossing.
         let mut lane = Lane::named(&format!("space:{seed}:{block}"));
         let drawn = kinds[lane.below(kinds.len())];
         let kind = if lane.chance(1.0 / (kinds.len() + 1) as f64) { SpaceKind::Crossing } else { drawn };
