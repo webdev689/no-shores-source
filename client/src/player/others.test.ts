@@ -232,9 +232,11 @@ test("another player working a life skill shows the page's move for it, the weap
   assert.deepEqual([placed[0]?.anim, placed[0]?.frame], ['fell', 0], 'felling: its first frame');
   assert.equal(placed[0]?.dress.outfit.drawn, false, 'the weapon put away');
   assert.equal(asked[0], 0, 'its work just begun');
+  assert.ok((others.workedFor(7) ?? -1) >= 0, "the page's clock on its work");
   others.seen([seen(1)], 1, forge);
   assert.equal(placed[0]?.anim, 'idle', 'a move the page shows none for: the figure stands as it is');
   assert.ok((asked[1] ?? -1) >= 0, 'as long into it as it has gone on');
   others.seen([seen()], 1, forge);
   assert.deepEqual([placed[0]?.anim, placed[0]?.dress.outfit.drawn], ['idle', true], 'done, the weapon in hand');
+  assert.equal(others.workedFor(7), null, 'and no work to time');
 });

@@ -18,6 +18,9 @@ like, "A thin whoosh". A fish landed found nothing on Freesound; asked what a fi
 like, "Splash and flapping". Searched again so, they picked a thin wand's whoosh for the cast and a fish flapping its
 tail for a fish landed.
 
+Asked whether other players' felling, quarrying and reaping at a node should be heard, as their lines are, the owner
+said: "Yes. Distance based".
+
 ## What it settles
 
 - **Felling** is heavy and weighty: deep thunks into the trunk, a long groan, a big crash as it lands.
@@ -25,6 +28,7 @@ tail for a fish landed.
 - **Reaping** is soft and natural: a light swish, grass and stems cut, leaves rustling underfoot.
 - **Fishing** is realistic and quiet: the rod's swish, a small plop, the reel's clicks, splashes as the fish fights.
   The cast is a thin, quick whoosh; a fish landed is a splash, then the fish flapping.
+- **Other players' work is heard**, distance based: each blow heard where their figure stands, nearer louder.
 - Each sound is a Freesound recording the owner picks on a sound sheet
   ([[Sounds Come From Freesound, Judged on a Test Sheet]]), silent until picked.
 
@@ -36,6 +40,8 @@ tail for a fish landed.
 | The axe's and the pick's swing | The heavy weapon's swing the owner picked (`swing.heavy`), as now | Already the owner's pick for an axe |
 | A blow in the cut or the crack | Plays its own sound in place of the plain one | Heard as its own, never two blows at once |
 | Candidates offered first | The water plop picked for a shot in water, for the float; the jumping fish, for the hooked fish's splash | Already picked; the owner may keep them |
+| What of another's work is heard | Each swing and each blow landing as their figure is seen swinging, a blow every 1.2 s (a reap every 1 s), on the player's own cues; not their creak, fall, break or rustle | The room tells only that their work goes on, not each blow nor its end |
+| How far it is heard | As every sound heard at a place: softer with distance from 2 m, out of hearing past 40 m | One distance for all the world's sounds |
 | How long each runs | Under 5 s, the most a sound heard at a place plays | A longer one is cut |
 
 Links: [[Life Skills]], [[Fishing]], [[Sounds Come From Freesound, Judged on a Test Sheet]].

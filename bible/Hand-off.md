@@ -75,7 +75,7 @@ the cores, and SwiftShader is too slow to show the world, so these wait on a rea
 yet played by hand or with other players in a deployed room.
 
 - **The life skills' sounds (#380)**: tested offline only; no pick yet heard in play, their levels against the
-  fight's and the ambience's, nor the reel's three seconds over a short haul.
+  fight's and the ambience's, the reel's three seconds over a short haul, nor another player's work heard in a room.
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
   loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
@@ -251,7 +251,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **The life skills' sounds (#380)**: every moment of the four skills plays the owner's Freesound pick
   ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); hear
   them on the Test Ground's course, then say yes or no to the merge. It is based on #369's branch and merges after it.
-  Other players' acts at a node are not heard, only their lines: whether they should be is the owner's call.
+  Other players' work is heard, distance based, a blow at a time as their figure swings.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Fighting } from '../combat/fighting.ts';
+import type { SeenPlayer } from '../network/messages.ts';
+import type { Placed } from '../player/figures.ts';
 import type { Walker } from '../player/walker.ts';
 import { ACT_NUMBERS, type FishingRules } from '../rules/fishingRules.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import { FootSkills } from './footSkills.ts';
+import { LANDS_S } from './skills/swing.ts';
 import type { NodeLook } from './skills/nodeShapes.ts';
 
 /** Rules standing in for the room's: an act winds while Use is held; the sea lies nowhere. */
@@ -34,4 +37,21 @@ test('Use held through an act to its end casts no line until it is let go and pr
   offer(false, 3);
   offer(true, 4);
   assert.equal(skills.fishing.out, true, 'let go and pressed again: the cast');
+});
+
+test("another player's work is heard where their figure stands, a blow at a time as it is seen swinging", () => {
+  const fight = { askGear: () => undefined, angling: null } as unknown as Fighting;
+  const skills = new FootSkills(fight, RULES as unknown as CombatRules);
+  const figure = { x: 3, y: 4, z: 1, anim: 'fell' } as Placed;
+  let worked: number | null = 0.01;
+  const players = { placed: new Map([[7, figure]]), workedFor: () => worked };
+  const seen = new Map([[7, { work: 0 } as SeenPlayer]]);
+  assert.deepEqual(skills.heard(players, seen), [{ cue: 'swing.heavy', at: [3, 4, 1] }], 'its first swing');
+  worked = LANDS_S + 0.01;
+  assert.deepEqual(skills.heard(players, seen), [{ cue: 'skill.chop', at: [3, 4, 1] }], 'its blow landing');
+  worked = 0.01;
+  figure.anim = 'idle';
+  assert.deepEqual(skills.heard(players, seen), [], 'a figure standing as it is: nothing');
+  figure.anim = 'angle';
+  assert.deepEqual(skills.heard(players, new Map([[7, { work: 3 } as SeenPlayer]])), [], "a line is the rod's");
 });

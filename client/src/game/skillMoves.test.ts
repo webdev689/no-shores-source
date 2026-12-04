@@ -1,8 +1,8 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { ROD_PHASES, SWING_SECONDS, type ForgeMoves, skillMove } from './skillMoves.ts';
+import { ROD_PHASES, SWING_SECONDS, type ForgeMoves, skillMove, workBeats } from './skillMoves.ts';
 import { REAP } from './skills/reapAct.ts';
-import { SWING_S } from './skills/swing.ts';
+import { LANDS_S, SWING_S } from './skills/swing.ts';
 
 // The forge's index as the figures workflow publishes the four moves (felling.py and its fellows' frames).
 const FRAMES: Record<string, number> = { fell: 4, quarry: 4, reap: 4, angle: 6 };
@@ -48,4 +48,15 @@ test('a move the forge does not draw whole leaves the figure as it stands', () =
   const unpublished: ForgeMoves = { drawsWhole: (anim) => anim !== 'reap', frames: () => 4 };
   assert.equal(skillMove({ skill: 'gathering', seconds: 0 }, unpublished), null);
   assert.equal(skillMove({ skill: 'fishing', phase: 'wait' }, { ...unpublished, drawsWhole: () => false }), null);
+});
+
+test("another's figure sounds each swing as it begins and each blow as it lands, a blow every swing it is seen in", () => {
+  const every = SWING_SECONDS.forestry;
+  assert.deepEqual(workBeats('forestry', null, 0.01), ['swing'], 'its work just begun: the first swing');
+  assert.deepEqual(workBeats('forestry', 0.01, LANDS_S + 0.01), ['land'], 'then its blow lands');
+  assert.deepEqual(workBeats('forestry', LANDS_S + 0.01, every - 0.01), [], 'at rest between');
+  assert.deepEqual(workBeats('forestry', every - 0.01, every + 0.01), ['swing'], 'the next swing');
+  assert.deepEqual(workBeats('forestry', null, SWING_S + 0.01), [], 'first heard past its first swing: nothing');
+  assert.deepEqual(workBeats('gathering', null, 0.01), ['swing', 'land'], 'the sickle cuts as it is swung');
+  assert.deepEqual(workBeats('gathering', 0.01, SWING_SECONDS.gathering + 0.01), ['swing', 'land'], 'and next reap');
 });

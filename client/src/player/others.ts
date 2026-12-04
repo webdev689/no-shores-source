@@ -158,6 +158,13 @@ export class OtherPlayers {
     return this.page.working(seen.work, now - since, dress);
   }
 
+  /** How long another player has worked a life skill at `now`, seconds on the page's clock, as their figure shows it;
+   *  null while they work none. */
+  workedFor(number: number, now = performance.now() / 1000): number | null {
+    const since = this.working.get(number);
+    return since === undefined ? null : now - since;
+  }
+
   /** Another player's dress as their figure wears it now; null for one not placed. */
   dressOf(number: number): Dress | null {
     return this.figures.get(number)?.dress ?? null;

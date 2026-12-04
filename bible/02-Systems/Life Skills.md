@@ -102,7 +102,8 @@ on the page, and its end is one ask: done, clean or not, paid once its least tim
   [[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]): the axe's
   and the pick's swing as a heavy weapon's; each blow where it landed, a blow in the cut or the crack as its own in
   place of the plain one; the tree's groan at half and its crash as it falls; the rock breaking; the sickle's swish and
-  each plant cut; the patch's rustle once trodden.
+  each plant cut; the patch's rustle once trodden. Another player's work is heard where their figure stands, each
+  swing and blow as it is seen swinging, softer with distance and out of hearing past 40 m (`FootSkills.heard`).
 - **What others see**: the figure swings the tool in the forge's moves (felling, quarrying, reaping, angling), a blow
   at a time as fast as the player's own swing and at rest between, a blow every 1.2 s (a reap every 1 s), since the
   room tells only that the work goes on; it stands as it is where the forge has not drawn the move whole for its dress

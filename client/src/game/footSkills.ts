@@ -5,13 +5,17 @@
 import type { Fighting } from '../combat/fighting.ts';
 import { screenMuzzle } from '../combat/tracers.ts';
 import type { HeardSound } from '../combat/worldSounds.ts';
+import type { SeenPlayer } from '../network/messages.ts';
 import type { Orbit } from '../editor/orbit.ts';
+import type { OtherPlayers } from '../player/others.ts';
 import type { Walker } from '../player/walker.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
 import { type ActFrame, type ActGround, FootAct } from './footAct.ts';
 import type { Use } from './footGear.ts';
 import { type AnglerHere, FootFishing } from './fishing/footFishing.ts';
-import type { ForgeMoves } from './skillMoves.ts';
+import { type ForgeMoves, SKILL_MOVES, workBeats } from './skillMoves.ts';
+import { SKILLS } from './skills/nodeShapes.ts';
+import { ACT_SOUNDS } from './skills/skillAct.ts';
 
 type Point = readonly [number, number, number];
 
@@ -21,6 +25,8 @@ export class FootSkills {
   readonly fishing: FootFishing;
   /** Whether Use, held through an act, is still held since. */
   private heldThrough = false;
+  /** Each other player at work, by their number: the seconds into it when last heard. */
+  private othersWorked = new Map<number, number>();
 
   constructor(fight: Fighting, combat: CombatRules) {
     this.act = new FootAct((asked) => fight.askGear(asked));
@@ -54,9 +60,24 @@ export class FootSkills {
     return this.act.using(fished);
   }
 
-  /** What the work and every line near sounded this frame, once `marks` has drawn them. */
-  get heard(): HeardSound[] {
-    return [...this.act.drawn.heard, ...this.fishing.sounds];
+  /** What the work and every line near sounded this frame, once `marks` has drawn them, and each other player working
+   *  a node since last asked, heard where their figure stands: each blow it is seen swinging (`workBeats`), on the cues
+   *  the player's own blows play. */
+  heard(players: Pick<OtherPlayers, 'placed' | 'workedFor'>, seen: ReadonlyMap<number, SeenPlayer>): HeardSound[] {
+    const heard: HeardSound[] = [...this.act.drawn.heard, ...this.fishing.sounds];
+    const worked = new Map<number, number>();
+    for (const [player, figure] of players.placed) {
+      const skill = SKILLS[seen.get(player)?.work ?? -1];
+      const seconds = players.workedFor(player);
+      if (!skill || skill === 'fishing' || seconds === null || figure.anim !== SKILL_MOVES[skill].move) continue;
+      for (const beat of workBeats(skill, this.othersWorked.get(player) ?? null, seconds)) {
+        const cue = ACT_SOUNDS[skill][beat];
+        if (cue) heard.push({ cue, at: [figure.x, figure.y, figure.z] });
+      }
+      worked.set(player, seconds);
+    }
+    this.othersWorked = worked;
+    return heard;
   }
 
   /** The marks of the work and of every line near, seen from `eye` at `now` (`FootFishing.marks`). In the first person
