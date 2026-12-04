@@ -6,6 +6,7 @@ import { castOf } from '../../nature/cast.ts';
 import { formsOf } from '../../nature/flora.ts';
 import { firstForms, plantedLook, plantedSeed } from '../../nature/scatter.ts';
 import { PATCH, islePlantings, patchAround } from '../isleNature.ts';
+import { SKILLS as SHELF } from '../gearCards.ts';
 import { NODE_WIDTH_M } from '../nodeCards.ts';
 import { SKILLS, isleNodeLook, nodeLookOf } from './nodeShapes.ts';
 
@@ -116,4 +117,9 @@ test("a node the room stands is the island's piece by its placement, else its pi
   );
   assert.equal(pile(3).shape, null, 'a fishing has none');
   assert.deepEqual(SKILLS, ['forestry', 'quarrying', 'gathering', 'fishing']);
+  assert.deepEqual(
+    SHELF.map(({ name }) => name.toLowerCase()),
+    SKILLS,
+    "the Skills shelf in the room's order",
+  );
 });

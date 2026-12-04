@@ -164,6 +164,13 @@ export function numberIn(
   return Math.min(most, Math.max(least, words !== '' && Number.isFinite(typed) ? typed : fallback));
 }
 
+/** The whole number typed in field `id`, digits with a sign at most, `initial` until it is typed in, held between
+ *  `least` and `most`; `fallback` for anything else ("1e2", "0x10", "64.5"). */
+export function wholeIn(ui: Interface, id: string, initial: number, least: number, most: number, fallback = least) {
+  const words = ui.fieldText(id, String(initial)).trim();
+  return /^-?\d+$/.test(words) ? Math.min(most, Math.max(least, Number(words))) : fallback;
+}
+
 /** The panels' widths either side of the view `width` (CSS pixels), 22% of it between
  *  220 and 320 on the left, 24% between 240 and 360 on the right. */
 export function sides(width: number): { readonly left: number; readonly right: number } {

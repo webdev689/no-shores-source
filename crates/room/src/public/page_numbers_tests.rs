@@ -65,6 +65,11 @@ fn the_rooms_numbers_are_written_for_the_page() {
             (kind.hull().name.to_owned(), serde_json::json!({ "bow": arms.bow, "stern": arms.stern }))
         })
         .collect();
+    // The rod's flight, bite and nearest line, and where a cast 7.5 m from (3, -2) along 120 degrees lands.
+    let rod = serde_json::json!({
+        "tugS": fishing::tuning::TUG_S, "flyS": fishing::tuning::FLY_S, "lineNearM": fishing::tuning::LINE_NEAR_M,
+        "landing": fishing::tuning::landing([3.0, -2.0], 120.0, 7.5),
+    });
     let written = serde_json::json!({
         "climaxes": [fissure::WARDEN_NAME, raid::MARROW_NAME],
         "spires": fissure::SPIRES,
@@ -112,6 +117,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "crackTicks": [combat::anima::LASH_TICKS.0, combat::anima::LASH_TICKS.1],
         "breachBell": ::foes::roster::BELL,
         "breachWatcher": ::foes::roster::IDOL,
+        "fishing": rod,
     });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
