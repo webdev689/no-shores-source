@@ -127,6 +127,8 @@ export class FirstPerson {
   private horse: { readonly coat: string | null; readonly barding: string | null } = { coat: null, barding: null };
   /** The other loadout's hands whose pictures were last asked for ahead of a swap. */
   private spareLook = '';
+  /** The tool in hand whose frames were last asked for ahead, with the pictures let go since: asked again after. */
+  private toolLook = '';
   /** The factions' colours the drawn loadout's weapons wear, which each of their pictures is kept by. */
   private armed: Armed = {};
   private wanted: Wanted[] = [];
@@ -262,7 +264,10 @@ export class FirstPerson {
     this.wanted = this.wantedNow(state, worn, drop, sway, shot);
     // What is wanted now is asked for first, ahead of the rest of a new look's pictures.
     for (const wanted of this.wanted) this.request(wanted);
-    if (state.tool) for (const ahead of toolAhead(this.source, state.tool.tool)) this.request(ahead);
+    const toolLook = state.tool ? `${state.tool.tool}|${this.lettings}` : '';
+    if (state.tool && toolLook !== this.toolLook)
+      for (const ahead of toolAhead(this.source, state.tool.tool)) this.request(ahead);
+    this.toolLook = toolLook;
     if (lookKey !== this.look) {
       this.look = lookKey;
       this.prefetch(worn, !!state.mounted);

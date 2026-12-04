@@ -293,6 +293,8 @@ function givenBy(place: number): string[] {
     ...resources.resources.filter(({ id }) => ids.has(id)).map(({ name }) => name),
   ];
 }
+/** What each skill gives, read from the tables once. */
+const GIVEN = SKILLS.map((_skill, place) => givenBy(place));
 
 /** Each life skill at its XP in all (`skillXp`, none where the room sends none): its level and rank, the XP into its
  *  level over the level's span, and what it gives and its level does as the rules reckon a gather (gear's `skills`):
@@ -305,7 +307,7 @@ export function skillsOf(skillXp: readonly number[]): SkillShown[] {
     const rank = rankAt(level);
     const highest = level >= LEVEL_MOST;
     const [into, span] = [earned - xpFor(level), xpFor(level + 1) - xpFor(level)];
-    const gives = givenBy(place);
+    const gives = GIVEN[place] ?? [];
     const share = level / LEVEL_MOST;
     const likely = (tier: number) => (1 + tier * share).toFixed(2);
     const chances = GATHER_CHANCES.map(
