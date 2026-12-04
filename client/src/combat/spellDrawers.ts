@@ -281,11 +281,11 @@ function dawnflare(frame: Frame, spell: KeptSpell, { at, first, trail, kept }: W
   }
 }
 
-/** Where Dusk Daggers' blades whirl at `clock`, `age` ticks into its life about `at`, `radius` out: each ring's
+/** Where Dusk Daggers' blades whirl at `clock`, `age` ticks into its life about `middle`, `radius` out: each ring's
  *  blades in turn, the outer's first, each with its turn on its orbit; raining in from on high and further out over
  *  their first ticks. */
 function bladesOf(
-  at: Point,
+  middle: Point,
   radius: number,
   clock: number,
   age: number,
@@ -296,9 +296,9 @@ function bladesOf(
       const angle = clock * orbit + (blade / blades) * 2 * Math.PI;
       const far = radius * out * (1 + fall * RAIN_OUT);
       const bob = Math.round(Math.sin(clock * 3 + blade + tier) * 2) * CELL_M;
-      const high = at[2] + up + bob + Math.round(fall * fall * RAIN_UP_M * 8) / 8;
+      const high = middle[2] + up + bob + Math.round(fall * fall * RAIN_UP_M * 8) / 8;
       return {
-        at: [at[0] + Math.sin(angle) * far, at[1] - Math.cos(angle) * far, high] as Point,
+        at: [middle[0] + Math.sin(angle) * far, middle[1] - Math.cos(angle) * far, high] as Point,
         angle,
         outer: tier === 0,
       };
