@@ -95,8 +95,9 @@ pub const SEA_PIECES: [f64; 4] = [3.0, 4.0, 5.0, 6.0];
 pub const PASSAGE_FOES: f64 = 6.4;
 pub const PASSAGE_SECONDS: f64 = 202.0;
 pub const PASSAGE_BETWEEN_SECONDS: f64 = 5.0;
-/// The passages' island, Saltmere's band, and its depths.
+/// The passages' island, Saltmere's band.
 pub const PASSAGE_BAND: (u8, u8) = (1, 4);
+/// The depth whose foes stand at the top of the players' levels (`depth_levels`), a passage's deepest.
 pub const DEPTHS: u8 = 20;
 /// The share of a haul lost to death between lamps: one dive in twenty at the first depth, one
 /// in four at the twentieth, rising evenly.
@@ -373,9 +374,10 @@ pub fn sea(level: u8) -> Hour {
     sinking.times(3_600.0 / (SIGHTING_SECONDS + SEA_FIGHT_SECONDS))
 }
 
-/// A passage zone's band of foe levels at a depth, as `passage::levels` raises the island's.
+/// The band of foe levels at a depth, the island's raised toward the top of the players' levels by DEPTHS: a passage
+/// zone's (`passage::levels`) and a block of a hub town's forest's (`room::forest_dead::forest_levels`).
 #[must_use]
-pub fn passage_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
+pub fn depth_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
     let share = f64::from(depth.clamp(1, DEPTHS) - 1) / f64::from(DEPTHS - 1);
     let rise = libm::round(f64::from(30_u8.saturating_sub(high)) * share * share) as u8;
     (low.saturating_add(rise).min(32), high.saturating_add(rise).min(32))
@@ -384,7 +386,7 @@ pub fn passage_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
 /// The deepest a player of `level` reaches: where no foe stands four levels over them, whose blows would do nothing.
 #[must_use]
 pub fn deepest(level: u8) -> u8 {
-    (1..=DEPTHS).take_while(|&depth| passage_levels(PASSAGE_BAND, depth).1 < level + 4).last().unwrap_or(0)
+    (1..=DEPTHS).take_while(|&depth| depth_levels(PASSAGE_BAND, depth).1 < level + 4).last().unwrap_or(0)
 }
 
 /// The depths a player of `level` plays for their pay: from the first whose highest foe stands at their level or over
@@ -392,7 +394,7 @@ pub fn deepest(level: u8) -> u8 {
 /// foes' level.
 #[must_use]
 pub fn depths(level: u8) -> std::ops::RangeInclusive<u8> {
-    let first = (1..=DEPTHS).find(|&depth| passage_levels(PASSAGE_BAND, depth).1 >= level).unwrap_or(DEPTHS);
+    let first = (1..=DEPTHS).find(|&depth| depth_levels(PASSAGE_BAND, depth).1 >= level).unwrap_or(DEPTHS);
     first.min(deepest(level))..=deepest(level)
 }
 
@@ -484,7 +486,7 @@ fn lamps_paid(level: u8) -> Hour {
         return Hour::default();
     }
     let at = |number: u8| {
-        let (low, high) = passage_levels(PASSAGE_BAND, number * 5);
+        let (low, high) = depth_levels(PASSAGE_BAND, number * 5);
         ((u16::from(low) + u16::from(high)) / 2) as u8
     };
     let day = daily(day_clear(at(1), Difficulty::Normal));
@@ -514,7 +516,7 @@ pub fn passage(depth: u8, level: u8) -> Option<Hour> {
     if !depths(level).contains(&depth) {
         return None;
     }
-    let (low, high) = passage_levels(PASSAGE_BAND, depth);
+    let (low, high) = depth_levels(PASSAGE_BAND, depth);
     let foes_at = ((u16::from(low) + u16::from(high)) / 2) as u8;
     let zone_seconds = PASSAGE_SECONDS * slowed(level, foes_at) + PASSAGE_BETWEEN_SECONDS;
     let lamp = lamp_zone(depth.div_ceil(5), depth, foes_at);

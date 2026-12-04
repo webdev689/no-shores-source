@@ -130,7 +130,7 @@ fn the_lantern_banked_by_a_lamps_home_has_its_first_step_done() {
 #[test]
 fn lanternfalls_level_is_the_least_that_harms_every_foe_of_the_deepest_zone() {
     let band = crate::world::island_levels(SALTMERE).expect("Saltmere's band");
-    let deepest = crate::band::passage_levels(band, crate::band::DEPTHS).1;
+    let deepest = crate::band::depth_levels(band, crate::band::DEPTHS).1;
     let least = (1..=crate::power::LEVEL_MOST).find(|&level| crate::power::gap(level, deepest) > 0.0);
     assert_eq!(least, Some(bounties()[0].level), "foes {deepest} at depth 20");
 }

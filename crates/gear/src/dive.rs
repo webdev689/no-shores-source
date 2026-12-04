@@ -145,7 +145,7 @@ impl Character {
             let lit = self.activity.this_week.week == start.week
                 && self.activity.this_week.passage_lamps.get(start.island).is_some_and(|lamps| lamps.contains(&number));
             let top =
-                crate::world::island_levels(start.island).map(|band| crate::band::passage_levels(band, start.depth).1);
+                crate::world::island_levels(start.island).map(|band| crate::band::depth_levels(band, start.depth).1);
             let matched = top.is_some_and(|top| top <= self.level());
             if number >= 4 || !(lit || matched) {
                 return Err(Refusal::NoLamp);

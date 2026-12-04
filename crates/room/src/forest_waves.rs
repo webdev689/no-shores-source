@@ -1,16 +1,16 @@
 //! A barren block's waves: a glade is always barren, and a stand one week in three by its own seed, so every copy of
 //! the block agrees. As players go through it the Grey Tithe's airship brings its foes in waves (`by_airship`), the
-//! first as a player stands in it and each next as the last is down, stood and sent hunting as a passage zone's are
-//! (`passage_foes.rs`): the roster at the block's depth, at its hub town's island's levels raised by depth as a zone's
-//! are (`forest_dead::forest_levels`). The deeper the block, the more waves. Its way on is shut until the last wave is
-//! down, which is told to every player in it (`Event::Waves`); after that it stays open for the room's life.
+//! first as a player stands in it and each next as the last is down, stood and sent hunting (`forest_foes.rs`): the
+//! roster at the block's depth, at its hub town's island's levels raised by depth (`forest_dead::forest_levels`). The
+//! deeper the block, the more waves. Its way on is shut until the last wave is down, which is told to every player in
+//! it (`Event::Waves`); after that it stays open for the room's life.
 
 use crate::Room;
 use crate::forest_room::Forest;
 use crate::garrison::{SPREAD, draws_of, index};
-use crate::passages::passage_foes::wave_from;
 use combat::fighter::FighterId;
 use combat::sight::bearing;
+use forest_foes::{member_of, wave_from};
 use wilds::Tract;
 
 /// How many waves a barren block brings: two in the first five blocks, one more each five deeper, at most five.
@@ -124,7 +124,8 @@ impl Room {
         let size = WAVE_FEWEST + index(&mut draws, WAVE_DRAWN) + more;
         let mut ids = Vec::new();
         for nth in 0..size {
-            let member = self.member(&mut draws, depth);
+            // A forest is no strand and runs no Veteran current: no Minor is raised, its draw taken all the same.
+            let member = member_of(&mut draws, depth, false, 0.0);
             let turn = core::f64::consts::TAU * nth as f64 / size as f64;
             let at = [from[0] + libm::sin(turn) * SPREAD, from[1] - libm::cos(turn) * SPREAD];
             let facing = players.first().map_or(0.0, |(_, body)| bearing(at, [body[0], body[1]]));
@@ -135,6 +136,9 @@ impl Room {
         ids
     }
 }
+
+#[path = "forest_foes.rs"]
+pub(crate) mod forest_foes;
 
 #[cfg(test)]
 #[path = "forest_waves_tests.rs"]
