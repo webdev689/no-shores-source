@@ -552,8 +552,8 @@ export function gearOf(gear: Gear): GearState {
 /** The pile picturing no resource, in a node's fourth number. */
 const NO_PICTURE = 255;
 
-/** The nodes standing for the player, from the message's six numbers each: number, x, y, picture (255 for none),
- *  skill and placement (-1 for none). */
+/** The nodes standing for the player, from the message's seven numbers each: number, x, y, picture (255 for none),
+ *  skill, placement (-1 for none) and the height it stands at. */
 function nodesOf(numbers: readonly number[]): GearNode[] {
   const nodes: GearNode[] = [];
   for (let start = 0; start + 6 < numbers.length; start += 7) {

@@ -38,9 +38,10 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | A menu open | Takes no cast, silently, and puts a line out away |
 | Refused for want of water | Its own answer, "Cast at the water." |
 | Who sees a line | Everyone in the room, every line whole, with no nearer bound |
+| A cast into a node of water | Fought where the water is, its bearing and distance from the angler, whatever the look |
 | The float | Drawn as two short ribbons, white under a crimson cap, the line as a ribbon from the rod's tip; no model of its own |
-| The line in first person | Starts where the figure holds its rod's tip, since the forge's published rod frame keys no tip |
-| The rod in first person | The forge's published rest moved by each frame's own motion until its other frames are published |
+| The line in first person | Tied where each published rod frame draws its tip, measured from its pixels, since the forge publishes no keyed points for them |
+| The rod in first person | Each state's published frames, each placed where its grip meets the keyed hand, within a texel |
 | What a line's end says | "It got away" for a missed bite or a fight run too long, "The hook slipped" at full strain, each as a toast; a landed fish's pay comes in the feed alone |
 | The prompt's words | "Hold to cast", "Strike" and "Reel", the paused pull request's |
 | The weapon while a line is out | The page puts it away as the room does, from the input after the cast |

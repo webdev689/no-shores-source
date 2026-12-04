@@ -1,11 +1,11 @@
 //! What `content/quests/missions.json` says, built into the rules so the rooms and every browser read one file: each
-//! story mission's run, laid under a patrol zone behind a cave mouth of its own. A mission names its patrol's node, the
-//! quest place its mouth's door is, the landing zone nearest that mouth, the dungeon it lays (its seed, the style of
-//! every block but the last, the last one's, and each block's storeys), its fights in the order the way meets them
-//! (each a quest place and the foes it stands, by the roster's names and ranks), its boss's place and type, and the
-//! notice its boss's fall gives. A house's mission names its house: only that house's pledged go into its run, and
-//! the three houses' missions of one number, each id the house's key and the number, are laid alike, each dressed in
-//! its own foes, boss and words.
+//! story mission's run, laid under a patrol zone behind a cave mouth of its own, or a house's under Underbough, its
+//! mouth not laid yet. A mission names its node, the quest place its mouth's door is, the landing zone nearest that
+//! mouth, the dungeon it lays (its seed, the style of every block but the last, the last one's, and each block's
+//! storeys), its fights in the order the way meets them (each a quest place and the foes it stands, by the roster's
+//! names and ranks), its boss's place and type, and the notice its boss's fall gives. A house's mission names its
+//! house: only that house's pledged go into its run, and the three houses' missions of one number, each id the house's
+//! key and the number, are laid alike, each dressed in its own foes, boss and words.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -55,7 +55,7 @@ pub struct MissionDef {
     /// The house whose quest it is, by its key in `content/gear/factions.json`; none for the story's.
     #[serde(default)]
     pub house: Option<String>,
-    /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
+    /// Its node's landing zone nearest its mouth, by name: where its tile on the island lands the player.
     pub landing: String,
     pub seed: u32,
     pub style: String,
@@ -172,7 +172,7 @@ pub fn mission(id: &str) -> Option<&'static MissionDef> {
     missions().missions.iter().find(|mission| mission.id == id)
 }
 
-/// The missions laid under a patrol zone, in the file's order: their mouths are its entrances after its dungeons'.
+/// The missions laid under a node, in the file's order: a patrol zone's mouths are its entrances after its dungeons'.
 pub fn of_node(node: &str) -> impl Iterator<Item = &'static MissionDef> + '_ {
     missions().missions.iter().filter(move |mission| mission.node == node)
 }

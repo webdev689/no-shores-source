@@ -7,7 +7,7 @@ import type { GearNode } from '../../network/gearMessages.ts';
 import type { Angling, FishingRules, RodTick } from '../../rules/fishingRules.ts';
 import type { Node } from '../../ui/node.ts';
 import { ribbon } from '../../combat/tracers.ts';
-import { rodHeld } from '../../firstperson/rodFrames.ts';
+import { rodHeld, rodTip } from '../../firstperson/rodFrames.ts';
 import type { ToolHeld } from '../../firstperson/toolPictures.ts';
 import type { Cards } from '../../player/cards.ts';
 import type { Dress } from '../../player/dressing.ts';
@@ -19,6 +19,7 @@ import { CAST, REEL, STRIKE, endWords } from './fishWords.ts';
 import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
 import { LinePrediction } from './linePrediction.ts';
 import { meterNode } from './reelMeter.ts';
+import { SKILLS } from '../skills/nodeShapes.ts';
 
 type Point = readonly [number, number, number];
 
@@ -26,7 +27,7 @@ type Point = readonly [number, number, number];
 export const ROD_HELD = 1;
 export const ROD_PUT_AWAY = 2;
 /** Fishing's number among the life skills, as a node names its skill. */
-const FISHING = 3;
+const FISHING = SKILLS.indexOf('fishing');
 /** How long a line's end is told, seconds. */
 const TOLD_S = 3;
 
@@ -89,6 +90,8 @@ export class FootFishing implements Angling {
   private lines: LinesHeard = { anglers: [], acknowledged: 0 };
   private player = -1;
   private castFrom: Point = [0, 0, 0];
+  /** The node of water the player's line was cast into, as the page judged it; null for the sea. */
+  private castNode: number | null = null;
   private nodes: readonly GearNode[] = [];
   /** Every node of water told in this room, by its number: a line into one fished out for this player still lands on
    *  its water. */
@@ -118,8 +121,10 @@ export class FootFishing implements Angling {
     const held = this.rodHeld;
     const pressed = held && !this.wasHeld;
     this.wasHeld = held;
-    if (!this.line.out && pressed && (this.pond || this.sea)) this.line.cast(sequence, swing, yaw);
-    else if (this.line.out) this.line.step(sequence, held, swing, yaw);
+    if (!this.line.out && pressed && (this.pond || this.sea)) {
+      this.line.cast(sequence, swing, yaw);
+      this.castNode = this.pond?.index ?? null;
+    } else if (this.line.out) this.line.step(sequence, held, swing, yaw);
     const away = here?.menu && this.line.out ? ROD_PUT_AWAY : 0;
     return { rod: (held ? ROD_HELD : 0) | away, out: this.line.out };
   }
@@ -190,15 +195,23 @@ export class FootFishing implements Angling {
 
   /** Every line near as ribbons of marks seen from `eye`, at `now` seconds: each line from its rod's tip, and its
    *  float, on the sea at 0 m or on the water of the node it went into, at its height (`ground` the height there for
-   *  a node no longer told). */
-  marks(eye: Point, now: number, ground: (x: number, y: number) => number | null): number[] {
+   *  a node no longer told). In the first person the player's own is tied where `tipAt` carries the tip the hand
+   *  shows into the world (a point on the design screen, as a muzzle is); else at the figure's. Before the room's
+   *  word it goes where the page cast it. */
+  marks(
+    eye: Point,
+    now: number,
+    ground: (x: number, y: number) => number | null,
+    tipAt: ((design: readonly [number, number]) => Point) | null = null,
+  ): number[] {
     const marks: number[] = [];
     const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
     const own = this.lines.anglers.find((angler) => angler.player === this.player);
-    const ownLine = this.line.act && { act: this.line.act, from: own?.from ?? this.castFrom, node: own?.node ?? null };
+    const node = own ? own.node : this.castNode;
+    const ownLine = this.line.act && { act: this.line.act, from: own?.from ?? this.castFrom, node };
     for (const line of [...(ownLine ? [ownLine] : []), ...others]) {
       const view = actView(line.act);
-      const tip = figureTip(line.from, view.castYaw);
+      const tip = line === ownLine && tipAt ? tipAt(rodTip(view)) : figureTip(line.from, view.castYaw);
       const pond = line.node === null ? null : this.ponds.get(line.node);
       const thrown = castOf(line.from, view.castYaw, view.throwM);
       const [x, y] = pond ? [pond.x, pond.y] : [thrown.at[0], thrown.at[1]];

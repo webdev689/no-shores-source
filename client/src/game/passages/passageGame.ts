@@ -353,10 +353,11 @@ export class PassageGame {
     this.pass(happening, web, come, zone.at, work, more);
   }
 
-  /** The zone stood in joined again, as a way out of it that failed takes the player back; none outside one. */
+  /** The zone or the forest's block stood in joined again, as a way out of it that failed takes the player back; none
+   *  outside one. */
   readonly rejoin = (): (() => Promise<void>) | null => {
     const zone = this.stood.zone;
-    return zone && this.host.foot()?.node.id === zone.entry.room ? () => this.standIn(zone) : null;
+    return zone && this.host.foot()?.node.id === zone.entry.room ? () => this.standIn(zone) : this.forest.rejoin();
   };
 
   /** Joins the zone `zone` stands for and stands the player there, its dungeon shown under ground. */

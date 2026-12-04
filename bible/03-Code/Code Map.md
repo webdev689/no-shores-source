@@ -92,7 +92,7 @@ decision, made in the same change as its entry here.
 | `client/src/plus/` | The [[Interface]]'s Enhanced Plus kit, which imports nothing: carved stone and brass, each surface painted by the role it plays; the sea fight's readout's words and model (`seaFight.ts`, drawn by `combat/seaReadout.ts`); DFO's notices as a list (`notices.ts`, drawn by the HUD); a bar's state with its lost strip and falling pieces (`meter.ts`, drawn by `combat/barDraw.ts`); the emblems' pixel art (`emblemArt.ts`; its ground, scenes, sign and icons in `emblemGround.ts`, `emblemScenes.ts`, `emblemSign.ts`, `emblemIcons.ts`, `emblemLandmarks.ts` and the small signs' own `emblemSmall.ts`), which the Roster and a ship's flag draw, and the motifs the lore's covers and guild signs draw (`emblemMotifs.ts`) |
 | `client/src/ui/` | The ui layer, which imports `plus`: the [[Interface]] as the GPU draws it, from the face's cells, the kit's frames and bevels, and one instanced draw a frame; the pad's cursor (`padCursor.ts`) and the gauntlet the pointer wears (`gauntlet.ts`) |
 | `client/src/thread/` | The thread layer, which imports `ui`: the page and the game's worker joined ([[Game]], "Threads"): the page's stand-ins in the worker, the page's side that hears the player and carries out what the game asks, and the game's sound made on the page's audio |
-| `client/src/city/` | The city layer: a city's plan drawn on WebGPU with the forged models and the procedural textures, whole near the eye, as masses and hulls further out, its solids and ground plates at every distance; a ruin's buildings broken (`ruins.ts`); Overlook's windows, lamps and lanterns at night (`windowLights.ts`, `cityLights.ts`, `nightLights.ts`) ([[Cities]]) |
+| `client/src/city/` | The city layer: a city's plan drawn on WebGPU with the forged models and the procedural textures, whole near the eye, as masses and hulls further out, its solids and ground plates at every distance; a ruin's buildings broken (`ruins.ts`); Overlook's windows, lamps and lanterns at night (`windowLights.ts`, `cityLights.ts`, `nightLights.ts`); the townsfolk's types, which import nothing, so the layouts and the rooms' Workers read them without the drawing (`townsfolk.ts`) ([[Cities]]) |
 | `client/src/layout/` | The layouts in the browser: drawn with the city layer near the eye, the nodes' laid sections, and the ways through gates ([[Layouts]]) |
 | `client/src/speech/` | The speech layer, which imports `plus` and `ui`: the voice made in the browser for every line, the dialogue box, barks over heads and emotes ([[Speech]]) |
 | `client/src/cinema/` | The cinema layer, which imports `water`, `combat`, `plus`, `sky` and `ui`: the camera on rails, the screen's fades and bars, the weather pass, birds, fire and smoke, and the storm's sounds ([[Cinema]]) |
@@ -136,7 +136,7 @@ decision, made in the same change as its entry here.
 | `crates/land-wasm` | The land for the browser: a door crate, heights handed over as bytes |
 | `crates/movement` | [[Movement]]: how a body walks, runs, jumps, climbs, hangs, mantles and vaults, one tick at a time |
 | `crates/movement-wasm` | Movement for the browser: a door crate, a body stepped one tick at a time |
-| `crates/layout` | The [[Layouts]] of patrol areas and instances: areas, paths, carved land, villages grown along their ground (`town::grown`), set pieces, great works, walk-in rooms, sites and sections |
+| `crates/layout` | The [[Layouts]] of patrol areas and instances: areas, paths, carved land, villages grown along their ground (`town::grown`), set pieces, great works, walk-in rooms, sites and sections; an explore hub's dell, banks and section round its town (`explore_hub.rs`) and the woods over them and down its ride (`forest.rs`) ([[Explore Hubs]]) |
 | `crates/reach` | [[Reach]]: a node's section of the land, the warning past its edge, death beyond it and the respawn |
 | `crates/dungeon` | [[Dungeons]]: the patrol areas' dungeons, laid by DFO's Forge from a seed, rooms and corridors on a grid of 3.2 m cells |
 | `crates/fishing` | [[Fishing]]: the rod's act, DFO's, from the cast to the fish landed or lost, ticked once an input and crossing the wire whole as its numbers; its catch zone widened by the angler's Fishing |
@@ -182,6 +182,7 @@ decision, made in the same change as its entry here.
 | `content/gear/atheric_bounties.json` | The Atheric quests: each one's item, level, how it starts (a find with its words and where it drops, a keeper and their words, or hidden) and its steps, a step of pieces with each piece's name, words and source ([[Quests]], "Atheric quests") |
 | `content/world/regions.json` | Each island's three regions: name, centre, anchorage and nodes, read by the bake, the page's land worker, its world data and the held map ([[World Map]], "Regions") |
 | `content/decor/` | The furniture a character decorates with ([[Decorating]]): the Cabinetmaker's ordinary pieces (`catalogue.json`) and the unique pieces, each kept once found, by the source that gives it (`unique.json`), built into the gear rules |
+| `client/src/game/decor/` | [[Decorating]] on the page: a dwelling's shell, storeys and looks (`dwellings.ts`, `dwellingLooks.ts`), its pieces kept and placed (`dwellingKeep.ts`, `decorLaw.ts`, `decorPlace.ts`), the trip in and out (`dwellingTrip.ts`), the homes behind a house's door and its "Homes here" page (`homeDoors.ts`), and Underbough's villa houses' sizes and prices (`villaHouses.ts`) |
 | `content/quests/missions.json` | The story missions' runs, built into the gear rules: each one's patrol node, cave mouth, landing, dungeon, fights in order and boss, whose waking line and calls name the story's scenes ([[Quests]], [[Dialogue]]) |
 | `tools/claude-toolkit/` | The co-dev's Claude Code toolkit, kept as shipped ([[Toolkit]]) |
 | `.claude/settings.json` | The repository's Claude Code settings: a hook that says, as a session starts, when the toolkit is not installed in its container ([[Toolkit]]) |
@@ -264,18 +265,19 @@ and outside crates it may use (`CRATES`, [[Checks]]):
   `movement`, which may use only `libm`; `sky`, which may use `land` and `world`; `sailing`, which may use `land`,
   `sky` and `libm`; `naval`, which may use `sailing` and `libm`; `combat`, which may use `movement` and `libm`;
   `navmesh`, which may use `movement` and `libm`; `foes`, which may use `combat`, `movement` and `libm`; `reach` and
-  `dungeon`, which use no other crate; `isle`, which may use `movement`, `serde`, `serde_json` and `libm`; `passage`,
-  which may use `dungeon`, `gear` (the week's modifiers its currents keep clear of,
-  [[A Passage Kill's Share Scales the XP That Follows It, and the Passages Read Gear's Week]]), `isle`, `movement`,
-  `serde`, `serde_json` and `libm`; and `gear`, which may use `serde`, `serde_json` and `libm`.
+  `dungeon`, which use no other crate; `fishing`, which may use only `libm`; `isle`, which may use `movement`, `serde`,
+  `serde_json` and `libm`; `passage`, which may use `dungeon`, `gear` (the week's modifiers its currents keep clear
+  of, [[A Passage Kill's Share Scales the XP That Follows It, and the Passages Read Gear's Week]]), `isle`,
+  `movement`, `serde`, `serde_json` and `libm`; `wilds`, which may use `isle`, `movement`, `serde`, `serde_json` and
+  `libm`; and `gear`, which may use `serde`, `serde_json` and `libm`.
 - **The server**, at multiplayer ([[Server-Authoritative Multiplayer]]): the authority. It depends on the rules and its
-  own platform crates, never on the client. Its core is `room`, which may use `combat`, `dungeon`, `foes`, `gear`,
-  `isle`, `land`, `movement`, `naval`, `navmesh`, `passage`, `reach`, `sailing`, `sky`, `world` and `libm`; its messages
-  are `protocol`, which may use `combat`, `gear`, `movement`, `naval`, `room`, `sailing` and `flatbuffers`; and
-  `room-wasm` puts them behind a WebAssembly door for the Cloudflare shell in `server/`, and for a browser playing
-  alone or predicting its ship in a fleet, reading a node's baked file, an island's word and the layout with
-  `combat`, `dungeon`, `foes`, `gear`, `isle`, `land`, `movement`, `naval`, `passage`, `protocol`, `room`, `sailing`,
-  `sky`, `world`, `serde` and `serde_json`.
+  own platform crates, never on the client. Its core is `room`, which may use `combat`, `dungeon`, `fishing`, `foes`,
+  `gear`, `isle`, `land`, `movement`, `naval`, `navmesh`, `passage`, `reach`, `sailing`, `sky`, `wilds`, `world` and
+  `libm`; its messages are `protocol`, which may use `combat`, `gear`, `movement`, `naval`, `room`, `sailing` and
+  `flatbuffers`; and `room-wasm` puts them behind a WebAssembly door for the Cloudflare shell in `server/`, and for a
+  browser playing alone or predicting its ship in a fleet, reading a node's baked file, an island's word and the layout
+  with `combat`, `dungeon`, `fishing`, `foes`, `gear`, `isle`, `land`, `movement`, `naval`, `passage`, `protocol`,
+  `room`, `sailing`, `sky`, `wilds`, `world`, `serde` and `serde_json`.
 - **Tools** run at build time, never in a room or a browser. `bake` may use `city`, `dungeon`, `land`, `layout`,
   `world`, `serde` and `serde_json`.
 - **Test helpers** are depended on by tests alone. `sweep`, which uses no other crate, says how many cases a sweep of

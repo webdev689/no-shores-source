@@ -6,20 +6,23 @@ import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.t
 import type { NodeLook } from './nodeShapes.ts';
 import { type ActInput, type ActStep, type SkillAct, leastSeconds, startAct } from './skillAct.ts';
 
-/** The room's answer that the least time has not passed, and how long past it the room still waits, seconds: its
- *  grace of 15 ticks at 60 a second (`gather/mod.rs`), so the word said again lands inside it. */
+/** The room's answer that the least time has not passed (`gather/mod.rs`), and how long past that time from the
+ *  room's answer the word is said again, seconds, so a page whose clock ran ahead says it once the room's has. */
 export const NOT_YET = 103;
+/** The room's answer that the player's full stock refuses the node (`asks.rs` `STOCK_FULL`). */
+export const STOCK_FULL = 102;
 export const GRACE_S = 0.25;
 /** How long a refusal stays on the prompt, seconds. */
 export const REFUSAL_S = 2.5;
-/** How long an ask or a word of done waits for the room's answer before it is let go, seconds: an ask dropped, or the
- *  room's count of answers begun again on a rejoin, is never answered. */
+/** How long an ask or a word of done waits for the room's answer before it is let go, seconds: an ask dropped, or
+ *  made of a room since left for a rejoin, is never answered. */
 export const UNHEARD_S = 5;
 
 type Phase = 'asking' | 'working' | 'telling' | 'waiting';
 
-/** What of the gear the flow reads: the room's answers and the nodes it stands for the player. */
-export type FlowGear = Pick<GearState, 'answered' | 'answer' | 'nodes'>;
+/** What of the gear the flow reads: the room's answers, the nodes it stands for the player and those their full stock
+ *  refuses. */
+export type FlowGear = Pick<GearState, 'answered' | 'answer' | 'nodes' | 'full'>;
 
 /** A frame of the flow: the frames' clock, the gear as it stands, and the act's input. */
 export interface FlowFrame extends ActInput {
@@ -91,13 +94,17 @@ export class GatherFlow {
   step(frame: FlowFrame): ActStep | null {
     this.now = frame.now;
     const { gear } = frame;
+    // A count gone back is a room joined again, which counts its answers afresh: it holds no act of the page's.
+    if (gear && gear.answered < this.answered) [this.phase, this.act, this.answered] = [null, null, gear.answered];
     const heard = gear !== null && gear.answered !== this.answered;
     if (gear && heard) this.answered = gear.answered;
     const answer = heard ? (gear?.answer ?? 0) : null;
     if (this.phase === 'asking' && answer !== null) this.started(answer);
     const look = this.look;
     if (this.phase === 'working' && look) {
-      const standing = gear === null || gear.nodes.some((node) => node.index === look.index);
+      // A stock filled meanwhile ends it as the room's tick does (`gather_refused`), and says so.
+      const full = gear?.full?.includes(look.index) ?? false;
+      const standing = gear === null || (gear.nodes.some((node) => node.index === look.index) && !full);
       const step = this.act?.step({ ...frame, cancel: frame.cancel || !standing }) ?? null;
       if (step?.ended === 'done') {
         [this.clean, this.resent] = [step.clean, false];
@@ -105,6 +112,7 @@ export class GatherFlow {
       } else if (step?.ended === 'stopped') {
         this.ask({ kind: ASKS.stopGather });
         [this.phase, this.act] = [null, null];
+        if (full) this.refuse(STOCK_FULL);
       }
       return step;
     }

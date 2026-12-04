@@ -1,7 +1,8 @@
 // The life skills' tools in the right hand, as the forge draws them in first person (`fptools.py`): each tool's rest,
 // and its blow, a record of frames sharing one canvas. The axe's and the pick's blow run as a weapon's strike does,
 // landing on the hit frame; the sickle's reap runs once through its frames over each plant. While a blow is under way
-// the tool is moved onto the point it was aimed at, so it works the thing itself.
+// the tool is moved onto the point it was aimed at, so it works the thing itself. The rod shows the frame its line's
+// state names (`rodFrames.ts`).
 import type { FrameSource, Picture } from './fpFrames.ts';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from './fpMotion.ts';
 import { atOwnPlace } from './fpPlaces.ts';
@@ -14,12 +15,14 @@ export type Tool = 'woodaxe' | 'pickaxe' | 'sickle' | 'rod';
 export type ToolMark = readonly [number, number];
 
 /** A tool in the right hand this frame: how far through a blow or a reap it is (0 to 1; null at rest), how far a
- *  landed blow dips the hands (design pixels), and where the blow under way was aimed (none at rest). */
+ *  landed blow dips the hands (design pixels), where the blow under way was aimed (none at rest), and the record and
+ *  frame it shows where its act names one (the rod's line) rather than a blow's. */
 export interface ToolHeld {
   readonly tool: Tool;
   readonly strike: number | null;
   readonly dip: number;
   readonly mark: ToolMark | null;
+  readonly pose?: { readonly record: string; readonly frame: number };
 }
 
 /** The view the tool is seen through: its vertical field (radians; 0 for none known) and its width over its height. */
@@ -32,7 +35,9 @@ export interface ToolLens {
  * Each tool's records as the forge publishes them (`@art/tools/<tool>/<record>-<frame>.png`): its frames, and where
  * the record's canvas lies on the 320 by 200 design screen. The Wood-Axe's and the Pick-Axe's lie where their frames'
  * texels best cover the battleaxe's and the warhammer's of the same pose, which the forge fits them to; the Sickle's
- * where its handle's foot meets the grip the forge keys, and the Rod's where its tip meets the tip it keys.
+ * where its handle's foot meets the grip the forge keys. The Rod's records run off the screen's foot as far as the
+ * forge draws past it (64 texels), and lie across where each frame's grip meets the hand it keys (specs/ROD-fit.json
+ * `base`): every frame of a record lands within a texel of that one place.
  */
 // shortcut: placed by matching the published frames, since the forge's tools frames.json is not published; read
 // its `rect`s instead once it is.
@@ -42,7 +47,14 @@ export const TOOL_RECORDS: Readonly<
   woodaxe: { Idle: { frames: 1, at: [250, 68] }, StrikeDownRight: { frames: 5, at: [-53, 50] } },
   pickaxe: { Idle: { frames: 1, at: [-24, 59] }, StrikeDown: { frames: 5, at: [162, -64] } },
   sickle: { Idle: { frames: 1, at: [180, 52] }, Reap: { frames: 5, at: [150, 64] } },
-  rod: { Idle: { frames: 1, at: [210, 20] } },
+  rod: {
+    Idle: { frames: 1, at: [202, 23] },
+    Wind: { frames: 4, at: [235, -40] },
+    Fly: { frames: 4, at: [155, -20] },
+    Wait: { frames: 2, at: [150, 88] },
+    Tug: { frames: 3, at: [110, 119] },
+    Haul: { frames: 4, at: [99, 78] },
+  },
 };
 
 /** The record each tool's blow plays. */
@@ -59,8 +71,10 @@ export const TOOL_REACH = 64;
 /** A tool's frame by its record and number. */
 export const toolPath = (tool: Tool, record: string, frame: number) => `@art/tools/${tool}/${record}-${frame}.png`;
 
-/** The record and frame a tool shows: its blow's while one runs (the sickle's reap once through), else its rest. */
+/** The record and frame a tool shows: the one its act names, else its blow's while one runs (the sickle's reap once
+ *  through), else its rest. */
 export function toolFrame(held: ToolHeld): { readonly record: string; readonly frame: number } {
+  if (held.pose) return held.pose;
   const blow = BLOWS[held.tool];
   if (!blow || held.strike === null) return { record: 'Idle', frame: 0 };
   if (held.tool === 'sickle')

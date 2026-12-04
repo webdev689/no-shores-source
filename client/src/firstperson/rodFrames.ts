@@ -1,7 +1,6 @@
 // The Fishing Rod in first person, after DFO's (combat/toolForge.js `rodHand`): which of the forge's rod records and
-// frames the hand shows for a line's act (tools/forge's specs/ROD.json), and how far the hand moves for it. The forge
-// has published the rod's rest alone, so the rest is drawn for every frame, raised as the rod is drawn back, snapped
-// down as it is cast, nodding while it waits and bowed against the fish, by the frame's own motion.
+// frames the hand shows for a line's act (tools/forge's specs/ROD.json), and where on the screen each frame's tip is
+// drawn, where the line is tied.
 import type { ToolHeld } from './toolPictures.ts';
 
 /** What of a line's act the hand follows (the game's `ActView` holds it). */
@@ -29,14 +28,38 @@ const WAIT_FPS = 1.2;
 const HAUL_FPS = 5;
 /** A nibble past this dips the rod's tip as the bite's first frame does. */
 const NIBBLE_DIPS = 0.3;
-/** How far each record's frames move the rest's picture down (up, negative), design pixels. */
-export const ROD_DIPS: readonly (readonly number[])[] = [
-  [0],
-  [-3, -6, -9, -12],
-  [-6, 0, 4, 6],
-  [5, 6],
-  [10, 14, 12],
-  [8, 10, 8, 6],
+/** Where each record's frames draw the rod's tip on the 320 by 200 design screen, its records laid as
+ *  `TOOL_RECORDS` lays them: the drawn texel farthest from the keyed hand, so a bowed rod's tip where it bows to. A tip
+ *  past the screen's top is where the forge's drawing stops. */
+export const ROD_TIPS: readonly (readonly (readonly [number, number])[])[] = [
+  [[202, 23]],
+  [
+    [235, 0],
+    [279, -27],
+    [325, -40],
+    [370, -32],
+  ],
+  [
+    [233, -20],
+    [199, 18],
+    [168, 65],
+    [155, 88],
+  ],
+  [
+    [151, 88],
+    [150, 93],
+  ],
+  [
+    [126, 128],
+    [110, 160],
+    [120, 140],
+  ],
+  [
+    [113, 98],
+    [99, 101],
+    [115, 100],
+    [106, 101],
+  ],
 ];
 
 /** One of the rod's frames: its record (a state's place in `ROD_STATES`) and frame. */
@@ -70,8 +93,14 @@ export function rodFrame(view: RodAct): RodFrame {
   }
 }
 
-/** The rod in the right hand for an act, as the first person draws a tool: its rest, moved by its frame's dip. */
+/** The rod in the right hand for an act, as the first person draws a tool: the forge's frame for the line's state. */
 export function rodHeld(view: RodAct): ToolHeld {
   const { record, frame } = rodFrame(view);
-  return { tool: 'rod', strike: null, dip: ROD_DIPS[record]?.[frame] ?? 0, mark: null };
+  return { tool: 'rod', strike: null, dip: 0, mark: null, pose: { record: ROD_STATES[record] ?? 'Idle', frame } };
+}
+
+/** Where the rod in the right hand draws its tip on the design screen for an act. */
+export function rodTip(view: RodAct): readonly [number, number] {
+  const { record, frame } = rodFrame(view);
+  return ROD_TIPS[record]?.[frame] ?? ROD_TIPS[0][0];
 }

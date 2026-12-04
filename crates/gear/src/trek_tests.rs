@@ -37,6 +37,15 @@ fn from_a_blocks_way_in_a_trip_goes_back_a_block_or_home_but_from_the_first_only
 }
 
 #[test]
+fn from_the_deepest_block_the_room_lays_there_is_no_way_on() {
+    let mut character = Character::starting();
+    character.set_out(HUB, WEEK);
+    character.trek.as_mut().expect("a trip").depth = u32::MAX;
+    assert_eq!(character.trek_on((HUB, WEEK, u32::MAX)), Err(Refusal::NoTrek));
+    assert_eq!(trek(&character), (u32::MAX, 0), "the trip stays where it is");
+}
+
+#[test]
 fn a_trip_goes_only_from_the_block_it_is_in_of_its_own_hub_and_week() {
     let mut character = Character::starting();
     assert_eq!(character.trek_on((HUB, WEEK, 1)), Err(Refusal::NoTrek), "no trip");

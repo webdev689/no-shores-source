@@ -50,7 +50,7 @@ after theirs: an island dressed from those kits is pinned by those numbers. No c
 colour: it wears the climate's `stone`. The wilds' kit (`kits/wilds.py`) holds the set pieces Explore's forest stands
 by hand ([[Explore's Forest]]): a ruined village's long house, cottage and barn of stone and timber, its well and its
 chapel, and a cave's mouth, a stretch of its tunnel and its chamber, each a landmark but the well, a ruin. Its names
-sort after every other kit's, so no module's number moved when it came.
+sort after every other kit's, so its modules number after every other kit's.
 
 The build refuses a missing or extra module and checks each against `envelope.py`: within its envelope (2 cm
 tolerance), its mesh spanning at least 70% of its size across x and along y and 80% of its height, every part one of

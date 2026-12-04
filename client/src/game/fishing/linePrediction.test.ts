@@ -41,3 +41,15 @@ test("the room taking a cast it holds no line for lets the page's go", () => {
   page.heard(null, 10);
   assert.equal(page.act, null);
 });
+
+test("a room joined again, its count of inputs begun again, holds no line: the page's goes", () => {
+  const page = new LinePrediction(startCombatRules(compiled));
+  page.cast(500, false, 0);
+  page.heard(null, 499);
+  assert.ok(page.out, 'not yet taken by the room left');
+  page.heard(null, 3);
+  assert.equal(page.act, null, 'the new room holds none');
+  page.cast(5, false, 0);
+  page.heard(null, 4);
+  assert.ok(page.out, 'a cast in the new room is played ahead as ever');
+});

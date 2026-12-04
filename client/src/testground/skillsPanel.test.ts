@@ -54,4 +54,6 @@ test("the Skills panel sets a skill's level as typed, held to 0 to 100, and its 
   assert.deepEqual(setForestry('250'), [{ kind: ASKS.grantSkillLevel, column: 0, level: 100 }], 'at most 100');
   assert.deepEqual(setForestry('-3'), [{ kind: ASKS.grantSkillLevel, column: 0, level: 0 }], 'at least 0');
   assert.deepEqual(setForestry('lots', 1000), [{ kind: ASKS.grantSkillLevel, column: 0, level: 10 }], 'its own: 10');
+  for (const typed of ['1e2', '0x10', '64.5'])
+    assert.deepEqual(setForestry(typed, 1000), [{ kind: ASKS.grantSkillLevel, column: 0, level: 10 }], typed);
 });

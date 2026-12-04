@@ -7,8 +7,8 @@ export type Vec3 = readonly [number, number, number];
 
 /** A node as its act works it, world metres: a tree by its trunk's foot, half the trunk's width, the tree's height and
  *  how far the ground round its trunk stands over its foot at the highest (its uphill side on a slope; none given,
- *  none); a rock by its middle and half its size; a patch by its plants' feet on the ground, in the order the room
- *  numbers them. */
+ *  none); a rock by its middle, half its size and the ground at its foot (none given, its half-size under its middle);
+ *  a patch by its plants' feet on the ground, in the order the room numbers them. */
 export type NodeShape =
   | {
       readonly kind: 'tree';
@@ -17,7 +17,7 @@ export type NodeShape =
       readonly height: number;
       readonly rise?: number;
     }
-  | { readonly kind: 'rock'; readonly middle: Vec3; readonly radius: number }
+  | { readonly kind: 'rock'; readonly middle: Vec3; readonly radius: number; readonly floor?: number }
   | { readonly kind: 'patch'; readonly plants: readonly Vec3[] };
 
 /** Where the look meets a trunk: on the wood or not, how high up the trunk and how far round it (radians from north),
@@ -47,8 +47,8 @@ export interface PatchContact {
 const DEGREE = Math.PI / 180;
 /** How much wider than its size a rock's face takes a blow, as the eye sees it. */
 const FACE_GROWS = 1.1;
-/** How far short of a rock's middle the struck point is taken, metres, and the nearest it is to the eye. */
-const FACE_DEPTH = 0.25;
+/** The nearest the struck point on a rock is to the eye, metres: it is taken on its face, its half-size short of its
+ *  middle. */
 const FACE_NEAREST = 0.3;
 
 /** The look's direction from its bearing (radians from north, rising to the east) and its tilt below the horizon. */
@@ -125,7 +125,7 @@ export function rockContact(eye: Vec3, along: Vec3, middle: Vec3, radius: number
     (Math.atan2(along[2], Math.hypot(along[0], along[1])) - Math.atan2(up, Math.hypot(east, south))) / DEGREE;
   const half = Math.atan2(radius * FACE_GROWS, Math.max(FACE_NEAREST, distance)) / DEGREE;
   const length = Math.hypot(...along) || 1;
-  const depth = Math.max(FACE_NEAREST, distance - FACE_DEPTH) / length;
+  const depth = Math.max(FACE_NEAREST, distance - radius) / length;
   return {
     on: Math.abs(turn) <= half && Math.abs(lift) <= half,
     off: Math.hypot(turn, lift),

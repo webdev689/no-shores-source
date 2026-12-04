@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ROD_DIPS, ROD_FRAMES, ROD_STATES, type RodAct, rodFrame, rodHeld } from './rodFrames.ts';
+import { ROD_FRAMES, ROD_STATES, ROD_TIPS, type RodAct, rodFrame, rodHeld, rodTip } from './rodFrames.ts';
 import { TOOL_RECORDS } from './toolPictures.ts';
 
 const REST: RodAct = { phase: 'wind', clock: 0, wind: 0, waitS: 4, waitLeft: 4, nibble: 0, tugLeft: 0.6, buck: 0 };
 
-test("the rod's records are the forge's, each with its frames and a dip for every frame", () => {
+test("the rod's records are the forge's, each laid with its frames and a tip for every frame", () => {
   const spec = JSON.parse(
     readFileSync(new URL('../../../tools/forge/tools/sprite-forge/specs/ROD.json', import.meta.url), 'utf8'),
   ) as { records: { state: string; frames: number }[] };
@@ -15,8 +15,13 @@ test("the rod's records are the forge's, each with its frames and a dip for ever
     ROD_STATES.map((name, record) => [name, ROD_FRAMES[record]]),
   );
   assert.deepEqual(
-    ROD_DIPS.map((dips) => dips.length),
+    ROD_TIPS.map((tips) => tips.length),
     [...ROD_FRAMES],
+  );
+  assert.deepEqual(
+    ROD_STATES.map((name) => TOOL_RECORDS.rod[name]?.frames),
+    [...ROD_FRAMES],
+    'every record has a place on the screen',
   );
 });
 
@@ -31,10 +36,18 @@ test('the hand follows the line: drawn back, cast, nodding, snatched and bucking
   assert.deepEqual(rodFrame({ ...REST, phase: 'done' }), { record: 0, frame: 0 });
 });
 
-test("the hand holds the forge's published rest, raised as it is drawn back and bowed against the fish", () => {
-  assert.ok(TOOL_RECORDS.rod.Idle, 'the rest is published');
-  const drawn = rodHeld({ ...REST, wind: 1 });
-  assert.deepEqual(drawn, { tool: 'rod', strike: null, dip: -12, mark: null });
-  assert.ok(rodHeld({ ...REST, phase: 'haul', buck: 0.2 }).dip > 0, 'bowed down');
-  assert.equal(rodHeld({ ...REST, phase: 'done' }).dip, 0, 'at rest');
+test("the hand shows the forge's frame for the line, and the line is tied where that frame draws the tip", () => {
+  assert.deepEqual(rodHeld({ ...REST, wind: 1 }), {
+    tool: 'rod',
+    strike: null,
+    dip: 0,
+    mark: null,
+    pose: { record: 'Wind', frame: 3 },
+  });
+  assert.deepEqual(rodHeld({ ...REST, phase: 'haul', buck: 0.5 }).pose, { record: 'Haul', frame: 2 });
+  assert.deepEqual(rodHeld({ ...REST, phase: 'done' }).pose, { record: 'Idle', frame: 0 }, 'at rest');
+  assert.deepEqual(rodTip({ ...REST, phase: 'wait', waitLeft: 3 }), ROD_TIPS[3]?.[1]);
+  const bowed = rodTip({ ...REST, phase: 'haul', buck: 0.2 });
+  const waiting = rodTip({ ...REST, phase: 'wait' });
+  assert.ok(bowed[0] < waiting[0], 'a rod bowed against the fish bends its tip off to the left');
 });

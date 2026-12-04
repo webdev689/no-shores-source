@@ -5,6 +5,7 @@ import type { FootContext } from './foot.ts';
 import { nextOtherId, otherWorking, rulesOf } from './footRoom.ts';
 import type { Cards } from '../player/cards.ts';
 import { plainDress } from '../player/dressing.ts';
+import { SWING_S } from './skills/swing.ts';
 
 test('another player’s figure number is never given twice in the page’s life, and stays clear of the player’s own', () => {
   const numbers = Array.from({ length: 500 }, () => nextOtherId());
@@ -30,7 +31,8 @@ test("another player's work is shown by its skill's move where the forge draws i
   const forge = { drawsWhole: (_dress: unknown, anim: string) => drawn.has(anim), frames: () => 8 } as unknown as Cards;
   const dress = plainDress('human', 0.6);
   assert.deepEqual(otherWorking(0, 0, dress, forge), { move: 'fell', frame: 0, prop: 'prop_woodaxe' }, 'felling');
-  assert.equal(otherWorking(0, 0.6, dress, forge)?.frame, 4, 'half a swing on');
+  assert.equal(otherWorking(0, SWING_S / 2, dress, forge)?.frame, 4, 'half a swing on');
+  assert.equal(otherWorking(0, SWING_S + 0.1, dress, forge)?.frame, 0, 'at rest till the next blow');
   assert.equal(otherWorking(1, 0, dress, forge), null, 'a move the forge does not draw yet: none');
   assert.equal(otherWorking(3, 0, dress, forge), null, "a fishing is left to the rod's own");
 });

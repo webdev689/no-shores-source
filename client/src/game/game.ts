@@ -453,7 +453,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     // A passage's hollow stands alone: the sea's islands, as the sea last told of them, are not drawn round it.
     const hollow = passages.isles();
     const shown = hollow.length > 0 ? hollow : isles.shown(ashore);
-    showIsles(shown, playing.foot?.act);
+    showIsles(shown, playing.foot?.skills.act);
     const sea = playing.sea;
     landings.frame(playing.flow.mode === 'sea');
     if (!sea || playing.flow.mode !== 'sea') return;

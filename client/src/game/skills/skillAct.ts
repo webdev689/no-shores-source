@@ -12,7 +12,7 @@ import { REAP, ReapAct } from './reapAct.ts';
 import { STRIKE, StrikeAct } from './strikeAct.ts';
 import { type Beat, SWING_S } from './swing.ts';
 import { cutPoint, fallWay, shudderAt, shudderWay } from './treeFall.ts';
-import { crackSeed } from '../../veinCrack.ts';
+import { rockCrackSeed } from '../../veinCrack.ts';
 
 export type Skill = 'forestry' | 'quarrying' | 'gathering';
 
@@ -221,12 +221,6 @@ export class SkillAct {
     return this.shown(beats, struck);
   }
 
-  /** How far the act has come, 0 to 1. */
-  get progress(): number {
-    if (this.reap) return this.reap.down.length / this.reap.plants;
-    return Math.min(1, (this.chop?.points ?? 0) / CHOP.need + (this.strike?.points ?? 0) / STRIKE.need);
-  }
-
   /** What the HUD draws now; none once ended. */
   get view(): ShownAct | null {
     if (this.ended) return null;
@@ -248,7 +242,7 @@ export class SkillAct {
   get work(): WorkShown {
     const [shape, stopped] = [this.node.shape, this.ended === 'stopped'];
     if (this.strike) {
-      const [crack, seed] = [stopped ? 0 : this.strike.opened, crackSeed(`${this.node.index}`)];
+      const [crack, seed] = [stopped ? 0 : this.strike.opened, shape.kind === 'rock' ? rockCrackSeed(shape.middle) : 0];
       return { kind: 'rock', crack, seed, broken: this.strike.opened >= 1, face: this.face };
     }
     if (this.reap) return { kind: 'patch', down: stopped ? [] : [...this.reap.down] };
@@ -278,7 +272,8 @@ export class SkillAct {
     const along = lookAlong(input.yaw, input.pitch);
     const shape = this.node.shape;
     if (this.chop && shape.kind === 'tree') {
-      const trunk = { radius: shape.radius + CHOP.bark, low: CHOP.low, reach: CHOP.reach };
+      // On a slope the wood starts where the ground leaves it on the uphill side, as the stump is cut (`rise`).
+      const trunk = { radius: shape.radius + CHOP.bark, low: Math.max(CHOP.low, shape.rise ?? 0), reach: CHOP.reach };
       const contact = trunkContact(eye, along, shape.foot, { ...trunk, high: Math.min(CHOP.high, shape.height) });
       return this.chop.step(seconds, press, contact);
     }
@@ -317,7 +312,8 @@ export class SkillAct {
       this.shudder = { way: shudderWay(shape.foot, this.eye), from: this.elapsed };
       if (done) this.felled = { way: fallWay(shape.foot, this.eye), from: this.elapsed };
     }
-    const floor = shape.kind === 'tree' ? shape.foot[2] : shape.kind === 'rock' ? shape.middle[2] - shape.radius : 0;
+    const rockFloor = shape.kind === 'rock' ? (shape.floor ?? shape.middle[2] - shape.radius) : 0;
+    const floor = shape.kind === 'tree' ? shape.foot[2] : rockFloor;
     const aimed = this.blows?.struck;
     return aimed ? { at: aimed, floor, chips: chipsFor(done && shape.kind === 'rock', clean), clean } : null;
   }

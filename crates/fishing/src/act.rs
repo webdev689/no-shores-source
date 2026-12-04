@@ -1,4 +1,4 @@
-//! The rod at the water, ported from DFO's act: ticked once a room tick with Use held, the attack held and the
+//! The rod at the water, ported from DFO's act: ticked once an input with Use held, the attack held and the
 //! look's bearing (degrees). Hold Use to draw back; let go and the cast flies 3 to 12 m along the look. The float waits
 //! by the hour and the weather, nibbled now and then; a strike at a nibble scares the fish and the wait runs longer. At
 //! the bite, a moment to strike; missed, the fish is gone. A small fish comes straight in. A fighter darts and rests:
@@ -239,13 +239,14 @@ impl Act {
     }
 
     fn wind_up(&mut self, step: f64, held: bool, yaw_deg: f64) {
+        // Drawn back, the rod points where the look does, so its line hangs ahead of the angler.
+        self.cast_yaw = wrap_degrees(yaw_deg);
         if held && self.wind_s < WIND_HOLD_S {
             self.wind_s += step;
             self.wind = ((self.wind_s - WIND_MIN_S) / (WIND_MAX_S - WIND_MIN_S)).clamp(0.0, 1.0);
             return;
         }
         self.throw_m = throw_m(self.wind_s);
-        self.cast_yaw = wrap_degrees(yaw_deg);
         self.phase = Phase::Fly;
         self.clock = 0.0;
         // The wind's let-go is on the old clock: never a snatch of the reel.

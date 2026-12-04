@@ -112,7 +112,7 @@ fn link(field: &mut CompactField, agent: &Agent, headroom: i64) {
                                 (span.floor + span.clear).min(other.floor + other.clear) - span.floor.max(other.floor);
                             other.walkable
                                 && (other.floor - span.floor).abs() <= climb
-                                && (other.height - span.height).abs() <= agent.climb
+                                && other.height.max(span.height) <= other.height.min(span.height) + agent.climb
                                 && shared >= headroom
                         });
                     }

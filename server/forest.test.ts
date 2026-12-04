@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { weekOf } from '../client/src/game/guild/guildLaw.ts';
-import { type Passages, arrives, fillsAmmo, stoodIn } from './arrival.ts';
+import { type Passages, type Reach, arrives, fillsAmmo, stoodIn } from './arrival.ts';
 import { tripOf } from './forestArrival.ts';
 import { openForestRoom } from './passageHost.ts';
 import {
@@ -16,6 +16,7 @@ import {
   privateRun,
   roomFull,
   runFull,
+  runMost,
   socketsMost,
 } from './roomNames.ts';
 
@@ -139,7 +140,9 @@ test('a reload mid-trip, in a block or its dungeon, this week or the next, logs 
     });
     return { body, week: weekOf(minute * 60_000), web: () => null };
   };
-  const relog = (from: string, passages: Passages) => arrives(HOME, from, null, null, passages, stoodIn(passages.body));
+  // The hub town's node file reads it as a social space, which a kept body comes back to where it last stood.
+  const hub: Reach = { continent: 'continent-1', coast: [], gatedFrom: [], locked: false, ports: [], social: true };
+  const relog = (from: string, passages: Passages) => arrives(HOME, from, null, hub, passages, stoodIn(passages.body));
   const nextWeek = MINUTE + 7 * 24 * 60;
   assert.equal(relog(block(3), kept({})), true, 'from a block');
   assert.equal(relog(block(3), kept({}, nextWeek)), true, 'the week turned');
@@ -154,7 +157,7 @@ test('a trip is read from a kept body leniently', () => {
     assert.equal(tripOf(body), null, String(body));
 });
 
-test('a block’s dungeon is a company’s run, opened from its block’s ask, gone into by its door and out into its block', () => {
+test('a block’s dungeon is a company’s run of four, opened from its block’s ask, gone into by its door and out into its block', () => {
   const cave = `${forestDungeonBase(HUB, WEEK, 3)}--run-ab12cd34`;
   assert.deepEqual(forestRoom(cave), { hub: HUB, week: WEEK, depth: 3, copy: 1, run: 'ab12cd34', dungeon: true });
   assert.ok(privateRun(cave), 'a run');
@@ -173,4 +176,6 @@ test('a block’s dungeon is a company’s run, opened from its block’s ask, g
   assert.equal(fillsAmmo(cave, block(3)), false, 'its door kept the ammunition, as a dungeon’s does');
   assert.equal(fillsAmmo(block(3), cave), false, 'and back out');
   assert.equal(fillsAmmo(block(4), block(3)), true, 'a block on');
+  for (const copy of [block(3, 2), block(3, 'ab12cd34')]) assert.equal(fillsAmmo(copy, block(3)), false, copy);
+  assert.equal(runMost(cave), RUN_MOST, 'it holds a regular dungeon’s run');
 });

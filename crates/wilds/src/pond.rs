@@ -4,7 +4,7 @@
 //! middle (a node's reach, 2.5 m), and clear of the arrival, the doors, the bare ground under a cave's roof, every
 //! solid (a ruin's, a rock's, a great tree's) and every post and spot, where the block's foes, dead, door and marks
 //! stand. Small trees, ferns and grass in its way are cleared. It is drawn from the tract's seed on a stream of its
-//! own, so a block with none is laid to the bit as it was before ponds.
+//! own, so a block with none is laid to the bit as a block with no ponds would be.
 
 use crate::dress::DRAWN_TRUNK_M;
 use crate::shape::Shape;

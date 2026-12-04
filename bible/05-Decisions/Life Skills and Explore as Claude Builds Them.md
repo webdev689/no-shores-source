@@ -31,11 +31,12 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 |---|---|
 | Which acts | DFO's last, undeployed overhaul: a blow lands where the look meets the trunk or the rock, never on a timing |
 | How many blows | A felling five chops, a quarrying four strikes (DFO's lowest rank's), a reaping the patch's plants; a blow in the cut or the crack counts two |
-| The quickest an act can be | A felling 1.35 s, a quarrying 0.9 s, a reaping 0.42 s a plant; the room pays nothing said done sooner |
-| How the skill helps the act | The cut a chop must land in widens from 0.16 m to 0.26 m by level; the crack spreads 1.3 times as fast at 100 |
+| The quickest an act can be | A felling 1.35 s, a quarrying 0.9 s, a reaping 0.42 s a plant, from the room's answer; the room pays nothing said done sooner, the page timing its act from that answer |
+| How the skill helps the act | The cut a chop must land in widens from 0.16 m to 0.26 m by level; at 100 a strike may land 1.3 times as far from the heart and still be in the crack |
+| Which node E works | Of the nodes within reach, the one nearest the look, as its blows land where the look meets it |
 | Stepping off | Walking more than a metre past a node's reach ends the act and loses nothing, as Esc or a window does |
 | DFO's extras left out | Its attribute bands, gentle acts, specialisations and wet ground |
-| The feel | Each blow dips the view and the hand a little, more for a blow in the cut; splinters, chips and dust lie 9 s |
+| The feel | Each blow dips the view and the hand a little, more for a blow in the cut; chips lie about 1.2 s and dust 2.2 s; a felled tree's branches and leaves lie 9 s, its logs 45 s |
 
 ## The work's answer
 
@@ -44,9 +45,11 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 | A shrub on an island | Worked as a patch of five plants, each going under as the sickle reaps it |
 | A felled tree | It shudders, falls about its root and breaks into logs, branches, leaves and dust where it strikes; its logs lie on after the rest, and a log a player walks onto is gone |
 | The stump | It stands as high as the tree was cut, or low where its felling was not seen; its top cut wood with a ring of bark and a darker heart |
-| A log | A six-sided length of bark lit as the sun falls on it, its ends cut wood as the stump's top |
-| A rock | Its crack spreads from where it was struck until it covers the rock; a spent rock stands cracked through |
+| A log | A ten-sided length of bark lit as the sun falls on it, its ends cut wood as the stump's top |
+| A rock | On a sea island, its crack spreads from the heart until it covers the rock; a spent rock stands cracked through. A dungeon's vein and a pile are not drawn cracking |
 | A spent node | Stands worked out (a stump, a rock cracked through, a patch reaped) until it stands again for that player at the day's turn |
+| A pile | Its forge picture shows it worked and spent: no tree of it falls, breaks or stands a stump or a cut |
+| Another's swing | A blow at a time, as fast as the player's own swing and at rest between, a blow every 1.2 s (a reap every 1 s): the room tells only that the work goes on |
 
 ## The skills on the page
 
@@ -54,7 +57,7 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 |---|---|
 | Where the skills stand | A Skills shelf in the inventory beside Consumables and Materials: each skill's level and rank word, its XP to the next level and a brass bar |
 | A skill's card | On hover or focus: what it works and where, what it gives, the rarer odds and the bonus chances at its level |
-| The feed | "+45 Forestry XP" for each gather, and "Forestry 35" with its rank word as a level is reached |
+| The feed | "+45 Forestry XP" for each gather, and "Forestry 35" as a level is reached, with its rank word where the rank changes |
 
 ## Explore's rooms
 
@@ -72,7 +75,7 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 | Which blocks are barren | A glade always; a stand one week in three |
 | The waves | Two in the first five blocks, one more each five blocks deeper, at most five; each two to four foes, one more for each player past the first, at most three more; the first comes once a player stands in the block |
 | The way on cleared | Once the last wave is down, the block stays open for its room's life; a new copy starts again |
-| Which blocks have a dungeon | One in four, never a village nor a glade; its door one of a sea island's three, its tier by depth: Normal to depth 10, Elite to 20, Abyss deeper, each asking what a sea dungeon of its tier asks |
+| Which blocks have a dungeon | One in four of the blocks that are neither a village nor a glade; its door one of a sea island's three, its tier by depth: Normal to depth 10, Elite to 20, Abyss deeper, each asking what a sea dungeon of its tier asks |
 | Out of a block's dungeon | Before its door, facing out |
 | The Grey Tithe's patrols | A village has a band of 2 to 4 at each of its posts walking a beat; an Elite leads one band in three from depth 6 and every band from depth 11. A gorge, ridge, climb or cave has a light band of two one block in two; a stand or a glade none |
 | The dead | A village 3 to 5, any other block 0 to 2, about a third each posed where they fell, beside a note, or to search |

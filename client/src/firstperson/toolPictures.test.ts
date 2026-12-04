@@ -65,6 +65,8 @@ test("the sickle's reap runs once through its frames over each plant, and rests 
   assert.ok(frames.every((shown) => shown.record === 'Reap'));
   assert.deepEqual(toolFrame(held('sickle', null)), { record: 'Idle', frame: 0 });
   assert.deepEqual(toolFrame(held('rod', 0.5)), { record: 'Idle', frame: 0 }, 'the rod neither strikes nor reaps');
+  const posed = { ...held('rod', null), pose: { record: 'Tug', frame: 2 } };
+  assert.deepEqual(toolFrame(posed), { record: 'Tug', frame: 2 }, 'the frame its act names');
 });
 
 test('a blow under way moves onto its mark through the lens, never past the reach; at rest it stays', () => {
@@ -85,8 +87,8 @@ test("a tool's frame is the forge's published path, painted on the palette and l
   assert.deepEqual(picture?.at, TOOL_RECORDS.pickaxe.StrikeDown?.at);
   assert.deepEqual([picture?.width, picture?.height, picture?.pixels[3], picture?.pixels[7]], [2, 1, 255, 0]);
   assert.equal(await toolPicture(source, 'pickaxe', 'StrikeDown', 4), null, 'a frame not published draws nothing');
-  assert.equal(await toolPicture(source, 'rod', 'Wind', 0), null, 'a record with no place is not asked for');
-  assert.ok(!source.asked.includes(toolPath('rod', 'Wind', 0)));
+  assert.equal(await toolPicture(source, 'rod', 'Swim', 0), null, 'a record with no place is not asked for');
+  assert.ok(!source.asked.includes(toolPath('rod', 'Swim', 0)));
 });
 
 test("a landed blow dips the tool's place, and every frame a tool shows is asked for ahead", () => {
@@ -100,6 +102,6 @@ test("a landed blow dips the tool's place, and every frame a tool shows is asked
   assert.equal(toolWanted(source, held('woodaxe', TOOL_LANDS), 0, LENS).key, 'tool|woodaxe|StrikeDownRight-2');
   assert.deepEqual(
     (['woodaxe', 'pickaxe', 'sickle', 'rod'] as const).map((tool) => toolAhead(source, tool).length),
-    [6, 6, 6, 1],
+    [6, 6, 6, 18],
   );
 });

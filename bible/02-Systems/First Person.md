@@ -289,4 +289,5 @@ and motes drift up its sides, drawn with the fight's display ([[Combat]], "Heali
   coat ([[Gear]], "Limits"). There is no cart, bench wagon, petting or feeding.
 - A cast always shows both casting hands, but for Tempest's aimed one; no spell is held ready in a free hand beside a
   weapon.
-- The tools and the instruments are not drawn, but the rod while a line is out ([[Fishing]]).
+- The woodaxe, the pickaxe and the sickle are drawn while an act is worked, and the rod while a line is out
+  ([[Fishing]]); the instruments are not drawn.

@@ -7,10 +7,11 @@
 //! run too long pays nothing. A line is put away when its angler strays, falls, mounts, is struck, opens the menu, or
 //! its water stands for them no more.
 
+use super::MaterialNode;
 use super::catches::{climate_of, keep_catch, waters_at};
 use crate::asks::{FALLEN, FIGHTING, MOUNTED, NODE_REACH, OUT_OF_REACH, STOCK_FULL, TO_SHIP_AFTER_TICKS};
 use crate::{Floor, Input, PlayerId, Room, Standing};
-use fishing::tuning::{cast_point, landing, over_water, wait_mult, zone_deg};
+use fishing::tuning::{LINE_NEAR_M, cast_point, landing, over_water, wait_mult, wrap_degrees, zone_deg};
 use fishing::{Bite, Catch, Ended, Phase, Place, Pressed, Waters};
 use gear::dice::Purpose;
 use gear::skills::Skill;
@@ -127,19 +128,23 @@ impl Room {
         if found.gathering.is_some() {
             return Err(OUT_OF_REACH);
         }
-        let mut waters = (0..=u8::MAX).zip(&self.gather.list);
-        let water =
-            waters.find(|(_, node)| node.skill == Skill::Fishing && self.node_reached(&fighter.body, node, NODE_REACH));
+        let reached =
+            |node: &MaterialNode| node.skill == Skill::Fishing && self.node_reached(&fighter.body, node, NODE_REACH);
+        // The water the page casts into: one the player may still fish and their bag is not full for.
+        let left_out = self.left_out(player);
+        let water = self.nodes_for(player).find(|(_, node)| reached(node) && !self.drawn_full(node, &left_out));
         if let Some((number, _)) = water {
             return self.node_refused(player, number).map_or(Ok(Some(number)), Err);
         }
         let body = &fighter.body;
         let look = [input.intent.controls.yaw, input.intent.combat.pitch];
         if !sea_ahead(&self.floor, self.social(), [body.x, body.y, body.z], look) {
-            return Err(NO_WATER);
+            // With no sea ahead, a water spent or full for them says why it is not fished.
+            let mut waters = (0..=u8::MAX).zip(&self.gather.list);
+            let why = waters.find(|(_, node)| reached(node)).and_then(|(number, _)| self.node_refused(player, number));
+            return Err(why.unwrap_or(NO_WATER));
         }
         let Some(table) = self.place_table().filter(|_| self.landed_here(player)) else { return Err(OUT_OF_REACH) };
-        let left_out = self.left_out(player);
         let full =
             !left_out.is_empty() && table.of(Skill::Fishing).iter().all(|drawn| left_out.contains(&drawn.material));
         if full { Err(STOCK_FULL) } else { Ok(None) }
@@ -227,10 +232,15 @@ impl Room {
         let Some(found) = self.players.get_mut(&player) else { return };
         let level = found.character.skill_level(Skill::Fishing);
         let Some(angling) = self.gather.rods.get_mut(&player).and_then(|rod| rod.line.as_mut()) else { return };
-        let act = &angling.act;
         let at = match angling.node.and_then(|node| self.gather.list.get(usize::from(node))) {
-            Some(node) => [node.x, node.y],
-            None => landing([angling.from[0], angling.from[1]], act.cast_yaw, act.throw_m),
+            Some(node) => {
+                // Into a node of water the line goes where the water is, whatever the look: the fight is fought there.
+                let way = [node.x - angling.from[0], node.y - angling.from[1]];
+                angling.act.cast_yaw = wrap_degrees(libm::atan2(way[0], -way[1]).to_degrees());
+                angling.act.throw_m = libm::hypot(way[0], way[1]).max(LINE_NEAR_M);
+                [node.x, node.y]
+            }
+            None => landing([angling.from[0], angling.from[1]], angling.act.cast_yaw, angling.act.throw_m),
         };
         if angling.node.is_none() && sea_under(&self.floor, at[0], at[1]).is_none() {
             angling.act.put_away();

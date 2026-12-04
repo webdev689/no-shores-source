@@ -82,9 +82,18 @@ test('asks the room let go hold it on for a second at most, and the next ask is 
 });
 
 test("with the pointer free, a skill's level is set from the panel, to any level, and the nodes stood again", () => {
-  const { fighting, gear, tick } = paused();
+  // A tree a step ahead of the start, felled first so the panel has a node to stand again.
+  const tree = { x: course.start.x, y: course.start.y + 1.5, resource: 2 };
+  const { fighting, gear, tick } = paused([tree]);
   const asks = new PanelAsks();
   const carried = () => asks.carry(fighting, () => gear()?.answered ?? 0, tick);
+  asks.ask(fighting, { kind: ASKS.gather, node: 0 });
+  carried();
+  assert.equal(gear()?.answer, 0, 'the felling begun');
+  for (let felling = 0; felling < 81; felling++) tick();
+  asks.ask(fighting, { kind: ASKS.gatherDone, node: 0, slot: 1 });
+  carried();
+  assert.deepEqual(gear()?.spent, [0], 'the tree felled, spent');
   asks.ask(fighting, { kind: ASKS.grantSkillLevel, column: 3, level: 64 });
   carried();
   assert.equal(gear()?.answer, 0);
@@ -92,7 +101,7 @@ test("with the pointer free, a skill's level is set from the panel, to any level
   asks.ask(fighting, { kind: ASKS.grantSkillLevel, column: 0, level: 0 });
   asks.ask(fighting, { kind: ASKS.grantNodesBack });
   carried();
-  assert.equal(gear()?.answered, 3, 'each answered');
+  assert.equal(gear()?.answered, 5, 'each answered');
   assert.equal(gear()?.standing?.skillXp[0] ?? 0, 0, 'Forestry set back to none');
   assert.deepEqual(gear()?.spent, [], 'every node standing');
 });

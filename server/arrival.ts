@@ -1,12 +1,12 @@
 /**
  * Where a kept character may arrive, judged by the room that held it before (`characters.ts`), never by its page.
  * Overlook's social space takes anyone. Any other node's room takes a character that rejoins it, lands from the sea
- * with its ship off the node's island and region, comes through a gate from a node whose gate leads there, or comes
- * out of the node's own dungeon; a dungeon's room or a run takes one from its node's room, and a guild dungeon's run
- * from its guild's outpost alone. A join to the company in the room is the keeper's to judge (`keeping.ts`). A
- * passage zone's room takes a character on the dive its kept body holds (`intoPassage`), an island's patrol zone one
- * that lit a lamp in the zone it comes from, a forest's block one on its trip and its hub town one come home from it
- * (`forestArrival.ts`), and a region's dungeon's run one from the sea with its ship lying off that region's coast.
+ * with its ship off the node's island and region, comes through a gate from a node whose gate leads there, comes out
+ * of the node's own dungeon, or comes back to the social space it last stood in; a dungeon's room or a run takes one
+ * from its node's room, a guild dungeon's run from its guild's outpost alone. A join to the company in the room is the
+ * keeper's (`keeping.ts`). A passage zone's room takes one on its kept dive (`intoPassage`), a patrol zone one that lit
+ * a lamp in the zone it comes from, a forest's block one on its trip, its hub town one come home (`forestArrival.ts`),
+ * and a region's dungeon's run one from the sea with its ship off that region's coast.
  */
 
 import islands from '../content/world/islands.json' with { type: 'json' };
@@ -75,6 +75,9 @@ export interface Reach {
   readonly locked: boolean;
   /** The living port cities' centres (`world::ports::MAIN_PORTS`), not a ruin's. */
   readonly ports: readonly Point[];
+  /** Whether it is a social space, one a kept body comes back to where it last stood: an outpost's site, whose room
+   *  keeps that place as a social space's does, is entered by its own ways alone. */
+  readonly social: boolean;
 }
 
 /** A node as the bake's index lists it (`generated/nodes/index.json`). */
@@ -105,6 +108,7 @@ export function reachOf(
     gatedFrom,
     locked,
     ports,
+    social: node.kind === 'social',
   };
 }
 
@@ -158,7 +162,7 @@ export function arrives(
   if (region) return offRegion(region, from, ship, reach);
   if (!room.startsWith('node-') || room === from || room === FIRST_ROOM) return true;
   // Back to the social space it last stood in, as a character logs back in where it left one, whatever held it since.
-  if (stood !== null && room === `node-${stood}`) return true;
+  if (stood !== null && room === `node-${stood}` && reach?.social === true) return true;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   if (!to) return false;
   const left = passageRoom(from);
@@ -223,7 +227,7 @@ export function islandReach(
 ): Reach {
   const outline = continents.find((each) => each.id === island)?.outline ?? [];
   const coast = outline.map(([x = 0, y = 0]): Point => [x, y]);
-  return { continent: island, coast, gatedFrom: [], locked: !Object.hasOwn(islands, island), ports: [] };
+  return { continent: island, coast, gatedFrom: [], locked: !Object.hasOwn(islands, island), ports: [], social: false };
 }
 
 /** How far a point lies from a ring's nearest edge, metres, as the page measures a ship off a coast. */
@@ -269,14 +273,14 @@ function behindIsle(cave: string, isle: string | null): boolean {
 /** Whether a kept character arriving in `room` from `from`, the room that held it before (null for none), comes in
  *  with its ammunition full: in any place but the one it left, unless it goes into a dungeon by its door or back out
  *  of it, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door, a guild's Delve Gate, the Breach's
- *  gate, a sea island's door and a forest block's are gone into; another copy of the passage zone it was in is no
- *  other place. */
+ *  gate, a sea island's door and a forest block's are gone into; another copy of the passage zone or the forest block
+ *  it was in is no other place. */
 export function fillsAmmo(room: string, from: string | null): boolean {
   if (room === from || behindIsle(room, from) || (seaDungeonRoom(from ?? '') !== null && seaRoom(room) !== null))
     return false;
   const [block, left] = [forestRoom(room), forestRoom(from)];
   const sameBlock = block && left && block.hub === left.hub && block.week === left.week && block.depth === left.depth;
-  if (sameBlock && block.dungeon !== left.dungeon) return false;
+  if (sameBlock) return false;
   const [here, there] = [passageRoom(room), passageRoom(from)];
   if (here && there && here.island === there.island && here.week === there.week && here.zone === there.zone)
     return false;

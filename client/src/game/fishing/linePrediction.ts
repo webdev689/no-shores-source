@@ -21,6 +21,8 @@ export class LinePrediction {
   /** The number of the input that cast it, and the inputs since that the room has not yet shown taken. */
   private began = 0;
   private pressed: Pressed[] = [];
+  /** The last input the room showed taken. */
+  private acknowledged = 0;
 
   private readonly rules: Pick<FishingRules, 'fishStep'>;
 
@@ -52,6 +54,9 @@ export class LinePrediction {
    *  The page's act becomes the room's with the inputs since stepped again on it; with no line in the room once it
    *  has taken the cast, the page's is gone too (refused, or let go). */
   heard(roomAct: Float64Array | null, acknowledged: number): void {
+    // A count gone back is a room joined again, whose inputs are numbered afresh: it holds no line of the page's.
+    if (acknowledged < this.acknowledged) [this.act, this.began, this.pressed] = [null, 0, []];
+    this.acknowledged = acknowledged;
     this.pressed = this.pressed.filter((input) => input.sequence > acknowledged);
     // A cast the room has yet to take is the page's alone: a line it still tells of is the one before.
     if (acknowledged < this.began) return;

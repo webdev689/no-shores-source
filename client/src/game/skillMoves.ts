@@ -1,7 +1,11 @@
 // What a player's figure shows while working a life skill: the forge's move for the skill's tool and the frame of it.
-// The axe, the pick and the sickle swing in a loop for as long as the work goes on; the rod shows a frame for each
-// state of the line. Each tool is a prop layer of the move, drawn wherever the move is (cards.ts `CARRIED`). A move
-// the forge does not draw whole for a dress is never shown: the figure stands as it is, as the whistle does.
+// The axe, the pick and the sickle swing a blow at a time for as long as the work goes on, each as fast as the player's
+// own swing and at rest between; the rod shows a frame for each state of the line. Each tool is a prop layer of the
+// move, drawn wherever the move is (cards.ts `CARRIED`). A move the forge does not draw whole for a dress is never
+// shown: the figure stands as it is, as the whistle does.
+
+import { REAP } from './skills/reapAct.ts';
+import { SWING_S } from './skills/swing.ts';
 
 export type LifeSkill = 'forestry' | 'quarrying' | 'gathering' | 'fishing';
 type SwungSkill = Exclude<LifeSkill, 'fishing'>;
@@ -19,8 +23,11 @@ export const SKILL_MOVES: Readonly<Record<LifeSkill, { readonly move: string; re
   gathering: { move: 'reap', prop: 'prop_sickle' },
   fishing: { move: 'angle', prop: 'prop_rod' },
 };
-/** The seconds one swing of each swung tool takes, its move played once through. */
+/** The seconds from one blow of each swung tool to the next on another's figure: the room tells only that the work
+ *  goes on, not each blow. */
 export const SWING_SECONDS: Readonly<Record<SwungSkill, number>> = { forestry: 1.2, quarrying: 1.2, gathering: 1 };
+/** The seconds a swing's move plays through, as long as the player's own swing (`swing.ts`, `reapAct.ts`). */
+const SWUNG_S: Readonly<Record<SwungSkill, number>> = { forestry: SWING_S, quarrying: SWING_S, gathering: REAP.swingS };
 
 /** The work going on: a swung tool by the seconds it has been worked, the rod by the line's state. */
 export type Working =
@@ -47,6 +54,7 @@ export function skillMove(working: Working, forge: ForgeMoves): SkillShown | nul
     const frame = Math.min(frames - 1, ROD_PHASES.indexOf(working.phase));
     return { move, frame, prop: BOWED.includes(working.phase) ? 'prop_rod_bent' : prop };
   }
-  const swing = (working.seconds / SWING_SECONDS[working.skill]) % 1;
+  const into = working.seconds % SWING_SECONDS[working.skill];
+  const swing = into < SWUNG_S[working.skill] ? into / SWUNG_S[working.skill] : 0;
   return { move, frame: Math.min(frames - 1, Math.floor(swing * frames)), prop };
 }

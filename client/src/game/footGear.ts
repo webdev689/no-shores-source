@@ -24,6 +24,7 @@ import type { NodeInfo } from './worldData.ts';
 import { reachesGround } from './reach.ts';
 import type { Walker } from '../player/walker.ts';
 import { levelAt } from './skills.ts';
+import { turnBetween } from './skills/contact.ts';
 
 /** How near a node a player stands to work it, and a puzzle's point to use it, and how far the body may stir while E
  *  is held: as the room has them (`asks.rs`). */
@@ -96,7 +97,9 @@ export type Speak = (counter: string, ask: (asked: GearAsk) => void) => Use | nu
  *  player's level in it, but not one the room says their full stock refuses (`full`). A puzzle's point, a chapter of
  *  lore and a node are offered only on the player's level with nothing solid between, as the room judges it
  *  (`reach.ts`), where their feet's height `feet` is said. A chest or a container is offered before all of these
- *  (`finds.ts`); every one on horseback too, where E gets the rider down first (`Foot.use`). */
+ *  (`finds.ts`); every one on horseback too, where E gets the rider down first (`Foot.use`). Of nodes within reach,
+ *  the one nearest the `look` (a bearing, radians clockwise from north) is offered, as the act is worked where the
+ *  look meets it. */
 export function useAt(
   x: number,
   y: number,
@@ -105,6 +108,7 @@ export function useAt(
   ask: (asked: GearAsk) => void,
   speak: Speak = () => null,
   feet: number | null = null,
+  look: number | null = null,
 ): Use | null {
   const there = ([thingX, thingY]: readonly [number, number]) =>
     feet === null || reachesGround([x, y, feet], thingX, thingY);
@@ -141,13 +145,15 @@ export function useAt(
   const beacon = beaconUse(x, y, gear, ask);
   if (beacon) return beacon;
   // A node of water has no act here, the rod offers its cast there (`footFishing.ts`), so it hides no tree beside it.
-  const node = gear?.nodes.find(
+  const reach = gear?.nodes.filter(
     (each) =>
       ACTS[each.skill] &&
       !gear.full?.includes(each.index) &&
       Math.hypot(each.x - x, each.y - y) <= NODE_REACH_M &&
       there([each.x, each.y]),
   );
+  const off = (each: GearNode) => turnBetween(Math.atan2(each.x - x, -(each.y - y)), look ?? 0);
+  const node = look === null ? reach?.[0] : reach?.reduce((best, each) => (off(each) < off(best) ? each : best));
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
   if (!node || !act) return null;
   const words = `${act} · ${skill} ${levelAt(gear?.standing?.skillXp[node.skill] ?? 0)}`;

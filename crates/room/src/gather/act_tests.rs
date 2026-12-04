@@ -2,7 +2,7 @@
 //! within a metre past its reach, let go of losing nothing, and paid by the skill, more XP for a clean act.
 
 use super::{ACT_MOST_TICKS, ACT_REACH_MORE_M, MaterialNode, least_ticks};
-use crate::asks::{Asked, GATHER_GRACE_TICKS, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH};
+use crate::asks::{Asked, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH};
 use crate::{Input, PlayerId, Room, Standing};
 use gear::skills::{Skill, gather_xp};
 
@@ -101,13 +101,13 @@ fn an_act_said_done_before_its_least_time_is_not_yet_and_goes_on() {
         assert_eq!(least_ticks(skill), Some(least), "{skill:?}: 1.35 s, 0.9 s and 2.1 s");
         let (mut room, player) = ground();
         stand(&mut room, player, [f64::from(node) * 20.0, 0.0]);
-        assert_eq!(begin(&mut room, player, node, least - GATHER_GRACE_TICKS - 1), 0);
+        assert_eq!(begin(&mut room, player, node, least - 1), 0);
         room.answer(player, Asked::GatherDone { node, clean: true });
-        assert_eq!(room.player(player).expect("in").answer, NOT_YET, "{skill:?}: too soon");
+        assert_eq!(room.player(player).expect("in").answer, NOT_YET, "{skill:?}: a tick too soon");
         assert!(working(&room, player) && xp(&room, player, skill) == 0, "{skill:?}: still under way, unpaid");
         room.tick();
         room.answer(player, Asked::GatherDone { node, clean: true });
-        assert_eq!(room.player(player).expect("in").answer, 0, "{skill:?}: within a crossing of the wire");
+        assert_eq!(room.player(player).expect("in").answer, 0, "{skill:?}: at its least time");
         assert!(!working(&room, player) && xp(&room, player, skill) > 0, "{skill:?}: paid");
         assert_eq!(room.nodes_for(player).filter(|&(number, _)| number == node).count(), 0, "{skill:?}: spent");
     }
@@ -129,6 +129,25 @@ fn an_act_holds_while_the_body_keeps_within_a_metre_past_reach_and_ends_beyond()
     stand(&mut room, player, [0.0, 0.0]);
     assert_eq!(begin(&mut room, player, 0, ACT_MOST_TICKS + 1), 0);
     assert!(!working(&room, player), "thirty seconds on");
+}
+
+#[test]
+fn an_act_hurt_or_walked_off_since_the_last_tick_is_not_paid_when_said_done() {
+    for walked_off in [false, true] {
+        let (mut room, player) = ground();
+        assert_eq!(begin(&mut room, player, 0, least_ticks(Skill::Forestry).expect("timed")), 0);
+        let mut there = *room.fighter(player).expect("in");
+        if walked_off {
+            there.body.y = -NODE_REACH - ACT_REACH_MORE_M;
+        } else {
+            there.health -= 1.0;
+        }
+        room.set_fighter(player, there);
+        room.answer(player, Asked::GatherDone { node: 0, clean: true });
+        assert_eq!(room.player(player).expect("in").answer, OUT_OF_REACH, "walked off {walked_off}");
+        assert_eq!(xp(&room, player, Skill::Forestry), 0, "nothing paid, walked off {walked_off}");
+        assert!(!working(&room, player), "the act ended, walked off {walked_off}");
+    }
 }
 
 #[test]
@@ -162,7 +181,7 @@ fn a_clean_act_pays_half_again_the_xp_and_a_rough_one_its_own() {
 }
 
 #[test]
-fn a_gather_lays_what_it_finds_as_a_kill_does_and_tells_the_quests_and_bounties() {
+fn a_gather_lays_what_it_finds_as_a_kill_does() {
     let (mut room, player) = ground();
     room.players.get_mut(&player).expect("in").character.skills = [gear::skills::XP_MOST; 4];
     for _ in 0..400 {

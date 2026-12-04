@@ -20,8 +20,8 @@ the game played alone."
 ## What it settles
 
 - **On the course**: a tree, a rock, a patch of plants and a pond, each worked as the game works it: E and the act for
-  the first three ([[Life Skills]]), the rod for the pond ([[Fishing]]). They stand in place of the course's old
-  resource piles and their timed Gather button.
+  the first three ([[Life Skills]]), the rod for the pond ([[Fishing]]). Nothing on the course is gathered by a timed
+  button.
 - **Each skill's level** is set in the Test Ground's panel, anywhere from 0 to 100.
 - **Explore's forest** is opened from the panel at any block picked, as the game played alone.
 - The work is followed by a comprehensive audit and detail pass over the life skills, fishing and Explore.

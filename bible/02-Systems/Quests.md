@@ -139,6 +139,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |
 | `scavenge` | A wreck searched on a sea island | |
+| `waves` | The last of a barren block of Explore's forest's waves down while the player stands in it, any block's ([[Explore's Forest]]) | |
 | `dead_searched` | A body searched in a block of Explore's forest, a questline's marked body among them ([[Explore's Forest]]) | |
 | `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
 | `enter` | Arriving in a node | `node` |
@@ -545,8 +546,9 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
     saying "None in sight: sail the open sea"; from land, "Hold N to return to your ship";
   - a goal done anywhere (an Art's spell cast, a piece worn, a dungeon finished, begun from the region panel, a riding
     act but riding up to a counter, and at sea a sailing act but the gunnery) at nothing, its step saying "Anywhere";
-    the stranger, heard anywhere in a social space, "Anywhere here" there; riding up to a counter at the counter, as a
-    talk; the gunnery at sea at the sea's mark, and from land "Hold N to return to your ship", as every sailing act;
+    the stranger, heard anywhere in a city's social space, "Anywhere here" there; riding up to a counter at the
+    counter, as a talk; the gunnery at sea at the sea's mark, and from land "Hold N to return to your ship", as every
+    sailing act;
   - inside a dungeon, only what stands in it (a foe of the goal's types, the room's mark); on a sea's island, its
     wrecks not yet searched and, if it is of the goal's kind, its leader, any other goal back to the ship.
 

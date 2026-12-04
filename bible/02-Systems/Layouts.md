@@ -539,15 +539,17 @@ inside its ring at most 2 m across and 1.6 m high, of which the bake (`breakable
 (benches, chairs, tables, cabinets, shelves, racks, crates); and the pots, urns and barrels it stands, as a dungeon's
 are sized. Against each building's wall, and beside each tent, up to two clusters of one to three stand at corners of
 their own, 0.12 m off the wall and 0.06 m apart, the first piece by the corner: only where the wall behind them is solid
-from a body's shin to its head along the cluster and 1.2 m on past it (so never before a doorway), on dry ground falling
+from a body's shin to its head along the cluster and 1.2 m on past it (so never before a doorway; a walk-in's, where no
+door of its plan opens out through that wall), on dry ground falling
 no more than 0.15 m under them, inside the ring, clear of every way's edge by 0.8 m and of every site, spawn and landing
 by 3 m, 1.2 m clear of anything else a body meets, and apart from every other cluster. Each is listed with the boxes of
-the layout a body meets of it, a vessel's added to them. Over the nine patrol areas: 82 to 190 light props and 10 to 103
-vessels each, 20 to 38 bytes a snapshot (`crates/room/tests/patrol_breakables.rs`, on a full sweep; continent 1 alone by
-default). The navmesh round each cluster loses no ground but its own: no patch a body could stand on, within 3 m of it,
-is cut off. The page draws them out of the layouts' city (`planOfLayouts`), standing or smashed, the pieces lying on
-the land where they fall (`game/patrolBreakables.ts`), and both its predictions step on the course without the boxes
-of what lies broken (`rules/brokenCourse.ts`).
+the layout a body meets of it, a vessel's added to them. Over the nine patrol areas: 106 to 246 light props and 64 to
+201 vessels each, 26 to 60 bytes a snapshot, at most 64 ([[Every Patrol Area Keeps All Its Things to Smash]];
+`crates/room/tests/patrol_breakables.rs`, on a full sweep; continent 1 alone by default). The navmesh round each cluster
+loses no ground but its own: no patch a body could stand on, within 3 m of it, is cut off. The page draws them out of
+the layouts' city (`planOfLayouts`), standing or smashed, the pieces lying on the land where they fall
+(`game/patrolBreakables.ts`), and both its predictions step on the course without the boxes of what lies broken
+(`rules/brokenCourse.ts`).
 
 ## Heights
 

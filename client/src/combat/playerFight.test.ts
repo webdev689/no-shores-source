@@ -341,6 +341,16 @@ test('the click that draws the weapon swings it too: one click with it put away,
   );
 });
 
+test('a swing pressed while a life skill is worked draws no weapon: put away, it stays away after', () => {
+  const { walker, frame } = fightingPlayer();
+  walker.you.dress = { ...walker.you.dress, outfit: { ...walker.you.dress.outfit, drawn: false } };
+  frame(controls());
+  frame(controls(['swing'], ['swing']), null, true, TICK, false, true);
+  for (let ticks = 0; ticks < 5; ticks += 1) frame(controls(['swing']), null, true, TICK, false, true);
+  frame(controls());
+  assert.equal(walker.you.dress.outfit.drawn, false, 'still put away once the act ends');
+});
+
 test('on a phone a finger held draws a bow, aimed, and its lift looses it; a tap looses at once', () =>
   onPhone(() => {
     const { fighting, shown, frame, said } = fightingPlayer('bow');

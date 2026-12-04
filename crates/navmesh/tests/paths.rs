@@ -163,6 +163,10 @@ fn a_walk_never_goes_up_a_side_a_hair_over_a_step_however_its_voxels_fall() {
     assert_eq!(navmesh.walk_length(on_dais, top), None, "a hair over a step is never walked");
     let navmesh = bake(&[dais, block(2.0, -2.0, 6.0, 2.0, 0.6)]);
     assert!(navmesh.walk_length(on_dais, [4.0, 0.0, 0.6]).is_some(), "a step's height is");
+    // A step's height between heights that are no whole steps of the float's, as 1.1 - 0.6 is a hair over 0.5.
+    let dais = block(-9.0, -9.0, 9.0, 9.0, 0.6);
+    let navmesh = bake(&[dais, block(2.0, -2.0, 6.0, 2.0, 1.1)]);
+    assert!(navmesh.walk_length([-5.0, 0.0, 0.6], [4.0, 0.0, 1.1]).is_some(), "a step's height off the floor's");
 }
 
 #[test]
