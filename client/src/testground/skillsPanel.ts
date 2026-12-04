@@ -17,11 +17,20 @@ const LEVEL_MOST = 100;
 /** The deepest block the room lays: its depth is a u32. */
 const DEPTH_MOST = 0xffff_ffff;
 
+/** Each panel's skills' levels as their boxes last showed them: a box left as it was follows the level. */
+const shownLevels = new WeakMap<Interface, number[]>();
+
 /** The life skills' part of the panel for `gear`, its asks made through `ask`. */
 export function skillsNodes(ui: Interface, gear: GearState, ask: (asked: GearAsk) => void): Node[] {
+  const shown = shownLevels.get(ui) ?? [];
+  shownLevels.set(ui, shown);
   const rows = SKILL_NAMES.map((name, skill): Node => {
     const id = `tg:skill:${skill}`;
     const level = levelAt(gear.standing?.skillXp[skill] ?? 0);
+    const before = shown[skill];
+    if (before !== undefined && ui.fieldText(id, String(level)).trim() === String(before))
+      ui.setFieldText(id, String(level));
+    shown[skill] = level;
     const asked = wholeIn(ui, id, level, 0, LEVEL_MOST, level);
     return labelled(`${name} ${level}`, {
       gap: 6,

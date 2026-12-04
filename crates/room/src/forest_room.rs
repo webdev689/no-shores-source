@@ -21,7 +21,7 @@ use wilds::{Door, Tract};
 pub const WAY_REACH_M: f64 = 6.0;
 pub const RIDE_REACH_M: f64 = 15.0;
 /// How far inside its way on a player come back from the next block stands, metres.
-const INSIDE_WAY_M: f64 = 8.0;
+pub(crate) const INSIDE_WAY_M: f64 = 8.0;
 
 /// An ask of the forest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
