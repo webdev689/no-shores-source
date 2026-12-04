@@ -277,3 +277,5 @@
 2026-12-03T18:48:17Z session 19c432a7: checkpoint, rules core merged; no new observations
 2026-12-03T20:27:50Z checkpoint: 0489, 0490 written
 2026-12-04T01:59:37Z checkpoint: wrote 0494 0495 0496
+2026-12-03 12:48 [no-shores-source] session-start scan: files=203 parsed=194 principles=0
+2026-12-04T04:46Z #368 picture fixes and hand-off: no observations (the picture brief's missing wasm and the stale QA module are already on 0494 and 0488)

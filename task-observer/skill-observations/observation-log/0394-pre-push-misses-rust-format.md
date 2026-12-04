@@ -21,8 +21,7 @@ commands_verified: "cargo fmt --all --check after the fix: clean; CI check (rest
 A session also type-checked with `npx tsc --noEmit -p .`, which skips the test files' tsconfig; `npm run -s types`
 (as Toolkit says) caught an assertion-narrowed test type the other missed. The pre-push hook already runs it.
 
-## Another instance (2026-12-03, PR #369)
-
-Formatting the one crate being written (`cargo fmt -p wilds`) left a `mod` line and a crate rule added in two other
-crates unformatted. The hook passed both pushes; CI's `check (rest)` failed on `format (Rust)`. A second occurrence:
-the proposal should be the barrier (`cargo fmt --all --check` in the hook's quick checks), not a reminder.
+**Another instance (2026-12-03, vast dungeons session).** Commit 08e045fc failed CI's "format (Rust)": a renamed test's
+signature ran past 120 characters. `cargo xtask repo` and the pre-push hook's `cargo check` both passed. Second
+occurrence of this finding (also logged as 0489, now folded in here): the proposal stands as a structural barrier,
+`cargo fmt --all -- --check` in the pre-push quick checks.

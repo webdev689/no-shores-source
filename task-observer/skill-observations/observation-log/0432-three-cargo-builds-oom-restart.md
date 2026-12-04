@@ -17,3 +17,8 @@ proposed_rule: "run-worker.sh exports CARGO_BUILD_JOBS=2 for each worker, Toolki
 reference: "PR #321, commit 960a358e4; workers widows-walk and saltfang"
 commands_verified: "free -g: 15 total; a killed build left `cargo test -p room` failing to link until `cargo clean -q -p room`; after it, 1469 room tests passed with CARGO_BUILD_JOBS=2 beside two workers"
 ---
+
+**Another instance, without a restart (2026-12-04, #368):** with cargo builds held to one at a time, a page worker's
+`node --test` runs (dungeon-sized meshes, one failing `assert.deepEqual` over large typed arrays that was SIGKILLed)
+met the kernel's out-of-memory notice twice while the lead's cargo tests ran. Node test runs count against the same
+memory; the one-build rule does not cover them.
