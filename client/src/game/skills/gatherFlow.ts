@@ -6,8 +6,8 @@ import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.t
 import type { NodeLook } from './nodeShapes.ts';
 import { type ActInput, type ActStep, type SkillAct, leastSeconds, startAct } from './skillAct.ts';
 
-/** The room's answer that the least time has not passed, and how long past it the room still waits, seconds: its
- *  grace of 15 ticks at 60 a second (`gather/mod.rs`), so the word said again lands inside it. */
+/** The room's answer that the least time has not passed (`gather/mod.rs`), and how long past that time from the
+ *  room's answer the word is said again, seconds, so a page whose clock ran ahead says it once the room's has. */
 export const NOT_YET = 103;
 /** The room's answer that the player's full stock refuses the node (`asks.rs` `STOCK_FULL`). */
 export const STOCK_FULL = 102;
