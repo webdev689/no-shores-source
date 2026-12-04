@@ -1,4 +1,4 @@
-fell,quarry,reap,angle
-
-
-The life skills' four moves, each with its tool in hand, every set and layer drawn in them.
+fell,quarry
+casual_dress_plated,evening_gown_plated,khajiit_suit,peasant_blouse,shirt_long_v
+wardrobe
+The five wardrobe layers a runner drew solid black in felling or quarrying, drawn again over the life skills' moves.
