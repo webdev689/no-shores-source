@@ -112,3 +112,20 @@ fn the_rooms_numbers_are_written_for_the_page() {
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/room-numbers.json"), written.to_string()).expect("written");
 }
+
+/// Every mark the page draws of an event has a kind of its own, read from seen.rs's marks' block so a mark added later
+/// is held too: two branches that each take the next number merge with no conflict, and the page would draw one mark
+/// as the other. The states that follow the block share numbers by design.
+#[test]
+fn every_mark_is_a_kind_of_its_own() {
+    let block = include_str!("seen.rs").split("/// What a mark is of").nth(1).expect("the marks' block");
+    let block = block.lines().skip(1).take_while(|line| !line.starts_with("///"));
+    let mut taken = std::collections::BTreeMap::new();
+    for line in block.filter_map(|line| line.strip_prefix("pub const ")) {
+        let (name, number) = line.split_once(": u8 = ").expect("a mark's number");
+        if let Some(other) = taken.insert(number.trim_end_matches(';'), name) {
+            panic!("{other} and {name} are both mark {number}");
+        }
+    }
+    assert!(taken.len() >= 8, "the marks' block was cut short: {taken:?}");
+}
