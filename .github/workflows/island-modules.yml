@@ -8,6 +8,8 @@ name: island-modules
 # run's artifact.
 on:
   push:
+    # Only main publishes on a push, so a branch merging main starts nothing; a branch starts it by hand.
+    branches: [main]
     paths:
       - tools/islands/**
       # The passages' pieces are made once and built into the passages' island kit too (tools/islands/kits/passage.py).
