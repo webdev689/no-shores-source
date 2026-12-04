@@ -31,7 +31,8 @@ when to install it and what each session does at its start and end; this note sa
   ([[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]).
 - The install sets `NODE_USE_ENV_PROXY=1` in the settings' `env`, and `cargo xtask check` sets it for its steps:
   Node's fetch ignores `HTTPS_PROXY` without it, and the page's tests fetch ship meshes from R2. check-tools fetches
-  one; its FAIL means the environment's network rule refuses R2, so start the session in `no-shores-source`.
+  one; its FAIL means the session's network refuses R2, whose public bucket must answer: move the session's network
+  to an environment whose rule allows the R2 host.
 - After each push, and before rewriting the hand-off, run `bash tools/claude-toolkit/pr-state.sh`. For each local
   branch with commits not on `origin/main` it prints them, whether the branch merges cleanly (a pull request that
   conflicts starts no CI run, and the script fails) and whether origin holds its head. Then read that head's CI
@@ -80,13 +81,13 @@ when to install it and what each session does at its start and end; this note sa
 | Push guard | The clone's pre-push hook runs the quick checks on the worktree pushed, over the files the push changes (`cargo xtask repo`; `npm run -s schema` when `generated/` is older than the schema; `npm run -s types` when a script, a `tsconfig.json`, a `package.json` or a `.fbs` changed; ESLint on the changed TypeScript and JavaScript; `cargo check --workspace --all-targets` when Rust changed) and refuses the push at the first that fails, naming it; run the push with a Bash timeout of 600000 ms. It refuses to push a commit that is not the worktree's `HEAD`, since the checks read the worktree. It also refuses a push from a branch other than `main` that would start a publishing workflow (one with push paths and no branch filter), naming it; `ALLOW_PUBLISH=1 git push ...` only with the owner's yes. A branch that merged `main` where `main` changed such a path is refused too: the push would start that workflow. |
 | Hook refresh | The install copies the kit's hooks once; the clone's post-merge and post-checkout hooks lay them again from `origin/main` wherever they differ (the Claude hooks the install laid in `~/.claude/hooks`, and the git hooks), so merging `main` brings its newer guards into the session. They read `origin/main`, never the working tree, so an old branch checked out brings back no older guard ([[Kit Hooks Follow Main]]). |
 | Bash guard | `hooks/rtk-guard.py` refuses three commands and says what to do instead. `pkill -f`: stop a process by its pid (TaskStop, or `stop-worker.sh <name>` for a worker), since the pattern also matches the shell that typed it. Polling CI with `gh` in a cloud session (a loop, a sleep or a watch around a read of checks or runs): to wait on CI, subscribe to the pull request's activity and end the turn; one `gh api` read of a pull request's check runs or a run's state passes ([[One Read of CI Passes the Toolkit's Guard]]). `git stash` while a merge is in progress: commit the merge first. |
-| Browser QA | Tests in a browser and pictures of the game headless: the picture driver (`tools/claude-toolkit/webgpu-shot.cjs`), the QA hooks, the way into each place, staging and reading a picture. All in [[Browser QA]]. |
-| Interface pictures | `tools/uiShot.mjs`: the interface the game draws, headless ([[Browser QA]]). |
+| Browser QA | Tests in a browser and pictures of the game headless: the picture driver (`tools/claude-toolkit/webgpu-shot.cjs`), the QA hooks (the world's hour held, the page's clock held, the player's health, a sea fight offline), the way into each place, staging and reading a picture. The driver waits its turn for the machine's one picture run, and says why it stops: a refused R2, a build outside this checkout's `dist`, a development-only address on a production page, a wait that failed. A run that may outlast 2 h starts detached and is watched. All in [[Browser QA]]. |
+| Interface pictures | `tools/uiShot.mjs`: the interface the game draws, headless; it stops, saying so, where the session's network refuses R2 ([[Browser QA]]). |
 | Desktop app QA | The shell's own keys and a packed app, headless ([[Browser QA]]). |
 | Sound search | Searching Freesound again for a cue the owner picks from ([[Ambience]]). |
 | Encounter pictures | Every moment of an Elite Dungeon's encounters, headless ([[Browser QA]]). |
-| Freeze probe | `webgpu-stall.cjs`, for a freeze or a hang ([[Browser QA]]). |
-| Performance probe | `webgpu-perf.cjs`, where a frame's time and garbage go ([[Browser QA]]). |
+| Freeze probe | `webgpu-stall.cjs`, for a freeze or a hang; it refuses to start while another server holds port 5173, and stops where R2 is refused ([[Browser QA]]). |
+| Performance probe | `webgpu-perf.cjs`, where a frame's time and garbage go; it refuses to start while another server holds port 5173, and stops where R2 is refused ([[Browser QA]]). |
 | Heavy renders | Run on the owner's PC, never on GitHub's runners unasked ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): ask before starting a render workflow by hand or by a request file; figures go through `tools/forge_figures_local.py`. A heavy forge render may run on the public mirror `webdev689/no-shores-forge`'s runners when the owner says so ([[Heavy Forge Renders May Run on the Public Forge Mirror]]). |
 | Dungeon pieces | Building and looking at the dungeon styles' pieces in Blender ([[Dungeon Modules]], "Contact sheets"). |
 

@@ -1,13 +1,18 @@
 import { strict as assert } from 'node:assert';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { type Player } from '../player/player.ts';
 import type { SkyReading } from '../sky/skyLaw.ts';
 import { SKY_NOW, type ToldSky } from '../sky/skyDriver.ts';
 import { shotOfOrbit, withQaEye } from './camera.ts';
 import { QA_SHIP } from './qaShip.ts';
-import { aheadTaken } from './lateTicks.ts';
+import { aheadTaken, frameSeconds, lateSeconds } from './lateTicks.ts';
 import { installQaViews, qaEye, qaLook, type QaView } from './qaViews.ts';
 import type { NodeInfo } from './worldData.ts';
+import course from '../../../content/testground/course.json' with { type: 'json' };
+import { LocalRoom } from '../network/localRoom.ts';
+import { doorOf } from './entrances.ts';
+import type { PropTable } from '../models/tables.ts';
 
 const ring = [
   [0, 0],
@@ -181,4 +186,85 @@ test('a development page moves its clock on by the seconds asked, once, at the n
   } finally {
     console.error = error;
   }
+});
+
+const ROOM_MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+
+/** The development hooks on a page played alone, its game standing as `game` says; what they said on the console. */
+function devHooks(game: NonNullable<Parameters<typeof installQaViews>[3]['game']>) {
+  const target: {
+    __qaHold?: (held: boolean) => boolean;
+    __qaHealth?: (share: number) => Promise<boolean>;
+    __qaFight?: (metres?: number) => Promise<boolean>;
+  } = {};
+  const host = { node: () => node, arrive: async () => undefined, walker: { player: {} as Player }, game };
+  installQaViews(target, '?at=n&spawn=', true, host, true);
+  return target;
+}
+
+/** What `run` says on the console's errors, and its answer. */
+async function quietly<T>(run: () => Promise<T>): Promise<{ answer: T; said: string[] }> {
+  const said: string[] = [];
+  const error = console.error;
+  console.error = (...words: unknown[]) => void said.push(words.join(' '));
+  try {
+    return { answer: await run(), said };
+  } finally {
+    console.error = error;
+  }
+}
+
+test("a development page holds its clock still between the driver's steps, and lets it run again", () => {
+  const hooks = devHooks({ flow: { mode: 'foot' } });
+  try {
+    assert.equal(hooks.__qaHold?.(true), true);
+    assert.equal(frameSeconds(0.05), 0, 'a frame moves it on none');
+    assert.equal(lateSeconds(0.3), 0, 'nor makes up a slow one');
+  } finally {
+    hooks.__qaHold?.(false);
+  }
+  assert.equal(frameSeconds(0.05), 0.05);
+});
+
+test("the health hook sets the player's own health in the room played alone, through the room's own rules", async () => {
+  const compiled = new WebAssembly.Module(await readFile(ROOM_MODULE));
+  const room = LocalRoom.open(compiled, course.start, course.blocks, () => undefined);
+  room.pump(0.5);
+  const hooks = devHooks({ flow: { mode: 'foot' }, foot: { link: room } });
+  assert.equal(await hooks.__qaHealth?.(0.4), true);
+  room.pump(0.1);
+  const kept = JSON.parse(room.keptCharacter() ?? 'null') as { left: { health: number } };
+  assert.equal(kept.left.health, 4_000, 'four tenths of their most, as the room keeps it');
+  const atSea = await quietly(() => devHooks({ flow: { mode: 'sea' } }).__qaHealth?.(0.4) ?? Promise.resolve(true));
+  assert.deepEqual(atSea, { answer: false, said: ['__qaHealth: the player is sea, not on foot'] });
+});
+
+test('the sea fight hook says why it did nothing: not at sea, or a room module without the picture door', async () => {
+  const compiled = new WebAssembly.Module(await readFile(ROOM_MODULE));
+  const ashore = await quietly(() => devHooks({ flow: { mode: 'foot' } }).__qaFight?.() ?? Promise.resolve(true));
+  assert.deepEqual(ashore, { answer: false, said: ['__qaFight: the player is foot, not at sea in a room'] });
+  const room = LocalRoom.open(compiled, course.start, course.blocks, () => undefined);
+  const sea = { sighted: { link: room } };
+  const shipped = await quietly(() => devHooks({ flow: { mode: 'sea' }, sea }).__qaFight?.() ?? Promise.resolve(true));
+  assert.equal(shipped.answer, false);
+  assert.match(shipped.said[0] ?? '', /__qaFight: this room module has no picture door/);
+});
+
+test("the doors hook gives each of a patrol's entrances' doors as the room gave them, through doorOf", () => {
+  // The mound 43601's door: a quad on its south face, 1 m wide and 2 m tall, looking south.
+  const door = { a: [-0.5, 0, 2], b: [-0.5, 2, 2], c: [0.5, 2, 2], n: [0, 0, 1] };
+  const props = { 43601: { doors: [door] } } as unknown as PropTable;
+  const entrances = [
+    { x: 10, y: 20, ground: 5, yaw: 0, model: 2 },
+    { x: 0, y: 0, ground: 0, yaw: 0, model: 0 },
+  ];
+  const foot = { link: null, held: { entrances: { entrances } }, context: { trips: { props: () => props } } };
+  const target: { __qaDoors?: () => unknown[] } = {};
+  const host = { node: () => node, arrive: async () => undefined, walker: { player: {} as Player } };
+  installQaViews(target, '?at=n&spawn=', true, { ...host, game: { flow: { mode: 'foot' }, foot } }, true);
+  const doors = target.__qaDoors?.() ?? [];
+  assert.deepEqual(doors[1], null, 'the boulder has no door');
+  const real = doorOf(entrances[0]!, props);
+  assert.ok(real, 'the mound has a door');
+  assert.deepEqual(doors[0], { middle: real.middle, out: real.out, bottom: real.bottom });
 });

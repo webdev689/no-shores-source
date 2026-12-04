@@ -97,8 +97,8 @@ export class Foot {
   /** The ground and the ceiling (none on a node's land) the camera keeps between: a dungeon's, the feet's storey's. */
   private readonly camera: { readonly ground: GroundAt; readonly roof: GroundAt | null };
   private readonly module: WebAssembly.Module;
-  private readonly context: FootContext;
-  private readonly link: RoomLink;
+  readonly context: FootContext;
+  readonly link: RoomLink;
   readonly fight: Fighting;
   private readonly player: PlayerFight;
   private readonly steps: MovementRules;

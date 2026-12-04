@@ -49,8 +49,8 @@ test('a room in the page is told the world’s minute as it steps, so its day tu
 });
 
 /** A node's file as the bake writes it, as small as a room opens: a section 100 m square of flat land 10 m up, its
- *  one spawn at its middle. */
-function glade(): string {
+ *  one spawn at its middle; a patrol unless `kind` says (a social space's gate takes a new character). */
+function glade(kind = 'patrol'): string {
   const grid = (value: number) => ({
     ...{ width: 4, height: 4, left_m: -2000, top_m: -2000, cell_m: 1000, first_column: 0, first_row: 0 },
     data: Array<number>(16).fill(value),
@@ -64,7 +64,7 @@ function glade(): string {
     [-50, 50],
   ];
   return JSON.stringify({
-    ...{ id: 'glade', kind: 'patrol', ring, spawns: [[0, 0]], bounds: [-150, -150, 150, 150], boxes: [] },
+    ...{ id: 'glade', kind, ring, spawns: [[0, 0]], bounds: [-150, -150, 150, 150], boxes: [] },
     ground,
   });
 }
@@ -93,4 +93,43 @@ test('a room in the page that turns its player away does not open, as the server
   const web = JSON.parse(startRoomDoor(compiled).passageWeb('continent-1', week)) as { zones: { number: number }[] };
   const ask = passageAsk('continent-1', week, web.zones[0]?.number ?? 0, false, Math.floor(Date.now() / 60_000));
   assert.throws(() => LocalRoom.openPassage(compiled, ask, () => undefined), /The passage has shifted/);
+});
+
+test("a development page's picture hook sets the player's own health in the room, and none fells them", () => {
+  const room = LocalRoom.openNode(compiled, glade('social'), () => undefined);
+  room.pump(0.5);
+  const left = () => (JSON.parse(room.keptCharacter() ?? 'null') as { left: { health: number } }).left.health;
+  assert.equal(left(), 10_000, 'whole as they arrive');
+  assert.equal(room.healthTo(0.25), true);
+  room.pump(0.1);
+  assert.equal(left(), 2_500, 'a quarter of their most, as the room keeps it');
+  assert.equal(room.healthTo(0), true);
+  room.pump(0.1);
+  assert.equal(left(), 0, 'fallen');
+  assert.equal(room.healthTo(Number.NaN), false);
+});
+
+test('a room in the page held at an hour keeps its minute, so its day does not turn while the wall runs on', () => {
+  const realNow = Date.now;
+  let now = Date.UTC(2026, 10, 21, 8, 59, 0);
+  Date.now = () => now;
+  try {
+    const heard: GearState[] = [];
+    const room = LocalRoom.openNode(compiled, glade(), () => undefined, false, {
+      gear: (message) => heard.push(message),
+      held: now,
+    });
+    room.pump(1);
+    const before = heard.length;
+    assert.ok(before > 0, 'the gear is told as the room opens');
+    now = Date.UTC(2026, 10, 21, 9, 0, 1);
+    room.pump(1);
+    assert.equal(heard.length, before, 'the day held, the wall past 09:00');
+  } finally {
+    Date.now = realNow;
+  }
+});
+
+test('a module without the picture door says so: the sea fight hook needs the scratch module', () => {
+  assert.equal(startRoomDoor(compiled).qaHostile(300), null);
 });
