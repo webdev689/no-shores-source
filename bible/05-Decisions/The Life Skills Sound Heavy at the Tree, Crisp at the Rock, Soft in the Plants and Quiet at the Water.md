@@ -15,7 +15,8 @@ quiet".
 On the sound sheet the owner picked a recording for sixteen of the eighteen moments, each named in
 `content/audio/freesound.json`. Of the cast they chose None of these; asked what the line flying out should sound
 like, "A thin whoosh". A fish landed found nothing on Freesound; asked what a fish coming out of the water should sound
-like, "Splash and flapping".
+like, "Splash and flapping". Searched again so, they picked a thin wand's whoosh for the cast and a fish flapping its
+tail for a fish landed.
 
 ## What it settles
 

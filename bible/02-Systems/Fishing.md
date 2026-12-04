@@ -115,7 +115,6 @@ water within reach comes before the sea.
 
 - One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
 - No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
-- The cast and a fish landed are silent until the owner picks their recordings.
 - A line another casts into a water spent for the player since before they came floats on the ground there, under
   the water: the page is told that water's height only while it stands for them.
 - A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
