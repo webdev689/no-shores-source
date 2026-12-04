@@ -99,6 +99,11 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "searchTicks": crate::find_holds::SEARCH_TICKS,
         "bodyModel": crate::forest_dead::BODY_MODEL,
         "noteReach": crate::forest_dead::NOTE_REACH_M,
+        "forest": {
+            "wayReachM": crate::WAY_REACH_M, "rideReachM": crate::RIDE_REACH_M,
+            "insideWayM": crate::forest_room::INSIDE_WAY_M, "beforeDoorM": crate::forest_dungeon::BEFORE_DOOR_M,
+            "fallen": Refusal::Fallen as u8, "noTrek": Refusal::NoTrek as u8, "wavesStanding": Refusal::WavesStanding as u8,
+        },
         "markedDeeper": gear::forest_week::MARKED_DEEPER,
         "cacheDeeper": gear::forest_week::CACHE_DEEPER,
         "paces": crate::sea::PACES,
