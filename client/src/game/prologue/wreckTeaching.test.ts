@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -131,7 +132,7 @@ test('the boarder comes on the quiet deck, from its far end or back by the wake,
   }
 });
 
-const MODULE = new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 
 test('on the wreck the room has the player wake without their arms, and puts them in the pack once', async () => {
   const compiled = new WebAssembly.Module(await readFile(MODULE));

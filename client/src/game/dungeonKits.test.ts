@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -20,13 +21,7 @@ import {
 import { type ModulePack, turnAbout } from './dungeonModules.ts';
 import { FULL_PACKS, fullPack, propPlansOf } from './dungeonPacks.test.ts';
 
-const wasm = (() => {
-  try {
-    return readFileSync('client/public/room.wasm');
-  } catch {
-    throw new Error('room.wasm is not built: run `npm run wasm` first');
-  }
-})();
+const wasm = readFileSync(builtFile('client/public/room.wasm'));
 const module = await WebAssembly.compile(new Uint8Array(wasm));
 /** Real dungeons of every style, from the room module's own rules, storey by storey as the page lays their kits. */
 const PLANES = Array.from({ length: 40 }, (_unused, patrol) =>

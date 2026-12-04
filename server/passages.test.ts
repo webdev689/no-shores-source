@@ -1,3 +1,4 @@
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -24,9 +25,7 @@ import {
 import { startRoomDoor } from './roomDoor.ts';
 
 const compiled = new WebAssembly.Module(
-  await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+  await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
 );
 const door = startRoomDoor(compiled);
 

@@ -1,3 +1,4 @@
+import { builtFile } from '../builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -14,10 +15,8 @@ import {
 } from './playlists.ts';
 
 const wasm = await readFile(
-  new URL('../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
-).catch(() => {
-  throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-});
+  builtFile(new URL('../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+);
 const door = startRoomDoor(new WebAssembly.Module(wasm));
 const drawn = JSON.parse(door.activities(29_919_420)) as {
   playlists: { key: string; opens: number; bands: [number, number, number][] }[];

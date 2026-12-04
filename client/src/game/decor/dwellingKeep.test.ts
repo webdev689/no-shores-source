@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,10 +8,8 @@ import { CABIN, HOME } from './dwellings.ts';
 
 const rules = await startMovementRules(
   await readFile(
-    new URL('../../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url),
-  ).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+    builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url)),
+  ),
 );
 
 test('one arriving stands on the floor: no block over it, as a room stands an arrival on the highest top under it', () => {

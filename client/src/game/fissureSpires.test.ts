@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -9,13 +10,15 @@ import { MARK, PUBLIC_KIND, type PublicEvent } from '../network/publicMessages.t
 import { SPIRE_SUNK_M, SpireCourse, spireBlocks } from './fissureSpires.ts';
 
 const RELEASE = '../../../target/wasm32-unknown-unknown/release/';
-const movement = await startMovementRules(await readFile(new URL(`${RELEASE}movement_wasm.wasm`, import.meta.url)));
+const movement = await startMovementRules(
+  await readFile(builtFile(new URL(`${RELEASE}movement_wasm.wasm`, import.meta.url))),
+);
 const combat = startCombatRules(
-  new WebAssembly.Module(await readFile(new URL(`${RELEASE}room_wasm.wasm`, import.meta.url))),
+  new WebAssembly.Module(await readFile(builtFile(new URL(`${RELEASE}room_wasm.wasm`, import.meta.url)))),
 );
 /** Written by `cargo test -p room` (public/page_numbers_tests.rs): the room's spires and how far they are sunk. */
 const rules = JSON.parse(
-  readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8'),
+  readFileSync(builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)), 'utf8'),
 ) as {
   spires: number[][];
   spireSunk: number;

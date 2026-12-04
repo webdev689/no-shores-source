@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -10,12 +11,8 @@ import type { InputFrame } from './input.ts';
 import { newPlayer } from './player.ts';
 import { Walker } from './walker.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
-const rules = await startMovementRules(
-  await readFile(MODULE).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url));
+const rules = await startMovementRules(await readFile(MODULE));
 const NONE: Statuses = {
   crit: 0,
   expose: 0,

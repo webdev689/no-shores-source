@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,12 +8,8 @@ import { startCombatRules } from '../rules/combatRules.ts';
 import type { Body, Controls, MovementRules } from '../rules/movementRules.ts';
 import { Fighting } from './fighting.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 const TICK = 1 / 60;
 const movement = { tickSeconds: TICK } as unknown as MovementRules;
 const UNPRESSED = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };

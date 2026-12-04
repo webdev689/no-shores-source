@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ASKS, type GearItem, type GearState } from '../network/gearMessages.ts';
@@ -167,7 +168,10 @@ test("a module's page fits it in its own slot, never feeds it, and prices its no
 
 test("each vendor's stock is the rules' own: the day's wares, then its starter pieces", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs): the Armorsmith's, Weaponsmith's and Shipwright's.
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const room = JSON.parse(written) as { wares: number; starterPieces: number[] };
   assert.deepEqual(
     STOCK,

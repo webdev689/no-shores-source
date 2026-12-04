@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -13,13 +14,7 @@ import { QUESTS } from '../../quests/questBook.ts';
 import { DUNGEON_SCAPES } from './dungeonScapes.ts';
 import { DUNGEON_AMBIENCES, ambienceOf, dungeonAmbienceOf, underground } from './law.ts';
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
 const scapes = Object.values(DUNGEON_SCAPES);
 const recordingsOf = (scape: (typeof scapes)[number]) => [
@@ -77,8 +72,7 @@ test("a style's ambience: the passages' chalk as the caverns, their barrow as th
   assert.equal(ambienceOf(place), 'dungeon.halls');
 });
 
-test('where the listener stands: its style, deeper by its storey, dread in a room of dread, unlit in a cold room', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('where the listener stands: its style, deeper by its storey, dread in a room of dread, unlit in a cold room', () => {
   let [dreadSeen, coldSeen, deepest] = [false, false, 0];
   for (const seed of [11, 23, 37, 41, 59, 61, 73, 89]) {
     const layout = askLayout(roomModule, { seed, style: 'crypt', name: '' });
@@ -103,8 +97,7 @@ test('where the listener stands: its style, deeper by its storey, dread in a roo
   assert.ok(dreadSeen && coldSeen && deepest > 0.5, 'dread rooms, cold rooms and deep storeys are heard');
 });
 
-test("a mission's dig: wind at its mouth, the next post's picks until it is come into, the hum near the pit", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("a mission's dig: wind at its mouth, the next post's picks until it is come into, the hum near the pit", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const fights = layout.mission?.fights ?? [];
   const middle = (room: number) => {
@@ -136,8 +129,7 @@ test("a mission's dig: wind at its mouth, the next post's picks until it is come
   }
 });
 
-test("only the mission's dig lays the dig's beds: a plain cave or mine fetches and loops none of them", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("only the mission's dig lays the dig's beds: a plain cave or mine fetches and loops none of them", () => {
   const quiet = { fighting: false, fallen: false };
   const heardIn = (layout: ReturnType<typeof askLayout>, where: readonly [number, number, number]) =>
     ambienceOf({ kind: 'dungeon', climate: 'highland', ...dungeonHeardAt(layout, where, quiet) });
@@ -157,8 +149,7 @@ test("only the mission's dig lays the dig's beds: a plain cave or mine fetches a
   assert.ok(key.endsWith('.dig') && digBeds(key).length === 4, `the mission's dig lays its own: ${key}`);
 });
 
-test("a post its company has cleared is heard no more, by the story's own catch-up, even before the listener comes", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("a post its company has cleared is heard no more, by the story's own catch-up, even before the listener comes", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const fights = layout.mission?.fights ?? [];
   const storyAt = (id: string, counts = [0]): QuestState => {

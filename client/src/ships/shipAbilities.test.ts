@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -118,7 +119,10 @@ test('the load shows the shot the guns take, by its own picture', () => {
 
 test("the burst's seconds are the rules' own", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const rules = JSON.parse(written) as { burstS: number; rechargeS: number };
   assert.deepEqual([rules.burstS, rules.rechargeS], [BURST_S, RECHARGE_S]);
 });

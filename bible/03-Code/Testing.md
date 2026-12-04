@@ -49,10 +49,13 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   projecting their output. A gated feature is checked live in the player's plainest mode: no account, a fresh
   character.
 - **What the page's and server's tests read is built, not committed**: the messages, the WebAssembly and the files
-  the Rust tests write into `target/`. `npm run -s fixtures` refreshes the messages, the WebAssembly and the protocol's
-  files: run it after any change under `crates/` or to a `.fbs`, and after every merge, or a test fails on the stale
-  copy (a server test's "entry is not a function"). The rest (the schedule, the arts' first levels, the rooms'
-  numbers, the Elite Dungeons' answers) come from the `room` and `room-wasm` crates' tests ([[Checks]], step 6).
+  the Rust tests write into `target/`. `npm run -s fixtures` builds them all (the messages, the WebAssembly, the
+  protocol's files, the schedule, the arts' first levels, the rooms' numbers and the Elite Dungeons' answers): run it
+  after any change under `crates/` or to a `.fbs`, and after every merge or rebase, before any test. A test reads such
+  a file through `builtFile` (`server/builtForTests.ts`), which refuses one missing or stale with
+  "stale: run npm run -s fixtures": a WebAssembly module older than a source cargo lists for it, the page's copy older
+  than the module, a file a Rust test writes older than a change under `crates/`. A missing `generated/messages/rust`
+  stops the `protocol` crate's build naming `npm ci && npm run -s schema`.
   The type check is `npm run -s types`, which covers the server's, the Reddit app's, the site's and the desktop app's;
   a bare `tsc -p tsconfig.json` covers only the client.
 - **GPU code** is checked in a browser with WebGPU; the pure parts around it (sizes, layouts, maths) are unit-tested.
@@ -99,8 +102,8 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   `name digest` for every real input, run on the base and after, then `diff`, saying how many compared.
 - To compare an older commit's speed with the current one, build it in a worktree, into that worktree's own
   `target/`. Never point two checkouts at one `CARGO_TARGET_DIR`: each overwrites the other's binaries, and
-  `cargo xtask check` refuses one outside the checkout. An instruction count from callgrind does not move with the
-  machine's load.
+  `cargo xtask check` refuses one outside the checkout, as the Bash guard refuses one inside another checkout. An
+  instruction count from callgrind does not move with the machine's load.
 
 ## What we do not do
 

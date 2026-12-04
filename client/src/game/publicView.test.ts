@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -637,7 +638,9 @@ test("an Elite Dungeon's frame carries its Court's call and the foul water at th
 
 test("back from a hidden tab during a Breach's Waking, what changed meanwhile is not heard late", async (context) => {
   const module = new WebAssembly.Module(
-    await readFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    await readFile(
+      builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    ),
   );
   const picked = bank.sounds as Record<string, unknown>;
   picked['breach.mooring'] = {};

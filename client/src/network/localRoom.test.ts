@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,12 +8,8 @@ import { LocalRoom } from './localRoom.ts';
 import { passageAsk } from './passageRoomDoor.ts';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 test('a character carried into a room in the page, as a passage zone is, comes in with its ammunition full', () => {
   const room = LocalRoom.open(compiled, course.start, course.blocks, () => undefined);

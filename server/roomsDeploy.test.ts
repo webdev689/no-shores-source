@@ -62,12 +62,13 @@ test('every file the rooms read lies under the rooms’ code, so a change to it 
       normalize(join(dirname(path), file ?? '')),
     );
   const scripts = crates.map((crate) => `crates/${crate}/build.rs`).filter((path) => existsSync(new URL(path, repo)));
+  // Not `generated/`: the messages are built from the schema the rooms' code holds (tools/schema.mjs, the .fbs files).
   const included = [
     ...sources.flatMap((path) => reads(path, /include_(?:str|bytes)!\(\s*"([^"]+)"/g)),
     ...scripts.flatMap((path) =>
       reads(path, /(?:include_(?:str|bytes)!\(\s*|env!\("CARGO_MANIFEST_DIR"\),\s*)"([^"]+)"/g),
     ),
-  ];
+  ].filter((path) => !path.startsWith('generated/'));
   // What the bake reads from the repository as it runs (`root.join`), but what it writes, the nodes the rooms serve.
   const baked = filesUnder('crates/bake/src')
     .filter((path) => path.endsWith('.rs'))

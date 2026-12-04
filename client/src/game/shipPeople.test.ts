@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -12,14 +13,8 @@ import { onScreen } from './camera.ts';
 import { companyOf } from './shipCompany.ts';
 import { type Aboard, figureReach, lyingOf, type Manned, MOST_ABOARD, ShipPeople } from './shipPeople.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const roster = rosterOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const roster = rosterOf(new WebAssembly.Module(await readFile(MODULE)));
 
 const TITHE = 1;
 const [MAJOR, BOSS] = [2, 5];

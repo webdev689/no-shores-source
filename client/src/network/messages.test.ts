@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -13,12 +14,9 @@ import { inputBytes, readFromRoom } from './messages.ts';
 import { fightViewOf, ordersNumbers } from './seaFight.ts';
 import { HEROIC, MARK, PUBLIC_KIND, PUBLIC_PHASE } from './publicMessages.ts';
 
-const target = (path: string) => new URL(`../../../target/${path}`, import.meta.url);
-const built = (path: string, how: string) =>
-  readFile(target(path)).catch(() => {
-    throw new Error(`${path} is not built: ${how}`);
-  });
-const written = async (name: string) => new Uint8Array(await built(`protocol/${name}`, 'run `cargo test -p protocol`'));
+const target = (path: string) => builtFile(new URL(`../../../target/${path}`, import.meta.url));
+const built = (path: string) => readFile(target(path));
+const written = async (name: string) => new Uint8Array(await built(`protocol/${name}`));
 
 test("the room's word on how many messages it took reads back as the server wrote it", async () => {
   assert.deepEqual(readFromRoom(await written('taken.bin')), { kind: 'taken', messages: 4_294_967_290 });
@@ -47,9 +45,7 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   const snapshot = readFromRoom(await written('snapshot.bin'));
   assert.equal(snapshot?.kind, 'snapshot');
   if (snapshot?.kind !== 'snapshot') return;
-  const rules = await startMovementRules(
-    await built('wasm32-unknown-unknown/release/movement_wasm.wasm', 'run `npm run wasm`'),
-  );
+  const rules = await startMovementRules(await built('wasm32-unknown-unknown/release/movement_wasm.wasm'));
   rules.setCourse([]);
   let walked = rules.standing(1.5, -2.25);
   const walk = { forward: 1, sideways: 0, yaw: 0.3, run: false, jump: false, letGo: false, mounted: false };

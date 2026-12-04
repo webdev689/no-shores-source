@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -141,7 +142,7 @@ test("the room's word sets it right: at rest where it has it, or laid there when
 });
 
 const built = (name: string) =>
-  readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}`, import.meta.url));
+  readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}`, import.meta.url)));
 const roomModule = await WebAssembly.compile(await built('room_wasm.wasm'));
 const layoutText = await readFile(new URL('../../../content/world/layout.json', import.meta.url), 'utf8');
 

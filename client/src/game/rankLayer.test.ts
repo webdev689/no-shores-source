@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -18,13 +19,11 @@ import { NOTICE_S } from './rankNotice.ts';
 import { socialUp } from './social/social.ts';
 import type { Cue } from './uiSounds.ts';
 
-const module = readFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))
-  .catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  })
-  .then((bytes) => WebAssembly.compile(bytes));
+const module = readFile(
+  builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+).then((bytes) => WebAssembly.compile(bytes));
 const written = readFromRoom(
-  new Uint8Array(await readFile(new URL('../../../target/protocol/gear.bin', import.meta.url))),
+  new Uint8Array(await readFile(builtFile(new URL('../../../target/protocol/gear.bin', import.meta.url)))),
 );
 if (written?.kind !== 'gear') throw new Error('gear.bin holds no gear message');
 const ship = written.ship;

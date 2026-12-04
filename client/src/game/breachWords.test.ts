@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -23,14 +24,8 @@ import {
 } from './breachWords.ts';
 import { BREACH_EVENT } from '../network/breachMessages.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const plan = breachPlanOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const plan = breachPlanOf(new WebAssembly.Module(await readFile(MODULE)));
 
 /** A run's word with nothing under way: Normal, the Waking won, the rest waiting, the Lodestone away. */
 const RUN: BreachSeen = {

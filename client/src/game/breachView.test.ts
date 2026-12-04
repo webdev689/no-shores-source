@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -26,12 +27,8 @@ function moment(event: number, place: readonly [number, number, number] | null) 
   return heardOf(MOMENT_CUES[event]!, place);
 }
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const module = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const module = new WebAssembly.Module(await readFile(MODULE));
 const plan = breachPlanOf(module);
 const zone = {
   id: 'saltgrass-downs',

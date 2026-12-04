@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -9,12 +10,8 @@ import { newPlayer } from './player.ts';
 import { Walker } from './walker.ts';
 import { WHISTLE_SECONDS, Whistle, deckControls } from './whistle.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
-const rules = await startMovementRules(
-  await readFile(MODULE).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url));
+const rules = await startMovementRules(await readFile(MODULE));
 /** A walker standing on open ground with a horse worn and its sword drawn. */
 const standing = () => {
   rules.setCourse([]);

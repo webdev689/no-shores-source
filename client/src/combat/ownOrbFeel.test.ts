@@ -1,6 +1,7 @@
 // The player's own Tempest orbs heard and thrust as the page looses them, with the room's word reaching the page a
 // round trip late (`ownOrbs.ts`): the orb's cue at the raised hand and the hover's thrust on the tick the page
 // foresees each leave, each orb heard once however the room's word on it comes.
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -11,12 +12,8 @@ import { thrustAge } from './ownOrbs.ts';
 import { spellCues } from './worldCues.ts';
 import { WorldSounds } from './worldSounds.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** A page's sound faked to list each cue it plays. */
 function fakeSound(played: string[]) {

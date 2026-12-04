@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -18,11 +19,7 @@ import { reelAfter } from '../welcome/kerraCall.ts';
 import { Quests, questScenes } from './quests.ts';
 
 const written = async (name: string) =>
-  new Uint8Array(
-    await readFile(new URL(`../../../../target/protocol/${name}`, import.meta.url)).catch(() => {
-      throw new Error(`${name} is not written: run \`cargo test -p protocol\``);
-    }),
-  );
+  new Uint8Array(await readFile(builtFile(new URL(`../../../../target/protocol/${name}`, import.meta.url))));
 
 test('the story the room sends beside the road reads as its own lane: its tracker, its card, and the road first', async () => {
   // story_wire_tests.rs writes both: the file's quests with the test's story after them, its second task due.

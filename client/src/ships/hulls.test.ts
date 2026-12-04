@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -60,7 +61,10 @@ test('a ship at sea and a fleet vessel name their hull in `hull`', () => {
 });
 
 test("each hull's bow guns and fire barrels stand where the rules' arms put them", async () => {
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const { hullEnds } = JSON.parse(written) as { hullEnds: Record<string, Record<'bow' | 'stern', number[][]>> };
   HULL_NAMES.forEach((name, hull) => {
     for (const end of ['bow', 'stern'] as const) {

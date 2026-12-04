@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -18,7 +19,7 @@ import { type SeaHudState, showSeaHud } from './seaHud.ts';
 
 Object.assign(globalThis, { document: { exitPointerLock: () => undefined } });
 const built = (name: string) =>
-  readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}`, import.meta.url));
+  readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}`, import.meta.url)));
 const rules = await startMovementRules(await built('movement_wasm.wasm'));
 
 /** The player come up from the cabin onto the Sloop's real walk, the room's word taken, the view all the way down. */
