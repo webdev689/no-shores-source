@@ -8,6 +8,8 @@ name: ships
 # `tools/ships/deck.py <name>` measures her deck from her published mesh.
 on:
   push:
+    # Only main publishes on a push, so a branch merging main starts nothing; a branch starts it by hand.
+    branches: [main]
     paths: [tools/ships/**, .github/workflows/ships.yml]
   workflow_dispatch:
 

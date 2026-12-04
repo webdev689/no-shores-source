@@ -1,9 +1,12 @@
 ---
 type: decision
 date: 2026-11-20
-status: in force
+status: replaced
+replaced_by: "[[Asset Workflows Publish Only From Main]]"
 ---
 # Model Packs Upload From Any Branch
+
+Replaced by [[Asset Workflows Publish Only From Main]].
 
 > Told that the island and ship model workflows upload their Blender packs to R2 from any branch, each named by its
 > content hash and never overwritten, and that nothing live reads them until a merge into main deploys the manifest
