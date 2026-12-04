@@ -85,7 +85,9 @@ explore hub's town's ([[Explore Hubs]]): a tree as its climate's commonest tree,
 commonest shrub (`client/src/game/cityPlants.ts`). A planting grown twice its kind or more (a great oak's crown,
 3.3 times over) is a landmark, never thinned out with distance, ranked first among its form's; and any grown past its
 kind's largest makes the tile it stands in reach as many times higher over its plants' feet, and every tile held
-round the eye as much further past its edge, so no cull drops its crown while it shows. A ground that does not grow
+round the eye as much further past its edge, so no cull drops its crown while it shows. The ground's own plants of
+a layer keep their feet off those planted in it, in their tile, as low plants keep off tall ones' (a far tile's
+thinned-out plantings too, so it holds only plants the whole tile grows). A ground that does not grow
 (`grows: false`) stands only what is planted.
 
 ## The ground

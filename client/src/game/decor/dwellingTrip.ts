@@ -146,10 +146,11 @@ export async function enterDwelling(
   return foot;
 }
 
-/** The account a player alone plays as, and what they hold to pay with: kept for the page's session. */
+/** The account a player alone plays as, and what they hold to pay with, enough for the dearest house's home (65,000)
+ *  and some pieces: kept for the page's session. */
 const ALONE = 'alone';
 export const alonePurse: { aurem: number; furniture: Record<string, number>; uniques: string[] } = {
-  aurem: 20_000,
+  aurem: 70_000,
   furniture: { bed: 1, chair: 2 },
   uniques: [],
 };

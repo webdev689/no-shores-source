@@ -66,8 +66,8 @@ export interface Guide {
   readonly goal?: Goal | null;
 }
 
-/** The goals done anywhere, which nothing points at. */
-const ANYWHERE: ReadonlySet<string> = new Set(['cast', 'wear']);
+/** The goals done anywhere, which nothing points at: a dungeon is begun from the region panel. */
+const ANYWHERE: ReadonlySet<string> = new Set(['cast', 'wear', 'dungeon']);
 /** The goals done at sea, or on an island the sea holds: pointed at the nearest in sight; a sailing lesson's at the
  *  sea's own mark. */
 const AT_SEA: ReadonlySet<string> = new Set(['sea', 'land', 'scavenge', 'sail']);

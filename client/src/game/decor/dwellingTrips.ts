@@ -1,6 +1,6 @@
-// The ways into a home or a ship's cabin and back out, behind the veil as a dungeon's are: a home from its door in
-// Overlook, back out before that door (the social space's room stands the player where they last stood in it,
-// `?relog=1`); a cabin from its ship's deck, back aboard her.
+// The ways into a home or a ship's cabin and back out, behind the veil as a dungeon's are: a home from its door in its
+// town, Overlook or Underbough, back out before that door (the social space's room stands the player where they last
+// stood in it, `?relog=1`); a cabin from its ship's deck, back aboard her.
 import type { Happening } from '../flow.ts';
 import type { AtEntrance } from '../footPlace.ts';
 import type { Use } from '../footGear.ts';

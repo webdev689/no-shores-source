@@ -570,7 +570,7 @@ test("a region's dungeon is a run named by its island, region, day and slot, ope
   });
   const drawn = regionDungeons('continent-1', 2, today)[1];
   const dungeon = { seed: drawn?.seed, style: drawn?.style, continent: 'continent-1' };
-  assert.equal(regionAsk(name, minute), JSON.stringify({ dungeon, tier: 2, minute }));
+  assert.equal(regionAsk(name, minute), JSON.stringify({ dungeon, tier: 2, minute, region: true }));
   assert.equal(runAsk(name, minute), null, 'not a node run');
   assert.notEqual(regionAsk(name.replace(`-d${today}-`, `-d${today - 1}-`), minute), null, "yesterday's, opened late");
   assert.equal(regionAsk(name.replace(`-d${today}-`, `-d${today - 2}-`), minute), null, 'an older day');
@@ -634,6 +634,21 @@ test('a story mission’s run names its patrol zone and its id before its instan
     'saltgrass-downs--mission-1--dungeon-0--run-k3j4h5g6',
   ])
     assert.equal(nodeRoom(other), null, `${other} is no mission’s run`);
+});
+
+test('a house’s mission’s run names Underbough and the house’s mission, in a test room until it is live', () => {
+  const name = 'node-underbough--veiled-3--test-k3j4h5g6';
+  assert.equal(testRoom(name), true, 'for developers alone while it is not live');
+  assert.equal(nodeRoom('underbough--veiled-3--run-k3j4h5g6'), null, 'no player opens it before');
+  assert.deepEqual(JSON.parse(runAsk(name, 29_919_420) ?? 'null'), {
+    dungeon: { mission: 'veiled-3' },
+    tier: 0,
+    minute: 29_919_420,
+  });
+  for (const other of ['underbough--veiled-4--test-k3j4h5g6', 'saltgrass-downs--veiled-3--test-k3j4h5g6'])
+    assert.equal(nodeRoom(other), null, `${other} is no house’s mission’s run`);
+  assert.equal(nodeRoom('underbough--story-1--test-k3j4h5g6'), null, 'Underbough is on no story’s way');
+  assert.equal(nodeRoom('underbough--veiled-3--story-2--test-k3j4h5g6'), null, 'nor is a house’s mission');
 });
 
 test("a test copy on the story's way names the story's task its test character begins at: Overlook's, a mission's zone's or its run", () => {

@@ -41,7 +41,7 @@ change any of them.
 
 | Call | Claude's choice | Why |
 |---|---|---|
-| The names | A playlist's, the week's and the Breach's test run named as the real run with `--test-<instance>` last; the Breach's gate in `node-gullwing-vale--test-<instance>`, the run's own instance; no test of a patrol's dungeon, a run at Normal, a guild's or one marked `--sea` | What the Test Room launches, and nothing more |
+| The names | A playlist's, the week's and the Breach's test run named as the real run with `--test-<instance>` last; the Breach's gate in `node-underbough--test-<instance>`, the run's own instance; no test of a patrol's dungeon, a run at Normal, a guild's or one marked `--sea` | What the Test Room launches, and nothing more |
 | Making a room a test room | One door call (`makeTest`) after the room opens as its run or node does, for all three, rather than a word in each open's ask | One way in for the run, the Breach and the zone copy |
 | The test character's pieces | Rolled from one fixed seed: the same weapon kinds and perks for every tester, the first perk chosen in each column | Max gear is the same for everyone; a developer who wants another weapon changes it in the room |
 | The gate in a test room | Lets the tester in whatever it would ask: Hard without Normal won and any playlist's band, not Hard alone | A level 30 tester is outside the lower bands, which the Test Room launches too |

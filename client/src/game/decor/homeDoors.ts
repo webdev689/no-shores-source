@@ -3,7 +3,8 @@
 // with none, a home is bought there, its price shown and a second press asked to confirm it, as DFO's two-press buy
 // was, and one owned behind another door is named. Where others' homes behind it let the player in, the door's page
 // lists them to choose whose to enter, the player's own and a buy with them. What a door offers is read from the
-// accounts as the player comes to it, again a while after, and at once after a home is bought or sold.
+// accounts as the player comes to it, again a while after, and afresh after a home is bought or sold; until a read
+// answers, it offers nothing, so no owner is offered a buy.
 import type { Node } from '../../ui/node.ts';
 import { accountsHeld } from '../guild/guildHeld.ts';
 import type { Use } from '../footGear.ts';
@@ -27,6 +28,8 @@ type Enter = (door: HomeDoor, home: string, buy: boolean, name: string) => void;
 const seen = new Map<string, HouseDoor>();
 const readAt = new Map<string, number>();
 const reading = new Set<string>();
+/** How many times the homes have changed, so a read begun before a change is not kept after it. */
+let changes = 0;
 /** The door a first press asked to buy behind, until when. */
 let armed: { readonly key: string; readonly until: number } | null = null;
 /** The door whose page is open, and the way in through it. */
@@ -38,17 +41,20 @@ function readDoor(key: string, now: number): void {
   if (!link || reading.has(key) || now - (readAt.get(key) ?? Number.NEGATIVE_INFINITY) < READ_EVERY_MS) return;
   reading.add(key);
   readAt.set(key, now);
+  const begun = changes;
   void link
     .homesAt(key)
     .then((answer) => {
-      if (typeof answer !== 'string') seen.set(key, answer);
+      if (typeof answer !== 'string' && begun === changes) seen.set(key, answer);
     })
     .catch(() => undefined)
     .finally(() => reading.delete(key));
 }
 
-/** Reads every door again at the next, after a home is bought or sold. */
+/** Forgets what every door offered and reads it again at the next, after a home is bought or sold. */
 export function homesChanged(): void {
+  changes += 1;
+  seen.clear();
   readAt.clear();
 }
 
@@ -58,8 +64,11 @@ export function doorSeen(key: string, door: HouseDoor): void {
   readAt.set(key, Date.now());
 }
 
-/** What a door offers: as read, or with none read (played alone), the player's own home alone. */
-const offered = (key: string): HouseDoor => seen.get(key) ?? { own: homeAlone(), homes: [] };
+/** What a door offers: as read; played alone, the player's own home alone; null while signed in and unread. */
+const offered = (key: string): HouseDoor | null =>
+  seen.get(key) ?? (accountsHeld() ? null : { own: homeAlone(), homes: [] });
+/** What E does at a door not yet read. */
+const LOADING: Use = { words: 'Loading…', run: () => undefined, idle: true };
 
 /** Aurem as a player reads it. */
 const aurem = (amount: number) => `${amount.toLocaleString('en-GB')} Aurem`;
@@ -84,7 +93,9 @@ export function homeUseAt(
  *  bought, or theirs elsewhere named. */
 function homeUse(door: HomeDoor, now: number, enter: Enter): Use {
   readDoor(door.key, now);
-  const { own, homes } = offered(door.key);
+  const offer = offered(door.key);
+  if (!offer) return LOADING;
+  const { own, homes } = offer;
   if (homes.length > 0)
     return {
       words: 'Choose a home to enter',
@@ -123,7 +134,9 @@ export function homeDoorPage(context: Pick<MenuContext, 'ui' | 'sizes'>): Node {
   const size = context.sizes.label;
   if (!atDoor) return { direction: 'column', children: [words('Choose a home at its door.', size)] };
   const { door, enter } = atDoor;
-  const { own, homes } = offered(door.key);
+  const offer = offered(door.key);
+  if (!offer) return { direction: 'column', children: [words('Loading…', size, INK.faint)] };
+  const { own, homes } = offer;
   const ways = [
     ...(own?.key === door.key ? [{ id: own.id, name: 'your home', words: 'Enter your home' }] : []),
     ...homes.map((home) => ({ id: home.id, name: homeName(home.owner), words: `Enter ${homeName(home.owner)}` })),

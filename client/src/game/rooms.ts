@@ -105,7 +105,7 @@ export function nodeOfRoom(room: string): {
   readonly guild: string | null;
   /** A Breach's run's tier: 0 Normal, 1 Hard. */
   readonly breach: number | null;
-  /** A story mission's id: its run, after its patrol zone (`missions.ts`). */
+  /** A mission's id, a story's or a house's: its run, after its zone (`missions.ts`). */
   readonly mission: string | null;
   /** The Worm's Throat behind the Saltworm Warrens' wall: only ever a run, at Elite (server/roomNames.ts). */
   readonly throat?: true;
@@ -115,12 +115,13 @@ export function nodeOfRoom(room: string): {
   readonly story?: number;
 } | null {
   const found =
-    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard)|--(mission-[1-9][0-9]?)|--(worms-throat))?(?:--story-([0-9]{1,2}))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
+    /^node-([a-z0-9]+(?:-[a-z0-9]+)*)(?:--guild-([0-9a-f]{32}))?(?:--(elite|abyss|rough|storm))?(?:--dungeon-([0-5]))?(?:--playlist-([1-9][0-9]?)|--(sea)|--breach-(normal|hard)|--((?!story-)[a-z]+-[1-9][0-9]?)|--(worms-throat))?(?:--story-([0-9]{1,2}))?(?:--(run|test)-([a-z0-9]{8}))?$/.exec(
       room,
     );
   if (!found?.[1]) return null;
   const [, id, guild, named, number, listed, atSea, tier, mission, throat, told, kind, run] = found;
-  // A story mission's run is only ever a run (or its test run), at Normal, of its zone alone (server/roomNames.ts).
+  // A mission's run is only ever a run (or its test run), at Normal, of its zone alone (server/roomNames.ts): `mouthOf`
+  // tells a mission's id from any other mark of that shape.
   const plain = guild === undefined && named === undefined && number === undefined;
   if (mission !== undefined && (!plain || kind === undefined || mouthOf(id, mission) === null)) return null;
   if (told !== undefined && kind !== 'test') return null;

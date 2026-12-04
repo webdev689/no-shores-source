@@ -10,7 +10,7 @@ import { GLASS_SHELL } from '../../ships/lanternMesh.ts';
 import { codedLamps, codedModule } from '../codedModules.ts';
 import { DRAWN_MATERIALS, STRIDE } from '../eventPropsPack.ts';
 import { CATALOGUE } from './catalogue.ts';
-import { CABIN, HOME, HOME_KEYS, dwellingIn } from './dwellings.ts';
+import { CABIN, HOME, HOME_KEYS, STAIR_M, dwellingIn } from './dwellings.ts';
 import {
   HOME_SHELL,
   cabinModule,
@@ -19,6 +19,7 @@ import {
   forgedName,
   homeShell,
   shellProp,
+  stairShell,
   villaShell,
 } from './dwellingLooks.ts';
 
@@ -90,29 +91,53 @@ test('an Underbough house is drawn as its rooms stand: within its walls, its sta
     );
     const door = boxes.find((box) => box.material === 'timber' && box.low[1] > 0 && box.high[2] === 2.1);
     assert.ok(door && door.low[0] < dwelling.door[0] && door.high[0] > dwelling.door[0], `${key}'s door`);
-    for (const [west, north, east, , high] of dwelling.solids)
+    const { stair, well } = dwelling;
+    if (stair && well && upper) {
+      const parts = stairShell(stair, height, upper.floor[3]);
+      const ours = new Set(parts.map((part) => JSON.stringify(part)));
       assert.ok(
-        boxes.some(
-          (box) => box.low[0] === west && box.low[1] === north && box.high[0] === east && box.high[2] === high,
-        ),
-        `${key}'s step to ${high} drawn where it is climbed`,
+        parts.every((part) => boxes.some((each) => JSON.stringify(each) === JSON.stringify(part))),
+        key,
       );
-    const steps = new Set(dwelling.solids.map((solid) => solid[4]));
-    const well = dwelling.well;
-    if (well)
+      const treads = dwelling.solids.filter(
+        ([west, north, , south]) => west >= well[0] && north === well[1] && south === well[3],
+      );
+      for (const [west, north, east, south, top, bottom] of treads)
+        assert.ok(
+          parts.some(
+            ({ low, high }) =>
+              low[0] === west &&
+              high[0] === east &&
+              low[2] === bottom &&
+              high[2] === top &&
+              low[1] > north &&
+              high[1] < south,
+          ),
+          `${key}'s tread at ${top} a board where it is climbed, between its strings`,
+        );
+      const within = parts.filter(
+        ({ low, high }) => low[0] >= stair.west && low[1] > stair.north + 0.02 && high[1] < stair.south - 0.02,
+      );
       assert.ok(
-        boxes.every(
-          ({ low, high }) =>
-            (low[2] === 0 && steps.has(high[2])) ||
-            high[2] <= height - 0.3 ||
-            low[2] >= upper!.level ||
-            high[0] <= well[0] ||
-            low[0] >= well[2] ||
-            high[1] <= well[1] ||
-            low[1] >= well[3],
-        ),
+        within.every(({ low, high }) => high[2] - low[2] <= STAIR_M.tread + 1e-9),
+        `${key}: open beneath its treads`,
+      );
+      assert.equal(parts.filter((part) => part.slope).length, 3, `${key}: two strings and a rail climbing with it`);
+      assert.ok(
+        boxes
+          .filter((box) => !ours.has(JSON.stringify(box)))
+          .every(
+            ({ low, high }) =>
+              high[2] <= height - 0.3 ||
+              low[2] >= upper.level ||
+              high[0] <= well[0] ||
+              low[0] >= well[2] ||
+              high[1] <= well[1] ||
+              low[1] >= well[3],
+          ),
         `${key}: nothing but its stair under its well's head`,
       );
+    }
     const prop = shellProp({ kind: 'home', key });
     assert.equal(prop.module, `dwelling-${key}`);
     assert.ok(codedModule(prop.module), `${key} is made on the page`);

@@ -55,11 +55,11 @@ export interface Storey {
   readonly clear: readonly Rect[];
 }
 
-/** The storey a piece lifted to `z` stands on: the upper one from as far under its floor as a piece may sink, else
- *  the space's own. */
+/** The storey a piece lifted to `z` stands on: the upper one from the space's own ceiling up, so a piece sinks no
+ *  further into the floor between them, else the space's own. */
 export function storeyOf(space: Space, z: number): Storey {
   const { upper } = space;
-  return upper && z >= upper.level + LIFT_LEAST - 1e-9 ? upper : { level: 0, ...space };
+  return upper && z >= space.height - 1e-9 ? upper : { level: 0, ...space };
 }
 
 /** A piece as placed: its id, its piece of the catalogue or unique one, the middle of its foot (x east, y south, z

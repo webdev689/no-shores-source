@@ -189,6 +189,12 @@ impl Room {
         self.run.as_mut().map(|run| run.pays = Pays::Guild { key: key.to_owned() }).is_some()
     }
 
+    /// Makes this run one begun from the region panel, whose end counts toward a quest's dungeon goal. False in a room
+    /// that is no run.
+    pub fn begun_from_region(&mut self) -> bool {
+        self.run.as_mut().map(|run| run.region = true).is_some()
+    }
+
     /// A guild package to a kept member of the run's guild from before the week turned, once a week: in the week of the
     /// clear, whatever week the run opened in, so a run across the turn still pays.
     fn pay_delve(&mut self, player: PlayerId, key: &str) {

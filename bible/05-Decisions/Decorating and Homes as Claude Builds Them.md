@@ -54,4 +54,4 @@ building it ([[Decorating]]); each is the owner's to change.
 - **A change the accounts never answer** sends its asker away unsaved, "Something went wrong. Try again.": they come
   back as the accounts kept them, the change with its payment or neither.
 - **Played alone** (offline), the home's and cabin's keeper runs in the page with the same law, the player holding
-  20,000 Aurem, a bed and two chairs for the page's session.
+  70,000 Aurem (enough for the dearest house's home, 65,000), a bed and two chairs for the page's session.

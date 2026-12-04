@@ -21,8 +21,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #352 The sea, the islands and fishing (paused): the owner's listings of 1 December
 - #355 Hand-off: #353 merged and deployed; the nightly's Rust sweep fails on main since #351
 - #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
-- #365 Underbough, the first explore hub: a villa round a great oak, the Breach's gate in a hollow of its own, and its
-  Pathway Gate open onto a forest ride
+- #365 Underbough, the first explore hub: a villa round a great oak with houses to buy, the Breach's gate, and a
+  forest ride
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
@@ -231,15 +231,21 @@ yet played by hand or with other players in a deployed room.
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Underbough (#365)**: judge the town, its open Pathway Gate and the forest ride from their pictures (the pull
-  request links them, by day and by night), then say yes or no to the merge. Its audit is done: every finding was
-  shown by a failing test, fixed, and the fix reverted to see that test fail. Its houses are bought as Overlook's are,
-  one home an account, each owner entering their own behind a shared door
+  request links them, by day and by night), and a villa home's open stair with a rail, the owner's pick, from its
+  day pictures; then say yes or no to the merge. Both audits are done: every finding was shown by a failing test,
+  fixed, and the fix reverted to see that test fail; the pull request lists them. Its houses are bought as Overlook's
+  are, one home an account, each owner entering their own behind a shared door
   ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Merge when
-  no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs no longer reads as
-  a run on the page, so one under way could not be rejoined or left back to a gate (traced on the page's side; the
-  room's unchecked). Two questions wait in [[Open Questions]]: where the story's choice to embark is made now the
-  pathway is an open gate, and whether the held map should show the ride. #369 (Explore's forest) is built on this
-  branch.
+  no one is in a home or buying one: the accounts' migration and the new accounts go live minutes before the new
+  rooms, whose old code still opens a home by the name the migration moved its pieces from (the effect unchecked).
+  Merge also when no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs
+  no longer reads as a run on the page, so one under way could not be rejoined or left back to a gate (traced on the
+  page's side; the room's unchecked). The Sunken Gate's sound still says "on the Downs": changing
+  `content/audio/freesound.json` starts the publishing workflow, so it waits for the owner's yes. Four questions wait
+  in [[Open Questions]] under Explore: whether a fall in Underbough kills, where the ship lies back at sea, where the
+  story's choice to embark is made now the pathway is an open gate, and whether the held map should show the ride.
+  #369 (Explore's forest) is built on this branch. At the owner's word it carries #372's houses' quests too (below),
+  with the two records of the owner's answers on the forest they were built on.
 - **Explore's forest (#369)**: judge its seven blocks from their pictures (sent in its session; `npm run wasm`, then
   `node tools/uiShot.mjs tools/forestShots.json` makes them again), say where the ride past Underbough's gate leads
   into the first block ([[Open Questions]]), then say yes or no to the merge. It is based on #365's branch and merges
@@ -253,6 +259,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
+- **The houses' quests (#372)**: read the Claude's calls ([[The Houses' Quests as Claude Shapes Them]]: the
+  ten steps, the three stories retold, the nine missions' bosses, Elite Dungeons' wardens whose titles fit, the faction
+  leader read as the keeper, the things found on the dead in a Tithe-patrolled ruin, the horde a barren block's
+  airship waves) and change any. Its missions' mouth waits on where a player chooses at the pathway to embark or to
+  begin the mission ([[Open Questions]], "Explore"). Its base is #369's branch, and at the owner's word its work is
+  merged into #365's too, so #365's merge carries it.
 - **No Shores on a phone (#349), live in beta**
   ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
   upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
@@ -348,8 +360,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   section's edge, and a rider on the horse's boost can still come in over the dell's banks from the ride before the
   warning runs out (on foot none can). Untested glue, each over a tested function: the hub's arrival not looking over
   a parapet, its plants reaching the city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a
-  phone; the last pictures predate the great trees' sink on a slope (at most 0.17 m) and the houses' insides. The
-  houses are tested offline only: a villa's two storeys, its stair and its upstairs furnishing are unseen, and two
+  phone; the last town pictures predate the great trees' sink on a slope (at most 0.17 m) and the woods kept clear of
+  roofs. The houses are tested offline only: the stair is pictured by day, its night and the upstairs furnishing
+  unseen, and two
   owners behind one door are unplayed in a deployed room. The migration that gives each home owned its id runs on the
   live accounts with the merge.
 - **Left by Explore's forest (#369)**: no room stands a block yet, nor the fade with its name and depth, nor the way
@@ -372,6 +385,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
   a phone, and the arrival's grace in a live room, unseen.
+- **Left by the houses' quests (#372)**: the three quests and their scenes are not written; the rules' two new steps
+  (a foe felled by the player's own Art, a dungeon from the region panel finished) and the nine missions under
+  Underbough are built and tested offline, the missions opened by name in a test room alone
+  (`&run=node-underbough--stormcallers-1--test-…` under `npm run dev`; the page reads the name, tested offline). The
+  house's colours on a mission's dressing are not built. Old saves need no change: a quest's Art and Tenets are earned
+  once and a spare fragment is paid in Aurem. The six varied kinds leave the game when the new quests replace the roads.
+  Not walked in a browser.
 - **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
   device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
   light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan

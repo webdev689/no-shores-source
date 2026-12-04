@@ -108,7 +108,8 @@ export class DwellingHost {
     const pieces = kept ? (JSON.parse(kept.pieces) as Placed[]) : [];
     if (this.kind === 'cabin')
       this.kept = { owner: accountOfKey(this.key), ownerName: null, entry: kept?.entry ?? 'private', paid: 0, pieces };
-    else if (home)
+    // A home is its house's alone: its id in another house's room is none, or one home would furnish every house.
+    else if (home?.key === this.key)
       this.kept = { owner: home.account, ownerName: home.owner, entry: home.entry, paid: home.paid, pieces };
     else this.kept = { owner: null, ownerName: null, entry: 'private', paid: 0, pieces: [] };
     [this.txn, this.stale] = [kept?.txn ?? '', false];

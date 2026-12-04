@@ -20,3 +20,6 @@ status: in force
   something, or an easy puzzle, and the system takes more kinds as they come.
 - The kinds, and how each road uses them, are Claude's, the owner's to change:
   [[The Houses' Roads as Claude Shapes Them]].
+
+Replaced in part by [[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]]:
+the varied kinds leave the game; a house's mission is a fight to a boss.

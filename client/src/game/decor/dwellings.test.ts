@@ -80,8 +80,13 @@ test('a villa house inside is its own size, its door where the town shows it, a 
     assert.deepEqual(upper?.floor, [0, -0.5, wide, deep + (backJetty ? 0.5 : 0)], `${key}'s upper floor, jettied`);
     assert.deepEqual([upper?.level, upper?.height], [2.95, 2.5], `${key}'s upper storey over a floor 0.25 m thick`);
     const [wellWest, wellNorth, wellEast, wellSouth] = villa.well ?? [0, 0, 0, 0];
+    // Its treads, each the stair's whole width under its well.
+    const treads = villa.solids.filter(
+      ([west, north, , south]) => west >= wellWest && north === wellNorth && south === wellSouth,
+    );
+    assert.equal(treads.length, villa.stair?.treads, `${key}: a block a tread`);
     let was = 0;
-    for (const [west, north, east, south, top] of [...villa.solids].sort((one, two) => one[0] - two[0])) {
+    for (const [west, north, east, south, top] of treads.sort((one, two) => one[0] - two[0])) {
       assert.ok(top > was && top - was <= 0.25, `${key}: each step a hand over the last, ${top} over ${was}`);
       assert.ok(
         west >= wellWest && east <= wellEast && north >= wellNorth && south <= wellSouth,
@@ -106,7 +111,10 @@ test("each dwelling's way in and out is kept clear by its own floor's clear rect
       assert.ok(rectWest >= west && rectNorth >= north && rectEast <= east && rectSouth <= south, `${name} inside`);
     const [x, y] = dwelling.arrive;
     assert.ok(x > west && x < east && y > north && y < south, `${name}'s arrival on its floor`);
-    const within = ([atX, atY]: readonly number[], [rectWest, rectNorth, rectEast, rectSouth]: readonly number[]) =>
+    const within = (
+      [atX, atY]: readonly number[],
+      [rectWest, rectNorth, rectEast, rectSouth]: readonly (number | undefined)[],
+    ) =>
       (atX ?? 0) > (rectWest ?? 0) &&
       (atX ?? 0) < (rectEast ?? 0) &&
       (atY ?? 0) > (rectNorth ?? 0) &&
@@ -138,6 +146,28 @@ test("each dwelling's way in and out is kept clear by its own floor's clear rect
     'Keep the way clear.',
     'the door',
   );
+});
+
+test('what is built in a dwelling stands within the ways kept clear on each storey it reaches, so no piece goes through it', () => {
+  for (const [name, dwelling] of [
+    ['home', HOME],
+    ['cabin', CABIN],
+    ...VILLAS.map(([key, , villa]) => [key, villa] as const),
+  ] as const) {
+    const { height, clear, upper } = dwelling.space;
+    const storeys = [{ foot: 0, head: height, clear }];
+    if (upper) storeys.push({ foot: upper.level, head: upper.level + upper.height, clear: upper.clear });
+    for (const [west, north, east, south, top, bottom = -1] of dwelling.solids)
+      for (const { foot, head, clear: kept } of storeys)
+        if (top > foot && bottom < head)
+          assert.ok(
+            kept.some(
+              ([keptWest, keptNorth, keptEast, keptSouth]) =>
+                west >= keptWest && north >= keptNorth && east <= keptEast && south <= keptSouth,
+            ),
+            `${name}: what stands at ${[west, north, east, south].join(', ')} from ${foot} m kept clear`,
+          );
+  }
 });
 
 test("the cabin's way in and out stand where its published mesh's markers do (content/ships/ships.json)", () => {

@@ -70,13 +70,14 @@ export function openTiers(seas: readonly (string | null)[] | null | undefined): 
 const TURN_SLACK = 60;
 
 /** The ask `open_run` opens a region's dungeon's run from, by its name and the Unix minute it opens: a sea island's
- *  dungeon's, in its island's band. Null for a name that is none, and for one drawn for a day other than today's
- *  (within `TURN_SLACK` of the turn, the day's either side). */
+ *  dungeon's, in its island's band, marked as the region panel's so its end counts toward a quest's dungeon step. Null
+ *  for a name that is none, and for one drawn for a day other than today's (within `TURN_SLACK` of the turn, the day's
+ *  either side). */
 export function regionAsk(room: string, minute: number): string | null {
   const region = regionDungeonRoom(room);
   const drawn = region ? regionDungeons(region.island, region.region, region.day)[region.slot] : undefined;
   const days = [minute - TURN_SLACK, minute, minute + TURN_SLACK].map(dayOf);
   if (!region || !drawn || !days.includes(region.day)) return null;
   const dungeon = { seed: drawn.seed, style: drawn.style, continent: region.island };
-  return JSON.stringify({ dungeon, tier: region.seas, minute });
+  return JSON.stringify({ dungeon, tier: region.seas, minute, region: true });
 }

@@ -221,6 +221,19 @@ test("the owner's batch is settled and kept whole, a refused one changes nothing
   assert.deepEqual(last(ada), { said: 'That could not be read.' }, 'every ask answered, one that does not read too');
 });
 
+test("a home's id in another house's room is not that home: its owner neither furnishes nor sells it there", async () => {
+  const { database, ids, tokens, kept } = await people();
+  await owns(database, 'west-4', ids['Ada'] ?? '');
+  const { host, join, last, view } = await opened(homeRoom('villa-4', homeId('west-4')), kept);
+  const ada = await join(tokens['Ada'] ?? '', 1_000, { chair: 1 });
+  assert.equal((view(ada) as { mine: boolean }).mine, false, 'not hers in the dearer house, though its id is');
+  await host.heard(ada, JSON.stringify({ decor: [{ put: chair }] }));
+  assert.deepEqual(last(ada), { said: 'No one owns this home.' });
+  await host.heard(ada, JSON.stringify({ sell: true }));
+  assert.deepEqual(last(ada), { said: 'No one owns this home.' });
+  assert.equal((await homeOf(database, homeId('west-4')))?.key, 'west-4', 'hers still, where she bought it');
+});
+
 test('a home sells back for 85% only bare and never past the most Aurem held, its refund and its row kept as one', async () => {
   const { database, ids, tokens, kept } = await people();
   await owns(database, 'east-3', ids['Ada'] ?? '', 'open');

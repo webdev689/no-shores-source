@@ -1,10 +1,11 @@
-//! A story mission's run under a patrol zone (`gear::missions`): its way down laid by the dungeon generator as one
-//! linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end room.
-//! Nothing stands until a living player comes into a fight's room: then its foes stand, as many as the living company
-//! calls for, and its boss with more health for each player past the first, as a Breach's great foes have. A fight
-//! cleared is told to every player in the run (`Event::Cleared`) with every clear before it in the way's order, and
-//! all again to a latecomer, so a story stays whole however the fights fall; a fight cleared never stands again. Its
-//! places are quest places, so the next fight is marked; its cache is its portal home alone, paying nothing.
+//! A story mission's run under a patrol zone, or a house's under Underbough (`gear::missions`): its way down laid by
+//! the dungeon generator as one linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way
+//! and its boss in the end room. Nothing stands until a living player comes into a fight's room: then its foes stand,
+//! as many as the living company calls for, and its boss with more health for each player past the first, as a Breach's
+//! great foes have. A fight cleared is told to every player in the run (`Event::Cleared`) with every clear before it in
+//! the way's order, and all again to a latecomer, so a story stays whole however the fights fall; a fight cleared never
+//! stands again. Its places are quest places, so the next fight is marked; its cache is its portal home alone, paying
+//! nothing.
 
 use crate::breach::waves::{HEALTH_PER_PLAYER, WAVE_MOST};
 use crate::checkpoints::{Checkpoint, Won};
@@ -82,11 +83,12 @@ pub fn fight_rooms(laid: &Dungeon) -> Vec<usize> {
 
 impl Room {
     /// A story mission's run by its id, opened at Unix `minute`: its way laid, its fights' places set, nothing yet
-    /// standing; none for a mission the file has not, or whose patrol is on no island.
+    /// standing; none for a mission the file has not, or whose zone is in no island's region.
     #[must_use]
     pub fn mission_run(id: &str, minute: u64) -> Option<Self> {
         let def = gear::missions::mission(id)?;
-        let island = gear::activities::island_of(&def.node)?;
+        // A patrol zone's island, or a hub town's: Underbough is in a region and in no patrol.
+        let continent = world::regions::of_node(&def.node)?.island.as_str();
         let laid = mission_laid(def)?;
         let mut room = Self::dungeon_ground(&def.run_node(), &laid, Vec::new(), &[], Some(crate::run::Run::default()))?;
         if let crate::Floor::Dungeon(ground) = &room.floor {
@@ -94,8 +96,8 @@ impl Room {
             room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(&laid, ground);
         }
         room.quests.node = Some(def.run_node());
-        room.quests.levels = gear::world::island_levels(island.continent);
-        room.set_island(island.continent);
+        room.quests.levels = gear::world::island_levels(continent);
+        room.set_island(continent);
         // Gated as its patrol zone's dungeons are, the prologue played first, not by its seas alone.
         room.place = Some(gear::gate::Place::PatrolDungeon);
         let walks = crate::encounter_plan::walks(&laid);
@@ -186,6 +188,13 @@ impl Room {
     #[must_use]
     pub fn mission(&self) -> Option<&Mission> {
         self.run.as_ref()?.mission.as_ref()
+    }
+
+    /// Why a house's mission's run shuts to a character pledged to another house; none in any other room.
+    pub(crate) fn house_shut(&self, character: &gear::Character) -> Option<gear::gate::Shut> {
+        let key = self.mission()?.def.house.as_deref()?;
+        let house = gear::factions::factions().factions.iter().find(|faction| faction.key == key)?;
+        (house.id != character.allegiance.pledge).then_some(gear::gate::Shut::House(house.id))
     }
 
     /// Whether a garrison post is one of a mission's fights, which never stands again once it falls.
