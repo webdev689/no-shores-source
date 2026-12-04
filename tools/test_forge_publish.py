@@ -18,6 +18,8 @@ import unittest
 # commands at the outer repository.
 for name in subprocess.run(['git', 'rev-parse', '--local-env-vars'], capture_output=True, text=True).stdout.split():
     os.environ.pop(name, None)
+# CI sets it; the refusals are tested as a session sees them, and the workflow's wording by the test that sets it.
+os.environ.pop('GITHUB_ACTIONS', None)
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, 'lattice')]
 import forge_publish  # noqa: E402
