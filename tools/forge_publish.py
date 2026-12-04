@@ -10,6 +10,7 @@ Every object is named by the SHA-256 of its bytes, so a published object never c
 upload goes through tools/r2.py.
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -22,6 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Run with -I, the script's own folder is not on the path: R2's door sits beside it.
 sys.path.insert(0, HERE)
+from forge_dark import dark_strips  # noqa: E402
 from r2 import PUBLIC, published, put  # noqa: E402
 
 REPO = os.path.dirname(HERE)
@@ -105,9 +107,12 @@ def publish():
 def add():
     """The pictures on disk published beside those already published, so the rest need not be pulled: new packs for
     them alone, added to the published index and frames table (a path already published is replaced). The other
-    tables are those in the forge's table folder, so `pull` comes first."""
+    tables are those in the forge's table folder, so `pull` comes first, from the manifest add publishes over."""
     with open(MANIFEST) as file:
         manifest = json.load(file)
+    why = unpinned(manifest)
+    if why:
+        sys.exit(f'add refused: {why}')
     index = json.loads(published(manifest, manifest['index']))
     write_frames({**json.loads(published(manifest, manifest['tables']['frames'])), **placements()})
     beside(index, packed())
@@ -126,6 +131,70 @@ def beside(index, new):
         index['pictures'][path] = [place[pack], *rest]
 
 
+# Beside the tables: the hash of the manifest they were pulled from, or last published with.
+PULLED = 'pulled.json'
+
+
+def fingerprint(manifest):
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
+
+
+def record(manifest):
+    with open(os.path.join(TABLES_DIR, PULLED), 'w') as file:
+        json.dump({'manifest': fingerprint(manifest)}, file)
+
+
+def unpinned(manifest):
+    """Why `add` may not publish over `manifest` (the checkout's), or None. The tables must be the ones pulled from it
+    (the whole manifest: a publish of tables alone keeps its index), and it must hold what `main` has published: be
+    main's, or hold every picture main's index does and be built on it, main's manifest unchanged since the checkout
+    last met main (a branch's own manifest, committed by an earlier run of its chain, is). Only then is a shallow
+    checkout deepened to find that meeting. A workflow that cannot reach main lays from its own commit's manifest."""
+    rel = os.path.relpath(MANIFEST, REPO).replace(os.sep, '/')
+    try:
+        with open(os.path.join(TABLES_DIR, PULLED)) as file:
+            pulled = json.load(file)['manifest']
+    except (OSError, ValueError, KeyError):
+        return 'no pull is recorded beside the tables: run `python3 -I tools/forge_publish.py pull` first'
+    if pulled != fingerprint(manifest):
+        return (f'the tables were pulled from another manifest than {rel} is now: run `python3 -I '
+                'tools/forge_publish.py pull` on this checkout first')
+
+    def git(*words):
+        return subprocess.run(['git', *words], cwd=REPO, capture_output=True, text=True,
+                              env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+
+    # main as it stands now, where the network reaches it, kept as origin/main even in a one-branch checkout
+    git('fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main')
+    main = git('rev-parse', '--verify', '-q', 'origin/main^{commit}').stdout.strip()
+    workflow = os.environ.get('GITHUB_ACTIONS') == 'true'
+    if not main:
+        return None if workflow else 'no origin/main to hold the manifest to: run `git fetch origin main`, then add again'
+
+    def at(commit):
+        shown = git('show', f'{commit}:{rel}')
+        return json.loads(shown.stdout) if shown.returncode == 0 else None
+
+    fix = (f'run the workflow again from main once main\'s manifest commit ({main[:9]}) has landed' if workflow else
+           f'run `git merge origin/main`, then pull and add again on {main[:9]}')
+    mains = at(main)
+    if mains == manifest:
+        return None
+    if mains:
+        lacks = sorted(set(json.loads(published(mains, mains['index']))['pictures'])
+                       - set(json.loads(published(manifest, manifest['index']))['pictures']))
+        if lacks:
+            return (f'{rel} lacks {len(lacks)} pictures origin/main ({main[:9]}) publishes '
+                    f'({", ".join(lacks[:5])}{" ..." if len(lacks) > 5 else ""}): {fix}')
+    if git('rev-parse', '--is-shallow-repository').stdout.strip() == 'true':
+        git('fetch', '-q', '--unshallow', 'origin')   # a workflow's checkout: the branch's meeting with main
+    base = git('merge-base', 'HEAD', main).stdout.strip()
+    if base and at(base) == mains:
+        return None
+    return (f'origin/main ({main[:9]}) names a manifest this checkout\'s was not built on, so the upload would drop '
+            f'what main published since: {fix}')
+
+
 def write_manifest(index):
     """The index and the tables uploaded, and the manifest that names them written."""
     listing = json.dumps(index, separators=(',', ':')).encode()
@@ -137,12 +206,11 @@ def write_manifest(index):
     with open(MANIFEST, 'w') as file:
         json.dump(manifest, file, indent=2)
         file.write('\n')
+    record(manifest)
     print(f'{len(index["pictures"])} pictures in {len(index["packs"])} packs; manifest written to {MANIFEST}')
 
 
 def pull(strips):
-    from PIL import Image
-
     with open(MANIFEST) as file:
         manifest = json.load(file)
     os.makedirs(TABLES_DIR, exist_ok=True)
@@ -150,8 +218,11 @@ def pull(strips):
         with open(os.path.join(TABLES_DIR, TABLES[name]), 'wb') as file:
             file.write(published(manifest, key))
         print(f'pulled {TABLES[name]}')
+    record(manifest)
     if not strips:
         return
+    from PIL import Image
+
     index = json.loads(published(manifest, manifest['index']))
     by_pack = {}
     for path, (pack, offset, length, _kind) in index['pictures'].items():
@@ -384,7 +455,8 @@ def merge_figures(looks, own, claimed, beside=False):
 
 def figures(folders):
     """Every figures job's folder laid in beside the studio's, for `add` to publish: its strips, and its index merged
-    (`merge_figures`), the classic set's first."""
+    (`merge_figures`), the classic set's first. A colour strip drawn dark while its layer's idle strip is not stops
+    it before anything is laid in."""
     path = os.path.join(TABLES_DIR, TABLES['looks'])
     with open(path) as file:
         looks = json.load(file)
@@ -393,17 +465,28 @@ def figures(folders):
         name = f'-{os.path.basename(folder)}'
         return next((k for k, kind in enumerate(SETS) if f'-{kind}-' in name), len(SETS))
 
-    claimed, laid = set(), 0
+    jobs, drawn = [], {}
     for folder in sorted(folders, key=lambda folder: (order(folder), folder)):
         index = os.path.join(folder, 'forgeLooks.json')
         if not os.path.exists(index):   # a set with no layer in the moves asked for draws nothing
             continue
         with open(index) as file:
             own = json.load(file)
-        merge_figures(looks, own, claimed, beside='-lattice-' in f'-{os.path.basename(folder)}')
         for name, body in own['bodies'].items():
             if not re.fullmatch(r'[a-z_]+', name) or name not in FIGURE_BODIES:
                 sys.exit(f'a figures job names a body {name!r}: only the figures\' bodies')
+            for layer, moves in body.get('layers', {}).items():
+                for anim in moves:
+                    drawn[name, layer, anim] = os.path.join(folder, name, f'{layer}_{anim}.png')
+        jobs.append((folder, own))
+    dark = dark_strips(drawn, ART, MANIFEST, published)
+    if dark:
+        sys.exit(f'drawn dark while their idle strips are not, as a colour pass that failed draws: {", ".join(dark)}. '
+                 'Draw those layers and moves again, then lay the run in.')
+    claimed, laid = set(), 0
+    for folder, own in jobs:
+        merge_figures(looks, own, claimed, beside='-lattice-' in f'-{os.path.basename(folder)}')
+        for name, body in own['bodies'].items():
             target = os.path.join(ART, 'studio', 'forge', 'layers', name)
             os.makedirs(target, exist_ok=True)
             for layer, moves in body.get('layers', {}).items():

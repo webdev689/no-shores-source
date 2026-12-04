@@ -107,7 +107,7 @@ when to install it and what each session does at its start and end; this note sa
 | Encounter pictures | Every moment of an Elite Dungeon's encounters, headless ([[Browser QA]]). |
 | Freeze probe | `webgpu-stall.cjs`, for a freeze or a hang; it refuses to start while another server holds port 5173, and stops where R2 is refused ([[Browser QA]]). |
 | Performance probe | `webgpu-perf.cjs`, where a frame's time and garbage go; it refuses to start while another server holds port 5173, and stops where R2 is refused ([[Browser QA]]). |
-| Heavy renders | Run on the owner's PC, never on GitHub's runners unasked ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): ask before starting a render workflow by hand or by a request file; figures go through `tools/forge_figures_local.py`. A heavy forge render may run on the public mirror `webdev689/no-shores-forge`'s runners when the owner says so ([[Heavy Forge Renders May Run on the Public Forge Mirror]]). |
+| Heavy renders | Run on the owner's PC, never on GitHub's runners unasked ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): ask before starting a render workflow by hand or by a request file, the question naming where it runs (the owner's PC, the public mirror, or GitHub's runners with the jobs and minutes); figures go through `tools/forge_figures_local.py`. The push guard refuses a branch's change to `tools/forge/figures-request.txt`, `tools/lattice/render-request.txt` or `tools/forge/stage-request.txt` that is not `main`'s own, naming the runner, the jobs and their most minutes; with the owner's yes, `ALLOW_RENDER=1 git push ...`. A heavy forge render may run on the public mirror `webdev689/no-shores-forge`'s runners when the owner says so ([[Heavy Forge Renders May Run on the Public Forge Mirror]]); its outputs come back as release assets made by its own workflows, as GitHub's hosts for a run's artifacts are refused from a session and a session cannot make a release. |
 | Dungeon pieces | Building and looking at the dungeon styles' pieces in Blender ([[Dungeon Modules]], "Contact sheets"). |
 | Question guard | `hooks/ask-guard.py` refuses an AskUserQuestion until a read-only check has passed it, and keeps it pending under its hash. Hand the pending file to a read-only sub-agent that checks every fact the question and its options state against the code and the notes, lists every case of the same kind, and looks in the owner's own words for an answer already given; fix the question or call a fact unchecked in it, then `python3 ~/.claude/hooks/ask-guard.py --pass <hash>` and ask it again unchanged. A question typed in chat goes round it. |
 
@@ -213,10 +213,13 @@ the one full check on the pull request.
   across code, tests and notes, its scene's consumers are read for order coupling, and the brief names which content
   files feed the protocol hash or a deploy.
 - After each push to a pull request, check that a `ci.yml` run exists for the new head; with none, read its
-  `mergeable_state` and merge main. Read every failed run you caused. Before pushing a fix to a long workflow, dry-run
-  its later steps locally on the run's own artifact, under the runner's conditions.
-- Read a failed long job whole: `gh api repos/<owner>/<repo>/actions/jobs/<id>/logs > <file>`, then grep it for
-  `^not ok|FAILED|panicked`; the summary at a test run's end may name no test.
+  `mergeable_state` and merge main. Read every failed run you caused: a job's whole log, however long, with one
+  `gh api repos/<owner>/<repo>/actions/jobs/<id>/logs > <file>`, then grep the file for `^not ok|FAILED|panicked` (the
+  summary at a test run's end may name no test); a run's artifacts by name and size with
+  `gh api repos/<owner>/<repo>/actions/runs/<id>/artifacts`. Their download is not reachable: GitHub keeps them on
+  per-run storage hosts (`productionresultssa<N>.blob.core.windows.net`) that the session's network refuses, so an
+  output a session must read comes back as a release asset. Before pushing a fix to a long workflow, dry-run its later
+  steps locally on the run's own artifact, under the runner's conditions.
 - A merge's deploy may come from a later run on `main`: a deploy job still waiting is replaced by a newer merge's.
   The deploy that carried a merge is the newest `main` run whose commit holds it (`git merge-base --is-ancestor
   <merge> <run's commit>`).
