@@ -124,13 +124,14 @@ fn band_size(cells: usize) -> usize {
     dungeon::posts_for(cells)
 }
 
-/// A gallery's balustrades and a great space's ledges as blocks, which a body climbs and drops from, as its pads are.
+/// A gallery's balustrades, a great space's ledges and a chamber's climbed pieces (a chapel's dais) as blocks, which a
+/// body climbs and drops from, as its pads are.
 #[must_use]
 pub fn climbed_blocks(dungeon: &Dungeon) -> Vec<Block> {
-    let block =
-        |&[min_x, min_y, max_x, max_y, bottom, top]: &[f64; 6]| Block { min_x, min_y, max_x, max_y, top, bottom };
+    let block = |[min_x, min_y, max_x, max_y, bottom, top]: [f64; 6]| Block { min_x, min_y, max_x, max_y, top, bottom };
     let ledges = dungeon.spaces.iter().flat_map(|space| &space.ledges);
-    dungeon.balustrades.iter().chain(ledges).map(block).collect()
+    let climbed = dungeon.chamber.iter().flat_map(|chamber| chamber.boxes(dungeon::ChamberStands::Climbed));
+    dungeon.balustrades.iter().chain(ledges).copied().chain(climbed).map(block).collect()
 }
 
 /// Where a fall kills in a dungeon: over each great space, inside its rim of rock, (min x, min y, max x, max y).
@@ -537,6 +538,9 @@ mod answer_tests;
 #[path = "dungeon_room_tests.rs"]
 pub(crate) mod dungeon_room_tests;
 
+#[cfg(test)]
+#[path = "dungeon_chamber_tests.rs"]
+mod dungeon_chamber_tests;
 #[cfg(test)]
 #[path = "dungeon_storeys_room_tests.rs"]
 mod dungeon_storeys_room_tests;

@@ -55,8 +55,9 @@ fn an_alcove_is_carved_off_a_cell_a_doorway_is_in_already_where_one_may_be_so_it
             carved += 1;
         }
     }
+    // A hand-built chamber takes a storey of rooms whole, so a little more often no doorway's cell is left to it.
     let share = kept as f64 / carved as f64;
-    assert!(share > 0.9, "{kept} of {carved} alcoves off a doorway's cell: {share}");
+    assert!(share > 0.85, "{kept} of {carved} alcoves off a doorway's cell: {share}");
 }
 
 #[test]

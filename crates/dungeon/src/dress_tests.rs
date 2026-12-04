@@ -76,7 +76,8 @@ fn a_mural_stands_on_two_bare_cells_of_a_straight_rock_wall_lit_by_a_sconce_at_e
         assert!(!shared || laid.murals.len() == 2, "seed {seed}: one a block storey, more only to reach two");
     }
     assert!(murals > 0, "no mural laid");
-    assert!(two * 2 > SEEDS as usize, "{two} of {SEEDS} dungeons hold two murals");
+    // Nearly half: 192 of these 400, a chamber's storey of rooms being one room no mural takes.
+    assert!(two * 100 > SEEDS as usize * 45, "{two} of {SEEDS} dungeons hold two murals");
 }
 
 #[test]
@@ -121,12 +122,16 @@ fn every_dungeon_holds_its_relics_on_plinths_in_dead_ends_off_the_main_way_where
     for (seed, laid) in every_dungeon() {
         let want = if laid.squares.len() > 3 { 2 } else { 1 };
         assert_eq!(laid.relics.len(), want, "seed {seed}: {} blocks", laid.squares.len());
-        for relic in &laid.relics {
+        for (index, relic) in laid.relics.iter().enumerate() {
             relics += 1;
             let found = &laid.rooms[relic.room];
             let floor = storey_floor(found.storey);
             assert!(relic.room != laid.end && laid.hidden != Some(relic.room), "seed {seed}: not the end or hidden");
-            assert!(!laid.set_apart(relic.room), "seed {seed}: no space or arena");
+            // A chamber takes a relic last of all, on a cell none of its pieces stands on.
+            let last = index + 1 == laid.relics.len();
+            let chamber = laid.chamber.as_ref().filter(|chamber| chamber.room == relic.room);
+            assert!(chamber.is_none_or(|chamber| last && !chamber.cells.contains(&relic.cell)), "seed {seed}");
+            assert!(!laid.set_apart(relic.room) || chamber.is_some(), "seed {seed}: no space or arena");
             assert!(found.quiet.contains(&relic.cell), "seed {seed}: no doorway's cell");
             assert!(relic.cell != laid.way_in.cell && relic.cell != laid.portal.cell, "seed {seed}");
             let [x, y] = laid.centre(relic.cell);
@@ -140,7 +145,8 @@ fn every_dungeon_holds_its_relics_on_plinths_in_dead_ends_off_the_main_way_where
         let rooms: Vec<usize> = laid.relics.iter().map(|relic| relic.room).collect();
         assert!(rooms.len() < 2 || rooms[0] != rooms[1], "seed {seed}: one a room");
     }
-    assert!(off * 4 > relics * 3, "{off} of {relics} relics in dead ends off the main way");
+    // About seven in ten: 460 of these 662, a chamber taking a storey's dead ends with its rooms.
+    assert!(off * 100 > relics * 65, "{off} of {relics} relics in dead ends off the main way");
 }
 
 #[test]

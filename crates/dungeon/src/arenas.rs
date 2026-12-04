@@ -39,7 +39,8 @@ pub(crate) fn plan_arenas(plans: &mut [BlockPlan], seed: u32, count: usize, spac
             if (number, storey) == (0, 0) || (number, storey) == (last, deepest) {
                 continue;
             }
-            let spot = ARENA_CELLS.into_iter().rev().find_map(|side| arena_spot(plan, storey, side, order));
+            let spot =
+                ARENA_CELLS.into_iter().rev().find_map(|side| arena_spot(plan, storey, (side, side), order, |_| true));
             fits.extend(spot.map(|spot| (number, storey, spot)));
         }
     }
@@ -51,25 +52,32 @@ pub(crate) fn plan_arenas(plans: &mut [BlockPlan], seed: u32, count: usize, spac
     }
 }
 
-/// The first spot, from a drawn one round the rest, for an arena `side` cells each way on a storey: inside the rock
-/// next to the rim, clear of its flights' cells and walls, its landings and the cells inside its openings.
-fn arena_spot(plan: &BlockPlan, storey: usize, side: usize, order: usize) -> Option<Great> {
+/// The first spot, from a drawn one round the rest, for a storey's one room `width` by `depth` cells (an arena, a
+/// chamber) that `fits` takes: inside the rock next to the rim, clear of its flights' cells and walls, its landings and
+/// the cells inside its openings.
+pub(crate) fn arena_spot(
+    plan: &BlockPlan,
+    storey: usize,
+    (width, depth): (usize, usize),
+    order: usize,
+    fits: impl Fn(&Great) -> bool,
+) -> Option<Great> {
     let planned = &plan.storeys[storey];
     let ends = plan.ends(storey);
-    let spots = BLOCK_CELLS - 2 - side + 1;
-    let count = spots * spots;
+    let (spots_x, spots_y) = (BLOCK_CELLS - 1 - width, BLOCK_CELLS - 1 - depth);
+    let count = spots_x * spots_y;
     (0..count).map(|nth| (nth + order) % count).find_map(|nth| {
-        let great = Great { x: 1 + nth % spots, y: 1 + nth / spots, width: side, depth: side };
+        let great = Great { x: 1 + nth % spots_x, y: 1 + nth / spots_x, width, depth };
         let clear = great.cells().all(|cell| !planned.reserved.contains(&cell) && !ends.contains(&cell));
-        clear.then_some(great)
+        (clear && fits(&great)).then_some(great)
     })
 }
 
 impl Dungeon {
-    /// Whether a room is set apart from what the rest hold, a vault, a chest, a landmark or props: a great space's
-    /// floor or a seal's arena.
+    /// Whether a room is set apart from what the rest hold, a vault, a landmark, an alcove, a collapse, a pot or props:
+    /// a great space's floor, a seal's arena or a hand-built chamber (which may hold a chest all the same).
     #[must_use]
     pub fn set_apart(&self, room: usize) -> bool {
-        self.in_space(room) || self.arenas.contains(&room)
+        self.in_space(room) || self.arenas.contains(&room) || self.in_chamber(room)
     }
 }

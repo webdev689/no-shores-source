@@ -12,6 +12,7 @@ import type { Cc0 } from './dungeonCc0.ts';
 import { grandeurMesh } from './dungeonGrandeur.ts';
 import { type Joined, joinedOn, joinsMesh, ledgesMesh } from './dungeonJoins.ts';
 import { CORRIDOR, type DungeonLayout, ROCK, SIDE_STEPS, STAIR, VOID } from './dungeonLayout.ts';
+import { chamberOpenCells } from './dungeonChamberLaid.ts';
 import { raised, type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
 import { uvOf } from './dungeonUv.ts';
 
@@ -386,8 +387,9 @@ export function dungeonMesh(
   const mesh = meshBuilder();
   const planes = storeyPlanes(layout);
   const joined = joinedOn(layout);
-  // A mission's pit is a hollow under its canvas: no floor over its cells (`dungeonDigMesh.ts` digs it).
-  const pit = layout.mission?.pit?.cells ?? [];
+  // A mission's pit is a hollow under its canvas, and a chamber's great pit one under its headframe: no floor over
+  // their cells (`dungeonDigMesh.ts` and `dungeonChambers.ts` dig them).
+  const pit = [...(layout.mission?.pit?.cells ?? []), ...chamberOpenCells(layout)];
   const dug = pit.length ? { ...kitted, floorless: new Set([...kitted.floorless, ...pit]) } : kitted;
   for (const plane of planes) {
     const local = kittedOn(dug, plane, layout.columns * layout.rows);

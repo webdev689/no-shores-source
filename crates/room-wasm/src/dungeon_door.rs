@@ -160,14 +160,14 @@ pub fn dungeon_json(text: &[u8]) -> String {
     layout.to_string()
 }
 
-/// A laid dungeon as JSON, as the page's `DungeonLayout` reads it, under its name: what a page draws a dungeon or a
-/// passage zone under ground from. Points are x east, y south, z up from its north-west corner at its top storey's
-/// floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a plane for each storey, storey by storey. A cell
-/// is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the storey under it, or its room's number; a side is 0
-/// east, 1 south, 2 west, 3 north; a bearing is radians clockwise from north. A box (min x, min y, max x, max y,
-/// bottom, top) is a jamb, a pillar, a prop's, a fixture's, a sight's, a dressing's, a landmark's or a pit's solid, a
-/// balustrade or a ledge. A space is its kind (0 Chasm, 1 Descent, 2 Shaft), block, landings' cells, floor room, ledges
-/// in order and sights (`sights_json`), a fall zone over each; the glows are the landmarks' then the sights' (x, y, z).
+/// A laid dungeon as JSON, as the page's `DungeonLayout` reads it, under its name. Points are x east, y south, z up
+/// from its north-west corner at its top storey's floor, every z absolute; `cells`, `ceilings` and `cellLooks` hold a
+/// plane for each storey, storey by storey. A cell is -2 rock, -1 a corridor, -3 a flight's, -4 open air over the
+/// storey under it, or its room's number; a side is 0 east, 1 south, 2 west, 3 north; a bearing is radians clockwise
+/// from north. A box (min x, min y, max x, max y, bottom, top) is a jamb's, pillar's, prop's, fixture's, sight's,
+/// dressing's, chamber's, landmark's or pit's solid, a balustrade or a ledge. A space is its kind (0 Chasm, 1 Descent,
+/// 2 Shaft, 3 Crossing), block, landings' cells, floor room, ledges, sights (`sights_json`), crossing and fall zones;
+/// glows (x, y, z, kind) are the landmarks', sights' and chamber's.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -226,8 +226,14 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         .map(|placed| json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]))
         .collect();
     let sights_glows = laid.spaces.iter().flat_map(|space| space.sights.glows.iter().copied());
-    let glows: Vec<[f64; 4]> =
-        laid.landmarks.iter().flat_map(|placed| placed.glows.iter().copied()).chain(sights_glows).collect();
+    let chamber_glows = laid.chamber.iter().flat_map(|chamber| chamber.glows.iter().copied());
+    let glows: Vec<[f64; 4]> = laid
+        .landmarks
+        .iter()
+        .flat_map(|placed| placed.glows.iter().copied())
+        .chain(sights_glows)
+        .chain(chamber_glows)
+        .collect();
     let stairs: Vec<Value> = laid
         .stairs
         .iter()
@@ -329,10 +335,36 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
         "collapses": collapses,
         "props": props,
         "landmarks": landmarks,
+        "chamber": laid.chamber.as_ref().map(chamber_json),
         "glows": glows,
         "murals": murals,
         "statues": statues,
         "relics": relics,
+    })
+}
+
+/// A hand-built chamber as JSON (crates/dungeon/src/chamber.rs): its kind's key, its room, the side its far end lies
+/// on, the water over its floor (m), and its pieces, each its kind, box, the side it faces and how it stands (0 a
+/// solid, also among the boxes; 1 a block a body climbs, among the climbed blocks; 2 drawn alone).
+fn chamber_json(chamber: &dungeon::Chamber) -> Value {
+    let pieces: Vec<Value> = chamber
+        .pieces
+        .iter()
+        .map(|piece| {
+            let stands = match piece.stands {
+                dungeon::ChamberStands::Solid => 0,
+                dungeon::ChamberStands::Climbed => 1,
+                dungeon::ChamberStands::Drawn => 2,
+            };
+            json!({ "kind": piece.kind, "box": piece.bounds, "facing": side_number(piece.facing), "stands": stands })
+        })
+        .collect();
+    json!({
+        "kind": chamber.kind.key(),
+        "room": chamber.room,
+        "far": side_number(chamber.far),
+        "water": chamber.water,
+        "pieces": pieces,
     })
 }
 

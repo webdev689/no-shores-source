@@ -1,5 +1,6 @@
 // A dungeon as the page reads it: room-wasm's `room_dungeon` answer, and what the movement rules and the camera stand
 // on in it.
+import { chamberClimbed, type ChamberLayout } from './dungeonChamberLaid.ts';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import type { LaidBox } from '../rules/brokenCourse.ts';
 import type { Block } from '../rules/movementRules.ts';
@@ -112,9 +113,11 @@ export interface DungeonLayout {
   /** The set pieces its rooms are remembered by (content/dungeon/landmarks.json): each its module, the north-west
    *  corner of its turned footprint (x, y) and its quarter turns clockwise. */
   readonly landmarks: readonly (readonly [string, number, number, number])[];
-  /** The landmarks' lights and then the great spaces' sights': each x, y, z and its kind, the fixtures' kinds and then
-   *  6 spirit, 7 daylight, 8 water, 9 rune, 10 a great fire, 11 a shaft of sunlight, 12 falling water, 13 an engine's
-   *  seams and 14 a lit window. */
+  /** Its hand-built chamber (crates/dungeon/src/chamber.rs), or none where none fits or from an older module. */
+  readonly chamber?: ChamberLayout | null;
+  /** The landmarks' lights, the great spaces' sights' and then the chamber's: each x, y, z and its kind, the fixtures'
+   *  kinds and then 6 spirit, 7 daylight, 8 water, 9 rune, 10 a great fire, 11 a shaft of sunlight, 12 falling water,
+   *  13 an engine's seams and 14 a lit window. */
   readonly glows: readonly (readonly [number, number, number, number])[];
   /** What its rooms hold worth stopping at (crates/dungeon/src/dress.rs); none from a module older than them. */
   readonly murals?: readonly MuralLayout[];
@@ -438,12 +441,12 @@ export function feltAt(layout: DungeonLayout, feet: () => number) {
   };
 }
 
-/** The doorways' jambs, the pillars and the solids, the galleries' balustrades, the great spaces' ledges, and an Elite
- *  Dungeon's Ascents' pads, as blocks, each standing on its own floor. */
+/** The doorways' jambs, the pillars and the solids, the galleries' balustrades, the great spaces' ledges, a chamber's
+ *  dais, and an Elite Dungeon's Ascents' pads, as blocks, each standing on its own floor. */
 export function courseOf(layout: DungeonLayout): Block[] {
   const pads = (layout.encounters?.seals ?? []).flatMap((seal) => seal.pads);
   const ledges = (layout.spaces ?? []).flatMap((space) => space.ledges);
-  const boxes = [...layout.boxes, ...(layout.balustrades ?? []), ...ledges];
+  const boxes = [...layout.boxes, ...(layout.balustrades ?? []), ...ledges, ...chamberClimbed(layout)];
   const solids = boxes.map(([minX, minY, maxX, maxY, bottom, top]) => ({ minX, minY, maxX, maxY, top, bottom }));
   return [
     ...solids,

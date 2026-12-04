@@ -139,20 +139,22 @@ test("a pillar that comes down is its own among the layout's, drawn by itself an
     assert.deepEqual(layout.boxes[own], collapse.box, "its box the layout's own");
     assert.ok(fallingPillars(layout).has(collapse.pillar ?? -1));
   }
-  // Where a pack would stand a kit pillar, it stands none at one that comes down.
+  // Where a pack would stand a kit pillar, it stands none at one that comes down; a dungeon may have no other.
   const halls = pillars.filter(({ layout }) => layout.style === 'halls' || layout.style === 'crypt').slice(0, 4);
   assert.ok(halls.length > 0);
+  let rest = 0;
   for (const { layout } of halls) {
     const fallen = fallingPillars(layout);
     const kitted = planeKits(layout, FULL_PACKS, propPlansOf(layout)).flatMap(({ plane, fitted }) =>
       [...fitted.pillars].map((own) => plane.pillars[own]),
     );
-    assert.ok(kitted.length > 0, 'the rest kitted');
+    rest += kitted.length;
     assert.ok(
       kitted.every((pillar) => !fallen.has(pillar ?? -1)),
       'none that comes down',
     );
   }
+  assert.ok(rest > 0, 'the rest kitted');
 });
 
 test('what comes down stands in its own box, falls as the room judged and lies within the floor it crushed', () => {

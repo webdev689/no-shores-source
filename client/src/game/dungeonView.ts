@@ -42,6 +42,7 @@ import {
 import { dungeonMesh } from './dungeonMesh.ts';
 import { shownOf, Spectacles } from './dungeonSpectacle.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
+import { layChamber } from './dungeonChambers.ts';
 import { layDread } from './dungeonDread.ts';
 import { digOf } from './dungeonDig.ts';
 import { layDig } from './dungeonDigMesh.ts';
@@ -240,7 +241,6 @@ export class DungeonView {
     const plans = (plane: StoreyPlane) => propPlans(plane.layout, forgedOn(plane));
     const dressing = dressingOf(layout, packs, climate.climate, plans, cc0);
     const joined = joinedOn(layout);
-    const dig = digOf(layout);
     const model = dungeonMesh(
       layout,
       door,
@@ -253,8 +253,8 @@ export class DungeonView {
         for (const fixture of plane.layout.fixtures) fixtureMesh(mesh, fixture, bedOf(plane.layout, fixture));
         dressing.lay(mesh, plane);
         layDread(mesh, plane, joined(plane.storey).opened);
-        const digHere = dig?.storeys[plane.storey];
-        if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
+        layDig(mesh, plane, digOf(layout)?.storeys[plane.storey], { timber: wood }, props);
+        layChamber(mesh, plane, layout, wood);
         layEncounters(mesh, plane.layout);
         layDress(mesh, plane, dressing.cc0);
       },

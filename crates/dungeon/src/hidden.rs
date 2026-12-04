@@ -150,7 +150,8 @@ impl Dungeon {
                 }
                 let found = index(x, y);
                 let own = x >= west && y >= north && x < west + width as isize && y < north + depth as isize;
-                if self.cells[found] != Cell::Rock {
+                // A great pit's hollow falls through the rock under it (`chamber.rs`).
+                if self.cells[found] != Cell::Rock || self.in_chamber_shaft(found) {
                     return None;
                 }
                 if own {

@@ -35,14 +35,19 @@ impl Dungeon {
     /// Sets the relics, each on the free cell nearest its room's middle that is bare, its plinth clear of every solid
     /// and flame and the room's free cells still one walk and enough. The rooms are tried in turn: those that may be
     /// dressed but the way in's and the end, then the vaults but the hidden one, then the way in's; and among each,
-    /// those off the main way first, then the dead ends, then the farthest from the main way.
+    /// those off the main way first, then the dead ends, then the farthest from the main way; at the very last a
+    /// chamber, on a cell none of its pieces stands on, so a dungeon whose chamber took its last free room still
+    /// holds its relics.
     pub(crate) fn set_relics(&mut self) {
         let want = if self.squares.len() > RELIC_BLOCKS { 2 } else { 1 };
         let steps = self.steps_off_way();
         let off = |room: usize| self.rooms[room].cells.iter().map(|&cell| steps[cell]).min().unwrap_or(u32::MAX);
         let way_in = self.way_in.room;
+        let chamber = self.chamber.as_ref().map(|chamber| chamber.room);
         let tier = |room: usize| {
-            if room == way_in {
+            if Some(room) == chamber {
+                3
+            } else if room == way_in {
                 2
             } else if self.vaults.contains(&room) {
                 1
@@ -52,7 +57,8 @@ impl Dungeon {
         };
         let open = |room: usize| self.dressable(room) || (self.vaults.contains(&room) && self.hidden != Some(room));
         let mut rooms: Vec<usize> = (0..self.rooms.len())
-            .filter(|&room| room != self.end && (room == way_in || open(room)) && off(room) != u32::MAX)
+            .filter(|&room| room != self.end && (room == way_in || open(room) || Some(room) == chamber))
+            .filter(|&room| off(room) != u32::MAX)
             .collect();
         rooms.sort_by_key(|&room| {
             (tier(room), off(room) == 0, !self.dead_end(room), core::cmp::Reverse(off(room)), room)
@@ -69,6 +75,7 @@ impl Dungeon {
                 let [x, y] = self.centre(cell);
                 let solid = [x - half, y - half, x + half, y + half, floor + RELIC_PLINTH_M];
                 let fits = self.bare(room, cell)
+                    && !self.chamber.as_ref().is_some_and(|chamber| chamber.cells.contains(&cell))
                     && standing.clear(self, &solid, found.storey)
                     && self.walk_holds_without(room, cell);
                 let top = floor + RELIC_PLINTH_M;

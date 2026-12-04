@@ -139,6 +139,8 @@ pub struct Dungeon {
     pub murals: Vec<crate::Mural>,
     pub statues: Vec<crate::Statue>,
     pub relics: Vec<crate::Relic>,
+    /// Its hand-built chamber (`chamber.rs`), where one fits.
+    pub chamber: Option<crate::Chamber>,
 }
 
 impl Dungeon {
@@ -248,7 +250,7 @@ impl Dungeon {
     pub(crate) fn pillars_of(&self, number: usize) -> Vec<[f64; 3]> {
         let room = &self.rooms[number];
         let small = room.width < PILLAR_ROOM_CELLS || room.depth < PILLAR_ROOM_CELLS;
-        if small || room.shape == Shape::Cave || self.arenas.contains(&number) {
+        if small || room.shape == Shape::Cave || self.arenas.contains(&number) || self.in_chamber(number) {
             return Vec::new();
         }
         let first = room.storey * self.plane();
@@ -448,8 +450,8 @@ impl Dungeon {
     /// What a body runs into beside the rock, each (min x, min y, max x, max y, bottom, top), absolute: every
     /// doorway's two jambs, up to its ceiling, then every pillar, then every prop's solid (a hanging has none), then
     /// every fixture's, then every great space's sights' (`sights.rs`), then every mural's, statue's and relic's
-    /// (`dress.rs`), then every landmark's, then a mission pit's. A sights' solid stands from its own bottom in one
-    /// storey, every other on the floor of the storey under its top.
+    /// (`dress.rs`), then a chamber's, then every landmark's, then a mission pit's. A sights' or a chamber's solid
+    /// stands from its own bottom in one storey, every other on the floor of the storey under its top.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
         let mut boxes = Vec::with_capacity(self.frames.len() * 2 + self.pillars.len());
@@ -468,6 +470,7 @@ impl Dungeon {
         boxes.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid).map(standing));
         boxes.extend(self.spaces.iter().flat_map(|space| space.sights.solids.iter().copied()));
         boxes.extend(self.dress_solids().map(standing));
+        boxes.extend(self.chamber.iter().flat_map(|chamber| chamber.boxes(crate::ChamberStands::Solid)));
         boxes.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()).map(standing));
         boxes.extend(self.pit.iter().map(crate::Pit::solid).map(standing));
         boxes

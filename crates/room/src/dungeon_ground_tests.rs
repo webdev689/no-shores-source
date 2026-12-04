@@ -234,8 +234,10 @@ fn a_line_is_walled_by_the_rock_and_every_solid_but_crosses_bare_floor() {
     for seed in 0..40 {
         let (dungeon, ground) = forged(seed);
         let solids = tops_of(&ground);
-        for &[min_x, min_y, max_x, max_y, top] in &solids {
-            let (middle_y, low) = ((min_y + max_y) / 2.0, storey_floor(dungeon.storey_under(top)) + 0.1);
+        // A solid raised off its floor (a chapel's altar on its dais) is walled over its own bottom.
+        for &[min_x, min_y, max_x, max_y, bottom, top] in ground.solids() {
+            let low = bottom.max(storey_floor(dungeon.storey_under(top))) + 0.1;
+            let middle_y = (min_y + max_y) / 2.0;
             assert!(
                 ground.line_walled([min_x - 0.1, middle_y, low], [max_x + 0.1, middle_y, low]),
                 "seed {seed}: a solid"

@@ -309,7 +309,7 @@ fn a_vault_stands_off_the_main_way_one_in_a_short_dungeon_two_in_a_long_one_on_i
         let on_way = |room: usize| dungeon.rooms[room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
         let off: Vec<usize> = (0..dungeon.rooms.len())
             .filter(|&room| room != dungeon.way_in.room && room != dungeon.end() && !on_way(room))
-            .filter(|&room| !dungeon.in_space(room) && !dungeon.alcoves.contains(&room))
+            .filter(|&room| !dungeon.set_apart(room) && !dungeon.alcoves.contains(&room))
             .collect();
         assert_eq!(dungeon.vaults.len(), want.min(off.len()));
         let deepest = off.iter().map(|&room| dungeon.rooms[room].storey).max();
