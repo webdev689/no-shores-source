@@ -38,7 +38,7 @@ import type { IsleShown } from '../islands/islePlan.ts';
 import { FootHorses } from './footHorses.ts';
 import { FootFinds } from './finds.ts';
 import { glassOver, markedHere } from './overheadMarks.ts';
-import { seenCourse, standOnGrid } from './footGround.ts';
+import { seenCourse } from './footGround.ts';
 import { ACCOUNT_CHANGED, GUILD_CHANGED, type GearHere } from './gearScreen.ts';
 import { keysShown, onFoot } from './hints.ts';
 import { type Standing, standingOf } from './hudLaw.ts';
@@ -60,7 +60,7 @@ import { closedIfThrown, laidOf } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
 import { type InBreach, bearing } from './breachView.ts';
 import { FollowCamera, fallPlayed, followable, livingAmong } from '../player/followCamera.ts';
-import { hearing, placingFolk, roomNote, rulesOf } from './footRoom.ts';
+import { type DeckPlace, type FootParts, type FootPeople, hearing, onGrid, placingFolk, roomNote } from './footRoom.ts';
 import { enterNode } from './footEntries.ts';
 import { judgeReachBy, reaches } from './reach.ts';
 
@@ -161,13 +161,7 @@ export class Foot {
   /** The life skills: an act at a node, the rod at the water (`footSkills.ts`). */
   readonly skills: FootSkills;
 
-  private constructor(
-    context: FootContext,
-    node: NodeInfo,
-    opened: Opened,
-    parts: { link: RoomLink; fight: Fighting; combat: CombatRules; roster: readonly FoeType[] },
-    people: { otherPlayers: OtherPlayers; held: Held; folk: Placed[]; module: WebAssembly.Module },
-  ) {
+  private constructor(context: FootContext, node: NodeInfo, opened: Opened, parts: FootParts, people: FootPeople) {
     this.context = context;
     this.node = node;
     [this.text, this.dungeon, this.seas] = [opened.text, opened.dungeon, opened.seas];
@@ -243,29 +237,10 @@ export class Foot {
     node: NodeInfo,
     grid: readonly number[],
     open: (received: (snapshot: Snapshot) => void) => RoomLink,
-    place: {
-      readonly boxes?: readonly Block[];
-      readonly facing?: number;
-      readonly uses?: Uses;
-      readonly gear?: { gear: GearState | null };
-      readonly isle?: IsleShown;
-    } = {},
+    place: DeckPlace = {},
   ): Promise<Foot> {
-    const rules = await rulesOf(context);
-    const boxes = place.boxes ?? [];
-    standOnGrid(context, rules.combat, node, grid, { boxes, facing: place.facing ?? 0 });
-    const { players, heard, received } = hearing(context.forge, context.movement);
-    // The place's own holder of the gear, which its room's word fills, is the one the figure is dressed from.
-    const held: Held = Object.assign(place.gear ?? { gear: null }, { alone: null }, unheard());
-    // Each snapshot is heard as a node's is, so a deck's fallen and their revives show as on land.
-    const own = () => heard.fight?.player ?? null;
-    const link = open(hearRoom(held, own, received, { online: context.rooms !== null, asks: false }).snapshot);
-    const fight = new Fighting(rules.combat, link);
-    heard.fight = fight;
-    players.take(link);
-    const opened: Opened = { link, boxes, text: '', dungeon: null, seas: 'normal' };
-    const people = { otherPlayers: players, held, folk: [], module: await context.roomModule };
-    const foot = new Foot(context, node, opened, { link, fight, ...rules }, people);
+    const { opened, parts, people } = await onGrid(context, node, grid, open, place);
+    const foot = new Foot(context, node, opened, parts, people);
     [foot.uses, foot.isle] = [place.uses ?? null, place.isle ?? null];
     return foot;
   }

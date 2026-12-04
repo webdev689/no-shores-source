@@ -1,7 +1,21 @@
 // The player's own Anima as the page foresees it before the room's word: one that takes the hands holding its caster
-// from its release, and the bar's Anima (any of the three) out from then and charging again only from its end.
-import { fighterView, statusesOf } from '../rules/fighters.ts';
-import { type Foreseen, type ForeseenFrom, type TakesHold, foreseenHold, heardHold, releasedTo } from './animaHold.ts';
+// from its release, and the bar's Anima (any of the three) out from then and charging again only from its end; and the
+// ability bar's Arts with it.
+import type { ArtState } from '../network/artMessages.ts';
+import { type FighterView, fighterView, statusesOf } from '../rules/fighters.ts';
+import type { AbilityState } from './abilityBar.ts';
+import {
+  type Foreseen,
+  type ForeseenFrom,
+  TAKES_HOLD,
+  type TakesHold,
+  foreseenHold,
+  heardHold,
+  releasedTo,
+} from './animaHold.ts';
+import { animaOf } from './animaMoment.ts';
+import { abilitiesAt } from './casting.ts';
+import type { KeptSpell } from './spellEffects.ts';
 
 export class OwnAnima {
   /** A sent Anima, from the tick it is released (holding the hands, if it takes them) until the room's word past its
@@ -57,4 +71,46 @@ export class OwnAnima {
     const now = taking?.status ? tick : tick - behind;
     return taking && { left: Math.min(taking.ticks, taking.ticks - (now - taking.from)), life: taking.ticks };
   }
+}
+
+/** The player's own Anima as the room's snapshots hold it among `spells`, if one is out. */
+export function ownAnimaOf(spells: ReadonlyMap<number, KeptSpell>, player: number): KeptSpell | undefined {
+  for (const spell of spells.values()) if (spell.caster === player && animaOf(spell.kind) !== null) return spell;
+  return undefined;
+}
+
+/** The room's last word on the Arts (`arts`, taken at room tick `artsAt`), the room's tick now, and how far the page
+ *  runs `ahead` of its word and the room `behind` the page, in ticks. */
+interface ArtsHeard {
+  readonly arts: ArtState | null;
+  readonly artsAt: number;
+  readonly tick: number;
+  readonly ahead: number;
+  readonly behind: number;
+}
+
+/** The Arts as the ability bar shows them at room tick `tick`: the room's word `arts` taken at `artsAt`, each share run
+ *  on to the room's clock (`abilitiesAt`), and the time left of the player's own Anima while it goes with them: `spell`
+ *  as the room's snapshots hold it, else as `anima` foresees it, the page `ahead` of the room's word and the room
+ *  `behind` the page's clock. */
+export function abilitiesShown(
+  spell: KeptSpell | undefined,
+  own: FighterView | null,
+  anima: OwnAnima,
+  room: ArtsHeard,
+): AbilityState | null {
+  // Out as the room's snapshots hold it, or from the release the page foresees before their word comes. One that
+  // holds the hands counts down by its status on the predicted fighter, which runs a round trip ahead of the
+  // snapshot's spell: the snapshot's would jump back up as it takes over.
+  const held = Math.max(own?.statuses?.tempest ?? 0, own?.statuses?.lashes ?? 0);
+  const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
+  const seen = spell && { left: counted ?? 0, life: spell.life };
+  const out = seen ?? anima.foreseenOut(room.tick + room.ahead, room.behind);
+  // The room charges no Anima while one is out: it runs on from the last one's end.
+  const state = abilitiesAt(room.arts, room.artsAt, room.tick, anima.ended);
+  if (!state || out === null) return state;
+  // Released, the Anima is spent; a horde's lent Art is full again at once.
+  const left = Math.max(0, out.left);
+  const animaShare = state.unbounded ? state.animaShare : 0;
+  return { ...state, animaShare, out: Math.min(1, left / Math.max(1, out.life)), outLeftS: left / 60 };
 }
