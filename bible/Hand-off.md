@@ -26,7 +26,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
-- #372 The houses' quests share one shape, after Destiny 2's subclass quests
 - #373 Hand-off: #370 merged and deployed
 
 ## Built
@@ -232,38 +231,23 @@ yet played by hand or with other players in a deployed room.
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Underbough (#365)**: judge the town, its open Pathway Gate, the forest ride and a villa home's open stair with a
-  rail, the owner's pick, from their pictures (the pull request links the gallery, by day and by night, taken on its
-  head); then say yes or no to the merge. Three audits are done: every finding in code was shown by a
-  failing test or play, fixed, and the fix reverted to see it fail again; the pull request lists them. CI passed on
-  15f6653c1, the commit before this hand-off. Its houses are bought as Overlook's are, one home an account, each owner
-  entering their own behind a shared door
-  ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Merge when
-  no one is in a home or buying one: the accounts' migration and the new accounts go live minutes before the new rooms.
-  The migration keeps its table under a new name, so the old accounts code, serving the seconds before its own deploy,
-  finds no table and fails, changing nothing (tested offline); in the minutes until the new rooms deploy, an old room
-  opens a home by its old name, reads it bare and no one's, and its changes are refused (traced, not played). Merge also
-  when no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs no longer reads
-  as a run on the page, so one under way could not be rejoined or left back to a gate (traced on the page's side; the
-  room's unchecked). The Sunken Gate's sound still says "on the Downs": changing `content/audio/freesound.json` starts
-  the publishing workflow, so it waits for the owner's yes. Four questions wait in [[Open Questions]] under Explore:
-  whether a fall in Underbough kills, where the ship lies back at sea, where the story's choice to embark is made now
-  the pathway is an open gate, and whether the held map should show the ride.
-  #369 (Explore's forest) is built on this branch. At the owner's word it carries #372's houses' quests too (below),
-  with the two records of the owner's answers on the forest they were built on. The houses' quests' calls quote the
-  owner's decision on what Explore's blocks hold, which #369 brings: until #369 is merged here, that decision is not
-  on this branch and [[Open Questions]] still asks it. One question on the houses' quests waits there too: a
-  Lamplighter cannot fell foes with its house's spells at the fifth step.
+  rail from their pictures (the pull request links the gallery), then say yes or no to the merge. Four audits are done;
+  the pull request lists each finding, its test and what it leaves, and when to merge (no one in a home or buying one,
+  no company in a Breach run). It carries #372's houses' quests, merged in at the owner's word; #369 (Explore's forest)
+  is built on this branch. Five questions on Underbough wait in [[Open Questions]] under Explore, one on the homes and
+  two on the houses' quests. Two things in it need the owner's named yes, as deploys and publishing do: the rooms
+  deploy even when the accounts' deploy fails after their migration (`rooms.yml`), and the Sunken Gate's sound still
+  says "on the Downs" (`content/audio/freesound.json`, which starts the publishing workflow).
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
-- **The houses' quests (#372)**: read the Claude's calls ([[The Houses' Quests as Claude Shapes Them]]: the
-  ten steps, the three stories retold, the nine missions' bosses, Elite Dungeons' wardens whose titles fit, the faction
-  leader read as the keeper, the things found on the dead in a Tithe-patrolled ruin, the horde a barren block's
-  airship waves) and change any. Its missions' mouth waits on where a player chooses at the pathway to embark or to
-  begin the mission ([[Open Questions]], "Explore"). Its base is #369's branch, and at the owner's word its work is
-  merged into #365's too, so #365's merge carries it.
+- **The houses' quests (#372, merged into #369's branch and into #365's)**: read the Claude's calls
+  ([[The Houses' Quests as Claude Shapes Them]]: the ten steps, the three stories retold, the nine missions' bosses,
+  Elite Dungeons' wardens whose titles fit, the faction leader read as the keeper, the things found on the dead in a
+  Tithe-patrolled ruin, the horde a barren block's airship waves) and change any. Its missions' mouth waits on where a
+  player chooses at the pathway to embark or to begin the mission ([[Open Questions]], "Explore").
 - **No Shores on a phone (#349), live in beta**
   ([[On a Phone the Game Wears a Beta Mark and Says Once That It Is in Its First Stages]]): play it on a real phone,
   upright and sideways, in the browser and added to the home screen (`&phone=1` on a computer shows it;
@@ -361,7 +345,15 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   a parapet, its plants reaching the city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a
   phone. The houses are tested offline only: a furnished upstairs is unseen, and two owners behind one door are
   unplayed in a deployed room. The migration that gives each home owned its id runs on the
-  live accounts with the merge.
+  live accounts with the merge. Found by its fourth audit and left (the pull request holds each): the land's own trees
+  keep their feet off planted trees in their own tile alone, so one may stand in a planted tree just across a tile's
+  edge; the oak's great crown widens every nature tile's cull and shadow margin while its tile is kept, and the held
+  map arcs the hub's every planting, most of them off its sheet, at each pan (both unmeasured); the woods test each
+  candidate tree against every footprint in the land's worker (unmeasured); whether fog hides the ride's end, 300 m
+  past the section's, is unchecked; the walk tests copy five of the city crate's constants by hand; a crafted room name
+  of another house's home refuses a buy with "You own a home already"; the movement's headroom checks (no top without
+  room to stand, no mantle without room for the head) hold for every body, not only in homes, tested in walled rooms
+  alone. An explore hub's code also says "town" (`TOWN_CROWN_M`) and names it twice (`ExploreHub`, `Hub`).
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
@@ -382,9 +374,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   which allows each house's Art and Tenets to be given once; and the roads' lane has no live gate, so once that check
   allows it every road finisher would be put on the new quest at once. The nine missions' mouth, "Pathway Gate", is also
   the town's own area there, so a story goal at the pathway would read as the Stormcallers' first mission's mouth
-  (reproduced in a scratch test); the mouths are not laid yet. Old saves need no change: a quest's Art and Tenets are
-  earned once and a spare fragment is paid in Aurem. The six varied kinds leave the game when the new quests replace the
-  roads. Not walked in a browser.
+  (reproduced in a scratch test), and entering any house's run tells the player's quests they went down there, which
+  would meet a goal to reach the town's Pathway Gate at once (traced); the mouths are not laid yet. A goal felling foes
+  with the Art and naming no place shows no "Anywhere" on the compass (none is written yet). Old saves need no change: a
+  quest's Art and Tenets are earned once and a spare fragment is paid in Aurem. The six varied kinds leave the game when
+  the new quests replace the roads. Not walked in a browser.
 - **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
   device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
   light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan
@@ -439,7 +433,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **Near the 600-line cap** (590 or more, under `client/src/`): `heldmap/heldMap.ts`, `game/sea.ts`,
   `game/seaCombat.ts` and `editor/landEditor.ts` at 600; `game/game.ts` and `prologue/wreckRun.ts` at 599;
   `prologue/wreckFight.ts`, `ships/fightFeel.ts`, `ships/effects.ts`, `city/cityView.ts`, `prologue/creation.ts` and
-  `combat/fighting.ts`. Split one before growing it.
+  `combat/fighting.ts`. Elsewhere: `crates/room/src/lib.rs` and `players.rs` at 600 (#365), `server/worker.ts` at 595.
+  Split one before growing it.
 - **The forge's records** (#328): the fitted lists file only the cloaks and the Lattice's suit under the roll, though
   every set's roll is published. The forge's `layin.py` lays only the Lattice, so a mirror redraw of other layers is
   laid in by hand. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner than the calves
@@ -622,9 +617,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   captains wandering between waypoints.
 - **DFO's newest site.** `MckaySea/website.df.source`, a fork pushed after `Lattymoy/website.df.source`, stays unread:
   attaching it was refused as another account's. The second pass followed `Lattymoy/website.df.source` at 375ba209.
-- **The cloud environment.** A session runs on the Default environment: its network is unrestricted, so R2's public
-  bucket answers, and it has no setup script, so run `npm ci` once. The `no-shores-source` environment that the kit's
-  R2 advice and the Toolkit note name is not listed for this account (observation 349). Run the check as
+- **The cloud environment.** A session starts on the Default environment, whose network lets no host through but the
+  package registries, so R2 refuses it; it has no setup script, so run `npm ci` once. The `no-shores-source` environment
+  allows R2: move the session's network there with `switch_environment` (observation 349). Run the check as
   `NODE_USE_ENV_PROXY=1 cargo xtask check`: Node's `fetch` ignores `HTTPS_PROXY` without it. The Context7 and SkillsMP
   keys are on no environment.
 - **Workflows**: `tools/install-flatc.sh` joins `CODE` in `.github/workflows/rooms.yml` (a deploy change, the owner's
