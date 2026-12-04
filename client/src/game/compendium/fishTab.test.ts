@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import { FISH_PICTURES } from '../../combat/fishPictures.ts';
 import { FISH } from '../fishing/fishWords.ts';
 import { fishSections } from './fishTab.ts';
+import { cosmeticSections } from './cosmeticsTab.ts';
+import { rodSkinSvg } from '../fishing/rodSkins.ts';
+import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
 
 /** Gear holding `fish` of each kind by its number and the biggest of each (centimetres), every other kind none. */
 const gearOf = (fish: Record<number, number>, biggest: Record<number, number>) => ({
@@ -45,4 +48,20 @@ test('a kind once caught stays lit after every one of it is traded to the Angler
   const entries = fishSections({ gear: gearOf({}, { 18: 488 }) as never }).flatMap((section) => section.entries);
   const marlin = entries.find((entry) => entry.name === 'Storm Marlin');
   assert.deepEqual([marlin?.found, marlin?.held, marlin?.words], [true, 0, 'Biggest 4.9 m.']);
+});
+
+test("the Cosmetics tab's Rod skins show each skin's own picture, the plain rod found, a skin once bought", () => {
+  const gear = { rodSkins: [3], rodSkin: 3 };
+  const rods = cosmeticSections({ gear } as never).find((section) => section.heading === 'Rod skins');
+  assert.equal(rods?.entries.length, angler.skins.length + 1);
+  assert.deepEqual(
+    rods?.entries.filter((entry) => entry.found).map((entry) => entry.name),
+    ['Plain Rod', angler.skins[2]?.name],
+  );
+  const pictures = rods?.entries.map((entry) => entry.icon(40).picture) ?? [];
+  pictures.forEach((picture, skin) => {
+    assert.equal(picture?.source && 'svg' in picture.source && picture.source.svg, rodSkinSvg(skin), `skin ${skin}`);
+    assert.match(rodSkinSvg(skin), /<rect /);
+  });
+  assert.equal(new Set(pictures.map((picture) => picture?.key)).size, pictures.length, 'each its own picture');
 });

@@ -4,6 +4,8 @@ import { MARK_FLOATS } from '../../combat/marks.ts';
 import { type LinesHeard, type SeenAngler, WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
 import type { Notice } from '../obtained.ts';
 import { fishSvg } from './fishGlyph.ts';
+import { floatCap } from './rodSkins.ts';
+import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
@@ -179,6 +181,22 @@ test("another's line into a node of water is drawn on its water, fished out for 
     [],
     'none once it has ended',
   );
+});
+
+test("a line's float wears its rod's skin on its cap, the plain rod's crimson, a skin's from the Angler's file", () => {
+  const fishing = new FootFishing(RULES);
+  const rounded = (colour: readonly number[]) => colour.map((value) => Number(value.toFixed(3)));
+  fishing.frame(DRY, null);
+  for (const skin of [0, 5]) {
+    const other = { player: 2, act: actAt(2, { 5: 6 }), from: [0, 1, 0] as const, node: null, ...PLAIN, skin };
+    fishing.heard({ anglers: [other], acknowledged: 0 }, 1, skin);
+    // The last mark drawn is the float's cap.
+    const cap = fishing.marks([0, -10, 3], 0, () => 0).slice(-4);
+    assert.deepEqual(rounded(cap), rounded(floatCap(skin)), `skin ${skin}`);
+  }
+  assert.deepEqual(rounded(floatCap(0)), [0.878, 0.341, 0.29, 1], "the plain rod's crimson, as before skins");
+  const gilded = angler.skins[4]?.float ?? '';
+  assert.deepEqual(floatCap(5), [1, 3, 5].map((from) => parseInt(gilded.slice(from, from + 2), 16) / 255).concat(1));
 });
 
 test("the player's own line cast into a node of water lands on it before the room's word, as after", () => {

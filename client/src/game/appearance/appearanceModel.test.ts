@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
 import { COSMETICS } from '../../forge/cosmetics.ts';
 import type { GearState } from '../../network/gearMessages.ts';
 import { plainDress } from '../../player/dressing.ts';
@@ -9,15 +10,28 @@ import { appearanceRows, cosmeticTiles, howHad, previewDress, previewedTile } fr
 const number = (id: string) => COSMETICS.findIndex((each) => each.id === id);
 const gear = (fields: Partial<GearState>) => fields as GearState;
 
-test('two rows under their headings: every emblem, then every dye of the catalogue', () => {
+test('three rows under their headings: every emblem, every dye of the catalogue, then every skin of the rod', () => {
   const rows = appearanceRows(gear({}));
   assert.deepEqual(
     rows.map((row) => row.heading),
-    ['Emblem', 'Dye'],
+    ['Emblem', 'Dye', 'Rod skins'],
   );
   assert.equal(rows[0]?.tiles.length, EMBLEMS.length);
-  for (const row of rows.slice(1))
-    assert.equal(row.tiles.length, COSMETICS.filter((each) => each.kind === row.kind).length, row.heading);
+  assert.equal(rows[1]?.tiles.length, COSMETICS.filter((each) => each.kind === 'dye').length);
+  assert.equal(rows[2]?.tiles.length, angler.skins.length + 1, 'the plain rod and every skin');
+});
+
+test('the plain rod is always kept, a skin once bought; the one worn is marked and a click asks to wear it', () => {
+  const [, , rods] = appearanceRows(gear({ rodSkins: [2], rodSkin: 2 })).map((row) => row.tiles);
+  assert.deepEqual(
+    rods?.filter((tile) => tile.kept).map((tile) => tile.number),
+    [0, 2],
+  );
+  assert.equal(rods?.find((tile) => tile.worn)?.id, angler.skins[1]?.id);
+  assert.deepEqual(
+    [rods?.[0]?.name, rods?.[0]?.how, rods?.[1]?.how],
+    ['Plain Rod', 'Every player casts with it.', 'Traded for fish by the Angler in Overlook.'],
+  );
 });
 
 test('kept pieces are lit and the one worn of each kind is marked; the rest are dim', () => {

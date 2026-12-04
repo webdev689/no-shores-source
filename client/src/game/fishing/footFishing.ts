@@ -21,6 +21,7 @@ import { caughtNotice } from './fishNews.ts';
 import { type Notice, OBTAINED } from '../obtained.ts';
 import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
 import { LinePrediction } from './linePrediction.ts';
+import { floatCap } from './rodSkins.ts';
 import { meterNode } from './reelMeter.ts';
 import { SKILLS } from '../skills/nodeShapes.ts';
 
@@ -48,7 +49,7 @@ export const LINE_SOUNDS: Readonly<Record<LineBeat, string | null>> = {
 
 /** Where the player stands this frame, as the page judges a cast: their feet, whether they may use E at all, ride or
  *  have a menu open, whether they stand on a sea island's ground or in a social space or a home, the room's word on
- *  their gear (the nodes they may gather, those their bag is full for), and whether E is held. */
+ *  their gear (the nodes they may gather, those their bag is full for, the rod's skin worn), and whether E is held. */
 export interface AnglerHere {
   readonly feet: Point;
   readonly able: boolean;
@@ -56,7 +57,11 @@ export interface AnglerHere {
   readonly menu: boolean;
   readonly island: boolean;
   readonly social: boolean;
-  readonly gear: { readonly nodes: readonly GearNode[]; readonly full?: readonly number[] } | null;
+  readonly gear: {
+    readonly nodes: readonly GearNode[];
+    readonly full?: readonly number[];
+    readonly rodSkin?: number;
+  } | null;
   readonly held: boolean;
 }
 
@@ -239,11 +244,13 @@ export class FootFishing implements Angling {
     const others = this.lines.anglers.filter((angler) => angler.player !== this.player);
     const own = this.lines.anglers.find((angler) => angler.player === this.player);
     const node = own ? own.node : this.castNode;
+    // Before the room's word the player's own float is drawn in the skin they wear.
     const ownLine = this.line.act && {
       act: this.line.act,
       from: own?.from ?? this.castFrom,
       node,
       player: this.player,
+      skin: own?.skin ?? this.here?.gear?.rodSkin ?? 0,
     };
     const seen = new Map<number, ActView>();
     this.sounds = [];
@@ -264,7 +271,7 @@ export class FootFishing implements Angling {
       if (!float) continue;
       const length = Math.hypot(float.at[0] - tip[0], float.at[1] - tip[1], float.at[2] - tip[2]);
       ribbon(marks, eye, lineRibbon(linePoints(tip, float.at, sagOf(view, length))));
-      for (const piece of floatRibbons(float)) ribbon(marks, eye, piece);
+      for (const piece of floatRibbons(float, floatCap(line.skin))) ribbon(marks, eye, piece);
     }
     this.views.clear();
     for (const [player, view] of seen) this.views.set(player, view);
