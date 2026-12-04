@@ -148,15 +148,14 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   or anyone; a home no one owns lets anyone in to buy it. Inside, E by the door leaves: a home back before its door in
   Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
 - **Rooms and stores.** Each home and cabin is a room of its own (`home-<house>-<id>`, its id 16 hex digits minted by
-  the page as the player goes in to buy; `cabin-<owner's account key>`): a flat
-  floor walled in above its ceiling, so no run, jump or climb leaves it, one arriving stood on its floor, its kept
-  pieces standing as blocks; the camera's boom keeps inside its walls, over its floor and under its ceiling. It is
-  open ground with no section, as the Test Ground's room is, but its host marks it a dwelling as it opens
+  the page as the player goes in to buy; `cabin-<owner's account key>`): a flat floor walled in above its ceiling and
+  lidded at it, so no run, jump or climb leaves it, a climb stopped under the lid; one arriving stood on its floor,
+  its kept pieces standing as blocks; the camera's boom keeps inside its walls, over its floor and under its ceiling.
+  It is open ground with no section, as the Test Ground's room is, but its host marks it a dwelling as it opens
   (`Room::make_dwelling`), so it keeps its players' characters as they are: it grants no gear, stands no foe a player
-  asks for, and a newcomer joins as anyone starts. Its host
-  (`server/dwellingHost.ts`) reads its pieces, who owns a home and who may come in from the accounts ([[Accounts]],
-  `homes` and `dwellings`). The page and the host speak JSON words on the room's socket, and every ask is answered,
-  one that does not read with "That could not be read."
+  asks for, and a newcomer joins as anyone starts. Its host (`server/dwellingHost.ts`) reads its pieces, who owns a
+  home and who may come in from the accounts ([[Accounts]], `homes` and `dwellings`). The page and the host speak JSON
+  words on the room's socket, and every ask is answered, one that does not read with "That could not be read."
 - **Kept as one.** An ask is settled on the asker's character in the room, then kept at the accounts in one batch with
   the character as it stands after paying: the home bought or sold, the pieces and the Aurem stand together or not at
   all, so no crash pays a take-down twice and no second tab keeps a refund whose sale did not stand. A batch refused is

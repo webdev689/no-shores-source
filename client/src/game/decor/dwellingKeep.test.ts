@@ -62,24 +62,26 @@ test('no one runs, jumps or climbs out of a home or the cabin: its walls rise in
   for (const [name, dwelling] of [['home', HOME], ['cabin', CABIN], ...VILLAS] as const) {
     rules.setCourse(wallsOf(dwelling));
     const [west, north, east, south, top] = reach(dwelling);
-    const [x, y] = dwelling.arrive;
-    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-      let body = rules.standing(x, y);
-      for (let tick = 0; tick < 240; tick++) {
-        const controls = {
-          forward: 1,
-          sideways: 0,
-          yaw,
-          run: true,
-          jump: tick % 30 === 0,
-          letGo: false,
-          mounted: false,
-        };
-        body = rules.step(body, controls);
-        const inside = body.x > west && body.x < east && body.y > north && body.y < south;
-        assert.ok(inside && body.z < top, `${name}, facing ${yaw}: still inside at tick ${tick}`);
-      }
-    }
+    const { upper } = dwelling.space;
+    // From the door, and from a corner upstairs; walked into a wall, one takes hold of it and climbs while it may.
+    const starts = [
+      rules.standing(dwelling.arrive[0], dwelling.arrive[1]),
+      ...(upper ? [{ ...rules.standing(upper.floor[2] - 0.6, upper.floor[1] + 0.6), z: upper.level }] : []),
+    ];
+    for (const [from, start] of starts.entries())
+      for (const run of [true, false])
+        for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+          let body = start;
+          for (let tick = 0; tick < 900; tick++) {
+            const jump = run && tick % 30 === 0;
+            body = rules.step(body, { forward: 1, sideways: 0, yaw, run, jump, letGo: false, mounted: false });
+            const inside = body.x > west && body.x < east && body.y > north && body.y < south;
+            assert.ok(
+              inside && body.z < top,
+              `${name} from ${from}, ${run ? 'run' : 'walked'} ${yaw}: inside at ${tick}`,
+            );
+          }
+        }
   }
 });
 
