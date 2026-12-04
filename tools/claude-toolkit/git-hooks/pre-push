@@ -4,11 +4,13 @@ of that clone shares it. It refuses a push when
 1. the push would start a publishing workflow from a branch that is not main: a workflow whose `on.push` has paths
    and no branch filter runs from any branch with the R2 keys. ALLOW_PUBLISH=1 git push ... lets it through.
 2. one of the quick checks fails on the worktree being pushed: `cargo xtask repo` always; `npm run -s schema` when
-   generated/messages is older than the schema; `npm run -s types` (every tsconfig) and eslint on the changed files
-   when TypeScript or JavaScript changed; `cargo check --workspace --all-targets` when Rust changed.
-   These are what CI's full check most often fails on after a merge git took cleanly; the tests stay CI's.
+   generated/messages is older than any .fbs; `npm run -s types` (every tsconfig) and eslint on the changed files
+   when TypeScript or JavaScript changed; `cargo fmt --all -- --check` and CI's clippy (`-D warnings`) when Rust
+   changed; the four deploy-path tests when TypeScript under client/src or server, or a workflow, changed;
+   `cargo xtask shaders` when a .ts holding WGSL changed; room-wasm's agreement tests when crates/room or
+   crates/dungeon changed. These are what CI's full check most often fails on; the other tests stay CI's.
 The orphan data branch toolkit-data (toolkit-data.sh) and branch deletes are not checked."""
-import os, re, subprocess, sys
+import glob, os, re, subprocess, sys
 
 ZERO = '0' * 40
 DATA = 'refs/heads/toolkit-data'
@@ -87,27 +89,50 @@ def publishing(local, files):
     return found
 
 
+DEPLOY_TESTS = ('server/roomsDeploy.test.ts', 'server/accounts/accountsDeploy.test.ts', 'server/keepingDeploys.test.ts',
+                'server/bot/botDeploy.test.ts')
+WGSL = re.compile(r'@(vertex|fragment|compute)\b|@group\(\d|\bvar<(uniform|storage|private|workgroup)')
+# The room-wasm tests that hold the room to the browser's bytes (the pins in content/fingerprints.txt).
+AGREEMENT = ['cargo', 'test', '-q', '--locked', '-p', 'room-wasm', '--lib', '--', 'fingerprint', 'the_agreed_dungeons',
+             'the_page_pins']
+
+
 def gate(files):
-    """The quick checks, cheapest first; the first that fails refuses the push."""
+    """The quick checks, cheapest first; the first that fails refuses the push, naming the command that fixes it."""
     code = lambda *ext: [f for f in files if f.endswith(ext) and os.path.isfile(f)]
     js = code('.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.cjs')
     rust = [f for f in files if f.endswith(('.rs', 'Cargo.toml', 'Cargo.lock', '.fbs'))]
-    steps = [['cargo', 'xtask', 'repo']]
-    schema = [f for f in ('crates/protocol/messages.fbs', 'server/protocolVersion.ts') if os.path.exists(f)]
+    rerun = 'Fix it, rerun that command, then push again.'
+    steps = [(['cargo', 'xtask', 'repo'],
+              'A line past the width: `cargo xtask repo | python3 -I tools/rewrap/rewrap.py`. ' + rerun)]
+    schema = glob.glob('crates/protocol/*.fbs') + [f for f in ['server/protocolVersion.ts'] if os.path.exists(f)]
     out = 'generated/messages/ts/version.ts'
     if schema and (not os.path.exists(out) or max(os.path.getmtime(f) for f in schema) > os.path.getmtime(out)):
-        steps.append(['npm', 'run', '-s', 'schema'])
-    if js or any(f.endswith(('tsconfig.json', 'package.json', '.fbs')) for f in files):
-        steps.append(['npm', 'run', '-s', 'types'])
-    if js:
-        steps.append(['npx', '--no-install', 'eslint', '--', *js])
+        steps.append((['npm', 'run', '-s', 'schema'], rerun))
     if rust:
-        steps.append(['cargo', 'check', '-q', '--workspace', '--all-targets'])
-    for s in steps:
+        steps.append((['cargo', 'fmt', '--all', '--', '--check'], 'Run `cargo fmt --all`, commit, then push again.'))
+    if js or any(f.endswith(('tsconfig.json', 'package.json', '.fbs')) for f in files):
+        steps.append((['npm', 'run', '-s', 'types'], rerun))
+    if js:
+        steps.append((['npx', '--no-install', 'eslint', '--', *js], rerun))
+    if rust:     # what CI's lint step runs; it builds what `cargo check` did, so it takes check's place
+        steps.append((['cargo', 'clippy', '-q', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings'],
+                      'Fix each warning above, rerun that command, then push again.'))
+    if any(re.match(r'(client/src|server)/.*\.ts$', f) or f.startswith('.github/workflows/') for f in files):
+        deploy = [f for f in DEPLOY_TESTS if os.path.isfile(f)]
+        if deploy:
+            steps.append((['node', '--test', *deploy], 'A deploy path misses a file the code now reads. ' + rerun))
+    if any(f.endswith('.ts') and not f.endswith('.test.ts') and WGSL.search(open(f, errors='replace').read())
+           for f in code('.ts')):
+        steps.append((['cargo', 'xtask', 'shaders'], rerun))
+    if any(f.startswith(('crates/room/', 'crates/dungeon/')) for f in files):
+        steps.append((AGREEMENT, 'A pin moved: find the change that moves it (Testing.md), then update content/'
+                      'fingerprints.txt and say why in the commit. ' + rerun))
+    for s, fix in steps:
         print('pre-push: ' + ' '.join(s[:6]) + (' ...' if len(s) > 6 else ''), file=sys.stderr, flush=True)
         r = subprocess.run(s, stdout=sys.stderr)
         if r.returncode:
-            return f'`{" ".join(s)}` failed (exit {r.returncode}). Fix it, rerun that command, then push again.'
+            return f'`{" ".join(s)}` failed (exit {r.returncode}). {fix}'
     return None
 
 
