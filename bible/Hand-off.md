@@ -26,8 +26,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #369 Underbough and Explore's forest: the first explore hub with its houses and the Breach's gate, life skills,
   fishing and blocks without end
 - #373 Hand-off: #370 merged and deployed
-- Draft #380 Life skills' sounds: heavy at the tree, crisp at the rock, soft in the plants, quiet at the water (on
-  #369's branch)
 
 ## Built
 
@@ -73,11 +71,15 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
-- **The life skills' sounds (#380)**: tested offline only; no pick yet heard in play, their levels against the
-  fight's and the ambience's, the reel's three seconds over a short haul, nor another player's work heard in a room.
+- **The vast dungeons (#368)**: tested offline and pictured headless only (about 170 pictures of seven dungeons' great
+  spaces, chambers, collapses, rubble, murals, relics and seal arenas). Unplayed: the leaps, climbs and moving slab by
+  hand, a Crossing opened by a company in a live room, a collapse's crush and sound, a waterfall heard, and the CC0
+  pack's look on a real GPU.
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
   loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
+- **The life skills' sounds (#380, in #369)**: tested offline only; no pick yet heard in play, their levels against the
+  fight's and the ambience's, the reel's three seconds over a short haul, nor another player's work heard in a room.
 - **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
   first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
   and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
@@ -238,29 +240,39 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   to the merge. Four audits are done; the pull request lists each finding, its test and what it leaves, and when to
   merge (no one in a home or buying one, no company in a Breach run). It carries #372's houses' quests, merged in at the
   owner's word, and all of it merges with #369, the one pull request the owner wants, whose description carries the
-  steps before merging. Five questions on Underbough wait in [[Open Questions]] under Explore, one on the homes and two
-  on the houses' quests. Two things in it need the owner's named yes, as deploys and publishing do: the rooms deploy
-  even when the accounts' deploy fails after their migration (`rooms.yml`), and the Sunken Gate's sound still says "on
-  the Downs" (`content/audio/freesound.json`, which starts the publishing workflow).
+  steps before merging. Four questions on Underbough wait in [[Open Questions]] under Explore, and two on the houses'
+  quests. Two things in it need the owner's named yes, as deploys and publishing do: the rooms deploy even when the
+  accounts' deploy fails after their migration (`rooms.yml`); and the Sunken Gate's sound, which the owner said to
+  fix ("Fix the sound file"), still listed as on the Downs in `content/audio/freesound.json`, since a push of that
+  file from a branch starts its publishing workflow there and the push guard's bypass was refused.
 - **Life skills and Explore's forest (#369)**: try the four skills and the forest on the Test Ground (its course's
   tree, rock, patch and pond; its panel's levels and its Explore button); read Claude's calls
   ([[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]]); say whether a clean act should
   be judged blow by blow in the room, which today takes the page's word for it (the pull request says what that would
   take); then say yes or no to the merge. It holds all of #365 and merges into main.
-- **The life skills' sounds (#380)**: every moment of the four skills plays the owner's Freesound pick
-  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); hear
-  them on the Test Ground's course, then say yes or no to the merge. It is based on #369's branch and merges after it.
-  Other players' work is heard, distance based: a blow at a time as their figure swings, and their tree's creak and
-  fall and rock breaking as the room tells them (a new ask and two event kinds: the room and the page deploy
-  together).
-  It also carries the review's five kit fixes (the rewrap command named, `CLAUDE.local.md` ignored, the music measure
-  formatted, the patch notes' title line, the observer hook naming an unfinished review), put in #369 as the owner
-  asked.
+- **The vast dungeons (#368)**: the merge waits on the owner's yes. Asked with it: a standing colossus worn as the CC0
+  giant, which needs wider parts in the rules; brighter chambers and arenas; and a push to a branch running the
+  publishing workflows with the bucket's token (a rule for keys and deploys). Not yet asked: the CC0 authors in the
+  credits.
+- **The vast dungeons' audit** (branch `ccr-c395a90a-rpg9tc`, #368's head and the audit's commits: its fixes, the
+  notes made exact, a flood's shaft of light and waterfall ending on its water), merged into #369 at the owner's word,
+  so #369 carries #368. Its questions for the owner: the toppled CC0 giant reads as banded stone barrels,
+  squeezed narrow into the stone it lies as; 18 of the 47 model picks and the 3 textures are worn nowhere; a story
+  mission's way down and the passages under the ground get no great space; the mirror publishes before the build is
+  checked.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
+- **The life skills' sounds (#380, merged into #369's branch at the owner's word, "Put this in #369")**: every moment
+  of the four skills plays the owner's Freesound pick
+  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); hear
+  them on the Test Ground's course. Other players' work is heard, distance based: a blow at a time as their figure
+  swings, and their tree's creak and fall and rock breaking as the room tells them (a new ask and two event kinds:
+  the room and the page deploy together). It also carries the review's five kit fixes (the rewrap command named,
+  `CLAUDE.local.md` ignored, the music measure formatted, the patch notes' title line, the observer hook naming an
+  unfinished review).
 - **The houses' quests (#372, merged into #369's branch and into #365's)**: read the Claude's calls
   ([[The Houses' Quests as Claude Shapes Them]]: the ten steps, the three stories retold, the nine missions' bosses,
   Elite Dungeons' wardens whose titles fit, the faction leader read as the keeper, the things found on the dead in a
@@ -382,8 +394,11 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk, as on the islands.
   The tools' moves (felling, quarrying, reaping, angling) are drawn and published for both bodies and every layer, and
   named in `content/forge/renders.json`. A figures runner can draw a strip solid black and the workflow publishes it
-  (observation 0498 proposes a check, which needs the owner's agreement). #368 also edits `Own Work`'s exceptions, so
-  whichever merges second meets a conflict there.
+  (observation 0498 proposes a check, which needs the owner's agreement).
+- **Left by the vast dungeons' audit (#368)**, found and not fixed, each in the pull request's "Left open": the
+  levers and wheel not solid, a still foe holding a collapse, the page's aim passing what the room's shots meet, the
+  pit as a tall guard, Zelda's moved blocks and lowered water, and weak collapse tests. The reach door's `setSection`
+  (a section's ring, spawns and fall zones) has no caller on the page.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
