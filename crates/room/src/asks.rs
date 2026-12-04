@@ -63,6 +63,8 @@ pub enum Asked {
         clean: bool,
     },
     StopGather,
+    /// Says the act under way half done, the tree creaking, heard at once and answered with no word (`gather/`).
+    Creak,
     /// Whistles for one's horse, heard at once and answered with no word (`horses.rs`).
     Whistle,
     /// Scavenges a sea island's wreck by its place in the island's list.
@@ -397,6 +399,10 @@ impl Room {
             self.whistle(player);
             return;
         }
+        if asked == Asked::Creak {
+            self.creak(player);
+            return;
+        }
         if found.asks.len() < ASKS_HELD {
             found.asks.push_back(asked);
         }
@@ -441,7 +447,7 @@ impl Room {
             Asked::Gather { node } => self.gather(player, node),
             Asked::GatherDone { node, clean } => self.gather_done(player, node, clean),
             // Heard at once as it comes (`take_ask`), never held to be answered.
-            Asked::Whistle => 0,
+            Asked::Whistle | Asked::Creak => 0,
             Asked::StopGather => {
                 self.stop_gather(player);
                 self.finds.opening.entry(player).and_modify(|opening| opening.let_go = true);

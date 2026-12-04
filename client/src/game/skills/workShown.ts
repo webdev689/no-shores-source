@@ -145,8 +145,10 @@ export class WorkScene {
   /** A frame's blow: its beats heard where it landed (the work's middle for a swing at the air), its chips thrown. */
   private blow(act: SkillAct, look: NodeLook, step: ActStep, frame: WorkFrame, drawn: WorkDrawn): void {
     const where = step.struck?.at ?? act.middle;
+    const sounds = ACT_SOUNDS[act.skill];
+    const clean = step.beats.includes('clean') && sounds.clean !== null;
     for (const beat of step.beats) {
-      const cue = ACT_SOUNDS[act.skill][beat];
+      const cue = beat === 'land' && clean ? null : sounds[beat];
       if (cue) drawn.heard.push({ cue, at: where });
     }
     const struck = step.struck;

@@ -34,7 +34,17 @@ else:
            '/scripts/new-observation.sh <slug> ' + WS + ' . Workers you start do not log; you log what their '
            'OBSERVATIONS: lines report. ' + str(n_open) + ' open observations; last review: ' + last + '.')
     cutoff = (datetime.date.today() - datetime.timedelta(days=7)).isoformat()
-    if n_open and (last == 'never' or last <= cutoff):
+    try:
+        started = open(os.path.join(WS, 'skill-observations', 'review-started.txt')).read().split()
+    except OSError:
+        started = []
+    # A review that read the log and got the owner's answers can outlive its session; say so, or it is run again.
+    if started[:1] == ['started'] and len(started) > 1:
+        record = os.path.join(WS, 'skill-observations', 'reviews', started[1], 'REVIEW.md')
+        msg += (' The review started ' + started[1] + ' has not finished (review-started.txt); its decisions and the '
+                'owner\'s answers are in ' + record + ' if it exists. Resume its apply phase from there and finish it '
+                '(last-review-date.txt) rather than reading the log again.')
+    elif n_open and (last == 'never' or last <= cutoff):
         msg += ' A review is due: offer it to the owner in the end-of-patch report. Kit and worker-rule fixes go in under the owner\'s standing order; keys, security and deploys still need the owner\'s named approval.'
     if not os.path.isdir(SKILL):
         msg = 'task-observer: skill not installed in this container; run bash $KIT_DIR/task-observer/install.sh'

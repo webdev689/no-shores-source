@@ -47,6 +47,9 @@ export const ASKS = {
   gather: 20,
   /** A node's act said done (`node`), clean in `slot` 1, rough in 0: at its least time or after. */
   gatherDone: 110,
+  /** The act under way half done, the tree creaking: the room hears it at once, answers no word and tells every
+   *  player. */
+  creak: 112,
   /** One's chest from a public event opened, by its number among one's drops in `item`. */
   openChest: 21,
   /** A node's act let go of before it is done: E released, and nothing gathered. */

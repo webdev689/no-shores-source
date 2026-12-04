@@ -476,7 +476,7 @@ export class Foot {
       ground: { blocks: this.boxes, groundAt, sea },
       landed: dropped.landed,
       boxesTaken: gearHeard?.boxesTaken ?? null,
-      heard: [...shownPublic.sounds, ...found.sounds, ...hurt, ...this.skills.act.drawn.heard],
+      heard: [...shownPublic.sounds, ...found.sounds, ...hurt, ...this.skills.heard(this.otherPlayers, fight, events)],
       riders,
       laid: laidOf(this.context.laidIn?.() ?? null),
     });

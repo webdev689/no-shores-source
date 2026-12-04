@@ -203,3 +203,16 @@ test('an ask or a word of done the room never answers is let go a while after, a
   told.flow.step(frame(done + UNHEARD_S + FRAME, told.room.gear));
   assert.deepEqual([told.flow.node, told.flow.act], [null, null], 'the word of done unanswered: let go');
 });
+
+test('a felling tells the room once, as its tree creaks, so every other player hears it', () => {
+  const { room, flow } = fakeRoom();
+  const shape = { kind: 'tree', foot: [0, -3, 0], radius: 0.3, height: 8 } as const;
+  flow.begin({ ...ROCK, skill: 'forestry', shape }, 10, room.gear);
+  room.answer(0);
+  flow.step(frame(FRAME, room.gear));
+  const creaked = strikeOut(flow, room, FRAME);
+  assert.deepEqual(room.asked.at(-1), { kind: ASKS.creak }, 'told as it creaks');
+  strikeOut(flow, room, creaked);
+  assert.equal(room.asked.at(-1)?.kind, ASKS.gatherDone, 'then told done');
+  assert.equal(room.asked.filter((ask) => ask.kind === ASKS.creak).length, 1, 'the creak told once');
+});

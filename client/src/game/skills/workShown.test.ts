@@ -181,7 +181,13 @@ test("a blow's beats are heard where it landed and throw its chips; a crack and 
   const step = { beats: ['land', 'clean'], struck } as unknown as ActStep;
   const crack: WorkShown = { kind: 'rock', crack: 0.5, seed: 0.25, broken: false, face: null };
   const drawn = scene.frame(frame({ now: 1, act: actOf(ROCK, crack), look: ROCK, step }));
-  assert.deepEqual(drawn.heard, [{ cue: ACT_SOUNDS.quarrying.land, at: struck.at }], 'a cue picked is heard');
+  assert.deepEqual(drawn.heard, [{ cue: ACT_SOUNDS.quarrying.clean, at: struck.at }], 'a blow in the crack, alone');
+  const plain = { beats: ['land'], struck: { ...struck, clean: false } } as unknown as ActStep;
+  assert.deepEqual(
+    new WorkScene().frame(frame({ now: 1, act: actOf(ROCK, crack), look: ROCK, step: plain })).heard,
+    [{ cue: ACT_SOUNDS.quarrying.land, at: struck.at }],
+    'a plain blow its own',
+  );
   assert.ok(drawn.marks.length >= 5 * MARK_FLOATS, 'five chips');
   assert.deepEqual(drawn.cracked, [{ middle: [0, 10, 1], radius: 1, face: [0, -1, 0], share: 0.5, seed: 0.25 }]);
   const broken: WorkShown = { kind: 'rock', crack: 1, seed: 0.25, broken: true, face: [1, 0, 0] };

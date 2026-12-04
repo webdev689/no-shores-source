@@ -6,6 +6,7 @@ Each refused line is split at 120, and what it pushes on flows into the lines af
 or comment block, until a line has room for it; the lines before it, and those after the push stops, stay as they
 are. A code span or wiki link never breaks, nor a number from what follows it, and no new line starts with a mark
 that Markdown would read as a list, heading or quote. It prints what it changed and any line it left for a hand.
+Given file names, or nothing piped in, it prints how to run it and stops, rather than waiting on the keyboard.
 """
 import re
 import sys
@@ -145,7 +146,12 @@ def comparable_words(text, note):
     return [word for line in text.split('\n') for word in line[len(CODE_LEAD.match(line).group(0)) :].split()]
 
 
+USAGE = 'usage: cargo xtask repo | python3 -I tools/rewrap/rewrap.py  (it reads the lines the check refuses)'
+
+
 def main():
+    if sys.argv[1:] or sys.stdin.isatty():
+        sys.exit(USAGE)
     refused = {}
     for line in sys.stdin:
         match = REFUSED.match(line)

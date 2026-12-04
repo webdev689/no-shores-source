@@ -106,6 +106,8 @@ export class GatherFlow {
       const full = gear?.full?.includes(look.index) ?? false;
       const standing = gear === null || (gear.nodes.some((node) => node.index === look.index) && !full);
       const step = this.act?.step({ ...frame, cancel: frame.cancel || !standing }) ?? null;
+      // Told the room, so every other player hears the tree creak.
+      if (step?.beats.includes('creak')) this.ask({ kind: ASKS.creak });
       if (step?.ended === 'done') {
         [this.clean, this.resent] = [step.clean, false];
         this.tell();

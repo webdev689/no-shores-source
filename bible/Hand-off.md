@@ -78,6 +78,8 @@ yet played by hand or with other players in a deployed room.
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
   loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
+- **The life skills' sounds (#380, in #369)**: tested offline only; no pick yet heard in play, their levels against the
+  fight's and the ambience's, the reel's three seconds over a short haul, nor another player's work heard in a room.
 - **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
   first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
   and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
@@ -263,6 +265,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
   needs a paid plan once private. Before flipping it: a budget for Actions, or the heavy workflows moved to public
   mirrors as the forge's renders are, and the Pages copy moved or dropped.
+- **The life skills' sounds (#380, merged into #369's branch at the owner's word, "Put this in #369")**: every moment
+  of the four skills plays the owner's Freesound pick
+  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); hear
+  them on the Test Ground's course. Other players' work is heard, distance based: a blow at a time as their figure
+  swings, and their tree's creak and fall and rock breaking as the room tells them (a new ask and two event kinds:
+  the room and the page deploy together). It also carries the review's five kit fixes (the rewrap command named,
+  `CLAUDE.local.md` ignored, the music measure formatted, the patch notes' title line, the observer hook naming an
+  unfinished review).
 - **The houses' quests (#372, merged into #369's branch and into #365's)**: read the Claude's calls
   ([[The Houses' Quests as Claude Shapes Them]]: the ten steps, the three stories retold, the nine missions' bosses,
   Elite Dungeons' wardens whose titles fit, the faction leader read as the keeper, the things found on the dead in a

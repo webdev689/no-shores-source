@@ -47,6 +47,10 @@ export const EVENT = {
   fellBack: 37,
   /** A player's hit broke something (crates/room/src/breakables.rs), the amount its number among the room's. */
   broke: 70,
+  /** A player's act at a node half done, the tree creaking, and an act done and paid, the amount the act's skill's
+   *  number (crates/room/src/gather/mod.rs). */
+  creaked: 71,
+  worked: 72,
 } as const;
 export const HOW = {
   swing: 1,

@@ -126,6 +126,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
     });
     // Set apart, the one macro being at its depth.
     (written["forest"], written["fishing"]) = (forest, rod);
+    written["acts"] = serde_json::json!({ "creaked": EventKind::Creaked as u8, "worked": EventKind::Worked as u8 });
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/room-numbers.json"), written.to_string()).expect("written");

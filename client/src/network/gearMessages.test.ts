@@ -371,6 +371,7 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
       ASKS.scavenge,
       ASKS.stopGather,
       ASKS.gatherDone,
+      ASKS.creak,
       ASKS.finishPrologue,
       ASKS.takeBounty,
       ASKS.turnInBounty,
@@ -381,7 +382,7 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
     ],
     [
       ...['INFUSE', 'RECRUIT', 'STATION', 'DISMISS', 'TRAIN', 'CHOOSE_OFFICER', 'GRANT_OFFICERS', 'SCAVENGE'],
-      ...['STOP_GATHER', 'GATHER_DONE', 'FINISH_PROLOGUE', 'TAKE_BOUNTY', 'TURN_IN_BOUNTY', 'TAKE_LETTER'],
+      ...['STOP_GATHER', 'GATHER_DONE', 'CREAK', 'FINISH_PROLOGUE', 'TAKE_BOUNTY', 'TURN_IN_BOUNTY', 'TAKE_LETTER'],
       'TAKE_ALL_LETTERS',
       'FIND_LORE',
       'OPEN_FIND',

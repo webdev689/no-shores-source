@@ -5,10 +5,10 @@
 // shown: the figure stands as it is, as the whistle does.
 
 import { REAP } from './skills/reapAct.ts';
-import { SWING_S } from './skills/swing.ts';
+import { LANDS_S, SWING_S } from './skills/swing.ts';
 
 export type LifeSkill = 'forestry' | 'quarrying' | 'gathering' | 'fishing';
-type SwungSkill = Exclude<LifeSkill, 'fishing'>;
+export type SwungSkill = Exclude<LifeSkill, 'fishing'>;
 /** The line's states, in the order the forge draws a frame for each (angling.py `KEYS`). */
 export const ROD_PHASES = ['idle', 'wind', 'fly', 'wait', 'tug', 'haul'] as const;
 export type RodPhase = (typeof ROD_PHASES)[number];
@@ -28,6 +28,9 @@ export const SKILL_MOVES: Readonly<Record<LifeSkill, { readonly move: string; re
 export const SWING_SECONDS: Readonly<Record<SwungSkill, number>> = { forestry: 1.2, quarrying: 1.2, gathering: 1 };
 /** The seconds a swing's move plays through, as long as the player's own swing (`swing.ts`, `reapAct.ts`). */
 const SWUNG_S: Readonly<Record<SwungSkill, number>> = { forestry: SWING_S, quarrying: SWING_S, gathering: REAP.swingS };
+/** When a blow lands, seconds into its swing: the axe's and the pick's on the hit frame, the sickle's as it is swung,
+ *  as the player's own (`swing.ts`, `reapAct.ts`). */
+const LANDS_AT: Readonly<Record<SwungSkill, number>> = { forestry: LANDS_S, quarrying: LANDS_S, gathering: 0 };
 
 /** The work going on: a swung tool by the seconds it has been worked, the rod by the line's state. */
 export type Working =
@@ -57,4 +60,14 @@ export function skillMove(working: Working, forge: ForgeMoves): SkillShown | nul
   const into = working.seconds % SWING_SECONDS[working.skill];
   const swing = into < SWUNG_S[working.skill] ? into / SWUNG_S[working.skill] : 0;
   return { move, frame: Math.min(frames - 1, Math.floor(swing * frames)), prop };
+}
+
+/** What another's figure working `skill` sounds as its work goes from `before` to `now` seconds: each swing as it
+ *  begins and each blow as it lands. A figure first heard (`before` null) sounds the swing it is seen in only while
+ *  that is its first. */
+export function workBeats(skill: SwungSkill, before: number | null, now: number): ('swing' | 'land')[] {
+  const from = before ?? (now < SWUNG_S[skill] ? -Number.EPSILON : now);
+  const every = SWING_SECONDS[skill];
+  const passed = (moment: number) => Math.floor((now - moment) / every) > Math.floor((from - moment) / every);
+  return (['swing', 'land'] as const).filter((beat) => passed(beat === 'swing' ? 0 : LANDS_AT[skill]));
 }
