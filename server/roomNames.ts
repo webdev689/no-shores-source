@@ -313,9 +313,11 @@ export function passageAsk(name: string, minute: number): { readonly ask: string
 const FOREST =
   /^forest-([a-z][a-z0-9]{0,23})-w([1-9][0-9]{0,5})-d([1-9][0-9]{0,5})(?:--([2-9])|(--dungeon)?--run-([a-z0-9]{8}))?$/;
 
-/** The most public copies of a block's room, and the most players a public one holds, as a passage zone's. */
-export const FOREST_COPIES = PASSAGE_COPIES;
-export const FOREST_MOST = PASSAGE_MOST;
+/** The most public copies of a block's room, the first among them: the page tries each in turn, and no other copy
+ *  opens. The name's pattern spells one digit, so it holds to 9. */
+export const FOREST_COPIES = 9;
+/** The most players a public block's room holds; the next joins the next copy (`--2`, `--3`). */
+export const FOREST_MOST = 8;
 
 /** A block of a hub town's forest's room by its whole name (`forest-...`): its hub town, week and depth, its copy (1
  *  for the first public room), its company's instance (null for a public room) and whether it is the run of the
@@ -431,7 +433,8 @@ export function runMost(room: string): number {
  *  and a socket that never signs in is kept up to five seconds (`TOKEN_WAIT_MS`). */
 export function socketsMost(room: string): number {
   if (privateRun(room)) return runMost(room) * 2;
-  return passageRoom(room) || forestRoom(room) ? PASSAGE_MOST * 2 : 64;
+  if (forestRoom(room)) return FOREST_MOST * 2;
+  return passageRoom(room) ? PASSAGE_MOST * 2 : 64;
 }
 
 /** Why a run sends away a player whose account would make it more than its most accounts (`runMost`), counting
