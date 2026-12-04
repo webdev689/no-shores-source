@@ -10,6 +10,7 @@ Every object is named by the SHA-256 of its bytes, so a published object never c
 upload goes through tools/r2.py.
 """
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -129,30 +130,34 @@ def beside(index, new):
         index['pictures'][path] = [place[pack], *rest]
 
 
-# Beside the tables: the index key of the manifest they were pulled from, or last published with.
+# Beside the tables: the hash of the manifest they were pulled from, or last published with.
 PULLED = 'pulled.json'
+
+
+def fingerprint(manifest):
+    return hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest()
 
 
 def record(manifest):
     with open(os.path.join(TABLES_DIR, PULLED), 'w') as file:
-        json.dump({'index': manifest['index']}, file)
+        json.dump({'manifest': fingerprint(manifest)}, file)
 
 
 def unpinned(manifest):
-    """Why `add` may not publish over `manifest` (the checkout's), or None. The tables must be the ones pulled from it,
-    and it must hold what `main` has published: be main's, or main's must not have changed since the checkout last
-    met main (a branch's own manifest, committed by an earlier run of its chain, is built on main's). A shallow
-    checkout is deepened to find that meeting. A workflow that cannot reach main lays its tables from the manifest its
-    own commit names."""
+    """Why `add` may not publish over `manifest` (the checkout's), or None. The tables must be the ones pulled from it
+    (the whole manifest: a publish of tables alone keeps its index), and it must hold what `main` has published: be
+    main's, or hold every picture main's index does and be built on it, main's manifest unchanged since the checkout
+    last met main (a branch's own manifest, committed by an earlier run of its chain, is). Only then is a shallow
+    checkout deepened to find that meeting. A workflow that cannot reach main lays from its own commit's manifest."""
     rel = os.path.relpath(MANIFEST, REPO).replace(os.sep, '/')
     try:
         with open(os.path.join(TABLES_DIR, PULLED)) as file:
-            pulled = json.load(file)['index']
+            pulled = json.load(file)['manifest']
     except (OSError, ValueError, KeyError):
         return 'no pull is recorded beside the tables: run `python3 -I tools/forge_publish.py pull` first'
-    if pulled != manifest['index']:
-        return (f'the tables were pulled from another manifest (index {pulled}) than {rel} names now '
-                f'({manifest["index"]}): run `python3 -I tools/forge_publish.py pull` on this checkout first')
+    if pulled != fingerprint(manifest):
+        return (f'the tables were pulled from another manifest than {rel} is now: run `python3 -I '
+                'tools/forge_publish.py pull` on this checkout first')
 
     def git(*words):
         return subprocess.run(['git', *words], cwd=REPO, capture_output=True, text=True,
@@ -160,26 +165,33 @@ def unpinned(manifest):
 
     # main as it stands now, where the network reaches it, kept as origin/main even in a one-branch checkout
     git('fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main')
-    if git('rev-parse', '--is-shallow-repository').stdout.strip() == 'true':
-        git('fetch', '-q', '--unshallow', 'origin')   # a workflow's checkout: the branch's meeting with main
     main = git('rev-parse', '--verify', '-q', 'origin/main^{commit}').stdout.strip()
+    workflow = os.environ.get('GITHUB_ACTIONS') == 'true'
     if not main:
-        if os.environ.get('GITHUB_ACTIONS') == 'true':
-            return None
-        return 'no origin/main to hold the manifest to: run `git fetch origin main`, then add again'
+        return None if workflow else 'no origin/main to hold the manifest to: run `git fetch origin main`, then add again'
 
     def at(commit):
         shown = git('show', f'{commit}:{rel}')
         return json.loads(shown.stdout) if shown.returncode == 0 else None
 
+    fix = (f'run the workflow again from main once main\'s manifest commit ({main[:9]}) has landed' if workflow else
+           f'run `git merge origin/main`, then pull and add again on {main[:9]}')
     mains = at(main)
     if mains == manifest:
         return None
+    if mains:
+        lacks = sorted(set(json.loads(published(mains, mains['index']))['pictures'])
+                       - set(json.loads(published(manifest, manifest['index']))['pictures']))
+        if lacks:
+            return (f'{rel} lacks {len(lacks)} pictures origin/main ({main[:9]}) publishes '
+                    f'({", ".join(lacks[:5])}{" ..." if len(lacks) > 5 else ""}): {fix}')
+    if git('rev-parse', '--is-shallow-repository').stdout.strip() == 'true':
+        git('fetch', '-q', '--unshallow', 'origin')   # a workflow's checkout: the branch's meeting with main
     base = git('merge-base', 'HEAD', main).stdout.strip()
     if base and at(base) == mains:
         return None
     return (f'origin/main ({main[:9]}) names a manifest this checkout\'s was not built on, so the upload would drop '
-            f'what main published since: run `git merge origin/main`, then pull and add again on {main[:9]}')
+            f'what main published since: {fix}')
 
 
 def write_manifest(index):

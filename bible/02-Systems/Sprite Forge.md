@@ -240,29 +240,30 @@ Where the change draws nothing new, run `python3 -I tools/sprite-forge/rendercac
 A layer takes its set's or metal's own grades by its name (`layers.set_of`), a pair's left twin (`_l`) and a short
 sword (`_short`) their metal's as the right hand's. A strip whose inputs did not change is kept; `fanout.py` splits a
 large render into shards. Then `python3 -I tools/forge_publish.py publish` uploads what changed and rewrites the
-manifest for a pull request. `pull` notes beside the tables the index of the manifest it read, and `add` publishes
-only over that manifest, and only where it holds what `main` has published: the checkout's is `main`'s, or `main`'s
-has not changed since the checkout last met `main`. Otherwise it refuses, naming `main`'s commit to merge and pull on,
-so tables pulled on one branch are never staged over another's, nor a branch's older manifest over `main`'s newer
-art. A workflow's shallow checkout is deepened to find where its branch met `main`; one that cannot reach `main` lays
-from the manifest its own commit names. The `forge` workflow renders the Arts' birds, the weapons and the armour, cloaks
-and clothes drawn large, the material nodes and the first person's flask, and adds them to what is published whenever
-any of the forge's modules (`*.py`: `artbirds.py`, `weaponart.py`, `armourart.py`, `itempics.py` and `fpflask.py`, and
-what they import, which for the weapons is most of the forge), the armour's spec, the item forge's models (`items/`,
-which the nodes are laid from), the nodes' rows, the flask's specs or their pinned packages change on main, or when a
-run is asked for on a branch. The armour, cloaks and clothes, its longest step (19 minutes on the owner's PC), are drawn
-only when `armourart.py` or its spec is among what was pushed, or a run asks for them (`armour`); what was drawn before
-stays published. The job that renders holds no secret and stages them, and its log ends with the manifest; a second job
-uploads them with the repository's `CLOUDFLARE_TOKEN` ([[Toolchain]]), and a commit then takes the manifest into
-`content/forge/renders.json`. A run asked for may also draw the first person's dagger and sword blade layers
-(`firstperson`: runs split by `;`, each `weapon|metals`, the weapon `dagger` or `sword`, the metals empty for every
-make), for the right hand and the left's twin, into the studio's `forge/WEAPON02/layers` or `forge/WEAPON04/layers`,
-with a limit of 90 minutes (every make of both weapons is reckoned at about 40 on four cores, from one record's time);
-the hands are not drawn again, and the wear maps are not, as the game reads none. A run `pistolet|<layers>` draws
-instead those finishes of the first person's pistolet alone (`fpheldforge.py` with `specs/PISTOLET.json`, `GunErrata`
-Errata's) into `forge/held`. `fplayers.py --check` checks, without rendering, that every record is cut from the canvas
-it was rendered on. The weapons take under a minute on four cores; `weaponart.py --check` checks their layout without
-rendering.
+manifest for a pull request. `pull` notes beside the tables the hash of the manifest it read, and `add` publishes
+only over that manifest, and only where it holds what `main` has published: the checkout's is `main`'s, or it holds
+every picture `main`'s index does and `main`'s has not changed since the checkout last met `main`. Otherwise it
+refuses, naming the pictures it lacks and `main`'s commit to merge and pull on (in a workflow: to run it again from
+`main` once that commit has landed), so tables pulled on one branch are never staged over another's, nor a branch's
+older manifest over `main`'s newer art. Only then is a workflow's shallow checkout deepened to find where its branch
+met `main`; one that cannot reach `main` lays from the manifest its own commit names. The `forge` workflow renders the
+Arts' birds, the weapons and the armour, cloaks and clothes drawn large, the material nodes and the first person's
+flask, and adds them to what is published whenever any of the forge's modules (`*.py`: `artbirds.py`, `weaponart.py`,
+`armourart.py`, `itempics.py` and `fpflask.py`, and what they import, which for the weapons is most of the forge), the
+armour's spec, the item forge's models (`items/`, which the nodes are laid from), the nodes' rows, the flask's specs or
+their pinned packages change on main, or when a run is asked for on a branch. The armour, cloaks and clothes, its
+longest step (19 minutes on the owner's PC), are drawn only when `armourart.py` or its spec is among what was pushed, or
+a run asks for them (`armour`); what was drawn before stays published. The job that renders holds no secret and stages
+them, and its log ends with the manifest; a second job uploads them with the repository's `CLOUDFLARE_TOKEN`
+([[Toolchain]]), and a commit then takes the manifest into `content/forge/renders.json`. A run asked for may also draw
+the first person's dagger and sword blade layers (`firstperson`: runs split by `;`, each `weapon|metals`, the weapon
+`dagger` or `sword`, the metals empty for every make), for the right hand and the left's twin, into the studio's
+`forge/WEAPON02/layers` or `forge/WEAPON04/layers`, with a limit of 90 minutes (every make of both weapons is reckoned
+at about 40 on four cores, from one record's time); the hands are not drawn again, and the wear maps are not, as the
+game reads none. A run `pistolet|<layers>` draws instead those finishes of the first person's pistolet alone
+(`fpheldforge.py` with `specs/PISTOLET.json`, `GunErrata` Errata's) into `forge/held`. `fplayers.py --check` checks,
+without rendering, that every record is cut from the canvas it was rendered on. The weapons take under a minute on four
+cores; `weaponart.py --check` checks their layout without rendering.
 
 The `figures` workflow draws figure strips for both bodies and publishes them, only when a run is asked for: by hand
 (`anims`, the moves, and `layers`, empty for every layer), or by a push to a branch other than `main` that changes
