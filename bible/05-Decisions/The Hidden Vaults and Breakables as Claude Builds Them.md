@@ -67,17 +67,20 @@ Claude's choices for the hidden vault every dungeon keeps behind cracked walls
 | What never does | Its buildings, walls, plinths, set pieces, rock, ruins, trees, gates, tents, carts, the runs' cover (solids, never props), the stores of its public events, and all of a city's or a hub's | Heavy, or what the place and its fights rely on |
 | Pots, urns and barrels | Stood by the layout, no forged family holding them: against a building's wall (barrels twice as often as pots and urns) and beside a tent (barrels and pots), up to two clusters of one to three at corners of their own, the dungeons' sizes and spacing | Zelda's and Diablo's villages and camps stand them by walls |
 | Where none stands | Before a doorway or any gap in the wall behind (it must be solid from a body's shin to its head along the cluster and 1.2 m past it), on water or ground falling over 0.15 m, within 0.8 m of a way's edge or 3 m of a site, spawn or landing, within 1.2 m of anything else a body meets, or by another cluster | No way, door or pocket of ground closes, as a check on the navmesh round every cluster holds |
-| How many | 82 to 190 light props and 10 to 103 vessels a patrol over the nine; the Whitewind Tundra fewest vessels, its long houses' walls standing back from their footprints | What the walls allow; no cluster is stood where it would block |
+| How many | 106 to 246 light props and 64 to 201 vessels a patrol over the nine; the Emerald Tangle fewest, with the fewest buildings | What the walls allow; no cluster is stood where it would block |
 | How it breaks, drops, sounds and looks | As a dungeon's: any player's hit, never a foe's; one in five drops; planks and shards over 1.5 s in dust; a pot in the climate's plaster warmed to fired clay, a barrel in its timber | One rule for all; the city's pipelines draw no dungeon colour |
 | Smashed | Its boxes leave the room's course and both the page's predictions' (matched to the bit), and the page draws it out of the layouts' city | The page walks where the room's bodies walk |
 | Standing again | With the patrol's containers, every 10 minutes, each once no living body stands in its box | A patrol's chests move one at a time; its containers are its reset |
-| On the wire | The same `broken` bits, the layout's order: 20 to 38 bytes a snapshot | Whole each snapshot, as a dungeon's |
+| On the wire | The same `broken` bits, the layout's order: 26 to 60 bytes a snapshot | Whole each snapshot, as a dungeon's |
 
 ## The dust
 
 | Choice | Chosen | Why |
 |---|---|---|
 | Its look | Each puff a round pixel picture nine cells across, densest and palest at its middle, its rim ragged, turned to the eye, its cells thinned away as it settles (as the guns' smoke is laid), stone's grey and wood's or clay's brown | Flat squares read as a pale box, not dust |
+
+Replaced in part by [[Every Patrol Area Keeps All Its Things to Smash]]: every pot, urn, barrel and piece of
+furniture a patrol area's villages stand that smashes stays.
 
 Replaced in part by [[More Breakables Stand in the Dungeons]]: a cluster of two or three stands in every free corner
 of a room.

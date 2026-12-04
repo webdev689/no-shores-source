@@ -9,6 +9,8 @@ name: wreck
 # has published, its level with its keys, and the mesh and the ground the game walks agree (export_wreck.py).
 on:
   push:
+    # Only main publishes on a push, so a branch merging main starts nothing; a branch starts it by hand.
+    branches: [main]
     paths: [tools/wreck/**, .github/workflows/wreck.yml]
   workflow_dispatch:
 
