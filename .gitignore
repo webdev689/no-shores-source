@@ -30,6 +30,8 @@ graphify-out/
 .env.*
 .idea/
 .vscode/
+# Claude Code's local notes beside CLAUDE.md (a headroom lesson goes there by hand): this machine's only.
+CLAUDE.local.md
 
 # Obsidian: personal layout and caches stay local; the shared settings are committed.
 bible/.obsidian/workspace.json

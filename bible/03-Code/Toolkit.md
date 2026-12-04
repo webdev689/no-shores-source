@@ -25,7 +25,9 @@ when to install it and what each session does at its start and end; this note sa
 - After any change to the kit, run `bash tools/claude-toolkit/check-tools.sh --worker` and expect no FAIL line. It
   checks the repository it sits in (its main checkout), unless `REPO_DIR` names another.
 - When `cargo xtask repo` refuses a note's or a comment's line past 120 characters, `cargo xtask repo | python3 -I
-  tools/rewrap/rewrap.py` rewraps each one it names, changing no word: only where the lines break.
+  tools/rewrap/rewrap.py` rewraps each one it names, changing no word: only where the lines break. What it pushes on
+  flows through the paragraph's full lines, so in a note an open pull request also edits, wrap the line by hand. A
+  plain `textwrap` breaks wiki links and code spans.
 - A session or worker runs before a push what [[Making a Change]] (step 5) says, never the whole `cargo xtask check`:
   CI runs that on the pull request, and that is what says a change is done
   ([[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]).

@@ -253,6 +253,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   Other players' work is heard, distance based: a blow at a time as their figure swings, and their tree's creak and
   fall and rock breaking as the room tells them (a new ask and two event kinds: the room and the page deploy
   together).
+  It also carries the review's five kit fixes (the rewrap command named, `CLAUDE.local.md` ignored, the music measure
+  formatted, the patch notes' title line, the observer hook naming an unfinished review), put in #369 as the owner
+  asked.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
