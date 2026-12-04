@@ -103,6 +103,8 @@ def renders(local, rref, files):
     brings it, asks the workflow for nothing): its runner, its render jobs and every job's most minutes."""
     import yaml
     refused = []
+    if RENDERS.keys() & files:
+        subprocess.run(['git', 'fetch', '-q', 'origin', 'main'], capture_output=True)   # main's request as it is now
     for path, (wf, planner) in RENDERS.items():
         mine = git('show', f'{local}:{path}')
         if path not in files or not mine or mine == git('show', f'origin/main:{path}'):
@@ -123,7 +125,8 @@ def renders(local, rref, files):
                 runner.add(str(job.get('runs-on')))
                 minutes += count * int(job.get('timeout-minutes', 360))
         refused.append(f'{rref} changes {path}, which starts {wf} on GitHub\'s runners ({", ".join(sorted(runner))}): '
-                       f'{many} render jobs, at most {minutes} minutes in all. Ask the owner where it runs (their PC, '
+                       f'{f"{many} render jobs" if planner else "an upload, no render"}, at most {minutes} minutes '
+                       'in all. Ask the owner where it runs (their PC, '
                        'the public forge mirror, or these runners); with their yes, ALLOW_RENDER=1 git push ...')
     return refused
 

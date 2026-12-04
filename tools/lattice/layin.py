@@ -45,6 +45,11 @@ def keeping(patterns):
     return lambda layer: any(fnmatch.fnmatchcase(layer, p) for p in kept)
 
 
+def kept_key(keep, name):
+    """Whether a key (`<layer>_<move>`, both of which may hold underscores) is a kept layer's."""
+    return any(keep(name[:at]) for at in range(len(name)) if name[at] == '_') or keep(name)
+
+
 def figure_jobs(work, patterns):
     """The figure jobs among a run's folders: those whose names match `patterns` (comma-separated), the Lattice
     run's suit-* and arms-* if none, that hold an index."""
@@ -128,7 +133,7 @@ def keys(folders, keep):
         for folder in folders:
             theirs = os.path.join(folder, f'keys-{body}.json')
             if os.path.exists(theirs):
-                ours.update({n: v for n, v in json.load(open(theirs)).items() if keep(n)})
+                ours.update({n: v for n, v in json.load(open(theirs)).items() if kept_key(keep, n)})
         with open(path, 'w') as out:   # as fanout.py's merge writes them
             out.write('{\n' + ',\n'.join(f' {json.dumps(n)}: {json.dumps(ours[n], separators=(",", ":"))}'
                                          for n in sorted(ours)) + '\n}\n')

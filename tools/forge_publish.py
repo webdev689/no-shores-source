@@ -141,8 +141,9 @@ def record(manifest):
 def unpinned(manifest):
     """Why `add` may not publish over `manifest` (the checkout's), or None. The tables must be the ones pulled from it,
     and it must hold what `main` has published: be main's, or main's must not have changed since the checkout last
-    met main (a branch's own manifest, committed by an earlier run of its chain, is built on main's). A workflow
-    that never fetched main lays its tables from the manifest its own commit names."""
+    met main (a branch's own manifest, committed by an earlier run of its chain, is built on main's). A shallow
+    checkout is deepened to find that meeting. A workflow that cannot reach main lays its tables from the manifest its
+    own commit names."""
     rel = os.path.relpath(MANIFEST, REPO).replace(os.sep, '/')
     try:
         with open(os.path.join(TABLES_DIR, PULLED)) as file:
@@ -157,7 +158,10 @@ def unpinned(manifest):
         return subprocess.run(['git', *words], cwd=REPO, capture_output=True, text=True,
                               env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
 
-    git('fetch', '-q', 'origin', 'main')   # main as it stands now, where the network reaches it
+    # main as it stands now, where the network reaches it, kept as origin/main even in a one-branch checkout
+    git('fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main')
+    if git('rev-parse', '--is-shallow-repository').stdout.strip() == 'true':
+        git('fetch', '-q', '--unshallow', 'origin')   # a workflow's checkout: the branch's meeting with main
     main = git('rev-parse', '--verify', '-q', 'origin/main^{commit}').stdout.strip()
     if not main:
         if os.environ.get('GITHUB_ACTIONS') == 'true':
@@ -442,11 +446,13 @@ DARK = 16
 
 
 def brightest(data):
-    """The brightest channel of any drawn texel of a strip (its PNG or WebP bytes), 0 when it draws none."""
+    """The brightest channel of any drawn texel of a strip (its PNG or WebP bytes), None when it draws none."""
     from PIL import Image
 
     picture = Image.open(io.BytesIO(data)).convert('RGBA')
     drawn = picture.getchannel('A').point(lambda a: 255 if a else 0)
+    if drawn.getbbox() is None:
+        return None
     lit = Image.composite(picture.convert('RGB'), Image.new('RGB', picture.size), drawn)
     return max(high for _low, high in lit.getextrema())
 
@@ -459,8 +465,9 @@ def dark_strips(drawn):
         if anim == 'idle':
             continue
         with open(path, 'rb') as file:
-            if brightest(file.read()) >= DARK:
-                continue
+            light = brightest(file.read())
+        if light is None or light >= DARK:   # a move the layer draws nothing in is not dark
+            continue
         idle = drawn.get((body, layer, 'idle'), os.path.join(ART, 'studio', 'forge', 'layers', body, f'{layer}_idle.png'))
         if os.path.exists(idle):
             with open(idle, 'rb') as file:
@@ -478,7 +485,7 @@ def dark_strips(drawn):
             if pack not in packs:
                 packs[pack] = published(manifest, index['packs'][pack])
             data = packs[pack][offset:offset + length]
-        if brightest(data) >= DARK:
+        if (brightest(data) or 0) >= DARK:
             found.append(f'{layer} in {anim} ({body})')
     return found
 

@@ -136,6 +136,20 @@ class Pinned(unittest.TestCase):
         self.assertIsNone(self.add())
 
 
+    def test_a_shallow_checkout_of_a_branch_built_on_mains_manifest_publishes(self):
+        """A workflow's checkout, one commit deep, still finds where the branch met main."""
+        git(self.repo, 'switch', '-qc', 'side')
+        self.manifest('side')
+        self.commit('side')
+        git(self.repo, 'push', '-q', 'origin', 'side')
+        top = os.path.dirname(self.repo)
+        git(top, 'clone', '-q', '--depth', '1', '-b', 'side', 'file://' + os.path.join(top, 'origin.git'), 'shallow')
+        forge_publish.REPO = os.path.join(top, 'shallow')
+        forge_publish.MANIFEST = os.path.join(forge_publish.REPO, PATH)
+        forge_publish.pull(False)
+        self.assertIsNone(self.add())
+
+
 class LayIn(unittest.TestCase):
     def job(self, folder, layers):
         cell = {'frames': 1, 'cell': [37, 29], 'root': [18, 113]}
@@ -159,6 +173,31 @@ class LayIn(unittest.TestCase):
 
     def test_the_layers_named_by_their_patterns(self):
         self.assertEqual(self.cut(layin.keeping('hair_*,cloak_*')), ['cloak_wool', 'hair_braids'])
+
+    def test_a_layers_keys_are_kept_by_its_name(self):
+        keep = layin.keeping('cloak_wool,*_braids')
+        self.assertTrue(layin.kept_key(keep, 'cloak_wool_crouch_idle'))
+        self.assertTrue(layin.kept_key(keep, 'hair_braids_idle'))
+        self.assertFalse(layin.kept_key(keep, 'cloak_silk_idle'))
+
+    def test_the_kept_layers_keys_are_merged(self):
+        saved = layin.SPRITE
+        with tempfile.TemporaryDirectory() as top:
+            layin.SPRITE = top
+            try:
+                os.makedirs(os.path.join(top, 'keys'))
+                os.makedirs(os.path.join(top, 'job'))
+                for body in ('male', 'female'):
+                    with open(os.path.join(top, 'keys', f'keys-{body}.json'), 'w') as file:
+                        json.dump({}, file)
+                    with open(os.path.join(top, 'job', f'keys-{body}.json'), 'w') as file:
+                        json.dump({'cloak_wool_crouch_idle': 'a', 'cloak_silk_idle': 'b'}, file)
+                layin.keys([os.path.join(top, 'job')], layin.keeping('cloak_wool'))
+                with open(os.path.join(top, 'keys', 'keys-male.json')) as file:
+                    got = json.load(file)
+            finally:
+                layin.SPRITE = saved
+        self.assertEqual(got, {'cloak_wool_crouch_idle': 'a'})
 
     def test_the_jobs_named_are_laid_in_and_first_person_is_not(self):
         with tempfile.TemporaryDirectory() as work:
@@ -191,16 +230,16 @@ class DarkStrip(unittest.TestCase):
             setattr(forge_publish, name, value)
         self.tmp.cleanup()
 
-    def strip(self, path, light):
-        """A strip whose drawn half is `light` grey, the rest clear."""
+    def strip(self, path, light, empty=False):
+        """A strip whose drawn half is `light` grey, the rest clear; all clear when `empty`."""
         picture = self.image.new('RGBA', (8, 4), (0, 0, 0, 0))
-        for x in range(4):
+        for x in range(0 if empty else 4):
             for y in range(4):
                 picture.putpixel((x, y), (light, light, light, 255))
         os.makedirs(os.path.dirname(path), exist_ok=True)
         picture.save(path)
 
-    def job(self, chop, idle=None):
+    def job(self, chop, idle=None, empty=False):
         folder = os.path.join(self.tmp.name, 'figures-classic-male-chop')
         cell = {'frames': 1, 'cell': [8, 4], 'root': [4, 4]}
         anims = {'chop': cell, **({'idle': cell} if idle is not None else {})}
@@ -208,8 +247,8 @@ class DarkStrip(unittest.TestCase):
                                'forgeLooks.json'), 'w') as file:
             json.dump({'bodies': {'male': {'anims': anims, 'layers': {'belt': list(anims)}, 'cells': {}}}}, file)
         for anim, light in (('chop', chop), ('idle', idle)):
-            if light is not None:
-                self.strip(os.path.join(folder, 'male', f'belt_{anim}.png'), light)
+            if light is not None or empty:
+                self.strip(os.path.join(folder, 'male', f'belt_{anim}.png'), light or 0, empty and light is None)
                 self.strip(os.path.join(folder, 'male', f'belt_{anim}_z.png'), 0)
         return folder
 
@@ -227,6 +266,9 @@ class DarkStrip(unittest.TestCase):
 
     def test_a_lit_strip_is_laid_in(self):
         self.assertIsNone(self.figures(self.job(chop=90, idle=120)))
+
+    def test_a_strip_that_draws_nothing_is_laid_in(self):
+        self.assertIsNone(self.figures(self.job(chop=None, idle=120, empty=True)))
 
     def test_a_dark_layer_dark_in_its_idle_too_is_laid_in(self):
         self.assertIsNone(self.figures(self.job(chop=6, idle=5)))
