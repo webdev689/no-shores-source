@@ -109,6 +109,8 @@ water within reach comes before the sea.
 
 - One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
 - No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
-- No sounds or cues of its own.
+- Its sounds are wanted from Freesound, realistic and quiet
+  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); none is
+  picked yet.
 - A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
   stirs no rings and an eye lowered into it does not see under water.

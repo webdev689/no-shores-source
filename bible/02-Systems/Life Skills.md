@@ -96,7 +96,9 @@ on the page, and its end is one ask: done, clean or not, paid once its least tim
   while an act is under way. The weapon stays put away while one is worked, whatever is pressed, and is as it was
   after.
 - **The feel**: the hands and the look dip as each blow lands; a ring round the crosshair is lit brass while a blow now
-  would land in the cut or the crack, the count as pips under it (`actMeter.ts`). Each blow is heard where it landed.
+  would land in the cut or the crack, the count as pips under it (`actMeter.ts`). Each blow is heard where it landed,
+  each skill as the owner chose
+  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]).
 - **What others see**: the figure swings the tool in the forge's moves (felling, quarrying, reaping, angling), and
   stands as it is where the forge has not drawn the move whole for its dress (`skillMoves.ts`).
 - **A spent node** stands worked out: a stump, a rock cracked through, a patch reaped, until it stands again for that
