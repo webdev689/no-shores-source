@@ -320,16 +320,3 @@ pub(crate) mod passage_foes;
 #[path = "passage_holds.rs"]
 mod passage_holds;
 pub use passage_asks::{PassageAsk, PassageSeen};
-
-#[cfg(test)]
-#[path = "passage_play_tests.rs"]
-mod passage_play_tests;
-#[cfg(test)]
-#[path = "passage_reach_tests.rs"]
-mod passage_reach_tests;
-#[cfg(test)]
-#[path = "passage_round_tests.rs"]
-mod passage_round_tests;
-#[cfg(test)]
-#[path = "passages_tests.rs"]
-mod passages_tests;

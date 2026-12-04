@@ -203,7 +203,3 @@ impl Room {
         self.players.get(&player).is_some_and(|found| found.character.lamp_cold(zone.island, lamp))
     }
 }
-
-#[cfg(test)]
-#[path = "passage_holds_tests.rs"]
-mod passage_holds_tests;

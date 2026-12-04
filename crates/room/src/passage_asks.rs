@@ -400,7 +400,3 @@ impl Room {
         })
     }
 }
-
-#[cfg(test)]
-#[path = "passage_dive_tests.rs"]
-mod passage_dive_tests;

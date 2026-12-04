@@ -2,8 +2,7 @@
 //! whole, walking to the nearest foe standing and swinging every half second, clears a patrol zone's garrison, a
 //! patrol's dungeon and an Elite Dungeon (its seals broken), but their Minibosses and Bosses, every foe set to the
 //! player's level. A dungeon is walked as a passage zone under ground is (`passage::Walk`), the garrison's open ground
-//! by the navmesh; a passage zone's deal is played to done in `deal_measure_tests`, by the same player. What it prints
-//! is what `gear::band`'s times name. Run by hand, in release:
+//! by the navmesh. What it prints is what `gear::band`'s times name. Run by hand, in release:
 //! `cargo test -p room --release measure_the_pace -- --ignored --nocapture`.
 
 use super::*;

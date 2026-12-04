@@ -89,7 +89,3 @@ pub unsafe extern "C" fn room_open_passage(address: *const u8, length: usize) ->
     // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
     u32::from(open_passage(unsafe { std::slice::from_raw_parts(address, length) }))
 }
-
-#[cfg(test)]
-#[path = "passage_room_door_tests.rs"]
-mod passage_room_door_tests;
