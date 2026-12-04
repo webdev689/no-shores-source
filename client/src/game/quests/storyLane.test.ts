@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
-import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
+import actOne from '../../../../content/story/actOne.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
 import { reelsOf } from '../../cinema/plates/reel.ts';
 import { standing, state } from '../../network/gearForTests.ts';
@@ -107,6 +107,6 @@ test("Hask's fall, once said, is taken for what follows it: Thule's orders' plat
   const said = quests.takeSaid();
   assert.ok(said.includes('haskFalls'), said.join(', '));
   assert.deepEqual(quests.takeSaid(), [], 'each taken once');
-  const reels = reelsOf(underDowns, PICTURE_KEYS);
+  const reels = reelsOf(actOne, PICTURE_KEYS);
   assert.equal(said.map((scene) => reelAfter(reels, scene)).find(Boolean), 'orders');
 });

@@ -11,7 +11,7 @@ import type { FoeType } from '../../rules/roster.ts';
 import { castOf } from '../../speech/cast.ts';
 import { KEEPERS } from '../keepers.ts';
 import { QUESTS } from './questBook.ts';
-import { FIGURE_MOVES, FigureGlides, WARD_PLATE_ID, questActors, wardPlate } from './questFigures.ts';
+import { FIGURE_MOVES, FigureGlides, WARD_PLATE_ID, cratesCarried, questActors, wardPlate } from './questFigures.ts';
 import { FACES, ROSTER_LOOKS, SPEAKERS, faceOf, speakerFace } from './questLooks.ts';
 
 const CAST = castOf(castFile);
@@ -190,4 +190,37 @@ test("the ward stands with a plate in the players' green, its name and health; a
   assert.deepEqual([plate.view.x, plate.view.y, plate.view.z], [40, -2, 5], 'over its mark');
   assert.equal(wardPlate(lamp('defend'), CAST, ground), null, 'none in this room');
   assert.equal(wardPlate(lamp(null, { ward: { x: 0, y: 0, health: 1 } }), CAST, ground), null, 'no defence');
+});
+
+test('the porter followed to the ship carries a sealed crate at his hands, toward the eye; no other step’s figure does', () => {
+  const tollhaven = QUESTS.findIndex((quest) => quest.id === 'tollhaven');
+  const task = QUESTS[tollhaven]?.tasks.findIndex((each) => each.id === 'follow-the-porter') ?? -1;
+  const porter = { look: ROSTER_LOOKS + COLLECTOR.type, x: 10, y: 20, z: 3, facing: 0, state: 1 };
+  const story: QuestState = {
+    quest: tollhaven + 1,
+    task,
+    counts: [],
+    done: [],
+    choices: [],
+    at: null,
+    figures: [porter],
+  };
+  const actors = questActors(lamp(null, { figures: [porter] }), [COLLECTOR], ground);
+  const crate = cratesCarried(story, actors, [10, 30, 4]);
+  assert.deepEqual(
+    crate.map(({ module, lid }) => [module, lid]),
+    [
+      ['chest', 0],
+      ['chest-lid', 0],
+    ],
+    'a chest, shut',
+  );
+  const [body] = crate;
+  assert.ok(
+    body && body.at[1] > 20 && body.at[2] > 3 && body.scale < 1,
+    `small, at his hands, toward the eye: ${body?.at}`,
+  );
+  assert.deepEqual(cratesCarried(lamp('escort'), actors, [10, 30, 4]), [], 'a road’s figure carries none');
+  const between = cratesCarried({ ...story, figures: [] }, actors, [10, 30, 4]);
+  assert.deepEqual(between, [], 'nor one walked on the road while the story waits at the porter');
 });

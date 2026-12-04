@@ -354,15 +354,14 @@ impl Room {
     /// Where `count` foes stand in a room: its free cells nearest its middle on its own storey's floor, each on the
     /// navmesh and a body's radius clear of its rock and solids.
     pub(crate) fn placed(&self, dungeon: &Dungeon, room: usize, count: usize) -> Vec<[f64; 3]> {
-        dungeon
-            .nearest_middle(room, count)
-            .into_iter()
-            .map(|cell| {
-                let [x, y, z] = dungeon.standing_point(cell);
-                let place = [x, y, self.floor.height_under(x, y, z)];
-                self.floor.standing_clear(self.nav.nearest_point(place).unwrap_or(place))
-            })
-            .collect()
+        dungeon.nearest_middle(room, count).into_iter().map(|cell| self.standing_in_cell(dungeon, cell)).collect()
+    }
+
+    /// Where a body stands in a dungeon's `cell`: its middle on the floor under it, the nearest point the mesh holds.
+    pub(crate) fn standing_in_cell(&self, dungeon: &Dungeon, cell: usize) -> [f64; 3] {
+        let [x, y, z] = dungeon.standing_point(cell);
+        let place = [x, y, self.floor.height_under(x, y, z)];
+        self.floor.standing_clear(self.nav.nearest_point(place).unwrap_or(place))
     }
 
     /// A player's chance at the dyes a dungeon's run of this room's content drops as its cache opens, rolled beside

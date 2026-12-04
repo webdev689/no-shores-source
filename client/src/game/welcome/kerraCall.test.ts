@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
-import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import story from '../../../../content/story/actOne.json' with { type: 'json' };
 import { standing, state } from '../../network/gearForTests.ts';
 import type { GearAsk } from '../../network/gearMessages.ts';
 import type { QuestState } from '../../network/questMessages.ts';
@@ -135,6 +135,27 @@ test('she comes only in Overlook’s social space, with nothing else said, held 
   for (let again = 0; again < 30; again++) assert.deepEqual(frame(), [], 'her word said, she comes no more');
   call.leave();
   assert.equal(frame().length, 1, 'come again on return, the room not yet having heard her');
+});
+
+test('her word heard while the room is out of reach is asked of it once the room is back, and she comes no more for it', async () => {
+  const { said, frame, finish } = staged();
+  let online = true;
+  const sent: string[] = [];
+  // The room's word on the gear is none while the socket rejoins, and an ask then reaches no one (`gameFrame.ts`).
+  const reach = (): Partial<CallHere> => ({
+    ...(online ? {} : { gear: null }),
+    ask: (asked: GearAsk) => void (online && sent.push(`${asked.kind}:${asked.column ?? ''}`)),
+  });
+  for (let frames = 0; said.length === 0 && frames < 300; frames++) frame(reach());
+  online = false;
+  finish();
+  await settled();
+  for (let frames = 0; frames < 600; frames++) frame(reach());
+  assert.deepEqual(sent, [], 'nothing reaches the room while it is out of reach');
+  online = true;
+  for (let frames = 0; frames < 30; frames++) frame(reach());
+  assert.deepEqual(sent, ['64:18'], 'asked once the room is back, once');
+  assert.deepEqual(said, ['kerraCheck'], 'and she does not come to say it again');
 });
 
 test('come while something else began to be said, she waits before them; a menu or map holds her words where they are', () => {
@@ -323,4 +344,19 @@ test('the introduction alone, from the Test Room: its reel at once wherever the 
   await settled();
   assert.equal(walking(), null, 'the walk done, back to the Test Room');
   endWalk();
+});
+
+test('her word for a later story waits for the player’s next visit once an earlier story’s was said in this one', async () => {
+  const { call, said, frame, finish } = staged(state({ standing: standing({ pledge: 1 }), story: lane(8) }));
+  for (let frames = 0; said.length === 0 && frames < 300; frames++) frame();
+  assert.deepEqual(said, ['kerraOrders'], 'the first story’s last word: get some rest, she will come find them');
+  finish();
+  await settled();
+  const harbour = { ...lane(0), quest: QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1 };
+  const next = state({ standing: standing({ pledge: 1 }), story: harbour });
+  for (let frames = 0; frames < 240 / STEP_S; frames++) frame({ gear: next });
+  assert.deepEqual(said, ['kerraOrders'], 'not back with the second story while they are still here');
+  call.leave();
+  for (let frames = 0; said.length === 1 && frames < 300; frames++) frame({ gear: next });
+  assert.deepEqual(said, ['kerraOrders', 'kerraHarbour'], 'the next time they come to Overlook');
 });

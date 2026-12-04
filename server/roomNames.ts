@@ -71,6 +71,14 @@ export function nodeRoom(name: string): {
   return realNode(parts, false);
 }
 
+/** The node whose file a node's run reads: a patrol's dungeon's run its patrol's, as its shared dungeon does, and a
+ *  story mission's laid on land its land node's; none for any other run (`node` its room's name after `node-`). */
+export function runFileOf(node: string): string | null {
+  const patrol = nodeRoom(node);
+  const land = MISSIONS.find((mission) => mission.id === patrol?.mission)?.land;
+  return land ?? (patrol && patrol.dungeon !== null ? patrol.id : null);
+}
+
 /** A node's room by its name's parts, a test's real room as `testing` (`nodeRoom`). */
 function realNode(parts: string[], testing: boolean): ReturnType<typeof nodeRoom> {
   // A run's and a dungeon's endings only after `--`: a node may itself be called `dungeon-0`.

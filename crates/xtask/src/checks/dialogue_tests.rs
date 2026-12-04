@@ -32,7 +32,7 @@ fn the_story_as_it_stands_passes() {
         "content/story/cast.json",
         "content/story/prologue.json",
         "content/story/houses.json",
-        "content/story/underDowns.json",
+        "content/story/actOne.json",
         QUESTS,
         MISSIONS,
     ];
@@ -396,26 +396,33 @@ fn the_reply_kinds_and_counts_are_the_talks() {
 }
 
 #[test]
-fn a_missions_boss_naming_a_scene_no_story_holds_for_his_waking_or_calls_is_refused() {
-    let missions = |wakes: &str| {
-        format!(
-            r#"{{"missions": [{{"id": "fixture", "boss": {{"type": "Fixture", "wakes": "{wakes}", "calls": "deck"}}}}]}}"#
-        )
+fn a_mission_naming_a_scene_no_story_holds_for_a_bosss_waking_a_fights_talk_or_a_stages_coming_is_refused() {
+    let missions = |wakes: &str, heard: &str, calls: &str| {
+        let boss = format!(r#""boss": {{"type": "Fixture", "wakes": "{wakes}", "calls": "deck"}}"#);
+        let fight = format!(r#"{{"place": "A post", "heard": "{heard}", "waves": [{{"calls": "{calls}"}}]}}"#);
+        format!(r#"{{"missions": [{{"id": "fixture", {boss}, "fights": [{fight}]}}]}}"#)
     };
-    let checked = |wakes: &str| {
+    let checked = |(wakes, heard, calls): (&str, &str, &str)| {
         let files = vec![
             (CAST.to_owned(), cast_text()),
             (
                 "content/story/one.json".to_owned(),
                 r#"{"scenes": {"deck": [{"who": "mate", "say": "Hold."}]}}"#.to_owned(),
             ),
-            (MISSIONS.to_owned(), missions(wakes)),
+            (MISSIONS.to_owned(), missions(wakes, heard, calls)),
         ];
         check(&files).into_iter().map(|found| found.message).collect::<Vec<_>>()
     };
-    assert_eq!(checked("deck"), Vec::<String>::new());
+    assert_eq!(checked(("deck", "deck", "deck")), Vec::<String>::new());
     assert_eq!(
-        checked("gone"),
+        checked(("gone", "deck", "deck")),
         ["mission \"fixture\": its boss's \"wakes\" names the scene \"gone\", which no story holds"]
+    );
+    assert_eq!(
+        checked(("deck", "gone", "lost")),
+        [
+            "mission \"fixture\": fight 0's \"heard\" names the scene \"gone\", which no story holds",
+            "mission \"fixture\": fight 0's stage 0's \"calls\" names the scene \"lost\", which no story holds",
+        ]
     );
 }

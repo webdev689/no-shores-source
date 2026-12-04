@@ -49,6 +49,9 @@ pub(crate) struct NodeFile {
     pub(crate) headings: std::collections::BTreeMap<String, f64>,
     #[serde(default)]
     pub(crate) paths: Vec<Vec<[f64; 2]>>,
+    /// In a harbour, where its ships lie, the first at its quay: a story mission's run there sends its boss to her.
+    #[serde(default)]
+    pub(crate) moorings: Vec<[f64; 3]>,
     #[serde(default)]
     pub(crate) doors: Vec<gear::quests::Place>,
     /// In a patrol area with landing zones, each where a body lands, fast travelled to.

@@ -2,7 +2,7 @@
 // cards, and the bounties taken. The page judges no rule: where the player stands on the roads comes from the gear,
 // the words from the content the rules read (content/quests/quests.json) and the scenes the roads say.
 import houses from '../../../content/story/houses.json' with { type: 'json' };
-import underDowns from '../../../content/story/underDowns.json' with { type: 'json' };
+import actOne from '../../../content/story/actOne.json' with { type: 'json' };
 import type { GearState } from '../network/gearMessages.ts';
 import type { QuestState } from '../network/questMessages.ts';
 import { BANNER_KEYS } from '../plus/journalArt.ts';
@@ -58,7 +58,7 @@ export function whenWords(moment: number, now: number): string {
 
 const SCENES: Readonly<Record<string, readonly { readonly say: string }[]>> = {
   ...houses.scenes,
-  ...underDowns.scenes,
+  ...actOne.scenes,
 };
 /** The story missions' pennants, one to each road by its place in the roads' file, so no two roads wear the same. */
 const PENNANTS = BANNER_KEYS.filter((key) => key.startsWith('story-'));

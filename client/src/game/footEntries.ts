@@ -2,7 +2,7 @@
 // Each stands the page's movement and fight on the place's own ground as its room stands its bodies, then joins it.
 import { loadRunModules, loadSealModule } from '../city/modules.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
-import { breachAsk } from '../../../server/roomNames.ts';
+import { breachAsk, runAsk } from '../../../server/roomNames.ts';
 import { RoomConnection, type Snapshot } from '../network/roomConnection.ts';
 import { doorKeeper } from './widowsWalk.ts';
 import { RoomThread } from '../network/roomThread.ts';
@@ -14,7 +14,7 @@ import { Foot, type FootContext } from './foot.ts';
 import { stand } from './footPlace.ts';
 import { nodeText, standOn } from './footGround.ts';
 import { openNodeAlone } from './footNode.ts';
-import { type AtEntrance, closedIfThrown, nodeAddress, outpostJoined } from './footPlace.ts';
+import { type AtEntrance, type InLandRun, closedIfThrown, nodeAddress, outpostJoined } from './footPlace.ts';
 import { isCitySocial, windowRect } from './nodes.ts';
 import { gateArrival } from './breachTrips.ts';
 import { rulesOf } from './footRoom.ts';
@@ -88,6 +88,33 @@ export async function enterBreachRun(context: FootContext, into: InBreach): Prom
       ? await RoomConnection.open(rooms(into.run), hear, heard.gear, session)
       : await RoomThread.openBreach(await context.roomModule, ask ?? '', hear, heard.gear);
     return { link, boxes: blocks, text: '', dungeon: null, seas: 'normal', run: into, groundAt: blocksGround(blocks) };
+  });
+}
+
+/** Takes the player into a story mission's run laid on land (`InLandRun`): onto its node's ground at its first spawn,
+ *  facing its first place, in the run's room: online the server's by its name, alone one opened from the node's file
+ *  in the rooms' worker, as the server opens it (`runAsk`). */
+export async function enterLandRun(context: FootContext, into: InLandRun): Promise<Foot> {
+  const { land } = into;
+  const rules = await rulesOf(context);
+  const module = await context.roomModule;
+  const rect = windowRect(land.ring);
+  const { boxes, ground } = await standOn(context, rules.combat, rect, land.breakables);
+  const [x, y] = land.spawns[0] ?? land.centre;
+  const [toX, toY] = land.places?.[0]?.at ?? [x, y - 1];
+  stand(context, x, y, Math.atan2(toX - x, -(toY - y)), false);
+  return Foot.start(context, land, rules, async (heard, session) => {
+    const text = nodeText(land, rect, ground, boxes);
+    const link = context.rooms
+      ? await RoomConnection.open(context.rooms(into.room), heard.snapshot, heard.gear, session)
+      : await RoomThread.openRun(
+          module,
+          runAsk(into.room, Math.floor(roomNow() / 60_000)) ?? '',
+          text,
+          heard.snapshot,
+          heard.gear,
+        );
+    return { link, boxes, text, dungeon: null, seas: 'normal', landRun: into };
   });
 }
 

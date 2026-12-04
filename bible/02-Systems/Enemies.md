@@ -33,6 +33,7 @@ code:
   - crates/room/src/arrivals.rs#by_airship
   - crates/room/src/arrivals.rs#under_crown
   - crates/room/src/arrivals.rs#as_called
+  - crates/room/src/arrivals.rs#up_the_way
   - crates/room/src/arrivals.rs#keep_arrivals
   - crates/room/src/stands.rs#stand_sites
   - crates/room/src/stands.rs#lift_sites
@@ -160,6 +161,7 @@ out among them ([[Foes]]).
 | 52 | Giant Spider (Wildlife) | Skirmisher | | | Minor, Major |
 | 53 | Giant Scorpion (Wildlife) | Brute | | | Minor, Major |
 | 54 | The Old Saltworm (the Worm's Throat's den) | Brute: lunge, sweep | | | Miniboss |
+| 55 | Portreeve Calder (the second story mission's Boss) | Captain | `sword_steel` | | Boss |
 
 Types 21 to 38 are the Elite Dungeons' Bosses, one each ([[Activities]]): each a Grey Tithe land Captain, the faction
 of the dungeon garrison it ends, at Boss rank, fighting in Corvane's three phases under a name of its own over its
@@ -186,6 +188,14 @@ after 15 seconds of fighting, idle between its blows, it goes under, 6 m below i
 every reach; 3 seconds on it rises 2 m from the living player nearest it and fights on. It is drawn from its own forge
 pictures ([[Sprite Forge]], [[Lattice]]), its moves played as a Lattice foe's are; where they are missing, as a plain
 bare figure in the salt's dun and grey.
+
+Type 55 is Portreeve Calder, the Grey Tithe officer over Tollhaven at the end of the second story mission's run, alone
+on the Long Quay ([[Dungeons]], "A story mission's run on land"). He duels in three phases of his own and calls no
+one: sweeps and lunges; from two thirds quicker, the charge added, in chains of two; from one third quicker still and
+harder, the leap and the ring added. He grows with the company as Bailiff Hask does, and is never killed: beaten, he
+runs for his ship and is gone. He is dressed for the quay, iron at the shoulders over leather, a long grey shirt and
+tunic and a short grey cloak, bareheaded and bearded, never as Hask or the High Assessor, and his fight plays the
+Wrath ([[Mission 2 as Claude Builds It]]).
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a
@@ -435,6 +445,9 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
 - **Called**: a Boss's called foes are built where they stand, over 0.6 s.
 - **From below**: a boarded deck's captain climbs up at its companionway over 0.9 s ([[Sinking and Boarding]], "Its
   goals").
+- **Up the way**: a story mission's fight's later stage comes on foot from deeper in, standing out of sight on the way
+  on past the post's room, whole, held 0.5 s (`WAY_IN`) before it moves; its arrival carries which stage it is, from 1
+  ([[Dungeons]], "A story mission's run").
 
 A foe arriving neither thinks, steps nor hears (no noise reaches its brain), breaks with no fallen leader, and holds
 its group's beat, is in no foe's sight, and no blow, shot, spell or telegraphed blow touches it until it lands; it
@@ -509,7 +522,8 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   Grey Tithe foe is built from the feet up as a player arriving is, each 2 by 2 cell white as it lands and then a
   moment ember, in a beam from its airship's hatch, a ring of light at its feet and dust thrown up as it lands; a
   Lattice foe forms from the head down, its cells landing in its crystal, a thread of its crown's light down to it. A
-  captain from below a deck rises through its planks from 1.8 m under, a step on wood heard as it begins.
+  captain from below a deck rises through its planks from 1.8 m under, a step on wood heard as it begins; a foe up the
+  way stands whole as it comes, a step on stone heard.
   The airship and the crown are the [[Modules]] `tithe-airship` and `lattice-crown`, drawn by the event props' drawer
   as `arrivalsView.ts` flies and grows them (`airshipFlight.ts`, `crownLife.ts`): the ship banks, pitches and bobs, its
   thrusters burn and its stacks smoke as hard as it drives (`arrivalLooks.ts`), its fires light the ground round it at

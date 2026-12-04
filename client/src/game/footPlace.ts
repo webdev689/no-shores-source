@@ -142,6 +142,15 @@ export interface AtEntrance {
   readonly breach?: string;
 }
 
+/** A story mission's run laid on land (`Mission.land`): its mission, the node it is laid on, its room's name, and the
+ *  patrol zone it was gone into from. */
+export interface InLandRun {
+  readonly mission: string;
+  readonly land: NodeInfo;
+  readonly room: string;
+  readonly zone: NodeInfo;
+}
+
 /** What a room's address asks of it for a player arriving as `arriving` says: the entrance they stand before, or the
  *  Breach's run they were launched for. */
 export const arrivalQuery = (arriving: AtEntrance): string =>
@@ -166,6 +175,7 @@ export interface Opened {
   readonly outpost?: OutpostJoined | null;
   readonly run?: InBreach;
   readonly launchedFor?: string;
+  readonly landRun?: InLandRun;
   readonly groundAt?: (x: number, y: number) => number | null;
   /** The ceiling the camera keeps under, where the place has one of its own (a home's, a cabin's). */
   readonly roof?: (x: number, y: number) => number | null;

@@ -55,7 +55,7 @@ import { worldOutput } from './uiSounds.ts';
 import type { UsePrompt } from './usePrompt.ts';
 import { type Dressed, dressInGear, fightShown, figureWhere, figuresEye, otherCards } from './footFigures.ts';
 import { ownCard, strikersOf } from './footFigures.ts';
-import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, Opened, Uses } from './footPlace.ts';
+import type { FootAsk, FootContext, FootFight, FootFrame, Heard, Held, InLandRun, Opened, Uses } from './footPlace.ts';
 import { closedIfThrown, laidOf } from './footPlace.ts';
 import { type OutpostHere, outpostAt } from './guild/outpostHere.ts';
 import { type InBreach, bearing } from './breachView.ts';
@@ -86,6 +86,8 @@ export class Foot {
   /** The dungeon the player plays in, or null on a node's land; the Breach's run, or null anywhere else. */
   readonly dungeon: InDungeon | null;
   readonly run: InBreach | null;
+  /** A story mission's run laid on land, or null anywhere else. */
+  readonly landRun: InLandRun | null;
   /** In a Breach's gate zone, the run its room was joined for, which a way back to the zone joins it for again. */
   readonly launchedFor: string | null;
   /** The patrol's node file's text, which a room alone opens its dungeons from. */
@@ -167,6 +169,7 @@ export class Foot {
     [this.text, this.dungeon, this.seas] = [opened.text, opened.dungeon, opened.seas];
     this.seen = seenCourse(opened, node, (blocks) => (this.boxes = blocks));
     [this.run, this.launchedFor] = [opened.run ?? null, opened.launchedFor ?? null];
+    this.landRun = opened.landRun ?? null;
     this.module = people.module;
     people.held.entrances.namesFrom(people.module, node);
     const felt = opened.dungeon?.layout && cameraFelt(opened.dungeon.layout, () => context.walker.player.body.z);

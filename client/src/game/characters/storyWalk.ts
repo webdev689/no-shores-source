@@ -4,7 +4,7 @@
 // place goes on along the story's way rather than out to sea, where a test character never goes.
 import type { QuestState } from '../../network/questMessages.ts';
 import { MISSIONS, type Mission, missionOfGoal } from '../missions.ts';
-import { openGoals } from '../quests/questBook.ts';
+import { openGoals, QUESTS } from '../quests/questBook.ts';
 import type { NodeInfo } from '../worldData.ts';
 
 /** The walk under way: its test rooms' instance, the story's task the page last heard, and whether it is the
@@ -18,10 +18,13 @@ interface Walk {
 }
 let walk: Walk | null = null;
 
-/** The places on the story's way: Overlook's social space and each story mission's patrol zone (`STORY_PLACES`). */
+/** The places on the story's way: Overlook's social space, each story mission's patrol zone (`STORY_PLACES`), and
+ *  the node a mission's run is laid on where it is laid on land. */
 const PLACES = new Set([
   'overlook-social',
-  ...MISSIONS.filter((mission) => !('house' in mission)).map((mission) => mission.node),
+  ...MISSIONS.filter((mission) => !('house' in mission)).flatMap((mission) =>
+    mission.land ? [mission.node, mission.land] : [mission.node],
+  ),
 ]);
 
 /** The walk under way, or null. */
@@ -39,7 +42,17 @@ export function endWalk(): void {
   walk = null;
 }
 
-/** The story's task the walker's room last told, so the next copy begins there. */
+/** Where a story lane stands along every story quest's tasks one after another, as a test copy counts its task
+ *  (`--story-<task>`); none off the story. */
+export function storyIndex(state: QuestState | null | undefined): number | undefined {
+  const quest = state ? QUESTS[state.quest - 1] : undefined;
+  if (!state || !quest?.story) return undefined;
+  const before = QUESTS.slice(0, state.quest - 1).filter((each) => each.story);
+  return before.reduce((sum, each) => sum + each.tasks.length, 0) + state.task;
+}
+
+/** The story's task the walker's room last told, counted along every story quest's (`storyIndex`), so the next copy
+ *  begins there. */
 export function heardTask(task: number | null | undefined): void {
   if (walk && task !== null && task !== undefined) walk.task = task;
 }

@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { QUESTS } from '../quests/questBook.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { characterMarked, keepTestRun } from './characterMark.ts';
 import { endWalk, enteringCopy, walkRoom, walking } from './storyWalk.ts';
 import { type StandingIn, enterTestRun, walkKept } from './testLaunch.ts';
+
+/** The first story quest's place among the quests, as the room counts them (from 1). */
+const STORY = QUESTS.findIndex((quest) => quest.id === 'under-the-downs') + 1;
 
 const storeOf = (kept: Record<string, string> = {}) => ({
   kept,
@@ -33,7 +37,7 @@ function watching(room: string | null) {
       intoRun: (node, run) => asked.push(`run ${node.id} ${run}`),
       toBreach: (run) => asked.push(`breach ${run}`),
       toPlace: (node) => asked.push(`place ${node}`),
-      story: () => ({ quest: 1, task: 3, counts: [], done: [], choices: [], at: null }),
+      story: () => ({ quest: STORY, task: 3, counts: [], done: [], choices: [], at: null }),
     },
     () => left++,
     { every: (work) => ((look = work), () => (stopped = true)), now: () => now },

@@ -1077,14 +1077,15 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 those its nodes list, its town first under Explore ([[Explore Hubs]]), any place no region lists, and the region's three
 dungeons of the day; the port and the Playlist only where that region holds the living port; and first of all, while the
 story's task leads to a mission (its way down, its guards, its fights and its boss, [[Quests]]), that mission's tile in
-the region holding its patrol zone; in Overlook's region alone, last, an Outposts tile over the region's outpost sites
-([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world boss has no tile until it
-is integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
-(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
-280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
-is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
-as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one after
-another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced motion).
+the region holding the land it is laid on, else its patrol zone; in Overlook's region alone, last, an Outposts tile over
+the region's outpost sites ([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world
+boss has no tile until it is integrated. They are rectangles of one size in a grid with 16 px between them, across the
+view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a
+view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides
+in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row
+(`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over the island at their
+foot. They rise into place one after another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px
+below (none under reduced motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
 texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
@@ -1233,10 +1234,12 @@ Playlist ("An Elite Dungeon drawn as it starts · Foes at level 32"), the Elite 
 place and its foes' level), and the Breach at Normal and at Hard ("From the gate in a copy of <zone> of its own",
 the Saltgrass Downs' name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
 `room_breach`); then, for each story mission, live or not ([[Mission 1 Plays in the Test Room Before It Ships Live]]),
-three: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", "· Not yet live" while it is
-not), "<mission> · The introduction" ("Her telling of the world, alone") and "<mission> · The caves" ("From the way down
-to <its boss>'s fall"). Each of the three is a walk of the story (`storyWalk.ts`): from Overlook's test copy at the
-story's first task, the same marked `#reel`, or the mission's test run at its way down. While a walk runs, every place
+its own: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", or "to setting sail" for
+one laid on land, "· Not yet live" while it is not), the first's "<mission> · The introduction" ("Her telling of the
+world, alone"), and "<mission> · The caves" ("From the way down to <its boss>'s fall"), or for one laid on land "·
+The harbour" ("From the way over to <its boss>'s duel"). Each is a walk of the story (`storyWalk.ts`): from Overlook's
+test copy at its story quest's first task, the same marked `#reel`, or the mission's test run at its way in, a task
+counted along every story quest's (`storyIndex`). While a walk runs, every place
 on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
 in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
 zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk

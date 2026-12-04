@@ -175,6 +175,14 @@ yet played by hand or with other players in a deployed room.
     Saltfang's bore since its last change (a darker far end, a rounder outline).
   - #316, Mission 1: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the
     Tithe's dig, Hask's phases, Thule's orders, the Test Room's three walks.
+  - #358, Mission 1 deeper: the five storeys' way walked end to end, each post's later stages coming up the way and
+    their barks, the Tithe's talk overheard before each post, the Reeve last at the fourth, the new dig's look round
+    its pit (a dead end, its portal on the west wall); tested offline only.
+  - #358, Mission 2: Tollhaven's harbour on a real GPU (its mole and fort, the dredged water, its decks over the
+    ground), Kerra's word on the next visit to Overlook, the way over the Downs, the four fights at the harbour's
+    places, the porter followed with his crate (and seen, his alarm), Calder's duel on the quay and his run for the
+    ship, the Tithe's ships and the frigate's turn out to sea, Kerra at the helm, the way out back aboard, the Test
+    Room's two Tollhaven entries; tested offline only, and the land run's test copy on the server unchecked.
   - #319: the dialogue, lore and flavour read in the game, the Compendium and on a hover card.
   - #306: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the
     wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a
@@ -288,9 +296,13 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   ([[On a Phone the Camera Stands as the Computer's, Follows the Ship at Sea, and the Quest List Folds at a Tap]]):
   the camera not yet pictured on the GPU, and a phone's plants' 512 px pictures, chosen for the high camera, unchecked
   under the nearer one.
-- **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
-  caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
-  ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
+- **Missions 1 and 2 live**: walk them in the Test Room (mission 1's three entries: the whole mission, the
+  introduction alone, the caves; mission 2's two: the whole mission, the harbour), then say whether they ship live;
+  the owner chose that mission 2 ships with mission 1. Shipping is `"live": true` in `content/quests/missions.json`
+  ([[Mission 1 Plays in the Test Room Before It Ships Live]]). Mission 2's calls are Claude's, each the owner's to
+  change ([[Mission 2 as Claude Builds It]]). The Test Room's tester hits far harder than a player
+  and never falls, so the mission plays much shorter there; whether its walk should play at a new player's strength
+  is asked in [[Open Questions]] (#358).
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -398,6 +410,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   thread. Seen in the probe's requests and unchecked: the boot asks the accounts who the player is (`/v1/me`) three
   times. knip now lists 438 TypeScript exports read only in their own file. The probe (a page that marks when the
   slots and their figures first draw) was scratch and is not kept: keeping it is a toolkit change to agree.
+- **Left by mission 2's audit (#358)**: the frigate's turn out to sea clears the quay's stone by its computed
+  clearance only, unseen. The way over lies at the Downs' edge toward the Weirlands' centre, south-west, where the
+  harbour lies south; Claude's call, the owner's to change.
 - **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
   the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
   between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and

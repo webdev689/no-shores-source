@@ -77,6 +77,10 @@ pub struct NodeFile {
     pub headings: BTreeMap<String, f64>,
     /// Its layout's paths, each its points, that a road's figure walks between places.
     pub paths: Vec<Vec<[f64; 2]>>,
+    /// In a harbour, where its ships lie (`layout::seat::Seating::moorings`): each her middle and the bearing her bow
+    /// points, the first at its quay, the rest at anchor.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub moorings: Vec<[f64; 3]>,
     /// In a patrol area, each run's name and the place of its sealed door, where an island's passages begin.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub doors: Vec<Place>,
@@ -220,6 +224,7 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             places,
             headings: BTreeMap::new(),
             paths,
+            moorings: Vec::new(),
             doors: Vec::new(),
             crossings: Vec::new(),
             landings: Vec::new(),
@@ -252,6 +257,7 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let headings = laid.map(headings_of).unwrap_or_default();
         let paths =
             laid.map(|layout| layout.paths.iter().map(|path| path.points.clone()).collect()).unwrap_or_default();
+        let moorings = laid.map(|layout| layout.seating.moorings.clone()).unwrap_or_default();
         let grounds = laid.and_then(grounds_of);
         let (doors, crossings) = (laid.map(doors_of).unwrap_or_default(), laid.map(crossings_of).unwrap_or_default());
         let breach = laid.and_then(breach_of);
@@ -273,6 +279,7 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             places,
             headings,
             paths,
+            moorings,
             doors,
             crossings,
             landings,

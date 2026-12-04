@@ -33,7 +33,7 @@ const names: Record<string, string> = {
   underbough: 'Underbough',
 };
 
-test('the six entries in the Playlist order, then each story mission’s three, named by the rules, each launching its own test room', () => {
+test('the six entries in the Playlist order, then each story mission’s, named by the rules, each launching its own test room', () => {
   const entries = testEntries(
     DRAWN,
     PLAN,
@@ -97,6 +97,18 @@ test('the six entries in the Playlist order, then each story mission’s three, 
         "From the way down to Bailiff Hask's fall · Not yet live",
         'node-saltgrass-downs--mission-1--story-1--test-ab12cd34',
       ],
+      [
+        'story',
+        'Tollhaven · The whole mission',
+        "From Kerra's call in Overlook to setting sail · Not yet live",
+        'node-overlook-social--story-9--test-ab12cd34',
+      ],
+      [
+        'story',
+        'Tollhaven · The harbour',
+        "From the way over to Portreeve Calder's duel · Not yet live",
+        'node-saltgrass-downs--mission-2--story-10--test-ab12cd34',
+      ],
     ],
   );
   for (const entry of entries) {
@@ -113,6 +125,6 @@ test('without the Breach read, its two are left out', () => {
       (id) => id,
       () => 0,
     ).map((entry) => entry.kind),
-    ['elite', 'abyss', 'week-elite', 'week-abyss', 'story', 'story', 'story'],
+    ['elite', 'abyss', 'week-elite', 'week-abyss', 'story', 'story', 'story', 'story', 'story'],
   );
 });

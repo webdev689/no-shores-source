@@ -12,7 +12,7 @@ import { activitiesAt, eliteRun } from './activities.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import { askLayout, type DungeonAsk, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
 import { BEFORE_DOOR_M, beforeDoor, type Entrance } from './entrances.ts';
-import type { AtEntrance } from './footPlace.ts';
+import type { AtEntrance, InLandRun } from './footPlace.ts';
 import { delveBase, delveLaid } from './guild/delveRoom.ts';
 import { gateOut } from './guild/outpostHere.ts';
 import { weekOf } from './guild/guildLaw.ts';
@@ -23,7 +23,7 @@ import type { DungeonDoor } from './isleLaw.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { PropTable } from '../models/tables.ts';
 import { dungeonRoom, nodeOfRoom, nodeRoom, runInstance, runOf, sharedRun, startedAtSea } from './rooms.ts';
-import { MISSIONS, missionAt, missionRoom, mouthOf } from './missions.ts';
+import { MISSIONS, type Mission, missionAt, missionRoom, mouthOf } from './missions.ts';
 import { THROAT_NAME } from './saltfang.ts';
 import type { NodeInfo } from './worldData.ts';
 import type { InBreach } from './breachView.ts';
@@ -38,6 +38,7 @@ export interface TripFoot {
   readonly seas: Difficulty;
   readonly dungeon: InDungeon | null;
   readonly run: InBreach | null;
+  readonly landRun?: InLandRun | null;
   readonly held: { readonly entrances: { readonly entrances: readonly Entrance[] } };
   readonly gear: { readonly gear: GearState | null; ask(ask: GearAsk): void } | null;
 }
@@ -75,6 +76,13 @@ export interface TripGame {
   readonly intoDwelling?: (into: DwellingInto) => Promise<void>;
   /** Into a Breach's run, from its gate or a company member's place. */
   readonly intoBreach?: (into: InBreach) => Promise<void>;
+  /** Into a story mission's run laid on land, on its node as its landmass lays it. */
+  readonly intoLandRun: (into: InLandRun) => Promise<void>;
+  /** The nodes of the landmass shown as it lays them, with their places: a mission's run on land stands on one. */
+  readonly landNodes: () => readonly NodeInfo[];
+  /** Runs `work` on the landmass `continent`, opened first where another is shown, the one left put back should the
+   *  work fail (`tripBack.ts` `onOtherLand`). */
+  readonly onLand: (continent: string, work: () => Promise<void>) => Promise<void>;
   /** Back aboard where the ship lies: over the island's tiles where it waits off the open landmass, else at sea. */
   readonly ontoSea: (back?: SeaBack) => Promise<void>;
   readonly companyPlaces: () => Promise<readonly (string | null)[]>;
@@ -146,7 +154,10 @@ export function dungeonTrips(
    *  room, not the place on foot, so a dungeon stood in again when the way out of it failed is left the same way. */
   let out: { readonly room: string; readonly way: (fell: boolean) => void } | null = null;
   /** The way out of the dungeon stood in: none from a place it is not the way out of. */
-  const wayOut = (foot: TripFoot | null) => (foot?.dungeon && out?.room === foot.dungeon.room ? out.way : null);
+  const wayOut = (foot: TripFoot | null) => {
+    const room = foot?.dungeon?.room ?? foot?.landRun?.room;
+    return room !== undefined && out?.room === room ? out.way : null;
+  };
   /** Out of the dungeon stood in by the way it was gone into. */
   const leave = (fell: boolean) => wayOut(game.foot())?.(fell);
   /** A dungeon's room at `seas` from its name before any run: shared at Normal unless it is `always` a run, else the
@@ -201,6 +212,30 @@ export function dungeonTrips(
       await game.drawers.show(layout, outside.node, entrance);
       out = { room: named, way: (fell) => away(layout, fell) };
     };
+  /** Into a story mission's run laid on land (`Mission.land`), gone into from `zone`'s mouth: on its node as the
+   *  zone's landmass lays it, that landmass opened first where another is shown (a member joined from another
+   *  island). Out of it only by the player's ship, back aboard where it lies (`ontoSea`), as the owner chose. A node
+   *  its landmass does not lay is refused, and the trip that fails says so. */
+  const intoLand = (
+    kind: 'enter' | 'join',
+    into: { readonly zone: NodeInfo; readonly mission: Mission },
+    room: () => Promise<string>,
+  ) => {
+    const { zone, mission } = into;
+    const work = async () => {
+      const land = game.landNodes().find((each) => each.id === mission.land);
+      if (!land) throw new Error(`${mission.name} is not on its landmass`);
+      const named = await room();
+      await game.intoLandRun({ mission: mission.id, land, room: named, zone });
+      out = {
+        room: named,
+        way: (fell) => game.travel({ kind: 'surface', name: mission.name, fell }, () => game.ontoSea()),
+      };
+    };
+    game.travel({ kind, node: `${zone.id}--${mission.id}`, name: mission.name }, () =>
+      game.onLand(zone.continent, work),
+    );
+  };
   /** Into a region's dungeon at `tier` by its run, from the sea or by a company member's place; out back onto the
    *  sea. */
   const intoRegion = (dungeon: RegionDungeon, tier: number, room: () => Promise<string>, kind: 'enter' | 'join') => {
@@ -234,6 +269,7 @@ export function dungeonTrips(
         // On a walk of the story, its test run at the task the walker stands at.
         const walked = walkRun(base);
         const room = walked ? async () => (enteringCopy(), walked) : roomFor(base, 'normal', true);
+        if (mission.land) return intoLand('enter', { zone: node, mission }, room);
         const work = into(outside, { number, ask }, 'normal', room, away, entrance);
         game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name }, work);
         return;
@@ -317,6 +353,8 @@ export function dungeonTrips(
       const mission = MISSIONS.find((each) => each.id === where.mission && each.node === node.id);
       const mouth = mission ? mouthOf(node.id, mission.id) : null;
       if (mission && mouth !== null) {
+        // On land its zone's landmass is opened as the join's own (`opened`) would be.
+        if (mission.land) return intoLand('join', { zone: node, mission }, async () => place);
         const ask = { mission: mission.id, name: mission.name };
         const work = opened((laid) =>
           into(
@@ -357,6 +395,7 @@ export function dungeonTrips(
       const mission = MISSIONS.find((each) => each.id === where.mission && each.node === node.id);
       const mouth = mission ? mouthOf(node.id, mission.id) : null;
       if (mission && mouth !== null) {
+        if (mission.land) return intoLand('enter', { zone: node, mission }, async () => run);
         const ask = { mission: mission.id, name: mission.name };
         const text = JSON.stringify({ id: node.id, kind: node.kind, name: node.name });
         const work = into(

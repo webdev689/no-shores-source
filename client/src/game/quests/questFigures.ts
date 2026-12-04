@@ -2,13 +2,14 @@
 // and a tail's quarry, on foot), each in its look, going or standing as the room says and facing as it sends, drawn
 // between the room's last two words on it as other players are between snapshots; and the ward a defence keeps, as
 // the figure its goal names or as a mark on the ground (footGear.ts), with a plate over it in the players' green giving
-// its name and its health, held in view as a fought foe's.
+// its name and its health, held in view as a fought foe's; and the sealed crate the story's porter carries.
+import { beforeCard, carriedChestProps, type EventProp } from '../../city/eventProps.ts';
 import type { MarkedFoe } from '../../combat/foePlate.ts';
 import { FIGURE_STATES, type QuestFigure, type QuestState } from '../../network/questMessages.ts';
 import type { Cast } from '../../speech/cast.ts';
 import type { FoeType } from '../../rules/roster.ts';
 import { ACTOR_IDS, type Actor } from '../prologue/actors.ts';
-import { goalOf } from './questBook.ts';
+import { goalOf, walked } from './questBook.ts';
 import { SPEAKERS, faceOf, speakerFace } from './questLooks.ts';
 
 /** The figures' and the ward's numbers among the placed figures, clear of the story's own. */
@@ -106,6 +107,30 @@ export function questActors(
   if (!ward || !who) return actors;
   const z = groundAt(ward.x, ward.y) ?? 0;
   return [...actors, { id: WARD_ID, ...speakerFace(who), anim: 'idle', x: ward.x, y: ward.y, z, facing: 0 }];
+}
+
+/** The story's step whose quarry carries one of the sealed crates to the ship: the porter at Tollhaven. */
+const CRATE_STEP = { quest: 'tollhaven', task: 'follow-the-porter' } as const;
+/** How the porter holds his crate: its foot this far over his feet, metres, and its size a share of a chest's. */
+const CRATE = { liftM: 0.75, scale: 0.5 } as const;
+
+/** The sealed crate the quarry of the story's step `story` carries to the ship, a small chest held shut at his hands
+ *  as each of `actors` is drawn for an eye at `eye`, before his figure as a carried shard is (`beforeCard`); none
+ *  for any other step's figures. */
+export function cratesCarried(
+  story: QuestState | null | undefined,
+  actors: readonly Actor[],
+  eye: readonly [number, number, number],
+): EventProp[] {
+  const now = walked(story);
+  // The figures are the story's only while its step runs: they are sent to the story's lane only then.
+  const running = (story?.figures?.length ?? 0) > 0;
+  if (!running || now?.quest.id !== CRATE_STEP.quest || now.task.id !== CRATE_STEP.task) return [];
+  return actors.flatMap((actor) => {
+    if (actor.id === WARD_ID) return [];
+    const [x, y, z] = beforeCard([actor.x, actor.y, actor.z], actor.facing, eye);
+    return carriedChestProps([x, y, z + CRATE.liftM], actor.facing, CRATE.scale);
+  });
 }
 
 /** The ward's plate as the fight's display draws a companion's: its name (its goal's, or its figure's in `cast`) and

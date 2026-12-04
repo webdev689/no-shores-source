@@ -251,13 +251,50 @@ export function chestProps(chest: ChestLike): EventProp[] {
 
 const PLAIN_CHEST = ['chest', 'chest-lid'] as const;
 
-/** A chest's body at its foot turned `turn`, and its lid at its hinge swung open as far as `opened` seconds say. */
-function chestPair(body: PropModule, lid: PropModule, foot: Point, turn: number, opened: number | null): EventProp[] {
-  const standing = prop(body, foot, turn);
+/** A chest's body at its foot turned `turn`, `scale` its size, and its lid at its hinge swung open as far as `opened`
+ *  seconds say. */
+function chestPair(
+  body: PropModule,
+  lid: PropModule,
+  foot: Point,
+  turn: number,
+  opened: number | null,
+  scale = 1,
+): EventProp[] {
+  const standing = prop(body, foot, turn, { scale });
   const swung = opened === null ? 0 : ease(opened / MOTION.lidOpenS) * MOTION.lidOpenRad;
   const hinge = propPoint(standing, moduleSocket(moduleNumber(body), 'hinge'));
   const glow = opened === null ? 0.8 : 1.4;
-  return [{ ...standing, glow }, prop(lid, hinge, turn, { lid: swung, glow })];
+  return [{ ...standing, glow }, prop(lid, hinge, turn, { lid: swung, glow, scale })];
+}
+
+/** A plain chest carried shut, its foot at `foot`, turned `turn` and `scale` its size: a sealed crate in a figure's
+ *  hands. */
+export function carriedChestProps(foot: Point, turn: number, scale: number): EventProp[] {
+  return chestPair(PLAIN_CHEST[0], PLAIN_CHEST[1], foot, turn, null, scale);
+}
+
+/** Where a thing held at a figure's off hand stands, metres from its feet: out to that side, and before its card,
+ *  toward the eye. */
+const HAND = { left: 0.42, before: 0.3 } as const;
+
+/** A thing held at the off hand of a figure at `feet` facing `facing`, seen from `eye`, at its feet's height (the
+ *  drawer or the holder lifts it to the hand). A figure is a card turned to the eye, so the thing stands just before
+ *  the card, on the side of it the off hand shows on: placed at the hand itself, it would stand behind the card as
+ *  often as before it, and the figure would hide it. */
+export function beforeCard(feet: Point, facing: number, eye: Point): Point {
+  const [toX, toY] = [eye[0] - feet[0], eye[1] - feet[1]];
+  const far = Math.hypot(toX, toY) || 1;
+  const [nearX, nearY] = [toX / far, toY / far];
+  // The eye's right, looking at the figure; the off hand shows on the side its left lies toward.
+  const [rightX, rightY] = [nearY, -nearX];
+  const [handX, handY] = [-Math.cos(facing), -Math.sin(facing)];
+  const side = handX * rightX + handY * rightY > 0 ? 1 : -1;
+  return [
+    feet[0] + side * rightX * HAND.left + nearX * HAND.before,
+    feet[1] + side * rightY * HAND.left + nearY * HAND.before,
+    feet[2],
+  ];
 }
 
 /** A chest a patrol stands (game/finds.ts) as a public event's plain chest and its lid, its lid swinging back as the

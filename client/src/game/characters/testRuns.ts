@@ -77,37 +77,45 @@ export function testEntries(
   ];
 }
 
-/** The file's story quest's tasks. */
-const STORY_TASKS = book.quests.find((quest) => 'story' in quest && quest.story)?.tasks ?? [];
+/** The file's story quests, and their tasks one after another: a test copy's story task counts along them all. */
+const STORIES: readonly { readonly tasks: readonly { readonly goals: readonly object[] }[] }[] = book.quests.filter(
+  (quest) => 'story' in quest && quest.story,
+);
+const STORY_TASKS = STORIES.flatMap((quest) => quest.tasks);
 
-/** A story mission's three entries: the whole mission from Kerra's call in Overlook, its introduction alone, and its
- *  caves from the way down to its boss's fall; each a walk of the story through test copies, whether it is live or not
- *  (bible: "Mission 1 Plays in the Test Room Before It Ships Live"). */
+/** A story mission's entries: the whole mission from Kerra's call in Overlook, the first's introduction alone, and its
+ *  run (the caves from the way down to its boss's fall, or a harbour's from the way over to its boss's duel); each a
+ *  walk of the story through test copies, whether it is live or not (bible: "Mission 1 Plays in the Test Room Before
+ *  It Ships Live"). */
 function storyEntries(mission: (typeof MISSIONS)[number]): TestEntry[] {
   const down = STORY_TASKS.findIndex((task) =>
     task.goals.some((goal) => missionOfGoal(goal as { node?: string; place?: string })?.id === mission.id),
   );
-  if (down < 0) return [];
-  const overlook = (instance: string) => `node-overlook-social--story-0--test-${instance}`;
+  const story = STORIES.find((quest) => quest.tasks.some((task) => task === STORY_TASKS[down]));
+  if (down < 0 || !story) return [];
+  const begin = STORY_TASKS.indexOf(story.tasks[0] ?? STORY_TASKS[down]!);
+  const overlook = (instance: string) => `node-overlook-social--story-${begin}--test-${instance}`;
   const shipped = mission.live ? '' : ' · Not yet live';
-  return [
-    {
-      kind: 'story',
-      name: `${mission.name} · The whole mission`,
-      about: `From Kerra's call in Overlook to Thule's orders${shipped}`,
-      room: overlook,
-    },
-    {
-      kind: 'story',
-      name: `${mission.name} · The introduction`,
-      about: 'Her telling of the world, alone',
-      room: (instance) => `${overlook(instance)}#reel`,
-    },
-    {
-      kind: 'story',
-      name: `${mission.name} · The caves`,
-      about: `From the way down to ${mission.boss.type}'s fall${shipped}`,
-      room: (instance) => `${missionRoom(mission)}--story-${down}--test-${instance}`,
-    },
-  ];
+  const [part, from, end, last] = mission.land
+    ? ['The harbour', 'the way over', 'duel', 'setting sail']
+    : ['The caves', 'the way down', 'fall', "Thule's orders"];
+  const whole: TestEntry = {
+    kind: 'story',
+    name: `${mission.name} · The whole mission`,
+    about: `From Kerra's call in Overlook to ${last}${shipped}`,
+    room: overlook,
+  };
+  const introduction: TestEntry = {
+    kind: 'story',
+    name: `${mission.name} · The introduction`,
+    about: 'Her telling of the world, alone',
+    room: (instance) => `${overlook(instance)}#reel`,
+  };
+  const run: TestEntry = {
+    kind: 'story',
+    name: `${mission.name} · ${part}`,
+    about: `From ${from} to ${mission.boss.type}'s ${end}${shipped}`,
+    room: (instance) => `${missionRoom(mission)}--story-${down}--test-${instance}`,
+  };
+  return begin === 0 ? [whole, introduction, run] : [whole, run];
 }

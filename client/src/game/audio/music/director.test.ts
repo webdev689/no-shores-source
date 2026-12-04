@@ -5,7 +5,7 @@ import { ARRIVAL_HUSH_S, type HeardFoe, type Hearing } from './directorLaw.ts';
 import type { BandHeard } from './band.ts';
 import { fmVoice, noteToHz } from './fmBank.ts';
 import { type Song, makeSong, midiNote } from './score.ts';
-import { hushed } from '../../prologue/music.ts';
+import { hushed, sung } from '../../prologue/music.ts';
 
 const scores = overlookScores();
 /** The scores with the green family's fight and Saltmere's theme unwritten. */
@@ -448,4 +448,15 @@ test("a reel's silence lets a boss's fall sting fade with the song, and leaves t
   frames({ ...island, foes: [thule] }, 3);
   frames(hushed(), 4);
   assert.equal(ducks.at(-1), 1, "the prologue's silence lets the ambience back");
+});
+
+test('after a reel, which draws the ambience back itself, the story’s theme lowers it again as Kerra’s talk goes on', () => {
+  const { frames, ducks } = directed();
+  frames(sung('theme', 'tension'), 3);
+  assert.deepEqual(ducks, [0.8], 'a little under her theme');
+  // Her reel plays its own score, and gives the world's ambience back whole as the view comes back (`reelSound.ts`).
+  frames(hushed(false, true), 6);
+  assert.deepEqual(ducks, [0.8], 'left where it stood under the reel');
+  frames(sung('theme', 'tension'), 3);
+  assert.deepEqual(ducks, [0.8, 0.8], 'lowered again under her theme, not left whole');
 });

@@ -13,6 +13,10 @@ import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { STOREYED } from './dungeonMap/mapStoreys.test.ts';
 import type { FigureView } from './figureView.ts';
 import type { Foot, FootFrame } from './foot.ts';
+import { countingGpu } from '../gpuForTests.ts';
+import { Stack } from '../ui/stack.ts';
+import { ReelPlayer } from './reels/reelPlayer.ts';
+import { drawnAtOnce } from './reels/reelsForTests.ts';
 
 test('each frame writes the sky it is drawn under: a dungeon entered straight from a run draws under none of the run', () => {
   // A device whose every call answers another such stand-in, but a pipeline built off the frame, which never comes.
@@ -90,7 +94,7 @@ test("low health's grey edge drains a run's frame and a dungeon's as it drains t
   }
 });
 
-test('a player who falls with the map open has it shut, so the death screen shows', () => {
+test('a player who falls with the map open has it shut, so the death screen shows; so has one as a reel takes the view', async () => {
   const stand: object = new Proxy(function stub() {}, {
     get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => 0 : stand),
     apply: () => stand,
@@ -121,6 +125,26 @@ test('a player who falls with the map open has it shut, so the death screen show
     const fallen = { ...standing, fallen: true, otherPlayers } as unknown as Foot;
     drawers.draw(fallen, shown, { width: 64, height: 36 }, 1, fight, undefined, {}, null, you);
     assert.equal(DUNGEON_MAP.open, false);
+    // Thule's orders, as Hask falls with the map up: its black would stand behind the map, held there.
+    DUNGEON_MAP.toggle();
+    const reels = new ReelPlayer({
+      ...{ gpu: countingGpu().gpu, stack: new Stack(), reels: { only: { who: 'teller', plates: [] } } },
+      screen: {
+        ...{ fade: () => {}, bars: () => {}, showLoading: () => {}, showSkip: () => {} },
+        ...{ skipClear: () => ({ width: 0, height: 0 }), holdTouches: () => {} },
+      },
+      cast: { speakers: {}, voices: {} },
+      soundOut: () => null,
+      viewSize: () => ({ width: 64, height: 36 }),
+      draw: drawnAtOnce,
+      view: () => ({ draw: () => undefined, destroy: () => undefined }),
+    });
+    const played = reels.playReel('only');
+    const alive = { ...standing, fallen: false, otherPlayers } as unknown as Foot;
+    drawers.draw(alive, shown, { width: 64, height: 36 }, 1, fight, undefined, {}, null, you);
+    assert.equal(DUNGEON_MAP.open, false, 'shut as the reel takes the view');
+    reels.stop();
+    await played;
   } finally {
     DUNGEON_MAP.leave();
   }

@@ -339,6 +339,9 @@ table Gear {
   fish_biggest: [ushort];
   rod_skin: ushort;
   rod_skins: [ushort];
+  // While a step of the story walked runs in their room (its second mission's follow), each of its task's goals'
+  // failures this task, as quest_fails holds the road's; empty while none runs.
+  story_fails: [ushort];
 }
 
 // What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor

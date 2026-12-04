@@ -408,11 +408,14 @@ export function missionUnderWay(story: QuestState | null | undefined): Mission |
   );
 }
 
-/** The story's mission under way as its tile: its name, its levels, its caves and its company, and its press landing
- *  at the landing zone nearest its mouth. */
+/** The story's mission under way as its tile: its name, its levels, its kind (its caves, or the harbour it is laid on)
+ *  and its company, and its press landing at the landing zone nearest its mouth. */
 function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): IslandEntry {
+  const kind = mission.land
+    ? 'A harbour the Grey Tithe hold, then its quay'
+    : `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`;
   const rows: [string, string][] = [
-    ['Kind', `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`],
+    ['Kind', kind],
     ['Company', 'Alone or with your company'],
     ['Landing', mission.landing],
   ];
@@ -431,8 +434,9 @@ function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): Isl
 /** The panel over `landmass`, `docked` at its port or gone ashore on its coast. With the `ship`'s place, an island
  *  cut into regions shows the region it lies off (whose centre is nearest): its town to explore from, its places and
  *  its dungeons of the day, and the port and the Playlist only where it holds the port; the story's mission under way
- *  first, in its patrol zone's region; the Outposts tile over its outpost sites only where it holds Overlook. A
- *  desolate city's social space is no landing and is listed nowhere; the world boss is listed nowhere yet. */
+ *  first, in the region of the land it is laid on, else of its patrol zone; the Outposts tile over its outpost sites
+ *  only where it holds Overlook. A desolate city's social space is no landing and is listed nowhere; the world boss is
+ *  listed nowhere yet. */
 export function islandPanelOf(
   landmass: Pick<Landmass, 'id' | 'plan' | 'nodes' | 'regions'>,
   docked: boolean,
@@ -460,10 +464,10 @@ export function islandPanelOf(
     (node) => isExploreHub(node) && (!region || regionHolds(regions, region, node.id)),
   );
   if (towns.length) groups.unshift({ title: KIND_WORDS.explore, entries: towns.map(exploreEntry) });
-  // The story's mission under way stands first, in the region holding its patrol zone.
+  // The story's mission under way stands first, in the region of its land, else of its patrol zone.
   const mission = missionUnderWay(facts.story);
   const zone = mission && landmass.nodes.find((node) => node.id === mission.node);
-  if (mission && zone && (!region || regionHolds(regions, region, zone.id)))
+  if (mission && zone && (!region || regionHolds(regions, region, mission.land ?? zone.id)))
     groups.unshift({ title: 'Story', entries: [missionEntry(mission, zone, facts)] });
   const named = region ? regionWords(region.name) : null;
   const depths = region ? depthsEntries(landmass.id, regions.indexOf(region), facts) : [];

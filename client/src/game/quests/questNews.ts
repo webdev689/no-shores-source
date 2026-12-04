@@ -36,16 +36,18 @@ export function keptOf(gear: GearState | null, story = false): Kept | null {
   const quest = story ? gear?.story : gear?.quest;
   if (!gear || !quest || quest.claimed === false) return null;
   if (story) {
-    const read = keptOf({ ...gear, quest });
+    const read = keptOf({ ...gear, quest, story: undefined });
     return read && { ...read, earned: [], choices: [], houseGifts: 0 };
   }
   const { done, choices, counts, fails = [], figures = [] } = quest;
+  // The figure walking is the story's while its step runs (`storyOf`), never the road's then.
+  const storyStepping = (gear.story?.fails?.length ?? 0) > 0;
   return {
     quest: quest.quest,
     task: quest.task,
     counts,
     fails,
-    figures: figures.map((figure) => figure.state),
+    figures: storyStepping ? [] : figures.map((figure) => figure.state),
     done,
     pledge: gear.standing?.pledge ?? 0,
     aurem: gear.aurem,

@@ -23,7 +23,7 @@ fn court() -> (Room, PlayerId, FighterId) {
 }
 
 /// Lands `damage` of the player's swing on a foe, as the room settles a blow it judged a hit.
-fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64) {
+pub(crate) fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: f64) {
     let blow = Blow {
         striker: player,
         kind: BlowKind::Swing(Stroke::Down),

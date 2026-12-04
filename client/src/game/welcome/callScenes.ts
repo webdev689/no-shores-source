@@ -21,11 +21,11 @@ export function calledScenes(quests: readonly QuestLine[] = QUESTS): ReadonlySet
 export function callDue(
   gear: GearState | null,
   quests: readonly QuestLine[] = QUESTS,
-): { readonly key: string; readonly scene: string } | null {
+): { readonly key: string; readonly scene: string; readonly quest: string } | null {
   const now = walked(gear?.story, quests);
   const open = (goal: Goal, index: number) =>
     goal.kind === 'talk' && goal.to === CALLER && (now?.counts[index] ?? 0) < (goal.count ?? 1);
   const goal = now?.task.goals.find(open);
   if (!now?.quest.story || !goal?.scene) return null;
-  return { key: `${now.quest.id} ${now.task.id}`, scene: goal.scene };
+  return { key: `${now.quest.id} ${now.task.id}`, scene: goal.scene, quest: now.quest.id };
 }

@@ -217,6 +217,15 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     tone: 0,
     outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
   },
+  // Portreeve Calder, the Tithe's officer over Tollhaven, dressed for the quay and not the field: iron at the
+  // shoulders over leather, a short cloak, bareheaded, so he is never taken for Hask or the High Assessor.
+  55: clothes(
+    'male',
+    0.45,
+    { pauldrons: 'iron', cuirass: 'leather', gauntlets: 'leather', boots: 'leather' },
+    { shirt_long_v: 'Grey', breeches: 'DarkBrown', formal_tunic: 'Grey', casual_cloak_short: 'Grey' },
+    { style: 'crop', colour: 'brown', beard: 'full' },
+  ),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

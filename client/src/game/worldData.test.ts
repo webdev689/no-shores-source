@@ -5,16 +5,17 @@ import { arrivalAt, ringMiddle, sitesOf, type WorldData } from './worldData.ts';
 
 const saltmere = readFileSync(new URL('../../../content/world/land/continent-1.json', import.meta.url), 'utf8');
 
-test("Saltmere's edits file holds Overlook, its eight places, its nine outpost slots and its town", () => {
+test("Saltmere's edits file holds Overlook, its nine places, its nine outpost slots and its town", () => {
   const { city, nodes } = sitesOf('continent-1', saltmere, []);
   assert.equal(city?.name, 'Overlook');
   assert.equal(city?.motif, 'beacon');
-  assert.equal(nodes.length, 18);
+  assert.equal(nodes.length, 19);
   const kinds = nodes.map((node) => node.kind).sort();
   assert.deepEqual(kinds, [
     'boss',
     'dungeon',
     'dungeon',
+    'mission',
     'mission',
     'mission',
     'mission',
@@ -72,5 +73,5 @@ test('a port city’s social space is arrived at by its name; a desolate city’
 test('every patrol area and mission is locked but those the open list names; other kinds never are', () => {
   const { nodes } = sitesOf('continent-1', saltmere, ['saltgrass-downs', 'tidewall']);
   const locked = nodes.filter((node) => node.locked).map((node) => node.id);
-  assert.deepEqual(locked.sort(), ['broken-causeway', 'burned-mill', 'shrine-tides']);
+  assert.deepEqual(locked.sort(), ['broken-causeway', 'burned-mill', 'shrine-tides', 'tollhaven']);
 });

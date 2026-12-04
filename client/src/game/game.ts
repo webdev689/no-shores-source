@@ -17,9 +17,8 @@ import { arriving, type Flow, type Happening, next, onTheSea } from './flow.ts';
 import { keepPlace, placeKept, placeNow, resume } from './relog.ts';
 import { lieOffRegionLeft, zoneLeft } from './regionLeft.ts';
 import { Foot, type FootContext } from './foot.ts';
-import { enterBreachRun, enterDungeon } from './footEntries.ts';
+import { enterBreachRun, enterDungeon, enterLandRun } from './footEntries.ts';
 import type { TripGame } from './dungeonTrips.ts';
-import type { InBreach } from './breachView.ts';
 import { DungeonDrawers } from './dungeonDrawers.ts';
 import { startActivities } from './activityScreens.ts';
 import { HelmMap } from './helmMap.ts';
@@ -70,6 +69,7 @@ import { startTravel } from './travel.ts';
 import { Drain } from './drain.ts';
 import { leaveOnWalk } from './characters/storyWalk.ts';
 import { returnToShip } from './toShip.ts';
+import { onOtherLand } from './tripBack.ts';
 import { fastTravel } from './fastTravel.ts';
 import { dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { obtainedLayer } from './obtained.ts';
@@ -101,9 +101,10 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     const [isle, land] = [islesView.groundAt(x, y), scene.groundAt(x, y)];
     return isle === null ? land : land === null ? isle : Math.max(isle, land);
   };
-  // The ways onto foot into a dungeon, a Breach's run and a patrol zone, each as `goInto` goes.
+  // The ways onto foot into a dungeon, a Breach's run, a mission's run on land and a patrol zone, as `goInto` goes.
   const intoDungeon: TripGame['intoDungeon'] = (...into) => goInto(() => enterDungeon(footContext, ...into));
-  const intoBreach = (into: InBreach) => goInto(() => enterBreachRun(footContext, into));
+  const intoBreach = (into: Parameters<typeof enterBreachRun>[1]) => goInto(() => enterBreachRun(footContext, into));
+  const intoLandRun = (into: Parameters<typeof enterLandRun>[1]) => goInto(() => enterLandRun(footContext, into));
   const ontoPatrol: TripGame['ontoPatrol'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
   const ways = { tell: (words: string) => tell(words), leave: () => onFoot.leaveDwelling?.() };
   const intoDwelling = (into: Parameters<typeof enterDwelling>[1]) =>
@@ -111,11 +112,12 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   // The activities: the dungeons' ways in and out, their screens, and the sea's word of gear.
   const { trips, screens, onFoot, heed } = startActivities(world.nodes, link, {
     ...{ foot: () => playing.foot, landNodes: () => playing.landmass.nodes },
+    onLand: (id, work) => onOtherLand({ now: () => playing.landmass, open: () => landOf(id), put: putBack }, work),
     atSea: () => (onTheSea(playing.flow) ? (playing.sea?.gear?.gear ?? null) : undefined),
     travel: (happening, work) => travel(happening, work),
     tell: (words) => tell(words),
     module: roomModule,
-    ...{ intoDungeon, intoBreach, ontoPatrol, intoDwelling },
+    ...{ intoDungeon, intoBreach, intoLandRun, ontoPatrol, intoDwelling },
     ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
@@ -303,7 +305,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       trips.enterSeaDungeon,
     );
   const { travel, behindVeil, retry, tell, wayOut } = startTravel({
-    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, ontoPatrol },
+    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, intoLandRun, ontoPatrol },
     ...{ ashore: () => ashore, zoneBack: () => passages.rejoin() },
     backAshore: async (held) => {
       await goInto(() => isleFoot(held, ashoreWord));
@@ -378,15 +380,8 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   /** Joins a company member where they play, on any landmass, at their seas, the ship staying; online, a member at
    *  sea aboard their ship (`companyJoin.ts`). */
   const joinAt = companyJoin({
-    ...{
-      landmass: () => playing.landmass,
-      world,
-      open: landOf,
-      put: putBack,
-      travel,
-      intoDungeon: trips.join,
-      intoRegion: trips.joinRegion,
-    },
+    ...{ landmass: () => playing.landmass, world, open: landOf, put: putBack, travel },
+    ...{ intoDungeon: trips.join, intoRegion: trips.joinRegion },
     now: () => {
       const { flow, sea, foot } = playing;
       return {

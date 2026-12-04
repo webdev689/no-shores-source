@@ -1910,6 +1910,191 @@
           }
         }
       ]
+    },
+    {
+      "id": "tollhaven",
+      "name": "Tollhaven",
+      "faction": 0,
+      "story": true,
+      "begin": "kerraHarbour",
+      "tasks": [
+        {
+          "id": "hear-kerra-out",
+          "task": "Hear Kerra out",
+          "goals": [
+            {
+              "kind": "talk",
+              "to": "stranger",
+              "scene": "kerraHarbour",
+              "text": "Kerra, in Overlook"
+            }
+          ]
+        },
+        {
+          "id": "the-way-over",
+          "task": "Find the way over",
+          "goals": [
+            {
+              "kind": "reach",
+              "node": "saltgrass-downs",
+              "place": "The way over",
+              "text": "The cut in the chalk, on the Saltgrass Downs"
+            }
+          ],
+          "end": "downsOver"
+        },
+        {
+          "id": "the-watch-over",
+          "task": "Get past the watch",
+          "goals": [
+            {
+              "kind": "kill",
+              "node": "saltgrass-downs",
+              "place": "The way over",
+              "count": 3,
+              "spawn": [
+                [
+                  "Runner",
+                  "Minor"
+                ],
+                [
+                  "Crossbowman",
+                  "Minor"
+                ],
+                [
+                  "Enforcer",
+                  "Major"
+                ]
+              ],
+              "text": "The watch on the way over"
+            }
+          ],
+          "end": "overClear"
+        },
+        {
+          "id": "the-tally-yard",
+          "task": "Take the tally yard",
+          "start": "harbourFirst",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-2",
+              "place": "The Tally Yard",
+              "text": "The Tally Yard"
+            }
+          ],
+          "end": "tallyYardWon"
+        },
+        {
+          "id": "the-bonded-stores",
+          "task": "Take the bonded stores",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-2",
+              "place": "The Bonded Stores",
+              "text": "The Bonded Stores"
+            }
+          ],
+          "end": "bondedStoresWon"
+        },
+        {
+          "id": "the-crane-wharf",
+          "task": "Take the crane wharf",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-2",
+              "place": "The Crane Wharf",
+              "text": "The Crane Wharf"
+            }
+          ],
+          "end": "craneWharfWon"
+        },
+        {
+          "id": "follow-the-porter",
+          "task": "Follow the last crate",
+          "goals": [
+            {
+              "kind": "tail",
+              "node": "saltgrass-downs--mission-2",
+              "from": "The Bonded Stores",
+              "to": "The Long Quay",
+              "foe": "Runner",
+              "far": 10,
+              "near": 40,
+              "greet": "porterSets",
+              "noticed": "porterAlarm",
+              "alarm": [
+                [
+                  "Enforcer",
+                  "Major"
+                ],
+                [
+                  "Collector",
+                  "Minor"
+                ],
+                [
+                  "Crossbowman",
+                  "Minor"
+                ]
+              ],
+              "text": "Follow the porter to the ship, unseen"
+            }
+          ],
+          "end": "porterAboard"
+        },
+        {
+          "id": "the-battery",
+          "task": "Silence the battery",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-2",
+              "place": "The Battery",
+              "text": "The Battery"
+            }
+          ],
+          "end": "batteryWon"
+        },
+        {
+          "id": "portreeve-calder",
+          "task": "Stop Portreeve Calder",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "saltgrass-downs--mission-2",
+              "place": "The Long Quay",
+              "text": "Portreeve Calder, on the quay"
+            }
+          ],
+          "end": "calderAboard"
+        },
+        {
+          "id": "set-sail",
+          "task": "Set sail with Kerra",
+          "start": "kerraAboard",
+          "goals": [
+            {
+              "kind": "sail",
+              "act": "board",
+              "text": "Go aboard your ship"
+            },
+            {
+              "kind": "sail",
+              "act": "sail",
+              "text": "Set sail, Kerra at the helm"
+            }
+          ],
+          "reward": {
+            "aurem": 90,
+            "piece": {
+              "kind": "legs",
+              "rarity": "rare"
+            }
+          }
+        }
+      ]
     }
   ]
 }

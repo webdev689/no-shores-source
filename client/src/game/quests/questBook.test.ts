@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import castFile from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
-import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
+import actOne from '../../../../content/story/actOne.json' with { type: 'json' };
 import welcome from '../../../../content/story/welcome.json' with { type: 'json' };
 import type { QuestState } from '../../network/questMessages.ts';
 import { castOf, scenesOf } from '../../speech/cast.ts';
@@ -21,6 +21,7 @@ import {
   linesBetween,
   offeredAt,
   puzzlePoints,
+  storyReached,
   talkAt,
   trackedOf,
 } from './questBook.ts';
@@ -271,7 +272,7 @@ test("no puzzle's order uses a point twice, or one it does not have", () => {
 
 test('no speaker says more than two lines in a row where one scene follows another (Dialogue rule 2)', () => {
   const cast = castOf(castFile);
-  const scenes = { ...scenesOf(welcome, cast), ...scenesOf(houses, cast), ...scenesOf(underDowns, cast) };
+  const scenes = { ...scenesOf(welcome, cast), ...scenesOf(houses, cast), ...scenesOf(actOne, cast) };
   const joined = (names: readonly (string | undefined)[]) =>
     names.flatMap((name) => (name === undefined ? [] : (scenes[name] ?? assert.fail(`${name} is not a scene`))));
   // The stranger's welcome says its scenes in turn, and the opening's begin follows it.
@@ -300,7 +301,7 @@ test('no speaker says more than two lines in a row where one scene follows anoth
 
 test('every scene a road names is in its lines: begins, starts, ends, goals met, greetings, failures, shouts and mounts', () => {
   const cast = castOf(castFile);
-  const scenes = { ...scenesOf(houses, cast), ...scenesOf(underDowns, cast) };
+  const scenes = { ...scenesOf(houses, cast), ...scenesOf(actOne, cast) };
   for (const quest of QUESTS)
     for (const named of [
       quest.begin,
@@ -348,4 +349,19 @@ test("the Journal's hover card is the keeper's card: the task's objectives ticke
   const done = bookCard('house', onTask(STORM, 0, [], { done: [1, 0, 0, 0] }));
   assert.ok(done?.said === 'Done' && done.steps.every((step) => step.done));
   assert.equal(bookCard('lamplighters', onTask(STORM, 0)), null, 'neither walked nor done');
+});
+
+test('a story lane reaches a task of a story quest at it, past it in that quest, or once the quest is done', () => {
+  const place = QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1;
+  const sail = QUESTS[place - 1]?.tasks.findIndex((task) => task.id === 'set-sail') ?? -1;
+  const lane = (quest: number, task: number, done: number[] = []) =>
+    ({ quest, task, counts: [], done, choices: [], at: null }) as QuestState;
+  assert.ok(sail > 0);
+  assert.equal(storyReached(lane(place, sail - 1), 'tollhaven', 'set-sail'), false, 'at Calder still');
+  assert.equal(storyReached(lane(place, sail), 'tollhaven', 'set-sail'), true, 'Calder beaten');
+  const done = Array.from({ length: place }, (_each, index) => (index === place - 1 ? 1 : 0));
+  assert.equal(storyReached(lane(0, 0, done), 'tollhaven', 'set-sail'), true, 'the quest done');
+  assert.equal(storyReached(lane(place - 1, 99), 'tollhaven', 'set-sail'), false, 'an earlier quest');
+  assert.equal(storyReached({ ...lane(place, sail), claimed: false }, 'tollhaven', 'set-sail'), false, 'not theirs');
+  assert.equal(storyReached(null, 'tollhaven', 'set-sail'), false);
 });

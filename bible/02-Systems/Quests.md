@@ -99,7 +99,7 @@ code:
   - content/arts/arts.json
   - content/quests/missions.json
   - server/roomNames.ts
-  - content/story/underDowns.json
+  - content/story/actOne.json
   - client/src/game/reels/reelPlayer.ts
   - client/src/game/quests/waypoint.ts
   - crates/protocol/gear.fbs
@@ -191,8 +191,13 @@ run (`roomNames.ts`). The road's lane never walks a story quest. Both lanes
 are told of everything the player does, so one kill may count for the road and the story at once, and a keeper's word
 is answered when a talk goal of either asks it.
 
-A story quest is every house's (`faction` 0), offered by no keeper, and holds no varied step, no lesson (`ride`, `sail`,
-`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It pays
+A story quest is every house's (`faction` 0), offered by no keeper, and holds no lesson of riding or using (`ride`,
+`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It may
+hold a varied step (the second mission's porter, followed unseen on its run) and setting sail (`sail`, its end). Its
+step runs in a room as a road's does, the road's first where both lanes want one here; its failures are sent apart
+(`story_fails`), with its figure, so the page tells them under the story's card and never the road's. A tail's `alarm`
+is the foes a figure that notices the player raises: they stand round it and come at the player, it waits while they
+stand, then walks on noticing no more. It pays
 one mission's clear, at its end, not one a task. A task's reward may give a piece of gear (`piece`: `kind` an armour's
 or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
 rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
@@ -211,7 +216,7 @@ a notice and no piece carried.
 ### Under the Downs
 
 The file's story quest is `under-the-downs`, appended last: Act One's first mission (its lines in
-`content/story/underDowns.json`, Claude's calls in [[Mission 1 as Claude Builds It]], "The story quest"). Its tasks, in
+`content/story/actOne.json`, Claude's calls in [[Mission 1 as Claude Builds It]], "The story quest"). Its tasks, in
 order:
 
 1. **Hear the stranger out**: a `talk` with the stranger, its scene `kerraCheck`, which is her talk: her greeting, the
@@ -220,13 +225,34 @@ order:
 3. **Get past the guards**: a `kill` of three with a `spawn` at the mouth; `downsClear` as it is done.
 4. **Take the first post** to **Take the fourth post**: one `clear` each, alone in its task, so a latecomer catching up
    on the fights cleared walks every one; `caveFirst`, `caveThird` and `caveFourth` as theirs begin, and each post's
-   `...Won` scene as it is done.
+   `...Won` scene as it is done, its last stage fallen. Each post's talk (`heardFirst` to `heardFourth`, a Tithe
+   Digger and a Tithe Guard) is no task's start: the mission's file names it the fight's `heard`, said as a player
+   first comes down to its storey, and each later stage's bark its `calls` (`firstPostCalls` to `fourthPostCalls`, and
+   `reeveComes` as the Reeve comes last at the fourth; [[Dungeons]], "The posts' moments in a run").
 5. **Bring down Bailiff Hask**: his fight's `clear` at "The Bailiff's dig", `haskFalls` as it is done. His waking,
    `haskWakes`, is no task's start: the mission's file names it his `wakes`, said as a player first sees the dig's
    floor while their story is at his fight, and his calls `haskCalls`, barked as he calls his own ([[Dungeons]], "The
    boss's moments in a dig").
 6. **Take Thule's orders to Kerra**: a `talk` with the stranger, its scene `kerraOrders`; it pays a Rare torso piece and
    90 Aurem beside the mission's clear.
+
+### Tollhaven
+
+The story quest after it is `tollhaven`: Act One's second mission (its lines in `content/story/actOne.json`, Claude's
+calls in [[Mission 2 as Claude Builds It]]), run on land at Tollhaven's own places ([[Dungeons]], "A story mission's
+run"). Its tasks, in order:
+
+1. **Hear Kerra out**: a `talk` with the stranger, its scene `kerraHarbour`, her talk. Its `begin` names the same scene.
+2. **Find the way over**: a `reach` at "The way over" on the Saltgrass Downs; `downsOver` as it is done.
+3. **Get past the watch**: a `kill` of three with a `spawn` at the way over; `overClear` as it is done.
+4. **Take the tally yard**, **Take the bonded stores** and **Take the crane wharf**: one `clear` each, alone in its
+   task; each place's `...Won` scene as it is done.
+5. **Follow the last crate**: the porter's `tail`, from the Bonded Stores to the Long Quay; `porterAboard` as it is
+   done.
+6. **Silence the battery**: its `clear`; `batteryWon` as it is done.
+7. **Stop Portreeve Calder**: his fight's `clear` at "The Long Quay"; `calderAboard` as it is done, as he gets away.
+8. **Set sail with Kerra**: `sail`, going aboard, then setting sail; it pays a Rare pair of legs and 90 Aurem beside the
+   mission's clear.
 
 A story's word with the stranger is said by Kerra's call in Overlook, face to face ("Kerra's call", below),
 never by the roads' lines: the page's lines leave out each story quest's `begin` and the scene of each of its `talk`
@@ -235,17 +261,17 @@ file.
 
 ### Kerra's call
 
-When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders) and the
-player stands in Overlook's social space with nothing else said or waiting its turn, no menu or held map up, no fight
-and no veil up, Kerra comes to them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]], "Kerra's call"). The
-roads' scenes wait while her words or a reel hold the view, but are said as she walks in; one begun then, she waits
-before the player until it ends; a menu opened mid-call holds her words where they stand, and none opens under a reel.
-She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on the player's floor,
-every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them; the player is turned
-to see her come, never finding her beside them. From the moment she sets out the keys are held, as for the welcome after
-the shore ([[Prologue]], "After the shore"): no key moves, looks or acts but Continue, Escape and the menu keys, so W
-and S walk no one while her replies wait (they move the choice, [[Speech]]). The town's murmur draws back (every other
-one of its folk heard) and the story's theme rises softly in its quiet layers.
+When the story asks a word with the stranger (the first mission's first task, and its last, Thule's orders; the
+second's first) and the player stands in Overlook's social space with nothing else said or waiting its turn, no menu or
+held map up, no fight and no veil up, Kerra comes to them (`welcome/kerraCall.ts`, [[Mission 1 as Claude Builds It]],
+"Kerra's call"). The roads' scenes wait while her words or a reel hold the view, but are said as she walks in; one begun
+then, she waits before the player until it ends; a menu opened mid-call holds her words where they stand, and none opens
+under a reel. She sets out 11 m off, from the way to the town's middle (else the first way round of dry ground on the
+player's floor, every metre of it in clear sight of them), and walks at the stranger's pace to 2.2 m before them; the
+player is turned to see her come, never finding her beside them. From the moment she sets out the keys are held, as for
+the welcome after the shore ([[Prologue]], "After the shore"): no key moves, looks or acts but Continue, Escape and the
+menu keys, so W and S walk no one while her replies wait (they move the choice, [[Speech]]). The town's murmur draws
+back (every other one of its folk heard) and the story's theme rises softly in its quiet layers.
 
 As she stops before them they are framed face to face as after the shore ([[Prologue]], "After the shore";
 `framing.ts`), the pair's lamp over them, the HUD hidden as in any cutscene. Her greeting is said in the dialogue box;
@@ -263,7 +289,9 @@ then asked to hear the word, the view eases back over the player's shoulder in 2
 she walks back toward the town's middle, let go once out of sight (or after 40 s). Her orders at the mission's end are
 staged the same way, her scene alone; Thule's orders play after Hask's fall only where it is said in the dig's run.
 Leaving the place ends the call at once; a word not yet heard brings her again on return. Each word is called once a
-page.
+page. Once one story's word is said, a later story's first waits for the player's next visit to Overlook: leaving and
+coming back, or the page loaded anew
+([[Mission 2's Harbour Is Tollhaven, Kerra Comes Back on the Next Visit to Overlook, and Its Harbour Is Left by Ship]]).
 
 ## The opening
 

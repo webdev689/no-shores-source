@@ -1,13 +1,15 @@
-//! A story mission's run: its way down five blocks one after another, each fight deeper than the last and its boss
-//! in the mines' look at the end; nothing standing until a living player comes into a fight's room, then as many foes
-//! as the company calls for; each fight cleared told to every player there and again, in order, to one who comes
-//! late; Bailiff Hask matched to the company and fighting in Corvane's phases; and its mouth laid in its patrol zone
-//! as one more entrance, its door a quest place. The story quest is one of the test's own (`quests_with`).
+//! A story mission's run: its way down five blocks one after another, each fight a storey deeper than the last and
+//! its boss in the mines' look at the end; nothing standing until a living player comes into a fight's room, then as
+//! many foes as the company calls for, and each later stage up the way from deeper in as the one before falls; each
+//! fight cleared told to every player there and again, in order, to one who comes late; Bailiff Hask matched to the
+//! company and fighting in Corvane's phases; and its mouth laid in its patrol zone as one more entrance, its door a
+//! quest place. The story quest is one of the test's own (`quests_with`).
 
 use super::{fight_rooms, mission_laid};
+use crate::checkpoints::Won;
 use crate::quests::quests_tests::joined;
 use crate::{Floor, PlayerId, Room, RunOf, Section};
-use ::foes::roster::{BAILIFF, COLLECTOR, CROSSBOWMAN};
+use ::foes::roster::{BAILIFF, COLLECTOR, CROSSBOWMAN, REEVE};
 use combat::fighter::Action;
 use gear::Character;
 use gear::missions::mission;
@@ -60,8 +62,8 @@ fn into_fight(room: &mut Room, player: PlayerId, nth: usize) {
     room.set_fighter(player, there);
 }
 
-/// Fells every foe standing at fight `nth` and ticks once.
-fn fell_fight(room: &mut Room, nth: usize) {
+/// Fells every foe standing at fight `nth`'s stage standing now and ticks once.
+fn fell_stage(room: &mut Room, nth: usize) {
     for id in room.fight_standing(nth) {
         let foe = room.foes.get_mut(&id).expect("standing");
         (foe.fighter.health, foe.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
@@ -69,11 +71,21 @@ fn fell_fight(room: &mut Room, nth: usize) {
     room.tick();
 }
 
+/// Fells fight `nth` stage by stage until it is cleared, or as long as a fight's stages could take.
+fn fell_fight(room: &mut Room, nth: usize) {
+    for _ in 0..8 {
+        fell_stage(room, nth);
+        if room.mission().is_some_and(|mission| mission.cleared.contains(&nth)) {
+            return;
+        }
+    }
+}
+
 #[test]
 fn the_way_down_is_five_blocks_one_after_another_each_fight_deeper_and_the_boss_in_the_mines_at_its_end() {
     let def = mission("mission-1").expect("the first mission");
     let laid = mission_laid(def).expect("its style is the generator's");
-    assert_eq!((laid.squares.len(), laid.storeys), (5, 2), "five blocks over two storeys");
+    assert_eq!((laid.squares.len(), laid.storeys), (5, 5), "five blocks over five storeys");
     let rooms = fight_rooms(&laid);
     assert_eq!(rooms.len(), 5, "four fights and the boss");
     assert_eq!(rooms.last(), Some(&laid.end()), "the boss in the end room");
@@ -85,13 +97,13 @@ fn the_way_down_is_five_blocks_one_after_another_each_fight_deeper_and_the_boss_
     assert_eq!(rooms.iter().map(|&room| block(room)).collect::<Vec<_>>(), [0, 1, 2, 3, 4].map(Some));
     for pair in rooms.windows(2) {
         let (before, after) = (&laid.rooms[pair[0]], &laid.rooms[pair[1]]);
-        assert!(after.walk > before.walk && after.storey >= before.storey, "each fight farther down the way");
+        assert!(after.walk > before.walk, "each fight farther down the way");
     }
     assert!(rooms.iter().all(|room| laid.rooms[*room].cells.iter().any(|cell| laid.main_way.contains(cell))));
     assert_eq!(laid.rooms[laid.end()].look, 1, "the boss in the last block's look");
     assert_eq!(laid.looks[1].key, "mines");
     let storeys: Vec<usize> = rooms.iter().map(|&room| laid.rooms[room].storey).collect();
-    assert!(storeys[0] == 0 && storeys[2..].iter().all(|&storey| storey == 1), "down a storey from the second block");
+    assert_eq!(storeys, [0, 1, 2, 3, 4], "each fight a storey deeper than the last");
 }
 
 #[test]
@@ -124,6 +136,64 @@ fn a_run_opens_at_normal_alone_its_fights_its_places_with_nothing_standing_until
     }
     company.tick();
     assert_eq!(company.fight_standing(1).len(), def.fights[1].foes.len() + 1);
+}
+
+/// Fells fight `nth`'s stage standing now and ticks until its next stands, if it has one: the foes of the stage that
+/// came.
+fn next_stage(room: &mut Room, nth: usize) -> Vec<combat::fighter::FighterId> {
+    let was = room.fight_standing(nth);
+    fell_stage(room, nth);
+    for _ in 0..3 {
+        let now = room.fight_standing(nth);
+        if now != was {
+            return now;
+        }
+        room.tick();
+    }
+    Vec::new()
+}
+
+#[test]
+fn a_fight_is_fought_in_stages_each_later_one_up_the_way_from_deeper_in_on_the_hunt_its_ground_won_at_its_last() {
+    let def = mission("mission-1").unwrap();
+    let mut room = run();
+    let player = room.join().expect("in");
+    into_fight(&mut room, player, 3);
+    room.tick();
+    assert_eq!(room.fight_standing(3).len(), def.fights[3].foes.len(), "its first stage, as the player comes in");
+    let doorway = |room: &Room| {
+        let post = room.mission().unwrap().fights[3].post.expect("stood");
+        let won = room.respawning.checkpoints.iter().filter(|checkpoint| checkpoint.won == Won::Post(post));
+        (won.count(), room.garrison[post].cleared_at.is_some())
+    };
+    assert_eq!(doorway(&room), (1, false), "its doorway's checkpoint waits on the stage standing");
+    for (stage, wave) in def.fights[3].waves.iter().enumerate() {
+        let came = next_stage(&mut room, 3);
+        assert_eq!(came.len(), wave.foes.len(), "stage {} stands as the one before falls", stage + 1);
+        let [west, north, east, south] = room.mission().unwrap().fights[3].span;
+        for id in &came {
+            let body = room.foes[id].fighter.body;
+            let inside = (west..=east).contains(&body.x) && (north..=south).contains(&body.y);
+            assert!(!inside, "stage {}: up the way on, out of the room", stage + 1);
+            assert_eq!(room.foes[id].brain.target(), Some(player), "on the hunt for the player");
+            let arrival = room.arrival_of(*id).map(|arrival| (arrival.kind, arrival.from));
+            assert_eq!(arrival, Some((crate::Bringer::Way, u32::try_from(stage + 1).unwrap())), "its stage told");
+        }
+        assert!(!room.mission().unwrap().cleared.contains(&3), "not cleared while a stage stands");
+        assert_eq!(doorway(&room), (1, false), "its checkpoint moved on to the stage standing");
+    }
+    let reeve = room.fight_standing(3).iter().any(|id| room.foes[id].brain.foe_type.number == REEVE);
+    assert!(reeve, "the fourth post's Reeve comes last");
+    fell_stage(&mut room, 3);
+    room.tick();
+    assert_eq!(room.mission().unwrap().cleared, [3], "cleared as its last stage falls");
+    assert_eq!(doorway(&room), (1, true), "and its ground won with it");
+    // None of its stages stands again, however long the run waits with no one in it.
+    room.leave(player);
+    for _ in 0..(crate::garrison::STAND_AGAIN + 60) {
+        room.tick();
+    }
+    assert_eq!(room.living_foes(), 0, "every stage stays down");
 }
 
 #[test]
@@ -241,6 +311,37 @@ fn fights_cleared_out_of_the_ways_order_still_walk_a_story_through_each_and_a_la
 }
 
 #[test]
+fn a_player_counted_by_number_before_their_account_answers_is_one_of_hasks_company_not_two() {
+    let boss = mission("mission-1").unwrap().fights.len();
+    let alone = |room: &mut Room, player: PlayerId| {
+        into_fight(room, player, boss);
+        room.tick();
+        room.tick();
+        let hask = room.fight_standing(boss)[0];
+        (hask, room.foes[&hask].fighter.health_max)
+    };
+    // The room ticks while the first socket's account is still asked, then keeps it.
+    let mut room = run();
+    let first = room.join().expect("in");
+    room.tick();
+    assert!(room.own(first, "fixture-account"));
+    room.tick();
+    let (hask, signed_late) = alone(&mut room, first);
+    let mut fresh = run();
+    let kept = fresh.join().expect("in");
+    assert!(fresh.own(kept, "fixture-account"));
+    let (_, signed_first) = alone(&mut fresh, kept);
+    assert!((signed_late / signed_first - 1.0).abs() < 1e-9, "one player: {signed_late} against {signed_first}");
+    // Back on a new socket while the room is empty: still one of the company while its account is asked again.
+    room.leave(first);
+    let again = room.join().expect("in");
+    room.tick();
+    assert!(room.own(again, "fixture-account"));
+    room.tick();
+    assert!((room.foes[&hask].fighter.health_max / signed_first - 1.0).abs() < 1e-9, "the same player come back");
+}
+
+#[test]
 fn hasks_company_is_each_player_who_has_been_in_the_run_not_only_those_there_at_once() {
     let boss = mission("mission-1").unwrap().fights.len();
     let mut room = run();
@@ -318,7 +419,7 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
     assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its mouth held back from players");
     assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "and its door is no place of theirs");
     room.make_test();
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 1, "each dungeon's entrance, then the mouth");
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 2, "each dungeon's entrance, then each mission's mouth");
     let mouth = room.entrances()[dungeon::PER_PATROL];
     let caverns = dungeon::style_of("caverns").unwrap();
     assert_eq!(mouth.model, crate::entrances::model_of(&caverns, def.seed), "a cave mouth");
@@ -327,6 +428,12 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
     for other in &room.entrances()[..dungeon::PER_PATROL] {
         assert!(combat::sight::apart([other.at[0], other.at[1]], [mouth.at[0], mouth.at[1]]) >= 100.0);
     }
+    // The second mission's, the way over into the Weirlands, cut in the chalk.
+    let (over, second) = (room.entrances()[dungeon::PER_PATROL + 1], mission("mission-2").unwrap());
+    let chalk = dungeon::style_of("chalk").unwrap();
+    assert_eq!(over.model, crate::entrances::model_of(&chalk, second.seed), "a way cut in the chalk");
+    let place = room.quests.places.iter().find(|place| place.name == second.mouth).expect("its door a quest place");
+    assert_eq!(place.at, over.door().0);
     let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
     elsewhere.start_patrol("highwater-fells", 2, &[]);
     elsewhere.make_test();
@@ -335,7 +442,8 @@ fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose
 
 #[test]
 fn every_mission_in_the_file_opens_its_run_with_a_fight_for_each_place_and_every_foe_the_rosters() {
-    for def in &gear::missions::missions().missions {
+    // One laid on land opens on its land node's file (`land_mission_tests`).
+    for def in gear::missions::missions().missions.iter().filter(|def| def.land.is_none()) {
         let room = Room::dungeon_run(&RunOf::Mission { id: def.id.clone() }, gear::Difficulty::Normal, MINUTE);
         let room = room.unwrap_or_else(|| panic!("{} opens", def.id));
         assert_eq!(room.mission().unwrap().places().count(), def.places().count(), "{}", def.id);

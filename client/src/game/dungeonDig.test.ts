@@ -9,7 +9,15 @@ import { blockOf, type DigStorey, digOf, LAUNDER_M, LEDGER_PROPS, SLEEPER_HALF_M
 import { layDig } from './dungeonDigMesh.ts';
 import { pitMesh } from './dungeonPitMesh.ts';
 import { coldRooms } from './dungeonDread.ts';
-import { askLayout, type Box, type DungeonLayout, readDungeon, storeyAt, storeyUnder } from './dungeonLayout.ts';
+import {
+  askLayout,
+  type Box,
+  type DungeonLayout,
+  readDungeon,
+  SIDE_STEPS,
+  storeyAt,
+  storeyUnder,
+} from './dungeonLayout.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import { burningOf, LIGHT_KINDS } from './dungeonLight.ts';
 import { COLOUR, dungeonMesh, ROLE } from './dungeonMesh.ts';
@@ -248,9 +256,11 @@ test("the pit's dressing stands where no body walks: hugging the pit's solid, or
         mouths.push(nodeAt(x + east * (cell / 2 - 0.5), y + southward * (cell / 2 - 0.5)));
       }
     }
-  const toMiddle = Math.sign(pit.at[1] - layout.portal.y) || 1;
-  mouths.push(nodeAt(layout.portal.x, layout.portal.y + toMiddle * 0.5));
-  assert.ok(mouths.length >= 3, `the chamber's openings: ${mouths.length}`);
+  // The portal's, half a metre in from the wall it stands on.
+  const [outEast, outSouth] = SIDE_STEPS[layout.portal.side] ?? [0, 0];
+  mouths.push(nodeAt(layout.portal.x - outEast * 0.5, layout.portal.y - outSouth * 0.5));
+  // A dead end's chamber has its one doorway and the portal: one walk across it, at the least.
+  assert.ok(mouths.length >= 2, `the chamber's openings: ${mouths.length}`);
   // The shortest walk between each two openings, eight ways from each spot.
   const walked = new Set<number>();
   for (const start of mouths) {
@@ -283,7 +293,7 @@ test("the pit's dressing stands where no body walks: hugging the pit's solid, or
     }
     for (const end of mouths) for (let node = end; node !== -1 && node !== start; node = back[node]!) walked.add(node);
   }
-  assert.ok(walked.size > 100, 'walks across the chamber');
+  assert.ok(walked.size > 50, `walks across the chamber, 5 m at the least: ${walked.size} steps`);
   // Every piece drawn at a body's height either hugs the pit's solid, within a body's width of it, or keeps a body's
   // width and a hand off every walk.
   const mesh = meshBuilder();

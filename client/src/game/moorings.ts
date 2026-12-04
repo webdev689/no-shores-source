@@ -3,11 +3,14 @@
 // island; every ship parked there, as the land room tells, the player's own among them once the page no longer knows
 // it docked (after a reload); and beside a social space's pier, as the Tower's
 // Hangar showed the ships that brought its Guardians, the city's sloops at the places of its plan no player's ship
-// lies in.
+// lies in. A ship given her own look, rig, way and crew is drawn in them, as a harbour's Tithe ships are
+// (`harbourShips.ts`).
 import type { SeenShip } from '../network/messages.ts';
 import { HULL_LINES, type HullLines } from '../ships/hullLines.ts';
 import { hullSails, hullWaterline, SLOOP_HULL } from '../ships/hulls.ts';
+import type { ShipLook } from '../ships/dress.ts';
 import { SailRig } from '../ships/sails.ts';
+import type { ShipCrew } from '../ships/shipCrew.ts';
 import type { DrawnShip } from '../ships/shipModels.ts';
 import { poseOnSwell } from '../ships/swellPose.ts';
 import type { HullMask } from '../water/hullMask.ts';
@@ -17,13 +20,21 @@ import type { FriendlyWater } from './friendlyShips.ts';
 import { type CityPlan, isCitySocial } from './nodes.ts';
 import type { NodeInfo } from './worldData.ts';
 
-/** A ship lying still: where, the way her bow points, and her hull. */
+/** A ship lying still: where, the way her bow points, and her hull; and, where she is no friendly ship lying idle, her
+ *  look, her sails (one getting under way sets her own), her way through the water (m/s) and who is seen aboard. */
 export interface LyingShip {
   readonly x: number;
   readonly y: number;
   readonly heading: number;
   readonly hull: number;
+  readonly look?: ShipLook;
+  readonly rig?: SailRig;
+  readonly way?: number;
+  readonly crew?: ShipCrew;
 }
+
+/** How a ship lying still is drawn where none is said: a friendly one. */
+const FRIENDLY: ShipLook = { side: 'friendly' };
 
 /** The player's own ship as the frames know it: where it lies docked, if it does, where it lies, and its hull. */
 export interface OwnShip {
@@ -78,20 +89,21 @@ export function shipsLying(
 }
 
 /** The ships lying still as a frame draws them at `time` (seconds), in friendly colours, their sails furled, riding
- *  the swell, and their still footprints on the water, each in its hull's own line from `lines`. */
+ *  the swell, and their still footprints on the water, each in its hull's own line from `lines`; one with a look,
+ *  sails, way or crew of her own in them. */
 export function mooredShips(
   lying: readonly LyingShip[],
   time: number,
   water: FriendlyWater,
   lines: Pick<HullLines, 'line'> = HULL_LINES,
 ): { ships: DrawnShip[]; hulls: HullMask[] } {
-  const drawn = lying.map(({ x, y, heading, hull }) => {
+  const drawn = lying.map(({ x, y, heading, hull, look = FRIENDLY, rig = furled(hull), way = 0, crew }) => {
     const { lengthM, beamM } = hullWaterline(hull);
     const [halfLength, halfBeam] = [lengthM / 2, beamM / 2];
     const pose = poseOnSwell(water.swell, water.depthAt, { x, y, heading }, halfLength, halfBeam, time);
     const place = { x, y, z: pose.heave, heading, pitch: pose.pitch, roll: pose.roll };
-    const ship: DrawnShip = { hull, place, rig: furled(hull), look: { side: 'friendly' } };
-    return { ship, footprint: { x, y, heading, halfLength, halfBeam, way: 0, line: lines.line(hull) } };
+    const ship: DrawnShip = { hull, place, rig, look, ...(crew && { crew }) };
+    return { ship, footprint: { x, y, heading, halfLength, halfBeam, way, line: lines.line(hull) } };
   });
   return { ships: drawn.map((each) => each.ship), hulls: drawn.map((each) => each.footprint) };
 }

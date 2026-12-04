@@ -111,10 +111,15 @@ function landingOf(node: NodeInfo, goal?: Goal): Point {
   return nearest?.at ?? node.spawns[0] ?? node.centre;
 }
 
-/** A goal in a story mission's run as it reads from outside the run: the way to its mouth. */
+/** A goal in a story mission's run as it reads from outside the run: the way to its mouth; on the node a run laid on
+ *  land stands on, at that node's place of its name. */
 function fromOutside(goal: Goal, standing: Standing): Goal {
   const mission = !(standing.on === 'land' && standing.inside) && missionOfGoal(goal);
-  return mission ? { ...goal, node: mission.node, place: mission.mouth } : goal;
+  if (!mission) return goal;
+  const onIt = standing.on === 'land' && mission.land !== undefined && standing.node.id === mission.land;
+  return onIt && goal.node !== mission.node
+    ? { ...goal, node: mission.land }
+    : { ...goal, node: mission.node, place: mission.mouth };
 }
 
 /** Whether a goal is done at a keeper's counter: a talk, a pledge, a buy, riding up to one, or a gift used at one. */

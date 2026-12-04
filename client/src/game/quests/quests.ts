@@ -8,7 +8,8 @@
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
 import houses from '../../../../content/story/houses.json' with { type: 'json' };
-import underDowns from '../../../../content/story/underDowns.json' with { type: 'json' };
+import actOne from '../../../../content/story/actOne.json' with { type: 'json' };
+import type { EventProp } from '../../city/eventProps.ts';
 import type { MarkedFoe } from '../../combat/foePlate.ts';
 import type { Rider } from '../../combat/horseSounds.ts';
 import type { GearState } from '../../network/gearMessages.ts';
@@ -40,7 +41,7 @@ import { buyAt, goalNodes, talkAt, trackedOf, underWay, walked } from './questBo
 import { activeOf } from './activeQuest.ts';
 import { lessonAsks, lessonKeys } from './lessons.ts';
 import { artIcon } from './questNews.ts';
-import { FIGURE_MOVES, FigureGlides, questActors, wardPlate } from './questFigures.ts';
+import { FIGURE_MOVES, FigureGlides, cratesCarried, questActors, wardPlate } from './questFigures.ts';
 import { type Chart, type Guide, type Standing, guideOf } from './waypoint.ts';
 import { QuestWatch } from './questWatch.ts';
 import { calledScenes } from '../welcome/callScenes.ts';
@@ -137,10 +138,7 @@ export class Quests {
     clock: number,
     groundAt: (x: number, y: number) => number | null,
   ): CardAt[] {
-    const now = this.now();
-    const actors = questActors(this.here?.quest, this.roster, groundAt, (index, figure) => {
-      return this.glides.place(index, now) ?? [figure.x, figure.y, figure.z, figure.facing];
-    });
+    const actors = this.actors(groundAt);
     const ridden = actors.filter((actor) => actor.anim.startsWith('horse'));
     this.riding = ridden.map((actor) => ({
       id: -actor.id,
@@ -152,6 +150,24 @@ export class Quests {
     if (!forge) return [];
     for (const actor of actors) forge.warm(actor.dress, () => FIGURE_MOVES, 0, actor.id);
     return actorCards(actors, forge, eye, clock);
+  }
+
+  /** The sealed crate the story's porter carries to the ship, at his hands as he is drawn for an eye at `eye`; none
+   *  while no porter walks. */
+  carried(eye: readonly [number, number, number]): EventProp[] {
+    return cratesCarried(
+      this.here?.story,
+      this.actors(() => null),
+      eye,
+    );
+  }
+
+  /** The step's figures as drawn now, between the room's words on them, standing on `groundAt`'s ground. */
+  private actors(groundAt: (x: number, y: number) => number | null) {
+    const now = this.now();
+    return questActors(this.here?.quest, this.roster, groundAt, (index, figure) => {
+      return this.glides.place(index, now) ?? [figure.x, figure.y, figure.z, figure.facing];
+    });
   }
 
   /** The plate over the ward the step defends in the room the player is in, as the fight's display draws a
@@ -360,7 +376,7 @@ export class Quests {
 /** The scenes the roads and the story say, from every story file they name. */
 export const questScenes = (read: Cast): Record<string, readonly Line[]> => ({
   ...scenesOf(houses, read),
-  ...scenesOf(underDowns, read),
+  ...scenesOf(actOne, read),
 });
 
 /** The roads on the game's page: their lines read from content/story/, said in a dialogue box of their own, their

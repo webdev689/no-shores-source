@@ -123,6 +123,7 @@ code:
   - client/src/game/dungeonDigMesh.ts#layDig
   - client/src/game/titheWorks.ts#layWorks
   - client/src/game/bossMoments.ts#BossMoments
+  - client/src/game/postMoments.ts#PostMoments
   - crates/dungeon/src/warren.rs#carve_warren
   - crates/dungeon/src/descent.rs#roomy
   - crates/movement/src/heights.rs#edged_height_at
@@ -648,32 +649,40 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 
 - **A story mission's run** (`mission.rs`; [[Mission 1 as Claude Builds It]], "The run"): `content/quests/missions.json`
   names each mission's patrol zone, the quest place its mouth's door is, its seed, the style of every block but the
-  last and the last one's, each block's storeys, its fights in the way's order (each a quest place and its foes by the
-  roster's names and ranks) and its boss's place and type. `Dungeon::forge_linear` lays a block for each fight and one
-  for the boss, joined one after the next and never across, so the way runs one way; the first mission's are five
-  blocks of the Caverns over two storeys, `[1, 2, 2, 2, 2]`, the way going down a storey in the second, the last
-  block in the Mines' look, the Tithe's dig. A fight stands in each block's deepest room on the main way but the way
-  in's (by storey, then walk), the boss in the end room (`fight_rooms`), so each is farther down than the last. The
+  last and the last one's, each block's storeys, its fights in the way's order (each a quest place, its foes by the
+  roster's names and ranks, the scene overheard before it, `heard`, and its later stages, `waves`, each its foes and
+  the scene barked as it comes, `calls`) and its boss's place and type. `Dungeon::forge_linear` lays a block for each
+  fight and one for the boss, joined one after the next and never across, so the way runs one way; the first
+  mission's are five blocks of the Caverns, `[1, 2, 3, 4, 5]` storeys, the door between two blocks on the shallower's
+  deepest storey, so the way goes down a storey into each block after the first, the last block in the Mines' look,
+  the Tithe's dig, from seed 83 (about 530 m of way). A fight stands in each block's deepest room on the main way but
+  the way in's (by storey, then walk), the boss in the end room (`fight_rooms`), so each post is a storey under the
+  last. The
   run's quest node is `<zone>--<mission id>` and its places are its fights' rooms, each its room's middle and reach,
   so the page marks the next as a road's goal. Nothing stands as it opens; its cache stands by the boss's post, shut
   to every other, and opens with its portal home as he falls, but pays nothing and is drawn as no chest: the mission's
   reward is paid at its end, by Kerra ([[Quests]], "Under the Downs"), and Thule's orders are what lies there. A fight
   stands as a living player comes into its room on its storey, its foes taken in turn, its own count and one more for
-  every two living players, six at most; its boss alone, with 0.45 more health for each player of the company past the
-  first, each player who has been in the run counted once as a Breach counts ([[Enemies]], type 49), grown as the
-  company grows. In a dig he is posted 1 m out from the pit's kerb across it from the chamber's doorway (the one the
-  walk from the way in reaches first), in its cold light; he stands turned to the nearest living player on his floor,
-  the one who came onto it, so he wakes facing them across the pit on every machine. Each stands as a garrison post
-  holding its ground, which lays its checkpoint at its room's doorway as it stands, and never stands again once it
-  falls. A fight cleared is told to every player in the run (`Event::Cleared`, its node and place) with every fight
-  cleared before it, all in the way's order, so a story waiting on a fight the company passed by catches up; and all of
-  them again, in that order, to each player who arrives after (`mission_arrived`). One who comes in while their story
-  still waits at the mouth (its way down, its guards) is past it by being in (`Event::WentDown`, each goal at the mouth
-  met whole), so a companion's felled guards or a run joined by name never leave their story behind; a story not yet
-  at the mouth walks nothing down here. A clear goal is met once, never counted up. The page's layout of it
-  (`{ "mission": <id> }`) carries `mission`: its id, its mouth's place, each block's storeys, look and square on the
-  grid of blocks (`squares`, `blockCells` a side), and each fight's place, room (number, name, storey), block and foes,
-  the boss's marked, for the dig's dressing to hang on (below, "A story mission's dig").
+  every two living players, six at most; as its standing stage falls, its next stands the same way on the main way's
+  cells past the room's last (`way_on`, out of sight; else at the room's own spots), each foe on the hunt for the
+  nearest living player and coming up the way (below; [[Enemies]], "Up the way"), none while the room's living foes
+  leave no room for it; it is cleared as its last stage falls, and its checkpoint moves on to each stage as it stands,
+  so its ground is won only then. Its boss alone, with 0.45 more health for each player of the company past the
+  first, each player who has been in the run counted once as a Breach counts ([[Enemies]], type 49), by their account
+  once the room knows it (one counted by number before it is not counted again), grown as the company grows. In a dig he
+  is posted 1 m out from the pit's kerb across it from the chamber's doorway (the one the walk from the way in reaches
+  first), in its cold light; he stands turned to the nearest living player on his floor, the one who came onto it, so he
+  wakes facing them across the pit on every machine. Each stands as a garrison post holding its ground, which lays its
+  checkpoint at its room's doorway as it stands, and never stands again once it falls. A fight cleared is told to every
+  player in the run (`Event::Cleared`, its node and place) with every fight cleared before it, all in the way's order,
+  so a story waiting on a fight the company passed by catches up; and all of them again, in that order, to each player
+  who arrives after (`mission_arrived`). One who comes in while their story still waits at the mouth (its way down, its
+  guards) is past it by being in (`Event::WentDown`, each goal at the mouth met whole), so a companion's felled guards
+  or a run joined by name never leave their story behind; a story not yet at the mouth walks nothing down here. A clear
+  goal is met once, never counted up. The page's layout of it (`{ "mission": <id> }`) carries `mission`: its id, its
+  mouth's place, each block's storeys, look and square on the grid of blocks (`squares`, `blockCells` a side), and each
+  fight's place, room (number, name, storey), block and foes, the boss's marked, for the dig's dressing to hang on
+  (below, "A story mission's dig").
 - **A house's mission** ([[The Houses' Quests as Claude Shapes Them]]) is a story mission's run that names its house
   (`house`, its key in `content/gear/factions.json`), its id the key and its number (`stormcallers-1`). Its zone is
   Underbough, a hub town in no patrol, so its run takes its island from the region it stands in. The three houses'
@@ -682,6 +691,22 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   Lamplighters go in."); a test room lets its tester in. Its mouth at the pathway is not laid yet: until it is, its run
   is opened by name in a test room, which only a room server makes (`server/worker.ts`): locally `npm run server`
   beside `npm run dev`, the page at `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`.
+- **A story mission's run on land** (`land_mission.rs`; [[Mission 2 as Claude Builds It]], "The way there"): a
+  mission whose file names a `land` node is laid on that node's own ground as the bake lays it, never under it, from
+  its mouth's door: its fights at the node's places of their names, a mesh baked round each as the run opens, and its
+  run's places those places. A fight's foes stand round its middle facing out, on rings 5, 8, 11 and 14 m out, 12
+  spots a ring, each on the mesh and 1.5 m clear of the next; its later stages 20 m on toward the next place; its
+  checkpoint back toward the last, 26 m at most and within its place's reach (the first's toward the spawn); its boss
+  alone at his middle, facing the way in. A fight stands only once those before it in the way's order are cleared and
+  a player here walks the quest whose task clears it to that task or past it, or none here walks that quest
+  (`story_reached`), so a fight a step of the story waits on, as the Tithe porter's walk, stands only once that step is
+  done. The clears, the catching up and the boss's growth with the company are the run's below the ground's. Foes a
+  step's alarm stands in the run keep their own post, so a fight standing after them keeps its own. A boss who
+  `escapes` is never killed: the blow that would kill him leaves him 1% of his health, his kill is paid once as he
+  runs, and the room leaves him be as he runs at 5 m/s for the ship at the node's first mooring, the quay's edge by
+  her within 30 m of her middle; aboard, or 8 s on wherever he stands, he is gone and his fight is cleared. The page
+  leaves it only by the player's ship: out of it, or the company fallen, back aboard where the ship lies
+  ([[Mission 2's Harbour Is Tollhaven, Kerra Comes Back on the Next Visit to Overlook, and Its Harbour Is Left by Ship]]).
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands a wall a worm bored hollow on a wall face its layout already has:
   `Dungeon::hollow_wall` draws it on the lane `hollow:<seed>` from the rock-backed sides of a room a walk reaches off
@@ -1369,6 +1394,12 @@ as standing none (`readDungeon`).
   stands foes he calls (`BRINGER.called`) his `calls` scene is barked (`haskCalls`), once a bout and never within 6 s of
   the last, said at once or, while another scene is said, not at all, so it is never heard late. As he falls his task's
   end scene (`haskFalls`) and the orders' notice are the roads' ([[Quests]]); the hum goes quiet ([[Ambience]]).
+- **The posts' moments in a run** (`postMoments.ts`, asked with the boss's): as a player first stands on a post's
+  storey in its block while their story is at its `clear`, and none of the foes there is in the fight, the page says
+  its `heard` scene, after any scene waiting; a post already fighting as they come (a latecomer, a player ahead) is
+  past its talk, which is never said after. Each later stage whose foes are seen coming up the way (`BRINGER.way`, the
+  stage among the arrival's numbers) barks its `calls` once, at once or not at all. Each is said once a run, kept by
+  the run's room as the boss's are.
 - **The Tithe's works at a mission's mouth** (`titheWorks.ts`, by `entrancesModel` round the caverns' mouth, the
   mouth's look `works`): a timber head-frame of two leaning pairs of legs over the way out 3.2 m from the door, its
   beam 5.4 m up with an iron sheave over it; the rope from a winch on two trestles beside it (its drum and crank) up

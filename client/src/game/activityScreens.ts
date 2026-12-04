@@ -324,8 +324,6 @@ export function startActivities(
     readonly atSea?: () => GearState | null | undefined;
     /** Says why the player is not where they went, or a Breach's word to them. */
     readonly tell?: (words: string) => void;
-    /** The landmass shown's places, its city's social space among them, which the world's `nodes` never hold. */
-    readonly landNodes?: () => readonly NodeInfo[];
   },
 ): {
   readonly trips: ReturnType<typeof dungeonTrips> & ReturnType<typeof breachTrips>;
@@ -358,24 +356,24 @@ export function startActivities(
   countBy(game.module);
   if (import.meta.env.DEV) {
     // A Breach's run (`&run=node-<zone>--breach-normal--run-<8 letters>`) is gone into as a company member's is.
-    const inside = () => (game.foot() ? Boolean(game.foot()?.dungeon || game.foot()?.run) : null);
     enterAskedRun(
       location.search,
       nodes,
-      inside,
+      game.foot,
       (node, run) => void (breaches.joinRun(run) || trips.intoRun(node, run)),
     );
   }
   // A test room launched from the Test Room: the rooms the player stands in on foot, none at sea, null under way.
   const standing = () => {
     const foot = game.foot();
-    if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor];
+    if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor, foot.landRun?.room];
     return atSea?.() === undefined ? null : [];
   };
   // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the
   // task the room last told.
   const toPlace = (id: string) => {
-    const node = [...(game.landNodes?.() ?? []), ...nodes].find((each) => each.id === id);
+    // The landmass shown's places first: its city's social space among them, which the world's `nodes` never hold.
+    const node = [...game.landNodes(), ...nodes].find((each) => each.id === id);
     // Entered as a dungeon is, on foot or at sea: a landing's step is the island's tiles' alone, from the sea.
     if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
   };

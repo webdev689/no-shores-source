@@ -42,6 +42,7 @@ import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { chestsCounted } from './finds.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { platedPlayers } from './social/social.ts';
+import { reelHoldsView } from './reels/reelPlayer.ts';
 
 /** Where the held parchment's map lies (CSS px on the screen), and the gauntlets' cover over it (CSS px from its top
  *  left). */
@@ -301,8 +302,9 @@ export class DungeonDrawers {
     const dungeon = foot.dungeon;
     if (!dungeon) return;
     DUNGEON_MAP.enter(JSON.stringify(dungeon.ask), dungeon.layout);
-    // A fallen player sees the death screen, which the map would cover.
-    if (foot.fallen && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
+    // A fallen player sees the death screen, which the map would cover; and a reel's black would stand behind it, held
+    // there, its skip unheard (no menu opens under a reel either, `gearWindow.ts`).
+    if ((foot.fallen || reelHoldsView()) && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
     DUNGEON_MAP.tick(you, you.seconds);
     const sheet = you.sheet ?? null;
     const [width, height] = [this.canvas?.clientWidth || size.width, this.canvas?.clientHeight || size.height];

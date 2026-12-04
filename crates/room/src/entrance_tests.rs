@@ -12,9 +12,9 @@ fn ring() -> Vec<[f64; 2]> {
     vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]
 }
 const SPAWNS: [[f64; 2]; 2] = [[-700.0, 700.0], [700.0, -700.0]];
-/// The Downs' entrances: its dungeons', then its first mission's mouth (`mission_tests.rs`), as a test room lays it
-/// while the mission is not yet live.
-const LAID: usize = dungeon::PER_PATROL + 1;
+/// The Downs' entrances: its dungeons', then each of its missions' mouths (`mission_tests.rs`), as a test room lays
+/// them while the missions are not yet live.
+const LAID: usize = dungeon::PER_PATROL + 2;
 /// Its layout's twelve resource places.
 const PLACES: [[f64; 2]; 12] = [
     [240.30668825470298, 274.92657407516936],
@@ -115,8 +115,15 @@ fn an_entrance_stands_on_dry_level_ground() {
         (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol("saltgrass-downs", number)).collect();
     let dry = |x, y| floor.height_at(x, y) >= 0.0;
     let ring = ring();
-    let keeps =
-        Keeps { blocks: &[], ring: &ring, landings: SPAWNS.to_vec(), spots: Vec::new(), ways: &[], laid: Vec::new() };
+    let keeps = Keeps {
+        blocks: &[],
+        ring: &ring,
+        landings: SPAWNS.to_vec(),
+        spots: Vec::new(),
+        ways: &[],
+        laid: Vec::new(),
+        toward: None,
+    };
     let entrances = laid("saltgrass-downs", &dungeons, &floor, &dry, &keeps);
     assert!(!entrances.is_empty(), "the dry land takes some");
     for entrance in &entrances {
@@ -289,7 +296,7 @@ fn a_patrol_whose_ways_leave_too_little_room_beside_them_lays_the_rest_in_the_ri
     // One way along the ring's southern edge: beside it, 60 m inside the ring, only a strip 10 m deep, room for five.
     let edge = vec![vec![[-790.0, 790.0], [790.0, 790.0]]];
     let room = patrol_by(edge.clone());
-    assert_eq!(room.entrances().len(), LAID, "each dungeon its entrance all the same, and the mouth");
+    assert_eq!(room.entrances().len(), LAID, "each dungeon its entrance all the same, and each mission's mouth");
     for entrance in room.entrances() {
         let at = [entrance.at[0], entrance.at[1]];
         assert!(nearest_way(&edge, at).expect("a way").1 >= 15.0, "{at:?} is off the way");

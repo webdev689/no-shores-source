@@ -32,7 +32,12 @@ const SALTMERE = {
         island: 'continent-1',
         regions: [
           { name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600], nodes: ['saltgrass-downs'] },
-          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['krakens-grotto'] },
+          {
+            name: 'The Weirlands',
+            centre: [5_000, 0],
+            anchorage: [5_000, -600],
+            nodes: ['krakens-grotto', 'tollhaven'],
+          },
         ],
       },
     ]),
@@ -139,4 +144,26 @@ test("pressed on the island's screen, the tile lands at that zone of the Downs, 
   });
   screen.act('mission-1');
   assert.deepEqual(done, ['choose saltgrass-downs', 'land saltgrass-downs 0']);
+});
+
+test("the harbour's tile stands among the Weirlands', where Tollhaven is, from the way over to Calder's duel", () => {
+  const harbour = book.quests.findIndex((quest) => quest.id === 'tollhaven') + 1;
+  const tasks = book.quests[harbour - 1]?.tasks.map((task) => task.id) ?? [];
+  const onTask = (task: string): QuestState => ({
+    quest: harbour,
+    task: tasks.indexOf(task),
+    counts: [],
+    done: [],
+    choices: [],
+    at: null,
+  });
+  const listed = (task: string, ship: readonly [number, number]) =>
+    tiles(onTask(task), ship).filter((entry) => entry.kind === 'mission');
+  for (const task of ['the-way-over', 'the-watch-over', 'the-tally-yard', 'follow-the-porter', 'portreeve-calder']) {
+    const [tile] = listed(task, WEIRLANDS_SEA);
+    assert.deepEqual([tile?.id, tile?.name], ['mission-2', 'Tollhaven'], task);
+    assert.deepEqual(tile?.rows[0], ['Kind', 'A harbour the Grey Tithe hold, then its quay']);
+    assert.deepEqual(listed(task, DOWNS_SEA), [], `${task}: not off the Downs`);
+  }
+  for (const task of ['hear-kerra-out', 'set-sail']) assert.deepEqual(listed(task, WEIRLANDS_SEA), [], task);
 });

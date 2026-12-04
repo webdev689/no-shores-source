@@ -128,12 +128,13 @@ pub(crate) struct Raced {
     pub started: Option<u64>,
 }
 
-/// What a player is sent of their step: the clock, each goal's failures, the puzzle's points, the figure, the ward,
-/// and a horde's foes left and all of them while it runs.
+/// What a player is sent of their step: the clock, each goal's failures (a story's step's in `story_fails`, empty
+/// while none runs), the puzzle's points, the figure, the ward, and a horde's foes left and all of them while it runs.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct StepSeen {
     pub clock: f64,
     pub fails: Vec<u16>,
+    pub story_fails: Vec<u16>,
     pub points: Vec<f64>,
     pub figures: Vec<f64>,
     pub ward: Vec<f64>,
@@ -210,11 +211,12 @@ pub fn way_between(paths: &[Vec<[f64; 2]>], from: &Place, to: &Place) -> Vec<[f6
     way
 }
 
-/// The point and bearing `along` a way: past its end, its end, facing as its last leg does.
+/// The point and bearing `along` a way: past its end, its end, facing as its last leg does. A leg shorter than the
+/// centimetre a node's paths are written to is no leg: a place's middle a hair off a path's end, which points nowhere.
 #[must_use]
 pub fn along_way(way: &[[f64; 2]], along: f64) -> ([f64; 2], f64) {
     let mut left = along.max(0.0);
-    let legs: Vec<&[[f64; 2]]> = way.windows(2).filter(|leg| apart(leg[0], leg[1]) > 0.0).collect();
+    let legs: Vec<&[[f64; 2]]> = way.windows(2).filter(|leg| apart(leg[0], leg[1]) >= 0.01).collect();
     for (at, leg) in legs.iter().enumerate() {
         let length = apart(leg[0], leg[1]);
         let bearing = libm::atan2(leg[1][0] - leg[0][0], leg[0][1] - leg[1][1]);
@@ -271,14 +273,18 @@ impl Room {
         way
     }
 
-    /// The step a player's task waits on in this node, if any: its goal's quest, task and place in the task.
+    /// The step a player's task waits on in this node, if any: its goal's quest, task and place in the task; the
+    /// road's first, then the story's.
     fn step_wanted(&self, player: PlayerId) -> Option<([usize; 3], &'static GoalDef)> {
         let node = self.quests.node.as_deref()?;
         let character = &self.players.get(&player)?.character;
-        let (quest, task) = character.quest_now()?;
-        let (goal, def) =
-            character.goals_unmet().find(|(_, goal)| goal.kind().stepped() && goal.goal.node() == Some(node))?;
-        Some(([quest, task, goal], def))
+        let defs = self.quest_defs();
+        gear::quests::LANES.into_iter().find_map(|lane| {
+            let (quest, task) = character.now_in(defs, lane)?;
+            let mut unmet = character.unmet_in(defs, lane);
+            let (goal, def) = unmet.find(|(_, goal)| goal.kind().stepped() && goal.goal.node() == Some(node))?;
+            Some(([quest, task, goal], def))
+        })
     }
 
     /// Each tick, every player's step: begun as their task comes to it here, ended as it leaves it, and run.

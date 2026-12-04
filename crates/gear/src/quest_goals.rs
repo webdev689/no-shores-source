@@ -176,7 +176,9 @@ pub struct Escort {
 }
 
 /// A figure followed from place to place, never nearer than `far` nor past `near`: a speaker's look or a roster
-/// type's, the scene said as they meet, and the line it says noticing the player.
+/// type's, the scene said as they meet, and the line it says noticing the player. With an `alarm`, a figure that
+/// notices the player raises it: those foes stand and come at the player, it waits while they stand, and then walks
+/// on, noticing no more; without one, it walks back to start again.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Tail {
@@ -189,6 +191,8 @@ pub struct Tail {
     pub near: f64,
     pub greet: Option<String>,
     pub noticed: Option<String>,
+    #[serde(default)]
+    pub alarm: Foes,
 }
 
 /// A ward held at a place through its waves: named, or a speaker's figure, and the line said as it falls. A horde

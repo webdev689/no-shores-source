@@ -39,7 +39,11 @@ pub const fn level_of(kind: AreaKind) -> f64 {
         | AreaKind::Coven
         | AreaKind::Cave
         | AreaKind::Plot
-        | AreaKind::Breach => 0.0,
+        | AreaKind::Breach
+        | AreaKind::Quay
+        | AreaKind::Wharf
+        | AreaKind::Stores
+        | AreaKind::Battery => 0.0,
         AreaKind::Wilds | AreaKind::Arena => 0.2,
         AreaKind::Farm => 0.25,
         AreaKind::Hamlet => 0.35,

@@ -169,6 +169,35 @@
    }
   ]
  },
+ "tollhaven": {
+  "theme": "A fishing harbour on the Weirland shore, taken by the Grey Tithe and worked day and night under the guns of its battery, its quays stacked with sealed crates for the ships.",
+  "areas": [
+   {
+    "kind": "entrance",
+    "name": "The Landward Gate"
+   },
+   {
+    "kind": "camp",
+    "name": "The Tally Yard"
+   },
+   {
+    "kind": "stores",
+    "name": "The Bonded Stores"
+   },
+   {
+    "kind": "wharf",
+    "name": "The Crane Wharf"
+   },
+   {
+    "kind": "quay",
+    "name": "The Long Quay"
+   },
+   {
+    "kind": "battery",
+    "name": "The Battery"
+   }
+  ]
+ },
  "tidewall": {
   "theme": "A sea fort on the point, its gate under the Grey Tithe's banner.",
   "areas": [

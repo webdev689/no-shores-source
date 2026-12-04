@@ -37,6 +37,7 @@ import {
   privateRun,
   regionDungeonRoom,
   runAsk,
+  runFileOf,
   seaRoom,
   roomFull,
   socketsMost,
@@ -364,9 +365,9 @@ export class RoomHost extends DurableObject<Env> {
       if (name.startsWith('sea-dungeon-')) this.island = await behindDoor(name, (sea) => this.env.ROOMS.getByName(sea));
       if (name.startsWith('sea-dungeon-') && !this.island) return false;
       if (this.island) this.shore.stand(placeOf(this.name, null, this.island));
-      // A patrol's dungeon's run reads its patrol's file, as its shared dungeon does, and keeps its lock.
-      const patrol = node === undefined ? null : nodeRoom(node);
-      const text = patrol && patrol.dungeon !== null ? await nodeText(this.env.NODES, patrol.id) : '';
+      // A patrol's dungeon's run keeps its lock.
+      const read = node === undefined ? null : runFileOf(node);
+      const text = read === null ? '' : await nodeText(this.env.NODES, read);
       return ask !== null && text !== null && this.room.openRun(ask, text) && this.room.reseed(seeds);
     }
     if (node === undefined)

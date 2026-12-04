@@ -266,6 +266,7 @@ impl Room {
         let verdict = if weighed { self.weighed(blow, &before, verdict, scripted) } else { verdict };
         let (verdict, shielded) = self.shielded(defender, blow, verdict);
         let held = self.held_up(defender, suffer(&before, blow, &verdict));
+        let held = self.getting_away(defender, held);
         let court = self.warded(defender, held);
         let after = self.floored(defender, self.scrivener_warded(defender, court));
         self.set_fighter(defender, after);

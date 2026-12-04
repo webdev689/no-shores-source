@@ -1,6 +1,6 @@
 // The story missions' runs as content/quests/missions.json lays them, read by the page and the server alike: each
-// under a patrol zone behind a cave mouth of its own, an entrance after the zone's dungeons' (a house's, under
-// Underbough, has no mouth laid yet), and its run's room named
+// under a patrol zone (or on a land node of its own, entered from it) behind a mouth of its own, an entrance after the
+// zone's dungeons' (a house's, under Underbough, has no mouth laid yet), and its run's room named
 // `node-<zone>--<mission id>--run-<instance>` (server/roomNames.ts). Its places, in the order the way meets them, are
 // the quest places a story's `clear` goals name.
 import file from '../../../content/quests/missions.json' with { type: 'json' };
@@ -8,8 +8,24 @@ import file from '../../../content/quests/missions.json' with { type: 'json' };
 /** A patrol zone's dungeons, which come before its missions' mouths among its entrances (`dungeon::PER_PATROL`). */
 export const PER_PATROL = 6;
 
-/** One mission as the file lays it. */
-export type Mission = (typeof file.missions)[number];
+/** One mission as the file lays it: under ground, its dungeon's last style and storeys; on land, its land node
+ *  (`land`), whose places its fights stand at. */
+export type Mission = Omit<(typeof file.missions)[number], 'boss' | 'fights' | 'land' | 'last' | 'storeys'> & {
+  readonly boss: { readonly place: string; readonly type: string; readonly wakes?: string; readonly calls?: string };
+  readonly fights: readonly MissionFight[];
+  readonly land?: string;
+  readonly last?: string;
+  readonly storeys?: readonly number[];
+};
+
+/** A mission's fight: its place, its foes, and a story mission's talk overheard before it (`heard`) and later stages
+ *  (`waves`), each with the call it barks; a house's has neither. */
+export type MissionFight = {
+  readonly place: string;
+  readonly foes: readonly (readonly string[])[];
+  readonly heard?: string;
+  readonly waves?: readonly { readonly foes: readonly (readonly string[])[]; readonly calls?: string }[];
+};
 
 /** Every mission, in the file's order. */
 export const MISSIONS: readonly Mission[] = file.missions;
