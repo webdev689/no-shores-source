@@ -25,6 +25,13 @@ code:
   - crates/room/src/gather/sites.rs#forest_nodes
   - content/explore/notes.json
   - client/src/game/explore/forestDead.ts#ForestDeadShown
+  - crates/room/src/forest_foes.rs#roster_of
+  - crates/room/src/forest_foes.rs#wave_from
+  - client/src/game/explore/roomJoin.ts#joinCopies
+  - client/src/game/explore/openGround.ts#openIsle
+  - client/src/game/explore/openGround.ts#growMeadow
+  - client/src/game/groundShots.ts#groundFrames
+  - server/forestHost.ts#openForestRoom
 ---
 # Explore's Forest
 
