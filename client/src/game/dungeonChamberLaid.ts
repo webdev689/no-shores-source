@@ -4,6 +4,9 @@ import type { Box, DungeonLayout } from './dungeonLayout.ts';
 /** How a chamber's piece stands: a solid among the boxes, a block a body climbs, or drawn alone. */
 export const CHAMBER_STANDS = { solid: 0, climbed: 1, drawn: 2 } as const;
 
+/** How far a chapel's hole in its vault reaches from its middle at its narrowest, and how much further it may (m). */
+export const CHAPEL_HOLE_M = { least: 0.85, more: 0.45 } as const;
+
 /** One piece of a hand-built chamber: its kind ("pew", "altar", "hull", ...), its box, the side it faces (0 east, 1
  *  south, 2 west, 3 north) and how it stands (`CHAMBER_STANDS`). */
 export interface ChamberPieceLaid {

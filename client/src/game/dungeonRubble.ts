@@ -50,10 +50,11 @@ export function rubbleMesh(mesh: MeshBuilder, layout: DungeonLayout, shown: Comi
   const draw = randomFromSeed(5_381 + shown.index * 37).next;
   const high = (top - floor) / COURSES;
   const crack = width * (0.35 + draw() * 0.3);
-  // The crack's light: a glowing sheet across it at the heap's middle, seen from either end down the crack only.
+  // The crack's light: a glowing sheet across it at the heap's middle, seen from either end down the crack only,
+  // as wide as the crack, so the stones either side frame it.
   if (seconds === null) {
     const [low, raised] = [floor, floor + high * (COURSES - 0.5)];
-    const [left, right] = [crack - CRACK_M, crack + CRACK_M];
+    const [left, right] = [crack - CRACK_M / 2, crack + CRACK_M / 2];
     for (const side of [-1, 1]) {
       const along = length / 2 + side * 0.005;
       const corners = [place(along, left, low), place(along, right, low), place(along, right, raised)];

@@ -5,7 +5,7 @@
 // names it: a headframe draws its legs, a hull its sides, bow and stern. Every height is absolute.
 import type { MeshBuilder } from '../models/model.ts';
 import { type DungeonLayout, floorOf } from './dungeonLayout.ts';
-import { CHAMBER_STANDS, type ChamberLayout, type ChamberPieceLaid } from './dungeonChamberLaid.ts';
+import { CHAMBER_STANDS, CHAPEL_HOLE_M, type ChamberLayout, type ChamberPieceLaid } from './dungeonChamberLaid.ts';
 import { COLOUR, face, IRON, lookOf, ROLE } from './dungeonMesh.ts';
 import { beam, standing, stone } from './dungeonDigShapes.ts';
 import { block, lathe, seeded } from './dungeonShapes.ts';
@@ -114,7 +114,7 @@ function shaft(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): 
   const [x, y] = seen.middle;
   const ring = Array.from({ length: 11 }, (unused, nth): Point => {
     const turn = (nth / 11) * Math.PI * 2;
-    const reach = 0.85 + seeded(x, y, nth) * 0.45;
+    const reach = CHAPEL_HOLE_M.least + seeded(x, y, nth) * CHAPEL_HOLE_M.more;
     return [x + Math.cos(turn) * reach, y + Math.sin(turn) * reach, seen.top - 0.04];
   });
   for (let nth = 0; nth < ring.length; nth++)

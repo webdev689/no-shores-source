@@ -8,6 +8,7 @@ import { railing } from './dungeonChamberPit.ts';
 import { courseOf, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { CHAMBER_STANDS, type ChamberLayout, type ChamberPieceLaid, chamberOpenCells } from './dungeonChamberLaid.ts';
 import { IRON } from './dungeonMesh.ts';
+import { shownOf } from './dungeonSpectacle.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -142,6 +143,40 @@ test("a chapel's dais is blocks a body climbs and a great pit's hollow opens its
     assert.ok(open.every((cell) => layout.cells[cell] === chamber.room));
   }
   assert.ok(climbed > 20, `${climbed} steps`);
+});
+
+test("a chapel's hole in the vault is drawn at the vault, and no triangle of it reaches the floor", () => {
+  let holes = 0;
+  for (const { layout, chamber } of CHAMBERED) {
+    const shaft = chamber.pieces.find((piece) => piece.kind === 'shaft');
+    if (!shaft) continue;
+    const mesh = meshBuilder();
+    chamberMesh(mesh, { ...layout, chamber: { ...chamber, pieces: [shaft], water: 0 } }, [67, 0]);
+    const { positions, indices } = mesh.model();
+    const heights = Array.from(indices, (index) => {
+      assert.ok(index < positions.length / 3, 'a corner it laid');
+      return positions[index * 3 + 2]!;
+    });
+    for (let nth = 0; nth < heights.length; nth += 3) {
+      const corners = heights.slice(nth, nth + 3);
+      assert.ok(
+        Math.max(...corners) - Math.min(...corners) < 0.5,
+        `a triangle from ${Math.min(...corners)} to the vault`,
+      );
+    }
+    // Its daylight falls through it as a shaft of light, from the vault to the dais, within the hole.
+    const [west, north, east, south, foot, top] = shaft.box;
+    const beam = shownOf(layout).find(
+      (shown) =>
+        shown.kind === 'beam' &&
+        Math.hypot(shown.at[0] - (west + east) / 2, shown.at[1] - (north + south) / 2) < 1e-9 &&
+        shown.top === top &&
+        shown.foot === foot,
+    );
+    assert.ok(beam?.kind === 'beam' && beam.radius <= 0.85, 'a shaft of daylight down from it');
+    holes += 1;
+  }
+  assert.ok(holes > 5, `${holes} chapels`);
 });
 
 test("the sunken ship's walls stand upright on their solids, each up to its top, and open the whole breach", () => {

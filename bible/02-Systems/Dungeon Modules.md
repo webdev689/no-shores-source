@@ -134,7 +134,8 @@ lamp is cold or lit by its `glow`, which the game lights or leaves dark.
   at or over it, or the side under the edge shows; the build gives the envelope each module's water to check.
 - **Where pieces meet the room.** The page lays no floor under a landmark, so along its footprint's edge, away from
   its solids, its floor meets the room's at z 0 within 2 mm, or a skirt closes its side down to 0.05 m below it.
-  Where a style's ceilings are domes and vaults, a ceiling piece hangs at a dome's top or on a vault's ridge. It
+  Where a style's ceilings are domes and vaults, a ceiling piece hangs at a dome's top or on a vault's ridge, never
+  under open air, where the ceiling is a great space's or a gallery's far over it. It
   keeps within 0.8 m of its middle, and at or under the curve of the smallest dome, over a room two cells square
   (its radius 3.2 m, its rise 1.92 m), so no dome or vault cuts it. The kit's `under_dome` bends a piece down
   along that curve.

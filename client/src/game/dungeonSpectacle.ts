@@ -6,6 +6,7 @@
 // texels fixed in metres, as the game's fires and figures are. Its light on the walls is the layout's glows'
 // (`GLOW_KINDS`).
 import type { DungeonLayout } from './dungeonLayout.ts';
+import { CHAPEL_HOLE_M } from './dungeonChamberLaid.ts';
 import { sideWay } from './dungeonShapes.ts';
 import type { Shot } from './camera.ts';
 import { BUFFER_USAGE, type Gpu, SHADER_STAGE } from '../gpu.ts';
@@ -169,8 +170,19 @@ fn rings(shape: vec4f, time: f32) -> vec4f {
 }
 `;
 
-/** The spectacles a layout shows: its spaces' shafts of light and waterfalls. */
+/** The spectacles a layout shows: its spaces' shafts of light and waterfalls, and the daylight down through a chapel's
+ *  hole in its vault onto its dais, as wide as the hole at its narrowest. */
 export function shownOf(layout: DungeonLayout): Shown[] {
+  const hole = layout.chamber?.pieces.find((piece) => piece.kind === 'shaft');
+  const [west, north, east, south, foot, top] = hole?.box ?? [0, 0, 0, 0, 0, 0];
+  const daylight: Shown[] = hole
+    ? [{ kind: 'beam', at: [(west + east) / 2, (north + south) / 2], radius: CHAPEL_HOLE_M.least, top, foot }]
+    : [];
+  return daylight.concat(spacesShown(layout));
+}
+
+/** A layout's spaces' shafts of light and waterfalls. */
+function spacesShown(layout: DungeonLayout): Shown[] {
   return (layout.spaces ?? []).flatMap((space): Shown[] => {
     const spectacle = space.sights?.spectacle;
     if (spectacle?.kind === 'beam') return [{ ...spectacle, kind: 'beam' }];

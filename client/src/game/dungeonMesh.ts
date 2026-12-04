@@ -70,9 +70,11 @@ const ARM = { half: 0.02, low: -0.17, high: -0.13 };
 const CUP = { half: 0.06, low: -0.15, high: -0.07 };
 const FLAME = { low: -0.07, high: 0.2 };
 
-/** A quad by its corners round its edge, facing `normal`, its UVs by its plane. */
+/** A quad, or a triangle, by its corners round its edge, facing `normal`, its UVs by its plane. */
 export function face(mesh: MeshBuilder, picture: Picture, corners: readonly Point[], normal: Point, top: number): void {
-  mesh.quad(picture, corners, normal, corners.map(uvOf(normal, top)));
+  const mapping = corners.map(uvOf(normal, top));
+  if (corners.length === 3) mesh.tri(picture, corners, normal, mapping);
+  else mesh.quad(picture, corners, normal, mapping);
 }
 
 /** A box from `low` to `high`; its sides, and its top and bottom unless left out. */

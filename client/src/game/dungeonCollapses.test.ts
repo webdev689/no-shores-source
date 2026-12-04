@@ -281,6 +281,14 @@ test('rubble stands as a heap with a lit crack, and clears to a low spill along 
         'its crack lit',
       );
       assert.ok(Math.max(...points(standing).map(([, , z]) => z)) > box[5] - 0.4, 'up past a head');
+      // Its light no wider across the corridor than the 0.12 m its stones leave open either side of the crack.
+      const lit = standing.parts.filter((part) => part.archive === COLOUR.ember);
+      const corners = lit.flatMap(({ start, count }) => [...standing.indices.slice(start, start + count)]);
+      const spreads = [0, 1].map((axis) => {
+        const along = corners.map((corner) => standing.positions[corner * 3 + axis]!);
+        return Math.max(...along) - Math.min(...along);
+      });
+      assert.ok(Math.max(...spreads) < 0.12 + 1e-4, 'its light in the crack');
       const cleared = drawnAt(1);
       assert.ok(!cleared.parts.some((part) => part.archive === COLOUR.ember), 'its crack gone');
       const plane = layout.columns * layout.rows;

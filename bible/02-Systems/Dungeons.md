@@ -332,10 +332,10 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   - The chapel: a dais across its far end, two cells deep, but its side aisles (where a doorway opens onto it, the
     longest run clear of doorways, two cells at least), rising in two steps of 0.3 m, the upper 0.8 m in: blocks a
     body climbs, each rise under its 0.5 m step. On it a stone altar 1 m tall with candles at both ends, under a hole
-    in the vault where daylight falls. Half-sunk pews, solids 0.4 m deep and 0.55 m high (over a body's step, so a
-    body runs into one), two to a cell along every row of the nave either side of a middle aisle, a side aisle along
-    each wall, each within one cell of a foe's navmesh so its way runs between every two rows; a fallen column
-    across each side aisle where one stands clear of the doorways.
+    in the vault where daylight falls, a soft shaft of light as wide as the hole down onto it. Half-sunk pews, solids
+    0.4 m deep and 0.55 m high (over a body's step, so a body runs into one), two to a cell along every row of the nave
+    either side of a middle aisle, a side aisle along each wall, each within one cell of a foe's navmesh so its way runs
+    between every two rows; a fallen column across each side aisle where one stands clear of the doorways.
   - The pit: its middle 3 by 3 cells (2 by 2 in a room of 6 or 5) a solid 6.4 m high from edge to edge, the
     headframe's height, so a body that climbs it has no room to stand on it under the 7.2 m ceiling; drawn as a railed
     hollow 12.8 m deep through the two storeys under it, whose cells there are kept rock: no flight, landing, way,
@@ -1364,8 +1364,8 @@ as standing none (`readDungeon`).
 - **The alcoves' walls** are drawn, broken and heard as the hidden vault's are.
 - **The rubble** (`dungeonCollapses.ts`): a heap of broken stone filling its corridor's cell in five courses, each
   standing back a little, the style's rock in the caverns and the mines and dressed blocks elsewhere, an ember-lit crack
-  across it. Cleared, its stones fall over 1.5 s and spill low toward the corridor's open ends alone, kept between its
-  walls, and lie there until it stands again.
+  across it as wide as the gap its stones leave. Cleared, its stones fall over 1.5 s and spill low toward the
+  corridor's open ends alone, kept between its walls, and lie there until it stands again.
 - **What comes down** (`dungeonCollapses.ts`, from the layout's `collapses`: what each is, its room, its box, the side
   it falls to, its crushed floor and its pillar): a pillar stands as the layout's own, the kits laying none there, then
   topples about its foot's edge over 0.8 s, easing in, bounces a few degrees as it lands and lies broken into two or
@@ -1425,10 +1425,11 @@ as standing none (`readDungeon`).
   relic's mark, lit as a vault chest's gold is so it reads on dark stone, drawn in short of halfway to the next piece
   and of the walls; where runes or plates stand too close for a ring each, one ring round them all. A Litany's and a
   Weighing's are joined by gilt spokes to a hub amid them, the hub's ring left out where it would cross a mark;
-  iron rungs up the Ascent's pads, and the Holdfast's relic hung on two chains from the ceiling; all of it drawn only,
-  flush with the floor, on a pad's side or over every head. On the floor, rings: runes dim, lit gold under a beam while
-  showing, green once stepped and red under a beam for a second when stepped wrong, each with a glyph of its own (one,
-  two or three strokes round a dot, then round a small ring, so no two of six read alike however turned); plates in play
+  iron rungs up the Ascent's pads, and the Holdfast's relic, a six-sided cut crystal pointed below, hung on two
+  chains from the ceiling; all of it drawn only, flush with the floor, on a pad's side or over every head. On the
+  floor, rings: runes dim, lit gold under a beam while showing, green once stepped and red under a beam for a second
+  when stepped wrong, each with a glyph of its own (one, two or three strokes round a dot, then round a small ring, so
+  no two of six read alike however turned); plates in play
   under a beam, dim at rest and gold and filled while held; the seal stone's ring, lighting as its players stand on it;
   the relic's ring coloured by its strength, held or not, and its strength as an arc inside it; while an Ascent holds,
   each pad's top edge banded in the seal's blue with a glow fading down its faces (0.6 m, or to its own floor where that
