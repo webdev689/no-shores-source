@@ -1,5 +1,5 @@
 ---
-id: 568
+id: 579
 
 Splitting an 800-line render script into modules dropped a side effect: the old glove step also hid the forge's
 own hands (hand_*, armour_gauntlets.*); the split's hands.build did not, so the support close-up showed the wrong

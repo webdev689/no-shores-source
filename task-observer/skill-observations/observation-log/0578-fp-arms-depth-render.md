@@ -1,5 +1,5 @@
 ---
-id: 567
+id: 578
 title: "No Shores' first-person arms (fparm/fparmour) overlap by design: drawn in layer order, so a depth render of them z-fights unless the covered sleeve and glove cuff are dropped"
 status: open
 type: internal

@@ -1,5 +1,5 @@
 ---
-id: 571
+id: 581
 
 Correction to 0570: my first Bevy stage turned Blender lamp watts into lumens as 683/(4π), which is the candela
 value; a read-only auditor traced Blender's glTF exporter (W/4π·683 cd) and Bevy's loader (cd·4π lm) and found 683

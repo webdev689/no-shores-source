@@ -1,5 +1,5 @@
 ---
-id: 572
+id: 582
 
 While a read-only audit agent read the Stargrim checkout, I switched its branch and committed bible, kit and CI
 changes in the same tree; the auditor noticed and had to report against the old commit. The Toolkit's Audits rule
