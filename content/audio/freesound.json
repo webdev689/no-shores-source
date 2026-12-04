@@ -3777,7 +3777,8 @@
       "seconds": [
         0.1,
         1.2
-      ]
+      ],
+      "picked": 593860
     },
     {
       "id": "skill.chop.clean",
@@ -3786,7 +3787,8 @@
       "seconds": [
         0.1,
         1.2
-      ]
+      ],
+      "picked": 514279
     },
     {
       "id": "skill.tree.creak",
@@ -3795,7 +3797,8 @@
       "seconds": [
         1.0,
         4.0
-      ]
+      ],
+      "picked": 125955
     },
     {
       "id": "skill.tree.fall",
@@ -3804,7 +3807,8 @@
       "seconds": [
         1.5,
         5.0
-      ]
+      ],
+      "picked": 853904
     },
     {
       "id": "skill.pick",
@@ -3813,7 +3817,8 @@
       "seconds": [
         0.1,
         1.0
-      ]
+      ],
+      "picked": 674385
     },
     {
       "id": "skill.pick.clean",
@@ -3822,7 +3827,8 @@
       "seconds": [
         0.1,
         1.2
-      ]
+      ],
+      "picked": 674389
     },
     {
       "id": "skill.rock.break",
@@ -3831,7 +3837,8 @@
       "seconds": [
         0.4,
         3.0
-      ]
+      ],
+      "picked": 49624
     },
     {
       "id": "skill.reap.swing",
@@ -3840,7 +3847,8 @@
       "seconds": [
         0.1,
         0.7
-      ]
+      ],
+      "picked": 878248
     },
     {
       "id": "skill.reap.cut",
@@ -3849,7 +3857,8 @@
       "seconds": [
         0.1,
         1.2
-      ]
+      ],
+      "picked": 327894
     },
     {
       "id": "skill.reap.trample",
@@ -3858,15 +3867,20 @@
       "seconds": [
         0.2,
         1.5
-      ]
+      ],
+      "picked": 489940
     },
     {
       "id": "skill.fish.cast",
-      "use": "A fishing rod whipped forward, the line swishing out",
-      "query": "fishing rod cast",
+      "use": "A fishing rod whipped forward: a thin, quick whoosh",
+      "query": "thin whoosh",
       "seconds": [
-        0.3,
-        2.0
+        0.2,
+        1.2
+      ],
+      "skip": [
+        725426,
+        866245
       ]
     },
     {
@@ -3879,7 +3893,8 @@
       ],
       "offer": [
         404829
-      ]
+      ],
+      "picked": 223806
     },
     {
       "id": "skill.fish.nibble",
@@ -3888,7 +3903,8 @@
       "seconds": [
         0.05,
         0.6
-      ]
+      ],
+      "picked": 607803
     },
     {
       "id": "skill.fish.bite",
@@ -3897,7 +3913,8 @@
       "seconds": [
         0.1,
         1.0
-      ]
+      ],
+      "picked": 626465
     },
     {
       "id": "skill.fish.reel",
@@ -3906,7 +3923,8 @@
       "seconds": [
         0.4,
         4.0
-      ]
+      ],
+      "picked": 831928
     },
     {
       "id": "skill.fish.splash",
@@ -3918,15 +3936,16 @@
       ],
       "offer": [
         445875
-      ]
+      ],
+      "picked": 445875
     },
     {
       "id": "skill.fish.landed",
-      "use": "A fish lifted dripping from the water",
-      "query": "fish flop",
+      "use": "A fish lifted from the water: a splash, then the fish flapping wetly",
+      "query": "fish flapping",
       "seconds": [
-        0.3,
-        2.5
+        0.5,
+        4.0
       ]
     },
     {
@@ -3936,7 +3955,8 @@
       "seconds": [
         0.1,
         1.0
-      ]
+      ],
+      "picked": 506305
     }
   ]
 }

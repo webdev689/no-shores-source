@@ -12,12 +12,18 @@ with the sickle (each swing, each plant cut, stepping on the uncut ones), "Soft 
 rod (the cast, the float landing, nibbles, the bite, reeling, the fish fighting, landing or losing it), "Realistic and
 quiet".
 
+On the sound sheet the owner picked a recording for sixteen of the eighteen moments, each named in
+`content/audio/freesound.json`. Of the cast they chose None of these; asked what the line flying out should sound
+like, "A thin whoosh". A fish landed found nothing on Freesound; asked what a fish coming out of the water should sound
+like, "Splash and flapping".
+
 ## What it settles
 
 - **Felling** is heavy and weighty: deep thunks into the trunk, a long groan, a big crash as it lands.
 - **Quarrying** is crisp and metallic: bright clinks of the pick on stone, a sharp crack as the rock splits.
 - **Reaping** is soft and natural: a light swish, grass and stems cut, leaves rustling underfoot.
 - **Fishing** is realistic and quiet: the rod's swish, a small plop, the reel's clicks, splashes as the fish fights.
+  The cast is a thin, quick whoosh; a fish landed is a splash, then the fish flapping.
 - Each sound is a Freesound recording the owner picks on a sound sheet
   ([[Sounds Come From Freesound, Judged on a Test Sheet]]), silent until picked.
 
