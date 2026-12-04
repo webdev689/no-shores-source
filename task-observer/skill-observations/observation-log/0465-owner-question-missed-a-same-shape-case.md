@@ -1,7 +1,7 @@
 ---
 id: 465
 title: "An exception's scope put to the owner offered three doors of its shape; a fourth (a sea island's dungeon) was found only after the answer"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "asking the owner"
 date: 2026-12-02
 session_context: "PR #356: the owner asked that each place arrived in fill the ammo, but not going in and out of a patrol's dungeon. The question offered story mission caves, the Elite Dungeon door and the guild Delve Gate as the same shape; after the answer, worker.ts's list of room kinds showed a sea island's dungeon (isle- to sea-dungeon-, out to the sea) too, left as a Claude's call to put to the owner with the pull request."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "ask-guard.py: the read-only check lists every case of the same kind (#379, 9e92e666)"
 reference: "PR #356, the decision note's Claude's calls table"
 commands_verified: "none"
 ---

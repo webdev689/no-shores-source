@@ -1,7 +1,7 @@
 ---
 id: 509
 title: "Open Questions entries asked as live were already settled in code (keepers' names, split wiki links); the owner had to catch it"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "walking the owner through open questions"
 date: 2026-11-27
 session_context: "Walking 61 Open Questions one at a time, Claude asked the owner to name the Stormcallers' and Veiled's keepers; they already had names in cast.json. The owner: 'ensure some of these haven't already been changed (Like faction members do get their own names)'. Two more entries (split wiki-link check, land hiding plates) were also already built."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "CLAUDE.md: every fact a question puts to the owner is traced first; ask-guard.py holds each question for that check (#379, 9e92e666)"
 reference: "PR #234"
 commands_verified: "grep -rn stormcaller content/story/cast.json: run, name Arlo Kestrel"
 ---

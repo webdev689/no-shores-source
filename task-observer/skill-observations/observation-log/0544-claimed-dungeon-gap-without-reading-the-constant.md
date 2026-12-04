@@ -1,11 +1,13 @@
 ---
 id: 544
 title: "Told the owner one dungeon in four lacked a great space, from a stale note, before reading the constant that decides it"
-status: open
+status: actioned
 skill: task-observer
 target_file: CLAUDE.md
 siblings_checked: checked — instance-specific, no propagation
 session_context: No Shores session 2026-12-03 (vast dungeons, audit pass)
+resolved: 2026-12-04
+resolution: "CLAUDE.md: every fact a question or status claim puts to the owner is traced first; ask-guard.py (#379, 9e92e666)"
 ---
 
 **Issue.** Planning the "every dungeon" check, I read `plan_spaces` (no space in two blocks) and the Dungeons note
