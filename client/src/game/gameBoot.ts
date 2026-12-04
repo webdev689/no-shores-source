@@ -17,6 +17,7 @@ import { EventPropsDraw } from './eventPropsDraw.ts';
 import { FigureView } from './figureView.ts';
 import { gearScreenOpen } from './gearScreen.ts';
 import { arriving, type Flow } from './flow.ts';
+import { forestAsked } from '../network/forestLink.ts';
 import { StoryHost } from './prologue/host.ts';
 import { warmStoryShips } from './prologue/storyStart.ts';
 import { wakeOnGesture } from './uiSounds.ts';
@@ -50,7 +51,9 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   // The first tap or key wakes the sound, so the story's intro begins heard.
   wakeOnGesture();
   const asked = new URLSearchParams(location.search).get('at');
-  // With `?at=` the page goes straight to a node; otherwise the story opens the game behind a tap to start.
+  // With `?at=` the page goes straight to a node; otherwise the story opens the game behind a tap to start. Playing
+  // alone, `&forest=` goes on from a hub town into the block of its forest at that depth (`forestLink.ts`).
+  const forestDepth = forestAsked(location.search);
   let flow: Flow = asked === null ? { mode: 'story' } : arriving(FIRST_NODE, 'Overlook');
   // The HUD starts veiled for loading; the story's tap to start stands in front of its loading instead.
   hud.veil(flow.mode === 'loading' ? flow.words : null);
@@ -133,6 +136,7 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
     stack,
     ui,
     flow,
+    forestDepth,
     story,
     rooms,
     link,

@@ -1,6 +1,7 @@
 // The rooms' worker's side of playing alone (`roomWorker.ts`): each room opened, told and ticked as the game's thread
 // says (`roomThread.ts`), what it sends said back.
 import type { CourseBlock } from '../../../server/roomDoor.ts';
+import type { TrekState } from './forestMessages.ts';
 import { LocalRoom } from './localRoom.ts';
 import type { GearMessage, Snapshot } from './roomConnection.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
@@ -21,8 +22,8 @@ export type Opening =
    *  minute). */
   | { readonly how: 'passage'; readonly ask: string }
   /** A block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week, the depth,
-   *  the route, the minute). */
-  | { readonly how: 'forest'; readonly ask: string }
+   *  the route, the minute); with `trek`, the character comes into it on that trip, as one ridden there would. */
+  | { readonly how: 'forest'; readonly ask: string; readonly trek?: TrekState | undefined }
   | { readonly how: 'breach'; readonly ask: string }
   | {
       readonly how: 'sea';
@@ -137,6 +138,14 @@ function zoneOf(opening: Opening): string | null {
     : `forest-${asked.hub}-w${asked.week}-d${asked.depth}`;
 }
 
+/** The character (JSON) a passage zone's or a forest block's room `room` is given: the one `kept`; where the opening
+ *  carries a trip, that one, else the room's own, on that trip. */
+function carriedInto(opening: Opening, kept: string | null, room: LocalRoom): string | null {
+  if (opening.how !== 'forest' || !opening.trek) return kept;
+  const character = kept ?? room.keptCharacter();
+  return character === null ? null : JSON.stringify({ ...(JSON.parse(character) as object), trek: opening.trek });
+}
+
 /** The rooms' side: each room opened, told and ticked as the game's thread says, what it sends said back by `say`. */
 export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => void {
   const rooms = new Map<number, LocalRoom>();
@@ -171,7 +180,8 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
       try {
         const room = open(told.id, told.module, told.opening);
         const into = zoneOf(told.opening);
-        if (into !== null && kept) room.restore(kept, into !== zone);
+        const carried = carriedInto(told.opening, kept, room);
+        if (into !== null && carried) room.restore(carried, into !== zone);
         zone = into;
         rooms.set(told.id, room);
         say({ kind: 'opened', id: told.id, player: room.player, epoch: room.epoch });

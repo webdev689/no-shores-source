@@ -4,7 +4,8 @@
 // out comes back to the door. The room judges every ask (crates/room `forest_room.rs`), its yes seen once the trip in
 // the gear has moved; the next room is then joined behind the veil, which shows the block's name and depth. Should the
 // way fail, the room left is joined again and takes the trip back (`onwardOrBack`). A block's dead lie in it, a note
-// read beside one, and a questline under way tracked (`forestDead.ts`).
+// read beside one, and a questline under way tracked (`forestDead.ts`). Playing alone, the page's address may stand the
+// player in any block at once, as if ridden there (`forestLink.ts`).
 import { Foot } from '../foot.ts';
 import { rulesOf } from '../footRoom.ts';
 import type { FootContext, Uses } from '../footPlace.ts';
@@ -65,6 +66,7 @@ export interface ForestHost {
   readonly module: Promise<WebAssembly.Module>;
   readonly context: FootContext;
   readonly foot: () => Foot | null;
+  readonly flow: () => Flow;
   setFlow(flow: Flow): void;
   readonly land: () => { readonly nodes: readonly NodeInfo[] };
   readonly goInto: (entering: () => Promise<Foot>) => Promise<void>;
@@ -74,6 +76,8 @@ export interface ForestHost {
   readonly behindVeil: (words: string, work: () => Promise<void>) => void;
   /** The work of going into a block's dungeon by its door (`dungeonTrips.ts`). */
   readonly forestDungeon: (into: ForestDungeonInto) => Promise<void>;
+  /** The depth of the block the page's address asks to stand in, playing alone (`forestLink.ts`); none for none. */
+  readonly forestDepth?: number | null;
 }
 
 /** A block stood in: its hub town, its week and depth, the room joined, its tract laid and its ground, how the islands'
@@ -102,9 +106,10 @@ const BLOCKS: Copies = {
 };
 
 /** Stands the player in `block`, joining its room: the server's by its name, copy by copy, or playing alone the same
- *  room in the rooms' worker opened from its ask at `minute`; predicted on the tract's own ground, as its room stands
- *  bodies on it, its trees and ferns worked as the block's island shows them. */
-async function enterBlock(context: FootContext, block: InBlock, minute: number): Promise<Foot> {
+ *  room in the rooms' worker opened from its ask at `minute`, the character on the trip `trek` where one is given;
+ *  predicted on the tract's own ground, as its room stands bodies on it, its trees and ferns worked as the block's
+ *  island shows them. */
+async function enterBlock(context: FootContext, block: InBlock, minute: number, trek?: TrekState): Promise<Foot> {
   const ask = blockAsk(block.hub.id, block.week, block.depth, minute);
   const { node, facing } = blockPlace(block.tract, block.room, block.hub, block.came);
   const gear: { gear: GearState | null } = { gear: null };
@@ -116,7 +121,7 @@ async function enterBlock(context: FootContext, block: InBlock, minute: number):
   const told = (sent: GearState) => void (gear.gear = sent);
   const link = context.rooms
     ? await joinPassage(block.room, joiner(opener(context, heard, told), BLOCKS), BLOCKS)
-    : await RoomThread.openForest(await context.roomModule, ask, heard, told);
+    : await RoomThread.openForest(await context.roomModule, ask, heard, told, trek);
   const open = (received: (snapshot: Snapshot) => void) => ((hear = received), link);
   // Its ground stands under its modules everywhere, so their blocks reach down past it, as a hollow's do.
   const boxes = solidBlocks(tractBlocks(block.tract), -100);
@@ -156,9 +161,12 @@ export class ForestGame {
     readonly at: number;
     readonly ask: (asked: GearAsk) => void;
   } | null = null;
+  /** The depth of the block the page's address asks to stand in, until the player is first on foot (`goDeep`). */
+  private deep: number | null;
 
   constructor(host: ForestHost) {
     this.host = host;
+    this.deep = host.forestDepth ?? null;
     this.dead = new ForestDeadShown((id) => host.context.forge.forget(id));
     // The doors are the room module's own; with none (a build without the forest) nothing of it is offered.
     void host.module.then((module) => {
@@ -229,6 +237,7 @@ export class ForestGame {
       if (going) this.take(pressed.foot, pressed.block, going, pressed.ask);
     }
     this.heard(foot);
+    this.goDeep(foot);
     const block = this.inBlock();
     if (!foot || !block) return this.dead.leave();
     const { x, y } = this.host.context.walker.player.body;
@@ -284,6 +293,18 @@ export class ForestGame {
     this.ask(foot, ASKS.setOut, (trek) => this.into(trek, hub, null), send);
   }
 
+  /** Into the block the page's address asks for, the first time the player stands on foot, their gear heard: in a hub
+   *  town, as if ridden there from the block before; anywhere else, nowhere. Asked only playing alone, as a server's
+   *  room judges an arrival by the trip the character keeps. */
+  private goDeep(foot: Foot | null): void {
+    const depth = this.deep;
+    if (depth === null || !foot || !gearOf(foot) || !this.doors || this.host.flow().mode !== 'foot') return;
+    this.deep = null;
+    if (!foot.node.forest || foot.dungeon) return console.warn(`${foot.node.id} has no forest to go into`);
+    const hub = this.host.land().nodes.find((node) => node.id === foot.node.id) ?? foot.node;
+    this.into({ hub: hub.id, week: weekOf(this.host.now()), depth, from: depth - 1 }, hub, null, true);
+  }
+
   /** Takes the block's way `going`, once the block it goes to is laid and the room says yes. */
   private take(foot: Foot, block: InBlock, going: Going, send: (asked: GearAsk) => void): void {
     if (going === 'home') return this.ask(foot, ASKS.forestHome, () => this.home(block), send);
@@ -305,8 +326,9 @@ export class ForestGame {
     return tract;
   }
 
-  /** Into the block the trip is in now, from the hub town (`left` none) or the block left. */
-  private into(trek: TrekState, hub: NodeInfo, left: InBlock | null): void {
+  /** Into the block the trip is in now, from the hub town (`left` none) or the block left; with `carried`, the block's
+   *  room is given the trip as the character's (`goDeep`). */
+  private into(trek: TrekState, hub: NodeInfo, left: InBlock | null, carried = false): void {
     const named = (depth: number) => this.names.get(`${trek.hub} ${trek.week} ${depth}`) ?? null;
     const back = trek.depth > 1 ? (named(trek.depth - 1) ?? this.laid(trek.hub, trek.week, trek.depth - 1)) : null;
     const tract = this.laid(trek.hub, trek.week, trek.depth);
@@ -320,7 +342,8 @@ export class ForestGame {
       seen: { shut: tract.barren },
     };
     const words = veilWords(tract.stop.name, trek.depth);
-    this.pass(words, block.room, () => this.standIn(block), left ? () => this.standIn(left) : () => this.toHub(hub));
+    const wayBack = left ? () => this.standIn(left) : () => this.toHub(hub);
+    this.pass(words, block.room, () => this.standIn(block, carried ? trek : undefined), wayBack);
   }
 
   /** Into the dungeon behind the block's door, its run the company's or a new one; out of it by its exit or a fall,
@@ -373,10 +396,10 @@ export class ForestGame {
     });
   }
 
-  private async standIn(block: InBlock): Promise<void> {
+  private async standIn(block: InBlock, trek?: TrekState): Promise<void> {
     const warmed = this.host.isles.warm(block.isle);
     const minute = Math.floor(this.host.now() / 60_000);
-    await this.host.goInto(() => enterBlock(this.host.context, block, minute));
+    await this.host.goInto(() => enterBlock(this.host.context, block, minute, trek));
     this.block = block;
     await warmed;
   }
