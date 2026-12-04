@@ -9,6 +9,8 @@ mod underbough;
 mod underbough_folk;
 mod yards;
 
+pub use underbough::CROWN_M as TOWN_CROWN_M;
+
 use crate::social::Social;
 use land::ground::Ground;
 use town::grown::Way;

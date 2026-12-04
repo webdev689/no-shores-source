@@ -712,10 +712,11 @@ so every decision is Rust and the shell only carries bytes and time.
   zone its gate stands in and its tier, `node-<zone>--breach-<normal|hard>--run-<i>` (`nodeRoom`'s `breach`), and opens
   from `breachAsk`'s ask; it lets a character in only once its zone's room says its company's gate opened, and holds
   eight accounts ([[Breaches]]). A story mission's run names its patrol zone and its id,
-  `node-<zone>--mission-<n>--run-<i>` (`nodeRoom`'s `mission`), only for a mission `content/quests/missions.json` lays
-  under that zone, at Normal alone, and opens from `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered
-  from its zone's room and left back to it, a player who leaves standing before its mouth, the zone's entrance after its
-  dungeons' (`cameOutOf`). No name opens a shared
+  `node-<zone>--mission-<n>--run-<i>` (`nodeRoom`'s `mission`), and a house's mission names its house's key and its
+  number in place of `mission-<n>`, `node-underbough--stormcallers-1--run-<i>` ([[Dungeons]], "A house's mission"),
+  each only for a mission `content/quests/missions.json` lays under that zone, at Normal alone, and opens from
+  `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered from its zone's room and left back to it, a player
+  who leaves standing before its mouth, the zone's entrance after its dungeons' (`cameOutOf`). No name opens a shared
   Elite or Abyss dungeon, a private Normal one, or a run without its whole instance. A run and a sea island's
   dungeon (on the one sea's word, "The sea") open from their name: `runAsk` makes the ask the room module's `open_run`
   takes, at the minute the first player joins, and a patrol's dungeon's run is given its patrol's node file too, so it

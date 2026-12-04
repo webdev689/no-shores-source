@@ -2,6 +2,7 @@
 type: decision
 date: 2026-12-03
 status: replaced
+replaced_by: "[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]"
 ---
 # The First Region Becomes Three Themed Zones, Linked by Linear Ways
 

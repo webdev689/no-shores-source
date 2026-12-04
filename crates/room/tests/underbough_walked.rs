@@ -382,6 +382,16 @@ fn the_sunken_gates_hollow_closes_round_it_its_banks_rising_by_its_sides_and_its
 }
 
 #[test]
+fn the_towns_own_trees_keep_their_crowns_clear_by_as_far_as_the_woods_give_its_commonest_tree() {
+    let &(kind, _, reach) = layout::plantings::woods_of(Some("temperate-coast")).first().expect("its woods");
+    assert!(
+        city::explore_hub::TOWN_CROWN_M >= reach,
+        "a town tree's crown is kept {} m clear at its size, an {kind}'s reaches {reach} m",
+        city::explore_hub::TOWN_CROWN_M
+    );
+}
+
+#[test]
 fn no_crown_of_its_woods_reaches_over_anything_the_town_stands_its_roofs_and_eaves_included() {
     let town = town();
     let (level, kinds) = (town.hub().level, layout::plantings::woods_of(Some("temperate-coast")));

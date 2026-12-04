@@ -287,10 +287,10 @@ username, as a player is found by theirs; a guest is told to add one in Settings
   says so (a deposit `limited`, the rest -3). A take holds within the day's 20 across the guild's outposts inside its
   write.
 - **Homes** ([[Decorating]],
-  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]): the `homes`
-  table keeps each home bought by its own id, the house whose door it is behind (`west-1` to `east-9` in Overlook,
-  `villa-1` to `villa-31` in Underbough), its one owner (an account owns one home at most, `UNIQUE`), who else may come
-  in (`private`, `company`, `guild` or `open`), what it cost and when; deleting the account lets its home go.
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]): the
+  `homes_owned` table keeps each home bought by its own id, the house whose door it is behind (`west-1` to `east-9` in
+  Overlook, `villa-1` to `villa-31` in Underbough), its one owner (an account owns one home at most, `UNIQUE`), who else
+  may come in (`private`, `company`, `guild` or `open`), what it cost and when; deleting the account lets its home go.
   `GET /v1/homes/<house>` gives anyone signed in what that house's door offers them: their own home, wherever it is, and
   the homes behind it whose owners let them in (open, their company's let to its company, their guild's let to its
   guild), each by its id and its owner's username. The `dwellings` table keeps each home's and cabin's pieces by its

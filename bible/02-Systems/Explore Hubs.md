@@ -99,12 +99,15 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   none 120 m past their edge; each at least 2.5 m off every floor as laid (on the level
   ground where a floor's edge wanders out too), on dry ground, up the banks' rocky risers as on their ledges and tops so
   their crowns close over the faces, its crown clear of all the town stands, roofs, eaves and walls up the banks too,
-  by as far as its kind's leaves reach at its largest (an oak 5.5 m, a pine 7.4). Along each lane, about
-  every 24 m on either side, a great one grown 1.7 times over stands at the foot of the bank, its crown reaching out
-  over the lane, and down the ride to its end. The ride leaves the dell through a cut in its bank, its sides 12 to
-  16 m high for 50 m past the gate and falling away over the next 100 m, and from 200 m past the gate it runs through
-  level forest, the land either side lying within a metre of it and the land under it falling 0.45 m in its 2 km.
-  Underbough's are some 7,700 oaks, 4,850 pines and 200 great oaks, 190 of them down the ride.
+  by as far as its kind's leaves reach at its largest (an oak 5.5 m, a pine 7.4). Along each lane and the
+  ride, at points about 24 m apart, a great one grown 1.7 times over is looked for either side at the level foot of the
+  bank, its crown reaching out over the way: it stands where the first such foot out takes a tree, its crown clear of
+  the town, and no other great one stands within its crown's span. So the lanes have few, West Lane three, all on its
+  north side, Gate Lane five and Pathway Lane two by the gate, and the ride a pair every 24 m from 36 m past the gate
+  to its end, none nearer, where a crown would reach the gatehouse. The ride leaves the dell through a cut in its
+  bank, its sides 12 to 16 m high for 50 m past the gate and falling away over the next 100 m, and from 200 m past the
+  gate it runs through level forest, the land either side lying within a metre of it and the land under it falling
+  0.45 m in its 2 km. Underbough's are some 7,640 oaks, 4,800 pines and 198 great oaks, 188 of them down the ride.
 - **Its room.** The bake writes its node file as any drawn node's ([[Server]], "The bake"), and a town's counters from
   its keepers' stations as a city's social space's are (`counters_of`): every keeper's but the chandler's. As a social
   space its room stands no garrison and serves those counters, Underbough's Mage, vault and mail, and a fall there

@@ -123,7 +123,7 @@ const COTTAGES: [[f64; 4]; 5] = [
 /// arrival green, the stable yard, Pathway Lane to the gate, and Gate Lane past its houses: each where it stands and
 /// how much it is grown over the world's own tree.
 pub(crate) const TREES: [[f64; 3]; 31] = [
-    [-124.5, -7.5, 1.3],
+    [-124.9, -7.5, 1.3],
     [-129.0, 7.8, 1.5],
     [-136.0, -8.2, 1.4],
     [-141.0, 8.0, 1.2],
@@ -145,8 +145,8 @@ pub(crate) const TREES: [[f64; 3]; 31] = [
     [121.0, 18.5, 1.5],
     [128.0, 4.6, 1.4],
     [136.0, 18.8, 1.3],
-    [137.5, 4.0, 1.5],
-    [65.0, -68.9, 1.3],
+    [136.4, 3.6, 1.5],
+    [65.8, -68.9, 1.3],
     [76.5, -60.1, 1.5],
     [72.9, -77.1, 1.4],
     [88.8, -70.4, 1.3],
@@ -156,8 +156,9 @@ pub(crate) const TREES: [[f64; 3]; 31] = [
     [115.9, -92.5, 1.3],
 ];
 /// How far a town tree's crown reaches from its trunk, metres, at the world's own size: the largest oak the land draws
-/// (the town's trees are its climate's commonest), as far as the woods keep theirs from the town.
-pub(crate) const CROWN_M: f64 = 5.0;
+/// (the town's trees are its climate's commonest), as far as the woods keep theirs from the town (`layout`'s woods
+/// give an oak 5.5 m; a room test holds this to it).
+pub const CROWN_M: f64 = 5.5;
 /// How high a town tree's lowest leaves hang, metres, at the world's own size, on the smallest oak the land draws: a
 /// lamp's head stands under a lane tree's, a house's eaves and the gatehouse rise into them.
 pub(crate) const LEAVES_FROM_M: f64 = 3.7;

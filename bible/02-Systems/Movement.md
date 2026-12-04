@@ -70,7 +70,10 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
 - **Head room.** The body is 1.8 m tall. Rising, by a jump, a climb or going over a lip, its head stops at the lowest
   underside over it: its feet stay that far below and its upward speed ends. A lip is a block's top, and a slab
   overhead is never in the way, so it is never caught as a lip; a lip with no room to stand over it, under a floor
-  above, is not gone over.
+  above, is not gone over, nor mantled where what is over the body leaves its head no room to rise to the lip, as
+  under a stair's high end. In the air a body never comes onto a top with no room to stand on it, as a table under a
+  low ceiling: it keeps to where it was, so it is never pushed out from under the ceiling, through the walls round it
+  (`crates/movement/tests/overhead.rs`).
 - **Terrain.** The blocks stand on a terrain: any ground known by its height at a point (`Terrain`), so the rules
   need nothing of the crate that makes it. A node's room stands its bodies on the [[Land]]'s window round its node,
   and its city's boxes as blocks ([[Server]]); the [[Test Ground]] and its rooms use open ground at 0 m. A dungeon's
@@ -169,8 +172,8 @@ and holds them equal at every tick.
   gain height up a slope too steep to walk.
 - A body slides along a rise too steep for its path an axis at a time, as along a block, not along the rise's own
   contour.
-- Stepping up onto a block, the head is not checked against a ceiling: a step can take it up to 0.5 m into an
-  underside just over it.
+- Stepping up onto a block on foot, the head is not checked against a ceiling: a step can take it up to 0.5 m into
+  an underside just over it, as up a lighthouse's stair under its door's arch.
 - Pushed out of a block it fell beside, a body moves up to 0.35 m sideways in one tick.
 - Whether the body is mounted is the client's to say; the rules take it as a control.
 - A frame counts for at most 0.1 s, so below 10 frames a second the body moves slower than real time. On foot

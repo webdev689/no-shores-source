@@ -26,6 +26,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Life skills and Explore's forest in full: Forestry, Quarrying, Gathering and Fishing, and blocks without end
+- #373 Hand-off: #370 merged and deployed
 
 ## Built
 
@@ -231,12 +232,14 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Underbough (#365)**: judge the town, its open Pathway Gate and the forest ride from their pictures (the pull
   request links them, by day and by night), and a villa home's open stair with a rail, the owner's pick, from its
-  day pictures; then say yes or no to the merge. Both audits are done: every finding was shown by a failing test,
-  fixed, and the fix reverted to see that test fail; the pull request lists them. Its houses are bought as Overlook's
-  are, one home an account, each owner entering their own behind a shared door
+  day and night pictures; then say yes or no to the merge. Three audits are done: every finding in code was shown by a
+  failing test or play, fixed, and the fix reverted to see it fail again; the pull request lists them. Its houses are
+  bought as Overlook's are, one home an account, each owner entering their own behind a shared door
   ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]). Merge when
   no one is in a home or buying one: the accounts' migration and the new accounts go live minutes before the new
-  rooms, whose old code still opens a home by the name the migration moved its pieces from (the effect unchecked).
+  rooms. The migration keeps its table under a new name, so the old accounts code, serving the seconds before its own
+  deploy, finds no table and fails, changing nothing (tested offline); in the minutes until the new rooms deploy, an old
+  room opens a home by its old name, reads it bare and no one's, and its changes are refused (traced, not played).
   Merge also when no company is in a Breach run: the gate's zone moves to Underbough, and a run named for the Downs
   no longer reads as a run on the page, so one under way could not be rejoined or left back to a gate (traced on the
   page's side; the room's unchecked). The Sunken Gate's sound still says "on the Downs": changing
@@ -244,7 +247,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   in [[Open Questions]] under Explore: whether a fall in Underbough kills, where the ship lies back at sea, where the
   story's choice to embark is made now the pathway is an open gate, and whether the held map should show the ride.
   #369 (Explore's forest) is built on this branch. At the owner's word it carries #372's houses' quests too (below),
-  with the two records of the owner's answers on the forest they were built on.
+  with the two records of the owner's answers on the forest they were built on. The houses' quests' calls quote the
+  owner's decision on what Explore's blocks hold, which #369 brings: until #369 is merged here, that decision is not
+  on this branch and [[Open Questions]] still asks it. One question on the houses' quests waits there too: a
+  Lamplighter cannot fell foes with its house's spells at the fifth step.
 - **Life skills and Explore's forest (#369)**: try the four skills and the forest on the Test Ground (its course's
   tree, rock, patch and pond; its panel's levels and its Explore button); read Claude's calls
   ([[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]]); say whether a clean act should
@@ -383,11 +389,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   a phone, and the arrival's grace in a live room, unseen.
 - **Left by the houses' quests (#372)**: the three quests and their scenes are not written; the rules' two new steps
   (a foe felled by the player's own Art, a dungeon from the region panel finished) and the nine missions under
-  Underbough are built and tested offline, the missions opened by name in a test room alone
-  (`&run=node-underbough--stormcallers-1--test-…` under `npm run dev`; the page reads the name, tested offline). The
-  house's colours on a mission's dressing are not built. Old saves need no change: a quest's Art and Tenets are earned
-  once and a spare fragment is paid in Aurem. The six varied kinds leave the game when the new quests replace the roads.
-  Not walked in a browser.
+  Underbough are built and tested offline, the missions opened by name in a test room alone, which only a room
+  server makes (`npm run server` beside `npm run dev`, the page at
+  `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-…`; it reads the name, tested offline).
+  The house's colours on a mission's dressing are not built. Before the quests are written, two things in the rules
+  stand in their way (traced): a house quest that gives the Art beside its road is refused by the quest file's check,
+  which allows each house's Art and Tenets to be given once; and the roads' lane has no live gate, so once that check
+  allows it every road finisher would be put on the new quest at once. The nine missions' mouth, "Pathway Gate", is also
+  the town's own area there, so a story goal at the pathway would read as the Stormcallers' first mission's mouth
+  (reproduced in a scratch test); the mouths are not laid yet. Old saves need no change: a quest's Art and Tenets are
+  earned once and a spare fragment is paid in Aurem. The six varied kinds leave the game when the new quests replace the
+  roads. Not walked in a browser.
 - **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
   device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
   light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan

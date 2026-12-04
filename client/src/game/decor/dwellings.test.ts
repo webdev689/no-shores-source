@@ -146,6 +146,13 @@ test("each dwelling's way in and out is kept clear by its own floor's clear rect
     'Keep the way clear.',
     'the door',
   );
+  // A house's stair is come at from before its foot: no piece stands across that way in, as none on its landing.
+  for (const [key, , villa] of VILLAS) {
+    if (!villa.well) continue;
+    const [west, north] = villa.well;
+    const cupboard = { id: 'aaaaaaaa', piece: 'cupboard', x: west / 2, y: north - 0.23, z: 0, turn: 0, size: 1 };
+    assert.equal(placedRefusal(villa.space, cupboard), 'Keep the way clear.', `${key}: the way to its stair's foot`);
+  }
 });
 
 test('what is built in a dwelling stands within the ways kept clear on each storey it reaches, so no piece goes through it', () => {

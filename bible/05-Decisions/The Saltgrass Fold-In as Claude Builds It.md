@@ -9,6 +9,9 @@ The owner chose which places come into the Saltgrass Downs as Claude's call: "Gr
 ([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]). Everything below is Claude's, and the
 owner may change any of it.
 
+Replaced in part by [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]: the Downs go
+for Explore, and the Sunken Gate stands in Underbough, in a hollow cut into a cliff off Gate Lane ([[Explore Hubs]]).
+
 ## The places
 
 | Call | Choice | Why |
