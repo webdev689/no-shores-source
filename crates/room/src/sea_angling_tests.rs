@@ -304,3 +304,14 @@ fn a_deck_catch_counts_toward_a_guild_bounty_of_gathers() {
     let (sea, player) = mackerel_landed(gear::Character::starting(), minute, true);
     assert_eq!(sea.harbour.characters[&player].guild.counts[slot], 1, "the catch a gather of Bog Pearl");
 }
+
+#[test]
+fn a_line_ended_for_a_player_with_no_character_kept_still_lingers_and_is_let_go() {
+    let (mut sea, player) = at_rest();
+    let sequence = cast(&mut sea, player);
+    sea.harbour.characters.remove(&player);
+    step(&mut sea, player, sequence, ROD_PUT_AWAY, EAST);
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway));
+    ticks(&mut sea, LINGER_TICKS as usize);
+    assert!(line(&sea, player).is_none(), "let go once it lingered");
+}

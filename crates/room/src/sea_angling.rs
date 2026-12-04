@@ -197,18 +197,16 @@ impl Sea {
         let (dice, weapon_dice) = (self.catch_dice(player, CATCH_STREAM), self.catch_dice(player, WEAPON_STREAM));
         let (day, week) = (gear::clock::day_of(self.minute), gear::clock::week_of(self.minute));
         let present: Vec<PlayerId> = self.harbour.characters.keys().copied().collect();
-        let (Some(aboard), Some(character)) = (self.aboard.get_mut(&player), self.harbour.characters.get_mut(&player))
-        else {
-            return;
-        };
-        let Some(angling) = aboard.angling.as_mut() else { return };
+        let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) else { return };
         if !angling.act.done() || angling.ended_at.is_some() {
             return;
         }
         angling.ended_at = Some(clock);
-        if angling.act.ended != Ended::Landed {
+        let (Some(angling), Some(character)) =
+            (angling.landed().then_some(angling), self.harbour.characters.get_mut(&player))
+        else {
             return;
-        }
+        };
         // shortcut: at sea a full stock is paid what it holds as any find is, with no ask's material kept aside as the
         // land's full bag does (`gather::full`); upgrade if the sea gains quests that ask for materials.
         let paid = table.and_then(|table| {
