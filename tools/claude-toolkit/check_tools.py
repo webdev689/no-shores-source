@@ -686,13 +686,37 @@ def _():
 print('== conflicts ==', flush=True)
 
 
+@check('question guard')
+def _():
+    hk = HOME + '/.claude/hooks/ask-guard.py'
+    if not os.path.exists(hk):
+        return out('FAIL', 'question guard', 'hook missing (install-all.sh copies hooks/ask-guard.py)')
+    tmp = tempfile.mkdtemp()
+    q = lambda text: json.dumps({'tool_name': 'AskUserQuestion', 'tool_input': {'questions': [
+        {'question': text, 'header': 'h', 'multiSelect': False, 'options': [{'label': 'A', 'description': 'a'}]}]}})
+    env = {**os.environ, 'ASK_GUARD_DIR': tmp}
+    try:
+        _, o_new = sh(['python3', hk], inp=q('Which one?'), env=env)
+        name = next((f[8:-5] for f in os.listdir(tmp) if f.startswith('pending-')), '')
+        sh(['python3', hk, '--pass', name], env=env)
+        _, o_passed = sh(['python3', hk], inp=q('Which one?'), env=env)
+        _, o_changed = sh(['python3', hk], inp=q('Which one now?'), env=env)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    ok = '"deny"' in o_new and name and not o_passed.strip() and '"deny"' in o_changed
+    out('PASS' if ok else 'FAIL', 'question guard', 'refuses an unchecked question to the owner and keeps it pending; lets it '
+        'through once passed; refuses it again once changed' if ok
+        else f'wrong (new {o_new[:60]!r}, pending {name!r}, passed {o_passed[:60]!r}, changed {o_changed[:60]!r})')
+
+
 @check('hooks')
 def _():
     if not isinstance(settings, dict) or not settings:
         return out('FAIL', 'hooks', '~/.claude/settings.json missing or invalid JSON')
     ours = {('PreToolUse', 'python3 ~/.claude/hooks/rtk-guard.py'), ('SubagentStart', 'python3 ~/.claude/hooks/caveman-subagent.py'),
             ('SessionStart', 'python3 ~/.claude/hooks/task-observer-start.py'), ('PostToolUse', 'python3 ~/.claude/hooks/syntax-check.py'),
-            ('PreToolUse', 'python3 ~/.claude/hooks/serena-guard.py'), ('PostToolUse', 'python3 ~/.claude/hooks/serena-guard.py')}
+            ('PreToolUse', 'python3 ~/.claude/hooks/serena-guard.py'), ('PostToolUse', 'python3 ~/.claude/hooks/serena-guard.py'),
+            ('PreToolUse', 'python3 ~/.claude/hooks/ask-guard.py')}
     user = [(ev, c) for s, ev, m, c in HOOKS if s == 'user settings']
     probs = [f'{ev} "{c}" registered {user.count((ev, c))}x' for ev, c in ours if user.count((ev, c)) != 1]
     if ('PreToolUse', 'rtk hook claude') in user:

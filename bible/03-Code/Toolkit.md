@@ -97,6 +97,7 @@ when to install it and what each session does at its start and end; this note sa
 | Performance probe | `webgpu-perf.cjs`, where a frame's time and garbage go ([[Browser QA]]). |
 | Heavy renders | Run on the owner's PC, never on GitHub's runners unasked ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): ask before starting a render workflow by hand or by a request file; figures go through `tools/forge_figures_local.py`. A heavy forge render may run on the public mirror `webdev689/no-shores-forge`'s runners when the owner says so ([[Heavy Forge Renders May Run on the Public Forge Mirror]]). |
 | Dungeon pieces | Building and looking at the dungeon styles' pieces in Blender ([[Dungeon Modules]], "Contact sheets"). |
+| Question guard | `hooks/ask-guard.py` refuses an AskUserQuestion until a read-only check has passed it, and keeps it pending under its hash. Hand the pending file to a read-only sub-agent that checks every fact the question and its options state against the code and the notes, lists every case of the same kind, and looks in the owner's own words for an answer already given; fix the question or call a fact unchecked in it, then `python3 ~/.claude/hooks/ask-guard.py --pass <hash>` and ask it again unchanged. A question typed in chat goes round it. |
 
 ## Audits
 

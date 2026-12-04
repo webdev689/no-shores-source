@@ -177,7 +177,11 @@ cp "$KIT_DIR/hooks/syntax-check.py" ~/.claude/hooks/syntax-check.py
 cp "$KIT_DIR/hooks/rtk-guard.py" ~/.claude/hooks/rtk-guard.py
 # Serena guard: undoes a replace_symbol_body / insert_before_symbol that drops doc comments or attributes.
 cp "$KIT_DIR/hooks/serena-guard.py" ~/.claude/hooks/serena-guard.py
-# Register the caveman sub-agent hook, the syntax and Serena hooks, and put the rtk guard in rtk's place (idempotent).
+# Question guard: refuses a question to the owner until a read-only check has passed it (CLAUDE.md, "Verify before
+# claiming").
+cp "$KIT_DIR/hooks/ask-guard.py" ~/.claude/hooks/ask-guard.py
+# Register the caveman sub-agent hook, the syntax, Serena and question hooks, and put the rtk guard in rtk's place
+# (idempotent).
 python3 - <<'EOF'
 import json, os
 p = os.path.expanduser('~/.claude/settings.json')
@@ -201,7 +205,8 @@ serena = 'mcp__serena__replace_symbol_body|mcp__serena__insert_before_symbol'
 for ev, cmd, matcher in (('SubagentStart', 'python3 ~/.claude/hooks/caveman-subagent.py', None),
                          ('PostToolUse', 'python3 ~/.claude/hooks/syntax-check.py', 'Edit|Write|MultiEdit'),
                          ('PreToolUse', 'python3 ~/.claude/hooks/serena-guard.py', serena),
-                         ('PostToolUse', 'python3 ~/.claude/hooks/serena-guard.py', serena)):
+                         ('PostToolUse', 'python3 ~/.claude/hooks/serena-guard.py', serena),
+                         ('PreToolUse', 'python3 ~/.claude/hooks/ask-guard.py', 'AskUserQuestion')):
     hooks = s.setdefault('hooks', {}).setdefault(ev, [])
     if not any(h.get('command') == cmd for e in hooks for h in e.get('hooks', [])):
         e = {'hooks': [{'type': 'command', 'command': cmd, 'timeout': 60 if matcher else 10}]}
