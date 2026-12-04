@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { type Rect, stageOf } from './heldMapLaw.ts';
 import { handsCover } from './mapLayout.ts';
 import { LandLettering, paintLand, type LandPainting } from './landLetters.ts';
-import { DOT, ROUTE } from './mapLetters.ts';
+import { DOT } from './mapLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import { recorder } from './painterForTests.ts';
 import { LEGEND_PLAYED } from './mapLegend.ts';
@@ -262,10 +262,8 @@ test("a name kept by its mark stands only where it is nearer its own mark than a
   assert.notDeepEqual(crowded, [200, 218], 'not under it, nearer the Hold’s mark than its own');
 });
 
-/** Other players and the event in the world: the sheet's origin is (1000, 2000), and the view 2 pixels a metre. */
-const moving = (others: readonly { at: readonly [number, number]; company: boolean }[], clock = '2:59') => ({
-  moving: { others, events: [{ at: [1150, 2100] as const, name: 'The Grey Tithe Raid', clock }] },
-});
+/** Other players in the world: the sheet's origin is (1000, 2000), and the view 2 pixels a metre. */
+const moving = (others: readonly { at: readonly [number, number]; company: boolean }[]) => ({ moving: { others } });
 
 test('what moves is painted over a copy of the sheet, which is painted again only when the map or its table changes', () => {
   const { letter, calls, sheet } = lettered();
@@ -274,11 +272,10 @@ test('what moves is painted over a copy of the sheet, which is painted again onl
   assert.equal(sheetPaintings(), 1);
   assert.equal(letter(moving([{ at: [1100.1, 2050.1], company: false }])), false, 'moved within a pixel: nothing');
   assert.equal(letter(moving([{ at: [1103, 2050], company: false }])), true, 'moved 6 pixels: the marks again');
-  assert.equal(letter(moving([{ at: [1103, 2050], company: false }], '2:58')), true, 'the clock on: the marks again');
   assert.equal(sheetPaintings(), 1, 'the sheet itself only once');
-  assert.equal(letter(moving([{ at: [1103, 2050], company: false }], '2:58'), 'panned'), true);
+  assert.equal(letter(moving([{ at: [1103, 2050], company: false }]), 'panned'), true);
   assert.equal(sheetPaintings(), 2, 'the map panned: the sheet again');
-  assert.equal(letter(moving([{ at: [1103, 2050], company: true }], '2:58'), 'panned'), true);
+  assert.equal(letter(moving([{ at: [1103, 2050], company: true }]), 'panned'), true);
   assert.equal(sheetPaintings(), 3, 'a company dot now, so a row more in the table: the sheet again');
   assert.ok(calls.filter((call) => call.name === 'drawImage').length >= 4, 'each painting copies the sheet in');
 });
@@ -298,13 +295,9 @@ test('each other player on the map is a dot in their colour, one off it neither 
   assert.ok(words.includes('Other players') && !words.includes('Your company'), JSON.stringify(words));
 });
 
-test('the event running is ringed at its ground with its name and time left, and nothing moving covers the table', () => {
+test('nothing moving covers the table', () => {
   const { letter, calls, depth } = lettered();
   letter({ ...moving([{ at: [1100, 2050], company: true }]), player: { at: [150, 40], heading: 0 } });
-  const placed = calls.find((call) => call.name === 'translate' && call.args[0] === 300 && call.args[1] === 200);
-  assert.ok(placed, 'at its ground, (150, 100) on the sheet, 2 pixels a metre');
-  const said = calls.find((call) => call.name === 'fillText' && call.args[0] === 'The Grey Tithe Raid 2:59');
-  assert.equal(said?.fillStyle, ROUTE);
   const clip = calls.findIndex((call) => call.name === 'clip');
   assert.deepEqual(calls[clip]?.args, ['evenodd']);
   const rects = calls.slice(0, clip).filter((call) => call.name === 'rect');
