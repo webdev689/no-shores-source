@@ -72,7 +72,11 @@ jobs:
     # The longest part runs about 20 minutes on a hosted runner; the limit stops only a hung one.
     timeout-minutes: 60
     steps:
+      # The schema check holds every FlatBuffers table's fields to main where this branch left it, the merge base, which
+      # git finds only in whole histories: the rest's part fetches them all, main's among them.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: ${{ matrix.part == 'rest' && '0' || '1' }}
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -121,10 +125,6 @@ jobs:
             kept="/tmp/overlook-ships/${key//\//-}"
             [ -s "$kept" ] || curl -sSf --retry 5 -o "$kept" "$base$key"
           done
-      # The schema check holds every FlatBuffers table's fields to main's tip.
-      - name: Fetch main for the schema check
-        if: matrix.part == 'rest'
-        run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
       - name: cargo xtask check ${{ matrix.part }}
         run: cargo xtask check ${{ matrix.part }}
       # How the Lattice's renders lay into the forge's tables, and the publisher's refusals, on the runner's own Python.

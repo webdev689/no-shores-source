@@ -89,7 +89,7 @@ fn the_turns_pass_on_after_each_blow_so_every_foe_fights_in_time() {
 
 #[test]
 fn a_foe_without_a_turn_that_the_player_walks_in_on_fights_back_while_another_goes_in() {
-    for seed in 1..=8 {
+    for seed in 1..=10 {
         // A cold fight, one turn at a time: the swordsman 6 m north takes it and goes in; the one 3.3 m south waits.
         let room = Room::new(seed).player(PLAYER, 0.0, 0.0, PI);
         let mut room = room.foe(10, SWORDSMAN, Major, 0.0, -6.0, PI).foe(11, SWORDSMAN, Major, 0.0, 3.3, 0.0);

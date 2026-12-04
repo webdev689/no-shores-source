@@ -65,9 +65,41 @@ pub fn check(path: &str, now: &str, main: &str) -> Vec<Problem> {
         .collect()
 }
 
+/// The commit the tables are held to: where this branch left main (`merge_base`), or none when main holds no schema
+/// here (`main_differs` is `None`) or every schema reads as main's own (`Some(false)`: nothing can have moved). Never
+/// main's tip in its stead: a branch behind main would be taken for one that moved main's fields, so a clone too
+/// shallow to find the merge base of schemas that differ from main's is refused, naming the fix.
+pub fn held_to(merge_base: Option<String>, main_differs: Option<bool>) -> Result<Option<String>, String> {
+    match (merge_base, main_differs) {
+        (_, None | Some(false)) => Ok(None),
+        (Some(base), Some(true)) => Ok(Some(base)),
+        (None, Some(true)) => Err(format!(
+            "git finds no merge base of HEAD and {MAIN}, so the tables cannot be held to where this branch left main: \
+             fetch both whole histories (git fetch --unshallow origin)"
+        )),
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::check;
+    use super::{check, held_to};
+
+    #[test]
+    fn the_tables_are_held_to_the_merge_base_or_to_nothing_without_main() {
+        assert_eq!(held_to(Some("4e368be".to_owned()), Some(true)), Ok(Some("4e368be".to_owned())));
+        assert_eq!(held_to(None, None), Ok(None), "a clone without main has nothing to hold them to");
+    }
+
+    #[test]
+    fn a_clone_with_main_but_no_merge_base_is_refused_not_held_to_mains_tip() {
+        let refused = held_to(None, Some(true)).expect_err("refused");
+        assert!(refused.contains("no merge base") && refused.contains("git fetch --unshallow"), "{refused}");
+    }
+
+    #[test]
+    fn a_shallow_clone_whose_schemas_are_mains_own_passes_with_no_merge_base() {
+        assert_eq!(held_to(None, Some(false)), Ok(None), "nothing differs from main, so nothing moved");
+    }
 
     const MAIN: &str = "// The gear.\ntable GearItem {\n  id: uint;\n  kind: ubyte; // its kind\n  xp: uint = 0;\n}\n";
 
