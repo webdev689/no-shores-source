@@ -10,19 +10,24 @@ import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
+import { platformsMesh } from './dungeonJoins.ts';
+import { floodWaters } from './dungeonCrossings.ts';
+import { platformCues, platformsOf, shareAt, standPlatforms } from './dungeonPlatforms.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
-import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
+import { CC0_PACK, loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
 import type { PassagePlan } from '../rules/passageRules.ts';
 import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
 import { type Drained, DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
-import { DungeonView } from './dungeonView.ts';
+import { DUNGEON_SPECTACLES, DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
+import { dustOf, tremorAt } from './dungeonCollapses.ts';
 import { BREAK_DUST } from '../combat/breakDust.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { Gpu } from '../gpu.ts';
+import { ROOM_TICK_S } from '../sky/worldClock.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { FigureView } from './figureView.ts';
 import type { Foot, FootFrame } from './foot.ts';
@@ -70,6 +75,8 @@ export class DungeonDrawers {
   private readonly canvas: HTMLCanvasElement | null;
   private readonly biomeOf: (continent: string) => string | null;
   private shownEntrances: readonly Entrance[] | null = null;
+  /** The room's tick the platforms were last drawn at, their grinding heard since; null out of a Chasm's dungeon. */
+  private ground: number | null = null;
   private shownLooks = 0;
   /** The city's assets, whose props' table a dungeon waits for so no solid prop goes undrawn. */
   private readonly assets: Promise<CityAssets | null>;
@@ -142,13 +149,18 @@ export class DungeonDrawers {
     pieces?: PiecesNow,
   ): Promise<void> {
     const passages = pieces ? loadStylePack(PASSAGE_PACK) : Promise.resolve(null);
-    const [packs, loaded, pack] = await Promise.all([stylePacks(layout), this.assets, passages]);
+    const [packs, loaded, pack, cc0] = await Promise.all([
+      stylePacks(layout),
+      this.assets,
+      passages,
+      loadStylePack(CC0_PACK),
+    ]);
     const props = loaded?.tables.props ?? this.props ?? {};
     const look = entrance && props[ENTRANCE_MODELS[entrance.model] ?? -1]?.doorLook;
     const climate = this.climateOf(patrol);
     this.passage = pieces && pack ? { now: pieces, pack, layout, climate: climate.climate } : null;
     const first = this.piecesLaid();
-    this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, first?.lay);
+    this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, first?.lay, cc0);
   }
 
   /** The passage zone's pieces from their pack as they stand now, the lights they burn, and what they stand as; null
@@ -208,9 +220,27 @@ export class DungeonDrawers {
     this.view.setFinds(foot.finds.drawn);
     const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
     this.view.setBreakables(breaks.shown);
-    BREAK_DUST.shown = breaks.shown;
-    if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
-    playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
+    const dungeon = foot.dungeon?.layout;
+    DUNGEON_SPECTACLES.current?.flood(dungeon ? floodWaters(dungeon, breaks.shown) : []);
+    BREAK_DUST.shown = dungeon ? dustOf(dungeon, breaks.shown) : breaks.shown;
+    if (dungeon) {
+      standWallBlocks(dungeon, foot.held.broken);
+      // What comes down shakes the ground under the player's feet as it lands near them, wherever the camera hangs.
+      const tremor = carried ? tremorAt(dungeon, breaks.shown, carried.feet) : 0;
+      if (tremor > 0) foot.tremor(tremor);
+    }
+    // The Chasms' platforms where the room's clock puts them for the player's own step, grinding as they glide.
+    const [platformed, tick] = [dungeon && platformsOf(dungeon).length > 0 ? dungeon : null, foot.platformTick ?? 0];
+    if (platformed) standPlatforms(platformed, tick);
+    const stood = platformed
+      ? platformsOf(platformed)
+          .map((each) => shareAt(each, tick * ROOM_TICK_S))
+          .join()
+      : '';
+    this.view.setPlatforms(platformed && ((mesh) => platformsMesh(mesh, platformed, tick)), stood);
+    const grinds = platformed && this.ground !== null ? platformCues(platformed, this.ground, tick) : [];
+    this.ground = platformed && tick;
+    playCues(worldOutput(), [...breaks.broke, ...grinds], shown.shot.eye, [0, 0]);
     const laid = this.piecesLaid();
     // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).
     const hollow = foot.held.hollow?.open && foot.dungeon ? layHollow(foot.dungeon.layout, foot.held.hollow) : null;

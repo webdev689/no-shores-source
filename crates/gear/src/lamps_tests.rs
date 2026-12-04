@@ -1,4 +1,4 @@
-use crate::character::{Character, Vestige};
+use crate::character::{Character, Stuff, Vestige};
 use crate::dice::Dice;
 use crate::dive::dive_tests::diving;
 use crate::kinds::{Slot, Stock};
@@ -57,7 +57,7 @@ fn a_deeper_skirmish_pays_more() {
 fn a_lamp_keeps_the_haul_and_pays_the_day_and_the_week_once() {
     let mut character = diving();
     character.pick_up(Vestige::new(0, Rarity::Rare, Slot::Head, 10));
-    character.gather(1);
+    character.find_material(Stuff::Resource(1), 3);
     // A Normal Vestige paid is kept as its item.
     let kept = |character: &Character| character.vestiges.len() + character.mail.len() + character.items.len();
     let held = kept(&character);
@@ -93,12 +93,12 @@ fn going_home_needs_the_lamp_lit_and_keeps_the_haul_to_the_patrol_zone_before_it
     assert_eq!(character.go_home(0, None), Err(Refusal::NoLamp));
     assert_eq!(character.go_home(0, Some(1)), Err(Refusal::LampNotLit));
     character.light_lamp(zone(5), 1, (100, 14), &dice(1)).expect("lit");
-    character.gather(4);
+    character.find_material(Stuff::Resource(4), 3);
     assert_eq!(character.go_home(0, Some(1)), Ok(()));
     assert_eq!(character.materials.resource(4), 3, "what was found since the lamp is kept");
     assert!(character.passage.as_ref().is_some_and(|dive| dive.homeward), "the dive goes home");
     assert_eq!(character.go_on(("continent-1", 2_900, 0), Some((3, 2)), true), Err(Refusal::NoDive), "and no further");
-    character.gather(4);
+    character.find_material(Stuff::Resource(4), 3);
     let mouth = character.passage.as_ref().map(|dive| dive.mouth);
     assert_eq!(character.leave_passages(Some(ISLAND)), mouth, "into the patrol zone before the mouth it began at");
     assert!(character.passage.is_none());
@@ -108,7 +108,7 @@ fn going_home_needs_the_lamp_lit_and_keeps_the_haul_to_the_patrol_zone_before_it
 #[test]
 fn leaving_the_passages_any_other_way_loses_the_haul() {
     let mut character = diving();
-    character.gather(4);
+    character.find_material(Stuff::Resource(4), 3);
     assert_eq!(character.leave_passages(Some(ISLAND)), None);
     assert!(character.passage.is_none());
     assert_eq!(character.materials.resource(4), 0);

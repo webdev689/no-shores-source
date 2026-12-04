@@ -16,6 +16,7 @@ fn the_asks_numbers_are_written_for_the_page() {
         ("SCAVENGE", gear_wire::SCAVENGE),
         ("STOP_GATHER", gear_wire::STOP_GATHER),
         ("GATHER_DONE", gear_wire::GATHER_DONE),
+        ("CREAK", gear_wire::CREAK),
         ("FINISH_PROLOGUE", gear_wire::FINISH_PROLOGUE),
         ("TAKE_BOUNTY", gear_wire::TAKE_BOUNTY),
         ("TURN_IN_BOUNTY", gear_wire::TURN_IN_BOUNTY),

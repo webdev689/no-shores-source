@@ -24,6 +24,14 @@ code:
   - client/src/game/dungeonModules.ts#layModule
   - client/src/game/dungeonModules.ts#uvPerZ
   - client/src/game/dungeonModules.ts#partPicture
+  - content/dungeon/cc0.json
+  - tools/dungeon/cc0_mirror.py#mirror
+  - tools/dungeon/cc0_files.py#fetched
+  - tools/dungeon/cc0_dae.py#read
+  - tools/dungeon/cc0_build.py#make
+  - tools/dungeon/envelope.py#cc0_problems
+  - client/src/game/dungeonModules.ts#CC0_PACK
+  - tools/dungeon/requirements.txt
 ---
 # Dungeon Modules
 
@@ -134,7 +142,8 @@ lamp is cold or lit by its `glow`, which the game lights or leaves dark.
   at or over it, or the side under the edge shows; the build gives the envelope each module's water to check.
 - **Where pieces meet the room.** The page lays no floor under a landmark, so along its footprint's edge, away from
   its solids, its floor meets the room's at z 0 within 2 mm, or a skirt closes its side down to 0.05 m below it.
-  Where a style's ceilings are domes and vaults, a ceiling piece hangs at a dome's top or on a vault's ridge. It
+  Where a style's ceilings are domes and vaults, a ceiling piece hangs at a dome's top or on a vault's ridge, never
+  under open air, where the ceiling is a great space's or a gallery's far over it. It
   keeps within 0.8 m of its middle, and at or under the curve of the smallest dome, over a room two cells square
   (its radius 3.2 m, its rise 1.92 m), so no dome or vault cuts it. The kit's `under_dome` bends a piece down
   along that curve.
@@ -149,12 +158,61 @@ and each module's vertices, corners and bounds), then 28 bytes a vertex (positio
 module's corners counted from its own first vertex. It lives on R2 under its hash
 ([[Generated Files on Cloudflare R2]]), with the build's `.blend` beside it. `content/dungeon/modules.json` names them.
 
+## The CC0 pieces
+
+The owner's picks of others' CC0 models ([[The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick]])
+are built into one more pack, `cc0.modules`, beside the styles' and the passages'. The choices are Claude's
+([[The Vast Dungeons as Claude Builds Them]]). Where the page wears them over the pieces the rules lay is in
+[[Dungeons]] ("In the Game", "The CC0 picks worn").
+
+- **The manifest** (`content/dungeon/cc0.json`): each pick's id, name, source, author, page, licence, the file's URL,
+  SHA-256 and size, the styles it fits, the part its faces wear (by material name, else its default) and the modules
+  made of it; and the three water textures with their size and frames, which no pack holds.
+- **The mirror** (`cc0_mirror.py`): the workflow's first job downloads each file from its source (the MegaKit through
+  itch.io's download form) and checks its hash and size. A zip is mirrored as its slim copy: only the members the
+  build reads, stored uncompressed under sorted names and a fixed date, so its bytes are the same on every machine,
+  and checked against its own hash, size and members beside the source's; a module reading a member the pinned copy
+  lacks stops the mirror, naming it. A 7z or single file goes whole. Each goes to R2 as
+  `dungeon/cc0/<sha256>.<ext>`, one already there skipped; one over 95 MB is refused before any download, as R2 takes
+  a file in one request of 100 MB at most. R2 asked whether it holds a file and answering busy is asked again after 10,
+  20, 40 and 80 s, then the run stops; a source's redirect is followed only to another https link (`main` installs
+  the handler before it asks). The build fetches
+  each from there, never from its site, into the folder `--cc0` names, where the next build finds it; one not mirrored
+  yet stops the build, naming the mirror job and the token it needs.
+- **The build** (`cc0_build.py`): each pick is checked by its hash, the members its modules use unpacked from its zip
+  or 7z (`cc0_files.py`), and read: a .blend's objects, an OBJ, FBX or glTF through Blender's importers, a COLLADA
+  through its own reader (`cc0_dae.py`), the aurochs' picture raised into a relief: one closed slab, its grid read
+  over the whole picture each way. A module's contract in `kits.json`'s
+  `cc0` section takes its part of the pick: only some objects, a turn, a tilt, a middle taken out and bridged (two
+  halves tapering to a point, as the rock arch's horns, made one), a box kept, a plane cut and closed, the biggest
+  loose pieces, a ragged breach in its north side, and faces above a height in another part, in that order. A
+  contract that leaves no face is refused, naming its module.
+- **Then every module** is cleaned (doubles merged, degenerate and loose pieces gone, faces turned out) and collapsed
+  to its budget. Each loose piece is turned over if it encloses less than nothing about its own middle, as an open
+  sheet's way out is only known so. Each open piece (a pane, a sheet, a funnel's open top) is made a thin solid, 0.2%
+  of its size thick: the page draws only a face's front, so a sheet would vanish seen from behind; the budget counts
+  that back. It is scaled whole to its size, its foot on z 0, its middle on x 0, y 0 and its front to the north. Each
+  face wears its part, with UVs laid by box projection in metres, shaded as the kit's, or flat for a faceted pick (the
+  crystals), so each facet catches the light apart.
+- **The checks** (`envelope.cc0_problems`): each module no side over its size by 2%, one side within it; seated; under
+  its budget; every part it names worn and no other; no loose piece wound inward.
+- **The names** are `cc0.<use>`, in `kits.json`'s order: the colossus, bridges, stairs, chandeliers and lights, the
+  mine's works, rubble, pillars, crates, reliefs, statues, relics, the coffin and urn, the ship's hull, the chapel,
+  crystals, cave forms, the gear and the mill wheel.
+- **The sheets**: `build.py --preview` draws a sheet of the CC0 pieces for each style they fit, each by torchlight in
+  that style's pictures, the pieces turned to show their fronts, a crystal's glow by how squarely each facet meets the
+  eye, as the page's.
+- **On the page** (`dungeonModules.ts`): `loadStylePack(CC0_PACK)` fetches the pack from `modules.json`'s `cc0` key;
+  its pieces are drawn in the dungeon's own pictures by their parts, never the picks' own textures.
+
 ## Publishing
 
-The `dungeon-modules` workflow runs on every push that changes the tools or the contracts. It checks the envelopes
-without Blender, builds every style with its contact sheets (kept as the run's artifact), and checks the packs. It
-builds them again to the same bytes, and publishes them with the repository's `CLOUDFLARE_TOKEN`. Its log ends with the
-manifest on one line, which a commit takes into `content/dungeon/modules.json`.
+The `dungeon-modules` workflow runs on every push that changes the tools or the contracts, in three jobs. The first
+mirrors the owner's CC0 picks to R2 (`cc0_mirror.py`, "The mirror" above). The second checks the envelopes without
+Blender, builds every style with its contact sheets (kept as the run's artifact), checks the packs and builds them
+again to the same bytes; it installs others' code, so it holds no secret. The third publishes them. The first and the
+third use the repository's `CLOUDFLARE_TOKEN`. Its log ends with the manifest on one line, which a commit takes into
+`content/dungeon/modules.json`.
 
 ## In the Game
 
@@ -177,10 +235,11 @@ page drawing its own arch, trim band and rail in their place.
 
 `build.py --preview` renders a labelled sheet of each style's pieces in the game's own pictures by torchlight
 (`previewPictures.ts` paints them), or `--preview flat` in a colour a part; its header says the arguments. It runs
-on Blender as a Python module: Python 3.13 with `pip install bpy==5.3.0 pillow`, as
+on Blender as a Python module: Python 3.13 with
+`pip install --require-hashes --only-binary=:all: -r tools/dungeon/requirements.txt`, as
 `python -I tools/dungeon/build.py --out <a folder outside the repo> [--style crypt] --preview`.
-`python3 -I tools/dungeon/test_envelope.py` checks the envelopes without Blender. Look at each sheet, and at a piece
-from more than one side: the sheet shows a door from its corridor.
+`python3 -I tools/dungeon/test_envelope.py` checks the envelopes without Blender, and `test_cc0.py` the picks'
+files. Look at each sheet, and at a piece from more than one side: the sheet shows a door from its corridor.
 
 ## Limits
 

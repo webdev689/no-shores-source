@@ -50,8 +50,8 @@ pub enum Purpose {
     Passage = 1_200,
     /// A Breach's clear: its Vestiges' slots, and its last encounter's chances at the dye and the horse.
     Breach = 2_000,
-    /// How much of the island's resource a chest or a search holds, and whether a search holds any (the question
-    /// added); and, apart, which places a patrol's chests and which containers are searchable stand at
+    /// How much of the island's resource a chest or a search holds, and whether it holds any, an event's chest's at
+    /// 20 (the question added); and, apart, which places a patrol's chests and which containers are searchable stand at
     /// (`room::finds`).
     Find = 2_100,
     /// Whether a world's or a dungeon's Vestige opens to a piece of the house pledged to, and which
@@ -74,7 +74,8 @@ pub enum Purpose {
     /// and how much (the question added).
     Gather = 3_700,
     /// A dead body searched in a block of a hub town's forest, or a questline's cache opened (`forest_week.rs`): the
-    /// material drawn, its yield, and whether Aurem is found and how much (the question added).
+    /// material drawn, its yield, whether Aurem is found and how much, and whether a material is (the question
+    /// added).
     Dead = 3_800,
     /// A fishing line's catch as the fish bites (`fishing::catch`), its draws in turn added; and a weapon from the
     /// water's colour and slot are the world's own purposes.

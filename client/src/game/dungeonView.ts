@@ -17,30 +17,39 @@ import { dungeonBook, type SmallBook } from './dungeonBook.ts';
 import { propPlans } from './dungeonCells.ts';
 import { CLUSTER_COUNT, LightClusters, MOST_LISTED } from './dungeonClusters.ts';
 import { type Cache, chestMesh, chestsMesh, foundChest } from './dungeonChest.ts';
-import { type BreakableShown, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
+import { BREAKABLE, type BreakableShown, breakableMoving, breakablesKey, breakablesMesh } from './dungeonBreakables.ts';
+import { fallingPillars } from './dungeonCollapses.ts';
 import type { ChestDrawn } from './finds.ts';
 import { type DungeonLayout, SIDE_STEPS, STOREY_M, storeysOf, storeyUnder, type StyleKey } from './dungeonLayout.ts';
 import { reachOf, seenFrom, type Spaces, spaceAt, spacesOf } from './dungeonSpaces.ts';
 import { dressingOf } from './dungeonDressing.ts';
+import { layDress } from './dungeonDress.ts';
+import { relicsMesh, relicStep } from './dungeonRelics.ts';
 import { joinedOn } from './dungeonJoins.ts';
 import {
   burningOf,
   cellWords,
   type FlameAt,
+  inGreatSpace,
   LIGHT_KINDS,
   type Light,
   lightAt,
   moodOf,
   NearestLights,
+  quenched,
+  SPACE_MOOD,
 } from './dungeonLight.ts';
 import { dungeonMesh } from './dungeonMesh.ts';
+import { shownOf, Spectacles } from './dungeonSpectacle.ts';
 import type { StoreyPlane } from './dungeonStoreyPlanes.ts';
+import { layChamber } from './dungeonChambers.ts';
 import { layDread } from './dungeonDread.ts';
 import { digOf } from './dungeonDig.ts';
 import { layDig } from './dungeonDigMesh.ts';
 import { drownedNow, layEncounters, waterMesh } from './encounterMesh.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { ModulePack } from './dungeonModules.ts';
+import type { Cc0 } from './dungeonCc0.ts';
 import { type DungeonPipelines, dungeonPipelines } from './dungeonPipelines.ts';
 import { bedOf, fixtureMesh } from './dungeonFixtures.ts';
 import { layModel } from './entrances.ts';
@@ -56,6 +65,8 @@ const FLAME_SEED_STEP = 0.37;
 
 /** The flames of the dungeon last shown, which its scene draws over the finished picture; none once it is let go. */
 export const DUNGEON_FLAMES: { current: Flames | null } = { current: null };
+/** The great spaces' moving spectacle of the dungeon last shown, drawn over the finished picture as its flames are. */
+export const DUNGEON_SPECTACLES: { current: Spectacles | null } = { current: null };
 
 /** The light a player carries under ground: where it burns, moved each frame, and how. */
 type CarriedLight = {
@@ -69,8 +80,11 @@ type Buffers = { vertices: GPUBuffer; indices: GPUBuffer; count: number };
 /** What one dungeon draws with, made when it is set. */
 type Drawn = {
   readonly layout: DungeonLayout;
-  /** The torches and the fixtures, each as it burns. */
-  readonly burning: readonly Light[];
+  /** The torches, the fixtures and the rest, each as it burns now, and as each burns before anything comes down. */
+  burning: readonly Light[];
+  readonly lit: readonly Light[];
+  /** The chandeliers come down, by their numbers among the collapses, as last drawn. */
+  ringsDown: string;
   /** The open portal's light, half way up its face and a little out from it. */
   readonly portalLight: Light;
   /** A passage zone's pieces' lights as they burn now, numbered after the portal's. */
@@ -97,9 +111,10 @@ type Drawn = {
   /** The chests the dungeon stands for the player to find, and what they were last built from. */
   finds: Buffers | null;
   findsShown: string;
-  /** What a hit breaks, standing, falling or broken, and what it was last built from. */
+  /** What a hit breaks standing or lying, and what it was last built from; and what of it moves now. */
   breaks: Buffers | null;
   breaksShown: string;
+  moving: Buffers | null;
   /** The still water over the Ascents' floors whose seals hold, and which those are, as last built. */
   water: Buffers | null;
   drowned: string;
@@ -108,6 +123,14 @@ type Drawn = {
   /** A passage zone's pieces from their pack, and what they were last laid for. */
   pieces: Buffers | null;
   piecesKey: string;
+  /** The relics as they last turned (`dungeonRelics.ts`), and the step of their turn they stand at. */
+  relics: Buffers | null;
+  relicStep: number;
+  /** The Chasms' moving platforms as last drawn and where they stood, built again only as one moves. */
+  platforms: Buffers | null;
+  platformsKey: string;
+  /** The owner's CC0 picks it wears, where their pack had come when it was set. */
+  readonly cc0: Cc0 | null;
   /** The light the player carries, while they carry one. */
   carried: CarriedLight | null;
 };
@@ -123,6 +146,8 @@ export class DungeonView {
   private readonly clusters = new LightClusters(MOST_LIGHTS);
   /** The flames its lights burn from, drawn as fires over the finished picture: one of the scene's drawers. */
   readonly flames: Flames;
+  /** Its great spaces' shafts of light and waterfalls, made on the first dungeon that shows one. */
+  private spectacles: Spectacles | null = null;
 
   constructor(gpu: Gpu) {
     this.gpu = gpu;
@@ -163,29 +188,35 @@ export class DungeonView {
     if (drawn.carried) drawn.carried.at.splice(0, 3, feet[0], feet[1], feet[2] + HAND_M);
   }
 
-  /** Lays a model into a vertex and an index buffer, each vertex wearing its picture's layer. */
-  private buffersOf(model: ForgedModel, book: SmallBook): Buffers {
+  /** Lays a model into a vertex and an index buffer, each vertex wearing its picture's layer: written over `into`'s
+   *  own where each is big enough, else into one made anew, `into`'s let go. */
+  private buffersOf(model: ForgedModel, book: SmallBook, into: Buffers | null = null): Buffers {
     const { device } = this.gpu;
     const packed = modelBuffers([model], (archive, record) => book.layerOf(archive, record));
-    const made = (bytes: ArrayBuffer, usage: number) => {
-      const buffer = device.createBuffer({
-        size: Math.max(16, bytes.byteLength),
-        usage: usage | CITY_BUFFER_USAGE.copyDestination,
-      });
+    const made = (bytes: ArrayBuffer, usage: number, kept: GPUBuffer | undefined) => {
+      const buffer =
+        kept && kept.size >= bytes.byteLength
+          ? kept
+          : device.createBuffer({
+              size: Math.max(16, bytes.byteLength),
+              usage: usage | CITY_BUFFER_USAGE.copyDestination,
+            });
+      if (buffer !== kept) kept?.destroy();
       device.queue.writeBuffer(buffer, 0, bytes);
       return buffer;
     };
     const indices = packed.indices.buffer as ArrayBuffer;
     return {
-      vertices: made(packed.vertices, CITY_BUFFER_USAGE.vertex),
-      indices: made(indices, CITY_BUFFER_USAGE.index),
+      vertices: made(packed.vertices, CITY_BUFFER_USAGE.vertex, into?.vertices),
+      indices: made(indices, CITY_BUFFER_USAGE.index, into?.indices),
       count: packed.indices.length,
     };
   }
 
   /** Draws this dungeon from now on, in the island's climate: its exit door in `door`, its cache's wood the
    *  climate's timber, and each style's pieces and landmarks from its pack in `packs`; `pieces` lays a passage
-   *  zone's pieces as they first stand, so the pictures they wear are in the dungeon's book (`setPieces`). */
+   *  zone's pieces as they first stand, so the pictures they wear are in the dungeon's book (`setPieces`); and the
+   *  owner's CC0 picks from `cc0`, their pack, where it has come. */
   set(
     layout: DungeonLayout,
     climate: CityClimate,
@@ -193,19 +224,26 @@ export class DungeonView {
     props: PropTable,
     packs: ReadonlyMap<StyleKey, ModulePack> = new Map(),
     pieces?: (mesh: MeshBuilder) => void,
+    cc0: ModulePack | null = null,
   ): void {
     this.clear();
     const { device } = this.gpu;
     const [timberArchive, timberRecord] = MATERIALS[climate.climate].timber;
     const wood = [timberArchive, timberRecord] as const;
     const forged = layout.props.map(([id]) => propModel(props, id));
-    // What smashes is drawn as it stands each frame (`setBreakables`), not baked with the rest.
-    const smashing = new Set((layout.breakables ?? []).flatMap(([, , prop]) => (prop === undefined ? [] : [prop])));
+    // What smashes is drawn as it stands each frame (`setBreakables`), not baked with the rest, and so is a pillar
+    // that comes down.
+    const smashing = new Set(
+      (layout.breakables ?? []).flatMap(([kind, , prop]) =>
+        kind !== BREAKABLE.wood || prop === undefined ? [] : [prop],
+      ),
+    );
+    const falling = fallingPillars(layout);
     // Each storey is furnished from its own floor, with its own props, fixtures and seals.
     const forgedOn = (plane: StoreyPlane) => plane.props.map((index) => forged[index] ?? null);
-    const dressing = dressingOf(layout, packs, climate.climate, (plane) => propPlans(plane.layout, forgedOn(plane)));
+    const plans = (plane: StoreyPlane) => propPlans(plane.layout, forgedOn(plane));
+    const dressing = dressingOf(layout, packs, climate.climate, plans, cc0);
     const joined = joinedOn(layout);
-    const dig = digOf(layout);
     const model = dungeonMesh(
       layout,
       door,
@@ -218,21 +256,23 @@ export class DungeonView {
         for (const fixture of plane.layout.fixtures) fixtureMesh(mesh, fixture, bedOf(plane.layout, fixture));
         dressing.lay(mesh, plane);
         layDread(mesh, plane, joined(plane.storey).opened);
-        const digHere = dig?.storeys[plane.storey];
-        if (digHere) layDig(mesh, plane, digHere, { timber: wood }, props);
+        layDig(mesh, plane, digOf(layout)?.storeys[plane.storey], { timber: wood }, props);
+        layChamber(mesh, plane, layout, wood, dressing.cc0);
         layEncounters(mesh, plane.layout);
+        layDress(mesh, plane, dressing.cc0);
       },
-      dressing,
+      { ...dressing, pillars: new Set([...dressing.pillars, ...falling]) },
     );
     const laid = meshBuilder();
     pieces?.(laid);
+    const relics = relicsMesh(layout, 0, dressing.cc0);
     // The pictures of what smashes, in the book as the rest's are.
     for (const prop of smashing) {
       const [, x, y, z, yaw] = layout.props[prop] ?? [0, 0, 0, 0, 0];
       const model = forged[prop];
       if (model) layModel(laid, model, [x, y, z], yaw);
     }
-    const book = dungeonBook(layout, climate, door, [...model.parts, ...laid.model().parts]);
+    const book = dungeonBook(layout, climate, door, [...model.parts, ...laid.model().parts, ...(relics?.parts ?? [])]);
     const painter = new CityPainter(this.gpu, book, () => undefined);
     const view = device.createBuffer({
       size: VIEW_FLOATS.all * 4,
@@ -296,9 +336,16 @@ export class DungeonView {
     const floor = this.buffersOf(model, book);
     this.lightFlames(burning, dressing.flames);
     DUNGEON_FLAMES.current = this.flames;
+    if (shownOf(layout).length > 0) {
+      this.spectacles ??= new Spectacles(this.gpu);
+      this.spectacles.set(layout);
+      DUNGEON_SPECTACLES.current = this.spectacles;
+    }
     this.drawn = {
       layout,
       burning,
+      lit: burning,
+      ringsDown: '',
       portalLight,
       pieceLights: [],
       dressed: dressing.flames,
@@ -320,13 +367,31 @@ export class DungeonView {
       findsShown: '',
       breaks: null,
       breaksShown: '',
+      moving: null,
       water: null,
       drowned: '',
       nearest: null,
       pieces: null,
       piecesKey: '',
+      relics: relics ? this.buffersOf(relics, book) : null,
+      relicStep: 0,
+      platforms: null,
+      platformsKey: '',
+      cc0: dressing.cc0 ?? null,
       carried: null,
     };
+  }
+
+  /** Turns the relics to their step at `time`, writing their mesh again only as the step changes; each step lays as
+   *  many corners as the last, so they are written over the buffer they stand in. */
+  private turnRelics(drawn: Drawn, time: number): void {
+    const step = relicStep(time);
+    if (!drawn.relics || step === drawn.relicStep) return;
+    drawn.relicStep = step;
+    const model = relicsMesh(drawn.layout, step, drawn.cc0);
+    if (!model) return;
+    const packed = modelBuffers([model], (archive, record) => drawn.book.layerOf(archive, record));
+    this.gpu.device.queue.writeBuffer(drawn.relics.vertices, 0, packed.vertices);
   }
 
   /** A passage zone's pieces as `lay` lays them and the lights they burn (`passagePieceLights`), built again only
@@ -373,18 +438,46 @@ export class DungeonView {
     drawn.finds = shown.length > 0 ? this.buffersOf(chestsMesh(shown, drawn.wood), drawn.book) : null;
   }
 
-  /** What a hit breaks as drawn now (dungeonBreakables.ts), built again only as one stands, breaks or falls. */
+  /** What a hit breaks as drawn now (dungeonBreakables.ts): what is at rest built again only as one stands again or
+   *  starts or ends moving, and what moves built each frame into buffers of its own, written over while they hold
+   *  it. */
   setBreakables(shown: readonly BreakableShown[]): void {
     const drawn = this.drawn;
     if (!drawn) return;
+    const meshOf = (pieces: readonly BreakableShown[]) =>
+      breakablesMesh(drawn.layout, pieces, drawn.props, drawn.wood, drawn.cc0);
+    const moving = shown.filter((each) => breakableMoving(each, shown));
+    if (moving.length > 0) drawn.moving = this.buffersOf(meshOf(moving), drawn.book, drawn.moving);
+    else if (drawn.moving) drawn.moving.count = 0;
     const key = breakablesKey(shown);
     if (key === drawn.breaksShown) return;
     drawn.breaksShown = key;
+    // A chandelier's candles go out as it comes down, and burn again once it hangs again.
+    const down = shown.filter((each) => each.kind === BREAKABLE.chandelier && each.fallen !== null);
+    const ringsDown = down.map((each) => each.prop).join(',');
+    if (ringsDown !== drawn.ringsDown) {
+      drawn.ringsDown = ringsDown;
+      drawn.burning = quenched(
+        drawn.lit,
+        new Set(down.flatMap((each) => (each.prop === undefined ? [] : [each.prop]))),
+      );
+      drawn.picker = this.pickerOf(drawn);
+      this.lightFlames([...drawn.burning, ...drawn.pieceLights], drawn.dressed);
+    }
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
-    drawn.breaks =
-      shown.length > 0
-        ? this.buffersOf(breakablesMesh(drawn.layout, shown, drawn.props, drawn.wood), drawn.book)
-        : null;
+    const resting = shown.filter((each) => !breakableMoving(each, shown));
+    drawn.breaks = resting.length > 0 ? this.buffersOf(meshOf(resting), drawn.book) : null;
+  }
+
+  /** The Chasms' moving platforms as `lay` lays them at the room's clock (`dungeonPlatforms.ts`), written over their
+   *  buffers only as `key` (where they stand) changes; none without `lay`. */
+  setPlatforms(lay: ((mesh: MeshBuilder) => void) | null, key: string): void {
+    const drawn = this.drawn;
+    if (!drawn || !lay || key === drawn.platformsKey) return;
+    drawn.platformsKey = key;
+    const mesh = meshBuilder();
+    lay(mesh);
+    drawn.platforms = this.buffersOf(mesh.model(), drawn.book, drawn.platforms);
   }
 
   /** An Elite Dungeon's encounters as the room last said: its drowned floors' water built again only as a seal over
@@ -412,11 +505,13 @@ export class DungeonView {
     const cell = (storeyUnder(layout, point[2]) * layout.rows + row) * layout.columns + column;
     const look = layout.looks[Math.max(0, inside ? (layout.cellLooks[cell] ?? 0) : 0)];
     const space = spaceAt(layout, drawn.spaces, point);
+    const mood = moodOf(layout, look?.style ?? layout.style);
+    const fill = inside && inGreatSpace(layout, column, row, storeyUnder(layout, point[2])) ? SPACE_MOOD : 1;
     return lightAt(
       drawn.nearest ?? this.lights(drawn),
       point,
       time,
-      moodOf(layout, look?.style ?? layout.style),
+      [mood[0] * fill, mood[1] * fill, mood[2] * fill],
       space,
     );
   }
@@ -463,6 +558,7 @@ export class DungeonView {
     frame[VIEW_FLOATS.lights + 1] = open ? 1 : 0;
     frame[VIEW_FLOATS.lights + 2] = listed ? 1 : 0;
     device.queue.writeBuffer(drawn.view, 0, frame);
+    this.turnRelics(drawn, time);
     pass.setBindGroup(0, drawn.group);
     pass.setPipeline(this.pipelines.depth);
     this.drawMeshes(pass, drawn);
@@ -470,10 +566,10 @@ export class DungeonView {
     this.drawMeshes(pass, drawn);
   }
 
-  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water and a
-   *  passage's pieces with the pipeline set. */
+  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water, a
+   *  passage's pieces, the relics and the platforms with the pipeline set. */
   private drawMeshes(pass: GPURenderPassEncoder, drawn: Drawn): void {
-    for (const buffers of [drawn.floor, drawn.chest, drawn.finds, drawn.breaks, drawn.water, drawn.pieces]) {
+    for (const buffers of meshesOf(drawn)) {
       if (!buffers) continue;
       pass.setVertexBuffer(0, buffers.vertices);
       pass.setIndexBuffer(buffers.indices, 'uint32');
@@ -487,26 +583,18 @@ export class DungeonView {
     if (!drawn) return;
     this.flames.clear();
     if (DUNGEON_FLAMES.current === this.flames) DUNGEON_FLAMES.current = null;
+    this.spectacles?.clear();
+    if (DUNGEON_SPECTACLES.current === this.spectacles) DUNGEON_SPECTACLES.current = null;
     drawn.painter.destroy();
-    for (const buffer of [
-      drawn.view,
-      drawn.lights,
-      drawn.cellLooks,
-      drawn.clusters,
-      drawn.floor.vertices,
-      drawn.floor.indices,
-      drawn.chest?.vertices,
-      drawn.chest?.indices,
-      drawn.finds?.vertices,
-      drawn.finds?.indices,
-      drawn.breaks?.vertices,
-      drawn.breaks?.indices,
-      drawn.water?.vertices,
-      drawn.water?.indices,
-      drawn.pieces?.vertices,
-      drawn.pieces?.indices,
-    ])
-      buffer?.destroy();
+    for (const buffer of [drawn.view, drawn.lights, drawn.cellLooks, drawn.clusters]) buffer.destroy();
+    for (const buffers of meshesOf(drawn))
+      for (const buffer of [buffers?.vertices, buffers?.indices]) buffer?.destroy();
     this.drawn = null;
   }
+}
+
+/** What a dungeon draws, in the order it is drawn. */
+function meshesOf(drawn: Drawn): readonly (Buffers | null)[] {
+  const { floor, chest, finds, breaks, moving, water, pieces, relics, platforms } = drawn;
+  return [floor, chest, finds, breaks, moving, water, pieces, relics, platforms];
 }

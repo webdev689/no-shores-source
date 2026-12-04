@@ -249,13 +249,13 @@ fn anchored_span(field: &CompactField, flat: &Flat, region: &[usize], point: [f6
 
 /// Partitions the walkable surface into regions, writing each span's region (1 up, 0 for none) and clearing
 /// `walkable` on every span dropped: every part neither a walk nor one of `joins` joins to the largest, or to the floor
-/// nearest `anchor` when there is one. The spans each of `joins` names, (column, index), are joined as a walk joins
-/// them, so a floor a link reaches is kept. With `every_part` each part big enough to stand in is kept, not the
+/// nearest one of `anchors` when there are any. The spans each of `joins` names, (column, index), are joined as a walk
+/// joins them, so a floor a link reaches is kept. With `every_part` each part big enough to stand in is kept, not the
 /// largest alone.
 pub(crate) fn partition(
     field: &mut CompactField,
     joins: &[[(usize, usize); 2]],
-    anchor: Option<[f64; 3]>,
+    anchors: &[[f64; 3]],
     every_part: bool,
 ) {
     let cell = field.grid.cell;
@@ -375,17 +375,20 @@ pub(crate) fn partition(
         }
     }
     let (component, component_area) = components(&remap, &count, &joined);
-    let anchored = anchor.and_then(|point| anchored_span(field, &flat, &region, point));
-    let largest = anchored.and_then(|at| component[resolve(&remap, region[at])]).unwrap_or_else(|| {
-        (1..component_area.len())
-            .fold(0, |largest, at| if component_area[at] > component_area[largest] { at } else { largest })
-    });
+    let anchored: Vec<usize> = anchors
+        .iter()
+        .filter_map(|&point| anchored_span(field, &flat, &region, point))
+        .filter_map(|at| component[resolve(&remap, region[at])])
+        .collect();
+    let largest = (1..component_area.len())
+        .fold(0, |largest, at| if component_area[at] > component_area[largest] { at } else { largest });
+    let kept_part = |part: usize| if anchored.is_empty() { part == largest } else { anchored.contains(&part) };
     let mut culled = vec![false; regions];
     for first in 1..regions {
         let own = resolve(&remap, first);
         if count[own] > 0 {
             let kept = component[own]
-                .is_some_and(|part| (every_part || part == largest) && component_area[part] >= min_component);
+                .is_some_and(|part| (every_part || kept_part(part)) && component_area[part] >= min_component);
             culled[own] = !kept;
         }
     }

@@ -20,7 +20,11 @@ fn holders() -> Vec<Holder> {
 
 fn patrol() -> (Room, PlayerId) {
     let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-    let mut room = Room::node(Floor::Flat, Vec::new(), Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false });
+    let mut room = Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() },
+    );
     room.set_island("continent-1");
     room.start_patrol("saltgrass-downs", 0, &[[250.0, 250.0]]);
     room.lay_finds(&places(), holders());
@@ -86,7 +90,12 @@ fn a_patrol_stands_a_chest_for_every_five_places_each_at_a_place_of_its_own_and_
     let mut few = Room::node(
         Floor::Flat,
         Vec::new(),
-        Section { ring: room.section.clone().expect("a section").ring, spawns: vec![[0.0, 0.0]], falls_kill: false },
+        Section {
+            ring: room.section.clone().expect("a section").ring,
+            spawns: vec![[0.0, 0.0]],
+            falls_kill: false,
+            fall_zones: Vec::new(),
+        },
     );
     few.lay_finds(&places()[..1], Vec::new());
     few.tick();
@@ -125,7 +134,7 @@ fn a_chest_held_open_a_second_within_reach_pays_its_player_and_stays_for_another
     room.tick();
     assert!(aurem(&room, player) > before, "opened at a second");
     let resource = room.player(player).expect("in").character.materials.resource(0);
-    assert!(resource >= 2, "two to four of the island's resource");
+    assert!(resource == 0 || (2..=4).contains(&resource), "none, or two to four of the island's resource");
     assert!(room.chests_for(player).iter().all(|(each, _)| *each != number), "gone for them");
     assert!(room.chests_for(other).iter().any(|(each, _)| *each == number), "still standing for another");
     assert_eq!((room.last_opened(player), room.last_opened(other)), (number, 0), "named as theirs alone");
@@ -282,8 +291,11 @@ fn a_patrols_containers_are_drawn_again_in_their_turn_and_one_searched_stays_sea
 fn where_the_chests_stand_comes_from_the_rooms_loot_seed_so_no_player_foresees_it() {
     let places_of = |loot: u64| {
         let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-        let mut room =
-            Room::node(Floor::Flat, Vec::new(), Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false });
+        let mut room = Room::node(
+            Floor::Flat,
+            Vec::new(),
+            Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() },
+        );
         room.lay_finds(&places(), holders());
         room.reseed(loot, 1);
         room.tick();
@@ -354,7 +366,7 @@ fn every_elite_dungeons_chests_keep_out_of_its_seals_rooms() {
     let mut laid = 0;
     for elite in gear::activities::elite_dungeons() {
         let (seed, style) = crate::elite_laid(elite.id).expect("its seed and style");
-        let dungeon = Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+        let dungeon = Dungeon::forge_elite(seed, style);
         let end = (crate::garrison::DUNGEON[0].0, foes::Rank::Boss);
         let mut room = Room::laid_dungeon(elite.id, &dungeon, Some((20, 24)), end, None).expect("its room");
         room.tick();
@@ -415,7 +427,7 @@ fn a_container_no_body_can_stand_beside_as_one_inside_a_tent_is_never_searchable
     let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
     // A tent's box, 4 m across and 2 m tall, over a crate inside it; and a crate in the open.
     let tent = movement::Block { min_x: -2.0, min_y: -2.0, max_x: 2.0, max_y: 2.0, top: 2.0, bottom: 0.0 };
-    let section = Section { ring, spawns: vec![[50.0, 50.0]], falls_kill: false };
+    let section = Section { ring, spawns: vec![[50.0, 50.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, vec![tent], section);
     let inside = [-0.4, -0.4, 0.4, 0.4, 0.0, 0.8, 41_816.0];
     let open = [20.0, 20.0, 20.8, 20.8, 0.0, 0.8, 41_816.0];
@@ -498,7 +510,7 @@ fn a_dungeons_chest_draws_keep_lanes_of_their_own_for_every_chest_an_elite_dunge
     let most = gear::activities::elite_dungeons()
         .map(|elite| {
             let (seed, style) = crate::elite_laid(elite.id).expect("its seed and style");
-            let dungeon = Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+            let dungeon = Dungeon::forge_elite(seed, style);
             (crate::finds::dungeon_chests(&dungeon), dungeon.vaults.len())
         })
         .fold((0, 0), |(chests, vaults), (each, vault)| (chests.max(each), vaults.max(vault)));
@@ -531,9 +543,9 @@ fn a_chest_or_a_container_is_never_opened_through_a_post_nor_a_storey_up() {
 
 #[test]
 fn a_hidden_vault_carved_one_cell_small_still_stands_its_chest() {
-    // The test set's dungeon 75 carves its hidden vault 2 by 2; cut down to the cell its doorway opens from, it is the
+    // The test set's dungeon 13 carves its hidden vault 2 by 2; cut down to the cell its doorway opens from, it is the
     // 1 by 1 a carve falls back to where nothing larger fits.
-    let index = 75_u32;
+    let index = 13_u32;
     let style = dungeon::STYLES[index as usize % dungeon::STYLES.len()];
     let mut laid = Dungeon::forge(index.wrapping_mul(2_654_435_761), style);
     let hidden = laid.hidden.expect("a hidden vault");

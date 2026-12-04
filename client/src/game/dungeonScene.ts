@@ -1,12 +1,12 @@
 // A dungeon's scene: no land, sky, sea or sun, only what is handed in, drawn into one pass and shown, then what draws
 // over the finished picture and what gives light, as the game's scene draws them, at the resolution it draws at; the
-// flames of the dungeon shown (`DUNGEON_FLAMES`) among them.
+// flames of the dungeon shown (`DUNGEON_FLAMES`) and its great spaces' spectacle (`DUNGEON_SPECTACLES`) among them.
 import { LightLayer } from '../combat/lightLayer.ts';
 import { REVERSED_DEPTH } from '../editor/orbit.ts';
 import { fromEyeMatrix, type Shot } from './camera.ts';
 import { DepthCopy } from './depthCopy.ts';
 import { DrainView } from './drain.ts';
-import { DUNGEON_FLAMES } from './dungeonView.ts';
+import { DUNGEON_FLAMES, DUNGEON_SPECTACLES } from './dungeonView.ts';
 import type { Drawer } from './scene.ts';
 import { type Gpu, TEXTURE_USAGE, viewOf } from '../gpu.ts';
 import { perfZone, PERF, timedEncoder } from '../perfMeter.ts';
@@ -66,8 +66,12 @@ export class DungeonScene {
     drained: Drained = {},
   ): void {
     const { device } = this.gpu;
-    const flames = DUNGEON_FLAMES.current;
-    const drawers: readonly Drawer[] = flames && flames.count > 0 ? [...handed, flames] : handed;
+    const [flames, spectacles] = [DUNGEON_FLAMES.current, DUNGEON_SPECTACLES.current];
+    const drawers: readonly Drawer[] = [
+      ...handed,
+      ...(flames && flames.count > 0 ? [flames] : []),
+      ...(spectacles && spectacles.count > 0 ? [spectacles] : []),
+    ];
     skyUniformFor(device).write(sky.look, sky.lamps, shot.eye);
     const drawnAt = sceneSize(size, sceneScale());
     PERF.current?.scene(drawnAt.width, drawnAt.height, drawnAt.width / size.width);

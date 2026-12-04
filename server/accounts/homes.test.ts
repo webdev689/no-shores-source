@@ -141,9 +141,9 @@ test("a house's door names the reader's own home and the homes behind it whose o
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCal, 'not of his company yet');
   await join.bind(ben).run();
   const both = [
-    { id: id('ada'), owner: 'Ada' },
     { id: id('ben'), owner: 'Ben' },
-  ];
+    { id: id('ada'), owner: 'Ada' },
+  ]; // his company's first
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], both, 'of his company');
   await database.prepare("UPDATE homes_owned SET entry = 'guild' WHERE account_id = ?1").bind(ben).run();
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCal, 'not of his guild');
@@ -162,6 +162,48 @@ test("a house's door names the reader's own home and the homes behind it whose o
   const guest = (await ask('POST', '/v1/guest')).body['token'] as string;
   const guests = await ask('GET', '/v1/homes/villa-3', undefined, guest);
   assert.deepEqual(guests.body, { own: null, homes: [{ id: id('ada'), owner: 'Ada' }] }, 'anyone signed in');
+});
+
+test("a door lists at most eight homes, its company's first, then its friends', then its guild's, then by name", async () => {
+  const { database, ask, tokens } = await world();
+  const names = ['Ana', 'Bea', 'Cyd', 'Dee', 'Eli', 'Fay', 'Gus', 'Hal', 'Ivy', 'Joe', 'Kai'];
+  const ids: Record<string, string> = {};
+  for (const name of names) {
+    ids[name] = crypto.randomUUID();
+    await database
+      .prepare('INSERT INTO accounts (id, username, created_at) VALUES (?1, ?2, 0)')
+      .bind(ids[name], name)
+      .run();
+  }
+  const zed = (await database.prepare("SELECT id FROM accounts WHERE username = 'Cal'").first<{ id: string }>())?.id;
+  for (const name of names) {
+    assert.equal(await kept(database, ids[name] ?? '', `villa-3/${id(name)}`, 'buy'), 'kept');
+    await database.prepare("UPDATE homes_owned SET entry = 'open' WHERE account_id = ?1").bind(ids[name]).run();
+  }
+  const [kai, joe, ivy] = [ids['Kai'], ids['Joe'], ids['Ivy']];
+  await database.prepare("UPDATE homes_owned SET entry = 'company' WHERE account_id = ?1").bind(kai).run();
+  await database.prepare("INSERT INTO companies (id, leader_id, created_at) VALUES ('crew', ?1, 0)").bind(zed).run();
+  for (const member of [zed, kai])
+    await database
+      .prepare("INSERT INTO company_members (account_id, company_id, joined_at) VALUES (?1, 'crew', 0)")
+      .bind(member)
+      .run();
+  await database
+    .prepare('INSERT INTO friends (asker_id, asked_id, accepted, created_at) VALUES (?1, ?2, 1, 0)')
+    .bind(joe, zed)
+    .run();
+  await database.prepare("UPDATE homes_owned SET entry = 'guild' WHERE account_id = ?1").bind(ivy).run();
+  await database
+    .prepare("INSERT INTO guilds (id, name, name_key, tag, tag_key, created_at) VALUES ('g', 'G', 'g', 'G', 'g', 0)")
+    .run();
+  for (const member of [zed, ivy])
+    await database
+      .prepare("INSERT INTO guild_members (account_id, guild_id, rank, joined_at) VALUES (?1, 'g', 0, 0)")
+      .bind(member)
+      .run();
+  const listed = (await ask('GET', '/v1/homes/villa-3', undefined, tokens['Cal'])).body['homes'] as { owner: string }[];
+  const owners = listed.map((home) => home.owner);
+  assert.deepEqual(owners, ['Kai', 'Joe', 'Ivy', 'Ana', 'Bea', 'Cyd', 'Dee', 'Eli'], 'eleven let Cal in; eight shown');
 });
 
 // Before its deploy the accounts' old code serves for a minute over the migrated tables: had the new table kept the old

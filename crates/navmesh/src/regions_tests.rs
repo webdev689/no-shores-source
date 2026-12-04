@@ -44,7 +44,7 @@ fn no_region_lies_over_itself_where_a_way_winds_back_over_its_own_floor() {
         field.columns.iter().flatten().filter(|span| span.walkable && under_rock(span.floor)).count()
     };
     let open = floors(&field);
-    super::partition(&mut field, &[], Some([0.0, 10.0, -8.0]), false);
+    super::partition(&mut field, &[], &[[0.0, 10.0, -8.0]], false);
     assert_eq!(floors(&field), open, "every floor of the way kept: it is all one walk");
     let stacked = field.columns.iter().filter(|spans| {
         let regions: Vec<usize> = spans.iter().filter(|span| span.walkable).map(|span| span.region).collect();

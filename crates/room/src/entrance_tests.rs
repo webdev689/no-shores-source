@@ -32,7 +32,11 @@ const PLACES: [[f64; 2]; 12] = [
 ];
 
 fn patrol(floor: Floor) -> Room {
-    let mut room = Room::node(floor, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    let mut room = Room::node(
+        floor,
+        Vec::new(),
+        Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
+    );
     room.start_patrol("saltgrass-downs", 2, &PLACES);
     room.make_test();
     room
@@ -76,9 +80,13 @@ fn a_patrol_lays_its_three_entrances_the_same_every_time_keeping_their_distances
     }
     keeps_its_distances(&room);
     assert!(
-        Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false })
-            .entrances()
-            .is_empty()
+        Room::node(
+            Floor::Flat,
+            Vec::new(),
+            Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() }
+        )
+        .entrances()
+        .is_empty()
     );
 }
 
@@ -132,8 +140,11 @@ fn a_player_joins_before_an_entrances_door_facing_away_from_it() {
         assert!((body.facing - facing).abs() < 1e-12, "facing away from the door");
     }
     assert_eq!(room.join_at(LAID), None, "no such entrance");
-    let mut plain =
-        Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    let mut plain = Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
+    );
     assert_eq!(plain.join_at(0), None, "no patrol, no entrance");
 }
 
@@ -195,8 +206,11 @@ fn every_style_lays_entrances_of_its_own_kind_each_a_model_with_a_door() {
 
 #[test]
 fn an_elite_dungeons_node_lays_one_entrance_of_its_style_and_is_joined_before_it() {
-    let mut room =
-        Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    let mut room = Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
+    );
     room.lay_elite_entrance("krakens-grotto");
     assert_eq!(room.entrances().len(), 1);
     let (seed, style) = crate::elite_laid("krakens-grotto").expect("an Elite Dungeon");
@@ -204,8 +218,11 @@ fn an_elite_dungeons_node_lays_one_entrance_of_its_style_and_is_joined_before_it
     assert!([4, 5].contains(&room.entrances()[0].model), "the caverns': a cave mouth");
     assert!(room.join_at(0).is_some());
     assert!(room.join_at(1).is_none());
-    let mut patrol_land =
-        Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    let mut patrol_land = Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
+    );
     patrol_land.lay_elite_entrance("saltgrass-downs");
     assert!(patrol_land.entrances().is_empty(), "a patrol is no Elite Dungeon");
 }
@@ -238,8 +255,11 @@ const BEACON: [f64; 2] = [300.0, 250.0];
 
 /// The patrol with `ways`, a landing zone and a beacon, set before its patrol starts as a node's file sets them.
 fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
-    let mut room =
-        Room::node(Floor::Flat, Vec::new(), Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false });
+    let mut room = Room::node(
+        Floor::Flat,
+        Vec::new(),
+        Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
+    );
     room.set_paths(ways);
     room.set_landings(&[ZONE]);
     room.set_beacons(vec![BEACON]);
@@ -286,7 +306,7 @@ fn an_entrances_facade_stands_clear_of_every_box_round_its_door_up_to_its_height
             .flat_map(|step| [-300.0, 325.0].map(|y| (-708.0 + f64::from(step) * 24.0, y)))
             .map(|(x, y)| Block { min_x: x - 0.5, min_y: y - 70.0, max_x: x + 0.5, max_y: y + 70.0, top, bottom })
             .collect();
-        let section = Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false };
+        let section = Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() };
         let mut room = Room::node(Floor::Flat, walls.clone(), section);
         room.set_paths(ways());
         room.start_patrol("saltgrass-downs", 2, &PLACES);

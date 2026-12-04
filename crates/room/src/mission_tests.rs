@@ -309,7 +309,8 @@ fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three
 fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose_door_is_a_quest_place_held_back_from_players_until_live()
  {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
-    let section = Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false };
+    let section =
+        Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
     room.start_patrol("saltgrass-downs", 2, &[]);
     let def = mission("mission-1").unwrap();
@@ -475,7 +476,8 @@ fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mi
     let defs = gear::quests::quests();
     let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
-    let section = Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false };
+    let section =
+        Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
     room.start_patrol("saltgrass-downs", 2, &[]);
     room.make_test();

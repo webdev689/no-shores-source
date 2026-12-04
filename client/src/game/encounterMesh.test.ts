@@ -193,6 +193,12 @@ test("an Ascent's pads take iron rungs up their sides, and a Holdfast's relic ha
     'from the relic up to the ceiling, over every head',
   );
   assert.equal(hung([2.4, 2.4]).length, 0, 'none under it');
+  // A cut crystal: pointed under its middle, and as broad at its top as its chains hang apart.
+  const crystal = cornersOf(relic, [4.4, 4.4]).filter((corner) => corner.archive === COLOUR.crystal);
+  const lowest = crystal.reduce((low, corner) => (corner.z < low.z ? corner : low));
+  assert.ok(Math.hypot(lowest.x - 1.6, lowest.y - 1.6) < 1e-5, 'pointed under its middle');
+  const top = crystal.filter((corner) => corner.z > 2.6 - 1e-5);
+  assert.ok(Math.max(...top.map((corner) => corner.x - 1.6)) > 0.14, 'its chains hang from it');
 });
 
 test("a plate is all of its room's trim, never the floor's own picture, so it stands apart from the floor", () => {

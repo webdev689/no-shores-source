@@ -64,7 +64,7 @@ impl MaterialNode {
     #[must_use]
     pub fn of_resource(at: [f64; 3], resource: u8) -> Self {
         let id = catalogue().resources.get(usize::from(resource)).map_or("", |found| found.id.as_str());
-        let skill = Skill::ALL.into_iter().find(|skill| skill.materials().contains(&id)).unwrap_or(Skill::Quarrying);
+        let skill = Skill::of_material(id).unwrap_or(Skill::Quarrying);
         Self { x: at[0], y: at[1], z: at[2], skill, look: Look::Picture(resource) }
     }
 

@@ -535,8 +535,9 @@ and up to every upper floor, as the bake lays them (`crates/room/tests/rooms_wal
 What a hit breaks in a patrol area ([[More Things Break, Inside and Outside the Dungeons, as in Zelda and Diablo]];
 `layout::breakables`, Claude's calls in [[The Hidden Vaults and Breakables as Claude Builds Them]]): each of its props
 inside its ring at most 2 m across and 1.6 m high, of which the bake (`breakables_of`) and the page
-(`layout/smashing.ts`, the room's ids pinned by `room-numbers.json`) keep those of the families a dungeon smashes
-(benches, chairs, tables, cabinets, shelves, racks, crates); and the pots, urns and barrels it stands, as a dungeon's
+(`layout/smashing.ts`, the room's ids pinned by `room-numbers.json`) keep those of the light families that smash in a
+patrol (`dungeon::models::smashed`: benches, chairs, tables, cabinets, shelves, racks, crates); and the pots, urns and
+barrels it stands, as a dungeon's
 are sized. Against each building's wall, and beside each tent, up to two clusters of one to three stand at corners of
 their own, 0.12 m off the wall and 0.06 m apart, the first piece by the corner: only where the wall behind them is solid
 from a body's shin to its head along the cluster and 1.2 m on past it (so never before a doorway; a walk-in's, where no

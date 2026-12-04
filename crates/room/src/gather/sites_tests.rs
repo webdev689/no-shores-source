@@ -84,6 +84,41 @@ fn a_dungeon_stands_one_to_three_veins_and_at_most_a_pool_apart_against_its_wall
     }
 }
 
+#[test]
+fn a_dungeons_nodes_keep_off_its_great_spaces_seal_halls_and_pits_hollow_and_each_is_reached_from_beside_it() {
+    let patrols = ["saltgrass-downs", "lion-grasslands", "bogmire-sloughs"].into_iter().flat_map(|patrol| {
+        (0..dungeon::PER_PATROL).map(move |number| {
+            let (seed, style) = dungeon::of_patrol(patrol, number);
+            (
+                Room::dungeon(patrol, number, Some((1, 4))).expect("a patrol's dungeon"),
+                dungeon::Dungeon::forge(seed, style),
+            )
+        })
+    });
+    let elites = gear::activities::elite_dungeons().map(|elite| {
+        let laid = crate::encounters::encounters_tests::laid_dungeon(elite.id);
+        (crate::encounters::encounters_tests::elite_room(elite.id), laid)
+    });
+    let (mut nodes, mut spaces, mut halls) = (0, 0, 0);
+    for (room, laid) in patrols.chain(elites) {
+        spaces += laid.spaces.len();
+        halls += laid.arenas.len();
+        for node in room.nodes() {
+            let cell = laid.cell_at([node.x, node.y, node.z]);
+            let owner = laid.room_at(cell).expect("in a room");
+            assert!(
+                !laid.in_space(owner) && !laid.arenas.contains(&owner),
+                "{owner}: a great space's or a seal's hall"
+            );
+            assert!(!laid.in_chamber_shaft(cell), "in a great pit's hollow");
+            let body = room.stood_beside([node.x, node.y, node.z]).expect("a body on the floor beside it");
+            assert!(room.node_reached(&body, node, NODE_REACH), "reached from {:?}", [body.x, body.y]);
+            nodes += 1;
+        }
+    }
+    assert!(nodes > 40 && spaces > 20 && halls > 30, "{nodes} nodes, {spaces} great spaces, {halls} seal halls");
+}
+
 /// A dungeon's room laid with its water landmarks: their water glows (x, y, z) and their footprints (west, north, east,
 /// south).
 pub(crate) type Watered = (Room, Vec<[f64; 3]>, Vec<[f64; 4]>);

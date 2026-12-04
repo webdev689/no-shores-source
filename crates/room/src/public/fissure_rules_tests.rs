@@ -286,6 +286,7 @@ fn garrison_beside_the_square(at: [f64; 3], post_back: f64) -> (f64, f64) {
         ring: vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]],
         spawns: vec![[0.0, -42.0]],
         falls_kill: false,
+        fall_zones: Vec::new(),
     };
     let mut room = Room::node(crate::Floor::Flat, Vec::new(), section);
     room.open_public(super::fixture::ZONE, super::fixture::grounds(), None);

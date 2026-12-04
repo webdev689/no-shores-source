@@ -15,7 +15,7 @@ mod sites;
 pub use sites::forest_nodes;
 
 use crate::asks::{MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH, STOCK_FULL};
-use crate::{PlayerId, Room, Standing};
+use crate::{EventKind, PlayerId, Room, Standing};
 use gear::catalogue::catalogue;
 use gear::character::{Character, Stuff};
 use gear::errand::Material;
@@ -79,6 +79,8 @@ pub struct Gathering {
     pub skill: Skill,
     pub since: u64,
     pub health: f64,
+    /// Whether the page has said it half done (`Room::creak`).
+    pub creaked: bool,
 }
 
 /// A skill's act held at its node; none for fishing, whose act is the rod's (`fishing.rs`).
@@ -159,7 +161,8 @@ impl Room {
         if !self.node_reached(&fighter.body, spot, NODE_REACH) {
             return OUT_OF_REACH;
         }
-        let gathering = Gathering { node, skill: spot.skill, since: self.clock, health: fighter.health };
+        let gathering =
+            Gathering { node, skill: spot.skill, since: self.clock, health: fighter.health, creaked: false };
         let Some(found) = self.players.get_mut(&player) else { return OUT_OF_REACH };
         found.gathering = Some(gathering);
         0
@@ -226,7 +229,21 @@ impl Room {
         if let Some(found) = self.players.get_mut(&player) {
             found.gathering = None;
         }
-        if broken { OUT_OF_REACH } else { self.pay_gather(player, node, clean) }
+        let paid = if broken { OUT_OF_REACH } else { self.pay_gather(player, node, clean) };
+        if paid == 0 {
+            self.tell(EventKind::Worked, None, player, player, f64::from(gathering.skill as u8));
+        }
+        paid
+    }
+
+    /// `player`'s act under way said half done by their page, told to every player once an act, so each hears the
+    /// tree creak where they work it; none under way, nothing.
+    pub(crate) fn creak(&mut self, player: PlayerId) {
+        let Some(found) = self.players.get_mut(&player) else { return };
+        let Some(gathering) = found.gathering.as_mut().filter(|gathering| !gathering.creaked) else { return };
+        gathering.creaked = true;
+        let skill = gathering.skill;
+        self.tell(EventKind::Creaked, None, player, player, f64::from(skill as u8));
     }
 
     /// Ends `player`'s act, nothing lost: E let go of.

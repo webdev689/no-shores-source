@@ -20,7 +20,7 @@ pub(crate) fn gate_room(count: usize) -> (Room, Vec<PlayerId>) {
         .map(|&[x0, y0, z0, x1, y1, z1]| Block { min_x: x0, min_y: y0, max_x: x1, max_y: y1, bottom: z0, top: z1 })
         .collect();
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = Section { ring, spawns: vec![[0.0, 60.0]], falls_kill: false };
+    let section = Section { ring, spawns: vec![[0.0, 60.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, blocks, section);
     room.open_breach_gate([0.0, 0.0, 0.0], 0);
     let players = (0..count).map(|_| hardy(&mut room)).collect();

@@ -7,7 +7,7 @@ use room::{Dropped, Input, PlayerId, Room};
 /// The gear message a player of a node's room is sent, its character the one given.
 fn quest_gear(character: &gear::Character) -> Vec<u8> {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room =
         Room::garrisoned(room::Floor::Flat, Vec::new(), section, room::NodeKind::Social, ("saltgrass-downs", None));
     let beacon = gear::quests::Place { name: "The Old Beacon".to_owned(), at: [50.0, -20.0], radius: 30.0 };
@@ -221,7 +221,7 @@ fn a_players_mail_crosses_with_where_each_letters_holding_came_from_and_what_it_
 #[test]
 fn a_patrols_players_are_sent_its_entrances_and_no_one_else_is() {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(room::Floor::Flat, Vec::new(), section);
     room.start_patrol("saltgrass-downs", 0, &[]);
     let player = room.join().expect("a room with space");
@@ -673,7 +673,7 @@ fn first_step(kind: gear::quests::GoalKind) -> (usize, usize, &'static gear::que
 /// `places`, a second on, by when the mesh its place stands things on is baked (a slice a tick) and they stand.
 fn step_gear(node: &str, places: &[(&str, [f64; 2], f64)], quest: usize, task: usize, at: [f64; 2]) -> Vec<u8> {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::garrisoned(room::Floor::Flat, Vec::new(), section, room::NodeKind::Social, (node, None));
     let place = |&(name, at, radius): &(&str, [f64; 2], f64)| gear::quests::Place { name: name.to_owned(), at, radius };
     room.set_places(places.iter().map(place).collect());

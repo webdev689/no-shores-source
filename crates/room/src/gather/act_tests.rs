@@ -3,7 +3,7 @@
 
 use super::{ACT_MOST_TICKS, ACT_REACH_MORE_M, MaterialNode, least_ticks};
 use crate::asks::{Asked, MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH};
-use crate::{Input, PlayerId, Room, Standing};
+use crate::{EventKind, Input, PlayerId, Room, Standing};
 use gear::skills::{Skill, gather_xp};
 
 /// Begins `player`'s act at `node` and lets `ticks` pass; answers the beginning's answer.
@@ -164,6 +164,28 @@ fn letting_go_ends_an_act_and_loses_nothing() {
     assert_eq!(xp(&room, player, Skill::Forestry), 0, "nothing paid");
     assert!(room.nodes_for(player).any(|(number, _)| number == 0), "and the node still stands for them");
     assert_eq!(work(&mut room, player, 0, false), 0, "worked whole after");
+}
+
+#[test]
+fn a_creak_once_an_act_and_an_act_paid_are_told_to_every_player_with_the_skill() {
+    let (mut room, player) = ground();
+    let told = |room: &Room| -> Vec<(EventKind, PlayerId, f64)> {
+        let acts = room.events.iter().filter(|event| matches!(event.kind, EventKind::Creaked | EventKind::Worked));
+        acts.map(|event| (event.kind, event.striker, event.amount)).collect()
+    };
+    room.take_ask(player, Asked::Creak);
+    assert!(told(&room).is_empty(), "no act under way: nothing");
+    assert_eq!(begin(&mut room, player, 0, 0), 0);
+    room.take_ask(player, Asked::Creak);
+    room.take_ask(player, Asked::Creak);
+    assert_eq!(told(&room), [(EventKind::Creaked, player, 0.0)], "once an act, heard at once");
+    room.answer(player, Asked::GatherDone { node: 0, clean: false });
+    assert_eq!(told(&room).len(), 1, "said done too soon: not yet, nothing told");
+    for _ in 0..least_ticks(Skill::Forestry).expect("held") {
+        room.tick();
+    }
+    room.answer(player, Asked::GatherDone { node: 0, clean: false });
+    assert_eq!(told(&room).last(), Some(&(EventKind::Worked, player, 0.0)), "paid: the felling told");
 }
 
 #[test]

@@ -142,6 +142,26 @@ test("a social space's section kills a body in the air 6 m below where it stood,
   reach.setSection(null);
 });
 
+test("a dungeon's fall zones kill a body falling 6 m over a great space, and beside it a fall does not", async () => {
+  const reach = await movement();
+  const ring: [number, number][] = [
+    [0, 0],
+    [100, 0],
+    [100, 100],
+    [0, 100],
+  ];
+  reach.setSection({ ring, spawns: [[50, 50]], fallZones: [[40, 40, 60, 60]] });
+  const over = { ...reach.standing(50, 50), z: -2 };
+  assert.deepEqual(reach.reachTick(over), { kind: 'inside' });
+  assert.deepEqual(reach.reachTick({ ...over, mode: 'air', z: -7.9 }), { kind: 'inside' }, '5.9 m down');
+  assert.deepEqual(reach.reachTick({ ...over, mode: 'air', z: -8 }), { kind: 'dead', ticks: 0, fell: true });
+  reach.setSection({ ring, spawns: [[50, 50]], fallZones: [[40, 40, 60, 60]] });
+  const beside = { ...reach.standing(70, 50), z: -2 };
+  assert.deepEqual(reach.reachTick(beside), { kind: 'inside' });
+  assert.deepEqual(reach.reachTick({ ...beside, mode: 'air', z: -20 }), { kind: 'inside' }, '18 m down beside it');
+  reach.setSection(null);
+});
+
 test('a block crosses the door with its underside: a bridge over the head is walked under, a rail at the chest stops', async () => {
   const rules = await movement();
   const north: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };

@@ -126,6 +126,8 @@ pub const BUY_FROM_ANGLER: u8 = 118;
 pub const WEAR_ROD_SKIN: u8 = 119;
 /// A node's act said done (`GATHER` began it), its number in `node` and `slot` 1 for a clean act, else 0.
 pub const GATHER_DONE: u8 = 110;
+/// A node's act half done, the tree creaking, which the room hears at once and answers with no word (`gather/`).
+pub const CREAK: u8 = 112;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -196,6 +198,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         CHOOSE_OFFICER => Asked::Gear(Ask::ChooseOfficer { officer: item, column, node }),
         GATHER => Asked::Gather { node },
         GATHER_DONE => Asked::GatherDone { node, clean: ask.slot() == 1 },
+        CREAK => Asked::Creak,
         OPEN_CHEST => Asked::OpenChest { chest: item },
         STOP_GATHER => Asked::StopGather,
         SCAVENGE => Asked::Scavenge { wreck: node },
@@ -385,6 +388,7 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },
         Asked::CutColours => args = messages::AskArgs { kind: CUT_COLOURS, ..args },
         Asked::Whistle => args = messages::AskArgs { kind: WHISTLE, ..args },
+        Asked::Creak => args = messages::AskArgs { kind: CREAK, ..args },
         Asked::Find { number } => args = messages::AskArgs { kind: OPEN_FIND, item: *number, ..args },
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),

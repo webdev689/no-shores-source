@@ -7,7 +7,7 @@ use crate::messages;
 /// A patrol's room with three chest places and two crates, a player standing by the first place.
 fn room_with_finds() -> (room::Room, room::PlayerId) {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = room::Room::node(room::Floor::Flat, Vec::new(), section);
     let places = [[10.0, 0.0, 0.0], [60.0, 0.0, 1.5], [110.0, 0.0, 3.0]];
     room.lay_finds(
@@ -45,7 +45,7 @@ fn the_gear_message_carries_each_chest_in_six_numbers_and_each_container_in_eigh
 #[test]
 fn a_chest_opened_is_left_out_of_its_players_gear() {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = room::Room::node(room::Floor::Flat, Vec::new(), section);
     // Two places stand two chests, the first by the spawn.
     room.lay_finds(&[[1.0, 0.0, 0.0], [100.0, 0.0, 0.0]], Vec::new());

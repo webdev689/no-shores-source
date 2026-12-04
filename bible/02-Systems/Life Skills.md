@@ -95,9 +95,17 @@ on the page, and its end is one ask: done, clean or not, paid once its least tim
   these, it is not paid. The bag filled meanwhile ends it too, and says "No room for more."; a room joined again holds
   none, and the page lets its own go. One thing is worked at a time: no act begins while a line is out, and no cast
   while an act is under way. The weapon stays put away while one is worked, whatever is pressed, and is as it was
-  after.
+  after. The page tells the room as its tree creaks (`Asked::Creak`, heard once an act); the room tells every player
+  that, and each act it pays (`EventKind::Creaked`, `Worked`, the amount the skill).
 - **The feel**: the hands and the look dip as each blow lands; a ring round the crosshair is lit brass while a blow now
-  would land in the cut or the crack, the count as pips under it (`actMeter.ts`). Each blow is heard where it landed.
+  would land in the cut or the crack, the count as pips under it (`actMeter.ts`).
+- **What is heard** (`ACT_SOUNDS`, each the owner's pick:
+  [[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]): the axe's
+  and the pick's swing as a heavy weapon's; each blow where it landed, a blow in the cut or the crack as its own in
+  place of the plain one; the tree's groan at half and its crash as it falls; the rock breaking; the sickle's swish and
+  each plant cut; the patch's rustle once trodden. Another player's work is heard where their figure stands, each
+  swing and blow as it is seen swinging, and their tree's creak and fall and rock breaking as the room tells them,
+  softer with distance and out of hearing past 40 m (`FootSkills.heard`).
 - **What others see**: the figure swings the tool in the forge's moves (felling, quarrying, reaping, angling), a blow
   at a time as fast as the player's own swing and at rest between, a blow every 1.2 s (a reap every 1 s), since the
   room tells only that the work goes on; it stands as it is where the forge has not drawn the move whole for its dress

@@ -83,7 +83,7 @@ fn flight(room: &mut Room) -> Vec<[f64; 3]> {
 /// A section 100 m square round the origin, which a body 60 m past its edge dies to at once.
 fn ringed(room: &mut Room) {
     let ring = vec![[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0], [-50.0, 50.0]];
-    room.section = Some(Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false });
+    room.section = Some(Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() });
 }
 
 #[test]

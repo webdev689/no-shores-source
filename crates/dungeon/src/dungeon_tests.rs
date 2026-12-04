@@ -21,16 +21,17 @@ fn every_dungeon(count: u32) -> impl Iterator<Item = Dungeon> {
 }
 
 #[test]
-fn every_dungeon_is_two_to_five_blocks_side_by_side_and_one_walk_from_its_way_in() {
+fn every_dungeon_is_three_to_five_blocks_side_by_side_and_one_walk_from_its_way_in() {
     for dungeon in every_dungeon(600) {
-        assert!((2..=5).contains(&dungeon.squares.len()));
+        assert!((BLOCKS.0..=BLOCKS.1).contains(&dungeon.squares.len()));
         for (number, square) in dungeon.squares.iter().enumerate().skip(1) {
             let touches = dungeon.squares[..number]
                 .iter()
                 .any(|other| square.0.abs_diff(other.0) + square.1.abs_diff(other.1) == 1);
             assert!(touches, "each block beside one laid before it");
         }
-        // Down the flights too; open air is no floor, a way down alone.
+        // Down the flights and over the spaces' ledges too; open air is no floor, a way down alone, and a Chasm's floor
+        // is reached by a fall alone.
         let mut reached = vec![false; dungeon.cells.len()];
         let mut todo = vec![dungeon.way_in.cell];
         reached[dungeon.way_in.cell] = true;
@@ -42,11 +43,16 @@ fn every_dungeon_is_two_to_five_blocks_side_by_side_and_one_walk_from_its_way_in
                 }
             }
         }
+        let fallen_to = |room: usize| {
+            let from_top = |kind| matches!(kind, crate::SpaceKind::Chasm | crate::SpaceKind::Crossing);
+            dungeon.spaces.iter().any(|space| space.floor == room && from_top(space.kind))
+        };
         for (cell, kind) in dungeon.cells.iter().enumerate() {
-            let floored = !matches!(kind, Cell::Rock | Cell::Void);
+            let floored =
+                !matches!(kind, Cell::Rock | Cell::Void) && dungeon.room_at(cell).is_none_or(|room| !fallen_to(room));
             assert!(!floored || reached[cell], "every open cell is walked to from the way in");
         }
-        assert!(dungeon.rooms.iter().all(|room| room.walk < u32::MAX));
+        assert!((0..dungeon.rooms.len()).all(|room| dungeon.rooms[room].walk < u32::MAX || fallen_to(room)));
     }
 }
 
@@ -121,7 +127,11 @@ fn a_doorway_narrows_to_its_frame_and_its_jambs_stand_in_the_corridor() {
         let props = dungeon.props.iter().filter(|prop| prop.solid.is_some()).count();
         let fixtures = dungeon.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
         let landmarks: usize = dungeon.landmarks.iter().map(|placed| placed.solids.len()).sum();
-        assert_eq!(boxes.len(), dungeon.frames.len() * 2 + dungeon.pillars.len() + props + fixtures + landmarks);
+        let sights: usize = dungeon.spaces.iter().map(|space| space.sights.solids.len()).sum();
+        let dressed = dungeon.dress_solids().count();
+        let chamber = dungeon.chamber.iter().flat_map(|chamber| chamber.boxes(crate::ChamberStands::Solid)).count();
+        let built = dungeon.pillars.len() + props + fixtures + sights + dressed + chamber + landmarks;
+        assert_eq!(boxes.len(), dungeon.frames.len() * 2 + built);
         for (frame, pair) in dungeon.frames.iter().zip(boxes.chunks(2)) {
             assert!(dungeon.room_at(frame.cell).is_some());
             assert_eq!(dungeon.cells[dungeon.beside(frame.cell, frame.side).unwrap()], Cell::Corridor);
@@ -242,6 +252,15 @@ fn a_rooms_walk_is_the_fewest_cells_crossed_from_the_way_in() {
         landmarks: Vec::new(),
         warrens: Vec::new(),
         pit: None,
+        spaces: Vec::new(),
+        arenas: Vec::new(),
+        collapses: Vec::new(),
+        rubble: Vec::new(),
+        alcoves: Vec::new(),
+        murals: Vec::new(),
+        statues: Vec::new(),
+        relics: Vec::new(),
+        chamber: None,
     };
     let _ = laid.walk();
     assert_eq!(laid.rooms.iter().map(|room| room.walk).collect::<Vec<_>>(), [0, 3, u32::MAX]);
@@ -285,7 +304,7 @@ fn pillars_stand_on_every_second_inner_corner_of_a_great_hewn_room_four_of_its_o
                     .any(|&(column, row)| dungeon.under_landmark(first + row * dungeon.columns + column))
             };
             let mut want = Vec::new();
-            if room.width >= 4 && room.depth >= 4 && room.shape != Shape::Cave {
+            if room.width >= 4 && room.depth >= 4 && room.shape != Shape::Cave && !dungeon.in_chamber(number) {
                 for y in (room.y + 2..room.y + room.depth - 1).step_by(2) {
                     for x in (room.x + 2..room.x + room.width - 1).step_by(2) {
                         if [own(x, y), own(x - 1, y), own(x, y - 1), own(x - 1, y - 1)]
@@ -321,9 +340,10 @@ fn the_end_is_the_farthest_room_of_the_last_blocks_deepest_storey_and_never_the_
         let deepest = dungeon.block_storeys[last] - 1;
         let found = &dungeon.rooms[end];
         assert_eq!((square_of(&dungeon, found.cells[0]), found.storey), (dungeon.squares[last], deepest));
-        let there = dungeon
-            .rooms
-            .iter()
+        // An alcove, two cells past its room behind a cracked wall, is off the walk the end is the far end of.
+        let there = (dungeon.rooms.iter().enumerate())
+            .filter(|(number, _)| !dungeon.alcoves.contains(number))
+            .map(|(_, room)| room)
             .filter(|room| room.storey == deepest && square_of(&dungeon, room.cells[0]) == dungeon.squares[last]);
         assert!(there.clone().all(|room| room.walk <= found.walk), "the farthest by walk there");
         let first_storey = dungeon
@@ -420,14 +440,16 @@ fn the_passages_two_styles_are_found_by_key_and_never_drawn_for_a_patrol() {
 }
 
 #[test]
-fn sizes_span_two_to_five_blocks_each_about_as_often() {
+fn sizes_span_three_to_five_blocks_each_about_as_often() {
     let mut counts = [0; 6];
     for dungeon in every_dungeon(2000) {
         counts[dungeon.squares.len()] += 1;
     }
     for (blocks, &count) in counts.iter().enumerate() {
         let drawn = (BLOCKS.0..=BLOCKS.1).contains(&blocks);
-        assert!(if drawn { (400..600).contains(&count) } else { count == 0 }, "{blocks} blocks in {count} of 2000");
+        let even = 2000 / (BLOCKS.1 - BLOCKS.0 + 1);
+        let near = (even * 9 / 10)..(even * 11 / 10);
+        assert!(if drawn { near.contains(&count) } else { count == 0 }, "{blocks} blocks in {count} of 2000");
     }
 }
 
@@ -454,7 +476,9 @@ fn about_half_break_into_the_style_below_in_their_last_block_alone() {
             assert_eq!(dungeon.look_at(room.cells[0]), Some(room.look), "a room wears its block's look");
             let style = dungeon.looks[room.look];
             let bank = style.purposes;
+            let chamber = dungeon.chamber.as_ref().is_some_and(|chamber| chamber.kind.purpose() == room.purpose);
             let own = bank.rooms.contains(room.purpose) || *room.purpose == bank.end || *room.purpose == bank.way_in;
+            let own = own || chamber;
             assert!(own, "{}'s purpose is its own style's", room.name);
         }
     }
@@ -530,4 +554,21 @@ fn a_hollow_wall_is_a_rock_wall_of_a_room_neither_door_nor_portal_and_the_same_f
     }
     let laid = Dungeon::forge_within(7, crate::style_of("mines").expect("mines"), ELITE_BLOCKS);
     assert!(laid.hollow_wall(7).is_some(), "an Elite Dungeon of mines has one");
+}
+
+#[test]
+fn an_elite_dungeons_hollow_wall_stands_where_a_walk_reaches_never_on_a_great_spaces_floor_an_arena_or_a_chamber() {
+    let mines = crate::style_of("mines").expect("mines");
+    let (mut walls, mut spaced) = (0, 0);
+    for seed in 0..300 {
+        let laid = Dungeon::forge_elite(seed, mines);
+        spaced += usize::from(
+            laid.spaces.iter().any(|space| matches!(space.kind, crate::SpaceKind::Chasm | crate::SpaceKind::Crossing)),
+        );
+        let Some(wall) = laid.hollow_wall(seed) else { continue };
+        walls += 1;
+        assert_ne!(laid.rooms[wall.room].walk, u32::MAX, "seed {seed}: struck 30 times by a body that walks there");
+        assert!(!laid.set_apart(wall.room), "seed {seed}: never a space's floor, an arena or a chamber");
+    }
+    assert!(walls > 250 && spaced > 100, "{walls} walls, {spaced} with a Chasm or a Crossing");
 }

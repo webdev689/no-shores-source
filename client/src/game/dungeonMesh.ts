@@ -8,8 +8,11 @@
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { ARCH_M, caveWall, type FlatSpan } from './dungeonCaveWall.ts';
 import { besideOf, ceilingHeights, closeEdge, curvedCeiling, isCave } from './dungeonCeilings.ts';
-import { type Joined, joinedOn, joinsMesh } from './dungeonJoins.ts';
+import type { Cc0 } from './dungeonCc0.ts';
+import { grandeurMesh } from './dungeonGrandeur.ts';
+import { type Joined, joinedOn, joinsMesh, ledgesMesh } from './dungeonJoins.ts';
 import { CORRIDOR, type DungeonLayout, ROCK, SIDE_STEPS, STAIR, VOID } from './dungeonLayout.ts';
+import { chamberOpenCells } from './dungeonChamberLaid.ts';
 import { raised, type StoreyPlane, storeyPlanes } from './dungeonStoreyPlanes.ts';
 import { uvOf } from './dungeonUv.ts';
 
@@ -47,6 +50,10 @@ export const COLOUR = {
   crack: -22,
   silver: -23,
   clay: -24,
+  litany: -25,
+  weighing: -26,
+  ascent: -27,
+  holdfast: -28,
 } as const;
 /** The textures' ironwork (archive 93), for the torches' brackets and the cache's bands. */
 export const IRON: Picture = [93, 0];
@@ -63,9 +70,11 @@ const ARM = { half: 0.02, low: -0.17, high: -0.13 };
 const CUP = { half: 0.06, low: -0.15, high: -0.07 };
 const FLAME = { low: -0.07, high: 0.2 };
 
-/** A quad by its corners round its edge, facing `normal`, its UVs by its plane. */
+/** A quad, or a triangle, by its corners round its edge, facing `normal`, its UVs by its plane. */
 export function face(mesh: MeshBuilder, picture: Picture, corners: readonly Point[], normal: Point, top: number): void {
-  mesh.quad(picture, corners, normal, corners.map(uvOf(normal, top)));
+  const mapping = corners.map(uvOf(normal, top));
+  if (corners.length === 3) mesh.tri(picture, corners, normal, mapping);
+  else mesh.quad(picture, corners, normal, mapping);
 }
 
 /** A box from `low` to `high`; its sides, and its top and bottom unless left out. */
@@ -357,6 +366,8 @@ export type Kitted = {
   readonly arches?: ReadonlySet<number>;
   readonly courses?: ReadonlySet<number>;
   readonly rails?: ReadonlySet<number>;
+  /** The owner's CC0 picks, where their pack has come: the great spaces' sights wear them (`grandeurMesh`). */
+  readonly cc0?: Cc0 | null;
 };
 const UNKITTED: Kitted = {
   pillars: new Set(),
@@ -367,8 +378,8 @@ const UNKITTED: Kitted = {
 };
 
 /** The whole dungeon's mesh, storey by storey from each one's floor, the flights and the open air joining them, the
- *  exit door wearing `door`, and the return portal; `furnish` lays what stands on each storey, from its floor, and
- *  `kitted` says what it draws instead of the mesh. */
+ *  great spaces' structures and sights, the exit door wearing `door`, and the return portal; `furnish` lays what stands
+ *  on each storey, from its floor, and `kitted` says what it draws instead of the mesh. */
 export function dungeonMesh(
   layout: DungeonLayout,
   door: Picture,
@@ -378,14 +389,17 @@ export function dungeonMesh(
   const mesh = meshBuilder();
   const planes = storeyPlanes(layout);
   const joined = joinedOn(layout);
-  // A mission's pit is a hollow under its canvas: no floor over its cells (`dungeonDigMesh.ts` digs it).
-  const pit = layout.mission?.pit?.cells ?? [];
+  // A mission's pit is a hollow under its canvas, and a chamber's great pit one under its headframe: no floor over
+  // their cells (`dungeonDigMesh.ts` and `dungeonChambers.ts` dig them).
+  const pit = [...(layout.mission?.pit?.cells ?? []), ...chamberOpenCells(layout)];
   const dug = pit.length ? { ...kitted, floorless: new Set([...kitted.floorless, ...pit]) } : kitted;
   for (const plane of planes) {
     const local = kittedOn(dug, plane, layout.columns * layout.rows);
     storeyMesh(raised(mesh, plane.floor), plane.layout, local, joined(plane.storey));
+    ledgesMesh(raised(mesh, plane.floor), plane.layout);
   }
   joinsMesh(mesh, layout, kitted);
+  grandeurMesh(mesh, layout, kitted.cc0);
   doorFace(raised(mesh, layout.exitDoor.z ?? 0), layout.exitDoor, layout.wayIn.side, door);
   portal(raised(mesh, layout.portal.z ?? 0), layout, !kitted.portal);
   for (const plane of planes) furnish(raised(mesh, plane.floor), plane);

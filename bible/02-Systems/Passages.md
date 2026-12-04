@@ -185,8 +185,8 @@ passages' own pieces standing in it with their solids.
   reads with none, and a dive saved without its seas at Normal; keys a later build adds are kept.
 - **The haul** holds what is found in a passage zone: Vestiges picked up, items found as themselves, gathered
   resources, a cache's fragments, Vestiges left lying as the player goes on, and the cold lantern. While the player
-  stands in a zone of their dive, the gear's own keeping (`pick_up`, `keep_found`, `gather`, `post`) sends each find
-  there. XP and Aurem are paid at once, and a Vestige paid outright (a guild's or a faction's package, a lamp's) is
+  stands in a zone of their dive, the gear's own keeping (`pick_up`, `keep_found`, `find_material`, `post`) sends each
+  find there. XP and Aurem are paid at once, and a Vestige paid outright (a guild's or a faction's package, a lamp's) is
   never hauled: carried, else the vault, else the mail (`keep_paid`).
 - **A dive begins** at one of the patrol zone's mouths, the sealed doors of its runs, which the bake writes into the
   node file as `doors` (`bake::doors_of`): within 4 m of a door the page asks to begin, by its route, at the zone

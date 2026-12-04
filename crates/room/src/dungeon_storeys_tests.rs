@@ -103,7 +103,7 @@ fn a_foes_path_from_the_top_storey_to_the_lower_goes_by_the_flight() {
     let (width, depth) = (laid.columns as f64 * CELL_M, laid.rows as f64 * CELL_M);
     let ([x, y], _) = laid.arrival();
     let ring = vec![[0.0, 0.0], [width, 0.0], [width, depth], [0.0, depth]];
-    let section = reach::Section { ring, spawns: vec![[x, y]], falls_kill: false };
+    let section = reach::Section { ring, spawns: vec![[x, y]], falls_kill: false, fall_zones: Vec::new() };
     let nav = crate::dungeon_room::baked(&floor, &[], (x, y), &section);
     for from in [middle(9, 3), middle(3, 2)] {
         let to = middle(5, 8);

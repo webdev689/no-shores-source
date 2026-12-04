@@ -120,10 +120,12 @@ impl Dungeon {
 
     /// The open spans of a column (a plane index), lowest first: each storey's open cell from its floor to its
     /// ceiling; a flight's one span, from its slope's lowest in the column to FLIGHT_CEILING_M over its highest; a
-    /// Void lifting the span under it to the Void's own ceiling. Rock gives none.
+    /// Void lifting the span under it to the Void's own ceiling, and a Void over a Void on up. Rock gives none.
     #[must_use]
     pub fn spans(&self, at: usize) -> Vec<Span> {
         let mut spans: Vec<Span> = Vec::new();
+        // The storey the last span's open air reaches up to, while nothing has closed it over.
+        let mut reaches = None;
         let (west, north) = ((at % self.columns) as f64 * CELL_M, (at / self.columns) as f64 * CELL_M);
         for storey in (0..self.storeys).rev() {
             let cell = storey * self.plane() + at;
@@ -131,9 +133,11 @@ impl Dungeon {
             match self.cells[cell] {
                 Cell::Room(_) | Cell::Corridor => {
                     spans.push(Span { storey, floor, ceiling: floor + self.ceilings[cell], stair: None });
+                    reaches = Some(storey);
                 }
                 Cell::Stair(number) => {
                     let Some(stair) = self.stairs.get(usize::from(number)).filter(|stair| stair.upper == storey) else {
+                        reaches = None;
                         continue;
                     };
                     let one = stair.slope_at(self.columns, west, north);
@@ -141,14 +145,19 @@ impl Dungeon {
                     let (low, high) = (one.min(other), one.max(other));
                     let stair = Some(usize::from(number));
                     spans.push(Span { storey, floor: low, ceiling: high + FLIGHT_CEILING_M, stair });
+                    reaches = Some(storey);
                 }
                 Cell::Void => {
-                    // Only over the storey just under it: a Void over rock opens nothing.
-                    if let Some(under) = spans.last_mut().filter(|under| under.storey == storey + 1) {
-                        under.ceiling = floor + self.ceilings[cell];
+                    // Only over open air reaching the storey just under it: a Void over rock opens nothing.
+                    match spans.last_mut().filter(|_| reaches == Some(storey + 1)) {
+                        Some(under) => {
+                            under.ceiling = floor + self.ceilings[cell];
+                            reaches = Some(storey);
+                        }
+                        None => reaches = None,
                     }
                 }
-                Cell::Rock => {}
+                Cell::Rock => reaches = None,
             }
         }
         spans
@@ -179,13 +188,15 @@ impl Dungeon {
     }
 
     /// The cells a walk steps to from a cell: those beside it on its storey that are open but open air, which is a
-    /// way down alone, and a flight's twin; onto and off a flight only at its landings.
+    /// way down alone, a flight's twin, and a space's other landing, over its ledges; onto and off a flight only at its
+    /// landings.
     pub fn walk_from(&self, cell: usize) -> impl Iterator<Item = usize> + '_ {
         SIDES
             .into_iter()
             .filter_map(move |side| self.beside(cell, side))
             .filter(move |&next| self.open(next) && self.cells[next] != Cell::Void && self.steps_between(cell, next))
             .chain(self.stair_twin(cell))
+            .chain(self.crossed(cell))
     }
 
     /// Whether a body steps between two open cells side by side: a flight's cell joins its flight's own cells, and

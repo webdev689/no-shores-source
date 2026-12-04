@@ -3,13 +3,14 @@
 //! began, so each begins one once; the questline under way, one at a time; and the nodes worked today, each spent for
 //! them until the day turns, as a sea island's are (`crate::activity`). A questline begun by a note at a block's
 //! depth leads two blocks deeper, to a marked body to search, then two more, to a cache to open. A body searched pays
-//! from the region's tables (`skills::Table`): one of all its materials by their weights, ship materials among them,
-//! as much of it as a gather at level 0 gives, and a gather's chances at level 0 of Aurem, a Vestige and a piece of
-//! gear. A cache pays a material drawn so, and Aurem by its block's depth.
+//! from the region's tables (`skills::Table`): one time in ten one of all its materials by their weights, ship
+//! materials among them, as much of it as a gather at level 0 gives; and a gather's chances at level 0 of Aurem, a
+//! Vestige and a piece of gear. A cache pays a material drawn so, one time in ten too, and Aurem by its block's depth.
 
 use crate::character::{Character, Stuff, UnknownKeys, Vestige};
 use crate::dice::{Dice, Purpose};
 use crate::errand::Material;
+use crate::finds::MATERIAL_CHANCE;
 use crate::skills::{AUREM, AUREM_CHANCE, Drawn, ITEM_CHANCE, Skill, Table, VESTIGE_CHANCE, chance_at};
 use crate::source::Source;
 use serde::{Deserialize, Serialize};
@@ -74,11 +75,12 @@ impl Questline {
     }
 }
 
-/// What a body searched or a cache opened gave its player: the material drawn, how much it gave and how much was
-/// taken under the stock's most, the Aurem found, and the Vestiges to be thrown out before them as a kill's are.
+/// What a body searched or a cache opened gave its player: the material drawn (none nine times in ten), how much it
+/// gave and how much was taken under the stock's most, the Aurem found, and the Vestiges to be thrown out before them
+/// as a kill's are.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeadFound {
-    pub material: Material,
+    pub material: Option<Material>,
     pub amount: u16,
     pub taken: u16,
     pub aurem: u32,
@@ -175,20 +177,21 @@ impl Character {
         self.pay_body(table, (level, source), dice)
     }
 
-    /// Opens a questline's cache in its block: a material drawn from the region's `table` and Aurem by the block's
-    /// depth, and the questline ends. None where no questline's cache stands there.
+    /// Opens a questline's cache in its block: Aurem by the block's depth and one time in ten a material drawn from the
+    /// region's `table`, and the questline ends. None where no questline's cache stands there.
     pub fn open_cache(&mut self, (hub, week, depth): Block<'_>, table: &Table, dice: &Dice) -> Option<DeadFound> {
         self.questline(hub, week).filter(|line| line.step == Step::Cache && line.at() == depth)?;
         self.forest_week_mut(hub, week).questline = None;
-        let (material, amount, taken) = self.draw_material(table, dice)?;
+        let (material, amount, taken) = self.maybe_material(table, dice);
         let aurem = CACHE_AUREM_A_DEPTH.saturating_mul(depth);
         self.materials.add_aurem(aurem);
         Some(DeadFound { material, amount, taken, aurem, vestiges: Vec::new() })
     }
 
-    /// A body's pay: a material drawn, and a gather's chances at level 0 of Aurem, a Vestige and a piece of gear.
+    /// A body's pay: one time in ten a material drawn, and a gather's chances at level 0 of Aurem, a Vestige and a
+    /// piece of gear.
     fn pay_body(&mut self, table: &Table, (level, source): (u8, Source), dice: &Dice) -> Option<DeadFound> {
-        let (material, amount, taken) = self.draw_material(table, dice)?;
+        let (material, amount, taken) = self.maybe_material(table, dice);
         let aurem = if dice.roll(Purpose::Dead, 2) < chance_at(AUREM_CHANCE, 0) {
             let [least, most] = AUREM;
             least + u32::try_from(dice.pick(Purpose::Dead, 3, (most - least + 1) as usize)).unwrap_or(0)
@@ -200,6 +203,15 @@ impl Character {
         let vestiges = self.loot(chances, MINOR, level, source, &Dice { seed: dice.seed ^ LOOT_STREAM, ..*dice });
         self.collect_due();
         Some(DeadFound { material, amount, taken, aurem, vestiges })
+    }
+
+    /// One time in ten (`MATERIAL_CHANCE`), a material drawn: it, how much and how much was taken; else none.
+    fn maybe_material(&mut self, table: &Table, dice: &Dice) -> (Option<Material>, u16, u16) {
+        if dice.roll(Purpose::Dead, 4) >= MATERIAL_CHANCE {
+            return (None, 0, 0);
+        }
+        self.draw_material(table, dice)
+            .map_or((None, 0, 0), |(material, amount, taken)| (Some(material), amount, taken))
     }
 
     /// One of all the region's materials, by their weights, and as much of it as its skill's gather gives at level 0:

@@ -28,4 +28,6 @@ the `ships` workflow does): "Best decision"
 - Claude makes the detailed sources, as Blender scripts in the repository ([[Own Work]]); what they bake is published
   to R2 ([[Generated Files on Cloudflare R2]]).
 - Where the `flora` workflow publishes from is Claude's to decide.
+
+Taken further by [[Asset Workflows Publish Only From Main]]: the `flora` workflow publishes on a push to `main` only.
 - It builds on [[Which Made-for-DFO Mods Come Over]]: Overlook builds its own trees.

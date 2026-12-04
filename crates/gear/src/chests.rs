@@ -1,17 +1,18 @@
 //! A public event's chest, opened by the player it was left for: XP, which grows the worn Art and the faction pledged
-//! as a kill's does; Aurem, Fragments and the island's resource, more with each tier; Essence from the day's first
-//! heroic chest alone; and a Vestige always, the better colours likelier with each tier, a
-//! Normal one coming as its item.
+//! as a kill's does; Aurem and Fragments, more with each tier; the island's resource one time in ten, more with each
+//! tier; Essence from the day's first heroic chest alone; and a Vestige always, the better colours likelier with each
+//! tier, a Normal one coming as its item.
 
 use crate::character::{Character, Stuff, Vestige};
-use crate::dice::Dice;
+use crate::dice::{Dice, Purpose};
+use crate::finds::MATERIAL_CHANCE;
 use crate::kinds::Stock;
 use crate::vestige;
 use crate::world::Difficulty;
 
 /// What a chest of each tier (1 won, 2 won with the bonus, 3 heroic, 4 heroic with the bonus) holds: XP and Aurem at
-/// level 5, growing with the level as a kill's worth does; each Fragment and the island's resource as they stand, at
-/// any level.
+/// level 5, growing with the level as a kill's worth does; each Fragment and the island's resource (when it holds
+/// any) as they stand, at any level.
 pub const CHEST_XP: [u32; 4] = [1_500, 2_200, 3_200, 4_500];
 pub const CHEST_AUREM: [u32; 4] = [120, 180, 260, 360];
 pub const CHEST_FRAGMENTS: [u16; 4] = [2, 3, 5, 7];
@@ -72,7 +73,7 @@ impl Character {
                 self.materials.add(Stuff::Essence(stock), FIRST_HEROIC_ESSENCE);
             }
         }
-        if let Some(resource) = resource {
+        if let Some(resource) = resource.filter(|_| dice.roll(Purpose::Find, 20) < MATERIAL_CHANCE) {
             self.materials.add(Stuff::Resource(resource), CHEST_RESOURCE[at]);
         }
         let rolled = chest_vestige(tier, level, dice)?;

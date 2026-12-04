@@ -21,6 +21,7 @@ function fightOf() {
     ),
     strokeReach: () => 1,
     setRing: () => false,
+    setPlatformTicks: () => undefined,
   } as unknown as CombatRules;
   const sent: Uint8Array[] = [];
   const link = { player: 1, dressed: [], joins: 1, rejoining: false, lost: null, quiet: false, pump: () => undefined };
@@ -62,6 +63,7 @@ test("a click while the line is out reaches the room as the rod's strike, the pa
     ),
     strokeReach: () => 1,
     setRing: () => false,
+    setPlatformTicks: () => undefined,
   } as unknown as CombatRules;
   const sent: Uint8Array[] = [];
   const fighting = new Fighting(rules, {

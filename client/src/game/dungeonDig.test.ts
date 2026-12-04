@@ -8,10 +8,11 @@ import { blockOf, type DigStorey, digOf, LAUNDER_M, LEDGER_PROPS, SLEEPER_HALF_M
 import { layDig } from './dungeonDigMesh.ts';
 import { pitMesh } from './dungeonPitMesh.ts';
 import { coldRooms } from './dungeonDread.ts';
-import { askLayout, type DungeonLayout, readDungeon, storeyAt } from './dungeonLayout.ts';
+import { askLayout, type Box, type DungeonLayout, readDungeon, storeyAt, storeyUnder } from './dungeonLayout.ts';
+import { placedLandmarks } from './dungeonLandmarks.ts';
 import { burningOf, LIGHT_KINDS } from './dungeonLight.ts';
 import { COLOUR, dungeonMesh, ROLE } from './dungeonMesh.ts';
-import { storeyPlanes } from './dungeonStoreyPlanes.ts';
+import { landmarkStoreys, storeyPlanes } from './dungeonStoreyPlanes.ts';
 
 const roomModule = (() => {
   try {
@@ -40,7 +41,8 @@ test("the dig is laid from the run's layout alone, the same each time, and in no
   assert.deepEqual(JSON.parse(JSON.stringify(twice)), JSON.parse(JSON.stringify(dig)));
   assert.equal(digOf(askLayout(roomModule, { seed: 11, style: 'caverns', name: '' })), null);
   const plain = askLayout(roomModule, { seed: 11, style: 'caverns', name: '' });
-  assert.equal(burningOf(plain).length, plain.torches.length + plain.fixtures.length + plain.glows.length);
+  const lit = plain.torches.length + plain.fixtures.length + plain.glows.length + (plain.relics?.length ?? 0);
+  assert.equal(burningOf(plain).length, lit);
 });
 
 test("the Tithe's lamps thin out going deeper, and more of the torches stand cold, never a fight's or the dig's", (context) => {
@@ -339,4 +341,25 @@ test('no frost grows on the walls the ledgers stand against, so none of it stand
     (each) => Math.hypot(each.at[0] - x, each.at[1] - y) < layout.cell * 0.75 + each.width / 2,
   );
   assert.deepEqual(near, [], 'frost by the ledgers');
+});
+
+test("each landmark is on the storey of its own solids, never read off the pit's solid after them", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const [layout] = mission(roomModule);
+  const pit = layout.mission?.pit;
+  assert.ok(pit && layout.landmarks.length > 0, 'a pit and landmarks');
+  assert.deepEqual(layout.boxes.at(-1)?.slice(0, 4), pit.span, "the pit's solid ends the boxes");
+  // Each landmark's storey by where its first solid stands among the boxes.
+  const own = placedLandmarks(layout).map(({ solids: [first] }) => {
+    const solid = layout.boxes.find((box) => box[0] === first?.[0] && box[1] === first[1] && box[2] === first[2]);
+    assert.ok(solid, 'its solid among the boxes');
+    return storeyUnder(layout, solid[4] + 0.01);
+  });
+  assert.deepEqual(landmarkStoreys(layout), own);
+  // The pit's solid on a storey no landmark is on still leaves each its own.
+  const away = (layout.floors ?? []).findIndex((_floor, storey) => !own.includes(storey));
+  assert.ok(away >= 0, 'a storey without a landmark');
+  const floor = layout.floors![away]!;
+  const moved: Box = [...pit.span, floor, floor + pit.kerb];
+  assert.deepEqual(landmarkStoreys({ ...layout, boxes: [...layout.boxes.slice(0, -1), moved] }), own);
 });

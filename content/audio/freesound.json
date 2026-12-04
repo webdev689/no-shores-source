@@ -3430,7 +3430,7 @@
     },
     {
       "id": "amb.breach.hollow",
-      "use": "The Sunken Gate's hollow on the Downs, looped: wind moving round split stone",
+      "use": "The Sunken Gate's hollow in Underbough, looped: wind moving round split stone",
       "query": "canyon wind",
       "seconds": [
         20.0,
@@ -3769,6 +3769,196 @@
         6.0
       ],
       "picked": 326304
+    },
+    {
+      "id": "skill.chop",
+      "use": "A woodaxe biting into a tree's trunk, a deep, heavy thunk",
+      "query": "axe chopping tree",
+      "seconds": [
+        0.1,
+        1.2
+      ],
+      "picked": 593860
+    },
+    {
+      "id": "skill.chop.clean",
+      "use": "A woodaxe landing square in its cut, a fuller, heavier thunk",
+      "query": "axe chop log",
+      "seconds": [
+        0.1,
+        1.2
+      ],
+      "picked": 514279
+    },
+    {
+      "id": "skill.tree.creak",
+      "use": "A cut tree's trunk groaning long as it starts to give",
+      "query": "tree creak",
+      "seconds": [
+        1.0,
+        4.0
+      ],
+      "picked": 125955
+    },
+    {
+      "id": "skill.tree.fall",
+      "use": "A felled tree cracking, falling and crashing heavily to the ground",
+      "query": "tree falling crash",
+      "seconds": [
+        1.5,
+        5.0
+      ],
+      "picked": 853904
+    },
+    {
+      "id": "skill.pick",
+      "use": "A pickaxe striking stone, a bright metallic clink",
+      "query": "pickaxe stone",
+      "seconds": [
+        0.1,
+        1.0
+      ],
+      "picked": 674385
+    },
+    {
+      "id": "skill.pick.clean",
+      "use": "A pickaxe striking into the rock's crack, a sharp ringing hit",
+      "query": "pickaxe hit rock",
+      "seconds": [
+        0.1,
+        1.2
+      ],
+      "picked": 674389
+    },
+    {
+      "id": "skill.rock.break",
+      "use": "A rock splitting with a sharp crack and falling apart",
+      "query": "rock crack",
+      "seconds": [
+        0.4,
+        3.0
+      ],
+      "picked": 49624
+    },
+    {
+      "id": "skill.reap.swing",
+      "use": "A sickle swung softly through the plants, a light swish",
+      "query": "swish soft",
+      "seconds": [
+        0.1,
+        0.7
+      ],
+      "picked": 878248
+    },
+    {
+      "id": "skill.reap.cut",
+      "use": "Grass and stems cut by a sickle, soft and natural",
+      "query": "cutting grass",
+      "seconds": [
+        0.1,
+        1.2
+      ],
+      "picked": 327894
+    },
+    {
+      "id": "skill.reap.trample",
+      "use": "Leaves and plants rustling as a foot treads among them",
+      "query": "rustle leaves",
+      "seconds": [
+        0.2,
+        1.5
+      ],
+      "picked": 489940
+    },
+    {
+      "id": "skill.fish.cast",
+      "use": "A fishing rod whipped forward: a thin, quick whoosh",
+      "query": "thin whoosh",
+      "seconds": [
+        0.2,
+        1.2
+      ],
+      "skip": [
+        725426,
+        866245
+      ],
+      "picked": 855729
+    },
+    {
+      "id": "skill.fish.plop",
+      "use": "The float landing on still water, a small plop",
+      "query": "small plop water",
+      "seconds": [
+        0.05,
+        0.8
+      ],
+      "offer": [
+        404829
+      ],
+      "picked": 223806
+    },
+    {
+      "id": "skill.fish.nibble",
+      "use": "A fish nibbling, the float bobbing softly on the water",
+      "query": "water blip",
+      "seconds": [
+        0.05,
+        0.6
+      ],
+      "picked": 607803
+    },
+    {
+      "id": "skill.fish.bite",
+      "use": "The float pulled under as a fish takes the bait, a quick plunk",
+      "query": "plop",
+      "seconds": [
+        0.1,
+        1.0
+      ],
+      "picked": 626465
+    },
+    {
+      "id": "skill.fish.reel",
+      "use": "A fishing reel clicking as the line is wound in",
+      "query": "fishing reel",
+      "seconds": [
+        0.4,
+        4.0
+      ],
+      "picked": 831928
+    },
+    {
+      "id": "skill.fish.splash",
+      "use": "A hooked fish thrashing at the surface",
+      "query": "fish splash",
+      "seconds": [
+        0.3,
+        2.5
+      ],
+      "offer": [
+        445875
+      ],
+      "picked": 445875
+    },
+    {
+      "id": "skill.fish.landed",
+      "use": "A fish lifted from the water: a splash, then the fish flapping wetly",
+      "query": "fish flapping",
+      "seconds": [
+        0.5,
+        4.0
+      ],
+      "picked": 649003
+    },
+    {
+      "id": "skill.fish.snap",
+      "use": "The line snapping as the fish gets away",
+      "query": "line snap",
+      "seconds": [
+        0.1,
+        1.0
+      ],
+      "picked": 506305
     }
   ]
 }

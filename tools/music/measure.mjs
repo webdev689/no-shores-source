@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { format, resolveConfig } from 'prettier';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [figuresPath, mp3s] = process.argv.slice(2);
@@ -64,7 +65,9 @@ for (const name of names) {
     );
   }
 }
-writeFileSync(figuresPath, `${JSON.stringify(figures, null, 2)}\n`);
+// Laid out as Prettier lays it out, so the commit hook's format check takes a fresh measure as it is written.
+const options = { ...(await resolveConfig(figuresPath)), filepath: figuresPath };
+writeFileSync(figuresPath, await format(`${JSON.stringify(figures, null, 2)}\n`, options));
 
 if (mp3s) {
   mkdirSync(mp3s, { recursive: true });

@@ -96,6 +96,12 @@ impl Skill {
             Self::Fishing => &["bog_pearl"],
         }
     }
+
+    /// The skill whose material `id` is, if any.
+    #[must_use]
+    pub fn of_material(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|skill| skill.materials().contains(&id))
+    }
 }
 
 impl Worked {
@@ -292,7 +298,7 @@ impl PlaceFile {
             for (id, &weight) in weights {
                 let material = material_of(id).filter(|_| skill.materials().contains(&id.as_str()));
                 let Some(material) = material else {
-                    let owner = Skill::ALL.into_iter().find(|other| other.materials().contains(&id.as_str()));
+                    let owner = Skill::of_material(id);
                     let whose = owner.map_or("no skill's".to_owned(), |other| format!("{}'s", other.name()));
                     return Err(format!("{key}: {} gives {id}, {whose} material", skill.name()));
                 };

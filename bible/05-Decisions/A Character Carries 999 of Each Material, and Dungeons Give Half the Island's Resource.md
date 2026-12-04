@@ -42,3 +42,7 @@ Links: [[Gear]], [[Dungeons]], [[Outposts]],
 | Half, in a chest | A dungeon's chest 1 to 3 (it was 3 to 5), a vault's 2 or 3 (4 to 6), each count as likely | Half of each on average, 2 and 2.5 |
 | Half, in a container | A container searched in a dungeon holds one of the resource one time in four (one in two) | Half on average; a patrol's search is unchanged |
 | What is left as it was | A patrol zone's chests and searches, nodes, public events' chests and the passages' hauls | The owner named dungeons |
+
+Replaced in part by
+[[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: every chest
+and search holds the island's resource one time in ten, a dungeon's search as often as a patrol's.

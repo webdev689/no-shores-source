@@ -1,25 +1,39 @@
 // What a hit breaks in a dungeon, drawn as the room's snapshot says it stands (crates/room/src/breakables.rs): the
-// hidden vault's cracked walls, each in the style's own wall picture with dark jagged cracks from its foot to near its
-// lintel, plain once looked at, as Zelda's; one broken crumbles over CRUMBLE_S, its stones falling and settling at its
-// foot (its dust is combat/breakDust.ts's), and lies there as rubble until it stands again. Each break is heard where
-// it happens.
+// hidden vault's and the alcoves' cracked walls, each in the style's own wall picture with dark jagged cracks from its
+// foot to near its lintel, plain once looked at, as Zelda's; one broken crumbles over CRUMBLE_S, its stones falling and
+// settling at its foot (its dust is combat/breakDust.ts's), and lies there as rubble until it stands again. A smashed
+// piece leaves its splinters where it stood; rubble is dungeonRubble.ts's and what comes down dungeonCollapses.ts's.
+// Each break is heard where it happens.
 import { type ForgedModel, type MeshBuilder, meshBuilder } from '../models/model.ts';
 import { randomFromSeed } from '../models/random.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
+import type { Cc0 } from './dungeonCc0.ts';
 import { box, COLOUR, face, lookAt } from './dungeonMesh.ts';
 import { layModel } from './entrances.ts';
 import { CLAY, standingBarrel, standingPot } from './dungeonVessels.ts';
+import { comingMesh, CRUMBLE_S, FALLS, RUBBLE, stone } from './dungeonCollapses.ts';
+import { rubbleMesh } from './dungeonRubble.ts';
+import { CROSSING, CROSSING_RISE_S, crossingMesh, worksCrossing } from './dungeonCrossings.ts';
+
+export { CRUMBLE_S };
 
 /** What a breakable is, as the room numbers it. */
-export const BREAKABLE = { wall: 0, wood: 1, clay: 2, barrel: 3 } as const;
-/** How long a broken wall takes to fall and settle, seconds. */
-export const CRUMBLE_S = 1.5;
-/** Each break's sound by what broke, an existing recording each (content/audio/sounds.json). */
+export const BREAKABLE = { wall: 0, wood: 1, clay: 2, barrel: 3, rubble: RUBBLE, ...FALLS, ...CROSSING } as const;
+/** Each break's sound by what broke, an existing recording each (content/audio/sounds.json): what comes down and
+ *  rubble as a wall does; a lever thrown clanks, a wheel turned creaks and a flood risen laps. */
 export const BREAK_CUES: Readonly<Record<number, string>> = {
   [BREAKABLE.wall]: 'amb.rock.fall',
   [BREAKABLE.wood]: 'sea.ship.break',
   [BREAKABLE.clay]: 'amb.dungeon.rubble',
   [BREAKABLE.barrel]: 'sea.ship.break',
+  [BREAKABLE.rubble]: 'amb.rock.fall',
+  [BREAKABLE.pillar]: 'amb.rock.fall',
+  [BREAKABLE.chandelier]: 'amb.rock.fall',
+  [BREAKABLE.masonry]: 'amb.rock.fall',
+  [BREAKABLE.scaffold]: 'amb.rock.fall',
+  [BREAKABLE.lever]: 'amb.breach.chain',
+  [BREAKABLE.wheel]: 'amb.breach.creak',
+  [BREAKABLE.flood]: 'amb.breach.pool',
 };
 
 /** A wall's stones as it falls: so many across and so many up. */
@@ -36,9 +50,15 @@ const WANDER_M = 0.22;
 const CRACK_FOOT_M = 0.04;
 const CRACK_HEAD_M = 0.01;
 const PROUD_M = 0.004;
-/** How many planks a wooden prop smashes into, and shards a clay one. */
+/** How many planks a wooden prop the size of a crate smashes into, the most a large one does, and shards a clay one;
+ *  and a crate's footprint across (m). */
 const PLANKS = 9;
+const MOST_PLANKS = 24;
 const SHARDS = 14;
+const CRATE_M = 0.6;
+/** The splinters heaped low in a smashed wooden piece's footprint: how many, and how high they pile at most (m). */
+const HEAPED = 7;
+const HEAP_M = 0.08;
 const GRAVITY = 9.8;
 
 type Point = readonly [number, number, number];
@@ -47,8 +67,8 @@ type Picture = readonly [number, number];
 /** A breakable as the layout gives it: what it is and its box. */
 export type BreakableLaid = readonly [number, Box] | readonly [number, Box, number];
 
-/** How a breakable is drawn now: standing, falling (0 to 1 of its crumble), or broken; a prop with its number among
- *  the layout's props. */
+/** How a breakable is drawn now: standing, falling (0 to 1 of its crumble, a wheel of its water's rise), or broken; a
+ *  prop with its number among the layout's props. */
 export interface BreakableShown {
   readonly kind: number;
   readonly solid: Box;
@@ -63,7 +83,8 @@ export function brokenAt(bits: readonly number[], index: number): boolean {
 }
 
 /** What the page has seen of the dungeon's breakables: each broken as it was last heard, and when one was seen to
- *  break, so it is drawn falling; one already broken when first heard lies as rubble at once. */
+ *  break, so it is drawn falling; one already broken when first heard lies as rubble at once, but a wheel turned whose
+ *  flood has not yet risen turns from then, as the room raises the water from its turn. */
 export class BreaksSeen {
   private heard: boolean[] | null = null;
   private readonly fell = new Map<number, number>();
@@ -100,6 +121,10 @@ export class BreaksSeen {
           at: [(solid[0] + solid[2]) / 2, (solid[1] + solid[3]) / 2, solid[4]],
         });
       }
+      // The room lists a wheel's flood right after it (`crossing_pieces`).
+      const rising =
+        laid[index]?.[0] === BREAKABLE.wheel && laid[index + 1]?.[0] === BREAKABLE.flood && !now[index + 1];
+      if (broken && was === undefined && rising) this.fell.set(index, clock);
       if (!broken) this.fell.delete(index);
     });
     this.heard = now;
@@ -107,7 +132,8 @@ export class BreaksSeen {
       const which = prop === undefined ? { kind, solid, index } : { kind, solid, index, prop };
       if (!now[index]) return { ...which, fallen: null };
       const since = this.fell.get(index);
-      return { ...which, fallen: since === undefined ? 1 : Math.min(1, (clock - since) / CRUMBLE_S) };
+      const takes = kind === BREAKABLE.wheel ? CROSSING_RISE_S : CRUMBLE_S;
+      return { ...which, fallen: since === undefined ? 1 : Math.min(1, (clock - since) / takes) };
     });
     return { shown, broke };
   }
@@ -212,45 +238,6 @@ function standingWall(mesh: MeshBuilder, picture: Picture, solid: Box, index: nu
   }
 }
 
-/** An irregular stone or shard at `middle`, `size` across, deep and high, turned `turn` about the upright: a box whose
- *  every corner is pushed in or out a little, so no two read alike and none reads as a box. */
-function stone(
-  mesh: MeshBuilder,
-  picture: Picture,
-  middle: Point,
-  size: Point,
-  turn: number,
-  draw: () => number,
-): void {
-  const [cosine, sine] = [Math.cos(turn), Math.sin(turn)];
-  const corner = (east: number, south: number, up: number): Point => {
-    const [along, out, rise] = [east, south, up].map(
-      (sign, axis) => (sign * (size[axis] ?? 0) * (0.75 + draw() * 0.5)) / 2,
-    );
-    return [
-      middle[0] + (along ?? 0) * cosine - (out ?? 0) * sine,
-      middle[1] + (along ?? 0) * sine + (out ?? 0) * cosine,
-      middle[2] + (rise ?? 0),
-    ];
-  };
-  const [bottomOne, bottomTwo, bottomThree, bottomFour, topOne, topTwo, topThree, topFour] = [
-    corner(-1, -1, -1),
-    corner(1, -1, -1),
-    corner(1, 1, -1),
-    corner(-1, 1, -1),
-    corner(-1, -1, 1),
-    corner(1, -1, 1),
-    corner(1, 1, 1),
-    corner(-1, 1, 1),
-  ];
-  const side = (corners: readonly Point[], normal: Point) => face(mesh, picture, corners, normal, middle[2] + size[2]);
-  side([bottomOne, bottomTwo, topTwo, topOne], [-sine, -cosine, 0]);
-  side([bottomThree, bottomFour, topFour, topThree], [sine, cosine, 0]);
-  side([bottomFour, bottomOne, topOne, topFour], [-cosine, -sine, 0]);
-  side([bottomTwo, bottomThree, topThree, topTwo], [cosine, sine, 0]);
-  side([topOne, topTwo, topThree, topFour], [0, 0, 1]);
-}
-
 /** A wall's stones falling at `fallen` of its crumble (1 settled as rubble): each from its place in the wall,
  *  dropped from the top course down, coming to rest low at its foot, within a metre to either side. */
 function fallingWall(
@@ -296,7 +283,8 @@ function fallingWall(
 
 /** A smashed prop at `fallen` of its smash (1 settled): its planks (wood) or shards (clay), in its own picture, thrown
  *  a little up and out of its box and falling to lie flat within about a metre of its foot, on the floor (`floorAt`,
- *  a patrol's ground; its box's bottom unless given). */
+ *  a patrol's ground; its box's bottom unless given). A wooden one, as many planks as its size holds, leaves a low
+ *  heap of splinters in its footprint too, all turned by where it stood, so two alike never lie alike. */
 export function smashedProp(
   mesh: MeshBuilder,
   picture: Picture,
@@ -307,11 +295,14 @@ export function smashedProp(
   floorAt?: (x: number, y: number) => number,
 ): void {
   const [minX, minY, maxX, maxY, bottom, top] = solid;
-  const draw = randomFromSeed(7_919 + index * 13).next;
-  const seconds = fallen * CRUMBLE_S;
   const clay = kind === BREAKABLE.clay;
+  const draw = randomFromSeed(clay ? 7_919 + index * 13 : standingHash(solid)).next;
+  const seconds = fallen * CRUMBLE_S;
   const floor = floorAt ?? (() => bottom);
-  for (let piece = 0; piece < (clay ? SHARDS : PLANKS); piece += 1) {
+  const across = Math.sqrt(Math.max(0, (maxX - minX) * (maxY - minY)));
+  const planks = Math.min(MOST_PLANKS, Math.round(PLANKS * Math.max(1, across / CRATE_M)));
+  if (!clay) splinters(mesh, picture, solid, draw, Math.min(1, seconds / 0.3), floor);
+  for (let piece = 0; piece < (clay ? SHARDS : planks); piece += 1) {
     const turn = draw() * Math.PI * 2;
     const speed = 0.3 + draw() * 0.6;
     const lift = 0.6 + draw() * 1.0;
@@ -343,16 +334,59 @@ export function smashedProp(
   }
 }
 
+/** A whole number from where a piece stood, the same each time for one place and seldom the same for two. */
+function standingHash([minX, minY]: Box): number {
+  return Math.abs(Math.round(minX * 7_919) * 31 + Math.round(minY * 6_271) * 17) % 1_000_003;
+}
+
+/** The low heap of splinters a smashed wooden piece leaves in its footprint, `settled` of the way down (1 lying),
+ *  short broken lengths crossed over each other, each a little higher than the one under it. */
+function splinters(
+  mesh: MeshBuilder,
+  picture: Picture,
+  [minX, minY, maxX, maxY]: Box,
+  draw: () => number,
+  settled: number,
+  floor: (x: number, y: number) => number,
+): void {
+  for (let piece = 0; piece < HEAPED; piece += 1) {
+    const [x, y] = [minX + (maxX - minX) * (0.2 + draw() * 0.6), minY + (maxY - minY) * (0.2 + draw() * 0.6)];
+    const length = Math.min(maxX - minX, maxY - minY, 0.5) * (0.5 + draw() * 0.5);
+    const rise = (HEAP_M - 0.02) * (piece / HEAPED) * (0.6 + draw() * 0.4);
+    const size: Point = [length, 0.05 + draw() * 0.03, 0.02 * Math.max(0.3, settled)];
+    // On the highest floor its length reaches over, as a plank lies, so no end sinks into a slope.
+    const reach = length / 2;
+    const under = [0, reach, -reach].flatMap((east) => [0, reach, -reach].map((south) => floor(x + east, y + south)));
+    stone(mesh, picture, [x, y, Math.max(...under) + 0.01 + rise * settled], size, draw() * Math.PI, draw);
+  }
+}
+
 /** Every breakable as drawn now, as one mesh: a standing wall cracked, a broken one falling or lying as rubble; a prop
- *  standing as `models` (by its number among the layout's props) lays it, or smashed. */
+ *  standing as `models` (by its number among the layout's props) lays it, or smashed; rubble and what comes down as
+ *  they stand, fall or lie (`comingMesh`), a scaffold in `wood`, wearing the CC0 picks where `cc0` has come; a
+ *  Crossing's pieces as they stand or are worked (`crossingMesh`), a drawbridge's sections in `wood`. */
 export function breakablesMesh(
   layout: DungeonLayout,
   shown: readonly BreakableShown[],
   models: readonly (ForgedModel | null)[] = [],
   wood: Picture = [67, 0],
+  cc0: Cc0 | null = null,
 ): ForgedModel {
   const mesh = meshBuilder();
-  for (const { kind, solid, index, fallen, prop } of shown) {
+  for (const each of shown) {
+    const { kind, solid, index, fallen, prop } = each;
+    if (kind === RUBBLE) {
+      rubbleMesh(mesh, layout, each, cc0);
+      continue;
+    }
+    if (worksCrossing(kind)) {
+      crossingMesh(mesh, layout, each, shown, wood);
+      continue;
+    }
+    if (kind > RUBBLE) {
+      comingMesh(mesh, layout, each, wood, cc0);
+      continue;
+    }
     if (kind === BREAKABLE.clay || kind === BREAKABLE.barrel) {
       const picture = kind === BREAKABLE.clay ? CLAY : wood;
       if (fallen !== null) smashedProp(mesh, picture, solid, index, kind, fallen);
@@ -379,7 +413,18 @@ export function breakablesMesh(
   return mesh.model();
 }
 
-/** What a set of breakables drawn now is keyed by, so the mesh is built again only as one stands, breaks or falls. */
+/** Whether a breakable moves now, among every breakable `shown`: falling, neither standing nor lying where it fell; a
+ *  flood also while its wheel turns before the room stands its floats, its water rising with the wheel, and still once
+ *  its last step has surged (`crossingMesh`). */
+export function breakableMoving(each: BreakableShown, shown: readonly BreakableShown[]): boolean {
+  const moves = ({ fallen }: BreakableShown) => fallen !== null && fallen < 1;
+  if (each.kind !== CROSSING.flood || each.fallen !== null) return moves(each);
+  const wheel = shown.find((other) => other.kind === CROSSING.wheel && other.prop === each.prop);
+  return wheel !== undefined && moves(wheel);
+}
+
+/** What the breakables at rest are keyed by: each standing, moving or lying, so their mesh is built again only as one
+ *  stands again or starts or ends moving; what moves is built apart, each frame. */
 export function breakablesKey(shown: readonly BreakableShown[]): string {
-  return shown.map(({ fallen }) => (fallen === null ? 's' : fallen.toFixed(3))).join(',');
+  return shown.map((each) => (each.fallen === null ? 's' : breakableMoving(each, shown) ? 'm' : 'l')).join('');
 }

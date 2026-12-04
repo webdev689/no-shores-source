@@ -184,3 +184,7 @@ The owner's answers on it:
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a shard carried says "Take the shard to the fissure"; a won
 chest, "Chest ready: heroic, with bonus"; a failed event's clock, "Time ran out".
+
+Replaced in part by
+[[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: a chest's
+island resource one time in ten.

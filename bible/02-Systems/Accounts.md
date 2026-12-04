@@ -293,7 +293,8 @@ username, as a player is found by theirs; a guest is told to add one in Settings
   may come in (`private`, `company`, `guild` or `open`), what it cost and when; deleting the account lets its home go.
   `GET /v1/homes/<house>` gives anyone signed in what that house's door offers them: their own home, wherever it is, and
   the homes behind it whose owners let them in (open, their company's let to its company, their guild's let to its
-  guild), each by its id and its owner's username. The `dwellings` table keeps each home's and cabin's pieces by its
+  guild), each by its id and its owner's username: eight at most (`DOOR_HOMES_MOST`), their company's first, then their
+  friends', then their guild's, then the rest by name. The `dwellings` table keeps each home's and cabin's pieces by its
   room's name, a cabin's entry, and the id of the change kept last. A home's or a cabin's room asks over its binding:
   `home`, `dwelling`, and `settleDwelling`, which keeps a change in one batch with its asker's character and vault as
   they stand after paying for it. The batch's first statement marks the dwelling with the change's id only while all of

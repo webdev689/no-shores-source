@@ -19,13 +19,12 @@ import {
   intentOf,
   trimmed,
 } from '../rules/fighters.ts';
-import { TAKES_HOLD, crackDamage, crackLands, heldBy } from './animaHold.ts';
+import { crackDamage, crackLands, heldBy } from './animaHold.ts';
 import { crackFoes } from './crackReach.ts';
-import { OwnAnima } from './ownAnima.ts';
+import { OwnAnima, abilitiesShown, ownAnimaOf } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
-import { animaOf } from './animaMoment.ts';
-import { type AimRing, abilitiesAt } from './casting.ts';
+import type { AimRing } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
 import {
@@ -40,7 +39,7 @@ import {
   QUEUED_MOST,
   RANGED_SHIFT,
 } from './fightParts.ts';
-import { type KeptSpell, SpellEffects } from './spellEffects.ts';
+import { SpellEffects } from './spellEffects.ts';
 import { CHAIN, CHAIN_RESTS, Latch, STROKES, chained, strokesReaching } from './fightChain.ts';
 
 /**
@@ -66,6 +65,8 @@ export class Fighting {
    *  player bears the Lodestone, which the room makes bare handed. */
   private ahead = 0;
   private breachSeals: number | null = null;
+  /** The room ticks the last input was stepped between: its input before's and its own (`Asked.before`). */
+  private stepped: readonly [number, number] | null = null;
   /** Whether a Breach's fight is on, as the room last sent it. */
   get inBreach(): boolean {
     return this.breachSeals !== null;
@@ -163,7 +164,7 @@ export class Fighting {
     if (this.link.joins === this.joined) return;
     this.joined = this.link.joins;
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
-    this.sentLately = [];
+    [this.sentLately, this.stepped] = [[], null];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
     this.anima = new OwnAnima();
     this.foes.clear();
@@ -187,6 +188,12 @@ export class Fighting {
   /** The room tick of the last snapshot taken. */
   get roomTick(): number {
     return Number(this.seen);
+  }
+
+  /** The room ticks the player's last input was stepped between, a Chasm's platform drawn between them as the frame
+   *  comes from one to the other (`Foot.platformTick`); the last word's before any. */
+  get platformTicks(): readonly [number, number] {
+    return this.stepped ?? [this.roomTick, this.roomTick];
   }
 
   /** How many ticks the player's predicted fighter runs ahead of the room's last word: the inputs it has not taken. */
@@ -242,31 +249,13 @@ export class Fighting {
     return this.link.arts ?? null;
   }
 
-  /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock, and the
-   *  time left of the player's own Anima while it goes with them. */
+  /** The Arts as the ability bar shows them now (`abilitiesShown`). */
   get abilities(): AbilityState | null {
-    const spell = this.ownAnima();
-    // Out as the room's snapshots hold it, or from the release the page foresees before their word comes. One that
-    // holds the hands counts down by its status on the predicted fighter, which runs a round trip ahead of the
-    // snapshot's spell: the snapshot's would jump back up as it takes over.
-    const held = Math.max(this.own?.statuses?.tempest ?? 0, this.own?.statuses?.lashes ?? 0);
-    const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
-    const seen = spell && { left: counted ?? 0, life: spell.life };
-    const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead, this.ticksAhead);
-    // The room charges no Anima while one is out: it runs on from the last one's end.
-    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
-    if (!state || out === null) return state;
-    // Released, the Anima is spent; a horde's lent Art is full again at once.
-    const left = Math.max(0, out.left);
-    const animaShare = state.unbounded ? state.animaShare : 0;
-    return { ...state, animaShare, out: Math.min(1, left / Math.max(1, out.life)), outLeftS: left / 60 };
-  }
-
-  /** The player's own Anima as the room's snapshots hold it, if one is out. */
-  private ownAnima(): KeptSpell | undefined {
-    for (const spell of this.spells.spells.values())
-      if (spell.caster === this.player && animaOf(spell.kind) !== null) return spell;
-    return undefined;
+    const room = { arts: this.artsTaken, artsAt: this.artsAt, tick: this.roomTick, ahead: this.ahead };
+    return abilitiesShown(ownAnimaOf(this.spells.spells, this.player), this.own, this.anima, {
+      ...room,
+      behind: this.ticksAhead,
+    });
   }
 
   /** Asks the room, with the next tick's input, to stand the player again once fallen: where a respawn stands them
@@ -366,7 +355,9 @@ export class Fighting {
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
     const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
-    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
+    this.stepped = [this.stepped?.[1] ?? stepAt - 1, stepAt];
+    const [before] = this.stepped;
+    const asked: Asked = { intent, view, arms, tick: stepAt, before, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
     const rod = this.angling?.tick(sequence, controls.yaw, pitch, swing) ?? { rod: 0, out: false };
     // The input that casts puts the weapon away, as the room does before it steps the fighter.
@@ -407,13 +398,14 @@ export class Fighting {
     // Kept to go again with the next, on a link that may lose one; a WebSocket keeps none.
     const resend = this.link.resend ?? 0;
     this.sentLately = resend > 0 ? [...this.sentLately, sent].slice(-resend) : [];
+    this.rules.setPlatformTicks(asked.before, asked.tick);
     // Dead, the room steps the fighter as it lies, whatever is asked: nothing is swung or shot, and it falls on.
     if (this.standing.kind === 'dead') {
       this.struck = null;
       this.fighter = asked.after = this.lying(this.fighter, view);
       return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
     }
-    const before = this.fighter[BLOWS_AT] ?? 0;
+    const blows = this.fighter[BLOWS_AT] ?? 0;
     const drawing = this.fighter[ACTION_AT] === DRAW;
     this.standBreach(asked.tick);
     const was = this.own?.action;
@@ -428,7 +420,7 @@ export class Fighting {
       this.shotsLoosed += 1;
     }
     if (drawing && this.fighter[ACTION_AT] === IDLE) this.drawsDropped += 1;
-    if ((this.fighter[BLOWS_AT] ?? 0) !== before) this.swingsBegun += 1;
+    if ((this.fighter[BLOWS_AT] ?? 0) !== blows) this.swingsBegun += 1;
     // The swing under way, the page's or one the room's word began, is the chain's last.
     const swinging = this.fighter[ACTION_AT] === ATTACK;
     if (swinging) this.struck = this.fighter[ACTION_AT + 1] ?? this.struck;
@@ -489,6 +481,7 @@ export class Fighting {
         const holding = this.anima.heard(Number(snapshot.tick), seen.acknowledged, whole);
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
+          this.rules.setPlatformTicks(asked.before, asked.tick);
           // The room took every input after a death as the body lying, whatever the input asked.
           if (dead) return (asked.after = this.lying(fighter, asked.view));
           this.standBreach(asked.tick);
@@ -528,7 +521,7 @@ export class Fighting {
     for (const id of this.foes.keys()) if (!present.has(id)) this.foes.delete(id);
     this.view = view;
     this.spells.take(snapshot.spells);
-    this.anima.seenOut(this.ownAnima() !== undefined, this.roomTick);
+    this.anima.seenOut(ownAnimaOf(this.spells.spells, this.player) !== undefined, this.roomTick);
     // The room's word on the Arts holds from the snapshot it came with: a share runs on from that tick.
     if (this.link.arts && this.link.arts !== this.artsTaken)
       [this.artsTaken, this.artsAt] = [this.link.arts, this.roomTick];

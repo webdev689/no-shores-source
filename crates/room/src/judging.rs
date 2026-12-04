@@ -111,6 +111,10 @@ pub enum EventKind {
     ShutOut = 69,
     /// A player's hit broke something (`breakables.rs`), told to every player: the amount its number among the room's.
     Broke = 70,
+    /// A player's act at a node half done, the tree creaking (`Asked::Creak`, once an act), and an act done and paid,
+    /// each told to every player: the amount the act's skill's number.
+    Creaked = 71,
+    Worked = 72,
 }
 
 /// How a blow was struck, for the words a client shows: an Atheric's leap from one foe to the next, its burst round
@@ -128,6 +132,8 @@ pub enum How {
     Burst = 9,
     Bite = 10,
     Again = 11,
+    /// A collapse's fall on a foe under it (`breakables.rs`).
+    Crush = 12,
 }
 
 /// One thing that happened in the fight, at a tick.
@@ -254,8 +260,10 @@ impl Room {
         if let Some(found) = self.players.get_mut(&defender).filter(|_| harms) {
             found.struck_at = Some(self.clock);
         }
-        let crit = harms && crits(blow, self.fighter(blow.striker), &before);
-        let verdict = self.weighed(blow, &before, verdict, scripted);
+        // A collapse's crush takes what it takes whatever either side carries: no status weighs it, none crits it.
+        let weighed = how != How::Crush;
+        let crit = harms && weighed && crits(blow, self.fighter(blow.striker), &before);
+        let verdict = if weighed { self.weighed(blow, &before, verdict, scripted) } else { verdict };
         let (verdict, shielded) = self.shielded(defender, blow, verdict);
         let held = self.held_up(defender, suffer(&before, blow, &verdict));
         let court = self.warded(defender, held);
@@ -491,6 +499,9 @@ impl Room {
     pub(crate) fn fly_shots(&mut self) {
         let shots = std::mem::take(&mut self.shots);
         let everyone = self.fighters();
+        // A dungeon's platforms stand where the clock puts them for every shot this tick, so their course is made once.
+        let platformed = (!shots.is_empty() && !self.floor.platforms().is_empty())
+            .then(|| self.shot_course(self.clock).into_owned());
         for (shot, loosed) in shots {
             let Some(side) = self.fighter(shot.owner).map(|owner| owner.side) else { continue };
             // A player the foes leave be is passed by: the shot was loosed at another.
@@ -499,7 +510,8 @@ impl Room {
                 .filter(|(id, fighter)| fighter.side != side && !fighter.dead() && !self.spares(shot.owner, *id))
                 .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
                 .collect();
-            let flight = fly(&shot, &self.blocks, &self.floor, &bodies);
+            let course = platformed.as_deref().unwrap_or(&self.blocks);
+            let flight = self.ring_stops(&shot, fly(&shot, course, &self.floor, &bodies));
             if let Flight::Stopped { at, .. } = flight
                 && combat::shots::shot_numbers(shot.ranged).0 <= 0.0
             {
@@ -544,7 +556,10 @@ impl Room {
             .filter(|(id, fighter)| self.foes.contains_key(id) && !fighter.dead() && !fighter.side.is_players())
             .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
             .collect();
-        let (stop, struck, stopped) = match fly(shot, &self.blocks, &self.floor, &bodies) {
+        // A ball flies among the platforms where they stood as the shooter's screen stepped it.
+        let tick = self.players.get(&shot.owner).map_or(self.clock, |found| found.riding.input().1);
+        let flight = fly(shot, &self.shot_course(tick), &self.floor, &bodies);
+        let (stop, struck, stopped) = match self.ring_stops(shot, flight) {
             Flight::Stopped { at, struck } => (at, struck, true),
             Flight::Flying(next) => (next.at, None, false),
         };

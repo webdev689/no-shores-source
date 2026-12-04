@@ -880,6 +880,12 @@ def _():
     out('PASS' if rc == 0 else 'FAIL', 'task-observer patch', o.strip()[-300:] + ('' if rc == 0 else ' (install-all.sh patches it)'))
 
 
+@check('task-observer hook')
+def _():
+    rc, o = sh(['bash', KIT + '/task-observer/task-observer-start-test.sh', KIT + '/task-observer/task-observer-start.py'], timeout=60)
+    out('PASS' if rc == 0 else 'FAIL', 'task-observer hook', o.strip()[-300:])
+
+
 @check('pr-state')
 def _():
     rc, o = sh(['bash', KIT + '/pr-state-test.sh'], timeout=120)
@@ -968,6 +974,30 @@ def _():
         probs.append('install-all.sh does not start with `cd ~ || exit 1` (a mounted folder can drop the cwd mid-run)')
     out('FAIL' if probs else 'PASS', 'worker kit', '; '.join(sorted(set(probs))) if probs else
         'run-worker.sh (all 5 MCP servers, plain Bash, empty stdin, worker role, inbox, pid file) + stop helper + brief template rules + install-all.sh cwd guard')
+
+
+@check('cargo lock')
+def _():
+    rc, o = sh(['bash', KIT + '/cargo-lock-test.sh'], timeout=60)
+    if rc:
+        return out('FAIL', 'cargo lock', o.strip()[-300:])
+    import filecmp
+    laid = shutil.which('cargo') == HOME + '/.local/bin/cargo' and filecmp.cmp(HOME + '/.local/bin/cargo', KIT + '/cargo-lock.sh', shallow=False)
+    out('PASS' if laid else 'WARN', 'cargo lock', 'one cargo build at a time on the machine (cargo-lock-test.sh); `cargo` is the kit\'s'
+        if laid else f'`cargo` on PATH is {shutil.which("cargo")}, not the kit\'s cargo-lock.sh in ~/.local/bin (install-all.sh lays it)')
+
+
+@check('worker checks')
+def _():
+    probs = []
+    for test in (['bash', KIT + '/mutate-test.sh'], ['bash', KIT + '/workers/run-worker-test.sh'],
+                 ['python3', KIT + '/workers/audit_checks_test.py']):
+        rc, o = sh(test, timeout=120)
+        if rc:
+            probs.append(o.strip()[-200:])
+    out('FAIL' if probs else 'PASS', 'worker checks', '; '.join(probs) if probs else 'mutate.sh writes back what it swaps; '
+        'run-worker.sh refuses an unpushed head, another Base: and a live name; audit.py marks pins not run, a drawn change '
+        'with no picture, a note quoting a removed number and a test that never fails')
 
 
 for f in sorted(glob.glob(KIT + '/checks.d/*.sh')):

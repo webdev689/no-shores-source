@@ -139,7 +139,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   is bought or sold. E enters the player's own home behind it. Where they own none, E offers one bought there for its
   price, and a second press within six seconds buys it; where they own one behind another door, E says "You own a home
   already". Where others' homes behind it let the player in, E opens the door's page, "Homes here": their own home
-  first, then each other's by its owner's name, then a buy pressed twice where they own none; a home chosen is gone
+  first, then at most eight others', their company's first, then their friends', then their guild's, then by owner's
+  name, then a buy pressed twice where they own none; a home chosen is gone
   into and the page shut. Selling a home, bare of furniture, pays 85% back. Upstairs, the placer stands a piece on the
   floor of the storey the player stands in, and faces only that storey's pieces; a house's cap counts both floors. A
   piece under the ground storey's ceiling is that storey's, one from it up the upper's, so none is lifted through a

@@ -51,8 +51,10 @@ export interface Asked {
   readonly intent: Float64Array;
   readonly view: readonly Glanced[];
   arms: number;
-  /** The room's tick it is expected to be stepped at: a Breach's run stands that tick's blocks under it. */
+  /** The room's tick it is expected to be stepped at: a Breach's run stands that tick's blocks under it; and the tick
+   *  the input before it was, which a dungeon's platforms carry a rider from (`set_platform_ticks`). */
   readonly tick: number;
+  readonly before: number;
   fired: Fired | null;
   /** Whether its tick's blow was foreseen to hit, so a replay foresees it no more. */
   foresaw: boolean;

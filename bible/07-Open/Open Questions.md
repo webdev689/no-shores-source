@@ -24,17 +24,11 @@ owner has said "later" or "not now", the owner's words follow the question.
     ([[Life Skills and Explore as Claude Builds Them]]), the owner's to change.
   - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map does
     not show where they are (traced through the code, not pictured). Should the map show the ride as well?
-  - The lore page found at the Drowned Vale's Waking says the mooring stones lie on the Saltgrass Downs, in the hollow
-    under the knolls below the Old Stones, and that a shepherd on the Downs was asked. The Sunken Gate stands in
-    Underbough's hollow. Should the page be reworded, and to say what?
 - **The houses' quests** ([[The Houses' Quests as Claude Shapes Them]]):
   - The fifth step asks a player to fell foes with their house's spells. By then a Lamplighter has only Sunwell and
     Mend, and neither harms a foe; Dawnflare comes with the second mission. What should a Lamplighter do at that step?
   - A player who also holds another house's Art, as an older character or one who switched house does, fells foes with
     that Art's spells at that step. Should those count?
-- **Homes** ([[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]):
-  - A house's door lists every home behind it that lets the player in, and anyone may buy one behind any door, so a
-    door could list many. How many should its "Homes here" page show, and which first?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of
@@ -167,6 +161,14 @@ owner has said "later" or "not now", the owner's words follow the question.
   afresh in the background when the game changes), a second visit would reach the character screen sooner. Should
   the game keep them?
 - **Chests** ([[Pick - Chest]]): the chest model from DFO is recorded as one the owner supplied. Is it?
+- **What else gives materials every time**, now that chests and what is searched give them one time in ten
+  ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]):
+  - Wreckage at sea, a wreck searched ashore and a floating chest always give Timber, Canvas or Iron. One time in ten
+    too, or always?
+  - A public event's chest always gives Fragments. One time in ten too, or always?
+  - A Breach's hidden chest always gives Essence. One time in ten too, or always?
+  - A body searched in Explore's forest now gives nothing about three times in four (Aurem about one time in eight, a
+    material one time in ten). Should a body always give some Aurem, as a chest does?
 - **The first Breach's new mechanics**, proposed by the audits and not built
   ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
   - Should the Keepers be warded at Hard, so the crossing's rule binds?

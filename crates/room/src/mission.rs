@@ -65,7 +65,7 @@ pub fn mission_laid(def: &MissionDef) -> Option<Dungeon> {
 }
 
 /// The rooms a mission's fights stand in, its boss's last: each block's deepest room on the main way but the way
-/// in's, by storey and then walk, and the end room.
+/// in's and an alcove, by storey and then walk, and the end room.
 #[must_use]
 pub fn fight_rooms(laid: &Dungeon) -> Vec<usize> {
     let on_way = |room: usize| laid.rooms[room].cells.iter().any(|cell| laid.main_way.contains(cell));
@@ -74,7 +74,8 @@ pub fn fight_rooms(laid: &Dungeon) -> Vec<usize> {
         laid.squares.iter().position(|&square| square == (found.x / BLOCK_CELLS, found.y / BLOCK_CELLS))
     };
     let deepest = |block: usize| {
-        let rooms = (0..laid.rooms.len()).filter(|&room| room != laid.way_in.room && block_of(room) == Some(block));
+        let open = |room: usize| room != laid.way_in.room && !laid.alcoves.contains(&room);
+        let rooms = (0..laid.rooms.len()).filter(|&room| open(room) && block_of(room) == Some(block));
         rooms.max_by_key(|&room| (on_way(room), laid.rooms[room].storey, laid.rooms[room].walk))
     };
     let fights = (0..laid.squares.len().saturating_sub(1)).filter_map(deepest);

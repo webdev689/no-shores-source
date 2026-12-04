@@ -7,7 +7,8 @@ fn every_dungeon(count: u32) -> impl Iterator<Item = Dungeon> {
 
 /// The rooms in the order the walk reaches them, as their purposes are drawn.
 fn along_the_walk(dungeon: &Dungeon) -> Vec<usize> {
-    let mut order: Vec<usize> = (0..dungeon.rooms.len()).collect();
+    // An alcove is its room's own, carved off it with its purpose and its name.
+    let mut order: Vec<usize> = (0..dungeon.rooms.len()).filter(|room| !dungeon.alcoves.contains(room)).collect();
     order.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
     order
 }
@@ -19,7 +20,10 @@ fn the_way_in_and_the_end_take_their_own_and_every_other_room_one_of_its_banks()
         let end = &dungeon.rooms[dungeon.end()];
         assert_eq!(*end.purpose, dungeon.looks[end.look].purposes.end, "the end's own, in its block's style");
         for (number, room) in dungeon.rooms.iter().enumerate() {
-            if number != dungeon.way_in.room && number != dungeon.end() {
+            if dungeon.in_chamber(number) {
+                let chamber = dungeon.chamber.as_ref().unwrap();
+                assert_eq!(room.purpose, chamber.kind.purpose(), "a chamber its kind's own");
+            } else if number != dungeon.way_in.room && number != dungeon.end() && !dungeon.alcoves.contains(&number) {
                 assert!(dungeon.looks[room.look].purposes.rooms.contains(room.purpose), "{}", room.name);
                 assert!(room.purpose.suits(room.shape), "{} suits its shape", room.name);
             }
@@ -32,7 +36,7 @@ fn no_purpose_is_used_again_while_one_its_room_suits_is_left_unused() {
     for dungeon in every_dungeon(1200) {
         let mut uses: Vec<Vec<usize>> = dungeon.looks.iter().map(|look| vec![0; look.purposes.rooms.len()]).collect();
         for room in along_the_walk(&dungeon) {
-            if room == dungeon.way_in.room || room == dungeon.end() {
+            if room == dungeon.way_in.room || room == dungeon.end() || dungeon.in_chamber(room) {
                 continue;
             }
             let found = &dungeon.rooms[room];
@@ -99,7 +103,7 @@ fn each_purpose_has_a_role_of_its_own_in_lower_case() {
 fn a_mines_gallery_is_a_hewn_rectangle_and_its_stope_a_cave() {
     let (mut galleries, mut stopes) = (0, 0);
     for dungeon in every_dungeon(1200) {
-        for room in &dungeon.rooms {
+        for room in along_the_walk(&dungeon).into_iter().map(|room| &dungeon.rooms[room]) {
             match room.purpose.role {
                 "gallery" => {
                     galleries += 1;

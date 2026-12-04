@@ -13,9 +13,10 @@ use crate::lamps::{
 };
 use crate::playlist::Playlist;
 use crate::power::gap;
-use crate::rewards::{Clear, Foe, NODE_YIELD, at_level, worth};
+use crate::rewards::{Clear, Foe, at_level, worth};
 use crate::ship::SINKING_KILLS;
 use crate::ship::found::{Source, holds};
+use crate::skills::{Skill, yielded};
 use crate::vestige::{OPENS, chance, colours, gated, item_chance};
 use crate::world::Difficulty;
 
@@ -250,6 +251,26 @@ fn weekly(hour: Hour) -> Hour {
     hour.times(1.0 / PLAY_HOURS_A_WEEK)
 }
 
+/// What a node of `skill` gives on average, by its own yield (`Worked::yields`, each as likely, through
+/// `skills::yielded`) at skill level 0, as no skill's level follows a player's; clean only for a fish landed, which is
+/// always paid as a clean act (`room::gather::fishing`). Forager's and a Rich Seam's one more are not counted.
+fn node_yield(skill: Skill) -> f64 {
+    let [least, most] = skill.works().yields();
+    let each = (least..=most).map(|base| {
+        let (whole, more) = yielded(base, 0, skill == Skill::Fishing);
+        f64::from(whole) + more
+    });
+    each.sum::<f64>() / f64::from(most - least + 1)
+}
+
+/// What a patrol's node gives on average over the islands' patrols, each as likely: a pile of its island's resource,
+/// worked by the skill whose material it is, else quarried, as `room::gather::MaterialNode::of_resource` stands it.
+fn patrol_node_yield() -> f64 {
+    let resources = &crate::catalogue::catalogue().resources;
+    let skills = resources.iter().map(|resource| Skill::of_material(&resource.id).unwrap_or(Skill::Quarrying));
+    skills.map(node_yield).sum::<f64>() / resources.len() as f64
+}
+
 /// The share of a clear's time a level gap below its foes lengthens it by: a blow strikes `gap` of itself.
 fn slowed(level: u8, foes_at: u8) -> f64 {
     1.0 / gap(level, foes_at).max(0.01)
@@ -271,7 +292,7 @@ pub fn patrol(level: u8) -> Hour {
     let cycle = PATROL_FOES * PATROL_SECONDS_A_FOE + STAND_AGAIN_SECONDS;
     let gathers = STAND_AGAIN_SECONDS / (NODE_APART_M / RUN_M_A_SECOND + GATHER_SECONDS);
     let round = patrol_kill(level, tier).times(PATROL_FOES);
-    let round = Hour { materials: gathers * f64::from(NODE_YIELD), ..round };
+    let round = Hour { materials: gathers * patrol_node_yield(), ..round };
     let heroic = CHEST_TIER_SHARES[2] + CHEST_TIER_SHARES[3] > 0.0;
     let essence = if heroic { 2.0 * f64::from(FIRST_HEROIC_ESSENCE) } else { 0.0 };
     chest.times(EVENTS_AN_HOUR).plus(round.times(fighting / cycle)).plus(daily(Hour { essence, ..Hour::default() }))
@@ -389,7 +410,7 @@ fn cache(depth: u8, level: u8) -> Hour {
     let miniboss = shares(colours(4), level);
     let reeve = kill(Foe::Captain, 4, level, tier).times(KILL_SHARE);
     let vault = raised(VAULT_PAY).plus(found(chance(4), miniboss)).plus(items(VAULT_ITEM, miniboss, level)).plus(reeve);
-    let vein = Hour { materials: 6.0 * f64::from(NODE_YIELD) + f64::from(VEIN_FRAGMENTS), ..raised(VEIN_PAY) };
+    let vein = Hour { materials: 6.0 * node_yield(Skill::Quarrying) + f64::from(VEIN_FRAGMENTS), ..raised(VEIN_PAY) };
     let (least, most) = RELIQUARY_FRAGMENTS;
     let reliquary = Hour {
         materials: f64::from(least + most) / 2.0,

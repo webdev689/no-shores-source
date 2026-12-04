@@ -6,7 +6,7 @@ import { WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
 import { TOLD } from '../../network/seaHarbour.ts';
 import { answerText } from '../../player/refusals.ts';
 import { ACT_NUMBERS } from '../../rules/fishingRules.ts';
-import { ENDINGS, FLY_S, LINE_NEAR_M, PHASES, TUG_S, actView, lineOut } from './fishAct.ts';
+import { type ActView, ENDINGS, FLY_S, LINE_NEAR_M, PHASES, TUG_S, actView, lineBeats, lineOut } from './fishAct.ts';
 import { castOf } from './fishWorld.ts';
 
 test("the page reads every field of the room's act where the rules lay it", async () => {
@@ -55,4 +55,30 @@ test("fishing's numbers the page copies are the room's, and each refusal says it
   assert.equal(answerText(fishing.noWater), 'Cast at the water.');
   assert.equal(answerText(fishing.shipNotAtRest), 'Bring the ship to rest.');
   assert.equal(answerText(fishing.fishShort), 'Not enough fish.');
+});
+
+test('a line sounds as it is thrown, lands, nibbles, bites, darts, is reeled, is landed or lost; first seen, nothing', () => {
+  const view = (changes: Partial<ActView>): ActView => ({ ...actView(new Float64Array(ACT_NUMBERS)), ...changes });
+  const [wind, fly, wait, tug, haul] = PHASES.map((phase) => view({ phase }));
+  assert.deepEqual(lineBeats(null, fly), [], 'a line first seen');
+  assert.deepEqual(lineBeats(wind, fly), ['cast']);
+  assert.deepEqual(lineBeats(fly, wait), ['plop']);
+  assert.deepEqual(lineBeats(wait, view({ phase: 'wait', nibble: 0.1 })), ['nibble']);
+  assert.deepEqual(lineBeats(view({ phase: 'wait', nibble: 0.1 }), view({ phase: 'wait', nibble: 0.5 })), [], 'once');
+  assert.deepEqual(lineBeats(wait, tug), ['bite']);
+  assert.deepEqual(lineBeats(tug, view({ phase: 'haul', darting: true })), ['splash']);
+  assert.deepEqual(lineBeats(view({ phase: 'haul', darting: true }), view({ phase: 'haul', darting: true })), []);
+  assert.deepEqual(lineBeats(haul, view({ phase: 'haul', reeling: true })), ['reel'], 'the reel taken up');
+  assert.deepEqual(
+    lineBeats(view({ phase: 'haul', reeling: true }), view({ phase: 'haul', reeling: true })),
+    [],
+    'held',
+  );
+  const done = (ending: ActView['ending']) => lineBeats(haul, view({ phase: 'done', ending }));
+  assert.deepEqual(
+    ENDINGS.map(done),
+    [['landed'], [], ['snap'], ['snap'], []],
+    'landed, missed, slipped, slow, put away',
+  );
+  assert.deepEqual(lineBeats(view({ phase: 'done' }), wind), [], 'a new cast wound');
 });

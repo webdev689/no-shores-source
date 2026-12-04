@@ -11,8 +11,8 @@ const DICE: Dice = Dice { seed: 7, tick: 1, player: 1 };
 
 #[test]
 fn each_tier_pays_more_and_always_holds_a_vestige_and_no_tier_past_four_opens() {
-    // Each tier's XP, Aurem, Fragments and Essence of each stock and the island's resource, at level 5 and level 10,
-    // each the character's first chest of the day.
+    // Each tier's XP, Aurem, Fragments and Essence of each stock and the island's resource when it holds any, at
+    // level 5 and level 10, each the character's first chest of the day.
     let at_five = [(1_500, 120, 2, 0, 3), (2_200, 180, 3, 0, 4), (3_200, 260, 5, 1, 6), (4_500, 360, 7, 1, 8)];
     let at_ten = [(2_250, 180), (3_300, 270), (4_800, 390), (6_750, 540)];
     for (tier, (five, ten)) in (1..=4).zip(at_five.into_iter().zip(at_ten)) {
@@ -26,7 +26,8 @@ fn each_tier_pays_more_and_always_holds_a_vestige_and_no_tier_past_four_opens() 
             assert_eq!(character.materials.fragments(stock), starting.fragments(stock) + five.2, "tier {tier}");
             assert_eq!(character.materials.essence(stock), starting.essence(stock) + five.3, "tier {tier}");
         }
-        assert_eq!(character.materials.resource(0), starting.resource(0) + five.4, "tier {tier}");
+        let resource = character.materials.resource(0) - starting.resource(0);
+        assert!([0, five.4].contains(&resource), "tier {tier}: {resource}");
         let chest = Character::starting().open_chest(tier, (10, Difficulty::Normal, 0), None, &DICE).expect("a chest");
         assert_eq!((chest.xp, chest.aurem), ten, "tier {tier} at level 10");
     }
@@ -96,4 +97,17 @@ fn only_the_days_first_heroic_chest_holds_essence_whatever_the_events_level() {
     assert_eq!(essence(&character), before + 1, "a day behind pays no more");
     character.open_chest(3, (2, Difficulty::Normal, 8), None, &DICE).expect("the next day's first");
     assert_eq!(essence(&character), before + 2, "a new day, a new first");
+}
+
+#[test]
+fn an_events_chest_holds_the_islands_resource_about_one_time_in_ten() {
+    let held = |tier: u8, tick: u64| {
+        let mut character = Character::starting();
+        character.open_chest(tier, (5, Difficulty::Normal, tick), Some(0), &Dice { tick, ..DICE });
+        character.materials.resource(0) > Character::starting().materials.resource(0)
+    };
+    for tier in 1..=4 {
+        let with = (0..3_000).filter(|&tick| held(tier, tick)).count() as f64 / 3_000.0;
+        assert!((with - 0.1).abs() < 0.02, "tier {tier}: {with}");
+    }
 }

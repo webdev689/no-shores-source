@@ -26,7 +26,7 @@ fn with_current(current: Current) -> (u64, Plan, Room) {
 /// reach's death alone, the body's health untouched.
 fn section_dead(room: &mut Room, player: PlayerId) {
     let found = room.players.get_mut(&player).expect("in");
-    found.character.gather(0);
+    found.character.find_material(gear::character::Stuff::Resource(0), 3);
     found.standing = Standing::Dead { ticks: reach::RESPAWN_TICKS, fell: false };
 }
 
@@ -91,7 +91,7 @@ fn a_body_left_fallen_comes_back_after_two_minutes_whole_but_without_its_haul() 
     let (week, plan, mut room) = zone_room(Deal::Skirmish, None, Route::Public);
     let player = diver(&mut room, week, &plan);
     let found = room.players.get_mut(&player).expect("in");
-    found.character.gather(0);
+    found.character.find_material(gear::character::Stuff::Resource(0), 3);
     (found.fighter.health, found.fighter.action) = (0.0, Action::Dead { elapsed: 0 });
     let kept = room.kept_character(player).expect("kept");
     let minute = room.minute;

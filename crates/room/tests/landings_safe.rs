@@ -24,7 +24,8 @@ fn a_player_standing_where_they_land_in_a_patrol_zone_is_never_struck() {
     assert!(!patrols.is_empty(), "continent 1 has patrol zones");
     for node in &patrols {
         let blocks = node.boxes.iter().map(Block::from_floats).collect();
-        let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+        let section =
+            Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false, fall_zones: Vec::new() };
         let levels = gear::world::island_levels(&node.continent);
         let floor = Floor::land(node.ground.clone());
         let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, levels));
@@ -53,7 +54,8 @@ fn a_player_standing_where_they_land_in_a_patrol_zone_is_never_struck() {
 /// landing zones and beacons set before its patrol lays its dungeons' entrances.
 fn patrol_room(node: &bake::NodeFile) -> Room {
     let blocks: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
-    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+    let section =
+        Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false, fall_zones: Vec::new() };
     let floor = Floor::land(node.ground.clone());
     let mut room = Room::garrisoned(floor, blocks, section, node.kind, (&node.id, None));
     let place =

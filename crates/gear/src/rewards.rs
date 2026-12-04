@@ -1,8 +1,7 @@
-//! What a fight and the land give a player: a kill's XP and Aurem and the chance of a Vestige, for each player who
-//! struck the foe; and a resource node's yield. Each foe is worth its kind's own times its rank's, more at a higher
-//! level.
+//! What a fight gives a player: a kill's XP and Aurem and the chance of a Vestige, for each player who struck the foe.
+//! Each foe is worth its kind's own times its rank's, more at a higher level.
 
-use crate::character::{At, CARRIED_MOST, Character, Stuff, VAULT_MOST, Vestige};
+use crate::character::{At, CARRIED_MOST, Character, VAULT_MOST, Vestige};
 use crate::dice::Dice;
 use crate::guild::Boons;
 use crate::item::{Item, NAMED_LEVEL};
@@ -33,8 +32,6 @@ pub struct Worth {
     pub vestige: f64,
 }
 
-/// What a resource node gives, and one more with Forager worn.
-pub const NODE_YIELD: u16 = 3;
 /// How long a player must have struck a foe before its death to share its kill, in the room's ticks of 1/60 s.
 pub const SHARE_TICKS: u64 = 600;
 /// A kill's pay by the foe's rank, Minor to Boss: its rank's health against a Major's (`foes::ranks`), so a kill pays
@@ -337,20 +334,5 @@ impl Character {
         let id = self.take_id();
         self.vestiges.insert(id, (Vestige { id, ..vestige }, false));
         true
-    }
-
-    /// Gathers a resource node of an island's resource (its place in the catalogue's list): three, four with Forager
-    /// worn; what was taken under the stock's most. It counts toward the triumphs once a node, and goes in the
-    /// Compendium's record as it is held, though spent before anything else keeps the record.
-    pub fn gather(&mut self, resource: usize) -> u16 {
-        let count = NODE_YIELD + u16::from(self.has_trait("forager"));
-        if let Some(found) = crate::catalogue::catalogue().resources.get(resource) {
-            self.count(&crate::triumphs::Moment::new("gathered", &[("resource", found.id.as_str())]));
-        }
-        let taken = self
-            .haul_material(Stuff::Resource(resource), count)
-            .unwrap_or_else(|| self.materials.add(Stuff::Resource(resource), count));
-        self.collect_due();
-        taken
     }
 }

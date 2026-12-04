@@ -162,7 +162,12 @@ impl Room {
         let mut beats = draws_of(seed ^ BEAT_STREAM);
         let deep = u8::try_from(depth).unwrap_or(u8::MAX);
         let bands = bands_of(&tract.key, tract.posts.len(), deep, &mut draws);
-        let section = Section { ring: tract.floor.clone(), spawns: vec![tract.arrive], falls_kill: false };
+        let section = Section {
+            ring: tract.floor.clone(),
+            spawns: vec![tract.arrive],
+            falls_kill: false,
+            fall_zones: Vec::new(),
+        };
         let lattice: Vec<(f64, f64)> = tract.spots.iter().map(|&[x, y]| (x, y)).collect();
         let mut taken = vec![false; tract.posts.len()];
         for (nth, band) in bands.iter().enumerate() {

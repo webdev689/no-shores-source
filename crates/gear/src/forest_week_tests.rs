@@ -1,6 +1,6 @@
-//! A body is searched once a week by each character, and pays from the region's table, ship materials among it; a
-//! note begins one questline at a time, whose marked body and cache pay only at their depths, and once; a node worked
-//! is kept until the day turns.
+//! A body is searched once a week by each character, and one time in ten pays from the region's table, ship
+//! materials among it; a note begins one questline at a time, whose marked body and cache pay only at their depths,
+//! and once; a node worked is kept until the day turns.
 
 use crate::character::Character;
 use crate::dice::Dice;
@@ -36,14 +36,18 @@ fn a_body_is_searched_once_a_week_and_again_the_next() {
 fn a_body_pays_one_of_the_regions_materials_ship_materials_among_them() {
     let materials: Vec<Material> = pooled(shore()).iter().map(|(_, drawn)| drawn.material).collect();
     let (mut ship, mut island) = (false, false);
-    for tick in 0..200 {
+    for tick in 0..2_000 {
         let mut character = Character::starting();
         let found = character.search_dead((HUB, WEEK, 1), 0, shore(), (1, Source::World), &Dice { tick, ..DICE });
         let found = found.expect("a find");
-        assert!(materials.contains(&found.material), "{:?} is the region's", found.material);
-        assert!((1..=4).contains(&found.amount), "as much as a gather at level 0 gives");
         assert_eq!(character.materials.aurem, Character::starting().materials.aurem + found.aurem);
-        match found.material {
+        let Some(material) = found.material else {
+            assert_eq!((found.amount, found.taken), (0, 0), "no material, none of it");
+            continue;
+        };
+        assert!(materials.contains(&material), "{material:?} is the region's");
+        assert!((1..=4).contains(&found.amount), "as much as a gather at level 0 gives");
+        match material {
             Material::Ship(material) => {
                 ship = true;
                 assert_eq!(character.materials.ship.of(material), found.taken);
@@ -116,4 +120,25 @@ fn a_node_worked_is_kept_for_its_block_until_the_day_turns_and_never_turned_back
     character.gather_in_forest((HUB, WEEK, 3), DAY, 2);
     assert_eq!(character.forest_gathered((HUB, WEEK, 3), DAY + 1), [0, 2], "a clock behind keeps it with today's");
     assert!(character.forest_gathered((HUB, WEEK, 4), DAY + 1).is_empty(), "yesterday's let go");
+}
+
+#[test]
+fn a_body_and_a_cache_hold_a_material_about_one_time_in_ten() {
+    let share =
+        |held: &dyn Fn(Dice) -> bool| (0..3_000).filter(|&tick| held(Dice { tick, ..DICE })).count() as f64 / 3e3;
+    let body = share(&|dice| {
+        let found = Character::starting().search_dead((HUB, WEEK, 1), 0, shore(), (1, Source::World), &dice);
+        found.expect("searched").amount > 0
+    });
+    let cache = share(&|dice| {
+        let mut character = Character::starting();
+        assert!(character.read_note((HUB, WEEK, 3), 1, true));
+        character.search_marked((HUB, WEEK, 5), shore(), (1, Source::World), &dice).expect("the marked body");
+        let cache = character.open_cache((HUB, WEEK, 7), shore(), &dice).expect("the cache");
+        assert_eq!(cache.aurem, CACHE_AUREM_A_DEPTH * 7, "its Aurem always");
+        cache.amount > 0
+    });
+    for with in [body, cache] {
+        assert!((with - 0.1).abs() < 0.02, "{with}");
+    }
 }

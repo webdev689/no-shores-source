@@ -34,7 +34,11 @@ const compiled = new WebAssembly.Module(
 const layout = JSON.parse(
   startRoomDoor(compiled).dungeon('saltgrass-downs', 'The Saltgrass Downs', 0),
 ) as DungeonLayout;
-const walls = (layout.breakables ?? []).filter(([kind]) => kind === BREAKABLE.wall);
+/** The hidden vault's walls, the breakables' first; the alcoves' follow the pots. */
+const walls = (layout.breakables ?? []).slice(
+  0,
+  (layout.breakables ?? []).findIndex(([kind]) => kind !== BREAKABLE.wall),
+);
 
 /** The highest point and the pictures a mesh's parts wear. */
 function measured(shown: Parameters<typeof breakablesMesh>[1]) {

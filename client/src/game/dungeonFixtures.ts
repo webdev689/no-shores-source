@@ -1,7 +1,7 @@
 // A dungeon's lights that are not wall torches, drawn where the layout stands them: a brazier on its legs, a cluster
-// of candles, glowing crystals, a lantern on its chain, a hearth's fire and a cluster of glowing fungus. Each is shaped
-// by where it stands, so no two are alike and every machine draws them the same. Their flames are fires
-// (`fixtureFlames`), drawn by the game's fire (../cinema/flames.ts), not in the mesh.
+// of candles, glowing crystals, a lantern on its chain, a hearth's fire, a cluster of glowing fungus and an arena's
+// great brazier. Each is shaped by where it stands, so no two are alike and every machine draws them the same. Their
+// flames are fires (`fixtureFlames`), drawn by the game's fire (../cinema/flames.ts), not in the mesh.
 import type { MeshBuilder } from '../models/model.ts';
 import { FIXTURE } from './dungeonLayout.ts';
 import type { FlameAt } from './dungeonLight.ts';
@@ -49,6 +49,31 @@ function brazier(mesh: MeshBuilder, [x, y, z]: Point): void {
   box(mesh, IRON, [x - 0.3, y - 0.3, rim - 0.16], [x + 0.3, y + 0.3, rim - 0.12]);
   box(mesh, IRON, [x - 0.33, y - 0.33, rim - 0.12], [x + 0.33, y + 0.33, rim], false);
   box(mesh, [COLOUR.ember, 0], [x - 0.27, y - 0.27, rim - 0.12], [x + 0.27, y + 0.27, rim - 0.03]);
+}
+
+/** How far a great brazier's rim stands under its light (m). */
+const GREAT_RIM_M = 0.25;
+
+/** A seal arena's great brazier: a wide iron bowl heaped with embers on four legs over a foot plate, its rim
+ *  GREAT_RIM_M under its light, as wide as its solid (crates/dungeon/src/arena_dress.rs). */
+function greatBrazier(mesh: MeshBuilder, [x, y, z]: Point): void {
+  const rim = z - GREAT_RIM_M;
+  box(mesh, IRON, [x - 0.4, y - 0.4, 0], [x + 0.4, y + 0.4, 0.1]);
+  for (const [east, south] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const)
+    box(
+      mesh,
+      IRON,
+      [x + east * 0.3 - 0.05, y + south * 0.3 - 0.05, 0.1],
+      [x + east * 0.3 + 0.05, y + south * 0.3 + 0.05, rim - 0.24],
+    );
+  box(mesh, IRON, [x - 0.36, y - 0.36, rim - 0.3], [x + 0.36, y + 0.36, rim - 0.24]);
+  box(mesh, IRON, [x - 0.45, y - 0.45, rim - 0.24], [x + 0.45, y + 0.45, rim], false);
+  box(mesh, [COLOUR.ember, 0], [x - 0.41, y - 0.41, rim - 0.24], [x + 0.41, y + 0.41, rim - 0.05]);
 }
 
 /** Where each of a cluster's three to five candles stands round where its light does: its foot and how tall. */
@@ -120,10 +145,11 @@ function hearthFire(mesh: MeshBuilder, [x, y, z]: Point): void {
 }
 
 /** The flames a fixture burns, as the layout stands it (x, y, the light's height and its kind): a brazier's over its
- *  embers, one on each candle's wick, and a hearth's along its embers; none for a lantern, an enclosed light
- *  whose glass glows, nor for crystals and fungus, which glow. */
+ *  embers, a great brazier's twice as big, one on each candle's wick, and a hearth's along its embers; none for a
+ *  lantern, an enclosed light whose glass glows, nor for crystals and fungus, which glow. */
 export function fixtureFlames([x = 0, y = 0, z = 0, kind]: readonly number[]): FlameAt[] {
   if (kind === FIXTURE.brazier) return [{ at: [x, y, z - 0.19], sizeM: 0.45 }];
+  if (kind === FIXTURE.greatBrazier) return [{ at: [x, y, z - GREAT_RIM_M], sizeM: 0.9 }];
   if (kind === FIXTURE.candles)
     return candlesOf([x, y, z]).map(({ foot, tall }) => ({ at: [foot[0], foot[1], foot[2] + tall], sizeM: 0.09 }));
   if (kind === FIXTURE.hearth) return [{ at: [x - 0.24, y, z - 0.29], sizeM: 0.45, along: [0.48, 0, 0] }];
@@ -194,4 +220,5 @@ export function fixtureMesh(mesh: MeshBuilder, [x, y, z, kind]: readonly number[
   else if (kind === FIXTURE.lantern) lantern(mesh, where);
   else if (kind === FIXTURE.hearth) hearthFire(mesh, where);
   else if (kind === FIXTURE.fungus) fungus(mesh, where, bed);
+  else if (kind === FIXTURE.greatBrazier) greatBrazier(mesh, where);
 }
