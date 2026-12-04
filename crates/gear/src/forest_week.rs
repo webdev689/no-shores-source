@@ -3,15 +3,15 @@
 //! began, so each begins one once; the questline under way, one at a time; and the nodes worked today, each spent for
 //! them until the day turns, as a sea island's are (`crate::activity`). A questline begun by a note at a block's
 //! depth leads two blocks deeper, to a marked body to search, then two more, to a cache to open. A body searched pays
-//! from the region's tables (`skills::Table`): one time in ten one of all its materials by their weights, ship
-//! materials among them, as much of it as a gather at level 0 gives; and a gather's chances at level 0 of Aurem, a
-//! Vestige and a piece of gear. A cache pays a material drawn so, one time in ten too, and Aurem by its block's depth.
+//! a level-0 gather's Aurem and its chances of a Vestige and a piece of gear, and one time in ten one of the region's
+//! materials (`skills::Table`) by their weights, ship materials among them, as much as such a gather gives. A cache
+//! pays a material drawn so, one time in ten too, and Aurem by its block's depth.
 
 use crate::character::{Character, Stuff, UnknownKeys, Vestige};
 use crate::dice::{Dice, Purpose};
 use crate::errand::Material;
 use crate::finds::MATERIAL_CHANCE;
-use crate::skills::{AUREM, AUREM_CHANCE, Drawn, ITEM_CHANCE, Skill, Table, VESTIGE_CHANCE, chance_at};
+use crate::skills::{AUREM, Drawn, ITEM_CHANCE, Skill, Table, VESTIGE_CHANCE, chance_at};
 use crate::source::Source;
 use serde::{Deserialize, Serialize};
 
@@ -188,16 +188,12 @@ impl Character {
         Some(DeadFound { material, amount, taken, aurem, vestiges: Vec::new() })
     }
 
-    /// A body's pay: one time in ten a material drawn, and a gather's chances at level 0 of Aurem, a Vestige and a
-    /// piece of gear.
+    /// A body's pay: one time in ten a material drawn, a gather's Aurem every time, and a gather's chances at level 0
+    /// of a Vestige and a piece of gear.
     fn pay_body(&mut self, table: &Table, (level, source): (u8, Source), dice: &Dice) -> Option<DeadFound> {
         let (material, amount, taken) = self.maybe_material(table, dice);
-        let aurem = if dice.roll(Purpose::Dead, 2) < chance_at(AUREM_CHANCE, 0) {
-            let [least, most] = AUREM;
-            least + u32::try_from(dice.pick(Purpose::Dead, 3, (most - least + 1) as usize)).unwrap_or(0)
-        } else {
-            0
-        };
+        let [least, most] = AUREM;
+        let aurem = least + u32::try_from(dice.pick(Purpose::Dead, 3, (most - least + 1) as usize)).unwrap_or(0);
         self.materials.add_aurem(aurem);
         let chances = (chance_at(VESTIGE_CHANCE, 0), chance_at(ITEM_CHANCE, 0));
         let vestiges = self.loot(chances, MINOR, level, source, &Dice { seed: dice.seed ^ LOOT_STREAM, ..*dice });

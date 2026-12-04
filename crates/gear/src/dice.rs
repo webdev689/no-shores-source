@@ -74,8 +74,7 @@ pub enum Purpose {
     /// and how much (the question added).
     Gather = 3_700,
     /// A dead body searched in a block of a hub town's forest, or a questline's cache opened (`forest_week.rs`): the
-    /// material drawn, its yield, whether Aurem is found and how much, and whether a material is (the question
-    /// added).
+    /// material drawn, its yield, how much Aurem a body pays, and whether a material is (the question added).
     Dead = 3_800,
     /// A fishing line's catch as the fish bites (`fishing::catch`), its draws in turn added; and a weapon from the
     /// water's colour and slot are the world's own purposes.

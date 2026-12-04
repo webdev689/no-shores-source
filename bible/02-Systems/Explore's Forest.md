@@ -110,11 +110,11 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
 - **The dead's notes and searches.** A note is one of the 16 in `content/explore/notes.json`, each a few lines about
   the Grey Tithe; E within 2.5 m of its body reads it, its words in a panel high in the view until the player walks
   off. A body to search is searched as a container is, E held beside it ("Hold to search the body"), once a week by
-  each character in whichever copy (`gear::forest_week`). It pays a level-0 gather's chances of Aurem, a Vestige and a
-  piece, and one time in ten one material drawn by weight from the region's table (`content/lifeskills/tables.json`,
-  ship materials among them), as much as a gather of that material's skill gives at level 0
-  ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]). Each one
-  searched counts toward a quest's `dead_searched` goal ([[Quests]]).
+  each character in whichever copy (`gear::forest_week`). It pays a level-0 gather's Aurem every time (3 to 9), its
+  chances of a Vestige and a piece, and one time in ten one material drawn by weight from the region's table
+  (`content/lifeskills/tables.json`, ship materials among them), as much as a gather of that material's skill gives at
+  level 0 ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]).
+  Each one searched counts toward a quest's `dead_searched` goal ([[Quests]]).
 - **A questline.** One note in five, drawn from its block's seed, begins one the first time a character reads it in a
   week, unless one is under way. Its marked body lies two blocks deeper than the note, then its cache four, each
   standing in its block for that character alone. The tracker leads to each ("Reach depth 5", then "Search the marked

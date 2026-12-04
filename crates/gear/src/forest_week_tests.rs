@@ -6,7 +6,7 @@ use crate::character::Character;
 use crate::dice::Dice;
 use crate::errand::Material;
 use crate::forest_week::{CACHE_AUREM_A_DEPTH, Questline, Step, pooled};
-use crate::skills::{Table, table};
+use crate::skills::{AUREM, Table, table};
 use crate::source::Source;
 
 const DICE: Dice = Dice { seed: 7, tick: 1, player: 1 };
@@ -33,13 +33,14 @@ fn a_body_is_searched_once_a_week_and_again_the_next() {
 }
 
 #[test]
-fn a_body_pays_one_of_the_regions_materials_ship_materials_among_them() {
+fn a_body_pays_its_aurem_always_and_one_of_the_regions_materials_ship_materials_among_them() {
     let materials: Vec<Material> = pooled(shore()).iter().map(|(_, drawn)| drawn.material).collect();
     let (mut ship, mut island) = (false, false);
     for tick in 0..2_000 {
         let mut character = Character::starting();
         let found = character.search_dead((HUB, WEEK, 1), 0, shore(), (1, Source::World), &Dice { tick, ..DICE });
         let found = found.expect("a find");
+        assert!((AUREM[0]..=AUREM[1]).contains(&found.aurem), "some Aurem every time, as a chest: {}", found.aurem);
         assert_eq!(character.materials.aurem, Character::starting().materials.aurem + found.aurem);
         let Some(material) = found.material else {
             assert_eq!((found.amount, found.taken), (0, 0), "no material, none of it");
