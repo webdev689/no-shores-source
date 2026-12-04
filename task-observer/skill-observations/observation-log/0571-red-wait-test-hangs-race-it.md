@@ -1,5 +1,5 @@
 ---
-id: 568
+id: 571
 title: "A red test for a fix that guards a wait shows as a hang, not a failure: race it against a timeout; and a WebAssembly.Instance stand-in records a wasm export's calls"
 status: open
 type: methodology
