@@ -1,6 +1,6 @@
 ---
 id: 502
-title: "`npm test` reads target/protocol/snapshot.bin: rebuild it with `cargo test -p protocol` before a full run, or a cue test fails"
+title: "`npm test` reads target/protocol/snapshot.bin: rebuild it with `cargo test -p protocol` before a full run, or the cue and messages tests fail (twice)"
 status: open
 type: pattern
 skill: []
@@ -20,3 +20,10 @@ commands_verified: "cargo test -q -p protocol; node --test client/src/combat/cue
 ---
 
 A failure from a stale build product reads like a code fault; rebuild the snapshot before judging the cue test.
+
+**Second instance (2026-12-04, #365's third audit):** a full `npm test` on 15f6653c1 failed
+`client/src/network/messages.test.ts` ("a welcome and a snapshot the server wrote read back to the bit": protocol
+841790788 read, 3521351823 expected); `target/protocol/snapshot.bin` dated 01:04, before main's last merge. After
+`cargo test -q -p protocol` it passed 23/23. The rule failed twice while written here: the barrier is the test itself
+naming the stale snapshot (compare the file's protocol to the current one and say "rebuild with cargo test -p
+protocol"), or `npm test` building it first, not a clearer sentence.
