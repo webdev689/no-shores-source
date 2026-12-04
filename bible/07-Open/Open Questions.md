@@ -24,7 +24,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - A story that sends a player to a mission has them go to the pathway and choose to embark or begin the mission,
     and the pathway is now an open gate with nothing to press. Where does a player make that choice?
   - Riding the straight forest ride out of Underbough's gate, where does a player pass into the forest's first block
-    ([[Explore's Forest]])?
+    ([[Explore's Forest]])? Built for now at the ride's end, Claude's call under the owner's grant of autonomy
+    ([[Life Skills and Explore as Claude Builds Them]]), the owner's to change.
   - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map no
     longer shows where they are (traced through the code, not pictured). Should the map show the ride as well?
 - **Half and full sail in a sea fight**
