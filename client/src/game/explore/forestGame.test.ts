@@ -92,3 +92,31 @@ test('a Go on or Back whose next block fails stands the player back where the ro
   await settled();
   assert.deepEqual(stood()?.came, 'in', 'home failed stands one at the way in');
 });
+
+test('a Go on the room answers only after the page said no answer still takes the player on', async () => {
+  const { game, inner, state, told, settled } = forest();
+  const week = weekOf(state.now);
+  const held = { gear: { answered: 3, answer: 0, trek: trek(2, 1) } };
+  state.foot = { node: { id: 'elsewhere' }, held };
+  let went: TrekState | null = null;
+  inner.ask(
+    state.foot,
+    'forestOn',
+    (moved) => void (went = moved),
+    () => undefined,
+  );
+  state.now += 11_000;
+  game.frame(false);
+  assert.deepEqual(told, ['No answer. Try again.']);
+  inner.ask(
+    state.foot,
+    'forestOn',
+    (moved) => void (went = moved),
+    () => undefined,
+  );
+  assert.deepEqual(told, ['No answer. Try again.'], 'the player may ask again');
+  held.gear = { answered: 4, answer: 0, trek: trek(3, 2, week) };
+  game.frame(false);
+  await settled();
+  assert.deepEqual(went, trek(3, 2, week), 'the trip the room moved is followed');
+});

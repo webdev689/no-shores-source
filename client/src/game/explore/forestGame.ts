@@ -146,13 +146,15 @@ export class ForestGame {
   /** The names of the blocks laid, by hub town, week and depth, so a way back is named without laying it again. */
   private readonly names = new Map<string, string>();
   /** An ask awaiting the room's answer: the foot it was asked on, the room's count of answers and the trip as it went,
-   *  when, and what its yes does. */
+   *  when, and what its yes does; once `late`, the player has been told no answer came, and another ask may be sent,
+   *  but a trip the room moves for it after all is still followed. */
   private asked: {
     readonly foot: Foot;
     readonly answered: number;
     readonly trek: TrekState | null;
     readonly since: number;
     readonly yes: (trek: TrekState) => void;
+    readonly late?: true;
   } | null = null;
   /** E pressed at a way in with a block behind it: the foot, the block, when, and how its ask is sent. */
   private pressed: {
@@ -267,20 +269,21 @@ export class ForestGame {
     if (this.asked && this.asked.foot !== foot) this.asked = null;
     const [asked, gear] = [this.asked, gearOf(foot)];
     if (!asked || !gear) return;
-    const heard = trekHeard(asked, gear, this.host.now() / 1000 - asked.since > ANSWER_WAIT_S);
+    const late = !asked.late && this.host.now() / 1000 - asked.since > ANSWER_WAIT_S;
+    const heard = trekHeard(asked, gear, late);
     if (!heard) return;
-    this.asked = null;
+    this.asked = heard === 'unanswered' ? { ...asked, late: true } : null;
     const trek = gear.trek;
     // After this frame, so the foot's own frame runs on the place it was asked in before the way leaves it.
     if (heard === 'yes') return void (trek && setTimeout(() => asked.yes(trek)));
     this.host.tell(heard === 'unanswered' ? UNANSWERED : answerText(heard.refused));
   }
 
-  /** Sends the ask `kind`, its yes (the trip moved) doing `yes`; while another awaits its answer, the player is told
-   *  so and nothing is sent. */
+  /** Sends the ask `kind`, its yes (the trip moved) doing `yes`; while another awaits its answer, not yet late, the
+   *  player is told so and nothing is sent. */
   private ask(foot: Foot, kind: GearAsk['kind'], yes: (trek: TrekState) => void, send: (asked: GearAsk) => void): void {
     const gear = gearOf(foot);
-    if (this.asked) return this.host.tell(AWAITING);
+    if (this.asked && !this.asked.late) return this.host.tell(AWAITING);
     if (!gear) return;
     this.asked = { foot, answered: gear.answered, trek: gear.trek ?? null, since: this.host.now() / 1000, yes };
     send({ kind });
