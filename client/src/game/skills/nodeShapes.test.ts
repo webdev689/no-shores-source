@@ -67,7 +67,12 @@ test("an island's rock is worked by its module's size, struck from the island's 
   const rock = isleNodeLook(ISLE, 1);
   assert.equal(rock?.skill, 'quarrying');
   // temperate.boulder.b is 3.5 by 3 by 2.4 metres, here grown 1.2 times and lifted half again.
-  assert.deepEqual(rock?.shape, { kind: 'rock', middle: [995, 2004, 2 + (2.4 * 1.2 * 1.5) / 2], radius: 2.1 });
+  assert.deepEqual(rock?.shape, {
+    kind: 'rock',
+    middle: [995, 2004, 2 + (2.4 * 1.2 * 1.5) / 2],
+    radius: 2.1,
+    floor: 2,
+  });
   const apart = Math.hypot(5, 4);
   assert.deepEqual(rock?.face, [5 / apart, -4 / apart, 0]);
 });
@@ -98,7 +103,11 @@ test("a node the room stands is the island's piece by its placement, else its pi
   assert.deepEqual(onIsle.shape, isleNodeLook(ISLE, 1)?.shape);
   const width = NODE_WIDTH_M.cairn_iron ?? 0;
   const pile = (skill: number) => nodeLookOf({ index: 7, x: 5, y: 6, z: 3, skill, picture: 1 }, null, floor);
-  assert.deepEqual(pile(1).shape, { kind: 'rock', middle: [5, 6, 3 + width / 2], radius: width / 2 }, 'a vein');
+  assert.deepEqual(
+    pile(1).shape,
+    { kind: 'rock', middle: [5, 6, 3 + width / 2], radius: width / 2, floor: 3 },
+    'a vein',
+  );
   assert.deepEqual(pile(0).shape, { kind: 'tree', foot: [5, 6, 3], radius: width / 4, height: width });
   assert.deepEqual(
     pile(2).shape,

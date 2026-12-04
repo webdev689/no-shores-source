@@ -95,6 +95,8 @@ export class Fighting {
   reviving = false;
   /** The rod at the water (`footFishing.ts`), each input's buttons for it. */
   angling: Angling | null = null;
+  /** Whether an act is worked at a node (`footSkills.ts`): the room holds the weapon away for its tool meanwhile. */
+  working = false;
   /** Whether a menu is open on the player's screen, sent with each input for others to see over their head. */
   menuOpen = false;
   /** The seconds a slow frame ran past the page's cap, set each frame on foot: the player's own ticks and a room in
@@ -360,13 +362,15 @@ export class Fighting {
     // Arms the room would not let the player take up are bare hands, as the room makes them.
     const allowed = this.link.arms;
     const held = !allowed || allowed.length === 0 || allowed.includes(this.arms) ? this.arms : 0;
-    const arms = this.bearing || this.angling?.out ? 0 : held;
+    let arms = this.bearing || this.working || this.angling?.out ? 0 : held;
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
     const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
     const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
     const rod = this.angling?.tick(sequence, controls.yaw, pitch, swing) ?? { rod: 0, out: false };
+    // The input that casts puts the weapon away, as the room does before it steps the fighter.
+    if (rod.out) arms = asked.arms = 0;
     // While a line is out the room takes the attack as the rod's strike and swings nothing: none is predicted.
     if (rod.out) intent.set(intentOf(controls, { pitch }));
     const sentIntent = rod.out && swing ? intentOf(controls, { pitch, stroke: this.stroke }) : intent;

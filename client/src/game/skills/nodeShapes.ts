@@ -28,7 +28,8 @@ type Colour = readonly [number, number, number];
 
 /** A node as it is worked and drawn: its number in the room, its skill, its shape (none for a fishing), each plant's
  *  height as drawn (a tree's one, a patch's in its order), its leaves' colour as baked, and the way a rock is
- *  struck from (along the ground, toward the island's middle, where the room stands its gatherer). */
+ *  struck from (along the ground, toward the island's middle, where the room stands its gatherer). `pictured`, a
+ *  pile's: the forge's picture shows it worked and spent, so no tree of it falls, breaks or stands a stump or a cut. */
 export interface NodeLook {
   readonly index: number;
   readonly skill: Skill | 'fishing';
@@ -36,6 +37,7 @@ export interface NodeLook {
   readonly heights: readonly number[];
   readonly leaves: Colour | null;
   readonly face: Vec3 | null;
+  readonly pictured?: boolean;
 }
 
 /** A plant of an island's as the plants draw it: its kind, width and height (null where its form is unbaked) and its
@@ -93,7 +95,7 @@ export function isleNodeLook(isle: IsleShown, node: number): NodeLook | null {
     return {
       ...look,
       skill: 'quarrying',
-      shape: { kind: 'rock', middle, radius: Math.max(width, depth) / 2 },
+      shape: { kind: 'rock', middle, radius: Math.max(width, depth) / 2, floor: z },
       heights: [],
       face,
     };
@@ -111,9 +113,9 @@ function pileLook(node: GearNode, floor: number): NodeLook {
   const skill = SKILLS[node.skill] ?? 'fishing';
   const resource = resources.resources[node.picture ?? -1]?.id ?? '';
   const width = NODE_WIDTH_M[resource] ?? PILE_M;
-  const look = { index: node.index, skill, heights: [width], leaves: null, face: null };
+  const look = { index: node.index, skill, heights: [width], leaves: null, face: null, pictured: true };
   if (skill === 'quarrying')
-    return { ...look, shape: { kind: 'rock', middle: [node.x, node.y, floor + width / 2], radius: width / 2 } };
+    return { ...look, shape: { kind: 'rock', middle: [node.x, node.y, floor + width / 2], radius: width / 2, floor } };
   if (skill === 'gathering') {
     const plants = patchAround([node.x, node.y], node.index).map((spot): Vec3 => [...spot, floor]);
     return { ...look, shape: { kind: 'patch', plants }, heights: plants.map(() => width / 2) };

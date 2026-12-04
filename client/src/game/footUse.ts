@@ -29,7 +29,7 @@ export interface UsePlace {
   /** The player's own horse's use, where it stands near. */
   readonly horse: Use | null;
   readonly nameOf: (id: number) => string;
-  readonly context: Pick<FootContext, 'trips' | 'speak'>;
+  readonly context: Pick<FootContext, 'trips' | 'speak' | 'walker'>;
 }
 
 /** The frame's moment a use is picked in. */
@@ -78,6 +78,7 @@ export function useHere(place: UsePlace, now: UseNow): { readonly using: Use | n
   const { trips, speak } = place.context;
   // Played alone the room's word on the gear still offers its nodes, asked of the room in the page.
   const alone = held.alone && { gear: held.alone, ask: (asked: GearAsk) => fight.askGear(asked) };
-  const afoot = useOnFoot(x, y, placeUse, counters, gear ?? alone, here, trips, speak) ?? place.horse;
+  const look = place.context.walker.player.yaw;
+  const afoot = useOnFoot(x, y, placeUse, counters, gear ?? alone, here, trips, speak, look) ?? place.horse;
   return { using: able ? (first ?? afoot) : null, revive: revive.share };
 }

@@ -210,6 +210,25 @@ test('the tree answers each blow: its cut deepens, it shudders, and the last fel
   assert.ok(act.work.kind === 'tree' && Math.abs((act.work.felled?.since ?? 0) - since - 1) < 1e-6, 'still falling');
 });
 
+test("a rock's chips fall to the ground at its foot, however tall or wide it is", () => {
+  for (const floor of [0, 1.3]) {
+    const rock: ActNode = { index: 4, shape: { kind: 'rock', middle: [0, -3, 1.6], radius: 0.6, floor } };
+    const struck = run(startAct('quarrying', 0, rock), SWING_S, { press: true }).find((step) => step.struck)?.struck;
+    assert.equal(struck?.floor, floor, `on ground at ${floor} m`);
+  }
+});
+
+test('on a slope a chop under the ground on the uphill side is not on the wood; one over it is', () => {
+  const sloped: ActNode = { ...TREE, shape: { kind: 'tree', foot: [0, -3, 0], radius: 0.3, height: 8, rise: 0.5 } };
+  const cutAt = (height: number) => {
+    const act = startAct('forestry', 0, sloped);
+    run(act, LANDS_S + 3 * FRAME, { press: true, pitch: atTrunk(height) });
+    return act.work.kind === 'tree' ? act.work.cut : null;
+  };
+  assert.equal(cutAt(0.3), null, 'buried');
+  assert.ok(cutAt(0.7), 'over the ground');
+});
+
 test('the rock cracks wider each blow and breaks on the last; plants go one a reap; sounds are on the sheet', () => {
   const rock = startAct('quarrying', 0, ROCK);
   run(rock, SWING_S, { press: true });

@@ -103,11 +103,14 @@ export class PlayerFight {
     const [aloft, lashing] = [(fight.own?.statuses?.tempest ?? 0) > 0, (fight.own?.statuses?.lashes ?? 0) > 0];
     const animaHeld = aloft || lashing;
     // While a line is out the attack is the rod's strike, whatever the hands held: it draws and swings no weapon.
+    // While an act is worked the swing works the node, the room holding the weapon away for the tool.
     const angling = fight.angling?.out === true;
+    fight.working = working;
+    const away = animaHeld || angling || working;
     // The click that draws the weapon swings it too: the fight is told it is out before the ticks that swing it.
-    const drawing = ready && !animaHeld && !angling && !you.dress.outfit.drawn && controls.pressed('swing');
+    const drawing = ready && !away && !you.dress.outfit.drawn && controls.pressed('swing');
     if (drawing) this.tellArms({ ...walker.wornDress.outfit, drawn: true });
-    const armed = ready && !animaHeld && !angling && (you.dress.outfit.drawn || drawing);
+    const armed = ready && !away && (you.dress.outfit.drawn || drawing);
     const shooter = SHOOTERS.test(you.dress.outfit.right ?? '');
     const ranged = armed && shooter;
     // A swing needs a melee weapon in hand, or the Lodestone borne: bare hands make no attack.
@@ -145,10 +148,9 @@ export class PlayerFight {
     const ticked = running ? seconds + fight.late : 0;
     // Under an Anima, with a line out or an act worked, no press draws the weapon: the swing's cracks the lashes,
     // strikes the bite or works the node, and it is as it was once the Anima, the line or the act ends.
-    const stepped =
-      animaHeld || angling || working
-        ? { ...controls, pressed: (action: Control) => !DRAWS.has(action) && controls.pressed(action) }
-        : controls;
+    const stepped = away
+      ? { ...controls, pressed: (action: Control) => !DRAWS.has(action) && controls.pressed(action) }
+      : controls;
     walker.step(stepped, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle', aimed);
     if (running) fight.pump(ticked);
     const shown = {

@@ -11,6 +11,48 @@ import { Fighting } from './fighting.ts';
 
 const STILL: Controls = { forward: 0, sideways: 0, yaw: 0.5, run: false, jump: false, letGo: false, mounted: false };
 
+/** A fight seen by the room once, its rules noting the arms each input is predicted with, its link each sent. */
+function fightOf() {
+  const arms: number[] = [];
+  const rules = {
+    predict: (fighter: Float64Array, _intent: Float64Array, _player: number, held: number) => (
+      arms.push(held),
+      { fighter, fired: null, hits: [] }
+    ),
+    strokeReach: () => 1,
+    setRing: () => false,
+  } as unknown as CombatRules;
+  const sent: Uint8Array[] = [];
+  const link = { player: 1, dressed: [], joins: 1, rejoining: false, lost: null, quiet: false, pump: () => undefined };
+  const fighting = new Fighting(rules, { ...link, send: (bytes) => void sent.push(bytes) });
+  const seen = {
+    player: 1,
+    acknowledged: 0,
+    fighter: new Float64Array(UNTRIMMED_FLOATS),
+    standing: { kind: 'inside' },
+  };
+  const snapshot = { kind: 'snapshot', tick: 1n, players: [seen], dressed: [], foes: [], events: [], shots: [] };
+  fighting.receive({ ...snapshot, spells: [] } as unknown as Snapshot);
+  const sentArms = () => sent.map((bytes) => Input.getRootAsInput(new flatbuffers.ByteBuffer(bytes)).arms());
+  return { fighting, arms, sentArms };
+}
+
+test('the input that casts puts the weapon away as the room does on it, and every input of an act worked', () => {
+  const { fighting, arms, sentArms } = fightOf();
+  let line = false;
+  fighting.angling = { out: false, tick: () => ((line = true), { rod: 1, out: line }) };
+  fighting.arms = 3;
+  const steps = fighting.steps({ tickSeconds: 1 / 30 } as unknown as MovementRules);
+  steps.step({} as Body, STILL);
+  fighting.angling = null;
+  fighting.working = true;
+  steps.step({} as Body, STILL);
+  fighting.working = false;
+  steps.step({} as Body, STILL);
+  assert.deepEqual(arms, [0, 0, 3], 'predicted bare-handed on the cast and the act, the weapon after');
+  assert.deepEqual(sentArms(), [0, 0, 3], 'and sent so');
+});
+
 test("a click while the line is out reaches the room as the rod's strike, the page swings nothing, arms away", () => {
   const predicted: number[] = [];
   const rules = {

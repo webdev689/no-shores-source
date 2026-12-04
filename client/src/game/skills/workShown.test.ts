@@ -102,6 +102,13 @@ test("a stump's top covers its cut trunk: rings at the cut's height, as far roun
   assert.ok(reach > 0.3, 'past the bark, so no ground shows at its edge');
 });
 
+test("a rock's crack is its own by where it stands: the same number on two islands cracks two ways", () => {
+  const elsewhere: NodeLook = { ...ROCK, shape: { kind: 'rock', middle: [40, -7, 1], radius: 1 } };
+  const seeds = [ROCK, elsewhere].map((look) => new WorkScene().frame(frame({ spent: [look] })).cracked[0]?.seed);
+  assert.equal(seeds.length, 2);
+  assert.notEqual(seeds[0], seeds[1]);
+});
+
 test('a spent stump stands its height over the ground at its uphill side, not over its foot', () => {
   const sloped: NodeLook = { ...TREE, shape: { kind: 'tree', foot: [10, 0, 2], radius: 0.3, height: 8, rise: 0.4 } };
   const drawn = new WorkScene().frame(frame({ spent: [sloped] }));
@@ -134,6 +141,22 @@ test('a felled tree falls about its root, breaks where it strikes into pieces th
   assert.equal(gone.worked[0]?.stump, SPENT_STUMP_M, 'its stump stays');
   const again = scene.frame(frame({ now: 100, standing: new Set([3]) }));
   assert.deepEqual(again.worked, [], 'stood again for the player, it is whole');
+});
+
+test("a pile felled is the forge's picture: no tree falls, breaks or leaves a stump or a cut over it", () => {
+  const pile: NodeLook = { ...TREE, pictured: true };
+  const scene = new WorkScene();
+  const cut = { at: [10, 0.3, 3] as Vec3, height: 3, bearing: 0, depth: 0.5 };
+  const chopping: WorkShown = { kind: 'tree', cut, shudder: null, felled: null };
+  const worked = scene.frame(frame({ now: 0, act: actOf(pile, chopping), look: pile }));
+  assert.deepEqual([worked.worked, worked.marks], [[], []], 'no cut drawn on it');
+  const felled: WorkShown = { kind: 'tree', cut, shudder: null, felled: { way: [1, 0], since: 0 } };
+  for (const now of [10, 10 + FALL.seconds / 2, 10 + FALL.seconds + 0.01]) {
+    const drawn = scene.frame(frame({ now, act: actOf(pile, felled), look: pile }));
+    assert.deepEqual([drawn.worked, drawn.marks], [[], []], `nothing drawn of a fall at ${now} s`);
+  }
+  const spent = scene.frame(frame({ now: 100, spent: [pile] }));
+  assert.deepEqual([spent.worked, spent.marks], [[], []], 'spent, its picture shows it');
 });
 
 test("a felled tree's logs lie round and whole on the ground under them, apart along its line", () => {

@@ -66,7 +66,7 @@ Claude's choices are in [[Life Skills and Explore as Claude Builds Them]].
 
 | Place | Nodes | Spent |
 | --- | --- | --- |
-| A sea island | Two or three of its own trees, one or two rocks and one or two shrubs, chosen from its dressing | For that character in any room of the island until the day turns (09:00 UTC) |
+| A sea island | Two or three of its own trees, one or two rocks and one or two shrubs, chosen from its dressing | For that character in any room of the island until the day turns (09:00 UTC), and for every character of its account while that room stays open |
 | A block of Explore's forest | Two or three of its own trees and one or two ferns, chosen as an island's are, and its pond where it holds one | For that character in every copy of the block until the day turns; a new week's forest starts afresh |
 | A dungeon | One to three veins of ore, pictured as Cairn Iron, and a water at each water landmark a body reaches, or none or one pool where it has none | For the run |
 | A patrol, a passage's vein | A resource's piles where the layout stands them | Until the node returns |
@@ -75,14 +75,15 @@ Claude's choices are in [[Life Skills and Explore as Claude Builds Them]].
 
 ## The acts
 
-E at a node within reach (2.5 m, nothing solid between) asks to begin; the room takes it or says why not. The act runs
+E at a node within reach (2.5 m, nothing solid between), the one nearest the look of those, asks to begin; the room
+takes it or says why not. The act runs
 on the page, and its end is one ask: done, clean or not, paid once its least time has passed, or let go, nothing lost.
 
-- **Forestry** (`chopAct.ts`): each chop lands where the look meets the trunk. The first on the wood opens the cut
-  there; a chop in the cut (near its height and side, wider at a higher level) deepens it and counts two, one
-  elsewhere on the wood counts one, one at the air nothing. Five's worth fells the tree; it creaks at half, falls about
-  its root away from the player, breaks where it strikes into logs, branches and dust, and leaves its stump. Clean when
-  every chop was in the cut.
+- **Forestry** (`chopAct.ts`): each chop lands where the look meets the trunk, over the ground on its uphill side. The
+  first on the wood opens the cut there; a chop in the cut (near its height and side, wider at a higher level) deepens
+  it and counts two, one elsewhere on the wood counts one, one at the air nothing. Five's worth fells the tree; it
+  creaks at half, falls about its root away from the player, breaks where it strikes into logs, branches and dust, and
+  leaves its stump. Clean when every chop was in the cut.
 - **Quarrying** (`strikeAct.ts`): a crack opens from the rock's heart and spreads as it is worked; a strike in it counts
   two, elsewhere on the rock one. Four's worth breaks the rock. Clean when every strike was in the crack. Only a sea
   island's rocks are drawn cracking, by the islands' view (`veinCrack.ts`); a dungeon's vein and a pile are not.
@@ -97,10 +98,12 @@ on the page, and its end is one ask: done, clean or not, paid once its least tim
   after.
 - **The feel**: the hands and the look dip as each blow lands; a ring round the crosshair is lit brass while a blow now
   would land in the cut or the crack, the count as pips under it (`actMeter.ts`). Each blow is heard where it landed.
-- **What others see**: the figure swings the tool in the forge's moves (felling, quarrying, reaping, angling), and
-  stands as it is where the forge has not drawn the move whole for its dress (`skillMoves.ts`).
-- **A spent node** stands worked out: a stump, a rock cracked through, a patch reaped, until it stands again for that
-  player.
+- **What others see**: the figure swings the tool in the forge's moves (felling, quarrying, reaping, angling), a blow
+  at a time as fast as the player's own swing and at rest between, a blow every 1.2 s (a reap every 1 s), since the
+  room tells only that the work goes on; it stands as it is where the forge has not drawn the move whole for its dress
+  (`skillMoves.ts`).
+- **A spent node** stands worked out: a stump, a rock cracked through (each rock its own way, by where it stands), a
+  patch reaped, until it stands again for that player. A pile is its forge picture, which shows it spent.
 
 ## On the page
 

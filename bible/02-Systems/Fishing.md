@@ -81,7 +81,8 @@ water within reach comes before the sea.
   ahead the cast is refused as that node refuses. A menu open takes no cast. A line that lands on dry ground, the look
   turned while it was drawn back, is put away with the same refusal.
 - **A line is put away** when its angler strays a metre from where they cast, is struck, falls, mounts or opens the
-  menu, or its node stands for them no more. While it is out the attack is the rod's strike and the weapon is put away.
+  menu, or its node stands for them no more. While it is out, from the input that casts it, the attack is the rod's
+  strike and the weapon is put away, on the page as in the room.
   An ended line stays told 1.5 s.
 - **On the wire.** Each input carries the rod's buttons (`Input.rod`: Use held for the rod, the rod put away). Every
   line out or just ended crosses whole in each snapshot to everyone in the room (`Snapshot.anglers`): its act's 47
@@ -110,5 +111,7 @@ water within reach comes before the sea.
 - One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
 - No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
 - No sounds or cues of its own.
+- A line another casts into a water spent for the player since before they came floats on the ground there, under
+  the water: the page is told that water's height only while it stands for them.
 - A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
   stirs no rings and an eye lowered into it does not see under water.

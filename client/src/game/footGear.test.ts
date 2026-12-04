@@ -88,6 +88,20 @@ test('each node is offered by its act, and a node of water is left to the rod', 
   assert.deepEqual(asked, [], 'nothing asked');
 });
 
+test('of two nodes within reach, E offers the one nearest the look', () => {
+  // Two trees beside the feet, one north and one east; the look is a bearing clockwise from north.
+  const trees = [
+    { index: 4, x: 0, y: -2, z: 0, skill: 0 },
+    { index: 7, x: 2, y: 0, z: 0, skill: 0 },
+  ];
+  const gear = { ...lying, nodes: trees, standing: undefined } as GearState;
+  const offered = (look: number | null) => useAt(0, 0, {}, gear, () => {}, undefined, null, look)?.gather?.index;
+  assert.equal(offered(0), 4, 'looking north');
+  assert.equal(offered(Math.PI / 2), 7, 'looking east');
+  assert.equal(offered(Math.PI * 0.4), 7, 'nearer east than north');
+  assert.equal(offered(null), 4, 'with no look, the first');
+});
+
 test('a node is not offered while the room says a full stock refuses it', () => {
   const near = 10 + NODE_REACH_M - 0.1;
   const ask = () => undefined;

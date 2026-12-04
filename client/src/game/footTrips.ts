@@ -313,7 +313,8 @@ export function tripAt(
 }
 
 /** What E does at (x, y) on foot: the place's own use, else a counter's within reach (the board's among them; its
- *  keeper spoken with where `speak` says so) or a node's, else a way in or out of a dungeon. */
+ *  keeper spoken with where `speak` says so) or a node's (the one nearest the `look`), else a way in or out of a
+ *  dungeon. */
 export function useOnFoot(
   x: number,
   y: number,
@@ -323,9 +324,10 @@ export function useOnFoot(
   here: Parameters<typeof tripAt>[2],
   trips: Trips,
   speak?: Speak,
+  look: number | null = null,
 ): Use | null {
   const ask = (asked: GearAsk) => gear?.ask(asked);
-  const use = useAt(x, y, counters, gear?.gear ?? null, ask, speak, here.feet ?? null);
+  const use = useAt(x, y, counters, gear?.gear ?? null, ask, speak, here.feet ?? null, look);
   return place ?? use ?? tripAt(x, y, here, trips);
 }
 
