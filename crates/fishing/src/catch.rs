@@ -1,4 +1,4 @@
-//! The catch a cast brings up, rolled on the room's dice as the line lands: one cast in `WEAPON_ONE_IN` a weapon from
+//! The catch a cast brings up, rolled on the room's dice as the fish bites: one cast in `WEAPON_ONE_IN` a weapon from
 //! the water; else a kind that bites in these waters at this hour and in this weather, by its rarity's weight, one in
 //! `TROPHY_ONE_IN` a trophy, bigger than any ordinary catch of its kind.
 
