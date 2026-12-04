@@ -9,6 +9,7 @@
 use super::Sea;
 use crate::PlayerId;
 use crate::asks::{FIGHTING, answer_code};
+use crate::coast::on_land;
 use crate::gather::catches::{climate_of, keep_catch, waters_at};
 use crate::gather::fishing::{AnglerSeen, Angling, LINGER_TICKS, NO_WATER, ROD_HELD, ROD_PUT_AWAY, STRAY_M};
 use fishing::schools::{School, TOLD_M, landed_in, near};
@@ -16,7 +17,6 @@ use fishing::tuning::{CAST_AHEAD_M, landing, wait_mult, zone_deg};
 use fishing::{Band, Bite, Ended, Phase, Place, Pressed};
 use gear::dice::{Dice, Purpose};
 use gear::skills::Skill;
-use world::waters::Holder;
 
 /// What the sea tells a player whose cast it refused: the code, its tick, and the answer's number.
 pub const CAST_REFUSED: f64 = 26.0;
@@ -46,11 +46,17 @@ impl Sea {
         sky::clock::world_seconds(self.minute as f64 * 60_000.0)
     }
 
+    /// Whether a point lies over the sea: in a water, on no standing island.
+    fn over_sea(&self, at: [f64; 2]) -> bool {
+        self.chart.water(at).is_some() && super::whole(&at).is_some_and(|point| !on_land(self.islands.coasts(), point))
+    }
+
     /// The schools standing now within `TOLD_M` of `at`: in open water held by no home port, none over land.
     #[must_use]
     pub fn schools_near(&self, at: [f64; 2]) -> Vec<School> {
         let open = |school: &School| {
-            self.chart.water([school.x, school.y]).is_some_and(|(water, _)| water.holder != Holder::Home)
+            let middle = [school.x, school.y];
+            self.over_sea(middle) && !self.chart.home(middle)
         };
         near(at[0], at[1], TOLD_M, self.world_s()).into_iter().filter(open).collect()
     }
@@ -149,14 +155,15 @@ impl Sea {
         self.land_deck_line(player);
     }
 
-    /// A line just cast off a deck lands: on its own deck, the look turned back over it as it was drawn back, it is put
-    /// away and the cast refused; else in the sea beside the ship, whose waters and wait are kept for it.
+    /// A line just cast off a deck lands: on its own deck, the look turned back over it as it was drawn back, or on
+    /// land, it is put away and the cast refused; else in the sea beside the ship, whose waters and wait are kept.
     fn deck_line_lands(&mut self, player: PlayerId) {
         let level = self.harbour.characters.get(&player).map_or(0, |character| character.skill_level(Skill::Fishing));
         let dice = self.catch_dice(player, CATCH_STREAM);
         let Some(angling) = self.aboard.get(&player).and_then(|aboard| aboard.angling.as_ref()) else { return };
         let on_deck = landing([angling.from[0], angling.from[1]], angling.act.cast_yaw, angling.act.throw_m);
-        let at = self.deck_to_world(player, on_deck).filter(|_| !self.over_own_deck(player, on_deck));
+        let at =
+            self.deck_to_world(player, on_deck).filter(|&at| !self.over_own_deck(player, on_deck) && self.over_sea(at));
         let Some(at) = at else {
             if let Some(angling) = self.aboard.get_mut(&player).and_then(|aboard| aboard.angling.as_mut()) {
                 angling.act.put_away();

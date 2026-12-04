@@ -2,6 +2,7 @@ use super::*;
 use crate::sea::sea_tests::ticks;
 use fishing::Catch;
 use movement::Controls;
+use world::waters::Holder;
 
 /// The sea round one square continent, and a player at rest on it, off the helm at their wheel.
 fn at_rest() -> (Sea, PlayerId) {
@@ -202,4 +203,41 @@ fn a_line_off_the_deck_is_put_away_by_the_rods_own_button() {
     step(&mut sea, player, sequence, ROD_PUT_AWAY, EAST);
     assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::PutAway));
     assert_eq!(sea.harbour.characters[&player].catches.count(12), 0, "nothing kept");
+}
+
+/// Moves `player`'s ship at rest to `at`, its bow to the north, so a cast over the starboard rail goes east.
+fn lie_at(sea: &mut Sea, player: PlayerId, at: [f64; 2]) {
+    let sailing = sea.berths.get_mut(&player).and_then(|berth| berth.sailing.as_mut()).expect("at sea");
+    (sailing.ship.x, sailing.ship.y, sailing.ship.heading) = (at[0], at[1], 0.0);
+}
+
+#[test]
+fn a_line_off_a_deck_beside_a_coast_cast_landward_falls_on_the_land_and_is_put_away() {
+    let (mut sea, player) = at_rest();
+    // Stopped 5 m off the continent's west coast, x = 100 km: the cast east lands ashore.
+    lie_at(&mut sea, player, [99_995.0, 150_000.0]);
+    cast(&mut sea, player);
+    let angling = line(&sea, player).expect("told");
+    assert_eq!(angling.act.ended, Ended::PutAway, "no water under the line");
+    assert!(angling.waters.is_none(), "no waters fished");
+    assert_eq!(told(&sea, player).map(|numbers| numbers[2]), Some(f64::from(NO_WATER)));
+}
+
+#[test]
+fn no_school_is_told_over_a_standing_island() {
+    let text = r#"{ "continents": [{ "id": "continent-4", "climate": "desert", "outline": [[100000, 100000], [200000, 100000], [200000, 200000], [100000, 200000]] }], "isles": [] }"#;
+    let mut sea = Sea::new(&world::layout::parse(text).unwrap(), crate::deck::test_deck(), 7, &[]);
+    let player = sea.join();
+    sea.course(player, &[[50_000.0, 150_000.0]], 10).unwrap();
+    while sea.islands.standing.is_empty() {
+        sea.hostiles.sailing.clear();
+        sea.tick();
+    }
+    let ship = sea.ships().find(|(each, _)| *each == player).map(|(_, ship)| [ship.x, ship.y]).expect("at sea");
+    let school = *sea.schools_near(ship).first().expect("a school within reach of open water");
+    // The island's land laid over the school's middle.
+    let corner = |x: f64, y: f64| world::geometry::Point::new((school.x + x) as i64, (school.y + y) as i64);
+    let square = vec![corner(-50.0, -50.0), corner(50.0, -50.0), corner(50.0, 50.0), corner(-50.0, 50.0)];
+    sea.islands.standing[0].coast = crate::coast::Coast::ring(square);
+    assert!(!sea.schools_near(ship).iter().any(|each| [each.x, each.y] == [school.x, school.y]), "none over land");
 }
