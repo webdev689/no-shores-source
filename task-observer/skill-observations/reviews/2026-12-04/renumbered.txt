@@ -55,3 +55,5 @@ Renumbered by the 12-04 review (old file -> new file); the oldest note kept each
 0496-pond-worker-tooling-gotchas.md -> 0561-pond-worker-tooling-gotchas.md
 0497-audit-workers-stale-wasm-and-frames.md -> 0562-audit-workers-stale-wasm-and-frames.md
 0498-figures-runner-draws-black-strips.md -> 0563-figures-runner-draws-black-strips.md
+0508-sweep-test-stops-at-first-case-hiding-the-rest.md -> 0564 (another session took 0508 after the renumber)
+0508-qa-driver-runs-from-served-worktree.md -> 0565 (likewise)

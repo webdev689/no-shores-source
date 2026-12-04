@@ -1,5 +1,5 @@
 ---
-id: 508
+id: 565
 title: "Browser QA says to serve the page from a worktree of its own, but not that webgpu-shot.cjs must then run from that same worktree: run from the main checkout it refuses ('serves another checkout')"
 status: open
 type: doc-gap
