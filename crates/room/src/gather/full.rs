@@ -2,7 +2,7 @@
 //! Cannot Hold Is Lost): a material whose stock is at its most is left out of a node's draw unless something asks
 //! for a gather of it, a quest's goal, a bounty, a guild bounty or a patrol task, each while the gather would count.
 //! One asked for stays in the draw, counts, and what the stock cannot hold is lost. A node left nothing to draw is
-//! refused, and the page is told so it offers none. While diving, an island's resource fills the haul's stock.
+//! refused, and the page is told so it offers none.
 
 use super::MaterialNode;
 use crate::{PlayerId, Room};
@@ -18,9 +18,7 @@ impl Room {
     pub(crate) fn left_out(&self, player: PlayerId) -> Vec<Material> {
         let Some(found) = self.players.get(&player) else { return Vec::new() };
         let character = &found.character;
-        // While hauling, an island's resource goes into the haul, so the haul's stock is the one that fills.
-        let hauling = character.passage.as_ref().filter(|dive| dive.here).map(|dive| &dive.haul.materials);
-        let island = hauling.unwrap_or(&character.materials);
+        let island = &character.materials;
         let resources = (0..island.resources.len()).filter(|&at| island.resource(at) >= STOCK_MOST);
         let ship = ShipMaterial::ALL.into_iter().filter(|&ship| character.materials.ship.of(ship) >= STOCK_MOST);
         let mut full = resources.map(Material::Island).chain(ship.map(Material::Ship)).peekable();
@@ -39,8 +37,6 @@ impl Room {
             Material::Island(at) => u8::try_from(at).ok(),
             Material::Ship(_) => None,
         };
-        // shortcut: a vein's deal (`Deed::Vein`) is not read as asking, so a full haul refuses its nodes; read it too
-        // if a vein bounty is ever reported stuck.
         found.character.goals_unmet().any(|(_, goal)| goal.met_by(&event))
             || self.wants(player, &Feat::Gathered { resource })
     }

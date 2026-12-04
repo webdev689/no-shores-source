@@ -282,7 +282,7 @@ impl Room {
     }
 
     /// Pays `player` for working `node`: a gather of its skill from its table, but what their full stock leaves out
-    /// (`full.rs`, `pay_skill`), and the node spent for them; told to the passages' vein.
+    /// (`full.rs`, `pay_skill`), and the node spent for them.
     fn pay_gather(&mut self, player: PlayerId, node: u8, clean: bool) -> u8 {
         let Some(spot) = self.gather.list.get(usize::from(node)).copied() else { return OUT_OF_REACH };
         let Some(table) = self.draw_of(player, &spot) else { return OUT_OF_REACH };
@@ -306,16 +306,14 @@ impl Room {
         if let (Some(owner), None) = (&found.owner, &block) {
             self.gathered.entry(owner.clone()).or_default().push((node, minute));
         }
-        self.vein_gathered(player, node);
         0
     }
 
-    /// Pays `player` a gather of `skill` from `table` (`Character::gather_by_skill`), one more of what it gave under a
-    /// Rich Seam and one more for the Forager trait, its Vestiges and gear thrown out as a kill's; told to their
-    /// quests and bounties. Answers the material it gave, none where the table gives nothing.
+    /// Pays `player` a gather of `skill` from `table` (`Character::gather_by_skill`), one more of what it gave for the
+    /// Forager trait, its Vestiges and gear thrown out as a kill's; told to their quests and bounties. Answers the
+    /// material it gave, none where the table gives nothing.
     pub(crate) fn pay_skill(&mut self, player: PlayerId, skill: Skill, table: &Table, clean: bool) -> Option<Material> {
         let (dice, level, source) = (self.dice(player), self.find_level(), self.source);
-        let rich_seam = self.current(passage::Current::RichSeam).is_some();
         let found = self.players.get_mut(&player)?;
         let mut gathered = None;
         let spoils = crate::drops::laid(&mut found.character, |character| {
@@ -323,7 +321,7 @@ impl Room {
             gathered.as_mut().map(|gathered| std::mem::take(&mut gathered.vestiges)).unwrap_or_default()
         });
         let gathered = gathered?;
-        let feat = gathered_more(&mut found.character, gathered.material, rich_seam);
+        let feat = gathered_more(&mut found.character, gathered.material);
         found.gear_changed = true;
         let body = found.fighter.body;
         self.drop_spoils(player, spoils, 0, [body.x, body.y, body.z], &dice);
@@ -332,10 +330,10 @@ impl Room {
     }
 }
 
-/// What a gather of `material` gives besides its draw, on land and at sea alike: one more under a Rich Seam and one
-/// more for the Forager trait, the gather told to the character's quests. Answers the feat it is, for the bounties.
-pub(crate) fn gathered_more(character: &mut Character, material: Material, rich_seam: bool) -> Feat<'static> {
-    let more = u16::from(rich_seam) + u16::from(character.has_trait("forager"));
+/// What a gather of `material` gives besides its draw, on land and at sea alike: one more for the Forager trait, the
+/// gather told to the character's quests. Answers the feat it is, for the bounties.
+pub(crate) fn gathered_more(character: &mut Character, material: Material) -> Feat<'static> {
+    let more = u16::from(character.has_trait("forager"));
     match material {
         Material::Island(resource) if more > 0 => {
             character.find_material(Stuff::Resource(resource), more);

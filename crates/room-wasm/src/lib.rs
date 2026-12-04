@@ -40,8 +40,6 @@ mod guild_door;
 mod isle_door;
 mod outpost_door;
 mod parked_door;
-mod passage_door;
-mod passage_room_door;
 mod plate_door;
 mod public_door;
 #[cfg(any(test, feature = "qa"))]
@@ -60,7 +58,6 @@ pub use gear_door::{character, furnish, gear, restore_character, set_difficulty,
 use node_door::NodeFile;
 pub use node_door::open_node;
 pub use orb_door::steer as steer_orb;
-pub use passage_room_door::open_passage;
 pub use public_door::parting;
 pub use run_door::{activities_json, gates_json, open_run};
 
@@ -142,13 +139,11 @@ fn open_course(bytes: &[u8], room_on: fn(Vec<Block>, (f64, f64)) -> Room) -> boo
     true
 }
 
-/// Why the open room takes no player: a locked node's says so, a passage zone's or a forest's block's once its week
-/// turned, judged as each join comes; else None.
+/// Why the open room takes no player: a locked node's says so, a forest's block's once its week turned, judged as each
+/// join comes; else None.
 pub fn refusal() -> Option<String> {
     with_open(|opened| match opened {
-        Opened::Land { room, refusal, .. } => {
-            refusal.clone().or_else(|| passage_room_door::shifted(room)).or_else(|| forest_room_door::turned(room))
-        }
+        Opened::Land { room, refusal, .. } => refusal.clone().or_else(|| forest_room_door::turned(room)),
         Opened::Sea(_) | Opened::Fleet(_) => None,
     })
     .flatten()
@@ -445,7 +440,7 @@ pub extern "C" fn room_epoch(unix_ms: f64) {
 #[unsafe(no_mangle)]
 pub extern "C" fn room_join() -> PlayerId {
     with_open(|opened| match opened {
-        Opened::Land { room, refusal: None, .. } if !room.shifted() && !room.forest_turned() => room.join(),
+        Opened::Land { room, refusal: None, .. } if !room.forest_turned() => room.join(),
         Opened::Land { .. } => None,
         Opened::Sea(sea) => Some(sea.join()),
         Opened::Fleet(fleet) => fleet.join(),

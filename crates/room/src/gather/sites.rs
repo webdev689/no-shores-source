@@ -1,7 +1,7 @@
 //! Where each room's nodes stand: a sea island's are its own trees, rocks and shrubs (`isle::nodes`), and a block of
 //! Explore's forest its tract's own trees and ferns, chosen as an island's are, and its pond where it holds one; a
 //! dungeon's are veins of ore against its walls and its water landmarks' water, or a pool against its walls where it
-//! has none; and a patrol's, a passage's vein and the Test Ground's are a resource's piles where their layouts stand
+//! has none; and a patrol's and the Test Ground's are a resource's piles where their layouts stand
 //! them, each worked by the skill whose material its resource is.
 
 use super::{Look, MaterialNode, Nodes};
@@ -66,15 +66,6 @@ impl MaterialNode {
         let id = catalogue().resources.get(usize::from(resource)).map_or("", |found| found.id.as_str());
         let skill = Skill::of_material(id).unwrap_or(Skill::Quarrying);
         Self { x: at[0], y: at[1], z: at[2], skill, look: Look::Picture(resource) }
-    }
-
-    /// A vein of a passage's island, at `at`: quarried always, pictured as the island's `resource` where that is
-    /// quarried, else as Cairn Iron.
-    #[must_use]
-    pub fn vein(at: [f64; 3], resource: u8) -> Self {
-        let node = Self::of_resource(at, resource);
-        let look = if node.skill == Skill::Quarrying { node.look } else { Look::Picture(resource_of("cairn_iron")) };
-        Self { skill: Skill::Quarrying, look, ..node }
     }
 }
 

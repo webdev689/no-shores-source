@@ -5,47 +5,35 @@ import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import type { Playing } from './gameFrame.ts';
 import { gearScreenOpen } from './gearWindow.ts';
 import { landSheetOf } from './landMap.ts';
-import type { LandSheet } from '../heldmap/landSheet.ts';
-import type { NodeInfo } from './worldData.ts';
 import { reelHoldsView } from './reels/reelPlayer.ts';
 
-/** What the controls ask of the game: a mark at sea chosen (`seaLandings.ts`), the ground under a point, the web's
- *  map where the player stands in a passage zone (none elsewhere), and the runs a patrol zone's passages lead down
- *  from (none where it has none). */
+/** What the controls ask of the game: a mark at sea chosen (`seaLandings.ts`), and the ground under a point. */
 interface HelmGame {
   readonly mark: (id: string) => void;
   readonly groundAt: (x: number, y: number) => number | null;
-  readonly passages: {
-    readonly map: () => LandSheet | null;
-    readonly mouths: (node: NodeInfo) => readonly string[];
-  };
 }
 
 /** The helm's and the map's controls over `playing`, the pointer `input` locked to walk the deck. */
 export function helmControls(playing: Playing, input: { lock(): void }, game: HelmGame) {
   const { groundAt } = game;
-  // What the room says stands on the land: its dungeons' entrances by name, and its passages' mouths.
-  const heldOf = (foot: NonNullable<Playing['foot']>) => ({
-    entrances: foot.held.entrances.named,
-    mouths: game.passages.mouths(foot.node),
-  });
+  // What the room says stands on the land: its dungeons' entrances by name.
+  const heldOf = (foot: NonNullable<Playing['foot']>) => ({ entrances: foot.held.entrances.named });
   /** Takes the view down to the ship's helm, where the map is raised; on foot, raises the map of the land there, the
-   *  pointer let go to pan it, or in a passage zone the web's, under ground too; none in a dungeon, a Breach's run or a
-   *  home's or a cabin's room, under no land. */
+   *  pointer let go to pan it; none in a dungeon, a Breach's run or a home's or a cabin's room, under no land. */
   const openMap = () => {
     const { flow, sea, foot } = playing;
     if (flow.mode === 'sea' && sea) playing.helmMap.open(sea);
     else if (flow.mode === 'foot' && !gearScreenOpen() && foot && !foot.fallen) {
-      // Read each time it is raised, off the ground as the camera keeps it (an island's, or the land's exact round the
-      // player): the ground drawn by then is the truest.
-      const passage = game.passages.map();
-      // In a dungeon the same key opens its own map; in a passage zone, under ground or not, the web's.
-      if (!passage && foot.dungeon) {
+      // In a dungeon the same key opens its own map.
+      if (foot.dungeon) {
         if (reelHoldsView() && !DUNGEON_MAP.open) return;
         DUNGEON_MAP.toggle();
-      } else if (passage || !foot.mapless)
-        playing.helmMap.openLand(passage ?? landSheetOf(foot.node, playing.landmass, groundAt, heldOf(foot)));
-      else return;
+      } else {
+        if (foot.mapless) return;
+        // Read each time it is raised, off the ground as the camera keeps it (an island's, or the land's exact round
+        // the player): the ground drawn by then is the truest.
+        playing.helmMap.openLand(landSheetOf(foot.node, playing.landmass, groundAt, heldOf(foot)));
+      }
       document.exitPointerLock();
     }
   };

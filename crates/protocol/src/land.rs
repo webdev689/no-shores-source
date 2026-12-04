@@ -60,8 +60,6 @@ pub struct Snapshot<'snapshot> {
     pub ships: &'snapshot [(PlayerId, room::sea::Ship, room::sea::ShipLook)],
     /// The traffic ids the island's seas have taken off their routes, whole each time; left out when there are none.
     pub taken: &'snapshot [u64],
-    /// In a passage zone, its deal as it stands for the player (`Room::passage_seen`); none in any other room.
-    pub passage: Option<room::PassageSeen>,
     /// A boss's ring standing round its fight (`Room::boss_ring_seen`): its middle and radius; none while it is down.
     pub boss_ring: Option<[f64; 3]>,
     /// Every player's horse standing or galloping (`Room::horses_seen`), all of them as any changes; left out when
@@ -239,7 +237,6 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
     let hollow = snapshot.hollow.map(|hollow| builder.create_vector(&hollow));
     let broken = (!snapshot.broken.is_empty()).then(|| builder.create_vector(snapshot.broken));
     let revives = snapshot.revives.map_or(-1, |left| i8::try_from(left).unwrap_or(i8::MAX));
-    let passage = snapshot.passage.as_ref().map(|seen| crate::passage_wire::seen_offset(&mut builder, seen));
     let public_event = snapshot.public.map(|seen| crate::public_wire::public_offset(&mut builder, seen));
     let encounter = snapshot.encounter.map(|seen| crate::encounter_wire::encounter_offset(&mut builder, seen));
     let breach = snapshot.breach.map(|seen| crate::breach_wire::breach_offset(&mut builder, seen));
@@ -285,7 +282,6 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         arrivals,
         ships,
         taken,
-        passage,
         boss_ring,
         horses,
         hollow,

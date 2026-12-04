@@ -256,14 +256,13 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
 ([[The Held Map Comes to the Social Spaces and Every Land Area]]).
 
 - **Raising.** On foot, M anywhere but in a dungeon (where it rises bare, the [[Dungeon Map]] inked on it:
-  [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]; a passage zone's under ground
-  among the places it rises, the web its sheet: [[Passages]], "The passages' map"), under no land (with no menu or gear
+  [[The Dungeon's Map Is Held in the Hands, as the Land's Is]]), under no land (with no menu or gear
   screen up): the view goes into the player's eyes (from third person too), and there the same painting rises in their
   gauntlets as it does at the helm. The pointer is let go to pan it. The world goes on: the player stands still and
   hears it, and a fall lowers the map. While it rises every key waits; M or Escape turns back. Up, M or Escape (the
   pad's B) lowers it, and the view goes back as it was, the mouse looking round again ([[Game]], "The world goes on").
   The fight's crosshair, plates and compass, and a gate's offer, give way while it is up.
-- **The view** opens centred on the player, 400 m across (in a passage zone, the whole web), held to the land's sheet:
+- **The view** opens centred on the player, 400 m across, held to the land's sheet:
   its ring and 40 m past it (an explore hub's, its town's drawn ring, not the ride its section runs out along). A drag
   pans and the wheel zooms, to 8 px a metre at most. A click does nothing but in a
   patrol zone with landing zones: a click within 24 px of one picks it, as the arrow keys (the right stick on a pad)

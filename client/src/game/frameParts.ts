@@ -23,7 +23,8 @@ import type { FootView } from './footView.ts';
 import type { FriendlyTraffic, FriendlyWater } from './friendlyShips.ts';
 import type { Hud } from './hud.ts';
 import type { Landmass } from './landmass.ts';
-import type { PassageGame } from './passages/passageGame.ts';
+import type { WayBetween } from './passages/wayBetween.ts';
+import type { ForestGame } from './explore/forestGame.ts';
 import type { StoryHost } from './prologue/host.ts';
 import type { Drawer, GameScene } from './scene.ts';
 import type { showSeaHud } from './seaHud.ts';
@@ -88,7 +89,8 @@ export interface FrameParts {
   /** What a frame on foot heeds first (`startActivities`): true when the room's gate sent the player away, and nothing
    *  more of the place is drawn. */
   readonly heed: (here: Foot) => boolean;
-  /** The passages as played (`passages/passageGame.ts`), and their pieces in a zone, drawn under the figures. */
-  readonly passages: PassageGame;
-  readonly pieces: Drawer;
+  /** The way played over the island crossing between patrol zones (`passages/wayBetween.ts`). */
+  readonly ways: WayBetween;
+  /** Explore's forest as played (`explore/forestGame.ts`). */
+  readonly forest: ForestGame;
 }

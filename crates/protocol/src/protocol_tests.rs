@@ -327,7 +327,6 @@ pub(crate) fn snapshot<'snapshot>(
         arrivals: &[],
         ships: &[],
         taken: &[],
-        passage: None,
         boss_ring: None,
         horses: &[],
         hollow: None,

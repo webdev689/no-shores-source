@@ -1,15 +1,12 @@
-//! The Grey Tithe's foes as a hub town's forest stands them, and a passage zone too: who stands at a depth, from its
-//! walkers, collectors and crossbowmen shallow, its Enforcers among them from depth 6 and its Majors alone past 10,
-//! the Tithe-Taker and the Reeve leading deep, and a strand's deck crew; and a wave of them, stood at the place
-//! nearest a player of those at least CLEAR_M from every one, each foe hunting the player nearest it.
+//! The Grey Tithe's foes as a hub town's forest stands them: who stands at a depth, from its walkers, collectors and
+//! crossbowmen shallow, its Enforcers among them from depth 6 and its Majors alone past 10, the Tithe-Taker and the
+//! Reeve leading deep; and a wave of them, stood at the place nearest a player of those at least CLEAR_M from every
+//! one, each foe hunting the player nearest it.
 
 use crate::garrison::index;
 use crate::{PlayerId, Room};
 use ::foes::Rank::{self, Major, Minor};
-use ::foes::roster::{
-    BOSUN, COLLECTOR, CROSSBOWMAN, DECKHAND, ENFORCER, HOOKMAN, MARKSMAN, PISTOLEER, REEVE, RUNNER, TITHE_MATE,
-    TITHE_TAKER,
-};
+use ::foes::roster::{COLLECTOR, CROSSBOWMAN, ENFORCER, MARKSMAN, REEVE, RUNNER, TITHE_TAKER};
 use combat::fighter::FighterId;
 use combat::sight::apart;
 use movement::{TUNING, Terrain};
@@ -36,14 +33,9 @@ const MIDDLE: [(u8, Rank); 6] = [
 ];
 const DEEP: [(u8, Rank); 5] =
     [(RUNNER, Major), (COLLECTOR, Major), (CROSSBOWMAN, Major), (ENFORCER, Major), (COLLECTOR, Major)];
-/// A strand's, the Tithe's deck crew: Deckhands, Hookmen and Pistoleers, their Bosuns among them past depth 10.
-const DECK: [(u8, Rank); 6] =
-    [(DECKHAND, Minor), (DECKHAND, Major), (HOOKMAN, Minor), (HOOKMAN, Major), (PISTOLEER, Minor), (PISTOLEER, Major)];
-const DECK_DEEP: [(u8, Rank); 4] = [(DECKHAND, Major), (HOOKMAN, Major), (PISTOLEER, Major), (BOSUN, Major)];
 /// The Elites that lead a band, and make an Elite band: the Enforcer and the Marksman, the Tithe-Taker with them past
-/// depth 10, the Reeve past 15; on a strand the Bosun and the Tithe-Mate.
+/// depth 10, the Reeve past 15.
 const ELITES: [u8; 4] = [ENFORCER, MARKSMAN, TITHE_TAKER, REEVE];
-const DECK_ELITES: [u8; 2] = [BOSUN, TITHE_MATE];
 /// No held band stands, and no wave, nearer a player than this (m).
 pub(crate) const CLEAR_M: f64 = 12.0;
 /// How far from a wave's foe's place the mesh is looked for where none lies within 4 m of it (m): a wave's place, a
@@ -54,33 +46,31 @@ const OFF_MESH_M: f64 = 8.0;
 const EDGE_OFF_M: f64 = 0.5;
 
 /// Who stands at a depth: its bands' foes and its Elites.
-pub(crate) struct Roster {
-    pub members: &'static [(u8, Rank)],
-    pub elites: &'static [u8],
+struct Roster {
+    members: &'static [(u8, Rank)],
+    elites: &'static [u8],
 }
 
-/// The roster at a depth, on a strand or not.
-pub(crate) fn roster(depth: u8, strand: bool) -> Roster {
-    match (strand, depth) {
-        (true, 0..=10) => Roster { members: &DECK, elites: &DECK_ELITES },
-        (true, _) => Roster { members: &DECK_DEEP, elites: &DECK_ELITES },
-        (false, 0..=5) => Roster { members: &SHALLOW, elites: &ELITES[..2] },
-        (false, 6..=10) => Roster { members: &MIDDLE, elites: &ELITES[..2] },
-        (false, 11..=15) => Roster { members: &DEEP, elites: &ELITES[..3] },
-        (false, _) => Roster { members: &DEEP, elites: &ELITES },
+/// The roster at a depth.
+fn roster(depth: u8) -> Roster {
+    match depth {
+        0..=5 => Roster { members: &SHALLOW, elites: &ELITES[..2] },
+        6..=10 => Roster { members: &MIDDLE, elites: &ELITES[..2] },
+        11..=15 => Roster { members: &DEEP, elites: &ELITES[..3] },
+        _ => Roster { members: &DEEP, elites: &ELITES },
     }
 }
 
-/// The roster at a depth off a strand, its members and its Elites, as the band reckons their pay (`gear::band`) and a
+/// The roster at a depth, its members and its Elites, as the band reckons their pay (`gear::band`) and a
 /// block of a hub town's forest stands its bands (`forest_dead.rs`).
 pub(crate) fn roster_of(depth: u8) -> (&'static [(u8, Rank)], &'static [u8]) {
-    let Roster { members, elites } = roster(depth, false);
+    let Roster { members, elites } = roster(depth);
     (members, elites)
 }
 
-/// One of the roster's foes at a depth, on a strand or not, a Minor drawn standing as a Major at `veteran`'s chance.
-pub(crate) fn member_of(draws: &mut Mulberry32, depth: u8, strand: bool, veteran: f64) -> (u8, Rank) {
-    let members = roster(depth, strand).members;
+/// One of the roster's foes at a depth, a Minor drawn standing as a Major at `veteran`'s chance.
+pub(crate) fn member_of(draws: &mut Mulberry32, depth: u8, veteran: f64) -> (u8, Rank) {
+    let members = roster(depth).members;
     let (number, rank) = members[index(draws, members.len())];
     let raised = rank == Minor && draws.draw() < veteran;
     (number, if raised { Major } else { rank })

@@ -12,7 +12,6 @@ isle = { path = "../isle" }
 combat = { path = "../combat" }
 dungeon = { path = "../dungeon" }
 fishing = { path = "../fishing" }
-passage = { path = "../passage" }
 foes = { path = "../foes" }
 land = { path = "../land" }
 libm.workspace = true
@@ -33,6 +32,8 @@ serde_json.workspace = true
 bake = { path = "../bake" }
 layout = { path = "../layout" }
 city = { path = "../city" }
+# Only for its walk of a dungeon as a body takes it (`band_measure_tests.rs`).
+passage = { path = "../passage" }
 serde_json.workspace = true
 sweep = { path = "../sweep" }
 

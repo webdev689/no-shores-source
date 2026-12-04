@@ -66,7 +66,7 @@ export class LocalRoom implements RoomLink {
       held = null,
     }: { minuteShift?: number; play?: RoomPlay | null; held?: number | null } = {},
   ) {
-    // A room that takes no player (a passage shifted, a locked node's, a full one) opens to none, as a server's
+    // A room that takes no player (a forest's block turned, a locked node's, a full one) opens to none, as a server's
     // closes on them.
     if (player === 0) throw new Error(door.refusal() ?? 'the room is full');
     this.door = door;
@@ -214,21 +214,6 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
-  /** Opens a passage zone's room from its ask (`open_passage`'s JSON: the island, the week of its web, the zone, the
-   *  route and the minute) from the compiled `room-wasm` module, its player joined at its arrival; the player's own
-   *  gear goes to `gear`. */
-  static openPassage(
-    module: WebAssembly.Module,
-    ask: string,
-    snapshot: (snapshot: Snapshot) => void,
-    gear: (gear: GearMessage) => void = () => undefined,
-  ): LocalRoom {
-    const door = startRoomDoor(module);
-    if (!door.openPassage(ask)) throw new Error('the passage is not one a room can stand in');
-    door.epoch(Date.now());
-    return new LocalRoom(door, snapshot, gear);
-  }
-
   /** Opens a block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week of its
    *  forest, the depth and the minute) from the compiled `room-wasm` module, its player joined at its arrival; the
    *  player's own gear goes to `gear`. */
@@ -295,13 +280,13 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
-  /** The player's character as the room would keep it (JSON), carried alone into the next passage zone's room. */
+  /** The player's character as the room would keep it (JSON), carried alone into the next forest's block's room. */
   keptCharacter(): string | null {
     return this.door.character(this.player);
   }
 
   /** Gives the player the character `kept` that the room left before was keeping, its ammunition full with `fill`, as
-   *  each passage zone arrived in fills it (`fillsAmmo`): whether it took. */
+   *  each block arrived in fills it (`fillsAmmo`): whether it took. */
   restore(kept: string, fill = true): boolean {
     return this.door.restoreJoined(this.player, kept, null, null, fill);
   }

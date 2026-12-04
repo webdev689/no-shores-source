@@ -8,8 +8,6 @@ import type { Block } from '../rules/movementRules.ts';
 import { findUse } from './finds.ts';
 import { useAt } from './footGear.ts';
 import { isleUses } from './isleLaw.ts';
-import { holdAt } from './passages/passageReach.ts';
-import type { PassagePlan } from '../rules/passageRules.ts';
 import type { IsleHeld } from './isles.ts';
 import { judgeReachBy, reaches } from './reach.ts';
 import { QUESTS } from './quests/questBook.ts';
@@ -118,16 +116,6 @@ test('a wreck behind a post is not offered; its own hull over its heap never hid
   const hull = { minX: 9, minY: -1, maxX: 11, maxY: 1, top: 1.2, bottom: -0.5 };
   judgedBy([hull, post(8.2, 0)], () => assert.equal(uses(7.5, 0, ask, 0), null, 'behind the post'));
   judgedBy([hull], () => assert.equal(uses(7.5, 0, ask, 0)?.words, 'Scavenge the wreck'));
-});
-
-test("a passage's dead lamp behind a post is not held at; its own plinth never hides it", () => {
-  const plan = {
-    pieces: [{ module: 'kindle', kind: 'kindle', number: 0, at: [10, 0, 0], facing: 0 }],
-  } as unknown as PassagePlan;
-  const plinth = { minX: 9.5, minY: -0.5, maxX: 10.5, maxY: 0.5, top: 1.4, bottom: -0.5 };
-  judgedBy([plinth, post(8.5, 0)], () => assert.equal(holdAt(plan, 7.5, 0, 0), null, 'behind the post'));
-  judgedBy([plinth], () => assert.deepEqual(holdAt(plan, 7.5, 0, 0), { kindle: 0, at: [10, 0] }));
-  judgedBy([plinth], () => assert.equal(holdAt(plan, 7.5, 0, 3.2), null, 'from a storey up'));
 });
 
 test("a public event's chest and the Breach's Lodestone behind a post are not offered, and in the open they are", () => {

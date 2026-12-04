@@ -449,7 +449,7 @@ impl Room {
         }
         let Some(found) = self.players.get_mut(&player) else { return false };
         found.left_at = character.last.clone();
-        // Marked as restored, before its arrival here is handled: a dive the join ends shows as moved.
+        // Marked as restored, before its arrival here is handled: a trip the join ends shows as moved.
         found.judged = crate::judged::mark(&character);
         found.character = character;
         (found.gear_changed, found.claimed) = (true, true);
@@ -507,7 +507,6 @@ impl Room {
         }
         found.gear_changed = true;
         self.give_casting_back(player, owner);
-        self.first_arrival(player);
         self.give_finds_back(player, owner);
         self.give_body_back(player, owner);
         self.tell_landed(player);
@@ -515,10 +514,8 @@ impl Room {
         true
     }
 
-    /// Takes a player out of the room, keeping their account's Arts, their part in a passage's round, and in a run
-    /// their body, for its return.
+    /// Takes a player out of the room, keeping their account's Arts, and in a run their body, for its return.
     pub(crate) fn part(&mut self, player: PlayerId) {
-        self.keep_round_part(player);
         if let Some(gone) = self.players.remove(&player) {
             self.keep_casting(player, &gone);
             self.forget_hands(player);

@@ -16,9 +16,7 @@ export interface RoomExports {
   room_open_node(address: number, length: number): number;
   room_open_dungeon(address: number, length: number, dungeon: number): number;
   room_open_run(address: number, length: number, patrolAddress: number, patrolLength: number): number;
-  room_open_passage(address: number, length: number): number;
   room_open_forest(address: number, length: number): number;
-  room_passage_web(week: number, address: number, length: number): bigint;
   room_open_breach(address: number, length: number): number;
   room_breach_company(player: number, address: number, length: number): number;
   room_breach_inside(address: number, length: number): number;

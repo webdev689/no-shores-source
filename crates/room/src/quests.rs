@@ -299,7 +299,6 @@ impl Room {
             tell_one(&mut self.players, self.quests.defs, player, &Event::Enter(node));
         }
         self.tell_landed(player);
-        self.passage_arrived(player);
         self.forest_arrived(player);
         self.mission_arrived(player);
     }

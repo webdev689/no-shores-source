@@ -125,8 +125,8 @@ impl Room {
         let size = WAVE_FEWEST + index(&mut draws, WAVE_DRAWN) + more;
         let mut ids = Vec::new();
         for nth in 0..size {
-            // A forest is no strand and runs no Veteran current: no Minor is raised, its draw taken all the same.
-            let member = member_of(&mut draws, depth, false, 0.0);
+            // No Minor is raised (veteran 0), its draw taken all the same, so the wave's draws hold.
+            let member = member_of(&mut draws, depth, 0.0);
             let turn = core::f64::consts::TAU * nth as f64 / size as f64;
             let at = [from[0] + libm::sin(turn) * SPREAD, from[1] - libm::cos(turn) * SPREAD];
             let facing = players.first().map_or(0.0, |(_, body)| bearing(at, [body[0], body[1]]));

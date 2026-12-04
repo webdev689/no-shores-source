@@ -111,7 +111,7 @@ impl Room {
         let in_court = self.encounters.as_ref().is_some_and(|encounters| {
             encounters.plan.cell_at(at).is_some_and(|cell| encounters.court_cells.contains(&cell))
         });
-        self.revives() == Some(0) || (in_court && self.court_dark()) || self.gloomy()
+        self.revives() == Some(0) || (in_court && self.court_dark())
     }
 
     /// Whether an Elite Dungeon's Court is a darkness zone: while its Boss stands, at Elite or Abyss; at Normal its
@@ -122,7 +122,7 @@ impl Room {
 
     /// Whether every player the room judges (those it keeps, where it keeps anyone) is down while the Court is dark,
     /// the last of them for RESPAWN, so the company sees itself fall before it falls back; one the section
-    /// killed counts once it may respawn, so a Gloom that refuses it that does not leave it lying.
+    /// killed counts once it may respawn.
     fn fallen_in_darkness(&self) -> bool {
         let keeps = self.players.values().any(|found| found.owner.is_some());
         let mut judged = self.players.values().filter(|found| !keeps || found.owner.is_some());
@@ -130,7 +130,7 @@ impl Room {
             matches!(found.fighter.action, Action::Dead { elapsed } if elapsed >= RESPAWN)
                 || found.standing.may_respawn()
         };
-        (self.court_dark() || self.gloomy()) && !self.players.is_empty() && judged.all(lain)
+        self.court_dark() && !self.players.is_empty() && judged.all(lain)
     }
 
     /// A company fallen together while the Court's Boss stands: each player is told, shots, blows waiting and spells
@@ -149,8 +149,6 @@ impl Room {
             let Some(lain) = self.players.get(&id).map(|found| found.fighter.body) else { continue };
             let body = self.stand_again(id, lain.x, lain.y);
             self.stand_up(id, body, None);
-            // A company all down in a passage zone's dark is as good as respawned: its haul is lost.
-            self.lose_haul(id);
         }
         self.court_start_over();
     }
@@ -269,14 +267,13 @@ impl Room {
     }
 
     /// A fallen player stands again by their own respawn, however they fell: not in a darkness, taking a run's
-    /// revive where it counts them, and in a passage zone with its haul lost.
+    /// revive where it counts them.
     fn respawn(&mut self, id: PlayerId, lain: Body) {
         if self.dark_at([lain.x, lain.y, lain.z]) || !self.revive() {
             return;
         }
         let body = self.stand_again(id, lain.x, lain.y);
         self.stand_up(id, body, None);
-        self.lose_haul(id);
     }
 }
 

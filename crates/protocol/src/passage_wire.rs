@@ -1,12 +1,11 @@
-//! The passages on the wire: a player's asks of them, their dive with its haul and each island's lamps in their gear,
-//! and a passage zone's deal in their snapshot.
+//! The passages on the wire: the numbers of a player's asks of them, and their dive with its haul and each island's
+//! lamps in their gear.
 
 use crate::item_wire::item_offset;
 use crate::messages;
 use flatbuffers::{FlatBufferBuilder, WIPOffset};
 use gear::Character;
 use gear::dive::Route;
-use room::{Asked, PassageAsk, PassageSeen};
 
 /// The passages' asks' numbers: go on through the onward mouth `column`; kindle the dead lamp `column`; light the
 /// lamp; go home; begin a dive at the patrol zone's mouth `column`, its route `slot` (0 public, 1 a company's) and the
@@ -17,45 +16,6 @@ pub const PASSAGE_LIGHT: u8 = 93;
 pub const PASSAGE_HOME: u8 = 94;
 pub const PASSAGE_BEGIN: u8 = 95;
 pub const PASSAGE_OPEN: u8 = 96;
-/// A hold's target as it crosses with none under way.
-pub const NOT_HOLDING: u8 = 254;
-
-/// An ask of the passages as a browser wrote it; none for any other kind.
-#[must_use]
-pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
-    let column = ask.column();
-    Some(Asked::Passage(match ask.kind() {
-        PASSAGE_GO_ON => PassageAsk::GoOn { mouth: column },
-        PASSAGE_KINDLE => PassageAsk::Kindle { lamp: column },
-        PASSAGE_LIGHT => PassageAsk::LightLamp,
-        PASSAGE_HOME => PassageAsk::GoHome,
-        PASSAGE_OPEN => PassageAsk::Open,
-        PASSAGE_BEGIN => {
-            let route = if ask.slot() == 1 { Route::Company } else { Route::Public };
-            PassageAsk::Begin { mouth: column, route, lamp: (ask.node() > 0).then_some(ask.node()) }
-        }
-        _ => return None,
-    }))
-}
-
-/// An ask of the passages' fields, as a browser writes them.
-#[must_use]
-pub fn ask_args(ask: PassageAsk, args: messages::AskArgs<'_>) -> messages::AskArgs<'_> {
-    match ask {
-        PassageAsk::GoOn { mouth } => messages::AskArgs { kind: PASSAGE_GO_ON, column: mouth, ..args },
-        PassageAsk::Kindle { lamp } => messages::AskArgs { kind: PASSAGE_KINDLE, column: lamp, ..args },
-        PassageAsk::LightLamp => messages::AskArgs { kind: PASSAGE_LIGHT, ..args },
-        PassageAsk::GoHome => messages::AskArgs { kind: PASSAGE_HOME, ..args },
-        PassageAsk::Open => messages::AskArgs { kind: PASSAGE_OPEN, ..args },
-        PassageAsk::Begin { mouth, route, lamp } => messages::AskArgs {
-            kind: PASSAGE_BEGIN,
-            column: mouth,
-            slot: u8::from(route == Route::Company),
-            node: lamp.unwrap_or(0),
-            ..args
-        },
-    }
-}
 
 /// The passages' part of a player's gear: their dive and each island's lamps, each left out when there is none.
 pub type Passages<'built> = (
@@ -135,29 +95,6 @@ pub fn passages_of<'built>(
         .collect();
     let lamps = (!lamps.is_empty()).then(|| builder.create_vector(&lamps));
     (dive, lamps)
-}
-
-/// A passage zone's deal as a player's snapshot carries it.
-pub fn seen_offset<'built>(
-    builder: &mut FlatBufferBuilder<'built>,
-    seen: &PassageSeen,
-) -> WIPOffset<messages::PassageSeen<'built>> {
-    let deal = Some(builder.create_string(seen.deal));
-    let (holding, holding_share) = seen.holding.unwrap_or((NOT_HOLDING, 0.0));
-    let args = messages::PassageSeenArgs {
-        deal,
-        done: seen.done,
-        lit: seen.lit,
-        broken: seen.broken,
-        held: seen.held,
-        left: seen.left,
-        wave: seen.wave,
-        open: seen.open,
-        lamp_lit: seen.lamp_lit,
-        holding,
-        holding_share,
-    };
-    messages::PassageSeen::create(builder, &args)
 }
 
 #[cfg(test)]

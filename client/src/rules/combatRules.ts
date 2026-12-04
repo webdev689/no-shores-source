@@ -92,10 +92,6 @@ export interface CombatRules extends FishingRules {
    *  place, a seed and a style) as the ground every later prediction stands on, its jambs and pillars its own walls
    *  and the course empty, as the dungeon's room judges bodies; false if there is none. */
   setDungeon(ask: Readonly<Record<string, string | number>>): boolean;
-  /** Keeps the passage zone an ask names (`passageAsk`'s JSON: its island, week and zone) as the ground every later
-   *  prediction stands on, as its room stands bodies: under ground the Forge's floor and the pieces' solids, above
-   *  ground the hollow's heights and its blocks; false if the ask names no zone. */
-  setPassage(ask: string): boolean;
   /** Keeps the block of a hub town's forest an ask names (`forestAsk`'s JSON: its hub town, week and depth) as the
    *  ground every later prediction stands on, its tract's heights and blocks, as its room stands bodies; false if the
    *  ask names no block. */
@@ -162,7 +158,6 @@ interface FightExports extends FishingExports {
   fighter_ground(address: number, length: number): number;
   fighter_ring(x: number, y: number, radius: number): number;
   fighter_dungeon(address: number, length: number): number;
-  fighter_passage(address: number, length: number): number;
   fighter_forest(address: number, length: number): number;
   fighter_heights(address: number, length: number): number;
   fighter_breach(open: number, tick: number): number;
@@ -240,11 +235,6 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
       course.forget();
       const text = new TextEncoder().encode(JSON.stringify(ask));
       return lend(text, (address) => exports.fighter_dungeon(address, text.length)) === 1;
-    },
-    setPassage: (ask) => {
-      course.forget();
-      const text = new TextEncoder().encode(ask);
-      return lend(text, (address) => exports.fighter_passage(address, text.length)) === 1;
     },
     setForest: (ask) => {
       course.forget();

@@ -101,8 +101,6 @@ pub enum Asked {
     },
     /// An ask at one's guild's outpost (`outpost.rs`).
     Outpost(crate::OutpostAsk),
-    /// An ask of the passages (`passage_asks.rs`).
-    Passage(crate::PassageAsk),
     /// An ask of a hub town's forest (`forest_room.rs`).
     Forest(crate::ForestAsk),
     /// Reads the note beside a forest block's body, by its place among the block's dead (`forest_dead.rs`).
@@ -393,7 +391,6 @@ impl Room {
         if asked == Asked::StopGather {
             found.asks.retain(|held| !matches!(held, Asked::Gather { .. } | Asked::Find { .. } | Asked::CutColours));
             self.stop_gather(player);
-            self.let_go_hold(player);
             self.finds.opening.entry(player).and_modify(|opening| opening.let_go = true);
             self.let_go_colours(player);
             return;
@@ -469,7 +466,6 @@ impl Room {
             Asked::Find { number } => self.open_find(player, number),
             Asked::ClaimGuild { slot } => self.claim_guild(player, slot),
             Asked::Outpost(ask) => self.ask_outpost(player, ask),
-            Asked::Passage(ask) => self.ask_passage(player, ask),
             Asked::Forest(ask) => self.ask_forest(player, ask),
             Asked::ReadNote { dead } => self.read_note(player, dead),
             Asked::TakeLodestone => {

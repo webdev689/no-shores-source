@@ -1,6 +1,6 @@
-// Open ground as the page draws it: a ground the room lays (a block of a hub town's forest, a passage zone's hollow)
-// shown as the islands' layer shows an island, with no sea and no continent's land round it, its heights drawn out to
-// a rim past where its ground ends for a body; and the meadow of the islands' kit's grass and shrubs grown over it.
+// Open ground as the page draws it: a ground the room lays (a block of a hub town's forest) shown as the islands'
+// layer shows an island, with no sea and no continent's land round it, its heights drawn out to a rim past where its
+// ground ends for a body; and the meadow of the islands' kit's grass and shrubs grown over it.
 // Neither the rim nor the meadow stands anything solid, so the page alone draws them and the room's ground and blocks
 // are as it lays them.
 import { groundHeight, type GroundLook } from '../../islands/isleGround.ts';

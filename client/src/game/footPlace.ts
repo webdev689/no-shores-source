@@ -1,7 +1,6 @@
 // Where a player stands on foot and the room they join there: the node's ground, its file for a room playing alone, and
 // what the page hears of the room. The fight's rules on the room's module are made in `footRoom.ts`.
 import { enteringCopy, walkRoom } from './characters/storyWalk.ts';
-import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
 import type { Cache } from './dungeonChest.ts';
@@ -62,8 +61,8 @@ export interface FootContext {
   readonly speak?: Speak;
   /** What the third-person camera keeps a clear line past, beside the place's boxes: a ship's masts and spars. */
   readonly cameraBlocks?: readonly Block[];
-  /** What E does at the passages where the player stands: a patrol zone's mouths, a zone's ways on and lamps. */
-  readonly passageUses?: () => Uses | null;
+  /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
+  readonly forestUses?: () => Uses | null;
   /** Where the place's own frame lies in the world, where it has one (a boarded ship's deck): heard there. */
   readonly laidIn?: () => Lying | null;
 }
@@ -185,8 +184,8 @@ export interface Opened {
  *  encounters. */
 export interface Held {
   gear: GearState | null;
-  /** Alone, the room's word on the player's gear, read only for their public events' chests and the passages' dive
-   *  (which a room alone keeps and gives on): the page dresses and serves nothing else from a character not kept. */
+  /** Alone, the room's word on the player's gear, read only for their public events' chests: the page dresses and
+   *  serves nothing else from a character not kept. */
   alone: GearState | null;
   readonly entrances: Entrances;
   cache: Cache | null;
@@ -203,8 +202,6 @@ export interface Held {
   /** At a guild's outpost, how many plots its room has stood (0 in any other room): its plot is read again on a
    *  change. */
   plots: number;
-  /** In a passage zone, its deal as it stands for the player (none in any other room). */
-  passage: PassageSeenState | null;
   /** A Breach as its run or its gate's zone last said; null in any other room. */
   breach: BreachSeen | null;
   /** The other players' ships lying parked by the island the room stands on, and the traffic ships its seas have taken

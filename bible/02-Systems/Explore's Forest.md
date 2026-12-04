@@ -73,9 +73,9 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   5 degrees. The floor's height is eased between the heights
   written along the trail and its rises, rolling up to 1.2 m away from the trail. Past the floor's edge the bank rises
   to its height, drawn from the tract's range and swinging by up to three tenths round the tract, in 12 m, rough on its
-  face, and the ground ends 2 m past its top, so a body that scrambles up is held there, inside the tract, as in a
-  passage's hollow ([[Passages]]). The ground is a grid of heights 2 m apart over the floors and banks, and 44 m past
-  them, where the page draws the woods on at the bank's top.
+  face, and the ground ends 2 m past its top, so a body that scrambles up is held there, inside the tract. The ground is
+  a grid of heights 2 m apart over the floors and banks, and 44 m past them, where the page draws the woods on at the
+  bank's top.
 - **Its dressing.** From the region's kit (`dress`): cliffs every 9 m along each cliff's stretch, set into the bank at
   the floor's edge facing the trail; stacks and outcrops as written, and boulders scattered off the trail; elder trees
   as written, the kit's tallest tree; great trees, grown 2.4 to 3.4 times over, on a grid over the floor (as thick as
@@ -113,7 +113,7 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   the same (`forest_dead.rs`). The Grey Tithe patrols a ruined village: a band of 2 to 4 at each of its posts, walking
   a beat among its spots where they give one, from depth 6 one band in three led by an Elite and from depth 11 every
   band. A gorge, a ridge, a climb or a cave holds a light band of 2 one block in two; a stand or a glade holds none.
-  Their levels are the hub island's band raised by the depth, as a passage's are ([[Passages]]). A village holds 3 to 5
+  Their levels are the hub island's band raised by the depth. A village holds 3 to 5
   dead, any other block 0 to 2, each at one of its spots: posed where it fell, beside a note, or to search, about a
   third each. Each lies as a forge figure in its `fallen` move, dressed as townsfolk are from its own number.
 - **The dead's notes and searches.** A note is one of the 16 in `content/explore/notes.json`, each a few lines about
@@ -132,10 +132,10 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   questline at a time, kept beside their trip and lasting the week.
 - **Barren blocks.** A glade is always barren, and a stand one week in three, drawn from its own seed, so every copy
   of the block agrees; no other tract is. As a player stands in one, the Grey Tithe's airship brings its foes in
-  waves, each next once the last is down, stood and sent hunting as a passage's are ([[Passages]]): two waves in the
+  waves, each next once the last is down, stood clear of the players and sent hunting the nearest: two waves in the
   first five blocks, one more each five blocks deeper, at most five; each wave two to four foes, one more for each
   player past the first up to three more, from the roster at the block's depth, at its hub town's island's levels
-  raised by depth as a passage zone's are. Until the last wave is down its way on is shut: the room refuses it and the
+  raised by depth. Until the last wave is down its way on is shut: the room refuses it and the
   page says there "The way on stays closed until the last wave is down"; its ways back and home never are. The last
   wave down is told to every player in the block, an event a quest can count (its goal's kind `waves`), and the block
   stays open for its room's life; a new copy of it starts again.
@@ -180,12 +180,12 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   (`room_forest_tract`, `room_forest_heights`), with the middle of the hub's region, whose sky lights it, and where
   nothing grows (under a cave's roof); the page reads both, checking every field before it draws from it, and refuses a
   week or depth the room module would read as another (`startForestDoors`). Page and room lay a tract to the same bits
-  (`content/fingerprints.txt`). The page shows a tract as the islands' layer shows open ground, as a passage's hollow is
-  shown (`tractIsle`), its floor a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown over
-  it off the trail's clear breadth, off its banks' rock, out from under a cave's roof and 3 m clear of the arrival; the
-  meadow stands nothing solid. Its pictures are drawn through the game's own renderer from a rider's eye at the arrival,
-  halfway along the trail, over the whole tract, or on foot at its pond's shore (`forestShot`,
-  `tools/forestShots.json`, `tools/workShots.json`).
+  (`content/fingerprints.txt`). The page shows a tract as the islands' layer shows open ground (`tractIsle`), its floor
+  a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown over it off the trail's clear
+  breadth, off its banks' rock, out from under a cave's roof and 3 m clear of the arrival; the meadow stands nothing
+  solid. Its pictures are drawn through the game's own renderer from a rider's eye at the arrival, halfway along the
+  trail, over the whole tract, or on foot at its pond's shore (`forestShot`, `tools/forestShots.json`,
+  `tools/workShots.json`).
 - **Straight into a block, alone.** Playing alone, the game page's address `?offline&at=<hub town>&forest=<depth>`
   stands the player in that block of the hub town's forest of this week by the rooms' clock, as if they had ridden
   there from the block before: they arrive in the hub town, and once they stand there on foot with their gear heard

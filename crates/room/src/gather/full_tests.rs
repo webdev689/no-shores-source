@@ -1,7 +1,6 @@
 //! A full bag: a material whose stock is full and that nothing asks for is never drawn, a node left nothing to draw is
 //! refused and the page told, and an act under way ends as its node's last material fills. One something asks for is
-//! still drawn, counted and its excess lost (`quests_tests.rs`, `bounties_tests.rs`, `guild_room_tests.rs`); in a
-//! dive, the haul's stock is the one that fills (`passage_play_tests.rs`).
+//! still drawn, counted and its excess lost (`quests_tests.rs`, `bounties_tests.rs`, `guild_room_tests.rs`).
 
 use super::MaterialNode;
 use super::act_tests::{begin, stand, work, xp};

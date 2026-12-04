@@ -212,11 +212,6 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },
     portal: { x: 9, y: 9, z: 0, side: 0, width: 2, height: 3 },
   } as unknown as DungeonLayout;
-  assert.deepEqual(
-    glassOver(null, () => 0, { layout, passage: true }),
-    [],
-    'a passage zone under ground: no way out',
-  );
   const shut = glassOver(null, () => 0, { layout });
   assert.deepEqual(
     shut,

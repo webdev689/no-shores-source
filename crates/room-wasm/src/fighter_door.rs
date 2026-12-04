@@ -149,16 +149,6 @@ pub fn set_platform_ticks(before: u64, tick: u64) {
     PLATFORM_TICKS.with(|kept| kept.set((before, tick)));
 }
 
-/// Keeps a passage zone's ground for predicting a fighter without a room, from the JSON ask `room_open_passage` takes
-/// (its island, week and zone): under ground the Forge's floor and the pieces' solids, above ground the hollow's
-/// heights and its blocks, as `Room::passage` stands bodies on them. Answers whether the ask named a zone.
-pub fn set_passage(text: &[u8]) -> bool {
-    let Some((floor, blocks)) = crate::passage_room_door::ground_of(text) else { return false };
-    FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
-    keep_course(movement::Blocks::new(blocks));
-    true
-}
-
 /// Keeps a block of a hub town's forest's ground for predicting a fighter without a room, from the JSON ask
 /// `room_open_forest` takes (its hub town, week and depth): the tract's heights and its blocks, as `Room::forest`
 /// stands bodies on them. Answers whether the ask named a block.
@@ -370,17 +360,6 @@ pub unsafe extern "C" fn fighter_dungeon(address: *const u8, length: usize) -> u
 pub unsafe extern "C" fn fighter_broken(address: *const u8, length: usize) -> u32 {
     // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
     u32::from(set_broken(unsafe { std::slice::from_raw_parts(address, length) }))
-}
-
-/// Keeps the passage zone asked for by the JSON written at `address` for predicting (`set_passage`); 1 if it was one,
-/// 0 if not.
-///
-/// # Safety
-/// `address` must point at `length` readable bytes, as `reserve` gives.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn fighter_passage(address: *const u8, length: usize) -> u32 {
-    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
-    u32::from(set_passage(unsafe { std::slice::from_raw_parts(address, length) }))
 }
 
 /// Keeps the block of a forest asked for by the JSON written at `address` for predicting (`set_forest`); 1 if it was

@@ -65,7 +65,6 @@ mod lessons;
 pub mod lore;
 mod outpost;
 mod outpost_boss;
-mod passages;
 pub mod patrol;
 pub mod patrol_tasks;
 mod perks;
@@ -114,7 +113,6 @@ pub use forest_waves::{Waves, barren, waves_at};
 pub use guild_book::{GuildSeen, Guilds};
 pub use judging::{Event, EventKind, How};
 pub use outpost::{Errand, Material, OutpostAsk, PENDING, What, guild_key};
-pub use passages::{PassageAsk, PassageSeen, passage_ground};
 pub use perks::trim_of;
 pub use plates::Plate;
 pub use players::{
@@ -290,8 +288,6 @@ pub struct Room {
     pub(crate) respawning: revive::Respawning,
     /// What brings foes now, the Tithe's airships and the Lattice's crowns, and the foes arriving (`arrivals.rs`).
     pub(crate) arrivals: arrivals::Arrivals,
-    /// A passage zone's deal and its dive's word, or a patrol zone's mouths into its passages (`passages.rs`).
-    pub(crate) passage: Option<passages::Passage>,
     /// A block of a hub town's forest, or its hub town's ride's end into it (`forest_room.rs`).
     pub(crate) forest: Option<forest_room::Forest>,
     /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
@@ -390,7 +386,6 @@ impl Room {
             breach_gate: None,
             respawning: revive::Respawning::default(),
             arrivals: arrivals::Arrivals::default(),
-            passage: None,
             forest: None,
             ring: None,
         }
@@ -478,7 +473,6 @@ impl Room {
             found.waiting.pop_front();
             found.acknowledged = found.acknowledged.wrapping_add(1);
         }
-        let first = found.received == 0;
         found.received = input.sequence;
         found.plate.menu = input.menu;
         found.shown_tick = found.shown_tick.max(input.seen.min(self.clock));
@@ -495,8 +489,6 @@ impl Room {
         // A player never begins a telegraphed blow.
         input.intent.combat.telegraph = None;
         found.waiting.push_back(input);
-        // A first input here: one the passages stood on an arrival has seen it now (`landing.rs`).
-        self.arrival_seen(player, first);
         Ok(())
     }
 
@@ -537,7 +529,6 @@ impl Room {
         self.keep_checkpoints(checkpoint);
         self.keep_public();
         self.keep_cache();
-        self.keep_passage();
         self.keep_forest_waves();
         self.keep_quests();
         self.keep_lessons();
@@ -564,8 +555,6 @@ mod climb_tests;
 mod commons_tests;
 #[cfg(test)]
 mod course_tests;
-#[cfg(test)]
-mod deal_measure_tests;
 #[cfg(test)]
 mod faction_tests;
 #[cfg(test)]

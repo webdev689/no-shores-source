@@ -193,18 +193,6 @@ fn a_dungeons_vein_is_worked_once_each_run_by_each_account() {
     assert!(!room.nodes_for(back).any(|(index, _)| index == number), "spent for the run, however long it lasts");
 }
 
-#[test]
-fn a_passages_vein_is_quarried_and_pictured_as_ore() {
-    let resources = &gear::catalogue::catalogue().resources;
-    for (number, resource) in resources.iter().enumerate() {
-        let vein = MaterialNode::vein([0.0; 3], u8::try_from(number).expect("few"));
-        assert_eq!(vein.skill, Skill::Quarrying, "{}", resource.id);
-        let pictured = vein.pictured().and_then(|at| resources.get(usize::from(at))).expect("pictured");
-        assert_eq!(MaterialNode::of_resource([0.0; 3], vein.pictured().expect("a pile")).skill, Skill::Quarrying);
-        assert!(pictured.id == resource.id || pictured.id == "cairn_iron", "{}: {}", resource.id, pictured.id);
-    }
-}
-
 const HUB: &str = "underbough";
 const WEEK: u64 = 2_900;
 
