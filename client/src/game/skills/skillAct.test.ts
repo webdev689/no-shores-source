@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import bank from '../../../../content/audio/sounds.json' with { type: 'json' };
+import listed from '../../../../content/audio/freesound.json' with { type: 'json' };
+import { LINE_SOUNDS } from '../fishing/footFishing.ts';
 import type { Vec3 } from './contact.ts';
 import { LANDS_S, SWING_S } from './swing.ts';
 import { cutPoint } from './treeFall.ts';
@@ -210,7 +211,7 @@ test('the tree answers each blow: its cut deepens, it shudders, and the last fel
   assert.ok(act.work.kind === 'tree' && Math.abs((act.work.felled?.since ?? 0) - since - 1) < 1e-6, 'still falling');
 });
 
-test('the rock cracks wider each blow and breaks on the last; plants go one a reap; sounds are on the sheet', () => {
+test('the rock cracks wider each blow and breaks on the last; plants go one a reap', () => {
   const rock = startAct('quarrying', 0, ROCK);
   run(rock, SWING_S, { press: true });
   assert.deepEqual(rock.work.kind === 'rock' && [rock.work.crack, rock.work.broken], [0.5, false]);
@@ -224,7 +225,19 @@ test('the rock cracks wider each blow and breaks on the last; plants go one a re
   const patch = startAct('gathering', 0, PATCH);
   run(patch, 1, { held: true, pitch: AT_PATCH });
   assert.deepEqual(patch.work, { kind: 'patch', down: [2, 1, 3] });
-  const sheet = new Set(Object.keys(bank.sounds));
-  for (const sounds of Object.values(ACT_SOUNDS))
-    for (const sound of Object.values(sounds)) if (sound) assert.ok(sheet.has(sound), sound);
+});
+
+test("every life skill's sound is searched for, and every one searched for plays", () => {
+  const named = [
+    ...Object.values(ACT_SOUNDS).flatMap((sounds) => Object.values(sounds)),
+    ...Object.values(LINE_SOUNDS),
+  ];
+  const searched = new Set(listed.cues.map((cue) => cue.id));
+  for (const sound of named) if (sound) assert.ok(searched.has(sound), `${sound} is searched for`);
+  const skills = [...searched].filter((id) => id.startsWith('skill.'));
+  assert.deepEqual(
+    skills.filter((id) => !named.includes(id)),
+    [],
+    'and each skill cue searched for plays',
+  );
 });

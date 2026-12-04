@@ -5,7 +5,7 @@ import type { LinesHeard } from '../../network/anglerMessages.ts';
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
-import { type AnglerHere, FootFishing, ROD_HELD, ROD_PUT_AWAY, lineDeed, pondAt } from './footFishing.ts';
+import { type AnglerHere, FootFishing, LINE_SOUNDS, ROD_HELD, ROD_PUT_AWAY, lineDeed, pondAt } from './footFishing.ts';
 import { actView } from './fishAct.ts';
 import { rodTip } from '../../firstperson/rodFrames.ts';
 
@@ -193,4 +193,24 @@ test("in the first person the player's own line is tied at the rod's tip as draw
     'the own line moved',
   );
   assert.deepEqual(asked, [rodTip(actView(waiting))], 'at the tip the hand shows for its state');
+});
+
+test("another's line sounds its bite at its float, and its cast at the rod; a line first seen sounds nothing", () => {
+  const fishing = new FootFishing(RULES);
+  fishing.frame(HERE, null);
+  const other = { player: 2, act: actAt(2, { 5: 6, 6: 90 }), from: [0, 1, 0] as const, node: 2 };
+  const heard = (act: Float64Array) => {
+    fishing.heard({ anglers: [{ ...other, act }], acknowledged: 0 }, 1, 0);
+    fishing.marks([0, -10, 3], 0, () => 0.5);
+    return fishing.sounds;
+  };
+  assert.deepEqual(heard(actAt(2, { 5: 6, 6: 90 })), [], 'first seen');
+  const [bite] = heard(actAt(3, { 5: 6, 6: 90 }));
+  assert.equal(bite?.cue, LINE_SOUNDS.bite);
+  assert.deepEqual(bite?.at.slice(0, 2), [2, 0], 'on its water');
+  heard(actAt(0));
+  assert.deepEqual(
+    heard(actAt(1, { 5: 6, 6: 90 })).map((sound) => sound.cue),
+    [LINE_SOUNDS.cast],
+  );
 });

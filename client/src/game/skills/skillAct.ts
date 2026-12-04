@@ -113,12 +113,33 @@ const SHAPE_OF: Readonly<Record<Skill, NodeShape['kind']>> = {
   gathering: 'patch',
 };
 
-/** The sound sheet's recording (content/audio/sounds.json) each beat plays, by skill; null where none is picked yet,
- *  a hook named for one. */
+/** The cue (content/audio/freesound.json) each beat plays, by skill, silent until the owner picks its recording; null
+ *  for none. A clean blow plays its own in place of the plain one. */
 export const ACT_SOUNDS: Readonly<Record<Skill, Readonly<Record<Beat, string | null>>>> = {
-  forestry: { swing: 'swing.heavy', land: 'hit.blade', clean: null, creak: null, bruise: null, done: null },
-  quarrying: { swing: 'swing.heavy', land: 'hit.blunt', clean: null, creak: null, bruise: null, done: null },
-  gathering: { swing: null, land: null, clean: null, creak: null, bruise: null, done: null },
+  forestry: {
+    swing: 'swing.heavy',
+    land: 'skill.chop',
+    clean: 'skill.chop.clean',
+    creak: 'skill.tree.creak',
+    bruise: null,
+    done: 'skill.tree.fall',
+  },
+  quarrying: {
+    swing: 'swing.heavy',
+    land: 'skill.pick',
+    clean: 'skill.pick.clean',
+    creak: null,
+    bruise: null,
+    done: 'skill.rock.break',
+  },
+  gathering: {
+    swing: 'skill.reap.swing',
+    land: 'skill.reap.cut',
+    clean: null,
+    creak: null,
+    bruise: 'skill.reap.trample',
+    done: null,
+  },
 };
 
 /** How far a landed blow dips the hands (design pixels) and the look (degrees), plain and clean, easing back over

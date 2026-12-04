@@ -4,6 +4,7 @@
 // casts no line after it.
 import type { Fighting } from '../combat/fighting.ts';
 import { screenMuzzle } from '../combat/tracers.ts';
+import type { HeardSound } from '../combat/worldSounds.ts';
 import type { Orbit } from '../editor/orbit.ts';
 import type { Walker } from '../player/walker.ts';
 import type { CombatRules } from '../rules/combatRules.ts';
@@ -51,6 +52,11 @@ export class FootSkills {
     const fished = this.fishing.frame({ ...here, held: held && !this.heldThrough }, other);
     walker.rod = this.fishing.held(moves);
     return this.act.using(fished);
+  }
+
+  /** What the work and every line near sounded this frame, once `marks` has drawn them. */
+  get heard(): HeardSound[] {
+    return [...this.act.drawn.heard, ...this.fishing.sounds];
   }
 
   /** The marks of the work and of every line near, seen from `eye` at `now` (`FootFishing.marks`). In the first person

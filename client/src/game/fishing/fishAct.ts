@@ -80,3 +80,29 @@ export function actView(numbers: ArrayLike<number>): ActView {
 
 /** Whether an act's line is out: begun and not ended. */
 export const lineOut = (numbers: ArrayLike<number> | null): boolean => numbers !== null && (numbers[0] ?? 5) < 5;
+
+/** What a line did between two frames, for its sounds: thrown, the float landing, a nibble begun, the bite, the reel
+ *  drawing a step in, a fighter darting off, a fish landed, a fish lost on the line (the hook slipped or the fight run
+ *  too long). */
+export type LineBeat = 'cast' | 'plop' | 'nibble' | 'bite' | 'reel' | 'splash' | 'landed' | 'snap';
+/** How many steps of the reel's fill each sound its turn. */
+export const REEL_STEPS = 8;
+
+/** The beats from `before` to `now`; none for a line first seen. */
+export function lineBeats(before: ActView | null, now: ActView): LineBeat[] {
+  if (!before) return [];
+  const was = before.phase;
+  const beats: LineBeat[] = [];
+  if (now.phase !== was) {
+    if (now.phase === 'fly') beats.push('cast');
+    if (now.phase === 'wait' && was === 'fly') beats.push('plop');
+    if (now.phase === 'tug') beats.push('bite');
+    if (now.phase === 'done' && now.ending === 'landed') beats.push('landed');
+    if (now.phase === 'done' && (now.ending === 'slipped' || now.ending === 'slow')) beats.push('snap');
+  }
+  if (now.phase === 'wait' && was === 'wait' && before.nibble === 0 && now.nibble > 0) beats.push('nibble');
+  if (now.phase === 'haul' && now.darting && !(was === 'haul' && before.darting)) beats.push('splash');
+  const step = (fill: number) => Math.floor(fill * REEL_STEPS);
+  if (now.phase === 'haul' && was === 'haul' && step(now.fill) > step(before.fill)) beats.push('reel');
+  return beats;
+}

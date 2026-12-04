@@ -3791,7 +3791,7 @@
     {
       "id": "skill.tree.creak",
       "use": "A cut tree's trunk groaning long as it starts to give",
-      "query": "tree creak groan",
+      "query": "tree creak",
       "seconds": [
         1.0,
         4.0
@@ -3827,7 +3827,7 @@
     {
       "id": "skill.rock.break",
       "use": "A rock splitting with a sharp crack and falling apart",
-      "query": "rock crack break",
+      "query": "rock crack",
       "seconds": [
         0.4,
         3.0
@@ -3854,7 +3854,7 @@
     {
       "id": "skill.reap.trample",
       "use": "Leaves and plants rustling as a foot treads among them",
-      "query": "rustling plants step",
+      "query": "rustle leaves",
       "seconds": [
         0.2,
         1.5
@@ -3893,7 +3893,7 @@
     {
       "id": "skill.fish.bite",
       "use": "The float pulled under as a fish takes the bait, a quick plunk",
-      "query": "water plunk",
+      "query": "plop",
       "seconds": [
         0.1,
         1.0
@@ -3923,7 +3923,7 @@
     {
       "id": "skill.fish.landed",
       "use": "A fish lifted dripping from the water",
-      "query": "fish out of water",
+      "query": "fish flop",
       "seconds": [
         0.3,
         2.5
