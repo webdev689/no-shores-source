@@ -154,6 +154,12 @@ them.
 | Rubble | Eight rocks, two courses of two and two of one each side of its crack, stretched to their places | A rock for each of the procedural heap's stones would add tens of thousands of triangles, rebuilt each frame as it clears |
 | A pillar's drums | Lying, cut from the square broken pillar; standing and toppling as before | Standing, it matches the dungeon's other pillars; the round pillar is not the rules' square one |
 | A scaffold | The timber pier in the mines and the chalk only | Elsewhere it is dressed timber, not a mine's |
+| A chamber's picks | The chapel's altar the stone altar, its candles standing on it taller; the pit's carts the mine cart, its winch the covered well, its rope leaving the well's front at its axle, the chain hoist hanging where the cage hangs, and its lanterns and the ship's the wooden lantern, on a post's head or under its hook | Each fits its piece's box whole; the altar stands 0.81 m in a box 1 m high, and its candles' flames stay by the lights the rules set |
+| A chapel's pews | Drawn as before | The pick is 1.08 m deep and 1.37 m high; whole in a pew's box, 0.4 m deep and 0.55 m high so foes find a way between the rows, it would be a bench 0.96 m long and 0.51 m high, several to a row, its seat under the water |
+| The pit's headframe | Drawn as before | The watchtower's legs stand 3 m apart; whole in the pit's box it would stand 2.7 m wide over the open pit, its feet on nothing, while the rules' legs stand at the pit's corners 5.9 or 9.1 m apart |
+| The ship's hull | Drawn as before | Upright with its breach to the cave, the box's 4.6 m height holds it to 12.8 m of the 15.6 to 22 m the hull, bow, stern and keel span (58 to 82%), 2.95 m wide between sides 5.5 m apart, its deck 1.1 m over the floor; on its side it fills 74 to 100%, but its breach faces the vault and its bottom or deck stands across the breach a body walks in by |
+| The mine timber | Worn nowhere | A post and beam 3.2 m wide and 3.4 m high: whole in a lantern's post, a headframe's leg or the ladder it would stand under 0.7 m high; it could shore a mine's doorway or the pit's walls |
+| The crates, the coffin and the urn | Worn nowhere | No piece the rules lay is one: the ship's hold holds barrels, no relic is a coffin or an urn, and no crypt lays a coffin; the crates could be a hold's or a mine's stores, the coffin a crypt's tomb, the urn a barrow's relic |
 
 ## The hand-built rooms
 

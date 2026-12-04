@@ -1,13 +1,15 @@
 // The owner's CC0 picks as the page wears them over the pieces the rules lay (`dungeonCc0*.ts`): each pick it asks
 // for is in the pack and laid somewhere, each lies inside the box it dresses, a drawn-only one stands clear of every
-// ledge, the floor's walk and every doorway, a dungeon with no pack is drawn as it was, and a great space or a room
-// adds few enough triangles to the frame. Needs DUNGEON_MODULES naming a build's folder with its cc0.modules.
+// ledge, the floor's walk and every doorway, a dungeon with no pack is drawn as it was, and a great space, a room or a
+// chamber adds few enough triangles to the frame. Needs DUNGEON_MODULES naming a build's folder with its cc0.modules.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { meshBuilder, type MeshBuilder } from '../models/model.ts';
 import { BREAKABLE, CRUMBLE_S } from './dungeonBreakables.ts';
 import type { Cc0 } from './dungeonCc0.ts';
+import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
+import { chamberMesh } from './dungeonChambers.ts';
 import { cellAt, comingMesh, RUBBLE } from './dungeonCollapses.ts';
 import { worksCrossing } from './dungeonCrossings.ts';
 import { muralMesh, statueMesh } from './dungeonDress.ts';
@@ -91,11 +93,12 @@ const breaking = (layout: DungeonLayout, seconds: number | null) =>
     const fallen = seconds === null ? null : Math.min(1, seconds / CRUMBLE_S);
     return [{ kind, solid: solid as Box, index, fallen, ...(kind > RUBBLE ? { prop } : {}) }];
   });
-/** Everything in a dungeon that may wear a pick, drawn with `cc0`: its great spaces, its murals and statues, and what
- *  comes down standing, falling and lying, as one mesh; and its relics turned two ways. */
+/** Everything in a dungeon that may wear a pick, drawn with `cc0`: its great spaces, its chamber, its murals and
+ *  statues, and what comes down standing, falling and lying, as one mesh; and its relics turned two ways. */
 function everything(layout: DungeonLayout, cc0: Cc0 | null) {
   const mesh = drawn((into) => {
     grandeurMesh(into, layout, cc0);
+    chamberMesh(into, layout, [67, 0], cc0);
     for (const mural of layout.murals ?? []) muralMesh(into, layout, mural, 0, cc0);
     for (const statue of layout.statues ?? []) statueMesh(into, layout, statue, 0, cc0);
     for (const seconds of [null, 0.3, 0.7, CRUMBLE_S])
@@ -148,6 +151,11 @@ test('every pick the page asks for is in the pack and its kits, and each is laid
     'cc0.wall.ruin',
     'cc0.mine.scaffold',
     'cc0.rubble.1',
+    'cc0.chapel.altar',
+    'cc0.mine.cart',
+    'cc0.mine.winch',
+    'cc0.mine.hoist',
+    'cc0.mine.lantern',
   ])
     assert.ok(asked.has(name), `${name} is never asked for`);
 });
@@ -394,8 +402,45 @@ test('a mill wheel turns under its waterfall clear of every ledge, the floor’s
   assert.ok(wheels > 0, 'some mines waterfall turns a wheel');
 });
 
-/** The most triangles the picks may add to a great space or a room. */
+/** The most triangles the picks may add to a great space, a room or a chamber. */
 const MOST_ADDED = 40_000;
+/** The chambers' pieces that wear a pick: the pews, the headframe, the hull and the gaol's would not read whole. */
+const CHAMBER_WORN = ['altar', 'cage', 'cart', 'lantern', 'post', 'winch'];
+
+test("each chamber piece's pick lies inside its box, and only the pieces it suits wear one", (context) => {
+  if (!ready(context)) return;
+  const cc0 = cc0Of(PACK!);
+  const worn = new Map<string, number>();
+  for (const [style, seed, layout] of LAYOUTS)
+    for (const piece of layout.chamber?.pieces ?? []) {
+      const mesh = meshBuilder();
+      if (!cc0ChamberPick(mesh, cc0, piece, [0, 4])) continue;
+      const points = pointsOf(mesh);
+      assert.ok(points.length > 0, `${style} ${seed} ${piece.kind} laid`);
+      for (const point of points) assert.ok(inBox(point, piece.box, FIT_M), `${style} ${seed} ${piece.kind} ${point}`);
+      worn.set(piece.kind, (worn.get(piece.kind) ?? 0) + 1);
+    }
+  assert.deepEqual([...worn.keys()].sort(), CHAMBER_WORN, JSON.stringify([...worn]));
+});
+
+test('with no pack a chamber is drawn as it was; with it all but the gaol wear picks, 40,000 at most', (context) => {
+  if (!ready(context)) return;
+  const kinds = new Set<string>();
+  for (const [style, seed, layout] of LAYOUTS) {
+    const chamber = layout.chamber;
+    if (!chamber) continue;
+    const [plain, lacking, worn] = [null, cc0Of(EMPTY), cc0Of(PACK!)].map((each) =>
+      drawn((mesh) => chamberMesh(mesh, layout, [67, 0], each)).model(),
+    );
+    for (const key of ['positions', 'indices', 'parts'] as const)
+      assert.deepEqual(lacking![key], plain![key], `${style} ${seed} ${chamber.kind} ${key}`);
+    const added = (worn!.indices.length - plain!.indices.length) / 3;
+    assert.equal(added !== 0, chamber.kind !== 'gaol', `${style} ${seed} ${chamber.kind} adds ${added}`);
+    assert.ok(added <= MOST_ADDED, `${style} ${seed} ${chamber.kind} adds ${added}`);
+    kinds.add(chamber.kind);
+  }
+  assert.deepEqual([...kinds].sort(), ['chapel', 'gaol', 'pit', 'ship']);
+});
 
 test('a great space or a room adds no more than 40,000 triangles wearing the picks', (context) => {
   if (!ready(context)) return;

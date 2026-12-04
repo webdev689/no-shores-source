@@ -1,7 +1,8 @@
 // The sunken ship's pieces drawn (dungeonChambers.ts draws a chamber): its hull keeled over and half buried, the keel
 // past its upturned side, the breach, the mast's stump and its spar across the cave, the spilt barrels, the hold's
-// lantern and the fungus on the wreck.
+// lantern (the owner's CC0 lantern where its pack has come) and the fungus on the wreck.
 import type { MeshBuilder } from '../models/model.ts';
+import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
 import { type ChamberLayout, type ChamberPieceLaid } from './dungeonChamberLaid.ts';
 import { beam, digLantern, stone } from './dungeonDigShapes.ts';
 import { framed, lathe, outFace, seeded, sideWay } from './dungeonShapes.ts';
@@ -270,7 +271,7 @@ export function barrel(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pic
     );
 }
 
-/** The lantern hung in the hold from a deck beam left across it, rolled with the hull. */
+/** The lantern, or the CC0 lantern, hung in the hold from a deck beam left across it, rolled with the hull. */
 export function lantern(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures, chamber: ChamberLayout): void {
   const seen = seenOf(piece);
   const [x, y] = seen.middle;
@@ -286,7 +287,7 @@ export function lantern(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pi
     0.2,
     0.2,
   );
-  digLantern(mesh, [x, y, seen.bottom + 0.2], hook);
+  if (!cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim)) digLantern(mesh, [x, y, seen.bottom + 0.2], hook);
 }
 
 /** Fungus glowing on the wreck: a cluster of pale caps on thin stems. */

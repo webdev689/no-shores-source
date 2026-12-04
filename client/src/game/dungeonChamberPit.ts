@@ -1,11 +1,13 @@
 // The great pit's pieces drawn (dungeonChambers.ts draws a chamber): its railing, its shored hollow, the headframe
-// and great wheel over it, the ladder, the cage on its rope, the cart rails and cart, the winch and the lantern posts.
+// and great wheel over it, the ladder, the cage on its rope, the cart rails and cart, the winch and the lantern posts;
+// the cage, the cart, the winch and a post's lantern the owner's CC0 pick for it where its pack has come.
 import type { MeshBuilder } from '../models/model.ts';
 import { type ChamberLayout, type ChamberPieceLaid } from './dungeonChamberLaid.ts';
 import { COLOUR, face } from './dungeonMesh.ts';
 import { beam, digLantern, standing } from './dungeonDigShapes.ts';
 import { block, outFace } from './dungeonShapes.ts';
-import { type Point, type Pictures, ROPE, seenOf, pointAt, lying, unitOf } from './dungeonChamberShapes.ts';
+import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
+import { type Point, type Pictures, type Seen, ROPE, seenOf, pointAt, lying, unitOf } from './dungeonChamberShapes.ts';
 
 /** The great pit's railing: timber posts round its edge and two rails between them. */
 export function railing(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): void {
@@ -131,9 +133,25 @@ export function ladder(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pic
     beam(mesh, pictures.timber, pointAt(seen, 0, -0.25, up), pointAt(seen, 0, 0.25, up), 0.04, 0.04);
 }
 
-/** The cage on its rope under the great wheel: iron bars round an open frame, its rope up over the wheel. */
+/** The cage on its rope under the great wheel: iron bars round an open frame, or the CC0 hoist hanging in its
+ *  place, its rope up over the wheel. */
 export function cage(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures, chamber: ChamberLayout): void {
   const seen = seenOf(piece);
+  if (!cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim)) cageBars(mesh, seen, pictures);
+  const top = wheelTop(chamber);
+  if (top)
+    beam(
+      mesh,
+      ROPE,
+      pointAt(seen, 0, 0, seen.top),
+      [top[0] - seen.ahead[0] * 0.95, top[1] - seen.ahead[1] * 0.95, top[2] - 0.9],
+      0.04,
+      0.04,
+    );
+}
+
+/** The cage's own iron bars round its open frame, on a timber floor. */
+function cageBars(mesh: MeshBuilder, seen: Seen, pictures: Pictures): void {
   const [long, wide] = [seen.long / 2, seen.wide / 2];
   const corner = (ahead: number, side: number, up: number) => pointAt(seen, ahead * long, side * wide, up);
   const ring = [
@@ -169,16 +187,6 @@ export function cage(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictu
     seen.bottom,
     seen.bottom + 0.06,
   );
-  const top = wheelTop(chamber);
-  if (top)
-    beam(
-      mesh,
-      ROPE,
-      pointAt(seen, 0, 0, seen.top),
-      [top[0] - seen.ahead[0] * 0.95, top[1] - seen.ahead[1] * 0.95, top[2] - 0.9],
-      0.04,
-      0.04,
-    );
 }
 
 /** The cart rails round the pit: two iron rails on timber sleepers along each side of their loop. */
@@ -211,8 +219,9 @@ export function rails(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pict
   });
 }
 
-/** An ore cart on the rails: a timber tub flaring up from its iron wheels, banded with iron. */
+/** An ore cart on the rails: a timber tub flaring up from its iron wheels, banded with iron; or the CC0 cart. */
 export function cart(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): void {
+  if (cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim)) return;
   const seen = seenOf(piece);
   const [x, y] = seen.middle;
   const [halfX, halfY] = [
@@ -301,9 +310,18 @@ export function cart(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictu
     }
 }
 
-/** The winch past the rails: a drum on two timber cheeks, a crank, and its rope up to the great wheel. */
+/** The winch past the rails: a drum on two timber cheeks and a crank, or the CC0 covered well; its rope up to the
+ *  great wheel. */
 export function winch(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures, chamber: ChamberLayout): void {
   const seen = seenOf(piece);
+  const from = cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim) ?? winchDrum(mesh, seen, pictures);
+  const top = wheelTop(chamber);
+  if (top)
+    beam(mesh, ROPE, from, [top[0] + seen.ahead[0] * 0.95, top[1] + seen.ahead[1] * 0.95, top[2] - 0.9], 0.04, 0.04);
+}
+
+/** The winch's own drum on two timber cheeks, and its crank; where its rope leaves the drum. */
+function winchDrum(mesh: MeshBuilder, seen: Seen, pictures: Pictures): Point {
   const half = seen.wide / 2 - 0.08;
   for (const side of [-half, half])
     standing(mesh, pictures.timber, pointAt(seen, 0, side, seen.bottom), seen.turn, [
@@ -321,21 +339,13 @@ export function winch(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pict
   ]);
   beam(mesh, pictures.iron, pointAt(seen, 0, half, axle), pointAt(seen, 0, half + 0.2, axle), 0.05, 0.05);
   beam(mesh, pictures.iron, pointAt(seen, 0, half + 0.2, axle), pointAt(seen, 0.1, half + 0.2, axle - 0.4), 0.04, 0.04);
-  const top = wheelTop(chamber);
-  if (top)
-    beam(
-      mesh,
-      ROPE,
-      pointAt(seen, 0, 0, axle + 0.28),
-      [top[0] + seen.ahead[0] * 0.95, top[1] + seen.ahead[1] * 0.95, top[2] - 0.9],
-      0.04,
-      0.04,
-    );
+  return pointAt(seen, 0, 0, axle + 0.28);
 }
 
-/** A lantern on a timber post at the pit's corner, burning where its glow is. */
+/** A lantern, or the CC0 lantern, on a timber post at the pit's corner, burning where its glow is. */
 export function post(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): void {
   const [minX, minY, maxX, maxY, bottom, top] = piece.box;
   block(mesh, pictures.timber, [minX, minY, maxX, maxY], bottom, top - 0.4);
-  digLantern(mesh, [(minX + maxX) / 2, (minY + maxY) / 2, top - 0.15], top + 0.1);
+  if (!cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim))
+    digLantern(mesh, [(minX + maxX) / 2, (minY + maxY) / 2, top - 0.15], top + 0.1);
 }

@@ -1,6 +1,8 @@
-// What the hand-built chambers' pieces are drawn with (dungeonChambers.ts draws them): the pictures a chamber is
-// drawn in, a piece's box seen from the side it faces, a round solid lying between two points, and an iron grille.
+// What the hand-built chambers' pieces are drawn with (dungeonChambers.ts draws them): the pictures and picks a
+// chamber is drawn in, a piece's box seen from the side it faces, a round solid lying between two points, and an iron
+// grille.
 import type { MeshBuilder } from '../models/model.ts';
+import type { Cc0 } from './dungeonCc0.ts';
 import { type ChamberPieceLaid } from './dungeonChamberLaid.ts';
 import { COLOUR } from './dungeonMesh.ts';
 import { beam } from './dungeonDigShapes.ts';
@@ -9,7 +11,8 @@ import { framed, lathe, sideWay } from './dungeonShapes.ts';
 export type Point = readonly [number, number, number];
 export type Picture = readonly [number, number];
 
-/** What a chamber is drawn in: its room's stone, trim and floor, the climate's timber, iron, and its water. */
+/** What a chamber is drawn in: its room's stone, trim and floor, the climate's timber, iron, its water, and the
+ *  owner's CC0 picks where their pack has come (`cc0ChamberPick`). */
 export interface Pictures {
   readonly stone: Picture;
   readonly trim: Picture;
@@ -17,6 +20,7 @@ export interface Pictures {
   readonly timber: Picture;
   readonly iron: Picture;
   readonly water: Picture;
+  readonly cc0: Cc0 | null;
 }
 
 /** A piece's box seen from the side it faces: its middle on its floor, its way ahead and to its left, how long it is

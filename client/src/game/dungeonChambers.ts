@@ -1,8 +1,8 @@
 // The hand-built chambers drawn (crates/dungeon/src/chamber.rs lays them): each piece of a flooded chapel, a mine's
 // great pit, a sunken ship and a drowned gaol by a function of its own from its box and the side it faces, in the
-// room's own stone, the climate's timber and iron; the still water over a flooded chamber's floor. A piece the rules
-// stand as several solids is drawn once, by the piece that names it: a headframe draws its legs, a hull its sides,
-// bow and stern. Every height is absolute.
+// room's own stone, the climate's timber and iron, or the owner's CC0 pick for it (dungeonCc0Chambers.ts); the still
+// water over a flooded chamber's floor. A piece the rules stand as several solids is drawn once, by the piece that
+// names it: a headframe draws its legs, a hull its sides, bow and stern. Every height is absolute.
 import type { MeshBuilder } from '../models/model.ts';
 import { type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { CHAMBER_STANDS, type ChamberLayout, type ChamberPieceLaid } from './dungeonChamberLaid.ts';
@@ -10,10 +10,13 @@ import { COLOUR, face, IRON, lookOf, ROLE } from './dungeonMesh.ts';
 import { beam, standing, stone } from './dungeonDigShapes.ts';
 import { block, lathe, seeded } from './dungeonShapes.ts';
 import { raised, type StoreyPlane } from './dungeonStoreyPlanes.ts';
+import type { Cc0 } from './dungeonCc0.ts';
+import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
 import {
   type Point,
   type Picture,
   type Pictures,
+  type Seen,
   FLAME,
   WAX,
   SKY,
@@ -43,20 +46,11 @@ function dais(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): v
   );
 }
 
-/** The altar on the dais: a stone block under an overhanging slab, candles burning at both ends. */
+/** The altar on the dais: a stone block under an overhanging slab, or the CC0 pick, candles burning at both ends. */
 function altar(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): void {
   const seen = seenOf(piece);
-  const raised = seen.bottom;
-  standing(mesh, pictures.trim, pointAt(seen, 0, 0, raised), seen.turn, [
-    seen.long - 0.12,
-    seen.wide - 0.12,
-    seen.top - 0.12 - raised,
-  ]);
-  standing(mesh, pictures.stone, pointAt(seen, 0, 0, seen.top - 0.12), seen.turn, [
-    seen.long + 0.12,
-    seen.wide + 0.12,
-    0.12,
-  ]);
+  // On a pick lower than its box, its candles stand taller, so their flames burn where their lights are.
+  const top = cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim)?.[2] ?? altarBlock(mesh, seen, pictures);
   for (const side of [-0.7, -0.55, 0.55, 0.7]) {
     const [x, y] = pointAt(seen, side === -0.55 || side === 0.55 ? 0.12 : 0, side, 0);
     const tall = Math.abs(side) === 0.7 ? 0.16 : 0.1;
@@ -65,8 +59,8 @@ function altar(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): 
       WAX,
       [x, y],
       [
-        [0, seen.top],
-        [0.035, seen.top],
+        [0, top],
+        [0.035, top],
         [0.035, seen.top + tall],
         [0, seen.top + tall],
       ],
@@ -84,6 +78,22 @@ function altar(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): 
       5,
     );
   }
+}
+
+/** The altar's own stone block under its overhanging slab; its top. */
+function altarBlock(mesh: MeshBuilder, seen: Seen, pictures: Pictures): number {
+  const raised = seen.bottom;
+  standing(mesh, pictures.trim, pointAt(seen, 0, 0, raised), seen.turn, [
+    seen.long - 0.12,
+    seen.wide - 0.12,
+    seen.top - 0.12 - raised,
+  ]);
+  standing(mesh, pictures.stone, pointAt(seen, 0, 0, seen.top - 0.12), seen.turn, [
+    seen.long + 0.12,
+    seen.wide + 0.12,
+    0.12,
+  ]);
+  return seen.top;
 }
 
 /** The hole in the vault over the dais: a ragged opening onto the daylight, and the stones fallen from it. */
@@ -283,15 +293,22 @@ function flood(mesh: MeshBuilder, layout: DungeonLayout, chamber: ChamberLayout,
   }
 }
 
-/** Lays the chamber into `plane`'s mesh, from its floor, where it stands on that storey of the whole `layout`. */
-export function layChamber(mesh: MeshBuilder, plane: StoreyPlane, layout: DungeonLayout, timber: Picture): void {
+/** Lays the chamber into `plane`'s mesh, from its floor, where it stands on that storey of the whole `layout`, wearing
+ *  the owner's CC0 picks from `cc0` where their pack has come. */
+export function layChamber(
+  mesh: MeshBuilder,
+  plane: StoreyPlane,
+  layout: DungeonLayout,
+  timber: Picture,
+  cc0: Cc0 | null = null,
+): void {
   const room = layout.chamber && layout.rooms[layout.chamber.room];
-  if (room && (room.storey ?? 0) === plane.storey) chamberMesh(raised(mesh, -plane.floor), layout, timber);
+  if (room && (room.storey ?? 0) === plane.storey) chamberMesh(raised(mesh, -plane.floor), layout, timber, cc0);
 }
 
-/** A dungeon's chamber drawn into `mesh` (heights absolute), in its room's stone and `timber`: nothing where it has
- *  none. */
-export function chamberMesh(mesh: MeshBuilder, layout: DungeonLayout, timber: Picture): void {
+/** A dungeon's chamber drawn into `mesh` (heights absolute), in its room's stone and `timber` and the CC0 picks from
+ *  `cc0` where their pack has come: nothing where it has none. */
+export function chamberMesh(mesh: MeshBuilder, layout: DungeonLayout, timber: Picture, cc0: Cc0 | null = null): void {
   const chamber = layout.chamber;
   const room = chamber ? layout.rooms[chamber.room] : undefined;
   if (!chamber || !room) return;
@@ -303,6 +320,7 @@ export function chamberMesh(mesh: MeshBuilder, layout: DungeonLayout, timber: Pi
     timber,
     iron: IRON,
     water: [COLOUR.water, set],
+    cc0,
   };
   if (chamber.water > 0) flood(mesh, layout, chamber, pictures.water);
   for (const piece of chamber.pieces) {

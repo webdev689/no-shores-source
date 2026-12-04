@@ -254,7 +254,7 @@ export class DungeonView {
         dressing.lay(mesh, plane);
         layDread(mesh, plane, joined(plane.storey).opened);
         layDig(mesh, plane, digOf(layout)?.storeys[plane.storey], { timber: wood }, props);
-        layChamber(mesh, plane, layout, wood);
+        layChamber(mesh, plane, layout, wood, dressing.cc0);
         layEncounters(mesh, plane.layout);
         layDress(mesh, plane, dressing.cc0);
       },

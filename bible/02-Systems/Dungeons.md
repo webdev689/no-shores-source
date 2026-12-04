@@ -140,6 +140,7 @@ code:
   - client/src/game/dungeonCc0Rooms.ts#cc0Relief
   - client/src/game/dungeonCc0Rooms.ts#cc0Ring
   - client/src/game/dungeonCc0Rooms.ts#cc0Heap
+  - client/src/game/dungeonCc0Chambers.ts#cc0ChamberPick
 ---
 # Dungeons
 
@@ -1450,7 +1451,11 @@ as standing none (`readDungeon`).
   lying tilted with its chains coiled in it, its candles the page's own; a toppled pillar's drums cut from the broken
   pillar, capped where they broke; a leaning wall the ruined wall and a scaffold in the mines or the chalk the timber
   pier, standing and tipping (what they break into is drawn as before); and rubble heaped of the mossy rocks, a few
-  each side of its lit crack, clearing as before.
+  each side of its lit crack, clearing as before. A chamber's (`dungeonCc0Chambers.ts`), each whole in its piece's box
+  and turned to the side it faces: the chapel's altar the stone altar, its candles standing on it taller so their
+  flames burn where their lights are; the pit's carts the mine cart, its winch the covered well, its rope leaving the
+  well's front at its axle, the chain hoist hanging where the cage hangs, and its lanterns and the ship's the wooden
+  lantern, on a post's head or under its hook. The pews, the headframe, the hull and the gaol are drawn as before.
 
 ## The CC0 pieces
 
