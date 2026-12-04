@@ -59,23 +59,28 @@ const CLIMATES: [(&str, Option<&str>, Option<&str>); 9] = [
 ];
 
 /// Each climate's woods: the trees its nature grows tall in its groves, each with its share of a wood's trees, as its
-/// cast's chances share them (client/src/nature: the tall kinds that sway, not rock). shortcut: copied from the
-/// casts, read them from one table if either ever changes.
-const WOODS: [(&str, &[(&str, f64)]); 9] = [
-    ("temperate-coast", &[("oak", 0.61), ("pine", 0.39)]),
-    ("highland", &[("fir", 0.72), ("birch", 0.28)]),
-    ("woodland", &[("oak", 0.44), ("beech", 0.4), ("fir", 0.16)]),
-    ("steppe", &[("birch", 1.0)]),
-    ("tundra", &[("spruce", 0.77), ("dead tree", 0.23)]),
-    ("desert", &[("date palm", 0.96), ("cactus", 0.04)]),
-    ("savanna", &[("acacia", 0.83), ("baobab", 0.17)]),
-    ("rainforest", &[("canopy tree", 0.76), ("giant", 0.12), ("palm", 0.12)]),
-    ("swamp", &[("mangrove", 0.74), ("cypress", 0.26)]),
+/// cast's chances share them (client/src/nature: the tall kinds that sway, not rock), and how far its crown reaches
+/// from its foot at its largest, metres: the larger of its forms' reach and half its crown's breadth
+/// (content/nature/flora.json), at its largest size, rounded up to 10 cm. shortcut: copied from the casts and the
+/// forms, read them from one table if either ever changes.
+const WOODS: [(&str, &[WoodTree]); 9] = [
+    ("temperate-coast", &[("oak", 0.61, 5.5), ("pine", 0.39, 7.4)]),
+    ("highland", &[("fir", 0.72, 5.0), ("birch", 0.28, 3.4)]),
+    ("woodland", &[("oak", 0.44, 6.4), ("beech", 0.4, 5.8), ("fir", 0.16, 4.7)]),
+    ("steppe", &[("birch", 1.0, 3.2)]),
+    ("tundra", &[("spruce", 0.77, 2.3), ("dead tree", 0.23, 2.2)]),
+    ("desert", &[("date palm", 0.96, 7.0), ("cactus", 0.04, 2.0)]),
+    ("savanna", &[("acacia", 0.83, 8.1), ("baobab", 0.17, 5.3)]),
+    ("rainforest", &[("canopy tree", 0.76, 10.4), ("giant", 0.12, 11.2), ("palm", 0.12, 9.4)]),
+    ("swamp", &[("mangrove", 0.74, 4.7), ("cypress", 0.26, 8.1)]),
 ];
 
-/// The trees a wood of a climate stands and each one's share, the commonest first; none for a climate not named.
+/// A kind of tree a wood stands: its name, its share of the wood's trees and how far its crown reaches, metres.
+pub type WoodTree = (&'static str, f64, f64);
+
+/// The trees a wood of a climate stands, the commonest first; none for a climate not named.
 #[must_use]
-pub fn woods_of(biome: Option<&str>) -> &'static [(&'static str, f64)] {
+pub fn woods_of(biome: Option<&str>) -> &'static [WoodTree] {
     WOODS.iter().find(|(climate, _)| Some(*climate) == biome).map_or(&[], |(_, trees)| trees)
 }
 

@@ -2,8 +2,8 @@
 //! (`plantings::woods_of`): close on the banks and the rim all round its dell, off every floor as laid (on the level
 //! ground where a floor's edge wanders out too), on the banks' ledges and up their rocky risers so their crowns close
 //! over the faces, thinning out past its claim's edge into the land round it; and at the foot of the banks along its
-//! lanes, clear of its houses, great ones whose crowns reach out over the lanes. Every crown keeps clear of what the
-//! town stands, so none grows into a roof.
+//! lanes, clear of its houses, great ones whose crowns reach out over the lanes. Every crown, at its kind's reach,
+//! keeps clear of all the town stands, roofs and walls up the banks too, so none grows into one.
 
 use crate::field::{distance, ring_holds};
 use crate::paths::off_line;
@@ -27,8 +27,6 @@ const OFF_FLOOR_M: f64 = 2.5;
 /// a bank, not its riser.
 const LEVEL_M: f64 = 0.75;
 const STEEPEST: f64 = 0.5;
-/// How far a tree's crown reaches from its foot, metres (a large oak's), kept clear of what the town stands.
-const CROWN_M: f64 = 5.0;
 /// How far apart the great trees stand along a lane, the least floor a lane has to be one (not the gate's wall
 /// line), and how much each is grown over its kind.
 const GREAT_EVERY_M: f64 = 24.0;
@@ -53,7 +51,8 @@ pub fn woods(
     (biome, seed): (Option<&str>, u32),
 ) -> Vec<Planting> {
     let trees = woods_of(biome);
-    let Some(&(commonest, _)) = trees.first() else { return Vec::new() };
+    let Some(&(commonest, _, reach)) = trees.first() else { return Vec::new() };
+    let great_reach = reach * GREAT_SCALE;
     let height = |x: f64, y: f64| ground.height_at(x, y) + carved.raise(x, y, ground.coast.at(x, y));
     let level = |[x, y]: [f64; 2]| {
         let east = height(x + LEVEL_M, y) - height(x - LEVEL_M, y);
@@ -61,17 +60,16 @@ pub fn woods(
         let most = STEEPEST * 2.0 * LEVEL_M;
         east * east + south * south <= most * most
     };
-    // Clear of every piece the town stands by a crown's reach, which only a tree near the floor can come within.
-    let clear_of_town = |at: [f64; 2], reach: f64, off_floor: f64| {
-        off_floor > reach + 12.0
-            || standing.iter().all(|&[west, north, east, south]| {
-                let (across, down) =
-                    ((west - at[0]).max(at[0] - east).max(0.0), (north - at[1]).max(at[1] - south).max(0.0));
-                across * across + down * down > reach * reach
-            })
+    // Clear of every piece the town stands by a crown's reach, however far off its floor: its walls run up the banks.
+    let clear_of_town = |at: [f64; 2], reach: f64| {
+        standing.iter().all(|&[west, north, east, south]| {
+            let (across, down) =
+                ((west - at[0]).max(at[0] - east).max(0.0), (north - at[1]).max(at[1] - south).max(0.0));
+            across * across + down * down > reach * reach
+        })
     };
     let stands = |at: [f64; 2], reach: f64, off_floor: f64| {
-        off_floor > OFF_FLOOR_M && ground.water_at(at[0], at[1]) == WaterAt::Dry && clear_of_town(at, reach, off_floor)
+        off_floor > OFF_FLOOR_M && ground.water_at(at[0], at[1]) == WaterAt::Dry && clear_of_town(at, reach)
     };
     // Off the floors as laid: the woods also stand where a floor's edge wanders out, level ground with nothing on it.
     let off_floors = |at: [f64; 2]| {
@@ -80,9 +78,9 @@ pub fn woods(
             .map(|&[x1, y1, x2, y2, half]| off_line(at, [x1, y1], [x2, y2]) - half)
             .fold(f64::INFINITY, f64::min)
     };
-    let great = great_trees(floors, claim, &|at| {
+    let great = great_trees(floors, claim, great_reach, &|at| {
         let off_floor = carved.floor_distance(at[0], at[1]);
-        stands(at, CROWN_M * GREAT_SCALE, off_floor) && off_floor < OFF_FLOOR_M + 2.0 && level(at)
+        stands(at, great_reach, off_floor) && off_floor < OFF_FLOOR_M + 2.0 && level(at)
     });
     let mut planted: Vec<Vec<[f64; 2]>> = vec![Vec::new(); trees.len()];
     let start = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
@@ -103,25 +101,25 @@ pub fn woods(
             if draw(3) >= KEPT * (1.0 - smooth(0.0, THIN_M, past)) {
                 continue;
             }
-            if great.iter().any(|&tree| distance(tree, at) < CROWN_M * GREAT_SCALE)
-                || !stands(at, CROWN_M, off_floors(at))
-            {
+            if great.iter().any(|&tree| distance(tree, at) < great_reach) {
                 continue;
             }
             let pick = draw(4);
-            let kind = trees.iter().scan(0.0, |sum, &(_, share)| {
+            let kind = trees.iter().scan(0.0, |sum, &(_, share, _)| {
                 *sum += share;
                 Some(*sum)
             });
             let chosen = kind.take_while(|&sum| sum <= pick).count().min(trees.len() - 1);
-            planted[chosen].push(at);
+            if stands(at, trees[chosen].2, off_floors(at)) {
+                planted[chosen].push(at);
+            }
         }
     }
     let mut woods: Vec<Planting> = trees
         .iter()
         .zip(planted)
         .filter(|(_, points)| !points.is_empty())
-        .map(|(&(kind, _), points)| Planting { kind: kind.to_owned(), points, scale: None })
+        .map(|(&(kind, _, _), points)| Planting { kind: kind.to_owned(), points, scale: None })
         .collect();
     if !great.is_empty() {
         woods.push(Planting { kind: commonest.to_owned(), points: great, scale: Some(GREAT_SCALE) });
@@ -136,8 +134,8 @@ fn off_ring(ring: &[[f64; 2]], at: [f64; 2]) -> f64 {
 
 /// The great trees at the foot of the banks along a dell's lanes (each floor run along a line, wide enough to be a
 /// lane), either side of it, every `GREAT_EVERY_M` along it: each the first point out from the lane's line, past its
-/// floor, that `foot` takes, and none nearer another than its crown spans.
-fn great_trees(floors: &[[f64; 5]], claim: &[[f64; 2]], foot: &dyn Fn([f64; 2]) -> bool) -> Vec<[f64; 2]> {
+/// floor, that `foot` takes, and none nearer another than its crown spans, each reaching `reach`.
+fn great_trees(floors: &[[f64; 5]], claim: &[[f64; 2]], reach: f64, foot: &dyn Fn([f64; 2]) -> bool) -> Vec<[f64; 2]> {
     let mut great: Vec<[f64; 2]> = Vec::new();
     for &[x1, y1, x2, y2, half] in floors {
         let length = distance([x1, y1], [x2, y2]);
@@ -156,9 +154,7 @@ fn great_trees(floors: &[[f64; 5]], claim: &[[f64; 2]], foot: &dyn Fn([f64; 2]) 
                         let at = [middle[0] + across[0] * side * out, middle[1] + across[1] * side * out];
                         (ring_holds(claim, at[0], at[1]) && foot(at)).then_some(at)
                     });
-                if let Some(at) =
-                    found.filter(|&at| great.iter().all(|&tree| distance(tree, at) >= CROWN_M * GREAT_SCALE * 2.0))
-                {
+                if let Some(at) = found.filter(|&at| great.iter().all(|&tree| distance(tree, at) >= reach * 2.0)) {
                     great.push(at);
                 }
             }
@@ -198,6 +194,11 @@ mod tests {
         woods(&CLAIM, &FLOORS, (&ground, &Sculpts::from(vec![sculpt])), &[HOUSE], (Some("temperate-coast"), 7))
     }
 
+    /// How far a kind of the dell's woods reaches.
+    fn reach_of(kind: &str) -> f64 {
+        woods_of(Some("temperate-coast")).iter().find(|(name, ..)| *name == kind).map_or(0.0, |&(_, _, reach)| reach)
+    }
+
     fn off_floors(at: [f64; 2]) -> f64 {
         FLOORS
             .iter()
@@ -211,7 +212,7 @@ mod tests {
         let kinds: Vec<&str> = woods.iter().map(|planting| planting.kind.as_str()).collect();
         assert_eq!(kinds, ["oak", "pine", "oak"], "its woods' kinds, then its great trees");
         for planting in &woods {
-            let crown = CROWN_M * planting.scale.unwrap_or(1.0);
+            let crown = reach_of(&planting.kind) * planting.scale.unwrap_or(1.0);
             for &at in &planting.points {
                 assert!(
                     off_floors(at) > OFF_FLOOR_M,
@@ -266,11 +267,13 @@ mod tests {
             .collect();
         assert!(by_lane.iter().any(|at| at[1] < y1) && by_lane.iter().any(|at| at[1] > y1), "either side: {by_lane:?}");
         for (number, &at) in great.points.iter().enumerate() {
-            assert!(great.points[number + 1..].iter().all(|&other| distance(at, other) >= CROWN_M * GREAT_SCALE * 2.0));
+            let spans = reach_of(&great.kind) * GREAT_SCALE;
+            assert!(great.points[number + 1..].iter().all(|&other| distance(at, other) >= spans * 2.0));
             assert!(
-                woods.iter().filter(|planting| planting.scale.is_none()).all(|planting| {
-                    planting.points.iter().all(|&tree| distance(tree, at) >= CROWN_M * GREAT_SCALE)
-                }),
+                woods
+                    .iter()
+                    .filter(|planting| planting.scale.is_none())
+                    .all(|planting| { planting.points.iter().all(|&tree| distance(tree, at) >= spans) }),
                 "a tree grows inside the great crown at {at:?}"
             );
         }

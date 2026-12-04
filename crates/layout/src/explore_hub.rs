@@ -28,9 +28,6 @@ pub const RISE_M: f64 = 18.0;
 /// The side of the cells a town's pads are gathered from, metres. A cell touching a floor's edge reaches no further
 /// past it than its diagonal, well inside the level foot every bank keeps before its first ledge rises.
 const PAD_CELL_M: f64 = 2.0;
-/// How far under a solid's foot it may stand and still stand on the town's level, metres: a sunk footing, the
-/// square's paving.
-const SUNK_M: f64 = 1.2;
 
 /// What the page and the bake take of an explore hub's town that its seating does not carry: its plaza's bounds and
 /// its level, its keepers' stations, the ways its townsfolk walk and the posts they keep, its trees and bushes, its
@@ -140,12 +137,12 @@ fn sculpt(claim: Vec<[f64; 2]>, floors: Vec<[f64; 5]>, rise: f64, seed: u32) -> 
     }
 }
 
-/// The ground a solid standing on the town's level covers (west, north, east, south), where it stands up past a step
-/// over it: what a tree's crown keeps clear of. None for its paving and lawns, and what stands off the ground.
+/// The ground a solid of the town covers (west, north, east, south) where it rises past a step over its level, its
+/// roof's eaves and a jetty over a lane included: what a tree's crown keeps clear of. None for its paving and lawns.
 fn footprint(solid: &Solid, level: f64) -> Option<[f64; 4]> {
-    let [west, north, east, south, bottom, top] = solid.bounds();
+    let [west, north, east, south, _, top] = solid.bounds();
     let ground = matches!(solid.material, Material::Paving | Material::Path | Material::Lawn | Material::Earth);
-    (!ground && top > level + 0.5 && bottom < level + SUNK_M).then_some([west, north, east, south])
+    (!ground && top > level + 0.5).then_some([west, north, east, south])
 }
 
 /// Flat pads at `level` over a town's floors (capsules `[x1, y1, x2, y2, half]`): every cell of a grid square to the

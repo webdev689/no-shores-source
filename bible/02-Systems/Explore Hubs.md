@@ -97,7 +97,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   40 m either side of the ride to its end, past the section's (the town's `wooded`), in nine squares of ten, thinning to
   none 120 m past their edge; each at least 2.5 m off every floor as laid (on the level
   ground where a floor's edge wanders out too), on dry ground, up the banks' rocky risers as on their ledges and tops so
-  their crowns close over the faces, its crown clear of all the town stands. Along each lane, about
+  their crowns close over the faces, its crown clear of all the town stands, roofs, eaves and walls up the banks too,
+  by as far as its kind's leaves reach at its largest (an oak 5.5 m, a pine 7.4). Along each lane, about
   every 24 m on either side, a great one grown 1.7 times over stands at the foot of the bank, its crown reaching out
   over the lane, and down the ride to its end. The ride leaves the dell through a cut in its bank, its sides 12 to
   16 m high for 50 m past the gate and falling away over the next 100 m, and from 200 m past the gate it runs through
