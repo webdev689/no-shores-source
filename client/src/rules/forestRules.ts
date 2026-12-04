@@ -98,8 +98,6 @@ export const tractBlocks = (tract: ForestTract): readonly IsleBlock[] => [
 
 const { fail, objectOf, finite, whole, text, numbers, point, list, oneOf, parsed, placement, block, ring } =
   answerChecks("the forest's");
-// shortcut: a block's heights' faults are worded as a passage zone's are; `fail` once the owner agrees the words.
-const GROUND_FAIL = answerChecks("the passages'").fail;
 
 /** A bearing in radians, clockwise from north: one past a whole turn either way was sent in degrees. */
 const bearing = (value: unknown, what: string): number => {
@@ -259,7 +257,7 @@ export function startForestDoors(module: WebAssembly.Module | WebAssembly.Instan
       const [onWeek, atDepth] = stop(week, depth);
       return readHeights(
         askRoom(exports, hub, (address, length) => exports.room_forest_heights(onWeek, atDepth, address, length)),
-        GROUND_FAIL,
+        fail,
       );
     },
   };

@@ -128,7 +128,7 @@ export async function grounded<Made extends Pick<Foot, 'leave'>>(
   let foot: Made | null = null;
   try {
     foot = await make();
-    if (!(await ground())) throw new Error('the passage’s ground did not load');
+    if (!(await ground())) throw new Error('the forest’s ground did not load');
     return foot;
   } catch (error) {
     if (foot) foot.leave();

@@ -29,6 +29,7 @@ import {
 } from './roomTimes.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
 import { openForestRoom } from './forestHost.ts';
+import { weekOf } from '../client/src/game/guild/guildLaw.ts';
 import { openPassageRoom, passagesOf, websOn } from './passageHost.ts';
 import {
   breachAsk,
@@ -290,8 +291,11 @@ export class RoomHost extends DurableObject<Env> {
     const judged = (reached !== null && !tested) || passage !== null || region !== null || forest !== null;
     const ports = this.guarded(() => this.room.mainPorts(), '[]');
     const reach = await roomReach(this.env.NODES, reached && !tested ? reached.id : null, region, ports);
+    // A block of a forest judges by the kept body and the week alone.
+    const kept = (body: string | null) =>
+      forest ? { body, week: weekOf(Date.now()) } : passagesOf(websOn(this.room, guard), body);
     const judge = (from: string | null, body: string | null) =>
-      arrives(name, from, shipOf(body), reach, passagesOf(websOn(this.room, guard), body), stoodIn(body));
+      arrives(name, from, shipOf(body), reach, kept(body), stoodIn(body));
     if (judged) this.keeper.judgingArrivals(judge, passage !== null || forest !== null);
     if ((reached && !tested) || passage) this.shore.stand(placeOf(name, reach, null));
     // Every room on land, and the sea's flotsam and decks, roll their loot from seeds of their own that no player sees:
