@@ -3,7 +3,7 @@
 //! whalebone gate's tusks are laid, `landmarks`) that arch over the paving and dive under it, with room to walk between
 //! them; heavy low limbs reach out over the square and sweep up into its crown, a lantern hung on a chain from each to
 //! light the trunk, its roots and the benches at night, which the square's lamps round its rim leave dark. Its crown is
-//! one of the world's own trees grown three times over, its foot sunk in the trunk so its leaves spread from the bark's
+//! one of the world's own trees grown 3.3 times over, its foot sunk in the trunk so its leaves spread from the bark's
 //! head.
 
 use super::houses::share_of;
