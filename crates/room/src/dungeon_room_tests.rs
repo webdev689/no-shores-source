@@ -653,13 +653,6 @@ fn foes_find_a_way_to_the_floor_beside_a_dungeons_rocks_pillars_and_jambs() {
         let room = crate::encounters::encounters_tests::elite_room(elite.id);
         rooms.push((elite.id.to_owned(), room, crate::encounters::encounters_tests::laid_dungeon(elite.id)));
     }
-    // The passages' own styles, one storey deep as a passage lays them, their rubble and rock standing free.
-    for (key, seed) in [("chalk", 7_u32), ("chalk", 8), ("barrow", 11), ("barrow", 12)] {
-        let style = dungeon::style_of(key).expect("a style");
-        let laid = Dungeon::forge_storeys(seed, style, (2, 2), 1);
-        let room = Room::laid_dungeon(key, &laid, LEVELS, (REEVE, Miniboss), None).expect("a dungeon");
-        rooms.push((format!("{key} {seed}"), room, laid));
-    }
     let (mut stood, mut reached, mut worst) = (0, 0, (1.0, String::new()));
     for (place, room, laid) in &rooms {
         let (here, found) = reached_beside_solids(room, laid);

@@ -322,43 +322,6 @@ const MOTIFS: Readonly<Record<StyleKey, (raised: Raise) => void>> = {
       raised(stroke(2.0 + cos * 0.5, 1.6 + sin * 0.5, 2.0 + cos * 0.82, 1.6 + sin * 0.78, 0.07));
     }
   },
-  // A barrow-king's face, crowned and bearded, knotwork interlaced either side of it.
-  barrow: (raised) => {
-    raised(oval(0, 1.3, 0.4, 0.52, 14), 0.05);
-    raised(rect(-0.32, 1.42, 0.32, 1.5), 0.075);
-    for (const side of [-1, 1]) raised(oval(side * 0.15, 1.36, 0.07, 0.04, 8), 0.035);
-    raised(stroke(0, 1.36, 0, 1.12, 0.07), 0.08);
-    raised(rect(-0.13, 1.0, 0.13, 1.04), 0.065);
-    raised(
-      [
-        [-0.34, 0.98],
-        [0.34, 0.98],
-        [0, 0.35],
-      ],
-      0.06,
-    );
-    raised(rect(-0.42, 1.78, 0.42, 1.92), 0.07);
-    for (const x of [-0.32, -0.16, 0, 0.16, 0.32])
-      raised(
-        [
-          [x - 0.06, 1.92],
-          [x + 0.06, 1.92],
-          [x, 2.1],
-        ],
-        0.07,
-      );
-    // Two lattices of strokes, the crossing ones at two depths so each passes over and under in turn.
-    const step = 0.35;
-    for (const side of [-1, 1])
-      for (let across = 0; across < 6; across++)
-        for (let up = 0; up < 6; up++) {
-          const [x, y] = [side * (0.9 + across * step), 0.3 + up * step];
-          if ((across + up) % 2 !== 0 || y + step > 2.35) continue;
-          const [nextU, nextV] = [x + side * step, y + step];
-          raised(stroke(x, y, nextU, nextV, 0.07), across % 2 === 0 ? 0.05 : 0.03);
-          if (y >= step) raised(stroke(x, y, nextU, y - step, 0.07), across % 2 === 0 ? 0.03 : 0.05);
-        }
-  },
 };
 
 /** A statue: its plinth in its room's trim and its style's figure on it, facing the room's middle; or the CC0 pick's
@@ -472,18 +435,5 @@ const FIGURES: Readonly<Record<StyleKey, (figure: Figure) => void>> = {
     up(round(0, 0, 0.22, 8), 1.45, 2.1);
     head();
     for (const side of [-1, 1]) ahead(stroke(side * 0.2, 1.98, side * 0.5, 1.55, 0.09), -0.05, 0.05);
-  },
-  // A barrow-king, crowned in gold, his hands on a sword's pommel, its point down before him.
-  barrow: ({ body, head, up, ahead }) => {
-    body();
-    head();
-    up(round(0, 0.02, 0.15, 8), 2.4, 2.47, GOLD);
-    for (const turn of [0, 1, 2, 3, 4, 5]) {
-      const [cos, sin] = [Math.cos((turn / 6) * Math.PI * 2), Math.sin((turn / 6) * Math.PI * 2)];
-      up(round(cos * 0.13, 0.02 + sin * 0.13, 0.025, 4), 2.47, 2.56, GOLD);
-    }
-    ahead(rect(-0.035, STATUE_PLINTH_M + 0.02, 0.035, 1.5), 0.36, 0.4);
-    ahead(rect(-0.18, 1.5, 0.18, 1.56), 0.34, 0.42);
-    ahead(rect(-0.1, 1.56, 0.1, 1.74), 0.3, 0.44);
   },
 };

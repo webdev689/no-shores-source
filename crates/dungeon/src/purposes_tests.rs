@@ -85,7 +85,7 @@ fn each_purpose_has_a_role_of_its_own_in_lower_case() {
     let mut roles = Vec::new();
     for style in EVERY_STYLE {
         let bank = style.purposes;
-        // The six styles' banks hold two rooms of dread besides; the passages' own two styles keep six.
+        // The six styles' banks hold two rooms of dread besides; the chalk keeps six.
         let want = if STYLES.iter().any(|each| each.key == style.key) { 8 } else { 6 };
         assert_eq!(bank.rooms.len(), want, "{}: {want} purposes between its way in and its end", style.key);
         for purpose in [bank.way_in].iter().chain(bank.rooms).chain([&bank.end]) {
@@ -96,7 +96,7 @@ fn each_purpose_has_a_role_of_its_own_in_lower_case() {
             assert!(!purpose.lays.is_empty(), "{} lays props", purpose.name);
         }
     }
-    assert_eq!(roles.len(), 76);
+    assert_eq!(roles.len(), 68);
 }
 
 #[test]

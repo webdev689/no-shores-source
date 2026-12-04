@@ -66,7 +66,7 @@ test("each style's facade stands round its entrance's door in its own stone, and
   assert.ok(door);
   const climate = { climate: 'temperate', season: 'summer' } as const;
   const bare = entrancesModel([entrance], MOUND, [100, 200]);
-  const styles: StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];
+  const styles: StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk'];
   for (const style of styles) {
     const look = { style, pictures: [37, 38] as const };
     const model = entrancesModel([entrance], MOUND, [100, 200], () => look, climate);

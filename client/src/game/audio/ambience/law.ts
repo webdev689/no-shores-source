@@ -38,11 +38,11 @@ export type DungeonKey = (typeof DUNGEON_AMBIENCES)[number];
  *  dungeon's. */
 export type AmbienceKey = WorldKey | BreachKey | 'breach.gate' | DungeonKey;
 
-/** The ambience a dungeon's style sounds as: the passages' chalk as the caverns, their barrow as the crypt, as their
- *  facades are built; an unknown style as the crypt. In a story mission's `dig`, its style's dig, where it has one, so
- *  no other dungeon lays (and fetches) the dig's beds. */
+/** The ambience a dungeon's style sounds as: the chalk as the caverns, as its facade is built; an unknown style as
+ *  the crypt. In a story mission's `dig`, its style's dig, where it has one, so no other dungeon lays (and fetches)
+ *  the dig's beds. */
 export function dungeonAmbienceOf(style: string, dig = false): DungeonKey {
-  const heardAs = style === 'chalk' ? 'caverns' : style === 'barrow' ? 'crypt' : style;
+  const heardAs = style === 'chalk' ? 'caverns' : style;
   const key = DUNGEON_AMBIENCES.find((each) => each === `dungeon.${heardAs}`) ?? 'dungeon.crypt';
   return (dig && DUNGEON_AMBIENCES.find((each) => each === `${key}.dig`)) || key;
 }

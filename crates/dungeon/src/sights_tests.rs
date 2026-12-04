@@ -332,7 +332,7 @@ fn each_space_shows_its_styles_spectacle_in_view_from_both_doorways_and_off_ever
             let walk = space.crossing_walk();
             let landings = [space.entry, space.exit].map(|cell| dungeon.centre(cell));
             match (&space.sights.spectacle, style(dungeon, space)) {
-                (&Spectacle::Beam { at, radius, top, foot }, "crypt" | "halls" | "sanctum" | "chalk" | "barrow") => {
+                (&Spectacle::Beam { at, radius, top, foot }, "crypt" | "halls" | "sanctum" | "chalk") => {
                     shown[0] += 1;
                     assert!((radius, top, foot) == (BEAM_RADIUS_M, SPACE_ROOF_M, floor));
                     assert!(walk.iter().all(|ledge| from_rect(at, flat(ledge)) >= radius + 1.0 - 1e-9));
@@ -437,7 +437,7 @@ fn a_chasms_floor_holds_a_lake_or_a_buried_city_by_its_style_and_a_space_floor_o
             let flood = space.crossing.as_ref().is_some_and(|crossing| crossing.kind == CrossingKind::Flood);
             match (&space.sights.vista, space.kind, style(dungeon, space), flood) {
                 (Vista::None, SpaceKind::Descent | SpaceKind::Shaft, _, _) => {}
-                (&Vista::Lake { level }, SpaceKind::Chasm | SpaceKind::Crossing, "caverns" | "mines" | "barrow", _)
+                (&Vista::Lake { level }, SpaceKind::Chasm | SpaceKind::Crossing, "caverns" | "mines", _)
                 | (&Vista::Lake { level }, SpaceKind::Crossing, _, true) => {
                     lakes += 1;
                     assert_eq!(level, floor + LAKE_OVER_M);

@@ -13,14 +13,13 @@ use crate::{BLOCK_M, CELL_M, Dungeon, SIDES, Side, Space, SpaceKind, storey_floo
 
 /// The kinds of the glows the sights add past the landmarks' (0 to 9, `landmarks.json` `glowKinds`): a great fire, the
 /// light down a shaft from the roof, a waterfall's cold light, a drill engine's seams and a lit window. A lake's shore
-/// glows as the fixtures' crystals (2) and fungus (5) do.
+/// glows as the fixtures' crystals (2) do.
 pub const GREAT_FIRE: u8 = 10;
 pub const SUNBEAM: u8 = 11;
 pub const FALLS: u8 = 12;
 pub const ENGINE: u8 = 13;
 pub const WINDOW: u8 = 14;
 pub(crate) const CRYSTALS: u8 = 2;
-pub(crate) const FUNGUS: u8 = 5;
 
 /// A pier's side at most, how far apart its stone's middle stands from every other's, how far inside its stone's edge
 /// it stays, and its flared foot's height and how far it stands out past the pier (m).

@@ -9,10 +9,9 @@ use crate::styles::Style;
 use crate::{FLIGHT_CELLS, SIDES, Side};
 
 /// The storeys the way in's block holds at most, and how often a block storey is one great room, its sides fewest and
-/// most (cells): in the six styles more often than in the passages' own two.
+/// most (cells).
 const WAY_IN_STOREYS: usize = 2;
 const GREAT_SHARE: f64 = 0.2;
-const PASSAGE_GREAT_SHARE: f64 = 0.12;
 pub(crate) const GREAT_SIDES: (usize, usize) = (9, 12);
 /// How often a block storey of the six styles, past the way in's first, is a warren (`warren.rs`); and how many great
 /// rooms rise into the storey over them, at most.
@@ -339,16 +338,14 @@ impl BlockPlan {
 
     /// Now and then a storey of the block is one great room, in every style but the cells: a rectangle of nine to
     /// twelve cells each way, drawn, inside the rim with rock round it, on the first spot clear of its storey's flights
-    /// and landings; or nine each way where the drawn sides find none. One in five of the six styles' storeys, one in
-    /// eight of the passages'.
+    /// and landings; or nine each way where the drawn sides find none. One in five storeys.
     pub(crate) fn plan_great(&mut self, seed: u32, number: usize, style: &Style) {
         if !style.lays_great_rooms() {
             return;
         }
         let mut lane = Lane::named(&format!("great:{seed}:{number}"));
-        let share = if deep(style) { GREAT_SHARE } else { PASSAGE_GREAT_SHARE };
         for storey in 0..self.storeys.len() {
-            if !lane.chance(share) {
+            if !lane.chance(GREAT_SHARE) {
                 continue;
             }
             let drawn = (lane.int(GREAT_SIDES.0, GREAT_SIDES.1), lane.int(GREAT_SIDES.0, GREAT_SIDES.1));
@@ -498,7 +495,7 @@ pub(crate) fn plan_blocks(
     plans
 }
 
-/// Whether a style is one of the six the patrols, the sea and the Elite Dungeons lay, not the passages' own.
+/// Whether a style is one of the six the patrols, the sea and the Elite Dungeons lay, not the chalk.
 fn deep(style: &Style) -> bool {
     crate::STYLES.iter().any(|each| each.key == style.key)
 }

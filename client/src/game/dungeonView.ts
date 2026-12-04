@@ -87,8 +87,6 @@ type Drawn = {
   ringsDown: string;
   /** The open portal's light, half way up its face and a little out from it. */
   readonly portalLight: Light;
-  /** A passage zone's pieces' lights as they burn now, numbered after the portal's. */
-  pieceLights: readonly Light[];
   /** The open flames its pieces burn (`Dressing.flames`), lit with its lights' own. */
   readonly dressed: readonly FlameAt[];
   /** Picks the lights each frame is lit by. */
@@ -120,7 +118,7 @@ type Drawn = {
   drowned: string;
   /** The lights the walls were last drawn by, the nearest the eye: the figures are lit by the same. */
   nearest: readonly Light[] | null;
-  /** A passage zone's pieces from their pack, and what they were last laid for. */
+  /** The pieces laid over the floor (the Warrens' hollow wall broken open), and what they were last laid for. */
   pieces: Buffers | null;
   piecesKey: string;
   /** The relics as they last turned (`dungeonRelics.ts`), and the step of their turn they stand at. */
@@ -168,11 +166,10 @@ export class DungeonView {
     for (const flame of dressed) this.flames.light(flame.at, flame.sizeM, seedAt(flame.at), flame.along);
   }
 
-  /** Picks each frame's lights from the dungeon's, a passage's pieces' and the carried one's, and the portal's while
-   *  it stands open. */
+  /** Picks each frame's lights from the dungeon's and the carried one's, and the portal's while it stands open. */
   private pickerOf(drawn: Drawn): NearestLights {
     const carried = drawn.carried ? [drawn.carried] : [];
-    return new NearestLights([...drawn.burning, ...drawn.pieceLights, ...carried], drawn.portalLight);
+    return new NearestLights([...drawn.burning, ...carried], drawn.portalLight);
   }
 
   /** The light the player carries (`torch` or `lantern`), at the hand over their `feet` (the dungeon's metres), or
@@ -214,16 +211,14 @@ export class DungeonView {
   }
 
   /** Draws this dungeon from now on, in the island's climate: its exit door in `door`, its cache's wood the
-   *  climate's timber, and each style's pieces and landmarks from its pack in `packs`; `pieces` lays a passage
-   *  zone's pieces as they first stand, so the pictures they wear are in the dungeon's book (`setPieces`); and the
-   *  owner's CC0 picks from `cc0`, their pack, where it has come. */
+   *  climate's timber, and each style's pieces and landmarks from its pack in `packs`; and the owner's CC0 picks from
+   *  `cc0`, their pack, where it has come. */
   set(
     layout: DungeonLayout,
     climate: CityClimate,
     door: readonly [number, number],
     props: PropTable,
     packs: ReadonlyMap<StyleKey, ModulePack> = new Map(),
-    pieces?: (mesh: MeshBuilder) => void,
     cc0: ModulePack | null = null,
   ): void {
     this.clear();
@@ -264,7 +259,6 @@ export class DungeonView {
       { ...dressing, pillars: new Set([...dressing.pillars, ...falling]) },
     );
     const laid = meshBuilder();
-    pieces?.(laid);
     const relics = relicsMesh(layout, 0, dressing.cc0);
     // The pictures of what smashes, in the book as the rest's are.
     for (const prop of smashing) {
@@ -347,7 +341,6 @@ export class DungeonView {
       lit: burning,
       ringsDown: '',
       portalLight,
-      pieceLights: [],
       dressed: dressing.flames,
       picker: new NearestLights(burning, portalLight),
       spaces,
@@ -394,16 +387,12 @@ export class DungeonView {
     this.gpu.device.queue.writeBuffer(drawn.relics.vertices, 0, packed.vertices);
   }
 
-  /** A passage zone's pieces as `lay` lays them and the lights they burn (`passagePieceLights`), built again only
-   *  when `key` (what they stand as) changes; none without `lay`. */
-  setPieces(lay: ((mesh: MeshBuilder) => void) | null, key: string, lit: readonly Light[] = []): void {
+  /** The pieces laid over the floor as `lay` lays them, built again only when `key` (what they stand as) changes;
+   *  none without `lay`. */
+  setPieces(lay: ((mesh: MeshBuilder) => void) | null, key: string): void {
     const drawn = this.drawn;
     if (!drawn || (key === drawn.piecesKey && (drawn.pieces !== null) === (lay !== null))) return;
     drawn.piecesKey = key;
-    const after = drawn.portalLight.number + 1;
-    drawn.pieceLights = lit.map((light, index) => ({ ...light, number: after + index }));
-    drawn.picker = this.pickerOf(drawn);
-    this.lightFlames([...drawn.burning, ...drawn.pieceLights], drawn.dressed);
     for (const buffer of [drawn.pieces?.vertices, drawn.pieces?.indices]) buffer?.destroy();
     const mesh = meshBuilder();
     lay?.(mesh);
@@ -462,7 +451,7 @@ export class DungeonView {
         new Set(down.flatMap((each) => (each.prop === undefined ? [] : [each.prop]))),
       );
       drawn.picker = this.pickerOf(drawn);
-      this.lightFlames([...drawn.burning, ...drawn.pieceLights], drawn.dressed);
+      this.lightFlames(drawn.burning, drawn.dressed);
     }
     for (const buffer of [drawn.breaks?.vertices, drawn.breaks?.indices]) buffer?.destroy();
     const resting = shown.filter((each) => !breakableMoving(each, shown));
@@ -516,10 +505,10 @@ export class DungeonView {
     );
   }
 
-  /** The torches, the fixtures, the pieces' lights and the carried one, and the portal while it stands open, which is
-   *  while the cache does. */
+  /** The torches, the fixtures and the carried one, and the portal while it stands open, which is while the cache
+   *  does. */
   private lights(drawn: Drawn): readonly Light[] {
-    const burning = [...drawn.burning, ...drawn.pieceLights, ...(drawn.carried ? [drawn.carried] : [])];
+    const burning = [...drawn.burning, ...(drawn.carried ? [drawn.carried] : [])];
     return drawn.shown?.open ? [...burning, drawn.portalLight] : burning;
   }
 
@@ -566,8 +555,8 @@ export class DungeonView {
     this.drawMeshes(pass, drawn);
   }
 
-  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water, a
-   *  passage's pieces, the relics and the platforms with the pipeline set. */
+  /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water, the pieces
+   *  laid over the floor, the relics and the platforms with the pipeline set. */
   private drawMeshes(pass: GPURenderPassEncoder, drawn: Drawn): void {
     for (const buffers of meshesOf(drawn)) {
       if (!buffers) continue;

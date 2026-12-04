@@ -216,7 +216,7 @@ impl Dungeon {
     /// pillar touches, no landmark stands on and no open air rises over, whose floor it may crush, straight down.
     fn chandelier(&self, room: usize, laid: &[Collapse]) -> Option<Collapse> {
         let found = &self.rooms[room];
-        let hangs = matches!(self.looks[found.look].key, "crypt" | "halls" | "sanctum" | "cells" | "barrow");
+        let hangs = matches!(self.looks[found.look].key, "crypt" | "halls" | "sanctum" | "cells");
         let big = found.width >= RING_ROOM_CELLS && found.depth >= RING_ROOM_CELLS;
         if !hangs || !big || found.shape == Shape::Cave || found.height < RING_CEILING_M {
             return None;

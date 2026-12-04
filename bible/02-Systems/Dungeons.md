@@ -203,8 +203,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 | Sanctum (`sanctum`) | 2 to 4 | rectangles 3 to 10; Ls, octagons 4 to 10; crosses 6 to 10 by 4 to 10; round rooms 5 to 10; diamonds and rings 6 to 10 | 4.4 to 5.6 | arched | 124, 122 | Crypt | 43601, 43602 |
 | Caverns (`caverns`) | 2 to 4 | caves 3 to 8, and a few rectangles 3 to 6 and round rooms 4 to 8 | 4.4 to 5.6 | rough | 120, 119 | Crypt | 43603, 43604 |
 | Mines (`mines`) | 2 to 4 | galleries 5 to 12 by 2; stopes (caves) 3 to 8; a few rectangles 2 to 5 and Ts 5 to 9 by 4 to 8 | 3.2 to 4.4 | flat | 119, 120 | Caverns | 43603, 43604 |
-| Chalk (`chalk`, in `PASSAGE_STYLES`: no patrol's or the sea's draw) | 3 to 5 | galleries 4 to 7 by 2; rectangles 3 to 5 by 3 to 4; Ls 4 to 6 | 3.2 to 4.0 | flat | 123, 120 | Barrow | 43603, 43604 |
-| Barrow (`barrow`, in `PASSAGE_STYLES`) | 3 to 5 | rectangles 2 to 4; alcoves 3 to 5 by 3 to 4; octagons 4 to 5 | 3.6 to 4.8 | arched | 124, 122 | Caverns | 43601, 43602 |
+| Chalk (`chalk`, `CHALK_STYLE`: no patrol's or the sea's draw) | 3 to 5 | galleries 4 to 7 by 2; rectangles 3 to 5 by 3 to 4; Ls 4 to 6 | 3.2 to 4.0 | flat | 123, 120 | Caverns | 43603, 43604 |
 
   A room's sides are its form's and its part's, whichever is less, so the largest stand where a storey is split least.
 
@@ -217,14 +216,14 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 - **Its size.** A dungeon is three to five blocks of 51.2 m (`BLOCKS`), each count as likely, drawn on its own lane
   (`size:<seed>`), so each holds a great space between its way in's block and its last. An Elite Dungeon is four or
   five (`ELITE_BLOCKS`), each as likely, drawn on the same lane (`Dungeon::forge_elite`), so a seed's other draws are
-  as a patrol's dungeon's would be. A passage's zone under ground is one to three, one storey deep ([[Passages]]).
+  as a patrol's dungeon's would be.
   The blocks stand in a chain: the way in's first, each next one beside the one before, drawn from the free squares
   round it.
 - **How deep** (`descent.rs`, on the lane `storeys:<seed>`): the way in's block holds one or two storeys, any other one
   to five (`STOREYS_MOST`), each count as likely (`block_storeys`), and the last block as many as the deepest, so the
   way down ends at the bottom; the dungeon holds as many as its deepest block. A caller may ask
   for no more than a number of storeys (`Dungeon::forge_storeys(seed, style, blocks, most)`; `forge_within` is
-  `forge_storeys` with `STOREYS_MOST`): at 1, every block is one storey, as a passage under the ground wants.
+  `forge_storeys` with `STOREYS_MOST`): at 1, every block is one storey.
 - **Doorways between blocks** (`doorways`). A block and the next in the chain share one doorway, the way on, a cell
   along their edge from the third to the fourteenth drawn on the edge's lane, on the deepest storey both hold; a great
   space's two open instead on the storeys its kind opens them on: a Chasm's and a Crossing's both on the top storey, a
@@ -243,7 +242,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   the rock beside them only on its own two storeys, the rest free for rooms and ways. Its landings are ways on their
   storeys.
 - **The way down.** On a lane of its own (`deeper:<seed>`), one dungeon in two of two blocks or more lays its last
-  block in the style below its first (one of a single block, a passage's small zone, keeps its own): the halls and the
+  block in the style below its first (one of a single block keeps its own): the halls and the
   sanctum break into a crypt, the cells into mines, the crypt and the mines into caverns, the caverns into a crypt. The
   dungeon keeps its first style's name. Each part wears a look, its block's style: the first block's is the first look,
   and a deeper last block's the second. Its rooms, their purposes, props and lights, and its pictures are its block's
@@ -256,7 +255,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   fit its part; then its sides within the form's and the part's, which way it lies, its outline, the first of eight
   drawn spots in its part whose cells are rock its plan keeps clear, and its ceiling (a whole number of 0.4 m).
 - **Great rooms** (`plan_great`, on the lane `great:<seed>:<block>`): in every style but the cells, a block storey is
-  one great room 20 times in 100 in the six styles, 12 in the passages' two: a rectangle (a cave in the caverns) of nine
+  one great room 20 times in 100: a rectangle (a cave in the caverns) of nine
   to twelve cells each way, drawn, inside the rim with rock round it, on the first spot from a drawn one clear of its
   storey's flights and landings and, where one is, of the landings of the storey over it; nine each way where its drawn
   sides find none. A hewn one stands its pillars as any great room does. Over 2000 dungeons about one block storey in
@@ -327,15 +326,15 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   tall either side of its doorway out. A Shaft holds its colossus standing on a 1.2 m plinth, its head 4 m under the top
   storey's floor, 6 m off every ledge. The figures, by style: the crypt's hooded king, his sword point-down; the halls'
   crowned king with his shield; the sanctum's robed saint, arms raised; the cells' gaoler with keys and chain; the
-  caverns' squat idol; the mines' drill engine, its toothed bore head on a frame; the chalk's and the barrow's
-  barrow-king with torc and spear. Piers, colossi and braziers are solids, cut at the storey floors they pass, and each
+  caverns' squat idol; the mines' drill engine, its toothed bore head on a frame; the chalk's barrow-king with torc
+  and spear. Piers, colossi and braziers are solids, cut at the storey floors they pass, and each
   walls only feet under its top, so a body on a ledge over one walks on. Each space holds its style's spectacle, in view
   from both doorways and off every ledge, none of it solid: a shaft of light 2 m in radius from a crack in its roof to
-  its floor (the crypt, the halls, the sanctum, the chalk, the barrow); a waterfall from a cleft high in a wall down its
+  its floor (the crypt, the halls, the sanctum, the chalk); a waterfall from a cleft high in a wall down its
   face into a pool on the floor (the caverns, the mines), no torch within 2 m of it; or six giant fires in iron cressets
   on its walls round the space (the cells, on the lane `cressets:<seed>:<block>`), none within 4.4 m of a landing. A
-  Chasm's floor holds a lake (the caverns, the mines, the barrow: still water 0.3 m over the floor, its shore 2 m wide
-  along the walls, where eight crystals or fungus caps glow, on the lane `shore:<seed>:<block>`) or a buried city (the
+  Chasm's floor holds a lake (the caverns, the mines: still water 0.3 m over the floor, its shore 2 m wide
+  along the walls, where eight crystals glow, on the lane `shore:<seed>:<block>`) or a buried city (the
   rest: a tower, a dome, houses and colonnades on a grid of streets, a few windows lit, its tallest 6 m under the
   stones, none under a shaft of light, on the lane `city:<seed>:<block>`). A colossus is laid on the lane
   `colossus:<seed>:<block>`. Their lights are glows of kinds past the landmarks': 10 a great fire, 11 a shaft of light,
@@ -353,7 +352,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   the way in's storey nor the end's, and no arena's, in the block nearest the middle of the chain where one fits, a
   storey of rooms before a warren, a great room or the storey over a great room (whose gallery it would take); the
   largest of its sizes, either way round, clear of the storey's flights, landings and openings (`arena_spot`), under a
-  7.2 m ceiling. A flooded chapel (the crypt, the halls, the sanctum, the barrow) is a rectangle of 7 by 9 cells, else
+  7.2 m ceiling. A flooded chapel (the crypt, the halls, the sanctum) is a rectangle of 7 by 9 cells, else
   6 by 8 or 5 by 7, under a vault, still water 0.25 m deep over its floor; a great pit (the mines, the chalk) a square
   of 7, 6 or 5; a sunken ship (the caverns) a cave of 7 by 9, 6 by 8 or 5 by 7, bitten round its hull's band, which it
   keeps whole; a drowned gaol (the cells) a rectangle of 6 by 8, 5 by 7 or 4 by 6, water 0.25 m deep over its floor. Its
@@ -385,7 +384,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   Its room takes its kind's purpose and name ("the Flooded Chapel", "the Great Pit", "the Sunken Ship", "the Drowned
   Gaol"), holds its band on its free cells and may hold a chest. It is set apart (`set_apart`): no prop, light,
   pillar, landmark, vault, collapse, alcove, mural or pot is laid in it, and its way on's braziers stand outside. A
-  passage's, a mission's or a two blocks' dungeon lays none.
+  one-storey, a mission's or a two blocks' dungeon lays none.
 - **A room's shape** (`outline`) lies inside its rectangle, and is always one walk. A rectangle takes all of it; an L
   leaves a corner quarter rock; a cross leaves each corner block rock, a third of each side; an octagon leaves each
   corner cell rock; a round room keeps the cells inside its rectangle's ellipse (one under 5 cells across keeps them
@@ -427,7 +426,6 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   dungeon of two rooms alone), a ring of rock round it, before the dungeon is lit, and lit by a torch of its own. Its
   walls (`hidden_walls`) stand one in each of its doorways, filling the 1.6 m between the jambs, as deep as they are
   on the corridor's side, from the floor to the doorway's frame. A hand-made dungeon hides none, holding no vault.
-- **A passage's zone** lays no secret alcove, rubble or collapse (below): its room stands none of them.
 - **The secret alcoves** (`alcoves.rs`; Claude's calls in [[The Vast Dungeons as Claude Builds Them]]): one in a dungeon
   of up to three blocks, two in a longer one, each a cell carved into the rock off a room, one cell of corridor from its
   wall, as the carved hidden vault is, lit by a torch of its own and shut by a cracked wall in its doorway as the hidden
@@ -445,7 +443,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   lane (`collapse:<seed>:<room>`), never in the way in's room, the end, a vault, an alcove or a room set apart: a third
   of the room's pillars, one at least, each falling toward the room's middle as near as it can and crushing the floor
   from its foot out as far as it is tall and 0.7 m either side of its line; a chandelier, an iron ring of candles 1.4 m
-  across on a chain, its bottom 3.2 m over the floor, in a room of the crypt, halls, cells, sanctum or barrow, no cave,
+  across on a chain, its bottom 3.2 m over the floor, in a room of the crypt, halls, cells or sanctum, no cave,
   5 cells or more each way under a ceiling 4.4 m high or more, over the free cell nearest the room's middle, coming
   straight down on that cell; or a leaning wall of masonry (a timber scaffold in the caverns and the mines), a cell
   long, 0.8 m deep and 3 m high, against a straight rock wall of a room 4 cells or more each way where no torch, door,
@@ -528,8 +526,8 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   round the piece: no prop, fixture or foe stands on its cells, which wall the walk as a solid does, and no pillar
   whose box would meet it is stood.
 - **What a room holds worth stopping at** (`dress.rs`, [[The Vast Dungeons as Claude Builds Them]]): a patrol's
-  dungeon and an Elite Dungeon lay it after everything else, on lanes of its own, so no other draw moves; a passage's
-  zone and a mission's way down lay none. Its relics come first, then its statues, then its murals. Each is a solid
+  dungeon and an Elite Dungeon lay it after everything else, on lanes of its own, so no other draw moves; a mission's
+  way down lays none. Its relics come first, then its statues, then its murals. Each is a solid
   0.05 m clear of every solid on its storey and 0.5 m from every torch and every fixture with no solid of its own, on no
   doorway's, way in's, portal's or landmark's cell, in no great space, arena, vault or warren, and its room's free cells
   stay one walk and as many as its band.
@@ -871,7 +869,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 - **Its pots, urns and barrels** (`dungeon_pots.rs`): two or three in a cluster in every free corner of a room
   ([[More Breakables Stand in the Dungeons]]), clear of the first place a chest may stand in it, never on a doorway's,
   the way in's, the portal's or the main way's cell nor in the way in's, the end's, a seal's or a vault's room or on a
-  great space's floor: clay in the crypts, sanctums and barrows, barrels in the mines, a mix in the rest; and in each
+  great space's floor: clay in the crypts and sanctums, barrels in the mines, a mix in the rest; and in each
   secret alcove, a cluster in the
   corner of its back wall. They break as the wooden pieces do, after them on the wire.
 - **The alcoves' walls and the rubble** (`dungeon_ground.rs`): solids of the ground as the hidden vault's walls are, so
@@ -1196,11 +1194,11 @@ as standing none (`readDungeon`).
   carved with its style's motif up to 0.12 m past its solid's face: the crypt's hooded mourners toward a bier, the
   halls' line of shields and spears under banners, the sanctum's radiant figure over kneeling pilgrims, the cells'
   tallies and two chained figures scratched in, the caverns' beasts and hands painted in ochre and red, the mines' ore
-  seams with crossed picks and a lamp, the chalk's cut horse under a sun, the barrow's knotwork round a crowned face;
+  seams with crossed picks and a lamp, the chalk's cut horse under a sun;
   an iron shelf stands under each sconce's candles. A statue is its style's figure, drawn by the page for each style,
   on a plinth of its trim square to the room, turned to face its middle. A relic is its style's own (the crypt's
   crowned skull, the halls' notched horn, the sanctum's reliquary, the cells' ring of keys, the caverns' glowing
-  geode, the mines' gold idol, the chalk's figurine, the barrow's torc) over a plinth of its trim; it turns once in
+  geode, the mines' gold idol, the chalk's figurine) over a plinth of its trim; it turns once in
   18 s in 120 steps, its own small mesh written again at each step (`dungeonRelics.ts`), in its own light.
 - **An arena's dress** (`dungeonArenaDress.ts`): on each straight wall's middle cell, or the nearest with rock past it
   and no doorway, a banner of its seal's colour 1.4 m wide from 3.4 m to 6.3 m up, on an iron rod, the seal's mark
@@ -1227,7 +1225,7 @@ as standing none (`readDungeon`).
   (`burns`). The torch or lantern in the player's left hand is a light among them, at their hand, a torch's or a
   lantern's kind ([[Every Light Is Redesigned and Animated, and Each Casts Light]]). Each look has its own faint light,
   its mood (`MOODS`: the crypt's cold grey-blue, the halls' grey, the cells' sickly green, the sanctum's pale gold,
-  the caverns' teal, the mines' dusty brown, the chalk's pale cream and the barrow's grey-green), enough that a room
+  the caverns' teal, the mines' dusty brown and the chalk's pale cream), enough that a room
   past every light's reach still shows its walls. The shader takes the 32 lights that reach farthest past the eye
   (`NearestLights`), and the figures are lit by the same 32, each at 1.2 m over its feet in place of the sun, so the
   walls and the figures sum the same light (`lightAt`). Each channel of the sum
@@ -1275,7 +1273,7 @@ as standing none (`readDungeon`).
   mesh as it comes (`dungeonFlames.ts`): a run of its glow taller than wide that rises to a point, tongues that
   meet one fire. They draw no smoke and burn as in a calm: no wind blows under ground. Every fire there is drawn
   0.2 m tall at the least, so a candle's reads as a flame. A caged
-  lantern (the hanging fixture, the passages' lamp and dead lamps) burns no fire: its glass glows and flickers with
+  lantern (the hanging fixture) burns no fire: its glass glows and flickers with
   its light ([[An Enclosed Light Hides Its Flame]]). The dungeon's scene draws the flames over the finished picture
   (`DUNGEON_FLAMES`), hidden by whatever stands nearer; past where its tongues read, a flame is its glow alone.
 - **Glows and water** (`dungeonShaders.ts`): an ember, a lantern's glass, a crystal, a fungus cap and the open
@@ -1457,7 +1455,7 @@ as standing none (`readDungeon`).
   drawn, with no solid, until it stands again, and one down as the dungeon is first heard lies at once. Each is heard as
   the rock tumble.
 - **A Crossing** (`dungeonCrossings.ts`, from its space's `crossing` and its breakables): each drawbridge section a
-  timber deck on two stringers (stone in the sanctum and the barrow) standing upright on its hinge till its lever is
+  timber deck on two stringers (stone in the sanctum) standing upright on its hinge till its lever is
   thrown, then swinging down about it over 1.5 s, its chains running out from two iron posts 4.2 m tall behind the
   hinge to its far end; each lever an iron handle on a stone post, leaning back from the gap while it stands and
   thrown over toward it in the first 0.4 s. A flood's wheel is a great iron wheel, its rim and six spokes on a stone
@@ -1488,8 +1486,8 @@ as standing none (`readDungeon`).
   the dungeon's own stone and the climate's timber and iron: the crypt's mausoleum under a gable among graves, the
   halls' gatehouse between crenellated towers with its portcullis drawn up, the cells' squat gaol beside a gibbet and
   its cage, the sanctum's portico of columns on a stepped plinth cut by a paved way, one column fallen outward, the
-  caverns' mouth heaped with leaning slabs, and the mines' timbered adit with its rails and headframe; the passages'
-  chalk and barrow wear the cave mouth and the mausoleum. Drawn only: as the mound, a body passes through it. Its
+  caverns' mouth heaped with leaning slabs, and the mines' timbered adit with its rails and headframe; the chalk
+  wears the cave mouth. Drawn only: as the mound, a body passes through it. Its
   doorway stays clear, and what lies before the door, where a body walks out, lies flush with the sill (rails 7 cm
   over it), so no foot sinks in it; what stands on the ground goes on 1.2 m under it, so a slope leaves no gap.
 - **The ground inside**: the fight's door predicts on the dungeon's own ground (`fighter_dungeon`), as the room
@@ -1552,16 +1550,16 @@ as standing none (`readDungeon`).
   toppled colossus but the idol and the engine is the armoured giant fallen on its back, its legs and body cut where
   the rules broke them, its broken ends capped in raw stone and its head lying off its neck; a Chasm's piers the great
   bridge's banded column in drums; its stones' decks the arched bridge's span (the crypt, the sanctum, the cells, the
-  chalk), the twin-arch bridge's railed deck (the halls, the barrow) or a rope bridge's planks (the caverns, the
+  chalk), the twin-arch bridge's railed deck (the halls) or a rope bridge's planks (the caverns, the
   mines), its broken teeth kept; a lake's crystals the two lighter crystal picks and its boulders the rock pile or the
   stalagmite; the engine's broken gear stood on its edge on its plinth beside its feet; a buried city's broken columns
   the round broken pillar, as thick as a column's foot, whole or cut clean at one of its courses and capped in raw
   stone. A space lays at most 36,000 of their triangles, its piers first, then its decks, its colossus and its lake or
   its columns; one past that is drawn in the page's own shapes. A room's (`dungeonCc0Rooms.ts`): a mural's panel
   carved with a relief drawn for it from its motif and its style's (the slab and the ogre in the crypt, the halls, the
-  sanctum and the chalk, the aurochs too in the barrow, the aurochs alone in the caverns); a statue the kneeling knight
-  (the crypt, the halls, the barrow) or the demon (the sanctum, the cells) on his own pedestal, filling its solid and
-  facing the nearest of the four ways; a relic the chalice (the sanctum) or the grave vase (the barrow), turning as
+  sanctum and the chalk, the aurochs alone in the caverns); a statue the kneeling knight
+  (the crypt, the halls) or the demon (the sanctum, the cells) on his own pedestal, filling its solid and
+  facing the nearest of the four ways; a relic the chalice (the sanctum), turning as
   the page's own relic turns; a mines waterfall's mill wheel under its sheet, its side to the wall going down with the
   water, turning with the relics; a chandelier the iron ring, hanging from its chains and on up to its hook, dropping,
   and lying tilted with its chains coiled in it, its candles the page's own; a toppled pillar's drums cut from the

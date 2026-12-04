@@ -1,11 +1,11 @@
-//! The hand-built chambers' laws over the 2000 dungeons, 300 Elite Dungeons, and the passages', missions' and two
+//! The hand-built chambers' laws over the 2000 dungeons, 300 Elite Dungeons, and the one-storey, missions' and two
 //! blocks' ways down, which lay none.
 
 use crate::descent_tests::DUNGEONS;
 use crate::dungeon_tests::square_of;
 use crate::{
     ARENA_HEIGHT_M, BLOCKS, CELL_M, CHAMBER_PIT_DEEP_M, CHAMBER_STEP_M, CHAMBER_WATER_M, Ceiling, Cell, Chamber,
-    ChamberKind, ChamberPiece, ChamberStands, Dungeon, PASSAGE_STYLES, SIDES, STYLES, Shape, storey_floor,
+    ChamberKind, ChamberPiece, ChamberStands, Dungeon, SIDES, STYLES, Shape, storey_floor,
 };
 use std::sync::LazyLock;
 
@@ -55,7 +55,7 @@ fn block_of(dungeon: &Dungeon, room: usize) -> usize {
 }
 
 #[test]
-fn one_chamber_stands_in_nearly_every_patrols_and_elite_dungeon_and_none_in_a_passages_a_missions_or_two_blocks() {
+fn one_chamber_stands_in_nearly_every_patrols_and_elite_dungeon_and_none_in_a_one_storey_a_missions_or_two_blocks() {
     let laid = DUNGEONS.iter().filter(|dungeon| dungeon.chamber.is_some()).count();
     assert!(laid * 100 >= DUNGEONS.len() * 99, "{laid} of {} dungeons", DUNGEONS.len());
     let elite = ELITE.iter().filter(|dungeon| dungeon.chamber.is_some()).count();
@@ -63,10 +63,10 @@ fn one_chamber_stands_in_nearly_every_patrols_and_elite_dungeon_and_none_in_a_pa
     assert!(chambered().all(|(_, chamber)| !chamber.pieces.is_empty()), "every one built");
     for seed in 0..100_u32 {
         let style = STYLES[seed as usize % STYLES.len()];
-        let passage = Dungeon::forge_storeys(seed, PASSAGE_STYLES[seed as usize % 2], BLOCKS, 1);
+        let shallow = Dungeon::forge_storeys(seed, style, BLOCKS, 1);
         let mission = Dungeon::forge_linear(seed, style, style, &[3, 3, 3]);
         let pair = Dungeon::forge_within(seed, style, (2, 2));
-        assert!(passage.chamber.is_none() && mission.chamber.is_none() && pair.chamber.is_none());
+        assert!(shallow.chamber.is_none() && mission.chamber.is_none() && pair.chamber.is_none());
     }
 }
 

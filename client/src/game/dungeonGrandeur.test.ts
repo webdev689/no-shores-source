@@ -34,7 +34,7 @@ const roomModule = (() => {
   }
 })();
 
-const STYLES = ['crypt', 'halls', 'sanctum', 'cells', 'caverns', 'mines', 'chalk', 'barrow'] as const;
+const STYLES = ['crypt', 'halls', 'sanctum', 'cells', 'caverns', 'mines', 'chalk'] as const;
 /** Seed 11 lays Chasms, 2 Descents, 6 a Chasm and a Shaft, and 5 a Crossing, in every style. */
 const SEEDS = [11, 2, 6, 5] as const;
 const FIRST_SIGHT_GLOW = GREAT_FIRE;

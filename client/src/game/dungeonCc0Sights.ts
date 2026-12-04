@@ -189,7 +189,6 @@ const DECKS: Readonly<Partial<Record<StyleKey, DeckPick>>> = {
   sanctum: SPAN,
   cells: SPAN,
   chalk: SPAN,
-  barrow: RAILED,
   mines: ROPE,
   caverns: ROPE,
 };

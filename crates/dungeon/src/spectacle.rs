@@ -1,5 +1,5 @@
 //! A great space's spectacle (`sights.rs`), by its style: a shaft of light from a crack in the roof down to the floor
-//! (the crypt, the halls, the sanctum, the chalk and the barrow), a waterfall from a cleft high in a wall into a pool
+//! (the crypt, the halls, the sanctum and the chalk), a waterfall from a cleft high in a wall into a pool
 //! on the floor (the caverns and the mines), or giant fires in iron cressets on the walls (the cells). Each is in view
 //! from both doorways and stands off every ledge, so nothing of it is ever on a body's way; none of it is solid.
 

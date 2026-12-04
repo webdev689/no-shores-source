@@ -31,7 +31,6 @@ const KINDS: Record<string, ChamberLayout['kind']> = {
   crypt: 'chapel',
   halls: 'chapel',
   sanctum: 'chapel',
-  barrow: 'chapel',
   cells: 'gaol',
   caverns: 'ship',
   mines: 'pit',

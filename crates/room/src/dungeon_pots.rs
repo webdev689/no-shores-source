@@ -22,7 +22,7 @@ const CLEAR_M: f64 = 0.1;
 /// What a style's rooms stand, by its key: its pieces drawn in turn by a cell's hash.
 fn kinds_of(style: &str) -> &'static [(Kind, [f64; 2])] {
     match style {
-        "crypt" | "sanctum" | "barrow" => &[(Kind::Clay, POT), (Kind::Clay, URN), (Kind::Clay, POT)],
+        "crypt" | "sanctum" => &[(Kind::Clay, POT), (Kind::Clay, URN), (Kind::Clay, POT)],
         "mines" => &[(Kind::Barrel, BARREL), (Kind::Barrel, BARREL), (Kind::Clay, POT)],
         "halls" | "cells" => &[(Kind::Barrel, BARREL), (Kind::Clay, POT), (Kind::Barrel, BARREL)],
         _ => &[(Kind::Clay, POT), (Kind::Clay, URN), (Kind::Barrel, BARREL)],

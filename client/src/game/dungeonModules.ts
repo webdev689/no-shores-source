@@ -41,13 +41,11 @@ export type ModuleMesh = {
   readonly bounds: Bounds;
 };
 
-/** The passages' own pieces' pack (tools/dungeon/styles/passage), built beside the styles' and worn in any of them. */
-export const PASSAGE_PACK = 'passage';
 /** The owner's CC0 picks' pack (tools/dungeon/cc0_build.py), built beside the styles' and worn in any of them:
  *  each piece is drawn in the dungeon's own pictures by its parts, never the picks' own textures. */
 export const CC0_PACK = 'cc0';
-/** A pack's key: a style's, the passages' or the CC0 picks'. */
-export type PackKey = StyleKey | typeof PASSAGE_PACK | typeof CC0_PACK;
+/** A pack's key: a style's or the CC0 picks'. */
+export type PackKey = StyleKey | typeof CC0_PACK;
 /** A style's pieces by name: `<style>.<piece>` for its kit, and each of its landmarks by its `module`. */
 export type ModulePack = {
   readonly style: PackKey;
@@ -136,7 +134,7 @@ export function readModulePack(bytes: ArrayBuffer): ModulePack {
   const { parts, style } = header;
   if (!Array.isArray(parts) || parts.length !== PARTS.length || parts.some((part, index) => part !== PARTS[index]))
     throw new Error("a module pack's parts are not the kits' parts, in their order");
-  if (typeof style !== 'string' || (style !== PASSAGE_PACK && style !== CC0_PACK && !Object.hasOwn(kits.styles, style)))
+  if (typeof style !== 'string' || (style !== CC0_PACK && !Object.hasOwn(kits.styles, style)))
     throw new Error(`a module pack is for ${String(style)}, a style the kits do not know`);
   if (!Array.isArray(header.modules)) throw new Error('a module pack lists no modules');
   const entries = header.modules.map(entryOf);
@@ -174,7 +172,7 @@ async function fetchPack(url: string, style: PackKey): Promise<ModulePack> {
   return pack;
 }
 
-/** A style's pack, the passages' (`PASSAGE_PACK`) or the CC0 picks' (`CC0_PACK`), fetched from where `published`
+/** A style's pack or the CC0 picks' (`CC0_PACK`), fetched from where `published`
  *  says (the repository's manifest unless a test gives another) and kept once it comes: none while no pack is
  *  published for it, and none, with one warning, if it fails to come in time or to read, so its dungeons are drawn
  *  as they are without one. A failure is not kept: the next ask, the next dungeon entered, tries again. */

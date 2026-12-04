@@ -2,8 +2,8 @@
 
     python3 -I tools/dungeon/publish.py DIR
 
-DIR is tools/dungeon/build.py's --out, holding a pack for every style in kits.json, the passages' pack, the CC0
-picks' pack and modules.blend; a pack missing, or not of this repository's format and parts, is refused before
+DIR is tools/dungeon/build.py's --out, holding a pack for every style in kits.json, the CC0 picks' pack and
+modules.blend; a pack missing, or not of this repository's format and parts, is refused before
 anything is uploaded. The CC0 pack is named under a key of its own, so the styles' are as they were.
 Each file goes up under its hash through tools/r2.py, comes back checked, and the manifest's one line of JSON ends
 the log for a commit to take.

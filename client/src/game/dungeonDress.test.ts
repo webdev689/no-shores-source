@@ -12,7 +12,7 @@ import { storeyPlanes } from './dungeonStoreyPlanes.ts';
 /** How near a corner held in single floats is to where it was asked. */
 const EPS = 1e-4;
 
-const STYLES: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];
+const STYLES: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk'];
 
 /** A one-room layout in a style, dressed as given. */
 function layoutOf(style: StyleKey, dress: Partial<DungeonLayout> = {}): DungeonLayout {
@@ -61,7 +61,7 @@ test("each style carves its own mural on its panel, within its wall's span, unde
   assert.equal(counts.size, STYLES.length, 'no two styles alike');
 });
 
-test('a painted cave and a scratched cell draw their marks in paint and scratches, the chalk and the barrow in stone', () => {
+test('a painted cave and a scratched cell draw their marks in paint and scratches, the chalk in stone', () => {
   const pictures = (style: StyleKey) => {
     const mesh = meshBuilder();
     muralMesh(mesh, layoutOf(style), MURAL, 0);
@@ -69,7 +69,7 @@ test('a painted cave and a scratched cell draw their marks in paint and scratche
   };
   assert.ok(pictures('caverns').has(COLOUR.clay) && pictures('caverns').has(COLOUR.blood), 'ochre beasts and hands');
   assert.ok(pictures('cells').has(COLOUR.crack), 'scratched tallies');
-  for (const style of ['chalk', 'barrow', 'crypt'] as const)
+  for (const style of ['chalk', 'crypt'] as const)
     assert.ok(![COLOUR.clay, COLOUR.crack].some((paint) => pictures(style).has(paint)), `${style}: carved alone`);
 });
 

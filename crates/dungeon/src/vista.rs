@@ -1,9 +1,9 @@
-//! What lies on a Chasm's floor far under its stones (`sights.rs`), drawn only: in the caverns, the mines and the
-//! barrow a lake, dark still water over the floor but a shore of rock along the walls where crystals or fungus glow;
+//! What lies on a Chasm's floor far under its stones (`sights.rs`), drawn only: in the caverns and the mines a lake,
+//! dark still water over the floor but a shore of rock along the walls where crystals glow;
 //! elsewhere a buried city, ruined buildings in dressed stone on a grid of streets, a few of its windows lit.
 
 use crate::lane::Lane;
-use crate::sights::{Building, CRYSTALS, FUNGUS, Measured, Pier, Vista, WINDOW, from_rect, gap, rect};
+use crate::sights::{Building, CRYSTALS, Measured, Pier, Vista, WINDOW, from_rect, gap, rect};
 use crate::spectacle::on_face;
 use crate::{BLOCK_M, CELL_M, Dungeon, LEDGE_THICK_M, SIDES, Space, Spectacle, storey_floor};
 
@@ -54,8 +54,8 @@ impl Dungeon {
         let Measured { interior, floor, .. } = *measured;
         // A flood's water is its lake whatever its style.
         let flood = space.crossing.as_ref().is_some_and(|crossing| crossing.kind == crate::CrossingKind::Flood);
-        if flood || matches!(style, "caverns" | "mines" | "barrow") {
-            let kind = if style == "barrow" { FUNGUS } else { CRYSTALS };
+        if flood || matches!(style, "caverns" | "mines") {
+            let kind = CRYSTALS;
             let mut lane = Lane::named(&format!("shore:{seed}:{}", space.block));
             let run = interior[2] - interior[0];
             let round = 4.0 * run;

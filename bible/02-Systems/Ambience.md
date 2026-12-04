@@ -53,17 +53,17 @@ places ([[Music and Ambience Come From DFO's Synthesiser]]), its every sound a F
 - **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
   as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
   great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air
-  with water running out of sight, the mines' close rock and settling timbers), the passages' chalk as the caverns
-  and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
-  longest. Its voices are placed round the listener: drops falling, stones trickling, dust sifting down, rubble far
-  off, the rock groaning, chains, timbers, metal and a heavy door far down the halls, rats, steps of no one seen and
-  a moan far off. Where the listener stands drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the
-  top to 1 five down) the louder the drone and the wind from below and the more often the rubble, the groaning, the
-  steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
-  (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
-  fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet. In the caverns and the mines a
-  great space's waterfall ([[Dungeons]], "A great space's sights") is heard by it: the running water's bed standing
-  where its water falls nearest the listener, heard whole within 8 m and rising from 45 m out (`falls`).
+  with water running out of sight, the mines' close rock and settling timbers), the chalk as the caverns; under it the
+  drone and the wind from below; and its own room, the temple's tail the longest. Its voices are placed round the
+  listener: drops falling, stones trickling, dust sifting down, rubble far off, the rock groaning, chains, timbers,
+  metal and a heavy door far down the halls, rats, steps of no one seen and a moan far off. Where the listener stands
+  drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the top to 1 five down) the louder the drone and
+  the wind from below and the more often the rubble, the groaning, the steps and the moans; in a room of dread (`dread`)
+  whispers, bones stirring and a moan near; a torch burning near (`lit`, but in a cold room) its fire. No hour and no
+  weather reach it. The Breach's beds and calls serve where they fit; the other thirteen are Freesound's, each the
+  owner's pick on the sound sheet. In the caverns and the mines a great space's waterfall ([[Dungeons]], "A great
+  space's sights") is heard by it: the running water's bed standing where its water falls nearest the listener, heard
+  whole within 8 m and rising from 45 m out (`falls`).
 - **A story mission's dig** ([[Dungeons]], "A story mission's dig"; [[Mission 1 as Claude Builds It]], "The dig") sounds
   as its caverns and its mines do, with the dig's own beds and voices over them, each driven by where the listener
   stands (`dungeonHeardAt`), as ambiences of its own (`dungeon.caverns.dig`, `dungeon.mines.dig`) so no other dungeon

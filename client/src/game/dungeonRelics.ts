@@ -166,18 +166,4 @@ const RELICS: Readonly<Record<StyleKey, (shaping: Shaping) => void>> = {
     up(round(0, 0, 0.04, 8), 0.2, 0.28, trim);
     for (const side of [-1, 1]) ahead(stroke(side * 0.04, 0.18, side * 0.09, 0.1, 0.025), -0.015, 0.015, trim);
   },
-  // A torc of twisted gold standing on its open ends.
-  barrow: ({ ahead }) => {
-    const pieces = 14;
-    const [from, to] = [Math.PI * 0.62, Math.PI * 2.38];
-    for (let piece = 0; piece < pieces; piece++) {
-      const [one, two] = [from + ((to - from) * piece) / pieces, from + ((to - from) * (piece + 1)) / pieces];
-      const point = (turn: number): Flat => [Math.cos(turn) * 0.12, 0.15 + Math.sin(turn) * 0.12];
-      const [[fromU, fromV], [toU, toV]] = [point(one), point(two)];
-      const twist = piece % 2 === 0 ? 0.006 : -0.006;
-      ahead(stroke(fromU, fromV, toU, toV, 0.032), -0.014 + twist, 0.014 + twist, GOLD);
-    }
-    for (const end of [from, to])
-      ahead(round(Math.cos(end) * 0.12, 0.15 + Math.sin(end) * 0.12, 0.028, 8), -0.022, 0.022, GOLD);
-  },
 };
