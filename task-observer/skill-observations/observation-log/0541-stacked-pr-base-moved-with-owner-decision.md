@@ -27,3 +27,5 @@ Make the moved base visible without relying on memory: the kit's pre-push hook (
 branch whose pull request's base is not `main`, the base's commits the branch lacks and any `bible/05-Decisions` or
 `bible/07-Open` files they touch, so each push shows the other session's new decisions before more is built on the
 old ones.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): kit/pr-state.sh:57-59 prints BASE NOT MAIN for a pull request into another branch; left: the base's commits the branch lacks, and the bible/05-Decisions or 07-Open files they touch, are not printed

@@ -20,3 +20,5 @@ Add the numbers to a fixture one of those already writes, such as `room-numbers.
 `crates/room/src/public/page_numbers_tests.rs`. Then check the test against a fresh `target/protocol/`, not a leftover.
 
 Routed at the 2026-12-04 review: `skill:` read client fixtures (no-shores-source), which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #382 (5a456230) (2026-12-04 review): fixtures now runs the same writers as CI's page part (package.json:18 against crates/xtask/src/toolchain.rs:101-125) and builtFile names a missing file in a fresh checkout; left: a leftover fixture from another test still passes locally, and no note says a client test reads only what those writers write (Testing.md:52-58)

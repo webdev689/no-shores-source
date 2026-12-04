@@ -1,7 +1,7 @@
 ---
 id: 412
 title: "`npm run -s fixtures` leaves the room's written fixtures stale, so a page test fails in the controller's checkout after a merge"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "no-shores-source, testing a merge in the controller's checkout"
 date: 2026-11-30
 session_context: "Merging the breakables-out worker into #301, then running its 13 page test files in the main checkout after `npm run -s fixtures`: patrolBreakables.test.ts 'the page's props that smash are the room's' failed, reading target/protocol/room-numbers.json written by an earlier room run. The worker's own run had passed: run-worker.sh also runs `cargo test -q -p room written_for`."
 parked_until:
-resolved:
-resolution:
 reference:
 commands_verified: "npm run -s fixtures (run; exit 0); node --test game/patrolBreakables.test.ts (run; 1 fail, stale room-numbers.json); cargo test -q -p room written_for (run; then 5/5 pass)"
+resolved: 2026-12-04
+resolution: "#382 (5a456230): package.json:18 fixtures also runs `cargo test -p room --lib -- written_for` and room-wasm's elite writer (run-worker.sh now runs fixtures alone); the second instance's stale wasm is refused by builtFile (server/builtForTests.ts:47-48, read by server/dwellingHost.test.ts)"
 ---
 
 **Issue:** `npm run -s fixtures` is schema, wasm and the protocol crate's tests. The room crate's `written_for` tests

@@ -28,3 +28,5 @@ tests takes about 4m45s.
 **Proposed fix:** a page-test helper that refuses a room.wasm older than the newest `crates/room*/src` file, naming
 `npm run -s wasm`; a single room-side helper for "the point and air a room's sky is drawn at", used by every weather
 or daylight rule; the worker brief carries the worktree lines (as 0496 proposes).
+
+Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): (1) builtFile refuses a client/public/room.wasm older than its module or the module's sources (server/builtForTests.ts:35-48; every room.wasm test reads through it but roomsDeploy's name check); (4) the worktree shell lines come from the SubagentStart hook (kit/install-all.sh:136-141); left: (2) one room-side helper for where a room's sky is drawn; (3) the node:test "# " diagnostic-line note

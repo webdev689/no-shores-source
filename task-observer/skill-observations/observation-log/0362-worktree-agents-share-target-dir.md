@@ -30,3 +30,5 @@ path can hand stale, path-baked artefacts back to the main tree.
 and dungeon's build scripts in the shared `target/` pointing at a removed worktree; the next `npm run -s wasm` failed
 with "the content file: NotFound" until `cargo clean --release -p dungeon -p room`. A worktree removal step in the kit
 that cleans those two packages afterwards would close it.
+
+Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): a read-only reviewer gets its own target/ copy, never a link (kit/workers/page-worker-setup.sh:14,18-24; Toolkit.md:148-152), and a CARGO_TARGET_DIR in another checkout is refused (kit/hooks/rtk-guard.py:204-214); left: the `cargo clean -p room -p dungeon` cure after removing worktrees is unwritten and no kit removal step runs it

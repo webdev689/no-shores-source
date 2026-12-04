@@ -52,3 +52,5 @@ Fourth, 2026-12-04 14:34:57 (commit 479113d1): a save set archive/.id-floor back
 `rebase -X theirs` takes the saving session's lower floor, and `renumber()` (27aa470c) never raises it. The review's
 second pass raised it by hand to 567. #381 changes the save but not the floor: after the rebase and the renumber, the
 save should write the higher of the floor and the highest number.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): save refuses a tree holding a number twice or a headerless note (kit/toolkit-data.sh:68-78,133), folds a paragraph left at a renumbered path (:49-66,131), and restore and save report a started review (:80-85); left: the save never raises archive/.id-floor, so a stale container's lower floor wins the rebase (its fourth instance)

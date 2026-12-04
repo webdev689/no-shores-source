@@ -23,3 +23,5 @@ then rerun every Rust test that writes under `target/` for the page: `cargo test
 `-p room-wasm`), so the restore leaves no stale artefact.
 
 Routed at the 2026-12-04 review: `skill:` read ["task-observer"], which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): after a switch-off restore (kit/mutate.sh:13,40 touches the file) builtFile refuses the old side's target/protocol files as stale (server/builtForTests.ts:47-48); left: no switch-off script regenerates the schema and reruns the writers on both sides (mutate.sh runs one test)

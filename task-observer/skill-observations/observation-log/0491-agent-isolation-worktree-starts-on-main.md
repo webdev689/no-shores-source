@@ -21,3 +21,5 @@ commands_verified: "git -C .claude/worktrees/agent-a4b786142760488c9 log --oneli
 A worker that does not notice builds and tests its part against main, and its merge then carries a stale base or
 conflicts throughout. The wiring worker caught it only because it checked its log. Barrier: the brief's first step is
 the reset to a named commit, which a template can carry.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): the SubagentStart hook tells every sub-agent its first command is `git switch -c <name> <base>` (kit/install-all.sh:136-141) and run-worker.sh:33-35 refuses a HEAD other than the brief's `Base:`; left: nothing checks an Agent-tool worktree's HEAD, so a brief naming no base still starts on main

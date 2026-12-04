@@ -97,6 +97,10 @@ and which network hosts a session may reach.": "yes". Decisions 13's scanner and
 neither is built yet. Not answered: a pull request for the five staged kit patches, and decision 12's patch-notes
 check.
 
+Asked again in the pending-observations session (its check could not find the first answers in the life-skills
+session's transcript before 15:20): "Shall this session build decision 11?": "Yes, build it". "Shall this session
+add [the pinned secret scanner]?": "Yes, add it". The five staged kit patches went into #380 (commit 2f36cfb3).
+
 ## Second pass, 2026-12-04 15:00-15:30 UTC: bookkeeping, a bounded apply slice, the review closed
 
 Run as a sub-agent of the session that ran the first pass, after the container restarted at 14:55 and the

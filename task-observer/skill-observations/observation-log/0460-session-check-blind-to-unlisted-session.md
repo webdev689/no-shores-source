@@ -31,3 +31,5 @@ just before the first push.
 **Principle:** A liveness check that sees only part of the population passes silently for the part it cannot see;
 pair it with evidence written into the artefact itself (who last changed it, and when), which every writer leaves
 whatever its visibility.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): kit/pr-state.sh:23-29,45,54 warns ANOTHER SESSION when a branch's newest commit, here or on origin, carries another session's Claude-Session trailer under 6 h, run at a session's start (Toolkit.md:36-39); left: nothing fetches and checks again just before the first push, and CLAUDE.md step 2 is not widened

@@ -19,3 +19,5 @@ small frames (e.g. 640x360) and 3 frames of wait, since a 40-frame wait at 1280x
 dungeonBreakables.test.ts needs target/protocol/room-numbers.json, which `cargo test -p room page_numbers` writes and
 `npm run -s fixtures` does not; and `vite preview` under a default background limit was killed mid-run, leaving
 pictures of the old page.
+
+Partly done by #382 (5a456230) (2026-12-04 review): its fixtures point: package.json:18 now runs the room's written_for tests, which write room-numbers.json; left (decision 8): why the plants never settle headless, naming the missing city, small-frame advice, vite preview's background limit

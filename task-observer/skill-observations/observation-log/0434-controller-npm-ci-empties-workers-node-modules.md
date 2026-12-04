@@ -17,3 +17,5 @@ proposed_rule: "While workers run, the controller installs packages with npm ins
 reference: "PR #321, worker saltfang OBSERVATIONS"
 commands_verified: "saltfang's report: the shared /home/user/no-shores-source/node_modules was empty mid-session; its worktree now holds its own npm ci node_modules"
 ---
+
+Partly done by #382 (5a456230) (2026-12-04 review): Toolkit.md:90 says to install in the main checkout while no worker runs, and the guard refuses npm ci through a linked node_modules (kit/hooks/rtk-guard.py:104-109); left: nothing refuses `npm ci` in the main checkout while workers link its node_modules

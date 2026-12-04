@@ -1,7 +1,7 @@
 ---
 id: 533
 title: "A scratch worktree built into the main tree's target dir left build scripts that read the worktree's path, and combat's lib from the worktree's sources; the main tree's tests then failed or ran stale code"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "no-shores-source, checking a moved fingerprint by switching the change of
 date: 2026-12-02
 session_context: "PR #348's merge of main (the weapon tiers): to show each merged pin moves only with the Animas' two new statuses, main plus the status layout alone was built in a scratch worktree with CARGO_TARGET_DIR set to the main tree's target, to reuse its dependencies. Back in the main tree, room's and dungeon's build scripts panicked reading content under the removed worktree, and after cleaning those, room failed to compile against a combat lib with no `anima` module (the worktree's). Cleaning every workspace package in both profiles (6.9 GiB) fixed it; the pinned suites then passed."
 parked_until:
-resolved:
-resolution:
 reference: "PR #348, merge 86160217"
 commands_verified: "CARGO_TARGET_DIR=<main>/target cargo test in the worktree: run; cargo test -p room-wasm --release door in the main tree: run, 'failed to run custom build command for room' (path under layout-wt), then E0433 'cannot find anima in combat'; cargo clean -p <every workspace package> and --release: run; the door and agree tests: run, pass"
+resolved: 2026-12-04
+resolution: "#381 (4e368be0), #382 (5a456230): kit/hooks/rtk-guard.py:204-214 refuses a build whose CARGO_TARGET_DIR or --target-dir lies in another checkout; Testing.md:103-105; switch-off in place via kit/mutate.sh"
 ---
 
 **Issue:** Cargo keyed the worktree's workspace crates to the same artifacts as the main tree's, so a scratch tree

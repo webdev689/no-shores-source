@@ -21,3 +21,5 @@ commands_verified: "with BACK_MOST = 1 the continent test fails ('clear of the b
 The same toy test passed with the draw-back disabled; only the real extent (x 2.31M to 2.81M, y 1.25M to 1.83M) made it
 fail. The probe was a temporary text node in wayShot printing the extent on the picture, since uiShot shows no page
 console.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): NEVER FAILS (audit_checks.py:184-247) and DRAWN, NO PICTURE cover a worker's stand-in test; left: the Browser QA.md line (build a geometry test's input from the real picture's extent, see it fail without the fix) is not written

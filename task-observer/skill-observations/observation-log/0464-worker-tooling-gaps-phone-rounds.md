@@ -27,3 +27,5 @@ What the workers reported:
 - A `;` chain let a commit through after a failed check (phone-polish).
 - WebFetch was denied for vendor docs, so WebKit's page could not be read (phone-screen, phone-edges).
 - The layer rule (`cinema` may not import `player`) showed only at `cargo xtask repo` (phone-play).
+
+Partly done by #382 (5a456230) (2026-12-04 review): its `;`-chain item: a commit after a `;`-joined check is refused (kit/hooks/rtk-guard.py:195-203); left (decisions 8, 13): touch steps and &insets= in webgpu-shot.cjs and Browser QA, the dist-only check, client/target lint, picture renames, &foes= without a GPU

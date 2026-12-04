@@ -20,3 +20,5 @@ commands_verified: "cargo test -p room --lib back_from_anything"
 ---
 
 A no-change test whose start equals the changed result cannot fail.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): kit/mutate.sh gives the mutation run the rule asks for; left: no line says a no-change test starts where the change would show, and NEVER FAILS cannot see it (such a test passes on the base by design)

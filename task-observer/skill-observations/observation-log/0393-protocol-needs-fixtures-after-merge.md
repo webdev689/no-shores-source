@@ -23,3 +23,5 @@ commands_verified: "worker's own report"
 A fresh Agent isolation worktree had no node_modules and no generated message file: `cargo check` on anything that
 depends on `protocol` failed until the worker ran `npm ci` and `npm run -s schema`. The lead's next brief (ponds) put
 both steps first. Same finding: the generated protocol needs an npm step that briefs do not name.
+
+Partly done by #382 (5a456230) (2026-12-04 review): crates/protocol/build.rs:7-10 stops the build naming `npm ci && npm run -s schema`; Testing.md:54 says fixtures "before any test"; left: kit/workers/brief-common-template.md:81 still says fixtures only "before the page's or server's tests"

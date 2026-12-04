@@ -26,3 +26,5 @@ opener's calls in its order, or calls the opener itself; name the opener in the 
 
 **Principle:** A hand-built fixture drifts from the production constructor silently; anchor it to the constructor
 (call it, or mirror its order and name it) so a new input the code starts reading reaches the test too.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): NEVER FAILS (audit_checks.py:184-247) runs a worker's new test on the base's code; left: no Testing.md line on building a fixture through the production opener or in its order

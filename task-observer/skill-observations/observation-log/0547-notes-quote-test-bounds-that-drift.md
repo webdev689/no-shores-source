@@ -18,3 +18,5 @@ quantity in the same commit; or have the measuring test print its measured value
 measurement, not the bound.
 
 Routed at the 2026-12-04 review: `skill:` read task-observer, which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): NOTE QUOTES (audit_checks.py:125-146) names a note line quoting a number a worker's diff removed; left: only worker audits run it, only on notes naming the changed file, and word quantities ("one in twenty", "two to five") are not read

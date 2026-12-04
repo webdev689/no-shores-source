@@ -22,3 +22,5 @@ Second occurrence (#368): the rule above was written but not actioned, and the c
 worker's cold build. Only a lock the shell cannot skip stops the third.
 Third in #368 (2026-12-04 00:52): the platforms worker itself ran two cargo test suites at once in the background; the
 machine-wide lock would have held the second until the first ended.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): the shim is built: kit/cargo-lock.sh laid ahead on PATH (install-all.sh:157-158) holds /tmp/cargo-build.lock for build, test, check and clippy; left: the template's WIP checkpoint commit after each part that builds (no such line)

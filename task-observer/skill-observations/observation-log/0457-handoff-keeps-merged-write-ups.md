@@ -27,3 +27,5 @@ naming a merged pull request at the session's end, before the hand-off is rewrit
 
 **Principle:** A note every session appends to and none is made to prune grows without bound; give its pruning rule a
 check that runs at the moment the note is written.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): kit/pr-state.sh:60-72 prints the hand-off's line count, HAND-OFF STALE for a merged entry under "Open pull requests" and HAND-OFF MISSING; left: Next entries naming a merged pull request are not listed, and nothing refuses a hand-off past a size

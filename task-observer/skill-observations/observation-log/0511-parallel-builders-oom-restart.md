@@ -19,3 +19,5 @@ commands_verified: "free -g; nproc"
 Proposed: at most four Rust builders at once on this container, every cargo run under one flock with
 CARGO_BUILD_JOBS=3, node tests per file with --test-concurrency=2, and commits after each item so a restart loses
 nothing.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): one cargo build at a time (kit/cargo-lock.sh:21, install-all.sh:158); left: no CARGO_BUILD_JOBS, no node --test concurrency cap, no commit after each item in the template

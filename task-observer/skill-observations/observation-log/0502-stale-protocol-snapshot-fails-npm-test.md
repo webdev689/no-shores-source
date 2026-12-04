@@ -1,7 +1,7 @@
 ---
 id: 502
 title: "`npm test` reads target/protocol/snapshot.bin: rebuild it with `cargo test -p protocol` before a full run, or the cue and messages tests fail (twice)"
-status: open
+status: actioned
 type: pattern
 skill: []
 proposes_skill: []
@@ -11,12 +11,12 @@ area: "Client tests"
 date: 2026-12-03
 session_context: "Underbough's houses: the full npm test failed 3 tests; one was the stale snapshot (not a code fault), two were real (a join test's room name, the rooms importing drawing code through a type)."
 parked_until:
-resolved:
 resolved_by:
-resolution:
 proposed_rule: "Before a full `npm test` on a branch that merged main, run `cargo test -q -p protocol` so the wire snapshot the cue test reads is current."
 reference: "CLAUDE.md Musts: Verify before claiming"
 commands_verified: "cargo test -q -p protocol; node --test client/src/combat/cues.test.ts"
+resolved: 2026-12-04
+resolution: "#382 (5a456230): client/src/combat/cues.test.ts and client/src/network/messages.test.ts read snapshot.bin through builtFile, which refuses a stale one with \"stale: run npm run -s fixtures\" (server/builtForTests.ts:47-48)"
 ---
 
 A failure from a stale build product reads like a code fault; rebuild the snapshot before judging the cue test.

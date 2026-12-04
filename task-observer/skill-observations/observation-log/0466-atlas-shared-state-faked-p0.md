@@ -22,3 +22,5 @@ Also from the closing round: phone-menus found `*ForTests.ts` files get no Node 
 stay in a `.test.ts`), a test face's `glyph()` takes code points, and `draw:`-sourced pictures may not show in headless
 shots. The controller's own `;`-chained check let a merge commit through after a type error (the lesson in 0464,
 again): gate commits with `&&` or `set -o pipefail`.
+
+Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): the `;`-chained commit is refused (kit/hooks/rtk-guard.py:195-203) and worker findings must say "reproduced:" or "unchecked" (template:129-130, FINDING UNSHOWN); left: the lead relaying an unreproduced picture finding to the owner is not barred by these PRs

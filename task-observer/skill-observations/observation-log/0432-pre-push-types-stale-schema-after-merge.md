@@ -1,7 +1,7 @@
 ---
 id: 432
 title: "The pre-push types step failed on generated messages left stale by a merge of main"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "pre-push guard after merging main"
 date: 2026-11-30
 session_context: "PR #323 (the subreddit app): after git merge origin/main brought new FlatBuffers fields, the pre-push hook's npm run -s types failed in client/src/network/gearMessages.ts until npm run -s schema regenerated generated/messages"
 parked_until:
-resolved:
-resolution:
 reference: "PR #323"
 commands_verified: "npm run -s types: TS2339 fullArray on Gear after the merge; exit 0 after npm run -s schema"
+resolved: 2026-12-04
+resolution: "#382 (5a456230): kit/git-hooks/pre-push:109-112 regenerates the schema before types when generated/ is older than any crates/protocol/*.fbs (gear.fbs included, was messages.fbs only); Toolkit.md:88"
 ---
 
 **Issue:** A merge of main that changes a FlatBuffers schema leaves generated/ (not in git) at the old shape. The

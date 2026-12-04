@@ -20,3 +20,5 @@ commands_verified: "npm run -s schema; npm run -s wasm; node tools/uiShot.mjs ta
 
 **Another instance (2026-12-03, vast dungeons, CC0 pipeline worker).** In a fresh worktree `npm run -s types` failed
 until `npm run -s schema` created `generated/messages`. The worker briefs should say to run it first.
+
+Partly done by #382 (5a456230) (2026-12-04 review): Testing.md:52-58 says run fixtures after every merge before any test, and builtFile names it for page tests; left: `npm run -s types` and uiShot in a fresh container still fail without naming it, and the install does not run fixtures once

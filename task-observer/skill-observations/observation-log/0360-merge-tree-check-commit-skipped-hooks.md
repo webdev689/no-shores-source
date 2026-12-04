@@ -19,3 +19,5 @@ commands_verified: "run: git commit with the trailers, then git merge-tree --wri
 Proposed: Toolkit names the way to check a working tree against main without a commit (a temporary index:
 GIT_INDEX_FILE=... git add -A && git write-tree, then git merge-tree --write-tree --merge-base ... ), or says to commit
 with the trailers each time.
+
+Partly done by #382 (5a456230) (2026-12-04 review): `--no-verify`, `git commit -n` and core.hooksPath are refused (kit/hooks/rtk-guard.py:76-80); left: Toolkit names no way to check a working tree against main without a commit (a temporary GIT_INDEX_FILE)

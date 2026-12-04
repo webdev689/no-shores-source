@@ -1,11 +1,13 @@
 ---
 id: 470
 date: 2026-12-02
-status: open
+status: actioned
 skill: []
 target_file: ["tools/claude-toolkit/hooks/rtk-guard.py"]
 kind: tool-clash
 siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
+resolved: 2026-12-04
+resolution: "#382 (5a456230): the guard refuses a CI read in a loop, jobs and a run id in a variable too, and a read inside a quoted \"$(...)\" (kit/hooks/rtk-guard.py unquoted(); check_tools.py case \"CI read in a quoted $()\"; the note's until-loop refused, tested offline on main's guard)"
 ---
 # A background until-loop polled a main-branch run past the kit's CI-poll guard
 

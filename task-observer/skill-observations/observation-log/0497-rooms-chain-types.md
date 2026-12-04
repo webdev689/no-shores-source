@@ -20,3 +20,5 @@ commands_verified: "node --test server/roomsDeploy.test.ts; cargo xtask repo"
 ---
 
 A type-only import still pulls its file, and every file it imports, into the rooms' deploy chain.
+
+Partly done by #382 (5a456230) (2026-12-04 review): roomsDeploy.test.ts now runs at every push touching a client/src or server .ts (kit/git-hooks/pre-push:122-125); left: no note says a type-only import counts in the rooms' chain or that a shared type goes in a city file listed in rooms.yml's CODE (Server.md, Toolkit.md unchanged on this)

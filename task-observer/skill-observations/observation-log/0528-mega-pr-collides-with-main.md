@@ -17,3 +17,5 @@ proposed_rule: "When the owner approves several listings at once, the controller
 reference: "PR #352 description, Paused"
 commands_verified: "git diff --shortstat origin/main...HEAD: 512 files, +26993 -1465; git merge-tree against origin/main: 18 conflicts"
 ---
+
+Partly done by #381 (4e368be0) (2026-12-04 review): kit/pr-state.sh:41-43 flags TOO BIG past 100 files (the owner's limit); left: no line has the controller propose one pull request per approved listing from the start

@@ -27,3 +27,5 @@ bars pictures for a round retakes the first-person ones before merging that work
 
 **Principle:** A layout rule proven on a stand-in shape proves the stand-in; check it once on the real asset before it
 ships.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): audit_checks.py:91-112 DRAWN, NO PICTURE marks a drawn change with no newer picture; left: "drawn" means a file with GPU/WGSL/canvas words (DRAWS, :7), so a placement-only first-person file may pass (unchecked), and no line has the controller retake first-person pictures before merging

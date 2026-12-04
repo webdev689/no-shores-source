@@ -27,3 +27,5 @@ each claim in an audit report tagged `traced: file:line` or `unchecked`, and onl
 owner.
 
 Routed at the 2026-12-04 review: `skill:` read ["task-observer"], which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): findings carry "reproduced:" or "unchecked" (template:129-130, Toolkit.md:107-108) and the audit marks an untagged P0/P1 (FINDING UNSHOWN, audit_checks.py:157-164); left: an aside from a worker's report can still reach an owner question unchecked through these PRs (only P0/P1 lines are read; the AskUserQuestion hook is #379's ask-guard.py, outside #381/#382)

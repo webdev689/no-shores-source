@@ -19,3 +19,5 @@ the page's fixture writers and `npm run -s wasm` before reading a client test's 
 use `git merge --no-commit origin/main`, regenerate, test, then `git merge --abort`.
 
 Routed at the 2026-12-04 review: `skill:` read client fixtures (no-shores-source), which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #382 (5a456230) (2026-12-04 review): fixtures builds everything (package.json:18) and server/builtForTests.ts:47-48 refuses a target/ file older than a crates/ change ("stale: run npm run -s fixtures"), so a reset's leftovers are named; left: the `git merge --no-commit origin/main` way to test CI's tree is in no note

@@ -29,3 +29,5 @@ in the same register as the true findings, and would have sent a fix after a bug
 The audit brief's verdict scale should tie CONFIRMED to a reproduction through the production call path (or the
 function called exactly as its caller calls it). A pinning test of the real path was added to the repo, so the
 behaviour is now covered.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): a finding must say "reproduced: <test or command>" or "unchecked" (template:129-130, FINDING UNSHOWN); left: nothing ties CONFIRMED or "reproduced:" to the production caller's call with its real arguments

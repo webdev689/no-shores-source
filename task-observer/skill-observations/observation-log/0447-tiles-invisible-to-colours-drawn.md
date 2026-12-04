@@ -19,3 +19,5 @@ commands_verified: "npx tsx --test client/src/combat/hud.test.ts (fails at frame
 ---
 
 The whole entry is in its header: the title, session_context and proposed_rule (header closed by the 12-04 review).
+
+Partly done by #381 (4e368be0) (2026-12-04 review): NEVER FAILS would flag a worker's colour-only warning test that passes on the base; left: the two tilesDrawn copies (hud.test.ts, seaReadout.test.ts) are not folded into nodes.test.ts and no line says to read tile keys

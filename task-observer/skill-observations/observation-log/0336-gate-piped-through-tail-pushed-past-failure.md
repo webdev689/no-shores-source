@@ -1,7 +1,7 @@
 ---
 id: 336
 title: "A gate piped through tail let a failure past (a push on 2026-11-27; a commit on 2026-12-04, its push refused by the pre-push hook): the controller gated a push on `cargo xtask repo 2>&1 | tail -1 && git push`: the pipe's exit was tail's, and a failing repo check was pushed"
-status: open
+status: actioned
 type: user-correction
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "pushing"
 date: 2026-11-27
 session_context: "Merging main into #235: a rewrap split a wiki link across lines; the repo check printed the problem, tail printed it, the && saw tail's 0, and the push went out. Caught on reading the output, fixed in the next commit. Again 2026-12-04, #365 second audit: `cargo xtask repo | tail -1 && git commit` committed a 121-character comment; the installed pre-push hook refused the push, and the commit was amended before it left."
 parked_until:
-resolved:
-resolution:
 reference: "PR #235 commits 65c84725 then the fix; PR #239 (pre-push hook)"
 commands_verified: "cargo xtask repo > file; echo $? printed 0 only after the fix"
+resolved: 2026-12-04
+resolution: "#382 (5a456230): kit/git-hooks/pre-commit:37-42 runs `cargo xtask repo` and refuses the commit, so a gate piped through tail can no longer commit a failing check (the guard itself still passes `cargo xtask repo | tail -1 && git commit`, tested offline)"
 ---
 A RECUR of #265: the rule was in context and broken again. #239's pre-push hook is the barrier; until it merges and
 is installed, run a gate bare or under `set -o pipefail`, never through `| tail`.

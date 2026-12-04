@@ -1,11 +1,13 @@
 ---
 id: 478
 date: 2026-12-03
-status: open
+status: actioned
 type: tool-misfire
 skill: []
 target_file: ["bible/03-Code/Toolkit.md"]
 siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
+resolved: 2026-12-04
+resolution: "#381 (4e368be0), #382 (5a456230): switch-off in place through kit/mutate.sh (Toolkit.md:122-125, template:85-87); a scratch checkout pointed at another checkout's target/ is refused by kit/hooks/rtk-guard.py:204-214"
 ---
 # A scratch worktree built into the shared target/ left its path baked into build scripts
 

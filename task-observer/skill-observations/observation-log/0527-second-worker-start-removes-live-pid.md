@@ -27,3 +27,5 @@ saying "NEVER STARTED": a `WORKER <name> DONE` there is DONE.
 
 **Principle:** A liveness file is a claim one process makes for itself: let no other process delete it, refuse a
 second claimant of the same name, and before reporting "never started" look for the evidence the work leaves behind.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): run-worker.sh:44-45 refuses (exit 3) a start under a live worker's name and :52 removes only its own pid file; left: wait-worker.sh:27 still says NEVER STARTED from the pid file alone, without reading the log for a `WORKER <name> DONE` written before the wait began

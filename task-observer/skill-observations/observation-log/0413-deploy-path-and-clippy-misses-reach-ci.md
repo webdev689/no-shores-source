@@ -1,7 +1,7 @@
 ---
 id: 413
 title: "Deploy-path tests and clippy's disallowed methods fail only in CI: twice in one session a Worker's import list drifted"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "no-shores-source, checks before a push"
 date: 2026-11-30
 session_context: "PR #301: CI 1624 failed on accountsDeploy.test.ts (keeping.ts gained an import of a new keeperWords.ts, not in the accounts' deploy paths); CI 1652 failed on roomsDeploy.test.ts (worldData.ts gained a type import of layouts.ts, pulling the city into the rooms' imports) and on clippy::disallowed_methods (f64::hypot in a room integration test). Each was a worker's or an earlier session's change, tested by 'the tests of what changed'."
 parked_until:
-resolved:
-resolution:
 reference:
 commands_verified: "node --test server/accounts/accountsDeploy.test.ts (run: red, then green after the fix); node --test server/roomsDeploy.test.ts server/accounts/accountsDeploy.test.ts server/keepingDeploys.test.ts (run: 11 pass after the fix); cargo clippy -q -p room --all-targets -- -D warnings (run: clean after libm::hypot)"
+resolved: 2026-12-04
+resolution: "#381 (4e368be0), #382 (5a456230): kit/git-hooks/pre-push:122-125 runs the four deploy tests (DEPLOY_TESTS :92) when a .ts under client/src or server, or a workflow, changed; :119-121 clippy -D warnings in place of cargo check; :114 fmt; :129-132 room-wasm agreement pins on any crate or content change (4th instance); for workers kit/workers/audit_checks.py:61-88 PINS NOT RUN"
 ---
 
 **Issue:** The deploy-path tests (`server/roomsDeploy.test.ts`, `server/accounts/accountsDeploy.test.ts`,

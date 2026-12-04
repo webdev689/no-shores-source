@@ -22,3 +22,5 @@ quests) and list each decision in force beside the calls; a call that changes on
 a call. Briefs to workers name those decisions as constraints.
 
 Routed at the 2026-12-04 review: `skill:` read ["task-observer"], which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): template:55-57 forbids overriding a decision; DECISION EDIT names edits under bible/05-Decisions (audit_checks.py:149-154); left: no step lists the decisions in force for a plan or brief, and nothing flags code that contradicts a decision without editing its note (`cargo xtask decisions` is still run by nothing)

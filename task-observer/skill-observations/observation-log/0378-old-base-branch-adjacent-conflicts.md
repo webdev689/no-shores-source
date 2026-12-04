@@ -20,3 +20,5 @@ commands_verified: "run: git merge-tree --write-tree origin/main push-passages (
 Proposal: Toolkit.md's PR-joining note should say to compare `git merge-tree --write-tree` results AND exit status (a
 conflicted merge still prints a tree id), and to keep each edit at least one unchanged line away from main's changes
 since the branch's base (`git diff -U0 <base> origin/main -- <file>`).
+
+Partly done by #382 (5a456230) (2026-12-04 review): the drafted --no-verify commit is now refused (kit/hooks/rtk-guard.py:76-80); left: Toolkit's lines on reading merge-tree's exit status and keeping edits one unchanged line from main's changes are not written

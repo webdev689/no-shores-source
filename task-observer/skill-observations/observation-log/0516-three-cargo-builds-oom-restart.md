@@ -22,3 +22,5 @@ commands_verified: "free -g: 15 total; a killed build left `cargo test -p room` 
 `node --test` runs (dungeon-sized meshes, one failing `assert.deepEqual` over large typed arrays that was SIGKILLed)
 met the kernel's out-of-memory notice twice while the lead's cargo tests ran. Node test runs count against the same
 memory; the one-build rule does not cover them.
+
+Partly done by #381 (4e368be0) (2026-12-04 review): one build at a time (kit/cargo-lock.sh:21) holds memory to one build; left: no CARGO_BUILD_JOBS export, the `cargo clean -p <crate>` cure for undefined hidden symbols is unwritten (grep "cargo clean" over bible and tools: empty), node test runs take no lock

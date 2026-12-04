@@ -24,3 +24,5 @@ rewording.
 checks out the controller's branch head (the kit knows it from the session's branch file) before the worker's first
 tool call, so no brief has to say it. Until then the controller's brief template carries `git checkout --detach
 <head>` as its first line (done in this session's audit briefs).
+
+Partly done by #381 (4e368be0) (2026-12-04 review): as 0491: hook text (kit/install-all.sh:138-141) and run-worker.sh's `Base:` refusal; left: the proposed WorktreeCreate/SessionStart hook that checks out the controller's head is not built
