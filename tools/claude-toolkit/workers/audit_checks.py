@@ -1,6 +1,6 @@
 """The checks audit.py makes of a worker's change, apart from its transcript's tool counts. Each returns the lines to
 print; audit_checks_test.py runs each on a scratch repository."""
-import os, re, subprocess
+import os, re, signal, subprocess
 
 TEST = re.compile(r'(_tests?\.rs|/tests/.*\.rs|\.test\.(ts|mjs|cjs))$')
 # What draws: a shader, or code that touches the GPU or a canvas.
@@ -27,7 +27,7 @@ def base_of(wt):
 
 
 def changed(wt, base):
-    return [f for f in git(wt, 'diff', '--name-only', f'{base}...HEAD').splitlines() if f]
+    return [f for f in git(wt, 'diff', '--no-renames', '--name-only', f'{base}...HEAD').splitlines() if f]
 
 
 def packages(wt):
@@ -63,8 +63,10 @@ def pins_not_run(wt, files, cmds):
     builds on, and the room's planned-layout tests for a layout change."""
     crates = packages(wt)
     moved = {f.split('/')[1] for f in files if f.startswith('crates/') and f.count('/') >= 2 and not TEST.search(f)}
-    cargo = [c for c in cmds if re.search(r'\bcargo (\+\S+ )?test\b', c)]
-    ran = lambda pkg, whole=True: any(re.search(rf'(-p|--package)[ =]{re.escape(pkg)}\b', c) or '--workspace' in c
+    cargo = [c for c in cmds if re.search(r'\bcargo (\+\S+ )?(test|nextest)\b', c)]
+    if any(re.search(r'\bcargo xtask check\b', c) for c in cmds):
+        return []   # the whole check runs every test
+    ran = lambda pkg, whole=True: any(re.search(rf'(-p|--package)[ =]{re.escape(pkg)}(?![\w-])', c) or '--workspace' in c
                                       for c in cargo if not whole or ' --lib' not in c or '--tests' in c)
     want = []
     for c in sorted(moved & set(crates)):
@@ -92,7 +94,9 @@ def drawn_without_picture(wt, base, files, report):
              and (f.endswith('.wgsl') or DRAWS.search(open(os.path.join(wt, f), errors='replace').read()))]
     if not drawn:
         return []
-    when = int(git(wt, 'log', '-1', '--format=%ct', f'{base}..HEAD', '--', *drawn).strip() or 0)
+    # Newer than the commit before the drawn change's last one: a picture is often taken just before that commit.
+    times = git(wt, 'log', '-2', '--format=%ct', f'{base}..HEAD', '--', *drawn).split()
+    when = int(times[1] if len(times) > 1 else git(wt, 'log', '-1', '--format=%ct', base).strip() or 0)
     pictures = []
     for root, dirs, names in os.walk(os.path.join(wt, 'target')):
         dirs[:] = [d for d in dirs if d not in ('debug', 'release', 'wasm32-unknown-unknown', 'doc')]
@@ -141,6 +145,23 @@ def note_quotes(wt, diff, files):
     return out[:12]
 
 
+def decision_edits(files):
+    """A worker's edit to an owner's decision or a note of Claude's calls: the owner's choices are neither filled nor
+    overridden by a worker."""
+    hit = [f for f in files if f.startswith('bible/05-Decisions/') or 'claude-calls' in f.lower()]
+    return [f'DECISION EDIT (check): {f}: a worker changed an owner\'s decision or a note of Claude\'s calls; read it '
+            'before the merge' for f in hit]
+
+
+def unshown_findings(report):
+    """Each P0 or P1 finding in the report that says neither how it was shown ("reproduced: <test or command>") nor
+    "unchecked"."""
+    text = open(report).read() if os.path.exists(report) else ''
+    bad = [l.strip() for l in text.splitlines() if re.search(r'\bP[01]\b', l)
+           and not re.search(r'reproduced:|unchecked', l, re.I)]
+    return [f'FINDING UNSHOWN (defect): {l[:100]}: say "reproduced: <test or command>" or "unchecked"' for l in bad]
+
+
 def new_tests(diff):
     """The tests the diff adds: Rust `#[test]` functions and node:test `test(...)` or `it(...)` names, by file."""
     found, f, armed = {}, '', False
@@ -149,7 +170,7 @@ def new_tests(diff):
             f, armed = l[6:], False
         elif l.startswith('+') and TEST.search(f):
             body = l[1:].strip()
-            if body.startswith('#[test]'):
+            if re.match(r'#\[(\w+::)?test\b', body):
                 armed = True
             elif armed and (m := re.match(r'(?:pub )?(?:async )?fn (\w+)', body)):
                 found.setdefault(f, []).append(m.group(1)); armed = False
@@ -167,9 +188,18 @@ def never_fails(wt, base, diff, files, dirty):
         return []
     if dirty:
         return ['NEVER FAILS not checked: the worktree has uncommitted files']
+    # A worker still running would have its files swapped under it: only its own run-worker.sh audits it live.
+    w = os.path.abspath(wt.rstrip('/'))
+    pidf = os.path.join(os.path.dirname(w), 'reports', os.path.basename(w) + '.pid')
+    pid = open(pidf).read().strip() if os.path.exists(pidf) else ''
+    if pid and pid != os.environ.get('RUN_WORKER_PID') and os.path.exists('/proc/' + pid):
+        return [f'NEVER FAILS not checked: the worker is still running (pid {pid}); audit it once it ends']
     crates = packages(wt)
     at_base = set(git(wt, 'ls-tree', '-r', '--name-only', base, '--', *code).split())
     out = []
+    # stop-worker.sh's TERM must still write the worktree back: Python skips `finally` on a TERM it does not handle.
+    def stop(*_): raise SystemExit(143)
+    signal.signal(signal.SIGTERM, stop)
     try:
         if at_base:
             git(wt, 'checkout', base, '--', *sorted(at_base))

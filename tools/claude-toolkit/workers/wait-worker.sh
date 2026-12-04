@@ -7,6 +7,7 @@
 # the worktree named (found with `git worktree list` from here); REPORTS_DIR names it outright, else ~/wt/reports.
 [ $# -gt 0 ] || { echo "usage: wait-worker.sh <name> ..." >&2; exit 2; }
 reports=${REPORTS_DIR:-}
+# shortcut: the first name's folder serves every name; name workers of one folder together.
 if [ -z "$reports" ]; then
   wt=$(git worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p' | awk -v n="$1" -F/ '$NF == n' | head -1)
   reports=$([ -n "$wt" ] && echo "$(dirname "$wt")/reports" || echo "$HOME/wt/reports")

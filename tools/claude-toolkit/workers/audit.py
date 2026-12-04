@@ -3,7 +3,8 @@
 usage: python3 audit.py <worktree dir> ...   (reads ~/.claude/projects/<dir with / -> ->/*.jsonl, newest)"""
 import collections, glob, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from audit_checks import base_of, changed, drawn_without_picture, never_fails, note_quotes, pins_not_run
+from audit_checks import (base_of, changed, decision_edits, drawn_without_picture, never_fails, note_quotes,
+                          pins_not_run, unshown_findings)
 for wt in sys.argv[1:]:
     d = os.path.expanduser('~/.claude/projects/' + re.sub(r'[^A-Za-z0-9]', '-', os.path.abspath(wt)))
     fs = sorted(glob.glob(d + '/*.jsonl'), key=os.path.getmtime)
@@ -83,10 +84,12 @@ for wt in sys.argv[1:]:
     # The branch is the deliverable: a run that ends with its edits uncommitted has handed back nothing.
     dirty = [l for l in subprocess.run(['git', '-C', wt, 'status', '--porcelain'], capture_output=True, text=True).stdout.splitlines() if 'graphify-out/' not in l]
     if dirty: print(f'  UNCOMMITTED (defect): {len(dirty)} file(s) changed and not committed in the worktree')
-    # The pins the change reaches, a drawn change's picture, notes quoting a number the diff removed, and new tests that
-    # pass on the base's code (audit_checks.py says how each is read).
+    # The pins the change reaches, a drawn change's picture, notes quoting a number the diff removed, edits to the
+    # owner's decisions, findings that say not how they were shown, and new tests that pass on the base's code
+    # (audit_checks.py says how each is read).
     files = changed(wt, base)
-    for line in pins_not_run(wt, files, cmds) + drawn_without_picture(wt, base, files, report) + note_quotes(wt, diff, files):
+    for line in (pins_not_run(wt, files, cmds) + drawn_without_picture(wt, base, files, report) + note_quotes(wt, diff, files)
+                 + decision_edits(files) + unshown_findings(report)):
         print('  ' + line)
     for line in never_fails(wt, base, diff, files, dirty):
         print('  ' + line)

@@ -15,6 +15,8 @@ m "$f" 'let a = 1;' 'let a = 9;' -- grep -q 'a = 1' "$f"; [ $? = 0 ] || fail "a 
 m "$f" 'let a = 1;' 'let a = 9;' -- true; [ $? = 1 ] || fail "a test that pins nothing did not let the mutation survive"
 [ "$(cat "$f")" = "$whole" ] || fail "the file did not come back whole after a surviving mutation"
 m "$f" 'let c = 3;' 'x' -- true; [ $? = 2 ] || fail "old text missing from the file was not refused"
+m "$f" 'let a = 1;' 'x' -- false; [ $? = 2 ] || fail "a test failing before the swap was not refused"
+MUTATE_DIR=$f m "$f" 'let a = 1;' 'x' -- true; [ $? = 2 ] || fail "a file that could not be saved was swapped"
 m "$f" 'let b = 2;' 'x' -- true; [ $? = 2 ] || fail "old text in the file twice was not refused"
 [ "$(cat "$f")" = "$whole" ] || fail "a refused mutation changed the file"
 # A run killed mid-test leaves its saved copy: the next is refused, --restore writes the file back.

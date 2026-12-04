@@ -9,16 +9,13 @@
 real=${CARGO_REAL:-$HOME/.cargo/bin/cargo}
 sub=; for a in "$@"; do case $a in +* | -*) ;; *) sub=$a; break ;; esac; done
 case $sub in
-  b | build | t | test | c | check | clippy | bench | doc | xtask) ;;
+  b | build | t | test | c | check | clippy | bench | doc | xtask | nextest) ;;
   *) exec "$real" "$@" ;;
 esac
 case " $* " in *" --message-format=json"*) exec "$real" "$@" ;; esac
 [ -z "${CARGO_LOCK_HELD:-}" ] || exec "$real" "$@"
 lock=${CARGO_LOCK:-/tmp/cargo-build.lock}
-exec 7>>"$lock"
-if ! flock -n 7; then
+flock -n -o "$lock" true ||
   echo "cargo: another build holds $lock; waiting for it (one build at a time on the machine)" >&2
-  flock 7
-fi
-export CARGO_LOCK_HELD=1
-exec "$real" "$@"
+# -o: what cargo starts never inherits the lock, so a process outliving it cannot hold every later build.
+CARGO_LOCK_HELD=1 exec flock -o "$lock" "$real" "$@"

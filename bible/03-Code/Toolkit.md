@@ -103,8 +103,9 @@ when to install it and what each session does at its start and end; this note sa
 - After a feature of more than a few days, and before a pull request from several workers leaves draft, read-only
   reviewers go over the integrated diff (`origin/main...HEAD`), beside the reviewer each worker ends with: one, or for
   a change over about 20 files one for each area it touches, with that area's files, notes and spec sections. Each
-  brief gives what is already fixed and a findings format (file and line, the failing case, confidence), and none of
-  the controller's conclusions; they run no builds, so the CPU stays free.
+  brief gives what is already fixed and a findings format (file and line, the failing case, confidence, and how it was
+  shown: "reproduced: <test or command>" or "unchecked"), and none of the controller's conclusions; they run no builds,
+  so the CPU stays free.
 - A brief is built from records, not memory: the owner quoted from the transcript, with the text they saw just before;
   the "known, left" list from a grep of `bible/Hand-off.md` and the open pull requests' text; for a catch-up, main's
   new decisions and checks since the base (`git diff <base> origin/main -- bible/05-Decisions crates/xtask`).
@@ -178,7 +179,9 @@ the one full check on the pull request.
   for a change to what the game draws with no picture under `target/` or in the report newer than it; `NOTE QUOTES`
   for a line of a note on the changed code that quotes a number the diff removed; and `NEVER FAILS` for a new test that
   passes with the change's code taken back to the base (run in the worktree, which comes back as it was), each to clear
-  or answer with "not needed, because".
+  or answer with "not needed, because". It names a worker's edit under `bible/05-Decisions/` or to a note of Claude's
+  calls (`DECISION EDIT`), and marks a P0 or P1 finding in the report that says neither "reproduced:" nor "unchecked"
+  (`FINDING UNSHOWN`).
 - Before a sweep goes into a brief, count its reach repo-wide. Past a handful, a rule's breaches are swept whole by one
   hand, or put to the owner first if the rule's reach is unclear. A content line to reword is grepped by its opening
   across code, tests and notes, its scene's consumers are read for order coupling, and the brief names which content

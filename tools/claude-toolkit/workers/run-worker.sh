@@ -143,7 +143,7 @@ if [ ! -f "$REPORT" ] || [ "$(stat -c %Y "$REPORT")" -lt "$(git log -1 --format=
 fi
 # Audit the run as it ends; a final reply without its INBOX or OBSERVATIONS line is resumed once to add them, and a run
 # that skipped the pinned tests its change reaches is resumed once to run them.
-aud=$(python3 "$KIT_DIR/workers/audit.py" "$WT" 2>&1); printf '%s\n' "$aud" >> "$OUT/$NAME.log"
+aud=$(RUN_WORKER_PID=$$ python3 "$KIT_DIR/workers/audit.py" "$WT" 2>&1); printf '%s\n' "$aud" >> "$OUT/$NAME.log"
 if grep -qE 'OBSERVATIONS: line|INBOX NOT ACKED|PINS NOT RUN' <<< "$aud"; then
   echo "WORKER $NAME REPLY LINES OR PINS MISSING: resumed once" >> "$OUT/$NAME.log"
   work "The audit of your run says: $(grep -E 'OBSERVATIONS: line|INBOX NOT ACKED|PINS NOT RUN' <<< "$aud" | tr '\n' ' '). Run each pinned test it names (fix and commit what fails), re-read your inbox, and give the final reply again, ending with the INBOX and OBSERVATIONS lines the brief asks for." -c

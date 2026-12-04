@@ -61,7 +61,7 @@ handoff=$(git rev-parse --show-toplevel)/bible/Hand-off.md
 if [ -f "$handoff" ]; then
   echo "HAND-OFF: $(wc -l <"$handoff") lines"
   listed=$(awk '/^## /{open = ($0 == "## Open pull requests")} open' "$handoff")
-  merged=" $(git log --format=%s origin/main | sed -n 's/^Merge pull request #\([0-9]*\) .*/\1/p' | tr '\n' ' ') "
+  merged=" $(git log --format=%s origin/main | sed -nE 's/^Merge pull request #([0-9]+)([ :].*)?$/\1/p' | tr '\n' ' ') "
   for n in $(grep -oE '^- (Draft )?#[0-9]+' <<<"$listed" | grep -oE '[0-9]+'); do
     [[ $merged == *" $n "* ]] && echo "HAND-OFF STALE: #$n has merged; take its entry out of Open pull requests"
   done

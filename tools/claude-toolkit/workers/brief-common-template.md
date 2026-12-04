@@ -52,6 +52,9 @@ Tools (all are expected to be used; your final reply must say how):
   final report, and do what any new line in it says. The controller appends the owner's late changes there. Your final
   reply has one line "INBOX: ..." naming each inbox heading (the `## ...` lines) and done / not done, or "INBOX: empty";
   audit.py prints INBOX NOT ACKED for any heading the reply doesn't name.
+- Where neither the code nor an owner's decision settles a point, leave it as it stands and report it as the owner's
+  question: never fill it or override a decision with your own call. audit.py names any edit under
+  `bible/05-Decisions/` or to a note of Claude's calls.
 - Scope: before your final report, list every item of your task (brief and inbox) as done / not done. A not-done item
   that no other worker blocks is not a stopping point: do it. DONE_WITH_CONCERNS is for real limits, not a first batch.
 - Image checks (screenshots, art, layouts): every new image gets a new name (v2_, v3_ ...), never an overwrite. Your
@@ -123,7 +126,8 @@ it; with no diff, run verification-before-completion and say "no diff" on the re
 Skill superpowers:verification-before-completion, the reviewer sub-agent, then Skill ponytail:ponytail-review on
 your diff. The reviewer is ONE Agent call (general-purpose) on `git diff $WORKER_BASE...HEAD` (run-worker.sh sets
 `$WORKER_BASE` to your worktree's fork commit; after merging a newer main, `git diff origin/main...HEAD`, so main's
-changes stay out): correctness, project rules, tests; fix what is real (one fix round).
+changes stay out): correctness, project rules, tests; fix what is real (one fix round). Every finding, yours or the reviewer's, carries
+"reproduced: <test or command>" or "unchecked"; audit.py marks a P0 or P1 finding in your report with neither.
 Then:
 1. Commit in your worktree. Commit trailer: <the session's attribution lines>.
 2. Report to <reports dir>/<worktree name>.md, then a final reply under 15 lines: Status (DONE | DONE_WITH_CONCERNS |

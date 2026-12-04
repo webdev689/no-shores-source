@@ -5,12 +5,12 @@
 # The file is saved to a path this script owns before the swap and written back from it after the test, whatever the
 # test did, with a fresh modification time so cargo and the page rebuild it. Never the whole file from git or a stash:
 # that undoes the edits around the passage. Exits 0 when the test fails on the mutation (KILLED: the test pins it),
-# 1 when it passes (SURVIVED), 2 when refused: the old text missing or not once in the file, or an earlier saved copy
-# of the file never written back.
+# 1 when it passes (SURVIVED), 2 when refused: the old text missing or not once in the file, the test failing before
+# the swap (a KILLED would mean nothing), or an earlier saved copy of the file never written back.
 set -u
 dir=${MUTATE_DIR:-${TMPDIR:-/tmp}/mutate}; mkdir -p "$dir"
 saved() { echo "$dir/$(realpath "$1" | sha1sum | cut -c1-16)"; }
-put_back() { cat "$2" >"$1" && touch "$1" && rm -f "$2"; }
+put_back() { [ -s "$2" ] || [ ! -s "$1" ] || return 1; cat "$2" >"$1" && touch "$1" && rm -f "$2"; }   # never from a lost copy
 if [ "${1:-}" = --restore ]; then
   [ $# = 2 ] || { echo "usage: mutate.sh --restore <file>" >&2; exit 2; }
   copy=$(saved "$2")
@@ -27,7 +27,8 @@ import sys
 n = open(sys.argv[1], newline='').read().count(sys.argv[2])
 if n != 1: sys.exit(f"mutate: the old text is in {sys.argv[1]} {n} times, not once; nothing changed")
 PY
-cp "$file" "$copy"
+"$@" >/dev/null 2>&1 || { echo "mutate: the test fails before any swap; fix it or the command first" >&2; exit 2; }
+cp "$file" "$copy" && cmp -s "$file" "$copy" || { rm -f "$copy"; echo "mutate: $file could not be saved to $copy" >&2; exit 2; }
 trap 'put_back "$file" "$copy"' EXIT
 trap 'exit 130' INT TERM
 python3 -I - "$file" "$old" "$new" <<'PY'
