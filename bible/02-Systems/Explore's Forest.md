@@ -46,10 +46,10 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   and the side), its stacks, outcrops and elder trees, how thick its trees, ferns and the great trees on its floor
   stand, its set pieces (a module of the islands' wilds kit by name, where it stands and the way its front faces), and
   its caves (a stretch of the trail and the shares along it where the cave opens into a chamber). A file that would lay
-  wrong is refused as it is read: a kit missing a kind of thing the dressing places, a trail of one turn or a run of
-  none, walls lower at their top than their foot, trees or ferns closer than 2 m apart, a set piece the kit has no
-  module for, a cave whose mouths and chambers do not fit along its stretch, fewer than three tracts, or a hub that is
-  no explore hub's.
+  wrong is refused as it is read: a kit missing a kind of thing the dressing places, two tracts of one key, a tract
+  with no name, a trail of one turn or a run of none, walls lower at their top than their foot, trees or ferns closer
+  than 2 m apart, a set piece the kit has no module for, a cave whose mouths and chambers do not fit along its
+  stretch, a level under the sea, or fewer than three tracts.
 - **The Beacon Shore's seven.** A stand of great trees, 320 m of trail climbing 6 m over broad floors, its banks 16 to
   26 m; a gorge, 330 m between cliffs on both sides nearly all its length, its walls 26 to 36 m; a ridge path, 410 m
   rising 13 m and falling to 5 m, a cliff along one side; a glade, a round clearing 100 m across with an elder tree and
@@ -111,12 +111,12 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   (`content/lifeskills/tables.json`, ship materials among them), as much as a gather of that material's skill gives at
   level 0, with a level-0 gather's chances of Aurem, a Vestige and a piece. Each one searched counts toward a quest's
   `dead_searched` goal ([[Quests]]).
-- **A questline.** A note begins one, one time in five, the first time a character reads it in a week, unless one is
-  under way. Its marked body lies two blocks deeper than the note, then its cache four, each standing in its block for
-  that character alone. The tracker leads to each ("Reach depth 5", then "Search the marked body" or "Open the
-  cache"), and the compass points at it in its block. The marked body pays as a body and counts as one searched; the
-  cache, a plain chest, pays a material and 10 Aurem a depth. A character has one questline at a time, kept beside
-  their trip and lasting the week.
+- **A questline.** One note in five, drawn from its block's seed, begins one the first time a character reads it in a
+  week, unless one is under way. Its marked body lies two blocks deeper than the note, then its cache four, each
+  standing in its block for that character alone. The tracker leads to each ("Reach depth 5", then "Search the marked
+  body" or "Open the cache"), and the compass points at it in its block. The marked body pays as a body and counts as
+  one searched; the cache, a plain chest, pays a material and 10 Aurem a depth. A character has one questline at a time,
+  kept beside their trip and lasting the week.
 - **Barren blocks.** A glade is always barren, and a stand one week in three, drawn from its own seed, so every copy
   of the block agrees; no other tract is. As a player stands in one, the Grey Tithe's airship brings its foes in
   waves, each next once the last is down, stood and sent hunting as a passage's are ([[Passages]]): two waves in the
@@ -126,13 +126,13 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   page says there "The way on stays closed until the last wave is down"; its ways back and home never are. The last
   wave down is told to every player in the block, an event a quest can count (its goal's kind `waves`), and the block
   stays open for its room's life; a new copy of it starts again.
-- **A block's dungeon.** One block in four holds a dungeon, drawn from its seed, never a village nor a glade. Its door,
-  one of a sea island's three (the caverns, the crypt or the mines, the style the dungeon is laid in), stands at one of
-  the block's spots off the trail facing it, the same in every copy, and offers a sea island's door's words. Through
-  it, the room willing, a player goes behind the forest's fade into a regular dungeon's run, laid from the block's seed
-  as a sea island's is ([[Dungeons]]), its tier rising with depth: Normal to depth 10, Elite to 20, Abyss deeper, each
-  asking what a sea's dungeon of its tier asks. The trip is kept in it; out of it, by its exit or a fall, the player
-  stands 1.5 m before the door in the block, facing out.
+- **A block's dungeon.** One in four of the blocks that are neither a village nor a glade holds a dungeon, drawn from
+  its seed. Its door, one of a sea island's three (the caverns, the crypt or the mines, the style the dungeon is laid
+  in), stands at one of the block's spots off the trail facing it, the same in every copy, and offers a sea island's
+  door's words. Through it, the room willing, a player goes behind the forest's fade into a regular dungeon's run, laid
+  from the block's seed as a sea island's is ([[Dungeons]]), its tier rising with depth: Normal to depth 10, Elite to
+  20, Abyss deeper, each asking what a sea's dungeon of its tier asks. The trip is kept in it; out of it, by its exit or
+  a fall, the player stands 1.5 m before the door in the block, facing out.
 - **Its nodes.** Each block stands two or three of its own trees, felled with the woodaxe (Forestry), and one or two
   of its own ferns, reaped with the sickle (Gathering), where the ground beside them lets a body stand. They are chosen
   as a sea island chooses its trees and shrubs ([[Islands]], "Resource nodes"): each at its piece's edge, at least 12 m

@@ -103,8 +103,8 @@ water within reach comes before the sea.
 
 - One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
 - No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
-- The forge has published the rod's rest alone, so the first person moves that one picture; the figure's rod prop and
-  its bent form are not drawn yet.
+- The forge has published the rod's rest alone, so the first person moves that one picture; the figure's angling move
+  holds the rod (`prop_rod`), bowed at the bite and the haul (`prop_rod_bent`).
 - No sounds or cues of its own.
 - A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
   stirs no rings and an eye lowered into it does not see under water.

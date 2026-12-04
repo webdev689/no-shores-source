@@ -410,20 +410,21 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   book's name, and asks the room to find it ([[Lore]]); within 2.5 m of a node it reads its act, its skill and the
   player's level in it ("Fell · Forestry 12"), and E begins that act (`footAct.ts`, the acts in `game/skills/`;
   [[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]]). The room is asked
-  to gather it; once it says yes the weapon is put away, the skill's tool is in the right hand in first person, and
-  the attack swings it where the camera's look meets the work, the act's meter and its hint standing over the
-  crosshair in its place, a landed blow dipping the view a little. A tree is worked by its trunk as drawn, a rock by
-  its module's size, a shrub as a patch of five plants laid round it; a pile or a dungeon's vein, which has only its
-  picture, as a rock or a patch that size where it stands. The tree shudders at each blow and its cut deepens; felled,
-  it turns about its root away from the player, breaks where it strikes into logs, leafy clumps, branches and dust, and
-  its stump stands, the logs lying until walked over or a while has passed; a rock cracks from the heart facing the
-  island's middle; a patch's plants go under one by one; each blow throws chips and is heard where it lands. Done, the
-  room is told so, clean or not; if it says too soon, it is told again once the act's least time has passed, and a
-  second time the act is let go. Escape, a window opened, a blow taken, the saddle or walking off stops it, and the room
-  is told to stop. A refusal stands beneath the deed a moment; a fishing is asked and the room says it comes later. A
-  spent node stands worked out for the player alone until the room stands it again at the day's turn ([[Islands]],
-  [[Explore's Forest]]), and another player working shows the skill's move where the forge draws it for them; what
-  their work does to the node is not in the snapshot, so it is not shown. Within 2.5 m of a chest it reads "Hold to
+  to gather it; once it says yes the weapon is put away, the skill's tool is in the right hand in first person, and the
+  attack swings it where the camera's look meets the work, the act's meter and its hint standing over the crosshair in
+  its place, a landed blow dipping the view a little. A tree is worked by its trunk as drawn, a rock by its module's
+  size, a shrub as a patch of five plants laid round it; a pile or a dungeon's vein, which has only its picture, as a
+  rock or a patch that size where it stands. The tree shudders at each blow and its cut deepens; felled, it turns about
+  its root away from the player, breaks where it strikes into logs, leafy clumps, branches and dust, and its stump
+  stands, the logs lying until walked over or a while has passed; a rock cracks from the heart facing whoever strikes
+  it, one found worked out facing the island's middle; a patch's plants go under one by one; each blow throws chips and
+  is heard where it lands. Done, the room is told so, clean or not; if it says too soon, it is told again once the act's
+  least time has passed, and a second time the act is let go. Escape, a window opened, a blow taken, the saddle or
+  walking off stops it, and the room is told to stop. A refusal stands beneath the deed a moment. A node of water is
+  fished with the rod ([[Fishing]]). A spent node stands worked out for the player alone until the room stands it again
+  at the day's turn ([[Islands]], [[Explore's Forest]]), and another player working shows the skill's move where the
+  forge draws it for them; what their work does to the node is not in the snapshot, so it is not shown. Within 2.5 m of
+  a chest it reads "Hold to
   open the chest", within
   1.5 m of a container's sides "Hold to search the" and its kind (crate, cabinet, cupboard, dresser, shelves,
   wardrobe, sarcophagus or tomb, by its model's family); held a second, or a

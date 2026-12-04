@@ -34,7 +34,7 @@ fn laid() -> Vec<Tract> {
 }
 
 #[test]
-fn every_forest_file_reads_and_lies_past_a_hub_town() {
+fn every_forest_file_reads_with_five_tracts_and_its_hub_in_a_region() {
     assert!(!forests().is_empty());
     for forest in forests() {
         assert!(forest.tracts.len() >= 5, "{}: its tracts", forest.hub);

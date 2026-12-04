@@ -135,7 +135,7 @@ fn a_body_on_a_ponds_shore_reaches_its_middle_and_wades_to_it_no_deeper_than_its
 }
 
 #[test]
-fn a_block_without_a_pond_is_laid_as_before_ponds() {
+fn a_block_without_a_pond_is_laid_as_one_with_no_ponds() {
     // Week 2 900's first block, which holds none, is the one the page pins (`tests.rs`).
     let venture = Venture::of(the_forest(), 2_900);
     assert!(venture.tract(&venture.stop(1)).pond.is_none());

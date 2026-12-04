@@ -67,8 +67,8 @@ Claude's choices are in [[Life Skills and Explore as Claude Builds Them]].
 | Place | Nodes | Spent |
 | --- | --- | --- |
 | A sea island | Two or three of its own trees, one or two rocks and one or two shrubs, chosen from its dressing | For that character in any room of the island until the day turns (09:00 UTC) |
-| A block of Explore's forest | Two or three of its own trees and one or two ferns, chosen as an island's are | For that character in every copy of the block until the day turns; a new week's forest starts afresh |
-| A dungeon | One to three veins of ore, pictured as Cairn Iron, and none or one water | For the run |
+| A block of Explore's forest | Two or three of its own trees and one or two ferns, chosen as an island's are, and its pond where it holds one | For that character in every copy of the block until the day turns; a new week's forest starts afresh |
+| A dungeon | One to three veins of ore, pictured as Cairn Iron, and a water at each water landmark a body reaches, or none or one pool where it has none | For the run |
 | A patrol, a passage's vein | A resource's piles where the layout stands them | Until the node returns |
 | The Test Ground | A tree, a rock, a patch of plants and a pond on its course ([[Test Ground]]) | Until its panel's "Stand the nodes again" |
 | The sea | Cast off a node's land or a sea island's ground ([[Fishing]]) | Never |
@@ -84,7 +84,8 @@ on the page, and its end is one ask: done, clean or not, paid once its least tim
   its root away from the player, breaks where it strikes into logs, branches and dust, and leaves its stump. Clean when
   every chop was in the cut.
 - **Quarrying** (`strikeAct.ts`): a crack opens from the rock's heart and spreads as it is worked; a strike in it counts
-  two, elsewhere on the rock one. Four's worth breaks the rock. Clean when every strike was in the crack.
+  two, elsewhere on the rock one. Four's worth breaks the rock. Clean when every strike was in the crack. Only a sea
+  island's rocks are drawn cracking, by the islands' view (`veinCrack.ts`); a dungeon's vein and a pile are not.
 - **Gathering** (`reapAct.ts`): one plant a swing, the uncut one nearest where the look meets the ground; each goes
   under as it is cut. Once the feet have moved from where they stood, a foot among the uncut plants bruises the patch.
   Clean when unbruised.

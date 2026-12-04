@@ -264,18 +264,19 @@ and outside crates it may use (`CRATES`, [[Checks]]):
   `movement`, which may use only `libm`; `sky`, which may use `land` and `world`; `sailing`, which may use `land`,
   `sky` and `libm`; `naval`, which may use `sailing` and `libm`; `combat`, which may use `movement` and `libm`;
   `navmesh`, which may use `movement` and `libm`; `foes`, which may use `combat`, `movement` and `libm`; `reach` and
-  `dungeon`, which use no other crate; `isle`, which may use `movement`, `serde`, `serde_json` and `libm`; `passage`,
-  which may use `dungeon`, `gear` (the week's modifiers its currents keep clear of,
-  [[A Passage Kill's Share Scales the XP That Follows It, and the Passages Read Gear's Week]]), `isle`, `movement`,
-  `serde`, `serde_json` and `libm`; and `gear`, which may use `serde`, `serde_json` and `libm`.
+  `dungeon`, which use no other crate; `fishing`, which may use only `libm`; `isle`, which may use `movement`, `serde`,
+  `serde_json` and `libm`; `passage`, which may use `dungeon`, `gear` (the week's modifiers its currents keep clear
+  of, [[A Passage Kill's Share Scales the XP That Follows It, and the Passages Read Gear's Week]]), `isle`,
+  `movement`, `serde`, `serde_json` and `libm`; `wilds`, which may use `isle`, `movement`, `serde`, `serde_json` and
+  `libm`; and `gear`, which may use `serde`, `serde_json` and `libm`.
 - **The server**, at multiplayer ([[Server-Authoritative Multiplayer]]): the authority. It depends on the rules and its
-  own platform crates, never on the client. Its core is `room`, which may use `combat`, `dungeon`, `foes`, `gear`,
-  `isle`, `land`, `movement`, `naval`, `navmesh`, `passage`, `reach`, `sailing`, `sky`, `world` and `libm`; its messages
-  are `protocol`, which may use `combat`, `gear`, `movement`, `naval`, `room`, `sailing` and `flatbuffers`; and
-  `room-wasm` puts them behind a WebAssembly door for the Cloudflare shell in `server/`, and for a browser playing
-  alone or predicting its ship in a fleet, reading a node's baked file, an island's word and the layout with
-  `combat`, `dungeon`, `foes`, `gear`, `isle`, `land`, `movement`, `naval`, `passage`, `protocol`, `room`, `sailing`,
-  `sky`, `world`, `serde` and `serde_json`.
+  own platform crates, never on the client. Its core is `room`, which may use `combat`, `dungeon`, `fishing`, `foes`,
+  `gear`, `isle`, `land`, `movement`, `naval`, `navmesh`, `passage`, `reach`, `sailing`, `sky`, `wilds`, `world` and
+  `libm`; its messages are `protocol`, which may use `combat`, `gear`, `movement`, `naval`, `room`, `sailing` and
+  `flatbuffers`; and `room-wasm` puts them behind a WebAssembly door for the Cloudflare shell in `server/`, and for a
+  browser playing alone or predicting its ship in a fleet, reading a node's baked file, an island's word and the layout
+  with `combat`, `dungeon`, `fishing`, `foes`, `gear`, `isle`, `land`, `movement`, `naval`, `passage`, `protocol`,
+  `room`, `sailing`, `sky`, `wilds`, `world`, `serde` and `serde_json`.
 - **Tools** run at build time, never in a room or a browser. `bake` may use `city`, `dungeon`, `land`, `layout`,
   `world`, `serde` and `serde_json`.
 - **Test helpers** are depended on by tests alone. `sweep`, which uses no other crate, says how many cases a sweep of

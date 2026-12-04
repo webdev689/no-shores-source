@@ -14,10 +14,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - The forest's large set pieces, which free models may make
     ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]): what do you picture,
     or which game's?
-  - A house a player buys in Underbough: what do they do with it, or which game's do you picture? The owner: "Defe4"
-    (defer).
-  - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr
-    unique mission types."
   - In Underbough a fall of 6 m or more kills, as in Overlook, and its wooded banks rise about 18 m round the town.
     Should a fall there kill?
   - Back at sea from Underbough, which stands inland, the ship lies where the player left it. Should it?
