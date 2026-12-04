@@ -3,6 +3,7 @@
 // patch of plants that go under as each is reaped; and a pond of still water. What the act draws over them (chips,
 // the notch, logs, the stump's top) is the act's own (`workShown.ts`).
 import { MARKS_LIFT_M, MARK_FLOATS } from '../combat/marks.ts';
+import { CHOP } from '../game/skills/chopAct.ts';
 import type { Vec3 } from '../game/skills/contact.ts';
 import type { NodeLook } from '../game/skills/nodeShapes.ts';
 import { type WorkDrawn, leanedPoint } from '../game/skills/workShown.ts';
@@ -76,8 +77,9 @@ const placed = (foot: Vec3, point: Vec3, worked: WorkedPlant | null): Vec3 => {
   return [foot[0] + moved[0], foot[1] + moved[1], foot[2] + moved[2]];
 };
 
-/** The tree: its trunk narrowing up to its crown, a broad crown of leaves, leaned about its foot as it is worked and
- *  falls; cut to its stump, the trunk alone below the cut. */
+/** The tree: its trunk as wide as the axe meets it up to where the axe reaches (`CHOP.high`), narrowing above to its
+ *  crown, a broad crown of leaves, leaned about its foot as it is worked and falls; cut to its stump, the trunk alone
+ *  below the cut. */
 function layTree(out: number[], look: NodeLook, worked: readonly WorkedPlant[]): void {
   if (look.shape?.kind !== 'tree') return;
   const { foot, radius, height } = look.shape;
@@ -88,11 +90,19 @@ function layTree(out: number[], look: NodeLook, worked: readonly WorkedPlant[]):
     const angle = (side / SIDES.trunk) * Math.PI * 2;
     return [Math.cos(angle) * reach, Math.sin(angle) * reach, rise];
   };
-  const narrowed = (rise: number) => radius * (1 - 0.4 * (rise / (height * 0.62)));
-  for (let side = 0; side < SIDES.trunk; side += 1) {
-    const [low, high] = [ring(0, radius, side), ring(top, narrowed(top), side)];
-    const [nextLow, nextHigh] = [ring(0, radius, side + 1), ring(top, narrowed(top), side + 1)];
-    quad(out, ...([low, nextLow, nextHigh, high].map((point) => placed(foot, point, plant)) as Quad), COLOURS.bark);
+  const straight = Math.min(top, CHOP.high);
+  const narrowed = (rise: number) =>
+    rise <= CHOP.high ? radius : radius * (1 - (0.4 * (rise - CHOP.high)) / (height * 0.62 - CHOP.high));
+  for (const [from, to] of [
+    [0, straight],
+    [straight, top],
+  ] as const) {
+    if (to <= from) continue;
+    for (let side = 0; side < SIDES.trunk; side += 1) {
+      const [low, high] = [ring(from, narrowed(from), side), ring(to, narrowed(to), side)];
+      const [nextLow, nextHigh] = [ring(from, narrowed(from), side + 1), ring(to, narrowed(to), side + 1)];
+      quad(out, ...([low, nextLow, nextHigh, high].map((point) => placed(foot, point, plant)) as Quad), COLOURS.bark);
+    }
   }
   if (stump !== null) return;
   // The crown: a lumpy ball of leaves over the trunk's top, broader than it is tall.
@@ -120,12 +130,12 @@ function layTree(out: number[], look: NodeLook, worked: readonly WorkedPlant[]):
     }
 }
 
-/** How far the boulder's face stands from its middle along the unit way `way`: its half-width, a little uneven, and
- *  lower than it is wide. */
+/** How far the boulder's face stands from its middle along the unit way `way`: its half-width, a little uneven, as
+ *  round as the pick meets it. */
 function rockReach(look: NodeLook, way: Vec3, radius: number): number {
   const seed = look.index * 1.7;
   const bumps = 0.06 * Math.sin(way[0] * 5 + seed) + 0.05 * Math.sin(way[1] * 7 - seed) + 0.04 * Math.sin(way[2] * 9);
-  return radius * (1 + bumps) * (way[2] > 0 ? 0.82 : 1);
+  return radius * (1 + bumps);
 }
 
 /** The boulder, and its seams open as far as its crack has spread: each seam runs from its heart (the point facing
@@ -264,21 +274,34 @@ function layPond(out: number[], node: CourseNode, now: number): void {
   }
 }
 
+/** The nodes' marks as last laid, and the work they were laid for. */
+export interface CourseLaid {
+  key: string;
+  marks: number[];
+}
+
 /** The course's nodes as marks at `now` seconds: each by its look (`looks`), worked as the act has it now
- *  (`drawn`), and each pond (`ponds`); with the act's own marks, raised to the ground, as the game raises its marks
- *  off the land (`MARKS_LIFT_M`) and the course's ground is drawn flat at 0 m. */
+ *  (`drawn`), laid again only as their work changes (`laid` keeps them), and each pond (`ponds`); with the act's own
+ *  marks, raised to the ground, as the game raises its marks off the land (`MARKS_LIFT_M`) and the course's ground is
+ *  drawn flat at 0 m. */
 export function courseMarks(
   looks: readonly NodeLook[],
   ponds: readonly CourseNode[],
   drawn: WorkDrawn,
   now: number,
+  laid: CourseLaid,
 ): number[] {
-  const out: number[] = [];
-  for (const look of looks) {
-    layTree(out, look, drawn.worked);
-    layRock(out, look, drawn.cracked);
-    layPatch(out, look, drawn.worked);
+  const key = JSON.stringify([drawn.worked, drawn.cracked]);
+  if (key !== laid.key) {
+    const marks: number[] = [];
+    for (const look of looks) {
+      layTree(marks, look, drawn.worked);
+      layRock(marks, look, drawn.cracked);
+      layPatch(marks, look, drawn.worked);
+    }
+    [laid.key, laid.marks] = [key, marks];
   }
+  const out = [...laid.marks];
   for (const pond of ponds) layPond(out, pond, now);
   const raised = Array.from(drawn.marks);
   for (let place = 2; place < raised.length; place += MARK_FLOATS) raised[place] = (raised[place] ?? 0) + MARKS_LIFT_M;

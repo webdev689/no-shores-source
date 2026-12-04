@@ -40,6 +40,9 @@ export class GatherFlow {
   /** The room's last refusal of a gather, by its answer number. */
   refused: number | null = null;
   private readonly ask: (asked: GearAsk) => void;
+  /** Whether the room has taken the act's node from those standing since the act was told done: once it stands again
+   *  (a new day, or the Test Ground's word), the act is let go and the node drawn whole. */
+  private gone = false;
 
   constructor(ask: (asked: GearAsk) => void) {
     this.ask = ask;
@@ -70,6 +73,7 @@ export class GatherFlow {
     if (this.phase) return;
     this.ask({ kind: ASKS.gather, node: look.index });
     [this.phase, this.look, this.level, this.answered, this.act] = ['asking', look, level, gear?.answered ?? 0, null];
+    this.gone = false;
   }
 
   /** Lets the act go, the room told: leaving the place, or anything that ends it outside a frame. */
@@ -101,6 +105,11 @@ export class GatherFlow {
     }
     if (this.phase === 'telling' && answer !== null) this.told(answer);
     if (this.phase === 'waiting' && frame.now >= this.resendAt) this.tell();
+    if (!this.phase && this.act && look && gear) {
+      const stands = gear.nodes.some((node) => node.index === look.index);
+      if (!stands) this.gone = true;
+      else if (this.gone) [this.act, this.gone] = [null, false];
+    }
     // Once ended, its clock still runs: a felled tree falls on.
     return this.act?.step({ ...frame, press: false, held: false }) ?? null;
   }

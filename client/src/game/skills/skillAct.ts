@@ -22,14 +22,16 @@ export interface ActNode {
   readonly shape: NodeShape;
 }
 
-/** A frame's input: its length, attack pressed in it (an edge), Use held, Escape or a window opened, and the eye's
- *  place and look as the camera's shot has them (bearing from north and tilt below the horizon, radians). */
+/** A frame's input: its length, attack pressed in it (an edge), Use held, Escape or a window opened, the eye's place
+ *  and look as the camera's shot has them (bearing from north and tilt below the horizon, radians), and where the feet
+ *  stand: the steps and the walking off are the feet's, as a third-person eye moves with the look. */
 export interface ActInput {
   readonly seconds: number;
   readonly press: boolean;
   readonly held: boolean;
   readonly cancel: boolean;
   readonly eye: Vec3;
+  readonly feet: Vec3;
   readonly yaw: number;
   readonly pitch: number;
 }
@@ -89,7 +91,14 @@ export type WorkShown =
       readonly shudder: { readonly way: readonly [number, number]; readonly lean: number } | null;
       readonly felled: { readonly way: readonly [number, number]; readonly since: number } | null;
     }
-  | { readonly kind: 'rock'; readonly crack: number; readonly seed: number; readonly broken: boolean }
+  | {
+      readonly kind: 'rock';
+      readonly crack: number;
+      readonly seed: number;
+      readonly broken: boolean;
+      /** The way along the ground to where its first blow was struck from: the crack spreads from that side. */
+      readonly face: Vec3 | null;
+    }
   | { readonly kind: 'patch'; readonly down: readonly number[] };
 
 /** Each skill's tool, and the shape it works. */
@@ -117,6 +126,9 @@ export const ACT_SOUNDS: Readonly<Record<Skill, Readonly<Record<Beat, string | n
 export const BLOW_DIP = { hands: [2, 3], lookDeg: [0.4, 0.6], seconds: 0.12 } as const;
 /** How far from a node's middle the body may stand before the act stops: the room's reach and a metre more. */
 export const WALK_OFF_M = NODE_REACH_M + 1;
+/** How long an act stands at most, seconds: a second under the room's thirty (`ACT_MOST_TICKS`), so it is let go here
+ *  before the room drops it and its done is refused. */
+export const ACT_MOST_S = 29;
 /** How long a blow's flash stands, and the hint unchanged before it goes, seconds. */
 export const FLASH_S = 0.42;
 export const HINT_S = 2.5;
@@ -172,6 +184,8 @@ export class SkillAct {
   /** The tree's shudder from the last blow on it, and its fall once felled: each its way along the ground, and when. */
   private shudder: { readonly way: readonly [number, number]; readonly from: number } | null = null;
   private felled: { readonly way: readonly [number, number]; readonly from: number } | null = null;
+  /** A rock's side its first blow was struck from. */
+  private face: Vec3 | null = null;
   /** The eye and its look as last stepped. */
   private eye: Vec3 = [0, 0, 0];
   private yaw = 0;
@@ -200,9 +214,9 @@ export class SkillAct {
     const struck = this.answer(beats, (this.blows?.landings ?? 0) > landings);
     const hint = this.hintNow();
     if (hint !== this.hint) [this.hint, this.hintAge] = [hint, 0];
-    const away = Math.hypot(input.eye[0] - this.middle[0], input.eye[1] - this.middle[1]) > WALK_OFF_M;
+    const away = Math.hypot(input.feet[0] - this.middle[0], input.feet[1] - this.middle[1]) > WALK_OFF_M;
     // A finished count waits out its last swing, so the tool is seen to land the blow.
-    if (input.cancel || away) this.ended = 'stopped';
+    if (input.cancel || away || this.elapsed >= ACT_MOST_S) this.ended = 'stopped';
     else if (this.machine.done && !this.machine.swing.busy) this.ended = 'done';
     return this.shown(beats, struck);
   }
@@ -235,7 +249,7 @@ export class SkillAct {
     const [shape, stopped] = [this.node.shape, this.ended === 'stopped'];
     if (this.strike) {
       const [crack, seed] = [stopped ? 0 : this.strike.opened, crackSeed(`${this.node.index}`)];
-      return { kind: 'rock', crack, seed, broken: this.strike.opened >= 1 };
+      return { kind: 'rock', crack, seed, broken: this.strike.opened >= 1, face: this.face };
     }
     if (this.reap) return { kind: 'patch', down: stopped ? [] : [...this.reap.down] };
     const felled = this.felled && !stopped ? { way: this.felled.way, since: this.elapsed - this.felled.from } : null;
@@ -260,7 +274,7 @@ export class SkillAct {
 
   /** The frame's look against the work, and the act's machine stepped on it. */
   private stepMachine(seconds: number, input: ActInput): Beat[] {
-    const { eye, press, held } = input;
+    const { eye, feet, press, held } = input;
     const along = lookAlong(input.yaw, input.pitch);
     const shape = this.node.shape;
     if (this.chop && shape.kind === 'tree') {
@@ -273,7 +287,7 @@ export class SkillAct {
     if (this.reap && shape.kind === 'patch') {
       const ground = this.middle[2];
       const look = groundPoint(eye, along, ground, REAP.lookM);
-      return this.reap.step(seconds, press, held, { look, places: shape.plants, feet: [eye[0], eye[1], ground] });
+      return this.reap.step(seconds, press, held, { look, places: shape.plants, feet: [feet[0], feet[1], ground] });
     }
     return [];
   }
@@ -295,6 +309,10 @@ export class SkillAct {
     }
     [this.sinceLanded, this.landedClean, this.flash] = [0, clean, { tone: clean ? 'clean' : 'plain', age: 0 }];
     const done = beats.includes('done');
+    if (shape.kind === 'rock' && !this.face) {
+      const [east, south] = fallWay(shape.middle, this.eye);
+      this.face = [0 - east, 0 - south, 0]; // toward the striker; `0 -` keeps a negative zero out
+    }
     if (shape.kind === 'tree') {
       this.shudder = { way: shudderWay(shape.foot, this.eye), from: this.elapsed };
       if (done) this.felled = { way: fallWay(shape.foot, this.eye), from: this.elapsed };

@@ -390,7 +390,7 @@ export class Foot {
     const free = hands && !still && !this.fallen && !walker.player.mounted;
     const ground = isleGround(this.isle, this.floor);
     this.act.frame({ ...acting, feet: [fallX, fallY, fallZ], health: fight.own?.health ?? 0, able: free }, ground);
-    walker.tool = this.act.tool;
+    walker.tool = this.act.held(movesOf(forge, walker.shownDress));
     const { x: eyeX, y: eyeY, nearest } = eye;
     const frameTicks = seconds / movement.tickSeconds;
     // Each figure drawn off where it stands by the attack feel, and kept as drawn, which its blow's arc follows.

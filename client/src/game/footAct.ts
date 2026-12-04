@@ -14,6 +14,8 @@ import { GatherFlow } from './skills/gatherFlow.ts';
 import { type NodeLook, isleNodeLook, nodeLookOf } from './skills/nodeShapes.ts';
 import { actNode } from './skills/actMeter.ts';
 import type { Node } from '../ui/node.ts';
+import type { Held } from '../player/walker.ts';
+import { type ForgeMoves, SKILL_MOVES } from './skillMoves.ts';
 import { type WorkDrawn, WorkScene } from './skills/workShown.ts';
 
 const NOTHING: WorkDrawn = { worked: [], cracked: [], marks: [], heard: [] };
@@ -101,6 +103,15 @@ export class FootAct {
     const working = this.flow.working;
     [this.tool, this.look] = [working ? (step?.tool ?? null) : null, step?.look ?? 0];
     this.meter = working ? actNode(act?.view ?? null) : null;
+  }
+
+  /** The tool in hand while an act is under way, and the figure's move swinging it with the hands' swing, where the
+   *  forge draws it whole for the dress (`moves`); null while nothing is worked. */
+  held(moves: ForgeMoves): Held | null {
+    const [tool, skill] = [this.tool, this.flow.act?.skill];
+    if (!tool || !skill) return null;
+    const { move } = SKILL_MOVES[skill];
+    return { tool, move: moves.drawsWhole(move) ? { anim: move, progress: tool.strike ?? 0 } : null };
   }
 
   /** The shot as drawn: dipped by the blow that landed, the aim left where it was. */

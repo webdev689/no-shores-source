@@ -40,6 +40,7 @@ const frame = (now: number, gear: FlowGear | null, changes: Partial<FlowFrame> =
   held: false,
   cancel: false,
   eye: EYE,
+  feet: [0, 0, 0],
   yaw: 0,
   pitch: 0,
   ...changes,
@@ -98,6 +99,24 @@ test('an act stopped (Escape, a window, a blow, the saddle, its node gone) tells
   flow.begin(ROCK, 0, room.gear);
   flow.stop();
   assert.deepEqual(room.asked.at(-1), { kind: ASKS.stopGather }, 'left while asking: the room is told too');
+});
+
+test('a node worked out is drawn worked until it stands for the player again, then whole', () => {
+  const { room, flow } = fakeRoom();
+  flow.begin(ROCK, 0, room.gear);
+  room.answer(0);
+  flow.step(frame(0, room.gear));
+  const done = strikeOut(flow, room, 0);
+  room.answer(0);
+  flow.step(frame(done + FRAME, room.gear));
+  const standing = room.gear.nodes;
+  room.gear = { ...room.gear, nodes: [] };
+  flow.step(frame(done + 2 * FRAME, room.gear));
+  assert.equal(flow.worked, ROCK, 'spent: the broken rock still shown');
+  room.gear = { ...room.gear, nodes: standing };
+  flow.step(frame(done + 3 * FRAME, room.gear));
+  assert.equal(flow.worked, null, 'standing again (a new day, or the Test Ground): drawn whole');
+  assert.equal(flow.act, null);
 });
 
 test("the room's word that it is too soon is said again once the least time has passed, and let go the second time", () => {

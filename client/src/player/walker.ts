@@ -81,6 +81,13 @@ export interface FightShown {
 const NO_GLOW = [0, 0] as const;
 const LASH_GLOW = [3, 3] as const;
 
+/** What the hands hold for a life skill: the first person's tool, and the figure's move with it where the forge draws
+ *  it whole for the dress, by its progress through the move. */
+export interface Held {
+  readonly tool: ToolHeld;
+  readonly move: { readonly anim: string; readonly progress: number } | null;
+}
+
 /**
  * The player as they play, frame by frame, wherever they stand: the body stepped by the movement rules under DFO's
  * controls, the weapon in first person, and the move the figure shows from outside. The Test Ground and the game
@@ -111,12 +118,12 @@ export class Walker {
   /** A fall the player died of, as the figure shows it: tumbling down or lying where it landed, facing `facing`; null
    *  for none. */
   fall: { readonly tumbling: boolean; readonly facing: number } | null = null;
-  /** A life skill's tool in the right hand while it works a node (`game/footAct.ts`), the weapon put away. */
-  tool: ToolHeld | null = null;
+  /** A life skill's tool in the right hand while it works a node, the weapon put away, and the figure's move swinging
+   *  it (`game/footAct.ts`). */
+  tool: Held | null = null;
   /** The rod while the player's line is out: the first person's tool, and the figure's move where the forge draws it
    *  whole (the game's `footFishing.ts` sets it); null otherwise. */
-  rod: { readonly tool: ToolHeld; readonly move: { readonly anim: string; readonly progress: number } | null } | null =
-    null;
+  rod: Held | null = null;
   lookDress: string;
   private readonly firstPerson: FirstPerson;
   private readonly forge: Cards;
@@ -297,19 +304,21 @@ export class Walker {
     this.whistle.frame(seconds, this.stillOnFoot() && (!own || own.action.kind === 'idle'));
     const drawn = drawnInFight({ holding, kept: kept.drawn, worn: worn.outfit.drawn, drinking, drank: this.drank });
     this.drank = drinking;
-    const dress = fighting
+    const chosen = fighting
       ? { ...worn, outfit: { ...worn.outfit, right: kept.right, left: kept.left, grip: kept.grip, drawn } }
       : animaHolds(own)
         ? underAnima(worn)
         : worn;
+    // A life skill's tool or the rod in hand puts the weapon away, as others see it (`dressNow`): its sights and the
+    // pad's triggers go with it.
+    const working = this.tool?.tool ?? this.rod?.tool ?? null;
+    const dress = working && chosen.outfit.drawn ? { ...chosen, outfit: { ...chosen.outfit, drawn: false } } : chosen;
     if (!fighting) this.shownGlow = this.glow;
     const { outfit } = dress;
     const speed = Math.hypot(body.vx, body.vy);
     if (body.moving && body.mode === 'ground') this.stride += speed * seconds;
     // The weapon swings only while it is out, on foot, with the hands free; the click that draws it swings too.
-    // A life skill's tool or the rod in hand holds the weapon off.
-    const working = this.tool ?? this.rod?.tool ?? null;
-    const swings = controls.locked && outfit.drawn && holding && !player.mounted && !working;
+    const swings = controls.locked && outfit.drawn && holding && !player.mounted;
     const shooter = SHOOTERS.test(outfit.right ?? '');
     // A swing the rules end early (a dodge, a flinch, a guard) ends in the first person too, as does a bow's draw let
     // go too soon to shoot.
@@ -329,7 +338,7 @@ export class Walker {
       right: outfit.right,
       left: outfit.left,
       armour: { gauntlets: outfit.armour.gauntlets, boots: outfit.armour.boots },
-      drawn: outfit.drawn && !working,
+      drawn: outfit.drawn,
       moving: body.moving,
       tool: working,
       running: speed > (player.mounted ? GALLOP : RUNNING),
@@ -399,7 +408,9 @@ export class Walker {
         anima: fight?.anima ?? null,
         act: player.act
           ? { anim: player.act.anim, progress: player.act.elapsed / player.act.seconds }
-          : (this.rod?.move ?? (whistling === null ? null : { anim: WHISTLE_MOVE, progress: whistling })),
+          : (this.rod?.move ??
+            this.tool?.move ??
+            (whistling === null ? null : { anim: WHISTLE_MOVE, progress: whistling })),
         // A bow's draw plays with the first person's, and a shot's frames over a gun's aim pose.
         fight: this.fall
           ? { kind: this.fall.tumbling ? 'tumble' : 'down', progress: 1 }

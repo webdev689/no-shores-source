@@ -22,7 +22,16 @@ import type { FishingRules } from '../rules/fishingRules.ts';
 import type { MovementRules } from '../rules/movementRules.ts';
 import type { Node } from '../ui/node.ts';
 import { COURSE_SIZES, type CourseNode, courseGround, courseLook } from './courseLooks.ts';
-import { POND_SURFACE_M, courseMarks } from './courseShown.ts';
+import { type CourseLaid, POND_SURFACE_M, courseMarks } from './courseShown.ts';
+
+/** `gear` with the course's `ponds` standing at their water, drawn `POND_SURFACE_M` over the ground the room stands
+ *  them on: the rod's float rides on it. */
+const onWater = (gear: GearState, ponds: readonly CourseNode[]): GearState => ({
+  ...gear,
+  nodes: gear.nodes.map((node) =>
+    ponds.some((pond) => pond.index === node.index) ? { ...node, z: node.z + POND_SURFACE_M } : node,
+  ),
+});
 
 export class CourseSkills {
   private readonly act: FootAct;
@@ -38,6 +47,9 @@ export class CourseSkills {
   private readonly movement: MovementRules;
   private readonly forge: Cards;
   private using: Use | null = null;
+  private readonly laid: CourseLaid = { key: '', marks: [] };
+  /** The gear last heard, and the same as the rod reads it (`onWater`). */
+  private watered: readonly [GearState | null, GearState | null] = [null, null];
   /** Every line out or just ended, as the room last said. */
   private lines: LinesHeard = { anglers: [], acknowledged: 0 };
 
@@ -90,17 +102,26 @@ export class CourseSkills {
     const head = headOf(walker.player, this.movement);
     const health = own?.health ?? 0;
     this.act.frame({ now, seconds, controls, gear, shot, head, feet, health, able: able && !mounted }, this.ground);
-    walker.tool = this.act.tool;
+    walker.tool = this.act.held(movesOf(this.forge, walker.shownDress));
     this.fishing.heard(this.lines, fighting.player, now);
     const offered = useAt(feet[0], feet[1], {}, gear, this.ask, () => null, feet[2]);
-    const angler = { feet, able, mounted, menu: false, island: false, social: false, gear };
+    if (gear !== this.watered[0]) this.watered = [gear, gear && onWater(gear, this.ponds)];
+    // The pointer freed for the panels is the game's menu open: it puts the line away.
+    const menu = !controls.locked;
+    const angler = { feet, able, mounted, menu, island: false, social: false, gear: this.watered[1] };
     const fished = this.fishing.frame({ ...angler, held: controls.held('use') }, offered);
     walker.rod = this.fishing.held(movesOf(this.forge, walker.shownDress));
     this.using = this.act.using(fished);
-    // How a line ended is told where E's deed would stand, while nothing is offered.
+    // How a line ended is told under E's deed, or in its place while nothing is offered.
     const [said] = this.fishing.said(now);
-    if (!this.using && said) this.prompt.show(said, null, true);
-    else this.prompt.showUse(this.using, this.using?.held ?? null);
+    const shown = said && this.using ? { ...this.using, under: this.using.under ?? said } : this.using;
+    if (!shown && said) this.prompt.show(said, null, true);
+    else this.prompt.showUse(shown, shown?.held ?? null);
+  }
+
+  /** The camera `camera` as drawn: dipped by the act's blow that landed, its aim left where it was. */
+  drawnShot(camera: Orbit): Orbit {
+    return this.act.look === 0 ? camera : { ...camera, pitch: camera.pitch + this.act.look };
   }
 
   /** The course's nodes as worked now (a spent one worked out, as the room says: `courseGround`), the act's own
@@ -109,7 +130,7 @@ export class CourseSkills {
     const ponds = this.ponds;
     const water = (east: number, south: number) =>
       ponds.some((pond) => Math.hypot(pond.x - east, pond.y - south) <= COURSE_SIZES.pond) ? POND_SURFACE_M : 0;
-    return [...courseMarks(this.looks, ponds, this.act.drawn, now), ...this.fishing.marks(eye, now, water)];
+    return [...courseMarks(this.looks, ponds, this.act.drawn, now, this.laid), ...this.fishing.marks(eye, now, water)];
   }
 
   /** The act's sounds this frame, heard where they happen. */

@@ -401,10 +401,11 @@ async function start(): Promise<void> {
     const inFirstPerson = player.inFirstPerson;
     const sights = shown.aiming || shown.animaSights || aimHeld || (shown.rangedDrawn && inFirstPerson);
     const feltCamera = feel.camera(aimView(player.player), fighting.player, own, inFirstPerson, sights);
-    const camera = pushedIn(feltCamera, effects.anima.push);
-    // Through the player's own eyes no other figure stands so near that it fills the view, as in the game.
+    const aimed = pushedIn(feltCamera, effects.anima.push);
+    courseSkills.frame(controls, [clock, seconds], gear, aimed);
+    // The view dips with a blow that lands, its aim left; no figure stands so near the eye that it fills the view.
+    const camera = courseSkills.drawnShot(aimed);
     const eye = { ...eyeOf(camera), nearest: inFirstPerson ? CARD_NEAREST_M : 0 };
-    courseSkills.frame(controls, [clock, seconds], gear, camera);
     // Each figure drawn off where it stands by the attack feel; each fighter's figure as drawn, which its arc follows.
     const shift = (id: number, view: FighterView | null): Vector => feel.shift(id, view, camera.yaw);
     const figuresDrawn = new Map<number, DrawnFigure>();

@@ -49,7 +49,7 @@ function workOn(
   if (asked.work === 'spent') return drawnAt(0, null, [look]);
   if (asked.work === 'whole' || !shape) return drawnAt(0, null);
   if (shape.kind === 'rock')
-    return drawnAt(0, { kind: 'rock', crack: share, seed: crackSeed(`${look.index}`), broken: false });
+    return drawnAt(0, { kind: 'rock', crack: share, seed: crackSeed(`${look.index}`), broken: false, face: null });
   if (shape.kind === 'patch') {
     const down = shape.plants.map((_plant, index) => index).slice(0, Math.round(share * shape.plants.length));
     return drawnAt(0, { kind: 'patch', down });

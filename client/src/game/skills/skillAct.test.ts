@@ -7,6 +7,7 @@ import { cutPoint } from './treeFall.ts';
 import {
   ACT_SOUNDS,
   type ActInput,
+  ACT_MOST_S,
   type ActNode,
   type ActStep,
   FLASH_S,
@@ -33,16 +34,21 @@ const NODE_OF: Record<Skill, ActNode> = { forestry: TREE, quarrying: ROCK, gathe
 const atTrunk = (height: number) => Math.atan2(EYE[2] - height, 3 - 0.36);
 const AT_PATCH = Math.atan2(EYE[2], 2);
 
-const input = (changes: Partial<ActInput> = {}): ActInput => ({
-  seconds: FRAME,
-  press: false,
-  held: false,
-  cancel: false,
-  eye: EYE,
-  yaw: 0,
-  pitch: 0,
-  ...changes,
-});
+/** A frame's input; the feet under the eye unless given. */
+const input = (changes: Partial<ActInput> = {}): ActInput => {
+  const eye = changes.eye ?? EYE;
+  return {
+    seconds: FRAME,
+    press: false,
+    held: false,
+    cancel: false,
+    eye,
+    feet: [eye[0], eye[1], 0],
+    yaw: 0,
+    pitch: 0,
+    ...changes,
+  };
+};
 /** The look at the work: a metre up the trunk, the rock's heart, the patch's middle. */
 const AIM: Record<Skill, Partial<ActInput>> = {
   forestry: { pitch: atTrunk(1.2) },
@@ -91,6 +97,11 @@ test('Escape or walking off stops an act and the work stands as it was; letting 
   assert.equal(escaped.step(input({ press: true })).ended, 'stopped', 'it stays stopped');
   assert.equal(escaped.view, null, 'the meter goes');
   assert.deepEqual(escaped.work, { kind: 'tree', cut: null, shudder: null, felled: null }, 'the cut closes');
+  const idle = startAct('quarrying', 0, ROCK);
+  run(idle, ACT_MOST_S - 1);
+  assert.equal(idle.step(input()).ended, null, 'standing a while');
+  run(idle, 1);
+  assert.equal(idle.step(input()).ended, 'stopped', 'let go before the room drops it');
   const walker = startAct('quarrying', 0, ROCK);
   run(walker, SWING_S, { press: true });
   assert.equal(walker.step(input({ eye: [0, -3 + WALK_OFF_M - 0.1, 1.6] })).ended, null, 'within reach');
@@ -104,6 +115,16 @@ test('Escape or walking off stops an act and the work stands as it was; letting 
   assert.deepEqual(reaper.work, { kind: 'patch', down: [] }, 'the plants stand again');
   assert.throws(() => startAct('forestry', 0, ROCK));
   assert.throws(() => startAct('gathering', 0, { index: 1, shape: { kind: 'patch', plants: [] } }));
+});
+
+test('a third-person eye swung forward by the look is no step: the feet decide the bruise and the walking off', () => {
+  const reap = startAct('gathering', 0, PATCH);
+  reap.step(input({ held: true, pitch: AT_PATCH }));
+  reap.step(input({ held: true, pitch: AT_PATCH, eye: [0.3, -1.9, 1.6], feet: [0, 0, 0] }));
+  assert.equal(reap.view?.kind === 'reap' && reap.view.bruised, false, 'the eye over a plant, the feet clear');
+  const rock = startAct('quarrying', 0, ROCK);
+  assert.equal(rock.step(input({ eye: [0, -3 + WALK_OFF_M + 0.5, 1.6], feet: [0, 0, 0] })).ended, null, 'feet near');
+  assert.equal(rock.step(input({ eye: EYE, feet: [0, -3 + WALK_OFF_M + 0.1, 0] })).ended, 'stopped', 'feet away');
 });
 
 test("a blow's tool runs with its swing, moved onto its aim, and its landing dips the hands and the look", () => {
@@ -193,6 +214,7 @@ test('the rock cracks wider each blow and breaks on the last; plants go one a re
   const rock = startAct('quarrying', 0, ROCK);
   run(rock, SWING_S, { press: true });
   assert.deepEqual(rock.work.kind === 'rock' && [rock.work.crack, rock.work.broken], [0.5, false]);
+  assert.deepEqual(rock.work.kind === 'rock' && rock.work.face, [0, 1, 0], 'its crack faces the striker, south');
   const last = run(rock, SWING_S, { press: true }).find((step) => step.struck);
   assert.equal(last?.struck?.chips, 7, 'the breaking blow throws the most');
   assert.ok(Math.abs((last?.struck?.floor ?? 0) - 1) < 1e-9, "at the rock's foot");

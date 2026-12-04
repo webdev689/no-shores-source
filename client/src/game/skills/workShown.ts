@@ -120,6 +120,8 @@ const plantAt = (foot: Vec3, rest: Partial<WorkedPlant>): WorkedPlant => ({
 
 export class WorkScene {
   private readonly felled = new Map<number, Felled>();
+  /** The side each rock broken here was struck from, its crack drawn there while it lies spent. */
+  private readonly faces = new Map<number, Vec3>();
   private flying: Flying[] = [];
   private lastCut: Cut | null = null;
   private readonly random = seeded(0x6c1f);
@@ -130,11 +132,12 @@ export class WorkScene {
     // A tree the room stands again (it refused the felling, or the day turned) stands whole, but the one just felled.
     for (const index of this.felled.keys())
       if (frame.standing.has(index) && index !== look?.index) this.felled.delete(index);
+    for (const index of this.faces.keys()) if (frame.standing.has(index)) this.faces.delete(index);
     if (act && look && step) this.blow(act, look, step, frame, drawn);
     if (act && look) this.working(act, look, now, drawn);
     for (const felled of this.felled.values()) this.fallen(felled, now, drawn, frame.floor);
     const shown = new Set([...this.felled.keys(), ...(act && look ? [look.index] : [])]);
-    for (const spent of frame.spent) if (!shown.has(spent.index)) workedOut(spent, drawn);
+    for (const spent of frame.spent) if (!shown.has(spent.index)) workedOut(spent, drawn, this.faces.get(spent.index));
     this.flying = this.flying.filter((each) => layPiece(each, now, frame, drawn.marks));
     return drawn;
   }
@@ -157,9 +160,11 @@ export class WorkScene {
   private working(act: SkillAct, look: NodeLook, now: number, drawn: WorkDrawn): void {
     const work = act.work;
     const shape = look.shape;
-    if (work.kind === 'rock' && shape?.kind === 'rock' && look.face) {
+    const face = work.kind === 'rock' ? (work.face ?? look.face) : null;
+    if (work.kind === 'rock' && shape?.kind === 'rock' && face) {
       const { middle, radius } = shape;
-      drawn.cracked.push({ middle, radius, face: look.face, share: work.crack, seed: work.seed });
+      drawn.cracked.push({ middle, radius, face, share: work.crack, seed: work.seed });
+      if (work.broken) this.faces.set(look.index, face);
     }
     if (work.kind === 'patch' && shape?.kind === 'patch')
       for (const plant of work.down) {
@@ -272,16 +277,18 @@ export function leanedPoint(point: Vec3, way: Way, lean: number, sunk = 0): Vec3
   return [point[0] + way[0] * leaned, point[1] + way[1] * leaned, up - sunk];
 }
 
-/** A spent node as it stands until the day turns: a stump, a rock cracked through, a patch reaped. */
-function workedOut(look: NodeLook, drawn: WorkDrawn): void {
+/** A spent node as it stands until the day turns: a stump, a rock cracked through (from the side it was struck from,
+ *  `struck`, if broken here), a patch reaped. */
+function workedOut(look: NodeLook, drawn: WorkDrawn, struck?: Vec3): void {
   const shape = look.shape;
   if (shape?.kind === 'tree') {
     const stump = (shape.rise ?? 0) + SPENT_STUMP_M;
     drawn.worked.push(plantAt(shape.foot, { stump }));
     layStump(drawn.marks, shape.foot, stump, shape.radius);
   }
-  if (shape?.kind === 'rock' && look.face)
-    drawn.cracked.push({ ...shape, face: look.face, share: 1, seed: crackSeed(`${look.index}`) });
+  const face = struck ?? look.face;
+  if (shape?.kind === 'rock' && face)
+    drawn.cracked.push({ ...shape, face, share: 1, seed: crackSeed(`${look.index}`) });
   if (shape?.kind === 'patch')
     shape.plants.forEach((foot, plant) =>
       drawn.worked.push(plantAt(foot, { sunk: (look.heights[plant] ?? 0) + PLANT_SUNK_M })),

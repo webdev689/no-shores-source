@@ -156,11 +156,21 @@ test("a blow's beats are heard where it landed and throw its chips; a crack and 
   const scene = new WorkScene();
   const struck = { at: [0, 9, 1] as Vec3, floor: 0, chips: 5, clean: true };
   const step = { beats: ['land', 'clean'], struck } as unknown as ActStep;
-  const crack: WorkShown = { kind: 'rock', crack: 0.5, seed: 0.25, broken: false };
+  const crack: WorkShown = { kind: 'rock', crack: 0.5, seed: 0.25, broken: false, face: null };
   const drawn = scene.frame(frame({ now: 1, act: actOf(ROCK, crack), look: ROCK, step }));
   assert.deepEqual(drawn.heard, [{ cue: ACT_SOUNDS.quarrying.land, at: struck.at }], 'a cue picked is heard');
   assert.ok(drawn.marks.length >= 5 * MARK_FLOATS, 'five chips');
   assert.deepEqual(drawn.cracked, [{ middle: [0, 10, 1], radius: 1, face: [0, -1, 0], share: 0.5, seed: 0.25 }]);
+  const broken: WorkShown = { kind: 'rock', crack: 1, seed: 0.25, broken: true, face: [1, 0, 0] };
+  const east = scene.frame(frame({ now: 1.5, act: actOf(ROCK, broken), look: ROCK }));
+  assert.deepEqual(east.cracked[0]?.face, [1, 0, 0], 'struck from the east, it cracks from the east');
+  assert.deepEqual(scene.frame(frame({ now: 1.6, spent: [ROCK] })).cracked[0]?.face, [1, 0, 0], 'and lies so, spent');
+  scene.frame(frame({ now: 1.7, standing: new Set([ROCK.index]) }));
+  assert.deepEqual(
+    scene.frame(frame({ now: 1.8, spent: [ROCK] })).cracked[0]?.face,
+    [0, -1, 0],
+    'stood again: its own',
+  );
   const reaped: WorkShown = { kind: 'patch', down: [2, 0] };
   const reaping = scene.frame(frame({ now: 2, act: actOf(PATCH, reaped), look: PATCH }));
   assert.deepEqual(
