@@ -340,10 +340,9 @@ impl Room {
     }
 
     /// The foes standing alive: a garrison stands again and a Boss calls only while these leave room under the limit,
-    /// so the fallen, lying their ten seconds, never hold them back. Companions and wards are not foes.
+    /// so the fallen, lying their ten seconds, never hold them back. Companions are not foes.
     pub(crate) fn living_foes(&self) -> usize {
-        let counted = |id: &FighterId| !self.is_companion(*id) && !self.quests.wards.contains(id);
-        self.foes.iter().filter(|(id, foe)| !foe.fighter.dead() && counted(id)).count()
+        self.foes.iter().filter(|(id, foe)| !foe.fighter.dead() && !self.is_companion(**id)).count()
     }
 
     /// The foes a caller's phase names, called to it while the room has room for them, each alert to where the
@@ -563,9 +562,7 @@ impl Room {
 
     /// Every foe as the room last stepped it, in the order of their numbers.
     pub fn foes_seen(&self) -> impl Iterator<Item = FoeSeen> + '_ {
-        // A ward is its player's alone, sent them with their gear (`steps.rs`).
-        let shown = self.foes.iter().filter(|(foe, _)| !self.quests.wards.contains(foe));
-        shown.map(|(&foe, found)| {
+        self.foes.iter().map(|(&foe, found)| {
             let brain = &found.brain;
             FoeSeen {
                 foe,

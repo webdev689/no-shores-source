@@ -10,12 +10,10 @@ import { useAt } from './footGear.ts';
 import { isleUses } from './isleLaw.ts';
 import type { IsleHeld } from './isles.ts';
 import { judgeReachBy, reaches } from './reach.ts';
-import { QUESTS } from './quests/questBook.ts';
 import { PublicView } from './publicView.ts';
 import { BreachView } from './breachView.ts';
 import { STONE } from '../network/breachMessages.ts';
 import { DROPPED, type GearAsk, type GearDrop, type GearState } from '../network/gearMessages.ts';
-import type { QuestState } from '../network/questMessages.ts';
 
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
@@ -90,19 +88,6 @@ test('a node or a chapter of lore behind a post, or a storey down, is not offere
     assert.match(useAt(8, 0, {}, gear, ask, undefined, 0)?.words ?? '', /^Fell · Forestry/);
     assert.match(useAt(0, 8, {}, gear, ask, undefined, 0)?.words ?? '', /^Read /);
     assert.equal(useAt(8, 0, {}, gear, ask, undefined, 3.2), null, 'from a storey up');
-  });
-});
-
-test("a quest's search point behind a post, or a storey down, is not offered, and in the open it is", () => {
-  const quest = QUESTS.findIndex((each) => each.id === 'stormcallers') + 1;
-  const task = QUESTS[quest - 1]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'puzzle')) ?? -1;
-  const step: QuestState = { quest, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null };
-  const gear = { nodes: [], resources: [], loreHere: [], quest: { ...step, points: [{ x: 10, y: 0, lit: false }] } };
-  const held = gear as unknown as GearState;
-  judgedBy([post(9, 0)], () => assert.equal(useAt(8, 0, {}, held, ask, undefined, 0), null, 'behind the post'));
-  judgedBy([], () => {
-    assert.match(useAt(8, 0, {}, held, ask, undefined, 0)?.words ?? '', /^Use the /);
-    assert.equal(useAt(8, 0, {}, held, ask, undefined, 3.2), null, 'from a storey up');
   });
 });
 

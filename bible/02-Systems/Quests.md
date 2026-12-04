@@ -26,10 +26,6 @@ code:
   - crates/room/src/quests.rs#set_places
   - crates/room/src/quests.rs#ground_of
   - crates/room/src/quests.rs#held_near
-  - crates/room/src/quests.rs#walked_near
-  - crates/room/src/quests.rs#set_headings
-  - crates/bake/src/sites.rs#headings_of
-  - client/src/layout/layouts.ts#headingsOf
   - crates/gear/src/quest_goals.rs#GoalDef
   - crates/gear/src/quest_lessons.rs#RideAct
   - crates/gear/src/quest_lessons.rs#SailAct
@@ -41,20 +37,16 @@ code:
   - crates/gear/src/quest_defs.rs#speaker_place
   - crates/room/src/steps.rs#Step
   - crates/room/src/steps.rs#way_between
-  - crates/room/src/steps_horde.rs#unbounded
-  - crates/room/src/steps_horde.rs#HORDE_NEXT_AT
+  - crates/room/src/forest_waves.rs#unbounded
   - crates/room/src/steps_kinds.rs#step_seen
-  - crates/room/src/steps_kinds.rs#use_point
   - client/src/network/questMessages.ts#questOf
   - client/src/game/quests/questFigures.ts#questActors
-  - client/src/game/quests/questFigures.ts#wardPlate
   - client/src/game/quests/questLooks.ts#FACES
   - client/src/game/quests/questNews.ts#momentsBetween
   - client/src/game/quests/questNews.ts#metBetween
   - client/src/game/quests/questNews.ts#giftsBetween
   - client/src/game/quests/questFigures.ts#FigureGlides
   - crates/room/src/steps_kinds.rs#walk_figure
-  - client/src/game/quests/quests.ts#riders
   - client/src/game/tasks.ts#toldChange
   - client/src/game/journalWords.ts#questCardsOf
   - client/src/game/characterPage.ts#NO_ART_WORDS
@@ -106,14 +98,14 @@ code:
 ---
 # Quests
 
-The houses' roads and the opening that leads to them ([[Each House Has Its Own Road to Its Art]],
-[[The Houses' Roads as Claude Shapes Them]]), the base every other quest is built on
-([[The Factions Are the Baseline for Every Quest]]). The rules are the authority: a player's place in every road is kept
-in their character, every goal is judged by the room the player stands in, and every reward is given there. The page
-only shows what the rules say: the tracker, the lines, the marks, and the Art's locks. The houses' quests that will
-replace the roads share one shape
+The houses' quests and the opening that leads to them, the base every other quest is built on
+([[The Factions Are the Baseline for Every Quest]]). Each house's quest shares one shape, dressed in its own story
 ([[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]],
-[[The Houses' Quests as Claude Shapes Them]]); until they ship, the roads below are what a player walks.
+[[The Houses' Quests as Claude Shapes Them]]), and every player walks it
+([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]). The
+rules are the authority: a player's place in every quest is kept in their character, every goal is judged by the room
+the player stands in, and every reward is given there. The page only shows what the rules say: the tracker, the lines,
+the marks, and the Art's locks. In the code the house's quest's lane is the road's (`Lane::Road`).
 
 ## The file
 
@@ -133,7 +125,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `talk` | Speaking with a keeper within reach of their counter; its `scene` is said then | `to`: a counter's key: a house's (`stormcallers`, `lamplighters`, `veiled`), or `mage`, `vault`, `armorsmith`, `weaponsmith`, `tailor`, `tack`, `harbourmaster`, `mail` (the Postmaster); or `stranger`, heard anywhere in a city's social space, not a town's nor an explore hub's such as Underbough (`Room::here`) |
 | `pledge` | A pledge at any house's chapel | |
 | `reach` | Standing within a place's reach in a node | `node`, `place`: a name its layout gives an area or a run |
-| `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `art` (true: felled by the player's own Art's spell, its killing blow; the Atheric chain is no Art's), `spawn` (below) |
+| `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `art` (true: felled by a spell of the quest's own house's Art, its killing blow; another house's Art's spell, a weapon and the Atheric chain count for nothing), `spawn` (below) |
 | `gather` | A resource node gathered, anywhere, of the resource it names or of any; while it is unmet a full stock of that resource still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]], [[The Brineglass Step Counts Brineglass Alone]]) | `resource`: a resource's id (`content/gear/resources.json`), any where left out; the compass points at a patrol of its island |
 | `cast` | A spell cast | `spell`: its name in `content/arts/arts.json` |
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
@@ -143,14 +135,9 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `dead_searched` | A body searched in a block of Explore's forest, a questline's marked body among them ([[Explore's Forest]]) | |
 | `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
 | `enter` | Arriving in a node | `node` |
-| `escort` | A figure met at a place riding a horse at a gallop to another while the player rides with it; it waits while they lag, while they are off their horse and while an ambush stands | `node`, `from`, `to` (places), `who` (a speaker of the cast), `horse` (the coat its horse wears), `near` (metres; 30 on both roads), `ambush` (`[type, rank]`s stood halfway), `shout` (its bark as they come), `greet` (said as its figure first rides), `mount` (said as it waits for the player to get on their horse) |
 | `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
-| `defend` | A ward standing at a place through its waves of foes, one after another, each brought by a Grey Tithe airship under the open sky ([[Foe Arrivals as Claude Builds Them]]; [[Enemies]], "Arrivals"); if it falls, the waves leave and it is tried again after a wait. With `horde`, no ward: the waves come at the player (below, "A house's horde") | `node`, `place`, `ward` (its name) or `who`, or `horde: true` and neither, `waves` (lists of `[type, rank]`; a horde's 8 foes at most a wave), `lost` (its line, a horde's said as the player falls) |
-| `puzzle` | Points round a place used in the right order, or in any order when it gives none (a point lit already does nothing); a wrong one puts them all out and stops uses for 2 s, then 4, then 8 (ask 66 answers 103 meanwhile) | `node`, `place`, `points` (each a `name`, a `bearing` in degrees from north, or at a run from the way straight in at its mouth, and `at` metres out), `order` (any order when left out), `wrong` (its line) |
-| `unseen` | Standing within `within` m of a place's middle with no foe turned alert on the player; seen, it waits until no foe has been on them for 10 s. Its watch stands idle on a ring `within` m round the middle as the step begins, each facing outward; only a foe within 60 m of the middle counts as seeing | `node`, `place`, `seen` (its line), `spawn` (`[type, rank]`s), `within` (metres, 8 when left out, at most 35) |
 | `buy` | A smith's ware bought, of the day's or the starter stock: the character keeps each slot a smith has sold it a piece for (`bought`), so one bought before its task counts as the task begins; a piece looted or given never does; the slots are let go once a task with a buy goal is met, so a later one counts only its own purchases | `slot`: `melee`, `ranged`, `head`, `torso`, `arms` or `legs` |
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
-| `race` | Passing checkpoints in order before the clock runs out; the clock starts as the player leaves the first's reach; late, it starts again from the first. A race is run over the ground, not along the paths | `node`, `checkpoints` (places, two or more), `seconds`, `late` (its line) |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
 | `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<zone>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
@@ -164,21 +151,21 @@ navmesh square round each such place the first time it is wanted ([[Navmesh]]), 
 place, fights there and walks back to its post as a garrison's group does.
 
 A reward gives Aurem (`aurem`, any quest's), the Art (`art`, its Anima with it, worn at once), a Tenet (`tenet`: 1 or
-2, in the Art's order), cores to choose (`fragments`: how many choices), the first horse (`horse`: the Bay,
-worn where none is, never a second), the first ship (`ship`: the Sloop, never a second; [[Shipyard]]), or a keeper's
-gift (`gift`, by its name: `weapons`, `armour`, `vestige`, `cloak`, `dye` or `letter`; below, "The opening"). Which Art
-is the quest's house's. A task's reward is given as it ends; a goal may carry one of its own (`reward` beside its other
-fields), given as it is met, of Aurem, the first horse or a gift alone: a house's gifts come with its tasks, in their
-order, and the ship with its own task
+2, the Art's first or second; a house gives them in its own order, after the Art, each once), cores to choose
+(`fragments`: how many choices), the first horse (`horse`: the Bay, worn where none is, never a second), the first ship
+(`ship`: the Sloop, never a second; [[Shipyard]]), or a keeper's gift (`gift`, by its name: `weapons`, `armour`,
+`vestige`, `cloak`, `dye` or `letter`; below, "The opening"). Which Art is the quest's house's. A task's reward is given
+as it ends; a goal may carry one of its own (`reward` beside its other fields), given as it is met, of Aurem, the first
+horse or a gift alone: a house's gifts come with its tasks, in their order, and the ship with its own task
 ([[The Tack Gives the First Horse, the Prologue Ends in Plain Clothes, and Each Speaker Is Named in a Colour]]). A
 lesson's goal (`ride`, `sail`, `use`) has a count of 1. Beside it, every task that sends the player out (any goal but
 `talk`, `pledge`, `buy`, `wear` and `use`) pays a mission's clear at their level, 400 XP and 30 Aurem at level 5 raised
 as a kill is, as Destiny 1 paid each mission done ([[Gear]], "A clear";
 [[The Balance and Economy Pass as Claude Shapes It]]).
 
-## The story beside the road
+## The story beside the house's quest
 
-The story is walked as a second lane beside the house's road, from the pledge
+The story is walked as a second lane beside the house's quest, from the pledge
 ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]];
 Claude's calls in [[Mission 1 as Claude Builds It]], "The story beside the road"). A quest with `"story": true` is the
 story's: the story quest walked is the first in the file of the story's not done whose `after` are all done, once the
@@ -187,17 +174,17 @@ of a mission not yet live (`"live": false` in content/quests/missions.json, `mis
 test character alone (`Character::testing`, set by `max_test` and written only when set), so players see none of it
 until the mission ships ([[Mission 1 Plays in the Test Room Before It Ships Live]]): no call, no tile, no card; the
 mouth of such a mission is held back from every room but a test room (`unshipped`), and its run opens only as a test
-run (`roomNames.ts`). The road's lane never walks a story quest. Both lanes
-are told of everything the player does, so one kill may count for the road and the story at once, and a keeper's word
-is answered when a talk goal of either asks it.
+run (`roomNames.ts`). The house's lane never walks a story quest. Both lanes
+are told of everything the player does, so one kill may count for the house's quest and the story at once, and a
+keeper's word is answered when a talk goal of either asks it.
 
 A story quest is every house's (`faction` 0), offered by no keeper, and holds no lesson of riding or using (`ride`,
-`use`) and no keeper's gift, the first horse or the ship: those stay the roads'. The file is refused otherwise. It may
-hold a varied step (the second mission's porter, followed unseen on its run) and setting sail (`sail`, its end). Its
-step runs in a room as a road's does, the road's first where both lanes want one here; its failures are sent apart
-(`story_fails`), with its figure, so the page tells them under the story's card and never the road's. A tail's `alarm`
-is the foes a figure that notices the player raises: they stand round it and come at the player, it waits while they
-stand, then walks on noticing no more. It pays
+`use`) and no keeper's gift, the first horse or the ship: those stay the opening's. The file is refused otherwise. It
+may hold a tail (the second mission's porter, followed unseen on its run) and setting sail (`sail`, its end). Its
+step runs in a room as a house's quest's would, the house's first where both lanes want one here; its failures are sent
+apart (`story_fails`), with its figure, so the page tells them under the story's card and never the house's. A tail's
+`alarm` is the foes a figure that notices the player raises: they stand round it and come at the player, it waits while
+they stand, then walks on noticing no more. It pays
 one mission's clear, at its end, not one a task. A task's reward may give a piece of gear (`piece`: `kind` an armour's
 or a weapon's, `rarity` any but Atheric), any quest's but never a goal's: made at the player's level with its traits
 rolled, carried, else in the vault, else posted, and kept given by `quest/task` beside the keepers' gifts, so it is
@@ -391,7 +378,7 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
   it struck at, is never boarded, and fires nothing. A ball of the captain's that strikes it is the step, and the last
   of the task; the hulk is scuttled and goes down, and its fight ends with it. Sailed more than 600 m from it before the
   ball is in, it leaves the fight, which ends, and is laid off their beam again 3 s later. Gone down, it lays nothing,
-  pays nothing, and counts for no road and no bounty. Every step reads "Anywhere" at sea, the gunnery's too; in the
+  pays nothing, and counts for no quest and no bounty. Every step reads "Anywhere" at sea, the gunnery's too; in the
   hulk's fight (the sea's word says which fight is the hulk's, `lesson`) the tracker keeps the quest in place of the
   fight's own task: the step, then the way home. A Tithe ship met during the lesson is fought on its own task
   ([[DFO's Ship Aim and Guns in All Four Directions Come Over, the Helm Lesson Is Overhauled, and Fights Begin Close]]).
@@ -400,7 +387,7 @@ apart ([[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]); the tas
 Each lesson's task pays a mission's clear as it is done, as every task that sends the player out does. A save keeps
 its place by its task's id, whatever tasks stand before it: one on the round rides once it is done, one on **Take your
 ship** or later is not sent back to **Ride the Bay**, and one that pledges midway through a lesson walks its house's
-road from then on.
+quest from then on.
 
 Every save keeps its place. A save on `arm-yourself` (a Melee weapon and the four armour pieces bought) reads on
 **Put them on** (its `was`), its counts at nothing. A save on **Put them on** never
@@ -415,44 +402,64 @@ opening reads at "Hear the three houses" (its `kept`): neither is walked round a
 player reads as one at the houses, which its stall serves; the stranger is heard in a social space alone,
 never at the stall.
 
+## The houses' quests
+
+Each house's quest is ten steps in three acts, the same for every house in the same order, each dressed in its house's
+story, people and foes ([[The Houses' Quests as Claude Shapes Them]]): the Stormcallers' **The Stolen Storm**
+(`stormcallers-quest`), the Lamplighters' **The Keeper's Lamp** (`lamplighters-quest`) and the Veiled's **What the
+Tithe Writes** (`veiled-quest`), each offered by its keeper at their counter in Overlook (below, "Offered by a keeper").
+
+| Step | Its tasks | What it gives |
+|---|---|---|
+| 1 | Three of the dead searched in the forest past Underbough (`dead_searched`) | |
+| 2 | A dungeon from the region panel finished (`dungeon`) | The Art |
+| 3 | The horde: a barren block's waves, all down (`waves`; below) | |
+| 4 | The first mission: the keeper heard in Overlook (`talk`), then its three fights and its boss, a task each (`clear`, in the run `underbough--<house>-1`) | The first Tenet the house gives |
+| 5 | 15 foes felled with the house's spells, anywhere (`kill` with `art`) | |
+| 6 | A dungeon finished | |
+| 7 | The second mission, as the first (`<house>-2`) | The second Tenet the house gives |
+| 8 | Three more of the dead searched | A fragment to choose |
+| 9 | 25 more foes felled with the house's spells | A fragment to choose |
+| 10 | The last mission, as the first (`<house>-3`), its boss the house's enemy; the quest ends as he falls | A fragment to choose |
+
+- **The Tenets' order**: the Stormcallers give Quicken, then Arc Lash; the Veiled Dusk Daggers, then Vanish; the
+  Lamplighters Dawnflare at the first mission's boss and Mend at the second's, so a Lamplighter fells foes with it at
+  the fifth step
+  ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]).
+- **The missions** are the nine houses' missions under Underbough ([[Dungeons]], "A house's mission"), every player's
+  (`live`); a mission's run holds only players pledged to its house. Each mission's fight is a task the tracker shows,
+  as the story missions' are, its `clear` goal naming the mission's run, which is where a mission is begun from: the
+  pathway gate's choice reads it there.
+- **Lore**: each house's book is found along its quest, two chapters at its first step and two at its last, one at
+  each step between ([[Lore]]).
+- **A save on a road**: a place in `stormcallers`, `lamplighters` or `veiled`, quests the file does not hold, is kept
+  as read, and the house's quest is walked from its first step, offered again. What the road earned stands: its Art and
+  Tenets (earned bits, which give nothing twice), its fragments owned and choices waiting, its chapters, its triumph. A
+  fragment the quest gives that the Art has none left to own is its counter's price in Aurem. The test is
+  `house_quest_tests.rs`.
+
 ## A house's horde
 
-Each house's road gives its Art and at once sends the player to fight a horde with it
+Each house's quest gives its Art and at once sends the player to fight a horde with it
 ([[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]]; Claude's
-calls in [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]]): the Stormcallers'
-**Break the Tithe on the High Downs**, after the glass is held; the Lamplighters' **Burn the wreckers off the Barrow
-Field**, after the false lights are doused; the Veiled's **Let the dark out at the Chalk Adit**, after the adit is
-reached unseen. Each is a `defend` goal with `horde`, at the Art task's own place on the Saltgrass Downs, of four
-waves of the Tithe's roster, 29 foes in all: 6, then 7, 8 and 8, Runners, Collectors, Crossbowmen and Enforcers
-(Major), at the node's levels. The house's speaker calls the horde in as it begins (its `start`) and says the power is
-spent as it falls (its `end`); the next task teaches the Art's abilities one at a time.
+calls in [[The Houses' Quests as Claude Shapes Them]]): a `waves` goal, the waves a barren block of the forest past
+Underbough brings by the Grey Tithe's airship, its way on shut until the last is down ([[Explore's Forest]],
+"Barren blocks"). The house's speaker calls the horde in as it begins (its `start`) and says the power is spent as it
+falls (its `end`).
 
-- **How it runs** (`steps_horde.rs`): as the player comes within the place's reach, alive, the first wave stands 18
-  m from the place's middle (nearer where a walk from the middle reaches no further, so none stands up a bank it
-  cannot come down), on the place's baked mesh, standing at once rather than brought by an airship as a defence's
-  waves are, every foe hunting the player; one that loses them is set on them
-  again. Once two or fewer of the foes standing are left, the next wave stands, so the horde keeps coming. A wave the
-  room's cap on foes has no room for waits a tick; one that stands nobody counts as fallen. The last wave fallen meets
-  the goal.
-- **Unbounded**: while the horde runs, from its first wave standing (one waiting on the room's cap on foes lends
-  nothing), the player's worn Art, if it is their road's house's, is theirs whole, for them alone (another house's Art
-  worn is lent nothing, and the page is sent no count): the room keeps its
-  Anima and both Tenets full (a cast spends its share as ever, and the next tick fills it, its word sent at once),
-  and casts any of its three abilities, a Tenet the road has not yet given included. As it ends, by its fall, the
-  player's, their straying or a leave, the Art is bound again: what is earned, and the shares as they stand.
-- **A fall**: the player dead, or strayed more than 36 m past the place's edge (`HORDE_STRAY`, twice as far as its
-  waves stand), the waves leave, a failure counts, and it starts again from the first wave whole 10 s on, once the
-  player is back within reach; its `lost` line is said. **A leave**: the waves leave with the player;
-  back, it starts again from the first.
-- **What it pays**: its foes drop nothing (no Vestige, no item), so the horde pays as a defence's waves tried again
-  do: each kill's XP and Aurem, and the task's clear ([[Gear]], "A clear").
-- **On the wire**: the gear message's `quest_horde`, its foes left and all of them while it runs (empty else); and
-  while it runs the page lends the worn Art whole to its ability bar and cast keys (`ArtState.lent`), `arts_earned`
-  saying only what is earned, so the road's news never takes the loan for Tenets earned. The tracker shows the foes left
-  of all of them beside the goal ("17/29", as a puzzle's points lit of all), and the wait after a fall as a defence's; a
-  notice under the Art's emblem says "Storm unbounded", "Every ability ready" (the worn Art's name) as it begins, and
-  "Storm bound again", "Its abilities cost as before" as it ends. The ability bar shows the Art unbounded while the
-  horde runs ([[Arts]], "The ability bar"), all from the room's word.
+- **Unbounded** (`forest_waves.rs`): while the player's house's quest asks a barren block's waves, from the first wave
+  brought until the last is down, the player's worn Art, if it is their quest's house's, is theirs whole, for them alone
+  (another house's Art worn is lent nothing, and the page is sent no count): the room keeps its Anima and both Tenets
+  full (a cast spends its share as ever, and the next tick fills it, its word sent at once), and casts any of its three
+  abilities, a Tenet not yet given included. As the last wave falls, or the player leaves, the Art is bound again: what
+  is earned, and the shares as they stand.
+- **On the wire**: the gear message's `quest_horde`, the wave's foes left and all of them while it lends (empty else);
+  and while it lends the page lends the worn Art whole to its ability bar and cast keys (`ArtState.lent`),
+  `arts_earned` saying only what is earned, so the quest's news never takes the loan for Tenets earned. The tracker
+  shows the foes left of all of them beside the goal ("2/4"); a notice under the Art's emblem says "Storm unbounded",
+  "Every ability ready" (the worn Art's name) as it begins, and "Storm bound again", "Its abilities cost as before" as
+  it ends. The ability bar shows the Art unbounded while it lends ([[Arts]], "The ability bar"), all from the room's
+  word.
 
 ## Offered by a keeper
 
@@ -461,10 +468,10 @@ A quest may be offered as an item by a keeper (its `offer`;
 or a counter's, never the stranger's), the task from which it waits (`at`, its first when left out), and its card's
 words: its `kind`, its `rarity` (the gear's numbers), its `words`, the keeper's `quote` (a line, held to [[Dialogue]]'s
 words) and the scene of their longer words (`story`). The opening is offered by the Weaponsmith from **Find your way
-round Overlook** (the stranger's task walks before), so her word and her gift come as it is acquired; each house's road
-by its leader, at the chapel, from its first task, in its own begin's words. While the quest walked waits on the task
-its offer names with nothing counted there and is not acquired, nothing of it counts, the room walks and marks none of
-its goals (`goals_unmet` is empty), and no word is asked of anyone but by Acquire at that keeper's counter (ask 85),
+round Overlook** (the stranger's task walks before), so her word and her gift come as it is acquired; each house's
+quest by its leader, at the chapel, from its first task, in its own begin's words. While the quest walked waits on the
+task its offer names with nothing counted there and is not acquired, nothing of it counts, the room walks and marks none
+of its goals (`goals_unmet` is empty), and no word is asked of anyone but by Acquire at that keeper's counter (ask 85),
 which is a word with them and is asked once until the room answers, the keeper thanking the player for it; a save with a
 place past it, or a count at it, reads as acquired. The acquired are kept by quest id (`acquired`). Claude's calls:
 [[The Welcome's Gifts, the Hordes, the Ride and the Lessons as Claude Builds Them]].
@@ -482,12 +489,14 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Read leniently**: a quest log of a shape this room cannot read reads as one that holds no place (above) and is
   written back as it was. A core choice waiting for an Art none of whose cores is left to own is paid at its price as
   soon as the room answers any ask.
-- **The quest walked**: with no pledge, the opening, until it is done; pledged, the pledged house's road, until it is
-  done; else none. A switch walks the new house's road from where it was left; every road keeps its place.
+- **The quest walked**: with no pledge, the opening, until it is done; pledged, the pledged house's quest, until it is
+  done; else none. A switch walks the new house's quest from where it was left; every quest keeps its place.
 - **Goals are judged by events** the rooms tell the character's quest log: a counter spoken at, a pledge, a place
   reached, a mission's fight cleared, a foe's kill, a resource gathered, a spell cast, a ship beaten, an island landed
-  on, a wreck searched, a node entered, a smith's ware bought, a piece worn. Only the quests walked take them, the
-  road's and the story's, and only their tasks now. A goal stops counting at its count. When every goal of the task is
+  on, a wreck searched, a node entered, a smith's ware bought, a piece worn, a body searched in the forest, a barren
+  block's waves down, a dungeon finished. Only the quests walked take them, the house's and the story's, and only their
+  tasks now. A foe felled with an Art's spell counts toward a goal asking the Art only where it is the quest's own
+  house's Art (`tell_lane`). A goal stops counting at its count. When every goal of the task is
   met its reward is given and the next task begins at once, its counts at nothing.
 - **The Arts earned** (`gear`, `arts.rs`): for each Art, whether the Art, its first Tenet and its second are earned,
   one bit each. A character made before keeps all three of every Art. A new character has none, and wears none: the
@@ -498,9 +507,8 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 ## On the wire
 
 - **Asks**: 85 acquires the quest walked from the keeper who offers it (`column`: their number, as 64's), answered
-  only within reach of their counter and while it waits for them. 66 uses a puzzle's point (`column`: its place among
-  the goal's points), answered within 3 m of it, reached as [[Gear]] says ("What a player reaches"), and never while
-  fallen. 64 speaks with a keeper (`column`: a house's
+  only within reach of their counter and while it waits for them. 66 is unassigned, never reused. 64 speaks with a
+  keeper (`column`: a house's
   number, or 10 the Mage, 11 the vault, 12 the Armorsmith, 13 the Weaponsmith, 14 the Tailor, 15 the Tack, 16 the
   Harbourmaster, 17 the Postmaster), answered only within reach of that counter; 18 the stranger, answered anywhere in
   a social space; 65 chooses a core (`column`: the Art's number, `node`: the core's place in its Art's list).
@@ -508,9 +516,9 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 - **Whose word**: the gear message says whether its character is the player's own as their account keeps it
   (`claimed`). A player who sends an input before any token keeps no character, so the one the room holds is theirs
   from then on (`none_kept`), on land as at sea.
-- **The story**: the gear message's last fields carry the story quest walked beside the road (`story`, counted from 1, 0
-  for none), its task (`story_task`), its counts (`story_counts`) and where its first unmet goal with a place stands in
-  the player's room (`story_at`); each quest done, the story's among them, is in `quests_done`.
+- **The story**: the gear message's last fields carry the story quest walked beside the house's (`story`, counted from
+  1, 0 for none), its task (`story_task`), its counts (`story_counts`) and where its first unmet goal with a place
+  stands in the player's room (`story_at`); each quest done, the story's among them, is in `quests_done`.
 - **The gear message** carries, at the end of its table: the quest walked (`quest`, its place in the file counted
   from 1, 0 for none), its task (`quest_task`), that task's goals' counts (`quest_counts`), each quest done
   (`quests_done`, 1 or 0 by place), each Art's earned bits (`arts_earned`: 1 the Art, 2 its first Tenet, 4 its
@@ -520,26 +528,26 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
 
 ## In the browser
 
-- **The Journal** shows the roads as story missions ([[Menu]], "Journal";
+- **The Journal** shows the quests as story missions ([[Menu]], "Journal";
   [[The Journal Holds the Quests, the Bounties at Its Side and the Timers at Its Top]]): a card for the quest walked,
   at its task, and one for each quest done, in the file's order, each its name, the first line its `begin` says, and
   its task's number and words; nothing from a word not on the player's own character. A quest under way is clicked to
-  make it the active quest (`activeOf`), which the tracker shows: the road's, until the player clicks the story's card,
+  make it the active quest (`activeOf`), which the tracker shows: the house's, until the player clicks the story's card,
   which stands beside it at its task
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]). The
   tracker, the waypoint, the held map's nodes and the screen's mark follow the active quest; a counter offers "Speak
   with" for a talk goal of either lane. The story's lines and notices are its own watch's (a second `QuestWatch`), as
-  the road's are, with nothing of the Arts or a house's gift, which the road's tells.
+  the house's quest's are, with nothing of the Arts or a house's gift, which the house's quest's tells.
 - **The tracker** shows the quest walked while it is the active quest, on foot and at sea, once the story and the
   stranger's welcome are past: its name, its task and each goal's words with its count, under an unmet goal's words its
   way ("Marks"), and beside an unmet lesson's step its keys ("The lessons"). It stands 10 s, then fades, and comes back
   with progress, a new task or quest, or the menu left ([[Interface]], "The task tracker").
-- **Lore**: a chapter the lore's file gives to a task is found as the task is done ([[Lore]]). Each house's road
-  gives its house's book a chapter a task, the last as the road ends
+- **Lore**: a chapter the lore's file gives to a task is found as the task is done ([[Lore]]). Each house's quest
+  gives its house's book along its steps, the last as the quest ends
   ([[Each House's Lore Book Tells Its Art's Origin]]).
 - **The lines** are the speech system's ([[Speech]]): a quest's `begin` as it is first walked, a task's `end` as it is
   done and the next task's `start` as it begins, a `talk` goal's `scene` as the keeper is spoken with. A page that loads
-  mid-road says nothing it has said before. How they are written:
+  mid-quest says nothing it has said before. How they are written:
   [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]].
 - **Speaking with a keeper**: within reach of a counter that a `talk` goal of the task names, or whose keeper offers
   the quest walked while it waits, the offer reads "Speak with" and the keeper's name; pressed, it opens their screen
@@ -552,14 +560,14 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   is acquired from (`bookCard`); the tracker's steps wear the card's box.
 - **What is noticed**: a quest acquired shows in the Acquired feed under its banner ([[Menu]], "Acquired"); it,
   each step done and a quest done, each gift and each Art, Tenet or core a
-  road gives, stand as notices at the foot of the screen (`stepsBetween`, `giftsBetween`).
+  house's quest gives, stand as notices at the foot of the screen (`stepsBetween`, `giftsBetween`).
 - **Marks**: every objective has a waypoint on the compass, on land and at sea, its distance under it, and on foot a
   mark on the screen where it points ([[Every Objective Has a Waypoint on the Compass, on Land and at Sea]];
   `client/src/game/quests/waypoint.ts`). It points at the task's first unmet goal with somewhere to point, step by step
   from where the player stands:
-  - in the goal's zone, at the goal: the room's `quest_at` (its place, the figure walked with, the next checkpoint,
-    the ward), else its place, a keeper's counter (any chapel for a pledge, the smith for a buy), the nearest foe of
-    its types in sight, or the nearest materials to gather (of its resource where it names one);
+  - in the goal's zone, at the goal: the room's `quest_at` (its place, or the figure walked with), else its place, a
+    keeper's counter (any chapel for a pledge, the smith for a buy), the nearest foe of its types in sight, or the
+    nearest materials to gather (of its resource where it names one);
   - in a patrol whose gate leads to the goal's zone (a dungeon's, a boss's), at that gate, its step saying "Through the
     gate to" the zone; in an instance reached through a gate, back through it the same way;
   - on any other land, at the landing of the zone it is landed at, across the water, its step saying "Hold N to return
@@ -588,31 +596,19 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   Armorsmith's for the armour)
   ([[A Keeper With Something for You Pulses and Is Seen From Everywhere]]; [[Game]], "Over what a player can use").
 - **What is shown and said**: the page shows, says and marks nothing from a word not on the player's own character
-  (`claimed`). A goal's `scene` is said as the room meets it, a talk goal's included (the press only asks); an escort's
-  or tail's `greet` as its figure first goes, once a task; a goal's failure line, an escort's shout, and its `mount` as
-  its figure begins to wait for the player to get on their horse, as they happen,
-  once while one waits or is said, and not at all while the story or the welcome holds the screen. Everything else waits
-  for the welcome to pass. The tracker runs the clock as m:ss for a race, a defence, a tail and an unseen step (down
-  from the room's last word on it, which sets it afresh), shows a defended ward's health as a percentage, and is read
-  aloud as a clock starts, at each half minute and in its last 10 s, and as a ward's health passes each quarter.
-  Figures glide between the room's words, turning the short way round, a quarry walking back when it noticed and one
-  arrived standing where it is;
-  the ward's plate stays in view as a fought foe's; a lit point offers no Use. With no Art worn (and while the story is
-  told, which says nothing of houses) the Character page says "Pledge to a house; its road gives its Art.", and the
-  Arts' screen shows all three locked.
-- **The escort rides**
-  ([[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]]): its
-  figure sits on a horse in its goal's `horse` coat (Tobin a dun, Wren a black), in the player's own horse moves,
-  galloping (16 frames a second) while it goes and standing (4) while it waits, is held or has arrived; its hooves are
-  heard as another rider's are. A tail's quarry walks on foot. While the figure waits for the player near it to mount,
-  the step says "Get on your horse" under its words, or, with no horse worn, "No horse worn: the Tack in Overlook gives
-  one".
-- **The varied steps**: the page draws the quest figures (`quest_figures`) as the cast's figures or the roster's, the
-  ward (`quest_ward`) at its place with its health, and the puzzle's points (`quest_points`), each lit or not, with
-  "Use" and its name within reach; the tracker shows the running clock (`quest_clock`) while it is up; and a goal's line
-  is said as it fails (`quest_fails`).
+  (`claimed`). A goal's `scene` is said as the room meets it, a talk goal's included (the press only asks); a tail's
+  `greet` as its figure first goes, once a task; a goal's failure line as it happens, once while one waits or is said,
+  and not at all while the story or the welcome holds the screen. Everything else waits for the welcome to pass. The
+  tracker runs a tail's wait as m:ss (down from the room's last word on it, which sets it afresh), read aloud as a clock
+  starts, at each half minute and in its last 10 s. Figures glide between the room's words, turning the short way
+  round, a quarry walking back when it noticed and one arrived standing where it is. With no Art worn (and while the
+  story is told, which says nothing of houses) the Character page says "Pledge to a house; its quest gives its Art.",
+  and the Arts' screen shows all three locked.
+- **A tail's figure**: the page draws the quest figure (`quest_figures`) as the cast's figure or the roster's, walking
+  on foot; the tracker shows the running clock (`quest_clock`) while it is up; and a goal's line is said as it fails
+  (`quest_fails`). The gear message's fields between the failures and the figure, and after it, are kept deprecated.
 - **Locks**: the Art's screen and the ability bar show an Art, a Tenet or a core not earned locked, saying
-  which road earns it; a core choice waiting is offered on the Art's screen, its unowned cores to choose from.
+  which quest earns it; a core choice waiting is offered on the Art's screen, its unowned cores to choose from.
 
 ## Atheric quests
 
@@ -736,45 +732,27 @@ company of up to four:
   rock between his start and his fire. Dawn ends a night still fought, lost.
 - **Grey Point's door shuts only the way in**: a body may still climb the tower's wall round it by day. The node's
   own navmesh is baked with it shut; the light's square, baked by night, with it open.
-- **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no road, as it keeps no gear.
-- **Saves by id**: a road is kept by its quest's id and its place by its task's id; a task the file no longer holds
-  reads as its quest's first.
-- **Steps**: a task holds one of the six varied kinds at most. An escort's figure rides at the player's gallop
-  (`ride_gallop`, 12 m/s) and sets off only while its player is mounted (the room's word on them, never the page's) and
-  within `near`; within it on foot, it waits in a state of its own (5 on the wire), and farther, as any figure waits.
-  A tail's quarry walks at the game's walk (4.43 m/s). A figure turns to face its way at one full turn a second, so at a
-  gallop it rounds a corner over some 3 m. Either goes along the
-  layout's paths between its places (each path's points within 6 m join it to another), straight where none comes
-  within a place's reach, on the ground's height, and is no fighter. An ambush stands 6 m round it, on a mesh baked
-  there. A ward has 700 health (a player's is 100), stands where it is put and fights no one, and only its player is
-  sent it. Waves stand 25 to 30 m out. A puzzle's point stands at its bearing and distance from its place's middle: at
-  an area, its bearing from north; at a run (a keep, a mine, ...), whose middle is its mouth at the foot of the rock,
-  its bearing from the way straight in (0 straight in, the bake's `headings` in the node's file, which a page playing
-  alone writes as its layout reads them, `headingsOf`), so its points stand in the run, not in the rock
-  ([[A Player's Feedback as Claude Acts On It]]). It stands only on ground the player walks to from the middle's ground
-  by a walk alone (no climb, vault, mantle or drop: `walk_length` in [[Navmesh]]), inside the node's section, and within
-  3 m of the middle's ground's height, so never on a roof, a wall's top or up a bank. A point that cannot stand where it
-  is meant moves to the nearest ground that can, out to its place's reach; failing that, onto the nearest ground any
-  path reaches from the middle, as far out as the point stands (6 m at least), or, where the middle is off the mesh,
-  onto the mesh within 6 m ([[What a Body Meets Keeps to What Is Drawn]]). A failed defence waits 10 s, then 20, then
-  40 (its foes after the first failure in a task drop nothing, and so do those of a wave or an escort's ambush (its one
-  wave) the character stood before in the task, kept with their road, so a rejoin or a return pays no wave twice:
-  [[The Audit's Leftovers Are Fixed as Claude Suggested]]); a tail noticed waits 10 s and walks back, whichever is
-  longer; an unseen step seen waits 10 s. A wave with no ground to stand on counts as fallen. A figure that arrived
-  stays standing at its end for its player until they leave the node. A ward, a wave, an ambush or a watch stands only
-  while the room's cap on foes leaves room for it, beside a public event's kept places ([[Public Events]]); wards count
-  against no cap. A place's mesh is baked the first time a kill group, a defence, a puzzle or an ambush needs it (about
-  140 to 270 ms that tick, natively).
-- **Figures, wards and points are the player's own**: they stand where the room's last word put them (a figure glided
-  there), and show only from the room the player is in, once it has spoken; other players do not see them.
+- **Online only.** A page playing alone (`?offline`) keeps no character, so it walks no quest, as it keeps no gear.
+- **Saves by id**: a quest is kept by its id and its place by its task's id; a task the file no longer holds reads as
+  its quest's first, and a quest the file no longer holds is kept as read.
+- **Steps**: a task holds one tail at most. A tail's quarry walks at the game's walk (4.43 m/s) and turns to face its
+  way at one full turn a second. It goes along the layout's paths between its places (each path's points within 6 m
+  join it to another), straight where none comes within a place's reach, on the ground's height, and is no fighter.
+  Its alarm stands 6 m round it, on a mesh baked there, only while the room's cap on foes leaves room for it; stood
+  before in the task (kept with the character's quest), a rejoin or a return pays it nothing again
+  ([[The Audit's Leftovers Are Fixed as Claude Suggested]]). A tail noticed waits 10 s and walks back, whichever is
+  longer. A figure that arrived stays standing at its end for its player until they leave the node. A place's mesh is
+  baked the first time a kill group or an alarm needs it (about 140 to 270 ms that tick, natively).
+- **A figure is the player's own**: it stands where the room's last word put it (glided there), and shows only from the
+  room the player is in, once it has spoken; other players do not see it.
 - **A word that ends two tasks at once** says each task's end and the next task's start in turn.
 - **The first word on the player's own character is where they stand**: it says nothing. A word that goes back is never
   news.
 - **A quest's `begin` is said once for an account in a browser**, which keeps it (`noshores.roads.begun.<account>`):
   as the quest is first walked from its first task, or on the first settled word for a character on its first task
-  with nothing counted (one saved without the roads). A switch back to a road says nothing. What a step says while the
-  story or the welcome holds the screen waits for it to pass; the begin of a quest left meanwhile (the opening, left by
-  a pledge during the welcome) is never said.
+  with nothing counted (one saved without the quest). A switch back to a house's quest says nothing. What a step says
+  while the story or the welcome holds the screen waits for it to pass; the begin of a quest left meanwhile (the
+  opening, left by a pledge during the welcome) is never said.
 - **The tracker and the waypoint show on foot and at sea**; at sea a sea fight's task takes the tracker while it runs.
   The held map rings only nodes the player has found.
 - **A keeper's lines are said as the room meets the goal**, a moment after the press; speaking with a keeper no goal
@@ -783,9 +761,13 @@ company of up to four:
   kept character is given back to the room.
 - **The sea**: a ship counts as struck if its captain struck before it went down, a won deck as boarded, and a boarded
   ship later scuttled as struck for everyone who fought it.
-- **A road's group stands again 120 s** (the garrison's stand-again) after it fell, while its goal is unmet. Where its
-  place's middle stands off the mesh (inside a building or a heap of stones), it stands round the nearest point within
-  the place's reach that the mesh holds. **Land** is told only once the sea says the player's ship lies at the island,
-  and an isle's kills count for its goals only after that. A core a road gives past those its Art has left to
+- **A kill goal's group stands again 120 s** (the garrison's stand-again) after it fell, while its goal is unmet. Where
+  its place's middle stands off the mesh (inside a building or a heap of stones), it stands round the nearest point
+  within the place's reach that the mesh holds. **Land** is told only once the sea says the player's ship lies at the
+  island, and an isle's kills count for its goals only after that. A core a quest gives past those its Art has left to
   choose is its price at the counter in Aurem (7,500).
-- **A character made before** that reaches its road's third task wears the road's Art from then, as every player does.
+- **Goal kinds no quest asks now** (`gather`, `cast`, `sea`, `land`, `scavenge`, `enter`): the rules keep them for the
+  quests to come; the room's tests walk them on a road of their own (`crates/room/src/test_roads.json`), the page's
+  likewise.
+- **The horde's foes** are a barren block's: two waves of two to four at the first blocks, more the deeper
+  ([[Explore's Forest]]).

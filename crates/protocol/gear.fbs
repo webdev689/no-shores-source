@@ -214,18 +214,17 @@ table Gear {
   arts_earned: [ubyte];
   fragment_choices: [ubyte];
   quest_at: [double];
-  // The task's running goal's clock: seconds left on a race, or until a failed goal may be tried again (below 0 for
-  // none). Each goal's failures this task, in its order, so the page says a goal's line as it fails. A puzzle's points
-  // in their room, each x, y and 1 lit or 0. Their quest figures in their room (an escort, a tail's quarry), each its
-  // look (1 and up a speaker's place in content/story/cast.json's speakers, 101 and up a roster type's number plus
-  // 100), x, y, z, facing, and its state (0 waiting, 1 walking, 2 noticed the player, 3 arrived, 4 held by an ambush,
-  // its shout said as it begins, 5 an escort waiting for its player to get on their horse). A defended ward in
-  // their room: x, y, and its health's share (empty with none).
+  // The task's running goal's clock: seconds until a tail that noticed the player may be tried again (below 0 for
+  // none). Each goal's failures this task, in its order, so the page says a goal's line as it fails. Their quest
+  // figure in their room (a tail's quarry): its look (1 and up a speaker's place in content/story/cast.json's
+  // speakers, 101 and up a roster type's number plus 100), x, y, z, facing, and its state (0 waiting, 1 walking,
+  // 2 noticed the player, 3 arrived, 4 held by its alarm). The field between the failures and the figure, and the one
+  // after the figure, are kept deprecated.
   quest_clock: double = -1;
   quest_fails: [ushort];
-  quest_points: [double];
+  quest_points: [double] (deprecated);
   quest_figures: [double];
-  quest_ward: [double];
+  quest_ward: [double] (deprecated);
   // Whether this word is on the player's own character, as their account keeps it: false for the starting character a
   // room holds until the account's is given, which the page shows nothing of.
   claimed: bool;

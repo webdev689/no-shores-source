@@ -92,6 +92,9 @@ impl Sea {
                 // Its crew stand at the level the sea's tier raised its ship to; their kills pay by that tier too.
                 room.difficulty = self.hostiles.difficulty;
                 room.set_minute(self.minute);
+                if let Some(defs) = self.quest_defs {
+                    room.set_quest_defs(defs);
+                }
                 if let Some((loot, world)) = self.decks.seeds {
                     let mix = |seed: u64| seed ^ u64::from(hostile.id).wrapping_mul(0x9E37_79B9_7F4A_7C15);
                     room.reseed(mix(loot), mix(world));

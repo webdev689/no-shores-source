@@ -172,7 +172,6 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       aspect,
       eye,
       walk,
-      riders: playing.quests.riders,
       roomHeld: parts.ways.overIsland(),
     });
     // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
@@ -292,8 +291,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const guided = quests.guide(afoot, { nodes: playing.zones, layouts: playing.landmass.layouts });
     // In a forest's block the compass points at its questline's marked body or cache there.
     const questAt = parts.forest.waypoint() ?? guided.at;
-    const ward = quests.wardPlate(parts.groundAt);
-    const foes = ward ? [...shown.fight.foes, ward] : shown.fight.foes;
+    const foes = shown.fight.foes;
     // A Breach's Rewritten are marked so on their plates.
     const marked = new Set(here.held.breach?.marked.map((each) => each.player));
     chatInRun(!!here.run);
@@ -352,7 +350,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       here.gear?.gear ?? null,
       (x, y) => here.groundAt(x, y) ?? body.z,
     );
-    const walking = quests.cards(shown.shot.eye, clock, parts.groundAt);
+    const walking = quests.cards(shown.shot.eye, clock);
     const crews = parts.crews.cards(ships, shown.shot, viewport.height, seconds, clock);
     // While she speaks, none but her and the player stands within reach of the tour's eye.
     const near = [...shown.figures, ...nodes, ...walking, ...crews];

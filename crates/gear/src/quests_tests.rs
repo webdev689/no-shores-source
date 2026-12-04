@@ -49,7 +49,7 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
             foe: slay.types.first().map_or("Collector", String::as_str),
             rank: 5,
             island: slay.island.as_deref(),
-            art: slay.art,
+            art: slay.art.then_some(crate::arts::STORM),
         }),
         Goal::Gather(gather) => Event::Gather(gather.resource.as_deref().unwrap_or("brineglass")),
         Goal::Cast(cast) => Event::Cast(&cast.spell),
@@ -60,12 +60,7 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
         Goal::DeadSearched(_) => Event::DeadSearched,
         Goal::Dungeon(_) => Event::Finished,
         Goal::Enter(enter) => Event::Enter(&enter.node),
-        Goal::Escort(_) => stepped(GoalKind::Escort),
         Goal::Tail(_) => stepped(GoalKind::Tail),
-        Goal::Defend(_) => stepped(GoalKind::Defend),
-        Goal::Puzzle(_) => stepped(GoalKind::Puzzle),
-        Goal::Unseen(_) => stepped(GoalKind::Unseen),
-        Goal::Race(_) => stepped(GoalKind::Race),
         Goal::Buy(buy) => Event::Bought(buy.slot),
         Goal::Wear(wear) => Event::Worn(wear.slot),
         Goal::Ride(ride) => Event::Ride { act: ride.act, at: ride.to.as_deref() },
@@ -76,25 +71,31 @@ fn meeting<'told>(goal: &'told GoalDef, places: &'told [Place]) -> Event<'told> 
 }
 
 /// Every place a quest's goals name, at the world's middle, as a node's file has it.
-fn every_place() -> Vec<Place> {
+pub(crate) fn every_place() -> Vec<Place> {
     let named = quests().quests.iter().flat_map(|quest| &quest.tasks).flat_map(|task| &task.goals);
     let places = named.filter_map(|goal| goal.goal.place().map(str::to_owned));
     places.map(|name| Place { name, at: [0.0, 0.0], radius: 10.0 }).collect()
 }
 
 /// Meets every goal of the task the player is on, each until its count.
-fn meet_task(character: &mut Character, places: &[Place]) {
+pub(crate) fn meet_task(character: &mut Character, places: &[Place]) {
     // A quest that waits to be acquired is acquired from its keeper first: nothing counts before.
     if let Some(keeper) = character.quest_offered() {
         character.ask(Ask::Acquire { keeper }, AT_COUNTER, &DICE).expect("acquired");
     }
     let now = character.quest_now().expect("a task to meet");
+    // Foes felled with the Art count felled with the quest's own house's.
+    let house = crate::factions::factions().faction(quests().quests[now.0].faction).map(|house| house.art);
     for (at, goal) in quests().quests[now.0].tasks[now.1].goals.iter().enumerate() {
         while character.quest_now() == Some(now) && character.quest_counts()[at] < goal.count {
             if goal.kind() == GoalKind::Pledge {
                 character.ask(Ask::Pledge { faction: 1 }, AT_COUNTER, &DICE).unwrap();
             } else {
-                assert!(character.tell(&meeting(goal, places)), "{} counts", goal.text);
+                let event = match meeting(goal, places) {
+                    Event::Kill(kill) if kill.art.is_some() => Event::Kill(Kill { art: house, ..kill }),
+                    event => event,
+                };
+                assert!(character.tell(&event), "{} counts", goal.text);
             }
         }
     }
@@ -114,12 +115,7 @@ fn each_kind_of_goal_is_met_by_its_own_event_alone() {
         r#"{ "kind": "land", "island": "isle", "text": "t" }"#,
         r#"{ "kind": "scavenge", "text": "t" }"#,
         r#"{ "kind": "enter", "node": "n", "text": "t" }"#,
-        r#"{ "kind": "escort", "node": "n", "from": "a", "to": "p", "who": "tobin", "horse": "dun", "near": 30, "text": "t" }"#,
         r#"{ "kind": "tail", "node": "n", "from": "a", "to": "p", "foe": "Runner", "far": 10, "near": 40, "text": "t" }"#,
-        r#"{ "kind": "defend", "node": "n", "place": "p", "ward": "w", "waves": [[["Runner", "Minor"]]], "text": "t" }"#,
-        r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 0, "at": 5 }], "text": "t" }"#,
-        r#"{ "kind": "unseen", "node": "n", "place": "p", "text": "t" }"#,
-        r#"{ "kind": "race", "node": "n", "checkpoints": ["a", "p"], "seconds": 60, "text": "t" }"#,
         r#"{ "kind": "buy", "slot": "melee", "text": "t" }"#,
         r#"{ "kind": "wear", "slot": "melee", "text": "t" }"#,
         r#"{ "kind": "ride", "act": "gallop", "text": "t" }"#,
@@ -134,10 +130,10 @@ fn each_kind_of_goal_is_met_by_its_own_event_alone() {
             assert_eq!(one.met_by(&meeting(against, &places)), at == other, "{:?} by {:?}", one.goal, against.goal);
         }
     }
-    let race = &goals[15];
+    let tail = &goals[10];
     let stepped = |kind, node, anchor| Event::Stepped { kind, node, anchor };
-    assert!(race.met_by(&stepped(GoalKind::Race, "n", "p")), "a race at its last checkpoint");
-    assert!(!race.met_by(&stepped(GoalKind::Race, "n", "a")) && !race.met_by(&stepped(GoalKind::Race, "m", "p")));
+    assert!(tail.met_by(&stepped(GoalKind::Tail, "n", "p")), "a tail at its way's end");
+    assert!(!tail.met_by(&stepped(GoalKind::Tail, "n", "a")) && !tail.met_by(&stepped(GoalKind::Tail, "m", "p")));
 }
 
 #[test]
@@ -156,7 +152,7 @@ fn a_lesson_is_met_by_its_own_act_and_an_arrival_only_at_its_own_counter() {
 
 /// A foe's fall at the world's middle, with no places.
 fn kill<'told>(foe: &'told str, rank: u8, node: Option<&'told str>) -> Kill<'told> {
-    Kill { node, at: [0.0, 0.0], places: &[], foe, rank, island: None, art: false }
+    Kill { node, at: [0.0, 0.0], places: &[], foe, rank, island: None, art: None }
 }
 
 #[test]
@@ -178,9 +174,9 @@ fn a_kill_counts_within_its_place_and_forty_metres_past_of_its_type_rank_node_an
     assert!(isle.met_by(&Event::Kill(on(Some("isle")))));
     assert!(!isle.met_by(&Event::Kill(on(Some("cove")))) && !isle.met_by(&Event::Kill(on(None))));
     let art = goal(r#"{ "kind": "kill", "node": "moors", "art": true, "text": "t" }"#);
-    assert!(art.met_by(&Event::Kill(Kill { art: true, ..kill("Brute", 1, Some("moors")) })), "felled by the Art");
+    assert!(art.met_by(&Event::Kill(Kill { art: Some(1), ..kill("Brute", 1, Some("moors")) })), "felled by an Art");
     assert!(!art.met_by(&Event::Kill(kill("Brute", 1, Some("moors")))), "felled by a weapon");
-    assert!(tomb.met_by(&Event::Kill(Kill { art: true, ..kill("Reeve", 4, Some("pearl-tomb")) })), "any blow");
+    assert!(tomb.met_by(&Event::Kill(Kill { art: Some(1), ..kill("Reeve", 4, Some("pearl-tomb")) })), "any blow");
 }
 
 #[test]
@@ -451,27 +447,35 @@ fn a_save_keeps_each_road_and_task_by_id_wherever_the_file_puts_them() {
 }
 
 #[test]
-fn each_houses_road_gives_its_lore_book_a_chapter_a_task_the_whole_of_it_as_the_road_ends() {
+fn each_houses_quest_gives_its_lore_books_chapters_as_their_steps_are_done_the_whole_of_it_as_it_ends() {
     let places = every_place();
     for faction in [1, 2, 3] {
         let mut character = Character::starting();
         assert!(character.ask(Ask::Pledge { faction }, AT_COUNTER, &DICE).is_ok());
-        let road = &quests().quests[road_of(faction)];
+        let quest = &quests().quests[road_of(faction)];
         let book = crate::lore::lore().books.iter().find(|book| {
             book.chapters
                 .iter()
-                .all(|it| matches!(&it.found, crate::lore::Found::Quest { quest, .. } if *quest == road.id))
+                .all(|it| matches!(&it.found, crate::lore::Found::Quest { quest: id, .. } if *id == quest.id))
         });
-        let book = book.unwrap_or_else(|| panic!("{} gives no book", road.id));
+        let book = book.unwrap_or_else(|| panic!("{} gives no book", quest.id));
         let mut done = 0;
-        while character.quest_now().is_some_and(|(quest, _)| quest == road_of(faction)) {
+        while character.quest_now().is_some_and(|(at, _)| at == road_of(faction)) {
             meet_task(&mut character, &places);
             done += 1;
-            let kept: Vec<&str> = book.chapters[..done].iter().map(|chapter| chapter.id.as_str()).collect();
-            let held: Vec<&str> =
+            let due = |task: &str| quest.tasks[..done].iter().any(|it| it.id == task);
+            let kept: Vec<&str> = book
+                .chapters
+                .iter()
+                .filter(|chapter| matches!(&chapter.found, crate::lore::Found::Quest { task, .. } if due(task)))
+                .map(|chapter| chapter.id.as_str())
+                .collect();
+            let mut held: Vec<&str> =
                 character.lore.iter().filter_map(|key| key.strip_prefix(&format!("{}/", book.id))).collect();
-            assert_eq!(held, kept, "{}: after task {done}", road.id);
+            held.sort_by_key(|id| book.chapters.iter().position(|chapter| chapter.id == *id));
+            assert_eq!(held, kept, "{}: after task {done}", quest.id);
         }
-        assert_eq!(done, book.chapters.len(), "{}: the book whole as the road ends", road.id);
+        assert_eq!(done, quest.tasks.len(), "{}: walked whole", quest.id);
+        assert_eq!(character.lore.len(), book.chapters.len(), "{}: the book whole as the quest ends", quest.id);
     }
 }

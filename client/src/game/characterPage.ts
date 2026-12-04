@@ -270,7 +270,7 @@ function pipsSvg(level: number, element: number): string {
 }
 
 /** What the Art's row says while none is worn: the houses' roads give them. */
-export const NO_ART_WORDS = 'Pledge to a house; its road gives its Art.';
+export const NO_ART_WORDS = 'Pledge to a house; its quest gives its Art.';
 
 /** The Art's row while none is worn: an empty diamond under a padlock, which opens the Arts' screen (each Art locked
  *  there, saying which road earns it), and words saying how one is had. */

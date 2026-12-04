@@ -22,6 +22,9 @@ owner has said "later" or "not now", the owner's words follow the question.
     ([[Life Skills and Explore as Claude Builds Them]]), the owner's to change.
   - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map does
     not show where they are (traced through the code, not pictured). Should the map show the ride as well?
+- **The houses' quests** ([[The Houses' Quests as Claude Shapes Them]]):
+  - Each house's three missions are laid once and wear the same dressing for every house. What should a house's
+    colours look like on the places of its own missions?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of
@@ -120,7 +123,7 @@ owner has said "later" or "not now", the owner's words follow the question.
     suit the subreddit? None has run on Reddit yet.
   - Each of the 139 perks has a short line on its hover card. Does each read right?
   - The item pictures baked in Blender are a first pass ([[Item Pictures]]). Do they look right?
-  - The houses' three lore books hold a chapter for each task of each road
+  - The houses' three lore books are found along each house's quest
     ([[Each House's Lore Book Tells Its Art's Origin]]). Do they read right?
 - **Character slots and the Test Room** ([[Character Slots and the Test Room as Claude Builds Them]]):
   - Launch takes the player through the place of the character in play first, and waits for one past the prologue.

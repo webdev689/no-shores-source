@@ -21,10 +21,10 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 | 1 | Search the dead in a ruin past the pathway, which the Tithe patrols, for what it took from the house | |
 | 2 | Finish a dungeon from the region panel | **The Art**, with its Anima |
 | 3 | Show the Art off against a horde, dropped by the Tithe's airship on a barren block | |
-| 4 | **The first mission**, under the forest, sent by the faction leader in Overlook: through its fights to its boss | **The first Tenet** |
+| 4 | **The first mission**, under the forest, sent by the faction leader in Overlook: through its fights to its boss | **The first Tenet** (the Lamplighters': Dawnflare) |
 | 5 | Fell foes with the Art's spells, anywhere | |
 | 6 | Finish a dungeon from the region panel | |
-| 7 | **The second mission**, out in the forest, sent by the faction leader: through its fights to its boss | **The second Tenet** |
+| 7 | **The second mission**, out in the forest, sent by the faction leader: through its fights to its boss | **The second Tenet** (the Lamplighters': Mend) |
 | 8 | Search the dead in another ruin for what the house's enemy left behind | A fragment to choose |
 | 9 | Fell more foes with the Art's spells, anywhere | A fragment to choose |
 | 10 | **The last mission**, under the forest, sent by the faction leader: the house's enemy at its end, where the quest ends | A fragment to choose |
@@ -35,10 +35,11 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   for the pathway; going back is part of the mission's step, not a step of its own. The quest ends at the last
   mission's boss, with no visit home after.
 - **The horde stays** after the Art, as
-  [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]] has it: a
-  horde stood against the player (a `defend` goal marked `horde`), not one of the deprecated tasks. Holding a ward
-  against waves is one, and leaves the game with them. The horde is a barren block's: the Tithe's airship drops it off
-  in waves, and the way on stays shut until the last wave is down, as the owner has a barren block do.
+  [[Keepers Give Gifts, the House Arts Come With a Horde, Escorts Ride, and the Horse and Ship Are Taught]] has it,
+  not one of the deprecated tasks. The horde is a barren block's: the Tithe's airship drops it off in waves, and the
+  way on stays shut until the last wave is down, as the owner has a barren block do. Claude's call: it is the block's
+  own waves (the `waves` goal), its foes as many as the block brings (two waves of two to four in the first blocks),
+  and while they stand the house's Art is the player's unbounded, as the owner had the Art steps' hordes give it.
 - **The faction leader** is the house's keeper at its counter in Overlook: Arlo Kestrel, Elder Maren Hale, Sable. The
   owner wrote "faction leader"; Claude reads it as the keeper, the owner's to change.
 - **What is found** is found on the dead in a ruined villa in a block past the pathway, which the Tithe patrols: a
@@ -50,10 +51,12 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   passage or Breach counts is Claude's reading.
 - **The three mission places** are laid out once each and dressed for the house walking them: the foes in their
   fights, the places' names, the boss, the notice the boss's fall gives, the house's colours on the dressing, and the
-  lines. The colours are not built yet: a house's run stands its own foes and names, on the place's own dressing. Each
-  is three fights, then the boss. The first is in the Caverns, its last block the Cells; the last is in the Halls; both
-  are under the forest. The second is out in the forest, laid from its blocks once they are built; until then it is laid
-  in the Mines.
+  lines. The colours wait on the owner ([[Open Questions]]): a house's run stands its own foes and names, on the
+  place's own dressing. Each is three fights, then the boss. The first is in the Caverns, its last block the Cells; the
+  last is in the Halls; both are under the forest. The second is out in the forest, laid from its blocks once they are
+  built. Claude's call: the forest's blocks are built, but a block is laid as one room of its own, with no run of
+  fights and a boss through it, so the second stays in the Mines until a mission's run can be laid on the forest's
+  blocks.
 - **The bosses** are Elite Dungeons' wardens whose titles fit, and the High Assessor:
 
 | | First mission | Second mission | Last mission |
@@ -62,17 +65,30 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 | The Lamplighters | Wrecker Dunstan Black, at the wreckers' den | Wreck-Reeve Oswin Tarr, who bought the lens | Lord-Assessor Edric Barrow, the Reeve's master |
 | The Veiled | Treasurer Lucan Deeps, the reckoner | Sister-Assessor Aldith, carrying the vault's key | Vaultwarden Hesk Amaro, the vault's keeper |
 
-- **At the pathway the player chooses to embark or to begin the mission**, as the owner put it
-  ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]). Where that choice is made is
-  the owner's to answer ([[Open Questions]], "Explore"); until then a house's mission is opened by name in a test room.
+- **At the pathway the player chooses to embark or to begin the mission**, walking through the gate
+  ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]); the
+  mission waiting is the one the quest's step names in its goals (`clear`, naming the mission's run).
 - **A mission's run** holds only players pledged to the house whose quest it is. Each fight in it is a step the
-  tracker shows, as the first story mission's are.
+  tracker shows, as the first story mission's are. Claude's call: a mission's step is five tasks: the leader heard in
+  Overlook, each of the three fights, and the boss, whose fall gives the step's reward.
+- **The steps between** (Claude's calls): three of the forest's dead searched at the first and eighth steps; 15 foes
+  felled at the fifth and 25 at the ninth, only with the spells of the quest's own house, as the owner answered; a
+  dungeon finished at the second and sixth.
+- **Lore** (Claude's call): each house's book's twelve chapters are found along its quest, two at its first step, two
+  at its last and one at each step between, each Tenet's chapter at the boss that gives it. The chapters' words stand
+  as written.
+- **Who speaks** (Claude's call): each house's leader sends and calls the player on, with Pell, Tobin and Wren where
+  their story has them; the bosses but High Assessor Corvane fall without a line. Tobin says two of the Lamplighters'
+  lines, so no one speaks more than two lines in a row.
+- **The triumph** of a house's road counts a house's quest finished, and is named "A House's Quest" (Claude's
+  call).
 - **Players who walked a road** keep every Art, Tenet and fragment. The new quest is offered to them from its first
   step; its Art and Tenets give nothing twice, and a fragment it gives that the Art already has is paid at the
-  counter's price, as a road's is.
-- **The roads stay** until the new quests ship, on the owner's yes, as a mission does
-  ([[Mission 1 Plays in the Test Room Before It Ships Live]]): until then only the test character walks the new
-  quests. The deprecated tasks leave the game with the roads.
+  counter's price. A save part-way along a road is offered the new quest from its first step, keeping all it earned.
+- **Every player walks the houses' quests**, on the owner's answer
+  ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]);
+  the roads and their deprecated tasks are out of the game. Following someone unseen stays a kind of step a quest may
+  ask, as the story's second mission follows its porter.
 
 ## The Stormcallers: The Stolen Storm
 
@@ -90,8 +106,8 @@ as Corvane falls and the storm is the house's again.
 Someone stole the lens from Overlook's Beacon, and false lights draw ships onto the rocks. Elder Maren Hale sends the
 player after the wreckers' lanterns in the forest; with Tobin, the ship's boy who lived, as their witness and a dungeon
 finished, the light answers them: **Sunwell**. The first mission takes the wreckers' den under the forest, and their
-purses hold Tithe silver (**Mend**). The second, out in the forest, finds the Reeve who bought the lens, who says the
-Tithe bought it fair (**Dawnflare**). The Reeve's master keeps the lens in a hold under the forest; the last mission
+purses hold Tithe silver (**Dawnflare**). The second, out in the forest, finds the Reeve who bought the lens, who says
+the Tithe bought it fair (**Mend**). The Reeve's master keeps the lens in a hold under the forest; the last mission
 ends with the Reeve's master fallen and the lens in the player's hands, to light the Beacon again.
 
 ## The Veiled: What the Tithe Writes

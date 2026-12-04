@@ -37,8 +37,8 @@ impl Room {
             Material::Island(at) => u8::try_from(at).ok(),
             Material::Ship(_) => None,
         };
-        found.character.goals_unmet().any(|(_, goal)| goal.met_by(&event))
-            || self.wants(player, &Feat::Gathered { resource })
+        let unmet = |lane| found.character.unmet_in(self.quest_defs(), lane).any(|(_, goal)| goal.met_by(&event));
+        gear::quests::LANES.into_iter().any(unmet) || self.wants(player, &Feat::Gathered { resource })
     }
 
     /// The table `node` draws from for `player`, what their full stock leaves out not in it; none where the node draws

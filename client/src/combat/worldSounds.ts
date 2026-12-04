@@ -108,8 +108,6 @@ export interface WorldFrame {
   readonly boxesTaken: number | null;
   /** Cues heard where something else happened (game/publicView.ts): a public event's beats, a Breach's moments. */
   readonly heard?: readonly HeardSound[];
-  /** Riders who are no player: a road's escort on its horse (quests.ts `riders`). */
-  readonly riders?: readonly Rider[];
   /** Where its frame lies in the world, where the fight is on a deck of its own (a boarded ship's): every sound and
    *  the ear are placed through it, in the world the sea's sounds are heard in. */
   readonly laid?: Laid | null;
@@ -532,9 +530,8 @@ interface Heard extends HeardSound {
   readonly short?: true;
 }
 
-/** Everyone as their horse is heard: the player by their walker, every other player as they are drawn, and every
- *  other rider as given. */
-function heardRiders({ fight, walker, others, riders = [] }: WorldFrame): Rider[] {
+/** Everyone as their horse is heard: the player by their walker, and every other player as they are drawn. */
+function heardRiders({ fight, walker, others }: WorldFrame): Rider[] {
   const own = { id: fight.player, feet: walker.feet, mounted: walker.mounted, boosting: walker.boosting ?? 0 };
-  return [own, ...ridersOf(others, fight.others), ...riders];
+  return [own, ...ridersOf(others, fight.others)];
 }

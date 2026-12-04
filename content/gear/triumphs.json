@@ -427,14 +427,14 @@
         },
         {
           "id": "a-houses-road",
-          "name": "A House's Road",
-          "words": "Finish a house's road.",
+          "name": "A House's Quest",
+          "words": "Finish a house's quest.",
           "moment": "road",
           "when": {
             "quest": [
-              "stormcallers",
-              "lamplighters",
-              "veiled"
+              "stormcallers-quest",
+              "lamplighters-quest",
+              "veiled-quest"
             ]
           },
           "target": 1

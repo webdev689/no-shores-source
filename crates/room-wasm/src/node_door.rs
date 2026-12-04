@@ -44,8 +44,6 @@ pub(crate) struct NodeFile {
     #[serde(default)]
     pub(crate) places: Vec<gear::quests::Place>,
     #[serde(default)]
-    pub(crate) headings: std::collections::BTreeMap<String, f64>,
-    #[serde(default)]
     pub(crate) paths: Vec<Vec<[f64; 2]>>,
     /// In a harbour, where its ships lie, the first at its quay: a story mission's run there sends its boss to her.
     #[serde(default)]
@@ -104,7 +102,6 @@ pub fn open_node(text: &[u8]) -> bool {
     });
     room.shape_spots = node.shape_spots;
     room.set_places(node.places);
-    room.set_headings(node.headings);
     room.set_foe_sites(&node.foes);
     room.set_paths(node.paths);
     room.set_landings(&node.landings.iter().map(|landing| landing.at).collect::<Vec<_>>());

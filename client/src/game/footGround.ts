@@ -79,7 +79,6 @@ export function nodeText(
     ring,
     spawns,
     places = [],
-    headings = {},
     doors = [],
     foes = [],
     paths = [],
@@ -94,5 +93,5 @@ export function nodeText(
   const fought = grounds === 'null' ? '' : `,"grounds":${grounds}`;
   const ride = forest ? `,"forest":${JSON.stringify(forest)}` : '';
   const finds = `"chests":${JSON.stringify(chests)},"props":${JSON.stringify(holderProps)},"breakables":${JSON.stringify(breakables)}`;
-  return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"landings":${JSON.stringify(landings)},"beacons":${JSON.stringify(beacons)},"resources":${JSON.stringify(resources)},"foes":${JSON.stringify(foes)},${finds},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"headings":${JSON.stringify(headings)},"doors":${JSON.stringify(doors)},"paths":${JSON.stringify(paths)},"ground":${ground}${fought}${ride}}`;
+  return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"landings":${JSON.stringify(landings)},"beacons":${JSON.stringify(beacons)},"resources":${JSON.stringify(resources)},"foes":${JSON.stringify(foes)},${finds},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"doors":${JSON.stringify(doors)},"paths":${JSON.stringify(paths)},"ground":${ground}${fought}${ride}}`;
 }

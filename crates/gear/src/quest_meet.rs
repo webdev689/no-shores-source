@@ -42,12 +42,7 @@ impl Goal {
             Goal::DeadSearched(_) => matches!(event, Event::DeadSearched),
             Goal::Dungeon(_) => matches!(event, Event::Finished),
             Goal::Enter(enter) => matches!(event, Event::Enter(node) if *node == enter.node),
-            Goal::Escort(_) => stepped(GoalKind::Escort),
             Goal::Tail(_) => stepped(GoalKind::Tail),
-            Goal::Defend(_) => stepped(GoalKind::Defend),
-            Goal::Puzzle(_) => stepped(GoalKind::Puzzle),
-            Goal::Unseen(_) => stepped(GoalKind::Unseen),
-            Goal::Race(_) => stepped(GoalKind::Race),
             Goal::Buy(buy) => matches!(event, Event::Bought(slot) if *slot == buy.slot),
             Goal::Wear(wear) => matches!(event, Event::Worn(slot) if *slot == wear.slot),
             Goal::Ride(ride) => matches!(event, Event::Ride { act, at } if ride.met_by(*act, *at)),
@@ -76,6 +71,6 @@ impl Slay {
             .as_deref()
             .is_none_or(|rank| ranks.iter().position(|it| *it == rank) < Some(usize::from(kill.rank)));
         let island = self.island.as_ref().is_none_or(|island| kill.island == Some(island.as_str()));
-        node && place && types && rank && island && (!self.art || kill.art)
+        node && place && types && rank && island && (!self.art || kill.art.is_some())
     }
 }

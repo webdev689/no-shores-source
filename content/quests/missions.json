@@ -202,7 +202,7 @@
     {
       "id": "stormcallers-1",
       "name": "The Foreman's Dig",
-      "live": false,
+      "live": true,
       "house": "stormcallers",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -244,7 +244,7 @@
     {
       "id": "lamplighters-1",
       "name": "The Wreckers' Den",
-      "live": false,
+      "live": true,
       "house": "lamplighters",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -286,7 +286,7 @@
     {
       "id": "veiled-1",
       "name": "The Counting Room",
-      "live": false,
+      "live": true,
       "house": "veiled",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -328,7 +328,7 @@
     {
       "id": "stormcallers-2",
       "name": "The Tally Riders",
-      "live": false,
+      "live": true,
       "house": "stormcallers",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -370,7 +370,7 @@
     {
       "id": "lamplighters-2",
       "name": "The Lens Buyer",
-      "live": false,
+      "live": true,
       "house": "lamplighters",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -412,7 +412,7 @@
     {
       "id": "veiled-2",
       "name": "The Ledger Run",
-      "live": false,
+      "live": true,
       "house": "veiled",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -454,7 +454,7 @@
     {
       "id": "stormcallers-3",
       "name": "Corvane's Hold",
-      "live": false,
+      "live": true,
       "house": "stormcallers",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -496,7 +496,7 @@
     {
       "id": "lamplighters-3",
       "name": "The Lens Hold",
-      "live": false,
+      "live": true,
       "house": "lamplighters",
       "node": "underbough",
       "mouth": "Pathway Gate",
@@ -538,7 +538,7 @@
     {
       "id": "veiled-3",
       "name": "The Reckoner's Vault",
-      "live": false,
+      "live": true,
       "house": "veiled",
       "node": "underbough",
       "mouth": "Pathway Gate",

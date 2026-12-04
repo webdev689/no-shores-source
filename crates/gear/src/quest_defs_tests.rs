@@ -3,7 +3,7 @@
 //! with several; old task ids read as the task they became; its spells and rewards in their order; and each house's
 //! horde after its Art.
 
-use crate::quests::{Defend, Event, Goal, GoalDef, QuestsDef, quests};
+use crate::quests::{Event, Goal, GoalDef, QuestsDef, quests};
 
 /// Reads a content file as JSON.
 fn content(text: &str) -> serde_json::Value {
@@ -13,14 +13,9 @@ fn content(text: &str) -> serde_json::Value {
 /// Every place of a node a goal names.
 fn places_of(goal: &GoalDef) -> Vec<&str> {
     match &goal.goal {
-        Goal::Escort(escort) => vec![escort.from.as_str(), escort.to.as_str()],
         Goal::Tail(tail) => vec![tail.from.as_str(), tail.to.as_str()],
-        Goal::Race(race) => race.checkpoints.iter().map(String::as_str).collect(),
         Goal::Reach(_)
         | Goal::Kill(_)
-        | Goal::Defend(_)
-        | Goal::Puzzle(_)
-        | Goal::Unseen(_)
         | Goal::Talk(_)
         | Goal::Pledge(_)
         | Goal::Gather(_)
@@ -103,8 +98,6 @@ fn goal(text: &str) -> Result<GoalDef, String> {
 #[test]
 fn a_figures_greeting_and_every_line_a_step_says_are_scenes_the_file_checks() {
     let lines = |text: &str| goal(text).expect(text).goal.lines().into_iter().map(str::to_owned).collect::<Vec<_>>();
-    let escort = r#"{ "kind": "escort", "node": "n", "from": "a", "to": "b", "who": "tobin", "horse": "dun", "near": 30, "greet": "hello", "shout": "ambush", "mount": "up", "text": "t" }"#;
-    assert_eq!(lines(escort), ["hello", "ambush", "up"]);
     let tail = r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "foe": "Runner", "far": 10, "near": 40, "greet": "hello", "noticed": "seen", "text": "t" }"#;
     assert_eq!(lines(tail), ["hello", "seen"]);
     let scene =
@@ -150,14 +143,6 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
         (r#"{ "kind": "sea", "side": "hostiles", "text": "t" }"#, "side"),
         (r#"{ "kind": "land", "island": "rock", "text": "t" }"#, "island"),
         (
-            r#"{ "kind": "escort", "node": "n", "from": "a", "to": "b", "who": "nobody", "horse": "dun", "near": 30, "text": "t" }"#,
-            "who",
-        ),
-        (
-            r#"{ "kind": "escort", "node": "n", "from": "a", "to": "b", "who": "tobin", "horse": "zebra", "near": 30, "text": "t" }"#,
-            "horse",
-        ),
-        (
             r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "who": "wren", "foe": "Runner", "far": 10, "near": 40, "text": "t" }"#,
             "who",
         ),
@@ -165,33 +150,10 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
             r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "foe": "Runner", "far": 40, "near": 10, "text": "t" }"#,
             "near",
         ),
-        (r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[]], "ward": "w", "text": "t" }"#, "waves"),
-        (r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[["Runner", "Minor"]]], "text": "t" }"#, "ward"),
         (
-            r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[["Runner", "Huge"]]], "ward": "w", "text": "t" }"#,
-            "rank",
+            r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "foe": "Runner", "far": 10, "near": 40, "count": 2, "text": "t" }"#,
+            "count",
         ),
-        (
-            r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[["Runner", "Minor"]]], "ward": "w", "horde": true, "text": "t" }"#,
-            "ward",
-        ),
-        (
-            r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"], ["Runner", "Minor"]]], "horde": true, "text": "t" }"#,
-            "waves",
-        ),
-        (
-            r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 0, "at": 5 }], "order": [1], "text": "t" }"#,
-            "order",
-        ),
-        (
-            r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 45, "at": 36 }], "text": "t" }"#,
-            "points",
-        ),
-        (r#"{ "kind": "race", "node": "n", "checkpoints": ["a"], "seconds": 60, "text": "t" }"#, "checkpoints"),
-        (r#"{ "kind": "race", "node": "n", "checkpoints": ["a", "b"], "seconds": 0, "text": "t" }"#, "seconds"),
-        (r#"{ "kind": "unseen", "node": "n", "place": "p", "count": 2, "text": "t" }"#, "count"),
-        (r#"{ "kind": "unseen", "node": "n", "place": "p", "within": 0, "text": "t" }"#, "within"),
-        (r#"{ "kind": "unseen", "node": "n", "place": "p", "within": 40, "text": "t" }"#, "within"),
         (r#"{ "kind": "gather", "count": 0, "text": "t" }"#, "count"),
         (r#"{ "kind": "gather", "resource": "glass", "text": "t" }"#, "resource"),
         // Only a weapon's or armour's slot is ever told of a piece bought or worn.
@@ -217,35 +179,20 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
         let problem = goal(text).expect(text).problem();
         assert!(problem.as_deref().is_some_and(|said| said.contains(field)), "{text}: {problem:?}");
     }
-    let fine = r#"{ "kind": "puzzle", "node": "n", "place": "p", "points": [{ "name": "a", "bearing": 45, "at": 35 }], "text": "t" }"#;
-    assert_eq!(
-        goal(fine).expect(fine).problem(),
-        None,
-        "a point within its place's square however turned, in any order"
-    );
-    let horde = r#"{ "kind": "defend", "node": "n", "place": "p", "waves": [[["Runner", "Minor"]]], "horde": true, "text": "t" }"#;
-    assert_eq!(goal(horde).expect(horde).problem(), None, "a horde has no ward");
+    for gone in ["escort", "defend", "puzzle", "unseen", "race"] {
+        let text = format!(r#"{{ "kind": "{gone}", "node": "n", "place": "p", "text": "t" }}"#);
+        assert!(goal(&text).expect_err(&text).contains(gone), "{gone} is no goal's kind");
+    }
 }
 
 #[test]
-fn each_houses_art_is_given_by_a_task_followed_at_once_by_a_horde_at_its_roads_node() {
+fn each_houses_art_is_given_by_a_task_followed_at_once_by_its_horde_a_barren_blocks_waves() {
     for quest in quests().quests.iter().filter(|quest| quest.faction > 0) {
         let art = quest.tasks.iter().position(|task| task.reward.art).expect("its Art's task");
-        let next = quest.tasks.get(art + 1).expect("a task after it");
-        let hordes: Vec<&Defend> = quest
-            .tasks
-            .iter()
-            .flat_map(|task| &task.goals)
-            .filter_map(|goal| match &goal.goal {
-                Goal::Defend(defend) if defend.horde => Some(defend),
-                _ => None,
-            })
-            .collect();
-        assert_eq!(hordes.len(), 1, "{}: one horde", quest.id);
-        let first = next.goals.first().map(|goal| &goal.goal);
-        assert!(matches!(first, Some(Goal::Defend(defend)) if defend.horde), "{}: the horde after its Art", quest.id);
-        let foes: usize = hordes[0].waves.iter().map(Vec::len).sum();
-        assert!((20..=40).contains(&foes), "{}: a horde of {foes}", quest.id);
+        let hordes = quest.tasks.iter().flat_map(|task| &task.goals).filter(|goal| matches!(goal.goal, Goal::Waves(_)));
+        assert_eq!(hordes.count(), 1, "{}: one horde", quest.id);
+        let next = quest.tasks.get(art + 1).map(|task| task.goals.iter().map(|goal| &goal.goal).collect::<Vec<_>>());
+        assert!(matches!(next.as_deref(), Some([Goal::Waves(_)])), "{}: the horde after its Art", quest.id);
     }
 }
 
@@ -333,7 +280,8 @@ fn a_task_kept_by_an_id_it_had_before_reads_as_the_task_it_became() {
     assert_eq!(read(clash).problems().len(), 1, "an old id another task has");
 }
 
-/// Every task id the file has had, by its quest: one gone from the file must be an old id (`was`) of a task there.
+/// Every task id the file has had, by its quest: one gone from the file must be an old id (`was`) of a task there. A
+/// quest the file does not hold is not listed: a save's place in it is kept as read (`QuestLog::kept_in`).
 const TASK_IDS: &[(&str, &str)] = &[
     ("house", "hear-the-stranger"),
     ("house", "find-your-way"),
@@ -343,61 +291,75 @@ const TASK_IDS: &[(&str, &str)] = &[
     ("house", "use-your-gifts"),
     ("house", "hear-three-houses"),
     ("house", "choose-house"),
-    ("stormcallers", "climb-old-beacon"),
-    ("stormcallers", "take-back-storm"),
-    ("stormcallers", "hold-glass-high"),
-    ("stormcallers", "pell-trail"),
-    ("stormcallers", "catch-tally-riders"),
-    ("stormcallers", "catch-tithe-sea"),
-    ("stormcallers", "search-hoard-isle"),
-    ("stormcallers", "light-grey-point"),
-    ("stormcallers", "ground-stolen-storm"),
-    ("stormcallers", "face-high-assessor"),
-    ("stormcallers", "bring-storm-home"),
-    ("stormcallers", "run-down-moor-camp"),
-    ("stormcallers", "race-river-road"),
-    ("stormcallers", "run-down-tithe-camp"),
-    ("stormcallers", "race-downs-road"),
-    ("stormcallers", "break-tithe-downs"),
-    ("lamplighters", "walk-strand"),
-    ("lamplighters", "put-out-false"),
-    ("lamplighters", "bring-tobin-moorend"),
-    ("lamplighters", "mend-hamlet"),
-    ("lamplighters", "hold-saltgrass"),
-    ("lamplighters", "find-wreckers-ship"),
-    ("lamplighters", "search-wreckers-cove"),
-    ("lamplighters", "free-old-stones"),
-    ("lamplighters", "light-old-stones"),
-    ("lamplighters", "into-pearl-tomb"),
-    ("lamplighters", "light-way-home"),
-    ("lamplighters", "bring-tobin-fold"),
-    ("lamplighters", "douse-false-lights"),
-    ("lamplighters", "carry-light-vale"),
-    ("lamplighters", "hold-gullwing"),
-    ("lamplighters", "carry-light-saltgrass"),
-    ("lamplighters", "find-lens-buyer"),
-    ("lamplighters", "set-grey-point"),
-    ("lamplighters", "burn-barrow-wreckers"),
+    ("stormcallers-quest", "search-the-dead"),
+    ("stormcallers-quest", "wake-the-art"),
+    ("stormcallers-quest", "the-horde"),
+    ("stormcallers-quest", "first-orders"),
+    ("stormcallers-quest", "first-fight-1"),
+    ("stormcallers-quest", "first-fight-2"),
+    ("stormcallers-quest", "first-fight-3"),
+    ("stormcallers-quest", "first-boss"),
+    ("stormcallers-quest", "fell-with-the-art"),
+    ("stormcallers-quest", "second-dungeon"),
+    ("stormcallers-quest", "second-orders"),
+    ("stormcallers-quest", "second-fight-1"),
+    ("stormcallers-quest", "second-fight-2"),
+    ("stormcallers-quest", "second-fight-3"),
+    ("stormcallers-quest", "second-boss"),
+    ("stormcallers-quest", "search-the-dead-again"),
+    ("stormcallers-quest", "fell-more"),
+    ("stormcallers-quest", "last-orders"),
+    ("stormcallers-quest", "last-fight-1"),
+    ("stormcallers-quest", "last-fight-2"),
+    ("stormcallers-quest", "last-fight-3"),
+    ("stormcallers-quest", "last-boss"),
+    ("lamplighters-quest", "search-the-dead"),
+    ("lamplighters-quest", "wake-the-art"),
+    ("lamplighters-quest", "the-horde"),
+    ("lamplighters-quest", "first-orders"),
+    ("lamplighters-quest", "first-fight-1"),
+    ("lamplighters-quest", "first-fight-2"),
+    ("lamplighters-quest", "first-fight-3"),
+    ("lamplighters-quest", "first-boss"),
+    ("lamplighters-quest", "fell-with-the-art"),
+    ("lamplighters-quest", "second-dungeon"),
+    ("lamplighters-quest", "second-orders"),
+    ("lamplighters-quest", "second-fight-1"),
+    ("lamplighters-quest", "second-fight-2"),
+    ("lamplighters-quest", "second-fight-3"),
+    ("lamplighters-quest", "second-boss"),
+    ("lamplighters-quest", "search-the-dead-again"),
+    ("lamplighters-quest", "fell-more"),
+    ("lamplighters-quest", "last-orders"),
+    ("lamplighters-quest", "last-fight-1"),
+    ("lamplighters-quest", "last-fight-2"),
+    ("lamplighters-quest", "last-fight-3"),
+    ("lamplighters-quest", "last-boss"),
+    ("veiled-quest", "search-the-dead"),
+    ("veiled-quest", "wake-the-art"),
+    ("veiled-quest", "the-horde"),
+    ("veiled-quest", "first-orders"),
+    ("veiled-quest", "first-fight-1"),
+    ("veiled-quest", "first-fight-2"),
+    ("veiled-quest", "first-fight-3"),
+    ("veiled-quest", "first-boss"),
+    ("veiled-quest", "fell-with-the-art"),
+    ("veiled-quest", "second-dungeon"),
+    ("veiled-quest", "second-orders"),
+    ("veiled-quest", "second-fight-1"),
+    ("veiled-quest", "second-fight-2"),
+    ("veiled-quest", "second-fight-3"),
+    ("veiled-quest", "second-boss"),
+    ("veiled-quest", "search-the-dead-again"),
+    ("veiled-quest", "fell-more"),
+    ("veiled-quest", "last-orders"),
+    ("veiled-quest", "last-fight-1"),
+    ("veiled-quest", "last-fight-2"),
+    ("veiled-quest", "last-fight-3"),
+    ("veiled-quest", "last-boss"),
     ("house", "ride-the-bay"),
     ("house", "learn-the-helm"),
     ("house", "bring-it-home"),
-    ("veiled", "meet-wren-follow"),
-    ("veiled", "lift-collectors-tallies"),
-    ("veiled", "wait-under-valeguard"),
-    ("veiled", "tail-tally-chalk"),
-    ("veiled", "empty-chalk-adit"),
-    ("veiled", "board-tally-ship"),
-    ("veiled", "reckoner-isle"),
-    ("veiled", "climb-moorhold"),
-    ("veiled", "reckoner-chest"),
-    ("veiled", "keeper-grotto"),
-    ("veiled", "burn-page"),
-    ("veiled", "tail-collector"),
-    ("veiled", "adit-unseen"),
-    ("veiled", "follow-reckoner"),
-    ("veiled", "empty-moorhold"),
-    ("veiled", "follow-wren-coven"),
-    ("veiled", "loose-dark-adit"),
     ("under-the-downs", "hear-the-stranger-again"),
     ("under-the-downs", "the-way-down"),
     ("under-the-downs", "the-guard-post"),
@@ -436,7 +398,7 @@ fn every_task_id_a_save_may_hold_is_a_task_of_its_quest_or_an_old_id_of_one() {
 }
 
 #[test]
-fn a_house_gives_its_art_then_its_first_tenet_then_its_second_and_asks_only_spells_and_an_art_it_has_earned() {
+fn a_house_gives_its_art_before_either_tenet_each_once_and_asks_only_spells_and_an_art_it_has_earned() {
     let mut early = small();
     early["quests"][1]["tasks"][0]["reward"] = serde_json::json!({ "tenet": 1 });
     early["quests"][1]["tasks"][1]["reward"] = serde_json::json!({ "art": true });
@@ -444,6 +406,10 @@ fn a_house_gives_its_art_then_its_first_tenet_then_its_second_and_asks_only_spel
     let mut twice = small();
     twice["quests"][1]["tasks"][2]["reward"] = serde_json::json!({ "tenet": 1 });
     assert_eq!(read(twice).problems().len(), 1, "a Tenet given twice");
+    let mut swapped = small();
+    swapped["quests"][1]["tasks"][1]["reward"] = serde_json::json!({ "tenet": 2 });
+    swapped["quests"][1]["tasks"][2]["reward"] = serde_json::json!({ "tenet": 1 });
+    assert_eq!(read(swapped).problems(), Vec::<String>::new(), "the second Tenet first, as the Lamplighters give");
     let cast = |spell: &str, task: usize| {
         let mut file = small();
         file["quests"][1]["tasks"][task]["goals"] =

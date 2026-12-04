@@ -29,7 +29,6 @@ code:
   - client/src/combat/worldSounds.ts#WorldSounds
   - client/src/game/foesAsked.ts#foesAsked
   - client/src/game/footGear.ts#useAt
-  - client/src/game/footGear.ts#questRings
   - client/src/game/overheadMarks.ts#markedHere
   - client/src/game/overheadMarks.ts#glassOver
   - client/src/game/footHorses.ts#FootHorses
@@ -363,32 +362,32 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   Every use with no mark of its own wears the searchable container's glass
   ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]; `glassOver`, and each place's own
   through its uses' `marks`): each resource node standing for the player of a resource the room does not say they are
-  full of, 1.2 m over its ground, its picture standing under it; each patrol beacon, over its brazier; each quest puzzle
-  point not yet lit, at a crown's height; a dungeon's portal once it opens; a found island's wrecks not spent for them
-  and, over its dungeon's door, the door a patrol's entrance wears ([[Islands]]); an outpost's post to one who may raise
-  it, its structures to its guild (the Delve Gate to a guest too) and its decoration to one who runs it ([[Outposts]]);
-  a boarded deck's mast while its colours fly, at a crown's height; in a Breach the Lodestone while it lies to be taken
-  up, the gate while it is open to the player's company, and in the run its way in and, once every encounter is won, the
-  court's portal; and the player's own horse standing while they are on foot ([[#The horse on foot]]). A dungeon's way
-  out wears the door, over its lintel. A public event's chest keeps its gold pillar. As
-  DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned to the eye, never narrower on the screen than
-  0.017 radians either side so a keeper across the plaza still shows one; it bobs 6 cm once a second on a phase of its
-  own, holding still under reduced motion, and fades out over the last fifth of its 30 m, the nearest twelve laid (each
-  mark weighed once against the twelve kept, `Nearest`, none sorted). A keeper's mark is lit while the keeper has
-  something for the player (`keeperLit`; [[A Keeper With Something for You Pulses and Is Seen From Everywhere]]): a step
-  of the quest walked asks to speak with them or to buy one of their wares, once the story and the welcome are past
-  (`Quests.wants`), or, the Postmaster's sealed letter, letters wait. A lit mark is laid apart (`litMarksSeen`): at any
-  distance, every one of them, whole, beating (a fifth wider and back every 1.3 s), farthest first, and drawn over the
-  finished picture after the water with no depth (`MarkDraw.drawAbove`), so it is seen from everywhere in the space,
-  through walls and crowds; only the weather's fall and the blows' light are laid over it. Never narrower than
-  0.017 radians, it keeps its size on the screen however far. It holds still under reduced motion, goes out once the
-  player has spoken with the keeper or taken their letters, and is not lit while its keeper is away from the counter. A
-  whole mark gives the fight's light layer no light, so a sign's brass never lights its own diamond. Its colours are
-  laid in layers as a drop's are, the widest first, each a little nearer the eye, so a mark is a few dozen quads; a
-  fading one is laid flat, so no layer shows through another. Where something stands before a mark, a keeper's stall,
-  the Hall's walls or a hill, it is drawn through it, faded to 0.45 and laid flat 3 cm nearer the eye than any layer of
-  the mark, after the scene and only where the scene stands a thousandth of its distance nearer still (`marksHidden`,
-  `MarkDraw.drawHiddenOver`; [[A Mark Over What a Player Can Use Is Seen Through Walls]]).
+  full of, 1.2 m over its ground, its picture standing under it; each patrol beacon, over its brazier; a dungeon's
+  portal once it opens; a found island's wrecks not spent for them and, over its dungeon's door, the door a patrol's
+  entrance wears ([[Islands]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate
+  to a guest too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at
+  a crown's height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's
+  company, and in the run its way in and, once every encounter is won, the court's portal; and the player's own horse
+  standing while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over its lintel. A
+  public event's chest keeps its gold pillar. As DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned
+  to the eye, never narrower on the screen than 0.017 radians either side so a keeper across the plaza still shows one;
+  it bobs 6 cm once a second on a phase of its own, holding still under reduced motion, and fades out over the last
+  fifth of its 30 m, the nearest twelve laid (each mark weighed once against the twelve kept, `Nearest`, none sorted). A
+  keeper's mark is lit while the keeper has something for the player (`keeperLit`;
+  [[A Keeper With Something for You Pulses and Is Seen From Everywhere]]): a step of the quest walked asks to speak with
+  them or to buy one of their wares, once the story and the welcome are past (`Quests.wants`), or, the Postmaster's
+  sealed letter, letters wait. A lit mark is laid apart (`litMarksSeen`): at any distance, every one of them, whole,
+  beating (a fifth wider and back every 1.3 s), farthest first, and drawn over the finished picture after the water with
+  no depth (`MarkDraw.drawAbove`), so it is seen from everywhere in the space, through walls and crowds; only the
+  weather's fall and the blows' light are laid over it. Never narrower than 0.017 radians, it keeps its size on the
+  screen however far. It holds still under reduced motion, goes out once the player has spoken with the keeper or taken
+  their letters, and is not lit while its keeper is away from the counter. A whole mark gives the fight's light layer no
+  light, so a sign's brass never lights its own diamond. Its colours are laid in layers as a drop's are, the widest
+  first, each a little nearer the eye, so a mark is a few dozen quads; a fading one is laid flat, so no layer shows
+  through another. Where something stands before a mark, a keeper's stall, the Hall's walls or a hill, it is drawn
+  through it, faded to 0.45 and laid flat 3 cm nearer the eye than any layer of the mark, after the scene and only where
+  the scene stands a thousandth of its distance nearer still (`marksHidden`, `MarkDraw.drawHiddenOver`;
+  [[A Mark Over What a Player Can Use Is Seen Through Walls]]).
 - **On the ground**: each resource node stands as the forge's picture of its island's resource (`nodeCards`,
   [[Sprite Forge]], [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), every resource at one scale,
   before the place its resource comes from, while the room stands it for the player, and as it looks spent once they

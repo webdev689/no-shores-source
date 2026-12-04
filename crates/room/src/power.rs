@@ -261,19 +261,19 @@ impl Room {
     /// Pays a foe's kill to every player who struck it within its last ten seconds, or whose companion did, throwing
     /// out what it drops for each, and tells each one's quest log and triumphs, with the chance at the island's emblem
     /// off a ship's deck and out of a sea dungeon, and at the world's unique furniture for a foe of the Grey Tithe or
-    /// the Lattice felled in the world; off a ship's deck its XP also pays their officers
-    /// ashore and the Abyss boon's share, and the kill counts toward their bounties. On a boarded deck, or from a
-    /// defence tried again, a kill drops no Vestige or item: the hold, or the first try, is the loot. A foe of the
-    /// room's own garrison, not a wave's or a quest's, counts each player paid as having fought it, for its clear
-    /// (`clears.rs`). `art` is the player whose own Art's spell felled it, if one did, whose quests hear so.
-    pub(crate) fn pay_kill_by(&mut self, defender: FighterId, art: Option<PlayerId>) {
+    /// the Lattice felled in the world; off a ship's deck its XP also pays their officers ashore and the Abyss boon's
+    /// share, and the kill counts toward their bounties. On a boarded deck, or from a tail's alarm stood again, a kill
+    /// drops no Vestige or item. A foe of the room's own garrison, not a wave's or a quest's, counts each player paid
+    /// as having fought it, for its clear (`clears.rs`). `art` is the player whose Art's spell felled it and that Art's
+    /// number, if one did, whose quests hear so.
+    pub(crate) fn pay_kill_by(&mut self, defender: FighterId, art: Option<(PlayerId, u8)>) {
         let Some(Foe { fighter, brain, level, struck_by, .. }) = self.foes.get(&defender).cloned() else { return };
         let Some(worth) = worth_of(brain.role() as u8) else { return };
         let at = [fighter.body.x, fighter.body.y, fighter.body.z];
         let week = gear::clock::week_of(self.minute);
         let felled = Feat::Felled { faction: brain.foe_type.faction, rank: brain.rank as u8, island: self.island };
         let deck = matches!(self.floor, crate::Floor::Deck(_));
-        // A defence tried again stands foes that drop nothing (`steps.rs`).
+        // A tail's alarm stood again stands foes that drop nothing (`steps_kinds.rs`).
         let spoilless = self.quests.spoilless.contains(&defender);
         let rank = brain.rank as u8;
         let garrison = self.garrison.iter().any(|post| !post.arrival && post.standing.contains(&defender));
@@ -289,7 +289,7 @@ impl Room {
         fields.extend(island.map(|island| ("island", island)));
         let waking = self.breach_gate.as_ref().is_some_and(|gate| gate.foes.contains(&defender));
         // The world's unique furniture: a foe of the Grey Tithe or the Lattice felled out of every dungeon, Breach and
-        // its gate, off a ship's deck and not in a defence tried again.
+        // its gate, off a ship's deck and not of a tail's alarm stood again.
         let tithe_or_lattice =
             matches!(brain.foe_type.faction, ::foes::factions::GREY_TITHE | ::foes::factions::LATTICE);
         let world_foe = tithe_or_lattice && self.source.is_world() && !deck && !spoilless && !waking;
@@ -343,7 +343,8 @@ impl Room {
             if !spoilless {
                 self.drop_spoils(player, spoils, rank, at, &dice);
             }
-            self.tell_kill(player, brain.foe_type.name, rank, [at[0], at[1]], art == Some(player));
+            let art = art.filter(|(by, _)| *by == player).map(|(_, art)| art);
+            self.tell_kill(player, brain.foe_type.name, rank, [at[0], at[1]], art);
             if !deck {
                 self.saw(player, &felled);
             }

@@ -6,7 +6,7 @@
 use crate::arts::arts;
 use crate::factions::factions;
 use crate::kinds::Slot;
-use crate::quest_goals::{Defend, Escort, Foes, Goal, GoalDef, HORDE_WAVE_MOST, Puzzle, Race, Slay, Tail};
+use crate::quest_goals::{Goal, GoalDef, Slay, Tail};
 use serde::Deserialize;
 use serde::de::{Deserializer, IgnoredAny, MapAccess, Visitor};
 use std::sync::OnceLock;
@@ -27,9 +27,6 @@ pub const KEEPERS: [(u8, &str); 9] = [
 ];
 /// The stranger's number in ask 64: she keeps no counter, and is heard anywhere in a social space.
 pub const STRANGER: u8 = 18;
-/// How far each way from its middle a place's navmesh square reaches, metres: the room's own (its test holds them
-/// equal), within which a puzzle's points stand.
-pub const PLACE_SQUARE: f64 = 35.0;
 const ISLANDS: [&str; 2] = ["cove", "isle"];
 const SIDES: [&str; 1] = ["tithe"];
 const HOWS: [&str; 3] = ["sink", "strike", "board"];
@@ -238,9 +235,10 @@ impl QuestsDef {
             .collect()
     }
 
-    /// A house's quests, their tasks in the file's order: its Art given before its first Tenet, that before its second,
-    /// each once; every spell a task asks cast its Art's, earned before that task (the Anima with the Art, each Tenet
-    /// its own); and foes asked felled with the Art only after the Art is given.
+    /// A house's quests, their tasks in the file's order: its Art given before either Tenet, each once (a house gives
+    /// its Tenets in its own order, the Lamplighters' second, Dawnflare, first); every spell a task asks cast its
+    /// Art's, earned before that task (the Anima with the Art, each Tenet its own); and foes asked felled with the Art
+    /// only after the Art is given.
     fn house_problems(&self, faction: u8) -> Vec<String> {
         let tasks: Vec<&crate::quest_defs::TaskDef> =
             self.quests.iter().filter(|quest| quest.faction == faction).flat_map(|quest| &quest.tasks).collect();
@@ -252,8 +250,8 @@ impl QuestsDef {
             later.is_none_or(|later| earlier.is_some_and(|it| it < later))
         };
         let gives_once = once(&|it| it.art) && once(&|it| it.tenet == 1) && once(&|it| it.tenet == 2);
-        if !gives_once || !ordered(art, one) || !ordered(one, two) {
-            problems.push(format!("faction {faction}: its Art, first Tenet and second come once each, in that order"));
+        if !gives_once || !ordered(art, one) || !ordered(art, two) {
+            problems.push(format!("faction {faction}: its Art and its two Tenets come once each, the Art first"));
         }
         let spells = factions().faction(faction).and_then(|house| arts().art(house.art));
         for (at, task) in tasks.iter().enumerate() {
@@ -349,12 +347,7 @@ impl GoalDef {
                 }
             }
             Goal::Land(land) => (!among(Some(&land.island), &ISLANDS)).then_some("island"),
-            Goal::Escort(escort) => escorted(escort),
             Goal::Tail(tail) => tailed(tail),
-            Goal::Defend(defend) => defended(defend),
-            Goal::Puzzle(puzzle) => puzzled(puzzle),
-            Goal::Unseen(unseen) => (!(unseen.within > 0.0 && unseen.within <= PLACE_SQUARE)).then_some("within"),
-            Goal::Race(race) => raced(race),
             Goal::Clear(clear) => {
                 let missions = &crate::missions::missions().missions;
                 // A run tells each clear again with every clear after it, so a clear is met once, never counted up.
@@ -410,16 +403,6 @@ fn slain(slay: &Slay) -> Option<&'static str> {
     }
 }
 
-fn escorted(escort: &Escort) -> Option<&'static str> {
-    if !speaks(Some(&escort.who)) {
-        Some("who")
-    } else if crate::horses::horse(0, &escort.horse).is_none() {
-        Some("horse")
-    } else {
-        (escort.near <= 0.0).then_some("near")
-    }
-}
-
 fn tailed(tail: &Tail) -> Option<&'static str> {
     if tail.who.is_some() == tail.foe.is_some() || !speaks(tail.who.as_deref()) {
         Some("who")
@@ -427,36 +410,6 @@ fn tailed(tail: &Tail) -> Option<&'static str> {
         Some("far")
     } else {
         (tail.near <= tail.far).then_some("near")
-    }
-}
-
-fn defended(defend: &Defend) -> Option<&'static str> {
-    let warded = defend.ward.is_some() || defend.who.is_some();
-    let wave_most = if defend.horde { HORDE_WAVE_MOST } else { usize::MAX };
-    if defend.horde == warded || defend.ward.is_some() && defend.who.is_some() || !speaks(defend.who.as_deref()) {
-        Some("ward")
-    } else {
-        let wrong = |wave: &Foes| wave.is_empty() || wave.len() > wave_most;
-        (defend.waves.is_empty() || defend.waves.iter().any(wrong)).then_some("waves")
-    }
-}
-
-fn puzzled(puzzle: &Puzzle) -> Option<&'static str> {
-    // Within the square at any bearing: at a run the room turns its points by the run's way in (crates/room steps.rs).
-    let within = |point: &crate::quest_goals::PointDef| point.at > 0.0 && point.at <= PLACE_SQUARE;
-    if puzzle.points.is_empty() || !puzzle.points.iter().all(within) {
-        return Some("points");
-    }
-    let mut order = puzzle.order.clone().unwrap_or_default();
-    order.sort_unstable();
-    (puzzle.order.is_some() && !order.iter().copied().eq(0..puzzle.points.len())).then_some("order")
-}
-
-fn raced(race: &Race) -> Option<&'static str> {
-    if race.checkpoints.len() < 2 {
-        Some("checkpoints")
-    } else {
-        (race.seconds <= 0.0 || !race.seconds.is_finite()).then_some("seconds")
     }
 }
 

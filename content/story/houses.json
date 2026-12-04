@@ -65,269 +65,165 @@
       { "who": "veiled", "say": "We read what the Tithe writes. Pledge here, and you will read it too." }
     ],
     "stormBegin": [
-      { "who": "stormcaller", "say": "The Tithe have taken our storm-glass from the Old Beacon. Pell went after it." },
-      { "who": "stormcaller", "say": "Climb the Old Beacon on the Downs. I'll speak to you on the wind." }
+      { "who": "stormcaller", "say": "The Tithe have taken our storm-glass. Pell went after it, and he's not back." },
+      { "who": "stormcaller", "say": "They carried it into the forest past Underbough. Go and find what's left." }
     ],
-    "stormBeacon": [
-      { "who": "stormcaller", "say": "Empty racks, and Pell's knife in the floor. He'd never leave that behind." }
-    ],
-    "stormCamp": [
-      { "who": "stormcaller", "say": "Their tracks lead into the Tithe Barns. Search the keep. Gather Brineglass too." }
-    ],
-    "stormGlass": [
-      { "who": "stormcaller", "say": "That's ours. Feel it hum? Now climb, as high as you can." }
-    ],
-    "stormHold": [
-      { "who": "stormcaller", "say": "Plant it on the High Downs and don't let go. They'll come for it." }
-    ],
-    "stormLost": [
-      { "who": "stormcaller", "say": "They knocked it down. Plant it again, and this time hold it." }
+    "stormShards": [
+      { "who": "stormcaller", "say": "Shards of our glass, still humming. They broke it to carry it off." },
+      { "who": "stormcaller", "say": "Not enough to call into yet. Take them into a dungeon; glass drinks fights." }
     ],
     "stormCalled": [
-      { "who": "stormcaller", "say": "Hold it up. Stand still. Let the storm decide." }
+      { "who": "stormcaller", "say": "It's whole enough to call into. Hold it up, and let the storm decide." }
     ],
     "stormHorde": [
       { "who": "stormcaller", "say": "There. It's in you, and here comes the Tithe. Call it, and keep calling." }
-    ],
-    "stormOverrun": [
-      { "who": "stormcaller", "say": "Up. The storm's still yours. Get back to the Downs and call it." }
     ],
     "stormSpent": [
       { "who": "stormcaller", "say": "That was the storm with nothing holding it. It won't run that free again." },
       { "who": "stormcaller", "say": "But it's yours now, and it'll answer whenever you call." }
     ],
-    "stormTrail": [
-      { "who": "pell", "say": "Arlo? It's done. Don't come looking for me." },
-      { "who": "stormcaller", "say": "That was Pell, on the wind." },
-      { "who": "stormcaller", "say": "And Grey Point Light is burning with lightning. Only a caller can do that." }
+    "stormDig": [
+      { "who": "stormcaller", "say": "Pell's trail runs down under the forest, into a dig the Tithe have opened." },
+      { "who": "stormcaller", "say": "Their foreman keeps our lightning rods down there. Take the pathway at Underbough." }
     ],
     "stormQuicken": [
-      { "who": "stormcaller", "say": "Pell's tracks run with Tithe boots, back to their camp. You'll need quicker feet." },
+      { "who": "stormcaller", "say": "Pell's tracks go on past the rods, with Tithe boots. You'll need quicker feet." },
       { "who": "stormcaller", "say": "Let the storm into your legs. We call it Quicken." }
     ],
-    "stormLedger": [
-      { "who": "stormcaller", "say": "No Pell. But their tally names a ship taking our lightning rods to sea." }
+    "stormNorth": [
+      { "who": "stormcaller", "say": "Riders carried off the other rods. Clear a dungeon while I find them." }
     ],
-    "stormSea": [
-      { "who": "stormcaller", "say": "Take a ship north and find a grey sail. Beat her however you can." }
+    "stormRidersFound": [
+      { "who": "stormcaller", "say": "Found them. The tally riders are in the forest, and Pell rides with them." }
     ],
-    "stormIsle": [
-      { "who": "stormcaller", "say": "Their crew talked. The rods went ashore on an isle the Tithe guard." }
+    "stormRiderOrders": [
+      { "who": "stormcaller", "say": "Catch those riders before they reach their master. And bring Pell back." }
     ],
-    "stormRods": [
-      { "who": "stormcaller", "say": "Half our rods, wrapped in Tithe cloth. Take one. Shape the storm your way." }
-    ],
-    "stormRiders": [
-      { "who": "stormcaller", "say": "The rest rode up the Downs road with Pell. Run under my storm." }
-    ],
-    "stormSlow": [
-      { "who": "stormcaller", "say": "It's blown out. Back to the Old Beacon, and I'll call you another." }
-    ],
-    "stormPell": [
-      { "who": "pell", "say": "I lit Grey Point for them. They said it would pay my family's tenth." },
+    "stormPellFound": [
+      { "who": "pell", "say": "I lit the way for them. They said it would pay my family's tenth." },
       { "who": "pell", "say": "Corvane's counting the storm, Arlo. He means to sell it back to us." },
       { "who": "stormcaller", "say": "Come home, Pell. And you, take this. We call it Arc Lash." }
     ],
-    "stormGround": [
-      { "who": "pell", "say": "They staked rods round the Old Stones to pull the storm down for him." },
-      { "who": "pell", "say": "Strike them as the storm walks in. West, then north, east and south." }
+    "stormTallies": [
+      { "who": "stormcaller", "say": "Corvane's collectors carry his tallies. Search their dead for where he hides." }
     ],
-    "stormWrong": [
-      { "who": "stormcaller", "say": "Wrong way round. West, north, east, south. Start again from the sea." }
+    "stormHoldFound": [
+      { "who": "stormcaller", "say": "His hold is under the forest. Take a rod; shape the storm your way." }
     ],
-    "stormGrounded": [
-      { "who": "stormcaller", "say": "The rods are cold. Corvane has nothing left to count." }
+    "stormThunder": [
+      { "who": "stormcaller", "say": "Let him hear you coming. Every Tithe man you fell, fell with the storm." }
     ],
-    "stormMaw": [
-      { "who": "stormcaller", "say": "Corvane's gone down into the Maw of the Shallows. Finish him there." }
+    "stormReady": [{ "who": "pell", "say": "He knows you're coming. He's counting what you cost him." }],
+    "stormHoldOrders": [
+      { "who": "stormcaller", "say": "Go down into Corvane's hold and finish it. The storm comes home with you." }
     ],
-    "stormFalls": [
-      { "who": "corvane", "say": "Everything is owed. Even the storm. Even me." }
-    ],
-    "stormCorvane": [
-      { "who": "stormcaller", "say": "Not anymore. Bring the storm home." }
-    ],
-    "stormHome": [
-      { "who": "stormcaller", "say": "The racks are full again. Pell's mending them himself, and won't take help." },
-      { "who": "stormcaller", "say": "You climbed before you walked. That's a Stormcaller." },
-      { "who": "pell", "say": "Thank you. I won't sell the sky again. Not for anything." }
-    ],
+    "stormFalls": [{ "who": "corvane", "say": "Everything is owed. Even the storm. Even me." }],
+    "stormCorvane": [{ "who": "stormcaller", "say": "Not anymore. Bring the storm home." }],
     "lampBegin": [
       { "who": "maren", "say": "Someone has stolen our Beacon's lens, child. The light reaches half as far." },
-      { "who": "maren", "say": "A ship broke on Shingle Landing. Go. Our lamps will carry my voice." }
+      { "who": "maren", "say": "False lights burn in the forest past Underbough. Find who lit them." }
     ],
-    "lampShingle": [
-      { "who": "tobin", "say": "Are you real? There were lights ashore. We steered for them. Then rocks." },
-      { "who": "maren", "say": "False lights, lit where our Beacon should have reached. Keep that boy safe." }
+    "lampTobin": [
+      { "who": "tobin", "say": "Those are their lanterns. We steered for lights like those, then rocks." },
+      { "who": "maren", "say": "Tobin lived when his ship broke. Now go down where it's dark, child." }
     ],
-    "lampFold": [
-      { "who": "maren", "say": "Ewe Fold will take him in. Ride with him there, and keep him close." }
+    "lampCalled": [
+      { "who": "maren", "say": "You stood in the dark, and the light answered you. It's in you now." }
     ],
-    "lampWalk": [
-      { "who": "tobin", "say": "Stay close? The ones who lit those lights could be watching." }
-    ],
-    "lampMount": [
-      { "who": "tobin", "say": "Get up on your horse. I'm not riding out there alone." }
-    ],
-    "lampBarrows": [
-      { "who": "maren", "say": "Those are our barrows. That's where the false lights burn. Keep him moving." }
-    ],
-    "lampAmbush": [
-      { "who": "tobin", "say": "Wreckers! On the path!", "kind": "bark", "emote": "alert" }
-    ],
-    "lampSafe": [
-      { "who": "tobin", "say": "They were waiting for us to break. I heard them laughing." },
-      { "who": "maren", "say": "He's safe now. Go back up, and put out every false light." }
-    ],
-    "lampDark": [
-      { "who": "maren", "say": "Dark again. Their purses hold Tithe silver, paid out in Saltgrass." }
-    ],
-    "lampHorde": [
-      { "who": "maren", "say": "Here come the rest. The light's in you now. Burn them all." }
-    ],
-    "lampOverrun": [
-      { "who": "maren", "say": "They dragged you down. Get up, and bring the light back to the barrows." }
+    "lampAirship": [
+      { "who": "maren", "say": "The Tithe's airship is dropping men where the trees are bare. Burn them all." }
     ],
     "lampSunwell": [
       { "who": "maren", "say": "Let it go now. It won't pour out of you like that again." },
       { "who": "maren", "say": "Now call the sun down, and walk in its light. That's the Sunwell." }
     ],
-    "lampMend": [
-      { "who": "maren", "say": "The Tithe beat folk in Saltgrass for seeing wreckers paid. They'll be back." },
-      { "who": "maren", "say": "The light will close your own wounds now. We call that Mend." }
+    "lampDen": [
+      { "who": "maren", "say": "The wreckers keep a den under the forest. Tobin heard them laughing about it." },
+      { "who": "maren", "say": "Take the pathway at Underbough, and put out every false light." }
     ],
-    "lampLost": [
-      { "who": "maren", "say": "They got to the wounded. Go back, and hold this time." }
+    "lampDawnflare": [
+      { "who": "maren", "say": "Tithe silver in a wrecker's purse. Someone paid for those false lights." },
+      { "who": "maren", "say": "Burn their dark away, child. That's Dawnflare." }
     ],
-    "lampPay": [
-      { "who": "maren", "say": "The wreckers' ship waits offshore for its pay. Sail north and find it." }
+    "lampFell": [{ "who": "tobin", "say": "Burn them back wherever you find them. I'll watch for their lanterns." }],
+    "lampAsking": [
+      { "who": "maren", "say": "Tobin is asking round the forest about that silver. Clear a dungeon meanwhile." }
     ],
-    "lampCove": [
-      { "who": "maren", "say": "Their captain bought his neck with a cove. Whatever they took is buried there." }
-    ],
-    "lampLens": [
-      { "who": "maren", "say": "Their hoard, but not our lens. Choose what the light becomes in your hands." }
-    ],
-    "lampHulks": [
-      { "who": "maren", "say": "Their tally says it was sold at the Saltbreaker Hulks, down on the strand." }
+    "lampBuyerFound": [{ "who": "tobin", "say": "I found him. The man who bought your lens camps out in the forest." }],
+    "lampReeveOrders": [
+      { "who": "maren", "say": "A Tithe Reeve bought our lens. Go and ask him what he paid." }
     ],
     "lampBuyer": [
       { "who": "reeve", "say": "Lamplighters. The Tithe bought your lens fairly. Go home, little candle." }
     ],
-    "lampDawn": [
-      { "who": "maren", "say": "Nothing stolen is bought fair. Burn their dark away, child. That's Dawnflare." }
+    "lampMended": [
+      { "who": "maren", "say": "Nothing stolen is bought fair. You've taken wounds for it, child." },
+      { "who": "maren", "say": "The light will close your own wounds now. We call that Mend." }
     ],
-    "lampGrey": [
-      { "who": "maren", "say": "Grey Point burns for the Tithe. Set it true: red, white, green, then gold." }
+    "lampMaster": [
+      { "who": "tobin", "say": "The bill of sale names his master. Search their dead for the lens." }
     ],
-    "lampWrong": [
-      { "who": "maren", "say": "Not that one. Red, then white, then green, then gold." }
+    "lampLens": [
+      { "who": "maren", "say": "Their hoard, but not our lens. Choose what the light becomes in your hands." }
     ],
-    "lampLit": [
-      { "who": "maren", "say": "Grey Point burns true. Its gold has found a door far to the west." }
+    "lampBurn": [{ "who": "maren", "say": "Burn out every Tithe lantern you find. Their master will hear of it." }],
+    "lampHoldFound": [
+      { "who": "maren", "say": "He's heard. The Reeve's master keeps our lens in a hold under the forest." }
     ],
-    "lampTomb": [
-      { "who": "maren", "say": "The Reeve answered to someone in the Pearl Tomb. Our lens is there." }
+    "lampHoldOrders": [
+      { "who": "maren", "say": "Bring our lens home, child. Then every ship at sea will see it." }
     ],
-    "lampFalls": [
-      { "who": "reeve", "say": "The Tithe will light its own lamps." }
+    "lampLensHome": [
+      { "who": "maren", "say": "The lens is in your hands. Bring it home, and we'll light the Beacon." },
+      { "who": "tobin", "say": "I'll watch for it from the shore. Every night, until it's lit." }
     ],
-    "lampReeve": [
-      { "who": "maren", "say": "Then they will burn without us. Bring the lens home." }
-    ],
-    "lampHome": [
-      { "who": "maren", "say": "The lens is back on the Beacon. Every ship at sea will see it." },
-      { "who": "maren", "say": "Tobin watched it light from Ewe Fold. You light the way now." }
-    ],
-    "veilBegin": [
+    "veilWritten": [
       { "who": "veiled", "say": "Your name was in the Tithe's book before you washed ashore." },
-      { "who": "veiled", "say": "I want that page. Their collectors carry tallies through Saltgrass. Follow one." }
-    ],
-    "veilTail": [
-      { "who": "veiled", "say": "There. That collector. Keep him in sight, and never close." }
-    ],
-    "veilNoticed": [
-      { "who": "veiled", "say": "He felt you there. Let him settle, then try again." }
-    ],
-    "veilRuin": [
-      { "who": "veiled", "say": "He left his tallies in the ruin. Lift every one before he comes back." }
+      { "who": "veiled", "say": "I want that page. Their collectors carry tallies into the forest. Find their dead." }
     ],
     "veilTallies": [
       { "who": "veiled", "say": "Three bundles, nineteen tallies, and your name on every one. The book is close." }
     ],
-    "veilAdit": [
-      { "who": "veiled", "say": "Its reckoner works in the Chalk Adit. Get there with no eye on you." }
-    ],
-    "veilSeen": [
-      { "who": "veiled", "say": "They saw you. Get clear, and try again." }
-    ],
-    "veilUnseen": [
-      { "who": "veiled", "say": "You came unseen. Good. The reckoner has gone to Moorhold." }
-    ],
-    "veilHorde": [
-      { "who": "veiled", "say": "They found the adit empty. They are coming. Give them all of the dark." }
-    ],
-    "veilOverrun": [
-      { "who": "veiled", "say": "They had you. Get back to the adit, and let the dark out again." }
+    "veilDark": [{ "who": "veiled", "say": "Go down into a dungeon. The dark there will know you." }],
+    "veilTaken": [{ "who": "veiled", "say": "It took you in. Good. Not everyone comes back from that." }],
+    "veilAirship": [
+      { "who": "veiled", "say": "Their airship drops men where the trees are bare. Give them all the dark." }
     ],
     "veilLashes": [
       { "who": "veiled", "say": "Enough. The dark will not come that freely again." },
       { "who": "veiled", "say": "Take it with you. Its lashes wound them, and heal you." }
     ],
+    "veilCounting": [
+      { "who": "veiled", "say": "The reckoner keeps the book under the forest, in a counting room." },
+      { "who": "veiled", "say": "Take the pathway at Underbough. Bring me whatever he writes in." }
+    ],
     "veilDaggers": [
-      { "who": "veiled", "say": "His guards hold Moorhold, too many to walk past. So do not walk." },
+      { "who": "veiled", "say": "His ledger, not the book. He keeps the book somewhere else." },
       { "who": "veiled", "say": "Throw. We call them Dusk Daggers." }
     ],
-    "veilShip": [
-      { "who": "veiled", "say": "The reckoner put to sea with the book, aboard a Tithe ship." }
+    "veilCipher": [{ "who": "veiled", "say": "The ledger is in a cipher. Clear a dungeon while Wren reads it." }],
+    "veilWrenReads": [
+      { "who": "wren", "say": "I've read it. There's a runners' track out in the forest. Come and see." }
     ],
-    "veilSea": [
-      { "who": "veiled", "say": "Sail north and take a Tithe ship's deck. Search it for the book." }
+    "veilRunOrders": [
+      { "who": "veiled", "say": "Wren waits in the forest. Do what she tells you, and nothing else." }
     ],
-    "veilIsle": [
-      { "who": "veiled", "say": "No book aboard, but their log names the reckoner's isle." }
-    ],
-    "veilLedger": [
-      { "who": "veiled", "say": "No book here. Only his ledger, in a cipher Wren can read." },
-      { "who": "veiled", "say": "Choose what the dark becomes in your hands. Wren waits at Shingle Landing." }
-    ],
-    "veilWren": [
-      { "who": "wren", "say": "You're the one Thule couldn't drown. Keep up, and keep quiet." }
-    ],
-    "veilMount": [
-      { "who": "wren", "say": "On your horse. We ride hard, or we don't ride." }
-    ],
-    "veilOrchard": [
-      { "who": "wren", "say": "Collectors walk these barrows. Head down, like you came to mourn." }
-    ],
+    "veilWren": [{ "who": "wren", "say": "You're the one Thule couldn't drown. Keep up, and keep quiet." }],
     "veilHalf": [
       { "who": "wren", "say": "His ledger says half your debt's already paid. By someone in Overlook." },
       { "who": "veiled", "say": "Interesting. Vanish now, and follow the book. Like this." }
     ],
-    "veilMarks": [
-      { "who": "wren", "say": "The ledger says his chest is hidden in Moorhold. It opens to four marks." },
-      { "who": "wren", "say": "Touch them as he counts: tithe, debt, interest, then fee." }
+    "veilVault": [{ "who": "wren", "say": "That key opens a vault. The dead out there will say where it is." }],
+    "veilDoor": [
+      { "who": "wren", "say": "Found it. The reckoner's vault, down under the forest." },
+      { "who": "veiled", "say": "Choose what the dark becomes in your hands." }
     ],
-    "veilWrong": [
-      { "who": "veiled", "say": "Wrong. Tithe, then debt, then interest, then fee. He counts the tithe first." }
-    ],
-    "veilOpened": [
-      { "who": "wren", "say": "Nothing in it but a slip, in his hand. Says Grotto, and that's it." }
-    ],
-    "veilGrotto": [
-      { "who": "wren", "say": "Kraken's Grotto, then. The book went down there, and its keeper never leaves." }
-    ],
-    "veilKeeper": [
-      { "who": "reeve", "say": "Your name stays written. The book remembers." }
-    ],
+    "veilQuiet": [{ "who": "veiled", "say": "Thin their guard before you go down. Quietly, if you can." }],
+    "veilReady": [{ "who": "wren", "say": "Fewer of them now. The vault's door is waiting." }],
+    "veilVaultOrders": [{ "who": "veiled", "say": "Bring me the book. Read no further than your own name." }],
     "veilBook": [
       { "who": "wren", "say": "The book. Your name's in it. I read no further." },
       { "who": "veiled", "say": "Good. Bring it to me." }
-    ],
-    "veilHome": [
-      { "who": "veiled", "say": "I burned your page unread. The Tithe will have to remember you unwritten." },
-      { "who": "veiled", "say": "Who paid half? That question keeps." },
-      { "who": "wren", "say": "We never say welcome. You'll know it anyway." }
     ]
   }
 }

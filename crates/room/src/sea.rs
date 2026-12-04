@@ -139,6 +139,8 @@ pub struct Sea {
     parked: parked::ParkedShips,
     passengers: passengers::Passengers,
     lessons: lessons::Lessons,
+    /// The quests read at sea and on its decks: the file's, unless a test gives its own.
+    pub(crate) quest_defs: Option<&'static gear::quests::QuestsDef>,
     /// The minute it is, counted from the Unix epoch, as the host sets it.
     pub minute: u64,
 }
@@ -179,6 +181,7 @@ impl Sea {
             parked: parked::ParkedShips::new(layout),
             passengers: passengers::Passengers::default(),
             lessons: lessons::Lessons::default(),
+            quest_defs: None,
             minute: 0,
         }
     }

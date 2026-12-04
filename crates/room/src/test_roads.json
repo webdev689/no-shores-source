@@ -1,0 +1,99 @@
+{
+  "id": "test-road",
+  "name": "A Test Road",
+  "faction": 1,
+  "begin": "stormBegin",
+  "tasks": [
+    {
+      "id": "reach-alone",
+      "task": "Reach a place",
+      "goals": [{ "kind": "reach", "node": "saltgrass-downs", "place": "The Old Beacon", "text": "The Old Beacon" }]
+    },
+    {
+      "id": "gather-and-fight",
+      "task": "Gather and fight",
+      "goals": [
+        {
+          "kind": "kill",
+          "node": "saltgrass-downs",
+          "place": "Tithe Camp",
+          "count": 5,
+          "spawn": [["Collector", "Minor"], ["Collector", "Minor"], ["Crossbowman", "Minor"], ["Runner", "Minor"], ["Enforcer", "Major"]],
+          "text": "Tithe at Tithe Camp"
+        },
+        { "kind": "gather", "resource": "brineglass", "count": 3, "text": "Brineglass to gather" }
+      ]
+    },
+    {
+      "id": "cast-and-reach",
+      "task": "Cast and reach",
+      "goals": [
+        { "kind": "cast", "spell": "Tempest", "text": "Call the storm" },
+        { "kind": "reach", "node": "saltgrass-downs", "place": "Grey Point Light", "text": "Grey Point Light" }
+      ]
+    },
+    {
+      "id": "reach-then-fell",
+      "task": "Reach, then fell",
+      "goals": [
+        { "kind": "reach", "node": "saltgrass-downs", "place": "The Saltbreaker Hulks", "text": "The Saltbreaker Hulks" },
+        {
+          "kind": "kill",
+          "node": "saltgrass-downs",
+          "place": "The Saltbreaker Hulks",
+          "count": 3,
+          "spawn": [["Reeve", "Elite"], ["Enforcer", "Major"], ["Crossbowman", "Minor"]],
+          "text": "The Reeve and his guard"
+        }
+      ]
+    },
+    { "id": "at-sea", "task": "At sea", "goals": [{ "kind": "sea", "side": "tithe", "text": "A Tithe ship beaten" }] },
+    {
+      "id": "board",
+      "task": "Board",
+      "goals": [{ "kind": "sea", "side": "tithe", "how": "board", "text": "A Tithe ship boarded and taken" }]
+    },
+    {
+      "id": "cove",
+      "task": "A cove",
+      "goals": [
+        { "kind": "land", "island": "cove", "text": "Land in a cove" },
+        { "kind": "scavenge", "count": 2, "text": "Wrecks to search" }
+      ],
+      "reward": { "fragments": 1 }
+    },
+    {
+      "id": "isle",
+      "task": "A guarded isle",
+      "goals": [
+        { "kind": "land", "island": "isle", "text": "Land on a guarded isle" },
+        { "kind": "kill", "types": ["Reeve"], "rank": "Elite", "island": "isle", "text": "The isle's leader" }
+      ],
+      "reward": { "fragments": 1 }
+    },
+    {
+      "id": "tail",
+      "task": "Tail",
+      "goals": [
+        {
+          "kind": "tail",
+          "node": "saltgrass-downs",
+          "from": "The Chalkpit",
+          "to": "The Chalk Adit",
+          "foe": "Runner",
+          "far": 10,
+          "near": 40,
+          "text": "Follow the collector, not too close"
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "task": "Enter",
+      "goals": [
+        { "kind": "enter", "node": "maw-shallows", "text": "The Maw of the Shallows" },
+        { "kind": "kill", "node": "maw-shallows", "types": ["High Assessor Corvane"], "text": "High Assessor Corvane" }
+      ]
+    }
+  ]
+}

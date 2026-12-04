@@ -11,7 +11,6 @@ import { entrancesOf } from './entrances.ts';
 import { DOOR_PICTURE, SEARCH_PICTURE, glassOver, keeperLit, markOfKind, markedHere } from './overheadMarks.ts';
 import { OVER_NODE_M } from '../combat/marksOver.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
-import { QUESTS } from './quests/questBook.ts';
 import { countersOf } from './plazaLife.ts';
 import { STATIONS } from './welcome/plazaForTests.ts';
 
@@ -222,22 +221,5 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     glassOver(null, () => 0, { layout }, true).at(-1)?.picture,
     SEARCH_PICTURE,
     'the portal open, its glass',
-  );
-});
-
-test('the glass stands over each puzzle point not yet lit, at a crownâ€™s height over its ring', () => {
-  const quest = QUESTS.findIndex((line) =>
-    line.tasks.some((task) => task.goals.some((goal) => goal.kind === 'puzzle')),
-  );
-  const task = QUESTS[quest]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'puzzle')) ?? -1;
-  const points = [
-    { x: 1, y: 2, lit: false },
-    { x: 3, y: 4, lit: true },
-  ];
-  const state = { quest: quest + 1, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null, points };
-  const gear = { nodes: [], resources: [], beacons: [], quest: state } as unknown as GearState;
-  assert.deepEqual(
-    glassOver(gear, () => 1).map((mark) => mark.at),
-    [[1, 2, 1 + BODY_HEIGHT + OVER_HEAD_M]],
   );
 });

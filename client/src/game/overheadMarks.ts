@@ -21,7 +21,6 @@ import { shapeSpot } from './townsfolk.ts';
 import type { NodeInfo } from './worldData.ts';
 import { LORE_PICTURE } from './compendium/loreArt.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
-import { puzzlePoints } from './quests/questBook.ts';
 
 type Point = readonly [number, number, number];
 
@@ -195,8 +194,8 @@ export const glassAt = (x: number, y: number, ground: number, up: number): Marke
 });
 
 /** The marks over the uses the gear and a dungeon tell of that wear none of their own (the owner's "Unmarked ones"):
- *  the glass over each node standing for the player that their full stock does not refuse, each patrol beacon, each
- *  quest puzzle point not yet lit, and a dungeon's portal once it opens, and the Warrens' hollow wall once it has given
+ *  the glass over each node standing for the player that their full stock does not refuse, each patrol beacon, and a
+ *  dungeon's portal once it opens, and the Warrens' hollow wall once it has given
  *  way (never before: nothing marks it); and over a dungeon's way out its door, over its lintel, but in a passage zone
  *  under ground, whose way in is no way out. */
 export function glassOver(
@@ -211,9 +210,6 @@ export function glassOver(
       .filter((node) => !gear?.full?.includes(node.index))
       .map(({ x, y, z }) => glassAt(x, y, z, OVER_NODE_M)),
     ...(gear?.beacons ?? []).map(({ x, y }) => glassAt(x, y, floor(x, y), BEACON_TOP_M)),
-    ...puzzlePoints(gear?.quest)
-      .filter((point) => !point.lit)
-      .map(({ x, y }) => glassAt(x, y, floor(x, y), BODY_HEIGHT)),
   ];
   if (!dungeon) return marked;
   const { exitDoor, portal } = dungeon.layout;

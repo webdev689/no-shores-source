@@ -415,7 +415,7 @@ test("the roads' part of the gear message reads back: the quest walked, its coun
     done: [1, 0, 0, 0],
     choices: [1, 0, 0],
     at: [120.5, -40, 30],
-    ...{ clock: null, fails: [], points: [], figures: [], ward: null, horde: null, offered: 13, claimed: true },
+    ...{ clock: null, fails: [], figures: [], horde: null, offered: 13, claimed: true },
   });
   assert.deepEqual(read.arts?.earned, [0b011, 0, 0]);
   assert.deepEqual(
@@ -438,9 +438,7 @@ test("the roads' part of the gear message reads back: the quest walked, its coun
       at: null,
       clock: null,
       fails: [],
-      points: [],
       figures: [],
-      ward: null,
       horde: null,
       offered: 0,
       claimed: false,
@@ -450,38 +448,25 @@ test("the roads' part of the gear message reads back: the quest walked, its coun
   assert.equal(earnedOf(none.arts, 3), 0b111, 'a room that says nothing of it locks nothing');
 });
 
-test("a varied step reads back: its clock, each goal's failures, a puzzle's points, the figures walking, the ward and a horde", () => {
+test("a step reads back: its clock, each goal's failures, the figures walking and a horde", () => {
   const builder = new flatbuffers.Builder(256);
   const fails = Gear.createQuestFailsVector(builder, [0, 2]);
-  const points = Gear.createQuestPointsVector(builder, [10, 0, 1, 0, -10, 0, 99]);
   const figures = Gear.createQuestFiguresVector(builder, [22, 5, 6, 7, 1.5, 4, 107, 1, 2, 3, 0, 1]);
-  const ward = Gear.createQuestWardVector(builder, [40, -2, 0.25]);
   const horde = Gear.createQuestHordeVector(builder, [12, 29]);
   Gear.startGear(builder);
   Gear.addQuest(builder, 3);
   Gear.addQuestClock(builder, 83.5);
   Gear.addQuestFails(builder, fails);
-  Gear.addQuestPoints(builder, points);
   Gear.addQuestFigures(builder, figures);
-  Gear.addQuestWard(builder, ward);
   Gear.addQuestHorde(builder, horde);
   builder.finish(Gear.endGear(builder));
   const read = gearOf(Gear.getRootAsGear(new flatbuffers.ByteBuffer(builder.asUint8Array()))).quest;
   assert.equal(read?.clock, 83.5);
   assert.deepEqual(read?.fails, [0, 2]);
-  assert.deepEqual(
-    read?.points,
-    [
-      { x: 10, y: 0, lit: true },
-      { x: 0, y: -10, lit: false },
-    ],
-    'whole points only, a stray number left',
-  );
   assert.deepEqual(read?.figures, [
     { look: 22, x: 5, y: 6, z: 7, facing: 1.5, state: FIGURE_STATES.ambushed },
     { look: 107, x: 1, y: 2, z: 3, facing: 0, state: FIGURE_STATES.walking },
   ]);
-  assert.deepEqual(read?.ward, { x: 40, y: -2, health: 0.25 });
   assert.deepEqual(read?.horde, { left: 12, all: 29 }, "a horde's foes left and all of them");
 });
 
@@ -492,7 +477,7 @@ test("the roads' asks carry the numbers the protocol reads them by, with the kee
   assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
   assert.equal(ASKS.takeOut, number('TAKE_OUT'), 'an Atheric taken back out of the Compendium');
   assert.equal(ASKS.takeQuest, number('TAKE_QUEST'), 'an Atheric quest taken from its keeper');
-  assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
+  assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [64, 65]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),
     look: { anim: 'idle', frame: 0, facing: 0 },

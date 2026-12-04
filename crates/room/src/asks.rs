@@ -74,10 +74,6 @@ pub enum Asked {
     Grant(Grant),
     /// Wears an Art, or sets a fragment in a slot of one's Core.
     Art(gear::arts::ArtAsk),
-    /// Uses a puzzle's point, by its place among the goal's points (`steps.rs`).
-    UsePoint {
-        point: u8,
-    },
     /// Finds a chapter of the lore lying in the node, by its number (`lore.rs`).
     FindLore {
         chapter: u16,
@@ -458,7 +454,6 @@ impl Room {
             Asked::Grant(grant) if self.is_test_ground() => self.grant(player, grant),
             Asked::Grant(_) => NOT_THE_TEST_GROUND,
             Asked::Art(ask) => self.ask_art(player, ask),
-            Asked::UsePoint { point } => self.use_point(player, point),
             Asked::FindLore { chapter } => self.find_lore(player, chapter),
             Asked::ToShip => self.to_ship(player),
             Asked::CutColours => self.cut_colours(player),

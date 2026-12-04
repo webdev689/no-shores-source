@@ -241,138 +241,38 @@
       ]
     },
     {
-      "id": "stormcallers",
+      "id": "stormcallers-quest",
       "name": "The Stolen Storm",
       "faction": 1,
       "begin": "stormBegin",
-      "offer": {"keeper": "stormcallers", "kind": "The Stormcallers' road", "rarity": 4, "words": "Climb to the Old Beacon on the Saltgrass Downs, and take back the storm-glass the Tithe carried off.", "quote": "We've a storm-glass to get back. Are you coming or not?", "story": "stormBegin"},
+      "offer": {
+        "keeper": "stormcallers",
+        "kind": "The Stormcallers' quest",
+        "rarity": 4,
+        "words": "Go into the forest past Underbough, find what the Tithe left of the storm-glass, and take the storm back.",
+        "quote": "We've a storm-glass to get back. Are you coming or not?",
+        "story": "stormBegin"
+      },
       "tasks": [
         {
-          "id": "climb-old-beacon",
-          "task": "Climb to the Old Beacon",
+          "id": "search-the-dead",
+          "task": "Find the storm-glass's shards",
           "goals": [
             {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "The Old Beacon",
-              "text": "The Old Beacon, on the Saltgrass Downs"
-            }
-          ],
-          "end": "stormBeacon"
-        },
-        {
-          "id": "take-back-storm",
-          "task": "Take back the storm-glass",
-          "start": "stormCamp",
-          "goals": [
-            {
-              "kind": "puzzle",
-              "node": "saltgrass-downs",
-              "place": "The Tithe Barns",
-              "points": [
-                {
-                  "name": "The gate",
-                  "bearing": 0,
-                  "at": 6
-                },
-                {
-                  "name": "The guards' bench",
-                  "bearing": 14,
-                  "at": 12
-                },
-                {
-                  "name": "The tally board",
-                  "bearing": 352,
-                  "at": 17
-                },
-                {
-                  "name": "The tithe sacks",
-                  "bearing": 0,
-                  "at": 21
-                }
-              ],
-              "text": "Search the Tithe Barns"
-            },
-            {
-              "kind": "kill",
-              "node": "saltgrass-downs",
-              "place": "Tithe Camp",
-              "count": 5,
-              "spawn": [
-                [
-                  "Collector",
-                  "Minor"
-                ],
-                [
-                  "Collector",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Enforcer",
-                  "Major"
-                ]
-              ],
-              "text": "Tithe at Tithe Camp"
-            },
-            {
-              "kind": "gather",
-              "resource": "brineglass",
+              "kind": "dead_searched",
               "count": 3,
-              "text": "Brineglass to gather"
+              "text": "Dead searched in the forest past Underbough"
             }
           ],
-          "end": "stormGlass"
+          "end": "stormShards"
         },
         {
-          "id": "hold-glass-high",
-          "task": "Hold the glass on the High Downs",
-          "start": "stormHold",
+          "id": "wake-the-art",
+          "task": "Wake the glass in a dungeon",
           "goals": [
             {
-              "kind": "defend",
-              "node": "saltgrass-downs",
-              "place": "The High Downs",
-              "ward": "The storm-glass",
-              "waves": [
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ]
-                ],
-                [
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ]
-              ],
-              "lost": "stormLost",
-              "text": "Keep the storm-glass whole"
+              "kind": "dungeon",
+              "text": "A dungeon finished, begun from the region panel"
             }
           ],
           "reward": {
@@ -381,162 +281,74 @@
           "end": "stormCalled"
         },
         {
-          "id": "break-tithe-downs",
-          "task": "Break the Tithe on the High Downs",
+          "id": "the-horde",
+          "task": "Call the storm on the Tithe",
           "start": "stormHorde",
           "goals": [
             {
-              "kind": "defend",
-              "node": "saltgrass-downs",
-              "place": "The High Downs",
-              "horde": true,
-              "waves": [
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ]
-              ],
-              "lost": "stormOverrun",
-              "text": "The Tithe's horde"
+              "kind": "waves",
+              "text": "A barren block's waves, all down"
             }
           ],
           "end": "stormSpent"
         },
         {
-          "id": "pell-trail",
-          "task": "Find Pell's trail",
-          "start": "stormTrail",
+          "id": "first-orders",
+          "task": "Hear Arlo out",
           "goals": [
             {
-              "kind": "cast",
-              "spell": "Tempest",
-              "text": "Call the storm"
-            },
+              "kind": "talk",
+              "to": "stormcallers",
+              "scene": "stormDig",
+              "text": "Arlo Kestrel, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-1",
+          "task": "Clear the diggers' camp",
+          "goals": [
             {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "Grey Point Light",
-              "text": "Grey Point Light, on the Saltgrass Downs"
+              "kind": "clear",
+              "node": "underbough--stormcallers-1",
+              "place": "The diggers' camp",
+              "text": "The diggers' camp"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-2",
+          "task": "Clear the sledge way",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-1",
+              "place": "The sledge way",
+              "text": "The sledge way"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-3",
+          "task": "Clear the rod store",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-1",
+              "place": "The rod store",
+              "text": "The rod store"
+            }
+          ]
+        },
+        {
+          "id": "first-boss",
+          "task": "Bring down Digmaster Ulf Hargreave",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-1",
+              "place": "The foreman's gallery",
+              "text": "Digmaster Ulf Hargreave"
             }
           ],
           "reward": {
@@ -545,612 +357,408 @@
           "end": "stormQuicken"
         },
         {
-          "id": "run-down-tithe-camp",
-          "was": [
-            "catch-tally-riders",
-            "run-down-moor-camp"
-          ],
-          "task": "Run down the Tithe at their camp",
+          "id": "fell-with-the-art",
+          "task": "Fell the Tithe with the storm",
           "goals": [
             {
               "kind": "kill",
-              "node": "saltgrass-downs",
-              "place": "Tithe Camp",
-              "count": 5,
-              "spawn": [
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Collector",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Enforcer",
-                  "Major"
-                ]
-              ],
-              "text": "Tithe at their camp on the Downs"
-            },
-            {
-              "kind": "cast",
-              "spell": "Quicken",
-              "count": 2,
-              "text": "Quicken your feet"
-            }
-          ],
-          "end": "stormLedger"
-        },
-        {
-          "id": "catch-tithe-sea",
-          "task": "Catch the Tithe at sea",
-          "start": "stormSea",
-          "goals": [
-            {
-              "kind": "sea",
-              "side": "tithe",
-              "text": "A Tithe ship beaten"
+              "art": true,
+              "count": 15,
+              "text": "Foes felled with the Storm"
             }
           ]
         },
         {
-          "id": "search-hoard-isle",
-          "task": "Search the hoard isle",
-          "start": "stormIsle",
+          "id": "second-dungeon",
+          "task": "Finish a dungeon",
+          "start": "stormNorth",
           "goals": [
             {
-              "kind": "land",
-              "island": "isle",
-              "text": "Land on a guarded isle"
-            },
-            {
-              "kind": "scavenge",
-              "count": 2,
-              "text": "Wrecks to search"
+              "kind": "dungeon",
+              "text": "A dungeon finished, begun from the region panel"
             }
           ],
-          "reward": {
-            "fragments": 1
-          },
-          "end": "stormRods"
+          "end": "stormRidersFound"
         },
         {
-          "id": "race-downs-road",
-          "was": [
-            "light-grey-point",
-            "race-river-road"
-          ],
-          "task": "Catch the tally riders",
-          "start": "stormRiders",
+          "id": "second-orders",
+          "task": "Hear Arlo out",
           "goals": [
             {
-              "kind": "race",
-              "node": "saltgrass-downs",
-              "checkpoints": [
-                "The Old Beacon",
-                "Tithe Camp",
-                "The Old Stones"
-              ],
-              "seconds": 270,
-              "late": "stormSlow",
-              "text": "Run the Downs road from the Old Beacon"
-            },
+              "kind": "talk",
+              "to": "stormcallers",
+              "scene": "stormRiderOrders",
+              "text": "Arlo Kestrel, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-1",
+          "task": "Clear the riders' camp",
+          "goals": [
             {
-              "kind": "kill",
-              "node": "saltgrass-downs",
-              "place": "The Old Stones",
-              "count": 5,
-              "spawn": [
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Major"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ]
-              ],
-              "text": "Riders at the Old Stones"
+              "kind": "clear",
+              "node": "underbough--stormcallers-2",
+              "place": "The riders' camp",
+              "text": "The riders' camp"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-2",
+          "task": "Clear the tally carts",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-2",
+              "place": "The tally carts",
+              "text": "The tally carts"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-3",
+          "task": "Clear the riders' rear guard",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-2",
+              "place": "The riders' rear guard",
+              "text": "The riders' rear guard"
+            }
+          ]
+        },
+        {
+          "id": "second-boss",
+          "task": "Bring down Tithe-Warden Mabry Hollis",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-2",
+              "place": "The riders' halt",
+              "text": "Tithe-Warden Mabry Hollis"
             }
           ],
           "reward": {
             "tenet": 2
           },
-          "end": "stormPell"
+          "end": "stormPellFound"
         },
         {
-          "id": "ground-stolen-storm",
-          "task": "Ground the stolen storm",
-          "start": "stormGround",
+          "id": "search-the-dead-again",
+          "task": "Search Corvane's collectors",
+          "start": "stormTallies",
           "goals": [
             {
-              "kind": "puzzle",
-              "node": "saltgrass-downs",
-              "place": "The Old Stones",
-              "points": [
-                {
-                  "name": "The north rod",
-                  "bearing": 0,
-                  "at": 16
-                },
-                {
-                  "name": "The east rod",
-                  "bearing": 90,
-                  "at": 16
-                },
-                {
-                  "name": "The south rod",
-                  "bearing": 180,
-                  "at": 16
-                },
-                {
-                  "name": "The west rod",
-                  "bearing": 270,
-                  "at": 16
-                }
-              ],
-              "order": [
-                3,
-                0,
-                1,
-                2
-              ],
-              "wrong": "stormWrong",
-              "text": "Strike the rods as the storm walks"
+              "kind": "dead_searched",
+              "count": 3,
+              "text": "Dead searched in the forest past Underbough"
             }
           ],
-          "end": "stormGrounded"
+          "reward": {
+            "fragments": 1
+          },
+          "end": "stormHoldFound"
         },
         {
-          "id": "face-high-assessor",
-          "task": "Face the High Assessor",
-          "start": "stormMaw",
+          "id": "fell-more",
+          "task": "Bring the storm down on them",
+          "start": "stormThunder",
           "goals": [
             {
-              "kind": "enter",
-              "node": "maw-shallows",
-              "text": "The Maw of the Shallows"
-            },
-            {
-              "kind": "cast",
-              "spell": "Arc Lash",
-              "count": 2,
-              "text": "Lash the Tithe with lightning"
-            },
-            {
               "kind": "kill",
-              "node": "maw-shallows",
-              "types": [
-                "High Assessor Corvane"
-              ],
-              "scene": "stormFalls",
-              "text": "High Assessor Corvane"
+              "art": true,
+              "count": 25,
+              "text": "Foes felled with the Storm"
+            }
+          ],
+          "reward": {
+            "fragments": 1
+          },
+          "end": "stormReady"
+        },
+        {
+          "id": "last-orders",
+          "task": "Hear Arlo out",
+          "goals": [
+            {
+              "kind": "talk",
+              "to": "stormcallers",
+              "scene": "stormHoldOrders",
+              "text": "Arlo Kestrel, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-1",
+          "task": "Clear the hold's gate",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-3",
+              "place": "The hold's gate",
+              "text": "The hold's gate"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-2",
+          "task": "Clear the tally hall",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-3",
+              "place": "The tally hall",
+              "text": "The tally hall"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-3",
+          "task": "Clear the storm vault",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-3",
+              "place": "The storm vault",
+              "text": "The storm vault"
+            }
+          ]
+        },
+        {
+          "id": "last-boss",
+          "task": "Bring down High Assessor Corvane",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--stormcallers-3",
+              "place": "The Assessor's seat",
+              "text": "High Assessor Corvane",
+              "scene": "stormFalls"
             }
           ],
           "reward": {
             "fragments": 1
           },
           "end": "stormCorvane"
-        },
-        {
-          "id": "bring-storm-home",
-          "task": "Bring the storm home",
-          "goals": [
-            {
-              "kind": "talk",
-              "to": "stormcallers",
-              "text": "Arlo Kestrel, in the Hall of the Arts"
-            }
-          ],
-          "reward": {
-            "fragments": 1
-          },
-          "end": "stormHome"
         }
       ]
     },
     {
-      "id": "lamplighters",
+      "id": "lamplighters-quest",
       "name": "The Keeper's Lamp",
       "faction": 2,
       "begin": "lampBegin",
-      "offer": {"keeper": "lamplighters", "kind": "The Lamplighters' road", "rarity": 4, "words": "Walk the shingle where a ship broke, find who took the Beacon's lens, and set the lamps true.", "quote": "Keep the lamps lit, child. Someone out on the water is counting on them.", "story": "lampBegin"},
+      "offer": {
+        "keeper": "lamplighters",
+        "kind": "The Lamplighters' quest",
+        "rarity": 4,
+        "words": "Follow the wreckers' lanterns into the forest past Underbough, find who took the Beacon's lens, and set the lamps true.",
+        "quote": "Keep the lamps lit, child. Someone out on the water is counting on them.",
+        "story": "lampBegin"
+      },
       "tasks": [
         {
-          "id": "walk-strand",
-          "task": "Walk the shingle",
+          "id": "search-the-dead",
+          "task": "Find the wreckers' lanterns",
           "goals": [
             {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "Shingle Landing",
-              "text": "Shingle Landing, on the Saltgrass Downs"
+              "kind": "dead_searched",
+              "count": 3,
+              "text": "Dead searched in the forest past Underbough"
             }
           ],
-          "end": "lampShingle"
+          "end": "lampTobin"
         },
         {
-          "id": "bring-tobin-fold",
-          "was": [
-            "put-out-false"
-          ],
-          "task": "Bring Tobin to Ewe Fold",
-          "start": "lampFold",
+          "id": "wake-the-art",
+          "task": "Carry the light into the dark",
           "goals": [
             {
-              "kind": "escort",
-              "node": "saltgrass-downs",
-              "from": "Shingle Landing",
-              "to": "Ewe Fold",
-              "who": "tobin",
-              "horse": "dun",
-              "near": 30,
-              "greet": "lampWalk",
-              "ambush": [
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ]
-              ],
-              "shout": "lampAmbush",
-              "mount": "lampMount",
-              "text": "Ride with Tobin, and keep him close"
-            },
-            {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "The Barrow Field",
-              "scene": "lampBarrows",
-              "text": "The Barrow Field, on the way"
-            }
-          ],
-          "end": "lampSafe"
-        },
-        {
-          "id": "douse-false-lights",
-          "was": [
-            "bring-tobin-moorend"
-          ],
-          "task": "Douse the false lights",
-          "goals": [
-            {
-              "kind": "puzzle",
-              "node": "saltgrass-downs",
-              "place": "The Barrow Field",
-              "points": [
-                {
-                  "name": "A lantern on the long barrow",
-                  "bearing": 35,
-                  "at": 14
-                },
-                {
-                  "name": "A lantern on the round barrow",
-                  "bearing": 150,
-                  "at": 12
-                },
-                {
-                  "name": "A lantern on the stone row",
-                  "bearing": 250,
-                  "at": 16
-                },
-                {
-                  "name": "A lantern on the old cairn",
-                  "bearing": 320,
-                  "at": 11
-                }
-              ],
-              "text": "Douse every false light"
-            },
-            {
-              "kind": "kill",
-              "node": "saltgrass-downs",
-              "place": "The Barrow Field",
-              "count": 5,
-              "spawn": [
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Enforcer",
-                  "Major"
-                ]
-              ],
-              "text": "Wreckers at the Barrow Field"
+              "kind": "dungeon",
+              "text": "A dungeon finished, begun from the region panel"
             }
           ],
           "reward": {
             "art": true
           },
-          "end": "lampDark"
+          "end": "lampCalled"
         },
         {
-          "id": "burn-barrow-wreckers",
-          "task": "Burn the wreckers off the Barrow Field",
-          "start": "lampHorde",
+          "id": "the-horde",
+          "task": "Burn the Tithe's horde",
+          "start": "lampAirship",
           "goals": [
             {
-              "kind": "defend",
-              "node": "saltgrass-downs",
-              "place": "The Barrow Field",
-              "horde": true,
-              "waves": [
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ]
-              ],
-              "lost": "lampOverrun",
-              "text": "The wreckers' horde"
+              "kind": "waves",
+              "text": "A barren block's waves, all down"
             }
           ],
           "end": "lampSunwell"
         },
         {
-          "id": "carry-light-saltgrass",
-          "was": [
-            "mend-hamlet",
-            "carry-light-vale"
-          ],
-          "task": "Carry the light to Saltgrass",
+          "id": "first-orders",
+          "task": "Hear Maren out",
           "goals": [
             {
-              "kind": "cast",
-              "spell": "Sunwell",
-              "text": "Raise the Sunwell"
-            },
+              "kind": "talk",
+              "to": "lamplighters",
+              "scene": "lampDen",
+              "text": "Maren Hale, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-1",
+          "task": "Clear the lantern cave",
+          "goals": [
             {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "Saltgrass",
-              "text": "Saltgrass, on the Saltgrass Downs"
+              "kind": "clear",
+              "node": "underbough--lamplighters-1",
+              "place": "The lantern cave",
+              "text": "The lantern cave"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-2",
+          "task": "Clear the salvage pile",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-1",
+              "place": "The salvage pile",
+              "text": "The salvage pile"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-3",
+          "task": "Clear the false lights",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-1",
+              "place": "The false lights",
+              "text": "The false lights"
+            }
+          ]
+        },
+        {
+          "id": "first-boss",
+          "task": "Bring down Wrecker Dunstan Black",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-1",
+              "place": "The wreckers' hearth",
+              "text": "Wrecker Dunstan Black"
+            }
+          ],
+          "reward": {
+            "tenet": 2
+          },
+          "end": "lampDawnflare"
+        },
+        {
+          "id": "fell-with-the-art",
+          "task": "Burn back the dark",
+          "start": "lampFell",
+          "goals": [
+            {
+              "kind": "kill",
+              "art": true,
+              "count": 15,
+              "text": "Foes felled with the light"
+            }
+          ]
+        },
+        {
+          "id": "second-dungeon",
+          "task": "Finish a dungeon",
+          "start": "lampAsking",
+          "goals": [
+            {
+              "kind": "dungeon",
+              "text": "A dungeon finished, begun from the region panel"
+            }
+          ],
+          "end": "lampBuyerFound"
+        },
+        {
+          "id": "second-orders",
+          "task": "Hear Maren out",
+          "goals": [
+            {
+              "kind": "talk",
+              "to": "lamplighters",
+              "scene": "lampReeveOrders",
+              "text": "Maren Hale, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-1",
+          "task": "Clear the buyer's road",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-2",
+              "place": "The buyer's road",
+              "text": "The buyer's road"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-2",
+          "task": "Clear the toll post",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-2",
+              "place": "The toll post",
+              "text": "The toll post"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-3",
+          "task": "Clear the Reeve's guard",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-2",
+              "place": "The Reeve's guard",
+              "text": "The Reeve's guard"
+            }
+          ]
+        },
+        {
+          "id": "second-boss",
+          "task": "Bring down Wreck-Reeve Oswin Tarr",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-2",
+              "place": "The Reeve's camp",
+              "text": "Wreck-Reeve Oswin Tarr"
             }
           ],
           "reward": {
             "tenet": 1
           },
-          "end": "lampMend"
+          "end": "lampMended",
+          "start": "lampBuyer"
         },
         {
-          "id": "hold-saltgrass",
-          "was": [
-            "hold-gullwing"
-          ],
-          "task": "Hold Saltgrass",
+          "id": "search-the-dead-again",
+          "task": "Search for the Reeve's master",
+          "start": "lampMaster",
           "goals": [
             {
-              "kind": "defend",
-              "node": "saltgrass-downs",
-              "place": "Saltgrass",
-              "ward": "The wounded",
-              "waves": [
-                [
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ]
-                ],
-                [
-                  [
-                    "Enforcer",
-                    "Major"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ]
-                ]
-              ],
-              "lost": "lampLost",
-              "text": "Keep the wounded safe"
-            },
-            {
-              "kind": "cast",
-              "spell": "Mend",
-              "count": 2,
-              "text": "Mend your wounds"
-            }
-          ],
-          "end": "lampPay"
-        },
-        {
-          "id": "find-wreckers-ship",
-          "task": "Find the wreckers' ship",
-          "goals": [
-            {
-              "kind": "sea",
-              "side": "tithe",
-              "text": "A Tithe ship beaten"
-            }
-          ]
-        },
-        {
-          "id": "search-wreckers-cove",
-          "task": "Search the wreckers' cove",
-          "start": "lampCove",
-          "goals": [
-            {
-              "kind": "land",
-              "island": "cove",
-              "text": "Land in a cove"
-            },
-            {
-              "kind": "scavenge",
+              "kind": "dead_searched",
               "count": 3,
-              "text": "Wrecks to search"
+              "text": "Dead searched in the forest past Underbough"
             }
           ],
           "reward": {
@@ -1159,399 +767,198 @@
           "end": "lampLens"
         },
         {
-          "id": "find-lens-buyer",
-          "was": [
-            "free-old-stones"
-          ],
-          "task": "Find the lens's buyer",
-          "start": "lampHulks",
+          "id": "fell-more",
+          "task": "Burn their lanterns out",
+          "start": "lampBurn",
           "goals": [
-            {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "The Saltbreaker Hulks",
-              "scene": "lampBuyer",
-              "text": "The Saltbreaker Hulks, on the Saltgrass Downs"
-            },
             {
               "kind": "kill",
-              "node": "saltgrass-downs",
-              "place": "The Saltbreaker Hulks",
-              "count": 4,
-              "spawn": [
-                [
-                  "Reeve",
-                  "Elite"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Collector",
-                  "Minor"
-                ]
-              ],
-              "text": "The Reeve and his guard"
-            }
-          ],
-          "reward": {
-            "tenet": 2
-          },
-          "end": "lampDawn"
-        },
-        {
-          "id": "set-grey-point",
-          "was": [
-            "light-old-stones"
-          ],
-          "task": "Set Grey Point true",
-          "start": "lampGrey",
-          "goals": [
-            {
-              "kind": "puzzle",
-              "node": "saltgrass-downs",
-              "place": "Grey Point Light",
-              "points": [
-                {
-                  "name": "The gold lamp",
-                  "bearing": 45,
-                  "at": 12
-                },
-                {
-                  "name": "The red lamp",
-                  "bearing": 135,
-                  "at": 12
-                },
-                {
-                  "name": "The green lamp",
-                  "bearing": 225,
-                  "at": 12
-                },
-                {
-                  "name": "The white lamp",
-                  "bearing": 315,
-                  "at": 12
-                }
-              ],
-              "order": [
-                1,
-                3,
-                2,
-                0
-              ],
-              "wrong": "lampWrong",
-              "text": "Light the lamps in their order"
-            }
-          ],
-          "end": "lampLit"
-        },
-        {
-          "id": "into-pearl-tomb",
-          "task": "Into the Pearl Tomb",
-          "start": "lampTomb",
-          "goals": [
-            {
-              "kind": "enter",
-              "node": "pearl-tomb",
-              "text": "The Pearl Tomb"
-            },
-            {
-              "kind": "cast",
-              "spell": "Dawnflare",
-              "count": 2,
-              "text": "Burn back the dark"
-            },
-            {
-              "kind": "kill",
-              "node": "pearl-tomb",
-              "types": [
-                "Reeve"
-              ],
-              "rank": "Miniboss",
-              "scene": "lampFalls",
-              "text": "The Reeve's master"
+              "art": true,
+              "count": 25,
+              "text": "Foes felled with the light"
             }
           ],
           "reward": {
             "fragments": 1
           },
-          "end": "lampReeve"
+          "end": "lampHoldFound"
         },
         {
-          "id": "light-way-home",
-          "task": "Light the way home",
+          "id": "last-orders",
+          "task": "Hear Maren out",
           "goals": [
             {
               "kind": "talk",
               "to": "lamplighters",
+              "scene": "lampHoldOrders",
               "text": "Maren Hale, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-1",
+          "task": "Clear the hold's stair",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-3",
+              "place": "The hold's stair",
+              "text": "The hold's stair"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-2",
+          "task": "Clear the ledger rooms",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-3",
+              "place": "The ledger rooms",
+              "text": "The ledger rooms"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-3",
+          "task": "Clear the lens guard",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-3",
+              "place": "The lens guard",
+              "text": "The lens guard"
+            }
+          ]
+        },
+        {
+          "id": "last-boss",
+          "task": "Bring down Lord-Assessor Edric Barrow",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--lamplighters-3",
+              "place": "The lens chamber",
+              "text": "Lord-Assessor Edric Barrow"
             }
           ],
           "reward": {
             "fragments": 1
           },
-          "end": "lampHome"
+          "end": "lampLensHome"
         }
       ]
     },
     {
-      "id": "veiled",
+      "id": "veiled-quest",
       "name": "What the Tithe Writes",
       "faction": 3,
-      "begin": "veilBegin",
-      "offer": {"keeper": "veiled", "kind": "The Veiled's road", "rarity": 4, "words": "Follow a Tithe collector through Saltgrass, and find the page of their book that holds your name.", "quote": "Read everything. Trust what the Tithe writes least of all.", "story": "veilBegin"},
+      "begin": "veilWritten",
+      "offer": {
+        "keeper": "veiled",
+        "kind": "The Veiled's quest",
+        "rarity": 4,
+        "words": "Find the collectors' tallies in the forest past Underbough, and the page of the Tithe's book that holds your name.",
+        "quote": "Read everything. Trust what the Tithe writes least of all.",
+        "story": "veilWritten"
+      },
       "tasks": [
         {
-          "id": "tail-collector",
-          "was": [
-            "meet-wren-follow"
-          ],
-          "task": "Tail a collector",
+          "id": "search-the-dead",
+          "task": "Find the collectors' tallies",
           "goals": [
             {
-              "kind": "tail",
-              "node": "saltgrass-downs",
-              "from": "Saltgrass",
-              "to": "Chalkpit Ruin",
-              "foe": "Collector",
-              "far": 10,
-              "near": 40,
-              "greet": "veilTail",
-              "noticed": "veilNoticed",
-              "text": "Follow the collector, not too close"
-            }
-          ],
-          "end": "veilRuin"
-        },
-        {
-          "id": "lift-collectors-tallies",
-          "task": "Lift the collectors' tallies",
-          "goals": [
-            {
-              "kind": "puzzle",
-              "node": "saltgrass-downs",
-              "place": "Chalkpit Ruin",
-              "points": [
-                {
-                  "name": "The tally by the hearth",
-                  "bearing": 60,
-                  "at": 9
-                },
-                {
-                  "name": "The tally in the satchel",
-                  "bearing": 170,
-                  "at": 13
-                },
-                {
-                  "name": "The tally under a stone",
-                  "bearing": 285,
-                  "at": 11
-                }
-              ],
-              "text": "Lift every tally in the ruin"
+              "kind": "dead_searched",
+              "count": 3,
+              "text": "Dead searched in the forest past Underbough"
             }
           ],
           "end": "veilTallies"
         },
         {
-          "id": "adit-unseen",
-          "was": [
-            "wait-under-valeguard"
-          ],
-          "task": "Into the Chalk Adit, unseen",
-          "start": "veilAdit",
+          "id": "wake-the-art",
+          "task": "Let the dark take you in",
+          "start": "veilDark",
           "goals": [
             {
-              "kind": "unseen",
-              "node": "saltgrass-downs",
-              "place": "The Chalk Adit",
-              "spawn": [
-                [
-                  "Collector",
-                  "Minor"
-                ],
-                [
-                  "Runner",
-                  "Minor"
-                ],
-                [
-                  "Enforcer",
-                  "Major"
-                ]
-              ],
-              "seen": "veilSeen",
-              "text": "The Chalk Adit, with no one seeing you"
+              "kind": "dungeon",
+              "text": "A dungeon finished, begun from the region panel"
             }
           ],
           "reward": {
             "art": true
           },
-          "end": "veilUnseen"
+          "end": "veilTaken"
         },
         {
-          "id": "loose-dark-adit",
-          "task": "Let the dark out at the Chalk Adit",
-          "start": "veilHorde",
+          "id": "the-horde",
+          "task": "Give them all of the dark",
+          "start": "veilAirship",
           "goals": [
             {
-              "kind": "defend",
-              "node": "saltgrass-downs",
-              "place": "The Chalk Adit",
-              "horde": true,
-              "waves": [
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ],
-                [
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Runner",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Collector",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Crossbowman",
-                    "Minor"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ],
-                  [
-                    "Enforcer",
-                    "Major"
-                  ]
-                ]
-              ],
-              "lost": "veilOverrun",
-              "text": "The adit's horde"
+              "kind": "waves",
+              "text": "A barren block's waves, all down"
             }
           ],
           "end": "veilLashes"
         },
         {
-          "id": "follow-reckoner",
-          "was": [
-            "tail-tally-chalk"
-          ],
-          "task": "Follow the reckoner",
+          "id": "first-orders",
+          "task": "Hear Sable out",
           "goals": [
             {
-              "kind": "cast",
-              "spell": "Shadow Lashes",
-              "text": "Raise the lashes"
-            },
+              "kind": "talk",
+              "to": "veiled",
+              "scene": "veilCounting",
+              "text": "Sable, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-1",
+          "task": "Clear the collectors' door",
+          "goals": [
             {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "Moorhold",
-              "text": "Moorhold, on the Saltgrass Downs"
+              "kind": "clear",
+              "node": "underbough--veiled-1",
+              "place": "The collectors' door",
+              "text": "The collectors' door"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-2",
+          "task": "Clear the tally racks",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-1",
+              "place": "The tally racks",
+              "text": "The tally racks"
+            }
+          ]
+        },
+        {
+          "id": "first-fight-3",
+          "task": "Clear the counting tables",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-1",
+              "place": "The counting tables",
+              "text": "The counting tables"
+            }
+          ]
+        },
+        {
+          "id": "first-boss",
+          "task": "Bring down Treasurer Lucan Deeps",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-1",
+              "place": "The reckoner's desk",
+              "text": "Treasurer Lucan Deeps"
             }
           ],
           "reward": {
@@ -1560,109 +967,87 @@
           "end": "veilDaggers"
         },
         {
-          "id": "empty-moorhold",
-          "was": [
-            "empty-chalk-adit"
-          ],
-          "task": "Empty Moorhold",
+          "id": "fell-with-the-art",
+          "task": "Fell them from the dark",
           "goals": [
             {
               "kind": "kill",
-              "node": "saltgrass-downs",
-              "place": "Moorhold",
-              "count": 4,
-              "spawn": [
-                [
-                  "Marksman",
-                  "Elite"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Crossbowman",
-                  "Minor"
-                ],
-                [
-                  "Enforcer",
-                  "Major"
-                ]
-              ],
-              "text": "Guards at Moorhold"
-            },
-            {
-              "kind": "cast",
-              "spell": "Dusk Daggers",
-              "count": 2,
-              "text": "Throw the daggers"
-            }
-          ],
-          "end": "veilShip"
-        },
-        {
-          "id": "board-tally-ship",
-          "task": "Board the tally ship",
-          "start": "veilSea",
-          "goals": [
-            {
-              "kind": "sea",
-              "side": "tithe",
-              "how": "board",
-              "text": "A Tithe ship boarded and taken"
+              "art": true,
+              "count": 15,
+              "text": "Foes felled with the dark"
             }
           ]
         },
         {
-          "id": "reckoner-isle",
-          "task": "Take the reckoner's isle",
-          "start": "veilIsle",
+          "id": "second-dungeon",
+          "task": "Finish a dungeon",
+          "start": "veilCipher",
           "goals": [
             {
-              "kind": "land",
-              "island": "isle",
-              "text": "Land on a guarded isle"
-            },
-            {
-              "kind": "kill",
-              "types": [
-                "Reeve"
-              ],
-              "rank": "Elite",
-              "island": "isle",
-              "text": "The isle's leader"
+              "kind": "dungeon",
+              "text": "A dungeon finished, begun from the region panel"
             }
           ],
-          "reward": {
-            "fragments": 1
-          },
-          "end": "veilLedger"
+          "end": "veilWrenReads"
         },
         {
-          "id": "follow-wren-coven",
-          "was": [
-            "climb-moorhold"
-          ],
-          "task": "Meet Wren and follow her",
+          "id": "second-orders",
+          "task": "Hear Sable out",
           "goals": [
             {
-              "kind": "escort",
-              "node": "saltgrass-downs",
-              "from": "Shingle Landing",
-              "to": "Hollow Coven",
-              "who": "wren",
-              "horse": "black",
-              "near": 30,
-              "greet": "veilWren",
-              "mount": "veilMount",
-              "text": "Ride with Wren, and keep up"
-            },
+              "kind": "talk",
+              "to": "veiled",
+              "scene": "veilRunOrders",
+              "text": "Sable, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-1",
+          "task": "Clear the couriers' track",
+          "goals": [
             {
-              "kind": "reach",
-              "node": "saltgrass-downs",
-              "place": "The Barrow Field",
-              "scene": "veilOrchard",
-              "text": "The Barrow Field, on the way"
+              "kind": "clear",
+              "node": "underbough--veiled-2",
+              "place": "The couriers' track",
+              "text": "The couriers' track"
+            }
+          ],
+          "start": "veilWren"
+        },
+        {
+          "id": "second-fight-2",
+          "task": "Clear the watch post",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-2",
+              "place": "The watch post",
+              "text": "The watch post"
+            }
+          ]
+        },
+        {
+          "id": "second-fight-3",
+          "task": "Clear the assessors' guard",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-2",
+              "place": "The assessors' guard",
+              "text": "The assessors' guard"
+            }
+          ]
+        },
+        {
+          "id": "second-boss",
+          "task": "Bring down Sister-Assessor Aldith",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-2",
+              "place": "The runners' crossing",
+              "text": "Sister-Assessor Aldith"
             }
           ],
           "reward": {
@@ -1671,94 +1056,101 @@
           "end": "veilHalf"
         },
         {
-          "id": "reckoner-chest",
-          "task": "Open the reckoner's chest",
-          "start": "veilMarks",
+          "id": "search-the-dead-again",
+          "task": "Find the vault's door",
+          "start": "veilVault",
           "goals": [
             {
-              "kind": "puzzle",
-              "node": "saltgrass-downs",
-              "place": "Moorhold",
-              "points": [
-                {
-                  "name": "The debt mark",
-                  "bearing": 30,
-                  "at": 8
-                },
-                {
-                  "name": "The fee mark",
-                  "bearing": 120,
-                  "at": 8
-                },
-                {
-                  "name": "The tithe mark",
-                  "bearing": 210,
-                  "at": 8
-                },
-                {
-                  "name": "The interest mark",
-                  "bearing": 300,
-                  "at": 8
-                }
-              ],
-              "order": [
-                2,
-                0,
-                3,
-                1
-              ],
-              "wrong": "veilWrong",
-              "text": "Touch the marks as the reckoner counts"
+              "kind": "dead_searched",
+              "count": 3,
+              "text": "Dead searched in the forest past Underbough"
             }
           ],
-          "end": "veilOpened"
+          "reward": {
+            "fragments": 1
+          },
+          "end": "veilDoor"
         },
         {
-          "id": "keeper-grotto",
-          "task": "The keeper of the Grotto",
-          "start": "veilGrotto",
+          "id": "fell-more",
+          "task": "Thin the vault's guard",
+          "start": "veilQuiet",
           "goals": [
             {
-              "kind": "enter",
-              "node": "krakens-grotto",
-              "text": "Kraken's Grotto"
-            },
-            {
-              "kind": "cast",
-              "spell": "Vanish",
-              "count": 2,
-              "text": "Vanish from their sight"
-            },
-            {
               "kind": "kill",
-              "node": "krakens-grotto",
-              "types": [
-                "Reeve"
-              ],
-              "rank": "Miniboss",
-              "scene": "veilKeeper",
-              "text": "The book's keeper"
+              "art": true,
+              "count": 25,
+              "text": "Foes felled with the dark"
+            }
+          ],
+          "reward": {
+            "fragments": 1
+          },
+          "end": "veilReady"
+        },
+        {
+          "id": "last-orders",
+          "task": "Hear Sable out",
+          "goals": [
+            {
+              "kind": "talk",
+              "to": "veiled",
+              "scene": "veilVaultOrders",
+              "text": "Sable, in the Hall of the Arts"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-1",
+          "task": "Clear the vault's stair",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-3",
+              "place": "The vault's stair",
+              "text": "The vault's stair"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-2",
+          "task": "Clear the sealed stacks",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-3",
+              "place": "The sealed stacks",
+              "text": "The sealed stacks"
+            }
+          ]
+        },
+        {
+          "id": "last-fight-3",
+          "task": "Clear the vault's door",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-3",
+              "place": "The vault's door",
+              "text": "The vault's door"
+            }
+          ]
+        },
+        {
+          "id": "last-boss",
+          "task": "Bring down Vaultwarden Hesk Amaro",
+          "goals": [
+            {
+              "kind": "clear",
+              "node": "underbough--veiled-3",
+              "place": "The vault's heart",
+              "text": "Vaultwarden Hesk Amaro"
             }
           ],
           "reward": {
             "fragments": 1
           },
           "end": "veilBook"
-        },
-        {
-          "id": "burn-page",
-          "task": "Burn the page",
-          "goals": [
-            {
-              "kind": "talk",
-              "to": "veiled",
-              "text": "Sable, in the Hall of the Arts"
-            }
-          ],
-          "reward": {
-            "fragments": 1
-          },
-          "end": "veilHome"
         }
       ]
     },

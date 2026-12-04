@@ -314,6 +314,7 @@ impl Room {
     /// material it gave, none where the table gives nothing.
     pub(crate) fn pay_skill(&mut self, player: PlayerId, skill: Skill, table: &Table, clean: bool) -> Option<Material> {
         let (dice, level, source) = (self.dice(player), self.find_level(), self.source);
+        let defs = self.quest_defs();
         let found = self.players.get_mut(&player)?;
         let mut gathered = None;
         let spoils = crate::drops::laid(&mut found.character, |character| {
@@ -321,7 +322,7 @@ impl Room {
             gathered.as_mut().map(|gathered| std::mem::take(&mut gathered.vestiges)).unwrap_or_default()
         });
         let gathered = gathered?;
-        let feat = gathered_more(&mut found.character, gathered.material);
+        let feat = gathered_more(&mut found.character, gathered.material, defs);
         found.gear_changed = true;
         let body = found.fighter.body;
         self.drop_spoils(player, spoils, 0, [body.x, body.y, body.z], &dice);
@@ -331,8 +332,12 @@ impl Room {
 }
 
 /// What a gather of `material` gives besides its draw, on land and at sea alike: one more for the Forager trait, the
-/// gather told to the character's quests. Answers the feat it is, for the bounties.
-pub(crate) fn gathered_more(character: &mut Character, material: Material) -> Feat<'static> {
+/// gather told to the character's quests as the room reads them (`defs`). Answers the feat it is, for the bounties.
+pub(crate) fn gathered_more(
+    character: &mut Character,
+    material: Material,
+    defs: &'static gear::quests::QuestsDef,
+) -> Feat<'static> {
     let more = u16::from(character.has_trait("forager"));
     match material {
         Material::Island(resource) if more > 0 => {
@@ -343,7 +348,7 @@ pub(crate) fn gathered_more(character: &mut Character, material: Material) -> Fe
         }
         _ => {}
     }
-    character.tell(&gear::quests::Event::Gather(gear::skills::id_of(material)));
+    character.tell_in(defs, &gear::quests::Event::Gather(gear::skills::id_of(material)));
     let resource = match material {
         Material::Island(resource) => u8::try_from(resource).ok(),
         Material::Ship(_) => None,

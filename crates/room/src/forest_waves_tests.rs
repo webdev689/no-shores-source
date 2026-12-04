@@ -7,7 +7,7 @@ use crate::{ForestAsk, PlayerId, Room, barren, standing_on, waves_at};
 use combat::fighter::Action;
 use gear::Refusal;
 use gear::clock::{DAY_MINUTES, RESET_MINUTE, WEEK_MINUTES};
-use gear::quests::{Goal, GoalKind, Plain, quests};
+use gear::quests::{Goal, GoalKind, Plain};
 use wilds::{Tract, Venture};
 
 const HUB: &str = "underbough";
@@ -30,18 +30,18 @@ fn laid(depth: u32) -> Tract {
 }
 
 /// The first barren block of the week's forest at `from` or deeper.
-fn barren_from(from: u32) -> u32 {
+pub(crate) fn barren_from(from: u32) -> u32 {
     (from..).find(|&depth| barren(&kind_at(WEEK, depth).0, kind_at(WEEK, depth).1)).expect("a barren block")
 }
 
-fn block(depth: u32) -> Room {
+pub(crate) fn block(depth: u32) -> Room {
     let mut room = Room::forest(&laid(depth), (HUB, WEEK, depth));
     room.set_minute(minute_of(WEEK));
     room
 }
 
 /// A player in `room` on a trip in the block at `depth`, come from the block before it.
-fn trekker(room: &mut Room, depth: u32, character: Option<gear::Character>) -> PlayerId {
+pub(crate) fn trekker(room: &mut Room, depth: u32, character: Option<gear::Character>) -> PlayerId {
     let mut character = character.unwrap_or_else(gear::Character::starting);
     character.set_out(HUB, WEEK);
     let trek = character.trek.as_mut().expect("set out");
@@ -51,7 +51,7 @@ fn trekker(room: &mut Room, depth: u32, character: Option<gear::Character>) -> P
     player
 }
 
-fn stand_at(room: &mut Room, player: PlayerId, at: [f64; 2]) {
+pub(crate) fn stand_at(room: &mut Room, player: PlayerId, at: [f64; 2]) {
     room.players.get_mut(&player).expect("in the room").fighter.body =
         standing_on(&room.floor, &room.blocks, at[0], at[1]);
 }
@@ -61,12 +61,12 @@ fn code(refusal: Refusal) -> u8 {
 }
 
 /// The foes of the wave standing now.
-fn standing(room: &Room) -> Vec<combat::fighter::FighterId> {
+pub(crate) fn standing(room: &Room) -> Vec<combat::fighter::FighterId> {
     room.forest_block().and_then(|block| block.waves.as_ref()).map(|waves| waves.standing.clone()).unwrap_or_default()
 }
 
 /// Ticks the room until its next wave is brought, then fells it: how many foes it brought.
-fn fell_a_wave(room: &mut Room) -> usize {
+pub(crate) fn fell_a_wave(room: &mut Room) -> usize {
     let before = standing(room);
     for _ in 0..10 {
         room.tick();
@@ -165,7 +165,7 @@ fn the_way_on_is_shut_until_the_last_wave_is_down_and_the_ways_back_never() {
 #[test]
 fn the_last_wave_down_counts_toward_a_quest() {
     let (key, _) = goal_where(|_, goal| goal.kind() == GoalKind::Scavenge);
-    let mut defs = quests().clone();
+    let mut defs = crate::quests::quests_tests::defs().clone();
     defs.quests[key[0]].tasks[key[1]].goals[key[2]].goal = Goal::Waves(Plain {});
     let defs: &'static _ = Box::leak(Box::new(defs));
     let depth = barren_from(1);

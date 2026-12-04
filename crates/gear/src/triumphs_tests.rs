@@ -199,17 +199,17 @@ fn both_tiers_won_before_triumphs_count_each_steward_once_toward_again_and_again
 }
 
 #[test]
-fn a_houses_road_finished_before_triumphs_counts_as_the_character_is_read() {
+fn a_houses_quest_finished_before_triumphs_counts_as_the_character_is_read() {
     let mut character = Character::starting();
     let road = crate::quests::Road { done: true, ..crate::quests::Road::default() };
-    character.quests.roads.insert("lamplighters".to_owned(), road);
+    character.quests.roads.insert("lamplighters-quest".to_owned(), road);
     let read = Character::from_json(&character.to_json()).expect("read");
     assert_eq!(read.progress(triumph("a-houses-road")), 1);
     let walking = crate::quests::Road::default();
     let mut unfinished = Character::starting();
-    unfinished.quests.roads.insert("veiled".to_owned(), walking);
+    unfinished.quests.roads.insert("veiled-quest".to_owned(), walking);
     let read = Character::from_json(&unfinished.to_json()).expect("read");
-    assert_eq!(read.progress(triumph("a-houses-road")), 0, "a road still walked is not finished");
+    assert_eq!(read.progress(triumph("a-houses-road")), 0, "a quest still walked is not finished");
 }
 
 #[test]

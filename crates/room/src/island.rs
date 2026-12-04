@@ -222,12 +222,13 @@ impl Room {
             self.difficulty.reward(),
             &dice,
         );
+        let defs = self.quest_defs();
         let Some(scavenger) = self.players.get_mut(&player) else { return crate::asks::OUT_OF_REACH };
         // Spent for them on this island for good: their page offers it no more, nor any room of this island again.
         scavenger.character.scavenge(seed, wreck);
         scavenger.character.take_salvage(found);
         scavenger.character.toward_bounties(gear::atheric_bounty::Toward::Scavenged { isle: seed });
-        scavenger.character.tell(&gear::quests::Event::Scavenge);
+        scavenger.character.tell_in(defs, &gear::quests::Event::Scavenge);
         scavenger.gear_changed = true;
         0
     }

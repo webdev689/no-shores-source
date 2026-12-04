@@ -636,10 +636,10 @@ test('a story mission’s run names its patrol zone and its id before its instan
     assert.equal(nodeRoom(other), null, `${other} is no mission’s run`);
 });
 
-test('a house’s mission’s run names Underbough and the house’s mission, in a test room until it is live', () => {
+test('a house’s mission’s run names Underbough and the house’s mission, every player’s', () => {
   const name = 'node-underbough--veiled-3--test-k3j4h5g6';
-  assert.equal(testRoom(name), true, 'for developers alone while it is not live');
-  assert.equal(nodeRoom('underbough--veiled-3--run-k3j4h5g6'), null, 'no player opens it before');
+  assert.equal(testRoom(name), true, 'a test room opens it too');
+  assert.notEqual(nodeRoom('underbough--veiled-3--run-k3j4h5g6'), null, 'a player opens it');
   assert.deepEqual(JSON.parse(runAsk(name, 29_919_420) ?? 'null'), {
     dungeon: { mission: 'veiled-3' },
     tier: 0,

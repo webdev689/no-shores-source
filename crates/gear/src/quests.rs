@@ -11,12 +11,12 @@ use crate::factions::factions;
 use crate::gifts::{GIFT_VESTIGE, MAGES_SLOT, POSTMASTERS_SLOT};
 use crate::kinds::Slot;
 pub use crate::quest_defs::{
-    KEEPERS, OfferDef, PLACE_SQUARE, PieceDef, QuestDef, QuestsDef, RANKS, RewardDef, STRANGER, TaskDef, keeper_key,
-    keeper_number, quests, quests_with, speaker_place,
+    KEEPERS, OfferDef, PieceDef, QuestDef, QuestsDef, RANKS, RewardDef, STRANGER, TaskDef, keeper_key, keeper_number,
+    quests, quests_with, speaker_place,
 };
 pub use crate::quest_goals::{
-    Arrival, Beaten, Defend, Escort, Foes, Goal, GoalDef, GoalKind, HORDE_WAVE_MOST, InSlot, KILL_PAST, Landing, Plain,
-    PointDef, Puzzle, Race, Reach, SPAWN_NEAR, Slay, Spell, Tail, Talk, UNSEEN_WITHIN, Unseen,
+    Arrival, Beaten, Foes, Goal, GoalDef, GoalKind, InSlot, KILL_PAST, Landing, Plain, Reach, SPAWN_NEAR, Slay, Spell,
+    Tail, Talk,
 };
 pub use crate::quest_lessons::{Ride, RideAct, Sail, SailAct, Use, UseAct};
 use serde::{Deserialize, Serialize};
@@ -40,7 +40,7 @@ impl Place {
 
 /// A foe's fall that a player struck, as its room tells it: its node, where it fell, the node's places, its type's
 /// name in the roster, its rank's number (1 Minor to 5 Boss), the sea island's kind (`cove` or `isle`) it fell on, and
-/// whether the player's own Art's spell felled it.
+/// the Art, by its number, whose spell the player felled it with, if one did.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Kill<'told> {
     pub node: Option<&'told str>,
@@ -49,7 +49,7 @@ pub struct Kill<'told> {
     pub foe: &'told str,
     pub rank: u8,
     pub island: Option<&'told str>,
-    pub art: bool,
+    pub art: Option<u8>,
 }
 
 /// Something a player did, as a room tells their quest log of it.
@@ -135,8 +135,8 @@ pub struct Road {
     pub task: String,
     pub counts: Vec<u16>,
     pub done: bool,
-    /// How many of each goal's waves the character has stood in this task: the waves of a defence come again on a
-    /// rejoin or a return, and those already fought drop nothing.
+    /// How many of each goal's waves the character has stood in this task: a tail's alarm comes again on a rejoin or
+    /// a return, and the foes already fought drop nothing.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub fought: Vec<u16>,
     /// Keys this room does not know, from a later room's save, written back as read.
@@ -248,7 +248,12 @@ impl QuestLog {
     /// Sets a quest's place at one of its tasks, by their places in the file, its counts at nothing, and every quest
     /// before it done: those it comes after, and its house's before it in the file.
     pub fn set_task(&mut self, quest: usize, task: usize) {
-        let defs = &quests().quests;
+        self.set_task_in(quests(), quest, task);
+    }
+
+    /// Sets a quest's place among a file's quests (`set_task`).
+    pub fn set_task_in(&mut self, defs: &QuestsDef, quest: usize, task: usize) {
+        let defs = &defs.quests;
         let Some(def) = defs.get(quest) else { return };
         let Some(at) = def.tasks.get(task) else { return };
         let house = defs[..quest].iter().filter(|before| before.faction == def.faction && before.story == def.story);
@@ -391,6 +396,16 @@ impl Character {
         let Some((quest, task)) = self.now_in(defs, lane) else { return false };
         let def = &defs.quests[quest];
         let Some(goals) = def.tasks.get(task).map(|task| &task.goals) else { return false };
+        // Only the quest's own house's spells fell foes with its Art: another Art's kill is a plain one here.
+        let house = factions().faction(def.faction).map(|house| house.art);
+        let plain;
+        let event = match event {
+            Event::Kill(kill) if kill.art.is_some() && kill.art != house => {
+                plain = Event::Kill(Kill { art: None, ..*kill });
+                &plain
+            }
+            _ => event,
+        };
         self.quests = std::mem::take(&mut self.quests).kept_in(defs);
         let Some(road) = self.quests.roads.get_mut(&def.id) else { return false };
         let mut counted = false;
