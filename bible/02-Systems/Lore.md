@@ -59,7 +59,9 @@ as the pages disagree ([[Soundings Follows the Breach, and Valeguard's Chapel St
     the run's way in and moved onto walked ground (a chapter is neither; none lies at a run).
   - `breach`: as a Breach's encounter is first won or its hidden chest first opened, the Breach's id and the find's
     key ([[Breaches]]).
-  - `lamp`: as the character lights their first lamp in the passages ([[Passages]]).
+  - `lamp`: as the character lights their first lamp in the passages ([[Passages]]); no chapter is found so.
+  - `forest_dead`: as the character first searches one of a hub town's forest's dead, the hub town's node id
+    ([[Explore's Forest]]).
   - `hidden_vault`: as a dungeon's hidden vault's chest is opened, the first of them the character does not hold, in
     reading order ([[Dungeons]]).
 
@@ -76,7 +78,7 @@ Each house's book's twelve chapters come one as each task of its road is done, i
 ends. Together they tell where each Art came from.
 
 In "The Passages" (the lantern), "Longer Than the Chart" (grey-green, the lantern) holds one chapter, "The First
-Lamp", a Grey Tithe reckoning of the ways under Saltmere, found as the first lamp is lit.
+Lamp", a Grey Tithe reckoning of the ways under Saltmere, found as the first of Underbough's forest's dead is searched.
 
 The lore's words keep to the owner's: no em or en dashes; and every bold and italic is closed, a document's every line
 set in and a break alone, or a check fails.
@@ -100,9 +102,10 @@ the Breach and the find).
 - **Kept by id.** A character keeps each chapter found by its book's id and its own (`book/chapter`), in the order
   found, each once; one the file no longer holds is kept as read, so it comes back with its chapter. Never change an
   id once a chapter is played.
-- **The story's, the quests' and the lamps'.** A chapter is the player's as the story ends, as its task is done and as
-  their first lamp is lit; and, as every ask ends and as a character is read, every chapter of the story played, of a
-  task done or (once a lamp is lit this week) of the lamps is theirs, so one the file
+- **The story's, the quests', the lamps' and the forest's dead's.** A chapter is the player's as the story ends, as its
+  task is done, as their first lamp is lit and as the first of a forest's dead is searched; and, as every ask ends and
+  as a character is read, every chapter of the story played, of a task done, (once a lamp is lit this week) of the
+  lamps or (once one of the forest's dead is searched this week) of that forest is theirs, so one the file
   gives to the story or a task later reaches those who passed it.
 - **Lying in the world.** A node's room lays each chapter its file places there, at the bearing and distance from its
   place's middle; one at a place the node does not hold lies nowhere. Each player who has not found it is shown it.

@@ -43,8 +43,8 @@ one of them is done, worn one at a time and shown under the player's name wherev
 
 | Moment | Where | Its fields |
 |---|---|---|
-| `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck or in a sea dungeon, which is none of the named islands; the island's emblem rolls only with it), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run, and for a foe of its gate's Waking) |
-| `run` | each kept player in a run as its cache opens, once a room each (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id) |
+| `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck or in a sea dungeon, which is none of the named islands; the island's emblem rolls only with it), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run, and for a foe of its gate's Waking), `forest` (in a hub town's forest's block or its dungeon, the hub town's node id) |
+| `run` | each kept player in a run as its cache opens, once a room each (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id), `forest` (a hub town's forest's dungeon's, the hub town's node id) |
 | `seal` | each player in the run as a seal breaks (`break_seal`) | `seal` (litany, weighing, ascent, holdfast), `tier` |
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
 | `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |
@@ -52,8 +52,13 @@ one of them is done, worn one at a time and shown under the player's name wherev
 | `gathered` | each gather by a life skill, a fish caught too (`Character::gather_by_skill`) | `resource` (its material's id) |
 | `lamp` | a passage lamp first lit in a week (`light_lamp`) | `island` |
 | `road` | a quest's last task done | `quest` |
+| `waves` | each player in a barren block of a hub town's forest as its last wave is down (`Room::beat_forest_waves`) | `forest` (the hub town's node id), `tier` (the tier the block's dungeon stands at by its depth: normal to depth 10, elite to 20, abyss deeper) |
+| `searched` | one of a hub town's forest's dead searched, a questline's marked body among them (`Character::search_dead`) | `forest` |
 | `fish` | each fish landed (`Character::land_fish`) | `fish` (its kind's id) |
 
+- **Saltwarden's of Underbough's forest.** Under the Downs counts its dungeons' runs, Public Service its waves beaten,
+  Above and Beyond its waves beaten at elite or abyss (deeper than depth 10), Lamplit Ways its dead searched
+  ([[Explore's Forest]], [[The Downs' Rewards in Overlook's Region as Claude Builds Them]]).
 - **On the wire** the gear message carries the titles earned by number, the one worn plus one (0 none), every
   triumph's progress in the file's order, and the Compendium's record. A shown character carries the worn title's id
   (`shown.title`), so the Roster's people and Inspect carry it, and a plate over a player's head carries it too, on

@@ -323,17 +323,11 @@ one whose dive downed a lamp's guard before a reload finds it down still in a ro
   a lamp reaches no depth by itself. They are the town's, at places 15 and 16 after the factions' 6 to
   14 (`PASSAGE_PLACES_FROM`, `town_places`), so the town's six keep 0 to 5; the day's record keeps them under the town's
   keys (`is_town_place`).
-- **Lanternfall** comes only from the first Atheric quest ([[Quests]], "Atheric quests"), its data in
-  `content/gear/atheric_bounties.json`: the
-  cold lantern drops into the haul from a cache past depth 14, 3 times in a hundred, or from the fourth lamp's, 12, for
-  a character of level 27 or more on Saltmere who holds none and has not finished its bounty, each zone rolling only on
-  the character's first cache of it in a week (`ThisWeek::passage_finds`). 27 is the least level that harms every
-  foe of depth 20, as a test holds it to the band and `power::gap`. Kept at a lamp, lit or gone
-  home from, the bounty is held and its first step done, shown in the Acquired feed ([[Menu]], "Acquired"); then
-  five Kindle missions finished on Saltmere, 100 foes brought down there with a thunderlock, and the fourth lamp
-  kindled: at its last step it stands cold for the holder (`lamp_cold`), held 3 s as a Kindle's dead lamp is, a wave of
-  the Tithe coming at its guard's fall and every 30 s after while they have not lit it (`keep_cold_lamp`); the last step
-  done, Lanternfall is kept as found. No Vestige or Shape gives it.
+- **A find in the haul.** The rules keep an Atheric quest's find that drops into the haul from a cache of a lamp's
+  zone or one past a depth, each zone rolling only on the character's first cache of it in a week
+  (`ThisWeek::passage_finds`), held as it is kept at a lamp, and a quest's last lamp standing cold for its holder
+  (`lamp_cold`, `keep_cold_lamp`); no quest's data uses them. Lanternfall's quest is Underbough's forest's ([[Quests]],
+  "Atheric quests").
 
 ## On the wire
 
@@ -353,8 +347,8 @@ player is down; and `FoesNear`, a hold begun with a foe within 8 m of its piece.
 
 ## On the server
 
-- **The Keeper's Lens**: a reliquary's cache paid past depth 10 on Saltmere gives Deepwatch's Keeper's Lens to one
-  gathering its pieces ([[Quests]], "Atheric quests").
+- **A reliquary's cache** paid is a place an Atheric quest's piece may drop, by its island and depth; no quest's data
+  names one ([[Quests]], "Atheric quests").
 - **A zone's room** is named `passage-<island>-w<week>-z<zone>` for its first public room, `--2` to `--9` after it
   for the next when one is full (eight accounts), and `--run-<instance>` for a company's route ([[Server]], "A passage
   zone's room"). It opens from its name with `open_passage`, this week's web alone; last week's answers "The passage
@@ -445,8 +439,8 @@ The page says only what a choice or an act needs, in short words:
   player) and "Public way" where it lies on the week's public way; what its deal asks ("Light 3 dead lamps", "Hold the
   ring 90 s"); its currents; and, shut, "Shut until the work here is done.", the room's own words; E there goes on
   through it once open. E held at the lamp lights it, its prompt ringed as the room counts the hold, with its second
-  line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. The fourth lamp standing cold
-  for one on Lanternfall's last step says "Light the lamp" ("The Tithe come while you hold"), and the tracker "Light
+  line beneath ("Keeps what you carry"; once lit, "Or go on"); once lit E there is Home. A lamp standing cold for one
+  on an Atheric quest's last lamp step says "Light the lamp" ("The Tithe come while you hold"), and the tracker "Light
   the cold lamp". E held at a dead lamp ("Kindle the dead lamp") kindles it; one lit already is passed over for a mouth
   beside it. The glass stands over what E does here (`zoneMarks`;
   [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]): over the lamp's light once lit, or
