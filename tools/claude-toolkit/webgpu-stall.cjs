@@ -3,7 +3,8 @@
 //     npx vite build --minify false --outDir <dist>
 //     node tools/claude-toolkit/webgpu-stall.cjs <dist> [seconds=100] [beat] [--gpu]
 //
-// The built page is served on port 5173 (the only origin R2 answers), the game's worker given the picture driver's
+// The built page is served on port 5173 (the only origin R2 answers; the probe refuses to start while another server
+// holds it, and stops, saying so, when this session's network refuses R2), the game's worker given the picture driver's
 // patches (webgpu-shot.cjs) and, unless --gpu, its GPU submissions dropped: SwiftShader draws a frame of the story
 // every few seconds, too slow to reach a hang that comes minutes in, while with nothing submitted the worker's
 // JavaScript runs every frame at full speed. A beat (`sighted`, `wreck`, ...) starts the story there, as `?prologue=`
@@ -16,6 +17,7 @@ const { readFileSync } = require('node:fs');
 const { extname, resolve, sep } = require('node:path');
 const { chromium } = require('playwright');
 const { DROP_SUBMITS, OWN_TEXTURE, SHADER_ERRORS } = require('./webgpu-shot.cjs');
+const { PROXY, listen5173, watchR2 } = require('./shot-guards.cjs');
 
 const [dist, secondsArg, beatArg, flag] = process.argv.slice(2);
 const gpu = [secondsArg, beatArg, flag].includes('--gpu');
@@ -52,11 +54,13 @@ const served = createServer((asked, answer) => {
 });
 
 async function main() {
-  await new Promise((done) => served.listen(5173, 'localhost', done));
+  await listen5173(served);
   const browser = await chromium.launch({
     args: ['--enable-unsafe-webgpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
+    ...PROXY,
   });
   const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  watchR2(page);
   const started = Date.now();
   const clock = () => ((Date.now() - started) / 1000).toFixed(1);
   page.on('console', (said) => {

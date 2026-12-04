@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -13,13 +14,7 @@ import { burningOf, LIGHT_KINDS } from './dungeonLight.ts';
 import { COLOUR, dungeonMesh, ROLE } from './dungeonMesh.ts';
 import { storeyPlanes } from './dungeonStoreyPlanes.ts';
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 const props = JSON.parse(readFileSync('content/forged/props.json', 'utf8')) as PropTable;
 
 /** The first story mission's run as the room module lays it, and the same read afresh (no layout kept between). */
@@ -32,8 +27,7 @@ function mission(module: WebAssembly.Module): [DungeonLayout, DungeonLayout] {
 const blockAt = (layout: DungeonLayout, [x, y, z]: readonly number[]) =>
   blockOf(layout, storeyAt(layout, z ?? 0) * layout.columns * layout.rows + cellAt(layout, x ?? 0, y ?? 0));
 
-test("the dig is laid from the run's layout alone, the same each time, and in no other dungeon", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the dig is laid from the run's layout alone, the same each time, and in no other dungeon", () => {
   const [layout, again] = mission(roomModule);
   const [dig, twice] = [digOf(layout), digOf(again)];
   assert.ok(dig && twice);
@@ -43,8 +37,7 @@ test("the dig is laid from the run's layout alone, the same each time, and in no
   assert.equal(burningOf(plain).length, plain.torches.length + plain.fixtures.length + plain.glows.length);
 });
 
-test("the Tithe's lamps thin out going deeper, and more of the torches stand cold, never a fight's or the dig's", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the Tithe's lamps thin out going deeper, and more of the torches stand cold, never a fight's or the dig's", () => {
   const [layout] = mission(roomModule);
   const dig = digOf(layout);
   assert.ok(dig);
@@ -92,8 +85,7 @@ test("the Tithe's lamps thin out going deeper, and more of the torches stand col
   assert.equal(lit.at(-1)?.burning, LIGHT_KINDS.hum);
 });
 
-test("the dig's pit lies under its canvas in the dig's chamber, clear of the portal, its ledgers in the chamber", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the dig's pit lies under its canvas in the dig's chamber, clear of the portal, its ledgers in the chamber", () => {
   const [layout] = mission(roomModule);
   const dig = digOf(layout);
   const room = layout.rooms[layout.end];
@@ -171,8 +163,7 @@ test("the dig's pit lies under its canvas in the dig's chamber, clear of the por
   assert.ok(props[LEDGER_PROPS.crate] && props[LEDGER_PROPS.lectern], 'the ledgers stand as forged props');
 });
 
-test('going deeper, water runs in channels and frost grows near the dig; each cave block has one side way caved in', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('going deeper, water runs in channels and frost grows near the dig; each cave block has one side way caved in', () => {
   const [layout] = mission(roomModule);
   const dig = digOf(layout);
   assert.ok(dig);
@@ -208,8 +199,7 @@ test('going deeper, water runs in channels and frost grows near the dig; each ca
   assert.ok(tools.length >= 20, `picks, shovels and buckets lie about: ${tools.length}`);
 });
 
-test("the pit's dressing stands where no body walks: hugging the pit's solid, or off every walk across the chamber", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the pit's dressing stands where no body walks: hugging the pit's solid, or off every walk across the chamber", () => {
   const [layout] = mission(roomModule);
   const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
   const pit = storey.pit!;
@@ -312,8 +302,7 @@ test("the pit's dressing stands where no body walks: hugging the pit's solid, or
 const BODY_M = 0.35;
 const HUG_M = 0.3;
 
-test("no timber set's post stands in a channel's launder, which runs between the rails and the posts", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("no timber set's post stands in a channel's launder, which runs between the rails and the posts", () => {
   const [layout] = mission(roomModule);
   let crossed = 0;
   for (const storey of digOf(layout)!.storeys)
@@ -330,8 +319,7 @@ test("no timber set's post stands in a channel's launder, which runs between the
   assert.ok(crossed > 0, 'sets stand over channelled ways');
 });
 
-test('no frost grows on the walls the ledgers stand against, so none of it stands through them', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('no frost grows on the walls the ledgers stand against, so none of it stands through them', () => {
   const [layout] = mission(roomModule);
   const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
   const [, x, y] = storey.pit!.crates[0]!;

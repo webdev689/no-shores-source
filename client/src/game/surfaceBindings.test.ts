@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -18,13 +19,7 @@ import { EventPropsDraw } from './eventPropsDraw.ts';
 // The city's own (cityView.test.ts) and the entrances' (entranceView.test.ts) are made on such a device too.
 
 /** The room's module as `npm run wasm` copies it for the page: it lays the dungeons and the islands. */
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
 /** A pass that takes every call and draws nothing. */
 const PASS = new Proxy({}, { get: () => () => undefined }) as unknown as GPURenderPassEncoder;
@@ -38,8 +33,7 @@ Object.assign(globalThis, {
   },
 });
 
-test('a dungeon’s group binds the props’ surfaces its layout lays out', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('a dungeon’s group binds the props’ surfaces its layout lays out', () => {
   const { gpu } = countingGpu();
   const layout = askLayout(roomModule, { seed: 11, style: 'crypt', name: '' });
   const view = new DungeonView(gpu);
@@ -47,8 +41,7 @@ test('a dungeon’s group binds the props’ surfaces its layout lays out', (con
   assert.ok(view.lightAt([layout.arrival.x, layout.arrival.y, 1], 0), 'the dungeon is drawn');
 });
 
-test('an island’s group binds the props’ surfaces its layout lays out', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('an island’s group binds the props’ surfaces its layout lays out', () => {
   const { gpu } = countingGpu();
   const isles = new IslesView(gpu, null, null, undefined, new Set(), null, surfacesOf(gpu));
   const door = startRoomDoor(roomModule);
@@ -64,8 +57,7 @@ test('the events’ props’ table binds the props’ surfaces its layout lays o
   drawer.drawInto(PASS, new Float32Array(16), { eye: [0, -10, 2] }, 0, ShadowMap.none(gpu));
 });
 
-test('an island is warmed only once the props’ surfaces its modules wear are painted', async (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('an island is warmed only once the props’ surfaces its modules wear are painted', async () => {
   const { gpu } = countingGpu();
   let polls = 3;
   const { view, sampler } = surfacesOf(gpu);

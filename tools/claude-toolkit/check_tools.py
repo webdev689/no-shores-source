@@ -904,8 +904,9 @@ def _():
     rc, code = sh(['curl', '-s', '-r', '0-0', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '20', url])
     if code.strip() in ('200', '206'):
         return out('PASS', 'R2 ship mesh', f'fetched the first byte of {url}')
-    out('FAIL', 'R2 ship mesh', f'{url} answered {code.strip() or rc}: the full check fetches it; start the session in '
-        'the `no-shores-source` environment, whose network rule allows the R2 host')
+    out('FAIL', 'R2 ship mesh', f'{url} answered {code.strip() or rc}: R2\'s public bucket must answer (the full '
+        'check and every picture fetch from it); move this session\'s network to an environment whose rule allows the '
+        'R2 host (get_environment, then switch_environment network_only), then run again')
 
 
 @check('worker kit')
@@ -1084,6 +1085,228 @@ if '--worker' in sys.argv:
         out('PASS', 'combined worker', f'{dur}s; one headless worker called all {len(used)} tool groups together; audit clean; '
             'caveman in sub-agent, task-observer worker role, inbox read, rtk kept $d, $A and grep exact')
         sh(['git', 'worktree', 'remove', '--force', wt], cwd=REPO)
+
+
+def guard_says(cmd, cwd, env=None, **tool):
+    """The kit's own Bash guard (this checkout's, not the installed copy) on cmd: its deny reason, or None."""
+    p = subprocess.run(['python3', KIT + '/hooks/rtk-guard.py'], capture_output=True, text=True, timeout=20,
+                       input=json.dumps({'hook_event_name': 'PreToolUse', 'tool_name': 'Bash', 'cwd': cwd,
+                                         'tool_input': {'command': cmd, **tool}}),
+                       env={**os.environ, **(env or {})})
+    t = p.stdout.strip()
+    o = json.loads(t).get('hookSpecificOutput', {}) if t else {}
+    return o.get('permissionDecisionReason') if o.get('permissionDecision') == 'deny' else None
+
+
+@check('bash guard slips')
+def _():
+    tmp = tempfile.mkdtemp()
+    try:
+        repo, other = tmp + '/repo', tmp + '/other'
+        for d in (repo, other):
+            sh(f'git init -q {d} && cd {d} && git config user.email t@t && git config user.name t', cwd=tmp)
+        open(repo + '/a.txt', 'w').write('a\n')
+        open(repo + '/b.txt', 'w').write('b\n')
+        sh('git add -A && git commit -qm a', cwd=repo)
+        cases = []                                    # (what, command, refused?, cwd, tool input)
+
+        def case(what, cmd, refused, cwd=repo, **tool):
+            cases.append((what, cmd, refused, cwd, tool))
+        case('--no-verify', 'git commit --no-verify -m x', True)
+        case('commit -n', 'git commit -qn -m x', True)
+        case('-n in a message', 'git commit -m "a -n b --no-verify"', False)
+        case('check ; commit', 'cargo xtask repo; git commit -m x', True)
+        case('check newline commit', 'npm run -s lint\ngit commit -m x', True)
+        case('check && commit', 'cargo xtask repo && git commit -m x', False)
+        case('set -e; check; commit', 'set -e\nnpm run -s lint\ngit commit -m x', False)
+        case('test | tail', 'cargo test -p gear 2>&1 | tail -20', True)
+        case('test | tee | tail', 'cargo test -p gear 2>&1 | tee /tmp/t.log | tail -3', False)
+        case('test list | head', 'cargo test -p gear -- --list | head', False)
+        case('check && newline commit', 'cargo xtask repo &&\n  git commit -m x', False)
+        case('fmt; check && commit', 'cargo fmt --all; cargo xtask repo && git commit -am x', False)
+        case('check || exit; commit', 'cargo xtask repo || exit 1; git commit -m x', False)
+        case('writer; commit', 'npm run -s schema\ngit add -A\ngit commit -m x', False)
+        case('a message over lines', 'git commit -m "Refuse --no-verify\n\ngit reset --hard is refused"', False)
+        case('loop beside one read', 'gh api repos/o/r/commits/x/check-runs --jq .x; for n in a b; do tail $n; done', False)
+        case('node --test | head', 'node --test a.test.ts | head', True)
+        case('test | sort | uniq', 'npm test | sort | uniq -c', True)
+        case('test > log', 'node --test a.test.ts > /tmp/t.log 2>&1', False)
+        case('ls | head', 'ls | head', False)
+        case('CI poll on jobs', 'while sleep 30; do gh api repos/o/r/actions/runs/$RUN/jobs; done', True)
+        case('CI poll on a job id', 'for i in 1 2; do gh api repos/o/r/actions/jobs/123; sleep 9; done', True)
+        case('one read of a job', 'gh api repos/o/r/actions/jobs/123', False)
+        case('target dir in another checkout', f'CARGO_TARGET_DIR={other}/target cargo test -p gear', True)
+        case('exported target dir', f'export CARGO_TARGET_DIR={other}/target\ncargo build', True)
+        case('own target dir', f'CARGO_TARGET_DIR={repo}/target2 cargo test -p gear', False)
+        case('target dir outside any checkout', f'CARGO_TARGET_DIR={tmp}/t cargo build', False)
+        case('slow suite in the foreground', 'cargo test -p room', True, timeout=300000)
+        case('slow suite in the background', 'cargo test -p room', False, run_in_background=True)
+        case('slow suite filtered', 'cargo test -p room written_for', False)
+        case('room-wasm whole', 'cargo test -p room-wasm', False)
+        case('quoted CI poll', 'while true; do gh api "repos/o/r/actions/runs/7" --jq .status; sleep 30; done', True)
+        case('CI read in a quoted $()', 'until [ "$(gh api repos/o/r/actions/runs/$RUN --jq .status)" = completed ]; '
+             'do sleep 60; done', True)
+        case('a message naming a command in $()', 'git commit -m "note $(date +%F): reset --hard is refused"', False)
+        case('--no-verify inside then', 'if true; then\n  git push --no-verify\nfi', True)
+        case('--no-verify inside do', 'for b in x; do\n  git commit --no-verify -m x\ndone', True)
+        case('a quoted word may be -n', 'git commit -m "-n"', False)
+        case('room suite, long timeout', 'cargo test -p room', True, timeout=600000)
+        case('whole workspace', 'cargo test', True)
+        case('--workspace', 'cargo test --workspace', True)
+        case('nextest room', 'cargo nextest run -p room', True)
+        case('room suite built, not run', 'cargo test -p room --no-run', False)
+        case('room suite listed', 'cargo test -p room -- --list', False)
+        case('a file named like a check', 'git add eslint.config.js; git commit -m x', False)
+        case('if ! check; then exit', 'if ! cargo xtask repo; then exit 1; fi; git commit -m x', False)
+        case('a comment with for', '# check for failures\ngh pr checks 42\necho done', False)
+        case('one read grepped -w', 'gh pr checks 42 | grep -w fail', False)
+        case('watch flag on the read', 'gh pr checks 42 -w', True)
+        case('a crate named test-', 'cargo tree -p test-utils | head', False)
+        case('test |& tail', 'cargo test -p gear |& tail -5', True)
+        case('hooks path away', 'git -c core.hooksPath=/dev/null commit -m x', True)
+        verdicts = {}
+        for what, cmd, refused, cwd, tool in cases:
+            verdicts[what] = (guard_says(cmd, cwd, {'CLAUDE_CODE_REMOTE': 'true'}, **tool) is not None) == refused
+        # Work in the tree: reset --hard, checkout and restore over a changed file; then the same once it is clean.
+        open(repo + '/a.txt', 'w').write('changed\n')
+        os.symlink(other, repo + '/node_modules')
+        why = {'reset': guard_says('git reset --hard', repo), 'checkout': guard_says('git checkout -- a.txt', repo),
+               'checkout rev': guard_says('git checkout HEAD~0 a.txt', repo),
+               'restore': guard_says('git restore a.txt', repo), 'npm ci': guard_says('npm ci', repo),
+               'restore over lines': guard_says('git add b.txt\ngit restore a.txt', repo),
+               'quoted checkout': guard_says('git checkout -- "a.txt"', repo),
+               'quoted -C reset': guard_says(f'git -C "{repo}" reset --hard', other),
+               'reset after cd': guard_says(f'cd {repo} && git reset --hard', other),
+               'reset inside then': guard_says('if true; then\n  git reset --hard\nfi', repo),
+               'npm install': guard_says('npm install', repo)}
+        verdicts['refused over work'] = all(why.values()) or [k for k, v in why.items() if not v]
+        verdicts['reset after cd into a clean one'] = not guard_says(f'cd {other} && git reset --hard', repo)
+        os.remove(repo + '/b.txt')                    # a deleted file brought back loses nothing
+        verdicts['clean path passes'] = not guard_says('git checkout -- b.txt', repo) and not guard_says(
+            'git restore --staged a.txt', repo) and not guard_says('git checkout -b side', repo)
+        os.remove(repo + '/node_modules')
+        verdicts['npm ci with its own folder'] = not guard_says('npm ci', repo)
+        sh('git checkout -q -- a.txt', cwd=repo)
+        verdicts['reset over a clean tree'] = not guard_says('git reset --hard', repo)
+        # Mid-merge, --ours and --theirs take one side of a conflict: nothing to keep.
+        m = tmp + '/m'
+        sh(f'git init -q -b main {m} && cd {m} && git config user.email t@t && git config user.name t', cwd=tmp)
+        open(m + '/f.txt', 'w').write('a\n')
+        sh('git add f.txt && git commit -qm a && git checkout -qb side && echo b > f.txt && git commit -qam b && '
+           'git checkout -q main && echo c > f.txt && git commit -qam c && git merge -q side', cwd=m)
+        verdicts['a conflict takes a side'] = not any(guard_says(c, m) for c in (
+            'git checkout --theirs f.txt', 'git checkout --ours -- f.txt', 'git restore --theirs f.txt'))
+        said = why['checkout'] or ''
+        verdicts['says what to do'] = 'scratchpad' in said and said.startswith('kit Bash guard: Nothing in this command ran')
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    bad = [k if v is False or not v else f'{k} {v}' for k, v in verdicts.items() if v is not True]
+    out('FAIL' if bad else 'PASS', 'bash guard slips', f'wrong: {bad}' if bad else
+        f'{len(verdicts)} cases: refuses --no-verify, a commit after a `;`-joined check, a test piped into head/tail, CI '
+        'polls on jobs, a target dir in another checkout, the room suite in the foreground, npm ci over a linked '
+        'node_modules, and reset/checkout/restore over changed files; the safe forms pass')
+
+
+@check('commit guard repo checks')
+def _():
+    tmp = tempfile.mkdtemp()
+    try:
+        w = tmp + '/w'
+        sh(f'git init -q {w} && cd {w} && git config user.email t@t && git config user.name t', cwd=tmp)
+        for h in ('pre-commit', 'commit-msg'):        # this checkout's hooks, not the installed copies
+            shutil.copy(KIT + '/git-hooks/' + h, w + '/.git/hooks/' + h)
+            os.chmod(w + '/.git/hooks/' + h, 0o755)
+        os.makedirs(tmp + '/bin')                     # stand-in cargo: `cargo xtask repo` fails when CARGO_FAILS=1
+        open(tmp + '/bin/cargo', 'w').write('#!/bin/sh\necho "cargo $*" >> "$CARGO_LOG"\n[ "$CARGO_FAILS" = 1 ] && exit 3; exit 0\n')
+        os.chmod(tmp + '/bin/cargo', 0o755)
+        env = {'PATH': tmp + '/bin:' + os.environ['PATH'], 'CARGO_LOG': tmp + '/cargo.log', 'CLAUDECODE': ''}
+        os.makedirs(w + '/crates/xtask')
+        open(w + '/crates/xtask/Cargo.toml', 'w').write('[package]\n')
+        open(w + '/a.txt', 'w').write('a\n')
+        rc_fail, o_fail = sh('git add -A && git commit -qm a', cwd=w, env={**env, 'CARGO_FAILS': '1'})
+        staged = sh('git diff --cached --name-only', cwd=w)[1]
+        rc_ok, _ = sh('git commit -qm a', cwd=w, env=env)
+        rc_msg, o_msg = sh(['git', 'commit', '-q', '--allow-empty', '-m', 'x' * 101], cwd=w, env=env)
+        ran = open(tmp + '/cargo.log').read()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    hint = '`git reset -q` before another commit'
+    ok = (rc_fail and 'cargo xtask repo' in o_fail and hint in o_fail and 'a.txt' in staged and rc_ok == 0
+          and 'xtask repo' in ran and rc_msg and hint in o_msg)
+    out('PASS' if ok else 'FAIL', 'commit guard repo checks', 'pre-commit runs `cargo xtask repo` and refuses on its '
+        'problems; each refusal of pre-commit and commit-msg says its files stay staged (`git reset -q`)' if ok else
+        f'wrong (failing repo check rc {rc_fail}, clean rc {rc_ok}, long message rc {rc_msg}): {(o_fail + o_msg)[-300:]}')
+
+
+@check('push guard gates')
+def _():
+    tmp, w = tempfile.mkdtemp(), None
+    try:
+        w = tmp + '/w'
+        sh(f'git init -q --bare {tmp}/origin.git && git init -q -b main {w}', cwd=tmp)
+        sh(f'git config user.email t@t && git config user.name t && git remote add origin {tmp}/origin.git', cwd=w)
+        shutil.copy(KIT + '/git-hooks/pre-push', w + '/.git/hooks/pre-push')   # this checkout's hook
+        os.chmod(w + '/.git/hooks/pre-push', 0o755)
+        os.makedirs(tmp + '/bin')                     # stand-ins that log their words; FAIL_ON names one to fail
+        for tool in ('cargo', 'npm', 'npx', 'node'):
+            open(f'{tmp}/bin/{tool}', 'w').write(f'#!/bin/sh\necho "{tool} $*" >> "$LOG"\n'
+                                                 f'case "{tool} $*" in *"$FAIL_ON"*) [ -n "$FAIL_ON" ] && exit 3;; esac\nexit 0\n')
+            os.chmod(f'{tmp}/bin/{tool}', 0o755)
+        env = {'PATH': tmp + '/bin:' + os.environ['PATH'], 'LOG': tmp + '/log', 'CLAUDECODE': '', 'FAIL_ON': ''}
+        files = {'server/roomsDeploy.test.ts': '', 'server/accounts/accountsDeploy.test.ts': '',
+                 'server/keepingDeploys.test.ts': '', 'server/bot/botDeploy.test.ts': '', 'a.txt': 'a\n',
+                 'crates/protocol/gear.fbs': '', 'crates/protocol/messages.fbs': '', 'crates/room/src/lib.rs': '',
+                 'client/src/plain.ts': 'export const A = 1;\n', 'generated/messages/ts/version.ts': ''}
+        for f, text in files.items():
+            os.makedirs(os.path.dirname(w + '/' + f) or w, exist_ok=True)
+            open(w + '/' + f, 'w').write(text)
+        sh('git add -A && git commit -qm base && git push -q origin main', cwd=w, env=env)
+
+        def push(change, fail_on=''):
+            for f, text in change.items():
+                os.makedirs(os.path.dirname(w + '/' + f), exist_ok=True)
+                open(w + '/' + f, 'w').write(text)
+            open(tmp + '/log', 'w').close()
+            sh('git add -A && git commit -qm c', cwd=w)
+            rc, o = sh('git push -q origin main', cwd=w, env={**env, 'FAIL_ON': fail_on})
+            if rc:
+                sh('git reset -q --hard HEAD~1', cwd=w)
+            return rc, o, open(tmp + '/log').read()
+        plain = push({'a.txt': 'b\n'})
+        rust = push({'crates/gear/src/lib.rs': 'fn a() {}\n'})
+        fmt = push({'crates/gear/src/lib.rs': 'fn  a() {}\n'}, 'fmt')
+        clip = push({'crates/gear/src/lib.rs': 'fn b() {}\n'}, 'clippy')
+        ts = push({'client/src/plain.ts': 'export const A = 2;\n'})
+        wgsl = push({'client/src/shade.ts': 'export const S = /* wgsl */ `@fragment fn f() {}`;\n'})
+        room = push({'crates/room/src/lib.rs': 'fn r() {}\n'})
+        combat = push({'crates/combat/src/lib.rs': 'fn c() {}\n'})
+        foes = push({'content/foes/x.json': '{}\n'})
+        xtask = push({'crates/xtask/src/main.rs': 'fn x() {}\n'})
+        helper = push({'client/src/fade.ts': 'export const FADE = /* wgsl */ `fn fade() -> f32 { return 1.0; }`;\n'})
+        os.utime(w + '/generated/messages/ts/version.ts', (1, 1))      # older than gear.fbs: the messages are stale
+        gear = push({'crates/protocol/gear.fbs': 'table T {}\n'})
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    deploy = 'node --test server/roomsDeploy.test.ts server/accounts/accountsDeploy.test.ts'
+    checks = {
+        'plain file: only the repo checks': plain[0] == 0 and 'fmt' not in plain[2] and 'node --test' not in plain[2],
+        'rust: fmt and clippy': rust[0] == 0 and 'cargo fmt --all -- --check' in rust[2]
+        and 'clippy -q --workspace --all-targets --locked -- -D warnings' in rust[2] and 'cargo check' not in rust[2],
+        'fmt refusal names cargo fmt --all': fmt[0] and 'Run `cargo fmt --all`' in fmt[1],
+        'clippy refusal': clip[0] and 'clippy' in clip[1],
+        'ts: the deploy tests': ts[0] == 0 and deploy in ts[2] and 'server/bot/botDeploy.test.ts' in ts[2]
+        and 'xtask shaders' not in ts[2],
+        'wgsl: the shaders': wgsl[0] == 0 and 'cargo xtask shaders' in wgsl[2],
+        'room: the agreement tests': room[0] == 0 and '-p room-wasm' in room[2] and 'fingerprint' in room[2],
+        'combat and content: the agreement tests': '-p room-wasm' in combat[2] and '-p room-wasm' in foes[2],
+        'xtask: no agreement tests': xtask[0] == 0 and '-p room-wasm' not in xtask[2],
+        'a /* wgsl */ helper: the shaders': 'cargo xtask shaders' in helper[2],
+        'any .fbs: the schema': gear[0] == 0 and 'npm run -s schema' in gear[2],
+    }
+    bad = [k for k, v in checks.items() if not v]
+    out('FAIL' if bad else 'PASS', 'push guard gates', f'wrong: {bad}; {(fmt[1] + clip[1])[-200:]}' if bad else
+        'runs rustfmt and clippy on Rust, the deploy-path tests on TypeScript, the shaders on a WGSL file, the room-wasm '
+        'agreement tests on crates/room, the schema on any stale .fbs; a refusal names the fixing command')
 
 fails = [r for r in results if r[0] == 'FAIL']
 warns = [r for r in results if r[0] == 'WARN']

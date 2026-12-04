@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -8,12 +9,8 @@ import { FIGHTER_FLOATS, fighterView } from '../rules/fighters.ts';
 import { BODY_FLOATS } from '../rules/movementRules.ts';
 import { KINDS } from './gear.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** A player at rest holding `arms`, in the combat crate's order (as the rules' own agreement test lays one). */
 function holding(arms: number): Float64Array {

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -202,7 +203,10 @@ test('where a ship lies is said from the bow as a sailor says it, a quarter of a
 
 test("the tell and the reach of a side run out are the captains' own", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const rules = JSON.parse(written) as { runOutS: number; runInDeg: number };
   assert.deepEqual([rules.runOutS, rules.runInDeg], [RUN_OUT_S, RUN_IN_DEG]);
 });

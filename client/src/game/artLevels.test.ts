@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -198,9 +199,7 @@ interface Measured {
 
 const measured = async (): Promise<Measured> =>
   JSON.parse(
-    await readFile(new URL('../../../target/protocol/art_levels.json', import.meta.url), 'utf8').catch(() => {
-      throw new Error('art_levels.json is not written: run `cargo test -p room`');
-    }),
+    await readFile(builtFile(new URL('../../../target/protocol/art_levels.json', import.meta.url)), 'utf8'),
   ) as Measured;
 
 const tenth = (value: number) => Math.round(value * 10) / 10;

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -15,7 +16,7 @@ import { KEEPER_KINDS } from './keepers.ts';
 import { FakeEvent, fakeWindow } from './pageForTests.ts';
 
 // An item's fight numbers are the room's rules', as the game gives them to its pages.
-const ROOM_WASM = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const ROOM_WASM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 setItemRules(startCombatRules(new WebAssembly.Module(await readFile(ROOM_WASM))));
 
 /** A phone upright, a small one upright, and one held sideways. */

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,14 +6,8 @@ import { CLOTHING_DYES } from '../forge/dyes.ts';
 import { factionsOf, rankChoices, rosterOf, shownType } from '../rules/roster.ts';
 import { foeDress, officerDress } from './foeDress.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const roster = rosterOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const roster = rosterOf(new WebAssembly.Module(await readFile(MODULE)));
 
 test("every type in the rules' roster is dressed, holding the roster's own weapons drawn, in the forge's dyes", () => {
   assert.equal(roster.length, 54);

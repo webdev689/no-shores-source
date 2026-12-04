@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -348,7 +349,10 @@ test("a public event's climax, the Warden or Marrow, takes the boss bar, with no
   assert.equal(bossInFight([warden, miniboss], player)?.id, 6);
   assert.equal(bossBarOf(warden).phase, '');
   // Written by `cargo test -p room` (public/page_numbers_tests.rs): the Warden's and Marrow's names.
-  const written = readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = readFileSync(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const { climaxes } = JSON.parse(written) as { climaxes: string[] };
   assert.equal(climaxes.length, 2);
   for (const name of climaxes) assert.ok(PUBLIC_CLIMAX.has(name), `${name} is a climax`);

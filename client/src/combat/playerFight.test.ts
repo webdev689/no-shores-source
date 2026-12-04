@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -19,9 +20,7 @@ import { PlayerFight } from './playerFight.ts';
 import { fingersOn, onPhone } from '../player/fingersForTests.ts';
 
 const built = (name: string) =>
-  readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
-    throw new Error(`${name}.wasm is not built: run \`npm run wasm\` first`);
-  });
+  readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)));
 const compiled = new WebAssembly.Module(await built('room_wasm'));
 const movement = await startMovementRules(await built('movement_wasm'));
 movement.setCourse(course.blocks);

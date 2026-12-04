@@ -1,9 +1,10 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { readPassageHeights, readPassagePlan, readPassageWeb, startPassageDoor } from './passageRules.ts';
 
-const built = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const built = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const door = (() => {
   try {
     return startPassageDoor(new WebAssembly.Module(readFileSync(built)));

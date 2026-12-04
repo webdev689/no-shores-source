@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -8,16 +9,9 @@ import { askLayout, courseOf } from './dungeonLayout.ts';
 import { LADDER_IN_M } from './dungeonPitMesh.ts';
 import { clothOf, crosses, type Point } from './digSightRig.ts';
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
-test("the canvas's slipped corner shows the hollow and its ladder from the kerb beside it; elsewhere the cloth hides it", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the canvas's slipped corner shows the hollow and its ladder from the kerb beside it; elsewhere the cloth hides it", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const pit = digOf(layout)!.storeys.find((each) => each.pit)!.pit!;
   const triangles = clothOf(pit);
@@ -47,8 +41,7 @@ test("the canvas's slipped corner shows the hollow and its ladder from the kerb 
   assert.ok(hem.length > 0 && Math.min(...hem) > 0, 'its hem hangs down over the kerb, short of the floor or on it');
 });
 
-test('from any standing eye round the pit, no line into its hollow slips under or between the sheets, but at the slipped corner', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('from any standing eye round the pit, no line into its hollow slips under or between the sheets, but at the slipped corner', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const pit = digOf(layout)!.storeys.find((each) => each.pit)!.pit!;
   const triangles = clothOf(pit);
@@ -87,8 +80,7 @@ test('from any standing eye round the pit, no line into its hollow slips under o
   assert.deepEqual(seen.slice(0, 5), [], `${seen.length} lines into the hollow`);
 });
 
-test('the third-person camera swung low over the pit stops above the canvas, never under it looking into the hollow', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('the third-person camera swung low over the pit stops above the canvas, never under it looking into the hollow', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
   const pit = storey.pit!;

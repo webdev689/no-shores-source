@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -369,9 +370,7 @@ test('the seals stand as shields in a grid of Lore-sized tiles, the new diamond 
 test("the Compendium reads the room's own gear message: its record, its titles and the one worn", async () => {
   // title_wire_tests.rs writes it with the rules' own keys: Saltwarden and Fathomless earned, Saltwarden worn, a Magic
   // Elite bow, Rare guns and the named Gullwing held.
-  const bytes = await readFile(new URL('../../../../target/protocol/gear_titles.bin', import.meta.url)).catch(() => {
-    throw new Error('run `cargo test -p protocol` first: it writes target/protocol/gear_titles.bin');
-  });
+  const bytes = await readFile(builtFile(new URL('../../../../target/protocol/gear_titles.bin', import.meta.url)));
   const message = readFromRoom(new Uint8Array(bytes));
   if (message?.kind !== 'gear') return assert.fail('a gear message');
   const { tree, open, click } = compendiumOf(message);
@@ -468,13 +467,16 @@ test('a quick second click takes no second copy out: the page waits for the room
 });
 
 test("the take-out prices a card says are the rules' own, as the protocol's tests write them", async () => {
-  const written = await readFile(new URL('../../../../target/protocol/take_out.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../../target/protocol/take_out.json', import.meta.url)),
+    'utf8',
+  );
   assert.deepEqual(JSON.parse(written), { ...TAKE_OUT_PRICES });
 });
 
 test('furniture shows every piece by where it comes from: a unique one dark until found, an ordinary one lit, held', async () => {
   // furniture_wire_tests.rs writes it: three beds and a chair held, the Squall Banner found, 1,000 Aurem.
-  const bytes = await readFile(new URL('../../../../target/protocol/gear_furniture.bin', import.meta.url));
+  const bytes = await readFile(builtFile(new URL('../../../../target/protocol/gear_furniture.bin', import.meta.url)));
   const gear = readFromRoom(new Uint8Array(bytes));
   if (gear?.kind !== 'gear') return assert.fail('gear');
   const { tree, open, cardOf } = compendiumOf(gear);

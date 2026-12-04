@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -69,16 +70,9 @@ test('the Old Saltworm wears its own coils and jaw, drawn by its own moves, and 
   assert.equal(crawl?.anim, 'saltworm_crawl');
 });
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
-test("E at the Warrens' hollow wall once it has given way enters the Worm's Throat, never before", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("E at the Warrens' hollow wall once it has given way enters the Worm's Throat, never before", () => {
   const asked: string[] = [];
   const trips: Trips = {
     props: () => null,

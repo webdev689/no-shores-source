@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # commit-guard: refuse archives and C2PA-stamped PNGs before they reach a commit (the shared mount stamps PNGs on disk),
 # plus files whose line endings flipped (CRLF <-> LF), symbolic links (a worktree's link to the
-# main checkout's build folder, once merged, replaced that folder) and staged files Prettier would rewrite.
+# main checkout's build folder, once merged, replaced that folder) and staged files Prettier would rewrite, then runs
+# `cargo xtask repo`. Every refusal says the files stay staged.
 # install-all.sh copies this to the local clone's .git/hooks/pre-commit; every worktree of that clone shares it.
 bad=0; staged=()
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -32,4 +33,12 @@ if [ ${#staged[@]} -gt 0 ] && [ -x node_modules/.bin/prettier ]; then
   node_modules/.bin/prettier --check --ignore-unknown --log-level warn -- "${staged[@]}" >&2 ||
     { echo "pre-commit: refusing: Prettier would rewrite the files above (npx prettier --write <file>, then git add it)" >&2; bad=1; }
 fi
+# CI's repo checks (comment width, vault links, layers ...), about 5 s once xtask is built: a problem caught here costs
+# no push round. They read the work tree, as the push guard's do. A tree without xtask (toolkit-data's) is skipped.
+if [ $bad = 0 ] && [ ${#staged[@]} -gt 0 ] && [ -f crates/xtask/Cargo.toml ]; then
+  cargo xtask repo >&2 ||
+    { echo "pre-commit: refusing: \`cargo xtask repo\` found the problems above (a line past the width:" \
+        "cargo xtask repo | python3 -I tools/rewrap/rewrap.py)" >&2; bad=1; }
+fi
+[ $bad = 0 ] || echo "pre-commit: its files stay staged: \`git reset -q\` before another commit" >&2
 exit $bad

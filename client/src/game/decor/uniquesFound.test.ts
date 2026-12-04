@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -8,7 +9,7 @@ import { SAMPLE_LORE, storage } from '../compendium/loreForTests.ts';
 
 test('a unique piece found is told as the room sends the gear again: "Found: Squall Banner", once, then gone', async () => {
   // furniture_wire_tests.rs writes it: the Squall Banner found.
-  const bytes = await readFile(new URL('../../../../target/protocol/gear_furniture.bin', import.meta.url));
+  const bytes = await readFile(builtFile(new URL('../../../../target/protocol/gear_furniture.bin', import.meta.url)));
   const gear = readFromRoom(new Uint8Array(bytes));
   if (gear?.kind !== 'gear') return assert.fail('gear');
   let now = 0;

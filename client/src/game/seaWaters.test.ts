@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,7 +8,7 @@ import { SEA_PORTS } from '../../../server/seaPorts.ts';
 import { waterNamer, waterWords } from './seaHostiles.ts';
 import { portsOf, sitesOf } from './worldData.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const WORLD = new URL('../../../content/world/', import.meta.url);
 
 async function world() {
