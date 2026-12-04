@@ -13,7 +13,7 @@ type Point = readonly [number, number];
  *  stands (`INSIDE_WAY_M`). */
 export const WAY_REACH_M = 6;
 export const RIDE_REACH_M = 15;
-const INSIDE_WAY_M = 8;
+export const INSIDE_WAY_M = 8;
 /** How long E is held at a block's way in to go home by it, not back, seconds. */
 export const HOME_HOLD_S = 1.2;
 
@@ -22,7 +22,7 @@ export const TURNED = 'The forest has changed';
 /** The words a barren block's way on offers while the Grey Tithe's waves stand (`forest_waves.rs`). */
 export const SHUT = 'The way on stays closed until the last wave is down';
 /** How far before a dungeon's door one come out of it stands, metres, as the room stands them (`BEFORE_DOOR_M`). */
-const BEFORE_DOOR_M = 1.5;
+export const BEFORE_DOOR_M = 1.5;
 
 /** The ask a block's room is opened by, as room-wasm's `open_forest` and the server's host read it. */
 export function blockAsk(hub: string, week: number, depth: number, minute: number): string {
@@ -114,10 +114,20 @@ export function blockPlace(
   return { node, facing: (door ?? back)?.facing ?? facing };
 }
 
+/** How the room stands one joining the block at `depth` on the trip `trek`: back into the block a way that failed
+ *  left, the trip is swapped back (`trek_step_back`); then out of its dungeon before its door, come back from the next
+ *  block inside its way on, else at its arrival (`forest_arrived`). */
+export function cameInto(trek: TrekState | null | undefined, depth: number): 'in' | 'back' | 'dungeon' {
+  if (!trek) return 'in';
+  if (trek.dungeon && trek.depth === depth) return 'dungeon';
+  const [now, from] = trek.from === depth && trek.depth !== depth ? [depth, trek.depth] : [trek.depth, trek.from];
+  return now > 0 && from > now ? 'back' : 'in';
+}
+
 /** The forest's refusals, as the room numbers its answers (crates/gear `Refusal`, plus one): fallen, and NoTrek to
  *  WavesStanding. */
-const FALLEN = 184;
-const REFUSED = { first: 188, last: 192 } as const;
+export const FALLEN = 184;
+export const REFUSED = { first: 188, last: 192 } as const;
 
 const where = (trek: TrekState | null | undefined) =>
   trek ? `${trek.hub} ${trek.week} ${trek.depth} ${trek.from} ${trek.dungeon === true}` : 'none';

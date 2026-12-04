@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { ForestDungeonDoor, ForestTract } from '../../rules/forestRules.ts';
 import { answerText } from '../../player/gear.ts';
 import { DOOR_WORDS } from '../isleLaw.ts';
 import { forestRoom, forestRoomName } from '../rooms.ts';
 import {
+  BEFORE_DOOR_M,
+  FALLEN,
   HOME_HOLD_S,
+  INSIDE_WAY_M,
+  REFUSED,
   RIDE_REACH_M,
   SHUT,
   TURNED,
@@ -137,5 +142,18 @@ test('a block’s dungeon’s door is offered within reach, and one come out of 
   assert.equal(
     trekHeard({ answered: 4, trek }, { answered: 5, answer: 0, trek: { ...trek, dungeon: true } }, false),
     'yes',
+  );
+});
+
+test('the page’s forest reaches, stands and refusals are the room’s', async () => {
+  // Written by `cargo test -p room` (public/page_numbers_tests.rs); the room answers a refusal as its number plus one.
+  const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const { forest } = JSON.parse(written) as { forest: Record<string, number> };
+  assert.deepEqual(
+    [WAY_REACH_M, RIDE_REACH_M, INSIDE_WAY_M, BEFORE_DOOR_M, FALLEN, REFUSED.first, REFUSED.last],
+    [
+      ...[forest.wayReachM, forest.rideReachM, forest.insideWayM, forest.beforeDoorM],
+      ...[(forest.fallen ?? NaN) + 1, (forest.noTrek ?? NaN) + 1, (forest.wavesStanding ?? NaN) + 1],
+    ],
   );
 });
