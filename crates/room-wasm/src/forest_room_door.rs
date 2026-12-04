@@ -21,6 +21,11 @@ struct Asked {
 /// The words a block's room refuses players with once its week has turned: its forest is gone.
 pub const TURNED: &str = "The forest has changed";
 
+/// A block's refusal once the week on its clock is past the block's.
+pub(crate) fn turned(room: &Room) -> Option<String> {
+    room.forest_turned().then(|| TURNED.to_owned())
+}
+
 /// A block's ground from its ask's JSON (its hub town, week and depth), as its room stands bodies on it
 /// (`room::forest_ground`). None where the ask names no block.
 pub(crate) fn ground_of(text: &[u8]) -> Option<(room::Floor, Vec<movement::Block>)> {
