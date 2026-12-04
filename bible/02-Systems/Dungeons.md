@@ -1474,8 +1474,10 @@ as standing none (`readDungeon`).
   decks the arched bridge's span (the crypt, the sanctum, the cells, the chalk), the twin-arch bridge's railed deck
   (the halls, the barrow) or a rope bridge's planks (the caverns, the mines), its broken teeth kept; a lake's crystals
   the two lighter crystal picks and its boulders the rock pile or the stalagmite; the engine's broken gear stood on
-  its edge on its plinth beside its feet. A space lays at most 36,000 of their triangles, its piers first, then its
-  decks, its colossus and its lake; one past that is drawn as before. A room's (`dungeonCc0Rooms.ts`): a mural's
+  its edge on its plinth beside its feet; a buried city's broken columns the round broken pillar, as thick as a
+  column's foot, whole or cut clean at one of its courses and capped in raw stone. A space lays at most 36,000 of
+  their triangles, its piers first, then its decks, its colossus and its lake or its columns; one past that is
+  drawn as before. A room's (`dungeonCc0Rooms.ts`): a mural's
   panel carved with a relief drawn for it from its motif and its style's (the slab and the ogre in the crypt, the
   halls, the sanctum and the chalk, the aurochs too in the barrow, the aurochs alone in the caverns); a statue the
   kneeling knight (the crypt, the halls, the barrow) or the demon (the sanctum, the cells) on his own pedestal, filling
@@ -1487,7 +1489,7 @@ as standing none (`readDungeon`).
   caverns' scaffold drawn as the page's own), standing and tipping (what they break into is drawn as before); and
   rubble heaped of the mossy rocks in three courses, two rocks then one then one each side of its lit crack, clearing
   as before. A chamber's (`dungeonCc0Chambers.ts`), each whole in its piece's box
-  and turned to the side it faces: the chapel's altar the stone altar, its candles standing on it taller so their
+  and turned to the side it faces: the chapel's altar the stone altar, a candlestick at each end on it so their
   flames burn where their lights are; the pit's carts the mine cart, its winch the covered well, its rope leaving the
   well's front at its axle, the chain hoist hanging where the cage hangs, and its lanterns and the ship's the wooden
   lantern, on a post's head or under its hook. The pews, the headframe, the hull and the gaol are drawn as before.

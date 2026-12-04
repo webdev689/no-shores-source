@@ -11,7 +11,7 @@ import { beam, standing, stone } from './dungeonDigShapes.ts';
 import { block, lathe, seeded } from './dungeonShapes.ts';
 import { raised, type StoreyPlane } from './dungeonStoreyPlanes.ts';
 import type { Cc0 } from './dungeonCc0.ts';
-import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
+import { cc0ChamberCandles, cc0ChamberPick } from './dungeonCc0Chambers.ts';
 import {
   type Point,
   type Picture,
@@ -46,11 +46,18 @@ function dais(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): v
   );
 }
 
-/** The altar on the dais: a stone block under an overhanging slab, or the CC0 pick, candles burning at both ends. */
+/** The altar on the dais: a stone block under an overhanging slab, or the CC0 pick, candles burning at both ends, on
+ *  the pick a CC0 candlestick at each where the pack has it. */
 function altar(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): void {
   const seen = seenOf(piece);
   // On a pick lower than its box, its candles stand taller, so their flames burn where their lights are.
-  const top = cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim)?.[2] ?? altarBlock(mesh, seen, pictures);
+  const worn = cc0ChamberPick(mesh, pictures.cc0, piece, pictures.trim);
+  const top = worn?.[2] ?? altarBlock(mesh, seen, pictures);
+  const wicks = worn && cc0ChamberCandles(mesh, pictures.cc0, piece, top);
+  if (wicks) {
+    for (const [x, y, tip] of wicks) candleFlame(mesh, [x, y], tip);
+    return;
+  }
   for (const side of [-0.7, -0.55, 0.55, 0.7]) {
     const [x, y] = pointAt(seen, side === -0.55 || side === 0.55 ? 0.12 : 0, side, 0);
     const tall = Math.abs(side) === 0.7 ? 0.16 : 0.1;
@@ -66,18 +73,23 @@ function altar(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): 
       ],
       6,
     );
-    lathe(
-      mesh,
-      FLAME,
-      [x, y],
-      [
-        [0, seen.top + tall],
-        [0.02, seen.top + tall + 0.03],
-        [0, seen.top + tall + 0.08],
-      ],
-      5,
-    );
+    candleFlame(mesh, [x, y], seen.top + tall);
   }
+}
+
+/** A candle's flame standing on its wick's tip at `tip`. */
+function candleFlame(mesh: MeshBuilder, [x, y]: readonly [number, number], tip: number): void {
+  lathe(
+    mesh,
+    FLAME,
+    [x, y],
+    [
+      [0, tip],
+      [0.02, tip + 0.03],
+      [0, tip + 0.08],
+    ],
+    5,
+  );
 }
 
 /** The altar's own stone block under its overhanging slab; its top. */

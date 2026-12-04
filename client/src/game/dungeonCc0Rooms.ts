@@ -266,11 +266,12 @@ export function cc0Drum(
   return true;
 }
 
-/** The styles whose scaffolds are the mines' timber pier. */
-const PIER_STYLES: readonly StyleKey[] = ['mines', 'chalk'];
+/** The styles whose scaffolds are the mines' timber pier: the rules lay one only in the mines and the caverns
+ *  (crates/dungeon/src/collapses.rs), and the caverns' stays the page's own. */
+const PIER_STYLES: readonly StyleKey[] = ['mines'];
 
 /** A leaning wall as the ruined wall (`cc0.wall.ruin`), a stretch of it as long for its height as the wall stands, its
- *  face out over its fall and its cut ends capped; or, in the mines and the chalk, a scaffold as the timber pier
+ *  face out over its fall and its cut ends capped; or, in the mines, a scaffold as the timber pier
  *  (`cc0.mine.scaffold`) stretched to its frame; from `low` to `high` in its fall's frame (along it from its foot's
  *  outer edge, across it, up), moved by `motion` as it stands and tips. False, laying nothing, for another style's
  *  scaffold or a pack that lacks its pick. */

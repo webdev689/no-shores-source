@@ -2,7 +2,8 @@
 // piece: a toppled colossus as the armoured giant fallen on its back, its legs and body cut where the rules broke
 // them and its head lying off its neck; a Chasm's piers in the great bridge's banded column, and its stones' decks
 // cut from a bridge's span over its arch, the twin-arch bridge's railed deck or a rope bridge's planks; a lake's
-// crystals and its shore's rocks from the cave picks. Each is kept inside the box it dresses (`dungeonCc0.ts`).
+// crystals and its shore's rocks from the cave picks; a buried city's broken columns the round broken pillar. Each is
+// kept inside the box it dresses (`dungeonCc0.ts`).
 import type { MeshBuilder } from '../models/model.ts';
 import {
   CC0_UP,
@@ -260,6 +261,33 @@ function turnedInto(mesh: MeshBuilder, cc0: Cc0 | null | undefined, names: reado
   const turns = Math.floor(cc0Draw(x, y, 2) * 4);
   const along = flat(sideWay(turns));
   cc0Lay(mesh, module, cc0Fit(module, box, waysOf(along)), worn.pictureOf);
+  return true;
+}
+
+/** Where the round broken pillar's shaft may be cut clean, highest first (module metres): its courses' tops under
+ *  where it broke. */
+const COLUMN_CUTS = [1.5, 0.74] as const;
+
+/** A buried city's broken column (`dungeonVistas.ts` stands it in `box`, as wide as its foot) as the round broken
+ *  pillar (`cc0.pillar.broken`), as thick as its box and turned by where it stands: whole where its box is tall
+ *  enough, else cut clean at the highest of its courses' tops the box holds, capped there in raw stone. False, laying
+ *  nothing, for a box under its lowest cut or a pack that lacks it. */
+export function cc0Column(mesh: MeshBuilder, cc0: Cc0 | null | undefined, box: Box, worn: Worn): boolean {
+  const pillar = cc0Module(cc0, 'cc0.pillar.broken');
+  if (!pillar) return false;
+  // As thick as its box, so a colonnade's columns are all one girth, however tall each stands.
+  const [low, high] = [pillar.bounds[2], pillar.bounds[5]];
+  const widest = Math.max(pillar.bounds[3] - pillar.bounds[0], pillar.bounds[4] - pillar.bounds[1]);
+  const room = low + ((box[5] - box[4]) * widest) / Math.min(box[2] - box[0], box[3] - box[1]);
+  const cut = room >= high ? undefined : COLUMN_CUTS.find((course) => course <= room);
+  if (room < high && cut === undefined) return false;
+  const slice: Slice | undefined = cut === undefined ? undefined : { axis: 2, from: low, to: cut };
+  const [x, y] = [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2];
+  const ways = waysOf(flat(sideWay(Math.floor(cc0Draw(x, y, 6) * 4))));
+  const piece = cc0Fit(pillar, box, ways, slice ? { slices: [slice] } : {});
+  if (!afford(worn, cc0Count(pillar, piece.slices))) return false;
+  cc0Lay(mesh, pillar, piece, worn.pictureOf);
+  if (slice) cc0Cap(mesh, worn.raw, piece, pillar, slice, 1);
   return true;
 }
 
