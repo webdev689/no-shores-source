@@ -35,6 +35,9 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   is shown to be its only cause; then the server's test, through the WebAssembly rebuilt, shows the build carries it.
   Where the page keeps its own copy of a rule's number, a Rust test writes the rule's (the rooms' numbers into
   `target/protocol/room-numbers.json`, the asks' into `asks.json`) and the page's test reads that, never the Rust.
+  CI's page part writes `target/protocol/` only with the writers `npm run -s fixtures` runs (`toolchain.rs`), so a
+  client test reads only a file one of them writes, checked on a fresh `target/protocol/`: a file another test left
+  there passes offline and fails in CI.
   `crates/protocol/src/protocol_tests.rs` writes a welcome and a snapshot into `target/protocol/`, and
   `client/src/network/messages.test.ts` reads them back to the bit; `server/roomDoor.test.ts` hands the room, in
   WebAssembly, the bytes the browser's own code writes, and reads its snapshots back with the browser's. It also holds
@@ -57,7 +60,11 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   than the module, a file a Rust test writes older than a change under `crates/` or `content/`. A missing
   `generated/messages/rust` stops the `protocol` crate's build naming `npm ci && npm run -s schema`.
   The type check is `npm run -s types`, which covers the server's, the Reddit app's, the site's and the desktop app's;
-  a bare `tsc -p tsconfig.json` covers only the client.
+  a bare `tsc -p tsconfig.json` covers only the client. Vite's build and `node --test` strip types without checking
+  them, so a build or a picture run proves nothing about types: run `npm run -s types` and ESLint on the changed files
+  first.
+- **A room's clock** starts its world at the Unix epoch in a test, which is midnight in the world's clock: a test of a
+  rule that changes by day or night sets its hour.
 - **GPU code** is checked in a browser with WebGPU; the pure parts around it (sizes, layouts, maths) are unit-tested.
 - **The desktop app** is packed for Linux and started on the game's own build by `desktop.yml` whenever it changes,
   until its log says the game's adapter came up ([[Desktop App]]).
@@ -84,6 +91,21 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
 - Reaches every copy: a check added to a test helper goes to every copy of it (grep for the same loop), or the copies
   fold into the helper, and a walk is checked at every tick. Code moved for a size limit keeps every side effect, with
   a test written from the caller's order of use.
+- Lays the piece under test alone, never slicing a joined output by an index another part orders. A fixture standing
+  up what a production opener builds calls the opener, or follows its calls in its order and names it, so state the
+  code starts reading reaches the test.
+- Reads the channel the behaviour changes: a bar's warning frame is a tile tinted white, so its test reads the tile
+  keys drawn, not the colours. A test that something stays put starts it away from where the change it guards against
+  would put it, and is seen to fail with that change made.
+- A fix to state several systems set each frame (the page's one audio listener) is made at the last writer, or every
+  writer agrees: grep every writer, order them by the frame loop, and test the last one or their agreement.
+- A change gated on a DOM event lists each input that should pass it (each mouse button, key classes, the pad, touch)
+  and tests each: `click` is the left button alone.
+- A new roll in a shared pay path goes after the existing draws, and only where it can pay, so the rolls tests pin
+  by seed stay put. A budget test gathers every case's overrun before one assert.
+- A new walkable piece (a stair, a gallery, a deck) ships with a test that finds a path onto it and stands a body on
+  its top: the navmesh leaves out, silently, every part no walk joins to the largest.
+- node:test prints a test's `console.log` as `# ` diagnostic lines: never filter a test log with `^#`.
 
 ## Measuring
 
@@ -104,6 +126,12 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   `target/`. Never point two checkouts at one `CARGO_TARGET_DIR`: each overwrites the other's binaries, and
   `cargo xtask check` refuses one outside the checkout, as the Bash guard refuses one inside another checkout. An
   instruction count from callgrind does not move with the machine's load.
+- A change on a per-foe or per-tick path is timed by a microbench of that path on real inputs: a whole room's rate
+  hides it. A speedup exact only under an invariant another module checks greps every caller for that check; where
+  one skips it, the function tests the invariant itself, with a test whose input breaks it.
+- When a content or generator change fails scenario tests across a region, sweep the seeds first (over three of the
+  failing test files, then the whole suite) to tell failures at every seed from chaotic ones, and fix the first kind in
+  the generator.
 
 ## What we do not do
 
