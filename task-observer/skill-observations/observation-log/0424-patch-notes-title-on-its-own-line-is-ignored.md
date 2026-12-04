@@ -26,3 +26,5 @@ parser warn on a 'Patch notes:' line under the heading. A new check needs the ow
 
 **Principle:** A format a parser enforces belongs in the template as an example of the exact line, not described in a
 comment.
+
+2026-12-04 (PR #365, fourth audit, second occurrence): the body's `## Patch notes` had no `: <title>` and three items wrapped onto a second line; `site/patchNotes.ts` keeps only list-marked lines, so the launcher would have shown three items cut mid-sentence and the 117-character PR title cut at 80. Found by a read-only reviewer, checked with `noteOf` on the body, fixed by rewriting the section (one line an item, a title). Second occurrence: the barrier is a check that parses the PR's patch notes before a merge (a wrapped item or a missing title refused), not clearer wording; a new check needs the owner's agreement.

@@ -19,3 +19,5 @@ commands_verified: "node fetch of the R2 ship mesh with NODE_USE_ENV_PROXY=1: 00
 The R2 FAIL's advice could add: or move this session's network there (get_environment, then switch_environment network_only), which keeps the container. Proposed for the owner's review; not changed.
 
 2026-12-01: get_environment returned Default (network unrestricted, has_setup_script false, other_cloud_environments empty). The advice to start in or move to no-shores-source points at an environment this account does not list; whether Default's unrestricted network is the owner's lasting choice is unchecked. The advice should name the need (R2's public bucket reachable, npm ci run), not one environment's name.
+
+2026-12-04 (PR #365 fourth audit): Default is now `limited` with no allowed hosts (R2 answered 000, check-tools FAIL), and other_cloud_environments lists `no-shores-source` again (R2 and four blob hosts allowed, a setup script). switch_environment network_only moved this session; R2 answered 200 about 20 s later. The hand-off's "The cloud environment" line (Default unrestricted, no-shores-source not listed) was stale at session start.
