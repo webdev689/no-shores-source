@@ -100,7 +100,7 @@ impl Room {
         room.world_seed = block_seed((hub, week, depth));
         let (dead, marks) = dead_of(tract, (hub, week, depth));
         room.lay_dead_finds(&dead, marks);
-        room.lay_chapel_chest(tract);
+        room.lay_chapel_chest(tract, hub);
         room.gather = crate::gather::Nodes::of_forest(tract, crate::forest_dead::forest_place(hub), &room.floor);
         room.forest = Some(Forest::Block(Box::new(ForestBlock {
             hub: hub.to_owned(),

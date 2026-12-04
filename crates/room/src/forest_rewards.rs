@@ -15,7 +15,9 @@ use wilds::Tract;
 pub const CHAPEL_NUMBER: u32 = 102;
 /// The hidden mission whose Atheric the chapel's chest gives.
 pub const CHAPEL_QUEST: &str = "widows_walk";
-/// The module of a village's chapel, whose middle the chest stands at.
+/// The forest whose villages' chapels hold the chest, by its hub town's node id; and the module of a village's
+/// chapel, whose middle the chest stands at.
+pub const CHAPEL_FOREST: &str = "underbough";
 const CHAPEL_MODULE: &str = "wilds.chapel";
 
 /// Where a block's chapel's chest stands: its chapel's middle, in a block that has one.
@@ -79,11 +81,12 @@ impl Room {
     }
 
     /// Stands a village's chapel's chest among the block's finds, at its chapel's middle; none in a block with no
-    /// chapel.
-    pub(crate) fn lay_chapel_chest(&mut self, tract: &Tract) {
-        let Some([x, y]) = chapel_of(tract) else { return };
+    /// chapel, nor in another hub town's forest.
+    pub(crate) fn lay_chapel_chest(&mut self, tract: &Tract, hub: &str) {
+        let Some([x, y]) = chapel_of(tract).filter(|_| hub == CHAPEL_FOREST) else { return };
         self.finds.places.push([x, y, self.floor.height_at(x, y), 0.0]);
         let place = self.finds.places.len() - 1;
+        self.finds.groups.push(place);
         let chest = crate::finds::Chest { place, number: CHAPEL_NUMBER, until: u64::MAX, vault: false, hidden: false };
         self.finds.chests.push(chest);
         self.finds.count = self.finds.chests.len();

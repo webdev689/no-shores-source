@@ -667,7 +667,7 @@ fn a_kindles_next_wave_waits_for_the_last_to_be_down_and_a_zone_stands_nine_at_m
 }
 
 #[test]
-fn a_lamp_lit_counts_no_longer_toward_lamplit_ways_which_the_forests_dead_count() {
+fn a_lamp_lit_counts_nothing_toward_lamplit_ways_which_the_forests_dead_count() {
     let (_, _, room, player) = lit_lamp();
     assert_eq!(gear::triumphs::progress_of(&room.players[&player].character, "lamplit-ways"), 0);
 }

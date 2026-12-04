@@ -666,10 +666,10 @@ finished for good (`finish_quest`).
   forest's block, a living player on a storm step of that forest counts once it is above nothing at the player's place
   from the middle of the hub town's region, where the page reads the block's sky (`keep_forest_storms`). A barren
   block's waves beaten count for each player in it (`beat_forest_waves`); a questline's cache opened, or a block's
-  dungeon's, is a drop's place (`forest_cache_drop`); one of the forest's dead searched counts (`search_dead`). The
-  Waking won pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite Dungeon Boss's piece
-  at Elite; Marrow's fall gives his piece to each player who shares it as a kill's pay is shared, struck within the
-  share's time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
+  dungeon's (once a room each), is a drop's place (`forest_cache_drop`); one of the forest's dead searched counts
+  (`search_dead`). The Waking won pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite
+  Dungeon Boss's piece at Elite; Marrow's fall gives his piece to each player who shares it as a kill's pay is shared,
+  struck within the share's time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
   counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
   piece of flotsam for each player holds their finds and pieces, opened as it is gathered, and a won deck's hold none,
   as its ship sinks after: one roll a ship (`Floating::holds_quests`); the sea marks it as sunk in

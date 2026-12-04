@@ -401,7 +401,6 @@ impl Room {
             for player in players {
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
-                self.forest_cache_drop(player, false);
                 if first_win && self.run.as_ref().is_some_and(|run| run.region) {
                     self.tell_quest(player, &gear::quests::Event::Finished);
                 }
@@ -411,6 +410,8 @@ impl Room {
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
                     self.count_run(player);
+                    // A forest dungeon's cache is a quest's drop once a room each, as its run counts.
+                    self.forest_cache_drop(player, false);
                     // A dungeon's dyes' chance, once a room for each account, as its triumphs count.
                     self.find_run_dyes(player);
                 }
