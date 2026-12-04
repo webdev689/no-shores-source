@@ -286,21 +286,22 @@ username, as a player is found by theirs; a guest is told to add one in Settings
   character carries the errand, `forgetAnswers`), read before anything that may have changed since; past the limit each
   says so (a deposit `limited`, the rest -3). A take holds within the day's 20 across the guild's outposts inside its
   write.
-- **Homes** ([[Decorating]]): the `homes` table keeps each home bought by its own id, the house whose door it is
-  behind (`west-1` to `east-9` in Overlook, `villa-1` to `villa-31` in Underbough), its one owner (an account owns one
-  home at most, `UNIQUE`), who else may come in (`private`, `company`, `guild` or `open`), what it cost and when;
-  deleting the account lets its home go. `GET /v1/homes/<house>` gives anyone signed in what that house's door offers
-  them: their own home, wherever it is, and the homes behind it whose owners let them in (open, their company's let to
-  its company, their guild's let to its guild), each by its id and its owner's username. The `dwellings` table keeps
-  each home's and cabin's pieces by its room's name, a cabin's entry, and the id of the change kept last. A home's or a
-  cabin's room asks over its binding: `home`, `dwelling`, and `settleDwelling`, which keeps a change in one batch with
-  its asker's character and vault as they stand after paying for it. The batch's first statement marks the dwelling
-  with the change's id only while all of it holds: the room's holder still holds the character, the dwelling is as the
-  room read it, and the home is free to buy (no one owns it, the asker owns none, and its room is that house's) or the
-  asker's own. Every statement after it (the
-  home's row bought, sold or its entry set, the vault, the character) waits on that mark, so all land or none does. It
-  answers `kept`, `refused` (nothing saved) or `lost` (another holds the character); a room whose answer was lost reads
-  the mark to learn whether its change was kept.
+- **Homes** ([[Decorating]],
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]): the `homes`
+  table keeps each home bought by its own id, the house whose door it is behind (`west-1` to `east-9` in Overlook,
+  `villa-1` to `villa-31` in Underbough), its one owner (an account owns one home at most, `UNIQUE`), who else may come
+  in (`private`, `company`, `guild` or `open`), what it cost and when; deleting the account lets its home go.
+  `GET /v1/homes/<house>` gives anyone signed in what that house's door offers them: their own home, wherever it is, and
+  the homes behind it whose owners let them in (open, their company's let to its company, their guild's let to its
+  guild), each by its id and its owner's username. The `dwellings` table keeps each home's and cabin's pieces by its
+  room's name, a cabin's entry, and the id of the change kept last. A home's or a cabin's room asks over its binding:
+  `home`, `dwelling`, and `settleDwelling`, which keeps a change in one batch with its asker's character and vault as
+  they stand after paying for it. The batch's first statement marks the dwelling with the change's id only while all of
+  it holds: the room's holder still holds the character, the dwelling is as the room read it, and the home is free to
+  buy (no one owns it, the asker owns none, and its room is that house's) or the asker's own. Every statement after it
+  (the home's row bought, sold or its entry set, the vault, the character) waits on that mark, so all land or none does.
+  It answers `kept`, `refused` (nothing saved) or `lost` (another holds the character); a room whose answer was lost
+  reads the mark to learn whether its change was kept.
 
 ## Find a Company
 

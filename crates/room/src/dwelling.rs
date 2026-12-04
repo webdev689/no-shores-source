@@ -1,7 +1,7 @@
-//! A home's or a ship's cabin's room (`home-<key>`, `cabin-<owner>`): a flat floor its host walls in and furnishes
-//! with blocks, whose host keeps its pieces and judges each batch by the decorating law. The room's part is the
-//! character's own: what its owner holds to pay with (their Aurem and the furniture they own), and the batch, a home
-//! bought or sold, settled on them all of it or none (`gear::furniture`).
+//! A home's or a ship's cabin's room (`home-<house>-<id>`, `cabin-<owner>`): a flat floor its host walls in and
+//! furnishes with blocks, whose host keeps its pieces and judges each batch by the decorating law. The room's part is
+//! the character's own: what its owner holds to pay with (their Aurem and the furniture they own), and the batch, a
+//! home bought or sold, settled on them all of it or none (`gear::furniture`).
 
 use crate::{PlayerId, Room};
 

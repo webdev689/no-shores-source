@@ -42,11 +42,13 @@ status: in force
 - **The stair is an open one with a rail**: separate wooden steps on side boards, open underneath, with a handrail on
   posts along its open side. It stays along the back wall, and every two-storey house keeps its upper floor as it is.
 
-Built on [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]], which made Overlook's buildings
-with doors homes to buy, and [[Underbough as Claude Builds It]], which left what its houses do unsettled. It replaces
-in part [[Ranged Picks Off and Melee Kills, After Vermintide]] (the most Aurem held) and
-[[Decorating and Homes as Claude Builds Them]] (one home to a door). Its rules are in [[Decorating]] ("Homes"),
-[[Accounts]] ("Homes"), [[Explore Hubs]] and [[Gear]] ("Limits").
+Built on [[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]], which made Overlook's
+buildings with doors homes to buy, and [[Underbough as Claude Builds It]], which left what its houses do unsettled. It
+replaces in part [[Ranged Picks Off and Melee Kills, After Vermintide]] (the most Aurem held),
+[[Decorating and Homes as Claude Builds Them]] (one home to a door) and
+[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]] (what a player does with a house,
+left waiting). Its rules are in [[Decorating]] ("Homes"), [[Accounts]] ("Homes"), [[Explore Hubs]] and [[Gear]]
+("Limits").
 
 ## Claude's calls
 
@@ -62,4 +64,4 @@ in part [[Ranged Picks Off and Melee Kills, After Vermintide]] (the most Aurem h
 | The open stair's parts | Oak treads 5 cm thick housed in a string 5 cm thick either side, 29 cm deep under the nosings; a handrail 0.9 m over the nosings on two balusters a tread, from a newel at the foot to one at the head; the same rail 0.9 m over the floor round the well upstairs on each side but the head's, behind it too where the floor runs on there, kept clear of furniture. One walks under its high end, where 1.8 m clears it, and neither steps off its open side nor walks into its well | The owner's open stair with a rail; 0.9 m is a stair rail's height; the rail round the well keeps one upstairs from walking into it |
 | Coming in | A player comes in on the ground floor by the door, under any storey over it | The door is downstairs |
 | Furnishing upstairs | A piece is placed on the floor of the storey the player stands in, its lift from that floor; only that storey's pieces are faced to move; a piece under the ground storey's ceiling is that storey's and one from it up the upper's, so none is lifted or sunk into the other; a house's cap counts both storeys' floors | The placer works as it does downstairs |
-| Its price | 250 Aurem a square metre of both storeys' floors, rounded to the Aurem: 14,000 to 65,000 | The owner's "Raise cap to 100k", with Overlook's price a metre |
+| How its price is worked out | Overlook's price a metre, 250 Aurem (12,000 for a 48 m² home), times both storeys' floors, rounded to the Aurem | A price the owner's answer kept, the same everywhere for the same floor |

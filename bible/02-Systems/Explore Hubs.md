@@ -70,8 +70,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   would fill it, stand swung open into the town, and a stone wall 6 m tall runs from the towers up either bank. Nothing
   there is pressed: a body walks under the arch and out along the ride, a straight path of earth 4 m wide cut due east
   through the forest on a floor 14 m wide at the land's own height, running 2.3 km from the gate so its end never shows.
-  The town's section runs out along it to 2,150 m east of the oak (`RIDE_SECTION_M`), 20 m wide for the first 400 m,
-  where the dell's banks fall away beside it, and 80 m wide on through level forest (`RIDE_NARROW_M`). The town still
+  The town's section runs out along it to 2,150 m east of the oak (`RIDE_SECTION_M`): 20 m wide from the cut in the
+  dell's banks, 160 m east of the oak, to 400 m east of it, where the banks fall away beside it, and 80 m wide on
+  through level forest (`RIDE_NARROW_M`). The town still
   stands round the middle of the drawn ring, and a node's middle and its sheet on the held map are its town's
   (`laidNodes`, `landSheetOf`).
 - **Its layout.** The settle lays each hub after every other node, and its claim comes after theirs among the claims

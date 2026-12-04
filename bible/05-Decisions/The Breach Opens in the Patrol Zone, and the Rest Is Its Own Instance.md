@@ -19,4 +19,7 @@ status: in force
 - **The opening encounter is fought there**, in the shared patrol zone, in view of the other players in it.
 - **The rest of the Breach is its own instance**, which the company goes into once the opening is won.
 
+Replaced in part by [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]: the
+Breach's gate stands in Underbough, so its beginning and its opening encounter are there, not in the patrol zone.
+
 How it works: [[Breaches]]; Claude's calls in [[The Drowned Vale as Claude Builds It]].

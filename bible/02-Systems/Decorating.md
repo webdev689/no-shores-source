@@ -17,6 +17,7 @@ code:
   - client/src/game/decor/dwellingLooks.ts
   - client/src/game/decor/decoratePage.ts#decoratePage
   - client/src/game/decor/homeDoors.ts#homeUseAt
+  - client/src/game/decor/villaHouses.ts
   - client/src/game/guild/decorPlacing.ts
   - client/src/game/codedModules.ts
   - client/src/game/builtModule.ts
@@ -25,6 +26,7 @@ code:
   - server/dwellingHost.ts#DwellingHost
   - server/accounts/homes.ts
   - server/accounts/migrations/20261129210000_homes.sql
+  - server/accounts/migrations/20261203210000_homes_owners.sql
   - crates/gear/src/furniture.rs
   - crates/room/src/dwelling.rs
   - crates/city/src/hub/homes.rs
@@ -32,8 +34,8 @@ code:
 ---
 # Decorating
 
-A player decorates their own home in Overlook and their ship's cabin, as DFO's homes were decorated, and a guild its
-outposts ([[Outposts]]): one law judges every piece, one placer stands it, one catalogue offers it
+A player decorates their own home, in Overlook or Underbough, and their ship's cabin, as DFO's homes were decorated,
+and a guild its outposts ([[Outposts]]): one law judges every piece, one placer stands it, one catalogue offers it
 ([[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's Was, Refined]], [[Pick - Decorating and Homes]]; the
 calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
 
@@ -146,7 +148,7 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   at the next way in.
 - **Who comes in.** A home's or a cabin's room lets in its owner and, as its owner sets it, their company, their guild
   or anyone; a home no one owns lets anyone in to buy it. Inside, E by the door leaves: a home back before its door in
-  Overlook (the social space's room stands the player where they last stood in it), a cabin back to the sea.
+  its town (the social space's room stands the player where they last stood in it), a cabin back to the sea.
 - **Rooms and stores.** Each home and cabin is a room of its own (`home-<house>-<id>`, its id 16 hex digits minted by
   the page as the player goes in to buy; `cabin-<owner's account key>`): a flat floor walled in above its ceiling and
   lidded at it, so no run, jump or climb leaves it, a climb stopped under the lid; one arriving stood on its floor,
