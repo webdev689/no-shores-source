@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { FISH_PICTURES } from '../../combat/fishPictures.ts';
+import { FISH } from '../fishing/fishWords.ts';
+import { fishSections } from './fishTab.ts';
+
+/** Gear holding `fish` of each kind by its number and the biggest of each (centimetres), every other kind none. */
+const gearOf = (fish: Record<number, number>, biggest: Record<number, number>) => ({
+  fish: FISH.map((unused, kind) => fish[kind] ?? 0),
+  fishBiggest: FISH.map((unused, kind) => biggest[kind] ?? 0),
+});
+
+test("the Fish tab lists every kind under its waters, dark until caught, the gear's counts and biggest on it", () => {
+  // Two Copper Bream (the bigger 44 cm) and a 488 cm Storm Marlin.
+  const sections = fishSections({ gear: gearOf({ 5: 2, 18: 1 }, { 5: 44, 18: 488 }) as never });
+  assert.deepEqual(
+    sections.map((section) => [section.heading, section.entries.length]),
+    [
+      ['Cold shores', 4],
+      ['Mild shores', 4],
+      ['Warm shores', 4],
+      ['Off the deck', 6],
+      ['Every water', 1],
+    ],
+  );
+  const entries = sections.flatMap((section) => section.entries);
+  assert.equal(entries.length, FISH.length, 'every kind once');
+  assert.equal(FISH_PICTURES.length, FISH.length, 'every kind has its picture');
+  const bream = entries.find((entry) => entry.name === 'Copper Bream');
+  assert.deepEqual(
+    [bream?.found, bream?.held, bream?.words, bream?.source],
+    [true, 2, 'Biggest 44 cm.', 'Mild shores'],
+  );
+  const marlin = entries.find((entry) => entry.name === 'Storm Marlin');
+  assert.deepEqual(
+    [marlin?.found, marlin?.words, marlin?.source],
+    [true, 'Biggest 4.9 m.', 'Off the deck, in a storm'],
+  );
+  const squid = entries.find((entry) => entry.name === 'Lantern Squid');
+  assert.deepEqual([squid?.found, squid?.words, squid?.source], [false, 'Not caught yet.', 'Off the deck, at night']);
+  assert.equal(entries.filter((entry) => entry.found).length, 2);
+});
+
+test('a kind once caught stays lit after every one of it is traded to the Angler', () => {
+  const entries = fishSections({ gear: gearOf({}, { 18: 488 }) as never }).flatMap((section) => section.entries);
+  const marlin = entries.find((entry) => entry.name === 'Storm Marlin');
+  assert.deepEqual([marlin?.found, marlin?.held, marlin?.words], [true, 0, 'Biggest 4.9 m.']);
+});
