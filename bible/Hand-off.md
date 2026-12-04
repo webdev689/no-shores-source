@@ -241,7 +241,7 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   merge (no one in a home or buying one, no company in a Breach run). It carries #372's houses' quests, merged in at the
   owner's word, and all of it merges with #369, the one pull request the owner wants, whose description carries the
   steps before merging. Four questions on Underbough wait in [[Open Questions]] under Explore, and two on the houses'
-  quests, and four on what else gives materials every time. One thing in it needs the owner's named yes, as deploys
+  quests. One thing in it needs the owner's named yes, as deploys
   do: the rooms deploy even when the accounts' deploy fails after their migration (`rooms.yml`).
 - **Life skills and Explore's forest (#369)**: try the four skills and the forest on the Test Ground (its course's
   tree, rock, patch and pond; its panel's levels and its Explore button); read Claude's calls

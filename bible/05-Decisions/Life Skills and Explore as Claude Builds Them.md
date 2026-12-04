@@ -88,4 +88,4 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 
 Replaced in part by
 [[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: a body's and
-a cache's material one time in ten.
+a cache's material one time in ten, and a body's Aurem every time.

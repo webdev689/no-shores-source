@@ -161,14 +161,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   afresh in the background when the game changes), a second visit would reach the character screen sooner. Should
   the game keep them?
 - **Chests** ([[Pick - Chest]]): the chest model from DFO is recorded as one the owner supplied. Is it?
-- **What else gives materials every time**, now that chests and what is searched give them one time in ten
-  ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]):
-  - Wreckage at sea, a wreck searched ashore and a floating chest always give Timber, Canvas or Iron. One time in ten
-    too, or always?
-  - A public event's chest always gives Fragments. One time in ten too, or always?
-  - A Breach's hidden chest always gives Essence. One time in ten too, or always?
-  - A body searched in Explore's forest now gives nothing about three times in four (Aurem about one time in eight, a
-    material one time in ten). Should a body always give some Aurem, as a chest does?
 - **The first Breach's new mechanics**, proposed by the audits and not built
   ([[The Drowned Vale as Claude Builds It]]). The owner: "Not now".
   - Should the Keepers be warded at Hard, so the crossing's rule binds?
