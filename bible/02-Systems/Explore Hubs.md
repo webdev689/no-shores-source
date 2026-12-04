@@ -70,8 +70,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   would fill it, stand swung open into the town, and a stone wall 6 m tall runs from the towers up either bank. Nothing
   there is pressed: a body walks under the arch and out along the ride, a straight path of earth 4 m wide cut due east
   through the forest on a floor 14 m wide at the land's own height, running 2.3 km from the gate so its end never shows.
-  The town's section runs out along it to 2,150 m east of the oak (`RIDE_SECTION_M`), 20 m wide for the first 400 m,
-  where the dell's banks fall away beside it, and 80 m wide on through level forest (`RIDE_NARROW_M`). The town still
+  The town's section runs out along it to 2,150 m east of the oak (`RIDE_SECTION_M`): 20 m wide from the cut in the
+  dell's banks, 160 m east of the oak, to 400 m east of it, where the banks fall away beside it, and 80 m wide on
+  through level forest (`RIDE_NARROW_M`). The town still
   stands round the middle of the drawn ring, and a node's middle and its sheet on the held map are its town's
   (`laidNodes`, `landSheetOf`).
 - **Its layout.** The settle lays each hub after every other node, and its claim comes after theirs among the claims
@@ -97,7 +98,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   40 m either side of the ride to its end, past the section's (the town's `wooded`), in nine squares of ten, thinning to
   none 120 m past their edge; each at least 2.5 m off every floor as laid (on the level
   ground where a floor's edge wanders out too), on dry ground, up the banks' rocky risers as on their ledges and tops so
-  their crowns close over the faces, its crown clear of all the town stands. Along each lane, about
+  their crowns close over the faces, its crown clear of all the town stands, roofs, eaves and walls up the banks too,
+  by as far as its kind's leaves reach at its largest (an oak 5.5 m, a pine 7.4). Along each lane, about
   every 24 m on either side, a great one grown 1.7 times over stands at the foot of the bank, its crown reaching out
   over the lane, and down the ride to its end. The ride leaves the dell through a cut in its bank, its sides 12 to
   16 m high for 50 m past the gate and falling away over the next 100 m, and from 200 m past the gate it runs through
@@ -137,8 +139,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 
 ## Limits
 
-- Underbough is the only hub. Its ride's end leads into its forest's first block ([[Explore's Forest]], "Riding it");
-  past the ride's end on the section a body is warned back.
+- Underbough is the only hub. Its ride's end is the way into the first block of its forest ([[Explore's Forest]],
+  "Riding it").
 - A body climbs the gatehouse's towers and wall as any wall on the land; they stand inside the section, so a body on
   them is not warned back.
 - A rider galloping on the horse's boost can leave the ride's arm, climb the dell's banks where they fall away beside

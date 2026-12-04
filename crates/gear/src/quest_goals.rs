@@ -28,6 +28,7 @@ pub enum GoalKind {
     Scavenge,
     Waves,
     DeadSearched,
+    Dungeon,
     Enter,
     Escort,
     Tail,
@@ -60,6 +61,7 @@ impl GoalKind {
             | Self::Scavenge
             | Self::Waves
             | Self::DeadSearched
+            | Self::Dungeon
             | Self::Enter
             | Self::Buy
             | Self::Wear
@@ -108,8 +110,8 @@ pub struct Reach {
     pub place: String,
 }
 
-/// Foes falling that the player struck: where, of which types, of what rank or higher, on what kind of island, each
-/// only where it is named; and a group stood at its place.
+/// Foes falling that the player struck: where, of which types, of what rank or higher, on what kind of island, felled
+/// by the player's own Art's spell (`art`), each only where it is named; and a group stood at its place.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Slay {
@@ -119,6 +121,8 @@ pub struct Slay {
     pub types: Vec<String>,
     pub rank: Option<String>,
     pub island: Option<String>,
+    #[serde(default)]
+    pub art: bool,
     #[serde(default)]
     pub spawn: Foes,
 }
@@ -276,6 +280,7 @@ pub enum Goal {
     /// A dead body searched in a block of a hub town's forest.
     #[serde(rename = "dead_searched")]
     DeadSearched(Plain),
+    Dungeon(Plain),
     Enter(Arrival),
     Escort(Escort),
     Tail(Tail),
@@ -340,6 +345,7 @@ impl Goal {
             Goal::Scavenge(_) => GoalKind::Scavenge,
             Goal::Waves(_) => GoalKind::Waves,
             Goal::DeadSearched(_) => GoalKind::DeadSearched,
+            Goal::Dungeon(_) => GoalKind::Dungeon,
             Goal::Enter(_) => GoalKind::Enter,
             Goal::Escort(_) => GoalKind::Escort,
             Goal::Tail(_) => GoalKind::Tail,
@@ -379,6 +385,7 @@ impl Goal {
             | Goal::Scavenge(_)
             | Goal::Waves(_)
             | Goal::DeadSearched(_)
+            | Goal::Dungeon(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
             | Goal::Ride(_)
@@ -406,6 +413,7 @@ impl Goal {
             | Goal::Scavenge(_)
             | Goal::Waves(_)
             | Goal::DeadSearched(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Escort(_)
             | Goal::Tail(_)
@@ -438,6 +446,7 @@ impl Goal {
             | Goal::Scavenge(_)
             | Goal::Waves(_)
             | Goal::DeadSearched(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -465,6 +474,7 @@ impl Goal {
             | Goal::Scavenge(_)
             | Goal::Waves(_)
             | Goal::DeadSearched(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Tail(_)
             | Goal::Puzzle(_)
@@ -499,6 +509,7 @@ impl Goal {
             | Goal::Scavenge(_)
             | Goal::Waves(_)
             | Goal::DeadSearched(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -546,6 +557,7 @@ impl Goal {
             Goal::Scavenge(_) => matches!(event, Event::Scavenge),
             Goal::Waves(_) => matches!(event, Event::Waves),
             Goal::DeadSearched(_) => matches!(event, Event::DeadSearched),
+            Goal::Dungeon(_) => matches!(event, Event::Finished),
             Goal::Enter(enter) => matches!(event, Event::Enter(node) if *node == enter.node),
             Goal::Escort(_) => stepped(GoalKind::Escort),
             Goal::Tail(_) => stepped(GoalKind::Tail),
@@ -581,7 +593,7 @@ impl Slay {
             .as_deref()
             .is_none_or(|rank| ranks.iter().position(|it| *it == rank) < Some(usize::from(kill.rank)));
         let island = self.island.as_ref().is_none_or(|island| kill.island == Some(island.as_str()));
-        node && place && types && rank && island
+        node && place && types && rank && island && (!self.art || kill.art)
     }
 }
 

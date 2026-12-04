@@ -168,7 +168,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Should the Spire keep each third?
   - Should a pad have a way to call the Steward's order without voice?
   - Should a new sound warn of danger?
-  - Should the Sunken Gate's area sink into the Saltgrass Downs?
+  - Should the Sunken Gate's area sink into the Saltgrass Downs? (Since asked, the gate stands in Underbough, in a
+    hollow cut into a cliff off Gate Lane, [[Underbough as Claude Builds It]].)
 - **The dungeons** ([[Dungeons as Claude Builds Them]]). The owner: "Later".
   - Are the dungeons' rooms and their encounters as wanted?
   - Should the timers keep the rows DFO's timers window laid?

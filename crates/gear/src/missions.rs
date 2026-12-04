@@ -3,7 +3,9 @@
 //! quest place its mouth's door is, the landing zone nearest that mouth, the dungeon it lays (its seed, the style of
 //! every block but the last, the last one's, and each block's storeys), its fights in the order the way meets them
 //! (each a quest place and the foes it stands, by the roster's names and ranks), its boss's place and type, and the
-//! notice its boss's fall gives.
+//! notice its boss's fall gives. A house's mission names its house: only that house's pledged go into its run, and
+//! the three houses' missions of one number, each id the house's key and the number, are laid alike, each dressed in
+//! its own foes, boss and words.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -50,6 +52,9 @@ pub struct MissionDef {
     /// Whether players walk it: one not yet live is laid, entered and walked in developers' test rooms alone.
     #[serde(default)]
     pub live: bool,
+    /// The house whose quest it is, by its key in `content/gear/factions.json`; none for the story's.
+    #[serde(default)]
+    pub house: Option<String>,
     /// Its patrol zone's landing zone nearest its mouth, by name: where its tile on the island lands the player.
     pub landing: String,
     pub seed: u32,
@@ -90,6 +95,27 @@ pub fn live_for(quest: &crate::quests::QuestDef) -> bool {
     !goals().any(|goal| unshipped().any(|mission| mission.holds(&goal.goal)))
 }
 
+/// A house's mission's number: its id past its house's key and a dash, from 1, spelled one way.
+fn numbered(mission: &MissionDef) -> Option<u8> {
+    let spelled = mission.id.strip_prefix(mission.house.as_deref()?)?.strip_prefix('-')?;
+    spelled.parse::<u8>().ok().filter(|number| *number > 0 && number.to_string() == spelled)
+}
+
+/// What keeps a house's mission from the rules: a house of none, an id not the house's key and a number, or a run
+/// laid otherwise than an earlier house's mission of that number.
+fn house_problem(mission: &MissionDef, house: &str, before: &[MissionDef]) -> Option<String> {
+    let id = &mission.id;
+    if crate::factions::factions().factions.iter().all(|faction| faction.key != house) || numbered(mission).is_none() {
+        return Some(format!("{id}: its house is none, or its id is not the house's key and a number"));
+    }
+    let laid = |other: &MissionDef| (other.seed, other.style.clone(), other.last.clone(), other.storeys.clone());
+    let unlike = before
+        .iter()
+        .find(|other| other.house.is_some() && numbered(other) == numbered(mission))
+        .is_some_and(|other| laid(other) != laid(mission));
+    unlike.then(|| format!("{id}: laid otherwise than another house's mission of its number"))
+}
+
 /// The file as it reads.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -117,6 +143,9 @@ impl MissionsDef {
             }
             if mission.mouth.is_empty() || mission.fights.iter().any(|fight| fight.foes.is_empty()) {
                 problems.push(format!("{id}: its mouth is unnamed, or a fight stands no one"));
+            }
+            if let Some(house) = &mission.house {
+                problems.extend(house_problem(mission, house, &self.missions[..at]));
             }
         }
         problems
@@ -160,6 +189,28 @@ mod tests {
         assert_eq!((first.fights.len(), first.storeys.len()), (4, 5), "four fights before the boss, a block each");
         assert_eq!(of_node("saltgrass-downs").count(), 1);
         assert_eq!(of_node("highwater-fells").count(), 0);
+        assert_eq!(of_node("underbough").filter(|mission| mission.house.is_some()).count(), 9, "three a house");
+    }
+
+    #[test]
+    fn a_houses_mission_names_a_house_its_id_is_the_houses_and_one_of_its_number_is_laid_alike() {
+        let file = |missions: Vec<super::MissionDef>| super::MissionsDef { missions }.problems().len();
+        let (storm, lamp) = (mission("stormcallers-1").unwrap().clone(), mission("lamplighters-1").unwrap().clone());
+        assert_eq!(file(vec![storm.clone(), lamp.clone()]), 0);
+        let mut unlaid = lamp.clone();
+        unlaid.seed += 1;
+        assert_eq!(file(vec![storm.clone(), unlaid]), 1, "laid otherwise than the Stormcallers' first");
+        let mut second = lamp.clone();
+        (second.id, second.seed) = ("lamplighters-2".to_owned(), lamp.seed + 1);
+        assert_eq!(file(vec![storm.clone(), second]), 0, "a mission of another number is laid its own way");
+        let mut nobody = storm.clone();
+        (nobody.id, nobody.house) = ("tithe-1".to_owned(), Some("tithe".to_owned()));
+        assert_eq!(file(vec![nobody]), 1, "a house of none");
+        for id in ["lamplighters-1", "stormcallers-first", "stormcallers-01", "stormcallers-+1", "stormcallers-0"] {
+            let mut misnamed = storm.clone();
+            misnamed.id = id.to_owned();
+            assert_eq!(file(vec![misnamed]), 1, "{id} is not the house's key and a number");
+        }
     }
 
     #[test]

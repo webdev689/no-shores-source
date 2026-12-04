@@ -141,7 +141,9 @@ distance.
 - **The Breach's gate stands in Underbough**, off to the side in an area of its own, set into a cliffside.
 - **Claude builds the first iteration of Underbough** in full, as detailed and precise as it can be, before coming
   back to the owner.
-- **Public events are reworked**, later. What a player does with a house waits too.
+- **Public events are reworked**, later. What a player does with a house waits too. Replaced in part by
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]: a house in
+  Underbough is bought and furnished as a home in Overlook is.
 - **The wilderness is made procedurally and changes each week**, so players can always run into each other.
 - **It is built of handcrafted blocks**, much as the Passages are, made to be laid procedurally. They vary: some
   larger, some smaller, some a long narrow path. The horse still has a place in them.
@@ -152,4 +154,5 @@ distance.
 It replaces [[The First Region Becomes Three Themed Zones, Linked by Linear Ways]], decided earlier the same day and
 never built; [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]; and, in part,
 [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (Saltmere's one patrol zone, its design
-pass and the Breach's gate). Its questions are in [[Open Questions]].
+pass and the Breach's gate) and [[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]] (where its
+beginning stands). Its questions are in [[Open Questions]].

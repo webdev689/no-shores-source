@@ -24,10 +24,12 @@ fn baked() -> Vec<bake::NodeFile> {
 }
 
 /// A node's room as its file opens it, its places, its runs' ways in and its paths named, and a patrol zone's
-/// entrances and its missions' mouths laid, each mouth's door one of its places.
+/// entrances and its missions' mouths laid, each mouth's door one of its places; a fall kills in a social space, as
+/// the rooms' worker opens one (`room-wasm`'s `node_door`).
 pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
-    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+    let falls_kill = node.kind == crate::NodeKind::Social;
+    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill };
     let (floor, levels) = (Floor::land(node.ground.clone()), gear::world::island_levels(&node.continent));
     let arena = crate::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
     let mut room = Room::garrisoned_round(floor, blocks, section, node.kind, (&node.id, levels), arena);

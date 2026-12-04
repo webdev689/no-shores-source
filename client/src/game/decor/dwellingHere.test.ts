@@ -226,6 +226,35 @@ test("upstairs in a house of Underbough's, a held piece stands on the floor the 
   here.use(6, 2.9, Math.PI, 0)?.run();
   assert.equal(placingNow()?.moving, 'keptkept', 'the one downstairs');
   letGo();
+  // Lifted from the ground through its ceiling, or lowered from upstairs through its floor, it is not placed.
+  here.hold('chair');
+  const lifted = (lift: number) => Object.assign(placingNow()?.holding ?? {}, { lift });
+  lifted(2.8);
+  here.props(undefined, [3.1, 3.05], Math.PI / 2, 0);
+  assert.deepEqual([here.ghost?.z, here.refusal], [2.8, 'It would go through the ceiling.'], 'from the ground');
+  lifted(-0.5);
+  here.props(undefined, [3.1, 3.05], Math.PI / 2, 2.95);
+  assert.deepEqual([here.ghost?.z, here.refusal], [2.45, 'It would go through the floor.'], 'from upstairs');
+  letGo();
+  const [doorX, doorY] = here.dwelling.door;
+  assert.equal(here.use(doorX, doorY + 0.7, Math.PI, 2.95)?.words, 'Decorate', 'upstairs over the door, no way out');
+  assert.equal(here.use(doorX, doorY + 0.7, Math.PI, 0)?.words, 'Leave', 'at the door, downstairs');
+});
+
+test('a hung piece is first held as high as it fits under the ceiling of the storey the player stands in, 1.6 m at most', () => {
+  const { here } = standing({ ...VIEW, key: 'villa-1', pieces: [] }, false, 'villa-1');
+  for (const [z, ceiling] of [
+    [0, 2.7],
+    [2.95, 2.5],
+  ] as const)
+    for (const piece of CATALOGUE.filter((each) => each.hangs && each.size[2] <= ceiling)) {
+      here.props(undefined, [3.1, 3.05], Math.PI / 2, z);
+      here.hold(piece.id);
+      here.props(undefined, [3.1, 3.05], Math.PI / 2, z);
+      assert.notEqual(here.refusal, 'It would go through the ceiling.', `${piece.id} from ${z} m`);
+      assert.ok((placingNow()?.holding?.lift ?? 0) <= 1.6, piece.id);
+      letGo();
+    }
 });
 
 test("the host's word of the home as it stands keeps the player's unconfirmed draft on it", () => {

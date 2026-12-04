@@ -34,7 +34,7 @@ fn defs() -> (&'static QuestsDef, usize) {
 
 /// A foe's fall anywhere.
 const FELLED: Event<'static> =
-    Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None });
+    Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None, art: false });
 
 /// A character pledged to the first house with every road done, so only the story counts.
 fn pledged_past_the_roads(defs: &QuestsDef) -> Character {
@@ -215,6 +215,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
         foe: "Collector",
         rank: 1,
         island: None,
+        art: false,
     });
     for _ in 0..3 {
         assert!(character.tell_in(defs, &guard), "a guard felled at the mouth");
@@ -237,7 +238,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
 fn a_story_whose_mission_is_not_live_is_walked_by_the_test_character_alone() {
     let defs = crate::quests::quests();
     let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
-    assert!(crate::missions::missions().missions.iter().any(|mission| !mission.live), "a mission not yet shipped");
+    assert!(!crate::missions::mission("mission-1").expect("the story's first").live, "its mission not yet shipped");
     let mut player = Character::starting();
     player.quests = std::mem::take(&mut player.quests).kept_in(defs);
     player.allegiance.pledge = 1;

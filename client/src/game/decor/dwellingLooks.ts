@@ -17,7 +17,7 @@ import { type Coded, type CodedBox, boxesModule, codeModule } from '../codedModu
 import { DRAWN_MATERIALS, type Material, STRIDE } from '../eventPropsPack.ts';
 import { CATALOGUE, cataloguePiece } from './catalogue.ts';
 import type { Placed, Rect } from './decorLaw.ts';
-import { CABIN, type Dwelling, HOME, HOME_KEYS, dwellingIn } from './dwellings.ts';
+import { CABIN, type Dwelling, HOME, HOME_KEYS, STAIR_M, type Stair, dwellingIn, nosingAt } from './dwellings.ts';
 import { openOver } from './dwellingKeep.ts';
 import { UNIQUE_LAMPS, UNIQUE_LOOKS, uniqueModel } from './uniqueLooks.ts';
 
@@ -119,7 +119,7 @@ const UPPER_WINDOW_M: Point3 = [0.9, 1.05, 0.7];
  *  floor over them, open over the stair up its back wall and jettied out as the house is outside; windows in its
  *  front, and at the back where no stair climbs it; and a lantern hung in each storey. */
 export function villaShell(dwelling: Dwelling): CodedBox[] {
-  const { space, solids, well } = dwelling;
+  const { space, stair, well } = dwelling;
   const { floor, height, upper } = space;
   const top = upper ? upper.level + upper.height : height;
   const roofed = upper?.floor ?? floor;
@@ -129,7 +129,7 @@ export function villaShell(dwelling: Dwelling): CodedBox[] {
     ...storeyWalls(floor, 0, height),
     ...joists(floor, height, well),
     ...villaDoor(dwelling.door[0]),
-    ...solids.map(([west, north, east, south, high]) => box([west, north, 0], [east, south, high], 'timber')),
+    ...(stair && upper ? stairShell(stair, height, upper.floor[3]) : []),
   ];
   const [, , wide, deep] = floor;
   const front = [1.3, wide - 1.3].filter((x) => Math.abs(x - dwelling.door[0]) >= 1.4);
@@ -145,6 +145,78 @@ export function villaShell(dwelling: Dwelling): CodedBox[] {
     ...[wide / 4, (wide * 3) / 4].flatMap((x) => villaWindow(x, upper.floor[1], 1, upper.level, UPPER_WINDOW_M)),
     ...villaWindow(wide / 2, upper.floor[3], -1, upper.level, UPPER_WINDOW_M),
   );
+  return boxes;
+}
+
+/** How far apart the balusters round a well stand, metres. */
+const BALUSTERS_EVERY_M = 0.14;
+
+/** An open stair as built (`dwellings.ts` `stairSolids`), its storey's ceiling at `ceiling` and the floor over it
+ *  running back to `back`: its treads housed in a string either side; its rail over its open side on balusters, two a
+ *  tread, from a newel at its foot to one at its head; and the rail round its well on the floor over it, on
+ *  balusters, each side but its head's. */
+export function stairShell(stair: Stair, ceiling: number, back: number): CodedBox[] {
+  const { west, north, south, tread, rise, treads } = stair;
+  const { string, stringDeep, rail, railWide, railDeep, baluster, newel, newelOver } = STAIR_M;
+  const [east, level] = [west + treads * tread, (treads + 1) * rise];
+  const climbing = (low: Point3, high: Point3): CodedBox => ({ ...box(low, high, 'timber'), slope: rise / tread });
+  const [inRail, outRail] = [north + (railWide - baluster) / 2, north + (railWide + baluster) / 2];
+  const boxes = Array.from({ length: treads }, (_unused, step) => {
+    const top = (step + 1) * rise;
+    return box(
+      [west + step * tread, north + string, top - STAIR_M.tread],
+      [west + (step + 1) * tread, south - string, top],
+      'timber',
+    );
+  });
+  boxes.push(
+    climbing([west, north, rise - stringDeep], [east, north + string, rise]),
+    climbing([west, south - string, rise - stringDeep], [east, south, rise]),
+    climbing([west, north, rise + rail - railDeep], [east, north + railWide, rise + rail]),
+    ...Array.from({ length: treads * 2 }, (_unused, nth) => {
+      const [from, to] = [
+        west + ((nth + 0.5) * tread) / 2 - baluster / 2,
+        west + ((nth + 0.5) * tread) / 2 + baluster / 2,
+      ];
+      return box([from, inRail, nosingAt(stair, from)], [to, outRail, nosingAt(stair, to) + rail - railDeep], 'timber');
+    }),
+    box([west - newel / 2, north, 0], [west + newel / 2, north + newel, rise + rail + newelOver], 'timber'),
+    box([east - newel, north - railWide, ceiling], [east, north + railWide, level + rail + newelOver], 'timber'),
+  );
+  // Round the well upstairs: along its open side to the head's newel, down its foot's end, and behind it if the floor
+  // runs on there, each a rail on balusters with a post where it turns or ends.
+  const behind = back > south;
+  const runs: [Rect, 0 | 1][] = [
+    [[west - railWide, north - railWide, east - newel, north], 0],
+    [[west - railWide, north, west, behind ? south + railWide : south], 1],
+    ...(behind ? [[[west, south, east, south + railWide], 0] as [Rect, 0 | 1]] : []),
+  ];
+  for (const [[runWest, runNorth, runEast, runSouth], axis] of runs) {
+    const [from, to] = axis === 0 ? [runWest, runEast] : [runNorth, runSouth];
+    boxes.push(box([runWest, runNorth, level + rail - railDeep], [runEast, runSouth, level + rail], 'timber'));
+    for (let along = from + BALUSTERS_EVERY_M / 2; along < to - baluster; along += BALUSTERS_EVERY_M) {
+      const [lowX, highX] =
+        axis === 0
+          ? [along, along + baluster]
+          : [runWest + (railWide - baluster) / 2, runWest + (railWide + baluster) / 2];
+      const [lowY, highY] =
+        axis === 0
+          ? [runNorth + (railWide - baluster) / 2, runNorth + (railWide + baluster) / 2]
+          : [along, along + baluster];
+      boxes.push(box([lowX, lowY, level], [highX, highY, level + rail - railDeep], 'timber'));
+    }
+  }
+  const posts: [number, number][] = [
+    [west - railWide, north - railWide],
+    ...(behind
+      ? ([
+          [west - railWide, south],
+          [east - railWide, south],
+        ] as [number, number][])
+      : []),
+  ];
+  for (const [x, y] of posts)
+    boxes.push(box([x, y, level], [x + railWide, y + railWide, level + rail + newelOver], 'timber'));
   return boxes;
 }
 

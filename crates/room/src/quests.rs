@@ -306,14 +306,14 @@ impl Room {
 
     /// A foe's fall a player struck: its roster's name and rank's number, where it fell; on a sea island only for one
     /// who landed.
-    pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2]) {
+    pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2], art: bool) {
         let island = self.island_kind().filter(|_| self.landed(player));
         let (node, places) = (self.quests.node.as_deref(), self.quests.places.as_slice());
         tell_one(
             &mut self.players,
             self.quests.defs,
             player,
-            &Event::Kill(Kill { node, at, places, foe, rank, island }),
+            &Event::Kill(Kill { node, at, places, foe, rank, island, art }),
         );
     }
 
@@ -355,6 +355,7 @@ impl Room {
                     | Goal::Scavenge(_)
                     | Goal::Waves(_)
                     | Goal::DeadSearched(_)
+                    | Goal::Dungeon(_)
                     | Goal::Enter(_)
                     | Goal::Buy(_)
                     | Goal::Wear(_)
@@ -496,6 +497,9 @@ impl Room {
 #[path = "atheric_quests.rs"]
 pub(crate) mod atheric;
 
+#[cfg(test)]
+#[path = "house_steps_tests.rs"]
+mod house_steps_tests;
 #[cfg(test)]
 #[path = "quests_tests.rs"]
 pub(crate) mod quests_tests;

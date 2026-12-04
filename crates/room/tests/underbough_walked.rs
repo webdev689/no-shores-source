@@ -2,7 +2,8 @@
 //! settled ground and boxes: from each arrival along its townsfolk's ways to the Mage's, the vault's and the mail's
 //! counters, the ones its file serves, and up Gate Lane to the Breach's gate, which its file seats; down Pathway Lane
 //! through the open gate and down the ride to its end, all in its section, past the dell's bank through level forest,
-//! and past the end outside it; and every built thing standing on the ground as it settled, none floating, none sunk.
+//! and past the end outside it; every built thing standing on the ground as it settled, none floating, none sunk; and
+//! no crown of its woods reaching over anything it stands.
 
 use movement::{Block, Blocks, Body, Controls, Mode, TICK_SECONDS, step_body};
 use room::{Floor, standing_on};
@@ -378,4 +379,42 @@ fn the_sunken_gates_hollow_closes_round_it_its_banks_rising_by_its_sides_and_its
         let behind = up(share * wide, -deep / 2.0 - 2.0);
         assert!(behind > 10.0, "behind its cliff, {share} of the way across, the ground stands only {behind:.1} m up");
     }
+}
+
+#[test]
+fn no_crown_of_its_woods_reaches_over_anything_the_town_stands_its_roofs_and_eaves_included() {
+    let town = town();
+    let (level, kinds) = (town.hub().level, layout::plantings::woods_of(Some("temperate-coast")));
+    use city::solids::Material;
+    // Everything the town stands up off its floor, at its full reach: a roof's eaves and a jetty past the walls.
+    let standing: Vec<[f64; 6]> = town
+        .layout
+        .seating
+        .solids
+        .iter()
+        .filter(|solid| !matches!(solid.material, Material::Paving | Material::Path | Material::Lawn | Material::Earth))
+        .map(city::solids::Solid::bounds)
+        .filter(|bounds| bounds[5] > level + 0.5)
+        .collect();
+    let mut into = Vec::new();
+    for planting in &town.layout.plantings {
+        let &(_, _, reach) =
+            kinds.iter().find(|(kind, ..)| *kind == planting.kind).expect("a kind of its climate's woods");
+        let reach = reach * planting.scale.unwrap_or(1.0);
+        for &at in &planting.points {
+            let met = standing.iter().find(|&&[west, north, east, south, ..]| {
+                let across = (west - at[0]).max(at[0] - east).max(0.0);
+                libm::hypot(across, (north - at[1]).max(at[1] - south).max(0.0)) < reach
+            });
+            if let Some(bounds) = met {
+                into.push(format!("{} at {at:.1?}, {reach:.1} m, over {bounds:.1?}", planting.kind));
+            }
+        }
+    }
+    assert!(
+        into.is_empty(),
+        "{} crowns reach over what the town stands: {:#?}",
+        into.len(),
+        &into[..into.len().min(12)]
+    );
 }

@@ -98,3 +98,7 @@ player's own: other players in the room do not see them.
 Replaced in part by [[Pirates Are Replaced by the Grey Tithe]]: the foes a road stands are the island's Grey Tithe.
 Replaced in part by [[The Saltgrass Fold-In as Claude Builds It]]: the tasks set in the Gullwing Vale and on the
 Driftwood Moors stand on the Saltgrass Downs, their lines reworded for its places.
+
+Replaced in part by [[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]]:
+every road's shape, its way round, the instance that ends it and its varied steps; where its Art, Tenets and fragments
+are given; and between missions the player goes back to the faction leader in Overlook, not told from afar.

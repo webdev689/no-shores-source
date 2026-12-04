@@ -27,7 +27,8 @@ enum DungeonAsked {
 }
 
 /// A run's ask: its dungeon, its tier (0 Normal, 1 Elite, 2 Abyss) and the Unix minute it opens; for a playlist's run
-/// of an Elite Dungeon, the level its foes stand at; for a guild dungeon's run of a sea island's, its guild's key.
+/// of an Elite Dungeon, the level its foes stand at; for a guild dungeon's run of a sea island's, its guild's key; for
+/// a run begun from the region panel, `region` (`regionDungeons.ts`).
 #[derive(Deserialize)]
 struct RunAsked {
     dungeon: DungeonAsked,
@@ -37,6 +38,8 @@ struct RunAsked {
     playlist: Option<u8>,
     #[serde(default)]
     guild: Option<String>,
+    #[serde(default)]
+    region: bool,
 }
 
 /// What a patrol's dungeon's run reads of its patrol's node file: whose it is, and whether it is locked.
@@ -74,6 +77,9 @@ pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
     let Some(mut room) = Room::dungeon_run(&of, tier, asked.minute) else { return false };
     if let Some(key) = guild {
         room.delve_for(&key);
+    }
+    if asked.region {
+        room.begun_from_region();
     }
     keep(Opened::Land { room: Box::new(room), node: None, refusal, sent: Box::default() });
     true

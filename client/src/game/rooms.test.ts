@@ -345,7 +345,7 @@ test('a test room reads as the run it stands for, marked a test; a Breach test o
     assert.equal(nodeOfRoom(none), null, none);
 });
 
-test('a story mission’s run reads back as its zone and its id at Normal, and every other spelling of it as none', () => {
+test('a mission’s run, a story’s or a house’s, reads back as its zone and its id at Normal, and every other spelling of it as none', () => {
   assert.deepEqual(nodeOfRoom('node-saltgrass-downs--mission-1--run-k3j4h5g6'), {
     id: 'saltgrass-downs',
     seas: 'normal',
@@ -361,8 +361,17 @@ test('a story mission’s run reads back as its zone and its id at Normal, and e
     'node-saltgrass-downs--elite--mission-1--run-k3j4h5g6',
     'node-highwater-fells--mission-1--run-k3j4h5g6',
     'node-saltgrass-downs--dungeon-0--mission-1--run-k3j4h5g6',
+    'node-underbough--veiled-4--test-k3j4h5g6',
+    'node-saltgrass-downs--veiled-3--test-k3j4h5g6',
   ])
     assert.equal(nodeOfRoom(other), null, other);
+  const none = { seas: 'normal', dungeon: null, playlist: null, guild: null, breach: null };
+  assert.deepEqual(nodeOfRoom('node-underbough--veiled-3--test-k3j4h5g6'), {
+    ...{ id: 'underbough', run: 'k3j4h5g6', mission: 'veiled-3', test: true, ...none },
+  });
+  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--story-1--test-k3j4h5g6'), {
+    ...{ id: 'saltgrass-downs', run: null, mission: null, story: 1, test: true, ...none },
+  });
 });
 
 test('the Worm’s Throat reads as a run of the Saltworm Warrens at Elite, and behind no other place', () => {

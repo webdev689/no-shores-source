@@ -16,6 +16,12 @@ Object.assign(globalThis, {
   },
 });
 const { aloneHost, alonePurse, coded, dwellingNode } = await import('./dwellingTrip.ts');
+const { AUREM_MOST, HOME_KEYS, dwellingIn, homePrice } = await import('./dwellings.ts');
+
+test("played alone, the purse buys any house's home, the dearest of Underbough's too, and holds no more than a character may", () => {
+  const dearest = Math.max(...[...HOME_KEYS].map((key) => homePrice(dwellingIn('home', key))));
+  assert.ok(alonePurse.aurem >= dearest && alonePurse.aurem <= AUREM_MOST, `${alonePurse.aurem} against ${dearest}`);
+});
 
 test("a home's way in reads the forged models' table again after a read that failed, never the cabin's mesh", async () => {
   failing = 1;

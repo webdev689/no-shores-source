@@ -340,3 +340,56 @@ test('no tree, shrub or grass grows where the land is drawn wholly rock, from a 
     }
   }
 });
+
+test("the ground's own trees keep their feet off the trees planted in their tile, as a wood planted over it", () => {
+  const cast = castOf('temperate-coast');
+  const kinds = formKinds(cast);
+  const footOf = (plants: Float32Array, offset: number) =>
+    (cast.kinds[kinds[plants[offset] ?? 0] ?? 0]?.footM ?? 0) * (plants[offset + 5] ?? 1);
+  let met = 0;
+  for (let tile = 0; tile < 8; tile++) {
+    const [tileX, tileY] = [1200 + tile, 300];
+    // A wood planted every 7 m over the tile, oaks and pines in turn, on ground that grows its own groves.
+    const wood = Array.from({ length: Math.floor(TILE_M / 7) ** 2 }, (_unused, nth) => ({
+      kind: nth % 3 === 0 ? 'pine' : 'oak',
+      at: [
+        tileX * TILE_M + 3.5 + (nth % Math.floor(TILE_M / 7)) * 7,
+        tileY * TILE_M + 3.5 + Math.floor(nth / Math.floor(TILE_M / 7)) * 7,
+      ] as const,
+    }));
+    const ground: ScatterGround = {
+      ...groundOf(() => FLAT),
+      planted: (x, y) => (x === tileX && y === tileY ? wood : []),
+    };
+    const plants = scatterTile(cast, 'tall', tileX, tileY, ground);
+    const isPlanted = (offset: number) =>
+      wood.some(
+        ({ at }) =>
+          Math.hypot(
+            at[0] - tileX * TILE_M - (plants[offset + 1] ?? 0),
+            at[1] - tileY * TILE_M - (plants[offset + 2] ?? 0),
+          ) < 1e-3,
+      );
+    // Far off, a tile holds only trees the whole tile grows, though its planted ones thin out.
+    const sparse = scatterTile(cast, 'tall', tileX, tileY, ground, null, { beyondM: 3000, keepBelow: 0.25 });
+    for (let offset = 0; offset < sparse.length; offset += PLANTED_FLOATS) {
+      const [east, south] = [sparse[offset + 1] ?? 0, sparse[offset + 2] ?? 0];
+      let grown = false;
+      for (let other = 0; other < plants.length; other += PLANTED_FLOATS)
+        grown ||= plants[other + 1] === east && plants[other + 2] === south;
+      assert.ok(grown, `a far tile's tree at ${east}, ${south} is the whole tile's`);
+    }
+    for (let offset = 0; offset < plants.length; offset += PLANTED_FLOATS) {
+      if (isPlanted(offset)) continue;
+      for (let other = 0; other < plants.length; other += PLANTED_FLOATS) {
+        if (!isPlanted(other)) continue;
+        const apart = Math.hypot(
+          (plants[offset + 1] ?? 0) - (plants[other + 1] ?? 0),
+          (plants[offset + 2] ?? 0) - (plants[other + 2] ?? 0),
+        );
+        if (apart < footOf(plants, offset) + footOf(plants, other)) met += 1;
+      }
+    }
+  }
+  assert.equal(met, 0, "the ground's own trees standing in a planted one's trunk");
+});

@@ -190,10 +190,14 @@ export function wallsOf(dwelling: Dwelling): DwellingBlock[] {
         ...openOver(upper.floor, dwelling.well).map((rect) => block(rect, height, upper.level)),
       ]
     : [];
+  // Over the top storey, a lid at its ceiling: a climb up its walls stops there, the head under it, and goes over none.
+  const [west, north, east, south] = upper?.floor ?? floor;
+  const ceiling = upper ? upper.level + upper.height : height;
   return [
     ...round(floor, -1, upper ? upper.level : height + 1),
     ...over,
-    ...dwelling.solids.map(([minX, minY, maxX, maxY, high]) => ({ minX, minY, maxX, maxY, top: high, bottom: -1 })),
+    block([west - WALL_M, north - WALL_M, east + WALL_M, south + WALL_M], ceiling, ceiling + 1),
+    ...dwelling.solids.map(([minX, minY, maxX, maxY, top, bottom = -1]) => ({ minX, minY, maxX, maxY, top, bottom })),
     // The floor, its top at 0: a room stands one arriving on it, under any storey over it (`Room::make_dwelling`),
     // and its course opens to walk over it.
     block(floor, -1, 0),

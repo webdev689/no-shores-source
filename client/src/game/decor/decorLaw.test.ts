@@ -186,6 +186,10 @@ test("a piece upstairs stands on the upper storey's floor, under its ceiling, ne
   assert.equal(placedRefusal(house, asked('aaaaaaaa', 'chair', { z: 2.95, x: 3, y: 5.5 })), 'Keep the way clear.');
   assert.equal(placedRefusal(house, asked('aaaaaaaa', 'chair', { z: 5.96 })), 'That is too high or too low.');
   assert.equal(placedRefusal(house, asked('aaaaaaaa', 'wardrobe', { z: 1.5 })), 'It would go through the ceiling.');
+  // Under the ground's ceiling a piece is the ground storey's, lifted, never the upper's sunk through its floor.
+  assert.equal(placedRefusal(house, asked('aaaaaaaa', 'chair', { z: 2 })), 'It would go through the ceiling.');
+  assert.equal(placedRefusal(house, asked('aaaaaaaa', 'crate', { z: 2, y: 0 })), 'It would go through the wall.');
+  assert.equal(placedRefusal(house, asked('aaaaaaaa', 'chair', { z: 2.65 })), 'It would go through the ceiling.');
   const statue = asked('aaaaaaaa', 'statue-keeper', { z: 2.95, size: 0.5 });
   assert.equal(placedRefusal(house, statue), 'It would go through the ceiling.', 'a 2.85 m statue under 2.5 m');
   assert.equal(capOf([0, 0, 8, 6], upper.floor), 150, 'both storeys, 48 m² and 52 m²');
