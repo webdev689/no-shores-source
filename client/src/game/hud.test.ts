@@ -566,7 +566,7 @@ test('a hostile ship’s mark wears its rank’s colour, its faction’s emblem 
   assert.ok(badge && badge.box.y < 286, 'over the ring');
 });
 
-test("at a phone's width the place's name gives way to a public event's banner, but not to the next event's line", () => {
+test("at a phone's width the place's name gives way to a banner, but not to a banner's one line", () => {
   const view = { width: 500, height: 900, big: false, doubled: false, fight: true, bossed: false };
   const rest = { plates: false, seaFight: false, speaking: false, map: false };
   assert.equal(placeNode({ ...view, ...rest, banner: 'running' }, 'Saltgrass Downs', 'Wilds'), null);

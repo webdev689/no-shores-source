@@ -246,8 +246,8 @@ table Seen {
 // number of the Arrival that brings it (0 for a call), the tick it is let down and the tick it lands (0 each once
 // landed). All of it but the name below crosses `packed`, after its glance and in this order (crates/protocol/src/land.rs,
 // `foe_numbers`); the fields between `id` and `packed` are kept deprecated only so the table's field numbers hold.
-// Last, the name it stands under in place of its type's (absent for none), sent each time the foe is: a public
-// event's Warden or Marrow, or the Fissure's growth.
+// Last, the name it stands under in place of its type's (absent for none), sent each time the foe is: a Breach
+// wave's named foe, or the Warrens' hollow wall.
 table Foe {
   id: uint;
   kind: ubyte (deprecated);

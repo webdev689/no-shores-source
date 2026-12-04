@@ -207,7 +207,7 @@ fn a_smashed_container_drawn_again_keeps_its_number_and_is_searchable_only_once_
 #[test]
 fn a_block_stood_since_the_course_was_laid_survives_a_breakable_broken_and_stood_again() {
     let (mut room, player) = patrol();
-    // A fissure's spire, stood on the course after it was laid.
+    // A block stood on the course after it was laid.
     let spire = Block::from_floats(&[10.0, 10.0, 11.0, 11.0, 4.0, 0.0]);
     room.stand_block(spire);
     let (number, each) = barrel(&room);

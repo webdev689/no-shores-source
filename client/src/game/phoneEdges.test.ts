@@ -115,7 +115,7 @@ const standing: FighterView = {
   ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', aim: 0, side: 'players', arms: 0 },
   ...{ health: 100, healthMax: 100, grace: 100, graceMax: 100, target: null, action: { kind: 'idle' } },
 };
-/** A public event's banner at its fullest, as a Court's Boss's slam is shown. */
+/** A banner at its fullest, as a Court's Boss's slam is shown. */
 const court: PlaceShown = {
   banner: {
     ...{ tone: 'running', kicker: 'Seals broken 3 of 3', title: 'The Court', place: '', clock: '', urgent: false },
@@ -149,7 +149,7 @@ function courtFrame(width: number, height: number, felled: boolean): HudFrame {
   };
 }
 
-test("a public event's banner, the Boss's bar, its call and Grace Felled keep inside a phone's safe area", () => {
+test("the banner, the Boss's bar, its call and Grace Felled keep inside a phone's safe area", () => {
   for (const felled of [false, true]) {
     const hud = new FightHud();
     const found = outside((ui) => {

@@ -59,7 +59,7 @@ export type { ScreenMark } from './hudMarks.ts';
 export interface Besides {
   readonly fight: boolean;
   readonly bossed: boolean;
-  /** The tone a public event's banner shows in under the compass, none while it shows none. */
+  /** The tone the banner shows in under the compass, none while it shows none. */
   readonly banner?: BannerTone | null;
   readonly speaking: boolean;
   readonly map: boolean;
@@ -358,8 +358,8 @@ export class Hud {
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
     // A phone's gives way while a fight's target is up, as it was laid last frame: its plate holds the eye there.
     const place = phone && ui.boxOf('fight-target') ? null : placeNode(view, this.title, this.kind);
-    // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
-    // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
+    // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to the banner,
+    // which holds the same objective; a banner's one line holds none, so the tracker stands beside it.
     // A tap on a phone's tracker folds it to its quest's name, or opens it; but while an Acquired card stands over it,
     // as laid last frame, a tap there is the world's, as the card's is.
     if (phone && ui.clicked(TRACKER_ID)) this.tasks.fold();

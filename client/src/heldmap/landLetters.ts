@@ -2,7 +2,7 @@
 // are lettered at sea (mapLetters.ts): the sea washed and the shore inked, the ground's relief, the plan's grounds
 // hand-coloured, its walks, paths, what stands with its shadow, its trees and bushes, the edge walked; the places by
 // name; every mark as its glyph; and the table that says what each glyph is (landTable.ts). What moves on it, the
-// public event running, the other players and the player's own arrow, is painted over a copy of it (`LandLettering`),
+// other players and the player's own arrow, is painted over a copy of it (`LandLettering`),
 // so a player moving paints the land no more.
 import type { Point2 } from '../overworld/ground.ts';
 import type { Rect, View } from './heldMapLaw.ts';
@@ -39,7 +39,7 @@ export interface LandPainting {
   readonly covers: readonly Rect[];
   readonly table: KeyPlace | null;
   readonly player: { readonly at: Point2; readonly heading: number } | null;
-  /** What moves on the land, in the world: the other players and the public event running. */
+  /** What moves on the land, in the world: the other players. */
   readonly moving?: MapMarks;
   /** Whether the table shows; hidden, the names and marks take its corner too. */
   readonly legend?: boolean;
