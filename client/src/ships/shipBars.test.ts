@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -135,10 +136,8 @@ test('a bite’s flash steps down in three: whole, two thirds, a third, then non
 });
 
 test('every ship is named as the rules name it: each faction, each hull', async () => {
-  const module = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-  const bytes = await readFile(module).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  });
+  const module = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+  const bytes = await readFile(module);
   const layout = await readFile(new URL('../../../content/world/layout.json', import.meta.url), 'utf8');
   const { shipNames } = startWatersRules(new WebAssembly.Module(bytes)).open(layout, []).sea;
   shipNames.forEach((hulls, faction) =>

@@ -15,7 +15,7 @@
     "site": "vite --config site/vite.config.ts",
     "site:build": "vite build --config site/vite.config.ts",
     "schema": "node tools/schema.mjs",
-    "fixtures": "npm run -s schema && npm run -s wasm && cargo test -q --locked -p protocol",
+    "fixtures": "npm run -s schema && npm run -s wasm && cargo test -q --locked -p protocol && cargo test -q --locked -p room --lib -- written_for && cargo test -q --locked -p room-wasm --lib -- every_elite_dungeon_answers_its_encounters_and_writes_them_for_the_browser",
     "shaders": "node tools/shaders.mjs",
     "bake": "cargo run -q --release -p bake",
     "server": "npm run -s schema && npm run -s wasm && npm run -s bake && wrangler dev --config server/wrangler.jsonc",

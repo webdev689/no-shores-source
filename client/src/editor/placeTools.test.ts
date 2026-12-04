@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -106,7 +107,7 @@ test('the City tool moves the city, and its fields rename it and change its moti
   assert.deepEqual([none.history.length, none.said.length], [1, 1], 'no city is made up: the status says why');
 });
 
-const WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const WASM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 const CONTENT = new URL('../../../content/world/', import.meta.url);
 
 test('a landmass with a city and nodes opens, edits, undoes, saves and reopens unchanged through the land door', async () => {

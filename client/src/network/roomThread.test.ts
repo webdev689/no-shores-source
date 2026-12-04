@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,12 +8,8 @@ import type { GearMessage, Snapshot } from './roomConnection.ts';
 import { type FromRooms, serveRooms, type ToRooms } from './roomServe.ts';
 import { roomPort, RoomThread } from './roomThread.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 const layoutText = JSON.stringify(layout);
 
 /** The worker as a thread is: each word crossing a task later, copied as a message is (the module shared, as a

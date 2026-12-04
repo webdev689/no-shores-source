@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,10 +8,8 @@ import { cardStand, eyeOf } from './figures.ts';
 import type { Action, InputFrame } from './input.ts';
 import { newPlayer, playerCamera, shownBody, updatePlayer, withBlocks } from './player.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
-const moduleBytes = await readFile(MODULE).catch(() => {
-  throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-});
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url));
+const moduleBytes = await readFile(MODULE);
 const movement = await startMovementRules(moduleBytes);
 movement.setCourse([]);
 const onCourse = await startMovementRules(moduleBytes);

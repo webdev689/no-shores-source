@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,12 +8,8 @@ import type { Snapshot } from '../../network/roomConnection.ts';
 import { glanceFrom, glanceView } from '../../rules/fighters.ts';
 import { courseOf, layoutAt, readWreck, topAt, type WreckLayout } from './wreckLayout.ts';
 
-const MODULE = new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 /** A little more than one of the room's ticks, seconds. */
 const ONE_TICK = 0.02;
 const layout = readWreck();

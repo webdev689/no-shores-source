@@ -1,14 +1,13 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startWorldRules } from './worldRules.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/world_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/world_wasm.wasm', import.meta.url));
 
 async function rules() {
-  const bytes = await readFile(MODULE).catch(() => {
-    throw new Error('world_wasm.wasm is not built: run `npm run wasm` first');
-  });
+  const bytes = await readFile(MODULE);
   return startWorldRules(bytes);
 }
 

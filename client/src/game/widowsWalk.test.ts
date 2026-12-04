@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moduleMesh, moduleNumber, moduleShape } from '../city/modules.ts';
@@ -94,7 +95,10 @@ test('near the light the banner tells the fires lit of three and what comes, and
 });
 
 test("the door's numbers are the room's, as its test writes them", async () => {
-  const written = await readFile(new URL('../../../target/protocol/light_door.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/light_door.json', import.meta.url)),
+    'utf8',
+  );
   assert.deepEqual(JSON.parse(written), LIGHT_DOOR);
   assert.equal(DOOR_LEAF.wideM, LIGHT_DOOR.across, 'the leaf drawn across the opening its box closes');
 });
@@ -140,7 +144,10 @@ test("a Fissure's spires are laid again over the door's change", async () => {
 });
 
 test("the walk's marks and phases are the room's, as its test writes them", async () => {
-  const written = await readFile(new URL('../../../target/protocol/walk_marks.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/walk_marks.json', import.meta.url)),
+    'utf8',
+  );
   assert.deepEqual(JSON.parse(written), {
     lamp: WALK_MARK.lamp,
     fire: WALK_MARK.fire,

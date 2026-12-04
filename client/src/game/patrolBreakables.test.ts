@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -17,9 +18,7 @@ import { heardBreaks } from './patrolBreaksHeard.ts';
 import type { Cards } from '../player/cards.ts';
 
 const built = (name: string) =>
-  readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
-    throw new Error(`${name}.wasm is not built: run \`npm run wasm\` first`);
-  });
+  readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)));
 const content = (path: string) => readFile(new URL(`../../../content/world/${path}`, import.meta.url), 'utf8');
 
 /** Continent 1 laid out by the land's own door, as the land's worker lays it for the page: its patrol zone, and the
@@ -138,7 +137,7 @@ test("a patrol's barrel stands drawn in its box, walls the page's walk, and smas
 
 test("the page's props that smash are the room's", () => {
   const written = JSON.parse(
-    readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8'),
+    readFileSync(builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)), 'utf8'),
   ) as { smashing: number[] };
   assert.deepEqual(
     [...SMASHING].sort((one, other) => one - other),

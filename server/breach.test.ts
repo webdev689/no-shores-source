@@ -1,3 +1,4 @@
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -352,7 +353,7 @@ test('a room whose WebAssembly trapped as it opened lets its object go; one that
 
 test('the room module keeps a run’s checkpoint and gives it back to a run opened afresh, never a gate’s runs', async () => {
   const compiled = new WebAssembly.Module(
-    await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
   );
   const room = startRoomDoor(compiled);
   assert.ok(room.openBreach(breachAsk(RUN, 29_000_000) ?? ''));

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { GearAsk, GearState } from '../network/gearMessages.ts';
@@ -24,7 +25,7 @@ import { ReelPlayer } from './reels/reelPlayer.ts';
 import { drawnAtOnce } from './reels/reelsForTests.ts';
 
 // An item's fight numbers are the room's rules', as the game gives them to its pages.
-const ROOM_WASM = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const ROOM_WASM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 setItemRules(startCombatRules(new WebAssembly.Module(await readFile(ROOM_WASM))));
 
 const block = glyphDrawn({ rows: ['##', '##'], advance: 600 });

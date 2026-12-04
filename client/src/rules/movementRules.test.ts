@@ -1,15 +1,14 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { type Block, type Body, type Controls, type Mode, floatsOf, startMovementRules } from './movementRules.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url));
 
 async function movement() {
-  const bytes = await readFile(MODULE).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  });
+  const bytes = await readFile(MODULE);
   return startMovementRules(bytes);
 }
 

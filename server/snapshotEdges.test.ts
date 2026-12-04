@@ -1,5 +1,6 @@
 // Two edges of the snapshots sent as changes, against the real room through the server's door: a snapshot taken
 // before the room's first tick, and an event the room tells between its ticks.
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -10,7 +11,7 @@ import { startRoomDoor } from './roomDoor.ts';
 import { intentOf } from './intentForTests.ts';
 
 const compiled = new WebAssembly.Module(
-  await readFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+  await readFile(builtFile(new URL('../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url))),
 );
 const still = intentOf();
 const look = { anim: '', frame: 0, facing: 0 };

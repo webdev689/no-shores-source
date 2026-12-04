@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -12,14 +13,8 @@ import { ENCOUNTER, NO_COUNTS } from './breachWords.ts';
 /** The Idol and the Flicker, by their numbers in the rules' roster (crates/foes/src/roster.rs). */
 const [IDOL, FLICKER] = [41, 40];
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const plan = breachPlanOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const plan = breachPlanOf(new WebAssembly.Module(await readFile(MODULE)));
 const RUN: BreachSeen = {
   ...{ gate: false, tier: 0, phases: [2, 2, 2, 2, 2, 1], reached: 6, seals: 0, revives: -1 },
   ...{ stone: STONE.away, bearer: 0, stoneAt: [0, 0, 0], charge: 1, held: 0, lyingTicks: 0 },

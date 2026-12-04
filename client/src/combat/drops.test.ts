@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -100,7 +101,7 @@ test('the room waits for the longest each drop can bounce, and no longer', () =>
 
 test('the page waits on each drop as long as the room does: one it has just laid flies its whole rest', async () => {
   // crates/protocol/src/gear_wire_tests.rs writes it, an Ammo box and a Vestige just laid among its gear.
-  const bytes = await readFile(new URL('../../../target/protocol/gear.bin', import.meta.url));
+  const bytes = await readFile(builtFile(new URL('../../../target/protocol/gear.bin', import.meta.url)));
   const gear = readFromRoom(new Uint8Array(bytes));
   const lying = gear?.kind === 'gear' ? gear.drops : [];
   const flying = (kind: number) => lying.find((each) => each.kind === kind)?.flying;

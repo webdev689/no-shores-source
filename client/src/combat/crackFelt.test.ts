@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,12 +6,8 @@ import { SPELLS } from '../network/artMessages.ts';
 import { swordsman } from './animaRoomForTests.ts';
 import { EVENT, HOW, notABlow } from './cues.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 test("the player's own crack is foreseen striking the foe in its cone as it lands, felt as their blow, its word not", () => {
   const { fighting, tick, foe } = swordsman(compiled, 3);

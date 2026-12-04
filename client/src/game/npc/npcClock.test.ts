@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,10 +6,8 @@ import { WORLD_CLOCK, roomNow } from '../../sky/worldClock.ts';
 import { clockWords, countdownsAt } from './npcClock.ts';
 
 const bytes = await readFile(
-  new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
-).catch(() => {
-  throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-});
+  builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+);
 const module = WebAssembly.compile(bytes);
 
 test('the daily keepers count down to the daily reset at 09:00 UTC, as the room module’s rules count it', async () => {

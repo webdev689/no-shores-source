@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -106,7 +107,10 @@ test('an ask of the passages is answered yes by its dive changed, whatever other
 
 test('the passages’ refusals are heard as the rules number them, each said in words of its own', async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs): the passages' first refusal and their last.
-  const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const [noDive = 0, foesNear = 0] = (JSON.parse(written) as { passageRefusals: number[] }).passageRefusals;
   // The room answers a refusal as its number plus one, 0 being yes.
   const [first, last] = [noDive + 1, foesNear + 1];

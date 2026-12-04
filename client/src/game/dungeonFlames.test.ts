@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -87,7 +88,7 @@ test("a piece's pointed glow burns as a fire, its tongues that meet as one, whil
   assert.equal(burnt.size, 6 * 4, "the four flames' triangles, and none of the glass's, the wax's or the coals'");
 });
 
-const wasm = await WebAssembly.compile(new Uint8Array(readFileSync('client/public/room.wasm')));
+const wasm = await WebAssembly.compile(new Uint8Array(readFileSync(builtFile('client/public/room.wasm'))));
 
 test("a dungeon's landmark burns the game's fire at each of its flames, where it stands, its glass still glowing", () => {
   // Every landmark of every style a candle's flame at (1, 1, 0.9) of its own frame and a lantern's glass by it; and

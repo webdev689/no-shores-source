@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -10,20 +11,14 @@ import { RECORDED } from './uiSounds.ts';
 import { RankWatch, barOf, characterLine, characterShare, levelRules, shipLine, shipShare } from './rankUps.ts';
 
 const bytes = await readFile(
-  new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
-).catch(() => {
-  throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-});
+  builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+);
 const module = await WebAssembly.compile(bytes);
 
 /** The gear message the room wrote (gear_wire_tests.rs writes it), as the page reads it. */
 async function writtenGear(): Promise<GearState> {
   const read = readFromRoom(
-    new Uint8Array(
-      await readFile(new URL('../../../target/protocol/gear.bin', import.meta.url)).catch(() => {
-        throw new Error('gear.bin is not written: run `cargo test -p protocol`');
-      }),
-    ),
+    new Uint8Array(await readFile(builtFile(new URL('../../../target/protocol/gear.bin', import.meta.url)))),
   );
   if (read?.kind !== 'gear') throw new Error('gear.bin holds no gear message');
   return read;
