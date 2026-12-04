@@ -27,6 +27,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
 - #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
+- #390 Hand-off: #389 merged and deployed
 
 ## Built
 
