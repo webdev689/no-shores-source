@@ -344,7 +344,11 @@ export class ForestGame {
       seen: { shut: tract.barren },
     };
     const words = veilWords(tract.stop.name, trek.depth);
-    const wayBack = left ? () => this.standIn(left) : () => this.toHub(hub);
+    // A way that fails takes the trip back into the block left (`trek_step_back`): its room stands one inside the way
+    // asked of, the way on for a Go on, else the way in.
+    const wayBack = left
+      ? () => this.standIn({ ...left, came: trek.depth > left.depth ? 'back' : 'in' })
+      : () => this.toHub(hub);
     this.pass(words, block.room, hub, () => this.standIn(block, carried ? trek : undefined), wayBack);
   }
 
@@ -386,7 +390,7 @@ export class ForestGame {
       hub.id,
       hub,
       () => this.toHub(hub),
-      () => this.standIn(left),
+      () => this.standIn({ ...left, came: 'in' }),
     );
   }
 
