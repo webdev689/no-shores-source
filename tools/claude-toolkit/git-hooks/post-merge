@@ -13,7 +13,7 @@ refresh() { # $1 the kit's path in origin/main, $2 where the install laid it
   fi
   rm -f "$tmp"
 }
-for f in syntax-check.py rtk-guard.py serena-guard.py; do refresh "hooks/$f" "$HOME/.claude/hooks/$f"; done
+for f in syntax-check.py rtk-guard.py serena-guard.py ask-guard.py; do refresh "hooks/$f" "$HOME/.claude/hooks/$f"; done
 hooks=$(git rev-parse --git-common-dir)/hooks
 for h in pre-commit commit-msg pre-push post-merge post-checkout; do refresh "git-hooks/$h" "$hooks/$h"; done
 exit 0
