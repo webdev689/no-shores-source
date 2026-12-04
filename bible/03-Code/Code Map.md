@@ -180,6 +180,7 @@ decision, made in the same change as its entry here.
 | `.claude/settings.json` | The repository's Claude Code settings: a hook that says, as a session starts, when the toolkit is not installed in its container ([[Toolkit]]) |
 | `tools/forge/` | DFO's [[Sprite Forge]], kept as shipped in DFO's own layout ([[DFO's Sprite Forge Comes Over Exactly]]) |
 | `tools/forge_publish.py` | Publishes the forge's renders and tables to R2, and pulls them back |
+| `tools/forge_dark.py` | Refuses a figures run's colour strip drawn dark beside a lit idle strip, before it is laid in |
 | `tools/flora/` | Grows each biome's trees, shrubs and grass in Blender and bakes them into its picture layers, published to R2 by the `flora` workflow ([[Flora]]) |
 | `tools/modules/` | Scripts the hub's and the zones' handcrafted modules in Blender, their pieces and adornments, and the outposts' structures, standards and scaffolds (`outpost_*.py`), baked and published by the `modules` workflow ([[Modules]]) |
 | `tools/wreck/` | Builds, lights, dresses and exports the prologue's wreck in Blender, published by the `wreck` workflow ([[Prologue]]) |

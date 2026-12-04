@@ -867,6 +867,14 @@ def _():
         'log never restored (toolkit-data-test.sh)' if rc == 0 else o.strip()[-300:])
 
 
+@check('push guard render requests')
+def _():
+    rc, o = sh(['bash', KIT + '/push-render-test.sh'], timeout=120)
+    out('PASS' if rc == 0 else 'FAIL', 'push guard render requests', "refuses a branch's changed render request, naming the "
+        'runner, the jobs and the minutes; ALLOW_RENDER=1 and main\'s own request pass (push-render-test.sh)' if rc == 0
+        else o.strip()[-300:])
+
+
 @check('numbers in flight')
 def _():
     rc, o = sh(['bash', KIT + '/numbers-in-flight-test.sh'], timeout=120)
