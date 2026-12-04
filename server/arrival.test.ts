@@ -49,6 +49,7 @@ const reach = (gatedFrom: string[] = []): Reach => ({
   gatedFrom,
   locked: false,
   ports: [PORT],
+  social: false,
 });
 const [OFF_COAST, FAR_OFF]: [number, number][] = [
   [1_050_000, 1_120_000],
