@@ -15,6 +15,9 @@ Before changing a number or a law, run `cargo xtask decisions`: it maps the file
 through each note's `code:` to the decision notes that note links, and prints them. Read each in full and keep every
 relation it sets (a ratio, an order, a cap), not only the number it names.
 
+Once a decision is recorded, list each code path it governs (grep the behaviour, not the note's words), and change
+each with a test, or list it in the hand-off as not yet built.
+
 A decision that changes is not edited away: mark it replaced, link its successor, and record the new one. Only the
 owner makes decisions; Claude records them and never writes one the owner did not make. A draft the owner declined
 stays a draft until the owner's own yes to it: a later general grant of autonomy lets Claude build it, not mark it in

@@ -78,7 +78,9 @@ Tools (all are expected to be used; your final reply must say how):
   never the whole `cargo xtask check`: CI runs it on the pull request (the decision "Pull Requests Sample the World's
   Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster").
 - Never set `CARGO_TARGET_DIR`: each worktree builds into its own `target/`. After a change under `crates/` or to a
-  `.fbs`, and after every merge or rebase, run `npm run -s fixtures` before the page's or server's tests.
+  `.fbs`, and after every merge or rebase, run `npm run -s fixtures` before any test.
+- Commit a checkpoint after each part that builds: uncommitted work is the easiest to lose. Only a push outlives the
+  container, and the controller pushes.
 - One cargo build runs at a time on the machine: the kit's `cargo` takes a lock and says "waiting for it" while another
   checkout builds. Wait; never go round it with the real cargo's path.
 - Measure a fix switched off, or a speed, against `$WORKER_BASE` (your fork commit), never HEAD or origin/main.

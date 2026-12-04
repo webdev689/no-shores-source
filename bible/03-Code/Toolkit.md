@@ -42,7 +42,16 @@ when to install it and what each session does at its start and end; this note sa
   another branch, and for the hand-off its line count, `HAND-OFF STALE` for an "Open pull requests" entry whose pull
   request merged, and `HAND-OFF MISSING` for an open one not listed. Then read each head's CI state with the GitHub
   tools.
-- Everything the install fetches is pinned: a commit's full hash, a version, or rtk's archive by its SHA-256. A
+- Send an edit as its own call, never after `&&` on a probe or beside a step a guard may refuse, and see it landed
+  (`git diff --stat <file>`) before any check: an edit chained after a grep that finds nothing never runs, and the
+  checks after it pass on the old file.
+- A scripted write builds the whole new text before it opens the file, or writes a temporary file and `os.replace`s
+  it over the old: `open(p, 'w')` empties the file before an error in building the text can stop it.
+- A scripted or replayed replacement takes only whole quoted strings of 20 characters or more, with a replacement that
+  is not empty, never an empty needle (Python's `str.replace` then writes between every character); read the diff of
+  every file it touched before committing.
+- Everything the install fetches is pinned: a commit's full hash, a version, or an archive by its SHA-256 (rtk's,
+  gitleaks', shellcheck's). A
   session holds the owner's keys, so what it runs is what was read when it was pinned. Bump a pin on purpose, after
   reading what changed. Git trusts only `REPO_DIR` when another user owns it, never every repository.
 - Plugins and MCP servers the install adds load in the next session. In the session that ran the install, use a
@@ -69,14 +78,16 @@ when to install it and what each session does at its start and end; this note sa
 | Tool | How to use it |
 |---|---|
 | graphify | The code map. `graphify explain <symbol or file>` or `graphify path <A> <B>` for known names; `graphify query` only with a pointed question naming a function or file. Ask it before grepping or opening big files; update it after every merge or commit. Its `graphify-out/` is ignored by git. |
-| Serena | MCP, tools interface: `find_symbol`, `find_referencing_symbols`, `get_symbols_overview`, `replace_symbol_body`. graphify finds the file or system, Serena the exact symbol. Plain Edit only for small in-line changes and files Serena cannot parse. A symbol's range takes in its doc comment and attributes: a new body carries them, and after `replace_symbol_body` re-read the lines above the symbol. The kit's Serena guard undoes a `replace_symbol_body` or `insert_before_symbol` that lowers the file's count of `///`, `/**` or `#[` lines. If only `serena_repl` shows, the install is broken: fix it first. Its project lists both `typescript` and `rust`. |
+| Serena | MCP, tools interface: `find_symbol`, `find_referencing_symbols`, `get_symbols_overview`, `replace_symbol_body`. graphify finds the file or system, Serena the exact symbol. Plain Edit only for small in-line changes and files Serena cannot parse. A symbol's range takes in its doc comment and attributes: a new body carries them, and after `replace_symbol_body` re-read the lines above the symbol. After `cargo fmt`, re-read a passage before `replace_content`, or edit by symbol; in its regex mode escape `(`, `)` and `{`, or copy code in its literal mode. The kit's Serena guard undoes a `replace_symbol_body` or `insert_before_symbol` that lowers the file's count of `///`, `/**` or `#[` lines. If only `serena_repl` shows, the install is broken: fix it first. Its project lists both `typescript` and `rust`. |
 | claude-mem | Search it before re-investigating anything. Its `smart_search` and `smart_outline` are not for code: use Serena. |
 | Headroom | Compress big outputs with `headroom_compress` and `headroom_retrieve`. MCP only, never in the API path. `headroom learn` runs without `--apply`: it only suggests, and a lesson goes into `CLAUDE.local.md` by hand once checked against CLAUDE.md and the tools' own instructions; one drawn from a refusal is dropped. |
 | Context7 | MCP: a library's current docs before guessing its API. |
 | superpowers | brainstorming, writing-plans, using-git-worktrees, subagent-driven-development, test-driven-development, verification-before-completion, systematic-debugging; requesting-code-review for the final review. |
 | ponytail | The smallest complete change; a ponytail review before each merge and on the final diff. |
 | Caveman | Through the kit's SubagentStart hook only: sub-agents and workers are terse; replies to the owner stay in full sentences. |
-| rtk | Compacts `git status`, `git log` and `ls` only; reads, greps, diffs, test runs and `git push` stay exact. If an output looks cut, run it again as `rtk bypass <command>`; write `git --no-pager log ...` for an exact log. |
+| rtk | Compacts `git status`, `git log` and `ls` only; reads, greps, diffs, test runs and `git push` stay exact. If an output looks cut, run it again as `rtk bypass <command>`; write `git --no-pager log ...` for an exact log. A search whose empty answer is the finding (`git log -S`, the `ls` of a folder) runs exact from the start: `git --no-pager ...` or `rtk bypass`. |
+| Secret scan | `gitleaks git <checkout>` (pinned by the install) reads every commit for keys. Before the repository's visibility changes, fetch every branch and scan the whole history. |
+| Shell lint | `shellcheck <script>` (pinned by the install) lints the kit's shell scripts in an audit. |
 | MarkItDown | Convert uploaded files (PDF, Word, Excel, PowerPoint) with `markitdown <file>` before reading them. |
 | impeccable | The web and UI layer only. `install-all.sh` turns its design hook on in each session, so UI edits are reviewed as they land; `impeccable doctor` says what has drifted. |
 | SkillsMP | Find a skill for a new kind of job. |
@@ -145,7 +156,9 @@ the one full check on the pull request.
 - One cargo build runs at a time on the machine, across checkouts, workers and Agent-tool sub-agents: the install lays
   the kit's `cargo-lock.sh` as `cargo` in `~/.local/bin`, ahead of `~/.cargo/bin`. A build, test, check, clippy, bench,
   doc or xtask takes the lock `/tmp/cargo-build.lock` and holds it until it ends; another waits, saying so. A cargo
-  under the lock already, rust-analyzer's checks, `run` and the other subcommands go at once.
+  under the lock already, rust-analyzer's checks, `run` and the other subcommands go at once. A build killed midway
+  (a link failing on undefined hidden symbols) is cured by
+  `cargo clean -p <crate>` on the crates that fail, in the profile that failed.
 - A cargo-free worker or read-only reviewer gets every built output the tests read from a built checkout with
   `bash tools/claude-toolkit/workers/page-worker-setup.sh <worktree> [<built checkout>]`: the packages, `generated/`
   and `client/public/` linked, the protocol's fixtures and the WebAssembly copied into a `target/` of its own. It
@@ -163,6 +176,17 @@ the one full check on the pull request.
   Its shell refuses compound commands, a git command after another, `git -C`, `$(...)` and heredocs; the kit's
   SubagentStart hook tells every sub-agent so, beside its caveman voice.
 - Every brief starts from `tools/claude-toolkit/workers/brief-common-template.md`.
+- When the owner approves several separate pieces of work at once, the controller proposes one pull request for each,
+  unless a decision sets one pull request for the whole.
+- The controller commits the owner's decision notes a brief links before launching the workers, or the brief names
+  that link's vault failure as expected.
+- Before a brief names which model dresses which piece, compare their sizes (`content/dungeon/kits.json` against the
+  piece's box) and make the call only where the model fits whole; elsewhere the worker judges.
+- Parallel parts of one system name their private helpers and constants with the part's own word. At their merge,
+  each pair that lays into the same rooms or type gets one law of how the two keep clear, seen failing first.
+- A worker branch the push guard refuses for files the controller held back is replayed: its own commits
+  cherry-picked onto the pushed controller branch, the trees compared (`git diff --quiet`), and pushed under the
+  worker's name.
 - A run that ends with tracked work left uncommitted, or with its report (`~/wt/reports/<name>.md`) older than its last
   commit, is resumed once with the finish steps; its log says `WORKER <name> UNCOMMITTED` or `REPORT STALE`. A worker
   waits on its own sub-agents (`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`), so a reviewer it ends its turn on wakes it.
@@ -190,8 +214,12 @@ the one full check on the pull request.
   files feed the protocol hash or a deploy.
 - After each push to a pull request, check that a `ci.yml` run exists for the new head; with none, read its
   `mergeable_state` and merge main. Read every failed run you caused: a job's whole log, however long, with one
-  `gh api repos/<owner>/<repo>/actions/jobs/<id>/logs > <file>` (then grep the file), and a run's artifacts by name
-  and size with `gh api repos/<owner>/<repo>/actions/runs/<id>/artifacts`. Their download is not reachable: GitHub
-  keeps them on per-run storage hosts (`productionresultssa<N>.blob.core.windows.net`) that the session's network
-  refuses, so an output a session must read comes back as a release asset. Before pushing a fix to a long workflow,
-  dry-run its later steps locally on the run's own artifact, under the runner's conditions.
+  `gh api repos/<owner>/<repo>/actions/jobs/<id>/logs > <file>`, then grep the file for `^not ok|FAILED|panicked` (the
+  summary at a test run's end may name no test); a run's artifacts by name and size with
+  `gh api repos/<owner>/<repo>/actions/runs/<id>/artifacts`. Their download is not reachable: GitHub keeps them on
+  per-run storage hosts (`productionresultssa<N>.blob.core.windows.net`) that the session's network refuses, so an
+  output a session must read comes back as a release asset. Before pushing a fix to a long workflow, dry-run its later
+  steps locally on the run's own artifact, under the runner's conditions.
+- A merge's deploy may come from a later run on `main`: a deploy job still waiting is replaced by a newer merge's.
+  The deploy that carried a merge is the newest `main` run whose commit holds it (`git merge-base --is-ancestor
+  <merge> <run's commit>`).
