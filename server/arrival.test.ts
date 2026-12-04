@@ -575,16 +575,17 @@ test("a region's dungeon's run is entered from the sea alone, its ship off that 
   assert.equal(arrives(run, 'sea', beacon, { ...island, locked: true }), false, 'an island not yet named');
 });
 
-test('a story mission’s run is entered from its patrol zone and left back before its mouth alone', () => {
-  const [zone, run] = ['node-saltgrass-downs', 'node-saltgrass-downs--mission-1--run-k3j4h5g6'];
-  // A mission not yet live has no run anyone arrives in but in a test room, which keeps no one's character.
-  const live = MISSIONS.find((mission) => mission.id === 'mission-1')?.live === true;
-  assert.equal(arrives(run, zone, null, null), live, 'in from its zone');
-  assert.equal(arrives(zone, run, null, null), live, 'out to it');
-  assert.equal(arrives(run, 'node-highwater-fells', null, null), false, 'from no other zone');
+test('a story mission’s run is entered from the town it is begun from and left back under its gate alone', () => {
+  const [town, run] = ['node-underbough', 'node-underbough--mission-1--run-k3j4h5g6'];
+  assert.ok(MISSIONS.find((mission) => mission.id === 'mission-1')?.live, 'every player walks it');
+  assert.equal(arrives(run, town, null, null), true, 'in from its town');
+  assert.equal(arrives(town, run, null, null), true, 'out to it');
+  assert.equal(arrives(run, 'node-saltgrass-downs', null, null), false, 'from no other place');
+  assert.equal(arrives('node-saltgrass-downs--mission-1--run-k3j4h5g6', 'node-saltgrass-downs', null, null), false);
   const mouth = 6;
-  assert.equal(cameOutOf(zone, run, mouth), live, 'out before its mouth');
-  assert.equal(cameOutOf(zone, run, 0), false, 'not before a dungeon’s door');
+  assert.equal(cameOutOf(town, run, mouth), true, 'out under the gate, its mouth');
+  assert.equal(cameOutOf(town, run, mouth + 1), false, 'not by the next mission’s');
+  assert.equal(cameOutOf(town, run, 0), false, 'not before a dungeon’s door');
 });
 
 test('a character comes into each place with its ammunition full, but not by a dungeon’s door nor on a rejoin', () => {
@@ -594,11 +595,11 @@ test('a character comes into each place with its ammunition full, but not by a d
     assert.equal(fillsAmmo(dungeon, patrol), false, `into ${dungeon}`);
     assert.equal(fillsAmmo(patrol, dungeon), false, `out of ${dungeon}`);
   }
-  // A story mission's cave (its test run, as no mission is live yet), an Elite Dungeon's door at Normal and at Elite,
-  // a guild's Delve Gate, the Breach's gate in its town.
+  // A mission's run begun at its town's gate (its test run), an Elite Dungeon's door at Normal and at Elite, a guild's
+  // Delve Gate, the Breach's gate in its town.
   const guild = 'node-oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
   for (const [zone, run] of [
-    [patrol, `${patrol}--mission-1--test-k3j4h5g6`],
+    ['node-underbough', 'node-underbough--mission-1--test-k3j4h5g6'],
     ['node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6'],
     ['node-krakens-grotto--elite', 'node-krakens-grotto--elite--run-k3j4h5g6'],
     [guild, `${guild}--run-k3j4h5g6`],

@@ -572,36 +572,57 @@ test("a patrol's dungeon gone into at the harder tier its card drew is a run at 
   assert.equal(ways[1]?.[3], 'normal', 'back on the seas the player went in from');
 });
 
-test('a story mission’s mouth goes into its run, the company’s or a new one, at Normal, and back out to its zone', async () => {
-  const onPatrol = { node: patrol, text: 'the node file', dungeon: null, seas: 'elite' as Difficulty };
-  const { trips, happenings, ways, settled } = recorded({
-    foot: { ...onPatrol, held: { entrances: { entrances: [] } } },
-  });
-  trips.enter(6, 'Under the Downs');
+/** Underbough, which the story's missions are begun from at its Pathway Gate, the town lying due west of the arch. */
+const UNDERBOUGH = {
+  ...{ id: 'underbough', name: 'Underbough', kind: 'social', continent: 'continent-1' },
+  pathway: [150, 12, -Math.PI / 2],
+} as unknown as NodeInfo;
+const inTown = () => ({
+  node: UNDERBOUGH,
+  text: 'the node file',
+  dungeon: null,
+  seas: 'normal',
+  held: { entrances: { entrances: [] } },
+});
+
+test('a mission begun at Underbough’s gate goes into its run, the company’s or a new one, at Normal, and back out under the gate', async () => {
+  const { trips, happenings, ways, settled } = recorded({ foot: inTown() });
+  trips.enter(PER_PATROL, 'Under the Downs');
   await settled();
   trips.leave();
   await settled();
-  assert.deepEqual(ways, [
-    ['into', 'the node file', 'node-saltgrass-downs--mission-1--run-k3j4h5g6', 'Under the Downs', 'normal'],
-    ['onto', 'saltgrass-downs', 0, 'normal', undefined],
+  const under = { number: PER_PATROL, x: 150 - BEFORE_DOOR_M, y: 12, facing: -Math.PI / 2 };
+  assert.deepEqual(ways[0], [
+    'into',
+    'the node file',
+    'node-underbough--mission-1--run-k3j4h5g6',
+    'Under the Downs',
+    'normal',
   ]);
+  const [kind, id, facing, seas, arriving] = ways[1] ?? [];
+  assert.deepEqual([kind, id, facing, seas], ['onto', 'underbough', -Math.PI / 2, 'normal']);
+  const out = arriving as typeof under;
+  assert.ok(out.number === under.number && Math.abs(out.x - under.x) < 1e-9 && Math.abs(out.y - under.y) < 1e-9);
   assert.deepEqual(
     happenings.map((happening) => [happening.kind, 'node' in happening ? happening.node : null]),
     [
-      ['enter', 'saltgrass-downs--mission-1'],
-      ['leave', 'saltgrass-downs'],
+      ['enter', 'underbough--mission-1'],
+      ['leave', 'underbough'],
     ],
   );
-  // A company member's run is the one gone into, and is joined by its name from anywhere.
-  const member = 'node-saltgrass-downs--mission-1--run-m9n8b7v6';
-  const company = recorded({ foot: { ...onPatrol, held: { entrances: { entrances: [] } } } }, [member]);
-  company.trips.enter(6, 'Under the Downs');
+  // A company member's run is the one gone into, and is joined by its name from anywhere, left under the gate too.
+  const member = 'node-underbough--mission-1--run-m9n8b7v6';
+  const company = recorded({ foot: inTown() }, [member]);
+  company.trips.enter(PER_PATROL, 'Under the Downs');
   await company.settled();
   assert.equal(company.ways[0]?.[2], member);
   const joining = recorded({ foot: null });
-  joining.trips.join(patrol, member);
+  joining.trips.join(UNDERBOUGH, member);
   await joining.settled();
   assert.deepEqual(joining.ways, [['into', '', member, 'Under the Downs', 'normal']]);
+  joining.trips.leave();
+  await joining.settled();
+  assert.equal((joining.ways[1]?.[4] as unknown as typeof under | undefined)?.number, PER_PATROL, 'out under its gate');
 });
 
 /** Tollhaven as Saltmere's landmass lays it, with the places its layout names, which the world's edits never hold. */
@@ -609,31 +630,23 @@ const HARBOUR = {
   ...{ id: 'tollhaven', kind: 'mission', name: 'Tollhaven', continent: 'continent-1', spawns: [[5, 6]] },
   places: [{ name: 'The Tally Yard', at: [9, 9], radius: 20 }],
 } as unknown as NodeInfo;
-const downs = { ...patrol, continent: 'continent-1' } as NodeInfo;
-const onDowns = () => ({
-  node: downs,
-  text: 'the node file',
-  dungeon: null,
-  seas: 'normal',
-  held: { entrances: { entrances: [] } },
-});
 
-test('a harbour mission’s mouth goes into its run on its node as the landmass lays it, and out of it back aboard', async () => {
-  const lands = { shown: 'continent-1', laid: { 'continent-1': [downs, HARBOUR] } };
-  const { trips, happenings, ways, settled } = recorded({ foot: onDowns(), lands });
+test('a harbour mission begun at the gate goes into its run on its node as the landmass lays it, and out of it back aboard', async () => {
+  const lands = { shown: 'continent-1', laid: { 'continent-1': [UNDERBOUGH, HARBOUR] } };
+  const { trips, happenings, ways, settled } = recorded({ foot: inTown(), lands });
   trips.enter(PER_PATROL + 1, 'Tollhaven');
   await settled();
   trips.leave();
   await settled();
   assert.deepEqual(ways, [
-    ['land run', HARBOUR, 'node-saltgrass-downs--mission-2--run-k3j4h5g6', 'saltgrass-downs'],
+    ['land run', HARBOUR, 'node-underbough--mission-2--run-k3j4h5g6', 'underbough'],
     ['sea', undefined],
   ]);
   assert.deepEqual(happenings, [
-    { kind: 'enter', node: 'saltgrass-downs--mission-2', name: 'Tollhaven' },
+    { kind: 'enter', node: 'underbough--mission-2', name: 'Tollhaven' },
     { kind: 'surface', name: 'Tollhaven', fell: false },
   ]);
-  const fallen = recorded({ foot: onDowns(), lands: { ...lands, shown: 'continent-1' } });
+  const fallen = recorded({ foot: inTown(), lands: { ...lands, shown: 'continent-1' } });
   fallen.trips.enter(PER_PATROL + 1, 'Tollhaven');
   await fallen.settled();
   fallen.trips.fell();
@@ -643,23 +656,23 @@ test('a harbour mission’s mouth goes into its run on its node as the landmass 
 });
 
 test('a harbour run joined from another island, or asked by its name, opens Saltmere first and stands on it as laid', async () => {
-  const member = 'node-saltgrass-downs--mission-2--run-m9n8b7v6';
-  const away = () => ({ shown: 'continent-4', laid: { 'continent-1': [downs, HARBOUR], 'continent-4': [] } });
+  const member = 'node-underbough--mission-2--run-m9n8b7v6';
+  const away = () => ({ shown: 'continent-4', laid: { 'continent-1': [UNDERBOUGH, HARBOUR], 'continent-4': [] } });
   const joining = recorded({ foot: null, lands: away() });
-  joining.trips.join(downs, member);
+  joining.trips.join(UNDERBOUGH, member);
   await joining.settled();
   assert.deepEqual(joining.ways, [
     ['open', 'continent-1'],
-    ['land run', HARBOUR, member, 'saltgrass-downs'],
+    ['land run', HARBOUR, member, 'underbough'],
   ]);
   const asked = recorded({ foot: null, lands: away() });
-  asked.trips.intoRun(downs, member);
+  asked.trips.intoRun(UNDERBOUGH, member);
   await asked.settled();
   assert.deepEqual(asked.ways, joining.ways, 'the Test Room’s entry and `&run=` alike');
 });
 
 test('a harbour run whose node its landmass does not lay is refused and said, never laid as a cave', async () => {
-  const bare = recorded({ foot: onDowns(), lands: { shown: 'continent-1', laid: { 'continent-1': [downs] } } });
+  const bare = recorded({ foot: inTown(), lands: { shown: 'continent-1', laid: { 'continent-1': [UNDERBOUGH] } } });
   bare.trips.enter(PER_PATROL + 1, 'Tollhaven');
   await assert.rejects(bare.settled(), /Tollhaven is not on its landmass/);
   assert.deepEqual(bare.ways, [], 'nothing gone into');

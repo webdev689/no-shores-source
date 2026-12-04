@@ -21,6 +21,8 @@ import { enterBreachRun, enterDungeon, enterLandRun } from './footEntries.ts';
 import type { TripGame } from './dungeonTrips.ts';
 import { DungeonDrawers } from './dungeonDrawers.ts';
 import { startActivities } from './activityScreens.ts';
+import { PathwayGate } from './explore/pathwayGate.ts';
+import { setGearScreenOpen } from './gearScreen.ts';
 import { HelmMap } from './helmMap.ts';
 import { foesAsked } from './foesAsked.ts';
 import { FriendlyTraffic, waterOf } from './friendlyShips.ts';
@@ -546,7 +548,12 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   stack.add(startGearWindow(fighting, link, gearHere, shipNow, joinAt, resting, fed, screens, playing.lore, hulls));
   inspectAgainst({ roomModule }, () => fed()?.gear ?? null); // at sea the sea's word on the player's own pieces
   const placeLayer = (layer: Parameters<typeof forest.layer>[0]) => wayBetween.overlay(layer) || forest.layer(layer);
-  for (const layer of [screens.layer, placeLayer, obtainedLayer()]) stack.add(layer); // card, way, forest, notices
+  // A hub town's Pathway Gate asks after a mission waiting as the player walks out through it.
+  const feet = () => [walker.player.body.x, walker.player.body.y] as const;
+  const rest = (resting: boolean) => (setGearScreenOpen(resting), resting && document.exitPointerLock());
+  const gate = new PathwayGate({ foot: () => playing.foot, at: feet, enter: trips.enter, rest });
+  gate.listen();
+  for (const layer of [gate.layer, screens.layer, placeLayer, obtainedLayer()]) stack.add(layer); // gate, card, way
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({
     ...{ playing, input, ui, hud, story, retry, change, respawn, landings, stopOrResume, openMap },

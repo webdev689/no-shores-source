@@ -12,16 +12,8 @@ import type { NodeInfo } from './worldData.ts';
 const WHERE = { continent: 'continent-1', ring: [], spawns: [], centre: [0, 0] as const };
 const node = (id: string, kind: NodeInfo['kind'], name: string, more: object = {}) =>
   ({ ...WHERE, id, kind, name, ...more }) as unknown as NodeInfo;
-const LANDINGS = ['Shingle Landing', 'Hollow Coven', 'The Sunken Gate'].map((name) => ({
-  name,
-  at: [0, 0],
-  radius: 0,
-}));
-const NODES = [
-  node('saltgrass-downs', 'patrol', 'The Saltgrass Downs', { landings: LANDINGS }),
-  node('krakens-grotto', 'dungeon', "Kraken's Grotto"),
-];
-/** Saltmere in two regions: the Downs' to the west, the Weirlands to the east. */
+const NODES = [node('underbough', 'social', 'Underbough'), node('krakens-grotto', 'dungeon', "Kraken's Grotto")];
+/** Saltmere in two regions: the Beacon Shore's, Underbough's, to the west, the Weirlands to the east. */
 const SALTMERE = {
   id: 'continent-1',
   plan: null,
@@ -31,7 +23,7 @@ const SALTMERE = {
       {
         island: 'continent-1',
         regions: [
-          { name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600], nodes: ['saltgrass-downs'] },
+          { name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600], nodes: ['underbough'] },
           {
             name: 'The Weirlands',
             centre: [5_000, 0],
@@ -44,17 +36,17 @@ const SALTMERE = {
     [],
   ),
 };
-const [DOWNS_SEA, WEIRLANDS_SEA] = [[100, -700] as const, [4_800, -700] as const];
+const [SHORE_SEA, WEIRLANDS_SEA] = [[100, -700] as const, [4_800, -700] as const];
 /** The story quest in the real file, by its number as the rooms count (from 1), and its tasks by id. */
 const STORY = book.quests.findIndex((quest) => 'story' in quest && quest.story) + 1;
 const TASKS = book.quests[STORY - 1]?.tasks.map((task) => task.id) ?? [];
 const onTask = (task: string): QuestState => ({
   ...{ quest: STORY, task: TASKS.indexOf(task), counts: [], done: [], choices: [], at: null },
 });
-const tiles = (story: QuestState | null, ship: readonly [number, number] = DOWNS_SEA) =>
+const tiles = (story: QuestState | null, ship: readonly [number, number] = SHORE_SEA) =>
   entriesOf(islandPanelOf(SALTMERE, false, { activities: null, gates: null, named: (id) => id, story }, ship));
 
-test("the mission's tile stands first in the Downs' region while its way down and its run are the story's task", () => {
+test("the mission's tile stands first in Underbough's region while its way down and its run are the story's task", () => {
   assert.ok(STORY > 0 && TASKS.length === 9, `the story quest: ${TASKS.join(', ')}`);
   const [mission] = MISSIONS;
   assert.ok(mission);
@@ -76,7 +68,7 @@ test("the mission's tile bears the story's open book on the bronze of a place of
     SALTMERE,
     false,
     { activities: null, gates: null, named: (id) => id, story: onTask('the-way-down') },
-    DOWNS_SEA,
+    SHORE_SEA,
   );
   const { ui, step } = fakeInterface(1280, 720);
   const acts = { choose: () => undefined, act: () => undefined, back: () => undefined };
@@ -91,7 +83,7 @@ test("the mission's tile bears the story's open book on the bronze of a place of
   assert.equal(entry?.tier, undefined, 'a mission is of no tier');
 });
 
-test("the mission's tile says its caves are a dig still being worked, and is shut as its locked zone's tile would be", () => {
+test("the mission's tile says its caves are a dig still being worked, and is shut as its locked town's tile would be", () => {
   const [entry] = tiles(onTask('the-way-down'));
   const [mission] = MISSIONS;
   assert.ok(mission && entry?.kind === 'mission');
@@ -105,30 +97,28 @@ test("the mission's tile says its caves are a dig still being worked, and is shu
     locked,
     false,
     { activities: null, gates: null, named: (id) => id, story: onTask('the-way-down') },
-    DOWNS_SEA,
+    SHORE_SEA,
   );
   const shut = entriesOf(panel).find((each) => each.kind === 'mission');
-  const zone = entriesOf(panel).find((each) => each.id === 'saltgrass-downs');
-  assert.ok(shut?.shut, 'shut under a locked zone');
+  const zone = entriesOf(panel).find((each) => each.id === 'underbough');
+  assert.ok(shut?.shut, 'shut from a locked town');
   assert.equal(shut.shut, zone?.shut ?? shut.shut, 'for the zone’s own reason');
 });
 
-test("its press lands at the Downs' landing zone its file names as nearest the mouth", () => {
-  assert.deepEqual(missionLanding('mission-1', NODES), { node: 'saltgrass-downs', zone: 0 });
-  assert.deepEqual(missionLanding('mission-1', [node('saltgrass-downs', 'patrol', 'The Downs')]), {
-    node: 'saltgrass-downs',
-    zone: undefined,
-  });
+test("its press lands at Underbough, as the town's own tile does", () => {
+  assert.deepEqual(missionLanding('mission-1', NODES), { node: 'underbough', zone: undefined });
+  assert.deepEqual(missionLanding('mission-2', NODES), { node: 'underbough', zone: undefined }, 'the harbour’s too');
+  assert.equal(missionLanding('mission-1', NODES.slice(1)), null, 'none off a landmass without the town');
   assert.equal(missionLanding('mission-9', NODES), null);
   const [entry] = tiles(onTask('the-guard-post'));
-  assert.equal(entry?.act.words, `Land at ${MISSIONS[0]?.landing}`);
+  assert.equal(entry?.act.words, 'Land at Underbough');
 });
 
-test("pressed on the island's screen, the tile lands at that zone of the Downs, choosing the Downs first", () => {
+test("pressed on the island's screen, the tile lands at Underbough, choosing Underbough first", () => {
   const done: string[] = [];
   const screen = islandScreen({
     landmass: () => ({ ...SALTMERE, outline: [] }) as never,
-    sea: () => ({ position: DOWNS_SEA, view: { docked: false } }) as never,
+    sea: () => ({ position: SHORE_SEA, view: { docked: false } }) as never,
     chosen: () => null,
     facts: () => ({ activities: null as never, gates: null, story: onTask('the-way-down') }),
     named: (id) => id,
@@ -143,10 +133,10 @@ test("pressed on the island's screen, the tile lands at that zone of the Downs, 
     },
   });
   screen.act('mission-1');
-  assert.deepEqual(done, ['choose saltgrass-downs', 'land saltgrass-downs 0']);
+  assert.deepEqual(done, ['choose underbough', 'land underbough undefined']);
 });
 
-test("the harbour's tile stands among the Weirlands', where Tollhaven is, from the way over to Calder's duel", () => {
+test("the harbour's tile stands in Underbough's region, where it is begun, from the way over to Calder's duel", () => {
   const harbour = book.quests.findIndex((quest) => quest.id === 'tollhaven') + 1;
   const tasks = book.quests[harbour - 1]?.tasks.map((task) => task.id) ?? [];
   const onTask = (task: string): QuestState => ({
@@ -160,10 +150,10 @@ test("the harbour's tile stands among the Weirlands', where Tollhaven is, from t
   const listed = (task: string, ship: readonly [number, number]) =>
     tiles(onTask(task), ship).filter((entry) => entry.kind === 'mission');
   for (const task of ['the-way-over', 'the-watch-over', 'the-tally-yard', 'follow-the-porter', 'portreeve-calder']) {
-    const [tile] = listed(task, WEIRLANDS_SEA);
+    const [tile] = listed(task, SHORE_SEA);
     assert.deepEqual([tile?.id, tile?.name], ['mission-2', 'Tollhaven'], task);
     assert.deepEqual(tile?.rows[0], ['Kind', 'A harbour the Grey Tithe hold, then its quay']);
-    assert.deepEqual(listed(task, DOWNS_SEA), [], `${task}: not off the Downs`);
+    assert.deepEqual(listed(task, WEIRLANDS_SEA), [], `${task}: not off the Weirlands, where Tollhaven is`);
   }
-  for (const task of ['hear-kerra-out', 'set-sail']) assert.deepEqual(listed(task, WEIRLANDS_SEA), [], task);
+  for (const task of ['hear-kerra-out', 'set-sail']) assert.deepEqual(listed(task, SHORE_SEA), [], task);
 });

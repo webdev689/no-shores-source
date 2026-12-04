@@ -408,8 +408,8 @@ export function missionUnderWay(story: QuestState | null | undefined): Mission |
   );
 }
 
-/** The story's mission under way as its tile: its name, its levels, its kind (its caves, or the harbour it is laid on)
- *  and its company, and its press landing at the landing zone nearest its mouth. */
+/** The story's mission under way as its tile: its name, its levels, its kind (its caves, or the harbour it is laid on),
+ *  its company, and its press landing where its file names (`missionLanding`). */
 function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): IslandEntry {
   const kind = mission.land
     ? 'A harbour the Grey Tithe hold, then its quay'
@@ -464,10 +464,10 @@ export function islandPanelOf(
     (node) => isExploreHub(node) && (!region || regionHolds(regions, region, node.id)),
   );
   if (towns.length) groups.unshift({ title: KIND_WORDS.explore, entries: towns.map(exploreEntry) });
-  // The story's mission under way stands first, in the region of its land, else of its patrol zone.
+  // The story's mission under way stands first, in the region of the town it is begun from, where its press lands.
   const mission = missionUnderWay(facts.story);
   const zone = mission && landmass.nodes.find((node) => node.id === mission.node);
-  if (mission && zone && (!region || regionHolds(regions, region, mission.land ?? zone.id)))
+  if (mission && zone && (!region || regionHolds(regions, region, zone.id)))
     groups.unshift({ title: 'Story', entries: [missionEntry(mission, zone, facts)] });
   const named = region ? regionWords(region.name) : null;
   const depths = region ? depthsEntries(landmass.id, regions.indexOf(region), facts) : [];

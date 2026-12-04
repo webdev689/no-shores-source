@@ -122,11 +122,11 @@ test('a test room sends away for now one the accounts do not answer for, and one
 });
 
 test("a test copy on the story's way starts its test character at the task it names: the caves' at the way down, past it once in", () => {
-  const name = 'node-saltgrass-downs--mission-1--story-1--test-k3j4h5g6';
+  const name = 'node-underbough--mission-1--story-1--test-k3j4h5g6';
   assert.equal(testStory(name), 1);
   assert.equal(testStory(PLAYLIST), undefined, 'a test run with no story task leaves the story as it is');
   const room = startRoomDoor(compiled);
-  assert.ok(room.openRun(runAsk(name, MINUTE) ?? ''), 'the mission opens as a test run before it is live');
+  assert.ok(room.openRun(runAsk(name, MINUTE) ?? ''), 'the mission opens as a test run');
   assert.ok(room.makeTest(testStory(name)));
   const player = room.join();
   const kept = JSON.parse(room.character(player) ?? 'null') as { quests: { roads: Record<string, { task: string }> } };

@@ -82,7 +82,7 @@ test('the six entries in the Playlist order, then each story mission’s, named 
       [
         'story',
         'Under the Downs · The whole mission',
-        "From Kerra's call in Overlook to Thule's orders · Not yet live",
+        "From Kerra's call in Overlook to Thule's orders",
         'node-overlook-social--story-0--test-ab12cd34',
       ],
       [
@@ -94,20 +94,20 @@ test('the six entries in the Playlist order, then each story mission’s, named 
       [
         'story',
         'Under the Downs · The caves',
-        "From the way down to Bailiff Hask's fall · Not yet live",
-        'node-saltgrass-downs--mission-1--story-1--test-ab12cd34',
+        "From the way down to Bailiff Hask's fall",
+        'node-underbough--mission-1--story-1--test-ab12cd34',
       ],
       [
         'story',
         'Tollhaven · The whole mission',
-        "From Kerra's call in Overlook to setting sail · Not yet live",
+        "From Kerra's call in Overlook to setting sail",
         'node-overlook-social--story-9--test-ab12cd34',
       ],
       [
         'story',
         'Tollhaven · The harbour',
-        "From the way over to Portreeve Calder's duel · Not yet live",
-        'node-saltgrass-downs--mission-2--story-10--test-ab12cd34',
+        "From the way over to Portreeve Calder's duel",
+        'node-underbough--mission-2--story-10--test-ab12cd34',
       ],
     ],
   );

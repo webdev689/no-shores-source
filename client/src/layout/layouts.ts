@@ -66,8 +66,8 @@ export interface LaidRun {
 /** An explore hub's town (the layout crate's `explore_hub::Hub`): its drawn ring's bounds (read as a city's plaza's
  *  by the townsfolk and the held map) and level, its keepers' stations, its townsfolk's ways and posts, its trees and
  *  bushes, its places by name, the grain of its walks' flagstones (each by its place among the layout's solids), the
- *  trodden earth fraying from its flagstones into the grass, and its ride's end into its forest, where a trip sets out
- *  and comes home. */
+ *  trodden earth fraying from its flagstones into the grass, its ride's end into its forest, where a trip sets out and
+ *  comes home, and its Pathway Gate. */
 export interface LaidHub {
   readonly bounds: readonly [number, number, number, number];
   readonly level: number;
@@ -79,6 +79,8 @@ export interface LaidHub {
   readonly grains: readonly Grain[];
   readonly verges: readonly Way[];
   readonly forest: Point;
+  /** Its Pathway Gate, where its missions are begun: the arch's middle and the bearing into the town. */
+  readonly pathway: readonly [number, number, number];
   /** Its houses' doors, each a home bought behind it; none where it has no house to buy. */
   readonly homes?: readonly HomeDoor[];
 }
@@ -201,13 +203,14 @@ interface Placed {
   /** A patrol's breakables, as its room lays them. */
   readonly breakables?: readonly LaidBreakable[];
   /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, its plaza, its houses'
-   *  doors, and its ride's end into its forest. */
+   *  doors, its ride's end into its forest, and its Pathway Gate. */
   readonly stations?: readonly StationInfo[];
   readonly ways?: Ways;
   readonly posts?: readonly Post[];
   readonly visitorSpots?: readonly Point[];
   readonly plazaBounds?: readonly [number, number, number, number];
   readonly forest?: Point;
+  readonly pathway?: readonly [number, number, number];
   readonly homes?: readonly HomeDoor[];
 }
 
@@ -245,6 +248,7 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
           visitorSpots: [],
           plazaBounds: laid.hub.bounds,
           forest: laid.hub.forest,
+          pathway: laid.hub.pathway,
           ...(laid.hub.homes ? { homes: laid.hub.homes } : {}),
         }
       : {};

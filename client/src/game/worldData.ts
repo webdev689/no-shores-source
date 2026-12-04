@@ -74,6 +74,9 @@ export interface NodeInfo {
   readonly beacons?: readonly Point[];
   /** An explore hub's ride's end into its forest, where a trip sets out and comes home. */
   readonly forest?: Point;
+  /** An explore hub's Pathway Gate, where its missions are begun: the arch's middle and the bearing into the town
+   *  (radians clockwise from north). */
+  readonly pathway?: readonly [number, number, number];
 }
 
 /** Where a node landed at from the sea stands the player: at the landing zone chosen on its map; none for none. */
