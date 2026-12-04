@@ -4,8 +4,11 @@
 // room (up to [most rooms]) from its cell farthest from its middle, then each flight from its head and its foot, a
 // gallery over its hall and the hall up at it, and the map on each storey and on all. `review` pictures each landmark,
 // the exit and the portal arches, two more rooms, each look's longest corridor and close views of each style's kit
-// pieces (from the published packs: behind a proxy, NODE_USE_ENV_PROXY=1). `<plan>.labels.json` names each picture.
-//     node tools/claude-toolkit/dungeon-plan.ts <room-qa.wasm> <patrol id> <number> <out dir> [most | review] [port]
+// pieces (from the published packs: behind a proxy, NODE_USE_ENV_PROXY=1). `entrances` pictures each of the patrol's
+// entrances from its door's front instead, in the patrol itself (`__qaDoors`). Each flight's and each great space's
+// views come from its head, foot or landings; a view whose body never stands is skipped, said on the console, and the
+// run goes on; the map's keys each wait for the map's own words. `<plan>.labels.json` names each picture.
+//     node tools/claude-toolkit/dungeon-plan.ts <room-qa.wasm> <patrol id> <number> <out dir> [most | review | entrances] [port]
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import table from '../../content/dungeon/landmarks.json' with { type: 'json' };
 import manifest from '../../content/dungeon/modules.json' with { type: 'json' };
@@ -52,22 +55,31 @@ const init =
   "const script=new Blob([head+'\\nimport '+JSON.stringify(href)+';'],{type:'text/javascript'});" +
   'return new Started(URL.createObjectURL(script),options);};})();';
 const sleep = (millis: number) => `await new Promise((done)=>setTimeout(done,${millis}));`;
-// In at the run's way in, Leave offered there; every body's health held deep, as the Boss still stands.
-const steps: object[] = [
-  { waitFor: 'Leave', timeout: 900 },
-  { frames: 20 },
-  { eval: `(async()=>{new BroadcastChannel('qa').postMessage({call:'room_qa_encounter',args:[10,1,0]});${sleep(300)}})()` },
-];
+const entrances = mostText === 'entrances';
+// In at the run's way in, Leave offered there; every body's health held deep, as the Boss still stands. Or, for the
+// entrances, in the patrol itself once its HUD shows and its room's word on the entrances has come.
+const steps: object[] = entrances
+  ? [{ waitFor: 'All controls', timeout: 900 }, { frames: 20 }]
+  : [
+      { waitFor: 'Leave', timeout: 900 },
+      { frames: 20 },
+      { eval: `(async()=>{new BroadcastChannel('qa').postMessage({call:'room_qa_encounter',args:[10,1,0]});${sleep(300)}})()` },
+    ];
 const bearing = ([fromX = 0, fromY = 0]: readonly number[], [toX = 0, toY = 0]: readonly number[]) =>
   Math.atan2(toX - fromX, -(toY - fromY));
-/** Stands every body at (x, y) on the floor `z`, asking again until the game's body stands there. */
+/** Whether the last stand stood: a view whose body never stood is skipped, its eye and picture with it, and the run
+ *  goes on to the next (the driver's `if`). */
+const STOOD = 'self.__qaStood!==false';
+/** Stands every body at (x, y) on the floor `z`, asking again until the game's body stands there; one that never
+ *  does is said on the console and its view skipped. */
 const stand = ([x = 0, y = 0]: readonly number[], z: number) =>
   steps.push(
     {
       eval:
         "(async()=>{const qa=new BroadcastChannel('qa');let at=null;for(let tries=0;tries<60;tries+=1){" +
-        `qa.postMessage([${x},${y},${z}]);${sleep(1000)}at=self.__qaWhere();if(Math.hypot(at.x-${x},at.y-${y})<1)return at;}` +
-        `throw new Error('never stood at ${x},${y}: '+JSON.stringify(at));})()`,
+        `qa.postMessage([${x},${y},${z}]);${sleep(1000)}at=self.__qaWhere();` +
+        `if(Math.hypot(at.x-${x},at.y-${y})<1){self.__qaStood=true;return at;}}self.__qaStood=false;` +
+        `console.warn('never stood at ${x},${y}, so its view is skipped: '+JSON.stringify(at));return null;})()`,
     },
     { frames: 6 },
   );
@@ -81,14 +93,14 @@ const eye = (plane: StoreyPlane, from: readonly number[], to: readonly number[],
     back += 0.25;
   const spot = [(from[0] ?? 0) + backX * back, (from[1] ?? 0) + backY * back, plane.floor + (third ? OVER_M : EYE_M)];
   const view = [...spot, (turn * 180) / Math.PI, ((down + (third ? 0.14 : 0)) * 180) / Math.PI];
-  steps.push({ eval: `self.__qaEye(${JSON.stringify(view)})` }, { frames: 4 });
+  steps.push({ eval: `self.__qaEye(${JSON.stringify(view)})`, if: STOOD }, { frames: 4, if: STOOD });
 };
 mkdirSync(`${out}/shots`, { recursive: true });
 const labels: Record<string, string> = {};
 let shots = 0;
 const shot = (label: string) => {
   const path = `${out}/shots/${patrol}-${number}-${String(shots++).padStart(2, '0')}.png`;
-  steps.push({ shot: path });
+  steps.push({ shot: path, if: STOOD });
   labels[path] = label;
 };
 const roomLabel = (index: number) => {
@@ -163,8 +175,8 @@ function close(plane: StoreyPlane, target: readonly number[], out: readonly numb
   return true;
 }
 
-/** Each flight from its head looking down it and from its foot looking up it, and a gallery over its hall and the
- *  hall looking up at it, each in first person and in third. */
+/** Each flight from its head looking down it and from its foot looking up it, and each great space from its landing
+ *  and its hall looking up at it, each in first person and in third. */
 function storeyViews() {
   const both = (plane: StoreyPlane, from: readonly number[], to: readonly number[], down: number, label: string) => {
     stand(from, plane.floor);
@@ -180,44 +192,84 @@ function storeyViews() {
     both(upper, centreOf(upper.layout, stair.top), centreOf(upper.layout, foot), 0.5, `flight ${flight} from its head`);
     both(lower, centreOf(lower.layout, stair.bottom), centreOf(lower.layout, head), -0.35, `flight ${flight} from its foot`);
   });
-  const cells = layout.columns * layout.rows;
-  const first = layout.cells.findIndex((kind) => kind === VOID);
-  const [over, under] = [planes[Math.floor(first / cells)], planes[Math.floor(first / cells) + 1]];
-  if (first < 0 || !over || !under) return;
-  // The open air's middle, and the gallery's cell beside the air nearest it, looking across the air and down into it.
-  const air = over.layout.cells.flatMap((kind, cell) => (kind === VOID ? [cell] : []));
+  // Each great space, a run of open air through a storey's floor, from its landings.
+  planes.forEach((over, storey) => {
+    const under = planes[storey + 1];
+    if (!under) return;
+    const air = new Set(over.layout.cells.flatMap((kind, cell) => (kind === VOID ? [cell] : [])));
+    for (let space = 0; air.size > 0; space++) {
+      // One space: the air joined to the first cell left, side by side (shortcut: a row's ends are not told apart,
+      // as no space reaches the grid's edge).
+      const part = [air.values().next().value ?? 0];
+      air.delete(part[0]!);
+      for (let next = 0; next < part.length; next++)
+        for (const step of [1, -1, layout.columns, -layout.columns]) if (air.delete(part[next]! + step)) part.push(part[next]! + step);
+      spaceViews(over, under, part, `space ${space} under storey ${storey}`, both);
+    }
+  });
+}
+
+/** A great space from its landings: the landing's cell beside its air nearest its middle, looking across the air and
+ *  down into it, and from its hall's floor farthest from the air, looking up at the landing over its middle. */
+function spaceViews(
+  over: StoreyPlane,
+  under: StoreyPlane,
+  air: readonly number[],
+  label: string,
+  both: (plane: StoreyPlane, from: readonly number[], to: readonly number[], down: number, label: string) => void,
+) {
   const middle = [0, 1].map((axis) => air.reduce((sum, cell) => sum + (centreOf(over.layout, cell)[axis] ?? 0), 0) / air.length);
-  const besideAir = (cell: number) =>
-    [1, -1, layout.columns, -layout.columns].some((step) => over.layout.cells[cell + step] === VOID);
+  const own = new Set(air);
+  const besideAir = (cell: number) => [1, -1, layout.columns, -layout.columns].some((step) => own.has(cell + step));
   const gallery = over.layout.cells
     .flatMap((kind, cell) => (kind !== VOID && besideAir(cell) && clear(over, centreOf(over.layout, cell)) ? [cell] : []))
     .sort((one, other) => distance(centreOf(over.layout, one), middle) - distance(centreOf(over.layout, other), middle))[0];
-  if (gallery !== undefined) both(over, centreOf(over.layout, gallery), middle, 0.45, 'the gallery over its hall');
+  if (gallery !== undefined) both(over, centreOf(over.layout, gallery), middle, 0.45, `${label}, from its landing`);
   // From the hall's floor farthest from the air, looking up at the gallery's floor over its middle.
   const hall = under.layout.cells[air[0] ?? 0] ?? CORRIDOR;
   const floor = cellsOf(under, hall).filter((cell) => clear(under, centreOf(under.layout, cell)));
   const away = (cell: number) => distance(centreOf(under.layout, cell), middle);
   const far = floor.sort((one, other) => away(other) - away(one))[0];
   const rise = over.floor + 1 - (under.floor + EYE_M);
-  if (far !== undefined) both(under, centreOf(under.layout, far), middle, -Math.atan2(rise, away(far)), 'the hall up at its gallery');
+  if (far !== undefined) both(under, centreOf(under.layout, far), middle, -Math.atan2(rise, away(far)), `${label}, its hall up at the landing`);
 }
 
 /** The map from the way in: at rest on the top storey, each storey under it, then all of them. */
 function mapViews() {
   const top = planes[0]!;
   stand([layout.arrival.x, layout.arrival.y], top.floor);
-  steps.push({ eval: 'self.__qaEye(null)' }, { frames: 3 }, { key: 'm' }, { frames: 12 });
+  // The map is pictured from wherever the body stands; each key waits for the map's own words, so a key that no longer
+  // opens it, or turns its storey, fails naming them rather than picturing the place.
+  const count = planes.length;
+  const storeyWords = (storey: number) => (count > 1 ? `Storey ${storey + 1} of ${count}` : layout.name);
+  steps.push({ eval: 'self.__qaStood=true;self.__qaEye(null)' }, { frames: 3 }, { key: 'm' }, { waitFor: storeyWords(0) });
+  steps.push({ frames: 12 });
   shot('the map, the top storey');
-  for (let storey = 1; storey < planes.length; storey++) {
-    steps.push({ key: '[' }, { frames: 12 });
+  for (let storey = 1; storey < count; storey++) {
+    steps.push({ key: '[' }, { waitFor: storeyWords(storey) }, { frames: 12 });
     shot(`the map, storey ${storey}`);
   }
-  steps.push({ key: 'l' }, { frames: 12 });
-  shot('the map, every storey');
+  if (count > 1) {
+    steps.push({ key: 'l' }, { waitFor: `All ${count} storeys` }, { frames: 12 });
+    shot('the map, every storey');
+  }
   steps.push({ key: 'm' }, { frames: 3 });
 }
 
-if (!review) {
+if (entrances) {
+  // Each of the patrol's entrances (a patrol stands at most six) from 8 m before its door's front, looking at it a
+  // little down, once the place is drawn whole; one the patrol does not have, or with no door, is skipped.
+  for (let door = 0; door < 6; door++) {
+    steps.push({
+      eval:
+        `(()=>{const door=self.__qaDoors()[${door}];self.__qaStood=Boolean(door);if(!door)return null;` +
+        'const [x,y]=door.middle;const [outX,outY]=door.out;' +
+        'const eye=[x+outX*8,y+outY*8,door.bottom+2.2,Math.atan2(-outX,outY)*180/Math.PI,8];self.__qaEye(eye);return eye;})()',
+    });
+    steps.push({ frames: 4, if: STOOD }, { whole: true, if: STOOD });
+    shot(`entrance ${door} from its door's front`);
+  }
+} else if (!review) {
   layout.rooms.slice(0, Number(mostText)).forEach((_room, index) => overview(index, null, roomLabel(index)));
   storeyViews();
   mapViews();
@@ -350,7 +402,8 @@ function inward(side: number) {
 
 steps.push({ eval: 'self.__qaEye(null)' }, { eval: 'JSON.stringify(self.__packs)' });
 const plan = `${out}/${patrol}-${number}.json`;
-const url = `http://localhost:${port}/?at=1&spawn=&run=node-${patrol}--elite--dungeon-${number}--run-qaqa0001&offline`;
+const run = `&run=node-${patrol}--elite--dungeon-${number}--run-qaqa0001`;
+const url = `http://localhost:${port}/?at=${entrances ? patrol : 1}&spawn=${entrances ? '' : run}&offline`;
 writeFileSync(plan, JSON.stringify({ url, size: [1280, 800], init, routes: { 'room.wasm': wasm }, anyPort: port !== '5173', steps }, null, 1));
 writeFileSync(`${plan}.labels.json`, JSON.stringify(labels, null, 1));
 const storeys = `${planes.length} storeys, ${layout.stairs?.length ?? 0} flights`;

@@ -34,7 +34,7 @@ export default tseslint.config(
       'desktop/out/**',
       'generated/**',
       '**/.wrangler/**',
-      'target/**',
+      '**/target/**',
       'bible/**',
       'tools/forge/**',
       '.claude/**',

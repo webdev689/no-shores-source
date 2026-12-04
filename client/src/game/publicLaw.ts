@@ -201,6 +201,14 @@ export function askedMinute(search: string): number | null {
   return Number.isInteger(asked) && asked > 0 ? asked : null;
 }
 
+/** The hour of the world's day, 0 to under 24, the dev address asks the world held still at (`&hour=`), if any: the
+ *  room's clock and the page's both stand there, so pictures taken minutes apart share one light. */
+export function askedHour(search: string): number | null {
+  const asked = new URLSearchParams(search).get('hour');
+  const hour = asked === null || asked.trim() === '' ? Number.NaN : Number(asked);
+  return hour >= 0 && hour < 24 ? hour : null;
+}
+
 /** How many minutes on from `minute` the room's clock is set for `zone`'s next `kind` to start at once: the
  *  room's own schedule (crates/room/src/public/mod.rs), read the other way. Null for a zone that holds none. */
 export function minuteShift(zone: string, kind: 'fissure' | 'raid', minute: number): number | null {

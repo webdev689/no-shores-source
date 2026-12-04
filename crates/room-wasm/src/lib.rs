@@ -41,6 +41,8 @@ mod passage_door;
 mod passage_room_door;
 mod plate_door;
 mod public_door;
+#[cfg(any(test, feature = "qa"))]
+mod qa_door;
 mod roster_door;
 mod run_door;
 mod sea_door;
@@ -515,3 +517,5 @@ mod garrison_door_tests;
 mod load_tests;
 #[cfg(test)]
 mod public_door_tests;
+#[cfg(test)]
+mod qa_door_tests;

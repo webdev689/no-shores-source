@@ -35,6 +35,7 @@ import { FIRST_NODE } from './nodes.ts';
 import { Stack } from '../ui/stack.ts';
 import { DrawnInterface } from './drawnInterface.ts';
 import { startSocial } from './social/social.ts';
+import { devOnlyIgnored } from './devAddress.ts';
 
 /** The most ships of one hull drawn at sea in a frame: the player's, the room's and the friendly ships near it. */
 export const SEA_SHIPS = 16;
@@ -49,6 +50,7 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   hud.controls.listen(() => hud.keysOffered && !gearScreenOpen());
   // The first tap or key wakes the sound, so the story's intro begins heard.
   wakeOnGesture();
+  devOnlyIgnored(location.search);
   const asked = new URLSearchParams(location.search).get('at');
   // With `?at=` the page goes straight to a node; otherwise the story opens the game behind a tap to start.
   let flow: Flow = asked === null ? { mode: 'story' } : arriving(FIRST_NODE, 'Overlook');
