@@ -17,3 +17,5 @@ proposed_rule: "A brief that changes a layout's paths budgets a round for the ro
 reference: "PR #335, ~/wt/reports/s5-layouts.md concern 1"
 commands_verified: "detail_planned every_run_the_downs_and_the_cut_zones_briefs_ask_for_is_found failing at d3c0ae05; passing at 8b3a200c"
 ---
+
+Partly done by #387 (e1403bbe) (2026-12-04 review): The seeds check (crates/xtask/src/checks/seeds.rs) holds tests to 10 seeds or a stated reason. Left: the brief rule, a layout change budgets a round for the room set's knock-on failures, each mended by a general cause.

@@ -17,3 +17,5 @@ switch to 20 and 21.
 home for the codes in use and write the chosen free codes into the plan.
 
 Routed at the 2026-12-04 review: `skill:` read porting (no-shores-source), which does not perform this fix; the fix goes to `target_file:`.
+
+Partly done by #387 (e1403bbe) (2026-12-04 review): The protocol check refuses an ask number used twice across the wire files. Left: other enum codes and table slots a plan names, grepped before the plan.

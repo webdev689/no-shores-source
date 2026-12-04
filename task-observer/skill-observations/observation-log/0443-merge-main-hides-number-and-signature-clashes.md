@@ -17,3 +17,5 @@ proposed_rule: "After merging main into a long branch, list each number space bo
 reference: "PR #321, merge 80ea10cc8 and fix eb1d13a86"
 commands_verified: "the dungeon test failed at the new assertion before the fix and passed after; the room failed to compile on E0061 until `&[]` was passed"
 ---
+
+Partly done by #387 (e1403bbe) (2026-12-04 review): The protocol check refuses an ask number used twice, read from every wire file. Left: the other number spaces (dice purposes, refusals, foe types, event kinds, marks); gear's dice purposes already overlap through roll(purpose + nth), in the hand-off.

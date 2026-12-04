@@ -1,7 +1,7 @@
 ---
 id: 369
 title: "A page test read the bake's node file, which CI's page check never builds"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "page tests and CI's page part"
 date: 2026-11-28
 session_context: "PR #265 (Saltgrass Downs), merging main and getting CI green"
 parked_until:
-resolved:
-resolution:
 reference:
 commands_verified: none
+resolved: 2026-12-04
+resolution: "#387 (e1403bbe): crates/xtask/src/checks/client_tests.rs refuses a test npm test runs (client, server, site, desktop, tools) reading generated/ beyond generated/messages, as one string or joined (Checks.md 'client tests')."
 ---
 
 **Issue:** A new page test (`client/src/network/localRoom.test.ts`) read `generated/nodes/saltgrass-downs.json`. It
