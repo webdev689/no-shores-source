@@ -24,7 +24,7 @@ import { OwnAnima } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
 import { animaOf } from './animaMoment.ts';
-import { type AimRing, abilitiesAt } from './casting.ts';
+import { type AimCone, type AimRing, abilitiesAt } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
 import {
@@ -137,6 +137,8 @@ export class Fighting {
   readonly spells = new SpellEffects();
   /** Dusk Daggers' ring while it is aimed, for the marks on the ground. */
   aimRing: AimRing | null = null;
+  /** Arc Lash's cone while it is aimed, lit on the ground ahead. */
+  aimCone: AimCone | null = null;
   /** The last spell the player cast, with the room tick it was asked at: its look begins as it is asked. */
   castSent: { readonly spell: number; readonly tick: number } | null = null;
   /** A sent Anima that takes the hands, from the tick it holds them until the room's word on its release input shows

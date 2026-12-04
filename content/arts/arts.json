@@ -44,7 +44,7 @@
         {
           "key": "arcLash",
           "name": "Arc Lash",
-          "text": "Lightning lashes the enemies in front of you, damaging and paralysing them.",
+          "text": "Hold to aim, let go to strike: lightning lashes the enemies in front of you, damaging and paralysing them.",
           "rechargeS": 105,
           "coneDegrees": 70,
           "reach": 7,

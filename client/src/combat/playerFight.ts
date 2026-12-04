@@ -242,7 +242,7 @@ export class PlayerFight {
       this.castKeys.reset();
     }
     const state = fight.arts;
-    const { cast, ring, grounds } = this.castKeys.frame(controls, seconds, {
+    const { cast, ring, cone, grounds } = this.castKeys.frame(controls, seconds, {
       hands,
       state,
       abilities: fight.abilities,
@@ -253,6 +253,7 @@ export class PlayerFight {
       bearer,
     });
     fight.aimRing = ring;
+    fight.aimCone = cone ?? null;
     if (!cast) return;
     fight.cast(cast, !grounds);
     if (grounds) return;

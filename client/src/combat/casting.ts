@@ -1,14 +1,15 @@
 // Casting from the keyboard: the Anima on R, the Tenets on Q and G, each cast only once its road has earned it, the
 // room's word says it is ready and the player may act; Dusk Daggers aimed while its key is held, a ring on the ground
-// where it will whirl, and cast as the key is let go. The room decides: a cast it refuses costs nothing, and the bar
-// shows its word.
+// where it will whirl, and Arc Lash, the cone it will strike lit on the ground ahead, each cast as its key is let go.
+// The room decides: a cast it refuses costs nothing, and the bar shows its word.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import type { GlowElement } from '../elementGlow.ts';
 import { ALL_EARNED, type ArtState, type CastAsk, SPELLS, earnedOf, spellNumber } from '../network/artMessages.ts';
 import type { InputFrame } from '../player/input.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
-import { runeRing } from './spellLines.ts';
+import { runeCone, runeRing } from './spellLines.ts';
+import { STRIKE_HZ } from './spellPlaces.ts';
 import { Laid } from './spellPixels.ts';
 
 type Point = readonly [number, number, number];
@@ -17,6 +18,8 @@ type Point = readonly [number, number, number];
 export const ABILITY_ACTIONS = ['anima', 'tenetOne', 'tenetTwo'] as const;
 /** Dusk Daggers' ability: Shadow's first Tenet. */
 export const DAGGERS = 1;
+/** Arc Lash's ability: Storm's second Tenet. */
+export const ARC_LASH = 2;
 /** After a cast is sent, none is sent again until the room's word shows it spent (its ability's share under full) or
  *  another Art worn; past this long (seconds) the keys open again all the same, as a cast the room let fall sends no
  *  word. */
@@ -32,6 +35,16 @@ export const GROUND_SPELL = 1;
 export interface AimRing {
   readonly at: Point;
   readonly radius: number;
+  readonly element: GlowElement;
+}
+
+/** Arc Lash aimed: the feet it strikes from, the way it faces (radians clockwise from north), how far it reaches and
+ *  how wide (radians either side), and its Art's element. */
+export interface AimCone {
+  readonly at: Point;
+  readonly bearing: number;
+  readonly reach: number;
+  readonly half: number;
   readonly element: GlowElement;
 }
 
@@ -100,24 +113,36 @@ export function aimRingMesh(ring: AimRing): number[] {
   return AIMED.laid();
 }
 
-/** What a frame of casting asks: the cast to send (none for none), and Dusk Daggers' ring while it is aimed; a
- *  grounding of the Lodestone (`grounds`) is no spell, and plays none. */
+const CONED = new Laid();
+
+/** Arc Lash's cone on the ground, as the marks' vertices: the cone it will strike, its far edge crackling as lightning
+ *  is struck afresh, at the page's `clock` (seconds). The answer is kept and laid over by the next call. */
+export function aimConeMesh(cone: AimCone, clock: number): number[] {
+  CONED.clear();
+  runeCone(CONED, cone.at, cone.bearing, cone.reach, cone.half, cone.element, Math.floor(clock * STRIKE_HZ));
+  return CONED.laid();
+}
+
+/** What a frame of casting asks: the cast to send (none for none), Dusk Daggers' ring while it is aimed and Arc
+ *  Lash's cone while it is; a grounding of the Lodestone (`grounds`) is no spell, and plays none. */
 export interface CastFrame {
   readonly cast: CastAsk | null;
   readonly ring: AimRing | null;
+  readonly cone?: AimCone | null;
   readonly grounds?: boolean;
 }
 
 /** The casting keys, frame by frame: a press casts its ability once the room's word has it ready; Dusk Daggers' key
- *  held aims its ring, and let go casts it there. */
+ *  held aims its ring, and let go casts it there; Arc Lash's held aims its cone along the look, and let go strikes. */
 export class CastKeys {
   /** The last cast sent: the Art it was cast in, its ability, and the seconds since. */
   private sent: { readonly art: number; readonly ability: number; seconds: number } | null = null;
-  private aiming = false;
+  /** The spell being aimed while its key is held: Dusk Daggers or Arc Lash. */
+  private aiming: number | null = null;
 
   /** Forgets the last cast sent and any aim: the player joined a room afresh. */
   reset(): void {
-    [this.sent, this.aiming] = [null, false];
+    [this.sent, this.aiming] = [null, null];
   }
 
   /** One frame, `seconds` long: the keys taken only while `hands` (the pointer held, the player on foot and free);
@@ -149,7 +174,7 @@ export class CastKeys {
   ): CastFrame {
     this.waited(state, abilities, seconds);
     if (bearer) {
-      this.aiming = false;
+      this.aiming = null;
       const able = hands && !!own && !UNABLE.has(own.action.kind);
       const pressed = ABILITY_ACTIONS.some((action) => controls.pressed(action));
       const cast = able && pressed && bearer.charged ? { spell: GROUND_SPELL, aim: null } : null;
@@ -159,11 +184,12 @@ export class CastKeys {
     const element = art?.element;
     const unable = !hands || !state || !art || !abilities || !own || UNABLE.has(own.action.kind);
     if (unable || !glowing(element)) {
-      this.aiming = false;
+      this.aiming = null;
       return { cast: null, ring: null };
     }
     const aimed = { state, own, yaw, mark: markOf(), element, floorAt };
-    if (this.aiming) return this.aim(controls, aimed);
+    if (this.aiming === SPELLS.arcLash) return this.lash(controls, aimed);
+    if (this.aiming !== null) return this.aim(controls, aimed);
     const shares = [abilities.animaShare, ...abilities.tenets];
     // An ability its road has not earned is neither sent nor aimed: the room would refuse it.
     const earned = (index: number) => ((abilities.earned ?? 0b111) & (1 << index)) !== 0;
@@ -173,16 +199,21 @@ export class CastKeys {
     if (ability < 0 || this.sent) return { cast: null, ring: null };
     const spell = spellNumber(art.id, ability);
     if (spell === SPELLS.duskDaggers) {
-      this.aiming = true;
+      this.aiming = spell;
       return this.aim(controls, aimed);
+    }
+    if (spell === SPELLS.arcLash) {
+      this.aiming = spell;
+      return this.lash(controls, aimed);
     }
     this.sent = { art: art.id, ability, seconds: 0 };
     return { cast: { spell, aim: null }, ring: null };
   }
 
-  /** Whether a cast is under way: sent and not yet answered, or Dusk Daggers aimed. A drink waits for it. */
+  /** Whether a cast is under way: sent and not yet answered, or Dusk Daggers or Arc Lash aimed. A drink waits for
+   *  it. */
   get waiting(): boolean {
-    return this.sent !== null || this.aiming;
+    return this.sent !== null || this.aiming !== null;
   }
 
   /** Runs the wait after a cast on by `seconds`, and ends it once the room's word shows the cast spent (its ability's
@@ -228,12 +259,33 @@ export class CastKeys {
       const ring = { at: daggersAim(from, asked, reach, floorAt), radius, element };
       return { cast: { spell: 0, aim: asked }, ring };
     }
-    this.aiming = false;
+    this.aiming = null;
     // On a phone a thumb slid off the Tenet, or taken back by the browser, lets the aim go unspent: sliding off is how
     // a phone's press is cancelled.
     if (controls.dropped?.(ABILITY_ACTIONS[DAGGERS])) return { cast: null, ring: null };
     this.sent = { art: state.art, ability: DAGGERS, seconds: 0 };
     return { cast: { spell: SPELLS.duskDaggers, aim: asked }, ring: null };
+  }
+
+  /** Arc Lash aimed from where `own` stands: the cone it will strike lit along the look while the key is held, as the
+   *  room strikes along the aim; let go, cast. Holding longer changes nothing. */
+  private lash(
+    controls: InputFrame,
+    { state, own, yaw, element }: { state: ArtState; own: FighterView; yaw: number; element: GlowElement },
+  ): CastFrame {
+    const def: { readonly key: string; readonly reach?: number; readonly coneDegrees?: number } | undefined = artOf(
+      state.art,
+    )?.tenets[ARC_LASH - 1];
+    const action = ABILITY_ACTIONS[ARC_LASH];
+    if (controls.held(action)) {
+      const half = ((def?.coneDegrees ?? 0) * Math.PI) / 360;
+      const cone = { at: [own.x, own.y, own.z] as const, bearing: yaw, reach: def?.reach ?? 0, half, element };
+      return { cast: null, ring: null, cone };
+    }
+    this.aiming = null;
+    if (controls.dropped?.(action)) return { cast: null, ring: null };
+    this.sent = { art: state.art, ability: ARC_LASH, seconds: 0 };
+    return { cast: { spell: SPELLS.arcLash, aim: null }, ring: null };
   }
 
   /** How much further the ring reaches with Blades in the Core (metres). */

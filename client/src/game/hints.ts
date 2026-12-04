@@ -4,7 +4,7 @@
 // (`binds.ts`), or the mouse's gestures and a window's keys by name; `hintsFor` shows them as bound now, for the keys
 // or the pad.
 
-import { DAGGERS } from '../combat/casting.ts';
+import { ARC_LASH, DAGGERS } from '../combat/casting.ts';
 import type { PlayerFightFrame } from '../combat/playerFight.ts';
 import type { Fighting } from '../combat/fighting.ts';
 import { SPELLS, spellNumber } from '../network/artMessages.ts';
@@ -132,6 +132,7 @@ const STANCES = {
     ['dodge', 'Dodge'],
   ],
   daggers: [['tenetOne', 'Release to cast']],
+  lash: [['tenetTwo', 'Release to strike']],
   hang: [
     ['forward / left / right', 'Climb'],
     ['letGo', 'Let go'],
@@ -173,6 +174,7 @@ const STANCE_TITLES: Readonly<Record<Stance, string>> = {
   ranged: 'Ranged',
   aiming: 'Aiming',
   daggers: 'Dusk Daggers',
+  lash: 'Arc Lash',
   hang: 'Ledge',
   climb: 'Climbing',
   mounted: 'Riding',
@@ -228,15 +230,17 @@ export function hintsFor(hints: readonly StripHint[], device: Device, binds: Bin
 }
 
 /** What the player is doing on foot, for the keys shown: the Art worn (its id, 0 for none, as in the prologue),
- *  whether a weapon is drawn and is one that shoots, whether it aims, whether Dusk Daggers are being aimed, whether
- *  the player rides, the body's mode (hanging from a ledge or climbing a wall among them), whether the mouse is free
- *  for a click to take it, and in a Breach whether they bear its Lodestone, its grounding charged or not. */
+ *  whether a weapon is drawn and is one that shoots, whether it aims, whether Dusk Daggers or Arc Lash is being
+ *  aimed, whether the player rides, the body's mode (hanging from a ledge or climbing a wall among them), whether the
+ *  mouse is free for a click to take it, and in a Breach whether they bear its Lodestone, its grounding charged or
+ *  not. */
 export interface OnFoot {
   readonly worn: number;
   readonly drawn: boolean;
   readonly ranged: boolean;
   readonly aiming: boolean;
   readonly daggers: boolean;
+  readonly lash?: boolean;
   readonly mounted: boolean;
   readonly mode: Mode;
   readonly free: boolean;
@@ -248,7 +252,7 @@ export interface OnFoot {
 export function onFoot(
   walker: Pick<Walker, 'you' | 'player'>,
   shown: Pick<PlayerFightFrame, 'rangedDrawn' | 'aiming'>,
-  fight: Pick<Fighting, 'arts' | 'aimRing'>,
+  fight: Pick<Fighting, 'arts' | 'aimRing' | 'aimCone'>,
   free: boolean,
   bearer: { readonly charged: boolean } | null = null,
 ): OnFoot {
@@ -258,6 +262,7 @@ export function onFoot(
     ranged: shown.rangedDrawn,
     aiming: shown.aiming,
     daggers: fight.aimRing !== null,
+    lash: fight.aimCone !== null,
     mounted: walker.player.mounted,
     mode: walker.player.body.mode,
     free,
@@ -270,17 +275,22 @@ function stanceOf(foot: OnFoot): Stance {
   // On a wall only the climb's keys act: the fight's and the Arts' wait for the ground.
   if (foot.mode === 'hang' || foot.mode === 'climb') return foot.mode;
   if (foot.daggers) return 'daggers';
+  if (foot.lash) return 'lash';
   if (foot.aiming) return 'aiming';
   if (!foot.drawn) return 'away';
   return foot.ranged ? 'ranged' : 'melee';
 }
 
 /** The Arts' keys while one is worn and the hands are free to cast: Shadow's First Tenet held aims Dusk
- *  Daggers. */
+ *  Daggers, Storm's Second Arc Lash. */
 const ARTS: readonly StripHint[] = [['anima / tenetOne / tenetTwo', 'Arts']];
 const SHADOW: readonly StripHint[] = [
   ['tenetOne', 'Hold to aim daggers'],
   ['anima / tenetTwo', 'Arts'],
+];
+const STORM: readonly StripHint[] = [
+  ['tenetTwo', 'Hold to aim Arc Lash'],
+  ['anima / tenetOne', 'Arts'],
 ];
 
 /** The keys shown on foot: the click to look while the mouse is free, the stance's own, the Arts' while one is worn
@@ -289,12 +299,17 @@ const SHADOW: readonly StripHint[] = [
 export function footHints(foot: OnFoot): readonly StripHint[] {
   const stance = stanceOf(foot);
   const casts = foot.worn !== 0 && (stance === 'away' || stance === 'melee' || stance === 'ranged');
-  const daggersWorn = spellNumber(foot.worn, DAGGERS) === SPELLS.duskDaggers;
+  const arts =
+    spellNumber(foot.worn, DAGGERS) === SPELLS.duskDaggers
+      ? SHADOW
+      : spellNumber(foot.worn, ARC_LASH) === SPELLS.arcLash
+        ? STORM
+        : ARTS;
   const bearer = foot.bearer && (stance === 'away' || stance === 'melee') ? BEARER[stance] : null;
   const ground: StripHint = [GROUND_KEYS, foot.bearer?.charged ? 'Ground' : 'Ground (charging)'];
   return [
     ...(foot.free ? [LOOK] : []),
-    ...(bearer ? [...bearer, ground] : [...STANCES[stance], ...(casts ? (daggersWorn ? SHADOW : ARTS) : [])]),
+    ...(bearer ? [...bearer, ground] : [...STANCES[stance], ...(casts ? arts : [])]),
     ...(stance === 'away' || stance === 'mounted' ? [LEAVE] : []),
     ALL_CONTROLS,
   ];
