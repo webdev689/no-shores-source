@@ -83,7 +83,9 @@ impl Sea {
     pub(super) fn tell_sea(&mut self, player: PlayerId, event: &QuestEvent<'_>) {
         if let Some(deck) = self.decks.boarded.iter_mut().find(|deck| deck.aboard.contains_key(&player)) {
             deck.room.tell_quest(deck.aboard[&player], event);
-        } else if self.harbour.characters.get_mut(&player).is_some_and(|character| character.tell(event)) {
+        } else if let Some(character) = self.harbour.characters.get_mut(&player)
+            && character.tell_in(self.quest_defs.unwrap_or_else(gear::quests::quests), event)
+        {
             self.harbour.changed.insert(player);
         }
     }

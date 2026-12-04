@@ -26,6 +26,12 @@ pub struct Cast {
     pub aim: Option<[f64; 3]>,
 }
 
+/// The Art whose spell a blow is, by its number; none for a blow of no spell.
+pub(crate) fn art_of(kind: combat::judge::BlowKind) -> Option<u8> {
+    let combat::judge::BlowKind::Spell(spell) = kind else { return None };
+    Some(Cast { spell, aim: None }.art())
+}
+
 impl Cast {
     /// The Art it is of, and its ability (0 the Anima, 1 and 2 the Tenets).
     #[must_use]

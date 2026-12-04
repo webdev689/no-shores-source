@@ -5,7 +5,7 @@
 
 use crate::encounters::court::court_tests::strike;
 use crate::quests::quests_tests::{joined, on_road};
-use crate::steps::{Figure, HELD, Step, Stepping, WALKING, ahead, along_way};
+use crate::steps::{Figure, HELD, Step, WALKING, ahead, along_way};
 use crate::{Floor, PlayerId, Room, Section};
 use ::foes::Rank;
 use ::foes::roster::PORTREEVE;
@@ -153,7 +153,7 @@ fn story_now(room: &Room, player: PlayerId) -> Option<(usize, usize)> {
 /// The porter a player follows, as he stands; and the failures of the step.
 fn porter(room: &Room, player: PlayerId) -> Option<(Figure, u16)> {
     match room.quests.steps.get(&player) {
-        Some(Step { kind: Stepping::Figure(figure), fails, .. }) => Some((figure.clone(), *fails)),
+        Some(Step { figure, fails, .. }) => Some((figure.clone(), *fails)),
         _ => None,
     }
 }

@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::{Floor, Section};
-use gear::quests::{Goal, KILL_PAST, Slay, quests};
+use gear::quests::{Goal, KILL_PAST, Slay};
 use std::path::Path;
 
 /// The first landmass's nodes, as `npm run bake` writes them, baked once for every test here.
@@ -35,7 +35,6 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let mut room = Room::garrisoned_round(floor, blocks, section, node.kind, (&node.id, levels), arena);
     let place = |place: &bake::Place| Place { name: place.name.clone(), at: place.at, radius: place.radius };
     room.set_places(node.places.iter().map(place).collect());
-    room.set_headings(node.headings.clone());
     room.set_paths(node.paths.clone());
     if node.kind == crate::NodeKind::Patrol {
         room.start_patrol(&node.id, 0, &node.resources);
@@ -52,7 +51,7 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         if spawn.is_empty() {
             continue;
         }
-        let def = &quests().quests[key[0]];
+        let def = &crate::quests::quests_tests::defs().quests[key[0]];
         let file = nodes.iter().find(|file| file.id == *node).unwrap_or_else(|| panic!("{node} is baked"));
         let mut room = opened(file);
         // A story whose mission is not yet live stands in a test room alone, walked by its test character.
@@ -62,6 +61,7 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         }
         let place = room.quests.places.iter().find(|place| place.name == *name).cloned();
         let place = place.unwrap_or_else(|| panic!("{name} is a place of {node}"));
+        room.set_quest_defs(crate::quests::quests_tests::defs());
         let player = room.join().expect("a room with space");
         assert!(room.restore_character(player, &crate::quests::quests_tests::on_goal(key).to_json()));
         let before: Vec<FighterId> = room.foes.keys().copied().collect();

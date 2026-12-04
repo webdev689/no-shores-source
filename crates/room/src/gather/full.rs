@@ -41,8 +41,8 @@ impl Room {
         };
         // shortcut: a vein's deal (`Deed::Vein`) is not read as asking, so a full haul refuses its nodes; read it too
         // if a vein bounty is ever reported stuck.
-        found.character.goals_unmet().any(|(_, goal)| goal.met_by(&event))
-            || self.wants(player, &Feat::Gathered { resource })
+        let unmet = |lane| found.character.unmet_in(self.quest_defs(), lane).any(|(_, goal)| goal.met_by(&event));
+        gear::quests::LANES.into_iter().any(unmet) || self.wants(player, &Feat::Gathered { resource })
     }
 
     /// The table `node` draws from for `player`, what their full stock leaves out not in it; none where the node draws

@@ -103,8 +103,7 @@ pub const BUY_FROM_SHAPE: u8 = 57;
 pub const SPEAK: u8 = 64;
 /// A fragment chosen for a choice a house's road gave: the Art in `column`, the fragment's place in `node`.
 pub const CHOOSE_FRAGMENT: u8 = 65;
-/// A puzzle's point used, by its place among its goal's points in `column`.
-pub const USE_POINT: u8 = 66;
+// 66 stood for a puzzle's point used: retired, never reused.
 /// Acquires the quest walked from the keeper who offers it (`column`: the keeper's number, as `SPEAK`'s).
 pub const ACQUIRE: u8 = 85;
 /// A return to the player's ship asked, which the room answers before the page leaves for the sea.
@@ -248,7 +247,6 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         BUY_FROM_ANGLER => Asked::Gear(Ask::BuyFromAngler { ware: column }),
         WEAR_ROD_SKIN => Asked::Gear(Ask::WearRodSkin { skin: column }),
         CHOOSE_FRAGMENT => Asked::Gear(Ask::ChooseFragment { art: column, fragment: node }),
-        USE_POINT => Asked::UsePoint { point: column },
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
         OPEN_FIND => Asked::Find { number: item },
         TO_SHIP => Asked::ToShip,
@@ -383,7 +381,6 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::OpenChest { chest } => args = messages::AskArgs { kind: OPEN_CHEST, item: *chest, ..args },
         Asked::Scavenge { wreck } => args = messages::AskArgs { kind: SCAVENGE, node: *wreck, ..args },
         Asked::StopGather => args = messages::AskArgs { kind: STOP_GATHER, ..args },
-        Asked::UsePoint { point } => args = messages::AskArgs { kind: USE_POINT, column: *point, ..args },
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },
         Asked::CutColours => args = messages::AskArgs { kind: CUT_COLOURS, ..args },

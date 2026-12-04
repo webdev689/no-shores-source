@@ -1,5 +1,6 @@
 //! The houses' quests' steps between missions in a room: a foe counts for a kill goal asking for the Art's spells only
-//! when the player's own Art spell fells it, and a dungeon begun from the region panel counts once its cache opens.
+//! when a spell of the quest's own house fells it, and a dungeon begun from the region panel counts once its cache
+//! opens.
 
 use crate::arts::arts_tests::stand_foe;
 use crate::encounters::encounters_tests::FRIDAY_NINE;
@@ -11,14 +12,14 @@ use combat::judge::{Blow, BlowKind};
 use gear::Character;
 use gear::quests::{Lane, QuestsDef, quests_with};
 
-/// A story quest of the test's own, one task with one goal.
+/// A Stormcallers' quest of the test's own, after theirs, one task with one goal.
 fn defs(goal: &serde_json::Value) -> &'static QuestsDef {
-    let quest = serde_json::json!({ "id": "fixture-steps", "name": "Fixture steps", "faction": 0, "story": true,
+    let quest = serde_json::json!({ "id": "fixture-steps", "name": "Fixture steps", "faction": 1,
         "begin": "fixtureBegin", "tasks": [{ "id": "step", "task": "Fixture step", "goals": [goal] }] });
     quests_with(&[quest.to_string()])
 }
 
-/// A character pledged with every road done, so the test's quest alone is walked beside them.
+/// A character pledged to the Stormcallers with every quest done, so the test's quest alone is walked.
 fn on_it(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
     character.story.prologue = true;
@@ -32,8 +33,8 @@ fn on_it(defs: &QuestsDef) -> Character {
 
 fn counted(room: &Room, defs: &QuestsDef, player: PlayerId) -> u16 {
     let character = &room.player(player).expect("in").character;
-    assert!(character.now_in(defs, Lane::Story).is_some(), "still on the step");
-    character.counts_in(defs, Lane::Story)[0]
+    assert!(character.now_in(defs, Lane::Road).is_some(), "still on the step");
+    character.counts_in(defs, Lane::Road)[0]
 }
 
 /// A killing blow by the player at a fresh foe: an Art's spell, the Atheric chain, or a sword; after `helper`'s
@@ -68,7 +69,7 @@ fn felled_after(room: &mut Room, player: PlayerId, kind: BlowKind, helper: Optio
 }
 
 #[test]
-fn a_foe_counts_for_the_arts_step_only_when_the_players_own_art_spell_fells_it() {
+fn a_foe_counts_for_the_arts_step_only_when_a_spell_of_the_quests_own_house_fells_it() {
     let defs = defs(&serde_json::json!({ "kind": "kill", "text": "Fell them with the Art", "count": 3,
         "node": "forest", "art": true }));
     let mut room = node_room("forest", &[]);
@@ -76,6 +77,8 @@ fn a_foe_counts_for_the_arts_step_only_when_the_players_own_art_spell_fells_it()
     let player = joined(&mut room, &on_it(defs), [0.0, 0.0]);
     felled_by(&mut room, player, BlowKind::Spell(1));
     assert_eq!(counted(&room, defs, player), 1, "a Tempest's strike");
+    felled_by(&mut room, player, BlowKind::Spell(4));
+    assert_eq!(counted(&room, defs, player), 1, "a Sunwell's, another house's spell, counts for nothing");
     felled_by(&mut room, player, BlowKind::Spell(crate::atheric::CHAIN));
     felled_by(&mut room, player, BlowKind::Swing(combat::arms::Stroke::Down));
     assert_eq!(counted(&room, defs, player), 1, "the Atheric chain and a sword count for nothing");

@@ -34,7 +34,7 @@ fn defs() -> (&'static QuestsDef, usize) {
 
 /// A foe's fall anywhere.
 const FELLED: Event<'static> =
-    Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None, art: false });
+    Event::Kill(Kill { node: None, at: [0.0, 0.0], places: &[], foe: "Collector", rank: 1, island: None, art: None });
 
 /// A character pledged to the first house with every road done, so only the story counts.
 fn pledged_past_the_roads(defs: &QuestsDef) -> Character {
@@ -130,7 +130,8 @@ fn a_story_quest_is_every_houses_offered_by_none_with_no_lesson_of_riding_gift_o
         quests_with(&[quest.to_string()]).problems()
     };
     assert_eq!(wrong(&|_| {}), Vec::<String>::new());
-    let step = serde_json::json!({ "kind": "unseen", "text": "t", "node": "saltgrass-downs", "place": "p" });
+    let step = serde_json::json!({ "kind": "tail", "text": "t", "node": "saltgrass-downs", "from": "a", "to": "b",
+        "foe": "Runner", "far": 10, "near": 40 });
     let ride = serde_json::json!({ "kind": "ride", "act": "mount", "text": "t" });
     let sail = serde_json::json!({ "kind": "sail", "act": "sail", "text": "t" });
     assert_eq!(wrong(&|quest| quest["tasks"][1]["goals"][0] = step.clone()), Vec::<String>::new(), "a varied step");
@@ -219,7 +220,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
         foe: "Collector",
         rank: 1,
         island: None,
-        art: false,
+        art: None,
     });
     for _ in 0..3 {
         assert!(character.tell_in(defs, &guard), "a guard felled at the mouth");

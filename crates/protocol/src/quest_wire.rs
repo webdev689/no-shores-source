@@ -1,7 +1,7 @@
-//! What the gear message carries of the houses' roads: the quest walked, the keeper offering it while it waits, its
+//! What the gear message carries of the houses' quests: the quest walked, the keeper offering it while it waits, its
 //! task and that task's counts, each quest done, each Art's earned bits and fragment choices, where the task's first
 //! unmet goal with a place stands in the player's room, and their step there: its clock, each goal's failures, its
-//! points, its figure, its ward and its horde; and the story quest walked beside the road (`with_story`).
+//! figure, and the horde lending them the Art; and the story quest walked beside the house's (`with_story`).
 
 use flatbuffers::{FlatBufferBuilder, Vector, WIPOffset};
 use gear::Character;
@@ -19,9 +19,7 @@ pub(crate) struct Quests<'built> {
     pub at: WIPOffset<Vector<'built, f64>>,
     pub clock: f64,
     pub fails: WIPOffset<Vector<'built, u16>>,
-    pub points: WIPOffset<Vector<'built, f64>>,
     pub figures: WIPOffset<Vector<'built, f64>>,
-    pub ward: WIPOffset<Vector<'built, f64>>,
     pub horde: WIPOffset<Vector<'built, u16>>,
 }
 
@@ -53,9 +51,7 @@ pub(crate) fn quests_of<'built>(
         at: builder.create_vector(&at),
         clock: step.clock,
         fails: builder.create_vector(&step.fails),
-        points: builder.create_vector(&step.points),
         figures: builder.create_vector(&step.figures),
-        ward: builder.create_vector(&step.ward),
         horde: builder.create_vector(&step.horde),
     }
 }

@@ -25,10 +25,6 @@ const QUEST_STREAM: u64 = 0x7175_6573_7473;
 /// How far apart the rings are that a group's place is looked for in when its middle is off the mesh, metres: within
 /// the reach of the mesh's nearest point, so no ground the mesh holds is passed over.
 const RING_STEP: f64 = 2.0;
-/// How far above or below its place's middle's ground a search's point may stand, metres: a storey's step up, short of
-/// a roof or a wall's top.
-pub(crate) const POINT_RISE: f64 = 3.0;
-
 /// A place's square and its navmesh, by the place's name.
 pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
 
@@ -41,19 +37,15 @@ pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
 pub(crate) struct QuestGround {
     pub node: Option<String>,
     pub places: Vec<Place>,
-    /// Each run's place by its name and the way straight in at its mouth, radians clockwise from north, that a
-    /// search's points there are turned by (`steps.rs`); an area has none, its points read from north.
-    pub headings: BTreeMap<String, f64>,
     /// The paths its layout lays, that a figure walks (`steps.rs`), and the way between each pair of places found on
-    /// them; each player's step running here, and the figure each saw arrive; the wards standing, which no snapshot
-    /// shows; and the foes that drop nothing, a failed defence's.
+    /// them; each player's step running here, and the figure each saw arrive; and the foes that drop nothing, a tail's
+    /// alarm stood again.
     pub paths: Vec<Vec<[f64; 2]>>,
     /// The dens along those paths that Wildlife's packs move between (`packs.rs`).
     pub dens: Vec<[f64; 2]>,
     pub ways: BTreeMap<(String, String), Vec<[f64; 2]>>,
     pub steps: BTreeMap<PlayerId, crate::steps::Step>,
     pub arrived: BTreeMap<PlayerId, crate::steps::Figure>,
-    pub wards: std::collections::BTreeSet<FighterId>,
     pub spoilless: std::collections::BTreeSet<FighterId>,
     pub baked_at: Option<u64>,
     pub levels: Option<(u8, u8)>,
@@ -102,51 +94,8 @@ fn round(bounds: &navmesh::Bounds, at: [f64; 2]) -> bool {
 
 /// The point the mesh holds nearest a point on the ground: there, else the nearest found looking outward in rings
 /// `RING_STEP` apart, as far as `reach`.
-pub(crate) fn held_near(mesh: &NavMesh, floor: &Floor, at: [f64; 2], reach: f64) -> Option<[f64; 3]> {
-    held_where(mesh, floor, at, reach, |_| true)
-}
-
-/// The point nearest a point on the ground that a path on the mesh reaches from `from`, looked for as `held_near`
-/// looks: a puzzle's point may lie by ground the mesh holds but no walk reaches, up a bank or over a roof.
-pub(crate) fn reached_near(
-    mesh: &NavMesh,
-    floor: &Floor,
-    from: [f64; 3],
-    at: [f64; 2],
-    reach: f64,
-) -> Option<[f64; 3]> {
-    held_where(mesh, floor, at, reach, |point| mesh.find_path(from, *point).is_some())
-}
-
-/// The point nearest a point on the ground that a search's player walks to from `from`, looked for as `held_near`
-/// looks: by a walk alone, over no climb, vault, mantle or drop; inside `ring`, the section's, where there is one; and
-/// within `POINT_RISE` of `from`'s height, so never on a roof, a wall's top or up a bank.
-pub(crate) fn walked_near(
-    mesh: &NavMesh,
-    floor: &Floor,
-    (from, ring): ([f64; 3], Option<&[[f64; 2]]>),
-    at: [f64; 2],
-    reach: f64,
-) -> Option<[f64; 3]> {
-    // shortcut: a walk searched per ring point, hundreds where nothing near qualifies; once per step begun, so cheap
-    // enough now; flood the walk from `from` once instead if a step's first tick ever stalls.
-    held_where(mesh, floor, at, reach, |point| {
-        (point[2] - from[2]).abs() <= POINT_RISE
-            && ring.is_none_or(|ring| reach::inside(ring, point[0], point[1]))
-            && mesh.walk_length(from, *point).is_some()
-    })
-}
-
-fn held_where(
-    mesh: &NavMesh,
-    floor: &Floor,
-    [x, y]: [f64; 2],
-    reach: f64,
-    keeps: impl Fn(&[f64; 3]) -> bool,
-) -> Option<[f64; 3]> {
-    let on = |east: f64, south: f64| {
-        mesh.nearest_point([east, south, floor.height_at(east, south)]).filter(|point| keeps(point))
-    };
+pub(crate) fn held_near(mesh: &NavMesh, floor: &Floor, [x, y]: [f64; 2], reach: f64) -> Option<[f64; 3]> {
+    let on = |east: f64, south: f64| mesh.nearest_point([east, south, floor.height_at(east, south)]);
     let apart = |point: &[f64; 3]| libm::hypot(point[0] - x, point[1] - y);
     let rings = (1..).map(|ring| f64::from(ring) * RING_STEP).take_while(|out| *out <= reach);
     on(x, y).or_else(|| {
@@ -188,11 +137,6 @@ impl Room {
     pub fn set_places(&mut self, places: Vec<Place>) {
         self.quests.places = places;
         self.quests.square = self.own_square().or(self.quests.square);
-    }
-
-    /// The way straight in at each of the node's runs' places, as its file names them.
-    pub fn set_headings(&mut self, headings: BTreeMap<String, f64>) {
-        self.quests.headings = headings;
     }
 
     /// The node's own square round its section's middle, which the meshes baked round places are told from.
@@ -304,9 +248,9 @@ impl Room {
         self.mission_arrived(player);
     }
 
-    /// A foe's fall a player struck: its roster's name and rank's number, where it fell; on a sea island only for one
-    /// who landed.
-    pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2], art: bool) {
+    /// A foe's fall a player struck: its roster's name and rank's number, where it fell, and the Art whose spell felled
+    /// it; on a sea island only for one who landed.
+    pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2], art: Option<u8>) {
         let island = self.island_kind().filter(|_| self.landed(player));
         let (node, places) = (self.quests.node.as_deref(), self.quests.places.as_slice());
         tell_one(
@@ -363,12 +307,7 @@ impl Room {
                     | Goal::Ride(_)
                     | Goal::Sail(_)
                     | Goal::Use(_)
-                    | Goal::Escort(_)
                     | Goal::Tail(_)
-                    | Goal::Defend(_)
-                    | Goal::Puzzle(_)
-                    | Goal::Unseen(_)
-                    | Goal::Race(_)
                     | Goal::Clear(_) => {}
                 }
             }

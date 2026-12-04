@@ -382,11 +382,6 @@ impl Brain {
         self.health = [health; SAMPLES];
     }
 
-    /// Lets go of the noises and shouts told it since its last thought, for a brain that does not think them over.
-    pub fn forget_heard(&mut self) {
-        self.awareness.heard.clear();
-    }
-
     /// The noises and shouts told it since its last thought.
     #[must_use]
     pub fn heard(&self) -> &[Seen] {

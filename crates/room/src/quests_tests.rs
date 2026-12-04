@@ -1,4 +1,5 @@
-//! The houses' roads in a room: every foe a road names is one of the roster's; a keeper spoken with at their counter;
+//! The houses' quests in a room, and a test's road beside them (`test_roads.json`): every foe a quest names is one of
+//! the roster's; a keeper spoken with at their counter;
 //! a place reached in its node alone; a kill goal's group standing as a player on it comes near, counting each kill
 //! they struck, and standing again while the goal is unmet; a node entered and a sea island landed on; a resource
 //! gathered and a wreck searched; a cast gated by what is earned and counted; and where the task's place stands.
@@ -15,9 +16,16 @@ use gear::quests::{Goal, GoalDef, GoalKind, TaskDef, keeper_key, quests};
 use gear::{Ask, Character};
 use isle::{Kind, Plan};
 
-/// Every goal of the roads, by its quest, task and place in the task.
+/// The file's quests with a test's own road after them (`test_roads.json`), whose goals are of the kinds the
+/// houses' quests ask none of now: what the rooms here are walked on.
+pub(crate) fn defs() -> &'static gear::quests::QuestsDef {
+    static READ: std::sync::OnceLock<&'static gear::quests::QuestsDef> = std::sync::OnceLock::new();
+    READ.get_or_init(|| gear::quests::quests_with(&[include_str!("test_roads.json").to_owned()]))
+}
+
+/// Every goal of the quests and the test's road, by its quest, task and place in the task.
 pub(crate) fn every_goal() -> impl Iterator<Item = ([usize; 3], &'static GoalDef)> {
-    quests().quests.iter().enumerate().flat_map(|(quest, def)| {
+    defs().quests.iter().enumerate().flat_map(|(quest, def)| {
         def.tasks.iter().enumerate().flat_map(move |(task, at)| {
             at.goals.iter().enumerate().map(move |(goal, found)| ([quest, task, goal], found))
         })
@@ -27,13 +35,13 @@ pub(crate) fn every_goal() -> impl Iterator<Item = ([usize; 3], &'static GoalDef
 /// The first goal of the roads `pick` takes, with its task: its quest, task and place in the task. The tests here
 /// take the file's own goals, so they hold as the story moves them.
 pub(crate) fn goal_where(pick: impl Fn(&TaskDef, &GoalDef) -> bool) -> ([usize; 3], &'static GoalDef) {
-    let task = |[quest, task, _]: [usize; 3]| &quests().quests[quest].tasks[task];
+    let task = |[quest, task, _]: [usize; 3]| &defs().quests[quest].tasks[task];
     every_goal().find(|(key, goal)| pick(task(*key), goal)).expect("a road has such a goal")
 }
 
 /// The counts of a goal's task with that goal at `count` and the others at none.
 pub(crate) fn counted([quest, task, goal]: [usize; 3], count: u16) -> Vec<u16> {
-    let mut counts = vec![0; quests().quests[quest].tasks[task].goals.len()];
+    let mut counts = vec![0; defs().quests[quest].tasks[task].goals.len()];
     counts[goal] = count;
     counts
 }
@@ -62,9 +70,6 @@ fn every_foe_a_road_names_is_one_of_the_roster_at_a_rank_it_comes_in() {
     for text in [
         r#"{ "kind": "kill", "node": "n", "types": ["Reev"], "text": "t" }"#.to_owned(),
         format!(r#"{{ "kind": "kill", "node": "n", "place": "p", "spawn": [["{boss}", "Boss"]], "text": "t" }}"#),
-        r#"{ "kind": "defend", "node": "n", "place": "p", "ward": "w", "waves": [[["Runner", "Minor"]], [["Runer", "Minor"]]], "text": "t" }"#.to_owned(),
-        r#"{ "kind": "escort", "node": "n", "from": "a", "to": "b", "who": "tobin", "horse": "dun", "near": 30, "ambush": [["Brut", "Major"]], "text": "t" }"#.to_owned(),
-        r#"{ "kind": "unseen", "node": "n", "place": "p", "spawn": [["Runner", "Huge"]], "text": "t" }"#.to_owned(),
         r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "foe": "Colector", "far": 10, "near": 40, "text": "t" }"#.to_owned(),
     ] {
         let goal: GoalDef = serde_json::from_str(&text).expect("a goal");
@@ -80,6 +85,7 @@ pub(crate) fn node_room(id: &str, places: &[(&str, [f64; 2], f64)]) -> Room {
     let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Social, (id, None));
     let place = |&(name, at, radius): &(&str, [f64; 2], f64)| Place { name: name.to_owned(), at, radius };
     room.set_places(places.iter().map(place).collect());
+    room.set_quest_defs(defs());
     room
 }
 
@@ -89,14 +95,16 @@ pub(crate) fn on_road(quest: usize, task: usize) -> Character {
     // A road is walked past the prologue, which a patrol's gate asks for.
     character.story.prologue = true;
     // The story is walked from the pledge to any house, beside the house's road.
-    let story = quests().quests[quest].story;
-    character.allegiance.pledge = if story { 1 } else { quests().quests[quest].faction };
+    let story = defs().quests[quest].story;
+    character.allegiance.pledge = if story { 1 } else { defs().quests[quest].faction };
     // A story whose mission is not yet live is walked by the test character alone.
-    character.testing = story && !gear::missions::live_for(&quests().quests[quest]);
-    character.quests.set_task(quest, task);
-    let character = Character::from_json(&character.to_json()).expect("made whole");
+    character.testing = story && !gear::missions::live_for(&defs().quests[quest]);
+    character.quests.set_task_in(defs(), quest, task);
+    let mut character = Character::from_json(&character.to_json()).expect("made whole");
+    // The test's road is no quest of the file: its place is kept as read, and made whole by the file and it.
+    character.quests = std::mem::take(&mut character.quests).kept_in(defs());
     let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };
-    assert_eq!(character.now_in(quests(), lane), Some((quest, task)), "on its task");
+    assert_eq!(character.now_in(defs(), lane), Some((quest, task)), "on its task");
     character
 }
 
@@ -105,8 +113,11 @@ pub(crate) fn on_goal(key: [usize; 3]) -> Character {
     on_road(key[0], key[1])
 }
 
-/// A player joined with the character given, standing at a point.
+/// A player joined with the character given, standing at a point, in a room walking the test's road too.
 pub(crate) fn joined(room: &mut Room, character: &Character, at: [f64; 2]) -> PlayerId {
+    if room.quests.defs.is_none() {
+        room.set_quest_defs(defs());
+    }
     let player = room.join().expect("a room with space");
     assert!(room.restore_character(player, &character.to_json()));
     stand_at(room, player, at);
@@ -121,7 +132,10 @@ pub(crate) fn stand_at(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) {
 
 pub(crate) fn now(room: &Room, player: PlayerId) -> (Option<(usize, usize)>, Vec<u16>) {
     let character = &room.player(player).expect("in").character;
-    (character.quest_now(), character.quest_counts())
+    // The story's lane where the character walks one (a test character on a mission not yet live), else the road's.
+    let story = character.now_in(room.quest_defs(), gear::quests::Lane::Story).is_some();
+    let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };
+    (character.now_in(room.quest_defs(), lane), character.counts_in(room.quest_defs(), lane))
 }
 
 pub(crate) fn run(room: &mut Room, ticks: u32) {
@@ -140,7 +154,7 @@ fn a_keeper_is_spoken_with_within_reach_of_their_counter_and_nowhere_else() {
     let ([quest, task, _], _) = goal_where(storm);
     let player = joined(&mut room, &on_road(quest, task), [10.0, 1.0]);
     let opening = room.player(player).expect("in").character.quest_now().expect("the opening");
-    let heard: Vec<u16> = quests().quests[opening.0].tasks[opening.1]
+    let heard: Vec<u16> = defs().quests[opening.0].tasks[opening.1]
         .goals
         .iter()
         .map(|goal| u16::from(matches!(&goal.goal, Goal::Talk(talk) if Some(talk.to.as_str()) == keeper_key(1))))
@@ -276,7 +290,7 @@ fn a_node_is_entered_and_a_sea_island_landed_on_as_the_character_arrives() {
     assert_eq!(now(&maw, player).1, counted(entered, 1));
     let (landed, _) = landing("cove", GoalKind::Scavenge);
     let searched =
-        quests().quests[landed[0]].tasks[landed[1]].goals.iter().position(|it| it.kind() == GoalKind::Scavenge);
+        defs().quests[landed[0]].tasks[landed[1]].goals.iter().position(|it| it.kind() == GoalKind::Scavenge);
     let seed = (0..).find(|&seed| Kind::of(seed) == Kind::Cove).unwrap_or(0);
     let plan = Plan::new(seed, "woodland").expect("woodland dresses islands");
     let mut cove = Room::island(&plan, [612_345.5, 287_654.25], None, Some((5, 9)), None);
@@ -441,7 +455,7 @@ fn the_isle_s_leader_shot_on_a_guarded_isle_counts_and_its_task_gives_a_fragment
     let reeve = isle.foes.iter().find(|(_, foe)| foe.brain.foe_type.name == "Reeve").map(|(id, _)| *id);
     shoot_dead(&mut isle, player, reeve.expect("the isle's leader"));
     assert_ne!(now(&isle, player).0, Some((key[0], key[1])), "the next task");
-    let def = &quests().quests[key[0]];
+    let def = &defs().quests[key[0]];
     let choices = isle.player(player).expect("in").character.fragment_choices(def.faction);
     assert_eq!(choices, def.tasks[key[1]].reward.fragments, "its fragment choices");
 }
@@ -564,15 +578,14 @@ fn a_kill_goals_group_no_player_in_the_room_pursues_and_fighting_no_one_is_sent_
 }
 
 #[test]
-fn a_houses_road_finished_at_its_keepers_counter_counts_toward_its_triumph() {
-    let mut room = node_room("harbour-social", &[]);
-    room.counters = Some(vec![Counter { kind: CounterKind::Faction(1), at: [10.0, 0.0] }]);
-    let quest = quests().quests.iter().position(|quest| quest.id == "stormcallers").expect("the Stormcallers' road");
+fn a_houses_quest_finished_at_its_last_boss_counts_toward_its_triumph() {
+    let quest = quests().quests.iter().position(|quest| quest.id == "stormcallers-quest").expect("the Stormcallers'");
     let last = quests().quests[quest].tasks.len() - 1;
+    let Goal::Clear(boss) = &quests().quests[quest].tasks[last].goals[0].goal else { panic!("its last boss") };
+    let mut room = node_room(&boss.node, &[]);
     let player = joined(&mut room, &on_road(quest, last), [10.0, 1.0]);
     let road = |room: &Room| gear::triumphs::progress_of(&room.player(player).expect("in").character, "a-houses-road");
     assert_eq!(road(&room), 0);
-    room.answer(player, Asked::Gear(Ask::Speak { keeper: 1 }));
-    assert_eq!(room.player(player).expect("in").answer, 0);
-    assert_eq!(road(&room), 1, "the road done");
+    room.tell_quest(player, &gear::quests::Event::Cleared { node: &boss.node, place: &boss.place });
+    assert_eq!(road(&room), 1, "the quest done");
 }

@@ -3,11 +3,12 @@
 //! first as a player stands in it and each next as the last is down, stood and sent hunting (`forest_foes.rs`): the
 //! roster at the block's depth, at its hub town's island's levels raised by depth (`forest_dead::forest_levels`). The
 //! deeper the block, the more waves. Its way on is shut until the last wave is down, which is told to every player in
-//! it (`Event::Waves`); after that it stays open for the room's life.
+//! it (`Event::Waves`); after that it stays open for the room's life. While a house's quest asks for them, they are
+//! its horde: the house's Art is the player's unbounded (`unbounded`).
 
-use crate::Room;
 use crate::forest_room::Forest;
 use crate::garrison::{SPREAD, draws_of, index};
+use crate::{PlayerId, Room};
 use combat::fighter::FighterId;
 use combat::sight::bearing;
 use forest_foes::{member_of, wave_from};
@@ -138,9 +139,44 @@ impl Room {
     }
 }
 
+impl Room {
+    /// Whether a player's house's Art is theirs unbounded now, the house's horde lending it: their house's quest asks
+    /// a barren block's waves, the block they stand in has brought its first wave and not had its last down, and the
+    /// Art they wear is that house's, not one earned on another house's quest. `arts.rs` keeps its Anima and Tenets
+    /// full and casts them earned or not.
+    #[must_use]
+    pub fn unbounded(&self, player: PlayerId) -> bool {
+        let waves = self.forest_block().and_then(|block| block.waves.as_ref());
+        if !waves.is_some_and(|waves| waves.called > 0 && !waves.cleared) {
+            return false;
+        }
+        let Some(character) = self.players.get(&player).map(|found| &found.character) else { return false };
+        let (defs, lane) = (self.quest_defs(), gear::quests::Lane::Road);
+        let Some((quest, _)) = character.now_in(defs, lane) else { return false };
+        let asks = character.unmet_in(defs, lane).any(|(_, goal)| goal.kind() == gear::quests::GoalKind::Waves);
+        let house = gear::factions::factions().faction(defs.quests[quest].faction).map(|house| house.art);
+        asks && house.is_some() && house == character.worn_art().map(|art| art.id)
+    }
+
+    /// What a player is sent of the horde lending them its Art (`unbounded`): the wave's foes left and all of them;
+    /// nothing while it lends nothing, the page reading the power from it.
+    pub(crate) fn horde_seen(&self, player: PlayerId) -> Vec<u16> {
+        let Some(waves) = self.forest_block().and_then(|block| block.waves.as_ref()) else { return Vec::new() };
+        if !self.unbounded(player) {
+            return Vec::new();
+        }
+        let left = waves.standing.iter().filter(|id| self.foes.get(id).is_some_and(|foe| !foe.fighter.dead())).count();
+        [left, waves.standing.len()].map(|count| u16::try_from(count).unwrap_or(u16::MAX)).to_vec()
+    }
+}
+
 #[path = "forest_foes.rs"]
 pub(crate) mod forest_foes;
 
 #[cfg(test)]
 #[path = "forest_waves_tests.rs"]
-mod forest_waves_tests;
+pub(crate) mod forest_waves_tests;
+
+#[cfg(test)]
+#[path = "horde_tests.rs"]
+mod horde_tests;

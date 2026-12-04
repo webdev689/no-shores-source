@@ -11,7 +11,6 @@ use land::sites::NodeKind;
 use layout::book::Book;
 use layout::brief::Briefs;
 use serde::Serialize;
-use std::collections::BTreeMap;
 use std::path::Path;
 use world::layout::Continent;
 
@@ -19,7 +18,7 @@ mod sites;
 use sites::breach_of;
 pub use sites::{
     OutpostGround, Place, RUN_REACH_M, breakables_of, chests_of, counters_of, crossings_of, doors_of, foes_of,
-    headings_of, holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
+    holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
 };
 
 /// How far past a section's ring its window reaches, metres: beyond the 60 m where a body dies, so no living body
@@ -70,11 +69,6 @@ pub struct NodeFile {
     pub foes: Vec<[f64; 2]>,
     /// The places the houses' roads name: each of its layout's areas, and each run at its mouth.
     pub places: Vec<Place>,
-    /// Each run's place by its name and the way straight in at its mouth, radians clockwise from north: where its
-    /// room reads a search's bearings from, so its points stand in the run rather than in the rock its mouth is cut
-    /// into.
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub headings: BTreeMap<String, f64>,
     /// Its layout's paths, each its points, that a road's figure walks between places.
     pub paths: Vec<Vec<[f64; 2]>>,
     /// In a harbour, where its ships lie (`layout::seat::Seating::moorings`): each her middle and the bearing her bow
@@ -222,7 +216,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             holders: Vec::new(),
             foes: Vec::new(),
             places,
-            headings: BTreeMap::new(),
             paths,
             moorings: Vec::new(),
             doors: Vec::new(),
@@ -254,7 +247,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let patrol = laid.filter(|layout| layout.kind == NodeKind::Patrol);
         let (chests, holders) = (patrol.map(chests_of).unwrap_or_default(), patrol.map(holders_of).unwrap_or_default());
         let places = laid.map(places_of).unwrap_or_default();
-        let headings = laid.map(headings_of).unwrap_or_default();
         let paths =
             laid.map(|layout| layout.paths.iter().map(|path| path.points.clone()).collect()).unwrap_or_default();
         let moorings = laid.map(|layout| layout.seating.moorings.clone()).unwrap_or_default();
@@ -277,7 +269,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             holders,
             foes,
             places,
-            headings,
             paths,
             moorings,
             doors,
