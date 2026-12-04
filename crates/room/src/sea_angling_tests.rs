@@ -241,3 +241,66 @@ fn no_school_is_told_over_a_standing_island() {
     sea.islands.standing[0].coast = crate::coast::Coast::ring(square);
     assert!(!sea.schools_near(ship).iter().any(|each| [each.x, each.y] == [school.x, school.y]), "none over land");
 }
+
+/// A Silver Mackerel landed off the deck at rest by a player playing `character`, the sea's minute `minute`, their
+/// guild's kept as `guild` tells; answers the sea and the player.
+fn mackerel_landed(character: gear::Character, minute: u64, guild: bool) -> (Sea, PlayerId) {
+    let (mut sea, player) = at_rest();
+    sea.minute = minute;
+    sea.harbour.characters.insert(player, character);
+    if guild {
+        let (boons, standing) = (gear::guild::Boons::default(), gear::guild::Standing::default());
+        sea.guild_player(player, Some(crate::guild_book::GuildSeen { id: "salt".to_owned(), standing, boons }));
+    }
+    let mut sequence = hooked(&mut sea, player, Catch::Fish { kind: 12, size_cm: 33, trophy: false });
+    while let Some(act) = line(&sea, player).map(|angling| &angling.act).filter(|act| !act.done()) {
+        let on = (act.cast_yaw + act.fish_deg).to_radians();
+        step(&mut sea, player, sequence, ROD_HELD, on);
+        sequence += 1;
+    }
+    assert_eq!(line(&sea, player).map(|angling| angling.act.ended), Some(Ended::Landed));
+    (sea, player)
+}
+
+/// A starting character whose helm gives the Forager trait.
+fn forager() -> gear::Character {
+    let mut character = gear::Character::starting();
+    let mut helm = gear::Item::new(99, gear::Kind::Head, gear::Rarity::Legendary, 20, gear::Kind::Head.slot());
+    helm.layout = vec![vec!["forager".into()]];
+    helm.bought = helm.node_bit(0, 0).expect("a node");
+    helm.chosen[0] = 0;
+    character.items.insert(99, (helm, gear::At::Worn(gear::Kind::Head.slot())));
+    assert!(character.has_trait("forager"));
+    character
+}
+
+#[test]
+fn a_deck_catch_gathers_one_more_with_forager_worn_as_a_shore_catch_does() {
+    let pearl =
+        gear::catalogue::catalogue().resources.iter().position(|each| each.id == "bog_pearl").expect("Bog Pearl");
+    let pearls = |character: gear::Character| {
+        let (sea, player) = mackerel_landed(character, 0, false);
+        sea.harbour.characters[&player].materials.resource(pearl)
+    };
+    let plain = pearls(gear::Character::starting());
+    assert!(plain > 0, "the gather paid");
+    assert_eq!(pearls(forager()), plain + 1);
+}
+
+#[test]
+fn a_deck_catch_counts_toward_a_guild_bounty_of_gathers() {
+    let pearl = gear::catalogue::catalogue().resources.iter().position(|each| each.id == "bog_pearl");
+    let pearl = pearl.and_then(|at| u8::try_from(at).ok());
+    let alone_gathers = |bounty: &gear::guild::GuildBounty| {
+        !bounty.together && bounty.objective.counts(&gear::objectives::Feat::Gathered { resource: pearl })
+    };
+    let numbers = gear::guild::numbers();
+    let slot_in = |minute: u64| {
+        let drawn = gear::guild::bounties_of(gear::clock::week_of(minute));
+        drawn.iter().position(|&place| numbers.bounties.get(place).is_some_and(alone_gathers))
+    };
+    let minute = (0..52).map(|weeks| 29_397_780 + weeks * 7 * 1_440).find(|&at| slot_in(at).is_some()).expect("a week");
+    let slot = slot_in(minute).expect("its slot");
+    let (sea, player) = mackerel_landed(gear::Character::starting(), minute, true);
+    assert_eq!(sea.harbour.characters[&player].guild.counts[slot], 1, "the catch a gather of Bog Pearl");
+}

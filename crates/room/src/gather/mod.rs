@@ -17,8 +17,9 @@ pub use sites::forest_nodes;
 use crate::asks::{MOUNTED, NODE_REACH, NOT_YET, OUT_OF_REACH, STOCK_FULL};
 use crate::{PlayerId, Room, Standing};
 use gear::catalogue::catalogue;
-use gear::character::Stuff;
+use gear::character::{Character, Stuff};
 use gear::errand::Material;
+use gear::objectives::Feat;
 use gear::skills::{Skill, Table};
 
 /// What a skill's act takes: its least time, ticks, the quickest a perfect act can be done. The page plays the act,
@@ -305,27 +306,34 @@ impl Room {
             gathered.as_mut().map(|gathered| std::mem::take(&mut gathered.vestiges)).unwrap_or_default()
         });
         let gathered = gathered?;
-        let more = u16::from(rich_seam) + u16::from(found.character.has_trait("forager"));
-        match gathered.material {
-            Material::Island(resource) if more > 0 => {
-                found.character.find_material(Stuff::Resource(resource), more);
-            }
-            Material::Ship(ship) if more > 0 => {
-                found.character.materials.ship.add(ship, more);
-            }
-            _ => {}
-        }
-        found.character.tell(&gear::quests::Event::Gather(gear::skills::id_of(gathered.material)));
+        let feat = gathered_more(&mut found.character, gathered.material, rich_seam);
         found.gear_changed = true;
         let body = found.fighter.body;
         self.drop_spoils(player, spoils, 0, [body.x, body.y, body.z], &dice);
-        let resource = match gathered.material {
-            Material::Island(resource) => u8::try_from(resource).ok(),
-            Material::Ship(_) => None,
-        };
-        self.saw(player, &gear::objectives::Feat::Gathered { resource });
+        self.saw(player, &feat);
         Some(gathered.material)
     }
+}
+
+/// What a gather of `material` gives besides its draw, on land and at sea alike: one more under a Rich Seam and one
+/// more for the Forager trait, the gather told to the character's quests. Answers the feat it is, for the bounties.
+pub(crate) fn gathered_more(character: &mut Character, material: Material, rich_seam: bool) -> Feat<'static> {
+    let more = u16::from(rich_seam) + u16::from(character.has_trait("forager"));
+    match material {
+        Material::Island(resource) if more > 0 => {
+            character.find_material(Stuff::Resource(resource), more);
+        }
+        Material::Ship(ship) if more > 0 => {
+            character.materials.ship.add(ship, more);
+        }
+        _ => {}
+    }
+    character.tell(&gear::quests::Event::Gather(gear::skills::id_of(material)));
+    let resource = match material {
+        Material::Island(resource) => u8::try_from(resource).ok(),
+        Material::Ship(_) => None,
+    };
+    Feat::Gathered { resource }
 }
 
 #[cfg(test)]

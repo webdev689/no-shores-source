@@ -12,6 +12,7 @@ use crate::asks::{FIGHTING, answer_code};
 use crate::coast::on_land;
 use crate::gather::catches::{climate_of, keep_catch, waters_at};
 use crate::gather::fishing::{AnglerSeen, Angling, LINGER_TICKS, NO_WATER, ROD_HELD, ROD_PUT_AWAY, STRAY_M};
+use crate::gather::gathered_more;
 use fishing::schools::{School, TOLD_M, landed_in, near};
 use fishing::tuning::{CAST_AHEAD_M, landing, wait_mult, zone_deg};
 use fishing::{Band, Bite, Ended, Phase, Place, Pressed};
@@ -184,7 +185,8 @@ impl Sea {
     }
 
     /// Pays a line off a deck just ended, once: a landed catch is a clean gather of Fishing from the table of the
-    /// island whose water the ship lies in, its Vestiges carried or posted, and what came up kept, a weapon's sealed
+    /// island whose water the ship lies in, one more with Forager worn and counted toward bounties and the guild's as
+    /// a gather ashore is (`gathered_more`), its Vestiges carried or posted, and what came up kept, a weapon's sealed
     /// Vestige carried or posted too.
     fn land_deck_line(&mut self, player: PlayerId) {
         let clock = self.clock;
@@ -193,6 +195,8 @@ impl Sea {
         let level = water.and_then(|(_, band)| band).map_or(1, |(low, high)| low + high.saturating_sub(low) / 2);
         let table = ship.and_then(|at| self.chart.water_id(at)).and_then(gear::skills::table);
         let (dice, weapon_dice) = (self.catch_dice(player, CATCH_STREAM), self.catch_dice(player, WEAPON_STREAM));
+        let (day, week) = (gear::clock::day_of(self.minute), gear::clock::week_of(self.minute));
+        let present: Vec<PlayerId> = self.harbour.characters.keys().copied().collect();
         let (Some(aboard), Some(character)) = (self.aboard.get_mut(&player), self.harbour.characters.get_mut(&player))
         else {
             return;
@@ -211,7 +215,9 @@ impl Sea {
             character.gather_by_skill(Skill::Fishing, table, true, (level, gear::Source::World), &dice)
         });
         let mut vestiges = paid.map_or_else(Vec::new, |paid| {
-            character.tell(&gear::quests::Event::Gather(gear::skills::id_of(paid.material)));
+            let feat = gathered_more(character, paid.material, false);
+            character.saw(&feat, day);
+            self.harbour.guilds.saw(player, character, week, &feat, &present);
             paid.vestiges
         });
         vestiges.extend(keep_catch(angling, character, level, &weapon_dice));
