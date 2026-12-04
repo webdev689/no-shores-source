@@ -298,8 +298,8 @@ from the sea, fresh water and the claim's edge), then:
 9. **The sites** the activities that come later will stand on: the landing, each gate and what it leads to, each
    wilds or arena as an event's ground, each hamlet's three stores, its raiders' approach and their two banners, where
    each wilds' fissure opens beside its obelisk and its growth spot ([[Public Events]]), two patrol beacons at each
-   place's rim (listed as the layout's `patrol_beacons` where the brief asks for `patrol_tasks`, each giving a patrol
-   task: [[Activities]], "Patrol tasks"), up to sixteen resource nodes off the paths, each holding its island's resource
+   place's rim (listed as the layout's `patrol_beacons` where the brief asks for `patrol_tasks`; the room gives no
+   task at one), up to sixteen resource nodes off the paths, each holding its island's resource
    (content/gear/resources.json, by the landmass's continent;
    [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), each beacon and resource 5 m clear of every
    way's edge and a metre clear of every building and of every module's foot, whose floors level the land under it once

@@ -256,11 +256,8 @@ fn each_entrance_models_door_is_the_forged_props_own_as_the_page_reads_it() {
 fn ways() -> Vec<Vec<[f64; 2]>> {
     vec![vec![[-700.0, -300.0], [700.0, -300.0]], vec![[-700.0, 300.0], [0.0, 350.0], [700.0, 300.0]]]
 }
-/// Its one landing zone past its spawns, and its one patrol beacon.
-const ZONE: [f64; 2] = [0.0, 0.0];
-const BEACON: [f64; 2] = [300.0, 250.0];
 
-/// The patrol with `ways`, a landing zone and a beacon, set before its patrol starts as a node's file sets them.
+/// The patrol with `ways`, set before its patrol starts as a node's file sets them.
 fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
     let mut room = Room::node(
         Floor::Flat,
@@ -268,8 +265,6 @@ fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
         Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
     );
     room.set_paths(ways);
-    room.set_landings(&[ZONE]);
-    room.set_beacons(vec![BEACON]);
     room.start_patrol("saltgrass-downs", 2, &PLACES);
     room.make_test();
     room
@@ -287,7 +282,6 @@ fn a_patrol_with_ways_stands_each_entrance_beside_one_off_it_its_door_facing_it(
         assert!((15.0..=60.0).contains(&away), "{at:?} stands {away} m off its way");
         assert!(nearest_way(&ways(), door).expect("a way").1 >= 15.0, "{at:?}'s door is off the ways");
         assert!(off(facing, bearing(at, point)) < 1e-9, "{at:?}'s door faces its way");
-        assert!(apart(at, ZONE) >= 60.0 && apart(at, BEACON) >= 40.0, "{at:?} is clear of the zone and the beacon");
     }
 }
 

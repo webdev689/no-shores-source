@@ -8,7 +8,7 @@ import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
 import { FOREST_ASKS, type ForestGearState, trekOf } from './forestMessages.ts';
 import { FISH_ASKS, type FishState, fishOf } from './fishMessages.ts';
 import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMessages.ts';
-import { type PatrolState, patrolOf } from './patrolMessages.ts';
+import type { PatrolState } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { type AthericGearState, athericBountiesOf } from './athericMessages.ts';
 import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
@@ -558,7 +558,6 @@ export function gearOf(gear: Gear): GearState {
     ...findsOf(gear),
     ...furnitureOf(gear),
     ...fishOf(gear),
-    ...patrolOf(gear),
   };
 }
 

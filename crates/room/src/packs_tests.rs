@@ -16,7 +16,6 @@ use gear::quests::Place;
 /// A Tithe site, a camp and a landing among five ways round a patrol's section, clear of its own square.
 const TITHE: [f64; 2] = [-90.0, -20.0];
 const CAMP: [f64; 2] = [170.0, -20.0];
-const LANDING: [f64; 2] = [-30.0, -170.0];
 /// A den holding no pack, far from where the tests' player stands near the others.
 const FAR_DEN: [f64; 2] = [-190.0, 190.0];
 
@@ -37,7 +36,6 @@ fn wild_room(id: &str, ways: Vec<Vec<[f64; 2]>>) -> Room {
     room.set_places(vec![Place { name: "Camp".into(), at: CAMP, radius: 10.0 }]);
     room.set_foe_sites(&[TITHE]);
     room.set_paths(ways);
-    room.set_landings(&[LANDING]);
     room.lay_dens();
     room
 }
@@ -90,7 +88,7 @@ fn dens_lie_on_the_ways_150_m_apart_clear_of_places_sites_landings_and_the_squar
     let square = room.own_square().unwrap();
     for den in &dens {
         assert!(ways().iter().any(|way| way.contains(den)), "a point of a way: {den:?}");
-        assert!(apart(*den, CAMP) - 10.0 >= 60.0 && apart(*den, TITHE) >= 100.0 && apart(*den, LANDING) >= 80.0);
+        assert!(apart(*den, CAMP) - 10.0 >= 60.0 && apart(*den, TITHE) >= 100.0);
         let [x, y] = *den;
         assert!(!((square.min_x..=square.max_x).contains(&x) && (square.min_y..=square.max_y).contains(&y)));
     }
@@ -281,7 +279,7 @@ fn a_cleared_pack_no_player_comes_near_is_not_let_go_to_stand_again_whole_where_
 
 #[test]
 fn a_half_fallen_pack_is_never_made_whole() {
-    let mut room = wild_room("glade", ways());
+    let mut room = wild_room("meadow", ways());
     let (player, den, post) = stood_pack(&mut room);
     assert!(room.garrison[post].members.len() >= 2, "this seed's first pack is two or more");
     let fallen = room.garrison[post].standing[0];
@@ -353,7 +351,6 @@ fn wild_room_with(ways: Vec<Vec<[f64; 2]>>, entrance: Option<[f64; 2]>) -> Room 
     room.set_places(vec![Place { name: "Camp".into(), at: CAMP, radius: 10.0 }]);
     room.set_foe_sites(&[TITHE]);
     room.set_paths(ways);
-    room.set_landings(&[LANDING]);
     if let Some([x, y]) = entrance {
         room.entrances.push(Entrance { at: [x, y, 0.0], yaw: 0.0, model: 0 });
     }

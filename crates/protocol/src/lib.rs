@@ -38,7 +38,6 @@ mod bounty_wire;
 pub mod breach_wire;
 mod drops_wire;
 pub mod encounter_wire;
-mod field_wire;
 mod finds_wire;
 pub mod fleet;
 pub mod forest_wire;

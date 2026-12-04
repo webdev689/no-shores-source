@@ -172,7 +172,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   carries at most 999 of each resource, as of every material
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]); full, they gather no
   more of it, unless a gather still counts toward a quest's
-  goal, a bounty, a guild bounty or a patrol task they hold, when the node is worked and counted and what the stock
+  goal, a bounty or a guild bounty they hold, when the node is worked and counted and what the stock
   cannot hold is lost. The room says which resources they are full of (`Room::full_of`), and the page offers and marks
   no node of those ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **A kill's pay.** XP and Aurem are the foe's kind's as a Major at level 5 (Skirmisher 80 and 7, Archer 85 and 7,

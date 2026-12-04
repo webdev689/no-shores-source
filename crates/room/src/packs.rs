@@ -17,13 +17,12 @@ use naval::random::Mulberry32;
 const PACKS: [(u8, usize, usize, bool); 4] =
     [(GIANT_RAT, 3, 4, false), (GIANT_BAT, 2, 3, false), (GIANT_SPIDER, 2, 3, true), (GIANT_SCORPION, 1, 2, true)];
 
-/// A patrol's dens lie this far apart along a way, metres; clear of every place's reach, every Tithe site and every
-/// landing by these; at most DENS_MOST of them, PACKS_OUT holding a pack at a time.
+/// A patrol's dens lie this far apart along a way, metres; clear of every place's reach and every Tithe site by these;
+/// at most DENS_MOST of them, PACKS_OUT holding a pack at a time.
 const DEN_EVERY_M: f64 = 150.0;
 const DEN_PLACE_CLEAR_M: f64 = 60.0;
 const DEN_SITE_CLEAR_M: f64 = 100.0;
-const DEN_LANDING_CLEAR_M: f64 = 80.0;
-/// Nor nearer a dungeon's entrance than a landing, where a player leaving it stands.
+/// Nor nearer a dungeon's entrance than this, where a player leaving it stands.
 const DEN_ENTRANCE_CLEAR_M: f64 = 80.0;
 const DENS_MOST: usize = 12;
 const PACKS_OUT: usize = 3;
@@ -64,8 +63,8 @@ pub(crate) fn pack_rooms(seed: u64, rooms: &[(usize, usize)]) -> Vec<Option<Grou
 }
 
 impl Room {
-    /// Lays a patrol's dens once its foes' sites, ways, places, landings and public events are known: a point of a
-    /// way each DEN_EVERY_M along it, clear of the places, the Tithe's sites, the landings, the room's own square and
+    /// Lays a patrol's dens once its foes' sites, ways, places and public events are known: a point of a way each
+    /// DEN_EVERY_M along it, clear of the places, the Tithe's sites, the room's own square and
     /// each public event's ground; and stands a pack's site at PACKS_OUT of them, drawn.
     pub fn lay_dens(&mut self) {
         if self.place != Some(gear::gate::Place::Patrol) {
@@ -85,7 +84,6 @@ impl Room {
                     .all(|entrance| apart([entrance.at[0], entrance.at[1]], at) >= DEN_ENTRANCE_CLEAR_M)
                 && self.quests.places.iter().all(|place| apart(place.at, at) - place.radius >= DEN_PLACE_CLEAR_M)
                 && sites.iter().all(|&site| apart(site, at) >= DEN_SITE_CLEAR_M)
-                && self.landings.iter().all(|&landing| apart(landing, at) >= DEN_LANDING_CLEAR_M)
                 && events.iter().all(|&(middle, radius)| apart(middle, at) > radius + EVENT_CLEAR)
         };
         let mut dens = Vec::new();

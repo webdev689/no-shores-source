@@ -255,32 +255,6 @@ fn the_gear_for_the_clients_test_is_written() {
     std::fs::write(format!("{folder}/gear_shape.bin"), gear_bytes(&room, player).expect("written")).expect("written");
 }
 
-/// A patrol zone's beacons and the task taken at one reach the page: written for the client's test (`gear_patrol.bin`),
-/// two beacons and a task held at the first, none done.
-#[test]
-fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_test() {
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.set_beacons(vec![[1.5, 0.5], [40.0, 30.0]]);
-    let player = room.join().expect("a room with space");
-    room.none_kept(player);
-    for _ in 0..room::asks::ASK_EVERY_TICKS {
-        room.tick();
-    }
-    let ask = Some(Asked::TakePatrol { beacon: 0 });
-    room.input(player, Input { sequence: 1, ask, ..Input::default() }).expect("taken");
-    room.tick();
-    let bytes = gear_bytes(&room, player).expect("a player of the room");
-    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.beacons().map(|beacons| beacons.iter().collect::<Vec<f64>>()), Some(vec![1.5, 0.5, 40.0, 30.0]));
-    let patrol: Vec<u16> = gear.patrol().map(|held| held.iter().collect()).unwrap_or_default();
-    let (_, target) = room::patrol_tasks::TASKS[usize::from(patrol[0])];
-    assert_eq!(patrol[1..], [0, u16::try_from(target).expect("small")], "the task held, counted from none");
-    assert_eq!(gear.patrols_done(), 0);
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
-    std::fs::create_dir_all(folder).expect("the folder");
-    std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
-}
-
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall
 /// takes the number the gear message before it said the next item takes. The page's test
 /// (`client/src/player/gearLooks.test.ts`) reads the messages, the first before any is bought and one after each, each
