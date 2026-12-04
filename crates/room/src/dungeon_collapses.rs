@@ -51,10 +51,13 @@ fn enters(from: [f64; 3], to: [f64; 3], at: [f64; 6]) -> Option<f64> {
 }
 
 impl Room {
-    /// A shot's flight this tick, stopped where it first meets a standing chandelier's ring, or a Crossing's lever or
-    /// wheel not yet worked, before anything else, so the ring breaks or the lever is thrown where the shot stops
-    /// (`break_at`).
+    /// A player's shot's flight this tick, stopped where it first meets a standing chandelier's ring, or a Crossing's
+    /// lever or wheel not yet worked, before anything else, so the ring breaks or the lever is thrown where the shot
+    /// stops (`break_at`). A foe's flies on past them: none is solid, and a foe works none.
     pub(crate) fn ring_stops(&self, shot: &Shot, flight: Flight) -> Flight {
+        if !self.players.contains_key(&shot.owner) {
+            return flight;
+        }
         let end = match &flight {
             Flight::Flying(next) => next.at,
             Flight::Stopped { at, .. } => *at,

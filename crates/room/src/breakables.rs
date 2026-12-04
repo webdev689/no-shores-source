@@ -337,16 +337,16 @@ impl Room {
     }
 
     /// Each tick: each flood whose water has risen stands its floats; each breakable waiting stands again once no
-    /// living body reaches into its box or stands on the floor it crushed, or over the space a Crossing's piece opens,
-    /// and, for a cracked wall, no living player stands in the room it shuts.
+    /// player, fallen or not, nor living foe reaches into its box or stands on the floor it crushed, or over the space
+    /// a Crossing's piece opens, and, for a cracked wall, no player stands in the room it shuts.
     pub(crate) fn keep_breakables(&mut self) {
         self.keep_crossings();
         if !self.finds.breakables.list.iter().any(|each| each.waits) {
             return;
         }
         let feet = |fighter: &Fighter| [fighter.body.x, fighter.body.y, fighter.body.z];
-        let players: Vec<[f64; 3]> =
-            self.players.values().filter(|found| !found.fighter.dead()).map(|found| feet(&found.fighter)).collect();
+        // A fallen player holds them too: an ally's revive stands them up where they lie.
+        let players: Vec<[f64; 3]> = self.players.values().map(|found| feet(&found.fighter)).collect();
         let inside = |room: Option<usize>| {
             let Floor::Dungeon(ground) = &self.floor else { return false };
             room.is_some_and(|room| players.iter().any(|body| ground.room_at_feet(*body) == Some(room)))

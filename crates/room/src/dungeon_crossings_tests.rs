@@ -182,6 +182,51 @@ fn a_wheel_stood_again_before_its_water_has_risen_raises_nothing() {
 }
 
 #[test]
+fn a_wheel_turned_again_while_its_water_rises_lays_each_float_once() {
+    let (mut room, laid, space, player) = crossing_room(CrossingKind::Flood);
+    let crossing = crossing(&space);
+    let wheel = piece(&room, Kind::Wheel, crossing.levers[0]);
+    beside(&mut room, player, &space.ledges[0], &crossing.levers[0]);
+    swing(&mut room, player);
+    room.finds.drawn = false;
+    step_out(&mut room, &laid, &space, player);
+    room.tick();
+    assert!(room.finds.breakables.list[wheel].standing, "stood again, its first turn's water still rising");
+    beside(&mut room, player, &space.ledges[0], &crossing.levers[0]);
+    swing(&mut room, player);
+    for _ in 0..CROSSING_RISE_TICKS + 10 {
+        room.tick();
+    }
+    assert!(crossing.opens.iter().all(|float| laid_count(&room, float) == 1), "each float laid once");
+    room.finds.drawn = false;
+    step_out(&mut room, &laid, &space, player);
+    room.tick();
+    assert!(crossing.opens.iter().all(|float| laid_count(&room, float) == 0), "and all taken as it sinks");
+}
+
+#[test]
+fn a_fallen_player_lying_on_a_lowered_section_holds_it_down() {
+    let (mut room, _, space, player) = crossing_room(CrossingKind::Drawbridge);
+    let crossing = crossing(&space);
+    let lever = piece(&room, Kind::Lever, crossing.levers[0]);
+    beside(&mut room, player, &space.ledges[crossing.platforms[0]], &crossing.levers[0]);
+    swing(&mut room, player);
+    let section = crossing.opens[0];
+    let on = [f64::midpoint(section[0], section[2]), f64::midpoint(section[1], section[3]), section[5]];
+    stand(&mut room, player, on, [on[0], on[1] + 1.0]);
+    let mut fallen = *room.fighter(player).expect("in");
+    fallen.health = 0.0;
+    fallen.action = combat::fighter::Action::Dead { elapsed: 0 };
+    room.set_fighter(player, fallen);
+    room.finds.drawn = false;
+    for _ in 0..3 {
+        room.tick();
+    }
+    assert!(!room.finds.breakables.list[lever].standing, "a revive would stand them up over the drop");
+    assert_eq!(laid_count(&room, &section), 1);
+}
+
+#[test]
 fn a_thrown_lever_stands_again_with_the_chests_only_once_no_living_body_is_over_the_space() {
     let (mut room, laid, space, player) = crossing_room(CrossingKind::Drawbridge);
     let crossing = crossing(&space);

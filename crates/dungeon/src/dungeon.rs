@@ -393,8 +393,7 @@ impl Dungeon {
     /// cell's side on rock, in a room off the main way where one has such a side (else in any room but the way in's
     /// and the end), never the hidden vault, that is neither the exit door nor the return portal, nor a stone's, nor
     /// holds a torch, in a cell no prop, fixture, set piece or collapse stands in, so nothing hangs before it; never an
-    /// alcove's. It changes nothing
-    /// of the dungeon. None for a dungeon with no such wall.
+    /// alcove's. It changes nothing of the dungeon. None for a dungeon with no such wall.
     #[must_use]
     pub fn hollow_wall(&self, seed: u32) -> Option<WallDoor> {
         let doors = [(self.way_in.cell, self.way_in.side), (self.portal.cell, self.portal.side)];

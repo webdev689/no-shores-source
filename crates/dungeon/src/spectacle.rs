@@ -174,7 +174,9 @@ impl Dungeon {
         let mut lane = Lane::named(&format!("cressets:{seed}:{}", space.block));
         let run = interior[2] - interior[0];
         let round = 4.0 * run;
-        let (highest, lowest) = (storey_floor(0) + CRESSETS_HIGH_M.0, floor + CRESSETS_HIGH_M.1);
+        // Over a flood's risen water, so no fire burns under it.
+        let water = space.crossing.as_ref().and_then(crate::Crossing::risen_water).unwrap_or(floor);
+        let (highest, lowest) = (storey_floor(0) + CRESSETS_HIGH_M.0, floor.max(water) + CRESSETS_HIGH_M.1);
         let mut heights: Vec<f64> =
             (0..CRESSETS).map(|nth| highest - (highest - lowest) * nth as f64 / (CRESSETS - 1) as f64).collect();
         for last in (1..heights.len()).rev() {

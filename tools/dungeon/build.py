@@ -91,11 +91,15 @@ def build_style(style):
 
 def build_cc0(folder):
     """The CC0 picks' modules (cc0_build.py), their triangles, and the problems with them."""
-    modules = cc0_build.build(folder)
+    modules, problems = cc0_build.build(folder)
     depsgraph = bpy.context.evaluated_depsgraph_get()
-    triangles, problems = {}, []
+    triangles = {}
     for module, item in modules.items():
-        triangles[module] = export.gather(item, depsgraph)
+        try:
+            triangles[module] = export.gather(item, depsgraph)
+        except ValueError as refusal:
+            problems.append(str(refusal))
+            continue
         problems += envelope.cc0_problems(module, catalog.CC0_MODULES[module],
                                           [[corner[0] for corner in corners] for corners in triangles[module]],
                                           [corners[0][3] for corners in triangles[module]])

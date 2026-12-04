@@ -4,9 +4,9 @@
 
 use crate::descent_tests::DUNGEONS;
 use crate::{
-    BEAM_RADIUS_M, BLOCK_M, Building, CELL_M, Cell, CrossingKind, DOORWAY_HALF_M, Dungeon, FALLS, FALLS_HALF_M,
-    FIRE_OVER_M, GREAT_FIRE, HEAD_UNDER_M, Kind, LAKE_OVER_M, LYING_M, PIER_APART_M, PIER_M, PartKind, SHORE_M,
-    SPACE_ROOF_M, SUNBEAM, Space, SpaceKind, Spectacle, Vista, WINDOW, storey_floor, storey_under,
+    BEAM_RADIUS_M, BLOCK_M, Building, CELL_M, Cell, Crossing, CrossingKind, DOORWAY_HALF_M, Dungeon, FALLS,
+    FALLS_HALF_M, FIRE_OVER_M, GREAT_FIRE, HEAD_UNDER_M, Kind, LAKE_OVER_M, LYING_M, PIER_APART_M, PIER_M, PartKind,
+    SHORE_M, SPACE_ROOF_M, SUNBEAM, Space, SpaceKind, Spectacle, Vista, WINDOW, storey_floor, storey_under,
 };
 
 /// A space's interior (min x, min y, max x, max y), middle and floor.
@@ -377,6 +377,8 @@ fn each_space_shows_its_styles_spectacle_in_view_from_both_doorways_and_off_ever
                         let [x, y, z] = at;
                         let face = from_rect([x, y], interior);
                         assert!(face == 0.0 && at[2] > floor && at[2] < SPACE_ROOF_M, "inside, on its wall");
+                        let water = space.crossing.as_ref().and_then(Crossing::risen_water);
+                        assert!(water.is_none_or(|water| z > water), "over a flood's risen water");
                         let [out_x, out_y] = wall.unit();
                         assert!(from_rect([x + out_x * 0.81, y + out_y * 0.81], interior) > 0.0, "0.8 m off its wall");
                         for ledge in walk.iter().filter(|ledge| ledge[5] > z - 4.0 && ledge[5] < z + 3.0) {

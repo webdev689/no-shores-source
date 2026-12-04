@@ -235,6 +235,18 @@ fn no_light_stands_in_a_spaces_ledges_and_most_spaces_floors_keep_lights_on_thei
                 };
                 assert!(!space.ledges.iter().any(meets), "{:?} {body:?} in a ledge of {:?}", fixture.kind, space.kind);
             }
+            for torch in &dungeon.torches {
+                let [x, y, z] = torch.at;
+                let inside = |ledge: &[f64; 6]| {
+                    ledge[0] <= x && x <= ledge[2] && ledge[1] <= y && y <= ledge[3] && ledge[4] < z && z < ledge[5]
+                };
+                assert!(
+                    !space.ledges.iter().any(inside),
+                    "a torch's flame {:?} in a ledge of {:?}",
+                    torch.at,
+                    space.kind
+                );
+            }
         }
     }
     // Over 2000 dungeons and 300 Elite Dungeons, each of 846 such floors keeps a light on its walls.

@@ -13,7 +13,10 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
+import urllib.request
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +32,9 @@ FOLDER = 'dungeon/cc0'
 MOST_BYTES = 95_000_000
 # A slim copy's every member dated alike, so its bytes are the same whenever and wherever it is made.
 STAMP = (1980, 1, 1, 0, 0, 0)
+# R2's public address limits a burst of requests (429), and can answer busy (5xx) or drop the line (0): seconds to
+# wait before each try again, two and a half minutes in all.
+WAITS = (10, 20, 40, 80)
 
 
 def entries(manifest=None):
@@ -69,6 +75,28 @@ def slim(entry, data):
             info.create_system, info.external_attr = 3, 0o644 << 16
             copy.writestr(info, source.read(name))
     return kept.getvalue()
+
+
+def asked(fetch, method, url, wait=time.sleep):
+    """A request's status and bytes, asked again after each of WAITS while R2 says wait, is busy or does not answer."""
+    status, data = fetch(method, url)
+    for seconds in WAITS:
+        if status not in (0, 429) and status < 500:
+            break
+        wait(seconds)
+        status, data = fetch(method, url)
+    return status, data
+
+
+class HttpsOnly(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only to another https link: a source's answer may name an ftp one, which reaches anywhere
+    from the job that holds the token, past get()'s check of the first link."""
+
+    def redirect_request(self, request, answer, code, message, headers, url):
+        if urllib.parse.urlsplit(url).scheme != 'https':
+            refusal = f'a redirect to {url}: not an https link'.encode()
+            raise urllib.error.HTTPError(url, code, message, headers, io.BytesIO(refusal))
+        return super().redirect_request(request, answer, code, message, headers, url)
 
 
 def get(url, fetch):
@@ -119,15 +147,19 @@ def mirrored(entry, data):
     return checked(entry, slim(entry, data), entry['slim']) if 'slim' in entry else data
 
 
-def mirror(listed, fetch=r2.fetch, put=r2.put):
-    """Puts each file on R2 that R2 does not already serve; gives the keys, in the manifest's order."""
+def mirror(listed, fetch=r2.fetch, put=r2.put, wait=time.sleep):
+    """Puts each file on R2 that R2 does not already serve; gives the keys, in the manifest's order. Only a file R2
+    answers it lacks is downloaded: a busy R2 that never answers stops the run, not sends every source a request."""
     keys = []
     for entry in listed:
         key, size = key_of(entry), pinned(entry)['size']
         if size > MOST_BYTES:
             sys.exit(f"{entry['id']}: {size} bytes, over the {MOST_BYTES} R2 takes in one request: mirror a slim "
                      'copy of it (its "slim" in content/dungeon/cc0.json)')
-        if fetch('HEAD', r2.PUBLIC + key)[0] != 200:
+        held = asked(fetch, 'HEAD', r2.PUBLIC + key, wait)[0]
+        if held not in (200, 404):
+            sys.exit(f'{r2.PUBLIC + key} answered {held}')
+        if held == 404:
             sent = put(mirrored(entry, download(entry, fetch)), FOLDER, extension(entry), r2.OCTET)
             if sent != key:
                 sys.exit(f"{entry['id']}: R2 named it {sent}, not {key}")
@@ -137,5 +169,6 @@ def mirror(listed, fetch=r2.fetch, put=r2.put):
 
 
 if __name__ == '__main__':
+    urllib.request.install_opener(urllib.request.build_opener(HttpsOnly))
     found = mirror(entries())
     print(f'{len(found)} CC0 files on R2, {sum(pinned(entry)["size"] for entry in entries())} bytes', flush=True)

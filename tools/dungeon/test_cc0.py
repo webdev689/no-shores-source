@@ -10,6 +10,8 @@ import shutil
 import sys
 import tempfile
 import unittest
+import urllib.error
+import urllib.request
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -120,6 +122,34 @@ class CC0Files(unittest.TestCase):
                 cc0_mirror.download(entry, fetch)
             self.assertIn('https', str(stop.exception))
             self.assertNotIn(link, asked, 'refused before it is asked')
+
+    def test_a_busy_r2_is_asked_again_and_never_makes_the_mirror_download_what_r2_may_hold(self):
+        entry, waits, asked = self.entry(b'held'), [], []
+        head = r2.PUBLIC + cc0_mirror.key_of(entry)
+        answers = iter([(429, b''), (0, b'reset'), (200, b'')])
+
+        def fetch(method, url, data=None, kind=None):
+            asked.append((method, url))
+            return next(answers) if method == 'HEAD' else (200, b'held')
+
+        cc0_mirror.mirror([entry], fetch, lambda *args: self.fail('sent'), waits.append)
+        self.assertEqual((waits, asked), ([10, 20], [('HEAD', head)] * 3))
+        waits.clear(), asked.clear()
+        with self.assertRaises(SystemExit) as stop:
+            cc0_mirror.mirror([entry], lambda *args: asked.append(args) or (503, b''),
+                              lambda *args: self.fail('sent'), waits.append)
+        self.assertEqual(waits, [10, 20, 40, 80])
+        self.assertEqual({args[0] for args in asked}, {'HEAD'}, 'the source is never asked')
+        self.assertIn(f'{head} answered 503', str(stop.exception))
+
+    def test_a_redirect_is_followed_only_to_another_https_link(self):
+        handler, request = cc0_mirror.HttpsOnly(), urllib.request.Request('https://maker.test/pick.zip')
+        for link in ('ftp://elsewhere.test/p', 'http://cdn.test/p'):
+            with self.assertRaises(urllib.error.HTTPError) as refused:
+                handler.redirect_request(request, None, 302, 'Found', {}, link)
+            self.assertEqual(refused.exception.read(), f'a redirect to {link}: not an https link'.encode())
+        followed = handler.redirect_request(request, None, 302, 'Found', {}, 'https://cdn.test/p')
+        self.assertEqual(followed.full_url, 'https://cdn.test/p')
 
     def test_a_pick_comes_from_a_folder_by_its_hash_checked_and_its_members_unpacked(self):
         archive = io.BytesIO()

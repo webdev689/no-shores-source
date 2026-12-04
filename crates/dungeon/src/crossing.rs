@@ -53,6 +53,13 @@ pub struct Crossing {
 }
 
 impl Crossing {
+    /// A flood's water once risen, its floats standing CROSSING_FLOAT_OVER_M over it (m); none for a drawbridge.
+    #[must_use]
+    pub fn risen_water(&self) -> Option<f64> {
+        let float = self.opens.first().filter(|_| self.kind == CrossingKind::Flood)?;
+        Some(float[5] - CROSSING_FLOAT_OVER_M)
+    }
+
     /// As it stands moved `west` and `north` (m).
     pub(crate) fn moved(self, west: f64, north: f64) -> Self {
         let shift = |boxes: Vec<[f64; 6]>| {

@@ -1,20 +1,16 @@
-//! The collapses' laws over the 2000 dungeons, 600 passages' and 300 Elite Dungeons: where each stands, what it
+//! The collapses' laws over the 2000 dungeons and 300 Elite Dungeons: where each stands, what it
 //! strikes, the way it falls and the floor it crushes. Each share's bounds were set from what they measured.
 
 use crate::descent_tests::DUNGEONS;
 use crate::{
-    CELL_M, Collapse, Dungeon, Falls, PASSAGE_STYLES, PILLAR_CRUSH_HALF_M, PILLAR_HALF_M, RING_HALF_M, RING_OVER_M,
-    RING_TALL_M, SIDES, SLAB_DEEP_M, SLAB_HIGH_M, STYLES, Shape, Side, storey_floor,
+    CELL_M, Collapse, Dungeon, Falls, PILLAR_CRUSH_HALF_M, PILLAR_HALF_M, RING_HALF_M, RING_OVER_M, RING_TALL_M, SIDES,
+    SLAB_DEEP_M, SLAB_HIGH_M, STYLES, Shape, Side, storey_floor,
 };
 use std::sync::LazyLock;
 
-/// The passages' dungeons, one storey deep, and the Elite Dungeons, with their arenas.
+/// The Elite Dungeons, with their arenas.
 static OTHERS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
-    let passages = (0..600_u32).map(|seed| {
-        Dungeon::forge_storeys(seed.wrapping_mul(2_654_435_761), PASSAGE_STYLES[seed as usize % 2], crate::BLOCKS, 1)
-    });
-    let elite = (0..300_u32).map(|seed| Dungeon::forge_elite(seed, STYLES[seed as usize % STYLES.len()]));
-    passages.chain(elite).collect()
+    (0..300_u32).map(|seed| Dungeon::forge_elite(seed, STYLES[seed as usize % STYLES.len()])).collect()
 });
 
 fn every() -> impl Iterator<Item = &'static Dungeon> {

@@ -121,8 +121,10 @@ fn pit(build: &mut ChamberBuild, lane: &mut Lane) -> bool {
     let leg = |fore: f64, beam: f64| -> ChamberAsk {
         ("leg", [fore - 0.2, beam - 0.2, fore + 0.2, beam + 0.2], [0.0, 6.4], Side::East, Solid)
     };
+    // The pit's solid stands to the headframe's top: a body climbs any wall, and on a lower one would stand over the
+    // drawn hollow; under the ceiling there is no room for one on it.
     let framed = build.stand_all(&[
-        ("pit", [near, left, far, right], [0.0, 1.0], Side::East, Solid),
+        ("pit", [near, left, far, right], [0.0, 6.4], Side::East, Solid),
         leg(near + 0.25, left + 0.25),
         leg(near + 0.25, right - 0.25),
         leg(far - 0.25, left + 0.25),

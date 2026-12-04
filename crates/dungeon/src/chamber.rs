@@ -18,7 +18,7 @@ use crate::{CELL_M, Cell, Dungeon, SIDES, Side};
 /// How deep a great pit's hollow falls under its floor (m): through the storey under it and into the next's.
 pub const CHAMBER_PIT_DEEP_M: f64 = 12.8;
 /// How deep a flooded chamber's water stands over its floor (m): drawn alone, waded through.
-pub const CHAMBER_WATER_M: f64 = 0.3;
+pub const CHAMBER_WATER_M: f64 = 0.25;
 
 /// The four chambers, by their block's style.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

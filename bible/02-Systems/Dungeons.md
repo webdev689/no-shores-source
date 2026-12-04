@@ -320,9 +320,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   storey of rooms before a warren, a great room or the storey over a great room (whose gallery it would take); the
   largest of its sizes, either way round, clear of the storey's flights, landings and openings (`arena_spot`), under a
   7.2 m ceiling. A flooded chapel (the crypt, the halls, the sanctum, the barrow) is a rectangle of 7 by 9 cells, else
-  6 by 8 or 5 by 7, under a vault, still water 0.3 m deep over its floor; a great pit (the mines, the chalk) a square of
-  7, 6 or 5; a sunken ship (the caverns) a cave of 7 by 9, 6 by 8 or 5 by 7, bitten round its hull's band, which it
-  keeps whole; a drowned gaol (the cells) a rectangle of 6 by 8, 5 by 7 or 4 by 6, water 0.3 m deep over its floor. Its
+  6 by 8 or 5 by 7, under a vault, still water 0.25 m deep over its floor; a great pit (the mines, the chalk) a square
+  of 7, 6 or 5; a sunken ship (the caverns) a cave of 7 by 9, 6 by 8 or 5 by 7, bitten round its hull's band, which it
+  keeps whole; a drowned gaol (the cells) a rectangle of 6 by 8, 5 by 7 or 4 by 6, water 0.25 m deep over its floor. Its
   far end lies away from the doorway the walk first enters it by, along its longer side; where its pieces do not stand
   so, the other end, then across it (a ship's hull lies along it always; a pit's far end is across from its entry
   first). Its pieces are boxes: solids a body runs into (among the room's `boxes`), blocks it climbs, and pieces drawn
@@ -336,7 +336,8 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
     body runs into one), two to a cell along every row of the nave either side of a middle aisle, a side aisle along
     each wall, each within one cell of a foe's navmesh so its way runs between every two rows; a fallen column
     across each side aisle where one stands clear of the doorways.
-  - The pit: its middle 3 by 3 cells (2 by 2 in a room of 6 or 5) a solid 1 m high from edge to edge, drawn as a
+  - The pit: its middle 3 by 3 cells (2 by 2 in a room of 6 or 5) a solid 6.4 m high from edge to edge, the
+    headframe's height, so a body that climbs it has no room to stand on it under the 7.2 m ceiling; drawn as a railed
     hollow 12.8 m deep through the two storeys under it, whose cells there are kept rock: no flight, landing, way,
     great room or carved vault takes them. Over it a headframe of four legs 6.4 m tall, its wheel and a cage on its
     rope, a ladder down one side; cart rails round it with a cart on them; a winch past them at the far end; a
@@ -392,6 +393,7 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   dungeon of two rooms alone), a ring of rock round it, before the dungeon is lit, and lit by a torch of its own. Its
   walls (`hidden_walls`) stand one in each of its doorways, filling the 1.6 m between the jambs, as deep as they are
   on the corridor's side, from the floor to the doorway's frame. A hand-made dungeon hides none, holding no vault.
+- **A passage's zone** lays no secret alcove, rubble or collapse (below): its room stands none of them.
 - **The secret alcoves** (`alcoves.rs`; Claude's calls in [[The Vast Dungeons as Claude Builds Them]]): one in a dungeon
   of up to three blocks, two in a longer one, each a cell carved into the rock off a room, one cell of corridor from its
   wall, as the carved hidden vault is, lit by a torch of its own and shut by a cracked wall in its doorway as the hidden
@@ -401,7 +403,7 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   purpose and name and holds pots, never a chest. A hand-made dungeon holds none.
 - **The rubble** (`rubble.rs`): in each block that has one, the corridor cell off the main way whose closing leaves
   every room the walk reaches still reached but lengthens the walk to some room the most, so clearing it opens a
-  shortcut (ties to the lowest cell), is heaped with rubble, from the floor to 2.4 m under the corridor's 3.2 m ceiling.
+  shortcut (ties to the lowest cell), is heaped with rubble 2.4 m high, 0.8 m under the corridor's 3.2 m ceiling.
   None is on a flight's landing or a space's, in a warren, beside a room, a flight or open air, nor where a torch or a
   fixture stands. The hidden vault and the alcoves are walked shut, as their walls stand, and each block's rubble is
   weighed with the blocks' laid before it.
@@ -1072,7 +1074,7 @@ as standing none (`readDungeon`).
   posts; the ship's hull planked from keel to gunwale, rolled 15 degrees away from its breach and its stern sunk in
   heaped earth, ribs inside, its keel bolted, the breach's splintered planks, the mast's stump and spar iron-banded,
   barrels standing and lying, a lantern hung from a deck beam and fungus caps; the gaol's grilles of bars every 15 cm,
-  its table, its chair and its hanging chains. A flooded chamber's still water is a face 0.3 m over each of its cells.
+  its table, its chair and its hanging chains. A flooded chamber's still water is a face 0.25 m over each of its cells.
   The dais is in the page's course (`courseOf`), so a body climbs it as the room's does, and its lights burn as a
   landmark's glows do.
 - **Kits on a storey.** A storey's kits are laid as a one-storey dungeon's, its props' plans its own; none stands in
@@ -1474,9 +1476,10 @@ as standing none (`readDungeon`).
   turning as before; a mines waterfall's mill wheel under its sheet, its side to the wall going down with the water,
   turning with the relics; a chandelier the iron ring, hanging from its chains and on up to its hook, dropping, and
   lying tilted with its chains coiled in it, its candles the page's own; a toppled pillar's drums cut from the broken
-  pillar, capped where they broke; a leaning wall the ruined wall and a scaffold in the mines or the chalk the timber
-  pier, standing and tipping (what they break into is drawn as before); and rubble heaped of the mossy rocks, a few
-  each side of its lit crack, clearing as before. A chamber's (`dungeonCc0Chambers.ts`), each whole in its piece's box
+  pillar, capped where they broke; a leaning wall the ruined wall and a scaffold in the mines the timber pier (a
+  caverns' scaffold drawn as the page's own), standing and tipping (what they break into is drawn as before); and
+  rubble heaped of the mossy rocks in three courses, two rocks then one then one each side of its lit crack, clearing
+  as before. A chamber's (`dungeonCc0Chambers.ts`), each whole in its piece's box
   and turned to the side it faces: the chapel's altar the stone altar, its candles standing on it taller so their
   flames burn where their lights are; the pit's carts the mine cart, its winch the covered well, its rope leaving the
   well's front at its axle, the chain hoist hanging where the cage hangs, and its lanterns and the ship's the wooden
@@ -1497,9 +1500,10 @@ Game", "The CC0 picks worn").
   build reads, stored uncompressed under sorted names and a fixed date, so its bytes are the same on every machine,
   and checked against its own hash and size beside the source's. A 7z or single file goes whole. Each goes to R2 as
   `dungeon/cc0/<sha256>.<ext>`, one already there skipped; one over 95 MB is refused before any download, as R2 takes
-  a file in one request of 100 MB at most. The build fetches each from there, never from its site, into the folder
-  `--cc0` names, where the next build finds it; one not mirrored yet stops the build, naming the mirror job and the
-  token it needs.
+  a file in one request of 100 MB at most. R2 asked whether it holds a file and answering busy is asked again after 10,
+  20, 40 and 80 s, then the run stops; a source's redirect is followed only to another https link. The build fetches
+  each from there, never from its site, into the folder `--cc0` names, where the next build finds it; one not mirrored
+  yet stops the build, naming the mirror job and the token it needs.
 - **The build** (`cc0_build.py`): each pick is checked by its hash, the members its modules use unpacked from its zip
   or 7z (`cc0_files.py`), and read: a .blend's objects, an OBJ, FBX or glTF through Blender's importers, a COLLADA
   through its own reader (`cc0_dae.py`), the aurochs' picture raised into a relief. A module's contract in `kits.json`'s
@@ -1570,8 +1574,9 @@ Game", "The CC0 picks worn").
 - No fountain or cart is laid: each is wider than a cell.
 - A caverns wall set spans most of its wall and its whole height, so wherever one stands, at most every third cell
   along a cave room's straight walls, that wall is drawn as flat rock.
-- Movement has no ceilings: a dungeon's are never reached because only an Ascent's pads are climbed, each leapt from
-  kept a body's height and 0.6 m under the ceiling (a jump rises about half a metre), the last 0.3 m.
+- Movement has no ceilings: a dungeon's are never reached. An Ascent's pads are each leapt from kept a body's height
+  and 0.6 m under the ceiling (a jump rises about half a metre), the last 0.3 m; a great space's ledges, stones and
+  platforms stand at most 0.4 m over its top storey's floor, under open air 7.2 m high.
 - An Ascent's pads can still be climbed from the foul floor, as any block too high to mantle can: it costs a second or
   two in the water, 12% of their health a second.
 - The page's movement rules find only the floor in a dungeon, so a mark or a drop over a pad lies on the floor under

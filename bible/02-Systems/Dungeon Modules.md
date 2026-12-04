@@ -151,9 +151,10 @@ module's corners counted from its own first vertex. It lives on R2 under its has
 
 ## Publishing
 
-The `dungeon-modules` workflow runs on every push that changes the tools or the contracts. It checks the envelopes
-without Blender, builds every style with its contact sheets (kept as the run's artifact), and checks the packs. It
-builds them again to the same bytes, and publishes them with the repository's `CLOUDFLARE_TOKEN`. Its log ends with the
+The `dungeon-modules` workflow runs on every push that changes the tools or the contracts. Its first job mirrors the
+owner's CC0 picks to R2 (`cc0_mirror.py`, in the Dungeons note's CC0 section). It then checks the envelopes without
+Blender, builds every style with its contact sheets (kept as the run's artifact), and checks the packs. It builds them
+again to the same bytes, and publishes them; both jobs use the repository's `CLOUDFLARE_TOKEN`. Its log ends with the
 manifest on one line, which a commit takes into `content/dungeon/modules.json`.
 
 ## In the Game

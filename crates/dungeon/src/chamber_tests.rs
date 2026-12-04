@@ -15,6 +15,8 @@ static ELITE: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
 
 /// A body's step up (m), `movement::TUNING.step`: a climbed piece rises no more at once.
 const BODY_STEP_M: f64 = 0.5;
+/// A crouched body's height (m), `movement::TUNING.crouched_height`: no top with less room over it is stood on.
+const BODY_CROUCHED_M: f64 = 1.0;
 
 /// Every dungeon laid with a chamber, and its chamber.
 fn chambered() -> impl Iterator<Item = (&'static Dungeon, &'static Chamber)> {
@@ -183,9 +185,12 @@ fn a_chambers_solids_are_the_rooms_its_climbed_pieces_and_its_drawn_ones_are_not
     for dungeon in DUNGEONS.iter().take(400) {
         let Some(chamber) = &dungeon.chamber else { continue };
         let boxes = dungeon.boxes();
+        let solid = |bounds: &[f64; 6]| {
+            chamber.pieces.iter().any(|piece| piece.stands == ChamberStands::Solid && piece.bounds == *bounds)
+        };
         for piece in &chamber.pieces {
-            let walled = boxes.contains(&piece.bounds);
-            assert_eq!(walled, piece.stands == ChamberStands::Solid, "{} as it stands", piece.kind);
+            // The pit's guard stands in the headframe's box, so a drawn piece may share a solid's.
+            assert_eq!(boxes.contains(&piece.bounds), solid(&piece.bounds), "{} as it stands", piece.kind);
         }
     }
 }
@@ -213,6 +218,8 @@ fn a_flooded_chapel_rises_to_its_dais_in_two_steps_a_body_climbs_its_altar_lit_u
                 && inner[3] <= outer[3] + 1e-9
         };
         assert!(within(&upper, &lower), "the upper step on the lower");
+        // The water's face and the lower tread's top drawn at one height would flicker through each other.
+        assert!(floor + chamber.water < lower[5] - 0.04, "the water under the lower tread");
         // Its far end: the dais meets the room's wall that way.
         let edge = [
             found.x as f64 * CELL_M,
@@ -258,6 +265,9 @@ fn a_great_pits_hollow_falls_through_rock_under_its_railed_solid_a_headframe_ove
         let mut under = cells_under(dungeon, chamber.room, &pit.bounds);
         under.sort_unstable();
         assert_eq!(under, open, "a solid edge to edge over its open floor");
+        // Climbed or mantled, its top leaves no body room to stand over the drawn hollow.
+        let ceiling = open.iter().map(|&cell| floor + dungeon.ceilings[cell]).fold(f64::MAX, f64::min);
+        assert!(pit.bounds[5] + BODY_CROUCHED_M > ceiling, "{} under a ceiling at {ceiling}", pit.bounds[5]);
         assert!(open.len() == 9 || (found.width < 7 && open.len() == 4));
         let hollow: Vec<&ChamberPiece> = pieces(chamber, "hollow").collect();
         assert!(hollow.len() == 1 && hollow[0].bounds[4] <= floor - 12.0 && CHAMBER_PIT_DEEP_M >= 12.0);

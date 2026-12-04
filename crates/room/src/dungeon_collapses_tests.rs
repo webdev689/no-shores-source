@@ -194,8 +194,8 @@ fn a_chandelier_comes_down_to_a_shot_stopped_at_its_ring_and_never_to_a_swing_fr
     let way = bearing([chest[0], chest[1]], [target[0], target[1]]);
     let pitch = libm::atan2(target[2] - chest[2], libm::hypot(target[0] - chest[0], target[1] - chest[1]));
     let arrow = combat::shots::loose(player, combat::Ranged::Bow, chest, way, pitch, 1.0);
-    // Flown, it stops at the ring, which it would have flown past.
-    let stop = |rings: bool| {
+    // Flown, it stops at the ring, which it would have flown past; a foe's on the same line flies past it.
+    let stop = |arrow: combat::Shot, rings: bool| {
         let mut shot = arrow;
         for _ in 0..40 {
             let flight = combat::shots::fly(&shot, &room.blocks, &room.floor, &[]);
@@ -206,14 +206,16 @@ fn a_chandelier_comes_down_to_a_shot_stopped_at_its_ring_and_never_to_a_swing_fr
         }
         shot.at
     };
-    let at = stop(true);
+    let at = stop(arrow, true);
     let inside = (0..3).all(|axis| {
         let (low, high) =
             if axis == 2 { (ring.struck[4], ring.struck[5]) } else { (ring.struck[axis], ring.struck[axis + 2]) };
         at[axis] > low - 1e-9 && at[axis] < high + 1e-9
     });
     assert!(inside, "stopped on the ring: {at:?}");
-    let past = stop(false);
+    let past = stop(arrow, false);
+    let foes_arrow = combat::Shot { owner: foe, ..arrow };
+    assert_eq!(stop(foes_arrow, true), stop(foes_arrow, false), "a foe's arrow is not stopped by the ring");
     assert!(
         libm::hypot(past[0] - chest[0], past[1] - chest[1]) > libm::hypot(at[0] - chest[0], at[1] - chest[1]) + 0.3
     );

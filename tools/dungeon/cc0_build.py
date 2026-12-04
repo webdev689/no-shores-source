@@ -43,8 +43,9 @@ RELIEF_CELLS = 160
 
 
 def build(folder=None):
-    """Every CC0 module as an object, {name: object} in kits.json's order: each pick fetched once (from `folder`, by
-    SHA-256, else the mirror) and the members its modules use unpacked into a scratch folder, removed after."""
+    """Every CC0 module as an object, {name: object} in kits.json's order, and the problems of those it could not make:
+    each pick fetched once (from `folder`, by SHA-256, else the mirror) and the members its modules use unpacked into a
+    scratch folder, removed after."""
     picks = cc0_files.picks()
     scratch = tempfile.mkdtemp(prefix='cc0-')
     try:
@@ -58,12 +59,16 @@ def build(folder=None):
             data = cc0_files.fetched(picks[pick], folder)
             files[pick] = cc0_files.unpacked(picks[pick], data, wanted, os.path.join(scratch, pick))
         collection = kit.start(catalog.CC0)
-        made = {}
+        made, problems = {}, []
         for module, contract in catalog.CC0_MODULES.items():
             path = files[contract['pick']][contract.get('file')]
-            made[module] = make(module, contract, picks[contract['pick']], path, collection)
+            try:
+                made[module] = make(module, contract, picks[contract['pick']], path, collection)
+            except ValueError as refusal:
+                problems.append(str(refusal))
+                continue
             print(f"{module}: {_triangles(made[module].data)} triangles of {contract['pick']}", flush=True)
-        return made
+        return made, problems
     finally:
         shutil.rmtree(scratch)
 

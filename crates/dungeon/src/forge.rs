@@ -48,11 +48,13 @@ struct Laying {
     spaces: Vec<SpacePlan>,
     arenas: usize,
     chamber: bool,
+    /// Whether it lays alcoves, collapses and rubble: a passage's room stands none of them.
+    breaks: bool,
 }
 
 impl Dungeon {
-    /// The dungeon a seed lays in a style: how many blocks drawn on its own lane, two to five alike, and whether its
-    /// last is laid in the style below on another.
+    /// The dungeon a seed lays in a style: how many blocks drawn on its own lane, BLOCKS' three to five alike, and
+    /// whether its last is laid in the style below on another.
     #[must_use]
     pub fn forge(seed: u32, style: Style) -> Self {
         Self::forge_within(seed, style, BLOCKS)
@@ -93,10 +95,11 @@ impl Dungeon {
         // A patrol's, the sea's and an Elite Dungeon's way down lays a chamber; a passage's shallow one none, nor one
         // of fewer blocks than a patrol's, whose few rooms keep a storey of their own.
         let chamber = most >= crate::SPACE_STOREYS_LEAST && count >= crate::BLOCKS.0;
-        let laying = Laying { looks, block_looks, block_storeys, linear: false, spaces, arenas, chamber };
-        let mut dungeon = Self::forge_laid(seed, laying);
         // A passage's zone under ground, one storey deep, keeps its floor for its deal's sites.
-        if most > 1 {
+        let breaks = most > 1;
+        let laying = Laying { looks, block_looks, block_storeys, linear: false, spaces, arenas, chamber, breaks };
+        let mut dungeon = Self::forge_laid(seed, laying);
+        if breaks {
             dungeon.dress(seed);
         }
         dungeon
@@ -112,14 +115,15 @@ impl Dungeon {
         let block_storeys =
             (0..count).map(|number| storeys.get(number).map_or(1, |&storeys| storeys.clamp(1, STOREYS_MOST))).collect();
         let (looks, spaces) = (vec![style, last], Vec::new());
-        let laying = Laying { looks, block_looks, block_storeys, linear: true, spaces, arenas: 0, chamber: false };
+        let laying =
+            Laying { looks, block_looks, block_storeys, linear: true, spaces, arenas: 0, chamber: false, breaks: true };
         Self::forge_laid(seed, laying)
     }
 
     /// The dungeon a seed lays as `laying` shapes it.
     fn forge_laid(
         seed: u32,
-        Laying { looks, block_looks, block_storeys, linear, spaces, arenas, chamber }: Laying,
+        Laying { looks, block_looks, block_storeys, linear, spaces, arenas, chamber, breaks }: Laying,
     ) -> Self {
         let (style, count) = (looks[0], block_looks.len());
         let grown = grow(&mut Lane::named(&format!("squares:{seed}")), count);
@@ -285,11 +289,15 @@ impl Dungeon {
         }
         dungeon.chest_rooms = owned.iter().flatten().filter_map(|rooms| dungeon.dead_end_needing(rooms)).collect();
         dungeon.furnish(seed, &steps);
-        dungeon.carve_alcoves(seed);
+        if breaks {
+            dungeon.carve_alcoves(seed);
+        }
         dungeon.lay_sights(seed);
         dungeon.frame();
-        dungeon.bring_down(seed);
-        dungeon.heap_rubble();
+        if breaks {
+            dungeon.bring_down(seed);
+            dungeon.heap_rubble();
+        }
         dungeon
     }
 

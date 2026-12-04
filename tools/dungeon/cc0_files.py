@@ -14,9 +14,6 @@ import cc0_mirror
 import r2
 
 ARCHIVES = ('zip', '7z')
-# R2's public address limits a burst of downloads (429) and can answer busy (5xx): seconds to wait before each try
-# again, two and a half minutes in all.
-WAITS = (10, 20, 40, 80)
 
 
 def picks(manifest=None):
@@ -33,12 +30,7 @@ def fetched(entry, folder=None, fetch=r2.fetch, wait=time.sleep):
     if path and os.path.isfile(path):
         with open(path, 'rb') as file:
             return cc0_mirror.checked(entry, file.read(), cc0_mirror.pinned(entry))
-    status, data = fetch('GET', r2.PUBLIC + key)
-    for seconds in WAITS:
-        if status != 429 and status < 500:
-            break
-        wait(seconds)
-        status, data = fetch('GET', r2.PUBLIC + key)
+    status, data = cc0_mirror.asked(fetch, 'GET', r2.PUBLIC + key, wait)
     if status == 404:
         sys.exit(f"{entry['id']}: {key} is not mirrored yet: the dungeon-modules workflow's mirror job puts it on R2, "
                  "and it needs the repository's CLOUDFLARE_TOKEN secret")

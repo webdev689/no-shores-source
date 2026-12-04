@@ -78,7 +78,8 @@ impl Room {
         self.finds.breakables.rising.push((wheel + 1, self.clock + CROSSING_RISE_TICKS, by));
     }
 
-    /// Each tick: each flood whose water has risen stands its floats, unless its wheel stood again first.
+    /// Each tick: each flood whose water has risen stands its floats, unless its wheel stood again first or it has
+    /// risen already (its wheel turned again while it rose), so no float is laid twice.
     pub(super) fn keep_crossings(&mut self) {
         let clock = self.clock;
         let (due, rising): (Vec<_>, Vec<_>) =
@@ -88,8 +89,10 @@ impl Room {
         }
         self.finds.breakables.rising = rising;
         let list = &self.finds.breakables.list;
-        let turned =
-            |flood: usize| list.get(flood - 1).is_some_and(|wheel| wheel.kind == Kind::Wheel && !wheel.standing);
+        let turned = |flood: usize| {
+            list.get(flood - 1).is_some_and(|wheel| wheel.kind == Kind::Wheel && !wheel.standing)
+                && list.get(flood).is_some_and(|flood| flood.standing)
+        };
         let risen: Vec<(usize, FighterId)> =
             due.into_iter().filter(|&(flood, ..)| turned(flood)).map(|(flood, _, by)| (flood, by)).collect();
         for &(flood, by) in &risen {
