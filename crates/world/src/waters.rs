@@ -4,8 +4,10 @@
 //! answer.
 
 use crate::check::{FRAME_HEIGHT_M, FRAME_WIDTH_M};
+use crate::geometry::{Point, ring_is_simple, rings_overlap};
 use crate::layout::Layout;
 use std::collections::BTreeSet;
+use std::sync::OnceLock;
 
 /// Who holds a water, or none.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -54,6 +56,8 @@ pub const LAND_CELL: u8 = 255;
 
 /// The side of a bucket of the acceleration grid, metres.
 const BUCKET_M: f64 = 32_000.0;
+/// How many buckets a side `fill_buckets` judges together, the edges sorted once for them all by how near they come.
+const TILE_BUCKETS: usize = 16;
 
 /// A water's holder by its continent id; none for a continent the table does not name.
 #[must_use]
@@ -114,10 +118,14 @@ pub struct Waters {
     columns: usize,
     rows: usize,
     nearest_lists: Vec<Vec<u32>>,
+    /// For each bucket, how far its middle lies from the nearest coast.
+    coast_gaps: Vec<f64>,
     /// Each static isle's centre and radius: land, but no island's water.
     isles: Vec<([f64; 2], f64)>,
     /// For each bucket, the isles that can be the nearest land to some point in it.
     isle_lists: Vec<Vec<u32>>,
+    /// Whether the coasts are simple and apart (`coasts_apart`), worked out once, by the first mask that asks.
+    apart: OnceLock<bool>,
 }
 
 /// The squared distance from a point to a segment, and how far along it the nearest point lies (0 at `from`, 1 at
@@ -193,12 +201,14 @@ impl Waters {
             columns,
             rows,
             nearest_lists: Vec::new(),
+            coast_gaps: Vec::new(),
             isles: layout
                 .isles
                 .iter()
                 .map(|isle| ([isle.centre.x as f64, isle.centre.y as f64], isle.radius_m as f64))
                 .collect(),
             isle_lists: Vec::new(),
+            apart: OnceLock::new(),
         };
         waters.fill_buckets();
         waters
@@ -210,29 +220,69 @@ impl Waters {
     /// against the nearest land of either kind.
     fn fill_buckets(&mut self) {
         let half_diagonal = BUCKET_M * std::f64::consts::FRAC_1_SQRT_2 + 1.0;
-        let all: Vec<u32> = (0..self.edges.len() as u32).collect();
-        // The edges that can be nearest to some point in the bucket, and the nearest one's distance from its middle.
-        let within = |middle: [f64; 2], from: &[u32]| -> (Vec<u32>, f64) {
-            let distances: Vec<f64> = from
-                .iter()
-                .map(|&edge| to_segment(middle, self.edges[edge as usize].from, self.edges[edge as usize].to).0.sqrt())
-                .collect();
-            let least = distances.iter().copied().fold(f64::INFINITY, f64::min);
-            let reach = least + 2.0 * half_diagonal;
-            let edges = from.iter().zip(&distances).filter(|&(_, &distance)| distance <= reach).map(|(&edge, _)| edge);
-            (edges.collect(), least)
-        };
-        for row in 0..self.rows {
-            for column in 0..self.columns {
-                let middle = [(column as f64 + 0.5) * BUCKET_M, (row as f64 + 0.5) * BUCKET_M];
-                let (edges, coast) = within(middle, &all);
-                let reach = self.isle_gap(middle, 0..self.isles.len() as u32).min(coast) + 2.0 * half_diagonal;
-                let isles =
-                    (0..self.isles.len() as u32).filter(|&isle| self.isle_gap(middle, std::iter::once(isle)) <= reach);
-                self.isle_lists.push(isles.collect());
-                self.nearest_lists.push(edges);
+        let count = self.rows * self.columns;
+        let (mut nearest_lists, mut isle_lists) = (vec![Vec::new(); count], vec![Vec::new(); count]);
+        let mut coast_gaps = vec![0.0; count];
+        let middle_of = |index: usize| (index as f64 + 0.5) * BUCKET_M;
+        for top in (0..self.rows).step_by(TILE_BUCKETS) {
+            for left in (0..self.columns).step_by(TILE_BUCKETS) {
+                let bottom = (top + TILE_BUCKETS).min(self.rows) - 1;
+                let right = (left + TILE_BUCKETS).min(self.columns) - 1;
+                let by_bound =
+                    self.edges_by_bound([middle_of(left), middle_of(top)], [middle_of(right), middle_of(bottom)]);
+                for row in top..=bottom {
+                    for column in left..=right {
+                        let middle = [middle_of(column), middle_of(row)];
+                        let (edges, coast) = self.edges_within(middle, &by_bound, half_diagonal);
+                        let reach = self.isle_gap(middle, 0..self.isles.len() as u32).min(coast) + 2.0 * half_diagonal;
+                        let isles = (0..self.isles.len() as u32)
+                            .filter(|&isle| self.isle_gap(middle, std::iter::once(isle)) <= reach);
+                        isle_lists[row * self.columns + column] = isles.collect();
+                        nearest_lists[row * self.columns + column] = edges;
+                        coast_gaps[row * self.columns + column] = coast;
+                    }
+                }
             }
         }
+        (self.nearest_lists, self.isle_lists, self.coast_gaps) = (nearest_lists, isle_lists, coast_gaps);
+    }
+
+    /// Every edge with the least distance its box comes to the rectangle from `low` to `high`, nearest first: no point
+    /// of the rectangle is nearer the edge than that.
+    fn edges_by_bound(&self, low: [f64; 2], high: [f64; 2]) -> Vec<(f64, u32)> {
+        let mut bounds: Vec<(f64, u32)> = (0..self.edges.len() as u32)
+            .map(|index| {
+                let Edge { from, to, .. } = self.edges[index as usize];
+                let gap_x = (from[0].min(to[0]) - high[0]).max(low[0] - from[0].max(to[0])).max(0.0);
+                let gap_y = (from[1].min(to[1]) - high[1]).max(low[1] - from[1].max(to[1])).max(0.0);
+                ((gap_x * gap_x + gap_y * gap_y).sqrt(), index)
+            })
+            .collect();
+        bounds.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        bounds
+    }
+
+    /// The edges that can be nearest to some point in the bucket round `middle`, in their order, and the nearest one's
+    /// distance from it. The edges are measured nearest bound first and left once a bound passes the reach by a metre,
+    /// far more than rounding moves a distance: every edge left is farther than the reach and nearer none, so the
+    /// list and the distance are those of measuring every edge.
+    fn edges_within(&self, middle: [f64; 2], by_bound: &[(f64, u32)], half_diagonal: f64) -> (Vec<u32>, f64) {
+        let mut least = f64::INFINITY;
+        let mut measured = Vec::new();
+        for &(bound, index) in by_bound {
+            if bound > least + 2.0 * half_diagonal + 1.0 {
+                break;
+            }
+            let edge = self.edges[index as usize];
+            let distance = to_segment(middle, edge.from, edge.to).0.sqrt();
+            least = least.min(distance);
+            measured.push((index, distance));
+        }
+        let reach = least + 2.0 * half_diagonal;
+        let mut edges: Vec<u32> =
+            measured.into_iter().filter(|&(_, distance)| distance <= reach).map(|(index, _)| index).collect();
+        edges.sort_unstable();
+        (edges, least)
     }
 
     /// The bucket a point inside the frame falls in; none outside it.
@@ -333,6 +383,39 @@ impl Waters {
         coast.min(self.nearest_isle(point))
     }
 
+    /// Whether each point is at least `clear_m` from every coast and isle, as `clearance` judges it, for a mask of many
+    /// points. Where every coast is simple and apart from the others, as `check` holds them, a point nearer its
+    /// bucket's middle than that middle is to any coast, by more than `clear_m` and a metre, lies on the same side of
+    /// every coast as each other such point of the bucket, and clear of every coast by `clear_m`: the first one's side
+    /// serves them all, and only the isles are measured for the rest. Coasts that cross, hold one another or themselves
+    /// have every point measured.
+    #[must_use]
+    pub fn clear_of_land(&self, points: impl Iterator<Item = [f64; 2]>, clear_m: f64) -> Vec<bool> {
+        if !self.coasts_apart() {
+            return points.map(|point| self.clearance(point) >= clear_m).collect();
+        }
+        let mut sides: Vec<Option<bool>> = vec![None; self.coast_gaps.len()];
+        let middle_of = |index: usize| (index as f64 + 0.5) * BUCKET_M;
+        points
+            .map(|point| {
+                let Some(bucket) = self.bucket(point) else { return self.clearance(point) >= clear_m };
+                let (dx, dy) =
+                    (point[0] - middle_of(bucket % self.columns), point[1] - middle_of(bucket / self.columns));
+                if self.coast_gaps[bucket] - (dx * dx + dy * dy).sqrt() <= clear_m + 1.0 {
+                    return self.clearance(point) >= clear_m;
+                }
+                let land =
+                    *sides[bucket].get_or_insert_with(|| self.nearest(point).is_some_and(|nearest| nearest.land));
+                (if land { 0.0 } else { self.nearest_isle(point) }) >= clear_m
+            })
+            .collect()
+    }
+
+    /// Whether every coast is simple and neither crosses nor holds another, worked out once.
+    fn coasts_apart(&self) -> bool {
+        *self.apart.get_or_init(|| rings_apart(&self.rings))
+    }
+
     /// The water at a point; none on land (a continent or an isle), for a layout with no continent, or for a point that
     /// is not a finite number. An isle's sea belongs to the island whose coast is nearest. A home water's sea past
     /// `HOME_REACH_M` from its coast is the Grey Tithe's.
@@ -412,6 +495,26 @@ impl Waters {
         }
         pairs.into_iter().collect()
     }
+}
+
+/// Whether every ring is simple and none crosses or holds another: the rings came from whole metres, so they go back to
+/// them exactly. Rings whose boxes are apart are apart without a closer look.
+fn rings_apart(rings: &[Vec<[f64; 2]>]) -> bool {
+    let rings: Vec<Vec<Point>> =
+        rings.iter().map(|ring| ring.iter().map(|&[x, y]| Point::new(x as i64, y as i64)).collect()).collect();
+    let boxes: Vec<[i64; 4]> = rings
+        .iter()
+        .map(|ring| {
+            let (xs, ys) = (ring.iter().map(|point| point.x), ring.iter().map(|point| point.y));
+            [xs.clone().min(), ys.clone().min(), xs.max(), ys.max()].map(|edge| edge.unwrap_or(0))
+        })
+        .collect();
+    let boxes_apart = |a: [i64; 4], b: [i64; 4]| a[2] < b[0] || b[2] < a[0] || a[3] < b[1] || b[3] < a[1];
+    rings.iter().all(|ring| ring.len() >= 3 && ring_is_simple(ring))
+        && (0..rings.len()).all(|first| {
+            (first + 1..rings.len())
+                .all(|second| boxes_apart(boxes[first], boxes[second]) || !rings_overlap(&rings[first], &rings[second]))
+        })
 }
 
 #[cfg(test)]

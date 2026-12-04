@@ -8,16 +8,16 @@ land.sail_square f9d41251f0a46b3d
 land.shore_voyage 45394d9a313ab2c3
 fight.legs b92f02c0003beeaf fbaafd09fd3d0ce2 1db7c05a658def1b 3828fac31613d753 9a2263ff0029a216 905b610ac639b9f8 ddeb617aeb4a51d3 635fad5322c8d533 a57cd6aa708f3ccc
 fight.hulls a57cd6aa708f3ccc 456f088b61de6643 33099892787f9a03 e3594618d4898055
-sea.clash 7bc0f3634900f9df
+sea.clash 16d9159d41ac8513
 sea.world aa8b7cd0624a292d
 isle.ground_41_desert 5372bca559dd7c59
 isle.plans baa11ec6b5b25530
 dungeon.agreed 1beb28572b3f5555
 sky.weather 9ad102e7d7c276ec
-node.run be6506cc2ddaf6cd
-movement.run f3c408c9a9782f6f
-combat.fight 50ac7bad8fcfc229
-climb.run f52031db
-garrison.run 01190c19
-garrison.patrol_site 5a6a310a
-garrison.pair 85844258
+node.run 878bdd7762afe74d
+movement.run 6d3ce21a59b90f7e
+combat.fight 14175a211900cb69
+climb.run 7c691d1e
+garrison.run f15c48f6
+garrison.patrol_site e32c3761
+garrison.pair 4381c680

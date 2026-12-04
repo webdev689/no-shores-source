@@ -10,7 +10,7 @@ fn inside(blocks: &[Block], body: &Body) -> Option<Block> {
     let radius = TUNING.radius;
     blocks.iter().copied().find(|block| {
         block.top > body.z + TUNING.step
-            && block.bottom < body.z + body.height()
+            && block.bottom < body.z + TUNING.height
             && body.x > block.min_x - radius
             && body.x < block.max_x + radius
             && body.y > block.min_y - radius

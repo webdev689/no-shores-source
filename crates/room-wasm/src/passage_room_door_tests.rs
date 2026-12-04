@@ -13,14 +13,14 @@ use protocol::wire::overlook::wire as messages;
 pub const PASSAGE_ASK: &str =
     r#"{ "island": "continent-1", "week": 2900, "zone": ZONE, "route": "public", "minute": 29230000 }"#;
 /// Both tests hold this value; a change to the passages' rooms, the foes or the fight changes it in both, on purpose.
-pub const PASSAGE_HASH: &str = "f20f03f3";
+pub const PASSAGE_HASH: &str = "01a74fd8";
 /// The tick the deal was done at, in both: 0 where the run ends first.
 pub const PASSAGE_DONE: u32 = 6_958;
 const RUN_TICKS: u32 = 12_000;
 const SWING_EVERY: u32 = 20;
 /// A glance's health's place among a foe's numbers, how near across a foe stands to be swung at, and how far over or
 /// under (m): a foe farther under than a blow reaches, as beneath a rock the player stands on, is run at instead.
-const HEALTH: usize = 10;
+const HEALTH: usize = 9;
 const REACH_M: f64 = 2.6;
 const RISE_M: f64 = 1.0;
 

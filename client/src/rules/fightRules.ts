@@ -85,16 +85,25 @@ export interface FightCaptain extends FightVessel {
 export const REFUSALS = ['no-guns', 'silent', 'braced', 'reloading', 'no-barrels'] as const;
 export type RefusalName = (typeof REFUSALS)[number];
 
+/** A ball's gun fired, its strike and its fall in the water say its load (`shot`), which each is drawn by; round where
+ *  none is said. */
 export type FightEvent =
-  | { readonly kind: 'muzzle'; readonly ship: number; readonly point: Point; readonly launch: Point }
+  | {
+      readonly kind: 'muzzle';
+      readonly ship: number;
+      readonly point: Point;
+      readonly launch: Point;
+      readonly shot?: ShotName;
+    }
   | {
       readonly kind: 'hit';
       readonly ship: number;
       readonly by: number;
       readonly zone: 'hull' | 'holed' | 'rig';
       readonly point: Point;
+      readonly shot?: ShotName;
     }
-  | { readonly kind: 'splash'; readonly point: Point }
+  | { readonly kind: 'splash'; readonly point: Point; readonly shot?: ShotName }
   | { readonly kind: 'land'; readonly point: Point }
   | { readonly kind: 'run-out'; readonly side: SideName }
   /** A fire barrel `ship` dropped, where it lands; one bursting on `ship`, dropped by `by`. */
@@ -154,14 +163,24 @@ export function layOfNumbers(next: () => number): FightLay {
   return { side, elevation, reach, radius, on_target: onTarget, launches, ends };
 }
 
+/** A ball aloft (crates/naval/src/wire.rs `aloft_numbers`): where it is (world metres), its own radius (not its load's
+ *  sweep), its load, how long it has flown (seconds) and its launch (m/s), so each load is drawn as it flies. */
+export interface Aloft {
+  readonly at: Point;
+  readonly radius: number;
+  readonly shot: ShotName;
+  readonly flown: number;
+  readonly launch: Point;
+}
+
 /** The fight as the rules answer it (crates/land-wasm/src/fight.rs). Ships are numbered 0 the player, 1 the captain;
- *  at sea, any other captains in the fight follow (from 2); each ball aloft is its place and radius. */
+ *  at sea, any other captains in the fight follow (from 2). */
 export interface FightView {
   readonly clock: number;
   readonly player: FightVessel;
   readonly captain: FightCaptain;
   readonly others?: readonly FightCaptain[];
-  readonly balls: readonly (readonly [number, number, number, number])[];
+  readonly balls: readonly Aloft[];
   /** Each fire barrel afloat: its number, then where it floats (east, south, up). */
   readonly barrels?: readonly (readonly [number, number, number, number])[];
   readonly lay: FightLay | null;

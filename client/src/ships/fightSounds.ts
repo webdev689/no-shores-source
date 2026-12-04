@@ -2,7 +2,7 @@
 // a cue without one stays silent, never stood in for. A sea fight is heard over a sea's distances (DFO's
 // navalSounds.js NAVAL_SOUND_RANGE): each sound full within its near reach, falling off past it, gone past its most.
 // A gun far off is heard as the far roll across the water rather than the near report, crossfaded between, the roll
-// once a volley (DFO's navalHost.js THE MIX).
+// once a ship's volley (DFO's navalHost.js THE MIX).
 import { audioPoint } from '../listener.ts';
 import { playSample } from '../soundSamples.ts';
 import type { Cue } from './fightFeel.ts';
@@ -29,10 +29,10 @@ const OTHER = { nearM: 10, mostM: 600 } as const;
 export const NEAR_BOOM_M = 260;
 const FAR_FADE_M = 60;
 const FAR_MATCH = 0.46;
-/** A volley's far roll plays once in this long, seconds. */
+/** A ship's volley's far roll plays once in this long, seconds. */
 const ROLL_S = 1.5;
-/** When each page's audio last rolled a far volley. */
-const rolledAt = new WeakMap<object, number>();
+/** When each page's audio last rolled each ship's far volley, by the ship that fired it. */
+const rolledAt = new WeakMap<object, Map<number, number>>();
 
 /** Where the sounds play: a page's audio context and the node they go into. */
 export interface SoundOutput {
@@ -41,6 +41,13 @@ export interface SoundOutput {
 }
 
 type Play = typeof playSample;
+
+/** Plays cues heard from `eye` (the cues' own metres, counted from `from` in the world's), as `playCues` does. */
+export type HearCues = (
+  cues: readonly Cue[],
+  eye: readonly [number, number, number],
+  from: readonly [number, number],
+) => void;
 
 /** The cues heard from the eye (`eye`, the cues' own metres, counted from `from` in the world's); a jar of the eye is
  *  none. Answers how many played. */
@@ -79,7 +86,9 @@ export function playCues(
       played++;
     }
   };
-  for (const { cue, at, gain = 1, kick } of cues) {
+  const rolled = rolledAt.get(audio) ?? new Map<number, number>();
+  rolledAt.set(audio, rolled);
+  for (const { cue, at, gain = 1, kick, from = -1 } of cues) {
     if (kick !== undefined) continue;
     if (cue !== 'ship.cannon') {
       sound(cue, at, gain);
@@ -89,8 +98,8 @@ export function playCues(
     const far = Math.min(1, Math.max(0, (away - (NEAR_BOOM_M - FAR_FADE_M)) / (2 * FAR_FADE_M)));
     if (far < 1) sound(cue, at, gain * Math.cos((far * Math.PI) / 2));
     const clock = (audio as { readonly currentTime?: number }).currentTime ?? 0;
-    if (far > 0 && clock - (rolledAt.get(audio) ?? -Infinity) >= ROLL_S) {
-      rolledAt.set(audio, clock);
+    if (far > 0 && clock - (rolled.get(from) ?? -Infinity) >= ROLL_S) {
+      rolled.set(from, clock);
       sound('ship.cannon-far', at, gain * FAR_MATCH * Math.sin((far * Math.PI) / 2));
     }
   }

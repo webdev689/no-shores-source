@@ -13,7 +13,6 @@ export interface Doing {
   readonly mode: Mode;
   readonly moving: boolean;
   readonly running: boolean;
-  readonly crouched: boolean;
   readonly mounted: boolean;
   readonly speed: number;
   readonly vz: number;
@@ -65,7 +64,7 @@ export interface Shown {
 /** The jump's frame in the air, by how fast the body rises: rising, at the top, falling. */
 const jumpFrame = (rising: number) => (rising > 1.5 ? 0 : rising < -1.5 ? 2 : 1);
 
-/** How long a walking frame lasts at a full walk; a run's is half, a crouch's double, a ride's a quarter of a run's. */
+/** How long a walking frame lasts at a full walk; a run's is half, a ride's a quarter of a run's. */
 const WALK_FRAME = 0.25;
 /** How long each frame of a tumble's hurt move shows, seconds. */
 const TUMBLE_FRAME_S = 0.09;
@@ -195,8 +194,8 @@ function kitOf(right: string | null, left: string | null, draws: Draws): Kit {
 
 /** The moves a figure with these hands is likeliest to show next, to compose ahead of need: its rest and walk; its
  *  blows where every swing strikes one, else its attack and a weapon held alone's strokes; a gun's reload; each of
- *  those on the move where `walking` names one; running, the roll, its guard or a shield's block, its hurt, jumping and
- *  crouching. A move first asked for unwarmed keeps the figure on its last frame while its strips arrive. */
+ *  those on the move where `walking` names one; running, the roll, its guard or a shield's block, its hurt and
+ *  jumping. A move first asked for unwarmed keeps the figure on its last frame while its strips arrive. */
 export function likelyMoves(
   right: string | null,
   left: string | null,
@@ -221,7 +220,7 @@ export function likelyMoves(
     guard,
     ownMove('hurt', right, draws),
   ];
-  return [...new Set([...own, 'idle', 'walk', 'run', 'jump', 'crouch_idle'])];
+  return [...new Set([...own, 'idle', 'walk', 'run', 'jump'])];
 }
 
 /** The drink's moves, standing and on the move where drawn: only for empty hands, as a drink puts the weapon away.
@@ -344,7 +343,7 @@ export function strokeFrame(progress: number, lands = BLOW_LANDS, span = 3): num
  * The move the player's figure shows, by DFO's law: a move chosen by hand first; then on a ledge or a wall its move by
  * progress or looping; mounted, the horse's, off a drop too; in the air the jump by rising or falling; a cast; a
  * blow, the forge's blow for the stroke and the hold where drawn, else a stroke of the weapon's attack (frames 0-2,
- * the next blow 3-5); a shot, its weapon's own move, then its reload; crouching; running, its strides slowed below a
+ * the next blow 3-5); a shot, its weapon's own move, then its reload; running, its strides slowed below a
  * full run; else the weapon's own walk and rest, the walk's steps slowed below a full walk. `draws` says whether the
  * forge draws a held thing in a move. Moving, a blow, a shot, a reload, a ranged weapon aimed and the cast play their
  * own on the move where the figure draws it whole (`walking`).
@@ -428,7 +427,6 @@ export function shownMove(
     const through = blow.direction !== null ? strokeFrame(blow.progress, blow.lands, span) : blow.progress * span;
     return { anim: shown, frame: first + Math.min(span - 1, Math.floor(through)), frameSeconds: 0 };
   }
-  if (doing.crouched) return doing.moving ? loop('crouch_walk', WALK_FRAME * 2) : loop('crouch_idle', WALK_FRAME);
   if (doing.running && doing.moving) {
     if (kit.run && draws(kit.run, doing.right)) return loop(kit.run, runFrameSeconds(doing.speed));
     if (draws('run', doing.drawn ? doing.right : null)) return loop('run', runFrameSeconds(doing.speed));

@@ -47,7 +47,7 @@ function guardedTillFelled(): FighterView[] {
     const yaw = own && foe ? Math.atan2(foe.x - own.x, own.y - foe.y) : 0;
     const felledYet = seen.some((view) => view.action.kind === 'staggered' && view.action.cause === 'felled');
     fighting.press({ swing: false, shoot: false, guard: !felledYet, dodge: false, pitch: 0 });
-    const controls = { forward: 0, sideways: 0, yaw, run: false, jump: false, crouch: false, mounted: false };
+    const controls = { forward: 0, sideways: 0, yaw, run: false, jump: false, letGo: false, mounted: false };
     steps.step({} as never, controls);
     room.pump(TICK);
     if (fighting.own) seen.push(fighting.own);

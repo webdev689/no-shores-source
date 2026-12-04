@@ -16,7 +16,7 @@ test("a player's binds are kept with their account alone, and only binds the gam
   assert.equal((await ask('GET', '/v1/binds')).status, 401, 'signed in only');
   const token = (await ask('POST', '/v1/guest')).body['token'] as string;
   assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds: null, pace: null }, 'none kept');
-  const binds = { jump: { keys: ['c'], pad: ['B'] }, crouch: { keys: [' '] }, dodge: { pad: ['A'] } };
+  const binds = { jump: { keys: ['c'], pad: ['B'] }, letGo: { keys: [' '] }, dodge: { pad: ['A'] } };
   assert.equal((await ask('PUT', '/v1/binds', { binds }, token)).status, 200);
   assert.deepEqual((await ask('GET', '/v1/binds', undefined, token)).body, { binds, pace: null });
   const other = (await ask('POST', '/v1/guest')).body['token'] as string;

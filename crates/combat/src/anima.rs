@@ -1,6 +1,6 @@
 //! A fighter held by its Anima, as the statuses Tempest and Lashes say, stepped alike in the room and in the browser
-//! that predicts its own player. Aloft in a Tempest its hands cast: it neither jumps, crouches, dodges, swings, guards,
-//! shoots nor drinks, faces its aim, glides at `TEMPEST_PACE` and takes `TEMPEST_TAKEN` of a foe's hit, the room's orbs
+//! that predicts its own player. Aloft in a Tempest its hands cast: it neither jumps, dodges, swings, guards, shoots
+//! nor drinks, faces its aim, glides at `TEMPEST_PACE` and takes `TEMPEST_TAKEN` of a foe's hit, the room's orbs
 //! leaving its hand (room `animas.rs`).
 //! Holding the Shadow Lashes its weapon is put away: each swing is a lash's crack, the hands taking turns, at the
 //! lash's own pace, moving at full pace; it neither guards nor shoots, and the room judges each crack as a spell.
@@ -46,8 +46,8 @@ pub fn takes_turns(fighter: &Fighter) -> bool {
     fighter.arms.off_hand == crate::arms::OffHand::Weapon || lashing(fighter)
 }
 
-/// The controls a fighter moves by: aloft, it glides, with no jump, crouch or boost.
+/// The controls a fighter moves by: aloft, it glides, with no jump or boost.
 #[must_use]
 pub fn gliding(fighter: &Fighter, controls: Controls) -> Controls {
-    if aloft(fighter) { Controls { jump: false, crouch: false, boost: false, ..controls } } else { controls }
+    if aloft(fighter) { Controls { jump: false, boost: false, ..controls } } else { controls }
 }

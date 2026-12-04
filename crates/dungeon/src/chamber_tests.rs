@@ -15,8 +15,8 @@ static ELITE: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
 
 /// A body's step up (m), `movement::TUNING.step`: a climbed piece rises no more at once.
 const BODY_STEP_M: f64 = 0.5;
-/// A crouched body's height (m), `movement::TUNING.crouched_height`: no top with less room over it is stood on.
-const BODY_CROUCHED_M: f64 = 1.0;
+/// A body's height (m), `movement::TUNING.height`: no top with less room over it is stood on.
+const BODY_HEIGHT_M: f64 = 1.8;
 
 /// Every dungeon laid with a chamber, and its chamber.
 fn chambered() -> impl Iterator<Item = (&'static Dungeon, &'static Chamber)> {
@@ -267,7 +267,7 @@ fn a_great_pits_hollow_falls_through_rock_under_its_railed_solid_a_headframe_ove
         assert_eq!(under, open, "a solid edge to edge over its open floor");
         // Climbed or mantled, its top leaves no body room to stand over the drawn hollow.
         let ceiling = open.iter().map(|&cell| floor + dungeon.ceilings[cell]).fold(f64::MAX, f64::min);
-        assert!(pit.bounds[5] + BODY_CROUCHED_M > ceiling, "{} under a ceiling at {ceiling}", pit.bounds[5]);
+        assert!(pit.bounds[5] + BODY_HEIGHT_M > ceiling, "{} under a ceiling at {ceiling}", pit.bounds[5]);
         assert!(open.len() == 9 || (found.width < 7 && open.len() == 4));
         let hollow: Vec<&ChamberPiece> = pieces(chamber, "hollow").collect();
         assert!(hollow.len() == 1 && hollow[0].bounds[4] <= floor - 12.0 && CHAMBER_PIT_DEEP_M >= 12.0);

@@ -9,7 +9,7 @@ const STILL: Controls = Controls {
     yaw: 0.0,
     run: false,
     jump: false,
-    crouch: false,
+    let_go: false,
     mounted: false,
     boost: false,
 };
@@ -77,19 +77,6 @@ fn a_body_on_an_upper_floor_walks_off_its_edge_and_falls_to_the_ground_below() {
 }
 
 #[test]
-fn a_crouched_body_under_a_low_ceiling_cannot_stand_until_it_is_clear() {
-    let low = slab(-4.0, 4.0, 1.4, 1.7);
-    let crouched = Body { crouched: true, crouch: 1.0, ..standing(0.0, 0.0) };
-    let toggle = Controls { crouch: true, ..STILL };
-    let tried = step_body(&crouched, &toggle, &[low], &Flat, TICK_SECONDS);
-    assert!(tried.crouched, "there is no room to stand");
-    let jumped = last(&run(crouched, Controls { jump: true, ..STILL }, 30, &[low]));
-    assert!(jumped.crouched, "a jump does not stand it up into the ceiling");
-    let clear = step_body(&crouched, &toggle, &[], &Flat, TICK_SECONDS);
-    assert!(!clear.crouched);
-}
-
-#[test]
 fn stairs_lead_up_to_a_slab_at_three_metres_and_down_again() {
     // Fourteen 0.2 m stairs from the ground, each 0.3 m deep going north, then the floor at 3 m beyond them.
     let mut course: Vec<Block> = (1..15_u32)
@@ -125,7 +112,7 @@ fn hanging_and_climbing_never_take_hold_of_a_slabs_underside() {
 /// Whether every body on its feet or in the air fits where it is: no block is in the way of it.
 fn always_fits(bodies: &[Body], blocks: &[Block]) {
     for body in bodies.iter().filter(|body| matches!(body.mode, Mode::Ground | Mode::Air)) {
-        assert!(room_at(blocks, body.x, body.y, body.z, body.height()), "it is inside a block: {body:?}");
+        assert!(room_at(blocks, body.x, body.y, body.z, TUNING.height), "it is inside a block: {body:?}");
     }
 }
 
@@ -153,18 +140,4 @@ fn a_ceiling_never_holds_a_falling_body_up() {
     let high = slab(-4.0, 4.0, 2.5, 2.8);
     assert_eq!(under_ceiling(&[high], 0.0, 0.0, 1.0, 0.9, TUNING.height), 0.9);
     assert_eq!(under_ceiling(&[high], 0.0, 0.0, 0.0, 1.0, TUNING.height), high.bottom - TUNING.height);
-}
-
-#[test]
-fn a_crouched_body_under_a_low_slab_pressing_into_a_wall_neither_stands_nor_climbs() {
-    // A crawlspace 1.2 m high, ended by a wall too tall to reach.
-    let crawlspace = slab(-1.5, 2.0, 1.2, 1.5);
-    let wall = Block { min_x: -2.0, min_y: -2.5, max_x: 2.0, max_y: -1.5, top: 5.0, bottom: 0.0 };
-    let crouched = Body { crouched: true, crouch: 1.0, ..standing(0.0, 0.0) };
-    let bodies = run(crouched, NORTH, 120, &[crawlspace, wall]);
-    assert!(
-        bodies.iter().all(|body| body.crouched && body.mode == Mode::Ground),
-        "it stood up into the slab or climbed: {:?}",
-        bodies.iter().find(|body| !body.crouched || body.mode != Mode::Ground)
-    );
 }

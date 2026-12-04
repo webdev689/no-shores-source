@@ -61,7 +61,7 @@ test('the page predicts its own fighter exactly as its room steps it, through sw
   let swings = 0;
   for (const [count, controls, buttons] of SCRIPT) {
     for (let tick = 0; tick < count; tick += 1) {
-      const held = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+      const held = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
       fighting.press({ swing: false, shoot: false, guard: false, dodge: false, pitch: 0, ...buttons });
       body = steps.step(body, { ...held, ...controls });
       const predicted = JSON.stringify(fighting.own);
@@ -85,7 +85,7 @@ test('every foe asked for comes, one with each input, even two asked for within 
   const fighting = new Fighting(rules, room);
   fight = fighting;
   const steps = fighting.steps(movement);
-  const held = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const held = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   fighting.ask({ type: 13, rank: 2 });
   fighting.ask({ type: 15, rank: 2 });
   for (let tick = 0; tick < 4; tick += 1) {
@@ -95,7 +95,7 @@ test('every foe asked for comes, one with each input, even two asked for within 
   assert.deepEqual([...fighting.foes.values()].map((foe) => foe.kind).sort(), [1, 3]);
 });
 
-const STILL: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+const STILL: Controls = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
 const UNPRESSED: FightButtons = { swing: false, shoot: false, guard: false, dodge: false, pitch: 0 };
 
 /** A fight in a room in the page, its player holding `right`, and a tick that steps it with these buttons pressed;
@@ -338,7 +338,7 @@ test('held, the swings chain side cut, overhead and thrust, and start over after
   fighting.arms = rules.armsCode('sword_iron', null, true);
   room.pump(TICK);
   const steps = fighting.steps(movement);
-  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, crouch: false, mounted: false };
+  const still = { forward: 0, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
   let body = {} as Body;
   const strokes: number[] = [];
   const hold = (ticks: number, swing: boolean) => {

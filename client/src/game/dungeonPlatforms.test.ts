@@ -257,7 +257,7 @@ test('a player crosses a Chasm on its platform, the page predicting each tick as
     if (target && !walk && !boarded) boarded = true;
     fighting.press(buttons);
     const controls = { forward: walk ? 1 : 0, sideways: 0, yaw: Math.atan2(east, -south) };
-    body = steps.step(body, { ...controls, run: false, jump: false, crouch: false, mounted: false });
+    body = steps.step(body, { ...controls, run: false, jump: false, letGo: false, mounted: false });
     const predicted = JSON.stringify(fighting.own);
     room.pump(ROOM_TICK_S);
     const word = fighting.own!;

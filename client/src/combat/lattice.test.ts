@@ -18,7 +18,6 @@ const STILL: Doing = {
   mode: 'ground',
   moving: false,
   running: false,
-  crouched: false,
   mounted: false,
   speed: 0,
   vz: 0,

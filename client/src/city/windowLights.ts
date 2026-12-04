@@ -32,9 +32,6 @@ export const WINDOW_RHYTHM = { storey: 3.2, width: 2, sill: 0.9, height: 1.8, cl
 /** Hours past noon at a world hour (0 to 24): noon 0, midnight 12. */
 export const pastNoon = (hour: number): number => (((hour + 12) % 24) + 24) % 24;
 
-/** The district a cell's number names (0 for none: lit as houses are). */
-export const districtOf = (code: number): District => DISTRICTS[code - 1] ?? 'residential';
-
 /** Whether one window glows at `hour` under `daylight` (0 night to 1 day), by its district and its two draws (0 to 1):
  *  the first says whether it is lit tonight, the second when it goes dark. Its light is the lamps' as they come up
  *  through the dusk (`lampsLit`), so a share, not only yes or no. */

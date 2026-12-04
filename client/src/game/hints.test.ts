@@ -47,7 +47,7 @@ const words = (hints: readonly StripHint[], device: 'keys' | 'pad' = 'keys', bin
 const shown = (foot: Partial<OnFoot>) => words(footHints({ ...AT_REST, ...foot }));
 
 test('at rest on foot the strip shows the weapon, the body, the leave held and the key to every control', () => {
-  assert.deepEqual(shown({}), ['Z Draw', 'Shift Run', 'Space Jump', 'C Crouch', 'N Hold to leave', 'K All controls']);
+  assert.deepEqual(shown({}), ['Z Draw', 'Shift Run', 'Space Jump', 'N Hold to leave', 'K All controls']);
 });
 
 test("the strip's head names the moment: the stance on foot, what the player does at sea", () => {
@@ -268,7 +268,6 @@ test("the strip shows the pad's buttons while the pad was played last, a stick f
     'pad:Y Draw',
     'pad:LS Run',
     'pad:A Jump',
-    'pad:B hold Crouch',
     'pad:View hold Leave',
     'pad:View All controls',
   ]);
@@ -300,7 +299,7 @@ test("the strip shows the pad's buttons while the pad was played last, a stick f
   ]);
   assert.ok(words(HINTS.fight).includes('A / D Steer'), 'the first key of each control');
   const swapped = rebind(DEFAULTS, { id: 'jump', device: 'keys', place: 0 }, 'c').binds;
-  assert.deepEqual(words(footHints(AT_REST), 'keys', swapped).slice(2, 4), ['C Jump', 'Space Crouch']);
+  assert.deepEqual(words(footHints(AT_REST), 'keys', swapped)[2], 'C Jump');
 });
 
 test('where there is nothing to leave (the story, a struck deck at sea) the strip lists no leave, and the rest as it was', () => {

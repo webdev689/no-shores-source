@@ -44,14 +44,63 @@ pub struct Field {
 /// Whether a point lies inside a ring, by the even-odd rule.
 #[must_use]
 pub fn ring_holds(ring: &[[f64; 2]], x: f64, y: f64) -> bool {
-    let mut inside = false;
-    for (at, &[x1, y1]) in ring.iter().enumerate() {
-        let [x2, y2] = ring[(at + 1) % ring.len()];
-        if (y1 > y) != (y2 > y) && x < x1 + (y - y1) / (y2 - y1) * (x2 - x1) {
-            inside = !inside;
+    edges_hold(ring_edges(ring), x, y)
+}
+
+/// Each edge of a ring in its order, the last closing it, walked as pairs rather than by a corner's index modulo the
+/// ring's length: a division at every corner would be most of a test's cost, run millions of times a landmass.
+fn ring_edges(ring: &[[f64; 2]]) -> impl Iterator<Item = [[f64; 2]; 2]> + '_ {
+    let pairs = ring.windows(2).filter_map(|pair| if let [from, to] = pair { Some([*from, *to]) } else { None });
+    pairs.chain(ring.last().zip(ring.first()).map(|(&last, &first)| [last, first]))
+}
+
+/// Whether these edges hold a point by the even-odd rule: each one it would cross going east flips the answer.
+fn edges_hold<'a>(edges: impl IntoIterator<Item = [[f64; 2]; 2]> + 'a, x: f64, y: f64) -> bool {
+    let crosses =
+        |[[x1, y1], [x2, y2]]: [[f64; 2]; 2]| (y1 > y) != (y2 > y) && x < x1 + (y - y1) / (y2 - y1) * (x2 - x1);
+    edges.into_iter().fold(false, |inside, edge| inside != crosses(edge))
+}
+
+/// A ring's edges sorted into bands across its north-south span, for testing many points against one ring: a point is
+/// tried against only the edges of its own band, which hold every edge spanning its `y`, and an edge that does not
+/// span it flips nothing, so each answer is `ring_holds`'s.
+#[derive(Debug)]
+pub struct RingBands {
+    north: f64,
+    band_m: f64,
+    bands: Vec<Vec<[[f64; 2]; 2]>>,
+}
+
+impl RingBands {
+    #[must_use]
+    pub fn new(ring: &[[f64; 2]]) -> Self {
+        let north = ring.iter().map(|corner| corner[1]).fold(f64::INFINITY, f64::min);
+        let south = ring.iter().map(|corner| corner[1]).fold(f64::NEG_INFINITY, f64::max);
+        // About four edges a band, one band for a ring with no north-south span.
+        let count = (ring.len() / 4).max(1);
+        let band_m = (south - north) / count as f64;
+        let count = if band_m > 0.0 { count } else { 1 };
+        let mut banded = Self { north, band_m, bands: vec![Vec::new(); count] };
+        for edge in ring_edges(ring) {
+            let (low, high) = (edge[0][1].min(edge[1][1]), edge[0][1].max(edge[1][1]));
+            for band in banded.band_of(low)..=banded.band_of(high) {
+                banded.bands[band].push(edge);
+            }
         }
+        banded
     }
-    inside
+
+    /// The band of a `y`, the first or last past the ring's span: the bands rise with `y`, never fall.
+    fn band_of(&self, y: f64) -> usize {
+        let band = if self.band_m > 0.0 { ((y - self.north) / self.band_m).floor().max(0.0) } else { 0.0 };
+        (band as usize).min(self.bands.len() - 1)
+    }
+
+    /// Whether the ring holds a point, as `ring_holds` answers.
+    #[must_use]
+    pub fn holds(&self, x: f64, y: f64) -> bool {
+        edges_hold(self.bands[self.band_of(y)].iter().copied(), x, y)
+    }
 }
 
 /// The way down the coast's distance from a point, as a unit vector: toward the sea.
@@ -111,6 +160,7 @@ impl Field {
             inside: Vec::new(),
             seaward: seaward_of(ground, [(west + east + margin) / 2.0, (north + south + margin) / 2.0]),
         };
+        let claim_bands = RingBands::new(claim);
         for row in 0..rows {
             for column in 0..columns {
                 let [x, y] = field.centre(column, row);
@@ -131,7 +181,7 @@ impl Field {
                     WaterAt::Lake { .. } => Water::Lake,
                     WaterAt::River { .. } => Water::River,
                 });
-                field.claimed.push(ring_holds(claim, x, y));
+                field.claimed.push(claim_bands.holds(x, y));
             }
         }
         field.slope = slopes(&field.height, columns, rows);
@@ -419,6 +469,43 @@ mod tests {
         assert!(ring_holds(&ring, 5.0, 5.0));
         assert!(!ring_holds(&ring, 15.0, 5.0));
         assert_eq!(bounds_of(&ring), [0.0, 0.0, 10.0, 10.0]);
+    }
+
+    #[test]
+    fn an_l_shaped_ring_holds_its_arms_not_its_notch_and_its_closing_edge_counts() {
+        // The closing edge, from the last corner back to the first, is the L's west side.
+        let ring = [[0.0, 0.0], [10.0, 0.0], [10.0, 4.0], [4.0, 4.0], [4.0, 10.0], [0.0, 10.0]];
+        assert!(ring_holds(&ring, 8.0, 2.0) && ring_holds(&ring, 2.0, 8.0) && ring_holds(&ring, 1.0, 5.0));
+        assert!(!ring_holds(&ring, 8.0, 8.0), "the notch");
+        assert!(!ring_holds(&ring, -1.0, 5.0), "west of the closing edge");
+        assert!(!ring_holds(&[], 0.0, 0.0) && !ring_holds(&[[1.0, 1.0]], 1.0, 1.0), "no ring holds anything");
+    }
+
+    #[test]
+    fn banded_rings_answer_as_the_whole_ring_point_by_point() {
+        // A jagged ring of 80 corners, flat runs among them, tried on a grid past its span, on its corners' own rows
+        // and on the bands' edges; and the rings too small or too flat to have bands.
+        let jag = |step: i32| f64::from([0, 9, 3, 15, 0, 0, 12][(step % 7) as usize]);
+        let along = |step: i32| f64::from(-60 + 6 * step);
+        let jagged: Vec<[f64; 2]> = (0..20)
+            .map(|step| [along(step), -60.0 + jag(step)])
+            .chain((0..20).map(|step| [60.0 - jag(step), along(step)]))
+            .chain((0..20).map(|step| [-along(step), 60.0 - jag(step)]))
+            .chain((0..20).map(|step| [-60.0 + jag(step), -along(step)]))
+            .collect();
+        let flat = [[0.0, 5.0], [10.0, 5.0], [20.0, 5.0]];
+        for ring in [&jagged[..], &flat[..], &[[1.0, 1.0]][..], &[][..]] {
+            let bands = RingBands::new(ring);
+            let mut ys: Vec<f64> = (-90..=90).map(|y| f64::from(y) * 1.13).collect();
+            ys.extend(ring.iter().map(|corner| corner[1]));
+            ys.extend((0..bands.bands.len()).map(|band| bands.north + bands.band_m * band as f64));
+            ys.push(f64::NAN);
+            for &y in &ys {
+                for x in (-90..=90).map(|x| f64::from(x) * 1.07) {
+                    assert_eq!(bands.holds(x, y), ring_holds(ring, x, y), "({x}, {y}) of a ring of {}", ring.len());
+                }
+            }
+        }
     }
 
     #[test]

@@ -21,7 +21,8 @@ export interface Controls {
   readonly yaw: number;
   readonly run: boolean;
   readonly jump: boolean;
-  readonly crouch: boolean;
+  /** Lets go of a lip or a wall the body holds. */
+  readonly letGo: boolean;
   readonly mounted: boolean;
   /** The rider's boost tapped this tick; none is tapped where it is left out. */
   readonly boost?: boolean;
@@ -45,9 +46,6 @@ export interface Body {
   readonly vz: number;
   readonly facing: number;
   readonly mode: Mode;
-  readonly crouched: boolean;
-  /** 0 standing to 1 crouched, easing between. */
-  readonly crouch: number;
   /** How long it has stood on the ground, for the jump. */
   readonly grounded: number;
   /** A mantle's or a vault's start, end and progress 0..1, and how long it takes. */
@@ -110,8 +108,8 @@ export interface MovementRules {
   respawn(x: number, y: number): Point | null;
   /** The body one tick on under these controls. */
   step(body: Body, controls: Controls): Body;
-  /** Where the eye is over the feet: standing, crouched, or easing between. */
-  eyeHeight(body: Body): number;
+  /** Where the eye is over the feet. */
+  eyeHeight(): number;
 }
 
 type Point = readonly [number, number];
@@ -158,13 +156,12 @@ interface Tuning {
   readonly step_floats: number;
   readonly body_floats: number;
   readonly eye: number;
-  readonly crouched_eye: number;
 }
 
 const flag = (value: boolean): number => (value ? 1 : 0);
 
 /** How many numbers a body is, and the controls. */
-export const BODY_FLOATS = 24;
+export const BODY_FLOATS = 22;
 export const CONTROLS_FLOATS = 8;
 
 /** Blocks as the movement crate reads them (`Block::from_floats`): every list of blocks the rules take. */
@@ -172,8 +169,8 @@ export function blockFloats(blocks: readonly Block[]): number[] {
   return blocks.flatMap((block) => [block.minX, block.minY, block.maxX, block.maxY, block.top, block.bottom]);
 }
 
-/** A body's numbers in the movement crate's order: x, y, z, vx, vy, vz, facing, mode, crouched, crouch, grounded;
- *  whether it is going over a lip, and that move's start, end, progress and seconds; then lip and moving; then the
+/** A body's numbers in the movement crate's order: x, y, z, vx, vy, vz, facing, mode, grounded; whether it is going
+ *  over a lip, and that move's start, end, progress and seconds; then lip and moving; then the
  *  boost's seconds and the recharge's. */
 export function floatsOf(body: Body): number[] {
   const over = body.over ?? { from: [0, 0, 0], to: [0, 0, 0], progress: 0, seconds: 0 };
@@ -186,8 +183,6 @@ export function floatsOf(body: Body): number[] {
     body.vz,
     body.facing,
     MODES.indexOf(body.mode),
-    flag(body.crouched),
-    body.crouch,
     body.grounded,
     flag(body.over !== null),
     ...over.from,
@@ -201,14 +196,14 @@ export function floatsOf(body: Body): number[] {
   ];
 }
 
-/** The controls' numbers in the movement crate's order: forward, sideways, yaw, run, jump, crouch, mounted, boost. */
+/** The controls' numbers in the movement crate's order: forward, sideways, yaw, run, jump, let go, mounted, boost. */
 export const floatsOfControls = (controls: Controls): number[] => [
   controls.forward,
   controls.sideways,
   controls.yaw,
   flag(controls.run),
   flag(controls.jump),
-  flag(controls.crouch),
+  flag(controls.letGo),
   flag(controls.mounted),
   flag(controls.boost ?? false),
 ];
@@ -225,22 +220,20 @@ export function bodyOf(floats: readonly number[]): Body {
     vz: number(5),
     facing: number(6),
     mode: MODES[number(7)] ?? 'ground',
-    crouched: number(8) !== 0,
-    crouch: number(9),
-    grounded: number(10),
+    grounded: number(8),
     over:
-      number(11) === 0
+      number(9) === 0
         ? null
         : {
-            from: [number(12), number(13), number(14)],
-            to: [number(15), number(16), number(17)],
-            progress: number(18),
-            seconds: number(19),
+            from: [number(10), number(11), number(12)],
+            to: [number(13), number(14), number(15)],
+            progress: number(16),
+            seconds: number(17),
           },
-    lip: number(20),
-    moving: number(21) !== 0,
-    boosting: number(22),
-    recharging: number(23),
+    lip: number(18),
+    moving: number(19) !== 0,
+    boosting: number(20),
+    recharging: number(21),
   };
 }
 
@@ -357,6 +350,6 @@ export async function startMovementRules(moduleBytes: BufferSource): Promise<Mov
       exports.movement_step(exchange, tuning.step_floats * 8);
       return readBody();
     },
-    eyeHeight: (body) => tuning.eye + (tuning.crouched_eye - tuning.eye) * body.crouch,
+    eyeHeight: () => tuning.eye,
   };
 }

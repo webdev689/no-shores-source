@@ -101,6 +101,18 @@ test("a far volley's guns spread over frames roll once", () => {
   assert.equal(played.filter(({ cue }) => cue === 'ship.cannon-far').length, 1);
 });
 
+test("each ship's far volley rolls, though another's rolled a moment before", () => {
+  const { output, played, play } = audio();
+  playCues(output, [{ cue: 'ship.cannon', at: east(205), from: 3 }], [0, 0, 0], [0, 0], play);
+  const guns = [0, 1, 2, 3].map(() => ({ cue: 'ship.cannon', at: east(900), from: 4 }));
+  playCues(output, guns, [0, 0, 0], [0, 0], play);
+  assert.deepEqual(
+    played.map(({ cue }) => cue),
+    ['ship.cannon', 'ship.cannon-far', 'ship.cannon-far'],
+    "the nearer ship's report and its faint roll, then the far ship's broadside as one roll",
+  );
+});
+
 test("a fight's cues are placed in the listener's frame, the ambience's, which they never move", () => {
   const { output, play, panners, listener } = audio();
   listen(output.audio, [5000, 7000, 3], 0, [5000, 7000]);

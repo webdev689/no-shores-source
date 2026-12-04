@@ -7,7 +7,7 @@ import { handsFree, type InputFrame } from '../player/input.ts';
 import { PHONE } from '../player/phone.ts';
 import { deckControls } from '../player/whistle.ts';
 import type { FightCaptain, FightView } from '../rules/fightRules.ts';
-import { cellHeight, type Lying } from '../ships/deck.ts';
+import { cellHeight, deckToWorld, type Lying } from '../ships/deck.ts';
 import type { Shot } from './camera.ts';
 import {
   boardingSide,
@@ -31,6 +31,13 @@ export interface BoardedFrame {
   readonly figures: readonly CardAt[];
   readonly firstPerson: boolean;
   readonly dark: number;
+}
+
+/** Where the world is heard from on a boarded deck (`Boarding.heard`). */
+export interface BoardedEar {
+  readonly head: readonly [number, number, number];
+  readonly yaw: number;
+  readonly ship: readonly [number, number];
 }
 
 /** What the frame on its deck needs of the sea's: its controls, time and view, and whether a menu holds the world. */
@@ -74,6 +81,15 @@ export class Boarding {
     return this.shown !== null;
   }
 
+  /** Where the world is heard from on its deck, in the world: the player's head and the way they look, and its ship
+   *  as it lies (east, south), whose frame the sounds are placed in; none off it. */
+  get heard(): BoardedEar | null {
+    const shown = this.shown;
+    if (!shown) return null;
+    const { lying, frame } = shown;
+    return { head: deckToWorld(lying, ...frame.ear), yaw: frame.shot.yaw + lying.heading, ship: [lying.x, lying.y] };
+  }
+
   /** The number in the fight of the captain whose deck the player stands on; none off it. */
   get boardedCaptain(): number | null {
     return this.shown?.captain.id ?? null;
@@ -100,11 +116,12 @@ export class Boarding {
     const { width, height } = input.viewport;
     const hands = handsFree(input.controls, input.paused);
     const how = { paused: input.paused, hands, aspect: width / Math.max(1, height) };
+    // Its deck is laid on it at its true size, as the sea's fight draws it once its view is down; found before its
+    // frame, whose sounds are placed through where it lies.
+    const { captain, lying } = fight.boarded(view, 1);
     const frame = fight.frame(deckControls(input.controls), input.seconds, input.time, how);
     // A phone's next tap on its deck is aimed through the shot it sees there, in the deck's own frame, as the fight's.
     if (PHONE.on) PHONE.shot = frame.shot;
-    // Its deck is laid on it at its true size, as the sea's fight draws it once its view is down.
-    const { captain, lying } = fight.boarded(view, 1);
     const laid = laidOnDeck(frame, lying);
     this.shown = { fight, frame, captain, lying, shot: laid.shot };
     const { inFirstPerson } = this.context.walker;

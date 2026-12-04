@@ -6,7 +6,6 @@ import type { Flames } from '../../cinema/flames.ts';
 import type { Ambience } from '../../cinema/ambience.ts';
 import type { Screen } from '../../cinema/screen.ts';
 import { CLEAR, mixWeather, swellGained, type Weather } from '../../cinema/weather.ts';
-import type { FightHeard } from '../audio/ambience/seaFight.ts';
 import type { FirstPerson } from '../../firstperson/firstPerson.ts';
 import type { Gpu } from '../../gpu.ts';
 import type { CardAt, Cards } from '../../player/cards.ts';
@@ -64,8 +63,7 @@ export interface StoryFrame {
 }
 
 export type WorldHeard =
-  | { readonly at: 'sea'; readonly deck: boolean; readonly sailing: boolean; readonly fight?: FightHeard }
-  | { readonly at: 'ashore' };
+  { readonly at: 'sea'; readonly deck: boolean; readonly sailing: boolean } | { readonly at: 'ashore' };
 
 /** What the stage is made of; the game makes each once. */
 export interface StageParts {
@@ -333,7 +331,7 @@ export class Stage {
         landmass,
         [x, y],
         shot,
-        { sailing: heard.sailing, pace: SAILING_PACE, deck: heard.deck, fightHeard: heard.fight ?? null },
+        { sailing: heard.sailing, pace: SAILING_PACE, deck: heard.deck },
         seconds,
       );
       return;

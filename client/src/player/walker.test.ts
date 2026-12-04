@@ -43,8 +43,6 @@ test('the climb the hands follow is read off the body: its move, feet and facing
     vz: 0,
     facing: 0.5,
     mode: 'hang',
-    crouched: false,
-    crouch: 0,
     grounded: 0,
     over: null,
     lip: 4.5,

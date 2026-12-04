@@ -71,7 +71,7 @@ Click the view to play; Escape frees the mouse. The body moves by the [[Movement
 | Mouse, arrow keys, `Insert` `Delete` | Look and turn |
 | `W` `A` `S` `D`, `Shift` | Walk at 4.43 m/s; run at 7.59 m/s |
 | `Space` | Jump, 0.5 m high. At a wall: vault a low thin one, or mantle onto one whose lip is in reach (1.8 m). Held into a higher wall, the jump catches its lip and hangs from it |
-| `C` | Crouch or stand, 2.53 m/s crouched; let go of a ledge or a wall |
+| `C` | Let go of a ledge or a wall |
 | Into a wall too high to grab | Climb it; at the lip, hang |
 | Hanging: `A` `D`, `W` | Shimmy along the lip; climb over it |
 | `Z` | Ready the weapon or put it away |
@@ -367,7 +367,7 @@ The player's figure shows the move the forge draws for what the body does:
   cast play their own on the move, the legs walking under the action, wherever every layer the figure stacks in the
   action is drawn walking too; standing, or where any is not, the action's own. A foe's and another player's do the
   same.
-- **Otherwise:** crouching, running, or the weapon's own walk and rest. A bow, a crossbow, a staff and the guns each
+- **Otherwise:** running, or the weapon's own walk and rest. A bow, a crossbow, a staff and the guns each
   have their own. A gun or a crossbow drawn runs with its own run, held at port arms. A bow drawn stands, walks and
   sprints in its own holds, both hands on it, where the forge draws them; else it rests in the left fist.
 
@@ -379,7 +379,7 @@ In any move, a weapon or shield the forge does not draw in hand is worn on the b
 
 Walking frames last 0.25 s at a full walk, 4.43 m/s, and as much longer as a walk is slower, so a stroll's feet keep to
 the ground; never shorter. Running frames last 0.125 s at a full run, 7.59 m/s, and as much longer as a run is slower,
-so a foe's run keeps to the ground too; crouching frames last 0.5 s. Each figure plays its loops on from the frame it
+so a foe's run keeps to the ground too. Each figure plays its loops on from the frame it
 shows, so a walk that slows never jumps a frame. On the ground a foe's pace is read over its last 0.1 s, so a tick the
 rules hold it still between steps shows no stand. A sword's swing lasts 0.75 s. On a wall or a ledge the weapon is worn,
 since both hands hold on. The figure faces where it moves and keeps that facing when still. While the soft lock holds a
@@ -457,7 +457,7 @@ picture.
 - Each figure's likeliest moves are composed ahead, four frames a tick in all (two when composing on the page), from
   one queue in which a figure's new dress replaces only its own frames still queued, passing over frames kept already:
   every view as drawn and as mirrored, its rest, walk and attack, its strokes, each blow, shot and reload on the move,
-  its guard or a shield's block, its hurt, the roll, the run, the jump and the crouch; the player's other loadout's
+  its guard or a shield's block, its hurt, the roll, the run and the jump; the player's other loadout's
   too, so a swap shows it at once. A move not composed yet shows the last frame until it is: its strips take most of a
   second to come the first time, then its frames follow in the order they play. A crowd of many dresses (the player,
   the other loadout and five or six foes' dresses) holds more than 4,000 frames, so the last dresses are composed

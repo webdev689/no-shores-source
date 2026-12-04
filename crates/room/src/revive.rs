@@ -286,7 +286,7 @@ impl Room {
 #[must_use]
 pub(crate) fn lying_still(fighter: &combat::Fighter) -> combat::Intent {
     let holding = matches!(fighter.body.mode, movement::Mode::Hang | movement::Mode::Climb);
-    let controls = movement::Controls { yaw: fighter.body.facing, crouch: holding, ..movement::Controls::default() };
+    let controls = movement::Controls { yaw: fighter.body.facing, let_go: holding, ..movement::Controls::default() };
     combat::Intent { controls, combat: combat::CombatInput::default() }
 }
 

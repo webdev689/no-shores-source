@@ -22,7 +22,6 @@ import { type Lay, type Point3, cityPoint, placeCall, riverNear, shorePoints } f
 import { BED_LOUD, SOFTER_BEDS } from './recordings.ts';
 import { scapeOf } from './scapeOf.ts';
 import type { BedLayer, Drive, Scape, Voice } from './scapes.ts';
-import { FIGHT_NEAR_M } from './seaFight.ts';
 import { type HeardWeather, SHELTERING, THUNDER_MOST, type Thunder, gustDepth, snowSoftening } from './weatherLaw.ts';
 
 /** What the ambience hears this frame: where the ear is and faces, the frame's origin (the ship at sea, so all rides
@@ -268,11 +267,6 @@ export class ScapePlayer {
       near: 2,
     };
     this.recorded('step.wood', point, heard, shape);
-  }
-
-  /** One of the sea fight's sounds where it happens (seaFight.ts), `gain` times as loud. */
-  fight(cue: string, point: Point3, heard: Heard, gain = 1): void {
-    this.recorded(cue, point, heard, { gain, pitch: between(this.random, [0.95, 1.05]), near: FIGHT_NEAR_M });
   }
 
   /** A bed's recording given its gain by its law, and placed where it stands: silent where there is no such place

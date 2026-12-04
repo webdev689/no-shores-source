@@ -349,7 +349,7 @@ fn dressed_in(
 #[test]
 fn an_input_reads_back_as_its_number_intent_look_dress_arms_view_ask_and_respawn() {
     let shown = Shown { anim: "ride_gallop".to_owned(), frame: 3, facing: -1.5 };
-    let controls = Controls { forward: 1.0, sideways: -0.5, yaw: 0.3, run: true, crouch: true, ..Controls::default() };
+    let controls = Controls { forward: 1.0, sideways: -0.5, yaw: 0.3, run: true, let_go: true, ..Controls::default() };
     let combat = CombatInput {
         attack: Some(Stroke::Up),
         guard: true,

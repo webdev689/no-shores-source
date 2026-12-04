@@ -712,7 +712,7 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   room or corridor span holding them, so a body leaping high in a tall lower room keeps to it; on a flight, in the
   air or in rock, the storey whose floor lies nearest them (`storey_of_feet`). A move is walled where it crosses that
   storey's rock, where it ends in a column with no span holding the feet (its floor within a step of them and its
-  ceiling over a crouched body's head, 1 m; under the
+  ceiling 1 m or more over them; under the
   deepest storey's floor and over the top storey's ceiling nothing bounds a span),
   or where it ends nearer than a body's half-width (0.35 m) to that storey's rock or a solid standing on it and nearer
   than it began: a body slides along a wall, steps away from one, and never stands in its face. A flight's cell is rock
@@ -1265,7 +1265,7 @@ as standing none (`readDungeon`).
     and never a flame's colour, keeps a little light of its own, and glints where one of its crystals turns to the eye
     as the eye moves.
   - *Breath* (`dungeonBreath.ts`): in the last block, the dig's, every living player's breath shows every 3.6 s as a
-    small soft cloud leaving the mouth ahead of them (1.52 m up standing, 0.62 m crouched), swelling from 0.06 to
+    small soft cloud leaving the mouth ahead of them (1.52 m up), swelling from 0.06 to
     0.34 m and drifting up and ahead as it thins over 1.7 s; each player at a moment of their own. In first person the
     player's own forms 0.5 m lower and 0.55 m further out, at 0.6 of the size (`OWN_BREATH`), so it rises into the
     foot of the view and never fills it. Nothing of it is made unless the player stands in that block. It is lit by the
@@ -1561,8 +1561,8 @@ Game", "The CC0 picks worn").
   deepest block everywhere.
 - Nothing may stand under a flight: the navmesh bakes a flight's column as its lowest floor, so a column under a
   flight is rock.
-- A span holds a body whose crouched head (1 m) fits under its ceiling: a standing body's head may reach 0.8 m
-  into a slab, since the ground knows the feet alone.
+- A span holds a body with 1 m over its feet under its ceiling: a body's head may reach 0.8 m into a slab, since the
+  ground knows the feet alone.
 - Lines across storeys take no corner of rock between two cells, as one storey's do, only the cells they cross.
 - A line across a flight's cell is held by that cell's lowest tread and its ceiling over the highest, so a sight line
   may pass up to 2 m under the slope within it; a shot stops at the slope itself.

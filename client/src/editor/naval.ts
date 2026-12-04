@@ -1,10 +1,11 @@
-import type { FightCaptain, FightEvent, FightLay, FightLook, FightView, SideName } from '../rules/fightRules.ts';
+import type { FightCaptain, FightLay, FightLook, FightView, SideName } from '../rules/fightRules.ts';
 import type { ShadowMap } from '../shadow.ts';
 import type { LandView } from '../rules/landRules.ts';
 import { type AimDrawn, type AimView, aimViewOf } from '../ships/aimView.ts';
 import type { Mark, Splash } from '../ships/effects.ts';
 import { fightDisplay } from '../ships/fightDisplay.ts';
 import { barrelMarks } from '../ships/fireBarrels.ts';
+import { ballPictures } from '../ships/shotPictures.ts';
 import { type Cue, type FeelShip, FightFeel } from '../ships/fightFeel.ts';
 import type { MarkView } from '../ships/markView.ts';
 import { factionSide } from '../ships/dress.ts';
@@ -24,11 +25,8 @@ import { sailsAt, type Sailing } from './sailing.ts';
 
 /** Where a ship's numbers hold its rung (crates/sailing/src/floats.rs). */
 export const SHIP_RUNG = 7;
-/** A ball is drawn this many times its size, to be seen. */
-const BALL_DRAWN = 2;
 /** An arc whose ball is still aloft past its life is drawn this far (seconds). */
 const ARC_LONGEST_S = 4;
-const BALL = [0.12, 0.12, 0.12] as const;
 /** An arc is drawn through this many points of its flight, and a landing's ring is never smaller than this
  *  (metres); a fire barrel's fall through this many, its ring this wide. */
 export const ARC_POINTS = 18;
@@ -64,8 +62,6 @@ export class Naval {
   private windBearing = 0;
   /** The answer the last fight to end by itself ended on, until another begins. */
   private ended: FightView | null = null;
-  /** The fight's events the last step took, for whatever else hears them (the sea's sounds). */
-  heard: readonly FightEvent[] = [];
   private readonly marks: MarkDrawer;
   /** What draws the aim over the water (`drawAimOver`), where the marks' device can; and the eye it is laid from. */
   private readonly aimView: AimView | null;
@@ -169,9 +165,8 @@ export class Naval {
     this.own = sailing;
     const toWindow = (point: readonly [number, number, number]) =>
       [point[0] - view.leftM, point[1] - view.topM, point[2]] as const;
-    this.heard = fighting.takeEvents();
     const splashes = this.feel.frame({
-      events: this.heard,
+      events: fighting.takeEvents(),
       ships: this.feelShips(answer),
       balls: answer.balls,
       now: time,
@@ -339,14 +334,10 @@ export class Naval {
           ],
         ),
       );
-      for (const [ballX, ballY, ballZ, radius] of answer.balls)
-        marks.push({
-          x: ballX - view.leftM,
-          y: ballY - view.topM,
-          z: ballZ * shown,
-          radius: radius * BALL_DRAWN * scale,
-          colour: BALL,
-        });
+      for (const ball of answer.balls) {
+        const [x, y, z] = ball.at;
+        marks.push(...ballPictures(ball, [x - view.leftM, y - view.topM, z * shown], camera.eye, scale, shown));
+      }
       marks.push(...barrelMarks(answer.barrels ?? [], view, shown, now, sea.water ?? null, scale));
     }
     // The balls first: past the most marks a frame draws, the effects' last puffs wait.
