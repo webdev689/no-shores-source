@@ -275,6 +275,26 @@ impl Room {
         let body = self.stand_again(id, lain.x, lain.y);
         self.stand_up(id, body, None);
     }
+
+    /// Whether the foes leave a fighter be: a player stood again, until their grace ends or they strike, and a deck's
+    /// crewman who gave up.
+    pub(crate) fn left_be(&self, id: FighterId) -> bool {
+        self.graced(id) || self.gave_up(id)
+    }
+
+    /// Whether a player stood again is still in their grace, when no foe's blow or shot strikes them.
+    pub(crate) fn graced(&self, id: FighterId) -> bool {
+        self.players.get(&id).is_some_and(|found| found.graced > self.clock)
+    }
+
+    /// A player's blow or shot ends the grace they stood again with.
+    pub(crate) fn struck(&mut self, id: FighterId, happening: Option<&combat::Happening>) {
+        if matches!(happening, Some(combat::Happening::Swung(_) | combat::Happening::Loosed(_)))
+            && let Some(found) = self.players.get_mut(&id)
+        {
+            found.graced = 0;
+        }
+    }
 }
 
 /// What a body the section killed is stepped by each tick: no push and its facing kept, letting go of any wall or lip

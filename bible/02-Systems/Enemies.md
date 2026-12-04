@@ -291,11 +291,8 @@ through WebAssembly, so names, factions and weapons are read in one place.
   farthest from the nearest spawn, but a ringed world boss's group holds the middle of its arena, on a mesh baked
   there ([[Boss Rings]]). A point its group cannot stand at is passed over, and only a post that stands
   clears the points within 20 m of it. Every foe stands at least 25 m from every spawn, inside the section, idle.
-- **A patrol zone's landing** is a safe place to arrive: no foe starts a fight with a player standing within 15 m of a
-  spawn there, past its boardwalk, stores and signpost and short of every guard, until that player strikes from it; a
-  fight brought into it goes on, so it is somewhere to arrive, not to hide. A spell cast is a strike. Its leave comes
-  back once the player has left it and come back, or has stood again (`Room::left_be`,
-  [[Each Patrol Zone Has a Built Landing Site, Its Guards Beyond It]]).
+- **A player stood again** is left be by the foes until their grace ends or they strike: no foe fights them and no
+  foe's blow or shot strikes them (`Room::left_be`, `Room::graced`).
 - **Territories and runs** ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]): a patrol
   zone's layout marks foes' sites, and its room stands a group of the Grey Tithe at each: its territories across the
   zone, every area but where players arrive or pass (its landing, gates and entrances), where folk live and work the

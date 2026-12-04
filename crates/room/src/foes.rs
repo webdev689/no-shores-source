@@ -418,7 +418,6 @@ impl Room {
     pub(crate) fn step_foes(&mut self) {
         self.director.step();
         let fighters = self.fighters();
-        self.leave_landings();
         // A player the section killed lies dead though their fighter keeps its health: the foes let them go.
         let fallen = |id: &FighterId| self.players.get(id).is_some_and(|found| !found.living());
         let noticed: Vec<(FighterId, Fighter)> =
@@ -523,9 +522,7 @@ impl Room {
         let near: Vec<FighterId> = self
             .players
             .iter()
-            .filter(|(player, found)| {
-                found.fighter.side != foe.side && !found.fighter.dead() && !self.spares(id, **player)
-            })
+            .filter(|(player, found)| found.fighter.side != foe.side && !found.fighter.dead() && !self.graced(**player))
             .filter(|(_, player)| {
                 combat::sight::apart(
                     [player.fighter.body.x, player.fighter.body.y],
