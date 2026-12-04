@@ -42,8 +42,8 @@ adapted.
 
 ## What changes on the way
 
-- **A life skill.** A fish landed pays Bog Pearl as any gather pays, with Fishing's XP and its chances; no kinds of
-  fish, no fish items.
+- **A life skill.** A fish landed pays Bog Pearl as any gather pays, with Fishing's XP and its chances; besides, it is
+  one of nineteen kinds of the game's own, kept as a count and its biggest, never as an item ([[Fishing]]).
 - **The catch zone widens with the Fishing level**, 5 to 8 degrees either side of the look, where DFO widened it by
   rank and by bands the game has none of; the bite's window stays 0.6 s.
 - **A missed bite, a slipped hook and a fight run too long lose the fish**, where DFO still brought in a plain haul

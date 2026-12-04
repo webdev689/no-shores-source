@@ -102,7 +102,8 @@ climate band, its hours, its weather and whether it bites only in a school:
 - **Its size.** An ordinary catch grows within its kind's sizes; one catch in 50 is a trophy, a centimetre to three
   tenths over the biggest.
 - **Its fight.** The kind fights, rests and darts by its own numbers, given the act as it bites, so nothing of it
-  crosses before then; a school's fish fight a quarter harder. A weapon is dead weight and comes straight in.
+  crosses before then; a school's fish fight 0.25 harder on the fight's scale of 0 to 1, at most 1. A weapon is dead
+  weight and comes straight in.
 
 ## How it works
 
@@ -114,12 +115,13 @@ climate band, its hours, its weather and whether it bites only in a school:
   dip the float; a strike before the bite scares the fish for 3 s more. At the bite there is 0.6 s to strike.
 - **The fight.** A fish that fights under 0.2 comes straight in. A fighter darts up to 28 degrees either side of the
   cast and rests between darts. With Use held and the look in the catch zone it tires; off it the line strains; let go,
-  it eases. Tired out, it comes in; at full strain the hook slips; a fight past 25 s is lost. Every fish fights as DFO's
-  plain one.
+  it eases. Tired out, it comes in; at full strain the hook slips; a fight past 25 s is lost. Each kind fights by its
+  own numbers (`content/fishing/fish.json`): its fight from 0.1 to 0.95, its rests between darts and its speed.
 - **The Fishing level** widens the catch zone, 5 degrees either side of the look at level 0 to 8 at level 100
   (`zone_deg`), as DFO's rank widened it.
 - **The room rolls the bite** as the line lands: the wait by the sky over the water, the zone by the angler's level
-  and the act's own dice, on the room's dice for the gather. Nothing of it crosses before then.
+  and the act's own dice, on the room's dice for the gather; off a deck, on the sea's own stream for its catches,
+  apart from its flotsam's. Nothing of it crosses before then.
 - **The pay.** Only a catch landed pays, and it is always clean; a missed bite, a slipped hook and a fight run too
   long pay nothing ([[A Missed Bite, a Thrown Hook or a Fight Run Too Long Loses the Fish]]). A landed catch is a
   gather of Fishing: Bog Pearl by the yield rules, the XP, the extra chances, and the full bag's rule
@@ -181,10 +183,9 @@ climate band, its hours, its weather and whether it bites only in a school:
 
 ## Limits
 
-- The page draws none of what came up yet: no fish in the Compendium, no school seen from the deck, no rod skins, no
-  Angler's page or keeper at her counter, no feed line for a kind, a trophy or a weapon, and no prompt to cast off the
-  deck; the rules and the wire for each stand. Her six pieces of furniture are modelled; her emblem, dyes and ship's
-  dress are not drawn.
+- The page draws no fish in the Compendium, no school seen from the deck, no rod skin, no Angler's page to trade at,
+  no feed line for a kind, a trophy or a weapon, and no prompt to cast off the deck; the rules and the wire for each
+  stand. A rod skin worn is told to others only on a line out.
 - Off a deck, a full stock is paid what it can hold as any find is: no material an ask wants is kept aside, as the
   full bag's rule does ashore.
 - No sounds or cues of its own.

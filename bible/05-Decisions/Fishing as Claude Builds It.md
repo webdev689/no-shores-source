@@ -14,7 +14,7 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | Call | Choice |
 |---|---|
 | What bites | Nineteen kinds of the game's own, each with its waters, climate band, hours and weather (`content/fishing/fish.json`, [[Fishing]]); a kind bites by its rarity's weight among those that bite there: common 100, uncommon 35, rare 10, legendary 3 |
-| How a kind fights | By its own fight, rests and speed, given the act only as it bites, so nothing of it crosses the wire before; a school's a quarter harder |
+| How a kind fights | By its own fight, rests and speed, given the act only as it bites, so nothing of it crosses the wire before; a school's 0.25 harder on the fight's scale of 0 to 1, at most 1 |
 | A landed fish | A gather of Fishing as before, and besides one fish of its kind kept as a count up to 999, its size kept as the kind's biggest when it is |
 | A trophy | One catch in 50, a centimetre to three tenths over the biggest an ordinary catch of its kind grows |
 | A weapon from the water | One catch in 40 in place of a kind, none kept: dead weight that comes straight in, rolled as the world's loot of a Minor foe at the water's level, melee or ranged, saying it came from the water and looking as the world's; the gather paid as for any catch; ashore a sealed one is laid at the angler's feet, off a deck carried or posted |
