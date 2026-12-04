@@ -124,11 +124,14 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   boarded, beamed, its door in a stone surround and two windows at its back as the range shows them outside, lit by its
   own lantern. An Underbough home is as big as its house outside: its ground storey 2.7 m high; a two-storey house's
   upper storey 2.5 m high over a 0.25 m floor, jettied 0.5 m over its front (and its back where the house is), reached
-  by a stair up its back wall (15 rises, a metre wide), its floor open over it; plastered walls with oak in their
-  corners, joists over each storey, a plank door, windows and a lantern in each storey. A home costs 250 Aurem a square
+  by an open stair up its back wall (15 rises, a metre wide): oak treads on a string either side, open beneath, a
+  handrail on balusters along its open side from a newel at its foot to one at its head, the floor over it open over it
+  and railed round on its other sides; plastered walls with oak in their corners, joists over each storey, a plank
+  door, windows and a lantern in each storey. A home costs 250 Aurem a square
   metre of its floors, both storeys counted: 12,000 in Overlook, 14,000 to 65,000 in Underbough. One home an account, in
   either town.
-- **At a door.** E enters the player's own home behind it. Where they own none, E offers one bought there for its
+- **At a door.** Signed in, E says "Loading…" until the accounts answer what the door offers, read again after a home
+  is bought or sold. E enters the player's own home behind it. Where they own none, E offers one bought there for its
   price, and a second press within six seconds buys it; where they own one behind another door, E says "You own a home
   already". Where others' homes behind it let the player in, E opens the door's page, "Homes here": their own home
   first, then each other's by its owner's name, then a buy pressed twice where they own none; a home chosen is gone

@@ -22,18 +22,31 @@ export const ENTRY_WORDS: Readonly<Record<Entry, string>> = {
   open: 'Anyone',
 };
 
-/** A rect on the floor and how high what stands on it reaches, metres. */
-export type Solid = readonly [number, number, number, number, number];
+/** A rect on the floor, how high what stands on it reaches, and, for what stands clear of the floor, how high its
+ *  underside is, metres. */
+export type Solid = readonly [number, number, number, number, number, number?];
+
+/** An open stair up a back wall, climbing east: its foot's west edge, its open side (north), the wall (south), each
+ *  tread's run and each step's rise, and how many treads it has, the floor over it a step over the last. */
+export interface Stair {
+  readonly west: number;
+  readonly north: number;
+  readonly south: number;
+  readonly tread: number;
+  readonly rise: number;
+  readonly treads: number;
+}
 
 /** A dwelling's room: its space, what is built in it that no one walks through, where one coming in stands and faces
  *  (radians clockwise from north), where its way out is, which "Leave" is offered within reach of, and where its
- *  upper floor lies open over its stair, if it has one. */
+ *  upper floor lies open over its stair, and the stair, if it has one. */
 export interface Dwelling {
   readonly space: Space;
   readonly solids: readonly Solid[];
   readonly arrive: readonly [number, number, number];
   readonly door: readonly [number, number];
   readonly well?: Rect;
+  readonly stair?: Stair;
 }
 
 /** A home's floor, its height and its door's middle on its front wall, metres. */
@@ -123,6 +136,51 @@ const RISE_M = 0.2;
 const TREAD_M = 0.28;
 const STAIR_FROM_M = 1.2;
 const LANDING_M = 0.8;
+/** An open stair's parts: each tread's thickness; its strings' thickness and depth under its nosings; its rail's top
+ *  over the nosings (and over the floor round its well), its width and depth; its balusters' side; its newels' side
+ *  and how far they stand over the rail, metres. */
+export const STAIR_M = {
+  tread: 0.05,
+  string: 0.05,
+  stringDeep: 0.29,
+  rail: 0.9,
+  railWide: 0.06,
+  railDeep: 0.05,
+  baluster: 0.035,
+  newel: 0.08,
+  newelOver: 0.12,
+} as const;
+
+/** How high a stair's nosings stand at `x`: a rise at its foot, climbing a rise a tread. */
+export const nosingAt = ({ west, tread, rise }: Stair, x: number): number => rise + ((x - west) * rise) / tread;
+
+/** What of a stair no one walks through: each tread, the string and rail over its open side along it, its newels at
+ *  its foot and head (that one from the ceiling under the floor over it), and the rail round its well on that floor,
+ *  each side but its head's, behind it too where the floor runs on behind it. */
+function stairSolids(stair: Stair, ceiling: number, behind: boolean): Solid[] {
+  const { west, north, south, tread, rise, treads } = stair;
+  const { rail, railWide, newel, newelOver } = STAIR_M;
+  const [east, level] = [west + treads * tread, (treads + 1) * rise];
+  const steps = Array.from({ length: treads }, (_unused, step): Solid[] => {
+    const [from, to, top] = [west + step * tread, west + (step + 1) * tread, (step + 1) * rise];
+    const side = nosingAt(stair, from) - STAIR_M.stringDeep;
+    return [
+      [from, north, to, south, top, top - STAIR_M.tread],
+      [from, north, to, north + railWide, nosingAt(stair, to) + rail, side],
+    ];
+  });
+  const around: Solid[] = [
+    [west - railWide, north - railWide, east, north, level + rail, level],
+    [west - railWide, north, west, behind ? south + railWide : south, level + rail, level],
+  ];
+  if (behind) around.push([west, south, east, south + railWide, level + rail, level]);
+  return [
+    ...steps.flat(),
+    [west - newel / 2, north, west + newel / 2, north + newel, rise + rail + newelOver],
+    [east - newel, north - railWide, east, north + railWide, level + rail + newelOver, ceiling],
+    ...around,
+  ];
+}
 
 /** A villa house's room: its ground floor its footprint, its door on its north wall where the town shows it (the
  *  right of one facing it outside is the room's west), and in a house of two storeys its stair rising east along its
@@ -137,21 +195,17 @@ function villaDwelling([wide, deep, storeys, backJetty, door]: VillaHouse): Dwel
   const level = GROUND_STOREY_M + FLOOR_M;
   const rises = Math.ceil(level / RISE_M);
   const [west, north] = [STAIR_FROM_M, deep - STAIR_WIDE_M];
-  const east = west + (rises - 1) * TREAD_M;
-  const steps = Array.from({ length: rises - 1 }, (_unused, step): Solid => {
-    const [from, to] = [west + step * TREAD_M, west + (step + 1) * TREAD_M];
-    return [from, north, to, deep, ((step + 1) * level) / rises];
-  });
+  const stair: Stair = { west, north, south: deep, tread: TREAD_M, rise: level / rises, treads: rises - 1 };
+  const east = west + stair.treads * TREAD_M;
   const upperFloor: Rect = [0, -JETTY_M, wide, deep + (backJetty ? JETTY_M : 0)];
-  const upper: Storey = {
-    level,
-    floor: upperFloor,
-    height: UPPER_STOREY_M,
-    clear: [[west, north, east + LANDING_M, deep]],
-  };
+  const { railWide } = STAIR_M;
+  // Upstairs, the landing at the stair's head and the rail round its well are kept clear.
+  const landing: Rect = [west - railWide, north - railWide, east + LANDING_M, deep + (backJetty ? railWide : 0)];
+  const upper: Storey = { level, floor: upperFloor, height: UPPER_STOREY_M, clear: [landing] };
   const clear: Rect[] = [doorClear, [0, north, east, deep]];
   const space: Space = { floor, height: GROUND_STOREY_M, cap: capOf(floor, upperFloor), clear, upper };
-  return { space, solids: steps, well: [west, north, east, deep], ...ways };
+  const solids = stairSolids(stair, GROUND_STOREY_M, backJetty);
+  return { space, solids, well: [west, north, east, deep], stair, ...ways };
 }
 
 /** Underbough's houses' rooms, `villa-1` on. */

@@ -193,7 +193,7 @@ export function wallsOf(dwelling: Dwelling): DwellingBlock[] {
   return [
     ...round(floor, -1, upper ? upper.level : height + 1),
     ...over,
-    ...dwelling.solids.map(([minX, minY, maxX, maxY, high]) => ({ minX, minY, maxX, maxY, top: high, bottom: -1 })),
+    ...dwelling.solids.map(([minX, minY, maxX, maxY, top, bottom = -1]) => ({ minX, minY, maxX, maxY, top, bottom })),
     // The floor, its top at 0: a room stands one arriving on it, under any storey over it (`Room::make_dwelling`),
     // and its course opens to walk over it.
     block(floor, -1, 0),

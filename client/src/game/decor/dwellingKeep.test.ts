@@ -108,6 +108,31 @@ test("a body walks up a villa house's stair onto its upper floor and back down",
   }
 });
 
+test("a villa house's stair is open under its high end, railed along its open side, and its well railed upstairs", () => {
+  const press = (body: ReturnType<typeof rules.standing>, yaw: number, ticks: number) => {
+    for (let tick = 0; tick < ticks; tick++) body = rules.step(body, { ...IDLE, forward: 1, yaw });
+    for (let tick = 0; tick < 30; tick++) body = rules.step(body, { ...IDLE, yaw });
+    return body;
+  };
+  for (const [key, villa] of VILLAS) {
+    const { upper } = villa.space;
+    const [west, north, east, south] = villa.well ?? [0, 0, 0, 0];
+    if (!upper) continue;
+    rules.setCourse(wallsOf(villa));
+    // A metre on, under it, short of its back wall (pressed into a wall, one climbs it).
+    const under = press(rules.standing(east - 0.4, north - 0.6), Math.PI, 14);
+    assert.ok(under.y > north + 0.3 && under.z < 0.01, `${key}: walked in under its head, ${under.y} ${under.z}`);
+    // A few steps up, below where the floor over its well would stop one's head, only its rail keeps one on it.
+    const low = press(rules.standing(west - 0.6, (north + south) / 2), Math.PI / 2, 18);
+    assert.ok(low.z > 0.3 && low.z < 0.85, `${key}: a few steps up, ${low.z}`);
+    const off = press(low, 0, 60);
+    assert.ok(off.y > north && off.z > 0.3, `${key}: kept on the stair by its rail, ${off.y} ${off.z}`);
+    const above = { ...rules.standing((west + east) / 2, north - 0.8), z: upper.level };
+    const fell = press(above, Math.PI, 60);
+    assert.ok(fell.y < north && fell.z > upper.level - 0.01, `${key}: kept from its well upstairs, ${fell.y}`);
+  }
+});
+
 test('words that are no batch, or a batch with a change that does not read, are no ask', async () => {
   const { askOf } = await import('./dwellingKeep.ts');
   for (const words of [
