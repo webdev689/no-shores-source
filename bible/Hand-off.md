@@ -338,22 +338,23 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 ## Next
 
 - **Left by Underbough (#365)**: no tree blocks a body anywhere in the game, so a body walks through the town's trees
-  as through the world's; the Saltgrass Downs' removal, the next step the owner named, its Sunken Gate module left as
-  scenery until then; Explore's wilderness down the ride; past the ride's section a body is warned back, as at any
-  section's edge, and a rider on the horse's boost can still come in over the dell's banks from the ride before the
-  warning runs out (on foot none can). Untested glue, each over a tested function: the hub's arrival not looking over
-  a parapet, its plants reaching the city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a
-  phone. The houses are tested offline only: a furnished upstairs is unseen, and two owners behind one door are
-  unplayed in a deployed room. The migration that gives each home owned its id runs on the
-  live accounts with the merge. Found by its fourth audit and left (the pull request holds each): the land's own trees
-  keep their feet off planted trees in their own tile alone, so one may stand in a planted tree just across a tile's
-  edge; the oak's great crown widens every nature tile's cull and shadow margin while its tile is kept, and the held
-  map arcs the hub's every planting, most of them off its sheet, at each pan (both unmeasured); the woods test each
-  candidate tree against every footprint in the land's worker (unmeasured); whether fog hides the ride's end, 300 m
-  past the section's, is unchecked; the walk tests copy five of the city crate's constants by hand; a crafted room name
-  of another house's home refuses a buy with "You own a home already"; the movement's headroom checks (no top without
-  room to stand, no mantle without room for the head) hold for every body, not only in homes, tested in walled rooms
-  alone. An explore hub's code also says "town" (`TOWN_CROWN_M`) and names it twice (`ExploreHub`, `Hub`).
+  as through the world's; the removal of every patrol zone with all it holds and of the passages, the next step the
+  owner named ([[Every Patrol Zone Goes With All It Holds, and the Passages With It]]; missions 1 and 2 are taken up
+  after it), the Downs' Sunken Gate module left as scenery until then; Explore's wilderness down the ride; past the
+  ride's section a body is warned back, as at any section's edge, and a rider on the horse's boost can still come in
+  over the dell's banks from the ride before the warning runs out (on foot none can). Untested glue, each over a tested
+  function: the hub's arrival not looking over a parapet, its plants reaching the city's plantings. Pictured headless
+  only (SwiftShader), never on a real GPU or a phone. The houses are tested offline only: a furnished upstairs is
+  unseen, and two owners behind one door are unplayed in a deployed room. The migration that gives each home owned its
+  id runs on the live accounts with the merge. Found by its fourth audit and left (the pull request holds each): the
+  land's own trees keep their feet off planted trees in their own tile alone, so one may stand in a planted tree just
+  across a tile's edge; the oak's great crown widens every nature tile's cull and shadow margin while its tile is kept,
+  and the held map arcs the hub's every planting, most of them off its sheet, at each pan (both unmeasured); the woods
+  test each candidate tree against every footprint in the land's worker (unmeasured); whether fog hides the ride's end,
+  300 m past the section's, is unchecked; the walk tests copy five of the city crate's constants by hand; a crafted room
+  name of another house's home refuses a buy with "You own a home already"; the movement's headroom checks (no top
+  without room to stand, no mantle without room for the head) hold for every body, not only in homes, tested in walled
+  rooms alone. An explore hub's code also says "town" (`TOWN_CROWN_M`) and names it twice (`ExploreHub`, `Hub`).
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
