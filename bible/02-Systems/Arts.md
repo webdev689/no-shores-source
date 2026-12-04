@@ -440,10 +440,11 @@ The numbers are an Art's at level 5.
   flickering, a trail of fire twice an orb's width behind it narrowing and darkening over a quarter of a second, and
   embers streaming off it; within 2 m of the eye, as it flies out past the camera, only its trail and embers show. It
   leaves the caster in a flare of flame and a burst of embers thrown ahead. The ground burns where it passed: a lane
-  1.5 m wide, a core of light flaring white-hot between broken tongues of the element's body, flickering 12 times a
-  second and cooling to its dark over 1.5 s, a small flame licking up off it every sixth of a second as it passes. A foe
-  it burns bursts in larger tongues of flame with an impact star and embers; at its flight's end the bird bursts in
-  flame and embers, a ring of fire swelling on the ground beneath it.
+  1.5 m wide, a core of light flaring white-hot, tongues of the element's body licking out from it and narrowing in
+  three held steps, the last its dark, flickering 12 times a second and cooling to its dark over 1.5 s, a small flame
+  licking up off it every sixth of a second as it passes. A foe it burns bursts in larger tongues of flame with an
+  impact star and embers; at its flight's end the bird bursts in flame and embers, a ring of fire swelling on the ground
+  beneath it.
 - **Shadow Lashes.** Two lashes of dusk, each from the drawn figure's own hand (`player/forgeHands.ts`): the forge's
   measured points for the move, view and frame the figure shows, mirrored with its card, the fist a hand's length
   (0.1 m) on from the wrist along the forearm, seen where the picture shows it. The forge's keys
@@ -471,13 +472,13 @@ The numbers are an Art's at level 5.
 - **Dusk Daggers.** Its ring, as it is aimed and where it lies, is a rune ring: a floor dithered an eighth in the
   element's dark, a dotted circle in its body 0.35 m in, and an edge in its light, white-hot for two ticks at each
   strike. Where it lies, ten dashes turn inside it at a little over half its radius against the blades, in its body,
-  light at each strike, and ten stars rise off its floor, cooling a step as they rise. Two rings of blades whirl over
-  it, each blade turning over in sixteenth-turns, the farthest drawn first: eight at four fifths of its radius, 0.9 m
-  up, and four at two fifths, 0.55 m up, turning the other way and faster; each outer blade trails its afterimage in
-  the element's two darker colours. It lands with its blades raining in from 4 m higher and further out over its first
-  fifth of a second, a ring of dusk bursting out to its edge and a burst of sparks. At each strike a slash crosses each
-  foe inside it (white-hot one frame, light two), the nearest blade lunges at the foe's chest in a streak, and sparks
-  burst there. It ends in a pop and a burst of stars, its blades flying apart in streaks.
+  light at each strike, and sixteen stars rise off its floor, cooling a step as they rise. Two rings of blades whirl
+  over it, each blade turning over in sixteenth-turns, the farthest drawn first: eight at four fifths of its radius,
+  0.9 m up, and four at two fifths, 0.55 m up, turning the other way and faster; each outer blade trails its afterimage
+  in the element's two darker colours. It lands with its blades raining in from 4 m higher and further out over its
+  first fifth of a second, a ring of dusk bursting out to its edge and a burst of sparks. At each strike a slash crosses
+  each foe inside it (white-hot one frame, light two), the nearest blade lunges at the foe's chest in a streak, and
+  sparks burst there. It ends in a pop and a burst of stars, its blades flying apart in streaks.
 - **Vanish.** A puff of dusk where the roll began, half again as large, swelling and thinning in four steps, a burst
   of Cosmic motes, and six small puffs of smoke left round it that rise and thin over a second.
 - **Landing.** A spell that lands on a foe bursts in its caster's Art's element, whatever weapon is drawn

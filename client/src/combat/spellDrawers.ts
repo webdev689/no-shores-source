@@ -105,7 +105,7 @@ const AFTER_TURN = 0.3;
 const DASHES = 10;
 const DASHED_AT = 0.55;
 const DASH_TURN = -1.5;
-const DAGGER_MOTES = 10;
+const DAGGER_MOTES = 16;
 const DAGGER_MOTE_S = 1.4;
 const DAGGER_MOTE_M = 1.6;
 /** An afterimage's stops: a blade's own in the element's darker two. */
@@ -209,7 +209,7 @@ function arcLash(frame: Frame, spell: KeptSpell, { at: chest, first, kept }: Whe
       frame.sparks.burst(end, [0, 0], foe ? 8 : 4, VOLT);
       if (foe) {
         lands.add('impact', onBody(foe.feet, frame.eye, 0.5, CHEST_UP, 0.1), VOLT, frame.clock);
-        lands.add('ring', foe.feet, VOLT, frame.clock, { size: 0.3 });
+        lands.add('ring', foe.feet, VOLT, frame.clock, { size: 0.5 });
         lands.add('zap', end, VOLT, frame.clock, {
           to: onBody(foe.feet, frame.eye, 0.5, 0, 0.1),
           seed: spell.id + bolt,

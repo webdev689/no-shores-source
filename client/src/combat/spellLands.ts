@@ -17,6 +17,14 @@ const PICTURES = new Set<LandKind>(['impact', 'pop', 'nova', 'flame', 'smoke']);
 /** How wide an Anima's shaft from the sky stands through each three of its frames, a share of its own. */
 const PILLAR_THINS = [1, 0.6, 0.35, 0.18] as const;
 
+/** A burning lane's tongue in its held steps out from the lane: where each starts and ends (a share of its reach), how
+ *  wide it is (a share of the lane's piece) and its colour. */
+const TONGUE_STEPS = [
+  [0, 0.5, 0.9, BODY],
+  [0.5, 0.8, 0.55, BODY],
+  [0.8, 1, 0.25, DARK],
+] as const;
+
 /** Each kind of mark and how long it lives (seconds). */
 export const LAND = {
   impact: 3 * FRAME_S,
@@ -117,22 +125,29 @@ function drawLand(frame: Frame, land: Land, age: number): void {
     }
     case 'lane': {
       if (!land.to) break;
-      // Fire along the ground where the bird flew, 1.5 m wide: a core of light flaring white-hot, flanked by its body
-      // in broken tongues, all flickering and cooling to its dark as it dies.
+      // Fire along the ground where the bird flew, 1.5 m wide: a core of light flaring white-hot, flanked by tongues
+      // of its body licking out and narrowing in held steps, all flickering and cooling to its dark as it dies.
       const flicker = Math.floor(frame.clock * 12);
       const share = age / LAND.lane;
       const core = share < 0.6 ? (hashOf(seed, flicker) < 0.25 ? HOT : LIGHT) : share < 0.85 ? BODY : DARK;
       groundStrip(ground, [at, land.to], 0.5 * size, colourOf(look, core, 0.85));
       const apart = Math.hypot(land.to[0] - at[0], land.to[1] - at[1]) || 1;
-      const [aside, across] = [
-        (-(land.to[1] - at[1]) / apart) * 0.5 * size,
-        ((land.to[0] - at[0]) / apart) * 0.5 * size,
-      ];
+      const [aside, across] = [-(land.to[1] - at[1]) / apart, (land.to[0] - at[0]) / apart];
       for (const side of [-1, 1]) {
         if (share > 0.85 || hashOf(seed, side, flicker) < 0.35) continue;
-        const shift = (point: Point): Point => [point[0] + aside * side, point[1] + across * side, point[2]];
-        const width = 0.5 * size * (1 - share * 0.6);
-        groundStrip(ground, [shift(at), shift(land.to)], width, colourOf(look, share < 0.6 ? BODY : DARK, 0.8));
+        const along = 0.25 + hashOf(seed, side, 5) * 0.5;
+        const root: Point = [at[0] + (land.to[0] - at[0]) * along, at[1] + (land.to[1] - at[1]) * along, at[2]];
+        const outward = (metres: number): Point => [
+          root[0] + aside * side * metres,
+          root[1] + across * side * metres,
+          root[2],
+        ];
+        const reach = 0.5 * size * (1 - share * 0.6) * (0.55 + hashOf(seed, side, flicker, 3) * 0.45);
+        const edge = 0.25 * size;
+        for (const [start, end, wide, stop] of TONGUE_STEPS) {
+          const colour = colourOf(look, share < 0.6 ? stop : DARK, 0.8);
+          groundStrip(ground, [outward(edge + reach * start), outward(edge + reach * end)], apart * wide, colour);
+        }
       }
       break;
     }
