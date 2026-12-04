@@ -30,6 +30,7 @@ export const KEEPER_KINDS = [
   'veiled',
   'mail',
   'cabinetmaker',
+  'angler',
   'shape',
 ] as const;
 export type KeeperKind = (typeof KEEPER_KINDS)[number];
@@ -199,6 +200,21 @@ export const KEEPERS: Readonly<Record<KeeperKind, Keeper>> = {
       ['shirt_long_round', 'breeches', 'shoes'],
       { shirt_long_round: 'White', breeches: 'LightBrown', shoes: 'DarkBrown' },
       { cuirass: 'leather' },
+    ),
+  },
+  // Wenna Brack, in a fisher's oilskin-blue vest over a rolled shirt, her boots for the wet quay.
+  angler: {
+    title: 'The Angler',
+    role: 'Fish',
+    words: 'Trades in fish.',
+    speaker: 'angler',
+    dress: dressed(
+      'female',
+      'human',
+      0.4,
+      { style: 'braid', colour: 'red' },
+      ['shirt_short_round', 'vest', 'casual_pants', 'tall_boots'],
+      { shirt_short_round: 'White', vest: 'Blue', casual_pants: 'Grey', tall_boots: 'Black' },
     ),
   },
   shape: {
