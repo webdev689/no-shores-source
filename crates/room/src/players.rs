@@ -407,11 +407,8 @@ impl Room {
     #[must_use]
     pub fn shut(&self, character: &gear::Character) -> Option<gear::gate::Shut> {
         // A test room lets its tester in wherever it leads: Hard without Normal, any playlist's band.
-        if self.test {
-            return None;
-        }
         let place = || self.place.and_then(|place| gear::gate::shut(character, place, self.difficulty));
-        self.house_shut(character).or_else(place)
+        if self.test { None } else { self.house_shut(character).or_else(place) }
     }
 
     /// Why the room's gate shuts to a player's kept character as it would be given them: with the story they already
