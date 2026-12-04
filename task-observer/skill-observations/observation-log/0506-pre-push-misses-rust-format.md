@@ -1,5 +1,5 @@
 ---
-id: 489
+id: 506
 title: "Pushed a Rust change unformatted: cargo xtask repo and the pre-push hook do not run cargo fmt --check, CI does"
 status: duplicate
 target_file: tools/claude-toolkit (the pre-push hook) and CLAUDE.md "Before a push"

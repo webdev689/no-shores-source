@@ -1,5 +1,5 @@
 ---
-id: 495
+id: 507
 title: "The lead wrote history into a decision note's table (shares 'from above 90', 'the brief's 0.5 m', 'at 0.5 m none did') though CLAUDE.md says history goes in the pull request, never the bible"
 status: open
 type: rule-violation
