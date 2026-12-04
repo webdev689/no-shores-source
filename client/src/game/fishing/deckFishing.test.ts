@@ -6,7 +6,7 @@ import type { LinesHeard } from '../../network/anglerMessages.ts';
 import { TOLD } from '../../network/seaHarbour.ts';
 import { startCombatRules } from '../../rules/combatRules.ts';
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
-import { SLOOP_DECK } from '../../ships/deck.ts';
+import { SLOOP_DECK, deckToWorld } from '../../ships/deck.ts';
 import { linesOf } from '../seaWord.ts';
 import { DeckFishing, type DeckFishingRoom } from './deckFishing.ts';
 import { CAST } from './fishWords.ts';
@@ -85,19 +85,21 @@ test("each deck line is laid into the world on its own ship as drawn, the player
   [act[0], act[5], act[6]] = [2, 6, 90];
   const line = { act, from: [1, 2, 1] as const, node: null, caught: null, sizeCm: 0, trophy: false, record: false };
   const lines = { anglers: [{ ...line, player: 1, skin: 0 }], acknowledged: 0 };
-  const lying = { x: 100, y: 200, heading: 0, scale: 1, heave: 0, pitch: 0, roll: 0 };
+  // The player's ship heading east, lifted 3 m by the swell: each mark is the deck's own laid into the world.
+  const lying = { x: 100, y: 200, heading: Math.PI / 2, scale: 1, heave: 3, pitch: 0, roll: 0 };
   const plain = new FootFishing(STILL as never);
   plain.heard(lines, 1, 0);
   const expected = plain.marks([0, 0, 5], 0, () => null);
   const fishing = new DeckFishing(STILL);
   fishing.frame(room(lines), here(), 0);
-  const shown = fishing.marks(room(lines), [100, 200, 5], 0, lying, () => null);
+  const shown = fishing.marks(room(lines), deckToWorld(lying, 0, 0, 5), 0, lying, () => null);
   assert.ok(expected.length > 0);
   assert.equal(shown.length, expected.length);
-  const shifted = expected.map(
-    (value, index) => value + (index % MARK_FLOATS === 0 ? 100 : 0) + (index % MARK_FLOATS === 1 ? 200 : 0),
-  );
-  shown.forEach((value, index) => assert.ok(Math.abs(value - (shifted[index] ?? 0)) < 1e-9, `value ${index}`));
+  for (let start = 0; start < expected.length; start += MARK_FLOATS) {
+    const [x = 0, y = 0, z = 0] = expected.slice(start, start + 3);
+    const laid = deckToWorld(lying, x, y, z);
+    laid.forEach((value, axis) => assert.ok(Math.abs((shown[start + axis] ?? 0) - value) < 1e-9, `mark ${start}`));
+  }
   // Another's line rides their own ship where it was drawn; with their ship not drawn, it is not either.
   const theirs = room({ anglers: [{ ...line, player: 2, skin: 0 }], acknowledged: 0 });
   const drawn = { x: -50, y: 0, z: 0, heading: 0, pitch: 0, roll: 0, scale: 1 };

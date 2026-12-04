@@ -194,7 +194,7 @@ test("a line's float wears its rod's skin on its cap, the plain rod's crimson, a
     const cap = fishing.marks([0, -10, 3], 0, () => 0).slice(-4);
     assert.deepEqual(rounded(cap), rounded(floatCap(skin)), `skin ${skin}`);
   }
-  assert.deepEqual(rounded(floatCap(0)), [0.878, 0.341, 0.29, 1], "the plain rod's crimson, as before skins");
+  assert.deepEqual(rounded(floatCap(0)), [0.878, 0.341, 0.29, 1], "the plain rod's crimson");
   const gilded = angler.skins[4]?.float ?? '';
   assert.deepEqual(floatCap(5), [1, 3, 5].map((from) => parseInt(gilded.slice(from, from + 2), 16) / 255).concat(1));
 });

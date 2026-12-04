@@ -73,8 +73,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
   of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
   does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
-  gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus, and a fade at
-  the scroll's foot (and head, once scrolled) where they run past it (`scrollFades`); a ware that
+  gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the
   Tailor and the Tack, or "Leaves in" and the time left for Shape, to Sunday 21:00 UTC: both counted in minutes by the
@@ -115,7 +114,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   piece's model, a ship's dress as the Harbourmaster's swatch, a dye's ramp, her emblem, the rod in its skin), its
   price under it on one line as each fish's picture and how many, a count red where fewer are held; its card says
   "Takes 10 Grey Char, 5 Ice Pike." Held to buy (ask 118); one held says "Held". Too few fish is "Not enough fish."
-  and her own line for it.
+  and her own line for it. Her wares run past a short screen: a fade at the scroll's foot (and head, once scrolled)
+  says so (`scrollFades`).
 - **A faction's rows** (`factionRows`), the faction's own services first and its wares after, so a short screen scrolls
   to its armour: REPUTATION (the rank, the meter, what the next ranks keep, and each package waiting held to collect),
   PLEDGE (a press, priced when it is a switch, or "Pledged"), CAPE (the faction's cape, a Legendary cloak worn at any

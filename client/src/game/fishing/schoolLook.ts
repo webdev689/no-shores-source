@@ -62,11 +62,3 @@ export function schoolWords(
   const way = WAYS[Math.round(((bearing / (2 * Math.PI)) * 8 + 8) % 8) % 8] ?? 'north';
   return `A school rises to the ${way}`;
 }
-
-/** Whether a school's word is said: only to a player who could fish into it, their own ship at rest on the open sea, in
- *  no fight and boarding no other deck; never below decks or in a dungeon, where the sea says nothing. */
-export const schoolsTold = (here: {
-  readonly atRest: boolean;
-  readonly fighting: boolean;
-  readonly boarding: boolean;
-}) => here.atRest && !here.fighting && !here.boarding;

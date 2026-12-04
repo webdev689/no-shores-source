@@ -145,9 +145,10 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     // The status chip keeps the state alone; the watch's and the sea's word are DFO's toasts. In a fight the fight's
     // own messages say who is sighted, so the watch's last line gives way.
     const watched = here.watchWords && !here.fight ? [here.watchWords] : [];
-    const school = here.aboard.schoolWords(herDeck !== null);
+    const school = here.aboard.schoolWords(herDeck !== null || here.fight !== null);
     const notices = [
       ...watched,
+      ...here.aboard.fishingSaid(shared.clock()),
       ...(school ? [school] : []),
       ...(seaWord?.notices(here.sighted, shared.clock()) ?? []),
     ];

@@ -434,7 +434,8 @@ export function keeperScreen(
         height: 'grow',
         scroll: true,
         direction: 'column',
-        // What it holds stands in one column, so a fade says where it runs on past the screen (`scrollFades`).
+        // What it holds stands in one column, so at the Angler's a fade says where it runs on past the screen
+        // (`scrollFades`).
         children: [
           {
             id: HELD,
@@ -443,7 +444,7 @@ export function keeperScreen(
             gap: text > 1 ? 22 : 14,
             children: atheric ? [atheric, ...offer.rows] : offer.rows,
           },
-          ...scrollFades(context.ui, ROWS, [HELD]),
+          ...(kind === 'angler' ? scrollFades(context.ui, ROWS, [HELD]) : []),
         ],
       },
       foot,

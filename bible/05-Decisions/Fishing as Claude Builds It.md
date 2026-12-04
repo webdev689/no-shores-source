@@ -57,4 +57,4 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | The plain rod's tile | Named "Plain Rod", its card "Pale cane and a corded grip." and "Every player casts with it.", as she gives no rod |
 | A rod skin on the page | Shown on the float's cap, the line's own colour kept; the rod in the hand waits on a forge render |
 | The cast offered under way | Offered off the deck as at rest, the sea judging the ship's rest and saying why it refuses |
-| A keeper's wares running past the screen | A fade at the foot of their scroll, and at its head once scrolled, at every counter, as a phone's menu page fades |
+| Her wares running past the screen | A fade at the foot of their scroll, and at its head once scrolled, at her counter alone, as a phone's menu page fades |

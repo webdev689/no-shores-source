@@ -152,17 +152,19 @@ export class Aboard {
     return { walking: this.walking, managing: this.managing };
   }
 
-  /** Whether the player stands at its wheel, near enough to take the helm. */
+  /** Whether the player stands at its wheel, near enough to take the helm; never while their line is out, which keeps
+   *  E. */
   get atWheel(): boolean {
-    if (!this.walking || !this.view || this.view.at < 1) return false;
+    if (!this.walking || !this.view || this.view.at < 1 || this.fishing?.fishing.out) return false;
     const { body } = this.context.walker.player;
     const [helmX, helmY] = this.deck.helm;
     return body.mode === 'ground' && Math.hypot(body.x - helmX, body.y - helmY) <= WHEEL_REACH_M;
   }
 
-  /** Whether the player stands at the doors of their ship's cabin, near enough to open them. */
+  /** Whether the player stands at the doors of their ship's cabin, near enough to open them; never while their line
+   *  is out. */
   get atCabin(): boolean {
-    if (!this.walking || !this.view || this.view.at < 1) return false;
+    if (!this.walking || !this.view || this.view.at < 1 || this.fishing?.fishing.out) return false;
     const { body } = this.context.walker.player;
     const [doorX, doorY] = this.deck.cabin;
     return body.mode === 'ground' && Math.hypot(body.x - doorX, body.y - doorY) <= CABIN_REACH_M;
@@ -229,6 +231,8 @@ export class Aboard {
     // The rod is out only while the walk offers it, the frame on.
     [this.angled, this.context.walker.rod] = [null, null];
     this.heard = room && fishesAt(room) ? room : null;
+    // The sea's word on the lines is taken from any view, so a line put away at the helm goes, and others' come.
+    if (this.heard) this.fishing?.fishing.heard(this.heard.lines, this.heard.own, clock);
     // The horse worn is read from the gear wherever it arrives, at sea as ashore.
     if (room?.gearSent) this.context.walker.ridesIn(room.gearSent);
     if (!this.view) return;
@@ -291,11 +295,16 @@ export class Aboard {
     return { marks, props, meter: this.walking ? fishing.fishing.meter() : null };
   }
 
+  /** What the player is told of their line off the deck at `clock` seconds: how one lost ended, a weapon brought up. */
+  fishingSaid(clock: number): string[] {
+    return this.fishing?.fishing.said(clock) ?? [];
+  }
+
   /** The sea's word on the nearest school its ship is told of, while the player could fish into it: their ship at
-   *  rest, boarding no other deck (`boarding`). */
-  schoolWords(boarding: boolean): string | null {
+   *  rest, in no fight and boarding no other deck (`busy`). */
+  schoolWords(busy: boolean): string | null {
     const ship = this.heard?.ownShip;
-    if (!ship || ship.pace !== 0 || boarding) return null;
+    if (!ship || ship.pace !== 0 || busy) return null;
     return schoolWords([ship.x, ship.y], this.heard?.schools ?? []);
   }
 
