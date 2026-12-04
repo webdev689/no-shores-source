@@ -29,23 +29,33 @@ export function homeOf(database: Db, id: string): Promise<Home | null> {
   return database.prepare(`${SELECT} WHERE homes.id = ?1`).bind(id).first<Home>();
 }
 
+/** How many of the homes behind a door that let a reader in its page lists: a short column of presses. */
+export const DOOR_HOMES_MOST = 8;
+
 /** What a house's door offers a reader: their own home, wherever it is, and the homes behind this door whose owners
  *  let them in (an open one, one of their company's let to its company, one of their guild's let to its guild), each
- *  by its id and its owner's username. */
+ *  by its id and its owner's username; their company's first, then their friends', then their guild's, then the rest
+ *  by name, `DOOR_HOMES_MOST` at most. */
 export async function homesAt(database: Db, own: string, key: string) {
   const mine = await database.prepare('SELECT key, id FROM homes_owned WHERE account_id = ?1').bind(own).first<Home>();
   const { results } = await database
     .prepare(
-      `SELECT homes.id AS id, accounts.username AS owner
+      `WITH company AS (SELECT account_id FROM company_members
+           WHERE company_id = (SELECT company_id FROM company_members WHERE account_id = ?1)),
+         guild AS (SELECT account_id FROM guild_members
+           WHERE guild_id = (SELECT guild_id FROM guild_members WHERE account_id = ?1)),
+         friend AS (SELECT CASE WHEN asker_id = ?1 THEN asked_id ELSE asker_id END AS account_id FROM friends
+           WHERE accepted = 1 AND ?1 IN (asker_id, asked_id))
+       SELECT homes.id AS id, accounts.username AS owner
        FROM homes_owned AS homes JOIN accounts ON accounts.id = homes.account_id
        WHERE homes.key = ?2 AND homes.account_id != ?1 AND (homes.entry = 'open'
-         OR (homes.entry = 'company' AND homes.account_id IN (SELECT account_id FROM company_members
-           WHERE company_id = (SELECT company_id FROM company_members WHERE account_id = ?1)))
-         OR (homes.entry = 'guild' AND homes.account_id IN (SELECT account_id FROM guild_members
-           WHERE guild_id = (SELECT guild_id FROM guild_members WHERE account_id = ?1))))
-       ORDER BY accounts.username, homes.id`,
+         OR (homes.entry = 'company' AND homes.account_id IN company)
+         OR (homes.entry = 'guild' AND homes.account_id IN guild))
+       ORDER BY homes.account_id IN company DESC, homes.account_id IN friend DESC, homes.account_id IN guild DESC,
+         accounts.username, homes.id
+       LIMIT ?3`,
     )
-    .bind(own, key)
+    .bind(own, key, DOOR_HOMES_MOST)
     .all<{ id: string; owner: string | null }>();
   return {
     own: mine ? { key: mine.key, id: mine.id } : null,
