@@ -90,6 +90,13 @@ in under the owner's standing order. Many of these are the 27 November decisions
 
 > A pull request size flag: "Flag past 100 files (Recommended)"
 
+After the second pass, in PR #380's session, asked "May the kit install a secret scanner, pinned to an exact download,
+so a session can check the repository's whole history for leaked keys?": "sure". Asked "Do you approve, by name,
+today's decision 11? It covers changes to the publishing workflows for the forge's figures, their uploads to storage,
+and which network hosts a session may reach.": "yes". Decisions 13's scanner and 11 now have the owner's named yes;
+neither is built yet. Not answered: a pull request for the five staged kit patches, and decision 12's patch-notes
+check.
+
 ## Second pass, 2026-12-04 15:00-15:30 UTC: bookkeeping, a bounded apply slice, the review closed
 
 Run as a sub-agent of the session that ran the first pass, after the container restarted at 14:55 and the
