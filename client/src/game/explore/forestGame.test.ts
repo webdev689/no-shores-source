@@ -184,3 +184,18 @@ test('a block whose ground fails to load after the room’s yes leaves the playe
   assert.doesNotThrow(() => inner.into(trek(2, 1), HUB, null));
   assert.deepEqual([told, entered.length], [['The next block failed to load. The way stays shut.'], 0]);
 });
+
+test('a trip that fails from a block joins the block again, standing the player where its room does', async () => {
+  const { game, inner, state, settled, stood } = forest();
+  const week = weekOf(state.now);
+  assert.equal(game.rejoin(), null, 'outside a block, none');
+  inner.into(trek(2, 3), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, 2) }, held: { gear: { trek: trek(2, 3) } } };
+  inner.block = inner.block && { ...inner.block, came: 'dungeon' };
+  await game.rejoin()?.();
+  assert.deepEqual(stood(), { room: forestRoomName(HUB.id, week, 2), came: 'back' }, 'come back from the next');
+  state.foot = { node: { id: forestRoomName(HUB.id, week, 2) }, held: { gear: { trek: trek(2, 1) } } };
+  await game.rejoin()?.();
+  assert.equal(stood()?.came, 'in', 'come in by its way in');
+});

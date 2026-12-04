@@ -187,6 +187,13 @@ export class ForestGame {
     return this.block && this.host.foot()?.node.id === this.block.room ? this.block : null;
   }
 
+  /** The block stood in joined again, as a trip out of it that failed takes the player back: its room stands them as
+   *  their trip came into it, back from the next block or by its way in; none outside a block. */
+  readonly rejoin = (): (() => Promise<void>) | null => {
+    const [block, trek] = [this.inBlock(), gearOf(this.host.foot())?.trek];
+    return block && (() => this.standIn({ ...block, came: trek && trek.from > trek.depth ? 'back' : 'in' }));
+  };
+
   /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
   readonly uses = (): Uses | null => {
     const foot = this.host.foot();
