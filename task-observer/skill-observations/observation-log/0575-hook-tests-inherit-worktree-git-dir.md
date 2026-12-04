@@ -1,5 +1,5 @@
 ---
-id: 572
+id: 575
 title: "A git hook that runs tests hands them a worktree's absolute GIT_DIR: a test's scratch repository writes into the real one (index emptied, core.bare set); the kit's hook harness pushed only from a main checkout"
 status: open
 type: kit-defect

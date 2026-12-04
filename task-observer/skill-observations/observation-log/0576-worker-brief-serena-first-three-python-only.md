@@ -1,5 +1,5 @@
 ---
-id: 573
+id: 576
 title: "The worker brief's first three actions require Serena's overview, which a Python- or shell-only item cannot use; and `git fetch origin main` in a shallow single-branch checkout leaves no origin/main without an explicit refspec"
 status: open
 type: kit-friction
