@@ -346,8 +346,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 
 - **A new character** arrives with no weapon and no armour, only their ship's first modules
   ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]), dressed by the prologue's end in
-  plain clothes (below); the Test Ground's player, and the
-  scripted players that try the public events, wear a level 1 Normal sword and level 1 Normal armour
+  plain clothes (below); the Test Ground's player wears a level 1 Normal sword and level 1 Normal armour
   (`Character::kitted`). A kept character keeps its gear.
 - **Each player's gear** is held by the room they are in ([[Server]]), a new character's as they join, and sent to
   them alone whenever it changes, every column of every item spelled out so the browser draws it without the rules.
@@ -569,7 +568,7 @@ shape.
   - the Elite Dungeons (the 18, the Elite Dungeon of the week, the Elite Playlist): The Last Bell, Wreckhide;
   - the Abyss Dungeons (the Abyss Dungeon of the week, the Abyss Playlist): The Drowned Oath, The Ninth Wave, Crown of
     the Drowned, Tidecaller's Grips;
-  - outside the dungeons (patrols, the sea, missions, public events): Brass Chorus;
+  - outside the dungeons (patrols, the sea, missions): Brass Chorus;
   - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and
@@ -658,12 +657,12 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   section's ring, so a piece never rests out of its player's reach. A piece is taken only once it has had time to
   settle, the longest it can bounce: a Vestige 94 ticks (about 1.6 s) after it is thrown, ammunition 60 (1 s).
 - **Poured out of a chest** ([[Every Chest Is DFO's Chest, and Its Vestige Pours Out as project-final's Cache Pours]]).
-  A chest's Vestige, a patrol's or a dungeon's chest to find, a dungeon's cache, or a public event's chest its player
-  opens, is poured out of it as project-final's cache pours its loot (`Room::pour`): thrown from the chest's foot,
-  fanned toward the player who opened it as a kill's are, or onto the floor the cache keeps clear before it. It may be
-  taken 122 ticks after (about 2 s: the lid's 0.22 s to open its mouth, and the longest the pour's higher pop
-  bounces), and is otherwise as any drop. An event's chest that lapses unopened, or is opened as its player leaves,
-  puts its Vestige in the ten, else the vault, else on the ground.
+  A chest's Vestige, a patrol's or a dungeon's chest to find or a dungeon's cache, is poured out of it as
+  project-final's cache pours its loot (`Room::pour`): thrown from the chest's foot, fanned toward the player who opened
+  it as a kill's are, or onto the floor the cache keeps clear before it. It may be taken 122 ticks after (about 2 s: the
+  lid's 0.22 s to open its mouth, and the longest the pour's higher pop bounces), and is otherwise as any drop. An
+  event's chest that lapses unopened, or is opened as its player leaves, puts its Vestige in the ten, else the vault,
+  else on the ground.
 - **Taken.** Walking within 1.5 m of a piece at rest, reaching it ("What a player reaches"), takes it: a Vestige while
   fewer than ten are carried, an item while its slot's nine or the vault has room, a box while the ammunition is not
   full, counted for the player's page to play the ammo pickup by (`Character::boxes_taken`, [[Interface]], "World
@@ -733,8 +732,8 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 
 The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a player takes, opens, searches, gathers,
 reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
-across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a public event's chest, a
-Fissure's shard, a resource node, a chapter of the lore, a wreck, a quest's puzzle point, the Breach's Lodestone and its
+across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a
+resource node, a chapter of the lore, a wreck, a quest's puzzle point, the Breach's Lodestone and its
 hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
 are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
 
@@ -1010,13 +1009,12 @@ the Tack in
   its health, drawn from its node's id, so its group stands with the same shields each time; a Boss or a Miniboss never
   does. Garrisons stand in a patrol zone, a patrol's dungeon, an Elite or Abyss Dungeon (whose encounters' waves are
   drawn alike) and a sea island's dungeon. A Breach's foes are drawn so too, its encounters' and its Waking's, each from
-  its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none, as does a
-  public event's. While it holds, a blow wears the shield and not the foe's health: three times as hard with the
-  shield's own element, half as hard with another, as hard as on health with none. A blow the shield holds whole takes
-  no Grace; what a guard pays in Grace is paid as ever. What a breaking shield cannot hold reaches health. A broken
-  shield grows back whole once no blow has landed on its foe for ten seconds, as long as a blow still shares a kill
-  (`SHIELD_REGROWS`); one worn but not broken stays as it is, and one the Lodestone strips does not come back
-  ([[Breaches]]).
+  its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none. While it
+  holds, a blow wears the shield and not the foe's health: three times as hard with the shield's own element, half as
+  hard with another, as hard as on health with none. A blow the shield holds whole takes no Grace; what a guard pays in
+  Grace is paid as ever. What a breaking shield cannot hold reaches health. A broken shield grows back whole once no
+  blow has landed on its foe for ten seconds, as long as a blow still shares a kill (`SHIELD_REGROWS`); one worn but not
+  broken stays as it is, and one the Lodestone strips does not come back ([[Breaches]]).
 - **What is told.** The room tells each blow a shield takes, with what it took, and its breaking; the browser draws a
   shielded foe's shield over its health in its element's colour, says what the shield took in that colour for the
   player's own blows, and stacks the words told of one foe at once. Its glyphs show the elements on the screens
@@ -1050,7 +1048,7 @@ module's, which keeps no look of a content. A Vestige's line says it too ("Head,
 - **What carries it**: a kill's Vestiges and items, a clear's and a cache's (`loot_kill`, `reward_clear`), from the
   room's content; the dungeon of the day's first clear a dungeon's, the week's two an Elite's and an Abyss's
   (`gear::clears`), and each playlist's daily and weekly its tier's (`gear::playlist`); the smiths' wares, a faction's
-  packages, the public events' chests and the Test Ground's the world's; a faction's ware the faction's; Shape's
+  packages and the Test Ground's the world's; a faction's ware the faction's; Shape's
   Legendaries the content the week drew for each, his Atherics each its own.
 - **A Vestige opened** makes its item from its own content: a rolled one, Legendary included, keeps it; an Atheric is
   drawn among its content's Atherics of its slot (`source` in `content/gear/items.json`, by the content its look

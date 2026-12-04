@@ -26,7 +26,7 @@ code:
   - tools/modules/tithe.py#stores_a
   - client/src/city/chestModules.ts#chestModules
   - client/src/city/crystal.ts#CRYSTAL_WGSL
-  - client/src/city/eventProps.ts#eventProps
+  - client/src/city/eventProps.ts#chestProps
   - client/src/game/eventPropsDraw.ts#EventPropsDraw
   - tools/modules/outpost_kit.py#fits
   - tools/modules/shipkit.py#hull
@@ -111,7 +111,8 @@ are written with paving last, since the first group carries the parts and paving
   raised ring bed, a lawn bed, a table with benches (`seat-1` to `seat-4`), a parasol table, a woodpile, a stack of
   barrels, a flower cart and a stack of hay bales, each stood by `front`.
 
-- **The public events' props**, drawn by the page where an event stands, never placed by a layout:
+- **The Fissure's and the Grey Tithe's raid's props**, made for the public events, which are not in the game
+  ([[Public Events]]), so no page draws them and no layout places them:
   - The Fissure (`lattice-fissure`, 12 m long): a crack nearly 3 m deep and 4 across at its widest, its walls the
     Lattice's crystal from the lip down, brightening to its alight heart, so from eye height the far wall reads as a
     glowing slit; slabs of turf over a band of dark soil over chalk lying low and few along both lips, turf and roots
@@ -256,18 +257,17 @@ publishes the first bake's meshes with the repository's `CLOUDFLARE_TOKEN`.
   (timber where none is), its deck where the timber's would be, turned along the way, and moving with the land as
   a bridge does. A turned part is boxed in strips across the world that keep within 0.45 m of it, so a parapet's keep
   off the way they line.
-- **The public events' props** are drawn by the page's event-props drawer (`EventPropsDraw`, among the scene's drawers
-  after the layouts and before the nature) from a list it is handed (`eventProps` makes it from the room's event
-  marks and the player's chests): each prop at its place, turn and scale, risen out of the ground as far as it has
-  come (the growth rising and sinking, a banner driven in; what is under the ground is not drawn), the fissure opening
-  from a line as it widens and deepens, a lid swung about its hinge (an airship's nose, pitched), a module that does
-  not open leaning about its own length as far as it is asked (an airship banking), its crystal glowing as strongly as
-  it is asked. Each material is its own colour worked by code over the module's own frame (canvas oiled tan, the
-  Tithe's banner and its airship's canvas their grey, as its sails' is), times its surface ([[Procedural Textures]],
-  "The props' surfaces"; `PROP_SURFACES`) laid on the axis each face looks along most in the module's frame as the
-  prop is scaled: stone and trim ashlar, rubble, chalk and basalt rubble, turf and lawn grass, timber boards, canvas
-  and every cloth the weave, iron wrought iron, plaster plaster, a roof shingles, gold gilt, bone bone, paving
-  flagstones; the crystal is lit as above, its
+- **The event props** (a Breach's pieces, a boss ring's, the finds' chests, mission 2's porter) are drawn by the
+  page's event-props drawer (`EventPropsDraw`, among the scene's drawers after the layouts and before the nature) from
+  a list it is handed: each prop at its place, turn and scale, risen out of the ground as far as it has come (what is
+  under the ground is not drawn), a module that opens widening from a line as it deepens, a lid swung about its hinge
+  (an airship's nose, pitched), a module that does not open leaning about its own length as far as it is asked (an
+  airship banking), its crystal glowing as strongly as it is asked. Each material is its own colour worked by code over
+  the module's own frame (canvas oiled tan, the Tithe's banner and its airship's canvas their grey, as its sails' is),
+  times its surface ([[Procedural Textures]], "The props' surfaces"; `PROP_SURFACES`) laid on the axis each face looks
+  along most in the module's frame as the prop is scaled: stone and trim ashlar, rubble, chalk and basalt rubble, turf
+  and lawn grass, timber boards, canvas and every cloth the weave, iron wrought iron, plaster plaster, a roof shingles,
+  gold gilt, bone bone, paving flagstones; the crystal is lit as above, its
   brightest cores light the light layer, and its glow lights lamps round it at night (`EVENT_LAMPS`), an airship's
   thrusters each a fire's lamp as hard as it burns. A Breach's
   pieces light lamps from their own surfaces: each 3 m cell its crystal, glow or glass falls in is one lamp at their
@@ -294,7 +294,7 @@ publishes the first bake's meshes with the repository's `CLOUDFLARE_TOKEN`.
   ([[The Patrol Zone's Drawing Faults Are Fixed]]). A fetch that fails for a while (a network error, a 429, a 5xx) is
   asked again after 0.5, 1.5 and 4 s, or the server's Retry-After up to 10 s (`fetchRetried`); a group still unread is
   not drawn, and is asked for again 20 s after the asking it failed in, by any city drawn while one is missing or once
-  a public event's prop needs it. Once it comes, each city that stands its module (a port city or the layouts') is
+  a prop needs it. Once it comes, each city that stands its module (a port city or the layouts') is
   built again, the old one drawn until the new is whole, and a city that stands none of it is left as it is
   (`modulesMended`, `CityView`). It draws each triangle in its material's picture, laid from the axis it faces most, as
   natural rock is.
@@ -316,9 +316,9 @@ citadel stand on the ground at every edge, and no cliff stair stands taller than
   a few lamps, and no lamp casts a shadow.
 - A lamp too faint to show (under 0.05 at full) takes no place among the 16 lit, on the land as in a Breach.
 - Stained glass's panes are a grid over the face, not cut to a window's tracery.
-- The fissure's chasm is drawn 2 to 4% of its distance nearer the eye than the land at its mouth: land rising more
+- A module's chasm is drawn 2 to 4% of its distance nearer the eye than the land at its mouth: land rising more
   than that over the mouth's foot hides part of it, and anything standing that close in front of the mouth is drawn
-  behind it; the events stand on clear ground. Grass drawn after it can stand over the chasm.
+  behind it. Grass drawn after it can stand over the chasm.
 - Every city's load fetches the event props' meshes with the rest.
 - A module's surfaces carry no ambient occlusion of their own, and their pictures are laid flat by axis, not
   unwrapped.

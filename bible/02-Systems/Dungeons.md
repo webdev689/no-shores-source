@@ -1012,7 +1012,7 @@ break before its Boss stands, and a Court round the Boss
   farmed.
 - **The Court** (`court.rs`). The Boss is held back off its post, its post never counted cleared, until every seal is
   broken; then it stands (`BossWoke`), and its health is made a match for the living players then, half again for each
-  beyond the first, as a public event's great foes are (`toughen`). At two thirds of its health, and again at one
+  beyond the first (`toughen`). At two thirds of its health, and again at one
   third, a blow that would take it to that share or past is held there and the Boss is warded (`WardRaised`): a wave of
   the dungeon's Majors for each living player, two to four, comes in at the end room's doorways 4 m or more from every
   anchor (the farthest where none is), and another 15 s on while the ward still stands, the Court's waves kept as a
@@ -1520,7 +1520,7 @@ as standing none (`readDungeon`).
   tall beam (12 m, or up to its anchor's ceiling where that is lower) while it is shown, and a flash from the light as
   it lands. Each beam fades as the camera's eye comes near it along the ground, gone within 1.5 m and whole from 4 m, so
   one beside the camera never stands across the view; the rings on the floor stay (`encounterMarks`' `eye`). Under the
-  compass the public event's banner shows the seals broken of how many and, away from every seal, the nearest unbroken
+  compass a banner shows the seals broken of how many and, away from every seal, the nearest unbroken
   one by its room's middle in the banner's one line to the next; in a seal's room, that seal with its task in a line
   ("Step on the runes in the order they light", "Hold all three plates together" or "Hold both plates together",
   "Climb to the seal stone together", "Hold the relic's ring") and its progress (an Ascent's "2 of 4" on the stone, a

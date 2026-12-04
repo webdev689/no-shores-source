@@ -208,10 +208,7 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   "Territories and runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms
   of work in all natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own
   square holds all the step stands things in, it is used instead. A larger square
-  would hold more of a node, at a bake's cost. A zone that holds public events also bakes a rectangle round each of its
-  grounds and joins it to the node's square as a part of one mesh: a path runs within one part, never from one to
-  another, and a point is placed on whichever part has it nearest ([[Public Events]], with what it adds to the room's
-  open).
+  would hold more of a node, at a bake's cost.
 - An underside between 1.75 and 1.8 m over a floor rounds up to 2 m, so the mesh may run a path under it that a body
   stoops for; within a voxel.
 - A path's corners can sit a little off the shortest way where the lattice cuts a poly thin.

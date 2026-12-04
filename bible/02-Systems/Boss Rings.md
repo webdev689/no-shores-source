@@ -68,7 +68,7 @@ building it are [[Boss Rings as Claude Builds Them]].
   (15 round the Maw's), a plinth's half-width (0.6 m) outside the line so a body held at the wall stands clear of the
   stone, turned to face out. A pylon is 7.15 m tall: a sunk plinth and its cap, an eight-sided shaft banded at its
   middle, a flaring collar and four horns curling in over an orb. It is a module made on the page, drawn as the
-  public events' props are ([[Public Events]]): dark basalt laid in courses half a metre high with darker joints, lit
+  event props are (`city/eventProps.ts`): dark basalt laid in courses half a metre high with darker joints, lit
   by the sky, and the orb pale green, giving its own light. On the ring's own line a pale green curtain 5 m high, in
   strands that climb it, never under about a third of its strongest so it reads as a wall face on; round each orb a
   halo turned to the eye. Both are see-through marks ([[Game]], "Drawing"). The ground under the ring is read once a
