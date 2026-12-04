@@ -215,7 +215,7 @@ export function glassOver(
       .filter((point) => !point.lit)
       .map(({ x, y }) => glassAt(x, y, floor(x, y), BODY_HEIGHT)),
   ];
-  if (!dungeon || dungeon.passage) return marked;
+  if (!dungeon) return marked;
   const { exitDoor, portal } = dungeon.layout;
   const lintel = (exitDoor.z ?? 0) + exitDoor.height + OVER_HEAD_M;
   marked.push({ picture: DOOR_PICTURE, at: [exitDoor.x, exitDoor.y, lintel] });

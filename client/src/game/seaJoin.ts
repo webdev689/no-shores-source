@@ -1,4 +1,4 @@
-// The sea room a voyage sails in, joined for the game (`game.ts`).
+// The sea a voyage sails, opened for the game (`game.ts`), and the sea room it sails in, joined.
 import type { GearState } from '../network/gearMessages.ts';
 import { RoomConnection } from '../network/roomConnection.ts';
 import { RoomThread } from '../network/roomThread.ts';

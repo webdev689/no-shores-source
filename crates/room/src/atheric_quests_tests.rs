@@ -1,8 +1,9 @@
-//! Each Atheric quest driven from its start to its Atheric through the rooms that play it: the Waking's fill, a
-//! keeper's word at their counter, a patrol node's kills by aimed arrows, a storm over a place, the sea's sinkings and
-//! flotsam, islands scavenged, a boarding won, an Elite run's Boss at Elite, the raid's Marrow, a reliquary's drop
-//! and an Abyss Playlist's Tenets. Where a count runs long, the character starts just short of the step's number and
-//! the last ones are driven through the room. The sea's, the raid's and the Breach's rigs are their own modules'.
+//! Each Atheric quest driven from its start to its Atheric through the rooms that play it (a reliquary's piece by its
+//! drop alone, as no room stands one): the Waking's fill, a keeper's word at their counter, a patrol node's kills by
+//! aimed arrows, a storm over a place, the sea's sinkings and flotsam, islands scavenged, a boarding won, an Elite
+//! run's Boss at Elite, the raid's Marrow, a reliquary's drop and an Abyss Playlist's Tenets. Where a count runs long,
+//! the character starts just short of the step's number and the last ones are driven through the room. The sea's, the
+//! raid's and the Breach's rigs are their own modules'.
 
 use super::STORM_LEAST;
 use crate::asks::{Asked, Counter, CounterKind};

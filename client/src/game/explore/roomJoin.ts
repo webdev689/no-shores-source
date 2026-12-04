@@ -48,11 +48,11 @@ export async function joinCopies(base: string, join: Joining, rooms: Copies): Pr
 
 const noWayHere = (error: unknown) => error instanceof Error && error.message.includes(NO_WAY_HERE);
 
-/** Joins the zone the dive went on to by `onward`; should it fail (full, the week turned, its ground not laid, or the
- *  dive refused as come by no way leading there, the room left having shut before the move was saved), joins the zone
- *  left by `back`, which takes the dive back as it was there (`step_back`), so a way on that fails stands the player
- *  where they were. Should the zone left refuse it as come by no way there, its move saved meanwhile, the zone gone
- *  on to is joined once more. None once the zone gone on to was joined, else the words of why it was not. */
+/** Joins the block the trip went on to by `onward`; should it fail (full, the week turned, its ground not laid, or the
+ *  trip refused as come by no way leading there, the room left having shut before the move was saved), joins the block
+ *  left by `back`, whose room takes the trip back as it was there, so a way on that fails stands the player where
+ *  they were. Should the block left refuse it as come by no way there, its move saved meanwhile, the block gone on to
+ *  is joined once more. None once the block gone on to was joined, else the words of why it was not. */
 export async function onwardOrBack(
   onward: () => Promise<void>,
   back: (() => Promise<void>) | null,

@@ -63,5 +63,7 @@ These stand until the Downs' rewards have their new sources, then go:
 - **Page**: `network/passageMessages.ts`, `rules/passageRules.ts`'s readers and types, the dungeons' passage-piece
   drawing, the held map's lamps (`passageMap.ts`), and the way between places (`passages/wayBetween.ts`), which the
   crossings between patrol zones play.
+- **Characters**: a dive kept from before stays in the character, never paid nor ended; the page is still told it.
+- **Quests' sources**: Lanternfall's and Deepwatch's Keeper's Lens name the passages, which drop neither ([[Quests]]).
 - **Content and tools**: `content/passages/saltmere.json`, the kits' `passage` packs and the dungeon tools' passage
   catalogue.

@@ -11,7 +11,7 @@ import { ROOM_TICK_S } from '../sky/worldClock.ts';
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
 
-test('a character carried into a room in the page, as a passage zone is, comes in with its ammunition full', () => {
+test('a character carried into a room in the page, as a forest’s block is, comes in with its ammunition full', () => {
   const room = LocalRoom.open(compiled, course.start, course.blocks, () => undefined);
   const kept = JSON.parse(room.keptCharacter() ?? 'null') as { ammo: number };
   assert.ok(room.restore(JSON.stringify({ ...kept, ammo: 360 })), 'given back');

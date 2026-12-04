@@ -1,5 +1,5 @@
-// The passages' answers as the room module wrote them: an island's week's web, a zone of it laid whole, and an
-// above-ground zone's ground, each read whole and checked before anything is drawn from it. Every point of a zone is
+// The passages' answers as the room module's JSON lays them out: an island's week's web, a zone of it laid whole, and
+// an above-ground zone's ground, each read whole and checked before anything is drawn from it. Every point of a zone is
 // in the zone's own frame: metres, x east, y south, z up.
 import { answerChecks, type IsleBlock, type IslePlacement, type Point2, type Raw, readHeights } from './roomAnswers.ts';
 

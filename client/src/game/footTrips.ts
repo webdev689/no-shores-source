@@ -11,7 +11,6 @@ import type { SeenHorse } from '../network/horseMessages.ts';
 import type { LinesHeard } from '../network/anglerMessages.ts';
 import type { Hollow } from '../network/bossRingMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
-import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
 import { TIERS } from './activityWords.ts';
 import { askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
@@ -36,8 +35,6 @@ export interface InDungeon {
   readonly ask: DungeonAsk;
   readonly room: string;
   readonly layout: DungeonLayout;
-  /** A passage zone under ground: its layout's exit is its way in, and no way out. */
-  readonly passage?: boolean;
 }
 
 /** What going in and out asks of the game: the forged props' table once read, and the ways in and out: a dungeon's,
@@ -136,7 +133,6 @@ export function hearRoom(
       heardRun(held, snapshot, own());
       held.plots = snapshot.outpost;
       [held.ships, held.taken] = [snapshot.ships, new Set(snapshot.taken)];
-      held.passage = snapshot.passage ?? null;
       held.horses = snapshot.horses ?? [];
       held.hollow = snapshot.hollow ?? null;
       const acknowledged = snapshot.players.find((seen) => seen.player === own())?.acknowledged ?? 0;
@@ -256,7 +252,7 @@ export class Entrances {
 
 /** What E offers about going in and out where a player stands at (x, y), feet at `feet` (0 if unsaid): in a dungeon,
  *  "Leave" within reach of its exit door, or of its return portal while that stands open, on its storey, "Enter the
- *  Worm's Throat" within reach of the Warrens' hollow wall once it has given way, and none in a passage zone; on a
+ *  Worm's Throat" within reach of the Warrens' hollow wall once it has given way; on a
  *  patrol or an Elite Dungeon's node, "Enter" and the dungeon's name within reach of an entrance's door. */
 export function tripAt(
   x: number,
@@ -273,7 +269,6 @@ export function tripAt(
   trips: Trips,
 ): Use | null {
   const { dungeon } = here;
-  if (dungeon?.passage) return null;
   if (dungeon) {
     const { exitDoor, portal } = dungeon.layout;
     const reaches = (door: { x: number; y: number; z?: number }) =>
@@ -327,7 +322,6 @@ export const unheard = () => ({
   encounter: null as EncounterSeen | null,
   broken: [] as readonly number[],
   plots: 0,
-  passage: null as PassageSeenState | null,
   breach: null as BreachSeen | null,
   ships: [] as readonly SeenShip[],
   taken: new Set() as ReadonlySet<number>,

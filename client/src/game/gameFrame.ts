@@ -87,8 +87,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     stack,
   );
 
-  /** The drawers that stand on the open landmass this frame (`standingDrawers`); none of its own in a passage's
-   *  hollow, which stands alone. */
+  /** The drawers that stand on the open landmass this frame (`standingDrawers`); none of its own in a forest's
+   *  block, which stands alone. */
   const standing = (ships: readonly SeaShip[], figures: readonly CardAt[], fight?: { under: Drawer; over: Drawer }) => {
     const entrances = playing.foot && parts.dungeons.entrancesOf(playing.foot);
     const drawn = standingDrawers(
