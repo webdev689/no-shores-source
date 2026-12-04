@@ -72,8 +72,7 @@ MAIN=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
 stamp="$(git rev-parse --abbrev-ref HEAD) $(git rev-parse HEAD)"
 if [ -f package.json ] && [ "$(cat target/.worker-built 2>/dev/null)" != "$stamp" ]; then
   ( flock 9; export CARGO_LOCK_HELD=1
-    { npm run -s fixtures && cargo test -q -p room written_for &&
-      cargo test -q -p room-wasm every_elite_dungeon_answers; } >> "$OUT/$NAME.log" 2>&1 && echo "$stamp" > target/.worker-built
+    npm run -s fixtures >> "$OUT/$NAME.log" 2>&1 && echo "$stamp" > target/.worker-built
   ) 9>> "${CARGO_LOCK:-/tmp/cargo-build.lock}" ||
     echo "run-worker.sh: the worktree's generated messages, WebAssembly or test fixtures did not build; see $OUT/$NAME.log" >&2
 fi

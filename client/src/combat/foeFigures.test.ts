@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -14,14 +15,8 @@ import { overheadMarks } from './overheads.ts';
 import { latticeWaves } from './latticeLooks.ts';
 import { blowPhase } from './latticeStrikes.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const roster = rosterOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const roster = rosterOf(new WebAssembly.Module(await readFile(MODULE)));
 const COLLECTOR = 2;
 
 /** A Collector the room saw at (east, south), at room tick `tick`. */

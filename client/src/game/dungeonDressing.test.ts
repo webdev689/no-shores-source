@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -19,7 +20,7 @@ import { MATERIALS } from '../city/pictures.ts';
 import type { PassagePiece } from '../rules/passageRules.ts';
 import { UNTOUCHED } from './passages/passagePieces.ts';
 
-const module = await WebAssembly.compile(new Uint8Array(readFileSync('client/public/room.wasm')));
+const module = await WebAssembly.compile(new Uint8Array(readFileSync(builtFile('client/public/room.wasm'))));
 /** Real dungeons of every style, each storey that stands landmarks as the dressing draws it: one storey's dungeon. */
 const PLANES = Array.from({ length: 12 }, (_unused, patrol) =>
   [0, 1, 2].map((number) => askDungeon(module, `patrol-${patrol}`, 'The Patrol', number)),

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -10,11 +11,7 @@ import { INTENT_FLOATS } from '../rules/fighters.ts';
 
 /** Bytes the Rust tests wrote (`cargo test -p protocol`). */
 const written = async (name: string) =>
-  new Uint8Array(
-    await readFile(new URL(`../../../target/protocol/${name}`, import.meta.url)).catch(() => {
-      throw new Error(`run \`cargo test -p protocol\` first: it writes target/protocol/${name}`);
-    }),
-  );
+  new Uint8Array(await readFile(builtFile(new URL(`../../../target/protocol/${name}`, import.meta.url))));
 
 test('the Arts in the gear the server wrote read back: Storm worn, every Core empty, the Tenets ready', async () => {
   const gear = readFromRoom(await written('gear.bin'));

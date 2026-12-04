@@ -1,3 +1,4 @@
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,13 +8,8 @@ import { LocalRoom } from '../client/src/network/localRoom.ts';
 import { askedPlay, BotPlay, decide, type Read, readOf, seasoned } from '../client/src/network/publicBots.ts';
 import { startRoomDoor } from './roomDoor.ts';
 
-const built = (path: string, how: string) =>
-  readFile(new URL(`../target/${path}`, import.meta.url)).catch(() => {
-    throw new Error(`${path} is not built: ${how}`);
-  });
-const compiled = new WebAssembly.Module(
-  await built('wasm32-unknown-unknown/release/room_wasm.wasm', 'run `npm run wasm` first'),
-);
+const built = (path: string) => readFile(builtFile(new URL(`../target/${path}`, import.meta.url)));
+const compiled = new WebAssembly.Module(await built('wasm32-unknown-unknown/release/room_wasm.wasm'));
 
 /** The room door's test holds the same node and script; its fingerprints, minutes and where each event ended are read
  *  from it (crates/room-wasm/src/public_door_tests.rs), so the two can never hold different ones. */

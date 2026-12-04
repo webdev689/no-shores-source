@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -6,13 +7,11 @@ import { FIGHTER_FLOATS } from '../../rules/fighters.ts';
 import { BODY_FLOATS, startMovementRules } from '../../rules/movementRules.ts';
 import { courseOf, readWreck, topAt } from './wreckLayout.ts';
 
-const MODULE = new URL('../../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
-const movement = await startMovementRules(
-  await readFile(MODULE).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  }),
+const MODULE = builtFile(
+  new URL('../../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url),
 );
-const ROOM = new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const movement = await startMovementRules(await readFile(MODULE));
+const ROOM = builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const combat = startCombatRules(new WebAssembly.Module(await readFile(ROOM)));
 const course = courseOf(readWreck());
 /** No ground of the wreck lies lower than this over the sea (tools/wreck/wreck_course.py): under it is the sea. */

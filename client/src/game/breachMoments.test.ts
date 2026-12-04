@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -19,12 +20,8 @@ import {
 } from './breachMoments.ts';
 import { breachPlanOf, slabStands, spaceSocket } from './breachPlan.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const module = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const module = new WebAssembly.Module(await readFile(MODULE));
 const plan = breachPlanOf(module);
 const SEEN = { gate: false, tier: 1, encounter: 2, awayShore: -1 } as BreachSeen;
 const event = (kind: number, amount = 0, defender = 7, striker = 0): FightEvent => ({

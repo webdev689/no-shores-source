@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -15,13 +16,7 @@ import { MISSIONS } from './missions.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { questScenes, Quests } from './quests/quests.ts';
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
 const SCENES = questScenes(castOf(cast));
 const [MISSION] = MISSIONS;
@@ -60,8 +55,7 @@ test("the boss's waking is named by the mission's file and heard from no task's 
   assert.ok(!starts.includes(MISSION.boss.wakes), 'said as the dig is seen, never as the task begins');
 });
 
-test('Hask wakes as the dig is first seen with the story at his fight, the view looking at him across the pit', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('Hask wakes as the dig is first seen with the story at his fight, the view looking at him across the pit', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { wayIn, dig } = points(layout);
   const moments = new BossMoments();
@@ -84,8 +78,7 @@ test('Hask wakes as the dig is first seen with the story at his fight, the view 
   assert.equal(moments.looking, false);
 });
 
-test('a latecomer whose story is short of his fight hears nothing, and hears him wake once it catches up', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('a latecomer whose story is short of his fight hears nothing, and hears him wake once it catches up', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -104,8 +97,7 @@ test('a latecomer whose story is short of his fight hears nothing, and hears him
   assert.deepEqual(after.frame({ layout, story: done, feet: dig, foes: [], now: 0 }), [], 'none once he has fallen');
 });
 
-test('each bout of foes he calls barks his call once, through the roads into the dialogue', async (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('each bout of foes he calls barks his call once, through the roads into the dialogue', async () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -134,8 +126,7 @@ test('each bout of foes he calls barks his call once, through the roads into the
   assert.deepEqual(said, [SCENES[MISSION!.boss.calls!]]);
 });
 
-test("the picture driver's staging wakes him on the dig's floor with no story, and barks his call once", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the picture driver's staging wakes him on the dig's floor with no story, and barks his call once", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -154,8 +145,7 @@ test("the picture driver's staging wakes him on the dig's floor with no story, a
   }
 });
 
-test('under reduced motion the look cuts to its framing and back, holding still, for the same time', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('under reduced motion the look cuts to its framing and back, holding still, for the same time', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const asked = globalThis.matchMedia;
@@ -178,8 +168,7 @@ test('under reduced motion the look cuts to its framing and back, holding still,
   }
 });
 
-test('his waking is said ahead of the scenes waiting, the look starting as his line does; a call is never said late', async (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('his waking is said ahead of the scenes waiting, the look starting as his line does; a call is never said late', async () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const said: string[] = [];
@@ -227,8 +216,7 @@ test('his waking is said ahead of the scenes waiting, the look starting as his l
   assert.notDeepEqual(moments.shot(OWN, 3.05 + LOOK.ease), OWN);
 });
 
-test('a bout called while a scene is said goes unbarked and starts no wait; a call a screen holds back is dropped', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('a bout called while a scene is said goes unbarked and starts no wait; a call a screen holds back is dropped', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -255,8 +243,7 @@ test('a bout called while a scene is said goes unbarked and starts no wait; a ca
   assert.deepEqual(said, []);
 });
 
-test('the look frames him from the belt up across the pit, over the far kerb and the canvas and clear of the shear legs', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('the look frames him from the belt up across the pit, over the far kerb and the canvas and clear of the shear legs', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const storey = digOf(layout)!.storeys.find((each) => each.pit)!;
   const pit = storey.pit!;
@@ -340,8 +327,7 @@ test('the look frames him from the belt up across the pit, over the far kerb and
   }
 });
 
-test("the look's eye is chosen once and held while he and the player move, only its aim following him", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the look's eye is chosen once and held while he and the player move, only its aim following him", () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -363,8 +349,7 @@ test("the look's eye is chosen once and held while he and the player move, only 
   assert.notEqual(later.yaw, first.yaw, 'the aim follows him');
 });
 
-test('with the player come in on his own side of the pit, the look still stands in front of him, never behind', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('with the player come in on his own side of the pit, the look still stands in front of him, never behind', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const pit = digOf(layout)!.storeys.find((each) => each.pit)!;
   const [x, y] = pit.pit!.at;
@@ -379,8 +364,7 @@ test('with the player come in on his own side of the pit, the look still stands 
   }
 });
 
-test('the look never starts with him within 4.5 m or once he fights, and eases back at once as he comes near', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('the look never starts with him within 4.5 m or once he fights, and eases back at once as he comes near', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const story = storyAt('bailiff-hask');
@@ -408,8 +392,7 @@ test('the look never starts with him within 4.5 m or once he fights, and eases b
   assert.equal(moments.looking, false);
 });
 
-test('his moments are kept by the run, not its layout: back from a reconnect, nothing is played again', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('his moments are kept by the run, not its layout: back from a reconnect, nothing is played again', () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const story = storyAt('bailiff-hask');

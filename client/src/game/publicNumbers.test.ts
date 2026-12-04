@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -9,7 +10,7 @@ import { MARK } from '../network/publicMessages.ts';
 /** The room's public events' numbers, written by `cargo test -p room` (public/page_numbers_tests.rs), so the page's
  *  copies cannot drift from them. */
 const room = JSON.parse(
-  readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8'),
+  readFileSync(builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)), 'utf8'),
 ) as {
   events: [string, number][];
   marks: typeof MARK;

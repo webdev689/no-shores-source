@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -275,7 +276,7 @@ test("an Atheric module's intrinsic heads its perks on its page and card, marked
 });
 
 test('hovering a node that brings a stat row of its own moves no node: the stats keep the room their most rows take', () => {
-  const wasm = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+  const wasm = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
   setItemRules(startCombatRules(new WebAssembly.Module(readFileSync(wasm))));
   // Heavy Head chosen mends nothing on a hit; Light Grip, hovered, would: its row comes and goes with the pointer.
   const sword = item({

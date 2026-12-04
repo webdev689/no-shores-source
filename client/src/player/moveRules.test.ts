@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -11,12 +12,8 @@ import { Walker } from './walker.ts';
 
 // The numbers the figures' moves are reckoned by, held to the movement rules' own.
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
-const rules = await startMovementRules(
-  await readFile(MODULE).catch(() => {
-    throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url));
+const rules = await startMovementRules(await readFile(MODULE));
 const FORWARD: Controls = { forward: 1, sideways: 0, yaw: 0, run: false, jump: false, letGo: false, mounted: false };
 
 test('the full walk and run the walk’s and the run’s frames are drawn for are the movement rules’', () => {

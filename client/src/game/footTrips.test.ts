@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -50,16 +51,9 @@ function noted(): Trips & { asked: string[] } {
   };
 }
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
-test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entrance's door offers Enter and its name", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entrance's door offers Enter and its name", () => {
   const layout = { exitDoor: { x: 10, y: 0.02 }, portal: { x: 40, y: 6.38 }, cell: 3.2 } as unknown as DungeonLayout;
   const trips = noted();
   const entrances = new Entrances();
@@ -85,8 +79,7 @@ test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entr
   assert.equal(tripAt(100, 104, { ...outside, patrol: { ...patrol, kind: 'mission' } }, trips), null, 'a patrol only');
 });
 
-test("a patrol's dungeons are named as their entrances are heard, not as a door is first reached", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("a patrol's dungeons are named as their entrances are heard, not as a door is first reached", () => {
   // A module with nothing in it throws if it is asked to lay a dungeon, so a name it gives was forged before.
   const empty = new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
   const entrances = new Entrances();

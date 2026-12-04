@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -132,7 +133,7 @@ test('no more of the crew stand than may live at once, so the boarders always fi
   assert.ok(ids.length > before, 'the fallen leave room');
 });
 
-const MODULE = new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 
 test('in the room on the wreck, a zone’s crew and boarders fight each other with the player far off', async () => {
   const compiled = new WebAssembly.Module(await readFile(MODULE));
@@ -255,7 +256,9 @@ test('as the player reaches a zone, the crew still standing from before it regro
 
 test('in the room on the wreck, a crewman posted at the next zone walks there', async () => {
   const compiled = new WebAssembly.Module(
-    await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    await readFile(
+      builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+    ),
   );
   let last: Snapshot | null = null;
   const [from] = crewSpots(layout.zones[1] ?? layout.zones[0]!, course);

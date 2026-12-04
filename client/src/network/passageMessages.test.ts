@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -138,7 +139,7 @@ test('a passage zone’s deal reads back from the snapshot, a hold under way by 
 
 test('the passages’ asks cross as the rules number them: begin by mouth, route and lamp', async () => {
   // Written by `cargo test -p protocol` (asks_written_tests.rs), each ask's number by its name there.
-  const written = await readFile(new URL('../../../target/protocol/asks.json', import.meta.url), 'utf8');
+  const written = await readFile(builtFile(new URL('../../../target/protocol/asks.json', import.meta.url)), 'utf8');
   const asks = JSON.parse(written) as Record<string, number>;
   const number = (name: string) => asks[`PASSAGE_${name}`];
   assert.deepEqual(

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -17,9 +18,7 @@ function standOnNode(land: LandRules, movement: MovementRules, bounds: Rect): bo
 }
 
 const built = (name: string) =>
-  readFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
-    throw new Error(`${name}.wasm is not built: run \`npm run wasm\` first`);
-  });
+  readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)));
 const content = (path: string) => readFile(new URL(`../../../content/world/${path}`, import.meta.url), 'utf8');
 
 /** The room crate's agreement test holds the same fingerprint, nodes, rects, starts and scripts

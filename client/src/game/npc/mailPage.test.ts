@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -56,7 +57,10 @@ test('each source says its own words, a source a later room adds its own, and a 
 
 test('the page words each source by the number the gear crate gives it', async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs): each source's name and number.
-  const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const sources = (JSON.parse(written) as { mailSources: [string, number][] }).mailSources;
   const numbered = sources.map(([name, number]) => [number, name] as const);
   assert.ok(numbered.length > 0, 'the crate’s sources read');

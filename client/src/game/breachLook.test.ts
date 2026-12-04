@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -10,7 +11,7 @@ import { SHADER as FIGURE_SHADER } from './figureView.ts';
 import { BREACH_SKY_WGSL, RUN_SHAPE, RUN_SHAPE_FAR, RUN_SMOKE } from './breachSky.ts';
 import { breachPlanOf, spaceSocket } from './breachPlan.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const plan = breachPlanOf(new WebAssembly.Module(await readFile(MODULE)));
 const seen = (more: Partial<BreachSeen>) => ({ rifts: [], awayShore: -1, ...more }) as BreachSeen;
 

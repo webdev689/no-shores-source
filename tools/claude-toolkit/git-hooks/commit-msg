@@ -19,4 +19,5 @@ if [ "${CLAUDECODE:-}" = 1 ] && [ -n "${CLAUDE_CODE_REMOTE_SESSION_ID:-}" ] && [
        "git merge --no-ff -m '<message>' -m '<trailers>' <branch>, never an amend after it; a merge this stopped" \
        "(git pull, --no-edit) is still open: finish it with git commit -F - <<'EOF' and the trailers" >&2; bad=1
 fi
+[ $bad = 0 ] || echo "commit-msg: its files stay staged: \`git reset -q\` before another commit" >&2
 exit $bad
