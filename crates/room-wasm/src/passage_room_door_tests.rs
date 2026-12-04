@@ -209,3 +209,24 @@ fn a_walk_predicted_on_a_passage_zones_own_ground_is_stepped_by_its_room_to_the_
         }
     }
 }
+
+#[test]
+fn a_passage_zones_course_holds_none_of_the_last_dungeons_crossings_once_its_snapshots_come() {
+    let crossed = (0..40)
+        .flat_map(|nth| (0..dungeon::PER_PATROL).map(move |number| (format!("patrol-{nth}"), number)))
+        .find(|(patrol, number)| {
+            let (seed, style) = dungeon::of_patrol(patrol, *number);
+            dungeon::Dungeon::forge(seed, style).spaces.iter().any(|space| space.crossing.is_some())
+        })
+        .expect("a patrol's dungeon with a Crossing");
+    let ask = format!(r#"{{"patrol":"{}","name":"The Patrol","number":{}}}"#, crossed.0, crossed.1);
+    assert!(crate::fighter_door::set_dungeon(ask.as_bytes()));
+    assert!(crate::fighter_door::set_broken(&[0xFF; 64]), "every lever thrown and wheel turned");
+    let [under, _] = zone_of_each_ground();
+    let zone = PASSAGE_ASK.replace("ZONE", &under.to_string());
+    assert!(crate::fighter_door::set_passage(zone.as_bytes()));
+    let (_, blocks) = crate::passage_room_door::ground_of(zone.as_bytes()).expect("its ground");
+    assert!(crate::fighter_door::set_broken(&[]), "an under-ground zone's floor is a dungeon's");
+    let course = crate::fighter_door::COURSE.with(|course| course.borrow().to_vec());
+    assert_eq!(course, blocks, "the zone's own pieces, and no Crossing's sections or floats");
+}

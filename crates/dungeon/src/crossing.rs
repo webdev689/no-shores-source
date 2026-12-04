@@ -226,6 +226,8 @@ fn drawbridge(
             along += CROSSING_SECTION_M;
             came = way;
         }
+        // A causeway is come by too: the turn after it is met from its way.
+        came = way;
         ledges.push(slab(start, way, (along, length + half), top));
     }
     (ledges, crossing)

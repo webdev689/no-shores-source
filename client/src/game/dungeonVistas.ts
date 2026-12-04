@@ -304,16 +304,50 @@ function house(
     outFace(mesh, look.wall, [eaveA!, eaveD!, ridgeA!], middle);
     outFace(mesh, look.wall, [eaveB!, eaveC!, ridgeB!], middle);
   }
-  const door = alongX ? 1 : 0;
-  opening(mesh, [COLOUR.crack, 0], rect, door, 0, DOORWAY.wide, floor, floor + DOORWAY.tall);
-  const sill = floor + (eaves - floor) * 0.6;
-  for (const side of [0, 1, 2, 3]) {
-    const { run } = faceOf(rect, side);
-    for (const along of [-run / 4, run / 4]) {
-      if (side === door && Math.abs(along) < DOORWAY.wide) continue;
-      opening(mesh, [COLOUR.crack, 0], rect, side, along, WINDOW.wide, sill - WINDOW.tall / 2, sill + WINDOW.tall / 2);
-    }
+  for (const each of houseOpenings(rect, floor, eaves, alongX ? 1 : 0, lit)) {
+    const colour = each.lit ? COLOUR.lanternGlass : COLOUR.crack;
+    opening(mesh, [colour, 0], rect, each.side, each.along, each.wide, each.bottom, each.top);
   }
+}
+
+/** An opening on a house's face: its side, how far off the face's middle, how wide, its bottom and top (m), whether
+ *  it is the doorway, and whether it is lit. */
+export interface HouseOpening {
+  readonly side: number;
+  readonly along: number;
+  readonly wide: number;
+  readonly bottom: number;
+  readonly top: number;
+  readonly door: boolean;
+  readonly lit: boolean;
+}
+
+/** A house's openings: the doorway in the middle of the `door` side, a lit window on the face nearest each glow
+ *  (`lit`, where the rules burn it), and a dark window either side of each face's middle; none stands over another
+ *  on its face, so none fights another for the same wall. A glow whose window would stand over the doorway lights
+ *  the doorway instead, as a lamp within shows through it. */
+export function houseOpenings(
+  rect: Rect,
+  floor: number,
+  eaves: number,
+  door: number,
+  lit: readonly (readonly number[])[],
+): HouseOpening[] {
+  const over = (one: HouseOpening, two: HouseOpening) =>
+    one.side === two.side &&
+    Math.abs(one.along - two.along) < (one.wide + two.wide) / 2 &&
+    one.bottom < two.top &&
+    two.bottom < one.top;
+  let doorway: HouseOpening = {
+    side: door,
+    along: 0,
+    wide: DOORWAY.wide,
+    bottom: floor,
+    top: floor + DOORWAY.tall,
+    door: true,
+    lit: false,
+  };
+  const windows: HouseOpening[] = [];
   for (const glow of lit) {
     const side = [0, 1, 2, 3].reduce((best, each) => {
       const distance = (face: number) =>
@@ -322,17 +356,22 @@ function house(
     }, 0);
     const { at: start, out } = faceOf(rect, side);
     const along = (glow[0]! - start[0]) * -out[1] + (glow[1]! - start[1]) * out[0];
-    opening(
-      mesh,
-      [COLOUR.lanternGlass, 0],
-      rect,
-      side,
-      along,
-      WINDOW.wide * 1.1,
-      glow[2]! - WINDOW.tall / 2,
-      glow[2]! + WINDOW.tall / 2,
-    );
+    const [bottom, top] = [glow[2]! - WINDOW.tall / 2, glow[2]! + WINDOW.tall / 2];
+    const window = { side, along, wide: WINDOW.wide * 1.1, bottom, top, door: false, lit: true };
+    if (over(window, doorway)) doorway = { ...doorway, lit: true };
+    else if (!windows.some((each) => over(each, window))) windows.push(window);
   }
+  const sill = floor + (eaves - floor) * 0.6;
+  for (const side of [0, 1, 2, 3]) {
+    const { run } = faceOf(rect, side);
+    for (const along of [-run / 4, run / 4]) {
+      if (side === door && Math.abs(along) < DOORWAY.wide) continue;
+      const [bottom, top] = [sill - WINDOW.tall / 2, sill + WINDOW.tall / 2];
+      const window = { side, along, wide: WINDOW.wide, bottom, top, door: false, lit: false };
+      if (![doorway, ...windows].some((each) => over(each, window))) windows.push(window);
+    }
+  }
+  return [doorway, ...windows];
 }
 
 /** A tower: its walls up to a cornice, merlons round its head, and its slits. */

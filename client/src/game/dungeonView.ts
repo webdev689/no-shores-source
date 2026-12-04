@@ -126,8 +126,9 @@ type Drawn = {
   /** The relics as they last turned (`dungeonRelics.ts`), and the step of their turn they stand at. */
   relics: Buffers | null;
   relicStep: number;
-  /** The Chasms' moving platforms as last drawn, built each frame into buffers of their own. */
+  /** The Chasms' moving platforms as last drawn and where they stood, built again only as one moves. */
   platforms: Buffers | null;
+  platformsKey: string;
   /** The owner's CC0 picks it wears, where their pack had come when it was set. */
   readonly cc0: Cc0 | null;
   /** The light the player carries, while they carry one. */
@@ -375,6 +376,7 @@ export class DungeonView {
       relics: relics ? this.buffersOf(relics, book) : null,
       relicStep: 0,
       platforms: null,
+      platformsKey: '',
       cc0: dressing.cc0 ?? null,
       carried: null,
     };
@@ -467,11 +469,12 @@ export class DungeonView {
     drawn.breaks = resting.length > 0 ? this.buffersOf(meshOf(resting), drawn.book) : null;
   }
 
-  /** The Chasms' moving platforms as `lay` lays them where the room's clock puts them this frame
-   *  (`dungeonPlatforms.ts`), written over the buffers they stand in; none without `lay`. */
-  setPlatforms(lay: ((mesh: MeshBuilder) => void) | null): void {
+  /** The Chasms' moving platforms as `lay` lays them at the room's clock (`dungeonPlatforms.ts`), written over their
+   *  buffers only as `key` (where they stand) changes; none without `lay`. */
+  setPlatforms(lay: ((mesh: MeshBuilder) => void) | null, key: string): void {
     const drawn = this.drawn;
-    if (!drawn || !lay) return;
+    if (!drawn || !lay || key === drawn.platformsKey) return;
+    drawn.platformsKey = key;
     const mesh = meshBuilder();
     lay(mesh);
     drawn.platforms = this.buffersOf(mesh.model(), drawn.book, drawn.platforms);

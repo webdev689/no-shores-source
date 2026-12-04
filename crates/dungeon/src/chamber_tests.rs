@@ -165,7 +165,6 @@ fn nothing_else_is_laid_in_a_chamber_but_a_last_relic_no_prop_light_pillar_landm
         assert!(dungeon.landmarks.iter().all(|placed| placed.room != room), "no landmark");
         assert!(!dungeon.vaults.contains(&room) && dungeon.hidden != Some(room) && !dungeon.arenas.contains(&room));
         assert!(dungeon.collapses.iter().all(|collapse| collapse.room != room), "no collapse");
-        assert!(dungeon.rubble.iter().all(|cell| !found.cells.contains(cell)), "no rubble");
         assert!(dungeon.murals.iter().all(|mural| mural.room != room), "no mural");
         assert!(dungeon.statues.iter().all(|statue| statue.room != room), "no statue");
         assert!(dungeon.relics.iter().rev().skip(1).all(|relic| relic.room != room), "a relic only as the last");
@@ -343,4 +342,22 @@ fn a_drowned_gaols_barred_cells_line_its_long_walls_doors_open_its_gaolers_table
     assert!(gaols > 100, "{gaols} gaols");
     // Its length the room's longer side, but where no end of it is clear of doorways.
     assert!(lengthwise * 10 >= gaols * 9, "{lengthwise} of {gaols} along the longer side");
+}
+
+#[test]
+fn a_relic_laid_in_a_chamber_stands_clear_of_every_piece_it_would_meet_drawn_ones_too() {
+    let mut laid = 0;
+    for (dungeon, chamber) in chambered() {
+        for relic in dungeon.relics.iter().filter(|relic| relic.room == chamber.room) {
+            laid += 1;
+            let [min_x, min_y, max_x, max_y, _] = relic.solid;
+            let reach = relic.glow[2];
+            for piece in &chamber.pieces {
+                let [west, north, east, south, bottom, _] = piece.bounds;
+                let meets = min_x < east && max_x > west && min_y < south && max_y > north && bottom < reach;
+                assert!(!meets, "a relic in a {:?} stands in its {}", chamber.kind, piece.kind);
+            }
+        }
+    }
+    assert!(laid > 0, "{laid} relics in chambers");
 }

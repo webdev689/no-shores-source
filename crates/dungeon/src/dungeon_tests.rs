@@ -555,3 +555,20 @@ fn a_hollow_wall_is_a_rock_wall_of_a_room_neither_door_nor_portal_and_the_same_f
     let laid = Dungeon::forge_within(7, crate::style_of("mines").expect("mines"), ELITE_BLOCKS);
     assert!(laid.hollow_wall(7).is_some(), "an Elite Dungeon of mines has one");
 }
+
+#[test]
+fn an_elite_dungeons_hollow_wall_stands_where_a_walk_reaches_never_on_a_great_spaces_floor_an_arena_or_a_chamber() {
+    let mines = crate::style_of("mines").expect("mines");
+    let (mut walls, mut spaced) = (0, 0);
+    for seed in 0..300 {
+        let laid = Dungeon::forge_elite(seed, mines);
+        spaced += usize::from(
+            laid.spaces.iter().any(|space| matches!(space.kind, crate::SpaceKind::Chasm | crate::SpaceKind::Crossing)),
+        );
+        let Some(wall) = laid.hollow_wall(seed) else { continue };
+        walls += 1;
+        assert_ne!(laid.rooms[wall.room].walk, u32::MAX, "seed {seed}: struck 30 times by a body that walks there");
+        assert!(!laid.set_apart(wall.room), "seed {seed}: never a space's floor, an arena or a chamber");
+    }
+    assert!(walls > 250 && spaced > 100, "{walls} walls, {spaced} with a Chasm or a Crossing");
+}

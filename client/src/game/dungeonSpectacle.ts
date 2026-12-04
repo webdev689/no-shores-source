@@ -19,6 +19,8 @@ export const SPECTACLE = { beam: 0, pool: 1, sheet: 2, mist: 3, rings: 4 } as co
 const VERTEX_FLOATS = 8;
 /** The most quads drawn a frame. */
 const MOST_QUADS = 256;
+/** The two triangles of a quad, by its corners. */
+const TRIANGLES = [0, 1, 2, 0, 2, 3] as const;
 /** A waterfall's sheet: how far out from its wall it has fallen at its foot, how many lengths it is drawn in, and how
  *  its fall bows out (the share of the way down it is out by half). */
 const SHEET = { out: 2.4, lengths: 12, bow: 0.25 };
@@ -293,6 +295,7 @@ export class Spectacles {
   private readonly view: GPUBuffer;
   private readonly vertices: GPUBuffer;
   private readonly values = new Float32Array(MOST_QUADS * 6 * VERTEX_FLOATS);
+  private readonly looking = new Float32Array(20);
   private bound: { depth: GPUTexture; group: GPUBindGroup } | null = null;
   private shown: Shown[] = [];
   private drawn = 0;
@@ -357,18 +360,18 @@ export class Spectacles {
     const quads = spectacleQuads(this.shown, shot.eye);
     let filled = 0;
     for (const quad of quads)
-      for (const index of [0, 1, 2, 0, 2, 3]) {
-        const vertex = quad.slice(index * VERTEX_FLOATS, (index + 1) * VERTEX_FLOATS);
-        this.values.set(
-          [vertex[0]! - shot.eye[0], vertex[1]! - shot.eye[1], vertex[2]! - shot.eye[2], ...vertex.slice(3)],
-          filled,
-        );
+      for (const index of TRIANGLES) {
+        const start = index * VERTEX_FLOATS;
+        for (let float = 0; float < VERTEX_FLOATS; float += 1)
+          this.values[filled + float] = quad[start + float]! - (float < 3 ? shot.eye[float]! : 0);
         filled += VERTEX_FLOATS;
       }
     this.drawn = filled / VERTEX_FLOATS;
     if (this.drawn === 0) return;
     this.device.queue.writeBuffer(this.vertices, 0, this.values.subarray(0, filled));
-    this.device.queue.writeBuffer(this.view, 0, Float32Array.from([...fromEye.subarray(0, 16), time, 0, 0, 0]));
+    this.looking.set(fromEye.subarray(0, 16));
+    this.looking[16] = time;
+    this.device.queue.writeBuffer(this.view, 0, this.looking);
   }
 
   /** The spectacles over the finished picture `target`, hidden where the scene's `depth` (one float a pixel,

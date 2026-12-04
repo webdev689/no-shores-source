@@ -3,9 +3,9 @@
 //! elsewhere a buried city, ruined buildings in dressed stone on a grid of streets, a few of its windows lit.
 
 use crate::lane::Lane;
-use crate::sights::{Building, CRYSTALS, FUNGUS, Measured, Pier, Vista, WINDOW, gap, rect};
+use crate::sights::{Building, CRYSTALS, FUNGUS, Measured, Pier, Vista, WINDOW, from_rect, gap, rect};
 use crate::spectacle::on_face;
-use crate::{BLOCK_M, CELL_M, Dungeon, LEDGE_THICK_M, SIDES, Space, storey_floor};
+use crate::{BLOCK_M, CELL_M, Dungeon, LEDGE_THICK_M, SIDES, Space, Spectacle, storey_floor};
 
 /// A lake's water over the floor, its shore's width along the walls, and its shore's glows: how many, how far out from
 /// the wall and how high over the floor (m).
@@ -49,6 +49,7 @@ impl Dungeon {
         style: &str,
         measured: &Measured,
         piers: &[Pier],
+        spectacle: &Spectacle,
     ) -> (Vista, Vec<[f64; 4]>) {
         let Measured { interior, floor, .. } = *measured;
         // A flood's water is its lake whatever its style.
@@ -69,13 +70,21 @@ impl Dungeon {
                 .collect();
             return (Vista::Lake { level: floor + LAKE_OVER_M }, glows);
         }
-        self.city(seed, space, measured, piers)
+        self.city(seed, space, measured, piers, spectacle)
     }
 
-    /// A buried city: a building on each plot clear of the piers' feet, one a tower and one a dome, the rest houses,
+    /// A buried city: a building on each plot clear of the piers' feet and of a shaft of light, which falls on a square
+    /// of its own; one a tower and one a dome, the rest houses,
     /// colonnades of broken columns or empty, each its kind's height on its lane but never within CITY_UNDER_M of the
     /// stones; a few of its houses with a window lit, on the face toward the doorway in.
-    fn city(&self, seed: u32, space: &Space, measured: &Measured, piers: &[Pier]) -> (Vista, Vec<[f64; 4]>) {
+    fn city(
+        &self,
+        seed: u32,
+        space: &Space,
+        measured: &Measured,
+        piers: &[Pier],
+        spectacle: &Spectacle,
+    ) -> (Vista, Vec<[f64; 4]>) {
         let Measured { floor, ref eyes, .. } = *measured;
         let (column, row) = self.squares[space.block];
         let (west, north) = (column as f64 * BLOCK_M, row as f64 * BLOCK_M);
@@ -89,6 +98,10 @@ impl Dungeon {
                 [x, y, x + PLOT_CELLS as f64 * CELL_M, y + PLOT_CELLS as f64 * CELL_M]
             })
             .filter(|plot| piers.iter().all(|pier| gap(rect(&pier.foot), *plot) >= PIER_CLEAR_M))
+            .filter(|plot| match *spectacle {
+                Spectacle::Beam { at, radius, .. } => from_rect(at, *plot) >= radius,
+                _ => true,
+            })
             .collect();
         if plots.is_empty() {
             return (Vista::City { buildings: Vec::new() }, Vec::new());

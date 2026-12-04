@@ -139,8 +139,8 @@ export function stone(
     corner(-1, 1, 1),
   ];
   const side = (corners: readonly Point[], normal: Point) => face(mesh, picture, corners, normal, middle[2] + size[2]);
-  side([bottomOne, bottomTwo, topTwo, topOne], [-sine, -cosine, 0]);
-  side([bottomThree, bottomFour, topFour, topThree], [sine, cosine, 0]);
+  side([bottomOne, bottomTwo, topTwo, topOne], [sine, -cosine, 0]);
+  side([bottomThree, bottomFour, topFour, topThree], [-sine, cosine, 0]);
   side([bottomFour, bottomOne, topOne, topFour], [-cosine, -sine, 0]);
   side([bottomTwo, bottomThree, topThree, topTwo], [cosine, sine, 0]);
   side([topOne, topTwo, topThree, topFour], [0, 0, 1]);

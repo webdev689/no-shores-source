@@ -11,7 +11,7 @@ import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
 import { platformsMesh } from './dungeonJoins.ts';
-import { platformCues, platformsOf, standPlatforms } from './dungeonPlatforms.ts';
+import { platformCues, platformsOf, shareAt, standPlatforms } from './dungeonPlatforms.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
 import { CC0_PACK, loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
 import type { PassagePlan } from '../rules/passageRules.ts';
@@ -26,6 +26,7 @@ import { BREAK_DUST } from '../combat/breakDust.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { Gpu } from '../gpu.ts';
+import { ROOM_TICK_S } from '../sky/worldClock.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { FigureView } from './figureView.ts';
 import type { Foot, FootFrame } from './foot.ts';
@@ -229,7 +230,12 @@ export class DungeonDrawers {
     // The Chasms' platforms where the room's clock puts them for the player's own step, grinding as they glide.
     const [platformed, tick] = [dungeon && platformsOf(dungeon).length > 0 ? dungeon : null, foot.platformTick ?? 0];
     if (platformed) standPlatforms(platformed, tick);
-    this.view.setPlatforms(platformed && ((mesh) => platformsMesh(mesh, platformed, tick)));
+    const stood = platformed
+      ? platformsOf(platformed)
+          .map((each) => shareAt(each, tick * ROOM_TICK_S))
+          .join()
+      : '';
+    this.view.setPlatforms(platformed && ((mesh) => platformsMesh(mesh, platformed, tick)), stood);
     const grinds = platformed && this.ground !== null ? platformCues(platformed, this.ground, tick) : [];
     this.ground = platformed && tick;
     playCues(worldOutput(), [...breaks.broke, ...grinds], shown.shot.eye, [0, 0]);

@@ -494,3 +494,22 @@ fn a_chasms_floor_holds_a_lake_or_a_buried_city_by_its_style_and_a_space_floor_o
     }
     assert!(lakes > 100 && cities > 200 && windows > 600, "{lakes} lakes, {cities} cities, {windows} windows");
 }
+
+#[test]
+fn a_shaft_of_light_over_a_buried_city_falls_clear_of_its_buildings() {
+    let mut lit = 0;
+    for dungeon in DUNGEONS.iter() {
+        for space in &dungeon.spaces {
+            let (Spectacle::Beam { at, radius, .. }, Vista::City { buildings }) =
+                (&space.sights.spectacle, &space.sights.vista)
+            else {
+                continue;
+            };
+            lit += 1;
+            for (kind, footprint, _) in buildings {
+                assert!(from_rect(*at, *footprint) >= *radius, "a {kind:?} under the shaft of light");
+            }
+        }
+    }
+    assert!(lit > 100, "{lit} shafts over a city");
+}

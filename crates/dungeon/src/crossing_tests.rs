@@ -108,3 +108,28 @@ fn a_floods_floats_rise_from_its_lake_to_its_doorways_floor_by_a_wheel_on_its_en
     }
     assert!(floats > 2000, "{floats} floats");
 }
+
+#[test]
+fn a_drawbridges_lever_on_a_turn_stands_to_its_outer_side_past_the_way_it_came_by() {
+    let middle = |box_: &[f64; 6]| [(box_[0] + box_[2]) / 2.0, (box_[1] + box_[3]) / 2.0];
+    let mut turns = 0;
+    for (_, space, crossing) in crossings(CrossingKind::Drawbridge) {
+        for (nth, lever) in crossing.levers.iter().enumerate() {
+            let at = crossing.platforms[nth];
+            if at == 0 {
+                continue;
+            }
+            let [here, before, onto] =
+                [middle(&space.ledges[at]), middle(&space.ledges[at - 1]), middle(&crossing.opens[nth])];
+            let came = [here[0] - before[0], here[1] - before[1]];
+            let goes = [onto[0] - here[0], onto[1] - here[1]];
+            if came[0] * goes[1] - came[1] * goes[0] == 0.0 {
+                continue;
+            }
+            turns += 1;
+            let [x, y] = middle(lever);
+            assert!((x - here[0]) * came[0] + (y - here[1]) * came[1] > 0.0, "past the way in, not across it");
+        }
+    }
+    assert!(turns > 300, "{turns} levers on turns");
+}

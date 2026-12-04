@@ -318,7 +318,7 @@ impl Dungeon {
         };
         sights.glows.extend(spectacle_glows(&sights.spectacle));
         if matches!(space.kind, SpaceKind::Chasm | SpaceKind::Crossing) {
-            let (vista, glows) = self.vista(seed, space, style, &measured, &sights.piers);
+            let (vista, glows) = self.vista(seed, space, style, &measured, &sights.piers, &sights.spectacle);
             sights.vista = vista;
             sights.glows.extend(glows);
         }

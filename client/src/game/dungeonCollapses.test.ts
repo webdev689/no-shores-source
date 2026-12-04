@@ -17,7 +17,16 @@ import {
   smashedProp,
 } from './dungeonBreakables.ts';
 import { DungeonView } from './dungeonView.ts';
-import { comingMesh, dustOf, fallingPillars, landsAfter, ringLight, RUBBLE, tremorAt } from './dungeonCollapses.ts';
+import {
+  comingMesh,
+  dustOf,
+  fallingPillars,
+  landsAfter,
+  ringLight,
+  RUBBLE,
+  stone,
+  tremorAt,
+} from './dungeonCollapses.ts';
 import { rubbleMesh } from './dungeonRubble.ts';
 import { worksCrossing } from './dungeonCrossings.ts';
 import { planeKits } from './dungeonDressing.ts';
@@ -426,5 +435,30 @@ test('each frame of a fall writes only what moves, over the buffers it already h
     assert.deepEqual(written, sizes, `only what moves is written at ${seconds} s`);
     if (Math.max(...sizes) <= largest) assert.deepEqual(made, [], `no buffer made at ${seconds} s`);
     largest = Math.max(largest, ...sizes);
+  }
+});
+
+test('a stone faces every side outward whichever way it is turned, so none is culled from outside', () => {
+  for (const turn of [0, Math.PI / 4 + 0.1, Math.PI / 2, (3 * Math.PI) / 4 - 0.1, Math.PI, -Math.PI / 2]) {
+    const mesh = meshBuilder();
+    const middle = [2, 3, 1] as const;
+    stone(mesh, [0, 0], middle, [1.2, 0.8, 0.6], turn, () => 0.5);
+    const model = mesh.model();
+    const corner = (index: number) => [0, 1, 2].map((axis) => model.positions[index * 3 + axis]!);
+    for (let nth = 0; nth < model.indices.length; nth += 3) {
+      const [one, two, three] = [0, 1, 2].map((which) => corner(model.indices[nth + which]!));
+      const [side, other] = [
+        two!.map((value, axis) => value - one![axis]!),
+        three!.map((value, axis) => value - one![axis]!),
+      ];
+      const facing = [
+        side[1]! * other[2]! - side[2]! * other[1]!,
+        side[2]! * other[0]! - side[0]! * other[2]!,
+        side[0]! * other[1]! - side[1]! * other[0]!,
+      ];
+      const out = [0, 1, 2].map((axis) => (one![axis]! + two![axis]! + three![axis]!) / 3 - middle[axis]!);
+      const dot = facing.reduce((sum, value, axis) => sum + value * out[axis]!, 0);
+      assert.ok(dot > 0, `turned ${turn.toFixed(2)}: a face wound inward`);
+    }
   }
 });

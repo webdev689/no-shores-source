@@ -74,11 +74,23 @@ impl Dungeon {
             let relic = self.nearest_middle(room, found.cells.len()).into_iter().find_map(|cell| {
                 let [x, y] = self.centre(cell);
                 let solid = [x - half, y - half, x + half, y + half, floor + RELIC_PLINTH_M];
+                let top = floor + RELIC_PLINTH_M;
+                // In a chamber, clear of every piece it would meet, its rails and hull drawn alone among them.
+                let meets = |piece: &crate::ChamberPiece| {
+                    let [west, north, east, south, bottom, _] = piece.bounds;
+                    solid[0] < east
+                        && solid[2] > west
+                        && solid[1] < south
+                        && solid[3] > north
+                        && bottom < top + RELIC_LIGHT_M
+                };
                 let fits = self.bare(room, cell)
-                    && !self.chamber.as_ref().is_some_and(|chamber| chamber.cells.contains(&cell))
+                    && !self
+                        .chamber
+                        .as_ref()
+                        .is_some_and(|chamber| chamber.cells.contains(&cell) || chamber.pieces.iter().any(meets))
                     && standing.clear(self, &solid, found.storey)
                     && self.walk_holds_without(room, cell);
-                let top = floor + RELIC_PLINTH_M;
                 fits.then_some(Relic { room, cell, at: [x, y, top], solid, glow: [x, y, top + RELIC_LIGHT_M] })
             });
             if let Some(relic) = relic {

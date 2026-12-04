@@ -29,9 +29,10 @@ thread_local! {
 
 type Crossings = (Vec<movement::Block>, Vec<(usize, movement::Block)>, Vec<usize>);
 
-/// Keeps `blocks` as the course predicted on, a Breach's run's forgotten.
+/// Keeps `blocks` as the course predicted on, a Breach's run's and a dungeon's Crossings forgotten.
 pub(crate) fn keep_course(blocks: movement::Blocks) {
     BREACH.with(|kept| kept.set(None));
+    CROSSINGS.with(|kept| *kept.borrow_mut() = Crossings::default());
     COURSE.with(|course| *course.borrow_mut() = blocks);
 }
 
@@ -87,8 +88,8 @@ pub fn set_dungeon(text: &[u8]) -> bool {
         _ => Vec::new(),
     };
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
-    CROSSINGS.with(|kept| *kept.borrow_mut() = (pads.clone(), opens, Vec::new()));
-    keep_course(movement::Blocks::new(pads));
+    keep_course(movement::Blocks::new(pads.clone()));
+    CROSSINGS.with(|kept| *kept.borrow_mut() = (pads, opens, Vec::new()));
     true
 }
 
@@ -149,7 +150,7 @@ pub fn set_platform_ticks(before: u64, tick: u64) {
 pub fn set_passage(text: &[u8]) -> bool {
     let Some((floor, blocks)) = crate::passage_room_door::ground_of(text) else { return false };
     FLOOR.with(|kept_floor| *kept_floor.borrow_mut() = floor);
-    COURSE.with(|course| *course.borrow_mut() = movement::Blocks::new(blocks));
+    keep_course(movement::Blocks::new(blocks));
     true
 }
 
@@ -229,7 +230,12 @@ pub fn predict(bytes: &[u8]) -> Vec<u8> {
                 .map(|(other, seen)| (*other, [seen.body.x, seen.body.y, seen.body.z]))
                 .collect();
             // A ball meets a dungeon's platforms where they stand at its input's tick, as the room flies it.
-            let met: Vec<Block> = blocks.iter().copied().chain(platform_blocks(floor.platforms(), ticks.1)).collect();
+            let platforms = floor.platforms();
+            let met: std::borrow::Cow<'_, [Block]> = if platforms.is_empty() {
+                std::borrow::Cow::Borrowed(&blocks)
+            } else {
+                blocks.iter().copied().chain(platform_blocks(platforms, ticks.1)).collect()
+            };
             let stop = match combat::shots::fly(&shot, &met, &*floor, &bodies) {
                 combat::shots::Flight::Stopped { at, .. } => at,
                 combat::shots::Flight::Flying(flown) => flown.at,

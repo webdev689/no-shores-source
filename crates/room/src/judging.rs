@@ -493,6 +493,9 @@ impl Room {
     pub(crate) fn fly_shots(&mut self) {
         let shots = std::mem::take(&mut self.shots);
         let everyone = self.fighters();
+        // A dungeon's platforms stand where the clock puts them for every shot this tick, so their course is made once.
+        let platformed = (!shots.is_empty() && !self.floor.platforms().is_empty())
+            .then(|| self.shot_course(self.clock).into_owned());
         for (shot, loosed) in shots {
             let Some(side) = self.fighter(shot.owner).map(|owner| owner.side) else { continue };
             // A player the foes leave be is passed by: the shot was loosed at another.
@@ -501,7 +504,8 @@ impl Room {
                 .filter(|(id, fighter)| fighter.side != side && !fighter.dead() && !self.spares(shot.owner, *id))
                 .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
                 .collect();
-            let flight = self.ring_stops(&shot, fly(&shot, &self.shot_course(self.clock), &self.floor, &bodies));
+            let course = platformed.as_deref().unwrap_or(&self.blocks);
+            let flight = self.ring_stops(&shot, fly(&shot, course, &self.floor, &bodies));
             if let Flight::Stopped { at, .. } = flight
                 && combat::shots::shot_numbers(shot.ranged).0 <= 0.0
             {

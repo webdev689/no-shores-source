@@ -329,11 +329,13 @@ impl Room {
         }
     }
 
-    /// As the room's chests are drawn again: every broken breakable waits to stand again.
+    /// As the room's chests are drawn again: every broken breakable waits to stand again, and no flood still rising
+    /// rises, so a wheel stands again only over sunk water.
     pub(crate) fn mend_breakables(&mut self) {
         for each in self.finds.breakables.list.iter_mut().filter(|each| !each.standing) {
             each.waits = true;
         }
+        self.finds.breakables.rising.clear();
     }
 
     /// Each tick: each flood whose water has risen stands its floats; each breakable waiting stands again once no

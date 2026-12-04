@@ -182,6 +182,26 @@ fn a_wheel_stood_again_before_its_water_has_risen_raises_nothing() {
 }
 
 #[test]
+fn a_flood_still_rising_as_the_chests_are_drawn_again_never_rises_and_its_wheel_stands_again_with_it_sunk() {
+    let (mut room, laid, space, player) = crossing_room(CrossingKind::Flood);
+    let crossing = crossing(&space);
+    let wheel = piece(&room, Kind::Wheel, crossing.levers[0]);
+    beside(&mut room, player, &space.ledges[0], &crossing.levers[0]);
+    swing(&mut room, player);
+    // Drawn again while the player still stands at the wheel, over the space: the wheel waits for them to go.
+    room.finds.drawn = false;
+    for _ in 0..CROSSING_RISE_TICKS + 10 {
+        room.tick();
+    }
+    assert!(room.finds.breakables.list[wheel + 1].standing, "the drawing again stopped its water rising");
+    step_out(&mut room, &laid, &space, player);
+    room.tick();
+    let list = &room.finds.breakables.list;
+    assert!(list[wheel].standing && list[wheel + 1].standing, "its wheel stood again, to be turned again");
+    assert!(crossing.opens.iter().all(|float| laid_count(&room, float) == 0), "no float a solid");
+}
+
+#[test]
 fn a_wheel_turned_again_while_its_water_rises_lays_each_float_once() {
     let (mut room, laid, space, player) = crossing_room(CrossingKind::Flood);
     let crossing = crossing(&space);
