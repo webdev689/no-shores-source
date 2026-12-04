@@ -79,7 +79,6 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
   if (source.kind === 'dungeon' && source.tier)
     return `Found very rarely as ${source.tier === 'abyss' ? 'an Abyss' : 'an Elite'} Dungeon's run is finished.`;
   if (source.kind === 'dungeon') return "Found now and then as a dungeon's run is finished.";
-  if (source.kind === 'event') return `Found very rarely as a public event is won in ${zoneName(source.zone)}.`;
   if (source.kind === 'felled') return `Found very rarely on a foe felled in ${zoneName(source.zone)}.`;
   if (source.kind === 'waves')
     return `Found very rarely as the airship's waves are beaten in ${forestName(source.forest)}.`;

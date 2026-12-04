@@ -39,7 +39,7 @@ const quest = (from: number, step: ForestQuestState['step'], week = 2900): Fores
 });
 
 test("the page's note reach and questline depths are the room's", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
   const room = JSON.parse(written) as Record<string, number>;
   assert.deepEqual(

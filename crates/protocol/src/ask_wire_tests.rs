@@ -39,7 +39,6 @@ fn every_ask() -> Vec<Asked> {
         Asked::Gather { node: 2 },
         Asked::GatherDone { node: 2, clean: true },
         Asked::GatherDone { node: 3, clean: false },
-        Asked::OpenChest { chest: 41 },
         Asked::StopGather,
         Asked::CutColours,
         Asked::Scavenge { wreck: 3 },

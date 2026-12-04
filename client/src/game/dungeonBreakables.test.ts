@@ -115,7 +115,7 @@ test('a wall already broken as the dungeon is first heard lies as rubble at once
 });
 
 test("the page's break event and a shot's reach on a breakable are the room's", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

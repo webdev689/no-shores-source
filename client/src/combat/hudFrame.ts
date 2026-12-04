@@ -4,7 +4,7 @@ import type { FighterView } from '../rules/fighters.ts';
 import type { Block, Body } from '../rules/movementRules.ts';
 import { ABILITY_KEYS, type AbilityState } from './abilityBar.ts';
 import type { MarkedFoe } from './foeBars.ts';
-import type { PublicShown } from './publicBanner.ts';
+import type { PlaceShown } from './banner.ts';
 import type { CrosshairFrame } from './reticle.ts';
 import type { PlatedPlayer } from './playerPlates.ts';
 import { type ArmsShown, LOADOUT_KEYS, type WeaponRows } from './weapons.ts';
@@ -59,8 +59,9 @@ export interface HudFrame {
   readonly ammoFull?: boolean;
   /** The loadouts as the weapons' rows show them; none hides them. */
   readonly arms?: ArmsShown | null;
-  /** The zone's public event as the display shows it; none where the zone holds none. */
-  readonly public?: PublicShown | null;
+  /** The place's banner, its compass marks, its call and its foul water as the display shows them; none where the
+   *  place shows none. */
+  readonly place?: PlaceShown | null;
   /** Where the houses' roads' next goal stands in the room (x, y), which the compass marks; none for none. */
   readonly questAt?: readonly [number, number] | null;
   /** Every other player as their plate over their head is drawn; none for none. */

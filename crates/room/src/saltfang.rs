@@ -390,7 +390,7 @@ impl Room {
     /// The Old Saltworm at its den's middle, a Miniboss at the Throat's level, as a post of its own so the cache by it
     /// opens as it falls; its post, or none while the room has no room for it.
     fn stand_worm(&mut self, throat: &Throat) -> Option<usize> {
-        if self.living_foes() + 1 > self.others_most() {
+        if self.living_foes() + 1 > self.foes_most {
             return None;
         }
         let at = throat.den_at;
@@ -461,7 +461,7 @@ impl Room {
     fn throat_wave(&mut self, throat: &mut Throat, living: &[[f64; 3]]) {
         throat.waves.retain(|id| self.foes.get(id).is_some_and(|foe| !foe.fighter.dead()));
         let count = living.len().clamp(2, 4).min(THROAT_FOES_MOST.saturating_sub(throat.waves.len()));
-        if count == 0 || throat.way.is_empty() || self.living_foes() + count > self.others_most() {
+        if count == 0 || throat.way.is_empty() || self.living_foes() + count > self.foes_most {
             return;
         }
         let along = |at: &[f64; 3]| {

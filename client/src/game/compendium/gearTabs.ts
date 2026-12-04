@@ -22,7 +22,7 @@ export const PLACES = [
     source: 0,
     key: 'world',
     heading: 'The world',
-    from: "Opened from the Vestiges found across the islands: patrols, missions, public events and the sea's fights.",
+    from: "Opened from the Vestiges found across the islands: patrols, missions and the sea's fights.",
   },
   { source: 2, key: 'dungeon', heading: 'Dungeons', from: "Dropped in a patrol's dungeons, at any tier." },
   {

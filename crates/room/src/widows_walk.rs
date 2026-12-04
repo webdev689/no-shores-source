@@ -6,7 +6,6 @@
 //! against the rail for each of the company who has not had it, given as the framework's one call gives it
 //! (`gear::Character::finish_quest`).
 
-use crate::public::PublicMark;
 use crate::sighting::daylight_at;
 use crate::{Dropped, Floor, PlayerId, Room};
 use ::foes::Rank;
@@ -14,6 +13,7 @@ use ::foes::roster::{REEVE, RUNNER};
 use combat::fighter::FighterId;
 use combat::sight::{apart, bearing};
 use core::f64::consts::TAU;
+use movement::Terrain;
 use movement::blocks::ground_at;
 
 /// Where the mission is: the node, and the place its layout names.
@@ -61,10 +61,12 @@ pub const SIGNAL_EVERY_TICKS: u64 = 14 * 60;
 pub const REEVE_AFTER_TICKS: u64 = 6 * 60;
 /// The square of navmesh baked round the light for the Reeve, its stair and gallery among it, metres.
 const LIGHT_SQUARE_M: f64 = 8.0;
+/// How far past that square its navmesh is baked, so its foes fight a player shooting in from beyond it.
+const SQUARE_PAST: f64 = 16.0;
 /// How far from his post on the gallery the Reeve is held, metres.
 const REEVE_LEASH_M: f64 = 12.0;
 
-/// The marks the page draws of it, with the public events' (`public::seen`): the lamp, its state the mission's phase,
+/// The marks the page draws of it: the lamp, its state the mission's phase,
 /// its number the signal-men still to come or standing, its health the share of `FIRES_LOSE` lit; and each fire, its
 /// state cold or lit.
 pub const LAMP: u8 = 9;
@@ -116,13 +118,6 @@ pub(crate) struct Walk {
 }
 
 impl Walk {
-    /// The signal-men still to come or standing with their fire cold.
-    fn coming(&self, room: &Room) -> u32 {
-        let standing =
-            self.men.iter().filter(|man| man.kindled.is_none_or(|tick| tick > room.clock) && alive(room, man.foe));
-        self.to_come + standing.count() as u32
-    }
-
     fn lit(&self) -> usize {
         self.fires.iter().filter(|(_, lit)| *lit).count()
     }
@@ -302,9 +297,28 @@ impl Room {
         walk.phase = Phase::Waiting;
     }
 
-    /// The navmesh round the light, its stair and gallery among it, as a public event's ground's is baked.
+    /// The navmesh round the light, its stair and gallery among it, baked among the boxes inside it alone.
     pub(crate) fn light_square(&self, middle: [f64; 2]) -> navmesh::NavMesh {
-        crate::public::square(&self.floor, &self.blocks, (middle, LIGHT_SQUARE_M), &[])
+        let past = LIGHT_SQUARE_M + SQUARE_PAST;
+        let bounds = navmesh::Bounds {
+            min_x: middle[0] - past,
+            min_y: middle[1] - past,
+            max_x: middle[0] + past,
+            max_y: middle[1] + past,
+        };
+        let inside = |block: &&movement::Block| {
+            block.min_x < bounds.max_x
+                && block.max_x > bounds.min_x
+                && block.min_y < bounds.max_y
+                && block.max_y > bounds.min_y
+        };
+        let walked: Vec<movement::Block> = self.blocks.iter().filter(inside).copied().collect();
+        navmesh::NavMesh::bake_on(&walked, &self.floor, bounds, &navmesh::AGENT)
+    }
+
+    /// A point on the ground: its height there. Used by Widow's Walk alone.
+    pub(crate) fn on_ground(&self, [x, y]: [f64; 2]) -> [f64; 3] {
+        [x, y, self.floor.height_at(x, y)]
     }
 
     /// The warning-fire points round the light, on dry ground, spread round it as far as the land lets them.
@@ -463,28 +477,6 @@ impl Room {
             }
             let item = gear::vestige::named_item(0, named, named.kind.slot());
             self.lay_drop(player, Dropped::Item(item, walk.level), rail);
-        }
-    }
-
-    /// The marks the page draws of it, once the light is found: the lamp, dark (its door shut) or burning, whose
-    /// phase it shows; and, once the Long Wait has begun, each fire.
-    pub(crate) fn walk_marks(&self, marks: &mut Vec<PublicMark>) {
-        let walk = &self.quests.walk;
-        let Some((middle, floor)) = walk.light else { return };
-        let health = walk.lit() as f32 / FIRES_LOSE as f32;
-        let at = [middle[0], middle[1], floor + 1.2];
-        marks.push(PublicMark { kind: LAMP, id: walk.coming(self), at, health, state: walk.phase as u8 });
-        if matches!(walk.phase, Phase::Dark | Phase::Burning) {
-            return;
-        }
-        for (nth, (at, lit)) in walk.fires.iter().enumerate() {
-            marks.push(PublicMark {
-                kind: WARNING_FIRE,
-                id: nth as u32,
-                at: *at,
-                health: 1.0,
-                state: if *lit { LIT } else { COLD },
-            });
         }
     }
 }

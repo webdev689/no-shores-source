@@ -468,10 +468,9 @@ impl Room {
     }
 
     /// One of the Waking's foes: at the company's tier's level, shielded as any foe may be (`breach_shield`), dropping
-    /// nothing, hunting the nearest living player; none while the room stands as many as it may beside a running
-    /// public event's (`others_most`).
+    /// nothing, hunting the nearest living player; none while the room stands as many as it may.
     fn stand_gate_foe(&mut self, gate: &mut Gate, (number, rank): (u8, Rank), at: [f64; 3]) -> Option<FighterId> {
-        if self.living_foes() >= self.others_most() {
+        if self.living_foes() >= self.foes_most {
             return None;
         }
         let tier = gate.held_by.as_ref().and_then(|run| gate.companies.get(run)).and_then(|company| company.tier);

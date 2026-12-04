@@ -278,11 +278,9 @@ export function paintLand(
   return place;
 }
 
-/** What moves on the land's map, ink pixels to the whole pixel, so a player moving within one paints nothing: the
- *  public event running, ringed at its ground with its name and the time it has left, and each other player on the
- *  map (one off it is neither dotted nor named in the table). */
+/** What moves on the land's map, ink pixels to the whole pixel, so a player moving within one paints nothing: each
+ *  other player on the map (one off it is neither dotted nor named in the table). */
 export function marksOf(painting: Pick<LandPainting, 'sheet' | 'view' | 'ink' | 'moving'>): {
-  readonly events: readonly { readonly at: Point2; readonly words: string }[];
   readonly others: readonly { readonly at: Point2; readonly company: boolean }[];
 } {
   const { sheet, view, ink, moving } = painting;
@@ -292,16 +290,14 @@ export function marksOf(painting: Pick<LandPainting, 'sheet' | 'view' | 'ink' | 
   ];
   const onMap = ([x, y]: Point2) => x >= 0 && y >= 0 && x <= ink.width && y <= ink.height;
   return {
-    events: (moving?.events ?? []).map((event) => ({ at: inked(event.at), words: `${event.name} ${event.clock}` })),
     others: (moving?.others ?? [])
       .map((other) => ({ at: inked(other.at), company: other.company }))
       .filter((other) => onMap(other.at)),
   };
 }
 
-/** Paints `marks` over the land's sheet as `paintLand` painted it: each public event running ringed in the route's
- *  red-brown, its words beside it; each other player's dot; and the player's arrow over all; none of them over the
- *  map's edge or the table standing at `table`. */
+/** Paints `marks` over the land's sheet as `paintLand` painted it: each other player's dot; and the player's arrow over
+ *  all; none of them over the map's edge or the table standing at `table`. */
 function paintMarks(
   painter: Painter,
   inkAt: { readonly x: number; readonly y: number },
@@ -325,18 +321,6 @@ function paintMarks(
     draw();
     painter.restore();
   };
-  for (const event of marks.events) {
-    local(event.at, () => {
-      painter.beginPath();
-      painter.arc(0, 0, GLYPH_HALF + 3, 0, 2 * Math.PI);
-      painter.strokeStyle = ROUTE;
-      painter.lineWidth = 1.6;
-      painter.stroke();
-      painter.font = `500 ${PORT_PX}px ${FACE}`;
-      painter.textAlign = 'left';
-      word(painter, event.words, GLYPH_HALF + 6, 0, ROUTE);
-    });
-  }
   for (const other of marks.others) local(other.at, () => paintDot(painter, other.company));
   if (player) {
     const stands: Point2 = [(player.at[0] - view.left) * view.scale, (player.at[1] - view.top) * view.scale];

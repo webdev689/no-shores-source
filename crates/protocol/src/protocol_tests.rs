@@ -13,8 +13,6 @@ use room::sea::Ship;
 use room::{Event, FoeSeen, Seen};
 use room::{EventKind, How};
 
-use crate::public_wire_tests::public;
-
 /// An input with these controls and nothing else.
 fn input(sequence: u32, controls: Controls) -> Input {
     Input { sequence, intent: Intent { controls, ..Intent::default() }, ..Input::default() }
@@ -76,7 +74,7 @@ pub fn foes() -> Vec<FoeSeen> {
         level: 7,
         shield: Some(gear::element::Shield::whole(gear::Element::Cosmic, 80.0)),
         companion: None,
-        name: "The Warden of the Fissure",
+        name: "The Tithe Reeve",
         arrival: Some(room::FoeArrival { kind: room::Bringer::Airship, from: 3, drops: 1230, lands: 1290 }),
     };
     // An officer ashore beside player 9: a hostile swordsman's figure on the players' side.
@@ -296,7 +294,6 @@ pub(crate) fn snapshot<'snapshot>(
     players: &'snapshot [Seen],
     foes: &'snapshot [FoeSeen],
     (shots, lines, plates): Happened<'snapshot>,
-    public: &'snapshot room::public::PublicSeen,
 ) -> Snapshot<'snapshot> {
     Snapshot {
         tick: 1234,
@@ -318,7 +315,6 @@ pub(crate) fn snapshot<'snapshot>(
         spells: &SPELLS,
         cache: &[],
         revives: None,
-        public: Some(public),
         encounter: Some(&crate::encounter_wire_tests::ENCOUNTER),
         outpost: 0,
         breach: None,
@@ -457,8 +453,8 @@ fn a_welcome_and_snapshots_read_back_to_the_bit() {
     let plain = flatbuffers::root::<messages::FromRoom>(&plain).unwrap().joined().unwrap();
     assert_eq!((plain.node(), plain.bounds().is_none()), (None, true));
 
-    let (players, foes, shots, lines, plates, public) = (players(), foes(), shots(), lines(), plates(), public());
-    let bytes = snapshot_bytes(&snapshot(&players, &foes, (&shots, &lines, &plates), &public));
+    let (players, foes, shots, lines, plates) = (players(), foes(), shots(), lines(), plates());
+    let bytes = snapshot_bytes(&snapshot(&players, &foes, (&shots, &lines, &plates)));
     let read = flatbuffers::root::<messages::FromRoom>(&bytes).unwrap().snapshot().unwrap();
     assert_eq!(read.tick(), 1234);
     assert_eq!(crate::plates_wire::plates_of(read.plates()), plates);
@@ -491,23 +487,13 @@ fn a_welcome_and_snapshots_read_back_to_the_bit() {
     let arriving = [1.0, 3.0, 1230.0, 1290.0];
     let stood = [3.0, 4.0, 3.0, 1.0, 1.0, 2.0, 7.0, 3.0, 40.0, 40.0, 200.0, 0.0, 90.0, 0.0, 0.0, 0.0, 0.0];
     assert_eq!(rest, [stood.as_slice(), arriving.as_slice()].concat());
-    assert_eq!(foe.name(), Some("The Warden of the Fissure"), "the name it stands under crosses");
-    let event = read.public_event().unwrap();
-    let counts = (event.kind(), event.phase(), event.ticks_left(), event.next_kind(), event.next_ticks());
-    assert_eq!(counts, (1, 1, 12_000, 2, 25_200));
-    let stood = (event.stage(), event.stages(), event.progress(), event.needed(), event.heroic(), event.bonus());
-    assert_eq!(stood, (2, 2, 11, 14, 2, true));
-    assert_eq!(event.ground().unwrap().iter().collect::<Vec<_>>(), public.ground.to_vec());
-    assert_eq!(event.next_ground().unwrap().iter().collect::<Vec<_>>(), public.next_ground.to_vec());
-    assert_eq!((event.radius(), event.heroic_ticks()), (27.5, 1_234), "how far round, and the window's ticks");
-    let marks: Vec<_> = event.marks().unwrap().iter().map(|mark| (mark.kind(), mark.id(), mark.health())).collect();
-    assert_eq!(marks, vec![(1, 0, 0.25), (5, 9, 1.0)]);
+    assert_eq!(foe.name(), Some("The Tithe Reeve"), "the name it stands under crosses");
     let ashore = read.foes().unwrap().get(1);
     let numbers = unpack(ashore.packed().unwrap().bytes(), crate::land::FOE_NUMBERS, MIDDLE).unwrap();
     // A companion's leader, given and family names, and post (the Lookout), last.
     assert_eq!(numbers[crate::land::FOE_NUMBERS - 8..crate::land::FOE_NUMBERS - 4], [9.0, 2.0, 5.0, 4.0]);
     assert_eq!(numbers[crate::land::FOE_NUMBERS - 4..], [0.0; 4], "landed: no arrival");
-    assert_eq!(ashore.name(), None, "and no name of an event's");
+    assert_eq!(ashore.name(), None, "and no name of its own");
     let events: Vec<_> =
         read.events().unwrap().iter().map(|event| (event.tick(), event.kind(), event.how(), event.amount())).collect();
     assert_eq!(events[..2], [(1233, 3, 1, 0.0), (1234, 1, 8, 35.0)]);
@@ -596,10 +582,10 @@ fn aboard_seen() -> Vec<(PlayerId, u32, Body)> {
 fn the_bytes_for_the_clients_test_are_written() {
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).unwrap();
-    let (players, foes, shots, lines, plates, public) = (players(), foes(), shots(), lines(), plates(), public());
+    let (players, foes, shots, lines, plates) = (players(), foes(), shots(), lines(), plates());
     std::fs::write(format!("{folder}/joined.bin"), welcome()).unwrap();
     std::fs::write(format!("{folder}/taken.bin"), taken_bytes(4_294_967_290)).unwrap();
-    let snapshot = snapshot_bytes(&snapshot(&players, &foes, (&shots, &lines, &plates), &public));
+    let snapshot = snapshot_bytes(&snapshot(&players, &foes, (&shots, &lines, &plates)));
     std::fs::write(format!("{folder}/snapshot.bin"), snapshot).unwrap();
     let friend = room::friendlies::Friendly {
         traffic: 2_605,
@@ -665,8 +651,7 @@ fn an_input_pointing_at_one_earlier_input_again_and_again_is_refused_before_it_i
 
 #[test]
 fn a_dungeons_cache_crosses_in_its_snapshot_and_no_other_room_sends_one() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let cache = [12.5, 30.0, 0.0, 1.25, 1.0];
     let read = |snapshot: &Snapshot<'_>| {
         let bytes = snapshot_bytes(snapshot);
@@ -679,8 +664,7 @@ fn a_dungeons_cache_crosses_in_its_snapshot_and_no_other_room_sends_one() {
 
 #[test]
 fn what_a_hit_broke_crosses_whole_in_each_snapshot_and_a_room_with_nothing_to_break_sends_none() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let read = |snapshot: &Snapshot<'_>| {
         let bytes = snapshot_bytes(snapshot);
         let message = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message");
@@ -692,8 +676,7 @@ fn what_a_hit_broke_crosses_whole_in_each_snapshot_and_a_room_with_nothing_to_br
 
 #[test]
 fn an_abyss_runs_revives_cross_in_its_snapshot_and_every_other_room_sends_none() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let read = |snapshot: &Snapshot<'_>| {
         let bytes = snapshot_bytes(snapshot);
         flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").snapshot().expect("a snapshot").revives()
@@ -705,8 +688,7 @@ fn an_abyss_runs_revives_cross_in_its_snapshot_and_every_other_room_sends_none()
 
 #[test]
 fn a_rooms_darkness_and_each_revive_under_way_cross_in_its_snapshot_and_cost_nothing_where_there_are_none() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let reviving = [room::Reviving { fallen: 3, reviver: 7, progress: 425 }];
     let bytes = snapshot_bytes(&Snapshot { darkness: true, reviving: &reviving, ..plain });
     // The client's test reads these bytes back (`messages.test.ts`).
@@ -726,8 +708,7 @@ fn a_rooms_darkness_and_each_revive_under_way_cross_in_its_snapshot_and_cost_not
 
 #[test]
 fn a_boss_ring_standing_crosses_in_its_snapshot_and_none_is_sent_while_it_is_down() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let bytes = snapshot_bytes(&Snapshot { boss_ring: Some([2_332_758.5, 1_815_885.25, 28.0]), ..plain });
     // The client's test reads these bytes back (`messages.test.ts`).
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
@@ -787,8 +768,7 @@ fn an_outposts_asks_read_back_as_sent_and_its_plot_count_crosses_in_the_snapshot
         let sent = Input { ask: Some(room::Asked::Outpost(ask)), ..plain.clone() };
         assert_eq!(read_input(&input_bytes(&sent)).unwrap(), sent);
     }
-    let none = crate::public_wire_tests::public();
-    let bare = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let bare = snapshot(&[], &[], (&[], &[], &[]));
     let read = |snapshot: &Snapshot<'_>| {
         let bytes = snapshot_bytes(snapshot);
         flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").snapshot().expect("a snapshot").outpost()

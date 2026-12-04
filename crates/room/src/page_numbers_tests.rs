@@ -3,7 +3,6 @@
 
 use crate::asks::answer_code;
 use crate::judging::EventKind;
-use crate::public::{fissure, raid, seen};
 use gear::Refusal;
 use gear::mail::Source;
 use gear::skills;
@@ -11,18 +10,6 @@ use gear::vendor::Vendor;
 
 #[test]
 fn the_rooms_numbers_are_written_for_the_page() {
-    let events = [
-        EventKind::PublicBegun,
-        EventKind::PublicStage,
-        EventKind::ShardTaken,
-        EventKind::ShardSet,
-        EventKind::HeroicMet,
-        EventKind::HeroicMissed,
-        EventKind::PublicWon,
-        EventKind::PublicFailed,
-        EventKind::StorePlundered,
-        EventKind::ChestOpened,
-    ];
     let sources = [
         Source::LeftLying,
         Source::LeftBehind,
@@ -33,9 +20,6 @@ fn the_rooms_numbers_are_written_for_the_page() {
         Source::Gift,
         Source::Compendium,
     ];
-    // The page's test holds every event from PublicBegun to ChestOpened: numbered in a run, none left out between.
-    let numbers = events.map(|event| event as u8);
-    assert!(numbers.windows(2).all(|pair| pair[1] == pair[0] + 1), "{numbers:?}");
     // Every source, so one added fails the build here until the page has words for it.
     let numbered = |source: Source| match source {
         Source::LeftLying
@@ -82,22 +66,6 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "fishShort": answer_code(Err(Refusal::FishShort)),
     });
     let mut written = serde_json::json!({
-        "climaxes": [fissure::WARDEN_NAME, raid::MARROW_NAME],
-        "spires": fissure::SPIRES,
-        "spireSunk": fissure::SPIRE_SUNK,
-        "events": events.map(|event| (format!("{event:?}"), event as u8)),
-        "marks": {
-            "fissure": seen::FISSURE, "growth": seen::GROWTH, "store": seen::STORE, "shard": seen::SHARD,
-            "carried": seen::CARRIED, "titheTaker": seen::TITHE_TAKER, "banner": seen::BANNER,
-            "approach": seen::APPROACH,
-        },
-        "growth": {
-            "rising": seen::RISING, "standing": seen::STANDING, "sinking": seen::SINKING, "broken": seen::BROKEN,
-        },
-        "store": { "whole": seen::WHOLE, "plundered": seen::PLUNDERED },
-        "growthRiseTicks": fissure::GROWTH_RISE,
-        "growthSinkTicks": fissure::GROWTH_SINK,
-        "dropTicks": crate::drops::DROP_TICKS,
         "nodeReach": crate::asks::NODE_REACH,
         "gatherTicks": [crate::gather::FELL.least_ticks, crate::gather::MINE.least_ticks, crate::gather::REAP.least_ticks],
         "gatherStirM": crate::asks::GATHER_STIR_M,
@@ -158,21 +126,4 @@ fn the_life_skills_numbers_are_written_for_the_page() {
     let (aurem, vestige, item) = (skills::AUREM_CHANCE, skills::VESTIGE_CHANCE, skills::ITEM_CHANCE);
     let chances = serde_json::json!({ "aurem": aurem, "vestige": vestige, "item": item });
     std::fs::write(format!("{folder}/skill_chances.json"), chances.to_string()).expect("written");
-}
-
-/// Every mark the page draws of an event has a kind of its own, read from seen.rs's marks' block so a mark added later
-/// is held too: two branches that each take the next number merge with no conflict, and the page would draw one mark
-/// as the other. The states that follow the block share numbers by design.
-#[test]
-fn every_mark_is_a_kind_of_its_own() {
-    let block = include_str!("seen.rs").split("/// What a mark is of").nth(1).expect("the marks' block");
-    let block = block.lines().skip(1).take_while(|line| !line.starts_with("///"));
-    let mut taken = std::collections::BTreeMap::new();
-    for line in block.filter_map(|line| line.strip_prefix("pub const ")) {
-        let (name, number) = line.split_once(": u8 = ").expect("a mark's number");
-        if let Some(other) = taken.insert(number.trim_end_matches(';'), name) {
-            panic!("{other} and {name} are both mark {number}");
-        }
-    }
-    assert!(taken.len() >= 8, "the marks' block was cut short: {taken:?}");
 }

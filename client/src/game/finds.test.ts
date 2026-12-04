@@ -28,7 +28,7 @@ const WARDROBE = { number: 9, box: [0, 20, 1, 21] as const, foot: 0, top: 1.8, m
 const gear = state({ chests: [CHEST], searchables: [WARDROBE] });
 
 test("the page's reach and holds are the room's", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

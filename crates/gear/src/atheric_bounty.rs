@@ -75,15 +75,16 @@ pub enum StepKind {
 }
 
 /// Where a piece drops: from the Boss of that roster type at the Elite tier; in the flotsam of a ship the player
-/// sank of that rank or above, or of any ship sunk in the Lattice's waters; from Marrow, the Tithe raid's heroic boss;
-/// from a reliquary opened in an island's passages past a depth; from a forest's dungeon's cache past a depth.
+/// sank of that rank or above, or of any ship sunk in the Lattice's waters; as an airship's waves are beaten in a
+/// forest past a depth; from a reliquary opened in an island's passages past a depth; from a forest's dungeon's cache
+/// past a depth.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Source {
     EliteBoss(u8),
     Sank(u8),
     LatticeSank,
-    Marrow,
+    Waves { forest: String, past: u32 },
     Reliquary { island: String, past: u8 },
     ForestCache(ForestCache),
 }
@@ -246,7 +247,7 @@ impl Drop {
             At::Sank { rank, .. } => self.sank.is_some_and(|least| rank >= least),
             At::ForestCache { forest, questline: true, .. } => self.questline.as_deref() == Some(forest),
             At::ForestCache { .. } => self.forest_cache.as_ref().is_some_and(|cache| cache.fits(at)),
-            At::Boss { .. } | At::Marrow | At::Reliquary { .. } => false,
+            At::Boss { .. } | At::Waves { .. } | At::Reliquary { .. } => false,
         }
     }
 }
@@ -266,7 +267,7 @@ impl Source {
             (Self::EliteBoss(want), At::Boss { foe, elite }) => elite && foe == *want,
             (Self::Sank(least), At::Sank { rank, .. }) => rank >= *least,
             (Self::LatticeSank, At::Sank { lattice, .. }) => lattice,
-            (Self::Marrow, At::Marrow) => true,
+            (Self::Waves { forest, past }, At::Waves { forest: on, depth }) => on == forest && depth > *past,
             (Self::Reliquary { island, past }, At::Reliquary { island: on, depth }) => island == on && depth > *past,
             (Self::ForestCache(cache), at) => cache.fits(at),
             _ => false,

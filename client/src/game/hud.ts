@@ -4,7 +4,7 @@ import { COMPASS } from '../plus/compass.ts';
 import { columnBottom, railNode } from './phoneRail.ts';
 import { PHONE } from '../player/phone.ts';
 import { PAPER } from './dungeonMap/mapPaper.ts';
-import type { BannerTone } from '../combat/publicBanner.ts';
+import type { BannerTone } from '../combat/banner.ts';
 import { SeaFightReadout } from '../combat/seaReadout.ts';
 import { type CameraPose, projectPoint } from '../overworld/overworldCamera.ts';
 import { loadingNode } from '../cinema/logo.ts';

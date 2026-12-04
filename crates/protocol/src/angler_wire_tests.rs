@@ -3,15 +3,13 @@
 //! the rod's skin; with none, none is sent. At sea the lines off decks and the schools cross in the sea's snapshot.
 
 use crate::protocol_tests::snapshot;
-use crate::public_wire_tests::public;
 use crate::wire::overlook::wire as messages;
 use crate::{Snapshot, snapshot_bytes};
 use room::gather::fishing::AnglerSeen;
 
 #[test]
 fn every_line_crosses_whole_with_its_node_or_the_sea_and_none_is_sent_with_none() {
-    let none = public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let act: Vec<f64> = (0..47).map(|at| f64::from(at) * 0.5).collect();
     let line = |player, from, node| AnglerSeen {
         player,

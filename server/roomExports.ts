@@ -53,7 +53,6 @@ export interface RoomExports {
   room_refusal(): bigint;
   room_joined(player: number): bigint;
   room_leave(player: number): void;
-  room_parting(player: number): void;
   room_input(player: number, address: number, length: number): number;
   room_tick(): void;
   room_snapshot_prepare(): void;

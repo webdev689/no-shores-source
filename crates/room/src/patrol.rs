@@ -1,7 +1,7 @@
 //! A patrol's land: its island's resource at its layout's resource places (each a pile of that resource), every one
 //! holding a node for everyone at once, worked by the skill whose material it is (`gather/`); it is spent for its
 //! worker alone, standing still for everyone else, until it returns for them. It stands no camps of its own: its
-//! fights are its garrison's (`garrison.rs`), its public events' and the houses' roads' groups', and its dungeons lie
+//! fights are its garrison's (`garrison.rs`) and the houses' roads' groups', and its dungeons lie
 //! behind its entrances (`entrances.rs`).
 
 use crate::Room;

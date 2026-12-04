@@ -510,7 +510,6 @@ impl Room {
         self.give_finds_back(player, owner);
         self.give_body_back(player, owner);
         self.tell_landed(player);
-        self.own_part(player);
         true
     }
 

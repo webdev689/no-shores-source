@@ -4,7 +4,6 @@ import { loadRunModules, loadSealModule } from '../city/modules.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { breachAsk, runAsk } from '../../../server/roomNames.ts';
 import { RoomConnection, type Snapshot } from '../network/roomConnection.ts';
-import { doorKeeper } from './widowsWalk.ts';
 import { RoomThread } from '../network/roomThread.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import { blocksGround, runPlace, socketBearing, spaceSocket, standingBlocks } from './breachPlan.ts';
@@ -136,16 +135,7 @@ export async function enterNode(
   stand(context, x, y, placed?.facing ?? facing, isCitySocial(node));
   const outpost = await outpostJoined(node, guild);
   const address = nodeAddress(context, node, seas, asked, outpost?.guild ?? null);
-  return Foot.start(context, node, rules, async (said, session) => {
-    // Widow's Walk's door at Grey Point Light opens and shuts in the prediction as the room's snapshots say.
-    let door: ReturnType<typeof doorKeeper> | null = null;
-    const heard = {
-      ...said,
-      snapshot: (snapshot: Snapshot) => {
-        said.snapshot(snapshot);
-        door?.keep(snapshot.public?.marks ?? []);
-      },
-    };
+  return Foot.start(context, node, rules, async (heard, session) => {
     const connection = address ? await RoomConnection.open(address, heard.snapshot, heard.gear, session) : null;
     // The room names the rect its window was cut to; a room baked from older edits is stood on as it stands.
     const bounds = connection?.node?.bounds;
@@ -154,12 +144,9 @@ export async function enterNode(
         rect = [bounds[0] ?? 0, bounds[1] ?? 0, bounds[2] ?? 0, bounds[3] ?? 0];
         ({ boxes, ground } = await standOn(context, rules.combat, rect, node.breakables));
       }
-      const text = nodeText(node, rect, ground, boxes, await context.land.grounds(node.id));
-      // The door changes these blocks in place; the zone's course (`SpireCourse`) lays them again, with any
-      // Fissure's spires, the frame after: one place builds the course.
-      door = doorKeeper(boxes);
+      const text = nodeText(node, rect, ground, boxes);
       const link = connection ?? (await openNodeAlone(module, node, text, heard, arriving?.number, seas));
-      return { link, boxes: door.blocks, text, dungeon: null, seas, outpost, launchedFor: arriving?.breach };
+      return { link, boxes, text, dungeon: null, seas, outpost, launchedFor: arriving?.breach };
     };
     return connection ? closedIfThrown(connection, work) : work();
   });

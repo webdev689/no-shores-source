@@ -216,7 +216,7 @@ export class AcquiredFeed {
           ? [cardWords(`+${row.total.toLocaleString()}${row.gain.word === null ? '' : ` ${row.gain.word}`}`)]
           : [
               cardWords(row.gain.name, rarity !== null ? (RARITIES[rarity]?.colour ?? INK.word) : INK.word),
-              count !== '' && row.gain.pips === undefined && cardWords(count, INK.brassLit),
+              count !== '' && cardWords(count, INK.brassLit),
             ];
         const mark: Node = {
           width: LINE_ICON_PX,
@@ -271,8 +271,7 @@ export class AcquiredFeed {
   private rowNode(row: Row, sizes: Sizes, now: number, still: boolean): Node {
     const { slide, fade } = this.motion(row, now, still);
     const rarity = row.gain.rarity;
-    const pips = row.gain.pips ?? 0;
-    const bare = pips > 0 || row.gain.bare === true;
+    const bare = row.gain.bare === true;
     const count = bare ? '' : row.total > 1 || !row.gain.item ? `+${row.total.toLocaleString()}` : '';
     return {
       minWidth: 240,
@@ -313,7 +312,6 @@ export class AcquiredFeed {
           offset: !still && now - row.bumped < ENTER_MS ? [0, -1] : undefined,
           children: [words(count, sizes.name, INK.brassLit, { edge: 'shadow' })],
         },
-        pips > 0 && pipsNode(pips),
         {
           width: WELL_PX,
           height: WELL_PX,
@@ -345,21 +343,4 @@ export class AcquiredFeed {
       ],
     };
   }
-}
-
-/** A chest's tier as four diamonds, so many filled in brass. */
-function pipsNode(lit: number): Node {
-  return {
-    direction: 'row',
-    gap: 3,
-    alignY: 'center',
-    children: [0, 1, 2, 3].map((place) => {
-      const fill = place < lit ? INK.brassLit : 'none';
-      return svgNode(
-        `chest pip ${fill}`,
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M5 1 9 5 5 9 1 5Z" fill="${fill}" stroke="${INK.brassLit}" stroke-width="1.2"/></svg>`,
-        10,
-      );
-    }),
-  };
 }

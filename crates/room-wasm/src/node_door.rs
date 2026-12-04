@@ -1,7 +1,7 @@
 //! A node's room opened from its file as the bake writes it (`bake::NodeFile`): its section, window and boxes, its
-//! garrison, counters, places, paths, resources, finds, public events, landing zones and Breach's gate.
+//! garrison, counters, places, paths, resources, finds, landing zones and Breach's gate.
 
-use crate::{Opened, breach_door, dungeon_door, finds_door, gear_door, keep, public_door, sent::Sent};
+use crate::{Opened, breach_door, dungeon_door, finds_door, gear_door, keep, sent::Sent};
 use land::ground::Ground;
 use movement::Block;
 use movement::floats::BLOCK_FLOATS;
@@ -33,8 +33,6 @@ pub(crate) struct NodeFile {
     pub(crate) board: Option<[f64; 2]>,
     #[serde(default)]
     pub(crate) shape_spots: Vec<[f64; 2]>,
-    #[serde(default)]
-    pub(crate) grounds: Option<public_door::NodeGrounds>,
     #[serde(default)]
     pub(crate) resources: Vec<[f64; 2]>,
     #[serde(flatten)]
@@ -109,9 +107,6 @@ pub fn open_node(text: &[u8]) -> bool {
     room.set_paths(node.paths);
     room.set_landings(&node.landings.iter().map(|landing| landing.at).collect::<Vec<_>>());
     room.set_beacons(node.beacons);
-    if let Some(grounds) = node.grounds {
-        room.open_public(&node.id, grounds.into(), levels);
-    }
     let patrol = node.kind == NodeKind::Patrol;
     let resource = gear::catalogue::catalogue().resources.iter().position(|found| found.continent == node.continent);
     if let Some(resource) = resource.filter(|_| patrol) {
@@ -123,7 +118,7 @@ pub fn open_node(text: &[u8]) -> bool {
             node.breakables.into_iter().map(|each| (each.kind, each.at, each.boxes)).collect();
         room.lay_breakables(&laid);
     }
-    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set; and
+    // Its dens lie clear of its sites, places and landings, so they are laid once all are set; and
     // after its dungeons' entrances, which keep clear of its sites, so the dens move none of them.
     room.lay_dens();
     if node.kind == NodeKind::Dungeon {

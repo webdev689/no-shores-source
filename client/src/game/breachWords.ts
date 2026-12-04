@@ -3,7 +3,7 @@
 // under way's banner in its run, with the Lodestone and the revives left; its place line; the call over the view
 // while the player must act; and its moments in words. Nothing here judges a rule: the words only say what the room
 // said.
-import type { Banner } from '../combat/publicBanner.ts';
+import type { Banner } from '../combat/banner.ts';
 import { BREACH_EVENT, BREACH_PHASE, type BreachSeen, RIFT, STONE } from '../network/breachMessages.ts';
 import type { FightEvent } from '../network/messages.ts';
 import type { BreachPlan } from './breachPlan.ts';

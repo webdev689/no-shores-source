@@ -73,8 +73,9 @@ pub enum Toward<'a> {
 }
 
 /// Where something a quest wants dropped: the Spire filled in the Waking; a ship the player sank (its rank, and
-/// whether in the Lattice's waters); an Elite Dungeon's Boss downed (its roster type, and whether at Elite); Marrow
-/// downed; a reliquary opened in an island's passages at a depth; a cache opened in a hub town's forest.
+/// whether in the Lattice's waters); an Elite Dungeon's Boss downed (its roster type, and whether at Elite); an
+/// airship's waves beaten in a hub town's forest, by the hub town's node id, at a block's depth; a reliquary opened in
+/// an island's passages at a depth; a cache opened in a hub town's forest.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum At<'a> {
     Waking,
@@ -86,7 +87,10 @@ pub enum At<'a> {
         foe: u8,
         elite: bool,
     },
-    Marrow,
+    Waves {
+        forest: &'a str,
+        depth: u32,
+    },
     Reliquary {
         island: &'a str,
         depth: u8,

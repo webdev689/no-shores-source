@@ -327,7 +327,7 @@ impl Room {
     /// `living` on his floor, the one who came onto it, so he faces them across his room.
     fn stand_fight(&mut self, fight: &Fight, living: &[[f64; 3]]) -> Option<usize> {
         let count = if fight.boss { 1 } else { stage_count(&fight.foes, living) };
-        if fight.foes.is_empty() || self.living_foes() + count > self.others_most() {
+        if fight.foes.is_empty() || self.living_foes() + count > self.foes_most {
             return None;
         }
         let members = (0..count.min(fight.spots.len())).map(|nth| {
@@ -364,7 +364,7 @@ impl Room {
         let foes = fight.waves.get(fight.stood.checked_sub(1)?)?;
         let count = stage_count(foes, living);
         let spots = if fight.way_on.is_empty() { &fight.spots } else { &fight.way_on };
-        if foes.is_empty() || spots.is_empty() || self.living_foes() + count > self.others_most() {
+        if foes.is_empty() || spots.is_empty() || self.living_foes() + count > self.foes_most {
             return None;
         }
         let members = (0..count).map(|nth| {

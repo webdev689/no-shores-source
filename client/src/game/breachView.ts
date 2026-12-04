@@ -1,7 +1,7 @@
 // A Breach as the page plays it, a frame at a time, from what its room says of it (`BreachSeen`): in its gate's
-// zone, the gate's banner for everyone there (or its line beside a public event's), the Spire's glow as it fills, the
-// gate's mark on the compass, and E at the gate once it is open to the player's company; in its run, its spaces, its
-// seals while shut, the Broken Stair's slabs while they stand, its bells, the Lodestone and the hidden chests as props,
+// zone, the gate's banner for everyone there, the Spire's glow as it fills, the gate's mark on the compass, and E at
+// the gate once it is open to the player's company; in its run, its spaces, its seals while shut, the Broken Stair's
+// slabs while they stand, its bells, the Lodestone and the hidden chests as props,
 // the encounter's banner and marks (`breachMarks.ts`), the compass's places, and E at the way out. In both, a ring
 // under each Rewritten player, whom the game's revive may stand (`footRevive.ts`) and how the fallen stand again, and
 // the room's moments heard and told (`breachMoments.ts`), and what the ambience hears of it (`BREACH_HEARD`). The room
@@ -10,7 +10,7 @@ import type { EventProp, PropModule } from '../city/eventProps.ts';
 import { PROP_MODULES, chestProps } from '../city/eventProps.ts';
 import { loadSealModule, moduleNumber } from '../city/modules.ts';
 import { markLine } from '../combat/drops.ts';
-import type { PublicShown } from '../combat/publicBanner.ts';
+import type { PlaceShown } from '../combat/banner.ts';
 import { markRing } from '../combat/marks.ts';
 import { BREACH_EVENT, BREACH_PHASE, type BreachSeen, STONE } from '../network/breachMessages.ts';
 import { ASKS, type GearAsk } from '../network/gearMessages.ts';
@@ -78,7 +78,7 @@ export interface BreachOn {
 
 /** What a frame of the Breach gives the zone's or the run's view. */
 export interface BreachFrame {
-  readonly shown: PublicShown | null;
+  readonly shown: PlaceShown | null;
   /** The gate in a line, for the zone's banner while another stands there. */
   readonly line: string;
   /** Whether the Breach's banner stands before any other: in its run, or by its gate. */
@@ -313,7 +313,7 @@ export class BreachView {
     const great = seen.boss > 0 && (seen.encounter === ENCOUNTER.choir || seen.encounter === ENCOUNTER.steward);
     const mood = great ? ('peak' as const) : seen.encounter > 0 ? ('tension' as const) : null;
     const breach = hearBreach(seen, plan, spaceAt(plan, feet[0], feet[1])?.key ?? null, true, had);
-    const shown: PublicShown = { banner, beat, places: this.runPlaces(plan, seen), stores: [], call, mood, breach };
+    const shown: PlaceShown = { banner, beat, places: this.runPlaces(plan, seen), call, mood, breach };
     return { shown, line: '', first: true, props: this.runProps(plan, seen, word, where, clock), sounds, sting };
   }
 
@@ -335,7 +335,7 @@ export class BreachView {
       marks: number[];
       before: BreachSeen | null;
     },
-    heard: Pick<BreachFrame, 'sounds' | 'sting'> & Pick<PublicShown, 'beat' | 'call'> & { had: readonly FightEvent[] },
+    heard: Pick<BreachFrame, 'sounds' | 'sting'> & Pick<PlaceShown, 'beat' | 'call'> & { had: readonly FightEvent[] },
   ): BreachFrame {
     const { gate } = this;
     const { marks } = here;
@@ -376,11 +376,10 @@ export class BreachView {
     const teaching = mine && waking && here.lately && !here.lately.won ? teachingWords(ENCOUNTER.waking) : '';
     const near = !!gate && flat(here.feet, gate.at) <= GATE_NEAR_M;
     const mood = mine && waking && here.inHollow ? ('tension' as const) : null;
-    const shown: PublicShown = {
+    const shown: PlaceShown = {
       banner: teaching ? { ...banner, objective: teaching } : banner,
       beat: heard.beat,
       places: compass,
-      stores: [],
       call: heard.call ?? null,
       mood,
       breach: hearBreach(seen, plan, null, mine && here.inHollow, heard.had),
@@ -410,7 +409,7 @@ export class BreachView {
 
   /** The compass's places in the run: the stage reached, the way on to the next encounter while none runs, the way
    *  out (the way in, or the court's portal once the Breach is cleared), and the Lodestone where it lies. */
-  private runPlaces(plan: BreachPlan, seen: BreachSeen): PublicShown['places'] {
+  private runPlaces(plan: BreachPlan, seen: BreachSeen): PlaceShown['places'] {
     const next = plan.encounters[encounterOn(seen)];
     const cleared = !next;
     const stage = STAGES[seen.reached];
@@ -569,7 +568,7 @@ export class BreachView {
 /** What the fight's display shows of the place's events with a Breach's beside them: the Breach's banner where it
  *  stands first (in its run, or by its gate) or where nothing else shows, else the other's with the gate's line under
  *  it; the compass marking both's places, and the Breach's call where the other has none. */
-export function withBreach(own: PublicShown | null, breached: BreachFrame | null): PublicShown | null {
+export function withBreach(own: PlaceShown | null, breached: BreachFrame | null): PlaceShown | null {
   const theirs = breached?.shown;
   if (!breached || !theirs) return own;
   if (breached.first || !own?.banner) return { ...theirs, places: [...theirs.places, ...(own?.places ?? [])] };

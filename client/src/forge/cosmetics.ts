@@ -12,8 +12,7 @@ export type CosmeticKind = 'dye' | 'coat' | 'barding';
 
 /** How a cosmetic is had: from the start, sold (its price and the level it is sold from), a faction's rank or its
  *  packages, a Breach (at a tier, or either), or found in play: any dungeon's run, or an Elite or Abyss Dungeon's (its
- *  tier), a public event won or a foe felled in a zone, or a barren block's waves beaten or a foe felled in a hub
- *  town's forest. */
+ *  tier), a foe felled in a zone, or a barren block's waves beaten or a foe felled in a hub town's forest. */
 export interface CosmeticSource {
   readonly kind: string;
   readonly aurem?: number;

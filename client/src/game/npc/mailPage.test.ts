@@ -56,7 +56,7 @@ test('each source says its own words, a source a later room adds its own, and a 
 });
 
 test('the page words each source by the number the gear crate gives it', async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs): each source's name and number.
+  // Written by `cargo test -p room` (page_numbers_tests.rs): each source's name and number.
   const written = await readFile(
     builtFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

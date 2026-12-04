@@ -6,6 +6,7 @@
 use crate::atheric_bounty::Toward;
 use crate::character::Character;
 use crate::dice::Dice;
+use crate::furniture::{UniqueSource, WAVES_UNIQUE};
 use crate::lore::{Found, lore};
 use crate::triumphs::Moment;
 use crate::world::Difficulty;
@@ -24,11 +25,12 @@ impl Character {
     }
 
     /// A barren block's waves beaten in `forest` at `depth`, where the block's dungeon stands at `tier`: a moment of
-    /// the forest and the tier, a step of the forest's waves, and its dye's chance on `dice`.
+    /// the forest and the tier, a step of the forest's waves, its dye's chance on `dice`, and its unique furniture's.
     pub fn beat_waves(&mut self, (forest, depth): (&str, u32), tier: Difficulty, dice: &Dice) {
         self.count(&Moment::new("waves", &[("forest", forest), ("tier", tier.name())]));
         self.toward_bounties(Toward::Waves { forest, depth });
         self.waves_beaten(forest, dice);
+        self.earn_unique(UniqueSource::Waves, WAVES_UNIQUE, dice);
     }
 }
 

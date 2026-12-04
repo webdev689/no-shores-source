@@ -76,7 +76,7 @@ export function materialSections(context: CompendiumContext): Section[] {
           'aurem',
           'Aurem',
           gear?.aurem ?? 0,
-          'Paid by bounties, missions, public events and every sale; spent at every counter.',
+          'Paid by bounties, missions and every sale; spent at every counter.',
           glyph('aurem'),
         ),
         material(

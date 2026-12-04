@@ -84,14 +84,14 @@ pub fn uniques() -> &'static [Unique] {
 }
 
 /// How likely each source is to give one of its unique pieces not yet found, Claude's calls (bible "Unique Furniture
-/// as Claude Drafts It"): a faction's package, an Elite Dungeon's clear, a dungeon's clear at Abyss, a public event's
-/// chest (the raid's among them), a Breach's last encounter's first clear in a week, and a foe of the Grey Tithe or
+/// as Claude Drafts It"): a faction's package, an Elite Dungeon's clear, a dungeon's clear at Abyss, an airship's
+/// waves beaten in a forest, a Breach's last encounter's first clear in a week, and a foe of the Grey Tithe or
 /// the Lattice felled in the world (a lesser foe's, then a Miniboss's or a Boss's, as the islands' emblems are). A
 /// hidden vault's chest always gives one.
 pub const PACKAGE_UNIQUE: f64 = 1.0 / 4.0;
 pub const ELITE_UNIQUE: f64 = 1.0 / 8.0;
 pub const ABYSS_UNIQUE: f64 = 1.0 / 4.0;
-pub const EVENT_UNIQUE: f64 = 1.0 / 8.0;
+pub const WAVES_UNIQUE: f64 = 1.0 / 8.0;
 pub const BREACH_UNIQUE: f64 = 1.0 / 3.0;
 pub const WORLD_UNIQUE: (f64, f64) = (1.0 / 500.0, 1.0 / 50.0);
 
@@ -103,7 +103,7 @@ pub enum UniqueSource {
     Faction(&'static str),
     Elite,
     Abyss,
-    Public,
+    Waves,
     Breach,
     World,
     HiddenVault,
@@ -119,7 +119,7 @@ impl UniqueSource {
             UniqueSource::Faction(key) => key,
             UniqueSource::Elite => "elite",
             UniqueSource::Abyss => "abyss",
-            UniqueSource::Public => "public",
+            UniqueSource::Waves => "waves",
             UniqueSource::Breach => "breach",
             UniqueSource::World => "world",
             UniqueSource::HiddenVault => "hidden-vault",
@@ -134,7 +134,7 @@ impl UniqueSource {
             UniqueSource::Faction(_) => 0,
             UniqueSource::Elite => 1,
             UniqueSource::Abyss => 2,
-            UniqueSource::Public => 3,
+            UniqueSource::Waves => 3,
             UniqueSource::Breach => 4,
             UniqueSource::World => 5,
             UniqueSource::HiddenVault => 6,

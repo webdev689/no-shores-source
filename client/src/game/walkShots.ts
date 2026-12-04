@@ -1,27 +1,26 @@
 // Pictures of Widow's Walk's banner, headless (`tools/uiShot.mjs`), over a plain night in place of the world: the
 // Long Wait with a fire lit, the Reeve come, and the night lost. The game never imports it.
-import { PublicBanner } from '../combat/publicBanner.ts';
-import type { PublicMark } from '../network/publicMessages.ts';
+import { BannerView } from '../combat/banner.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
-import { FIRE, WALK_MARK, WALK_PHASE, walkBanner } from './widowsWalk.ts';
+import { FIRE, WALK_MARK, WALK_PHASE, type WalkMark, walkBanner } from './widowsWalk.ts';
 
 const NIGHT = '#1b2230';
-const banners = new Map<string, PublicBanner>();
+const banners = new Map<string, BannerView>();
 
-function marksOf(phase: number, coming: number, lit: number): PublicMark[] {
-  const lamp: PublicMark = { kind: WALK_MARK.lamp, id: coming, at: [0, 0, 25], health: lit / 3, state: phase };
-  const fires = [0, 1, 2, 3, 4, 5].map((id): PublicMark => {
+function marksOf(phase: number, coming: number, lit: number): WalkMark[] {
+  const lamp: WalkMark = { kind: WALK_MARK.lamp, id: coming, at: [0, 0, 25], health: lit / 3, state: phase };
+  const fires = [0, 1, 2, 3, 4, 5].map((id): WalkMark => {
     const state = id < lit ? FIRE.lit : FIRE.cold;
     return { kind: WALK_MARK.fire, id, at: [32, 0, 0], health: 1, state };
   });
   return [lamp, ...fires];
 }
 
-function shot(ui: Interface, name: string, marks: PublicMark[]): Node {
+function shot(ui: Interface, name: string, marks: WalkMark[]): Node {
   let banner = banners.get(name);
   if (!banner) {
-    banner = new PublicBanner();
+    banner = new BannerView();
     banners.set(name, banner);
   }
   banner.update(walkBanner(marks), 1 / 60);

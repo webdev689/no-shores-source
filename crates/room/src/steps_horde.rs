@@ -168,7 +168,7 @@ impl Room {
         if members.is_empty() {
             return Stood::Nobody;
         }
-        if self.living_foes() + members.len() > self.others_most() {
+        if self.living_foes() + members.len() > self.foes_most {
             return Stood::Waits;
         }
         let Some(ground) = self.ground_of(place, HORDE_OUT + HORDE_REACH) else { return Stood::Waits };

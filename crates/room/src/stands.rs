@@ -18,8 +18,6 @@ use reach::Section;
 
 /// A foes' site stands its group the first time a player comes this near its middle.
 pub(super) const SITE_NEAR: f64 = 150.0;
-/// None stands within this of the edge of a public event's ground, which the event's own foes hold.
-pub(crate) const EVENT_CLEAR: f64 = 60.0;
 /// A site's group that no player has come within LIFT_FAR of for LIFT_AFTER, its foes all idle, is let go.
 pub(crate) const LIFT_FAR: f64 = 220.0;
 pub(crate) const LIFT_AFTER: u64 = 90 * 60;
@@ -93,14 +91,6 @@ impl Room {
         self.foe_sites.extend(own.collect::<Vec<_>>());
     }
 
-    /// The middle and radius of each of the zone's public events' grounds, running or not.
-    pub(crate) fn event_grounds(&self) -> Vec<([f64; 2], f64)> {
-        let Some(public) = self.public.as_ref() else { return Vec::new() };
-        let fissure = public.grounds.fissure.as_ref().map(|ground| (ground.at, ground.radius));
-        let raid = public.grounds.raid.as_ref().map(|ground| (ground.at, ground.radius));
-        fissure.into_iter().chain(raid).collect()
-    }
-
     /// A group of the garrison standing again: under the open sky it comes back by airship.
     pub(crate) fn stand_group_again(&mut self, post: usize) {
         self.stand_post(post);
@@ -111,11 +101,10 @@ impl Room {
     /// Stands each site's group when a player comes within SITE_NEAR of it while it stands none, none within
     /// CLEAR_AROUND, and the living foes leave it room: drawn as a patrol's other groups are, at the site's middle or
     /// the lattice point nearest it within POSTS_APART that holds it, its beat over the lattice its mesh holds; given
-    /// up where none does. None stands within EVENT_CLEAR of a public event's ground. One mesh is baked a tick, so a
-    /// site may wait a tick for its own. A den's site stands its pack (`packs.rs`) as a territory stands its band.
+    /// up where none does. One mesh is baked a tick, so a site may wait a tick for its own. A den's site stands its
+    /// pack (`packs.rs`) as a territory stands its band.
     pub(super) fn stand_sites(&mut self) {
         self.move_packs();
-        let events = self.event_grounds();
         for site in 0..self.foe_sites.len() {
             let Site { at, stood: tried, own, wild, .. } = self.foe_sites[site];
             let within = |reach: f64| {
@@ -129,9 +118,6 @@ impl Room {
                 self.stand_own(site);
                 continue;
             }
-            if events.iter().any(|&(middle, radius)| apart(at, middle) <= radius + EVENT_CLEAR) {
-                continue;
-            }
             // Mixed by odd numbers so the stream's fold to 32 bits keeps both halves of each of the two.
             let mix = at[0].to_bits().wrapping_mul(0x9e37_79b9_7f4a_7c15)
                 ^ at[1].to_bits().wrapping_mul(0xc2b2_ae3d_27d4_eb4f);
@@ -143,7 +129,7 @@ impl Room {
             } else {
                 band(&mut draws, &PATROL)
             };
-            if self.living_foes() + group.members.len() > self.others_most() {
+            if self.living_foes() + group.members.len() > self.foes_most {
                 continue;
             }
             let place = gear::quests::Place { name: format!("foes at {:.1} {:.1}", at[0], at[1]), at, radius: 0.0 };
@@ -252,7 +238,7 @@ impl Room {
     fn stand_own(&mut self, site: usize) {
         let Some(at) = self.foe_sites[site].post else { return };
         let Some(post) = self.garrison.iter().position(|post| post.at == at) else { return };
-        if self.living_foes() + self.garrison[post].members.len() > self.others_most() {
+        if self.living_foes() + self.garrison[post].members.len() > self.foes_most {
             return;
         }
         (self.foe_sites[site].stood, self.foe_sites[site].near) = (true, self.clock);
@@ -291,7 +277,7 @@ impl Room {
             self.foes.get(id).is_none_or(|foe| foe.fighter.dead() || foe.brain.alertness() == ::foes::Alertness::Idle)
         };
         let (all_idle, room_for) =
-            (found.standing.iter().all(idle), self.living_foes() + fallen.len() <= self.others_most());
+            (found.standing.iter().all(idle), self.living_foes() + fallen.len() <= self.foes_most);
         let quiet = *self.unvisited.entry(first).or_insert(self.clock);
         if self.clock < quiet + STAND_AGAIN || !room_for || !all_idle {
             return;

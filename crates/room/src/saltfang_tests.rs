@@ -6,7 +6,7 @@
 use super::{
     BURROW_EVERY, BURROWED_TICKS, HOLLOW_WALL, QUEST, ROW_BREAKS, Saltfang, THROAT_TICKS, WARRENS, throat_laid,
 };
-use crate::public::fixture::strike;
+use crate::fixture::strike;
 use crate::{Dropped, EventKind, PlayerId, Room, RunOf};
 use combat::fighter::FighterId;
 use gear::activities::{Weekly, of_the_week};

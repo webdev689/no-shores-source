@@ -12,7 +12,6 @@ import { Flashes } from './flashes.ts';
 import { FoeFigures } from './foeFigures.ts';
 import { beastStature } from './beasts.ts';
 import { overheadMarks } from './overheads.ts';
-import { latticeWaves } from './latticeLooks.ts';
 import { blowPhase } from './latticeStrikes.ts';
 
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
@@ -92,13 +91,6 @@ test('a foe the room names (a Warden, Marrow, the growth) is marked by its own n
   if (kept) fight.foes.set(7, { ...kept, name: 'Reeve Ancel Marrow, the Tithe’s Hand' });
   const [marked] = new FoeFigures(roster).marked(fight);
   assert.deepEqual([marked?.name, marked?.faction], ['Reeve Ancel Marrow, the Tithe’s Hand', 'The Grey Tithe']);
-});
-
-test('the Fissure’s growth, a foe the room strikes, stands as its crystal alone: no figure is drawn for it', () => {
-  const fight = Object.assign(fightWith(3, -4, 10), {
-    publicHeld: { marks: [{ kind: 2, id: 7, at: [3, -4, 0], health: 1, state: 2 }] },
-  }) as unknown as Fighting;
-  assert.deepEqual(new FoeFigures(roster).cards(fight, forge, { x: 0, y: 0 }, 0, 1, 1 / 60, new Flashes()), []);
 });
 
 test('a foe the room no longer holds is let go, and the forge forgets its last card', () => {
@@ -340,26 +332,6 @@ test('a Lattice foe with its pictures plays its own moves, and dying fades as it
   const later = figures.cards(dead, published, { x: 0, y: 5 }, 1.15, 1, 1 / 60, new Flashes())[0]?.dissolve;
   assert.ok(later && later.share > 0.4 && later.share < 1, 'faded as the wave takes it');
   assert.equal(figures.cards(dead, published, { x: 0, y: 5 }, 2, 1, 1 / 60, new Flashes()).length, 0, 'gone');
-});
-
-test('a Fissure’s first wave into a room empty of foes climbs out of its wave; foes there as the room came do not', () => {
-  const fissure = { kind: 1, phase: 1, ground: [0, 0, 0], radius: 30 };
-  const bursts: boolean[] = [];
-  const burst = latticeWaves.burst.bind(latticeWaves);
-  latticeWaves.burst = (...asked) => void bursts.push(asked[4] ?? false);
-  try {
-    const empty = { foes: new Map(), roomTick: 10, joins: 1, own: {}, public: fissure } as unknown as Fighting;
-    const come = (fight: Fighting) => ({ ...fight, joins: 1, own: {}, public: fissure }) as unknown as Fighting;
-    const figures = new FoeFigures(latticeRoster);
-    figures.cards(empty, forge, { x: 0, y: 5 }, 0, 1, 1 / 60, new Flashes());
-    figures.cards(come(huskFight()), forge, { x: 0, y: 5 }, 0.1, 1, 1 / 60, new Flashes());
-    assert.deepEqual(bursts, [true], 'the first wave climbs out');
-    const late = new FoeFigures(latticeRoster);
-    late.cards(come(huskFight()), forge, { x: 0, y: 5 }, 0, 1, 1 / 60, new Flashes());
-    assert.deepEqual(bursts, [true], 'one there on the page’s first frame came before it');
-  } finally {
-    latticeWaves.burst = burst;
-  }
 });
 
 test('a Lattice foe’s telegraphed blow strikes and lands once the rules end its tell; a feint or a shot does not', () => {

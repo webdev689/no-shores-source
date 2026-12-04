@@ -85,10 +85,6 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
     "Found very rarely as an Abyss Dungeon's run is finished.",
   );
   assert.equal(
-    howHad({ kind: 'event', zone: 'saltgrass-downs' }, 'dye'),
-    'Found very rarely as a public event is won in the Saltgrass Downs.',
-  );
-  assert.equal(
     howHad({ kind: 'felled', zone: 'saltgrass-downs' }, 'dye'),
     'Found very rarely on a foe felled in the Saltgrass Downs.',
   );

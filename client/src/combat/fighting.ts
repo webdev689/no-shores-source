@@ -5,7 +5,6 @@ import type { GearAsk } from '../network/gearMessages.ts';
 import { inputBytes } from '../network/messages.ts';
 import { Prediction } from '../network/prediction.ts';
 import type { ArrivalSeen } from '../network/arrivalMessages.ts';
-import type { PublicEvent } from '../network/publicMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
 import type { Angling } from '../rules/fishingRules.ts';
@@ -132,12 +131,11 @@ export class Fighting {
   events: FightEvent[] = [];
   /** The player's own hits foreseen, as the room would tell them. */
   private foresight = new Foresight();
-  /** The zone's public events as the room last sent them, and their events (begun, a shard set, won...) since the
-   *  page last asked: kept apart from the fight's, which read every event as a blow. */
-  private publicWord: PublicEvent | null = null;
   /** Every airship and crown bringing foes, as the room last sent them (`arrivalMessages.ts`). */
   arrivals: readonly ArrivalSeen[] = [];
-  publicEvents: FightEvent[] = [];
+  /** The place's events (an Elite Dungeon's moments, a Breach's) since the page last asked: kept apart from the
+   *  fight's, which read every event as a blow. */
+  placeEvents: FightEvent[] = [];
   shots: readonly FlyingShot[] = [];
   /** Every spell in the room, as its snapshots send them, for a drawer to draw. */
   readonly spells = new SpellEffects();
@@ -530,17 +528,15 @@ export class Fighting {
     this.shots = snapshot.shots;
     // Kept only so many: a hidden tab draws no frame to take them, and on its return the newest are enough.
     this.shotsReceived = [...this.shotsReceived, ...snapshot.shots].slice(-QUEUED_MOST);
-    // A public event's, an encounter's and a Breach's beats are the zone's; a revive, a checkpoint and a fall back are
-    // the fight's.
+    // An encounter's and a Breach's beats are the place's; a revive, a checkpoint and a fall back are the fight's.
     const fights = (kind: number) => kind >= EVENT.revived && kind <= EVENT.fellBack;
-    const isPublic = (event: FightEvent) => event.kind >= EVENT.publicBegun && !fights(event.kind);
+    const isPlace = (event: FightEvent) => event.kind >= EVENT.chestOpened && !fights(event.kind);
     this.foresight.expire(this.roomTick);
     const told = snapshot.events
-      .filter((event) => !isPublic(event))
+      .filter((event) => !isPlace(event))
       .map((event) => this.foresight.felt(event, this.player, snapshot));
     this.events = [...this.events, ...told].slice(-QUEUED_MOST);
-    this.publicEvents = [...this.publicEvents, ...snapshot.events.filter(isPublic)].slice(-QUEUED_MOST);
-    this.publicWord = snapshot.public ?? null;
+    this.placeEvents = [...this.placeEvents, ...snapshot.events.filter(isPlace)].slice(-QUEUED_MOST);
     this.arrivals = snapshot.arrivals ?? [];
   }
 
@@ -557,25 +553,15 @@ export class Fighting {
     return shots;
   }
 
-  /** Whether the room holds: one lost, or rejoining, leaves nothing of its public event on the screen. */
+  /** Whether the room holds: one lost, or rejoining, leaves nothing of the place's events on the screen. */
   private get holds(): boolean {
     return !this.link.rejoining && this.link.lost === null;
   }
 
-  /** The zone's public event as the room last sent it, held or not: what it says of its foes still stands. */
-  get publicHeld(): PublicEvent | null {
-    return this.publicWord;
-  }
-
-  /** The zone's public event as the room last sent it, while the room holds. */
-  get public(): PublicEvent | null {
-    return this.holds ? this.publicWord : null;
-  }
-
-  /** The public events' events since the page last asked, handed over once; none while the room does not hold. */
-  takePublicEvents(): FightEvent[] {
-    const events = this.publicEvents;
-    this.publicEvents = [];
+  /** The place's events since the page last asked, handed over once; none while the room does not hold. */
+  takePlaceEvents(): FightEvent[] {
+    const events = this.placeEvents;
+    this.placeEvents = [];
     return this.holds ? events : [];
   }
 

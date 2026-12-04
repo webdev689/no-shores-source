@@ -181,12 +181,11 @@ test("a town's gate is named by the town's place it stands in, as an explore hub
 });
 
 test("a gate's banner stands first near it, and elsewhere its line goes under the zone's own", () => {
-  const theirs = { banner: null, beat: null, places: [{ x: 1, y: 2, kind: 'breach' as const }], stores: [] };
+  const theirs = { banner: null, beat: null, places: [{ x: 1, y: 2, kind: 'breach' as const }] };
   const own = {
     banner: { tone: 'next', kicker: '', title: '', place: '', clock: '', objective: '', bar: null, heroic: null },
     beat: null,
     places: [],
-    stores: [],
   } as never;
   const frame = { shown: theirs, line: 'The Drowned Vale: the gate open', first: false, props: [], sounds: [] };
   const merged = withBreach(own, { ...frame, sting: null });

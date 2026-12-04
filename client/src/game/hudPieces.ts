@@ -15,7 +15,7 @@ import type { Interface } from '../ui/ui.ts';
 import { withKey } from './controls.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
 import { BAR_TONES } from '../plus/barFrame.ts';
-import type { BannerTone } from '../combat/publicBanner.ts';
+import type { BannerTone } from '../combat/banner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
 import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
 import { onPlate, platePicture, plateTall } from './phonePlate.ts';

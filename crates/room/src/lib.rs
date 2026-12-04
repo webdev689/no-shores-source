@@ -56,6 +56,7 @@ mod happening;
 pub mod harbour;
 pub mod horses;
 pub mod hostiles;
+mod inert;
 pub mod island;
 mod judged;
 mod judging;
@@ -71,7 +72,6 @@ mod perks;
 mod plates;
 mod players;
 mod power;
-pub mod public;
 mod quests;
 mod recharge;
 mod respawns;
@@ -268,9 +268,8 @@ pub struct Room {
     /// The minute it is, counted from the epoch (`set_minute`), whose day's wares and week's Shape it shows.
     pub minute: u64,
     pub shape_spots: Vec<[f64; 2]>,
-    /// A zone's public events (`public/`); the foes the room moves itself, whose brains it leaves be; and the names
-    /// some foes stand under in place of their type's.
-    pub(crate) public: Option<public::Public>,
+    /// The foes the room moves itself, whose brains it leaves be (`inert.rs`); and the names some foes stand under in
+    /// place of their type's.
     pub(crate) inert: BTreeSet<FighterId>,
     pub(crate) names: BTreeMap<FighterId, &'static str>,
     /// The way each foe the room moves itself walks, kept from tick to tick.
@@ -374,7 +373,6 @@ impl Room {
             ways_out: None,
             minute: 0,
             shape_spots: Vec::new(),
-            public: None,
             inert: BTreeSet::new(),
             inert_ways: BTreeMap::new(),
             names: BTreeMap::new(),
@@ -445,7 +443,6 @@ impl Room {
 
     /// The player leaves: blows waiting on them are dropped, each telegraphed one counted as judged so it still ends.
     pub fn leave(&mut self, player: PlayerId) {
-        self.open_chests_of(player);
         self.steps_left(player);
         self.part(player);
         self.drops.retain(|drop| drop.player != player);
@@ -527,7 +524,6 @@ impl Room {
         self.keep_breach();
         self.keep_breach_gate();
         self.keep_checkpoints(checkpoint);
-        self.keep_public();
         self.keep_cache();
         self.keep_forest_waves();
         self.keep_quests();
@@ -562,6 +558,8 @@ mod fair_tests;
 #[cfg(test)]
 mod fight_tests;
 #[cfg(test)]
+mod fixture;
+#[cfg(test)]
 mod foe_tests;
 #[cfg(test)]
 mod gate_tests;
@@ -577,6 +575,8 @@ mod measure_tests;
 mod node_tests;
 #[cfg(test)]
 mod pace_tests;
+#[cfg(test)]
+mod page_numbers_tests;
 #[cfg(test)]
 mod perks_tests;
 #[cfg(test)]

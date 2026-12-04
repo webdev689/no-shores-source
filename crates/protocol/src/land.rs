@@ -42,8 +42,6 @@ pub struct Snapshot<'snapshot> {
     pub cache: &'snapshot [f64],
     /// In an Abyss run, the revives its company has left (`Room::revives`); none in any other room.
     pub revives: Option<u8>,
-    /// A zone's public events, sent whole each time; none in a room whose zone holds none.
-    pub public: Option<&'snapshot room::public::PublicSeen>,
     /// In an Elite Dungeon's room, its encounters (`Room::encounter_seen`); none in any other room.
     pub encounter: Option<&'snapshot room::encounters::EncounterSeen>,
     /// At a guild's outpost, how many plots its room has stood (`Room::outpost_plot`); 0 in any other room.
@@ -237,7 +235,6 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
     let hollow = snapshot.hollow.map(|hollow| builder.create_vector(&hollow));
     let broken = (!snapshot.broken.is_empty()).then(|| builder.create_vector(snapshot.broken));
     let revives = snapshot.revives.map_or(-1, |left| i8::try_from(left).unwrap_or(i8::MAX));
-    let public_event = snapshot.public.map(|seen| crate::public_wire::public_offset(&mut builder, seen));
     let encounter = snapshot.encounter.map(|seen| crate::encounter_wire::encounter_offset(&mut builder, seen));
     let breach = snapshot.breach.map(|seen| crate::breach_wire::breach_offset(&mut builder, seen));
     let reviving = (!snapshot.reviving.is_empty()).then(|| {
@@ -272,7 +269,6 @@ pub fn snapshot_bytes(snapshot: &Snapshot<'_>) -> Vec<u8> {
         middle: Some(middle),
         cache,
         revives,
-        public_event,
         plates,
         encounter,
         outpost: snapshot.outpost,

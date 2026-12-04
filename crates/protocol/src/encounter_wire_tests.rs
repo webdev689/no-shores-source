@@ -49,7 +49,6 @@ fn bare() -> Snapshot<'static> {
         spells: &[],
         cache: &[],
         revives: None,
-        public: None,
         plates: &[],
         encounter: None,
         outpost: 0,

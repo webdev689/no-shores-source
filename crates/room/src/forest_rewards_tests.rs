@@ -1,7 +1,7 @@
 //! Underbough's forest gives what the Downs and the passages gave: a village's chapel holds Widow's Walk's crossbow;
-//! its waves beaten count the Saltwarden's triumphs; its dungeons' caches past depth 10 hold the Keeper's Lens and
-//! count Under the Downs; its questlines' caches hold the cold lantern; its foes drop Pale Gold; and a thunderstorm
-//! over it strings the Gullwing.
+//! its waves beaten count the Saltwarden's triumphs and hold the Old Boss; its dungeons' caches past depth 10 hold
+//! the Keeper's Lens and count Under the Downs; its questlines' caches hold the cold lantern; its foes drop Pale Gold;
+//! and a thunderstorm over it strings the Gullwing.
 
 use super::{CHAPEL_NUMBER, chapel_of};
 use crate::forest_dead::CACHE_NUMBER;
@@ -100,11 +100,13 @@ fn a_villages_chapel_holds_widows_walks_crossbow_for_one_of_its_level_once() {
 }
 
 #[test]
-fn waves_beaten_deeper_than_depth_ten_count_public_service_and_above_and_beyond_for_every_player_in_the_block() {
+fn waves_beaten_deeper_than_depth_ten_count_the_saltwardens_two_and_hold_the_old_boss_for_every_player_in_the_block() {
     let depth = first_from(11, barren);
     let mut room = Room::forest(&tract_at(depth), (HUB, WEEK, depth));
     room.set_minute(MINUTE);
-    let players = [joined(&mut room, &Character::starting()), joined(&mut room, &Character::starting())];
+    let mut seeker = high();
+    seeker.atheric_bounties.held.insert("the_reefwall".to_owned(), (0, 0));
+    let players = [joined(&mut room, &seeker), joined(&mut room, &Character::starting())];
     for _ in 0..crate::waves_at(depth) {
         for _ in 0..10 {
             room.tick();
@@ -120,6 +122,8 @@ fn waves_beaten_deeper_than_depth_ten_count_public_service_and_above_and_beyond_
         assert_eq!(progress_of(character, "public-service"), 1);
         assert_eq!(progress_of(character, "above-and-beyond"), 1);
     }
+    let pieces = &character(&room, players[0]).atheric_bounties.pieces;
+    assert!(pieces.get("the_reefwall").is_some_and(|held| held.contains("old_boss")), "the Old Boss");
 }
 
 #[test]

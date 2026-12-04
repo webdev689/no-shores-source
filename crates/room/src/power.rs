@@ -130,11 +130,11 @@ pub(crate) fn worth_of(kind: u8) -> Option<Worth> {
 }
 
 impl Room {
-    /// The patrol zone whose dyes a foe felled here may drop, by its node's id: the zone's own room's (the one whose
-    /// public events are its zone's), or the zone a patrol's dungeon belongs to; none anywhere else.
+    /// The patrol zone whose dyes a foe felled here may drop, by its node's id: the zone a patrol's dungeon belongs to;
+    /// none anywhere else.
     #[must_use]
     pub fn felled_zone(&self) -> Option<&str> {
-        self.public.as_ref().map(|public| public.zone).or(self.run.as_ref().and_then(|run| run.zone.as_deref()))
+        self.run.as_ref().and_then(|run| run.zone.as_deref())
     }
 
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout

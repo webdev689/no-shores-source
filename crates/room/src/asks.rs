@@ -87,10 +87,6 @@ pub enum Asked {
     ToShip,
     /// Begins to cut a boarded deck's colours at their mast, E held (`deck_goals.rs`); let go of as a gather is.
     CutColours,
-    /// Opens one's chest from a public event, by its number among one's drops, within `public::CHEST_REACH`.
-    OpenChest {
-        chest: u32,
-    },
     /// Begins to open a chest or search a container by its number, E held (`find_holds.rs`); let go of as a gather is.
     Find {
         number: u32,
@@ -462,7 +458,6 @@ impl Room {
             Asked::FindLore { chapter } => self.find_lore(player, chapter),
             Asked::ToShip => self.to_ship(player),
             Asked::CutColours => self.cut_colours(player),
-            Asked::OpenChest { chest } => self.open_chest(player, chest),
             Asked::Find { number } => self.open_find(player, number),
             Asked::ClaimGuild { slot } => self.claim_guild(player, slot),
             Asked::Outpost(ask) => self.ask_outpost(player, ask),

@@ -1,19 +1,14 @@
-//! Foes an event moves itself: its crystal growth, which stands where it rose; its tithe-taker on his round; and its
-//! foes withdrawing as it ends. The room's brains leave such a foe be (`Room::inert`): it neither thinks nor strikes,
-//! and is moved along the navmesh at its own pace, as a figure walking.
+//! Foes the room moves itself, whose brains it leaves be (`Room::inert`): moved along the navmesh at their own pace,
+//! as figures walking; a foe gone from the room at once; and the living player nearest a point.
 
-use super::Running;
-use crate::Room;
+use crate::{PlayerId, Room};
 use combat::fighter::FighterId;
 use combat::sight::{apart, bearing};
 use movement::TICK_SECONDS;
 use movement::blocks::ground_at;
 
 /// A walker this near its goal, across, stands there.
-pub(crate) const ARRIVED: f64 = 0.6;
-/// How fast withdrawing foes go, metres a second, and how long they have before they are gone wherever they stand.
-const WITHDRAW_PACE: f64 = 4.0;
-const WITHDRAW_TICKS: u64 = 8 * 60;
+const ARRIVED: f64 = 0.6;
 
 impl Room {
     /// Moves a foe the room leaves be a step toward `to` along the navmesh, at `pace` metres a second, facing the
@@ -59,37 +54,6 @@ impl Room {
         false
     }
 
-    /// Every living foe of the event withdraws to `to`, the room leaving them be: the Lattice into the closing crack,
-    /// the Tithe out the way they came.
-    pub(crate) fn withdraw(&mut self, running: &mut Running, to: [f64; 3]) {
-        let until = self.clock + WITHDRAW_TICKS;
-        for id in running.foes.clone() {
-            if let Some(foe) = self.foes.get_mut(&id).filter(|foe| !foe.fighter.dead()) {
-                // Whatever it was doing ends: it walks away.
-                foe.fighter.action = combat::fighter::Action::Idle;
-                self.inert.insert(id);
-                running.withdrawing.push((id, to, until));
-            }
-        }
-    }
-
-    /// Each withdrawing foe walks on, and is gone once it gets there or its time is up; one killed on the way stays
-    /// killed.
-    pub(crate) fn walk_away(&mut self, running: &mut Running) {
-        let clock = self.clock;
-        for (id, to, until) in std::mem::take(&mut running.withdrawing) {
-            if self.foes.get(&id).is_none_or(|foe| foe.fighter.dead()) {
-                self.inert.remove(&id);
-                continue;
-            }
-            if self.walk_inert(id, to, WITHDRAW_PACE) || clock >= until {
-                self.gone(id);
-            } else {
-                running.withdrawing.push((id, to, until));
-            }
-        }
-    }
-
     /// A foe gone from the room at once, as a garrison's dead are once they have lain their time, and what it loosed or
     /// swung gone with it: no shot of one no longer here flies on, nor does a blow it began land.
     pub(crate) fn gone(&mut self, id: FighterId) {
@@ -102,15 +66,17 @@ impl Room {
         self.pending.retain(|pending| pending.blow.striker != id);
     }
 
-    /// The foes the room moves itself are never stepped, so their statuses, Grace and staggers run down here, as a
-    /// stepped foe's do; and the ways of those it no longer moves are let go.
-    pub(crate) fn wear_inert(&mut self) {
-        let inert = &self.inert;
-        self.inert_ways.retain(|id, _| inert.contains(id));
-        for id in &self.inert {
-            if let Some(foe) = self.foes.get_mut(id).filter(|foe| !foe.fighter.dead()) {
-                combat::step::wear(&mut foe.fighter);
-            }
-        }
+    /// The living player nearest a point, and where they stand.
+    pub(crate) fn nearest_player(&self, point: [f64; 2]) -> Option<(PlayerId, [f64; 3])> {
+        let living = self.players.iter().filter(|(_, player)| player.living());
+        let at = |player: &crate::players::Player| {
+            let body = player.fighter.body;
+            [body.x, body.y, body.z]
+        };
+        let nearest = living.min_by(|one, two| {
+            let far = |player: &crate::players::Player| apart([player.fighter.body.x, player.fighter.body.y], point);
+            far(one.1).total_cmp(&far(two.1)).then(one.0.cmp(two.0))
+        });
+        nearest.map(|(id, player)| (*id, at(player)))
     }
 }
