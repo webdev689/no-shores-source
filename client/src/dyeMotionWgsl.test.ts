@@ -14,10 +14,17 @@ test("the shadow is whole over the clock's wrap: its patches repeat as far as it
   assert.match(DYE_WGSL, /vec2f\(960\.0, 480\.0\)/);
 });
 
-test("the shader holds the four moving dyes' ramps and each motion, and reads a picture through its own load", () => {
-  for (const name of ['fn dye_lightning(', 'fn dye_sun(', 'fn dye_shadow(', 'fn dye_spark(', 'fn dye_mark('])
-    assert.ok(DYE_WGSL.includes(name), name);
-  assert.equal((/array<vec3f, 64>\(([^)]|\)[^;])*\);/s.exec(DYE_WGSL)?.[0].match(/vec3f\(/g) ?? []).length, 64);
+test("the shader holds the five moving dyes' ramps and each motion, and reads a picture through its own load", () => {
+  const motions = [
+    'fn dye_lightning(',
+    'fn dye_sun(',
+    'fn dye_shadow(',
+    'fn dye_spark(',
+    'fn dye_shimmer(',
+    'fn dye_mark(',
+  ];
+  for (const name of motions) assert.ok(DYE_WGSL.includes(name), name);
+  assert.equal((/array<vec3f, 80>\(([^)]|\)[^;])*\);/s.exec(DYE_WGSL)?.[0].match(/vec3f\(/g) ?? []).length, 80);
   const look = dyeLookWgsl('card_dye', '', (place) => `textureLoad(picture, ${place}, 0)`);
   assert.match(look, /fn card_dye\(at: vec2i, size: vec2i, clock: f32, moves: u32\) -> vec4f/);
   assert.match(look, /textureLoad\(picture, spark\.xy, 0\)/);
