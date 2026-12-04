@@ -52,6 +52,7 @@ fn cast(sea: &mut Sea, player: PlayerId) -> u32 {
 #[test]
 fn a_line_cast_off_the_deck_at_rest_bites_a_deck_kind_and_a_fish_landed_is_counted_and_told() {
     let (mut sea, player) = at_rest();
+    sea.harbour.characters.get_mut(&player).expect("kept").catches.rod_skin = 3;
     let mut sequence = cast(&mut sea, player);
     let angling = line(&sea, player).expect("the line is out");
     assert!(angling.act.bitten, "the sea reckoned the wait as it flew");
@@ -85,6 +86,7 @@ fn a_line_cast_off_the_deck_at_rest_bites_a_deck_kind_and_a_fish_landed_is_count
     assert!(sea.harbour.changed.contains(&player));
     let seen = sea.deck_anglers();
     assert_eq!((seen[0].player, seen[0].caught, seen[0].size_cm, seen[0].node), (player, 12, 33, None));
+    assert_eq!(seen[0].skin, 3, "cast with the rod's skin worn, at sea too");
     ticks(&mut sea, LINGER_TICKS as usize);
     assert!(sea.deck_anglers().is_empty(), "let go once it lingered");
 }

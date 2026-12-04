@@ -38,8 +38,8 @@ fn her_wares_are_bought_for_fish_at_her_counter_alone_and_held_once() {
     let (mut room, player) = at_the_quay();
     let tackle = gear::angler::wares().iter().position(|ware| ware.id == "tackle-chest").expect("a ware");
     let buy = Ask::BuyFromAngler { ware: u8::try_from(tackle).expect("few") };
-    assert_eq!(ask_at(&mut room, player, -10.0, buy.clone()), answer_code(Err(Refusal::NotHere)), "the Tailor's");
-    assert_eq!(ask_at(&mut room, player, 10.0, buy.clone()), 0, "at the Angler's");
+    assert_eq!(ask_at(&mut room, player, -10.0, buy), answer_code(Err(Refusal::NotHere)), "the Tailor's");
+    assert_eq!(ask_at(&mut room, player, 10.0, buy), 0, "at the Angler's");
     assert_eq!(ask_at(&mut room, player, 10.0, buy), answer_code(Err(Refusal::Kept)), "held once");
     let character = &room.player(player).expect("in").character;
     assert_eq!((0..4).map(|kind| character.catches.count(kind)).collect::<Vec<_>>(), [20, 20, 25, 30]);
@@ -59,14 +59,16 @@ fn a_rod_skin_bought_is_worn_anywhere_and_every_line_cast_with_it_shows_it() {
     let skin = gear::angler::skin_number("gilded").expect("a skin");
     let wear = Ask::WearRodSkin { skin: u8::try_from(skin).expect("few") };
     assert_eq!(ask_at(&mut room, player, -10.0, wear), 0, "worn away from her counter");
-    // Out of the social space, at a pile of water to cast into.
+    // Out of the social space, at a pile of water to cast into: put off and worn again there, at no counter at all.
     room.counters = None;
+    assert_eq!(ask_at(&mut room, player, 0.0, Ask::WearRodSkin { skin: 0 }), 0, "the plain rod back");
+    assert_eq!(room.player(player).expect("in").character.catches.rod_skin, 0);
+    assert_eq!(ask_at(&mut room, player, 0.0, wear), 0, "worn out in the world");
     let pile = u8::try_from(gear::catalogue::catalogue().resource_index("bog_pearl").expect("Bog Pearl")).expect("few");
     room.furnish(None, vec![crate::gather::MaterialNode::of_resource([0.0, 1.5, 0.0], pile)]);
     crate::gather::act_tests::stand(&mut room, player, [0.0, 0.0]);
-    let mut sequence = room.player(player).expect("in").acknowledged;
-    for rod in [ROD_HELD; 30].into_iter().chain([0]) {
-        sequence += 1;
+    let first = room.player(player).expect("in").acknowledged + 1;
+    for (sequence, rod) in (first..).zip([ROD_HELD; 30].into_iter().chain([0])) {
         room.input(player, Input { sequence, rod, seen: room.clock(), ..Input::default() }).expect("taken");
         room.tick();
     }
