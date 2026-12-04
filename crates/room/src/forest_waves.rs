@@ -2,8 +2,8 @@
 //! the block agrees. As players go through it the Grey Tithe's airship brings its foes in waves (`by_airship`), the
 //! first as a player stands in it and each next as the last is down, stood and sent hunting as a passage zone's are
 //! (`passage_foes.rs`): the roster at the block's depth, at its hub town's island's levels raised by depth as a zone's
-//! are (`passage::levels`). The deeper the block, the more waves. Its way on is shut until the last wave is down, which
-//! is told to every player in it (`Event::Waves`); after that it stays open for the room's life.
+//! are (`forest_dead::forest_levels`). The deeper the block, the more waves. Its way on is shut until the last wave is
+//! down, which is told to every player in it (`Event::Waves`); after that it stays open for the room's life.
 
 use crate::Room;
 use crate::forest_room::Forest;
@@ -56,8 +56,7 @@ pub fn waves_at(depth: u32) -> u32 {
 /// A barren block's waves at `depth` of `hub`'s forest, none brought yet; none for a block that is not barren. Its
 /// foes stand at the hub town's island's band raised by depth, or at no level where the hub town is on no island.
 pub(crate) fn waves_of(tract: &Tract, hub: &str, depth: u32) -> Option<Waves> {
-    let band = world::regions::of_node(hub).and_then(|region| gear::world::island_levels(&region.island));
-    let levels = band.map(|band| passage::levels(band, u8::try_from(depth).unwrap_or(u8::MAX)));
+    let levels = crate::forest_dead::forest_levels(hub, depth);
     barren(&tract.key, tract.seed).then(|| Waves {
         most: waves_at(depth),
         called: 0,
