@@ -48,11 +48,11 @@ function meshHeight(grid: ReturnType<typeof gridOf>, x: number, y: number): numb
   const [along, onward] = [(x - grid.west) / grid.cell - 0.5, (y - grid.north) / grid.cell - 0.5];
   const [column, row] = [Math.floor(along), Math.floor(onward)];
   const [east, south] = [along - column, onward - row];
-  const at = (across: number, down: number) => grid.heights[(row + down) * grid.columns + column + across] ?? NaN;
+  const cellAt = (across: number, down: number) => grid.heights[(row + down) * grid.columns + column + across] ?? NaN;
   // Over the north-west triangle (east + south < 1), else the south-east one.
   return east + south < 1
-    ? at(0, 0) + (at(1, 0) - at(0, 0)) * east + (at(0, 1) - at(0, 0)) * south
-    : at(1, 1) + (at(0, 1) - at(1, 1)) * (1 - east) + (at(1, 0) - at(1, 1)) * (1 - south);
+    ? cellAt(0, 0) + (cellAt(1, 0) - cellAt(0, 0)) * east + (cellAt(0, 1) - cellAt(0, 0)) * south
+    : cellAt(1, 1) + (cellAt(0, 1) - cellAt(1, 1)) * (1 - east) + (cellAt(1, 0) - cellAt(1, 1)) * (1 - south);
 }
 
 test("a tract's meadow grows off its trail and its banks' rock, out from under a cave's roof and clear of the arrival, the same each time", () => {

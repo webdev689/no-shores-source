@@ -59,7 +59,7 @@ test('no water stands past its bowl, though the ground there lie under its level
   }
   // A bowl in ground that falls away past it, lower than its water: none stands there.
   const columns = 8;
-  const cells = Array.from({ length: columns * columns }, (_, cell): number => (cell % columns === 0 ? 1 : 6));
+  const cells = Array.from({ length: columns * columns }, (unused, cell): number => (cell % columns === 0 ? 1 : 6));
   for (const cell of [27, 28, 35, 36]) cells[cell] = 4.4;
   const heights = Float64Array.from([-8, -8, 2, columns, columns, ...cells]);
   const field = pondField({ at: [0, 0], level: 5, bed: 4.4, reach: 7.5 }, heights);
