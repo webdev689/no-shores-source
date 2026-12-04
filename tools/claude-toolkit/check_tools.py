@@ -686,13 +686,37 @@ def _():
 print('== conflicts ==', flush=True)
 
 
+@check('question guard')
+def _():
+    hk = HOME + '/.claude/hooks/ask-guard.py'
+    if not os.path.exists(hk):
+        return out('FAIL', 'question guard', 'hook missing (install-all.sh copies hooks/ask-guard.py)')
+    tmp = tempfile.mkdtemp()
+    q = lambda text: json.dumps({'tool_name': 'AskUserQuestion', 'tool_input': {'questions': [
+        {'question': text, 'header': 'h', 'multiSelect': False, 'options': [{'label': 'A', 'description': 'a'}]}]}})
+    env = {**os.environ, 'ASK_GUARD_DIR': tmp}
+    try:
+        _, o_new = sh(['python3', hk], inp=q('Which one?'), env=env)
+        name = next((f[8:-5] for f in os.listdir(tmp) if f.startswith('pending-')), '')
+        sh(['python3', hk, '--pass', name], env=env)
+        _, o_passed = sh(['python3', hk], inp=q('Which one?'), env=env)
+        _, o_changed = sh(['python3', hk], inp=q('Which one now?'), env=env)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    ok = '"deny"' in o_new and name and not o_passed.strip() and '"deny"' in o_changed
+    out('PASS' if ok else 'FAIL', 'question guard', 'refuses an unchecked question to the owner and keeps it pending; lets it '
+        'through once passed; refuses it again once changed' if ok
+        else f'wrong (new {o_new[:60]!r}, pending {name!r}, passed {o_passed[:60]!r}, changed {o_changed[:60]!r})')
+
+
 @check('hooks')
 def _():
     if not isinstance(settings, dict) or not settings:
         return out('FAIL', 'hooks', '~/.claude/settings.json missing or invalid JSON')
     ours = {('PreToolUse', 'python3 ~/.claude/hooks/rtk-guard.py'), ('SubagentStart', 'python3 ~/.claude/hooks/caveman-subagent.py'),
             ('SessionStart', 'python3 ~/.claude/hooks/task-observer-start.py'), ('PostToolUse', 'python3 ~/.claude/hooks/syntax-check.py'),
-            ('PreToolUse', 'python3 ~/.claude/hooks/serena-guard.py'), ('PostToolUse', 'python3 ~/.claude/hooks/serena-guard.py')}
+            ('PreToolUse', 'python3 ~/.claude/hooks/serena-guard.py'), ('PostToolUse', 'python3 ~/.claude/hooks/serena-guard.py'),
+            ('PreToolUse', 'python3 ~/.claude/hooks/ask-guard.py')}
     user = [(ev, c) for s, ev, m, c in HOOKS if s == 'user settings']
     probs = [f'{ev} "{c}" registered {user.count((ev, c))}x' for ev, c in ours if user.count((ev, c)) != 1]
     if ('PreToolUse', 'rtk hook claude') in user:
@@ -945,6 +969,30 @@ def _():
         probs.append('install-all.sh does not start with `cd ~ || exit 1` (a mounted folder can drop the cwd mid-run)')
     out('FAIL' if probs else 'PASS', 'worker kit', '; '.join(sorted(set(probs))) if probs else
         'run-worker.sh (all 5 MCP servers, plain Bash, empty stdin, worker role, inbox, pid file) + stop helper + brief template rules + install-all.sh cwd guard')
+
+
+@check('cargo lock')
+def _():
+    rc, o = sh(['bash', KIT + '/cargo-lock-test.sh'], timeout=60)
+    if rc:
+        return out('FAIL', 'cargo lock', o.strip()[-300:])
+    import filecmp
+    laid = shutil.which('cargo') == HOME + '/.local/bin/cargo' and filecmp.cmp(HOME + '/.local/bin/cargo', KIT + '/cargo-lock.sh', shallow=False)
+    out('PASS' if laid else 'WARN', 'cargo lock', 'one cargo build at a time on the machine (cargo-lock-test.sh); `cargo` is the kit\'s'
+        if laid else f'`cargo` on PATH is {shutil.which("cargo")}, not the kit\'s cargo-lock.sh in ~/.local/bin (install-all.sh lays it)')
+
+
+@check('worker checks')
+def _():
+    probs = []
+    for test in (['bash', KIT + '/mutate-test.sh'], ['bash', KIT + '/workers/run-worker-test.sh'],
+                 ['python3', KIT + '/workers/audit_checks_test.py']):
+        rc, o = sh(test, timeout=120)
+        if rc:
+            probs.append(o.strip()[-200:])
+    out('FAIL' if probs else 'PASS', 'worker checks', '; '.join(probs) if probs else 'mutate.sh writes back what it swaps; '
+        'run-worker.sh refuses an unpushed head, another Base: and a live name; audit.py marks pins not run, a drawn change '
+        'with no picture, a note quoting a removed number and a test that never fails')
 
 
 for f in sorted(glob.glob(KIT + '/checks.d/*.sh')):

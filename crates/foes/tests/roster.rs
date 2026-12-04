@@ -281,3 +281,17 @@ fn wildlife_bite_bare_on_land_rats_and_bats_minor_spiders_and_scorpions_minor_or
         assert!(foe.numbers(Rank::Minor, 1).shapes.is_empty(), "a Minor {} throws no telegraphed blow", foe.name);
     }
 }
+
+/// Every type the rules name has a number of its own, read from roster.rs's `pub const` lines so a type added later is
+/// held too: two branches that each take the next number merge with no conflict, and one name would spawn the other.
+#[test]
+fn every_named_type_is_a_number_of_its_own() {
+    let mut taken = std::collections::BTreeMap::new();
+    for line in include_str!("../src/roster.rs").lines().filter_map(|line| line.strip_prefix("pub const ")) {
+        let Some((name, number)) = line.split_once(": u8 = ") else { continue };
+        if let Some(other) = taken.insert(number.trim_end_matches(';'), name) {
+            panic!("{other} and {name} are both type {number}");
+        }
+    }
+    assert!(taken.len() >= 28, "the types' numbers were not read: {taken:?}");
+}

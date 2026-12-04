@@ -8,6 +8,8 @@ name: freesound
 # only uploads them, holds the repository's R2 token.
 on:
   push:
+    # Only main publishes on a push, so a branch merging main starts nothing; a branch starts it by hand.
+    branches: [main]
     paths: [content/audio/freesound.json, tools/freesound/**, .github/workflows/freesound.yml]
   workflow_dispatch:
     inputs:
