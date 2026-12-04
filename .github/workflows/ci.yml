@@ -127,11 +127,12 @@ jobs:
         run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
       - name: cargo xtask check ${{ matrix.part }}
         run: cargo xtask check ${{ matrix.part }}
-      # How the Lattice's renders lay into the forge's tables, on the runner's own Python: the wave's frame-cutting
-      # test needs Pillow, so it runs in the Lattice workflow, which installs it.
+      # How the Lattice's renders lay into the forge's tables, and the publisher's refusals, on the runner's own Python.
+      # The tests that need Pillow do not run here: the wave's frame-cutting runs in the Lattice workflow, which
+      # installs it, and the dark strip's (test_forge_publish.py DarkStrip) by hand.
       - name: Check the forge publisher lays the Lattice in
         if: matrix.part == 'rest'
-        run: python3 -I tools/test_forge_lattice.py MergeFoe
+        run: python3 -I tools/test_forge_lattice.py MergeFoe && python3 -I tools/test_forge_publish.py Pinned LayIn
 
   # Every Rust test built once, with what the check builds first, into a nextest archive for the two runners that share
   # running them: each would otherwise compile the whole workspace's tests for its half.

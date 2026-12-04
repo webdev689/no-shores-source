@@ -240,16 +240,20 @@ Where the change draws nothing new, run `python3 -I tools/sprite-forge/rendercac
 A layer takes its set's or metal's own grades by its name (`layers.set_of`), a pair's left twin (`_l`) and a short
 sword (`_short`) their metal's as the right hand's. A strip whose inputs did not change is kept; `fanout.py` splits a
 large render into shards. Then `python3 -I tools/forge_publish.py publish` uploads what changed and rewrites the
-manifest for a pull request. The `forge` workflow renders the Arts' birds, the weapons and the armour, cloaks and
-clothes drawn large, the material nodes and the first person's flask, and adds them to what is published whenever any of
-the forge's modules (`*.py`: `artbirds.py`, `weaponart.py`, `armourart.py`, `itempics.py` and `fpflask.py`, and what
-they import, which for the weapons is most of the forge), the armour's spec, the item forge's models (`items/`, which
-the nodes are laid from), the nodes' rows, the flask's specs or their pinned packages change on main, or when a run is
-asked for on a branch. The armour, cloaks and clothes, its longest step (19 minutes on the owner's PC), are drawn only
-when `armourart.py` or its spec is among what was pushed, or a run asks for them (`armour`); what was drawn before stays
-published. The job that renders holds no secret and stages them, and its log ends with the manifest; a second job
-uploads them with the repository's `CLOUDFLARE_TOKEN` ([[Toolchain]]), and a commit then takes the
-manifest into `content/forge/renders.json`.
+manifest for a pull request. `pull` notes beside the tables the index of the manifest it read, and `add` publishes
+only over that manifest, and only where it holds what `main` has published: the checkout's is `main`'s, or `main`'s
+has not changed since the checkout last met `main`. Otherwise it refuses, naming `main`'s commit to merge and pull on,
+so tables pulled on one branch are never staged over another's, nor a branch's older manifest over `main`'s newer
+art. A workflow that never fetched `main` lays from the manifest its own commit names. The `forge` workflow renders the
+Arts' birds, the weapons and the armour, cloaks and clothes drawn large, the material nodes and the first person's
+flask, and adds them to what is published whenever any of the forge's modules (`*.py`: `artbirds.py`, `weaponart.py`,
+`armourart.py`, `itempics.py` and `fpflask.py`, and what they import, which for the weapons is most of the forge), the
+armour's spec, the item forge's models (`items/`, which the nodes are laid from), the nodes' rows, the flask's specs or
+their pinned packages change on main, or when a run is asked for on a branch. The armour, cloaks and clothes, its
+longest step (19 minutes on the owner's PC), are drawn only when `armourart.py` or its spec is among what was pushed, or
+a run asks for them (`armour`); what was drawn before stays published. The job that renders holds no secret and stages
+them, and its log ends with the manifest; a second job uploads them with the repository's `CLOUDFLARE_TOKEN`
+([[Toolchain]]), and a commit then takes the manifest into `content/forge/renders.json`.
 A run asked for may also draw the first person's dagger and sword blade layers (`firstperson`: runs split by `;`, each
 `weapon|metals`, the weapon `dagger` or `sword`, the metals empty for every make), for the right hand and the left's
 twin, into the studio's `forge/WEAPON02/layers` or `forge/WEAPON04/layers`, with a limit of 90 minutes (every make of
@@ -271,12 +275,14 @@ Cloudflare key, so this is how a figure strip reaches R2 from one. It runs a job
 body and move in parallel, and one for each body's hair and beasts' layers in every move (`forge_publish.py jobs`),
 each with up to 360 minutes and no secret. Each draws from an index begun empty, so its move's cell is reckoned from
 its own layers. One job then lays them all into the published tables (`forge_publish.py figures`, held by
-`tools/test_forge_figures.py`): the classic set's job gives a move its cell, a layer drawn in another cell keeps that
-cell as its own, and a published layer not drawn again keeps the cell its strip was drawn in; the Lattice's suit is
-laid in last and beside the rest, giving no move already drawn its cell. It publishes only once every job has drawn,
-and its log ends with the manifest. Every armour set is drawn in every move any set is, but the drink, which plays
-only where the whole dress is drawn in it (`modelsWorn.test.ts`): a set missing a move drops out of it, its wearer
-bare.
+`tools/test_forge_figures.py`; it first refuses a colour strip drawn dark, no channel of any drawn texel reaching
+16, while its layer's idle strip, from the same run, the studio or what is published, is not, naming the layer and the
+move, as a runner's failed colour pass draws, so the job is drawn again, not published): the classic set's job gives a
+move its cell, a layer drawn in another cell keeps that cell as its own, and a published layer not drawn again keeps the
+cell its strip was drawn in; the Lattice's suit is laid in last and beside the rest, giving no move already drawn its
+cell. It publishes only once every job has drawn, and its log ends with the manifest. Every armour set is drawn in every
+move any set is, but the drink, which plays only where the whole dress is drawn in it (`modelsWorn.test.ts`): a set
+missing a move drops out of it, its wearer bare.
 `tools/forge_figures_local.py --run <id>` does the same on one machine of the owner's, costing no Actions minutes, as a
 heavy render does ([[Heavy Renders Run on the Owner's PC, Not on Actions]]): it takes the jobs a run finished from its
 artifacts (`gh`), draws the rest side by side, and publishes them with the first person's flask. A heavy redraw may
@@ -288,7 +294,16 @@ add`), its tar laid on a release of the mirror (from a cloud session, which may 
 uploaded by `forge-stage.yml` with the repository's token, by `python3 -I tools/r2.py upload <folder>` as
 `forge.yml`'s publish job does: a push of `tools/forge/stage-request.txt` (the tar's address, then its SHA-256) asks
 for it, and a request that is `main`'s own asks for nothing
-([[Heavy Forge Renders May Run on the Public Forge Mirror]]).
+([[Heavy Forge Renders May Run on the Public Forge Mirror]]). A mirror run's outputs reach a cloud session only as
+release assets: the hosts GitHub keeps a run's artifacts on are refused from a session, and a session cannot make a
+release. `tools/lattice/layin.py` lays in the Lattice's run by default, and any other redraw by the jobs and layers
+named (`--jobs 'redraw-*' --keep 'hair_*,cloak_*'`, patterns of job folders and of layer names); the fitted lists and
+keys it writes are committed with the manifest, as the figures workflow's own publish writes neither.
+
+One publishing run at a time on a branch: each lays its tables over the manifest it starts from, so runs started
+together each drop the others' art. Merge `main` before the chain, never during it, then run it in order: the
+Lattice (its `publish-from` starts from `main`'s manifest), commit its manifest, a fresh figures draw, commit, then
+the forge (both start from the branch's).
 
 The `lattice` workflow renders Wildlife's beasts too, a job a beast (`jobs.py`), when its request names them (`rat`,
 `bat`, `spider`, `scorpion`). It runs only when asked: by a push to a branch other than `main` that changes

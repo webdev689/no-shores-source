@@ -3,14 +3,16 @@
 of that clone shares it. It refuses a push when
 1. the push would start a publishing workflow from a branch that is not main: a workflow whose `on.push` has paths
    and no branch filter runs from any branch with the R2 keys. ALLOW_PUBLISH=1 git push ... lets it through.
-2. one of the quick checks fails on the worktree being pushed: `cargo xtask repo` always; `npm run -s schema` when
+2. a branch's push changes a render request file (RENDERS) to other than main's: it starts a render on GitHub's
+   runners, so the refusal names the runner, the jobs and their most minutes. ALLOW_RENDER=1 git push ... lets it through.
+3. one of the quick checks fails on the worktree being pushed: `cargo xtask repo` always; `npm run -s schema` when
    generated/messages is older than any .fbs; `npm run -s types` (every tsconfig) and eslint on the changed files
    when TypeScript or JavaScript changed; `cargo fmt --all -- --check` and CI's clippy (`-D warnings`) when Rust
    changed; the four deploy-path tests when TypeScript under client/src or server, or a workflow, changed;
    `cargo xtask shaders` when a .ts holding WGSL changed; room-wasm's agreement tests when a crate (but xtask's and
    the bake's) or content/ changed. These are what CI's full check most often fails on; the other tests stay CI's.
 The orphan data branch toolkit-data (toolkit-data.sh) and branch deletes are not checked."""
-import glob, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 
 ZERO = '0' * 40
 DATA = 'refs/heads/toolkit-data'
@@ -89,6 +91,43 @@ def publishing(local, files):
     return found
 
 
+# Each render request file, the workflow a push of it starts and the command that plans its render jobs (given the
+# request's first line, and for the figures its third, the sets); a first line `publish-from ...` renders nothing.
+RENDERS = {'tools/forge/figures-request.txt': ('figures.yml', ['python3', '-I', 'tools/forge_publish.py', 'jobs']),
+           'tools/lattice/render-request.txt': ('lattice.yml', ['python3', '-I', 'tools/lattice/jobs.py']),
+           'tools/forge/stage-request.txt': ('forge-stage.yml', None)}
+
+
+def renders(local, rref, files):
+    """A refusal for each render request this push changes to other than main's (main's own, as a merge of main
+    brings it, asks the workflow for nothing): its runner, its render jobs and every job's most minutes."""
+    import yaml
+    refused = []
+    for path, (wf, planner) in RENDERS.items():
+        mine = git('show', f'{local}:{path}')
+        if path not in files or not mine or mine == git('show', f'origin/main:{path}'):
+            continue
+        lines = mine.split('\n') + ['', '', '']
+        jobs = (yaml.safe_load(git('show', f'{local}:.github/workflows/{wf}')) or {}).get('jobs') or {}
+        many, runner, minutes = 0, set(), 0
+        if planner and not lines[0].startswith('publish-from'):
+            words = [lines[0], *([lines[2]] if wf == 'figures.yml' and lines[2] else [])]
+            r = subprocess.run([*planner, *words], capture_output=True, text=True)
+            if r.returncode:
+                refused.append(f'{rref}: {path} asks for a render its planner refuses: {r.stderr.strip()[-200:]}')
+                continue
+            many = len(json.loads(r.stdout))
+        for job in jobs.values():
+            count = many if 'strategy' in job else 1
+            if count:
+                runner.add(str(job.get('runs-on')))
+                minutes += count * int(job.get('timeout-minutes', 360))
+        refused.append(f'{rref} changes {path}, which starts {wf} on GitHub\'s runners ({", ".join(sorted(runner))}): '
+                       f'{many} render jobs, at most {minutes} minutes in all. Ask the owner where it runs (their PC, '
+                       'the public forge mirror, or these runners); with their yes, ALLOW_RENDER=1 git push ...')
+    return refused
+
+
 DEPLOY_TESTS = ('server/roomsDeploy.test.ts', 'server/accounts/accountsDeploy.test.ts', 'server/keepingDeploys.test.ts',
                 'server/bot/botDeploy.test.ts')
 WGSL = re.compile(r'@(vertex|fragment|compute)\b|@group\(\d|\bvar<(uniform|storage|private|workgroup)|/\*\s*wgsl\s*\*/')
@@ -155,6 +194,8 @@ def main():
                 refused.append(f'{rref} would start the publishing workflow {wf} (it runs from any branch and '
                                'publishes to R2). Push it to main through a pull request, or, with the owner\'s yes, '
                                'ALLOW_PUBLISH=1 git push ...')
+        if rref != 'refs/heads/main' and os.environ.get('ALLOW_RENDER') != '1':
+            refused += renders(local, rref, files)
         if local != head:
             refused.append(f'{rref}: the quick checks run on the worktree, but {local[:9]} is not its HEAD '
                            f'({head[:9]}). Push from the worktree that has it checked out.')

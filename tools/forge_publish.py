@@ -105,9 +105,12 @@ def publish():
 def add():
     """The pictures on disk published beside those already published, so the rest need not be pulled: new packs for
     them alone, added to the published index and frames table (a path already published is replaced). The other
-    tables are those in the forge's table folder, so `pull` comes first."""
+    tables are those in the forge's table folder, so `pull` comes first, from the manifest add publishes over."""
     with open(MANIFEST) as file:
         manifest = json.load(file)
+    why = unpinned(manifest)
+    if why:
+        sys.exit(f'add refused: {why}')
     index = json.loads(published(manifest, manifest['index']))
     write_frames({**json.loads(published(manifest, manifest['tables']['frames'])), **placements()})
     beside(index, packed())
@@ -126,6 +129,55 @@ def beside(index, new):
         index['pictures'][path] = [place[pack], *rest]
 
 
+# Beside the tables: the index key of the manifest they were pulled from, or last published with.
+PULLED = 'pulled.json'
+
+
+def record(manifest):
+    with open(os.path.join(TABLES_DIR, PULLED), 'w') as file:
+        json.dump({'index': manifest['index']}, file)
+
+
+def unpinned(manifest):
+    """Why `add` may not publish over `manifest` (the checkout's), or None. The tables must be the ones pulled from it,
+    and it must hold what `main` has published: be main's, or main's must not have changed since the checkout last
+    met main (a branch's own manifest, committed by an earlier run of its chain, is built on main's). A workflow
+    that never fetched main lays its tables from the manifest its own commit names."""
+    rel = os.path.relpath(MANIFEST, REPO).replace(os.sep, '/')
+    try:
+        with open(os.path.join(TABLES_DIR, PULLED)) as file:
+            pulled = json.load(file)['index']
+    except (OSError, ValueError, KeyError):
+        return 'no pull is recorded beside the tables: run `python3 -I tools/forge_publish.py pull` first'
+    if pulled != manifest['index']:
+        return (f'the tables were pulled from another manifest (index {pulled}) than {rel} names now '
+                f'({manifest["index"]}): run `python3 -I tools/forge_publish.py pull` on this checkout first')
+
+    def git(*words):
+        return subprocess.run(['git', *words], cwd=REPO, capture_output=True, text=True,
+                              env={**os.environ, 'GIT_TERMINAL_PROMPT': '0'})
+
+    git('fetch', '-q', 'origin', 'main')   # main as it stands now, where the network reaches it
+    main = git('rev-parse', '--verify', '-q', 'origin/main^{commit}').stdout.strip()
+    if not main:
+        if os.environ.get('GITHUB_ACTIONS') == 'true':
+            return None
+        return 'no origin/main to hold the manifest to: run `git fetch origin main`, then add again'
+
+    def at(commit):
+        shown = git('show', f'{commit}:{rel}')
+        return json.loads(shown.stdout) if shown.returncode == 0 else None
+
+    mains = at(main)
+    if mains == manifest:
+        return None
+    base = git('merge-base', 'HEAD', main).stdout.strip()
+    if base and at(base) == mains:
+        return None
+    return (f'origin/main ({main[:9]}) names a manifest this checkout\'s was not built on, so the upload would drop '
+            f'what main published since: run `git merge origin/main`, then pull and add again on {main[:9]}')
+
+
 def write_manifest(index):
     """The index and the tables uploaded, and the manifest that names them written."""
     listing = json.dumps(index, separators=(',', ':')).encode()
@@ -137,12 +189,11 @@ def write_manifest(index):
     with open(MANIFEST, 'w') as file:
         json.dump(manifest, file, indent=2)
         file.write('\n')
+    record(manifest)
     print(f'{len(index["pictures"])} pictures in {len(index["packs"])} packs; manifest written to {MANIFEST}')
 
 
 def pull(strips):
-    from PIL import Image
-
     with open(MANIFEST) as file:
         manifest = json.load(file)
     os.makedirs(TABLES_DIR, exist_ok=True)
@@ -150,8 +201,11 @@ def pull(strips):
         with open(os.path.join(TABLES_DIR, TABLES[name]), 'wb') as file:
             file.write(published(manifest, key))
         print(f'pulled {TABLES[name]}')
+    record(manifest)
     if not strips:
         return
+    from PIL import Image
+
     index = json.loads(published(manifest, manifest['index']))
     by_pack = {}
     for path, (pack, offset, length, _kind) in index['pictures'].items():
@@ -382,9 +436,57 @@ def merge_figures(looks, own, claimed, beside=False):
     looks.setdefault('depth', own.get('depth'))
 
 
+# A colour strip is dark when no drawn texel has a channel this bright: a runner's failed colour pass drew 0 to 8 where
+# the layer's idle strip spans 8 to 232.
+DARK = 16
+
+
+def brightest(data):
+    """The brightest channel of any drawn texel of a strip (its PNG or WebP bytes), 0 when it draws none."""
+    from PIL import Image
+
+    picture = Image.open(io.BytesIO(data)).convert('RGBA')
+    drawn = picture.getchannel('A').point(lambda a: 255 if a else 0)
+    lit = Image.composite(picture.convert('RGB'), Image.new('RGB', picture.size), drawn)
+    return max(high for _low, high in lit.getextrema())
+
+
+def dark_strips(drawn):
+    """Each strip of `drawn` ((body, layer, move): its colour strip's path) drawn dark while its layer's idle strip is
+    not: the idle strip from the same lay-in, else the studio's, else, only for a dark strip, the published one."""
+    found, packs, published_index = [], {}, []
+    for (body, layer, anim), path in sorted(drawn.items()):
+        if anim == 'idle':
+            continue
+        with open(path, 'rb') as file:
+            if brightest(file.read()) >= DARK:
+                continue
+        idle = drawn.get((body, layer, 'idle'), os.path.join(ART, 'studio', 'forge', 'layers', body, f'{layer}_idle.png'))
+        if os.path.exists(idle):
+            with open(idle, 'rb') as file:
+                data = file.read()
+        else:
+            if not published_index:
+                with open(MANIFEST) as file:
+                    manifest = json.load(file)
+                published_index[:] = [manifest, json.loads(published(manifest, manifest['index']))]
+            manifest, index = published_index
+            where = index['pictures'].get(f'forge/layers/{body}/{layer}_idle.png')
+            if where is None:   # no idle strip anywhere to measure it by
+                continue
+            pack, offset, length = where[:3]
+            if pack not in packs:
+                packs[pack] = published(manifest, index['packs'][pack])
+            data = packs[pack][offset:offset + length]
+        if brightest(data) >= DARK:
+            found.append(f'{layer} in {anim} ({body})')
+    return found
+
+
 def figures(folders):
     """Every figures job's folder laid in beside the studio's, for `add` to publish: its strips, and its index merged
-    (`merge_figures`), the classic set's first."""
+    (`merge_figures`), the classic set's first. A colour strip drawn dark while its layer's idle strip is not stops
+    it before anything is laid in."""
     path = os.path.join(TABLES_DIR, TABLES['looks'])
     with open(path) as file:
         looks = json.load(file)
@@ -393,17 +495,28 @@ def figures(folders):
         name = f'-{os.path.basename(folder)}'
         return next((k for k, kind in enumerate(SETS) if f'-{kind}-' in name), len(SETS))
 
-    claimed, laid = set(), 0
+    jobs, drawn = [], {}
     for folder in sorted(folders, key=lambda folder: (order(folder), folder)):
         index = os.path.join(folder, 'forgeLooks.json')
         if not os.path.exists(index):   # a set with no layer in the moves asked for draws nothing
             continue
         with open(index) as file:
             own = json.load(file)
-        merge_figures(looks, own, claimed, beside='-lattice-' in f'-{os.path.basename(folder)}')
         for name, body in own['bodies'].items():
             if not re.fullmatch(r'[a-z_]+', name) or name not in FIGURE_BODIES:
                 sys.exit(f'a figures job names a body {name!r}: only the figures\' bodies')
+            for layer, moves in body.get('layers', {}).items():
+                for anim in moves:
+                    drawn[name, layer, anim] = os.path.join(folder, name, f'{layer}_{anim}.png')
+        jobs.append((folder, own))
+    dark = dark_strips(drawn)
+    if dark:
+        sys.exit(f'drawn dark while their idle strips are not, as a colour pass that failed draws: {", ".join(dark)}. '
+                 'Draw those layers and moves again, then lay the run in.')
+    claimed, laid = set(), 0
+    for folder, own in jobs:
+        merge_figures(looks, own, claimed, beside='-lattice-' in f'-{os.path.basename(folder)}')
+        for name, body in own['bodies'].items():
             target = os.path.join(ART, 'studio', 'forge', 'layers', name)
             os.makedirs(target, exist_ok=True)
             for layer, moves in body.get('layers', {}).items():
