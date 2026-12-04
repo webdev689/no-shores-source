@@ -39,7 +39,7 @@ fn blows_from_several_foes_at_one_target_land_a_beat_apart() {
     let beat = u64::from(combat::ticks(BEAT));
     assert!(beat > 60);
     let mut landed = 0;
-    for seed in [2, 5, 9] {
+    for seed in 1..=10 {
         let foes = [(SWORDSMAN, -40.0), (BRUTE, 0.0), (SKIRMISHER, 40.0), (ARCHER, 150.0), (ARCHER, -150.0)];
         let mut room = group(seed, foes::director::REST, &foes);
         room.run(1800, &mut still(0.0));
@@ -135,7 +135,7 @@ fn the_waiting_hold_a_line_before_their_group_s_side() {
     // Shield-bearers come from the player's right: those waiting stand in a line there, not round it. The line's
     // middle is where the group stands, so over a long fight it wanders round as turns go round; its first half
     // minute is where it formed.
-    for seed in 1..=6 {
+    for seed in 1..=10 {
         let foes = [(SWORDSMAN, 70.0), (SWORDSMAN, 80.0), (SWORDSMAN, 90.0), (SWORDSMAN, 100.0), (SWORDSMAN, 110.0)];
         let mut room = group(seed, 0.1, &foes);
         let (mut lined, mut counted, mut side) = (0, 0, 0);
@@ -248,7 +248,7 @@ fn a_foe_throws_no_blow_of_reach_at_a_target_walking_out_of_it() {
         controls: movement::Controls { forward: 1.0, yaw: PI, ..movement::Controls::default() },
         ..combat::Intent::default()
     };
-    for seed in 1..=6 {
+    for seed in 1..=10 {
         let room = Room::new(seed).player(PLAYER, 0.0, 0.0, PI).foe(10, BRUTE, Major, 0.0, -3.0, PI);
         let mut room = room.alert(10, PLAYER);
         room.run(900, &mut { walking_away });

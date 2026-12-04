@@ -30,16 +30,47 @@ fn names_rust_source(line: &str) -> bool {
     })
 }
 
+const BUILT_MESSAGE: &str = "a test reads generated/ beyond generated/messages, which CI's page part never builds: build \
+                             the file in the test (as combat/nodeFight.test.ts does), or read one a Rust test writes \
+                             under target/";
+
+/// A test of the page's or the server's: CI's page part runs them with the schema's code and nothing else generated.
+fn is_test_ci_builds_for(path: &str) -> bool {
+    (path.starts_with("client/") || path.starts_with("server/")) && is_script(path) && path.contains(".test.")
+}
+
+/// Whether a line of code names, in a string, a file or folder under `generated/` but `generated/messages`. The
+/// folder alone (`'generated/'`) names nothing in it, and comments are passed over, as `names_rust_source` does.
+fn reads_beyond_the_messages(line: &str) -> bool {
+    let trimmed = line.trim_start();
+    if trimmed.starts_with("//") || trimmed.starts_with('*') || trimmed.starts_with("/*") {
+        return false;
+    }
+    let code = line.split(" // ").next().unwrap_or(line);
+    let quoted = code.split(['\'', '"', '`']).skip(1).step_by(2);
+    quoted.flat_map(|literal| literal.match_indices("generated/").map(move |(at, folder)| (literal, at, folder))).any(
+        |(literal, at, folder)| {
+            let starts_a_name = literal[..at].chars().last().is_none_or(|mark| matches!(mark, '/' | '.' | '}'));
+            let inside = &literal[at + folder.len()..];
+            starts_a_name && !inside.is_empty() && inside != "messages" && !inside.starts_with("messages/")
+        },
+    )
+}
+
 pub fn check(code: &[(String, String)]) -> Vec<Problem> {
-    code.iter()
-        .filter(|(path, _)| is_client_test(path))
-        .flat_map(|(path, text)| {
-            text.lines()
-                .enumerate()
-                .filter(|(_, line)| names_rust_source(line))
-                .map(|(index, _)| Problem::new("client tests", path, Some(index + 1), MESSAGE))
-        })
-        .collect()
+    let page = code.iter().filter(|(path, _)| is_client_test(path)).flat_map(|(path, text)| {
+        text.lines()
+            .enumerate()
+            .filter(|(_, line)| names_rust_source(line))
+            .map(|(index, _)| Problem::new("client tests", path, Some(index + 1), MESSAGE))
+    });
+    let built = code.iter().filter(|(path, _)| is_test_ci_builds_for(path)).flat_map(|(path, text)| {
+        text.lines()
+            .enumerate()
+            .filter(|(_, line)| reads_beyond_the_messages(line))
+            .map(|(index, _)| Problem::new("client tests", path, Some(index + 1), BUILT_MESSAGE))
+    });
+    page.chain(built).collect()
 }
 
 #[cfg(test)]
@@ -76,5 +107,28 @@ mod tests {
         assert!(lines_refused("server/roomsDeploy.test.ts", text).is_empty());
         assert!(lines_refused("client/src/game/voyage.ts", text).is_empty());
         assert_eq!(lines_refused("client/src/game/voyage.test.mts", text), [Some(1)]);
+    }
+
+    #[test]
+    fn a_page_or_server_test_reading_more_than_the_messages_from_generated_is_refused() {
+        let text = "const node = readFileSync(new URL('../../../generated/nodes/saltgrass-downs.json', import.meta.url));\n\
+                    const kit = await readFile(`${root}/generated/modules/vale.json`, 'utf8');\n\
+                    const baked = join('generated', 'nodes');\n\
+                    const wire = \"generated/ports.json\";\n";
+        assert_eq!(lines_refused("client/src/network/localRoom.test.ts", text), [Some(1), Some(2), Some(4)]);
+        assert_eq!(lines_refused("server/rooms.test.ts", text), [Some(1), Some(2), Some(4)]);
+        assert!(lines_refused("tools/bake.test.mjs", text).is_empty(), "only the page's and the server's tests");
+        assert!(lines_refused("client/src/network/localRoom.ts", text).is_empty(), "nor their code");
+    }
+
+    #[test]
+    fn the_messages_the_folder_alone_a_comment_and_a_built_file_under_target_pass() {
+        let text = "import { PROTOCOL } from '../../../generated/messages/ts/version.ts';\n\
+                    .filter((path) => !path.startsWith('generated/'));\n\
+                    // generated/nodes/ is the bake's, which CI's page part never runs\n\
+                    const wasm = builtFile('target/wasm/room_wasm_bg.wasm');\n\
+                    const words = 'regenerated/old';\n";
+        assert!(lines_refused("client/src/rules/combatRules.test.ts", text).is_empty());
+        assert!(lines_refused("server/roomsDeploy.test.ts", text).is_empty());
     }
 }

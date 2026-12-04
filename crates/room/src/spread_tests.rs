@@ -157,6 +157,7 @@ fn a_group_shares_itself_across_the_players_it_sees_and_holds_its_choice() {
     let hold = u64::from(combat::ticks(::foes::tuning::SHARE_HOLD));
     for (players, count, apart) in [(2, 6, 5.0), (2, 6, 12.0), (3, 12, 12.0)] {
         for seed in 0..2 {
+            // two seeds a case, three cases: each a whole group fight, 4 s over ten seeds
             let measured = spread(players, count, apart, seed, false);
             let case = format!("{players} players {apart} m apart, {count} foes, seed {seed}: {measured:?}");
             assert!(measured.foes.iter().all(|foes| *foes >= 1.5), "every player draws foes: {case}");

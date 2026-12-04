@@ -64,7 +64,8 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
 - Named for the behaviour: `a_ship_in_irons_loses_way`, not `test_3`.
 - Made-up inputs a reader can follow, built in the test, with the game's own constants. A stand-in does what the
   platform documents. A precondition is set directly with a helper, not through a lucky seed, and a fixture fails
-  loudly past its cap.
+  loudly past its cap. A loop over seeds sweeps 10 or more, or says why fewer hold in a `//` comment opening its body;
+  the seeds check refuses a shorter one ([[Checks]]).
 - Its expected answer comes from what the player sees or from running the simulation, never from restating the code's
   formula or importing the tolerance under test.
 - It covers the input's whole range (an opening's corners, a keyboard that is not US, a rate settled and not only in
@@ -72,7 +73,12 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
   compared with zero.
 - One behaviour per test; the assertion says what was expected.
 - Wire inputs built from their layout: an intent by `intentOf` (`server/intentForTests.ts`) or `INTENT_FLOATS`,
-  never as a list of numbers, so a number added to the layout reaches every test at once.
+  never as a list of numbers, so a number added to the layout reaches every test at once. A fighter's numbers are read
+  by the offsets `client/src/rules/fighters.ts` names (`ARMS_AT`, `HEALTH_AT`), never `BODY_FLOATS + 3`: the offsets
+  check refuses one kept by hand.
+- A page or server test reads from `generated/` only the schema's code in `generated/messages`, all CI's page part
+  generates; a node file or a bake it builds itself (as `client/src/combat/nodeFight.test.ts` does), and the client
+  tests check refuses one read from `generated/`.
 - A property run that checks something is conserved (totals, rows) also asserts that the run did something: a run
   that did nothing conserves everything.
 - Checks results through public functions, not private state.
