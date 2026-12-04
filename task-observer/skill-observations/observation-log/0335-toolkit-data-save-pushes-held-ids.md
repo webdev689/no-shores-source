@@ -9,7 +9,7 @@ target_file: ["tools/claude-toolkit/toolkit-data.sh", "bible/03-Code/Toolkit.md"
 siblings_checked: "checked: the target is a kit script and the Toolkit note, not a skill; restore and save are the only writers of the branch"
 area: "carrying the observation log over between sessions"
 date: 2026-11-27
-session_context: "#232's audit session, running the task-observer review asked for by the owner; its save met the branch's 7573222e. Again 2026-12-04, the observations review: 38 ids held by two or more live files (42 with archive/). Third, the same day: two saves after the renumber (fdc8c0a5 13:13, f6f73fb1 13:57) each added a note as 0508, already held, and set archive/.id-floor back from 563 to 508; moved to 0564 and 0565."
+session_context: "#232's audit session, running the task-observer review asked for by the owner; its save met the branch's 7573222e. Again 2026-12-04, the observations review: 38 ids held by two or more live files (42 with archive/). Third, the same day: two saves after the renumber (fdc8c0a5 13:13, f6f73fb1 13:57) each added a note as 0508, already held, and set archive/.id-floor back from 563 to 508; moved to 0564 and 0565. Fourth, 14:34:57 (479113d1): the floor set back from 566 to 564."
 parked_until:
 resolved:
 resolution:
@@ -47,3 +47,8 @@ renumber() should have moved them past the highest number; why it did not is unc
 is unread). The `rebase -X theirs` lets a stale container's floor win over the branch's. Fixed by hand: 0564, 0565,
 floor 565. The refusal kit-workers adds (decision 14) catches the duplicate at the next save; a floor that only rises
 would stop the cause.
+
+Fourth, 2026-12-04 14:34:57 (commit 479113d1): a save set archive/.id-floor back from 566 to 564. The save's
+`rebase -X theirs` takes the saving session's lower floor, and `renumber()` (27aa470c) never raises it. The review's
+second pass raised it by hand to 567. #381 changes the save but not the floor: after the rebase and the renumber, the
+save should write the higher of the floor and the highest number.

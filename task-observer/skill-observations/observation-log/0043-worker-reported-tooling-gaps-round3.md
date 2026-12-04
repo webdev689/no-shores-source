@@ -3,6 +3,7 @@ id: 43
 title: "Workers' observations, round three: wreck export iteration tools, early clippy, xtask past the background limit"
 parked_until: "PR #244 merge"
 status: actioned
+resolved: 2026-12-04
 type: internal
 skill: []
 proposes_skill: []

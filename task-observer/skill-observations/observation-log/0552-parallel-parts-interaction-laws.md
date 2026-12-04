@@ -2,7 +2,8 @@
 id: 552
 title: "Parallel workers' parts each passed their own laws; where two parts meet (a mural on a collapse's wall, two walk_of methods, two GREAT_BRAZIER consts) only the lead's merge found it"
 status: open
-target_file: bible/03-Code/Toolkit.md (the worker briefs and the lead's merge step)
+skill: []
+target_file: ["bible/03-Code/Toolkit.md"]
 siblings_checked: checked — instance-specific, no propagation
 session_context: No Shores session 2026-12-03 (vast dungeons, PR #368: merges of the collapses, grandeur and murals branches)
 ---

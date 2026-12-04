@@ -3,7 +3,7 @@ id: 483
 title: "A switch-off check (old code, schema regenerated) left target/protocol/*.bin from the old side; the full JS suite then failed on a stale protocol number"
 status: open
 type: internal
-skill: ["task-observer"]
+skill: []
 proposes_skill: []
 target_file: ["content/fingerprints.txt", "bible/03-Code/Toolkit.md"]
 siblings_checked: "checked: the other pinned-value checks (fingerprints.txt's land.*, fight.*, sea.*) move the same way and are verified by the same switch-off; the stale-file effect applies to any test that reads files a Rust test writes under target/ (protocol/*.bin, room-numbers.json, the native layouts)."
@@ -21,3 +21,5 @@ that was the check's own residue, and it cost a diagnosis round.
 Proposal: a toolkit script for the switch-off (stash the change, regenerate, run the named test, restore, regenerate,
 then rerun every Rust test that writes under `target/` for the page: `cargo test -p protocol`, `-p room`,
 `-p room-wasm`), so the restore leaves no stale artefact.
+
+Routed at the 2026-12-04 review: `skill:` read ["task-observer"], which does not perform this fix; the fix goes to `target_file:`.

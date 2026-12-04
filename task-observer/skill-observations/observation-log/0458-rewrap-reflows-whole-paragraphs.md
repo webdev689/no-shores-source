@@ -1,7 +1,7 @@
 ---
-id: 457
+id: 458
 title: "rewrap.py reflows a whole paragraph to fix one long line, so a one-word note edit becomes a 13-line hunk that can meet an open PR's lines"
-status: open
+status: actioned
 type: tool-clash
 skill: []
 proposes_skill: []
@@ -11,8 +11,8 @@ area: "notes"
 date: 2026-12-01
 session_context: "2026-12-01 audit of PR #350: a worker's mid-line edits left 150+ character lines; rewrap fixed them but reflowed whole paragraphs (Game.md 682-695 among them), with open drafts #335 and #348 editing nearby lines of the same notes."
 parked_until:
-resolved:
-resolution:
+resolved: 2026-12-04
+resolution: "Staged as a repo patch at skill-updates/2026-12-04/repo-patches/01-rewrap-command-named.patch: Toolkit says the push flows through full lines, so wrap by hand in a note an open pull request edits; rewrap.py already stops at a line with room (12-04 review, pass 2)"
 reference: "PR #350, commit b5b477861"
 commands_verified: "none (reported by the worker; the reflowed hunk is in b5b477861's diff)"
 ---

@@ -3,7 +3,7 @@ id: 551
 title: "Worktree workers' isolation guard refuses compound shell commands (chains, loops, heredocs, git -C, $(...)), costing retries in three workers"
 status: open
 type: external
-skill: ["task-observer"]
+skill: []
 proposes_skill: []
 target_file: ["bible/03-Code/Toolkit.md"]
 siblings_checked: "checked: every worktree-isolated Agent brief; not tool-specific to one worker."
@@ -24,3 +24,5 @@ only where allowed, else via a script.
 ## 2026-12-04, again
 
 The audit worker of PR #369 met the same refusals (compound git commands, a heredoc chain) and worked round them with single commands and the Write tool. A fourth worker rediscovering it is the case for the brief template to say it.
+
+Routed at the 2026-12-04 review: `skill:` read ["task-observer"], which does not perform this fix; the fix goes to `target_file:`.

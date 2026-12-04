@@ -3,6 +3,7 @@ id: 187
 title: "An Agent isolation worktree starts from the default branch, not the controller's branch; a brief naming a base commit must say how to get onto it"
 parked_until: "PR #242 merge"
 status: actioned
+resolved: 2026-12-04
 type: internal
 skill: []
 proposes_skill: []

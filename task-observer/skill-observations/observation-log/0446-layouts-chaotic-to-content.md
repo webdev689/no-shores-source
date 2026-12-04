@@ -4,6 +4,9 @@ date: 2026-12-01
 session: World 2.0 towns, PR #335
 kind: methodology
 status: open
+skill: []
+target_file: ["bible/02-Systems/Layouts.md"]
+siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
 ---
 # The room tests' layouts answer any change of town blocks across a whole continent
 

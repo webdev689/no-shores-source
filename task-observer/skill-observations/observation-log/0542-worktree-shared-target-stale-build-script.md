@@ -2,8 +2,8 @@
 id: 542
 title: A baseline measured in a scratch git worktree sharing the main target dir leaves a build script pointing at the removed worktree
 status: open
-skill: task-observer
-target_file: bible/03-Code/Toolkit.md
+skill: []
+target_file: ["bible/03-Code/Toolkit.md"]
 siblings_checked: checked — instance-specific, no propagation
 session_context: No Shores session 2026-12-03 (vast dungeons, phase 1)
 ---
@@ -15,3 +15,5 @@ cached build-script run had been made from the worktree's path. `cargo clean -p 
 
 **Proposed.** In the Toolkit note's testing tips: measure a baseline in a worktree with its own target dir, or run
 `cargo clean -p <crate>` in the main checkout after removing the worktree.
+
+Routed at the 2026-12-04 review: `skill:` read task-observer, which does not perform this fix; the fix goes to `target_file:`.

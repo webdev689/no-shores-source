@@ -3,7 +3,7 @@ id: 489
 title: "A Claude's call in a build plan contradicted a decision in force (a full bag refuses with nothing asking); a worker built it and removed the rule's machinery"
 status: open
 type: internal
-skill: ["task-observer"]
+skill: []
 proposes_skill: []
 target_file: ["CLAUDE.md", "bible/04-Procedures/Recording a Decision.md"]
 siblings_checked: "checked: any plan whose CALLs touch a system with standing decisions (gear, quests, nodes); the same shape as 0488 (owner's words not read first) but here the missed words are an earlier decision note, not the current message."
@@ -20,3 +20,5 @@ needs as "unused".
 Proposal: before writing a plan's calls, grep bible/05-Decisions for each system the plan touches (gear stock, nodes,
 quests) and list each decision in force beside the calls; a call that changes one is a question for the owner, never
 a call. Briefs to workers name those decisions as constraints.
+
+Routed at the 2026-12-04 review: `skill:` read ["task-observer"], which does not perform this fix; the fix goes to `target_file:`.

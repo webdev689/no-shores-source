@@ -2,8 +2,10 @@
 id: 470
 date: 2026-12-02
 status: open
-skill: none (kit Bash guard, no-shores-source)
+skill: []
+target_file: ["tools/claude-toolkit/hooks/rtk-guard.py"]
 kind: tool-clash
+siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
 ---
 # A background until-loop polled a main-branch run past the kit's CI-poll guard
 
@@ -13,3 +15,5 @@ stop the background loop, but did stop a later foreground `sleep 5` after a reru
 sends PR activity, so "subscribe and end the turn" does not cover deploy runs on main: the guard's message gives no
 way to wait for those. Proposal for the owner's review: say in Toolkit.md how to wait for a deploy run on main
 (e.g. one send_later check-in sized to the run's length), and have the guard match background loops too.
+
+Routed at the 2026-12-04 review: `skill:` read none (kit Bash guard, no-shores-source), which does not perform this fix; the fix goes to `target_file:`.

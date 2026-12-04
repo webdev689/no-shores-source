@@ -89,3 +89,99 @@ in under the owner's standing order. Many of these are the 27 November decisions
 > Publishing only from main: "Main only (Recommended)"
 
 > A pull request size flag: "Flag past 100 files (Recommended)"
+
+## Second pass, 2026-12-04 15:00-15:30 UTC: bookkeeping, a bounded apply slice, the review closed
+
+Run as a sub-agent of the session that ran the first pass, after the container restarted at 14:55 and the
+session-start hook, reading `last-review-date.txt` (2026-11-27), offered the review again; the owner said "Yes, all of
+it". `review-started.txt` still read `started 2026-12-04`: the first pass had read the log and recorded the owner's
+answers, then gone on to its apply phase (#378 and #379 merged, #381 open) without its Step 7. This pass did not read
+the whole log again: Step 3's read is the first pass's, today, at d801ed20 (`result-A.md` to `result-D.md`). It re-ran
+the presence check where `main` moved since (#377, #378, #379), ran the log's bookkeeping over every file, applied one
+bounded slice as repo patches, and wrote Step 7.
+
+### Updated skills
+
+None. The only skill observations name is task-observer, which is maintained upstream (its frontmatter names
+github.com/rebelytics/one-skill-to-rule-them-all): never edited here; after the routing check no open entry is about it.
+0 bundles staged, 0 bundles presented.
+
+### Workspace files written directly
+
+- `observation-log/`: frontmatter edits listed below (status, resolved, resolution, parked_until; `id`,
+  `siblings_checked`, `skill` and `target_file` where the header checks or the routing check found them wrong; a
+  one-line routing note at the end of 18 bodies).
+- `observation-log/archive/.id-floor`: 564 to 567 (the highest number issued; see Log integrity).
+- `activation-tiers.txt`: rewritten for today (no tier changed).
+- `last-review-date.txt`: 2026-12-04. `review-started.txt`: `completed 2026-12-04`.
+- `skill-updates/PENDING.md`: created, with one entry: the repo patches.
+
+### Repo patches staged (`skill-updates/2026-12-04/repo-patches/`)
+
+The slice: the small tool fixes of decisions 12 and 13 that no open pull request touches, so they cannot collide with
+#381 or the feature branches. 01 the long-line message and rewrap (0382, 0535, 0553, 0458); 02 `.gitignore` takes
+`CLAUDE.local.md` (0359); 03 the music measure writes Prettier's layout (0381); 04 the patch-notes line in the pull
+request template (0424, partly); 05 the session-start hook names an unfinished review instead of offering a new one
+(this pass's own finding). Each applies to the checkout and to origin/main; tests and hashes are in `PENDING.md`.
+
+### Observations actioned
+
+- 0053 (unparked: PR #257 merged 2026-11-28; the width check is in `cargo xtask repo`)
+- 0484 (applied by #379: the question guard and CLAUDE.md's "every fact")
+- 0382, 0535, 0553, 0458 (patch 01), 0359 (patch 02), 0381 (patch 03): actioned as staged, each resolution naming its
+  patch; they are "actioned, awaiting install" until a pull request with the patch merges.
+
+Left open on purpose: 0424 (patch 04 covers the template; the merge-time check it also asks for is a new check, the
+owner's yes); 0475 (CLAUDE.md's step 2 now covers it, its open-pull-request half rides #381's ANOTHER SESSION flag).
+
+### Family coherence
+
+No multi-skill observations. No `skill-families.md`: every open entry targets a repo file, so there is no family of
+user-owned skills to audit. 14 observations were logged without a sibling check (the field missing); each got the
+check now: a repo file, no family.
+
+### Parked
+
+None left. 0053's condition (PR #257's merge) was met on 2026-11-28 and it was closed.
+
+### Arrived during this run
+
+None (Step 6 re-scan: no file arrived or left; positive control named its throwaway file).
+
+### Log integrity
+
+- Duplicate ids: none, before or after.
+- Floor lag: `.id-floor` read 564 with 0565 to 0567 on disk. Cause, from the toolkit-data branch: at 14:34:57 a save
+  (commit 479113d1, the #380 session adding its freesound note as 0564) set the floor back from 566 to 564, because
+  `toolkit-data.sh save` rebases with `-X theirs` and so takes the saving session's lower floor; the renumber that
+  then moved that note to 0567 (27aa470c) never raises the floor either. The third such regression (0335 records two
+  earlier today). Raised to 567 by hand. The fix belongs in `toolkit-data.sh` (write the higher of the floor and the
+  highest number after the rebase and the renumber), which #381 is changing: not patched here.
+- Header conformance (first measured run): 15 hits, 15 true defects, 15 normalised: 14 missing `siblings_checked`,
+  one `id` (0458's file said 457, its number since the morning's renumber). The check stays a report.
+- 23 resolved files had no `resolved:` date and so could never archive; each got today's.
+- `skill:` routing: 22 entries named no skill that performs their fix: `["task-observer"]` or `task-observer` (0483,
+  0484, 0489, 0551, 0542, 0545, 0547), `dispatching-parallel-agents` (0554), descriptive strings (0430, 0439, 0468,
+  0470, 0475, 0476, 0477, 0478, 0480, 0519), none at all (0372, 0446, 0549, 0552). Each now `skill: []` with its
+  `target_file:`. Qualified (`plugin:name`) / bare names in `skill:`: 0 / 8 before, 0 / 0 after.
+- `type:` drift: 114 of the 170 open entries use a type outside open-source / internal (friction, correction, …), 13
+  none. Not changed (no rule allows a review to rewrite it); the save's header refusal in #381 is the barrier.
+- Inbox: not read: no user-scoped inbox store exists on this machine.
+- `checkpoints.log` holds no `loaded <skill>` line: nothing calls the skill's `scripts/skill-load.sh`, so the
+  load-lookup audit has nothing to compare.
+- Confidentiality: the five open `open-source` entries (0351, 0370, 0371, 0378, 0504) have general principles; their
+  project names are context the owner's own log needs. Nothing stripped.
+
+### Skipped (needs manual review)
+
+- Step 0: no scheduler offer: the scheduler cannot reach this container's workspace (regime 2). A weekly reminder to
+  run the review by hand is the route.
+- The remaining 170 open observations were not re-read: the first pass read them today. They sit in its decisions:
+  4, 5, 7 and 14 and the worker half of 6 are in open PR #381 and close when it merges; 1, 2 and 10 were with a
+  "kit-gates" worker whose branch is not on origin (unchecked whether its work survived the 14:55 restart); 8, 9,
+  11, 12 and 13 are not started, apart from this pass's slice. 11 (forge, R2, workflows) and decision 13's pinned
+  secret scanner need the owner's named yes; "All 14" is not read as one.
+- Not run: the xtask crate's build (patch 01's message was compiled alone), the browser music measure (patch 03's
+  write path was checked on the committed figures).
+
+0 bundles staged, 0 bundles presented (5 repo patches staged, listed above and in `PENDING.md`).

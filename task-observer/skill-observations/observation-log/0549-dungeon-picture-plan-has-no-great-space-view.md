@@ -2,7 +2,8 @@
 id: 549
 title: "The dungeon picture plan has no great-space or Elite Dungeon view, its stand ends a run on failure, its eyes land in solids, and no rules door gives spans to compare"
 status: open
-target_file: tools/ (the dungeon picture plan, dungeon-plan.ts; crates/room-wasm)
+skill: []
+target_file: ["tools/claude-toolkit/dungeon-plan.ts", "crates/room-wasm"]
 siblings_checked: checked — instance-specific, no propagation
 session_context: "No Shores session 2026-12-03 (vast dungeons, page worker's report on drawing great spaces) Again 2026-12-04 (#368 picture worker): wrote its own Elite Dungeon plan writer (make-plan.ts) in the scratchpad."
 ---

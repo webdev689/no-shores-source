@@ -3,6 +3,7 @@ id: 251
 title: "A comment-rule sweep was briefed to workers without counting its instances: 7 of 158 'the owner's' phrases stripped, then restored"
 parked_until: "PR #244 merge"
 status: actioned
+resolved: 2026-12-04
 type: internal
 skill: ["superpowers:dispatching-parallel-agents"]
 proposes_skill: []

@@ -3,7 +3,9 @@ id: 519
 date: 2026-12-01
 status: open
 kind: rule-miss
-skill: sprite-forge / CLAUDE.md "Musts"
+skill: []
+target_file: ["CLAUDE.md", "bible/02-Systems/Sprite Forge.md"]
+siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
 ---
 # A render question named the drawing, not where it runs
 
@@ -18,3 +20,5 @@ Proposed rule change: before any push that changes a render request file (figure
 render-request.txt, modules/ships requests) or a hand dispatch, the session's question names where it runs (the
 owner's PC, the public forge mirror, or GitHub's runners with an estimate of minutes). A pre-push guard could refuse a
 change to a render request file unless ALLOW_RENDER=1 is set, as ALLOW_PUBLISH guards publishing.
+
+Routed at the 2026-12-04 review: `skill:` read sprite-forge / CLAUDE.md "Musts", which does not perform this fix; the fix goes to `target_file:`.

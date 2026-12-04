@@ -3,6 +3,7 @@ id: 92
 title: "A cloud session cannot publish forge renders: the Default environment holds no Cloudflare token, despite r2.py's word"
 parked_until: "PR #244 merge"
 status: actioned
+resolved: 2026-12-04
 type: internal
 skill: []
 proposes_skill: []

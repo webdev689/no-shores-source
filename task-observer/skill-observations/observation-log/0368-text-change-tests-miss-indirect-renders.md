@@ -9,4 +9,5 @@ proposal: "For a change to shown words, run the whole page suite (node --test cl
 commands_verified: "NODE_USE_ENV_PROXY=1 node --test --test-reporter=dot \"client/**/*.test.ts\" \"server/**/*.test.ts\""
 resolved: 2026-12-04
 resolution: "Toolkit.md:155-156 and brief template:88-89 grep a reworded line everywhere (12-04 review)"
+siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
 ---

@@ -3,7 +3,9 @@ id: 476
 date: 2026-12-03
 status: open
 type: tool-misfire
-skill: client fixtures (no-shores-source)
+skill: []
+target_file: ["bible/03-Code/Testing.md"]
+siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
 ---
 # A client test pinned to a fixture CI's page runner never writes
 
@@ -16,3 +18,5 @@ fail in CI.
 **Lesson:** before pinning a client test to a fixture, check `.github/workflows` for which tests the page runner runs.
 Add the numbers to a fixture one of those already writes, such as `room-numbers.json` from
 `crates/room/src/public/page_numbers_tests.rs`. Then check the test against a fresh `target/protocol/`, not a leftover.
+
+Routed at the 2026-12-04 review: `skill:` read client fixtures (no-shores-source), which does not perform this fix; the fix goes to `target_file:`.

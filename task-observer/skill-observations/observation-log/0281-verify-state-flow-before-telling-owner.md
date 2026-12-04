@@ -3,6 +3,7 @@ id: 281
 title: "Told the owner every arrival puts the weapon away, from reading newPlayer alone; the walker takes drawn from the dress, so it was wrong"
 parked_until: "PR #244 merge"
 status: actioned
+resolved: 2026-12-04
 type: internal
 skill: ["superpowers:systematic-debugging"]
 proposes_skill: []
