@@ -153,6 +153,9 @@ def mirror(listed, fetch=r2.fetch, put=r2.put, wait=time.sleep):
     keys = []
     for entry in listed:
         key, size = key_of(entry), pinned(entry)['size']
+        if 'slim' in entry and entry['slim'].get('members') != members(entry):
+            sys.exit(f"{entry['id']}: its slim copy holds {entry['slim'].get('members')}, the build reads "
+                     f'{members(entry)}: slim it again and pin its hash, size and members')
         if size > MOST_BYTES:
             sys.exit(f"{entry['id']}: {size} bytes, over the {MOST_BYTES} R2 takes in one request: mirror a slim "
                      'copy of it (its "slim" in content/dungeon/cc0.json)')
@@ -168,7 +171,13 @@ def mirror(listed, fetch=r2.fetch, put=r2.put, wait=time.sleep):
     return keys
 
 
-if __name__ == '__main__':
+def main(listed=None, run=mirror):
+    """Mirrors the manifest's files, every urllib request following a redirect only to another https link."""
     urllib.request.install_opener(urllib.request.build_opener(HttpsOnly))
-    found = mirror(entries())
-    print(f'{len(found)} CC0 files on R2, {sum(pinned(entry)["size"] for entry in entries())} bytes', flush=True)
+    listed = entries() if listed is None else listed
+    found = run(listed)
+    print(f'{len(found)} CC0 files on R2, {sum(pinned(entry)["size"] for entry in listed)} bytes', flush=True)
+
+
+if __name__ == '__main__':
+    main()

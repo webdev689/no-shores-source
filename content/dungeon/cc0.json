@@ -1,5 +1,5 @@
 {
-  "about": "The owner's fifty CC0 picks for the dungeons (bible/05-Decisions/The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick.md): each file's source, author, licence proof, download, SHA-256 and size, the styles it fits, the part each of its materials wears, and the modules made of it (kits.json's cc0 section); then the three textures. tools/dungeon/cc0_mirror.py keeps each on R2 by its hash, a zip the build reads as its slim copy: only those members, its own hash and size beside.",
+  "about": "The owner's fifty CC0 picks for the dungeons (bible/05-Decisions/The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick.md): each file's source, author, licence proof, download, SHA-256 and size, the styles it fits, the part each of its materials wears, and the modules made of it (kits.json's cc0 section); then the three textures. tools/dungeon/cc0_mirror.py keeps each on R2 by its hash, a zip the build reads as its slim copy: only those members, its own hash, size and members beside.",
   "picks": [{
     "id": "colossus",
     "name": "Statue holding Lightpost (armoured giant)",
@@ -13,7 +13,8 @@
     "size": 38065250,
     "slim": {
       "sha256": "d7f8f190ee9506424340b22db7bf6d7420d23f82396455c222013b3101a34e36",
-      "size": 577413
+      "size": 577413,
+      "members": ["Statue/Statue_With_Lamp_LP.obj"]
     },
     "styles": ["halls", "barrow", "crypt"],
     "part": "stone",
@@ -31,7 +32,8 @@
     "size": 3846194,
     "slim": {
       "sha256": "5900d3a4a34fd503b541760714c047b2cf9f0f288ee0274b7799620e7014c485",
-      "size": 510380
+      "size": 510380,
+      "members": ["stone_bridge_2/stone_bridge_2.blend"]
     },
     "styles": ["halls", "crypt", "barrow"],
     "part": "stone",
@@ -49,7 +51,8 @@
     "size": 47079323,
     "slim": {
       "sha256": "76b3080c7d1615197a86127c551030721861a6e43bde60073e8774c9baeb7226",
-      "size": 1565544
+      "size": 1565544,
+      "members": ["bridge/bridge_1.blend"]
     },
     "styles": ["halls", "crypt", "sanctum"],
     "part": "stone",
@@ -67,7 +70,8 @@
     "size": 328601,
     "slim": {
       "sha256": "eb9032e4ed39090e04e81e45c6381faebaf56530787a683ea9b6116cb7ee3933",
-      "size": 519624
+      "size": 519624,
+      "members": ["stone_bridge_mesh.blend"]
     },
     "styles": ["barrow", "halls", "mines"],
     "part": "stone",
@@ -120,7 +124,8 @@
     "size": 153393,
     "slim": {
       "sha256": "24f44596de46b1fdb82ac487b4736e4bb654a1e27f50a0405a0ccba87fef40b2",
-      "size": 553972
+      "size": 553972,
+      "members": ["bridge_mesh.blend"]
     },
     "styles": ["mines", "caverns"],
     "part": "wood",
@@ -138,7 +143,8 @@
     "size": 4776831,
     "slim": {
       "sha256": "feb0b424b4ab61c5d46a8ab407fa6a96b2edda2ab287e231cbaf011de2de2504",
-      "size": 4746676
+      "size": 4746676,
+      "members": ["rocky_arch/rocky_arch.blend"]
     },
     "styles": ["caverns", "mines"],
     "part": "stone",
@@ -173,7 +179,8 @@
     "size": 568476,
     "slim": {
       "sha256": "dbe1f66597c9e392f695ca1940ea6104333d49ba6e491ca392d2b360ecf54eab",
-      "size": 65136
+      "size": 65136,
+      "members": ["set_of_stairs.obj"]
     },
     "styles": ["crypt", "halls", "cells"],
     "part": "stone",
@@ -211,7 +218,8 @@
     "size": 150213360,
     "slim": {
       "sha256": "69180310d55b31844e5edfd7dfd244d37e3dd31c1292cdb3393607cc65e7c8c2",
-      "size": 1167932
+      "size": 1167932,
+      "members": ["Exports/OBJ/CandleStick_Triple.obj", "Exports/OBJ/Chain_Coil.obj", "Exports/OBJ/Chandelier.obj", "Exports/OBJ/Lantern_Wall.obj"]
     },
     "styles": ["crypt", "halls", "mines", "cells"],
     "part": "iron",
@@ -287,7 +295,8 @@
     "size": 15879070,
     "slim": {
       "sha256": "e7d5fbf15c3881a4e2dca69ab1cdaa2dd871ba0c5d8f78cbf6fe9872df0ff7bc",
-      "size": 4787130
+      "size": 4787130,
+      "members": ["mine_parts.blend"]
     },
     "styles": ["mines", "caverns"],
     "part": "wood",
@@ -310,7 +319,8 @@
     "size": 52911960,
     "slim": {
       "sha256": "1e5579d92ec7916709177a80efa8168a219bea3122a661eae766110a0f43dc1d",
-      "size": 108906
+      "size": 108906,
+      "members": ["FBXs/ContraptionCollection.fbx"]
     },
     "styles": ["mines"],
     "part": "iron",
@@ -443,7 +453,8 @@
     "size": 30991009,
     "slim": {
       "sha256": "92e4242268596a09ff6c2746a752740f4fe2ff517488e6116e9b712b00363736",
-      "size": 248035
+      "size": 248035,
+      "members": ["FantasyRuins_Ready/game/art/shapes/Ruins/PillarSegment_01/PillarSegment_01.DAE", "FantasyRuins_Ready/game/art/shapes/Ruins/RuinWallSegment_01/RuinWallSegment_01.dae"]
     },
     "styles": ["halls", "crypt", "sanctum", "barrow"],
     "part": "stone",
@@ -506,7 +517,8 @@
     "size": 3600596,
     "slim": {
       "sha256": "10108b61e70a5fc1c139208f21e41c6d8feb77d5a287c8327218e0dc81193d98",
-      "size": 48086
+      "size": 48086,
+      "members": ["ogreRelief.obj"]
     },
     "styles": ["crypt", "caverns", "barrow"],
     "part": "stone",
@@ -640,7 +652,8 @@
     "size": 437979,
     "slim": {
       "sha256": "995fd2f6d0930c411f2eba7c05748f14b0fdf2aa8035aef66e79dbd25221ecd7",
-      "size": 626742
+      "size": 626742,
+      "members": ["cremation_urn/urn_highpoly.blend"]
     },
     "styles": ["crypt", "sanctum"],
     "part": "stone",
@@ -672,7 +685,8 @@
     "size": 8453919,
     "slim": {
       "sha256": "5ad689d17bea0fb8c0114c4e6ae45880541b8ae79e07162bd5b7a7b83b93aad2",
-      "size": 522226
+      "size": 522226,
+      "members": ["bloody_altar/altar.blend"]
     },
     "styles": ["crypt", "cells", "barrow"],
     "part": "stone",
@@ -704,7 +718,8 @@
     "size": 4561938,
     "slim": {
       "sha256": "6e4a69f6e56d0ea7877be22dc75a635825af6818e60f9968f2e75609fb43784b",
-      "size": 4016010
+      "size": 4016010,
+      "members": ["crystals.blend"]
     },
     "styles": ["caverns", "mines"],
     "part": "crystal",
@@ -725,7 +740,8 @@
     "size": 1572591,
     "slim": {
       "sha256": "fdbec2542015a1c815a2eba2dc75c65a8c0cea0f9a0286f34c618fe77c9fba42",
-      "size": 99718
+      "size": 99718,
+      "members": ["OBJ/crystal_1.obj", "OBJ/crystal_18.obj"]
     },
     "styles": ["caverns", "mines"],
     "part": "crystal",
@@ -743,7 +759,8 @@
     "size": 205781626,
     "slim": {
       "sha256": "e5e9d89ebc3580df37de2de998936e59ad9144253da3d78e57447d3b8db146bc",
-      "size": 629803
+      "size": 629803,
+      "members": ["CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/CaveFeatures/Stalagmite_01/Stalagmite_01.DAE", "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/CaveFeatures/Stalagtite_03/Stalagtite_03.DAE", "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/Cave_Rocks/CliffEdge_01/CliffEdge_01.DAE", "CAVE_PACK_PRO v.1.0_Ready/SOURCE_FILES/game/art/shapes/Cave_Rocks/RockPile_01/RockPile_01.DAE"]
     },
     "styles": ["caverns", "mines"],
     "part": "stone",
@@ -775,7 +792,8 @@
     "size": 1728770,
     "slim": {
       "sha256": "4db793182a695a70afa931fea4df6bacd3087ea4ee4b384440c0c2b3a9ee8a5d",
-      "size": 2847120
+      "size": 2847120,
+      "members": ["WaterPoweredSawmillUpload.blend"]
     },
     "styles": ["mines"],
     "part": "wood",

@@ -2,10 +2,12 @@
 
     python3 -I tools/dungeon/test_cc0.py
 """
+import contextlib
 import hashlib
 import io
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -16,6 +18,8 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+DECISION = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'bible', '05-Decisions',
+                        "The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick.md")
 import catalog  # noqa: E402
 import cc0_dae  # noqa: E402
 import cc0_files  # noqa: E402
@@ -151,6 +155,16 @@ class CC0Files(unittest.TestCase):
         followed = handler.redirect_request(request, None, 302, 'Found', {}, 'https://cdn.test/p')
         self.assertEqual(followed.full_url, 'https://cdn.test/p')
 
+    def test_the_mirror_follows_redirects_only_by_https_once_it_runs(self):
+        ran = []
+        self.addCleanup(urllib.request.install_opener, None)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            cc0_mirror.main([self.entry(b'pick')], lambda listed: ran.append(listed) or ['key'])
+        self.assertEqual((len(ran), said.getvalue()), (1, '1 CC0 files on R2, 4 bytes\n'))
+        handlers = urllib.request._opener.handlers
+        self.assertTrue(any(isinstance(handler, cc0_mirror.HttpsOnly) for handler in handlers))
+        self.assertFalse(any(type(handler) is urllib.request.HTTPRedirectHandler for handler in handlers))
+
     def test_a_pick_comes_from_a_folder_by_its_hash_checked_and_its_members_unpacked(self):
         archive = io.BytesIO()
         with zipfile.ZipFile(archive, 'w') as packed:
@@ -194,7 +208,7 @@ class CC0Files(unittest.TestCase):
             self.assertEqual({(info.compress_type, info.date_time) for info in copy.infolist()},
                              {(zipfile.ZIP_STORED, cc0_mirror.STAMP)})
             self.assertEqual(copy.read(wanted[1]), b'OBJ/crystal_18.obj in full\n' * 50)
-        entry = dict(first, slim={'sha256': hashlib.sha256(kept).hexdigest(), 'size': len(kept)})
+        entry = dict(first, slim={'sha256': hashlib.sha256(kept).hexdigest(), 'size': len(kept), 'members': wanted})
         sent = []
 
         def put(data, folder, extension, kind):
@@ -207,6 +221,11 @@ class CC0Files(unittest.TestCase):
         with self.assertRaises(SystemExit) as stop:
             cc0_mirror.mirror([dict(entry, slim=dict(entry['slim'], size=1))], answer, put)
         self.assertIn('its slim copy', str(stop.exception))
+        # A module that reads a member the pinned slim copy lacks stops the mirror before it asks R2, naming the pin.
+        with self.assertRaises(SystemExit) as stale:
+            cc0_mirror.mirror([dict(entry, slim=dict(entry['slim'], members=wanted[:1]))],
+                              lambda *args: self.fail('asked'), put)
+        self.assertIn('crystals-lowpoly: its slim copy holds', str(stale.exception))
 
     def test_a_file_over_what_r2_takes_in_one_request_is_refused_before_it_is_downloaded(self):
         big = dict(self.entry(b'big'), size=cc0_mirror.MOST_BYTES + 1)
@@ -268,10 +287,24 @@ class CC0Manifest(unittest.TestCase):
             self.assertEqual(len(texture['pixels']), 2)
             self.assertGreaterEqual(texture['frames'], 1)
 
+    def test_the_picks_are_the_owners_by_name(self):
+        with open(DECISION) as file:
+            note = file.read()
+        listed = note.split('## The picks', 1)[1].split('Left out as', 1)[0]
+        named = set()
+        for bullet in re.split(r'\n(?=- )', listed.strip()):
+            kinds = re.match(r'- \*\*[^*]+\*\*: (.*)', ' '.join(bullet.split()))
+            if kinds:
+                named |= {re.sub(r' \([^()]+\)\.?$', '', pick.strip()) for pick in kinds.group(1).split('; ')}
+        self.assertEqual(len(named), 50)
+        self.assertEqual({entry['name'] for entry in self.MANIFEST['picks'] + self.MANIFEST['textures']}, named)
+
     def test_each_zip_the_build_reads_is_mirrored_slim_and_nothing_mirrored_is_over_what_r2_takes(self):
         for entry in self.MANIFEST['picks'] + self.MANIFEST['textures']:
             read = cc0_mirror.extension(entry) == 'zip' and cc0_mirror.members(entry)
             self.assertEqual('slim' in entry, bool(read), entry['id'])
+            if read:
+                self.assertEqual(entry['slim']['members'], read, f"{entry['id']}: its slim copy is stale")
             pin = cc0_mirror.pinned(entry)
             self.assertRegex(pin['sha256'], '^[0-9a-f]{64}$')
             self.assertLessEqual(pin['size'], cc0_mirror.MOST_BYTES, entry['id'])

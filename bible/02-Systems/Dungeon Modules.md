@@ -171,18 +171,22 @@ are built into one more pack, `cc0.modules`, beside the styles' and the passages
 - **The mirror** (`cc0_mirror.py`): the workflow's first job downloads each file from its source (the MegaKit through
   itch.io's download form) and checks its hash and size. A zip is mirrored as its slim copy: only the members the
   build reads, stored uncompressed under sorted names and a fixed date, so its bytes are the same on every machine,
-  and checked against its own hash and size beside the source's. A 7z or single file goes whole. Each goes to R2 as
+  and checked against its own hash, size and members beside the source's; a module reading a member the pinned copy
+  lacks stops the mirror, naming it. A 7z or single file goes whole. Each goes to R2 as
   `dungeon/cc0/<sha256>.<ext>`, one already there skipped; one over 95 MB is refused before any download, as R2 takes
   a file in one request of 100 MB at most. R2 asked whether it holds a file and answering busy is asked again after 10,
-  20, 40 and 80 s, then the run stops; a source's redirect is followed only to another https link. The build fetches
+  20, 40 and 80 s, then the run stops; a source's redirect is followed only to another https link (`main` installs
+  the handler before it asks). The build fetches
   each from there, never from its site, into the folder `--cc0` names, where the next build finds it; one not mirrored
   yet stops the build, naming the mirror job and the token it needs.
 - **The build** (`cc0_build.py`): each pick is checked by its hash, the members its modules use unpacked from its zip
   or 7z (`cc0_files.py`), and read: a .blend's objects, an OBJ, FBX or glTF through Blender's importers, a COLLADA
-  through its own reader (`cc0_dae.py`), the aurochs' picture raised into a relief. A module's contract in `kits.json`'s
+  through its own reader (`cc0_dae.py`), the aurochs' picture raised into a relief: one closed slab, its grid read
+  over the whole picture each way. A module's contract in `kits.json`'s
   `cc0` section takes its part of the pick: only some objects, a turn, a tilt, a middle taken out and bridged (two
   halves tapering to a point, as the rock arch's horns, made one), a box kept, a plane cut and closed, the biggest
-  loose pieces, a ragged breach in its north side, and faces above a height in another part, in that order.
+  loose pieces, a ragged breach in its north side, and faces above a height in another part, in that order. A
+  contract that leaves no face is refused, naming its module.
 - **Then every module** is cleaned (doubles merged, degenerate and loose pieces gone, faces turned out) and collapsed
   to its budget. Each loose piece is turned over if it encloses less than nothing about its own middle, as an open
   sheet's way out is only known so. Each open piece (a pane, a sheet, a funnel's open top) is made a thin solid, 0.2%

@@ -5,12 +5,16 @@
 
 Under -I unittest cannot import a file by its path, and discovery would import the kit, which needs Blender.
 """
+import importlib.util
 import json
 import math
 import os
+import shutil
 import struct
 import sys
+import tempfile
 import unittest
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -565,6 +569,68 @@ class CC0Envelopes(unittest.TestCase):
                                           [[vertex[0:3] for vertex in corners] for corners in read],
                                           [corners[0][9] for corners in read])
             self.assertEqual(found, [])
+
+
+def write_png(path, width, height, bright):
+    """A grey PNG, white where `bright(x, y)` holds, y counted up from its foot as Blender counts its rows."""
+    rows = b''.join(b'\0' + bytes(255 if bright(x, height - 1 - row) else 0 for x in range(width))
+                    for row in range(height))
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data))
+
+    with open(path, 'wb') as file:
+        file.write(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 0, 0, 0, 0))
+                   + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
+
+
+@unittest.skipUnless(importlib.util.find_spec('bpy'), 'needs Blender (bpy), as the dungeon-modules build has')
+class CC0Shaping(unittest.TestCase):
+    ENTRY = {'part': 'stone'}
+
+    def setUp(self):
+        # Imported here, bpy first (it brings bmesh): without Blender this file's other tests still run.
+        self.bpy, self.bmesh, self.build = (importlib.import_module(name) for name in ('bpy', 'bmesh', 'cc0_build'))
+        self.folder = tempfile.mkdtemp(prefix='cc0-shaping-')
+        self.addCleanup(shutil.rmtree, self.folder)
+
+    def relief(self, width, height, bright):
+        """The relief a heightmap raises, a slab 0.1 thick risen 0.2 where the picture is white: its bmesh."""
+        path = os.path.join(self.folder, f'{width}x{height}.png')
+        write_png(path, width, height, bright)
+        made = self.bmesh.new()
+        self.addCleanup(made.free)
+        self.build._from_heightmap(made, path, {'heightmap': [0.1, 0.2]}, self.ENTRY)
+        return made
+
+    def test_a_relief_reads_its_whole_heightmap_each_way(self):
+        # 400 is no multiple of the grid's 160 cells: the picture's far side and top must still be read, and its rows
+        # by its height's step, not its width's.
+        right = [vertex.co for vertex in self.relief(400, 400, lambda x, y: x >= 350).verts if vertex.co.y > 0.15]
+        self.assertTrue(right, 'the right side of the picture raised nothing')
+        self.assertGreater(min(co.x for co in right), 0.8)
+        top = [vertex.co for vertex in self.relief(400, 200, lambda x, y: y >= 150).verts if vertex.co.y > 0.15]
+        self.assertTrue(top, 'the top of the picture raised nothing')
+        self.assertGreater(min(co.z for co in top), 0.7)
+
+    def test_a_relief_is_one_closed_slab(self):
+        made = self.relief(320, 320, lambda x, y: (x - 160) ** 2 + (y - 160) ** 2 < 80 ** 2)
+        self.assertEqual(len(self.build._islands(made)), 1)
+        self.assertEqual(self.build._open(made), [])
+
+    def test_a_contract_that_cuts_its_pick_to_nothing_is_refused_by_name(self):
+        path = os.path.join(self.folder, 'cube.obj')
+        with open(path, 'w') as file:
+            file.write(''.join(f'v {x} {y} {z}\n' for x in (0, 1) for y in (0, 1) for z in (0, 1))
+                       + 'f 1 3 4 2\nf 5 6 8 7\nf 1 2 6 5\nf 3 7 8 4\nf 1 5 7 3\nf 2 4 8 6\n')
+        # A corner's sliver of the box keeps no face's middle.
+        contract = {'parts': ['stone'], 'budget': 12, 'size': [1.0, 1.0, 1.0],
+                    'keep': [[0, 0, 0.999], [0.001, 0.001, 1]]}
+        collection = self.bpy.data.collections.new('cc0-shaping')
+        self.addCleanup(self.bpy.data.collections.remove, collection)
+        with self.assertRaises(ValueError) as refused:
+            self.build.make('cc0.test', contract, self.ENTRY, path, collection)
+        self.assertIn('cc0.test: its keep, cut, largest or breach leaves no face', str(refused.exception))
 
 
 if __name__ == '__main__':

@@ -169,32 +169,33 @@ def _from_heightmap(bm, path, contract, entry):
     finally:
         _clear(before)
     cells = RELIEF_CELLS
-    step = width // cells
+    across, up = width // cells, height // cells
 
     def raised(column, row):
-        # Each grid point the mean of the pixels about it, so a point does not land on one pixel's noise.
-        x0, y0 = min(column * step, width - step), min(row * step, height - step)
-        values = [pixels[((y0 + dy) * width + x0 + dx) * 4] for dy in range(step) for dx in range(step)]
+        # Each grid point the mean of the pixels about it, so a point does not land on one pixel's noise; the points
+        # spread over the whole picture, its last row and column on its far edges.
+        x0, y0 = column * (width - across) // cells, row * (height - up) // cells
+        values = [pixels[((y0 + dy) * width + x0 + dx) * 4] for dy in range(up) for dx in range(across)]
         return base + rise * sum(values) / len(values)
 
     part = _part(entry, None)
     front = [[bm.verts.new((column / cells, raised(column, row), row / cells)) for column in range(cells + 1)]
              for row in range(cells + 1)]
-    back = [[bm.verts.new((column / cells, 0.0, row / cells)) for column in range(cells + 1)]
-            for row in range(cells + 1)]
-    quads = []
-    for row in range(cells):
-        for column in range(cells):
-            quads.append([front[row][column], front[row + 1][column], front[row + 1][column + 1],
-                          front[row][column + 1]])
-    quads.append([back[0][0], back[0][cells], back[cells][cells], back[cells][0]])
     ring = ([(0, column) for column in range(cells + 1)] + [(row, cells) for row in range(1, cells + 1)]
             + [(cells, column) for column in range(cells - 1, -1, -1)] + [(row, 0) for row in range(cells - 1, 0, -1)])
+    # The back is one face on the edge's own points, so the sides and the back share every edge: a closed slab.
+    back = {(row, column): bm.verts.new((column / cells, 0.0, row / cells)) for row, column in ring}
+    faces = []
+    for row in range(cells):
+        for column in range(cells):
+            faces.append([front[row][column], front[row + 1][column], front[row + 1][column + 1],
+                          front[row][column + 1]])
+    faces.append([back[point] for point in ring])
     for (row, column), (row_next, column_next) in zip(ring, ring[1:] + ring[:1]):
-        quads.append([front[row][column], back[row][column], back[row_next][column_next],
+        faces.append([front[row][column], back[row, column], back[row_next, column_next],
                       front[row_next][column_next]])
-    for quad in quads:
-        bm.faces.new(quad).material_index = part
+    for face in faces:
+        bm.faces.new(face).material_index = part
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-9)
 
 
@@ -307,8 +308,9 @@ def _join(bm, share):
                                       all(abs(abs(vertex.co.x - middle) - half) < near for vertex in edge.verts)])
 
 
-def _shape(bm, contract):
-    """The contract's turns and cuts, then the clean, in the order the module's docstring gives."""
+def _shape(bm, contract, module):
+    """The contract's turns and cuts, then the clean, in the order the module's docstring gives; a contract that cuts
+    `module` to nothing is refused, naming it."""
     first = catalog.PARTS.index(contract['parts'][0])
     if 'turn' in contract:
         bmesh.ops.rotate(bm, verts=bm.verts[:], cent=(0, 0, 0),
@@ -338,6 +340,8 @@ def _shape(bm, contract):
     bmesh.ops.dissolve_degenerate(bm, dist=size * MERGE, edges=bm.edges[:])
     bmesh.ops.delete(bm, geom=[edge for edge in bm.edges if not edge.link_faces], context='EDGES')
     bmesh.ops.delete(bm, geom=[vertex for vertex in bm.verts if not vertex.link_faces], context='VERTS')
+    if not bm.faces:
+        raise ValueError(f'{module}: its keep, cut, largest or breach leaves no face')
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     if 'split' in contract:
         low, high = _bounds(bm)
@@ -458,7 +462,7 @@ def make(module, contract, entry, path, collection):
             _from_objects(bm, path, contract, entry)
         if not bm.faces:
             raise ValueError(f'{module}: {os.path.basename(path)} gave no faces')
-        _shape(bm, contract)
+        _shape(bm, contract, module)
         data = bpy.data.meshes.new(module)
         # A slot for every part, in the parts' order, before the faces come: Blender keeps no index past the slots.
         for part in catalog.PARTS:
