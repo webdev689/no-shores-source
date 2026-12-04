@@ -143,6 +143,12 @@ export class Foot {
   readonly finds = new FootFinds();
   /** A node being gathered, or a find opened, while E is held. */
   readonly hold = footHold(() => ({ fight: this.fight, body: this.context.walker.player.body }));
+  /** The room's tick a Chasm's platform is drawn at this frame: between the ticks the player's last input was stepped
+   *  between, as far as the frame has come from its body before to its body now, so a rider is drawn on it. */
+  get platformTick(): number {
+    const [before, tick] = this.fight.platformTicks;
+    return before + (tick - before) * this.context.walker.player.blend;
+  }
   /** Everyone's horse standing or galloping, the player's own ridden by E (`footHorses.ts`). */
   private readonly horses = new FootHorses();
   /** What E does on a sea island where the player stands: a wreck scavenged, the dungeon's door. */

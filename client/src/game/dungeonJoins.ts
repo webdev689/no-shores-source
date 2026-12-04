@@ -7,7 +7,8 @@
 import type { MeshBuilder } from '../models/model.ts';
 import { closeEdge, ceilingHeights } from './dungeonCeilings.ts';
 import { flightsMesh } from './dungeonFlights.ts';
-import { type DungeonLayout, floorOf, ROCK, SIDE_STEPS, STAIR, storeysOf, VOID } from './dungeonLayout.ts';
+import { type Box, type DungeonLayout, floorOf, ROCK, SIDE_STEPS, STAIR, storeysOf, VOID } from './dungeonLayout.ts';
+import { platformAt } from './dungeonPlatforms.ts';
 import { box, face, type Kitted, lookAt, lookOf, ROLE, wall } from './dungeonMesh.ts';
 
 type Point = readonly [number, number, number];
@@ -179,18 +180,31 @@ function balustrade(
 export function ledgesMesh(mesh: MeshBuilder, layout: DungeonLayout): void {
   for (const space of layout.spaces ?? []) {
     const set = lookOf(layout, space.floor, layout.rooms[space.floor]?.look ?? 0).set;
-    for (const [minX, minY, maxX, maxY, bottom, top] of space.ledges) {
-      const corners = (z: number): Point[] => [
-        [minX, minY, z],
-        [maxX, minY, z],
-        [maxX, maxY, z],
-        [minX, maxY, z],
-      ];
-      const band = Math.max(bottom, top - LEDGE_TRIM_M);
-      box(mesh, [set, ROLE.wall], [minX, minY, bottom], [maxX, maxY, band], false);
-      box(mesh, [set, ROLE.trim], [minX, minY, band], [maxX, maxY, top], false);
-      face(mesh, [set, ROLE.floor], corners(top), [0, 0, 1], top);
-      face(mesh, [set, ROLE.wall], corners(bottom), [0, 0, -1], top);
-    }
+    for (const ledge of space.ledges) ledgeMesh(mesh, set, ledge);
   }
+}
+
+/** A Chasm's moving platform at the room's tick `tick` (`dungeonPlatforms.ts`), in the whole layout's metres: its
+ *  space's stones' own dressed stone. */
+export function platformsMesh(mesh: MeshBuilder, layout: DungeonLayout, tick: number): void {
+  for (const space of layout.spaces ?? []) {
+    if (!space.platform) continue;
+    const set = lookOf(layout, space.floor, layout.rooms[space.floor]?.look ?? 0).set;
+    ledgeMesh(mesh, set, platformAt(space.platform, tick));
+  }
+}
+
+/** One ledge in its set's dressed stone. */
+function ledgeMesh(mesh: MeshBuilder, set: number, [minX, minY, maxX, maxY, bottom, top]: Box): void {
+  const corners = (z: number): Point[] => [
+    [minX, minY, z],
+    [maxX, minY, z],
+    [maxX, maxY, z],
+    [minX, maxY, z],
+  ];
+  const band = Math.max(bottom, top - LEDGE_TRIM_M);
+  box(mesh, [set, ROLE.wall], [minX, minY, bottom], [maxX, maxY, band], false);
+  box(mesh, [set, ROLE.trim], [minX, minY, band], [maxX, maxY, top], false);
+  face(mesh, [set, ROLE.floor], corners(top), [0, 0, 1], top);
+  face(mesh, [set, ROLE.wall], corners(bottom), [0, 0, -1], top);
 }

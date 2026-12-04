@@ -126,6 +126,8 @@ type Drawn = {
   /** The relics as they last turned (`dungeonRelics.ts`), and the step of their turn they stand at. */
   relics: Buffers | null;
   relicStep: number;
+  /** The Chasms' moving platforms as last drawn, built each frame into buffers of their own. */
+  platforms: Buffers | null;
   /** The owner's CC0 picks it wears, where their pack had come when it was set. */
   readonly cc0: Cc0 | null;
   /** The light the player carries, while they carry one. */
@@ -372,6 +374,7 @@ export class DungeonView {
       piecesKey: '',
       relics: relics ? this.buffersOf(relics, book) : null,
       relicStep: 0,
+      platforms: null,
       cc0: dressing.cc0 ?? null,
       carried: null,
     };
@@ -464,6 +467,16 @@ export class DungeonView {
     drawn.breaks = resting.length > 0 ? this.buffersOf(meshOf(resting), drawn.book) : null;
   }
 
+  /** The Chasms' moving platforms as `lay` lays them where the room's clock puts them this frame
+   *  (`dungeonPlatforms.ts`), written over the buffers they stand in; none without `lay`. */
+  setPlatforms(lay: ((mesh: MeshBuilder) => void) | null): void {
+    const drawn = this.drawn;
+    if (!drawn || !lay) return;
+    const mesh = meshBuilder();
+    lay(mesh);
+    drawn.platforms = this.buffersOf(mesh.model(), drawn.book, drawn.platforms);
+  }
+
   /** An Elite Dungeon's encounters as the room last said: its drowned floors' water built again only as a seal over
    *  one breaks or the room says it holds again. */
   setEncounter(seen: EncounterSeen | null): void {
@@ -551,11 +564,9 @@ export class DungeonView {
   }
 
   /** Draws the floor, the cache's chest, the chests to find, what a hit breaks, the drowned floors' water, a
-   *  passage's pieces and the relics with the pipeline set. */
+   *  passage's pieces, the relics and the platforms with the pipeline set. */
   private drawMeshes(pass: GPURenderPassEncoder, drawn: Drawn): void {
-    const { floor, chest, finds, breaks, moving, water, pieces, relics } = drawn;
-    const meshes = [floor, chest, finds, breaks, moving, water, pieces, relics];
-    for (const buffers of meshes) {
+    for (const buffers of meshesOf(drawn)) {
       if (!buffers) continue;
       pass.setVertexBuffer(0, buffers.vertices);
       pass.setIndexBuffer(buffers.indices, 'uint32');
@@ -572,29 +583,15 @@ export class DungeonView {
     this.spectacles?.clear();
     if (DUNGEON_SPECTACLES.current === this.spectacles) DUNGEON_SPECTACLES.current = null;
     drawn.painter.destroy();
-    for (const buffer of [
-      drawn.view,
-      drawn.lights,
-      drawn.cellLooks,
-      drawn.clusters,
-      drawn.floor.vertices,
-      drawn.floor.indices,
-      drawn.chest?.vertices,
-      drawn.chest?.indices,
-      drawn.finds?.vertices,
-      drawn.finds?.indices,
-      drawn.breaks?.vertices,
-      drawn.breaks?.indices,
-      drawn.moving?.vertices,
-      drawn.moving?.indices,
-      drawn.water?.vertices,
-      drawn.water?.indices,
-      drawn.pieces?.vertices,
-      drawn.pieces?.indices,
-      drawn.relics?.vertices,
-      drawn.relics?.indices,
-    ])
-      buffer?.destroy();
+    for (const buffer of [drawn.view, drawn.lights, drawn.cellLooks, drawn.clusters]) buffer.destroy();
+    for (const buffers of meshesOf(drawn))
+      for (const buffer of [buffers?.vertices, buffers?.indices]) buffer?.destroy();
     this.drawn = null;
   }
+}
+
+/** What a dungeon draws, in the order it is drawn. */
+function meshesOf(drawn: Drawn): readonly (Buffers | null)[] {
+  const { floor, chest, finds, breaks, moving, water, pieces, relics, platforms } = drawn;
+  return [floor, chest, finds, breaks, moving, water, pieces, relics, platforms];
 }

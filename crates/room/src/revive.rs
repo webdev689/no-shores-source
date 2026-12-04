@@ -7,11 +7,12 @@
 //! of the company's revives (`abyss.rs`). A room with no section (the Test Ground, the prologue's wreck), whose page
 //! never asks, stands its fallen again as soon as they may, and a Breach as its rules say (`breach/fallen.rs`).
 
+use crate::dungeon_ground::platforms::platform_tick;
 use crate::players::GRACE;
 use crate::{EventKind, Input, PlayerId, Room};
+use combat::Fighter;
 use combat::fighter::{Action, FighterId, player};
 use combat::tuning::{FOE_GONE, RESPAWN};
-use combat::{Fighter, player_tick};
 use movement::{Body, Terrain};
 use reach::Standing;
 use std::collections::BTreeMap;
@@ -259,8 +260,8 @@ impl Room {
         found.chain = crate::chain::Chain::default();
         found.shown = input.shown;
         found.remember(seen);
-        let (lying, dead) = (crate::players::lying_still(&found.fighter), found.armed(found.fighter));
-        found.fighter = player_tick(id, &dead, &lying, view, &self.blocks, &self.floor).0;
+        let (lying, dead) = (lying_still(&found.fighter), found.armed(found.fighter));
+        found.fighter = platform_tick(id, &dead, &lying, view, (&self.blocks, &self.floor), found.riding.input()).0;
         if input.respawn && found.standing.may_respawn() && may_respawn {
             let lain = found.fighter.body;
             self.respawn(id, lain);
@@ -277,6 +278,16 @@ impl Room {
         self.stand_up(id, body, None);
         self.lose_haul(id);
     }
+}
+
+/// What a body the section killed is stepped by each tick: no push and its facing kept, letting go of any wall or lip
+/// it held, so it falls under its own weight and lies where it lands, as a fight's dead do. The page steps its own
+/// dead body by the same (`combat/fighting.ts`).
+#[must_use]
+pub(crate) fn lying_still(fighter: &combat::Fighter) -> combat::Intent {
+    let holding = matches!(fighter.body.mode, movement::Mode::Hang | movement::Mode::Climb);
+    let controls = movement::Controls { yaw: fighter.body.facing, crouch: holding, ..movement::Controls::default() };
+    combat::Intent { controls, combat: combat::CombatInput::default() }
 }
 
 #[cfg(test)]

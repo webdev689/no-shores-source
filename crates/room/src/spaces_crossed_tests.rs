@@ -2,13 +2,15 @@
 //! landing onto its first ledge, ledge to ledge (a running jump at the edge over a gap, a walk off the edge down onto a
 //! lower one, a press into the face of a higher one), and from its last onto its way out's landing; that a body falling
 //! past a ledge catches its lip and hangs; that a long fall in one kills; that a Chasm's piers wall a falling body;
-//! that a fallen colossus bears one dropped on it; and that a Crossing is crossed only once open, each lever and wheel
-//! reached on the way.
+//! that a fallen colossus bears one dropped on it; that a Crossing is crossed only once open, each lever and wheel
+//! reached on the way; and that a Chasm's platform's gap is leapt by no body and ridden across on it.
 
+use crate::dungeon_ground::platforms::dungeon_platforms_tests::rider;
+use crate::dungeon_ground::platforms::platform_blocks;
 use crate::{Floor, Room};
-use dungeon::{BLOCK_M, CELL_M, Dungeon, Space, SpaceKind, storey_floor};
+use dungeon::{BLOCK_M, CELL_M, Dungeon, PLATFORM_WAIT_S, Platform, Space, SpaceKind, storey_floor};
 use movement::blocks::ground_at;
-use movement::{Block, Body, Controls, Mode, TICK_SECONDS, TUNING, step_body};
+use movement::{Block, Body, Controls, Mode, PlatformCourse, TICK_SECONDS, TUNING, platform_ride, step_body};
 
 /// The dungeons the crossing is run in: a seed's in each style, and every Elite Dungeon's.
 fn dungeons() -> Vec<(String, Dungeon)> {
@@ -196,9 +198,30 @@ fn crossed(blocks: &[Block], floor: &Floor, from: &Block, to: &Block, runs: bool
     false
 }
 
+/// A body standing on the middle of `from` as `platform` waits at it from the room's first tick, riding it across as
+/// a player would (`rider`). Whether it stands on `to` before the platform leaves it, never once falling.
+fn rode(blocks: &[Block], floor: &Floor, platform: &Platform, from: &Block, to: &Block) -> bool {
+    let [x, y] = middle(from);
+    let mut body = Body { z: from.top, ..movement::standing(x, y) };
+    for tick in 1..((2.0 * PLATFORM_WAIT_S + platform.glide_s()) / TICK_SECONDS) as u64 {
+        let on = (to.min_x..=to.max_x).contains(&body.x) && (to.min_y..=to.max_y).contains(&body.y);
+        if body.mode == Mode::Ground && (body.z - to.top).abs() < 1e-6 && on {
+            return true;
+        }
+        if body.z < from.top.min(to.top) - 0.5 {
+            return false;
+        }
+        let [was, now] = [tick - 1, tick].map(|at| platform_blocks(&[*platform], at)[0]);
+        let course = PlatformCourse::new(blocks, core::slice::from_ref(&now));
+        let carried = platform_ride(&body, &was, &now, &course, floor);
+        body = step_body(&carried, &rider(&body, platform, tick, to), &course, floor, TICK_SECONDS);
+    }
+    false
+}
+
 #[test]
 fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
-    let (mut spaces, mut steps, mut crossings) = (0, 0, 0);
+    let (mut spaces, mut steps, mut crossings, mut ridden) = (0, 0, 0, 0);
     for (place, laid) in dungeons() {
         let (blocks, floor) = (opened_blocks(&laid), Floor::of_dungeon(&laid).expect("its ground"));
         for space in &laid.spaces {
@@ -207,6 +230,15 @@ fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
             let taken = footings(&laid, space);
             for (nth, pair) in taken.windows(2).enumerate() {
                 steps += 1;
+                // A Chasm's platform's gap, past the way in's landing: leapt by no body, ridden across on it.
+                if let Some(platform) = space.platform.filter(|platform| nth == platform.after + 1) {
+                    let leapt =
+                        [true, false].into_iter().any(|runs| crossed(&blocks, &floor, &pair[0], &pair[1], runs));
+                    assert!(!leapt, "{place}: no leap over its platform's gap");
+                    assert!(rode(&blocks, &floor, &platform, &pair[0], &pair[1]), "{place}: ridden across");
+                    ridden += 1;
+                    continue;
+                }
                 assert!(
                     [true, false].into_iter().any(|runs| crossed(&blocks, &floor, &pair[0], &pair[1], runs)),
                     "{place}: {:?} step {nth} of {}",
@@ -216,7 +248,11 @@ fn a_body_crosses_every_great_space_from_landing_to_landing_ledge_by_ledge() {
             }
         }
     }
-    assert!(spaces > 600 && steps > 6000 && crossings > 100, "{spaces} spaces, {steps} steps, {crossings} crossings");
+    let chasms = (spaces, steps, crossings, ridden);
+    assert!(
+        spaces > 600 && steps > 6000 && crossings > 100 && ridden > 100,
+        "{chasms:?} spaces, steps, crossings, rides"
+    );
 }
 
 #[test]

@@ -166,8 +166,8 @@ pub fn dungeon_json(text: &[u8]) -> String {
 /// storey under it, or its room's number; a side is 0 east, 1 south, 2 west, 3 north; a bearing is radians clockwise
 /// from north. A box (min x, min y, max x, max y, bottom, top) is a jamb's, pillar's, prop's, fixture's, sight's,
 /// dressing's, chamber's, landmark's or pit's solid, a balustrade or a ledge. A space is its kind (0 Chasm, 1 Descent,
-/// 2 Shaft, 3 Crossing), block, landings' cells, floor room, ledges, sights (`sights_json`), crossing and fall zones;
-/// glows (x, y, z, kind) are the landmarks', sights' and chamber's.
+/// 2 Shaft, 3 Crossing), block, landings' cells, floor room, ledges, sights (`sights_json`), a Crossing's parts, a
+/// Chasm's platform and fall zones; glows (x, y, z, kind) are the landmarks', sights' and chamber's.
 pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
     let style = laid.style;
     let cells: Vec<i32> = laid
@@ -255,8 +255,14 @@ pub(crate) fn layout_json(laid: &Dungeon, name: &str) -> Value {
                 json!({ "kind": crossing.kind as u8, "opens": crossing.opens, "platforms": crossing.platforms,
                     "hinges": hinges, "levers": crossing.levers, "low": crossing.low })
             });
+            // A Chasm's platform, with the pace the page moves it at by the room's clock (`Platform::share_at`).
+            let platform = space.platform.map(|platform| {
+                json!({ "after": platform.after, "from": platform.from, "to": platform.to, "half": platform.half,
+                    "bottom": platform.bottom, "top": platform.top, "wait": dungeon::PLATFORM_WAIT_S,
+                    "speed": dungeon::PLATFORM_SPEED_M })
+            });
             json!({ "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": ledges,
-                "sights": sights, "crossing": crossing })
+                "sights": sights, "crossing": crossing, "platform": platform })
         })
         .collect();
     let collapses: Vec<Value> = laid

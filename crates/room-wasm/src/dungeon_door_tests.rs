@@ -1,6 +1,7 @@
 //! The dungeon door's tests: the layout a page reads, its agreement with the browser's, and the rooms it opens.
 
 use super::{dungeon_json, side_number};
+use dungeon::PLATFORM_WAIT_S;
 use serde_json::Value;
 
 #[test]
@@ -255,6 +256,12 @@ fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_re
                         "low": crossing.low })
                 });
                 assert_eq!(read["crossing"], serde_json::json!(crossing), "how a Crossing opens");
+                let platform = space.platform.map(|platform| {
+                    serde_json::json!({ "after": platform.after, "from": platform.from, "to": platform.to,
+                        "half": platform.half, "bottom": platform.bottom, "top": platform.top,
+                        "wait": PLATFORM_WAIT_S, "speed": dungeon::PLATFORM_SPEED_M })
+                });
+                assert_eq!(read["platform"], serde_json::json!(platform), "where a Chasm's platform runs, how fast");
                 read_sights(&read["sights"], &space.sights);
                 sighted += 1;
             }
@@ -515,4 +522,80 @@ fn the_worms_throat_reads_as_the_layout_its_run_plays_and_its_run_opens_at_elite
     assert!(crate::on_land(|room| room.throat().is_some()).unwrap(), "the Throat's run");
     let bits = crate::on_land(|room| room.broken_bits().len()).unwrap();
     assert_eq!(bits, breakables.len().div_ceil(8), "its room sends a bit for each, as the page numbers them");
+}
+
+#[test]
+fn a_body_riding_a_chasms_platform_is_predicted_by_the_page_as_its_room_steps_it_to_the_bit_tick_for_tick() {
+    let patrols = (0..40).flat_map(|nth| (0..dungeon::PER_PATROL).map(move |number| (format!("patrol-{nth}"), number)));
+    let (patrol, number, space) = patrols
+        .filter_map(|(patrol, number)| {
+            let (seed, style) = dungeon::of_patrol(&patrol, number);
+            let space = dungeon::Dungeon::forge(seed, style).spaces.into_iter().find(|space| space.platform.is_some());
+            space.map(|space| (patrol, number, space))
+        })
+        .next()
+        .expect("a patrol's dungeon with a Chasm");
+    let platform = space.platform.expect("its platform");
+    let [from, to] = [platform.after, platform.after + 1].map(|nth| space.ledges[nth]);
+    let ask = format!(r#"{{"patrol":"{patrol}","name":"The Patrol","number":{number}}}"#);
+    assert!(crate::fighter_door::set_dungeon(ask.as_bytes()));
+    let room = room::Room::dungeon(&patrol, number, None).expect("its room");
+    crate::keep(crate::Opened::Land { room: Box::new(room), node: None, refusal: None, sent: Box::default() });
+    let player = crate::room_join();
+    let middle = |stone: [f64; 6]| [(stone[0] + stone[2]) / 2.0, (stone[1] + stone[3]) / 2.0];
+    let [x, y] = middle(from);
+    assert_eq!(crate::on_land(|room| room.put_player(player, x, y)), Some(true));
+    let fighter_now = || {
+        let held = crate::on_land(|room| room.fighters().into_iter().find(|(id, _)| *id == player));
+        held.flatten().expect("the player's fighter").1.to_floats().to_vec()
+    };
+    assert_eq!(fighter_now()[2], from[5], "on its near stone");
+    let arms = combat::arms::BARE_HANDS.code();
+    let bits = |numbers: &[f64]| numbers.iter().map(|number| number.to_bits()).collect::<Vec<_>>();
+    let body = movement::floats::BODY_FLOATS;
+    // The page as it reckons a tick: the room's snapshots heard five ticks late, every other tick, each input stepped
+    // at the tick last heard and one more for each input sent since (`combat/fighting.ts`), from the input before's.
+    let (mut seen, mut ahead, mut before, mut carried) = (0_u64, 0_u64, None, 0);
+    for tick in 1..=((2.0 * PLATFORM_WAIT_S + platform.glide_s()) / movement::TICK_SECONDS) as u32 {
+        let heard = u64::from(tick - 1).saturating_sub(5) / 2 * 2;
+        if heard != seen {
+            (seen, ahead) = (heard, 0);
+        }
+        ahead += 1;
+        let step_at = seen + ahead;
+        crate::fighter_door::set_platform_ticks(before.unwrap_or(step_at - 1), step_at);
+        before = Some(step_at);
+        // Onto the platform as it waits at the near stone, still on it as it glides, off onto the far one.
+        let now = fighter_now();
+        let seconds = step_at as f64 * movement::TICK_SECONDS;
+        let target = if seconds < PLATFORM_WAIT_S {
+            Some(platform.from)
+        } else if seconds < PLATFORM_WAIT_S + platform.glide_s() {
+            None
+        } else {
+            Some(middle(to))
+        };
+        let toward = target.map(|[x, y]| (x - now[0], y - now[1]));
+        let walk = toward.is_some_and(|(east, south)| (east * east + south * south).sqrt() > 0.3);
+        let (east, south) = toward.unwrap_or_default();
+        let yaw = combat::sight::bearing([0.0, 0.0], [east, south]);
+        let controls = movement::Controls { yaw, forward: f64::from(u8::from(walk)), ..movement::Controls::default() };
+        let intent = combat::Intent { controls, ..combat::Intent::default() };
+        let mut numbers = now.clone();
+        numbers.extend(intent.to_floats());
+        numbers.extend([f64::from(player), f64::from(arms)]);
+        let bytes: Vec<u8> = numbers.iter().flat_map(|number| number.to_le_bytes()).collect();
+        let predicted = crate::floats_of(&crate::fighter_door::predict(&bytes));
+        let input = room::Input { sequence: tick, intent, seen, arms, ..room::Input::default() };
+        assert_eq!(crate::input(player, &protocol::input_bytes(&input)), crate::TAKEN);
+        crate::room_tick();
+        let after = fighter_now();
+        assert_eq!(bits(&predicted[..body]), bits(&after[..body]), "tick {tick}: the body");
+        assert!(after[2] >= from[5] - 1e-9, "tick {tick}: never falls");
+        carried += usize::from(!walk && (after[0], after[1]) != (now[0], now[1]));
+    }
+    let after = fighter_now();
+    let on = (to[0]..=to[2]).contains(&after[0]) && (to[1]..=to[3]).contains(&after[1]);
+    assert!(on && (after[2] - to[5]).abs() < 1e-9, "on the far stone: {after:?}");
+    assert!(carried > 60, "carried {carried} ticks");
 }

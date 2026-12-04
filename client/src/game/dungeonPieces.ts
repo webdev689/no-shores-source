@@ -50,6 +50,22 @@ export interface SpaceLayout {
   readonly sights?: SpaceSights;
   /** How a Crossing opens; none in any other kind, nor from a module older than them. */
   readonly crossing?: CrossingLaid | null;
+  /** A Chasm's moving platform; none in any other kind, nor from a module older than them. */
+  readonly platform?: PlatformLaid | null;
+}
+
+/** A Chasm's moving platform (crates/dungeon/src/platform.rs): the ledge it leaves from by its number (it shuttles
+ *  between that one and the next), its middle where it waits at each, its half side, its underside and top (m), how
+ *  long it waits at each (s) and how fast it glides between them on the whole (m/s). */
+export interface PlatformLaid {
+  readonly after: number;
+  readonly from: readonly [number, number];
+  readonly to: readonly [number, number];
+  readonly half: number;
+  readonly bottom: number;
+  readonly top: number;
+  readonly wait: number;
+  readonly speed: number;
 }
 
 /** A collapse: its kind as a breakable (5 a pillar, 6 a chandelier, 7 a leaning wall of masonry, 8 a scaffold), its

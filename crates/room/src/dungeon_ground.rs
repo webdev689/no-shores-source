@@ -44,6 +44,8 @@ pub struct DungeonGround {
     /// Where each great space is left, its way out's landing: no walk joins the floors past it to the way in's, so a
     /// navmesh keeps them by it.
     pub(crate) beyond: Vec<[f64; 3]>,
+    /// Its Chasms' moving platforms, which stand where the room's clock puts them each tick (`platforms.rs`).
+    pub(crate) platforms: Vec<dungeon::Platform>,
 }
 
 /// How far a point stands from a rectangle: outside, the distance to it; inside, less than nothing by the distance to
@@ -119,6 +121,7 @@ impl DungeonGround {
             down,
             breakable: Vec::new(),
             beyond,
+            platforms: dungeon.spaces.iter().filter_map(|space| space.platform).collect(),
         })
     }
 
@@ -560,6 +563,10 @@ pub(crate) mod pots;
 /// What a hit breaks, the hidden vault's walls among them: a module of the ground, whose solids they are.
 #[path = "breakables.rs"]
 pub mod breakables;
+
+/// The Chasms' moving platforms as the room steps its players among them.
+#[path = "dungeon_platforms.rs"]
+pub mod platforms;
 
 #[cfg(test)]
 #[path = "dress_tests.rs"]

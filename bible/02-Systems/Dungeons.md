@@ -275,6 +275,15 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   Its sights: a drawbridge's platforms between its porches stand on piers as a Chasm's stones do, and its floor holds
   a Chasm's vista; a flood's floor is always the lake; each holds its style's spectacle clear of its sections and
   floats, in view off each of them as off its ledges.
+- **A Chasm's platform** (`platform.rs`, on the lane `platform:<seed>:<block>`), after Destiny's raids: one gap of
+  every Chasm's way is crossed only on a moving platform. Between two stones 6.8 m or more apart (a drawbridge
+  section's length, past a leap's and a hang's reach), never a porch, the stones between taken out (three at the most,
+  on one leg, none a turn stands at; the lane picks among the stretches that take out fewest), the two set level with
+  the porches, a stone slab a cell square and as thick as a stone docks flush against each in turn. It waits 2 s at
+  the near stone, glides to the far one at 1.5 m/s on the whole, eased in and out, waits 2 s and glides back, its
+  place a pure function of the room's clock (`Platform::box_at`), so a room and a page agree on it with nothing sent.
+  It is no ledge and no solid of the ground, so it is never in the navmesh and no foe crosses on it; a landing's
+  checkpoint, a fall and a revive are as in any space.
 - **A great space's sights** (`sights.rs`, `colossus.rs`, `spectacle.rs`, `vista.rs`): what makes a space read as vast
   from its doorways. Under each of a Chasm's stones whose middle stands 2.4 m or more from every other's stands a pier
   from the floor to its underside, 2.4 m square or as much less as keeps it 0.15 m inside its stone, so a body that
@@ -553,7 +562,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   module, its turned footprint's north-west corner and its quarter turns clockwise) and glows (each x, y, z and its
   kind: the fixtures' kinds to 5, then 6 spirit, 7 daylight, 8 water, 9 rune, then the sights' 10 to 14), its great
   spaces (`spaces`: each its kind, 0 a Chasm, 1 a Descent, 2 a Shaft, 3 a Crossing; its block; its entry and exit
-  landings' cells; its floor room; its ledges as boxes in the order a body takes them; a Crossing's `crossing`: its
+  landings' cells; its floor room; its ledges as boxes in the order a body takes them; a Chasm's `platform` (null
+  elsewhere): the ledge it leaves from by its number, its middle where it waits at each stone, its half side, its
+  underside and top, how long it waits and its pace on the whole; a Crossing's `crossing`: its
   kind, 0 a drawbridge or 1 a flood, what opening lays, each section's platform among the ledges and the side its hinge
   faces (0 east, 1 south, 2 west, 3 north), its levers' boxes or its wheel's, and its water's level; and its `sights`:
   each pier's shaft, foot and arches' ways, its colossus's figure, height, whether it stands, and its parts, each its
@@ -816,6 +827,14 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   its bit. They stand again with the walls and the chests, taking their sections and floats with them, never while a
   living body stands over the space inside its rim; an Abyss wipe keeps them as they stand. The navmesh is baked with
   a Crossing shut, so no foe crosses one.
+- **A Chasm's platform** (`dungeon_platforms.rs`): a living or lying body standing on its top is carried by it
+  before its own step, by as far as it moved between the tick the player's input before was stepped at and this one's
+  (`platform_tick`), then steps on a course holding the platform where it stands at this tick; a wall stops a carried
+  body as it stops a step, and a jump keeps only the body's own velocity, never the platform's. The room reckons each
+  input's tick as the page stepped it (`Riding`): the tick it says it last heard, one more for each input sent since
+  that said the same, kept within the view's lag behind the clock and the slack ahead of it; a tick stepped with no
+  input carries nothing. Shots fly among the platforms where the clock stands them, a player's ball among them where
+  its input's tick does.
 - **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
   the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
@@ -1362,6 +1381,12 @@ as standing none (`readDungeon`).
   floats on it, level with the doorways once the room says it has risen. One open as the dungeon is first heard is
   drawn open. A lever is heard as iron dropping, a wheel as a creak and a flood risen as cave water; none raises dust
   or shakes the view. The prediction stands on each section and float as the room lays it (`set_broken`).
+- **A Chasm's platform** (`dungeonPlatforms.ts`, from its space's `platform`): drawn each frame where the room's
+  clock puts it, in its floor room's dressed stone as a ledge is, between the ticks the player's last input was stepped
+  at as the frame comes from one to the other. It stands in the page's course where it stands (`standPlatforms`), kept
+  apart from the course's grid, so the camera, the aim and the shots meet it there. It is heard as the Breach's stone
+  groan, faint (0.3), as each glide starts and every 1.5 s through it. The prediction carries a body on it by the
+  room's rule at the two ticks the page stepped each input at (`setPlatformTicks`), replayed inputs too.
 - **The props** (`layout.props`): each forged prop laid by `layModel` as the city lays one, lit by the torches; the
   `boxes` past the jambs and pillars are their solids, which the camera keeps short of and nothing draws.
 - **Its pictures**, every one painted by the procedural textures: each look's sets (records 0 to 4, each turned by
@@ -1558,3 +1583,11 @@ Game", "The CC0 picks worn").
   it sits close behind the player.
 - A player who joins a company member in a dungeon came by no entrance, so leaving by its door or portal stands them
   at the patrol's spawns in turn, as any join does (its first, in a room just opened).
+- A Chasm's platform is ridden by the tick the room reckons each input was stepped at: a page whose round trip runs
+  past the view's lag (24 ticks), an input the room drops for waiting too long, or snapshots heard out of order can
+  set the page a tick off the room's, and a rider is then set right by the room's word. Another player riding is drawn
+  where their last word stood them, behind the platform by their lag.
+- A body standing on a Chasm's platform through a tick the room steps with no input from it is not carried, and may
+  be left over the gap.
+- The camera follows a rider on a Chasm's platform a frame behind, and the platform wears the floor room's dressed
+  stone, not the CC0 pieces.

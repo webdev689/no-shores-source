@@ -10,6 +10,8 @@ import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
+import { platformsMesh } from './dungeonJoins.ts';
+import { platformCues, platformsOf, standPlatforms } from './dungeonPlatforms.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
 import { CC0_PACK, loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
 import type { PassagePlan } from '../rules/passageRules.ts';
@@ -71,6 +73,8 @@ export class DungeonDrawers {
   private readonly canvas: HTMLCanvasElement | null;
   private readonly biomeOf: (continent: string) => string | null;
   private shownEntrances: readonly Entrance[] | null = null;
+  /** The room's tick the platforms were last drawn at, their grinding heard since; null out of a Chasm's dungeon. */
+  private ground: number | null = null;
   private shownLooks = 0;
   /** The city's assets, whose props' table a dungeon waits for so no solid prop goes undrawn. */
   private readonly assets: Promise<CityAssets | null>;
@@ -222,7 +226,13 @@ export class DungeonDrawers {
       const tremor = carried ? tremorAt(dungeon, breaks.shown, carried.feet) : 0;
       if (tremor > 0) foot.tremor(tremor);
     }
-    playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
+    // The Chasms' platforms where the room's clock puts them for the player's own step, grinding as they glide.
+    const [platformed, tick] = [dungeon && platformsOf(dungeon).length > 0 ? dungeon : null, foot.platformTick ?? 0];
+    if (platformed) standPlatforms(platformed, tick);
+    this.view.setPlatforms(platformed && ((mesh) => platformsMesh(mesh, platformed, tick)));
+    const grinds = platformed && this.ground !== null ? platformCues(platformed, this.ground, tick) : [];
+    this.ground = platformed && tick;
+    playCues(worldOutput(), [...breaks.broke, ...grinds], shown.shot.eye, [0, 0]);
     const laid = this.piecesLaid();
     // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).
     const hollow = foot.held.hollow?.open && foot.dungeon ? layHollow(foot.dungeon.layout, foot.held.hollow) : null;
