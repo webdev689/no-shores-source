@@ -107,7 +107,8 @@ test('the result counts every part, whichever step made it, and names the welcom
   const report = subreddit.noticeBodies.at(-1)!;
   assert.match(report, new RegExp(`- Rules: ${RULES.length}\\.`));
   assert.match(report, new RegExp(`- Post flairs: ${POST_FLAIRS.length}\\.`));
-  assert.match(report, /- Welcome post: pinned first\./);
+  assert.match(report, /- Welcome post: (posted and )?pinned first\./);
+  assert.equal(report.match(/- Welcome post:/g)?.length, 1, 'named once');
   assert.match(report, /- Founder flair: worn by u\/owner\./);
   assert.doesNotMatch(report, /already there/);
 });
@@ -187,4 +188,23 @@ test('a part Reddit refuses is asked for once in a chain, and Build says so in i
   );
   assert.equal(asked, 2, 'a new run asks again');
   assert.match(said, /^Set up, but Reddit refused one part: your Modmail says which/);
+});
+
+test('a chain tries the AutoModerator rules one at a time once, not in every step', async () => {
+  const subreddit = new SubredditForTests();
+  let tries = 0;
+  subreddit.refuse = (write, content) => {
+    if (write !== 'wiki config/automoderator') return undefined;
+    tries++;
+    return content?.includes('# Titles written in capitals') ? '415 Unsupported Media Type' : undefined;
+  };
+  let outcome = 'paused';
+  for (let step = 1; outcome === 'paused'; step++) {
+    const now = step * 100_000;
+    const ask = { subreddit: 'noshores', chain: 'm', step, now, clock: ticking(now) };
+    outcome = await setupStep(subreddit, subreddit, ask, async () => {});
+  }
+  assert.equal(tries, 9, 'the whole page once, then each of the eight rules');
+  assert.match(subreddit.noticeBodies.at(-1)!, /AutoModerator rule "Titles written in capitals are removed\."/);
+  assert.equal(subreddit.notices.at(-1), 'No Shores: the setup is done, but Reddit refused 1');
 });

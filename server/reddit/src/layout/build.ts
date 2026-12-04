@@ -4,7 +4,8 @@
 // as they wrote it.
 
 import { entriesOf } from '../boards.ts';
-import { automodConfig } from '../law/automod.ts';
+import type { AutomodRule } from '../law/automod.ts';
+import { automodConfig, automodRules } from '../law/automod.ts';
 import type { BoardKey } from '../law/boards.ts';
 import { BOARDS, boardPage, boardWidget, SIDEBAR_BOARDS } from '../law/boards.ts';
 import type { Step } from '../law/guide.ts';
@@ -247,14 +248,16 @@ export async function runLayout(
     // is on, which the checklist says. One page refused leaves the others; with the index refused, none is tried.
     const pages: [string, string, boolean | undefined][] = [
       ['index', guidePage(subreddit), true],
-      ['config/automoderator', automodConfig(), undefined],
+      [AUTOMOD, automodConfig(), undefined],
     ];
     for (const key of Object.keys(BOARDS) as BoardKey[]) {
       pages.push([BOARDS[key].page, boardPage(key, await entriesOf(store, key)), true]);
     }
     if (facts) pages.push([CHECKLIST_PAGE, checklistPage(subreddit, taken), false]);
     for (const [name, content, listed] of pages) {
-      await layout.attempt(`Wiki ${name}`, () => page(layout, reddit, name, content, listed));
+      const write =
+        name === AUTOMOD ? () => automod(layout, reddit) : () => page(layout, reddit, name, content, listed);
+      await layout.attempt(`Wiki ${name}`, write);
       if (name === 'index' && layout.refusals.has('Wiki index')) break;
     }
     const refused = layout.refused();
@@ -401,6 +404,45 @@ async function page(layout: Layout, reddit: Reddit, name: string, content: strin
   layout.note(`Wiki ${name}: ${fresh ? 'write' : 'rewrite'} it.`, `Wiki ${name}: ${fresh ? 'written' : 'rewritten'}.`);
 }
 
+const AUTOMOD = 'config/automoderator';
+/** How a refused AutoModerator rule is named; the rules are tried one at a time once in a chain. */
+const AUTOMOD_RULE = 'AutoModerator rule';
+
+/**
+ * AutoModerator's page. Reddit reads the rules when the page is written and refuses the whole page for one rule it
+ * will not take. Then each rule is written in turn with those Reddit took, all within one step, so every other rule
+ * still runs and each refused one is named; later steps of the same chain leave the page as that left it.
+ */
+async function automod(layout: Layout, reddit: Reddit) {
+  if ([...layout.refusals.keys()].some((what) => what.startsWith(AUTOMOD_RULE))) return;
+  let refused: unknown;
+  try {
+    return await page(layout, reddit, AUTOMOD, automodConfig(), undefined);
+  } catch (error) {
+    if (error instanceof Paused || !layout.isBuilding) throw error;
+    refused = error;
+  }
+  layout.due();
+  const rules = automodRules();
+  const taken: AutomodRule[] = [];
+  const refusals = new Map<string, string>();
+  let made = !(await reddit.wikiPage(AUTOMOD));
+  for (const rule of rules) {
+    try {
+      await reddit.writeWikiPage(AUTOMOD, automodConfig([...taken, rule]), made, undefined);
+      taken.push(rule);
+      made = false;
+    } catch (error) {
+      console.error(`No Shores: AutoModerator refused "${rule.what}"`, error);
+      refusals.set(`${AUTOMOD_RULE} "${rule.what}"`, saidBy(error));
+    }
+  }
+  // Every rule refused alone means Reddit refuses the page, not a rule: one refusal says so.
+  if (!taken.length) throw refused;
+  for (const [what, said] of refusals) layout.refusals.set(what, said);
+  layout.note('', `Wiki ${AUTOMOD}: ${taken.length} of ${rules.length} rules written.`);
+}
+
 /**
  * The welcome post, opening on the game's picture, pinned first and locked. Its words are compared with those the
  * app last wrote, not with Reddit's copy, which Reddit may reshape; a later build updates them in place.
@@ -411,14 +453,14 @@ async function guide(layout: Layout, reddit: Reddit, store: Store, subreddit: st
   const recorded = await store.get('part:guidePost');
   if (recorded) {
     const found = await reddit.item(recorded);
-    if (!found || found.gone) return layout.note('Guide post: left out, deleted by hand.', 'Guide post: left out.');
+    if (!found || found.gone) return layout.note('Welcome post: left out, deleted by hand.', 'Welcome post: left out.');
     if ((await store.get('part:guidePost:words')) === words) return;
     if (layout.isBuilding) {
       layout.due();
       await reddit.editPost(recorded, post);
       await store.set('part:guidePost:words', words);
     }
-    return layout.note('Guide post: update its words.', 'Guide post: words updated.');
+    return layout.note('Welcome post: update its words.', 'Welcome post: words updated.');
   }
   if (layout.isBuilding) {
     layout.due();
@@ -426,5 +468,5 @@ async function guide(layout: Layout, reddit: Reddit, store: Store, subreddit: st
     await store.set('part:guidePost', id);
     await store.set('part:guidePost:words', words);
   }
-  layout.note('Guide post: post it and pin it first.', 'Guide post: posted and pinned first.');
+  layout.note('Welcome post: post it and pin it first.', 'Welcome post: posted and pinned first.');
 }

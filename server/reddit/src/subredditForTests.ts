@@ -49,14 +49,14 @@ export class SubredditForTests implements Reddit, Store {
   notices: string[] = [];
   noticeBodies: string[] = [];
   writes: string[] = [];
-  /** Reddit's words for a write it refuses, by the write's line in `writes`; undefined takes it. */
-  refuse: (write: string) => string | undefined = () => undefined;
+  /** Reddit's words for a write it refuses, by the write's line in `writes` and what it writes; undefined takes it. */
+  refuse: (write: string, content?: string) => string | undefined = () => undefined;
   kept = new Map<string, string>();
   private next = 0;
 
   /** Keeps a write, or throws as Reddit refusing it. */
-  private wrote(write: string) {
-    const said = this.refuse(write);
+  private wrote(write: string, content?: string) {
+    const said = this.refuse(write, content);
     if (said) throw new Error(said);
     this.writes.push(write);
   }
@@ -114,7 +114,7 @@ export class SubredditForTests implements Reddit, Store {
     return this.wiki.get(page);
   }
   async writeWikiPage(page: string, content: string) {
-    this.wrote(`wiki ${page}`);
+    this.wrote(`wiki ${page}`, content);
     this.wiki.set(page, { content, byApp: true });
   }
   async moderators() {

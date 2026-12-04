@@ -17,7 +17,7 @@ test('a plan says what a build would make and writes nothing', async () => {
   assert.equal(subreddit.kept.size, 0);
   assert.ok(plan.lines.includes(`Rules: make ${RULES.length}.`), plan.lines.join('\n'));
   assert.ok(plan.lines.includes(`Post flairs: make ${POST_FLAIRS.length}.`));
-  assert.ok(plan.lines.includes('Guide post: post it and pin it first.'));
+  assert.ok(plan.lines.includes('Welcome post: post it and pin it first.'));
   assert.ok(plan.lines.includes('Founder flair: give it to u/owner.'));
 });
 
@@ -173,4 +173,29 @@ test('a wiki page Reddit holds empty is written, and one Reddit hands back with 
   const writes = subreddit.writes.length;
   await runLayout(subreddit, subreddit, 'NoShores', true, NOW + 1);
   assert.deepEqual(subreddit.writes.slice(writes), []);
+});
+
+test('a rule AutoModerator refuses is left out and named, and every other rule is written', async () => {
+  const subreddit = new SubredditForTests();
+  subreddit.refuse = (write, content) =>
+    write === 'wiki config/automoderator' && content?.includes('# Titles written in capitals')
+      ? '415 Unsupported Media Type'
+      : undefined;
+  const built = await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
+  const written = subreddit.wiki.get('config/automoderator')!.content;
+  assert.equal(written.split('\n---\n').length, 7);
+  assert.doesNotMatch(written, /capitals/);
+  assert.match(written, /# Invites to other communities/);
+  assert.deepEqual(built.refused, [
+    'AutoModerator rule "Titles written in capitals are removed.": Reddit said "415 Unsupported Media Type"',
+  ]);
+  assert.ok(built.lines.includes('Wiki config/automoderator: 7 of 8 rules written.'));
+});
+
+test('a page AutoModerator refuses whatever it holds is one refusal, not one a rule', async () => {
+  const subreddit = new SubredditForTests();
+  subreddit.refuse = (write) => (write === 'wiki config/automoderator' ? 'PAGE_REFUSED' : undefined);
+  const built = await runLayout(subreddit, subreddit, 'NoShores', true, NOW);
+  assert.deepEqual(built.refused, ['Wiki config/automoderator: Reddit said "PAGE_REFUSED"']);
+  assert.ok(subreddit.wiki.has(CHECKLIST_PAGE), 'the pages after it are still written');
 });
