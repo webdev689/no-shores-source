@@ -56,5 +56,5 @@ Overlook's homes ([[The Ship's Cabin and Overlook's Homes Are Decorated as DFO's
 ## Our version
 
 [[Decorating]] (the law, the catalogue, the placer, the draft, homes and the cabin), [[Cities]] ("Homes", which doors),
-[[Hulls]] (the cabin and its entrance), [[Accounts]] (the `homes` table); the calls Claude made are in
+[[Hulls]] (the cabin and its entrance), [[Accounts]] (the `homes_owned` table); the calls Claude made are in
 [[Decorating and Homes as Claude Builds Them]].

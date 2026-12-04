@@ -127,11 +127,11 @@ test("a house's door names the reader's own home and the homes behind it whose o
   const ben3 = { key: 'villa-3', id: id('ben') };
   assert.deepEqual(await door('villa-3', 'Ben'), { own: ben3, homes: [] }, "his own, and Ada's shut");
   assert.deepEqual(await door('villa-3', 'Cal'), { own: { key: 'west-2', id: id('cal') }, homes: [] });
-  await database.prepare("UPDATE homes SET entry = 'open' WHERE account_id = ?1").bind(ada).run();
+  await database.prepare("UPDATE homes_owned SET entry = 'open' WHERE account_id = ?1").bind(ada).run();
   const ada3 = { key: 'villa-3', id: id('ada') };
   assert.deepEqual(await door('villa-3', 'Ada'), { own: ada3, homes: [] }, 'her own not among those she visits');
   assert.deepEqual(await door('villa-3', 'Ben'), { own: ben3, homes: [{ id: id('ada'), owner: 'Ada' }] });
-  await database.prepare("UPDATE homes SET entry = 'company' WHERE account_id = ?1").bind(ben).run();
+  await database.prepare("UPDATE homes_owned SET entry = 'company' WHERE account_id = ?1").bind(ben).run();
   await database.prepare("INSERT INTO companies (id, leader_id, created_at) VALUES ('crew', ?1, 0)").bind(cal).run();
   const join = database.prepare(
     "INSERT INTO company_members (account_id, company_id, joined_at) VALUES (?1, 'crew', 0)",
@@ -145,7 +145,7 @@ test("a house's door names the reader's own home and the homes behind it whose o
     { id: id('ben'), owner: 'Ben' },
   ];
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], both, 'of his company');
-  await database.prepare("UPDATE homes SET entry = 'guild' WHERE account_id = ?1").bind(ben).run();
+  await database.prepare("UPDATE homes_owned SET entry = 'guild' WHERE account_id = ?1").bind(ben).run();
   assert.deepEqual((await door('villa-3', 'Cal'))['homes'], seenByCal, 'not of his guild');
   await database
     .prepare("INSERT INTO guilds (id, name, name_key, tag, tag_key, created_at) VALUES ('g', 'G', 'g', 'G', 'g', 0)")
@@ -162,6 +162,18 @@ test("a house's door names the reader's own home and the homes behind it whose o
   const guest = (await ask('POST', '/v1/guest')).body['token'] as string;
   const guests = await ask('GET', '/v1/homes/villa-3', undefined, guest);
   assert.deepEqual(guests.body, { own: null, homes: [{ id: id('ada'), owner: 'Ada' }] }, 'anyone signed in');
+});
+
+// Before its deploy the accounts' old code serves for a minute over the migrated tables: had the new table kept the old
+// name, that code would read a home's moved pieces as none, and keep a sale or pieces of it under the old room's name.
+test("the old code, serving the minute between the migration and the accounts' deploy, finds no table of homes", () => {
+  const sqlite = new DatabaseSync(':memory:');
+  const folder = new URL('migrations/', import.meta.url);
+  const names = readdirSync(folder)
+    .filter((each) => each.endsWith('.sql'))
+    .sort();
+  for (const name of names) sqlite.exec(readFileSync(new URL(name, folder), 'utf8'));
+  assert.throws(() => sqlite.prepare('SELECT account_id FROM homes WHERE key = ?1').get('west-3'), /no such table/);
 });
 
 test("the migration gives each home owned its own id behind its house's door, its pieces kept, a sold one's let go", () => {
@@ -182,7 +194,9 @@ test("the migration gives each home owned its own id behind its house's door, it
   dwelling.run('home-east-9', '[]', 'sold');
   dwelling.run(`cabin-${'a'.repeat(32)}`, '[{"piece":"crate"}]', 'aboard');
   sqlite.exec(readFileSync(new URL(names[owners] ?? '', folder), 'utf8'));
-  const homes = sqlite.prepare('SELECT id, key, account_id, entry, paid, bought_at FROM homes ORDER BY key').all();
+  const homes = sqlite
+    .prepare('SELECT id, key, account_id, entry, paid, bought_at FROM homes_owned ORDER BY key')
+    .all();
   assert.deepEqual(
     homes.map(({ id: _id, ...kept }) => kept),
     [

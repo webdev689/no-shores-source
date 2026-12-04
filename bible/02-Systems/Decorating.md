@@ -156,8 +156,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   It is open ground with no section, as the Test Ground's room is, but its host marks it a dwelling as it opens
   (`Room::make_dwelling`), so it keeps its players' characters as they are: it grants no gear, stands no foe a player
   asks for, and a newcomer joins as anyone starts. Its host (`server/dwellingHost.ts`) reads its pieces, who owns a
-  home and who may come in from the accounts ([[Accounts]], `homes` and `dwellings`). The page and the host speak JSON
-  words on the room's socket, and every ask is answered, one that does not read with "That could not be read."
+  home and who may come in from the accounts ([[Accounts]], `homes_owned` and `dwellings`). The page and the host speak
+  JSON words on the room's socket, and every ask is answered, one that does not read with "That could not be read."
 - **Kept as one.** An ask is settled on the asker's character in the room, then kept at the accounts in one batch with
   the character as it stands after paying: the home bought or sold, the pieces and the Aurem stand together or not at
   all, so no crash pays a take-down twice and no second tab keeps a refund whose sale did not stand. A batch refused is

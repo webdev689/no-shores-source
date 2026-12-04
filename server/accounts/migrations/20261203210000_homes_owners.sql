@@ -1,7 +1,8 @@
 -- Each owner's home behind its house's shared door (`homes.ts`): anyone may buy any house, so a house's key names no
 -- one home. Each home is its own id, minted by the page, behind the house it is in (`key`), owned by one account (one
 -- home an account), with who else may come in, the Aurem it cost and when it was bought. A home owned keeps its
--- pieces under its room's new name (`home-<key>-<id>`); a sold home's, no one's now, go.
+-- pieces under its room's new name (`home-<key>-<id>`); a sold home's, no one's now, go. The table keeps a name of its
+-- own: the old code still serving until the accounts deploy finds no `homes` and fails, keeping nothing.
 CREATE TABLE homes_owned (
   id TEXT NOT NULL PRIMARY KEY,
   key TEXT NOT NULL,
@@ -17,5 +18,4 @@ UPDATE dwellings
   WHERE space IN (SELECT 'home-' || key FROM homes_owned);
 DELETE FROM dwellings WHERE space LIKE 'home-%' AND space NOT IN (SELECT 'home-' || key || '-' || id FROM homes_owned);
 DROP TABLE homes;
-ALTER TABLE homes_owned RENAME TO homes;
-CREATE INDEX homes_by_key ON homes (key);
+CREATE INDEX homes_owned_by_key ON homes_owned (key);

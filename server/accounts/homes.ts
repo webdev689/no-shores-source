@@ -22,7 +22,7 @@ export interface Home {
 }
 
 const SELECT = `SELECT homes.key AS key, homes.id AS id, account_id AS account, accounts.username AS owner, entry,
-  paid FROM homes JOIN accounts ON accounts.id = homes.account_id`;
+  paid FROM homes_owned AS homes JOIN accounts ON accounts.id = homes.account_id`;
 
 /** A home by its own id; null for one no one owns. */
 export function homeOf(database: Db, id: string): Promise<Home | null> {
@@ -33,10 +33,11 @@ export function homeOf(database: Db, id: string): Promise<Home | null> {
  *  let them in (an open one, one of their company's let to its company, one of their guild's let to its guild), each
  *  by its id and its owner's username. */
 export async function homesAt(database: Db, own: string, key: string) {
-  const mine = await database.prepare('SELECT key, id FROM homes WHERE account_id = ?1').bind(own).first<Home>();
+  const mine = await database.prepare('SELECT key, id FROM homes_owned WHERE account_id = ?1').bind(own).first<Home>();
   const { results } = await database
     .prepare(
-      `SELECT homes.id AS id, accounts.username AS owner FROM homes JOIN accounts ON accounts.id = homes.account_id
+      `SELECT homes.id AS id, accounts.username AS owner
+       FROM homes_owned AS homes JOIN accounts ON accounts.id = homes.account_id
        WHERE homes.key = ?2 AND homes.account_id != ?1 AND (homes.entry = 'open'
          OR (homes.entry = 'company' AND homes.account_id IN (SELECT account_id FROM company_members
            WHERE company_id = (SELECT company_id FROM company_members WHERE account_id = ?1)))
@@ -53,7 +54,7 @@ export async function homesAt(database: Db, own: string, key: string) {
 }
 
 /** A dwelling's pieces (as JSON) and a cabin's entry as kept, and the id of the change that kept them last ('' for
- *  none yet). A home's entry is its row's in `homes`, which the page reads. */
+ *  none yet). A home's entry is its row's in `homes_owned`, which the page reads. */
 export interface DwellingKept {
   readonly pieces: string;
   readonly entry: Entry;
@@ -100,8 +101,9 @@ export const MARKED = (space: number, rid: number) =>
 export function dwellingKeeping(database: Db, change: DwellingChange, now: number): Statement[] {
   const { account, holder, space, rid, was, pieces, entry, home } = change;
   // The row's own room, so a home is changed only from its house's room, never its id under another house.
-  const owns = "EXISTS (SELECT 1 FROM homes WHERE id = ?8 AND account_id = ?6 AND ?1 = 'home-' || key || '-' || id)";
-  const free = 'NOT EXISTS (SELECT 1 FROM homes WHERE id = ?8 OR account_id = ?6)';
+  const owns =
+    "EXISTS (SELECT 1 FROM homes_owned WHERE id = ?8 AND account_id = ?6 AND ?1 = 'home-' || key || '-' || id)";
+  const free = 'NOT EXISTS (SELECT 1 FROM homes_owned WHERE id = ?8 OR account_id = ?6)';
   const homeFits = home === null ? "?8 = ''" : home.deal === 'buy' ? free : owns;
   const there =
     home === null || home.deal !== 'buy' || (HOME_KEYS.has(home.key) && space === homeRoom(home.key, home.id));
@@ -121,20 +123,21 @@ export function dwellingKeeping(database: Db, change: DwellingChange, now: numbe
     statements.push(
       database
         .prepare(
-          `INSERT INTO homes (id, key, account_id, paid, bought_at) SELECT ?1, ?2, ?3, ?4, ?5 WHERE ${MARKED(6, 7)}`,
+          `INSERT INTO homes_owned (id, key, account_id, paid, bought_at)
+           SELECT ?1, ?2, ?3, ?4, ?5 WHERE ${MARKED(6, 7)}`,
         )
         .bind(home.id, home.key, account, home.paid, now, space, rid),
     );
   else if (home?.deal === 'sell')
     statements.push(
       database
-        .prepare(`DELETE FROM homes WHERE id = ?1 AND account_id = ?2 AND ${MARKED(3, 4)}`)
+        .prepare(`DELETE FROM homes_owned WHERE id = ?1 AND account_id = ?2 AND ${MARKED(3, 4)}`)
         .bind(home.id, account, space, rid),
     );
   else if (home)
     statements.push(
       database
-        .prepare(`UPDATE homes SET entry = ?3 WHERE id = ?1 AND account_id = ?2 AND ${MARKED(4, 5)}`)
+        .prepare(`UPDATE homes_owned SET entry = ?3 WHERE id = ?1 AND account_id = ?2 AND ${MARKED(4, 5)}`)
         .bind(home.id, account, entry, space, rid),
     );
   return statements;

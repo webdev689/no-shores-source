@@ -63,7 +63,7 @@ const home = (key: string) => homeRoom(key, homeId(key));
 /** A home owned as bought, who it lets in. */
 const owns = (database: Db, key: string, account: string, entry = 'private') =>
   database
-    .prepare('INSERT INTO homes (id, key, account_id, entry, paid, bought_at) VALUES (?1, ?2, ?3, ?4, ?5, 1)')
+    .prepare('INSERT INTO homes_owned (id, key, account_id, entry, paid, bought_at) VALUES (?1, ?2, ?3, ?4, ?5, 1)')
     .bind(homeId(key), key, account, entry, HOME_PRICE)
     .run();
 
@@ -444,11 +444,11 @@ test("a home's door lets in its owner, and others as its owner lets them: their 
   const { host } = await opened(home('west-9'), kept);
   assert.equal(await host.gate(ada), '');
   assert.equal(await host.gate(ben), 'Only its owner comes in here.');
-  await database.prepare("UPDATE homes SET entry = 'company'").run();
+  await database.prepare("UPDATE homes_owned SET entry = 'company'").run();
   const company = await opened(home('west-9'), kept);
   assert.equal(await company.host.gate(ben), '', 'Ben is in her company');
   assert.equal(await company.host.gate(newcomer), "Only its owner's company comes in here.");
-  await database.prepare("UPDATE homes SET entry = 'open'").run();
+  await database.prepare("UPDATE homes_owned SET entry = 'open'").run();
   assert.equal(await (await opened(home('west-9'), kept)).host.gate(newcomer), '');
   const cabin = await opened(`cabin-${ada.replaceAll('-', '')}`, kept);
   assert.equal(accountOfKey(ada.replaceAll('-', '')), ada, "a cabin's owner from its name");
