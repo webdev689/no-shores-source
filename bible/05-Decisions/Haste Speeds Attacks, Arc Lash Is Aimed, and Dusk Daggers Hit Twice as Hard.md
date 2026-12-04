@@ -60,7 +60,7 @@ picks on the sound sheet.
 | Arc Lash aimed | A cone on the ground in Storm's colours, made as Dusk Daggers' aimed ring is, its far edge jagged and struck afresh 12 times a second | Reads as the daggers' aim does, and as lightning |
 | Arc Lash's key and card | "Hold to aim Arc Lash", then "Release to strike"; its card begins "Hold to aim, let go to strike" | As Dusk Daggers' say theirs |
 | Arc Lash's look | White-hot first ticks, a fork off each bolt, a wave over the cone's ground, a jolt ring and a zap on each foe struck | Weight as it lands, and its cone seen as it strikes |
-| The Dawnflare's look | A flare as it leaves, a trail of fire, flames licking off its lane, larger burns with embers, a ring of fire at its end | Fire that reads as moving and burning |
+| The Dawnflare's look | A flare as it leaves, a trail of fire, its lane a bed of embers with flames standing all along it and embers rising, larger burns with embers, a ring of fire at its end | Fire that reads as moving and burning; flat strips on the ground read as slabs, not fire |
 | Dusk Daggers' look | Blades raining in with a burst; two rings of blades turning against each other, the outer with afterimages; a dashed ring turning inside; stars rising; a blade lunging at each foe at each strike; blades flying apart at its end | An overhaul, kept to the pixel-art rules: the element's four colours, held steps |
 | How "while out" sounds | A whirl at each of the ring's strikes, every half second | The world plays one-shot cues; the strikes are its beat |
 | How a hit sounds | One cut a strike that finds a living enemy, however many it finds | A ring among a crowd stays one sound |

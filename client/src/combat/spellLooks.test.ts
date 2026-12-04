@@ -16,6 +16,7 @@ import {
   TICK,
   coloursIn,
   fightOf,
+  lightOf,
   meanHeight,
   nearestTo,
   pointsIn,
@@ -26,7 +27,7 @@ import {
 } from './spellRig.ts';
 import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
 import { BREACH_BELL, BREACH_WATCHER } from './crackReach.ts';
-import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
+import { BLAZE, facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
 import {
   CRACK_KEYS,
   CRACK_TICKS,
@@ -40,7 +41,7 @@ import {
 import { PX_PER_M } from '../player/figures.ts';
 import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
 import { type Where, landed } from './spellDrawers.ts';
-import type { Lands } from './spellLands.ts';
+import { Lands } from './spellLands.ts';
 import { Laid } from './spellPixels.ts';
 import { CHEST_M as CHEST, type Frame } from './spellPlaces.ts';
 import type { Action } from '../rules/fighters.ts';
@@ -197,6 +198,33 @@ test('Arc Lash jolts each foe it strikes: a ring at its feet as its bolts reach'
   };
   const [bare, struck] = [nearFeet(new Map()), nearFeet(new Map([[7, { id: 7, view: { x: 2, y: -4, z: 0 } }]]))];
   assert.ok(struck > bare + 40, `a ring round its feet: ${struck} against ${bare}`);
+});
+
+test("the Dawnflare's lane burns: a flame standing on a bed of embers, cooling to char, then gone", () => {
+  const lands = new Lands();
+  lands.add('lane', [0, -4, 0], BLAZE, 0, { to: [0, -4.6, 0], seed: 5 });
+  const burning = (seconds: number) => {
+    const [out, ground] = [new Laid(), new Laid()];
+    const frame = { clock: seconds, eye: EYE, out, ground } as unknown as Frame;
+    const jobs: { far: number; run: () => void }[] = [];
+    lands.jobs(frame, jobs);
+    for (const job of jobs) job.run();
+    const standing = out.values.slice(0, out.length);
+    const tall = Array.from(
+      { length: standing.length / MARK_FLOATS },
+      (unused, index) => standing[index * MARK_FLOATS + 2],
+    );
+    return {
+      up: Math.max(0, ...tall.map((height) => height ?? 0)),
+      bed: lightOf(ground.values.slice(0, ground.length)),
+    };
+  };
+  const [young, old] = [burning(0.1), burning(1.4)];
+  assert.ok(young.up > 0.4, `a flame stands on it: ${young.up} m`);
+  assert.ok(young.bed > 0.25, `a bed of embers under it: ${young.bed}`);
+  assert.equal(old.up, 0, 'its flame and embers gone near its end');
+  assert.ok(old.bed > 0 && old.bed < young.bed * 0.6, `cooled to char: ${old.bed} against ${young.bed}`);
+  assert.equal(burning(1.5).bed, 0, 'gone after its 1.5 s');
 });
 
 test('a spell is drawn gliding between its snapshots as the figures glide, never jumping to the newest', () => {

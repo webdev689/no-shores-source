@@ -440,11 +440,12 @@ The numbers are an Art's at level 5.
   flickering, a trail of fire twice an orb's width behind it narrowing and darkening over a quarter of a second, and
   embers streaming off it; within 2 m of the eye, as it flies out past the camera, only its trail and embers show. It
   leaves the caster in a flare of flame and a burst of embers thrown ahead. The ground burns where it passed: a lane
-  1.5 m wide, a core of light flaring white-hot, tongues of the element's body licking out from it and narrowing in
-  three held steps, the last its dark, flickering 12 times a second and cooling to its dark over 1.5 s, a small flame
-  licking up off it every sixth of a second as it passes. A foe it burns bursts in larger tongues of flame with an
-  impact star and embers; at its flight's end the bird bursts in flame and embers, a ring of fire swelling on the ground
-  beneath it.
+  1.5 m wide, a bed of embers in square cells an eighth of a metre across, each a held step of heat, white-hot down its
+  middle and cooler to its broken edges, flickering 12 times a second and cooling to char over 1.5 s; flames stand all
+  along it, one on each piece laid each thirtieth of a second, half a metre to a metre tall, flickering and sinking over
+  the last of its life, none within 1.2 m of the eye; and embers rise off it. A foe it burns bursts in larger tongues of
+  flame with an impact star and embers; at its flight's end the bird bursts in flame and embers, a ring of fire swelling
+  on the ground beneath it.
 - **Shadow Lashes.** Two lashes of dusk, each from the drawn figure's own hand (`player/forgeHands.ts`): the forge's
   measured points for the move, view and frame the figure shows, mirrored with its card, the fist a hand's length
   (0.1 m) on from the wrist along the forearm, seen where the picture shows it. The forge's keys

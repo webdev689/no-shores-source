@@ -78,9 +78,7 @@ const LANE_EVERY_S = 1 / 30;
 const FLARE_RAISE_M = 0.4;
 const FLARE_CELL_M = 1.5 * CELL_M;
 const FLARE_NEAR_M = 2;
-/** The Dawnflare's flame licking up off its lane at every this many of the lane's pieces, and its trail's width (times
- *  an orb's). */
-const FLARE_FLAME_LANES = 5;
+/** The Dawnflare's trail's width (times an orb's). */
 const FLARE_TRAIL = 2;
 const VANISH_MOTES = 18;
 const VANISH_SMOKE = 6;
@@ -271,12 +269,11 @@ function dawnflare(frame: Frame, spell: KeptSpell, { at, first, trail, kept }: W
     lands.add('flame', lift(bird, -0.3), BLAZE, frame.clock, { size: 0.9 });
     frame.sparks.burst(bird, [Math.sin(kept.heading), -Math.cos(kept.heading)], 16, BLAZE);
   }
-  // The ground burns where it passes, flames licking up off it.
+  // The ground burns where it passes, a flame standing on each piece of its lane.
   const ground: Point = [at[0], at[1], at[2] - CHEST_M];
   if (first) [kept.mark, kept.markAt] = [ground, frame.clock];
   if (kept.mark && frame.clock - kept.markAt >= LANE_EVERY_S) {
     lands.add('lane', kept.mark, BLAZE, frame.clock, { to: ground, seed: spell.id * 97 + kept.marked++ });
-    if (kept.marked % FLARE_FLAME_LANES === 0) lands.add('flame', ground, BLAZE, frame.clock, { size: 0.6 });
     [kept.mark, kept.markAt] = [ground, frame.clock];
   }
 }
