@@ -39,7 +39,7 @@ fn a_dive_its_haul_and_the_lamps_cross_in_the_gear_and_a_zones_deal_in_the_snaps
     };
     character.begin_dive(&start).expect("begun");
     character.passage.as_mut().expect("diving").here = true;
-    character.gather(3);
+    character.find_material(gear::character::Stuff::Resource(3), 3);
     character.activity.this_week(2_900).passage_lamps.entry("continent-1".to_owned()).or_default().insert(2);
     let mut builder = FlatBufferBuilder::new();
     let (dive, lamps, _) = passages_of(&mut builder, &character, (0, 2_900));

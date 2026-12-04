@@ -89,7 +89,7 @@ fn going_on_waits_for_the_deal_but_a_gauntlet_is_open_at_once() {
 fn what_is_found_in_a_passage_zone_goes_into_the_haul_and_a_respawn_loses_it() {
     let mut character = diving();
     let before = character.materials.clone();
-    character.gather(2);
+    character.find_material(Stuff::Resource(2), 3);
     character.post(Mailed::LeftBehind, Posted::Vestige(vestige()));
     let item = crate::vestige::rolled(
         0,
@@ -112,7 +112,7 @@ fn what_is_found_in_a_passage_zone_goes_into_the_haul_and_a_respawn_loses_it() {
 fn outside_a_passage_zone_finds_are_the_characters_own() {
     let mut character = diving();
     character.passage.as_mut().expect("diving").here = false;
-    character.gather(2);
+    character.find_material(Stuff::Resource(2), 3);
     assert_eq!(character.materials.resource(2), 3);
     assert!(character.passage.as_ref().expect("diving").haul.is_empty());
     assert_eq!(character.find_material(Stuff::Fragments(Stock::Weapon), 2), 2);
@@ -160,7 +160,7 @@ fn a_homeward_dive_keeps_its_haul_only_in_its_islands_patrol_zone() {
     for (room, kept) in [(Some(ISLAND), 3), (Some("continent-2"), 0), (None, 0)] {
         let mut character = diving();
         character.passage.as_mut().expect("diving").homeward = true;
-        character.gather(4);
+        character.find_material(Stuff::Resource(4), 3);
         let answered = character.leave_passages(room);
         assert_eq!((answered.is_some(), character.materials.resource(4)), (kept > 0, kept), "{room:?}");
         assert!(character.passage.is_none());
@@ -223,7 +223,7 @@ fn a_homeward_dive_kept_by_the_sea_keeps_its_haul_home_but_stands_where_it_lande
     let mut character = diving();
     let dive = character.passage.as_mut().expect("diving");
     (dive.homeward, dive.sailed) = (true, true);
-    character.gather(4);
+    character.find_material(Stuff::Resource(4), 3);
     assert_eq!(character.leave_passages(Some(ISLAND)), None, "not moved to the mouth");
     assert_eq!(character.materials.resource(4), 3, "its haul kept");
     assert!(character.passage.is_none());

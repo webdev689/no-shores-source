@@ -192,7 +192,7 @@ fn a_lamp_is_lit_for_each_player_once_its_guard_is_down_and_then_they_may_go_hom
 fn a_respawn_empties_the_haul_and_joining_another_room_ends_the_dive() {
     let (week, plan, mut room) = zone_room(Deal::Skirmish, None, Route::Public);
     let player = diver(&mut room, week, &plan);
-    room.players.get_mut(&player).expect("in").character.gather(0);
+    room.players.get_mut(&player).expect("in").character.find_material(gear::character::Stuff::Resource(0), 3);
     assert!(dive(&room, player).is_some_and(|dive| !dive.haul.is_empty()));
     room.lose_haul(player);
     assert!(dive(&room, player).is_some_and(|dive| dive.haul.is_empty()));
@@ -382,7 +382,7 @@ fn a_company_all_down_in_a_gloomy_zone_falls_back_and_loses_its_haul() {
     let modifiers = gear::passages::week_modifiers(ISLAND, week);
     let mut room = Room::passage(&plan, BAND, modifiers, (ISLAND, week, Route::Public)).expect("a room");
     let player = diver(&mut room, week, &plan);
-    room.players.get_mut(&player).expect("in").character.gather(0);
+    room.players.get_mut(&player).expect("in").character.find_material(gear::character::Stuff::Resource(0), 3);
     let found = room.players.get_mut(&player).expect("in");
     (found.fighter.health, found.fighter.action) = (0.0, Action::Dead { elapsed: combat::tuning::RESPAWN });
     found.respawn_asked = true;
