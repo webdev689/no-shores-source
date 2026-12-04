@@ -117,6 +117,8 @@ name = "fishing"
 version = "0.0.0"
 dependencies = [
  "libm",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -149,6 +151,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 name = "gear"
 version = "0.0.0"
 dependencies = [
+ "fishing",
  "libm",
  "serde",
  "serde_json",

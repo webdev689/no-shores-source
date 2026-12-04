@@ -9,6 +9,7 @@
 pub mod activities;
 pub mod activity;
 pub mod ammo;
+pub mod angler;
 mod art_levels;
 pub mod arts;
 pub mod asks;
@@ -17,6 +18,7 @@ pub mod band;
 pub mod bounties;
 pub mod breach;
 pub mod catalogue;
+pub mod catches;
 pub mod character;
 mod character_json;
 mod character_traits;

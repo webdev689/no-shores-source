@@ -1,5 +1,5 @@
 //! The content an item or a Vestige came from: the world, a faction, a dungeon, an Elite Dungeon, an Abyss Dungeon, a
-//! sea dungeon or a Breach. Each armour set and weapon metal belongs to one of them, so a look
+//! sea dungeon, a Breach or the water. Each armour set and weapon metal belongs to one of them, so a look
 //! seen on a player says where it was earned; the page reads which in `content/gear/looks.json`.
 
 use serde::{Deserialize, Serialize};
@@ -25,12 +25,22 @@ pub enum Source {
     Sea = 5,
     /// A Breach, the raids.
     Breach = 6,
+    /// The water: a weapon brought up on a fishing line, which looks as the world's.
+    Fishing = 7,
 }
 
 impl Source {
     /// Every source, by its number.
-    pub const ALL: [Source; 7] =
-        [Source::World, Source::Faction, Source::Dungeon, Source::Elite, Source::Abyss, Source::Sea, Source::Breach];
+    pub const ALL: [Source; 8] = [
+        Source::World,
+        Source::Faction,
+        Source::Dungeon,
+        Source::Elite,
+        Source::Abyss,
+        Source::Sea,
+        Source::Breach,
+        Source::Fishing,
+    ];
 
     /// Whether it is the world's, which a save leaves unwritten: a save from before sources reads as the world's.
     #[must_use]

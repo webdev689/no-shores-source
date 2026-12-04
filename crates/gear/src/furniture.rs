@@ -107,6 +107,8 @@ pub enum UniqueSource {
     Breach,
     World,
     HiddenVault,
+    /// The Angler, who trades her pieces for fish (`angler.rs`): never rolled.
+    Angler,
 }
 
 impl UniqueSource {
@@ -121,6 +123,7 @@ impl UniqueSource {
             UniqueSource::Breach => "breach",
             UniqueSource::World => "world",
             UniqueSource::HiddenVault => "hidden-vault",
+            UniqueSource::Angler => "angler",
         }
     }
 
@@ -135,6 +138,7 @@ impl UniqueSource {
             UniqueSource::Breach => 4,
             UniqueSource::World => 5,
             UniqueSource::HiddenVault => 6,
+            UniqueSource::Angler => 7,
         }
     }
 }

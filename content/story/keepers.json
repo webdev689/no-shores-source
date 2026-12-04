@@ -90,6 +90,12 @@
     "cabinetmakerHello3": [{ "who": "cabinetmaker", "say": "Mind the shavings. Good wood leaves a lot of them." }],
     "cabinetmakerThanks1": [{ "who": "cabinetmaker", "say": "Built to outlast you. Most of mine do." }],
     "cabinetmakerThanks2": [{ "who": "cabinetmaker", "say": "Yours now. It'll stand wherever you put it." }],
-    "cabinetmakerShort1": [{ "who": "cabinetmaker", "say": "Good timber isn't cheap. Come back with more Aurem." }]
+    "cabinetmakerShort1": [{ "who": "cabinetmaker", "say": "Good timber isn't cheap. Come back with more Aurem." }],
+    "anglerHello1": [{ "who": "angler", "say": "Mind the hooks. They've had more of my thumb than fish." }],
+    "anglerHello2": [{ "who": "angler", "say": "Tide's right today. The fish are close in." }],
+    "anglerHello3": [{ "who": "angler", "say": "Bring me what you land. The odd ones most of all." }],
+    "anglerThanks1": [{ "who": "angler", "say": "Good fish. I'll find a use for every one." }],
+    "anglerThanks2": [{ "who": "angler", "say": "Fair trade. Come back with more." }],
+    "anglerShort1": [{ "who": "angler", "say": "Not enough fish for that." }]
   }
 }

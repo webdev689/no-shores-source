@@ -53,6 +53,10 @@
     { "id": "bronze", "part": "guns", "name": "Bronze", "rarity": "magic", "source": { "kind": "sold", "aurem": 1000, "level": 1 }, "colour": "#8a5a2b", "words": "Guns cast in bronze, as the old ships had them." },
     { "id": "brass", "part": "guns", "name": "Brass", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#b08d3c", "words": "Brass fittings, polished every morning." },
     { "id": "gunmetal", "part": "guns", "name": "Gunmetal", "rarity": "rare", "source": { "kind": "sold", "aurem": 2500, "level": 5 }, "colour": "#4b525a", "words": "A cold grey that never shines." },
-    { "id": "gilt", "part": "guns", "name": "Gilt", "rarity": "legendary", "source": { "kind": "sold", "aurem": 5000, "level": 20 }, "colour": "#c9a43a", "words": "Every gun and fitting leafed in gold." }
+    { "id": "gilt", "part": "guns", "name": "Gilt", "rarity": "legendary", "source": { "kind": "sold", "aurem": 5000, "level": 20 }, "colour": "#c9a43a", "words": "Every gun and fitting leafed in gold." },
+    {"id": "deepwater", "part": "paint", "name": "Deepwater", "rarity": "legendary", "source": {"kind": "angler"}, "colour": "#1f4a52", "words": "The green-black of water too deep to see the bottom."},
+    {"id": "scale_band", "part": "stripe", "name": "Scale Band", "rarity": "rare", "source": {"kind": "angler"}, "colour": "#b9c4c8", "words": "A band of herring silver along the gunports."},
+    {"id": "netmender_canvas", "part": "canvas", "name": "Netmender's Canvas", "rarity": "legendary", "source": {"kind": "angler"}, "colour": "#e4dcc4", "ink": "#3f6f78", "device": "cloths", "words": "Sailcloth and old net-green, sewn turn about."},
+    {"id": "leaping_fish", "part": "flag", "name": "Leaping Fish", "rarity": "legendary", "source": {"kind": "angler"}, "colour": "#1f4a6e", "ink": "#e8e4d6", "device": "fish", "words": "A white fish leaping on deep blue."}
   ]
 }

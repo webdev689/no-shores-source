@@ -136,6 +136,13 @@ impl Act {
         self.bitten = true;
     }
 
+    /// The fish on the line as it bites, as the room rolls it then (`catch::bite_of`): its fight, rests and speed; the
+    /// wait, the catch zone and the act's own dice stay as the cast set them (`bitten_by`), so nothing of the fish
+    /// crosses the wire before it bites.
+    pub fn fish_on(&mut self, bite: Bite) {
+        (self.bite.fight, self.bite.rest, self.bite.speed) = (bite.fight, bite.rest, bite.speed);
+    }
+
     /// Put away: the act ends with nothing.
     pub fn put_away(&mut self) {
         if !self.done() {

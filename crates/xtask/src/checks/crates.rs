@@ -50,9 +50,9 @@ pub const CRATES: &[CrateRule] = &[
     CrateRule { name: "foes", workspace: &["combat", "movement"], outside: &["libm"], door: false },
     CrateRule { name: "reach", workspace: &[], outside: &[], door: false },
     CrateRule { name: "dungeon", workspace: &[], outside: &[], door: false },
-    CrateRule { name: "fishing", workspace: &[], outside: &["libm"], door: false },
+    CrateRule { name: "fishing", workspace: &[], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule { name: "isle", workspace: &["movement"], outside: &["serde", "serde_json", "libm"], door: false },
-    CrateRule { name: "gear", workspace: &[], outside: &["serde", "serde_json", "libm"], door: false },
+    CrateRule { name: "gear", workspace: &["fishing"], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule {
         name: "passage",
         workspace: &["dungeon", "gear", "isle", "movement"],

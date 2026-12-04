@@ -538,3 +538,17 @@ fn the_cabinetmaker_keeps_a_counter_beside_the_tailors_the_catalogues_pieces_sto
         assert!(near, "a {name} of the catalogue behind the keeper");
     }
 }
+
+#[test]
+fn the_angler_keeps_a_counter_on_the_seaward_walk_over_the_harbour() {
+    let (_, plan) = planned();
+    let anglers: Vec<_> = plan.social.stations.iter().filter(|station| station.kind == StationKind::Angler).collect();
+    assert_eq!(anglers.len(), 1, "one Angler, in Overlook's hub");
+    let station = anglers[0];
+    let apart = |one: [f64; 2], two: [f64; 2]| libm::hypot(one[0] - two[0], one[1] - two[1]);
+    assert!((2.0..3.0).contains(&apart(station.keeper, station.counter)), "behind the counter, served before it");
+    // Every other counter stands well clear, so E at hers asks only of her.
+    for other in plan.social.stations.iter().filter(|other| other.kind != StationKind::Angler) {
+        assert!(apart(other.counter, station.counter) > 8.0, "{:?} too near", other.kind);
+    }
+}
