@@ -156,6 +156,7 @@ code:
   - client/src/game/dungeonVistas.ts#houseOpenings
   - client/src/game/dungeonSpectacle.ts#Spectacles
   - client/src/game/dungeonCrossings.ts#crossingMesh
+  - client/src/game/dungeonCrossings.ts#floodWaters
   - client/src/game/dungeonPlatforms.ts#platformAt
   - client/src/game/dungeonRubble.ts#rubbleMesh
   - client/src/game/dungeonRelics.ts#relicsMesh
@@ -1096,8 +1097,10 @@ as standing none (`readDungeon`).
 - **What moves in a great space** (`dungeonSpectacle.ts`, `Spectacles`), drawn over the finished picture as the
   flames are, hidden behind nearer surfaces: a shaft of light is a soft beam turned to the eye, dust drifting in it,
   and a pool of light where it lands; a waterfall is a sheet falling from its cleft, bowing out 2.4 m from the wall by
-  its foot, its water running down it, with rings spreading on its pool and mist rising where it lands. None of it is
-  solid. Near a waterfall its water is heard ([[Ambience]]).
+  its foot, its water running down it, with rings spreading on its pool and mist rising where it lands. Over a flood's
+  water as drawn (`floodWaters`), the shaft of light ends on the water with its pool of light there, and the waterfall's
+  rings and mist lie where its sheet meets the water, the sheet below hidden under it. None of it is solid. Near a
+  waterfall its water is heard ([[Ambience]]).
 - **The hand-built chambers** (`dungeonChambers.ts`, `dungeonChamberPit.ts`, `dungeonChamberShip.ts`,
   `dungeonChamberShapes.ts`, from the layout's `chamber`: its kind, room, far side and water, and each piece's kind,
   box, facing and how it stands), drawn by the page alone in its room's stone, trim and floor pictures and the

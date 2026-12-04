@@ -11,6 +11,7 @@ import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
 import { platformsMesh } from './dungeonJoins.ts';
+import { floodWaters } from './dungeonCrossings.ts';
 import { platformCues, platformsOf, shareAt, standPlatforms } from './dungeonPlatforms.ts';
 import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
 import { CC0_PACK, loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
@@ -19,7 +20,7 @@ import type { PieceState } from './passages/passagePieces.ts';
 import type { Climate } from '../textures/climate.ts';
 import { type Drained, DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
-import { DungeonView } from './dungeonView.ts';
+import { DUNGEON_SPECTACLES, DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
 import { dustOf, tremorAt } from './dungeonCollapses.ts';
 import { BREAK_DUST } from '../combat/breakDust.ts';
@@ -220,6 +221,7 @@ export class DungeonDrawers {
     const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
     this.view.setBreakables(breaks.shown);
     const dungeon = foot.dungeon?.layout;
+    DUNGEON_SPECTACLES.current?.flood(dungeon ? floodWaters(dungeon, breaks.shown) : []);
     BREAK_DUST.shown = dungeon ? dustOf(dungeon, breaks.shown) : breaks.shown;
     if (dungeon) {
       standWallBlocks(dungeon, foot.held.broken);

@@ -25,6 +25,7 @@ them.
 | A fall | Over a space's block, inside its rim, a fall of 6 m or more kills, judged by the room (`fall_zones`) | The owner's "Dies like they do when they fall in overlook" |
 | Coming back | A checkpoint at each of a space's two landings, won once a living player stands there; checkpoints ranked by how far along the main way their ground lies, so none won before a space outranks its far landing | A missed leap costs the space, not the run |
 | A band standing again | Gives up every landing won farther along than its room's checkpoint, in a shared dungeon and at an Abyss wipe | No fallen player stands past a band that stands again before them |
+| No way round | No doorway joins two blocks but the chain's where a space is either block or lies between them on the chain | Every run crosses the space |
 | Foes | Never cross a space: the navmesh keeps the floors on each side, joined to none across it | No foe leaps, so one that tried would fall |
 | What a space keeps out | No chest, band, seal, landmark, vault, prop or pot; a Chasm's floor is walked to by no way | Its floor is where a fall ends |
 | A dungeon's size | Three to five blocks, a patrol's and a sea island's alike, so each holds a space between its way in's block and its last | The owner's "every dungeon": a patrol's, a sea island's and an Elite Dungeon each hold one; a mission's way down and a passage's zone, laid by their own rules, hold none ("Where they stand") |
@@ -182,3 +183,17 @@ them.
 | What it holds | Its kind's purpose and name; its band on its free cells, which stay one walk joining every doorway; a chest where it is a dead end; nothing else: it is set apart, so no prop, light, pillar, landmark, vault, collapse, alcove, mural or pot, and its way on's braziers stand outside | Its own pieces are its furnishing; nothing is laid through them |
 | What it costs the rest | A storey of rooms becomes one room, so about one room fewer a dungeon and some props fewer; an alcove finds a doorway's cell in above 85 dungeons in a hundred; a collapse stands in above 94 in a hundred (95.3 over fresh seeds, 94.9 over the test's); a second mural in above 45 in a hundred; a relic in a dead end off the main way in above 65 in a hundred; and a relic stands in the chamber, on a cell none of its pieces holds, only where no other room takes it (3 of 400 dungeons) | The alcoves', the collapses', the murals' and the relics' laws keep their rules, their shares measured with the chambers laid, and every dungeon still holds its relics |
 | Drawn | Procedurally, in the room's own pictures, the climate's timber and iron; each piece by a function of its own from its box, so a model can take its place | An owner's CC0 pick takes a piece's place without touching the rest ("A chamber's picks") |
+
+## The audit and the detail pass
+
+Asked to "do a comprehensive audit on it, and a detail pass", Claude chose:
+
+| Choice | Chosen | Why |
+|---|---|---|
+| Saltfang's hollow wall | Only in a room a walk reaches; never in an alcove, on a great space's floor, in an arena or a chamber | The company walks to it to strike it; the spaces, arenas and chambers keep out what they keep out |
+| A relic in a chamber | Its plinth clear of every chamber piece under its light, the pieces only drawn included | No relic stands inside a piece |
+| A buried city under a shaft of light | No building where the shaft falls | The light lands on open ground |
+| A flood still rising as the chests are drawn again | Sinks with the rest, so its wheel stands again only over sunk water | A standing wheel means the water is down |
+| A vista house's openings | Its lit window on the face nearest its light; no opening over another; where the light's window would cover the doorway, the doorway is lit instead | Two openings on one spot fight for the same pixels |
+| A shaft of light or a waterfall over a risen flood | The shaft ends on the water, its pool of light lying there; the waterfall's rings and mist lie where its sheet meets the water | The light and the splash stay where the water is seen; under it they would be hidden |
+

@@ -17,7 +17,8 @@ import {
   CRUMBLE_S,
 } from './dungeonBreakables.ts';
 import { dustOf, tremorAt } from './dungeonCollapses.ts';
-import { CROSSING, CROSSING_HELD_M, CROSSING_RISE_S } from './dungeonCrossings.ts';
+import { CROSSING, CROSSING_HELD_M, CROSSING_RISE_S, floodWaters } from './dungeonCrossings.ts';
+import { SPECTACLE, spectacleQuads } from './dungeonSpectacle.ts';
 import { askLayout, type Box, type DungeonLayout, seenBlocks, SIDE_STEPS, type StyleKey } from './dungeonLayout.ts';
 import type { SpaceLayout } from './dungeonPieces.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
@@ -372,4 +373,49 @@ test("the camera and the shots meet a section lowered and floats risen while the
       'none once it stands again',
     );
   }
+});
+
+test("a flood's water as drawn ends its space's shaft of light on it and lifts its waterfall's rings and mist to it", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(1);
+  const { layout, number } = found;
+  const [wheel, flood] = piecesOf(found) as [number, number];
+  const laid = layout.breakables ?? [];
+  const seen = new BreaksSeen();
+  seen.frame(laid, [], 0);
+  seen.frame(laid, bitsOf([wheel]), 1);
+  const half = seen.frame(laid, bitsOf([wheel]), 1 + CROSSING_RISE_S / 2).shown;
+  const water = floodWaters(layout, half)[number]!;
+  const drawn = pointsIn(layout, [half[wheel]!, half[flood]!], COLOUR.water);
+  assert.ok(drawn.length > 0 && drawn.every((point) => Math.abs(point[2] - water) < NEAR), 'the water drawn');
+  const standing = laid.map((_unused, index) => shownOf(layout, index, null));
+  assert.equal(floodWaters(layout, standing)[number], found.space.crossing!.low, 'its low water while it stands');
+  assert.equal(floodWaters(layout, standing)[number + 1], undefined, 'none where no flood stands');
+  const eye = [0, 0, 0] as const;
+  const beam = { kind: 'beam', at: [10, 10], radius: 2, top: 7.2, foot: -24, space: number } as const;
+  const [shaft, pool] = spectacleQuads([beam], eye, floodWaters(layout, half));
+  assert.ok(Math.abs(shaft![2]! - water) < NEAR && Math.abs(pool![2]! - water - 0.03) < NEAR, 'the shaft ends on it');
+  assert.equal(spectacleQuads([beam], eye)[0]![2], -24, 'and on the floor with no water');
+  const falls = {
+    kind: 'falls',
+    way: [0, -1],
+    from: [9, 0],
+    to: [11, 0],
+    top: 6,
+    foot: -24,
+    pool: [10, 2.4, 2.4],
+    space: number,
+  } as const;
+  const lowest = (quads: number[][], kind: number) =>
+    Math.min(
+      ...quads.filter((quad) => quad[3] === kind).flatMap((quad) => [0, 1, 2, 3].map((nth) => quad[nth * 8 + 2]!)),
+    );
+  const flooded = spectacleQuads([falls], eye, floodWaters(layout, half));
+  assert.ok(Math.abs(lowest(flooded, SPECTACLE.rings) - water - 0.02) < NEAR, 'its rings on the water');
+  assert.ok(lowest(flooded, SPECTACLE.mist) > water - 2.3, 'its mist about the water');
+  assert.ok(lowest(flooded, SPECTACLE.sheet) < -23.9, 'its sheet still falls whole, the water hiding its foot');
+  assert.ok(
+    Math.abs(lowest(spectacleQuads([falls], eye), SPECTACLE.rings) + 24 - 0.14) < NEAR,
+    'its pool with no water',
+  );
 });

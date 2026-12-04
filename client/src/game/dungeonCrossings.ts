@@ -100,10 +100,7 @@ export function crossingMesh(
     wheelMesh(mesh, stone, each.solid, turned);
     return;
   }
-  const full = (crossing.opens[0]?.[5] ?? crossing.low) - CROSSING_FLOAT_OVER_M;
-  const rising = crossing.low + (Math.max(crossing.low, full - CROSSING_HELD_M) - crossing.low) * turned;
-  // Once the room stands the floats, the water surges its last step as a breakable crumbles, never jumping it.
-  const water = each.fallen === null ? rising : rising + (full - rising) * ease(each.fallen);
+  const water = floodWater(crossing, each, turned);
   const zone = layout.fallZones?.[each.prop ?? -1];
   if (zone && water > crossing.low + 1e-3) {
     const [west, north, east, south] = zone;
@@ -118,6 +115,27 @@ export function crossingMesh(
   const top = water + CROSSING_FLOAT_OVER_M;
   for (const [west, north, east, south, bottom, high] of crossing.opens)
     box(mesh, stone, [west, north, top - (high - bottom)], [east, south, top]);
+}
+
+/** A flood's water as drawn now (m): risen as far as its wheel, `turned` of the way round, has raised it, and once the
+ *  room stands the floats, surging its last step as a breakable crumbles, never jumping it. */
+function floodWater(crossing: CrossingLaid, flood: Coming, turned: number): number {
+  const full = (crossing.opens[0]?.[5] ?? crossing.low) - CROSSING_FLOAT_OVER_M;
+  const rising = crossing.low + (Math.max(crossing.low, full - CROSSING_HELD_M) - crossing.low) * turned;
+  return flood.fallen === null ? rising : rising + (full - rising) * ease(flood.fallen);
+}
+
+/** Each great space's flood water as drawn now, by the space's number: none where no flood stands. A shaft of light
+ *  and a waterfall end on it (dungeonSpectacle.ts). */
+export function floodWaters(layout: DungeonLayout, shown: readonly Coming[]): (number | undefined)[] {
+  const waters: (number | undefined)[] = [];
+  for (const each of shown) {
+    const crossing = each.kind === CROSSING.flood ? layout.spaces?.[each.prop ?? -1]?.crossing : undefined;
+    if (!crossing || each.prop === undefined) continue;
+    const wheel = shown.find((other) => other.kind === CROSSING.wheel && other.prop === each.prop);
+    waters[each.prop] = floodWater(crossing, each, ease(wheel?.fallen ?? 0));
+  }
+  return waters;
 }
 
 /** A section reaching `way` from its hinge at its box's edge, `lowered` of the way down from upright: its deck and

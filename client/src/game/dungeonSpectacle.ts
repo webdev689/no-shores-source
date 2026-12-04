@@ -31,7 +31,8 @@ const MIST = { puffs: 5, up: [0.4, 2.2], size: [1.2, 2.2] } as const;
 const PREMULTIPLIED = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' } as const;
 
 /** A shaft of light: its middle, radius, top and foot; or a waterfall: its wall's way (x, y, a unit toward the wall),
- *  its sheet's ends on the wall, its top and foot, and its pool (x, y, radius). */
+ *  its sheet's ends on the wall, its top and foot, and its pool (x, y, radius). Each a great space's names its number,
+ *  so a flood risen in it lifts its foot to the water. */
 type Shown =
   | {
       readonly kind: 'beam';
@@ -39,9 +40,11 @@ type Shown =
       readonly radius: number;
       readonly top: number;
       readonly foot: number;
+      readonly space?: number;
     }
   | {
       readonly kind: 'falls';
+      readonly space?: number;
       readonly way: readonly [number, number];
       readonly from: readonly [number, number];
       readonly to: readonly [number, number];
@@ -185,13 +188,14 @@ export function shownOf(layout: DungeonLayout): Shown[] {
 
 /** A layout's spaces' shafts of light and waterfalls. */
 function spacesShown(layout: DungeonLayout): Shown[] {
-  return (layout.spaces ?? []).flatMap((space): Shown[] => {
+  return (layout.spaces ?? []).flatMap((space, nth): Shown[] => {
     const spectacle = space.sights?.spectacle;
-    if (spectacle?.kind === 'beam') return [{ ...spectacle, kind: 'beam' }];
+    if (spectacle?.kind === 'beam') return [{ ...spectacle, kind: 'beam', space: nth }];
     if (spectacle?.kind === 'falls')
       return [
         {
           kind: 'falls',
+          space: nth,
           way: sideWay(spectacle.wall),
           from: spectacle.from,
           to: spectacle.to,
@@ -209,11 +213,21 @@ export function fallenOut(down: number): number {
   return (SHEET.out * down) / (down + SHEET.bow * (1 - down));
 }
 
-/** Each quad of the spectacles seen from `eye`: its four corners (world metres) and each corner's kind and shape. */
-export function spectacleQuads(shown: readonly Shown[], eye: readonly [number, number, number]): number[][] {
+/** Each quad of the spectacles seen from `eye`: its four corners (world metres) and each corner's kind and shape. A
+ *  flood's water in a space (`waters`, by its number) risen over a foot ends the shaft of light on it, its pool of
+ *  light on the water, and lays a waterfall's rings and mist where its sheet meets the water. */
+export function spectacleQuads(
+  shown: readonly Shown[],
+  eye: readonly [number, number, number],
+  waters: readonly (number | undefined)[] = [],
+): number[][] {
   const quads: number[][] = [];
   const corner = ([x, y, z]: readonly number[], kind: number, shape: readonly number[]) => [x!, y!, z!, kind, ...shape];
-  for (const each of shown) {
+  for (const unflooded of shown) {
+    const water = unflooded.space === undefined ? undefined : waters[unflooded.space];
+    const risen = water !== undefined && water > unflooded.foot ? water : null;
+    // A shaft of light on the water is a shorter shaft; a waterfall's sheet still falls whole, hidden under it.
+    const each = risen !== null && unflooded.kind === 'beam' ? { ...unflooded, foot: risen } : unflooded;
     if (each.kind === 'beam') {
       const [x, y] = each.at;
       const [awayX, awayY] = [x - eye[0], y - eye[1]];
@@ -252,18 +266,25 @@ export function spectacleQuads(shown: readonly Shown[], eye: readonly [number, n
         ...corner(fallen(each.from, low), SPECTACLE.sheet, [0, each.top - tall * low, low, wide]),
       ]);
     }
-    const [poolX, poolY, radius] = each.pool;
-    const surface = each.foot + 0.14;
+    // Where the sheet meets a risen flood, its rings and mist rise with the water.
+    const down = risen === null ? 1 : (each.top - risen) / tall;
+    const [fromMet, toMet] = [fallen(each.from, down), fallen(each.to, down)];
+    const met = risen === null ? null : [(fromMet[0]! + toMet[0]!) / 2, (fromMet[1]! + toMet[1]!) / 2];
+    const [poolX, poolY, radius] = met ? [met[0]!, met[1]!, each.pool[2]] : each.pool;
+    const base = risen ?? each.foot;
+    const surface = base + (risen === null ? 0.14 : 0.02);
     quads.push([
       ...corner([poolX - radius, poolY - radius, surface], SPECTACLE.rings, [-1, -1, radius, 0]),
       ...corner([poolX + radius, poolY - radius, surface], SPECTACLE.rings, [1, -1, radius, 0]),
       ...corner([poolX + radius, poolY + radius, surface], SPECTACLE.rings, [1, 1, radius, 0]),
       ...corner([poolX - radius, poolY + radius, surface], SPECTACLE.rings, [-1, 1, radius, 0]),
     ]);
-    const [footX, footY] = [
-      (each.from[0] + each.to[0]) / 2 - each.way[0] * SHEET.out,
-      (each.from[1] + each.to[1]) / 2 - each.way[1] * SHEET.out,
-    ];
+    const [footX, footY] = met
+      ? [met[0]!, met[1]!]
+      : [
+          (each.from[0] + each.to[0]) / 2 - each.way[0] * SHEET.out,
+          (each.from[1] + each.to[1]) / 2 - each.way[1] * SHEET.out,
+        ];
     for (let puff = 0; puff < MIST.puffs; puff++) {
       const share = puff / (MIST.puffs - 1);
       const size = MIST.size[0] + (MIST.size[1] - MIST.size[0]) * ((puff * 0.37) % 1);
@@ -271,7 +292,7 @@ export function spectacleQuads(shown: readonly Shown[], eye: readonly [number, n
       const [x, y, z] = [
         footX - each.way[1] * along,
         footY + each.way[0] * along,
-        each.foot + MIST.up[0] + (MIST.up[1] - MIST.up[0]) * ((puff * 0.61) % 1),
+        base + MIST.up[0] + (MIST.up[1] - MIST.up[0]) * ((puff * 0.61) % 1),
       ];
       const [awayX, awayY] = [x - eye[0], y - eye[1]];
       const length = Math.hypot(awayX, awayY) || 1;
@@ -298,6 +319,7 @@ export class Spectacles {
   private readonly looking = new Float32Array(20);
   private bound: { depth: GPUTexture; group: GPUBindGroup } | null = null;
   private shown: Shown[] = [];
+  private waters: readonly (number | undefined)[] = [];
   private drawn = 0;
 
   constructor(gpu: Gpu) {
@@ -345,8 +367,14 @@ export class Spectacles {
     this.shown = shownOf(layout);
   }
 
+  /** Each great space's flood water as drawn now, by its number (`floodWaters`). */
+  flood(waters: readonly (number | undefined)[]): void {
+    this.waters = waters;
+  }
+
   clear(): void {
     this.shown = [];
+    this.waters = [];
     this.drawn = 0;
   }
 
@@ -357,7 +385,7 @@ export class Spectacles {
 
   /** Lays the quads seen from the eye of `shot` at `time`; they are drawn over the finished picture. */
   drawInto(_pass: GPURenderPassEncoder, fromEye: Float32Array, shot: Pick<Shot, 'eye'>, time: number): void {
-    const quads = spectacleQuads(this.shown, shot.eye);
+    const quads = spectacleQuads(this.shown, shot.eye, this.waters);
     let filled = 0;
     for (const quad of quads)
       for (const index of TRIANGLES) {
