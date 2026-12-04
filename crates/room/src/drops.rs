@@ -291,8 +291,7 @@ fn keep_lying(character: &mut Character, (item, level): (Item, u8), source: Sour
     }
 }
 
-/// The quest an item laid as itself finishes when taken: a quest's Atheric, as a hidden mission lays it
-/// (`widows_walk.rs`).
+/// The quest an item laid as itself finishes when taken: a quest's Atheric.
 fn quest_of(item: &Item) -> Option<&'static str> {
     let named = item.named.as_deref()?;
     gear::atheric_bounty::bounties().iter().find(|bounty| bounty.item == named).map(|bounty| bounty.id.as_str())

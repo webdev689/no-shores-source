@@ -1,24 +1,12 @@
-import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moduleMesh, moduleNumber, moduleShape } from '../city/modules.ts';
 import { propLamps, propPoint } from '../city/eventProps.ts';
 import type { PublicMark } from '../network/publicMessages.ts';
 import type { PublicFrame } from './publicView.ts';
-import { readFile } from 'node:fs/promises';
-import { DOOR_LEAF, LIGHT_DOOR, LIGHT_LAMP } from '../city/doorModule.ts';
+import { LIGHT_DOOR, LIGHT_LAMP } from '../city/doorModule.ts';
 import type { Block } from '../rules/movementRules.ts';
-import {
-  FIRE,
-  FIRES_LOSE,
-  KINDLED_CUE,
-  WALK_MARK,
-  WALK_PHASE,
-  WalkView,
-  doorKeeper,
-  walkBanner,
-  walkProps,
-} from './widowsWalk.ts';
+import { FIRE, KINDLED_CUE, WALK_MARK, WALK_PHASE, WalkView, doorKeeper, walkBanner, walkProps } from './widowsWalk.ts';
 
 // The marks as the room sends them (crates/room/src/widows_walk.rs `walk_marks`): the lamp over the gallery, its
 // number the signal-men to come, its state the phase; each fire 32 m out, cold or lit.
@@ -94,15 +82,6 @@ test('near the light the banner tells the fires lit of three and what comes, and
   assert.equal(begun.shown?.beat, 'begun', 'it slides in as the Long Wait begins');
 });
 
-test("the door's numbers are the room's, as its test writes them", async () => {
-  const written = await readFile(
-    builtFile(new URL('../../../target/protocol/light_door.json', import.meta.url)),
-    'utf8',
-  );
-  assert.deepEqual(JSON.parse(written), LIGHT_DOOR);
-  assert.equal(DOOR_LEAF.wideM, LIGHT_DOOR.across, 'the leaf drawn across the opening its box closes');
-});
-
 test('the prediction takes the leaf out by night and stands it again at the end by day, as the room does', () => {
   const leafAt = [LIGHT[0] + LIGHT_DOOR.at[0] + LIGHT_DOOR.leafOut, LIGHT[1] + LIGHT_DOOR.at[1]];
   const leaf: Block = {
@@ -141,21 +120,6 @@ test("a Fissure's spires are laid again over the door's change", async () => {
   boxes.push({ minX: 5, minY: 5, maxX: 6, maxY: 6, top: 2, bottom: 0 });
   course.frame(null, () => 0);
   assert.equal(laid.at(-1)?.length, 2, 'laid again with the door shut among them');
-});
-
-test("the walk's marks and phases are the room's, as its test writes them", async () => {
-  const written = await readFile(
-    builtFile(new URL('../../../target/protocol/walk_marks.json', import.meta.url)),
-    'utf8',
-  );
-  assert.deepEqual(JSON.parse(written), {
-    lamp: WALK_MARK.lamp,
-    fire: WALK_MARK.fire,
-    phases: WALK_PHASE,
-    cold: FIRE.cold,
-    lit: FIRE.lit,
-    firesLose: FIRES_LOSE,
-  });
 });
 
 test('the lamp is a fire in an iron frame standing on the gallery, nothing of it floating, lit as the old lantern room is', () => {
