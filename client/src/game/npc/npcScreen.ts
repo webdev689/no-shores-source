@@ -31,7 +31,9 @@ import { athericOffered, athericTalkAt } from '../passages/athericBounty.ts';
 import { type Asked, answeredWith, nameOf } from './npcLines.ts';
 import { hush, keeperSays, sayInScreen, screenOpened, speechBand } from './npcSpeech.ts';
 import { type KeeperLook, coinGlyph, rowsNode } from './npcTiles.ts';
-import { type Ware, purseOf, rowsOf } from './npcWares.ts';
+import { type Coin, type Ware, purseOf, rowsOf } from './npcWares.ts';
+import { fishSvg } from '../fishing/fishGlyph.ts';
+import { scrollFades } from '../scrollFades.ts';
 
 /** The keepers whose wares change at each daily reset. */
 const DAILY: readonly KeeperKind[] = ['armorsmith', 'weaponsmith', 'tailor', 'tack'];
@@ -50,8 +52,9 @@ export const npcHints = (view: View): readonly Hint[] => [
 ];
 /** Whether the screen shows the Art's choice of fragments, a step the footer steps back out of. */
 export const npcChoosing = (): boolean => choosing;
-/** The rows' own id, which scrolls where a screen is too short for them all; and Acquire's. */
+/** The rows' own id, which scrolls where a screen is too short for them all, and what it holds; and Acquire's. */
 const ROWS = 'npc-rows';
+const HELD = 'npc-held';
 const ACQUIRE = 'npc-acquire';
 /** The acquired quest's tile, and whether a tap or a press has opened its card in the rows. */
 const QUEST_TILE = 'npc-quest';
@@ -162,6 +165,13 @@ function markOf(kind: FigureKind, size: number, glow: string): Node {
   };
 }
 
+/** A currency's glyph: Shapes', a fish's own picture, or the gear's glyph. */
+function coinNode(coin: Coin): Node {
+  if (coin.glyph === 'shapes') return coinGlyph('shapes');
+  if (coin.glyph === 'fish') return svgNode(`fish ${coin.fish} 24`, fishSvg(coin.fish ?? 0), 24);
+  return glyphNode(coin.glyph, 22);
+}
+
 /** The currencies the keeper deals in, each its glyph and the player's count, named by a card on hover or focus. */
 function coinsNode(context: MenuContext, kind: FigureKind, text: number): Node {
   const { sizes, gear } = context;
@@ -182,10 +192,7 @@ function coinsNode(context: MenuContext, kind: FigureKind, text: number): Node {
         alignY: 'center',
         // The glyph says nothing to a screen reader, so the currency's name is read with its number.
         label: `${coin.amount.toLocaleString('en')} ${coin.name}`,
-        children: [
-          coin.glyph === 'shapes' ? coinGlyph('shapes') : glyphNode(coin.glyph, 22),
-          words(coin.amount.toLocaleString('en'), 2, INK.word),
-        ],
+        children: [coinNode(coin), words(coin.amount.toLocaleString('en'), 2, INK.word)],
       };
     }),
   };
@@ -427,8 +434,17 @@ export function keeperScreen(
         height: 'grow',
         scroll: true,
         direction: 'column',
-        gap: text > 1 ? 22 : 14,
-        children: atheric ? [atheric, ...offer.rows] : offer.rows,
+        // What it holds stands in one column, so a fade says where it runs on past the screen (`scrollFades`).
+        children: [
+          {
+            id: HELD,
+            width: 'grow',
+            direction: 'column',
+            gap: text > 1 ? 22 : 14,
+            children: atheric ? [atheric, ...offer.rows] : offer.rows,
+          },
+          ...scrollFades(context.ui, ROWS, [HELD]),
+        ],
       },
       foot,
     ],

@@ -27,9 +27,12 @@ import { factionRows } from './factionRows.ts';
 import { CATALOGUE, type CataloguePiece } from '../decor/catalogue.ts';
 import { decorPrice } from '../decor/decorLaw.ts';
 import { FURNITURE_MOST } from '../decor/dwellings.ts';
+import { anglerRows } from './anglerWares.ts';
+import { FISH } from '../fishing/fishWords.ts';
 
 /** What a ware's tile shows: an item's own picture (a horse's too), a Vestige, a dye's colours, an emblem, a
- *  barding's mark, an Art or one of its fragments, a faction's package, or a piece of furniture's own model. */
+ *  barding's mark, an Art or one of its fragments, a faction's package, a piece of furniture's own model, a ship's
+ *  dress or a rod's skin. */
 export type WarePicture =
   | { readonly kind: 'item'; readonly item: GearItem }
   | { readonly kind: 'vestige'; readonly rarity: number }
@@ -39,7 +42,17 @@ export type WarePicture =
   | { readonly kind: 'art'; readonly art: number }
   | { readonly kind: 'fragment'; readonly art: number; readonly fragment: number }
   | { readonly kind: 'package' }
-  | { readonly kind: 'piece'; readonly id: string };
+  | { readonly kind: 'piece'; readonly id: string }
+  | { readonly kind: 'dress'; readonly dress: number }
+  | { readonly kind: 'rod'; readonly skin: number };
+
+/** One kind of fish a ware costs at the Angler's: the fish's place in content/fishing/fish.json, how many it takes,
+ *  and how many the player holds. */
+export interface FishCost {
+  readonly fish: number;
+  readonly count: number;
+  readonly held: number;
+}
 
 /** A price: how much, in what, and anything more the keeper takes beside it. */
 export interface Price {
@@ -60,6 +73,8 @@ export interface Ware {
   readonly about: string;
   readonly words: string;
   readonly price: Price | null;
+  /** The fish it costs at the Angler's, in place of a price. */
+  readonly fish?: readonly FishCost[];
   readonly short: boolean;
   readonly note: string;
   readonly ask: GearAsk | null;
@@ -85,9 +100,12 @@ export interface Row {
 
 /** A currency the keeper takes or gives, as the screen's top shows it. */
 export interface Coin {
-  readonly glyph: 'aurem' | 'shapes' | 'weapon-fragments' | 'armor-fragments' | 'weapon-essence' | 'armor-essence';
+  readonly glyph:
+    'aurem' | 'shapes' | 'weapon-fragments' | 'armor-fragments' | 'weapon-essence' | 'armor-essence' | 'fish';
   readonly amount: number;
   readonly name: string;
+  /** A fish's place in content/fishing/fish.json, for a fish's glyph. */
+  readonly fish?: number;
 }
 
 interface Cosmetic {
@@ -360,15 +378,23 @@ export function rowsOf(kind: KeeperKind, gear: GearState, choosing = false): Row
       return shapeRows(gear);
     case 'cabinetmaker':
       return furnitureRows(gear);
+    case 'angler':
+      return anglerRows(gear);
     default:
       return [];
   }
 }
 
-/** The currencies a keeper deals in: Shapes for Shape, what an Art's rise takes for a faction, none at the Mage's and
- *  the Postmaster's, who sell nothing, else Aurem. */
+/** The currencies a keeper deals in: Shapes for Shape, what an Art's rise takes for a faction, the fish the player
+ *  holds at the Angler's, none at the Mage's and the Postmaster's, who sell nothing, else Aurem. */
 export function purseOf(kind: KeeperKind, gear: GearState): Coin[] {
   if (kind === 'shape') return [{ glyph: 'shapes', amount: gear.shapes ?? 0, name: 'Shapes' }];
+  // The Angler deals in fish: each kind the player holds.
+  if (kind === 'angler')
+    return FISH.flatMap((fish, place) => {
+      const amount = gear.fish?.[place] ?? 0;
+      return amount > 0 ? [{ glyph: 'fish', amount, name: fish.name, fish: place } as const] : [];
+    });
   const aurem: Coin = { glyph: 'aurem', amount: gear.aurem, name: 'Aurem' };
   if (KEEPERS[kind].faction === undefined) return kind === 'mage' || kind === 'mail' ? [] : [aurem];
   const stocks = ['weapon-fragments', 'armor-fragments', 'weapon-essence', 'armor-essence'] as const;
