@@ -5,6 +5,9 @@
 //     npx vite build --minify false --outDir <dist>        (NODE_ENV=development for the QA hooks, `&spawn=`)
 //     node tools/claude-toolkit/webgpu-perf.cjs <dist> <plan.json> <out folder>
 //
+// The build is served on port 5173, the only origin R2 answers: the probe refuses to start while another server holds
+// it, and stops, saying so, when this session's network refuses R2.
+//
 // The plan: { "url": "/?at=overlook-social&spawn=&offline", "size": [1280, 720], "gpu": false, "steps": [ ... ] }.
 // Without "gpu", nothing is submitted to the GPU (the picture driver's DROP_SUBMITS), so the worker's JavaScript runs
 // every frame at full speed; with it SwiftShader draws, seconds a frame, for a `shot`. Steps: { "wait": s },
@@ -23,6 +26,7 @@ const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { extname, resolve, sep } = require('node:path');
 const { chromium } = require('playwright');
 const { DROP_SUBMITS, OWN_TEXTURE, SHADER_ERRORS } = require('./webgpu-shot.cjs');
+const { PROXY, listen5173, watchR2 } = require('./shot-guards.cjs');
 
 // Counts every GPU call and object made, a frame at a time: the counts are zeroed as each frame begins.
 const COUNTS = () => {
@@ -143,13 +147,15 @@ const quantile = (sorted, share) => +(sorted[Math.min(sorted.length - 1, Math.fl
 
 async function main() {
   mkdirSync(out, { recursive: true });
-  await new Promise((done) => served.listen(5173, 'localhost', done));
+  await listen5173(served);
   const traced = process.env.TRACE_GC ? ['--js-flags=--trace-gc'] : [];
   const browser = await chromium.launch({
     args: ['--enable-unsafe-webgpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', ...traced],
+    ...PROXY,
   });
   const [width, height] = plan.size ?? [1280, 720];
   const page = await browser.newPage({ viewport: { width, height } });
+  watchR2(page);
   const started = Date.now();
   const clock = () => ((Date.now() - started) / 1000).toFixed(1);
   page.on('console', (said) => {

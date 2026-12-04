@@ -880,8 +880,9 @@ def _():
     rc, code = sh(['curl', '-s', '-r', '0-0', '-o', '/dev/null', '-w', '%{http_code}', '--max-time', '20', url])
     if code.strip() in ('200', '206'):
         return out('PASS', 'R2 ship mesh', f'fetched the first byte of {url}')
-    out('FAIL', 'R2 ship mesh', f'{url} answered {code.strip() or rc}: the full check fetches it; start the session in '
-        'the `no-shores-source` environment, whose network rule allows the R2 host')
+    out('FAIL', 'R2 ship mesh', f'{url} answered {code.strip() or rc}: R2\'s public bucket must answer (the full '
+        'check and every picture fetch from it); move this session\'s network to an environment whose rule allows the '
+        'R2 host (get_environment, then switch_environment network_only), then run again')
 
 
 @check('worker kit')

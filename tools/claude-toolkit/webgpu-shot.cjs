@@ -19,8 +19,15 @@
 // there and let go after the steps between, a "move" between them a drag; "left" unless named),
 // { "wheel": [x, y, deltaY, notches] }, { "hold": ["ArrowLeft", seconds] }, { "keyDown": "Shift" } and
 // { "keyUp": "Shift" } (a key held across the steps between, a picture mid-sprint), { "clickText": "Return to ship" },
-// { "press": "<node id>" }, { "ui": "out.json" }, { "eval": "js" }, { "shot": "out.png" }, { "whole": true } (waits
-// until `__qaWhere` says the place is drawn whole, as a view does; after a `__qaEye`, give it a frame first).
+// { "press": "<node id>" }, { "ui": "out.json" }, { "eval": "js" } (any step may carry "if": "js", run only while
+// that holds in the game's worker), { "pageEval": "js" } (on the page, not in the
+// game's worker: the page's own DOM, its pointer lock), { "shot": "out.png" }, { "whole": true } (waits until
+// `__qaWhere` says the place is drawn whole, as a view does; after a `__qaEye`, give it a frame first). A phone's page:
+// "touch": true and "scale": 2 in the plan (a touch screen, and the device's pixels to a CSS pixel; 1 unless said),
+// then { "tap": [x, y] }, { "tapText": "words" } (the node holding them tapped at its middle) and { "touch": [[x, y],
+// ...], "seconds": s } (a finger put down at the first point, drawn through the rest and lifted after `s` seconds: a
+// drag, or one point held). Headless Chromium grants every pointer lock; "pointerLock": true stands Chrome's rule in,
+// a lock granted only in a click's or a key's gesture (a `pageEval` counts as one) and refused otherwise.
 // The page has no HTML to read, so `waitFor`, `clickText` and `press` read the game's own interface (`ui/seen.ts`:
 // `__ui()`, in the worker or on the page): the words match without case, the topmost node holding them is clicked
 // at its middle, and each waits until it shows (`timeout` seconds, 180 unless said); `ui` writes every node shown,
@@ -32,9 +39,11 @@
 // writes (a panel, a note) only after one has drawn; the World Editor draws only when something changes, so on its
 // page that waits for a change: give it a `wait`. Every frame is paced from the first: the page's next animation
 // frame waits until the GPU has done the last one's work, so SwiftShader never builds a backlog that a picture then
-// waits minutes behind. The console's errors are printed, and so is every shader that fails to compile: WebGPU
-// reports those only as warnings, so a broken shader would otherwise draw nothing and say nothing; so is every WebGPU
-// validation error, which loses a frame without a word. The game takes one
+// waits minutes behind. The console's errors and warnings are printed, the page's and the game's worker's, and so is
+// every shader that fails to compile: WebGPU reports those only as warnings, so a broken shader would otherwise draw
+// nothing and say nothing; so is every WebGPU validation error, which loses a frame without a word. A wait that fails
+// says what the interface showed and the page's own text. A read of R2 that this session's network refuses stops the
+// run at once, saying so. The game takes one
 // wheel notch a frame, so a wheel step sends its notches (1 unless said) 0.1 s apart: from the arrival's 4.5 m, about
 // 20 notches in (deltaY < 0) reach first person. To arrive in a camera instead, the address asks for it as it asks
 // for a spawn: `&view=first` or `&view=third,<metres>`. Many views in one load (a page takes minutes to load),
@@ -43,51 +52,39 @@
 // "settle": seconds } arrives the body at each view in turn, inside the node the page loaded, waits `settle` seconds
 // (the ground and the sky come in) and writes `<into>/<name>.png`, or `<into>/<number>.png` without a name, once
 // `__qaWhere` says the place is drawn whole. A view outside the node is said to be refused and skipped. One run at a
-// time holds the machine (a lock in the temporary folder), and a server on the plan's port that serves another checkout
-// is refused.
+// time holds the machine (a lock in the temporary folder, shot-guards.cjs): a run started while another holds it waits
+// its turn, served in the order they came. A server on the plan's port that serves another checkout, or a build
+// outside this checkout's dist/, is refused, naming the path looked for and the fix.
 const { chromium } = require('playwright');
 const { execFileSync } = require('node:child_process');
-const { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } = require('node:fs');
-const { tmpdir } = require('node:os');
+const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
+const { PROXY, takeLock, watchR2 } = require('./shot-guards.cjs');
 
 /** How many times slower the page's clock runs while a view waits for its place to be drawn whole. */
 const WHOLE_SLOWED = 60;
 
-/** Where the run that holds the machine's one picture run writes its pid. */
-const LOCK = join(tmpdir(), 'webgpu-shot.lock');
-
-// One picture run at a time on the machine: two at once outrun its memory and slow each other's frames. A lock whose
-// run has died is taken over.
-function takeLock(lock = LOCK) {
-  try {
-    writeFileSync(lock, String(process.pid), { flag: 'wx' });
-  } catch {
-    const holder = Number(readFileSync(lock, 'utf8'));
-    let alive = holder > 0 && holder !== process.pid;
-    try {
-      if (alive) process.kill(holder, 0);
-    } catch (error) {
-      alive = error.code === 'EPERM';
-    }
-    if (alive) throw new Error(`another picture run (pid ${holder}) holds ${lock}; wait for it`);
-    writeFileSync(lock, String(process.pid));
-  }
-  process.on('exit', () => {
-    if (existsSync(lock) && Number(readFileSync(lock, 'utf8')) === process.pid) unlinkSync(lock);
-  });
-}
-
 // A server on the plan's port that serves another checkout would picture that checkout's code. A dev server serves
 // its own checkout's files under /@fs/ and refuses another's; a built page names hashed scripts this checkout's
-// dist/ holds. A server not up yet is left to the page's own load to report.
+// dist/ holds. A server not up yet is left to the page's own load to report. True, or why not: the path looked for
+// and the fix.
 async function servesThisCheckout(url, top) {
   const page = await fetch(url).then((response) => response.text(), () => null);
   if (page === null) return true;
+  const origin = new URL(url).origin;
   if (page.includes('/@vite/client'))
-    return fetch(new URL(`/@fs${top}/package.json`, url)).then((response) => response.ok, () => true);
+    return fetch(new URL(`/@fs${top}/package.json`, url)).then(
+      (response) => response.ok || `the dev server at ${origin} serves another checkout than ${top}: stop it or use another port`,
+      () => true,
+    );
   const script = /\bsrc="[^"]*?(assets\/[^"]+\.js)"/.exec(page)?.[1];
-  return script !== undefined && existsSync(join(top, 'dist', script));
+  const looked = join(top, 'dist', script ?? 'assets');
+  if (script !== undefined && existsSync(looked)) return true;
+  return (
+    `the page at ${origin} names ${script ?? 'no hashed script'}, but ${looked} is not there: build into this ` +
+    `checkout's dist, \`npx vite build --outDir "${top}/dist" --emptyOutDir\` (Vite's root is client/, so a relative ` +
+    '--outDir lands under client/), and serve that, or stop the server that serves another build'
+  );
 }
 
 // Nothing reaches the GPU: put before OWN_TEXTURE, so its count of frames wraps the dropping submit.
@@ -106,6 +103,29 @@ const SLOW_CLOCK = () => {
   performance.now = () => start + (real() - from) * rate;
   self.__shotRate = (next) => {
     [start, from, rate] = [next === 1 ? real() : performance.now(), real(), next];
+  };
+};
+
+// Headless Chromium grants every pointer lock, so a plan that pictures what a refused lock shows stands Chrome's own
+// rule in ("pointerLock": true): a lock is granted only in a user's gesture (a click, a key), and refused otherwise
+// with `pointerlockerror`, as a desktop Chrome refuses one asked from a timer.
+const POINTER_LOCK = () => {
+  let locked = null;
+  const told = (kind) => document.dispatchEvent(new Event(kind));
+  Object.defineProperty(Document.prototype, 'pointerLockElement', { configurable: true, get: () => locked });
+  Element.prototype.requestPointerLock = function () {
+    if (!navigator.userActivation.isActive) {
+      told('pointerlockerror');
+      return Promise.reject(new DOMException('The pointer lock needs a user gesture', 'NotAllowedError'));
+    }
+    locked = this;
+    told('pointerlockchange');
+    return Promise.resolve();
+  };
+  Document.prototype.exitPointerLock = function () {
+    if (locked === null) return;
+    locked = null;
+    told('pointerlockchange');
   };
 };
 
@@ -224,28 +244,29 @@ const OWN_TEXTURE = () => {
 async function main() {
   const plan = JSON.parse(readFileSync(process.argv[2], 'utf8'));
   if (plan.noGpu && plan.steps.some((step) => step.shot || step.views)) throw new Error('noGpu draws nothing to picture');
-  takeLock();
+  await takeLock();
   // This script's own checkout, wherever it is run from.
   const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: __dirname, encoding: 'utf8' }).trim();
-  if (!(await servesThisCheckout(plan.url, top)))
-    throw new Error(`the server at ${new URL(plan.url).origin} serves another checkout than ${top}: stop it or use another port`);
+  const served = await servesThisCheckout(plan.url, top);
+  if (served !== true) throw new Error(served);
   // Behind a proxy (a cloud session's HTTPS_PROXY), the browser and its routes' own fetches go through it, all but
   // the page's own server here.
-  const proxy = process.env.HTTPS_PROXY
-    ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } }
-    : {};
   const browser = await chromium.launch({
     channel: 'chromium',
     args: ['--enable-unsafe-webgpu', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'],
-    ...proxy,
+    ...PROXY,
   });
   const [width, height] = plan.size ?? [1280, 800];
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  // A phone's page: its device scale and touch, as the plan asks.
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: plan.scale ?? 1, hasTouch: Boolean(plan.touch) });
   page.on('console', (message) => {
-    // A failed load's own text names no resource: its location does.
+    // A failed load's own text names no resource: its location does. A warning says why the game held back (the veil
+    // lifted before the place was ready), on the page or in the game's worker.
     const from = message.location().url;
-    if (message.type() === 'error') console.log('console:', message.text().slice(0, 300), from ? `(${from})` : '');
+    const kind = message.type() === 'error' ? 'console' : message.type() === 'warning' ? 'console warning' : null;
+    if (kind) console.log(`${kind}${message.worker() ? ' (worker)' : ''}:`, message.text().slice(0, 300), from ? `(${from})` : '');
   });
+  watchR2(page);
   page.on('pageerror', (error) => console.log('page error:', error.message.slice(0, 300)));
   // R2 answers CORS for port 5173 alone; with "anyPort" the page's cross-origin reads are fetched by the driver and
   // handed back open to any origin, so a worktree's Vite can serve on another port while 5173 is taken. Either way
@@ -291,6 +312,7 @@ async function main() {
     });
   const patches = [...(plan.noGpu ? [DROP_SUBMITS] : []), SLOW_CLOCK, OWN_TEXTURE, SHADER_ERRORS];
   for (const patch of patches) await page.addInitScript(patch);
+  if (plan.pointerLock) await page.addInitScript(POINTER_LOCK);
   if (plan.init) await page.addInitScript({ content: plan.init });
   const head = `${patches.map((patch) => `(${patch})();`).join('\n')}\n${plan.init ?? ''}\n`;
   await page.route(/\/gameWorker[^/]*\.[jt]s(\?|$)/, async (route) => {
@@ -308,13 +330,16 @@ async function main() {
     );
   });
   const driven = () => game ?? page;
-  // The words the game's interface shows, for a wait that timed out: what the page stood on instead.
+  // The words the game's interface shows, and the page's own text (why the game stopped, a load that failed), for a
+  // wait that timed out: what the page stood on instead.
   const uiSaid = async () => {
     const all = await driven()
       .evaluate(() => self.__ui?.() ?? null)
       .catch(() => null);
     const words = all?.flatMap((node) => (node.words ? [node.words] : []));
-    return words ? `the interface shows: ${words.join(' | ').slice(0, 600) || 'no words'}` : 'no __ui';
+    const text = await page.evaluate(() => document.body?.innerText ?? '').catch(() => '');
+    const shown = words ? `the interface shows: ${words.join(' | ').slice(0, 600) || 'no words'}` : 'no __ui';
+    return `${shown}; the page's text: ${text.trim().slice(0, 600) || 'none'}`;
   };
   const framesOn = async (count) => {
     const from = await driven().evaluate(() => self.__shotFrames);
@@ -362,20 +387,39 @@ async function main() {
     }
   };
   const holding = (words) => (node) => node.words?.toLowerCase().includes(words.toLowerCase());
-  // Clicks a node's middle, the canvas's corner being where the page put it.
-  const clickOn = async (node) => {
+  // A node's middle on the page, the canvas's corner being where the page put it.
+  const middleOf = async (node) => {
     const [left, top] = await page.evaluate(() => {
       const box = document.querySelector('canvas')?.getBoundingClientRect();
       return [box?.left ?? 0, box?.top ?? 0];
     });
-    await page.mouse.click(left + node.x + node.width / 2, top + node.y + node.height / 2);
+    return [left + node.x + node.width / 2, top + node.y + node.height / 2];
+  };
+  const clickOn = async (node) => page.mouse.click(...(await middleOf(node)));
+  // A finger (the plan's "touch": true): put down at the first point, drawn through the rest, held `seconds` in all,
+  // then lifted; one point and no seconds is a tap, one point held is a hold, several a drag.
+  let fingers = null;
+  const touchAlong = async (points, seconds = 0) => {
+    fingers ??= await page.context().newCDPSession(page);
+    const finger = (type, [x, y] = []) =>
+      fingers.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    const pause = (seconds * 1000) / points.length;
+    await finger('touchStart', points[0]);
+    for (const point of points.slice(1)) {
+      await page.waitForTimeout(pause);
+      await finger('touchMove', point);
+    }
+    await page.waitForTimeout(pause);
+    await finger('touchEnd');
   };
   await page.goto(plan.url);
   // The game's page starts its worker at once; a page with none (the World Editor) is driven itself.
   if (!game) await page.waitForEvent('worker', { predicate: (worker) => worker.url().includes('gameWorker'), timeout: 30_000 }).catch(() => null);
   for (const step of plan.steps) {
     const started = Date.now();
-    if (step.wait) await page.waitForTimeout(step.wait * 1000);
+    // A step with "if" runs only while that js, in the game's worker, holds: a view whose body never stood is skipped.
+    if (step.if !== undefined && !(await driven().evaluate(step.if))) console.log(`${JSON.stringify(step)} skipped`);
+    else if (step.wait) await page.waitForTimeout(step.wait * 1000);
     else if (step.waitFor) await shown(holding(step.waitFor), `"${step.waitFor}"`, step.timeout);
     else if (step.key) await page.keyboard.press(step.key);
     else if (step.keyDown) await page.keyboard.down(step.keyDown);
@@ -404,6 +448,10 @@ async function main() {
     else if (step.frames) await framesOn(step.frames);
     else if (step.whole) await drawnWhole('whole');
     else if (step.eval) console.log('eval:', JSON.stringify(await driven().evaluate(step.eval)));
+    else if (step.pageEval) console.log('page eval:', JSON.stringify(await page.evaluate(step.pageEval)));
+    else if (step.tap) await touchAlong([step.tap]);
+    else if (step.tapText) await touchAlong([await middleOf(await shown(holding(step.tapText), `"${step.tapText}"`, step.timeout))]);
+    else if (step.touch) await touchAlong(step.touch, step.seconds);
     else if (step.views) {
       const listed = typeof step.views === 'string' ? JSON.parse(readFileSync(step.views, 'utf8'))[step.zone] : step.views;
       mkdirSync(step.into ?? '.', { recursive: true });
@@ -437,7 +485,7 @@ async function main() {
 }
 
 // The stall probe (webgpu-stall.cjs) puts the same patches in the game's worker.
-module.exports = { DROP_SUBMITS, OWN_TEXTURE, SHADER_ERRORS, SLOW_CLOCK, servesThisCheckout, takeLock };
+module.exports = { DROP_SUBMITS, OWN_TEXTURE, POINTER_LOCK, SHADER_ERRORS, SLOW_CLOCK, servesThisCheckout };
 if (require.main === module)
   // Exits once done: R2's reads still asked again, with their pauses, would keep it running minutes after the close.
   main().then(

@@ -14,6 +14,8 @@ import { createServer } from 'vite';
 
 // The container's own Playwright, found as CommonJS finds it, so no second copy is installed.
 const { chromium } = createRequire(import.meta.url)('playwright');
+// A read of R2 that this session's network refuses stops the run at once, saying so (the driver's own guard).
+const { PROXY, watchR2 } = createRequire(import.meta.url)('./claude-toolkit/shot-guards.cjs');
 
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { port: { type: 'string' } } });
 const asked = JSON.parse(readFileSync(positionals[0] ?? '', 'utf8'));
@@ -32,11 +34,12 @@ const browser = await chromium.launch({
     '--use-angle=swiftshader',
     '--enable-features=WebAssemblyUnlimitedSyncCompilation',
   ],
-  ...(process.env.HTTPS_PROXY ? { proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } } : {}),
+  ...PROXY,
 });
 let failed = false;
 try {
   const page = await browser.newPage({ reducedMotion: asked.motion ? 'no-preference' : 'reduce' });
+  watchR2(page);
   page.on('console', (message) => {
     if (message.type() === 'error' || message.type() === 'warning')
       console.log(`page ${message.type()}: ${message.text()}`);
