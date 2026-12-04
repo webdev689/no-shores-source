@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { ROD_FLY_S, ROD_TUG_S } from '../../firstperson/rodFrames.ts';
 import { ACT_NUMBERS } from '../../rules/fishingRules.ts';
-import { type ActView, ENDINGS, FLY_S, PHASES, REEL_STEPS, TUG_S, actView, lineBeats, lineOut } from './fishAct.ts';
+import { type ActView, ENDINGS, FLY_S, PHASES, TUG_S, actView, lineBeats, lineOut } from './fishAct.ts';
 
 test("the page reads every field of the room's act where the rules lay it", async () => {
   // fishing_door_tests.rs writes it: an act mid-fight, its numbers and its fields by name.
@@ -30,7 +30,7 @@ test("the rod in the hand keeps the act's flight and bite", () => {
   assert.deepEqual([ROD_FLY_S, ROD_TUG_S], [FLY_S, TUG_S]);
 });
 
-test('a line sounds as it is thrown, lands, nibbles, bites, darts, reels in, is landed or lost; first seen, nothing', () => {
+test('a line sounds as it is thrown, lands, nibbles, bites, darts, is reeled, is landed or lost; first seen, nothing', () => {
   const view = (changes: Partial<ActView>): ActView => ({ ...actView(new Float64Array(ACT_NUMBERS)), ...changes });
   const [wind, fly, wait, tug, haul] = PHASES.map((phase) => view({ phase }));
   assert.deepEqual(lineBeats(null, fly), [], 'a line first seen');
@@ -41,11 +41,12 @@ test('a line sounds as it is thrown, lands, nibbles, bites, darts, reels in, is 
   assert.deepEqual(lineBeats(wait, tug), ['bite']);
   assert.deepEqual(lineBeats(tug, view({ phase: 'haul', darting: true })), ['splash']);
   assert.deepEqual(lineBeats(view({ phase: 'haul', darting: true }), view({ phase: 'haul', darting: true })), []);
-  const step = 1 / REEL_STEPS;
-  assert.deepEqual(lineBeats(view({ phase: 'haul', fill: step * 0.9 }), view({ phase: 'haul', fill: step * 1.1 })), [
-    'reel',
-  ]);
-  assert.deepEqual(lineBeats(view({ phase: 'haul', fill: step * 1.1 }), view({ phase: 'haul', fill: step * 1.5 })), []);
+  assert.deepEqual(lineBeats(haul, view({ phase: 'haul', reeling: true })), ['reel'], 'the reel taken up');
+  assert.deepEqual(
+    lineBeats(view({ phase: 'haul', reeling: true }), view({ phase: 'haul', reeling: true })),
+    [],
+    'held',
+  );
   const done = (ending: ActView['ending']) => lineBeats(haul, view({ phase: 'done', ending }));
   assert.deepEqual(
     ENDINGS.map(done),

@@ -105,12 +105,15 @@ water within reach comes before the sea.
   meets the hand. Seen from outside, the figure plays the forge's `angle` move, a frame for each state
   of the line, where the forge draws it whole for the dress.
 
+- **Heard.** Every line in the room is heard where it happens (`LINE_SOUNDS`, each the owner's pick:
+  [[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]): the cast
+  and a fish lost at the rod's tip; the float landing, each nibble, the bite, the reel taken up, the fish darting off
+  and a fish landed at the float. A line first seen mid-act sounds nothing until it next changes.
+
 ## Limits
 
 - One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
 - No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
-- Its sounds are wanted from Freesound, realistic and quiet
-  ([[The Life Skills Sound Heavy at the Tree, Crisp at the Rock, Soft in the Plants and Quiet at the Water]]); none is
-  picked yet.
+- The cast and a fish landed are silent until the owner picks their recordings.
 - A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
   stirs no rings and an eye lowered into it does not see under water.
