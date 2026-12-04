@@ -71,7 +71,7 @@ test('a zone gone on to that refuses or fails the dive sends the page back to th
   assert.equal(await onwardOrBack(() => Promise.resolve(), null), null);
 });
 
-test('a forest trip whose way on and way back both fail (the week turned) goes home, told why, not offered again', async () => {
+test('a forest trip whose way on and way back both fail (the week turned) goes home, told why', async () => {
   const went: string[] = [];
   const home = async () => void went.push('home');
   const turned = () => Promise.reject(new Error('the week turned'));
