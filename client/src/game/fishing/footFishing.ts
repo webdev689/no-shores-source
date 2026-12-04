@@ -3,7 +3,7 @@
 // the room's word on each line sets it and tells how it ended. The room decides every catch
 // (crates/room/src/gather/fishing.rs); what a fish landed pays comes in the feed as any gather's does.
 import type { HeardSound } from '../../combat/worldSounds.ts';
-import type { LinesHeard } from '../../network/anglerMessages.ts';
+import { type LinesHeard, WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
 import type { GearNode } from '../../network/gearMessages.ts';
 import type { Angling, FishingRules, RodTick } from '../../rules/fishingRules.ts';
 import type { Node } from '../../ui/node.ts';
@@ -16,7 +16,9 @@ import { NODE_REACH_M, type Use } from '../footGear.ts';
 import { reachesStanding } from '../reach.ts';
 import { type ForgeMoves, ROD_PHASES, skillMove } from '../skillMoves.ts';
 import { type ActView, type LineBeat, actView, lineBeats } from './fishAct.ts';
-import { CAST, REEL, STRIKE, endWords } from './fishWords.ts';
+import { CAST, REEL, STRIKE, WEAPON_WORDS, endWords } from './fishWords.ts';
+import { caughtNotice } from './fishNews.ts';
+import { type Notice, OBTAINED } from '../obtained.ts';
 import { castOf, figureTip, floatOf, floatRibbons, linePoints, lineRibbon, sagOf } from './fishWorld.ts';
 import { LinePrediction } from './linePrediction.ts';
 import { meterNode } from './reelMeter.ts';
@@ -119,8 +121,15 @@ export class FootFishing implements Angling {
 
   private readonly rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>;
 
-  constructor(rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>) {
+  /** Tells the player of a fish landed (`OBTAINED`'s notice). */
+  private readonly notify: (notice: Notice) => void;
+
+  constructor(
+    rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>,
+    notify: (notice: Notice) => void = (notice) => OBTAINED.notify(notice),
+  ) {
     this.rules = rules;
+    this.notify = notify;
     this.line = new LinePrediction(rules);
   }
 
@@ -155,9 +164,14 @@ export class FootFishing implements Angling {
     // The act's own dice differ for every cast and stay as they were once it ends: its end is told once.
     const view = own && actView(own.act);
     const key = own ? `${own.act[45]}:${own.act[46]}` : '';
-    const words = view?.phase === 'done' && this.toldOf !== key ? endWords(view.ending) : null;
-    if (own && view?.phase === 'done') this.toldOf = key;
+    const fresh = own !== null && view?.phase === 'done' && this.toldOf !== key;
+    const words = fresh && view ? endWords(view.ending) : null;
+    if (fresh) this.toldOf = key;
     if (words) this.told = { words, until: clock + TOLD_S };
+    // What came up is told once: a weapon as a line lost is, a fish as the obtained notice.
+    const caught = fresh && own && view?.ending === 'landed' ? own.caught : null;
+    if (caught === WEAPON_CAUGHT) this.told = { words: WEAPON_WORDS, until: clock + TOLD_S };
+    else if (caught !== null && own) this.notify(caughtNotice(caught, own));
   }
 
   /** One frame: the Use E offers: the line's while it is out (its words empty while it flies and waits), else `other`

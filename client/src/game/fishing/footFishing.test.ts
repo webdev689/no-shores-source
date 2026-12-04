@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { MARK_FLOATS } from '../../combat/marks.ts';
-import type { LinesHeard } from '../../network/anglerMessages.ts';
+import { type LinesHeard, type SeenAngler, WEAPON_CAUGHT } from '../../network/anglerMessages.ts';
+import type { Notice } from '../obtained.ts';
+import { fishSvg } from './fishGlyph.ts';
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
@@ -113,6 +115,27 @@ test('a line lost is told once, for a while; a fish landed or a line put away sa
   fishing.heard(lines(actAt(5, { 1: 0, 45: 1, 46: 2 }), 0), 1, 30.5);
   fishing.heard(lines(actAt(5, { 1: 4, 45: 3, 46: 4 }), 0), 1, 30.5);
   assert.deepEqual(fishing.said(31), ['The hook slipped'], 'nothing new said');
+});
+
+test('a fish landed is told once as a notice, its picture, size and record; a weapon brought up as a toast', () => {
+  const notices: Notice[] = [];
+  const fishing = new FootFishing(RULES, (notice) => notices.push(notice));
+  const landed = (dice: number, caught: number, more: Partial<SeenAngler> = {}): LinesHeard => ({
+    anglers: [{ ...lines(actAt(5, { 1: 0, 45: dice, 46: dice }), 0).anglers[0]!, caught, ...more }],
+    acknowledged: 0,
+  });
+  const marlin = landed(1, 18, { sizeCm: 312, trophy: true, record: true });
+  fishing.heard(marlin, 1, 10);
+  fishing.heard({ ...marlin }, 1, 10.1);
+  assert.deepEqual(
+    notices.map(({ title, line, icon }) => [title, line, icon?.key, icon?.svg === fishSvg(18)]),
+    [['Trophy Storm Marlin', '3.1 m. Your biggest yet.', 'fish:18', true]],
+    'told once, the same line heard again telling nothing',
+  );
+  fishing.heard(landed(2, 0, { sizeCm: 41.4 }), 1, 11);
+  assert.deepEqual([notices[1]?.title, notices[1]?.line], ['Grey Char', '41 cm']);
+  fishing.heard(landed(3, WEAPON_CAUGHT), 1, 12);
+  assert.deepEqual([notices.length, fishing.said(12)], [2, ['A weapon from the water']]);
 });
 
 test('a menu opened puts the line away, and the weapon stays away while it is out', () => {
