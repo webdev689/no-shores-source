@@ -65,6 +65,7 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
     const rank = source.rank ?? 1;
     return `Reach ${factionOwn(source.faction ?? 0)} ${ORDINALS[rank - 1] ?? `${rank}th`} rank.`;
   }
+  if (source.kind === 'angler') return ANGLER_TRADES;
   if (source.kind === 'package') return `Found very rarely in ${factionOwn(source.faction ?? 0)} packages.`;
   // A Breach's dyes come by chance with its last encounter's first clear a week, each at its tier, its horse at either,
   // likelier at Hard (crates/gear/src/breach.rs `rewards_chance`).
@@ -80,6 +81,9 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
   if (source.kind === 'felled') return `Found very rarely on a foe felled in ${zoneName(source.zone)}.`;
   return 'Yours from the start.';
 }
+
+/** How the Angler's wares are had. */
+export const ANGLER_TRADES = 'Traded for fish by the Angler in Overlook.';
 
 const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 

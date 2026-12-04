@@ -60,6 +60,7 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
   );
   assert.equal(howHad({ kind: 'sold', aurem: 9000, level: 20 }, 'barding'), 'Sold by the Tack from level 20.');
   assert.equal(howHad({ kind: 'package', faction: 1 }, 'dye'), "Found very rarely in the Stormcallers' packages.");
+  assert.equal(howHad({ kind: 'angler' }, 'dye'), 'Traded for fish by the Angler in Overlook.');
   assert.equal(
     howHad({ kind: 'breach', tier: 'hard' }, 'dye'),
     "A chance with the Steward's first clear each week, on Hard.",
