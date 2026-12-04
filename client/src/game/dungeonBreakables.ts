@@ -83,7 +83,8 @@ export function brokenAt(bits: readonly number[], index: number): boolean {
 }
 
 /** What the page has seen of the dungeon's breakables: each broken as it was last heard, and when one was seen to
- *  break, so it is drawn falling; one already broken when first heard lies as rubble at once. */
+ *  break, so it is drawn falling; one already broken when first heard lies as rubble at once, but a wheel turned whose
+ *  flood has not yet risen turns from then, as the room raises the water from its turn. */
 export class BreaksSeen {
   private heard: boolean[] | null = null;
   private readonly fell = new Map<number, number>();
@@ -120,6 +121,10 @@ export class BreaksSeen {
           at: [(solid[0] + solid[2]) / 2, (solid[1] + solid[3]) / 2, solid[4]],
         });
       }
+      // The room lists a wheel's flood right after it (`crossing_pieces`).
+      const rising =
+        laid[index]?.[0] === BREAKABLE.wheel && laid[index + 1]?.[0] === BREAKABLE.flood && !now[index + 1];
+      if (broken && was === undefined && rising) this.fell.set(index, clock);
       if (!broken) this.fell.delete(index);
     });
     this.heard = now;
@@ -409,12 +414,13 @@ export function breakablesMesh(
 }
 
 /** Whether a breakable moves now, among every breakable `shown`: falling, neither standing nor lying where it fell; a
- *  flood also while its wheel turns, since its water rises with the wheel (`crossingMesh`). */
+ *  flood only while its wheel turns and it has not risen, its water rising with the wheel till the room stands its
+ *  floats, and still from then (`crossingMesh`). */
 export function breakableMoving(each: BreakableShown, shown: readonly BreakableShown[]): boolean {
   const moves = ({ fallen }: BreakableShown) => fallen !== null && fallen < 1;
-  if (moves(each) || each.kind !== CROSSING.flood) return moves(each);
+  if (each.kind !== CROSSING.flood) return moves(each);
   const wheel = shown.find((other) => other.kind === CROSSING.wheel && other.prop === each.prop);
-  return wheel !== undefined && moves(wheel);
+  return each.fallen === null && wheel !== undefined && moves(wheel);
 }
 
 /** What the breakables at rest are keyed by: each standing, moving or lying, so their mesh is built again only as one

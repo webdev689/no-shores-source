@@ -9,9 +9,17 @@ import { block, outFace } from './dungeonShapes.ts';
 import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
 import { type Point, type Pictures, type Seen, ROPE, seenOf, pointAt, lying, unitOf } from './dungeonChamberShapes.ts';
 
-/** The great pit's railing: timber posts round its edge and two rails between them. */
+/** How far apart the great pit's rails stand at most (m), so a railing of any height reads as the timber cage a body
+ *  climbs and is stopped by, the pit seen between its rails. */
+const RAILS_APART_M = 1.2;
+
+/** The great pit's railing: timber posts round its edge from its solid's foot to its head, and rails between them from
+ *  half a metre up to its head, no more than RAILS_APART_M apart. */
 export function railing(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pictures): void {
   const [minX, minY, maxX, maxY, bottom, top] = piece.box;
+  const [lowest, highest] = [bottom + 0.5, top - 0.05];
+  const gaps = Math.max(1, Math.ceil((highest - lowest) / RAILS_APART_M));
+  const rails = Array.from({ length: gaps + 1 }, (_unused, nth) => lowest + ((highest - lowest) * nth) / gaps);
   const corners: Point[] = [
     [minX + 0.08, minY + 0.08, 0],
     [maxX - 0.08, minY + 0.08, 0],
@@ -23,8 +31,7 @@ export function railing(mesh: MeshBuilder, piece: ChamberPieceLaid, pictures: Pi
     const middle: Point = [(corner[0] + next[0]) / 2, (corner[1] + next[1]) / 2, 0];
     for (const post of [corner, middle])
       block(mesh, pictures.timber, [post[0] - 0.07, post[1] - 0.07, post[0] + 0.07, post[1] + 0.07], bottom, top);
-    for (const up of [bottom + 0.5, top - 0.05])
-      beam(mesh, pictures.timber, [corner[0], corner[1], up], [next[0], next[1], up], 0.09, 0.09);
+    for (const up of rails) beam(mesh, pictures.timber, [corner[0], corner[1], up], [next[0], next[1], up], 0.09, 0.09);
   });
 }
 

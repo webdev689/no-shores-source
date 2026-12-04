@@ -3,9 +3,10 @@
 // iron chains from posts at their hinges, each upright on the platform it hinges on till its lever is thrown, then
 // swinging down about its hinge over CRUMBLE_S, its chains running out; each lever an iron lever on a stone post,
 // thrown as it is struck. A flood's great iron wheel turns as its water rises over CROSSING_RISE_S with its floats on
-// it, level with the doorways once the room says the water has risen. One open when first heard is drawn open
-// (dungeonBreakables.ts's `BreaksSeen`).
+// it, a step under the doorways till the room says the water has risen, then level with them. One open when first heard
+// is drawn open (dungeonBreakables.ts's `BreaksSeen`). What each lays once worked is in the page's seen course.
 import type { MeshBuilder } from '../models/model.ts';
+import type { LaidBox } from '../rules/brokenCourse.ts';
 import { bar, type Coming, ease, plus } from './dungeonCollapses.ts';
 import { type Box, type DungeonLayout, SIDE_STEPS } from './dungeonLayout.ts';
 import { box, COLOUR, face, IRON, lookOf, ROLE } from './dungeonMesh.ts';
@@ -20,6 +21,9 @@ export const CROSSING = { lever: 9, wheel: 10, flood: 11 } as const;
 export const CROSSING_RISE_S = 12;
 /** How far a float stands over the water, m (crates/dungeon `CROSSING_FLOAT_OVER_M`). */
 const CROSSING_FLOAT_OVER_M = 0.4;
+/** How far under the doorways a flood's floats rise till the room stands them, m: a body's step, so none is seen level
+ *  with them, walkable, before it is. */
+export const CROSSING_HELD_M = 0.5;
 /** A section's deck: how thick it is under its top, and its stringers' half side under it (m). */
 const CROSSING_DECK = { thick: 0.3, stringer: 0.14 };
 /** The iron posts a section's chains run from: how far back from its hinge onto the platform, how high, their half
@@ -48,6 +52,20 @@ export interface CrossingLaid {
 
 /** Whether a breakable is a Crossing's: a lever, a wheel or a flood. */
 export const worksCrossing = (kind: number) => kind >= CROSSING.lever && kind <= CROSSING.flood;
+
+/** The boxes each breakable lays once worked, by its number, as the room stands them (`crossing_opens`): a lever its
+ *  section lowered, its space's n-th lever the n-th, and a flood its floats risen; none for any other. The page's
+ *  camera and shots meet them as the room's shots do. */
+export function crossingOpensSeen(layout: DungeonLayout): LaidBox[][] {
+  const levers = new Map<number, number>();
+  return (layout.breakables ?? []).map(([kind, , space]) => {
+    const opens = layout.spaces?.[space ?? -1]?.crossing?.opens ?? [];
+    const nth = levers.get(space ?? -1) ?? 0;
+    if (kind === CROSSING.lever) levers.set(space ?? -1, nth + 1);
+    const laid = kind === CROSSING.flood ? opens : kind === CROSSING.lever ? opens.slice(nth, nth + 1) : [];
+    return laid.map(([minX, minY, maxX, maxY, bottom, top]) => [minX, minY, maxX, maxY, top, bottom] as const);
+  });
+}
 
 /** A Crossing's piece as drawn now, into `mesh`, among every breakable `shown` (a flood rises with its wheel), a
  *  section's deck in `wood` in the hewn styles. */
@@ -81,8 +99,9 @@ export function crossingMesh(
     wheelMesh(mesh, stone, each.solid, turned);
     return;
   }
-  const risen = crossing.opens[0]?.[5] ?? crossing.low;
-  const water = crossing.low + (risen - CROSSING_FLOAT_OVER_M - crossing.low) * (each.fallen === null ? turned : 1);
+  const full = (crossing.opens[0]?.[5] ?? crossing.low) - CROSSING_FLOAT_OVER_M;
+  const held = Math.max(crossing.low, full - CROSSING_HELD_M);
+  const water = each.fallen === null ? crossing.low + (held - crossing.low) * turned : full;
   const zone = layout.fallZones?.[each.prop ?? -1];
   if (zone && water > crossing.low + 1e-3) {
     const [west, north, east, south] = zone;

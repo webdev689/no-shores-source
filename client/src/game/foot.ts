@@ -277,13 +277,13 @@ export class Foot {
     return this.standing.kind === 'dead' || this.fight.own?.action.kind === 'dead';
   }
 
-  /** Does what E does where the player stands, if anything is within reach: at a node, begins to gather it while E is
-   *  held. */
   /** Shakes the player's view at least this hard (0 to 1), as the ground does under something come down near them. */
   tremor(trauma: number): void {
     this.feel.tremor(trauma);
   }
 
+  /** Does what E does where the player stands, if anything is within reach: at a node, begins to gather it while E is
+   *  held. */
   use(): void {
     // From the saddle E gets the rider down first: every use is done on foot.
     if (this.using && !this.using.idle) this.context.walker.getDown();

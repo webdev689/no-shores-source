@@ -545,9 +545,9 @@ The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a 
   span under it to the Void's own ceiling (a Void over rock opens nothing). Rock holds none.
 - **What a body stands on** (`heights`, `boxes`): each storey's plane of open cells (a flight's and a Void's open) and
   none for rock, in cells of 3.2 m; and as boxes (min x, min y, max x, max y, bottom, top) the jambs, then the
-  pillars, then the props' solids, then the fixtures', then the murals', statues' and relics', then a chamber's, then
-  the landmarks'. A box stands on the highest floor at or under its top (`storey_under`), so a solid is laid on a lower
-  storey by its top alone.
+  pillars, then the props' solids, then the fixtures', then the great spaces' sights', then the murals', statues' and
+  relics', then a chamber's, then the landmarks', then a mission pit's. A box stands on the highest floor at or under
+  its top (`storey_under`), so a solid is laid on a lower storey by its top alone.
 - **For a browser,** the `room-wasm` door's `room_dungeon` answers a dungeon as JSON, from its patrol's id and name and
   its number, from an Elite Dungeon's place (laid by `elite_laid` in four or five blocks, and named as the ask names
   it), or from a seed and a style's key, as the page's `DungeonLayout` reads it: its name, first style and pictures; its
@@ -1066,12 +1066,15 @@ as standing none (`readDungeon`).
   climate's timber and iron, each piece by a function of its own from its box (the headframe draws its legs, the hull
   its sides, bow and stern), so a model can take one's place: the chapel's dais in dressed stone, its altar under an
   overhanging slab, the ragged hole in its vault with the stones fallen from it, pews with backs and end boards, and
-  columns broken in two drums; the pit's railing, its hollow's rock walls falling 12.8 m, shored with planks and posts,
-  its floor's cells left open as a dig's pit's are, the headframe's braced legs and great wheel, the ladder, the cage
-  on its rope over the wheel, rails on sleepers, an ore cart, the winch with its crank and rope, and lanterns on
-  posts; the ship's hull planked from keel to gunwale, rolled 15 degrees away from its breach and its stern sunk in
-  heaped earth, ribs inside, its keel bolted, the breach's splintered planks, the mast's stump and spar iron-banded,
-  barrels standing and lying, a lantern hung from a deck beam and fungus caps; the gaol's grilles of bars every 15 cm,
+  columns broken in two drums; the pit's railing, its posts as high as its solid and its rails no more than 1.2 m
+  apart up them, its hollow's rock walls falling 12.8 m, shored with planks and posts, its floor's cells left open as
+  a dig's pit's are, the headframe's braced legs and great wheel, the ladder, the cage on its rope over the wheel,
+  rails on sleepers, an ore cart, the winch with its crank and rope, and lanterns on posts; the ship's hull, each side,
+  its bow and its stern an upright wall of planks on its solid up to its top, so a body stops at the wall it sees, the
+  breached side the higher as the wreck lists and open from the floor to its head where the breach is, ribs inside, a
+  gunwale along each head and its stern sunk in heaped earth, its keel bolted, the breach's splintered planks, the
+  mast's stump and spar iron-banded, barrels standing and lying, a lantern hung from a deck beam lying 15 degrees as
+  the wreck lists and fungus caps; the gaol's grilles of bars every 15 cm,
   its table, its chair and its hanging chains. A flooded chamber's still water is a face 0.3 m over each of its cells.
   The dais is in the page's course (`courseOf`), so a body climbs it as the room's does, and its lights burn as a
   landmark's glows do.
@@ -1378,9 +1381,13 @@ as standing none (`readDungeon`).
   hinge to its far end; each lever an iron handle on a stone post, leaning back from the gap while it stands and
   thrown over toward it in the first 0.4 s. A flood's wheel is a great iron wheel, its rim and six spokes on a stone
   stand, turning three times over the 12 s its water rises; the water rises over the space inside its rim with the
-  floats on it, level with the doorways once the room says it has risen. One open as the dungeon is first heard is
-  drawn open. A lever is heard as iron dropping, a wheel as a creak and a flood risen as cave water; none raises dust
-  or shakes the view. The prediction stands on each section and float as the room lays it (`set_broken`).
+  floats on it to a body's step (0.5 m) under the doorways, and stands them level with the doorways only once the room
+  says it has risen, so none is seen walkable before it is. A wheel first heard turned while its flood has not risen
+  turns from then, as the room raises the water from its turn; one open as the dungeon is first heard is drawn open.
+  A risen flood is built with what stands still. A lever is heard as iron dropping, a wheel as a creak and a flood
+  risen as cave water; none raises dust or shakes the view. The prediction stands on each section and float as the
+  room lays it (`set_broken`), and the camera keeps short of each and the crosshair stops on it while the room's bits
+  stand it, as the room's shots stop on it (`crossingOpensSeen`, the foot's `seenCourse`).
 - **A Chasm's platform** (`dungeonPlatforms.ts`, from its space's `platform`): drawn each frame where the room's
   clock puts it, in its floor room's dressed stone as a ledge is, between the ticks the player's last input was stepped
   at as the frame comes from one to the other. It stands in the page's course where it stands (`standPlatforms`), kept
