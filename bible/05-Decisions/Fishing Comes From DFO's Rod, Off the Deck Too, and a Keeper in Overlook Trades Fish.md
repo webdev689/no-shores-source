@@ -36,6 +36,7 @@ from the shore, in the water or off a deck:
 - **Fishing comes over from DFO's rod** and its minigame, the version on its last branch, not the net on its `main`
   ([[Naval, Living World, Professions and Synth Come Over Leaner]], [[Porting from DFO]]).
 - **It is fished off the deck too**, at schools of fish spotted from the ship.
+  The ship lies stopped while it is: [[Fishing Off the Deck Waits for the Ship to Stop]].
 - **A new keeper in Overlook trades in fish.** Fish turned in buy unique house decorations, ship decorations, shaders,
   an emblem banner and fishing rod skins, among others.
 - **A cast can bring up a weapon** from the water.
