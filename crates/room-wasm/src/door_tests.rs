@@ -394,7 +394,7 @@ fn a_course_is_furnished_and_each_players_gear_is_theirs_alone() {
 }
 
 #[test]
-fn a_patrol_on_overlooks_island_stands_its_foes_at_the_voyages_seas_and_sends_its_nodes() {
+fn a_patrol_on_overlooks_island_sends_its_nodes_chests_and_searchables() {
     let mut patrol = node_file();
     patrol["continent"] = json!("continent-1");
     patrol["ring"] = json!([[-400.0, -400.0], [400.0, -400.0], [400.0, 400.0], [-400.0, 400.0]]);
@@ -415,14 +415,6 @@ fn a_patrol_on_overlooks_island_stands_its_foes_at_the_voyages_seas_and_sends_it
     assert!(!set_difficulty(3), "no such seas");
     let player = room_join();
     room_tick();
-    let bytes = snapshot(player);
-    let foes = messages::root_as_from_room(&bytes).unwrap().snapshot().unwrap().foes().unwrap();
-    assert!(foes.len() >= 2, "its camps stand at once");
-    for foe in foes {
-        let numbers = protocol::pack::unpack(foe.packed().unwrap().bytes(), protocol::land::FOE_NUMBERS, [0.0; 2]);
-        let level = numbers.unwrap()[combat::floats::GLANCE_FLOATS + 6];
-        assert!((4.0..=7.0).contains(&level), "the island's 1 to 4, three higher at Abyss: {level}");
-    }
     let sent = gear(player);
     let nodes: Vec<f64> = messages::root_as_from_room(&sent).unwrap().gear().unwrap().nodes().unwrap().iter().collect();
     assert_eq!(nodes.len(), 12 * 7, "every one of its twelve places, seven numbers each");

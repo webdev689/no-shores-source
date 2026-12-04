@@ -35,13 +35,8 @@ code:
   - crates/room/src/arrivals.rs#as_called
   - crates/room/src/arrivals.rs#up_the_way
   - crates/room/src/arrivals.rs#keep_arrivals
-  - crates/room/src/stands.rs#stand_sites
-  - crates/room/src/stands.rs#lift_sites
   - crates/room/src/packs.rs#pack
   - crates/room/src/packs.rs#room_pack
-  - crates/room/src/packs.rs#lay_dens
-  - crates/room/src/packs.rs#move_packs
-  - crates/room/src/smaller.rs#beside_bands
   - client/src/combat/foeArrivals.ts#arrivalLook
   - client/src/combat/airshipFlight.ts#shipPose
   - client/src/combat/crownLife.ts#crownState
@@ -94,9 +89,9 @@ The Grey Tithe holds the land: a garrison of its foes stands in every node but t
 (below), and its Tithe-Taker comes only with its raid on a hamlet; its ships sail every water but Overlook's home
 waters. The Lattice hold none
 either: they come under its crowns out of a Fissure while it is open ([[Public Events]]), and their leaders are never
-screened. Wildlife, the wild animals, are fodder that roams a patrol's ways and holds a few of a dungeon's rooms (In a
-room, below; [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): they attack on sight, fight the
-Grey Tithe where they meet, and are never screened.
+screened. Wildlife, the wild animals, are fodder that holds a few of a dungeon's rooms (In a room, below;
+[[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): they attack on sight, fight the Grey Tithe
+where they meet, and are never screened.
 
 ## The roster
 
@@ -264,19 +259,14 @@ through WebAssembly, so names, factions and weapons are read in one place.
 
 | Kind | Groups |
 |---|---|
-| Patrol area | three or four groups of two to four, each foe a Runner, Collector or Crossbowman, Minor or Major; and beside them two or three smaller groups (below), the square standing 16 at most |
-| Mission | the same, and a group of an Elite Enforcer and an Elite Reeve |
+| Patrol area | none |
+| Mission | three or four groups of two to four, each foe a Runner, Collector or Crossbowman, Minor or Major; and a group of an Elite Enforcer and an Elite Reeve |
 | Dungeon | three or four groups of two to four Majors and Elites (a Runner, Collector, Crossbowman or Enforcer Major; an Enforcer or Marksman Elite), and a Reeve as a Miniboss alone at the farthest post |
 | World boss | High Assessor Corvane at the farthest post, with four Majors about him (Runners, Collectors, Crossbowmen or Enforcers) |
 | Social space | none |
 
 - **Who stands where** is drawn from the room's seed, the course's mixed with the node's id, so every machine stands
   the same garrison in the same places.
-- **A patrol's smaller groups** (`smaller.rs`), drawn from a stream of their own after its bands, each kept only while
-  the square stands 16 or fewer: a lone Crossbowman sentry, a lone Runner scout, a Collector and a Runner, a Collector
-  and a Crossbowman, two Crossbowmen on watch, a Collector and two Runners; the lone foe a Major, the first of a pair
-  or three a Major and the rest Minors. The sentry and the watch hold their posts, their first facing the nearest spawn,
-  the rest round it facing out; the others walk beats as any group does.
 - **Levels and shields** ([[Garrisons Take the Gear Loop's Levels and Shields]]): each foe stands at a level drawn
   evenly from its island's band ([[Gear]], "Where foes stand"), raised by the difficulty its voyage set out at, and one
   foe in five, a Boss or a Miniboss never, with a shield of an element drawn evenly, holding half its health and growing
@@ -293,41 +283,10 @@ through WebAssembly, so names, factions and weapons are read in one place.
   clears the points within 20 m of it. Every foe stands at least 25 m from every spawn, inside the section, idle.
 - **A player stood again** is left be by the foes until their grace ends or they strike: no foe fights them and no
   foe's blow or shot strikes them (`Room::left_be`, `Room::graced`).
-- **Territories and runs** ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]): a patrol
-  zone's layout marks foes' sites, and its room stands a group of the Grey Tithe at each: its territories across the
-  zone, every area but where players arrive or pass (its landing, gates and entrances), where folk live and work the
-  land (a hamlet, a farm or a mill, which hold civilians only: [[Game]], "A patrol zone's folk"), where public events
-  are fought (wilds), a Breach's hollow and a guild's plot, at the area's middle ([[Layouts]],
-  "How a layout is planned"); and its runs' beats short of their end arenas, which hold their objective's site
-  ([[Layouts]], "Runs"). One in the garrison's own square stands none, its ground held already, and none within 60 m of
-  the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
-  150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
-  navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So no bake slows a room's opening. It is drawn as a
-  patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
-  raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
-  stands the same; it stands round the site's middle, or the nearest point of the lattice within 20 m where its foes
-  have room, walks a beat over the lattice round it, and stands again as any cleared group does, by airship under
-  the open sky once no player is within 40 m. One no player, standing or fallen, has come within 220 m of for 90 s,
-  its foes all idle and none arriving, is let go with its post, out of sight, cleared or not, and stands afresh,
-  already on the ground, when a player next comes within 150 m: so a zone's territories stand where its players are,
-  within the room's limit (`lift_sites`). A patrol's landing's own groups, its bands and smaller groups, are let go
-  the same way ([[The Landing's Groups Are Let Go as Territories Are]]), their posts kept, and each stands again as it
-  was laid, already on the ground, when a player next comes within 150 m and none within 40 m, its places in the
-  meantime the rest of the zone's (`stand_own`). A mission's, a dungeon's or a boss's node stands none. A site's group
-  is a band, never one of the smaller groups.
-- **Wildlife's packs** ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): a patrol lays its dens
-  once its sites, places, landings and public events are known: a point of a way each 150 m along it, 60 m past every
-  place's reach, 100 m from every Tithe site and every other den, 80 m from every landing and every dungeon's entrance,
-  inside its section and outside its own square, and 60 m past each public event's ground, twelve at most. Three hold a
-  pack at a time, drawn from the room's seed apart from every Tithe draw. A pack is of one kind, drawn evenly: three or
-  four giant rats, two or three bats, two or three spiders, or one or two scorpions; rats and bats all Minor, a pack of
-  spiders or scorpions led by a Major. A den holding a pack is a site and stands it as a territory stands its band, at
-  the island's levels, already on the ground, walking a beat along its way, and is let go as a territory is. A pack is
-  never made whole and never comes by airship: 120 s after its last animal fell it moves to a den holding none, not its
-  own, with no player within 150 m, and stands there when a player comes near; with no such den, its own once no player
-  is within 150 m of it. A den whose ground holds no post for its pack is given up, and its pack moves on as a fallen
-  one does. So a killed pack is replaced where no player sees it (`lay_dens`, `move_packs`).
+- **Wildlife's packs** ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): a pack is of one
+  kind, drawn evenly: three or four giant rats, two or three bats, two or three spiders, or one or two scorpions; rats
+  and bats all Minor, a pack of spiders or scorpions led by a Major (`pack`). Packs hold a dungeon's band rooms (In a
+  room, below).
 - **The beats**: every group patrols a beat from its post but a Boss's or a Miniboss's, which holds its post, the
   fight a player seeks out at the node's far end, its phases calling foes about it in a known place. A beat is the
   post and up to three more points of the lattice, each 12 to 30 m from the one before and 10 m from every other,
@@ -351,7 +310,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   along the walk ([[Dungeons]], "In the rooms"). A dungeon has no lattice to draw beats from, so its bands hold their
   posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band. One band room
   in four, never the end room, holds a pack of Wildlife of as many animals in place of its band, at the same places,
-  ranked as a patrol's pack, drawn from a stream of the room's own after the bands, so every band stays as it was
+  ranked as any pack, drawn from a stream of the room's own after the bands, so every band stays as it was
   drawn; a dungeon of two band rooms or more where none drew one holds one all the same, its room drawn
   (`pack_rooms`).
 - **The leash**: a garrison foe, a world boss and its escort too, gives its fight up (never inside a boss's ring while
@@ -370,9 +329,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   until it stands again: its places gather back at its post (at its fallback point or the last stand while its garrison
   gives ground there), its foes fighting elsewhere fall back to them, each fighter hand to hand holds near its place,
   coming for a target that stands near it a while, and its shooters hide longer between their looks out ([[Foes]], "Its
-  group"). In a patrol zone, as a Destiny patrol area resets once no one is near, it is made whole once no player has
-  come within 40 m of its post for 120 s, its living foes are idle and the living foes leave room for its fallen: they
-  stand at their places, it is led afresh, defends no more and walks its beat again.
+  group").
 - **The Grey Tithe's tactic**, its shield front: its shield-bearers hold the line before their target, and a leader that
   fights hand to hand, under a Miniboss, is screened by its lower ranks that fight hand to hand. While one of them that
   is not broken fights at its target, within its range and neither falling back nor holding ground away from it, the
@@ -399,22 +356,15 @@ through WebAssembly, so names, factions and weapons are read in one place.
   leave room for all of it; a garrison sent away calls none. No two places a garrison gives ground to stand within 1 m
   of each other or of a wave's where the floor round them has room: each is tried round three rings of twelve, 2.5 m
   apart, and in a pocket too small for them all the last go on their ring regardless.
-- **The ways' patrols**: in a patrol zone whose brief asks for them (the Saltgrass Downs), a foes' site on a way
-  ([[Layouts]], "How a layout is planned") stands its band as a territory's does as a player comes near, and walks
-  its beat along the way, over the points of the room's lattice within 4 m of it, and each metre of its ways between
-  them within 4 m too, so it keeps to a bend the mesh's way would cut across; the held map marks none, as it walks
-  ([[Held Map]], "On land").
 - **Standing again**: a group whose last foe has fallen stands again by airship under the open sky ("Arrivals"),
   whole and idle at its places at its post and its beat begun again from there, 120 s later (a group with a Miniboss or
   a Boss, 10 minutes later, so neither is farmed:
   [[Bosses and Dungeons Drop Items, Clears Pay, and Shapes Come From the Week's Abyss]]), once the room's living foes
-  leave room for all of it: in a patrol zone's open land on time, around any players still at its post
-  ([[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]]); in a dungeon, a run or a
-  mission's node once no player stands within 40 m of its post. In a dungeon run a band whose fall won a checkpoint
-  holds its ground instead while anyone is in the room; elsewhere, a mission's group among them, its checkpoint falls
-  back as it stands again ([[Revives]]).
-- **The limit**: a node's room holds 24 foes, its garrison and every foe its Boss calls counted; a patrol's 32, 8 more
-  for its territories standing near its players (48 in a zone that holds public events); a course's room 12.
+  leave room for all of it and no player stands within 40 m of its post. In a dungeon run a band whose fall won a
+  checkpoint holds its ground instead while anyone is in the room; elsewhere, a mission's group among them, its
+  checkpoint falls back as it stands again ([[Revives]]).
+- **The limit**: a node's room holds 24 foes, its garrison and every foe its Boss calls counted (40 in a zone that holds
+  public events); a course's room 12.
   Only the living count when a group stands again or a Boss calls, so the fallen, lying their ten seconds, never
   hold them back.
 
@@ -422,14 +372,14 @@ through WebAssembly, so names, factions and weapons are read in one place.
 
 Some foes stand already and others arrive, as in Destiny
 ([[Some Foes Stand Already, Others Arrive by the Tithe's Airships and the Lattice's Crystal]]; every number Claude's,
-in [[Foe Arrivals as Claude Builds Them]]). Already standing: a garrison as its room opens, a site's or a quest's
-group as a player comes near, an escort's ambush and a step's watchers, a dungeon's bands, the prologue's boarders,
+in [[Foe Arrivals as Claude Builds Them]]). Already standing: a garrison as its room opens, a quest's group as a
+player comes near, an escort's ambush and a step's watchers, a dungeon's bands, the prologue's boarders,
 companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
 
 - **By airship**, the Grey Tithe's, under the open sky (a node's land or an island's; nowhere else, where they stand as
-  they are stood): a garrison group standing again, a half-fallen patrol group's fallen, a mission's waves, the raid's
+  they are stood): a garrison group standing again, a mission's waves, the raid's
   waves and its tithe-taker ([[Public Events]]), a quest defence's waves ([[Quests]]), the War Horn's Assessor and his
-  four ([[Outposts]]), and a territory's group retaken (above). No foe comes on a timer
+  four ([[Outposts]]),. No foe comes on a timer
   ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]). A ship carries six at most; it comes in
   toward the nearest living player (swung up to 0.6 rad off that line), its flight 8 s; it hangs 16 m over the middle of
   its foes' places, lets the first down 1 s after it hangs and each next 0.5 s after, each built over 1 s; it lingers
@@ -541,8 +491,7 @@ comes, how high it hangs, and the ticks it set out, hangs, lets its last go and 
   baking a section's whole ring costs more time and memory than a room has. A garrison foe gives up a player who
   leaves the mesh more than 14 m from it; a foe a player asked for, or one a Boss called, chases them off it and walks
   straight.
-- Outside a patrol zone's open land a cleared group stands again only while no player is within 40 m of its post, so
-  a player waiting nearby holds it.
+- A cleared group stands again only while no player is within 40 m of its post, so a player waiting nearby holds it.
 - A wave is brought by airship and set down at least 25 m from every player: its room's navmesh has no ground beyond
   its square to walk it in from.
 - An airship and a crown are the page's drawing alone: nothing meets a ship's hull, and the room knows only the

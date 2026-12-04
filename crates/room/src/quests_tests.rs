@@ -500,13 +500,13 @@ fn a_group_300_m_from_the_spawn_stands_on_its_places_own_mesh_fights_there_and_w
 }
 
 #[test]
-fn a_patrols_own_garrison_stands_and_fights_the_same_whatever_meshes_its_places_add() {
+fn a_nodes_own_garrison_stands_and_fights_the_same_whatever_meshes_its_places_add() {
     let fought = |places: Vec<Place>| {
         let baked = places.first().cloned();
         let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
         let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
         let id = ("saltgrass-downs", None);
-        let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, id);
+        let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Mission, id);
         room.set_places(places);
         if let Some(place) = baked {
             baked_ground(&mut room, &place, place.radius);

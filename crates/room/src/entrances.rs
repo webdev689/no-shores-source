@@ -208,7 +208,7 @@ fn across_box(block: &Block, from: [f64; 2], to: [f64; 2]) -> Option<(f64, f64)>
 }
 
 /// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns), the
-/// spots things stand at (its resources, its foes' sites), its ways, and the entrances laid before them; and the way
+/// spots things stand at (its resources), its ways, and the entrances laid before them; and the way
 /// they lie toward (east, south, of length 1), if any.
 pub(crate) struct Keeps<'a> {
     pub blocks: &'a [Block],
@@ -389,15 +389,14 @@ pub(crate) fn laid(
 }
 
 impl Room {
-    /// What this room's entrances keep clear of: its boxes, `ring`, `spawns`, `spots` and its foes' sites, and its
-    /// ways, as its node's file set them before its entrances.
+    /// What this room's entrances keep clear of: its boxes, `ring`, `spawns`, `spots` and its ways, as its node's file
+    /// set them before its entrances.
     pub(crate) fn keeps<'a>(&'a self, ring: &'a [[f64; 2]], spawns: &[[f64; 2]], spots: &[[f64; 2]]) -> Keeps<'a> {
-        let sites = self.foe_sites.iter().map(|site| site.at);
         Keeps {
             blocks: &self.blocks,
             ring,
             landings: spawns.to_vec(),
-            spots: spots.iter().copied().chain(sites).collect(),
+            spots: spots.to_vec(),
             ways: &self.quests.paths,
             // A mouth held back still stands where it would, so the next keeps clear of it as well.
             laid: self

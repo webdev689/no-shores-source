@@ -40,8 +40,6 @@ pub(crate) struct NodeFile {
     #[serde(flatten)]
     pub(crate) finds: finds_door::Finds,
     #[serde(default)]
-    pub(crate) foes: Vec<[f64; 2]>,
-    #[serde(default)]
     pub(crate) places: Vec<gear::quests::Place>,
     #[serde(default)]
     pub(crate) headings: std::collections::BTreeMap<String, f64>,
@@ -99,7 +97,6 @@ pub fn open_node(text: &[u8]) -> bool {
     room.shape_spots = node.shape_spots;
     room.set_places(node.places);
     room.set_headings(node.headings);
-    room.set_foe_sites(&node.foes);
     room.set_paths(node.paths);
     if let Some(grounds) = node.grounds {
         room.open_public(&node.id, grounds.into(), levels);
@@ -115,9 +112,6 @@ pub fn open_node(text: &[u8]) -> bool {
             node.breakables.into_iter().map(|each| (each.kind, each.at, each.boxes)).collect();
         room.lay_breakables(&laid);
     }
-    // Its dens lie clear of its sites, places, landings and public events, so they are laid once all are set; and
-    // after its dungeons' entrances, which keep clear of its sites, so the dens move none of them.
-    room.lay_dens();
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }

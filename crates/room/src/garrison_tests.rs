@@ -5,7 +5,7 @@ use combat::sight::wrap;
 use movement::Block;
 use serde_json::json;
 
-const KINDS: [NodeKind; 4] = [NodeKind::Patrol, NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
+const KINDS: [NodeKind; 3] = [NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
 
 /// Land rising 300 m a kilometre east and south, over 4 km square round the origin.
 pub(crate) fn sloped() -> Floor {
@@ -42,13 +42,9 @@ pub(super) fn levelled(kind: NodeKind, id: &str, levels: (u8, u8)) -> Room {
     Room::garrisoned(sloped(), Vec::new(), section(), kind, (id, Some(levels)))
 }
 
-/// Each group's foes as the seed draws them, in the order they stand: a patrol's bands, then the smaller groups
-/// beside them.
+/// Each group's foes as the seed draws them, in the order they stand.
 fn drawn(kind: NodeKind, id: &str) -> Vec<Vec<(u8, Rank)>> {
-    let bands = groups(kind, &mut draws_of(node_seed(id)));
-    let stood = bands.iter().map(|band| band.members.len()).sum();
-    let smaller = smaller::beside_bands(kind, node_seed(id), stood);
-    bands.into_iter().chain(smaller).map(|group| group.members).collect()
+    groups(kind, &mut draws_of(node_seed(id))).into_iter().map(|group| group.members).collect()
 }
 
 fn feet(foe: &FoeSeen) -> [f64; 2] {
@@ -71,14 +67,6 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
                 && groups.iter().all(|members| (2..=4).contains(&members.len()) && tithe_land(members, ranks))
         };
         match kind {
-            NodeKind::Patrol => {
-                let smaller = |members: &Vec<(u8, Rank)>| smaller::SMALLER.iter().any(|(drawn, _)| drawn == members);
-                let at = groups.iter().position(smaller).expect("smaller groups beside its bands");
-                assert!(bands(&groups[..at], &[Minor, Major]), "{groups:?}");
-                assert!(groups[at..].iter().all(smaller) && (1..=3).contains(&(groups.len() - at)), "{groups:?}");
-                let square = groups.iter().map(Vec::len).sum::<usize>();
-                assert!(square <= smaller::SQUARE_MOST, "its square stands {square}");
-            }
             NodeKind::Mission => {
                 assert_eq!(groups.last().unwrap(), &[(ENFORCER, Elite), (REEVE, Elite)]);
                 assert!(bands(&groups[..groups.len() - 1], &[Minor, Major]), "{groups:?}");
@@ -105,11 +93,8 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
             assert!(room.nav.nearest_point([x, y, foe.fighter.body.z]).is_some(), "on the navmesh");
         }
         for post in &room.garrison {
-            // A patrol's sentry and its watch hold their posts too (`smaller.rs`).
-            let drawn: Vec<(u8, Rank)> = post.members.iter().map(|&(number, rank, ..)| (number, rank)).collect();
-            let watch = smaller::SMALLER.iter().any(|(members, holds)| *holds && drawn == *members);
-            let holds = post.members[0].1 >= Miniboss || watch;
-            assert_eq!(post.beat.is_none(), holds, "{kind:?}: a great foe's group, a sentry and a watch hold");
+            let holds = post.members[0].1 >= Miniboss;
+            assert_eq!(post.beat.is_none(), holds, "{kind:?}: a great foe's group holds");
             for (index, &(_, _, place, facing)) in post.members.iter().enumerate() {
                 let toward = match (&post.beat, index) {
                     (None, 0) => {
@@ -129,6 +114,7 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
         }
     }
     assert!(node(NodeKind::Social, "glade").foes_seen().next().is_none(), "a social space holds no garrison");
+    assert!(node(NodeKind::Patrol, "glade").foes_seen().next().is_none(), "nor a patrol");
 }
 
 #[test]
@@ -202,34 +188,7 @@ pub(crate) fn baked_ground(room: &mut Room, place: &gear::quests::Place, reach: 
 }
 
 #[test]
-fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_around_a_player_at_its_post() {
-    let mut room = node(NodeKind::Patrol, "glade");
-    let player = room.join().unwrap();
-    stand_player(&mut room, player, [-150.0, -150.0]);
-    let before: Vec<FoeSeen> = room.foes_seen().filter(|foe| room.garrison[0].standing.contains(&foe.foe)).collect();
-    clear(&mut room, 0);
-    run(&mut room, 1);
-    let fell = room.clock();
-    assert_eq!(room.garrison[0].cleared_at, Some(fell));
-    let at = room.garrison[0].at;
-    stand_player(&mut room, player, [at[0] + CLEAR_AROUND - 1.0, at[1]]);
-    run(&mut room, STAND_AGAIN - 1);
-    assert!(room.garrison[0].cleared_at.is_some(), "not before two minutes");
-    run(&mut room, 1);
-    assert_eq!(room.garrison[0].cleared_at, None, "on time, around the player still at its post: the owner's");
-    let again: Vec<FoeSeen> = room.foes_seen().filter(|foe| room.garrison[0].standing.contains(&foe.foe)).collect();
-    assert_eq!(again.len(), before.len());
-    for (new, old) in again.iter().zip(&before) {
-        assert!(new.foe != old.foe && new.alert == 0 && !new.fighter.dead());
-        assert_eq!(
-            (new.foe_type, new.rank, feet(new), new.fighter.body.facing),
-            (old.foe_type, old.rank, feet(old), old.fighter.body.facing)
-        );
-    }
-}
-
-#[test]
-fn outside_a_patrol_zone_a_cleared_group_waits_for_no_player_within_40_m_before_it_stands_again() {
+fn a_cleared_group_waits_for_no_player_within_40_m_before_it_stands_again() {
     let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     stand_player(&mut room, player, [-150.0, -150.0]);
@@ -248,9 +207,7 @@ fn outside_a_patrol_zone_a_cleared_group_waits_for_no_player_within_40_m_before_
 fn a_node_s_room_holds_more_foes_than_a_course_s_counting_only_the_living_when_a_group_stands_again() {
     assert_eq!(Room::new(Vec::new(), (0.0, 0.0)).foes_most, FOES_MOST);
     assert_eq!((node(NodeKind::Mission, "glade").foes_most, FOES_MOST, NODE_FOES_MOST), (NODE_FOES_MOST, 12, 24));
-    // A patrol keeps room besides for its territories' groups.
-    let mut room = node(NodeKind::Patrol, "glade");
-    assert_eq!((room.foes_most, crate::PATROL_FOES_MOST), (crate::PATROL_FOES_MOST, 32));
+    let mut room = node(NodeKind::Mission, "glade");
     clear(&mut room, 0);
     let group = room.garrison[0].members.len();
     let far = [-150.0, -150.0, room.floor.height_at(-150.0, -150.0)];

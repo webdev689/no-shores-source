@@ -98,7 +98,7 @@ fn a_patrols_barrel_walls_a_body_until_a_players_swing_smashes_it_and_its_blocks
     let blocks = room.finds.breakables.blocks[number].clone();
     assert!(!blocks.is_empty() && blocks.iter().all(|block| room.blocks.all().contains(block)), "in the course");
     assert!(!room_there(&room, each.at), "no body stands in it");
-    let foe = *room.foes.keys().next().expect("a foe");
+    let foe = room.stand_foe_at(::foes::roster::RUNNER, 2, (0.0, 0.0), 0.0, 0).expect("a foe");
     assert!(!room.break_at(foe, middle(each.at), 0.5), "a foe's blow never breaks one");
     stand_beside(&mut room, player, each.at);
     let striker = *room.fighter(player).expect("in");

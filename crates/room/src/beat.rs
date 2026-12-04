@@ -50,21 +50,15 @@ pub(crate) fn near_on((nav, floor): (&NavMesh, &Floor), from: [f64; 3], (x, y): 
     on(floor.height_under(x, y, from[2])).or_else(|| on(from[2])).map_or(from, |near| floor.standing_clear(near))
 }
 
-/// The section a beat keeps inside, and where it is given one, the ground each metre of its ways keeps to (a way's
-/// patrol's: its way's).
-pub(crate) type Kept<'a> = (&'a Section, Option<&'a dyn Fn(f64, f64) -> bool>);
-
-/// Where a group's post is laid: its section, the lattice its beat is drawn from, and where it is given one, the ground
-/// its beat's ways keep to (`Kept`).
-pub(crate) type Laid<'a> = (&'a Section, &'a [(f64, f64)], Option<&'a dyn Fn(f64, f64) -> bool>);
+/// Where a group's post is laid: its section, which its beat keeps inside, and the lattice its beat is drawn from.
+pub(crate) type Laid<'a> = (&'a Section, &'a [(f64, f64)]);
 
 /// The navmesh's way from one point to another, if every metre of it keeps inside the section, SPREAD inside its edge,
 /// and SPAWN_CLEAR and SPREAD from every spawn, as a group walking it round its leader needs.
-fn clear_way(nav: &NavMesh, from: [f64; 3], to: [f64; 3], (section, keep): Kept) -> Option<Vec<[f64; 3]>> {
+fn clear_way(nav: &NavMesh, from: [f64; 3], to: [f64; 3], section: &Section) -> Option<Vec<[f64; 3]>> {
     let way = nav.find_path(from, to)?;
     let clear = |x: f64, y: f64| {
-        keep.is_none_or(|keep| keep(x, y))
-            && inside(&section.ring, x, y)
+        inside(&section.ring, x, y)
             && distance_to_ring(&section.ring, x, y) >= SPREAD
             && section.spawns.iter().all(|&spawn| apart([x, y], spawn) >= SPAWN_CLEAR + SPREAD)
     };
@@ -86,7 +80,7 @@ impl Beat {
         (nav, floor): (&NavMesh, &Floor),
         post: [f64; 3],
         open: &[(f64, f64)],
-        (section, keep): Kept,
+        section: &Section,
         draws: &mut Mulberry32,
     ) -> Option<Beat> {
         let mut points = vec![post];
@@ -107,14 +101,14 @@ impl Beat {
             }
             let &(x, y) = near[((draws.draw() * near.len() as f64) as usize).min(near.len() - 1)];
             let Some(point) = nav.nearest_point([x, y, floor.height_at(x, y)]) else { continue };
-            if let Some(way) = clear_way(nav, last, point, (section, keep)) {
+            if let Some(way) = clear_way(nav, last, point, section) {
                 points.push(point);
                 ways.push(way);
             }
         }
         // The way back to the post closes the round; a last point with no clear way back is given up.
         while points.len() > 1 {
-            if let Some(way) = clear_way(nav, points[points.len() - 1], post, (section, keep)) {
+            if let Some(way) = clear_way(nav, points[points.len() - 1], post, section) {
                 ways.push(way);
                 return Some(Beat::round(&points, &ways));
             }

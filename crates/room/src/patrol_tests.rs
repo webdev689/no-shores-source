@@ -42,28 +42,6 @@ fn spent(room: &Room, player: PlayerId, node: u8) -> bool {
 }
 
 #[test]
-fn a_patrol_stands_no_camps_of_its_own_its_fights_are_its_garrisons() {
-    let (mut room, _) = patrol(Difficulty::Abyss);
-    for _ in 0..600 {
-        room.tick();
-    }
-    assert!(room.foes.is_empty(), "with a player in it a minute, no camp stood");
-    assert_eq!(room.nodes().len(), 12, "its nodes keep their places");
-    // Garrisoned, as a patrol zone's room is: every foe it stands is its garrison's.
-    let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
-    let mut garrisoned = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, ("downs", None));
-    garrisoned.start_patrol("downs", 0, &[]);
-    garrisoned.join().expect("a room with space");
-    for _ in 0..600 {
-        garrisoned.tick();
-    }
-    let posted: Vec<FighterId> = garrisoned.garrison.iter().flat_map(|post| post.standing.iter().copied()).collect();
-    assert!(!posted.is_empty(), "its garrison stands");
-    assert!(garrisoned.foes.keys().all(|id| posted.contains(id)), "no foe but its garrison's");
-}
-
-#[test]
 fn every_node_stands_for_everyone_and_one_gathered_is_spent_for_its_gatherer_alone_until_it_returns() {
     let (mut room, player) = patrol(Difficulty::Normal);
     let at = |room: &Room| room.nodes().iter().map(|node| [node.x, node.y]).collect::<Vec<_>>();

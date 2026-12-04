@@ -73,7 +73,7 @@ fn ground(ground: Ground) -> (Room, crate::PlayerId) {
             Room::new(blocks, start)
         }
         Ground::Node => {
-            let mut room = node(NodeKind::Patrol, "glade");
+            let mut room = node(NodeKind::Mission, "glade");
             let at = room.garrison[0].at;
             room.foes.clear();
             room.garrison.clear();

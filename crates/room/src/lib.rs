@@ -104,7 +104,7 @@ pub use entrances::Entrance;
 pub use find_holds::{CHEST_REACH, FIND_HEIGHT, OPEN_TICKS, SEARCH_REACH, SEARCH_TICKS};
 pub use finds::{ChestPlace, Holder};
 pub use floor::{Floor, standing_on};
-pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, PATROL_FOES_MOST, SHIELD_SHIFT};
+pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, SHIELD_SHIFT};
 pub use forest_dungeon::{BEFORE_DOOR_M, BlockDoor, door_of, door_placement, dungeon_tier, holds_dungeon};
 pub use forest_room::{ForestAsk, ForestBlock, RIDE_REACH_M, WAY_REACH_M, forest_ground};
 pub use forest_waves::{Waves, barren, waves_at};
@@ -215,10 +215,6 @@ pub struct Room {
     pub counters: Option<Vec<asks::Counter>>,
     pub(crate) stall: Option<[f64; 2]>,
     pub(crate) gather: gather::Nodes,
-    /// A patrol's foes' sites, each with whether its group has stood there yet (`stands.rs`).
-    pub(crate) foe_sites: Vec<garrison::Site>,
-    /// Since when no player has come near each half-fallen patrol group, by its first foe as it stood (`stands.rs`).
-    pub(crate) unvisited: BTreeMap<FighterId, u64>,
     pub(crate) drops: Vec<Drop>,
     pub(crate) spells: spells::Spells,
     /// The difficulty its voyage set out at; whether it is a patrol, whose gathered nodes return (`patrol.rs`); and
@@ -338,8 +334,6 @@ impl Room {
             counters: None,
             stall: None,
             gather: gather::Nodes::default(),
-            foe_sites: Vec::new(),
-            unvisited: BTreeMap::new(),
             drops: Vec::new(),
             spells: spells::Spells::default(),
             difficulty: gear::Difficulty::Normal,

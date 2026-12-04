@@ -103,7 +103,7 @@ pub fn dead_of(tract: &Tract, block: (&str, u64, u32)) -> (Vec<Dead>, Marks) {
 fn bands_of(kind: &str, posts: usize, depth: u8, draws: &mut Mulberry32) -> Vec<Group> {
     let (members, elites) = roster_of(depth);
     let member = |draws: &mut Mulberry32| members[index(draws, members.len())];
-    let walking = |members| Group { members, leads: false, farthest: false, holds: false };
+    let walking = |members| Group { members, leads: false, farthest: false };
     match kind {
         "village" => (0..posts)
             .map(|nth| {
@@ -175,7 +175,7 @@ impl Room {
             let count = tract.posts.len();
             for post in (0..count).map(|turn| (nth + turn) % count).filter(|&post| !taken[post]) {
                 let [x, y] = tract.posts[post];
-                let laid = (&section, lattice.as_slice(), None);
+                let laid = (&section, lattice.as_slice());
                 if let Some(stood) = self.post_at(band, (x, y), laid, (&mut draws, &mut beats)) {
                     self.garrison.push(stood);
                     taken[post] = true;

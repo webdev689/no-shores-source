@@ -7,7 +7,7 @@
 //! A mission's reserve comes in a wave as it falls back and another as it makes its last stand, hunting the players.
 
 use super::beat::near_on;
-use super::{PATROL, POSTS_APART, Post, SPAWN_CLEAR, SPREAD, draws_of, gird_of, ground_middle, index, open_points};
+use super::{BAND, POSTS_APART, Post, SPAWN_CLEAR, SPREAD, draws_of, gird_of, ground_middle, index, open_points};
 use crate::{Room, foes::MeshRoutes};
 use ::foes::roles::Role;
 use ::foes::tuning::{DEFEND, ENGAGE_RANGE};
@@ -499,7 +499,7 @@ impl Room {
         let (called, levels) = (encounter.called, encounter.levels);
         let mut draws = draws_of(self.world_seed ^ WAVE_STREAM ^ u64::from(called));
         let size = 2 + index(&mut draws, 3);
-        let members: Vec<(u8, Rank)> = (0..size).map(|_| PATROL[index(&mut draws, PATROL.len())]).collect();
+        let members: Vec<(u8, Rank)> = (0..size).map(|_| BAND[index(&mut draws, BAND.len())]).collect();
         if self.living_foes() + members.len() > self.others_most() {
             return;
         }

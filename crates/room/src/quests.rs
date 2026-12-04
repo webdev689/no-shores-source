@@ -45,8 +45,6 @@ pub(crate) struct QuestGround {
     /// them; each player's step running here, and the figure each saw arrive; the wards standing, which no snapshot
     /// shows; and the foes that drop nothing, a failed defence's.
     pub paths: Vec<Vec<[f64; 2]>>,
-    /// The dens along those paths that Wildlife's packs move between (`packs.rs`).
-    pub dens: Vec<[f64; 2]>,
     pub ways: BTreeMap<(String, String), Vec<[f64; 2]>>,
     pub steps: BTreeMap<PlayerId, crate::steps::Step>,
     pub arrived: BTreeMap<PlayerId, crate::steps::Figure>,
