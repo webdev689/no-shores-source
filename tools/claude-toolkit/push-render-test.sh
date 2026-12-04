@@ -23,7 +23,7 @@ git config push.negotiate false
 cp "$top/tools/claude-toolkit/git-hooks/pre-push" .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 mkdir -p .github/workflows tools/forge
 cp "$top/.github/workflows/figures.yml" .github/workflows/
-cp "$top/tools/forge_publish.py" "$top/tools/r2.py" tools/
+cp "$top/tools/forge_publish.py" "$top/tools/forge_dark.py" "$top/tools/r2.py" tools/
 printf 'idle\n\nclassic\n' >tools/forge/figures-request.txt
 git add -A && git commit -qm base && git push -q origin main
 fail=0

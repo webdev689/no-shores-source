@@ -23,6 +23,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Run with -I, the script's own folder is not on the path: R2's door sits beside it.
 sys.path.insert(0, HERE)
+from forge_dark import dark_strips  # noqa: E402
 from r2 import PUBLIC, published, put  # noqa: E402
 
 REPO = os.path.dirname(HERE)
@@ -452,56 +453,6 @@ def merge_figures(looks, own, claimed, beside=False):
     looks.setdefault('depth', own.get('depth'))
 
 
-# A colour strip is dark when no drawn texel has a channel this bright: a runner's failed colour pass drew 0 to 8 where
-# the layer's idle strip spans 8 to 232.
-DARK = 16
-
-
-def brightest(data):
-    """The brightest channel of any drawn texel of a strip (its PNG or WebP bytes), None when it draws none."""
-    from PIL import Image
-
-    picture = Image.open(io.BytesIO(data)).convert('RGBA')
-    drawn = picture.getchannel('A').point(lambda a: 255 if a else 0)
-    if drawn.getbbox() is None:
-        return None
-    lit = Image.composite(picture.convert('RGB'), Image.new('RGB', picture.size), drawn)
-    return max(high for _low, high in lit.getextrema())
-
-
-def dark_strips(drawn):
-    """Each strip of `drawn` ((body, layer, move): its colour strip's path) drawn dark while its layer's idle strip is
-    not: the idle strip from the same lay-in, else the studio's, else, only for a dark strip, the published one."""
-    found, packs, published_index = [], {}, []
-    for (body, layer, anim), path in sorted(drawn.items()):
-        if anim == 'idle':
-            continue
-        with open(path, 'rb') as file:
-            light = brightest(file.read())
-        if light is None or light >= DARK:   # a move the layer draws nothing in is not dark
-            continue
-        idle = drawn.get((body, layer, 'idle'), os.path.join(ART, 'studio', 'forge', 'layers', body, f'{layer}_idle.png'))
-        if os.path.exists(idle):
-            with open(idle, 'rb') as file:
-                data = file.read()
-        else:
-            if not published_index:
-                with open(MANIFEST) as file:
-                    manifest = json.load(file)
-                published_index[:] = [manifest, json.loads(published(manifest, manifest['index']))]
-            manifest, index = published_index
-            where = index['pictures'].get(f'forge/layers/{body}/{layer}_idle.png')
-            if where is None:   # no idle strip anywhere to measure it by
-                continue
-            pack, offset, length = where[:3]
-            if pack not in packs:
-                packs[pack] = published(manifest, index['packs'][pack])
-            data = packs[pack][offset:offset + length]
-        if (brightest(data) or 0) >= DARK:
-            found.append(f'{layer} in {anim} ({body})')
-    return found
-
-
 def figures(folders):
     """Every figures job's folder laid in beside the studio's, for `add` to publish: its strips, and its index merged
     (`merge_figures`), the classic set's first. A colour strip drawn dark while its layer's idle strip is not stops
@@ -528,7 +479,7 @@ def figures(folders):
                 for anim in moves:
                     drawn[name, layer, anim] = os.path.join(folder, name, f'{layer}_{anim}.png')
         jobs.append((folder, own))
-    dark = dark_strips(drawn)
+    dark = dark_strips(drawn, ART, MANIFEST, published)
     if dark:
         sys.exit(f'drawn dark while their idle strips are not, as a colour pass that failed draws: {", ".join(dark)}. '
                  'Draw those layers and moves again, then lay the run in.')
