@@ -65,12 +65,18 @@ fn the_rooms_numbers_are_written_for_the_page() {
             (kind.hull().name.to_owned(), serde_json::json!({ "bow": arms.bow, "stern": arms.stern }))
         })
         .collect();
+    // The forest's reaches and stands, and the refusals of its ways.
+    let forest = serde_json::json!({
+        "wayReachM": crate::WAY_REACH_M, "rideReachM": crate::RIDE_REACH_M,
+        "insideWayM": crate::forest_room::INSIDE_WAY_M, "beforeDoorM": crate::forest_dungeon::BEFORE_DOOR_M,
+        "fallen": Refusal::Fallen as u8, "noTrek": Refusal::NoTrek as u8, "wavesStanding": Refusal::WavesStanding as u8,
+    });
     // The rod's flight, bite and nearest line, and where a cast 7.5 m from (3, -2) along 120 degrees lands.
     let rod = serde_json::json!({
         "tugS": fishing::tuning::TUG_S, "flyS": fishing::tuning::FLY_S, "lineNearM": fishing::tuning::LINE_NEAR_M,
         "landing": fishing::tuning::landing([3.0, -2.0], 120.0, 7.5),
     });
-    let written = serde_json::json!({
+    let mut written = serde_json::json!({
         "climaxes": [fissure::WARDEN_NAME, raid::MARROW_NAME],
         "spires": fissure::SPIRES,
         "spireSunk": fissure::SPIRE_SUNK,
@@ -99,11 +105,6 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "searchTicks": crate::find_holds::SEARCH_TICKS,
         "bodyModel": crate::forest_dead::BODY_MODEL,
         "noteReach": crate::forest_dead::NOTE_REACH_M,
-        "forest": {
-            "wayReachM": crate::WAY_REACH_M, "rideReachM": crate::RIDE_REACH_M,
-            "insideWayM": crate::forest_room::INSIDE_WAY_M, "beforeDoorM": crate::forest_dungeon::BEFORE_DOOR_M,
-            "fallen": Refusal::Fallen as u8, "noTrek": Refusal::NoTrek as u8, "wavesStanding": Refusal::WavesStanding as u8,
-        },
         "markedDeeper": gear::forest_week::MARKED_DEEPER,
         "cacheDeeper": gear::forest_week::CACHE_DEEPER,
         "paces": crate::sea::PACES,
@@ -122,8 +123,9 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "crackTicks": [combat::anima::LASH_TICKS.0, combat::anima::LASH_TICKS.1],
         "breachBell": ::foes::roster::BELL,
         "breachWatcher": ::foes::roster::IDOL,
-        "fishing": rod,
     });
+    // Set apart, the one macro being at its depth.
+    (written["forest"], written["fishing"]) = (forest, rod);
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/room-numbers.json"), written.to_string()).expect("written");
