@@ -1,5 +1,5 @@
 ---
-id: 568
+id: 573
 title: "A drafted PR text claimed a push step ([skip actions]) that was then dropped; drafts were applied only by luck of a re-read"
 status: open
 type: process-gap
