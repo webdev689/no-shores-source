@@ -54,7 +54,7 @@ code:
   - client/src/network/passageMessages.ts#passageSeenOf
   - client/src/network/passageRoomDoor.ts#passageAsk
   - server/roomNames.ts#passageRoomName
-  - client/src/game/passages/passageEnter.ts#joinPassage
+  - client/src/game/explore/roomJoin.ts#joinCopies
   - client/src/game/passages/passageGame.ts#PassageGame
   - client/src/game/passages/passageEnter.ts#enterZone
   - client/src/game/passages/passageReach.ts#mouthAt

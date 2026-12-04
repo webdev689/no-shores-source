@@ -3,8 +3,18 @@
 // room takes it from (crates/room `forest_room.rs`); where a block stands the player; the room's answer to an ask of
 // them, heard on the trip in the gear; and the words its prompts and its veil say.
 import type { TrekState } from '../../network/forestMessages.ts';
+import type { GearState } from '../../network/gearMessages.ts';
+import type { Foot } from '../foot.ts';
 import type { ForestDoor, ForestDungeonDoor, ForestTract } from '../../rules/forestRules.ts';
 import type { NodeInfo } from '../worldData.ts';
+
+/** The player's gear as their room last said it, online or alone: a trip is played alone too. */
+export function gearOf(foot: Foot | null): GearState | null {
+  return foot ? (foot.held.gear ?? foot.held.alone) : null;
+}
+
+/** Said of an ask made while the last still awaits its answer, which it is not sent beside. */
+export const AWAITING = 'Still waiting on an answer.';
 
 type Point = readonly [number, number];
 

@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Foot } from '../foot.ts';
 import type { GearAsk } from '../../network/gearMessages.ts';
-import { AWAITING, PassageAsks } from './passageAsks.ts';
+import { AWAITING } from '../explore/forestWays.ts';
+import { PassageAsks } from './passageAsks.ts';
 
 test('an ask made while the last awaits its answer is not sent, and the player is told why', () => {
   const told: string[] = [];
