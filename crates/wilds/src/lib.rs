@@ -7,12 +7,14 @@
 
 mod dress;
 pub mod forest;
+mod pond;
 mod shape;
 mod sites;
 pub mod tract;
 pub mod venture;
 
 pub use forest::{Forest, TractKind, forest, forests, notes};
+pub use pond::{POND_CLEAR_M, Pond};
 pub use tract::{Door, Tract};
 pub use venture::{Stop, Venture};
 

@@ -31,6 +31,15 @@ export interface ForestBare {
   readonly reach: number;
 }
 
+/** A block's pond (crates/wilds `pond.rs`): its middle, the height its water stands at and its bed's under the middle,
+ *  and how far round its middle nothing grows. */
+export interface ForestPond {
+  readonly at: Point2;
+  readonly level: number;
+  readonly bed: number;
+  readonly reach: number;
+}
+
 /** One of a block's dead (crates/room `forest_dead.rs`): where it lies and the way it faces, what it is (posed where
  *  it fell, beside a note to read, or to search), its note's place among the notes (a note's alone) and the number
  *  its look is drawn from. */
@@ -47,8 +56,9 @@ export interface ForestDead {
  *  stand as, where nothing grows (under a cave's roof), the square its ground is laid in, its trail and how far either
  *  side of it is kept clear, where a body arrives and faces, its way in and its way on, whether it is barren (the
  *  Grey Tithe's waves shut its way on until the last is down), its dungeon's door, where it has one, its dead,
- *  where its questline's marked body lies and its cache stands, and its life skills' nodes in the room's order, as an
- *  island's plan lists them (`islePlan.ts`): the placement each is, and 0 a tree or 2 a fern. */
+ *  where its questline's marked body lies and its cache stands, its life skills' nodes in the room's order, as an
+ *  island's plan lists them (`islePlan.ts`): the placement each is, and 0 a tree or 2 a fern; and its pond, where it
+ *  holds one. */
 export interface ForestTract {
   readonly stop: { readonly depth: number; readonly kind: string; readonly name: string };
   readonly climate: string;
@@ -70,6 +80,7 @@ export interface ForestTract {
   readonly dead: readonly ForestDead[];
   readonly marks: { readonly body: Point2; readonly cache: Point2 };
   readonly nodes: readonly (readonly [placement: number, growth: number])[];
+  readonly pond: ForestPond | null;
 }
 
 /** Every block a body stands against in a tract: its modules' and its dungeon's door's. */
@@ -111,6 +122,20 @@ const doorOf = (value: unknown, what: string): ForestDoor => {
 };
 
 const TIERS: readonly Tier[] = ['normal', 'elite', 'abyss'];
+
+/** A block's pond as the room module answers it: its water over its bed; null where the block holds none. */
+const pondOf = (value: unknown): ForestPond | null => {
+  if (value === null) return null;
+  const raw = objectOf(value, "tract's pond");
+  const [level, bed, reach] = [
+    finite(raw.level, "pond's level"),
+    finite(raw.bed, "pond's bed"),
+    finite(raw.reach, "pond's reach"),
+  ];
+  if (!(level > bed)) fail(`pond's water ${level} stands over no bed at ${bed}`);
+  if (!(reach > 0)) fail(`pond's reach ${reach} keeps nothing clear`);
+  return { at: point(raw.at, "pond's middle"), level, bed, reach };
+};
 
 /** A block's dungeon's door as the room module answers it; null where the block has none. */
 const dungeonDoorOf = (value: unknown): ForestDungeonDoor | null => {
@@ -183,6 +208,7 @@ export function readForestTract(answer: string): ForestTract | null {
     dead: list(raw.dead, 'dead', deadOf),
     marks: { body: point(marks.body, "the marked body's place"), cache: point(marks.cache, "the cache's place") },
     nodes: list(raw.nodes, 'nodes', nodeOf),
+    pond: pondOf(raw.pond ?? null),
   };
 }
 

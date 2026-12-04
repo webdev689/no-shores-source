@@ -40,12 +40,14 @@ pub const ACT_REACH_MORE_M: f64 = 1.0;
 /// How long an act stands at most, ticks: thirty seconds, past which one no page said done ends.
 pub const ACT_MOST_TICKS: u64 = 30 * 60;
 
-/// How a node looks: a piece of a sea island's dressing, by its place in the island's plan; or a resource's pile, by
-/// its place in the catalogue, where a layout or a dungeon stands one.
+/// How a node looks: a piece of a sea island's dressing, by its place in the island's plan; a resource's pile, by its
+/// place in the catalogue, where a layout or a dungeon stands one; or nothing but the water it is (a block's pond, a
+/// dungeon's pool), by the resource whose island's table it draws from where the room names no place, as a pile's.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Look {
     Placement(u32),
     Picture(u8),
+    Water(u8),
 }
 
 /// A node in a room: where it stands, its foot's height on the floor it stands on, the skill that works it, and how it
@@ -101,6 +103,14 @@ impl MaterialNode {
     pub fn pictured(&self) -> Option<u8> {
         match self.look {
             Look::Picture(resource) => Some(resource),
+            Look::Placement(_) | Look::Water(_) => None,
+        }
+    }
+
+    /// The resource whose island's table it draws from where the room names no place: its pile's or its water's.
+    fn drawn_as(&self) -> Option<u8> {
+        match self.look {
+            Look::Picture(resource) | Look::Water(resource) => Some(resource),
             Look::Placement(_) => None,
         }
     }
@@ -129,10 +139,10 @@ impl Room {
     }
 
     /// The table a node draws from: the room's place's, else its island's, else that of the island whose resource its
-    /// pile pictures.
+    /// pile pictures or its water draws as.
     fn table_of(&self, node: &MaterialNode) -> Option<&'static Table> {
         let resources = &catalogue().resources;
-        let pictured = node.pictured().and_then(|resource| resources.get(usize::from(resource)));
+        let pictured = node.drawn_as().and_then(|resource| resources.get(usize::from(resource)));
         let place = self.gather.place.or(self.island).or(pictured.map(|resource| resource.continent.as_str()));
         place.and_then(gear::skills::table)
     }
@@ -321,4 +331,4 @@ pub(crate) mod act_tests;
 mod full_tests;
 #[cfg(test)]
 #[path = "sites_tests.rs"]
-mod sites_tests;
+pub(crate) mod sites_tests;

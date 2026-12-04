@@ -17,6 +17,8 @@ code:
   - crates/room/src/gather/fishing.rs#land_line
   - crates/room/src/gather/fishing.rs#keep_angling
   - crates/room/src/gather/sites.rs#DUNGEON_NODES
+  - crates/room/src/gather/sites.rs#dungeon_waters
+  - crates/wilds/src/pond.rs#pond
   - crates/protocol/messages.fbs
   - crates/room-wasm/src/fishing_door.rs#fish_step
   - crates/room-wasm/src/fishing_door.rs#sea_spot
@@ -44,7 +46,9 @@ is Claude's ([[Fishing as Claude Builds It]]).
 | Water | Where | Paid from |
 | --- | --- | --- |
 | The sea | Off the shore of a node's land or a sea island's ground, where the look meets it | The place's own table for Fishing |
-| A dungeon's pool | A Fishing node a dungeon stands, none or one a run | The node's table, spent for the run |
+| A forest block's pond | A Fishing node at the middle of the pond about half of Explore's blocks hold, at its water's height, from its shore or wading in | The block's table, spent until the day turns |
+| A dungeon's water | A Fishing node at each water landmark it stands, at the nearest point of the water a body beside it reaches | The node's table, spent for the run |
+| A dungeon's pool | A dungeon with no water landmark stands none or one a run at a wall | The node's table, spent for the run |
 | A pile of Bog Pearl | A Fishing node an island already stood | The node's table, spent as any node is |
 
 The sea is under the look when the cast's point (3 m ahead at the look's height, within 4.5 m of the eye) lies over
@@ -102,4 +106,5 @@ water within reach comes before the sea.
 - The forge has published the rod's rest alone, so the first person moves that one picture; the figure's rod prop and
   its bent form are not drawn yet.
 - No sounds or cues of its own.
-- Explore's ponds are not fished yet.
+- A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
+  stirs no rings and an eye lowered into it does not see under water.

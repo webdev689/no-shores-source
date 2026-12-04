@@ -188,8 +188,9 @@ test('the Postmaster is lit while letters wait for the player, whether or not a 
 test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€™s way out wears its door', () => {
   const gear = {
     nodes: [
-      { index: 0, x: 4, y: 0, skill: 1, picture: 0 },
-      { index: 1, x: 8, y: 0, skill: 0, placement: 7 },
+      { index: 0, x: 4, y: 0, z: 2, skill: 1, picture: 0 },
+      { index: 1, x: 8, y: 0, z: 2, skill: 0, placement: 7 },
+      { index: 2, x: 6, y: 3, z: 1.5, skill: 3 },
     ],
     resources: [999, 999],
     full: [1],
@@ -202,9 +203,10 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     marked.map((mark) => mark.at),
     [
       [4, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
+      [6, 3, 1.5 + OVER_NODE_M + OVER_HEAD_M],
       [0, 20, 2 + 2.1 + OVER_HEAD_M],
     ],
-    'the node over its picture and the beacon over its brazier; none over a node the room says a full stock refuses',
+    'the node over its picture, a pond over its water, the beacon over its brazier; none over a node full refuses',
   );
   const layout = {
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },

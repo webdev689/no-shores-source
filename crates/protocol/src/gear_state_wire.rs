@@ -207,11 +207,13 @@ mod title_wire_tests;
 mod furniture_wire_tests;
 
 /// A node standing for its player as the gear message carries it: its number, x, y, the resource its pile pictures
-/// (`NO_PICTURE` for none), its skill's number, and its placement in its island's plan (-1 for none).
-fn node_numbers(index: u8, node: &room::gather::MaterialNode) -> [f64; 6] {
+/// (`NO_PICTURE` for none), its skill's number, its placement in its island's plan (-1 for none), and its foot's height
+/// (a pond's or a pool's its water's), which a reach is judged to and a float lies on.
+fn node_numbers(index: u8, node: &room::gather::MaterialNode) -> [f64; 7] {
     let (picture, placement) = match node.look {
         room::gather::Look::Picture(resource) => (f64::from(resource), -1.0),
         room::gather::Look::Placement(placement) => (f64::from(NO_PICTURE), f64::from(placement)),
+        room::gather::Look::Water(_) => (f64::from(NO_PICTURE), -1.0),
     };
-    [f64::from(index), node.x, node.y, picture, f64::from(node.skill as u8), placement]
+    [f64::from(index), node.x, node.y, picture, f64::from(node.skill as u8), placement, node.z]
 }

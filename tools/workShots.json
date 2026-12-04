@@ -56,6 +56,20 @@
       "call": true,
       "args": [{ "climate": "woodland", "growth": 2, "work": "working", "share": 0.6, "back": 3, "up": 1.4 }],
       "out": "target/work/patch-reaping.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [{ "week": 2900, "depth": 7, "pond": true, "hour": 11 }],
+      "out": "target/work/forest-pond-day.png"
+    },
+    {
+      "module": "/src/game/explore/forestShots.ts",
+      "build": "forestShot",
+      "call": true,
+      "args": [{ "week": 2900, "depth": 7, "pond": true, "hour": 11, "eye": { "back": 10, "up": 6, "pitch": 0.55 } }],
+      "out": "target/work/forest-pond-above.png"
     }
   ]
 }

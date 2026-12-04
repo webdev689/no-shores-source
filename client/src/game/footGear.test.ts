@@ -63,7 +63,7 @@ test('each node is offered by its act, and a node of water is left to the rod', 
   const asked: GearAsk[] = [];
   const near = 10 + NODE_REACH_M - 0.1;
   const offered = (skill: number) => {
-    const gear = { ...lying, nodes: [{ index: 3, x: 10, y: 0, skill }], standing: undefined } as GearState;
+    const gear = { ...lying, nodes: [{ index: 3, x: 10, y: 0, z: 0, skill }], standing: undefined } as GearState;
     return useAt(near, 0, {}, gear, (each) => asked.push(each));
   };
   const words = [0, 1, 2, 3].map((skill) => offered(skill)?.words);

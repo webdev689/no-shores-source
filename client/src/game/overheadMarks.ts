@@ -209,7 +209,7 @@ export function glassOver(
   const marked = [
     ...(gear?.nodes ?? [])
       .filter((node) => !gear?.full?.includes(node.index))
-      .map(({ x, y }) => glassAt(x, y, floor(x, y), OVER_NODE_M)),
+      .map(({ x, y, z }) => glassAt(x, y, z, OVER_NODE_M)),
     ...(gear?.beacons ?? []).map(({ x, y }) => glassAt(x, y, floor(x, y), BEACON_TOP_M)),
     ...puzzlePoints(gear?.quest)
       .filter((point) => !point.lit)

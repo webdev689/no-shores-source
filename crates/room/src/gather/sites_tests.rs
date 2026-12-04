@@ -68,17 +68,76 @@ fn a_dungeon_stands_one_to_three_veins_and_at_most_a_pool_apart_against_its_wall
         let nodes = room.nodes();
         let count = |skill: Skill| nodes.iter().filter(|node| node.skill == skill).count();
         assert!((1..=3).contains(&count(Skill::Quarrying)), "{number}: {} veins", count(Skill::Quarrying));
-        assert!(count(Skill::Fishing) <= 1, "{number}: a pool at most");
+        let waters = room.nodes().iter().filter(|node| matches!(node.look, Look::Water(_))).count();
+        assert!(count(Skill::Fishing) <= waters.max(1), "{number}: a pool at most, or its water landmarks'");
         assert_eq!(nodes.len(), count(Skill::Quarrying) + count(Skill::Fishing), "{number}: no other");
         assert_eq!(nodes, dungeon(number).nodes(), "{number}: drawn the same each time");
         for (nth, node) in nodes.iter().enumerate() {
             let others = nodes[..nth].iter();
             assert!(others.clone().all(|other| libm::hypot(other.x - node.x, other.y - node.y) >= DUNGEON_APART_M));
-            assert!(matches!(node.look, Look::Picture(_)), "{number}: a pile's picture");
+            let water = node.skill == Skill::Fishing && matches!(node.look, Look::Water(_));
+            assert!(water || matches!(node.look, Look::Picture(_)), "{number}: a pile's picture or its water");
             // No chest stands where a node does.
             let chest = room.finds.places.iter().any(|place| libm::hypot(place[0] - node.x, place[1] - node.y) < 0.1);
             assert!(!chest, "{number}: a chest's place at {:?}", [node.x, node.y]);
         }
+    }
+}
+
+/// A dungeon's room laid with its water landmarks: their water glows (x, y, z) and their footprints (west, north, east,
+/// south).
+pub(crate) type Watered = (Room, Vec<[f64; 3]>, Vec<[f64; 4]>);
+
+/// Dungeons of each style that hold a water landmark, laid from the first seeds that place one.
+pub(crate) fn watered() -> Vec<Watered> {
+    let mut found = Vec::new();
+    for style in dungeon::STYLES {
+        let mut of_style = 0;
+        for seed in 0..400_u32 {
+            let laid = dungeon::Dungeon::forge(seed, style);
+            let waters: Vec<&dungeon::Placed> =
+                laid.landmarks.iter().filter(|placed| placed.glows.iter().any(|glow| glow[3] == 8.0)).collect();
+            if waters.is_empty() {
+                continue;
+            }
+            let glows = waters.iter().flat_map(|placed| placed.glows.iter()).filter(|glow| glow[3] == 8.0);
+            let glows = glows.map(|&[x, y, z, _]| [x, y, z]).collect();
+            let boxes = waters.iter().map(|placed| {
+                let [width, depth] = placed.landmark.cells.map(|cells| cells as f64 * dungeon::CELL_M);
+                let [width, depth] = if placed.turns % 2 == 1 { [depth, width] } else { [width, depth] };
+                [placed.origin[0], placed.origin[1], placed.origin[0] + width, placed.origin[1] + depth]
+            });
+            let end = (::foes::roster::REEVE, ::foes::Rank::Miniboss);
+            let room = Room::laid_dungeon(style.key, &laid, Some((1, 4)), end, None).expect("its room");
+            found.push((room, glows, boxes.collect()));
+            of_style += 1;
+            if of_style >= 3 {
+                break;
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn a_dungeons_water_landmark_stands_its_fishing_node_at_its_water_reached_from_the_floor_beside_it() {
+    let watered = watered();
+    assert!(watered.len() >= 6, "{} dungeons with water", watered.len());
+    for (room, glows, boxes) in &watered {
+        let fished: Vec<&MaterialNode> = room.nodes().iter().filter(|node| node.skill == Skill::Fishing).collect();
+        assert_eq!(fished.len(), glows.len(), "one at each water, none drawn at a wall");
+        for (node, glow) in fished.iter().zip(glows) {
+            assert!(matches!(node.look, Look::Water(_)), "drawn as nothing but its water");
+            assert!((node.z - glow[2]).abs() < 1e-9, "at its water's height");
+            let inside = |[west, north, east, south]: &[f64; 4]| {
+                node.x >= *west && node.x <= *east && node.y >= *north && node.y <= *south
+            };
+            assert!(boxes.iter().any(inside), "on its landmark: {:?}", [node.x, node.y]);
+            let body = room.stood_beside([node.x, node.y, node.z]).expect("a body on the floor beside it");
+            assert!(room.node_reached(&body, node, NODE_REACH), "reached from {:?}", [body.x, body.y]);
+            assert_eq!(room.floor.standing_clear([body.x, body.y, body.z]), [body.x, body.y, body.z]);
+        }
+        assert!(room.nodes().iter().any(|node| node.skill == Skill::Quarrying), "its veins");
     }
 }
 
@@ -128,7 +187,7 @@ fn a_forest_blocks_nodes_are_its_trees_felled_and_ferns_reaped_apart_alike_in_ev
         let room = Room::forest(&tract, (HUB, WEEK, depth));
         let drawn = forest_nodes(&tract);
         assert_eq!(room.nodes(), Room::forest(&tract_at(depth), (HUB, WEEK, depth)).nodes(), "{depth}: every copy");
-        assert_eq!(room.nodes().len(), drawn.len(), "{depth}: one for each drawn");
+        assert_eq!(room.nodes().len(), drawn.len() + usize::from(tract.pond.is_some()), "{depth}: and its pond");
         assert_eq!(room.gather.place, Some("beacon-shore"), "{depth}: the Beacon Shore's table");
         let count = |growth: Growth| drawn.iter().filter(|node| node.growth == growth).count();
         assert!(count(Growth::Tree) <= 3 && count(Growth::Shrub) <= 2 && count(Growth::Rock) == 0, "{depth}");

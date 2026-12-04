@@ -30,20 +30,23 @@ fn a_node_the_stock_is_full_for_is_sent_and_written_for_the_clients_test() {
     std::fs::write(format!("{folder}/gear_full.bin"), bytes).expect("written");
 }
 
-/// Each node standing for the player crosses as six numbers: its number, x, y, the resource its pile pictures (255 for
-/// none), its skill and its placement in its island's plan (-1 for none). Written for the client's test
-/// (`gear_nodes.bin`): a pile of Goldgrass Seed reaped and a tree of a plan's dressing felled.
+/// Each node standing for the player crosses as seven numbers: its number, x, y, the resource its pile pictures (255
+/// for none), its skill, its placement in its island's plan (-1 for none) and its foot's height. Written for the
+/// client's test (`gear_nodes.bin`): a pile of Goldgrass Seed reaped, a tree of a plan's dressing felled, and a pond
+/// fished, drawn as nothing but its water.
 #[test]
 fn each_node_crosses_with_its_skill_and_its_look_and_is_written_for_the_clients_test() {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     let tree =
         MaterialNode { x: -3.5, y: 4.25, z: 0.0, skill: gear::skills::Skill::Forestry, look: Look::Placement(7) };
-    room.furnish(None, vec![MaterialNode::of_resource([1.5, 2.0, 0.0], 4), tree]);
+    let pond = MaterialNode { x: 6.0, y: -2.0, z: 9.5, skill: gear::skills::Skill::Fishing, look: Look::Water(3) };
+    room.furnish(None, vec![MaterialNode::of_resource([1.5, 2.0, 0.25], 4), tree, pond]);
     let player = room.join().expect("a room with space");
     let bytes = gear_bytes(&room, player).expect("a player of the room");
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     let nodes: Vec<f64> = gear.nodes().expect("nodes").iter().collect();
-    assert_eq!(nodes, [0.0, 1.5, 2.0, 4.0, 2.0, -1.0, 1.0, -3.5, 4.25, 255.0, 0.0, 7.0]);
+    let numbers = [[0.0, 1.5, 2.0, 4.0, 2.0, -1.0, 0.25], [1.0, -3.5, 4.25, 255.0, 0.0, 7.0, 0.0]];
+    assert_eq!(nodes, [numbers.as_flattened(), &[2.0, 6.0, -2.0, 255.0, 3.0, -1.0, 9.5]].concat());
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
     std::fs::create_dir_all(folder).expect("the folder");
     std::fs::write(format!("{folder}/gear_nodes.bin"), bytes).expect("written");

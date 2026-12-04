@@ -24,7 +24,7 @@ const CLIFF_REACH_M: f64 = 90.0;
 const CLIFF_TALL_M: f64 = 12.0;
 /// How far a great tree is grown over its kind, least and most, and a tree beneath them; how far round a great tree no
 /// other stands, metres.
-const GREAT_SCALE: (f64, f64) = (2.4, 3.4);
+pub(crate) const GREAT_SCALE: (f64, f64) = (2.4, 3.4);
 /// The widest trunk the page grows a kit's tree as, metres at size 1 (an oak's, `client/src/nature/coolCasts.ts`
 /// `footM`): the ground is read round a tree this far out to stand it in, wider than the kit's own trunk.
 pub(crate) const DRAWN_TRUNK_M: f64 = 0.6;

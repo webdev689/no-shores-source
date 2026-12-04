@@ -211,7 +211,8 @@ impl Room {
         if let Floor::Dungeon(ground) = &room.floor {
             room.finds = crate::finds::Finds::of_dungeon(dungeon, ground, &kept);
             room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(dungeon, ground);
-            room.gather = crate::gather::Nodes::of_dungeon(&mut room.finds, room.world_seed);
+            let waters = room.dungeon_waters(dungeon);
+            room.gather = crate::gather::Nodes::of_dungeon(&mut room.finds, room.world_seed, &waters);
         }
         if let Some(plan) = plan {
             room.lay_encounters(plan, levels);

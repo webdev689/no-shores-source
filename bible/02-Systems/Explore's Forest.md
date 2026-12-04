@@ -8,11 +8,13 @@ code:
   - crates/wilds/src/tract.rs#lay
   - crates/wilds/src/dress.rs#dress
   - crates/wilds/src/dress.rs#cave_pieces
+  - crates/wilds/src/pond.rs#pond
   - tools/islands/kits/wilds.py
   - crates/wilds/src/venture.rs#stop
   - crates/room-wasm/src/forest_door.rs#forest_tract_json
   - client/src/rules/forestRules.ts#startForestDoors
   - client/src/game/explore/forestIsle.ts#tractIsle
+  - client/src/game/explore/forestPond.ts#pondField
   - client/src/game/explore/forestShots.ts#forestShot
   - crates/room/src/forest_waves.rs#barren
   - crates/room/src/forest_dungeon.rs#door_of
@@ -131,6 +133,18 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   pays from the region's table, the Beacon Shore's, as its bodies do. A node worked stays spent for that character
   until the day turns at 09:00 UTC, in every copy of the block, kept beside their week (`gear::forest_week`); the page
   draws it worked, a stump or a reaped patch, until then.
+- **Its pond.** About half the blocks hold a small woodland pond, drawn from the block's seed on a stream of its own
+  after all else the block lays, so a block without one is laid to the bit as it would be with no ponds. It stands
+  where its ground is gentle (the sixteen cells round its middle within 0.8 m of each other), its middle 7.5 m past
+  the trail's clear breadth, 24 m from the arrival and each way, out of the bare ground under a cave's roof, 8 m from
+  every post and spot (where the block's foes, waves, dead, door and marks stand), and clear of every ruin, rock and
+  great tree; small trees, ferns and grass in its way are cleared, nothing stands within 5.5 m of its middle and no
+  meadow grows there. Its four cells are dug into a bowl: its water 0.4 m under the lowest ground round it, its bed
+  0.6 m under that, so a body wades to its middle no deeper than a knee and its shore reaches the middle within a
+  node's reach (2.5 m). A Fishing node stands at its middle at its water's height, drawn as nothing but its water, paid
+  from the block's table and spent for the character until the day turns as its trees are ([[Fishing]]). The page
+  draws its water still and fresh, as an island's lake is drawn, only in its bowl (`pondField`), and draws the block's
+  ground at half its cells so the bowl's slopes stand where the room's ground has them.
 - **On the page.** The room module lays a tract of a hub's week's trip at a depth, and its ground, as the room will
   (`room_forest_tract`, `room_forest_heights`), with the middle of the hub's region, whose sky lights it, and where
   nothing grows (under a cave's roof); the page reads both, checking every field before it draws from it, and refuses a
@@ -139,7 +153,8 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   shown (`tractIsle`), its floor a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown over
   it off the trail's clear breadth, off its banks' rock, out from under a cave's roof and 3 m clear of the arrival; the
   meadow stands nothing solid. Its pictures are drawn through the game's own renderer from a rider's eye at the arrival,
-  halfway along the trail, or over the whole tract (`forestShot`, `tools/forestShots.json`).
+  halfway along the trail, over the whole tract, or on foot at its pond's shore (`forestShot`,
+  `tools/forestShots.json`, `tools/workShots.json`).
 
 ## Limits
 
@@ -149,7 +164,7 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   or to Underbough. What a player finds in the blocks is decided
   ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]); of
   it the Grey Tithe's bands, the dead, the questlines, the barren blocks' waves, the blocks' dungeons and their trees'
-  and ferns' nodes are built; no pond stands for Fishing, and no picture yet shows them.
+  ferns' and ponds' nodes are built; no picture yet shows the trees and ferns worked.
 - A note lies nowhere to be seen: it is read at its body. The questline's cache is the plain chest.
 - The cave has no underground stream, and from over it its tunnel shows as a ridge of rock between its banks, since
   the ground cannot run over it.

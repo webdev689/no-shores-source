@@ -62,8 +62,9 @@ fn dungeon_door_json(tract: &Tract, depth: u32) -> serde_json::Value {
 /// blocks they stand as, as [west, north, east, south, top], and its square), where nothing grows (each [x, y, reach]),
 /// its trail and its clearance, its sites (arrival, facing, way in, way on), whether it is barren, its dungeon's door
 /// (`dungeon_door_json`) or null, its dead (each where it lies, its facing, kind, note and look's number), its
-/// questline's marked body and cache (`room::forest_dead`), and its life skills' nodes in the room's order, as an
-/// island's plan lists them (`room::gather::forest_nodes`). Empty for a hub with no forest.
+/// questline's marked body and cache (`room::forest_dead`), its life skills' nodes in the room's order, as an
+/// island's plan lists them (`room::gather::forest_nodes`), and its pond (its middle, its water's level, its bed's and
+/// how far round it nothing grows) or null. Empty for a hub with no forest.
 #[must_use]
 pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
     let json = |stop: &Stop, tract: &Tract| {
@@ -106,6 +107,9 @@ pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
                 "dead": dead,
                 "marks": { "body": marks.body, "cache": marks.cache },
                 "nodes": nodes_json(&room::gather::forest_nodes(tract)),
+                "pond": tract.pond.map(|pond| {
+                    json!({ "at": pond.at, "level": pond.level, "bed": pond.bed, "reach": wilds::POND_CLEAR_M })
+                }),
             })
             .to_string(),
         )
@@ -193,6 +197,27 @@ mod tests {
         assert!(["normal", "elite", "abyss"].contains(&door["tier"].as_str().unwrap()));
         let glade = (1..).map(read).find(|tract| tract["stop"]["kind"] == "glade").expect("a glade");
         assert_eq!((&glade["barren"], &glade["door"]), (&json!(true), &Value::Null), "barren, no dungeon");
+    }
+
+    #[test]
+    fn a_page_reads_a_blocks_pond_where_it_holds_one_and_its_dug_ground() {
+        let read = |depth: u32| serde_json::from_str::<Value>(&forest_tract_json(HUB, 2_900, depth)).unwrap();
+        assert_eq!(read(1)["pond"], Value::Null, "none in the first block");
+        let pond = &read(7)["pond"];
+        let laid = with_tract(HUB, 2_900, 7, |_, tract| tract.pond).unwrap().expect("a pond in the seventh");
+        assert_eq!(pond["at"], json!(laid.at));
+        assert_eq!((pond["level"].as_f64(), pond["bed"].as_f64()), (Some(laid.level), Some(laid.bed)));
+        assert_eq!(pond["reach"].as_f64(), Some(wilds::POND_CLEAR_M));
+        // The ground the page draws and predicts on is dug: the bed under the middle, as the room stands it.
+        let ground = forest_heights(HUB, 2_900, 7);
+        let floats: Vec<f64> =
+            ground.chunks_exact(8).map(|bytes| f64::from_le_bytes(bytes.try_into().unwrap())).collect();
+        let heights = movement::Heights::from_floats(&floats).expect("a grid");
+        let middle = movement::Terrain::height_at(&heights, laid.at[0], laid.at[1]);
+        assert_eq!(middle, laid.bed);
+        let room = with_tract(HUB, 2_900, 7, |_, tract| room::Room::forest(tract, (HUB, 2_900, 7))).unwrap();
+        let nodes = read(7)["nodes"].as_array().unwrap().len();
+        assert_eq!(room.nodes().len(), nodes + 1, "the pond's node after the trees' and the ferns'");
     }
 
     #[test]

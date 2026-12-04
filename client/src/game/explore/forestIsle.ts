@@ -1,12 +1,13 @@
 // Explore's forest as the page shows it: a tract the room module lays (`forestRules.ts`) shown as the islands' layer
 // shows open ground (`openIsle`), on a grove's leaf litter, with a grove's meadow of the kit's grass and shrubs grown
-// over it, off the trail, off its banks' rock, out from under a cave's roof and clear of where a body arrives. The
-// meadow stands nothing solid, so the page alone draws it and the room's ground and blocks are as it lays them.
+// over it, off the trail, off its banks' rock, out from under a cave's roof, out of its pond and clear of where a body
+// arrives. The meadow stands nothing solid, so the page alone draws it and the room's ground and blocks are as it lays
+// them.
 import { groundHeight } from '../../islands/isleGround.ts';
 import { gridOf, type IsleShown, type Point2 } from '../../islands/islePlan.ts';
 import { type ForestTract, tractBlocks } from '../../rules/forestRules.ts';
 import { CLEAR_OF_ARRIVAL_M, growMeadow, growthOf, hollowGround } from '../passages/hollowLook.ts';
-import { openIsle } from '../passages/passageZone.ts';
+import { drawnHeights, openIsle } from '../passages/passageZone.ts';
 
 /** How steep ground may be for the meadow to grow on it, its rise over its run: where the islands' ground begins
  *  to turn to rock (`isleShader.ts`, its ground by its slope). */
@@ -21,9 +22,9 @@ function toSegment([x, y]: Point2, [fromX, fromY]: Point2, [toX, toY]: Point2): 
 }
 
 /** A tract's meadow: a grove's, over its ground where it is not rock, off the trail's bare ground, out of its bare
- *  grounds and clear of where a body arrives; drawn from its depth, the same each time. */
+ *  grounds and its pond's reach, and clear of where a body arrives; drawn from its depth, the same each time. */
 export function forestMeadow(tract: ForestTract, heights: Float64Array) {
-  const { trail, trailHalf, bare, sites } = tract;
+  const { trail, trailHalf, bare, sites, pond } = tract;
   const grid = gridOf(heights);
   const offTrail = (spot: Point2) =>
     trail.slice(1).every((to, turn) => toSegment(spot, trail[turn] ?? to, to) > trailHalf);
@@ -48,7 +49,8 @@ export function forestMeadow(tract: ForestTract, heights: Float64Array) {
         Math.hypot(spot[0] - sites.arrive[0], spot[1] - sites.arrive[1]) >= CLEAR_OF_ARRIVAL_M &&
         offTrail(spot) &&
         soil(spot) &&
-        bare.every(({ at, reach }) => Math.hypot(spot[0] - at[0], spot[1] - at[1]) >= reach),
+        bare.every(({ at, reach }) => Math.hypot(spot[0] - at[0], spot[1] - at[1]) >= reach) &&
+        (!pond || Math.hypot(spot[0] - pond.at[0], spot[1] - pond.at[1]) >= pond.reach),
     },
     heights,
     tract.climate,
@@ -57,7 +59,8 @@ export function forestMeadow(tract: ForestTract, heights: Float64Array) {
 
 /** A tract as the islands' layer shows an island, in its own frame at `place` in the world: its modules, its
  *  dungeon's door where it has one, and its meadow on its heights, its floor a grove's leaf litter; and its nodes, so
- *  its trees and ferns are worked and shown worked as an island's are. */
+ *  its trees and ferns are worked and shown worked as an island's are. A block with a pond draws its ground at half
+ *  its cells (`finer`), so its bowl's slopes lie where the room's ground and the pond's water have them. */
 export function tractIsle(tract: ForestTract, heights: Float64Array, place: Point2 = [0, 0]): IsleShown {
   return openIsle(
     {
@@ -75,7 +78,24 @@ export function tractIsle(tract: ForestTract, heights: Float64Array, place: Poin
       nodes: tract.nodes,
       sites: tract.sites,
     },
-    heights,
+    tract.pond ? finer(heights) : heights,
     place,
   );
+}
+
+/** Ground drawn at half its cells, a vertex at each of the room's cells' middles and one between each two: the room
+ *  blends its ground evenly across each square of four middles, so the islands' mesh (a vertex a cell, each square
+ *  split in two) then stands a quarter as far off it as at the room's own cells, where across a bowl's steep corners
+ *  it would stand a quarter of their fall off. */
+export function finer(heights: Float64Array): Float64Array {
+  const grid = gridOf(drawnHeights(heights));
+  const [columns, rows, cell] = [grid.columns * 2 - 1, grid.rows * 2 - 1, grid.cell / 2];
+  const [west, north] = [grid.west + cell / 2, grid.north + cell / 2];
+  const out = new Float64Array(5 + columns * rows);
+  out.set([west, north, cell, columns, rows]);
+  for (let row = 0; row < rows; row++)
+    for (let column = 0; column < columns; column++)
+      out[5 + row * columns + column] =
+        groundHeight(grid, west + (column + 0.5) * cell, north + (row + 0.5) * cell) ?? Number.NaN;
+  return out;
 }
