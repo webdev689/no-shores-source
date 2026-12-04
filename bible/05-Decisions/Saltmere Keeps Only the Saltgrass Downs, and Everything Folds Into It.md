@@ -66,3 +66,6 @@ It builds on [[Each Island Keeps One Patrol Zone, the One by Its Port City]].
 
 Its design pass, enemies and landing zones are settled in
 [[The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It]].
+
+Replaced in part by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Downs goes, and nothing
+folds into it.

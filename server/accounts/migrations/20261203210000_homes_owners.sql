@@ -1,6 +1,7 @@
 -- Each owner's home behind its house's shared door (`homes.ts`): anyone may buy any house, so a house's key names no
--- one home. Each home is its own id, minted by the page, behind the house it is in (`key`), owned by one account (one
--- home an account), with who else may come in, the Aurem it cost and when it was bought. A home owned keeps its
+-- one home. Each home is its own id, minted by the page as it is bought (by this migration for one owned before),
+-- behind the house it is in (`key`), owned by one account (one home an account), with who else may come in, the Aurem
+-- it cost and when it was bought. A home owned keeps its
 -- pieces under its room's new name (`home-<key>-<id>`); a sold home's, no one's now, go. The table keeps a name of its
 -- own: the old code still serving until the accounts deploy finds no `homes` and fails, keeping nothing.
 CREATE TABLE homes_owned (
