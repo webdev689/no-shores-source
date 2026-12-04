@@ -298,7 +298,9 @@ impl Room {
         self.arts_after(blow, &before, &verdict, after.dead() && self.foes.contains_key(&defender));
         if after.dead() && self.foes.contains_key(&defender) {
             self.recharge_kill(defender);
-            self.pay_kill(defender);
+            // An Art's spell felling it counts for its caster's quest; the Atheric chain is no Art's.
+            let art = matches!(blow.kind, BlowKind::Spell(kind) if kind != crate::atheric::CHAIN);
+            self.pay_kill_by(defender, art.then_some(blow.striker));
         }
         // A spell leaves its caster's soft lock alone: it is not their blade's.
         let spell = matches!(blow.kind, BlowKind::Spell(_));

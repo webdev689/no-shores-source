@@ -15,9 +15,9 @@ const PLAYLIST = /^playlist-([1-9][0-9]?)$/;
 /** A Breach's tiers, by the gear crate's numbers, and a Breach's run's mark before its instance: `breach-hard`. */
 export const BREACH_TIERS = ['normal', 'hard'] as const;
 const BREACH = /^breach-(normal|hard)$/;
-/** A story mission's run's mark after its patrol zone, before its instance: its id in content/quests/missions.json,
- *  `mission-1`; only ever a run, at Normal. */
-const MISSION = /^mission-[1-9][0-9]?$/;
+/** A story mission's run's mark after its zone, before its instance: its id in content/quests/missions.json,
+ *  `mission-1` or a house's `stormcallers-1`; only ever a run, at Normal. */
+const isMission = (id: string) => MISSIONS.some((mission) => mission.id === id);
 /** The Worm's Throat's mark after its Elite Dungeon's place, before its instance: behind the Saltworm Warrens' hollow
  *  wall, only ever a run, at Elite (crates/room/src/saltfang.rs). */
 const THROAT = 'worms-throat';
@@ -35,8 +35,12 @@ const BREACH_GATES = ['underbough'];
 /** A test copy on the story's way, before its instance: the task of the file's story its test character begins at
  *  (`room::Room::set_test_story`), `story-3`. */
 const STORY = /^story-([0-9]{1,2})$/;
-/** The places a test copy on the story's way may be of: Overlook, where Kerra calls, and each mission's patrol zone. */
-const STORY_PLACES = new Set(['overlook-social', ...MISSIONS.map((mission) => mission.node)]);
+/** The places a test copy on the story's way may be of: Overlook, where Kerra calls, and each story mission's patrol
+ *  zone (a house's mission is no story's). */
+const STORY_PLACES = new Set([
+  'overlook-social',
+  ...MISSIONS.filter((mission) => !('house' in mission)).map((mission) => mission.node),
+]);
 
 /** Whether players may walk a mission: one not yet live opens in developers' test rooms alone. */
 const missionLive = (id: string): boolean => MISSIONS.some((mission) => mission.id === id && mission.live);
@@ -87,7 +91,7 @@ function realNode(parts: string[], testing: boolean): ReturnType<typeof nodeRoom
   if (run !== null) parts.pop();
   // A mission's run is of a mission under its zone alone.
   const [zone = '', mission] = parts;
-  if (run !== null && parts.length === 2 && MISSION.test(mission ?? '')) {
+  if (run !== null && parts.length === 2 && isMission(mission ?? '')) {
     if (mouthOf(zone, mission ?? '') === null || (!testing && !missionLive(mission ?? ''))) return null;
     return {
       id: zone,
@@ -137,8 +141,8 @@ function realNode(parts: string[], testing: boolean): ReturnType<typeof nodeRoom
 /** A test room's node by its name's parts (`testRoom`): a Breach's gate's zone copy, or a test run named as its real
  *  run is but for its last part. A run marked `--sea`, a patrol's dungeon's, a guild's and one at Normal have no
  *  test, but a story mission's. A copy on the story's way names the story's task its test character begins at,
- *  `--story-<task>`, before its instance: Overlook's or a mission's patrol zone's (`STORY_PLACES`), or a mission's
- *  run. */
+ *  `--story-<task>`, before its instance: Overlook's or a mission's patrol zone's (`STORY_PLACES`), or a story
+ *  mission's run there. */
 function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
   const instance = TEST.exec(parts.pop() ?? '')?.[1];
   if (instance === undefined) return null;
@@ -156,7 +160,9 @@ function testNode(parts: string[]): ReturnType<typeof nodeRoom> {
     real &&
     real.dungeon === null &&
     real.guild === null &&
-    (real.mission !== null || ((real.seas > 0 || real.breach !== null) && told === undefined));
+    (real.mission !== null
+      ? told === undefined || STORY_PLACES.has(id)
+      : (real.seas > 0 || real.breach !== null) && told === undefined);
   return fits ? { ...real, test: true, ...story } : null;
 }
 

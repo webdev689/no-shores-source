@@ -10,8 +10,9 @@ owner has said "later" or "not now", the owner's words follow the question.
   ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]):
   - How are public events reworked? The owner: "Reworked. Defer for now".
   - How do enemies stand in the wilderness's blocks?
-  - The faction quests and the unique mission types, to be revisited. The owner: "We revisit faction quests and thr
-    unique mission types."
+  - What does a player find inside the forest's blocks (foes holding ground, chests and caches, materials to gather,
+    bounty targets)? The owner: "We will talk about this"
+    ([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]).
   - In Underbough a fall of 6 m or more kills, as in Overlook, and its wooded banks rise about 18 m round the town.
     Should a fall there kill?
   - Back at sea from Underbough, which stands inland, the ship lies where the player left it. Should it?

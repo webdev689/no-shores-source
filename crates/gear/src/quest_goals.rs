@@ -26,6 +26,7 @@ pub enum GoalKind {
     Sea,
     Land,
     Scavenge,
+    Dungeon,
     Enter,
     Escort,
     Tail,
@@ -56,6 +57,7 @@ impl GoalKind {
             | Self::Sea
             | Self::Land
             | Self::Scavenge
+            | Self::Dungeon
             | Self::Enter
             | Self::Buy
             | Self::Wear
@@ -104,8 +106,8 @@ pub struct Reach {
     pub place: String,
 }
 
-/// Foes falling that the player struck: where, of which types, of what rank or higher, on what kind of island, each
-/// only where it is named; and a group stood at its place.
+/// Foes falling that the player struck: where, of which types, of what rank or higher, on what kind of island, felled
+/// by the player's own Art's spell (`art`), each only where it is named; and a group stood at its place.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Slay {
@@ -115,6 +117,8 @@ pub struct Slay {
     pub types: Vec<String>,
     pub rank: Option<String>,
     pub island: Option<String>,
+    #[serde(default)]
+    pub art: bool,
     #[serde(default)]
     pub spawn: Foes,
 }
@@ -267,6 +271,7 @@ pub enum Goal {
     Sea(Beaten),
     Land(Landing),
     Scavenge(Plain),
+    Dungeon(Plain),
     Enter(Arrival),
     Escort(Escort),
     Tail(Tail),
@@ -329,6 +334,7 @@ impl Goal {
             Goal::Sea(_) => GoalKind::Sea,
             Goal::Land(_) => GoalKind::Land,
             Goal::Scavenge(_) => GoalKind::Scavenge,
+            Goal::Dungeon(_) => GoalKind::Dungeon,
             Goal::Enter(_) => GoalKind::Enter,
             Goal::Escort(_) => GoalKind::Escort,
             Goal::Tail(_) => GoalKind::Tail,
@@ -366,6 +372,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Dungeon(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
             | Goal::Ride(_)
@@ -391,6 +398,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Escort(_)
             | Goal::Tail(_)
@@ -421,6 +429,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -446,6 +455,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Tail(_)
             | Goal::Puzzle(_)
@@ -478,6 +488,7 @@ impl Goal {
             | Goal::Sea(_)
             | Goal::Land(_)
             | Goal::Scavenge(_)
+            | Goal::Dungeon(_)
             | Goal::Enter(_)
             | Goal::Buy(_)
             | Goal::Wear(_)
@@ -523,6 +534,7 @@ impl Goal {
             ),
             Goal::Land(land) => matches!(event, Event::Land(island) if *island == land.island),
             Goal::Scavenge(_) => matches!(event, Event::Scavenge),
+            Goal::Dungeon(_) => matches!(event, Event::Finished),
             Goal::Enter(enter) => matches!(event, Event::Enter(node) if *node == enter.node),
             Goal::Escort(_) => stepped(GoalKind::Escort),
             Goal::Tail(_) => stepped(GoalKind::Tail),
@@ -558,7 +570,7 @@ impl Slay {
             .as_deref()
             .is_none_or(|rank| ranks.iter().position(|it| *it == rank) < Some(usize::from(kill.rank)));
         let island = self.island.as_ref().is_none_or(|island| kill.island == Some(island.as_str()));
-        node && place && types && rank && island
+        node && place && types && rank && island && (!self.art || kill.art)
     }
 }
 

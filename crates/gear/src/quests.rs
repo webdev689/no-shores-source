@@ -39,7 +39,8 @@ impl Place {
 }
 
 /// A foe's fall that a player struck, as its room tells it: its node, where it fell, the node's places, its type's
-/// name in the roster, its rank's number (1 Minor to 5 Boss), and the sea island's kind (`cove` or `isle`) it fell on.
+/// name in the roster, its rank's number (1 Minor to 5 Boss), the sea island's kind (`cove` or `isle`) it fell on, and
+/// whether the player's own Art's spell felled it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Kill<'told> {
     pub node: Option<&'told str>,
@@ -48,6 +49,7 @@ pub struct Kill<'told> {
     pub foe: &'told str,
     pub rank: u8,
     pub island: Option<&'told str>,
+    pub art: bool,
 }
 
 /// Something a player did, as a room tells their quest log of it.
@@ -73,6 +75,8 @@ pub enum Event<'told> {
     /// Landed on a sea island of a kind.
     Land(&'told str),
     Scavenge,
+    /// A dungeon run to its end, its cache opened with the player in it.
+    Finished,
     /// Arrived in a node, by its id.
     Enter(&'told str),
     /// A smith's ware bought, by its slot.

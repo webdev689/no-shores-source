@@ -65,6 +65,8 @@ pub struct Run {
     /// The patrol zone a patrol's dungeon belongs to, by its node's id, whose dyes its foes drop as the zone's own
     /// (`Room::felled_zone`); none for any other run.
     pub zone: Option<String>,
+    /// Begun from the region panel (`regionDungeons.ts`): its end counts toward a quest's dungeon goal (`keep_cache`).
+    pub region: bool,
 }
 
 impl Run {

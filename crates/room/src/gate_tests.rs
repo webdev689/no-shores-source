@@ -1,5 +1,5 @@
 //! The gates in the room: a patrol and its dungeons keep out a character short of the prologue, the seas one below
-//! their level, and a social space and a course shut to no one.
+//! their level, a house's mission one pledged elsewhere, and a social space and a course shut to no one.
 
 use super::*;
 
@@ -54,6 +54,24 @@ fn a_prologue_finished_in_the_room_before_the_claim_answers_is_kept_and_a_kept_s
     assert_eq!(room.shut_to(player, &ahead), None);
     assert!(room.restore_character(player, &ahead.to_json()));
     assert!(room.players[&player].character.story.prologue, "a kept story ahead of the room's is never put back");
+}
+
+#[test]
+fn a_houses_missions_run_keeps_out_one_pledged_elsewhere_but_its_test_room_lets_its_tester_in() {
+    let run = || Room::dungeon_run(&RunOf::Mission { id: "lamplighters-1".to_owned() }, gear::Difficulty::Normal, 0);
+    let mut room = run().expect("the Lamplighters' first mission opens");
+    let mut own = gear::Character::starting();
+    (own.story.prologue, own.allegiance.pledge) = (true, 2);
+    let mut storm = own.clone();
+    storm.allegiance.pledge = 1;
+    assert_eq!(room.shut(&own), None, "a Lamplighter goes in");
+    assert_eq!(room.shut(&storm), Some(gear::gate::Shut::House(2)));
+    assert_eq!(gear::gate::Shut::House(2).reason(), "Only the Lamplighters go in.");
+    assert_eq!(gear::gate::Shut::House(3).reason(), "Only the Veiled go in.");
+    room.make_test();
+    assert_eq!(room.shut(&storm), None, "a test room lets its tester in");
+    let story = Room::dungeon_run(&RunOf::Mission { id: "mission-1".to_owned() }, gear::Difficulty::Normal, 0);
+    assert_eq!(story.expect("the story's mission opens").shut(&storm), None, "the story's mission is every house's");
 }
 
 #[test]

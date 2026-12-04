@@ -239,8 +239,8 @@ impl QuestsDef {
     }
 
     /// A house's quests, their tasks in the file's order: its Art given before its first Tenet, that before its second,
-    /// each once; and every spell a task asks cast its Art's, earned before that task (the Anima with the Art, each
-    /// Tenet its own).
+    /// each once; every spell a task asks cast its Art's, earned before that task (the Anima with the Art, each Tenet
+    /// its own); and foes asked felled with the Art only after the Art is given.
     fn house_problems(&self, faction: u8) -> Vec<String> {
         let tasks: Vec<&crate::quest_defs::TaskDef> =
             self.quests.iter().filter(|quest| quest.faction == faction).flat_map(|quest| &quest.tasks).collect();
@@ -258,6 +258,12 @@ impl QuestsDef {
         let spells = factions().faction(faction).and_then(|house| arts().art(house.art));
         for (at, task) in tasks.iter().enumerate() {
             for goal in &task.goals {
+                if let Goal::Kill(slay) = &goal.goal
+                    && slay.art
+                    && art.is_none_or(|given| given >= at)
+                {
+                    problems.push(format!("{}: foes felled with an Art its house has not given by then", task.task));
+                }
                 let Goal::Cast(cast) = &goal.goal else { continue };
                 let ability = spells.and_then(|art| {
                     [&art.anima, &art.tenets[0], &art.tenets[1]].iter().position(|it| it.name == cast.spell)
@@ -314,7 +320,7 @@ impl GoalDef {
             Goal::Talk(talk) => {
                 (!(1..=u8::MAX).any(|keeper| keeper_key(keeper) == Some(talk.to.as_str()))).then_some("to")
             }
-            Goal::Pledge(_) | Goal::Reach(_) | Goal::Scavenge(_) | Goal::Enter(_) => None,
+            Goal::Pledge(_) | Goal::Reach(_) | Goal::Scavenge(_) | Goal::Dungeon(_) | Goal::Enter(_) => None,
             Goal::Gather(gather) => {
                 let known = |id: &String| crate::catalogue::catalogue().resources.iter().any(|found| &found.id == id);
                 (!gather.resource.as_ref().is_none_or(known)).then_some("resource")

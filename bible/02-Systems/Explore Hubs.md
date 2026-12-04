@@ -139,7 +139,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 
 ## Limits
 
-- Underbough is the only hub. Its ride leads nowhere yet: Explore's wilderness is still to be built, and at the
+- Underbough is the only hub. Its ride leads nowhere yet: Explore's wilderness is still to be built, as contained
+  blocks each leading to the next, after Red Dead 2's Tall Trees
+  ([[Explore's Forest Is Contained Blocks, Each Leading to the Next, After Red Dead 2's Tall Trees]]), and at the
   section's end a body is warned back.
 - A body climbs the gatehouse's towers and wall as any wall on the land; they stand inside the section, so a body on
   them is not warned back.

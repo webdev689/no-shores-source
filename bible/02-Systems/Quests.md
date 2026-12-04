@@ -110,7 +110,10 @@ The houses' roads and the opening that leads to them ([[Each House Has Its Own R
 [[The Houses' Roads as Claude Shapes Them]]), the base every other quest is built on
 ([[The Factions Are the Baseline for Every Quest]]). The rules are the authority: a player's place in every road is kept
 in their character, every goal is judged by the room the player stands in, and every reward is given there. The page
-only shows what the rules say: the tracker, the lines, the marks, and the Art's locks.
+only shows what the rules say: the tracker, the lines, the marks, and the Art's locks. The houses' quests that will
+replace the roads share one shape
+([[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]],
+[[The Houses' Quests as Claude Shapes Them]]); until they ship, the roads below are what a player walks.
 
 ## The file
 
@@ -130,12 +133,13 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `talk` | Speaking with a keeper within reach of their counter; its `scene` is said then | `to`: a counter's key: a house's (`stormcallers`, `lamplighters`, `veiled`), or `mage`, `vault`, `armorsmith`, `weaponsmith`, `tailor`, `tack`, `harbourmaster`, `mail` (the Postmaster); or `stranger`, heard anywhere in a city's social space, not a town's nor an explore hub's such as Underbough (`Room::here`) |
 | `pledge` | A pledge at any house's chapel | |
 | `reach` | Standing within a place's reach in a node | `node`, `place`: a name its layout gives an area or a run |
-| `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `spawn` (below) |
+| `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `art` (true: felled by the player's own Art's spell, its killing blow; the Atheric chain is no Art's), `spawn` (below) |
 | `gather` | A resource node gathered, anywhere, of the resource it names or of any; while it is unmet a full stock of that resource still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]], [[The Brineglass Step Counts Brineglass Alone]]) | `resource`: a resource's id (`content/gear/resources.json`), any where left out; the compass points at a patrol of its island |
 | `cast` | A spell cast | `spell`: its name in `content/arts/arts.json` |
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |
 | `scavenge` | A wreck searched on a sea island | |
+| `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
 | `enter` | Arriving in a node | `node` |
 | `escort` | A figure met at a place riding a horse at a gallop to another while the player rides with it; it waits while they lag, while they are off their horse and while an ambush stands | `node`, `from`, `to` (places), `who` (a speaker of the cast), `horse` (the coat its horse wears), `near` (metres; 30 on both roads), `ambush` (`[type, rank]`s stood halfway), `shout` (its bark as they come), `greet` (said as its figure first rides), `mount` (said as it waits for the player to get on their horse) |
 | `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |

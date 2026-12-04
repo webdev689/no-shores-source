@@ -28,6 +28,7 @@ fn places_of(goal: &GoalDef) -> Vec<&str> {
         | Goal::Sea(_)
         | Goal::Land(_)
         | Goal::Scavenge(_)
+        | Goal::Dungeon(_)
         | Goal::Enter(_)
         | Goal::Buy(_)
         | Goal::Wear(_)
@@ -423,7 +424,7 @@ fn every_task_id_a_save_may_hold_is_a_task_of_its_quest_or_an_old_id_of_one() {
 }
 
 #[test]
-fn a_house_gives_its_art_then_its_first_tenet_then_its_second_and_asks_only_spells_it_has_earned() {
+fn a_house_gives_its_art_then_its_first_tenet_then_its_second_and_asks_only_spells_and_an_art_it_has_earned() {
     let mut early = small();
     early["quests"][1]["tasks"][0]["reward"] = serde_json::json!({ "tenet": 1 });
     early["quests"][1]["tasks"][1]["reward"] = serde_json::json!({ "art": true });
@@ -442,4 +443,11 @@ fn a_house_gives_its_art_then_its_first_tenet_then_its_second_and_asks_only_spel
     assert!(cast("Quicken", 2).is_empty(), "the first Tenet after its task");
     assert_eq!(cast("Arc Lash", 2).len(), 1, "the second Tenet in its own task");
     assert_eq!(cast("Sunwell", 2).len(), 1, "another house's Art");
+    let felled = |task: usize| {
+        let mut file = small();
+        file["quests"][1]["tasks"][task]["goals"] = serde_json::json!([{ "kind": "kill", "art": true, "text": "k" }]);
+        read(file).problems()
+    };
+    assert!(felled(1).is_empty(), "foes felled with the Art after its task");
+    assert_eq!(felled(0).len(), 1, "foes felled with the Art in the Art's own task");
 }
