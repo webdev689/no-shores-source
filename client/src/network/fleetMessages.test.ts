@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,11 +8,9 @@ import { commissionOf, fleetOf, ordersBytes } from './fleetMessages.ts';
 import { readFromRoom } from './messages.ts';
 
 const written = (name: string) =>
-  readFile(new URL(`../../../target/protocol/${name}`, import.meta.url))
-    .then((bytes) => new Uint8Array(bytes))
-    .catch(() => {
-      throw new Error(`protocol/${name} is not built: run \`cargo test -p protocol\``);
-    });
+  readFile(builtFile(new URL(`../../../target/protocol/${name}`, import.meta.url))).then(
+    (bytes) => new Uint8Array(bytes),
+  );
 
 test('a fleet snapshot the server wrote reads back as its ships and what happened', async () => {
   // crates/protocol/src/fleet_tests.rs writes this: two players' ships, 3 and 4, and captain 9, with an event of

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -28,7 +29,10 @@ const gear = state({ chests: [CHEST], searchables: [WARDROBE] });
 
 test("the page's reach and holds are the room's", async () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   type Holds = 'chestReach' | 'searchReach' | 'findHeight' | 'openTicks' | 'searchTicks';
   const room = JSON.parse(written) as Record<Holds, number>;
   assert.equal(room.chestReach, CHEST_REACH_M);

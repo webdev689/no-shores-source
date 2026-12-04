@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -109,15 +110,11 @@ test('a module whose meshes have not come lights a lantern at its middle and bur
 });
 
 const content = (path: string) => readFile(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
-const LAND_WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const LAND_WASM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 
 /** A continent's city plan as the land's worker plans it, from the repository's files. */
 async function planOf(continent: string): Promise<CityPlan> {
-  const land = await startLand(
-    await readFile(LAND_WASM).catch(() => {
-      throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  );
+  const land = await startLand(await readFile(LAND_WASM));
   const layout = await content('world/layout.json');
   land.open(layout, continent, await content(`world/land/${continent}.json`), true, '');
   return JSON.parse(land.cityPlan() ?? 'null') as CityPlan;

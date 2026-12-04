@@ -1,3 +1,4 @@
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -8,7 +9,9 @@ import { courseOf, readWreck } from './wreckLayout.ts';
 import { SWORD_AND_SHIELD } from './wreckTeaching.ts';
 
 const compiled = new WebAssembly.Module(
-  await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+  await readFile(
+    builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+  ),
 );
 
 /** The rooms' worker as a thread is: each word crossing a task later, copied as a message is. */

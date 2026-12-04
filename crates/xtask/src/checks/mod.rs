@@ -9,11 +9,14 @@ mod dialogue;
 mod html;
 mod layers;
 mod layout;
+mod note_history;
+mod offsets;
 mod pins;
 mod plain_text;
 mod python;
 mod schema;
 mod script_comments;
+mod seeds;
 mod size;
 pub mod vault;
 mod versions;
@@ -93,6 +96,7 @@ pub fn run_all(repo: &Repo) -> Vec<Problem> {
     let (notes, skipped) = repo.sources(|path| path.starts_with(vault::VAULT_ROOT) && path.ends_with(".md"));
     problems.extend(unreadable(&skipped));
     problems.extend(vault::check(&notes, &repo.files, |path| repo.read(path)));
+    problems.extend(note_history::check(&notes));
     let (story, skipped) = repo.sources(|path| {
         path.starts_with(dialogue::STORY_ROOT) || path == dialogue::QUESTS || path == dialogue::MISSIONS
     });
@@ -102,16 +106,26 @@ pub fn run_all(repo: &Repo) -> Vec<Problem> {
     problems.extend(unreadable(&skipped));
     problems.extend(plain_text::check(&content));
     problems.extend(client_tests::check(&code));
+    problems.extend(offsets::check(&code));
+    problems.extend(seeds::check(&code));
     problems.extend(pins::check(&code));
     let (schemas, skipped) = repo.sources(|path| path.ends_with(".fbs"));
     problems.extend(unreadable(&skipped));
-    // A clone without main, or a schema main lacks, has nothing to hold a table to. A shallow clone (CI's) has no merge
-    // base, and checks the merge of its branch into main against main's tip.
-    let main = repo.merge_base(schema::MAIN).unwrap_or_else(|| schema::MAIN.to_owned());
-    for (path, now) in &schemas {
-        if let Some(main) = repo.at(&main, path) {
-            problems.extend(schema::check(path, now, &main));
+    // A clone without main, or a schema main lacks, has nothing to hold a table to; schemas that read as main's tip
+    // have moved nothing, so a clone too shallow for the merge base is asked for one only once they differ.
+    let at_main: Vec<_> = schemas.iter().filter_map(|(path, now)| Some(repo.at(schema::MAIN, path)? != *now)).collect();
+    let main_differs = (!at_main.is_empty()).then(|| at_main.contains(&true));
+    let merge_base = if main_differs == Some(true) { repo.merge_base(schema::MAIN) } else { None };
+    match schema::held_to(merge_base, main_differs) {
+        Ok(Some(base)) => {
+            for (path, now) in &schemas {
+                if let Some(main) = repo.at(&base, path) {
+                    problems.extend(schema::check(path, now, &main));
+                }
+            }
         }
+        Ok(None) => {}
+        Err(why) => problems.push(Problem::new("schema", schema::MAIN, None, why)),
     }
     let (tools, skipped) = repo.sources(python::is_tool);
     problems.extend(unreadable(&skipped));

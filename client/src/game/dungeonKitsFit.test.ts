@@ -1,4 +1,5 @@
 // How kit pieces fit what else stands in a dungeon: the props hung on its walls and the rock of its caves.
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -23,7 +24,7 @@ import {
 import { FULL_PACKS } from './dungeonPacks.test.ts';
 import { layModel } from './entrances.ts';
 
-const module = await WebAssembly.compile(new Uint8Array(readFileSync('client/public/room.wasm')));
+const module = await WebAssembly.compile(new Uint8Array(readFileSync(builtFile('client/public/room.wasm'))));
 const land = 'content/world/land';
 const NODES: readonly { id: string; name: string }[] = readdirSync(land).flatMap(
   (file) =>

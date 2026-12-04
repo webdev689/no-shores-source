@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,14 +6,8 @@ import { foeDress } from '../player/foeDress.ts';
 import { rosterOf } from '../rules/roster.ts';
 import { captainType, companyOf, deckCrew } from './shipCompany.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const roster = rosterOf(
-  new WebAssembly.Module(
-    await readFile(MODULE).catch(() => {
-      throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  ),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const roster = rosterOf(new WebAssembly.Module(await readFile(MODULE)));
 const [FRIENDLY, TITHE] = [0, 1];
 const [MINOR, MAJOR, ELITE, MINIBOSS, BOSS] = [1, 2, 3, 4, 5];
 const named = (types: readonly { readonly name: string }[]) => types.map((type) => type.name);

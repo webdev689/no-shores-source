@@ -51,7 +51,7 @@ fn gaps(shooter: u8, rank: Rank, distance: f64, seed: u64) -> (Vec<(u64, u64)>, 
 #[test]
 fn a_shot_lands_a_beat_after_another_foe_s_blow_and_the_next_blow_a_beat_after_it() {
     for (shooter, rank, distance) in [(CROSSBOWMAN, Rank::Major, 8.0), (CROSSBOWMAN, Rank::Major, 20.0)] {
-        for seed in 0..3 {
+        for seed in 0..10 {
             let (gaps, shots) = gaps(shooter, rank, distance, seed);
             assert!(shots >= 3, "seed {seed}, {distance} m: the shooter's shots land: {shots}");
             let short: Vec<_> = gaps.iter().filter(|(gap, beat)| gap < beat).collect();
@@ -63,7 +63,7 @@ fn a_shot_lands_a_beat_after_another_foe_s_blow_and_the_next_blow_a_beat_after_i
 #[test]
 fn an_aimed_shot_is_counted_to_where_it_lands_after_its_flight() {
     for distance in [12.0, 20.0] {
-        for seed in 0..3 {
+        for seed in 0..10 {
             let (gaps, shots) = gaps(MARKSMAN, Rank::Elite, distance, seed);
             assert!(shots >= 3, "seed {seed}, {distance} m: the marksman's shots land: {shots}");
             let short: Vec<_> = gaps.iter().filter(|(gap, beat)| gap < beat).collect();

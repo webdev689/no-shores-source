@@ -4,7 +4,11 @@
 #     from; with origin out of reach it restores nothing, and the next restore tries again.
 #   save (a session's end): commits the log over that commit and merges it onto the branch's tip: a parallel session's
 #     save is kept, lines both appended to a log are both kept, where both changed one line this container's wins, and
-#     an observation number both took moves past the highest there; the merged log comes back here.
+#     an observation number both took moves past the highest there; the merged log comes back here. A paragraph
+#     appended to a note's old path after another save renumbered it is folded into the note at its new number, and a
+#     tree holding a number twice, or a numbered note with no front matter, is refused, naming them.
+#   Both say when the log holds a review started and not completed (review-started.txt), so a second session does not
+#   run it too: a review saves that file as it starts.
 # A log not restored from an existing branch is never saved over it. The claude-mem store stays out: an archive.
 set -euo pipefail
 SHARED_DIR=${SHARED_DIR:-$HOME/toolkit-data}; REPO=${REPO_DIR:-$(git rev-parse --show-toplevel)}
@@ -25,13 +29,59 @@ renumber() {
     number=$(basename "$file" | cut -c1-4)
     # Only an observation moves, on another observation's number: a claim marker (`.id-claims/0004`) is neither.
     [[ $(basename "$file") =~ ^[0-9]{4}-.+\.md$ ]] || continue
-    git -C "$wt" ls-tree -r --name-only "$tip" -- "$OBS" | grep -qE "/$number-[^/]+\.md$" || continue
+    git -C "$wt" ls-tree -r --name-only "$tip" -- "$OBS" | grep -E "/$number-[^/]+\.md$" >/dev/null || continue
     top=$((top + 1)); name="$(dirname "$file")/$(printf '%04d' "$top")-$(basename "$file" | cut -c6-)"
     git -C "$wt" mv "$file" "$name"
     sed "s/^id: 0*$((10#$number))\$/id: $top/" "$wt/$name" > "$wt/$name.new" && mv "$wt/$name.new" "$wt/$name"
     git -C "$wt" add -A; moved=yes
   done < <(git -C "$wt" diff --name-only --diff-filter=A "$tip" HEAD -- "$OBS")
   [ "$moved" = no ] || NO_SESSION_TRAILER=1 git -C "$wt" commit -q -m "The kit's observation log: numbers another session took, moved on"
+}
+
+# Whether a note opens and closes its front matter. grep reads all its input: `grep -q` would stop at the first match
+# and, under pipefail, tail's SIGPIPE on a long note would read as no front matter.
+headed() { [ "$(head -1 "$1")" = --- ] && tail -n +2 "$1" | grep -x -- --- >/dev/null; }
+notes() { git -C "$1" ls-files -- "$OBS" | grep -E '/[0-9]{4}-[^/]+\.md$' || true; }
+
+# A paragraph appended to a note's old path after another save renumbered the note comes back as a numbered file with
+# no front matter: each such file in the worktree `$1` is appended to the headed note of the same name, and committed.
+# Where several notes share the name, the highest-numbered: renumbering moves a note past every number there.
+fold() {
+  local wt=$1 file home f moved=no all
+  all=$(notes "$wt")
+  while IFS= read -r file; do
+    [ -n "$file" ] && ! headed "$wt/$file" || continue
+    home=
+    while IFS= read -r f; do
+      [ "$f" != "$file" ] && [[ $f == */[0-9][0-9][0-9][0-9]-"$(basename "$file" | cut -c6-)" ]] && headed "$wt/$f" &&
+        { [ -z "$home" ] || [ "$(basename "$f" | cut -c1-4)" \> "$(basename "$home" | cut -c1-4)" ]; } && home=$f
+    done <<<"$all"
+    [ -n "$home" ] || continue
+    { echo; cat "$wt/$file"; } >>"$wt/$home"; git -C "$wt" rm -q "$file"; git -C "$wt" add "$home"; moved=yes
+    echo "toolkit-data: $(basename "$file") held only a paragraph; folded into $(basename "$home")"
+  done <<<"$all"
+  [ "$moved" = no ] || NO_SESSION_TRAILER=1 git -C "$wt" commit -q -m "The kit's observation log: paragraphs folded into their renumbered notes"
+}
+
+# The tree about to be pushed, in the worktree `$1`: refused when a number is held twice or a numbered note has no
+# front matter, naming each.
+checked() {
+  local wt=$1 all twice bare
+  all=$(notes "$wt")
+  twice=$(sed 's|.*/||' <<<"$all" | cut -c1-4 | sort | uniq -d | while read -r n; do
+    [ -z "$n" ] || grep -E "/$n-[^/]+$" <<<"$all"; done)
+  bare=$(while IFS= read -r f; do [ -z "$f" ] || headed "$wt/$f" || echo "$f"; done <<<"$all")
+  [ -z "$twice" ] || echo "toolkit-data: not saved: these notes share a number: $(tr '\n' ' ' <<<"$twice")" >&2
+  [ -z "$bare" ] || echo "toolkit-data: not saved: these notes have no front matter: $(tr '\n' ' ' <<<"$bare")" >&2
+  [ -z "$twice$bare" ]
+}
+
+# Says so when the log under `$1` holds a review started and not completed.
+review_note() {
+  local marker=$1/task-observer/skill-observations/review-started.txt
+  if [ -f "$marker" ] && ! grep -q '^completed' "$marker"; then
+    echo "toolkit-data: a review $(head -1 "$marker") and has not completed (review-started.txt): another session may be running it"
+  fi
 }
 
 case "${1:-}" in
@@ -46,7 +96,7 @@ restore)
   # The branch's log goes over what is here: before a first restore, only what a fresh install laid.
   mkdir -p "$SHARED_DIR" && git -C "$REPO" archive FETCH_HEAD task-observer | tar -x -C "$SHARED_DIR"
   git -C "$REPO" rev-parse FETCH_HEAD > "$FROM"
-  echo "toolkit-data: restored" ;;
+  echo "toolkit-data: restored"; review_note "$SHARED_DIR" ;;
 save)
   [ -d "$LOG" ] || { echo "toolkit-data: no observation log at $LOG"; exit 0; }
   BASE=$(cat "$FROM" 2>/dev/null || true)
@@ -78,11 +128,12 @@ save)
         git -C "$WT" rebase --abort || true
         echo "toolkit-data: this log and the branch's could not be merged; nothing saved" >&2; exit 1
       fi
-      renumber "$WT" FETCH_HEAD
+      fold "$WT"; renumber "$WT" FETCH_HEAD
     fi
+    checked "$WT" || exit 1
     if git -C "$WT" push -q origin HEAD:refs/heads/toolkit-data; then
       rm -rf "$LOG"; cp -a "$WT/task-observer/skill-observations" "$TO/"
-      git -C "$WT" rev-parse HEAD > "$FROM"; echo "toolkit-data: saved"; exit 0
+      git -C "$WT" rev-parse HEAD > "$FROM"; echo "toolkit-data: saved"; review_note "$WT"; exit 0
     fi
     sleep "$wait"   # another session saved first: merge onto its save and try again
   done

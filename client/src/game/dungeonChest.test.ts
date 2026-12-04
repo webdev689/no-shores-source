@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CHEST_OPEN_RAD } from '../models/chest.ts';
@@ -48,7 +49,10 @@ test("the chests a dungeon stands to find are the cache's chest, each its own, i
 test("a found chest's lid, thrown open, stays clear of the 0.3 m a wall's kit pieces stand proud", async () => {
   const { readFile } = await import('node:fs/promises');
   // Written by `cargo test -p room` (public/page_numbers_tests.rs).
-  const written = await readFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
+  const written = await readFile(
+    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
+    'utf8',
+  );
   const room = JSON.parse(written) as { chestOffWallM: number; chestHalfDeepM: number };
   const [off, deep] = [room.chestOffWallM, room.chestHalfDeepM];
   assert.ok(off > 0 && deep > 0, 'the room stands its chests so far off the wall');

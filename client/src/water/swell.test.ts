@@ -1,10 +1,11 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startLand } from '../rules/landRules.ts';
 import { reach, swellHeight } from './swell.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 const SQUARE = JSON.stringify({
   continents: [
     {

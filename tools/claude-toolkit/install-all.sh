@@ -9,6 +9,8 @@ KIT_DIR=${KIT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}; SHARED_DIR=${
 # failed silently can't pass. Combined all-tools worker test: bash "$KIT_DIR/check-tools.sh" --worker
 cd ~ || exit 1   # run from inside a mounted folder, the mount dropped the cwd mid-run and every later step failed silently
 fails=0; trap 'r=$?; fails=$((fails+1)); echo "install-all: FAILED (exit $r) at line $LINENO: $BASH_COMMAND" >&2' ERR
+# A step inside an && chain does not fire the ERR trap (a hash mismatch would pass unseen): such a chain ends in this.
+failed() { fails=$((fails+1)); echo "install-all: FAILED: $1 (its download, SHA-256 check or install)" >&2; }
 export no_proxy="${no_proxy:+$no_proxy,}localhost,127.0.0.1" NO_PROXY="${NO_PROXY:+$NO_PROXY,}localhost,127.0.0.1" npm_config_noproxy=localhost,127.0.0.1   # append: keep the environment's direct hosts
 set -x
 # The cloud Setup script runs with a bare PATH: make claude, node and ~/.local/bin tools (uv, serena, rtk) findable
@@ -133,6 +135,12 @@ if not os.path.exists(p): sys.exit(0)
 body = re.sub(r'\A---.*?---\s*', '', open(p, encoding='utf-8').read(), flags=re.S)
 note = ('\n\nScope: you are a sub-agent. Your report goes to the main Claude, never straight to the user. '
         'Keep code, comments, commits, docs, ledger and memory files, and anything a person will read in normal prose.')
+# The Agent tool's isolation worktree has a stricter shell than the session that sends a sub-agent there, which the
+# sender cannot see from its side: every sub-agent is told it here, so no brief has to remember it.
+note += ('\n\nIn an Agent-tool isolation worktree (.claude/worktrees/agent-*): it starts from main, so your first command '
+         'is `git switch -c <name> <base>` with the base your brief names. Its shell refuses compound commands: run '
+         'one plain command per call, and one git command per call with no `git -C`, no `$(...)` and no heredoc; '
+         'put anything longer in a script in your scratchpad and run it alone; write files with the Write tool.')
 print(json.dumps({'hookSpecificOutput': {'hookEventName': 'SubagentStart', 'additionalContext': 'CAVEMAN MODE ACTIVE (sub-agent only)\n\n' + body + note}}))
 EOF
 # rtk (rtk-ai/rtk, Apache-2.0 edition): PreToolUse hook that compacts noisy Bash output (git status/log, ls, find).
@@ -147,7 +155,9 @@ tmp=$(mktemp -d) && curl -fsSL -o "$tmp/rtk.tgz" \
   "https://github.com/rtk-ai/rtk/releases/download/v1.2.0/rtk-oss-$rtk_target-unknown-linux-musl.tar.gz" \
   && echo "$rtk_sum  $tmp/rtk.tgz" | sha256sum -c --quiet - && tar -xzf "$tmp/rtk.tgz" -C "$tmp" rtk \
   && mkdir -p ~/.local/bin && install -m 755 "$tmp/rtk" ~/.local/bin/rtk && rm -rf "$tmp" \
-  && rtk init -g --auto-patch
+  && rtk init -g --auto-patch || failed rtk
+# One cargo build at a time on the machine: the kit's cargo (cargo-lock.sh) in ~/.local/bin, ahead of ~/.cargo/bin.
+mkdir -p ~/.local/bin && install -m 755 "$KIT_DIR/cargo-lock.sh" ~/.local/bin/cargo
 mkdir -p ~/.config/rtk && cat > ~/.config/rtk/config.toml <<'EOF'
 # Code reads, searches and diffs pass through untouched; only status/log/ls noise is compacted.
 # find stays exact too: rtk's find silently skipped .worktrees/, out/ and .serena/, so a search could miss files.
@@ -223,7 +233,25 @@ bash "$KIT_DIR/task-observer/install.sh"
 # knip, the dead-code finder for the audits (unused files, exports and dependencies): its tarball checked by SHA-256.
 tmp=$(mktemp -d) && (cd "$tmp" && npm pack -q knip@6.45.1 >/dev/null) \
   && echo "499f07ae7839508f05affe2d5870f069ab5164a873b45145c3d22670bb5b8c18  $tmp/knip-6.45.1.tgz" | sha256sum -c --quiet - \
-  && npm install -g -q "$tmp/knip-6.45.1.tgz" && rm -rf "$tmp"
+  && npm install -g -q "$tmp/knip-6.45.1.tgz" && rm -rf "$tmp" || failed knip
+# gitleaks, the secret scanner (`gitleaks git <repo>` reads every commit), and shellcheck, the shell linter for the
+# audits: each release archive checked against the SHA-256 read from its own download when pinned, as rtk's is.
+case "$(uname -m)" in
+  x86_64) gl_target=x64; gl_sum=79a3ab579b53f71efd634f3aaf7e04a0fa0cf206b7ed434638d1547a2470a66e
+    sc_target=x86_64; sc_sum=8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198 ;;
+  aarch64) gl_target=arm64; gl_sum=b4cbbb6ddf7d1b2a603088cd03a4e3f7ce48ee7fd449b51f7de6ee2906f5fa2f
+    sc_target=aarch64; sc_sum=12b331c1d2db6b9eb13cfca64306b1b157a86eb69db83023e261eaa7e7c14588 ;;
+  *) gl_target=unknown; gl_sum=none; sc_target=unknown; sc_sum=none ;;
+esac
+tmp=$(mktemp -d) && curl -fsSL -o "$tmp/gitleaks.tgz" \
+  "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_linux_$gl_target.tar.gz" \
+  && echo "$gl_sum  $tmp/gitleaks.tgz" | sha256sum -c --quiet - && tar -xzf "$tmp/gitleaks.tgz" -C "$tmp" gitleaks \
+  && mkdir -p ~/.local/bin && install -m 755 "$tmp/gitleaks" ~/.local/bin/gitleaks && rm -rf "$tmp" || failed gitleaks
+tmp=$(mktemp -d) && curl -fsSL -o "$tmp/shellcheck.txz" \
+  "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.$sc_target.tar.xz" \
+  && echo "$sc_sum  $tmp/shellcheck.txz" | sha256sum -c --quiet - && tar -xJf "$tmp/shellcheck.txz" -C "$tmp" \
+  && mkdir -p ~/.local/bin && install -m 755 "$tmp/shellcheck-v0.11.0/shellcheck" ~/.local/bin/shellcheck && rm -rf "$tmp" \
+  || failed shellcheck
 # MarkItDown: turn uploaded PDF/Word/Excel/PowerPoint files into Markdown: `markitdown file.xlsx > file.md`
 pip install --break-system-packages -q "markitdown[pdf,docx,xlsx,pptx]==0.1.7"
 # Context7 (Upstash): current docs for libraries/tools (Playwright, npm packages). Needs mcp.context7.com allowed in the

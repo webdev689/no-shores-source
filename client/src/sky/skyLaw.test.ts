@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -5,7 +6,7 @@ import { startSkyLaw } from './skyLaw.ts';
 import { DAY_S, EPOCH_UNIX_MS, WorldClock, hourOf, worldSeconds } from './worldClock.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 
 /** The places crates/sky/src/weather_tests.rs samples, in its order. */
 const PLACES: readonly (readonly [string, number])[] = [

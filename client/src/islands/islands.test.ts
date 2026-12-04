@@ -1,5 +1,6 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { FAR_STRIDE, GROUND_FLOATS, groundHeight, groundLook, groundMesh, groundTilesOf } from './isleGround.ts';
@@ -208,33 +209,29 @@ test('the far mesh takes every fourth height', () => {
   assert.equal(edged.vertices[3 * GROUND_FLOATS], 19);
 });
 
-test(
-  "a placement's turned point lands where the room stands each of its solids as a block",
-  { skip: !existsSync(ROOM) },
-  () => {
-    // The room module's own blocks (isle::dressing::blocks), one a solid, in its placements' order.
-    const door = startRoomDoor(new WebAssembly.Module(readFileSync(ROOM)));
-    const plan = readIslePlan(door.islePlan('2', 'rainforest'));
-    const contract = kits.modules as Readonly<Record<string, { readonly size: number[]; readonly solids: number[][] }>>;
-    const blocks = [...plan.blocks];
-    let checked = 0;
-    for (const placement of plan.placements) {
-      const module = contract[MODULE_NAMES[placement[0]] ?? ''];
-      for (const [solidX = 0, solidY = 0] of module?.solids ?? []) {
-        const [west = 0, north = 0, east = 0, south = 0, top = 0] = blocks.shift() ?? [];
-        const [x, y, z] = placedPoint([solidX, solidY, module?.size[2] ?? 0], placement);
-        assert.ok(Math.abs(x - (west + east) / 2) < 1e-6 && Math.abs(y - (north + south) / 2) < 1e-6, 'its middle');
-        assert.ok(Math.abs(z - top) < 1e-6, 'its top');
-        checked++;
-      }
+test("a placement's turned point lands where the room stands each of its solids as a block", () => {
+  // The room module's own blocks (isle::dressing::blocks), one a solid, in its placements' order.
+  const door = startRoomDoor(new WebAssembly.Module(readFileSync(builtFile(ROOM))));
+  const plan = readIslePlan(door.islePlan('2', 'rainforest'));
+  const contract = kits.modules as Readonly<Record<string, { readonly size: number[]; readonly solids: number[][] }>>;
+  const blocks = [...plan.blocks];
+  let checked = 0;
+  for (const placement of plan.placements) {
+    const module = contract[MODULE_NAMES[placement[0]] ?? ''];
+    for (const [solidX = 0, solidY = 0] of module?.solids ?? []) {
+      const [west = 0, north = 0, east = 0, south = 0, top = 0] = blocks.shift() ?? [];
+      const [x, y, z] = placedPoint([solidX, solidY, module?.size[2] ?? 0], placement);
+      assert.ok(Math.abs(x - (west + east) / 2) < 1e-6 && Math.abs(y - (north + south) / 2) < 1e-6, 'its middle');
+      assert.ok(Math.abs(z - top) < 1e-6, 'its top');
+      checked++;
     }
-    assert.equal(blocks.length, 0);
-    assert.ok(checked > 50, `${checked} solids`);
-    // A quarter turn takes the module's front, north, to the east.
-    const [east, south] = placedPoint([0, -1, 0], [0, 0, 0, 0, Math.PI / 2, 1, 1]);
-    assert.ok(Math.abs(east - 1) < 1e-12 && Math.abs(south) < 1e-12);
-  },
-);
+  }
+  assert.equal(blocks.length, 0);
+  assert.ok(checked > 50, `${checked} solids`);
+  // A quarter turn takes the module's front, north, to the east.
+  const [east, south] = placedPoint([0, -1, 0], [0, 0, 0, 0, Math.PI / 2, 1, 1]);
+  assert.ok(Math.abs(east - 1) < 1e-12 && Math.abs(south) < 1e-12);
+});
 
 test("an island's box holds its whole ground and every module placed on it, however turned and scaled", () => {
   const grid = gridOf(FLOATS);
@@ -299,8 +296,8 @@ test('a placement stood cold carries it in its instance’s last float; one with
   assert.equal(floats[15], 0);
 });
 
-test("the room module's own plans and ground read, every module named", { skip: !existsSync(ROOM) }, () => {
-  const door = startRoomDoor(new WebAssembly.Module(readFileSync(ROOM)));
+test("the room module's own plans and ground read, every module named", () => {
+  const door = startRoomDoor(new WebAssembly.Module(readFileSync(builtFile(ROOM))));
   for (const [seed, climate] of [
     ['43', 'rainforest'],
     ['2', 'desert'],

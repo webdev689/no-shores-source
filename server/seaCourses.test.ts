@@ -1,3 +1,4 @@
+import { builtFile } from './builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -15,9 +16,7 @@ import { startRoomDoor } from './roomDoor.ts';
 import { SEA_REQUEST } from './seaPorts.ts';
 
 const built = (name: string) =>
-  readFile(new URL(`../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)).catch(() => {
-    throw new Error(`${name}.wasm is not built: run \`npm run wasm\` first`);
-  });
+  readFile(builtFile(new URL(`../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)));
 const content = (path: string) => readFile(new URL(`../content/world/${path}`, import.meta.url), 'utf8');
 
 /** The world as the page loads it, from the repository's files. */

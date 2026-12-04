@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -7,7 +8,7 @@ import { startLand } from '../rules/landRules.ts';
 import { onScreen } from './camera.ts';
 import { SeaCombat } from './seaCombat.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 /** A square continent far from the fight, so the fight is on the open sea's swell. */
 const SQUARE = JSON.stringify({
   continents: [
@@ -26,9 +27,7 @@ const SQUARE = JSON.stringify({
 const SCREEN = { width: 1920, height: 1080 };
 
 test("aiming on the rules' own swell within the guns' reach, the fall stands under the crosshair, the ship heaving", async () => {
-  const bytes = await readFile(MODULE).catch(() => {
-    throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
-  });
+  const bytes = await readFile(MODULE);
   const rules = await startLand(bytes);
   rules.open(SQUARE, 'square', null);
   // Under way with its sails set, in a breeze, the swell lifting it a metre and more.

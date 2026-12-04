@@ -2,13 +2,19 @@
 """Tool audit of a headless worker: which tools it really called (from its transcript), not what it says.
 usage: python3 audit.py <worktree dir> ...   (reads ~/.claude/projects/<dir with / -> ->/*.jsonl, newest)"""
 import collections, glob, json, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_checks import (base_of, changed, decision_edits, drawn_without_picture, never_fails, note_quotes,
+                          pins_not_run, unshown_findings)
 for wt in sys.argv[1:]:
     d = os.path.expanduser('~/.claude/projects/' + re.sub(r'[^A-Za-z0-9]', '-', os.path.abspath(wt)))
     fs = sorted(glob.glob(d + '/*.jsonl'), key=os.path.getmtime)
+    # The worker's own change: from the fork commit run-worker.sh wrote, or main's newest merge into the branch.
+    base = base_of(wt)
+    print(f'  BASE: {base[:12]} (the worker\'s diff is {base[:12]}...HEAD)')
     # Serena's replace_symbol_body takes a symbol's doc comment and attributes with it: a hunk that drops `///` or `#[`
     # lines but keeps its item (every `fn`, `struct` ... it removes comes back) is a slip until the report says
     # otherwise.
-    diff = subprocess.run(['git', '-C', wt, 'diff', '-U0', 'origin/main...HEAD'], capture_output=True, text=True).stdout
+    diff = subprocess.run(['git', '-C', wt, '-c', 'core.quotePath=false', 'diff', '-U0', f'{base}...HEAD'], capture_output=True, text=True).stdout
     hunks, f = [], ''
     for l in diff.splitlines():
         if l.startswith('+++ '):
@@ -23,13 +29,14 @@ for wt in sys.argv[1:]:
         if f and len(gone) > sum(1 for l in h if re.match(r'\+\s*(///|#\[)', l)) and not fns(h, '-') - fns(h, '+'):
             print(f'  DROPPED DOCS (check) {os.path.basename(wt.rstrip("/"))}: {f}: ' + '; '.join(l[1:].strip()[:40] for l in gone[:3]))
     if not fs: print(wt, 'no transcript'); continue
-    c = collections.Counter(); first3_ok = None
+    c = collections.Counter(); first3_ok = None; cmds = []
     for l in open(fs[-1]):
         try: m = json.loads(l).get('message') or {}
         except ValueError: continue
         for b in m.get('content') if isinstance(m.get('content'), list) else ():
             if b.get('type') != 'tool_use': continue
             n = b['name']; cmd = b['input'].get('command', '') if n == 'Bash' else ''
+            cmds.append(cmd)
             if n.startswith('mcp__'): c[n.split('__')[1]] += 1
             elif n == 'Skill': c['skill:' + str(b['input'].get('skill') or b['input'].get('command'))] += 1
             elif n in ('Agent', 'Task'): c['sub-agent'] += 1
@@ -77,6 +84,15 @@ for wt in sys.argv[1:]:
     # The branch is the deliverable: a run that ends with its edits uncommitted has handed back nothing.
     dirty = [l for l in subprocess.run(['git', '-C', wt, 'status', '--porcelain'], capture_output=True, text=True).stdout.splitlines() if 'graphify-out/' not in l]
     if dirty: print(f'  UNCOMMITTED (defect): {len(dirty)} file(s) changed and not committed in the worktree')
+    # The pins the change reaches, a drawn change's picture, notes quoting a number the diff removed, edits to the
+    # owner's decisions, findings that say not how they were shown, and new tests that pass on the base's code
+    # (audit_checks.py says how each is read).
+    files = changed(wt, base)
+    for line in (pins_not_run(wt, files, cmds) + drawn_without_picture(wt, base, files, report) + note_quotes(wt, diff, files)
+                 + decision_edits(files) + unshown_findings(report)):
+        print('  ' + line)
+    for line in never_fails(wt, base, diff, files, dirty, report):
+        print('  ' + line)
     # The type check CI runs, over every config: workers checked one `tsc -p` and missed the tests' type errors.
     if os.path.exists(os.path.join(wt, 'package.json')):
         try:

@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -289,9 +290,7 @@ test("a smith's ware is drawn as the piece it becomes once bought: its set or cl
   // gear_wire_tests.rs writes the player's gear at the stall, then again after each of the Armorsmith's and the
   // Weaponsmith's wares, the day's six then the starter stock, is bought in turn, each message its length in four bytes
   // and then itself; the smiths' stocks come first among the wares, so the ware bought is the one at its place.
-  const bytes = await readFile(new URL('../../../target/protocol/gear_vended.bin', import.meta.url)).catch(() => {
-    throw new Error('gear_vended.bin is not written: run `cargo test -p protocol`');
-  });
+  const bytes = await readFile(builtFile(new URL('../../../target/protocol/gear_vended.bin', import.meta.url)));
   const sent: GearState[] = [];
   for (let start = 0; start < bytes.length;) {
     const length = bytes.readUInt32LE(start);
@@ -315,9 +314,7 @@ test("a smith's ware is drawn as the piece it becomes once bought: its set or cl
 
 test("plain clothes come as the room sends them, with no stats, named as they are and drawn as the shore's", async () => {
   // gear_wire_tests.rs writes a new character's gear just past the prologue, its end having dressed them plain.
-  const bytes = await readFile(new URL('../../../target/protocol/gear_plain.bin', import.meta.url)).catch(() => {
-    throw new Error('gear_plain.bin is not written: run `cargo test -p protocol`');
-  });
+  const bytes = await readFile(builtFile(new URL('../../../target/protocol/gear_plain.bin', import.meta.url)));
   const sent = readFromRoom(new Uint8Array(bytes));
   assert.ok(sent?.kind === 'gear');
   const clothes = sent.items.filter((each) => each.plain);

@@ -109,6 +109,9 @@ export interface RoomDoor {
   /** Plays the prologue's wreck: no Art until the Storm is given, the player waking hurt in the story's steel with no
    *  weapon, and every boarder on one side (`Room::story_wreck`). */
   storyWreck(): void;
+  /** Stands a captain `metres` east of the open sea's first ship, which meets it in a fight: whether one was stood;
+   *  null for a module without the picture door (only the scratch one, `--features qa`, has it). */
+  qaHostile(metres: number): boolean | null;
   /** A new player's number, or 0 when the room is full or its node locked. */
   join(): number;
   /** A new player's number, standing before the door of the open patrol's entrance numbered `entrance`, facing away
@@ -402,6 +405,7 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
     },
     takeFoeAsks: () => exports.room_take_foe_asks(),
     storyWreck: () => exports.room_story_wreck(),
+    qaHostile: (metres) => (exports.room_qa_hostile ? exports.room_qa_hostile(metres) === 1 : null),
     join: () => exports.room_join(),
     joinAt: (entrance) => exports.room_join_at(entrance >>> 0),
     standAtSpawn: (player) => exports.room_stand_at_spawn(player) === 1,

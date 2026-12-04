@@ -256,3 +256,20 @@ fn the_fleet_bytes_for_the_clients_test_are_written() {
     let bytes = fleet_snapshot_bytes((77, 1_790_000_000.0), &fight, &|ship| (ship == 3).then_some(12), &events);
     std::fs::write(format!("{folder}/fleet.bin"), bytes).unwrap();
 }
+
+/// Every fleet event's kind is a number of its own, read from the kinds' block of fleet.rs so a kind added later is
+/// held too: two branches that each take the next number merge with no conflict, and the page would read one event as
+/// the other.
+#[test]
+fn every_fleet_event_kind_is_a_number_of_its_own() {
+    let block = include_str!("fleet.rs").split("/// The kinds of a fleet's events").nth(1).expect("the kinds' block");
+    let block = block.split("\n\n").next().expect("the block's end");
+    let mut taken = std::collections::BTreeMap::new();
+    for line in block.lines().filter_map(|line| line.strip_prefix("pub const ")) {
+        let (name, number) = line.split_once(": u8 = ").expect("a kind's number");
+        if let Some(other) = taken.insert(number.trim_end_matches(';'), name) {
+            panic!("{other} and {name} are both kind {number}");
+        }
+    }
+    assert!(taken.len() >= 21, "the kinds' block was cut short: {taken:?}");
+}

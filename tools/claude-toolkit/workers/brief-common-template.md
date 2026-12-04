@@ -1,4 +1,8 @@
 # Worker rules template -- copy, then fill in the <...> lines for this job
+<!-- For the controller: make the worktree at a head origin holds (run-worker.sh refuses one no origin branch holds),
+and to pin it, add a line `Base: <commit>` (refused when the worktree's HEAD is not that commit). A worker's name is
+claimed once: a start under a live worker's name is refused. A cargo-free worker or read-only reviewer gets its built
+outputs from `bash tools/claude-toolkit/workers/page-worker-setup.sh <worktree>`, never a linked target/. -->
 
 You implement ONE item in your own git worktree (named in your task). You are a headless worker: nobody answers
 questions, so make the call, write it down, keep going. Report BLOCKED only for a real blocker.
@@ -48,6 +52,9 @@ Tools (all are expected to be used; your final reply must say how):
   final report, and do what any new line in it says. The controller appends the owner's late changes there. Your final
   reply has one line "INBOX: ..." naming each inbox heading (the `## ...` lines) and done / not done, or "INBOX: empty";
   audit.py prints INBOX NOT ACKED for any heading the reply doesn't name.
+- Where neither the code nor an owner's decision settles a point, leave it as it stands and report it as the owner's
+  question: never fill it or override a decision with your own call. audit.py names any edit under
+  `bible/05-Decisions/` or to a note of Claude's calls.
 - Scope: before your final report, list every item of your task (brief and inbox) as done / not done. A not-done item
   that no other worker blocks is not a stopping point: do it. DONE_WITH_CONCERNS is for real limits, not a first batch.
 - Image checks (screenshots, art, layouts): every new image gets a new name (v2_, v3_ ...), never an overwrite. Your
@@ -71,7 +78,15 @@ Tools (all are expected to be used; your final reply must say how):
   never the whole `cargo xtask check`: CI runs it on the pull request (the decision "Pull Requests Sample the World's
   Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster").
 - Never set `CARGO_TARGET_DIR`: each worktree builds into its own `target/`. After a change under `crates/` or to a
-  `.fbs`, and after every merge or rebase, run `npm run -s fixtures` before the page's or server's tests.
+  `.fbs`, and after every merge or rebase, run `npm run -s fixtures` before any test.
+- Commit a checkpoint after each part that builds: uncommitted work is the easiest to lose. Only a push outlives the
+  container, and the controller pushes.
+- One cargo build runs at a time on the machine: the kit's `cargo` takes a lock and says "waiting for it" while another
+  checkout builds. Wait; never go round it with the real cargo's path.
+- Measure a fix switched off, or a speed, against `$WORKER_BASE` (your fork commit), never HEAD or origin/main.
+- A revert check goes through `bash $KIT_DIR/mutate.sh <file> <old text> <new text> -- <test command>`: it swaps one
+  exact passage, runs the test, and writes the file back with a fresh time. Never restore a whole file from git or a
+  stash: that undoes the edits around the passage.
 - Sub-agents and you get a terse "caveman" voice automatically; code, comments, commits and docs stay in normal prose.
 
 Hard rules: <project rules: what never to touch, secrets/data rules, ports, files shared with other workers running in
@@ -96,16 +111,25 @@ parallel>.
   anything "never decided", search every remote branch's bible (`git for-each-ref refs/remotes`, then `git grep`) and
   report one found there as "decided on <branch>".
 - A sub-agent you send into an Agent-tool worktree starts from main: its brief gives the base and its first command is
-  `git switch -c <name> <base>`, and it links node_modules and generated/. It has no Agent tool, so its brief says "run
+  `git switch -c <name> <base>`, and it links node_modules and generated/ (`page-worker-setup.sh` when it runs no
+  cargo). Its shell refuses compound commands, a git command after another, `git -C`, `$(...)` and heredocs: the kit's
+  SubagentStart hook tells every sub-agent so, and its brief says it too. It has no Agent tool, so its brief says "run
   the code-review skill on your diff" in place of a reviewer.
+- audit.py reads your run when it ends, from your fork commit: it prints PINS NOT RUN for the tests your change reaches
+  that you never ran (each changed crate's whole tests, not `--lib` alone; `cargo test -p room-wasm` and the server's
+  tests of the room's WebAssembly for a crate it builds on; `cargo test -p room --tests` for a layout change), and you
+  are resumed once to run them; DRAWN, NO PICTURE for a change to what the game draws with no picture newer than it;
+  NOTE QUOTES for a note line quoting a number your diff removed; and NEVER FAILS for a new test that passes with your
+  code taken back to the base. Run those first, and answer each in the report.
 - A note naming a branch as the home of held work names a branch on origin.
 
 Before finishing, ALWAYS (even for a one-line diff or no diff at all; audit.py flags a skip and you get a --resume to do
 it; with no diff, run verification-before-completion and say "no diff" on the reviewer and ponytail lines):
 Skill superpowers:verification-before-completion, the reviewer sub-agent, then Skill ponytail:ponytail-review on
 your diff. The reviewer is ONE Agent call (general-purpose) on `git diff $WORKER_BASE...HEAD` (run-worker.sh sets
-`$WORKER_BASE` to your worktree's fork commit; after merging or rebasing onto main, `origin/main...HEAD`):
-correctness, project rules, tests; fix what is real (one fix round).
+`$WORKER_BASE` to your worktree's fork commit; after merging a newer main, `git diff origin/main...HEAD`, so main's
+changes stay out): correctness, project rules, tests; fix what is real (one fix round). Every finding, yours or the reviewer's, carries
+"reproduced: <test or command>" or "unchecked"; audit.py marks a P0 or P1 finding in your report with neither.
 Then:
 1. Commit in your worktree. Commit trailer: <the session's attribution lines>.
 2. Report to <reports dir>/<worktree name>.md, then a final reply under 15 lines: Status (DONE | DONE_WITH_CONCERNS |

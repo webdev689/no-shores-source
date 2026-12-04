@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -535,7 +536,7 @@ test("a crack's struck foe has one star, where the hit lands; a crack striking n
 test("the page's copies of a crack's pace and the Breach's bell and Watcher are the room's own", () => {
   // Written by `cargo test -p room` (public/page_numbers_tests.rs): combat's LASH_TICKS, the foes' BELL and IDOL.
   const written = JSON.parse(
-    readFileSync(new URL('../../../target/protocol/room-numbers.json', import.meta.url), 'utf8'),
+    readFileSync(builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)), 'utf8'),
   ) as { crackTicks: number[]; breachBell: number; breachWatcher: number };
   assert.deepEqual([...CRACK_TICKS], written.crackTicks);
   assert.deepEqual([BREACH_BELL, BREACH_WATCHER], [written.breachBell, written.breachWatcher]);

@@ -35,6 +35,7 @@ fn fingerprint(plan: &Plan) -> u64 {
 fn a_seed_builds_the_same_island_every_time() {
     for climate in CLIMATES {
         for seed in [1, seed_of(Kind::Ruin, 2), seed_of(Kind::Quarry, 3)] {
+            // seeds: a plan built twice holds no chance
             assert_eq!(fingerprint(&plan(seed, climate)), fingerprint(&plan(seed, climate)), "{seed} in {climate}");
         }
     }
@@ -124,7 +125,7 @@ fn a_player_lands_on_the_beach_from_an_anchorage_in_open_water() {
 #[test]
 fn every_island_has_its_kinds_door_on_its_land() {
     for climate in CLIMATES {
-        for seed in [0, 1, seed_of(Kind::Ruin, 5), seed_of(Kind::Quarry, 9)] {
+        for seed in [0, 1, 2, 3, 4, 5, 6, 7, seed_of(Kind::Ruin, 5), seed_of(Kind::Quarry, 9)] {
             let plan = plan(seed, climate);
             let door = plan.sites.door;
             assert_eq!(door.style, plan.kind.dungeon());
@@ -140,6 +141,7 @@ fn every_island_has_its_kinds_door_on_its_land() {
 #[test]
 fn isles_have_a_landmark_and_guards_and_coves_have_neither() {
     for seed in [seed_of(Kind::Cove, 0), seed_of(Kind::Ruin, 0), seed_of(Kind::Quarry, 0)] {
+        // seeds: one of each kind
         let plan = plan(seed, "woodland");
         let landmarks =
             plan.placements.iter().filter(|placement| catalog().module(placement.module).role == Role::Landmark);
@@ -221,7 +223,8 @@ fn reach_of_placed(placement: &crate::Placement) -> f64 {
 fn no_module_stands_on_a_place_kept_clear_or_on_the_door_landmark_wrecks_and_camp() {
     let set = |role: Role| matches!(role, Role::Door | Role::Landmark | Role::Wreck | Role::WreckBit | Role::Camp);
     for climate in CLIMATES {
-        for seed in [0, 1, 2, seed_of(Kind::Ruin, 3), seed_of(Kind::Quarry, 4), seed_of(Kind::Quarry, 400)] {
+        for seed in [0, 1, 2, 3, 4, 5, 6, seed_of(Kind::Ruin, 3), seed_of(Kind::Quarry, 4), seed_of(Kind::Quarry, 400)]
+        {
             let plan = plan(seed, climate);
             let clear = plan.sites.clear(&plan.shape);
             let (fixed, laid): (Vec<&crate::Placement>, Vec<&crate::Placement>) =

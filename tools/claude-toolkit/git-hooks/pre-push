@@ -3,12 +3,16 @@
 of that clone shares it. It refuses a push when
 1. the push would start a publishing workflow from a branch that is not main: a workflow whose `on.push` has paths
    and no branch filter runs from any branch with the R2 keys. ALLOW_PUBLISH=1 git push ... lets it through.
-2. one of the quick checks fails on the worktree being pushed: `cargo xtask repo` always; `npm run -s schema` when
-   generated/messages is older than the schema; `npm run -s types` (every tsconfig) and eslint on the changed files
-   when TypeScript or JavaScript changed; `cargo check --workspace --all-targets` when Rust changed.
-   These are what CI's full check most often fails on after a merge git took cleanly; the tests stay CI's.
+2. a branch's push changes a render request file (RENDERS) to other than main's: it starts a render on GitHub's
+   runners, so the refusal names the runner, the jobs and their most minutes. ALLOW_RENDER=1 git push ... lets it through.
+3. one of the quick checks fails on the worktree being pushed: `cargo xtask repo` always; `npm run -s schema` when
+   generated/messages is older than any .fbs; `npm run -s types` (every tsconfig) and eslint on the changed files
+   when TypeScript or JavaScript changed; `cargo fmt --all -- --check` and CI's clippy (`-D warnings`) when Rust
+   changed; the four deploy-path tests when TypeScript under client/src or server, or a workflow, changed;
+   `cargo xtask shaders` when a .ts holding WGSL changed; room-wasm's agreement tests when a crate (but xtask's and
+   the bake's) or content/ changed. These are what CI's full check most often fails on; the other tests stay CI's.
 The orphan data branch toolkit-data (toolkit-data.sh) and branch deletes are not checked."""
-import os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys
 
 ZERO = '0' * 40
 DATA = 'refs/heads/toolkit-data'
@@ -87,32 +91,110 @@ def publishing(local, files):
     return found
 
 
+# Each render request file, the workflow a push of it starts and the command that plans its render jobs (given the
+# request's first line, and for the figures its third, the sets); a first line `publish-from ...` renders nothing.
+RENDERS = {'tools/forge/figures-request.txt': ('figures.yml', ['python3', '-I', 'tools/forge_publish.py', 'jobs']),
+           'tools/lattice/render-request.txt': ('lattice.yml', ['python3', '-I', 'tools/lattice/jobs.py']),
+           'tools/forge/stage-request.txt': ('forge-stage.yml', None)}
+
+
+def renders(local, rref, files):
+    """A refusal for each render request this push changes to other than main's (main's own, as a merge of main
+    brings it, asks the workflow for nothing): its runner, its render jobs and every job's most minutes."""
+    import yaml
+    refused = []
+    if RENDERS.keys() & files:
+        subprocess.run(['git', 'fetch', '-q', 'origin', 'main'], capture_output=True)   # main's request as it is now
+    for path, (wf, planner) in RENDERS.items():
+        if path not in files:
+            continue
+        mine = git('show', f'{local}:{path}')
+        if not mine or mine == git('show', f'origin/main:{path}'):
+            continue
+        lines = mine.split('\n') + ['', '', '']
+        try:
+            jobs = (yaml.safe_load(git('show', f'{local}:.github/workflows/{wf}')) or {}).get('jobs') or {}
+        except (yaml.YAMLError, AttributeError):
+            refused.append(f'{rref} changes {path}, which starts {wf} on GitHub\'s runners, and {wf} does not parse, '
+                           'so its jobs and minutes are unknown. Fix it, then ask the owner where the render runs; '
+                           'with their yes, ALLOW_RENDER=1 git push ...')
+            continue
+        many, runner, minutes = 0, set(), 0
+        if planner and not lines[0].startswith('publish-from'):
+            words = [lines[0], *([lines[2]] if wf == 'figures.yml' and lines[2] else [])]
+            r = subprocess.run([*planner, *words], capture_output=True, text=True)
+            if r.returncode:
+                refused.append(f'{rref}: {path} asks for a render its planner refuses: {r.stderr.strip()[-200:]}')
+                continue
+            many = len(json.loads(r.stdout))
+        for job in jobs.values():
+            count = many if 'strategy' in job else 1
+            if count:
+                runner.add(str(job.get('runs-on')))
+                limit = job.get('timeout-minutes', 360)   # an expression (`${{ ... }}`): GitHub's default
+                minutes += count * (limit if isinstance(limit, int) else 360)
+        refused.append(f'{rref} changes {path}, which starts {wf} on GitHub\'s runners ({", ".join(sorted(runner))}): '
+                       f'{f"{many} render jobs" if planner else "an upload, no render"}, at most {minutes} minutes '
+                       'in all. Ask the owner where it runs (their PC, '
+                       'the public forge mirror, or these runners); with their yes, ALLOW_RENDER=1 git push ...')
+    return refused
+
+
+DEPLOY_TESTS = ('server/roomsDeploy.test.ts', 'server/accounts/accountsDeploy.test.ts', 'server/keepingDeploys.test.ts',
+                'server/bot/botDeploy.test.ts')
+WGSL = re.compile(r'@(vertex|fragment|compute)\b|@group\(\d|\bvar<(uniform|storage|private|workgroup)|/\*\s*wgsl\s*\*/')
+# The room-wasm tests that hold the room to the browser's bytes (the pins in content/fingerprints.txt). They move with
+# any crate the room is built from and with the content it reads, so any change there but the tools' crates runs them.
+AGREEMENT = ['cargo', 'test', '-q', '--locked', '-p', 'room-wasm', '--lib', '--', 'fingerprint', 'the_agreed_dungeons',
+             'the_page_pins']
+
+
 def gate(files):
-    """The quick checks, cheapest first; the first that fails refuses the push."""
+    """The quick checks, cheapest first; the first that fails refuses the push, naming the command that fixes it."""
     code = lambda *ext: [f for f in files if f.endswith(ext) and os.path.isfile(f)]
     js = code('.ts', '.tsx', '.mts', '.cts', '.js', '.mjs', '.cjs')
     rust = [f for f in files if f.endswith(('.rs', 'Cargo.toml', 'Cargo.lock', '.fbs'))]
-    steps = [['cargo', 'xtask', 'repo']]
-    schema = [f for f in ('crates/protocol/messages.fbs', 'server/protocolVersion.ts') if os.path.exists(f)]
+    rerun = 'Fix it, rerun that command, then push again.'
+    steps = [(['cargo', 'xtask', 'repo'],
+              'A line past the width: `cargo xtask repo | python3 -I tools/rewrap/rewrap.py`. ' + rerun)]
+    schema = glob.glob('crates/protocol/*.fbs') + [f for f in ['server/protocolVersion.ts'] if os.path.exists(f)]
     out = 'generated/messages/ts/version.ts'
     if schema and (not os.path.exists(out) or max(os.path.getmtime(f) for f in schema) > os.path.getmtime(out)):
-        steps.append(['npm', 'run', '-s', 'schema'])
-    if js or any(f.endswith(('tsconfig.json', 'package.json', '.fbs')) for f in files):
-        steps.append(['npm', 'run', '-s', 'types'])
-    if js:
-        steps.append(['npx', '--no-install', 'eslint', '--', *js])
+        steps.append((['npm', 'run', '-s', 'schema'], rerun))
     if rust:
-        steps.append(['cargo', 'check', '-q', '--workspace', '--all-targets'])
-    for s in steps:
+        steps.append((['cargo', 'fmt', '--all', '--', '--check'], 'Run `cargo fmt --all`, commit, then push again.'))
+    if js or any(f.endswith(('tsconfig.json', 'package.json', '.fbs')) for f in files):
+        steps.append((['npm', 'run', '-s', 'types'], rerun))
+    if js:
+        steps.append((['npx', '--no-install', 'eslint', '--', *js], rerun))
+    if rust:     # what CI's lint step runs; it builds what `cargo check` did, so it takes check's place
+        steps.append((['cargo', 'clippy', '-q', '--workspace', '--all-targets', '--locked', '--', '-D', 'warnings'],
+                      'Fix each warning above, rerun that command, then push again.'))
+    if any(re.match(r'(client/src|server)/.*\.ts$', f) or f.startswith('.github/workflows/') for f in files):
+        deploy = [f for f in DEPLOY_TESTS if os.path.isfile(f)]
+        if deploy:
+            steps.append((['node', '--test', *deploy], 'A deploy path misses a file the code now reads. ' + rerun))
+    if any(f.endswith('.ts') and not f.endswith('.test.ts') and WGSL.search(open(f, errors='replace').read())
+           for f in code('.ts')):
+        steps.append((['cargo', 'xtask', 'shaders'], rerun))
+    tools = ('crates/xtask/', 'crates/bake/')
+    if any(f.startswith(('crates/', 'content/')) and not f.startswith(tools) for f in files):
+        steps.append((AGREEMENT, 'A pin moved: find the change that moves it (Testing.md), then update content/'
+                      'fingerprints.txt and say why in the commit. ' + rerun))
+    for s, fix in steps:
         print('pre-push: ' + ' '.join(s[:6]) + (' ...' if len(s) > 6 else ''), file=sys.stderr, flush=True)
         r = subprocess.run(s, stdout=sys.stderr)
         if r.returncode:
-            return f'`{" ".join(s)}` failed (exit {r.returncode}). Fix it, rerun that command, then push again.'
+            return f'`{" ".join(s)}` failed (exit {r.returncode}). {fix}'
     return None
 
 
 def main():
     os.chdir(git('rev-parse', '--show-toplevel').strip() or '.')
+    # From a worktree git hands a hook an absolute GIT_DIR; a check that makes its own scratch repository (the deploy
+    # tests do) would write into this one: its index, and `git init` sets core.bare. From here git finds it by the folder.
+    for name in git('rev-parse', '--local-env-vars').split():
+        os.environ.pop(name, None)
     head = git('rev-parse', 'HEAD').strip()
     refused, gate_files = [], set()
     for line in sys.stdin.read().splitlines():
@@ -128,6 +210,9 @@ def main():
                 refused.append(f'{rref} would start the publishing workflow {wf} (it runs from any branch and '
                                'publishes to R2). Push it to main through a pull request, or, with the owner\'s yes, '
                                'ALLOW_PUBLISH=1 git push ...')
+        # the render workflows run on a branch's push, never a tag's
+        if rref.startswith('refs/heads/') and rref != 'refs/heads/main' and os.environ.get('ALLOW_RENDER') != '1':
+            refused += renders(local, rref, files)
         if local != head:
             refused.append(f'{rref}: the quick checks run on the worktree, but {local[:9]} is not its HEAD '
                            f'({head[:9]}). Push from the worktree that has it checked out.')

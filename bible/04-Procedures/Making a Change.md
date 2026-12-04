@@ -4,7 +4,9 @@ type: procedure
 # Making a Change
 
 1. **Branch** from an up-to-date `main` ([[Branches and Merging]]).
-2. **Make one change.** If it grows past a few days of work, split it, or merge the finished part switched off.
+2. **Make one change.** If it grows past a few days of work, split it, or merge the finished part switched off. A
+   file it grows that sits within about 20 lines of its cap ([[Small Files]]: 600 lines, 800 for a test file) is split
+   first, in its own commit, and the hand-off lists the source files that close to it.
 3. **Test the behaviour** you added or changed ([[Testing]]).
 4. **Update the note** of every system whose behaviour changed, or write one ([[Writing Notes]]).
 5. **Run `cargo xtask repo` and the tests of what changed** until they pass, after the last edit (`npm ci` once

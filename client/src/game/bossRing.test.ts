@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -19,7 +20,7 @@ import { BossRingView } from './bossRingView.ts';
 
 const RELEASE = '../../../target/wasm32-unknown-unknown/release/';
 const combat = startCombatRules(
-  new WebAssembly.Module(await readFile(new URL(`${RELEASE}room_wasm.wasm`, import.meta.url))),
+  new WebAssembly.Module(await readFile(builtFile(new URL(`${RELEASE}room_wasm.wasm`, import.meta.url)))),
 );
 const RING = [100, 200, 28] as const;
 const flat = () => 3;

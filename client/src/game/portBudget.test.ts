@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -11,7 +12,7 @@ import { CitySelector, solidsOf } from '../city/citySelect.ts';
 import type { CityPlan } from '../city/plan.ts';
 
 const content = (path: string) => readFile(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
-const LAND_WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const LAND_WASM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 
 /** What Overlook's frame drew from each view when the town blocks stood it: triangles and draw calls, counted as
  *  `frameOf` counts them. */
@@ -49,11 +50,7 @@ function frameOf(data: CityData, shot: Shot): { triangles: number; draws: number
 }
 
 test("Overlook's grown town draws within a quarter more than its blocks did, and every building of it and of its villages is a plan the drawer reads", async () => {
-  const land = await startLand(
-    await readFile(LAND_WASM).catch(() => {
-      throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  );
+  const land = await startLand(await readFile(LAND_WASM));
   const [buildings, props] = await Promise.all([content('world/town/plans.json'), content('forged/props.json')]);
   const tables = { buildings: JSON.parse(buildings) as BuildingTable, props: JSON.parse(props) as PropTable };
   const { buildersText } = await builders();

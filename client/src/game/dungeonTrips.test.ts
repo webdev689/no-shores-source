@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -19,10 +20,8 @@ import { weekOf } from './guild/guildLaw.ts';
 import { groundOf, outOfGate } from './guild/outpostHere.ts';
 
 const bytes = await readFile(
-  new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url),
-).catch(() => {
-  throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-});
+  builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)),
+);
 const module = WebAssembly.compile(bytes);
 const patrol = { id: 'saltgrass-downs', name: 'The Saltgrass Downs', kind: 'patrol' } as NodeInfo;
 

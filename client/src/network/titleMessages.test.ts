@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -6,11 +7,7 @@ import { ASKS } from './gearMessages.ts';
 import { readFromRoom } from './messages.ts';
 
 const written = async (name: string) =>
-  new Uint8Array(
-    await readFile(new URL(`../../../target/protocol/${name}`, import.meta.url)).catch(() => {
-      throw new Error(`run \`cargo test -p protocol\` first: it writes target/protocol/${name}`);
-    }),
-  );
+  new Uint8Array(await readFile(builtFile(new URL(`../../../target/protocol/${name}`, import.meta.url))));
 
 test('the titles earned and worn, each triumph’s progress and the Compendium’s record read back as the room wrote them', async () => {
   // title_wire_tests.rs writes it: Saltwarden and Fathomless earned, Saltwarden worn, brineglass gathered twice, Aurem

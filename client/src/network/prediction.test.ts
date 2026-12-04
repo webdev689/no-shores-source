@@ -1,13 +1,12 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { type Body, type Controls, floatsOf, startMovementRules } from '../rules/movementRules.ts';
 import { Prediction } from './prediction.ts';
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url);
-const moduleBytes = await readFile(MODULE).catch(() => {
-  throw new Error('movement_wasm.wasm is not built: run `npm run wasm` first');
-});
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/movement_wasm.wasm', import.meta.url));
+const moduleBytes = await readFile(MODULE);
 const rules = await startMovementRules(moduleBytes);
 rules.setCourse([{ minX: -5, minY: -4, maxX: 5, maxY: -1, top: 2.3, bottom: 0 }]);
 const step = (body: Body, controls: Controls) => rules.step(body, controls);

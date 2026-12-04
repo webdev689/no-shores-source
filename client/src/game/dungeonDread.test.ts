@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -9,13 +10,7 @@ import { ceilingHeights } from './dungeonCeilings.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
 import { storeyPlanes } from './dungeonStoreyPlanes.ts';
 
-const roomModule = (() => {
-  try {
-    return new WebAssembly.Module(readFileSync('client/public/room.wasm'));
-  } catch {
-    return null;
-  }
-})();
+const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
 /** Dungeons of the six styles as the room module lays them, eight seeds each. */
 function dungeons(module: WebAssembly.Module): DungeonLayout[] {
@@ -25,8 +20,7 @@ function dungeons(module: WebAssembly.Module): DungeonLayout[] {
   );
 }
 
-test("a cold room is never the way in's, the end's or a seal's, and a dread room is cold far more often", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("a cold room is never the way in's, the end's or a seal's, and a dread room is cold far more often", () => {
   let [dread, dreadCold, other, otherCold] = [0, 0, 0, 0];
   const elite = askLayout(roomModule, { place: 'pearl-tomb', name: 'The Pearl Tomb' });
   assert.ok((elite.encounters?.seals.length ?? 0) > 0, 'an Elite Dungeon with its seals');
@@ -46,8 +40,7 @@ test("a cold room is never the way in's, the end's or a seal's, and a dread room
   assert.ok(dreadCold / dread > 0.5 && otherCold / other < 0.3, `${dreadCold}/${dread} and ${otherCold}/${other} cold`);
 });
 
-test("the dread never stands in a body's way: on the floor under a step, on a wall, or over a head", (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test("the dread never stands in a body's way: on the floor under a step, on a wall, or over a head", () => {
   let [drawn, hung] = [0, 0];
   for (const layout of dungeons(roomModule)) {
     for (const plane of storeyPlanes(layout)) {
@@ -94,8 +87,7 @@ test("the dread never stands in a body's way: on the floor under a step, on a wa
   assert.ok(drawn > 1000 && hung > 0, `${drawn} corners drawn, ${hung} hung over a head`);
 });
 
-test('a chain hangs from the ceiling as it is drawn over it, a vault, a dome or a cave, not from under it', (context) => {
-  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+test('a chain hangs from the ceiling as it is drawn over it, a vault, a dome or a cave, not from under it', () => {
   let chains = 0;
   for (const layout of dungeons(roomModule)) {
     for (const plane of storeyPlanes(layout)) {

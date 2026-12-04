@@ -47,7 +47,7 @@ const SETTLE_TICKS = 60;
 
 export class SeaRoom {
   own: number;
-  private readonly link: Closable;
+  readonly link: Closable;
   /** The link's welcomes followed, and whether one more came since the sea last asked: the player joined it again. */
   private joined: number;
   private fresh = false;

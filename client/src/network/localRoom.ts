@@ -35,6 +35,11 @@ export class LocalRoom implements RoomLink {
   /** Minutes the room's clock stands ahead of the world's: none but for the dev address that starts a public event at
    *  once (`&public=`) or stands the clock at a minute (`&minute=`). */
   private readonly minuteShift: number;
+  /** The moment (ms since 1970) a development page holds the room's world time still at (`&hour=`); null lets it
+   *  run. */
+  private readonly held: number | null;
+  /** Ticks since the room opened, by which a held room's world time is stood back each tick. */
+  private ticks = 0;
   readonly player: number;
   readonly dressed = [];
   /** A room in the page is joined once and never lost. */
@@ -55,7 +60,11 @@ export class LocalRoom implements RoomLink {
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void,
     player = door.join(),
-    { minuteShift = 0, play = null }: { minuteShift?: number; play?: RoomPlay | null } = {},
+    {
+      minuteShift = 0,
+      play = null,
+      held = null,
+    }: { minuteShift?: number; play?: RoomPlay | null; held?: number | null } = {},
   ) {
     // A room that takes no player (a passage shifted, a locked node's, a full one) opens to none, as a server's
     // closes on them.
@@ -64,6 +73,7 @@ export class LocalRoom implements RoomLink {
     this.snapshot = snapshot;
     this.gear = gear;
     this.minuteShift = minuteShift;
+    this.held = held;
     this.keepMinute();
     this.player = player;
     const welcome = readFromRoom(door.joined(this.player));
@@ -74,7 +84,8 @@ export class LocalRoom implements RoomLink {
 
   /** Tells the room the world's minute whenever it has turned, as the servers' rooms are told it. */
   private keepMinute(): void {
-    const minute = Math.floor(Date.now() / 60_000) + this.minuteShift;
+    const minute =
+      this.held === null ? Math.floor(Date.now() / 60_000) + this.minuteShift : Math.floor(this.held / 60_000);
     if (minute === this.minute) return;
     this.minute = minute;
     this.door.minute(minute);
@@ -116,7 +127,8 @@ export class LocalRoom implements RoomLink {
    *  servers put a player who asked for one; the player's own gear goes to `gear`. Its
    *  garrison stands at the voyage's `seas` (0 Normal, 1 Elite, 2 Abyss), as the server's room does. With `foeAsks`
    *  the player may ask it for foes, to try a fight on the node's land; with `minuteShift` its clock stands that many
-   *  minutes ahead, and `play` plays it (a dev page's alone). */
+   *  minutes ahead, with `held` (ms since 1970) its world time and minute stand still there, and `play` plays it (a
+   *  dev page's alone). */
   static openNode(
     module: WebAssembly.Module,
     nodeText: string,
@@ -129,6 +141,7 @@ export class LocalRoom implements RoomLink {
       seas = 0,
       minuteShift = 0,
       play = null,
+      held = null,
     }: {
       gear?: (gear: GearMessage) => void;
       entrance?: number;
@@ -136,17 +149,19 @@ export class LocalRoom implements RoomLink {
       seas?: number;
       minuteShift?: number;
       play?: RoomPlay | null;
+      held?: number | null;
     } = {},
   ): LocalRoom {
     const door = startRoomDoor(module);
     if (!door.openNode(nodeText) || !door.difficulty(seas)) throw new Error('the place is not one a room can stand on');
     // Its world time stands at the start of the minute asked, as the page's sky does, so its night is the one drawn.
-    door.epoch(minuteShift === 0 ? Date.now() : (Math.floor(Date.now() / 60_000) + minuteShift) * 60_000);
+    const shifted = minuteShift === 0 ? Date.now() : (Math.floor(Date.now() / 60_000) + minuteShift) * 60_000;
+    door.epoch(held ?? shifted);
     if (foeAsks) door.takeFoeAsks();
     // An entrance the room does not have is an ordinary join, as the servers take it.
     const player = (entrance === undefined ? 0 : door.joinAt(entrance)) || door.join();
     if (at && entrance === undefined) door.putPlayer(player, at[0], at[1]);
-    return new LocalRoom(door, snapshot, gear, player, { minuteShift, play });
+    return new LocalRoom(door, snapshot, gear, player, { minuteShift, play, held });
   }
 
   /** Opens dungeon `number` of a patrol from the patrol's node file's text, from the compiled `room-wasm` module, its
@@ -305,6 +320,24 @@ export class LocalRoom implements RoomLink {
     return this.door.storyHunt(foe, this.player);
   }
 
+  /** Sets the player's own health to `share` of their most (0 fells them), as the room gives back the body a character
+   *  left with: a development page's picture hook (`__qaHealth`). Whether it took. */
+  healthTo(share: number): boolean {
+    const kept = this.keptCharacter();
+    const character = kept ? (JSON.parse(kept) as { left?: Record<string, unknown> }) : null;
+    if (!character?.left || !Number.isFinite(share)) return false;
+    // The body holds at the room's own minute; its health is kept in ten-thousandths (crates/gear/src/left.rs).
+    const health = Math.round(Math.min(1, Math.max(0, share)) * 10_000);
+    character.left = { ...character.left, minute: this.minute, health };
+    return this.restore(JSON.stringify(character), false);
+  }
+
+  /** At sea, stands a captain `metres` east of the player's ship to fight it: whether one was; null for a module
+   *  without the picture door (`RoomDoor.qaHostile`). */
+  qaHostile(metres: number): boolean | null {
+    return this.door.qaHostile(metres);
+  }
+
   /** Sets where the next respawn stands the player: a checkpoint. */
   setSpawn(x: number, y: number): void {
     this.door.setSpawn(x, y);
@@ -336,6 +369,9 @@ export class LocalRoom implements RoomLink {
       this.carry -= this.door.tickSeconds;
       this.play?.inputs(this.door);
       this.door.tick();
+      // A held room's world time is stood back by the tick it ran on, so its night and its light never move.
+      this.ticks += 1;
+      if (this.held !== null) this.door.epoch(this.held - this.ticks * this.door.tickSeconds * 1000);
       // The player's gear before the snapshot, as the servers send it, so a change is predicted from the snapshot on.
       const gear = readFromRoom(this.door.gear(this.player));
       if (gear?.kind === 'gear') {

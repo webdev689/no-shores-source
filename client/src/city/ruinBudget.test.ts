@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -9,18 +10,14 @@ import type { CityPlan } from './plan.ts';
 import { NEAR_M } from './tiers.ts';
 
 const content = (path: string) => readFile(new URL(`../../../content/${path}`, import.meta.url), 'utf8');
-const LAND_WASM = new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url);
+const LAND_WASM = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/land_wasm.wasm', import.meta.url));
 /** The six ruined cities' continents. */
 const RUINS = ['continent-2', 'continent-3', 'continent-5', 'continent-6', 'continent-7', 'continent-8'];
 
 /** The ruins' plans as the land's worker plans them, and the town's plans and forged props' tables, from the
  *  repository's files. */
 async function ruinsForBudget(): Promise<{ plans: CityPlan[]; tables: CityTables }> {
-  const land = await startLand(
-    await readFile(LAND_WASM).catch(() => {
-      throw new Error('land_wasm.wasm is not built: run `npm run wasm` first');
-    }),
-  );
+  const land = await startLand(await readFile(LAND_WASM));
   const [buildings, props] = await Promise.all([content('world/town/plans.json'), content('forged/props.json')]);
   const layout = await content('world/layout.json');
   const plans: CityPlan[] = [];

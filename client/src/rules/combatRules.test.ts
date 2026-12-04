@@ -1,8 +1,9 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { checkSizes, PAGE_SIZES, roomWasmAt, startCombatRules } from './combatRules.ts';
-import { DRINKS_AT, FIGHTER_FLOATS, GLANCE_FLOATS, INTENT_FLOATS, fighterView, intentOf } from './fighters.ts';
+import { ARMS_AT, DRINKS_AT, FIGHTER_FLOATS, GLANCE_FLOATS, INTENT_FLOATS, fighterView, intentOf } from './fighters.ts';
 import { PROTOCOL } from '../../../generated/messages/ts/version.ts';
 import { BODY_FLOATS } from './movementRules.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
@@ -10,12 +11,8 @@ import { pinned } from '../../../server/pinnedForTests.ts';
 /** The combat crate's agreement test holds the same fingerprint, course and script (crates/combat/tests/agree.rs). */
 const FIGHT_HASH = pinned('combat.fight');
 
-const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 const COURSE = [{ minX: -3, minY: -8, maxX: 3, maxY: -7, top: 1.2, bottom: 0 }];
 /** The arms codes of a sword with a shield and of a bow, as the combat crate packs them. */
 const SWORD_AND_SHIELD = 2 | (1 << 16);
@@ -77,11 +74,11 @@ test('the scripted fight through WebAssembly moves to the same fingerprint as th
   for (const [ticks, forward, sideways, yaw, stroke, guard, dodge, shoot, aim, bow, heal] of SCRIPT) {
     for (let tick = 0; tick < ticks; tick += 1) {
       fighter = fighter.slice();
-      fighter[BODY_FLOATS + 1] = bow ? BOW : SWORD_AND_SHIELD;
+      fighter[ARMS_AT] = bow ? BOW : SWORD_AND_SHIELD;
       const controls = { forward, sideways, yaw, run: false, jump: false, letGo: false, mounted: false };
       const asked = { stroke, guard, dodge: dodge && tick === 0, shoot, pitch: 0.1, aim, heal: heal && tick === 0 };
       const intent = intentOf(controls, asked);
-      fighter = rules.predict(fighter, intent, 1, fighter[BODY_FLOATS + 1] ?? 0, view).fighter;
+      fighter = rules.predict(fighter, intent, 1, fighter[ARMS_AT] ?? 0, view).fighter;
       fighters.push(fighter);
     }
   }

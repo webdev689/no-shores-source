@@ -1,3 +1,4 @@
+import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -45,14 +46,8 @@ test('the camera and the shots stop on the rock beside the open cells too', () =
   );
 });
 
-test("a patrol's dungeon is read from the room module's own rules, the same each time", async (context) => {
-  let bytes: Buffer;
-  try {
-    bytes = readFileSync('client/public/room.wasm');
-  } catch {
-    context.skip('room.wasm is not built: run `npm run wasm`');
-    return;
-  }
+test("a patrol's dungeon is read from the room module's own rules, the same each time", async () => {
+  const bytes = readFileSync(builtFile('client/public/room.wasm'));
   const module = await WebAssembly.compile(new Uint8Array(bytes));
   const laid = askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 0);
   assert.equal(laid.name, 'Coldmouth Cloisters', 'named by its seed and style');
@@ -93,14 +88,8 @@ test("a patrol's dungeon is read from the room module's own rules, the same each
   );
 });
 
-test('an older room module that answers no landmarks or glows is read as standing none', async (context) => {
-  let bytes: Buffer;
-  try {
-    bytes = readFileSync('client/public/room.wasm');
-  } catch {
-    context.skip('room.wasm is not built: run `npm run wasm`');
-    return;
-  }
+test('an older room module that answers no landmarks or glows is read as standing none', async () => {
+  const bytes = readFileSync(builtFile('client/public/room.wasm'));
   const laid = askDungeon(
     await WebAssembly.compile(new Uint8Array(bytes)),
     'saltgrass-downs',
@@ -131,14 +120,8 @@ test("the ceiling over a point is its open cell's, and none over rock or off the
   );
 });
 
-test('an Elite Dungeon is laid by its place, named as it is, four or five blocks long', async (context) => {
-  let bytes: Buffer;
-  try {
-    bytes = readFileSync('client/public/room.wasm');
-  } catch {
-    context.skip('room.wasm is not built: run `npm run wasm`');
-    return;
-  }
+test('an Elite Dungeon is laid by its place, named as it is, four or five blocks long', async () => {
+  const bytes = readFileSync(builtFile('client/public/room.wasm'));
   const module = await WebAssembly.compile(new Uint8Array(bytes));
   const layout = askLayout(module, { place: 'krakens-grotto', name: 'Kraken’s Grotto' });
   assert.deepEqual([layout.name, layout.style], ['Kraken’s Grotto', 'caverns']);

@@ -1,5 +1,6 @@
 // A patrol zone played alone in the page lays its passages' mouths from the node file the page writes, as the
 // server's room lays them from the bake's, so a dive begins at a run's sealed door.
+import { builtFile } from '../../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
@@ -11,12 +12,8 @@ import { nodeText } from '../footGround.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { INTENT_FLOATS } from '../../rules/fighters.ts';
 
-const MODULE = new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
-const compiled = new WebAssembly.Module(
-  await readFile(MODULE).catch(() => {
-    throw new Error('room_wasm.wasm is not built: run `npm run wasm` first');
-  }),
-);
+const MODULE = builtFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
+const compiled = new WebAssembly.Module(await readFile(MODULE));
 
 /** Flat ground 10 m up, as the land's window of a node reads. */
 function flatGround(): string {
