@@ -1,21 +1,26 @@
 // The owner's CC0 picks as the page wears them over the pieces the rules lay (`dungeonCc0*.ts`): each pick it asks
-// for is in the pack and laid somewhere, each lies inside the box it dresses, a drawn-only one stands clear of every
-// ledge, the floor's walk and every doorway, a dungeon with no pack is drawn as it was, and a great space, a room or a
-// chamber adds few enough triangles to the frame. Needs DUNGEON_MODULES naming a build's folder with its cc0.modules.
+// for is in the pack and laid somewhere, each lies inside the box it dresses and turns its front where its piece
+// faces, a drawn-only one stands clear of every ledge, the floor's walk and every doorway, a dungeon with no pack is
+// drawn as it was, and a great space, a room or a chamber adds few enough triangles to the frame. The pack is a
+// build's where DUNGEON_MODULES names its folder, else eggs of the picks' sizes (`CC0_EGG_PACK`).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { meshBuilder, type MeshBuilder } from '../models/model.ts';
 import { BREAKABLE, CRUMBLE_S } from './dungeonBreakables.ts';
-import type { Cc0 } from './dungeonCc0.ts';
-import { cc0ChamberPick } from './dungeonCc0Chambers.ts';
+import { type Cc0, cc0Pictures, type Motion } from './dungeonCc0.ts';
+import { cc0ChamberCandles, cc0ChamberPick } from './dungeonCc0Chambers.ts';
+import { cc0Leaning } from './dungeonCc0Rooms.ts';
+import { CC0_SPACE_TRIANGLES, cc0Column, type Worn } from './dungeonCc0Sights.ts';
+import { FLAME } from './dungeonChamberShapes.ts';
 import { chamberMesh } from './dungeonChambers.ts';
 import { cellAt, comingMesh, RUBBLE } from './dungeonCollapses.ts';
 import { worksCrossing } from './dungeonCrossings.ts';
 import { muralMesh, statueMesh } from './dungeonDress.ts';
 import { grandeurMesh } from './dungeonGrandeur.ts';
-import { askLayout, type Box, type DungeonLayout, ROCK, type StyleKey } from './dungeonLayout.ts';
-import { type ModulePack, readModulePack } from './dungeonModules.ts';
+import { askLayout, type Box, type DungeonLayout, floorOf, ROCK, type StyleKey } from './dungeonLayout.ts';
+import { type ModulePack, partPicture, readModulePack } from './dungeonModules.ts';
+import { CC0_EGG_PACK, EGG_FRONT_PART } from './dungeonPacks.test.ts';
 import type { SpaceLayout } from './dungeonPieces.ts';
 import { relicsMesh } from './dungeonRelics.ts';
 import { rubbleMesh } from './dungeonRubble.ts';
@@ -30,16 +35,16 @@ const roomModule = (() => {
     return null;
   }
 })();
-const PACK: ModulePack | null = (() => {
+/** A build's pack where DUNGEON_MODULES names its --out folder, else the eggs. */
+const PACK: ModulePack = (() => {
   const folder = process.env.DUNGEON_MODULES;
-  if (!folder) return null;
+  if (!folder) return CC0_EGG_PACK;
   const bytes = readFileSync(`${folder}/cc0.modules`);
   return readModulePack(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 })();
 const ready = (context: { skip: (why: string) => void }) => {
   if (!roomModule) context.skip('room.wasm is not built: run `npm run wasm`');
-  else if (!PACK) context.skip("set DUNGEON_MODULES to a build's --out folder");
-  return Boolean(roomModule && PACK);
+  return Boolean(roomModule);
 };
 
 const STYLES = ['crypt', 'halls', 'sanctum', 'cells', 'caverns', 'mines', 'chalk', 'barrow'] as const;
@@ -110,11 +115,14 @@ function everything(layout: DungeonLayout, cc0: Cc0 | null) {
 }
 const countOf = (models: ReturnType<typeof everything>) =>
   models.reduce((sum, model) => sum + (model?.indices.length ?? 0) / 3, 0);
+/** Whether two lists of numbers are the same, told without a diff as long as a dungeon's mesh. */
+const sameOf = (one: ArrayLike<number> | undefined, two: ArrayLike<number> | undefined): boolean =>
+  one?.length === two?.length && Array.from(one ?? []).every((value, nth) => value === two?.[nth]);
 
 test('every pick the page asks for is in the pack and its kits, and each is laid in some dungeon', (context) => {
   if (!ready(context)) return;
   const asked = new Set<string>();
-  const modules = new Map(PACK!.modules);
+  const modules = new Map(PACK.modules);
   const get = modules.get.bind(modules);
   modules.get = (name: string) => {
     asked.add(name);
@@ -122,7 +130,7 @@ test('every pick the page asks for is in the pack and its kits, and each is laid
   };
   for (const [, , layout] of LAYOUTS) everything(layout, cc0Of({ style: 'cc0', modules }));
   for (const name of asked) {
-    assert.ok(PACK!.modules.has(name), `${name} is not in the pack`);
+    assert.ok(PACK.modules.has(name), `${name} is not in the pack`);
     assert.ok(name in kits.cc0.modules, `${name} is not in the kits`);
   }
   // Each pick the page wears, reached by these dungeons' pieces.
@@ -148,10 +156,12 @@ test('every pick the page asks for is in the pack and its kits, and each is laid
     'cc0.chandelier.ring',
     'cc0.chain.coil',
     'cc0.pillar.segment',
+    'cc0.pillar.broken',
     'cc0.wall.ruin',
     'cc0.mine.scaffold',
     'cc0.rubble.1',
     'cc0.chapel.altar',
+    'cc0.candles',
     'cc0.mine.cart',
     'cc0.mine.winch',
     'cc0.mine.hoist',
@@ -167,11 +177,11 @@ test('with no pack, or a pack lacking every pick, a dungeon is drawn as it was; 
     const plain = everything(layout, null);
     const lacking = everything(layout, cc0Of(EMPTY));
     plain.forEach((model, nth) => {
-      assert.deepEqual(lacking[nth]?.positions, model?.positions, `${style} ${seed}`);
-      assert.deepEqual(lacking[nth]?.indices, model?.indices, `${style} ${seed}`);
+      assert.ok(sameOf(lacking[nth]?.positions, model?.positions), `${style} ${seed}: its points moved`);
+      assert.ok(sameOf(lacking[nth]?.indices, model?.indices), `${style} ${seed}: its corners changed`);
       assert.deepEqual(lacking[nth]?.parts, model?.parts, `${style} ${seed}`);
     });
-    if (countOf(everything(layout, cc0Of(PACK!))) !== countOf(plain)) worn += 1;
+    if (countOf(everything(layout, cc0Of(PACK))) !== countOf(plain)) worn += 1;
   }
   assert.ok(worn > LAYOUTS.length / 2, `the pack is worn in ${worn} of ${LAYOUTS.length}`);
 });
@@ -181,7 +191,7 @@ const FIT_M = 0.01;
 
 test("each room's pick lies inside the box it dresses", (context) => {
   if (!ready(context)) return;
-  const cc0 = cc0Of(PACK!);
+  const cc0 = cc0Of(PACK);
   const counted = { murals: 0, statues: 0, relics: 0, collapses: 0, rubble: 0 };
   for (const [style, seed, layout] of LAYOUTS) {
     for (const mural of layout.murals ?? []) {
@@ -268,8 +278,8 @@ test("each room's pick lies inside the box it dresses", (context) => {
 
 test("each great space's pick lies inside the solid the rules lay for it", (context) => {
   if (!ready(context)) return;
-  const cc0 = cc0Of(PACK!);
-  const counted = { colossi: 0, piers: 0, gears: 0 };
+  const cc0 = cc0Of(PACK);
+  const counted = { colossi: 0, piers: 0, gears: 0, columns: 0 };
   for (const [style, seed, layout] of LAYOUTS)
     for (const space of layout.spaces ?? []) {
       const sights = space.sights!;
@@ -277,6 +287,24 @@ test("each great space's pick lies inside the solid the rules lay for it", (cont
         const none = { piers: [], colossus: null, braziers: [], spectacle: null, vista: null };
         return { ...layout, spaces: [{ ...space, kind: 2, sights: { ...none, ...only } }] };
       };
+      if (sights.vista?.kind === 'city') {
+        // What the picks add to a buried city stands in a colonnade, from its platform's top (0.4 m over the floor)
+        // no higher than a broken column breaks: three quarters of the way to its top.
+        const city = alone({ vista: sights.vista });
+        const [plain, worn] = [null, cc0].map((each) => pointsOf(drawn((mesh) => grandeurMesh(mesh, city, each))));
+        const before = new Set(plain!.map((point) => point.join()));
+        const stand = floorOf(layout, layout.rooms[space.floor]?.storey ?? 0) + 0.4;
+        const colonnades = sights.vista.buildings.flatMap(([kind, [west, north, east, south], top]): Box[] =>
+          kind === 'colonnade' ? [[west, north, east, south, stand, stand + (top - stand) * 0.75]] : [],
+        );
+        const added = worn!.filter((point) => !before.has(point.join()));
+        for (const point of added)
+          assert.ok(
+            colonnades.some((box) => inBox(point, box, FIT_M)),
+            `${style} ${seed}: a column at ${point}`,
+          );
+        if (added.length > 0) counted.columns += 1;
+      }
       if (sights.colossus) {
         const [plain, worn] = [null, cc0].map((each) =>
           drawn((mesh) => grandeurMesh(mesh, alone({ colossus: sights.colossus }), each)),
@@ -303,7 +331,8 @@ test("each great space's pick lies inside the solid the rules lay for it", (cont
         counted.piers += 1;
       }
     }
-  assert.ok(counted.colossi > 10 && counted.piers > 10 && counted.gears > 0, JSON.stringify(counted));
+  const { colossi, piers, gears, columns } = counted;
+  assert.ok(colossi > 10 && piers > 10 && gears > 0 && columns > 0, JSON.stringify(counted));
 });
 
 /** A space's floor's walk as the rules lay it (crates/dungeon/src/sights.rs `floor_walk`): from the cell inside its
@@ -357,7 +386,7 @@ const fromStretch = ([x, y]: Point, [[fromX, fromY], [toX, toY]]: readonly [read
 
 test('a mill wheel turns under its waterfall clear of every ledge, the floor’s walk and every doorway', (context) => {
   if (!ready(context)) return;
-  const cc0 = cc0Of(PACK!);
+  const cc0 = cc0Of(PACK);
   let wheels = 0;
   for (const [style, seed, layout] of LAYOUTS)
     for (const space of layout.spaces ?? []) {
@@ -409,7 +438,7 @@ const CHAMBER_WORN = ['altar', 'cage', 'cart', 'lantern', 'post', 'winch'];
 
 test("each chamber piece's pick lies inside its box, and only the pieces it suits wear one", (context) => {
   if (!ready(context)) return;
-  const cc0 = cc0Of(PACK!);
+  const cc0 = cc0Of(PACK);
   const worn = new Map<string, number>();
   for (const [style, seed, layout] of LAYOUTS)
     for (const piece of layout.chamber?.pieces ?? []) {
@@ -429,7 +458,7 @@ test('with no pack a chamber is drawn as it was; with it all but the gaol wear p
   for (const [style, seed, layout] of LAYOUTS) {
     const chamber = layout.chamber;
     if (!chamber) continue;
-    const [plain, lacking, worn] = [null, cc0Of(EMPTY), cc0Of(PACK!)].map((each) =>
+    const [plain, lacking, worn] = [null, cc0Of(EMPTY), cc0Of(PACK)].map((each) =>
       drawn((mesh) => chamberMesh(mesh, layout, [67, 0], each)).model(),
     );
     for (const key of ['positions', 'indices', 'parts'] as const)
@@ -444,7 +473,7 @@ test('with no pack a chamber is drawn as it was; with it all but the gaol wear p
 
 test('a great space or a room adds no more than 40,000 triangles wearing the picks', (context) => {
   if (!ready(context)) return;
-  const cc0 = cc0Of(PACK!);
+  const cc0 = cc0Of(PACK);
   const most = { space: 0, room: 0 };
   for (const [style, seed, layout] of LAYOUTS) {
     for (const space of layout.spaces ?? []) {
@@ -489,4 +518,129 @@ test('a great space or a room adds no more than 40,000 triangles wearing the pic
   }
   context.diagnostic(`most added: ${JSON.stringify(most)}`);
   assert.ok(most.space > 0 && most.room > 0, JSON.stringify(most));
+});
+
+test('a scaffold wears the timber pier in the mines alone; elsewhere it is drawn as it was', () => {
+  const still: Motion = { origin: [0, 0, 0], x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+  const piered = STYLES.filter((style) =>
+    cc0Leaning(meshBuilder(), cc0Of(PACK), false, [style, { set: 0, wall: 0 }], still, [
+      [0, 0, 0],
+      [1, 1, 2],
+    ]),
+  );
+  assert.deepEqual(piered, ['mines']);
+});
+
+test("a buried city's broken column is the broken pillar as thick as its foot, whole or cut clean at a course", () => {
+  const cc0 = cc0Of(PACK);
+  const worn: Worn = {
+    pictureOf: cc0Pictures(cc0, { set: 0, wall: 0 }),
+    raw: [0, 0],
+    budget: { left: CC0_SPACE_TRIANGLES },
+  };
+  const heights = new Set<string>();
+  // A colonnade's columns are 0.84 m across over a foot 1 m wide, and break from 0.8 m to 4.2 m over its platform.
+  for (const head of [0.3, 0.8, 1.2, 1.8, 2.6, 3.4, 4.2]) {
+    const box: Box = [9.5, 19.5, 10.5, 20.5, 1, 1 + head];
+    const mesh = meshBuilder();
+    if (!cc0Column(mesh, cc0, box, worn)) {
+      assert.ok(head < 1, `a column ${head} m tall wears the pick`);
+      continue;
+    }
+    const points = pointsOf(mesh);
+    for (const point of points) assert.ok(inBox(point, box, FIT_M), `${head} m: ${point}`);
+    const [west, north, east, south, low, high] = boundsOf(points);
+    assert.ok(Math.max(east - west, south - north) > 0.98, `${head} m: as thick as its foot`);
+    assert.ok(high - low > head / 2, `${head} m: ${high - low} m tall`);
+    heights.add((high - low).toFixed(2));
+  }
+  assert.equal(heights.size, 3, `whole, or cut at one of its two courses: ${[...heights]}`);
+});
+
+test('each pick turns its front where its piece faces: a chamber piece, a candlestick and a statue', (context) => {
+  if (!ready(context)) return;
+  // The eggs' fronts are marked, a build's picks' are not.
+  const cc0 = cc0Of(CC0_EGG_PACK);
+  const front = partPicture(EGG_FRONT_PART, { set: 0, wall: 0 }, 'temperate').join();
+  /** The way across from a laid pick's middle to its front's middle, none where it shows no front. */
+  const facing = (mesh: MeshBuilder): readonly [number, number] | null => {
+    const { positions, indices, parts } = mesh.model();
+    const middle = (corners: readonly number[]) =>
+      [0, 1].map((axis) => corners.reduce((sum, vertex) => sum + positions[vertex * 3 + axis]!, 0) / corners.length);
+    const marked = parts.filter((part) => [part.archive, part.record].join() === front);
+    const fronts = marked.flatMap((part) => [...indices.subarray(part.start, part.start + part.count)]);
+    if (fronts.length === 0) return null;
+    const [[frontX, frontY], [x, y]] = [middle(fronts), middle([...indices])];
+    const length = Math.hypot(frontX! - x!, frontY! - y!);
+    return [(frontX! - x!) / length, (frontY! - y!) / length];
+  };
+  const faces = (mesh: MeshBuilder, [east, south]: readonly [number, number], what: string) => {
+    const way = facing(mesh);
+    assert.ok(way && way[0] * east + way[1] * south > 0.9, `${what} faces ${way}, not ${[east, south]}`);
+  };
+  const counted = { pieces: 0, candlesticks: 0, statues: 0 };
+  for (const [style, seed, layout] of LAYOUTS) {
+    for (const piece of layout.chamber?.pieces ?? []) {
+      const mesh = meshBuilder();
+      const worn = cc0ChamberPick(mesh, cc0, piece, [0, 4]);
+      if (!worn) continue;
+      faces(mesh, sideWay(piece.facing), `${style} ${seed} ${piece.kind}`);
+      counted.pieces += 1;
+      const candlesticks = meshBuilder();
+      if (piece.kind !== 'altar' || !cc0ChamberCandles(candlesticks, cc0, piece, worn[2])) continue;
+      faces(candlesticks, sideWay(piece.facing), `${style} ${seed} candlesticks`);
+      counted.candlesticks += 1;
+    }
+    for (const statue of layout.statues ?? []) {
+      const mesh = drawn((into) => statueMesh(into, layout, statue, 0, cc0));
+      if (!facing(mesh)) continue;
+      const [forwardX, forwardY] = statue.facing;
+      const ahead = Math.abs(forwardX) > Math.abs(forwardY) ? [Math.sign(forwardX), 0] : [0, Math.sign(forwardY)];
+      faces(mesh, [ahead[0]!, ahead[1]!], `${style} ${seed} statue`);
+      counted.statues += 1;
+    }
+  }
+  const { pieces, candlesticks, statues } = counted;
+  assert.ok(pieces > 10 && candlesticks > 0 && statues > 0, JSON.stringify(counted));
+});
+
+/** The glows' kind a chapel's altar's candles burn as (crates/dungeon/src/chamber_pieces.rs). */
+const ALTAR_CANDLES_GLOW = 1;
+
+test("a chapel's altar wears a candlestick at each end, and its flames burn at its candles' lights", (context) => {
+  if (!ready(context)) return;
+  const cc0 = cc0Of(PACK);
+  let altars = 0;
+  for (const [style, seed, layout] of LAYOUTS) {
+    const altar = layout.chamber?.pieces.find((piece) => piece.kind === 'altar');
+    if (!altar) continue;
+    const [minX, minY, maxX, maxY] = altar.box;
+    const lights = layout.glows.filter(
+      ([x, y, , kind]) => kind === ALTAR_CANDLES_GLOW && x > minX && x < maxX && y > minY && y < maxY,
+    );
+    const foot = cc0ChamberPick(meshBuilder(), cc0, altar, [0, 4])?.[2];
+    assert.ok(foot !== undefined && lights.length === 2, `${style} ${seed}: its pick and its two lights`);
+    const mesh = meshBuilder();
+    const wicks = cc0ChamberCandles(mesh, cc0, altar, foot) ?? [];
+    assert.equal(wicks.length, 6, `${style} ${seed}: three wicks to a candlestick`);
+    const over: Box = [minX, minY, maxX, maxY, foot, Math.max(...lights.map((light) => light[2]))];
+    for (const point of pointsOf(mesh)) assert.ok(inBox(point, over, FIT_M), `${style} ${seed} candlestick ${point}`);
+    for (const [x, y, z] of lights)
+      assert.ok(
+        wicks.some((wick) => Math.hypot(wick[0] - x, wick[1] - y, wick[2] - z) < FIT_M),
+        `${style} ${seed}: no wick at its light ${[x, y, z]}`,
+      );
+    const { positions, indices, parts } = drawn((into) => chamberMesh(into, layout, [67, 0], cc0)).model();
+    const flames = parts.filter((part) => part.archive === FLAME[0] && part.record === FLAME[1]);
+    const burning = flames.flatMap((part) => [...indices.subarray(part.start, part.start + part.count)]);
+    const cornerOf = (vertex: number) => [0, 1, 2].map((axis) => positions[vertex * 3 + axis]!);
+    for (const light of lights) {
+      const near = burning.some(
+        (vertex) => Math.hypot(...cornerOf(vertex).map((value, axis) => value - light[axis]!)) < FIT_M,
+      );
+      assert.ok(near, `${style} ${seed}: no flame at its light ${light}`);
+    }
+    altars += 1;
+  }
+  assert.ok(altars > 0, 'some chapel stands its altar');
 });

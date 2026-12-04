@@ -10,6 +10,7 @@ import { type Cc0, cc0Pictures } from './dungeonCc0.ts';
 import {
   CC0_SPACE_TRIANGLES,
   cc0Colossus,
+  cc0Column,
   cc0Crystals,
   cc0Deck,
   cc0Gear,
@@ -121,11 +122,12 @@ export function grandeurMesh(mesh: MeshBuilder, layout: DungeonLayout, cc0?: Cc0
     const figure = trimmed && (() => cc0Colossus(mesh, cc0, sights.colossus!, trimmed));
     if (sights.colossus) colossusMesh(mesh, look, sights.colossus, measured.floor, figure);
     if (sights.colossus && trimmed) cc0Gear(mesh, cc0, sights.colossus, trimmed);
-    const shore = walled && {
+    const wornVista = walled && {
       rock: (box: Box) => cc0Rock(mesh, cc0, box, walled),
       crystals: (box: Box) => cc0Crystals(mesh, cc0, box, walled),
+      column: (box: Box) => trimmed !== null && cc0Column(mesh, cc0, box, trimmed),
     };
-    if (sights.vista) vistaMesh(mesh, look, sights.vista, measured, layout, sights.piers, shore);
+    if (sights.vista) vistaMesh(mesh, look, sights.vista, measured, layout, sights.piers, wornVista);
   }
 }
 

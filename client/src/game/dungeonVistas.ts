@@ -23,14 +23,16 @@ const DOORWAY = { wide: 1.2, tall: 2.2 };
 /** The glows' kinds a vista lays: a lit window's, and the shore's crystals' and fungus's (`GLOW_KINDS`). */
 const WINDOW_GLOW = 14;
 
-/** What a lake's shore wears of the owner's CC0 picks (`dungeonCc0Sights.ts`): each lays a rock or crystals into a
- *  box, true where it did. */
-export interface ShoreWorn {
+/** What a vista wears of the owner's CC0 picks (`dungeonCc0Sights.ts`): each lays a lake shore's rock or crystals,
+ *  or a buried city's broken column, into a box, true where it did. */
+export interface VistaWorn {
   readonly rock: (box: Box) => boolean;
   readonly crystals: (box: Box) => boolean;
+  readonly column: (box: Box) => boolean;
 }
 
-/** A Chasm's vista on its floor, its shore's rocks and crystals as `worn` lays them where it does. */
+/** A Chasm's vista on its floor, its shore's rocks and crystals and its city's broken columns as `worn` lays them
+ *  where it does. */
 export function vistaMesh(
   mesh: MeshBuilder,
   look: Look,
@@ -38,7 +40,7 @@ export function vistaMesh(
   measured: Measured,
   layout: DungeonLayout,
   piers: SpaceSights['piers'],
-  worn: ShoreWorn | null = null,
+  worn: VistaWorn | null = null,
 ): void {
   const inside = (glow: readonly number[]) =>
     glow[0]! > measured.interior[0] &&
@@ -56,7 +58,7 @@ export function vistaMesh(
       glow[1]! > measured.interior[1] &&
       glow[1]! < measured.interior[3],
   );
-  city(mesh, look, vista.buildings, measured, windows);
+  city(mesh, look, vista.buildings, measured, windows, worn);
 }
 
 /** A lake: its water inside its shore, the shore sloping into it from the walls, boulders along it clear of the piers'
@@ -69,7 +71,7 @@ function lake(
   { interior, floor }: Measured,
   glows: readonly (readonly number[])[],
   piers: SpaceSights['piers'],
-  worn: ShoreWorn | null,
+  worn: VistaWorn | null,
 ): void {
   const [west, north, east, south] = interior;
   const top = level + SHORE.over;
@@ -164,13 +166,15 @@ function boulder(mesh: MeshBuilder, look: Look, [x, y, z]: Point, size: number, 
   );
 }
 
-/** A buried city: each plot built on kerbed round, and its buildings by their kinds. */
+/** A buried city: each plot built on kerbed round, and its buildings by their kinds, a colonnade's broken columns as
+ *  `worn` lays them where it does. */
 function city(
   mesh: MeshBuilder,
   look: Look,
   buildings: Extract<VistaLaid, { kind: 'city' }>['buildings'],
   { interior, floor }: Measured,
   windows: readonly (readonly number[])[],
+  worn: VistaWorn | null,
 ): void {
   const cell = 3.2;
   const [blockX, blockY] = [interior[0] - cell, interior[1] - cell];
@@ -194,7 +198,7 @@ function city(
     if (kind === 'house') house(mesh, look, footprint, floor, top, lit);
     else if (kind === 'tower') tower(mesh, look, footprint, floor, top);
     else if (kind === 'dome') dome(mesh, look, footprint, floor, top);
-    else colonnade(mesh, look, footprint, floor, top);
+    else colonnade(mesh, look, footprint, floor, top, worn);
   }
 }
 
@@ -415,9 +419,10 @@ function dome(mesh: MeshBuilder, look: Look, [west, north, east, south]: Rect, f
   }
 }
 
-/** A colonnade on its platform: two rows of columns along its length, most broken off, the whole ones carrying a
- *  length of their beam, and a drum fallen across the platform. */
-function colonnade(mesh: MeshBuilder, look: Look, rect: Rect, floor: number, top: number): void {
+/** A colonnade on its platform: two rows of columns along its length, most broken off (each in a box as wide as its
+ *  foot that `worn` may lay a pick in), the whole ones carrying a length of their beam, and a drum fallen across the
+ *  platform. */
+function colonnade(mesh: MeshBuilder, look: Look, rect: Rect, floor: number, top: number, worn: VistaWorn | null) {
   const [west, north, east, south] = rect;
   const stand = floor + 0.4;
   block(mesh, look.trim, rect, floor, stand);
@@ -432,13 +437,15 @@ function colonnade(mesh: MeshBuilder, look: Look, rect: Rect, floor: number, top
       const [x, y] = alongX ? [west + along * run, north + row * span] : [west + row * span, north + along * run];
       const full = seeded(x, y, 4) < 0.3;
       const head = full ? top - 0.6 : stand + (top - stand) * (0.25 + seeded(y, x, 4) * 0.5);
+      const foot = radius * 1.2;
+      if (!full && worn?.column([x - foot, y - foot, x + foot, y + foot, stand, head])) continue;
       lathe(
         mesh,
         look.trim,
         [x, y],
         [
-          [radius * 1.2, stand],
-          [radius * 1.2, stand + 0.25],
+          [foot, stand],
+          [foot, stand + 0.25],
           [radius, stand + 0.35],
           [radius * 0.9, head],
           ...(full
