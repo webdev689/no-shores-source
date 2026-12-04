@@ -5,9 +5,9 @@ status: in force
 ---
 # The Drowned Vale as Claude Builds It
 
-Replaced in part by [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]: the Sunken Gate stands in
-the Saltgrass Downs, and the Gullwing Vale lives on in the Breach's lore. That in turn replaced in part by
-[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]: the Sunken Gate stands in
+Replaced in part by [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]], where the Gullwing Vale
+lives on in the Breach's lore, and by
+[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]], where the Sunken Gate stands in
 Underbough, in a hollow cut into a cliff off Gate Lane ([[Explore Hubs]]).
 
 Asking for the first Breach ([[The First Breach Follows the Vault of Glass, at Normal and Hard]]), the owner wrote:

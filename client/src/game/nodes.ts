@@ -117,6 +117,11 @@ export function isExploreHub(node: { readonly kind: string; readonly id: string 
   return node.kind === 'social' && !node.id.endsWith(SOCIAL_SUFFIX);
 }
 
+/** Whether a node is a city's social space (`<city id>-social`), never an explore hub. */
+export function isCitySocial(node: { readonly kind: string; readonly id: string }): boolean {
+  return node.kind === 'social' && node.id.endsWith(SOCIAL_SUFFIX);
+}
+
 /** Whether the node `id` is a city's social space still locked. */
 export function socialLocked(id: string): boolean {
   return id.endsWith(SOCIAL_SUFFIX) && !OPEN_SOCIAL_SPACES.includes(id.slice(0, -SOCIAL_SUFFIX.length));
