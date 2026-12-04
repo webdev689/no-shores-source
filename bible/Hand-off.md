@@ -76,7 +76,7 @@ yet played by hand or with other players in a deployed room.
 
 - **The Tenets revisited (#389)**: tested offline. Unplayed: Arc Lash held on `G` and on a phone's button, its cone
   turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash, the Dawnflare
-  and Dusk Daggers on a real GPU.
+  and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground).
 
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
