@@ -1,6 +1,6 @@
 ---
 id: 531
-title: "A worker's Serena replace_content missed its text after cargo fmt had rewrapped the lines it was copied from"
+title: "A worker's Serena replace_content missed its text: after cargo fmt rewrapped the lines it was copied from, and in regex mode with `(`, `)` and `{` unescaped"
 status: open
 type: friction
 skill: []
@@ -17,3 +17,7 @@ proposed_rule: "After cargo fmt, re-read a passage before replace_content, or ed
 reference: "PR #335, ~/wt/reports/s5-layouts.md Tools"
 commands_verified: "the worker's report: replace_content misses after fmt rewraps lines"
 ---
+
+Second instance (2026-12-04, kit-pictures worker, decisions 8 and 9): Serena's replace_content in regex mode needs
+`(`, `)` and `{` escaped; unescaped, three edits failed before the worker saw why. Same shape: the needle does not match
+the text the worker copied. A brief line (literal mode for copied code, or escape) would cover both causes.
