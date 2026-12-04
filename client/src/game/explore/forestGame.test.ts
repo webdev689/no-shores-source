@@ -9,6 +9,7 @@ import { Foot } from '../foot.ts';
 import { weekOf } from '../guild/guildLaw.ts';
 import { forestRoomName } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
+import { TURNED } from './forestWays.ts';
 import { ForestGame, type ForestHost } from './forestGame.ts';
 
 const compiled = new WebAssembly.Module(
@@ -155,4 +156,31 @@ test('a way that fails home stands the player where the hub town’s room does: 
     { at: [100, 200], facing: ride },
     { at: [10, 20], facing: Math.atan2(0 - 10, -(0 - 20)) },
   ]);
+});
+
+test('a block’s dungeon’s door offers nothing once its week has turned, as its room refuses it then', async () => {
+  const { game, inner, state, settled } = forest();
+  const week = weekOf(state.now);
+  const depth = [1, 2, 3, 4, 5, 6, 7, 8].find((each) => doors.tract(HUB.id, week, each)?.door);
+  const door = depth && doors.tract(HUB.id, week, depth)?.door;
+  if (!depth || !door) return assert.fail('a block of Underbough’s forest has a dungeon');
+  inner.into(trek(depth, depth - 1), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, depth) }, held: {} };
+  const offered = () => game.uses()?.(door.at[0], door.at[1], () => undefined);
+  assert.notEqual(offered()?.words, TURNED, 'its week standing, the door opens');
+  state.now += 7 * 24 * 3_600_000;
+  assert.deepEqual([offered()?.words, offered()?.idle], [TURNED, true]);
+});
+
+test('a block whose ground fails to load after the room’s yes leaves the player where they stand, told so', async () => {
+  const { inner, told, entered } = forest();
+  inner.doors = {
+    tract: doors.tract,
+    heights: () => {
+      throw new Error('ground of 3 bytes is no whole count of numbers');
+    },
+  };
+  assert.doesNotThrow(() => inner.into(trek(2, 1), HUB, null));
+  assert.deepEqual([told, entered.length], [['The next block failed to load. The way stays shut.'], 0]);
 });

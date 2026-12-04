@@ -52,6 +52,7 @@ import {
   HOME_HOLD_S,
   trekHeard,
   trekIn,
+  TURNED,
   veilWords,
   wayAt,
   wayOffer,
@@ -203,10 +204,12 @@ export class ForestGame {
       atRide(ride, x, y) ? { words: 'Into the forest', run: () => this.setOut(foot, ask), at: end } : null;
   };
 
-  /** The block's dungeon's door where the player stands at it: into the dungeon behind it. */
+  /** The block's dungeon's door where the player stands at it: into the dungeon behind it; once its week has turned,
+   *  nowhere, as its room refuses it then. */
   private doorUse(foot: Foot, block: InBlock, [x, y]: readonly [number, number], ask: (asked: GearAsk) => void) {
     const door = block.tract.door;
     if (!door || !atDoor(door, x, y)) return null;
+    if (weekOf(this.host.now()) > block.week) return { words: TURNED, run: () => undefined, idle: true, at: door.at };
     const run = () => this.ask(foot, ASKS.forestDungeon, () => this.intoDungeon(block), ask);
     return { words: DOOR_WORDS[door.style] ?? 'Enter', run, at: door.at };
   }
@@ -338,7 +341,13 @@ export class ForestGame {
     const back =
       trek.depth > 1 ? (named(trek.depth - 1) ?? this.laid(trek.hub, trek.week, trek.depth - 1, true)) : null;
     const tract = this.laid(trek.hub, trek.week, trek.depth);
-    const heights = tract && this.doors?.heights(trek.hub, trek.week, trek.depth);
+    let heights: Float64Array | null = null;
+    try {
+      heights = tract && (this.doors?.heights(trek.hub, trek.week, trek.depth) ?? null);
+    } catch (error) {
+      console.warn(`block ${trek.depth} of ${trek.hub}'s forest in week ${trek.week} has no ground:`, error);
+    }
+    if (tract && !heights) this.host.tell(NOT_LAID);
     if (!tract || !heights) return;
     const block: InBlock = {
       ...{ hub, week: trek.week, depth: trek.depth, room: forestRoomName(trek.hub, trek.week, trek.depth) },
