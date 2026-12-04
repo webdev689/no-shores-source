@@ -71,12 +71,15 @@ if len(said) != 1 or 'always holds' not in said[0] or 'adds two numbers' in said
     fail('only the test that passes on the base\'s code is NEVER FAILS: ' + str(said))
 if sh('git', 'status', '--porcelain') != before or 'a + b' not in open(os.path.join(wt, 'client/src/sum.mjs')).read():
     fail('the worktree did not come back as it was')
+open(report, 'w').write('- always holds: Not needed, because it guards future merges\n')
+if a.never_fails(wt, base, diff, files, [], report): fail('a test the report excuses was still marked')
 if a.never_fails(wt, base, diff, files, ['?? x']) != ['NEVER FAILS not checked: the worktree has uncommitted files']:
     fail('a dirty worktree was reverted')
 if len(a.decision_edits(['bible/05-Decisions/X.md', 'bible/Claude-Calls.md', 'bible/03-Code/Y.md'])) != 2:
     fail('an edit to a decision or a calls note was not named')
 open(report, 'w').write('- P0 a.rs:3 crash. reproduced: cargo test -p a crash\n- P1 b.rs:9 wrong sum\n'
-                        '- P1 c.rs:1 maybe slow, unchecked\n- P2 d.rs:2 naming\n')
+                        '- P1 c.rs:1 maybe slow, unchecked\n- P2 d.rs:2 naming\n'
+                        '- audit.py prints FINDING UNSHOWN for a P0 or P1 finding with neither mark.\n')
 said = a.unshown_findings(report)
 if len(said) != 1 or 'b.rs:9' not in said[0]: fail('only the P1 with no "reproduced:" or "unchecked" is marked: ' + str(said))
 open(os.path.join(T, 'wt', 'reports', 'w1.pid'), 'w').write(str(os.getpid()))

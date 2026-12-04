@@ -91,7 +91,7 @@ for wt in sys.argv[1:]:
     for line in (pins_not_run(wt, files, cmds) + drawn_without_picture(wt, base, files, report) + note_quotes(wt, diff, files)
                  + decision_edits(files) + unshown_findings(report)):
         print('  ' + line)
-    for line in never_fails(wt, base, diff, files, dirty):
+    for line in never_fails(wt, base, diff, files, dirty, report):
         print('  ' + line)
     # The type check CI runs, over every config: workers checked one `tsc -p` and missed the tests' type errors.
     if os.path.exists(os.path.join(wt, 'package.json')):

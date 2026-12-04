@@ -157,7 +157,8 @@ def unshown_findings(report):
     """Each P0 or P1 finding in the report that says neither how it was shown ("reproduced: <test or command>") nor
     "unchecked"."""
     text = open(report).read() if os.path.exists(report) else ''
-    bad = [l.strip() for l in text.splitlines() if re.search(r'\bP[01]\b', l)
+    # A finding opens with its mark (`- P1 a.rs:3 ...`, `**P0**`); prose that names P0 or P1 mid-line is no finding.
+    bad = [l.strip() for l in text.splitlines() if re.match(r'\s*(?:[-*+]|\d+[.)])?\s*(?:\*\*|\[)?P[01]\b', l)
            and not re.search(r'reproduced:|unchecked', l, re.I)]
     return [f'FINDING UNSHOWN (defect): {l[:100]}: say "reproduced: <test or command>" or "unchecked"' for l in bad]
 
@@ -179,10 +180,14 @@ def new_tests(diff):
     return found
 
 
-def never_fails(wt, base, diff, files, dirty):
+def never_fails(wt, base, diff, files, dirty, report=''):
     """Each new test that passes with the change's own code taken back to the base (its test files kept): a test that
-    cannot fail. Run in the worktree, which must be clean; every file comes back from HEAD after."""
-    tests = new_tests(diff)
+    cannot fail. A test the report names on a "not needed, because" line is not run. Run in the worktree, which must be
+    clean; every file comes back from HEAD after."""
+    text = open(report).read().lower() if report and os.path.exists(report) else ''
+    said = [l for l in text.splitlines() if 'not needed, because' in l]
+    tests = {f: [n for n in names if not any(n.lower() in l for l in said)] for f, names in new_tests(diff).items()}
+    tests = {f: names for f, names in tests.items() if names}
     code = [f for f in files if not TEST.search(f) and not f.endswith('.md')]
     if not tests or not code:
         return []
