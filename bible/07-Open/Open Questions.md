@@ -17,18 +17,11 @@ owner has said "later" or "not now", the owner's words follow the question.
   - In Underbough a fall of 6 m or more kills, as in Overlook, and its wooded banks rise about 18 m round the town.
     Should a fall there kill?
   - Back at sea from Underbough, which stands inland, the ship lies where the player left it. Should it?
-  - A story that sends a player to a mission has them go to the pathway and choose to embark or begin the mission,
-    and the pathway is an open gate with nothing to press. Where does a player make that choice?
   - Riding the straight forest ride out of Underbough's gate, where does a player pass into the forest's first block
     ([[Explore's Forest]])? Built for now at the ride's end, Claude's call under the owner's grant of autonomy
     ([[Life Skills and Explore as Claude Builds Them]]), the owner's to change.
   - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map does
     not show where they are (traced through the code, not pictured). Should the map show the ride as well?
-- **The houses' quests** ([[The Houses' Quests as Claude Shapes Them]]):
-  - The fifth step asks a player to fell foes with their house's spells. By then a Lamplighter has only Sunwell and
-    Mend, and neither harms a foe; Dawnflare comes with the second mission. What should a Lamplighter do at that step?
-  - A player who also holds another house's Art, as an older character or one who switched house does, fells foes with
-    that Art's spells at that step. Should those count?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of

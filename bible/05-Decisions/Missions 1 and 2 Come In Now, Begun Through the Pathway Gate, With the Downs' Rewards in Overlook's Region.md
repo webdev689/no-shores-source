@@ -1,0 +1,48 @@
+---
+type: decision
+date: 2026-12-04
+status: in force
+---
+# Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region
+
+> "I want to integrate the unreleased Mission 1 and mission 2 and fold them into this PR. Ensuring they work with the
+> new system"
+>
+> "Ensure all dead code is removed and our planned removals for content like patrols are confirmed gone."
+
+The owner's answers to the questions that followed:
+
+> Asked where a player makes the choice to embark or begin a mission at Underbough's pathway, an open gate with
+> nothing to press, the owner chose "Walk through the gate" ("Walking through the gate opens the choice: begin a
+> mission (if one is waiting) or ride on into the forest").
+>
+> Asked what happens to the dungeon of the day, picked each day from the patrol zones' dungeons, which go with them,
+> the owner chose "Picked from forest dungeons" ("Picked each day from the dungeons in Explore's forest").
+>
+> Asked what happens to the rewards earned only in the Saltgrass Downs or the passages (the Saltwarden title, the
+> Storm Slate and Pale Gold dyes, the Lanternfall and Widow's Walk Atheric bounties, and a few lore chapters): "Folded
+> into the new system in overlooks region"
+>
+> Asked what a Lamplighter should do at the houses' quest's fifth step, felling foes with the house's spells, holding
+> only Sunwell and Mend, neither of which hurts a foe, the owner chose "Dawnflare comes earlier" ("The Lamplighter
+> gets Dawnflare before the fifth step, so they can fell foes with it").
+>
+> Asked whether foes felled at that step with another house's spells, by a player who also holds another house's Art,
+> should count, the owner chose "Only their own house's" ("Only foes felled with the spells of the house whose quest it
+> is count").
+
+## What it settles
+
+- **Missions 1 and 2 come in with Underbough's change**, working with the new system, not after it.
+- **Every patrol zone, the passages and all they hold are gone**, with the code that served them.
+- **A mission is begun by walking through Underbough's pathway gate**, which offers the choice: begin a mission
+  waiting, or ride on into the forest.
+- **The dungeon of the day is picked each day from the forest's dungeons.**
+- **The rewards earned only in the Downs or the passages are earned in the new system, in Overlook's region.**
+- **A Lamplighter has Dawnflare before the houses' quest's fifth step.**
+- **At that step only foes felled with the quest's own house's spells count.**
+
+It replaces in part [[Every Patrol Zone Goes With All It Holds, and the Passages With It]] (missions 1 and 2 taken up
+after the merges) and settles two of the houses' quests' open questions
+([[The Houses' Quests as Claude Shapes Them]]). It builds on
+[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]] (the pathway's choice).

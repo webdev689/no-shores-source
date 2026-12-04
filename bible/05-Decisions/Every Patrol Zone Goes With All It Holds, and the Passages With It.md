@@ -44,3 +44,7 @@ It replaces [[Each Island Keeps One Patrol Zone, the One by Its Port City]] and
 [[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]] (what folds into the Downs). It builds on
 [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]] ("Yep its gone") and
 [[Explore Hubs]].
+
+Replaced in part by
+[[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]] (missions
+1 and 2 come in now).
