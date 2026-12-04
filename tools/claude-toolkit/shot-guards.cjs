@@ -45,7 +45,8 @@ const readOr = (path) => {
 // name first) and takes the lock only once no live ticket is older than its own, so waiters are served in the order
 // they came. Only the oldest waiter touches the lock, so two never take it at once; a lock or ticket whose run has
 // died, or comes from another boot, is cleared. The lock holds the pid alone, as the driver on another branch reads
-// it, and its boot beside it (`<lock>.boot`).
+// it; its pid and boot sit beside it (`<lock>.boot`), trusted only while they name the lock's own pid: a driver from
+// another branch writes no boot file, so one left by an earlier run is judged by the lock's pid alone.
 async function takeLock(lock = LOCK, pause = 2000) {
   const queue = `${lock}.queue`;
   mkdirSync(queue, { recursive: true });
@@ -54,7 +55,11 @@ async function takeLock(lock = LOCK, pause = 2000) {
   writeFileSync(join(queue, `.${ticket}`), record);
   renameSync(join(queue, `.${ticket}`), join(queue, ticket));
   const leave = () => rmSync(join(queue, ticket), { force: true });
-  const held = () => `${readOr(lock).trim()} ${readOr(`${lock}.boot`).trim()}`;
+  const held = () => {
+    const pid = readOr(lock).trim();
+    const [bootPid, boot = ''] = readOr(`${lock}.boot`).trim().split(/\s+/);
+    return bootPid === pid ? `${pid} ${boot}` : pid;
+  };
   process.on('exit', () => {
     leave();
     if (Number(readOr(lock)) === process.pid) rmSync(lock, { force: true });
@@ -67,7 +72,7 @@ async function takeLock(lock = LOCK, pause = 2000) {
     if (ahead.length === 0) {
       try {
         writeFileSync(lock, String(process.pid), { flag: 'wx' });
-        writeFileSync(`${lock}.boot`, BOOT);
+        writeFileSync(`${lock}.boot`, record);
         leave();
         return;
       } catch {
@@ -77,7 +82,7 @@ async function takeLock(lock = LOCK, pause = 2000) {
         }
       }
     }
-    if (!told) console.log(`another picture run holds ${lock}: waiting in turn, ${ahead.length} ahead`);
+    if (!told) console.log(`another picture run (pid ${readOr(lock).trim()}) holds ${lock}: waiting in turn, ${ahead.length} ahead`);
     told = true;
     await new Promise((wake) => setTimeout(wake, pause));
   }

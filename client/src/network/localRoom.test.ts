@@ -6,6 +6,7 @@ import type { GearState } from './gearMessages.ts';
 import { LocalRoom } from './localRoom.ts';
 import { passageAsk } from './passageRoomDoor.ts';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
+import { ROOM_TICK_S } from '../sky/worldClock.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -132,4 +133,28 @@ test('a room in the page held at an hour keeps its minute, so its day does not t
 
 test('a module without the picture door says so: the sea fight hook needs the scratch module', () => {
   assert.equal(startRoomDoor(compiled).qaHostile(300), null);
+});
+
+test("a room in the page held at a moment stands its world time there from its first tick, after a minute's ticks", () => {
+  const real = new WebAssembly.Instance(compiled, {});
+  const epochs: number[] = [];
+  const exports = {
+    ...real.exports,
+    room_epoch: (unixMs: number) => {
+      epochs.push(unixMs);
+      (real.exports.room_epoch as (unixMs: number) => void)(unixMs);
+    },
+  };
+  // The room's door reads an instance's exports as they are, so this one records each world start it is told.
+  const recorded = Object.create(WebAssembly.Instance.prototype, { exports: { value: exports } }) as WebAssembly.Module;
+  const held = Date.UTC(2026, 10, 21, 21, 0, 0);
+  let tick = 0n;
+  const room = LocalRoom.openNode(recorded, glade('social'), (snapshot) => void (tick = snapshot.tick), false, {
+    held,
+  });
+  assert.equal(epochs[0], held, 'its world time starts at the moment held');
+  room.pump(60);
+  const worldMs = (epochs.at(-1) ?? 0) + Number(tick) * ROOM_TICK_S * 1000;
+  assert.ok(tick > 3000n, `a minute's ticks: ${tick}`);
+  assert.ok(Math.abs(worldMs - held) < 1, `its world time still at the moment held: ${worldMs - held} ms off`);
 });

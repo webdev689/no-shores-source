@@ -184,6 +184,7 @@ export function installQaViews(
     const link = host.game?.sea?.sighted?.link;
     if (!link) return refused('__qaFight', `the player is ${host.game?.flow.mode ?? 'nowhere'}, not at sea in a room`);
     const answer = await askRoom(link, { ask: 'hostile', metres });
+    if (answer === null) return refused('__qaFight', 'the room is no room played alone');
     if (answer === -1)
       return refused(
         '__qaFight',

@@ -6,7 +6,7 @@ const { createServer } = require('node:http');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { test } = require('node:test');
-const { SLOW_CLOCK, servesThisCheckout } = require('./webgpu-shot.cjs');
+const { SLOW_CLOCK, servesThisCheckout, startRun } = require('./webgpu-shot.cjs');
 const { BOOT, R2_REFUSED, listen5173, refusedR2, takeLock, watchR2 } = require('./shot-guards.cjs');
 
 /** A lock's path in a folder of its own. */
@@ -18,23 +18,43 @@ const settles = (taking, millis) =>
 test('a lock held by a live run of this boot is waited for, and one left by a dead run is taken over', async () => {
   const lock = lockIn();
   writeFileSync(lock, String(process.ppid));
-  writeFileSync(`${lock}.boot`, BOOT);
+  writeFileSync(`${lock}.boot`, `${process.ppid} ${BOOT}`);
+  const said = [];
+  const log = console.log;
+  console.log = (line) => said.push(line);
   const taking = takeLock(lock, 10);
-  assert.equal(await settles(taking, 100), false, 'it waits while the holder runs');
+  try {
+    assert.equal(await settles(taking, 100), false, 'it waits while the holder runs');
+  } finally {
+    console.log = log;
+  }
+  assert.ok(said.some((line) => line.includes(`pid ${process.ppid}`)), `the holder named: ${said}`);
   // No process has pid 2^22 + 1 here: Linux's pids stop at 2^22.
   writeFileSync(lock, String(2 ** 22 + 1));
   assert.equal(await settles(taking, 500), true, 'the dead run\'s lock taken over');
   // The pid alone, as a driver on another branch reads it, and the boot beside it.
   assert.equal(readFileSync(lock, 'utf8'), String(process.pid));
-  assert.equal(readFileSync(`${lock}.boot`, 'utf8'), BOOT);
+  assert.equal(readFileSync(`${lock}.boot`, 'utf8'), `${process.pid} ${BOOT}`);
 });
 
 test('a lock written in another boot is stale, though its pid now runs', async () => {
   const lock = lockIn();
   writeFileSync(lock, String(process.ppid));
-  writeFileSync(`${lock}.boot`, 'another-boot');
+  writeFileSync(`${lock}.boot`, `${process.ppid} another-boot`);
   assert.equal(await settles(takeLock(lock, 10), 500), true);
   assert.equal(readFileSync(lock, 'utf8'), String(process.pid));
+});
+
+test('a boot file left by another run is not the lock\'s: a driver from another branch writing its pid alone is waited for', async () => {
+  const lock = lockIn();
+  // A run of this branch held the lock in another boot and left its boot file; after the restart a driver from
+  // another branch (this test's parent, alive) took the lock, writing its pid alone.
+  writeFileSync(`${lock}.boot`, `${2 ** 22 + 1} another-boot`);
+  writeFileSync(lock, String(process.ppid));
+  const taking = takeLock(lock, 10);
+  assert.equal(await settles(taking, 100), false, 'it waits while that driver runs');
+  writeFileSync(lock, String(2 ** 22 + 1));
+  assert.equal(await settles(taking, 500), true, 'and takes the lock once it is gone');
 });
 
 test('waiters are served in the order they came: an older live ticket goes first, a dead one is passed', async () => {
@@ -142,5 +162,19 @@ test("the page's clock slowed runs on from where it was at the rate asked, then 
     performance.now = own;
     delete globalThis.self;
     delete globalThis.__shotRate;
+  }
+});
+
+test('a plan aimed at another checkout is refused at once, never after waiting its turn behind a run', async () => {
+  const lock = lockIn();
+  writeFileSync(lock, String(process.ppid));
+  const top = mkdtempSync(join(tmpdir(), 'shot-top-'));
+  const { server, url } = await serving({ '/?at=x': '<script src="/@vite/client">' });
+  try {
+    const starting = startRun(url, top, lock).then(() => 'started', (error) => error.message);
+    const said = await Promise.race([starting, new Promise((wake) => setTimeout(() => wake('waited'), 300))]);
+    assert.match(said, /serves another checkout than/);
+  } finally {
+    server.close();
   }
 });

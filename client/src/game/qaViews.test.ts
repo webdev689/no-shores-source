@@ -268,3 +268,9 @@ test("the doors hook gives each of a patrol's entrances' doors as the room gave 
   assert.ok(real, 'the mound has a door');
   assert.deepEqual(doors[0], { middle: real.middle, out: real.out, bottom: real.bottom });
 });
+
+test('the sea fight hook in a live room at sea says the room is no room played alone', async () => {
+  const sea = { sighted: { link: { send: () => undefined } } };
+  const live = await quietly(() => devHooks({ flow: { mode: 'sea' }, sea }).__qaFight?.() ?? Promise.resolve(true));
+  assert.deepEqual(live, { answer: false, said: ['__qaFight: the room is no room played alone'] });
+});

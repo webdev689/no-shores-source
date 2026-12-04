@@ -241,14 +241,22 @@ const OWN_TEXTURE = () => {
   };
 };
 
+// A plan whose server serves another checkout is refused before it waits its turn for the machine's one run, and
+// again once it holds it: the server may have changed while it waited.
+async function startRun(url, top, lock = undefined) {
+  for (const waited of [false, true]) {
+    if (waited) await takeLock(lock);
+    const served = await servesThisCheckout(url, top);
+    if (served !== true) throw new Error(served);
+  }
+}
+
 async function main() {
   const plan = JSON.parse(readFileSync(process.argv[2], 'utf8'));
   if (plan.noGpu && plan.steps.some((step) => step.shot || step.views)) throw new Error('noGpu draws nothing to picture');
-  await takeLock();
   // This script's own checkout, wherever it is run from.
   const top = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: __dirname, encoding: 'utf8' }).trim();
-  const served = await servesThisCheckout(plan.url, top);
-  if (served !== true) throw new Error(served);
+  await startRun(plan.url, top);
   // Behind a proxy (a cloud session's HTTPS_PROXY), the browser and its routes' own fetches go through it, all but
   // the page's own server here.
   const browser = await chromium.launch({
@@ -485,7 +493,7 @@ async function main() {
 }
 
 // The stall probe (webgpu-stall.cjs) puts the same patches in the game's worker.
-module.exports = { DROP_SUBMITS, OWN_TEXTURE, POINTER_LOCK, SHADER_ERRORS, SLOW_CLOCK, servesThisCheckout };
+module.exports = { DROP_SUBMITS, OWN_TEXTURE, POINTER_LOCK, SHADER_ERRORS, SLOW_CLOCK, servesThisCheckout, startRun };
 if (require.main === module)
   // Exits once done: R2's reads still asked again, with their pauses, would keep it running minutes after the close.
   main().then(
