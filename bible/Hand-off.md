@@ -25,6 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
+- #377 The nightly passes again: every patrol area keeps all its things to smash
 
 ## Built
 
