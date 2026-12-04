@@ -1249,7 +1249,7 @@ def _():
         os.chmod(w + '/.git/hooks/pre-push', 0o755)
         os.makedirs(tmp + '/bin')                     # stand-ins that log their words; FAIL_ON names one to fail
         for tool in ('cargo', 'npm', 'npx', 'node'):
-            open(f'{tmp}/bin/{tool}', 'w').write(f'#!/bin/sh\necho "{tool} $*" >> "$LOG"\n'
+            open(f'{tmp}/bin/{tool}', 'w').write(f'#!/bin/sh\necho "{tool} $* [git_dir=$GIT_DIR]" >> "$LOG"\n'
                                                  f'case "{tool} $*" in *"$FAIL_ON"*) [ -n "$FAIL_ON" ] && exit 3;; esac\nexit 0\n')
             os.chmod(f'{tmp}/bin/{tool}', 0o755)
         env = {'PATH': tmp + '/bin:' + os.environ['PATH'], 'LOG': tmp + '/log', 'CLAUDECODE': '', 'FAIL_ON': ''}
@@ -1285,6 +1285,13 @@ def _():
         helper = push({'client/src/fade.ts': 'export const FADE = /* wgsl */ `fn fade() -> f32 { return 1.0; }`;\n'})
         os.utime(w + '/generated/messages/ts/version.ts', (1, 1))      # older than gear.fbs: the messages are stale
         gear = push({'crates/protocol/gear.fbs': 'table T {}\n'})
+        # From a worktree git hands the hook an absolute GIT_DIR: a test that makes its own scratch repository with
+        # it would write into this one (its index, and `git init` sets core.bare), so the checks must not inherit it.
+        sh(f'git worktree add -q {tmp}/wt -b wt', cwd=w)
+        open(tmp + '/wt/client/src/plain.ts', 'w').write('export const A = 3;\n')
+        open(tmp + '/log', 'w').close()
+        sh('git commit -qam wt && git push -q origin wt', cwd=tmp + '/wt', env=env)
+        tree = open(tmp + '/log').read()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     deploy = 'node --test server/roomsDeploy.test.ts server/accounts/accountsDeploy.test.ts'
@@ -1302,6 +1309,7 @@ def _():
         'xtask: no agreement tests': xtask[0] == 0 and '-p room-wasm' not in xtask[2],
         'a /* wgsl */ helper: the shaders': 'cargo xtask shaders' in helper[2],
         'any .fbs: the schema': gear[0] == 0 and 'npm run -s schema' in gear[2],
+        'a worktree push: the checks get no GIT_DIR': 'node --test' in tree and '[git_dir=/' not in tree,
     }
     bad = [k for k, v in checks.items() if not v]
     out('FAIL' if bad else 'PASS', 'push guard gates', f'wrong: {bad}; {(fmt[1] + clip[1])[-200:]}' if bad else
