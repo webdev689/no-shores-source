@@ -72,6 +72,8 @@ export interface PassageHost {
   readonly behindVeil: ForestHost['behindVeil'];
   /** The way into a block's dungeon by its door (`dungeonTrips.ts`). */
   readonly forestDungeon: ForestHost['forestDungeon'];
+  /** The block of the forest the page's address asks to stand in, playing alone. */
+  readonly forestDepth?: ForestHost['forestDepth'];
 }
 
 export class PassageGame {

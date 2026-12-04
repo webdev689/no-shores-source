@@ -4,6 +4,7 @@
 import type { ArtState } from './artMessages.ts';
 import { type GearMessage, type RoomLink, type Snapshot, keepGear } from './roomConnection.ts';
 import type { CourseBlock } from '../../../server/roomDoor.ts';
+import type { TrekState } from './forestMessages.ts';
 import type { FromRooms, Opening, StoryAsk, ToRooms } from './roomServe.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
 
@@ -175,14 +176,16 @@ export class RoomThread implements RoomLink {
     return RoomThread.open(module, { how: 'passage', ask }, snapshot, gear);
   }
 
-  /** A block of a hub town's forest's room from its ask, as `LocalRoom.openForest`. */
+  /** A block of a hub town's forest's room from its ask, as `LocalRoom.openForest`; with `trek`, the character comes
+   *  into it on that trip. */
   static openForest(
     module: WebAssembly.Module,
     ask: string,
     snapshot: (snapshot: Snapshot) => void,
     gear?: (gear: GearMessage) => void,
+    trek?: TrekState,
   ): Promise<RoomThread> {
-    return RoomThread.open(module, { how: 'forest', ask }, snapshot, gear);
+    return RoomThread.open(module, { how: 'forest', ask, trek }, snapshot, gear);
   }
 
   /** A Breach's run from its ask, as `LocalRoom.openBreach`. */

@@ -313,7 +313,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     hubLand: () => landOf(arrivalAt(world, FIRST_NODE)?.continent),
   });
   const passages: PassageGame = new PassageGame({
-    ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow },
+    ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow, forestDepth: boot.forestDepth },
     ...{ foot: () => playing.foot, flow: () => playing.flow, land: () => playing.landmass },
     setFlow: (flow) => void (playing.flow = flow),
     setReady: (ready) => void ([playing.ready, playing.waited] = [ready, 0]),
