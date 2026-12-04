@@ -143,12 +143,16 @@ fn five_different_islands_count_and_one_twice_counts_once() {
 }
 
 #[test]
-fn a_bow_kill_on_the_downs_counts_only_as_an_aimed_shot() {
+fn a_bow_kill_in_underboughs_forest_counts_only_as_an_aimed_shot() {
     let mut character = high();
     character.atheric_bounties.held.insert("gullwing".to_owned(), (1, 0));
-    let downs = "saltgrass-downs";
-    assert!(!character.toward_bounties(Toward::Downed { node: downs, weapon: Some(Kind::Bow), aimed: false }));
-    assert!(!character.toward_bounties(Toward::Downed { node: "elsewhere", weapon: Some(Kind::Bow), aimed: true }));
-    assert!(!character.toward_bounties(Toward::Felled { island: "", weapon: Some(Kind::Bow) }), "not in passages");
-    assert!(character.toward_bounties(Toward::Downed { node: downs, weapon: Some(Kind::Bow), aimed: true }));
+    let bow = Some(Kind::Bow);
+    assert!(!character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: false }));
+    assert!(!character.toward_bounties(Toward::ForestDowned { forest: "tollhaven", weapon: bow, aimed: true }));
+    assert!(
+        !character.toward_bounties(Toward::Downed { node: "saltgrass-downs", weapon: bow, aimed: true }),
+        "nor the Downs"
+    );
+    assert!(!character.toward_bounties(Toward::Felled { island: "", weapon: bow }), "not in passages");
+    assert!(character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: true }));
 }

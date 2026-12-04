@@ -4,7 +4,6 @@
 //! and an Abyss Playlist's Tenets. Where a count runs long, the character starts just short of the step's number and
 //! the last ones are driven through the room. The sea's, the raid's and the Breach's rigs are their own modules'.
 
-use super::STORM_LEAST;
 use crate::asks::{Asked, Counter, CounterKind};
 use crate::battle::Sank;
 use crate::flotsam::{Floating, Flotsam};
@@ -138,13 +137,20 @@ fn waking(character: &Character, seed: u64) -> Character {
 
 /// A foe killed by an arrow loosed from the player's bow, aimed or not, in a patrol node's room.
 fn arrow_kill(room: &mut Room, player: PlayerId, aimed: bool) {
-    stand_at(room, player, [0.0, 0.0]);
+    arrow_kill_at(room, player, aimed, [0.0, 0.0]);
+}
+
+/// As `arrow_kill`, the player standing at `at` on the room's ground, the foe 1.5 m north of them.
+fn arrow_kill_at(room: &mut Room, player: PlayerId, aimed: bool, [x, y]: [f64; 2]) {
+    stand_at(room, player, [x, y]);
     let mut fighter = *room.fighter(player).expect("in");
     (fighter.aim, fighter.body.facing) = (0.0, 0.0);
+    let ground = fighter.body.z;
     room.set_fighter(player, fighter);
-    let foe = crate::arts::arts_tests::stand_foe(room, 0.0, -1.5, 1.0);
+    let foe = crate::arts::arts_tests::stand_foe(room, x, y - 1.5, 1.0);
+    room.foes.get_mut(&foe).expect("stood").fighter.body.z = ground;
     let loosed = room.held(player, Slot::Ranged).expect("a player");
-    let shot = combat::shots::loose(player, Ranged::Bow, [0.0, 0.0, 1.0], 0.0, 0.0, 1.2);
+    let shot = combat::shots::loose(player, Ranged::Bow, [x, y, ground + 1.0], 0.0, 0.0, 1.2);
     room.shots.push((shot, Some(crate::power::Loosed { aimed, ..loosed })));
     for _ in 0..10 {
         room.fly_shots();
@@ -152,20 +158,8 @@ fn arrow_kill(room: &mut Room, player: PlayerId, aimed: bool) {
     assert!(room.fighter(foe).is_none_or(|fighter| fighter.dead()), "the arrow killed it");
 }
 
-/// The first minute from a Friday at which a thunderstorm stands over the middle of the map in a climate's air.
-fn storm_minute(climate: &str) -> u64 {
-    let air = sky::air::Air::of_climate(climate, 0.0);
-    (0..400_000_u64)
-        .map(|nth| FRIDAY_NINE + nth * 7)
-        .find(|minute| {
-            let world_s = sky::clock::world_seconds(*minute as f64 * 60_000.0);
-            sky::weather::storm_at(&air, 0.0, 0.0, world_s) > STORM_LEAST
-        })
-        .expect("a storm comes")
-}
-
 #[test]
-fn gullwing_is_found_in_the_waking_brought_to_arlo_kestrel_earned_on_the_downs_and_strung_under_a_storm() {
+fn gullwing_is_found_in_the_waking_brought_to_arlo_kestrel_and_earned_in_underboughs_forest() {
     let character = wielding(high(), Kind::Bow);
     // Found one time in ten as the Spire fills (the chance and the week, gear's tests): the room's seeds from 34 roll
     // it.
@@ -177,59 +171,39 @@ fn gullwing_is_found_in_the_waking_brought_to_arlo_kestrel_earned_on_the_downs_a
 
     let mut downs = node_room("saltgrass-downs", &[("The High Downs", [0.0, 0.0], 30.0)]);
     let player = kept(&mut downs, &character);
-    arrow_kill(&mut downs, player, false);
-    assert_eq!(held(&of(&downs, player), "gullwing"), Some((1, 0)), "an arrow loosed unaimed counts nothing");
     arrow_kill(&mut downs, player, true);
-    assert_eq!(held(&of(&downs, player), "gullwing"), Some((1, 1)), "an aimed arrow's kill counts");
-    let mut downs = node_room("saltgrass-downs", &[("The High Downs", [0.0, 0.0], 30.0)]);
-    let player = kept(&mut downs, &counted(character, "gullwing", 148));
+    assert_eq!(held(&of(&downs, player), "gullwing"), Some((1, 0)), "the Downs' foes count nothing");
+    let (mut forest, at) = forest_block();
+    let player = kept(&mut forest, &character);
+    arrow_kill_at(&mut forest, player, false, at);
+    assert_eq!(held(&of(&forest, player), "gullwing"), Some((1, 0)), "an arrow loosed unaimed counts nothing");
+    arrow_kill_at(&mut forest, player, true, at);
+    assert_eq!(held(&of(&forest, player), "gullwing"), Some((1, 1)), "an aimed arrow's kill counts");
+    let (mut forest, at) = forest_block();
+    let player = kept(&mut forest, &counted(character, "gullwing", 148));
     for _ in 0..2 {
-        arrow_kill(&mut downs, player, true);
+        arrow_kill_at(&mut forest, player, true, at);
     }
-    assert_eq!(held(&of(&downs, player), "gullwing"), Some((2, 0)), "150 aimed arrows' kills");
-
-    let character = waking(&of(&downs, player), 0);
+    assert_eq!(held(&of(&forest, player), "gullwing"), Some((2, 0)), "150 aimed arrows' kills");
+    // The Waking won again, and the storm over the forest (`forest_rewards_tests.rs`), finish it.
+    let character = waking(&of(&forest, player), 0);
     assert_eq!(held(&character, "gullwing"), Some((3, 0)), "the Waking won again");
+}
 
-    let climate = gear::atheric_bounty::bounties()[1].steps[3].climate.clone().expect("the land's climate");
-    let mut high_downs = node_room("saltgrass-downs", &[("The High Downs", [0.0, 0.0], 30.0)]);
-    let player = kept(&mut high_downs, &character);
-    stand_at(&mut high_downs, player, [0.0, 0.0]);
-    let storm = storm_minute(&climate);
-    let air = sky::air::Air::of_climate(&climate, 0.0);
-    let calm = (FRIDAY_NINE..).find(|minute| {
-        sky::weather::storm_at(&air, 0.0, 0.0, sky::clock::world_seconds(*minute as f64 * 60_000.0)) <= STORM_LEAST
-    });
-    high_downs.set_minute(calm.expect("a calm minute"));
-    high_downs.tick();
-    assert_eq!(held(&of(&high_downs, player), "gullwing"), Some((3, 0)), "not without a storm");
-    high_downs.set_minute(storm);
-    stand_at(&mut high_downs, player, [0.0, 60.0]);
-    high_downs.tick();
-    assert_eq!(held(&of(&high_downs, player), "gullwing"), Some((3, 0)), "nor off the High Downs");
-    stand_at(&mut high_downs, player, [0.0, 0.0]);
-    let fallen = &mut high_downs.players.get_mut(&player).expect("theirs").fighter;
-    let standing = std::mem::replace(&mut fallen.action, combat::fighter::Action::Dead { elapsed: 0 });
-    high_downs.tick();
-    assert_eq!(held(&of(&high_downs, player), "gullwing"), Some((3, 0)), "nor by one fallen there");
-    high_downs.players.get_mut(&player).expect("theirs").fighter.action = standing;
-    high_downs.tick();
-    let strung = of(&high_downs, player);
-    assert!(owns(&strung, "gullwing") && strung.atheric_bounties.finished.contains("gullwing"), "Gullwing is theirs");
+/// The first block of Underbough's forest of week 2,900, and where a body arrives in it.
+fn forest_block() -> (Room, [f64; 2]) {
+    let venture = wilds::Venture::of(wilds::forest("underbough").expect("Underbough's forest"), 2_900);
+    let tract = venture.tract(&venture.stop(1));
+    (Room::forest(&tract, ("underbough", 2_900, 1)), tract.arrive)
 }
 
 #[test]
-fn the_storm_step_names_a_place_of_the_downs_and_the_climate_the_browser_draws_there() {
+fn the_storm_step_names_underboughs_forest_and_the_climate_the_browser_draws_there() {
     let step = &gear::atheric_bounty::bounties()[1].steps[3];
-    let briefs: serde_json::Value =
-        serde_json::from_str(include_str!("../../../content/world/briefs.json")).expect("the briefs read");
-    let areas = briefs["saltgrass-downs"]["areas"].as_array().expect("the Downs' areas");
-    assert!(areas.iter().any(|area| area["name"].as_str() == step.place.as_deref()), "a place the bake lays");
+    assert_eq!(step.forest.as_deref(), Some("underbough"));
+    let island = &world::regions::of_node("underbough").expect("Underbough's region").island;
     let layout = world::layout::parse(include_str!("../../../content/world/layout.json")).expect("the layout");
-    let land: serde_json::Value =
-        serde_json::from_str(include_str!("../../../content/world/land/continent-1.json")).expect("the land reads");
-    assert!(land.to_string().contains("\"saltgrass-downs\""), "the Downs stand on continent-1");
-    let continent = layout.continents.iter().find(|continent| continent.id == "continent-1").expect("continent-1");
+    let continent = layout.continents.iter().find(|continent| &continent.id == island).expect("its island");
     assert_eq!(continent.climate, step.climate, "the land's climate, whose sky the browser draws");
 }
 
@@ -458,59 +432,6 @@ fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_temper
     assert!(owns(&tempered, "the_reefwall") && tempered.atheric_bounties.finished.contains("the_reefwall"));
 }
 
-/// The first zone of a reliquary past depth 10 in Saltmere's passages, over the weeks from 2_900.
-fn reliquary_plan() -> (u64, passage::Plan) {
-    for week in 2_900..2_960 {
-        let web = passage::Web::of(passage::island("continent-1").expect("Saltmere's passages"), week);
-        let fits = |zone: &&passage::Zone| zone.deal == passage::Deal::Reliquary && zone.depth > 10;
-        if let Some(plan) = web.zones.iter().filter(fits).find_map(|zone| passage::Plan::of(&web, zone.number)) {
-            return (week, plan);
-        }
-    }
-    panic!("no reliquary past depth 10");
-}
-
-/// A reliquary opened in Saltmere's passages past depth 10 by the character diving there.
-fn reliquary(character: &Character) -> Character {
-    let (week, plan) = reliquary_plan();
-    let band = gear::world::island_levels("continent-1").expect("Saltmere's band");
-    let modifiers = gear::passages::week_modifiers("continent-1", week);
-    let route = gear::dive::Route::Public;
-    let mut room = Room::passage(&plan, band, modifiers, ("continent-1", week, route)).expect("a zone's room");
-    let mut diver = character.clone();
-    let (zone, depth) = (plan.zone.number, plan.zone.depth);
-    let start = gear::dive::Start {
-        island: "continent-1",
-        week,
-        route,
-        mouth: 0,
-        zone,
-        depth,
-        lamp: None,
-        seas: gear::Difficulty::Normal,
-    };
-    diver.begin_dive(&start).expect("begun");
-    let player = kept(&mut room, &diver);
-    let chest = plan.pieces.iter().find(|piece| piece.kind == passage::PieceKind::Reliquary).expect("a reliquary").at;
-    let kill_all = |room: &mut Room| {
-        for foe in room.foes.values_mut() {
-            (foe.fighter.health, foe.fighter.action) = (0.0, combat::Action::Dead { elapsed: 0 });
-        }
-    };
-    kill_all(&mut room);
-    room.tick();
-    let body = crate::standing_on(&room.floor, &room.blocks, chest[0] + 1.0, chest[1]);
-    room.players.get_mut(&player).expect("in").fighter.body = body;
-    assert_eq!(room.ask_passage(player, crate::PassageAsk::Open), 0);
-    for _ in 0..600 {
-        kill_all(&mut room);
-        room.players.get_mut(&player).expect("in").fighter.health = 1e9;
-        room.tick();
-    }
-    assert!(room.passage_seen(player).is_some_and(|seen| seen.done), "opened");
-    of(&room, player)
-}
-
 /// A sinking's flotsam in the Lattice's waters, laid by the sea as it knows them from its chart.
 fn lattice_flotsam(character: Character) -> Character {
     // One island, continent-2, whose water the Lattice holds (`world::waters`).
@@ -525,8 +446,10 @@ fn lattice_flotsam(character: Character) -> Character {
 fn deepwatch_is_taken_from_the_mage_its_pieces_found_brought_and_woken_in_the_abyss_playlist() {
     let character = taken(&high(), CounterKind::Mage, 10);
     assert_eq!(held(&character, "deepwatch"), Some((0, 0)), "taken at the Mage's counter");
-    let character = reliquary(&character);
-    assert_eq!(held(&character, "deepwatch"), Some((0, 1)), "the Keeper's Lens");
+    let mut character = character;
+    let deep = gear::atheric_bounty::At::ForestCache { forest: "underbough", depth: 11, questline: false };
+    character.find_now(deep, 0, &gear::dice::Dice { seed: 1, tick: 0, player: 0 });
+    assert_eq!(held(&character, "deepwatch"), Some((0, 1)), "the Keeper's Lens, from a forest dungeon's cache");
     let character = gathered(character, Rank::Minor, 4, false);
     assert_eq!(held(&character, "deepwatch"), Some((0, 1)), "no chain from a ship outside the Lattice's waters");
     let character = lattice_flotsam(character);

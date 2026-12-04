@@ -236,7 +236,7 @@ fn a_won_events_chest_now_and_then_gives_a_public_events_piece_of_furniture_not_
 }
 
 #[test]
-fn an_event_won_in_the_saltgrass_downs_finds_storm_slate_by_the_rooms_own_rolls() {
+fn an_event_won_in_the_saltgrass_downs_finds_no_storm_slate_which_the_forests_waves_find() {
     let (mut room, players) = room_at(0, 1);
     let mut kept = std::collections::BTreeSet::new();
     for seed in 0..400 {
@@ -245,6 +245,5 @@ fn an_event_won_in_the_saltgrass_downs_finds_storm_slate_by_the_rooms_own_rolls(
         room.lay_chest(players[0], (1, ZONE), FISSURE_AT, 5);
         kept.extend(room.players[&players[0]].character.cosmetics.kept.iter().cloned());
     }
-    assert!(kept.contains("storm_slate"), "an event won in the Downs: {kept:?}");
-    assert!(kept.iter().all(|id| ["storm_slate", "own_colours", "bare"].contains(&id.as_str())), "{kept:?}");
+    assert!(kept.iter().all(|id| ["own_colours", "bare"].contains(&id.as_str())), "{kept:?}");
 }

@@ -535,21 +535,6 @@ fn the_waves_called_never_overflow() {
 }
 
 #[test]
-fn a_kindle_counts_toward_the_bounties_only_of_those_who_took_part() {
-    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Kindle), None, Route::Public);
-    let (fighter, idle) = (diver(&mut room, week, &plan), diver(&mut room, week, &plan));
-    for id in [fighter, idle] {
-        room.players.get_mut(&id).expect("in").character.atheric_bounties.held.insert("lanternfall".to_owned(), (1, 0));
-    }
-    let zone = room.zone_mut().expect("a zone");
-    zone.round.took_part.insert(fighter);
-    zone.round.lit.iter_mut().for_each(|lit| *lit = true);
-    run(&mut room, 2);
-    let held = |id: PlayerId| room.players[&id].character.atheric_bounties.held.get("lanternfall").copied();
-    assert_eq!((held(fighter), held(idle)), (Some((1, 1)), Some((1, 0))));
-}
-
-#[test]
 fn a_homeward_diver_who_left_fallen_and_reloads_home_loses_its_haul() {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     assert!(room.open_mouths(ISLAND, vec![([0.0, 0.0], [0.0, 20.0])]));
@@ -682,9 +667,9 @@ fn a_kindles_next_wave_waits_for_the_last_to_be_down_and_a_zone_stands_nine_at_m
 }
 
 #[test]
-fn a_lamp_lit_counts_once_a_week_toward_lighting_saltmeres_lamps() {
+fn a_lamp_lit_counts_nothing_toward_lamplit_ways_which_the_forests_dead_count() {
     let (_, _, room, player) = lit_lamp();
-    assert_eq!(gear::triumphs::progress_of(&room.players[&player].character, "lamplit-ways"), 1);
+    assert_eq!(gear::triumphs::progress_of(&room.players[&player].character, "lamplit-ways"), 0);
 }
 
 #[test]

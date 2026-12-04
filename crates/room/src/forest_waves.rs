@@ -94,6 +94,7 @@ impl Room {
             for player in players {
                 self.tell_quest(player, &gear::quests::Event::Waves);
             }
+            self.beat_forest_waves();
             if let Some(waves) = self.waves_mut() {
                 waves.cleared = true;
             }

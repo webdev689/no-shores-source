@@ -70,9 +70,12 @@ impl Room {
             How::Riposte => self.toward_quests(player, Toward::Riposted { weapon }),
             _ => {}
         }
+        let aimed = shot && self.shot_loosed.is_some_and(|loosed| loosed.aimed);
         if dead && let Some(node) = self.quests.node.clone() {
-            let aimed = shot && self.shot_loosed.is_some_and(|loosed| loosed.aimed);
             self.toward_quests(player, Toward::Downed { node: &node, weapon, aimed });
+        }
+        if dead && let Some(forest) = self.forest_hub().map(str::to_owned) {
+            self.toward_quests(player, Toward::ForestDowned { forest: &forest, weapon, aimed });
         }
     }
 

@@ -3,10 +3,9 @@
 //! they arrive.
 
 use crate::{Input, PassageAsk, PlayerId, Room, standing_on};
-use combat::fighter::Action;
 use gear::dive::{Route, Start};
 use gear::objectives::{Deed, Objective};
-use passage::{Deal, Mission, Plan, Web};
+use passage::{Deal, Plan, Web};
 
 const ISLAND: &str = "continent-1";
 
@@ -51,13 +50,6 @@ fn joined(room: &mut Room, character: &gear::Character) -> PlayerId {
 fn run(room: &mut Room, ticks: u64) {
     for _ in 0..ticks {
         room.tick();
-    }
-}
-
-fn kill_all(room: &mut Room) {
-    for foe in room.foes.values_mut() {
-        foe.fighter.health = 0.0;
-        foe.fighter.action = Action::Dead { elapsed: 0 };
     }
 }
 
@@ -120,76 +112,6 @@ fn going_on_counts_the_zones_gone_through_from_where_the_dive_began_and_arriving
     };
     assert_eq!(deep_after(Deal::Skirmish, 7, None, 1), 1, "a dive from the first depth gone on to the eighth");
     assert_eq!(deep_after(Deal::Lamp, 10, Some(2), 10), 0, "begun at the second lamp, two zones in");
-}
-
-#[test]
-fn a_public_kindle_camped_counts_toward_lanternfall_once_a_dive() {
-    let (week, plan, mut room) = zone_room(Deal::Mission(Mission::Kindle), None, Route::Public);
-    let mut character = diving(week, &plan, Route::Public, None);
-    character.atheric_bounties.held.insert("lanternfall".to_owned(), (1, 0));
-    let player = joined(&mut room, &character);
-    for _ in 0..3 {
-        let zone = room.zone_mut().expect("a zone");
-        zone.round.took_part.insert(player);
-        zone.round.lit.iter_mut().for_each(|lit| *lit = true);
-        run(&mut room, 2);
-        assert!(room.passage_seen(player).is_some_and(|seen| seen.done));
-        kill_all(&mut room);
-        run(&mut room, crate::passages::passage_deal::AGAIN_TICKS + 1);
-    }
-    let held = room.players[&player].character.atheric_bounties.held.get("lanternfall").copied();
-    assert_eq!(held, Some((1, 1)), "three rounds, one Kindle");
-}
-
-#[test]
-fn the_fourth_lamp_stands_cold_for_lanternfalls_last_step_and_is_kindled_under_waves() {
-    let (week, plan, mut room) = zone_room(Deal::Lamp, Some(20), Route::Company);
-    let mut character = diving(week, &plan, Route::Company, None);
-    character.atheric_bounties.held.insert("lanternfall".to_owned(), (3, 0));
-    let holder = joined(&mut room, &character);
-    let lamp = plan.sites.lamp.expect("a lamp");
-    stand_at(&mut room, holder, [lamp[0] + 2.0, lamp[1]]);
-    kill_all(&mut room);
-    run(&mut room, 2);
-    assert!(room.living_foes() > 0, "the Tithe come as its guard falls");
-    kill_all(&mut room);
-    run(&mut room, 1);
-    assert_eq!(room.ask_passage(holder, PassageAsk::LightLamp), 0);
-    let hold = |room: &mut Room, ticks: u64| {
-        for _ in 0..ticks {
-            room.players.get_mut(&holder).expect("in").fighter.health = 1e9;
-            room.tick();
-        }
-    };
-    hold(&mut room, crate::passages::passage_holds::LAMP_TICKS + 1);
-    assert!(room.passage_seen(holder).is_some_and(|seen| !seen.lamp_lit), "no routine light");
-    hold(&mut room, crate::passages::passage_holds::KINDLE_TICKS - crate::passages::passage_holds::LAMP_TICKS);
-    assert!(room.passage_seen(holder).is_some_and(|seen| seen.lamp_lit), "kindled as a dead lamp is");
-    assert!(room.players[&holder].character.atheric_bounties.finished.contains("lanternfall"));
-
-    let (week, plan, mut room) = zone_room(Deal::Lamp, Some(20), Route::Company);
-    joined(&mut room, &diving(week, &plan, Route::Company, None));
-    kill_all(&mut room);
-    run(&mut room, crate::passages::passage_deal::WAVE_EVERY_TICKS + 2);
-    assert_eq!(room.living_foes(), 0, "for any other it is a lamp like the rest");
-}
-
-#[test]
-fn the_fourth_lamp_cold_for_a_diver_brings_its_waves_while_its_guard_waits_to_stand_again() {
-    let (week, plan, mut room) = zone_room(Deal::Lamp, Some(20), Route::Public);
-    let mut character = diving(week, &plan, Route::Public, None);
-    character.atheric_bounties.held.insert("lanternfall".to_owned(), (3, 0));
-    let holder = joined(&mut room, &character);
-    let lamp = plan.sites.lamp.expect("a lamp");
-    stand_at(&mut room, holder, [lamp[0] + 2.0, lamp[1]]);
-    for _ in 0..crate::passages::passage_deal::AGAIN_TICKS + 2 {
-        kill_all(&mut room);
-        room.players.get_mut(&holder).expect("in").fighter.health = 1e9;
-        room.tick();
-    }
-    let round = &room.zone().expect("a zone").round;
-    assert!(round.done_at.is_none() && round.number == 1, "begun again, its guard waiting beside them: {round:?}");
-    assert!(round.waves > 0, "the Tithe come while they have not lit it");
 }
 
 #[test]

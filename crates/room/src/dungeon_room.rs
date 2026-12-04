@@ -410,6 +410,8 @@ impl Room {
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
                     self.count_run(player);
+                    // A forest dungeon's cache is a quest's drop once a room each, as its run counts.
+                    self.forest_cache_drop(player, false);
                     // A dungeon's dyes' chance, once a room for each account, as its triumphs count.
                     self.find_run_dyes(player);
                 }
@@ -442,6 +444,8 @@ impl Room {
         let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];
         fields.extend(self.island.map(|island| ("island", island)));
         fields.extend(place.as_deref().map(|place| ("place", place)));
+        let forest = self.forest_hub().map(str::to_owned);
+        fields.extend(forest.as_deref().map(|forest| ("forest", forest)));
         let unique = match (self.difficulty, kind) {
             (gear::Difficulty::Abyss, _) => Some((gear::furniture::UniqueSource::Abyss, gear::furniture::ABYSS_UNIQUE)),
             (_, "elite" | "playlist") => Some((gear::furniture::UniqueSource::Elite, gear::furniture::ELITE_UNIQUE)),

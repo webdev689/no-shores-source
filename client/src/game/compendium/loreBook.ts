@@ -8,6 +8,7 @@ import type { Span } from '../../ui/node.ts';
 export type Found =
   | { readonly kind: 'story' }
   | { readonly kind: 'lamp' }
+  | { readonly kind: 'forest_dead'; readonly forest: string }
   | { readonly kind: 'hidden_vault' }
   | { readonly kind: 'quest'; readonly quest: string; readonly task: string }
   | { readonly kind: 'breach'; readonly breach: string; readonly find: string }

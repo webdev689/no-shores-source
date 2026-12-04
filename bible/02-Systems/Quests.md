@@ -626,19 +626,22 @@ finished for good (`finish_quest`).
 
 - **How a quest starts.** A **find**: a named thing with its words, dropped in a kind of place by a chance, to a
   character of its level who holds the quest not and has not finished it, held from its first step as it is found
-  (but Lanternfall's cold lantern, which goes into the dive's haul, so a death loses it, until it is kept at a lamp:
-  [[Passages]]); a weekly drop rolls on the character's first chance of the week alone. A **keeper's**: taken by Take on
-  that keeper's screen at their counter at the quest's level (ask 105, `take_quest`), never by a word alone (ask
-  64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
+  (the rules keep a find that goes into a passage dive's haul until it is kept at a lamp, `roll_find`, which no
+  quest's data uses: [[Passages]]); a weekly drop rolls on the character's first chance of the week alone. A
+  **keeper's**: taken by Take on that keeper's screen at their counter at the quest's level (ask 105, `take_quest`),
+  never by a word alone (ask 64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
   `finish_quest`, the one call; it has no steps. Saltfang's lies on the ground at the Old Saltworm's jaw for each who
   has not had it, finished as it is taken ([[Dungeons]], "The Worm's Throat").
-- **The steps.** A lamp lit, a Kindle and a fell in an island's passages (Lanternfall's, [[Passages]]); a fell in a
-  patrol node, with a weapon kind and an aimed shot as the killing blow if it says; a **talk** with a keeper or a
-  house's leader at their counter; the Waking won; a place of a node reached, living, while a thunderstorm stands over
-  it; wreckage scavenged on different sea islands, each island once; counters landed after a perfect dodge; a boarding
-  won, its colours cut, by a player who never fell aboard; **pieces**, several named pieces in any order, each dropped
-  once, surely, to a character holding the quest at that step; a **bring**, a talk with the keeper once every piece is
-  held; blows blocked and ripostes landed with a weapon kind; Tenets cast in the Abyss Playlist.
+- **The steps.** A lamp lit, a Kindle and a fell in an island's passages ([[Passages]], no quest's data uses them); a
+  fell in a patrol node or in a hub town's forest (its `forest`, a block's or its dungeon's), with a weapon kind and an
+  aimed shot as the killing blow if it says; one of a forest's dead searched (`search`); a barren block's waves
+  beaten in a forest, deeper than a depth if it says (`waves`, its `past`); a **talk** with a keeper or a
+  house's leader at their counter; the Waking won; a place of a node, or a forest, reached, living, while a
+  thunderstorm stands over it; wreckage scavenged on different sea islands, each island once; counters landed after a
+  perfect dodge; a boarding won, its colours cut, by a player who never fell aboard; **pieces**, several named pieces in
+  any order, each dropped once, surely, to a character holding the quest at that step; a **bring**, a talk with the
+  keeper once every piece is held; blows blocked and ripostes landed with a weapon kind; Tenets cast in the Abyss
+  Playlist.
 - **What a character keeps** (`atheric_bounties` in its record): each quest held with its step and count, those
   finished, the pieces held, the sea islands scavenged on and the week a weekly find last rolled. A boarder's copy on
   the deck and the sea's are joined as they step off (`Bounties::merge`), so the deck's counts and the sea's flotsam
@@ -646,29 +649,35 @@ finished for good (`finish_quest`).
 
 | Quest | Starts | Steps |
 |---|---|---|
-| Lanternfall (thunderlock), from 27 | The Cold Lantern in Saltmere's passages ([[Passages]]) | a lamp; 5 Kindles; 100 foes with a thunderlock; lamp 4 kindled |
-| Gullwing (bow), from 25 | The Storm-Split Stave, as the company fills the Spire in the Waking ([[Breaches]]), 1 in 10, once a week | Arlo Kestrel, the Stormcallers' keeper; 150 foes in the Saltgrass Downs downed by an aimed arrow; the Waking won again; the High Downs under a thunderstorm |
+| Lanternfall (thunderlock), from 27 | The Cold Lantern, from a questline's cache in Underbough's forest, 12 in 100, or a block's dungeon's cache there deeper than depth 14, 3 ([[Explore's Forest]]) | one of the forest's dead searched; its waves beaten 5 times; 100 foes there with a thunderlock; its waves beaten deeper than depth 10 |
+| Gullwing (bow), from 25 | The Storm-Split Stave, as the company fills the Spire in the Waking ([[Breaches]]), 1 in 10, once a week | Arlo Kestrel, the Stormcallers' keeper; 150 foes in Underbough's forest downed by an aimed arrow; the Waking won again; the forest under a thunderstorm |
 | Driftwalkers (legs), from 20 | The Drift Soles, in the flotsam of an Elite, Miniboss or Boss ship the player sank ([[Sinking and Boarding]]), 1 in 20 | the Armorsmith; five sea islands scavenged; 50 counters after a perfect dodge; a boarding won, its colours cut, without falling |
 | The Reefwall (sword and shield), from 22 | The Armorsmith | Living Coral from Factor Odile Coralle at Elite ([[Dungeons]]), Reef Iron in the flotsam of a Boss ship (a Frigate) the player fought, the Old Boss from Marrow ([[Public Events]]); brought to the Armorsmith; 100 blows blocked with a sword and shield; 25 ripostes with one |
-| Deepwatch (staff), from 24 | The Mage | the Keeper's Lens from a reliquary past depth 10 in Saltmere's passages ([[Passages]]), the Lightship's Chain in the flotsam of any ship sunk in the Lattice's waters, the Drowned Log from Pearl-Keeper Isolde Varne at Elite; brought to the Mage; 100 Tenets in the Abyss Playlist |
-| Widow's Walk, Saltfang | Hidden missions | none: the mission gives it |
+| Deepwatch (staff), from 24 | The Mage | the Keeper's Lens from a block's dungeon's cache in Underbough's forest deeper than depth 10 ([[Explore's Forest]]), the Lightship's Chain in the flotsam of any ship sunk in the Lattice's waters, the Drowned Log from Pearl-Keeper Isolde Varne at Elite; brought to the Mage; 100 Tenets in the Abyss Playlist |
+| Widow's Walk, Saltfang | Hidden | none: Widow's Walk's chest in a forest village's chapel, Saltfang's mission, gives it |
 
 - **Where the rooms count them** (`room::quests::atheric`). Every judged blow passes `quests_after`: a player's block
   counts with the weapon they hold drawn; a player's blow landed on a foe counts as a counter (`How::Counter`) or a
   riposte (`How::Riposte`), and its kill, in a node, as a foe downed, aimed if the arrow that killed it was loosed from
-  the draw (`shot_loosed`). A player killed on a deck is kept as fallen there (`Goals::fallen`). Each tick of a node,
+  the draw (`shot_loosed`); in a hub town's forest, a block's or its dungeon's, its kill as a foe downed there
+  (`Toward::ForestDowned`). A player killed on a deck is kept as fallen there (`Goals::fallen`). Each tick of a node,
   a living player on a storm step standing in its place counts once `sky::weather::storm_at` there, in the land's
-  climate (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing. The Waking won
-  pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite Dungeon Boss's piece at Elite;
-  Marrow's fall gives his piece to each player who shares it as a kill's pay is shared, struck within the share's
-  time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
+  climate (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing; each tick of a
+  forest's block, a living player on a storm step of that forest counts once it is above nothing at the player's place
+  from the middle of the hub town's region, where the page reads the block's sky (`keep_forest_storms`). A barren
+  block's waves beaten count for each player in it (`beat_forest_waves`); a questline's cache opened, or a block's
+  dungeon's (once a room each), is a drop's place (`forest_cache_drop`); one of the forest's dead searched counts
+  (`search_dead`). The Waking won pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite
+  Dungeon Boss's piece at Elite; Marrow's fall gives his piece to each player who shares it as a kill's pay is shared,
+  struck within the share's time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
   counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
   piece of flotsam for each player holds their finds and pieces, opened as it is gathered, and a won deck's hold none,
   as its ship sinks after: one roll a ship (`Floating::holds_quests`); the sea marks it as sunk in
   the Lattice's waters by the water's holder.
 - **Problems** (`atheric_bounty::problems`, in the catalogue's): each quest's item is a quest's Atheric of the
   catalogue, and each such Atheric has exactly one quest, a hidden one counting; each starts one way; each step
-  counts to one or more, a talk names a keeper, a storm its node, place and climate, a step of pieces counts to them.
+  counts to one or more, a talk names a keeper, a storm its forest, or its node and place, and its climate, a search or
+  waves its forest, a step of pieces counts to them; each drop names one place.
 - **On the page.** The wire carries each quest held or finished with its step, count and the pieces held (`gear.fbs`
   `GearAthericBounty`). The Journal's card, the keepers' offers, the told finds and pieces and the Compendium's text
   are the [[Menu]]'s ("Journal", "Acquired", "Compendium") and the [[Counters]]'.
@@ -677,6 +686,11 @@ finished for good (`finish_quest`).
 
 A hidden mission has no marker and no quest: nothing offers it and the Journal shows nothing until it is done. It
 finishes its Atheric quest through the framework's one call (`finish_quest`), once a character.
+
+**Widow's Walk's chest** (`room::forest_rewards`) stands at the middle of the chapel of each ruined village in
+Underbough's forest ([[Explore's Forest]]), the Grey Tithe's bands patrolling round it: a chest of the block's finds,
+held E 1 s to open, standing for a character of level 22 or more who has not had the crossbow and shut to any other.
+Opened, it gives the crossbow (`finish_quest`), once a character.
 
 **Widow's Walk** (`room::quests::widows_walk`), at Grey Point Light in the Saltgrass Downs, from level 22, alone or a
 company of up to four:
@@ -713,9 +727,10 @@ company of up to four:
 
 ## Limits
 
-- **The Downs' thunderstorms are rare**: over a year of the sky's minutes on the temperate coast, a storm stands over
-  a point 0.11% of the time, about 250 storms a year of at most 6 minutes each, some 23 hours apart at the median
-  (`sky::weather`, sampled minute by minute), so Gullwing's last step waits on the weather.
+- **The temperate coast's thunderstorms are rare** (the Downs' and Underbough's forest's): over a year of the sky's
+  minutes on the temperate coast, a storm stands over a point 0.11% of the time, about 250 storms a year of at most
+  6 minutes each, some 23 hours apart at the median (`sky::weather`, sampled minute by minute), so Gullwing's last step
+  waits on the weather.
 - **One find a weekly roll**: a once-a-week find rolls on the character's first chance of the week, found or not.
 - **Widow's Walk's signal-men walk the room's navmesh**, straight where it holds no way, so one may walk through a
   rock between his start and his fire. Dawn ends a night still fought, lost.

@@ -34,6 +34,8 @@ pub enum Found {
     /// As a dungeon's hidden vault's chest is opened: the first chapter of its kind the character does not hold, in
     /// reading order.
     HiddenVault,
+    /// As the character searches the first of a hub town's forest's dead, by the hub town's node id.
+    ForestDead { forest: String },
 }
 
 /// A chapter as the rules read it: its id within its book, and where it is found.
@@ -130,6 +132,7 @@ impl LoreDef {
             for chapter in &book.chapters {
                 let said = match &chapter.found {
                     Found::Story | Found::Lamp | Found::HiddenVault => None,
+                    Found::ForestDead { forest } => forest.is_empty().then(|| "found in no forest".to_owned()),
                     Found::Quest { quest, task } => {
                         let def = quests().quests.iter().find(|def| def.id == *quest);
                         let there = def.is_some_and(|def| def.tasks.iter().any(|it| it.id == *task));
@@ -195,7 +198,8 @@ impl Character {
     }
 
     /// Keeps every chapter of `defs` the player has come to without lying in the world: the story's once it is
-    /// played, each quest task's once it is done, and the passages' once a lamp is lit (as the week's record holds).
+    /// played, each quest task's once it is done, the passages' once a lamp is lit (as the week's record holds), and
+    /// the forest's once one of its dead is searched (as the forest's week holds).
     /// So a chapter given to a task or the story after a player passed it is theirs as their character is next read.
     pub fn find_lore_due(&mut self, defs: &LoreDef) {
         let due: Vec<String> = defs
@@ -204,6 +208,9 @@ impl Character {
                 Found::Story => self.story.prologue,
                 Found::Quest { quest, task } => self.task_done(quest, task),
                 Found::Lamp => !self.activity.this_week.passage_lamps.is_empty(),
+                Found::ForestDead { forest } => {
+                    self.forest.as_ref().is_some_and(|week| week.hub == *forest && !week.searched.is_empty())
+                }
                 Found::Place { .. } | Found::Breach { .. } | Found::HiddenVault => false,
             })
             .map(|(key, _)| key)

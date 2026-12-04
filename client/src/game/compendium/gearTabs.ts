@@ -6,8 +6,6 @@
 // piece's picture where the forge draws one of that place and kind, else its kind's drawn glyph (`kindGlyphs.ts`).
 import factions from '../../../../content/gear/factions.json' with { type: 'json' };
 import items from '../../../../content/gear/items.json' with { type: 'json' };
-import bounties from '../../../../content/gear/atheric_bounties.json' with { type: 'json' };
-import islands from '../../../../content/world/islands.json' with { type: 'json' };
 import type { GearItem, GearState } from '../../network/gearMessages.ts';
 import { called } from '../../player/factionNames.ts';
 import { KINDS, RARITIES, isWeapon, kindName, slotOf } from '../../player/gear.ts';
@@ -50,8 +48,6 @@ export const PLACES = [
 
 /** The rarity from which a rolled piece counts collected: Magic. */
 const COUNTED = 1;
-/** The Atherics of a quest found in an island's passages, as Lanternfall's is. */
-const BOUNTY_ITEMS = new Set(bounties.filter((bounty) => 'island' in bounty).map((bounty) => bounty.item));
 
 /** A named piece as the catalogue holds it: where it drops, its house, and how it is had where no drop gives it (an
  *  Atheric quest's, or the Steward's). */
@@ -110,20 +106,14 @@ function samplePiece(kind: number, rarity: number, source: number, named: string
   };
 }
 
-/** Where a named piece comes from, as the rules give it: a house's counter, an Atheric's bounty, or none yet (an
- *  Atheric's other homes are its tab's, `athericsTab.ts`). */
+/** Where a named piece comes from, as the rules give it: a house's counter, or none yet (an Atheric's homes are its
+ *  tab's, `athericsTab.ts`). */
 export function namedSource(named: Named): string {
   if (named.faction) {
     const house = called(factions.factions.find((each) => each.key === named.faction)?.name ?? 'its house');
     // The rules sell a house's cape only to those pledged to it (`Refusal::NotPledged`).
     if (named.kind === 'cloak') return `Sold by ${house} at their counter, to those pledged to them.`;
     return `Sold by ${house} at their counter; their Magic and Rare pieces drop for those pledged to them.`;
-  }
-  if (BOUNTY_ITEMS.has(named.id)) {
-    const bounty = bounties.find((each) => each.item === named.id);
-    const home = (bounty && 'island' in bounty && bounty.island) || '';
-    const island = (islands as Readonly<Record<string, string>>)[home] ?? 'its island';
-    return `Its Atheric quest: find the ${bounty?.find ?? 'find'} in ${island}'s passages, then see its steps through.`;
   }
   // No known place gives it: its card says only that it is not found yet.
   return '';

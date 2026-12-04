@@ -35,6 +35,7 @@ pub mod emblems;
 pub mod errand;
 pub mod factions;
 pub mod finds;
+pub mod forest_rewards;
 pub mod forest_week;
 pub mod furniture;
 pub mod gate;

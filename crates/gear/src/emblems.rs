@@ -48,6 +48,16 @@ pub enum Source {
     Felled {
         zone: String,
     },
+    /// Found very rarely as a barren block's waves are beaten in a hub town's forest, by the hub town's node id
+    /// (`cosmetics::EVENT_CHANCE`).
+    Waves {
+        forest: String,
+    },
+    /// Found very rarely on a foe felled in a hub town's forest, a block's or its dungeon's, by the hub town's node id
+    /// (`cosmetics::FELLED_CHANCE`).
+    ForestFelled {
+        forest: String,
+    },
     /// Found very rarely in a faction's package, by its number (`cosmetics::PACKAGE_CHANCE`).
     Package {
         faction: u8,

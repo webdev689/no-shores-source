@@ -32,6 +32,8 @@ code:
   - client/src/game/explore/openGround.ts#growMeadow
   - client/src/game/groundShots.ts#groundFrames
   - server/forestHost.ts#openForestRoom
+  - crates/gear/src/forest_rewards.rs#beat_waves
+  - crates/room/src/forest_rewards.rs#chapel_of
 ---
 # Explore's Forest
 
@@ -164,6 +166,16 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   from the block's table and spent for the character until the day turns as its trees are ([[Fishing]]). The page
   draws its water still and fresh, as an island's lake is drawn, only in its bowl (`pondField`), and draws the block's
   ground at half its cells so the bowl's slopes stand where the room's ground has them.
+- **What else it gives** (`gear::forest_rewards`, `room::forest_rewards`;
+  [[The Downs' Rewards in Overlook's Region as Claude Builds Them]]). In Underbough's forest: a dungeon's cache opened
+  counts toward Under the Downs, a block's waves beaten toward Public Service, and deeper than depth 10 toward Above
+  and Beyond, and one of its dead searched toward Lamplit Ways, the Saltwarden's triumphs ([[Titles]]); its waves
+  beaten roll Storm Slate's chance and a foe felled there Pale Gold's ([[Gear]], "Cosmetics"); the first of its dead
+  searched finds "The First Lamp" ([[Lore]]); a questline's cache, or a dungeon's deeper than depth 14, may hold
+  Lanternfall's cold lantern, a dungeon's cache deeper than depth 10 Deepwatch's Keeper's Lens, and its dead searched,
+  its waves, its foes and a thunderstorm over it count Lanternfall's and Gullwing's steps ([[Quests]], "Atheric
+  quests"). A ruined village's chapel holds Widow's Walk's chest at its middle, for a character of level 22 or more who
+  has not had its crossbow ([[Quests]], "Hidden missions").
 - **On the page.** The room module lays a tract of a hub's week's trip at a depth, and its ground, as the room will
   (`room_forest_tract`, `room_forest_heights`), with the middle of the hub's region, whose sky lights it, and where
   nothing grows (under a cave's roof); the page reads both, checking every field before it draws from it, and refuses a

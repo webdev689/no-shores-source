@@ -100,6 +100,7 @@ impl Room {
         room.world_seed = block_seed((hub, week, depth));
         let (dead, marks) = dead_of(tract, (hub, week, depth));
         room.lay_dead_finds(&dead, marks);
+        room.lay_chapel_chest(tract, hub);
         room.gather = crate::gather::Nodes::of_forest(tract, crate::forest_dead::forest_place(hub), &room.floor);
         room.forest = Some(Forest::Block(Box::new(ForestBlock {
             hub: hub.to_owned(),
@@ -127,6 +128,16 @@ impl Room {
         }
         self.forest = Some(Forest::Ride { hub: hub.to_owned(), at });
         true
+    }
+
+    /// The hub town, by its node id, whose forest this room stands in: a block's, or a block's dungeon's.
+    #[must_use]
+    pub fn forest_hub(&self) -> Option<&str> {
+        match self.forest.as_ref()? {
+            Forest::Block(block) => Some(&block.hub),
+            Forest::Dungeon { hub, .. } => Some(hub),
+            Forest::Ride { .. } => None,
+        }
     }
 
     /// A block's own, when this room is one.
@@ -250,3 +261,7 @@ impl Room {
 #[cfg(test)]
 #[path = "forest_room_tests.rs"]
 mod forest_room_tests;
+
+/// What the forest gives beyond its own pay.
+#[path = "forest_rewards.rs"]
+pub(crate) mod forest_rewards;

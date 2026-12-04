@@ -147,7 +147,7 @@ pub fn forest_table(hub: &str) -> Option<&'static Table> {
 }
 
 /// What a find of a block is: a body to search by its place among the dead, the questline's marked body, or its cache.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 enum DeadFind {
     Body(u32),
     Marked,
@@ -234,9 +234,13 @@ impl Room {
         if !line.is_some_and(|line| line.step == Step::Cache) {
             hidden.push(CACHE_NUMBER);
         }
+        let chapel = crate::forest_room::forest_rewards::CHAPEL_NUMBER;
+        if !self.chapel_open_to(player) {
+            hidden.push(chapel);
+        }
         let count = block.dead.len() as u32;
         let opened = self.finds.by_player.entry(player).or_default();
-        opened.retain(|&number| number > count && number != MARKED_NUMBER && number != CACHE_NUMBER);
+        opened.retain(|&number| number > count && ![MARKED_NUMBER, CACHE_NUMBER, chapel].contains(&number));
         opened.extend(hidden);
     }
 
@@ -262,9 +266,14 @@ impl Room {
 
     /// Pays a block's find by its number, when it is one of its dead's: kept as the player's and their account's, paid
     /// from the forest's table by their character's week (`gear::forest_week`), a body searched told to their quests,
-    /// and its spoils laid as a find's are. Whether the number was one of the dead's.
+    /// and its spoils laid as a find's are, a questline's cache opened being a quest's drop (`forest_rewards.rs`), as
+    /// the chapel's chest is opened there. Whether the number was one of the dead's or the chapel's.
     pub(crate) fn pay_forest_find(&mut self, player: PlayerId, number: u32) -> bool {
         let Some(Forest::Block(block)) = self.forest.as_ref() else { return false };
+        if number == crate::forest_room::forest_rewards::CHAPEL_NUMBER {
+            self.open_chapel_chest(player);
+            return true;
+        }
         let what = match number {
             MARKED_NUMBER => DeadFind::Marked,
             CACHE_NUMBER => DeadFind::Cache,
@@ -282,12 +291,14 @@ impl Room {
             self.finds.opened.entry(owner.clone()).or_default().push(number);
         }
         let here = (hub.as_str(), week, depth);
+        let mut opened = false;
         let spoils = crate::drops::laid(&mut found.character, |character| {
             let paid = match what {
                 DeadFind::Body(nth) => character.search_dead(here, nth, table, (level, source), &dice),
                 DeadFind::Marked => character.search_marked(here, table, (level, source), &dice),
                 DeadFind::Cache => character.open_cache(here, table, &dice),
             };
+            opened = paid.is_some();
             paid.map(|paid| paid.vestiges).unwrap_or_default()
         });
         if !matches!(what, DeadFind::Cache) {
@@ -302,6 +313,9 @@ impl Room {
                     self.lay(player, dropped, body, [f64::midpoint(west, east), f64::midpoint(north, south), top]);
                 }
             }
+        }
+        if opened && what == DeadFind::Cache {
+            self.forest_cache_drop(player, true);
         }
         true
     }

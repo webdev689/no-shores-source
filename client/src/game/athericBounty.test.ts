@@ -39,13 +39,9 @@ test('a bounty finished shows every step done; one not held shows no card', () =
   assert.deepEqual(athericCards(undefined), []);
 });
 
-test('the fourth lamp stands cold only for one on Lanternfall’s last step, on Saltmere', () => {
+test('no lamp stands cold: Lanternfall’s last step is beaten in Underbough’s forest, no quest’s lights a lamp', () => {
   const last = [{ id: 'lanternfall', step: 3, count: 0, finished: false }];
-  assert.equal(lampCold(last, 'continent-1', 4), true);
-  assert.equal(lampCold(last, 'continent-1', 3), false, 'another lamp');
-  assert.equal(lampCold(last, 'continent-2', 4), false, 'another island');
-  assert.equal(lampCold([{ ...last[0]!, step: 2 }], 'continent-1', 4), false, 'an earlier step');
-  assert.equal(lampCold([{ ...last[0]!, finished: true }], 'continent-1', 4), false, 'finished');
+  assert.equal(lampCold(last, 'continent-1', 4), false);
   assert.equal(lampCold(undefined, 'continent-1', 4), false);
 });
 
@@ -68,7 +64,7 @@ test('a keeper’s quest’s card says who gave it and ticks each piece held; a 
   assert.ok(gullwing && wordsIn(athericCardNode(gullwing)).includes('12/150'));
 });
 
-test('a find and each piece are told as they come; the cold lantern is told in its passages instead', () => {
+test('a find and each piece are told as they come, the cold lantern among them', () => {
   const found = athericFinds([], [{ id: 'gullwing', step: 0, count: 0, finished: false }]);
   assert.deepEqual(found, [
     {
@@ -77,7 +73,10 @@ test('a find and each piece are told as they come; the cold lantern is told in i
       words: 'Bowwood split by lightning. It hums when the weather turns.',
     },
   ]);
-  assert.deepEqual(athericFinds([], [{ id: 'lanternfall', step: 0, count: 0, finished: false }]), []);
+  assert.deepEqual(
+    athericFinds([], [{ id: 'lanternfall', step: 0, count: 0, finished: false }]).map((each) => each.name),
+    ['Cold Lantern'],
+  );
   const before = [{ id: 'deepwatch', step: 0, count: 1, finished: false, pieces: ['keepers_lens'] }];
   const after = [{ ...before[0]!, count: 2, pieces: ['keepers_lens', 'drowned_log'] }];
   assert.deepEqual(
