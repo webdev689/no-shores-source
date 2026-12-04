@@ -32,7 +32,7 @@ const FIGHTS: readonly Song[] = [
 ];
 /** The layers heard as danger nears (the wreck's walk is this, for minutes), in a fight, and at its height. */
 const MOODS = ['tension', 'combat', 'peak'] as const;
-const SEEDS = [1, 2, 3, 4, 5, 6];
+const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 /** Enough dice that a take seldom reached, or a pairing that comes round early, shows: a few dice hid both. */
 const MANY_SEEDS = Array.from({ length: 80 }, (unused, index) => index + 1);
 const WINDOW_BARS = 16;

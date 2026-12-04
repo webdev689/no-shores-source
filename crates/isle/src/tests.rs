@@ -35,7 +35,7 @@ fn fingerprint(plan: &Plan) -> u64 {
 fn a_seed_builds_the_same_island_every_time() {
     for climate in CLIMATES {
         for seed in [1, seed_of(Kind::Ruin, 2), seed_of(Kind::Quarry, 3)] {
-            // a plan built twice: no chance in it
+            // seeds: a plan built twice holds no chance
             assert_eq!(fingerprint(&plan(seed, climate)), fingerprint(&plan(seed, climate)), "{seed} in {climate}");
         }
     }
@@ -141,7 +141,7 @@ fn every_island_has_its_kinds_door_on_its_land() {
 #[test]
 fn isles_have_a_landmark_and_guards_and_coves_have_neither() {
     for seed in [seed_of(Kind::Cove, 0), seed_of(Kind::Ruin, 0), seed_of(Kind::Quarry, 0)] {
-        // one of each kind
+        // seeds: one of each kind
         let plan = plan(seed, "woodland");
         let landmarks =
             plan.placements.iter().filter(|placement| catalog().module(placement.module).role == Role::Landmark);

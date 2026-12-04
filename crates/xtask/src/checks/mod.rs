@@ -111,9 +111,12 @@ pub fn run_all(repo: &Repo) -> Vec<Problem> {
     problems.extend(pins::check(&code));
     let (schemas, skipped) = repo.sources(|path| path.ends_with(".fbs"));
     problems.extend(unreadable(&skipped));
-    // A clone without main, or a schema main lacks, has nothing to hold a table to.
-    let main_known = schemas.iter().any(|(path, _)| repo.at(schema::MAIN, path).is_some());
-    match schema::held_to(repo.merge_base(schema::MAIN), main_known) {
+    // A clone without main, or a schema main lacks, has nothing to hold a table to; schemas that read as main's tip
+    // have moved nothing, so a clone too shallow for the merge base is asked for one only once they differ.
+    let at_main: Vec<_> = schemas.iter().filter_map(|(path, now)| Some(repo.at(schema::MAIN, path)? != *now)).collect();
+    let main_differs = (!at_main.is_empty()).then(|| at_main.contains(&true));
+    let merge_base = if main_differs == Some(true) { repo.merge_base(schema::MAIN) } else { None };
+    match schema::held_to(merge_base, main_differs) {
         Ok(Some(base)) => {
             for (path, now) in &schemas {
                 if let Some(main) = repo.at(&base, path) {

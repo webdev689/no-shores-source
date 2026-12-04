@@ -34,27 +34,44 @@ const BUILT_MESSAGE: &str = "a test reads generated/ beyond generated/messages, 
                              the file in the test (as combat/nodeFight.test.ts does), or read one a Rust test writes \
                              under target/";
 
-/// A test of the page's or the server's: CI's page part runs them with the schema's code and nothing else generated.
+/// A script test `npm test` runs (the page's, the server's, the site's, the desktop app's shell and the build tools'):
+/// CI's page part runs them with the schema's code and nothing else generated.
 fn is_test_ci_builds_for(path: &str) -> bool {
-    (path.starts_with("client/") || path.starts_with("server/")) && is_script(path) && path.contains(".test.")
+    ["client/", "server/", "site/", "desktop/", "tools/"].iter().any(|root| path.starts_with(root))
+        && is_script(path)
+        && path.contains(".test.")
 }
 
-/// Whether a line of code names, in a string, a file or folder under `generated/` but `generated/messages`. The
-/// folder alone (`'generated/'`) names nothing in it, and comments are passed over, as `names_rust_source` does.
+/// Whether a line of code names, in its strings, a file or folder under `generated/` but `generated/messages`: in one
+/// string (`'generated/nodes/a.json'`) or the next one, joined by `,` or `+` (`join(ROOT, 'generated', 'nodes')`). The
+/// folder alone names nothing in it, and comments are passed over, as `names_rust_source` does.
 fn reads_beyond_the_messages(line: &str) -> bool {
     let trimmed = line.trim_start();
     if trimmed.starts_with("//") || trimmed.starts_with('*') || trimmed.starts_with("/*") {
         return false;
     }
     let code = line.split(" // ").next().unwrap_or(line);
-    let quoted = code.split(['\'', '"', '`']).skip(1).step_by(2);
-    quoted.flat_map(|literal| literal.match_indices("generated/").map(move |(at, folder)| (literal, at, folder))).any(
-        |(literal, at, folder)| {
-            let starts_a_name = literal[..at].chars().last().is_none_or(|mark| matches!(mark, '/' | '.' | '}'));
-            let inside = &literal[at + folder.len()..];
-            starts_a_name && !inside.is_empty() && inside != "messages" && !inside.starts_with("messages/")
-        },
-    )
+    // The code and the strings between it, alternately: the first piece is code, the second a string, and so on.
+    let pieces: Vec<&str> = code.split(['\'', '"', '`']).collect();
+    (1..pieces.len()).step_by(2).any(|at| {
+        let literal = pieces[at];
+        literal.match_indices("generated").any(|(found, word)| {
+            let before = literal[..found].chars().last();
+            let after = &literal[found + word.len()..];
+            if !before.is_none_or(|mark| matches!(mark, '/' | '.' | '}'))
+                || !(after.is_empty() || after.starts_with('/'))
+            {
+                return false;
+            }
+            let mut inside = after.trim_start_matches('/');
+            let joined =
+                pieces.get(at + 1).is_some_and(|between| between.trim().trim_matches([',', '+']).trim().is_empty());
+            if inside.is_empty() && joined {
+                inside = pieces.get(at + 2).copied().unwrap_or_default();
+            }
+            !inside.is_empty() && inside != "messages" && !inside.starts_with("messages/")
+        })
+    })
 }
 
 pub fn check(code: &[(String, String)]) -> Vec<Problem> {
@@ -110,15 +127,19 @@ mod tests {
     }
 
     #[test]
-    fn a_page_or_server_test_reading_more_than_the_messages_from_generated_is_refused() {
+    fn a_test_ci_runs_reading_more_than_the_messages_from_generated_is_refused() {
         let text = "const node = readFileSync(new URL('../../../generated/nodes/saltgrass-downs.json', import.meta.url));\n\
                     const kit = await readFile(`${root}/generated/modules/vale.json`, 'utf8');\n\
-                    const baked = join('generated', 'nodes');\n\
-                    const wire = \"generated/ports.json\";\n";
-        assert_eq!(lines_refused("client/src/network/localRoom.test.ts", text), [Some(1), Some(2), Some(4)]);
-        assert_eq!(lines_refused("server/rooms.test.ts", text), [Some(1), Some(2), Some(4)]);
-        assert!(lines_refused("tools/bake.test.mjs", text).is_empty(), "only the page's and the server's tests");
-        assert!(lines_refused("client/src/network/localRoom.ts", text).is_empty(), "nor their code");
+                    const baked = join(ROOT, 'generated', 'nodes', 'saltgrass-downs.json');\n\
+                    const wire = \"generated/ports.json\";\n\
+                    const glued = readFileSync('generated/' + 'nodes/a.json');\n";
+        let every = [Some(1), Some(2), Some(3), Some(4), Some(5)];
+        for path in ["client/src/network/localRoom.test.ts", "server/rooms.test.ts", "site/src/pages.test.ts"] {
+            assert_eq!(lines_refused(path, text), every, "{path}");
+        }
+        assert_eq!(lines_refused("desktop/shell.test.ts", text), every);
+        assert_eq!(lines_refused("tools/bake.test.mjs", text), every);
+        assert!(lines_refused("client/src/network/localRoom.ts", text).is_empty(), "never their code");
     }
 
     #[test]
@@ -127,8 +148,11 @@ mod tests {
                     .filter((path) => !path.startsWith('generated/'));\n\
                     // generated/nodes/ is the bake's, which CI's page part never runs\n\
                     const wasm = builtFile('target/wasm/room_wasm_bg.wasm');\n\
-                    const words = 'regenerated/old';\n";
+                    const words = 'regenerated/old';\n\
+                    const schema = join(ROOT, 'generated', 'messages', 'ts');\n\
+                    const folder = join(ROOT, 'generated');\n";
         assert!(lines_refused("client/src/rules/combatRules.test.ts", text).is_empty());
         assert!(lines_refused("server/roomsDeploy.test.ts", text).is_empty());
+        assert!(lines_refused("tools/bake.test.mjs", text).is_empty());
     }
 }

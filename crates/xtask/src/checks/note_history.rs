@@ -40,8 +40,17 @@ pub fn check(notes: &[(String, String)]) -> Vec<Problem> {
         .iter()
         .flat_map(|(path, text)| {
             text.lines().enumerate().filter_map(move |(index, line)| {
-                // Words in backticks are quoted, as a note naming the shapes themselves does, not said.
-                let said: String = line.split('`').step_by(2).collect::<Vec<_>>().join(" ");
+                // Quoted words are another's, kept exactly (the owner's in a decision), or code a note names: a quote
+                // block, and what stands in backticks or double quotes, straight or curly, are not the note's own.
+                if line.trim_start().starts_with('>') {
+                    return None;
+                }
+                let said: String = line
+                    .split('`')
+                    .step_by(2)
+                    .flat_map(|part| part.split(['"', '\u{201c}', '\u{201d}']).step_by(2))
+                    .collect::<Vec<_>>()
+                    .join(" ");
                 let found = history_in(&said.to_lowercase())?;
                 let message = format!("{found} is history: say how it is now, and put the old in the pull request");
                 Some(Problem::new("note history", path, Some(index + 1), message))
@@ -78,5 +87,14 @@ mod tests {
         assert_eq!(lines_refused(text), [Some(5)], "a hyphen does not hide `previously`");
         assert!(lines_refused(&text.replace(", previously-unseen nothing", "")).is_empty());
         assert!(lines_refused("It refuses `from above N` and `previously`, quoted.\n").is_empty());
+    }
+
+    #[test]
+    fn the_owners_words_quoted_exactly_pass_and_the_note_around_them_is_still_read() {
+        let text = "> Previously a foe swung at 0.3 s; make it 0.35 (from 0.3).\n\
+                    The owner chose \"previously as now, from above 90\" for the shares.\n\
+                    The owner chose \u{201c}the brief's 0.5 m\u{201d} for the step.\n\
+                    The owner chose \"the same\"; previously it was other.\n";
+        assert_eq!(lines_refused(text), [Some(4)], "only what the note itself says");
     }
 }

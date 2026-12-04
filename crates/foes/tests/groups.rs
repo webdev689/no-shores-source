@@ -39,7 +39,9 @@ fn blows_from_several_foes_at_one_target_land_a_beat_apart() {
     let beat = u64::from(combat::ticks(BEAT));
     assert!(beat > 60);
     let mut landed = 0;
-    for seed in 1..=10 {
+    let seeds = 1..=10;
+    let fights = seeds.clone().count();
+    for seed in seeds {
         let foes = [(SWORDSMAN, -40.0), (BRUTE, 0.0), (SKIRMISHER, 40.0), (ARCHER, 150.0), (ARCHER, -150.0)];
         let mut room = group(seed, foes::director::REST, &foes);
         room.run(1800, &mut still(0.0));
@@ -49,7 +51,7 @@ fn blows_from_several_foes_at_one_target_land_a_beat_apart() {
         }
         landed += blows.len();
     }
-    assert!(landed >= 3 * 15, "and they keep striking: {landed} blows in three half-minutes");
+    assert!(landed >= fights * 15, "and they keep striking: {landed} blows in {fights} half-minutes");
 }
 
 #[test]

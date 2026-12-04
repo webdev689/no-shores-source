@@ -213,7 +213,7 @@ fn dungeons() -> Vec<(String, Room)> {
     let mut cases: Vec<(String, RunOf)> = Vec::new();
     for style in dungeon::STYLES {
         for seed in [11, 4242] {
-            // cases of a sweep: each style twice, every case nightly
+            // seeds: cases of a sweep: each style twice, every case nightly
             let of = RunOf::Sea { seed, style: style.key.to_owned(), continent: "continent-1".to_owned() };
             cases.push((format!("{}-{seed}", style.key), of));
         }
