@@ -55,10 +55,12 @@ function onStorey<T>(layout: DungeonLayout, list: readonly T[], storey: number, 
   return list.flatMap((each, index) => (storeyUnder(layout, height(each)) === storey ? [index] : []));
 }
 
-/** Each landmark's storey: its first solid's, the landmarks' solids ending the boxes in the landmarks' order. */
+/** Each landmark's storey: its first solid's, the landmarks' solids coming last among the boxes in the landmarks'
+ *  order but for a mission pit's after them. */
 export function landmarkStoreys(layout: DungeonLayout): number[] {
   const counts = placedLandmarks(layout).map((landmark) => landmark.solids.length);
-  let first = layout.boxes.length - counts.reduce((sum, count) => sum + count, 0);
+  const pit = layout.mission?.pit ? 1 : 0;
+  let first = layout.boxes.length - pit - counts.reduce((sum, count) => sum + count, 0);
   return counts.map((count) => {
     const solid = layout.boxes[first];
     first += count;

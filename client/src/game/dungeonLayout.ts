@@ -33,8 +33,8 @@ export const FIXTURE = {
  *  flight's, -4 open air over the storey under it, or its room's number; a side is 0 east, 1 south, 2 west, 3 north; a
  *  torch is x, y, z and its wall's side; a fixture x, y, z and its kind (`FIXTURE`); a frame is its room's cell, the
  *  side its corridor lies on and its height over its floor; a pillar its corner and its top; a box min x, min y, max x,
- *  max y, bottom and top: the jambs, then the pillars, then the props' solids, then the fixtures', then the
- *  dressing's (murals', statues' and relics'), then the landmarks'. */
+ *  max y, bottom and top, as `Dungeon::boxes` orders them: the jambs, pillars, props', fixtures', great spaces'
+ *  sights', dressing's (murals', statues', relics'), a chamber's, the landmarks' and last a mission pit's. */
 export interface DungeonLayout {
   readonly name: string;
   /** The first block's style, which names the dungeon. */

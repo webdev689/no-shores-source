@@ -4,8 +4,10 @@ import { test } from 'node:test';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { meshBuilder } from '../models/model.ts';
 import { chamberMesh, DRAWN_BY_ANOTHER, drawsPiece } from './dungeonChambers.ts';
+import { railing } from './dungeonChamberPit.ts';
 import { courseOf, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { CHAMBER_STANDS, type ChamberLayout, type ChamberPieceLaid, chamberOpenCells } from './dungeonChamberLaid.ts';
+import { IRON } from './dungeonMesh.ts';
 
 const MODULE = new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url);
 const compiled = new WebAssembly.Module(
@@ -140,4 +142,62 @@ test("a chapel's dais is blocks a body climbs and a great pit's hollow opens its
     assert.ok(open.every((cell) => layout.cells[cell] === chamber.room));
   }
   assert.ok(climbed > 20, `${climbed} steps`);
+});
+
+test("the sunken ship's walls stand upright on their solids, each up to its top, and open the whole breach", () => {
+  const near = 1e-3;
+  const within = ([x, y, z]: [number, number, number], [minX, minY, maxX, maxY, bottom, top]: readonly number[]) =>
+    x > minX! - near &&
+    x < maxX! + near &&
+    y > minY! - near &&
+    y < maxY! + near &&
+    z > bottom! - near &&
+    z < top! + near;
+  let ships = 0;
+  for (const { layout, chamber } of CHAMBERED.filter((each) => each.chamber.kind === 'ship')) {
+    const { floor } = roomOf(layout, chamber);
+    const [hull, breach] = ['hull', 'breach'].map((kind) => chamber.pieces.find((piece) => piece.kind === kind));
+    assert.ok(hull && breach, 'its hull and its breach');
+    const walls = chamber.pieces.filter((piece) => ['side', 'bow', 'stern'].includes(piece.kind));
+    const points = drawn(layout, chamber, [hull, ...walls]);
+    // Over the earth heaped at its stern, every point of it lies on one of its walls' solids.
+    const over = points.filter(([, , z]) => z > floor + 0.6);
+    assert.ok(over.length > 0);
+    assert.ok(
+      over.every((point) => walls.some((wall) => within(point, wall.box))),
+      'upright on its solids',
+    );
+    for (const wall of walls) {
+      const onIt = points.filter((point) => within(point, wall.box));
+      assert.ok(Math.abs(Math.max(...onIt.map(([, , z]) => z)) - wall.box[5]) < near, `its ${wall.kind} up to its top`);
+    }
+    const [minX, minY, maxX, maxY, bottom, top] = breach.box;
+    const gap = [minX + 0.01, minY + 0.01, maxX - 0.01, maxY - 0.01, bottom + 0.01, top - 0.01];
+    assert.ok(
+      points.every((point) => !within(point, gap)),
+      'nothing in its breach from its foot to its head',
+    );
+    ships += 1;
+  }
+  assert.ok(ships > 5, `${ships} ships`);
+});
+
+test("the great pit's railing has rails no more than 1.2 m apart from its foot to its head, however high", () => {
+  const timber = [67, 0] as const;
+  const pictures = { stone: timber, trim: timber, floor: timber, timber, iron: IRON, water: timber, cc0: null };
+  for (const tall of [1, 6.4]) {
+    const mesh = meshBuilder();
+    railing(mesh, { kind: 'pit', box: [0, 0, 9.6, 9.6, 0, tall], facing: 0, stands: CHAMBER_STANDS.solid }, pictures);
+    const { positions } = mesh.model();
+    // Its posts' corners stand at its foot and its head alone; each rail's 4.5 cm over and under its middle.
+    const heights = new Set<number>();
+    for (let nth = 2; nth < positions.length; nth += 3) heights.add(Math.round((positions[nth] ?? 0) * 1000) / 1000);
+    assert.deepEqual([Math.min(...heights), Math.max(...heights)], [0, tall], 'posts from its foot to its head');
+    const edges = [...heights].filter((height) => height > 0 && height < tall).sort((one, other) => one - other);
+    const rails = edges.flatMap((height, nth) => (nth % 2 === 0 ? [(height + (edges[nth + 1] ?? height)) / 2] : []));
+    assert.ok(rails.length >= 2, `${tall} m: its rails`);
+    const levels = [0, ...rails, tall];
+    for (let nth = 1; nth < levels.length; nth++)
+      assert.ok(levels[nth]! - levels[nth - 1]! <= 1.2 + 1e-6, `${tall} m: rails at ${rails.join(', ')}`);
+  }
 });

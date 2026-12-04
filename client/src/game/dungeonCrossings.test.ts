@@ -1,6 +1,7 @@
 // A Crossing as the page draws it from the room's bits: each lever's section upright on its hinge till thrown, then
 // swinging down across its gap with its chains running out, its lever thrown first; a wheel turning as its water rises
-// with the floats on it; one open when first heard drawn open; each heard, and none raising dust or shaking the view.
+// with the floats on it, level with the doorways only once the room stands them; one open when first heard drawn open;
+// each heard, none raising dust or shaking the view; and what each lays met by the camera and the shots.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -16,10 +17,14 @@ import {
   CRUMBLE_S,
 } from './dungeonBreakables.ts';
 import { dustOf, tremorAt } from './dungeonCollapses.ts';
-import { CROSSING, CROSSING_RISE_S } from './dungeonCrossings.ts';
-import { askLayout, type DungeonLayout, SIDE_STEPS, type StyleKey } from './dungeonLayout.ts';
+import { CROSSING, CROSSING_HELD_M, CROSSING_RISE_S } from './dungeonCrossings.ts';
+import { askLayout, type Box, type DungeonLayout, seenBlocks, SIDE_STEPS, type StyleKey } from './dungeonLayout.ts';
 import type { SpaceLayout } from './dungeonPieces.ts';
 import { COLOUR, IRON } from './dungeonMesh.ts';
+import { seenCourse } from './footGround.ts';
+import type { Opened } from './footPlace.ts';
+import type { NodeInfo } from './worldData.ts';
+import type { Block } from '../rules/movementRules.ts';
 
 const roomModule = (() => {
   try {
@@ -181,7 +186,7 @@ test("a drawbridge's sections are stone in the sanctum and the barrow", (context
   assert.ok(highest(pointsIn(found.layout, [shown])) > found.space.crossing!.opens[0]![5] + 4, 'its posts over it');
 });
 
-test('a turned wheel turns over twelve seconds as its water rises with its floats, risen level with the doorways', (context) => {
+test('a turned wheel turns over twelve seconds as its water rises with its floats, level with the doorways once risen', (context) => {
   if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
   const found = crossingOf(1);
   const { layout, space } = found;
@@ -212,13 +217,15 @@ test('a turned wheel turns over twelve seconds as its water rises with its float
   const standing = laid.map((_unused, index) => shownOf(layout, index, null));
   assert.ok(Math.abs(floatsTop(standing) - (crossing.low + 0.4)) < NEAR, 'resting on the lake');
   assert.equal(water(standing).length, 0, 'no water over the lake while it stands');
-  const halfway = crossing.low + (risenTop - 0.4 - crossing.low) / 2 + 0.4;
+  // Till the room stands them, the floats rise to a step under the doorways.
+  const halfway = crossing.low + (risenTop - CROSSING_HELD_M - 0.4 - crossing.low) / 2 + 0.4;
   assert.ok(Math.abs(floatsTop(half) - halfway) < NEAR, 'half risen');
   assert.ok(water(half).every((point) => Math.abs(point[2] - (halfway - 0.4)) < NEAR) && water(half).length > 0);
   // Its flood moves while its wheel turns, so the view builds its water each frame with what moves, not what rests.
   assert.ok(breakableMoving(half[flood]!, half), 'its flood rises as its wheel turns');
   assert.ok(!breakableMoving(standing[flood]!, standing), 'and stands still before');
-  const risen = seen.frame(laid, bitsOf([wheel, flood]), 1 + CROSSING_RISE_S).shown;
+  seen.frame(laid, bitsOf([wheel, flood]), 1 + CROSSING_RISE_S);
+  const risen = seen.frame(laid, bitsOf([wheel, flood]), 1 + CROSSING_RISE_S + CRUMBLE_S).shown;
   assert.ok(Math.abs(floatsTop(risen) - risenTop) < NEAR, 'level with the doorways');
   // Its wheel turns as it rises: its iron lies elsewhere half turned.
   const iron = (fallen: number | null) => pointsIn(layout, [shownOf(layout, wheel, fallen)], ...IRON).join(';');
@@ -245,6 +252,124 @@ test('a Crossing open when first heard is drawn open, heard by its own recording
     assert.equal(
       tremorAt(found.layout, working, [working[0]!.solid[0], working[0]!.solid[1], working[0]!.solid[4]]),
       0,
+    );
+  }
+});
+
+/** Every float's top of a flood drawn as `shown`, over the first float's footprint. */
+function floatsTopOf(found: Found, shown: readonly BreakableShown[]): number {
+  const [west, north, east, south] = found.space.crossing!.opens[0]!;
+  const over = pointsIn(found.layout, shown).filter(
+    ([x, y]) => x > west - NEAR && x < east + NEAR && y > north - NEAR && y < south + NEAR,
+  );
+  return highest(over);
+}
+
+test("a flood's floats stand level with the doorways only once the room says, for one who comes late as for one there", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(1);
+  const [wheel, flood] = piecesOf(found) as [number, number];
+  const laid = found.layout.breakables ?? [];
+  const risenTop = found.space.crossing!.opens[0]![5];
+  const pair = (shown: readonly BreakableShown[]) => [shown[wheel]!, shown[flood]!];
+  // Joined after the wheel was turned, before the flood rose: the water rises from then, as the room raises it.
+  const seen = new BreaksSeen();
+  const joined = seen.frame(laid, bitsOf([wheel]), 5);
+  assert.deepEqual(joined.broke, [], 'never heard turning');
+  assert.equal(joined.shown[wheel]?.fallen, 0, 'turning from now');
+  const turned = seen.frame(laid, bitsOf([wheel]), 5 + CROSSING_RISE_S * 2).shown;
+  assert.equal(turned[wheel]?.fallen, 1);
+  assert.ok(Math.abs(floatsTopOf(found, pair(turned)) - (risenTop - CROSSING_HELD_M)) < NEAR, 'a step under them');
+  assert.ok(!breakableMoving(turned[flood]!, turned), 'and still');
+  // The room stands them: the last step surges up as a breakable crumbles, from where it was drawn, never jumped.
+  const stood = seen.frame(laid, bitsOf([wheel, flood]), 6 + CROSSING_RISE_S * 2).shown;
+  assert.ok(Math.abs(floatsTopOf(found, pair(stood)) - (risenTop - CROSSING_HELD_M)) < NEAR, 'from a step under');
+  const surging = seen.frame(laid, bitsOf([wheel, flood]), 6 + CROSSING_RISE_S * 2 + CRUMBLE_S / 2).shown;
+  const halfStep = risenTop - CROSSING_HELD_M / 2;
+  assert.ok(Math.abs(floatsTopOf(found, pair(surging)) - halfStep) < NEAR, 'half its last step up');
+  assert.ok(breakableMoving(surging[flood]!, surging), 'and moving');
+  const risen = seen.frame(laid, bitsOf([wheel, flood]), 6 + CROSSING_RISE_S * 2 + CRUMBLE_S).shown;
+  assert.ok(Math.abs(floatsTopOf(found, pair(risen)) - risenTop) < NEAR, 'level with them once the room stands them');
+  // One there turns its wheel: the floats are not level with the doorways till the flood's bit comes.
+  const there = new BreaksSeen();
+  there.frame(laid, [], 0);
+  there.frame(laid, bitsOf([wheel]), 1);
+  const waiting = there.frame(laid, bitsOf([wheel]), 1 + CROSSING_RISE_S).shown;
+  assert.ok(floatsTopOf(found, pair(waiting)) < risenTop - CROSSING_HELD_M + NEAR, 'not before');
+});
+
+test('a risen flood surges its last step and then is built with what rests', (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const found = crossingOf(1);
+  const [wheel, flood] = piecesOf(found) as [number, number];
+  const shown = (wheelFallen: number, floodFallen: number | null) => {
+    const all = (found.layout.breakables ?? []).map((_unused, index) => shownOf(found.layout, index, null));
+    all[wheel] = shownOf(found.layout, wheel, wheelFallen);
+    all[flood] = shownOf(found.layout, flood, floodFallen);
+    return all;
+  };
+  const waterOf = (all: readonly BreakableShown[]) => pointsIn(found.layout, [all[wheel]!, all[flood]!], COLOUR.water);
+  const full = shown(1, 1);
+  assert.ok(!breakableMoving(full[flood]!, full), 'still once risen');
+  for (const wheelFallen of [1, 0.5]) {
+    const surging = shown(wheelFallen, 0.2);
+    assert.ok(breakableMoving(surging[flood]!, surging), `surging, its wheel ${wheelFallen} turned`);
+    assert.notDeepEqual(waterOf(surging), waterOf(full), 'not yet risen');
+    const risen = shown(wheelFallen, 1);
+    assert.ok(!breakableMoving(risen[flood]!, risen), `still, its wheel ${wheelFallen} turned`);
+    assert.deepEqual(waterOf(risen), waterOf(full), 'its water risen');
+  }
+  const rising = shown(0.5, null);
+  assert.ok(breakableMoving(rising[flood]!, rising), 'rising while its wheel turns');
+});
+
+test("the camera and the shots meet a section lowered and floats risen while the bits stand them, as the room's shots do", (context) => {
+  if (!roomModule) return context.skip('room.wasm is not built: run `npm run wasm`');
+  const holds = (seen: readonly Block[], [minX, minY, maxX, maxY, bottom, top]: Box) =>
+    seen.some(
+      (block) =>
+        block.minX === minX &&
+        block.minY === minY &&
+        block.maxX === maxX &&
+        block.maxY === maxY &&
+        block.bottom === bottom &&
+        block.top === top,
+    );
+  for (const found of [crossingOf(0), crossingOf(1)]) {
+    const { layout, space } = found;
+    const opens = space.crossing!.opens;
+    const pieces = piecesOf(found);
+    let seen: readonly Block[] = [];
+    // As a dungeon's `Foot` opens it (footEntries.ts): its boxes `seenBlocks`, its layout the room-wasm door's.
+    const opened = { boxes: seenBlocks(layout), dungeon: { layout } } as unknown as Opened;
+    const course = seenCourse(opened, {} as NodeInfo, (blocks) => (seen = blocks));
+    assert.ok(
+      opens.every((box) => !holds(seen, box)),
+      'none while it stands closed',
+    );
+    if (space.crossing!.kind === 0) {
+      course.setBroken(bitsOf([pieces[0]!]));
+      assert.ok(holds(seen, opens[0]!), 'the first section once its lever is thrown');
+      assert.ok(
+        opens.slice(1).every((box) => !holds(seen, box)),
+        'the rest still raised',
+      );
+    } else {
+      course.setBroken(bitsOf([pieces[0]!]));
+      assert.ok(
+        opens.every((box) => !holds(seen, box)),
+        'no float while the water rises',
+      );
+      course.setBroken(bitsOf(pieces));
+      assert.ok(
+        opens.every((box) => holds(seen, box)),
+        'every float once risen',
+      );
+    }
+    course.setBroken([]);
+    assert.ok(
+      opens.every((box) => !holds(seen, box)),
+      'none once it stands again',
     );
   }
 });

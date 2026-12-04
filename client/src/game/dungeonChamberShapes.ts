@@ -36,8 +36,8 @@ export interface Seen {
   readonly turn: number;
 }
 
+/** How far the sunken ship's deck lists, its hold's deck beam lying so (radians). */
 export const ROLL = (15 * Math.PI) / 180;
-export const PITCH = (5 * Math.PI) / 180;
 export const FLAME: Picture = [COLOUR.glow, 0];
 export const WAX: Picture = [COLOUR.wax, 0];
 export const ROPE: Picture = [COLOUR.rope, 0];

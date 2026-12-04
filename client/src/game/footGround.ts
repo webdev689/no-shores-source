@@ -9,6 +9,7 @@ import type { LaidBreakable } from '../laidBreakable.ts';
 import { type Opened, stand } from './footPlace.ts';
 import { BrokenCourse } from '../rules/brokenCourse.ts';
 import { seenBreakables } from './dungeonLayout.ts';
+import { crossingOpensSeen } from './dungeonCrossings.ts';
 
 /** Cuts a node's window of the land over the rect, and its city's boxes there, and stands the movement rules and the
  *  fight's on them as its room stands its bodies, a patrol's breakables among them standing until its room's word
@@ -49,11 +50,12 @@ export function standOnGrid(
 
 /** A place's boxes as the camera and the crosshair meet them, handed to `send` less each breakable the room's bits say
  *  lies smashed (`setBroken`): a dungeon's props and vessels (its walls lie flat in place), a patrol's props and
- *  vessels. */
+ *  vessels; and with each Crossing's section and floats once they say it is worked. */
 export function seenCourse(opened: Opened, node: NodeInfo, send: (blocks: readonly Block[]) => void): BrokenCourse {
   const course = new BrokenCourse(send);
   const layout = opened.dungeon?.layout;
-  course.setBreakables(layout ? seenBreakables(layout) : (node.breakables ?? []).map((each) => each.boxes));
+  if (layout) course.setBreakables(seenBreakables(layout), crossingOpensSeen(layout));
+  else course.setBreakables((node.breakables ?? []).map((each) => each.boxes));
   course.setCourse(opened.boxes);
   return course;
 }
