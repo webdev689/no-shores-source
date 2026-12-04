@@ -56,3 +56,10 @@ It replaces in part [[Every Patrol Zone Goes With All It Holds, and the Passages
 after the merges) and settles two of the houses' quests' open questions
 ([[The Houses' Quests as Claude Shapes Them]]). It builds on
 [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]] (the pathway's choice).
+
+## Claude's calls
+
+| Call | Chosen | Why |
+|---|---|---|
+| Which of the forest's dungeons the dungeon of the day is | One a tier in each hub town's forest of the week, drawn each day evenly among the blocks holding a dungeon at that tier's depths: Normal's 1 to 10, Elite's 11 to 20, Abyss's 21 to 30; a tier whose depths hold none that week has none, and an island with no forest none | A block's dungeon's tier is fixed by its depth, so one a tier keeps the day's first clear at each tier and its modifier at Elite and Abyss, as before; ten depths a tier, as Normal's and Elite's run |
+| Where the page names it | The Journal's dungeon of the day and the town's Explore tile, each by its block and depth as the fade names a block ("Hartswood · Depth 4"), with its tier | Where the day's dungeon and a patrol zone's "today's" stood; the block and depth are where to ride to |

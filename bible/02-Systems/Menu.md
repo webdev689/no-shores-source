@@ -369,8 +369,9 @@ never while a press is held. Each press is an ask the room answers.
     time; This week's, a page of the week and the countdown to the weekly reset; Later's, its name alone. Each row
     is its icon in a sunk well, its name and its marks. Under Today: the dungeon of the day (an arched door), each
     tier's seas (calm water, a rearing wave, a maelstrom) with this character's tick or padlock, the day's modifier's
-    icon on the Elite and the Abyss seas it is on, what it pays (the Vestige glyph and a chest), and each island's
-    dungeon with its levels, read down its columns, the band this character's level falls in lit; and the bounties (a
+    icon on the Elite and the Abyss seas it is on, what it pays (the Vestige glyph and a chest), and each dungeon of
+    the day by its block and depth ("Hartswood · Depth 4"), with its hub town's forest, its tier and its levels, read
+    down its columns, the band this character's level falls in lit; and the bounties (a
     sealed notice), "Posted each day on the board in Overlook’s plaza." said at the foot; and each island's lamp of
     the day (the passages' lamp, gold once it has paid today, grey until then).
     Under This week: the Elite and the Abyss Dungeon of the week (their doors under a brass chevron and with a

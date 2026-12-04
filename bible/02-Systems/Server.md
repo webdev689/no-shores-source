@@ -277,9 +277,10 @@ on Cloudflare.
   its patrol's node file, and opens only with that patrol's; while the patrol is locked it takes no player and says
   why (`refusal`), as the patrol's shared dungeon does. `room_activities` answers what is
   on at a minute as JSON ([[Activities]]): the day's and the week's numbers and the minutes to the next of each, each
-  island's dungeon of the day, the day's modifier, the week's two with their modifiers' keys and levels, each island's
-  band at each tier, the revives, and each modifier's name and words. `room_gates` answers why each place is shut to
-  a level, past the prologue or not, in the gates' own words (`gear::gate::shut_at`).
+  hub town's forest's dungeons of the day (its hub, island, tier, depth and block's name), the day's modifier, the
+  week's two with their modifiers' keys and levels, each island's band at each tier, the revives, and each modifier's
+  name and words. `room_gates` answers why each place is shut to a level, past the prologue or not, in the gates' own
+  words (`gear::gate::shut_at`).
 - **An Elite Dungeon's node** lays its one entrance as it opens (`lay_elite_entrance`), and is joined before it as a
   patrol's room is before its entrances.
 - **The clock:** an input waits for the room's next tick. A player's inputs step their body no more often than the
