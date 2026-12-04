@@ -111,9 +111,10 @@ export const playerFights =
       running = true,
       seconds = TICK,
       hands = true,
+      working = false,
     ) => {
       clock += seconds;
-      const asked = { running, hands, markOf: () => null, zoomOf: () => 1, bearer };
+      const asked = { running, hands, markOf: () => null, zoomOf: () => 1, bearer, working };
       return player.frame(input, steps, seconds, clock, asked);
     };
     return { fighting, walker, shown, frame, said, warmed, loads, sent };

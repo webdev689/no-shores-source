@@ -81,9 +81,12 @@ export class PlayerFight {
       zoomOf,
       handsSeconds = seconds,
       bearer = null,
+      working = false,
     }: {
       running: boolean;
       hands: boolean;
+      /** Whether a life skill's act holds the hands: no press draws the weapon, as the room keeps it away. */
+      working?: boolean;
       markOf: () => Point | null;
       zoomOf: () => number;
       handsSeconds?: number;
@@ -140,10 +143,10 @@ export class PlayerFight {
     // The fight steps only while the room's clock runs: inputs sent while it is held (a cutscene) would wait in its
     // queue after, and every blow with them. A slow frame's ticks are made up, a room in the page's clock with them.
     const ticked = running ? seconds + fight.late : 0;
-    // Under an Anima, or with a line out, no press draws the weapon: the swing's cracks the lashes or strikes the bite,
-    // and it is as it was once the Anima or the line ends.
+    // Under an Anima, with a line out or an act worked, no press draws the weapon: the swing's cracks the lashes,
+    // strikes the bite or works the node, and it is as it was once the Anima, the line or the act ends.
     const stepped =
-      animaHeld || angling
+      animaHeld || angling || working
         ? { ...controls, pressed: (action: Control) => !DRAWS.has(action) && controls.pressed(action) }
         : controls;
     walker.step(stepped, steps, ticked, toward, aiming, !fight.own || fight.own.action.kind === 'idle', aimed);

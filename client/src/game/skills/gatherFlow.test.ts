@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ASKS, type GearAsk } from '../../network/gearMessages.ts';
 import type { Vec3 } from './contact.ts';
-import { type FlowFrame, type FlowGear, GRACE_S, GatherFlow, NOT_YET, REFUSAL_S, UNHEARD_S } from './gatherFlow.ts';
+import {
+  type FlowFrame,
+  type FlowGear,
+  GRACE_S,
+  GatherFlow,
+  NOT_YET,
+  REFUSAL_S,
+  STOCK_FULL,
+  UNHEARD_S,
+} from './gatherFlow.ts';
 import type { NodeLook } from './nodeShapes.ts';
 import { type SkillAct, leastSeconds } from './skillAct.ts';
 
@@ -99,6 +108,35 @@ test('an act stopped (Escape, a window, a blow, the saddle, its node gone) tells
   flow.begin(ROCK, 0, room.gear);
   flow.stop();
   assert.deepEqual(room.asked.at(-1), { kind: ASKS.stopGather }, 'left while asking: the room is told too');
+});
+
+test('a bag filled while an act is worked ends it, the room told to stop, and says there is no room for more', () => {
+  const { room, flow } = fakeRoom();
+  flow.begin(ROCK, 0, room.gear);
+  room.answer(0);
+  flow.step(frame(0, room.gear));
+  assert.ok(flow.working, 'begun');
+  flow.step(frame(FRAME, { ...room.gear, full: [ROCK.index] }));
+  assert.deepEqual(room.asked.at(-1), { kind: ASKS.stopGather }, 'the room told, as its own tick ends it');
+  assert.equal(flow.act, null, 'its work drawn no more');
+  assert.equal(flow.refusal, STOCK_FULL, 'the prompt says why');
+});
+
+test('a room joined again, its count of answers begun again, lets go of an act and of a word it waits on', () => {
+  for (const waits of ['working', 'telling'] as const) {
+    const { room, flow } = fakeRoom();
+    for (let answers = 0; answers < 3; answers++) room.answer(0);
+    flow.begin(ROCK, 0, room.gear);
+    room.answer(0);
+    flow.step(frame(0, room.gear));
+    const done = waits === 'telling' ? strikeOut(flow, room, 0) : FRAME;
+    const told = room.asked.length;
+    flow.step(frame(done + FRAME, { ...room.gear, answered: 0, answer: 0 }));
+    assert.equal(flow.node, null, `${waits}: let go`);
+    assert.equal(flow.act, null, `${waits}: nothing drawn of it`);
+    assert.equal(flow.refusal, null, `${waits}: nothing to say`);
+    assert.equal(room.asked.length, told, `${waits}: the new room holds no act to stop`);
+  }
 });
 
 test('a node worked out is drawn worked until it stands for the player again, then whole', () => {

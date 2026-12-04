@@ -7,6 +7,7 @@ import type { Use } from '../footGear.ts';
 import { CAST, REEL, STRIKE } from './fishWords.ts';
 import { type AnglerHere, FootFishing, ROD_HELD, ROD_PUT_AWAY, lineDeed, pondAt } from './footFishing.ts';
 import { actView } from './fishAct.ts';
+import { rodTip } from '../../firstperson/rodFrames.ts';
 
 /** Rules standing in for the room's: an act winds while Use is held and flies once it is let go; the sea lies due
  *  north of wherever the player stands, and nowhere else. */
@@ -133,7 +134,7 @@ test("the walker holds the rod while the line is out, the figure's move only whe
   assert.equal(fishing.held(moves(false))?.move, null);
 });
 
-test("every line near is drawn: the player's own and another's into a node of water", () => {
+test("another's line into a node of water is drawn on its water, fished out for this one or not", () => {
   const fishing = new FootFishing(RULES);
   fishing.frame(HERE, null);
   const other = { player: 2, act: actAt(2, { 5: 6, 6: 90 }), from: [0, 1, 0] as const, node: 2 };
@@ -153,4 +154,43 @@ test("every line near is drawn: the player's own and another's into a node of wa
     [],
     'none once it has ended',
   );
+});
+
+test("the player's own line cast into a node of water lands on it before the room's word, as after", () => {
+  const fishing = new FootFishing(RULES);
+  fishing.frame({ ...HERE, held: true }, null);
+  fishing.tick(7, 0, 0, false);
+  // Looking north, away from the pond east of the feet: the room lays the line where the water is.
+  const waiting = actAt(2, { 5: 6, 6: 0 });
+  fishing.line.act = waiting;
+  const before = fishing.marks([0, -10, 3], 0, () => 0.5);
+  assert.ok(before.length > 0);
+  fishing.heard(lines(waiting, 7, POND.index), 1, 0);
+  assert.deepEqual(
+    fishing.marks([0, -10, 3], 0, () => 0.5),
+    before,
+  );
+});
+
+test("in the first person the player's own line is tied at the rod's tip as drawn; another's at its figure's", () => {
+  const fishing = new FootFishing(RULES);
+  const waiting = actAt(2, { 5: 6, 6: 90 });
+  const other = { player: 2, act: waiting, from: [0, 1, 0] as const, node: POND.index };
+  fishing.heard({ anglers: [other], acknowledged: 0 }, 1, 0);
+  const asked: (readonly [number, number])[] = [];
+  const tipAt = (design: readonly [number, number]) => (asked.push(design), [0, 0, 1.5] as const);
+  const alone = fishing.marks([0, -10, 3], 0, () => 0.5);
+  assert.deepEqual(
+    fishing.marks([0, -10, 3], 0, () => 0.5, tipAt),
+    alone,
+    "another's is its figure's",
+  );
+  fishing.line.act = waiting;
+  const thirdPerson = fishing.marks([0, -10, 3], 0, () => 0.5);
+  assert.notDeepEqual(
+    fishing.marks([0, -10, 3], 0, () => 0.5, tipAt),
+    thirdPerson,
+    'the own line moved',
+  );
+  assert.deepEqual(asked, [rodTip(actView(waiting))], 'at the tip the hand shows for its state');
 });

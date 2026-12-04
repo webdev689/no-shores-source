@@ -58,10 +58,11 @@ water within reach comes before the sea.
 ## How it works
 
 - **One act, written once.** The `fishing` crate holds the rod's act, ticked once an input from the player's own
-  buttons: Use held, the attack held and the look's bearing. Use held draws the rod back, and let go the cast flies
-  3 m at 0.3 s held to 12 m at 1.5 s. The wait is 5 to 30 s, halved in the first and last hours of daylight and doubled
-  in a storm over the water (none under a dungeon's roof). Up to three nibbles dip the float; a strike before the bite
-  scares the fish for 3 s more. At the bite there is 0.6 s to strike.
+  buttons: Use held, the attack held and the look's bearing. Use held draws the rod back, its line hanging ahead of the
+  angler along the look, and let go the cast flies 3 m at 0.3 s held to 12 m at 1.5 s. Into a node of water the line
+  goes where the water is, whatever the look, and the fish is fought there. The wait is 5 to 30 s, halved in the first
+  and last hours of daylight and doubled in a storm over the water (none under a dungeon's roof). Up to three nibbles
+  dip the float; a strike before the bite scares the fish for 3 s more. At the bite there is 0.6 s to strike.
 - **The fight.** A fish that fights under 0.2 comes straight in. A fighter darts up to 28 degrees either side of the
   cast and rests between darts. With Use held and the look in the catch zone it tires; off it the line strains; let go,
   it eases. Tired out, it comes in; at full strain the hook slips; a fight past 25 s is lost. Every fish fights as DFO's
@@ -75,9 +76,10 @@ water within reach comes before the sea.
   Fishing: Bog Pearl by the yield rules, the XP, the extra chances, and the full bag's rule
   ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **Refused casts.** A cast is refused, its refusal the player's answer, fallen, mounted, struck in the last ten
-  seconds, at a node spent for them, with a bag full of all the water gives, or with no water under the look ("Cast at
-  the water."). A menu open takes no cast. A line that lands on dry ground, the look turned while it was drawn back, is
-  put away with the same refusal.
+  seconds, with a bag full of all the sea gives, or with no water under the look ("Cast at the water."). A node of water
+  spent for them, or whose all their bag is full of, is passed over for the sea ahead, as the page casts; with none
+  ahead the cast is refused as that node refuses. A menu open takes no cast. A line that lands on dry ground, the look
+  turned while it was drawn back, is put away with the same refusal.
 - **A line is put away** when its angler strays a metre from where they cast, is struck, falls, mounts or opens the
   menu, or its node stands for them no more. While it is out the attack is the rod's strike and the weapon is put away.
   An ended line stays told 1.5 s.
@@ -89,22 +91,24 @@ water within reach comes before the sea.
   keeps E. The page plays the line ahead of the room input by input through the same act in the room's WebAssembly
   module, and each snapshot sets it to the room's act and steps the inputs since again, as the body is predicted. The
   prompt's ring gathers as the rod draws back; nothing is said while the line flies and waits; "Strike" at the bite;
-  "Reel" with the ring filling as the fish tires. The reel meter stands over the crosshair: a float dipping at each
-  nibble, "Strike!" at the bite, and in the fight an arc with the catch zone, the fish's mark, the line's strain and the
-  fish's tiring. "It got away" and "The hook slipped" come as toasts; a landed fish's pay comes in the feed as any
-  gather's.
+  "Reel" with the ring filling as the fish tires. Use held through a reap to its end casts nothing until let go. A room
+  joined again holds no line, and the page's goes with it. The reel meter stands over the crosshair: a float dipping at
+  each nibble, "Strike!" at the bite, and in the fight an arc with the catch zone, the fish's mark, the line's strain
+  and the fish's tiring. "It got away" and "The hook slipped" come as toasts; a landed fish's pay comes in the feed as
+  any gather's.
 - **In the world**, every line in the room is drawn as ribbons: the line from the rod's tip, sagging while it waits,
-  and the float, white under a crimson cap, dangling, flying, bobbing, dipping and running with the fish.
-- **In the hand.** In first person the rod stands in the right hand, the weapon put away, its rest moved by each of
-  the forge's rod frames' motion. Seen from outside, the figure plays the forge's `angle` move, a frame for each state
+  and the float, white under a crimson cap, dangling, flying, bobbing, dipping and running with the fish. In first
+  person the player's own line is tied where the hand draws the rod's tip, as a shot leaves the muzzle drawn; else at
+  the figure's. Cast into a node of water, it goes to the water before the room's word as after.
+- **In the hand.** In first person the rod stands in the right hand, the weapon put away: the forge's picture of it
+  for the line's state (at rest, drawn back, flying, waiting, the bite, the haul), each frame placed where its grip
+  meets the hand. Seen from outside, the figure plays the forge's `angle` move, a frame for each state
   of the line, where the forge draws it whole for the dress.
 
 ## Limits
 
 - One fish for every water: no kinds, no fish items, no trophies, no weapons from the water.
 - No fishing off a deck at sea, no schools, no keeper trading fish, no rod skins.
-- The forge has published the rod's rest alone, so the first person moves that one picture; the figure's angling move
-  holds the rod (`prop_rod`), bowed at the bite and the haul (`prop_rod_bent`).
 - No sounds or cues of its own.
 - A pond's water is drawn, but the page judges no water under a body or an eye in it, so a body wading in a pond
   stirs no rings and an eye lowered into it does not see under water.
