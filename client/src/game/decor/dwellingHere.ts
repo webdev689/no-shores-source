@@ -146,10 +146,13 @@ export class DwellingHere {
     return isUnique(piece) ? (this.view?.purse?.uniques ?? []).includes(piece) : this.ownedLeft(piece) > 0;
   }
 
-  /** Holds a piece of the catalogue in the placer, a new one. */
+  /** Holds a piece of the catalogue in the placer, a new one: one that hangs as high as it fits under the ceiling of
+   *  the storey the player stands in, `HUNG_AT_M` at most. */
   hold(piece: string): void {
-    const hangs = cataloguePiece(piece)?.hangs === true;
-    startPlacing(this.into.room, piece, { holding: { ...FRESH, lift: hangs ? HUNG_AT_M : 0 }, actions: this.actions });
+    const hung = cataloguePiece(piece);
+    const under = storeyOf(this.dwelling.space, this.feetZ).height - (hung?.size[2] ?? 0);
+    const lift = hung?.hangs ? Math.max(0, Math.min(HUNG_AT_M, Math.floor(under * 100) / 100)) : 0;
+    startPlacing(this.into.room, piece, { holding: { ...FRESH, lift }, actions: this.actions });
   }
 
   /** Holds a placed piece of the draft to move it, lifted as it is over its storey's floor. */
@@ -183,7 +186,10 @@ export class DwellingHere {
     const spot = standAt({ ...space, floor: storey.floor }, held.piece, aim, held.holding, storey.level);
     this.ghost = { ...spot, id: held.moving ?? 'heldheld' };
     const others = this.draft.pieces.length - (held.moving ? 1 : 0);
+    // Lifted or lowered out of the storey the player stands in, it would stand in another, through its floor.
+    const left = storeyOf(space, spot.z).level - storey.level;
     this.refusal =
+      (left > 0 ? 'It would go through the ceiling.' : left < 0 ? 'It would go through the floor.' : null) ??
       placedRefusal(space, this.ghost) ??
       (!held.moving && others >= space.cap ? `This space holds ${space.cap}.` : null) ??
       (!held.moving && !this.mayPlace(held.piece) ? 'You hold none of it.' : null);
@@ -265,11 +271,13 @@ export class DwellingHere {
 
   /** The way the player last faced, as the frame drawing them said. */
   facing = 0;
+  /** How high the player's feet stood when last drawn. */
+  private feetZ = 0;
 
   /** What the events' props drawer draws here: the room, the draft's pieces (the one held moved left out), the held
    *  piece's ghost stood before the player at `feet` facing `facing`, their feet at `z`. */
   props(_besides?: readonly EventProp[], feet?: readonly [number, number], facing = this.facing, z = 0): EventProp[] {
-    this.facing = facing;
+    [this.facing, this.feetZ] = [facing, z];
     if (feet) this.frame(feet, facing, z);
     const held = placingNow();
     const moving = held?.site === this.into.room ? held.moving : undefined;

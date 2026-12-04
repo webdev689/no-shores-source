@@ -76,10 +76,11 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   reach before the player, green where it may stand and red where not; `[` and `]` turn it 15 degrees (with Shift, 1),
   PgUp and PgDn lift it 5 cm (1), `-` and `=` size it by a tenth, `;` `'` `P` `/` nudge it 5 cm (1) along the floor's
   axis nearest the way the player looks, `\` turns the quarter-metre grid off and on. Near a wall a piece is set with
-  its side on it, the grid snapping along the wall only; a piece that hangs goes onto the nearest wall facing out. E
-  places it and holds another; facing a placed piece, E moves it, Backspace takes it down and Home copies it. 1 to
-  0 take a piece from the hotbar, the last ten chosen, kept on the device. Escape lets go. While a piece is held,
-  these keys are the placer's alone: none of them reaches a control of the game's, so 1 does not strike.
+  its side on it, the grid snapping along the wall only; a piece that hangs goes onto the nearest wall facing out,
+  1.6 m up, or as high as it fits under the ceiling of the storey the player stands in where that is lower. E places
+  it and holds another; facing a placed piece, E moves it, Backspace takes it down and Home copies it. 1 to 0 take a
+  piece from the hotbar, the last ten chosen, kept on the device. Escape lets go. While a piece is held, these keys
+  are the placer's alone: none of them reaches a control of the game's, so 1 does not strike.
 - **The Decorate page** (the menu's, opened with E anywhere in one's own home or cabin): why Confirm would be refused,
   if it would, Confirm and Discard, the furniture the player holds (each ordinary piece held with how many are left
   to place, then each unique piece found; none held, it names the Cabinetmaker), its hover card (how fine or unique,
@@ -136,7 +137,9 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   already". Where others' homes behind it let the player in, E opens the door's page, "Homes here": their own home
   first, then each other's by its owner's name, then a buy pressed twice where they own none; a home chosen is gone
   into and the page shut. Selling a home, bare of furniture, pays 85% back. Upstairs, the placer stands a piece on the
-  floor of the storey the player stands in, and faces only that storey's pieces; a house's cap counts both floors.
+  floor of the storey the player stands in, and faces only that storey's pieces; a house's cap counts both floors. A
+  piece under the ground storey's ceiling is that storey's, one from it up the upper's, so none is lifted through a
+  ceiling or sunk through a floor into the other.
 - **The cabin** ([[Hulls]]). At rest (no voyage under way: docked, anchored or stopped), walking its deck, the player
   opens their ship's cabin at its companionway's doors; it is the one built cabin, drawn from its own published mesh
   (the ships' workflow publishes it, [[Hulls]]); a way into the cabin waits for it, and a failed read is read again
