@@ -469,7 +469,7 @@ fn trees(level: f64, houses: &[House], ways: &Ways, solids: &[Solid], grown: &[P
         try_plant(Growth::Tree, [x, y], scale, &mut planted);
     }
     for each in houses {
-        for (along, out) in [(0.0, 5.0), (-0.3, 7.5), (0.3, 7.5), (-0.45, 11.5), (0.45, 11.5), (0.0, 14.0)] {
+        for (along, out) in [(-0.3, 7.5), (0.3, 7.5), (-0.45, 11.5), (0.45, 11.5), (0.0, 14.0)] {
             let at = each.point(along * each.wide, -each.deep / 2.0 - out);
             try_plant(Growth::Tree, at, 0.85 + share_of(at, 22) * 0.45, &mut planted);
         }

@@ -63,9 +63,10 @@ export interface LaidRun {
   readonly door: Point;
 }
 
-/** An explore hub's town (the layout crate's `explore_hub::Hub`): its plaza's bounds and level, its keepers' stations,
- *  its townsfolk's ways and posts, its trees and bushes, its places by name, the grain of its walks' flagstones (each
- *  by its place among the layout's solids), and the trodden earth fraying from its flagstones into the grass. */
+/** An explore hub's town (the layout crate's `explore_hub::Hub`): its drawn ring's bounds (read as a city's plaza's
+ *  by the townsfolk and the held map) and level, its keepers' stations, its townsfolk's ways and posts, its trees and
+ *  bushes, its places by name, the grain of its walks' flagstones (each by its place among the layout's solids), and
+ *  the trodden earth fraying from its flagstones into the grass. */
 export interface LaidHub {
   readonly bounds: readonly [number, number, number, number];
   readonly level: number;

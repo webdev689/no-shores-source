@@ -1,5 +1,6 @@
 // The story missions' runs as content/quests/missions.json lays them, read by the page and the server alike: each
-// under a patrol zone behind a cave mouth of its own, an entrance after the zone's dungeons', and its run's room named
+// under a patrol zone behind a cave mouth of its own, an entrance after the zone's dungeons' (a house's, under
+// Underbough, has no mouth laid yet), and its run's room named
 // `node-<zone>--<mission id>--run-<instance>` (server/roomNames.ts). Its places, in the order the way meets them, are
 // the quest places a story's `clear` goals name.
 import file from '../../../content/quests/missions.json' with { type: 'json' };

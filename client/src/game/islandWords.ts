@@ -13,7 +13,7 @@ import { type IconName, modifierIcon } from './journalIcons.ts';
 import { levelWords } from './activityWords.ts';
 import { ISLANDS } from './hudLaw.ts';
 import type { Landmass } from './landmass.ts';
-import { isExploreHub, LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
+import { isCitySocial, isExploreHub, LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
 import { type Mission, missionOfGoal } from './missions.ts';
 import { openGoals } from './quests/questBook.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
@@ -275,7 +275,7 @@ const shutOf = (node: NodeInfo): string | null =>
 /** The port's snapshot: the city, whether its social space is open, its counters and its moorings. */
 function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | null {
   const port = portOf(landmass.plan);
-  const social = landmass.nodes.find((node) => node.kind === 'social' && !isExploreHub(node));
+  const social = landmass.nodes.find(isCitySocial);
   if (!port || !landmass.plan || !social) return null;
   const counters = [...new Set((social.stations ?? []).map((station) => COUNTERS[station.kind] ?? station.kind))];
   const shut = shutOf(social);

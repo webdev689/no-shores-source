@@ -29,10 +29,11 @@ pub const RISE_M: f64 = 18.0;
 /// past it than its diagonal, well inside the level foot every bank keeps before its first ledge rises.
 const PAD_CELL_M: f64 = 2.0;
 
-/// What the page and the bake take of an explore hub's town that its seating does not carry: its plaza's bounds and
-/// its level, its keepers' stations, the ways its townsfolk walk and the posts they keep, its trees and bushes, its
-/// places by name, the grain its walks' flagstones run in (each indexing the layout's solids, the town's own), and the
-/// trodden earth fraying from its flagstones and its square's rim into the grass, painted on the ground.
+/// What the page and the bake take of an explore hub's town that its seating does not carry: its drawn ring's bounds
+/// (read as a city's plaza's are) and its level, its keepers' stations, the ways its townsfolk walk and the posts they
+/// keep, its trees and bushes, its places by name, the grain its walks' flagstones run in (each indexing the layout's
+/// solids, the town's own), and the trodden earth fraying from its flagstones and its square's rim into the grass,
+/// painted on the ground.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Hub {
     pub bounds: [f64; 4],
