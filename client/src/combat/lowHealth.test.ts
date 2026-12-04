@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FightEvent } from '../network/messages.ts';
 import { LOW_SHARE } from '../plus/meter.ts';
-import { FIGHTER_FLOATS, type FighterView, fighterView } from '../rules/fighters.ts';
-import { BODY_FLOATS } from '../rules/movementRules.ts';
+import { FIGHTER_FLOATS, type FighterView, HEALTH_AT, HEALTH_MAX_AT, fighterView } from '../rules/fighters.ts';
 import { EVENT } from './cues.ts';
 import {
   BEATS_AT_SHARE,
@@ -133,8 +132,7 @@ test('the last blow names its foe or the foul water, and nothing it cannot tell'
 test("a real fighter's numbers at a fifth of its health draw the vignette, and at half none", () => {
   const numbers = (health: number) => {
     const fighter = new Float64Array(FIGHTER_FLOATS);
-    // Its health and its whole, among the fight's numbers after its body's (rules/fighters.ts).
-    [fighter[BODY_FLOATS + 3], fighter[BODY_FLOATS + 4]] = [health, 200];
+    [fighter[HEALTH_AT], fighter[HEALTH_MAX_AT]] = [health, 200];
     return fighterView(fighter);
   };
   const low = new LowHealth();

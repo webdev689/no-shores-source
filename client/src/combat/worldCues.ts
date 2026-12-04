@@ -276,6 +276,9 @@ export const animaEndCue = (kind: number): string | null =>
         ? 'anima.shadow.end'
         : null;
 
+/** Dusk Daggers while out: their whirl at each of the ring's strikes, and their cut where a strike finds an enemy. */
+export const DAGGERS_CUES = { whirl: 'spell.daggers.whirl', hit: 'spell.daggers.hit' } as const;
+
 /** Whether a spell kind is an Anima, whose cast gathers before it is released. */
 export const isAnima = (kind: number): boolean =>
   kind === SPELLS.tempest || kind === SPELLS.sunwell || kind === SPELLS.shadowLashes;

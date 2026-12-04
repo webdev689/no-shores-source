@@ -28,10 +28,11 @@ pub(crate) fn draw(next: &mut Fighter, elapsed: u32, intent: &Intent, pulled: bo
     if pulled && next.loaded() {
         let (chest, heading) = (next.chest(), aimed_bearing(next, intent));
         let pitch = input.mark.map_or(input.pitch, |mark| toward(ranged, chest, mark).1);
-        // A foe's drawn shot strikes as a quick one: the aimed shot's power is a player's alone. A quicker draw reaches
-        // its power sooner.
+        // A foe's drawn shot strikes as a quick one: the aimed shot's power is a player's alone. A quicker draw, or a
+        // Hasted one, reaches its power sooner.
         let player = next.is_player();
-        let drawn = (f64::from(elapsed) / next.trim.draw).round().min(f64::from(DRAW_FULL)) as u32;
+        let pace = crate::status::quickened(next) / next.trim.draw;
+        let drawn = (f64::from(elapsed) * pace).round().min(f64::from(DRAW_FULL)) as u32;
         let power = if player { drawn_power(ranged, drawn, &next.trim, next.might) } else { next.might };
         let shot = loose(0, ranged, chest, heading, pitch, power);
         return Some(shoot(next, if player { shot } else { by_foe(&shot) }));
@@ -53,7 +54,11 @@ pub(crate) fn shoot(next: &mut Fighter, shot: Shot) -> Happening {
     } else {
         shot_numbers(shot.ranged).3
     };
-    let reload = if right { f64::from(BRACE_GAP) } else { f64::from(reloads) * next.trim.reload };
+    let reload = if right {
+        f64::from(BRACE_GAP)
+    } else {
+        f64::from(reloads) * next.trim.reload / crate::status::quickened(next)
+    };
     next.action = Action::Reload { left: reload.round().max(1.0) as u32 };
     next.aim = crate::sight::bearing([0.0, 0.0], [shot.velocity[0], shot.velocity[1]]);
     Happening::Loosed(shot)

@@ -9,7 +9,7 @@ import { liftOf } from './hover.ts';
 import { type Boosting, HoofDust } from './hoofDust.ts';
 import { layBreakDust } from './breakDust.ts';
 import { foeGlints } from './glints.ts';
-import { aimRingMesh } from './casting.ts';
+import { aimConeMesh, aimRingMesh } from './casting.ts';
 import { Impacts, warmImpactPictures } from './impacts.ts';
 import { LATTICE } from './lattice.ts';
 import { CRYSTAL } from './latticeLooks.ts';
@@ -163,6 +163,7 @@ export class FightEffects {
     const traced = this.tracers.mesh(eye, fight.shots, fight.player, look, this.clock, latticeOf);
     const arrows = othersArrows(fight.shots, fight.player, latticeOf);
     const ring = fight.aimRing ? aimRingMesh(fight.aimRing) : [];
+    const cone = fight.aimCone ? aimConeMesh(fight.aimCone, where.clock ?? this.clock) : [];
     const ownView = { hands: where.ownHands ?? null, firstPerson: where.firstPerson ?? false, groundAt };
     this.ownEye = ownView.firstPerson ? eye : null;
     const spells = this.spellLooks.marks(fight, eye, seconds, where.clock ?? this.clock, drawn, ownView);
@@ -170,7 +171,7 @@ export class FightEffects {
     // Written over from the front and cut to its count: emptied, a list lets its room go and grows again each frame.
     const laid = this.more;
     let count = 0;
-    for (const part of [traced, ring, spells, more, glints]) for (const value of part) laid[count++] = value;
+    for (const part of [traced, ring, cone, spells, more, glints]) for (const value of part) laid[count++] = value;
     if (laid.length !== count) laid.length = count;
     this.impacts.lay(laid, eye);
     this.kills.lay(laid, eye);

@@ -420,6 +420,37 @@ def _():
     out('PASS' if 'MarkItDownCheck' in o else 'FAIL', 'markitdown', 'converted a sample .xlsx to Markdown' if 'MarkItDownCheck' in o else f'conversion failed: {o[:150]}')
 
 
+@check('scanners')
+def _():
+    """the pinned gitleaks finds a key planted in a scratch repository's history, and shellcheck names a bad script"""
+    probs = []
+    rc, v = sh(['gitleaks', 'version'])
+    if v.strip() != '8.30.0':
+        probs.append(f'gitleaks is not the pinned 8.30.0 (got {v.strip()[:60]}): re-run install-all.sh')
+    rc, v = sh(['shellcheck', '--version'])
+    if 'version: 0.11.0' not in v:
+        probs.append(f'shellcheck is not the pinned 0.11.0 (got {v.strip()[:60]}): re-run install-all.sh')
+    if not probs:
+        tmp = tempfile.mkdtemp()
+        try:
+            key = 'AKIA' + 'QYLPMN5HHHFPZAM2'  # split so a scan of this repository does not find it here
+            open(tmp + '/k.py', 'w').write(f'aws_access_key_id = "{key}"\n')
+            for c in (['init', '-q'], ['add', 'k.py'], ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'k']):
+                sh(['git', '-C', tmp] + c)
+            os.remove(tmp + '/k.py')     # gone from the tree, still in the history the scan reads
+            rc, o = sh(['gitleaks', 'git', '--no-banner', '--redact', tmp])
+            if rc != 1 or 'leaks found' not in o:
+                probs.append(f'gitleaks found no key in a history holding one: {o[-150:]}')
+            open(tmp + '/s.sh', 'w').write('#!/bin/bash\nrm -rf $1/*\n')
+            rc, o = sh(['shellcheck', tmp + '/s.sh'])
+            if rc == 0 or 'SC2086' not in o:
+                probs.append(f'shellcheck passed an unquoted variable: {o[-150:]}')
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    out('FAIL' if probs else 'PASS', 'scanners', '; '.join(probs) if probs else
+        'gitleaks 8.30.0 finds a key in a scratch history; shellcheck 0.11.0 names an unquoted variable')
+
+
 @check('context7')
 def _():
     cfg = user_mcp.get('context7')
@@ -867,6 +898,14 @@ def _():
         'log never restored (toolkit-data-test.sh)' if rc == 0 else o.strip()[-300:])
 
 
+@check('push guard render requests')
+def _():
+    rc, o = sh(['bash', KIT + '/push-render-test.sh'], timeout=120)
+    out('PASS' if rc == 0 else 'FAIL', 'push guard render requests', "refuses a branch's changed render request, naming the "
+        'runner, the jobs and the minutes; ALLOW_RENDER=1 and main\'s own request pass (push-render-test.sh)' if rc == 0
+        else o.strip()[-300:])
+
+
 @check('numbers in flight')
 def _():
     rc, o = sh(['bash', KIT + '/numbers-in-flight-test.sh'], timeout=120)
@@ -1255,7 +1294,7 @@ def _():
         os.chmod(w + '/.git/hooks/pre-push', 0o755)
         os.makedirs(tmp + '/bin')                     # stand-ins that log their words; FAIL_ON names one to fail
         for tool in ('cargo', 'npm', 'npx', 'node'):
-            open(f'{tmp}/bin/{tool}', 'w').write(f'#!/bin/sh\necho "{tool} $*" >> "$LOG"\n'
+            open(f'{tmp}/bin/{tool}', 'w').write(f'#!/bin/sh\necho "{tool} $* [git_dir=$GIT_DIR]" >> "$LOG"\n'
                                                  f'case "{tool} $*" in *"$FAIL_ON"*) [ -n "$FAIL_ON" ] && exit 3;; esac\nexit 0\n')
             os.chmod(f'{tmp}/bin/{tool}', 0o755)
         env = {'PATH': tmp + '/bin:' + os.environ['PATH'], 'LOG': tmp + '/log', 'CLAUDECODE': '', 'FAIL_ON': ''}
@@ -1291,6 +1330,13 @@ def _():
         helper = push({'client/src/fade.ts': 'export const FADE = /* wgsl */ `fn fade() -> f32 { return 1.0; }`;\n'})
         os.utime(w + '/generated/messages/ts/version.ts', (1, 1))      # older than gear.fbs: the messages are stale
         gear = push({'crates/protocol/gear.fbs': 'table T {}\n'})
+        # From a worktree git hands the hook an absolute GIT_DIR: a test that makes its own scratch repository with
+        # it would write into this one (its index, and `git init` sets core.bare), so the checks must not inherit it.
+        sh(f'git worktree add -q {tmp}/wt -b wt', cwd=w)
+        open(tmp + '/wt/client/src/plain.ts', 'w').write('export const A = 3;\n')
+        open(tmp + '/log', 'w').close()
+        sh('git commit -qam wt && git push -q origin wt', cwd=tmp + '/wt', env=env)
+        tree = open(tmp + '/log').read()
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     deploy = 'node --test server/roomsDeploy.test.ts server/accounts/accountsDeploy.test.ts'
@@ -1308,6 +1354,7 @@ def _():
         'xtask: no agreement tests': xtask[0] == 0 and '-p room-wasm' not in xtask[2],
         'a /* wgsl */ helper: the shaders': 'cargo xtask shaders' in helper[2],
         'any .fbs: the schema': gear[0] == 0 and 'npm run -s schema' in gear[2],
+        'a worktree push: the checks get no GIT_DIR': 'node --test' in tree and '[git_dir=/' not in tree,
     }
     bad = [k for k, v in checks.items() if not v]
     out('FAIL' if bad else 'PASS', 'push guard gates', f'wrong: {bad}; {(fmt[1] + clip[1])[-200:]}' if bad else

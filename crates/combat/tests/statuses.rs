@@ -142,6 +142,40 @@ fn haste_moves_its_fighter_faster_by_its_share() {
 }
 
 #[test]
+fn haste_quickens_a_swing_a_bow_s_draw_and_a_reload_by_the_share_it_quickens_a_body() {
+    let quicker = |ticks: u32| (f64::from(ticks) / HASTE_TIMES).round() as u32;
+    let swung = |fighter: Fighter| match run(fighter, swinging(0.0, Stroke::Down), 1, None).0.action {
+        Action::Attack(attack) => (attack.strike, attack.end),
+        other => panic!("a swing: {other:?}"),
+    };
+    let start = player_at(0.0, 0.0);
+    let (strike, end) = swung(start);
+    assert_eq!(swung(given(&start, Status::Haste, 360)), (quicker(strike), quicker(end)), "a swing's blow and end");
+
+    let mut archer = start;
+    archer.arms = combat::arms::Arms { ranged: Some(Ranged::Bow), ..archer.arms };
+    let trigger = combat::CombatInput { shoot: true, ..combat::CombatInput::default() };
+    let reload = |fighter: Fighter| match run(fighter, common::asking(0.0, trigger), 1, None).0.action {
+        Action::Reload { left } => left,
+        other => panic!("a reload: {other:?}"),
+    };
+    let plain = reload(archer);
+    assert_eq!(reload(given(&archer, Status::Haste, 360)), quicker(plain + 1) - 1, "a reload, {plain} plain");
+
+    let aiming = combat::CombatInput { aim: true, ..combat::CombatInput::default() };
+    let drawn_shot = |fighter: Fighter| {
+        let (half, _) = run(fighter, common::asking(0.0, aiming), 31, None);
+        let pull = combat::CombatInput { shoot: true, ..aiming };
+        let (_, happenings) = run(half, common::asking(0.0, pull), 1, None);
+        let [(_, Happening::Loosed(shot))] = happenings.as_slice() else { panic!("one shot: {happenings:?}") };
+        shot.damage
+    };
+    assert!((drawn_shot(archer) - 18.0).abs() < 1e-9, "half drawn, halfway from 12 to 24");
+    let hasted = drawn_shot(given(&archer, Status::Haste, 360));
+    assert!((hasted - 12.0 * (1.0 + 39.0 / 60.0)).abs() < 1e-9, "half a second drawn as 39 ticks: {hasted}");
+}
+
+#[test]
 fn statuses_refresh_to_the_longer_never_stack_run_down_and_the_dead_take_none() {
     let fighter = given(&player_at(0.0, 0.0), Status::Expose, 100);
     assert_eq!(given(&fighter, Status::Expose, 50).statuses.left(Status::Expose), 100);

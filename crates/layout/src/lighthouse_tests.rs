@@ -79,7 +79,7 @@ fn climbed(boxes: &[Box3], foot: [f64; 2], ground: f64) -> Vec<usize> {
 
 #[test]
 fn a_body_climbs_the_lights_stair_from_its_door_to_its_gallery_a_riser_at_a_time() {
-    for seed in [1, 7, 42, 900] {
+    for seed in [1, 2, 3, 4, 5, 6, 7, 8, 42, 900] {
         let at = [12.0, -30.0];
         let (_, boxes, ground) = built(at, seed);
         let floor = gallery_floor(&boxes, at);

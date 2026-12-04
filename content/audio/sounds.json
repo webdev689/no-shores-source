@@ -2762,6 +2762,26 @@
       "page": "https://freesound.org/people/qubodup/sounds/714258/",
       "changes": "Unchanged."
     },
+    "spell.daggers.hit": {
+      "key": "sounds/110aa6c69e8705bc14152f19f55fb53bdaf7e8582c4d95bb175311bdaf592ca8.mp3",
+      "freesound": 35213,
+      "name": "slashkut.wav",
+      "author": "Abyssmal",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Abyssmal/sounds/35213/",
+      "changes": "Unchanged."
+    },
+    "spell.daggers.whirl": {
+      "key": "sounds/7d1136f89a9f19435c46fd0849c45e35c4c3c617e3265d5f80f3c81b227ee67d.mp3",
+      "freesound": 209127,
+      "name": "Sword Swipe5.wav",
+      "author": "LukeSharples",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/LukeSharples/sounds/209127/",
+      "changes": "Unchanged."
+    },
     "spell.dawnflare": {
       "key": "sounds/6efe2948027044a596512af15d94d45be0304a05ed12c4400bc70ba376a1585b.mp3",
       "freesound": 426208,

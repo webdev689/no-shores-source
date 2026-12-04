@@ -531,7 +531,7 @@ fn a_dungeon_forged_within_four_and_five_blocks_takes_one_of_them_and_the_forges
         })
         .collect();
     assert_eq!(counts, std::collections::BTreeSet::from([4, 5]));
-    for seed in [0, 7, 4242] {
+    for seed in [0, 1, 2, 3, 4, 5, 6, 7, 8, 4242] {
         assert_eq!(Dungeon::forge(seed, STYLES[0]), Dungeon::forge_within(seed, STYLES[0], BLOCKS));
     }
 }

@@ -125,7 +125,7 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
     controls: [
       row('Anima', 'anima'),
       row('First Tenet; hold aims daggers', 'tenetOne'),
-      row('Second Tenet', 'tenetTwo'),
+      row('Second Tenet; hold aims lash', 'tenetTwo'),
     ],
   },
   {

@@ -85,7 +85,7 @@ Click the view to play; Escape frees the mouse. The body moves by the [[Movement
 | Right click, held | Swing; holding swings again. A swing draws a weapon put away and swings it. With a bow, a crossbow or a gun drawn: aim, over the shoulder or down the weapon's side, a bow charging |
 | Left click, held | Guard; pressed just as a blow lands, parry. With a bow, a crossbow or a gun drawn: fire, a quick shot at the locked foe, or the aimed shot onto the crosshair; holding fires again as it reloads |
 | `V` or Mouse5 | Dodge the way you move, or straight back |
-| `R`, `Q`, `G` | Cast the worn Art's Anima, first Tenet and second Tenet, each once ready ([[Arts]]). Shadow's Dusk Daggers aims while `Q` is held, a ring on the ground at the crosshair, and casts as it is let go |
+| `R`, `Q`, `G` | Cast the worn Art's Anima, first Tenet and second Tenet, each once ready ([[Arts]]). Shadow's Dusk Daggers aims while `Q` is held, a ring on the ground at the crosshair, and casts as it is let go; Storm's Arc Lash aims while `G` is held, its cone on the ground ahead, and strikes as it is let go |
 | `,` | Whistle for a horse worn in the Mount slot ([[Gear]]), or get down; the Test Ground gives none: 6 m/s, galloping at 12 with `Shift` |
 | Wheel, Mouse4 | Pull back into third person and further, or come back into first person; Mouse4 switches straight |
 

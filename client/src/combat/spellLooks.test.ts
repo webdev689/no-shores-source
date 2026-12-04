@@ -16,6 +16,7 @@ import {
   TICK,
   coloursIn,
   fightOf,
+  lightOf,
   meanHeight,
   nearestTo,
   pointsIn,
@@ -26,12 +27,21 @@ import {
 } from './spellRig.ts';
 import { SpellLooks, castLookOf, elementOfArt, hastedIn, veiledIn } from './spellLooks.ts';
 import { BREACH_BELL, BREACH_WATCHER } from './crackReach.ts';
-import { facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
-import { CRACK_KEYS, CRACK_TICKS, GRIP_REST, HOVER_M, LASH_REACH_M, gripAt, inWorld } from '../player/animaPoses.ts';
+import { BLAZE, facesLeft, lashEnd, lashed, onBody } from './spellPlaces.ts';
+import {
+  CRACK_KEYS,
+  CRACK_TICKS,
+  GRIP_REST,
+  HOVER_M,
+  LASH_REACH_M,
+  cracking,
+  gripAt,
+  inWorld,
+} from '../player/animaPoses.ts';
 import { PX_PER_M } from '../player/figures.ts';
 import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
 import { type Where, landed } from './spellDrawers.ts';
-import type { Lands } from './spellLands.ts';
+import { Lands } from './spellLands.ts';
 import { Laid } from './spellPixels.ts';
 import { CHEST_M as CHEST, type Frame } from './spellPlaces.ts';
 import type { Action } from '../rules/fighters.ts';
@@ -64,6 +74,15 @@ test('a picture flying across the view to the left is mirrored; one flying right
   ];
   assert.equal(facesLeft(eye, place, [1, 0]), false, 'an eye to the south looking north has the east on its right');
   assert.equal(facesLeft(eye, place, [-1, 0]), true);
+});
+
+test("a crack is told by its pace once the lashes are gone, Hasted or not; a weapon's swing is not", () => {
+  const swing = (strike: number, end: number) => ({ kind: 'attack', strike, end });
+  assert.ok(cracking(0, swing(9, 24)));
+  assert.ok(cracking(0, swing(7, 18)), 'Hasted: 9 and 24 ticks at 1.3 times');
+  assert.ok(!cracking(0, swing(14, 36)), 'the quickest weapon');
+  assert.ok(!cracking(0, swing(11, 28)), 'the quickest weapon, Hasted');
+  assert.ok(cracking(100, swing(14, 36)), 'any swing while the lashes are held');
 });
 
 test("a lash's grip hangs at the hip at rest, is thrown back over the shoulder as its crack begins, left mirrored", () => {
@@ -120,6 +139,8 @@ test("every spell is drawn, each in its element's own stops alone", () => {
     [SPELLS.mend, 2, {}],
     [SPELLS.dawnflare, 2, { heads: [10, 0, 1] }],
     [SPELLS.shadowLashes, 3, {}],
+    [SPELLS.duskDaggers, 3, {}],
+    [SPELLS.duskDaggers, 3, { age: 0 }],
     [SPELLS.vanish, 3, {}],
     [SPELLS.orb, 1, {}],
     [SPELLS.crack, 3, { heads: [0, -5.5, 1.1], age: 1 }],
@@ -148,18 +169,77 @@ test('Dusk Daggers lies as a ring on the ground with its blades whirling over it
   );
 });
 
+test('Dusk Daggers rain in from on high as they land, then whirl at their height', () => {
+  const highest = (age: number) => {
+    const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+    const out = looks.marks(fightOf({ spells: withSpells(spellOf(SPELLS.duskDaggers, 3, { age })) }), EYE, 0, 3);
+    return Math.max(
+      ...Array.from({ length: out.length / MARK_FLOATS }, (unused, index) => out[index * MARK_FLOATS + 2] ?? 0),
+    );
+  };
+  assert.ok(highest(0) > highest(30) + 2, `${highest(0)} over ${highest(30)}`);
+  assert.ok(highest(30) < 3, 'whirling at about a body high');
+});
+
+test('Arc Lash jolts each foe it strikes: a ring at its feet as its bolts reach', () => {
+  const nearFeet = (foes: Map<number, object>) => {
+    const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
+    const spells = withSpells(spellOf(SPELLS.arcLash, 1, { at: [0, 0, 1.1], heads: [0, -7, 1.1], age: 6 }));
+    // What a frame's drawers mark is laid from the next.
+    looks.marks(fightOf({ spells, foes }), EYE, 0, 3);
+    const out = looks.marks(fightOf({ spells, foes }), EYE, TICK, 3 + TICK);
+    let count = 0;
+    for (let start = 0; start < out.length; start += MARK_FLOATS) {
+      const [x, y, z] = [out[start] ?? 0, out[start + 1] ?? 0, out[start + 2] ?? 0];
+      const apart = Math.hypot(x - 2, y + 4);
+      if (z < 0.1 && apart > 0.4 && apart < 0.7) count++;
+    }
+    return count;
+  };
+  const [bare, struck] = [nearFeet(new Map()), nearFeet(new Map([[7, { id: 7, view: { x: 2, y: -4, z: 0 } }]]))];
+  assert.ok(struck > bare + 40, `a ring round its feet: ${struck} against ${bare}`);
+});
+
+test("the Dawnflare's lane burns: a flame standing on a bed of embers, cooling to char, then gone", () => {
+  const lands = new Lands();
+  lands.add('lane', [0, -4, 0], BLAZE, 0, { to: [0, -4.6, 0], seed: 5 });
+  const burning = (seconds: number) => {
+    const [out, ground] = [new Laid(), new Laid()];
+    const frame = { clock: seconds, eye: EYE, out, ground } as unknown as Frame;
+    const jobs: { far: number; run: () => void }[] = [];
+    lands.jobs(frame, jobs);
+    for (const job of jobs) job.run();
+    const standing = out.values.slice(0, out.length);
+    const tall = Array.from(
+      { length: standing.length / MARK_FLOATS },
+      (unused, index) => standing[index * MARK_FLOATS + 2],
+    );
+    return {
+      up: Math.max(0, ...tall.map((height) => height ?? 0)),
+      bed: lightOf(ground.values.slice(0, ground.length)),
+    };
+  };
+  const [young, old] = [burning(0.1), burning(1.4)];
+  assert.ok(young.up > 0.4, `a flame stands on it: ${young.up} m`);
+  assert.ok(young.bed > 0.25, `a bed of embers under it: ${young.bed}`);
+  assert.equal(old.up, 0, 'its flame and embers gone near its end');
+  assert.ok(old.bed > 0 && old.bed < young.bed * 0.6, `cooled to char: ${old.bed} against ${young.bed}`);
+  assert.equal(burning(1.5).bed, 0, 'gone after its 1.5 s');
+});
+
 test('a spell is drawn gliding between its snapshots as the figures glide, never jumping to the newest', () => {
   const flare = (x: number) => spellOf(SPELLS.dawnflare, 2, { at: [x, 0, 1], heads: [10, 0, 1] });
   const eye: Point = [0.5, 1000, 1];
-  const leftmost = (out: readonly number[]) =>
-    Math.min(...Array.from({ length: out.length / MARK_FLOATS }, (unused, index) => out[index * MARK_FLOATS] ?? 0));
+  // Its head: the bird's foremost cells, its trail and the flare it leaves from lying behind it.
+  const foremost = (out: readonly number[]) =>
+    Math.max(...Array.from({ length: out.length / MARK_FLOATS }, (unused, index) => out[index * MARK_FLOATS] ?? 0));
   const looks = new SpellLooks(new Sparks(() => 0.5), () => 0.5);
   const spells = withSpells(flare(0));
-  const atFirst = leftmost(looks.marks(fightOf({ spells, tick: 100, feet: [50, 50, 0] }), eye, 0, 2));
+  const atFirst = foremost(looks.marks(fightOf({ spells, tick: 100, feet: [50, 50, 0] }), eye, 0, 2));
   const placed: number[] = [];
   for (let tick = 101; tick <= 106; tick++) {
     spells.take([flare(tick - 100)]);
-    placed.push(leftmost(looks.marks(fightOf({ spells, tick, feet: [50, 50, 0] }), eye, TICK, 2)) - atFirst);
+    placed.push(foremost(looks.marks(fightOf({ spells, tick, feet: [50, 50, 0] }), eye, TICK, 2)) - atFirst);
   }
   for (let index = 1; index < placed.length; index++)
     assert.ok((placed[index] ?? 0) >= (placed[index - 1] ?? 0) - 1e-9, 'it moves on, never back');

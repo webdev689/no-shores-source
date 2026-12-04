@@ -6,11 +6,13 @@ import type { Action } from '../player/input.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import {
   ABILITY_ACTIONS,
+  ARC_LASH,
   CAST_LOCKOUT_MOST_S,
   CastKeys,
   DAGGERS,
   GROUND_SPELL,
   abilitiesAt,
+  aimConeMesh,
   aimRingMesh,
   daggersAim,
   daggersAsked,
@@ -106,7 +108,7 @@ test('after a cast the keys wait for the room’s word that it was spent, howeve
   assert.ok(framed(casting, word, keys(['tenetOne'])).cast, 'Quicken sent');
   for (let frame = 0; frame < 60; frame++) framed(casting, state(1));
   assert.equal(framed(casting, state(1), keys(['tenetTwo'])).cast, null, 'other words, Quicken still full: kept shut');
-  assert.ok(framed(casting, state(1, 1, [0, 1]), keys(['tenetTwo'])).cast, 'the room spent Quicken: Arc Lash goes');
+  assert.ok(framed(casting, state(1, 1, [0, 1]), keys(['tenetTwo'])).cone, 'the room spent Quicken: Arc Lash aims');
   for (let frame = 0; frame < CAST_LOCKOUT_MOST_S * 60 + 1; frame++) framed(casting, word);
   assert.ok(framed(casting, word, keys(['anima'])).cast, 'a cast the room let fall sends no word: they open again');
   casting.reset();
@@ -140,6 +142,33 @@ test('Dusk Daggers ask for the mark as it is, draw their ring where the room lay
   assert.deepEqual(loosed, { cast: { spell: SPELLS.duskDaggers, aim: [12, -5, 2] }, ring: null });
   const blades = framed(new CastKeys(), state(3, 1, [1, 1], [2]), keys([ABILITY_ACTIONS[DAGGERS]]), [0, -5, 0]);
   assert.equal(blades.ring?.radius, 5.5, 'Blades reach 1.5 m further');
+});
+
+test('Arc Lash held lights its cone along the look and strikes nothing; let go, it strikes; slid off, nothing', () => {
+  const casting = new CastKeys();
+  const storm = state(1);
+  const key = ABILITY_ACTIONS[ARC_LASH];
+  const aimed = framed(casting, storm, keys([key]));
+  assert.equal(aimed.cast, null, 'held, nothing is sent');
+  assert.deepEqual(aimed.cone, { at: [0, 0, 0], bearing: 0, reach: 7, half: (70 * Math.PI) / 360, element: 2 });
+  assert.ok(casting.waiting, 'a drink waits for it');
+  for (let frame = 0; frame < 120; frame++) assert.equal(framed(casting, storm, keys([], [key])).cast, null);
+  assert.deepEqual(framed(casting, storm, keys()), { cast: { spell: SPELLS.arcLash, aim: null }, ring: null });
+  const dropping = new CastKeys();
+  framed(dropping, storm, keys([key]));
+  const dropped = dropping.frame({ ...keys(), dropped: (action: Action) => action === key }, 1 / 60, {
+    hands: true,
+    state: storm,
+    abilities: abilitiesAt(storm, 0, 0),
+    own: own(),
+    yaw: 0,
+    markOf: () => null,
+    floorAt,
+  });
+  assert.deepEqual(dropped, { cast: null, ring: null }, 'a thumb slid off lets it go unspent');
+  assert.ok(!dropping.waiting);
+  const mesh = aimConeMesh({ at: [0, 0, 0], bearing: 0, reach: 7, half: 0.6, element: 2 }, 0);
+  assert.ok(mesh.length > 0 && mesh.length % MARK_FLOATS === 0);
 });
 
 test('with no mark the ring stands straight along the look at its reach, and its mesh is whole vertices', () => {

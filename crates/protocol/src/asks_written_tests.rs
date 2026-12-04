@@ -55,6 +55,37 @@ fn the_asks_numbers_are_written_for_the_page() {
     std::fs::write(format!("{folder}/asks.json"), format!("{{{}}}", listed.join(","))).expect("written");
 }
 
+/// Every ask is a number of its own, read from the `pub const` lines of every wire file here so an ask added later, or
+/// in a new file, is held too: two branches that each take the next number merge with no conflict, and the room would
+/// answer one ask as the other. The two that mean "none" on the gear message are not asks.
+#[test]
+fn every_ask_is_a_number_of_its_own() {
+    const NOT_ASKS: [&str; 2] = ["NO_FRAGMENT", "SHAPE_AWAY"];
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+    let mut files: Vec<_> =
+        std::fs::read_dir(folder).expect("the sources").map(|entry| entry.expect("a file").path()).collect();
+    files.retain(|path| {
+        path.file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.contains("wire") && name.ends_with(".rs"))
+    });
+    let mut taken = std::collections::BTreeMap::new();
+    for path in files {
+        let text = std::fs::read_to_string(&path).expect("a wire file");
+        for line in text.lines().filter_map(|line| line.strip_prefix("pub const ")) {
+            let Some((name, number)) = line.split_once(": u8 = ") else { continue };
+            if NOT_ASKS.contains(&name) {
+                continue;
+            }
+            let number = number.split(';').next().unwrap_or(number);
+            if let Some(other) = taken.insert(number.to_owned(), name.to_owned()) {
+                panic!("{other} and {name} are both ask {number}");
+            }
+        }
+    }
+    assert!(taken.len() >= 80, "the asks' numbers were not read: {taken:?}");
+}
+
 /// What taking an Atheric back out of the Compendium costs, for the page's cards to hold their prices to.
 #[test]
 fn the_take_out_prices_are_written_for_the_page() {

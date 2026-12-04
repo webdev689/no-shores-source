@@ -28,7 +28,7 @@ test('the stand-in hands walk its deck from spot to spot, always on it and clear
 
 test('the same seed walks the same crew, however the seconds are cut', () => {
   const where = (crew: Crew) => crew.hands.map((hand) => [hand.x.toFixed(6), hand.y.toFixed(6)]);
-  for (const seed of [3, 7, 11, 19]) {
+  for (const seed of [3, 7, 11, 19, 23, 29, 31, 37, 41, 43]) {
     const [byTicks, bySeconds] = [new Crew(SLOOP_DECK, seed), new Crew(SLOOP_DECK, seed)];
     for (let tick = 0; tick < 1800; tick++) byTicks.step(1 / 60);
     for (let second = 0; second < 30; second++) bySeconds.step(1);

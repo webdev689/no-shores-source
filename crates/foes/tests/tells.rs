@@ -39,7 +39,7 @@ fn a_brute_winds_up_iron_slams_and_never_guards_or_dodges() {
 #[test]
 fn a_miniboss_captain_throws_its_whole_set_closing_from_afar_feinting_and_chaining() {
     let (mut closers, mut feints, mut chains) = (0, 0, 0);
-    for seed in 1..=6 {
+    for seed in 1..=10 {
         let mut room = Room::new(seed).player(PLAYER, 0.0, 0.0, 0.0).foe(10, CAPTAIN, Miniboss, 0.0, -9.0, PI);
         let mut script = |room: &Room, me: u32| {
             // A player who backs off for the first half draws the gap-closers, then stands to be fought up close.

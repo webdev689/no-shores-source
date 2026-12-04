@@ -29,6 +29,8 @@ How a session tests the game in a browser and takes pictures of it headless. The
 - Before a PR, drive an interactive feature once in the real editor with Playwright's keys and mouse.
 - Poll the panel for state, not the clock: headless frames run the sim at about a fifth of real time.
 - Pin a random outcome with an `addInitScript` stub of `crypto.getRandomValues`.
+- A test of what lands where on the screen takes its input from the real picture's extents, and is seen to fail
+  without the fix: a stand-in's extents prove only the stand-in.
 - On the website (`site/`), the one place with HTML elements and stylesheets, fix a box's width to fit a text only
   after laying the real element on the built page, its sheets and face loaded, and comparing `scrollWidth` with
   `clientWidth` for the longest text it holds.

@@ -1001,7 +1001,9 @@ so every decision is Rust and the shell only carries bytes and time.
   commit they were last deployed from: the crates of `room-wasm` and of the bake, `server/` and the page's files it
   imports, the schema's maker and its list, the content they read, the toolchain, the locks and the deploy's scripts,
   and the workflow (`CODE` in `rooms.yml`, which `.github/deploy-ready.sh` reads, leaving the Discord bot's folder out;
-  `server/roomsDeploy.test.ts` fails when it misses a crate, or a file those crates or their build scripts build in). A
+  `server/roomsDeploy.test.ts` fails when it misses a crate, or a file those crates or their build scripts build in,
+  or a page file the Workers import, through a type-only import too: a type they share with the page goes in a file
+  that imports nothing outside `CODE`). A
   merge of notes alone deploys nothing. Each deploy is recorded as a deployment to the `rooms` environment, which the
   next run compares with; with none found, it deploys. The accounts, deployed first, keep a record of their own in the
   `accounts` environment against what they are built from (their own `CODE` step,

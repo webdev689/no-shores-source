@@ -264,7 +264,19 @@ pub fn times(blow: &Blow, striker: Option<&Fighter>, defender: &Fighter) -> f64 
 /// The share of its pace a fighter moves at: Hasted, faster; aloft in a Tempest, gliding slower (`anima.rs`).
 #[must_use]
 pub fn pace(fighter: &Fighter) -> f64 {
-    let haste = if fighter.statuses.has(Status::Haste) { HASTE_TIMES } else { 1.0 };
     let aloft = if fighter.statuses.has(Status::Tempest) { crate::anima::TEMPEST_PACE } else { 1.0 };
-    haste * aloft
+    quickened(fighter) * aloft
+}
+
+/// How much quicker Haste makes a fighter, whoever gave it: its moving, and its swings, a bow's draw and a reload by
+/// the same share.
+#[must_use]
+pub fn quickened(fighter: &Fighter) -> f64 {
+    if fighter.statuses.has(Status::Haste) { HASTE_TIMES } else { 1.0 }
+}
+
+/// `ticks` of an attack's timing as a fighter this quick takes them, never under one.
+#[must_use]
+pub fn quicker(ticks: u32, quickened: f64) -> u32 {
+    (f64::from(ticks) / quickened).round().max(1.0) as u32
 }
