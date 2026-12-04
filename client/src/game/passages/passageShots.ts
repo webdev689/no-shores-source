@@ -22,7 +22,7 @@ import type { Drawer } from '../scene.ts';
 import { viewOn } from '../../heldmap/heldMapLaw.ts';
 import { paintLand } from '../../heldmap/landLetters.ts';
 import { passageSheet } from './passageMap.ts';
-import { athericCardNode, athericCards } from './athericBounty.ts';
+import { athericCardNode, athericCards } from '../athericBounty.ts';
 import { haulNode, lampNode, lanternNode, MouthsCardView, signNode } from './passagePanels.ts';
 import { wayNode } from './wayOverlay.ts';
 import { boxedPieces, pieceMesh, type PieceState, UNTOUCHED } from './passagePieces.ts';

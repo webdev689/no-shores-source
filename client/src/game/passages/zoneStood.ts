@@ -12,7 +12,7 @@ import type { PassagePiece, PassagePlan, PassageWeb } from '../../rules/passageR
 import type { Node } from '../../ui/node.ts';
 import { safeSizeOf } from '../../ui/safeArea.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { lampCold as coldFor } from './athericBounty.ts';
+import { lampCold as coldFor } from '../athericBounty.ts';
 import { gearOf } from '../explore/forestWays.ts';
 import type { ZoneEntry } from './passageEnter.ts';
 import { haulOf, passageWordOf } from './passageHeard.ts';

@@ -72,7 +72,7 @@ code:
   - client/src/game/passages/passageWords.ts#dealTracker
   - client/src/game/passages/passageWaypoint.ts#passageWaypoint
   - client/src/game/passages/passagePanels.ts#MouthsCardView
-  - client/src/game/passages/athericBounty.ts#athericCards
+  - client/src/game/athericBounty.ts#athericCards
   - client/src/game/passages/passageShots.ts#zoneShot
   - server/roomNames.ts#passageRoom
   - server/arrival.ts#arrives

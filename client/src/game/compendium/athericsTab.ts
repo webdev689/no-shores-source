@@ -11,7 +11,7 @@ import { rarityNumber } from '../appearance/appearanceModel.ts';
 import { glyphNode } from '../gearNodes.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 import { type Named, kindOf, namedEntry, namedSource } from './gearTabs.ts';
-import { questStart } from '../passages/athericBounty.ts';
+import { questStart } from '../athericBounty.ts';
 
 /** The Atheric rarity's number. */
 const ATHERIC = rarityNumber('atheric');

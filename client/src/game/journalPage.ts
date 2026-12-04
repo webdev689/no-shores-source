@@ -11,7 +11,7 @@ import { PHONE } from '../player/phone.ts';
 import { MARK_SIDE, markWell } from './accountMark.ts';
 import type { ThisWeek } from './activityWords.ts';
 import { payOf, serves } from './bountyBoard.ts';
-import { athericCardNode, athericCards } from './passages/athericBounty.ts';
+import { athericCardNode, athericCards } from './athericBounty.ts';
 import { bountyCardNode, bountyTileNode, stateWords, tileSide } from './bountyTiles.ts';
 import { FOCUS, INK, words } from './gearNodes.ts';
 import { iconNode, pixelNode } from './journalIcons.ts';

@@ -1,5 +1,5 @@
 // The passages as the room's word carries them (crates/protocol passage_wire): in the gear, the player's dive and its
-// haul, each island's lamps lit this week and its day's lamp, and their Atheric bounties; in the snapshot, a passage
+// haul, and each island's lamps lit this week and its day's lamp; in the snapshot, a passage
 // zone's deal as it stands for them (`PassageSeen`).
 import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts';
 import type { GearItem as GearItemTable } from '../../../generated/messages/ts/overlook/wire/gear-item.ts';
@@ -55,21 +55,10 @@ export interface IslandLamps {
   readonly dayLamp: boolean;
 }
 
-/** An Atheric quest as it stands for a player: its id in content/gear/atheric_bounties.json, the step they are on
- *  (from 0) and their count toward it, whether it is finished, and the ids of the pieces they hold. */
-export interface AthericBountyState {
-  readonly id: string;
-  readonly step: number;
-  readonly count: number;
-  readonly finished: boolean;
-  readonly pieces?: readonly string[];
-}
-
 /** The passages' part of a player's gear: none of each from a room that sends none. */
 export interface PassageGearState<Item> {
   readonly dive?: DiveState<Item> | null;
   readonly islandLamps?: readonly IslandLamps[];
-  readonly athericBounties?: readonly AthericBountyState[];
 }
 
 /** The passages a gear message carries, its items read by `itemOf`. */
@@ -112,13 +101,7 @@ export function passagesOf<Item>(gear: Gear, itemOf: (item: GearItemTable) => It
       dayLamp: lamps?.dayLamp() ?? false,
     };
   });
-  const athericBounties = Array.from({ length: gear.athericBountiesLength() }, (unused, index) => {
-    const bounty = gear.athericBounties(index);
-    const [id, step, count] = [bounty?.id() ?? '', bounty?.step() ?? 0, bounty?.count() ?? 0];
-    const pieces = Array.from({ length: bounty?.piecesLength() ?? 0 }, (unused, nth) => bounty?.pieces(nth) ?? '');
-    return { id, step, count, finished: bounty?.finished() ?? false, pieces };
-  });
-  return { dive: read ?? null, islandLamps, athericBounties };
+  return { dive: read ?? null, islandLamps };
 }
 
 /** A hold's target as it crosses: the lamp's, a reliquary's, and none under way. */

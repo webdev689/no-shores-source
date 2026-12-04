@@ -22,7 +22,7 @@ import type { IsleShown } from '../../islands/islePlan.ts';
 import type { Difficulty } from '../../heldmap/heldMap.ts';
 import type { LandSheet } from '../../heldmap/landSheet.ts';
 import { type PassageDoor, type PassagePlan, type PassageWeb, startPassageDoor } from '../../rules/passageRules.ts';
-import { lampCold } from './athericBounty.ts';
+import { lampCold } from '../athericBounty.ts';
 import { gearOf } from '../explore/forestWays.ts';
 import { onwardOrBack } from '../explore/roomJoin.ts';
 import { PassageAsks } from './passageAsks.ts';
