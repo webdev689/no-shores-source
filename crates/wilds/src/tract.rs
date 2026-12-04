@@ -5,6 +5,7 @@
 
 use crate::dress::dress;
 use crate::forest::{Forest, TractKind};
+use crate::pond::{Pond, Room, dug, left, pond};
 use crate::shape::Shape;
 use crate::sites::sites;
 use isle::Placement;
@@ -70,6 +71,8 @@ pub struct Tract {
     /// trail where what comes stands in turn: waves, nodes and pieces.
     pub posts: Vec<[f64; 2]>,
     pub spots: Vec<[f64; 2]>,
+    /// Its pond, where it holds one: its ground dug into a bowl there, nothing else of it standing in its way.
+    pub pond: Option<Pond>,
 }
 
 /// A tract's ground before its dressing: its shape and its banks.
@@ -146,6 +149,23 @@ impl Tract {
         let blocks = isle::dressing::blocks(&placements);
         let doors = (arrive, &way_in, &way_on);
         let sites = sites(&ground.shape, BANK_RUN_M + LIP_M, (&blocks, &bare), doors, seed);
+        let room = Room {
+            shape: &ground.shape,
+            ground: &grid,
+            placements: &placements,
+            bare: &bare,
+            sites: [&sites.posts, &sites.spots],
+            doors: [arrive, way_in.at, way_on.at],
+        };
+        let pond = pond(&room, seed);
+        let (grid, placements, blocks) = match &pond {
+            Some(pond) => {
+                let placements = left(placements, pond);
+                let blocks = isle::dressing::blocks(&placements);
+                (dug(&grid, pond), placements, blocks)
+            }
+            None => (grid, placements, blocks),
+        };
         Tract {
             key: kind.key.clone(),
             seed,
@@ -164,6 +184,7 @@ impl Tract {
             section: sites.section,
             posts: sites.posts,
             spots: sites.spots,
+            pond,
         }
     }
 }
