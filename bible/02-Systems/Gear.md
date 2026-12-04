@@ -921,13 +921,15 @@ is a horse's hide, kept as its horse ("Horses").
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
-- **Four dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
+- **Five dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
   `lightning` (now and then a bolt in six jagged legs flickers across it, a texel of white with a dim edge, the rest a
   step lighter while lit), Lamplighter Gold `sun` (its gold steps rise a step past their own and set four below, over
   six seconds), Veiled Dusk `shadow` (large smoke patches, near black and dithered at their edge, drift across it some
   four texels a second) and Drowned Embers `embers` (sparks born over the upper body rise 28 texels off it and out to
   the sides, white-gold to red, and die; its pictures are grown clear above and beside, `padForEmbers`, so they rise
-  past the outline uncut). They move wherever
+  past the outline uncut) and Moonscale `shimmer` (a pale band sweeps across it on the slant, twelve texels a second,
+  coming round every 96, its middle three texels raised four steps of the ramp and a step either side). They move
+  wherever
   the dye lies: on the armour and garments it covers, on a faction's cape drawn in its faction's dye, on other players,
   in first person on the gauntlets and boots, and on the Appearance screen's figure. A frame is composed once, as for
   any dye; each texel the moving dye lies on keeps its motion and ramp step in its alpha (160 plus 16 a motion past
