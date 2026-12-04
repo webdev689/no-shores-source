@@ -35,6 +35,9 @@ const SIDES = { trunk: 10, crown: 9, crownRings: 6, rock: 12, rockRings: 7, pond
 /** The pond's water over the ground, and its muddy rim's width, metres: a float rests on the water there. */
 export const POND_SURFACE_M = 0.025;
 const RIM_M = 0.4;
+/** How dark the pond's middle is beside its edge, how bright its sheen at most (a share of the way to `shine`), and
+ *  how fast the sheen drifts round, radians a second. */
+const [DEEP, SHEEN, SHEEN_TURN] = [0.7, 0.7, 0.25];
 
 /** A seeded number from 0 to 1, the same for the same numbers. */
 const hashed = (...numbers: number[]): number => {
@@ -238,14 +241,18 @@ function layPond(out: number[], node: CourseNode, now: number): void {
     rise,
   ];
   const middle: Vec3 = [node.x, node.y, POND_SURFACE_M];
+  // Still water, deeper at its middle, one sheen drifting slowly round its edge: shaded at each corner, so the
+  // wedges it is laid in run into one another.
+  const { water, shine } = COLOURS;
+  const deep = [water[0] * DEEP, water[1] * DEEP, water[2] * DEEP, 1];
+  const edge = (angle: number): number[] => {
+    const sheen = Math.max(0, Math.cos(angle - now * SHEEN_TURN)) ** 8 * SHEEN;
+    return [...[0, 1, 2].map((channel) => water[channel] + (shine[channel] - water[channel]) * sheen), 1];
+  };
   for (let side = 0; side < SIDES.pond; side += 1) {
     const [from, to] = [(side / SIDES.pond) * Math.PI * 2, ((side + 1) / SIDES.pond) * Math.PI * 2];
-    const glint = Math.max(0, Math.sin(now * 0.6 + side * 0.9)) ** 6;
-    const water: Colour = [0, 1, 2].map(
-      (channel) =>
-        (COLOURS.water[channel] ?? 0) + ((COLOURS.shine[channel] ?? 0) - (COLOURS.water[channel] ?? 0)) * glint,
-    ) as unknown as Colour;
-    flat(out, middle, point(from, reach, POND_SURFACE_M), point(to, reach, POND_SURFACE_M), water);
+    out.push(...middle, ...deep, ...point(from, reach, POND_SURFACE_M), ...edge(from));
+    out.push(...point(to, reach, POND_SURFACE_M), ...edge(to));
     const rim = POND_SURFACE_M * 0.5;
     flat(out, point(from, reach, rim), point(from, reach + RIM_M, rim), point(to, reach + RIM_M, rim), COLOURS.mud);
     flat(out, point(from, reach, rim), point(to, reach + RIM_M, rim), point(to, reach, rim), COLOURS.mud);
