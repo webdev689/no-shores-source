@@ -2,7 +2,7 @@
 // Lodestone), then a fallen ally to revive, a public event's chest, a find, and last what the place offers (an
 // outpost's or a sea island's uses, a station, a node, a trip) or the player's horse.
 import type { Fighting } from '../combat/fighting.ts';
-import type { GearDrop, GearState } from '../network/gearMessages.ts';
+import type { GearAsk, GearDrop, GearState } from '../network/gearMessages.ts';
 import type { InputFrame } from '../player/input.ts';
 import type { Use } from './footGear.ts';
 import type { FootContext, Held, Uses } from './footPlace.ts';
@@ -76,6 +76,8 @@ export function useHere(place: UsePlace, now: UseNow): { readonly using: Use | n
   const chest = publicView.use(now.chests, feet, (asked) => fight.askGear(asked), clock);
   const first = urgent ?? revive.use ?? chest ?? find;
   const { trips, speak } = place.context;
-  const afoot = useOnFoot(x, y, placeUse, counters, gear, here, trips, speak) ?? place.horse;
+  // Played alone the room's word on the gear still offers its nodes, asked of the room in the page.
+  const alone = held.alone && { gear: held.alone, ask: (asked: GearAsk) => fight.askGear(asked) };
+  const afoot = useOnFoot(x, y, placeUse, counters, gear ?? alone, here, trips, speak) ?? place.horse;
   return { using: able ? (first ?? afoot) : null, revive: revive.share };
 }

@@ -7,7 +7,7 @@ test('a page playing alone asks for the block of the forest at its whole depth f
   assert.equal(forestAsked('?offline&at=underbough&forest=3'), 3);
   assert.equal(forestAsked('?at=underbough&forest=1&offline'), 1);
   assert.equal(forestAsked('?offline&forest=1000000'), 1_000_000, 'the forest has no end');
-  for (const depth of ['0', '-2', '2.5', 'deep', ''])
+  for (const depth of ['0', '-2', '2.5', 'deep', '', '1e3', '0x10', '+3', '03', '%203'])
     assert.equal(forestAsked(`?offline&at=underbough&forest=${depth}`), null, depth);
   assert.equal(forestAsked('?offline&at=underbough'), null, 'none asked');
 });

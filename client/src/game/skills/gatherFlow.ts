@@ -12,6 +12,9 @@ export const NOT_YET = 103;
 export const GRACE_S = 0.25;
 /** How long a refusal stays on the prompt, seconds. */
 export const REFUSAL_S = 2.5;
+/** How long an ask or a word of done waits for the room's answer before it is let go, seconds: an ask dropped, or the
+ *  room's count of answers begun again on a rejoin, is never answered. */
+export const UNHEARD_S = 5;
 
 type Phase = 'asking' | 'working' | 'telling' | 'waiting';
 
@@ -35,6 +38,8 @@ export class GatherFlow {
   private clean = false;
   private refusedAt = -Infinity;
   private now = 0;
+  /** When the room was last asked or told, on the frames' clock. */
+  private sentAt = 0;
   /** The act worked, or once done the one whose work still answers (a tree still falling); none once refused. */
   act: SkillAct | null = null;
   /** The room's last refusal of a gather, by its answer number. */
@@ -73,7 +78,7 @@ export class GatherFlow {
     if (this.phase) return;
     this.ask({ kind: ASKS.gather, node: look.index });
     [this.phase, this.look, this.level, this.answered, this.act] = ['asking', look, level, gear?.answered ?? 0, null];
-    this.gone = false;
+    [this.gone, this.sentAt] = [false, this.now];
   }
 
   /** Lets the act go, the room told: leaving the place, or anything that ends it outside a frame. */
@@ -104,6 +109,10 @@ export class GatherFlow {
       return step;
     }
     if (this.phase === 'telling' && answer !== null) this.told(answer);
+    if ((this.phase === 'asking' || this.phase === 'telling') && frame.now - this.sentAt > UNHEARD_S) {
+      this.ask({ kind: ASKS.stopGather });
+      [this.phase, this.act] = [null, null];
+    }
     if (this.phase === 'waiting' && frame.now >= this.resendAt) this.tell();
     if (!this.phase && this.act && look && gear) {
       const stands = gear.nodes.some((node) => node.index === look.index);
@@ -145,7 +154,7 @@ export class GatherFlow {
   private tell(): void {
     if (!this.look) return;
     this.ask({ kind: ASKS.gatherDone, node: this.look.index, slot: this.clean ? 1 : 0 });
-    this.phase = 'telling';
+    [this.phase, this.sentAt] = ['telling', this.now];
   }
 
   private refuse(answer: number): void {

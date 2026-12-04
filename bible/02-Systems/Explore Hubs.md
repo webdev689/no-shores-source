@@ -137,8 +137,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 
 ## Limits
 
-- Underbough is the only hub. Its ride leads nowhere yet: its forest's blocks are laid ([[Explore's Forest]]), but no
-  room stands them, and at the section's end a body is warned back.
+- Underbough is the only hub. Its ride's end leads into its forest's first block ([[Explore's Forest]], "Riding it");
+  past the ride's end on the section a body is warned back.
 - A body climbs the gatehouse's towers and wall as any wall on the land; they stand inside the section, so a body on
   them is not warned back.
 - A rider galloping on the horse's boost can leave the ride's arm, climb the dell's banks where they fall away beside

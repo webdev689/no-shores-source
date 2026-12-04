@@ -8,7 +8,8 @@ import type { IsleShown } from '../islands/islePlan.ts';
 import type { InputFrame } from '../player/input.ts';
 import { answerText } from '../player/gear.ts';
 import type { Shot } from './camera.ts';
-import { type Use, skillLevel } from './footGear.ts';
+import type { Use } from './footGear.ts';
+import { levelAt } from './skills.ts';
 import type { Vec3 } from './skills/contact.ts';
 import { GatherFlow } from './skills/gatherFlow.ts';
 import { type NodeLook, isleNodeLook, nodeLookOf } from './skills/nodeShapes.ts';
@@ -69,6 +70,13 @@ export class FootAct {
   look = 0;
   meter: Node | null = null;
   private floor: ActGround['floor'] | undefined;
+  /** The room's last word on the gear, and the nodes it says lie spent and stand, worked out once a word: a Foot's
+   *  ground is its own for its life. */
+  private heard: {
+    readonly gear: GearState | null;
+    readonly spent: readonly NodeLook[];
+    readonly standing: ReadonlySet<number>;
+  } | null = null;
 
   constructor(ask: ConstructorParameters<typeof GatherFlow>[0]) {
     this.flow = new GatherFlow(ask);
@@ -76,7 +84,7 @@ export class FootAct {
 
   /** E at `node`: its act asked for, the node as `ground` shows it. */
   begin(node: GearNode, gear: GearState | null, ground: ActGround): void {
-    const level = skillLevel(gear?.standing?.skillXp[node.skill] ?? 0);
+    const level = levelAt(gear?.standing?.skillXp[node.skill] ?? 0);
     this.floor = ground.floor;
     this.flow.begin(ground.look(node), level, gear);
   }
@@ -95,8 +103,11 @@ export class FootAct {
     const eye = actEye(shot, frame.head);
     const input = { ...frame, eye, yaw: shot.yaw, pitch: shot.pitch, cancel: !frame.able || hurt };
     const step = this.flow.step({ ...input, press: controls.pressed('swing'), held: controls.held('use') });
-    const spent = ground.spent(gear?.spent ?? []);
-    const standing = new Set(gear?.nodes.map((node) => node.index));
+    if (this.heard?.gear !== gear) {
+      const standing = new Set(gear?.nodes.map((node) => node.index));
+      this.heard = { gear, spent: ground.spent(gear?.spent ?? []), standing };
+    }
+    const { spent, standing } = this.heard;
     const { act, worked: look } = this.flow;
     const floor = this.floor;
     this.drawn = this.scene.frame({ now: frame.now, act, look, step, spent, standing, eye, feet: frame.feet, floor });

@@ -13,7 +13,6 @@ import {
   STORY_BEHIND_ON_FOOT,
   gearInRoom,
   questRings,
-  skillLevel,
   tellsPrologue,
   useAt,
 } from './footGear.ts';
@@ -94,13 +93,6 @@ test('a node is not offered while the room says a full stock refuses it', () => 
   const ask = () => undefined;
   assert.equal(useAt(near, 0, {}, { ...lying, full: [] } as GearState, ask)?.gather?.index, 3);
   assert.equal(useAt(near, 0, {}, { ...lying, full: [3] } as GearState, ask), null, 'full');
-});
-
-test("a life skill's level is the highest whose ten times its square its XP holds, 100 at most", () => {
-  assert.deepEqual(
-    [0, 9, 10, 39, 40, 1440, 99_999, 100_000, 400_000].map(skillLevel),
-    [0, 0, 1, 1, 2, 12, 99, 100, 100],
-  );
 });
 
 test('the room is told the prologue was played once for each word on the gear that says it is not kept', () => {

@@ -34,7 +34,7 @@ import {
   grounded,
   joinPassage,
   joiner,
-  onwardOrBack,
+  onwardBackOrHome,
   opener,
   solidBlocks,
 } from '../passages/passageEnter.ts';
@@ -313,8 +313,9 @@ export class ForestGame {
     this.ask(foot, kind, (trek) => this.into(trek, block.hub, block), send);
   }
 
-  /** The block's tract at `depth` of `hub`'s forest of `week` laid, its name kept; else the player told so. */
-  private laid(hub: string, week: number, depth: number): ForestTract | null {
+  /** The block's tract at `depth` of `hub`'s forest of `week` laid, its name kept; else the player told so, but where
+   *  it is only `named`. */
+  private laid(hub: string, week: number, depth: number, named = false): ForestTract | null {
     let tract: ForestTract | null = null;
     try {
       tract = this.doors?.tract(hub, week, depth) ?? null;
@@ -322,7 +323,7 @@ export class ForestGame {
       console.warn(`block ${depth} of ${hub}'s forest in week ${week} does not lay:`, error);
     }
     if (tract) this.names.set(`${hub} ${week} ${depth}`, tract.stop.name);
-    else this.host.tell(NOT_LAID);
+    else if (!named) this.host.tell(NOT_LAID);
     return tract;
   }
 
@@ -330,7 +331,8 @@ export class ForestGame {
    *  room is given the trip as the character's (`goDeep`). */
   private into(trek: TrekState, hub: NodeInfo, left: InBlock | null, carried = false): void {
     const named = (depth: number) => this.names.get(`${trek.hub} ${trek.week} ${depth}`) ?? null;
-    const back = trek.depth > 1 ? (named(trek.depth - 1) ?? this.laid(trek.hub, trek.week, trek.depth - 1)) : null;
+    const back =
+      trek.depth > 1 ? (named(trek.depth - 1) ?? this.laid(trek.hub, trek.week, trek.depth - 1, true)) : null;
     const tract = this.laid(trek.hub, trek.week, trek.depth);
     const heights = tract && this.doors?.heights(trek.hub, trek.week, trek.depth);
     if (!tract || !heights) return;
@@ -343,7 +345,7 @@ export class ForestGame {
     };
     const words = veilWords(tract.stop.name, trek.depth);
     const wayBack = left ? () => this.standIn(left) : () => this.toHub(hub);
-    this.pass(words, block.room, () => this.standIn(block, carried ? trek : undefined), wayBack);
+    this.pass(words, block.room, hub, () => this.standIn(block, carried ? trek : undefined), wayBack);
   }
 
   /** Into the dungeon behind the block's door, its run the company's or a new one; out of it by its exit or a fall,
@@ -358,6 +360,7 @@ export class ForestGame {
     this.pass(
       `Into the ${door.style}`,
       base,
+      block.hub,
       () => this.host.forestDungeon(into),
       () => this.standIn({ ...block, came: 'dungeon' }),
     );
@@ -370,6 +373,7 @@ export class ForestGame {
     this.pass(
       words,
       block.room,
+      block.hub,
       () => this.standIn(out),
       () => this.toHub(block.hub),
     );
@@ -380,18 +384,19 @@ export class ForestGame {
     this.pass(
       `Returning to ${hub.name}`,
       hub.id,
+      hub,
       () => this.toHub(hub),
       () => this.standIn(left),
     );
   }
 
-  /** Goes to the room `room` behind the veil, showing `words`, by `onward`; should that fail, back by `back`, the
-   *  player told why. */
-  private pass(words: string, room: string, onward: () => Promise<void>, back: () => Promise<void>): void {
+  /** Goes to the room `room` behind the veil, showing `words`, by `onward`; should that fail, back by `back`, and
+   *  should that fail too, home to `hub`'s town, the player told why. */
+  private pass(words: string, room: string, hub: NodeInfo, onward: () => Promise<void>, back: () => Promise<void>) {
     this.pressed = null;
     this.host.setFlow({ mode: 'loading', words, then: { mode: 'foot', node: room } });
     this.host.behindVeil(words, async () => {
-      const why = await onwardOrBack(onward, back);
+      const why = await onwardBackOrHome(onward, back, () => this.toHub(hub));
       if (why !== null) this.host.tell(why);
     });
   }

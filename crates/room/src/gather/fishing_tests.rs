@@ -373,3 +373,48 @@ fn a_forest_blocks_pond_is_fished_from_its_shore_from_the_blocks_table_and_stays
     copy.tick();
     assert!(copy.nodes_for(again).any(|(index, _)| index == number), "back once the day turns");
 }
+
+/// Whether `at` is at dawn or dusk, and under a storm, in `air`, at `world_s` seconds of the world's clock.
+fn sky_at(at: [f64; 2], air: &sky::air::Air, world_s: f64) -> (bool, bool) {
+    let daylight = sky::heavens::heavens_at(at[1], world_s).daylight();
+    (daylight > 0.0 && daylight < 1.0, sky::weather::storm_at(air, at[0], at[1], world_s) > super::STORM_HIGH)
+}
+
+#[test]
+fn a_forest_ponds_bite_waits_by_the_sky_drawn_over_its_block_not_by_its_place_in_the_tracts_frame() {
+    let (hub, week, depth) = ("underbough", 2_900, 7);
+    let forest = wilds::forest(hub).expect("Underbough's forest");
+    let venture = wilds::Venture::of(forest, week);
+    let tract = venture.tract(&venture.stop(depth));
+    let pond = tract.pond.expect("a pond at the seventh block of week 2 900");
+    let centre = world::regions::of_node(hub).expect("Underbough's region").centre;
+    let drawn = sky::air::Air::of_climate(&forest.climate, centre[1]);
+    let framed = sky::air::Air::of_sea(pond.at[1]);
+    let seconds = |minute: u64| sky::clock::world_seconds(minute as f64 * 60_000.0);
+    let start = (week - 1) * gear::clock::WEEK_MINUTES + gear::clock::DAY_MINUTES;
+    // A minute the two skies differ: dawn over the block while its place in the tract's frame is in full day.
+    let minute = (start..start + gear::clock::DAY_MINUTES)
+        .find(|&minute| sky_at(centre, &drawn, seconds(minute)) != sky_at(pond.at, &framed, seconds(minute)))
+        .expect("a minute the skies differ");
+    let mut room = Room::forest(&tract, (hub, week, depth));
+    room.set_minute(minute);
+    let out = (0..100).map(|step| f64::from(step) * 0.05);
+    let shore = out.map(|out| [pond.at[0] + out, pond.at[1]]).find(|&[x, y]| room.floor.height_at(x, y) >= pond.level);
+    let [x, y] = shore.expect("its shore");
+    let player = room.join().expect("a room with space");
+    let mut there = *room.fighter(player).expect("in");
+    (there.body.x, there.body.y, there.body.z) = (x, y, room.floor.height_at(x, y));
+    room.set_fighter(player, there);
+    let mut angler = Angler { room, player, sequence: 0, calm: true };
+    assert_eq!(angler.cast(270.0), 0, "the cast taken");
+    for _ in 0..600 {
+        if angler.act().is_some_and(|act| act.bitten) {
+            break;
+        }
+        angler.input(0, 270.0, false);
+    }
+    let (dawn_or_dusk, storm) = sky_at(centre, &drawn, seconds(minute));
+    let act = angler.act().expect("a line out");
+    assert!(act.bitten, "landed, its bite rolled");
+    assert_eq!(act.bite.wait_mult, fishing::tuning::wait_mult(dawn_or_dusk, storm), "the block's own sky");
+}

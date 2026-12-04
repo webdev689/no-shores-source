@@ -185,11 +185,16 @@ impl Room {
     /// A line just cast lands: on the sea, the point it lands at must be the sea's, else it is put away and the cast
     /// refused as a dry look's is (the look turned off the water while it was drawn back); into a node of water, it
     /// lands in it. Then the room rolls the bite: its wait by the sky over the water (none under a dungeon's roof), the
-    /// catch zone by the angler's Fishing, and the act's own dice.
+    /// catch zone by the angler's Fishing, and the act's own dice. A forest block is laid in its tract's own frame,
+    /// under the sky of the region round its hub town, as the page draws it: its water is judged there, in its climate.
     fn line_lands(&mut self, player: PlayerId) {
         let dice = self.dice(player);
         let world_s = sky::clock::world_seconds(self.minute as f64 * 60_000.0);
         let roofed = matches!(self.floor, Floor::Dungeon(_));
+        let region = self.forest_block().and_then(|block| {
+            let centre = world::regions::of_node(&block.hub)?.centre;
+            Some((centre, sky::air::Air::of_climate(&wilds::forest(&block.hub)?.climate, centre[1])))
+        });
         let Some(found) = self.players.get_mut(&player) else { return };
         let level = found.character.skill_level(Skill::Fishing);
         let Some(angling) = self.gather.rods.get_mut(&player).and_then(|rod| rod.line.as_mut()) else { return };
@@ -206,9 +211,9 @@ impl Room {
         let mult = if roofed {
             1.0
         } else {
-            let daylight = sky::heavens::heavens_at(at[1], world_s).daylight();
-            let air = sky::air::Air::of_sea(at[1]);
-            let storm = sky::weather::storm_at(&air, at[0], at[1], world_s) > STORM_HIGH;
+            let (under, air) = region.unwrap_or_else(|| (at, sky::air::Air::of_sea(at[1])));
+            let daylight = sky::heavens::heavens_at(under[1], world_s).daylight();
+            let storm = sky::weather::storm_at(&air, under[0], under[1], world_s) > STORM_HIGH;
             wait_mult(daylight > 0.0 && daylight < 1.0, storm)
         };
         let seed = (dice.roll(Purpose::Gather, BITE_ROLL) * (1_u64 << 53) as f64) as u64;

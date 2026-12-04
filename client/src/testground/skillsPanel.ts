@@ -1,7 +1,7 @@
 // The gear panel's life skills: each skill's level as the room holds it, set anywhere from 0 to 100, and the course's
 // nodes stood again once worked, to try every act at every level (`courseSkills.ts` plays them on the course). Under
 // them, Explore's forest opened at any block, as the game played alone (`network/forestLink.ts`).
-import { skillLevel } from '../game/footGear.ts';
+import { levelAt } from '../game/skills.ts';
 import { FOREST_HUBS, exploreHref } from '../network/forestLink.ts';
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { Node } from '../ui/node.ts';
@@ -21,7 +21,7 @@ const DEPTH_MOST = 0xffff_ffff;
 export function skillsNodes(ui: Interface, gear: GearState, ask: (asked: GearAsk) => void): Node[] {
   const rows = SKILL_NAMES.map((name, skill): Node => {
     const id = `tg:skill:${skill}`;
-    const level = skillLevel(gear.standing?.skillXp[skill] ?? 0);
+    const level = levelAt(gear.standing?.skillXp[skill] ?? 0);
     const asked = Math.round(numberIn(ui, id, level, 0, LEVEL_MOST, level));
     return labelled(`${name} ${level}`, {
       gap: 6,

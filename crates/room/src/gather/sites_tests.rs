@@ -207,6 +207,7 @@ fn a_forest_blocks_nodes_are_its_trees_felled_and_ferns_reaped_apart_alike_in_ev
         let mut room = Room::forest(&tract, (HUB, WEEK, depth));
         let player = room.join().expect("a room with space");
         for (number, from) in (0..).zip(&drawn) {
+            assert!(tract.ground.stands_at(from.stand[0], from.stand[1]), "{depth}: node {number} stood on ground");
             room.players.get_mut(&player).expect("in").fighter.health = 1e9;
             stand_at(&mut room, player, from.stand);
             let body = room.fighter(player).expect("in").body;
@@ -246,4 +247,23 @@ fn a_forest_blocks_node_worked_stays_spent_for_its_character_in_every_copy_until
     later.set_minute(60 * 24);
     let next_day = joined(&mut later, &kept);
     assert!(later.nodes_for(next_day).any(|(number, _)| number == 0), "nor kept spent into the next day");
+}
+
+#[test]
+fn a_forest_blocks_node_one_character_worked_stands_for_another_character_of_the_same_account() {
+    let depth = 2;
+    let tract = tract_at(depth);
+    let mut room = Room::forest(&tract, (HUB, WEEK, depth));
+    let stand = forest_nodes(&tract)[0].stand;
+    let first = room.join().expect("a room with space");
+    assert!(room.own(first, "account") && room.restore_character(first, &Character::starting().to_json()));
+    room.players.get_mut(&first).expect("in").fighter.health = 1e9;
+    stand_at(&mut room, first, stand);
+    assert_eq!(work(&mut room, first, 0, true), 0, "the first character works it");
+    room.leave(first);
+    let second = room.join().expect("a room with space");
+    assert!(room.own(second, "account") && room.restore_character(second, &Character::starting().to_json()));
+    room.players.get_mut(&second).expect("in").fighter.health = 1e9;
+    stand_at(&mut room, second, stand);
+    assert_eq!(work(&mut room, second, 0, true), 0, "the second works it for the first time");
 }

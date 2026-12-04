@@ -1,7 +1,7 @@
 //! The Test Ground's life skills: its course's nodes, each worked by the skill it names, a skill set at any level by a
 //! grant, and the nodes worked stood again.
 
-use crate::asks::Asked;
+use crate::asks::{Asked, NOT_THE_TEST_GROUND};
 use crate::gather::MaterialNode;
 use crate::gather::act_tests::{stand, work, xp};
 use crate::{Grant, Room};
@@ -47,4 +47,25 @@ fn the_nodes_worked_stand_again_to_work_once_more() {
     room.answer(player, Asked::Grant(Grant::NodesBack));
     assert_eq!(room.player(player).expect("in").answer, 0);
     assert_eq!(work(&mut room, player, 0, true), 0, "stood again, quarried once more");
+}
+
+#[test]
+fn a_level_set_and_the_nodes_stood_again_are_refused_in_a_forest_block_and_on_a_sea_island() {
+    let venture = wilds::Venture::of(wilds::forest("underbough").expect("Underbough's forest"), 2_900);
+    let tract = venture.tract(&venture.stop(2));
+    let plan = isle::Plan::new(3, "woodland").expect("an island");
+    let rooms = [
+        ("forest block", Room::forest(&tract, ("underbough", 2_900, 2))),
+        ("sea island", Room::island(&plan, [612_345.5, 287_654.25], None, None, Some(2))),
+    ];
+    for (name, mut room) in rooms {
+        let player = room.join().expect("a room with space");
+        room.players.get_mut(&player).expect("in").spent.push((0, room.minute));
+        room.answer(player, Asked::Grant(Grant::SkillLevel { skill: Skill::Fishing, level: 100 }));
+        assert_eq!(room.player(player).expect("in").answer, NOT_THE_TEST_GROUND, "{name}: no level set");
+        assert_eq!(xp(&room, player, Skill::Fishing), 0, "{name}");
+        room.answer(player, Asked::Grant(Grant::NodesBack));
+        assert_eq!(room.player(player).expect("in").answer, NOT_THE_TEST_GROUND, "{name}: no nodes stood again");
+        assert_eq!(room.player(player).expect("in").spent.len(), 1, "{name}: the spent node spent still");
+    }
 }

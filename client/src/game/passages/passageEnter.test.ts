@@ -4,7 +4,7 @@ import type { GearState } from '../../network/gearMessages.ts';
 import type { RoomLink } from '../../network/roomConnection.ts';
 import { NO_WAY_HERE, PASSAGE_FULL } from '../rooms.ts';
 import type { PassagePlan } from '../../rules/passageRules.ts';
-import { grounded, hollowBoxes, joinPassage, joiner, onwardOrBack } from './passageEnter.ts';
+import { grounded, hollowBoxes, joinPassage, joiner, onwardBackOrHome, onwardOrBack } from './passageEnter.ts';
 
 /** A join that finds the first `full` copies full, recording each name joined and each link closed. */
 function joins(full: number) {
@@ -69,6 +69,19 @@ test('a zone gone on to that refuses or fails the dive sends the page back to th
   const shut = () => Promise.reject(new Error('the gate stuck'));
   await assert.rejects(onwardOrBack(full, shut), /full/, 'the zone left shut too: the way on’s refusal is said');
   assert.equal(await onwardOrBack(() => Promise.resolve(), null), null);
+});
+
+test('a forest trip whose way on and way back both fail (the week turned) goes home, told why, not offered again', async () => {
+  const went: string[] = [];
+  const home = async () => void went.push('home');
+  const turned = () => Promise.reject(new Error('the week turned'));
+  const shut = () => Promise.reject(new Error('the gate stuck'));
+  assert.equal(await onwardBackOrHome(turned, shut, home), 'the week turned');
+  assert.deepEqual(went, ['home']);
+  const back = async () => void went.push('back');
+  assert.equal(await onwardBackOrHome(turned, back, home), 'the week turned', 'the way back holds: back, not home');
+  assert.equal(await onwardBackOrHome(() => Promise.resolve(), shut, home), null);
+  assert.deepEqual(went, ['home', 'back']);
 });
 
 test('a copy that shuts on the player for any other reason than full is not joined, and says why', async () => {

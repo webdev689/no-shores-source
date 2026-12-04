@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ASKS, type GearAsk } from '../../network/gearMessages.ts';
 import type { Vec3 } from './contact.ts';
-import { type FlowFrame, type FlowGear, GRACE_S, GatherFlow, NOT_YET, REFUSAL_S } from './gatherFlow.ts';
+import { type FlowFrame, type FlowGear, GRACE_S, GatherFlow, NOT_YET, REFUSAL_S, UNHEARD_S } from './gatherFlow.ts';
 import type { NodeLook } from './nodeShapes.ts';
 import { type SkillAct, leastSeconds } from './skillAct.ts';
 
@@ -155,4 +155,20 @@ test("the room's refusals are held a moment for the prompt, and a fishing is onl
   flow.step(frame(10, room.gear));
   assert.equal(flow.refusal, 119, 'fishing comes later');
   assert.equal(flow.act, null);
+});
+
+test('an ask or a word of done the room never answers is let go a while after, and the room told to stop', () => {
+  const { room, flow } = fakeRoom();
+  flow.begin(ROCK, 0, room.gear);
+  flow.step(frame(UNHEARD_S - FRAME, room.gear));
+  assert.equal(flow.node, ROCK, 'still asking');
+  flow.step(frame(UNHEARD_S + FRAME, room.gear));
+  assert.deepEqual([flow.node, room.asked.at(-1)], [null, { kind: ASKS.stopGather }], 'let go: E free again');
+  const told = fakeRoom();
+  told.flow.begin(ROCK, 0, told.room.gear);
+  told.room.answer(0);
+  told.flow.step(frame(0, told.room.gear));
+  const done = strikeOut(told.flow, told.room, 0);
+  told.flow.step(frame(done + UNHEARD_S + FRAME, told.room.gear));
+  assert.deepEqual([told.flow.node, told.flow.act], [null, null], 'the word of done unanswered: let go');
 });

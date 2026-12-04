@@ -89,11 +89,12 @@ test("the room's word sets the line: the bite says Strike, the fight Reel with i
   fishing.frame({ ...HERE, held: true }, null);
   fishing.tick(1, 0, 0, false);
   fishing.heard(lines(actAt(3), 1), 1, 0);
-  assert.equal(fishing.frame(HERE, null)?.words, STRIKE);
+  const strike = fishing.frame(HERE, null);
+  assert.deepEqual([strike?.words, strike?.holds], [STRIKE, false], 'struck by a press, not a hold');
   assert.equal(fishing.meter()?.id, 'hud:reel');
   fishing.heard(lines(actAt(4, { 40: 0.25 }), 1), 1, 0);
   assert.deepEqual(lineDeed(actView(fishing.line.act ?? [])), { words: REEL, held: 0.25 });
-  assert.equal(fishing.frame(HERE, null)?.held, 0.25);
+  assert.deepEqual([fishing.frame(HERE, null)?.held, fishing.frame(HERE, null)?.holds], [0.25, true]);
 });
 
 test('a line lost is told once, for a while; a fish landed or a line put away says nothing', () => {
@@ -140,6 +141,12 @@ test("every line near is drawn: the player's own and another's into a node of wa
   const marks = fishing.marks([0, -10, 3], 0, () => 0.5);
   assert.ok(marks.length > 0);
   assert.equal(marks.length % MARK_FLOATS, 0);
+  fishing.frame({ ...HERE, gear: { nodes: [ORE], full: [] } }, null);
+  assert.deepEqual(
+    fishing.marks([0, -10, 3], 0, () => 0.5),
+    marks,
+    'on its water still, once fished out for this one',
+  );
   fishing.heard({ anglers: [{ ...other, act: actAt(5) }], acknowledged: 0 }, 1, 0);
   assert.deepEqual(
     fishing.marks([0, -10, 3], 0, () => 0.5),

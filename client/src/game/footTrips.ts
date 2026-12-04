@@ -319,7 +319,7 @@ export function useOnFoot(
   y: number,
   place: Use | null,
   counters: Parameters<typeof useAt>[2],
-  gear: GearHere | null,
+  gear: Pick<GearHere, 'gear' | 'ask'> | null,
   here: Parameters<typeof tripAt>[2],
   trips: Trips,
   speak?: Speak,

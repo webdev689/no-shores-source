@@ -90,7 +90,11 @@ export class FootFishing implements Angling {
   private player = -1;
   private castFrom: Point = [0, 0, 0];
   private nodes: readonly GearNode[] = [];
-  private readonly toldOf = new Set<string>();
+  /** Every node of water told in this room, by its number: a line into one fished out for this player still lands on
+   *  its water. */
+  private readonly ponds = new Map<number, GearNode>();
+  /** The dice of the player's last line whose end was told. */
+  private toldOf = '';
   private told: { readonly words: string; readonly until: number } | null = null;
 
   private readonly rules: Pick<FishingRules, 'fishStep' | 'seaAhead'>;
@@ -129,8 +133,8 @@ export class FootFishing implements Angling {
     // The act's own dice differ for every cast and stay as they were once it ends: its end is told once.
     const view = own && actView(own.act);
     const key = own ? `${own.act[45]}:${own.act[46]}` : '';
-    const words = view?.phase === 'done' && !this.toldOf.has(key) ? endWords(view.ending) : null;
-    if (own && view?.phase === 'done') this.toldOf.add(key);
+    const words = view?.phase === 'done' && this.toldOf !== key ? endWords(view.ending) : null;
+    if (own && view?.phase === 'done') this.toldOf = key;
     if (words) this.told = { words, until: clock + TOLD_S };
   }
 
@@ -139,7 +143,9 @@ export class FootFishing implements Angling {
    *  the rod while its Use is the one offered. */
   frame(here: AnglerHere, other: Use | null): Use | null {
     this.here = here;
-    this.nodes = here.gear?.nodes ?? [];
+    const nodes = here.gear?.nodes ?? [];
+    if (nodes !== this.nodes) for (const node of nodes) if (node.skill === FISHING) this.ponds.set(node.index, node);
+    this.nodes = nodes;
     const pond = free(here) ? pondAt(here.feet, this.nodes, here.gear?.full ?? []) : null;
     this.pond = pond;
     if (!this.line.out) this.castFrom = here.feet;
@@ -149,7 +155,9 @@ export class FootFishing implements Angling {
     if (!rod) return other;
     const deed = this.line.out && act ? lineDeed(actView(act)) : { words: CAST, held: null };
     const where = pond ? { at: [pond.x, pond.y] as const } : {};
-    return { words: deed?.words ?? '', run: () => undefined, holds: true, ...where, ...this.ringOf(deed) };
+    // A bite is struck by a press, so a phone's cap says Hold for the cast and the reel only.
+    const holds = deed?.words !== STRIKE;
+    return { words: deed?.words ?? '', run: () => undefined, holds, ...where, ...this.ringOf(deed) };
   }
 
   /** The prompt's ring for a deed: its share, where it has one. */
@@ -191,7 +199,7 @@ export class FootFishing implements Angling {
     for (const line of [...(ownLine ? [ownLine] : []), ...others]) {
       const view = actView(line.act);
       const tip = figureTip(line.from, view.castYaw);
-      const pond = line.node === null ? null : this.nodes.find((node) => node.index === line.node);
+      const pond = line.node === null ? null : this.ponds.get(line.node);
       const thrown = castOf(line.from, view.castYaw, view.throwM);
       const [x, y] = pond ? [pond.x, pond.y] : [thrown.at[0], thrown.at[1]];
       const surface = line.node === null ? 0 : (pond?.z ?? ground(x, y) ?? line.from[2]);

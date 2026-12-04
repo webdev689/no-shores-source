@@ -23,6 +23,7 @@ import { beaconUse } from './patrolTasks.ts';
 import type { NodeInfo } from './worldData.ts';
 import { reachesGround } from './reach.ts';
 import type { Walker } from '../player/walker.ts';
+import { levelAt } from './skills.ts';
 
 /** How near a node a player stands to work it, and a puzzle's point to use it, and how far the body may stir while E
  *  is held: as the room has them (`asks.rs`). */
@@ -38,11 +39,6 @@ const ACTS = [
   ['Reap', 'Gathering'],
 ] as const;
 
-/** A life skill's level at its XP in all: the highest whose ten times its square it holds, 100 at most
- *  (`skills.rs`). */
-export function skillLevel(earned: number): number {
-  return Math.min(100, Math.floor(Math.sqrt(Math.floor(earned / 10))));
-}
 /** A puzzle's point unlit and lit, and a ward a quest defends, in the players' green. */
 const UNLIT = [0.62, 0.72, 0.9] as const;
 const LIT = [0.98, 0.84, 0.45] as const;
@@ -154,7 +150,7 @@ export function useAt(
   );
   const [act, skill] = ACTS[node?.skill ?? -1] ?? [];
   if (!node || !act) return null;
-  const words = `${act} · ${skill} ${skillLevel(gear?.standing?.skillXp[node.skill] ?? 0)}`;
+  const words = `${act} · ${skill} ${levelAt(gear?.standing?.skillXp[node.skill] ?? 0)}`;
   return { words, run: () => ask({ kind: ASKS.gather, node: node.index }), gather: node, at: [node.x, node.y] };
 }
 

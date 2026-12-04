@@ -72,7 +72,8 @@ pub(crate) fn block_seed((hub, week, depth): (&str, u64, u32)) -> u64 {
 }
 
 /// A block's dead and its questline's marks: so many dead by its kind, each at a spot of its own drawn from the
-/// block's seed, and the marks at the next two spots (its arrival where it has too few).
+/// block's seed, and the marks at the next two spots (its arrival where it has too few); none at its dungeon's door,
+/// whose offer would stand over a note or a cache there.
 #[must_use]
 pub fn dead_of(tract: &Tract, block: (&str, u64, u32)) -> (Vec<Dead>, Marks) {
     let mut draws = draws_of(block_seed(block) ^ DEAD_STREAM);
@@ -80,6 +81,8 @@ pub fn dead_of(tract: &Tract, block: (&str, u64, u32)) -> (Vec<Dead>, Marks) {
     for last in (1..order.len()).rev() {
         order.swap(last, index(&mut draws, last + 1));
     }
+    let door = crate::forest_dungeon::door_of(tract).map(|door| door.at);
+    order.retain(|&spot| Some(tract.spots[spot]) != door);
     let count = if tract.key == "village" { 3 + index(&mut draws, 3) } else { index(&mut draws, 3) };
     let kinds = [DeadKind::Posed, DeadKind::Note, DeadKind::Search];
     let dead = (order.iter().take(count))

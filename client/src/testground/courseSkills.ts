@@ -109,7 +109,8 @@ export class CourseSkills {
     // The pointer freed for the panels is the game's menu open: it puts the line away.
     const menu = !controls.locked;
     const angler = { feet, able, mounted, menu, island: false, social: false, gear: this.watered[1] };
-    const fished = this.fishing.frame({ ...angler, held: controls.held('use') }, offered);
+    // Use held for an act (a reap) is the act's: it casts no line.
+    const fished = this.fishing.frame({ ...angler, held: controls.held('use') && !this.act.flow.node }, offered);
     walker.rod = this.fishing.held(movesOf(this.forge, walker.shownDress));
     this.using = this.act.using(fished);
     // How a line ended is told under E's deed, or in its place while nothing is offered.

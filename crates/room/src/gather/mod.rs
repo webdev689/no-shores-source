@@ -62,7 +62,7 @@ pub struct MaterialNode {
 }
 
 /// A room's nodes, numbered by their place here as the page numbers them, and the place whose table they draw from
-/// where the room names one: a sea island's, or a hub town's forest's region's (`Room::set_gather_place`); and each
+/// where the room names one: a sea island's, or a hub town's forest's region's (`Nodes::of_forest`); and each
 /// player's rod at the water (`fishing.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Nodes {
@@ -117,12 +117,6 @@ impl MaterialNode {
 }
 
 impl Room {
-    /// Names the place whose table the room's nodes draw from, as a region's key: `beacon-shore` for Beacon Shore's
-    /// Explore, whose island the world names none for, as its forest's blocks name it (`Room::forest`).
-    pub fn set_gather_place(&mut self, place: &'static str) {
-        self.gather.place = Some(place);
-    }
-
     /// The room's nodes, numbered by their place here.
     #[must_use]
     pub fn nodes(&self) -> &[MaterialNode] {
@@ -280,7 +274,9 @@ impl Room {
         if let Some((hub, week, depth)) = &block {
             found.character.gather_in_forest((hub, *week, *depth), day, node);
         }
-        if let Some(owner) = &found.owner {
+        // Elsewhere the account's own, for a rejoin; in a forest block the character's record holds it, so another
+        // character of the account finds it standing.
+        if let (Some(owner), None) = (&found.owner, &block) {
             self.gathered.entry(owner.clone()).or_default().push((node, minute));
         }
         self.vein_gathered(player, node);

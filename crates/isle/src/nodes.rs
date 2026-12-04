@@ -116,8 +116,13 @@ fn beside((placements, ground, blocks): Dressed<'_>, placement: usize) -> Option
 }
 
 /// Whether a body may stand at a point: on land, gentle enough, and clear of every solid by its width. Ground that
-/// holds no height (a forest tract's past its banks) is a wall: as high as can be, so no slope by it is gentle.
+/// holds no height (a forest tract's past its banks) is no place to stand, nor is a point a metre from it: each
+/// sample there reads the same wall, which would pass for level ground.
 fn open_ground(ground: &Heights, blocks: &[Block], [x, y]: [f64; 2]) -> bool {
+    let samples = [[0.0, 0.0], [1.0, 0.0], [-1.0, 0.0], [0.0, 1.0], [0.0, -1.0]];
+    if !samples.iter().all(|[east, south]| ground.stands_at(x + east, y + south)) {
+        return false;
+    }
     let height = |east: f64, south: f64| ground.height_at(x + east, y + south);
     let gentle = |east: f64, south: f64| ((height(east, south) - height(-east, -south)) * 0.5).abs() <= STAND_STEEPEST;
     let clear = blocks.iter().all(|block| {

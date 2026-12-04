@@ -113,6 +113,21 @@ export async function onwardOrBack(
   return null;
 }
 
+/** As `onwardOrBack`, but should the way back fail too (the week turned between the yes and the join, say), home by
+ *  `home`, the player told why: a trip that cannot be made again is not offered again. */
+export async function onwardBackOrHome(
+  onward: () => Promise<void>,
+  back: () => Promise<void>,
+  home: () => Promise<void>,
+): Promise<string | null> {
+  try {
+    return await onwardOrBack(onward, back);
+  } catch (error) {
+    await home();
+    return error instanceof Error && error.message ? error.message : NO_WAY_HERE;
+  }
+}
+
 /** Joins a server's room by `open` (its gear told to the second argument too) and waits to hear whether it takes the
  *  player: once it keeps their character, or it shuts, or `SETTLE_MS` pass. */
 export function joiner(

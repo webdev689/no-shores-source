@@ -61,7 +61,7 @@ now is in [[Explore's Forest]] and [[Menu]]. Fishing's own calls are in [[Fishin
 | Call | Choice |
 |---|---|
 | Into the forest | The ride's end, 8 m short of the ride's 2,150 m, is the way into block 1 ("Into the forest") |
-| A block's company | Eight players a room, with copies as it fills; a company plays a copy of its own |
+| A block's company | Eight players a room, with copies as it fills; a company plays a copy of its own (not yet built) |
 | Back and home | A press at a way in goes back a block; holding E there 1.2 s goes home to Underbough. Block 1 offers home alone |
 | The week turning | A block of a week gone is not joined ("The forest has changed"), and a reload mid-trip lands at the hub town, the trip ended |
 

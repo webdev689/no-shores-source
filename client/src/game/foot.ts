@@ -286,7 +286,7 @@ export class Foot {
     // From the saddle E gets the rider down first: every use is done on foot.
     if (this.using && !this.using.idle) this.context.walker.getDown();
     const gather = this.using?.gather;
-    if (gather) this.act.begin(gather, this.held.gear, isleGround(this.isle, this.floor));
+    if (gather) this.act.begin(gather, this.held.gear ?? this.held.alone, isleGround(this.isle, this.floor));
     else this.using?.run();
     this.hold.begin(this.using?.hold, this.held.gear ?? this.held.alone);
   }
@@ -511,7 +511,9 @@ export class Foot {
     // Only a sea island's visit hands this foot its uses, whose ground the page holds as a deck's (`fishing_sea`).
     const angler = { feet, able, mounted, menu: fight.menuOpen, island: this.uses !== null, gear: gearHeard };
     const social = node.kind === 'social' || node.dwelling !== undefined;
-    const fished = this.fishing.frame({ ...angler, social, held: controls.held('use') }, chosen.using);
+    // Use held for an act (a reap) is the act's, not the rod's.
+    const rodHeld = controls.held('use') && !this.act.flow.node;
+    const fished = this.fishing.frame({ ...angler, social, held: rodHeld }, chosen.using);
     walker.rod = this.fishing.held(movesOf(forge, walker.shownDress));
     this.using = this.act.using(fished);
     // Use let go, as bound (a key, the pad's button, or the page's focus lost): a gather under way is let go of.

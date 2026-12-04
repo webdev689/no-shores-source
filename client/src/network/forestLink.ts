@@ -14,6 +14,7 @@ export const exploreHref = (hub: string, depth: number): string =>
  *  no whole depth from 1. */
 export function forestAsked(search: string): number | null {
   const asking = new URLSearchParams(search);
-  const depth = Number(asking.get('forest'));
-  return asking.has('offline') && Number.isSafeInteger(depth) && depth >= 1 ? depth : null;
+  const asked = asking.get('forest') ?? '';
+  const depth = Number(asked);
+  return asking.has('offline') && /^[1-9]\d*$/.test(asked) && Number.isSafeInteger(depth) ? depth : null;
 }
