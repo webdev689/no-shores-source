@@ -70,7 +70,7 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
-- **The vast dungeons (#368)**: tested offline and pictured headless only (about 160 pictures of six dungeons' great
+- **The vast dungeons (#368)**: tested offline and pictured headless only (about 170 pictures of seven dungeons' great
   spaces, chambers, collapses, rubble, murals, relics and seal arenas). Unplayed: the leaps, climbs and moving slab by
   hand, a Crossing opened by a company in a live room, a collapse's crush and sound, a waterfall heard, and the CC0
   pack's look on a real GPU.
@@ -232,9 +232,17 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
-- **The vast dungeons (#368)**: the merge waits on the owner's yes. Asked with it: the CC0 authors in the credits; a
-  standing colossus worn as the CC0 giant, which needs wider parts in the rules; brighter chambers and arenas; and a
-  push to a branch running the publishing workflows with the bucket's token (a rule for keys and deploys).
+- **The vast dungeons (#368)**: the merge waits on the owner's yes. Asked with it: a standing colossus worn as the CC0
+  giant, which needs wider parts in the rules; brighter chambers and arenas; and a push to a branch running the
+  publishing workflows with the bucket's token (a rule for keys and deploys). Not yet asked: the CC0 authors in the
+  credits.
+- **The vast dungeons' audit** (branch `ccr-c395a90a-rpg9tc`, #368's head and the audit's commits: its fixes, the
+  notes made exact, a flood's shaft of light and waterfall ending on its water): onto #368's branch, or a pull request
+  of its own? CI has not run on it. Its questions for the owner: the toppled CC0 giant reads as banded stone barrels,
+  squeezed narrow into the stone it lies as; 18 of the 47 model picks and the 3 textures are worn nowhere; a story
+  mission's way down and the passages under the ground get no great space; the mirror publishes before the build is
+  checked; and the CC0 tools' fixes (a relief's crop and its open back, a stale slim copy missed, the picks' test, a
+  shape cut to nothing) wait on a yes to push `tools/dungeon`, whose push publishes.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -331,7 +339,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 - **Left by the vast dungeons' audit (#368)**, found and not fixed, each in the pull request's "Left open": the
   levers and wheel not solid, a still foe holding a collapse, the page's aim passing what the room's shots meet, the
-  pit as a tall guard, the beams' feet under a flood, Zelda's moved blocks and lowered water, and weak collapse tests.
+  pit as a tall guard, Zelda's moved blocks and lowered water, and weak collapse tests. The reach door's `setSection`
+  (a section's ring, spawns and fall zones) has no caller on the page.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
