@@ -1,11 +1,13 @@
 ---
 id: 552
 title: "Parallel workers' parts each passed their own laws; where two parts meet (a mural on a collapse's wall, two walk_of methods, two GREAT_BRAZIER consts) only the lead's merge found it"
-status: open
+status: actioned
 skill: []
 target_file: ["bible/03-Code/Toolkit.md"]
 siblings_checked: checked — instance-specific, no propagation
 session_context: No Shores session 2026-12-03 (vast dungeons, PR #368: merges of the collapses, grandeur and murals branches)
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Toolkit.md: parallel parts of one system name their private helpers with the part's own word; each pair laying into the same rooms gets one law of how they keep clear, seen failing first."
 ---
 
 **Issue.** Four workers built the parts of one feature in parallel worktrees from the same base. Each committed with

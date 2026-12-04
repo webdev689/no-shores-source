@@ -1,11 +1,13 @@
 ---
 id: 519
 date: 2026-12-01
-status: open
+status: actioned
 kind: rule-miss
 skill: []
 target_file: ["CLAUDE.md", "bible/02-Systems/Sprite Forge.md"]
 siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
+resolved: 2026-12-04
+resolution: "#385 (f69164ca): pre-push refuses a push to a branch other than main that changes a render request, naming the runner, the jobs and their most minutes; ALLOW_RENDER=1 with the owner's yes (pre-push:7, :214); test push-render-test.sh."
 ---
 # A render question named the drawing, not where it runs
 

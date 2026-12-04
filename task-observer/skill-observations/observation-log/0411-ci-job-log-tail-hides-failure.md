@@ -1,7 +1,7 @@
 ---
 id: 411
 title: "The GitHub MCP job log keeps only its last 5000 lines, so a node --test failure early in the page check is out of reach"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "no-shores-source, reading a failed CI run"
 date: 2026-11-30
 session_context: "PR #301's check (page) failed with one of 6381 TypeScript tests; the TAP summary at the log's end names no test, and its `not ok 5571` sat at line ~33957 of 39060."
 parked_until:
-resolved:
-resolution:
 reference:
 commands_verified: "mcp__github__get_job_logs tail_lines 150 and 40000 (run: both returned at most the last 5000 lines, from test 5586 on); gh api repos/webdev689/no-shores-source/actions/jobs/141600044195/logs (run by a sub-agent: the whole log, the failure found)"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Toolkit.md: a whole job log with gh api .../jobs/<id>/logs > file, then grep (the summary may name no test)."
 ---
 
 **Issue:** Toolkit.md says to read every failed run you caused, and the cloud session's GitHub rules point at the

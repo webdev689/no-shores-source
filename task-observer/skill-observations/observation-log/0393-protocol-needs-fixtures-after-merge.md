@@ -1,7 +1,7 @@
 ---
 id: 393
 title: "The protocol crate will not compile in a fresh worktree or after a merge of main until npm ci and the schema/fixtures step regenerate it"
-status: open
+status: actioned
 type: friction
 skill: []
 proposes_skill: []
@@ -11,11 +11,11 @@ area: "workers"
 date: 2026-11-29
 session_context: "foes-answer audit round; life-skills build session 2026-12-03 (Explore nodes worker)"
 parked_until:
-resolved:
-resolution:
 proposed_rule: "Briefs that merge main say: run npm run -s fixtures before any cargo test."
 reference: "foes-answer report, rounds 2 and 3, 2026-11-29"
 commands_verified: "worker's own report"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Brief template: fixtures before any test."
 ---
 
 ## Instance 2026-12-03 (life-skills build, Explore nodes worker)

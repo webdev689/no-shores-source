@@ -1,7 +1,7 @@
 ---
 id: 370
 title: "A real-node test stood a patrol's room in an order the node's file never does, so a placement rule on ways had nothing to read"
-status: open
+status: actioned
 type: open-source
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "tests"
 date: 2026-11-29
 session_context: "Saltgrass design pass (dungeon entrances off roads): crates/room/tests/landings_safe.rs stood the room and called start_patrol without set_paths, set_landings or set_beacons, which room-wasm's open_node sets first; the box test passed while three entrances stood 2.6 to 4.3 m from a way's middle. The test now builds the room in open_node's order (patrol_room)."
 parked_until:
-resolved:
-resolution:
 reference: "crates/room/tests/landings_safe.rs patrol_room; crates/room-wasm/src/node_door.rs open_node"
 commands_verified: "run: cargo test -p room --test landings_safe on the old entrances.rs failed with 'entrance 0 70.67 m off' once the test set the ways"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Testing.md: a fixture standing up what a production opener builds calls the opener, or follows its calls in its order and names it."
 ---
 
 **Issue:** A test reproducing production state by hand (a room from a baked node) skipped setters the production

@@ -23,3 +23,5 @@ commands_verified: "gh api .../artifacts/<id>/zip refused by the proxy (run); gh
 **Suggested improvement:** say so in the Toolkit note beside the mirror line, so the next render plans for it from the start.
 
 **Principle:** record a platform limit where the next plan is made, not only where it was hit.
+
+Partly done by #385 (f69164ca) (2026-12-04 review): Sprite Forge.md:294-301 and Toolkit.md:196 say a session cannot make a release and the mirror's stage.yml makes it from a stage-<hex> branch. Left: the mirror's redraw.yml (C18) needs webdev689/no-shores-forge attached to a session.

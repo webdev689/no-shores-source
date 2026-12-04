@@ -1,7 +1,7 @@
 ---
 id: 485
 title: "A fix that moved one writer of shared per-frame state (the page's audio listener) missed that another writer sets it later in the same frame and wins"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,6 +11,8 @@ area: "fixes to state that several systems write each frame"
 date: "2026-12-03"
 session_context: "Branch ccr-63266875-wd5rpn, PR #370. The first pass placed a boarded deck's blows and ear through the ship (worldSounds.ts, WorldFrame.laid) and tested worldSounds alone. The audit found the ambience's frame runs after it every frame and stood the listener again at 3 m over the walker's feet, facing the sea camera, with the walker as the frame's origin, so the worldSounds fix was overwritten in the game. Fixed in commit 5c2da663 (Boarding.heard; ambience atSea voyage.head) with a test on the ambience side."
 commands_verified: "traced: client/src/combat/worldSounds.ts:251 listen(...) then client/src/game/audio/ambience/ambience.ts frame() listen(ear, heard.ear, heard.yaw, heard.origin), called after the foot frame from seaFrames.ts; ambience.test.ts new test fails with the ambience change stashed (17/18)."
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Testing.md: a fix to state several systems set each frame is made at the last writer, or every writer agrees (grep every writer, order them by the frame loop)."
 ---
 
 When a change sets shared state that more than one system writes in a frame (here `listen` on the one page

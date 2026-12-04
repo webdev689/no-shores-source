@@ -1,7 +1,7 @@
 ---
 id: 436
 title: "A new dice roll added to a shared pay path shifts every seed-pinned roll after it"
-status: open
+status: actioned
 type: internal
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "no-shores-source, rules changes that add a roll"
 date: 2026-11-30
 session_context: "The furniture-sources worker (a worker's OBSERVATIONS line) added a unique-furniture roll to count_run; 4 run_room_tests failed because the cache's pinned rolls moved. Fixed by rolling only where a piece can come, after the pay."
 parked_until:
-resolved:
-resolution:
 reference:
 commands_verified: "cargo test -p room (worker's run: 4 run_room_tests failed, then passed after the roll moved)"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Testing.md: a new roll shifts the pinned rolls after it."
 ---
 
 **Issue:** Rolls drawn from one character's dice in sequence make a new roll in a shared path shift later rolls; the

@@ -1,7 +1,7 @@
 ---
 id: 499
 title: "A test that something stays put must start it where the move it guards against would show"
-status: open
+status: actioned
 type: pattern
 skill: []
 proposes_skill: []
@@ -11,12 +11,12 @@ area: "tests"
 date: 2026-12-03
 session_context: "The sea's 'ship stays where it was kept' test kept the ship at the Beacon Shore's anchorage, the same place a patrol zone left would move it, so counting Underbough a patrol zone left it passing. Kept off the Weirlands, the same mutation fails it."
 parked_until:
-resolved:
 resolved_by:
-resolution:
 proposed_rule: "For each new list entry in a 'nothing changes' test, mutate the code so that entry would change it and see the test fail; where it does not, move the fixture's start away from where the change would put it."
 reference: "crates/room/src/sea_keeping_tests.rs:555"
 commands_verified: "cargo test -p room --lib back_from_anything"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Testing.md: a test that something stays put starts it away from where the guarded-against change would put it, and is seen to fail with that change made."
 ---
 
 A no-change test whose start equals the changed result cannot fail.

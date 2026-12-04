@@ -1,11 +1,13 @@
 ---
 id: 545
 title: "The command-output condenser shortened `ls` and `git log -S` results a worker needed whole"
-status: open
+status: actioned
 skill: []
 target_file: ["/root/.claude/RTK.md"]
 siblings_checked: checked — instance-specific, no propagation
 session_context: No Shores session 2026-12-03 (vast dungeons, page worker's report)
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Toolkit.md rtk row: the condenser shortens git log -s."
 ---
 
 **Issue.** The page worker reported that the output condenser shortened some `ls` and `git log -S` results, which

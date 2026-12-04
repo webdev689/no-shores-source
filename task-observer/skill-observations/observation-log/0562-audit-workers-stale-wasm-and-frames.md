@@ -30,3 +30,5 @@ tests takes about 4m45s.
 or daylight rule; the worker brief carries the worktree lines (as 0496 proposes).
 
 Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): (1) builtFile refuses a client/public/room.wasm older than its module or the module's sources (server/builtForTests.ts:35-48; every room.wasm test reads through it but roomsDeploy's name check); (4) the worktree shell lines come from the SubagentStart hook (kit/install-all.sh:136-141); left: (2) one room-side helper for where a room's sky is drawn; (3) the node:test "# " diagnostic-line note
+
+Partly done by #386 (7d11ee98) (2026-12-04 review): point 3 in Testing.md (node:test prints a test's console.log as `# ` lines: never filter a test log with `^#`). Left: point 1 (stale room.wasm), point 2 (where a room's sky is drawn, 0497's point 2), point 4.

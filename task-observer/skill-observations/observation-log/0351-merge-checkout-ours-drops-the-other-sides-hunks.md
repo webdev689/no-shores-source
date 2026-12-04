@@ -1,7 +1,7 @@
 ---
 id: 351
 title: "Resolving a conflicted file with git checkout --ours dropped the other branch's non-conflicting hunks in it"
-status: open
+status: actioned
 type: open-source
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "merging a long-lived branch onto main"
 date: 2026-11-27
 session_context: "Saltgrass fold-in session: merging ccr-0567dd6d-1v0ppa-saltgrass onto main; agree_node.rs and nodeWindow.test.ts conflicted only on the pinned hash line, and checkout --ours took main's whole file, losing the branch's new whaleback start and Saltgrass bounds; agree_node then failed and looked like a pre-existing defect."
 parked_until:
-resolved:
-resolution:
 reference: "commit 73837ba9 on claude/saltgrass-layout-fixes-ejim9h restores the hunks"
 commands_verified: "run: git merge-file -p --ours <ours> <base> <theirs> rebuilt both files with only the conflict hunk taken from main; cargo test -p room --test agree_node then passed"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Branches and Merging.md: merging by hand keeps both sides' hunks; commands reproduced in scratch repos."
 ---
 
 **Issue:** Two test files conflicted on one line each (a pinned hash main had moved to a shared fingerprints file). I resolved them with `git checkout --ours <file>`, which replaces the whole file with main's copy, so the branch's other, non-conflicting edits in the same files (a new start point and new bounds) were silently lost. The test then failed after the merge and read as a defect the branch already had, costing a worktree build to rule out.

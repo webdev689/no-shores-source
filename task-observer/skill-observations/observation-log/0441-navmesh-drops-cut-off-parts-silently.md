@@ -17,3 +17,5 @@ proposed_rule: "A new walkable piece (a stair, a gallery, a deck) ships with a p
 reference: "PR #321, worker widows-walk OBSERVATIONS"
 commands_verified: "the worker's widows_walk navmesh test (path up the stair and round the gallery) failed until the rail gap and gallery height were fixed"
 ---
+
+Partly done by #386 (7d11ee98) (2026-12-04 review): Testing.md: the navmesh half (crates/navmesh/src/lib.rs:140). Left: the collision half (STEPPED_OVER_M exists only in a test).

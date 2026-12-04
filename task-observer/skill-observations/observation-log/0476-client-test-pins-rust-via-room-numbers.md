@@ -1,11 +1,13 @@
 ---
 id: 476
 date: 2026-12-03
-status: open
+status: actioned
 type: tool-misfire
 skill: []
 target_file: ["bible/03-Code/Testing.md"]
 siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Testing.md: CI's page part writes target/protocol/ only with the fixtures writers (toolchain.rs), so a client test reads only a file one of them writes, checked on a fresh target/protocol/."
 ---
 # A client test pinned to a fixture CI's page runner never writes
 

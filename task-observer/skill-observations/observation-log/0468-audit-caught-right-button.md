@@ -1,11 +1,13 @@
 ---
 id: 468
 date: 2026-12-02
-status: open
+status: actioned
 skill: []
 target_file: ["bible/03-Code/Testing.md"]
 kind: correction
 siblings_checked: "none: the target is a repo file, not a skill; no family applies (checked at the 2026-12-04 review)"
+resolved: 2026-12-04
+resolution: "#386 (7d11ee98): Testing.md: a change gated on a DOM event lists and tests each input that should pass it; click is the left button alone."
 ---
 # An independent audit caught a gap a self-review and headless runs missed
 

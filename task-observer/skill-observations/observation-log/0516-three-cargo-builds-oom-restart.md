@@ -24,3 +24,5 @@ met the kernel's out-of-memory notice twice while the lead's cargo tests ran. No
 memory; the one-build rule does not cover them.
 
 Partly done by #381 (4e368be0) (2026-12-04 review): one build at a time (kit/cargo-lock.sh:21) holds memory to one build; left: no CARGO_BUILD_JOBS export, the `cargo clean -p <crate>` cure for undefined hidden symbols is unwritten (grep "cargo clean" over bible and tools: empty), node test runs take no lock
+
+Partly done by #386 (7d11ee98) (2026-12-04 review): Toolkit.md: a build killed midway (undefined hidden symbols) is cured by cargo clean -p <crate> in the failing profile. Left: no CARGO_BUILD_JOBS export; node test runs share the memory.

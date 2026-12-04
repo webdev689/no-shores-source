@@ -17,3 +17,5 @@ proposed_rule: "Either redraw.yml tars each job onto a mirror release as lattice
 reference: "PR #325, mirror run 46575201997"
 commands_verified: "gh api repos/webdev689/no-shores-forge/actions/artifacts/<id>/zip: 403 agent proxy for productionresultssa19; after the host was allowed, all 24 downloaded (714 MiB)"
 ---
+
+Partly done by #385 (f69164ca) (2026-12-04 review): Sprite Forge.md:299-301: a mirror run's outputs reach a session only as release assets. Left: the mirror's redraw.yml (C18), which needs webdev689/no-shores-forge attached.

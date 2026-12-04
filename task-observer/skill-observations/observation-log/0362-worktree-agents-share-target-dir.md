@@ -32,3 +32,5 @@ with "the content file: NotFound" until `cargo clean --release -p dungeon -p roo
 that cleans those two packages afterwards would close it.
 
 Partly done by #381 (4e368be0), #382 (5a456230) (2026-12-04 review): a read-only reviewer gets its own target/ copy, never a link (kit/workers/page-worker-setup.sh:14,18-24; Toolkit.md:148-152), and a CARGO_TARGET_DIR in another checkout is refused (kit/hooks/rtk-guard.py:204-214); left: the `cargo clean -p room -p dungeon` cure after removing worktrees is unwritten and no kit removal step runs it
+
+Partly done by #386 (7d11ee98) (2026-12-04 review): Toolkit.md: the cargo clean -p cure for a killed build. Left: a removed worktree's build scripts in the shared target/ (NotFound), unchecked in this pass.

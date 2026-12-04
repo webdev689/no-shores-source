@@ -1,7 +1,7 @@
 ---
 id: 563
 title: "The figures workflow publishes a strip a runner drew solid black, and nothing checks for one"
-status: open
+status: actioned
 type: tool-clash
 skill: []
 proposes_skill: []
@@ -11,10 +11,10 @@ area: "forge"
 date: 2026-12-04
 session_context: "PR #369: figures run 47242805074 drew the life skills' four moves; a live Test Ground check showed the felling figure's shirt black."
 parked_until:
-resolved:
-resolution:
 reference: "PR #369, commit f36fd3069"
 commands_verified: "all 4098 new colour strips of run 47242805074 measured from the published packs (5 black, light 0-8); shirt_long_v fell redrawn here with the scratch Blender module: light 8-232, the same 17121 texels"
+resolved: 2026-12-04
+resolution: "#385 (f69164ca): forge_publish.py figures refuses a colour strip drawn dark while its layer's idle strip is not, naming layer and move (tools/forge_dark.py; Sprite Forge.md:280-282); figures.yml runs the DarkStrip tests before any lay-in. Threshold 16 is Claude's call."
 ---
 **Issue:** Run 47242805074 published five strips (male: shirt_long_v, peasant_blouse, casual_dress_plated and
 evening_gown_plated in fell; khajiit_suit in quarry) whose every drawn texel is black (light 0 to 8), while each
