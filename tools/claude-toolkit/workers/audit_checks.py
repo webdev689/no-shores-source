@@ -185,7 +185,13 @@ def never_fails(wt, base, diff, files, dirty, report=''):
     cannot fail. A test the report names on a "not needed, because" line is not run. Run in the worktree, which must be
     clean; every file comes back from HEAD after."""
     text = open(report).read().lower() if report and os.path.exists(report) else ''
-    said = [l for l in text.splitlines() if 'not needed, because' in l]
+    items = []   # a list item wrapped over several lines reads as one
+    for l in text.splitlines():
+        if items and l[:1].isspace() and l.strip():
+            items[-1] += ' ' + l.strip()
+        else:
+            items.append(l)
+    said = [i for i in items if 'not needed, because' in i]
     tests = {f: [n for n in names if not any(n.lower() in l for l in said)] for f, names in new_tests(diff).items()}
     tests = {f: names for f, names in tests.items() if names}
     code = [f for f in files if not TEST.search(f) and not f.endswith('.md')]

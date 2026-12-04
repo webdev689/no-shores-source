@@ -71,7 +71,7 @@ if len(said) != 1 or 'always holds' not in said[0] or 'adds two numbers' in said
     fail('only the test that passes on the base\'s code is NEVER FAILS: ' + str(said))
 if sh('git', 'status', '--porcelain') != before or 'a + b' not in open(os.path.join(wt, 'client/src/sum.mjs')).read():
     fail('the worktree did not come back as it was')
-open(report, 'w').write('- always holds: Not needed, because it guards future merges\n')
+open(report, 'w').write('- always holds and\n  the like: Not needed, because it guards future merges\n')
 if a.never_fails(wt, base, diff, files, [], report): fail('a test the report excuses was still marked')
 if a.never_fails(wt, base, diff, files, ['?? x']) != ['NEVER FAILS not checked: the worktree has uncommitted files']:
     fail('a dirty worktree was reverted')
