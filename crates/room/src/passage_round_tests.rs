@@ -2,8 +2,8 @@
 //! meanwhile a diver whose fight there is done may still light its lamp.
 
 use super::passage_deal::AGAIN_TICKS;
-use super::passage_foes::CLEAR_M;
 use super::passages_tests::{diver, kill_all, refusal, run, stand_at, zone_room};
+use crate::forest_waves::forest_foes::CLEAR_M;
 use crate::{PassageAsk, PlayerId, Room};
 use combat::sight::apart;
 use gear::dive::Route;

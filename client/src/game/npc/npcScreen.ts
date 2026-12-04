@@ -27,7 +27,7 @@ import { type FigureKind, keeperFigure } from './npcFigure.ts';
 import { letterPresses, mailOpened, mailPage } from './mailPage.ts';
 import { keeperMarkSvg } from './npcMarks.ts';
 import { TAKE, athericOfferNode } from './athericOffer.ts';
-import { athericOffered, athericTalkAt } from '../passages/athericBounty.ts';
+import { athericOffered, athericTalkAt } from '../athericBounty.ts';
 import { type Asked, answeredWith, nameOf } from './npcLines.ts';
 import { hush, keeperSays, sayInScreen, screenOpened, speechBand } from './npcSpeech.ts';
 import { type KeeperLook, coinGlyph, rowsNode } from './npcTiles.ts';

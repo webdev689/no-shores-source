@@ -611,7 +611,6 @@ dependencies = [
  "isle",
  "libm",
  "movement",
- "passage",
  "reach",
  "serde",
  "serde_json",

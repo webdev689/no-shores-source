@@ -1,9 +1,8 @@
 //! Explore's forest's doors: the tract a hub town's week's trip stands at a depth, laid whole, and its ground, both
 //! laid by the `wilds` crate from the hub, the week and the depth alone, so a page draws the forest the room lays.
 
-use crate::hand_over;
 use crate::isle_door::nodes_json;
-use crate::passage_door::text_at;
+use crate::{hand_over, text_at};
 use room::forest_dead::DeadKind;
 use serde_json::json;
 use std::cell::RefCell;

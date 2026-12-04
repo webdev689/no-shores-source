@@ -27,7 +27,8 @@ import {
   SHUT,
 } from './roomTimes.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
-import { openForestRoom, openPassageRoom, passagesOf, websOn } from './passageHost.ts';
+import { openForestRoom } from './forestHost.ts';
+import { openPassageRoom, passagesOf, websOn } from './passageHost.ts';
 import {
   breachAsk,
   breachRun,

@@ -3,14 +3,16 @@
 // built by the same rules the zone's room is built by, so the page draws and predicts on the room's own ground. Every
 // point of a zone is in the zone's own frame: metres, x east, y south, z up.
 import { exportsOf } from '../../../server/roomExports.ts';
-import { answerChecks, askRoom, type Raw, u32 } from './roomAnswers.ts';
-
-export type Point2 = readonly [number, number];
-/** A module set in a zone, as an island's placement is: its number in the islands' contract, its base's middle
- *  (x, y, z), the bearing it faces, its size and its lift. */
-export type IslePlacement = readonly [number, number, number, number, number, number, number];
-/** A solid: west, north, east, south, top. */
-export type IsleBlock = readonly [number, number, number, number, number];
+import {
+  answerChecks,
+  askRoom,
+  type IsleBlock,
+  type IslePlacement,
+  type Point2,
+  type Raw,
+  readHeights,
+  u32,
+} from './roomAnswers.ts';
 
 /** A zone's deal: a skirmish, one of the seven missions, a vault, a vein, a reliquary or its lamp. */
 export type PassageDeal =
@@ -275,24 +277,8 @@ export function readPassagePlan(answer: string): PassagePlan | null {
   };
 }
 
-/** Reads an above-ground zone's ground (`movement::Heights::to_floats`, little-endian) as its numbers, as an island's
- *  are held, or throws if they are no grid; empty bytes (a zone under ground) are null. */
-export function readPassageHeights(bytes: Uint8Array): Float64Array | null {
-  if (bytes.length === 0) return null;
-  if (bytes.length % 8 !== 0) fail(`ground of ${bytes.length} bytes is no whole count of numbers`);
-  const floats = new Float64Array(bytes.slice().buffer);
-  // A grid's west, north, cell, columns and rows, then a height for each of its cells.
-  const [columns = NaN, rows = NaN] = [floats[3], floats[4]];
-  if (
-    !Number.isInteger(columns) ||
-    !Number.isInteger(rows) ||
-    columns < 2 ||
-    rows < 2 ||
-    floats.length !== 5 + columns * rows
-  )
-    fail(`ground of ${floats.length} numbers is no grid`);
-  return floats;
-}
+/** Reads an above-ground zone's ground as its numbers (`readHeights`); empty bytes (a zone under ground) are null. */
+export const readPassageHeights = (bytes: Uint8Array): Float64Array | null => readHeights(bytes, fail);
 
 /** The room module's exports the passages' doors use. */
 interface PassageExports {

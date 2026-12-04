@@ -2,15 +2,15 @@
 // dailies: a card of its own for each one held or finished, its Atheric's name, what started it (the find or the
 // keeper), and its steps (content/gear/atheric_bounties.json), each done, under way with its count, or still to come,
 // a step of pieces with each piece ticked once held. A keeper's own quest is offered on their screen.
-import bounties from '../../../../content/gear/atheric_bounties.json' with { type: 'json' };
-import items from '../../../../content/gear/items.json' with { type: 'json' };
-import type { AthericBountyState } from '../../network/passageMessages.ts';
-import type { Node } from '../../ui/node.ts';
-import { RARITIES } from '../../player/gear.ts';
-import { gauge } from '../bountyTiles.ts';
-import { INK, words } from '../gearNodes.ts';
-import { iconNode } from '../journalIcons.ts';
-import { keeperOf } from '../keepers.ts';
+import bounties from '../../../content/gear/atheric_bounties.json' with { type: 'json' };
+import items from '../../../content/gear/items.json' with { type: 'json' };
+import type { AthericBountyState } from '../network/athericMessages.ts';
+import type { Node } from '../ui/node.ts';
+import { RARITIES } from '../player/gear.ts';
+import { gauge } from './bountyTiles.ts';
+import { INK, words } from './gearNodes.ts';
+import { iconNode } from './journalIcons.ts';
+import { keeperOf } from './keepers.ts';
 
 /** The Atheric rarity, whose colour the card's name wears. */
 const ATHERIC = RARITIES[4];

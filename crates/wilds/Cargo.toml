@@ -13,10 +13,9 @@ serde.workspace = true
 serde_json.workspace = true
 libm.workspace = true
 
-# Only to check that a body walks each block from its way in to its way on, as a passage's zone is checked, that its
-# sites stand inside its rings, and that each forest lies past a hub town of the world's regions.
+# Only to check that a block's sites stand inside its rings, and that each forest lies past a hub town of the world's
+# regions.
 [dev-dependencies]
-passage = { path = "../passage" }
 reach = { path = "../reach" }
 world = { path = "../world" }
 

@@ -29,25 +29,18 @@ import type { Interface } from '../../ui/ui.ts';
 import type { Quest } from '../tasks.ts';
 import { answerText } from '../../player/gear.ts';
 import { type ForestDoors, type ForestTract, startForestDoors, tractBlocks } from '../../rules/forestRules.ts';
-import { AWAITING, gearOf } from '../passages/passageAsks.ts';
-import {
-  type Copies,
-  grounded,
-  joinPassage,
-  joiner,
-  onwardBackOrHome,
-  opener,
-  solidBlocks,
-} from '../passages/passageEnter.ts';
+import { type Copies, grounded, joinCopies, joiner, onwardBackOrHome, opener, solidBlocks } from './roomJoin.ts';
 import { type DeadBlock, ForestDeadShown } from './forestDead.ts';
 import { tractIsle } from './forestIsle.ts';
 import { pondField } from './forestPond.ts';
 import {
   atDoor,
   atRide,
+  AWAITING,
   blockAsk,
   blockPlace,
   cameInto,
+  gearOf,
   type Going,
   heldTo,
   HOME_HOLD_S,
@@ -64,7 +57,7 @@ const UNANSWERED = 'No answer. Try again.';
 /** How long the page waits on the room's answer to an ask of the forest before saying it did not come, seconds. */
 const ANSWER_WAIT_S = 10;
 
-/** What the forest asks of the game: much as the passages ask (`PassageHost`), and the veil a way is gone behind. */
+/** What the forest asks of the game, and the veil a way is gone behind. */
 export interface ForestHost {
   readonly module: Promise<WebAssembly.Module>;
   readonly context: FootContext;
@@ -102,7 +95,7 @@ interface InBlock {
 }
 
 /** A block's rooms, joined copy by copy: the kept character's trip is in this very block. */
-const BLOCKS: Copies = {
+export const BLOCKS: Copies = {
   most: FOREST_COPIES,
   full: FOREST_FULL,
   kept: (name, { trek }) => trekIn(forestRoom(name), trek),
@@ -123,7 +116,7 @@ async function enterBlock(context: FootContext, block: InBlock, minute: number, 
   };
   const told = (sent: GearState) => void (gear.gear = sent);
   const link = context.rooms
-    ? await joinPassage(block.room, joiner(opener(context, heard, told), BLOCKS), BLOCKS)
+    ? await joinCopies(block.room, joiner(opener(context, heard, told), BLOCKS), BLOCKS)
     : await RoomThread.openForest(await context.roomModule, ask, heard, told, trek);
   const open = (received: (snapshot: Snapshot) => void) => ((hear = received), link);
   // Its ground stands under its modules everywhere, so their blocks reach down past it, as a hollow's do.

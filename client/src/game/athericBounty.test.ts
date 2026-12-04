@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { wordsIn } from '../../ui/uiForTests.ts';
+import { wordsIn } from '../ui/uiForTests.ts';
 import {
   athericCardNode,
   athericCards,

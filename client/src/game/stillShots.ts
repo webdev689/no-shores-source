@@ -1,11 +1,11 @@
 // A place drawn alone's still water (a forest block's pond) over a picture drawn headless, as the game's scene draws
 // it: the water's pass with no sea (`WaterView`), its sky, haze and surface over the land drawn first. The game never
 // imports it.
-import { type Gpu, TEXTURE_USAGE } from '../../gpu.ts';
-import type { ShadowMap } from '../../shadow.ts';
-import type { ShoreField } from '../../water/shore.ts';
-import { dropPatchWater, type PatchWater, WaterView } from '../../water/waterView.ts';
-import { frameOf, type Shot } from '../camera.ts';
+import { type Gpu, TEXTURE_USAGE } from '../gpu.ts';
+import type { ShadowMap } from '../shadow.ts';
+import type { ShoreField } from '../water/shore.ts';
+import { dropPatchWater, type PatchWater, WaterView } from '../water/waterView.ts';
+import { frameOf, type Shot } from './camera.ts';
 
 /** How far the clear air lets the eye see, metres: the game's scene's least. */
 const CLEAR_AIR_M = 16_000;

@@ -6,8 +6,8 @@
 use crate::asks::{OUT_OF_REACH, answer_code};
 use crate::finds::{Chest, Finds, Holder, Standing};
 use crate::forest_room::Forest;
+use crate::forest_waves::forest_foes::roster_of;
 use crate::garrison::{Group, draws_of, index, node_seed};
-use crate::passages::passage_foes::roster_of;
 use crate::{PlayerId, Room};
 use ::foes::Rank;
 use combat::sight::apart;
@@ -120,12 +120,13 @@ fn bands_of(kind: &str, posts: usize, depth: u8, draws: &mut Mulberry32) -> Vec<
     }
 }
 
-/// The levels a block's foes stand at: its hub town's island's band, raised by its depth as a passage zone's is.
+/// The levels a block's foes stand at: its hub town's island's band, raised by its depth (`gear::band::depth_levels`).
 #[must_use]
 pub fn forest_levels(hub: &str, depth: u32) -> Option<(u8, u8)> {
+    use gear::band::{DEPTHS, depth_levels};
     let region = world::regions::of_node(hub)?;
     let band = gear::world::island_levels(&region.island)?;
-    Some(passage::levels(band, u8::try_from(depth.min(u32::from(passage::DEPTHS))).unwrap_or(passage::DEPTHS)))
+    Some(depth_levels(band, u8::try_from(depth.min(u32::from(DEPTHS))).unwrap_or(DEPTHS)))
 }
 
 /// The place whose table a hub town's forest pays from, by its key in the tables: its region's (its name's words but

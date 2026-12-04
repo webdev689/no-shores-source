@@ -3,7 +3,7 @@
 //! on the same ground.
 
 use crate::dungeon_door::layout_json;
-use crate::hand_over;
+use crate::{hand_over, text_at};
 use passage::{Door, Laid, Plan, Web, Zone};
 use serde_json::{Value, json};
 use std::cell::RefCell;
@@ -188,15 +188,6 @@ pub fn zone_heights(island: &str, week: u64, number: u16) -> Vec<u8> {
         Laid::Under(_) => Vec::new(),
     });
     floats.unwrap_or_default().iter().flat_map(|number| number.to_le_bytes()).collect()
-}
-
-/// The text written at `address`.
-///
-/// # Safety
-/// `address` must point at `length` readable bytes.
-pub(crate) unsafe fn text_at(address: *const u8, length: usize) -> String {
-    // SAFETY: the caller promises `length` readable bytes at `address`.
-    String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned()
 }
 
 /// An island's week's web as JSON (`web_json`), its island's id written at `address`.

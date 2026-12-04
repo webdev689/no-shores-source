@@ -54,7 +54,7 @@ code:
   - client/src/network/passageMessages.ts#passageSeenOf
   - client/src/network/passageRoomDoor.ts#passageAsk
   - server/roomNames.ts#passageRoomName
-  - client/src/game/passages/passageEnter.ts#joinPassage
+  - client/src/game/explore/roomJoin.ts#joinCopies
   - client/src/game/passages/passageGame.ts#PassageGame
   - client/src/game/passages/passageEnter.ts#enterZone
   - client/src/game/passages/passageReach.ts#mouthAt
@@ -72,7 +72,7 @@ code:
   - client/src/game/passages/passageWords.ts#dealTracker
   - client/src/game/passages/passageWaypoint.ts#passageWaypoint
   - client/src/game/passages/passagePanels.ts#MouthsCardView
-  - client/src/game/passages/athericBounty.ts#athericCards
+  - client/src/game/athericBounty.ts#athericCards
   - client/src/game/passages/passageShots.ts#zoneShot
   - server/roomNames.ts#passageRoom
   - server/arrival.ts#arrives

@@ -29,7 +29,7 @@ import { SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { rarityNamed } from './npc/npcWares.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { pennantOf } from './journalWords.ts';
-import { athericCards, athericFinds } from './passages/athericBounty.ts';
+import { athericCards, athericFinds } from './athericBounty.ts';
 import { iconSvg } from './journalIcons.ts';
 
 /** One gain: what merges with the same gain shown already, its name, how many, and how it is drawn. */

@@ -143,10 +143,12 @@ fn open_course(bytes: &[u8], room_on: fn(Vec<Block>, (f64, f64)) -> Room) -> boo
 }
 
 /// Why the open room takes no player: a locked node's says so, a passage zone's or a forest's block's once its week
-/// turned; else None.
+/// turned, judged as each join comes; else None.
 pub fn refusal() -> Option<String> {
     with_open(|opened| match opened {
-        Opened::Land { room, refusal, .. } => passage_room_door::refusal_of(room, refusal.as_deref()),
+        Opened::Land { room, refusal, .. } => {
+            refusal.clone().or_else(|| passage_room_door::shifted(room)).or_else(|| forest_room_door::turned(room))
+        }
         Opened::Sea(_) | Opened::Fleet(_) => None,
     })
     .flatten()
@@ -345,6 +347,15 @@ fn hand_over(bytes: Vec<u8>) -> u64 {
     let length = u32::try_from(bytes.len()).expect("an answer fits in 4 GB");
     let address = u32::try_from(Box::into_raw(bytes).cast::<u8>() as usize).expect("WebAssembly addresses are 32 bits");
     (u64::from(address) << 32) | u64::from(length)
+}
+
+/// The text written at `address`.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes.
+pub(crate) unsafe fn text_at(address: *const u8, length: usize) -> String {
+    // SAFETY: the caller promises `length` readable bytes at `address`.
+    String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned()
 }
 
 /// Reserves `length` bytes for JavaScript to write into.

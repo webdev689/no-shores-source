@@ -10,7 +10,7 @@ import { kindOf } from '../compendium/gearTabs.ts';
 import { kindSvg } from '../compendium/kindGlyphs.ts';
 import { INK, over, svgNode } from '../gearNodes.ts';
 import { SAID } from '../quests/questCard.ts';
-import { athericCardNode, athericKind, athericOffered, offerWords } from '../passages/athericBounty.ts';
+import { athericCardNode, athericKind, athericOffered, offerWords } from '../athericBounty.ts';
 
 /** The press that takes the quest offered. */
 export const TAKE = 'npc-atheric-take';

@@ -1,5 +1,5 @@
-//! The passages on the wire: a player's asks of them, their dive with its haul, each island's lamps and their Atheric
-//! bounties in their gear, and a passage zone's deal in their snapshot.
+//! The passages on the wire: a player's asks of them, their dive with its haul and each island's lamps in their gear,
+//! and a passage zone's deal in their snapshot.
 
 use crate::item_wire::item_offset;
 use crate::messages;
@@ -57,12 +57,10 @@ pub fn ask_args(ask: PassageAsk, args: messages::AskArgs<'_>) -> messages::AskAr
     }
 }
 
-/// The passages' part of a player's gear: their dive, each island's lamps and their Atheric bounties, each left out
-/// when there is none.
+/// The passages' part of a player's gear: their dive and each island's lamps, each left out when there is none.
 pub type Passages<'built> = (
     Option<WIPOffset<messages::GearDive<'built>>>,
     Option<WIPOffset<flatbuffers::Vector<'built, flatbuffers::ForwardsUOffset<messages::GearIslandLamps<'built>>>>>,
-    Option<WIPOffset<flatbuffers::Vector<'built, flatbuffers::ForwardsUOffset<messages::GearAthericBounty<'built>>>>>,
 );
 
 /// A character's passages as their gear carries them on the room's day and week: the day's lamp and the week's lamps
@@ -136,23 +134,7 @@ pub fn passages_of<'built>(
         })
         .collect();
     let lamps = (!lamps.is_empty()).then(|| builder.create_vector(&lamps));
-    let held = &character.atheric_bounties;
-    let bounties: Vec<_> = held
-        .held
-        .iter()
-        .map(|(id, &(step, count))| (id, step, count, false))
-        .chain(held.finished.iter().map(|id| (id, 0, 0, true)))
-        .map(|(id, step, count, finished)| {
-            let pieces: Vec<_> =
-                held.pieces.get(id).into_iter().flatten().map(|piece| builder.create_string(piece)).collect();
-            let pieces = (!pieces.is_empty()).then(|| builder.create_vector(&pieces));
-            let id = Some(builder.create_string(id));
-            let args = messages::GearAthericBountyArgs { id, step, count, finished, pieces };
-            messages::GearAthericBounty::create(builder, &args)
-        })
-        .collect();
-    let bounties = (!bounties.is_empty()).then(|| builder.create_vector(&bounties));
-    (dive, lamps, bounties)
+    (dive, lamps)
 }
 
 /// A passage zone's deal as a player's snapshot carries it.

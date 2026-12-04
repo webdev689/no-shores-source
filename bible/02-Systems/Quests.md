@@ -81,9 +81,9 @@ code:
   - crates/room/src/atheric_quests.rs#quest_drop
   - crates/room/src/flotsam.rs#Floating
   - crates/room/src/deck_goals.rs#Goals
-  - client/src/game/passages/athericBounty.ts#athericCards
-  - client/src/game/passages/athericBounty.ts#athericFinds
-  - client/src/game/passages/athericBounty.ts#questStart
+  - client/src/game/athericBounty.ts#athericCards
+  - client/src/game/athericBounty.ts#athericFinds
+  - client/src/game/athericBounty.ts#questStart
   - client/src/game/npc/athericOffer.ts#athericOfferNode
   - crates/room/src/widows_walk.rs#keep_widows_walk
   - crates/room/src/widows_walk.rs#Walk

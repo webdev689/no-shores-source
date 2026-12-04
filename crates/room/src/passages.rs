@@ -18,8 +18,7 @@ use passage::{Current, Deal, Laid, Piece, PieceKind, Plan, Sites};
 use reach::Section;
 use std::collections::{BTreeMap, BTreeSet};
 
-/// The streams a zone's bands and its waves are drawn on, apart.
-const BAND_STREAM: u64 = 0x7061_7373;
+/// The stream a zone's waves are drawn on, apart from its bands' (`forest_foes::BAND_STREAM`).
 const WAVE_STREAM: u64 = 0x7761_7665;
 
 /// A hold of E under way at a piece: its target (a dead lamp's number, or the lamp), the tick it began, where the

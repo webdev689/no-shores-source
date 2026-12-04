@@ -6,16 +6,18 @@
 use super::*;
 use crate::shape::distance_to_segment;
 use movement::Terrain;
-use passage::Walk;
+use walk::Walk;
 
 #[path = "../../land/tests/support/pinned.rs"]
 mod pinned;
+#[path = "walk.rs"]
+mod walk;
 
 const HUB: &str = "underbough";
 /// How many seeds each tract is laid from to look for a solid on its trail: its cliffs and its cave's chamber stand by
 /// the trail's sway, which a few seeds may miss.
 const SEEDS_CHECKED: u64 = 48;
-/// How near a door a body's walk must come, metres: a passage's mouth's reach.
+/// How near a door a body's walk must come, metres: a door's reach.
 const DOOR_REACH_M: f64 = 2.5;
 /// The steepest the trail climbs or falls, rise over run, over each metre ridden: a gallop's.
 const TRAIL_STEEPEST: f64 = 0.25;
