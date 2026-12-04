@@ -704,8 +704,8 @@ table Snapshot {
   charted: [Charted];
   // On land, every airship and crown bringing foes (Arrival), whole in each snapshot while it lasts.
   arrivals: [Arrival];
-  // In a passage zone, its deal as it stands for the player; none in any other room.
-  passage: PassageSeen;
+  // Kept deprecated only so the table's field numbers hold.
+  passage: PassageSeen (deprecated);
   // At sea, with the chart: every hostile ship and standing island in the water the player's ship lies in, for the
   // held map.
   chart_marks: [ChartMark];
@@ -764,11 +764,7 @@ table Horse {
   called: bool;
 }
 
-// A passage zone's deal for one player: its key (crates/passage's `Deal::key`), whether it is done, its dead lamps
-// lit and its targets down (a bit each, in their order), the share of a Hold's ring held, the seconds left (a Hold's,
-// a Gauntlet's, or until a public deal begins again), the waves called, whether the zone's mouths are open for the
-// player and its lamp lit for them, and the hold of E under way (its target, a dead lamp's number or 255 the lamp,
-// and its share; 254 and 0 with none).
+// The deprecated snapshot field's type: nothing writes or reads it.
 table PassageSeen {
   deal: string;
   done: bool;

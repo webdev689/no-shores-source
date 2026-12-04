@@ -408,7 +408,7 @@ impl Character {
         let (whole, more) = yielded(base, before, clean);
         let amount = whole + u16::from(dice.roll(Purpose::Gather, 2) < more);
         let taken = match drawn.material {
-            Material::Island(resource) => self.find_material(Stuff::Resource(resource), amount),
+            Material::Island(resource) => self.materials.add(Stuff::Resource(resource), amount),
             Material::Ship(ship) => self.materials.ship.add(ship, amount),
         };
         self.count(&crate::triumphs::Moment::new("gathered", &[("resource", id_of(drawn.material))]));

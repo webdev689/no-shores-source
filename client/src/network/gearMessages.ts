@@ -11,7 +11,6 @@ import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMes
 import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { type AthericGearState, athericBountiesOf } from './athericMessages.ts';
-import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
 import { type GearShip, shipOf } from './shipMessages.ts';
 import { columnsOf, itemOf } from './gearItems.ts';
 
@@ -118,7 +117,6 @@ export const ASKS = {
   takeLetter: 71,
   takeAllLetters: 72,
   ...LORE_ASKS,
-  ...PASSAGE_ASKS,
   ...FOREST_ASKS,
   ...FIND_ASKS,
   ...FURNITURE_ASKS,
@@ -279,15 +277,7 @@ export interface GearNode {
  *  Fragments, Weapon and Armor Essence and Fruit of Dagon; `answer` is their last ask's (0 done), `identified` the
  *  item a Vestige last opened to, `answered` how many asks have been answered. */
 export interface GearState
-  extends
-    LoreState,
-    PassageGearState<GearItem>,
-    AthericGearState,
-    ForestGearState,
-    FindState,
-    PatrolState,
-    FurnitureState,
-    FishState {
+  extends LoreState, AthericGearState, ForestGearState, FindState, PatrolState, FurnitureState, FishState {
   readonly xp: bigint;
   readonly level: number;
   readonly prestige: number;
@@ -552,7 +542,6 @@ export function gearOf(gear: Gear): GearState {
     bountyAurem: gear.bountyAurem(),
     mail: mailOf(gear, itemOf),
     ...loreOf(gear),
-    ...passagesOf(gear, itemOf),
     ...athericBountiesOf(gear),
     ...trekOf(gear),
     ...findsOf(gear),

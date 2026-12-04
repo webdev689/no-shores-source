@@ -116,7 +116,6 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "mailSources": sources.map(|source| (format!("{source:?}"), numbered(source))),
         "wares": gear::vendor::WARES,
         "starterPieces": starter,
-        "passageRefusals": [Refusal::NoDive as u8, Refusal::FoesNear as u8],
         "burstS": naval::boost::BURST_S,
         "rechargeS": naval::boost::RECHARGE_S,
         "runOutS": naval::captain::aim::RUN_OUT_S,

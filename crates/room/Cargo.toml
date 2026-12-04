@@ -33,7 +33,6 @@ bake = { path = "../bake" }
 layout = { path = "../layout" }
 city = { path = "../city" }
 # Only for its walk of a dungeon as a body takes it (`band_measure_tests.rs`).
-passage = { path = "../passage" }
 serde_json.workspace = true
 sweep = { path = "../sweep" }
 

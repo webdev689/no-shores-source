@@ -65,6 +65,5 @@ fn the_keepers_lens_comes_from_underboughs_dungeons_caches_deeper_than_depth_ten
     assert!(!lens(&mut character, cache(FOREST, 10, false)), "not at depth 10");
     assert!(!lens(&mut character, cache(FOREST, 20, true)), "nor a questline's cache");
     assert!(!lens(&mut character, cache("tollhaven", 20, false)), "nor another forest's");
-    assert!(!lens(&mut character, At::Reliquary { island: "continent-1", depth: 20 }), "nor a passage's reliquary");
     assert!(lens(&mut character, cache(FOREST, 11, false)));
 }

@@ -26,8 +26,6 @@ pub enum Place {
     Breach(Tier),
     /// A mission's or a boss's node, the sea, a sea island, or a sea island's dungeon: shut by its seas alone.
     Node,
-    /// A zone of an island's passages: gated as its patrol zone is.
-    Passage,
     /// A block of a hub town's forest: open to any who reach the hub town, shut by its seas alone as a node is.
     Forest,
 }

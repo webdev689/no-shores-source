@@ -14,7 +14,6 @@ import { type BreachSeen, breachOf } from './breachMessages.ts';
 import { type HarbourPart, harbourOf } from './seaHarbour.ts';
 import { type PlayerPlate, platesOf } from './plateMessages.ts';
 import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './arrivalMessages.ts';
-import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
 import { type RingPart, ringPartOf } from './bossRingMessages.ts';
 import { type HorsesPart, horsesOf } from './horseMessages.ts';
 import { type AnglersPart, anglersOf } from './anglerMessages.ts';
@@ -300,8 +299,6 @@ export type FromRoomMessage =
       readonly reviving: readonly Reviving[];
       /** On land, every airship and crown bringing foes. */
       readonly arrivals: readonly ArrivalSeen[];
-      /** In a passage zone, its deal as it stands for the player; none in any other room. */
-      readonly passage?: PassageSeenState | null;
       /** In a dungeon's room, what a hit breaks there broken: a bit each in the room's order, eight to a byte, lowest
        *  bit first (crates/room/src/breakables.rs); empty in any other. */
       readonly broken?: readonly number[];
@@ -506,7 +503,6 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
         revivingOf(snapshot.reviving(index)),
       ),
       arrivals: arrivalsOf(snapshot),
-      passage: passageSeenOf(snapshot),
       ...ringPartOf(snapshot),
       broken: Array.from(snapshot.brokenArray() ?? []),
       forestShut: snapshot.forestShut(),

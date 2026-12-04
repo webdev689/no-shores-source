@@ -21,12 +21,14 @@ impl Character {
     /// (`old_hands::unfit`), one worn in a slot it does not fit or that another fills is carried, and its next
     /// number stays past every one it holds, and its activities hold only what the board has. So no keeping, old or
     /// broken, can make a room refuse or fail on it. One kept before the loadouts is read into them (`old_hands.rs`),
-    /// and the Ammo crates one holds are paid for in Aurem (`ammo::refund_crates`).
+    /// the Ammo crates one holds are paid for in Aurem (`ammo::refund_crates`), and a dive's haul one holds is paid
+    /// to it (`old_dive.rs`).
     #[must_use]
     pub fn from_json(text: &str) -> Option<Self> {
         let mut kept: serde_json::Value = serde_json::from_str(text).ok()?;
         let shields = crate::old_hands::read(&mut kept);
         let refund = crate::ammo::refund_crates(&mut kept);
+        let haul = crate::old_dive::take(&mut kept);
         // What others see is made again from the gear on each write (`to_json`), never kept as an unknown key.
         if let Some(object) = kept.as_object_mut() {
             object.remove("shown");
@@ -96,6 +98,7 @@ impl Character {
         character.materials.shapes = character.materials.shapes.min(SHAPES_MOST);
         let mut seen = std::collections::BTreeSet::new();
         character.lore.retain(|key| seen.insert(key.clone()));
+        haul.pay(&mut character, resources);
         character.horses_from_coats();
         character.earn_due();
         character.settle_carried();

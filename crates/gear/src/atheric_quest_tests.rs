@@ -4,7 +4,7 @@ use crate::kinds::Kind;
 
 /// A character of level 30, and one of level 20.
 fn high() -> crate::Character {
-    crate::dive::dive_tests::at_the_top()
+    super::atheric_bounty_tests::at_the_top()
 }
 
 fn twenty() -> crate::Character {
@@ -153,6 +153,5 @@ fn a_bow_kill_in_underboughs_forest_counts_only_as_an_aimed_shot() {
         !character.toward_bounties(Toward::Downed { node: "saltgrass-downs", weapon: bow, aimed: true }),
         "nor the Downs"
     );
-    assert!(!character.toward_bounties(Toward::Felled { island: "", weapon: bow }), "not in passages");
     assert!(character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: true }));
 }

@@ -54,7 +54,7 @@ mod quest_wire;
 mod sea_snapshot;
 pub mod ship_wire;
 pub use sea_snapshot::{DeckGoalsSeen, IsleSeen, SeaHarbour, sea_snapshot_bytes};
-pub mod passage_wire;
+// Asks 91 to 96, the passages', are retired: never asked again.
 mod public_wire;
 mod standing_wire;
 

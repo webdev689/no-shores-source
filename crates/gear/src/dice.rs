@@ -46,8 +46,7 @@ pub enum Purpose {
     Recruit = 1_100,
     /// Whether a boarded deck's officer joins the winner, and who it is.
     Taken = 1_900,
-    /// A passage's cache: its fragments' stock and count, and whether a cold lantern is found (the question added).
-    Passage = 1_200,
+    // 1_200, the passages' caches, is retired: never rolled again.
     /// A Breach's clear: its Vestiges' slots, and its last encounter's chances at the dye and the horse.
     Breach = 2_000,
     /// How much of the island's resource a chest or a search holds, and whether it holds any, an event's chest's at

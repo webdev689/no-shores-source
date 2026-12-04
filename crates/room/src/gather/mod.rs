@@ -336,7 +336,7 @@ pub(crate) fn gathered_more(character: &mut Character, material: Material) -> Fe
     let more = u16::from(character.has_trait("forager"));
     match material {
         Material::Island(resource) if more > 0 => {
-            character.find_material(Stuff::Resource(resource), more);
+            character.materials.add(Stuff::Resource(resource), more);
         }
         Material::Ship(ship) if more > 0 => {
             character.materials.ship.add(ship, more);

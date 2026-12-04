@@ -522,16 +522,11 @@ fn no_box_of_a_laid_prop_or_solid_stands_further_off_its_parts_or_its_own_box_th
 }
 
 #[test]
-fn every_patrol_zone_alone_on_its_island_crosses_to_none_and_the_downs_runs_hold_the_passages_mouths() {
+fn every_patrol_zone_alone_on_its_island_crosses_to_none() {
     for layout in laid().layouts.iter().filter(|layout| layout.kind == NodeKind::Patrol) {
         assert!(bake::crossings_of(layout).is_empty(), "{} has no other patrol zone to cross to", layout.id);
         assert!(!layout.areas.iter().any(|area| area.crosses), "{}: no crossing gate stands", layout.id);
     }
-    let downs = laid().layouts.iter().find(|layout| layout.id == "saltgrass-downs").expect("the Downs");
-    let doors = bake::doors_of(downs);
-    let island = passage::island("continent-1").expect("Saltmere's passages");
-    let named: Vec<&str> = doors.iter().map(|door| door.name.as_str()).collect();
-    assert_eq!(named, island.mouths, "each run's sealed door, in the passages' mouths' order");
 }
 
 #[test]

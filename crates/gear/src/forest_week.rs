@@ -221,7 +221,7 @@ impl Character {
         let [least, most] = skill.works().yields();
         let amount = least + u16::try_from(dice.pick(Purpose::Dead, 1, usize::from(most - least) + 1)).unwrap_or(0);
         let taken = match drawn.material {
-            Material::Island(resource) => self.find_material(Stuff::Resource(resource), amount),
+            Material::Island(resource) => self.materials.add(Stuff::Resource(resource), amount),
             Material::Ship(ship) => self.materials.ship.add(ship, amount),
         };
         Some((drawn.material, amount, taken))
