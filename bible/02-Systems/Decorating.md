@@ -44,7 +44,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
 - **The law** (`decorLaw.ts`), the same on the page and wherever a space is kept. A piece stands on the floor to the
   centimetre, turned to the degree, lifted from a metre under the floor to three over it, half its size to twice;
   never through the space's walls (a hair, 5 cm, into one at most) or its ceiling, nor where the space is kept clear
-  (a home's way in, the cabin's built furniture and stairs). Pieces may stand into each other, as the owner chooses.
+  (a home's way in, a villa home's stair with the way to its foot and the landings before its foot and past its head,
+  the cabin's built furniture and stairs). Pieces may stand into each other, as the owner chooses.
   Nothing is paid at placement: an ordinary piece put anew takes one from what its owner holds and taken down gives
   it back; a unique piece found costs nothing, takes nothing and gives nothing back; moving, turning or sizing a piece
   moves nothing. A space holds one and a half pieces a square metre of its floor, never under 40: a home 72, the cabin

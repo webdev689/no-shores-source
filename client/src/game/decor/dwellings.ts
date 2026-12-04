@@ -202,7 +202,8 @@ function villaDwelling([wide, deep, storeys, backJetty, door]: VillaHouse): Dwel
   // Upstairs, the landing at the stair's head and the rail round its well are kept clear.
   const landing: Rect = [west - railWide, north - railWide, east + LANDING_M, deep + (backJetty ? railWide : 0)];
   const upper: Storey = { level, floor: upperFloor, height: UPPER_STOREY_M, clear: [landing] };
-  const clear: Rect[] = [doorClear, [0, north, east, deep]];
+  // Downstairs, the stair, the way along its back to its foot and a landing before that way in are kept clear.
+  const clear: Rect[] = [doorClear, [0, north, east, deep], [0, north - LANDING_M, west, north]];
   const space: Space = { floor, height: GROUND_STOREY_M, cap: capOf(floor, upperFloor), clear, upper };
   const solids = stairSolids(stair, GROUND_STOREY_M, backJetty);
   return { space, solids, well: [west, north, east, deep], stair, ...ways };
