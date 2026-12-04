@@ -17,20 +17,24 @@ const settles = (taking, millis) =>
 
 test('a lock held by a live run of this boot is waited for, and one left by a dead run is taken over', async () => {
   const lock = lockIn();
-  writeFileSync(lock, `${process.ppid} ${BOOT}`);
+  writeFileSync(lock, String(process.ppid));
+  writeFileSync(`${lock}.boot`, BOOT);
   const taking = takeLock(lock, 10);
   assert.equal(await settles(taking, 100), false, 'it waits while the holder runs');
   // No process has pid 2^22 + 1 here: Linux's pids stop at 2^22.
-  writeFileSync(lock, `${2 ** 22 + 1} ${BOOT}`);
+  writeFileSync(lock, String(2 ** 22 + 1));
   assert.equal(await settles(taking, 500), true, 'the dead run\'s lock taken over');
-  assert.equal(readFileSync(lock, 'utf8'), `${process.pid} ${BOOT}`);
+  // The pid alone, as a driver on another branch reads it, and the boot beside it.
+  assert.equal(readFileSync(lock, 'utf8'), String(process.pid));
+  assert.equal(readFileSync(`${lock}.boot`, 'utf8'), BOOT);
 });
 
 test('a lock written in another boot is stale, though its pid now runs', async () => {
   const lock = lockIn();
-  writeFileSync(lock, `${process.ppid} another-boot`);
+  writeFileSync(lock, String(process.ppid));
+  writeFileSync(`${lock}.boot`, 'another-boot');
   assert.equal(await settles(takeLock(lock, 10), 500), true);
-  assert.equal(readFileSync(lock, 'utf8'), `${process.pid} ${BOOT}`);
+  assert.equal(readFileSync(lock, 'utf8'), String(process.pid));
 });
 
 test('waiters are served in the order they came: an older live ticket goes first, a dead one is passed', async () => {

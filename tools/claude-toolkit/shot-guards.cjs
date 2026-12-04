@@ -1,7 +1,7 @@
 // The picture tools' guards, shared by the driver (webgpu-shot.cjs), the probes (webgpu-perf.cjs, webgpu-stall.cjs)
 // and uiShot: the machine's one picture run at a time, served in turn; a network that refuses R2, said once; and the
 // port R2 answers, refused where another server holds it. Each says its cause and stops rather than wait in silence.
-const { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } = require('node:fs');
+const { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 
@@ -18,7 +18,7 @@ const BOOT = (() => {
 })();
 
 /** Whether the run a lock or a ticket names (`<pid> <boot id>`) still runs: one from another boot never does, and a
- *  record without a boot (an older driver's) is judged by its pid alone. */
+ *  record without a boot (a lock whose boot file is not written yet) is judged by its pid alone. */
 function holds(record) {
   const [pid, boot = ''] = record.trim().split(/\s+/);
   const holder = Number(pid);
@@ -41,33 +41,37 @@ const readOr = (path) => {
 };
 
 // One picture run at a time on the machine: two at once outrun its memory and slow each other's frames. A run waits
-// its turn: it takes a ticket (a file named by the time it came, holding its pid and boot) and takes the lock only
-// once no live ticket is older than its own, so waiters are served in the order they came. Only the oldest waiter
-// touches the lock, so two never take it at once; a lock or ticket whose run has died, or comes from another boot, is
-// cleared.
+// its turn: it takes a ticket (a file named by the time it came, holding its pid and boot, written whole under another
+// name first) and takes the lock only once no live ticket is older than its own, so waiters are served in the order
+// they came. Only the oldest waiter touches the lock, so two never take it at once; a lock or ticket whose run has
+// died, or comes from another boot, is cleared. The lock holds the pid alone, as the driver on another branch reads
+// it, and its boot beside it (`<lock>.boot`).
 async function takeLock(lock = LOCK, pause = 2000) {
   const queue = `${lock}.queue`;
   mkdirSync(queue, { recursive: true });
   const record = `${process.pid} ${BOOT}`;
   const ticket = `${String(Date.now()).padStart(15, '0')}-${process.pid}`;
-  writeFileSync(join(queue, ticket), record);
+  writeFileSync(join(queue, `.${ticket}`), record);
+  renameSync(join(queue, `.${ticket}`), join(queue, ticket));
   const leave = () => rmSync(join(queue, ticket), { force: true });
+  const held = () => `${readOr(lock).trim()} ${readOr(`${lock}.boot`).trim()}`;
   process.on('exit', () => {
     leave();
-    if (readOr(lock).trim() === record.trim()) rmSync(lock, { force: true });
+    if (Number(readOr(lock)) === process.pid) rmSync(lock, { force: true });
   });
   let told = false;
   for (;;) {
     const ahead = readdirSync(queue)
-      .filter((other) => other < ticket)
+      .filter((other) => !other.startsWith('.') && other < ticket)
       .filter((other) => holds(readOr(join(queue, other))) || (rmSync(join(queue, other), { force: true }), false));
     if (ahead.length === 0) {
       try {
-        writeFileSync(lock, record, { flag: 'wx' });
+        writeFileSync(lock, String(process.pid), { flag: 'wx' });
+        writeFileSync(`${lock}.boot`, BOOT);
         leave();
         return;
       } catch {
-        if (!holds(readOr(lock))) {
+        if (!holds(held())) {
           rmSync(lock, { force: true });
           continue;
         }
