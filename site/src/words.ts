@@ -70,9 +70,9 @@ const HOME = {
   'home.needs': 'Runs in your browser with WebGPU. Keyboard and mouse or gamepad.',
   'home.introHead': 'What is No Shores?',
   'home.intro':
-    'No Shores is an action RPG set in the Pale Expanse, a vast ocean between nine continents where only three port cities still stand. Your home port is Overlook, the one port that refuses the Grey Tithe. From there you sail your own ship, fight on deck and ashore, take on dungeons and events with other players, and grow stronger through the gear you earn.',
+    'No Shores is an action RPG set in the Pale Expanse, a vast ocean between nine continents where only three port cities still stand. Your home port is Overlook, the one port that refuses the Grey Tithe. From there you sail your own ship, fight on deck and ashore, take on dungeons with other players, and grow stronger through the gear you earn.',
   'home.introShared':
-    'The world is shared. Overlook is a social hub full of other captains, and the waters, islands and patrol zones beyond it are shared with whoever is there. For the hardest dungeons, you bring your own company.',
+    'The world is shared. Overlook is a social hub full of other captains, and the waters, islands and forests beyond it are shared with whoever is there. For the hardest dungeons, you bring your own company.',
   'home.featuresHead': 'What you do',
   'home.portHead': 'Overlook, the last free port',
   'home.portText':
@@ -106,11 +106,11 @@ const HOME = {
   'home.gearUpgrades': 'Weapon upgrades',
   'home.gearFaction': 'Faction gear',
   'home.gearVestiges': 'Vestiges',
-  'home.doHead': 'Dungeons, events and guilds',
+  'home.doHead': 'Dungeons, the forest and guilds',
   'home.doText':
-    'Each patrol zone holds three dungeons in six styles, from crypts and halls to caverns and mines, with a dungeon of the day, Elite Dungeons and one Abyss Dungeon a week when you want a harder fight. Public events break out in the wilds on a schedule, open to everyone nearby. Find a Company matches you with other players for Elite Dungeons, and guilds gather under a banner of their own.',
+    'Past the Pathway Gate a forest of towering old trees runs on block after block, new each week, its dungeons in six styles, from crypts and halls to caverns and mines, with a dungeon of the day, Elite Dungeons and one Abyss Dungeon a week when you want a harder fight. Find a Company matches you with other players for Elite Dungeons, and guilds gather under a banner of their own.',
   'home.doDaily': 'Daily dungeons',
-  'home.doEvents': 'Public events',
+  'home.doForest': 'The forest',
   'home.doCompany': 'Find a Company',
   'home.doGuilds': 'Guilds and outposts',
   'home.gameLead': 'More about the game',
@@ -161,7 +161,7 @@ const WORLD = {
 const GAME = {
   'game.title': 'The Game',
   'game.description':
-    'Sail your own ship, fight with steel and the Arts, earn your gear, and take on dungeons, public events and guilds in No Shores.',
+    'Sail your own ship, fight with steel and the Arts, earn your gear, and take on dungeons, the forest and guilds in No Shores.',
   'game.lede': "What you do in No Shores, from Overlook's court to the open sea.",
   'game.portHead': 'Overlook',
   'game.portAlt':
@@ -210,9 +210,9 @@ const GAME = {
   'game.doHead': 'Things to do',
   'game.doAlt': 'A stone dungeon gate cut into a hillside at night, braziers burning either side of the steps down.',
   'game.doDungeons':
-    'Each patrol zone holds three dungeons, each in one of six styles: crypts, halls, cells, sanctums, caverns and mines. There is a dungeon of the day, Elite Dungeons, and one Abyss Dungeon each week.',
-  'game.doEvents':
-    "Public events break out in the wilds on a set schedule. Seal a Fissure torn in the earth or drive off a Grey Tithe raid on a hamlet's stores, and every player who takes part earns a chest.",
+    'The forest past the Pathway Gate holds dungeons, each in one of six styles: crypts, halls, cells, sanctums, caverns and mines. There is a dungeon of the day, Elite Dungeons, and one Abyss Dungeon each week.',
+  'game.doForest':
+    "Past Underbough's Pathway Gate, the forest runs block after block, laid anew each week. The deeper you ride, the stronger its foes and the harder its dungeons, from Normal to Elite to Abyss.",
   'game.doGroups':
     'Find a Company matches you with other players for Elite Dungeons, or keep a run private for your own company. Bounties and the Journal show what is on today and this week.',
   'game.doGuilds':

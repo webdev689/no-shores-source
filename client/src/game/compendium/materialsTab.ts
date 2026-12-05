@@ -113,7 +113,7 @@ export function materialSections(context: CompendiumContext): Section[] {
           `resource:${resources.resources[index]?.id ?? ''}`,
           resourceName(index),
           gear?.resources[index] ?? 0,
-          `${resourceWords(index)} Gathered in its island's patrol areas.`,
+          `${resourceWords(index)} Gathered with the life skills on its island.`,
           glyph('resource', index),
         ),
       ),
