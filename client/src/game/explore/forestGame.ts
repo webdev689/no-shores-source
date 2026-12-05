@@ -300,6 +300,14 @@ export class ForestGame {
     return block && this.dead.layer(ui, deadBlock(block));
   }
 
+  /** The block's dungeon's door stood near, as the land's map marks it: where it stands and its dungeon's name, the
+   *  block's; none outside a block or in one with no dungeon. */
+  doorOnMap(): { readonly at: readonly [number, number]; readonly name: string } | null {
+    const block = this.inBlock();
+    const door = block?.tract.door;
+    return block && door ? { at: [door.at[0], door.at[1]], name: block.tract.stop.name } : null;
+  }
+
   /** The line under the place's name in a block, as the fade names the block: its depth (a house's mission's, that it
    *  is a mission) and its hub town's forest; none outside one. */
   placeLine(): string | null {

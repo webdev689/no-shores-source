@@ -7,17 +7,22 @@ import { gearScreenOpen } from './gearWindow.ts';
 import { landSheetOf } from './landMap.ts';
 import { reelHoldsView } from './reels/reelPlayer.ts';
 
-/** What the controls ask of the game: a mark at sea chosen (`seaLandings.ts`), and the ground under a point. */
+/** What the controls ask of the game: a mark at sea chosen (`seaLandings.ts`), the ground under a point, and the
+ *  door of the forest's block stood in, whose dungeon the room's entrances do not hold (`ForestGame.doorOnMap`). */
 interface HelmGame {
   readonly mark: (id: string) => void;
   readonly groundAt: (x: number, y: number) => number | null;
+  readonly blockDoor: () => { readonly at: readonly [number, number]; readonly name: string } | null;
 }
 
 /** The helm's and the map's controls over `playing`, the pointer `input` locked to walk the deck. */
 export function helmControls(playing: Playing, input: { lock(): void }, game: HelmGame) {
   const { groundAt } = game;
-  // What the room says stands on the land: its dungeons' entrances by name.
-  const heldOf = (foot: NonNullable<Playing['foot']>) => ({ entrances: foot.held.entrances.named });
+  // What the room says stands on the land, its dungeons' entrances by name, and a forest block's dungeon's door.
+  const heldOf = (foot: NonNullable<Playing['foot']>) => {
+    const door = game.blockDoor();
+    return { entrances: door ? [...foot.held.entrances.named, door] : foot.held.entrances.named };
+  };
   /** Takes the view down to the ship's helm, where the map is raised; on foot, raises the map of the land there, the
    *  pointer let go to pan it; none in a dungeon, a Breach's run or a home's or a cabin's room, under no land. */
   const openMap = () => {

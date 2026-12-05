@@ -237,3 +237,23 @@ test('in a block the place’s line names its depth and its hub town’s forest,
   state.foot = { node: { id: 'the-tally-riders' }, held: {} };
   assert.equal(game.placeLine(), 'Mission · Underbough’s forest', 'a house’s mission’s block');
 });
+
+test('in a block holding a dungeon the land’s map is handed its door and the block’s name; none in one without', async () => {
+  const { game, inner, state, settled } = forest();
+  assert.equal(game.doorOnMap(), null, 'outside a block, none');
+  const week = weekOf(state.now);
+  const depths = [1, 2, 3, 4, 5, 6, 7, 8];
+  const depth = depths.find((each) => doors.tract(HUB.id, week, each)?.door);
+  const tract = depth ? doors.tract(HUB.id, week, depth) : null;
+  if (!depth || !tract?.door) return assert.fail('a block of Underbough’s forest has a dungeon');
+  inner.into(trek(depth, depth - 1), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, depth) }, held: {} };
+  assert.deepEqual(game.doorOnMap(), { at: [tract.door.at[0], tract.door.at[1]], name: tract.stop.name });
+  const bare = depths.find((each) => doors.tract(HUB.id, week, each)?.door === null);
+  if (!bare) return assert.fail('a block of Underbough’s forest has no dungeon');
+  inner.into(trek(bare, bare - 1), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, bare) }, held: {} };
+  assert.equal(game.doorOnMap(), null, 'a block with no dungeon, none');
+});

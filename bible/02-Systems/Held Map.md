@@ -289,7 +289,8 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     and star); the bounty board its sign's own "!" on a gold diamond. Each site: a landing's chevrons;
     a gate's open arch; foes' crossed blades; and each dungeon's entrance a bone skull, "Dungeon", its
     dungeon's name lettered beside it once the room has named it (the room's word on the entrances, `Entrances.named`;
-    [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). The player's
+    [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]); in a block of
+    Explore's forest, the block's dungeon's door so, named as the block is (`ForestGame.doorOnMap`). The player's
     red-brown arrow points where they look.
   - **What moves on it**
     ([[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]]): every
