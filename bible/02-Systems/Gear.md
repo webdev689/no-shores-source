@@ -186,7 +186,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   and is refused while none of them can grow
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]).
 - **The climb to level 20.** A character's level asks 1,000 times the level for each to 5 (10,000 XP), then more
-  each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
+  each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the open land's XP as the band measures it
   ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
   an officer's levels ask 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save without the slower
   climb's mark (`slower_climb`) is moved onto it as it is read, at its level and as far toward the next
@@ -302,7 +302,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   so one who rejoined keeps it) is paid, at the garrison's highest level as a kill is: at level 5 a mission 400 XP and
   30 Aurem, a dungeon 800 and 60, a world boss 1,600 and 120 (`rewards::Clear`). A dungeon's clear also leaves an item,
   coloured as its Miniboss's, and a Vestige 35 times in 100 (`CLEAR_VESTIGE`). It pays once until a group stands again.
-  A patrol never ends, so it pays none. A laid dungeon's room pays the same clear as its cache opens ([[Dungeons]], "The
+  A laid dungeon's room pays the same clear as its cache opens ([[Dungeons]], "The
   cache").
 - **A find** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], `gear::finds`): a chest
   opened on the open land (a forest block's cache) pays 30 Aurem at level 5, grown with the level as a kill's worth is,
@@ -568,7 +568,7 @@ shape.
   - the Elite Dungeons (the 18, the Elite Dungeon of the week, the Elite Playlist): The Last Bell, Wreckhide;
   - the Abyss Dungeons (the Abyss Dungeon of the week, the Abyss Playlist): The Drowned Oath, The Ninth Wave, Crown of
     the Drowned, Tidecaller's Grips;
-  - outside the dungeons (patrols, the sea, missions): Brass Chorus;
+  - outside the dungeons (the forest, the sea, missions): Brass Chorus;
   - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and
@@ -1165,9 +1165,9 @@ Officers ashore fight beside their player, as DFO's crew companions did
 ([[The Ship's Power, Crew and Islands as Claude Shapes Them]]).
 
 - **Who.** Each officer on duty ashore (two at most) stands as a fighter on the players' side beside a player in a
-  land room (a continent's node, a patrol, the Test Ground), thinking with a foe's own brain, as the crew's own types
-  ([[Enemies]]): the First Mate the Swordsman, the Gunner and the Lookout the Archer, the Bosun the Brute, the Carpenter
-  the Skirmisher, each at Major, dressed by their post (below). A boarded deck has none yet.
+  land room (a continent's node, a block of Explore's forest, the Test Ground), thinking with a foe's own brain, as the
+  crew's own types ([[Enemies]]): the First Mate the Swordsman, the Gunner and the Lookout the Archer, the Bosun the
+  Brute, the Carpenter the Skirmisher, each at Major, dressed by their post (below). A boarded deck has none yet.
 - **Following.** Their place is 1.8 m behind the leader, 1.1 m either side when two are ashore; their post moves there
   each tick, and with no one to fight they walk back once 2.5 m from it (3.7 m for the second). One 40 m from the
   leader, or 6 m below a leader on the ground, is put back at their place at once.

@@ -1123,9 +1123,10 @@ words stand, dithered from 60% of its height to solid at 95%:
   dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") a book lying open, its
   pages bowed to the spine and written in lines, a ribbon marker across the right-hand page and the story's light over
   it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
-  details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing, "Underbough" (a
-  click lands at Underbough as its own tile does, `content/quests/missions.json` `landing` and `missionLanding`, with no
-  map to choose on); the Outposts tile and each
+  details its kind (its caves, as "Caverns of raw rock, then a dig still being worked", the harbour it is laid on or
+  its block of the forest) and its company, and its press "Land at Underbough", the town it is begun from (a click
+  lands there as its own tile does, the mission's `node` in `content/quests/missions.json` and `missionLanding`, with
+  no map to choose on); the Outposts tile and each
   outpost site a guild's banner hung from a pole's crossbar, a gem at its heart and its foot a swallowtail, the pole
   planted behind eight sharpened stakes lashed twice across, tallest in the middle (the Outposts tile's card names its
   sites, and a click stands their tiles in the tiles' place, "Outpost" under each name and no levels, a click on one

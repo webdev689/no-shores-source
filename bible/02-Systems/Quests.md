@@ -127,7 +127,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `scavenge` | A wreck searched on a sea island | |
 | `waves` | The last of a barren block of Explore's forest's waves down while the player stands in it, any block's ([[Explore's Forest]]) | |
 | `dead_searched` | A body searched in a block of Explore's forest, a questline's marked body among them ([[Explore's Forest]]) | |
-| `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
+| `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission or Breach) | |
 | `enter` | Arriving in a node | `node` |
 | `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
 | `buy` | A smith's ware bought, of the day's or the starter stock: the character keeps each slot a smith has sold it a piece for (`bought`), so one bought before its task counts as the task begins; a piece looted or given never does; the slots are let go once a task with a buy goal is met, so a later one counts only its own purchases | `slot`: `melee`, `ranged`, `head`, `torso`, `arms` or `legs` |
@@ -565,12 +565,10 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   - in the goal's zone, at the goal: the room's `quest_at` (its place, or the figure walked with), else its place, a
     keeper's counter (any chapel for a pledge, the smith for a buy), the nearest foe of its types in sight, or the
     nearest materials to gather (of its resource where it names one);
-  - in a patrol whose gate leads to the goal's zone (a dungeon's, a boss's), at that gate, its step saying "Through the
-    gate to" the zone; in an instance reached through a gate, back through it the same way;
   - on any other land, at the landing of the zone it is landed at, across the water, its step saying "Hold N to return
     to your ship"; at sea, at that landing, its step saying "Sail to" the zone;
   - a goal with no zone of its own at the nearest place to do it: a talk, a pledge or a buy at the nearest social space
-    with its keeper, gathering at the nearest patrol with materials (on its resource's island where it names one); one
+    with its keeper (the stranger in a city's); a gather at no node at nothing, with no word; one
     done at sea (a ship of its side beaten, an isle or a cove landed on, wrecks searched, an isle's leader) at the
     nearest in sight at sea; while none is, in home waters, where none ever sails, at the nearest open sea past them,
     its step saying "Sail out past home waters"
@@ -628,7 +626,7 @@ finished for good (`finish_quest`).
   never by a word alone (ask 64 counts only a held quest's talk and bring). **Hidden**: a mission finishes it with
   `finish_quest`, the one call; it has no steps. Saltfang's lies on the ground at the Old Saltworm's jaw for each who
   has not had it, finished as it is taken ([[Dungeons]], "The Worm's Throat").
-- **The steps.** A fell in a patrol node or in a hub town's forest (its `forest`, a block's or its dungeon's), with a
+- **The steps.** A fell in a node or in a hub town's forest (its `forest`, a block's or its dungeon's), with a
   weapon kind and an aimed shot as the killing blow if it says; one of a forest's dead searched (`search`); a barren
   block's waves beaten in a forest, deeper than a depth if it says (`waves`, its `past`); a **talk** with a keeper or a
   house's leader at their counter; the Waking won; a place of a node, or a forest, reached, living, while a

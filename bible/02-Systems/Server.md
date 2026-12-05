@@ -167,7 +167,6 @@ on Cloudflare.
   its allies' shouts, and keeps the fight's heat, fed where blows are settled.
 - **Foes of different factions** fight each other: a foe's swing, telegraphed blow or shot on a foe of another side
   is judged at once, as a player's blow on a foe is.
-- **A patrol** (a patrol node's room) stands no garrison, no resource nodes and no dungeons' entrances.
 - **Entrances**: an Elite Dungeon's node lays its one entrance from the node's id, the same every time
   (`entrances::laid`). Each stands inside the ring, 60 m inside its
   edge. It keeps 60 m from every spawn, 40 m from every spot it is told of, and 100 m from the entrances laid before
@@ -805,7 +804,6 @@ so every decision is Rust and the shell only carries bytes and time.
 
 ## What an arrival is judged by
 
-The host opens no passage zone's room ([[Passages]]), and answers a join asking for one "No such room".
 What an arrival is judged by moves the keeper to save at once (`Keeper.changed`): the trip's hub town, week and depths
 in Explore's forest ([[Explore's Forest]]). The room keeps a mark of these for each player, set from the character as
 restored and compared as their gear changes (`crates/room/src/judged.rs`), and the host asks it whether it moved

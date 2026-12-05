@@ -160,9 +160,6 @@ is its own module.
 | In a run gone into from the sea | Out by its door, its portal or a wipe | The veil, "Leaving" the run, then over the island, its tiles up, where the ship waits within reach of a landing on that island; else, or off a sea island, at sea |
 | On foot at an Elite Dungeon's node | E at its entrance's door, offered as "Enter" and the dungeon's name | The veil, "Entering" the dungeon, then on foot at its way in |
 | In a dungeon | E at its exit door, offered as "Leave" | The veil, "Leaving" the dungeon, then before its entrance's door, facing out |
-| On foot at a lit lamp | Home | Passing, the way running back to the patrol zone, then on foot there |
-| Passing | The way played and the place come | On foot there |
-| Passing | The room's gate shuts to the character | The veil, the room's reason and "Returning to your ship", then at sea |
 
 A locked node ([[World Map]], "Seen whole, reached by nodes") is never landed at or entered: its mark and its gate
 only say it is locked.
@@ -371,7 +368,7 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   the scene stands a thousandth of its distance nearer still (`marksHidden`, `MarkDraw.drawHiddenOver`;
   [[A Mark Over What a Player Can Use Is Seen Through Walls]]).
 - **On the ground**: no ring or beam marks a node: the glass stands over it (above). Each chest standing for them
-  stands as a public event's plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]],
+  stands as a plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]],
   `foundChestProps`), its front looking the way its place faces; one the room says it paid them for swings its lid open
   over 0.6 s ([[Dungeons]], "The cache"), its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open
   4 seconds before it goes, the interface's open sound and the chest's clunk heard as an event chest's; one that moves
