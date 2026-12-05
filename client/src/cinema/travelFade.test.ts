@@ -65,7 +65,7 @@ test('the veil’s words say where the ship sails for while the picture is black
   const fade = new TravelFade('The Elmwater', () => undefined);
   assert.equal(fade.veil, null);
   fade.advance(TRAVEL_FADE.fadeS - 0.1, true);
-  assert.equal(fade.veil, 'Sailing for The Elmwater');
+  assert.equal(fade.veil, 'Sailing for the Elmwater');
 });
 
 test('the black waits on the waters no longer than its most, then fades in', () => {

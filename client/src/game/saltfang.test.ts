@@ -87,7 +87,7 @@ test("E at the Warrens' hollow wall once it has given way enters the Worm's Thro
   const wall = { at: [20, 30, 0] as const, facing: 0, open: false };
   assert.equal(tripAt(20, 31, { ...here, hollow: wall }, trips), null, 'standing, it offers nothing');
   const offer = tripAt(20, 31, { ...here, hollow: { ...wall, open: true } }, trips);
-  assert.equal(offer?.words, `Enter ${THROAT_NAME}`);
+  assert.equal(offer?.words, "Enter the Worm's Throat");
   offer?.run();
   assert.deepEqual(asked, ['throat']);
   assert.equal(tripAt(20, 34, { ...here, hollow: { ...wall, open: true } }, trips), null, 'out of reach');
