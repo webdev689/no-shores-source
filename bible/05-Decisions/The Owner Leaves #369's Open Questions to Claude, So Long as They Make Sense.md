@@ -37,3 +37,4 @@ Claude's, for the questions open in #369; the owner's to change.
 | A name that begins "The" inside a sentence | "the" in lower case there ("Back to the Greatpine Stand", "Begin the Reckoner's Vault"), "The" at a line's start and as a title | As English writes a place's name mid-sentence |
 | The Explore tile's dungeons of the day | One line each, its block, depth and tier | Three in one wrapped line read as one; each is a ride of its own |
 | The level of a forest dungeon's finds | Its depth's levels' middle, raised by its tier | Its foes stand at the depth's levels; a harder tier pays better |
+| What a page left standing in a place no longer in the world is told | "That place is gone. Reload the page.", and it tries no more | It says what happened and what to do; it is shown under "Connection lost." |

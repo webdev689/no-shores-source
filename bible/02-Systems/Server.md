@@ -701,6 +701,10 @@ so every decision is Rust and the shell only carries bytes and time.
 - The baked files are the Worker's static assets, bound as `NODES`, so a node's room reads only its own file and the
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
+- A WebSocket asking for a place an earlier build's page may stand in and the world no longer holds (a patrol zone's
+  room, its dungeon's or a run under it, a passage's, or a home numbered in its range, `home-west-3`) is taken and
+  closed at once with 4003 and "That place is gone. Reload the page.", which such a page shows and tries no more
+  (`goneRoom`).
 - A WebSocket joins the room and is welcomed with the player's number
   ([[WebSocket, Then WebTransport]]); in a node's room, `?entrance=<number>` (one or two digits) on
   its address stands them before that entrance's door (an Elite Dungeon's, or a hub town's Pathway Gate as a

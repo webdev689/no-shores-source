@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
+import { entranceOf, goneRoom, joinedRoom, roomName, sessionHash } from './joinRequest.ts';
 
 const asked = (path: string) => new Request(`https://rooms.example/${path}`);
 
@@ -56,6 +56,34 @@ test('the Worker answers a room asked for without a WebSocket 426, and a name no
   assert.ok(unknown instanceof Response && unknown.status === 404);
   const health = joinedRoom(asked('health'));
   assert.ok(health instanceof Response && health.status === 200, await (health as Response).text());
+});
+
+test('a socket asking for a place an earlier build stood in is told it is gone, and no other is', () => {
+  const socket = (name: string) =>
+    new Request(`https://rooms.example/room/${name}`, { headers: { Upgrade: 'websocket' } });
+  for (const name of [
+    'node-saltgrass-downs',
+    'node-whitewind-tundra--elite',
+    'node-highwater-fells--dungeon-3',
+    'node-elder-thicket--abyss--dungeon-2--run-k3j4h5g6',
+    'node-saltgrass-downs--breach-hard--run-k3j4h5g6',
+    'node-saltgrass-downs--mission-1--run-k3j4h5g6',
+    'passage-saltgrass-downs-tidewall',
+    'home-west-3',
+    'home-east-9',
+  ])
+    assert.equal(goneRoom(socket(name)), true, name);
+  for (const name of [
+    'sea',
+    'node-underbough',
+    'node-underbough--breach-hard--run-k3j4h5g6',
+    'node-tidewall--elite',
+    'node-saltgrass-downsx',
+    `home-west-${'0'.repeat(16)}`,
+    'home-west-10',
+  ])
+    assert.equal(goneRoom(socket(name)), false, name);
+  assert.equal(goneRoom(asked('room/node-saltgrass-downs')), false, 'not a socket');
 });
 
 test('a join stands at the entrance it asks for, one or two digits, or at none', () => {
