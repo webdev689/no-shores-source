@@ -96,6 +96,11 @@ test('of two nodes within reach, E offers the one nearest the look', () => {
   assert.equal(offered(Math.PI / 2), 7, 'looking east');
   assert.equal(offered(Math.PI * 0.4), 7, 'nearer east than north');
   assert.equal(offered(null), 4, 'with no look, the first');
+  assert.equal(
+    useAt(50, 50, {}, gear, () => {}, undefined, null, 0),
+    null,
+    'with a look and none within reach, none',
+  );
 });
 
 test('a node is not offered while the room says a full stock refuses it', () => {

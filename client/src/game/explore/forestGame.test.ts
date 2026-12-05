@@ -75,6 +75,11 @@ const trek = (depth: number, from: number, week = weekOf(Date.now())): TrekState
   from,
 });
 
+test('the forest’s layer answers when the interface’s stack calls it on its own, as game.ts hands it over', () => {
+  const { layer } = forest().game;
+  assert.equal(layer({} as never), null, 'outside a block it lays nothing');
+});
+
 test('a Go on or Back whose next block fails stands the player back where the room does: inside the way asked of', async () => {
   const { inner, state, settled, stood } = forest();
   const week = weekOf(Date.now());
