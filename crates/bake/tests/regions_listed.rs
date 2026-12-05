@@ -1,7 +1,6 @@
 //! The islands' regions as `content/world/regions.json` lists them, against the land files and the outlines: every
 //! node listed once, on its own island, in the region whose centre is nearest it, and each region's anchorage where
-//! the regions' rule puts it. The passages' mouths, against the briefs: each island's passages open at its patrol
-//! zone's runs.
+//! the regions' rule puts it.
 
 use serde_json::Value;
 use std::collections::BTreeMap;

@@ -1,6 +1,6 @@
 // A patrol zone's patrol tasks on foot, after Destiny 2's patrol beacons (the room's `patrol_tasks.rs`): E at a patrol
-// beacon takes one, the tracker shows it and its count while no public event's or passage's stands there, and a toast
-// says so when it is done.
+// beacon takes one, the tracker shows it and its count while no public event's stands there, and a toast says so
+// when it is done.
 import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { Use } from './footGear.ts';
 import type { Quest } from './tasks.ts';

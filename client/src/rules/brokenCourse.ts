@@ -45,7 +45,7 @@ export class BrokenCourse {
     this.handOn();
   }
 
-  /** Forgets the course and its breakables: another kind of ground (a dungeon's, a passage's, a Breach's, a deck)
+  /** Forgets the course and its breakables: another kind of ground (a dungeon's, a Breach's, a deck)
    *  lays its own course past this, which no later bits may lay over. */
   forget(): void {
     [this.base, this.sets, this.opens, this.down] = [[], [], [], ''];

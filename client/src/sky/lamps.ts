@@ -54,9 +54,8 @@ export function relightFires(
   return now;
 }
 
-/** What the land drawn now lights and burns (a city, its layouts, the islands, a passage zone's hollow, the events'
- *  props), each view's kept apart: a view lights its own as it is shown and lets them go as it is cleared, never
- *  another's. */
+/** What the land drawn now lights and burns (a city, its layouts, the islands, the events' props), each view's kept
+ *  apart: a view lights its own as it is shown and lets them go as it is cleared, never another's. */
 export class CityLamps {
   private readonly byView = new Map<object, { lamps: readonly LampPlace[]; fires: readonly FirePlace[] }>();
   private every: readonly LampPlace[] = [];

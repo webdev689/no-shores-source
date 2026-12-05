@@ -1,7 +1,7 @@
 // Each node's shape as its act works it, from the world as it is drawn. An island's tree is the plant the islands stand
 // in its place (`isleNature.ts`): its trunk's foot, half its width and its height as its baked form draws it. Its rock
-// is its module, by the module's size; its shrub the patch of plants laid round its place. A pile, a dungeon's vein or
-// a passage's has only its picture standing on the floor: a rock or a patch that size there, or a tree as tall.
+// is its module, by the module's size; its shrub the patch of plants laid round its place. A pile or a dungeon's vein
+// has only its picture standing on the floor: a rock or a patch that size there, or a tree as tall.
 import resources from '../../../../content/gear/resources.json' with { type: 'json' };
 import { roleOf, sizeOf } from '../../islands/isleModules.ts';
 import { groundHeight } from '../../islands/isleGround.ts';

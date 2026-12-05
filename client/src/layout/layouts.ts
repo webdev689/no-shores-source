@@ -174,7 +174,7 @@ export function landingsOf(layout: Pick<NodeLayout, 'areas' | 'landings'>): Node
 }
 
 /** A layout's runs' sealed doors, each its run's name and its door's middle, reached from 0 m, as the bake's
- *  `doors_of` writes them: where its room lays the passages' mouths. */
+ *  `doors_of` writes them. */
 export function doorsOf(layout: Pick<NodeLayout, 'runs'>): NodePlace[] {
   return (layout.runs ?? []).map(({ name, door }) => ({ name, at: door, radius: 0 }));
 }

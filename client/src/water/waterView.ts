@@ -82,7 +82,7 @@ export interface WaterScene {
     readonly multidepth: GPUTexture;
   };
   readonly target: GPUTextureView;
-  /** False for a place drawn alone (a passage's hollow, a forest block): the sky behind it, no sea's surface round
+  /** False for a place drawn alone (a forest block): the sky behind it, no sea's surface round
    *  it, and of water only its close-up's still water (a block's pond), where that stands. */
   readonly sea?: boolean;
 }

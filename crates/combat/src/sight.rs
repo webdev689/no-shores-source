@@ -70,9 +70,9 @@ pub fn reaches<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 
 }
 
 /// Whether a body reaches a thing with its foot at `foot`, as `reaches` asks, where the thing stands as solids of its
-/// own over its foot, as a wreck's hull over its heap or a passage's lamp, dead lamp or reliquary does: every block
-/// standing over the foot is the thing's, and so is each block as tall as one of them that it touches (a hull lies in
-/// several solids along its length, one alone over its heap); each is left out of the line.
+/// own over its foot, as a wreck's hull over its heap does: every block standing over the foot is the thing's, and so
+/// is each block as tall as one of them that it touches (a hull lies in several solids along its length, one alone
+/// over its heap); each is left out of the line.
 #[must_use]
 pub fn reaches_solid<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, feet: [f64; 3], foot: [f64; 3]) -> bool {
     let over = |block: &Block| {

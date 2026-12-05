@@ -307,7 +307,7 @@ test("in a dungeon its style's ambience is heard, driven by where the listener s
   assert.deepEqual([drives?.deep, drives?.dread, drives?.lit, drives?.rain], [0.6, 1, 0, 0], 'its drives, no rain');
   assert.deepEqual(last.heard?.phases, { dawn: 0, day: 1, dusk: 0, night: 0 }, 'no hour is told');
   step(CROSSFADE_S + 1, { style: 'chalk', deep: 0.2, dread: 0, lit: 1 });
-  assert.deepEqual(keys.at(-1), ['dungeon.caverns'], "a passage's chalk sounds as the caverns");
+  assert.deepEqual(keys.at(-1), ['dungeon.caverns'], 'the chalk sounds as the caverns');
 });
 
 test("in a Breach's run the space under the ear is heard, kept between spaces, and no strike thunders", (context) => {

@@ -15,7 +15,7 @@ export const isleTiles =
     return { view: painter.view, painting: () => painting(painter), destroy: () => painter.destroy() };
   };
 
-/** The game's view of the sea's islands and the passages' hollows. */
+/** The game's view of the sea's islands. */
 export const gameIsles = (gpu: Gpu): IslesView =>
   new IslesView(
     gpu,
