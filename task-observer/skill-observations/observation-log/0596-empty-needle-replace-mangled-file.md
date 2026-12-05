@@ -1,5 +1,5 @@
 ---
-id: 512
+id: 596
 title: "A slice-based replace whose end index came before its start gave an empty needle and mangled a file"
 status: open
 type: tool-misfire

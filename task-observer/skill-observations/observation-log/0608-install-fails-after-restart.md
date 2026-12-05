@@ -1,5 +1,5 @@
 ---
-id: 524
+id: 608
 title: "After a container restart, install-all.sh reports 4 FAIL: skillsmp has no key, context7 is not registered at user scope, and rtk rewrites a command that must stay exact (echo of 'then git pull' gains a graphify-out checkout)"
 status: open
 type: kit-bug

@@ -1,5 +1,5 @@
 ---
-id: 527
+id: 611
 title: "In a cloud worker the claude-mem command line answers `search` with \"Unknown command\", so a brief's first step (one claude-mem search) cannot run there"
 status: open
 type: tool-misfire

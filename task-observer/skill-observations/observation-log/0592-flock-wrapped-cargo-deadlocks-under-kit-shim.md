@@ -1,5 +1,5 @@
 ---
-id: 508
+id: 592
 title: "A brief's `flock -o /tmp/cargo-build.lock cargo ...` hangs forever in a cloud worker: the kit's cargo shim (~/.local/bin/cargo, cargo-lock.sh) takes the same lock again under the outer flock"
 status: open
 type: tool-misfire

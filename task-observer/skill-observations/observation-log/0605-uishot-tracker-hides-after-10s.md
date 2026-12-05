@@ -1,11 +1,11 @@
 ---
-id: 523
-title: "A worker ran Serena's overview before graphify explain, so the kit's first-actions order slipped and was redone"
+id: 605
+title: "The quest tracker hides after 10 s, so a 40-frame uiShot run loses it; shots of the tracker need 12 frames or fewer"
 status: open
-type: process
+type: doc-drift
 skill: []
 proposes_skill: []
-target_file: ["/root/wt/briefs/common-369.md"]
+target_file: ["bible/03-Code/Browser QA.md"]
 siblings_checked: "unchecked: reported by worker ui-pass, not reproduced by the controller"
 area: "workers"
 date: 2026-12-05
@@ -16,4 +16,4 @@ resolution:
 reference: "none"
 commands_verified: "none"
 ---
-Minor; the brief's first steps could be numbered.
+Browser QA's interface pictures section could name the tracker's 10 s and the frame count.

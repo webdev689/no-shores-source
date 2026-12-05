@@ -1,5 +1,5 @@
 ---
-id: 513
+id: 597
 title: "A room change went green on the Rust tests alone and broke two page tests that open rooms through the wasm"
 status: open
 type: workflow-gap

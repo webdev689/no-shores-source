@@ -1,5 +1,5 @@
 ---
-id: 528
+id: 612
 title: "`npm run fixtures` does not write `target/fishing/` (act_script.json, act_fields.json), so after it the page suite's two fishing tests fail until `cargo test -p room-wasm` runs"
 status: resolved
 type: tool-misfire

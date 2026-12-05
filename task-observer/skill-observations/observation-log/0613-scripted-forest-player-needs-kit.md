@@ -1,5 +1,5 @@
 ---
-id: 529
+id: 613
 title: "A forest block lets a new character in bare-handed, so a scripted player measuring the forest must be given the kitted character first, or its pace measures nothing"
 status: open
 type: methodology

@@ -1,5 +1,5 @@
 ---
-id: 514
+id: 598
 title: "The pre-push hook refuses pushing any commit that is not the worktree's HEAD, so a briefs-only branch for cloud workers cannot be published; cloud-rules.md still describes one"
 status: open
 type: doc-drift

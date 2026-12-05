@@ -1,11 +1,11 @@
 ---
-id: 522
-title: "R2 answered 429 to the ui-pass worker's port-5174 shots, so the deck cast's pictures (third and first person) were never taken"
+id: 607
+title: "A worker ran Serena's overview before graphify explain, so the kit's first-actions order slipped and was redone"
 status: open
-type: tool-gap
+type: process
 skill: []
 proposes_skill: []
-target_file: ["tools/uiShot.mjs"]
+target_file: ["/root/wt/briefs/common-369.md"]
 siblings_checked: "unchecked: reported by worker ui-pass, not reproduced by the controller"
 area: "workers"
 date: 2026-12-05
@@ -16,4 +16,4 @@ resolution:
 reference: "none"
 commands_verified: "none"
 ---
-Retry with backoff, or a local asset cache for shots.
+Minor; the brief's first steps could be numbered.

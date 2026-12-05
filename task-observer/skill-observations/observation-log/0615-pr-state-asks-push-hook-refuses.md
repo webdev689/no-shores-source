@@ -1,5 +1,5 @@
 ---
-id: 531
+id: 615
 title: "pr-state.sh says \"push it\" for a branch not checked out, and the pre-push hook refuses any push of a branch that is not the worktree's HEAD"
 status: open
 type: tool-misfire

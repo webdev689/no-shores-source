@@ -1,5 +1,5 @@
 ---
-id: 516
+id: 600
 title: "The kit blocks npm ci in a local worker's worktree because its node_modules is a link to the main tree's"
 status: open
 type: kit-bug

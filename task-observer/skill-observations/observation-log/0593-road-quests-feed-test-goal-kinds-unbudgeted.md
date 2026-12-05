@@ -1,5 +1,5 @@
 ---
-id: 509
+id: 593
 title: "Removing the houses' roads meant reworking many room and page tests that used the road quests as their only source of goal kinds; nothing in the hand-off said so, and git checkout <file> is blocked by the kit's guard even to restore HEAD"
 status: open
 type: process-gap

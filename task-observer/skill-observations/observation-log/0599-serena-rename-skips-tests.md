@@ -1,5 +1,5 @@
 ---
-id: 515
+id: 599
 title: "Serena's rename_symbol skipped references in *.test.ts files; the worker fixed them by hand"
 status: open
 type: tool-gap

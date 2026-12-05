@@ -1,5 +1,5 @@
 ---
-id: 520
+id: 604
 title: "page-worker-setup.sh links the worker's generated/ to the main checkout's; the worker's start regenerates the wire code through the link, so the main tree's room_wasm.wasm reads stale and 88 page test files fail"
 status: resolved
 type: kit-bug

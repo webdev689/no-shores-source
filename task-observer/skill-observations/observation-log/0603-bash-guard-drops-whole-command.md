@@ -1,5 +1,5 @@
 ---
-id: 519
+id: 603
 title: "The kit's Bash guard refuses a whole command when a test's output is piped into head or a commit follows a ';', and runs none of it, edits earlier in the same command included; a worker's test rewrite was silently not applied"
 status: open
 type: kit-bug

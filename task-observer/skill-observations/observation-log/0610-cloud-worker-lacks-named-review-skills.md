@@ -1,5 +1,5 @@
 ---
-id: 526
+id: 610
 title: "A cloud worker's session lacks the skills its brief names for review (`ponytail:ponytail-review`, `superpowers:verification-before-completion`), so the review step the brief asks for does not run"
 status: open
 type: tool-misfire

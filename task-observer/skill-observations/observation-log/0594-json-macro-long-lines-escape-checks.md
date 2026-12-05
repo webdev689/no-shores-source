@@ -1,5 +1,5 @@
 ---
-id: 510
+id: 594
 title: "Rust lines over 120 characters inside json! (which rustfmt does not wrap) pass cargo fmt --check; a reviewer found two"
 status: open
 type: check-gap

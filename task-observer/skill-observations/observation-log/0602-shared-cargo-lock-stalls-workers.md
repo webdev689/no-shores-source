@@ -1,5 +1,5 @@
 ---
-id: 518
+id: 602
 title: "The shared cargo flock held by the controller's whole-workspace test stalled a local worker's builds about 10 minutes"
 status: open
 type: process
