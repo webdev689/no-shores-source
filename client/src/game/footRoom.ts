@@ -38,8 +38,9 @@ export function nextOtherId(): number {
   return otherIds - 1;
 }
 
-/** The life skills another player's snapshot may say they work, by its number; a fishing's line is the rod's own
- *  (its state is not in the snapshot), so it is left to the figure as it is. */
+/** The life skills another player's snapshot may say they work, by its number; none for a fishing, whose move goes
+ *  by the line's state, which the snapshot does not hold: the angler's own page plays it and sends it in their look,
+ *  which their figure shows as any move (`showOther`). */
 const SWUNG = SKILLS.map((skill) => (skill === 'fishing' ? null : skill));
 
 /** The move another player's figure shows working the life skill the room numbers `work`, `seconds` into it, in
