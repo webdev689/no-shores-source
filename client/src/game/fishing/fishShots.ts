@@ -11,6 +11,7 @@ import { Obtained, obtainedLayer } from '../obtained.ts';
 import { caughtNotice } from './fishNews.ts';
 import { CAST, REEL, STRIKE, WEAPON_WORDS, endWords } from './fishWords.ts';
 import { meterNode } from './reelMeter.ts';
+import { onPhone } from '../explore/exploreShots.ts';
 import { actView } from './fishAct.ts';
 
 /** A character some way along with fish: commons by the ten, two uncommons, a rare, and two rod skins held, the
@@ -105,3 +106,5 @@ export const toldShot = (ui: Interface): Node =>
       'A school rises to the north-east',
     ),
   );
+/** The Angler's page as a phone shows it. */
+export const phoneAnglerShot = onPhone(menuShot('angler', undefined, ANGLER_GEAR));
