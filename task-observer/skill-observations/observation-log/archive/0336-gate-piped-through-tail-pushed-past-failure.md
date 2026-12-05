@@ -23,3 +23,9 @@ RECUR 2026-12-04 (#365): the commit-side slip again, with the rule in context. T
 failure never left the machine. The commit-side barrier (#265, #283) is still text only; a pre-commit hook running the
 repo checks, or a shell wrapper refusing `| tail` after a gate, would be the structural fix, and either is a toolkit
 change for the owner to agree.
+
+RECUR 2026-12-04 (#369 second audit, session_01YQSt7xDQaF3vHPu6Skjunb): the checks before a commit were piped through
+`| grep | tail && git commit`; `npm run -s types` failed (TS2542, a readonly index in skillsPanel.test.ts) and the
+commit went in. The pre-push hook refused the push; the unpushed commit was fixed and amended. Third time with the rule
+in context: the barrier that held each time is the hook, so the commit side wants the same (a pre-commit run of the
+quick checks, or the kit's Bash guard refusing `| tail && git commit`), the owner's to agree as a new check.
