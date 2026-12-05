@@ -13,6 +13,7 @@ import { TURNED } from './forestWays.ts';
 import { ForestGame, type ForestHost } from './forestGame.ts';
 import { missionBlock } from './forestMission.ts';
 import { MISSIONS } from '../missions.ts';
+import { Stack } from '../../ui/stack.ts';
 
 const compiled = new WebAssembly.Module(
   await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(
@@ -284,4 +285,11 @@ test('in a house’s mission’s block its way in offers Leave, out under the ga
   assert.deepEqual(game.wayOut(), [x, y], 'the waypoint’s way out');
   state.foot = { node: { id: forestRoomName(HUB.id, weekOf(state.now), 2) }, held: {} };
   assert.equal(game.wayOut(), null, 'outside the mission’s block, none');
+});
+
+test("the forest's layer, added to the interface's stack as the game adds it, draws nothing outside a block", () => {
+  const { game } = forest();
+  const stack = new Stack();
+  stack.add(game.layer);
+  assert.deepEqual(stack.node({} as never).children, [null]);
 });

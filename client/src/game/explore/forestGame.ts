@@ -304,11 +304,11 @@ export class ForestGame {
     this.dead.frame(foot.folk, deadBlock(block), gearOf(foot)?.forestQuest, [x, y], groundAt);
   }
 
-  /** The note read in the block stood in, in its panel. */
-  layer(ui: Interface): Node | null {
+  /** The note read in the block stood in, in its panel: bound, as the interface's stack calls it bare. */
+  readonly layer = (ui: Interface): Node | null => {
     const block = this.inBlock();
     return block && this.dead.layer(ui, deadBlock(block));
-  }
+  };
 
   /** The way out of a house's mission's block stood in, its way in; none outside one. */
   wayOut(): readonly [number, number] | null {
