@@ -75,7 +75,7 @@ export const phoneLandingAskShot = (ui: Interface): Node => {
 const WHERE = { continent: 'continent-1', ring: [], spawns: [], centre: [0, 0] as const };
 const node = (id: string, kind: NodeInfo['kind'], name: string, more: object = {}) =>
   ({ ...WHERE, id, kind, name, ...more }) as unknown as NodeInfo;
-/** Saltmere as docked at Overlook: its city, its patrol zone and two Elite Dungeons in one region, and the
+/** Saltmere as docked at Overlook: its city and two Elite Dungeons in one region, and the
  *  missions, boss and outpost no tile lists yet. */
 const SALTMERE = {
   id: 'continent-1',
@@ -97,15 +97,6 @@ const SALTMERE = {
       stations: ['mage', 'vault', 'armorsmith', 'weaponsmith', 'tailor', 'tack', 'veiled', 'mail'].map((kind) => ({
         kind,
       })),
-    }),
-    node('saltgrass-downs', 'patrol', 'The Saltgrass Downs', {
-      resources: [{ holds: 'iron' }, { holds: 'herbs' }, { holds: 'iron' }, {}],
-      foes: [
-        [0, 0],
-        [1, 1],
-        [2, 2],
-        [3, 3],
-      ],
     }),
     node('krakens-grotto', 'dungeon', "Kraken's Grotto"),
     node('pearl-tomb', 'dungeon', 'The Pearl Tomb'),
@@ -185,7 +176,6 @@ const panelShot =
   };
 
 export const islandPortShot = panelShot(null);
-export const islandPatrolShot = panelShot('saltgrass-downs');
 export const islandDungeonShot = panelShot('krakens-grotto');
 export const islandDepthsShot = panelShot('depths-continent-1-r0-n2');
 export const islandOutpostsShot = panelShot('overlook-outposts');

@@ -136,15 +136,15 @@ const LIGHTSWITCH = modifier('lightswitch', 'Lightswitch', 'Foes’ melee deals 
 const JUGGLER = modifier('juggler', 'Juggler', 'No ammunition drops.');
 const BRAWLER = modifier('brawler', 'Brawler', 'Melee deals 50% more damage.');
 const ISLES: readonly [string, number, number][] = [
-  ['saltgrass-downs 1', 1, 4],
-  ['highwater-fells 0', 4, 7],
-  ['elder-thicket 0', 7, 10],
-  ['ochre-wastes 0', 10, 13],
-  ['lion-grasslands 0', 13, 16],
-  ['emerald-tangle 0', 16, 19],
-  ['kurgan-plateau 2', 19, 22],
-  ['bogmire-sloughs 0', 22, 26],
-  ['whitewind-tundra 0', 26, 30],
+  ['The Beacon Shore', 1, 4],
+  ['The Cairn Heights', 4, 7],
+  ['The Elder March', 7, 10],
+  ['The Ochre Coast', 10, 13],
+  ['The Gold Plains', 13, 16],
+  ['The Mistfall Terraces', 16, 19],
+  ['The Windward Plateau', 19, 22],
+  ['The Bell Fens', 22, 26],
+  ['The Whalebone Coast', 26, 30],
 ];
 
 /** The day's and the week's word as the rules give it, its resets `untilDay` and `untilWeek` from now. */

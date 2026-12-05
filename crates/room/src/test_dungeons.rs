@@ -23,8 +23,8 @@ pub(crate) fn drawn(key: &str, number: usize) -> (u32, dungeon::Style) {
 }
 
 /// A test key's dungeon by its number as a shared room, a mission's gate on it, its garrison standing at `levels`
-/// with a Reeve at its end, on the island of the key's region where the regions name it: none for a number past
-/// DRAWN.
+/// with a Reeve at its end, on the island of the key's region where the regions name it, else continent 1's: none for
+/// a number past DRAWN.
 pub(crate) fn shared(key: &str, number: usize, levels: Option<(u8, u8)>) -> Option<Room> {
     if number >= DRAWN {
         return None;
@@ -34,10 +34,7 @@ pub(crate) fn shared(key: &str, number: usize, levels: Option<(u8, u8)>) -> Opti
     let mut room = Room::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(Run::default()))?;
     room.place = Some(gear::gate::Place::Mission);
     room.source = gear::Source::Dungeon;
-    room.island = None;
-    if let Some(region) = world::regions::of_node(key) {
-        room.set_island(&region.island);
-    }
+    room.set_island(world::regions::of_node(key).map_or("continent-1", |region| region.island.as_str()));
     Some(room)
 }
 

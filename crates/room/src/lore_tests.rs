@@ -177,10 +177,10 @@ fn a_chapter_laid_at_a_node_or_a_place_the_world_does_not_hold_is_said_to_lie_no
     let laid = LAID.get_or_init(|| {
         serde_json::from_str(
             r#"{ "categories": [{ "id": "c" }], "books": [{ "id": "b", "category": "c", "chapters": [
-                { "id": "barns", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Old Beacon" } },
-                { "id": "typo", "found": { "kind": "place", "node": "saltgrass-down", "place": "The Old Beacon" } },
-                { "id": "lost", "found": { "kind": "place", "node": "saltgrass-downs", "place": "No Such Place" } },
-                { "id": "far", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Old Beacon", "at": 9000 } }
+                { "id": "barns", "found": { "kind": "place", "node": "tollhaven", "place": "The Battery" } },
+                { "id": "typo", "found": { "kind": "place", "node": "tollhave", "place": "The Battery" } },
+                { "id": "lost", "found": { "kind": "place", "node": "tollhaven", "place": "No Such Place" } },
+                { "id": "far", "found": { "kind": "place", "node": "tollhaven", "place": "The Battery", "at": 9000 } }
             ] }] }"#,
         )
         .expect("the sample reads")
@@ -188,9 +188,9 @@ fn a_chapter_laid_at_a_node_or_a_place_the_world_does_not_hold_is_said_to_lie_no
     assert_eq!(
         lying_nowhere(laid),
         [
-            "b/typo: saltgrass-down is no node of the world",
-            "b/lost: its place is not one saltgrass-downs holds",
-            "b/far: outside saltgrass-downs's ring",
+            "b/typo: tollhave is no node of the world",
+            "b/lost: its place is not one tollhaven holds",
+            "b/far: outside tollhaven's ring",
         ]
     );
 }

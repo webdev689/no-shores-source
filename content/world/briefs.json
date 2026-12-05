@@ -1,70 +1,4 @@
 {
- "saltgrass-downs": {
-  "theme": "Chalk downland over the sea: sheep walks, salt wind, an old beacon tower on the heights, a lighthouse on the point and hulks on the strand, old stones older than anyone remembers, a coven in the chalk, and the Grey Tithe camped in the chalk pits.",
-  "rock": "whaleback",
-  "stone": "chalk",
-  "heights": true,
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Shingle Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Saltgrass",
-    "blocks": 3
-   },
-   {
-    "kind": "tower",
-    "name": "The Old Beacon"
-   },
-   {
-    "kind": "farm",
-    "name": "Ewe Fold"
-   },
-   {
-    "kind": "graveyard",
-    "name": "The Barrow Field"
-   },
-   {
-    "kind": "wilds",
-    "name": "The High Downs"
-   },
-   {
-    "kind": "ruin",
-    "name": "Chalkpit Ruin"
-   },
-   {
-    "kind": "camp",
-    "name": "Tithe Camp"
-   },
-   {
-    "kind": "lighthouse",
-    "name": "Grey Point Light"
-   },
-   {
-    "kind": "shrine",
-    "name": "The Old Stones"
-   },
-   {
-    "kind": "hulks",
-    "name": "The Saltbreaker Hulks"
-   },
-   {
-    "kind": "keep",
-    "name": "Moorhold"
-   },
-   {
-    "kind": "coven",
-    "name": "Hollow Coven"
-   },
-   {
-    "kind": "breach",
-    "name": "The Sunken Gate",
-    "level": 20
-   }
-  ]
- },
  "burned-mill": {
   "theme": "A mill and its farm burned by the Grey Tithe, the millrace still turning a charred wheel.",
   "areas": [
@@ -237,44 +171,6 @@
    }
   ]
  },
- "highwater-fells": {
-  "theme": "Bare fells above a drowned valley, a keep on the crag and shepherds' huts in the lee of the stones.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Fellfoot"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Highwater",
-    "blocks": 2
-   },
-   {
-    "kind": "keep",
-    "name": "Crag Keep"
-   },
-   {
-    "kind": "shrine",
-    "name": "The Weeping Stones"
-   },
-   {
-    "kind": "farm",
-    "name": "Lambing Fold"
-   },
-   {
-    "kind": "wilds",
-    "name": "The High Fells"
-   },
-   {
-    "kind": "ruin",
-    "name": "Old Highwater"
-   },
-   {
-    "kind": "tower",
-    "name": "Ravensight"
-   }
-  ]
- },
  "wreckwood": {
   "theme": "A wood grown through the wrecks of a fleet the storm threw inland.",
   "areas": [
@@ -406,44 +302,6 @@
    }
   ]
  },
- "elder-thicket": {
-  "theme": "Old woodland of oak and beech, a woodcutters' village and a coven deep in the thicket.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Thicket Edge"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Elderwick",
-    "blocks": 3
-   },
-   {
-    "kind": "coven",
-    "name": "Thicket Coven"
-   },
-   {
-    "kind": "mill",
-    "name": "Brook Mill"
-   },
-   {
-    "kind": "shrine",
-    "name": "The Elder Stones"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Clearing"
-   },
-   {
-    "kind": "ruin",
-    "name": "Hunter's Lodge"
-   },
-   {
-    "kind": "camp",
-    "name": "Poachers' Camp"
-   }
-  ]
- },
  "lost-caravan": {
   "theme": "A caravan lost on the forest road, its wagons where it fell.",
   "areas": [
@@ -572,44 +430,6 @@
    {
     "kind": "arena",
     "name": "The Pale Undercroft"
-   }
-  ]
- },
- "ochre-wastes": {
-  "theme": "Ochre mesas and dry washes, an oasis town and a caravanserai keep against the sand.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Wash Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Ochrewell",
-    "blocks": 3
-   },
-   {
-    "kind": "keep",
-    "name": "The Caravanserai"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Red Mesas"
-   },
-   {
-    "kind": "quarry",
-    "name": "Ochre Diggings"
-   },
-   {
-    "kind": "graveyard",
-    "name": "Sand Tombs"
-   },
-   {
-    "kind": "tower",
-    "name": "Mesa Watch"
-   },
-   {
-    "kind": "camp",
-    "name": "Raiders' Camp"
    }
   ]
  },
@@ -745,44 +565,6 @@
    {
     "kind": "arena",
     "name": "The Sandworn Vault"
-   }
-  ]
- },
- "lion-grasslands": {
-  "theme": "Golden grass and acacia, a herders' kraal and a stone granary on the kopje.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Kopje Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Lionsfold",
-    "blocks": 2
-   },
-   {
-    "kind": "farm",
-    "name": "The Kraal"
-   },
-   {
-    "kind": "keep",
-    "name": "Kopje Granary"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Long Grass"
-   },
-   {
-    "kind": "bones",
-    "name": "Elephant Bones"
-   },
-   {
-    "kind": "camp",
-    "name": "Poachers' Camp"
-   },
-   {
-    "kind": "shrine",
-    "name": "The Lion Stones"
    }
   ]
  },
@@ -925,44 +707,6 @@
    }
   ]
  },
- "emerald-tangle": {
-  "theme": "Rainforest giants over a river, a stilt village and a stepped shrine in the green.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "River Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Stiltwater",
-    "blocks": 2
-   },
-   {
-    "kind": "shrine",
-    "name": "The Green Steps"
-   },
-   {
-    "kind": "mill",
-    "name": "Waterwheel"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Tangle"
-   },
-   {
-    "kind": "ruin",
-    "name": "Vine Temple"
-   },
-   {
-    "kind": "camp",
-    "name": "Collectors' Camp"
-   },
-   {
-    "kind": "coven",
-    "name": "Root Coven"
-   }
-  ]
- },
  "smugglers-stair": {
   "theme": "A stair cut down the cliff to a hidden cove.",
   "areas": [
@@ -1102,44 +846,6 @@
    }
   ]
  },
- "kurgan-plateau": {
-  "theme": "A wind-cut plateau of kurgans, a nomad camp and the windmills of a lone village.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Plateau Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Kurgan Mill",
-    "blocks": 2
-   },
-   {
-    "kind": "graveyard",
-    "name": "The Kurgans"
-   },
-   {
-    "kind": "camp",
-    "name": "Nomad Camp"
-   },
-   {
-    "kind": "mill",
-    "name": "The Windmills"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Open Steppe"
-   },
-   {
-    "kind": "shrine",
-    "name": "Sky Stones"
-   },
-   {
-    "kind": "tower",
-    "name": "Kurgan Watch"
-   }
-  ]
- },
  "marooned-hulk": {
   "theme": "A ship marooned far inland, crewed by those who never left her.",
   "areas": [
@@ -1275,40 +981,6 @@
    }
   ]
  },
- "bogmire-sloughs": {
-  "theme": "Sloughs of black water and cypress, a stilt village and a causeway to a drowned temple.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Slough Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Bogmire",
-    "blocks": 2
-   },
-   {
-    "kind": "causeway",
-    "name": "The Old Causeway"
-   },
-   {
-    "kind": "ruin",
-    "name": "Drowned Temple"
-   },
-   {
-    "kind": "coven",
-    "name": "Bog Coven"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Sloughs"
-   },
-   {
-    "kind": "graveyard",
-    "name": "Sunken Graves"
-   }
-  ]
- },
  "raven-hill": {
   "theme": "A hill of ravens over the marsh, a gibbet on its crown.",
   "areas": [
@@ -1441,44 +1113,6 @@
    {
     "kind": "arena",
     "name": "Rotwater Cistern"
-   }
-  ]
- },
- "whitewind-tundra": {
-  "theme": "Snowy tundra and frozen tarns, a whaling village and a broken keep on the ridge.",
-  "areas": [
-   {
-    "kind": "landing",
-    "name": "Whitewind Landing"
-   },
-   {
-    "kind": "hamlet",
-    "name": "Whitewind",
-    "blocks": 2
-   },
-   {
-    "kind": "bones",
-    "name": "Whale Bones"
-   },
-   {
-    "kind": "keep",
-    "name": "Ridge Keep"
-   },
-   {
-    "kind": "wilds",
-    "name": "The Frozen Tarns"
-   },
-   {
-    "kind": "dock",
-    "name": "Whalers' Jetty"
-   },
-   {
-    "kind": "shrine",
-    "name": "Frost Stones"
-   },
-   {
-    "kind": "camp",
-    "name": "Tithe Camp"
    }
   ]
  },

@@ -1,6 +1,6 @@
 //! A node's room and a browser predicting it step bodies alike on the node's window of the land: these runs over the
 //! real windows and boxes of two nodes of the rainforest continent, Mistfall's social space on its city's terraces
-//! and a patrol area on its carved land, are fingerprinted here, natively as the
+//! and a mission's node on its carved land, are fingerprinted here, natively as the
 //! room steps them, and by the client's test of the same runs through WebAssembly (nodeWindow.test.ts lists the same
 //! nodes, rects, starts and scripts, and cuts each window with the land's own door).
 
@@ -36,8 +36,8 @@ const RUNS: [Run; 2] = [
     },
     // North over open land, east, a jump, then back south-west.
     Run {
-        node: "emerald-tangle",
-        bounds: [489_113.5, 2_279_153.0, 490_911.0, 2_280_865.0],
+        node: "smugglers-stair",
+        bounds: [490_807.0, 2_279_221.0, 491_287.0, 2_279_965.0],
         script: &[
             (600, 1.0, 0.0, 0.0, true, false),
             (600, 1.0, 0.0, FRAC_PI_2, true, false),

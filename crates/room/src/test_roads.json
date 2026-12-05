@@ -7,7 +7,7 @@
     {
       "id": "reach-alone",
       "task": "Reach a place",
-      "goals": [{ "kind": "reach", "node": "saltgrass-downs", "place": "The Old Beacon", "text": "The Old Beacon" }]
+      "goals": [{ "kind": "reach", "node": "tollhaven", "place": "The Battery", "text": "The Battery" }]
     },
     {
       "id": "gather-and-fight",
@@ -15,11 +15,11 @@
       "goals": [
         {
           "kind": "kill",
-          "node": "saltgrass-downs",
-          "place": "Tithe Camp",
+          "node": "tollhaven",
+          "place": "The Tally Yard",
           "count": 5,
           "spawn": [["Collector", "Minor"], ["Collector", "Minor"], ["Crossbowman", "Minor"], ["Runner", "Minor"], ["Enforcer", "Major"]],
-          "text": "Tithe at Tithe Camp"
+          "text": "Tithe at the Tally Yard"
         },
         { "kind": "gather", "resource": "brineglass", "count": 3, "text": "Brineglass to gather" }
       ]
@@ -29,18 +29,18 @@
       "task": "Cast and reach",
       "goals": [
         { "kind": "cast", "spell": "Tempest", "text": "Call the storm" },
-        { "kind": "reach", "node": "saltgrass-downs", "place": "Grey Point Light", "text": "Grey Point Light" }
+        { "kind": "reach", "node": "tollhaven", "place": "The Crane Wharf", "text": "The Crane Wharf" }
       ]
     },
     {
       "id": "reach-then-fell",
       "task": "Reach, then fell",
       "goals": [
-        { "kind": "reach", "node": "saltgrass-downs", "place": "The Saltbreaker Hulks", "text": "The Saltbreaker Hulks" },
+        { "kind": "reach", "node": "tollhaven", "place": "The Long Quay", "text": "The Long Quay" },
         {
           "kind": "kill",
-          "node": "saltgrass-downs",
-          "place": "The Saltbreaker Hulks",
+          "node": "tollhaven",
+          "place": "The Long Quay",
           "count": 3,
           "spawn": [["Reeve", "Elite"], ["Enforcer", "Major"], ["Crossbowman", "Minor"]],
           "text": "The Reeve and his guard"
@@ -77,9 +77,9 @@
       "goals": [
         {
           "kind": "tail",
-          "node": "saltgrass-downs",
-          "from": "The Chalkpit",
-          "to": "The Chalk Adit",
+          "node": "tollhaven",
+          "from": "The Landward Gate",
+          "to": "The Bonded Stores",
           "foe": "Runner",
           "far": 10,
           "near": 40,

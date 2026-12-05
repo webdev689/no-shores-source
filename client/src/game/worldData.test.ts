@@ -5,11 +5,11 @@ import { arrivalAt, ringMiddle, sitesOf, type WorldData } from './worldData.ts';
 
 const saltmere = readFileSync(new URL('../../../content/world/land/continent-1.json', import.meta.url), 'utf8');
 
-test("Saltmere's edits file holds Overlook, its nine places, its nine outpost slots and its town", () => {
+test("Saltmere's edits file holds Overlook, its eight places, its nine outpost slots and its town", () => {
   const { city, nodes } = sitesOf('continent-1', saltmere, []);
   assert.equal(city?.name, 'Overlook');
   assert.equal(city?.motif, 'beacon');
-  assert.equal(nodes.length, 19);
+  assert.equal(nodes.length, 18);
   const kinds = nodes.map((node) => node.kind).sort();
   assert.deepEqual(kinds, [
     'boss',
@@ -21,7 +21,6 @@ test("Saltmere's edits file holds Overlook, its nine places, its nine outpost sl
     'mission',
     'mission',
     ...Array<string>(9).fill('outpost'),
-    'patrol',
     'social',
   ]);
   for (const node of nodes) assert.equal(node.continent, 'continent-1');
@@ -40,17 +39,17 @@ test("a ring's middle is the mean of its points", () => {
 });
 
 test('a player arrives at any node by its id, a social space by its city, and nowhere for an id the world lacks', () => {
-  const { city, nodes } = sitesOf('continent-1', saltmere, ['saltgrass-downs']);
+  const { city, nodes } = sitesOf('continent-1', saltmere, ['burned-mill']);
   const world: WorldData = { layoutText: '{}', continents: [], cities: city ? [city] : [], nodes };
   assert.deepEqual(arrivalAt(world, 'overlook-social'), {
     continent: 'continent-1',
     node: 'overlook-social',
     name: 'Overlook',
   });
-  assert.deepEqual(arrivalAt(world, 'saltgrass-downs'), {
+  assert.deepEqual(arrivalAt(world, 'burned-mill'), {
     continent: 'continent-1',
-    node: 'saltgrass-downs',
-    name: 'The Saltgrass Downs',
+    node: 'burned-mill',
+    name: 'The Burned Mill',
   });
   assert.equal(arrivalAt(world, 'nowhere'), null);
 });
