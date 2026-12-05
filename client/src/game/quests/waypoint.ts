@@ -39,6 +39,8 @@ export type Standing =
       readonly spent?: readonly number[];
       /** An Elite Dungeon's node's entrances as its room stands them. */
       readonly entrances?: readonly Point[];
+      /** The hub town whose forest's block the player stands in, by its node's id; none outside one. */
+      readonly forest?: string | null;
     }
   | {
       readonly on: 'sea';
@@ -229,6 +231,10 @@ interface Leg {
 
 function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
   const goal = fromOutside(asked, standing);
+  // In a block of a hub town's forest, a goal done in that forest is done here, as out past its gate.
+  const forest = standing.on === 'land' && standing.forest && chart.nodes.find((node) => node.id === standing.forest);
+  if (forest && IN_FOREST.has(goal.kind) && (goal.node === undefined || goal.node === forest.id))
+    return { at: null, note: LEGS.forest(forest.name), here: true };
   const zone = zoneOf(goal, standing, chart);
   // Inside a dungeon its ground is in its own frame: only what stands in it is pointed at (a foe of the goal's types,
   // the room's own mark), the rest waiting until the player is out. A story mission's run is no zone of the chart: its

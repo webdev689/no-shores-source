@@ -300,6 +300,11 @@ export class ForestGame {
     return block && this.dead.layer(ui, deadBlock(block));
   }
 
+  /** The hub town whose forest's block is stood in, by its node's id; none outside one. */
+  hubOf(): string | null {
+    return this.inBlock()?.hub.id ?? null;
+  }
+
   /** The block's dungeon's door stood near, as the land's map marks it: where it stands and its dungeon's name, the
    *  block's; none outside a block or in one with no dungeon. */
   doorOnMap(): { readonly at: readonly [number, number]; readonly name: string } | null {

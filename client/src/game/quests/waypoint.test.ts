@@ -290,6 +290,13 @@ test('the house’s quest: foes felled are done anywhere, the forest’s dead an
     const out = guide(step, land(UNDERBOUGH, [3400, 0]), chart);
     assert.deepEqual(out, { at: null, notes: [forest] }, `${task}, out past the gate`);
   }
+  // In a block of Underbough's forest, where they are done: nothing pointed at, its words as out past the gate.
+  for (const house of ['stormcallers', 'lamplighters', 'veiled'])
+    for (const task of ['search-the-dead', 'the-horde', 'search-the-dead-again']) {
+      const block = land(node({ id: 'forest-underbough-2968-3', kind: 'social', name: 'Hartswood' }), [40, -900]);
+      const step = onTask(`${house}-quest`, task);
+      assert.deepEqual(guide(step, { ...block, forest: 'underbough' }, chart), { at: null, notes: [forest] }, task);
+    }
   for (const task of ['fell-with-the-art', 'fell-more']) {
     const step = onTask('stormcallers-quest', task);
     assert.deepEqual(guide(step, land(OVERLOOK, [1000, 0]), chart), { at: null, notes: [LEGS.anywhere] }, task);

@@ -288,6 +288,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       inside: here.dungeon !== null || forestRun !== null,
       spent: here.gear?.gear?.scavenged ?? [],
       entrances: here.held.entrances.entrances.map((entrance) => [entrance.x, entrance.y] as const),
+      forest: parts.forest.hubOf(),
     } as const;
     const guided = quests.guide(afoot, { nodes: playing.zones });
     // In a forest's block the compass points at its questline's marked body or cache there.
