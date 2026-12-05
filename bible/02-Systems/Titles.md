@@ -44,7 +44,7 @@ one of them is done, worn one at a time and shown under the player's name wherev
 | Moment | Where | Its fields |
 |---|---|---|
 | `felled` | every player paid a kill (`Room::pay_kill`) | `island` (the room's continent, none on a ship's deck or in a sea dungeon, which is none of the named islands; the island's emblem rolls only with it), `difficulty`, `rank` (minor to boss), `breach` (in a Breach's run, and for a foe of its gate's Waking), `forest` (in a hub town's forest's block or its dungeon, the hub town's node id) |
-| `run` | each kept player in a run as its cache opens, once a room each (`keep_cache`) | `kind` (patrol, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id), `forest` (a hub town's forest's dungeon's, the hub town's node id) |
+| `run` | each kept player in a run as its cache opens, once a room each (`keep_cache`) | `kind` (dungeon, elite, playlist, sea), `tier`, `island`, `place` (an Elite Dungeon's id), `forest` (a hub town's forest's dungeon's, the hub town's node id) |
 | `seal` | each player in the run as a seal breaks (`break_seal`) | `seal` (litany, weighing, ascent, holdfast), `tier` |
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
 | `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |

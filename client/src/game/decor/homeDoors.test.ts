@@ -135,7 +135,7 @@ test('into a home by its door and back out before it, the social space standing 
   const trips = dwellingTrips({
     travel: (happening, work) => void (travelled.push(happening), work()),
     intoDwelling: (going) => Promise.resolve(void into.push(going)),
-    ontoPatrol: (...asked) => Promise.resolve(void onto.push(asked)),
+    ontoNode: (...asked) => Promise.resolve(void onto.push(asked)),
     ontoSea: () => Promise.resolve(void onto.push('sea')),
   });
   doorSeen('west-2', { own: null, homes: [] });
@@ -173,7 +173,7 @@ test("into the player's own cabin from her deck, by their account's room, and ba
   const trips = dwellingTrips({
     travel: (happening, work) => void (travelled.push(happening), work()),
     intoDwelling: (going) => Promise.resolve(void into.push(going)),
-    ontoPatrol: () => Promise.resolve(),
+    ontoNode: () => Promise.resolve(),
     ontoSea: () => Promise.resolve(void onto.push('sea')),
   });
   trips.enterCabin('0f8e0c3a-1d2b-4c5d-8e9f-a0b1c2d3e4f5');

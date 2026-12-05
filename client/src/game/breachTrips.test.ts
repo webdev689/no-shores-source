@@ -49,8 +49,7 @@ function tripsOn(foot: { node: NodeInfo; run: InBreach | null }, answer: number 
     },
     module: Promise.resolve(module),
     nodes: [zone],
-    ontoPatrol: async (patrol, _facing, _seas, arriving) =>
-      void went.push(`onto ${patrol.id}${arrivalQuery(arriving!)}`),
+    ontoNode: async (node, _facing, _seas, arriving) => void went.push(`onto ${node.id}${arrivalQuery(arriving!)}`),
     intoBreach: async (into) => void went.push(`into ${into.run}`),
     tell: (words) => void told.push(words),
     wait: () => Promise.resolve(),

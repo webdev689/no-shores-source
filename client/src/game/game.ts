@@ -102,7 +102,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   const intoLandRun = (into: Parameters<typeof enterLandRun>[1]) => goInto(() => enterLandRun(footContext, into));
   // A house's mission out in the forest is stood in by the forest, which draws its block (`forestMission.ts`).
   const intoForestRun: TripGame['intoForestRun'] = (...into) => forest.intoMission(...into);
-  const ontoPatrol: TripGame['ontoPatrol'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
+  const ontoNode: TripGame['ontoNode'] = (...onto) => goInto(() => Foot.enter(footContext, ...onto));
   const ways = { tell: (words: string) => tell(words), leave: () => onFoot.leaveDwelling?.() };
   const intoDwelling = (into: Parameters<typeof enterDwelling>[1]) =>
     goInto(() => enterDwelling(footContext, into, ways));
@@ -114,7 +114,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     travel: (happening, work) => travel(happening, work),
     tell: (words) => tell(words),
     module: roomModule,
-    ...{ intoDungeon, intoBreach, intoLandRun, intoForestRun, ontoPatrol, intoDwelling },
+    ...{ intoDungeon, intoBreach, intoLandRun, intoForestRun, ontoNode, intoDwelling },
     ontoSea: () => backAboard(), // out of a run from the sea: over the island's tiles, or at sea off a sea island
     drawers: dungeons,
   });
@@ -285,7 +285,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       trips.enterSeaDungeon,
     );
   const { travel, behindVeil, retry, tell } = startTravel({
-    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, intoLandRun, ontoPatrol },
+    ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, intoLandRun, ontoNode },
     ...{ ashore: () => ashore, zoneBack: () => forest.rejoin() },
     backAshore: async (held) => {
       await goInto(() => isleFoot(held, ashoreWord));

@@ -57,7 +57,7 @@ export function useHere(place: UsePlace, now: UseNow): { readonly using: Use | n
     dungeon: place.dungeon,
     portalOpen: held.cache?.open ?? false,
     hollow: held.hollow,
-    patrol: place.node,
+    node: place.node,
     entrances: held.entrances,
     module: place.module,
     feet: body.z,

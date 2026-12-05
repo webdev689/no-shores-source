@@ -19,7 +19,7 @@ import type { NodeInfo } from './worldData.ts';
 /** What travel asks of the game: the play, the HUD, the ways into a place on foot (a node arriving as asked, a
  *  dungeon, a Breach's run) and onto the sea, the island the player stands on and the way onto it, and the
  *  hub's landmass opened where another is. */
-export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'> {
+export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoNode'> {
   readonly playing: Playing;
   readonly hud: Hud;
   readonly goFoot: (node: NodeInfo, facing: number, seas?: Difficulty) => Promise<void>;
@@ -45,7 +45,7 @@ export function wayBackOf(
     TravelGame,
     | 'playing'
     | 'goFoot'
-    | 'ontoPatrol'
+    | 'ontoNode'
     | 'intoDungeon'
     | 'intoBreach'
     | 'intoLandRun'
@@ -63,12 +63,12 @@ export function wayBackOf(
   if (zone) return { flow, go: zone };
   const [stood, { node, dungeon, text, seas, run, launchedFor, landRun }, held] = [flow, foot, game.ashore()];
   if (dungeon)
-    return { flow: stood, go: () => game.intoDungeon({ node: dungeon.patrol, text }, dungeon, dungeon.layout, seas) };
+    return { flow: stood, go: () => game.intoDungeon({ node: dungeon.outside, text }, dungeon, dungeon.layout, seas) };
   // A Breach's run is joined again by its name, as its room lets its company back in.
   if (run) return { flow: stood, go: () => game.intoBreach(run) };
   // So is a story mission's run laid on land.
   if (landRun) return { flow: stood, go: () => game.intoLandRun(landRun) };
-  if (launchedFor) return { flow: stood, go: () => game.ontoPatrol(node, 0, seas, launchedArrival(launchedFor)) };
+  if (launchedFor) return { flow: stood, go: () => game.ontoNode(node, 0, seas, launchedArrival(launchedFor)) };
   if (held) return { flow: stood, go: () => game.backAshore(held) };
   return { flow: stood, go: () => game.goFoot(node, arrivalFacing(node, game.playing.landmass.plan, null), seas) };
 }

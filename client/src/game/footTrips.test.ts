@@ -59,8 +59,8 @@ test("inside, E by the exit door offers Leave; at an Elite Dungeon, an entrance'
   const trips = noted();
   const entrances = new Entrances();
   const ask = { place: tomb.id, name: tomb.name };
-  const dungeon = { patrol: tomb, number: 0, ask, room: 'node-pearl-tomb--run-k3j4h5g6', layout };
-  const inside = { dungeon, portalOpen: false, patrol: tomb, entrances, module: roomModule };
+  const dungeon = { outside: tomb, number: 0, ask, room: 'node-pearl-tomb--run-k3j4h5g6', layout };
+  const inside = { dungeon, portalOpen: false, node: tomb, entrances, module: roomModule };
   assert.equal(tripAt(10, 2.4, inside, trips)?.words, 'Leave');
   assert.deepEqual(tripAt(10, 2.4, inside, trips)?.at, [10, 0.02], "the door's place, where a phone's tap uses it");
   assert.equal(tripAt(10, 2.6, inside, trips), null);
@@ -68,14 +68,14 @@ test("inside, E by the exit door offers Leave; at an Elite Dungeon, an entrance'
   assert.equal(tripAt(40, 4.5, inside, trips), null, 'the return portal shut while the cache is');
   assert.equal(tripAt(40, 4.5, { ...inside, portalOpen: true }, trips)?.words, 'Leave', 'and open while it is');
   entrances.heard([100, 100, 0, 0, 0]);
-  const outside = { dungeon: null, portalOpen: false, patrol: tomb, entrances, module: roomModule };
+  const outside = { dungeon: null, portalOpen: false, node: tomb, entrances, module: roomModule };
   const offer = tripAt(100, 102 + 2, outside, trips);
   assert.equal(offer?.words, 'Enter The Pearl Tomb');
   assert.ok(offer?.at && Math.hypot(offer.at[0] - 100, offer.at[1] - 102) < 3, `its door's place: ${offer?.at}`);
   offer?.run();
   assert.equal(trips.asked[0], 'enter 0 The Pearl Tomb');
   assert.equal(tripAt(100, 110, outside, trips), null);
-  const mission = { ...outside, patrol: { ...tomb, kind: 'mission' as const } };
+  const mission = { ...outside, node: { ...tomb, kind: 'mission' as const } };
   assert.equal(tripAt(100, 104, mission, trips), null, 'a patrol or an Elite Dungeon only');
 });
 

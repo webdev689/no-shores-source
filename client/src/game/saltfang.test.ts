@@ -82,8 +82,8 @@ test("E at the Warrens' hollow wall once it has given way enters the Worm's Thro
   };
   const patrol = { id: 'saltworm-warrens', name: 'The Saltworm Warrens', kind: 'dungeon' } as unknown as NodeInfo;
   const layout = { exitDoor: { x: 10, y: 0.02 }, portal: { x: 40, y: 6.38 }, cell: 3.2 } as unknown as DungeonLayout;
-  const dungeon = { patrol, number: 0, ask: { place: patrol.id, name: patrol.name }, room: 'run', layout };
-  const here = { dungeon, portalOpen: false, patrol, entrances: new Entrances(), module: roomModule };
+  const dungeon = { outside: patrol, number: 0, ask: { place: patrol.id, name: patrol.name }, room: 'run', layout };
+  const here = { dungeon, portalOpen: false, node: patrol, entrances: new Entrances(), module: roomModule };
   const wall = { at: [20, 30, 0] as const, facing: 0, open: false };
   assert.equal(tripAt(20, 31, { ...here, hollow: wall }, trips), null, 'standing, it offers nothing');
   const offer = tripAt(20, 31, { ...here, hollow: { ...wall, open: true } }, trips);

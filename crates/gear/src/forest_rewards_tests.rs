@@ -17,7 +17,7 @@ const WEEK: u64 = 2_900;
 #[test]
 fn a_dungeon_finished_in_underboughs_forest_counts_under_the_downs_and_no_other_run_does() {
     let mut character = Character::starting();
-    character.count(&Moment::new("run", &[("kind", "patrol"), ("island", "continent-1")]));
+    character.count(&Moment::new("run", &[("kind", "dungeon"), ("island", "continent-1")]));
     character.count(&Moment::new("run", &[("kind", "sea"), ("forest", "tollhaven")]));
     assert_eq!(character.progress(triumph("under-the-downs").expect("held")), 0, "the Downs' runs nor another's");
     character.count(&Moment::new("run", &[("kind", "sea"), ("tier", "normal"), ("forest", FOREST)]));

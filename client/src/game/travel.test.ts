@@ -23,8 +23,8 @@ function standing(foot: { run?: unknown; launchedFor: string | null }, inZone = 
     ashore: () => null,
     backAshore: async () => void asked.push({ way: 'ashore' }),
     zoneBack: () => (inZone ? async () => void asked.push({ way: 'zone' }) : null),
-    ontoPatrol: async (_patrol: NodeInfo, _facing: number, _seas: string, arriving?: AtEntrance) =>
-      void asked.push(arriving ? { way: 'patrol', arriving } : { way: 'patrol' }),
+    ontoNode: async (_node: NodeInfo, _facing: number, _seas: string, arriving?: AtEntrance) =>
+      void asked.push(arriving ? { way: 'node', arriving } : { way: 'node' }),
   } as unknown as Parameters<typeof wayBackOf>[0];
   return { game, asked };
 }
@@ -35,7 +35,7 @@ test('a trip that fails from a Breach gate zone joins the zone again for the run
   assert.deepEqual(back?.flow, stood);
   await back?.go();
   assert.equal(asked.length, 1);
-  assert.equal(asked[0]?.way, 'patrol');
+  assert.equal(asked[0]?.way, 'node');
   assert.equal(asked[0]?.arriving?.breach, 'drowned-vale--breach-hard--r1');
 });
 

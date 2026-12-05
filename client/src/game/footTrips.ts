@@ -1,4 +1,4 @@
-// Going into a dungeon and out again on foot: what E offers at a patrol's or an Elite Dungeon's entrance's door or a
+// Going into a dungeon and out again on foot: what E offers at an Elite Dungeon's entrance's door or a
 // dungeon's exit door, and the place a dungeon is played as.
 import { forestAsk, forestRoom, runAsk } from '../../../server/roomNames.ts';
 import { EVENT } from '../combat/cues.ts';
@@ -25,10 +25,10 @@ import type { Snapshot } from '../network/roomConnection.ts';
 import type { NodeInfo } from './worldData.ts';
 import { inSentence } from '../inSentence.ts';
 
-/** A dungeon the player plays in: the place outside it (a patrol, an Elite Dungeon's node, or a sea island's
+/** A dungeon the player plays in: the place outside it (an Elite Dungeon's node, or a sea island's
  *  `seaPlace`), its number among that place's entrances, the ask it is laid by, its room's name, and its layout. */
 export interface InDungeon {
-  readonly patrol: NodeInfo;
+  readonly outside: NodeInfo;
   readonly number: number;
   readonly ask: DungeonAsk;
   readonly room: string;
@@ -74,14 +74,14 @@ export function roomNameAt(
 }
 
 /** A dungeon as a place on foot: named for itself, its section the whole of its grid, its one spawn the way in. */
-export function dungeonPlace(patrol: NodeInfo, layout: DungeonLayout): NodeInfo {
+export function dungeonPlace(outside: NodeInfo, layout: DungeonLayout): NodeInfo {
   const [east, south] = [layout.columns * layout.cell, layout.rows * layout.cell];
   const { x, y } = layout.arrival;
   return {
-    id: patrol.id,
+    id: outside.id,
     kind: 'dungeon',
     name: layout.name,
-    continent: patrol.continent,
+    continent: outside.continent,
     ring: [
       [0, 0],
       [east, 0],
@@ -93,7 +93,7 @@ export function dungeonPlace(patrol: NodeInfo, layout: DungeonLayout): NodeInfo 
   };
 }
 
-/** The place outside a sea island's dungeon, as a trip reads a patrol's: no place on land, its continent's climate. */
+/** The place outside a sea island's dungeon, as a trip reads a node's: no place on land, its continent's climate. */
 export function seaPlace(continent: string, layout: Pick<DungeonLayout, 'name'>): NodeInfo {
   return { id: 'sea-dungeon', kind: 'dungeon', name: layout.name, continent, ring: [], spawns: [], centre: [0, 0] };
 }
@@ -116,7 +116,7 @@ export function heardRun(
 
 /** What the page hears of a node's or a dungeon's room, filling `held`: each snapshot (its cache and its run's word,
  *  `own` the fight's player once it stands), and the room's word on the gear: online the player's own; offline it
- *  tells only of the patrol's entrances and the chests, the figure keeping its dress. */
+ *  tells only of the node's entrances and the chests, the figure keeping its dress. */
 export function hearRoom(
   held: Held,
   own: () => number | null,
@@ -182,8 +182,8 @@ export function standInDungeon(movement: MovementRules, combat: CombatRules, ask
   if (!combat.setDungeon(ask)) throw new Error('the dungeon’s ground did not load');
 }
 
-/** A patrol's entrances as its room last gave them, and each one's dungeon's name, asked of the room's module once:
- *  as the entrances are heard, once `namesFrom` says from which module and patrol, so the dungeon a name is forged
+/** A node's entrances as its room last gave them, and each one's dungeon's name, asked of the room's module once:
+ *  as the entrances are heard, once `namesFrom` says from which module and node, so the dungeon a name is forged
  *  from is forged behind the arrival's veil rather than as a player first reaches its door. */
 export class Entrances {
   private numbers: readonly number[] = [];
@@ -201,20 +201,20 @@ export class Entrances {
   }
 
   /** Names each entrance's dungeon from `module` as it is heard, those heard already at once. */
-  namesFrom(module: WebAssembly.Module, patrol: NodeInfo): void {
-    this.namer = (number) => void this.nameOf(module, patrol, number);
+  namesFrom(module: WebAssembly.Module, node: NodeInfo): void {
+    this.namer = (number) => void this.nameOf(module, node, number);
     for (const number of this.entrances.keys()) this.namer?.(number);
   }
 
   /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, its look kept for the facade, laid
    *  once for all its doors. */
-  nameOf(module: WebAssembly.Module, patrol: NodeInfo, number: number): string {
-    if (patrol.kind === 'dungeon') {
-      const laid = this.looks.values().next().value ?? askLayout(module, { place: patrol.id, name: patrol.name });
+  nameOf(module: WebAssembly.Module, node: NodeInfo, number: number): string {
+    if (node.kind === 'dungeon') {
+      const laid = this.looks.values().next().value ?? askLayout(module, { place: node.id, name: node.name });
       this.looks.set(number, { style: laid.style, pictures: laid.pictures });
-      this.names.set(number, patrol.name);
+      this.names.set(number, node.name);
     }
-    return patrol.name;
+    return node.name;
   }
 
   /** Each entrance where it stands and its dungeon's name once named, as the land's map marks them. */
@@ -235,8 +235,8 @@ export class Entrances {
 
 /** What E offers about going in and out where a player stands at (x, y), feet at `feet` (0 if unsaid): in a dungeon,
  *  "Leave" within reach of its exit door, or of its return portal while that stands open, on its storey, "Enter the
- *  Worm's Throat" within reach of the Warrens' hollow wall once it has given way; on a
- *  patrol or an Elite Dungeon's node, "Enter" and the dungeon's name within reach of an entrance's door. */
+ *  Worm's Throat" within reach of the Warrens' hollow wall once it has given way; on
+ *  an Elite Dungeon's node, "Enter" and the dungeon's name within reach of an entrance's door. */
 export function tripAt(
   x: number,
   y: number,
@@ -244,7 +244,7 @@ export function tripAt(
     dungeon: InDungeon | null;
     portalOpen: boolean;
     hollow?: Hollow | null;
-    patrol: NodeInfo;
+    node: NodeInfo;
     entrances: Entrances;
     module: WebAssembly.Module;
     feet?: number;
@@ -263,13 +263,13 @@ export function tripAt(
       return { words: `Enter ${inSentence(THROAT_NAME)}`, run: () => trips.throat?.(), at: [wallX, wallY] };
     return out ? { words: 'Leave', run: () => trips.leave(), at: [out.x, out.y] } : null;
   }
-  if (here.patrol.dwelling) return trips.dwellingUse?.(x, y, here.feet ?? 0) ?? null;
-  if (here.patrol.homes) return trips.homeUse?.(here.patrol, x, y) ?? null;
+  if (here.node.dwelling) return trips.dwellingUse?.(x, y, here.feet ?? 0) ?? null;
+  if (here.node.homes) return trips.homeUse?.(here.node, x, y) ?? null;
   const props = trips.props();
-  if (here.patrol.kind !== 'dungeon' || !props) return null;
+  if (here.node.kind !== 'dungeon' || !props) return null;
   const number = entranceAt(here.entrances.entrances, props, x, y);
   if (number === null) return null;
-  const name = here.entrances.nameOf(here.module, here.patrol, number);
+  const name = here.entrances.nameOf(here.module, here.node, number);
   const door = doorOf(here.entrances.entrances[number]!, props)?.middle;
   return {
     words: `Enter ${inSentence(name)}`,

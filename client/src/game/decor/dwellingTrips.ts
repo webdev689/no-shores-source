@@ -16,8 +16,8 @@ import { openGearWindow } from '../gearScreen.ts';
 export interface DwellingGame {
   readonly travel: (happening: Happening, work: () => Promise<void>) => void;
   readonly intoDwelling?: (into: DwellingInto) => Promise<void>;
-  readonly ontoPatrol: (
-    patrol: NodeInfo,
+  readonly ontoNode: (
+    node: NodeInfo,
     facing: number,
     seas: Difficulty,
     arriving?: AtEntrance | 'relog',
@@ -87,7 +87,7 @@ export function dwellingTrips(game: DwellingGame) {
         });
       const before = { name: 'the door', at: back.stand, radius: 1 };
       const node = { ...back.node, landings: [before], landedAt: 0 };
-      game.travel({ kind: 'leave', node: node.id, name }, () => game.ontoPatrol(node, back.facing, 'normal', 'relog'));
+      game.travel({ kind: 'leave', node: node.id, name }, () => game.ontoNode(node, back.facing, 'normal', 'relog'));
     },
     /** What E does inside a dwelling, the player's feet at `z`. */
     dwellingUse: (x: number, y: number, z = 0): Use | null => dwellingNow()?.use(x, y, undefined, z) ?? null,
