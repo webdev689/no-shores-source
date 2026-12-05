@@ -1,8 +1,8 @@
-//! A patrol's dungeon entrances: one for each of its dungeons, laid out from the node's id the same every time, clear
-//! of its ways, where bodies land, what stands at its spots and every box; and an Elite Dungeon's node's one, drawn
-//! the same way. Each is one of its dungeon style's among our six entrance models (`MODELS`), drawn from its
-//! dungeon's seed, turned so its door faces the way it stands beside, or the node's middle where it stands by none. A
-//! player may join the node's room before an entrance's door, as they come out of its dungeon.
+//! An Elite Dungeon's node's entrance and a patrol zone's missions' mouths: each laid out from the node's id the same
+//! every time, clear of its ways, where bodies land, what stands at its spots and every box. Each is one of its dungeon
+//! style's among our six entrance models (`MODELS`), drawn from its dungeon's seed, turned so its door faces the way it
+//! stands beside, or the node's middle where it stands by none. A player may join the node's room before an entrance's
+//! door, as they come out of its dungeon.
 
 use crate::{Floor, PlayerId, Room, standing_on};
 use combat::sight::{apart, bearing};
@@ -409,19 +409,19 @@ impl Room {
         }
     }
 
-    /// A patrol's entrances, its dungeons' in their order, or an Elite Dungeon's node's one; none in any other room.
+    /// An Elite Dungeon's node's entrance, or a patrol zone's missions' mouths; none in any other room.
     #[must_use]
     pub fn entrances(&self) -> &[Entrance] {
         &self.entrances
     }
 
-    /// Lays the mouths of the story missions under this patrol zone after its dungeons' entrances, each drawn as theirs
-    /// are from its mission's id, clear of them all: each a cave mouth (its style's), its door a quest place by the
+    /// Lays the mouths of the story missions under this patrol zone, each drawn from its mission's id, clear of each
+    /// other: each a cave mouth (its style's), its door a quest place by the
     /// mission's `mouth`, which a guard's kill goal stands at; one whose run is on another region's land stands by the
     /// ring's edge facing that region. A mouth the ground leaves no room for is never laid, and
     /// neither is one after it, so each mouth keeps its number; and one of a mission not yet live, and every one after
     /// it, is held back until the room is a test room (`unshipped`).
-    pub(crate) fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
+    pub fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
         let Some(section) = self.section.clone() else { return };
         let mut held = false;
         for mission in gear::missions::of_node(node) {
@@ -447,7 +447,7 @@ impl Room {
         }
     }
 
-    /// Lays an Elite Dungeon's node's one entrance, drawn as a patrol's are from its id; none for a node that is none.
+    /// Lays an Elite Dungeon's node's one entrance, drawn from its id; none for a node that is none.
     pub fn lay_elite_entrance(&mut self, node: &str) {
         let (Some(section), Some(elite)) = (&self.section, crate::elite_laid(node)) else { return };
         let dry = |x: f64, y: f64| dry(&self.floor, x, y);

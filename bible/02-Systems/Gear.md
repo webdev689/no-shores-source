@@ -75,7 +75,7 @@ code:
   - crates/gear/src/breach.rs#keep_errata
   - tools/forge/tools/sprite-forge/guns3p.py
   - crates/gear/src/world.rs#Difficulty
-  - crates/room/src/patrol.rs#keep_patrol
+  - crates/room/src/gather/mod.rs#keep_spent
   - crates/room/src/power.rs#empower
   - crates/room/src/power.rs#pay_kill
   - crates/room/src/drops.rs#drop_spoils
@@ -166,9 +166,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass Is Claude's, After Destiny 1 Vanilla]],
   [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
   gathered at its island's nodes, each drawn as the forge's picture of the resource
-  ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
-  one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). A character
+  ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). A character
   carries at most 999 of each resource, as of every material
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]); full, they gather no
   more of it, unless a gather still counts toward a quest's

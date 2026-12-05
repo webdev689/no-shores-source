@@ -220,11 +220,11 @@ fn a_players_mail_crosses_with_where_each_letters_holding_came_from_and_what_it_
 }
 
 #[test]
-fn a_patrols_players_are_sent_its_entrances_and_no_one_else_is() {
+fn an_elite_dungeons_nodes_players_are_sent_its_entrance_and_no_one_else_is() {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
     let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(room::Floor::Flat, Vec::new(), section);
-    room.start_patrol("saltgrass-downs", 0, &[]);
+    room.lay_elite_entrance("krakens-grotto");
     let player = room.join().expect("a room with space");
     let read = |room: &Room| {
         let bytes = gear_bytes(room, player).expect("a player of the room");
@@ -233,7 +233,7 @@ fn a_patrols_players_are_sent_its_entrances_and_no_one_else_is() {
     };
     let sent = read(&room).expect("the entrances");
     let entrances = room.entrances();
-    assert_eq!(sent.len(), entrances.len() * 5);
+    assert_eq!((sent.len(), entrances.len()), (5, 1));
     for (numbers, entrance) in sent.chunks_exact(5).zip(entrances) {
         let [x, y, z] = entrance.at;
         assert_eq!(numbers, [x, y, z, entrance.yaw, entrance.model as f64]);

@@ -407,37 +407,34 @@ fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three
 }
 
 #[test]
-fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose_door_is_a_quest_place_held_back_from_players_until_live()
+fn a_patrol_zone_lays_its_missions_mouth_as_an_entrance_a_cave_mouth_whose_door_is_a_quest_place_held_back_from_players_until_live()
  {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
     let section =
         Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
-    room.start_patrol("saltgrass-downs", 2, &[]);
+    room.lay_mission_mouths("saltgrass-downs", &[]);
     let def = mission("mission-1").unwrap();
     assert!(!def.live, "the first mission is not yet live");
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its mouth held back from players");
+    assert!(room.entrances().is_empty(), "its mouth held back from players");
     assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "and its door is no place of theirs");
     room.make_test();
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 2, "each dungeon's entrance, then each mission's mouth");
-    let mouth = room.entrances()[dungeon::PER_PATROL];
+    assert_eq!(room.entrances().len(), 2, "each mission's mouth");
+    let mouth = room.entrances()[0];
     let caverns = dungeon::style_of("caverns").unwrap();
     assert_eq!(mouth.model, crate::entrances::model_of(&caverns, def.seed), "a cave mouth");
     let place = room.quests.places.iter().find(|place| place.name == def.mouth).expect("its door a quest place");
     assert_eq!(place.at, mouth.door().0);
-    for other in &room.entrances()[..dungeon::PER_PATROL] {
-        assert!(combat::sight::apart([other.at[0], other.at[1]], [mouth.at[0], mouth.at[1]]) >= 100.0);
-    }
     // The second mission's, the way over into the Weirlands, cut in the chalk.
-    let (over, second) = (room.entrances()[dungeon::PER_PATROL + 1], mission("mission-2").unwrap());
+    let (over, second) = (room.entrances()[1], mission("mission-2").unwrap());
     let chalk = dungeon::style_of("chalk").unwrap();
     assert_eq!(over.model, crate::entrances::model_of(&chalk, second.seed), "a way cut in the chalk");
     let place = room.quests.places.iter().find(|place| place.name == second.mouth).expect("its door a quest place");
     assert_eq!(place.at, over.door().0);
     let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
-    elsewhere.start_patrol("highwater-fells", 2, &[]);
+    elsewhere.lay_mission_mouths("highwater-fells", &[]);
     elsewhere.make_test();
-    assert_eq!(elsewhere.entrances().len(), dungeon::PER_PATROL, "a zone with no mission lays no mouth");
+    assert!(elsewhere.entrances().is_empty(), "a zone with no mission lays no mouth");
 }
 
 #[test]
@@ -587,7 +584,7 @@ fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mi
     let section =
         Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
-    room.start_patrol("saltgrass-downs", 2, &[]);
+    room.lay_mission_mouths("saltgrass-downs", &[]);
     room.make_test();
     room.set_test_story(1);
     let tester = room.join().expect("in");

@@ -188,13 +188,6 @@ fn row(name: &str, (felled, given_up, seconds): (usize, usize, f64)) {
 #[ignore = "a measurement, printed by hand in release"]
 fn measure_the_pace() {
     eprintln!("| Clear | Foes felled | Given up | Seconds | Seconds a foe |");
-    for id in ["saltgrass-downs", "highwater-fells", "whitewind-tundra"] {
-        let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-        let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
-        let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Patrol, (id, Some((1, 1))));
-        room.start_patrol(id, 0, &[]);
-        row(&format!("Patrol garrison ({id})"), clear_all(&mut room, None));
-    }
     for patrol in ["saltgrass-downs", "highwater-fells", "whitewind-tundra"] {
         assert!(gear::activities::island_of(patrol).is_some(), "{patrol} is a patrol zone that stands");
         for number in 0..dungeon::PER_PATROL {

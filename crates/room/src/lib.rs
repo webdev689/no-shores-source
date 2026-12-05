@@ -64,7 +64,6 @@ mod lessons;
 pub mod lore;
 mod outpost;
 mod outpost_boss;
-pub mod patrol;
 mod perks;
 mod plates;
 mod players;
@@ -217,17 +216,15 @@ pub struct Room {
     pub(crate) gather: gather::Nodes,
     pub(crate) drops: Vec<Drop>,
     pub(crate) spells: spells::Spells,
-    /// The difficulty its voyage set out at; whether it is a patrol, whose gathered nodes return (`patrol.rs`); and
-    /// the nodes each account's character gathered here, each with its minute (in a patrol, until it returns), kept
-    /// past a player's leaving.
+    /// The difficulty its voyage set out at; and the nodes each account's character gathered here, each with its
+    /// minute, kept past a player's leaving.
     pub(crate) difficulty: gear::Difficulty,
-    pub(crate) patrol: bool,
     pub(crate) gathered: std::collections::BTreeMap<String, Vec<(u8, u64)>>,
     /// Its chests and searchable containers (`finds.rs`).
     pub(crate) finds: finds::Finds,
-    /// A patrol's dungeons' entrances, or an Elite Dungeon's node's one (`entrances.rs`).
+    /// An Elite Dungeon's node's entrance, or a patrol zone's missions' mouths (`entrances.rs`).
     pub(crate) entrances: Vec<entrances::Entrance>,
-    /// The mouths of story missions not yet live, laid as a patrol starts but held back, each with its door's place,
+    /// The mouths of story missions not yet live, laid but held back, each with its door's place,
     /// until the room is made a test room (`test_room.rs`).
     pub(crate) unshipped: Vec<(entrances::Entrance, gear::quests::Place)>,
     /// The task of the file's story a test room's test character begins at, by its number (`test_room.rs`).
@@ -337,7 +334,6 @@ impl Room {
             drops: Vec::new(),
             spells: spells::Spells::default(),
             difficulty: gear::Difficulty::Normal,
-            patrol: false,
             gathered: std::collections::BTreeMap::new(),
             finds: finds::Finds::default(),
             entrances: Vec::new(),
@@ -484,7 +480,7 @@ impl Room {
         self.keep_spots();
         self.spawn_asked();
         self.keep_arrivals();
-        self.keep_patrol();
+        self.keep_spent();
         self.keep_gathering();
         self.keep_horses();
         self.keep_finds();

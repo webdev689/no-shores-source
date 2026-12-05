@@ -266,9 +266,8 @@ test('a node’s room warns a player past its edge, kills them 60 m out, and res
   assert.ok(lies.x >= before.x && lies.x < before.x + 3 && lies.vx === 0, `at rest near where it died: ${lies.x}`);
   seen = play(room, second, ++sequence, east, true);
   assert.deepEqual(seen.standing, { kind: 'inside' });
-  // Back at the spawn nearest its death: in a patrol zone, facing where it fell, due east
-  // (crates/room/src/respawns.rs).
-  const back = { ...movement.standing(30, -40), facing: Math.PI / 2 };
+  // Back at the spawn nearest its death, facing as a body stands at a spawn.
+  const back = { ...movement.standing(30, -40), facing: Math.PI };
   assert.equal(lies.y, -40, 'it fell due east of the spawn');
   assert.deepEqual(floatsOf(seen.body), floatsOf(back), 'back at the spawn nearest its death');
 });
@@ -512,7 +511,7 @@ test('the Test Ground’s room lays out its stall and nodes, and sends each play
   assert.equal(sea.furnish(course.stall, course.resources), false, 'a fleet keeps no gear');
 });
 
-test('a patrol’s dungeon opens from its patrol’s file; a patrol’s room joins a player before an entrance, or not', () => {
+test('a patrol’s dungeon opens from its patrol’s file; an Elite Dungeon’s node joins a player before its entrance, or not', () => {
   const room = startRoomDoor(compiled);
   const patrol = JSON.parse(nodeFile().text) as Record<string, unknown>;
   assert.equal(room.openDungeon(JSON.stringify({ ...patrol, kind: 'mission' }), 0), false, 'a mission has none');
@@ -527,15 +526,15 @@ test('a patrol’s dungeon opens from its patrol’s file; a patrol’s room joi
     [800, 800],
     [-800, 800],
   ];
-  const wide = { ...patrol, continent: 'continent-1', ring, bounds: [-900, -900, 900, 900] };
-  assert.equal(room.openNode(JSON.stringify(wide)), true);
-  assert.equal(room.joinAt(6), 0, 'no such entrance');
+  const elite = { ...patrol, id: 'krakens-grotto', kind: 'dungeon', ring, bounds: [-900, -900, 900, 900] };
+  assert.equal(room.openNode(JSON.stringify(elite)), true);
+  assert.equal(room.joinAt(1), 0, 'no such entrance');
   const player = room.joinAt(0);
   assert.notEqual(player, 0);
   room.tick();
   const snapshot = readFromRoom(room.snapshot(player));
   const seen = snapshot?.kind === 'snapshot' ? snapshot.players.find((each) => each.player === player) : undefined;
-  assert.ok(seen, 'standing in the patrol');
+  assert.ok(seen, 'standing in the node');
   assert.equal(room.standAtSpawn(player), true, 'not come out of that dungeon after all');
   room.tick();
   const stood = readFromRoom(room.snapshot(player));

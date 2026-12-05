@@ -1,5 +1,5 @@
 //! A node's room opened from its file as the bake writes it (`bake::NodeFile`): its section, window and boxes, its
-//! garrison, counters, places, paths, resources, finds, public events, landing zones and Breach's gate.
+//! garrison, counters, places, paths, public events and Breach's gate.
 
 use crate::{Opened, breach_door, dungeon_door, gear_door, keep, public_door, sent::Sent};
 use land::ground::Ground;
@@ -9,8 +9,8 @@ use room::asks::{Counter, CounterKind};
 use room::{Floor, NodeKind, Room, Section};
 use serde::Deserialize;
 
-/// A node's file as the bake writes it: its id, kind, name, section, window, rect, boxes, whether it is locked, a
-/// patrol's resource places, and the roads' places and paths; a page alone writes its own, open.
+/// A node's file as the bake writes it: its id, kind, name, section, window, rect, boxes, whether it is locked, and the
+/// roads' places and paths; a page alone writes its own, open.
 #[derive(Debug, Deserialize)]
 pub(crate) struct NodeFile {
     pub(crate) id: String,
@@ -35,8 +35,6 @@ pub(crate) struct NodeFile {
     pub(crate) shape_spots: Vec<[f64; 2]>,
     #[serde(default)]
     pub(crate) grounds: Option<public_door::NodeGrounds>,
-    #[serde(default)]
-    pub(crate) resources: Vec<[f64; 2]>,
     #[serde(default)]
     pub(crate) places: Vec<gear::quests::Place>,
     #[serde(default)]
@@ -70,7 +68,7 @@ pub fn open_node(text: &[u8]) -> bool {
         fall_zones: Vec::new(),
     };
     // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; a
-    // patrol keeps its island's resource nodes and lays its dungeons' entrances; an Elite Dungeon's node lays its one.
+    // patrol zone lays its missions' mouths; an Elite Dungeon's node lays its entrance.
     let levels = gear::world::island_levels(&node.continent);
     let floor = Floor::land(node.ground);
     let arena = room::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
@@ -87,10 +85,8 @@ pub fn open_node(text: &[u8]) -> bool {
     if let Some(grounds) = node.grounds {
         room.open_public(&node.id, grounds.into(), levels);
     }
-    let patrol = node.kind == NodeKind::Patrol;
-    let resource = gear::catalogue::catalogue().resources.iter().position(|found| found.continent == node.continent);
-    if let Some(resource) = resource.filter(|_| patrol) {
-        room.start_patrol(&node.id, u8::try_from(resource).unwrap_or_default(), &node.resources);
+    if node.kind == NodeKind::Patrol {
+        room.lay_mission_mouths(&node.id, &[]);
     }
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);

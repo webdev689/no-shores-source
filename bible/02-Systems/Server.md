@@ -171,29 +171,20 @@ on Cloudflare.
   its allies' shouts, and keeps the fight's heat, fed where blows are settled.
 - **Foes of different factions** fight each other: a foe's swing, telegraphed blow or shot on a foe of another side
   is judged at once, as a player's blow on a foe is.
-- **A patrol** (a patrol node's room) stands no camps of its own: it fights its garrison ([[Enemies]]), and where they
-  come, its public events' foes and the groups the houses' roads stand ([[Public Events]], [[Quests]]). Its island's
-  resource stands where its layout stands its nodes ([[Layouts]], "The sites";
-  [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), which the bake writes into the node's file
-  (`resources`) and the room numbers in that order, as the page does; every one holds a node for everyone at once,
-  and a node a player gathered is spent for them alone, standing for everyone else, until it returns for them nine
-  minutes of wall-clock time after, counted on the room's minute as the server tells it, so they pass while the room
-  stands empty and does not tick (`patrol::RETURN_MINUTES`;
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). Its six dungeons'
-  entrances are laid out from the node's id, the same every time (`entrances::laid`). Each stands inside the ring, 60 m
-  inside its edge. It keeps 60 m from every spawn and landing zone, 40 m from every resource place, foes' site and
-  patrol beacon, and 300 m from the other entrances. It stands on dry ground (above the sea, out of a river or a lake)
-  whose height varies by 3 m at most across the 12 m round it. It keeps 8 m from every box a body would run into, and
-  its door 10 m from every box standing within 9.5 m of the ground (its facade round it, a mine's headframe the
-  tallest). The entrance and its door stand 15 m or more off the middle of every way; the ways, places, landing zones,
-  foes' sites and beacons are set from the node's file first. Where the node has ways, each entrance is sought first
-  beside one, within 60 m, its door turned to face the way's nearest point and the straight walk there open (across no
-  box, however thin; dry and no steeper than 35 degrees, looked at every 0.25 m). For that, 2000 points are drawn along
-  the ways and out to a side, in up to four orders. The dungeons the fullest order leaves are laid from 6000 points
-  drawn in the ring's bounds, the next after the first 6000 (or all six from those first 6000, where that lays more),
-  each still off the ways, its door facing the middle of the ring unless it stands beside a way. A node with no ways
-  lays all of them from the first 6000 points in its bounds. Fewer stand when fewer fit (every patrol zone and Elite
-  Dungeon's node lays all of its own). Each is the entrance model its
+- **A patrol** (a patrol node's room) stands no garrison, no resource nodes and no dungeons' entrances; the houses'
+  roads' groups and its public events stand there as they come ([[Public Events]], [[Quests]]).
+- **Entrances**: an Elite Dungeon's node lays its one entrance, and a patrol zone's missions' mouths are laid the same
+  way, each from the node's id, the same every time (`entrances::laid`). Each stands inside the ring, 60 m inside its
+  edge. It keeps 60 m from every spawn, 40 m from every spot it is told of, and 100 m from the entrances laid before
+  it. It stands on dry ground (above the sea, out of a river or a lake) whose height varies by 3 m at most across the
+  12 m round it. It keeps 8 m from every box a body would run into, and its door 10 m from every box standing within
+  9.5 m of the ground (its facade round it, a mine's headframe the tallest). The entrance and its door stand 15 m or
+  more off the middle of every way; the ways and places are set from the node's file first. Where the node has ways,
+  each entrance is sought first beside one, within 60 m, its door turned to face the way's nearest point and the
+  straight walk there open (across no box, however thin; dry and no steeper than 35 degrees, looked at every 0.25 m).
+  For that, 2000 points are drawn along the ways and out to a side, in up to four orders. What the fullest order leaves
+  is laid from 6000 points drawn in the ring's bounds, its door facing the middle of the ring unless it stands beside a
+  way. A node with no ways lays from the first 6000 points in its bounds. Each is the entrance model its
   dungeon's seed draws. A kill, in any node, pays by
   the room's seas ([[Gear]], "Where foes stand").
 - **Chests and containers** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], Claude's

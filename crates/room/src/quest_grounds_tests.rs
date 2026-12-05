@@ -38,7 +38,7 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     room.set_headings(node.headings.clone());
     room.set_paths(node.paths.clone());
     if node.kind == crate::NodeKind::Patrol {
-        room.start_patrol(&node.id, 0, &node.resources);
+        room.lay_mission_mouths(&node.id, &[]);
     }
     room
 }

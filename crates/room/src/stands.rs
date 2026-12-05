@@ -1,5 +1,5 @@
-//! How a garrison's groups stand: a band drawn, a post found among the open points, a group standing again by
-//! airship once cleared, and one of its foes stood at its place; and Wildlife's packs (`packs.rs`).
+//! How a garrison's groups stand: a band drawn, a post found among the open points, the seas they stand at, a group
+//! standing again by airship once cleared, and one of its foes stood at its place; and Wildlife's packs (`packs.rs`).
 
 use super::{Group, foe_type, index};
 use crate::Room;
@@ -34,6 +34,16 @@ pub(super) fn first_post<T>(
 }
 
 impl Room {
+    /// Sets the difficulty the room's voyage set out at, and raises the garrison standing to it. Only Normal seas stand
+    /// a Breach's gate, as a run asks its zone's Normal room alone whether its gate opened.
+    pub fn set_difficulty(&mut self, difficulty: gear::Difficulty) {
+        self.difficulty = difficulty;
+        if difficulty != gear::Difficulty::Normal {
+            self.breach_gate = None;
+        }
+        self.raise_garrison();
+    }
+
     /// A group of the garrison standing again: under the open sky it comes back by airship.
     pub(crate) fn stand_group_again(&mut self, post: usize) {
         self.stand_post(post);

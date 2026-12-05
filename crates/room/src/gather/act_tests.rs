@@ -240,3 +240,84 @@ fn the_snapshot_says_what_a_player_works_and_their_weapon_is_put_away_meanwhile(
     step(&mut room);
     assert_eq!(seen(&room).work, None, "let go of");
 }
+
+/// Stands `player` `away` metres east of `node`'s place.
+fn stand_beside(room: &mut Room, player: PlayerId, node: u8, away: f64) {
+    let spot = room.nodes()[usize::from(node)];
+    stand(room, player, [spot.x + away, spot.y]);
+}
+
+fn spent(room: &Room, player: PlayerId, node: u8) -> bool {
+    room.player(player).expect("in").spent.iter().any(|&(spent, _)| spent == node)
+}
+
+#[test]
+fn a_blow_after_a_heal_stops_an_act() {
+    let (mut room, player) = ground();
+    let node = room.nodes_for(player).map(|(index, _)| index).next().expect("a node standing");
+    stand_beside(&mut room, player, node, 1.0);
+    let mut hurt = *room.fighter(player).expect("in");
+    hurt.health -= 20.0;
+    room.set_fighter(player, hurt);
+    begin(&mut room, player, node, 20);
+    let mut healed = *room.fighter(player).expect("in");
+    healed.health += 10.0;
+    room.set_fighter(player, healed);
+    room.tick();
+    healed.health -= 5.0;
+    room.set_fighter(player, healed);
+    room.tick();
+    assert!(room.player(player).expect("in").gathering.is_none(), "still above where it began, but struck");
+}
+
+#[test]
+fn pressing_e_again_and_again_leaves_no_act_running_once_it_is_let_go() {
+    let (mut room, player) = ground();
+    let node = room.nodes_for(player).map(|(index, _)| index).next().expect("a node standing");
+    stand_beside(&mut room, player, node, 1.0);
+    for _ in 0..3 {
+        room.take_ask(player, Asked::Gather { node });
+        room.take_ask(player, Asked::StopGather);
+    }
+    for _ in 0..crate::gather::MINE.least_ticks * 2 {
+        room.tick();
+    }
+    assert!(room.player(player).expect("in").gathering.is_none(), "every press let go of");
+    room.answer(player, Asked::GatherDone { node, clean: true });
+    assert!(!spent(&room, player, node), "and none said done");
+}
+
+#[test]
+fn an_act_is_not_begun_on_horseback_and_mounting_stops_one() {
+    let (mut room, player) = ground();
+    let node = room.nodes_for(player).map(|(index, _)| index).next().expect("a node standing");
+    stand_beside(&mut room, player, node, 1.0);
+    room.players.get_mut(&player).expect("in").mounted = true;
+    assert_eq!(begin(&mut room, player, node, 0), MOUNTED);
+    room.players.get_mut(&player).expect("in").mounted = false;
+    begin(&mut room, player, node, 30);
+    room.players.get_mut(&player).expect("in").mounted = true;
+    room.tick();
+    assert!(room.player(player).expect("in").gathering.is_none(), "mounting stops it");
+}
+
+#[test]
+fn a_node_is_never_worked_through_a_post_nor_a_storey_down_and_a_post_set_between_stops_an_act() {
+    use crate::drops::drops_tests::post_between;
+    let (mut room, player) = ground();
+    let node = room.nodes_for(player).map(|(index, _)| index).next().expect("a node standing");
+    let spot = room.nodes()[usize::from(node)];
+    let gathering = |room: &Room| room.player(player).expect("in").gathering.is_some();
+    stand_beside(&mut room, player, node, 2.0);
+    let kept = post_between(&mut room, [spot.x + 2.0, spot.y], [spot.x, spot.y]);
+    assert_eq!(begin(&mut room, player, node, 0), OUT_OF_REACH, "a post between");
+    room.blocks = kept;
+    room.gather.list[usize::from(node)].z = -3.2;
+    assert_eq!(begin(&mut room, player, node, 0), OUT_OF_REACH, "a storey down");
+    room.gather.list[usize::from(node)].z = 0.0;
+    assert_eq!(begin(&mut room, player, node, 30), 0, "in the open, beside it");
+    assert!(gathering(&room));
+    post_between(&mut room, [spot.x + 2.0, spot.y], [spot.x, spot.y]);
+    room.tick();
+    assert!(!gathering(&room), "a post set between stops it");
+}

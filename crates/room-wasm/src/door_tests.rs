@@ -481,22 +481,22 @@ fn a_patrols_dungeon_opens_from_its_node_file_with_its_cache_shut_and_a_player_a
 }
 
 #[test]
-fn a_patrols_room_is_joined_before_an_entrance_and_sends_its_entrances() {
-    let mut patrol = node_file();
-    patrol["continent"] = json!("continent-1");
-    patrol["ring"] = json!([[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]);
-    patrol["bounds"] = json!([-900.0, -900.0, 900.0, 900.0]);
-    assert!(open_node(patrol.to_string().as_bytes()));
-    let player = dungeon_door::room_join_at(1);
+fn an_elite_dungeons_node_is_joined_before_its_entrance_and_sends_it() {
+    let mut elite = node_file();
+    (elite["id"], elite["kind"]) = (json!("krakens-grotto"), json!("dungeon"));
+    elite["ring"] = json!([[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]);
+    elite["bounds"] = json!([-900.0, -900.0, 900.0, 900.0]);
+    assert!(open_node(elite.to_string().as_bytes()));
+    let player = dungeon_door::room_join_at(0);
     assert_ne!(player, 0);
-    assert_eq!(dungeon_door::room_join_at(u32::try_from(dungeon::PER_PATROL).unwrap()), 0, "no such entrance");
+    assert_eq!(dungeon_door::room_join_at(1), 0, "no such entrance");
     room_tick();
     let sent = gear(player);
     let entrances: Vec<f64> =
-        messages::root_as_from_room(&sent).unwrap().gear().unwrap().dungeons().expect("its entrances").iter().collect();
-    assert_eq!(entrances.len(), 5 * dungeon::PER_PATROL, "each dungeon its entrance, five numbers each");
+        messages::root_as_from_room(&sent).unwrap().gear().unwrap().dungeons().expect("its entrance").iter().collect();
+    assert_eq!(entrances.len(), 5, "its one entrance, five numbers");
     let body = players_in(&snapshot(player)).into_iter().find(|(id, ..)| *id == player).expect("in").2;
-    assert!(apart([body.x, body.y], [entrances[5], entrances[6]]) < 15.0, "by the second entrance: {body:?}");
+    assert!(apart([body.x, body.y], [entrances[0], entrances[1]]) < 15.0, "by its entrance: {body:?}");
     let mut mission = node_file();
     mission["kind"] = json!("mission");
     assert!(open_node(mission.to_string().as_bytes()));
