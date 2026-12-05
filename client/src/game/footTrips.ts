@@ -25,8 +25,9 @@ import type { Snapshot } from '../network/roomConnection.ts';
 import type { NodeInfo } from './worldData.ts';
 import { inSentence } from '../inSentence.ts';
 
-/** A dungeon the player plays in: the place outside it (an Elite Dungeon's node, or a sea island's
- *  `seaPlace`), its number among that place's entrances, the ask it is laid by, its room's name, and its layout. */
+/** A dungeon the player plays in: the place outside it (an Elite Dungeon's node, a story mission's town, a guild's
+ *  outpost, or a sea island's `seaPlace`), its number among that place's entrances, the ask it is laid by, its room's
+ *  name, and its layout. */
 export interface InDungeon {
   readonly outside: NodeInfo;
   readonly number: number;

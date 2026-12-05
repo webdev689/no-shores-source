@@ -523,8 +523,8 @@ fn each_missions_guards_and_watch_stand_past_the_pathway_gates_arch_on_the_ride_
             assert!(body.x - gate_x > CLEAR_OF_ARCH_M, "{story}: one {:.1} m past the gate's line", body.x - gate_x);
             assert!(
                 reach::inside(&town.node.ring, body.x, body.y),
-                "{story}: one at {:.1},{:.1} outside",
-                body.x,
+                "{story}: one {:.1},{:.1} from the gate, outside",
+                body.x - gate_x,
                 body.y - gate_y
             );
             let stood = standing_on(&town.floor, &town.blocks, body.x, body.y);

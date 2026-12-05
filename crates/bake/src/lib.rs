@@ -99,8 +99,10 @@ impl From<&NodeFile> for Listed {
 pub const ROOM_NAME_LIMIT: usize = 64;
 pub const NODE_ROOM: &str = "node-";
 
-/// The longest ending a room of a node of `kind` takes (`server/roomNames.ts`): an Elite Dungeon's, a playlist's test
-/// run at Abyss; a town's, a story mission's test run on the story's way; any other's, a test run at Abyss.
+/// The longest ending a room of a node of `kind` takes (`server/roomNames.ts`): an Elite Dungeon's or a world boss's, a
+/// playlist's test run at Abyss; a town's, a story mission's test run on the story's way; any other's, a test run at
+/// Abyss. A guild's rooms at an outpost (`--guild-<key>`, 40 characters) are not counted: most outposts' ids are too
+/// long for them.
 #[must_use]
 pub const fn longest_ending(kind: NodeKind) -> &'static str {
     match kind {

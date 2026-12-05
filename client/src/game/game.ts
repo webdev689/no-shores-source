@@ -294,12 +294,9 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     // Overlook's landmass, opened where the player was on another.
     hubLand: () => landOf(arrivalAt(world, FIRST_NODE)?.continent),
   });
-  const placeHost = {
+  const forest = new ForestGame({
     ...{ foot: () => playing.foot, flow: () => playing.flow },
     setFlow: (flow: Flow) => void (playing.flow = flow),
-  };
-  const forest = new ForestGame({
-    ...placeHost,
     ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow, isles: islesView },
     ...{ land: () => playing.landmass, behindVeil, forestDungeon: trips.forestDungeon, forestDepth: boot.forestDepth },
   });
