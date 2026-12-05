@@ -10,7 +10,7 @@ import { Foot } from '../foot.ts';
 import { rulesOf } from '../footRoom.ts';
 import type { FootContext, Uses } from '../footPlace.ts';
 import type { Flow } from '../flow.ts';
-import { weekOf } from '../guild/guildLaw.ts';
+import { weekOf } from '../weekClock.ts';
 import type { Alone } from '../scene.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { FOREST_COPIES, FOREST_FULL, forestDungeonBase, forestRoom, forestRoomName } from '../rooms.ts';
@@ -28,6 +28,8 @@ import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import type { Quest } from '../tasks.ts';
 import { answerText } from '../../player/gear.ts';
+import { gatesAt } from '../activities.ts';
+import { TIERS } from '../activityWords.ts';
 import { type ForestDoors, type ForestTract, startForestDoors, tractBlocks } from '../../rules/forestRules.ts';
 import { type Copies, grounded, joinCopies, joiner, onwardBackOrHome, opener, solidBlocks } from './roomJoin.ts';
 import { type DeadBlock, ForestDeadShown } from './forestDead.ts';
@@ -138,6 +140,8 @@ export class ForestGame {
   private readonly host: ForestHost;
   private readonly dead: ForestDeadShown;
   private doors: ForestDoors | null = null;
+  /** The room module, once compiled: the gates read from it. */
+  private compiled: WebAssembly.Module | null = null;
   private block: InBlock | null = null;
   /** The names of the blocks laid, by hub town, week and depth, so a way back is named without laying it again. */
   private readonly names = new Map<string, string>();
@@ -169,6 +173,7 @@ export class ForestGame {
     this.dead = new ForestDeadShown((id) => host.context.forge.forget(id));
     // The doors are the room module's own; with none (a build without the forest) nothing of it is offered.
     void host.module.then((module) => {
+      this.compiled = module;
       try {
         this.doors = startForestDoors(module);
       } catch {
@@ -207,13 +212,19 @@ export class ForestGame {
   };
 
   /** The block's dungeon's door where the player stands at it: into the dungeon behind it; once its week has turned,
-   *  nowhere, as its room refuses it then. */
+   *  or at a tier whose seas are shut to the character, nowhere, as its room refuses it then, the gate's reason under
+   *  its words. */
   private doorUse(foot: Foot, block: InBlock, [x, y]: readonly [number, number], ask: (asked: GearAsk) => void) {
     const door = block.tract.door;
     if (!door || !atDoor(door, x, y)) return null;
     if (weekOf(this.host.now()) > block.week) return { words: TURNED, run: () => undefined, idle: true, at: door.at };
+    const words = DOOR_WORDS[door.style] ?? 'Enter';
+    const gear = gearOf(foot);
+    const gates = gear && this.compiled && gatesAt(this.compiled, gear.level, gear.prologueDone ?? true);
+    const shut = gates ? (gates.seas[TIERS.indexOf(door.tier)] ?? null) : null;
+    if (shut) return { words, under: shut, run: () => undefined, idle: true, at: door.at };
     const run = () => this.ask(foot, ASKS.forestDungeon, block.hub, block, ask);
-    return { words: DOOR_WORDS[door.style] ?? 'Enter', run, at: door.at };
+    return { words, run, at: door.at };
   }
 
   private wayUse(foot: Foot, block: InBlock, [x, y]: readonly [number, number], ask: (asked: GearAsk) => void) {
