@@ -118,11 +118,9 @@ The workflow `nightly.yml` runs the check's Rust part (`cargo xtask check rust`)
 hand, on `main` only. It reads the repository and nothing else: no secret, no deploy. A failure there is a sweep's
 rare case the sample missed; its message names the week and zone, which a test can then take as a case of its own.
 
-The sweeps over Saltmere's three patrol zones as the bake lays them (`sites_held`, `runs_walked`, `runs_planned`,
-`layouts_laid`, `landings_safe`, `rooms_walked`) are not sampled. Each of their tests first settles or bakes the
-continent, a quarter to all of its time, and its cases are the few territories, runs, buildings and bridges the
-briefs name, each a place of its own that a sample would leave unchecked; `landings_safe` stands a player a minute
-in each zone, which a shorter wait would not check.
+The sweeps over continent 1's layouts as the bake lays them (`runs_walked`, `layouts_laid`) are not sampled. Each of
+their tests first settles or bakes the continent, a quarter to all of its time, and its cases are the few terraces,
+spokes, climbs and bridges the briefs name, each a place of its own that a sample would leave unchecked.
 
 ## Adding a check
 

@@ -379,7 +379,7 @@ companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
 - **By airship**, the Grey Tithe's, under the open sky (a node's land or an island's; nowhere else, where they stand as
   they are stood): a garrison group standing again, a mission's waves, the raid's
   waves and its tithe-taker ([[Public Events]]), a quest defence's waves ([[Quests]]), the War Horn's Assessor and his
-  four ([[Outposts]]),. No foe comes on a timer
+  four ([[Outposts]]). No foe comes on a timer
   ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]). A ship carries six at most; it comes in
   toward the nearest living player (swung up to 0.6 rad off that line), its flight 8 s; it hangs 16 m over the middle of
   its foes' places, lets the first down 1 s after it hangs and each next 0.5 s after, each built over 1 s; it lingers

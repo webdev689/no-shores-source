@@ -204,12 +204,11 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   room's first ticks), each with only the
   boxes that reach into it. Elsewhere a node has no mesh, so a foe leashed there gives up a fight with one more than
   14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's, a defence's,
-  a puzzle's, an unseen step's watch, an escort's ambush, a foes' site's, a territory's among them: [[Enemies]],
-  "Territories and runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms
-  of work in all natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own
-  square holds all the step stands things in, it is used instead. A larger square
-  would hold more of a node, at a bake's cost. A zone that holds public events also bakes a rectangle round each of its
-  grounds and joins it to the node's square as a part of one mesh: a path runs within one part, never from one to
+  a puzzle's, an unseen step's watch, an escort's ambush among them) is baked the first time it is needed and kept, a
+  slice a tick and one at a time (some 150 ms of work in all natively, over some 45 ticks), what waits on it standing
+  the tick it is whole; where the node's own square holds all the step stands things in, it is used instead. A larger
+  square would hold more of a node, at a bake's cost. A zone that holds public events also bakes a rectangle round each
+  of its grounds and joins it to the node's square as a part of one mesh: a path runs within one part, never from one to
   another, and a point is placed on whichever part has it nearest ([[Public Events]], with what it adds to the room's
   open).
 - An underside between 1.75 and 1.8 m over a floor rounds up to 2 m, so the mesh may run a path under it that a body

@@ -291,9 +291,7 @@ sees and hears; the words are `game/publicLaw.ts`'s, worked out from the event a
   against the rules as they stand (the great foes' health, the leash, the heroic third wave's easing).
 - The Heart is in the roster only: it has no phases of its own and stands in no event.
 - The stores, banners, fissures and growth spots are chosen before the layout stands its beacons and resource marks,
-  climbs, cliff stairs, retaining walls, footbridges, talus and graves, so they could meet;
-  `crates/room/tests/grounds_planned.rs` holds the Saltgrass Downs' finished layout's grounds clear of every box but the
-  stores' own, and each fissure clear of its battlefield's obelisk and ruins.
+  climbs, cliff stairs, retaining walls, footbridges, talus and graves, so they could meet; no test holds them apart.
 - A vault filled past its 20 by a leaver's chest shows more than its limit until its player takes some out.
 - The fissure's chasm is drawn a little nearer the eye than the land at its mouth ([[Modules]], "Limits").
 - A chest's two minutes in the tracker run from when the page first saw it: a page come later counts the whole two.

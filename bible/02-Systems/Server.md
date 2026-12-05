@@ -1017,10 +1017,7 @@ restored and compared as their gear changes (`crates/room/src/judged.rs`), and t
   [[Prologue]]'s wreck is played so.
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
   city's where any reach in, never its whole section; a foe that chases a player off it walks straight. The
-  Saltgrass Downs' room bakes its public events' grounds too ([[Public Events]]). A node's foes' sites, its
-  territories and its runs' beats stand nothing as a room opens; a site's group stands once a player first comes within
-  150 m of it and its navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]],
-  [[Enemies]], "Territories and runs").
+  Saltgrass Downs' room bakes its public events' grounds too ([[Public Events]]).
 - Inputs that catch up several steps in one tick are judged where the last leaves the body, so a body can step out
   and back within one tick unwarned.
 - A ship that leaves the sea room leaves the sea. One unkept is its session's (`unkept:` and the token's SHA-256,
