@@ -42,12 +42,7 @@ test('where a player is reads as its place: a node by name and its difficulty, t
   assert.equal(placeWords('node-saltgrass-downs--abyss'), 'Saltgrass Downs · Abyss difficulty');
   assert.equal(placeWords('node-saltgrass-downs--rough'), 'Saltgrass Downs · Elite difficulty', 'an old name read');
   assert.equal(placeWords('node-saltgrass-downs--storm'), 'Saltgrass Downs · Abyss difficulty');
-  assert.equal(placeWords('node-saltgrass-downs--dungeon-0'), 'Saltgrass Downs · Dungeon');
-  assert.equal(placeWords('node-saltgrass-downs--abyss--dungeon-2'), 'Saltgrass Downs · Dungeon · Abyss difficulty');
-  assert.equal(
-    placeWords('node-saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6'),
-    'Saltgrass Downs · Dungeon · Abyss difficulty',
-  );
+  assert.equal(placeWords('node-saltgrass-downs--dungeon-0'), 'Playing', 'no dungeon is numbered after a node');
   assert.equal(placeWords('node-krakens-grotto--run-k3j4h5g6'), 'Krakens Grotto · Elite Dungeon');
   const guild = 'node-tern-strand-outpost--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
   assert.equal(placeWords(`${guild}--run-k3j4h5g6`), 'Tern Strand Outpost · Guild dungeon', "a guild's room's run");
