@@ -24,7 +24,6 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #373 Hand-off: #370 merged and deployed
-- #391 Smoother intro and city travel; menu tabs at once, gear at sea
 - #394 Kit: a cargo under a caller's flock of the build lock runs at once
 
 ## Built
@@ -252,6 +251,10 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **A check that opens the built game**: #369 merged with CI green while the game threw on its first frames (the
+  forest's layer, and E with no node in reach); no check runs the built page. Proposed: CI opens it offline at the
+  intro and a hub for about 20 s and fails on any uncaught error, as the perf probe does by hand. A new check needs
+  the owner's yes.
 - **#369, the one pull request** (Underbough, Explore's forest, missions 1 and 2, the houses' quests, the removal of
   the patrol zones, passages and public events, life skills and fishing, and #365, #368, #372 and #380 in it): read its
   description's "Before merging" and "Not done, and needing the owner", then say yes or no to the merge. Asked with
