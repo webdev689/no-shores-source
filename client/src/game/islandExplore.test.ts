@@ -94,7 +94,7 @@ test("the Explore tile names its forest's dungeons of the day, the block and dep
     (entry) => entry.id === 'underbough',
   );
   assert.deepEqual(explore?.rows, [
-    ['Dungeons', "Today's: Hartswood · Depth 4, Normal dungeon; The Stand · Depth 13, Elite dungeon"],
+    ['Dungeons of the day', 'Hartswood · Depth 4, Normal dungeon; The Stand · Depth 13, Elite dungeon'],
     ['Today', 'Burn (Shadow)'],
   ]);
   assert.deepEqual(
@@ -111,7 +111,7 @@ test("the Explore tile names its forest's dungeons of the day, the block and dep
   const alone = plain.find((entry) => entry.id === 'underbough');
   assert.deepEqual(
     [alone?.rows.map(([name]) => name), alone?.glyphs.map((glyph) => glyph.icon)],
-    [['Dungeons'], ['dungeon']],
+    [['Dungeons of the day'], ['dungeon']],
     'a Normal dungeon alone carries no modifier',
   );
 });

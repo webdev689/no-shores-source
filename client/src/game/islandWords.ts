@@ -161,6 +161,7 @@ const DETAIL_ICONS: Readonly<Record<string, IconName>> = {
   Counters: 'counters',
   Moorings: 'moorings',
   Dungeons: 'dungeon',
+  'Dungeons of the day': 'dungeon',
   Resources: 'resources',
   Foes: 'foes',
   'Elite seas': 'seas-elite',
@@ -297,14 +298,8 @@ function exploreEntry(town: NodeInfo, facts: IslandFacts): IslandEntry {
   const words = { id: town.id, kind: 'explore', name: town.name, line: shut ?? KIND_WORDS.explore } as const;
   const drawn = facts.activities;
   const today = (drawn?.ofTheDay ?? []).filter((one) => one.hub === town.id);
-  const rows: [string, string][] = today.length
-    ? [
-        [
-          'Dungeons',
-          `Today's: ${today.map((one) => `${veilWords(one.block, one.depth)}, ${dayDungeonTier(one.tier)}`).join('; ')}`,
-        ],
-      ]
-    : [];
+  const named = today.map((one) => `${veilWords(one.block, one.depth)}, ${dayDungeonTier(one.tier)}`);
+  const rows: [string, string][] = today.length ? [['Dungeons of the day', named.join('; ')]] : [];
   // The day's modifier is carried at Elite and Abyss: it stands only beside a dungeon of either.
   const modified = drawn && today.some((one) => one.tier !== 'normal');
   const glyphs: IslandGlyph[] = [

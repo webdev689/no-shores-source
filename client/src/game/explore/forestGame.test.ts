@@ -224,3 +224,16 @@ test('a trip that fails from a block joins the block again, standing the player 
   await game.rejoin()?.();
   assert.equal(stood()?.came, 'back', 'the trip swapped back, inside its way on');
 });
+
+test('in a block the place’s line names its depth and its hub town’s forest, as the fade names the block', async () => {
+  const { game, inner, state, settled } = forest();
+  assert.equal(game.placeLine(), null, 'outside a block, none');
+  const week = weekOf(state.now);
+  inner.into(trek(4, 3), HUB, null);
+  await settled();
+  state.foot = { node: { id: forestRoomName(HUB.id, week, 4) }, held: {} };
+  assert.equal(game.placeLine(), 'Depth 4 · Underbough’s forest');
+  (inner as unknown as { mission: unknown }).mission = { run: { room: 'the-tally-riders', zone: HUB } };
+  state.foot = { node: { id: 'the-tally-riders' }, held: {} };
+  assert.equal(game.placeLine(), 'Mission · Underbough’s forest', 'a house’s mission’s block');
+});

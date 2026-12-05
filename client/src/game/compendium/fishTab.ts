@@ -7,6 +7,8 @@ import { fishSvg } from '../fishing/fishGlyph.ts';
 import { svgNode } from '../gearNodes.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 
+/** The shores' three, first of the waters, which stand side by side. */
+const SHORES = 3;
 /** Each rarity's place among the game's rarities, which its tile's frame and pips show. */
 const RARITY: Readonly<Record<string, number>> = { common: 0, uncommon: 1, rare: 2, legendary: 3 };
 /** The waters a kind is listed under, in the tab's order. */
@@ -17,9 +19,6 @@ const WATERS: readonly { readonly heading: string; readonly holds: (fish: FishKi
   { heading: 'Off the deck', holds: (fish) => fish.place === 'deck' },
   { heading: 'Every water', holds: (fish) => fish.place === 'any' },
 ];
-
-/** The most fish a section holds that still stands beside the others: a shore's four. */
-const SIDE_BY_SIDE = 4;
 
 /** The Fish tab's sections. */
 export function fishSections(context: Pick<CompendiumContext, 'gear'>): Section[] {
@@ -44,10 +43,10 @@ export function fishSections(context: Pick<CompendiumContext, 'gear'>): Section[
     };
   };
   const listed = FISH.map((fish, kind) => ({ fish, kind }));
-  return WATERS.map(({ heading, holds }) => {
+  return WATERS.map(({ heading, holds }, place) => {
     const entries = listed.filter(({ fish }) => holds(fish)).map(({ fish, kind }) => entry(fish, kind));
     // The shores' few stand side by side; the deck's six and every water's one take the page's width, never wrapping
     // a lone tile under a page left empty.
-    return { heading, beside: entries.length <= SIDE_BY_SIDE, entries };
+    return { heading, beside: place < SHORES, entries };
   });
 }

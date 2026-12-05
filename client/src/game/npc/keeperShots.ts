@@ -6,7 +6,7 @@ import type { GearState } from '../../network/gearMessages.ts';
 import { ARRIVED, GEAR, LETTERS } from '../journalShots.ts';
 import { menuShot } from '../mountShots.ts';
 import { COUNTERS, QUESTS } from '../quests/questBook.ts';
-import { giftNotice, houseGiftNotice } from '../quests/questNews.ts';
+import { giftNotice, giftsBetween, houseGiftNotice, type Kept } from '../quests/questNews.ts';
 import { bookCard, questCardNode } from '../quests/questCard.ts';
 import { type Notice, Obtained, obtainedLayer } from '../obtained.ts';
 import type { Node } from '../../ui/node.ts';
@@ -38,7 +38,7 @@ const ACQUIRED: GearState = { ...OFFERED, quest: { ...OFFERED.quest!, counts: [1
 const ROAD: GearState = {
   ...GEAR,
   quest: {
-    quest: place('lamplighters'),
+    quest: place('lamplighters-quest'),
     task: 0,
     counts: [],
     done: [1, 0, 0, 0],
@@ -99,3 +99,15 @@ export const mageAtheric = menuShot('mage', ATHERIC_READY);
 const STAVE = { id: 'gullwing', step: 0, count: 0, finished: false };
 const [STAVE_NOTICE] = lootNotices(gainsOf(ATHERIC_READY, { ...ATHERIC_READY, athericBounties: [STAVE] }));
 export const staveNotice = withNotice('journal', { ...ATHERIC_READY, athericBounties: [STAVE] }, STAVE_NOTICE!);
+
+/** Pledged to the Stormcallers on their quest, the Storm's road earned as `earned` holds it. */
+const STORM_ROAD = (earned: number): Kept => ({
+  ...{ quest: place('stormcallers-quest'), task: taskOf('stormcallers-quest', 'the-horde'), done: [1, 0, 0, 0] },
+  ...{ counts: [], fails: [], figures: [], offered: 0, pledge: 1, aurem: 0, choices: [], houseGifts: 0 },
+  earned: [earned, 0, 0],
+});
+const [ART_NOTICE] = giftsBetween(STORM_ROAD(0), STORM_ROAD(0b001));
+const [TENET_NOTICE] = giftsBetween(STORM_ROAD(0b001), STORM_ROAD(0b011));
+/** The Storm's Art given as its glass wakes, and its first Tenet as its first boss falls, told at the foot. */
+export const artGivenNotice = withNotice('journal', GEAR, ART_NOTICE!);
+export const tenetGivenNotice = withNotice('journal', GEAR, TENET_NOTICE!);

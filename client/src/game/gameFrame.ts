@@ -378,7 +378,9 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const chests = chestsCounted(here.gear?.gear);
     hud.place(
       here.node.name,
-      run || placeWords(here.node, here.roomName, here.held.revives, here.held.darkness, chests),
+      run ||
+        parts.forest.placeLine() ||
+        placeWords(here.node, here.roomName, here.held.revives, here.held.darkness, chests),
     );
     // As E's other use, a gate takes no one while a menu or the held map is up, the player is down, in a dungeon or a
     // home's or a cabin's room.

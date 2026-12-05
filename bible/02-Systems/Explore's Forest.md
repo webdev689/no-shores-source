@@ -99,15 +99,16 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   a body arrives 6 m along the trail from its way in, facing along it.
 - **Riding it.** Within 15 m of the ride's end past the hub town's gate, E offers "Into the forest"; at the room's yes
   the trip is set out on the character and the page goes behind a fade that names the block and its depth ("Hartswood
-  · Depth 1") into the block's room. Within 6 m of a block's way on E offers "Go on"; within 6 m of its way in, past
-  the first block, "Back to" the block before, and held 1.2 s, "Hold to go home to" the hub town; the first block
-  offers home alone. A block's room is public: eight players a copy, up to nine copies as they fill. Once the block's
-  week has turned its way on and its dungeon's door say "The forest has changed" and only home is open. A way that
-  fails stands the player back in the block they left, told why, just inside the way they took (inside its way on for
-  "Go on", else at its arrival); should that fail too (the week turned between the yes and the join), home to the hub
-  town, at its ride's end when the way was home, else where it stands any arrival. A trip to elsewhere (the ship) that
-  fails joins the block again. An answer that comes after the page has said "No answer. Try again." still takes the
-  player where it went.
+  · Depth 1") into the block's room. In a block the place's name is the block's, its depth and hub town's forest
+  under it ("Depth 1 · Underbough's forest"; in a house's mission's block, "Mission · Underbough's forest"). Within 6 m
+  of a block's way on E offers "Go on"; within 6 m of its way in, past the first block, "Back to" the block before, and
+  held 1.2 s, "Hold to go home to" the hub town; the first block offers home alone. A block's room is public: eight
+  players a copy, up to nine copies as they fill. Once the block's week has turned its way on and its dungeon's door say
+  "The forest has changed" and only home is open. A way that fails stands the player back in the block they left, told
+  why, just inside the way they took (inside its way on for "Go on", else at its arrival); should that fail too (the
+  week turned between the yes and the join), home to the hub town, at its ride's end when the way was home, else where
+  it stands any arrival. A trip to elsewhere (the ship) that fails joins the block again. An answer that comes after the
+  page has said "No answer. Try again." still takes the player where it went.
 - **A trip.** A week's forest past a hub town (`Venture`) stands a tract at every depth from 1, the first past the gate,
   without end, drawn from the hub and the week alone, so every player riding it that week rides the same forest. In each
   round of as many depths as the forest has tracts (the Beacon Shore's seven) every tract stands once, in an order drawn
