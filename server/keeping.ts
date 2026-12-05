@@ -258,7 +258,7 @@ export class Keeper {
       full === null && (own === null || this.room.restoreJoined(player, own.body, claimed.vault ?? own.vault));
     // A log-in keeps the ammunition as it was, wherever it puts the character, so a reload never fills it.
     const fill = !login && fillsAmmo(this.name, claimed.from);
-    const given = joined && (body === null || this.room.restoreJoined(player, body, claimed.vault, claimed.from, fill));
+    const given = joined && (body === null || this.room.restoreJoined(player, body, claimed.vault, fill));
     if (!here() || !given || this.held.has(player) || full !== null) {
       // Gone already, full now, or kept as nothing this room can read: let it go untouched rather than save over it.
       await characters.release(claimed.account, holder, null, null).catch(() => false);
@@ -280,7 +280,7 @@ export class Keeper {
         this.held.delete(other);
         this.lost(other);
         if (newest !== null && savedKey(newest.body, newest.vault) !== lastSaved)
-          takenOn ||= this.room.restoreJoined(player, newest.body, newest.vault, null, fill);
+          takenOn ||= this.room.restoreJoined(player, newest.body, newest.vault, fill);
       }
     this.room.own(player, claimed.account);
     if (claimed.name !== null) this.room.name(player, claimed.name);

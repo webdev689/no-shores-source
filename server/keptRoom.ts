@@ -16,8 +16,7 @@ export function keptRoomOn(door: KeptDoor, guarded: <T>(call: () => T, fallback:
   return {
     keptApart: (player) => guarded(() => door.keptApart(player), null),
     judgedMoved: (player) => guarded(() => door.judgedMoved(player), false),
-    restoreJoined: (player, body, vault, from, fill) =>
-      guarded(() => door.restoreJoined(player, body, vault, from, fill), false),
+    restoreJoined: (player, body, vault, fill) => guarded(() => door.restoreJoined(player, body, vault, fill), false),
     mailLying: (player) => guarded(() => door.mailLying(player), undefined),
     shut: (player, kept) => guarded(() => door.shut(player, kept), ''),
     name: (player, name) => guarded(() => door.name(player, name), false),

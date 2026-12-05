@@ -140,8 +140,7 @@ export function dungeonTrips(
    *  exit or a fall by `out`. */
   forestDungeon(into: ForestDungeonInto): Promise<void>;
   /** Into a run of the Elite Dungeon `node` by its room's name, from the sea, as the Playlist launches or finds one;
-   *  out of it back aboard (`ontoSea`). A patrol's dungeon's run (`--dungeon-<n>`, the address's `&run=` under `npm run
-   *  dev`) is gone into as its entrance goes, and out to its patrol. */
+   *  out of it back aboard (`ontoSea`). */
   intoRun(node: NodeInfo, run: string): void;
   /** Into the Elite Dungeon `node` at Normal from the sea, from the island's panel: the company's run of it started at
    *  sea where one plays it, else a new one (`node-<id>--sea--run-<instance>`); out of it back aboard (`ontoSea`). */

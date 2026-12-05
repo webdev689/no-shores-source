@@ -37,7 +37,7 @@ export interface NodeInfo {
   /** A social space's ways its townsfolk walk, and the posts they keep and visit (`life/`). */
   readonly ways?: Ways;
   readonly posts?: readonly Post[];
-  /** A patrol area or mission no one may enter until a pass is done on it (`sitesOf`). */
+  /** A mission no one may enter until a pass is done on it (`sitesOf`). */
   readonly locked?: boolean;
   /** A sea's island: its kind (cove, ruin, quarry), and its wrecks where they lie, in its plan's order. */
   readonly isle?: string;

@@ -25,8 +25,8 @@ import {
 } from './tripBack.ts';
 import type { NodeInfo } from './worldData.ts';
 
-/** What travel asks of the game: the play, the HUD, the ways into a place on foot (a node, a patrol zone arriving as
- *  asked, a dungeon, a Breach's run) and onto the sea, the island the player stands on and the way onto it, and the
+/** What travel asks of the game: the play, the HUD, the ways into a place on foot (a node arriving as asked, a
+ *  dungeon, a Breach's run) and onto the sea, the island the player stands on and the way onto it, and the
  *  hub's landmass opened where another is. */
 export interface TravelGame extends Pick<TripGame, 'intoDungeon' | 'ontoPatrol'> {
   readonly playing: Playing;

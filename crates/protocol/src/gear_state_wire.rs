@@ -52,7 +52,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let found_uniques = unique_places.filter(|(_, unique)| character.uniques.contains(&unique.id));
     let uniques: Vec<u16> = found_uniques.filter_map(|(place, _)| u16::try_from(place).ok()).collect();
     let uniques = Some(builder.create_vector(&uniques));
-    // In a patrol, its entrances: x, y, the ground's height, the yaw and the model, each.
+    // At an Elite Dungeon's node, its entrances: x, y, the ground's height, the yaw and the model, each.
     let dungeons: Vec<f64> = room
         .entrances()
         .iter()

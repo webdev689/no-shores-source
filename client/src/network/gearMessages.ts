@@ -360,7 +360,7 @@ export interface GearState
   readonly quest?: QuestState;
   /** Where they stand on the story walked beside the road, read as the road is; none from a room that sends none. */
   readonly story?: QuestState;
-  /** In a patrol, its dungeons' entrances, five numbers each: x, y, the ground's height, the model's yaw and which
+  /** At an Elite Dungeon's node, its entrances, five numbers each: x, y, the ground's height, the model's yaw and which
    *  of the six entrance models it is (0 to 5). */
   readonly dungeons?: readonly number[];
   /** Whether they have finished the prologue, as kept with their character. */

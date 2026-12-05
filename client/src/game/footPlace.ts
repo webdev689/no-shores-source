@@ -109,8 +109,8 @@ export function rejoinOnGuild(here: () => AtOutpost | null, rejoin: (standing: A
   });
 }
 
-/** The address of the room a player arriving at a node joins (null offline), at the entrance they come out of, at
- *  the gate toward the patrol area they cross from, or logging back in (`joinAsk`): at an outpost site, the room of the
+/** The address of the room a player arriving at a node joins (null offline), at the entrance they come out of, or
+ *  logging back in (`joinAsk`): at an outpost site, the room of the
  *  outpost of `guild`, or the wild site for none. */
 export function nodeAddress(
   context: FootContext,
@@ -129,7 +129,7 @@ export function nodeAddress(
   return `${context.rooms(room)}${joinAsk(asked)}`;
 }
 
-/** Where a player arrives on a patrol leaving one of its dungeons: before entrance `number`'s door, facing out; or
+/** Where a player arrives on a node leaving one of its dungeons: before entrance `number`'s door, facing out; or
  *  launched for a Breach's run (`breach`), at its gate, where the zone's room stands them in the run's company. */
 export interface AtEntrance {
   readonly number: number;
@@ -140,7 +140,7 @@ export interface AtEntrance {
 }
 
 /** A story mission's run laid on land (`Mission.land`): its mission, the node it is laid on, its room's name, and the
- *  patrol zone it was gone into from. */
+ *  place it was gone into from. */
 export interface InLandRun {
   readonly mission: string;
   readonly land: NodeInfo;
