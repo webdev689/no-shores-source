@@ -529,3 +529,16 @@ fn an_account_whose_opened_finds_are_all_gone_is_forgotten() {
     room.forget_gone_finds();
     assert!(!room.finds.opened.contains_key("gone-for-good"), "no account kept for nothing");
 }
+
+#[test]
+fn where_a_dungeons_chests_stand_comes_from_the_rooms_loot_seed_so_no_player_foresees_it() {
+    let places_of = |loot: u64| {
+        let mut room = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+        room.reseed(loot, 1);
+        room.tick();
+        room.finds.chests.iter().map(|chest| chest.place).collect::<Vec<_>>()
+    };
+    assert_eq!(places_of(5), places_of(5), "the same seed, the same places");
+    let drawn: Vec<Vec<usize>> = (0..8).map(places_of).collect();
+    assert!(drawn.iter().any(|places| *places != drawn[0]), "other seeds, other places");
+}

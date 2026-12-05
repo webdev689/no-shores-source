@@ -656,10 +656,10 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   section's ring, so a piece never rests out of its player's reach. A piece is taken only once it has had time to
   settle, the longest it can bounce: a Vestige 94 ticks (about 1.6 s) after it is thrown, ammunition 60 (1 s).
 - **Poured out of a chest** ([[Every Chest Is DFO's Chest, and Its Vestige Pours Out as project-final's Cache Pours]]).
-  A chest's Vestige, a patrol's or a dungeon's chest to find, a dungeon's cache, or a public event's chest its player
-  opens, is poured out of it as project-final's cache pours its loot (`Room::pour`): thrown from the chest's foot,
-  fanned toward the player who opened it as a kill's are, or onto the floor the cache keeps clear before it. It may be
-  taken 122 ticks after (about 2 s: the lid's 0.22 s to open its mouth, and the longest the pour's higher pop
+  A chest's Vestige, the open land's or a dungeon's chest to find, a dungeon's cache, or a public event's chest its
+  player opens, is poured out of it as project-final's cache pours its loot (`Room::pour`): thrown from the chest's
+  foot, fanned toward the player who opened it as a kill's are, or onto the floor the cache keeps clear before it. It
+  may be taken 122 ticks after (about 2 s: the lid's 0.22 s to open its mouth, and the longest the pour's higher pop
   bounces), and is otherwise as any drop. An event's chest that lapses unopened, or is opened as its player leaves,
   puts its Vestige in the ten, else the vault, else on the ground.
 - **Taken.** Walking within 1.5 m of a piece at rest, reaching it ("What a player reaches"), takes it: a Vestige while
@@ -731,7 +731,7 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 
 The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a player takes, opens, searches, gathers,
 reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
-across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a public event's chest, a
+across each thing asks: a drop walked over, the open land's or a dungeon's chest or container, a public event's chest, a
 Fissure's shard, a resource node, a chapter of the lore, a wreck, a quest's puzzle point, the Breach's Lodestone and its
 hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
 are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
@@ -747,7 +747,7 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Its own solids.** A wreck's hull stands over its heap, and a passage's lamp, dead lamp or reliquary over its
   foot, as solids of their own: every block over the foot is the thing's and is left out of its line
   (`reaches_solid`).
-- **Its foot.** A thing with no height of its own (a node on a sea island or a patrol, a chapter of the lore, a
+- **Its foot.** A thing with no height of its own (a node on a sea island or in a forest block, a chapter of the lore, a
   wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it; a
   passage's node and its pieces keep the height they are laid at, and a puzzle's point the height of the floor it
   stands on.

@@ -314,7 +314,7 @@ from the sea, fresh water and the claim's edge), then:
    Each resource lies in a pocket the carving leaves off its path, a side way 18 m wide in from the path's nearest
    point. Each resource's node stands 5 m before its dressing toward its path, clear of it (`node`; none where that lies
    outside the section's ring, on water, within a metre of a solid taller than a step or within 1.5 m of a planting,
-   once all is laid), and a patrol stands its material nodes there, every one at once ([[Server]]). Each beacon and
+   once all is laid), where the room stands no material node. Each beacon and
    resource is a place (`marks`): a beacon's brazier glowing on a stone plinth in a ring of standing stones; and at each
    resource node the place its resource comes from, built of the solids' own materials: Brineglass's tide pool ringed
    with wet stones and salt shards, Cairn Iron's stacked cairn seamed with iron, Heartwood Resin's broad old stump with
@@ -571,11 +571,12 @@ door of its plan opens out through that wall), on dry ground falling
 no more than 0.15 m under them, inside the ring, clear of every way's edge by 0.8 m and of every site, spawn and landing
 by 3 m, 1.2 m clear of anything else a body meets, and apart from every other cluster. Each is listed with the boxes of
 the layout a body meets of it, a vessel's added to them. Over the nine patrol areas: 106 to 246 light props and 64 to
-201 vessels each, 26 to 60 bytes a snapshot, at most 64 ([[Every Patrol Area Keeps All Its Things to Smash]]). The
+201 vessels each, 26 to 60 bytes a snapshot, at most 64 ([[Every Patrol Area Keeps All Its Things to Smash]]); the room
+lays none and breaks none. The
 navmesh round each cluster loses no ground but its own: no patch a body could stand on, within 3 m of it, is cut off.
-The page draws them out of the layouts' city (`planOfLayouts`), standing or smashed, the pieces lying on the land where
-they fall (`game/patrolBreakables.ts`), and both its predictions step on the course without the boxes of what lies
-broken (`rules/brokenCourse.ts`).
+The page draws them out of the layouts' city (`planOfLayouts`), standing or smashed by the snapshot's bits (no room
+sets them), the pieces lying on the land where they fall (`game/patrolBreakables.ts`), and both its predictions step on
+the course without the boxes of what lies broken (`rules/brokenCourse.ts`).
 
 ## Heights
 
