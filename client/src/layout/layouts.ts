@@ -3,8 +3,6 @@
 import type { CityPlant, Pad, Solid, Square, Way } from '../city/plan.ts';
 import type { HomeDoor, Post, StationInfo, Ways } from '../city/townsfolk.ts';
 import type { Grain } from '../city/walkGrain.ts';
-import { breakablesOf } from './smashing.ts';
-import type { LaidBreakable } from '../laidBreakable.ts';
 
 type Point = readonly [number, number];
 
@@ -118,8 +116,6 @@ export interface NodeLayout {
   readonly stone?: string;
   /** The land it carves: its claim, and the wings (capsules `[x1, y1, x2, y2, half]`) that carry it past its ring. */
   readonly sculpt?: { readonly claim: readonly Point[]; readonly wings?: readonly (readonly number[])[] };
-  /** In a patrol area, what a player's hit breaks; none written when it has none. */
-  readonly breakables?: readonly LaidBreakable[];
   /** An explore hub's town, where one stands in it; none written for any other. */
   readonly hub?: LaidHub;
   /** Where a harbour's ships lie, each its middle and the bearing her bow points (radians clockwise from north): the
@@ -183,12 +179,6 @@ interface Placed {
   readonly landings?: readonly NodePlace[];
   readonly beacons?: readonly Point[];
   readonly paths?: readonly (readonly Point[])[];
-  /** A patrol's chest places (x, y, facing) and its props (model, box across, origin's height), of which a room
-   *  playing alone keeps those that hold things. */
-  readonly chests?: readonly (readonly [number, number, number])[];
-  readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
-  /** A patrol's breakables, as its room lays them. */
-  readonly breakables?: readonly LaidBreakable[];
   /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, its plaza, its houses'
    *  doors, its ride's end into its forest, and its Pathway Gate. */
   readonly stations?: readonly StationInfo[];
@@ -225,7 +215,6 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
     const foes = laid.sites.flatMap(({ kind, at }) => (kind === 'foes' ? [at] : []));
     const folk = laid.sites.flatMap(({ kind, at, radius }) => (kind === 'folk' ? [{ at, radius }] : []));
     const paths = laid.paths.map((path) => path.points);
-    const finds = laid.kind === 'patrol' ? { ...findsOf(laid), breakables: breakablesOf(laid) } : {};
     const [places, doors, landings] = [placesOf(laid), doorsOf(laid), landingsOf(laid)];
     const town = laid.hub
       ? {
@@ -252,21 +241,9 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
       landings,
       beacons: laid.patrol_beacons ?? [],
       paths,
-      ...finds,
       ...town,
     };
   });
-}
-
-/** A patrol's chest places, each x, y and the way it faces, and its props, each its model, its box across and its
- *  origin's height, as a room playing alone takes them: it keeps those that hold things, as the bake does for the
- *  server (crates/room-wasm finds_door.rs). */
-export function findsOf(laid: Pick<NodeLayout, 'sites' | 'props'>): Required<Pick<Placed, 'chests' | 'holderProps'>> {
-  const chests = laid.sites.flatMap(({ kind, at, facing }) =>
-    kind === 'chest' ? [[at[0], at[1], facing ?? 0] as const] : [],
-  );
-  const holderProps = laid.props.map(({ model, footprint, at }) => [model, ...footprint, at[2]] as const);
-  return { chests, holderProps };
 }
 
 /** A layout's bounds: its ring's, west, north, east and south. */

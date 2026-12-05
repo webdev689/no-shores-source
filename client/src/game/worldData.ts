@@ -1,7 +1,6 @@
 import { ruinedName } from '../ruinedName.ts';
 import { type MapRegion, regionsOf } from '../overworld/regions.ts';
 import { type Post, type StationInfo, type Ways, socialLocked } from './nodes.ts';
-import type { LaidBreakable } from '../laidBreakable.ts';
 import type { HomeDoor } from '../city/townsfolk.ts';
 
 /** A node's kind, as the edits files and the plans name it. */
@@ -59,8 +58,6 @@ export interface NodeInfo {
    *  (layouts.ts `findsOf`). */
   readonly chests?: readonly (readonly [number, number, number])[];
   readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
-  /** A patrol area's breakables, which its room and the page's prediction lay (`LaidBreakable`). */
-  readonly breakables?: readonly LaidBreakable[];
   /** Gone to across a crossing gate, the patrol area crossed from: its room stands the player at its gate toward it. */
   readonly across?: string;
   /** A patrol area's landing zones, each named for the place nearest it, where a body lands: its landing's first

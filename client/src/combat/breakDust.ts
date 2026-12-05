@@ -1,7 +1,7 @@
 // The dust a breaking wall or a smashed prop throws up: soft see-through puffs among the fight's marks, each a round
 // pixel picture (markSprites.ts, as a gun's smoke is laid) turned to the eye, densest at its middle, swelling and
-// thinning to nothing cell by cell as the break settles, stone's paler than wood's. The dungeon's drawers and a
-// patrol's (game/patrolBreakables.ts) lay what is breaking now (`BREAK_DUST`); the fight's marks lay it each frame.
+// thinning to nothing cell by cell as the break settles, stone's paler than wood's. The dungeon's drawers lay what is
+// breaking now (`BREAK_DUST`); the fight's marks lay it each frame.
 import { layRuns, type Ramp, rampOf } from './markSprites.ts';
 import { sprite } from './spellPixels.ts';
 import { seeded } from '../seeded.ts';

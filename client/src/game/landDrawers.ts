@@ -9,10 +9,8 @@ import { townGround } from '../city/townGround.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
 import { paintOfLayouts } from './groundPaint.ts';
-import { PatrolBreakablesView } from './patrolBreakables.ts';
 import { landSampler, patchArea } from '../nature/ground.ts';
 import { GroundChanges } from '../nature/groundChanges.ts';
-import type { HeightAt } from '../overworld/ground.ts';
 import { MeadowView } from '../nature/meadowView.ts';
 import { MEADOW_BIOMES } from '../nature/meadowField.ts';
 import { NatureView } from '../nature/natureView.ts';
@@ -66,7 +64,6 @@ function layoutDrawer(
   assets: Promise<CityAssets | null>,
   painted: (near: readonly NodeLayout[], eye: readonly [number, number]) => void,
   rebuilt: () => void,
-  ground?: HeightAt,
 ): {
   drawer: Drawer;
   view: CityView;
@@ -74,7 +71,6 @@ function layoutDrawer(
   release(): void;
 } {
   const view = new CityView(gpu, undefined, LAYOUT_TIER_SCALE);
-  const breaks = new PatrolBreakablesView(gpu, ground);
   let [tables, coming] = [null as CityTables | null, true];
   let planted = plantedOf([], TILE_M);
   void assets.then((loaded) => (tables = loaded?.tables ?? null)).finally(() => (coming = false));
@@ -82,9 +78,7 @@ function layoutDrawer(
   // once the modules it stands have come (or failed), and only the latest asked.
   let [asked, fetching, released] = [0, false, false];
   const follow = layoutFollower(layouts, LAYOUT_REACH_M, LAYOUT_REGATHER_M, painted, (near) => {
-    const plan = planOfLayouts(near, true);
-    if (tables) breaks.set(near, tables, climate);
-    else breaks.clear();
+    const plan = planOfLayouts(near);
     const whole = () => {
       planted = plantedOf(near, TILE_M);
       rebuilt();
@@ -114,24 +108,20 @@ function layoutDrawer(
       prepare: (shot) => {
         follow([shot.eye[0], shot.eye[1]], tables !== null);
         view.prepare();
-        breaks.prepare(shot);
         // Its tables or its modules still coming, or the city of the layouts near the eye still being built: not
         // drawn yet.
         if (coming || fetching || view.underWay) standIn('city');
       },
       castInto: (pass, fromEye, shot, time, shadow) => {
         view.castInto(pass, fromEye, shot, time, shadow);
-        breaks.castInto(pass, fromEye, shot, time, shadow);
       },
       drawInto: (pass, fromEye, shot, time, shadow) => {
         view.drawInto(pass, fromEye, shot, time, shadow);
-        breaks.drawInto(pass, fromEye, shot, time, shadow);
       },
     },
     release: () => {
       released = true;
       view.clear();
-      breaks.clear();
     },
   };
 }
@@ -205,8 +195,6 @@ export function landDrawers(
               paintOfLayouts(near, eye, PAINT_REACH_M, [landmass.view.leftM, landmass.view.topM], town),
             ),
           () => changes.change(null),
-          // The ground as drawn, its close patch exact; the landmass's coarse grid past it.
-          (x, y) => scene.groundAt(x, y) ?? landmass.heightAt(x, y),
         )
       : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.
