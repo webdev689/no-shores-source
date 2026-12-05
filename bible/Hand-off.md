@@ -26,8 +26,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
-- #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
 - #391 Smoother intro and city travel; menu tabs at once, gear at sea
+- #392 The Shadow Lashes are drawn as cosmic pixel-art wisps in held frames
 
 ## Built
 
@@ -647,7 +647,9 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   or a real GPU. Play's longest frames left are garbage collection (40 to 200 ms): the hub allocates some 1.2 GB in
   20 s across many sites (fire particles about a tenth, the menu's layout, the folk's cards). Loading the hub
   behind its veil still has a 1.27 s frame (the town's folk finding paths, the blood atlas, nature's levels). At sea
-  no frame was measured: the probe has no `?at=` for the sea.
+  no frame was measured: the probe has no `?at=` for the sea. Running and turning in the hub, nature's scatter still
+  overruns its 6 ms a frame by one tile's scatter and one list step (40 to 70 ms frames in the sandbox,
+  `nature/field.ts`).
 - **A sea dungeon answers "room not found"** (the owner's report): not reproduced. Tested offline on the real map
   (a scratch run, not kept): three islands rolled near a ship, each door named as the page names it; the sea answered
   each door, and its island's room and dungeon opened at Normal, Elite and Abyss. So the worker's 404 comes only when
