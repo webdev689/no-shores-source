@@ -165,7 +165,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   card shown, and a lifted finger keeps it for nothing else, so a window a tap opens shows no card under where the
   finger was. On a phone the menu's frame stands 8 CSS px in from the safe area (`PHONE_INSET`, the held map's too),
   its header, tabs, banner and page on one edge 12 px in (`PHONE_SIDE`); its tabs are one strip a finger scrolls
-  across, every tab one width, the tab chosen turned into view (`turnStrip`); the banner stands over the Character tab
+  across, every tab one width, ending on a whole tab in the room the top line leaves it, so no name is cut under the
+  BETA mark, the tab chosen turned into view (`turnStrip`); the banner stands over the Character tab
   alone, without the plaques' numbers (none held sideways); held sideways a footer holding Close alone gives it to the
   top line. Where a page or a strip runs on, a fade at that edge says so (`scrollFades.ts`). Settings' own tabs are one
   strip the same way, its panel the rest, its lists one width with a drawn caret, and Exit to Menu and the other exits

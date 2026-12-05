@@ -118,7 +118,7 @@ export function speechBand(kind: string, glow: string, size: number, width: numb
     children: !said
       ? []
       : [
-          // A phone names the keeper once, on the window's top line.
+          // A phone names the keeper once, under their figure.
           !PHONE.on && {
             text: { words: nameOf(said.speaker).toUpperCase(), size, colour: glow, tracking: 2, wrap: false },
           },

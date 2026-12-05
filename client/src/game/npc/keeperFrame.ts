@@ -158,7 +158,7 @@ export function nameBlock(
     maxWidth: width,
     children: [
       words(parts.role.toUpperCase(), text, 'rgba(239,232,214,0.86)', { tracking: 4 }),
-      // No name where the window's top line holds it (a phone's).
+      // No name where the window's top line already says it (a phone's).
       parts.name !== '' && {
         direction: 'column',
         gap: text > 1 ? 4 : 3,

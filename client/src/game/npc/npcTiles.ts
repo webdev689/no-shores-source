@@ -287,11 +287,12 @@ function artLine(art: NonNullable<Row['art']>, look: KeeperLook): Node {
     gap: 11,
     alignY: 'center',
     padding: [0, 0, 8, 0],
-    // On a phone's narrow body the bar's words go under the pips and bar.
+    // Where the column is narrow (a phone's body, or beside an offered quest) the bar's words go under the pips and
+    // bar.
     wrap: true,
     children: [
       { ...svgNode(`npc pips ${art.level} ${look.glow}`, svg, 75, 15), label: `Level ${art.level} of 5` },
-      meter(art.toNext, art.words, look.glow, look),
+      ...(meter(art.toNext, art.words, look.glow, look).children ?? []),
     ],
   };
 }
@@ -335,7 +336,7 @@ function rowNode(
 }
 
 /** The rows of wares: a row of a few stands beside the next such, as the references' short rows would with room to
- *  spare; any other takes the column's width. */
+ *  spare; any other takes the column's width, as the Art's does, so its bar's words wrap under its pips within it. */
 export function rowsNode(
   context: MenuContext,
   rows: readonly Row[],
@@ -350,7 +351,7 @@ export function rowsNode(
     beside = [];
   };
   for (const row of rows) {
-    if (row.wares.length <= SHORT_ROW) beside.push(rowNode(context, row, look, act, open, true));
+    if (row.wares.length <= SHORT_ROW && !row.art) beside.push(rowNode(context, row, look, act, open, true));
     else {
       flush();
       out.push(rowNode(context, row, look, act, open, false));

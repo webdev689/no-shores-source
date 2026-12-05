@@ -6,9 +6,9 @@
 // Postmaster's letters in theirs), and at the foot the time to the next stock, or to Shape's leaving. Speaking with
 // them happens here: a word a quest asks of them is asked as the screen opens, and its lines said in it. The menu
 // (gearWindow.ts) frames it with its header and footer.
-import { PHONE } from '../../player/phone.ts';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
 import { ELEMENTS } from '../../player/gear.ts';
+import { PHONE } from '../../player/phone.ts';
 import { motionReduced } from '../../plus/kit.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import { FINE_CELLS, SIGN_CELLS, emblemOf, emblemPixels } from '../../plus/emblemArt.ts';
@@ -419,8 +419,7 @@ export function keeperScreen(
     glow,
     figure,
     role: keeper?.role ?? '',
-    // A phone names the keeper once, on the window's top line.
-    name: PHONE.on ? '' : nameOf(keeper?.speaker ?? ''),
+    name: phoneName(keeper),
     about: keeper?.words ?? '',
     speech: speechBand(kind, glow, stage.narrow ? 1 : text, stage.width - (stage.narrow ? 32 : text > 1 ? 96 : 64)),
     // Narrower beside an acquired quest's tile, so the two share the row.
@@ -454,6 +453,13 @@ export function keeperScreen(
 
 /** A keeper's screen, drawn each frame from the gear the room last sent; `more` stands under the wares (a faction's
  *  muster of officers, `shipPages.ts`). */
+/** A keeper's name as their side shows it: on a phone none where it only says the window's top line, their title,
+ *  again (the Weaponsmith's). */
+function phoneName(keeper: { readonly speaker: string; readonly title: string } | null): string {
+  const name = nameOf(keeper?.speaker ?? '');
+  return PHONE.on && name.toUpperCase() === keeper?.title.toUpperCase() ? '' : name;
+}
+
 export function npcPage(context: MenuContext, kind: KeeperKind, more: readonly Child[] = []): Node {
   const { ui, gear, room, sizes } = context;
   // The room's answer to the asks made here: thanks for a ware bought, a word for a price not met.
