@@ -582,8 +582,12 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
     ([[The Houses Send Their Own North to the Tithe's Sea, and the Compass Points There From Home Waters]];
     `openSeaNear`, found again as the ship sails into another kilometre's square), and past them at nothing, its step
     saying "None in sight: sail the open sea"; from land, "Hold N to return to your ship";
-  - a goal done anywhere (an Art's spell cast, a piece worn, a dungeon finished, begun from the region panel, a riding
-    act but riding up to a counter, and at sea a sailing act but the gunnery) at nothing, its step saying "Anywhere";
+  - a goal done in a hub town's forest (the dead searched, the horde's waves) at the town's Pathway Gate, its step
+    saying "The forest past" the town; out past the gate, in the forest, at nothing, saying the same; from elsewhere,
+    the town as any zone;
+  - a goal done anywhere (an Art's spell cast, a piece worn, a dungeon finished, begun from the region panel, foes
+    felled at no place, of no types and on no island, a riding act but riding up to a counter, and at sea a sailing
+    act but the gunnery) at nothing, its step saying "Anywhere";
     the stranger, heard anywhere in a city's social space, "Anywhere here" there; riding up to a counter at the
     counter, as a talk; the gunnery at sea at the sea's mark, and from land "Hold N to return to your ship", as every
     sailing act;

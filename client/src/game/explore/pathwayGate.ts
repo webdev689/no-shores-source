@@ -40,6 +40,9 @@ function past([gateX, gateY, facing]: Gate, [x, y]: Point): readonly [number, nu
   return [-(east * inX + south * inY), Math.abs(east * inY - south * inX)];
 }
 
+/** Whether a point stands past the gate's line, on the ride's side: out in the forest. */
+export const beyond = (gate: Gate, point: Point): boolean => past(gate, point)[0] >= 0;
+
 /** Whether a body moving from `from` to `to` walked out through the gate's arch, from the town's side to the ride's. */
 export function walkedOut(gate: Gate, from: Point, to: Point): boolean {
   const [[was], [now, off]] = [past(gate, from), past(gate, to)];

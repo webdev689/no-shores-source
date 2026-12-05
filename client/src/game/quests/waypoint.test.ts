@@ -6,7 +6,7 @@ import type { NodeInfo } from '../worldData.ts';
 import { goalNodes, QUESTS, type QuestLine } from './questBook.ts';
 import { type Chart, LEGS, type Standing, guideOf } from './waypoint.ts';
 
-/** A test's road after the file's, whose goals are of the kinds the houses' quests ask none of now. */
+/** A test's road after the file's, whose goals are of kinds the houses' quests ask none of. */
 const TEST_ROAD: QuestLine = {
   id: 'test-road',
   name: 'A Test Road',
@@ -323,5 +323,22 @@ test("inside the mission's run each post and the dig point at the room's mark fo
   for (const task of runTasks) {
     const inRun = land(UNDERBOUGH, [10, 10], { inside: true, marked: [40, 60] });
     assert.deepEqual(guide(onTask('under-the-downs', task.id), inRun, chart).at, [40, 60], task.id);
+  }
+});
+
+test('the house’s quest: foes felled are done anywhere, the forest’s dead and horde pointed at the Pathway Gate', () => {
+  const chart = { ...CHART, nodes: [...CHART.nodes, UNDERBOUGH] };
+  const forest = LEGS.forest('Underbough');
+  for (const task of ['search-the-dead', 'the-horde', 'search-the-dead-again']) {
+    const step = onTask('stormcallers-quest', task);
+    assert.deepEqual(guide(step, sea([0, -2000]), chart), { at: [3000, 0], notes: [LEGS.sail('Underbough')] }, task);
+    assert.deepEqual(guide(step, land(OVERLOOK, [1000, 0]), chart), { at: [3000, 0], notes: [LEGS.ship] }, task);
+    assert.deepEqual(guide(step, land(UNDERBOUGH, [3000, 0]), chart), { at: [3150, 12], notes: [forest] }, task);
+    const out = guide(step, land(UNDERBOUGH, [3400, 0]), chart);
+    assert.deepEqual(out, { at: null, notes: [forest] }, `${task}, out past the gate`);
+  }
+  for (const task of ['fell-with-the-art', 'fell-more']) {
+    const step = onTask('stormcallers-quest', task);
+    assert.deepEqual(guide(step, land(OVERLOOK, [1000, 0]), chart), { at: null, notes: [LEGS.anywhere] }, task);
   }
 });

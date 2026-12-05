@@ -74,6 +74,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
 - **The steps between** (Claude's calls): three of the forest's dead searched at the first and eighth steps; 15 foes
   felled at the fifth and 25 at the ninth, only with the spells of the quest's own house, as the owner answered; a
   dungeon finished at the second and sixth.
+- **Where the compass points** (Claude's call): the dead searched and the horde at Underbough's Pathway Gate, their
+  steps saying "The forest past Underbough", and at nothing out past it; the foes felled with the house's spells at
+  nothing, "Anywhere".
 - **Lore** (Claude's call): each house's book's twelve chapters are found along its quest, two at its first step, two
   at its last and one at each step between, each Tenet's chapter at the boss that gives it. The chapters' words stand
   as written.
