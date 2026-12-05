@@ -14,6 +14,7 @@ import type { Laid, Node } from './node.ts';
 import { PadCursor } from './padCursor.ts';
 import type { State } from './paint.ts';
 import { type Insets, NO_INSETS } from './safeArea.ts';
+import { type Tip, tipAt, tipNode } from './tips.ts';
 import type { Box } from './quads.ts';
 import { SCREEN_KEY, screenKeysNode } from './screenKeys.ts';
 import { type PadButton, type Typing, type UiEvent, inwardOf, typingOf } from './uiEvent.ts';
@@ -32,6 +33,8 @@ export class Interface {
   private pointer: { x: number; y: number } | null = null;
   private free = true;
   private hover: string | null = null;
+  /** The tip of the words the pointer stands on, shown under them and said to a screen reader as it comes. */
+  private tip: Tip | null = null;
   private held: string | null = null;
   /** On a phone, what the finger last lifted from tapped (null for nothing), while its place stands as the pointer's:
    *  undefined once the pointer is no lifted finger's. */
@@ -141,6 +144,10 @@ export class Interface {
       [over, this.pointer, this.lifted] = [null, null, undefined];
     this.hover = over?.node.id ?? null;
     if (this.hover && this.hover !== before) this.reach = true;
+    const said = this.tip?.words;
+    const point = free ? this.pointer : null;
+    this.tip = point ? tipAt(this.laid, this.renderer.face, point.x, point.y) : null;
+    if (this.tip && this.tip.words !== said) this.speak(this.tip.words);
   }
 
   /** The view this frame, in the interface's pixels: what a component lays itself against where the room it has is
@@ -319,8 +326,8 @@ export class Interface {
           ],
         }
       : root;
-    const cursor = this.padCursor.node();
-    const shown = cursor ? { ...withKeys, children: [...(withKeys.children ?? []), cursor] } : withKeys;
+    const over = [this.padCursor.node(), tipNode(this.tip)].filter((each) => each !== null);
+    const shown = over.length > 0 ? { ...withKeys, children: [...(withKeys.children ?? []), ...over] } : withKeys;
     const laid = layout(shown, view, { face: this.renderer.face, scrollOf, thumbs: this.thumbs, safe: this.safe });
     this.motion.draw(this.renderer, laid, this.scale, {
       clock: this.clock,
