@@ -89,7 +89,7 @@ export class CityLamps {
 
 /** The land's lamps and fires, as every view lights them. */
 export const CITY_LAMPS = new CityLamps();
-/** What the public events' props light now (their crystal, a chest opened), set each frame they are drawn. */
+/** What the event props light now (their crystal, a chest opened), set each frame they are drawn. */
 export const EVENT_LAMPS: { current: readonly LampPlace[] } = { current: [] };
 
 /** A fire's light, linear red, green and blue. */

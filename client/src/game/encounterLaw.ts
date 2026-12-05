@@ -6,7 +6,7 @@
 // everything; this only shows it.
 import { EVENT } from '../combat/cues.ts';
 import { markRing } from '../combat/marks.ts';
-import type { Banner, BannerBeat, BannerTone } from '../combat/publicBanner.ts';
+import type { Banner, BannerBeat, BannerTone } from '../combat/banner.ts';
 import type { PlaceMark } from '../plus/compass.ts';
 import { type EncounterSeen, RUNE, SEAL_KIND, SEAL_STATE, type SealSeen } from '../network/encounterMessages.ts';
 import type { FightEvent } from '../network/messages.ts';

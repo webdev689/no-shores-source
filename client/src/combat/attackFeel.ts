@@ -159,7 +159,7 @@ export class AttackFeel {
     this.kick.update(seconds);
   }
 
-  /** Shakes the player's view at least this hard (0 to 1), as the ground trembles under a public event's beat; not
+  /** Shakes the player's view at least this hard (0 to 1), as the ground trembles under a dungeon's collapse; not
    *  where the player has turned the kick off. */
   tremor(trauma: number): void {
     if (this.feel.kick) this.kick.shake(trauma, this.feel.kickStrength);

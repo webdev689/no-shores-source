@@ -27,7 +27,7 @@ function fromRoom(message: Said): ArrayBuffer {
     Plate.createPlate(builder, player, 0, level, false, 0, 0),
   );
   const plates = message.plates ? Joined.createPlatesVector(builder, each) : 0;
-  // A snapshot holds a table of its own (its public events), so flatc writes it no one-call maker.
+  // A snapshot holds tables of its own (its encounters, its Breach), so flatc writes it no one-call maker.
   const snapshot = (tick: bigint) => {
     Snapshot.startSnapshot(builder);
     Snapshot.addTick(builder, tick);

@@ -36,7 +36,7 @@ export const TAKE_OUT = 'Take one out';
 const HOMES: Readonly<Record<string, string>> = {
   elite: 'Drops in the Elite Dungeons.',
   abyss: 'Drops in the Abyss Dungeons.',
-  world: 'Drops outside the dungeons: patrols, the sea, missions and public events.',
+  world: 'Drops outside the dungeons: patrols, the sea and missions.',
 };
 const SALVAGE = 'Drops in sea salvage.';
 const SHAPE = 'Shape may sell it.';

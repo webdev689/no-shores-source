@@ -3,7 +3,7 @@
 use crate::asks::{Ask, Here, Refusal};
 use crate::character::Character;
 use crate::cosmetics::{
-    CosmeticKind, DUNGEON_CHANCE, ELITE_CHANCE, EVENT_CHANCE, FELLED_CHANCE, PACKAGE_CHANCE, SOLD_A_DAY, Seller,
+    CosmeticKind, DUNGEON_CHANCE, ELITE_CHANCE, FELLED_CHANCE, PACKAGE_CHANCE, SOLD_A_DAY, Seller, WAVES_CHANCE,
     cosmetics, number_of, sold_on,
 };
 use crate::dice::Dice;
@@ -194,7 +194,7 @@ fn each_dye_found_in_play_drops_only_from_its_own_place_by_its_chance_and_once()
             dropped(found.dungeon_finished(Content::Elite, dice), "brine_white")
         }),
         ("ink_black", ELITE_CHANCE, |found, dice| dropped(found.dungeon_finished(Content::Abyss, dice), "ink_black")),
-        ("storm_slate", EVENT_CHANCE, |found, dice| found.waves_beaten("underbough", dice)),
+        ("storm_slate", WAVES_CHANCE, |found, dice| found.waves_beaten("underbough", dice)),
         ("pale_gold", FELLED_CHANCE.0, |found, dice| found.felled_in_forest("underbough", 1, dice)),
         ("pale_gold", FELLED_CHANCE.1, |found, dice| found.felled_in_forest("underbough", 4, dice)),
         ("pale_gold", FELLED_CHANCE.1, |found, dice| found.felled_in_forest("underbough", 5, dice)),
@@ -220,7 +220,6 @@ fn each_dye_found_in_play_drops_only_from_its_own_place_by_its_chance_and_once()
     assert_eq!(plain, ["saltmere_sand"], "a plain dungeon's run drops neither the Elite's nor the Abyss's dye");
     assert!((0..2_000).all(|seed| found.waves_beaten("tollhaven", &dice(seed)).is_none()), "no other forest's waves");
     assert!((0..2_000).all(|seed| found.felled_in_forest("tollhaven", 5, &dice(seed)).is_none()), "nor its foes");
-    assert!((0..2_000).all(|seed| found.event_won("saltgrass-downs", &dice(seed)).is_none()), "nor the Downs' events");
     assert!((0..2_000).all(|seed| found.felled_in("saltgrass-downs", 5, &dice(seed)).is_none()), "nor their foes");
 }
 

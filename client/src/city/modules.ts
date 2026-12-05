@@ -42,7 +42,7 @@ built.forEach((module, nth) =>
   module.meshes.forEach((mesh, group) => meshes.set(`${listed.modules.length + nth}:${group}`, mesh)),
 );
 /** How many groups' meshes are fetched at once: R2's public address limits how fast it is asked, and a burst of every
- *  group at once can lose its last, the public events'. */
+ *  group at once can lose its last. */
 const FETCHES_AT_ONCE = 8;
 /** A call this long after an asking that left groups unread asks for them again (ms); sooner, it has that asking's. */
 const ASK_AGAIN_MS = 20_000;

@@ -1,30 +1,22 @@
 // What moves on the held map: on land, from the room the player stands in (its every snapshot holds all its players),
-// every other player where they stand, in their nameplate's colours, and the zone's public event while it runs; at
-// sea, every other player's ship on the sea's chart, which its room sends about once a second, and with it every
-// hostile ship and standing island in the water the player's ship lies in.
+// every other player where they stand, in their nameplate's colours; at sea, every other player's ship on the sea's
+// chart, which its room sends about once a second, and with it every hostile ship and standing island in the water the
+// player's ship lies in.
 import type { MapMarks } from '../heldmap/landSheet.ts';
-import type { PublicEvent } from '../network/publicMessages.ts';
 import type { IsleMark } from '../heldmap/heldMapScene.ts';
 import type { SeenCharted, SeenIsle, SeenMark } from '../network/seaHarbour.ts';
 import type { OtherPlayers } from '../player/others.ts';
 import { SKY_NOW } from '../sky/skyDriver.ts';
 import { ofCompany } from './companyHud.ts';
-import { mapEventOf } from './publicLaw.ts';
 
-/** The other players in the room and the zone's public event running, as the land's map marks them; `company` says
- *  whether a player's name is in the viewer's company. */
-export function mapMarksOf(
-  event: PublicEvent | null,
-  others: Pick<OtherPlayers, 'placed' | 'plateOf'>,
-  company = ofCompany(),
-): MapMarks {
-  const running = mapEventOf(event);
+/** The other players in the room, as the land's map marks them; `company` says whether a player's name is in the
+ *  viewer's company. */
+export function mapMarksOf(others: Pick<OtherPlayers, 'placed' | 'plateOf'>, company = ofCompany()): MapMarks {
   return {
     others: [...others.placed].map(([number, placed]) => ({
       at: [placed.x, placed.y] as const,
       company: company(others.plateOf(number)?.name ?? ''),
     })),
-    events: running ? [running] : [],
   };
 }
 
@@ -45,7 +37,6 @@ export function chartMarksOf(
   );
   return {
     others: others.map((ship) => ({ at: ship.at, company: company(ship.name) })),
-    events: [],
     hostiles: marks.filter((mark) => mark.kind === 'hostile'),
   };
 }

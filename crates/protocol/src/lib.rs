@@ -55,7 +55,6 @@ mod sea_snapshot;
 pub mod ship_wire;
 pub use sea_snapshot::{DeckGoalsSeen, IsleSeen, SeaHarbour, sea_snapshot_bytes};
 pub mod passage_wire;
-mod public_wire;
 mod standing_wire;
 
 pub use land::{Snapshot, snapshot_bytes};
@@ -524,6 +523,3 @@ mod horse_wire_tests;
 #[cfg(test)]
 #[path = "protocol_tests.rs"]
 mod protocol_tests;
-#[cfg(test)]
-#[path = "public_wire_tests.rs"]
-mod public_wire_tests;

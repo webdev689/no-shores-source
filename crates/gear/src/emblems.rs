@@ -40,16 +40,12 @@ pub enum Source {
         #[serde(default)]
         tier: Option<String>,
     },
-    /// Found very rarely as a public event is won in a zone, by its node's id (`cosmetics::EVENT_CHANCE`).
-    Event {
-        zone: String,
-    },
     /// Found very rarely on a foe felled in a zone, by its node's id (`cosmetics::FELLED_CHANCE`).
     Felled {
         zone: String,
     },
     /// Found very rarely as a barren block's waves are beaten in a hub town's forest, by the hub town's node id
-    /// (`cosmetics::EVENT_CHANCE`).
+    /// (`cosmetics::WAVES_CHANCE`).
     Waves {
         forest: String,
     },

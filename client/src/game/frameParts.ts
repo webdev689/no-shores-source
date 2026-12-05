@@ -51,7 +51,7 @@ export interface FrameParts {
   /** The ships' lanterns at night. */
   readonly shipLights: ShipLights;
   readonly figureView: FigureView;
-  /** The public events' props, set from the event's view each frame on foot and emptied at sea. */
+  /** The event props, set from the place's view each frame on foot and emptied at sea. */
   readonly eventProps: EventPropsDraw;
   readonly traffic: FriendlyTraffic;
   /** The people aboard every other ship drawn, at sea and seen from land. */

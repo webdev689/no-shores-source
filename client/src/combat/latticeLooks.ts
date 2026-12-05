@@ -23,8 +23,6 @@ export const CRYSTAL: Readonly<Record<Strain, Ramp>> = {
 export const WAVE = { frames: 10, cell: [320, 200] as const, root: [160, 164] as const, frameS: 1 / 15, fadeS: 0.3 };
 /** Where each wave frame lies among the forge's published pictures. */
 export const wavePath = (frame: number) => `@art/lattice/wave-${frame}.png`;
-/** How many times a man's size the wave is as the fissure is sealed. */
-export const SEAL_SCALE = 4;
 
 /** A forge picture halved, each texel the mean of four, so a wave cell is a spell's: two figure pixels across. */
 export function halved(texels: Texels): Texels {
@@ -96,7 +94,7 @@ interface Burst {
   readonly fine: boolean;
 }
 
-/** The waves playing: each foe of the Lattice killed, and the fissure sealed. */
+/** The waves playing: each foe of the Lattice killed. */
 export class LatticeWaves {
   private bursts: Burst[] = [];
 
@@ -119,12 +117,6 @@ export class LatticeWaves {
 
 /** Every page's waves, drawn with the foes' marks (FoeFigures `overheads`). */
 export const latticeWaves = new LatticeWaves();
-
-/** The wave the fissure's closing bursts in, from `from`, at page time `clock`: the Lattice's own, four times a man's,
- *  in its picture's own texels so it holds its detail that large. */
-export function sealWave(from: Point, clock: number): void {
-  latticeWaves.burst(from, 'red', SEAL_SCALE, clock, false, true);
-}
 
 /** How far a dying Lattice foe's figure has faded, `seconds` after it fell: 0 whole to 1 gone. */
 export const waveFade = (seconds: number): number => Math.min(1, Math.max(0, seconds) / WAVE.fadeS);

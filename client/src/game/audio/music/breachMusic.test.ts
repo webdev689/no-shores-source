@@ -194,7 +194,7 @@ test("a Breach's moment plays the sting of the encounter it is of, not of where 
   const cleared = hearBreach(SEEN, PLAN, 'court', true, [told(BREACH_EVENT.won, 5)]);
   assert.deepEqual(askedSting('victory', inRun({}, { breach: cleared })), { kind: 'fallen', boss: 'steward' });
   assert.equal(stingOf(overlookScores(), { kind: 'fallen', boss: 'steward' })?.name, 'vale-steward-cleared');
-  // A public event's moment in the hollow, while the company holds the Waking, is the island's.
+  // A moment in the hollow, while the company holds the Waking, is the island's.
   const holding = hearBreach({ ...SEEN, gate: true, heldBy: true }, PLAN, null, true);
   assert.deepEqual(askedSting('victory', { ...gate, breach: holding }), {
     kind: 'victory',

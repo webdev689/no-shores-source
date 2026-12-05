@@ -3,7 +3,7 @@ import { FightBlood, surfacesOf } from '../combat/fightBlood.ts';
 import { MARKS_LIFT_M } from '../combat/marks.ts';
 import type { PlayerPlates } from '../combat/playerPlates.ts';
 import { Hud, type PhoneArms } from '../combat/hud.ts';
-import type { BannerTone } from '../combat/publicBanner.ts';
+import type { BannerTone } from '../combat/banner.ts';
 import type { Box as Laid } from '../ui/quads.ts';
 import { abilityPictures } from './artsCards.ts';
 import { hudKeys } from './controls.ts';
@@ -99,7 +99,7 @@ export class FootView {
     return this.showing ? this.hud.phoneArms : null;
   }
 
-  /** Whether the fight's display shows (on foot), whether a Boss's bar or a public event's banner (its tone) stands
+  /** Whether the fight's display shows (on foot), whether a Boss's bar or a banner (its tone) stands
    *  under its compass, which the game's own pieces at the top give way to. */
   get shown(): { readonly fight: boolean; readonly bossed: boolean; readonly banner: BannerTone | null } {
     return {

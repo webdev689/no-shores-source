@@ -62,15 +62,9 @@ export function seenCourse(opened: Opened, node: NodeInfo, send: (blocks: readon
 
 /** A node's file as the bake writes it, for a room in the page: its section, its resource places, its foes' sites and
  *  window rect, the window of the land cut there, its boxes, the places its layout names and its runs' ways in, so the
- *  room judges a quest's reach and stands its foes as the servers' rooms do, where it fights its public events (the
- *  land's `grounds`, JSON; `null` for none), and a hub town's ride's end into its forest. */
-export function nodeText(
-  node: NodeInfo,
-  rect: Rect,
-  ground: string,
-  boxes: readonly Block[],
-  grounds = 'null',
-): string {
+ *  room judges a quest's reach and stands its foes as the servers' rooms do, and a hub town's ride's end into its
+ *  forest. */
+export function nodeText(node: NodeInfo, rect: Rect, ground: string, boxes: readonly Block[]): string {
   const box = boxes.map((block) => [block.minX, block.minY, block.maxX, block.maxY, block.top, block.bottom]);
   const {
     id,
@@ -90,8 +84,7 @@ export function nodeText(
     forest,
   } = node;
   const resources = (node.resources ?? []).map((site) => site.at);
-  const fought = grounds === 'null' ? '' : `,"grounds":${grounds}`;
   const ride = forest ? `,"forest":${JSON.stringify(forest)}` : '';
   const finds = `"chests":${JSON.stringify(chests)},"props":${JSON.stringify(holderProps)},"breakables":${JSON.stringify(breakables)}`;
-  return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"landings":${JSON.stringify(landings)},"beacons":${JSON.stringify(beacons)},"resources":${JSON.stringify(resources)},"foes":${JSON.stringify(foes)},${finds},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"doors":${JSON.stringify(doors)},"paths":${JSON.stringify(paths)},"ground":${ground}${fought}${ride}}`;
+  return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"landings":${JSON.stringify(landings)},"beacons":${JSON.stringify(beacons)},"resources":${JSON.stringify(resources)},"foes":${JSON.stringify(foes)},${finds},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"doors":${JSON.stringify(doors)},"paths":${JSON.stringify(paths)},"ground":${ground}${ride}}`;
 }

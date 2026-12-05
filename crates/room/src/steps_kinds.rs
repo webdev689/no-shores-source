@@ -88,7 +88,7 @@ impl Room {
     fn stand_ambush(&mut self, player: PlayerId, goal: &'static GoalDef, at: [f64; 3]) {
         let Goal::Tail(tail) = &goal.goal else { return };
         let members = foes_of(tail.alarm.iter());
-        if self.living_foes() + members.len() > self.others_most() {
+        if self.living_foes() + members.len() > self.foes_most {
             return;
         }
         let place = Place { name: format!("{} ambush", goal.text), at: [at[0], at[1]], radius: AMBUSH_REACH };

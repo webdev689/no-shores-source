@@ -246,8 +246,8 @@ table Seen {
 // number of the Arrival that brings it (0 for a call), the tick it is let down and the tick it lands (0 each once
 // landed). All of it but the name below crosses `packed`, after its glance and in this order (crates/protocol/src/land.rs,
 // `foe_numbers`); the fields between `id` and `packed` are kept deprecated only so the table's field numbers hold.
-// Last, the name it stands under in place of its type's (absent for none), sent each time the foe is: a public
-// event's Warden or Marrow, or the Fissure's growth.
+// Last, the name it stands under in place of its type's (absent for none), sent each time the foe is: a Breach
+// wave's named foe, or the Warrens' hollow wall.
 table Foe {
   id: uint;
   kind: ubyte (deprecated);
@@ -488,12 +488,8 @@ table Spell {
   radius: double;
 }
 
-// Something of a zone's public event the page draws: what (1 the fissure, 2 its growth, 3 a store, 4 a shard on the
-// ground, 5 a shard carried, its id its carrier's, 6 the tithe-taker, its id his foe's, 7 a banner, 8 the raiders'
-// approach), its number, where it is (x, y, z), its health 0 to 1 (the growth's and a store's; the fissure's how far
-// open; a shard's life left; the tithe-taker's), and its state (the growth: 1 rising, 2 standing, 3 sinking, 4
-// broken; a store: 1 whole, 2 plundered; the tithe-taker: 1 arriving, 2 counting, 3 leaving). A struct, laid in its
-// list as it is, each in 24 bytes: a snapshot carries dozens of them sixty times a second.
+// PublicMark and PublicEvent stand only as the type of the snapshot's deprecated `public_event`, so its field numbers
+// hold; nothing writes or reads them.
 struct PublicMark {
   x: float;
   y: float;
@@ -504,13 +500,6 @@ struct PublicMark {
   state: ubyte;
 }
 
-// A zone's public events: the one running or showing its result (1 the Fissure, 2 the Grey Tithe's raid, 0 none),
-// its phase (0 waiting, 1 running, 2 won, 3 failed), its ground's middle (x, y, z) and radius, and its countdown (its
-// result's time left once won or failed), in ticks; the next's kind, ground and the ticks until it starts, good to
-// the minute; its stage of how many (the Fissure: 1 sealing, 2 the Warden; the raid: its wave); its progress toward
-// what it needs (the Fissure: shards set of shards needed; the raid: the stores' health left per mille of 1000); its
-// heroic task (0 not yet offered, 1 offered, 2 met, 3 missed) and the ticks left of its window; whether its bonus
-// still holds or was met; its marks; and the ticks until a raid's next wave comes in (0 while none is on its way).
 table PublicEvent {
   kind: ubyte;
   phase: ubyte;
@@ -643,9 +632,8 @@ table BreachSeen {
 // balls aloft, what happened in its fight since the last snapshot, and the fight's clock. Then every spell in a room on
 // land; and at sea what floats for each player, each player's ship's kept hurts, what each player is told this tick,
 // and each deck boarded; and in a fleet room the world time its clock started at, seconds since the Unix epoch, which
-// sets its weather. Then, at sea, the islands the player sees or has found. Then, in a zone that holds them, its
-// public events, sent whole in each snapshot; in an Elite Dungeon, its encounters; on land, the darkness where the
-// player lies and each revive under way; then, on land, what is bringing foes; and last, a boss's ring standing.
+// sets its weather. Then, at sea, the islands the player sees or has found. Then, in an Elite Dungeon, its
+// encounters; on land, the darkness where the player lies and each revive under way; then, on land, what is bringing foes; and last, a boss's ring standing.
 table Snapshot {
   tick: ulong;
   players: [Seen];
@@ -680,7 +668,7 @@ table Snapshot {
   cache: [double];
   // In an Abyss run, the revives its company has left; -1 in any other room.
   revives: byte = -1;
-  public_event: PublicEvent;
+  public_event: PublicEvent (deprecated);
   // On land, the plates that changed since the snapshot the screen showed, as dresses are sent; at sea, the plate
   // of each other player's ship sent, every snapshot.
   plates: [Plate];

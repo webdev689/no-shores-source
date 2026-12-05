@@ -172,7 +172,7 @@ on Cloudflare.
 - **Foes of different factions** fight each other: a foe's swing, telegraphed blow or shot on a foe of another side
   is judged at once, as a player's blow on a foe is.
 - **A patrol** (a patrol node's room) stands no camps of its own: it fights its garrison ([[Enemies]]), and where they
-  come, its public events' foes and the groups the houses' roads stand ([[Public Events]], [[Quests]]). Its island's
+  come, the groups the houses' roads stand ([[Quests]]). Its island's
   resource stands where its layout stands its nodes ([[Layouts]], "The sites";
   [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), which the bake writes into the node's file
   (`resources`) and the room numbers in that order, as the page does; every one holds a node for everyone at once,
@@ -589,13 +589,12 @@ taken; in a fleet every ship with its hull, a captain's with its faction and ran
 it left its gun, its launch, its own radius and its load), the fight's events since the last snapshot (a gun's, a hit's
 and a splash's with the ball's load), and the fight's clock; and on land every spell: its number, kind (1 Tempest to 9
 Vanish's veil, 10 a Tempest's orb, 11 a lash's crack), caster and Art, where it is and where it heads, the foe it seeks
-or the struck foe nearest a crack's aim, the ticks it has lasted and its whole life, and how far it reaches; and in a
-zone's room its public event (`public_event`, left out of one built on a base while it stands as the base's counted on:
-[[Public Events]], "The wire"); and on land whether the room is a darkness zone (`darkness`) and each fallen player
-being revived, with their reviver and the hold's share per mille (`reviving`, [[Revives]]); and on an island's own
-ground (a node's room or a sea island's) every ship parked at the room's island, the player's own too, as the sea sends
-a ship (`ships`, at rest), left out of one built on a base while they stand as the base's, one that has none where its
-base had some sent whole, and every traffic id its seas have taken off their routes, whole each time (`taken`) |
+or the struck foe nearest a crack's aim, the ticks it has lasted and its whole life, and how far it reaches; and on land
+whether the room is a darkness zone (`darkness`) and each fallen player being revived, with their reviver and the hold's
+share per mille (`reviving`, [[Revives]]); and on an island's own ground (a node's room or a sea island's) every ship
+parked at the room's island, the player's own too, as the sea sends a ship (`ships`, at rest), left out of one built on
+a base while they stand as the base's, one that has none where its base had some sent whole, and every traffic id its
+seas have taken off their routes, whole each time (`taken`) |
 
 **Plates.** On land each player's plate, what others read over their head ([[Interface]], "Players"), crosses as a table
 of its own: their number, their username (none for a guest), their level, whether a menu is open on their screen, as
@@ -1039,11 +1038,10 @@ restored and compared as their gear changes (`crates/room/src/judged.rs`), and t
   The door keeps its own course for prediction in step with both. The foes' navmesh is not baked again for either. The
   [[Prologue]]'s wreck is played so.
 - A node's room bakes its foes' navmesh over a 70 m square of its land and every box in it, its layout's and its
-  city's where any reach in, never its whole section; a foe that chases a player off it walks straight. The
-  Saltgrass Downs' room bakes its public events' grounds too ([[Public Events]]). A node's foes' sites, its
-  territories and its runs' beats stand nothing as a room opens; a site's group stands once a player first comes within
-  150 m of it and its navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively ([[Navmesh]],
-  [[Enemies]], "Territories and runs").
+  city's where any reach in, never its whole section; a foe that chases a player off it walks straight. A node's foes'
+  sites, its territories and its runs' beats stand nothing as a room opens; a site's group stands once a player first
+  comes within 150 m of it and its navmesh is baked, a slice a tick over some 45 ticks, each 15 ms at most natively
+  ([[Navmesh]], [[Enemies]], "Territories and runs").
 - Inputs that catch up several steps in one tick are judged where the last leaves the body, so a body can step out
   and back within one tick unwarned.
 - A ship that leaves the sea room leaves the sea. One unkept is its session's (`unkept:` and the token's SHA-256,

@@ -41,7 +41,6 @@ mod isle_door;
 mod outpost_door;
 mod parked_door;
 mod plate_door;
-mod public_door;
 #[cfg(any(test, feature = "qa"))]
 mod qa_door;
 mod roster_door;
@@ -58,7 +57,6 @@ pub use gear_door::{character, furnish, gear, restore_character, set_difficulty,
 use node_door::NodeFile;
 pub use node_door::open_node;
 pub use orb_door::steer as steer_orb;
-pub use public_door::parting;
 pub use run_door::{activities_json, gates_json, open_run};
 
 /// The room an instance keeps: on land, with its node's id and window rect when it is a node's, and why it takes no
@@ -526,7 +524,5 @@ mod fleet_door_tests;
 mod garrison_door_tests;
 #[cfg(test)]
 mod load_tests;
-#[cfg(test)]
-mod public_door_tests;
 #[cfg(test)]
 mod qa_door_tests;

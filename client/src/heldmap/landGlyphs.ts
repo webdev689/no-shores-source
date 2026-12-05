@@ -3,7 +3,7 @@
 // ship's wheel, candles: tools/modules/adorn.py), the Postmaster's a sealed letter on the slate of his vest, the
 // Cabinetmaker's a chair on timber, each
 // faction's with its banner's emblem, the bounty board's sign, a mark for each site the land's map shows (where players
-// land, gates, doors, the passages' mouths, dungeons, public events, foes, beacons, resources), and the passages'
+// land, gates, doors, the passages' mouths, dungeons, foes, beacons, resources), and the passages'
 // lamps and deals, a deal by its kind on the passages' ringed disc. Each is painted about the origin in units,
 // `GLYPH_HALF` either side.
 import type { Point2 } from '../overworld/ground.ts';
@@ -27,18 +27,7 @@ export type KeeperGlyph =
 export type MissionGlyph =
   'kindle' | 'hold' | 'hunt' | 'reckoning' | 'gauntlet' | 'ambush' | 'sever' | 'strongbox' | 'reliquary';
 export type SiteGlyph =
-  | 'board'
-  | 'landing'
-  | 'event'
-  | 'gate'
-  | 'door'
-  | 'passage'
-  | 'dungeon'
-  | 'foes'
-  | 'beacon'
-  | 'lamp'
-  | 'litLamp'
-  | MissionGlyph;
+  'board' | 'landing' | 'gate' | 'door' | 'passage' | 'dungeon' | 'foes' | 'beacon' | 'lamp' | 'litLamp' | MissionGlyph;
 export type ResourceGlyph = 'resource';
 export type LandGlyph = KeeperGlyph | SiteGlyph | ResourceGlyph;
 
@@ -61,7 +50,7 @@ export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
   ],
   ['stormcallers', 'lamplighters', 'veiled'],
   ['landing', 'gate', 'door', 'passage', 'dungeon'],
-  ['event', 'beacon', 'foes', 'resource'],
+  ['beacon', 'foes', 'resource'],
   ['lamp', 'litLamp', 'kindle', 'hold', 'hunt', 'reckoning', 'gauntlet', 'ambush', 'sever', 'strongbox', 'reliquary'],
 ];
 /** Every glyph in the order the table lists them. */
@@ -328,7 +317,7 @@ const KEEPER_DEVICES: Readonly<Record<KeeperGlyph, (painter: Painter, coin: stri
   },
 };
 
-/** Each site's mark: where players land, a public event, a gate and a sealed door, a passage's mouth and a dungeon's
+/** Each site's mark: where players land, a gate and a sealed door, a passage's mouth and a dungeon's
  *  entrance, foes, a beacon, and a passage's lamps. */
 const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   landing: (painter) => {
@@ -353,18 +342,7 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
     ]);
     disc(painter, [0, 3.2], 1.0);
   },
-  // A pennant on its pole, in the route's red-brown diamond: where a public event is fought.
-  event: (painter) => {
-    badge(painter, 'diamond', ROUTE);
-    painter.strokeStyle = PARCHMENT;
-    painter.fillStyle = PARCHMENT;
-    line(painter, 1.2, [-2, 4.4], [-2, -4.4]);
-    filled(painter, [
-      [-2, -4.4],
-      [3.6, -2.5],
-      [-2, -0.6],
-    ]);
-  },
+
   gate: (painter) => {
     badge(painter, 'square', INK);
     painter.strokeStyle = PARCHMENT;

@@ -10,7 +10,7 @@ import { Hud, type HudFrame } from './hud.ts';
 import { project, spanOf } from './hudPlace.ts';
 import { cameraOf } from './plateSight.ts';
 import { allOf, fakeInterface, laidOf, wordsIn } from './nodes.test.ts';
-import type { PublicShown } from './publicBanner.ts';
+import type { PlaceShown } from './banner.ts';
 import { PLATES } from '../plus/barLayout.ts';
 import { PHONE } from '../player/phone.ts';
 import { onPhone } from '../player/fingersForTests.ts';
@@ -43,7 +43,7 @@ const iron: Action = {
   feintAt: null,
 };
 /** The Court's banner as the warded Boss's slam is shown, its Fury begun: its fullest. */
-const court: PublicShown = {
+const court: PlaceShown = {
   banner: {
     tone: 'running',
     kicker: 'Seals broken 3 of 3',
@@ -58,7 +58,6 @@ const court: PublicShown = {
   },
   beat: null,
   places: [],
-  stores: [],
   call: 'Get clear!',
 };
 
@@ -104,7 +103,7 @@ function courtFrame(width: number, height: number): HudFrame {
     firstPerson: false,
     lost: null,
     groundAt: null,
-    public: court,
+    place: court,
   };
 }
 
@@ -205,17 +204,17 @@ test('the call stands large in the middle for a moment, then goes; a new call sh
   assert.ok(wordsIn(shown).includes('Get clear!'));
   for (let step = 0; step < 180; step++) hud.update(frame, 1 / 60);
   assert.equal(callOf(), undefined, 'gone after its moment though the slam still shows');
-  const light = { ...frame, public: { ...court, call: 'Into the light!' } };
+  const light = { ...frame, place: { ...court, call: 'Into the light!' } };
   hud.update(light, 1 / 60);
   assert.ok(wordsIn(callOf()).includes('Into the light!'), 'the Reckoning calls afresh');
-  hud.update({ ...frame, public: { ...court, call: null } }, 1 / 60);
+  hud.update({ ...frame, place: { ...court, call: null } }, 1 / 60);
   for (let step = 0; step < 180; step++) hud.update(light, 1 / 60);
   assert.equal(callOf(), undefined);
-  hud.update({ ...frame, public: { ...court, call: 'Get clear!' } }, 1 / 60);
-  for (let step = 0; step < 6; step++) hud.update({ ...frame, public: { ...court, call: null } }, 1 / 60);
+  hud.update({ ...frame, place: { ...court, call: 'Get clear!' } }, 1 / 60);
+  for (let step = 0; step < 6; step++) hud.update({ ...frame, place: { ...court, call: null } }, 1 / 60);
   const ending = callOf()?.opacity ?? 0;
   assert.ok(ending > 0 && ending < 1, `its mechanic over, it fades (${ending})`);
-  for (let step = 0; step < 24; step++) hud.update({ ...frame, public: { ...court, call: null } }, 1 / 60);
+  for (let step = 0; step < 24; step++) hud.update({ ...frame, place: { ...court, call: null } }, 1 / 60);
   assert.equal(callOf(), undefined, 'and is gone well before its moment would end');
 });
 
@@ -225,7 +224,7 @@ test('the view’s edge is tinted sick green while the foul water harms the play
   const tint = () => allOf(hud.node(fakeInterface())).find((node) => node.id === 'fight-foul')?.opacity ?? 0;
   const wet = (harmed = false) => ({
     ...frame,
-    public: { ...court, foul: harmed ? ('harmed' as const) : ('wet' as const) },
+    place: { ...court, foul: harmed ? ('harmed' as const) : ('wet' as const) },
   });
   hud.update(wet(), 1 / 60);
   assert.equal(tint(), 0, 'standing in it before it harms: none');
@@ -234,10 +233,10 @@ test('the view’s edge is tinted sick green while the foul water harms the play
   assert.ok(tint() > 0.9, `harmed and still in it: shown (${tint()})`);
   for (let step = 0; step < 50; step++) hud.update(wet(step === 30), 1 / 60);
   assert.ok(tint() > 0.9, 'held between one harm and the next');
-  hud.update({ ...frame, public: { ...court, foul: null } }, 1 / 60);
+  hud.update({ ...frame, place: { ...court, foul: null } }, 1 / 60);
   const leaving = tint();
   assert.ok(leaving > 0 && leaving < 1, `fading as the body leaves it (${leaving})`);
-  for (let step = 0; step < 60; step++) hud.update({ ...frame, public: { ...court, foul: null } }, 1 / 60);
+  for (let step = 0; step < 60; step++) hud.update({ ...frame, place: { ...court, foul: null } }, 1 / 60);
   assert.equal(tint(), 0, 'gone');
   hud.update(wet(), 1 / 60);
   for (let step = 0; step < 90; step++) hud.update(wet(), 1 / 60);
@@ -303,7 +302,7 @@ test('foul water’s edge holds through a late harm, 1.4 s after the last', () =
   const tint = () => allOf(hud.node(fakeInterface())).find((node) => node.id === 'fight-foul')?.opacity ?? 0;
   const wet = (harmed: boolean) => ({
     ...frame,
-    public: { ...court, foul: harmed ? ('harmed' as const) : ('wet' as const) },
+    place: { ...court, foul: harmed ? ('harmed' as const) : ('wet' as const) },
   });
   hud.update(wet(true), 1 / 60);
   for (let step = 0; step < 84; step++) hud.update(wet(false), 1 / 60);

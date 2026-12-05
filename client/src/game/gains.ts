@@ -10,7 +10,7 @@
 import { TITLES, TRIUMPHS } from '../plus/titles.ts';
 import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json' };
 import factions from '../../../content/gear/factions.json' with { type: 'json' };
-import { DROPPED, type GearItem, type GearState } from '../network/gearMessages.ts';
+import type { GearItem, GearState } from '../network/gearMessages.ts';
 import { RARITIES, STOCK_NAMES, resourceName } from '../player/gear.ts';
 import { ARTS, emblemSvg } from './artsCards.ts';
 import { gearName, moduleGlyph, SHIP_MATERIALS } from './shipGear.ts';
@@ -48,8 +48,6 @@ export interface Gain {
   /** The picture of what has no glyph of the menu's, as SVG markup: Shapes' mark, a cosmetic's colours or its
    *  barding's mark, an Art's or its faction's emblem. */
   readonly icon: string | null;
-  /** A chest's tier, 1 to 4, shown as pips in place of a count. */
-  readonly pips?: number;
   /** Whether it names what was opened or taken, with no count: a chest or a container searched, a bounty, a quest. */
   readonly bare?: boolean;
   /** A bounty's poster, as the Journal's tile wears it: the faction posting it by its number, 0 the town's. */
@@ -187,15 +185,6 @@ function fleetGains(before: GearState, after: GearState): Gain[] {
   return [...ships, ...dresses];
 }
 
-/** A public event's chest opened between two words (lying in `before`, gone in `after`), its tier as pips; the XP
- *  and reputation it gave are told as any are. */
-function chestGains(before: GearState, after: GearState): Gain[] {
-  const chest = before.drops.find(
-    (drop) => drop.kind === DROPPED.chest && !after.drops.some((left) => left.id === drop.id),
-  );
-  return chest ? [gain(`chest-${chest.id}`, chest.tier >= 3 ? 'Heroic chest' : 'Chest', 1, { pips: chest.tier })] : [];
-}
-
 /** A chest or a container the room paid the player for between two words (`opened`, standing for them in
  *  `before`), named as its mark shows it; what it gave is told as any gain is. */
 function findGains(before: GearState, after: GearState): Gain[] {
@@ -269,7 +258,7 @@ function triumphGains(before: GearState, after: GearState): Gain[] {
 /** What `after` holds that `before` did not: counts grown, and items, Vestiges and emblems new; a chest opened, or a
  *  container searched; a bounty taken, or a quest acquired. */
 export function gainsOf(before: GearState, after: GearState): Gain[] {
-  const gains: Gain[] = [...chestGains(before, after), ...findGains(before, after), ...takenGains(before, after)];
+  const gains: Gain[] = [...findGains(before, after), ...takenGains(before, after)];
   if (after.aurem > before.aurem) gains.push(line('aurem', 'Aurem', after.aurem - before.aurem, { glyph: 'aurem' }));
   const [shapes, shapesBefore] = [after.shapes ?? 0, before.shapes ?? 0];
   if (shapes > shapesBefore) gains.push(line('shapes', 'Shapes', shapes - shapesBefore, { icon: shapesSvg() }));

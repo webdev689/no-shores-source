@@ -8,7 +8,6 @@ import { type SeenSpell, spellsOf } from './artMessages.ts';
 import { BODY_FLOATS, type Body, bodyOf } from '../rules/movementRules.ts';
 import { unpack } from './pack.ts';
 import { withOthers } from './seaFight.ts';
-import { type PublicEvent, publicOf } from './publicMessages.ts';
 import { type EncounterSeen, encounterOf } from './encounterMessages.ts';
 import { type BreachSeen, breachOf } from './breachMessages.ts';
 import { type HarbourPart, harbourOf } from './seaHarbour.ts';
@@ -136,7 +135,7 @@ export interface SeenFoe {
   readonly shield: FoeShield | null;
   /** Its debuffs; none for a foe made by hand. */
   readonly statuses?: FoeStatuses;
-  /** The name it stands under in place of its type's: a public event's Warden or Marrow, or the Fissure's growth. */
+  /** The name it stands under in place of its type's: a Breach wave's named foe, or the Warrens' hollow wall. */
   readonly name?: string;
   /** The companion it is, an officer ashore fighting beside their leader; none for a foe. */
   readonly companion?: Companion | null;
@@ -277,8 +276,6 @@ export type FromRoomMessage =
       readonly fights: readonly SeenSeaFight[];
       /** Every spell in a room on land, which every player sees. */
       readonly spells: readonly SeenSpell[];
-      /** A zone's public events; null in a room whose zone holds none. */
-      readonly public: PublicEvent | null;
       /** An Elite Dungeon's encounters; null in any other room. */
       readonly encounter: EncounterSeen | null;
       /** A Breach, in its run or at its gate in its zone; null in any other room. */
@@ -492,7 +489,6 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       hostiles,
       fights,
       spells: spellsOf(snapshot),
-      public: publicOf(snapshot),
       encounter: encounterOf(snapshot),
       breach: breachOf(snapshot),
       base: snapshot.base(),

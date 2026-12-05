@@ -4,7 +4,7 @@
 
 /** The address parameters only a development page reads (`footNode.ts`, `runAsked.ts`, `prologue/host.ts`,
  *  `game.ts`). */
-export const DEV_ONLY = ['minute', 'hour', 'public', 'speed', 'bots', 'heroic', 'run', 'prologue', 'arrival', 'foes'];
+export const DEV_ONLY = ['minute', 'hour', 'run', 'prologue', 'arrival', 'foes'];
 
 /** Says on the console which of `search`'s development-only parameters a production page (`dev` false) ignores, one
  *  error each, and answers them. */

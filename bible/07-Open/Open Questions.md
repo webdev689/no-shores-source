@@ -49,8 +49,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - A broadside's flashes read as a row of dots. Is that how they should look?
 - **A clock in the fading tracker**
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]): the quest
-  box fades 10 s after it comes up and comes back when progress is made, so a race's time left and a public event's
-  chest timer fade and stay gone. Should a running clock keep the box up?
+  box fades 10 s after it comes up and comes back when progress is made, so a race's time left fades and stays gone.
+  Should a running clock keep the box up?
 - **Being the pirate** ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
   - May a player attack merchant ships for their cargo?
   - What notoriety should it bring?
@@ -77,14 +77,7 @@ owner has said "later" or "not now", the owner's words follow the question.
     helm ([[Mission 2 Runs Through a Tithe Harbour, Duels Portreeve Calder, and Ends as the Ship Gets Away]]).
   - What happens in the second act?
   - What happens in the third act?
-- **The public events** ([[Public Events as Claude Builds Them]]), each built on Claude's call:
-  - The Lattice's Heart is not drawn yet, and no event holds it. Should it be drawn now?
-  - An event's foes stand at the top of the island's levels (level 4 on Saltmere). Is that the level wanted?
-  - An event grows harder with each player at it beyond the first. Is that how a crowd should change it?
-  - A player who leaves with a full vault has their chest's pieces put in it past its 20, so it shows more than its
-    limit until they take some out. Should it?
-  - Away from an event, the compass still marks its ground from anywhere in the zone. Should it?
-  - Away from an event, the tracker still counts down a chest left lying there. Should it?
+- **The Lattice's Heart** ([[Lattice]]) is not drawn yet, and no fight holds it. Should it be drawn now?
 - **The Lattice at sea** ([[The Ruined Cities' Waters Are the Lattice's, and Their Ruins Are Overtaken]]): Lattice
   ships come later. The owner: "Grey tithe only for now. Lattice ships come later".
   - When do Lattice ships sail the seas, beside the Grey Tithe's?
@@ -109,9 +102,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Once seen in the game, is the crown's claw right? Its 6.4 m height?
   - May a site hold one of the smaller groups too? A smaller group up on a run's ledge, facing away, is not met by a
     player walking the run, so sites hold bands.
-  - Whether the heroic raid is as hard as wanted: the room door's scripted pair loses its last wave (Marrow); the
-    room's own raid test and the page's two bots beside its player win it ([[Public Events]], "Limits"). The owner:
-    "Judge once played".
 - **Claude's calls.** Each is the owner's to change: listed in [[Decisions]] under "Claude's calls", with
   [[The Audit's Calls Are Claude's]] and [[Claude Makes the Four Points' Open Calls]], and in the Claude's calls
   tables of the decisions. The owner: "Review them later". Among them:
@@ -193,7 +183,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - A Miniboss and a Boss are drawn larger than a man, but the rules strike them as a man-sized body, so a shot at a
     drawn Boss's head may pass over it. Should the body the rules strike be the one drawn?
   - Should a Miniboss's and a Boss's reach grow with their size?
-  - Should a public event's foes carry shields, as the patrols' foes do? They carry none.
   - Reporting a chat line cannot be done yet, by the keys, the mouse or the pad. How should a player pick the line?
   - What reasons should a report offer?
   - What should be kept of a report?

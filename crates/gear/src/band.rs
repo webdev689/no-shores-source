@@ -45,8 +45,8 @@ pub const STAND_AGAIN_SECONDS: f64 = 120.0;
 pub const NODE_APART_M: f64 = 180.0;
 pub const RUN_M_A_SECOND: f64 = 7.59;
 pub const GATHER_SECONDS: f64 = 2.0;
-/// A public event comes every 15 minutes in each zone that runs them (`room::public::PERIOD_MINUTES`), and takes 2.5
-/// to 5.5 minutes as scripted: 3.5 on average.
+/// A public event comes every 15 minutes in each zone that runs them, and takes 2.5 to 5.5 minutes as scripted: 3.5
+/// on average.
 pub const EVENTS_AN_HOUR: f64 = 4.0;
 pub const EVENT_SECONDS: f64 = 210.0;
 /// How often an event's chest is of each tier (won, with its bonus, heroic, heroic with its bonus):

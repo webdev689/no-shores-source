@@ -4,7 +4,7 @@
 //! lit lose the night until the next; by day there is no lamp and nothing begins.
 
 use super::*;
-use crate::public::fixture::{ZONE, grounds, strike, ticks};
+use crate::fixture::{strike, ticks};
 use crate::{Floor, Section};
 use gear::quests::Place;
 use movement::Block;
@@ -57,10 +57,9 @@ fn section() -> Section {
     }
 }
 
-/// The Saltgrass Downs' room with the light at its place, its zone's events open, `players` joined at `level`.
+/// The Saltgrass Downs' room with the light at its place, `players` joined at `level`.
 fn light_room(players: usize, level: u8, night: bool) -> (Room, Vec<PlayerId>) {
     let mut room = Room::node(Floor::Flat, light_blocks(), section());
-    room.open_public(ZONE, grounds(), None);
     room.set_places(vec![Place { name: LIGHT.into(), at: AT, radius: 30.0 }]);
     room.quests.node = Some(NODE.into());
     room.minute = minute_when(night);
@@ -112,13 +111,23 @@ fn up_on_the_gallery(room: &mut Room, player: PlayerId) {
     stand(room, player, at);
 }
 
-fn lamp(room: &Room) -> Option<PublicMark> {
-    room.public_seen().and_then(|seen| seen.marks.into_iter().find(|mark| mark.kind == LAMP))
+/// The lamp once the light is found: the signal-men still to come or standing with their fire cold, and its state,
+/// the mission's phase.
+struct Lamp {
+    id: u32,
+    state: u8,
+}
+
+fn lamp(room: &Room) -> Option<Lamp> {
+    let walk = &room.quests.walk;
+    walk.light?;
+    let standing =
+        walk.men.iter().filter(|man| man.kindled.is_none_or(|tick| tick > room.clock) && alive(room, man.foe));
+    Some(Lamp { id: walk.to_come + standing.count() as u32, state: walk.phase as u8 })
 }
 
 fn fires_lit(room: &Room) -> usize {
-    let seen = room.public_seen().expect("the zone's events");
-    seen.marks.iter().filter(|mark| mark.kind == WARNING_FIRE && mark.state == LIT).count()
+    room.quests.walk.lit()
 }
 
 /// Downs every signal-man standing, as a crossbow from the gallery would.

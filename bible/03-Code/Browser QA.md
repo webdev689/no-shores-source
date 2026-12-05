@@ -105,7 +105,7 @@ game runs every frame at full speed, its interface still laid and read; it takes
 A page playing alone (`&offline`) with `&spawn=` in its address lends the driver its hooks; a development build
 (`NODE_ENV=development npx vite build`) lends the rest. A player's page has none. Each answers whether it did, and
 one that did nothing says why on the console, which the driver prints. The address's development-only parameters
-(`&minute=`, `&hour=`, `&public=`, `&speed=`, `&bots=`, `&heroic=`, `&run=`, `&prologue=`, `&arrival=`, `&foes=`) do
+(`&minute=`, `&hour=`, `&run=`, `&prologue=`, `&arrival=`, `&foes=`) do
 nothing on a production page, which says so: one console error each, "`&minute=` needs a development build".
 
 - `&spawn=<east>,<south>[,<bearing in degrees>]` says where the arrival stands; `&view=first` or `&view=third,<m>`
@@ -158,13 +158,9 @@ nothing on a production page, which says so: one console error each, "`&minute=`
 - `__qaGame` is the game's state (`flow`, `sea`, `helmMap`) for an `eval` to read and drive.
 - `&minute=<Unix minute>` stands the clock of a node's room played alone, and the page's, at that minute
   (development); it runs on from there. The world's day lasts a wall hour, so the hour of minute `m` is
-  `((m - 29891520) mod 60) × 0.4`. Public events run on that clock ([[Public Events]]): with `&public=raid` the raid
-  starts at once from it (development).
+  `((m - 29891520) mod 60) × 0.4`.
 - `&hour=<0 to 24>` holds the world still at that hour of the day, the room's clock and the page's alike
-  (development): pictures taken minutes apart share one light, so a before-and-after pair needs no timing. With
-  `&public=` it holds at that event's start.
-- `&speed=` and `&bots=` play a node's room through with bots (development, [[Public Events]]); `__play.read` stays
-  null with no bots unless `until` is set.
+  (development): pictures taken minutes apart share one light, so a before-and-after pair needs no timing.
 - `&run=<room>` goes into that run once on foot (development): an Elite Dungeon's, or a Breach's alone
   (`node-<zone>--breach-normal--run-<8 letters>`).
 - Playing alone, `Foot.gear` is null: what the room alone says of the player's gear is `held.alone`. A state handed

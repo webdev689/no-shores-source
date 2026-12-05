@@ -17,7 +17,7 @@ use movement::blocks::ground_at;
 pub const DROP_TICKS: u64 = 7_200;
 /// How long a Vestige may be in the air before it can be taken: the longest its crystal bounces, about 1.6 s.
 pub const VESTIGE_REST_TICKS: u64 = 94;
-/// How long an Ammo box or a chest may be in the air before it can be taken: the longest it bounces, 1 s.
+/// How long an Ammo box may be in the air before it can be taken: the longest it bounces, 1 s.
 pub const AMMO_REST_TICKS: u64 = 60;
 /// How long a Vestige poured out of a chest may be before it can be taken: the 0.22 s the lid takes to open its mouth,
 /// then the longest its higher pop bounces, about 1.8 s.
@@ -38,11 +38,6 @@ pub enum Dropped {
     /// room comes as a Vestige of that level (`keep_found`).
     Item(Item, u8),
     AmmoBox,
-    /// A won public event's chest, of its tier (1 to 4), from an event at its level.
-    Chest {
-        tier: u8,
-        level: u8,
-    },
     /// An Atheric a hidden mission gives, by its quest's id, laid for one who has not had it: taken, left lying or left
     /// behind, its quest is finished and the Atheric kept (`gear::Character::finish_quest`), so it is never lost.
     Quest(String, Item),
@@ -131,7 +126,7 @@ impl Room {
         combat::sight::reaches_solid(&self.blocks, &self.floor, [body.x, body.y, body.z], foot)
     }
 
-    /// Lays a drop for a player where it lies already, thrown from nowhere: a public event's chest, and the drops of
+    /// Lays a drop for a player where it lies already, thrown from nowhere: Widow's Walk's crossbow, and the drops of
     /// this crate's and the door's tests.
     pub fn lay_drop(&mut self, player: PlayerId, what: Dropped, at: [f64; 3]) {
         self.lay(player, what, at, at);
@@ -151,7 +146,7 @@ impl Room {
             // An item flies as a Vestige does.
             Dropped::Item(..) if poured => (found.character.take_id(), POURED_REST_TICKS),
             Dropped::Item(..) | Dropped::Quest(..) => (found.character.take_id(), VESTIGE_REST_TICKS),
-            Dropped::AmmoBox | Dropped::Chest { .. } => (found.character.take_id(), AMMO_REST_TICKS),
+            Dropped::AmmoBox => (found.character.take_id(), AMMO_REST_TICKS),
         };
         found.gear_changed = true;
         let (rests, until) = (self.clock + flies, self.clock + DROP_TICKS);
@@ -164,7 +159,6 @@ impl Room {
     pub(crate) fn pick_up_drops(&mut self) {
         let clock = self.clock;
         let mut kept = Vec::with_capacity(self.drops.len());
-        let mut expired = Vec::new();
         for drop in std::mem::take(&mut self.drops) {
             let Some(body) = self.players.get(&drop.player).map(|found| found.fighter.body) else { continue };
             let near = libm::hypot(body.x - drop.at[0], body.y - drop.at[1]) <= PICK_UP_REACH
@@ -175,8 +169,6 @@ impl Room {
                 match drop.what {
                     Dropped::Vestige(vestige) => found.character.post(Source::LeftLying, Posted::Vestige(vestige)),
                     Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
-                    // A chest never goes unopened: it pays its player as it goes.
-                    Dropped::Chest { tier, level } => expired.push((drop.player, (tier, level), drop.at)),
                     Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
                     Dropped::AmmoBox => {}
                 }
@@ -196,7 +188,6 @@ impl Room {
                         None => character.pick_up_item(item.clone()),
                     },
                     Dropped::AmmoBox => character.take_ammo_box(),
-                    Dropped::Chest { .. } => false,
                     // Never refused: a quest's Atheric is kept over the vault's limit if it must be.
                     Dropped::Quest(quest, _) => {
                         character.finish_quest(quest);
@@ -212,17 +203,12 @@ impl Room {
             }
         }
         self.drops = kept;
-        for (player, chest, at) in expired {
-            self.pay_chest(player, chest, at, crate::public::Paid::Lapsed);
-        }
     }
 
     /// Sends every Vestige still lying for a player to their mail, keeps every item as a found item is, and takes all
     /// their drops off the ground. Their host calls it as they leave, before it reads their character for its last
     /// save, so the save keeps the Vestiges and items.
     pub fn mail_lying(&mut self, player: PlayerId) {
-        // A chest is never lost: opened for them first, whatever their host called before.
-        self.open_chests_of(player);
         let Some(found) = self.players.get_mut(&player) else { return };
         let (theirs, others) = std::mem::take(&mut self.drops).into_iter().partition(|drop| drop.player == player);
         self.drops = others;
@@ -232,7 +218,7 @@ impl Room {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftBehind, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftBehind),
                 Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
-                Dropped::AmmoBox | Dropped::Chest { .. } => {}
+                Dropped::AmmoBox => {}
             }
         }
     }
@@ -247,7 +233,7 @@ impl Room {
                 Dropped::Vestige(vestige) => found.character.post(Source::LeftLying, Posted::Vestige(vestige)),
                 Dropped::Item(item, level) => keep_lying(&mut found.character, (item, level), Source::LeftLying),
                 Dropped::Quest(quest, _) => _ = found.character.finish_quest(&quest),
-                Dropped::AmmoBox | Dropped::Chest { .. } => {}
+                Dropped::AmmoBox => {}
             }
         }
     }

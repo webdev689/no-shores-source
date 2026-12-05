@@ -5,7 +5,7 @@
     "veiled": "The Veiled's rank-up packages",
     "elite": "The Elite Dungeons",
     "abyss": "Dungeons run at Abyss",
-    "public": "Public events and the raid",
+    "waves": "Underbough's forest waves",
     "breach": "The Breaches",
     "world": "World drops",
     "hidden-vault": "The dungeons' hidden vaults",
@@ -169,7 +169,7 @@
     {
       "id": "fissure-crystals",
       "name": "Fissure Crystals",
-      "source": "public",
+      "source": "waves",
       "look": "A cluster of the sealing crystals in a stone dish",
       "size": [
         0.9,
@@ -180,7 +180,7 @@
     {
       "id": "tithe-strongbox",
       "name": "Tithe Strongbox",
-      "source": "public",
+      "source": "waves",
       "look": "The Grey Tithe's iron-banded strongbox, taken back from a raid",
       "size": [
         1.0,

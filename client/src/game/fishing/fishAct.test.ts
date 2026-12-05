@@ -46,7 +46,7 @@ test("the page's flight, bite, nearest line and landing are the room's", async (
 });
 
 test("fishing's numbers the page copies are the room's, and each refusal says its own words", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
   const { fishing } = JSON.parse(written) as {
     fishing: { weaponCaught: number; castRefused: number; noWater: number; shipNotAtRest: number; fishShort: number };

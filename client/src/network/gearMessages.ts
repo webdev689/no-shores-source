@@ -52,8 +52,7 @@ export const ASKS = {
   /** The act under way half done, the tree creaking: the room hears it at once, answers no word and tells every
    *  player. */
   creak: 112,
-  /** One's chest from a public event opened, by its number among one's drops in `item`. */
-  openChest: 21,
+  // 21 stands for no ask, never to be given another.
   /** A node's act let go of before it is done: E released, and nothing gathered. */
   stopGather: 67,
   grantVestige: 30,
@@ -241,12 +240,12 @@ export interface GearVestige {
 export const AMMO_FULL = 720;
 
 /** What lies on the ground, by the gear message's numbers. */
-export const DROPPED = { vestige: 0, ammoBox: 1, chest: 3, item: 4 } as const;
+// 2 and 3 stand for no drop, never to be given another.
+export const DROPPED = { vestige: 0, ammoBox: 1, item: 4 } as const;
 
 /** A drop lying for the player: their number for it, a Vestige's or an item's rarity and slot, where it rests, what it
- *  is, where it was thrown from, the room's ticks it has still to fly, a chest's tier (1 won, 2 won with the bonus,
- *  3 heroic, 4 heroic with the bonus; 0 for anything else), whether it was poured out of a chest, and an item found as
- *  itself, the item. */
+ *  is, where it was thrown from, the room's ticks it has still to fly, whether it was poured out of a chest, and an
+ *  item found as itself, the item. */
 export interface GearDrop {
   readonly id: number;
   readonly rarity: number;
@@ -255,7 +254,6 @@ export interface GearDrop {
   readonly kind: number;
   readonly from: readonly [number, number, number];
   readonly flying: number;
-  readonly tier: number;
   readonly poured: boolean;
   readonly item?: GearItem;
 }
@@ -465,7 +463,6 @@ export function gearOf(gear: Gear): GearState {
       kind: drop.kind(),
       from: [fromX, fromY, fromZ] as const,
       flying: drop.flying(),
-      tier: drop.tier(),
       poured: drop.poured(),
       ...(item ? { item: itemOf(item) } : {}),
     };

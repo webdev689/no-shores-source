@@ -10,10 +10,9 @@ import { useAt } from './footGear.ts';
 import { isleUses } from './isleLaw.ts';
 import type { IsleHeld } from './isles.ts';
 import { judgeReachBy, reaches } from './reach.ts';
-import { PublicView } from './publicView.ts';
 import { BreachView } from './breachView.ts';
 import { STONE } from '../network/breachMessages.ts';
-import { DROPPED, type GearAsk, type GearDrop, type GearState } from '../network/gearMessages.ts';
+import type { GearAsk, GearState } from '../network/gearMessages.ts';
 
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
@@ -103,18 +102,13 @@ test('a wreck behind a post is not offered; its own hull over its heap never hid
   judgedBy([hull], () => assert.equal(uses(7.5, 0, ask, 0)?.words, 'Scavenge the wreck'));
 });
 
-test("a public event's chest and the Breach's Lodestone behind a post are not offered, and in the open they are", () => {
-  const events = Object.create(PublicView.prototype) as PublicView;
-  Object.assign(events, { present: true, opened: new Map(), breach: null });
-  const chest = { kind: DROPPED.chest, id: 4, at: [10, 0, 0], flying: 0, tier: 1 } as unknown as GearDrop;
+test("the Breach's Lodestone behind a post is not offered, and in the open it is", () => {
   const breach = Object.create(BreachView.prototype) as BreachView;
   Object.assign(breach, { plan: {}, word: { seen: { stone: STONE.lying, stoneAt: [0, 10, 0], lyingTicks: 60 } } });
-  judgedBy([post(9, 0), post(0, 9)], () => {
-    assert.equal(events.use([chest], [8, 0, 0], ask, 0), null, 'the chest behind the post');
+  judgedBy([post(0, 9)], () => {
     assert.equal(breach.urgent([0, 8, 0], ask), null, 'the Lodestone behind the post');
   });
   judgedBy([], () => {
-    assert.equal(events.use([chest], [8, 0, 0], ask, 0)?.words, 'Open the chest');
     assert.equal(breach.urgent([0, 8, 0], ask)?.words, 'Take up the Lodestone');
   });
 });

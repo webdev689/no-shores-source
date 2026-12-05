@@ -167,7 +167,7 @@ test("a module's page fits it in its own slot, never feeds it, and prices its no
 });
 
 test("each vendor's stock is the rules' own: the day's wares, then its starter pieces", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs): the Armorsmith's, Weaponsmith's and Shipwright's.
+  // Written by `cargo test -p room` (page_numbers_tests.rs): the Armorsmith's, Weaponsmith's and Shipwright's.
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

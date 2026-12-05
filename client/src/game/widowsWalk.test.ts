@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { moduleMesh, moduleNumber, moduleShape } from '../city/modules.ts';
 import { propLamps, propPoint } from '../city/eventProps.ts';
-import type { PublicMark } from '../network/publicMessages.ts';
-import type { PublicFrame } from './publicView.ts';
+import type { PlaceFrame } from './placeView.ts';
 import { readFile } from 'node:fs/promises';
 import { DOOR_LEAF, LIGHT_DOOR, LIGHT_LAMP } from '../city/doorModule.ts';
 import type { Block } from '../rules/movementRules.ts';
@@ -14,23 +13,24 @@ import {
   KINDLED_CUE,
   WALK_MARK,
   WALK_PHASE,
+  type WalkMark,
   WalkView,
   doorKeeper,
   walkBanner,
   walkProps,
 } from './widowsWalk.ts';
 
-// The marks as the room sends them (crates/room/src/widows_walk.rs `walk_marks`): the lamp over the gallery, its
-// number the signal-men to come, its state the phase; each fire 32 m out, cold or lit.
+// The marks as the room keeps them (crates/room/src/widows_walk.rs `LAMP`, `WARNING_FIRE`): the lamp over the gallery,
+// its number the signal-men to come, its state the phase; each fire 32 m out, cold or lit.
 const LIGHT = [40, -60, 24.5] as const;
-const lamp = (state: number, coming = 8): PublicMark => ({
+const lamp = (state: number, coming = 8): WalkMark => ({
   kind: WALK_MARK.lamp,
   id: coming,
   at: LIGHT,
   health: 0,
   state,
 });
-const fire = (id: number, state: number): PublicMark => ({
+const fire = (id: number, state: number): WalkMark => ({
   kind: WALK_MARK.fire,
   id,
   at: [LIGHT[0] + 32 * Math.sin(id), LIGHT[1] - 32 * Math.cos(id), 0],
@@ -38,7 +38,7 @@ const fire = (id: number, state: number): PublicMark => ({
   state,
 });
 const flat = () => 0;
-const quiet: PublicFrame = { shown: null, quest: null, props: [], sounds: [], sting: null, chime: null, tick: false };
+const quiet: PlaceFrame = { shown: null, props: [], sounds: [], sting: null, chime: null };
 
 test('by day the door at the light stands shut, with no lamp; by night it opens and the lamp burns and lights', () => {
   const day = walkProps([lamp(WALK_PHASE.dark)], flat);
@@ -129,18 +129,6 @@ test('the prediction takes the leaf out by night and stands it again at the end 
 
 test("the fires lit fill the banner's bar as danger", () => {
   assert.equal(walkBanner([lamp(WALK_PHASE.waiting), fire(0, FIRE.lit)])?.bar?.danger, true);
-});
-
-test("a Fissure's spires are laid again over the door's change", async () => {
-  const { SpireCourse } = await import('./fissureSpires.ts');
-  const boxes: Block[] = [{ minX: 0, minY: 0, maxX: 1, maxY: 1, top: 1, bottom: 0 }];
-  const laid: (readonly Block[])[] = [];
-  const course = new SpireCourse(boxes, [{ setCourse: (blocks) => laid.push(blocks) }]);
-  course.frame(null, () => 0);
-  assert.equal(laid.length, 0, 'nothing changed');
-  boxes.push({ minX: 5, minY: 5, maxX: 6, maxY: 6, top: 2, bottom: 0 });
-  course.frame(null, () => 0);
-  assert.equal(laid.at(-1)?.length, 2, 'laid again with the door shut among them');
 });
 
 test("the walk's marks and phases are the room's, as its test writes them", async () => {

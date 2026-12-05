@@ -104,8 +104,10 @@ fn a_keepers_quest_is_taken_by_take_at_its_level_never_by_a_word_and_its_pieces_
     assert_eq!(character.atheric_bounties.held.keys().collect::<Vec<_>>(), ["the_reefwall"]);
     assert!(!take(&mut character), "held");
     assert!(character.find_now(At::Boss { foe: 32, elite: false }, 9, &dice(1)).is_empty(), "Elite alone");
-    assert_eq!(character.find_now(At::Marrow, 9, &dice(1)).len(), 1);
-    assert!(character.find_now(At::Marrow, 9, &dice(2)).is_empty(), "each once");
+    let waves = |depth| At::Waves { forest: "underbough", depth };
+    assert!(character.find_now(waves(10), 9, &dice(1)).is_empty(), "deeper than depth 10 alone");
+    assert_eq!(character.find_now(waves(11), 9, &dice(1)).len(), 1);
+    assert!(character.find_now(waves(11), 9, &dice(2)).is_empty(), "each once");
     assert_eq!(character.find_now(At::Sank { rank: 5, lattice: false }, 9, &dice(1)).len(), 1);
     assert_eq!(character.atheric_bounties.held.get("the_reefwall"), Some(&(0, 2)));
     assert!(character.find_now(At::Sank { rank: 4, lattice: false }, 9, &dice(1)).is_empty());

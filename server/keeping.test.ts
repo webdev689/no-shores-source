@@ -395,16 +395,10 @@ test('a character comes into another place with its ammunition full, but not by 
   assert.deepEqual(fills, [undefined, false, false, false, true, false]);
 });
 
-test("a leaver's chest is opened and what lies for them mailed before their last save reads it; the room lets them go last", () => {
-  // The room's character for player 1: its XP, which opening the chest lying for them raises.
-  let gained = 10;
+test('what lies for a leaver is mailed before their last save reads it; the room lets them go last', () => {
   let joined = true;
   const steps: string[] = [];
   const room = {
-    parting: (player: number) => {
-      steps.push(`parting ${player}`);
-      gained += 500;
-    },
     mailLying: (player: number) => steps.push(`mail ${player}`),
     leave: (player: number) => {
       steps.push(`leave ${player}`);
@@ -415,15 +409,15 @@ test("a leaver's chest is opened and what lies for them mailed before their last
   const keeper = {
     leave: (player: number) => {
       // As Keeper.leave does: the character read at once, before any wait.
-      kept.push(joined ? `{"player":${player},"xp":${gained}}` : null);
+      kept.push(joined ? `{"player":${player}}` : null);
       return Promise.resolve();
     },
   };
   partFrom(room, keeper, 1, (call) => call());
-  assert.deepEqual(kept, ['{"player":1,"xp":510}'], "the kept character holds the chest's XP");
-  assert.deepEqual(steps, ['parting 1', 'mail 1', 'leave 1']);
+  assert.deepEqual(kept, ['{"player":1}'], 'the character read while the room still holds it');
+  assert.deepEqual(steps, ['mail 1', 'leave 1']);
   // A fault in the room is caught by the guard, and the rest still runs.
-  const faulty = { ...room, parting: () => assert.fail('the room faulted') };
+  const faulty = { ...room, mailLying: () => assert.fail('the room faulted') };
   const caught: unknown[] = [];
   partFrom(faulty, keeper, 1, (call) => {
     try {

@@ -58,7 +58,7 @@
         "pieces": [
           {"id": "living_coral", "name": "Living Coral", "words": "Still growing. It does not like the air.", "from": {"elite_boss": 32}},
           {"id": "reef_iron", "name": "Reef Iron", "words": "Keel iron the reef took, and gave back harder.", "from": {"sank": 5}},
-          {"id": "old_boss", "name": "The Old Boss", "words": "A shield-boss older than the Tithe. Marrow never knew what he carried.", "from": "marrow"}
+          {"id": "old_boss", "name": "The Old Boss", "words": "A shield-boss older than the Tithe. Marrow never knew what he carried.", "from": {"waves": {"forest": "underbough", "past": 10}}}
         ]
       },
       {"kind": "bring", "count": 1, "to": "armorsmith", "words": "Bring them to the Armorsmith in the Forge Yard"},

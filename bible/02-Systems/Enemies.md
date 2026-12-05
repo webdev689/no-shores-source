@@ -71,9 +71,8 @@ stand already while others arrive, the Grey Tithe's by airship and the Lattice's
 more present in patrol ([[Some Foes Stand Already, Others Arrive by the Tithe's Airships and the Lattice's Crystal]]);
 the roster, the numbers and how the groups and the arrivals do it are Claude's ([[The Enemies as Claude Builds Them]],
 [[Foe Groups as Claude Builds Them]], [[Foe Arrivals as Claude Builds Them]]). How each foe thinks is [[Foes]]; ships'
-ranks are [[Naval Combat]]'s. The Lattice, the next faction, has its types in the roster and comes out of the Fissure, a
-public event ([[Public Events]]); its look is drawn ([[The Lattice Are the Ruined Ports' People, Overtaken]],
-[[Lattice]]).
+ranks are [[Naval Combat]]'s. The Lattice, the next faction, has its types in the roster; its look is drawn
+([[The Lattice Are the Ruined Ports' People, Overtaken]], [[Lattice]]).
 
 ## Factions
 
@@ -91,9 +90,9 @@ Major at its own rank's strength but Thule, the boss ([[Prologue]]).
 | 4 | Wildlife | on land | Giant Rat, Giant Bat, Giant Spider, Giant Scorpion | | |
 
 The Grey Tithe holds the land: a garrison of its foes stands in every node but the social spaces, on every continent
-(below), and its Tithe-Taker comes only with its raid on a hamlet; its ships sail every water but Overlook's home
+(below); its ships sail every water but Overlook's home
 waters. The Lattice hold none
-either: they come under its crowns out of a Fissure while it is open ([[Public Events]]), and their leaders are never
+either: they come under their crowns ("Under a crown", below), and their leaders are never
 screened. Wildlife, the wild animals, are fodder that roams a patrol's ways and holds a few of a dungeon's rooms (In a
 room, below; [[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): they attack on sight, fight the
 Grey Tithe where they meet, and are never screened.
@@ -199,7 +198,7 @@ Wrath ([[Mission 2 as Claude Builds It]]).
 
 The Lattice's hands are those of the forge's weapons of the same reach: the [[Lattice]]'s own blades, emitter, maul and
 anchor are drawn and dressed over them. A foe may stand under a name of its own in place of its type's, sent with it: a
-public event's Warden and Marrow, and the Fissure's crystal growth.
+Breach wave's named foes, and the Saltworm Warrens' hollow wall.
 
 The roles as a Major: Skirmisher 45 health, 18 Grace; Swordsman 70, 35; Brute 130, 70; Archer 50, 18; Captain 160,
 60 (with [[Foes]]' other numbers for each).
@@ -299,14 +298,13 @@ through WebAssembly, so names, factions and weapons are read in one place.
 - **Territories and runs** ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]): a patrol
   zone's layout marks foes' sites, and its room stands a group of the Grey Tithe at each: its territories across the
   zone, every area but where players arrive or pass (its landing, gates and entrances), where folk live and work the
-  land (a hamlet, a farm or a mill, which hold civilians only: [[Game]], "A patrol zone's folk"), where public events
-  are fought (wilds), a Breach's hollow and a guild's plot, at the area's middle ([[Layouts]],
+  land (a hamlet, a farm or a mill, which hold civilians only: [[Game]], "A patrol zone's folk"), the wilds the bake
+  plans an event's ground in, a Breach's hollow and a guild's plot, at the area's middle ([[Layouts]],
   "How a layout is planned"); and its runs' beats short of their end arenas, which hold their objective's site
-  ([[Layouts]], "Runs"). One in the garrison's own square stands none, its ground held already, and none within 60 m of
-  the edge of a public event's ground, which the event's own foes hold. A site's group stands when a player comes within
-  150 m of it while it stands none, none is within 40 m, and the room's living foes leave room for all of it, on a
-  navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]): within a second or two, a
-  keep's walls and floors within three. So no bake slows a room's opening. It is drawn as a
+  ([[Layouts]], "Runs"). One in the garrison's own square stands none, its ground held already. A site's group stands
+  when a player comes within 150 m of it while it stands none, none is within 40 m, and the room's living foes leave
+  room for all of it, on a navmesh baked round the site then, a slice a tick, as a quest's place's is ([[Navmesh]]):
+  within a second or two, a keep's walls and floors within three. So no bake slows a room's opening. It is drawn as a
   patrol's other groups are (two to four Runners, Collectors and Crossbowmen, Minor or Major, at the island's levels,
   raised by the seas, a shield drawn as any foe's), from the room's seed and where the site is, so every machine
   stands the same; it stands round the site's middle, or the nearest point of the lattice within 20 m where its foes
@@ -320,9 +318,9 @@ through WebAssembly, so names, factions and weapons are read in one place.
   meantime the rest of the zone's (`stand_own`). A mission's, a dungeon's or a boss's node stands none. A site's group
   is a band, never one of the smaller groups.
 - **Wildlife's packs** ([[Wildlife Roams as Fodder - Giant Rats, Bats, Spiders and Scorpions]]): a patrol lays its dens
-  once its sites, places, landings and public events are known: a point of a way each 150 m along it, 60 m past every
+  once its sites, places and landings are known: a point of a way each 150 m along it, 60 m past every
   place's reach, 100 m from every Tithe site and every other den, 80 m from every landing and every dungeon's entrance,
-  inside its section and outside its own square, and 60 m past each public event's ground, twelve at most. Three hold a
+  inside its section and outside its own square, twelve at most. Three hold a
   pack at a time, drawn from the room's seed apart from every Tithe draw. A pack is of one kind, drawn evenly: three or
   four giant rats, two or three bats, two or three spiders, or one or two scorpions; rats and bats all Minor, a pack of
   spiders or scorpions led by a Major. A den holding a pack is a site and stands it as a territory stands its band, at
@@ -417,7 +415,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   holds its ground instead while anyone is in the room; elsewhere, a mission's group among them, its checkpoint falls
   back as it stands again ([[Revives]]).
 - **The limit**: a node's room holds 24 foes, its garrison and every foe its Boss calls counted; a patrol's 32, 8 more
-  for its territories standing near its players (48 in a zone that holds public events); a course's room 12.
+  for its territories standing near its players; a course's room 12.
   Only the living count when a group stands again or a Boss calls, so the fallen, lying their ten seconds, never
   hold them back.
 
@@ -430,15 +428,14 @@ group as a player comes near, a tail's alarm, a dungeon's bands, the prologue's 
 companions, and a foe a page asks for. The rest arrive (`arrivals.rs`):
 
 - **By airship**, the Grey Tithe's, under the open sky (a node's land or an island's; nowhere else, where they stand as
-  they are stood): a garrison group standing again, a half-fallen patrol group's fallen, a mission's waves, the raid's
-  waves and its tithe-taker ([[Public Events]]), a quest defence's waves ([[Quests]]), the War Horn's Assessor and his
-  four ([[Outposts]]), and a territory's group retaken (above). No foe comes on a timer
-  ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]). A ship carries six at most; it comes in
-  toward the nearest living player (swung up to 0.6 rad off that line), its flight 8 s; it hangs 16 m over the middle of
-  its foes' places, lets the first down 1 s after it hangs and each next 0.5 s after, each built over 1 s; it lingers
-  1.2 s after the last stands and flies on for 9 s. A ship to ground another's is over (within 40 m) sets out 1.5 s
-  later and hangs 24 m abeam of the first, either side in turn, clear of its outriggers.
-- **Under a crown**, the Lattice's: the Fissure's waves and its Warden, the Sunken Gate's Waking and the Bulwarks it
+  they are stood): a garrison group standing again, a half-fallen patrol group's fallen, a mission's waves, a quest
+  defence's waves ([[Quests]]), the War Horn's Assessor and his four ([[Outposts]]), and a territory's group retaken
+  (above). No foe comes on a timer ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]). A ship
+  carries six at most; it comes in toward the nearest living player (swung up to 0.6 rad off that line), its flight 8 s;
+  it hangs 16 m over the middle of its foes' places, lets the first down 1 s after it hangs and each next 0.5 s after,
+  each built over 1 s; it lingers 1.2 s after the last stands and flies on for 9 s. A ship to ground another's is over
+  (within 40 m) sets out 1.5 s later and hangs 24 m abeam of the first, either side in turn, clear of its outriggers.
+- **Under a crown**, the Lattice's: the Sunken Gate's Waking and the Bulwarks it
   sends to claim a mooring, and the Drowned Vale's waves, a crown over each mouth or perch they come out of. It forms
   over 1.2 s; each foe begins forming 0.25 s after the one before and forms over 1.3 s; it holds 0.6 s after the last
   and breaks over 0.8 s.

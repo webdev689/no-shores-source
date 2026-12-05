@@ -110,7 +110,7 @@ shows what the room says.
   revived Ada", "Checkpoint reached", and "Your company fell. Back to the checkpoint".
 - **Standing again**, revived or respawned, the player's figure arrives as a respawn does
   ([[Players Arrive as Destiny's Transmat Does, Unexplained]]).
-- **Scripted players** (the public events' bots, `&bots=`, and the rules' agreement runs) ask to respawn every tick,
+- **Scripted players** (the rules' agreement runs) ask to respawn every tick,
   so they stand again as soon as they may.
 
 ## Limits

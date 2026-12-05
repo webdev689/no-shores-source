@@ -164,7 +164,7 @@ export function findMarks(gear: GearState | null): Marked[] {
 }
 
 /** What the finds give a frame on foot: the chests as a patrol's props, the marks over every find, and the sounds of
- *  one just opened, its lid's clunk heard where it stands as a public event's chest's is. */
+ *  one just opened, its lid's clunk heard where it stands. */
 export interface FindsShown {
   readonly props: EventProp[];
   readonly marks: Marked[];

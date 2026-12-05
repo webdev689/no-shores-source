@@ -48,7 +48,7 @@ test("the chests a dungeon stands to find are the cache's chest, each its own, i
 
 test("a found chest's lid, thrown open, stays clear of the 0.3 m a wall's kit pieces stand proud", async () => {
   const { readFile } = await import('node:fs/promises');
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

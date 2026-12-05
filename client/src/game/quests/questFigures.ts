@@ -90,7 +90,7 @@ const CRATE_STEP = { quest: 'tollhaven', task: 'follow-the-porter' } as const;
 const CRATE = { liftM: 0.75, scale: 0.5 } as const;
 
 /** The sealed crate the quarry of the story's step `story` carries to the ship, a small chest held shut at his hands
- *  as each of `actors` is drawn for an eye at `eye`, before his figure as a carried shard is (`beforeCard`); none
+ *  as each of `actors` is drawn for an eye at `eye`, before his figure (`beforeCard`); none
  *  for any other step's figures. */
 export function cratesCarried(
   story: QuestState | null | undefined,

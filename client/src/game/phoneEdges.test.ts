@@ -8,7 +8,7 @@ import { viewProjection } from '../editor/orbit.ts';
 import { Screen } from '../cinema/screen.ts';
 import { Hud as FightHud, type HudFrame } from '../combat/hud.ts';
 import { cameraOf } from '../combat/plateSight.ts';
-import type { PublicShown } from '../combat/publicBanner.ts';
+import type { PlaceShown } from '../combat/banner.ts';
 import { PHONE } from '../player/phone.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import { castOf } from '../speech/cast.ts';
@@ -115,14 +115,14 @@ const standing: FighterView = {
   ...{ x: 0, y: 0, z: 0, facing: 0, mode: 'ground', aim: 0, side: 'players', arms: 0 },
   ...{ health: 100, healthMax: 100, grace: 100, graceMax: 100, target: null, action: { kind: 'idle' } },
 };
-/** A public event's banner at its fullest, as a Court's Boss's slam is shown. */
-const court: PublicShown = {
+/** A banner at its fullest, as a Court's Boss's slam is shown. */
+const court: PlaceShown = {
   banner: {
     ...{ tone: 'running', kicker: 'Seals broken 3 of 3', title: 'The Court', place: '', clock: '', urgent: false },
     ...{ objective: 'Get clear of the Boss', bar: { share: 1 / 3, label: '1 of 3' }, heroic: null },
     bonus: { text: 'Fury ×1.2', state: 'warns' },
   },
-  ...{ beat: null, places: [], stores: [], call: 'Get clear!' },
+  ...{ beat: null, places: [], call: 'Get clear!' },
 };
 
 /** A Court at `width` by `height`: its Boss 6 m ahead and the player's grace broken (`felled`) or not. */
@@ -145,11 +145,11 @@ function courtFrame(width: number, height: number, felled: boolean): HudFrame {
   };
   return {
     ...{ own, foes: [boss], where: () => null, matrix, width, height, events: [], player: 1, firstPerson: false },
-    ...{ lost: null, groundAt: null, public: court },
+    ...{ lost: null, groundAt: null, place: court },
   };
 }
 
-test("a public event's banner, the Boss's bar, its call and Grace Felled keep inside a phone's safe area", () => {
+test("the banner, the Boss's bar, its call and Grace Felled keep inside a phone's safe area", () => {
   for (const felled of [false, true]) {
     const hud = new FightHud();
     const found = outside((ui) => {

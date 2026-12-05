@@ -11,16 +11,6 @@ export interface Furnishing {
   readonly nodes: readonly CourseNode[];
 }
 
-/** A dev page's play of its own room (`publicBots.ts` `BotPlay`, behind `&speed=` and `&bots=`), never a built
- *  page's: how many ticks a frame (0 for the page's clock), the players it joins as the room opens, their inputs
- *  before each tick, and its reading of each tick's snapshot, which answers whether the frame's ticks stop there. */
-export interface RoomPlay {
-  readonly speed: number;
-  open(door: RoomDoor, player: number): void;
-  inputs(door: RoomDoor): void;
-  heard(snapshot: Snapshot): boolean;
-}
-
 /** A room in the page itself, for playing alone: the same room crate the servers run, in its own WebAssembly, ticked
  *  by the page's clock, its snapshots handed on as a server's would be. */
 export class LocalRoom implements RoomLink {
@@ -32,8 +22,8 @@ export class LocalRoom implements RoomLink {
   private carry = 0;
   /** The world's minute the room was last told, which turns the day's wares and brings Shape and takes him away. */
   private minute = -1;
-  /** Minutes the room's clock stands ahead of the world's: none but for the dev address that starts a public event at
-   *  once (`&public=`) or stands the clock at a minute (`&minute=`). */
+  /** Minutes the room's clock stands ahead of the world's: none but for the dev address that stands the clock at a
+   *  minute (`&minute=`). */
   private readonly minuteShift: number;
   /** The moment (ms since 1970) a development page holds the room's world time still at (`&hour=`); null lets it
    *  run. */
@@ -53,18 +43,13 @@ export class LocalRoom implements RoomLink {
   arms: readonly number[] | null = null;
   arts: ArtState | null = null;
   artLevels: readonly number[] | null = null;
-  private readonly play: RoomPlay | null;
 
   private constructor(
     door: RoomDoor,
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void,
     player = door.join(),
-    {
-      minuteShift = 0,
-      play = null,
-      held = null,
-    }: { minuteShift?: number; play?: RoomPlay | null; held?: number | null } = {},
+    { minuteShift = 0, held = null }: { minuteShift?: number; held?: number | null } = {},
   ) {
     // A room that takes no player (a forest's block turned, a locked node's, a full one) opens to none, as a server's
     // closes on them.
@@ -78,8 +63,6 @@ export class LocalRoom implements RoomLink {
     this.player = player;
     const welcome = readFromRoom(door.joined(this.player));
     this.epoch = welcome?.kind === 'joined' ? welcome.epoch : 0;
-    this.play = play;
-    play?.open(door, this.player);
   }
 
   /** Tells the room the world's minute whenever it has turned, as the servers' rooms are told it. */
@@ -145,8 +128,7 @@ export class LocalRoom implements RoomLink {
    *  servers put a player who asked for one; the player's own gear goes to `gear`. Its
    *  garrison stands at the voyage's `seas` (0 Normal, 1 Elite, 2 Abyss), as the server's room does. With `foeAsks`
    *  the player may ask it for foes, to try a fight on the node's land; with `minuteShift` its clock stands that many
-   *  minutes ahead, with `held` (ms since 1970) its world time and minute stand still there, and `play` plays it (a
-   *  dev page's alone). */
+   *  minutes ahead, and with `held` (ms since 1970) its world time and minute stand still there. */
   static openNode(
     module: WebAssembly.Module,
     nodeText: string,
@@ -158,7 +140,6 @@ export class LocalRoom implements RoomLink {
       at,
       seas = 0,
       minuteShift = 0,
-      play = null,
       held = null,
     }: {
       gear?: (gear: GearMessage) => void;
@@ -166,7 +147,6 @@ export class LocalRoom implements RoomLink {
       at?: readonly [number, number];
       seas?: number;
       minuteShift?: number;
-      play?: RoomPlay | null;
       held?: number | null;
     } = {},
   ): LocalRoom {
@@ -179,7 +159,7 @@ export class LocalRoom implements RoomLink {
     // An entrance the room does not have is an ordinary join, as the servers take it.
     const player = (entrance === undefined ? 0 : door.joinAt(entrance)) || door.join();
     if (at && entrance === undefined) door.putPlayer(player, at[0], at[1]);
-    return new LocalRoom(door, snapshot, gear, player, { minuteShift, play, held });
+    return new LocalRoom(door, snapshot, gear, player, { minuteShift, held });
   }
 
   /** Opens dungeon `number` of a patrol from the patrol's node file's text, from the compiled `room-wasm` module, its
@@ -376,16 +356,12 @@ export class LocalRoom implements RoomLink {
     this.door.takeBlock(block);
   }
 
-  /** Ticks the room as many whole ticks as `seconds` and what was carried make (or its play's `speed`), handing on
-   *  each tick's snapshot. */
+  /** Ticks the room as many whole ticks as `seconds` and what was carried make, handing on each tick's snapshot. */
   pump(seconds: number): void {
     this.keepMinute();
-    const speed = this.play?.speed ?? 0;
-    // Half a tick over, so rounding never takes one of `speed`'s ticks away.
-    this.carry = speed > 0 ? (speed + 0.5) * this.door.tickSeconds : this.carry + seconds;
+    this.carry += seconds;
     while (this.carry >= this.door.tickSeconds) {
       this.carry -= this.door.tickSeconds;
-      this.play?.inputs(this.door);
       this.door.tick();
       // A held room's world time is stood back by the tick it ran on, so its night and its light never move.
       this.ticks += 1;
@@ -398,12 +374,7 @@ export class LocalRoom implements RoomLink {
       }
       const message = readFromRoom(this.door.snapshot(this.player));
       const whole = message?.kind === 'snapshot' ? this.kept.whole(message) : null;
-      if (!whole) continue;
-      this.snapshot(whole);
-      if (this.play?.heard(whole)) {
-        this.carry = 0;
-        break;
-      }
+      if (whole) this.snapshot(whole);
     }
   }
 }

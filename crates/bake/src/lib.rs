@@ -50,9 +50,6 @@ pub struct NodeFile {
     /// Whether its room takes no player: a patrol area or mission until a pass is done on it ([`lock`]), or a social
     /// space still locked (`city::social_open`).
     pub locked: bool,
-    /// Where its public events are fought, in a zone that holds them ([`EVENT_ZONES`]).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub grounds: Option<Grounds>,
     /// The nodes its layout's gates and way in lead to, each one laid: a patrol area's instances, an instance's patrol
     /// area. The server lets a player through into a node only from one whose gate leads there.
     pub gates: Vec<String>,
@@ -212,7 +209,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             board: None,
             shape_spots,
             locked: false,
-            grounds: None,
             gates: Vec::new(),
             resources: Vec::new(),
             chests: Vec::new(),
@@ -254,7 +250,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let paths =
             laid.map(|layout| layout.paths.iter().map(|path| path.points.clone()).collect()).unwrap_or_default();
         let moorings = laid.map(|layout| layout.seating.moorings.clone()).unwrap_or_default();
-        let grounds = laid.and_then(grounds_of);
         let (doors, crossings) = (laid.map(doors_of).unwrap_or_default(), laid.map(crossings_of).unwrap_or_default());
         let breach = laid.and_then(breach_of);
         let breakables = patrol.map(breakables_of).unwrap_or_default();
@@ -267,7 +262,6 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
         let outpost =
             laid.filter(|_| node.kind == NodeKind::Outpost).and_then(|layout| outpost_of(layout, &cut.ground));
         NodeFile {
-            grounds,
             gates,
             resources,
             chests,

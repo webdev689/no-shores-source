@@ -115,13 +115,14 @@ test('a wall already broken as the dungeon is first heard lies as rubble at once
 });
 
 test("the page's break event and a shot's reach on a breakable are the room's", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',
   );
-  const room = JSON.parse(written) as { broke: number };
+  const room = JSON.parse(written) as { broke: number; chestOpened: number };
   assert.equal(EVENT.broke, room.broke);
+  assert.equal(EVENT.chestOpened, room.chestOpened, "the first of the place's events, as the fight splits them");
 });
 
 test('the held map shows nothing of the hidden vault from before its walls, and all of it once walked into', () => {

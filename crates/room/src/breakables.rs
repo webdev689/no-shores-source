@@ -380,7 +380,7 @@ impl Room {
     }
 
     /// Lays breakables down or stands them again on the room's ground: a dungeon's solids; in a patrol, its course as
-    /// laid without the blocks of every one not standing, then whatever has stood since (a fissure's spires), its grid
+    /// laid without the blocks of every one not standing, then whatever has stood since (`stand_block`), its grid
     /// laid again once, as the page lays its own (client/src/rules/brokenCourse.ts).
     pub(crate) fn set_breakables_down(&mut self, numbers: &[usize], down: bool) {
         if let Floor::Dungeon(ground) = &mut self.floor {

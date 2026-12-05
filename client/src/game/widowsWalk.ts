@@ -1,17 +1,26 @@
-// Widow's Walk at Grey Point Light as the page shows it (crates/room/src/widows_walk.rs): the room marks the light's
-// lamp and its warning fires among the zone's public event marks. The door at the light's foot stands shut by day and
+// Widow's Walk at Grey Point Light as the page shows it (crates/room/src/widows_walk.rs), from the marks of the light's
+// lamp and its warning fires. The door at the light's foot stands shut by day and
 // open while the lamp burns or the Long Wait is fought, the lamp burning in the gallery; each fire stands as a
 // woodpile, burning once lit, its kindling heard there; near the light, the mission's banner tells the fires lit of
 // three and what comes, and slides in afresh as the Long Wait begins, is won or is lost.
-import type { Banner, BannerBeat } from '../combat/publicBanner.ts';
+import type { Banner, BannerBeat } from '../combat/banner.ts';
 import type { HeardSound } from '../combat/worldSounds.ts';
 import type { EventProp } from '../city/eventProps.ts';
 import { LIGHT_DOOR } from '../city/doorModule.ts';
 import type { Block } from '../rules/movementRules.ts';
-import type { PublicMark } from '../network/publicMessages.ts';
-import type { PublicFrame } from './publicView.ts';
+import type { PlaceFrame } from './placeView.ts';
 
 type Point = readonly [number, number, number];
+
+/** A mark of the light: what it is (`WALK_MARK`), its number, where it is, its health 0 to 1 and its state. Used by
+ *  Widow's Walk alone. */
+export interface WalkMark {
+  readonly kind: number;
+  readonly id: number;
+  readonly at: Point;
+  readonly health: number;
+  readonly state: number;
+}
 
 /** The marks the room gives it, the lamp's state (the mission's phase), a fire's state, and the fires that lose the
  *  night (widows_walk.rs `LAMP`, `WARNING_FIRE`, `Phase`, `COLD`, `LIT`, `FIRES_LOSE`). */
@@ -49,17 +58,17 @@ const burnt = (module: string, foot: Point, more: Partial<EventProp> = {}): Even
 });
 
 /** The lamp's mark among the event's, if the room is at the light. */
-export function lampOf(marks: readonly PublicMark[]): PublicMark | null {
+export function lampOf(marks: readonly WalkMark[]): WalkMark | null {
   return marks.find((mark) => mark.kind === WALK_MARK.lamp) ?? null;
 }
 
 /** The fires lit. */
-export function litOf(marks: readonly PublicMark[]): number {
+export function litOf(marks: readonly WalkMark[]): number {
   return marks.filter((mark) => mark.kind === WALK_MARK.fire && mark.state === FIRE.lit).length;
 }
 
 /** The props of the light's mission: its door, its lamp while it burns, and each fire. */
-export function walkProps(marks: readonly PublicMark[], floor: (x: number, y: number) => number): EventProp[] {
+export function walkProps(marks: readonly WalkMark[], floor: (x: number, y: number) => number): EventProp[] {
   const lamp = lampOf(marks);
   if (!lamp) return [];
   const burning = PHASES_BURNING.includes(lamp.state);
@@ -82,7 +91,7 @@ export function walkProps(marks: readonly PublicMark[], floor: (x: number, y: nu
 }
 
 /** The mission's banner, in its own short words: none while the lamp burns unclaimed or the light is dark. */
-export function walkBanner(marks: readonly PublicMark[]): Banner | null {
+export function walkBanner(marks: readonly WalkMark[]): Banner | null {
   const lamp = lampOf(marks);
   if (
     !lamp ||
@@ -123,11 +132,11 @@ export class WalkView {
   private lit: Set<number> | null = null;
 
   over(
-    frame: PublicFrame,
-    marks: readonly PublicMark[],
+    frame: PlaceFrame,
+    marks: readonly WalkMark[],
     feet: Point,
     floor: (x: number, y: number) => number,
-  ): PublicFrame {
+  ): PlaceFrame {
     const lamp = lampOf(marks);
     const props = [...frame.props, ...walkProps(marks, floor)];
     const sounds: HeardSound[] = [];
@@ -156,7 +165,7 @@ export class WalkView {
     const near = lamp !== null && Math.hypot(feet[0] - lamp.at[0], feet[1] - lamp.at[1]) <= NEAR_LIGHT_M;
     const banner = near ? walkBanner(marks) : null;
     if (!banner) return { ...frame, props, sounds: [...frame.sounds, ...sounds] };
-    const shown = frame.shown ?? { banner: null, beat: null, places: [], stores: [] };
+    const shown = frame.shown ?? { banner: null, beat: null, places: [] };
     return {
       ...frame,
       props,
@@ -176,7 +185,7 @@ export function doorKeeper(boxes: readonly Block[], changed: (blocks: readonly B
   let shut = true;
   return {
     blocks: blocks as readonly Block[],
-    keep(marks: readonly PublicMark[]): void {
+    keep(marks: readonly WalkMark[]): void {
       const lamp = lampOf(marks);
       if (!lamp) return;
       const place = [lamp.at[0] + LIGHT_DOOR.at[0] + LIGHT_DOOR.leafOut, lamp.at[1] + LIGHT_DOOR.at[1]];

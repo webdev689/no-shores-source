@@ -79,7 +79,6 @@ code:
   - client/src/game/npc/athericOffer.ts#athericOfferNode
   - crates/room/src/widows_walk.rs#keep_widows_walk
   - crates/room/src/widows_walk.rs#Walk
-  - crates/room/src/widows_walk.rs#walk_marks
   - crates/room/src/drops.rs#quest_of
   - client/src/game/widowsWalk.ts#WalkView
   - client/src/game/widowsWalk.ts#walkBanner
@@ -650,7 +649,7 @@ finished for good (`finish_quest`).
 | Lanternfall (thunderlock), from 27 | The Cold Lantern, from a questline's cache in Underbough's forest, 12 in 100, or a block's dungeon's cache there deeper than depth 14, 3 ([[Explore's Forest]]) | one of the forest's dead searched; its waves beaten 5 times; 100 foes there with a thunderlock; its waves beaten deeper than depth 10 |
 | Gullwing (bow), from 25 | The Storm-Split Stave, as the company fills the Spire in the Waking ([[Breaches]]), 1 in 10, once a week | Arlo Kestrel, the Stormcallers' keeper; 150 foes in Underbough's forest downed by an aimed arrow; the Waking won again; the forest under a thunderstorm |
 | Driftwalkers (legs), from 20 | The Drift Soles, in the flotsam of an Elite, Miniboss or Boss ship the player sank ([[Sinking and Boarding]]), 1 in 20 | the Armorsmith; five sea islands scavenged; 50 counters after a perfect dodge; a boarding won, its colours cut, without falling |
-| The Reefwall (sword and shield), from 22 | The Armorsmith | Living Coral from Factor Odile Coralle at Elite ([[Dungeons]]), Reef Iron in the flotsam of a Boss ship (a Frigate) the player fought, the Old Boss from Marrow ([[Public Events]]); brought to the Armorsmith; 100 blows blocked with a sword and shield; 25 ripostes with one |
+| The Reefwall (sword and shield), from 22 | The Armorsmith | Living Coral from Factor Odile Coralle at Elite ([[Dungeons]]), Reef Iron in the flotsam of a Boss ship (a Frigate) the player fought, the Old Boss once as the airship's waves are beaten in Underbough's forest deeper than depth 10 ([[Explore's Forest]]); brought to the Armorsmith; 100 blows blocked with a sword and shield; 25 ripostes with one |
 | Deepwatch (staff), from 24 | The Mage | the Keeper's Lens from a block's dungeon's cache in Underbough's forest deeper than depth 10 ([[Explore's Forest]]), the Lightship's Chain in the flotsam of any ship sunk in the Lattice's waters, the Drowned Log from Pearl-Keeper Isolde Varne at Elite; brought to the Mage; 100 Tenets in the Abyss Playlist |
 | Widow's Walk, Saltfang | Hidden | none: Widow's Walk's chest in a forest village's chapel, Saltfang's mission, gives it |
 
@@ -663,11 +662,10 @@ finished for good (`finish_quest`).
   climate (the layout's, which the browser's sky is drawn in) at the world's minute, is above nothing; each tick of a
   forest's block, a living player on a storm step of that forest counts once it is above nothing at the player's place
   from the middle of the hub town's region, where the page reads the block's sky (`keep_forest_storms`). A barren
-  block's waves beaten count for each player in it (`beat_forest_waves`); a questline's cache opened, or a block's
-  dungeon's (once a room each), is a drop's place (`forest_cache_drop`); one of the forest's dead searched counts
-  (`search_dead`). The Waking won pays `pay_gate`, which counts the Waking and rolls its find; `pay_kill` gives an Elite
-  Dungeon Boss's piece at Elite; Marrow's fall gives his piece to each player who shares it as a kill's pay is shared,
-  struck within the share's time (`SHARE_TICKS`); a reliquary's cache paid gives its piece; a Tenet cast
+  block's waves beaten count for each player in it, and are a drop's place (`beat_forest_waves`); a questline's cache
+  opened, or a block's dungeon's (once a room each), is a drop's place (`forest_cache_drop`); one of the forest's dead
+  searched counts (`search_dead`). The Waking won pays `pay_gate`, which counts the Waking and rolls its find;
+  `pay_kill` gives an Elite Dungeon Boss's piece at Elite; a reliquary's cache paid gives its piece; a Tenet cast
   counts where the room is the Abyss Playlist's; a wreck scavenged counts its island by its seed. A sinking's first
   piece of flotsam for each player holds their finds and pieces, opened as it is gathered, and a won deck's hold none,
   as its ship sinks after: one roll a ship (`Floating::holds_quests`); the sea marks it as sunk in
@@ -713,15 +711,15 @@ company of up to four:
   Three fires lit, never a fourth, and the night is lost: the Tithe are gone and the lamp is out until the next night.
   Dawn, or none of the company in the room, loses it too.
 - **The Reeve.** Every signal-man downed or done, 6 s later the Tithe Reeve (the Reeve, Miniboss, toughened for the
-  company as an event's great foe is) lands on the gallery by airship, posted there with a 12 m leash, and hunts the
-  nearest player. A square of navmesh is baked round the light the first time the Long Wait begins there (as a public
-  event's ground is), its stair and gallery among it.
+  company as the Court's Boss is, `toughen`) lands on the gallery by airship, posted there with a 12 m leash, and hunts
+  the nearest player. A square of navmesh is baked round the light the first time the Long Wait begins there, its stair
+  and gallery among it.
 - **Widow's Walk.** The Reeve downed, every signal-man still standing goes, the lamp goes out and the crossbow lies
   against the rail on the gallery's east side for each of the company in the room of level 22 or more who has not had
   it, a drop for them alone. Taken up, or let lie its time, it finishes the quest, which gives the crossbow (`drops.rs`
   `quest_of`). The lamp burns again the next night.
-- **On the page.** The room marks the lamp and the fires among its zone's public event marks ([[Public Events]], "On
-  the wire"); the page draws the door, the lamp and each fire, and near the light its banner ([[Interface]]).
+- **On the page.** The room sends no mark of the lamp or the fires, so the page draws neither, nor the banner near
+  the light.
 
 ## Limits
 

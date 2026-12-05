@@ -134,7 +134,7 @@ test('the bounty board is used where a player stands before it, though no keeper
 });
 
 test("the page's reach and hold are the room's", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

@@ -140,7 +140,7 @@ fn every_source_the_list_names_is_one_the_rules_give_from() {
     let keys = ["stormcallers", "lamplighters", "veiled"].map(UniqueSource::Faction).into_iter().chain([
         UniqueSource::Elite,
         UniqueSource::Abyss,
-        UniqueSource::Public,
+        UniqueSource::Waves,
         UniqueSource::Breach,
         UniqueSource::World,
         UniqueSource::HiddenVault,

@@ -466,7 +466,7 @@ the beacon's number in `node`, answered 117). The room draws one of its three, a
 fell an Elite or stronger, or gather 2 resource nodes (`patrol_tasks::TASKS`). It is counted as a bounty is, by the
 feats the room sees (`Room::saw`), one at a time and held only while the player stays in the zone; done, it pays a
 third of a first tier bounty at their level, in XP and Aurem (`patrol_pay`), and is let go. The tracker shows it, its
-count beside it, where no public event's or passage's steps stand; a toast says each one done and what it paid.
+count beside it, where no passage's steps stand; a toast says each one done and what it paid.
 
 ## What opens when
 

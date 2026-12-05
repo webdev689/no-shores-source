@@ -146,7 +146,7 @@ test('a block’s dungeon’s door is offered within reach, and one come out of 
 });
 
 test('the page’s forest reaches, stands and refusals are the room’s', async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs); the room answers a refusal as its number plus one.
+  // Written by `cargo test -p room` (page_numbers_tests.rs); the room answers a refusal as its number plus one.
   const written = await readFile(new URL('../../../../target/protocol/room-numbers.json', import.meta.url), 'utf8');
   const { forest } = JSON.parse(written) as { forest: Record<string, number> };
   assert.deepEqual(

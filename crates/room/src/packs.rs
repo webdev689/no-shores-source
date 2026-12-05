@@ -5,7 +5,7 @@
 //! STAND_AGAIN has passed, to a den no player is near, so a killed pack is replaced where none sees it. In a dungeon a
 //! band room holds a pack in place of its Tithe band one time in four.
 
-use super::{EVENT_CLEAR, SITE_NEAR, Site};
+use super::{SITE_NEAR, Site};
 use crate::Room;
 use crate::garrison::{Group, STAND_AGAIN, draws_of, index};
 use ::foes::Rank::{Major, Minor};
@@ -64,15 +64,14 @@ pub(crate) fn pack_rooms(seed: u64, rooms: &[(usize, usize)]) -> Vec<Option<Grou
 }
 
 impl Room {
-    /// Lays a patrol's dens once its foes' sites, ways, places, landings and public events are known: a point of a
-    /// way each DEN_EVERY_M along it, clear of the places, the Tithe's sites, the landings, the room's own square and
-    /// each public event's ground; and stands a pack's site at PACKS_OUT of them, drawn.
+    /// Lays a patrol's dens once its foes' sites, ways, places, landings are known: a point of a
+    /// way each DEN_EVERY_M along it, clear of the places, the Tithe's sites, the landings and the room's own square;
+    /// and stands a pack's site at PACKS_OUT of them, drawn.
     pub fn lay_dens(&mut self) {
         if self.place != Some(gear::gate::Place::Patrol) {
             return;
         }
         let (Some(square), Some(section)) = (self.own_square(), self.section.as_ref()) else { return };
-        let events = self.event_grounds();
         let sites: Vec<[f64; 2]> = self.foe_sites.iter().map(|site| site.at).collect();
         let clear = |at: [f64; 2]| {
             let [x, y] = at;
@@ -86,7 +85,6 @@ impl Room {
                 && self.quests.places.iter().all(|place| apart(place.at, at) - place.radius >= DEN_PLACE_CLEAR_M)
                 && sites.iter().all(|&site| apart(site, at) >= DEN_SITE_CLEAR_M)
                 && self.landings.iter().all(|&landing| apart(landing, at) >= DEN_LANDING_CLEAR_M)
-                && events.iter().all(|&(middle, radius)| apart(middle, at) > radius + EVENT_CLEAR)
         };
         let mut dens = Vec::new();
         for way in &self.quests.paths {

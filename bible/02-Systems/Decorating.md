@@ -113,8 +113,8 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
   source gives its own pieces, one not yet found, the first of them in `unique.json`'s order, and none once all are
   found (`Character::earn_unique`, rolled on `Purpose::Furniture` with the source's number added): a faction's
   package 1 in 4 ([[Factions]]); an Elite Dungeon won 1 in 8, and any dungeon won at Abyss 1 in 4 instead, once a run
-  for each account as it counts toward the triumphs ([[Dungeons]]); a public event's chest, the raid's among them,
-  1 in 8 ([[Public Events]]); a Breach's last encounter's first clear in a week 1 in 3 ([[Breaches]]); a foe of the
+  for each account as it counts toward the triumphs ([[Dungeons]]); an airship's waves beaten in Underbough's forest
+  1 in 8 ([[Explore's Forest]]); a Breach's last encounter's first clear in a week 1 in 3 ([[Breaches]]); a foe of the
   Grey Tithe or the Lattice felled in the world (out of every dungeon, Breach and its Waking, off a ship's deck and
   not in a defence tried again) 1 in 500, or a Miniboss's or a Boss's 1 in 50, to each player who shares its kill, as
   the islands' emblems drop; and a hidden vault's chest always ([[Dungeons]]). The room sends the gear again at once,

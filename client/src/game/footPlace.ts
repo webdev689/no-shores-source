@@ -32,7 +32,6 @@ import type { Shot } from './camera.ts';
 import type { Use } from './footGear.ts';
 import type { Strip } from './hints.ts';
 import type { Standing } from './hudLaw.ts';
-import type { Quest } from './tasks.ts';
 import { guildRead } from './guild/guildHeld.ts';
 import { GUILD_CHANGED } from './gearScreen.ts';
 import { nodeRoom, testZoneOf } from './rooms.ts';
@@ -183,7 +182,7 @@ export interface Opened {
  *  encounters. */
 export interface Held {
   gear: GearState | null;
-  /** Alone, the room's word on the player's gear, read only for their public events' chests: the page dresses and
+  /** Alone, the room's word on the player's gear, read only for their finds and drops: the page dresses and
    *  serves nothing else from a character not kept. */
   alone: GearState | null;
   readonly entrances: Entrances;
@@ -256,8 +255,8 @@ export interface FootAsk {
 /** What one frame on foot shows: the shot, every figure, where the player stands with the section's edge, the
  *  fight (its marks on the ground and in the air, measured from the eye, with the marks over what the player can use
  *  and the nodes' beams; the lit keepers' marks, measured alike, drawn over everything; the arcs of its blows, in
- *  world metres; and what its display shows), the keys listed, and the zone's public event: its props, the tracker's
- *  quest and the music's moment for a beat this frame. */
+ *  world metres; and what its display shows), the keys listed, and the place's props and the music's moment for a beat
+ *  this frame. */
 export interface FootFrame {
   readonly shot: Shot;
   /** Where the world is heard from: the head of the player viewed, in either view. */
@@ -273,7 +272,6 @@ export interface FootFrame {
   readonly hints: Strip;
   readonly dark: number;
   readonly props?: readonly EventProp[];
-  readonly quest?: Quest | null;
   readonly sting?: 'cadence' | 'victory' | 'defeat' | null;
   /** What moves on the land's held map, worked out only while it is up. */
   readonly map?: () => MapMarks;

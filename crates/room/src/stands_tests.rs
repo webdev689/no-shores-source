@@ -1,11 +1,11 @@
 //! Where a garrison's groups stand: a post laid only where one stands, clearing the points round it alone; a patrol's
 //! foes' sites, its territories, each standing its group as a player comes near it, on a mesh baked round it, let go
-//! once no player has come near for a while and standing afresh as one comes again, none by a public event's ground;
-//! and a cleared group come back by airship.
+//! once no player has come near for a while and standing afresh as one comes again; and a cleared group come back by
+//! airship.
 
 use super::garrison_tests::{clear, node, run, run_baked, stand_player};
 use super::leash_tests::whole;
-use super::stands::{EVENT_CLEAR, LIFT_AFTER, LIFT_FAR, SITE_NEAR, first_post};
+use super::stands::{LIFT_AFTER, LIFT_FAR, SITE_NEAR, first_post};
 use super::*;
 use crate::FoeSeen;
 use crate::arrivals::Bringer;
@@ -186,21 +186,6 @@ fn a_site_s_group_no_player_comes_near_for_a_while_is_let_go_and_stands_afresh_a
     let seen: Vec<(u8, u8)> =
         room.foes_seen().filter(|foe| again.contains(&foe.foe)).map(|foe| (foe.foe_type, foe.rank)).collect();
     assert_eq!(seen, drawn);
-}
-
-#[test]
-fn no_site_stands_by_a_public_event_s_ground_which_its_event_holds() {
-    let mut room = node(NodeKind::Patrol, "glade");
-    room.set_foe_sites(&[SITE]);
-    let middle = [SITE[0] + 40.0, SITE[1]];
-    assert!(apart(middle, SITE) <= 25.0 + EVENT_CLEAR);
-    let fissure = crate::public::FissureGround { at: middle, radius: 25.0, growth: [middle[0] + 10.0, middle[1]] };
-    room.open_public("saltgrass-downs", crate::public::Grounds { fissure: Some(fissure), raid: None }, None);
-    let posts = room.garrison.len();
-    let player = room.join().unwrap();
-    stand_player(&mut room, player, [SITE[0], SITE[1] + SITE_NEAR - 5.0]);
-    run_baked(&mut room, 3);
-    assert_eq!(room.garrison.len(), posts, "the event's own foes hold its ground");
 }
 
 #[test]

@@ -48,7 +48,6 @@ one of them is done, worn one at a time and shown under the player's name wherev
 | `seal` | each player in the run as a seal breaks (`break_seal`) | `seal` (litany, weighing, ascent, holdfast), `tier` |
 | `breach` | each kept player as a Breach's encounter is won, every time, and as a hidden chest is first opened in a week (`breach_cleared`) | `breach`, `tier`, `find` (the encounter's or the chest's key) |
 | `garrison` | each player a node's clear pays (`pay_garrison_clear`) | `node`, `clear` (mission, dungeon, boss) |
-| `event` | each player a won public event lays a chest for | `zone`, `heroic` ("met" when met) |
 | `gathered` | each gather by a life skill, a fish caught too (`Character::gather_by_skill`) | `resource` (its material's id) |
 | `lamp` | a passage lamp first lit in a week (`light_lamp`) | `island` |
 | `road` | a quest's last task done | `quest` |

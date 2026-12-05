@@ -1,8 +1,8 @@
-// A zone's public event as the banner under the compass shows it, after Destiny's: what it is over its name, the name
-// and the place, the countdown at the right, the objective with its bar, the heroic task with its window's countdown,
-// the bonus and whether it holds; the result for its time once it is over; and the next event's line between them.
-// It slides in afresh at each beat (begun, a stage, heroic met or missed, won, failed). Drawn as nodes of the
-// interface the game draws (`ui/`), laid afresh each frame from what the banner keeps.
+// The banner under the compass, after Destiny's, for an Elite Dungeon, a Breach or a mission: what it is over its name,
+// the name and the place, the countdown at the right, the objective with its bar, the heroic task with its window's
+// countdown, the bonus and whether it holds; the result for its time once it is over; and one line between its
+// encounters. It slides in afresh at each beat (begun, a stage, heroic met or missed, won, failed). Drawn as nodes of
+// the interface the game draws (`ui/`), laid afresh each frame from what the banner keeps.
 import type { PlaceMark } from '../plus/compass.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { Meter } from '../plus/meter.ts';
@@ -11,7 +11,6 @@ import { announce } from '../ui/announce.ts';
 import { cubicBezier } from '../ui/ease.ts';
 import type { Child, Node, Text } from '../ui/node.ts';
 import { drawMeter, thinBarNode } from './barDraw.ts';
-import { percentWords } from '../ui/percent.ts';
 
 /** The banner's tone: an event running, one turned heroic, its result, or one line, as an Elite Dungeon's or a
  *  Breach's between its encounters. */
@@ -55,18 +54,13 @@ export interface HeardBreach {
   readonly moment?: number | 'cleared';
 }
 
-/** What the display shows of the zone's public event this frame: its banner and the beat it slides in for, the
- *  places the compass marks, each store's health over it while a raid runs (struck: under attack), the least mood it
- *  holds the music to, and an Elite Dungeon's Court the part its Boss's score plays (by its wards broken). */
-export interface PublicShown {
+/** What the display shows of the place's banner this frame: the banner and the beat it slides in for, the places the
+ *  compass marks, the least mood it holds the music to, and an Elite Dungeon's Court the part its Boss's score plays
+ *  (by its wards broken). */
+export interface PlaceShown {
   readonly banner: Banner | null;
   readonly beat: BannerBeat | null;
   readonly places: readonly PlaceMark[];
-  readonly stores: readonly {
-    readonly at: readonly [number, number, number];
-    readonly share: number;
-    readonly struck?: boolean;
-  }[];
   readonly mood?: 'tension' | 'peak' | null;
   readonly part?: number;
   /** A Breach as the music hears it (`hearBreach`): its run, or its gate while the player's company holds it. */
@@ -77,9 +71,6 @@ export interface PublicShown {
    *  the room tells them its harm, 'wet' while they stand in it otherwise. */
   readonly foul?: 'harmed' | 'wet' | null;
 }
-
-/** How high over a store's foot its bar stands, metres: over its stack and tarp (1.6 m), as a plate over a head. */
-export const STORE_BAR_OVER_M = 2.3;
 
 /** Each tone's colour: the accent down its edge, its kicker's words and its bar's fill. */
 export const TONE_COLOURS = {
@@ -119,7 +110,7 @@ export function diamondNode(size: number, fill: string, edge: string, glow: stri
 
 /** The banner as it stands: what it shows, how long since its last beat, and its bar, kept across frames so its
  *  slide plays once a beat and its bar eases as a vital's does. */
-export class PublicBanner {
+export class BannerView {
   private shown: Banner | null = null;
   private beat: BannerBeat | null = null;
   private time = 0;
@@ -127,7 +118,7 @@ export class PublicBanner {
   private readonly meter = new Meter({ lossShown: false });
 
   /** Shows `banner`, or hides it for none, `seconds` after the last frame; a `beat`, or the banner shown where none was
-   *  (the player stepping onto an event's ground), slides it in afresh and is read out on its own, never the ticking
+   *  (the player stepping into its place), slides it in afresh and is read out on its own, never the ticking
    *  clocks. */
   update(banner: Banner | null, seconds: number, beat: BannerBeat | null = null): void {
     this.time += seconds;
@@ -254,7 +245,7 @@ export class PublicBanner {
       opacity: slid,
       offset: [0, Math.round(-10 * zoom * (1 - slid))],
       picture: {
-        key: 'public banner band',
+        key: 'banner band',
         source: {
           draw: (context, width, height) => {
             const band = context.createLinearGradient(0, 0, width, 0);
@@ -299,7 +290,7 @@ export class PublicBanner {
       children: [
         {
           ...thinBarNode({
-            name: 'public',
+            name: 'banner',
             label,
             length: 0,
             height: 8,
@@ -365,60 +356,4 @@ function bonusNode(bonus: NonNullable<Banner['bonus']>, tone: string, zoom: numb
       },
     ],
   };
-}
-
-/** How wide a store's bar is and how tall, CSS pixels. */
-const STORE_BAR = { width: 72, height: 7 } as const;
-const STORE_FILL = '#e9b44c';
-const STORE_STRUCK = '#e0483c';
-
-/** A small bar over each store while a raid runs, its health, as a plate over a foe: gold, red and blinking while the
- *  store is under attack, faded once it is plundered. */
-export class StoreBars {
-  private readonly meters: Meter[] = [];
-  private spots: readonly {
-    readonly x: number;
-    readonly y: number;
-    readonly share: number;
-    readonly struck: boolean;
-    readonly meter: Meter;
-  }[] = [];
-  private time = 0;
-
-  /** Lays a bar over each of `stores` where `project` puts the point over it (null off the screen). */
-  update(
-    stores: PublicShown['stores'],
-    project: (point: readonly [number, number, number]) => { readonly x: number; readonly y: number } | null,
-    seconds: number,
-  ): void {
-    this.time += seconds;
-    while (this.meters.length < stores.length) this.meters.push(new Meter({ lossShown: true }));
-    this.spots = stores.flatMap((store, index) => {
-      const meter = this.meters[index];
-      if (!meter) return [];
-      meter.set(store.share, seconds);
-      const spot = project([store.at[0], store.at[1], store.at[2] + STORE_BAR_OVER_M]);
-      return spot ? [{ ...spot, share: store.share, struck: !!store.struck, meter }] : [];
-    });
-  }
-
-  /** The bars this frame, each with its foot over its store, at `zoom`. */
-  nodes(zoom: number): Node[] {
-    const still = motionReduced();
-    return this.spots.map(({ x, y, share, struck, meter }): Node => {
-      const dark = struck && !still && blinkDark(this.time, 0.4);
-      return {
-        ...thinBarNode({
-          name: 'store',
-          label: `Store: ${percentWords(share)}`,
-          length: STORE_BAR.width,
-          height: STORE_BAR.height,
-          zoom,
-          fill: (pen) => drawMeter(pen, meter, struck ? STORE_STRUCK : STORE_FILL, 'pale'),
-        }),
-        ...(share <= 0 ? { opacity: 0.45 } : dark ? { opacity: 0.6 } : {}),
-        float: { to: 'screen', anchor: [0.5, 1], x, y, z: 1 },
-      };
-    });
-  }
 }

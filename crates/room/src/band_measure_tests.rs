@@ -235,7 +235,6 @@ fn the_bands_tables_are_the_rooms_own() {
     let least = |act: crate::gather::Act| act.least_ticks as f64 / 60.0;
     let acts = least(crate::gather::MINE)..=least(crate::gather::REAP);
     assert!(acts.contains(&band::GATHER_SECONDS), "a gather's time among the acts' least");
-    assert_eq!(band::EVENTS_AN_HOUR, (60 / crate::public::PERIOD_MINUTES) as f64);
     let ranks = crate::sighting::RANKS_AT_SEA;
     assert_eq!(ranks.map(crate::flotsam::foe_of), band::SEA_FOES, "the foe each rank at sea pays as");
 }

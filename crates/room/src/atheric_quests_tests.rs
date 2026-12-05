@@ -1,15 +1,15 @@
 //! Each Atheric quest driven from its start to its Atheric through the rooms that play it (a reliquary's piece by its
 //! drop alone, as no room stands one): the Waking's fill, a keeper's word at their counter, a patrol node's kills by
 //! aimed arrows, a storm over a place, the sea's sinkings and flotsam, islands scavenged, a boarding won, an Elite
-//! run's Boss at Elite, the raid's Marrow, a reliquary's drop and an Abyss Playlist's Tenets. Where a count runs long,
-//! the character starts just short of the step's number and the last ones are driven through the room. The sea's, the
-//! raid's and the Breach's rigs are their own modules'.
+//! run's Boss at Elite, a reliquary's drop and an Abyss Playlist's Tenets. Where a count runs long,
+//! the character starts just short of the step's number and the last ones are driven through the room. The sea's and
+//! the Breach's rigs are their own modules'.
 
 use crate::asks::{Asked, Counter, CounterKind};
 use crate::battle::Sank;
+use crate::fixture::strike;
 use crate::flotsam::{Floating, Flotsam};
 use crate::judging::How;
-use crate::public::fixture::strike;
 use crate::quests::quests_tests::{joined, node_room, stand_at};
 use crate::{PlayerId, Room, RunOf};
 use combat::fighter::FighterId;
@@ -350,38 +350,13 @@ fn elite_boss(character: &Character, place: &str, boss: u8, tier: gear::Difficul
     of(&room, player)
 }
 
-/// The raid's gap between waves, ticks (`public::raid::WAVE_GAP`).
-const RAID_WAVE_GAP: u64 = 30 * 60;
-
-/// Marrow, the raid's heroic boss, struck down by the player in the raid on the Downs.
-fn marrow(character: &Character) -> Character {
-    use crate::public::fixture::{RAID_MINUTE, place, room_at, running};
-    let (mut room, players) = room_at(RAID_MINUTE, 1);
-    assert!(room.restore_character(players[0], &character.to_json()));
-    place(&mut room, players[0], [100.0, 0.0]);
-    room.tick();
-    let wave_foes = |room: &Room| match &running(room).play {
-        crate::public::Play::Raid(raid) => (raid.wave, raid.wave_foes.clone(), raid.taker.as_ref().map(|t| t.foe)),
-        _ => panic!("a raid"),
-    };
-    for _ in 0..8 {
-        let (wave, foes, taker) = wave_foes(&room);
-        if let Some(taker) = taker {
-            strike(&mut room, players[0], taker, 1.0e7);
-        }
-        for foe in foes {
-            if room.foes.get(&foe).is_some_and(|found| !found.fighter.dead()) {
-                strike(&mut room, players[0], foe, 1.0e7);
-            }
-        }
-        // The fourth wave is Marrow's: once it is broken, he has fallen.
-        if wave == 4 {
-            room.tick();
-            return of(&room, players[0]);
-        }
-        crate::public::fixture::ticks(&mut room, RAID_WAVE_GAP + 1);
-    }
-    panic!("Marrow never came");
+/// The Old Boss found as an airship's waves are beaten in Underbough's forest past depth 10
+/// (`forest_rewards_tests.rs` drives the waves).
+fn old_boss(mut character: Character) -> Character {
+    let dice = gear::dice::Dice { seed: 1, tick: 1, player: 1 };
+    let found = character.find_now(gear::atheric_bounty::At::Waves { forest: "underbough", depth: 11 }, 9, &dice);
+    assert_eq!(found.len(), 1, "the Old Boss");
+    character
 }
 
 #[test]
@@ -402,8 +377,8 @@ fn the_reefwall_is_taken_from_the_armorsmith_its_pieces_found_brought_and_temper
     assert_eq!(held(&character, "the_reefwall"), Some((0, 1)), "the Living Coral");
     let character = gathered(character, Rank::Boss, 3, false);
     assert_eq!(held(&character, "the_reefwall"), Some((0, 2)), "the Reef Iron where the Frigate went down");
-    let character = marrow(&character);
-    assert_eq!(held(&character, "the_reefwall"), Some((1, 0)), "the Old Boss from Marrow, all three held");
+    let character = old_boss(character);
+    assert_eq!(held(&character, "the_reefwall"), Some((1, 0)), "the Old Boss, all three held");
     let pieces = &character.atheric_bounties.pieces["the_reefwall"];
     assert_eq!(pieces.iter().map(String::as_str).collect::<Vec<_>>(), ["living_coral", "old_boss", "reef_iron"]);
     let character = spoken(&character, armorsmith, 12);
@@ -500,53 +475,4 @@ fn a_boarded_ships_hold_and_its_sinking_give_each_player_one_roll_for_its_finds_
     flotsam.lay(&ship, 0, (1, 0));
     let rolling = flotsam.pieces.iter().filter(|piece| piece.player == 1 && piece.holds_quests()).count();
     assert_eq!(rolling, 1, "one roll a ship for each player");
-}
-
-#[test]
-fn the_old_boss_goes_to_those_who_shared_marrows_fall_not_to_one_who_struck_him_long_before() {
-    use crate::public::fixture::{RAID_MINUTE, place, room_at, running, ticks};
-    let mut holding = high();
-    holding.atheric_bounties.held.insert("the_reefwall".to_owned(), (0, 0));
-    let (mut room, players) = room_at(RAID_MINUTE, 2);
-    let [felled, early] = [players[0], players[1]];
-    for (player, at) in [(felled, [100.0, 0.0]), (early, [-100.0, 0.0])] {
-        assert!(room.restore_character(player, &holding.to_json()));
-        place(&mut room, player, at);
-    }
-    room.tick();
-    let wave_foes = |room: &Room| match &running(room).play {
-        crate::public::Play::Raid(raid) => (raid.wave, raid.wave_foes.clone(), raid.taker.as_ref().map(|t| t.foe)),
-        _ => panic!("a raid"),
-    };
-    for _ in 0..8 {
-        let (wave, foes, taker) = wave_foes(&room);
-        if let Some(taker) = taker {
-            strike(&mut room, felled, taker, 1.0e7);
-        }
-        if wave == 4 {
-            let marrow = *foes
-                .iter()
-                .find(|foe| room.names.get(foe).is_some_and(|name| name.contains("Marrow")))
-                .expect("Marrow in the fourth wave");
-            strike(&mut room, early, marrow, 1.0);
-            ticks(&mut room, gear::rewards::SHARE_TICKS + 1);
-            for foe in foes {
-                if room.foes.get(&foe).is_some_and(|found| !found.fighter.dead()) {
-                    strike(&mut room, felled, foe, 1.0e7);
-                }
-            }
-            room.tick();
-            let pieces = |player| of(&room, player).atheric_bounties.pieces.get("the_reefwall").cloned();
-            assert!(pieces(felled).is_some_and(|held| held.contains("old_boss")), "the one who felled him");
-            assert!(!pieces(early).is_some_and(|held| held.contains("old_boss")), "not one who struck him long before");
-            return;
-        }
-        for foe in foes {
-            if room.foes.get(&foe).is_some_and(|found| !found.fighter.dead()) {
-                strike(&mut room, felled, foe, 1.0e7);
-            }
-        }
-        ticks(&mut room, RAID_WAVE_GAP + 1);
-    }
-    panic!("Marrow never came");
 }

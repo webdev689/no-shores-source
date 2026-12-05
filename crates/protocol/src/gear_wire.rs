@@ -41,8 +41,7 @@ pub const DISMISS: u8 = 60;
 pub const TRAIN: u8 = 61;
 pub const CHOOSE_OFFICER: u8 = 62;
 pub const GATHER: u8 = 20;
-/// One's chest from a public event opened, by its number among one's drops in `item`.
-pub const OPEN_CHEST: u8 = 21;
+// 21 stands for no ask, never to be given another.
 pub const GRANT_VESTIGE: u8 = 30;
 pub const GRANT_NAMED: u8 = 31;
 pub const GRANT_ITEM: u8 = 32;
@@ -198,7 +197,6 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         GATHER => Asked::Gather { node },
         GATHER_DONE => Asked::GatherDone { node, clean: ask.slot() == 1 },
         CREAK => Asked::Creak,
-        OPEN_CHEST => Asked::OpenChest { chest: item },
         STOP_GATHER => Asked::StopGather,
         SCAVENGE => Asked::Scavenge { wreck: node },
         GRANT_VESTIGE => Asked::Grant(Grant::Vestige {
@@ -378,7 +376,6 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::GatherDone { node, clean } => {
             args = messages::AskArgs { kind: GATHER_DONE, node: *node, slot: u8::from(*clean), ..args };
         }
-        Asked::OpenChest { chest } => args = messages::AskArgs { kind: OPEN_CHEST, item: *chest, ..args },
         Asked::Scavenge { wreck } => args = messages::AskArgs { kind: SCAVENGE, node: *wreck, ..args },
         Asked::StopGather => args = messages::AskArgs { kind: STOP_GATHER, ..args },
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },

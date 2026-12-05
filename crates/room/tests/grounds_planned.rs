@@ -30,7 +30,6 @@ fn continent(id: &str) -> Vec<layout::Layout> {
 #[test]
 fn saltmeres_zones_have_their_stores_approaches_banners_and_growths_and_only_they_carry_grounds() {
     let layouts = continent_one();
-    assert_eq!(bake::EVENT_ZONES, room::public::ZONES, "the bake and the room name the same zones");
     for id in bake::EVENT_ZONES {
         let laid = layouts.iter().find(|layout| layout.id == id).expect("the zone lays out");
         let grounds = bake::grounds_of(laid).expect("an event zone has grounds");

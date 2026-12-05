@@ -9,7 +9,6 @@ use combat::shots::Line;
 use protocol::land::foe_numbers;
 use protocol::pack::quantized;
 use protocol::{Snapshot, UNTRIMMED_FLOATS, snapshot_bytes, standing_parts, work_of};
-use room::public::PublicSeen;
 use room::{Event, FoeSeen, Plate, PlayerId, Reviving, Room, Seen, SpellSeen};
 use std::collections::{BTreeMap, VecDeque};
 use std::rc::Rc;
@@ -18,8 +17,8 @@ use std::rc::Rc;
 const KEPT_TICKS: usize = 120;
 
 /// One tick's players and foes, each's numbers as they cross to others (`pack::quantized`) and each player's look,
-/// each player's own fighter whole (less its trim) as it crosses to them, the zone's events, the ships parked and the
-/// horses standing or galloping.
+/// each player's own fighter whole (less its trim) as it crosses to them, the ships parked and the horses standing
+/// or galloping.
 #[derive(Debug, Default)]
 struct Held {
     tick: u64,
@@ -27,7 +26,6 @@ struct Held {
     looks: BTreeMap<PlayerId, Vec<u8>>,
     foes: BTreeMap<FighterId, Vec<u64>>,
     own: BTreeMap<PlayerId, Vec<f64>>,
-    public: Option<PublicSeen>,
     parked: Rc<[Parked]>,
     horses: Vec<room::horses::HorseSeen>,
 }
@@ -42,7 +40,6 @@ struct Now {
     spells: Vec<SpellSeen>,
     cache: Option<[f64; 5]>,
     revives: Option<u8>,
-    public: Option<PublicSeen>,
     encounter: Option<room::encounters::EncounterSeen>,
     outpost: u32,
     breach: Option<room::breach::seen::BreachSeen>,
@@ -113,7 +110,6 @@ impl Sent {
             spells: room.spells_seen().collect(),
             cache: room.cache(),
             revives: room.revives(),
-            public: room.public_seen(),
             encounter: room.encounter_seen(),
             outpost: room.outpost_plot(),
             breach: room.breach_seen(),
@@ -128,9 +124,8 @@ impl Sent {
         let players = own.iter().map(|(player, floats)| (*player, quantized(floats, middle))).collect();
         let looks = now.players.iter().map(|seen| (seen.player, look_bytes(seen))).collect();
         let foes = now.foes.iter().map(|foe| (foe.foe, quantized(&foe_numbers(foe), middle))).collect();
-        let public = now.public.clone();
         let (parked, horses) = (Rc::clone(&self.parked), room.horses_seen());
-        self.held.push_back(Held { tick, players, looks, foes, own, public, parked, horses });
+        self.held.push_back(Held { tick, players, looks, foes, own, parked, horses });
         while self.held.len() > KEPT_TICKS {
             self.held.pop_front();
         }
@@ -203,13 +198,6 @@ impl Sent {
         let plates: Vec<(PlayerId, Plate)> =
             newest.into_iter().map(|(player, plate)| (player, plate.clone())).collect();
         let lines: Vec<(u64, Line)> = self.lines.iter().filter(|(at, _)| *at > since).copied().collect();
-        // The zone's events are left out while they stand as the page counts them on from the base (every tick's
-        // snapshot would otherwise carry them whole, a raid's stores and banners among them, to every player).
-        let counted = |held: &Held| {
-            let elapsed = now.tick - held.tick;
-            held.public.as_ref().map(|was| was.counted_on(elapsed)) == now.public
-        };
-        let public = now.public.as_ref().filter(|_| !base.is_some_and(counted));
         snapshot_bytes(&Snapshot {
             tick: now.tick,
             viewer,
@@ -230,7 +218,6 @@ impl Sent {
             spells: &now.spells,
             cache: now.cache.as_ref().map_or(&[], |cache| cache.as_slice()),
             revives: now.revives,
-            public,
             encounter: now.encounter.as_ref(),
             outpost: now.outpost,
             breach: now.breach.as_ref(),

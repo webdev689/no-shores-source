@@ -2,14 +2,12 @@
 //! room.
 
 use crate::protocol_tests::snapshot;
-use crate::public_wire_tests::public;
 use crate::wire::overlook::wire as messages;
 use crate::{Snapshot, snapshot_bytes};
 
 #[test]
 fn the_warrens_hollow_wall_crosses_in_its_snapshot_and_none_is_sent_in_any_other_room() {
-    let none = public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let bytes = snapshot_bytes(&Snapshot { hollow: Some([12.5, 40.25, -8.0, 1.5, 1.0]), ..plain });
     // The client's test reads these bytes back (`messages.test.ts`).
     let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");

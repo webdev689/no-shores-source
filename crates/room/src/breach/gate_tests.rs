@@ -273,18 +273,17 @@ fn one_fallen_in_the_waking_stands_again_at_the_gate_while_their_company_holds_i
 #[test]
 fn the_waking_stands_its_foes_within_what_the_garrison_may_take_and_counts_a_bulwark_once_it_stands() {
     let (mut room, players) = gate_room(3);
-    room.open_public("saltgrass-downs", crate::public::Grounds::default(), None);
     for &player in &players {
         room.breach_company(player, "run-a", Tier::Normal);
     }
     let husk = ::foes::foe_type(::foes::roster::HUSK).expect("a Husk");
-    while room.living_foes() < room.others_most() {
+    while room.living_foes() < room.foes_most {
         room.stand_foe(husk, ::foes::Rank::Minor, [150.0, 150.0, 0.0], 0.0, None);
     }
     hold_moorings(&mut room, &players);
     room.tick();
     let gate = room.breach_gate.as_ref().expect("gate");
-    assert!(gate.held_by.is_some() && gate.claimers.is_empty(), "no Bulwark past the event's places");
+    assert!(gate.held_by.is_some() && gate.claimers.is_empty(), "no Bulwark past the room's places");
     assert_eq!(gate.bulwarks, 0, "and none counted");
     let one = *room.foes.keys().next().expect("a foe");
     room.gone(one);

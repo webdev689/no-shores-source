@@ -19,15 +19,8 @@ export const EVENT = {
   healed: 14,
   /** Every player in an Abyss run fell at once: told to each, the run starting over. */
   wiped: 15,
-  publicBegun: 16,
-  publicStage: 17,
-  shardTaken: 18,
-  shardSet: 19,
-  heroicMet: 20,
-  heroicMissed: 21,
-  publicWon: 22,
-  publicFailed: 23,
-  storePlundered: 24,
+  // 16 to 24 stand for no event, never to be given another.
+  /** A player opened one of the Breach's hidden chests. */
   chestOpened: 25,
   /** An Elite Dungeon's moments, each told to every player (crates/room/src/encounters.rs). */
   sealBroken: 26,

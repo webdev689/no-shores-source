@@ -29,7 +29,7 @@ pub fn chapel_of(tract: &Tract) -> Option<[f64; 2]> {
 
 impl Room {
     /// The waves of the block beaten: each player in it counts them, at the block's depth and the tier its dungeon
-    /// would stand at there.
+    /// would stand at there, and finds what a quest wants of them.
     pub(crate) fn beat_forest_waves(&mut self) {
         let Some(block) = self.forest_block() else { return };
         let (hub, depth) = (block.hub.clone(), block.depth);
@@ -40,6 +40,7 @@ impl Room {
             let Some(found) = self.players.get_mut(&player) else { continue };
             found.character.beat_waves((&hub, depth), tier, &dice);
             found.gear_changed = true;
+            self.quest_drop(player, At::Waves { forest: &hub, depth });
         }
     }
 

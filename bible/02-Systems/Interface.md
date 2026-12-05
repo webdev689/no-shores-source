@@ -451,17 +451,17 @@ below).
   - the World Editor's fight: the same readout and plates over its picture, its lines in the editor's own panel.
 - **Nothing covers another.** The place's name keeps left of the compass, its words wrapping before they reach it.
   A boss's bar under the compass, and ships' plates in a sea fight, take the top from the place's name, which gives
-  way while they show; so does a public event's banner at a phone's width (600 px or less), but for the one line an
-  Elite Dungeon or a Breach shows between its encounters. On foot the vitals hold the top left, so the place's name and
-  the status line under it stand at the top right, the line under a boss's bar while one shows; at sea the status line
-  stands under the compass, and in a sea fight in the top right corner, off the sky the aim looks at. On foot the
+  way while they show; so does the banner under the compass at a phone's width (600 px or less), but for the one line
+  an Elite Dungeon or a Breach shows between its encounters. On foot the vitals hold the top left, so the place's name
+  and the status line under it stand at the top right, the line under a boss's bar while one shows; at sea the status
+  line stands under the compass, and in a sea fight in the top right corner, off the sky the aim looks at. On foot the
   company stands under the vitals, and the prompt for E stands over the Arts and weapons. The key strip stands at the
   bottom right, under the dialogue box's foot, 8 px over whatever stood under it at the view's foot the frame before
   (the Arts and weapons, the ship's console, the landing's confirmation, the offers to take the helm, enter the cabin
   or go through a gate, the ship's bar in a sea fight, the prompt for E or the leave held),
   which on a wide view is nothing. The task tracker stands
   at the right under the place's name, above the Acquired feed, and under the compass's column in a view 900 px wide
-  or less, and gives way to a public event's banner in a view under 1024 px wide; the toasts in the middle over the
+  or less, and gives way to the banner under the compass in a view under 1024 px wide; the toasts in the middle over the
   dialogue box's top. The key
   strip gives way while someone speaks in the dialogue box. The edge's warning stands under the compass's column.
   The place line's small words stand at the face's 11 px, as the key strip's do, and at 22 over the held map at the
@@ -481,32 +481,24 @@ below).
   px rule, showing a quarter of the circle. Its eight points (N, NE, E, SE, S, SW, W, NW, the four cardinals at 22 px
   and the others at 11, on the face's grid) stand by the bearing the view looks at, the shortest way round; one off the
   strip is hidden, never held at an end. A brass needle marks its middle. Its column stands what comes under it 10 px
-  under its rule, 56 px down: a public event's banner ([[Public Events]]); within 45 m of Grey Point Light while its
-  Long Wait is fought, won or lost, Widow's Walk's in its place, "The Long Wait" at Grey Point Light, its bar the fires
-  lit of three, filling red (a bar's `danger`) and its line what comes, sliding in afresh as it begins, the Reeve comes,
-  and it is won or lost ([[Quests]], "Hidden missions"); or in an Elite Dungeon its encounters'
-  ([[Dungeons]], "Encounters"), or in the Worm's Throat its name over its clock as m:ss, red in its last minute, and
-  "Reach the den" or "Defeat the Old Saltworm" ([[Dungeons]], "The Worm's Throat"), then a boss's bar 26 px under the
-  banner, then the target's plate. A view too narrow for health's bar to stand 150 px long beside the compass stands the
-  whole column under the vitals instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and
-  the target's plate) stands at twice its size, as the corners do. At sea it marks each hostile
-  ship within its own sight (5 km at the helm, farther with the voyage's pace, [[Naval Combat]], "At sea") and every
-  other ship within 900 m on its top edge, a bow pointing up, at its bearing on the same quarter turn, so one
-  north-east stands under NE; one off the strip is held at the end on the side to turn toward. A mark is red while its
-  ship would take the player (a hostile ship, or a hostile captain in the fight), lit pale red (`#ffc2b8`) while a
-  captain has a battery run out at the player, as the broadside warning names it, bone for another player's or a
-  captain who is not hostile, Overlook's blue (`#2f5d9a`) for a friendly ship of the traffic, and grey once its colours
-  are down; one going down has no mark. On foot in a zone that holds public events it marks the event's ground on its
-  foot with a gold diamond (the next one's between events), held at the nearer end while off the strip as a ship is,
-  and the growth or the tithe-taker with an orange one, blinking, while the heroic window is open; a chest of the
-  player's waiting there with a smaller gold one, and a store under attack with a red one, blinking faster. In
-  Underbough it marks the Sunken Gate; in a Breach's run, the stage reached, the way on, the way out and the
-  Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). At sea, in a fight too, the ship's
-  way stands 10 px past the strip's right end in whole knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at
-  the world's own time (its class's and canvas's, never the voyage's pace), at rest 0, and in a fight measured off where
-  the fight lays it on the fight's own clock, however its steps bunch between frames, eased over a third of a second, a
-  jump of more than 60 m/s left out ([[A Player's Feedback as Claude Acts On It]]). The compass hides
-  with the view while the held map is up at the helm.
+  under its rule, 56 px down: in an Elite Dungeon its encounters' banner ([[Dungeons]], "Encounters"), or in the Worm's
+  Throat its name over its clock as m:ss, red in its last minute, and "Reach the den" or "Defeat the Old Saltworm"
+  ([[Dungeons]], "The Worm's Throat"), then a boss's bar 26 px under the banner, then the target's plate. A view too
+  narrow for health's bar to stand 150 px long beside the compass stands the whole column under the vitals instead. On
+  foot past 1440p the whole column (the compass, the banner, the boss bar and the target's plate) stands at twice its
+  size, as the corners do. At sea it marks each hostile ship within its own sight (5 km at the helm, farther with the
+  voyage's pace, [[Naval Combat]], "At sea") and every other ship within 900 m on its top edge, a bow pointing up, at
+  its bearing on the same quarter turn, so one north-east stands under NE; one off the strip is held at the end on the
+  side to turn toward. A mark is red while its ship would take the player (a hostile ship, or a hostile captain in the
+  fight), lit pale red (`#ffc2b8`) while a captain has a battery run out at the player, as the broadside warning names
+  it, bone for another player's or a captain who is not hostile, Overlook's blue (`#2f5d9a`) for a friendly ship of the
+  traffic, and grey once its colours are down; one going down has no mark. In Underbough it marks the Sunken Gate; in a
+  Breach's run, the stage reached, the way on, the way out and the Lodestone while it lies or stands on its plinth
+  ([[Breaches]], "On the page"). At sea, in a fight too, the ship's way stands 10 px past the strip's right end in whole
+  knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at the world's own time (its class's and canvas's, never
+  the voyage's pace), at rest 0, and in a fight measured off where the fight lays it on the fight's own clock, however
+  its steps bunch between frames, eased over a third of a second, a jump of more than 60 m/s left out
+  ([[A Player's Feedback as Claude Acts On It]]). The compass hides with the view while the held map is up at the helm.
 - **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: two long thin bars, health
   over Grace ([[Stamina and Poise Become Grace, After Sekiro's Posture]]; Claude's calls in
   [[Grace as Claude Builds It]]), each in a fine stone frame whose ends come to a point at a brass tip
@@ -703,10 +695,10 @@ below).
   the loading veil or a dungeon's map is given back, so its 10 s are seen. The lessons' task and next step in the menu's
   foot do not fade
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
-- **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
-  before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
-  anything is carried; and the leave held adds "What you carry is lost" under its place. At a run's sealed door the
-  mouths' card is drawn as an entrance's card is. Each says only what a choice or an act needs, in short words
+- **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker; an onward mouth's sign
+  stands high in the view on coming near it; the haul is framed on the right while anything is carried; and the leave
+  held adds "What you carry is lost" under its place. At a run's sealed door the mouths' card is drawn as an entrance's
+  card is. Each says only what a choice or an act needs, in short words
   ([[The Passages' New Interface Says Less and Reads Better]]).
 - **A sea fight's task**: the fight's task in the tracker says to defeat their crews, counts the ships fighting the
   player still afloat and their men, and says they need not be sunk, as the rules strike a ship whose men are gone
@@ -931,7 +923,7 @@ Each is heard through a panner (equal power, none past 40 m; a cue heard whole, 
 Breach's toll and bells or an encounter's gong, to 160 m and never cut short), the listener at the player's head in
 either view, facing the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A
 fight's sounds are whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too,
-whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
+whole within 2 m at two-thirds, as the third-person camera heard them. The World
 volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
 gives way to a nearer one. One fighter's cue plays once in 0.1 s, and every one-shot but a tonal or a scene's own (the
 ambience's, a drop's chime among them, a Breach's notes and tolls, the story's, the interface's, a respawn) strays up to
@@ -1505,5 +1497,5 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
   reaches (the sea's marks, the map's places).
 - At sea the ship's console stays at the screen's foot, and a Boss ship's plate is drawn at a set place under the
   compass, not measured each frame.
-- The compass marks ships, the public events and the quest's waypoint, a brass diamond on the strip's top edge with
+- The compass marks ships and the quest's waypoint, a brass diamond on the strip's top edge with
   its distance under it in brass, on foot and at sea ([[Quests]], "Marks"), and nothing else.

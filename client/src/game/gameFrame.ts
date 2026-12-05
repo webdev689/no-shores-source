@@ -193,7 +193,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A phone's next tap is aimed through the shot it sees.
     PHONE.shot = shown.shot;
-    // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
+    // The place's beat is the music's moment, its props the drawer's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
     const underground = !!here.dungeon || !!here.run || here.node.dwelling !== undefined;
@@ -399,8 +399,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     if (hud.leaving.frame(controls.held('leave'), leaving, refused, seconds)) parts.leave();
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
-    // The tracker is set once a frame, so a public event's steps stand in it unblinking, in the quest's place.
-    hud.tasks.show(shown.quest ?? parts.forest.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
+    // The tracker is set once a frame, so a forest's steps stand in it unblinking, in the quest's place.
+    hud.tasks.show(parts.forest.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());
     const patrols = patrolNews.hear(here.gear?.gear);
