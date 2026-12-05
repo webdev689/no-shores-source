@@ -6,9 +6,18 @@ import verbs from '../../../content/arts/verbs.json' with { type: 'json' };
 import type { Span } from '../ui/node.ts';
 
 // A whole word in one of the forms, capitalised as the game writes a status; "the Veiled" and "Veiled's" name the
-// house, not the veil.
-const WORD = new RegExp(`(?<![Tt]he )\\b(${verbs.verbs.flatMap((verb) => verb.forms).join('|')})\\b(?!'s)`, 'g');
+// house, not the veil, as "the Exposed foe" does not.
+const WORD = new RegExp(
+  `\\b(?!(?<=[Tt]he )Veil)(${verbs.verbs.flatMap((verb) => verb.forms).join('|')})\\b(?!'s)`,
+  'g',
+);
 const TIPS = new Map(verbs.verbs.flatMap((verb) => verb.forms.map((form) => [form, verb.tip] as const)));
+
+/** `words` as spans, each verb in them bold and tipped. */
+export function spansOf(words: string): readonly Span[] {
+  const spans = verbSpans(words);
+  return typeof spans === 'string' ? [{ words: spans }] : spans;
+}
 
 /** `words` with each verb in them bold and tipped; the words as they are with none. */
 export function verbSpans(words: string): string | readonly Span[] {

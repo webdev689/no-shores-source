@@ -142,6 +142,26 @@ test("the Art's screen opens from its diamond at its Anima, sets a fragment owne
   assert.ok(ui.boxOf('slot-0'), 'the Character page shows again');
 });
 
+test('a fragment set in the Core is listed with its verbs bold, and pointing at one opens its tip', () => {
+  const sample = sampleGear();
+  const overload = ARTS[0]?.core.findIndex((fragment) => fragment.key === 'overload') ?? -1;
+  const gear = { ...sample, arts: { ...sample.arts!, art: 1, cores: [[overload, null, null]] } };
+  const { ui, frame, click, open } = menu(gear);
+  open('character');
+  click('art-diamond');
+  frame();
+  const charged = (span: { readonly tip?: string }) => span.tip?.startsWith('A Charged foe') ?? false;
+  const listed = ui.laid.find((laid) => laid.lines.flat().some(charged));
+  assert.ok(listed, 'Overload listed under Set in the Core, its Charge tipped');
+  const line = listed.lines[0] ?? [];
+  const before = line.slice(0, line.findIndex(charged)).map((span) => span.words);
+  assert.equal(before.join(''), 'Overload  Enemies you ', 'Charge stands where the words name it');
+  const into = widthOf(face, before.join(''), listed.node.text?.size ?? 1);
+  frame([{ kind: 'pointer', x: listed.box.x + into + 2, y: listed.box.y + 2 }]);
+  frame();
+  assert.ok(ui.boxOf('word-tip'), 'its tip opens over the word');
+});
+
 test("another Art's diamond wears it; the worn one asks nothing", () => {
   const gear = sampleGear();
   const { click, open, asked } = menu(gear);

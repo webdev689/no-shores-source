@@ -10,7 +10,7 @@
     },
     {
       "forms": ["Charge", "Charges", "Charged"],
-      "tip": "A Charged foe cannot move or act for a moment and takes 25% more damage. It cannot be Charged again for 3 seconds after."
+      "tip": "A Charged foe cannot move or act for a moment, once done with what it is doing. It takes 25% more damage then, except from a riposte. It cannot be Charged again for 3 seconds after."
     },
     {
       "forms": ["Haste", "Hasted"],
@@ -18,11 +18,11 @@
     },
     {
       "forms": ["Links", "Linked"],
-      "tip": "While Linked you heal 8 health a second and deal 30% more damage."
+      "tip": "While Linked you heal up to 8 health a second and deal 30% more damage."
     },
     {
       "forms": ["Veils", "Veiled"],
-      "tip": "While Veiled, foes cannot see or aim at you. A blow or shot ends it, and a blow to a foe's back always crits."
+      "tip": "While Veiled, foes cannot see or aim at you. A blow, a shot or a spell other than Vanish ends it, and a blow to a foe's back always crits."
     }
   ]
 }

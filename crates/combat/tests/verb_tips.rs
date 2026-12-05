@@ -17,9 +17,12 @@ fn each_tip_says_its_status_numbers() {
     for said in [
         format!("dealing {CRIT_TIMES} times damage"),
         format!("takes {} more damage from everyone", more(EXPOSE_TIMES)),
-        format!("takes {} more damage. It cannot be Charged again for {seconds} seconds", more(STAGGER_TAKEN)),
+        format!(
+            "takes {} more damage then, except from a riposte. It cannot be Charged again for {seconds} seconds",
+            more(STAGGER_TAKEN)
+        ),
         format!("reload {} faster", more(HASTE_TIMES)),
-        format!("heal {LINKED_HEAL} health a second and deal {} more damage", more(LINKED_TIMES)),
+        format!("heal up to {LINKED_HEAL} health a second and deal {} more damage", more(LINKED_TIMES)),
     ] {
         assert!(TIPS.contains(&said), "content/arts/verbs.json should say \"{said}\"");
     }

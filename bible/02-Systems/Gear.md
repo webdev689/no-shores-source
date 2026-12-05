@@ -437,7 +437,7 @@ The weapons' perks that give a status ([[Combat]], "Statuses") or give back the 
 [[Arts and Loadouts as Claude Shapes Them]]'s shape. The room alone applies them, its statuses through its one door, as
 a blow lands or a foe falls; none is in the trim, so no browser predicts them. What they count is the room's, for each
 player while they are in it (`room::perks`). A blow lands when it strikes, is blocked or breaks a guard. A perk's
-words show each status they name bold, with its tip over the word
+words show each status they name bold; on the item's page, with its tip over the word, and on its hover card without
 ([[Verbs and Buffs Are Bold, Each With a Tip Over the Word, as in Destiny]]).
 
 - **Melee**, on a swing. Exposing Strikes (perk) Exposes a foe on the third swing in a row to land on it, and the
