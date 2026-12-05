@@ -299,6 +299,15 @@ export class ForestGame {
     return block && this.dead.layer(ui, deadBlock(block));
   }
 
+  /** The line under the place's name in a block, as the fade names the block: its depth (a house's mission's, that it
+   *  is a mission) and its hub town's forest; none outside one. */
+  placeLine(): string | null {
+    const mission = this.inMission();
+    if (mission) return `Mission · ${mission.run.zone.name}’s forest`;
+    const block = this.inBlock();
+    return block && `Depth ${block.depth} · ${block.hub.name}’s forest`;
+  }
+
   /** The questline under way, while in a block of its forest's week. */
   tracker(): Quest | null {
     const block = this.inBlock();
