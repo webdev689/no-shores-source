@@ -1,5 +1,5 @@
 ---
-id: 588
+id: 589
 title: "The owner said \"Stop asking me questions\" after a report that ended in three: where the bug happened, which doors, and may I merge"
 status: open
 type: user-correction
