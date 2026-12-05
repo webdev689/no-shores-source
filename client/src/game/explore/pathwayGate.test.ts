@@ -172,7 +172,7 @@ test('with the story’s mission and the house’s both waiting, either is begun
   step(root);
   const card = gate.layer(ui);
   assert.match(card?.label ?? '', /^Begin a mission\? Or ride on into the forest\.$/);
-  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-also')?.label, "Begin The Foreman's Dig");
+  assert.equal(byId(card ?? { id: 'none' }, 'foot:gate-also')?.label, "Begin the Foreman's Dig");
   const box = ui.boxOf('foot:gate-also');
   assert.ok(box);
   const spot = { x: box.x + 4, y: box.y + 4 };

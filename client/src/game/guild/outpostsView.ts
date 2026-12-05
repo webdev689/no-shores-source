@@ -41,6 +41,7 @@ import {
   storesNodes,
   strongboxNodes,
 } from './outpostRows.ts';
+import { inSentence } from '../../inSentence.ts';
 
 export { COLLECT_ID, HORN_ID, STUFF_SLOTS, takeId } from './outpostRows.ts';
 export const RAISE_ID = 'outpost-raise';
@@ -152,7 +153,7 @@ function raiseNode(ui: Interface, given: Given, name: string, site: string, acts
   const room = outposts.outposts.length < outposts.allowed;
   const afford = outposts.treasury >= RAISE_AUREM;
   if (runs && room && afford && ui.clicked(RAISE_ID))
-    acts.social('outpost/raise', { site, turn: 0 }, `An outpost stands at ${name}.`, true);
+    acts.social('outpost/raise', { site, turn: 0 }, `An outpost stands at ${inSentence(name)}.`, true);
   const why = !runs
     ? 'The founder or an admin raises an outpost.'
     : !room
@@ -162,7 +163,7 @@ function raiseNode(ui: Interface, given: Given, name: string, site: string, acts
         : null;
   return partNode(
     [
-      words(`Your guild has no outpost at ${name}.`, size, INK.word),
+      words(`Your guild has no outpost at ${inSentence(name)}.`, size, INK.word),
       words(
         `Costs ${counted(RAISE_AUREM)} Aurem from the treasury (${counted(outposts.treasury)} held). The hall and Banner Standard stand at once; members build the rest.`,
         size,

@@ -18,6 +18,7 @@ import { isCitySocial, isExploreHub, LOCKED_WORDS, portOf, socialLater, socialLo
 import { type Mission, missionOfGoal } from './missions.ts';
 import { openGoals } from './quests/questBook.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** What choosing an entry does: lands at its node (a town's too), opens its Elite Dungeon's card or a region's
  *  dungeon's to go in from the sea, opens the Playlist beside the port, opens the region's outpost sites to choose
@@ -435,7 +436,7 @@ function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): Isl
     name: mission.name,
     rows,
     glyphs: detailGlyphs(rows),
-    act: { words: `Land at ${mission.landing}`, does: 'mission' },
+    act: { words: `Land at ${inSentence(mission.landing)}`, does: 'mission' },
   };
 }
 
@@ -486,10 +487,10 @@ export function islandPanelOf(
   );
   if (portHere && landmass.plan?.id === OUTPOSTS_AT && sites.length)
     groups.push({ title: 'Outposts', entries: [outpostsEntry(`${OUTPOSTS_AT}-outposts`, sites)] });
-  const ashore = named ? `Ashore on ${named}` : `Ashore on the coast of ${island}`;
+  const ashore = named ? `Ashore on ${inSentence(named)}` : `Ashore on the coast of ${inSentence(island)}`;
   return {
     title: island,
-    where: port ? `Docked at ${port.name}${named ? `, on ${named}` : ''}` : ashore,
+    where: port ? `Docked at ${inSentence(port.name)}${named ? `, on ${inSentence(named)}` : ''}` : ashore,
     levels: normal ? shortBand(normal) : null,
     port,
     playlist: city ? playlistBanner(city, facts) : null,

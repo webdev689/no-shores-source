@@ -17,6 +17,7 @@ import {
   type MapWaters,
   type WaterHolder,
 } from './watersWash.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** The prompt's lines' heights and its padding, ink units; and how far right of and above the pointer its words stand,
  *  and how far in from the map's edge at least. */
@@ -98,7 +99,7 @@ export function hoverLine(water: MapWater): string {
 /** The prompt's lines: whether to travel to the water, its holder and level band, and its answers, `yes` and `refuse`
  *  the keys or buttons that answer them. */
 export function askLines(water: MapWater, yes: string, refuse = 'Escape'): readonly string[] {
-  return [`Travel to ${water.name ?? water.id}?`, aboutOf(water), `Yes  ${yes}      No  ${refuse}`];
+  return [`Travel to ${inSentence(water.name ?? water.id)}?`, aboutOf(water), `Yes  ${yes}      No  ${refuse}`];
 }
 
 /** Paints the pointer's words beside it at `x`, `y`, ink units, in the painter's ink transform (`paintLettering`'s),

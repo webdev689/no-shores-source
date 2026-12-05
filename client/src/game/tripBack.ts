@@ -2,6 +2,7 @@
 // to the hub, Overlook's social space, told why each time. Only when the hub fails too does the veil stay, saying why,
 // and Enter tries the trip again. Pure: the game hands it the ways and draws what it answers.
 import type { Flow, Happening } from './flow.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** A place a trip that failed takes the player to instead: the flow they stand in there, and the way there. */
 export interface Refuge {
@@ -31,7 +32,7 @@ export function wayFailed(
   back: Refuge | null,
   hub: Fallback['hub'],
 ): { readonly words: string; readonly flow: Flow; readonly fallback: Fallback } {
-  const words = `Returning from the way to ${place}`;
+  const words = `Returning from the way to ${inSentence(place)}`;
   return { words, flow: { mode: 'loading', words, then: back?.flow ?? hub.flow }, fallback: { place, back, hub } };
 }
 
@@ -69,7 +70,7 @@ export async function tripOrBack(
   } catch (error) {
     failed = error;
   }
-  let told = `Could not reach ${fallback.place}: ${whyOf(failed)}.`;
+  let told = `Could not reach ${inSentence(fallback.place)}: ${whyOf(failed)}.`;
   if (fallback.back) {
     say(told);
     try {
@@ -79,7 +80,7 @@ export async function tripOrBack(
       told += ` Could not go back either: ${whyOf(error)}.`;
     }
   }
-  told += ` Taken to ${fallback.hub.name}.`;
+  told += ` Taken to ${inSentence(fallback.hub.name)}.`;
   say(told);
   try {
     await fallback.hub.go();

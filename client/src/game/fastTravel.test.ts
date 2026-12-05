@@ -46,7 +46,7 @@ test('a fast travel veils the picture while the room moves the player, and says 
     (words) => notes.push(words),
     { wait: struck.wait, drawn: () => true },
   );
-  assert.deepEqual(veils, ['Travelling to The Sunken Gate', null], 'lifted at once on a refusal');
+  assert.deepEqual(veils, ['Travelling to the Sunken Gate', null], 'lifted at once on a refusal');
   assert.deepEqual(notes, ['Not while fighting.']);
   const fallen = { ...room(TRAVELLED).foot, fallen: true };
   await fastTravel(
@@ -91,5 +91,5 @@ test('a fast travel waits for its own answer and the ground drawn, and leaves a 
     wait: yes.wait,
     drawn: () => true,
   });
-  assert.deepEqual(veils, ['Travelling to The Sunken Gate'], 'a gate walked through meanwhile keeps its veil');
+  assert.deepEqual(veils, ['Travelling to the Sunken Gate'], 'a gate walked through meanwhile keeps its veil');
 });

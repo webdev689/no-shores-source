@@ -7,6 +7,7 @@ import { travelCardNode } from './heldMapCard.ts';
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_HALF } from './landGlyphs.ts';
 import type { LandSheet } from './landSheet.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** How near a landing zone a click on the land's map picks it, pixels. */
 const PICK_PX = 24;
@@ -82,6 +83,8 @@ export class LandTravel {
     press: () => void,
   ): Child {
     const picked = this.picked;
-    return picked && travelCardNode(ui, { words: `Fast travel to ${picked.name}`, lift, at: foot, sail }, press);
+    return (
+      picked && travelCardNode(ui, { words: `Fast travel to ${inSentence(picked.name)}`, lift, at: foot, sail }, press)
+    );
   }
 }

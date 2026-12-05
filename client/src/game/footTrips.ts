@@ -26,6 +26,7 @@ import type { GearHere } from './gearScreen.ts';
 import type { Heard, Held } from './footPlace.ts';
 import type { Snapshot } from '../network/roomConnection.ts';
 import type { NodeInfo } from './worldData.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** A dungeon the player plays in: the place outside it (a patrol, an Elite Dungeon's node, or a sea island's
  *  `seaPlace`), its number among that place's entrances, the ask it is laid by, its room's name, and its layout. */
@@ -288,7 +289,11 @@ export function tripAt(
   if (number === null) return null;
   const name = here.entrances.nameOf(here.module, here.patrol, number);
   const door = doorOf(here.entrances.entrances[number]!, props)?.middle;
-  return { words: `Enter ${name}`, run: () => trips.enter(number, name), ...(door && { at: [door[0], door[1]] }) };
+  return {
+    words: `Enter ${inSentence(name)}`,
+    run: () => trips.enter(number, name),
+    ...(door && { at: [door[0], door[1]] }),
+  };
 }
 
 /** What E does at (x, y) on foot: the place's own use, else a counter's within reach (the board's among them; its

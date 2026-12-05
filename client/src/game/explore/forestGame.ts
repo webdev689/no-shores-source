@@ -55,6 +55,7 @@ import {
   wayAt,
   wayOffer,
 } from './forestWays.ts';
+import { inSentence } from '../../inSentence.ts';
 
 const NOT_LAID = 'The next block failed to load. The way stays shut.';
 const UNANSWERED = 'No answer. Try again.';
@@ -454,7 +455,7 @@ export class ForestGame {
   private home(left: InBlock): void {
     const hub = left.hub;
     this.pass(
-      `Returning to ${hub.name}`,
+      `Returning to ${inSentence(hub.name)}`,
       hub.id,
       hub,
       () => this.toHub(hub, true),

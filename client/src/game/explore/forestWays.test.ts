@@ -57,7 +57,7 @@ test('a block’s way on leads on, and its way in back a block, held home, and f
   const open = { turned: false, shut: false };
   assert.deepEqual(wayOffer('on', 3, 'The Glade', UNDERBOUGH, open), { words: 'Go on', press: 'on' });
   assert.deepEqual(wayOffer('in', 3, 'The Glade', UNDERBOUGH, open), {
-    words: 'Back to The Glade',
+    words: 'Back to the Glade',
     under: 'Hold to go home to Underbough',
     press: 'back',
     hold: 'home',

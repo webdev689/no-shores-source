@@ -395,6 +395,10 @@ below).
   Ground's panels) are listed by `__ui()`, on the page or in the game's worker (`ui/seen.ts`): each node shown with an
   id, words or a label, its box clipped to what shows, in the page's CSS pixels, and whether it presses, is disabled or
   has focus. The picture driver finds words and ids through it ([[Toolkit]]).
+- **A name inside a sentence.** A place's, a block's, a dungeon's or a mission's name that begins "The" reads "the"
+  inside a line ("Back to the Greatpine Stand", "Begin the Reckoner's Vault") and keeps "The" at a line's start and as
+  a title (`inSentence.ts`): in the forest's ways, the Pathway Gate's question, an entrance's press, the veils and the
+  words of travel, the tracker's ways, the island panel's lines, the held map's travel and a Breach's words.
 
 ## How it works
 

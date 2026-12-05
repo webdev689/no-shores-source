@@ -11,6 +11,7 @@ import { gauge } from './bountyTiles.ts';
 import { INK, words } from './gearNodes.ts';
 import { iconNode } from './journalIcons.ts';
 import { keeperOf } from './keepers.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** The Atheric rarity, whose colour the card's name wears. */
 const ATHERIC = RARITIES[4];
@@ -80,7 +81,7 @@ function startOf(quest: Quest): string {
   if (quest.find) return `Found: ${quest.find}`;
   const keeper = quest.keeper ? keeperOf(quest.keeper) : null;
   // A keeper's title names them ("The Armorsmith"), said mid-line as "from the Armorsmith".
-  return keeper ? `From ${keeper.title.replace(/^The /, 'the ')}` : '';
+  return keeper ? `From ${inSentence(keeper.title)}` : '';
 }
 
 /** The steps of a quest as they stand at `state`; none held shows every one to come. */
@@ -134,7 +135,7 @@ export function questStart(item: string): string | null {
   const quest = QUESTS.find((each) => each.item === item && !each.hidden);
   if (!quest) return null;
   const keeper = quest.keeper ? keeperOf(quest.keeper) : null;
-  if (keeper) return `Its own Atheric quest, from ${keeper.title.replace(/^The /, 'the ')} from level ${quest.level}.`;
+  if (keeper) return `Its own Atheric quest, from ${inSentence(keeper.title)} from level ${quest.level}.`;
   const [drop] = quest.drops ?? [];
   const forest = (hub: string): string => `${hub.charAt(0).toUpperCase()}${hub.slice(1)}'s forest`;
   const where = drop?.waking
