@@ -18,6 +18,9 @@ import { inSentence } from '../../inSentence.ts';
 /** How far either side of the arch's middle a body walking out counts as going through it: past its opening's half
  *  (3.2 m), so one brushing a jamb counts (m). */
 const ARCH_HALF_M = 4;
+/** How far from the arch's middle a mission's mouth reaches, as the room lays it (`MOUTH_REACH_M`, crates/room
+ *  `entrances.rs`): one standing out past the line this near, a mission come waiting, is asked there (m). */
+const MOUTH_REACH_M = 20;
 
 type Point = readonly [number, number];
 type Gate = NonNullable<NodeInfo['pathway']>;
@@ -43,6 +46,10 @@ function past([gateX, gateY, facing]: Gate, [x, y]: Point): readonly [number, nu
 
 /** Whether a point stands past the gate's line, on the ride's side: out in the forest. */
 export const beyond = (gate: Gate, point: Point): boolean => past(gate, point)[0] >= 0;
+
+/** Whether a point stands past the gate's line within its mouths' reach of the arch's middle. */
+const atMouth = (gate: Gate, [x, y]: Point): boolean =>
+  beyond(gate, [x, y]) && Math.hypot(x - gate[0], y - gate[1]) <= MOUTH_REACH_M;
 
 /** Whether a body moving from `from` to `to` walked out through the gate's arch, from the town's side to the ride's. */
 export function walkedOut(gate: Gate, from: Point, to: Point): boolean {
@@ -120,6 +127,9 @@ export class PathwayGate {
     readonly node: string;
   } | null = null;
   private last: { readonly node: string; readonly at: Point } | null = null;
+  /** The missions last seen waiting, by their ids, unless the player stood hunted at the mouths: a mission come waiting
+   *  since is asked of one standing there. */
+  private seen = '';
   /** Whether a menu stood over the question as it was last drawn: the Escape that shuts it is the menu's alone. */
   private wasCovered = false;
   private readonly game: GateGame;
@@ -128,8 +138,9 @@ export class PathwayGate {
     this.game = game;
   }
 
-  /** Each frame: a player walked out through their town's gate with a mission waiting is asked; one who has left the
-   *  town, gone into a run, or fallen has the question put away. */
+  /** Each frame: a player walked out through their town's gate with a mission waiting is asked, as is one standing
+   *  out at its mouths as a mission comes waiting (the guards fought there fallen); one who has left the town, gone
+   *  into a run, or fallen has the question put away. */
   look(): void {
     const foot = this.game.foot();
     const gate = foot && !foot.dungeon && !foot.fallen ? foot.node.pathway : undefined;
@@ -142,12 +153,18 @@ export class PathwayGate {
     this.last = { node: foot.node.id, at: feet };
     // A menu opened and shut over the question gives the keys back to the game; the question takes them again.
     if (this.asking) return void (this.game.covered() || this.game.rest(true));
-    if (!from || !walkedOut(gate, from, feet) || this.game.hunted()) return;
     const missions = missionsWaiting(foot.node.id, foot.gear?.gear ?? null).flatMap((mission) => {
       const number = mouthOf(foot.node.id, mission.id);
       return number === null ? [] : [{ mission, number }];
     });
-    if (missions.length === 0) return;
+    const [ids, hunted, there] = [
+      missions.map(({ mission }) => mission.id).join(' '),
+      this.game.hunted(),
+      atMouth(gate, feet),
+    ];
+    const come = from !== null && there && ids !== this.seen;
+    if (!(hunted && there)) this.seen = ids;
+    if (!from || hunted || missions.length === 0 || !(walkedOut(gate, from, feet) || come)) return;
     this.asking = { missions, node: foot.node.id };
     this.game.rest(true);
   }

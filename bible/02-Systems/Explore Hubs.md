@@ -156,11 +156,12 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   goes ([[Dungeons]], "The ways in"): the company's run of it or a new one, at Normal. Ride on puts it away; walked out
   through the arch again, it asks again. With no mission waiting, or a foe alert and set on the player, the gate asks
   nothing; a step of guards stood at the mouth (a `kill` with a `spawn`) waits for no mission, so its foes are fought
-  at the gate and the mission is asked once they are down. A menu opened over the question draws over it and has the
-  keys, Escape and the pad's B; the question stands under it, asked again as the menu shuts. One out of a run under
-  ground stands under the arch, 1.5 m on the town's side, facing in (`pathway_mouth`, `underGate`); out of the
-  harbour's, back aboard. The mission's tile on the island lands at Underbough, in its region ([[Interface]], "The
-  island's tiles").
+  at the gate and the mission is asked once they are down: one standing past the gate's line within the mouths' 20 m
+  of the arch's middle, not hunted, is asked as a mission comes waiting, with no step back in. A menu opened over the
+  question draws over it and has the keys, Escape and the pad's B; the question stands under it, asked again as the menu
+  shuts. One out of a run under ground stands under the arch, 1.5 m on the town's side, facing in (`pathway_mouth`,
+  `underGate`); out of the harbour's, back aboard. The mission's tile on the island lands at Underbough, in its region
+  ([[Interface]], "The island's tiles").
 - **Not a city.** What reads a social space as a city's asks `isExploreHub` first: a town's mark stands over its own
   ground, its sheet on the held map is its own land and never the city's plan, no city's pier sloops lie off it, its
   arrival does not look down over a parapet, the port's tile stays the city's, and the stranger neither meets a

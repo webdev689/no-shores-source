@@ -150,9 +150,30 @@ test('with no mission waiting the gate opens nothing', () => {
 });
 
 test('nothing is asked mid-fight with the guards, nor while foes hunt the player; once they are met, it is', () => {
-  const guards = gateOn('the-guard-post');
-  guards.walk([151, 12]);
-  assert.equal(guards.gate.asking, null, 'the guards’ step: Begin would skip them');
+  for (const [quest, guarded, next, mission] of [
+    ['under-the-downs', 'the-guard-post', 'the-first-post', 'mission-1'],
+    ['tollhaven', 'the-watch-over', 'the-tally-yard', 'mission-2'],
+  ] as const) {
+    const guards = gateOn(null);
+    const gear: { story: QuestState } = { story: onTask(quest, guarded) };
+    guards.state.foot = { ...guards.state.foot, gear: { gear: gear as GearState } } as ReturnType<GateGame['foot']>;
+    guards.walk([151, 12]);
+    assert.equal(guards.gate.asking, null, `${guarded}: Begin would skip them`);
+    guards.walk([158, 14]);
+    gear.story = onTask(quest, next);
+    guards.walk([158, 14]);
+    assert.deepEqual(asked(guards.gate), [mission], `${next}: asked where the guards fell, with no step back in`);
+    guards.gate.answer(null);
+    guards.walk([159, 14]);
+    assert.equal(guards.gate.asking, null, 'ridden on, not asked again standing there');
+  }
+  const far = gateOn(null);
+  const gear: { story: QuestState } = { story: onTask('under-the-downs', 'the-guard-post') };
+  far.state.foot = { ...far.state.foot, gear: { gear: gear as GearState } } as ReturnType<GateGame['foot']>;
+  far.walk([151, 12], [200, 12]);
+  gear.story = onTask('under-the-downs', 'the-first-post');
+  far.walk([200, 12]);
+  assert.equal(far.gate.asking, null, 'out on the ride past the mouths’ reach, nothing');
   const { gate, state, walk } = gateOn('the-way-down');
   state.hunted = true;
   walk([151, 12]);
