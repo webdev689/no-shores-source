@@ -29,8 +29,7 @@ type Point = readonly [number, number, number];
 const BOARD_TOP_M = 3.7;
 /** How high over the ground a chapter of the lore lying there floats, metres, under its mark's foot. */
 const LORE_TOP_M = 0.9;
-/** How high a patrol beacon's brazier stands, metres, as the layout builds it (crates/layout `marks.rs`). */
-const BEACON_TOP_M = 2.1;
+
 /** Every mark's outline, and the brass of a faction diamond with no Art's colour. */
 const OUTLINE = '#2a1b08';
 const BRASS = '#f3cf86';
@@ -194,8 +193,8 @@ export const glassAt = (x: number, y: number, ground: number, up: number): Marke
 });
 
 /** The marks over the uses the gear and a dungeon tell of that wear none of their own (the owner's "Unmarked ones"):
- *  the glass over each node standing for the player that their full stock does not refuse, each patrol beacon, and a
- *  dungeon's portal once it opens, and the Warrens' hollow wall once it has given
+ *  the glass over each node standing for the player that their full stock does not refuse, and a dungeon's portal once
+ *  it opens, and the Warrens' hollow wall once it has given
  *  way (never before: nothing marks it); and over a dungeon's way out its door, over its lintel, but in a passage zone
  *  under ground, whose way in is no way out. */
 export function glassOver(
@@ -209,7 +208,6 @@ export function glassOver(
     ...(gear?.nodes ?? [])
       .filter((node) => !gear?.full?.includes(node.index))
       .map(({ x, y, z }) => glassAt(x, y, z, OVER_NODE_M)),
-    ...(gear?.beacons ?? []).map(({ x, y }) => glassAt(x, y, floor(x, y), BEACON_TOP_M)),
   ];
   if (!dungeon) return marked;
   const { exitDoor, portal } = dungeon.layout;

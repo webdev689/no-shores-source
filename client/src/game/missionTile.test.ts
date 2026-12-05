@@ -104,8 +104,8 @@ test("the mission's tile says its caves are a dig still being worked, and is shu
 });
 
 test("its press lands at Underbough, as the town's own tile does", () => {
-  assert.deepEqual(missionLanding('mission-1', NODES), { node: 'underbough', zone: undefined });
-  assert.deepEqual(missionLanding('mission-2', NODES), { node: 'underbough', zone: undefined }, 'the harbour’s too');
+  assert.equal(missionLanding('mission-1', NODES), 'underbough');
+  assert.equal(missionLanding('mission-2', NODES), 'underbough', 'the harbour’s too');
   assert.equal(missionLanding('mission-1', NODES.slice(1)), null, 'none off a landmass without the town');
   assert.equal(missionLanding('mission-9', NODES), null);
   const [entry] = tiles(onTask('the-guard-post'));
@@ -120,18 +120,17 @@ test("pressed on the island's screen, the tile lands at Underbough, choosing Und
     chosen: () => null,
     facts: () => ({ activities: null as never, gates: null, story: onTask('the-way-down') }),
     named: (id) => id,
-    zoneMap: { sheet: () => ({}) as never, parchment: () => null },
     choose: (id) => void done.push(`choose ${id}`),
     back: () => undefined,
     does: {
-      land: (id, zone) => void done.push(`land ${id} ${zone}`),
+      land: (id) => void done.push(`land ${id}`),
       dungeon: () => undefined,
       depths: () => undefined,
       playlist: () => undefined,
     },
   });
   screen.act('mission-1');
-  assert.deepEqual(done, ['choose underbough', 'land underbough undefined']);
+  assert.deepEqual(done, ['choose underbough', 'land underbough']);
 });
 
 test("the harbour's tile stands in Underbough's region, where it is begun, from the way over to Calder's duel", () => {

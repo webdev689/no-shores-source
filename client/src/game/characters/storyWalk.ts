@@ -83,19 +83,18 @@ export function walkOn(here: string, goals: readonly { readonly goal: Parameters
   return PLACES.has(here) ? { node: 'overlook-social', landing: null } : null;
 }
 
-/** Leaving a place on the walk: on along the story's way, by `go` to the next place at its landing zone, or the walk
+/** Leaving a place on the walk: on along the story's way, by `go` to the next place, or the walk
  *  ended where the story is done; false off a walk, so leaving is the player's own. */
 export function leaveOnWalk(
   here: NodeInfo | null,
   story: QuestState | null | undefined,
   nodes: readonly NodeInfo[],
-  goTo: (node: NodeInfo, zone: number | undefined) => void,
+  goTo: (node: NodeInfo) => void,
 ): boolean {
   if (!walk || !here) return false;
   const next = walkOn(here.id, openGoals(story));
   const node = next && nodes.find((each) => each.id === next.node);
   if (!next || !node) return (endWalk(), true);
-  const zone = node.landings?.findIndex((landing) => landing.name === next.landing);
-  goTo(node, zone !== undefined && zone >= 0 ? zone : undefined);
+  goTo(node);
   return true;
 }

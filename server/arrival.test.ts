@@ -13,14 +13,8 @@ import {
   type Reach,
   arrives,
   cameOutOf,
-  crossingAsked,
   fillsAmmo,
-  crossingsOf,
   islandReach,
-  joinPlace,
-  joinPlacesOf,
-  landingAsked,
-  landingsOf,
   reachOf,
   shipOf,
   stoodIn,
@@ -29,7 +23,6 @@ import {
 import { Keeper, type KeptRoom } from './keeping.ts';
 import layout from '../content/world/layout.json' with { type: 'json' };
 import regions from '../content/world/regions.json' with { type: 'json' };
-import saltmere from '../content/world/land/continent-1.json' with { type: 'json' };
 
 /** An island 100 km square, its coast at x and y from 1,000 km to 1,100 km. */
 const COAST: [number, number][] = [
@@ -385,74 +378,6 @@ test('a guild dungeon’s run is entered from its guild’s outpost alone, and l
     assert.equal(arrives(run, 'sea', OFF_COAST, reach()), false, 'nor from the sea');
   }
   assert.equal(cameOutOf(plot, plot, 0), false, 'the outpost itself is no run');
-});
-
-test("a player lands at the landing zone they chose on the zone's map, and at the landing for one the zone has not", () => {
-  // The bake writes the landing first, then the north's and the south's, each named for the place nearest it.
-  const text = JSON.stringify({
-    id: 'saltgrass-downs',
-    landings: [
-      { name: 'Shingle Landing', at: [10, 20], radius: 0 },
-      { name: 'The Sunken Gate', at: [-300, -400], radius: 0 },
-      { name: 'Hollow Coven', at: [-250, 300], radius: 0 },
-    ],
-  });
-  const landings = landingsOf(text);
-  assert.equal(landings.length, 3);
-  assert.deepEqual(landingsOf('{"id":"tidewall"}'), [], 'a file with none');
-  const asked = (query: string) =>
-    landingAsked(new Request(`https://rooms/room/node-saltgrass-downs${query}`), landings);
-  assert.deepEqual(asked('?landing=1'), { name: 'The Sunken Gate', at: [-300, -400] });
-  assert.equal(asked('?landing=3'), null, 'no fourth zone');
-  assert.equal(asked('?landing=north'), null);
-  assert.equal(asked(''), null);
-  // A gate crossed by is where a join stands before a landing zone; a dungeon's or a run's room has neither.
-  const both = JSON.stringify({ ...JSON.parse(text), crossings: [{ name: 'tidewall', at: [5, 5], radius: 0 }] });
-  const stood = (query: string, open = true) =>
-    joinPlace(new Request(`https://rooms/room/node-saltgrass-downs${query}`), joinPlacesOf(both, open));
-  assert.deepEqual(stood('?landing=2'), { at: [-250, 300], door: null }, 'through no door');
-  assert.deepEqual(stood('?from=tidewall&landing=2'), { at: [5, 5], door: 'tidewall' }, 'the crossing first');
-  assert.equal(stood('?landing=2', false), null, 'none in a dungeon');
-});
-
-test('a player crossing from a patrol zone joins the next at the gate toward the one left, once it keeps them so', () => {
-  // Two patrol zones of one island, the glade and the grove, as the bake writes a crossing between them.
-  const text = JSON.stringify({ id: 'glade', crossings: [{ name: 'grove', at: [40, -20], radius: 18 }] });
-  const crossings = crossingsOf(text);
-  assert.deepEqual(crossings, [{ name: 'grove', at: [40, -20] }]);
-  assert.deepEqual(crossingsOf('{"id":"tidewall"}'), [], 'a file with none');
-  assert.deepEqual(crossingsOf('not JSON'), []);
-  const asked = (query: string) => crossingAsked(new Request(`https://rooms/room/node-glade${query}`), crossings);
-  assert.deepEqual(asked('?from=grove'), { name: 'grove', at: [40, -20] });
-  assert.equal(asked('?from=tidewall'), null, 'no gate leads there');
-  assert.equal(asked(''), null);
-  // Kept as come from that node at the same seas, the player stays at its gate; else the landing stands them.
-  assert.equal(cameOutOf('node-glade', 'node-grove', 'grove'), true);
-  assert.equal(cameOutOf('node-glade--elite', 'node-grove--elite', 'grove'), true);
-  assert.equal(cameOutOf('node-glade', 'node-grove--elite', 'grove'), false, 'other seas');
-  assert.equal(cameOutOf('node-glade', 'sea', 'grove'), false, 'landed from the sea');
-  assert.equal(cameOutOf('node-glade', 'node-tidewall', 'grove'), false, 'from elsewhere');
-  assert.equal(cameOutOf('node-glade', 'node-grove--dungeon-0', 'grove'), false);
-});
-
-test('from the anchorage leaving Saltmere’s one patrol zone puts the ship at, that zone is landed on again', () => {
-  // The sea room puts the ship at the zone's region's anchorage (`came_from`): it lies off that region, and in landfall
-  // reach of the island's coast. Saltmere's zone alone: every other island's sea is locked and lands no one from the
-  // sea.
-  const zones = saltmere.nodes.filter((node) => node.kind === 'patrol');
-  assert.deepEqual(
-    zones.map((zone) => zone.id),
-    ['saltgrass-downs'],
-  );
-  const own = regions.find((each) => each.island === 'continent-1')?.regions ?? [];
-  for (const { id, kind } of zones) {
-    const region = own.find((each) => each.nodes.includes(id));
-    assert.ok(region, id);
-    const lying: [number, number] = [region.anchorage[0] ?? 0, region.anchorage[1] ?? 0];
-    const there = reachOf([{ id, kind, continent: 'continent-1' }], layout.continents, id);
-    assert.ok(there && toCoast(lying, there.coast) <= LANDFALL_M, `${id}: within ${LANDFALL_M} m of the coast`);
-    assert.equal(arrives(`node-${id}`, 'sea', lying, there), true, id);
-  }
 });
 
 test("from the sea a node a region lists is landed on only with the ship off that region; any other as the island's", () => {

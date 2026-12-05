@@ -9,6 +9,8 @@ import { WayBetween } from './wayBetween.ts';
 
 Object.assign(globalThis, { innerWidth: 1280, innerHeight: 720, document: { exitPointerLock: () => undefined } });
 
+type Point2 = readonly [number, number];
+
 /** Longer than any way plays. */
 const PLAYED_S = RISE_S + DRAW_S + DIP_S + DOWN_S + WALK_S + 1;
 
@@ -40,10 +42,14 @@ function game() {
 }
 
 const ui = { size: { width: 1280, height: 720, scale: 1 } } as unknown as Interface;
-/** A crossing gate to the grove, another patrol zone of the island, as the bake writes one between two. */
-const cross = { kind: 'cross', node: 'grove', name: 'The Grove' } as const;
+/** A lamp's Home to the grove, another place of the island. */
+const home = { kind: 'home', node: 'grove' } as const;
 const onward = { kind: 'onward', node: 'passage-continent-1-w1-z7' } as const;
 const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+/** The way home from `from` to `to`, framed on the two, while `work` joins the room gone to. */
+const goHome = (ways: WayBetween, from: Point2, to: Point2, work: () => Promise<void>) =>
+  ways.play({ happening: home, come: [from], to, framed: [from, to], place: 'The Grove' }, work);
 
 /** Plays frames of `seconds` until the way has played or `most` frames have gone. */
 function playOut(ways: WayBetween, held: { ready: boolean }, seconds: number, most: number, whole = true) {
@@ -52,24 +58,18 @@ function playOut(ways: WayBetween, held: { ready: boolean }, seconds: number, mo
   return shown;
 }
 
-test('a crossing gate plays the way between the two patrol zones, never the veil, and ends on foot in the far zone', async () => {
+test("a lamp's Home plays the way between the two places, never the veil, and ends on foot where it went", async () => {
   const { held, ways } = game();
-  const pass = { kind: 'pass', node: 'mill', name: 'The Mill', into: true } as const;
-  assert.equal(
-    ways.cross(pass, [0, 0], [1, 1], () => Promise.resolve()),
-    false,
-    'a gate into an instance is no way',
-  );
   let joined = false;
   const work = () => ((joined = true), Promise.resolve());
-  assert.equal(ways.cross(cross, [2_800_000, 1_290_000], [2_330_000, 1_900_000], work), true);
+  goHome(ways, [2_800_000, 1_290_000], [2_330_000, 1_900_000], work);
   assert.deepEqual(held.flow, { mode: 'passing', then: { mode: 'foot', node: 'grove' } });
   assert.equal(held.ready, false);
   const over = ways.passing(1, held.ready, false);
   assert.ok(over && over !== 'place' && over.eye[2] > 1_000, 'risen over the island');
   await settle();
-  assert.ok(joined && held.ready, 'the far zone joined behind the way');
-  // Held over the island until the far room has stood the body, then down to it and on foot.
+  assert.ok(joined && held.ready, 'the place gone to joined behind the way');
+  // Held over the island until the room gone to has stood the body, then down to it and on foot.
   assert.notEqual(ways.passing(PLAYED_S, held.ready, true), null);
   held.own = { x: -50, y: 30, z: 2 };
   assert.equal(playOut(ways, held, 0.5, 20), null);
@@ -81,7 +81,7 @@ test('the way rises from the shot the foot’s camera last stood at, not from a 
   const { ways } = game();
   const own = { eye: [90, 210, 8], yaw: 2, pitch: 0.3, fov: 0.9, near: 0.1, far: 900 } as const;
   assert.equal(ways.shot(own), own);
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
+  goHome(ways, [0, 0], [5_000, 5_000], () => Promise.resolve());
   const first = ways.passing(0.001, false, false);
   assert.ok(first && first !== 'place');
   assert.ok(Math.hypot(first.eye[0] - 90, first.eye[1] - 210, first.eye[2] - 8) < 0.5, 'the eye where it was');
@@ -123,7 +123,7 @@ test('a leave that never reaches its mouth ends once it has walked its time', ()
 
 test('once come down, a frame not drawn whole never stops the way, nor keeps the body walking', async () => {
   const { held, ways } = game();
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
+  goHome(ways, [0, 0], [5_000, 5_000], () => Promise.resolve());
   ways.passing(0.01, held.ready, false);
   await settle();
   held.own = { x: -50, y: 30, z: 2 };
@@ -137,7 +137,7 @@ test('once come down, a frame not drawn whole never stops the way, nor keeps the
 
 test('the way waits over the island until the place gone to is drawn whole, then comes down and walks in', async () => {
   const { held, ways } = game();
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
+  goHome(ways, [0, 0], [5_000, 5_000], () => Promise.resolve());
   ways.passing(0.01, held.ready, false);
   await settle();
   held.own = { x: -50, y: 30, z: 2 };
@@ -161,7 +161,7 @@ test('the way waits over the island until the place gone to is drawn whole, then
 
 test('a place never drawn whole is waited on as the veil waits, then the way comes down', async () => {
   const { held, ways } = game();
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
+  goHome(ways, [0, 0], [5_000, 5_000], () => Promise.resolve());
   ways.passing(0.01, held.ready, false);
   await settle();
   held.own = { x: -50, y: 30, z: 2 };
@@ -172,16 +172,16 @@ test('a place never drawn whole is waited on as the veil waits, then the way com
 
 test('a room that never stands the body is waited on as the veil waits, then the way comes down', async () => {
   const { held, ways } = game();
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
+  goHome(ways, [0, 0], [5_000, 5_000], () => Promise.resolve());
   ways.passing(0.01, held.ready, false);
   await settle();
-  assert.equal(playOut(ways, held, 0.1, 400), null, 'on foot in the far zone');
+  assert.equal(playOut(ways, held, 0.1, 400), null, 'on foot where it went');
   assert.deepEqual(held.flow, { mode: 'foot', node: 'grove' });
 });
 
 test('the way’s overlay goes with the way once the flow leaves it, however it ends', () => {
   const { held, ways } = game();
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.resolve());
+  goHome(ways, [0, 0], [5_000, 5_000], () => Promise.resolve());
   ways.passing(2, false, false);
   assert.ok(ways.overlay(ui), 'drawn over the island');
   // The room gone to shut while the way was held: the player is sent to their ship.
@@ -192,7 +192,7 @@ test('the way’s overlay goes with the way once the flow leaves it, however it 
 test('a way ended by another road while its room was joined never readies the place nor fails', async () => {
   const { held, ways } = game();
   let finish = () => undefined as void;
-  ways.cross(cross, [0, 0], [5_000, 5_000], () => new Promise<void>((resolve) => (finish = resolve)));
+  goHome(ways, [0, 0], [5_000, 5_000], () => new Promise<void>((resolve) => (finish = resolve)));
   ways.passing(0.01, false, false);
   // The new room shut meanwhile: the player is sent to their ship behind the veil.
   held.flow = { mode: 'loading', words: 'Returning to your ship', then: { mode: 'sea' } };
@@ -201,7 +201,7 @@ test('a way ended by another road while its room was joined never readies the pl
   await settle();
   assert.equal(held.readied, 0, 'the sea trip’s veil is not lifted by the way');
   const failing = game();
-  failing.ways.cross(cross, [0, 0], [5_000, 5_000], () => Promise.reject(new Error('the room is full')));
+  goHome(failing.ways, [0, 0], [5_000, 5_000], () => Promise.reject(new Error('the room is full')));
   failing.held.flow = { mode: 'sea' };
   await settle();
   assert.equal(failing.held.fellBack, null);

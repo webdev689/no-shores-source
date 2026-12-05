@@ -28,7 +28,7 @@ export interface WayMark {
   readonly heights: readonly number[];
 }
 
-/** Where an activity stands: a landing, a gate, an event, a beacon, a resource or foes. */
+/** Where an activity stands: a landing, a gate or foes. */
 export interface SiteMarkOfLayout {
   readonly kind: string;
   readonly at: Point;
@@ -36,18 +36,7 @@ export interface SiteMarkOfLayout {
   readonly holds?: string;
 }
 
-/** A run breaking off a zone: its name, kind (gorge, ledge, rampart, keep, mine, undercroft), place (rock or beyond),
- *  its line, its beats and its sealed door. */
-export interface RunMark {
-  readonly name: string;
-  readonly kind: string;
-  readonly place: string;
-  readonly line: readonly Point[];
-  readonly beats: readonly { readonly at: Point; readonly radius: number }[];
-  readonly door: Point;
-}
-
-/** A node's layout as the editor draws it: its section ring, areas, paths, its villages' ways, sites and runs. */
+/** A node's layout as the editor draws it: its section ring, areas, paths, its villages' ways and sites. */
 export interface LayoutMarks {
   readonly id: string;
   readonly kind: string;
@@ -57,7 +46,6 @@ export interface LayoutMarks {
   readonly paths: readonly PathMark[];
   readonly ways: readonly WayMark[];
   readonly sites: readonly SiteMarkOfLayout[];
-  readonly runs: readonly RunMark[];
 }
 
 interface Laid {
@@ -73,14 +61,13 @@ interface Laid {
     readonly points: readonly (readonly [number, number, number])[];
   }[];
   readonly sites: readonly SiteMarkOfLayout[];
-  readonly runs?: readonly (RunMark & { readonly beats: readonly { readonly at: Point; readonly radius: number }[] })[];
 }
 
 /** The marks of the layouts in the land worker's layouts JSON (a list as the layout crate writes it). */
 export function layoutMarksOf(text: string): LayoutMarks[] {
   const laid = JSON.parse(text) as unknown;
   if (!Array.isArray(laid)) return [];
-  return (laid as Laid[]).map(({ id, kind, name, ring, areas, paths, ways, sites, runs }) => ({
+  return (laid as Laid[]).map(({ id, kind, name, ring, areas, paths, ways, sites }) => ({
     id,
     kind,
     name,
@@ -104,14 +91,6 @@ export function layoutMarksOf(text: string): LayoutMarks[] {
       at,
       radius,
       ...(holds === undefined ? {} : { holds }),
-    })),
-    runs: (runs ?? []).map(({ name: runName, kind: runKind, place, line, beats, door }) => ({
-      name: runName,
-      kind: runKind,
-      place,
-      line,
-      beats: beats.map(({ at, radius }) => ({ at, radius })),
-      door,
     })),
   }));
 }

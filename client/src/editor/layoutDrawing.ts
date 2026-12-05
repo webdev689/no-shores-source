@@ -22,24 +22,13 @@ const AREA_COLOUR = new Map<string, string>(
 const SITE_COLOURS: Record<string, string> = {
   landing: '#ffffff',
   gate: '#c9a7ff',
-  event: '#ffb347',
-  beacon: '#5ee0ff',
-  resource: '#9be36b',
   foes: '#ff4d4d',
-  objective: '#ffd84d',
-  door: '#ff9f1c',
   fissure: '#ff2a55',
   growth: '#ff7aa2',
   store: '#c9a26b',
   approach: '#9a9a9a',
   banner: '#e6e6e6',
 };
-/** A run's colour by whether it runs in the open or through a building, and the thinnest its line is drawn, pixels. */
-const RUN_COLOURS = { open: '#ff7a3d', building: '#d45cff' } as const;
-const BUILDING_RUNS = new Set(['keep', 'mine', 'undercroft']);
-const RUN_THINNEST_PX = 3;
-/** A run's width either side of its line, metres, as the layout crate cuts its narrowest kind. */
-const RUN_HALF_M = 2.5;
 /** The layout crate's widths, metres, the colours of the two tiers of way, and the thinnest each is drawn, pixels,
  *  so a way stays seen from afar and a track still reads wider than a footpath. */
 const PATHS = {
@@ -61,8 +50,6 @@ export const LAYOUT_LEGEND: readonly (readonly [string, string])[] = [
   ['Village street', WAYS.Street.colour],
   ['Village lane', WAYS.Lane.colour],
   ['Section', RING_COLOUR],
-  ['Run in the open', RUN_COLOURS.open],
-  ['Run through a building', RUN_COLOURS.building],
   ...Object.entries(SITE_COLOURS).map(
     ([kind, colour]) => [`${kind[0]?.toUpperCase()}${kind.slice(1)} site`, colour] as const,
   ),
@@ -77,7 +64,7 @@ const SITE_NAMES_FROM_PX = 600;
 const AREA_NAME_FROM_PX = 24;
 const CIRCLE_POINTS = 48;
 /** The sites drawn as rings at their reach, once a ring is this wide on screen, pixels. */
-const RINGED = new Set(['event', 'foes']);
+const RINGED = new Set(['foes']);
 const RING_FROM_PX = 12;
 
 const circle = (project: Project, [x, y]: readonly [number, number], radius: number) =>
@@ -141,24 +128,7 @@ export function layoutMarks(
       const width = Math.max(thinnestPx, Math.round(widthM * pixelsPerMetre * 10) / 10);
       if (way.box) below.push({ shape: 'line', runs: way.runs, closed: false, colour, width, casing: true });
     }
-    for (const run of layout.runs) {
-      const colour = BUILDING_RUNS.has(run.kind) ? RUN_COLOURS.building : RUN_COLOURS.open;
-      const way = pathThrough(
-        run.line.map(([x, y]) => project(x, y)),
-        false,
-      );
-      const width = Math.max(RUN_THINNEST_PX, Math.round(2 * RUN_HALF_M * pixelsPerMetre * 10) / 10);
-      if (way.box) below.push({ shape: 'line', runs: way.runs, closed: false, colour, width, casing: true });
-      for (const beat of run.beats) {
-        const edge = pathThrough(circle(project, beat.at, beat.radius));
-        if (edge.box)
-          below.push({ shape: 'line', runs: edge.runs, closed: edge.closed, colour, width: 1.5, dash: [3, 3] });
-      }
-      const door = project(...run.door);
-      if (door) dots.push({ shape: 'dot', ...door, radius: 5, fill: SITE_COLOURS.door ?? colour, stroke: '#000000cc' });
-      const mouth = run.line[0] && project(...run.line[0]);
-      if (mouth) labels.place(mouth.x, mouth.y - 8, `${run.name} · ${run.kind}`, colour);
-    }
+
     below.push({
       shape: 'line',
       runs: outline.runs,
@@ -177,8 +147,7 @@ export function layoutMarks(
       const spot = project(...site.at);
       if (!spot) continue;
       const colour = SITE_COLOURS[site.kind] ?? '#cccccc';
-      // An event's ground and where foes hold it lie round an area's middle, under its name: they are drawn as
-      // rings at their reach, the foes' inside the event's where both hold one area.
+      // Where foes hold ground lies round an area's middle, under its name: it is drawn as a ring inside its reach.
       const reach = site.radius * (site.kind === 'foes' ? 0.8 : 1);
       const held = RINGED.has(site.kind) && reach * pixelsPerMetre >= RING_FROM_PX;
       const ring = held ? pathThrough(circle(project, site.at, reach)) : null;
@@ -189,14 +158,13 @@ export function layoutMarks(
           closed: ring.closed,
           colour,
           width: 2.5,
-          ...(site.kind === 'event' ? { dash: [6, 3] } : {}),
         });
       else dots.push({ shape: 'dot', ...spot, radius: 4, fill: colour, stroke: '#000000cc' });
-      // A gate's and a landing's names are their areas', and an event's or foes' would repeat their area's: a
-      // resource is named by what it holds, the rest by their kind. A ring's name stands on its edge.
+      // A gate's and a landing's names are their areas'; the rest are named by their kind. A ring's name stands on
+      // its edge.
       const [nameX, nameY] = ring?.box ? [spot.x, ring.box.top - 3] : [spot.x, spot.y - 7];
       if (span(box) >= SITE_NAMES_FROM_PX && site.kind !== 'gate' && site.kind !== 'landing')
-        labels.place(nameX, nameY, site.kind === 'resource' ? (site.holds ?? site.kind) : site.kind, colour);
+        labels.place(nameX, nameY, site.kind, colour);
     }
   }
   return { below, dots };

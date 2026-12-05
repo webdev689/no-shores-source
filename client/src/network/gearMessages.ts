@@ -8,7 +8,6 @@ import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
 import { FOREST_ASKS, type ForestGearState, trekOf } from './forestMessages.ts';
 import { FISH_ASKS, type FishState, fishOf } from './fishMessages.ts';
 import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMessages.ts';
-import type { PatrolState } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
 import { type AthericGearState, athericBountiesOf } from './athericMessages.ts';
 import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
@@ -141,10 +140,7 @@ export const ASKS = {
   takeLodestone: 82,
   dropLodestone: 83,
   enterBreach: 84,
-  /** A fast travel to one of the node's landing zones, by its number in `node`, which the room answers (116 yes, or
-   *  as a return to the ship is refused, and 100 for a zone the node has not). */
-  fastTravel: 97,
-  takePatrol: 98,
+  // 97 and 98 are retired: never reused.
   /** A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`). */
   whistle: 102,
   /** An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere. */
@@ -282,7 +278,6 @@ export interface GearState
     AthericGearState,
     ForestGearState,
     FindState,
-    PatrolState,
     FurnitureState,
     FishState {
   readonly xp: bigint;

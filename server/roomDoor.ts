@@ -109,8 +109,9 @@ export interface RoomDoor {
   qaHostile(metres: number): boolean | null;
   /** A new player's number, or 0 when the room is full or its node locked. */
   join(): number;
-  /** A new player's number, standing before the door of the open patrol's entrance numbered `entrance`, facing away
-   *  from it; 0 when the room is no patrol, has no such entrance, is full or its node locked. */
+  /** A new player's number, standing before the door of the open node's entrance numbered `entrance` (an Elite
+   *  Dungeon's, a hub town's gate's mission mouth, an outpost's Delve Gate), facing away from it; 0 when the room has
+   *  no such entrance, is full or its node locked. */
   joinAt(entrance: number): number;
   /** Stands a player who joined before an entrance at the room's next spawn instead, as an ordinary join. */
   standAtSpawn(player: number): boolean;

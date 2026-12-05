@@ -225,13 +225,3 @@ test('through a passage’s mouth, or by a lamp’s Home, the way between zones 
   assert.equal(next(passing, { kind: 'shut', why: 'Shut.' }).mode, 'loading', 'a room shut on the way sends them back');
   assert.equal(onTheSea(passing), false);
 });
-
-test("across from one of an island's patrol zones to another, the way between them passing as a passage's does", () => {
-  // Two patrol zones of one island, the glade and the grove, as the bake writes a crossing between them.
-  const crossing = next({ mode: 'foot', node: 'glade' }, { kind: 'cross', node: 'grove', name: 'The Grove' });
-  assert.deepEqual(crossing, { mode: 'passing', then: { mode: 'foot', node: 'grove' } });
-  assert.deepEqual(next(crossing, { kind: 'loaded' }), { mode: 'foot', node: 'grove' });
-  assert.deepEqual(next({ mode: 'sea' }, { kind: 'cross', node: 'grove', name: 'The Grove' }), {
-    mode: 'sea',
-  });
-});

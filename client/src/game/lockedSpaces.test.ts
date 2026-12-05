@@ -9,7 +9,7 @@ import { type WorldData, arrivalAt } from './worldData.ts';
 /** No draws read yet: the panel says what the island holds alone. */
 const NO_FACTS = { activities: null, gates: null, named: (id: string) => id };
 
-/** A port city's island, its city `id` and `name`, `ruined` or living, with its social space and one patrol. */
+/** A port city's island, its city `id` and `name`, `ruined` or living, with its social space and one town. */
 const cityIsland = (id: string, name: string, ruined: boolean) => {
   const where = { continent: 'continent-4', ring: [], spawns: [], centre: [0, 0] as const };
   return {
@@ -17,7 +17,7 @@ const cityIsland = (id: string, name: string, ruined: boolean) => {
     plan: { id, name, harbour: [0, 0], ruined, social: { moorings: [] } },
     nodes: [
       { ...where, id: `${id}-social`, kind: 'social', name },
-      { ...where, id: `${id}-patrol`, kind: 'patrol', name: 'Dunes' },
+      { ...where, id: `${id}-dunes`, kind: 'social', name: 'Dunes' },
     ],
   } as unknown as Parameters<typeof islandPanelOf>[0];
 };

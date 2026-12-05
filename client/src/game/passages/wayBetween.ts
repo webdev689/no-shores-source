@@ -1,5 +1,5 @@
 // The way between two places on an island played while the room gone to is joined, never the veil: through a passage
-// zone's mouth, a lamp's Home, or a crossing gate between two patrol zones. Its rails are passageWay.ts's; this keeps
+// zone's mouth or a lamp's Home. Its rails are passageWay.ts's; this keeps
 // the way under way, its clock and the flow's `passing`: the character walks into the mouth taken before the room is
 // left, and once the room gone to has stood the body and the place is drawn whole unseen under the island, the way
 // comes down to it in the place's own frame and the character walks in, the camera handed over to the foot's.
@@ -45,7 +45,7 @@ export interface WayHost {
  *  player stands), the mouth taken in the frame the player stands in (none: no walk into one), and whether the
  *  place gone to is open to the sky (false under ground). */
 export interface WayPlayed {
-  readonly happening: Extract<Happening, { kind: 'onward' | 'home' | 'cross' }>;
+  readonly happening: Extract<Happening, { kind: 'onward' | 'home' }>;
   readonly come: readonly Point2[];
   readonly to: Point2;
   readonly framed: readonly Point2[];
@@ -169,14 +169,6 @@ export class WayBetween {
       eye[2] - Math.sin(shot.pitch),
     ];
     return { eye, look, fov: shot.fov };
-  }
-
-  /** Across a crossing gate from the patrol zone at `from` to the one at `to`, framed on the two, both in the world's
-   *  own frame, while `work` joins the far zone's room; false for any other happening, which is not a way's. */
-  cross(happening: Happening, from: Point2, to: Point2, work: () => Promise<void>): boolean {
-    if (happening.kind !== 'cross') return false;
-    this.play({ happening, come: [from], to, framed: [from, to], place: happening.name }, work);
-    return true;
   }
 
   /** One frame of the way, `seconds` long: the camera's shot over the island, `place` while the place is drawn as on

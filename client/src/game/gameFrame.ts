@@ -22,7 +22,6 @@ import { PERF, perfOn, PerfMeter } from '../perfMeter.ts';
 import { autoChosen, heardFrame } from './renderScale.ts';
 import type { Foot } from './foot.ts';
 import { type Fallen, ReviveNotices } from './footRevive.ts';
-import { PatrolNews, patrolTracked } from './patrolTasks.ts';
 import { contextOf, interfaceKeys, withoutTaken } from './gameKeys.ts';
 import { gearScreenOpen } from './gearWindow.ts';
 import { stripOf, withFollow, withMapAndChat } from './hints.ts';
@@ -45,10 +44,8 @@ import { standingDrawers } from './standingDrawers.ts';
 import { clearOfEye, heldHud } from './welcome/afterStory.ts';
 import type { StoryHost } from './prologue/host.ts';
 import { TOLD_MS } from './tripBack.ts';
-import { gateWay } from './gates.ts';
 import { mooredShips, shipsLying } from './moorings.ts';
 import { HarbourShips } from './harbourShips.ts';
-import { nodeCardsAt } from './nodeCards.ts';
 import { keeperLit } from './overheadMarks.ts';
 import { HULLS } from '../water/hullMask.ts';
 import { chatInRun, chatOpen, holdOnPlayer, platedPlayers, socialUp } from './social/social.ts';
@@ -138,7 +135,6 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
   /** An ally down, a revive given or taken, a checkpoint reached: told over the middle of the view on foot. */
   const reviveNotices = new ReviveNotices();
   const bossMoments = new BossMoments();
-  const patrolNews = new PatrolNews();
   const harbour = new HarbourShips();
 
   const footFrame = (here: Foot, controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
@@ -302,9 +298,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const players = plated.map((each) => (marked.has(each.id) ? { ...each, marked: true } : each));
     const questShown = { ...shown, fight: { ...shown.fight, foes, questAt, players } };
     const fight = footView.frame(here, questShown, seconds, { size, viewport, groundAt: here.groundAt });
-    // Use held on another player opens their menu, where it does nothing else (a deed or a gate) and no menu or map is
-    // up.
-    const offered = !paused && !looking && !here.fallen && !hud.usePrompt.showing && !playing.through;
+    // Use held on another player opens their menu, where it does nothing else (a deed) and no menu or map is up.
+    const offered = !paused && !looking && !here.fallen && !hud.usePrompt.showing;
     holdOnPlayer(footView.playerPlates, offered, heard.held('use'), clock, {
       width: size.width / interfaceScale(devicePixelRatio),
     });
@@ -347,28 +342,20 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       edge: looking || told || playing.after.reel ? 0 : LOW_HEALTH.grey,
     };
     const ships = [...moored.ships, ...fleet.ships];
-    // Each material node as the forge draws it, standing while the room stands it for the player, or gathered.
-    const nodes = nodeCardsAt(
-      here.node.resources ?? [],
-      here.gear?.gear ?? null,
-      (x, y) => here.groundAt(x, y) ?? body.z,
-    );
     const walking = quests.cards(shown.shot.eye, clock);
     const crews = parts.crews.cards(ships, shown.shot, viewport.height, seconds, clock);
     // While she speaks, none but her and the player stands within reach of the tour's eye.
-    const near = [...shown.figures, ...nodes, ...walking, ...crews];
+    const near = [...shown.figures, ...walking, ...crews];
     const cards = [...(eye ? clearOfEye(near, eye, here.ownFigure) : near), ...met];
     const you = {
       // The map's arrow points the way the player looks, as the land's does.
       ...{ feet: [body.x, body.y, body.z] as const, facing: walker.player.yaw, name: '', seconds },
       sheet: helmMap.sheet,
     };
-    // Under ground a node (a vein's) stands among the figures, lit by the torches as they are.
-    const below = nodes.length > 0 ? { ...shown, figures: [...shown.figures, ...nodes] } : shown;
     // On a phone under the menu nothing of the world shows: its opaque scrim covers the margin (`screenNode`).
     if (worldHidden()) {
       // Not drawn.
-    } else if (here.dungeon) parts.dungeons.draw(here, below, size, clock, fight, hands, more, carried, you);
+    } else if (here.dungeon) parts.dungeons.draw(here, shown, size, clock, fight, hands, more, carried, you);
     else if (underground) parts.dungeons.drawRun(shown, size, clock, fight, parts.eventProps, hands, more, carried);
     else scene.draw(shown.shot, size, clock, seconds, standing(ships, cards, fight), more);
     showStanding(shown.standing, here.fell);
@@ -378,11 +365,6 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       here.node.name,
       run || placeWords(here.node, here.roomName, here.held.revives, here.held.darkness, chests),
     );
-    // As E's other use, a gate takes no one while a menu or the held map is up, the player is down, in a dungeon or a
-    // home's or a cabin's room.
-    const gated = paused || looking || here.fallen || here.mapless;
-    playing.through = gated ? null : gateWay(playing.landmass, here.node.id, [body.x, body.y]);
-    hud.passageOffer(playing.through?.offer ?? null);
     // N raises a map on foot unless a menu is up, the player has fallen or is in a Breach's run, as `openMap` has it:
     // in a dungeon, the dungeon's.
     const mapless = paused || here.fallen || (here.run !== null && !here.dungeon);
@@ -391,9 +373,8 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const placing = placingStrip();
     // Fallen in a Breach, the camera follows the company: its key, naming whom, is shown while anyone may be followed.
     const strip = here.followable !== null ? withFollow(shown.hints, here.followable) : shown.hints;
-    const zones = (here.node.landings?.length ?? 0) > 1;
     const keys = mapless ? strip : withMapAndChat(strip, !here.node.dwelling);
-    hud.strip(looking ? stripOf(zones ? 'landZones' : 'landMap') : (placing ?? keys));
+    hud.strip(looking ? stripOf('landMap') : (placing ?? keys));
     // The leave held through takes the player to their ship: not under a window, the sheet, the held map or the chat,
     // nor while she speaks; fallen, it says why not.
     const refused = here.fallen ? refusedWords(FALLEN) : null;
@@ -403,17 +384,10 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // The quest's mark gives way to the map, as the fight's display does.
     hud.marks(looking ? [] : quests.marks(shown.shot, viewport, [body.x, body.y], parts.groundAt));
     // The tracker is set once a frame, so a forest's steps stand in it unblinking, in the quest's place.
-    hud.tasks.show(parts.forest.tracker() ?? patrolTracked(here.gear?.gear) ?? quests.tracked);
+    hud.tasks.show(parts.forest.tracker() ?? quests.tracked);
     const nameOf = (id: number) => (here.fight.others.has(id) ? (here.otherPlayers.plateOf(id)?.name ?? '') : null);
     reviveNotices.hear(shown.fight.events, here.fight.player, nameOf, performance.now());
-    const patrols = patrolNews.hear(here.gear?.gear);
-    hud.toast(
-      ...toldNow(),
-      ...reviveNotices.lines(performance.now()),
-      ...patrols,
-      ...playing.lore.toasts,
-      ...(shown.said ?? []),
-    );
+    hud.toast(...toldNow(), ...reviveNotices.lines(performance.now()), ...playing.lore.toasts, ...(shown.said ?? []));
     heldHud(hud, footView, told);
     hideSeaHud(hud);
     hud.note(here.roomNote);

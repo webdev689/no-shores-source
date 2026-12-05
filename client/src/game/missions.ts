@@ -55,18 +55,11 @@ export function bossAt(place: string): Mission | null {
   return MISSIONS.find((mission) => mission.boss.place === place) ?? null;
 }
 
-/** Where a mission's tile lands the player: its node, at the landing zone its file names (none where the node has no
- *  landing of that name, so it lands as the node's own tile does); null for no mission of that id, or a node not among
- *  `nodes`. */
-export function missionLanding(
-  id: string,
-  nodes: readonly { readonly id: string; readonly landings?: readonly { readonly name: string }[] }[],
-): { readonly node: string; readonly zone: number | undefined } | null {
+/** The node a mission's tile lands the player at, as the node's own tile does; null for no mission of that id, or a
+ *  node not among `nodes`. */
+export function missionLanding(id: string, nodes: readonly { readonly id: string }[]): string | null {
   const mission = MISSIONS.find((each) => each.id === id);
-  const node = mission && nodes.find((each) => each.id === mission.node);
-  if (!mission || !node) return null;
-  const zone = node.landings?.findIndex((landing) => landing.name === mission.landing) ?? -1;
-  return { node: node.id, zone: zone < 0 ? undefined : zone };
+  return (mission && nodes.find((each) => each.id === mission.node)?.id) ?? null;
 }
 
 /** The mission a goal is done in: at its mouth (its node's place) or anywhere in its run; null for any other goal. */

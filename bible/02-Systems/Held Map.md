@@ -28,8 +28,6 @@ code:
   - client/src/heldmap/mapLayout.ts#handsCover
   - client/src/heldmap/mapKey.ts#keyPlace
   - client/src/game/worldShown.ts#worldShown
-  - client/src/heldmap/zoneMap.ts#paintZoneMap
-  - client/src/heldmap/zoneMap.ts#zoneView
   - client/src/game/worldShown.ts#offCoast
   - client/src/overworld/seaRoute.ts#COURSE_POINTS
   - client/src/game/landMap.ts#landSheetOf

@@ -75,7 +75,7 @@ const atMost = (rows: readonly StripRow[], most: number): readonly StripRow[] =>
   rows.length > most ? [...rows.slice(0, most - 1), ...rows.slice(-1)] : rows;
 /** What stands at the view's foot that the key strip stands over where it would cover it, by id: the prompt in the
  *  middle only on a view narrow enough for the two to meet. */
-const UNDER_STRIP = ['fight-arms', 'sea:bar', 'sea:ask', 'foot:gate', 'hud:wheel', 'hud:passage', PROMPT_ID];
+const UNDER_STRIP = ['fight-arms', 'sea:bar', 'sea:ask', 'foot:gate', 'hud:wheel', PROMPT_ID];
 
 /** The screen's edge darkened toward black, as a radial gradient over the whole view clear to 35% of the way out: drawn
  *  small and stretched, its steps too fine to see. */
@@ -150,7 +150,6 @@ export class Hud {
   private seaPlatesAt = now();
   private marksShown: readonly ScreenMark[] = [];
   private panel: ShipPanel | null = null;
-  private passage: string | null = null;
   /** While a cutscene holds the view: the use prompt, the toasts and a gate's offer stand aside. */
   quiet = false;
   private wheel: string | null = null;
@@ -159,7 +158,6 @@ export class Hud {
   private markChosen: (id: string) => void = () => undefined;
   private manageWanted: () => void = () => undefined;
   private wheelWanted: () => void = () => undefined;
-  private passageWanted: () => void = () => undefined;
 
   /** Names the place the player is in. */
   place(title: string, kind: string): void {
@@ -286,16 +284,6 @@ export class Hud {
   /** Manage's panel over its deck: its name, and each part of it; null hides it. */
   shipPanel(panel: ShipPanel | null): void {
     this.panel = panel;
-  }
-
-  /** Offers the way through the gate the player stands in (its words), or takes the offer away (null). */
-  passageOffer(words: string | null): void {
-    this.passage = words;
-  }
-
-  /** What the offer of a way through a gate does. */
-  onPassage(take: () => void): void {
-    this.passageWanted = take;
   }
 
   /** Offers the helm at its wheel, or a cabin's doors, in their words, or takes the offer away. */
@@ -436,9 +424,6 @@ export class Hud {
           },
       !phone && statusNode(view, this.status),
       this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted(), rise),
-      !this.quiet &&
-        this.passage !== null &&
-        offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted(), rise),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,

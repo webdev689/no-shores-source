@@ -22,9 +22,6 @@ const CHANNELS = 4;
 const FLAGS = 3;
 /** How far a distance reaches each way in a byte, metres: 128 at the edge, 32 a metre. */
 const REACH_M = 4;
-/** The runs through a building, whose floors are laid, and how far either side of their way, metres. */
-const RUN_FLOORS = new Set(['keep', 'mine', 'undercroft']);
-const RUN_FLOOR_HALF_M = 3;
 /** The channel each square is laid in: a market paved, a field's ploughed earth as dirt; a green and a clearing keep
  *  the land's own ground. */
 const SQUARE_CHANNELS: Readonly<Partial<Record<Square['kind'], number>>> = { Market: 1, Field: 0 };
@@ -177,14 +174,6 @@ export function paintOfLayouts(
     for (const verge of layout.hub?.verges ?? [])
       for (let k = 0; k + 1 < verge.points.length; k++)
         layLine(0, verge.points[k], verge.points[k + 1], verge.width / 2);
-    // A building run's floor: a keep's and an undercroft's paved, a mine's trodden earth, over its beats and along
-    // its passages as wide as its rooms and galleries.
-    for (const run of layout.runs ?? []) {
-      if (!RUN_FLOORS.has(run.kind)) continue;
-      const channel = run.kind === 'mine' ? 0 : 1;
-      for (const beat of run.beats) layLine(channel, beat.at, beat.at, beat.radius * 0.9);
-      for (let k = 0; k + 1 < run.line.length; k++) layLine(channel, run.line[k], run.line[k + 1], RUN_FLOOR_HALF_M);
-    }
   }
   for (const [layout, box] of chalkBoxes)
     paintChalk(layout, box, layouts, { west, north, texelM, width, height }, [texels, channels]);

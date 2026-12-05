@@ -126,7 +126,7 @@ export function nodeAddress(
   const walked = walkRoom(node.id);
   if (walked) enteringCopy();
   const room = (breach !== undefined && testZoneOf(breach)) || walked || nodeRoom(node, seas, guild);
-  return `${context.rooms(room)}${joinAsk(asked, node.across, node.landedAt)}`;
+  return `${context.rooms(room)}${joinAsk(asked)}`;
 }
 
 /** Where a player arrives on a patrol leaving one of its dungeons: before entrance `number`'s door, facing out; or
@@ -215,14 +215,11 @@ export interface Held {
 }
 
 /** What a join into a node's room asks of it besides: to stand before an entrance's door, coming out of its dungeon,
- *  or at the gate of the Breach's run the player was launched for (`arrivalQuery`), or at the gate toward the patrol
- *  zone `across` they came from, or at the landing zone `landedAt` chosen on its map; or to stand where the kept
+ *  or at the gate of the Breach's run the player was launched for (`arrivalQuery`); or to stand where the kept
  *  character left this social space, logging back in (`relog.ts`). */
-export const joinAsk = (asked?: AtEntrance | 'relog', across?: string, landedAt?: number): string => {
+export const joinAsk = (asked?: AtEntrance | 'relog'): string => {
   if (asked === 'relog') return '?relog=1';
-  if (asked) return arrivalQuery(asked);
-  if (across) return `?from=${encodeURIComponent(across)}`;
-  return landedAt === undefined ? '' : `?landing=${landedAt}`;
+  return asked ? arrivalQuery(asked) : '';
 };
 
 /** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear, and the

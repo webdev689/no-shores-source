@@ -36,7 +36,6 @@ code:
   - client/src/combat/marksOver.ts#marksSeen
   - client/src/game/footGround.ts#standOn
   - client/src/game/plazaLife.ts#PlazaLife
-  - client/src/game/zoneFolk.ts#ZoneFolk
   - client/src/game/usePrompt.ts#UsePrompt
   - client/src/game/footTrips.ts#tripAt
   - client/src/game/dungeonTrips.ts#dungeonTrips

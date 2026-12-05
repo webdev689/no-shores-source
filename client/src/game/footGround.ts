@@ -55,27 +55,12 @@ export function seenCourse(opened: Opened, node: NodeInfo, send: (blocks: readon
   return course;
 }
 
-/** A node's file as the bake writes it, for a room in the page: its section, its resource places, its foes' sites and
- *  window rect, the window of the land cut there, its boxes, the places its layout names and its runs' ways in, so the
- *  room judges a quest's reach and stands its foes as the servers' rooms do, and a hub town's ride's end into its
- *  forest. */
+/** A node's file as the bake writes it, for a room in the page: its section and window rect, the window of the land
+ *  cut there, its boxes, the places its layout names and its paths, so the room judges a quest's reach as the servers'
+ *  rooms do, and a hub town's ride's end into its forest. */
 export function nodeText(node: NodeInfo, rect: Rect, ground: string, boxes: readonly Block[]): string {
   const box = boxes.map((block) => [block.minX, block.minY, block.maxX, block.maxY, block.top, block.bottom]);
-  const {
-    id,
-    kind,
-    continent,
-    ring,
-    spawns,
-    places = [],
-    doors = [],
-    foes = [],
-    paths = [],
-    landings = [],
-    beacons = [],
-    forest,
-  } = node;
-  const resources = (node.resources ?? []).map((site) => site.at);
+  const { id, kind, continent, ring, spawns, places = [], paths = [], forest } = node;
   const ride = forest ? `,"forest":${JSON.stringify(forest)}` : '';
-  return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"landings":${JSON.stringify(landings)},"beacons":${JSON.stringify(beacons)},"resources":${JSON.stringify(resources)},"foes":${JSON.stringify(foes)},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"doors":${JSON.stringify(doors)},"paths":${JSON.stringify(paths)},"ground":${ground}${ride}}`;
+  return `{"id":${JSON.stringify(id)},"kind":${JSON.stringify(kind)},"continent":${JSON.stringify(continent)},"ring":${JSON.stringify(ring)},"spawns":${JSON.stringify(spawns)},"bounds":${JSON.stringify(rect)},"boxes":${JSON.stringify(box)},"places":${JSON.stringify(places)},"paths":${JSON.stringify(paths)},"ground":${ground}${ride}}`;
 }

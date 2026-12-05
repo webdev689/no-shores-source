@@ -38,7 +38,6 @@ export interface Controlled {
   readonly manage: () => void;
   readonly leaveHelm: () => void;
   readonly takeHelm: () => void;
-  readonly goThrough: () => void;
   /** Does what the island's panel's chosen entry does (`islandPanel.ts`), its first's with none chosen. */
   readonly landAt: (id: string | null) => void;
   /** Closes a panel standing in the island's tiles' place (a patrol zone's map of its landing zones); whether one
@@ -168,7 +167,6 @@ export function listenForControls(game: Controlled): void {
       sea.sighted?.ask('repair');
     else if (acts('use') && flow.mode === 'sea' && sea?.fight && fightAsk(sea) === 'board') input.lock();
     else if (acts('use') && sea?.aboard.walking) game.takeHelm();
-    else if (acts('use') && flow.mode === 'foot' && playing.through) game.goThrough();
     else if (acts('use') && flow.mode === 'foot') playing.foot?.use();
     // Over the island's tiles, as no window above them hears it; a tile the keys or the pad focused is pressed by the
     // interface itself, so Enter acts once.

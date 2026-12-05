@@ -38,35 +38,19 @@ export interface NodeInfo {
   readonly posts?: readonly Post[];
   /** A patrol area or mission no one may enter until a pass is done on it (`sitesOf`). */
   readonly locked?: boolean;
-  /** A patrol area's resource places (where, and the island's resource they hold), where its room's nodes stand, in
-   *  its layout's order. */
-  readonly resources?: readonly { readonly at: Point; readonly holds?: string }[];
   /** A sea's island: its kind (cove, ruin, quarry), and its wrecks where they lie, in its plan's order. */
   readonly isle?: string;
   readonly wrecks?: readonly Point[];
-  /** A patrol area's foes' sites, its territories, where its room stands groups (`laidNodes`). */
-  readonly foes?: readonly Point[];
-  /** A patrol area's folk sites, where no foe holds the ground and its guards and townsfolk walk (`zoneFolk`). */
-  readonly folk?: readonly { readonly at: Point; readonly radius: number }[];
   /** The places its layout names, which a quest's goals stand at (layouts.ts `placesOf`); none for a node not laid. */
   readonly places?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
   /** Its runs' sealed doors by name (layouts.ts `doorsOf`), where its room lays the passages' mouths. */
   readonly doors?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
   /** Its layout's paths, each its points, along which its room lays where the fallen stand again (respawns.rs). */
   readonly paths?: readonly (readonly Point[])[];
-  /** A patrol area's chest places and its props, of which a room playing alone keeps those that hold things
-   *  (layouts.ts `findsOf`). */
-  readonly chests?: readonly (readonly [number, number, number])[];
-  readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
-  /** Gone to across a crossing gate, the patrol area crossed from: its room stands the player at its gate toward it. */
-  readonly across?: string;
-  /** A patrol area's landing zones, each named for the place nearest it, where a body lands: its landing's first
-   *  (layouts.ts `landingsOf`). */
+  /** Where a player may be stood on arriving, each named, and which of them `landedAt` stands them at in a room
+   *  played in the page: a home's door, come out of the home (`decor/dwellingTrips.ts`). */
   readonly landings?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
-  /** Landed at from the sea, the landing zone chosen on its map, by its number: its room stands the player there. */
   readonly landedAt?: number;
-  /** A patrol area's patrol beacons where its brief asks for patrol tasks, for a room played alone in the page. */
-  readonly beacons?: readonly Point[];
   /** An explore hub's ride's end into its forest, where a trip sets out and comes home. */
   readonly forest?: Point;
   /** An explore hub's Pathway Gate, where its missions are begun: the arch's middle and the bearing into the town
@@ -74,7 +58,8 @@ export interface NodeInfo {
   readonly pathway?: readonly [number, number, number];
 }
 
-/** Where a node landed at from the sea stands the player: at the landing zone chosen on its map; none for none. */
+/** Where a node arrived at stands the player in a room played in the page: at the place `landedAt` names; none for
+ *  none. */
 export const landedOn = (node: Pick<NodeInfo, 'landings' | 'landedAt'>): Point | undefined =>
   node.landedAt === undefined ? undefined : node.landings?.[node.landedAt]?.at;
 

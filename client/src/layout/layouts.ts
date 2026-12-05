@@ -39,26 +39,10 @@ export interface LayoutArea {
 /** A site a layout marks (the layout crate's `Site`): what it is for, where, how much ground it takes, and what it
  *  holds or leads to. */
 export interface LaidSite {
-  readonly kind:
-    'landing' | 'gate' | 'event' | 'beacon' | 'resource' | 'foes' | 'objective' | 'door' | 'chest' | 'folk';
+  readonly kind: 'landing' | 'gate' | 'foes';
   readonly at: Point;
   readonly radius: number;
   readonly holds?: string;
-  /** Where a resource's node stands: before its dressing, toward its path; none off the section's floor. */
-  readonly node?: Point;
-  /** Which way a chest's place faces, radians clockwise from north. */
-  readonly facing?: number;
-}
-
-/** A run breaking off a patrol area, as the layout crate writes it: its kind, its mouth, its line and its beats. */
-export interface LaidRun {
-  readonly name: string;
-  readonly kind: string;
-  readonly place: string;
-  readonly mouth: Point;
-  readonly line: readonly Point[];
-  readonly beats: readonly { readonly at: Point; readonly radius: number; readonly level: number }[];
-  readonly door: Point;
 }
 
 /** An explore hub's town (the layout crate's `explore_hub::Hub`): its drawn ring's bounds (read as a city's plaza's
@@ -91,10 +75,6 @@ export interface NodeLayout {
   readonly theme: string;
   readonly ring: readonly Point[];
   readonly spawns: readonly Point[];
-  /** Where a body stands at each of its landing zones, its landing's first; none written when it has none. */
-  readonly landings?: readonly Point[];
-  /** Where its brief asks for patrol tasks, its patrol beacons, a task taken at each; none written when it has none. */
-  readonly patrol_beacons?: readonly Point[];
   readonly areas: readonly LayoutArea[];
   readonly paths: readonly LaidPath[];
   readonly sites: readonly LaidSite[];
@@ -107,8 +87,6 @@ export interface NodeLayout {
   /** The rooms of the buildings walked into: linings, floors, ceilings, stairs. */
   readonly rooms: readonly Solid[];
   readonly pads: readonly Pad[];
-  /** The linear combat areas breaking off a patrol area; none written when it has none. */
-  readonly runs?: readonly LaidRun[];
   /** The kinds of its climate's nature it plants and where each stands, and how much each is grown over its kind
    *  where it is (an explore hub's great trees); none written when it plants none. */
   readonly plantings?: readonly { readonly kind: string; readonly points: readonly Point[]; readonly scale?: number }[];
@@ -126,42 +104,16 @@ export interface NodeLayout {
 /** The track's and the footpath's widths, metres, as the layout crate lays them. */
 export const PATH_WIDTH_M = { track: 4.5, footpath: 2.6 } as const;
 
-/** A place a quest names in a node: one of its areas, or one of its runs at its mouth. */
+/** A place a quest names in a node: one of its areas. */
 export interface NodePlace {
   readonly name: string;
   readonly at: Point;
   readonly radius: number;
 }
 
-/** How far a run's place reaches round its mouth, metres, as the bake has it. */
-export const RUN_REACH_M = 25;
-
-/** A layout's places, as its node file names them for the rules: each area within its radius, then each run within
- *  `RUN_REACH_M` of its mouth, but a run whose name an area has already (Moorhold is both), which the area keeps. */
-export function placesOf(layout: Pick<NodeLayout, 'areas' | 'runs'>): NodePlace[] {
-  const areas = layout.areas.map(({ name, at, radius }) => ({ name, at, radius }));
-  const runs = (layout.runs ?? []).filter((run) => !areas.some((area) => area.name === run.name));
-  return [...areas, ...runs.map(({ name, mouth }) => ({ name, at: mouth, radius: RUN_REACH_M }))];
-}
-
-/** A layout's landing zones, each named for the place nearest it, where a body lands, as the bake's `landings_of`
- *  writes them for its rooms. */
-export function landingsOf(layout: Pick<NodeLayout, 'areas' | 'landings'>): NodePlace[] {
-  const named = layout.areas.filter((area) => area.name !== '');
-  return (layout.landings ?? []).flatMap((stand) => {
-    const far = (area: LayoutArea) => Math.hypot(area.at[0] - stand[0], area.at[1] - stand[1]);
-    const nearest = named.reduce<LayoutArea | null>(
-      (best, area) => (!best || far(area) < far(best) ? area : best),
-      null,
-    );
-    return nearest ? [{ name: nearest.name, at: stand, radius: 0 }] : [];
-  });
-}
-
-/** A layout's runs' sealed doors, each its run's name and its door's middle, reached from 0 m, as the bake's
- *  `doors_of` writes them: where its room lays the passages' mouths. */
-export function doorsOf(layout: Pick<NodeLayout, 'runs'>): NodePlace[] {
-  return (layout.runs ?? []).map(({ name, door }) => ({ name, at: door, radius: 0 }));
+/** A layout's places, as its node file names them for the rules: each area within its radius. */
+export function placesOf(layout: Pick<NodeLayout, 'areas'>): NodePlace[] {
+  return layout.areas.map(({ name, at, radius }) => ({ name, at, radius }));
 }
 
 /** A node as the game holds it: its id, its section, its spawns, its section's middle and its places. */
@@ -170,14 +122,8 @@ interface Placed {
   readonly ring: readonly Point[];
   readonly spawns: readonly Point[];
   readonly centre: Point;
-  readonly resources?: readonly { readonly at: Point; readonly holds?: string }[];
-  readonly foes?: readonly Point[];
-  readonly folk?: readonly { readonly at: Point; readonly radius: number }[];
   readonly places?: readonly NodePlace[];
   readonly headings?: Readonly<Record<string, number>>;
-  readonly doors?: readonly NodePlace[];
-  readonly landings?: readonly NodePlace[];
-  readonly beacons?: readonly Point[];
   readonly paths?: readonly (readonly Point[])[];
   /** An explore hub's town as a social space's: its keepers, its townsfolk's ways and posts, its plaza, its houses'
    *  doors, its ride's end into its forest, and its Pathway Gate. */
@@ -191,11 +137,8 @@ interface Placed {
   readonly homes?: readonly HomeDoor[];
 }
 
-/** The drawn nodes with each laid node's section, spawns and places in place of the ring it was drawn with, its
- *  resource places, where its room's nodes stand, every foes' site it lays (its territories: its camps', ruins',
- *  keeps', wrecks', arenas', covens' and caves' areas and its runs' beats), where its room stands groups, each in the
- *  layout's order (as the bake writes them), and its folk sites (its hamlets, farms and mills), where its folk walk; an
- *  explore hub's town as a city's social space's (`socialNode`), so its townsfolk walk and its keepers answer. */
+/** The drawn nodes with each laid node's section, spawns, places and paths in place of the ring it was drawn with;
+ *  an explore hub's town as a city's social space's (`socialNode`), so its townsfolk walk and its keepers answer. */
 export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: readonly NodeLayout[]): Node[] {
   const byId = new Map(layouts.map((layout) => [layout.id, layout]));
   return drawn.map((node) => {
@@ -209,13 +152,8 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
     const centre = frame
       ? ([(frame[0] + frame[2]) / 2, (frame[1] + frame[3]) / 2] as const)
       : ([sum[0] / laid.ring.length, sum[1] / laid.ring.length] as const);
-    const resources = laid.sites.flatMap(({ kind, node, holds }) =>
-      kind === 'resource' && node ? [{ at: node, holds }] : [],
-    );
-    const foes = laid.sites.flatMap(({ kind, at }) => (kind === 'foes' ? [at] : []));
-    const folk = laid.sites.flatMap(({ kind, at, radius }) => (kind === 'folk' ? [{ at, radius }] : []));
     const paths = laid.paths.map((path) => path.points);
-    const [places, doors, landings] = [placesOf(laid), doorsOf(laid), landingsOf(laid)];
+    const places = placesOf(laid);
     const town = laid.hub
       ? {
           stations: laid.hub.stations,
@@ -233,13 +171,7 @@ export function laidNodes<Node extends Placed>(drawn: readonly Node[], layouts: 
       ring: laid.ring,
       spawns: laid.spawns,
       centre,
-      resources,
-      foes,
-      folk,
       places,
-      doors,
-      landings,
-      beacons: laid.patrol_beacons ?? [],
       paths,
       ...town,
     };

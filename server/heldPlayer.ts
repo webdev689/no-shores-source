@@ -10,10 +10,9 @@ export interface HeldPlayer {
   signed: boolean;
   spoke: boolean;
   token: string | null;
-  /** The entrance a player was joined before, or the crossing gate by the node it leads to, until the room learns
-   *  whether they came out of its dungeon or across from that node; and whether they log back in here
-   *  (`?relog=1`), to stand where their kept character left this social space. */
-  door: number | string | null;
+  /** The entrance a player was joined before, until the room learns whether they came out of its dungeon; and
+   *  whether they log back in here (`?relog=1`), to stand where their kept character left this social space. */
+  door: number | null;
   relog?: boolean;
   /** Whether the page is logging in, its first room since the title (`?login=1`), so the character's ammunition is
    *  kept as it was, wherever the log-in puts it. */

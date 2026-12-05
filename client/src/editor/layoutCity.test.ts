@@ -17,7 +17,6 @@ const square = (id: string, west: number): LayoutMarks => ({
   paths: [],
   ways: [],
   sites: [],
-  runs: [],
 });
 
 const MARKS = [square('downs', 0), square('mill', 20_000)];

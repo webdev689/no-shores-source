@@ -9,7 +9,7 @@ import { regionDungeonRoom } from './roomNames.ts';
 
 /** How many dungeons a region offers a day. */
 export const REGION_DUNGEONS = 3;
-/** The styles a region's dungeons are laid in: the six of the patrols' (`dungeon::STYLES`). */
+/** The styles a region's dungeons are laid in: the six (`dungeon::STYLES`). */
 export const REGION_STYLES = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines'] as const;
 /** The tiers as rooms are named by them, by the gear crate's numbers: Normal is written by none. */
 const TIERS = ['normal', 'elite', 'abyss'] as const;
@@ -46,12 +46,11 @@ export function regionDungeons(island: string, region: number, day: number): Reg
 }
 
 /** The tier (0 Normal, 1 Elite, 2 Abyss) a character meets a dungeon named `key` at on `day`: drawn among the `open`
- *  tiers their level opens (1 to 3), each as likely, and never under `least` (a patrol's harder seas). The draw keeps
- *  until the day turns or the character opens another tier. */
-export function drawnTier(key: string, day: number, open: number, least = 0): number {
+ *  tiers their level opens (1 to 3), each as likely. The draw keeps until the day turns or the character opens another
+ *  tier. */
+export function drawnTier(key: string, day: number, open: number): number {
   const tiers = Math.max(1, Math.min(TIERS.length, open));
-  if (least >= tiers) return Math.min(TIERS.length - 1, least);
-  return least + (named(`tier:${key}:${day}:${tiers}`) % (tiers - least));
+  return named(`tier:${key}:${day}:${tiers}`) % tiers;
 }
 
 /** A region's dungeon's room before its run's instance, at `tier`. */

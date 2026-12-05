@@ -35,7 +35,6 @@ code:
   - content/world/briefs.json
   - client/src/layout/layoutPlan.ts#planOfLayouts
   - client/src/game/groundPaint.ts#paintOfLayouts
-  - client/src/layout/passage.ts#passageAt
   - client/src/game/landDrawers.ts#landDrawers
 ---
 # Layouts

@@ -8,17 +8,11 @@ import type { NodeInfo } from './worldData.ts';
 
 const node = (id: string, kind: NodeInfo['kind'], name: string) =>
   ({ continent: 'continent-1', ring: [], spawns: [], centre: [0, 0], id, kind, name }) as unknown as NodeInfo;
-/** Saltmere in two regions: the Beacon Shore holding Overlook, its town Underbough and a patrol zone, the Weirlands a
- *  patrol zone of its own. */
+/** Saltmere in two regions: the Beacon Shore holding Overlook and its town Underbough, the Weirlands no town. */
 const SALTMERE = {
   id: 'continent-1',
   plan: { id: 'overlook', name: 'Overlook', harbour: [0, 0], ruined: false, social: { moorings: [] } },
-  nodes: [
-    node('saltgrass-downs', 'patrol', 'The Saltgrass Downs'),
-    node('underbough', 'social', 'Underbough'),
-    node('weir-fen', 'patrol', 'Weir Fen'),
-    node('overlook-social', 'social', 'Overlook'),
-  ],
+  nodes: [node('underbough', 'social', 'Underbough'), node('overlook-social', 'social', 'Overlook')],
   outline: [],
   regions: regionsOf(
     JSON.stringify([
@@ -27,9 +21,9 @@ const SALTMERE = {
         regions: [
           {
             ...{ name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600] },
-            nodes: ['saltgrass-downs', 'underbough'],
+            nodes: ['underbough'],
           },
-          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['weir-fen'] },
+          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: [] },
         ],
       },
     ]),
@@ -66,7 +60,6 @@ test('the Explore tile lands at its town', () => {
     chosen: () => null,
     facts: () => null,
     named: (id) => id,
-    zoneMap: { sheet: () => assert.fail('a town lands with no map'), parchment: () => null },
     choose: () => undefined,
     back: () => undefined,
     does: {

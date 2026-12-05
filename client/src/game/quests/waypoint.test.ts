@@ -18,7 +18,6 @@ const TEST_ROAD: QuestLine = {
       goals: [
         { kind: 'reach', node: 'saltgrass-downs', place: 'The Tithe Barns', text: 'The Tithe Barns' },
         { kind: 'kill', node: 'saltgrass-downs', place: 'Tithe Camp', count: 5, text: 'Tithe at Tithe Camp' },
-        { kind: 'gather', resource: 'brineglass', count: 3, text: 'Brineglass to gather' },
       ],
     },
     { id: 'catch-tithe-sea', task: 'At sea', goals: [{ kind: 'sea', side: 'tithe', text: 'A Tithe ship beaten' }] },
@@ -97,7 +96,6 @@ const SALTGRASS = node({
   name: 'Saltgrass Downs',
   spawns: [[5000, 0]],
   places: [{ name: 'Saltgrass', at: [5200, 300], radius: 40 }],
-  resources: [{ at: [5100, 100] }, { at: [5900, 900] }],
 });
 const GULLWING = node({ id: 'gullwing-vale', kind: 'patrol', name: 'Gullwing Vale', spawns: [[-8000, 0]] });
 const MAW = node({ id: 'maw-shallows', kind: 'boss', name: 'The Maw of the Shallows', spawns: [[-8100, 50]] });
@@ -209,10 +207,7 @@ test('a goal done at sea points at the nearest of its kind in sight, and says to
   assert.deepEqual(guide(ship, sea([0, 0], { open: () => null }), CHART), { at: null, notes: [LEGS.search] });
 });
 
-test('a goal done anywhere says so and leaves the compass to the next, and gathering points at the nearest materials', () => {
-  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
-  const gathered = guide(storm, land(SALTGRASS, [5000, 0]), CHART);
-  assert.deepEqual(gathered.at, [5100, 100], 'the nearest Brineglass');
+test('a goal done anywhere says so and leaves the compass to the next', () => {
   const cast = QUESTS.flatMap((quest) => quest.tasks.map((task) => ({ quest, task }))).find(({ task }) =>
     task.goals.some((goal) => goal.kind === 'cast'),
   );
@@ -236,30 +231,6 @@ test('inside a dungeon only what stands in it is pointed at, the rest waiting un
   const inside = { inside: true, foes: [{ name: 'High Assessor Corvane', rank: 5, at: [12, 30] as const }] };
   const boss = onTask('test-road', 'face-high-assessor', [1]);
   assert.deepEqual(guide(boss, land(MAW, [10, 10], inside), CHART).at, [12, 30]);
-});
-
-test('gathering points at the materials of the zone the player stands in before another patrol’s', () => {
-  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
-  assert.deepEqual(guide(storm, land(SALTGRASS, [5900, 1000]), CHART).at, [5900, 900]);
-});
-
-test('a gather of brineglass points at a patrol of its own island, never at a nearer one of another resource', () => {
-  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
-  const cairn = node({
-    ...{ id: 'cairn-moor', kind: 'patrol', name: 'Cairn Moor', continent: 'continent-2', spawns: [[-1000, 0]] },
-    resources: [{ at: [-1100, 0] }],
-  });
-  const chart = { ...CHART, nodes: [...CHART.nodes, cairn] };
-  const ashore = guide(storm, land(cairn, [-1000, 0]), chart);
-  assert.deepEqual([ashore.at, ashore.notes.at(-1)], [[5000, 0], LEGS.ship], 'back to the ship, for the Downs');
-  assert.equal(guide(storm, sea([-1200, 0]), chart).notes.at(-1), LEGS.sail('Saltgrass Downs'), 'past Cairn Moor');
-});
-
-test('from the sea, a gather points at a patrol of its island though the world’s nodes carry no resource places', () => {
-  const storm = onTask('test-road', 'take-back-storm', [1, 5]);
-  const world = { ...CHART, nodes: CHART.nodes.map((each) => ({ ...each, resources: undefined })) };
-  const guided = guide(storm, sea([3000, 0]), world);
-  assert.deepEqual([guided.at, guided.notes.at(-1)], [[5000, 0], LEGS.sail('Saltgrass Downs')]);
 });
 
 test('on a sea’s island: its wrecks not yet searched, its leader if it is of the goal’s kind, else back to the ship', () => {
