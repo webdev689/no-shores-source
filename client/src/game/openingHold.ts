@@ -7,7 +7,7 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import { HOLD_STIR_M, type HeldUse } from './footGear.ts';
 import { charge } from './uiSounds.ts';
 
-/** Where the body stands and its health, as a gather reads them each frame. */
+/** Where the body stands and its health, as a hold reads them each frame. */
 export interface Holder {
   readonly at: readonly [number, number];
   readonly health: number;
@@ -38,7 +38,7 @@ export class OpeningHold {
   private readonly letGo: () => void;
   private readonly holder: () => Holder;
 
-  /** `letGo` tells the room a gather is let go of; `holder` reads the body now. */
+  /** `letGo` tells the room a hold is let go of; `holder` reads the body now. */
   constructor(letGo: () => void, holder: () => Holder) {
     this.letGo = letGo;
     this.holder = holder;
@@ -53,7 +53,7 @@ export class OpeningHold {
     this.quiet = charge(use.seconds * 1000);
   }
 
-  /** E released: a gather under way is let go of, and the room told, unless its time was full: the room, counting from
+  /** E released: a hold under way is let go of, and the room told, unless its time was full: the room, counting from
    *  its answer, may still be counting to it. */
   release(): void {
     const held = this.held;

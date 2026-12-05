@@ -159,9 +159,9 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
       rewards: ['vestige', 'cache'],
       modifier: BURN,
       tiers: [
-        row('Normal seas', { state: 'Not taken', standing: 'open' }),
-        row('Elite seas', taken),
-        row('Abyss seas', shut),
+        row('Normal dungeon', { state: 'Not taken', standing: 'open' }),
+        row('Elite dungeon', taken),
+        row('Abyss dungeon', shut),
       ],
       dungeons: ISLES.map(([name, low, high]) =>
         row(name, { about: `Levels ${low} to ${high}`, band: [low, high], yours: low <= 12 && 12 <= high }),

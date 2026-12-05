@@ -477,7 +477,7 @@ count beside it, where no public event's or passage's steps stand; a toast says 
   the prologue. The gear message says whether it is done. On foot the story is behind the page, so it asks each room
   on land whose word says not done to mark it (`Ask::FinishPrologue`): no one is kept out by a prologue that did not
   run.
-- **After the prologue:** the board, the patrols, the dungeon of the day and the Elite Dungeons.
+- **After the prologue:** the board, the patrols and the Elite Dungeons; the dungeon of the day asks its seas alone.
 - **The campaign** is the nine missions that follow the prologue, which is not one of them; finishing the ninth is its
   end. Which island each mission reaches is written with the missions. Until they exist, the prologue stands in for
   the campaign's end, so the week's dungeons open too, each by its level.
