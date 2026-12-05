@@ -123,7 +123,7 @@ test('her task still waiting is asked heard only once this room holds the player
   frame();
   assert.deepEqual(asks, ['64:18'], 'once, when it is theirs and waits on her');
   frame(SOCIAL);
-  const afield = { ...SOCIAL, kind: 'patrol' } as typeof SOCIAL;
+  const afield = { ...SOCIAL, kind: 'field' } as typeof SOCIAL;
   const other = story({ now: gearOf(true) });
   other.after.leave();
   other.frame(afield);

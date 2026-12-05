@@ -6,7 +6,6 @@ import type { Reach } from './arrival.ts';
 const reach = (): Reach => ({
   continent: 'continent-1',
   coast: [],
-  gatedFrom: [],
   locked: false,
   ports: [],
   social: false,
@@ -29,7 +28,7 @@ test('every room on land names its players to the one sea, at Normal, at its isl
     island: { continent: 'continent-1' },
     draws: true,
   });
-  assert.deepEqual(placeOf('node-saltgrass-downs--elite--dungeon-1--run-a1b2c3d4', reach(), null)?.seas, SEAS);
+  assert.deepEqual(placeOf('node-krakens-grotto--abyss--run-a1b2c3d4', reach(), null)?.seas, SEAS);
   assert.deepEqual(placeOf('node-krakens-grotto--sea--run-k3j4h5g6', null, null), {
     seas: SEAS,
     island: null,
@@ -46,7 +45,7 @@ test('every room on land names its players to the one sea, at Normal, at its isl
   assert.equal(placeOf('passage-continent-1-w12-z3--run-a1b2c3d4', null, null), null, 'no room stands a passage');
   // Only an island's own ground draws the ships parked off it: a dungeon or a run names its players, keeping their
   // ships seen at sea, but is sent none.
-  assert.equal(placeOf('node-saltgrass-downs--dungeon-1', reach(), null)?.draws, false);
+  assert.equal(placeOf('node-krakens-grotto--run-a1b2c3d4', reach(), null)?.draws, false);
   assert.equal(placeOf('sea-dungeon-continent-1-crypt-0000002a', null, { id: 7, seed: '42' })?.draws, false);
   assert.equal(placeOf('node-saltgrass-downs', null, null), null, 'a node whose island is unknown');
   assert.equal(placeOf('fleet-trial', null, null), null, 'a room on no island');

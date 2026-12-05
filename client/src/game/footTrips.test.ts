@@ -2,7 +2,7 @@ import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { askDungeon, askLayout, type DungeonLayout } from './dungeonLayout.ts';
+import { askLayout, type DungeonLayout } from './dungeonLayout.ts';
 import type { PropTable } from '../models/tables.ts';
 import { EVENT } from '../combat/cues.ts';
 import type { FightEvent, Reviving } from '../network/messages.ts';
@@ -24,7 +24,7 @@ import type { NodeInfo } from './worldData.ts';
 
 const patrol: NodeInfo = {
   id: 'saltgrass-downs',
-  kind: 'patrol',
+  kind: 'field',
   name: 'The Saltgrass Downs',
   continent: 'continent-1',
   ring: [],
@@ -39,6 +39,7 @@ const props = {
     doors: [{ type: 2, a: [-1, 0, -2], b: [-1, 2, -2], c: [1, 2, -2], n: [0, 0, -1] }],
   },
 } as unknown as PropTable;
+const tomb: NodeInfo = { ...patrol, id: 'pearl-tomb', name: 'The Pearl Tomb', kind: 'dungeon' };
 
 /** The ways in and out, noting what was asked of them. */
 function noted(): Trips & { asked: string[] } {
@@ -53,13 +54,13 @@ function noted(): Trips & { asked: string[] } {
 
 const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
 
-test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entrance's door offers Enter and its name", () => {
+test("inside, E by the exit door offers Leave; at an Elite Dungeon, an entrance's door offers Enter, named", () => {
   const layout = { exitDoor: { x: 10, y: 0.02 }, portal: { x: 40, y: 6.38 }, cell: 3.2 } as unknown as DungeonLayout;
   const trips = noted();
   const entrances = new Entrances();
-  const ask = { patrol: patrol.id, name: patrol.name, number: 0 };
-  const dungeon = { patrol, number: 0, ask, room: 'node-saltgrass-downs--dungeon-0', layout };
-  const inside = { dungeon, portalOpen: false, patrol, entrances, module: roomModule };
+  const ask = { place: tomb.id, name: tomb.name };
+  const dungeon = { patrol: tomb, number: 0, ask, room: 'node-pearl-tomb--run-k3j4h5g6', layout };
+  const inside = { dungeon, portalOpen: false, patrol: tomb, entrances, module: roomModule };
   assert.equal(tripAt(10, 2.4, inside, trips)?.words, 'Leave');
   assert.deepEqual(tripAt(10, 2.4, inside, trips)?.at, [10, 0.02], "the door's place, where a phone's tap uses it");
   assert.equal(tripAt(10, 2.6, inside, trips), null);
@@ -67,36 +68,33 @@ test("inside, E within 2.5 m of the exit door offers Leave; on a patrol, an entr
   assert.equal(tripAt(40, 4.5, inside, trips), null, 'the return portal shut while the cache is');
   assert.equal(tripAt(40, 4.5, { ...inside, portalOpen: true }, trips)?.words, 'Leave', 'and open while it is');
   entrances.heard([100, 100, 0, 0, 0]);
-  const outside = { dungeon: null, portalOpen: false, patrol, entrances, module: roomModule };
+  const outside = { dungeon: null, portalOpen: false, patrol: tomb, entrances, module: roomModule };
   const offer = tripAt(100, 102 + 2, outside, trips);
-  assert.match(offer?.words ?? '', /^Enter (Coldmouth Cloisters|Gloamford Bastion|The Throat of Morwen)$/);
+  assert.equal(offer?.words, 'Enter The Pearl Tomb');
   assert.ok(offer?.at && Math.hypot(offer.at[0] - 100, offer.at[1] - 102) < 3, `its door's place: ${offer?.at}`);
   offer?.run();
-  assert.match(trips.asked[0] ?? '', /^enter 0 (Coldmouth Cloisters|Gloamford Bastion|The Throat of Morwen)$/);
+  assert.equal(trips.asked[0], 'enter 0 The Pearl Tomb');
   assert.equal(tripAt(100, 110, outside, trips), null);
-  assert.equal(tripAt(100, 104, { ...outside, patrol: { ...patrol, kind: 'mission' } }, trips), null, 'a patrol only');
+  const mission = { ...outside, patrol: { ...tomb, kind: 'mission' as const } };
+  assert.equal(tripAt(100, 104, mission, trips), null, 'a patrol or an Elite Dungeon only');
 });
 
-test("a patrol's dungeons are named as their entrances are heard, not as a door is first reached", () => {
-  // A module with nothing in it throws if it is asked to lay a dungeon, so a name it gives was forged before.
+test("an Elite Dungeon's doors are named as they are heard, and wear its look, laid once for them all", () => {
+  // A module with nothing in it throws if it is asked to lay a dungeon, so a look it gives was laid before.
   const empty = new WebAssembly.Module(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0]));
-  const entrances = new Entrances();
-  entrances.namesFrom(roomModule, patrol);
-  entrances.heard([100, 100, 0, 0, 0, 400, 100, 0, 0, 2]);
-  assert.equal(entrances.nameOf(empty, patrol, 0), 'Coldmouth Cloisters', 'named as heard');
-  assert.equal(entrances.nameOf(empty, patrol, 1), 'Gloamford Bastion');
-  const laid = askDungeon(roomModule, patrol.id, patrol.name, 1);
-  assert.deepEqual(entrances.lookOf(1), { style: laid.style, pictures: laid.pictures }, 'its facade’s look with it');
-  assert.equal(entrances.looked, 2);
-  assert.throws(() => new Entrances().nameOf(empty, patrol, 0), 'none is named before it is heard');
-  // An Elite Dungeon's doors wear its own look, laid once for them all.
-  const elite = { ...patrol, id: 'pearl-tomb', name: 'The Pearl Tomb', kind: 'dungeon' as const };
   const doors = new Entrances();
-  doors.namesFrom(roomModule, elite);
+  doors.namesFrom(roomModule, tomb);
   doors.heard([100, 100, 0, 0, 0, 400, 100, 0, 0, 2]);
-  const tomb = askLayout(roomModule, { place: 'pearl-tomb', name: 'The Pearl Tomb' });
-  assert.equal(doors.nameOf(empty, elite, 1), 'The Pearl Tomb');
-  for (const door of [0, 1]) assert.deepEqual(doors.lookOf(door), { style: tomb.style, pictures: tomb.pictures });
+  const laid = askLayout(roomModule, { place: 'pearl-tomb', name: 'The Pearl Tomb' });
+  assert.equal(doors.nameOf(empty, tomb, 1), 'The Pearl Tomb');
+  assert.deepEqual(
+    doors.named.map(({ name }) => name),
+    ['The Pearl Tomb', 'The Pearl Tomb'],
+    'named as heard',
+  );
+  const look = { style: laid.style, pictures: laid.pictures };
+  for (const door of [0, 1]) assert.deepEqual(doors.lookOf(door), look);
+  assert.equal(doors.looked, 2);
 });
 
 test('a dungeon is played as a place named for itself, its one spawn its way in', () => {
@@ -153,6 +151,12 @@ test("a land room's word on the ships parked by its island and the traffic ships
   assert.deepEqual([held.ships, [...held.taken]], [[parked], [2_605]]);
   heard.snapshot({ ...word, ships: [], taken: [] } as never);
   assert.deepEqual([held.ships, [...held.taken]], [[], []]);
+});
+
+test('a room that is no run opens nothing alone', async () => {
+  const heard = {} as Parameters<typeof openAlone>[3];
+  const room = 'node-saltgrass-downs--dungeon-0';
+  await assert.rejects(openAlone({} as WebAssembly.Module, '', { number: 0, room }, heard), /no run a room opens/);
 });
 
 test("a run played alone opens on the minute by the rooms' clock, not a page clock that is wrong", async () => {

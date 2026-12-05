@@ -160,7 +160,7 @@ export function isleNode(
   const place = ([x, y]: Point2): Point2 => [x + seen.at[0], y + seen.at[1]];
   return {
     id: isleRoomName(seen, seas),
-    kind: 'patrol',
+    kind: 'field',
     name: isleWords(seen).replace(/^a /, 'A '),
     continent,
     ring: ring.map(place),

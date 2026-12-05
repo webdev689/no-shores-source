@@ -9,8 +9,7 @@ export type Flow =
   | { readonly mode: 'story' }
   | { readonly mode: 'loading'; readonly words: string; readonly then: Flow }
   | { readonly mode: 'foot'; readonly node: string }
-  /** The way across between two patrol zones (passages/passageWay.ts), played instead of the veil while the room
-   *  changes. */
+  /** The way between two zones (passages/passageWay.ts), played instead of the veil while the room changes. */
   | { readonly mode: 'passing'; readonly then: Flow }
   | { readonly mode: 'sea' }
   | { readonly mode: 'landing'; readonly chosen: string | null };
@@ -42,7 +41,6 @@ export type Happening =
    *  the way only once it has played to its end (`wayAt`'s `done`) and the place has come. */
   | { readonly kind: 'onward'; readonly node: string }
   | { readonly kind: 'home'; readonly node: string }
-  | { readonly kind: 'cross'; readonly node: string; readonly name: string }
   | { readonly kind: 'story-ended'; readonly node: string; readonly name: string }
   | { readonly kind: 'shut'; readonly why: string; readonly ashore?: { readonly node: string; readonly name: string } };
 
@@ -62,7 +60,6 @@ export function next(flow: Flow, happening: Happening): Flow {
     case 'loaded':
       // Behind the veil the place has come; on the way across, the way has played to its end too.
       return flow.mode === 'loading' || flow.mode === 'passing' ? flow.then : flow;
-    case 'cross':
     case 'onward':
     case 'home':
       return flow.mode === 'foot' ? { mode: 'passing', then: { mode: 'foot', node: happening.node } } : flow;

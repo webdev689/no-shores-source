@@ -21,7 +21,7 @@ const zone = {
   ...{ id: 'underbough', kind: 'social', name: 'Underbough', continent: 'continent-1' },
   ...{ ring: [], spawns: [[5, 6]], centre: [0, 0] },
 } as NodeInfo;
-const downs = { ...zone, id: 'saltgrass-downs', kind: 'patrol', name: 'The Saltgrass Downs' } as NodeInfo;
+const downs = { ...zone, id: 'saltgrass-downs', kind: 'field', name: 'The Saltgrass Downs' } as NodeInfo;
 const RUN = 'node-underbough--breach-hard--run-k3j4h5g6';
 
 /** The trips with the player on foot as `foot` says, every trip and ask kept, and the gate's answer as `answer` (none

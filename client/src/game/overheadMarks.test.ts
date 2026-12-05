@@ -193,7 +193,6 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     ],
     resources: [999, 999],
     full: [1],
-    beacons: [{ number: 0, x: 0, y: 20 }],
     quest: null,
   } as unknown as GearState;
   const marked = glassOver(gear, () => 2);
@@ -203,9 +202,8 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     [
       [4, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
       [6, 3, 1.5 + OVER_NODE_M + OVER_HEAD_M],
-      [0, 20, 2 + 2.1 + OVER_HEAD_M],
     ],
-    'the node over its picture, a pond over its water, the beacon over its brazier; none over a node full refuses',
+    'the node over its picture, a pond over its water; none over a node full refuses',
   );
   const layout = {
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },

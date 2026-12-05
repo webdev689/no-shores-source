@@ -66,7 +66,7 @@ export function companyJoin<Land extends { readonly id: string; readonly nodes: 
     };
     const lands = { now: game.landmass, open: () => game.open(site.continent), put: game.put };
     const opened: Opened = (onIt) => () => (atSea ? onIt(laid()) : onOtherLand(lands, () => onIt(laid())));
-    if ((where.dungeon !== null || where.run !== null) && shown) game.intoDungeon(shown, place, opened);
+    if (where.run !== null && shown) game.intoDungeon(shown, place, opened);
     else {
       const happening = { kind: 'join', node: where.id, name: shown?.name ?? site.name } as const;
       game.travel(

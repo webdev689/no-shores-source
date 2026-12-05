@@ -4,7 +4,7 @@ import type { GearState } from '../../network/gearMessages.ts';
 import type { QuestState } from '../../network/questMessages.ts';
 import { byId, fakeInterface } from '../../ui/uiForTests.ts';
 import { BEFORE_DOOR_M } from '../entrances.ts';
-import { PER_PATROL, mouthOf } from '../missions.ts';
+import { mouthOf } from '../missions.ts';
 import { QUESTS } from '../quests/questBook.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { type GateGame, PathwayGate, hunted, missionsWaiting, underGate, walkedOut } from './pathwayGate.ts';
@@ -30,12 +30,12 @@ test('a body walks out through the arch from the town to the ride, never back in
 });
 
 test('one out of a mission begun at the gate stands under its arch facing in, as the room stands them', () => {
-  const out = underGate(UNDERBOUGH, PER_PATROL + 1);
+  const out = underGate(UNDERBOUGH, mouthOf('underbough', 'mission-2') ?? NaN);
   assert.ok(out);
   assert.ok(Math.abs(out.x - (GATE[0] - BEFORE_DOOR_M)) < 1e-9 && Math.abs(out.y - GATE[1]) < 1e-9);
   assert.equal(out.facing, GATE[2]);
-  assert.equal(underGate(UNDERBOUGH, 0), null, 'no mission behind a dungeon’s number');
-  assert.equal(underGate({ id: 'underbough' }, PER_PATROL), null, 'nor at a town with no gate');
+  assert.equal(underGate(UNDERBOUGH, 99), null, 'no mission behind a number past its missions’');
+  assert.equal(underGate({ id: 'underbough' }, 0), null, 'nor at a town with no gate');
 });
 
 test('a mission waits at the gate while the story’s step, or the house’s, is one of a mission begun there', () => {
@@ -260,5 +260,5 @@ test('Enter begins and Escape rides on while the question stands, and no key rea
   assert.ok(press('Escape') && gate.asking === null && entered.length === 0, 'Escape rides on');
   walk([145, 12], [151, 12]);
   press('Enter');
-  assert.deepEqual(entered, [[PER_PATROL, 'Under the Downs']]);
+  assert.deepEqual(entered, [[mouthOf('underbough', 'mission-1'), 'Under the Downs']]);
 });

@@ -1,6 +1,4 @@
-//! What a node's layout gives its file: its places, its runs' sealed doors and its crossings to another patrol area,
-//! the sites its foes stand at, its chests and the props that hold things, an outpost's ground, a Breach's gate and a
-//! town's counters.
+//! What a node's layout gives its file: its places, an outpost's ground, a Breach's gate and a town's counters.
 
 use crate::Counter;
 use city::stations::{Station, StationKind};
@@ -133,80 +131,10 @@ pub struct Place {
     pub radius: f64,
 }
 
-/// How far a run's place reaches round its mouth, metres.
-pub const RUN_REACH_M: f64 = 25.0;
-
-/// A layout's foes' sites a room stands groups at, its territories across the zone: every one it lays, a camp's, a
-/// ruin's, a keep's, a wreck's, an arena's, a coven's and a cave's area and its runs' beats.
-#[must_use]
-pub fn foes_of(layout: &layout::Layout) -> Vec<[f64; 2]> {
-    let held = layout.sites.iter().filter(|site| site.kind == layout::sites::SiteKind::Foes);
-    held.map(|site| site.at).collect()
-}
-
-/// A patrol's chest places, each x, y and the way it faces, in the layout's order.
-#[must_use]
-pub fn chests_of(layout: &layout::Layout) -> Vec<[f64; 3]> {
-    let places = layout.sites.iter().filter(|site| site.kind == layout::sites::SiteKind::Chest);
-    places.map(|site| [site.at[0], site.at[1], site.facing.unwrap_or_default()]).collect()
-}
-
-/// A patrol's props that hold things, inside its ring: each its box across, its foot, its top and its model.
-#[must_use]
-pub fn holders_of(layout: &layout::Layout) -> Vec<[f64; 7]> {
-    let held = layout.seating.props.iter().filter_map(|prop| {
-        let [west, north, east, south] = prop.footprint;
-        let inside = layout::field::ring_holds(&layout.ring, (west + east) / 2.0, (north + south) / 2.0);
-        inside.then(|| dungeon::models::held_by(prop.model, prop.footprint, prop.at[2])).flatten()
-    });
-    held.collect()
-}
-
-/// A patrol's breakables as its room lays them: its pots, urns and barrels, and of its light props those of the
-/// families that smash (`dungeon::models::smashed`), in the layout's order, as the page keeps them.
-#[must_use]
-pub fn breakables_of(layout: &layout::Layout) -> Vec<layout::breakables::Breakable> {
-    let smashes = |each: &&layout::breakables::Breakable| {
-        each.prop.is_none_or(|prop| {
-            layout.seating.props.get(prop).is_some_and(|seated| dungeon::models::smashed(seated.model))
-        })
-    };
-    layout.breakables.iter().filter(smashes).cloned().collect()
-}
-
-/// A layout's places: its areas, then its runs at their mouths, but a run named as one of its areas is, whose name
-/// names that area alone.
+/// A layout's places: its areas.
 #[must_use]
 pub fn places_of(layout: &layout::Layout) -> Vec<Place> {
-    let areas = layout.areas.iter().map(|area| Place { name: area.name.clone(), at: area.at, radius: area.radius });
-    let named = |name: &str| layout.areas.iter().any(|area| area.name == name);
-    let runs = layout.runs.iter().filter(|run| !named(&run.name));
-    areas.chain(runs.map(|run| Place { name: run.name.clone(), at: run.mouth, radius: RUN_REACH_M })).collect()
-}
-
-/// A layout's gates crossing to another patrol area, each named for the node it leads to, at its middle.
-#[must_use]
-pub fn crossings_of(layout: &layout::Layout) -> Vec<Place> {
-    let crossing = layout.areas.iter().filter(|area| area.crosses);
-    crossing.filter_map(|area| Some(Place { name: area.leads_to.clone()?, at: area.at, radius: area.radius })).collect()
-}
-
-/// A layout's landing zones, each named for the place nearest it and standing where a body lands there.
-#[must_use]
-pub fn landings_of(layout: &layout::Layout) -> Vec<Place> {
-    let named = layout.areas.iter().filter(|area| !area.name.is_empty());
-    let nearest = |at: [f64; 2]| {
-        let by = |area: &&layout::areas::Area| layout::field::distance(area.at, at);
-        named.clone().min_by(|one, other| by(one).total_cmp(&by(other)))
-    };
-    let landing = |&at: &[f64; 2]| nearest(at).map(|area| Place { name: area.name.clone(), at, radius: 0.0 });
-    layout.landings.iter().filter_map(landing).collect()
-}
-
-/// A layout's runs' sealed doors, each its run's name and its door's middle, reached from 0 m.
-#[must_use]
-pub fn doors_of(layout: &layout::Layout) -> Vec<Place> {
-    layout.runs.iter().map(|run| Place { name: run.name.clone(), at: run.door, radius: 0.0 }).collect()
+    layout.areas.iter().map(|area| Place { name: area.name.clone(), at: area.at, radius: area.radius }).collect()
 }
 
 #[cfg(test)]

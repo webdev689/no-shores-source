@@ -1,7 +1,6 @@
 // What the held map shows on land (heldmap/landSheet.ts), gathered from the node the player stands in: a social
-// space's plan, its keepers' stalls, its trees, its places by name and where players land; a patrol area's paths,
+// space's plan, its keepers' stalls, its trees, its places by name and where players land; a laid node's paths,
 // villages' ways, buildings, plantings, areas and sites; and under either the ground's relief.
-import resources from '../../../content/gear/resources.json' with { type: 'json' };
 import { moduleParts } from '../city/modules.ts';
 import type { Solid } from '../city/plan.ts';
 import { insideRing } from '../editor/placeDrawing.ts';
@@ -43,14 +42,12 @@ const SHRUBS: ReadonlySet<string> = new Set([
   'understory',
 ]);
 /** What the table calls each site's glyph, and a stall's whose keeper deals with no one. */
-const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | 'resource'>, string>> = {
+const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | 'resource' | 'door' | 'beacon'>, string>> = {
   board: 'The Bounty Board',
   landing: 'Landing',
   gate: 'Gate',
-  door: 'Sealed door',
   dungeon: 'Dungeon',
   foes: 'Foes',
-  beacon: 'Beacon',
 };
 const KEEPER_WORDS: Readonly<Record<string, string>> = { chandler: 'The Chandler' };
 
@@ -148,10 +145,8 @@ export function landSheetOf(
         .map(({ piece }) => piece.quad),
     };
   };
-  // Where a node has landing zones to fast travel between, each is a landing zone, the landing among them.
-  const landingWord = (node.landings?.length ?? 0) > 1 ? 'Landing zone' : SITE_WORDS.landing;
   const landing = (): LandMark[] =>
-    node.spawns.length ? [{ glyph: 'landing', at: local(middleOf(node.spawns)), word: landingWord }] : [];
+    node.spawns.length ? [{ glyph: 'landing', at: local(middleOf(node.spawns)), word: SITE_WORDS.landing }] : [];
   // A social space's keepers, a city's or an explore hub's town's, each at their counter.
   const keepers = (node.stations ?? []).flatMap((station): LandMark[] => {
     const word = stationWords(station.kind) ?? KEEPER_WORDS[station.kind];
@@ -188,9 +183,6 @@ export function landSheetOf(
   const layout = landmass.layouts.find((each) => each.id === node.id);
   if (!layout) return { ...sheet, ...bare, places: doorNames, marks: [...landing(), ...doorMarks] };
   const laid = sorted(piecesOf(layout.solids));
-  // The landing zones past the landing (whose own site marks it), each fast travelled to from the map.
-  const landings = (node.landings ?? []).map((zone) => ({ name: zone.name, at: local(zone.at) }));
-  const zoneMarks = landings.slice(1).map((zone): LandMark => ({ glyph: 'landing', at: zone.at, word: landingWord }));
   return {
     ...sheet,
     ...laid,
@@ -226,46 +218,17 @@ export function landSheetOf(
         at: local([plant.at[0], plant.at[1]]),
       })),
     ],
-    // Its areas by name, an explore hub's town's places, each run's by its door (its mark saying what the door is),
-    // and each dungeon's.
+    // Its areas by name, an explore hub's town's places, and each dungeon's.
     places: [
       ...layout.areas.map((area) => ({ name: area.name, at: local(area.at) })),
       ...(layout.hub?.areas ?? []).map((area) => ({ name: area.name, at: local(area.at) })),
-      ...layout.sites.flatMap((site) =>
-        site.kind === 'door' && site.holds ? [{ name: site.holds, at: local(site.at), near: true }] : [],
-      ),
       ...doorNames,
     ],
-    ...(landings.length > 1 && { landings }),
     // An explore hub's town marked as a city's social space is: where players land, and its keepers.
     marks: [
       ...(layout.hub ? [...landing(), ...keepers] : []),
-      ...zoneMarks,
       ...doorMarks,
-      ...layout.sites.flatMap((site): LandMark[] => {
-        // A resource node is marked where it stands, named for the island's resource it gives.
-        if (site.kind === 'resource') {
-          const resource = resources.resources.find((each) => each.id === site.holds);
-          return resource && site.node ? [{ glyph: 'resource', at: local(site.node), word: resource.name }] : [];
-        }
-        // A way's patrol walks its way: no mark holds it to one point (`layout::sites::WAY_PATROL`).
-        if (site.kind === 'foes' && site.holds === 'patrol') return [];
-        // A run's end is where it ends, beside its door: its door's mark and its name say it.
-        if (site.kind === 'objective') return [];
-        // A layout's event ground holds nothing that runs there: no mark.
-        if (site.kind === 'event') return [];
-        // A beacon is marked where it gives patrol tasks; elsewhere it is a landmark the map keeps quiet.
-        if (site.kind === 'beacon' && !node.beacons?.length) return [];
-        const glyph = site.kind;
-        // Its beacons give patrol tasks (`patrolTasks.ts`).
-        const word =
-          glyph === 'beacon'
-            ? 'Patrol beacon'
-            : glyph === 'landing'
-              ? landingWord
-              : SITE_WORDS[glyph as keyof typeof SITE_WORDS];
-        return isGlyph(glyph) && glyph in SITE_WORDS ? [{ glyph, at: local(site.at), word }] : [];
-      }),
+      ...layout.sites.map((site): LandMark => ({ glyph: site.kind, at: local(site.at), word: SITE_WORDS[site.kind] })),
     ],
   };
 }

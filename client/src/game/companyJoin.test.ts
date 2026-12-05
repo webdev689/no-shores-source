@@ -7,7 +7,7 @@ import type { NodeInfo } from './worldData.ts';
 /** A node of `continent`, as the world lists it or, `laid`, as its landmass lays it with its spawns. */
 const node = (id: string, continent: string, laid = false): NodeInfo => ({
   id,
-  kind: 'patrol',
+  kind: 'field',
   name: id,
   continent,
   ring: [],
@@ -91,7 +91,7 @@ test('a member on another landmass is joined there, opened behind the veil, on i
 
 test("a member in another landmass's dungeon is joined in it, out of it onto its landmass as laid", async () => {
   const { join, said, run } = joining();
-  assert.equal(join('node-frost-reach--elite--dungeon-1--run-m9n8b7v6'), null);
+  assert.equal(join('node-frost-reach--elite--run-m9n8b7v6'), null);
   await run();
   assert.deepEqual(said, ['dungeon frost-reach', 'open cairnwatch', 'into frost-reach 1']);
 });

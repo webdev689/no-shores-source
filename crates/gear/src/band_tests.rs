@@ -2,12 +2,12 @@
 //! printed by hand: `cargo test -p gear --release measure_the_band -- --ignored --nocapture`.
 
 use crate::activities::Weekly;
-use crate::band::{Hour, LEVELS, LOOT_BAND, PAY_BAND, open_land, patrol_dungeon, playlist, sea, week_dungeon};
+use crate::band::{Hour, LEVELS, LOOT_BAND, PAY_BAND, open_land, playlist, sea, week_dungeon};
 use crate::playlist::Playlist;
 
 /// Every activity open at `level`, by name, its hour.
 fn activities(level: u8) -> Vec<(String, Hour)> {
-    let mut all = vec![("Patrol dungeon".to_owned(), patrol_dungeon(level)), ("Sea".to_owned(), sea(level))];
+    let mut all = vec![("Sea".to_owned(), sea(level))];
     for which in Playlist::ALL {
         all.extend(playlist(which, level).map(|hour| (which.name().to_owned(), hour)));
     }

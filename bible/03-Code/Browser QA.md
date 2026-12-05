@@ -12,7 +12,6 @@ code:
   - tools/claude-toolkit/webgpu-perf.cjs
   - tools/uiShot.mjs
   - tools/claude-toolkit/shot-guards.cjs
-  - tools/claude-toolkit/dungeon-plan.ts
   - client/src/game/devAddress.ts
   - client/src/game/qaRoom.ts
   - crates/room-wasm/src/qa_door.rs
@@ -144,14 +143,14 @@ nothing on a production page, which says so: one console error each, "`&minute=`
 - `__qaHealth(share)` sets the player's own health in the room played alone to that share of their most, 0 felling
   them (development), through the room's own rules, as a character's kept body is given back: low health's grey
   edges and death's drain are then pictured in a real frame. A room whose gate shuts to the character as kept (a
-  patrol before the prologue is done) refuses it.
+  mission's run before the prologue is done) refuses it.
 - `__qaFight(metres)` starts a sea fight offline (development): a captain stood that many metres (300 unless said)
   east of the player's ship, which meets it. Only the scratch room module has that door: build it with `cargo build
   -p room-wasm --features qa --target wasm32-unknown-unknown --release --target-dir target/qa-room`, route the page's
   `room.wasm` to `target/qa-room/wasm32-unknown-unknown/release/room_wasm.wasm` with the plan's `routes`, and call it
   once `flow.mode === 'sea'`; the shipped module answers that it has no picture door.
-- `__qaDoors()` gives each of a patrol's entrances' doors as its room gave them: the door's middle, the way it looks
-  out and its sill (development; `dungeon-plan.ts`'s `entrances` pictures each from its front).
+- `__qaDoors()` gives each of a node's entrances' doors as its room gave them: the door's middle, the way it looks
+  out and its sill (development).
 - `__qaRank({ level, toNext, fruitGrowing, prologueDone, ship: { level, toNext } }, seconds)` stands in for the gear
   the rank-ups and the XP bar read, each call a message of its own, and stands their clock at `seconds`, as headless
   frames are too slow for a notice's own ([[Rank-Ups]]); `null` gives the room's back.
@@ -191,12 +190,7 @@ nothing on a production page, which says so: one console error each, "`&minute=`
   modules named so and rewrites only their manifest entries; CI's whole bake stays the check. Its folder then holds
   only those meshes, so `publish.py` cannot publish from it.
 - **A dungeon.** `dungeon-qa-build.sh` builds a scratch room module that joins before an entrance and moves the
-  player, and `dungeon-plan.ts` writes the plan that pictures a patrol's dungeon storey by storey: it goes in by the
-  address's `&run=` (a page of this checkout's Vite, `npm run dev`), stands each view on its storey's floor with
-  `__qaEye`, and pictures each room, each flight from its head and foot, each great space from its landing and its
-  hall, and the map on each storey, each map key waiting for the map's own words. A view whose body never stands is
-  skipped, said on the console, and the run goes on. Its `entrances` mode pictures each of a patrol's entrances from
-  its door's front, in the patrol itself. Its encounters' moments are in "Encounter pictures".
+  player; an Elite Dungeon's encounters' moments are pictured as "Encounter pictures" says.
 
 ## Encounter pictures
 

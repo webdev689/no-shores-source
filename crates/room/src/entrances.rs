@@ -1,8 +1,8 @@
-//! An Elite Dungeon's node's entrance and a patrol zone's missions' mouths: each laid out from the node's id the same
-//! every time, clear of its ways, where bodies land, what stands at its spots and every box. Each is one of its dungeon
-//! style's among our six entrance models (`MODELS`), drawn from its dungeon's seed, turned so its door faces the way it
-//! stands beside, or the node's middle where it stands by none. A player may join the node's room before an entrance's
-//! door, as they come out of its dungeon.
+//! An Elite Dungeon's node's entrance: laid out from the node's id the same every time, clear of its ways, where bodies
+//! land, what stands at its spots and every box. Each is one of its dungeon style's among our six entrance models
+//! (`MODELS`), drawn from its dungeon's seed, turned so its door faces the way it stands beside, or the node's middle
+//! where it stands by none. A player may join the node's room before an entrance's door, as they come out of its
+//! dungeon.
 
 use crate::{Floor, PlayerId, Room, standing_on};
 use combat::sight::{apart, bearing};
@@ -11,14 +11,12 @@ use land::ground::WaterAt;
 use movement::{Block, Body, Terrain};
 use reach::{distance_to_ring, inside};
 
-/// How far inside the ring's edge an entrance stands, and how far from every spawn and landing zone, every spot
-/// something stands at (a resource, a foes' site, a patrol beacon) and every other entrance (m).
+/// How far inside the ring's edge an entrance stands, and how far from every spawn, every spot something stands at and
+/// every other entrance (m).
 const FROM_EDGE_M: f64 = 60.0;
 const FROM_SPAWNS_M: f64 = 60.0;
 const FROM_SPOTS_M: f64 = 40.0;
 const APART_M: f64 = 300.0;
-/// How far a mission's mouth stands from every entrance laid before it, a dungeon's (m).
-const LAID_APART_M: f64 = 100.0;
 /// The ground round an entrance, out to this far, rises and falls by no more than this (m).
 const LEVEL_ACROSS_M: f64 = 12.0;
 const LEVEL_WITHIN_M: f64 = 3.0;
@@ -40,7 +38,7 @@ const FACADE_UP_M: f64 = 9.5;
 const NEAR_WAY_M: f64 = 60.0;
 const WALK_LOOK_M: f64 = 0.25;
 const WALK_SLOPE: f64 = 0.7;
-/// How many places are tried for a patrol's entrances in each draw beside its ways, and how many such draws, their
+/// How many places are tried for a node's entrances in each draw beside its ways, and how many such draws, their
 /// rolls begun past the ring's own; and how many in the ring's bounds, where a ring's shape leaves many outside it.
 const TRIES: u32 = 2000;
 const ORDERS: u32 = 4;
@@ -48,9 +46,6 @@ const RING_TRIES: u32 = 6000;
 const BESIDE_ROLLS: u32 = 1 << 20;
 /// How far round a mission's mouth's door its quest place reaches, where its guard stands (m).
 pub(crate) const MOUTH_REACH_M: f64 = 20.0;
-/// How far out a mouth that leads over into another region stands toward it: past this share of the way from the
-/// ring's middle to its farthest reach that way, so it lies by the edge facing there.
-const TOWARD_SHARE: f64 = 0.6;
 /// How far before its door a player joins at an entrance (m).
 pub const BEFORE_DOOR_M: f64 = 1.5;
 
@@ -208,25 +203,13 @@ fn across_box(block: &Block, from: [f64; 2], to: [f64; 2]) -> Option<(f64, f64)>
 }
 
 /// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns), the
-/// spots things stand at (its resources), its ways, and the entrances laid before them; and the way
-/// they lie toward (east, south, of length 1), if any.
+/// spots things stand at, and its ways.
 pub(crate) struct Keeps<'a> {
     pub blocks: &'a [Block],
     pub ring: &'a [[f64; 2]],
     pub landings: Vec<[f64; 2]>,
     pub spots: Vec<[f64; 2]>,
     pub ways: &'a [Vec<[f64; 2]>],
-    pub laid: Vec<[f64; 2]>,
-    pub toward: Option<[f64; 2]>,
-}
-
-/// The way from the region of the node `from` to the region of the node `to` (east, south, of length 1): from one's
-/// centre to the other's, square to the edge between them; none where either lies in no region, or both in one.
-fn toward(from: &str, to: &str) -> Option<[f64; 2]> {
-    let (here, there) = (world::regions::of_node(from)?, world::regions::of_node(to)?);
-    let [east, south] = [there.centre[0] - here.centre[0], there.centre[1] - here.centre[1]];
-    let length = libm::hypot(east, south);
-    (length > 0.0).then(|| [east / length, south / length])
 }
 
 /// The nearest point on any of `ways` to `at`, and how far it lies; none with no ways.
@@ -290,11 +273,11 @@ fn beside_ways(ways: &[Vec<[f64; 2]>], [along, side, out]: [f64; 3]) -> Option<[
 /// A node's entrances to `dungeons` (each its seed and style), in their order, from the node's id: places drawn until
 /// each dungeon has one or the tries run out, each FROM_EDGE_M inside the ring's edge, FROM_SPAWNS_M from where bodies
 /// land, FROM_SPOTS_M from every spot and APART_M from the others, OFF_WAYS_M off every way, on dry ground that is
-/// level, CLEAR_OF_BOXES_M from every box, its door FACADE_M from every box up to FACADE_UP_M, and past TOWARD_SHARE of
-/// the ring's reach `toward` any way the keeps name. Where the node has ways, each is first sought beside one (within
-/// NEAR_WAY_M, the walk from its door to it open), drawn along the ways in ORDERS orders; the dungeons the fullest
-/// leaves are laid from RING_TRIES places drawn in the ring's bounds, or all of them so where that lays more. Each door
-/// faces the way it stands beside, else the ring's middle (its corners' average).
+/// level, CLEAR_OF_BOXES_M from every box, and its door FACADE_M from every box up to FACADE_UP_M. Where the node has
+/// ways, each is first sought beside one (within NEAR_WAY_M, the walk from its door to it open), drawn along the ways
+/// in ORDERS orders; the dungeons the fullest leaves are laid from RING_TRIES places drawn in the ring's bounds, or all
+/// of them so where that lays more. Each door faces the way it stands beside, else the ring's middle (its corners'
+/// average).
 pub(crate) fn laid(
     node: &str,
     dungeons: &[(u32, dungeon::Style)],
@@ -307,8 +290,6 @@ pub(crate) fn laid(
     let (north, south) = ring.iter().fold((f64::MAX, f64::MIN), |(lo, hi), point| (lo.min(point[1]), hi.max(point[1])));
     let corners = ring.len().max(1) as f64;
     let middle = ring.iter().fold([0.0, 0.0], |sum, point| [sum[0] + point[0] / corners, sum[1] + point[1] / corners]);
-    let out = |[x, y]: [f64; 2], [east, south]: [f64; 2]| (x - middle[0]) * east + (y - middle[1]) * south;
-    let toward = keeps.toward.map(|way| (way, ring.iter().map(|&point| out(point, way)).fold(0.0, f64::max)));
     let dice = Dice { seed: named(&format!("{node}:dungeons")), tick: 0, player: 0 };
     // The entrance a drawn point stands, turned to the way it stands beside, else to the middle; none where it may not
     // stand, or where `beside` asks for a way it does not stand beside.
@@ -316,10 +297,8 @@ pub(crate) fn laid(
         let &(seed, style) = dungeons.get(found.len())?;
         // The cheapest first: a ring's edge has up to some two thousand corners.
         let clear = found.iter().all(|other| apart([other.at[0], other.at[1]], [x, y]) >= APART_M)
-            && keeps.laid.iter().all(|&other| apart(other, [x, y]) >= LAID_APART_M)
             && keeps.landings.iter().all(|&landing| apart(landing, [x, y]) >= FROM_SPAWNS_M)
             && keeps.spots.iter().all(|&spot| apart(spot, [x, y]) >= FROM_SPOTS_M)
-            && toward.is_none_or(|(way, most)| out([x, y], way) >= TOWARD_SHARE * most)
             && inside(ring, x, y)
             && distance_to_ring(ring, x, y) >= FROM_EDGE_M
             && dry(x, y)
@@ -392,59 +371,13 @@ impl Room {
     /// What this room's entrances keep clear of: its boxes, `ring`, `spawns`, `spots` and its ways, as its node's file
     /// set them before its entrances.
     pub(crate) fn keeps<'a>(&'a self, ring: &'a [[f64; 2]], spawns: &[[f64; 2]], spots: &[[f64; 2]]) -> Keeps<'a> {
-        Keeps {
-            blocks: &self.blocks,
-            ring,
-            landings: spawns.to_vec(),
-            spots: spots.to_vec(),
-            ways: &self.quests.paths,
-            // A mouth held back still stands where it would, so the next keeps clear of it as well.
-            laid: self
-                .entrances
-                .iter()
-                .chain(self.unshipped.iter().map(|(mouth, _)| mouth))
-                .map(|it| [it.at[0], it.at[1]])
-                .collect(),
-            toward: None,
-        }
+        Keeps { blocks: &self.blocks, ring, landings: spawns.to_vec(), spots: spots.to_vec(), ways: &self.quests.paths }
     }
 
-    /// An Elite Dungeon's node's entrance, or a patrol zone's missions' mouths; none in any other room.
+    /// An Elite Dungeon's node's entrance; none in any other room.
     #[must_use]
     pub fn entrances(&self) -> &[Entrance] {
         &self.entrances
-    }
-
-    /// Lays the mouths of the story missions under this patrol zone, each drawn from its mission's id, clear of each
-    /// other: each a cave mouth (its style's), its door a quest place by the
-    /// mission's `mouth`, which a guard's kill goal stands at; one whose run is on another region's land stands by the
-    /// ring's edge facing that region. A mouth the ground leaves no room for is never laid, and
-    /// neither is one after it, so each mouth keeps its number; and one of a mission not yet live, and every one after
-    /// it, is held back until the room is a test room (`unshipped`).
-    pub fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
-        let Some(section) = self.section.clone() else { return };
-        let mut held = false;
-        for mission in gear::missions::of_node(node) {
-            let Some(style) = dungeon::style_of(&mission.style) else { return };
-            let dry = |x: f64, y: f64| dry(&self.floor, x, y);
-            // A mission run on another region's land is entered by the edge facing there.
-            let toward = mission.land.as_deref().and_then(|land| toward(node, land));
-            let keeps = Keeps { toward, ..self.keeps(&section.ring, &section.spawns, spots) };
-            let Some(mouth) =
-                laid(&format!("{node}:{}", mission.id), &[(mission.seed, style)], &self.floor, &dry, &keeps).pop()
-            else {
-                return;
-            };
-            let (door, _) = mouth.door();
-            let place = gear::quests::Place { name: mission.mouth.clone(), at: door, radius: MOUTH_REACH_M };
-            held |= !mission.live && !self.test;
-            if held {
-                self.unshipped.push((mouth, place));
-            } else {
-                self.entrances.push(mouth);
-                self.quests.places.push(place);
-            }
-        }
     }
 
     /// Lays an Elite Dungeon's node's one entrance, drawn from its id; none for a node that is none.

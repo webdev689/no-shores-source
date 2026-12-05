@@ -112,11 +112,11 @@ fn a_dungeon_from_the_region_panel_counts_as_finished_for_every_player_in_it_as_
     let defs = defs(&serde_json::json!({ "kind": "dungeon", "text": "Finish a dungeon", "count": 2 }));
     let of = RunOf::Sea { seed: 4_242, style: "caverns".into(), continent: "continent-1".into() };
     let opened = || Room::dungeon_run(&of, gear::Difficulty::Normal, FRIDAY_NINE).expect("a sea island's dungeon");
-    let mut patrol = Room::dungeon("saltgrass-downs", 0, Some((10, 14))).expect("a patrol's dungeon");
+    let mut shared = crate::test_dungeons::shared("saltgrass-downs", 0, Some((10, 14))).expect("a dungeon");
     let (mut region, mut sea) = (opened(), opened());
     assert!(region.begun_from_region(), "a run");
     for (room, counts, what) in
-        [(&mut region, 1, "the region's"), (&mut patrol, 0, "a patrol's"), (&mut sea, 0, "an isle's")]
+        [(&mut region, 1, "the region's"), (&mut shared, 0, "a shared one"), (&mut sea, 0, "an isle's")]
     {
         room.set_quest_defs(defs);
         let players = [joined(room, &on_it(defs), [0.0, 0.0]), joined(room, &on_it(defs), [0.0, 0.0])];

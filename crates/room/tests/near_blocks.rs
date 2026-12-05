@@ -16,8 +16,7 @@ fn built_up() -> bake::NodeFile {
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
     let builders = bake::builders(&root).expect("the builders read");
     let nodes = bake::nodes_of(continent.expect("continent-1"), edits, &builders);
-    let nodes = nodes.expect("continent-1 bakes").into_iter().filter(|node| node.kind != room::NodeKind::Patrol);
-    nodes.max_by_key(|node| node.boxes.len()).expect("continent 1 holds nodes")
+    nodes.expect("continent-1 bakes").into_iter().max_by_key(|node| node.boxes.len()).expect("continent 1 holds nodes")
 }
 
 /// The furthest a run strays from its start (it runs 10 s at 7.6 m/s at most), and how much further a box may stand and

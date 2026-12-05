@@ -31,16 +31,15 @@ fn each_mission_begun_from_underbough_has_its_own_mouth_at_the_gate_and_comes_ou
         assert_eq!(mouths[0].at, [GATE[0], GATE[1]], "{}: at the gate's arch", def.id);
         assert_ne!(def.mouth, "Pathway Gate", "{}: never the town's own gate", def.id);
     }
-    let out = room.join_at(dungeon::PER_PATROL + 1).expect("out of the second mission's run");
+    let out = room.join_at(1).expect("out of the second mission's run");
     let body = room.fighter(out).expect("in").body;
     let inside = crate::entrances::BEFORE_DOOR_M;
     assert!((body.x - (GATE[0] - inside)).abs() < 1e-9 && (body.y - GATE[1]).abs() < 1e-9, "under the arch");
     assert!((body.facing - GATE[2]).abs() < 1e-9, "facing into the town");
-    assert!(room.join_at(dungeon::PER_PATROL + missions.len()).is_none(), "no mission's mouth past the last");
-    assert!(room.join_at(0).is_none(), "a patrol's dungeon's number is no mouth here");
+    assert!(room.join_at(missions.len()).is_none(), "no mission's mouth past the last");
     let mut gateless = town();
     gateless.pathway = None;
-    assert!(gateless.join_at(dungeon::PER_PATROL).is_none(), "a town with no gate has no mouth");
+    assert!(gateless.join_at(0).is_none(), "a town with no gate has no mouth");
 }
 
 /// A story of the test's own whose first task waits at `place` in Underbough, and a second elsewhere after it.

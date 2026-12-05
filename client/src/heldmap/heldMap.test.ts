@@ -6,7 +6,7 @@ import { HeldMap } from './heldMap.ts';
 import { Kept, layoutKey } from './heldMapKept.ts';
 import type { HeldMapScene } from './heldMapScene.ts';
 import { MapAsk } from './heldMapAsk.ts';
-import { LandTravel, litCoins } from './landHeld.ts';
+import { litCoins } from './landHeld.ts';
 import { GLYPH_HALF } from './landGlyphs.ts';
 import { letterScale } from './mapLayout.ts';
 
@@ -74,7 +74,6 @@ function mapUp(shut: readonly (string | null)[] = []) {
     lowered: () => undefined,
     sailKey: () => 'Enter',
     ask: new MapAsk(),
-    landTravel: new LandTravel(),
   });
   const stack = new Stack();
   stack.add((ui) => map.node(ui));
@@ -194,7 +193,6 @@ test('art that fails for gauntlets the map is no longer held in leaves the map r
     store: { strip },
     view: { ready: false },
     ask: new MapAsk(),
-    landTravel: new LandTravel(),
     shut: [],
     picked: 'normal',
     lowered: () => lowered.push('lowered'),

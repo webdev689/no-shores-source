@@ -13,7 +13,7 @@ import type { Point2 } from '../overworld/ground.ts';
 /** The quests as a sea display with no quest walked reads them. */
 const QUESTING = {
   quests: { guide: () => ({ at: null, notes: [] }), tracked: null },
-  chart: { nodes: [], layouts: [] },
+  chart: { nodes: [] },
   past: true,
 };
 import { seaFightQuest } from './seaPanel.ts';

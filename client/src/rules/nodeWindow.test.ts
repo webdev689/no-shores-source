@@ -48,8 +48,8 @@ const RUNS: readonly {
   },
   {
     continent: 'continent-6',
-    node: 'emerald-tangle',
-    bounds: [489_113.5, 2_279_153, 490_911, 2_280_865],
+    node: 'smugglers-stair',
+    bounds: [490_807, 2_279_221, 491_287, 2_279_965],
     script: [
       [600, 1, 0, 0, true, false],
       [600, 1, 0, Math.PI / 2, true, false],

@@ -2,7 +2,6 @@
 // dungeon's exit door, and the place a dungeon is played as.
 import { forestAsk, forestRoom, runAsk } from '../../../server/roomNames.ts';
 import { EVENT } from '../combat/cues.ts';
-import type { Difficulty } from '../heldmap/heldMap.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import type { GearAsk } from '../network/gearMessages.ts';
 import { RoomThread } from '../network/roomThread.ts';
@@ -12,9 +11,7 @@ import type { LinesHeard } from '../network/anglerMessages.ts';
 import type { Hollow } from '../network/bossRingMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
-import { TIERS } from './activityWords.ts';
 import { askLayout, type DungeonAsk, type DungeonLayout, STOREY_M, storeyAt } from './dungeonLayout.ts';
-import { missionAt } from './missions.ts';
 import { THROAT_NAME } from './saltfang.ts';
 import { cacheOf } from './dungeonChest.ts';
 import { DOOR_REACH_M, doorOf, type Entrance, entranceAt, type EntranceLook, entrancesOf } from './entrances.ts';
@@ -157,16 +154,14 @@ export function takeWipe(held: { wiped: boolean }, onFoot: boolean): boolean {
   return wiped;
 }
 
-/** A dungeon's room played alone, in the rooms' worker: a patrol's shared dungeon from the patrol's node file at the
- *  voyage's `seas`, a forest block's from its block's ask (`forestAsk`), any other room (a run, a sea island's
- *  dungeon) from its name, which carries its tier, a patrol's run with the patrol's file too, as the servers open them
- *  (`runAsk`). */
+/** A dungeon's room played alone, in the rooms' worker: a forest block's from its block's ask (`forestAsk`), any
+ *  other room (a run, a sea island's dungeon) from its name, which carries its tier, a story mission's on land with
+ *  its land node's file too, as the servers open them (`runAsk`). */
 export function openAlone(
   module: WebAssembly.Module,
   outsideText: string,
   into: { readonly number: number; readonly room: string },
   heard: Heard,
-  seas: Difficulty = 'normal',
 ): Promise<RoomThread> {
   const minute = Math.floor(roomNow() / 60_000);
   const forest = forestRoom(into.room)?.dungeon ? forestAsk(into.room, minute) : null;
@@ -175,10 +170,8 @@ export function openAlone(
     return RoomThread.openForest(module, forest.ask, heard.snapshot, heard.gear);
   }
   const ask = runAsk(into.room, minute);
-  const tier = Math.max(0, TIERS.indexOf(seas));
-  return ask === null
-    ? RoomThread.openDungeon(module, outsideText, into.number, heard.snapshot, heard.gear, tier)
-    : RoomThread.openRun(module, ask, outsideText, heard.snapshot, heard.gear);
+  if (ask === null) return Promise.reject(new Error(`${into.room} is no run a room opens`));
+  return RoomThread.openRun(module, ask, outsideText, heard.snapshot, heard.gear);
 }
 
 /** Stands the fight's rules on the dungeon an ask names as its room stands its bodies, on the dungeon's own ground;
@@ -213,26 +206,15 @@ export class Entrances {
     for (const number of this.entrances.keys()) this.namer?.(number);
   }
 
-  /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, a story mission's, or a patrol's
-   *  dungeon's. Its look is kept for the facade: an Elite Dungeon's laid once for all its doors, and a story mission's
-   *  with the Grey Tithe's works round it. */
+  /** The dungeon's name behind entrance `number`: an Elite Dungeon's node's own, its look kept for the facade, laid
+   *  once for all its doors. */
   nameOf(module: WebAssembly.Module, patrol: NodeInfo, number: number): string {
     if (patrol.kind === 'dungeon') {
       const laid = this.looks.values().next().value ?? askLayout(module, { place: patrol.id, name: patrol.name });
       this.looks.set(number, { style: laid.style, pictures: laid.pictures });
       this.names.set(number, patrol.name);
-      return patrol.name;
     }
-    const known = this.names.get(number);
-    if (known) return known;
-    const mission = missionAt(patrol.id, number);
-    const ask = mission
-      ? { mission: mission.id, name: mission.name }
-      : { patrol: patrol.id, name: patrol.name, number };
-    const { name, style, pictures } = askLayout(module, ask);
-    this.names.set(number, name);
-    this.looks.set(number, { style, pictures, ...(mission ? { works: true } : {}) });
-    return name;
+    return patrol.name;
   }
 
   /** Each entrance where it stands and its dungeon's name once named, as the land's map marks them. */
@@ -284,7 +266,7 @@ export function tripAt(
   if (here.patrol.dwelling) return trips.dwellingUse?.(x, y, here.feet ?? 0) ?? null;
   if (here.patrol.homes) return trips.homeUse?.(here.patrol, x, y) ?? null;
   const props = trips.props();
-  if ((here.patrol.kind !== 'patrol' && here.patrol.kind !== 'dungeon') || !props) return null;
+  if (here.patrol.kind !== 'dungeon' || !props) return null;
   const number = entranceAt(here.entrances.entrances, props, x, y);
   if (number === null) return null;
   const name = here.entrances.nameOf(here.module, here.patrol, number);

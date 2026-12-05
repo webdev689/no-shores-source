@@ -10,7 +10,6 @@ import { joinedOn } from './dungeonJoins.ts';
 import { HEAD_M, kitHash, type KitPlacement, kitPlacements } from './dungeonKits.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import {
-  askDungeon,
   askLayout,
   CORRIDOR,
   type DungeonLayout,
@@ -25,16 +24,19 @@ import { FULL_PACKS, fullPack, propPlansOf } from './dungeonPacks.test.ts';
 const wasm = readFileSync(builtFile('client/public/room.wasm'));
 const module = await WebAssembly.compile(new Uint8Array(wasm));
 /** Real dungeons of every style, from the room module's own rules, storey by storey as the page lays their kits. */
-const PLANES = Array.from({ length: 40 }, (_unused, patrol) =>
-  [0, 1, 2].map((number) => askDungeon(module, `patrol-${patrol}`, 'The Patrol', number)),
-)
-  .flat()
-  .flatMap((layout) =>
-    planeKits(layout, FULL_PACKS, (plane) => propPlansOf(plane.layout)).map((each) => ({
-      ...each,
-      opened: joinedOn(layout)(each.plane.storey).opened,
-    })),
-  );
+const STYLES = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines'] as const;
+const PLANES = Array.from({ length: 120 }, (_unused, nth) =>
+  askLayout(module, {
+    seed: Math.imul(nth + 1, 2_654_435_761) >>> 0,
+    style: STYLES[nth % STYLES.length],
+    name: 'Test',
+  }),
+).flatMap((layout) =>
+  planeKits(layout, FULL_PACKS, (plane) => propPlansOf(plane.layout)).map((each) => ({
+    ...each,
+    opened: joinedOn(layout)(each.plane.storey).opened,
+  })),
+);
 const LAYOUTS: readonly DungeonLayout[] = PLANES.map(({ plane }) => plane.layout);
 // Each storey's pieces by its plane as its kits read it, a flight's cells rock but across its landings.
 const PLACED = new Map(PLANES.map(({ read, placed }) => [read, placed] as const));

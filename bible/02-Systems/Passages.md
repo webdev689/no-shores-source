@@ -3,7 +3,6 @@ type: system
 status: retired
 code:
   - crates/gear/src/old_dive.rs#take
-  - crates/bake/src/sites.rs#doors_of
   - client/src/game/passages/passageWay.ts#wayAt
   - client/src/game/passages/wayBetween.ts#WayBetween
   - client/src/game/passages/wayOverlay.ts#wayNode

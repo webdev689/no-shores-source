@@ -123,7 +123,6 @@ test("an island's room is named by its number and its seed in 16 hex digits, and
   const node = isleNode(island, plan, { continent: 'continent-4', seas: 'normal' });
   assert.equal(isleRoomName(island, 'abyss'), 'isle-7-00000000000000ff--abyss');
   assert.deepEqual([node.ring, node.spawns, node.name], [[[5001, 6002]], [[5003, 6004]], 'A ruined isle']);
-  assert.equal(node.resources, undefined, 'no piles: its trees, rocks and shrubs are its nodes');
   assert.deepEqual([node.isle, node.wrecks], ['ruin', [[5030, 6040]]], 'its kind, and its wrecks where they lie');
 });
 

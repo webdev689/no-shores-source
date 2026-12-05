@@ -5,7 +5,7 @@ import { layoutsWanted } from './layoutCity.ts';
 
 const square = (id: string, west: number): LayoutMarks => ({
   id,
-  kind: 'patrol',
+  kind: 'mission',
   name: id,
   ring: [
     [west, 0],
@@ -17,7 +17,6 @@ const square = (id: string, west: number): LayoutMarks => ({
   paths: [],
   ways: [],
   sites: [],
-  runs: [],
 });
 
 const MARKS = [square('downs', 0), square('mill', 20_000)];

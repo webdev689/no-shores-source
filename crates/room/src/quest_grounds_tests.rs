@@ -23,9 +23,9 @@ fn baked() -> Vec<bake::NodeFile> {
     bake::nodes_of(&continent, edits, &builders).expect("its nodes bake")
 }
 
-/// A node's room as its file opens it, its places, its runs' ways in and its paths named, a patrol zone's entrances
-/// laid, and a hub town's missions' mouths laid at its Pathway Gate, each mouth one of its places; a fall kills in a
-/// social space, as the rooms' worker opens one (`room-wasm`'s `node_door`).
+/// A node's room as its file opens it, its places, its runs' ways in and its paths named, and a hub town's missions'
+/// mouths laid at its Pathway Gate, each mouth one of its places; a fall kills in a social space, as the rooms' worker
+/// opens one (`room-wasm`'s `node_door`).
 pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
     let falls_kill = node.kind == crate::NodeKind::Social;
@@ -36,9 +36,6 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let place = |place: &bake::Place| Place { name: place.name.clone(), at: place.at, radius: place.radius };
     room.set_places(node.places.iter().map(place).collect());
     room.set_paths(node.paths.clone());
-    if node.kind == crate::NodeKind::Patrol {
-        room.lay_mission_mouths(&node.id, &[]);
-    }
     if let Some(gate) = node.pathway {
         room.open_pathway(gate);
     }

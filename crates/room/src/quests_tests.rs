@@ -394,7 +394,7 @@ fn a_spell_is_cast_only_when_its_art_is_worn_and_it_is_earned_and_each_cast_coun
     });
     let Goal::Cast(spell) = &goal.goal else { unreachable!("a cast") };
     let art = anima(&spell.spell).expect("an Anima");
-    let mut room = node_room("saltgrass-downs", &[]);
+    let mut room = node_room("tollhaven", &[]);
     let player = joined(&mut room, &on_goal(key), [0.0, 0.0]);
     let worn = |room: &Room| room.player(player).expect("in").character.arts.worn;
     assert_eq!(worn(&room), 0);
@@ -412,7 +412,7 @@ fn a_spell_is_cast_only_when_its_art_is_worn_and_it_is_earned_and_each_cast_coun
 
 #[test]
 fn a_new_player_in_a_node_wears_no_art_and_the_test_grounds_earns_every_one() {
-    let mut room = node_room("saltgrass-downs", &[]);
+    let mut room = node_room("tollhaven", &[]);
     let player = room.join().expect("a room with space");
     assert_eq!(room.player(player).expect("in").character.worn_art(), None);
     let mut ground = Room::new(Vec::new(), (0.0, 0.0));
@@ -524,7 +524,7 @@ fn a_nodes_own_garrison_stands_and_fights_the_same_whatever_meshes_its_places_ad
         let baked = places.first().cloned();
         let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
         let section = Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
-        let id = ("saltgrass-downs", None);
+        let id = ("tollhaven", None);
         let mut room = Room::garrisoned(Floor::Flat, Vec::new(), section, NodeKind::Mission, id);
         room.set_places(places);
         if let Some(place) = baked {
@@ -540,7 +540,7 @@ fn a_nodes_own_garrison_stands_and_fights_the_same_whatever_meshes_its_places_ad
         }
         (room.quests.grounds.len(), struck, room.fighters())
     };
-    let camp = Place { name: "Tithe Camp".to_owned(), at: [0.0, -120.0], radius: 48.0 };
+    let camp = Place { name: "The Tally Yard".to_owned(), at: [0.0, -120.0], radius: 48.0 };
     let (without, with) = (fought(Vec::new()), fought(vec![camp]));
     assert_eq!((without.0, with.0), (0, 1));
     assert!(with.1 > 0, "its garrison fights the player");

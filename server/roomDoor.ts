@@ -14,13 +14,10 @@ export interface RoomDoor {
   open(spawn: { readonly x: number; readonly y: number }, blocks: readonly CourseBlock[], overSea?: boolean): boolean;
   /** Opens a node's room from its file's text, as the bake writes it; false if the text is not a node. */
   openNode(nodeText: string): boolean;
-  /** Opens the room of a patrol's dungeon by its number (0 to 2), from the patrol's node file's text; false if the
-   *  text is not a patrol's or it has no such dungeon. */
-  openDungeon(nodeText: string, dungeon: number): boolean;
   /** Opens a dungeon's run from its ask (JSON: its dungeon, its tier 0 to 2 and the Unix minute it opens, as
-   *  crates/room-wasm/src/run_door.rs reads it), and a patrol's dungeon's from its patrol's node file's text, whose
-   *  lock it keeps; false for an ask that does not read, a dungeon no rule lays, or a patrol's without its file. */
-  openRun(ask: string, patrolText?: string): boolean;
+   *  crates/room-wasm/src/run_door.rs reads it), and a story mission's laid on land from its land node's file's text;
+   *  false for an ask that does not read or a dungeon no rule lays. */
+  openRun(ask: string, nodeText?: string): boolean;
   /** Opens a block of a hub town's forest's room from its ask (JSON: its hub town, week, depth, whether it is the
    *  block's dungeon's run, and the Unix minute it opens, as crates/room-wasm/src/forest_room_door.rs reads it); false
    *  for a hub with no forest. */
@@ -113,8 +110,9 @@ export interface RoomDoor {
   qaHostile(metres: number): boolean | null;
   /** A new player's number, or 0 when the room is full or its node locked. */
   join(): number;
-  /** A new player's number, standing before the door of the open patrol's entrance numbered `entrance`, facing away
-   *  from it; 0 when the room is no patrol, has no such entrance, is full or its node locked. */
+  /** A new player's number, standing before the door of the open node's entrance numbered `entrance` (an Elite
+   *  Dungeon's, a hub town's gate's mission mouth, an outpost's Delve Gate), facing away from it; 0 when the room has
+   *  no such entrance, is full or its node locked. */
   joinAt(entrance: number): number;
   /** Stands a player who joined before an entrance at the room's next spawn instead, as an ordinary join. */
   standAtSpawn(player: number): boolean;
@@ -172,9 +170,9 @@ export interface RoomDoor {
    *  each as JSON; null as `character` is. */
   keptApart(player: number): { body: string; vault: string } | null;
   /** Gives a player their kept character with the account's vault and Aurem (null for none kept yet) joined into it;
-   *  false if either is not one, or as `restoreCharacter`. At sea the room it came from (`from`) puts the ship off
-   *  that node's region. With `fill` its ammunition comes in full (`fillsAmmo`), else as kept. */
-  restoreJoined(player: number, body: string, vault: string | null, from?: string | null, fill?: boolean): boolean;
+   *  false if either is not one, or as `restoreCharacter`. With `fill` its ammunition comes in full (`fillsAmmo`), else
+   *  as kept. */
+  restoreJoined(player: number, body: string, vault: string | null, fill?: boolean): boolean;
   /** Why the open room's gate shuts to a player's kept character (JSON), or to a new one (null), in its words, with
    *  the story they already hold in the room carried forward, or at sea the sea's tier; empty when it may enter, in a
    *  fleet, or for no character. */
@@ -209,10 +207,7 @@ export interface RoomDoor {
    *  one's number (`type`), name, faction (`faction` and `faction_name`), domain (land or deck), role (`role` and
    *  `role_name`), ranks (their numbers, the plainest first), and its right and left forge layers. */
   roster(): string;
-  /** A patrol's dungeon by its patrol's id and name and its number, as JSON (crates/room-wasm/src/dungeon_door.rs),
-   *  or "null" for an ask that does not read. */
-  dungeon(patrol: string, name: string, number: number): string;
-  /** A dungeon by any ask `room_dungeon` reads (a patrol's, an Elite Dungeon's place, or a seed and a style), as JSON;
+  /** A dungeon by any ask `room_dungeon` reads (an Elite Dungeon's place, or a seed and a style), as JSON;
    *  "null" for one that does not read. */
   layout(ask: string): string;
   /** The port cities' ids, as JSON: every other city is a ruin. */
@@ -332,12 +327,10 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
       return lend(bytes, (address) => entry(address, bytes.length)) === 1;
     },
     openNode: (nodeText) => openWith(exports.room_open_node, nodeText),
-    openDungeon: (nodeText, dungeon) =>
-      openWith((address, length) => exports.room_open_dungeon(address, length, dungeon >>> 0), nodeText),
-    openRun: (ask, patrolText = '') => {
-      const patrol = new TextEncoder().encode(patrolText);
+    openRun: (ask, nodeText = '') => {
+      const node = new TextEncoder().encode(nodeText);
       const opens = (address: number, length: number) =>
-        lend(patrol, (patrolAt) => exports.room_open_run(address, length, patrolAt, patrol.length));
+        lend(node, (nodeAt) => exports.room_open_run(address, length, nodeAt, node.length));
       return openWith(opens, ask);
     },
     openForest: (ask) => openWith(exports.room_open_forest, ask),
@@ -446,10 +439,10 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
         ? null
         : (JSON.parse(new TextDecoder().decode(bytes)) as { body: string; vault: string });
     },
-    restoreJoined: (player, body, vault, from = null, fill = false) =>
+    restoreJoined: (player, body, vault, fill = false) =>
       openWith(
         (address, length) => exports.room_restore_joined(player, address, length),
-        JSON.stringify({ body, vault, from, fill }),
+        JSON.stringify({ body, vault, fill }),
       ),
     own: (player, account) => openWith((address, length) => exports.room_own(player, address, length), account),
     name: (player, name) => openWith((address, length) => exports.room_name(player, address, length), name),
@@ -470,10 +463,6 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
     noneKept: (player) => exports.room_none_kept(player),
     hulls: () => new TextDecoder().decode(take(exports.room_hulls())),
     roster: () => new TextDecoder().decode(take(exports.room_roster())),
-    dungeon: (patrol, name, number) => {
-      const bytes = new TextEncoder().encode(JSON.stringify({ patrol, name, number }));
-      return new TextDecoder().decode(take(lend(bytes, (address) => exports.room_dungeon(address, bytes.length))));
-    },
     layout: (ask) => {
       const bytes = new TextEncoder().encode(ask);
       return new TextDecoder().decode(take(lend(bytes, (address) => exports.room_dungeon(address, bytes.length))));

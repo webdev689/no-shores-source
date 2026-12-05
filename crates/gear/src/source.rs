@@ -15,7 +15,7 @@ pub enum Source {
     World = 0,
     /// A faction's own wares, bought at its counter.
     Faction = 1,
-    /// A patrol's dungeon, at any tier.
+    /// A story mission's run, or the Worm's Throat.
     Dungeon = 2,
     /// An Elite Dungeon at Normal or Elite: the 18, the Elite Dungeon of the week and the Elite Playlist.
     Elite = 3,

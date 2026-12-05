@@ -142,7 +142,7 @@ export interface GroundPatch {
 export interface LandRules {
   /** Generates one continent of a layout with its edits file's text on it (null for none). Kept, it stays open for
    *  strokes, its city settled on it and its nodes' layouts with what `buildersText` gives them (the open request's
-   *  `forged`, `briefs` and `regions` members; none for null); not kept, it is a preview and the open one stays
+   *  `forged` and `briefs` members; none for null); not kept, it is a preview and the open one stays
    *  open. */
   open(
     layoutText: string,

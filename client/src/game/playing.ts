@@ -2,7 +2,6 @@
 import type { Lore } from './compendium/lore.ts';
 import type { Flow } from './flow.ts';
 import type { Foot } from './foot.ts';
-import type { GateWay } from './gates.ts';
 import type { HelmMap } from './helmMap.ts';
 import type { LandDrawers } from './landDrawers.ts';
 import type { Landmass } from './landmass.ts';
@@ -27,8 +26,6 @@ export interface Playing {
   readonly quests: Quests;
   /** The lore found, toasted as each chapter is. */
   readonly lore: Lore;
-  /** The way through the gate the player stands in, if any. */
-  through: GateWay | null;
   seaWord: SeaWord | null;
   landmass: Landmass;
   /** Every zone of the world, the open landmass's and the rest, which the quests' waypoint is found over. */

@@ -6,7 +6,6 @@ import { dressingOf } from './dungeonDressing.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import {
-  askDungeon,
   askLayout,
   ceilingAt,
   courseOf,
@@ -18,6 +17,9 @@ import {
   spansAt,
 } from './dungeonLayout.ts';
 import { burningOf } from './dungeonLight.ts';
+
+/** A dungeon of three storeys with a great space in it, by its seed and style. */
+const CLOISTERS = { seed: 1_626_091_779, style: 'sanctum', name: 'The Cloisters' } as const;
 import { dungeonMesh } from './dungeonMesh.ts';
 import { FULL_PACKS, propPlansOf } from './dungeonPacks.test.ts';
 import { storeyPlanes } from './dungeonStoreyPlanes.ts';
@@ -51,22 +53,17 @@ test('the camera and the shots stop on the rock beside the open cells too', () =
   );
 });
 
-test("a patrol's dungeon is read from the room module's own rules, the same each time", async () => {
+test("a dungeon is read from the room module's own rules, the same each time", async () => {
   const bytes = readFileSync(builtFile('client/public/room.wasm'));
   const module = await WebAssembly.compile(new Uint8Array(bytes));
-  const laid = askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 0);
+  const laid = askLayout(module, CLOISTERS);
   assert.equal(laid.name, 'Coldmouth Cloisters', 'named by its seed and style');
   assert.equal(laid.cells.length, (laid.storeys ?? 1) * laid.columns * laid.rows, 'storey by storey');
-  assert.deepEqual(askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 0), laid);
+  assert.deepEqual(askLayout(module, { ...CLOISTERS }), laid);
   const furnished = laid.frames.length * 2 + laid.pillars.length;
   assert.ok(laid.boxes.length >= furnished, 'two jambs a frame, then the pillars, then the props’ solids');
-  assert.equal(askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 0), laid, 'laid once, kept');
-  const again = askDungeon(
-    await WebAssembly.compile(new Uint8Array(bytes)),
-    'saltgrass-downs',
-    'The Saltgrass Downs',
-    0,
-  );
+  assert.equal(askLayout(module, CLOISTERS), laid, 'laid once, kept');
+  const again = askLayout(await WebAssembly.compile(new Uint8Array(bytes)), CLOISTERS);
   assert.ok(again !== laid, 'laid again by another module, whose rules may lay it otherwise');
   assert.deepEqual(again, laid);
   assert.ok(laid.landmarks.length > 0, 'a landmark stands in it');
@@ -78,8 +75,8 @@ test("a patrol's dungeon is read from the room module's own rules, the same each
     laid.glows.every((glow) => glow.length === 4 && Number.isInteger(glow[3])),
     'each glow x, y, z, kind',
   );
-  assert.notEqual(askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 1), laid);
-  // A sea island's: laid by a seed and a style where no patrol lays it, the same as a patrol's laid by them.
+  assert.notEqual(askLayout(module, { ...CLOISTERS, seed: 1_609_314_160, style: 'halls' }), laid);
+  // A sea island's: laid by its seed and style, whatever its place is called.
   const cove = askLayout(module, { seed: 4242, style: 'caverns', name: 'The Gull Cove' });
   // From an instance a page's main thread made asynchronously, as the sea's pictures name their dungeons.
   const made = await WebAssembly.instantiate(module, {});
@@ -95,12 +92,7 @@ test("a patrol's dungeon is read from the room module's own rules, the same each
 
 test('an older room module that answers no landmarks or glows is read as standing none', async () => {
   const bytes = readFileSync(builtFile('client/public/room.wasm'));
-  const laid = askDungeon(
-    await WebAssembly.compile(new Uint8Array(bytes)),
-    'saltgrass-downs',
-    'The Saltgrass Downs',
-    0,
-  );
+  const laid = askLayout(await WebAssembly.compile(new Uint8Array(bytes)), CLOISTERS);
   assert.ok(laid.landmarks.length > 0 && laid.glows.length > 0);
   const older: Record<string, unknown> = { ...laid };
   delete older.landmarks;
@@ -133,11 +125,9 @@ test('an Elite Dungeon is laid by its place, named as it is, four or five blocks
   const layout = askLayout(module, { place: 'krakens-grotto', name: 'Kraken’s Grotto' });
   assert.deepEqual([layout.name, layout.style], ['Kraken’s Grotto', 'caverns']);
   assert.ok(layout.columns * layout.rows >= 4 * 16 * 16);
-  const patrol = askLayout(module, { patrol: 'saltgrass-downs', name: 'The Saltgrass Downs', number: 0 });
-  assert.equal(patrol.name, askDungeon(module, 'saltgrass-downs', 'The Saltgrass Downs', 0).name);
 });
 
-test("a patrol's great space, laid by the room module: one span from its floor to its roof, its ground the rules'", async (context) => {
+test("a great space laid by the room module: one span from floor to roof, its ground the rules'", async (context) => {
   let bytes: Buffer;
   try {
     bytes = readFileSync('client/public/room.wasm');
@@ -146,10 +136,10 @@ test("a patrol's great space, laid by the room module: one span from its floor t
     return;
   }
   const module = await WebAssembly.compile(new Uint8Array(bytes));
-  const ask = { patrol: 'saltgrass-downs', name: 'The Saltgrass Downs', number: 0 };
+  const ask = CLOISTERS;
   const layout = askLayout(module, ask);
   const spaces = layout.spaces ?? [];
-  assert.ok(spaces.length > 0 && (layout.storeys ?? 1) >= 3, 'a patrol dungeon of three storeys holds one');
+  assert.ok(spaces.length > 0 && (layout.storeys ?? 1) >= 3, 'a dungeon of three storeys holds one');
   assert.equal(layout.fallZones?.length, spaces.length);
   const rules = startCombatRules(module);
   assert.ok(rules.setDungeon(ask));

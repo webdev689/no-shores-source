@@ -110,7 +110,7 @@ test("a node's room in the worker keeps the player's gear as the same room in th
 });
 
 /** A node of `kind` on Saltmere's island, 400 m square round its spawns, on level land 10 m up. */
-function patrol(kind = 'patrol'): string {
+function saltmereNode(kind: string): string {
   const node = JSON.parse(glade()) as Record<string, unknown>;
   const ring = [
     [-200, -200],
@@ -132,7 +132,7 @@ const levels = (snapshots: readonly Snapshot[]) =>
 test("a mission played alone stands its garrison at the voyage's seas, as the server's room does", async () => {
   joinedPort();
   const [normal, elite, worker]: Snapshot[][] = [[], [], []];
-  const mission = patrol('mission');
+  const mission = saltmereNode('mission');
   const plain = LocalRoom.openNode(compiled, mission, (snapshot) => normal.push(snapshot));
   const raised = LocalRoom.openNode(compiled, mission, (snapshot) => elite.push(snapshot), false, { seas: 1 });
   const thread = await RoomThread.openNode(compiled, mission, (snapshot) => worker.push(snapshot), false, {
@@ -151,24 +151,6 @@ test("a mission played alone stands its garrison at the voyage's seas, as the se
   assert.ok(raisedEach && levels(elite).length === plainLevels.length, 'each foe raised at the elite seas');
   assert.deepEqual(levels(worker), levels(elite), "the worker's room as the page's");
   thread.close();
-});
-
-test("a patrol's dungeon played alone stands at the voyage's seas too, as the server's room does", async () => {
-  joinedPort();
-  const [normal, elite]: Snapshot[][] = [[], []];
-  const plain = LocalRoom.openDungeon(compiled, patrol(), 0, (snapshot) => normal.push(snapshot));
-  const raised = await RoomThread.openDungeon(compiled, patrol(), 0, (snapshot) => elite.push(snapshot), undefined, 1);
-  for (let frame = 0; frame < 4; frame++) {
-    plain.pump(0.05);
-    raised.pump(0.05);
-    await settled();
-  }
-  await until(() => levels(elite).length > 0);
-  const plainLevels = levels(normal);
-  assert.ok(plainLevels.length > 0, "the dungeon's garrison stands");
-  const raisedEach = levels(elite).every((level, index) => level > (plainLevels[index] ?? level));
-  assert.ok(raisedEach && levels(elite).length === plainLevels.length, 'each foe raised at the elite seas');
-  raised.close();
 });
 
 test('a room that cannot open says why, and the game hears it as a failed opening', async () => {

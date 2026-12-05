@@ -47,7 +47,7 @@ A character's level rising, or their ship's, shows a notice after Destiny 2's le
   since the page loaded, as levels past 20 come and go with the armour and modules worn. A level the story's room
   gives on the wreck shows once the play view returns. Levels gained before a notice shows show once, at the last; a
   character's and a ship's in one message show the character's first. Under the menu, the map, a cutscene, the
-  dialogue, the controls' sheet or a loading screen (a fast travel's veil among them) it waits, and shows when the play
+  dialogue, the controls' sheet or a loading screen it waits, and shows when the play
   view returns; a hidden page holds it. It takes no input.
 - **The bar** (`xpBar.ts`): very thin (3 px at 1080 pixels of view, never under 2), the whole width at the view's very
   foot, with no words. A near-black track a little seen through; a gold fill from brass to pale gold, a lighter line

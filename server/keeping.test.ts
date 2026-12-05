@@ -315,7 +315,7 @@ test('a new account’s character is the one the room holds, given back to the r
   assert.deepEqual(given, ['{"starting":true}'], 'no kept character yet: the room’s own, given back');
 });
 
-test('the room a character came from is given with it, so the sea can put the ship off the zone left', async () => {
+test('the room a character came from is kept with it', async () => {
   const { clock, kept, token } = await world();
   const zone = roomOf();
   zone.held.set(1, '{"starting":true}');
@@ -337,9 +337,6 @@ test('the room a character came from is given with it, so the sea can put the sh
 
   const sea = roomOf();
   sea.held.set(2, '{"starting":true}');
-  const froms: (string | null | undefined)[] = [];
-  const restore = sea.restoreJoined;
-  sea.restoreJoined = (player, body, vault, from) => (froms.push(from), restore(player, body, vault, from));
   const back = new Keeper(kept, sea, 'sea', () => undefined);
   assert.equal(
     await back.signIn(
@@ -350,7 +347,6 @@ test('the room a character came from is given with it, so the sea can put the sh
     ),
     true,
   );
-  assert.deepEqual(froms, ['node-saltgrass-downs'], 'the zone it left');
   assert.equal(back.cameFrom(2), 'node-saltgrass-downs');
 });
 
@@ -361,10 +357,7 @@ test('a character comes into another place with its ammunition full, but not by 
     const room = roomOf();
     room.held.set(1, '{"starting":true}');
     const restore = room.restoreJoined;
-    room.restoreJoined = (player, body, vault, from, fill) => (
-      fills.push(fill),
-      restore(player, body, vault, from, fill)
-    );
+    room.restoreJoined = (player, body, vault, fill) => (fills.push(fill), restore(player, body, vault, fill));
     const keeper = new Keeper(kept, room, name, () => undefined);
     const signed = await keeper.signIn(
       1,
@@ -381,17 +374,17 @@ test('a character comes into another place with its ammunition full, but not by 
     await leaving;
   };
   for (const name of [
-    'node-saltgrass-downs',
-    'node-saltgrass-downs--dungeon-1',
-    'node-saltgrass-downs',
-    'node-saltgrass-downs',
+    'node-krakens-grotto',
+    'node-krakens-grotto--run-k3j4h5g6',
+    'node-krakens-grotto',
+    'node-krakens-grotto',
     'sea',
   ])
     await keptIn(name);
   // Logging back in, wherever it puts the character.
   await keptIn('node-overlook-social', true);
-  // The first is a new account's, the room's own given back; then the dungeon and out of it, a rejoin, the sea, a
-  // log-in.
+  // The first is a new account's, the room's own given back; then the Elite Dungeon's run and out of it, a rejoin, the
+  // sea, a log-in.
   assert.deepEqual(fills, [undefined, false, false, false, true, false]);
 });
 

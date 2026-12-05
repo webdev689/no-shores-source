@@ -49,7 +49,7 @@ export function joinedRoom(request: Request): string | Response {
   return name;
 }
 
-/** The entrance a join into a patrol's room asks to stand at, `?entrance=<number>`: as a player comes out of that
+/** The entrance a join into a node's room asks to stand at, `?entrance=<number>`: as a player comes out of that
  *  entrance's dungeon. Null for none, or a number that is not one. */
 export function entranceOf(request: Request): number | null {
   const asked = new URL(request.url).searchParams.get('entrance');

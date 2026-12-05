@@ -70,7 +70,7 @@ function offered(aboard: Aboard, sailing: boolean) {
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
   const questing = {
     quests: { guide: () => ({ at: null, notes: [] }), tracked: null },
-    chart: { nodes: [], layouts: [] },
+    chart: { nodes: [] },
     past: true,
     build: () => null,
   };

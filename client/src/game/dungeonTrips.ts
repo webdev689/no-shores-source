@@ -22,7 +22,7 @@ import type { Happening } from './flow.ts';
 import type { DungeonDoor } from './isleLaw.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { PropTable } from '../models/tables.ts';
-import { dungeonRoom, nodeOfRoom, nodeRoom, runInstance, runOf, sharedRun, startedAtSea } from './rooms.ts';
+import { nodeOfRoom, nodeRoom, runInstance, runOf, sharedRun, startedAtSea } from './rooms.ts';
 import { MISSIONS, type Mission, missionAt, missionRoom, mouthOf } from './missions.ts';
 import { underGate } from './explore/pathwayGate.ts';
 import { THROAT_NAME } from './saltfang.ts';
@@ -121,10 +121,9 @@ export function dungeonTrips(
   game: TripGame,
   chance: { readonly instance: () => string; readonly minute: () => number } = CHANCE,
 ): Omit<Trips, 'enter'> & {
-  /** In by entrance `number`, its dungeon named `name`, a patrol's at `tier` where given (its card's draw) and else at
-   *  the room's seas; into `found`, a run Find a Company found, only where it is one of this entrance's, else
-   *  nowhere. */
-  enter(number: number, name: string, found?: string, tier?: Difficulty): void;
+  /** In by entrance `number`, its dungeon named `name`; into `found`, a run Find a Company found, only where it is
+   *  one of this entrance's, else nowhere. */
+  enter(number: number, name: string, found?: string): void;
   /** Out by the way in, the veil saying the company fell: before the entrance, or back to the sea. */
   fell(): void;
   /** Into a company member's dungeon or run by its room's name `place`, its node `node`; `opened` makes the work of
@@ -141,8 +140,7 @@ export function dungeonTrips(
    *  exit or a fall by `out`. */
   forestDungeon(into: ForestDungeonInto): Promise<void>;
   /** Into a run of the Elite Dungeon `node` by its room's name, from the sea, as the Playlist launches or finds one;
-   *  out of it back aboard (`ontoSea`). A patrol's dungeon's run (`--dungeon-<n>`, the address's `&run=` under `npm run
-   *  dev`) is gone into as its entrance goes, and out to its patrol. */
+   *  out of it back aboard (`ontoSea`). */
   intoRun(node: NodeInfo, run: string): void;
   /** Into the Elite Dungeon `node` at Normal from the sea, from the island's panel: the company's run of it started at
    *  sea where one plays it, else a new one (`node-<id>--sea--run-<instance>`); out of it back aboard (`ontoSea`). */
@@ -269,7 +267,7 @@ export function dungeonTrips(
   };
   return {
     props: () => game.drawers.props,
-    enter: (number, name, found, tier) => {
+    enter: (number, name, found) => {
       const from = game.foot();
       if (!from || from.dungeon) return;
       const { node, seas } = from;
@@ -295,17 +293,7 @@ export function dungeonTrips(
         game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name }, work);
         return;
       }
-      if (node.kind !== 'dungeon') {
-        // Gone into at its drawn tier, and out again to the patrol at the seas the player stands in.
-        const metAt = tier ?? seas;
-        const ask = { patrol: node.id, name: node.name, number };
-        const base = dungeonRoom(node, metAt, number);
-        if (!fits(base)) return;
-        const room = roomFor(base, metAt, false);
-        const work = into(outside, { number, ask }, metAt, room, toNode(node, seas, number, entrance), entrance);
-        game.travel({ kind: 'enter', node: `${node.id}--dungeon-${number}`, name }, work);
-        return;
-      }
+      if (node.kind !== 'dungeon') return;
       // An Elite Dungeon's entrance opens the week's run where this is the week's, else the Elite Dungeon at Normal;
       // its way out is at the run's own seas, as a member's who came in by the Roster is, so the company stays as one.
       void game.module.then((module) => {
@@ -390,12 +378,11 @@ export function dungeonTrips(
         game.travel({ kind: 'join', node: `${node.id}--${mission.id}`, name: mission.name }, work);
         return;
       }
-      const number = where.dungeon ?? 0;
-      const ask: DungeonAsk =
-        where.dungeon === null ? { place: node.id, name: node.name } : { patrol: node.id, name: node.name, number };
+      const number = 0;
+      const ask: DungeonAsk = { place: node.id, name: node.name };
       void game.module.then((module) => {
         const { name } = askLayout(module, ask);
-        const inside = where.dungeon === null ? `${node.id}--dungeon` : `${node.id}--dungeon-${number}`;
+        const inside = `${node.id}--dungeon`;
         const work = opened((laid) => {
           const away = startedAtSea(place) ? toSea : toNode(laid, where.seas, number);
           return into({ node: laid, text: '' }, { number, ask }, where.seas, async () => place, away)();
@@ -431,18 +418,11 @@ export function dungeonTrips(
         game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name: mission.name }, work);
         return;
       }
-      const number = where.dungeon ?? 0;
-      const patrol = where.dungeon !== null;
-      const ask: DungeonAsk = patrol
-        ? { patrol: node.id, name: node.name, number }
-        : { place: node.id, name: node.name };
-      // A patrol's dungeon's run, played alone, reads of its patrol's file whose it is alone.
-      const text = patrol ? JSON.stringify({ id: node.id, kind: node.kind, name: node.name }) : '';
+      const ask: DungeonAsk = { place: node.id, name: node.name };
       void game.module.then((module) => {
         const { name } = askLayout(module, ask);
-        const away = patrol ? toNode(node, where.seas, number) : toSea;
-        const work = into({ node, text }, { number, ask }, where.seas, async () => run, away);
-        game.travel({ kind: 'enter', node: `${node.id}--dungeon${patrol ? `-${number}` : ''}`, name }, work);
+        const work = into({ node, text: '' }, { number: 0, ask }, where.seas, async () => run, toSea);
+        game.travel({ kind: 'enter', node: `${node.id}--dungeon`, name }, work);
       });
     },
     fromSea: (node) => {

@@ -335,11 +335,10 @@ test('the key strip fits under the tracker and the feed of gains: its head goes 
   }
 });
 
-test('the key strip stands over the offers and the Arts and weapons where they would meet', () => {
+test("the key strip stands over the deck's offer and the Arts and weapons where they would meet", () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
   hud.veil(null);
   hud.strip(footStrip(REST));
-  hud.passageOffer('Enter the Burned Mill  E');
   hud.wheelOffer('Take the helm');
   for (const [width, height] of [
     [1280, 720],
@@ -349,7 +348,7 @@ test('the key strip stands over the offers and the Arts and weapons where they w
     const laid = laidAt(ui, hud, width, height);
     const strip = boxOf(laid, 'hud:hints');
     assert.ok(strip);
-    for (const id of ['hud:wheel', 'hud:passage']) {
+    for (const id of ['hud:wheel']) {
       const offer = boxOf(laid, id);
       assert.ok(offer, id);
       const apart = strip.x >= offer.x + offer.width || strip.y + strip.height <= offer.y;

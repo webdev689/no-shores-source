@@ -139,7 +139,7 @@ fn each_fixture_burns_where_its_kind_does() {
             }
         }
     }
-    // A great brazier burns only in a seal's arena, which no patrol's dungeon holds (`dress_tests.rs`).
+    // A great brazier burns only in a seal's arena, which no dungeon of these seeds holds (`dress_tests.rs`).
     assert!(kinds[..6].iter().all(|&count| count > 100) && kinds[6] == 0, "every kind burns: {kinds:?}");
 }
 

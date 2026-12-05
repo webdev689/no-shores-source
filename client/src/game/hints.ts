@@ -39,15 +39,6 @@ const CHAT: StripHint = ['chat', 'Chat'];
 /** The keys each moment shows, the strip's last entry with them. */
 export const HINTS = {
   landMap: [['Drag', 'Pan'], ['Wheel', 'Zoom'], ['legend', 'Legend'], ['landMap / Esc', 'Close'], ALL_CONTROLS],
-  landZones: [
-    ['Drag', 'Pan'],
-    ['Wheel', 'Zoom'],
-    ['turnLeft / turnRight', 'Landing zone'],
-    ['confirm', 'Fast travel'],
-    ['legend', 'Legend'],
-    ['landMap / Esc', 'Close'],
-    ALL_CONTROLS,
-  ],
   dead: [['respawn', 'Respawn'], ALL_CONTROLS],
   oversea: [['Left button', 'Sail there'], ['map', 'Plan a voyage'], ['seaView', 'Sea level'], ALL_CONTROLS],
   sealevel: [
@@ -89,7 +80,6 @@ export const HINTS = {
 /** Each moment's name, as the strip's head says it. */
 const TITLES: Readonly<Record<keyof typeof HINTS, string>> = {
   landMap: 'Map',
-  landZones: 'Map',
   dead: 'Fallen',
   oversea: 'Oversea',
   sealevel: 'Sea level',

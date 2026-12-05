@@ -1,8 +1,7 @@
-//! A dungeon's run for its host, and what is on for a page. A run's room opens from a JSON ask naming its dungeon (a
-//! patrol's by its number, an Elite Dungeon by its place, a sea island's by its seed, style and continent, a story
-//! mission's by its id, or an Elite Dungeon's Worm's Throat by its place), its tier and the minute it opens
-//! (`room::RunOf`, `Room::dungeon_run`); a patrol's dungeon's run also reads its patrol's node file, whose lock it
-//! keeps. What is on is `gear::activities`' draws at a minute, as JSON.
+//! A dungeon's run for its host, and what is on for a page. A run's room opens from a JSON ask naming its dungeon (an
+//! Elite Dungeon by its place, a sea island's by its seed, style and continent, a story mission's by its id, or an
+//! Elite Dungeon's Worm's Throat by its place), its tier and the minute it opens (`room::RunOf`, `Room::dungeon_run`).
+//! What is on is `gear::activities`' draws at a minute, as JSON.
 
 use crate::{Opened, hand_over, keep};
 use gear::Difficulty;
@@ -11,7 +10,7 @@ use gear::clock::{day_of, minutes_to_next_day, minutes_to_next_week, week_of};
 use gear::gate::{Place, shut_at};
 use gear::playlist::{Playlist, WEEK_CLEARS};
 use gear::world::ISLANDS;
-use room::{NodeKind, REVIVES, Room, RunOf};
+use room::{REVIVES, Room, RunOf};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -19,7 +18,6 @@ use serde_json::{Value, json};
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum DungeonAsked {
-    Patrol { patrol: String, number: usize },
     Place { place: String },
     Seed { seed: u32, style: String, continent: String },
     Mission { mission: String },
@@ -42,42 +40,25 @@ struct RunAsked {
     region: bool,
 }
 
-/// What a patrol's dungeon's run reads of its patrol's node file: whose it is, and whether it is locked.
-#[derive(Deserialize)]
-struct PatrolFile {
-    id: String,
-    kind: NodeKind,
-    #[serde(default)]
-    name: String,
-    #[serde(default)]
-    locked: bool,
-}
-
-/// Opens a run's room from its ask; answers whether the ask read and a rule lays its dungeon at its tier. A patrol's
-/// dungeon's run opens only with that patrol's node file's text, `patrol`, and takes no player while the patrol is
-/// locked, as its shared dungeon does (`open_dungeon`); a story mission's laid on land, with its land node's file's
-/// text there (`open_land_mission`); any other run reads none.
-pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
+/// Opens a run's room from its ask; answers whether the ask read and a rule lays its dungeon at its tier. A story
+/// mission's laid on land opens with its land node's file's text, `node` (`open_land_mission`); any other run reads
+/// none.
+pub fn open_run(text: &[u8], node: &[u8]) -> bool {
     let Ok(asked) = serde_json::from_slice::<RunAsked>(text) else { return false };
     let Some(&tier) = Difficulty::ALL.get(asked.tier) else { return false };
-    let (of, refusal) = match asked.dungeon {
-        DungeonAsked::Patrol { patrol: id, number } => {
-            let file = serde_json::from_slice::<PatrolFile>(patrol).ok();
-            let Some(file) = file.filter(|file| file.kind == NodeKind::Patrol && file.id == id) else { return false };
-            (RunOf::Patrol { patrol: id, number }, crate::dungeon_door::lock_words(file.locked, &file.name))
-        }
+    let of = match asked.dungeon {
         DungeonAsked::Place { place } => match asked.playlist {
-            Some(foes_at) => (RunOf::Playlist { place, foes_at }, None),
-            None => (RunOf::Elite { place }, None),
+            Some(foes_at) => RunOf::Playlist { place, foes_at },
+            None => RunOf::Elite { place },
         },
-        DungeonAsked::Seed { seed, style, continent } => (RunOf::Sea { seed, style, continent }, None),
+        DungeonAsked::Seed { seed, style, continent } => RunOf::Sea { seed, style, continent },
         DungeonAsked::Mission { mission }
             if gear::missions::mission(&mission).is_some_and(|def| def.land.is_some()) =>
         {
-            return open_land_mission(&mission, patrol, asked.minute);
+            return open_land_mission(&mission, node, asked.minute);
         }
-        DungeonAsked::Mission { mission } => (RunOf::Mission { id: mission }, None),
-        DungeonAsked::Throat { throat } => (RunOf::Throat { place: throat }, None),
+        DungeonAsked::Mission { mission } => RunOf::Mission { id: mission },
+        DungeonAsked::Throat { throat } => RunOf::Throat { place: throat },
     };
     let guild = asked.guild.filter(|_| matches!(of, RunOf::Sea { .. }));
     let Some(mut room) = Room::dungeon_run(&of, tier, asked.minute) else { return false };
@@ -87,26 +68,21 @@ pub fn open_run(text: &[u8], patrol: &[u8]) -> bool {
     if asked.region {
         room.begun_from_region();
     }
-    keep(Opened::Land { room: Box::new(room), node: None, refusal, sent: Box::default() });
+    keep(Opened::Land { room: Box::new(room), node: None, refusal: None, sent: Box::default() });
     true
 }
 
-/// Opens a run's room from its ask written at `address`, `length` bytes long, and for a patrol's dungeon its patrol's
-/// node file's text at `patrol`, `patrol_length` bytes long; 1 if it opened, 0 if not.
+/// Opens a run's room from its ask written at `address`, `length` bytes long, and for a story mission laid on land its
+/// land node's file's text at `node`, `node_length` bytes long; 1 if it opened, 0 if not.
 ///
 /// # Safety
-/// `address` and `patrol` must each point at as many readable bytes as their lengths say, as `reserve` gives.
+/// `address` and `node` must each point at as many readable bytes as their lengths say, as `reserve` gives.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn room_open_run(
-    address: *const u8,
-    length: usize,
-    patrol: *const u8,
-    patrol_length: usize,
-) -> u32 {
+pub unsafe extern "C" fn room_open_run(address: *const u8, length: usize, node: *const u8, node_length: usize) -> u32 {
     // SAFETY: the caller wrote each text's bytes where it says, in memory `reserve` handed out.
-    let (text, patrol) =
-        unsafe { (std::slice::from_raw_parts(address, length), std::slice::from_raw_parts(patrol, patrol_length)) };
-    u32::from(open_run(text, patrol))
+    let (text, node) =
+        unsafe { (std::slice::from_raw_parts(address, length), std::slice::from_raw_parts(node, node_length)) };
+    u32::from(open_run(text, node))
 }
 
 /// Makes the open room on land a developer's test room (`Room::make_test`), before anyone joins it: a test run, opened
@@ -284,24 +260,18 @@ mod tests {
             .revives()
     }
 
-    /// The Saltgrass Downs' node file as a run reads it, locked or not.
-    fn saltgrass_downs(locked: bool) -> String {
-        json!({ "id": "saltgrass-downs", "kind": "patrol", "name": "Saltgrass Downs", "locked": locked }).to_string()
-    }
-
     #[test]
     fn a_run_opens_from_its_ask_at_its_tier_with_its_revives_and_refuses_what_no_rule_lays() {
         let open = |dungeon: Value, tier: u8| open_run(ask(dungeon, tier).as_bytes(), b"");
         assert!(open(json!({ "place": "saltworm-warrens" }), 2));
         assert_ne!(crate::room_join(), 0);
         assert_eq!(revives(), 5);
-        let patrol = ask(json!({ "patrol": "saltgrass-downs", "number": 0 }), 1);
-        assert!(open_run(patrol.as_bytes(), saltgrass_downs(false).as_bytes()));
+        assert!(open(json!({ "seed": 4_242, "style": "caverns", "continent": "continent-4" }), 1));
         assert_eq!(revives(), -1, "an Elite run counts none");
         assert!(open(json!({ "seed": 4_242, "style": "caverns", "continent": "continent-4" }), 0));
         assert!(!open(json!({ "place": "krakens-grotto" }), 2), "not this week's Abyss");
         assert!(open(json!({ "place": "krakens-grotto" }), 0), "any Elite Dungeon at Normal");
-        assert!(!open(json!({ "place": "saltgrass-downs" }), 0), "a patrol is no Elite Dungeon");
+        assert!(!open(json!({ "place": "overlook" }), 0), "a town is no Elite Dungeon");
         assert!(!open(json!({ "place": "nowhere" }), 0));
         assert!(!open(json!({ "seed": 4_242, "style": "caverns", "continent": "continent-0" }), 0));
         assert!(!open(json!({ "place": "krakens-grotto" }), 3), "no fourth tier");
@@ -317,20 +287,6 @@ mod tests {
         assert_ne!(crate::room_join(), 0);
         let elsewhere = delve(&json!({ "seed": 4_242, "style": "mines", "continent": "continent-0" }));
         assert!(!open_run(elsewhere.to_string().as_bytes(), b""), "a guild's key lays no dungeon a sea's does not");
-    }
-
-    #[test]
-    fn a_patrols_dungeons_run_opens_only_with_its_patrols_file_and_takes_no_player_while_the_patrol_is_locked() {
-        let run = ask(json!({ "patrol": "saltgrass-downs", "number": 0 }), 1);
-        assert!(open_run(run.as_bytes(), saltgrass_downs(true).as_bytes()));
-        assert_eq!(crate::room_join(), 0, "a locked patrol's run takes no player");
-        assert_eq!(crate::refusal().as_deref(), Some("Saltgrass Downs is locked"));
-        assert!(open_run(run.as_bytes(), saltgrass_downs(false).as_bytes()));
-        assert_ne!(crate::room_join(), 0, "an open patrol's run takes them");
-        assert_eq!(crate::refusal(), None);
-        assert!(!open_run(run.as_bytes(), b""), "no patrol's file");
-        let other = json!({ "id": "highwater-fells", "kind": "patrol", "name": "Highwater Fells" }).to_string();
-        assert!(!open_run(run.as_bytes(), other.as_bytes()), "another patrol's file");
     }
 
     #[test]

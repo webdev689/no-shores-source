@@ -4,7 +4,7 @@ import { layoutMarksOf, layoutsNamed } from './layoutMarks.ts';
 
 const LAID = {
   id: 'downs',
-  kind: 'patrol',
+  kind: 'field',
   name: 'The Downs',
   theme: 'chalk',
   ring: [
@@ -15,7 +15,7 @@ const LAID = {
   spawns: [[10, 10]],
   areas: [
     { kind: 'landing', name: 'Shingle Landing', at: [10, 10], radius: 48 },
-    { kind: 'gate', name: '', at: [90, 90], radius: 40, leads_to: 'mill' },
+    { kind: 'gate', name: '', at: [90, 90], radius: 40 },
   ],
   paths: [
     {
@@ -50,12 +50,12 @@ test("a layout's marks keep what the editor draws and leave its buildings, solid
   const [marks] = layoutMarksOf(JSON.stringify([LAID]));
   assert.deepEqual(marks, {
     id: 'downs',
-    kind: 'patrol',
+    kind: 'field',
     name: 'The Downs',
     ring: LAID.ring,
     areas: [
       { kind: 'landing', name: 'Shingle Landing', at: [10, 10], radius: 48 },
-      { kind: 'gate', name: '', at: [90, 90], radius: 40, leadsTo: 'mill' },
+      { kind: 'gate', name: '', at: [90, 90], radius: 40 },
     ],
     paths: [
       {
@@ -79,36 +79,7 @@ test("a layout's marks keep what the editor draws and leave its buildings, solid
       },
     ],
     sites: [{ kind: 'gate', at: [90, 90], radius: 40, holds: 'mill' }],
-    runs: [],
   });
-});
-
-test("a layout's runs are marked by their name, kind, place, line, beats and door", () => {
-  const run = {
-    name: 'The Chalk Adit',
-    kind: 'mine',
-    place: 'rock',
-    mouth: [10, 10],
-    line: [
-      [10, 10],
-      [40, 40],
-    ],
-    levels: [0, 0],
-    beats: [{ at: [40, 40], radius: 22, level: 0 }],
-    door: [60, 60],
-    facing: [0.7, 0.7],
-  };
-  const [marks] = layoutMarksOf(JSON.stringify([{ ...LAID, runs: [run] }]));
-  assert.deepEqual(marks?.runs, [
-    {
-      name: 'The Chalk Adit',
-      kind: 'mine',
-      place: 'rock',
-      line: run.line,
-      beats: [{ at: [40, 40], radius: 22 }],
-      door: [60, 60],
-    },
-  ]);
 });
 
 test('no layouts, or text that is not a list, has no marks', () => {

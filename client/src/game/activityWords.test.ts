@@ -154,53 +154,19 @@ test('an earlier day’s or week’s record is not taken now, and a character no
 test('an entrance’s card says its run’s tier, level, modifiers and pay, and what Find a Company matches', async () => {
   const drawn = activitiesAt(await module, FRIDAY_NINE);
   const gates = gatesAt(await module, 24, true);
-  const entranceAt = (id: string, kind: 'patrol' | 'dungeon', continent: string, seas: Difficulty, number = 0) => ({
-    node: { id, kind, continent, name: id } as NodeInfo,
+  const entranceAt = (id: string, continent: string, seas: Difficulty) => ({
+    node: { id, kind: 'dungeon', continent, name: id } as NodeInfo,
     seas,
-    number,
+    number: 0,
     name: `the way into ${id}`,
   });
   const today = { ...record, elite: false, boon: false };
-  // A patrol's dungeon is never a dungeon of the day: no day's modifier, nor its pay.
-  const downs = entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'elite', 2);
-  // At level 12 Elite is the hardest tier open, so a patrol's dungeon on Elite seas is met at Elite.
-  const twelve = gatesAt(await module, 12, true);
-  assert.deepEqual(entranceCardOf(downs, drawn, twelve, today), {
-    name: 'the way into saltgrass-downs',
-    tier: 'Elite seas · Levels 3 to 6',
-    rank: 1,
-    rules: [],
-    modifiers: [],
-    pays: 'Pays its kills and cache.',
-    shut: null,
-    finds: null,
-    seas: 'elite',
-  });
-  // Every tier open, it is drawn among them, never under the patrol's seas.
-  const tiers = new Set<string | undefined>();
-  for (let day = 0; day < 12; day++) {
-    const later = { ...drawn, minute: drawn.minute + day * 1440 };
-    for (const number of [0, 1, 2]) {
-      const metAt = entranceCardOf({ ...downs, seas: 'normal', number }, later, gates, today).seas;
-      tiers.add(metAt);
-      assert.notEqual(entranceCardOf({ ...downs, number }, later, gates, today).seas, 'normal');
-    }
-  }
-  assert.deepEqual([...tiers].sort(), ['abyss', 'elite', 'normal']);
-  const sameDay = entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas;
-  assert.equal(entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas, sameDay, 'kept all day');
-  const halls = entranceCardOf(entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'abyss'), drawn, gates, today);
-  assert.equal(halls.seas, 'abyss', 'on Abyss seas, Abyss');
-  assert.deepEqual(
-    [halls.tier, halls.rules, halls.modifiers, halls.pays],
-    ['Abyss seas · Levels 4 to 7', [revives], [], 'Pays its kills and cache.'],
-  );
-  const grotto = entranceCardOf(entranceAt('krakens-grotto', 'dungeon', 'continent-1', 'normal'), drawn, gates, today);
+  const grotto = entranceCardOf(entranceAt('krakens-grotto', 'continent-1', 'normal'), drawn, gates, today);
   assert.deepEqual(
     [grotto.tier, grotto.pays, grotto.finds],
     ['Elite Dungeon · Levels 1 to 4', 'Pays its kills and cache.', 'node-krakens-grotto'],
   );
-  const cisternAt = entranceAt('forsaken-cistern', 'dungeon', 'continent-4', 'elite');
+  const cisternAt = entranceAt('forsaken-cistern', 'continent-4', 'elite');
   const cistern = entranceCardOf(cisternAt, drawn, gates, today);
   assert.deepEqual(
     [cistern.tier, cistern.modifiers.map((one) => one.name), cistern.pays, cistern.finds],
@@ -214,12 +180,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
   assert.equal(entranceCardOf(cisternAt, drawn, gates, record).pays, 'Taken this week. Pays its kills and cache.');
   const early = entranceCardOf(cisternAt, drawn, gatesAt(await module, 23, true), today);
   assert.deepEqual([early.shut, early.finds], ['Opens at level 24.', null]);
-  const warrens = entranceCardOf(
-    entranceAt('saltworm-warrens', 'dungeon', 'continent-7', 'abyss'),
-    drawn,
-    gates,
-    today,
-  );
+  const warrens = entranceCardOf(entranceAt('saltworm-warrens', 'continent-7', 'abyss'), drawn, gates, today);
   assert.deepEqual(
     [warrens.rank, warrens.tier, warrens.rules, warrens.shut, warrens.finds],
     [
@@ -231,7 +192,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
     ],
   );
   assert.equal(
-    entranceCardOf(entranceAt('forsaken-cistern', 'dungeon', 'continent-4', 'abyss'), drawn, gates, today).tier,
+    entranceCardOf(entranceAt('forsaken-cistern', 'continent-4', 'abyss'), drawn, gates, today).tier,
     'Elite Dungeon · Levels 10 to 13',
     'the Elite’s, reached at Abyss seas: its Normal run',
   );

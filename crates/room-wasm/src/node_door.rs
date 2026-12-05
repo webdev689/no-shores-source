@@ -66,8 +66,8 @@ pub fn open_node(text: &[u8]) -> bool {
         falls_kill: node.kind == NodeKind::Social,
         fall_zones: Vec::new(),
     };
-    // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; a
-    // patrol zone lays its missions' mouths; an Elite Dungeon's node lays its entrance.
+    // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; an
+    // Elite Dungeon's node lays its entrance.
     let levels = gear::world::island_levels(&node.continent);
     let floor = Floor::land(node.ground);
     let arena = room::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
@@ -80,9 +80,6 @@ pub fn open_node(text: &[u8]) -> bool {
     room.shape_spots = node.shape_spots;
     room.set_places(node.places);
     room.set_paths(node.paths);
-    if node.kind == NodeKind::Patrol {
-        room.lay_mission_mouths(&node.id, &[]);
-    }
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }

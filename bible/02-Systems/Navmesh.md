@@ -211,7 +211,7 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   stoops for; within a voxel.
 - A path's corners can sit a little off the shortest way where the lattice cuts a poly thin.
 - Of the floor a body stands on within a metre of a dungeon's solids, the mesh finds a way to 98% or more in each
-  dungeon (the patrols' nine and the 18 Elite Dungeons, `dungeon_room_tests`): what is left are
+  dungeon (eighteen laid by seeds in the six styles and the 18 Elite Dungeons, `dungeon_room_tests`): what is left are
   rock-to-wall gaps of 0.7 to 0.95 m, which the 0.4 m cell cannot open, and pockets more than 0.8 m off the mesh,
   where a foe walks the last stretch straight.
 - The nearest point does not check a line of sight, so behind a thin wall it may answer the far side.
@@ -220,10 +220,10 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   90 and 100 ms, its links some 6 ms of that natively; a node's 70 m square in 85 to 95 ms natively, and 115 ms in
   WebAssembly; an open field 200 m across in about 0.9 and 1.2 s, needing some 170 MB while it bakes.
 - A node's room bakes every box inside its square, links and all: its layout's, and its city's where any reach in
-  (a social space's). Its links' tries step bodies through the movement rules' grid of blocks. On the
-  Saltgrass Downs, its square moved to where its boxes stand thickest (1,093 of them), the room opens natively in
-  about 168 ms bare and 202 ms among its boxes
-  (`cargo test --release -p room --test near_blocks -- --ignored --nocapture` prints it).
+  (a social space's). Its links' tries step bodies through the movement rules' grid of blocks. On continent
+  1's most built node, its square moved to where its boxes stand thickest, how long the room takes to open natively,
+  bare and among its boxes, is unchecked (`cargo test --release -p room --test near_blocks -- --ignored --nocapture`
+  prints it).
 - A link is tried only from the highest floor beside a block's side, and off a block's top only where nothing stands
   over its edge. So a floor under a deck or a roof gets no link onto a block beside it, and its foes go round.
 - A link crosses one side. A wall too thin to stand on is crossed only where it is vaulted (1.2 m high and 0.8 m

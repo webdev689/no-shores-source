@@ -247,10 +247,7 @@ test('a second socket come from another place takes on the first’s body with i
   const room = roomOf();
   const fills: [string, boolean | undefined][] = [];
   const restore = room.restoreJoined;
-  room.restoreJoined = (player, body, vault, from, fill) => (
-    fills.push([body, fill]),
-    restore(player, body, vault, from, fill)
-  );
+  room.restoreJoined = (player, body, vault, fill) => (fills.push([body, fill]), restore(player, body, vault, fill));
   room.held.set(1, '{}');
   room.held.set(2, '{}');
   const keeper = new Keeper(kept, room, 'node-saltgrass-downs', () => undefined);

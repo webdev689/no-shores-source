@@ -6,7 +6,6 @@ code:
   - crates/room/src/horses.rs#Horse
   - crates/room/src/riding.rs#ride
   - crates/room/src/floor.rs#Floor
-  - crates/room/src/dungeon_room.rs#dungeon
   - crates/room/src/finds.rs#keep_finds
   - crates/room/src/find_holds.rs#open_find
   - crates/protocol/src/finds_wire.rs#chests_of
@@ -54,7 +53,6 @@ code:
   - tools/wireSizes.mjs
   - crates/room-wasm/src/lib.rs#room_input
   - crates/room-wasm/src/node_door.rs#open_node
-  - crates/room-wasm/src/dungeon_door.rs#open_dungeon
   - crates/room-wasm/src/dungeon_door.rs#room_join_at
   - crates/room-wasm/src/run_door.rs#open_run
   - crates/room-wasm/src/run_door.rs#activities_json
@@ -111,9 +109,9 @@ on Cloudflare.
   node's room they stand on the ground at the node's spawns in turn, the first player at the first spawn, the next at
   the next; elsewhere at the room's spawn, on the top of the block under it (or the ground where none stands). A social
   space's room joined with `?relog=1`, logging back in, stands a player whose character last stood in it where they left
-  it ([[Accounts]], "Where a player logs back in"). Where a respawn stands a player is [[Revives]]'s. A patrol's room
-  may instead stand a player 1.5 m before one of its entrances' doors, facing away from it, as they come out of that
-  entrance's dungeon, and stand them at the next spawn after all (`stand_at_spawn`), as an ordinary join, when its host
+  it ([[Accounts]], "Where a player logs back in"). Where a respawn stands a player is [[Revives]]'s. An Elite
+  Dungeon's node's room may instead stand a player 1.5 m before its entrance's door, facing away from it, as they come
+  out of its dungeon, and stand them at the next spawn after all (`stand_at_spawn`), as an ordinary join, when its host
   learns they did not. A room holds 16 players; past that, it turns the next away.
 - **Inputs:** each player numbers their inputs 1, 2, 3 and so on, and one out of order is refused, as is one with a
   movement or facing that is not a number. An input is one tick's intent, the controls ([[Movement]]) and the fight's
@@ -194,11 +192,6 @@ on Cloudflare.
   (number, x, y, z, facing, 1 for a vault's chest), the containers, eight each (number, box, foot, top, model), the
   number of the last find the room paid them for (`opened`), and in a dungeon how many of its chests they have opened of
   all it stands (`chests_opened`, `chests_total`; `Room::chests_counted`).
-- **A patrol's dungeon** has a room of its own ([[Dungeons]], "In the rooms"), opened from its patrol's node file:
-  its floor, its one spawn at the way in, a body standing there facing into the room, and the patrol's island band
-  for its garrison's levels. The Grey Tithe's dungeon garrison stands where the Forge puts foes ([[Enemies]]). Beside
-  the Reeve's post stands its cache, which opens as he falls and pays a dungeon's clear ([[Dungeons]], "The cache";
-  [[Gear]], "A clear").
 - **Blows, as each defender saw them:** a player's blow on a foe is judged at once against the foe where the player's
   screen showed it, up to 24 ticks back, but guarding, dodging and staggered as it is now, so a foe's answers count the
   same at any lag; a player's ball (a pistolet's, a thunderlock's) is judged the same way.
@@ -246,18 +239,16 @@ on Cloudflare.
   hands out gear to try the loop with.
 - **The dead** lie where they fell until an ally revives them or they respawn, as [[Revives]] says, a Breach's by its
   own times ([[Breaches]]). A dead foe is gone after ten seconds.
-- **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (a patrol's by its number, an Elite Dungeon
-  by its place, or a sea island's by its seed, style and continent), its tier and the Unix minute it opens, as
-  `Room::dungeon_run` stands it ([[Dungeons]]); an ask no rule lays opens nothing. A patrol's dungeon's run also takes
-  its patrol's node file, and opens only with that patrol's; while the patrol is locked it takes no player and says
-  why (`refusal`), as the patrol's shared dungeon does. `room_activities` answers what is
+- **A run's room** opens from a JSON ask (`room_open_run`): its dungeon (an Elite Dungeon by its place, or a sea
+  island's by its seed, style and continent), its tier and the Unix minute it opens, as `Room::dungeon_run` stands it
+  ([[Dungeons]]); an ask no rule lays opens nothing. `room_activities` answers what is
   on at a minute as JSON ([[Activities]]): the day's and the week's numbers and the minutes to the next of each, each
   hub town's forest's dungeons of the day (its hub, island, tier, depth and block's name), the day's modifier, the
   week's two with their modifiers' keys and levels, each island's band at each tier, the revives, and each modifier's
   name and words. `room_gates` answers why each place is shut to a level, past the prologue or not, in the gates' own
   words (`gear::gate::shut_at`).
-- **An Elite Dungeon's node** lays its one entrance as it opens (`lay_elite_entrance`), and is joined before it as a
-  patrol's room is before its entrances.
+- **An Elite Dungeon's node** lays its one entrance as it opens (`lay_elite_entrance`), and a player out of its
+  dungeon joins before it ("Joining", above).
 - **The clock:** an input waits for the room's next tick. A player's inputs step their body no more often than the
   ticks since they joined, plus a slack of 6 ticks for the network's jitter, and a tick takes at most 3, so no one
   moves faster than real time and one catching up after a stall replays no faster than three times over.
@@ -299,10 +290,7 @@ A ship not yet at sea puts in only by a port city, its course's first point with
 that roadstead itself, never the page's own point, the page told so (`Sea::puts_in`; a sea opened with no port cities
 puts it to sea where the page asks); a ship its owner sailed before comes back where the sea last had it, however far
 the page puts it, as a ship sails nowhere while its player is away
-([[The Audit's Leftovers Are Fixed as Claude Suggested]]). A ship last had off one region of an island (in its waters,
-off the region of it whose centre is nearest) whose course's first point lies within 3 km of another region's anchorage
-there (`content/world/regions.json`) puts in at that anchorage, as the page leaving a patrol zone asks by its region's
-anchorage ([[Game]], "Landings"); a ship with none on record never puts in at an anchorage; one at sea starts the course
+([[The Audit's Leftovers Are Fixed as Claude Suggested]]); one at sea starts the course
 from where it is, to the nearest metre, so the legs it sails are the legs judged. A course with no points brings a ship
 to rest, turned to its facing when it holds one: the helm turned while it lies still. A player sets one course, facings
 among them, each half second, and one sooner is dropped: judging a course against the coasts takes up to a few
@@ -363,11 +351,7 @@ will take it, by the room's own tick.
   (a fight met from the page's spot meanwhile is over for it), or as asked once the host says none is kept
   (`room_none_kept`: the claim failed, or the page sent an input before its token; a token after it still gives it
   back where it was kept). A character given back with no place kept in it (a new one) puts to sea at Overlook's
-  roadstead, wherever the page put it or asks. One given back from a patrol zone's own room (`node-<id>`, at Elite or
-  Abyss `--elite` or `--abyss`; never its dungeon, a run or one started at sea), the room the accounts say
-  it came from, which the keeper hands the sea with it (`restoreJoined`'s `from`), lies at the anchorage of that zone's
-  region when its ship lies in the waters of the zone's island off another of its regions (the one whose centre is
-  nearest it), facing as before (`Sea::came_from`, `world::regions`). A new account's
+  roadstead, wherever the page put it or asks. A new account's
   character is the one the room holds, given back to it. The account the
   keeper names (`room_own`) is kept with the player, and after they leave: what floats for it is theirs again when
   they join once more. Whatever
@@ -521,17 +505,13 @@ the city and the layouts a body runs into there, each with its top and its under
 that serve a player's gear (the Mage's, the vaults', the Armorsmith's, the Weaponsmith's, the Tailor's, the Tack's and
 the three factions'; an explore hub's town's, Underbough's Mage, vault and mail, [[Explore Hubs]]), Shape's eight places
 (`shape_spots`, Overlook's alone) and in Overlook's, `board`, the bounty board's counter, where a player stands before
-it (none in any other node); and whether it is locked: each patrol area and mission the open list,
+it (none in any other node); and whether it is locked: each mission the open list,
 `content/world/open.json`, does not name ([[World Map]], "Seen whole, reached by nodes"), and each city's social space
-but Overlook's ([[Only Overlook's Social Space Opens for Now]]); and its gates: the nodes its layout's gates and way in
-lead to, each with a layout of its own, as the [[Game]]'s passages go (a patrol area's instances of its region,
-[[World Map]], "Regions"); the host lets a player into a node from any node whose gates lead there (`server/arrival.ts`,
-`gatedFrom`), so a patrol area is walked into from each instance whose way in leads to it. The index lists each node's
-id, kind, name, continent, rect and gates, which the host reads to judge arrivals. A locked node's room opens but takes
-no player, and so does each dungeon's room of a locked patrol, its runs among them, which open only with the patrol's
-file. The bake takes about 16 s on a CI runner for the nine continents' 163 nodes (154 drawn, the town Underbough among
-them, and nine cities' social spaces), a few at a time, and writes about 51 MB in all, a patrol area's file the largest,
-its boxes keeping to what is drawn ([[Layouts]], "Boxes"); the Saltgrass Downs' size is unchecked. `server`,
+but Overlook's ([[Only Overlook's Social Space Opens for Now]]). The index lists each node's id, kind, name, continent
+and rect, which the host reads to judge arrivals. A locked node's room opens but takes
+no player. The bake builds the nine continents' 155 nodes (146 drawn, the town Underbough among them, and nine cities'
+social spaces), a few at a time, its boxes keeping to what is drawn ([[Layouts]], "Boxes"); how long it takes on a CI
+runner and how much it writes is unchecked. `server`,
 `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share an id,
 when one is called `index`, or when an id is too long for its rooms' longest name,
 `node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.
@@ -660,40 +640,36 @@ so every decision is Rust and the shell only carries bytes and time.
 - The name says which room it is, opened when the first player joins: `sea` is the sea, round the layout's
   continents, the one sea, at Normal (`seaRoom`); `node-<id>` is that
   node's room, from its baked file, and `node-<id>--elite` or `--abyss` the same
-  node at a voyage's harder difficulty, a room of its own; `node-<patrol>--dungeon-0`, `-1` or `-2` is one of a
-  patrol's dungeons, one room shared at Normal, opened from the patrol's baked file; `fleet-<name>` a fleet's place
+  node at a voyage's harder difficulty, a room of its own; `fleet-<name>` a fleet's place
   on the open sea; `test-<name>` is the Test Ground's course, `content/testground/course.json`, which the client
   reads too, with its stall and resource nodes laid out. Any other name answers 404 (`TEST_GROUND`), so no misspelt
-  room opens a Test Ground. A node with no baked file answers 404, as does a dungeon
-  whose node is no patrol. Any other spelling of a node's room is no room, but for the tiers' old names: `--rough`
-  and `--storm` are read as `--elite` and `--abyss` (`canonicalRoom`), so a page that still builds them joins its
-  room and loads again. A name is 64 characters at most. The Worker answers 404 itself to a name no room is spelled as,
-  and 426 to a room asked for without a WebSocket (`joinedRoom`), before an object is made; an object makes its room's
-  WebAssembly only when first used.
+  room opens a Test Ground. A node with no baked file answers 404. Any other spelling of a node's room is no room, but
+  for the tiers' old names: `--rough` and `--storm` are read as `--elite` and `--abyss` (`canonicalRoom`), so a page
+  that still builds them joins its room and loads again. A name is 64 characters at most. The Worker answers 404 itself
+  to a name no room is spelled as, and 426 to a room asked for without a WebSocket (`joinedRoom`), before an object is
+  made; an object makes its room's WebAssembly only when first used.
 - **Runs** (`roomNames.ts`): a name ending `--run-<instance>`, eight lowercase letters or digits, is a private room,
-  a run ([[Activities]]): `node-<patrol>--elite--dungeon-<n>--run-<i>` or `--abyss--` a patrol's dungeon at Elite or
-  Abyss, `node-<Elite Dungeon>--run-<i>` an Elite Dungeon, `node-<Elite Dungeon>--elite--run-<i>` or `--abyss--`
-  the week's two, and `node-<Elite Dungeon>--elite--playlist-<foes' level>--run-<i>` or `--abyss--` a playlist's run
-  (`nodeRoom`'s `playlist`, which `runAsk` hands the room module as the ask's `playlist`; [[Activities]], "The
-  Playlist"). An Elite Dungeon's run started at sea is marked `--sea` before its instance: the week's the Playlist
+  a run ([[Activities]]): `node-<Elite Dungeon>--run-<i>` an Elite Dungeon, `node-<Elite Dungeon>--elite--run-<i>` or
+  `--abyss--` the week's two, and `node-<Elite Dungeon>--elite--playlist-<foes' level>--run-<i>` or `--abyss--` a
+  playlist's run (`nodeRoom`'s `playlist`, which `runAsk` hands the room module as the ask's `playlist`; [[Activities]],
+  "The Playlist"). An Elite Dungeon's run started at sea is marked `--sea` before its instance: the week's the Playlist
   launches (`node-<Elite Dungeon>--abyss--sea--run-<i>`) opens as the week's run, and one at Normal from the island's
   tile (`node-<Elite Dungeon>--sea--run-<i>`, no tier before the mark) as the Elite Dungeon's run at Normal.
-  `startedAtSea` reads these and a playlist's run as started at sea; `sea` is never read as a tier, a patrol's dungeon
-  takes no `--sea`, and `--sea` with no run after it is no room. A sea island's dungeon is
-  `sea-dungeon-<continent>-<style>-<seed, 8 hex digits>`, shared at
+  `startedAtSea` reads these and a playlist's run as started at sea; `sea` is never read as a tier, and `--sea` with no
+  run after it is no room. A sea island's dungeon is `sea-dungeon-<continent>-<style>-<seed, 8 hex digits>`, shared at
   Normal, with `--elite--run-<i>` or `--abyss--run-<i>` after it a run (`seaDungeonRoom`). A Breach's run names the
   zone its gate stands in and its tier, `node-<zone>--breach-<normal|hard>--run-<i>` (`nodeRoom`'s `breach`), and opens
   from `breachAsk`'s ask; it lets a character in only once its zone's room says its company's gate opened, and holds
-  eight accounts ([[Breaches]]). A story mission's run names its patrol zone and its id,
-  `node-<zone>--mission-<n>--run-<i>` (`nodeRoom`'s `mission`), and a house's mission names its house's key and its
+  eight accounts ([[Breaches]]). A story mission's run names the town it is begun from and its
+  id, `node-<town>--mission-<n>--run-<i>` (`nodeRoom`'s `mission`), and a house's mission names its house's key and its
   number in place of `mission-<n>`, `node-underbough--stormcallers-1--run-<i>` ([[Dungeons]], "A house's mission"),
-  each only for a mission `content/quests/missions.json` lays under that zone, at Normal alone, and opens from
-  `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered from its zone's room and left back to it, a player
-  who leaves standing before its mouth, the zone's entrance after its dungeons' (`cameOutOf`). No name opens a shared
+  each only for a mission `content/quests/missions.json` begins from that town, at Normal alone, and opens from
+  `runAsk`'s ask `{ dungeon: { mission }, tier: 0 }`; it is entered from its town's room and left back to it, a player
+  who leaves standing at its mouth, the town's Pathway Gate, its missions' mouths numbered from 0 in the file's order
+  (`Room::pathway_mouth`, `cameOutOf`). No name opens a shared
   Elite or Abyss dungeon, a private Normal one, or a run without its whole instance. A run and a sea island's
   dungeon (on the one sea's word, "The sea") open from their name: `runAsk` makes the ask the room module's `open_run`
-  takes, at the minute the first player joins, and a patrol's dungeon's run is given its patrol's node file too, so it
-  keeps the patrol's lock. One no rule lays, or whose patrol's file is missing, answers 404.
+  takes, at the minute the first player joins. One no rule lays answers 404.
 - **A playlist's run is the server's**: its first character is given only to an account the server found or launched
   it for within a day, or one of that account's company, (`launched(account, room)`, `found_runs`), so its Elite Dungeon
   is always the server's draw ([[A Playlist's Launch Is Drawn by the Server]]); any other first is let go untouched,
@@ -726,17 +702,12 @@ so every decision is Rust and the shell only carries bytes and time.
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
 - A WebSocket joins the room and is welcomed with the player's number
-  ([[WebSocket, Then WebTransport]]); in a patrol's room, `?entrance=<number>` on
-  its address stands them before that entrance's door, and an entrance it does not have is an ordinary join. They
+  ([[WebSocket, Then WebTransport]]); in a node's room, `?entrance=<number>` on
+  its address stands them before that entrance's door (an Elite Dungeon's, or a hub town's Pathway Gate as a
+  mission's mouth), and an entrance it does not have is an ordinary join. They
   stay there only once the room keeps their character as come out of that entrance's dungeon or its run: one whose
   character came from anywhere else, who sends no token within five seconds or who plays unkept is stood at the next
-  spawn (`outOfDoor`). Across a crossing gate from another patrol zone, `?from=<node id>` stands them at the room's
-  gate toward that node, as its node file lists its crossings (`bake::crossings_of`), and they stay there only once
-  the room keeps their character as come from that node's room at the same seas, else at the next spawn
-  (`outOfDoor`); with one patrol zone on each island, no node file lists one ([[Layouts]], "Gates"). In a patrol
-  zone with landing zones, `?landing=<number>` stands them at that landing zone, as its node file lists them
-  (`bake::landings_of`), chosen on the zone's map as it lands ([[Game]], "Landings"); a number it has not is an
-  ordinary join. In a social
+  spawn (`outOfDoor`). In a social
   space's room, `?relog=1` asks, once the room keeps the character, to stand the
   player where that character left the space (`standWhereLeft`; [[Accounts]], "Where a player logs back in"). Each
   binary message is one of their inputs, at sea their course, or in a fleet their ship's orders. A course too soon after
@@ -793,23 +764,22 @@ so every decision is Rust and the shell only carries bytes and time.
   (`arrival.ts` `offRegionOf`, over `overworld/regions.ts` `nearestRegion` and `regionHolds`), a town among them
   ([[Explore Hubs]]); a city's social space and any node no region lists, anywhere in reach of the island; that comes
   through a gate from a node whose gate leads there, at the same seas (the bake's `gates`); or that comes out of the
-  node's own dungeon or run, at the seas it went in at (a patrol's dungeon's, met at a harder tier, back to the patrol
-  at any easier seas). A dungeon's room or a run takes one from its node's room at its seas, a patrol's dungeon's at a
-  harder tier too (`harder`), and an Elite Dungeon's run (at Normal, or the week's at its own tier) from its node at any
-  seas. A region's dungeon's run (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its
-  island's coast and off that region, the region whose centre is nearest it (`offRegion`), and leads back out to the
-  sea; it opens only for a day within an hour of today's (`regionAsk`). A run started at sea (`startedAtSea`: a
-  playlist's, or an Elite Dungeon's marked `--sea`, the week's or one at Normal) takes one from the sea alone, as the
-  Playlist beside a port or the island's tile starts it (one at Normal only with the ship within 32 km of its island's
-  coast, where its tile stands), and never leads out to its node or by its door, so no run carries a player across the
-  sea onto an island. The week's run started at sea takes one only with their kept ship docked at a port, lying within
-  5 km of a living port city's centre (`PORT_REACH_M`; its pier and its roadstead, 3.7 km out, lie within it), whichever
-  way they come, a companion's join too, and sends any other away saying "Dock at a port to enter the dungeon of the
-  week." (`DOCK_AT_PORT`); the port cities are the rules' (`room_main_ports`). A character that came by none of these
-  ways may still join one of its company who plays in the room, as the Roster's "Go to them" does (`companions`). Any
-  other is let go untouched, and the socket closed with 4003 and "Unreachable from here.", so the page
-  takes the player back to their ship, saying so. A player unkept is not judged, as they keep nothing. The sea, its
-  islands and their dungeons keep their own rules ("The sea").
+  node's own run, at the seas it went in at. A run takes one from its node's room at any seas, an Elite Dungeon's (at
+  Normal, or the week's at its own tier) being its own tier whatever the seas. A region's dungeon's run
+  (`region-dungeon-...`) takes one from the sea alone, the ship within 32 km of its island's coast and off that region,
+  the region whose centre is nearest it (`offRegion`), and leads back out to the sea; it opens only for a day within an
+  hour of today's (`regionAsk`). A run started at sea (`startedAtSea`: a playlist's, or an Elite Dungeon's marked
+  `--sea`, the week's or one at Normal) takes one from the sea alone, as the Playlist beside a port or the island's tile
+  starts it (one at Normal only with the ship within 32 km of its island's coast, where its tile stands), and never
+  leads out to its node or by its door, so no run carries a player across the sea onto an island. The week's run started
+  at sea takes one only with their kept ship docked at a port, lying within 5 km of a living port city's centre
+  (`PORT_REACH_M`; its pier and its roadstead, 3.7 km out, lie within it), whichever way they come, a companion's join
+  too, and sends any other away saying "Dock at a port to enter the dungeon of the week." (`DOCK_AT_PORT`); the port
+  cities are the rules' (`room_main_ports`). A character that came by none of these ways may still join one of its
+  company who plays in the room, as the Roster's "Go to them" does (`companions`). Any other is let go untouched, and
+  the socket closed with 4003 and "Unreachable from here.", so the page takes the player back to their ship, saying so.
+  A player unkept is not judged, as they keep nothing. The sea, its islands and their dungeons keep their own rules
+  ("The sea").
 - Sockets are the object's own: the room lives only in its memory, so a socket never outlasts it, and a browser whose
   room is gone learns so by its socket closing, and joins again.
 - **What a Breach keeps** outlives its room in the object's storage, under `breach` (`server/breach.ts`, `kept_json`):
@@ -998,9 +968,8 @@ restored and compared as their gear changes (`crates/room/src/judged.rs`), and t
   its room standing its fallen again unasked; the [[Game]] does both, and fights there. A server's node room takes no
   ask for a foe; only a room a page plays alone is told to (`take_foe_asks`).
 - A dungeon's room bakes its navmesh over the dungeon's whole rectangle: three to five blocks laid in a chain that never
-  crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. Each of the 9 patrols lays all six
-  entrances; a dungeon's room opens for its number whether or not its patrol's land found room for its entrance. A
-  patrol's room takes `?entrance=` only from a character that came out of that entrance's dungeon; a player who
+  crosses itself (an Elite Dungeon's four or five), so up to five blocks one way. A node's room takes `?entrance=` only
+  from a character that came out of that entrance's dungeon; a player who
   plays unkept stands there for up to five seconds, until the host stands them at a spawn. Movement has no ceilings;
   a dungeon's are never reached ([[Dungeons]], "Limits").
 - **A course a page plays alone** may be asked six things more, which no server ever asks and no message carries

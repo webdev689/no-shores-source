@@ -7,10 +7,10 @@ const world = {
 };
 
 test('a node sounds as its continent climate, a social space or an explore hub as itself, and no node as the sea', () => {
-  assert.deepEqual(placeOf(world, { kind: 'patrol', id: 'downs', continent: 'continent-9' }), {
+  assert.deepEqual(placeOf(world, { kind: 'field', id: 'downs', continent: 'continent-9' }), {
     kind: 'island',
     climate: 'tundra',
-    node: 'patrol',
+    node: 'field',
   });
   assert.deepEqual(placeOf(world, { kind: 'social', id: 'overlook-social', continent: 'continent-1' }), {
     kind: 'social',

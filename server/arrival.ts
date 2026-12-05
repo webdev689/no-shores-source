@@ -63,12 +63,11 @@ export const PORT_REACH_M = 5_000;
 /** Why the week's run launched from the Playlist turns away one whose ship is not docked at a port. */
 export const DOCK_AT_PORT = 'Dock at a port to enter the dungeon of the week.';
 
-/** What a node's room knows of where its node lies and what leads into it: its island (its continent's id) and that
- *  island's coast, the nodes whose gates lead into it, and where the living port cities stand. */
+/** What a node's room knows of where its node lies: its island (its continent's id) and that island's coast, and where
+ *  the living port cities stand. */
 export interface Reach {
   readonly continent: string;
   readonly coast: readonly Point[];
-  readonly gatedFrom: readonly string[];
   /** Whether its island has no name yet, so its sea is locked: no one comes ashore there from the sea. */
   readonly locked: boolean;
   /** The living port cities' centres (`world::ports::MAIN_PORTS`), not a ruin's. */
@@ -83,7 +82,6 @@ export interface Listed {
   readonly id: string;
   readonly kind: string;
   readonly continent: string;
-  readonly gates?: readonly string[];
 }
 
 /** A node's reach from the bake's index, the world layout's continents and the living port cities' centres; null for a
@@ -98,12 +96,10 @@ export function reachOf(
   if (!node) return null;
   const outline = continents.find((each) => each.id === node.continent)?.outline ?? [];
   const coast = outline.map(([x = 0, y = 0]): Point => [x, y]);
-  const gatedFrom = index.filter((each) => each.gates?.includes(id)).map((each) => each.id);
   const locked = !Object.hasOwn(islands, node.continent);
   return {
     continent: node.continent,
     coast,
-    gatedFrom,
     locked,
     ports,
     social: node.kind === 'social',
@@ -135,12 +131,8 @@ export function stoodIn(body: string | null): string | null {
 /** A node's room by its whole name, or null for a room that is no node's. */
 const nodeOf = (room: string | null) => (room?.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null);
 
-/** Whether a node's room is a dungeon's or a run's. */
-const inside = (place: NonNullable<ReturnType<typeof nodeRoom>>) => place.dungeon !== null || place.run !== null;
-
-/** Whether `dungeon` is a patrol's dungeon at a harder tier than the patrol's room `patrol`. */
-const harder = (dungeon: NonNullable<ReturnType<typeof nodeRoom>>, patrol: NonNullable<ReturnType<typeof nodeRoom>>) =>
-  dungeon.dungeon !== null && dungeon.seas > patrol.seas;
+/** Whether a node's room is a run's. */
+const inside = (place: NonNullable<ReturnType<typeof nodeRoom>>) => place.run !== null;
 
 /** Whether a kept character may arrive in `room` by a way that needs no one there: from `from`, the room that held it
  *  before (null for none), its ship lying at `ship` as the sea kept it, the social space it last stood in `stood` (its
@@ -181,20 +173,15 @@ export function arrives(
     // An outpost site's wild ground and a guild's plot on it are one place at Normal: a player walks between them.
     const plot = to.guild !== null || was.guild !== null;
     if (plot && !inside(to) && !inside(was) && was.seas === to.seas) return true;
-    // Into a dungeon from its node's room at its seas or, a patrol's, at a harder tier drawn for the character; an
-    // Elite Dungeon's run (the week's at its own tier, or at Normal) from its node at any, as its tier is its own
-    // whatever the seas; out of the node's own dungeon or run at the seas it was gone into at, or a patrol's dungeon's
-    // to its patrol at the easier seas it was gone into from.
+    // Into a run from its node's room at any seas, as an Elite Dungeon's run (the week's at its own tier, or at
+    // Normal) is its own tier whatever the seas; out of the node's own run at the seas it was gone into at.
     // The Worm's Throat from its Elite Dungeon's run at its tier, through the wall the run's room opened.
     if (to.throat) return was.run === to.run && !was.throat && was.seas === to.seas && was.playlist === null;
-    if (inside(to))
-      return !inside(was) && (was.seas === to.seas || harder(to, was) || (to.dungeon === null && to.run !== null));
+    if (inside(to)) return !inside(was);
     // A run started at sea is left back to the sea, never onto its dungeon's island.
-    if (inside(was)) return (was.seas === to.seas || harder(was, to)) && !startedAtSea(from ?? '');
+    if (inside(was)) return was.seas === to.seas && !startedAtSea(from ?? '');
   }
   if (inside(to)) return false;
-  // Through a gate, from a node whose gate leads here, at the same seas.
-  if (was && !inside(was) && was.seas === to.seas && reach?.gatedFrom.includes(was.id)) return true;
   // Ashore from the sea, which sails at Normal whatever tier the voyage set out at, the ship off its island's coast and
   // off the node's region where one lists it.
   if (from === null || seaRoom(from) === null || !reach || !ship || reach.locked) return false;
@@ -222,7 +209,7 @@ export function islandReach(
 ): Reach {
   const outline = continents.find((each) => each.id === island)?.outline ?? [];
   const coast = outline.map(([x = 0, y = 0]): Point => [x, y]);
-  return { continent: island, coast, gatedFrom: [], locked: !Object.hasOwn(islands, island), ports: [], social: false };
+  return { continent: island, coast, locked: !Object.hasOwn(islands, island), ports: [], social: false };
 }
 
 /** How far a point lies from a ring's nearest edge, metres, as the page measures a ship off a coast. */
@@ -240,22 +227,17 @@ export function toCoast([x, y]: Point, ring: readonly Point[]): number {
 }
 
 /** Whether a character that came from `from` comes out of the dungeon behind entrance `number` of the node's room
- *  `room`: that patrol's dungeon of the number or a run of it (at the room's seas or a harder tier), or by its one
- *  entrance an Elite Dungeon's run, at the room's seas; by a mission's mouth at its town's gate, its run; or by the
- *  Delve Gate,
- *  its guild dungeon's run at any tier. A crossing gate, named for the node it leads to, is come through from that
- *  node's own room at the room's seas. */
-export function cameOutOf(room: string, from: string | null, number: number | string): boolean {
+ *  `room`: by its one entrance an Elite Dungeon's run, at the room's seas; by a mission's mouth at its town's gate, its
+ *  run; or by the Delve Gate, its guild dungeon's run at any tier. */
+export function cameOutOf(room: string, from: string | null, number: number): boolean {
   const [to, was] = [nodeOf(room), nodeOf(from)];
-  if (typeof number === 'string')
-    return !!to && !!was && was.id === number && !inside(to) && !inside(was) && was.seas === to.seas && !to.guild;
   if (!to || !was || inside(to) || was.id !== to.id || startedAtSea(from ?? '')) return false;
   // Out of a guild dungeon's run, at any tier, before its outpost's Delve Gate, entrance 0.
   if (to.guild !== null || was.guild !== null) return was.guild === to.guild && was.run !== null && number === 0;
-  if (was.seas !== to.seas && !harder(was, to)) return false;
-  // Out of a mission's run under its town's gate, by its mouth's number past a patrol's dungeons'.
+  if (was.seas !== to.seas) return false;
+  // Out of a mission's run under its town's gate, by its mouth's number.
   if (was.mission !== null) return number === mouthOf(was.id, was.mission);
-  return was.dungeon === number || (was.dungeon === null && was.run !== null && number === 0);
+  return was.run !== null && number === 0;
 }
 
 /** Whether `cave` is the dungeon behind the door of the sea island whose room is `isle`: the island's seed folded to 32
@@ -268,9 +250,8 @@ function behindIsle(cave: string, isle: string | null): boolean {
 
 /** Whether a kept character arriving in `room` from `from`, the room that held it before (null for none), comes in
  *  with its ammunition full: in any place but the one it left, unless it goes into a dungeon by its door or back out
- *  of it, as a patrol's dungeons, a story mission's cave, an Elite Dungeon's door, a guild's Delve Gate, the Breach's
- *  gate, a sea island's door and a forest block's are gone into; another copy of the forest block it was in is no
- *  other place. */
+ *  of it, as a story mission's cave, an Elite Dungeon's door, a guild's Delve Gate, the Breach's gate, a sea island's
+ *  door and a forest block's are gone into; another copy of the forest block it was in is no other place. */
 export function fillsAmmo(room: string, from: string | null): boolean {
   if (room === from || behindIsle(room, from) || (seaDungeonRoom(from ?? '') !== null && seaRoom(room) !== null))
     return false;
@@ -279,65 +260,4 @@ export function fillsAmmo(room: string, from: string | null): boolean {
   if (sameBlock) return false;
   const [to, was] = [nodeOf(room), nodeOf(from)];
   return !to || !was || to.id !== was.id || inside(to) === inside(was);
-}
-
-/** A patrol zone's gate crossing to another, named for the node it leads to, at its middle (`bake::crossings_of`). */
-export interface Crossing {
-  readonly name: string;
-  readonly at: Point;
-}
-
-/** A node file's crossing gates, read leniently: none for a file with none, or no file. */
-export const crossingsOf = (text: string | null): readonly Crossing[] => namedPlaces(text, 'crossings');
-
-/** A patrol zone's landing zones, each named for the place nearest it, where a body lands (`bake::landings_of`):
- *  its landing's first. Read leniently, as its crossings are. */
-export const landingsOf = (text: string | null): readonly Crossing[] => namedPlaces(text, 'landings');
-
-/** A node file's list of named places under `key`, read leniently: none for a file with none, or no file. */
-function namedPlaces(text: string | null, key: 'crossings' | 'landings'): readonly Crossing[] {
-  try {
-    const read = (JSON.parse(text ?? 'null') as Record<string, unknown> | null)?.[key];
-    const each = (Array.isArray(read) ? read : []) as { name?: unknown; at?: unknown }[];
-    return each.flatMap(({ name, at }) => {
-      const [x, y] = Array.isArray(at) ? (at as unknown[]) : [];
-      return typeof name === 'string' && typeof x === 'number' && typeof y === 'number' ? [{ name, at: [x, y] }] : [];
-    });
-  } catch {
-    return [];
-  }
-}
-
-/** The crossing gate toward the node a join says it crosses from (`?from=<node>`), or null for none of the room's. */
-export function crossingAsked(request: Request, crossings: readonly Crossing[]): Crossing | null {
-  const from = new URL(request.url).searchParams.get('from');
-  return crossings.find((each) => each.name === from) ?? null;
-}
-
-/** The landing zone a join asks to land at (`?landing=<number>`), or null for none of the room's. */
-export function landingAsked(request: Request, landings: readonly Crossing[]): Crossing | null {
-  const asked = new URL(request.url).searchParams.get('landing');
-  return asked !== null && /^[0-9]$/.test(asked) ? (landings[Number(asked)] ?? null) : null;
-}
-
-/** Where a node's room may stand a join: its gates' crossings to the others and its landing zones. */
-export interface JoinPlaces {
-  readonly crossings: readonly Crossing[];
-  readonly landings: readonly Crossing[];
-}
-
-/** A node file's crossings and landing zones, for its patrol zone's room; none for a dungeon's or a run's (`open`). */
-export const joinPlacesOf = (text: string | null, open: boolean): JoinPlaces =>
-  open ? { crossings: crossingsOf(text), landings: landingsOf(text) } : { crossings: [], landings: [] };
-
-/** Where a join is stood: at the gate it crossed by (`?from=`), named as the `door` it came through, else at the
- *  landing zone it chose (`?landing=`), through no door; null for neither. */
-export function joinPlace(
-  request: Request,
-  places: JoinPlaces,
-): { readonly at: Point; readonly door: string | null } | null {
-  const across = crossingAsked(request, places.crossings);
-  if (across) return { at: across.at, door: across.name };
-  const landed = landingAsked(request, places.landings);
-  return landed && { at: landed.at, door: null };
 }

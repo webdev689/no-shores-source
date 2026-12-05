@@ -3,7 +3,6 @@ type: system
 status: live
 code:
   - crates/room/src/forest_mission.rs#forest_mission_run
-  - crates/dungeon/src/lib.rs#of_patrol
   - crates/dungeon/src/hidden.rs#hidden_walls
   - crates/room/src/breakables.rs#Breakables
   - crates/dungeon/src/collapses.rs#bring_down
@@ -58,7 +57,6 @@ code:
   - client/src/game/dungeonLayout.ts#spansAt
   - crates/room-wasm/src/fighter_door.rs#set_dungeon
   - client/src/rules/dungeonRules.test.ts
-  - crates/room/src/dungeon_room.rs#dungeon
   - crates/room/src/run_room.rs#dungeon_run
   - crates/room/src/dungeon_room.rs#band_rooms
   - crates/room/src/dungeon_room.rs#keep_cache
@@ -69,10 +67,8 @@ code:
   - crates/room/src/entrances.rs#join_at
   - crates/room/src/entrances.rs#lay_elite_entrance
   - crates/navmesh/src/lib.rs#bake_anchored
-  - crates/room-wasm/src/dungeon_door.rs#open_dungeon
   - crates/room-wasm/src/dungeon_door.rs#room_join_at
   - server/roomNames.ts#nodeRoom
-  - client/src/game/dungeonLayout.ts#askDungeon
   - client/src/game/dungeonLayout.ts#askLayout
   - client/src/game/dungeonMesh.ts#dungeonMesh
   - client/src/game/dungeonView.ts#DungeonView
@@ -122,7 +118,6 @@ code:
   - client/src/game/entranceView.ts#entrancesModel
   - client/src/game/dungeonDig.ts#digOf
   - client/src/game/dungeonDigMesh.ts#layDig
-  - client/src/game/titheWorks.ts#layWorks
   - client/src/game/bossMoments.ts#BossMoments
   - client/src/game/postMoments.ts#PostMoments
   - crates/dungeon/src/warren.rs#carve_warren
@@ -171,7 +166,7 @@ code:
 ---
 # Dungeons
 
-The patrol areas' dungeons: six in each patrol, each laid by DFO's Forge from a seed
+The dungeons, each laid by DFO's Forge from a seed
 ([[DFO's Dungeons 2.0 Comes Over, Within the Patrol Areas]], [[Pick - Dungeons 2.0]]), gone deeper and darker
 ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]), and grown vast
 ([[Every Dungeon Gains Vast Climbs and Crossings, Hand-Built Rooms, Grand Sights and Collapses]]). The choices are
@@ -184,14 +179,12 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   crate. Its maths is + - * /, comparisons and rounding down to a whole number, each exact in IEEE-754, and every
   draw is made on a lane of its own: Mulberry32 over a seed
   that is the FNV-1a hash of the lane's name, as DFO's lanes draw ([[Agree to the Bit]]).
-- **A patrol's six.** `of_patrol` gives each its seed, from the patrol's id and its number, and its style; the
-  six take the six styles, one each, in an order shuffled by the patrol's id. `named` names every dungeon but an Elite
+- **Its name.** `named` names every dungeon but an Elite
   Dungeon by its seed and its first style, on a lane of its own: "The Weeping Ossuary", "Gallowmere Crypt", "The
   Catacombs of Ysolde" (`names.rs`). The page asks for the name alone with `nameOnly` (`dungeonName`).
-- **Laid where no patrol is.** A place that is no patrol, as a sea island, lays its dungeon by its own seed and a
-  style by its key (`style_of`): `Room::dungeon_run` stands its room as a run of its own (`RunOf::Sea`), the room
-  module answers its layout to an ask by seed and style, and the page reads it with `askLayout`. A patrol's dungeon is
-  the same laid by `of_patrol`'s.
+- **Laid by a seed and a style.** A place, as a sea island, lays its dungeon by its own seed and a style by its key
+  (`style_of`): `Room::dungeon_run` stands its room as a run of its own (`RunOf::Sea`), the room module answers its
+  layout to an ask by seed and style, and the page reads it with `askLayout`.
 - **The styles**, each with its two dungeon picture sets ([[Procedural Textures]]). The first four are the Forge's
   crypt, hall, cells and temple; the Caverns and the Mines are its cave and mine. Each style also names the style
   below it, which its last block may break into, and its entrances, the forged mounds or cave mouths with a door:
@@ -204,7 +197,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 | Sanctum (`sanctum`) | 2 to 4 | rectangles 3 to 10; Ls, octagons 4 to 10; crosses 6 to 10 by 4 to 10; round rooms 5 to 10; diamonds and rings 6 to 10 | 4.4 to 5.6 | arched | 124, 122 | Crypt | 43601, 43602 |
 | Caverns (`caverns`) | 2 to 4 | caves 3 to 8, and a few rectangles 3 to 6 and round rooms 4 to 8 | 4.4 to 5.6 | rough | 120, 119 | Crypt | 43603, 43604 |
 | Mines (`mines`) | 2 to 4 | galleries 5 to 12 by 2; stopes (caves) 3 to 8; a few rectangles 2 to 5 and Ts 5 to 9 by 4 to 8 | 3.2 to 4.4 | flat | 119, 120 | Caverns | 43603, 43604 |
-| Chalk (`chalk`, `CHALK_STYLE`: no patrol's or the sea's draw) | 3 to 5 | galleries 4 to 7 by 2; rectangles 3 to 5 by 3 to 4; Ls 4 to 6 | 3.2 to 4.0 | flat | 123, 120 | Caverns | 43603, 43604 |
+| Chalk (`chalk`, `CHALK_STYLE`: not in the sea's draw) | 3 to 5 | galleries 4 to 7 by 2; rectangles 3 to 5 by 3 to 4; Ls 4 to 6 | 3.2 to 4.0 | flat | 123, 120 | Caverns | 43603, 43604 |
 
   A room's sides are its form's and its part's, whichever is less, so the largest stand where a storey is split least.
 
@@ -217,7 +210,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 - **Its size.** A dungeon is three to five blocks of 51.2 m (`BLOCKS`), each count as likely, drawn on its own lane
   (`size:<seed>`), so each holds a great space between its way in's block and its last. An Elite Dungeon is four or
   five (`ELITE_BLOCKS`), each as likely, drawn on the same lane (`Dungeon::forge_elite`), so a seed's other draws are
-  as a patrol's dungeon's would be.
+  as they would be for any dungeon.
   The blocks stand in a chain: the way in's first, each next one beside the one before, drawn from the free squares
   round it.
 - **How deep** (`descent.rs`, on the lane `storeys:<seed>`): the way in's block holds one or two storeys, any other one
@@ -348,7 +341,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   rises over one, and no vault, chest or landmark stands in one. Over 400 Elite Dungeons every one lays its arenas.
 - **The hand-built chambers** (`chamber.rs`, `chamber_pieces.rs`; Claude's calls in
   [[The Vast Dungeons as Claude Builds Them]]): a dungeon of three blocks or more, as deep as a great space's (a
-  patrol's, a sea island's and an Elite Dungeon's), lays one chamber on the lane `chamber:<seed>`, after the arenas: a
+  sea island's and an Elite Dungeon's), lays one chamber on the lane `chamber:<seed>`, after the arenas: a
   block storey's one room, as an arena is, on a storey of a block in a style that builds one, no great space's, neither
   the way in's storey nor the end's, and no arena's, in the block nearest the middle of the chain where one fits, a
   storey of rooms before a warren, a great room or the storey over a great room (whose gallery it would take); the
@@ -526,12 +519,12 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 - **A landmark's room** takes its role and name, a name taken again taking a word before it. Its purpose furnishes it
   round the piece: no prop, fixture or foe stands on its cells, which wall the walk as a solid does, and no pillar
   whose box would meet it is stood.
-- **What a room holds worth stopping at** (`dress.rs`, [[The Vast Dungeons as Claude Builds Them]]): a patrol's
-  dungeon and an Elite Dungeon lay it after everything else, on lanes of its own, so no other draw moves; a mission's
-  way down lays none. Its relics come first, then its statues, then its murals. Each is a solid
-  0.05 m clear of every solid on its storey and 0.5 m from every torch and every fixture with no solid of its own, on no
-  doorway's, way in's, portal's or landmark's cell, in no great space, arena, vault or warren, and its room's free cells
-  stay one walk and as many as its band.
+- **What a room holds worth stopping at** (`dress.rs`, [[The Vast Dungeons as Claude Builds Them]]): a dungeon
+  laid by a seed and an Elite Dungeon lay it after everything else, on lanes of its own, so no other draw moves; a
+  mission's way down lays none. Its relics come first, then its statues, then its murals. Each is a solid 0.05 m clear
+  of every solid on its storey and 0.5 m from every torch and every fixture with no solid of its own, on no doorway's,
+  way in's, portal's or landmark's cell, in no great space, arena, vault or warren, and its room's free cells stay one
+  walk and as many as its band.
 - **Murals** (`murals.rs`, on the lane `mural:<seed>`): a panel two cells (6.4 m) wide and 2.6 m high, its foot 0.4 m
   over the floor, standing 0.12 m proud of a rock wall two quiet cells of its room run along unbroken, with no torch,
   prop or fixture against them, 0.2 m or more under the ceiling. A sconce of candles lights each end, 2.2 m up, 0.3 m
@@ -583,10 +576,10 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   pillars, then the props' solids, then the fixtures', then the great spaces' sights', then the murals', statues' and
   relics', then a chamber's, then the landmarks', then a mission pit's. A box stands on the highest floor at or under
   its top (`storey_under`), so a solid is laid on a lower storey by its top alone.
-- **For a browser,** the `room-wasm` door's `room_dungeon` answers a dungeon as JSON, asked by its patrol's id and name
-  and its number, by an Elite Dungeon's place (laid by `elite_laid` in four or five blocks, named as the ask names it),
-  or by a seed and a style's key; null for a number past the patrol's six or a place that is no Elite Dungeon. The
-  room door's `dungeon` and `layout` ask it, and the page reads it as `DungeonLayout`, every z absolute:
+- **For a browser,** the `room-wasm` door's `room_dungeon` answers a dungeon as JSON, asked by an Elite Dungeon's place
+  (laid by `elite_laid` in four or five blocks, named as the ask names it), or by a seed and a style's key; null for a
+  place that is no Elite Dungeon. The room door's `dungeon` and `layout` ask it, and the page reads it as
+  `DungeonLayout`, every z absolute:
   - its name, first style and pictures, and its looks (each a style and its pictures);
   - its `storeys`, `storeyM` (8), `floors` (each storey's floor) and `stairs` (each `{ upper, cells, top, bottom }`);
   - storey by storey, its cells (-2 rock, -1 corridor, -3 a flight's, -4 a Void, or a room's number), ceilings and
@@ -615,20 +608,14 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   An Elite Dungeon's answers its encounters too ("Encounters"): each seal's kind, room, pieces, pads (min x, min y,
   max x, max y, top, bottom), drowned cells and doorways' middles (x, y, z); the anchors; and how near a piece a player
   stands on it. Five dungeons' answers are pinned by their hash, natively and through WebAssembly, so a dungeon is the
-  same bytes on every machine: four patrols', one of five blocks whose last is a style deeper, and one laid by a seed
-  and a style.
+  same bytes on every machine, each laid by a seed and a style, one of them five blocks whose last is a style
+  deeper.
 
 ## In the rooms
 
-- **One shared room at Normal, and runs above it.** A patrol's dungeon at Normal is one shared room,
-  `node-<patrol id>--dungeon-<number>` ([[Server]]). It opens from its patrol's node file, refused for a node that is
-  no patrol, and its garrison stands at the patrol's island band. At Elite
-  or Abyss a patrol's dungeon is only a run, `node-<patrol id>--elite--dungeon-<number>--run-<instance>` or
-  `--abyss--`, as every Elite Dungeon is; a sea island's dungeon is shared at Normal and a run at Elite or Abyss
-  (`sea-dungeon-...--elite--run-<instance>`), at the tier its island was landed at ([[Islands]], "The door"). A run
-  opens from its name alone (`runAsk`, `open_run`) and lets in one company; a patrol's dungeon's run reads its
-  patrol's node file too. While its patrol is locked ([[World Map]], "Seen whole, reached by nodes"), neither its shared
-  room nor any run of it takes a player, as the patrol's own room takes none, by an entrance or otherwise.
+- **One shared room at Normal, and runs above it.** Every Elite Dungeon is only a run; a sea island's dungeon is shared
+  at Normal and a run at Elite or Abyss (`sea-dungeon-...--elite--run-<instance>`), at the tier its island was landed at
+  ([[Islands]], "The door"). A run opens from its name alone (`runAsk`, `open_run`) and lets in one company.
 - **A run's room** (`Room::dungeon_run`) stands any dungeon for a run at a tier, opened at a minute. The run is fixed
   as it opens; at Abyss it carries five revives the company shares, and a wipe starts it over ([[Activities]]). A Boss
   felled at Elite gives its Atheric quest piece to each who shares its kill and gathers it: Factor Odile Coralle the
@@ -637,7 +624,6 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 
 | Run of | Its world seeds from | Levels | End foe | First clear pays | Modifiers | Gated as |
 |---|---|---|---|---|---|---|
-| A patrol's dungeon (an island's patrol, numbers 0 to 5) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | nothing more | none | a patrol's dungeon |
 | An Elite Dungeon at Normal | `<place>--elite-dungeon` | its island's band | its Boss | nothing more | none | an Elite Dungeon |
 | An Elite Dungeon at Elite or Abyss, only this week's of that tier | the same | every foe at 26 or 30 | its Boss | the week's | the week's | the week's dungeon |
 | A playlist's run of any Elite Dungeon, at Elite or Abyss | the same | every foe at one of its bands' levels | its Boss | the playlist's daily, and a clear toward its weekly, once a run | the day's (and at Abyss one more) | the playlist's band |
@@ -684,15 +670,15 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   fight's place, room (number, name, storey), block and foes, the boss's marked, for the dig's dressing to hang on
   (below, "A story mission's dig").
 - **A house's mission** ([[The Houses' Quests as Claude Shapes Them]]) is a story mission's run that names its house
-  (`house`, its key in `content/gear/factions.json`), its id the key and its number (`stormcallers-1`). Its zone is
-  Underbough, a hub town in no patrol, so its run takes its island from the region it stands in. The three houses'
+  (`house`, its key in `content/gear/factions.json`), its id the key and its number (`stormcallers-1`). Its town is
+  Underbough, so its run takes its island from the region it stands in. The three houses'
   missions of one number are laid alike (seed, styles, storeys, block: the file is refused otherwise), each dressed in
   its own fights, places, boss and notice. Each is every player's (`live`), a step of its house's quest ([[Quests]],
   "The houses' quests"): the first in the Caverns with the Cells last, the second out in the forest (below, "A house's
   mission out in the forest"), the last in the Halls. Its
   run keeps out a character pledged to another house (`Shut::House`, "Only the Lamplighters go in."); a test room lets
   its tester in. It is begun at the pathway gate, whose choice reads the mission from the quest's step (its `clear`
-  goals name the run); its mouth, named for the mission, is laid at the gate as the story's are. A room server opens
+  goals name the run); its mouth is the gate, as the story's are. A room server opens
   its run by name too (`server/worker.ts`): locally `npm run server` beside `npm run dev`, the page at
   `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`. Its dressing wears no house's
   colours yet: what they look like is the owner's to say ([[Open Questions]]).
@@ -860,13 +846,13 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   wall its furnishing kept clear (`stand_vault`), and no plain chest there; the hidden vault's chest is the best a
   dungeon holds, refused and sent to no page while every wall of its room stands, as is any container searchable in it.
   Each draw rolls on a lane of its own, wider than the most chests a dungeon stands. A dungeon's chest pays more than a
-  patrol's and a vault's the most; each holds the island's resource one time in ten, a dungeon's chest and a vault's
-  less of it than a patrol's ([[Gear]], "A find";
+  patrol's and a vault's the most (`gear::finds`); each holds the island's resource one time in ten, a dungeon's chest
+  and a vault's less of it than a patrol's ([[Gear]], "A find";
   [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). Each player's gear counts
   the chests they have opened of all it stands, and the screen names them under the place's name ("Chests 2 of 5"). It
   makes one of its props of the holding families in four searchable, 16 at most, none in a seal's room nor one that rock
   and solids leave no body room to stand beside. All are drawn again as the cache shuts, when the end foe stands again,
-  never at an Abyss wipe. Each player opens each once, as a patrol's ([[Server]], "Chests and containers").
+  never at an Abyss wipe. Each player opens each once ([[Server]], "Chests and containers").
 - **The hidden vault's walls** (`breakables.rs`): solids of the room's ground after the Forge's boxes, so a body, a
   shot and a look stop at them, and the navmesh is baked with them standing. Any player's hit breaks one: a swing
   whose stroke reaches its face nearest them, a shot stopping within 0.15 m of it, and each Art that strikes (an orb
@@ -924,14 +910,13 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   that said the same, kept within the view's lag behind the clock and the slack ahead of it; a tick stepped with no
   input carries nothing. Shots fly among the platforms where the clock stands them, a player's ball among them where
   its input's tick does.
-- **The entrances**: a patrol's room lays its six dungeons' entrances as it starts ([[Server]], "A patrol"), from
-  the node's id, beside its ways and never on them
+- **The entrances**: an Elite Dungeon's node keeps its open-air approach and lays one entrance as it starts, to the
+  dungeon `elite_laid` lays (`lay_elite_entrance`), from the node's id, beside its ways and never on them
   ([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]), apart from where bodies land and what
-  stands at its spots. Each is one of its style's entrances that its dungeon's seed
+  stands at its spots. It is one of its style's entrances that its dungeon's seed
   draws (`model_of`): a mound with a door, 43601 or 43602, for a built dungeon, and a cave mouth, 43603 or 43604, for
-  the Caverns and the Mines. An Elite Dungeon's node keeps its open-air approach and lays one entrance, to the
-  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). A patrol lays no mission's
-  mouth: each is laid at its town's Pathway Gate ([[Explore Hubs]], "The Pathway Gate's choice"). Our six entrance
+  the Caverns and the Mines. A story mission's mouth is its town's Pathway Gate ([[Explore Hubs]], "The Pathway Gate's
+  choice"), numbered from 0 in the missions' file's order (`Room::pathway_mouth`). Our six entrance
   models keep their numbers on the wire (0 to 5), each raised over its ground by its own height:
 
 | Model | What it is | Raised (m) |
@@ -944,8 +929,8 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 | 43604 | a cave mouth, the caverns' and the mines' | 1.225 |
 
   Its yaw turns the model's +z as a town building's does, so its door (the forged props' `doors` quad) faces the way it
-  stands beside, else the ring's middle. Every player of the patrol's room is sent them in their gear. A player joins
-  the patrol's room 1.5 m before an entrance's door, facing away from it, by `?entrance=<number>` on its address, or in
+  stands beside, else the ring's middle. Every player of the node's room is sent them in their gear. A player joins
+  the node's room 1.5 m before an entrance's door, facing away from it, by `?entrance=<number>` on its address, or in
   a page playing alone by the room's `room_join_at`.
 
 ## Encounters
@@ -954,7 +939,7 @@ Every Elite Dungeon run, at Normal, as the week's two and from both playlists, i
 break before its Boss stands, and a Court round the Boss
 ([[Matchmade Dungeons Gain Encounters, Puzzles, Climbs and Raid Mechanics]]; Claude's calls in
 [[The Playlist and Its Dungeons as Claude Shapes Them]], "Encounters"). A room lays them where its end foe is a Boss
-(`laid_dungeon`); no patrol's or sea island's dungeon has any.
+(`laid_dungeon`); no other dungeon has any.
 
 - **The plan** (`plan_encounters`) is laid from the dungeon alone, so the room and the page lay the same: its draws on
   a lane of its own, named for the dungeon's cells, its way in and its portal (`encounters:<hash>:<way in>:<portal>`),
@@ -1072,17 +1057,17 @@ break before its Boss stands, and a Court round the Boss
 
 ## In the Game
 
-The page reads a dungeon from the room module's own `room_dungeon` by one ask (`askLayout`, a `DungeonAsk`: a
-patrol's by its number, `askDungeon`; an Elite Dungeon by its place, named as it is; or a seed and a style) and
+The page reads a dungeon from the room module's own `room_dungeon` by one ask (`askLayout`, a `DungeonAsk`: an
+Elite Dungeon by its place, named as it is; or a seed and a style) and
 plays it as [[Game]] says ("A dungeon"). A module older than the landmarks answers no landmarks or glows, and is read
 as standing none (`readDungeon`).
 
-- **The ways in** (`dungeonTrips`): a patrol's dungeon from its entrance, its shared room at Normal and a run above it,
-  the company's where a member is in one; an Elite Dungeon from its node's entrance, as the week's run where it is the
+- **The ways in** (`dungeonTrips`): an Elite Dungeon from its node's entrance, the company's run where a member is in
+  one, as the week's run where it is the
   week's at the node's tier (the week by the rooms' clock, `roomNow`), else its run at Normal; and a sea island's from
   its door on the island, by its name at the island's tier, laid and named by its seed and style as every dungeon is
-  (`named`), left back to the sea. A mission's mouth (numbered past a patrol's six, `missionAt`), begun at its town's
-  Pathway Gate, opens no card: it goes into the company's run of the mission or a new one,
+  (`named`), left back to the sea. A mission's mouth (its town's Pathway Gate, numbered from 0, `missionAt`)
+  opens no card: it goes into the company's run of the mission or a new one,
   `node-<town>--<mission id>--run-<instance>`, at Normal, laid by `{ "mission": <id> }`, and out to the town at Normal
   under the gate's arch; a member's run is joined by its name.
 
@@ -1417,21 +1402,7 @@ as standing none (`readDungeon`).
   past its talk, which is never said after. Each later stage whose foes are seen coming up the way (`BRINGER.way`, the
   stage among the arrival's numbers) barks its `calls` once, at once or not at all. Each is said once a run, kept by
   the run's room as the boss's are.
-- **The Tithe's works at a mission's mouth** (`titheWorks.ts`, by `entrancesModel` round the caverns' mouth, the
-  mouth's look `works`): a timber head-frame of two leaning pairs of legs over the way out 3.2 m from the door, its
-  beam 5.4 m up with an iron sheave over it; the rope from a winch on two trestles beside it (its drum and crank) up
-  over the sheave and down to a bucket of staves and hoops hung 2.6 m up over the way; four lanterns on poles along
-  the way out, their glass glowing and lit at night (`entranceLights`, the city's lamps); two carts of spoil on iron
-  wheels and the spoil heap beside the mouth; a tally board on two posts notched in fives, each five struck through;
-  and the guards' post, a fire of crossed logs on embers in a ring of stones, burning as the land's fires do, with
-  three stools round it. Every point of the works stands over the land under it, not the door's foot (`onGround`,
-  from the land's ground the foot keeps, `Foot.land`), so each piece sits where it stands, its footing running on
-  under the ground. The way out stays clear for half a metre either side to over a head, twelve metres out. No
-  tree, bush or rock grows on the works' ground, from 11.5 m left of the door to 6.5 m right and from 2 m behind it
-  to 13.5 m out, nor within 7 m of it (`WORKS_GROUND`, `clearedForWorks`), a layout's plantings included: nature
-  grows that ground again as the mouth is laid.
-
-- **Its rooms' names**: the room the player stands in names the place on the screen, before the patrol's own
+- **Its rooms' names**: the room the player stands in names the place on the screen, before the node's own
   (`roomNameAt`, `placeWords`), and its chests counted end the line ("Chests 2 of 5", `chestsCounted`).
 - **The cache** (`chestMesh`): the owner's chest from DFO ([[Pick - Chest]]) in wood and iron at the room's
   `Snapshot.cache` and facing its way, fitted to 0.9 by 0.5 m, its lid shut or open to 77 degrees.
@@ -1560,7 +1531,7 @@ as standing none (`readDungeon`).
 - **The return portal** (`layout.portal`): an arch of the end room's trim round a face, dark while the cache is shut
   and glowing, lighting the room, while it is open; E "Leave" within 2.5 m while it is open. The room keeps, with the
   body a player leaves with, whether they left by a way out: within 3.5 m of the exit door or the open portal, and
-  alive (`gear::left`'s `out`); the patrol's room stands them before the dungeon's door only then, else at a spawn
+  alive (`gear::left`'s `out`); the node's room stands them before the dungeon's door only then, else at a spawn
   ([[The Patrol Audit's Leftovers Are Fixed as the Owner Chose]]).
 - **The CC0 picks worn** (`dungeonCc0.ts`; the pack and how it is built: [[Dungeon Modules]], "The CC0 pieces"):
   where the CC0 pack has come (`dungeonDrawers` fetches it beside the style's), a pick is drawn over the piece the rules
@@ -1596,8 +1567,6 @@ as standing none (`readDungeon`).
 - A dig's dressing is laid by cell, as the dread is: a cart, a heap, a tool or the ledgers by the pit may stand
   behind a prop or in a body's way, which walks through it; the pit alone is solid.
 - A call barked while another scene is said is not heard at all: barks over a head are drawn only in the prologue.
-- The works' ground is kept clear of nature only: a box of the land's (a wall, a building) standing past the 8 m an
-  entrance keeps clear of may still stand in it.
 
 - Light crosses storeys inside a join alone: a hall's torch lights the open air's column up to its ceiling, and the
   gallery's balustrade on its face over the air, but not the gallery's floor beyond, and a gallery's torch lights the
@@ -1650,7 +1619,7 @@ as standing none (`readDungeon`).
 - The third-person camera keeps short of the rock and under the ceiling, so in a narrow room, a corridor or a low room
   it sits close behind the player.
 - A player who joins a company member in a dungeon came by no entrance, so leaving by its door or portal stands them
-  at the patrol's spawns in turn, as any join does (its first, in a room just opened).
+  at the node's spawns in turn, as any join does (its first, in a room just opened).
 - A Chasm's platform is ridden by the tick the room reckons each input was stepped at. The page reckons the same tick
   but does not hold it, as the room does, within the view's lag (24 ticks, 400 ms) behind the room's clock and the
   slack (6 ticks) ahead of it, so a page whose round trip runs past 400 ms rides off the room's tick, as does one

@@ -209,7 +209,7 @@ export class Foot {
     rules: { combat: CombatRules; roster: readonly FoeType[] },
     open: (heard: Heard, session: string | null) => Promise<Opened>,
   ): Promise<Foot> {
-    const { players, heard: hearer, received } = hearing(context.forge, context.movement, node);
+    const { players, heard: hearer, received } = hearing(context.forge, context.movement);
     const held: Held = { gear: null, alone: null, ...unheard() };
     const online = context.rooms !== null;
     const asked = online ? [] : context.foesAsked;

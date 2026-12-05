@@ -4,7 +4,6 @@
 // and the paths are the terrain's to draw (the game's groundPaint.ts).
 import { type CityPlan, CELL_M, type Pad, type PlanCell, type Piece } from '../city/plan.ts';
 import { type NodeLayout, PATH_WIDTH_M } from './layouts.ts';
-import { breakablesOf } from './smashing.ts';
 
 /** How far round a building nothing wild grows, metres: its yard, its eaves' drip and the lane past its door. */
 const YARD_CLEAR_M = 10;
@@ -34,21 +33,6 @@ const CLEARED_SHARE: Readonly<Record<string, number>> = {
 /** How far past a village way's edge nothing wild grows, metres, as round a city's (`cityGround.ts`). */
 const WAY_CLEAR_M = 1;
 
-/** A run's ground nothing wild grows on: its beats whole, and its way every few metres. */
-function runClearings(
-  run: NonNullable<NodeLayout['runs']>[number],
-): { at: readonly [number, number]; radius: number }[] {
-  const along = run.line.slice(1).flatMap((to, k) => {
-    const from = run.line[k] ?? to;
-    const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / RUN_CLEAR_EVERY_M));
-    return Array.from({ length: steps }, (_unused, step) => ({
-      at: [from[0] + ((to[0] - from[0]) * step) / steps, from[1] + ((to[1] - from[1]) * step) / steps] as const,
-      radius: RUN_CLEAR_M,
-    }));
-  });
-  return [...run.beats.map((beat) => ({ at: beat.at, radius: beat.radius + 2 })), ...along];
-}
-
 /** A path or a village's way kept clear of the wild where the land paints it (game/groundPaint.ts): circles as wide
  *  as it (a way's to a metre past its edges), a half-width apart along it, so no grass or plant grows on a track, a
  *  footpath, a street or a lane. */
@@ -69,10 +53,6 @@ function pathClearings(layout: NodeLayout): { at: readonly [number, number]; rad
   });
 }
 
-/** How far round a run's way nothing wild grows, metres, and how far apart its clearings are laid. */
-const RUN_CLEAR_M = 6;
-const RUN_CLEAR_EVERY_M = 5;
-
 /** The ground round each building kept clear of the wild, as rects: what nature keeps off. */
 function yards(layouts: readonly NodeLayout[]): Pad[] {
   return layouts.flatMap((layout) =>
@@ -86,13 +66,10 @@ function yards(layouts: readonly NodeLayout[]): Pad[] {
   );
 }
 
-/** The layouts as one plan the city layer draws, or null when they hold nothing to draw; `breakingApart`, leaving
- *  out each patrol's props that break, which the game draws as they stand or lie smashed (game/patrolBreakables.ts). */
-export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = false): CityPlan | null {
+/** The layouts as one plan the city layer draws, or null when they hold nothing to draw. */
+export function planOfLayouts(layouts: readonly NodeLayout[]): CityPlan | null {
   const pieces: Piece[] = layouts.flatMap((layout) => {
-    const breaking = new Set(breakingApart ? breakablesOf(layout).flatMap((each) => each.prop ?? []) : []);
-    const props = layout.props.filter((_prop, number) => !breaking.has(number));
-    return [...layout.buildings, ...props].map((seated) => ({
+    return [...layout.buildings, ...layout.props].map((seated) => ({
       model: seated.model,
       building: seated.building,
       open: seated.open,
@@ -168,7 +145,6 @@ export function planOfLayouts(layouts: readonly NodeLayout[], breakingApart = fa
         const share = CLEARED_SHARE[area.kind];
         return share ? [{ at: area.at, radius: area.radius * share }] : [];
       }),
-      ...(layout.runs ?? []).flatMap(runClearings),
       ...pathClearings(layout),
     ]),
   };

@@ -6,7 +6,6 @@ import type { ActivityRecord } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { nodeRoom } from './rooms.ts';
 import { veilWords } from './explore/forestWays.ts';
-import { dayOf, drawnTier, openTiers } from '../../../server/regionDungeons.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** The tiers in the rules' order, as the gear's record numbers them. */
@@ -230,39 +229,20 @@ export interface EntranceCard {
   readonly shut: string | null;
   /** The run's base Find a Company matches (`nodeRoom`), or null where it matches none or is shut. */
   readonly finds: string | null;
-  /** The tier Enter goes in at, where it is not the room's own seas: a patrol's dungeon's, drawn for the character. */
-  readonly seas?: Difficulty;
 }
 
-/** An entrance's card: a patrol's dungeon at its seas, or an Elite Dungeon's run as `eliteRun` picks it. */
+/** An entrance's card: an Elite Dungeon's run as `eliteRun` picks it. */
 export function entranceCardOf(
   entrance: AtEntrance,
   drawn: Activities,
   gates: Gates | null,
   record: ActivityRecord | null,
 ): EntranceCard {
-  const { node, seas, number, name } = entrance;
+  const { node, seas, name } = entrance;
   const tierWords = (words: string, tier: number) => {
     const band = bandAt(drawn, node.continent, tier);
     return band ? `${words} · ${levelWords(band)}` : words;
   };
-  if (node.kind !== 'dungeon') {
-    // Met at a tier drawn among those the character's level opens, each as likely, never under the patrol's seas.
-    const least = Math.max(0, TIERS.indexOf(seas));
-    const tier = drawnTier(`${node.id}--dungeon-${number}`, dayOf(drawn.minute), openTiers(gates?.seas), least);
-    const metAt = TIERS[tier] ?? seas;
-    return {
-      name,
-      tier: tierWords(SEAS[tier] ?? '', tier),
-      rank: tier,
-      rules: metAt === 'abyss' ? [revivesWords(drawn)] : [],
-      modifiers: [],
-      pays: PLAIN_PAYS,
-      shut: gates?.day[tier] ?? null,
-      finds: null,
-      seas: metAt,
-    };
-  }
   const run = eliteRun(node.id, seas, drawn);
   if (run.seas === 'normal') {
     const shut = gates?.eliteDungeon ?? null;

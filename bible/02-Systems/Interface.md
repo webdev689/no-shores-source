@@ -12,7 +12,6 @@ code:
   - client/src/game/seaScreen.ts#seaLayer
   - client/src/game/seaLandings.ts#landingAskNode
   - client/src/game/islandPanel.ts#islandPanelNode
-  - client/src/game/landingZones.ts#landingsNode
   - client/src/game/islandFrame.ts#drawFrame
   - client/src/game/playlistParts.ts#crestOf
   - client/src/cinema/screen.ts#Screen
@@ -379,7 +378,7 @@ below).
   `game/hudShots.ts` draws the key strip over dusk (on foot with the leave held, a melee weapon drawn, sailing in the
   Oversea view, and the pad's buttons), each shot's display kept across its frames. `game/seaShots.ts` draws the ship's
   console in the Oversea view, under way for Overlook's harbour at ×200, and at sea level; the landing's confirmation
-  over it at anchor; and the island's tiles docked at Overlook, none lit, a patrol zone lit and an Elite Dungeon lit,
+  over it at anchor; and the island's tiles docked at Overlook, none lit and an Elite Dungeon lit,
   each at the size its shot asks; `game/hordeShots.ts` draws a house's horde on the HUD, running (the tracker counting
   its foes left of all, the ability bar whole and glowing under its infinity marks) and fallen (the quest on its next
   task, its unearned Tenets locked). `game/itemShots.ts` opens the menu
@@ -760,7 +759,7 @@ below).
   leave's goes, then the map's, then the Arts' ([[The Key Strip Follows the Moment, and K Opens Every Control]]). It
   stands 28 px in and 22 up, over whatever stood at the view's foot beneath it ("Nothing covers another").
 - **The leave held** (`leaveHold.ts`, [[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]]):
-  on foot, wherever the player stands (a social space, a patrol area, a dungeon, an island's beach), holding the leave
+  on foot, wherever the player stands (a social space, a mission, a dungeon, an island's beach), holding the leave
   key (N, or the pad's View held) for 1.5 s returns them to their ship, as Destiny's Ghost does. While it is held the
   use prompt's place shows its key ringed as far as it is held beside "Return to ship" and, under it in faint words,
   "Leave" and the place, as holding E rings E, and the menu holds' rising sound plays; let go early, the ring drains
@@ -1114,9 +1113,8 @@ words stand, dithered from 60% of its height to solid at 95%:
   ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (a gem, a chevron, a
   pennant) 72% wherever they stand, and fire and braziers solid. The port bears an anchor (a click lands in
   its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
-  Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
-  a town's Explore tile the same peaks in the bronze of a place of no tier, its kind and its press "Explore" (a click
-  lands in the town);
+  Playlist"); a town's Explore tile two peaks under snow of its own white, a pennant on the lesser summit, in the
+  bronze of a place of no tier, its kind and its press "Explore" (a click lands in the town);
   an Elite Dungeon a stone door under a chevron between two braziers held out from its sides on brackets,
   clear of the words, their fire in its own colours (a click opens its
   card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
@@ -1134,7 +1132,7 @@ words stand, dithered from 60% of its height to solid at 95%:
   landing there; Escape, the pad's B or the island's Back goes back to the tiles).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
-1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Explore, Patrol zone, Elite Dungeon, a region's
+26 · Elite Dungeon"; the island's own "Island", then Port, Playlist, Explore, Elite Dungeon, a region's
 dungeon's tier, Outposts and Outpost), the kind left out where the name says it already, as the Playlist's and the
 Outposts tile's do; the Outposts tile's one glyph, a landing, names its sites, and while they stand open the island's
 own tile reads "Outposts" before where the ship lies. Beside a region's dungeon's name stand its tier's skulls
@@ -1146,32 +1144,22 @@ to its right in the grid's left half, else to its left), never clipped by the li
 kind, each glyph beside what it means at 24 px (a padlock "Shut:" and why;
 [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A" while the pad is in
 use, else "Click or Enter". The glyphs are the Journal's icons (`journalIcons.ts`) and the tiles' own in their style
-(`islandIconMaps.ts`): the port's counters (a stall under its awning) and its moorings (an anchor); a patrol zone's
-dungeons (its door), its resources (a rock veined with ore), its foes (two blades crossed), its Elite and Abyss seas
-(dim while shut) and today's modifier; an Elite Dungeon's blocks (courses of stone), seals (a wax seal), company (two of
-it), pay (the cache's chest), its week, the Elite's or the Abyss's, and its modifiers; the Playlist's today, its week's
-two and its rewards; a region's dungeon's kind, company, pay and day, and at Abyss its revives (its tier is its skulls,
-its tone and its kind, and no glyph); a padlock on a place that is shut. Nine fit a tile at its narrowest; more wrap
-onto a second row. Its label reads all of it out: its name, its line, every glyph's meaning and its details. Each tile
-stands in a carved frame (`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass
-brackets with a rivet at each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is
-as thick at two pixels a point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in
-its jewel and a stronger hairline at rest (steel for Normal, gold for Elite and every Elite Dungeon, violet for Abyss,
-the week's Abyss Elite Dungeon too), any other its darker brass. The tile the keys or the pad have focused is lit, else
-the one under the pointer, else the first place's: its frame's brass and jewel burn brighter, its hairline glows, it
-rises 2 px and its chevron is bright. Over the tiles the interface takes the keys and the pad: Tab, the arrows and the
-pad's cross walk them, and Enter or A presses the one focused, the game's own Enter then yielding to it; with none
-focused, Enter does what the lit tile does. A tile still rising takes no click. A shut tile's name is dim and a click on
-it does nothing. A landing chooses its node before it lands, as the flow lands only at the node chosen. A desolate
-city's social space is listed nowhere.
-
-A patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles' place as the Outposts tile opens
-its sites (`landingsNode` in `landingZones.ts`): a panel 104 px down, its name in brass and "Choose where to land", the
-held map's own map of the zone on its parchment as large as fits up to 960 px wide ([[Held Map]], "The landing zones'
-map"), and under it Land and Back. The landing's zone is lit first, then the one the keys or the pad have focused,
-else the one under the pointer, and the map is painted again with it ringed. A click within 15 px of a zone's mark,
-Enter or A, or Land lands there; Back, Escape or the pad's B close it. The zone's sheet is read once each time the map
-opens and again once the exact ground under it has come (`zoneMapOf`).
+(`islandIconMaps.ts`): the port's counters (a stall under its awning) and its moorings (an anchor); an Elite Dungeon's
+blocks (courses of stone), seals (a wax seal), company (two of it), pay (the cache's chest), its week, the Elite's or
+the Abyss's, and its modifiers; the Playlist's today, its week's two and its rewards; a region's dungeon's kind,
+company, pay and day, and at Abyss its revives (its tier is its skulls, its tone and its kind, and no glyph); a padlock
+on a place that is shut. Nine fit a tile at its narrowest; more wrap onto a second row. Its label reads all of it out:
+its name, its line, every glyph's meaning and its details. Each tile stands in a carved frame (`islandFrame.ts`): a dark
+outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at each corner and a jewel at
+the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a point, and clipped by the
+list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger hairline at rest (steel for
+Normal, gold for Elite and every Elite Dungeon, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
+darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
+its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
+the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
+focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
+rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
+lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
 
 ## The character screen
 
@@ -1239,7 +1227,7 @@ the test character summarised in a well (Level 30, Prestige 120, Max gear, and "
 falls, one counts as a company"), and its banners, each its name, its line and Launch: the Elite Playlist and the Abyss
 Playlist ("An Elite Dungeon drawn as it starts · Foes at level 32"), the Elite and the Abyss Dungeon of the week (its
 place and its foes' level), and the Breach at Normal and at Hard ("From the gate in a copy of <zone> of its own",
-the Saltgrass Downs' name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
+Underbough's name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
 `room_breach`); then, for each story mission, live or not ([[Mission 1 Plays in the Test Room Before It Ships Live]]),
 its own: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", or "to setting sail" for
 one laid on land, "· Not yet live" while it is not), the first's "<mission> · The introduction" ("Her telling of the
@@ -1248,8 +1236,8 @@ The harbour" ("From the way over to <its boss>'s duel"). Each is a walk of the s
 test copy at its story quest's first task, the same marked `#reel`, or the mission's test run at its way in, a task
 counted along every story quest's (`storyIndex`). While a walk runs, every place
 on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
-in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
-zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk
+in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the town the mission is begun from, that
+town back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk
 begins at the Launch itself (`walkKept`), so the arrival after the title already goes into its copy, and a walk's way
 to its next place enters it as a dungeon is entered, on foot. The introduction alone plays its reel at once wherever
 the player stands, with no way to Overlook first, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).

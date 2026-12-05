@@ -39,7 +39,7 @@ export async function enterDungeon(
   return Foot.start(context, dungeonPlace(outside.node, layout), rules, async (heard, session) => ({
     link: address
       ? await RoomConnection.open(address, heard.snapshot, heard.gear, session)
-      : await openAlone(module, outside.text, into, heard, seas),
+      : await openAlone(module, outside.text, into, heard),
     boxes: seenBlocks(layout),
     text: outside.text,
     dungeon,
@@ -93,7 +93,7 @@ export async function enterLandRun(context: FootContext, into: InLandRun): Promi
   const rules = await rulesOf(context);
   const module = await context.roomModule;
   const rect = windowRect(land.ring);
-  const { boxes, ground } = await standOn(context, rules.combat, rect, land.breakables);
+  const { boxes, ground } = await standOn(context, rules.combat, rect);
   const [x, y] = land.spawns[0] ?? land.centre;
   const [toX, toY] = land.places?.[0]?.at ?? [x, y - 1];
   stand(context, x, y, Math.atan2(toX - x, -(toY - y)), false);
@@ -127,7 +127,7 @@ export async function enterNode(
   const rules = await rulesOf(context);
   const module = await context.roomModule;
   let rect = windowRect(node.ring);
-  let { boxes, ground } = await standOn(context, rules.combat, rect, node.breakables);
+  let { boxes, ground } = await standOn(context, rules.combat, rect);
   const arriving = asked === 'relog' ? undefined : asked;
   // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
   const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
@@ -142,7 +142,7 @@ export async function enterNode(
     const work = async () => {
       if (bounds && bounds.some((value, index) => Math.abs(value - (rect[index] ?? 0)) > 0.5)) {
         rect = [bounds[0] ?? 0, bounds[1] ?? 0, bounds[2] ?? 0, bounds[3] ?? 0];
-        ({ boxes, ground } = await standOn(context, rules.combat, rect, node.breakables));
+        ({ boxes, ground } = await standOn(context, rules.combat, rect));
       }
       const text = nodeText(node, rect, ground, boxes);
       const link = connection ?? (await openNodeAlone(module, node, text, heard, arriving?.number, seas));

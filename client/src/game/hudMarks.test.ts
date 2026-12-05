@@ -26,7 +26,7 @@ test("a locked node's mark is a padlock drawn in its grey, no glyph a system's f
   const ui = { clicked: () => false, hovered: () => false, focusOn: () => undefined } as unknown as Interface;
   const mark = {
     id: 'tidewall-patrol',
-    kind: 'patrol',
+    kind: 'field',
     name: 'Tidewall',
     note: 'locked',
     x: 100,

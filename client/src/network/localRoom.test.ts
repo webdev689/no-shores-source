@@ -46,8 +46,8 @@ test('a room in the page is told the world’s minute as it steps, so its day tu
 });
 
 /** A node's file as the bake writes it, as small as a room opens: a section 100 m square of flat land 10 m up, its
- *  one spawn at its middle; a patrol unless `kind` says (a social space's gate takes a new character). */
-function glade(kind = 'patrol'): string {
+ *  one spawn at its middle; an outpost site unless `kind` says. */
+function glade(kind = 'outpost'): string {
   const grid = (value: number) => ({
     ...{ width: 4, height: 4, left_m: -2000, top_m: -2000, cell_m: 1000, first_column: 0, first_row: 0 },
     data: Array<number>(16).fill(value),

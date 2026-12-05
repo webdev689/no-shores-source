@@ -36,12 +36,11 @@ impl Room {
     }
 
     /// The door a player out of the run behind mouth `number` comes out of: the gate's arch and the bearing into the
-    /// town, for a mission begun from this room's node, whose mouths are numbered past a patrol's dungeons' as a
-    /// patrol's are; none for any other number, or a room with no gate.
+    /// town, for a mission begun from this room's node, its mouths numbered from 0 in the missions' file's order; none
+    /// for any other number, or a room with no gate.
     pub(crate) fn pathway_mouth(&self, number: usize) -> Option<([f64; 2], f64)> {
         let [x, y, inward] = self.pathway?;
-        let index = number.checked_sub(dungeon::PER_PATROL)?;
-        gear::missions::of_node(self.quests.node.as_deref()?).nth(index).map(|_| ([x, y], inward))
+        gear::missions::of_node(self.quests.node.as_deref()?).nth(number).map(|_| ([x, y], inward))
     }
 }
 

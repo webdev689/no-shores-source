@@ -16,10 +16,7 @@ use world::layout::Continent;
 
 mod sites;
 use sites::breach_of;
-pub use sites::{
-    OutpostGround, Place, RUN_REACH_M, breakables_of, chests_of, counters_of, crossings_of, doors_of, foes_of,
-    holders_of, landings_of, on_plot, outpost_of, places_of, plot_off,
-};
+pub use sites::{OutpostGround, Place, counters_of, on_plot, outpost_of, places_of, plot_off};
 
 /// How far past a section's ring its window reaches, metres: beyond the 60 m where a body dies, so no living body
 /// ever stands where the window stops answering as the whole ground does.
@@ -47,24 +44,10 @@ pub struct NodeFile {
     pub board: Option<[f64; 2]>,
     /// In a social space Shape visits, the places he may stand, one a week.
     pub shape_spots: Vec<[f64; 2]>,
-    /// Whether its room takes no player: a patrol area or mission until a pass is done on it ([`lock`]), or a social
-    /// space still locked (`city::social_open`).
+    /// Whether its room takes no player: a mission until a pass is done on it ([`lock`]), or a social space still
+    /// locked (`city::social_open`).
     pub locked: bool,
-    /// The nodes its layout's gates and way in lead to, each one laid: a patrol area's instances, an instance's patrol
-    /// area. The server lets a player through into a node only from one whose gate leads there.
-    pub gates: Vec<String>,
-    /// In a patrol area, its layout's resource places, where its room's nodes stand, in the layout's order.
-    pub resources: Vec<[f64; 2]>,
-    /// In a patrol area, its layout's chest places, each x, y and the way its front faces (radians clockwise from
-    /// north), where its room stands a few chests at a time, in the layout's order.
-    pub chests: Vec<[f64; 3]>,
-    /// In a patrol area, its layout's props that hold things (`dungeon::models::HOLDERS`), each its box across
-    /// (west, north, east, south), its foot, its top and its model, which its room makes searchable now and then.
-    pub holders: Vec<[f64; 7]>,
-    /// In a patrol area, its layout's foes' sites in its caverns (a coven's or a cave's area) and on its runs' beats
-    /// short of their end arenas, in the layout's order: where its room stands a group as a player first comes near.
-    pub foes: Vec<[f64; 2]>,
-    /// The places the houses' quests name: each of its layout's areas, and each run at its mouth.
+    /// The places the houses' quests name: each of its layout's areas.
     pub places: Vec<Place>,
     /// Its layout's paths, each its points, that a quest's figure walks between places.
     pub paths: Vec<Vec<[f64; 2]>>,
@@ -72,20 +55,6 @@ pub struct NodeFile {
     /// points, the first at its quay, the rest at anchor.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub moorings: Vec<[f64; 3]>,
-    /// In a patrol area, each run's name and the place of its sealed door.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub doors: Vec<Place>,
-    /// In a patrol area, its gates crossing to another patrol area, each named for the node it leads to: a player
-    /// crossing from that node arrives here.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub crossings: Vec<Place>,
-    /// In a patrol area with landing zones, each one named for the place nearest it, where a body lands: its landing's
-    /// first, then each zone found, the north's before the south's.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub landings: Vec<Place>,
-    /// In a patrol area whose brief asks for patrol tasks, each patrol beacon a player takes one at.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub beacons: Vec<[f64; 2]>,
     /// At an outpost site, the ground its guilds build on and gather at.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub outpost: Option<OutpostGround>,
@@ -93,10 +62,6 @@ pub struct NodeFile {
     /// stands the gate only in the zone its Breach names (room-wasm's `stand_gate`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub breach: Option<([f64; 3], u8)>,
-    /// In a patrol area, what a player's hit breaks (`layout::breakables`): its light props and the pots and barrels
-    /// it stands, each with the boxes of `boxes` it is.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub breakables: Vec<layout::breakables::Breakable>,
     /// In a hub town, its ride's end into its forest, where a trip sets out and comes home.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub forest: Option<[f64; 2]>,
@@ -105,8 +70,6 @@ pub struct NodeFile {
     pub pathway: Option<[f64; 3]>,
 }
 
-pub use layout::grounds::{EVENT_ZONES, FISSURE_RADIUS, FissureGround, Grounds, RaidGround, grounds_of};
-
 /// A counter of a social space: its station, and its middle.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 pub struct Counter {
@@ -114,7 +77,7 @@ pub struct Counter {
     pub at: [f64; 2],
 }
 
-/// What a node's index lists of it: the server reads where each node's gates lead from it.
+/// What a node's index lists of it.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Listed {
     pub id: String,
@@ -122,19 +85,17 @@ pub struct Listed {
     pub name: String,
     pub continent: String,
     pub bounds: [f64; 4],
-    pub gates: Vec<String>,
 }
 
 impl From<&NodeFile> for Listed {
     fn from(node: &NodeFile) -> Self {
-        let NodeFile { id, kind, name, continent, bounds, gates, .. } = node;
-        let (id, name, continent, gates) = (id.clone(), name.clone(), continent.clone(), gates.clone());
-        Listed { id, kind: *kind, name, continent, bounds: *bounds, gates }
+        let NodeFile { id, kind, name, continent, bounds, .. } = node;
+        let (id, name, continent) = (id.clone(), name.clone(), continent.clone());
+        Listed { id, kind: *kind, name, continent, bounds: *bounds }
     }
 }
 
-/// The longest room name the server's router takes, the prefix of a node's room, and the longest ending one takes: a
-/// run of a patrol's last dungeon at Abyss.
+/// The longest room name the server's router takes, the prefix of a node's room, and the longest ending one takes.
 pub const ROOM_NAME_LIMIT: usize = 64;
 pub const NODE_ROOM: &str = "node-";
 pub const LONGEST_ENDING: &str = "--abyss--dungeon-2--run-00000000";
@@ -209,21 +170,11 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             board: None,
             shape_spots,
             locked: false,
-            gates: Vec::new(),
-            resources: Vec::new(),
-            chests: Vec::new(),
-            holders: Vec::new(),
-            foes: Vec::new(),
             places,
             paths,
             moorings: Vec::new(),
-            doors: Vec::new(),
-            crossings: Vec::new(),
-            landings: Vec::new(),
-            beacons: Vec::new(),
             outpost: None,
             breach: None,
-            breakables: Vec::new(),
             forest: None,
             pathway: None,
         }
@@ -236,47 +187,23 @@ pub fn nodes_of(continent: &Continent, edits: Edits, builders: &Builders) -> Res
             || (whole(&node.ring), whole(&node.spawns)),
             |layout| (layout.ring.clone(), layout.spawns.clone()),
         );
-        // As the page's passages go: through an area that leads to a node with a layout of its own.
-        let leading = laid.into_iter().flat_map(|layout| &layout.areas).filter_map(|area| area.leads_to.as_ref());
-        let gates = leading.filter(|to| layouts.iter().any(|layout| &&layout.id == to)).cloned().collect();
-        let resources = laid.map_or_else(Vec::new, |layout| {
-            let places = layout.sites.iter().filter(|site| site.kind == layout::sites::SiteKind::Resource);
-            places.filter_map(|site| site.node).collect()
-        });
-        let foes = laid.map(foes_of).unwrap_or_default();
-        let patrol = laid.filter(|layout| layout.kind == NodeKind::Patrol);
-        let (chests, holders) = (patrol.map(chests_of).unwrap_or_default(), patrol.map(holders_of).unwrap_or_default());
         let places = laid.map(places_of).unwrap_or_default();
         let paths =
             laid.map(|layout| layout.paths.iter().map(|path| path.points.clone()).collect()).unwrap_or_default();
         let moorings = laid.map(|layout| layout.seating.moorings.clone()).unwrap_or_default();
-        let (doors, crossings) = (laid.map(doors_of).unwrap_or_default(), laid.map(crossings_of).unwrap_or_default());
         let breach = laid.and_then(breach_of);
-        let breakables = patrol.map(breakables_of).unwrap_or_default();
-        let landings = laid.map(landings_of).unwrap_or_default();
         let hub = laid.and_then(|layout| layout.hub.as_ref());
         let (counters, forest) = (hub.map(|hub| counters_of(&hub.stations)), hub.map(|hub| hub.forest));
         let pathway = hub.map(|hub| hub.pathway);
-        let beacons = laid.map(|layout| layout.patrol_beacons.clone()).unwrap_or_default();
         let cut = cut(node.id.clone(), node.kind, node.name.clone(), ring, spawns);
         let outpost =
             laid.filter(|_| node.kind == NodeKind::Outpost).and_then(|layout| outpost_of(layout, &cut.ground));
         NodeFile {
-            gates,
-            resources,
-            chests,
-            holders,
-            foes,
             places,
             paths,
             moorings,
-            doors,
-            crossings,
-            landings,
-            beacons,
             outpost,
             breach,
-            breakables,
             counters: counters.unwrap_or_default(),
             forest,
             pathway,
@@ -327,10 +254,6 @@ pub fn builders(root: &Path) -> Result<Builders, String> {
     if briefs.is_file() {
         builders.briefs = layout::brief::Briefs::parse(&read_text(&briefs)?)?;
     }
-    let regions = root.join("content/world/regions.json");
-    if regions.is_file() {
-        builders.briefs.regions(&read_text(&regions)?)?;
-    }
     Ok(builders)
 }
 
@@ -349,7 +272,7 @@ mod tests {
     }
 
     const SQUARE: &str = r#"{ "continents": [{ "id": "square", "outline": [[200000, 300000], [320000, 300000], [320000, 420000], [200000, 420000]] }], "isles": [] }"#;
-    const GLADE: &str = r#"{ "strokes": [], "nodes": [{ "id": "glade", "kind": "patrol", "name": "The Glade",
+    const GLADE: &str = r#"{ "strokes": [], "nodes": [{ "id": "glade", "kind": "mission", "name": "The Glade",
         "ring": [[260000, 360000], [261000, 360000], [261000, 361000], [260000, 361000]],
         "spawns": [[260500, 360500]] }] }"#;
 
@@ -362,75 +285,9 @@ mod tests {
     }
 
     #[test]
-    fn a_layout_s_foes_sites_its_room_stands_are_every_area_s_it_lays_and_its_runs_beats() {
-        let (_, layout) = glade();
-        let mut whole = generate(&layout.continents[0], land::edits::parse(GLADE).unwrap()).unwrap();
-        let laid =
-            layout::settle::settle(&mut whole, &layout::book::Book::default(), &layout::brief::Briefs::default());
-        let mut glade = laid.into_iter().find(|each| each.id == "glade").expect("laid");
-        glade.areas.truncate(2);
-        glade.areas[0].kind = layout::brief::AreaKind::Cave;
-        glade.areas[1].kind = layout::brief::AreaKind::Camp;
-        let site = |kind, at, holds: Option<&String>| layout::sites::Site {
-            kind,
-            at,
-            radius: 10.0,
-            holds: holds.cloned(),
-            node: None,
-            facing: None,
-        };
-        let (cave, camp) = (&glade.areas[0], &glade.areas[1]);
-        glade.sites = vec![
-            site(layout::sites::SiteKind::Foes, cave.at, Some(&cave.name)),
-            site(layout::sites::SiteKind::Foes, camp.at, Some(&camp.name)),
-            site(layout::sites::SiteKind::Foes, [1.0, 2.0], None),
-            site(layout::sites::SiteKind::Objective, [3.0, 4.0], Some(&cave.name)),
-        ];
-        assert_eq!(foes_of(&glade), vec![glade.areas[0].at, glade.areas[1].at, [1.0, 2.0]]);
-    }
-
-    #[test]
-    fn a_patrols_chest_places_keep_their_facing_and_only_its_props_that_hold_things_are_holders() {
-        let (_, layout) = glade();
-        let mut whole = generate(&layout.continents[0], land::edits::parse(GLADE).unwrap()).unwrap();
-        let laid = layout::settle::settle(&mut whole, &Default::default(), &Default::default());
-        let mut glade = laid.into_iter().find(|each| each.id == "glade").expect("laid");
-        let chest = layout::sites::Site {
-            kind: layout::sites::SiteKind::Chest,
-            at: [5.0, 6.0],
-            radius: 0.5,
-            holds: None,
-            node: None,
-            facing: Some(1.5),
-        };
-        glade.sites = vec![chest];
-        assert_eq!(chests_of(&glade), vec![[5.0, 6.0, 1.5]]);
-        let [middle_x, middle_y] =
-            [(glade.ring[0][0] + glade.ring[2][0]) / 2.0, (glade.ring[0][1] + glade.ring[2][1]) / 2.0];
-        let seated = |model: u32| layout::seat::Seated {
-            model,
-            at: [middle_x, middle_y, 10.0],
-            yaw: 0.0,
-            building: false,
-            footprint: [middle_x - 0.4, middle_y - 0.4, middle_x + 0.4, middle_y + 0.4],
-            kind: String::new(),
-            open: false,
-            grounded: true,
-        };
-        // A crate holds things; a rock does not.
-        glade.seating.props = vec![seated(41816), seated(41704)];
-        let crate_box = dungeon::models::holder(41816).expect("a crate");
-        let foot_and_top = [10.0 + crate_box.min[1], 10.0 + crate_box.max[1]];
-        let held = holders_of(&glade);
-        assert_eq!(held.len(), 1, "the crate alone");
-        assert_eq!([held[0][4], held[0][5]], foot_and_top, "its foot and top as it stands");
-        assert_eq!(held[0][6], 41_816.0, "and its model, which the page names it by");
-    }
-
-    #[test]
     fn a_square_landmass_with_a_node_bakes_its_laid_window_and_section() {
         let (node, layout) = glade();
-        assert_eq!((node.id.as_str(), node.continent.as_str(), node.kind), ("glade", "square", NodeKind::Patrol));
+        assert_eq!((node.id.as_str(), node.continent.as_str(), node.kind), ("glade", "square", NodeKind::Mission));
         assert_eq!(node.bounds, bounds_of(&node.ring), "the window covers the laid section and its margin");
         let [west, north, east, south] = node.bounds;
         assert!(
@@ -440,27 +297,16 @@ mod tests {
                 && south <= 361_100.0 + 100.0
         );
         let mut whole = generate(&layout.continents[0], land::edits::parse(GLADE).unwrap()).unwrap();
-        let laid =
+        // The layouts carve the whole ground as they settle on it, as the bake's own did.
+        let _laid =
             layout::settle::settle(&mut whole, &layout::book::Book::default(), &layout::brief::Briefs::default());
         for (x, y) in [(260_500.25, 360_500.75), (259_950.5, 361_050.5)] {
             assert_eq!(node.ground.height_at(x, y).to_bits(), whole.surface.height_at(x, y).to_bits());
         }
-        // Its room's nodes stand at its layout's resource places, in their order.
-        let glade = laid.iter().find(|each| each.id == "glade").expect("laid");
-        let resource = |site: &&layout::sites::Site| site.kind == layout::sites::SiteKind::Resource;
-        let nodes: Vec<_> = glade.sites.iter().filter(resource).filter_map(|site| site.node).collect();
-        assert!(!nodes.is_empty(), "the glade lays resources");
-        for site in glade.sites.iter().filter(resource).filter(|site| site.node.is_some()) {
-            let [x, y] = site.node.expect("a resource's node");
-            let (east, south) = (x - site.at[0], y - site.at[1]);
-            let off = (east * east + south * south).sqrt();
-            assert!((off - layout::sites::NODE_FRONT_M).abs() < 1e-6, "before its dressing: {off}");
-        }
-        assert_eq!(node.resources, nodes, "each where its node stands, before its dressing");
     }
 
     #[test]
-    fn a_laid_node_names_its_areas_and_its_runs_as_places_for_the_houses_quests() {
+    fn a_laid_node_names_its_areas_as_places_for_the_houses_quests() {
         let layout = world::layout::parse(SQUARE).unwrap();
         let brief = r#"{ "glade": { "theme": "", "areas": [{ "kind": "camp", "name": "The Camp" }] } }"#;
         let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };
@@ -470,38 +316,8 @@ mod tests {
         assert_eq!(camp.radius, layout::areas::radius_of(layout::brief::AreaKind::Camp, 0));
         let [west, north, east, south] = node.bounds;
         assert!((west..east).contains(&camp.at[0]) && (north..south).contains(&camp.at[1]), "within its window");
-        assert!(serde_json::to_string(&node).unwrap().contains(r#""places":[{"name":"The Camp","at":["#));
+        assert!(serde_json::to_string(&node).unwrap().contains(r#"{"name":"The Camp","at":["#));
         assert!(!node.paths.is_empty() && node.paths.iter().all(|path| path.len() >= 2), "its paths, each a way");
-    }
-
-    #[test]
-    fn a_run_named_as_an_area_is_no_place_of_its_own() {
-        let layout = world::layout::parse(SQUARE).unwrap();
-        let brief = r#"{ "glade": { "theme": "", "areas": [{ "kind": "keep", "name": "The Keep" }],
-            "runs": [{ "name": "The Keep", "kind": "gorge", "place": "rock" }, { "name": "The Cut", "kind": "gorge", "place": "rock" }] } }"#;
-        let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };
-        let edits = land::edits::parse(GLADE).unwrap();
-        let node = nodes_of(&layout.continents[0], edits, &builders).unwrap().remove(0);
-        let named = |name: &str| node.places.iter().filter(|place| place.name == name).count();
-        assert_eq!((named("The Keep"), named("The Cut")), (1, 1), "the area alone, and the run of its own name");
-        let doors: Vec<&str> = node.doors.iter().map(|door| door.name.as_str()).collect();
-        assert_eq!(doors, ["The Keep", "The Cut"], "every run's sealed door");
-    }
-
-    #[test]
-    fn a_patrol_area_s_gate_leads_to_its_instance_and_the_instance_s_way_in_back_and_the_index_says_so() {
-        const GLADE_AND_GROVE: &str = r#"{ "strokes": [], "nodes": [{ "id": "glade", "kind": "patrol",
-            "name": "The Glade", "ring": [[260000, 360000], [261000, 360000], [261000, 361000], [260000, 361000]],
-            "spawns": [[260500, 360500]] }, { "id": "grove", "kind": "mission", "name": "The Grove",
-            "ring": [[262000, 360000], [263000, 360000], [263000, 361000], [262000, 361000]],
-            "spawns": [[262500, 360500]] }] }"#;
-        let layout = world::layout::parse(SQUARE).unwrap();
-        let edits = land::edits::parse(GLADE_AND_GROVE).unwrap();
-        let nodes = nodes_of(&layout.continents[0], edits, &Builders::default()).unwrap();
-        let gates = |id: &str| nodes.iter().find(|node| node.id == id).map(|node| node.gates.clone());
-        assert_eq!(gates("glade"), Some(vec!["grove".to_owned()]));
-        assert_eq!(gates("grove"), Some(vec!["glade".to_owned()]));
-        assert!(nodes.iter().all(|node| Listed::from(node).gates == node.gates), "the index lists them");
     }
 
     #[test]
@@ -517,7 +333,7 @@ mod tests {
     }
 
     #[test]
-    fn a_patrol_area_the_open_list_does_not_name_is_written_locked() {
+    fn a_mission_the_open_list_does_not_name_is_written_locked() {
         let (node, _) = glade();
         let mut nodes = vec![node];
         lock(&mut nodes, &[]);

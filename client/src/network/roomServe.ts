@@ -16,8 +16,7 @@ export type Opening =
       readonly at?: readonly [number, number] | undefined;
       readonly seas: number;
     }
-  | { readonly how: 'dungeon'; readonly patrolText: string; readonly number: number; readonly seas: number }
-  | { readonly how: 'run'; readonly ask: string; readonly patrolText: string }
+  | { readonly how: 'run'; readonly ask: string; readonly nodeText: string }
   /** A block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week, the depth,
    *  the route, the minute); with `trek`, the character comes into it on that trip, as one ridden there would. */
   | { readonly how: 'forest'; readonly ask: string; readonly trek?: TrekState | undefined }
@@ -161,9 +160,7 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
       const { nodeText, foeAsks, entrance, at, seas } = opening;
       return LocalRoom.openNode(module, nodeText, snapshot, foeAsks, { gear, entrance, at, seas });
     }
-    if (opening.how === 'dungeon')
-      return LocalRoom.openDungeon(module, opening.patrolText, opening.number, snapshot, gear, opening.seas);
-    if (opening.how === 'run') return LocalRoom.openRun(module, opening.ask, opening.patrolText, snapshot, gear);
+    if (opening.how === 'run') return LocalRoom.openRun(module, opening.ask, opening.nodeText, snapshot, gear);
     if (opening.how === 'forest') return LocalRoom.openForest(module, opening.ask, snapshot, gear);
     if (opening.how === 'breach') return LocalRoom.openBreach(module, opening.ask, snapshot, gear);
     if (opening.how === 'island') return LocalRoom.openIsland(module, opening.word, snapshot, opening.seas, gear);

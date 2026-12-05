@@ -138,12 +138,12 @@ fn bands(draws: &mut Mulberry32, from: &[(u8, Rank)]) -> Vec<Group> {
 
 /// A node's groups by its kind, as its seed draws them: a mission's bands of Minors and Majors, with an Elite
 /// Enforcer and an Elite Reeve; a dungeon's bands of Majors and Elites, and a Reeve as a Miniboss alone at the
-/// farthest post; a world boss's High Assessor Corvane with four Majors about him. Social spaces, outposts and patrols
-/// hold none.
+/// farthest post; a world boss's High Assessor Corvane with four Majors about him. Social spaces and outposts hold
+/// none.
 fn groups(kind: NodeKind, draws: &mut Mulberry32) -> Vec<Group> {
     let alone = |members: Vec<(u8, Rank)>| Group { members, leads: true, farthest: true };
     match kind {
-        NodeKind::Social | NodeKind::Outpost | NodeKind::Patrol => Vec::new(),
+        NodeKind::Social | NodeKind::Outpost => Vec::new(),
         NodeKind::Mission => {
             let mut groups = bands(draws, &BAND);
             let pair = vec![(ENFORCER, Elite), (REEVE, Elite)];
@@ -300,7 +300,6 @@ fn open_points(section: &Section, middle: (f64, f64)) -> Vec<(f64, f64)> {
 fn place_of(kind: NodeKind) -> gear::gate::Place {
     match kind {
         NodeKind::Social | NodeKind::Outpost => gear::gate::Place::Social,
-        NodeKind::Patrol => gear::gate::Place::Patrol,
         NodeKind::Dungeon => gear::gate::Place::EliteDungeon,
         NodeKind::Mission | NodeKind::Boss => gear::gate::Place::Node,
     }

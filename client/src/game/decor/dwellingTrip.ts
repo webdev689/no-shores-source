@@ -51,7 +51,7 @@ export function dwellingNode(into: DwellingInto): NodeInfo {
   const [x, y] = arrive;
   return {
     id: into.room,
-    kind: 'patrol',
+    kind: 'field',
     name: into.name,
     continent: '',
     ring: [

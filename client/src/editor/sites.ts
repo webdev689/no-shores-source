@@ -4,7 +4,6 @@ import { insideRing, nextId, ringArea, type Spot } from './placeDrawing.ts';
 /** What a node is for, each drawn in its own colour. */
 export const NODE_COLOURS = {
   social: '#f2c14e',
-  patrol: '#5cc96b',
   mission: '#4d9de0',
   dungeon: '#a873e8',
   boss: '#e5484d',

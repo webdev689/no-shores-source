@@ -241,10 +241,10 @@ function laidOf(module: RoomModule): Map<string, DungeonLayout> {
   return laid;
 }
 
-/** Which dungeon, as the room module's `room_dungeon` and `fighter_dungeon` read it: a patrol's by its number, an
- *  Elite Dungeon by its place, or one laid by a seed and a style (a sea island's); each with its place's name. */
+/** Which dungeon, as the room module's `room_dungeon` and `fighter_dungeon` read it: an Elite Dungeon by its place,
+ *  one laid by a seed and a style (a sea island's, a forest block's), a story mission's or the Worm's Throat; each
+ *  with its place's name. */
 export type DungeonAsk =
-  | { readonly patrol: string; readonly name: string; readonly number: number }
   | { readonly place: string; readonly name: string }
   | { readonly seed: number; readonly style: StyleKey; readonly name: string }
   | { readonly mission: string; readonly name: string }
@@ -283,12 +283,6 @@ export function dungeonName(module: RoomModule, seed: number, style: StyleKey): 
   const name = typeof answer?.name === 'string' ? answer.name : `The ${style[0]?.toUpperCase() ?? ''}${style.slice(1)}`;
   names.set(key, name);
   return name;
-}
-
-/** The dungeon `number` of the patrol `patrol` (its id) named `name`, laid by the room module's own rules; an ask it
- *  does not answer throws. */
-export function askDungeon(module: WebAssembly.Module, patrol: string, name: string, number: number): DungeonLayout {
-  return askLayout(module, { patrol, name, number });
 }
 
 /** A dungeon as the room module answers it, null for none. A module older than the landmarks answers none of them

@@ -10,13 +10,9 @@ use combat::fighter::Fighter;
 pub const TEST_HARM: f64 = 10.0;
 
 impl Room {
-    /// Makes this room a test room, before anyone joins it: the mouths of missions not yet live laid in it.
+    /// Makes this room a test room, before anyone joins it.
     pub fn make_test(&mut self) {
         self.test = true;
-        for (mouth, place) in std::mem::take(&mut self.unshipped) {
-            self.entrances.push(mouth);
-            self.quests.places.push(place);
-        }
     }
 
     /// Has each test character joining this test room begin at task `task` of the file's story, counted along every

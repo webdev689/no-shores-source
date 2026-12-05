@@ -3,7 +3,6 @@
 //! them), joined into a loop with a cross-link or two, as Destiny's public areas are, and smoothed into curves.
 
 use crate::areas::Area;
-use crate::brief::AreaKind;
 use crate::field::{CELL_M, Field, Water, distance};
 use land::exact::fbm;
 use land::heap::CellHeap;
@@ -364,54 +363,6 @@ pub fn crossings(field: &Field, cells: &[usize]) -> Vec<[[f64; 2]; 2]> {
     found
 }
 
-/// Pairs of points, by their places in a list.
-pub type Links = Vec<(usize, usize)>;
-
-/// The pairs of areas a network joins: a tree of the shortest links (Kruskal over the straight distances), then the
-/// shortest further links that close `loops` loops, each crossing no link already taken.
-#[must_use]
-pub fn network(points: &[[f64; 2]], loops: usize) -> (Links, Links) {
-    let mut pairs: Vec<(f64, usize, usize)> = Vec::new();
-    for first in 0..points.len() {
-        for second in first + 1..points.len() {
-            pairs.push((distance(points[first], points[second]), first, second));
-        }
-    }
-    pairs.sort_by(|left, right| left.0.total_cmp(&right.0).then(left.1.cmp(&right.1)).then(left.2.cmp(&right.2)));
-    let mut group: Vec<usize> = (0..points.len()).collect();
-    let root = |group: &[usize], mut at: usize| {
-        while group[at] != at {
-            at = group[at];
-        }
-        at
-    };
-    let (mut tree, mut spare) = (Vec::new(), Vec::new());
-    for &(_, first, second) in &pairs {
-        let (first_root, second_root) = (root(&group, first), root(&group, second));
-        if first_root == second_root {
-            spare.push((first, second));
-        } else {
-            group[first_root] = second_root;
-            tree.push((first, second));
-        }
-    }
-    // A link that crosses a tree link would make a crossroads in the open; a loop runs round, not through.
-    let crosses = |link: (usize, usize), other: (usize, usize)| {
-        let shared = link.0 == other.0 || link.0 == other.1 || link.1 == other.0 || link.1 == other.1;
-        !shared && segments_cross(points[link.0], points[link.1], points[other.0], points[other.1])
-    };
-    let mut closing = Vec::new();
-    for link in spare {
-        if closing.len() >= loops {
-            break;
-        }
-        if tree.iter().chain(closing.iter()).all(|&other| !crosses(link, other)) {
-            closing.push(link);
-        }
-    }
-    (tree, closing)
-}
-
 /// How far apart two segments lie, metres: 0 where they cross.
 #[must_use]
 pub fn segments_apart(first: [[f64; 2]; 2], second: [[f64; 2]; 2]) -> f64 {
@@ -432,31 +383,10 @@ fn segments_cross(a1: [f64; 2], a2: [f64; 2], b1: [f64; 2], b2: [f64; 2]) -> boo
     ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) && ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
 }
 
-/// The pairs of areas a layout's paths join, each with its tier: a patrol area's areas by tracks along a tree of the
-/// shortest links and footpaths closing a loop or two, its gates by a footpath from the nearest area; an instance's in
-/// a chain.
+/// The pairs of areas a layout's paths join, each with its tier: its areas in a chain, by footpaths.
 #[must_use]
-pub fn links(areas: &[Area], patrol: bool) -> Vec<(usize, usize, Tier)> {
-    let mut links: Vec<(usize, usize, Tier)> = Vec::new();
-    if patrol {
-        let open: Vec<usize> = (0..areas.len()).filter(|&at| areas[at].kind != AreaKind::Gate).collect();
-        let points: Vec<[f64; 2]> = open.iter().map(|&at| areas[at].at).collect();
-        let loops = if open.len() >= 6 { 2 } else { usize::from(open.len() >= 4) };
-        let (tree, closing) = network(&points, loops);
-        links.extend(tree.iter().map(|&(first, second)| (open[first], open[second], Tier::Track)));
-        links.extend(closing.iter().map(|&(first, second)| (open[first], open[second], Tier::Footpath)));
-        for gate in (0..areas.len()).filter(|&at| areas[at].kind == AreaKind::Gate) {
-            let nearest = open.iter().copied().min_by(|&first, &second| {
-                distance(areas[first].at, areas[gate].at).total_cmp(&distance(areas[second].at, areas[gate].at))
-            });
-            if let Some(nearest) = nearest {
-                links.push((nearest, gate, Tier::Footpath));
-            }
-        }
-    } else {
-        links.extend((1..areas.len()).map(|at| (at - 1, at, Tier::Footpath)));
-    }
-    links
+pub fn links(areas: &[Area]) -> Vec<(usize, usize, Tier)> {
+    (1..areas.len()).map(|at| (at - 1, at, Tier::Footpath)).collect()
 }
 
 /// The paths joining a layout's areas along their `links`, each from one area's hub to the other's. `streets` holds the

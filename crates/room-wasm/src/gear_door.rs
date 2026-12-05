@@ -165,14 +165,12 @@ struct Joined {
     body: String,
     vault: Option<String>,
     #[serde(default)]
-    from: Option<String>,
-    #[serde(default)]
     fill: bool,
 }
 
 /// Gives a player their kept character with the account's shared part joined into it, from JSON's bytes as `kept`
-/// answers them (`vault` null for none kept yet); false if either is not one, or as `restore_character` is. At sea the
-/// room it came from (`from`) places the ship off that node's region (`Sea::came_from`). With `fill` its ammunition
+/// answers them (`vault` null for none kept yet); false if either is not one, or as `restore_character` is. With `fill`
+/// its ammunition
 /// comes in full (`Character::fill_ammo`), else as kept.
 pub fn restore_joined(player: PlayerId, bytes: &[u8]) -> bool {
     let Ok(joined) = serde_json::from_slice::<Joined>(bytes) else { return false };
@@ -183,13 +181,6 @@ pub fn restore_joined(player: PlayerId, bytes: &[u8]) -> bool {
     if let Some(vault) = joined.vault {
         let Some(shared) = gear::shared::Shared::from_json(&vault) else { return false };
         character.join_shared(shared);
-    }
-    if let Some(from) = joined.from {
-        with_open(|opened| {
-            if let Opened::Sea(sea) = opened {
-                sea.came_from(player, &from);
-            }
-        });
     }
     restore_character(player, character.to_json().as_bytes())
 }

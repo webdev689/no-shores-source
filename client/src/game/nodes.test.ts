@@ -75,7 +75,7 @@ test('arriving in the social space faces out from the landmark; elsewhere inland
   };
   const facing = arrivalFacing(reaching, plan, null);
   assert.ok(Math.abs(Math.abs(facing) - Math.PI) < 1e-12, 'a ring reaching east still faces out over the spawns');
-  const downs = { ...social, id: 'downs', kind: 'patrol' as const, spawns: [[5000, 5000]] as const };
+  const downs = { ...social, id: 'downs', kind: 'field' as const, spawns: [[5000, 5000]] as const };
   assert.ok(Math.abs(arrivalFacing(downs, plan, [4000, 5000]) - Math.PI / 2) < 1e-12, 'ashore from the west');
   assert.equal(arrivalFacing(downs, null, null), 0);
 });
@@ -84,7 +84,7 @@ test('a town is a social space drawn on the land, and arriving in one faces in f
   const social = socialNode(plan, 'continent-1');
   const town = { ...social, id: 'underbough', spawns: [[4800, 5000]] as const, centre: [5000, 5000] as const };
   assert.deepEqual(
-    [isExploreHub(town), isExploreHub(social), isExploreHub({ ...town, kind: 'patrol' })],
+    [isExploreHub(town), isExploreHub(social), isExploreHub({ ...town, kind: 'field' })],
     [true, false, false],
   );
   const kinds = [town, social, { ...social, kind: 'outpost' }];

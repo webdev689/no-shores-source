@@ -44,7 +44,7 @@ export function placeOf(
   const node = name.startsWith('node-') ? nodeRoom(name.slice('node-'.length)) : null;
   if (!node) return null;
   if (startedAtSea(name)) return { seas: SEAS, island: null, draws: false };
-  const draws = node.dungeon === null && node.run === null;
+  const draws = node.run === null;
   return reach ? { seas: SEAS, island: { continent: reach.continent }, draws } : null;
 }
 

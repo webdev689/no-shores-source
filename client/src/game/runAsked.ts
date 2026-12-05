@@ -1,7 +1,7 @@
 // In a development build only (`npm run dev`, or one built with NODE_ENV=development): `&run=<room>` in the address
-// goes into that dungeon's run, or a Breach's, once the player stands on foot: an Elite Dungeon's (`node-<id>--run-…`),
-// a patrol's dungeon's (`node-<id>--elite--dungeon-<n>--run-…`) or a story mission's (`node-<id>--<mission>--run-…`,
-// under ground or on land), so each can be pictured headless (`tools/claude-toolkit/webgpu-shot.cjs`).
+// goes into that dungeon's run, or a Breach's, once the player stands on foot: an Elite Dungeon's (`node-<id>--run-…`)
+// or a story mission's (`node-<id>--<mission>--run-…`, under ground or on land), so each can be pictured headless
+// (`tools/claude-toolkit/webgpu-shot.cjs`).
 import { nodeOfRoom } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';
 

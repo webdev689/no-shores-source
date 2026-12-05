@@ -65,7 +65,7 @@ export type EventProp = {
    *  module that opens. */
   readonly roll?: number;
   /** A fire or a lamp burning on it, `burns[0]` metres over its foot, its light reaching `burns[1]` metres: a warning
-   *  fire on its woodpile, a lighthouse's lamp (`game/widowsWalk.ts`); none for a prop that burns nothing. */
+   *  fire on its woodpile; none for a prop that burns nothing. */
   readonly burns?: readonly [number, number];
 };
 

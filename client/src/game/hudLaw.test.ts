@@ -152,7 +152,7 @@ test('in an Abyss run the words under its name end with the revives its company 
 
 test("a place's words name its kind, and its island where the owner has named one", () => {
   assert.equal(placeWords({ kind: 'social', continent: 'continent-1' }), 'Social space · Saltmere');
-  assert.equal(placeWords({ kind: 'patrol', continent: 'continent-9' }), 'Patrol');
+  assert.equal(placeWords({ kind: 'field', continent: 'continent-9' }), 'Patrol');
 });
 
 test('the world goes grey as the player dies, a fall as a death in a fight, before its death is told', () => {

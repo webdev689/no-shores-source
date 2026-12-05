@@ -62,7 +62,7 @@ const OVERLOOK: NodeInfo = {
   centre: [1000, 0],
   stations: [{ kind: 'harbourmaster', keeper: [1060, 5], counter: [1060, 4] }],
 };
-const CHART = { nodes: [OVERLOOK], layouts: [] };
+const CHART = { nodes: [OVERLOOK] };
 const ashore: Standing = { on: 'land', node: OVERLOOK, at: [1000, 0], marked: null, foes: [] };
 const afloat = (marked: readonly [number, number] | null): Standing => ({
   on: 'sea',
@@ -111,6 +111,6 @@ test('after Put them on, Use your gifts asks each gift used, at its counter or b
     counter: [1100 + place, 1],
   }));
   const square: NodeInfo = { ...OVERLOOK, stations };
-  const guide = guideOf(onTask('use-your-gifts'), { ...ashore, node: square }, { nodes: [square], layouts: [] });
+  const guide = guideOf(onTask('use-your-gifts'), { ...ashore, node: square }, { nodes: [square] });
   assert.deepEqual(guide.at, [1100, 1], 'the Mage first');
 });

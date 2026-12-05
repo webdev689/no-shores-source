@@ -150,7 +150,7 @@ test("a social space's keepers are marked by their glyphs at their counters, its
   assert.deepEqual(sheet.marks[1]?.at, [90, 62]);
 });
 
-test("a patrol area's sheet is its layout: paths, village ways, buildings, plantings, areas by name and every site's glyph", () => {
+test("a laid node's sheet is its layout: paths, village ways, buildings, plantings, areas by name and every site's glyph", () => {
   const layout = {
     id: 'reach-1',
     ring: RING,
@@ -193,14 +193,12 @@ test("a patrol area's sheet is its layout: paths, village ways, buildings, plant
     areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
     sites: [
       { kind: 'landing', at: [1100, 2090], radius: 20 },
-      { kind: 'event', at: [1150, 2030], radius: 30, holds: 'The Clearing' },
-      { kind: 'resource', at: [1160, 2030], radius: 2, holds: 'brineglass', node: [1160, 2035] },
-      { kind: 'resource', at: [1170, 2030], radius: 2, holds: 'amber', node: [1170, 2035] },
-      { kind: 'resource', at: [1180, 2030], radius: 2, holds: 'brineglass' },
+      { kind: 'gate', at: [1150, 2030], radius: 30 },
+      { kind: 'foes', at: [1160, 2030], radius: 20 },
     ],
   } as unknown as NodeLayout;
-  const patrol: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'patrol', name: 'The Reach', stations: [] };
-  const sheet = landSheetOf(patrol, landmass([layout]), flat);
+  const laidNode: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'mission', name: 'The Reach', stations: [] };
+  const sheet = landSheetOf(laidNode, landmass([layout]), flat);
   assert.deepEqual(
     sheet.paths.map((path) => [path.track, path.width]),
     [
@@ -231,57 +229,13 @@ test("a patrol area's sheet is its layout: paths, village ways, buildings, plant
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
       ['landing', 'Landing'],
-      ['resource', 'Brineglass'],
+      ['gate', 'Gate'],
+      ['foes', 'Foes'],
     ],
-    "a resource node named for the island's resource; one of no island's, or with no node, left off; an event ground none",
   );
 });
 
-test("a patrol area's sheet leaves off its ways' patrols, marks each landing zone, and names its patrol beacons", () => {
-  const layout = {
-    id: 'reach-1',
-    ring: RING,
-    ways: [],
-    paths: [],
-    buildings: [],
-    solids: [],
-    landings: [
-      [1100, 2090],
-      [1020, 2010],
-    ],
-    areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
-    sites: [
-      { kind: 'landing', at: [1100, 2090], radius: 20 },
-      { kind: 'foes', at: [1120, 2030], radius: 0, holds: 'patrol' },
-      { kind: 'beacon', at: [1060, 2050], radius: 3 },
-    ],
-  } as unknown as NodeLayout;
-  const patrol: NodeInfo = {
-    ...SOCIAL,
-    id: 'reach-1',
-    kind: 'patrol',
-    name: 'The Reach',
-    stations: [],
-    landings: [
-      { name: 'The Landing', at: [1100, 2090], radius: 0 },
-      { name: 'The Landing', at: [1020, 2010], radius: 0 },
-    ],
-    beacons: [[1060, 2050]],
-  };
-  const sheet = landSheetOf(patrol, landmass([layout]), flat);
-  assert.deepEqual(
-    sheet.marks.map((mark) => [mark.glyph, mark.at, mark.word]),
-    [
-      ['landing', [60, 50], 'Landing zone'],
-      ['landing', [140, 130], 'Landing zone'],
-      ['beacon', [100, 90], 'Patrol beacon'],
-    ],
-    "each landing zone marked as the landing is, a beacon giving patrols named so; no mark for a way's patrol",
-  );
-  assert.equal(sheet.landings?.length, 2, 'fast travelled to from the map');
-});
-
-test("a patrol area's sheet marks its dungeons by name and its sealed doors, its runs named at their doors", () => {
+test("a laid node's sheet marks its dungeons by name", () => {
   const layout = {
     id: 'reach-1',
     ring: RING,
@@ -290,38 +244,26 @@ test("a patrol area's sheet marks its dungeons by name and its sealed doors, its
     buildings: [],
     solids: [],
     areas: [],
-    sites: [
-      { kind: 'door', at: [1060, 2050], radius: 3, holds: 'The Chalk Adit' },
-      { kind: 'door', at: [1080, 2050], radius: 3, holds: 'The Old Mill' },
-      { kind: 'objective', at: [1070, 2040], radius: 6, holds: 'The Chalk Adit' },
-      { kind: 'beacon', at: [1090, 2060], radius: 3 },
-    ],
+    sites: [],
   } as unknown as NodeLayout;
-  const patrol: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'patrol', name: 'The Reach', stations: [] };
+  const laidNode: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'mission', name: 'The Reach', stations: [] };
   const held = {
     entrances: [{ at: [1100, 2000] as const, name: 'The Weeping Ossuary' }, { at: [1000, 2000] as const }],
   };
-  const sheet = landSheetOf(patrol, landmass([layout]), flat, held);
+  const sheet = landSheetOf(laidNode, landmass([layout]), flat, held);
   assert.deepEqual(
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
       ['dungeon', 'Dungeon'],
       ['dungeon', 'Dungeon'],
-      ['door', 'Sealed door'],
-      ['door', 'Sealed door'],
     ],
-    "each run's sealed door; a run's end and a beacon giving no patrol tasks unmarked",
   );
   assert.deepEqual(
     sheet.places.map((place) => [place.name, place.near]),
-    [
-      ['The Chalk Adit', true],
-      ['The Old Mill', true],
-      ['The Weeping Ossuary', true],
-    ],
-    'each run named at its door, each dungeon beside its mark once named',
+    [['The Weeping Ossuary', true]],
+    'each dungeon beside its mark once named',
   );
-  const elite = landSheetOf(patrol, landmass([layout]), flat, {
+  const elite = landSheetOf(laidNode, landmass([layout]), flat, {
     entrances: [
       { at: [1100, 2000], name: 'The Brine Catacombs' },
       { at: [1000, 2000], name: 'The Brine Catacombs' },
@@ -418,7 +360,7 @@ test("an explore hub's sheet is its layout's: its town standing, its keepers, it
 });
 
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {
-  const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'patrol', name: 'A cove', stations: [] };
+  const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'field', name: 'A cove', stations: [] };
   const sheet = landSheetOf(isle, landmass(), (x) => (x < 1000 ? -1 : 3));
   assert.ok(sheet.coast.length > 0, 'its shore');
   assert.equal(sheet.standing.length, 0);

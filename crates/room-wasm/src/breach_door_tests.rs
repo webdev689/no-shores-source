@@ -114,8 +114,8 @@ fn the_gate_stands_in_its_town_zone_and_never_in_another_nodes_room_its_module_s
     room_tick();
     assert!(sent_gate(player), "Underbough is sent its gate");
     assert!(breach_company(player, word.as_bytes()), "and holds a launched company at it");
-    // Any other node whose layout stood the module, the Downs' among them, stands no gate.
-    for (id, kind) in [("saltgrass-downs", "patrol"), ("overlook-social", "social")] {
+    // Any other node whose layout stood the module, a mission's among them, stands no gate.
+    for (id, kind) in [("burned-mill", "mission"), ("overlook-social", "social")] {
         assert!(open_node(gated(id, kind).to_string().as_bytes()));
         let player = room_join();
         room_tick();

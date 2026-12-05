@@ -106,7 +106,7 @@ const land = {
   view: { rivers: [] },
   plan: null,
 } as unknown as Landmass;
-const patrol = { kind: 'patrol', continent: 'continent-3' } as NodeInfo;
+const patrol = { kind: 'field', continent: 'continent-3' } as NodeInfo;
 const ear = { eye: [0, 0, 6.7] as const, yaw: 0 };
 
 test('a place fades in over the crossfade, the next crossfades over it, and the last is let go once silent', () => {

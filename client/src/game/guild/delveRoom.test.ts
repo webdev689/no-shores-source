@@ -18,7 +18,6 @@ test("the guild dungeon's run is named after its outpost, its tier at Elite or A
     assert.deepEqual(named, {
       id: 'crown-isle',
       seas: tier,
-      dungeon: null,
       run: 'abcd1234',
       playlist: null,
       guild: KEY,

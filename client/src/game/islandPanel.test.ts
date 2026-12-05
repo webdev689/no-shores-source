@@ -26,13 +26,7 @@ const NODES = [
   node('overlook-social', 'social', 'Overlook', {
     stations: [{ kind: 'weaponsmith' }, { kind: 'mail' }, { kind: 'veiled' }, { kind: 'angler' }],
   }),
-  node('saltgrass-downs', 'patrol', 'The Saltgrass Downs', {
-    resources: [{ at: [0, 0], holds: 'iron' }, { at: [0, 0], holds: 'herbs' }, { at: [0, 0] }],
-    foes: [
-      [0, 0],
-      [1, 1],
-    ],
-  }),
+  node('underbough', 'social', 'Underbough'),
   node('krakens-grotto', 'dungeon', "Kraken's Grotto"),
   node('burned-mill', 'mission', 'The Burned Mill', { locked: true }),
   node('maw', 'boss', 'The Maw of the Shallows'),
@@ -119,12 +113,12 @@ test('docked, the tiles hold the port and the Playlist first, then the island’
   assert.deepEqual([panel.title, panel.where, panel.levels], ['Saltmere', 'Docked at Overlook', 'Lv 1–5']);
   assert.deepEqual(
     entriesOf(panel).map((entry) => entry.id),
-    ['overlook-social', 'overlook-playlist', 'saltgrass-downs', 'krakens-grotto', 'overlook-outposts'],
+    ['overlook-social', 'overlook-playlist', 'underbough', 'krakens-grotto', 'overlook-outposts'],
     'no mission or world boss yet, and the outposts behind one tile',
   );
   assert.deepEqual(
     panel.groups.map((group) => group.title),
-    ['Patrol zones', 'Elite Dungeons', 'Outposts'],
+    ['Explore', 'Elite Dungeons', 'Outposts'],
   );
   const regioned = panelOf();
   assert.deepEqual(
@@ -136,7 +130,7 @@ test('docked, the tiles hold the port and the Playlist first, then the island’
   );
   assert.deepEqual(
     regioned.groups.map((group) => group.title),
-    ['Patrol zones', 'Elite Dungeons', 'Dungeons', 'Outposts'],
+    ['Explore', 'Elite Dungeons', 'Dungeons', 'Outposts'],
   );
   const ashore = islandPanelOf(ISLAND, false, FACTS);
   assert.deepEqual([ashore.port, ashore.playlist, ashore.where], [null, null, 'Ashore on the coast of Saltmere']);
@@ -154,7 +148,7 @@ const REGIONED = {
             name: 'The Beacon Shore',
             centre: [0, 0],
             anchorage: [0, -600],
-            nodes: ['saltgrass-downs', 'burned-mill', 'tern-strand'],
+            nodes: ['underbough', 'burned-mill', 'tern-strand'],
           },
           {
             ...{ name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600] },
@@ -171,17 +165,11 @@ test('each region shows its own places: the port and the Playlist only in the po
   const ids = (panel: IslandPanel) => entriesOf(panel).map((entry) => entry.id);
   const shore = islandPanelOf(REGIONED, true, FACTS, [100, -700]);
   assert.deepEqual([shore.title, shore.where], ['Saltmere', 'Docked at Overlook, on the Beacon Shore']);
-  assert.deepEqual(ids(shore), [
-    'overlook-social',
-    'overlook-playlist',
-    'saltgrass-downs',
-    ...DEPTHS,
-    'overlook-outposts',
-  ]);
+  assert.deepEqual(ids(shore), ['overlook-social', 'overlook-playlist', 'underbough', ...DEPTHS, 'overlook-outposts']);
   const weirlands = islandPanelOf(REGIONED, false, FACTS, [4_800, -700]);
   assert.deepEqual([weirlands.title, weirlands.where], ['Saltmere', 'Ashore on the Weirlands']);
   assert.deepEqual(ids(weirlands), ['krakens-grotto', ...DEPTHS.map((id) => id.replace('-r0-', '-r1-'))]);
-  const unlisted = { ...REGIONED, nodes: [...NODES, node('vale', 'patrol', 'The Vale')] };
+  const unlisted = { ...REGIONED, nodes: [...NODES, node('vale', 'dungeon', 'The Vale')] };
   assert.ok(ids(islandPanelOf(unlisted, false, FACTS, [4_800, -700])).includes('vale'), 'listed by no region');
   assert.deepEqual(ids(islandPanelOf(REGIONED, true, FACTS)), ids(islandPanelOf(ISLAND, true, FACTS)), 'no ship, all');
 });
@@ -199,28 +187,6 @@ test('the port’s snapshot names its counters and moorings; the Playlist’s ba
   assert.equal(panel.playlist?.act.does, 'playlist');
 });
 
-test('a patrol zone’s snapshot: its levels, its dungeons, resources, foes and the harder seas', () => {
-  const patrol = entriesOf(islandPanelOf(ISLAND, true, FACTS)).find((entry) => entry.id === 'saltgrass-downs');
-  assert.equal(patrol?.line, 'Patrol zone · Levels 1 to 5');
-  const rows = Object.fromEntries(patrol?.rows ?? []);
-  assert.equal(rows['Dungeons'], 'Three');
-  assert.equal(rows['Resources'], '3 places: iron, herbs');
-  assert.equal(rows['Foes'], '2 Grey Tithe sites');
-  assert.deepEqual([rows['Elite seas'], rows['Abyss seas']], ['Levels 10 to 14', 'Levels 20 to 24']);
-  assert.equal(rows['Today'], undefined, 'no dungeon of the day');
-  assert.deepEqual(
-    patrol?.glyphs.map((glyph) => [glyph.icon, glyph.says]),
-    [
-      ['dungeon', 'Dungeons: Three'],
-      ['resources', 'Resources: 3 places: iron, herbs'],
-      ['foes', 'Foes: 2 Grey Tithe sites'],
-      ['seas-elite', 'Elite seas: Levels 10 to 14'],
-      ['seas-abyss', 'Abyss seas: Levels 20 to 24'],
-    ],
-  );
-  assert.equal(patrol?.levels, 'Lv 1–5');
-});
-
 test('an Elite Dungeon leads into its dungeon from the sea, saying whether it is one of the week’s; locked places say why', () => {
   const entries = entriesOf(islandPanelOf(ISLAND, true, FACTS));
   const dungeon = entries.find((entry) => entry.id === 'krakens-grotto');
@@ -235,8 +201,8 @@ test('an Elite Dungeon leads into its dungeon from the sea, saying whether it is
   assert.equal(gated.find((entry) => entry.id === 'krakens-grotto')?.shut, 'Opens after the prologue.');
   const unread = entriesOf(panelOf({ ...FACTS, activities: null }));
   assert.equal(
-    unread.find((entry) => entry.id === 'saltgrass-downs')?.line,
-    'Patrol zone',
+    unread.find((entry) => entry.id === 'krakens-grotto')?.line,
+    'Elite Dungeon',
     'before the draws are read, its kind alone',
   );
   assert.ok(!unread.some((entry) => entry.kind === 'depths'), 'and no dungeon of the day before the day is known');
@@ -279,22 +245,18 @@ test('every tile is the same size, and a click on one does what it does, the Pla
   const { node, ui, heard } = clicked('island:overlook-playlist');
   assert.ok(heard.includes('act overlook-playlist'), heard.join());
   const sizes = new Set(
-    ['island:island', 'island:overlook-social', 'island:saltgrass-downs', 'island:krakens-grotto', ...DEPTHS]
+    ['island:island', 'island:overlook-social', 'island:underbough', 'island:krakens-grotto', ...DEPTHS]
       .map((id) => ui.boxOf(id.startsWith('island:') ? id : `island:${id}`))
       .map((box) => `${box?.width}x${box?.height}`),
   );
   assert.deepEqual([...sizes], ['292x184']);
   const [port, playlist] = [ui.boxOf('island:overlook-social'), ui.boxOf('island:overlook-playlist')];
   assert.ok(port && playlist && playlist.x - (port.x + port.width) === 16, 'room between each');
-  const patrolTile = byId(node, 'island:saltgrass-downs');
-  assert.deepEqual(
-    wordsIn(patrolTile ?? node),
-    ['The Saltgrass Downs', 'Lv 1–5 · Patrol zone'],
-    'its title, levels and kind',
-  );
+  const exploreTile = byId(node, 'island:underbough');
+  assert.deepEqual(wordsIn(exploreTile ?? node), ['Underbough', 'Explore'], 'its title and kind');
   assert.deepEqual(wordsIn(byId(node, 'island:overlook-social') ?? node), ['Overlook', 'Port']);
   assert.deepEqual(wordsIn(byId(node, 'island:overlook-playlist') ?? node), ['Playlist'], 'its kind its title');
-  assert.match(patrolTile?.label ?? '', /Dungeons: Three/, 'its details read out');
+  assert.match(exploreTile?.label ?? '', /Dungeons: Today's: Hartswood/, 'its details read out');
   assert.ok(byId(node, 'island:back'));
 });
 
@@ -323,7 +285,7 @@ test('a press dragged off one tile onto another lights the one under the pointer
   const root = () => islandPanelNode(ui, panel, chosen, null, acts);
   step(root);
   step(root, [], 1);
-  const [from, to] = [ui.boxOf('island:saltgrass-downs'), ui.boxOf('island:krakens-grotto')];
+  const [from, to] = [ui.boxOf('island:underbough'), ui.boxOf('island:krakens-grotto')];
   assert.ok(from && to);
   const [a, b] = [
     { x: from.x + 8, y: from.y + 8 },
@@ -391,18 +353,18 @@ test('the lit tile opens a card beside it saying what each of its glyphs means, 
   const root = () => (node = islandPanelNode(ui, panel, chosen, null, acts));
   step(root);
   step(root, [], 1);
-  const entry = entriesOf(panel).find((each) => each.id === 'saltgrass-downs');
-  const tile = ui.boxOf('island:saltgrass-downs');
+  const entry = entriesOf(panel).find((each) => each.id === 'underbough');
+  const tile = ui.boxOf('island:underbough');
   assert.ok(entry && tile);
-  assert.equal(ui.boxOf('island:card:saltgrass-downs'), null, 'no card on a tile not lit');
+  assert.equal(ui.boxOf('island:card:underbough'), null, 'no card on a tile not lit');
   step(root, [{ kind: 'pointer', x: tile.x + 20, y: tile.y + tile.height - 20 }]);
   step(root);
-  assert.equal(chosen, 'saltgrass-downs', 'the pointer lights its tile');
+  assert.equal(chosen, 'underbough', 'the pointer lights its tile');
   step(root);
-  const card = byId(node, 'island:card:saltgrass-downs');
+  const card = byId(node, 'island:card:underbough');
   assert.ok(card, 'its card stands');
   for (const glyph of entry.glyphs) assert.ok(wordsIn(card).includes(glyph.says), glyph.says);
-  const shown = ui.boxOf('island:card:saltgrass-downs');
+  const shown = ui.boxOf('island:card:underbough');
   assert.ok(
     shown && (shown.x >= tile.x + tile.width || shown.x + shown.width <= tile.x),
     'beside the tile, not over it',
@@ -413,7 +375,7 @@ test('the lit tile opens a card beside it saying what each of its glyphs means, 
   step(root);
   step(root);
   assert.ok(byId(node, 'island:card:krakens-grotto'), 'the keys light a tile and open its card');
-  assert.equal(byId(node, 'island:card:saltgrass-downs'), undefined, 'one card at a time');
+  assert.equal(byId(node, 'island:card:underbough'), undefined, 'one card at a time');
   const gated = panelOf({ ...FACTS, gates: { ...OPEN, eliteDungeon: 'Opens after the prologue.' } });
   const shut = islandPanelNode(ui, gated, 'krakens-grotto', null, acts);
   step(() => shut);
@@ -430,7 +392,7 @@ test("each place's tile is its kind's emblem on its tier's ground, the island's 
   const { ui } = clicked('island:island', DEPTHS[0] ?? null, { ...FACTS, gates: OPEN });
   const sceneOf = (id: string) => ui.laid.find((each) => each.node.id === `island:${id}`)?.node.picture?.key ?? '';
   const emblems = {
-    ...{ social: 'port', playlist: 'playlist', patrol: 'patrol', dungeon: 'elite', depths: 'dungeon' },
+    ...{ social: 'port', playlist: 'playlist', explore: 'patrol', dungeon: 'elite', depths: 'dungeon' },
     outposts: 'outpost',
   };
   const entries = entriesOf(panelOf({ ...FACTS, gates: OPEN }));
@@ -460,12 +422,12 @@ test('each tile stands in a carved frame, in its tier’s tone where it is met a
   depths.forEach((entry) =>
     assert.match(keyOf(entry.id) ?? '', new RegExp(` ${entry.id === DEPTHS[0] ? 'true' : 'false'} ${entry.tier}$`)),
   );
-  assert.match(keyOf('saltgrass-downs') ?? '', / false -$/, 'a place of no tier wears the brass');
+  assert.match(keyOf('underbough') ?? '', / false -$/, 'a place of no tier wears the brass');
   // Beside each such tile's name, its tier as skulls: one Normal, two Elite, three Abyss; none on a place of no tier.
   const skullsOf = (id: string) =>
     ui.laid.find((each) => each.node.label?.endsWith('of 3 skulls') && within(each, `island:${id}`))?.node.label;
   depths.forEach((entry) => assert.equal(skullsOf(entry.id), `${(entry.tier ?? 0) + 1} of 3 skulls`));
-  assert.equal(skullsOf('saltgrass-downs'), undefined);
+  assert.equal(skullsOf('underbough'), undefined);
   // Beside the name however long it runs, on the narrowest tiles too: level with it, after it, never under it.
   const narrow = fakeInterface(960, 540);
   const acts = { choose: () => undefined, act: () => undefined, back: () => undefined };
@@ -554,9 +516,6 @@ test('a shut tile does nothing; the pointer on a tile lights it for Enter', () =
   );
 });
 
-/** No patrol zone's map is opened by these. */
-const NO_ZONE_MAP = { sheet: () => assert.fail('no zone map is opened'), parchment: () => null };
-
 test('Enter does the lit tile’s press, the first’s with none lit: a landing chosen first, the dungeon’s card, the Playlist', () => {
   const done: string[] = [];
   let chosen: string | null = null;
@@ -566,7 +525,6 @@ test('Enter does the lit tile’s press, the first’s with none lit: a landing 
     chosen: () => chosen,
     facts: () => ({ activities: DRAWN, gates: null }),
     named: (id) => id,
-    zoneMap: NO_ZONE_MAP,
     choose: (id) => {
       chosen = id;
       done.push(`choose ${id}`);
@@ -597,7 +555,6 @@ test('Enter does the lit tile’s press, the first’s with none lit: a landing 
     chosen: () => null,
     facts: () => ({ activities: DRAWN, gates: null }),
     named: (id) => id,
-    zoneMap: NO_ZONE_MAP,
     choose: () => undefined,
     back: () => undefined,
     does: {
@@ -619,7 +576,6 @@ test('the screen shows the region the ship lies off: off the Weirlands, Enter go
     chosen: () => null,
     facts: () => ({ activities: DRAWN, gates: null }),
     named: (id) => id,
-    zoneMap: NO_ZONE_MAP,
     choose: () => undefined,
     back: () => undefined,
     does: {
@@ -630,7 +586,7 @@ test('the screen shows the region the ship lies off: off the Weirlands, Enter go
     },
   });
   screen.act(null);
-  screen.act('saltgrass-downs');
+  screen.act('underbough');
   assert.deepEqual(done, ['dungeon krakens-grotto'], 'another region’s place is not among its tiles');
 });
 

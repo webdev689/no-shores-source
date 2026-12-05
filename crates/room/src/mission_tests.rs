@@ -2,8 +2,8 @@
 //! its boss in the mines' look at the end; nothing standing until a living player comes into a fight's room, then as
 //! many foes as the company calls for, and each later stage up the way from deeper in as the one before falls; each
 //! fight cleared told to every player there and again, in order, to one who comes late; Bailiff Hask matched to the
-//! company and fighting in Corvane's phases; and no patrol zone laying its mouth, as each is begun at its town's gate
-//! (`pathway_tests`). The story quest is one of the test's own (`quests_with`).
+//! company and fighting in Corvane's phases; each begun at its town's gate (`pathway_tests`). The story quest is one
+//! of the test's own (`quests_with`).
 
 use super::{fight_rooms, mission_laid};
 use crate::checkpoints::Won;
@@ -405,21 +405,6 @@ fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three
 }
 
 #[test]
-fn a_patrol_zone_lays_no_missions_mouth_each_mission_being_begun_at_its_towns_gate() {
-    let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
-    let section =
-        Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
-    let mut room = Room::node(Floor::Flat, Vec::new(), section);
-    room.lay_mission_mouths("saltgrass-downs", &[]);
-    room.make_test();
-    assert!(room.entrances().is_empty(), "no mouth on the Downs");
-    for def in gear::missions::missions().missions.iter() {
-        assert_eq!(def.node, "underbough", "{} is begun at Underbough's gate", def.id);
-        assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "{}: no mouth on the Downs", def.id);
-    }
-}
-
-#[test]
 fn every_mission_in_the_file_opens_its_run_with_a_fight_for_each_place_and_every_foe_the_rosters() {
     // One laid on land opens on its land node's file (`land_mission_tests`).
     for def in gear::missions::missions().missions.iter().filter(|def| def.land.is_none()) {
@@ -564,7 +549,6 @@ fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mi
     let section =
         Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
-    room.lay_mission_mouths("saltgrass-downs", &[]);
     room.make_test();
     room.set_test_story(1);
     let tester = room.join().expect("in");
@@ -579,7 +563,7 @@ fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mi
 }
 
 #[test]
-fn a_missions_run_is_gated_as_its_patrol_zones_dungeons_are_the_prologue_played_first() {
+fn a_missions_run_is_gated_as_a_mission_the_prologue_played_first() {
     let room = run();
     assert_eq!(room.shut(&Character::starting()), Some(gear::gate::Shut::Prologue), "not before the prologue");
     let mut played = Character::starting();

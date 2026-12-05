@@ -15,7 +15,7 @@ const node = (id: string, kind: NodeKind, name: string, centre: Point2, locked: 
 
 test("an island's locked node is marked locked, and over the island no node is marked on the map: its panel holds them", () => {
   const nodes = [
-    node('downs', 'patrol', 'The Downs', [ship[0], ship[1] - 300], false),
+    node('downs', 'field', 'The Downs', [ship[0], ship[1] - 300], false),
     node('mill', 'mission', 'The Burned Mill', [ship[0] + 60, ship[1] - 300], true),
   ];
   const marks = islandMarksOf({ nodes, plan: null, heightAt: () => 5 });
@@ -56,7 +56,7 @@ test('at sea a port city shows its port alone, with no Playlist beside it; a rui
 test('a landfall frames only the nodes on its side, its city among them when docking, never its port', () => {
   const centre: Point2 = [ship[0], ship[1] - 2_000];
   const island: Mark[] = [
-    { id: 'downs', kind: 'patrol', name: 'The Downs', at: [ship[0], ship[1] - 300, 0] },
+    { id: 'downs', kind: 'field', name: 'The Downs', at: [ship[0], ship[1] - 300, 0] },
     { id: 'sunspire-social', kind: 'social', name: 'Sunspire', at: [ship[0], ship[1] - 3_800, 0] },
     { id: 'sunspire-port', kind: 'port', name: 'Sunspire', at: [ship[0], ship[1] - 3_900, 0] },
   ];
@@ -68,7 +68,7 @@ test('a landfall frames only the nodes on its side, its city among them when doc
     landfallMarks(island, ship, centre, true).map((mark) => mark.id),
     ['sunspire-social', 'downs'],
   );
-  const far: Mark = { id: 'moors', kind: 'patrol', name: 'The Moors', at: [ship[0] + 9_000, ship[1] + 4_000, 0] };
+  const far: Mark = { id: 'moors', kind: 'field', name: 'The Moors', at: [ship[0] + 9_000, ship[1] + 4_000, 0] };
   const regions = [
     { centre: ship, nodes: ['moors'] },
     { centre: [ship[0] - 50_000, ship[1]] as Point2, nodes: ['downs'] },
@@ -94,7 +94,7 @@ test('a landfall frames only the nodes on its side, its city among them when doc
 test("a region's town is framed and landed at as its places are, and docking still frames the city's social space", () => {
   const centre: Point2 = [ship[0], ship[1] - 2_000];
   const island: Mark[] = [
-    { id: 'downs', kind: 'patrol', name: 'The Downs', at: [ship[0], ship[1] - 300, 0] },
+    { id: 'downs', kind: 'field', name: 'The Downs', at: [ship[0], ship[1] - 300, 0] },
     { id: 'underbough', kind: 'social', name: 'Underbough', at: [ship[0] + 900, ship[1] - 4_000, 0] },
     { id: 'sunspire-social', kind: 'social', name: 'Sunspire', at: [ship[0], ship[1] - 3_800, 0] },
   ];

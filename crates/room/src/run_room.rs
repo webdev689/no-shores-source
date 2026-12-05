@@ -1,5 +1,5 @@
-//! A dungeon's room for a run: a patrol's dungeon at any tier, an Elite Dungeon (four or five blocks to its own Boss)
-//! at Normal or as the week's Elite or Abyss Dungeon, a sea island's, and a forest block's. The run is fixed as the
+//! A dungeon's room for a run: an Elite Dungeon (four or five blocks to its own Boss) at Normal or as the week's Elite
+//! or Abyss Dungeon, a sea island's, a forest block's, a story mission's and the Worm's Throat. The run is fixed as the
 //! room opens: what its first clear pays and in which day or week, the day's or the week's modifiers, five revives at
 //! Abyss and the week's fixed level. Its first
 //! clear in its period pays as the cache opens (`pay_clear`), by the record each character keeps (`gear::clears`).
@@ -18,8 +18,6 @@ use gear::world::island_levels;
 /// Which dungeon a run is of.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RunOf {
-    /// A patrol's dungeon by its number.
-    Patrol { patrol: String, number: usize },
     /// An Elite Dungeon by its node's id: the Elite Dungeon at Normal, the week's Elite or Abyss at those.
     Elite { place: String },
     /// A playlist's run of an Elite Dungeon by its node's id, every foe at `foes_at`, one of its bands' levels.
@@ -56,20 +54,6 @@ impl Room {
             }
             RunOf::Throat { place } => {
                 return (tier == Difficulty::Elite).then(|| Self::throat_run(place, minute)).flatten();
-            }
-            RunOf::Patrol { patrol, number } => {
-                let island = island_of(patrol).filter(|island| island.patrols.contains(&patrol.as_str()))?;
-                if *number >= dungeon::PER_PATROL {
-                    return None;
-                }
-                let run = Run { revives, ..Run::default() };
-                let (seed, style) = dungeon::of_patrol(patrol, *number);
-                let name = format!("{patrol}--dungeon-{number}");
-                let levels = island_levels(island.continent);
-                let mut room = Self::laid_dungeon(&name, &Dungeon::forge(seed, style), levels, end_reeve, Some(run))?;
-                room.place = Some(Place::PatrolDungeon);
-                room.island = Some(island.continent);
-                room
             }
             RunOf::Elite { place } | RunOf::Playlist { place, .. } => {
                 let (elite, island) = (elite_dungeon(place)?, island_of(place)?);
@@ -140,7 +124,6 @@ impl Room {
             }
         };
         room.source = match of {
-            RunOf::Patrol { .. } => gear::Source::Dungeon,
             RunOf::Elite { .. } | RunOf::Playlist { .. } => gear::Source::elite_at(tier),
             RunOf::Sea { .. } | RunOf::Forest { .. } => gear::Source::Sea,
             RunOf::Mission { .. } | RunOf::Throat { .. } => gear::Source::Dungeon,

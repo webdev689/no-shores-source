@@ -2,9 +2,6 @@
 type: system
 status: retired
 code:
-  - crates/layout/src/grounds.rs#mark
-  - crates/layout/src/grounds.rs#store_boxes
-  - crates/layout/src/grounds.rs#grounds_of
 ---
 # Public Events
 

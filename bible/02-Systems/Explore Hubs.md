@@ -53,7 +53,7 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   the lanes' edges, round its greens and in the gardens behind its houses, each crown clear of whatever rises into its
   leaves (a lamp's head stands under them, a house's eaves and the gatehouse never in them). Its lanes are flagstones,
   trodden earth fraying from their sides and round the square's rim into the grass; its earth paths and yards are
-  painted on the ground, their edges soft and wandering, as a patrol area's paths are.
+  painted on the ground, their edges soft and wandering, as a layout's paths are.
 - **Its houses for sale.** Every house of Underbough's but the Hall, the Bough and the Post House, 31 in all
   (`villa-1` to `villa-31` in the order the town lays them), has a shared door a home is bought behind, as Overlook's
   doors are ([[Decorating]], "Homes";
@@ -137,8 +137,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   from it (`BREACH_ZONES`), its runs are named for it (`node-underbough--breach-<tier>--run-<8>`), and a test of the
   Breach copies it. A player launched for a run arrives at the gate from anywhere; one leaving the run comes back to
   the gate, wherever the ship lies; one who logs out in the run, or anywhere else that keeps no place, logs back in
-  where they last stood in the town, out of the gate's company. Back at sea from the town, the ship lies where it lay:
-  only a patrol zone left finds it off the zone's own region (`regionLeft.ts`, [[Game]], "At sea").
+  where they last stood in the town, out of the gate's company. Back at sea from the town, the ship lies where it lay
+  ([[Game]], "At sea").
 - **The Pathway Gate's choice.** The missions are begun at a hub's Pathway Gate
   ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]):
   every mission in `content/quests/missions.json` names Underbough, the story's first two and the houses' nine. Its
@@ -175,8 +175,6 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
 - A rider galloping on the horse's boost can leave the ride's arm, climb the dell's banks where they fall away beside
   it and come in over their tops before its warning runs out: a body may stand 10 s outside its section, and a
   boosted horse covers about 140 m in that time, more than the climb. On foot no body can.
-- The Saltgrass Downs still stands until its removal, its brief's Sunken Gate area and `breach-gate` module scenery
-  alone, since only Underbough's room stands the gate; no mission is begun there.
 - A story's goal at the town's own areas by name (its Pathway Gate's among them) is met by nothing: its node file
   carries its areas for the held map alone, no quest place of theirs.
 - Every hub sounds as Underbough's woods do, whatever its climate, and its banner names it a social space, as

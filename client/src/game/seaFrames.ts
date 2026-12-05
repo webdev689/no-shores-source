@@ -165,7 +165,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
       notices,
       free: input.pointerFree && !paused,
       quests: playing.quests,
-      chart: { nodes: playing.zones, layouts: landmass.layouts },
+      chart: { nodes: playing.zones },
       past: playing.after.past,
     });
     // Only while sailing: a landing chosen, or under way, stands on the landmass open now.

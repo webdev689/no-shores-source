@@ -4,15 +4,29 @@ use super::{dungeon_json, side_number};
 use dungeon::PLATFORM_WAIT_S;
 use serde_json::Value;
 
+/// A dungeon laid by a seed and a style, a sanctum, as the page asks for one, and its seed and style.
+const SANCTUM: &[u8] = br#"{"seed":1626091779,"style":"sanctum","name":"The Sanctum"}"#;
+const SANCTUM_LAID: (u32, &str) = (1_626_091_779, "sanctum");
+
+/// Dungeons drawn by `count` seeds, each laid in every style in turn: their seeds and styles.
+fn drawn(count: usize) -> impl Iterator<Item = (u32, dungeon::Style)> {
+    (0..count).flat_map(|nth| dungeon::STYLES.map(move |style| (dungeon::lane::named(&format!("test:{nth}")), style)))
+}
+
+/// A dungeon's ask by its seed and style, as the page makes it.
+fn ask_of(seed: u32, style: &dungeon::Style) -> String {
+    format!(r#"{{"seed":{seed},"style":"{}","name":"The Test Dungeon"}}"#, style.key)
+}
+
 #[test]
 fn a_dungeon_reads_as_its_layout_named_by_its_seed_and_style() {
-    let ask = br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":0}"#;
+    let ask = SANCTUM;
     let laid: Value = serde_json::from_str(&dungeon_json(ask)).unwrap();
     let columns = laid["columns"].as_u64().unwrap();
     let rows = laid["rows"].as_u64().unwrap();
     let storeys = laid["storeys"].as_u64().unwrap();
     assert_eq!(laid["cells"].as_array().unwrap().len() as u64, storeys * columns * rows);
-    let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
+    let (seed, style) = (SANCTUM_LAID.0, dungeon::style_of(SANCTUM_LAID.1).unwrap());
     assert_eq!(laid["name"], dungeon::named(seed, &style));
     assert_eq!(dungeon_json(ask), dungeon_json(ask), "the same ask, the same dungeon");
     let way_in = laid["wayIn"]["cell"].as_u64().unwrap() as usize;
@@ -20,13 +34,13 @@ fn a_dungeon_reads_as_its_layout_named_by_its_seed_and_style() {
 }
 
 /// The asks the browser's agreement test makes too (client/src/rules/dungeonRules.test.ts), and the FNV-1a hash of
-/// their answers' text, one after another: a dungeon laid anywhere is these bytes. The fourth lays five blocks, its
-/// last a style deeper, and the fifth is laid by a seed and a style where no patrol lays it.
+/// their answers' text, one after another: a dungeon laid anywhere is these bytes. The first holds a great space, and
+/// the fourth lays five blocks, its last a style deeper.
 const AGREED_ASKS: [&[u8]; 5] = [
-    br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":0}"#,
-    br#"{"patrol":"highwater-fells","name":"The Highwater Fells","number":1}"#,
-    br#"{"patrol":"whitewind-tundra","name":"The Whitewind Tundra","number":2}"#,
-    br#"{"patrol":"gullwing-vale","name":"The Gullwing Vale","number":0}"#,
+    SANCTUM,
+    br#"{"seed":2379951686,"style":"caverns","name":"The Caverns"}"#,
+    br#"{"seed":2290165107,"style":"crypt","name":"The Crypt"}"#,
+    br#"{"seed":911214541,"style":"cells","name":"The Cells"}"#,
     br#"{"seed":4242,"style":"caverns","name":"The Gull Cove"}"#,
 ];
 
@@ -63,12 +77,12 @@ fn every_elite_dungeon_answers_its_encounters_and_writes_them_for_the_browser() 
         assert!((2..=3).contains(&seals.len()), "{ask}");
         assert_eq!(laid["encounters"]["anchors"].as_array().unwrap().len(), 3);
     }
-    let patrol: Value = serde_json::from_str(&dungeon_json(AGREED_ASKS[0])).unwrap();
-    assert!(patrol.get("encounters").is_none(), "a patrol's dungeon has none");
+    let seeded: Value = serde_json::from_str(&dungeon_json(SANCTUM)).unwrap();
+    assert!(seeded.get("encounters").is_none(), "a dungeon laid by a seed has none");
 }
 
 #[test]
-fn an_elite_dungeons_ground_predicts_on_its_ascents_pads_and_a_patrols_on_none() {
+fn an_elite_dungeons_ground_predicts_on_its_ascents_pads_and_one_laid_by_a_seed_on_none() {
     let climbs = elite_asks().into_iter().find(|ask| {
         let laid: Value = serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap();
         laid["encounters"]["seals"].as_array().unwrap().iter().any(|seal| seal["kind"] == 3)
@@ -77,9 +91,9 @@ fn an_elite_dungeons_ground_predicts_on_its_ascents_pads_and_a_patrols_on_none()
     assert!(crate::fighter_door::set_dungeon(climbs.as_bytes()));
     let pads = crate::fighter_door::COURSE.with(|course| movement::Near::all(&*course.borrow()).len());
     assert!(pads >= room::encounter_plan::ASCENT_PADS.0, "its pads: {pads}");
-    // A patrol's dungeon stands no pads: its course is its galleries' balustrades alone.
-    assert!(crate::fighter_door::set_dungeon(AGREED_ASKS[0]));
-    let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
+    // A dungeon laid by a seed stands no pads: its course is its galleries' balustrades alone.
+    assert!(crate::fighter_door::set_dungeon(SANCTUM));
+    let (seed, style) = (SANCTUM_LAID.0, dungeon::style_of(SANCTUM_LAID.1).unwrap());
     let rails = room::climbed_blocks(&dungeon::Dungeon::forge(seed, style)).len();
     assert_eq!(crate::fighter_door::COURSE.with(|course| movement::Near::all(&*course.borrow()).len()), rails);
 }
@@ -93,197 +107,188 @@ fn keys(value: &Value) -> Vec<&str> {
 fn a_dungeon_answers_every_field_of_the_pages_layout_each_consistent_with_the_rest() {
     let (mut deeper, mut placing, mut collapsed, mut sighted, mut dressed, mut crossed, mut chambered) =
         (0, 0, 0, 0, 0, 0, 0);
-    // 180 dungeons, every patrol's every one.
-    for nth in 0..180 / dungeon::PER_PATROL {
-        for number in 0..dungeon::PER_PATROL {
-            let patrol = format!("patrol-{nth}");
-            let ask = format!(r#"{{"patrol":"{patrol}","name":"The Patrol","number":{number}}}"#);
-            let laid: Value = serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap();
-            let mut want = vec![
-                "arrival",
-                "balustrades",
-                "boxes",
-                "breakables",
-                "cell",
-                "chamber",
-                "cellLooks",
-                "ceilings",
-                "cells",
-                "collapses",
-                "columns",
-                "doorway",
-                "end",
-                "exitDoor",
-                "fallZones",
-                "fixtures",
-                "floors",
-                "frames",
-                "glows",
-                "landmarks",
-                "looks",
-                "murals",
-                "name",
-                "pictures",
-                "pillarHalf",
-                "pillars",
-                "portal",
-                "props",
-                "relics",
-                "rooms",
-                "rows",
-                "spaces",
-                "stairs",
-                "statues",
-                "storeyM",
-                "storeys",
-                "style",
-                "torchReach",
-                "torches",
-                "wayIn",
-            ];
-            want.sort_unstable();
-            assert_eq!(keys(&laid), want);
-            let (seed, style) = dungeon::of_patrol(&patrol, number);
-            let native = dungeon::Dungeon::forge(seed, style);
-            let looks = laid["looks"].as_array().unwrap();
-            assert_eq!(laid["style"], style.key);
-            assert_eq!(looks[0]["style"], style.key, "the first look is the first block's");
-            assert_eq!(laid["pictures"], looks[0]["pictures"]);
-            assert!(looks.iter().all(|look| keys(look) == ["pictures", "style"]));
-            deeper += usize::from(looks.len() == 2);
-            let cells = laid["cells"].as_array().unwrap();
-            let cell_looks = laid["cellLooks"].as_array().unwrap();
-            assert_eq!(cell_looks.len(), cells.len());
-            for (kind, look) in cells.iter().zip(cell_looks) {
-                let look = look.as_i64().unwrap();
-                assert_eq!(look == -1, kind.as_i64() == Some(-2), "rock alone wears no look");
-                assert!(look < looks.len() as i64);
+    // 180 dungeons, thirty seeds' in every style.
+    for (seed, style) in drawn(30) {
+        let ask = ask_of(seed, &style);
+        let laid: Value = serde_json::from_str(&dungeon_json(ask.as_bytes())).unwrap();
+        let mut want = vec![
+            "arrival",
+            "balustrades",
+            "boxes",
+            "breakables",
+            "cell",
+            "chamber",
+            "cellLooks",
+            "ceilings",
+            "cells",
+            "collapses",
+            "columns",
+            "doorway",
+            "end",
+            "exitDoor",
+            "fallZones",
+            "fixtures",
+            "floors",
+            "frames",
+            "glows",
+            "landmarks",
+            "looks",
+            "murals",
+            "name",
+            "pictures",
+            "pillarHalf",
+            "pillars",
+            "portal",
+            "props",
+            "relics",
+            "rooms",
+            "rows",
+            "spaces",
+            "stairs",
+            "statues",
+            "storeyM",
+            "storeys",
+            "style",
+            "torchReach",
+            "torches",
+            "wayIn",
+        ];
+        want.sort_unstable();
+        assert_eq!(keys(&laid), want);
+        let native = dungeon::Dungeon::forge(seed, style);
+        let looks = laid["looks"].as_array().unwrap();
+        assert_eq!(laid["style"], style.key);
+        assert_eq!(looks[0]["style"], style.key, "the first look is the first block's");
+        assert_eq!(laid["pictures"], looks[0]["pictures"]);
+        assert!(looks.iter().all(|look| keys(look) == ["pictures", "style"]));
+        deeper += usize::from(looks.len() == 2);
+        let cells = laid["cells"].as_array().unwrap();
+        let cell_looks = laid["cellLooks"].as_array().unwrap();
+        assert_eq!(cell_looks.len(), cells.len());
+        for (kind, look) in cells.iter().zip(cell_looks) {
+            let look = look.as_i64().unwrap();
+            assert_eq!(look == -1, kind.as_i64() == Some(-2), "rock alone wears no look");
+            assert!(look < looks.len() as i64);
+        }
+        for (number, room) in laid["rooms"].as_array().unwrap().iter().enumerate() {
+            let room_keys = ["ceiling", "depth", "height", "look", "name", "role", "storey", "walk", "width", "x", "y"];
+            assert_eq!(keys(room), room_keys);
+            assert!(["flat", "vault", "dome", "cave"].contains(&room["ceiling"].as_str().unwrap()));
+            assert!(room["name"].as_str().unwrap().starts_with("the "));
+            let look = room["look"].as_u64().unwrap() as usize;
+            assert!(look < looks.len());
+            let first = native.rooms[number].cells[0];
+            assert_eq!(cell_looks[first].as_u64(), Some(look as u64), "a room wears its cells' look");
+        }
+        for fixture in laid["fixtures"].as_array().unwrap() {
+            let numbers = fixture.as_array().unwrap();
+            assert_eq!(numbers.len(), 4);
+            assert!((0.0..=6.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the seven");
+        }
+        assert_eq!(laid["boxes"].as_array().unwrap().len(), native.boxes().len());
+        // The hidden vault's walls first, a cracked wall each, as the room's breakables are listed.
+        let walls = native.hidden_walls();
+        let breakables = laid["breakables"].as_array().unwrap();
+        for (read, wall) in breakables.iter().zip(&walls) {
+            assert_eq!(*read, serde_json::json!([0, wall]), "a cracked wall and its box");
+        }
+        assert!(breakables.len() >= walls.len() && !walls.is_empty());
+        // The Crossings' levers, wheels and floods last, each its kind, its box and its space's number.
+        let mut pieces = Vec::new();
+        for (number, space) in native.spaces.iter().enumerate() {
+            let Some(crossing) = &space.crossing else { continue };
+            if crossing.kind == dungeon::CrossingKind::Flood {
+                let float = |axis: usize| crossing.opens.iter().map(move |float| float[axis]);
+                let low = |axis: usize| float(axis).fold(f64::MAX, f64::min);
+                let high = |axis: usize| float(axis).fold(f64::MIN, f64::max);
+                pieces.push(serde_json::json!([10, crossing.levers[0], number]));
+                pieces.push(serde_json::json!([11, [low(0), low(1), high(2), high(3), low(4), high(5)], number]));
+            } else {
+                pieces.extend(crossing.levers.iter().map(|lever| serde_json::json!([9, lever, number])));
             }
-            for (number, room) in laid["rooms"].as_array().unwrap().iter().enumerate() {
-                let room_keys =
-                    ["ceiling", "depth", "height", "look", "name", "role", "storey", "walk", "width", "x", "y"];
-                assert_eq!(keys(room), room_keys);
-                assert!(["flat", "vault", "dome", "cave"].contains(&room["ceiling"].as_str().unwrap()));
-                assert!(room["name"].as_str().unwrap().starts_with("the "));
-                let look = room["look"].as_u64().unwrap() as usize;
-                assert!(look < looks.len());
-                let first = native.rooms[number].cells[0];
-                assert_eq!(cell_looks[first].as_u64(), Some(look as u64), "a room wears its cells' look");
+            crossed += 1;
+        }
+        assert_eq!(breakables[breakables.len() - pieces.len()..], pieces[..], "a Crossing's pieces");
+        // Before them the collapses, each its kind, its struck box and its number, its own laid out with it.
+        let collapses = laid["collapses"].as_array().unwrap();
+        assert_eq!(collapses.len(), native.collapses.len());
+        let falls = &breakables[breakables.len() - pieces.len() - collapses.len()..breakables.len() - pieces.len()];
+        for (nth, ((read, fell), collapse)) in collapses.iter().zip(falls).zip(&native.collapses).enumerate() {
+            let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
+            assert_eq!(*fell, serde_json::json!([kind, collapse.struck, nth]), "its breakable");
+            assert_eq!(read["kind"], kind);
+            assert_eq!(read["box"], serde_json::json!(collapse.struck));
+            assert_eq!(read["crushed"], serde_json::json!(collapse.crushed));
+            assert_eq!(read["fall"], serde_json::json!(collapse.fall.map(super::side_number)));
+            assert_eq!(read["pillar"], serde_json::json!(collapse.pillar));
+            assert_eq!(read["room"], collapse.room);
+            // The page drops a fallen pillar's box from its course by its six numbers, as the room downs it.
+            if let Some(pillar) = collapse.pillar {
+                let own = &laid["boxes"][native.frames.len() * 2 + pillar];
+                assert_eq!(*own, serde_json::json!(collapse.struck), "its pillar's box");
             }
-            for fixture in laid["fixtures"].as_array().unwrap() {
-                let numbers = fixture.as_array().unwrap();
-                assert_eq!(numbers.len(), 4);
-                assert!((0.0..=6.0).contains(&numbers[3].as_f64().unwrap()), "a kind of the seven");
-            }
-            assert_eq!(laid["boxes"].as_array().unwrap().len(), native.boxes().len());
-            // The hidden vault's walls first, a cracked wall each, as the room's breakables are listed.
-            let walls = native.hidden_walls();
-            let breakables = laid["breakables"].as_array().unwrap();
-            for (read, wall) in breakables.iter().zip(&walls) {
-                assert_eq!(*read, serde_json::json!([0, wall]), "a cracked wall and its box");
-            }
-            assert!(breakables.len() >= walls.len() && !walls.is_empty());
-            // The Crossings' levers, wheels and floods last, each its kind, its box and its space's number.
-            let mut pieces = Vec::new();
-            for (number, space) in native.spaces.iter().enumerate() {
-                let Some(crossing) = &space.crossing else { continue };
-                if crossing.kind == dungeon::CrossingKind::Flood {
-                    let float = |axis: usize| crossing.opens.iter().map(move |float| float[axis]);
-                    let low = |axis: usize| float(axis).fold(f64::MAX, f64::min);
-                    let high = |axis: usize| float(axis).fold(f64::MIN, f64::max);
-                    pieces.push(serde_json::json!([10, crossing.levers[0], number]));
-                    pieces.push(serde_json::json!([11, [low(0), low(1), high(2), high(3), low(4), high(5)], number]));
-                } else {
-                    pieces.extend(crossing.levers.iter().map(|lever| serde_json::json!([9, lever, number])));
-                }
-                crossed += 1;
-            }
-            assert_eq!(breakables[breakables.len() - pieces.len()..], pieces[..], "a Crossing's pieces");
-            // Before them the collapses, each its kind, its struck box and its number, its own laid out with it.
-            let collapses = laid["collapses"].as_array().unwrap();
-            assert_eq!(collapses.len(), native.collapses.len());
-            let falls = &breakables[breakables.len() - pieces.len() - collapses.len()..breakables.len() - pieces.len()];
-            for (nth, ((read, fell), collapse)) in collapses.iter().zip(falls).zip(&native.collapses).enumerate() {
-                let kind = room::dungeon_ground::breakables::Kind::falls(collapse.falls) as u8;
-                assert_eq!(*fell, serde_json::json!([kind, collapse.struck, nth]), "its breakable");
-                assert_eq!(read["kind"], kind);
-                assert_eq!(read["box"], serde_json::json!(collapse.struck));
-                assert_eq!(read["crushed"], serde_json::json!(collapse.crushed));
-                assert_eq!(read["fall"], serde_json::json!(collapse.fall.map(super::side_number)));
-                assert_eq!(read["pillar"], serde_json::json!(collapse.pillar));
-                assert_eq!(read["room"], collapse.room);
-                // The page drops a fallen pillar's box from its course by its six numbers, as the room downs it.
-                if let Some(pillar) = collapse.pillar {
-                    let own = &laid["boxes"][native.frames.len() * 2 + pillar];
-                    assert_eq!(*own, serde_json::json!(collapse.struck), "its pillar's box");
-                }
-            }
-            collapsed += collapses.len();
-            assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
-            let murals = native.murals.iter().map(|mural| {
-                let wall = super::side_number(mural.wall);
-                serde_json::json!({ "room": mural.room, "cells": mural.cells, "wall": wall, "solid": mural.solid })
-            });
-            assert_eq!(laid["murals"], Value::from(murals.collect::<Vec<_>>()), "a mural, its cells, wall and solid");
-            let statues = native.statues.iter().map(|statue| {
+        }
+        collapsed += collapses.len();
+        assert_eq!(laid["props"].as_array().unwrap().len(), native.props.len());
+        let murals = native.murals.iter().map(|mural| {
+            let wall = super::side_number(mural.wall);
+            serde_json::json!({ "room": mural.room, "cells": mural.cells, "wall": wall, "solid": mural.solid })
+        });
+        assert_eq!(laid["murals"], Value::from(murals.collect::<Vec<_>>()), "a mural, its cells, wall and solid");
+        let statues = native.statues.iter().map(|statue| {
                 serde_json::json!({ "room": statue.room, "at": statue.at, "facing": statue.facing, "solid": statue.solid })
             });
-            assert_eq!(laid["statues"], Value::from(statues.collect::<Vec<_>>()), "a statue, where and which way");
-            let relics = native.relics.iter().map(|relic| {
-                serde_json::json!({ "room": relic.room, "at": relic.at, "glow": relic.glow, "solid": relic.solid })
+        assert_eq!(laid["statues"], Value::from(statues.collect::<Vec<_>>()), "a statue, where and which way");
+        let relics = native.relics.iter().map(
+            |relic| serde_json::json!({ "room": relic.room, "at": relic.at, "glow": relic.glow, "solid": relic.solid }),
+        );
+        assert_eq!(laid["relics"], Value::from(relics.collect::<Vec<_>>()), "a relic, its rest and its light");
+        dressed += native.murals.len() + native.statues.len() + native.relics.len();
+        let spaces = laid["spaces"].as_array().unwrap();
+        assert_eq!(spaces.len(), native.spaces.len());
+        assert_eq!(laid["fallZones"], serde_json::json!(room::fall_zones(&native)), "a zone over each");
+        for (read, space) in spaces.iter().zip(&native.spaces) {
+            let (kind, block, entry, exit, floor) =
+                (space.kind as u8, space.block, space.entry, space.exit, space.floor);
+            let want = serde_json::json!({
+                "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges,
             });
-            assert_eq!(laid["relics"], Value::from(relics.collect::<Vec<_>>()), "a relic, its rest and its light");
-            dressed += native.murals.len() + native.statues.len() + native.relics.len();
-            let spaces = laid["spaces"].as_array().unwrap();
-            assert_eq!(spaces.len(), native.spaces.len());
-            assert_eq!(laid["fallZones"], serde_json::json!(room::fall_zones(&native)), "a zone over each");
-            for (read, space) in spaces.iter().zip(&native.spaces) {
-                let (kind, block, entry, exit, floor) =
-                    (space.kind as u8, space.block, space.entry, space.exit, space.floor);
-                let want = serde_json::json!({
-                    "kind": kind, "block": block, "entry": entry, "exit": exit, "floor": floor, "ledges": space.ledges,
-                });
-                for key in ["kind", "block", "entry", "exit", "floor", "ledges"] {
-                    assert_eq!(
-                        read[key], want[key],
-                        "a space is its kind, its block, its landings, its floor, its ledges"
-                    );
-                }
-                let crossing = space.crossing.as_ref().map(|crossing| {
-                    let hinges: Vec<u8> = crossing.hinges.iter().map(|&side| super::side_number(side)).collect();
-                    serde_json::json!({ "kind": crossing.kind as u8, "opens": crossing.opens,
+            for key in ["kind", "block", "entry", "exit", "floor", "ledges"] {
+                assert_eq!(read[key], want[key], "a space is its kind, its block, its landings, its floor, its ledges");
+            }
+            let crossing = space.crossing.as_ref().map(|crossing| {
+                let hinges: Vec<u8> = crossing.hinges.iter().map(|&side| super::side_number(side)).collect();
+                serde_json::json!({ "kind": crossing.kind as u8, "opens": crossing.opens,
                         "platforms": crossing.platforms, "hinges": hinges, "levers": crossing.levers,
                         "low": crossing.low })
-                });
-                assert_eq!(read["crossing"], serde_json::json!(crossing), "how a Crossing opens");
-                let platform = space.platform.map(|platform| {
-                    serde_json::json!({ "after": platform.after, "from": platform.from, "to": platform.to,
+            });
+            assert_eq!(read["crossing"], serde_json::json!(crossing), "how a Crossing opens");
+            let platform = space.platform.map(|platform| {
+                serde_json::json!({ "after": platform.after, "from": platform.from, "to": platform.to,
                         "half": platform.half, "bottom": platform.bottom, "top": platform.top,
                         "wait": PLATFORM_WAIT_S, "speed": dungeon::PLATFORM_SPEED_M })
-                });
-                assert_eq!(read["platform"], serde_json::json!(platform), "where a Chasm's platform runs, how fast");
-                read_sights(&read["sights"], &space.sights);
-                sighted += 1;
-            }
-            let landmarks = laid["landmarks"].as_array().unwrap();
-            assert_eq!(landmarks.len(), native.landmarks.len());
-            for (read, placed) in landmarks.iter().zip(&native.landmarks) {
-                let want =
-                    serde_json::json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]);
-                assert_eq!(*read, want, "a landmark is its module, its corner and its turns");
-                assert_eq!(laid["rooms"][placed.room]["role"], placed.landmark.role, "its room takes its role");
-            }
-            // The landmarks' glows, then the spaces' sights', then the chamber's.
-            let mut after: Vec<[f64; 4]> =
-                native.spaces.iter().flat_map(|space| space.sights.glows.iter().copied()).collect();
-            after.extend(native.chamber.iter().flat_map(|chamber| chamber.glows.iter().copied()));
-            let glows: usize = native.landmarks.iter().map(|placed| placed.glows.len()).sum();
-            let read = laid["glows"].as_array().unwrap();
-            assert_eq!(read.len(), glows + after.len());
-            assert_eq!(read[glows..], serde_json::json!(after).as_array().unwrap()[..]);
-            chambered += usize::from(read_chamber(&laid["chamber"], native.chamber.as_ref()));
-            placing += usize::from(!landmarks.is_empty());
+            });
+            assert_eq!(read["platform"], serde_json::json!(platform), "where a Chasm's platform runs, how fast");
+            read_sights(&read["sights"], &space.sights);
+            sighted += 1;
         }
+        let landmarks = laid["landmarks"].as_array().unwrap();
+        assert_eq!(landmarks.len(), native.landmarks.len());
+        for (read, placed) in landmarks.iter().zip(&native.landmarks) {
+            let want = serde_json::json!([placed.landmark.module, placed.origin[0], placed.origin[1], placed.turns]);
+            assert_eq!(*read, want, "a landmark is its module, its corner and its turns");
+            assert_eq!(laid["rooms"][placed.room]["role"], placed.landmark.role, "its room takes its role");
+        }
+        // The landmarks' glows, then the spaces' sights', then the chamber's.
+        let mut after: Vec<[f64; 4]> =
+            native.spaces.iter().flat_map(|space| space.sights.glows.iter().copied()).collect();
+        after.extend(native.chamber.iter().flat_map(|chamber| chamber.glows.iter().copied()));
+        let glows: usize = native.landmarks.iter().map(|placed| placed.glows.len()).sum();
+        let read = laid["glows"].as_array().unwrap();
+        assert_eq!(read.len(), glows + after.len());
+        assert_eq!(read[glows..], serde_json::json!(after).as_array().unwrap()[..]);
+        chambered += usize::from(read_chamber(&laid["chamber"], native.chamber.as_ref()));
+        placing += usize::from(!landmarks.is_empty());
     }
     assert!(deeper > 30 && deeper < 150, "{deeper} of 180 break into the style below");
     assert!(dressed > 0, "no dressing answered");
@@ -421,20 +426,15 @@ fn a_storeyed_dungeon_answers_its_storeys_their_floors_and_its_flights() {
 #[test]
 fn an_ask_that_does_not_read_or_names_no_dungeon_is_null() {
     assert_eq!(dungeon_json(b"not json"), "null");
-    let past =
-        format!(r#"{{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":{}}}"#, dungeon::PER_PATROL);
-    assert_eq!(dungeon_json(past.as_bytes()), "null", "a number past its patrol's dungeons");
-    assert_eq!(dungeon_json(br#"{"name":"The Cove","number":0}"#), "null", "neither a patrol nor a seed");
+    assert_eq!(dungeon_json(br#"{"name":"The Cove"}"#), "null", "neither a place nor a seed");
     assert_eq!(dungeon_json(br#"{"name":"The Cove","seed":7}"#), "null", "a seed with no style");
     assert_eq!(dungeon_json(br#"{"name":"The Cove","seed":7,"style":"grotto"}"#), "null", "no such style");
 }
 
 #[test]
-fn a_dungeon_asked_by_its_seed_and_style_is_the_one_a_patrol_lays_by_them() {
-    let (seed, style) = dungeon::of_patrol("saltgrass-downs", 1);
-    let by_patrol = br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":1}"#;
-    let by_seed = format!(r#"{{"name":"The Saltgrass Downs","seed":{seed},"style":"{}"}}"#, style.key);
-    assert_eq!(dungeon_json(by_seed.as_bytes()), dungeon_json(by_patrol));
+fn a_dungeon_asked_by_its_seed_and_style_is_laid_by_them_whatever_its_name() {
+    let renamed = br#"{"name":"Another Name","seed":1626091779,"style":"sanctum"}"#;
+    assert_eq!(dungeon_json(renamed), dungeon_json(SANCTUM));
     let cove = dungeon_json(br#"{"name":"The Gull Cove","seed":4242,"style":"caverns"}"#);
     let laid: Value = serde_json::from_str(&cove).unwrap();
     assert_eq!(laid["style"], "caverns");
@@ -526,20 +526,18 @@ fn the_worms_throat_reads_as_the_layout_its_run_plays_and_its_run_opens_at_elite
 
 #[test]
 fn a_body_riding_a_chasms_platform_is_predicted_by_the_page_as_its_room_steps_it_to_the_bit_tick_for_tick() {
-    let patrols = (0..40).flat_map(|nth| (0..dungeon::PER_PATROL).map(move |number| (format!("patrol-{nth}"), number)));
-    let (patrol, number, space) = patrols
-        .filter_map(|(patrol, number)| {
-            let (seed, style) = dungeon::of_patrol(&patrol, number);
+    let (seed, style, space) = drawn(40)
+        .filter_map(|(seed, style)| {
             let space = dungeon::Dungeon::forge(seed, style).spaces.into_iter().find(|space| space.platform.is_some());
-            space.map(|space| (patrol, number, space))
+            space.map(|space| (seed, style, space))
         })
         .next()
-        .expect("a patrol's dungeon with a Chasm");
+        .expect("a dungeon with a Chasm");
     let platform = space.platform.expect("its platform");
     let [from, to] = [platform.after, platform.after + 1].map(|nth| space.ledges[nth]);
-    let ask = format!(r#"{{"patrol":"{patrol}","name":"The Patrol","number":{number}}}"#);
-    assert!(crate::fighter_door::set_dungeon(ask.as_bytes()));
-    let room = room::Room::dungeon(&patrol, number, None).expect("its room");
+    assert!(crate::fighter_door::set_dungeon(ask_of(seed, &style).as_bytes()));
+    let of = room::RunOf::Sea { seed, style: style.key.to_owned(), continent: "continent-1".to_owned() };
+    let room = room::Room::dungeon_run(&of, gear::Difficulty::Normal, 0).expect("its room");
     crate::keep(crate::Opened::Land { room: Box::new(room), node: None, refusal: None, sent: Box::default() });
     let player = crate::room_join();
     let middle = |stone: [f64; 6]| [(stone[0] + stone[2]) / 2.0, (stone[1] + stone[3]) / 2.0];

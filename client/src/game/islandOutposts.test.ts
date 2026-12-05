@@ -8,16 +8,16 @@ import type { NodeInfo } from './worldData.ts';
 
 const node = (id: string, kind: NodeInfo['kind'], name: string) =>
   ({ continent: 'continent-1', ring: [], spawns: [], centre: [0, 0], id, kind, name }) as unknown as NodeInfo;
-/** Saltmere in two regions: the Beacon Shore holding Overlook, a patrol zone and an outpost site, the Weirlands a
- *  patrol zone and an outpost site of its own. */
+/** Saltmere in two regions: the Beacon Shore holding Overlook, an Elite Dungeon and an outpost site, the Weirlands an
+ *  Elite Dungeon and an outpost site of its own. */
 const SALTMERE = {
   id: 'continent-1',
   plan: { id: 'overlook', name: 'Overlook', harbour: [0, 0], ruined: false, social: { moorings: [] } },
   nodes: [
-    node('saltgrass-downs', 'patrol', 'The Saltgrass Downs'),
+    node('krakens-grotto', 'dungeon', "Kraken's Grotto"),
     node('tern-strand', 'outpost', 'Tern Strand'),
     node('shingle-hythe', 'outpost', 'Shingle Hythe'),
-    node('weir-fen', 'patrol', 'Weir Fen'),
+    node('coral-halls', 'dungeon', 'The Coral Halls'),
   ],
   outline: [],
   regions: regionsOf(
@@ -25,8 +25,13 @@ const SALTMERE = {
       {
         island: 'continent-1',
         regions: [
-          { name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600], nodes: ['saltgrass-downs', 'tern-strand'] },
-          { name: 'The Weirlands', centre: [5_000, 0], anchorage: [5_000, -600], nodes: ['shingle-hythe', 'weir-fen'] },
+          { name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, -600], nodes: ['krakens-grotto', 'tern-strand'] },
+          {
+            name: 'The Weirlands',
+            centre: [5_000, 0],
+            anchorage: [5_000, -600],
+            nodes: ['shingle-hythe', 'coral-halls'],
+          },
         ],
       },
     ]),
@@ -34,7 +39,6 @@ const SALTMERE = {
   ),
 };
 const FACTS = { activities: null, gates: null, named: (id: string) => id };
-const NO_ZONE_MAP = { sheet: () => assert.fail('no zone map is opened'), parchment: () => null };
 
 test('in Overlook’s region alone, the Outposts tile opens its sites in the tiles’ place, Back closing them', () => {
   const done: string[] = [];
@@ -46,7 +50,6 @@ test('in Overlook’s region alone, the Outposts tile opens its sites in the til
     chosen: () => chosen,
     facts: () => null,
     named: (id) => id,
-    zoneMap: NO_ZONE_MAP,
     choose: (id) => void (chosen = id),
     back: () => void done.push('to sea'),
     does: {
@@ -62,11 +65,11 @@ test('in Overlook’s region alone, the Outposts tile opens its sites in the til
   assert.ok(tiles().includes('Outposts') && !tiles().includes('Tern Strand'), 'one tile over its sites');
   screen.act('overlook-outposts');
   assert.equal(chosen, 'tern-strand', 'its first site lit');
-  assert.ok(tiles().includes('Tern Strand') && !tiles().includes('The Saltgrass Downs'), 'its sites in their place');
+  assert.ok(tiles().includes('Tern Strand') && !tiles().includes("Kraken's Grotto"), 'its sites in their place');
   assert.ok(tiles().includes('Outposts · Ashore on the Beacon Shore'), 'the view says what it holds');
   assert.ok(screen.back(), 'Back closes the sites');
   assert.equal(chosen, 'overlook-outposts', 'its tile lit again');
-  assert.ok(tiles().includes('The Saltgrass Downs'));
+  assert.ok(tiles().includes("Kraken's Grotto"));
   // The island's own tile's Back closes them as well, never going to sea.
   screen.act('overlook-outposts');
   step(root);
@@ -90,7 +93,7 @@ test('in Overlook’s region alone, the Outposts tile opens its sites in the til
   screen.act('overlook-outposts');
   ship = [4_800, -700];
   assert.ok(!screen.back(), 'nothing of the tiles open');
-  assert.equal(chosen, 'weir-fen', 'its first place lit, for Enter');
+  assert.equal(chosen, 'coral-halls', 'its first place lit, for Enter');
   ship = [100, -700];
   assert.equal(root().label, 'Saltmere. Ashore on the Beacon Shore', 'the tiles, not the sites, on coming back');
   const off = islandPanelOf({ ...SALTMERE, plan: { ...SALTMERE.plan, id: 'elsewhere' } } as never, false, FACTS);

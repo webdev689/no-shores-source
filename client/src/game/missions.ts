@@ -1,13 +1,10 @@
 // The missions' runs as content/quests/missions.json lays them, read by the page and the server alike: each begun
 // through its hub town's Pathway Gate (its run under ground, on a land node of its own, or on a block of the town's
-// forest), behind a mouth of its own laid at the gate and numbered past a patrol's dungeons, as a patrol's entrances
-// are (crates/room `pathway.rs`), and its run's room named `node-<node>--<mission id>--run-<instance>`
+// forest), behind a mouth of its own at the gate, numbered from 0 in the file's order (crates/room `pathway.rs`), and
+// its run's room named `node-<node>--<mission id>--run-<instance>`
 // (server/roomNames.ts). Its places, in the order the way meets them, are the quest places a story's `clear` goals
 // name.
 import file from '../../../content/quests/missions.json' with { type: 'json' };
-
-/** A patrol zone's dungeons, past whose numbers a mission's mouth is numbered (`dungeon::PER_PATROL`). */
-export const PER_PATROL = 6;
 
 /** One mission as the file lays it: under ground, its dungeon's last style and storeys; on land, its land node
  *  (`land`), whose places its fights stand at; out in the forest, the kind of its block (`forest`). */
@@ -31,18 +28,18 @@ export type MissionFight = {
 /** Every mission, in the file's order. */
 export const MISSIONS: readonly Mission[] = file.missions;
 
-/** The missions begun from a node, in the file's order: their mouths are numbered from `PER_PATROL` on. */
+/** The missions begun from a node, in the file's order: their mouths are numbered from 0. */
 const under = (node: string) => MISSIONS.filter((mission) => mission.node === node);
 
-/** The mission behind a node's mouth `number`; null for a dungeon's entrance or none. */
+/** The mission behind a node's mouth `number`; null for none. */
 export function missionAt(node: string, number: number): Mission | null {
-  return number < PER_PATROL ? null : (under(node)[number - PER_PATROL] ?? null);
+  return under(node)[number] ?? null;
 }
 
 /** The number a mission's mouth is in its node; null for a mission of none there. */
 export function mouthOf(node: string, id: string): number | null {
   const found = under(node).findIndex((mission) => mission.id === id);
-  return found < 0 ? null : PER_PATROL + found;
+  return found < 0 ? null : found;
 }
 
 /** Whether the mission `id` is run out in its town's forest, on one block of it (`forest`). */
@@ -58,18 +55,11 @@ export function bossAt(place: string): Mission | null {
   return MISSIONS.find((mission) => mission.boss.place === place) ?? null;
 }
 
-/** Where a mission's tile lands the player: its node, at the landing zone its file names (none where the node has no
- *  landing of that name, so it lands as the node's own tile does); null for no mission of that id, or a node not among
- *  `nodes`. */
-export function missionLanding(
-  id: string,
-  nodes: readonly { readonly id: string; readonly landings?: readonly { readonly name: string }[] }[],
-): { readonly node: string; readonly zone: number | undefined } | null {
+/** The node a mission's tile lands the player at, as the node's own tile does; null for no mission of that id, or a
+ *  node not among `nodes`. */
+export function missionLanding(id: string, nodes: readonly { readonly id: string }[]): string | null {
   const mission = MISSIONS.find((each) => each.id === id);
-  const node = mission && nodes.find((each) => each.id === mission.node);
-  if (!mission || !node) return null;
-  const zone = node.landings?.findIndex((landing) => landing.name === mission.landing) ?? -1;
-  return { node: node.id, zone: zone < 0 ? undefined : zone };
+  return (mission && nodes.find((each) => each.id === mission.node)?.id) ?? null;
 }
 
 /** The mission a goal is done in: at its mouth (its node's place) or anywhere in its run; null for any other goal. */

@@ -23,7 +23,7 @@ fn found(room: &Room, player: PlayerId) -> Vec<&str> {
 
 #[test]
 fn the_hidden_vaults_chest_always_gives_a_hidden_vaults_piece_not_yet_found_sent_with_the_gear() {
-    let mut room = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let mut room = crate::test_dungeons::shared("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     let player = room.join().expect("space");
     for each in &mut room.finds.breakables.list {
         each.standing = false;
@@ -55,8 +55,8 @@ fn a_run_won_now_and_then_gives_an_elite_dungeons_piece_and_at_abyss_the_abysss(
     rolling_unique(&mut room, player, UniqueSource::Elite, 0.0..chance);
     room.count_run(player);
     assert_eq!(found(&room, player), ["seal-stone"], "the Elite Dungeons' first");
-    let patrol = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 0 };
-    let mut abyss = Room::dungeon_run(&patrol, gear::Difficulty::Abyss, FRIDAY_NINE).expect("an Abyss run");
+    let sea = crate::test_dungeons::run("saltgrass-downs", 0);
+    let mut abyss = Room::dungeon_run(&sea, gear::Difficulty::Abyss, FRIDAY_NINE).expect("an Abyss run");
     let player = abyss.join().expect("in");
     rolling_unique(&mut abyss, player, UniqueSource::Abyss, 0.0..gear::furniture::ABYSS_UNIQUE);
     abyss.count_run(player);
@@ -83,7 +83,7 @@ fn a_foe_of_the_grey_tithe_felled_in_the_world_rarely_gives_a_world_piece_and_on
     rolling_unique(&mut world, player, UniqueSource::World, 0.0..great);
     felled(&mut world, player);
     assert_eq!(found(&world, player), ["tithe-banner"], "the world's first");
-    let mut dungeon = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let mut dungeon = crate::test_dungeons::shared("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     let player = dungeon.join().expect("in");
     rolling_unique(&mut dungeon, player, UniqueSource::World, 0.0..great);
     felled(&mut dungeon, player);

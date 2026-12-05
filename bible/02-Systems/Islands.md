@@ -164,7 +164,7 @@ The sea room holds its islands (`sea_islands.rs`):
   island's offing ([[Game]], "Landings").
 - On foot E scavenges a wreck within 3 m not spent for them and reached ([[Gear]], "What a player reaches"; its hull
   over its heap never hides it) ("Scavenge the wreck") and tries the door ("Enter the caverns"). The glass stands 5.7 m
-  over each wreck not spent for them, over its tallest hull, and over the door the door a patrol's dungeon entrance
+  over each wreck not spent for them, over its tallest hull, and over the door the door a dungeon's entrance
   wears, over its module's top (`isleMarks`;
   [[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]); a node's glass stands as a patrol's.
 

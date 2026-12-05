@@ -15,7 +15,6 @@ import { SERVED_M, offerAt, stationAt } from './plazaLife.ts';
 import { KEEPERS } from './keepers.ts';
 import { shapeSpot } from './townsfolk.ts';
 import { chapterAt } from './compendium/loreBook.ts';
-import { beaconUse } from './patrolTasks.ts';
 import type { NodeInfo } from './worldData.ts';
 import { reachesGround } from './reach.ts';
 import type { Walker } from '../player/walker.ts';
@@ -118,8 +117,6 @@ export function useAt(
     const words = `Read ${chapterAt(lying.chapter)?.book.name ?? 'the lore'}`;
     return { words, run: () => ask({ kind: ASKS.findLore, item: lying.chapter }), at: [lying.at[0], lying.at[1]] };
   }
-  const beacon = beaconUse(x, y, gear, ask);
-  if (beacon) return beacon;
   // A node of water has no act here, the rod offers its cast there (`footFishing.ts`), so it hides no tree beside it.
   const reach = gear?.nodes.filter(
     (each) =>

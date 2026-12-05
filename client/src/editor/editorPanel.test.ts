@@ -131,7 +131,7 @@ const land: LandPanelView = {
   strength: 40,
   widthM: 20,
   depthM: 4,
-  nodeKind: 'patrol',
+  nodeKind: 'mission',
   nodeName: '',
   chosen: null,
   city: { name: 'Overlook', motif: 'beacon' },

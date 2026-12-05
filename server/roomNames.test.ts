@@ -35,7 +35,6 @@ test('a node has one room at each difficulty, by one spelling each', () => {
   assert.deepEqual(nodeRoom('tidewall'), {
     id: 'tidewall',
     seas: 0,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -45,7 +44,6 @@ test('a node has one room at each difficulty, by one spelling each', () => {
   assert.deepEqual(nodeRoom('tidewall--elite'), {
     id: 'tidewall',
     seas: 1,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -55,7 +53,6 @@ test('a node has one room at each difficulty, by one spelling each', () => {
   assert.deepEqual(nodeRoom('tidewall--abyss'), {
     id: 'tidewall',
     seas: 2,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -93,35 +90,14 @@ test("an island's room is named by its number and its whole seed, one spelling e
   assert.equal(isleRoom('5-00000000000000ff--normal'), null, 'Normal is the plain name');
 });
 
-test('a patrol’s dungeon is one shared room at Normal and a run at each harder difficulty, by its number', () => {
-  for (const [seas, spelled] of ['', '--elite', '--abyss'].entries())
-    for (const dungeon of [0, 1, 2, 3, 4, 5]) {
-      const [name, run] =
-        seas === 0
-          ? [`saltgrass-downs--dungeon-${dungeon}`, null]
-          : [`saltgrass-downs${spelled}--dungeon-${dungeon}--run-a1b2c3d4`, 'a1b2c3d4'];
-      assert.deepEqual(nodeRoom(name), {
-        id: 'saltgrass-downs',
-        seas,
-        dungeon,
-        run,
-        playlist: null,
-        guild: null,
-        breach: null,
-        mission: null,
-      });
-    }
+test('a patrol zone has no dungeon’s room: no name of a numbered dungeon opens one, at any difficulty', () => {
   for (const name of [
-    'saltgrass-downs--dungeon-6',
-    'saltgrass-downs--dungeon-01',
-    'saltgrass-downs--dungeon-',
-    'saltgrass-downs--dungeon',
-    'saltgrass-downs--normal--dungeon-0',
-    'saltgrass-downs--rough--dungeon-0',
-    'saltgrass-downs--dungeon-0--elite',
-    'saltgrass-downs--elite--dungeon-0--dungeon-1',
-    'saltgrass-downs--dungeon-1--1',
-    '--dungeon-0',
+    'saltgrass-downs--dungeon-0',
+    'saltgrass-downs--dungeon-5',
+    'saltgrass-downs--elite--dungeon-0',
+    'saltgrass-downs--elite--dungeon-1--run-a1b2c3d4',
+    'saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6',
+    'saltgrass-downs--dungeon-0--run-k3j4h5g6',
   ])
     assert.equal(nodeRoom(name), null, name);
 });
@@ -130,7 +106,6 @@ test('a node called as a dungeon is named is still its own room, at every diffic
   assert.deepEqual(nodeRoom('dungeon-0'), {
     id: 'dungeon-0',
     seas: 0,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -140,27 +115,16 @@ test('a node called as a dungeon is named is still its own room, at every diffic
   assert.deepEqual(nodeRoom('dungeon-1--elite'), {
     id: 'dungeon-1',
     seas: 1,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
     breach: null,
     mission: null,
   });
-  assert.deepEqual(nodeRoom('dungeon-2--dungeon-0'), {
-    id: 'dungeon-2',
-    seas: 0,
-    dungeon: 0,
-    run: null,
-    playlist: null,
-    guild: null,
-    breach: null,
-    mission: null,
-  });
+  assert.equal(nodeRoom('dungeon-2--dungeon-0'), null, 'a numbered dungeon after it is none');
   assert.deepEqual(nodeRoom('run-a1b2c3d4'), {
     id: 'run-a1b2c3d4',
     seas: 0,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -172,7 +136,7 @@ test('a node called as a dungeon is named is still its own room, at every diffic
 test('a page that still names the old tiers finds the room of the new name, and every other name is as it was', () => {
   for (const [old, now] of [
     ['node-x--rough', 'node-x--elite'],
-    ['node-x--storm--dungeon-1--run-a1b2c3d4', 'node-x--abyss--dungeon-1--run-a1b2c3d4'],
+    ['node-x--storm--run-a1b2c3d4', 'node-x--abyss--run-a1b2c3d4'],
   ]) {
     assert.equal(canonicalRoom(old), now);
     assert.deepEqual(nodeRoom(canonicalRoom(old).slice('node-'.length)), nodeRoom(now.slice('node-'.length)), old);
@@ -180,30 +144,19 @@ test('a page that still names the old tiers finds the room of the new name, and 
   for (const name of [
     'node-x',
     'node-x--elite',
-    'node-x--abyss--dungeon-1--run-a1b2c3d4',
+    'node-x--abyss--run-a1b2c3d4',
     'node-storm',
-    'node-rough--dungeon-0',
+    'node-rough--elite',
     'sea',
   ])
     assert.equal(canonicalRoom(name), name, name);
   assert.equal(canonicalRoom('node-x--constructor'), 'node-x--constructor');
 });
 
-test('a run is a room of its own: an instance after its dungeon, at Elite and Abyss, and every Elite Dungeon', () => {
-  assert.deepEqual(nodeRoom('saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6'), {
-    id: 'saltgrass-downs',
-    seas: 2,
-    dungeon: 2,
-    run: 'k3j4h5g6',
-    playlist: null,
-    guild: null,
-    breach: null,
-    mission: null,
-  });
+test('a run is a room of its own: an instance after its Elite Dungeon, at every tier', () => {
   assert.deepEqual(nodeRoom('krakens-grotto--run-k3j4h5g6'), {
     id: 'krakens-grotto',
     seas: 0,
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
@@ -213,18 +166,7 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
   assert.deepEqual(nodeRoom('saltworm-warrens--abyss--run-k3j4h5g6'), {
     id: 'saltworm-warrens',
     seas: 2,
-    dungeon: null,
     run: 'k3j4h5g6',
-    playlist: null,
-    guild: null,
-    breach: null,
-    mission: null,
-  });
-  assert.deepEqual(nodeRoom('saltgrass-downs--dungeon-1'), {
-    id: 'saltgrass-downs',
-    seas: 0,
-    dungeon: 1,
-    run: null,
     playlist: null,
     guild: null,
     breach: null,
@@ -233,7 +175,6 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
   assert.deepEqual(nodeRoom('tidewall--elite'), {
     id: 'tidewall',
     seas: 1,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -242,10 +183,8 @@ test('a run is a room of its own: an instance after its dungeon, at Elite and Ab
   });
 });
 
-test('no name opens a shared Elite or Abyss dungeon, a private Normal one, or a run without its whole instance', () => {
+test('no name opens a run without its whole instance, nor a sea island’s dungeon in another spelling', () => {
   for (const name of [
-    'saltgrass-downs--elite--dungeon-0',
-    'saltgrass-downs--dungeon-0--run-k3j4h5g6',
     'krakens-grotto--run-k3j4h5g',
     'krakens-grotto--run-k3j4h5g6x',
     'krakens-grotto--run-K3J4H5G6',
@@ -294,20 +233,12 @@ test('no name opens a shared Elite or Abyss dungeon, a private Normal one, or a 
     'sea-dungeon-4-caverns-0a1b2c3d',
   ])
     assert.equal(seaDungeonRoom(name), null, name);
-  for (const longest of [
-    'sea-dungeon-continent-9-sanctum-ffffffff--abyss--run-zzzzzzzz',
-    'node-thunderhoof-grasslands--abyss--dungeon-2--run-zzzzzzzz',
-  ])
-    assert.equal(hosted(longest), longest);
+  const longest = 'sea-dungeon-continent-9-sanctum-ffffffff--abyss--run-zzzzzzzz';
+  assert.equal(hosted(longest), longest);
 });
 
 test('each run’s name makes the ask its room opens from', () => {
   const asked = (room: string) => JSON.parse(runAsk(room, 29_919_420) ?? 'null') as unknown;
-  assert.deepEqual(asked('node-saltgrass-downs--elite--dungeon-0--run-k3j4h5g6'), {
-    dungeon: { patrol: 'saltgrass-downs', number: 0 },
-    tier: 1,
-    minute: 29_919_420,
-  });
   assert.deepEqual(asked('node-saltworm-warrens--abyss--run-k3j4h5g6'), {
     dungeon: { place: 'saltworm-warrens' },
     tier: 2,
@@ -318,7 +249,7 @@ test('each run’s name makes the ask its room opens from', () => {
     tier: 0,
     minute: 29_919_420,
   });
-  assert.equal(runAsk('node-saltgrass-downs--dungeon-0', 1), null, 'a shared dungeon opens from its patrol’s file');
+  assert.equal(runAsk('node-saltgrass-downs--elite--dungeon-0--run-k3j4h5g6', 1), null, 'a patrol zone has no dungeon');
   assert.equal(runAsk('node-saltgrass-downs', 1), null);
   assert.equal(runAsk('sea', 1), null);
   assert.deepEqual(
@@ -332,7 +263,6 @@ test('a playlist’s run names its Elite Dungeon, its tier and its foes’ level
   assert.deepEqual(nodeRoom(room), {
     id: 'saltworm-warrens',
     seas: 2,
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: 28,
     guild: null,
@@ -427,7 +357,6 @@ test('a guild’s outpost’s room is a bare node’s with its guild’s key las
   assert.deepEqual(nodeRoom('oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9'), {
     id: 'oakfast-landing',
     seas: 0,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: '0a1b2c3d4e5f60718293a4b5c6d7e8f9',
@@ -462,7 +391,6 @@ test('a Breach’s run names its gate’s zone and its tier before its instance,
   assert.deepEqual(nodeRoom(room), {
     id: 'underbough',
     seas: 0,
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
@@ -487,7 +415,7 @@ test('a Breach’s run names its gate’s zone and its tier before its instance,
 });
 
 test('a test run is named as its real run is with `--test-<instance>` last, and the Breach’s zone copy shares it', () => {
-  const run = { dungeon: null, playlist: null, guild: null, breach: null, mission: null, test: true };
+  const run = { playlist: null, guild: null, breach: null, mission: null, test: true };
   assert.deepEqual(nodeRoom('krakens-grotto--abyss--playlist-30--test-k3j4h5g6'), {
     ...run,
     id: 'krakens-grotto',
@@ -608,7 +536,6 @@ test('a story mission’s run names the town it is begun from and its id before 
   assert.deepEqual(nodeRoom(run.slice('node-'.length)), {
     id: 'underbough',
     seas: 0,
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
@@ -653,7 +580,6 @@ test('a house’s mission’s run names Underbough and the house’s mission, ev
 test("a test copy on the story's way names the story's task its test character begins at: Overlook's, a mission's town's or its run", () => {
   const copy = {
     seas: 0,
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -689,7 +615,6 @@ test('the Worm’s Throat is a run behind the Warrens’ hollow wall alone, at E
     id: 'saltworm-warrens',
     seas: 1,
     run: 'k3j4h5g6',
-    dungeon: null,
     playlist: null,
     guild: null,
     breach: null,
