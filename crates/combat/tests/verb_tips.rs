@@ -1,7 +1,7 @@
 //! The verbs' tips the page shows (content/arts/verbs.json) say the numbers the statuses deal in.
 
-use combat::tuning::STAGGER_TAKEN;
 use combat::status::{CHARGE_IMMUNE, CRIT_TIMES, EXPOSE_TIMES, HASTE_TIMES, LINKED_HEAL, LINKED_TIMES};
+use combat::tuning::STAGGER_TAKEN;
 use movement::body::TICK_SECONDS;
 
 const TIPS: &str = include_str!("../../../content/arts/verbs.json");
