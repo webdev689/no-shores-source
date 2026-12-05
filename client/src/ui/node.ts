@@ -23,6 +23,8 @@ export interface Span {
   readonly colour?: string;
   /** Bold, each stroke doubled, or italic, leaning; laid in its styled letters (`text.ts`). */
   readonly style?: Style;
+  /** What a small card says while the pointer stands on these words (`tips.ts`), as a game's keyword shows its own. */
+  readonly tip?: string;
 }
 
 /** Words shown in the face: at `size` steps of its 11 px grid, wrapped to the box unless `wrap` is false. */

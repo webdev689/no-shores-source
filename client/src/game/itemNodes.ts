@@ -16,6 +16,7 @@ import { fillNode } from './gearHold.ts';
 import { type Hint, INK, focusRing, glyphNode, growthNode, label, nodeGlyphNode, words } from './gearNodes.ts';
 import type { itemDetailOf } from './gearScreen.ts';
 import type { MenuContext } from './menuPage.ts';
+import { verbSpans } from './verbs.ts';
 
 /** A node's tile, in pixels, on most screens and on a wide and tall one; and the room between its columns. */
 const NODE_TILE = 44;
@@ -140,7 +141,7 @@ function nodeCard(context: MenuContext, node: NodeShown, costs: readonly Cost[] 
         words(state, size, node.chosen ? INK.brassLit : short.length > 0 && node.unlocked ? INK.loss : INK.word),
     ],
     [
-      { width: 'grow', text: { words: node.words, size, colour: INK.faint } },
+      { width: 'grow', text: { words: verbSpans(node.words), size, colour: INK.faint } },
       replaces !== null && words(`Replaces ${replaces}`, size, INK.word),
     ],
     hints,
