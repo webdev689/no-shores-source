@@ -9,6 +9,11 @@ import { fragmentWords } from '../artLevels.ts';
 import { ARTS } from '../artsCards.ts';
 import { wareCard } from './npcWares.ts';
 import { item, standing, state } from '../../network/gearForTests.ts';
+import type { Child, Span } from '../../ui/node.ts';
+import { fakeInterface } from '../../ui/uiForTests.ts';
+import { sizesOf } from '../gearNodes.ts';
+import type { MenuContext } from '../menuPage.ts';
+import { wareTile } from './npcTiles.ts';
 
 /** The Stormcallers (faction 1, first in the list) keep the Storm Art (Art 1, first). */
 const STORM = 1;
@@ -286,4 +291,35 @@ test('a faction piece waits for the level it is made at: the rank says first, th
   assert.equal(helm(5, 1)?.note, 'From rank 2', 'the rank first');
   assert.equal(helm(19, 3)?.note, 'From level 20');
   assert.deepEqual(helm(20, 3)?.ask, { kind: ASKS.buyFactionWare, column: STORM, node: 1 });
+});
+
+test("a fragment's card at the counter shows the verbs it names bold", () => {
+  const ready = standing({ artXp: [8_000, 0, 0], artOwned: [0b000011, 0, 0] });
+  const gear = state({ standing: ready, aurem: 1_000 });
+  const overload = row(factionRows(STORM, gear, true), 'Rise')?.wares.find((ware) => ware.words.includes('Charge'));
+  assert.ok(overload, 'a fragment naming Charge is offered');
+  const cards: Child[] = [];
+  const context = {
+    ui: fakeInterface().ui,
+    gear,
+    sizes: sizesOf(1280, 720, 1),
+    card: (_id: string, build: () => Child) => cards.push(build()),
+    picture: () => null,
+  } as unknown as MenuContext;
+  wareTile(
+    context,
+    { ...overload, ask: null },
+    { glow: '', wide: false, text: 1 },
+    () => undefined,
+    () => undefined,
+  );
+  const spans = (child: Child): Span[] =>
+    child
+      ? [...(typeof child.text?.words === 'object' ? child.text.words : []), ...(child.children ?? []).flatMap(spans)]
+      : [];
+  const bold = cards.flatMap(spans).filter((span) => span.style === 'bold');
+  assert.deepEqual(
+    bold.map((span) => span.words),
+    ['Charge', 'Exposed'],
+  );
 });
