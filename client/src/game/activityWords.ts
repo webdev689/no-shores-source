@@ -15,7 +15,7 @@ export const TIERS: readonly Difficulty[] = ['normal', 'elite', 'abyss'];
 /** Each tier's seas, so a screen says which Elite it means. */
 const SEAS = ['Normal seas', 'Elite seas', 'Abyss seas'];
 
-const DAY_PAYS = 'Daily at each tier, on any island: a Vestige and a richer cache.';
+const DAY_PAYS = 'Daily at each tier, in any forest: a Vestige and a richer cache.';
 const PLAIN_PAYS = 'Pays its kills and cache.';
 export const ELITE_PAYS = 'Weekly: a Legendary Vestige and Essence.';
 export const ABYSS_PAYS = 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.';

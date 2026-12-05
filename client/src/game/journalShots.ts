@@ -155,7 +155,7 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
     today: {
       day: BOARD_DAY,
       endsAt: now + untilDay,
-      pays: 'Daily at each tier, on any island: a Vestige and a richer cache.',
+      pays: 'Daily at each tier, in any forest: a Vestige and a richer cache.',
       rewards: ['vestige', 'cache'],
       modifier: BURN,
       tiers: [

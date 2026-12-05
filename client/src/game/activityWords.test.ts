@@ -31,7 +31,7 @@ test('This Week says what is on, what each pays, and what this character has tak
   const board = thisWeekOf(drawn, gatesAt(await module, 26, true), record, named);
   const ends = [(FRIDAY_NINE + 1_440) * 60_000, (FRIDAY_NINE + 5_760) * 60_000];
   assert.deepEqual([board.today.day, board.today.endsAt, board.week.endsAt], [20_778, ...ends], 'when each resets');
-  assert.equal(board.today.pays, 'Daily at each tier, on any island: a Vestige and a richer cache.');
+  assert.equal(board.today.pays, 'Daily at each tier, in any forest: a Vestige and a richer cache.');
   assert.deepEqual(board.today.modifier, burn);
   assert.deepEqual(
     board.today.tiers.map((row) => [row.name, row.state]),

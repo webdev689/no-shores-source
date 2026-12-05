@@ -82,13 +82,13 @@ test('what each row stands for is drawn, not written: the seas and how they stan
   const burn =
     'At Elite and Abyss seas, Burn (Shadow): Shadow spells deal double damage. Wearing Shadow, you take double.';
   assert.ok(
-    labels.some((label) => label.startsWith('Dungeon of the day. Daily at each tier, on any island')),
+    labels.some((label) => label.startsWith('Dungeon of the day. Daily at each tier, in any forest')),
     'read in full',
   );
   assert.ok(said.includes('+25%'), 'the boon by XP’s glyph and what it adds');
   assert.ok(said.includes('26') && said.includes('30') && said.includes('Lv'), 'each level as its number');
   for (const sentence of [
-    'Daily at each tier, on any island: a Vestige and a richer cache.',
+    'Daily at each tier, in any forest: a Vestige and a richer cache.',
     'Weekly: a Legendary Vestige and Essence.',
     '5 revives for the company. A wipe starts the run over.',
     'Burn (Shadow)',
@@ -116,7 +116,7 @@ test('the foot says in words whatever is pointed at or focused, and is empty at 
   assert.equal(foot(), '');
   ui.focusOn('timer-row-day');
   frame();
-  assert.match(foot(), /^Dungeon of the day\. Daily at each tier, on any island/);
+  assert.match(foot(), /^Dungeon of the day\. Daily at each tier, in any forest/);
   frame([{ kind: 'key', key: 'ArrowDown' }]);
   frame();
   assert.equal(ui.focusedId, 'timer-row-bounties', 'the arrows step between the rows');
@@ -153,8 +153,8 @@ test('the dungeon of the day of the character’s level says so, and stands lit 
   );
   const yours = week.today.dungeons.findIndex((row) => row.yours);
   assert.ok(yours >= 0);
-  assert.ok(byId(tree(), `isle-${yours}`)?.fill, 'lit');
-  frame([{ kind: 'pointer', ...middleOf(ui, `isle-${yours}`) }]);
+  assert.ok(byId(tree(), `day-dungeon-${yours}`)?.fill, 'lit');
+  frame([{ kind: 'pointer', ...middleOf(ui, `day-dungeon-${yours}`) }]);
   frame();
   assert.match(wordsIn(byId(tree(), 'timers-said')).join(''), /Your level is in its band\.$/);
 });
@@ -169,17 +169,17 @@ test('the day’s dungeons read down three columns, one on a phone, and each hea
   };
   const wide = await opened(720, seven);
   const boxOf = (ui: Interface, id: string) => ui.boxOf(id) ?? { x: -1, y: -1, width: 0, height: 0 };
-  const count = nodesOf(wide.tree()).filter((node) => node.id?.startsWith('isle-')).length;
+  const count = nodesOf(wide.tree()).filter((node) => node.id?.startsWith('day-dungeon-')).length;
   const tall = Math.ceil(count / 3);
   assert.ok(count >= 3);
-  assert.equal(boxOf(wide.ui, 'isle-1').x, boxOf(wide.ui, 'isle-0').x, 'the next under it');
-  assert.ok(boxOf(wide.ui, 'isle-1').y > boxOf(wide.ui, 'isle-0').y);
-  assert.equal(boxOf(wide.ui, `isle-${tall}`).y, boxOf(wide.ui, 'isle-0').y, 'the next column beside it');
-  assert.ok(boxOf(wide.ui, `isle-${tall}`).x > boxOf(wide.ui, 'isle-0').x);
+  assert.equal(boxOf(wide.ui, 'day-dungeon-1').x, boxOf(wide.ui, 'day-dungeon-0').x, 'the next under it');
+  assert.ok(boxOf(wide.ui, 'day-dungeon-1').y > boxOf(wide.ui, 'day-dungeon-0').y);
+  assert.equal(boxOf(wide.ui, `day-dungeon-${tall}`).y, boxOf(wide.ui, 'day-dungeon-0').y, 'the next column beside it');
+  assert.ok(boxOf(wide.ui, `day-dungeon-${tall}`).x > boxOf(wide.ui, 'day-dungeon-0').x);
   const phone = await opened(300, seven);
   const panel = boxOf(phone.ui, 'journal-timers');
-  assert.equal(boxOf(phone.ui, `isle-${count - 1}`).x, boxOf(phone.ui, 'isle-0').x, 'one column');
-  for (const id of ['timer-day-reset', 'timer-week-reset', `isle-${count - 1}`]) {
+  assert.equal(boxOf(phone.ui, `day-dungeon-${count - 1}`).x, boxOf(phone.ui, 'day-dungeon-0').x, 'one column');
+  for (const id of ['timer-day-reset', 'timer-week-reset', `day-dungeon-${count - 1}`]) {
     const box = boxOf(phone.ui, id);
     assert.ok(box.x + box.width <= panel.x + panel.width, `${id} within the panel`);
   }

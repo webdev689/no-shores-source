@@ -28,7 +28,7 @@ interface Timer {
   readonly name: string;
   readonly lines: readonly (readonly Mark[])[];
   readonly words: string;
-  readonly isles?: ThisWeek['today']['dungeons'];
+  readonly dayDungeons?: ThisWeek['today']['dungeons'];
 }
 
 /** A lamp's mark, gold once lit and grey while cold. */
@@ -212,7 +212,7 @@ function groupsOf(week: ThisWeek): readonly Group[] {
           name: 'Dungeon of the day',
           lines: [[...tiers, ...today.rewards.map(rewardMark)]],
           words: `${today.pays}${modifier}`,
-          isles: today.dungeons,
+          dayDungeons: today.dungeons,
         },
         {
           id: 'bounties',
@@ -273,7 +273,7 @@ export function timersNode(
   const say = (id: string, words: string) => (said.set(id, words), id);
   const size = sizes.label;
   const side = MARK_ICON + (size - 1) * 12;
-  // Too narrow for a head's countdown beside its name, or the isles' three columns, as on a phone.
+  // Too narrow for a head's countdown beside its name, or the day's dungeons' three columns, as on a phone.
   const narrow = most < 480;
   const markNode = (mark: Mark, id: string): Node => ({
     id: say(id, mark.words),
@@ -286,7 +286,7 @@ export function timersNode(
       mark.short !== undefined && words(mark.short, size, mark.boxed ? INK.brassLit : INK.faint),
     ],
   });
-  const isleNode = (row: WeekRow, id: string): Node => ({
+  const dayDungeonNode = (row: WeekRow, id: string): Node => ({
     id: say(id, `${row.name}: ${row.about}${row.yours ? ' Your level is in its band.' : ''}`),
     width: 'grow',
     gap: 6,
@@ -297,20 +297,20 @@ export function timersNode(
       row.band && words(`${row.band[0]}–${row.band[1]}`, size, INK.faint),
     ],
   });
-  /** The isles in columns read down, each row ruled under, as DFO's timers list them. */
-  const islesNode = (isles: readonly WeekRow[]): Node => {
+  /** The day's dungeons in columns read down, each row ruled under, as DFO's timers list them. */
+  const dayDungeonsNode = (dayDungeons: readonly WeekRow[]): Node => {
     const columns = narrow ? 1 : 3;
-    const tall = Math.ceil(isles.length / columns);
+    const tall = Math.ceil(dayDungeons.length / columns);
     return {
       width: 'grow',
       children: Array.from({ length: columns }, (_unused, column): Node => ({
         width: `${Math.floor(100 / columns)}%`,
         padding: [0, column < columns - 1 ? 12 : 0, 0, 0],
         direction: 'column',
-        children: isles
+        children: dayDungeons
           .slice(column * tall, (column + 1) * tall)
           .flatMap((row, nth): Child[] => [
-            isleNode(row, `isle-${column * tall + nth}`),
+            dayDungeonNode(row, `day-dungeon-${column * tall + nth}`),
             { width: 'grow', height: 1, fill: 'rgba(163,152,128,0.12)' },
           ]),
       })),
@@ -327,7 +327,7 @@ export function timersNode(
         alignY: 'center',
         children: line.map((mark, nth) => markNode(mark, `mark-${timer.id}-${place}-${nth}`)),
       }));
-    const isles = timer.isles ?? [];
+    const dayDungeons = timer.dayDungeons ?? [];
     return {
       id,
       focusable: true,
@@ -354,7 +354,7 @@ export function timersNode(
           children: [
             { width: 'grow', ...words(timer.name, size, INK.word, { ellipsis: true }) },
             ...lines,
-            isles.length > 0 && islesNode(isles),
+            dayDungeons.length > 0 && dayDungeonsNode(dayDungeons),
           ],
         },
       ],
