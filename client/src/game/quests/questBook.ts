@@ -22,7 +22,6 @@ export interface Goal {
   readonly scene?: string;
   readonly node?: string;
   readonly place?: string;
-  readonly who?: string;
   readonly foe?: string;
   readonly noticed?: string;
   readonly greet?: string;

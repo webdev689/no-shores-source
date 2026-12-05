@@ -4,10 +4,9 @@ import { foeDress } from '../../player/foeDress.ts';
 import type { Dress } from '../../player/dressing.ts';
 import type { FoeType } from '../../rules/roster.ts';
 
-/** A figure as it is drawn: its dress, and how many times life size. */
+/** A figure as it is drawn: its dress. */
 export interface Face {
   readonly dress: Dress;
-  readonly scale?: number;
 }
 
 /** A roster type's look on the wire is its number past this. */

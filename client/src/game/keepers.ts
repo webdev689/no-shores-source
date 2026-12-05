@@ -36,7 +36,7 @@ export const KEEPER_KINDS = [
 export type KeeperKind = (typeof KEEPER_KINDS)[number];
 
 /** A figure's dress: its body, race and tone, its hair, its garments with their dyes, and any armour. */
-export const dressed = (
+const dressed = (
   body: 'male' | 'female',
   race: Race,
   tone: number,

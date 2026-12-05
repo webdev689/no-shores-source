@@ -114,6 +114,8 @@ export class PathwayGate {
     readonly node: string;
   } | null = null;
   private last: { readonly node: string; readonly at: Point } | null = null;
+  /** Whether a menu stood over the question as it was last drawn: the Escape that shuts it is the menu's alone. */
+  private wasCovered = false;
   private readonly game: GateGame;
 
   constructor(game: GateGame) {
@@ -173,8 +175,10 @@ export class PathwayGate {
    *  does. */
   readonly layer = (ui: Interface): Node | null => {
     this.look();
-    if (!this.asking || this.game.covered()) return null;
-    if (ui.escaped) return (this.answer(null), null);
+    const lifted = this.wasCovered;
+    this.wasCovered = this.game.covered();
+    if (!this.asking || this.wasCovered) return null;
+    if (ui.escaped && !lifted) return (this.answer(null), null);
     const words = gateWords(this.asking.missions.map(({ mission }) => mission));
     return askNode(
       ui,

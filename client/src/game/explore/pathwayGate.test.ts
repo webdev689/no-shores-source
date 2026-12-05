@@ -206,8 +206,10 @@ test('a menu over the question has the keys and Escape; the question stands unde
   assert.equal(gate.layer(ui), null, 'drawn under the menu');
   gate.look();
   assert.equal(rests.length, held, 'the menu keeps the keys it holds');
+  // The menu's layer, drawn first, shuts it on the pad's B; the same press leaves the question standing.
   state.covered = false;
-  gate.look();
+  step(() => gate.layer(ui) ?? { id: 'none' }, [{ kind: 'pad', button: 'back' }]);
+  assert.ok(gate.asking, 'the B that shut the menu');
   assert.equal(rests.at(-1), true, 'the question takes them again');
 });
 
