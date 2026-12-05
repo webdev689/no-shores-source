@@ -6,6 +6,7 @@ import { ASKS } from '../network/gearMessages.ts';
 import { drawnWhole } from '../standIns.ts';
 import { READY_WAIT_S } from './flow.ts';
 import { answerOf, FALLEN, FIGHTING, NOT_YET, type ShipAsker } from './toShip.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** The room's answers (`room::asks`): its yes and its refusals. Its 100 for a zone the node has not is no word of
  *  this ask's, since some thirty other asks answer 100 too, and the page asks only for a zone its node has. */
@@ -57,7 +58,7 @@ export async function fastTravel(
   const name = foot?.node.landings?.[zone]?.name;
   if (!foot || name === undefined) return;
   if (foot.fallen) return note(travelRefused(FALLEN) ?? '');
-  screen.veil(`Travelling to ${name}`);
+  screen.veil(`Travelling to ${inSentence(name)}`);
   const answer = await answerOf(() => foot.gear, { kind: ASKS.fastTravel, node: zone }, ANSWERS, wait);
   const why = travelRefused(answer);
   if (why === null) await wait(DARK_MS);

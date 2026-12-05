@@ -7,7 +7,7 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { AtEntrance } from './footPlace.ts';
 import { type BreachPlan, breachPlanOf, socketAt, socketBearing } from './breachPlan.ts';
 import { type InBreach, gateOf } from './breachView.ts';
-import { inSentence } from './breachWords.ts';
+import { inSentence } from '../inSentence.ts';
 import type { NodeLayout } from '../layout/layouts.ts';
 import { nodeOfRoom } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';

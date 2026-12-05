@@ -1025,7 +1025,8 @@ the Tack in
 - **A garrison's foes** ([[Garrisons Take the Gear Loop's Levels and Shields]], [[Enemies]]) each stand at a level
   drawn evenly from their island's band, from the node's id, raised by the room's difficulty; a Boss's called foes at
   its level. The level sets a foe's power against a player's gear, as above; its rank multiplies its health, Grace,
-  might and defence on top ([[Foes]]). A node with no island stands its foes at level 0.
+  might and defence on top ([[Foes]]). A node with no island stands its foes at level 0. A forest block's dungeon
+  stands its foes at its depth's levels, as the block's own, never raised by its tier ([[Explore's Forest]]).
 
 ## Where it came from
 

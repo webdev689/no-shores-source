@@ -130,10 +130,12 @@ fn of_week(week: u64, weekly: Weekly) -> Value {
     json!({ "place": place, "modifiers": modifiers, "level": weekly.foes_at(), "opens": weekly.opens_at() })
 }
 
-/// A dungeon of the day as the page reads it: its island, hub town, tier, depth and block's name.
+/// A dungeon of the day as the page reads it: its island, hub town, tier, depth, block's name and the levels its foes
+/// stand at, its depth's (`room::forest_dead::forest_levels`).
 fn day_dungeon_json(today: room::DayDungeon) -> Value {
+    let levels = room::forest_dead::forest_levels(today.hub, today.depth).map(|(low, high)| [low, high]);
     let room::DayDungeon { hub, continent, tier, depth, block } = today;
-    json!({ "continent": continent, "hub": hub, "tier": tier.name(), "depth": depth, "block": block })
+    json!({ "continent": continent, "hub": hub, "tier": tier.name(), "depth": depth, "block": block, "levels": levels })
 }
 
 /// What is on at a Unix minute, as JSON: the day's and the week's numbers, the minutes to the next of each and to
@@ -341,6 +343,8 @@ mod tests {
         for (sent, today) in on["ofTheDay"].as_array().into_iter().flatten().zip(rooms) {
             assert_eq!([&sent["hub"], &sent["continent"], &sent["block"]], [today.hub, today.continent, &today.block]);
             assert_eq!([sent["tier"].clone(), sent["depth"].clone()], [json!(today.tier.name()), json!(today.depth)]);
+            let levels = room::forest_dead::forest_levels(today.hub, today.depth).expect("its depth's levels");
+            assert_eq!(sent["levels"], json!([levels.0, levels.1]), "its depth's levels, as its foes stand");
         }
         assert_eq!(on["ofTheDay"][0]["hub"], "underbough", "Underbough's forest, its Normal first");
         assert_eq!(on["ofTheDay"][0]["tier"], "normal");

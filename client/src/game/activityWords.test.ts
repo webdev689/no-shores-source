@@ -57,7 +57,10 @@ test('This Week says what is on, what each pays, and what this character has tak
       .today.dungeons.filter((row) => row.yours)
       .map((row) => row.name);
   assert.deepEqual(await yoursAt(3), ['The Greatpine Stand · Depth 2, Normal dungeon'], 'the one a level 3 stands in');
-  assert.deepEqual(await yoursAt(5), [], 'Abyss’s band holds a level 5, but Abyss is shut to it');
+  // A block's dungeon stands at its depth's levels, as the block's own foes: Abyss's at depth 22, not its island's.
+  assert.equal(board.today.dungeons[1]?.about, 'Underbough’s forest · Levels 27 to 30');
+  assert.deepEqual(await yoursAt(28), ['Hartswood · Depth 22, Abyss dungeon'], 'the one a level 28 stands in');
+  assert.deepEqual(await yoursAt(5), [], 'none past Normal’s band');
   const shut = thisWeekOf(drawn, gatesAt(await module, 5, true), record, named, 5).today.dungeons;
   assert.deepEqual(
     shut.map((row) => [row.shut, row.standing, row.state]),

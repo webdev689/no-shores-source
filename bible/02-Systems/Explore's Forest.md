@@ -149,13 +149,15 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   in), stands at one of the block's spots off the trail facing it, the same in every copy, and offers a sea island's
   door's words. Through it, the room willing, a player goes behind the forest's fade into a regular dungeon's run, laid
   from the block's seed as a sea island's is ([[Dungeons]]), its tier rising with depth: Normal to depth 10, Elite to
-  20, Abyss deeper, each asking what a sea's dungeon of its tier asks. The trip is kept in it; out of it, by its exit or
-  a fall, the player stands 1.5 m before the door in the block, facing out.
+  20, Abyss deeper, each asking what a sea's dungeon of its tier asks. Its foes stand at the block's depth's levels, as
+  the block's own do, never raised by its tier (`forest_dead::forest_levels`). The trip is kept in it; out of it, by its
+  exit or a fall, the player stands 1.5 m before the door in the block, facing out.
 - **The dungeon of the day.** Each day one block's dungeon at each tier is the dungeon of the day, drawn evenly among
   the week's blocks holding one at that tier's depths: Normal's 1 to 10, Elite's 11 to 20, Abyss's 21 to 30
   (`forest_day.rs`); a tier whose depths hold none that week has none. A run of it opened that day carries the day's
   modifier at Elite and Abyss and pays the day's first clear at its tier ([[Activities]]). The Journal and the town's
-  Explore tile name each by its block and depth, as the fade does ("Hartswood · Depth 4").
+  Explore tile name each by its block and depth, as the fade does ("Hartswood · Depth 4"); the Journal says its
+  depth's levels.
 - **Its nodes.** Each block stands two or three of its own trees, felled with the woodaxe (Forestry), and one or two
   of its own ferns, reaped with the sickle (Gathering), where the ground beside them lets a body stand. They are chosen
   as a sea island chooses its trees and shrubs ([[Islands]], "Resource nodes"): each at its piece's edge, at least 12 m

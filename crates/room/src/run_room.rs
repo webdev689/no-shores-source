@@ -114,7 +114,12 @@ impl Room {
                 room
             }
             RunOf::Sea { seed, style, continent } | RunOf::Forest { seed, style, continent, .. } => {
-                let (levels, style) = (island_levels(continent)?, dungeon::style_of(style)?);
+                // A forest block's dungeon stands at its depth's levels, as the block's own foes, whatever its tier.
+                let levels = match of {
+                    RunOf::Forest { hub, depth, .. } => crate::forest_dead::forest_levels(hub, *depth)?,
+                    _ => island_levels(continent)?,
+                };
+                let style = dungeon::style_of(style)?;
                 let name = format!("sea-dungeon-{continent}-{}-{seed:08x}", style.key);
                 // The day's pay and its modifier are fixed together as the run opens, as the week's are.
                 let today = match of {
@@ -126,7 +131,8 @@ impl Room {
                 let modifiers =
                     if tier != Difficulty::Normal && today { vec![modifier_of_the_day(day)] } else { vec![] };
                 let pays = if today { Pays::Day { day } } else { Pays::Nothing };
-                let run = Run { pays, modifiers, revives, ..Run::default() };
+                let as_laid = matches!(of, RunOf::Forest { .. });
+                let run = Run { pays, modifiers, revives, as_laid, ..Run::default() };
                 let mut room =
                     Self::laid_dungeon(&name, &Dungeon::forge(*seed, style), Some(levels), end_reeve, Some(run))?;
                 room.set_island(continent);

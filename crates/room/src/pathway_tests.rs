@@ -79,24 +79,29 @@ fn coming_into_a_houses_run_meets_its_own_mouths_goal_and_never_one_at_the_towns
     assert_eq!(walked(waiting_at(&def.mouth)), Some(1), "past its own mouth by being in its run");
 }
 
-#[test]
-fn the_files_story_finds_its_way_down_coming_up_to_the_gate_and_the_mouths_guards_stand_there() {
+/// How far past the gate's line its towers reach toward the ride: half their depth along the lane (`city::gate`).
+const CLEAR_OF_ARCH_M: f64 = 3.5;
+
+/// A town with a player on the file's story `story` at its step `way`, a reach of the gate come up to from 15 m inside
+/// the town, every other road done; the town once the step's foes stand.
+fn come_up_to_the_gate(story: &str, way: &str) -> Room {
     let defs = gear::quests::quests();
-    let story = defs.quests.iter().position(|quest| quest.id == "under-the-downs").expect("the file's story");
+    let at = defs.quests.iter().position(|quest| quest.id == story).expect("the file's story");
+    let step = defs.quests[at].tasks.iter().position(|task| task.id == way).expect("its step");
     let mut character = Character::starting();
     (character.story.prologue, character.allegiance.pledge) = (true, 1);
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
     for (id, place) in &mut character.quests.places {
-        place.done = id != "under-the-downs";
+        place.done = id != story;
     }
-    let place = character.quests.places.get_mut("under-the-downs").expect("the story kept");
-    (place.task, place.counts) = ("the-way-down".to_owned(), vec![0]);
+    let place = character.quests.places.get_mut(story).expect("the story kept");
+    (place.task, place.counts) = (way.to_owned(), vec![0]);
     let mut room = town();
     let player = joined(&mut room, &character, [GATE[0] - 15.0, GATE[1]]);
     let task = |room: &Room| room.player(player).expect("in").character.now_in(defs, Lane::Story);
-    assert_eq!(task(&room), Some((story, 1)), "on the way down, every player walks it");
+    assert_eq!(task(&room), Some((at, step)), "{way}: every player walks it");
     room.tick();
-    assert_eq!(task(&room), Some((story, 2)), "found coming up to the gate: the guards next");
+    assert_eq!(task(&room), Some((at, step + 1)), "{way}: found coming up to the gate, its foes next");
     // The mesh round the mouth is baked a step a tick before they stand.
     for _ in 0..600 {
         if room.living_foes() > 0 {
@@ -104,5 +109,17 @@ fn the_files_story_finds_its_way_down_coming_up_to_the_gate_and_the_mouths_guard
         }
         room.tick();
     }
-    assert_eq!(room.living_foes(), 3, "its guards stand at the gate");
+    room
+}
+
+#[test]
+fn each_missions_foes_at_the_gate_stand_past_its_arch_on_the_rides_side_none_inside_the_town() {
+    for (story, way) in [("under-the-downs", "the-way-down"), ("tollhaven", "the-way-over")] {
+        let room = come_up_to_the_gate(story, way);
+        assert_eq!(room.living_foes(), 3, "{story}: its foes stand at the gate");
+        for foe in room.foes.values() {
+            let past = foe.fighter.body.x - GATE[0];
+            assert!(past > CLEAR_OF_ARCH_M, "{story}: one {past} m past the gate's line, toward the ride");
+        }
+    }
 }

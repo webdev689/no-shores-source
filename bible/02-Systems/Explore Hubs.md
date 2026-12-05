@@ -127,9 +127,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   town's places by name, its trees and bushes, its landing and its keepers ([[Held Map]]).
 - **Reaching it.** Docked or ashore off its region, the island's tiles show an Explore tile for each hub the region
   holds, first among its places after a story mission under way ([[Interface]], "The island's tiles"): the town's name,
-  its kind "Explore", no levels, its forest's dungeons of the day, each by the block and depth to ride to and its
-  tier ("Hartswood · Depth 4, Normal dungeon"), with the day's modifier they carry at Elite and Abyss, and its
-  press, "Explore", lands there. A landfall frames the region's places with the
+  its kind "Explore", no levels, its forest's dungeons of the day, each on a line of its own by the block and depth to
+  ride to and its tier ("Hartswood · Depth 4, Normal dungeon"), with the day's modifier they carry at Elite and Abyss,
+  and its press, "Explore", lands there. A landfall frames the region's places with the
   town among them; a player arrives at its first spawn facing from its spawns toward its town's middle. Its room takes a
   player from the sea only with the ship off its region (`offRegionOf`, [[Server]], "The host"); no gate leads into it.
 - **The Breach's gate.** Underbough is the Drowned Vale's zone ([[Breaches]]): its room stands the gate where its
@@ -144,7 +144,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   every mission in `content/quests/missions.json` names Underbough, the story's first two and the houses' nine. Its
   node file carries the gate (`pathway`: the arch's middle and the bearing into the town), and its room lays each
   mission's mouth there, a quest place of the mission's own name 20 m round the arch, so a story's step to the mouth
-  is met coming up to the gate and its guards' kill goal stands them there (`open_pathway`). Walking out through the
+  is met coming up to the gate and its guards' kill goal stands them (the Tithe's guards of mission 1, its watch of
+  mission 2) round a point 10 m past the gate's line on the ride's side, clear of the arch's towers, none inside the
+  town (`open_pathway`, `stands_round`). Walking out through the
   arch, from the town's side to the ride's within 4 m of its middle, with a mission waiting (the story's current step,
   or the house's quest's, at a mission's mouth or in its run) asks it in the window the dock's landing asks in
   ([[Interface]], "The landing's confirmation"): "Begin Under the Downs?", "Or ride on into the forest.", and Ride on

@@ -17,6 +17,7 @@ import { SKY_NOW } from '../sky/skyDriver.ts';
 import { factionSide } from '../ships/dress.ts';
 import { lanternsLit } from '../ships/lanterns.ts';
 import { hullOfCaptain } from '../ships/hulls.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** The least distance a hostile ship is sighted from, metres (crates/room/src/sighting.rs), read for a room that sends
  *  none. */
@@ -228,7 +229,7 @@ export class SeaWatch {
     const entered = words !== null && this.water !== null && words !== this.water;
     if (words !== null) this.water = words;
     if (nearest) this.said = { words: sightedWords(hostileName(nearest), apart(nearest, ship)), age: 0 };
-    else if (entered) this.said = { words: `Entering ${words}.`, age: 0 };
+    else if (entered) this.said = { words: `Entering ${inSentence(words)}.`, age: 0 };
   }
 
   /** What the line says now, or null once it has been held its while. */

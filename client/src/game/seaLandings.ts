@@ -7,7 +7,8 @@
 // ship docked sails out from its berth. And the confirmation's card, in the middle of the view.
 import type { Point2 } from '../overworld/ground.ts';
 import { coastPoint } from '../overworld/islandView.ts';
-import { nearestRegion, regionWords } from '../overworld/regions.ts';
+import { nearestRegion } from '../overworld/regions.ts';
+import { inSentence } from '../inSentence.ts';
 import type { Pick as Picked } from '../overworld/overworldPick.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
@@ -74,7 +75,7 @@ export function clickContext(
     // Judged where the ship would come in, the coast nearest the point, as the landing it asks is made there.
     regionOf: (point) => {
       const region = regions.length ? nearestRegion(regions, coastPoint(point, landmass.outline)) : null;
-      return region && { coast: regionWords(region.name), port: region === portRegion };
+      return region && { coast: inSentence(region.name), port: region === portRegion };
     },
   };
 }

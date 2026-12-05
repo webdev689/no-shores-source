@@ -14,6 +14,7 @@ import { askedKey } from '../controls.ts';
 import { missionOfGoal, mouthOf } from '../missions.ts';
 import { isExploreHub } from '../nodes.ts';
 import { beyond } from '../explore/pathwayGate.ts';
+import { inSentence } from '../../inSentence.ts';
 
 type Point = readonly [number, number];
 
@@ -95,9 +96,9 @@ export const LEGS = {
     if (PHONE.on) return 'Hold Ship to return to your ship';
     return `Hold ${askedKey('leave').replace(/ hold$/, '')} to return to your ship`;
   },
-  sail: (name: string) => `Sail to ${name}`,
-  gate: (name: string) => `Through the gate to ${name}`,
-  forest: (town: string) => `The forest past ${town}`,
+  sail: (name: string) => `Sail to ${inSentence(name)}`,
+  gate: (name: string) => `Through the gate to ${inSentence(name)}`,
+  forest: (town: string) => `The forest past ${inSentence(town)}`,
   anywhere: 'Anywhere',
   here: 'Anywhere here',
   search: 'None in sight: sail the open sea',

@@ -3,6 +3,8 @@
  * back at their ship on the sea, or over an island's side choosing where to land. Travel between them passes through
  * a loading veil. Pure: the page feeds it what happened and draws what it answers.
  */
+import { inSentence } from '../inSentence.ts';
+
 export type Flow =
   | { readonly mode: 'story' }
   | { readonly mode: 'loading'; readonly words: string; readonly then: Flow }
@@ -46,7 +48,7 @@ export type Happening =
 
 /** The first flow: the player arrives in a node, as they wash up on Overlook's shore. */
 export function arriving(node: string, name: string): Flow {
-  return { mode: 'loading', words: `Arriving at ${name}`, then: { mode: 'foot', node } };
+  return { mode: 'loading', words: `Arriving at ${inSentence(name)}`, then: { mode: 'foot', node } };
 }
 
 /** Whether the player is on the sea: sailing, or looking over an island's side to land; never between places. */
@@ -78,14 +80,14 @@ export function next(flow: Flow, happening: Happening): Flow {
       if (flow.mode !== 'landing' || flow.chosen !== happening.node) return flow;
       return {
         mode: 'loading',
-        words: `Landing at ${happening.name}`,
+        words: `Landing at ${inSentence(happening.name)}`,
         then: { mode: 'foot', node: happening.node },
       };
     case 'pass':
       if (flow.mode !== 'foot') return flow;
       return {
         mode: 'loading',
-        words: `${happening.into ? 'Entering' : 'Returning to'} ${happening.name}`,
+        words: `${happening.into ? 'Entering' : 'Returning to'} ${inSentence(happening.name)}`,
         then: { mode: 'foot', node: happening.node },
       };
     case 'join':
@@ -93,7 +95,7 @@ export function next(flow: Flow, happening: Happening): Flow {
       if (flow.mode !== 'foot' && flow.mode !== 'sea') return flow;
       return {
         mode: 'loading',
-        words: `Joining your company at ${happening.name}`,
+        words: `Joining your company at ${inSentence(happening.name)}`,
         then: { mode: 'foot', node: happening.node },
       };
     case 'aboard':
@@ -105,7 +107,7 @@ export function next(flow: Flow, happening: Happening): Flow {
       // node.
       const from = happening.kind === 'enter' && onTheSea(flow) ? flow.mode : 'foot';
       if (flow.mode !== from) return flow;
-      const words = `${happening.kind === 'enter' ? 'Entering' : 'Leaving'} ${happening.name}`;
+      const words = `${happening.kind === 'enter' ? 'Entering' : 'Leaving'} ${inSentence(happening.name)}`;
       return { mode: 'loading', words, then: { mode: 'foot', node: happening.node } };
     }
     case 'wiped':
@@ -113,13 +115,13 @@ export function next(flow: Flow, happening: Happening): Flow {
       if (flow.mode !== 'foot') return flow;
       return {
         mode: 'loading',
-        words: `Your company fell. Leaving ${happening.name}`,
+        words: `Your company fell. Leaving ${inSentence(happening.name)}`,
         then: { mode: 'foot', node: happening.node },
       };
     case 'surface': {
       // Out of a sea island's dungeon onto the sea, as a company that fell is taken out.
       if (flow.mode !== 'foot') return flow;
-      const words = `${happening.fell ? 'Your company fell. ' : ''}Leaving ${happening.name}`;
+      const words = `${happening.fell ? 'Your company fell. ' : ''}Leaving ${inSentence(happening.name)}`;
       return { mode: 'loading', words, then: { mode: 'sea' } };
     }
     case 'wash-up':
@@ -141,7 +143,7 @@ export function next(flow: Flow, happening: Happening): Flow {
       if (ashore)
         return {
           mode: 'loading',
-          words: `${why} Returning to ${ashore.name}`,
+          words: `${why} Returning to ${inSentence(ashore.name)}`,
           then: { mode: 'foot', node: ashore.node },
         };
       return { mode: 'loading', words: `${why} Returning to your ship`, then: { mode: 'sea' } };

@@ -158,10 +158,9 @@ export function thisWeekOf(
       yours: false,
     };
   });
-  // Each forest's at each tier, named as the forest's blocks are shown with its tier, and the hub town it lies past;
-  // a shut one says why in its gate's words.
-  const dungeons = drawn.ofTheDay.map(({ continent, hub, tier, depth, block }): WeekRow => {
-    const band = bandAt(drawn, continent, TIERS.indexOf(tier));
+  // Each forest's at each tier, named as the forest's blocks are shown with its tier, the hub town it lies past and its
+  // depth's levels; a shut one says why in its gate's words.
+  const dungeons = drawn.ofTheDay.map(({ hub, tier, depth, block, levels: band }): WeekRow => {
     const reason = gates?.day[TIERS.indexOf(tier)] ?? null;
     const shut = reason !== null;
     const about = `${named.place(hub)}’s forest${band ? ` · ${levelWords(band)}` : ''}`;

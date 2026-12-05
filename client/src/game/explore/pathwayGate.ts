@@ -13,6 +13,7 @@ import { askNode } from '../hudPieces.ts';
 import { type Mission, missionAt, missionOfGoal, mouthOf } from '../missions.ts';
 import { openGoals } from '../quests/questBook.ts';
 import type { NodeInfo } from '../worldData.ts';
+import { inSentence } from '../../inSentence.ts';
 
 /** How far either side of the arch's middle a body walking out counts as going through it: past its opening's half
  *  (3.2 m), so one brushing a jamb counts (m). */
@@ -80,10 +81,15 @@ const ALERT = 2;
 export const gateWords = (missions: readonly Pick<Mission, 'name'>[]) => {
   const [first, second] = missions;
   if (!second)
-    return { title: `Begin ${first?.name ?? ''}?`, line: 'Or ride on into the forest.', no: 'Ride on', yes: 'Begin' };
+    return {
+      title: `Begin ${inSentence(first?.name ?? '')}?`,
+      line: 'Or ride on into the forest.',
+      no: 'Ride on',
+      yes: 'Begin',
+    };
   return {
     ...{ title: 'Begin a mission?', line: 'Or ride on into the forest.', no: 'Ride on' },
-    ...{ yes: `Begin ${first?.name ?? ''}`, also: `Begin ${second.name}` },
+    ...{ yes: `Begin ${inSentence(first?.name ?? '')}`, also: `Begin ${inSentence(second.name)}` },
   };
 };
 

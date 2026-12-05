@@ -7,6 +7,7 @@ import type { GearState } from '../../network/gearMessages.ts';
 import type { Foot } from '../foot.ts';
 import type { ForestDoor, ForestDungeonDoor, ForestTract } from '../../rules/forestRules.ts';
 import type { NodeInfo } from '../worldData.ts';
+import { inSentence } from '../../inSentence.ts';
 
 /** The player's gear as their room last said it, online or alone: a trip is played alone too. */
 export function gearOf(foot: Foot | null): GearState | null {
@@ -81,8 +82,13 @@ export function wayOffer(
   if (way === 'on' && turned) return { words: TURNED, press: null };
   if (way === 'on') return shut ? { words: SHUT, press: null } : { words: 'Go on', press: 'on' };
   if (depth > 1 && back !== null && !turned)
-    return { words: `Back to ${back}`, under: `Hold to go home to ${home}`, press: 'back', hold: 'home' };
-  return { words: `Home to ${home}`, press: 'home' };
+    return {
+      words: `Back to ${inSentence(back)}`,
+      under: `Hold to go home to ${inSentence(home)}`,
+      press: 'back',
+      hold: 'home',
+    };
+  return { words: `Home to ${inSentence(home)}`, press: 'home' };
 }
 
 /** Where E held at a way in from a press has gone after `heldS` seconds, `held` whether it is held still: home once

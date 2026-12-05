@@ -341,7 +341,8 @@ impl Room {
         }
         let Some(ground) = self.ground_of(place, place.radius) else { return };
         let seed = self.world_seed ^ QUEST_STREAM ^ (key[0] << 16 | key[1] << 8 | key[2]) as u64;
-        if let Some(stood) = self.stand_arriving(ground, place.at, place.radius, &members, SPREAD, seed) {
+        let round = self.stands_round(place);
+        if let Some(stood) = self.stand_arriving(ground, round, place.radius, &members, SPREAD, seed) {
             self.quests.groups.push((key, stood));
         }
     }

@@ -155,12 +155,14 @@ impl Room {
     }
 
     /// The level a room's finds are of: its island's band's middle, else its garrison's highest, raised by its seas
-    /// as its foes are; at least 1.
+    /// as its foes are, and by its tier in a run whose foes stand as laid; at least 1.
     pub(crate) fn find_level(&self) -> u8 {
         let band = self.island.and_then(gear::world::island_levels);
         let middle = band.map(|(low, high)| low + high.saturating_sub(low) / 2);
         let garrisoned = self.garrison.iter().filter_map(|post| post.girds.first()).map(|&(level, _)| level).max();
-        self.at_seas(middle.or(garrisoned).unwrap_or(1)).max(1)
+        let level = middle.or(garrisoned).unwrap_or(1);
+        let as_laid = self.run.as_ref().is_some_and(|run| run.as_laid && run.foes_at.is_none());
+        if as_laid { self.difficulty.raise(level).max(1) } else { self.at_seas(level).max(1) }
     }
 
     /// The island's resource here, by its place in the catalogue's list: that of the island its nodes draw from

@@ -83,9 +83,9 @@ test('the Explore tile lands at its town', () => {
 
 test("the Explore tile names its forest's dungeons of the day, the block and depth to ride to, and the day's modifier", () => {
   const ofTheDay = [
-    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' },
-    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 13, block: 'The Stand' },
-    { continent: 'continent-1', hub: 'elsewhere', tier: 'abyss', depth: 22, block: 'Gorge' },
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood', levels: [2, 5] },
+    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 13, block: 'The Stand', levels: [11, 14] },
+    { continent: 'continent-1', hub: 'elsewhere', tier: 'abyss', depth: 22, block: 'Gorge', levels: [27, 30] },
   ];
   const modifiers = { 'burn-shadow': { name: 'Burn (Shadow)', words: '' } };
   const activities = { ofTheDay, dayModifier: 'burn-shadow', modifiers, bands: {} };
@@ -94,9 +94,16 @@ test("the Explore tile names its forest's dungeons of the day, the block and dep
     (entry) => entry.id === 'underbough',
   );
   assert.deepEqual(explore?.rows, [
-    ['Dungeons of the day', 'Hartswood · Depth 4, Normal dungeon; The Stand · Depth 13, Elite dungeon'],
+    ['Dungeons of the day', 'Hartswood · Depth 4, Normal dungeon\nThe Stand · Depth 13, Elite dungeon'],
     ['Today', 'Burn (Shadow)'],
   ]);
+  // Its card says each on a line of its own, under the row's name.
+  assert.deepEqual(explore?.glyphs[0]?.says.split('\n'), [
+    'Dungeons of the day',
+    'Hartswood · Depth 4, Normal dungeon',
+    'The Stand · Depth 13, Elite dungeon',
+  ]);
+  assert.equal(explore?.glyphs[1]?.says, 'Today: Burn (Shadow)', 'a row of one line after its name');
   assert.deepEqual(
     explore?.glyphs.map((glyph) => glyph.icon),
     ['dungeon', 'burn'],
