@@ -42,16 +42,31 @@ export function addPolygon(
   facing: Vector,
 ): void {
   const base = into.positions.length / 3;
-  corners.forEach((corner, k) => {
+  for (let k = 0; k < corners.length; k++) {
+    const corner = corners[k];
     into.positions.push(corner[0], corner[1], corner[2]);
     const normal = normals[k] ?? normals[0];
     into.normals.push(normal[0], normal[1], normal[2]);
     into.uvs.push(uvs[k][0], uvs[k][1]);
     into.layers.push(layer);
-  });
+  }
+  // As `dot(cross(minus(second, first), minus(third, first)), facing)`, in plain numbers: a city lays hundreds of
+  // thousands.
+  const first = corners[0];
   for (let k = 1; k + 1 < corners.length; k++) {
-    const turn = cross(minus(corners[k], corners[0]), minus(corners[k + 1], corners[0]));
-    if (dot(turn, facing) >= 0) into.indices.push(base, base + k, base + k + 1);
+    const second = corners[k];
+    const third = corners[k + 1];
+    const fromX = second[0] - first[0];
+    const fromY = second[1] - first[1];
+    const fromZ = second[2] - first[2];
+    const toX = third[0] - first[0];
+    const toY = third[1] - first[1];
+    const toZ = third[2] - first[2];
+    const turn =
+      (fromY * toZ - fromZ * toY) * facing[0] +
+      (fromZ * toX - fromX * toZ) * facing[1] +
+      (fromX * toY - fromY * toX) * facing[2];
+    if (turn >= 0) into.indices.push(base, base + k, base + k + 1);
     else into.indices.push(base, base + k + 1, base + k);
   }
 }

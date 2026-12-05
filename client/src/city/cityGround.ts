@@ -251,11 +251,16 @@ export function* clearedGroundSteps(
   ];
   const solids: Solid[] = [...plan.works, ...plan.landmark, ...plan.social.solids];
   type Entry = { rects: number[]; solids: number[]; clearings: number[]; ways: number[]; gardens: number[] };
-  const buckets = new Map<string, Entry>();
+  // By row, then column: numbers, never text, as nature asks thousands of points a tile.
+  const buckets = new Map<number, Map<number, Entry>>();
+  const bucketAt = (column: number, row: number) => buckets.get(row)?.get(column);
   const bucket = (column: number, row: number) => {
-    const key = `${column},${row}`;
-    let found = buckets.get(key);
-    if (!found) buckets.set(key, (found = { rects: [], solids: [], clearings: [], ways: [], gardens: [] }));
+    let found = bucketAt(column, row);
+    if (!found) {
+      found = { rects: [], solids: [], clearings: [], ways: [], gardens: [] };
+      const inRow = buckets.get(row) ?? new Map<number, Entry>();
+      buckets.set(row, inRow.set(column, found));
+    }
     return found;
   };
   const spread = (bounds: readonly number[], add: (entry: Entry) => void): void => {
@@ -267,6 +272,7 @@ export function* clearedGroundSteps(
   yield;
   const clearings = plan.clearings ?? [];
   const reaches = solids.map(solidReach);
+  const [cosines, sines] = [solids.map((solid) => Math.cos(solid.turn)), solids.map((solid) => Math.sin(solid.turn))];
   for (const [k, solid] of solids.entries()) {
     spread(
       [solid.at[0] - reaches[k], solid.at[1] - reaches[k], solid.at[0] + reaches[k], solid.at[1] + reaches[k]],
@@ -292,30 +298,41 @@ export function* clearedGroundSteps(
   }
   // Whether the point is within `out` of what one bucket holds: a box is grown by `out`, its corners square.
   const near = (entry: Entry, x: number, y: number, out: number): boolean => {
-    for (const k of entry.ways) {
-      const [fromX, fromY, toX, toY, reach] = lengths[k];
-      const [spanX, spanY] = [toX - fromX, toY - fromY];
+    // Counted loops, no iterator: this is asked of thousands of points a tile, from its first call.
+    for (let index = 0; index < entry.ways.length; index++) {
+      const way = lengths[entry.ways[index]!];
+      const fromX = way[0];
+      const fromY = way[1];
+      const toX = way[2];
+      const toY = way[3];
+      const reach = way[4];
+      const spanX = toX - fromX;
+      const spanY = toY - fromY;
       const span = spanX * spanX + spanY * spanY;
       const along = span > 0 ? Math.min(1, Math.max(0, ((x - fromX) * spanX + (y - fromY) * spanY) / span)) : 0;
       if (Math.hypot(x - fromX - spanX * along, y - fromY - spanY * along) <= reach + out) return true;
     }
-    for (const k of entry.rects) {
-      const rect = rects[k];
+    for (let index = 0; index < entry.rects.length; index++) {
+      const rect = rects[entry.rects[index]!];
       if (x >= rect[0] - out && x <= rect[2] + out && y >= rect[1] - out && y <= rect[3] + out) return true;
     }
-    for (const k of entry.clearings) {
-      const { at, radius } = clearings[k];
+    for (let index = 0; index < entry.clearings.length; index++) {
+      const { at, radius } = clearings[entry.clearings[index]!];
       if (Math.hypot(x - at[0], y - at[1]) <= radius + out) return true;
     }
-    for (const k of entry.solids) {
+    for (let index = 0; index < entry.solids.length; index++) {
+      const k = entry.solids[index]!;
       const solid = solids[k];
-      const [east, south] = [x - solid.at[0], y - solid.at[1]];
+      const east = x - solid.at[0];
+      const south = y - solid.at[1];
       if (solid.lean || solid.roll) {
         if (Math.hypot(east, south) <= reaches[k] + out) return true;
         continue;
       }
-      const [cosine, sine] = [Math.cos(solid.turn), Math.sin(solid.turn)];
-      const [across, along] = [east * cosine + south * sine, -east * sine + south * cosine];
+      const cosine = cosines[k]!;
+      const sine = sines[k]!;
+      const across = east * cosine + south * sine;
+      const along = -east * sine + south * cosine;
       if (Math.abs(across) <= solid.size[0] / 2 + out && Math.abs(along) <= solid.size[1] / 2 + out) return true;
     }
     return false;
@@ -333,14 +350,14 @@ export function* clearedGroundSteps(
     if (k % CLEARED_STEP === CLEARED_STEP - 1) yield;
   }
   const inGarden = (x: number, y: number, out: number) =>
-    (buckets.get(`${Math.floor(x / BUCKET_M)},${Math.floor(y / BUCKET_M)}`)?.gardens ?? []).some(
+    (bucketAt(Math.floor(x / BUCKET_M), Math.floor(y / BUCKET_M))?.gardens ?? []).some(
       (k) => inRing([x, y], gardens[k]) && offRing([x, y], gardens[k]) >= out,
     );
   // A crown reaching `out` is read in every bucket it spreads over.
   return (x, y, out = 0) => {
     for (let row = Math.floor((y - out) / BUCKET_M); row <= Math.floor((y + out) / BUCKET_M); row++)
       for (let column = Math.floor((x - out) / BUCKET_M); column <= Math.floor((x + out) / BUCKET_M); column++) {
-        const entry = buckets.get(`${column},${row}`);
+        const entry = bucketAt(column, row);
         if (entry && near(entry, x, y, out)) return true;
       }
     return !!ground && inDense([x, y], ground) && inRing([x, y], ground.inside) && !inGarden(x, y, out);

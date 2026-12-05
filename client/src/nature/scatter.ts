@@ -36,28 +36,48 @@ export interface ScatterGround {
 
 /** A 32-bit hash of whole numbers: every machine plants the same thing in the same slot. */
 export function hashOf(...values: readonly number[]): number {
-  let hash = 0x811c9dc5;
-  for (const value of values) {
-    hash = Math.imul(hash ^ (value | 0), 0x01000193);
-    hash ^= hash >>> 15;
-    hash = Math.imul(hash, 0x2c1b3c6d);
-    hash ^= hash >>> 12;
-  }
+  let hash = HASH_START;
+  for (const value of values) hash = mixed(hash, value);
+  return finished(hash);
+}
+
+/** The hash's start, one number's turn in it, and its end (`hashOf`). */
+const HASH_START = 0x811c9dc5;
+function mixed(hash: number, value: number): number {
+  hash = Math.imul(hash ^ (value | 0), 0x01000193);
+  hash ^= hash >>> 15;
+  hash = Math.imul(hash, 0x2c1b3c6d);
+  return hash ^ (hash >>> 12);
+}
+function finished(hash: number): number {
   hash = Math.imul(hash ^ (hash >>> 16), 0x297a2d39);
   return (hash ^ (hash >>> 15)) >>> 0;
 }
 
+/** `hashOf` of two, three or four numbers, making no list: the scatter asks them thousands of times a tile. */
+const hashOfTwo = (one: number, two: number) => finished(mixed(mixed(HASH_START, one), two));
+const hashOfThree = (one: number, two: number, three: number) =>
+  finished(mixed(mixed(mixed(HASH_START, one), two), three));
+const hashOfFour = (one: number, two: number, three: number, four: number) =>
+  finished(mixed(mixed(mixed(mixed(HASH_START, one), two), three), four));
+
 /** The `draw`th number in 0..1 drawn from a slot's hash. */
-const drawn = (seed: number, draw: number) => hashOf(seed, draw) / 4294967296;
+const drawn = (seed: number, draw: number) => hashOfTwo(seed, draw) / 4294967296;
 
 /** Value noise on a lattice `cellM` apart, 0..1, the same at a world point whoever asks. */
 function valueNoise(x: number, y: number, cellM: number, salt: number): number {
-  const [gridX, gridY] = [x / cellM, y / cellM];
-  const [column, row] = [Math.floor(gridX), Math.floor(gridY)];
-  const [across, down] = [smooth(0, 1, gridX - column), smooth(0, 1, gridY - row)];
-  const corner = (atX: number, atY: number) => hashOf(atX, atY, salt) / 4294967296;
-  const top = corner(column, row) + (corner(column + 1, row) - corner(column, row)) * across;
-  const bottom = corner(column, row + 1) + (corner(column + 1, row + 1) - corner(column, row + 1)) * across;
+  const gridX = x / cellM;
+  const gridY = y / cellM;
+  const column = Math.floor(gridX);
+  const row = Math.floor(gridY);
+  const across = smooth(0, 1, gridX - column);
+  const down = smooth(0, 1, gridY - row);
+  const northWest = hashOfThree(column, row, salt) / 4294967296;
+  const northEast = hashOfThree(column + 1, row, salt) / 4294967296;
+  const southWest = hashOfThree(column, row + 1, salt) / 4294967296;
+  const southEast = hashOfThree(column + 1, row + 1, salt) / 4294967296;
+  const top = northWest + (northEast - northWest) * across;
+  const bottom = southWest + (southEast - southWest) * across;
   return top + (bottom - top) * down;
 }
 
@@ -181,19 +201,19 @@ export function scatterTile(
   const salt = layer === 'tall' ? 1 : 2;
   const slots = ground.grows === false ? 0 : across * across;
   for (let index = 0; index < slots; index++) {
-    const seed = hashOf(tileX, tileY, salt, index);
+    const seed = hashOfFour(tileX, tileY, salt, index);
     const pick = drawn(seed, 0);
     if (pick >= total) continue;
-    const share = kinds.find((each) => pick < each.to);
+    let share: (typeof kinds)[number] | undefined;
+    for (let which = 0; which < kinds.length && !share; which++) if (pick < kinds[which]!.to) share = kinds[which];
     const kind = share && cast.kinds[share.kind];
     if (!share || !kind) continue;
     // A far tile keeps only the kinds drawn that far and the plants their thinning leaves, before the ground is read.
     if (far && (kind.reachM <= far.beyondM || drawn(seed, 8) >= far.keepBelow)) continue;
-    const [east, south] = [
-      ((index % across) + drawn(seed, 1)) * slot,
-      (Math.floor(index / across) + drawn(seed, 2)) * slot,
-    ];
-    const [x, y] = [tileX * TILE_M + east, tileY * TILE_M + south];
+    const east = ((index % across) + drawn(seed, 1)) * slot;
+    const south = (Math.floor(index / across) + drawn(seed, 2)) * slot;
+    const x = tileX * TILE_M + east;
+    const y = tileY * TILE_M + south;
     const here = ground.sample(x, y);
     const growth = growthAt(kind, here, groveAt(x, y), ground.snowM);
     if (((pick - share.from) / (share.to - share.from)) * mostGrowth(kind) >= growth) continue;
