@@ -60,9 +60,6 @@ pub struct Run {
     pub mission: Option<mission::Mission>,
     /// Saltfang's hidden mission: the Warrens' hollow wall, or the Worm's Throat behind it (`saltfang.rs`).
     pub saltfang: Option<saltfang::Saltfang>,
-    /// The patrol zone a patrol's dungeon belongs to, by its node's id, whose dyes its foes drop as the zone's own
-    /// (`Room::felled_zone`); none for any other run.
-    pub zone: Option<String>,
     /// Begun from the region panel (`regionDungeons.ts`): its end counts toward a quest's dungeon goal (`keep_cache`).
     pub region: bool,
 }
@@ -72,7 +69,7 @@ impl Run {
     /// more.
     #[must_use]
     pub fn today(patrol: &str, number: usize) -> Self {
-        Run { pays: Pays::Today { patrol: patrol.to_owned(), number }, zone: Some(patrol.to_owned()), ..Run::default() }
+        Run { pays: Pays::Today { patrol: patrol.to_owned(), number }, ..Run::default() }
     }
 
     /// Notes a clear counted toward an account's bounties on `day`: false for one counted already that day,

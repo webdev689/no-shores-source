@@ -44,10 +44,6 @@ pub enum Source {
     Event {
         zone: String,
     },
-    /// Found very rarely on a foe felled in a zone, by its node's id (`cosmetics::FELLED_CHANCE`).
-    Felled {
-        zone: String,
-    },
     /// Found very rarely as a barren block's waves are beaten in a hub town's forest, by the hub town's node id
     /// (`cosmetics::EVENT_CHANCE`).
     Waves {

@@ -29,21 +29,6 @@ fn each_dungeons_room_gives_from_its_own_content() {
 }
 
 #[test]
-fn a_patrols_dungeons_foes_drop_their_zones_dyes_as_its_own_do_and_no_other_dungeons() {
-    // The owner, asked whether foes inside the Saltgrass Downs' six dungeons count for Pale Gold: "Its dungeons too".
-    let patrol = |number| RunOf::Patrol { patrol: "saltgrass-downs".into(), number };
-    let run = |of: RunOf| Room::dungeon_run(&of, Difficulty::Normal, FRIDAY_NINE).expect("a run");
-    assert_eq!(run(patrol(1)).felled_zone(), Some("saltgrass-downs"), "a run of the Downs' dungeon");
-    let shared = Room::dungeon("saltgrass-downs", 0, None).expect("shared");
-    assert_eq!(shared.felled_zone(), Some("saltgrass-downs"), "the Downs' dungeon's shared room");
-    assert_eq!(
-        run(RunOf::Elite { place: "krakens-grotto".into() }).felled_zone(),
-        None,
-        "an Elite Dungeon is no zone's"
-    );
-}
-
-#[test]
 fn an_elite_dungeons_clear_lays_its_vestiges_and_items_from_its_content() {
     let mut paid = (0, 0);
     for place in ["krakens-grotto", "pearl-tomb", "cinder-deep", "hollow-crypt", "barrow-halls", "coral-halls"] {
