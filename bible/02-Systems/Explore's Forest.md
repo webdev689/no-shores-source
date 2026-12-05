@@ -12,6 +12,9 @@ code:
   - tools/islands/kits/wilds.py
   - crates/wilds/src/venture.rs#stop
   - crates/room-wasm/src/forest_door.rs#forest_tract_json
+  - crates/room/src/forest_mission.rs#mission_tract
+  - crates/room-wasm/src/forest_mission_door.rs#mission_tract_json
+  - client/src/game/explore/forestMission.ts#missionBlock
   - client/src/rules/forestRules.ts#startForestDoors
   - client/src/game/explore/forestIsle.ts#tractIsle
   - client/src/game/explore/forestPond.ts#pondField
@@ -192,6 +195,10 @@ The Beacon Shore's, past Underbough, is the first, built on Claude's calls ([[Ex
   solid. Its pictures are drawn through the game's own renderer from a rider's eye at the arrival, halfway along the
   trail, over the whole tract, or on foot at its pond's shore (`forestShot`, `tools/forestShots.json`,
   `tools/workShots.json`).
+- **A mission's block.** A house's second mission is run on one block of Underbough's forest, laid from its kind and
+  seed as any block is, the same every week ([[Dungeons]], "A house's mission out in the forest"): drawn and stood on
+  as a block, the room module laying it by the mission's id, but holding only the run's foes, at no depth of the
+  trip, its ways offering nothing.
 - **Straight into a block, alone.** Playing alone, the game page's address `?offline&at=<hub town>&forest=<depth>`
   stands the player in that block of the hub town's forest of this week by the rooms' clock, as if they had ridden
   there from the block before: they arrive in the hub town, and once they stand there on foot with their gear heard

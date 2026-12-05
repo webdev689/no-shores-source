@@ -428,7 +428,8 @@ Tithe Writes** (`veiled-quest`), each offered by its keeper at their counter in 
   Lamplighters Dawnflare at the first mission's boss and Mend at the second's, so a Lamplighter fells foes with it at
   the fifth step
   ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]).
-- **The missions** are the nine houses' missions under Underbough ([[Dungeons]], "A house's mission"), every player's
+- **The missions** are the nine houses' missions begun at Underbough's gate, the first and last under the forest and the
+  second out in it, on one block ([[Dungeons]], "A house's mission"), every player's
   (`live`); a mission's run holds only players pledged to its house. Each mission's fight is a task the tracker shows,
   as the story missions' are, its `clear` goal naming the mission's run, which is where a mission is begun from: the
   pathway gate's choice reads it there.

@@ -2,6 +2,7 @@
 type: system
 status: live
 code:
+  - crates/room/src/forest_mission.rs#forest_mission_run
   - crates/dungeon/src/lib.rs#of_patrol
   - crates/dungeon/src/hidden.rs#hidden_walls
   - crates/room/src/breakables.rs#Breakables
@@ -687,9 +688,10 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 - **A house's mission** ([[The Houses' Quests as Claude Shapes Them]]) is a story mission's run that names its house
   (`house`, its key in `content/gear/factions.json`), its id the key and its number (`stormcallers-1`). Its zone is
   Underbough, a hub town in no patrol, so its run takes its island from the region it stands in. The three houses'
-  missions of one number are laid alike (seed, styles, storeys: the file is refused otherwise), each dressed in its own
-  fights, places, boss and notice. Each is every player's (`live`), a step of its house's quest ([[Quests]], "The
-  houses' quests"): the first in the Caverns with the Cells last, the second in the Mines, the last in the Halls. Its
+  missions of one number are laid alike (seed, styles, storeys, block: the file is refused otherwise), each dressed in
+  its own fights, places, boss and notice. Each is every player's (`live`), a step of its house's quest ([[Quests]],
+  "The houses' quests"): the first in the Caverns with the Cells last, the second out in the forest (below, "A house's
+  mission out in the forest"), the last in the Halls. Its
   run keeps out a character pledged to another house (`Shut::House`, "Only the Lamplighters go in."); a test room lets
   its tester in. It is begun at the pathway gate, whose choice reads the mission from the quest's step (its `clear`
   goals name the run); its mouth, named for the mission, is laid at the gate as the story's are. A room server opens
@@ -712,6 +714,19 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   her within 30 m of her middle; aboard, or 8 s on wherever he stands, he is gone and his fight is cleared. The page
   leaves it only by the player's ship: out of it, or the company fallen, back aboard where the ship lies
   ([[Mission 2's Harbour Is Tollhaven, Kerra Comes Back on the Next Visit to Overlook, and Its Harbour Is Left by Ship]]).
+- **A house's mission out in the forest** (`forest_mission.rs`; [[The Houses' Quests as Claude Shapes Them]]): a
+  mission whose file names a `forest` (a kind of tract of its town's forest, by key) is laid on one block of that
+  forest, laid from that kind and the mission's seed ([[Explore's Forest]], "Laid each week"), the same every week and
+  for every house: the houses' second missions on a stand of great trees from seed 5. It lays no dungeon and names no
+  land and no style. Its fights stand at their places along the block's trail, at 30, 50 and 70 in a hundred of its
+  length, its boss's at 93, each place 16 m round; a player arrives at the block's arrival facing along the trail. It
+  is run as a run on land is (above): a mesh round each place, its foes on the rings round its middle, each fight
+  standing once those before it are cleared. The block holds the run's foes alone: no dead, no bands, no nodes, no
+  waves and no dungeon's door. A room server opens its run by name, from no file (`server/worker.ts`). The room module
+  lays the block for the page by the mission's id (`room_mission_tract`, `room_mission_heights`,
+  `crates/room-wasm/src/forest_mission_door.rs`), its places among it; the page draws it as a block of the forest is
+  drawn and predicts on its ground (`client/src/game/explore/forestMission.ts`), and the compass and the tracker point
+  at the run's marks as in a run under ground. The page leaves it under the town's gate, as a run under ground.
 - **Saltfang's hollow wall** (`saltfang.rs`; its quest in [[Quests]], "Atheric quests"). The Saltworm Warrens' run at
   Elite, and no other run or tier, stands a wall a worm bored hollow on a wall face its layout already has:
   `Dungeon::hollow_wall` draws it on the lane `hollow:<seed>` from the rock-backed sides of a room a walk reaches off

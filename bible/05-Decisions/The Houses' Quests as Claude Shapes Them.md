@@ -53,10 +53,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   fights, the places' names, the boss, the notice the boss's fall gives, the house's colours on the dressing, and the
   lines. The colours wait on the owner ([[Open Questions]]): a house's run stands its own foes and names, on the
   place's own dressing. Each is three fights, then the boss. The first is in the Caverns, its last block the Cells; the
-  last is in the Halls; both are under the forest. The second is out in the forest, laid from its blocks once they are
-  built. Claude's call: the forest's blocks are built, but a block is laid as one room of its own, with no run of
-  fights and a boss through it, so the second stays in the Mines until a mission's run can be laid on the forest's
-  blocks.
+  last is in the Halls; both are under the forest. The second is out in the forest, on one block of it laid the same
+  every week, its fights along its trail and its boss near its far end (Claude's calls in
+  [[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]).
 - **The bosses** are Elite Dungeons' wardens whose titles fit, and the High Assessor:
 
 | | First mission | Second mission | Last mission |
