@@ -323,8 +323,8 @@ function layMote(frame: Frame, from: Point, to: Point, along: number, stop: numb
 /** One line of a lash (its stem, or a prong from joint `first` of the whole lash on), stretch by stretch: a glow
  *  wavering afresh each frame round a body of dusk tapering in steps, with stars in it and light running down it from
  *  the hand, and licks of glow rising off it (its body lit, its light white-hot and whole, as its blow lands). A prong
- *  has no light, stars or licks, and its far half breaks up into dots of light. None of its stars or licks stands
- *  within `CLEAR_OF_EYE_M` of the eye. */
+ *  has no light, stars or licks, and its far half breaks up into dots of light. Within `CLEAR_OF_EYE_M` of the eye it
+ *  is its body and light alone: no glow, star or lick stands there. */
 function layLine(frame: Frame, line: readonly Point[], first: number, look: LashLook): void {
   const { seed, beat, thin, hot } = look;
   const prong = first > 0;
@@ -340,7 +340,9 @@ function layLine(frame: Frame, line: readonly Point[], first: number, look: Lash
     }
     const chance = hashOf(seed, whole, beat);
     const waver = chance < WAVER_EACH ? -1 : chance >= 1 - WAVER_EACH ? 1 : 0;
-    if (hashOf(seed, whole, beat, 3) >= look.ragged) laySpan(frame, from, to, (stretch.glow + waver) * thin, GLOW, 0);
+    const clear = apartFrom(frame.eye, from) > CLEAR_OF_EYE_M;
+    if (clear && hashOf(seed, whole, beat, 3) >= look.ragged)
+      laySpan(frame, from, to, (stretch.glow + waver) * thin, GLOW, 0);
     laySpan(frame, from, to, stretch.body * thin, STOPS[hot ? LIGHT : DARK] ?? GLOW, 0);
     if (prong) continue;
     const running = (((whole - beat * PULSE_SPEED) % PULSE_GAP) + PULSE_GAP) % PULSE_GAP;
@@ -354,10 +356,10 @@ function layLine(frame: Frame, line: readonly Point[], first: number, look: Lash
         NEARER_M,
       );
     const speck = hashOf(seed, whole, beat, 6);
-    if (!hot && speck < SPECKS && apartFrom(frame.eye, from) > CLEAR_OF_EYE_M)
+    if (!hot && speck < SPECKS && clear)
       layMote(frame, from, to, hashOf(seed, whole, beat, 7), speck < SPECKS / 3 ? HOT : LIGHT, thin);
     const licked = hashOf(seed, whole, beat, 4);
-    if (licked < LICKS * (1 - look.ragged) && apartFrom(frame.eye, from) > CLEAR_OF_EYE_M)
+    if (licked < LICKS * (1 - look.ragged) && clear)
       layLick(frame, from, hand, 3 + Math.floor(hashOf(seed, whole, beat, 5) * (LICK_PIXELS - 2)), thin);
   }
 }
@@ -503,7 +505,8 @@ export function shadowLashes(frame: Frame, spell: KeptSpell, { first, kept }: Wh
     const swinging = crack && throwing === left ? crack : null;
     const posed = swinging && heldCrack(swinging);
     const points = posed ? lashCracking(grip, ahead, posed.now, tip, rest, mine, SWUNG) : rest;
-    if (posed?.before) laySmear(frame, lashCracking(grip, ahead, posed.before, tip, rest, mine, BEFORE), thin);
+    // Through the caster's own eyes the afterimage would stand as a slab before the view.
+    if (posed?.before && !mine) laySmear(frame, lashCracking(grip, ahead, posed.before, tip, rest, mine, BEFORE), thin);
     const hot = !!swinging && crackFrame(swinging) === 2;
     const look = { seed: spell.id * 2 + (left ? 1 : 0), beat, thin, hot, forked };
     layLash(frame, points, { ...look, ragged: WIND_RAGGED * winding });

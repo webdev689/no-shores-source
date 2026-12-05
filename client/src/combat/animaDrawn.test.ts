@@ -402,6 +402,33 @@ const FISTS: readonly [Point, Point] = [
 ];
 const OWN_EYE: Point = [0, 0, 1.6];
 
+test('through the caster’s own eyes a crack leaves no smear, and near the eye a lash is its body and light alone', () => {
+  const laid = (eye: Point, view = {}) =>
+    looksOf().marks(
+      fightOf({ spells: withSpells(lashes()), own: { ...NONE, lashes: 500 }, action: crackAt(6) }),
+      eye,
+      0,
+      3,
+      null,
+      view,
+    );
+  // Each vertex's opacity, and how far it stands from `eye`.
+  const vertices = (out: readonly number[], eye: Point) =>
+    pointsOf(out).map((point, vertex) => ({
+      opacity: out[vertex * MARK_FLOATS + 6] ?? 0,
+      apart: Math.hypot(point[0] - eye[0], point[1] - eye[1], point[2] - eye[2]),
+    }));
+  const smeared = (opacity: number) => Math.abs(opacity - SMEARED) < 1e-6;
+  assert.ok(
+    vertices(laid([6, 3, 2]), [6, 3, 2]).some(({ opacity }) => smeared(opacity)),
+    'seen from aside, the pose before smeared',
+  );
+  const own = vertices(laid(OWN_EYE, { hands: FISTS, firstPerson: true }), OWN_EYE);
+  assert.ok(own.length > 0 && !own.some(({ opacity }) => smeared(opacity)), 'no smear through the own eyes');
+  const near = own.filter(({ apart }) => apart < 1.1);
+  assert.ok(near.length > 0 && near.every(({ opacity }) => opacity >= 1), 'nothing see-through near the eye');
+});
+
 test('through the caster’s own eyes the lashes at rest drape from the knuckles down to the ground 3 to 4 m ahead, in view', () => {
   const lash = lashMarks({ kind: 'idle' }, OWN_EYE, { hands: FISTS, firstPerson: true });
   const ahead = (point: Point) => -point[1];
