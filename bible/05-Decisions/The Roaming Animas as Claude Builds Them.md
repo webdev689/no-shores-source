@@ -56,7 +56,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 |---|---|
 | Forge moves | `hover` (hanging, the right hand aimed, the spark of the storm in its palm, four frames on each orb's beat), `suncall` (both arms swept up open to the sky, the head thrown back, held, lowered), `lashr` and `lashl` (thrown back over the shoulder, brought over, cracked out, followed through), with twins on the move for the call and the cracks. Until they are published for a figure, the cast's own move stands in |
 | Tempest | A ball of lightning crackling in the raised hand with arcs leaping off it, a ring of static on the ground under the caster and sparks dropping to it; each orb as Tempest's orbs looked, with a broken diamond blinking over the foe it makes for |
-| The lashes | Drawn by the page from the hands the forge poses: dusk two figure pixels wide with a light core, white-hot as they crack, forked at the tips, trailing behind at rest and swaying, flung back and up through a crack's first frames, straight out to the foe struck (or the full reach) as it lands, falling back after; a white-hot star where each crack lands |
+| The lashes | Drawn by the page from the hands the forge poses: cosmic wisps of dusk in held frames ([[The Shadow Lashes Are Cosmic Pixel-Art Wisps With a Frame Animation Feel]]), white-hot as they crack, forked at the tips, trailing behind at rest and swaying, flung back and up through a crack's first frames, straight out to the foe struck (or the full reach) as it lands, falling back after; a white-hot star where each crack lands |
 | First person, Tempest | The right casting hand alone, aimed, in Storm's light: loosed as each orb leaves, gathering, gathered |
 | First person, the call | Both casting hands raised into the fire pouring down onto them, held and lowered; the sun's shaft falls ahead, where the sun will ride |
 | First person, the lashes | Both fists up, glowing in dusk, the lashes drawn from their knuckles out into the world; each crack throws its fist up and down, the other lowered a little |
@@ -77,7 +77,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 
 | Call | Choice |
 |---|---|
-| The drawn hands | The storm and each lash are drawn from the drawn figure's own hand, read from the forge's points for the move, view and frame the figure shows (mirrored with its card), the palm or fist a hand's length on from the wrist along the forearm; the keys stand in only until the points have come or where they lack the move. Other players' figures the same |
+| The drawn hands | The storm and each lash are drawn from the drawn figure's own hand, read from the forge's points for the move, view and frame the figure shows (mirrored with its card), the palm or fist half a hand on from the wrist along the forearm, its middle, so a cocked wrist still keeps it in the hand; the keys stand in only until the points have come or where they lack the move. Other players' figures the same |
 | The crosshair | Under Tempest and the Lashes the crosshair shows, the plain one shown when no weapon sets its own, in third and first person and in the prologue |
 | Facing aloft | Aloft, every page draws the caster facing the aim, as the rules hold it, so the storm sits at the drawn hand whichever way it faces |
 | Lifted with the hover | Whatever the page draws on or from a hovering player is lifted with them: their plate, Quicken's bolts, Arc Lash, a Linked beam |
