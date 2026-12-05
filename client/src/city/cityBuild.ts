@@ -16,7 +16,7 @@ import {
   type ModelKey,
   modelKeyOf,
 } from './cityModels.ts';
-import { footedModel, FOOTING_ARCHIVE, footingsOf, type Walls, wallsOf as buildingWalls } from './footings.ts';
+import { footedModel, FOOTING_ARCHIVE, footingSteps, type Walls, wallsOf as buildingWalls } from './footings.ts';
 import { emptyMesh, laidMeshSteps } from './mesh.ts';
 import { pictureBook, type PictureBook, type PictureWant } from './pictures.ts';
 import { CELL_M, cellCorner, type CityClimate, type CityPlan, type Solid, solidReach, type Wreck } from './plan.ts';
@@ -130,6 +130,16 @@ export function buildCity(plan: CityPlan, climate: CityClimate, tables: CityTabl
   return finished(cityBuildSteps(plan, climate, tables));
 }
 
+/** How many of a city's pieces are placed a step. */
+const PIECES_STEP = 1024;
+/** What each picture the tables name is used for (`pictureUses`), read once for the tables. */
+const usesKnown = new WeakMap<CityTables, ReturnType<typeof pictureUses>>();
+const usesOf = (tables: CityTables, forged: ForgedTables) => {
+  const known = usesKnown.get(tables) ?? pictureUses(forged);
+  usesKnown.set(tables, known);
+  return known;
+};
+
 /** Works out a city's drawing as `buildCity` does, a step at a time (`steps.ts`): a model, a piece's masses, a solid,
  *  a run of vertices. */
 export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: CityTables): Generator<void, CityData> {
@@ -160,6 +170,7 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     (plan.terraces ?? []).flatMap((run, terrace) => run.map((piece) => [piece, terrace] as const)),
   );
   for (const [number, piece] of (plan.pieces ?? []).entries()) {
+    if (number % PIECES_STEP === PIECES_STEP - 1) yield;
     const [column, row] = [
       Math.floor((piece.at[0] - plan.grid.west) / CELL_M),
       Math.floor((piece.at[1] - plan.grid.north) / CELL_M),
@@ -181,7 +192,7 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     });
   }
   yield;
-  const footings = footingsOf(
+  const footings = yield* footingSteps(
     plan.works,
     placedPieces.map((piece) => ({
       place: { east: piece.at[0] + origin[0], south: piece.at[1] + origin[1], up: piece.at[2], yaw: piece.at[3] },
@@ -233,7 +244,7 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     props: tables.props,
     roomkit: tables.roomkit ?? {},
   } as unknown as ForgedTables;
-  const uses = pictureUses(forged);
+  const uses = usesOf(tables, forged);
   yield;
   const chalky = [...plan.landmark, ...plan.works, ...plan.social.solids].some((solid) => solid.material === 'chalk');
   // grass and stone: the plates' ground, the lawns' turf
@@ -244,12 +255,15 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
     (archive, record) => [...(uses.get(`${archive}.${record}`) ?? [])],
     chalky,
   );
+  yield;
   // A building on its footing wears the city's stone under its walls, as the footing's solid would.
   const stone = book.pictures[book.materials.stone] ?? { width: 64, height: 64 };
-  keys.forEach((key, k) => {
+  for (const [k, key] of keys.entries()) {
     const [model, walls] = [models[k], wallsOf(Number(key.split(':')[1]))];
-    if (model && walls && /:footed|^footing:/.test(key)) models[k] = footedModel(model, walls, stone);
-  });
+    if (!model || !walls || !/:footed|^footing:/.test(key)) continue;
+    models[k] = footedModel(model, walls, stone);
+    yield;
+  }
   const layerOf = (archive: number, record: number) =>
     archive === FOOTING_ARCHIVE ? book.materials.stone : book.layerOf(archive, record);
 

@@ -33,7 +33,7 @@ import {
 import type { CityDrawer, CityFrame, CityShot } from './cityDrawer.ts';
 import { CityPainter, type PaintProgress, painting } from './painter.ts';
 import type { ModelEntry } from './cityModels.ts';
-import { standIn } from '../standIns.ts';
+import { behindVeil, standIn } from '../standIns.ts';
 import { PICTURE_LAYERS } from './pictures.ts';
 import { glowLights } from './cityLights.ts';
 import { type CityClimate, type CityPlan } from './plan.ts';
@@ -53,9 +53,11 @@ const VIEW_BYTES = CITY_VIEW_BYTES;
 /** How long a frame may spend building a city while an older one stands drawn, milliseconds: the old is drawn until
  *  the new is whole, so no one waits on it. Overlook's takes about a second of steps, so about 500 frames. */
 export const CITY_SLICE_MS = 2;
-/** How long a frame may spend building a city while none stands: the player waits on this one behind the veil, which
- *  shows nothing it would cost, so Overlook's stands in about 40 frames while the veil keeps moving. */
+/** How long a frame may spend building a city while none stands: behind a veil the player waits on it, and the veil
+ *  shows nothing it would cost, so Overlook's stands in about 40 frames while the veil keeps moving; seen (the
+ *  intro's dawn, a city sailed up to), it keeps the frames whole, and stands in about 120. */
 export const CITY_FIRST_SLICE_MS = 24;
+export const CITY_SEEN_SLICE_MS = 8;
 
 /** Whatever of the GPU's a city makes, let go with it. */
 type Owned = { destroy(): void };
@@ -181,7 +183,7 @@ export class CityView implements CityDrawer {
     if (modulesMissed()) void loadModules();
     if (this.begun && modulesMended(this.begun.stood) !== this.begun.mended) this.begun.again();
     try {
-      this.keepBuilding(this.drawn ? CITY_SLICE_MS : CITY_FIRST_SLICE_MS);
+      this.keepBuilding(this.drawn ? CITY_SLICE_MS : behindVeil() ? CITY_FIRST_SLICE_MS : CITY_SEEN_SLICE_MS);
     } catch (error) {
       console.error('the city could not be built:', error);
     }

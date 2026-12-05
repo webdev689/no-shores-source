@@ -10,7 +10,7 @@ import type { Shot } from '../camera.ts';
 import { boundWord } from '../controls.ts';
 import type { Hearing } from '../audio/music/directorLaw.ts';
 import { READY_WAIT_S } from '../flow.ts';
-import { drawnWhole } from '../../standIns.ts';
+import { drawnWhole, setBehindVeil } from '../../standIns.ts';
 import { type Beat, SCENE, type Tick } from './beat.ts';
 import { HOME_S, homeRail, type IslandFrame, islandFrame, shipsOff, titleEye } from './introShots.ts';
 import { sung } from './music.ts';
@@ -245,6 +245,8 @@ export class Intro implements Beat {
         // black lifts on is drawn, and its morning laid, until the town stands. Past a second the logo shows over it,
         // but not under the character screen. The town waits as long as the game's veil does at most.
         if (this.since < SKIP_BLACK_S) return this.lastShot ?? lens(railShot(homeRail(frame), 0, LENS.fov));
+        // Under the black no one sees the frames: the town may take more of each (`standIns.ts`).
+        setBehindVeil(true);
         this.layHome();
         screen.fade(0, 0, 'white');
         const waited = this.since - SKIP_BLACK_S;

@@ -5,7 +5,7 @@
 // its texels, ragged and soft, in its own ground's grain.
 import { claimField, type Grid, type Wing } from './claimField.ts';
 import type { Square, Way } from '../city/plan.ts';
-import { inDense, inRing, ROAD_BAND_M, type TownGround } from '../city/townGround.ts';
+import { inDense, ROAD_BAND_M, type TownGround } from '../city/townGround.ts';
 import { layoutBounds, type NodeLayout, PATH_WIDTH_M } from '../layout/layouts.ts';
 import type { GroundPaint } from '../terrain/groundColour.ts';
 
@@ -111,39 +111,62 @@ export function paintOfLayouts(
   const texels = new Uint8Array(width * height * channels);
   // the flags' channel outside throughout: the fourth byte of each little-endian word
   if (channels === CHANNELS) new Uint32Array(texels.buffer).fill(0xff000000);
-  // Each texel keeps the largest distance any feature gives it: the union of every path and street.
+  // Each texel keeps the largest distance any feature gives it: the union of every path and street. A city's window
+  // holds some 16 million texels and its yards and ways visit tens of millions, so these loops make nothing a texel.
   const lay = (channel: number, column: number, row: number, metres: number) => {
-    if (column < 0 || row < 0 || column >= width || row >= height) return;
-    const value = Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
+    const value = byteOf(metres);
     const index = (row * width + column) * channels + channel;
     if (channel === FLAGS) texels[index] = Math.min(texels[index], 255 - value);
     else if (value > texels[index]) texels[index] = value;
   };
-  const texelOf = (x: number, y: number) => [(x - west) / texelM - 0.5, (y - north) / texelM - 0.5] as const;
+  const columnOf = (x: number) => (x - west) / texelM - 0.5;
+  const rowOf = (y: number) => (y - north) / texelM - 0.5;
   /** Lays the texels within `half` of a line from `from` to `to` (a point, for a round spot) in a channel. */
   const layLine = (channel: number, from: readonly number[], to: readonly number[], half: number) => {
-    const [lowX, lowY] = texelOf(Math.min(from[0], to[0]) - half - REACH_M, Math.min(from[1], to[1]) - half - REACH_M);
-    const [highX, highY] = texelOf(
-      Math.max(from[0], to[0]) + half + REACH_M,
-      Math.max(from[1], to[1]) + half + REACH_M,
-    );
-    for (let row = Math.max(0, Math.floor(lowY)); row <= Math.min(height - 1, Math.ceil(highY)); row++)
-      for (let column = Math.max(0, Math.floor(lowX)); column <= Math.min(width - 1, Math.ceil(highX)); column++) {
-        const [x, y] = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM];
-        lay(channel, column, row, half - offLine([x, y], from, to));
+    const reach = half + REACH_M;
+    const first = Math.max(0, Math.floor(rowOf(Math.min(from[1], to[1]) - reach)));
+    const last = Math.min(height - 1, Math.ceil(rowOf(Math.max(from[1], to[1]) + reach)));
+    const [left, right] = [
+      Math.max(0, Math.floor(columnOf(Math.min(from[0], to[0]) - reach))),
+      Math.min(width - 1, Math.ceil(columnOf(Math.max(from[0], to[0]) + reach))),
+    ];
+    const spanX = to[0] - from[0];
+    const spanY = to[1] - from[1];
+    const across = Math.hypot(spanX, spanY) * reach;
+    for (let row = first; row <= last; row++) {
+      const y = north + (row + 0.5) * texelM;
+      // A texel further than `reach` from the line through the span lays nothing: along a slanting span only the
+      // band round it is read, a texel more either side.
+      let [start, end] = [left, right];
+      if (spanY !== 0) {
+        const lean = (y - from[1]) * spanX;
+        const [one, two] = [from[0] + (lean - across) / spanY, from[0] + (lean + across) / spanY];
+        start = Math.max(left, Math.floor(columnOf(Math.min(one, two))) - 1);
+        end = Math.min(right, Math.ceil(columnOf(Math.max(one, two))) + 1);
       }
+      for (let column = start; column <= end; column++)
+        lay(channel, column, row, half - offSpan(west + (column + 0.5) * texelM, y, from, to));
+    }
   };
   /** Lays the texels inside a square's ring (its corners in turn), and the fade round it, in a channel. */
   const layRing = (channel: number, ring: readonly (readonly [number, number])[]) => {
-    const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
-    const [lowX, lowY] = texelOf(Math.min(...eastings) - REACH_M, Math.min(...southings) - REACH_M);
-    const [highX, highY] = texelOf(Math.max(...eastings) + REACH_M, Math.max(...southings) + REACH_M);
-    for (let row = Math.max(0, Math.floor(lowY)); row <= Math.min(height - 1, Math.ceil(highY)); row++)
-      for (let column = Math.max(0, Math.floor(lowX)); column <= Math.min(width - 1, Math.ceil(highX)); column++) {
-        const point = [west + (column + 0.5) * texelM, north + (row + 0.5) * texelM] as const;
-        const edge = Math.min(...ring.map((from, k) => offLine(point, from, ring[(k + 1) % ring.length])));
-        lay(channel, column, row, inRing(point, ring) ? edge : -edge);
+    let [lowX, lowY, highX, highY] = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const point of ring) {
+      [lowX, lowY] = [Math.min(lowX, point[0]), Math.min(lowY, point[1])];
+      [highX, highY] = [Math.max(highX, point[0]), Math.max(highY, point[1])];
+    }
+    const last = Math.min(height - 1, Math.ceil(rowOf(highY + REACH_M)));
+    const right = Math.min(width - 1, Math.ceil(columnOf(highX + REACH_M)));
+    for (let row = Math.max(0, Math.floor(rowOf(lowY - REACH_M))); row <= last; row++) {
+      const y = north + (row + 0.5) * texelM;
+      for (let column = Math.max(0, Math.floor(columnOf(lowX - REACH_M))); column <= right; column++) {
+        const x = west + (column + 0.5) * texelM;
+        let edge = Infinity;
+        for (let k = 0; k < ring.length; k++)
+          edge = Math.min(edge, offSpan(x, y, ring[k], ring[(k + 1) % ring.length]));
+        lay(channel, column, row, inRingAt(x, y, ring) ? edge : -edge);
       }
+    }
   };
   if (walled) layTownGround(walled, { west, north, texelM, width, height }, [texels, channels], layRing);
   for (const laid of [...near, ...(towned ? [towned] : [])]) {
@@ -192,7 +215,6 @@ function layTownGround(
   [texels, channels]: [Uint8Array, number],
   layRing: (channel: number, ring: readonly (readonly [number, number])[]) => void,
 ): void {
-  const value = (metres: number) => Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
   // the yards round the dense middle's buildings
   for (const yard of ground.yards) layRing(0, yard);
   for (const market of ground.markets) layRing(1, market);
@@ -222,7 +244,7 @@ function layTownGround(
             ? Math.hypot(Math.max(pastAlong, 0), Math.max(pastAcross, 0))
             : Math.max(pastAlong, pastAcross);
         if (out >= REACH_M) continue;
-        const most = value(out);
+        const most = byteOf(out);
         const slot = (row * width + column) * channels;
         texels[slot] = Math.min(texels[slot], most);
         texels[slot + 1] = Math.min(texels[slot + 1], most);
@@ -232,17 +254,30 @@ function layTownGround(
   }
 }
 
+/** The byte a distance is held in, metres: 128 at the edge, 32 a metre, held between 0 and 255. */
+function byteOf(metres: number): number {
+  return Math.max(0, Math.min(255, Math.round(128 + metres * (128 / REACH_M))));
+}
+
 /** How far a point (`x`, `y`) lies from the line between two points. */
 function offSpan(x: number, y: number, from: readonly number[], to: readonly number[]): number {
-  const [spanX, spanY] = [to[0] - from[0], to[1] - from[1]];
+  const spanX = to[0] - from[0];
+  const spanY = to[1] - from[1];
   const length = spanX * spanX + spanY * spanY;
   const along = length > 0 ? Math.min(1, Math.max(0, ((x - from[0]) * spanX + (y - from[1]) * spanY) / length)) : 0;
   return Math.hypot(x - from[0] - spanX * along, y - from[1] - spanY * along);
 }
 
-/** How far a point lies from a line between two points. */
-const offLine = (point: readonly number[], from: readonly number[], to: readonly number[]) =>
-  offSpan(point[0], point[1], from, to);
+/** Whether a point (`x`, `y`) lies inside a ring, as townGround.ts `inRing` reads it. */
+function inRingAt(x: number, y: number, ring: readonly (readonly number[])[]): boolean {
+  let inside = false;
+  for (let k = 0, last = ring.length - 1; k < ring.length; last = k++) {
+    const a = ring[k];
+    const b = ring[last];
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+  }
+  return inside;
+}
 
 /** A layout whose brief gives it chalk and whose claim is known: that claim and its wings. */
 function chalkOf(layout: NodeLayout) {

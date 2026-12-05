@@ -323,13 +323,15 @@ export function* clearedGroundSteps(
   // In the dense middle the wild grows only in the gardens, a crown wholly inside one; past it, anywhere off what
   // stands.
   const ground = townGround(plan);
+  yield;
   const gardens = ground?.gardens ?? [];
-  gardens.forEach((ring, k) => {
+  for (const [k, ring] of gardens.entries()) {
     const [eastings, southings] = [ring.map((point) => point[0]), ring.map((point) => point[1])];
     spread([Math.min(...eastings), Math.min(...southings), Math.max(...eastings), Math.max(...southings)], (entry) =>
       entry.gardens.push(k),
     );
-  });
+    if (k % CLEARED_STEP === CLEARED_STEP - 1) yield;
+  }
   const inGarden = (x: number, y: number, out: number) =>
     (buckets.get(`${Math.floor(x / BUCKET_M)},${Math.floor(y / BUCKET_M)}`)?.gardens ?? []).some(
       (k) => inRing([x, y], gardens[k]) && offRing([x, y], gardens[k]) >= out,

@@ -58,33 +58,44 @@ export function isFootingOf(solid: Solid, place: Placement, walls: Walls): boole
   );
 }
 
+/** How far a metre's key reaches each way, metres: 2^20, past any landmass; and how many solids or places are
+ *  read a step. */
+const METRE_KEY_SPAN = 1 << 20;
+const FOOTING_STEP = 512;
+
 /** The footings among `solids` under the buildings placed, each building's by its place in `places`: a solid is one
- *  building's at most. Solids are found by the metre they stand in. */
-export function footingsOf(
+ *  building's at most. Solids are found by the metre they stand in, a few thousand solids or places a step
+ *  (`steps.ts`). */
+export function* footingSteps(
   solids: readonly Solid[],
   places: readonly { readonly place: Placement; readonly walls: Walls | null }[],
-): Map<number, number> {
-  const byMetre = new Map<string, number[]>();
-  solids.forEach((solid, k) => {
-    const key = `${Math.round(solid.at[0])},${Math.round(solid.at[1])}`;
+): Generator<void, Map<number, number>> {
+  // A metre's key: its easting and southing in one number, within a thousand kilometres each way of the world's
+  // corner, so a city's tens of thousands of solids make no key of text.
+  const keyOf = (east: number, south: number) => (east + METRE_KEY_SPAN) * METRE_KEY_SPAN * 2 + south + METRE_KEY_SPAN;
+  const byMetre = new Map<number, number[]>();
+  for (const [k, solid] of solids.entries()) {
+    const key = keyOf(Math.round(solid.at[0]), Math.round(solid.at[1]));
     const list = byMetre.get(key) ?? [];
     list.push(k);
     byMetre.set(key, list);
-  });
+    if (k % FOOTING_STEP === FOOTING_STEP - 1) yield;
+  }
   const found = new Map<number, number>();
   const taken = new Set<number>();
-  places.forEach(({ place, walls }, k) => {
-    if (!walls) return;
+  for (const [k, { place, walls }] of places.entries()) {
+    if (k % FOOTING_STEP === FOOTING_STEP - 1) yield;
+    if (!walls) continue;
     const middle = toWorld(place, [(walls[0] + walls[2]) / 2, 0, (walls[1] + walls[3]) / 2]);
     const [east, south] = [Math.round(middle[0]), Math.round(middle[1])];
     for (let row = south - 1; row <= south + 1; row++)
       for (let column = east - 1; column <= east + 1; column++)
-        for (const solid of byMetre.get(`${column},${row}`) ?? [])
+        for (const solid of byMetre.get(keyOf(column, row)) ?? [])
           if (!taken.has(solid) && !found.has(k) && isFootingOf(solids[solid], place, walls)) {
             found.set(k, solid);
             taken.add(solid);
           }
-  });
+  }
   return found;
 }
 
