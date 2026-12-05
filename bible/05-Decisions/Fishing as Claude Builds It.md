@@ -58,3 +58,6 @@ and the owner may change any of it. How it works is in [[Fishing]].
 | A rod skin on the page | Shown on the float's cap, the line's own colour kept; the rod in the hand waits on a forge render |
 | The cast offered under way | Offered off the deck as at rest, the sea judging the ship's rest and saying why it refuses |
 | Her wares running past the screen | A fade at the foot of their scroll, and at its head once scrolled, at her counter alone, as a phone's menu page fades |
+| A land cast refused | Its answer's words under the prompt for 3 s, as a line lost is told: "No room for more.", "Cast at the water." |
+| The Fishing card's catch zone | "Widens the catch zone to 6.0 degrees either side of the look.", at the character's level |
+| Fish that bite anywhere | "Every water", on the Fish tab's heading and on each card |
