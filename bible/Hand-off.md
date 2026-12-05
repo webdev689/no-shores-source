@@ -25,6 +25,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #373 Hand-off: #370 merged and deployed
 - #394 Kit: a cargo under a caller's flock of the build lock runs at once
+- #396 The Pathway Gate asks on every walk out and turns back on a no; a dungeon's veins are drawn again
 
 ## Built
 
@@ -251,6 +252,11 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **The horse heard after leaving the forest**: traced through the page (each way out of a block, the walker on
+  foot at each arrival, every horse cue a one-shot of at most 3.4 s) and in a scratch test, with no way found for the
+  player's own horse to be heard after the forest. Underbough's own ambience plays a horse and carriage ("cart", about
+  0.4 a minute by day, 15 to 60 m off), and another rider within 40 m is heard. What would settle it: the way out
+  taken (home, a dungeon's door, the ship) and the sound (hooves keeping pace, a snort, a cart going by).
 - **A check that opens the built game**: #369 merged with CI green while the game threw on its first frames (the
   forest's layer, and E with no node in reach); no check runs the built page. Proposed: CI opens it offline at the
   intro and a hub for about 20 s and fails on any uncaught error, as the perf probe does by hand. A new check needs
