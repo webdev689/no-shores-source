@@ -54,7 +54,7 @@ const BANDS: Readonly<Record<FishKind['band'], string>> = {
 
 /** Where and when a fish bites, as one line: "Cold shores", "Off the deck, at night", "Off the deck, in a school". */
 export function bitesWords(fish: FishKind): string {
-  const where = fish.place === 'deck' ? 'Off the deck' : fish.place === 'any' ? 'Any water' : BANDS[fish.band];
+  const where = fish.place === 'deck' ? 'Off the deck' : fish.place === 'any' ? 'Every water' : BANDS[fish.band];
   const when = [
     fish.hours === 'night' ? 'at night' : null,
     fish.weather === 'storm' ? 'in a storm' : null,
