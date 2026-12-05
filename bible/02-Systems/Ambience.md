@@ -72,7 +72,8 @@ places ([[Music and Ambience Come From DFO's Synthesiser]]), its every sound a F
   of the next post's diggers, iron on rock (the smith's anvil heard low, and metal far off), called at its room's middle
   a step or two about (the `picks` spot), heard within 55 m until the listener comes into that room or a fight is on
   (`picks`), so they are heard ahead before the diggers are seen and stop as the fight begins; a post its company has
-  cleared, as the player's story keeps the fights cleared (`clearedFights`), is heard no more that trip, though the
+  cleared, as the player's story keeps the fights cleared (`clearedFights`; in a house's mission, the house's quest,
+  `laneOfRun`), is heard no more that trip, though the
   listener never came into it; and, near the dig, the hum from the pit standing at it through its panner (the Spire's
   crystal hum, heard whole within 6 m) with the low drone under it, rising from 40 m out to its whole at the pit
   (`hum`), ice ringing and cracking in the cold there, and all of it quiet once the boss has fallen (the portal home

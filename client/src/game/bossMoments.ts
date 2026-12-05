@@ -12,7 +12,7 @@ import { panShot, type Shot } from './camera.ts';
 import { motionReduced } from '../plus/kit.ts';
 import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { type DungeonLayout, floorOf, STOREY_M } from './dungeonLayout.ts';
-import { type Mission, MISSIONS } from './missions.ts';
+import { type Mission, MISSIONS, missionOfGoal } from './missions.ts';
 import { atFight, fighting, type LandPlace, PostMoments, thereOf } from './postMoments.ts';
 import { met, walked } from './quests/questBook.ts';
 
@@ -193,6 +193,17 @@ export class BossMoments {
     this.called.clear();
     this.posts.forget();
   }
+}
+
+/** The lane of a character's quests a mission's run reads (`mission` its id): the house's quest's where that quest
+ *  names the run (its house's missions), else the story's. */
+export function laneOfRun(
+  lanes: { readonly story?: QuestState | null; readonly quest?: QuestState | null } | null | undefined,
+  mission: string | undefined,
+): QuestState | null | undefined {
+  const quest = mission === undefined ? undefined : walked(lanes?.quest)?.quest;
+  const names = quest?.tasks.some((task) => task.goals.some((goal) => missionOfGoal(goal)?.id === mission));
+  return names ? lanes?.quest : lanes?.story;
 }
 
 /** The places of a mission's fights a story has seen cleared: each `clear` goal of its tasks before the one it is at,
