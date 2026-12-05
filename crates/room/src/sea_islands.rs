@@ -67,6 +67,17 @@ pub struct SeaIsland {
 /// A ship as the islands see it: its player, where it is, and the course it sails.
 type ShipAndCourse = (PlayerId, [f64; 2], Vec<[f64; 2]>);
 
+/// What the sea keeps of its islands past its room's restart (a deploy, or its object let go): each standing island's
+/// number, seed and middle, each account's landing (its island's number and the landing's own), and the last numbers
+/// handed out. Who found which is not kept: a player's number is the room's.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct KeptIslands {
+    pub islands: Vec<(u32, u64, [f64; 2])>,
+    pub landed: Vec<(String, u32, u32)>,
+    pub next_id: u32,
+    pub landings: u32,
+}
+
 /// Every island standing, the draws they are rolled from, and each player's found ones.
 #[derive(Debug)]
 pub struct Islands {
@@ -312,6 +323,43 @@ impl Sea {
     /// Holds an island while players stand ashore on it, its room's word: whether it stands.
     pub fn hold_ashore(&mut self, id: u32, seed: u64) -> bool {
         self.islands.hold_ashore(id, seed, self.clock)
+    }
+
+    /// What the sea keeps of its islands past a restart.
+    #[must_use]
+    pub fn islands_kept(&self) -> KeptIslands {
+        let islands = &self.islands;
+        KeptIslands {
+            islands: islands.standing.iter().map(|island| (island.id, island.seed, island.at)).collect(),
+            landed: islands.landed.iter().map(|(account, &(id, landing))| (account.clone(), id, landing)).collect(),
+            next_id: islands.next_id,
+            landings: islands.landings,
+        }
+    }
+
+    /// Raises again the islands a sea kept before its restart (`islands_kept`), each built from its seed and middle as
+    /// it was rolled and held from now, and each account's landing on one raised. An island whose number already
+    /// stands, or whose place is in no water, is left.
+    pub fn raise_islands(&mut self, kept: &KeptIslands) {
+        for &(id, seed, at) in &kept.islands {
+            if self.islands.by_id(id).is_some() {
+                continue;
+            }
+            let Some((water, levels)) = self.chart.water(at) else { continue };
+            let Some(mut island) = self.islands.island(seed, at, (water.continent, water.holder, levels)) else {
+                continue;
+            };
+            (island.id, island.held_at) = (id, self.clock);
+            self.islands.standing.push(island);
+        }
+        let islands = &mut self.islands;
+        islands.next_id = islands.next_id.max(kept.next_id);
+        islands.landings = islands.landings.max(kept.landings);
+        for (account, id, landing) in &kept.landed {
+            if islands.standing.iter().any(|island| island.id == *id) {
+                islands.landed.entry(account.clone()).or_insert((*id, *landing));
+            }
+        }
     }
 
     /// The standing island whose door leads into the dungeon room `room` (`dungeon_room`, its name at Normal): a sea

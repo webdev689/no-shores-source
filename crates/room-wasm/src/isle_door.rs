@@ -5,7 +5,8 @@
 use crate::{Opened, hand_over, keep, with_open};
 use isle::Plan;
 use room::Room;
-use serde::Deserialize;
+use room::sea::islands::KeptIslands;
+use serde::{Deserialize, Serialize};
 use std::cell::RefCell;
 
 thread_local! {
@@ -222,6 +223,60 @@ pub fn sea_landed(id: u32, seed: u64, account: &str) -> u32 {
     let landed =
         with_open(|opened| if let Opened::Sea(sea) = opened { sea.islands().landed(id, seed, account) } else { None });
     landed.flatten().unwrap_or(0)
+}
+
+/// What the open sea keeps of its islands past its room's restart (`Sea::islands_kept`), as JSON its host stores.
+#[derive(Debug, Deserialize, Serialize)]
+struct Kept {
+    islands: Vec<(u32, u64, [f64; 2])>,
+    landed: Vec<(String, u32, u32)>,
+    next: u32,
+    landings: u32,
+}
+
+/// What the open sea keeps of its islands past its room's restart, as JSON (`Kept`); empty with no sea open.
+#[must_use]
+pub fn sea_islands_kept() -> String {
+    let kept = with_open(|opened| match opened {
+        Opened::Sea(sea) => {
+            let KeptIslands { islands, landed, next_id, landings } = sea.islands_kept();
+            serde_json::to_string(&Kept { islands, landed, next: next_id, landings }).ok()
+        }
+        _ => None,
+    });
+    kept.flatten().unwrap_or_default()
+}
+
+/// Raises on the open sea the islands it kept before its room restarted (`sea_islands_kept`): false with no sea open,
+/// or for a word that does not read.
+#[must_use]
+pub fn sea_raise_islands(text: &[u8]) -> bool {
+    let Ok(Kept { islands, landed, next, landings }) = serde_json::from_slice::<Kept>(text) else { return false };
+    let kept = KeptIslands { islands, landed, next_id: next, landings };
+    let raised = with_open(|opened| match opened {
+        Opened::Sea(sea) => {
+            sea.raise_islands(&kept);
+            true
+        }
+        _ => false,
+    });
+    raised.unwrap_or(false)
+}
+
+/// What the open sea keeps of its islands (`sea_islands_kept`), packed as `hand_over` packs.
+#[unsafe(no_mangle)]
+pub extern "C" fn room_sea_islands_kept() -> u64 {
+    hand_over(sea_islands_kept().into_bytes())
+}
+
+/// Raises the islands kept as written at `address` on the open sea (`sea_raise_islands`): 1 if it did, else 0.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes, as `reserve` gives.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn room_sea_raise_islands(address: *const u8, length: usize) -> u32 {
+    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
+    u32::from(sea_raise_islands(unsafe { std::slice::from_raw_parts(address, length) }))
 }
 
 /// Turns on the open island room's check of landings (`Room::check_landings`), or lands `account` on it once checked

@@ -844,6 +844,12 @@ so every decision is Rust and the shell only carries bytes and time.
   opens for it where no one has joined it since an eviction or a deploy, so its gate answers as it stood. Each run a
   gate shuts again, cleared or its day out, the accounts forget (`forgetRun`), so its company's next Launch starts a
   new one ([[Breaches]]).
+- **The sea's islands** outlive its room the same way, under `sea-islands` (`server/seaKept.ts`, `islands_kept`):
+  each standing island's number, seed and middle, each account's landing on one, and the last numbers handed out.
+  They are raised again as the sea opens, built from their seeds as they were rolled and held from then, and stored
+  each second they changed and as the sea's last player leaves. Who found which is not kept. A word from an island's
+  room or its dungeon to a sea no one has joined since an eviction or a deploy opens it, so an island stood on through
+  a restart, and its dungeon's door, still answer.
 - A full room closes the socket saying so (1013, "the room is full"), and so does one past its sockets, 64, the
   sea's guard, or a run's eight: the socket is taken only to be closed, since a page never reads a refused upgrade's
   status. A locked node's room takes no one, at any seas: the room answers every join with none and says why
