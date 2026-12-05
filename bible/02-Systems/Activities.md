@@ -319,7 +319,7 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
   hours of play a week.
 - **A node gathered** gives its skill's yield ([[Life Skills]], "How many") at skill level 0, as no skill's level
   follows a player's, with no clean act but a fish's, always landed clean: a resource node over the nine islands'
-  resources, each as likely, 2.43. Forager's and a Rich Seam's one more are not counted.
+  resources, each as likely, 2.43. Forager's one more is not counted.
 - **The times** are named constants, each saying where it was measured: one scripted player in the room crate
   (`room::band_measure_tests::measure_the_pace`, held whole, walking to the nearest foe by the navmesh, and swinging
   every half second) took 12 s a foe on the open land, 28 s in a patrol's dungeon over 17 foes and 27 s in an Elite
