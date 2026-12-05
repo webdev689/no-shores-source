@@ -74,11 +74,14 @@ fn a_foe_counts_for_the_arts_step_only_when_a_spell_of_the_quests_own_house_fell
         "node": "forest", "art": true }));
     let mut room = node_room("forest", &[]);
     room.set_quest_defs(defs);
-    let player = joined(&mut room, &on_it(defs), [0.0, 0.0]);
+    // A Stormcaller who holds every Art, Divine's beside the Storm.
+    let mut caster = on_it(defs);
+    caster.arts.earned = None;
+    let player = joined(&mut room, &caster, [0.0, 0.0]);
     felled_by(&mut room, player, BlowKind::Spell(1));
     assert_eq!(counted(&room, defs, player), 1, "a Tempest's strike");
-    felled_by(&mut room, player, BlowKind::Spell(4));
-    assert_eq!(counted(&room, defs, player), 1, "a Sunwell's, another house's spell, counts for nothing");
+    felled_by(&mut room, player, BlowKind::Spell(6));
+    assert_eq!(counted(&room, defs, player), 1, "a Dawnflare's, another house's spell, counts for nothing");
     felled_by(&mut room, player, BlowKind::Spell(crate::atheric::CHAIN));
     felled_by(&mut room, player, BlowKind::Swing(combat::arms::Stroke::Down));
     assert_eq!(counted(&room, defs, player), 1, "the Atheric chain and a sword count for nothing");

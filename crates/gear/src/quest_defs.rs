@@ -235,8 +235,8 @@ impl QuestsDef {
 
     /// A house's quests, their tasks in the file's order: its Art given before either Tenet, each once (a house gives
     /// its Tenets in its own order, the Lamplighters' second, Dawnflare, first); every spell a task asks cast its
-    /// Art's, earned before that task (the Anima with the Art, each Tenet its own); and foes asked felled with the Art
-    /// only after the Art is given.
+    /// Art's, earned before that task (the Anima with the Art, each Tenet its own); foes asked felled with the Art
+    /// only after the Art is given; and every mission a goal names its house's own (the story's none's).
     fn house_problems(&self, faction: u8) -> Vec<String> {
         let tasks: Vec<&crate::quest_defs::TaskDef> =
             self.quests.iter().filter(|quest| quest.faction == faction).flat_map(|quest| &quest.tasks).collect();
@@ -252,8 +252,13 @@ impl QuestsDef {
             problems.push(format!("faction {faction}: its Art and its two Tenets come once each, the Art first"));
         }
         let spells = factions().faction(faction).and_then(|house| arts().art(house.art));
+        let key = factions().faction(faction).map(|house| house.key.as_str());
         for (at, task) in tasks.iter().enumerate() {
             for goal in &task.goals {
+                let mission = crate::missions::missions().missions.iter().find(|mission| mission.holds(&goal.goal));
+                if let Some(mission) = mission.filter(|mission| mission.house.as_deref() != key) {
+                    problems.push(format!("{}: mission {} is another house's", task.task, mission.id));
+                }
                 if let Goal::Kill(slay) = &goal.goal
                     && slay.art
                     && art.is_none_or(|given| given >= at)

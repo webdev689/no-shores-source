@@ -1,7 +1,7 @@
 //! The quests' file read and checked: every scene, node, place and spell it names is one; a goal's field missing, left
 //! over or of the wrong kind named as it is read; a value none of its own; quests chained one after another, a house
 //! with several; old task ids read as the task they became; its spells and rewards in their order; and each house's
-//! horde after its Art.
+//! horde after its Art; and each mission a goal names its quest's own house's.
 
 use crate::quests::{Event, Goal, GoalDef, QuestsDef, quests};
 
@@ -425,4 +425,19 @@ fn a_house_gives_its_art_before_either_tenet_each_once_and_asks_only_spells_and_
     };
     assert!(felled(1).is_empty(), "foes felled with the Art after its task");
     assert_eq!(felled(0).len(), 1, "foes felled with the Art in the Art's own task");
+}
+
+#[test]
+fn a_quests_mission_is_its_own_houses_and_the_storys_is_none_of_theirs() {
+    let named = |quest: usize, mission: &str| {
+        let def = crate::missions::mission(mission).expect("a mission of the file");
+        let mut file = small();
+        file["quests"][quest]["tasks"][0]["goals"] = serde_json::json!([{ "kind": "clear", "node": def.run_node(),
+            "place": def.fights[0].place, "text": "c" }]);
+        read(file).problems()
+    };
+    assert!(named(1, "stormcallers-1").is_empty(), "the Stormcallers' own");
+    assert_eq!(named(1, "veiled-1").len(), 1, "the Veiled's, on the Stormcallers' quest");
+    assert_eq!(named(1, "mission-1").len(), 1, "the story's, on a house's quest");
+    assert_eq!(named(0, "stormcallers-1").len(), 1, "a house's, on every house's");
 }
