@@ -70,7 +70,7 @@ test("inside, E by the exit door offers Leave; at an Elite Dungeon, an entrance'
   entrances.heard([100, 100, 0, 0, 0]);
   const outside = { dungeon: null, portalOpen: false, patrol: tomb, entrances, module: roomModule };
   const offer = tripAt(100, 102 + 2, outside, trips);
-  assert.equal(offer?.words, 'Enter The Pearl Tomb');
+  assert.equal(offer?.words, 'Enter the Pearl Tomb');
   assert.ok(offer?.at && Math.hypot(offer.at[0] - 100, offer.at[1] - 102) < 3, `its door's place: ${offer?.at}`);
   offer?.run();
   assert.equal(trips.asked[0], 'enter 0 The Pearl Tomb');

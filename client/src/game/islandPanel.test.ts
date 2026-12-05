@@ -256,7 +256,11 @@ test('every tile is the same size, and a click on one does what it does, the Pla
   assert.deepEqual(wordsIn(exploreTile ?? node), ['Underbough', 'Explore'], 'its title and kind');
   assert.deepEqual(wordsIn(byId(node, 'island:overlook-social') ?? node), ['Overlook', 'Port']);
   assert.deepEqual(wordsIn(byId(node, 'island:overlook-playlist') ?? node), ['Playlist'], 'its kind its title');
-  assert.match(exploreTile?.label ?? '', /Dungeons: Today's: Hartswood/, 'its details read out');
+  assert.match(
+    exploreTile?.label ?? '',
+    /Dungeons of the day: Hartswood · Depth 4, Normal dungeon/,
+    'its details read out',
+  );
   assert.ok(byId(node, 'island:back'));
 });
 
