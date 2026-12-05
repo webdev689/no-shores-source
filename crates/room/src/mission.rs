@@ -117,7 +117,7 @@ impl Room {
         if def.forest.is_some() {
             return Self::forest_mission_run(id, minute);
         }
-        // A patrol zone's island, or a hub town's: Underbough is in a region and in no patrol.
+        // Its hub town's island, by the region the town is in.
         let continent = world::regions::of_node(&def.node)?.island.as_str();
         let laid = mission_laid(def)?;
         let mut room = Self::dungeon_ground(&def.run_node(), &laid, Vec::new(), &[], Some(crate::run::Run::default()))?;
@@ -128,8 +128,8 @@ impl Room {
         room.quests.node = Some(def.run_node());
         room.quests.levels = gear::world::island_levels(continent);
         room.set_island(continent);
-        // Gated as its patrol zone's dungeons are, the prologue played first, not by its seas alone.
-        room.place = Some(gear::gate::Place::PatrolDungeon);
+        // Gated as a mission, the prologue played first, not by its seas alone.
+        room.place = Some(gear::gate::Place::Mission);
         let walks = crate::encounter_plan::walks(&laid);
         let (arrival, _) = laid.arrival();
         let rooms = fight_rooms(&laid);

@@ -511,15 +511,9 @@ test('the Test Ground’s room lays out its stall and nodes, and sends each play
   assert.equal(sea.furnish(course.stall, course.resources), false, 'a fleet keeps no gear');
 });
 
-test('a patrol’s dungeon opens from its patrol’s file; an Elite Dungeon’s node joins a player before its entrance, or not', () => {
+test('an Elite Dungeon’s node opens from its file, and its runs from their asks', () => {
   const room = startRoomDoor(compiled);
   const patrol = JSON.parse(nodeFile().text) as Record<string, unknown>;
-  assert.equal(room.openDungeon(JSON.stringify({ ...patrol, kind: 'mission' }), 0), false, 'a mission has none');
-  assert.equal(room.openDungeon(nodeFile().text, 6), false, 'a patrol has six');
-  assert.equal(room.openDungeon(nodeFile().text, 2), true);
-  assert.equal(room.difficulty(1), true, 'at the room name’s seas');
-  assert.equal(room.joinAt(0), 0, 'a dungeon has no entrances');
-  assert.notEqual(room.join(), 0);
   const ring = [
     [-800, -800],
     [800, -800],
@@ -584,16 +578,12 @@ test('a run’s room opens from its ask with its revives, and what is on reads a
   assert.deepEqual([laid.name, laid.style], ['Kraken’s Grotto', 'caverns']);
 });
 
-test('a patrol’s dungeon’s run opens only with its patrol’s file, and takes no player while the patrol is locked', () => {
+test('a patrol zone opens no dungeon’s run, with its file or without', () => {
   const ask = JSON.stringify({ dungeon: { patrol: 'saltgrass-downs', number: 0 }, tier: 1, minute: 29_919_420 });
-  const patrol = (locked: boolean) =>
-    JSON.stringify({ id: 'saltgrass-downs', kind: 'patrol', name: 'The Saltgrass Downs', locked });
+  const patrol = JSON.stringify({ id: 'saltgrass-downs', kind: 'patrol', name: 'The Saltgrass Downs', locked: false });
   const room = startRoomDoor(compiled);
-  assert.equal(room.openRun(ask), false, 'without its patrol’s file');
-  assert.equal(room.openRun(ask, patrol(true)), true);
-  assert.deepEqual([room.join(), room.refusal()], [0, 'The Saltgrass Downs is locked']);
-  assert.equal(room.openRun(ask, patrol(false)), true);
-  assert.notEqual(room.join(), 0);
+  assert.equal(room.openRun(ask), false);
+  assert.equal(room.openRun(ask, patrol), false);
 });
 
 test('the sea’s gate turns a character with no ship away in the page’s own words', () => {

@@ -1,25 +1,22 @@
-//! A dungeon for a browser, a patrol's, an Elite Dungeon's or one laid by a seed: its layout as the `dungeon` crate
-//! lays it, so a page draws it and predicts a body on it from the rules rather than from a copy of them. And the
-//! dungeon's room: opened from its patrol's node file, and a node's room joined before one of its entrances (or stood
-//! at its spawn after all, when the server learns the player did not come out of that entrance's dungeon).
+//! A dungeon for a browser, an Elite Dungeon's or one laid by a seed: its layout as the `dungeon` crate lays it, so a
+//! page draws it and predicts a body on it from the rules rather than from a copy of them. And a node's room joined
+//! before one of its entrances (or stood at its spawn after all, when the server learns the player did not come out
+//! of that entrance's dungeon).
 
-use crate::{NodeFile, Opened, keep, with_open};
+use crate::{Opened, with_open};
 use dungeon::{BLOCKS, Building, Cell, Dungeon, PartKind, Side, Sights, Spectacle, Vista};
-use room::{NodeKind, PlayerId, Room};
+use room::PlayerId;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-/// Which dungeon: its place's name, and either its patrol's id and its number among the patrol's, an Elite Dungeon's
-/// place (its node's id), the seed and the style's key it is laid by where no patrol lays it (a sea island's), a
-/// story mission's id (`content/quests/missions.json`), or the Elite Dungeon whose Worm's Throat it is (`throat`).
+/// Which dungeon: its place's name, and either an Elite Dungeon's place (its node's id), the seed and the style's key
+/// it is laid by (a sea island's, a forest block's), a story mission's id (`content/quests/missions.json`), or the
+/// Elite Dungeon whose Worm's Throat it is (`throat`).
 #[derive(Deserialize)]
 struct Asked {
-    patrol: Option<String>,
     mission: Option<String>,
     throat: Option<String>,
     name: String,
-    #[serde(default)]
-    number: usize,
     place: Option<String>,
     seed: Option<u32>,
     style: Option<String>,
@@ -38,17 +35,14 @@ const fn side_number(side: Side) -> u8 {
 }
 
 /// The seed and style of the dungeon an ask names and whether it is an Elite Dungeon, or None for an ask that does not
-/// read, a number past the patrol's dungeons, a place that is no Elite Dungeon, or a seed without a style that is one.
+/// read, a place that is no Elite Dungeon, or a seed without a style that is one.
 pub(crate) fn asked(text: &[u8]) -> Option<(u32, dungeon::Style, bool)> {
     let asked = serde_json::from_slice::<Asked>(text).ok()?;
-    let (seed, style) = match (asked.patrol, asked.place, asked.seed, asked.style) {
-        (_, Some(place), None, None) => {
+    let (seed, style) = match (asked.place, asked.seed, asked.style) {
+        (Some(place), None, None) => {
             return room::elite_laid(&place).map(|(seed, style)| (seed, style, true));
         }
-        (_, None, Some(seed), Some(key)) => (seed, dungeon::style_of(&key)?),
-        (Some(patrol), None, None, None) => {
-            (asked.number < dungeon::PER_PATROL).then(|| dungeon::of_patrol(&patrol, asked.number))?
-        }
+        (None, Some(seed), Some(key)) => (seed, dungeon::style_of(&key)?),
         _ => return None,
     };
     Some((seed, style, false))
@@ -513,22 +507,8 @@ pub(crate) fn lock_words(locked: bool, name: &str) -> Option<String> {
     locked.then(|| format!("{name} is locked"))
 }
 
-/// Opens the room of a patrol's dungeon by its number, from the patrol's node file's text: its garrison at the patrol's
-/// island band, and locked while its patrol is. Answers whether the text was a patrol's and the number one of its
-/// dungeons.
-pub fn open_dungeon(text: &[u8], number: usize) -> bool {
-    let Ok(node) = serde_json::from_slice::<NodeFile>(text) else { return false };
-    if node.kind != NodeKind::Patrol {
-        return false;
-    }
-    let Some(room) = Room::dungeon(&node.id, number, gear::world::island_levels(&node.continent)) else { return false };
-    let refusal = lock_words(node.locked, &node.name);
-    keep(Opened::Land { room: Box::new(room), node: None, refusal, sent: Box::default() });
-    true
-}
-
-/// A dungeon as JSON (`dungeon_json`), asked for by the JSON written at `address`, `length` bytes long: its patrol's
-/// id and name and its number, an Elite Dungeon's place and name, or a seed, a style and a name.
+/// A dungeon as JSON (`dungeon_json`), asked for by the JSON written at `address`, `length` bytes long: an Elite
+/// Dungeon's place and name, or a seed, a style and a name.
 ///
 /// # Safety
 /// `address` must point at `length` readable bytes, as `reserve` gives.
@@ -538,20 +518,8 @@ pub unsafe extern "C" fn room_dungeon(address: *const u8, length: usize) -> u64 
     crate::hand_over(dungeon_json(unsafe { std::slice::from_raw_parts(address, length) }).into_bytes())
 }
 
-/// Opens a patrol's dungeon's room from the patrol's node file's text written at `address`, `length` bytes long, by
-/// its number; 1 if it opened, 0 if not.
-///
-/// # Safety
-/// `address` must point at `length` readable bytes, as `reserve` gives.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn room_open_dungeon(address: *const u8, length: usize, number: u32) -> u32 {
-    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
-    let text = unsafe { std::slice::from_raw_parts(address, length) };
-    u32::from(usize::try_from(number).is_ok_and(|number| open_dungeon(text, number)))
-}
-
-/// A new player's number, standing before the door of the open patrol's entrance numbered `number`, facing away from
-/// it; 0 when the room is no patrol, has no such entrance, is full or its node is locked.
+/// A new player's number, standing before the door of the open node's entrance numbered `number`, facing away from
+/// it; 0 when the room has no such entrance, is full or its node is locked.
 #[unsafe(no_mangle)]
 pub extern "C" fn room_join_at(number: u32) -> PlayerId {
     with_open(|opened| match opened {

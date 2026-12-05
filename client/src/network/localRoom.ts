@@ -162,35 +162,18 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear, player, { minuteShift, held });
   }
 
-  /** Opens dungeon `number` of a patrol from the patrol's node file's text, from the compiled `room-wasm` module, its
-   *  player joined at its way in, its garrison at the voyage's `seas` as the patrol's; the player's own gear goes to
-   *  `gear`. */
-  static openDungeon(
-    module: WebAssembly.Module,
-    patrolText: string,
-    number: number,
-    snapshot: (snapshot: Snapshot) => void,
-    gear: (gear: GearMessage) => void = () => undefined,
-    seas = 0,
-  ): LocalRoom {
-    const door = startRoomDoor(module);
-    const opened = door.openDungeon(patrolText, number) && door.difficulty(seas);
-    if (!opened) throw new Error('the dungeon is not one a room can stand in');
-    return new LocalRoom(door, snapshot, gear);
-  }
-
-  /** Opens a dungeon's run from its ask and a patrol's dungeon's from its patrol's node file's text too (as
+  /** Opens a dungeon's run from its ask, and a story mission's on land from its land node's file's text too (as
    *  `RoomDoor.openRun` reads them) from the compiled `room-wasm` module, its player joined at its way in; the player's
    *  own gear goes to `gear`. */
   static openRun(
     module: WebAssembly.Module,
     ask: string,
-    patrolText: string,
+    nodeText: string,
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void = () => undefined,
   ): LocalRoom {
     const door = startRoomDoor(module);
-    if (!door.openRun(ask, patrolText)) throw new Error('the run is not one a room can stand in');
+    if (!door.openRun(ask, nodeText)) throw new Error('the run is not one a room can stand in');
     return new LocalRoom(door, snapshot, gear);
   }
 

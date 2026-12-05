@@ -6,7 +6,6 @@ code:
   - crates/room/src/horses.rs#Horse
   - crates/room/src/riding.rs#ride
   - crates/room/src/floor.rs#Floor
-  - crates/room/src/dungeon_room.rs#dungeon
   - crates/room/src/finds.rs#keep_finds
   - crates/room/src/find_holds.rs#open_find
   - crates/protocol/src/finds_wire.rs#chests_of
@@ -54,7 +53,6 @@ code:
   - tools/wireSizes.mjs
   - crates/room-wasm/src/lib.rs#room_input
   - crates/room-wasm/src/node_door.rs#open_node
-  - crates/room-wasm/src/dungeon_door.rs#open_dungeon
   - crates/room-wasm/src/dungeon_door.rs#room_join_at
   - crates/room-wasm/src/run_door.rs#open_run
   - crates/room-wasm/src/run_door.rs#activities_json

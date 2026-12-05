@@ -229,13 +229,13 @@ fn a_container_searched_a_second_and_a_half_beside_it_pays_less_than_a_chest_and
 
 #[test]
 fn every_dungeon_stands_a_chest_in_a_room_of_each_block_against_a_wall_clear_of_rock_and_every_solid() {
-    let patrols = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
+    let keys = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
     let (mut blocks, mut stood) = (0, 0);
-    for patrol in patrols {
-        for number in 0..dungeon::PER_PATROL {
-            let (seed, style) = dungeon::of_patrol(patrol, number);
+    for key in keys {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
             let laid = Dungeon::forge(seed, style);
-            let mut room = Room::dungeon(patrol, number, Some((5, 9))).expect("a patrol's dungeon");
+            let mut room = crate::test_dungeons::shared(key, number, Some((5, 9))).expect("a dungeon");
             let player = room.join().expect("space");
             room.tick();
             // The hidden vault's walls broken, so its chest is sent too.
@@ -245,8 +245,8 @@ fn every_dungeon_stands_a_chest_in_a_room_of_each_block_against_a_wall_clear_of_
             let chests = room.chests_for(player);
             // Every vault stands its chest, the hidden one's among them.
             let want = dungeon_chests(&laid) + laid.vaults.len();
-            assert!(room.finds.chests.iter().any(|chest| chest.hidden), "{patrol} {number}: the hidden vault's chest");
-            assert_eq!(chests.len(), want, "{patrol} {number}: a chest for each storey of each block and each vault");
+            assert!(room.finds.chests.iter().any(|chest| chest.hidden), "{key} {number}: the hidden vault's chest");
+            assert_eq!(chests.len(), want, "{key} {number}: a chest for each storey of each block and each vault");
             blocks += want;
             stood += chests.len();
             let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's ground") };
@@ -254,15 +254,12 @@ fn every_dungeon_stands_a_chest_in_a_room_of_each_block_against_a_wall_clear_of_
                 let cell = laid.cell_at([*x, *y, *z]);
                 let held = laid.room_at(cell).expect("in a room");
                 let floor = laid.floor_of(cell);
-                assert!(
-                    held != laid.way_in.room && held != laid.end(),
-                    "{patrol} {number}: not the way in's or the end"
-                );
+                assert!(held != laid.way_in.room && held != laid.end(), "{key} {number}: not the way in's or the end");
                 assert!((z - floor).abs() < 1e-9, "on its floor");
                 // Its back is against rock: a step behind it is no room's floor.
                 let behind = [x - libm::sin(*facing) * 0.8, y + libm::cos(*facing) * 0.8];
                 let back = laid.cell_at([behind[0], behind[1], *z]);
-                assert_eq!(laid.cells[back], dungeon::Cell::Rock, "{patrol} {number}: its back to the wall");
+                assert_eq!(laid.cells[back], dungeon::Cell::Rock, "{key} {number}: its back to the wall");
                 let along = [libm::cos(*facing) * 0.2, libm::sin(*facing) * 0.2];
                 assert!(
                     ground.clear_between(
@@ -271,12 +268,12 @@ fn every_dungeon_stands_a_chest_in_a_room_of_each_block_against_a_wall_clear_of_
                         CHEST_HALF_DEEP_M,
                         laid.storey_of(cell)
                     ),
-                    "{patrol} {number}: clear of rock and every solid"
+                    "{key} {number}: clear of rock and every solid"
                 );
             }
             let holders = laid.props.iter().filter(|prop| dungeon::models::holder(prop.model).is_some()).count();
             let searchable = room.searchables_for(player).len();
-            assert_eq!(searchable, holders.div_ceil(4).min(SEARCHABLE_MOST), "{patrol} {number}: a share");
+            assert_eq!(searchable, holders.div_ceil(4).min(SEARCHABLE_MOST), "{key} {number}: a share");
         }
     }
     assert_eq!(stood, blocks, "every one of these fifteen dungeons stands a chest a block storey and a vault's");
@@ -321,7 +318,7 @@ fn every_elite_dungeons_chests_keep_out_of_its_seals_rooms() {
 
 #[test]
 fn a_dungeons_chests_and_containers_are_drawn_again_as_its_garrison_stands_again() {
-    let mut room = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let mut room = crate::test_dungeons::shared("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     let player = room.join().expect("space");
     room.tick();
     let first: Vec<u32> = room.chests_for(player).into_iter().map(|(number, _)| number).collect();
@@ -343,10 +340,10 @@ fn a_dungeons_chests_and_containers_are_drawn_again_as_its_garrison_stands_again
     assert!(!drawn.is_empty() && drawn.iter().all(|number| !first.contains(number)), "drawn anew");
 }
 
-/// A patrol's first dungeon with a vault's chest stood in a room that holds a place against a wall, its foes all
+/// A test key's first dungeon with a vault's chest stood in a room that holds a place against a wall, its foes all
 /// fallen so none breaks an opening; its room, the vault's room and a player.
 fn vaulted() -> (Room, usize, PlayerId) {
-    let mut room = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let mut room = crate::test_dungeons::shared("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     let vault = *room.finds.vaults.first().expect("a vault its generator laid");
     let player = room.join().expect("space");
     room.tick();
@@ -374,7 +371,7 @@ fn open(room: &mut Room, player: PlayerId, number: u32) -> u32 {
 #[test]
 fn a_vaults_chest_stands_in_its_room_beside_a_chest_for_each_block_and_pays_the_most() {
     let (mut room, vault, player) = vaulted();
-    let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
+    let (seed, style) = crate::test_dungeons::drawn("saltgrass-downs", 0);
     let laid = Dungeon::forge(seed, style);
     let chests = room.chests_for(player);
     let vaults = laid.vaults.len();
@@ -478,12 +475,12 @@ fn a_hidden_vault_carved_one_cell_small_still_stands_its_chest() {
 
 #[test]
 fn a_searchable_container_in_the_hidden_vault_is_sent_to_no_page_until_a_wall_breaks() {
-    // The first patrol dungeon whose hidden vault stands a container, made searchable.
-    let patrols = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
-    let found = patrols.iter().flat_map(|patrol| (0..dungeon::PER_PATROL).map(move |number| (patrol, number)));
+    // The first drawn dungeon whose hidden vault stands a container, made searchable.
+    let keys = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
+    let found = keys.iter().flat_map(|key| (0..crate::test_dungeons::DRAWN).map(move |number| (key, number)));
     let (mut room, player, number) = found
-        .filter_map(|(patrol, number)| {
-            let mut room = Room::dungeon(patrol, number, Some((5, 9)))?;
+        .filter_map(|(key, number)| {
+            let mut room = crate::test_dungeons::shared(key, number, Some((5, 9)))?;
             let player = room.join()?;
             room.tick();
             let Floor::Dungeon(ground) = &room.floor else { return None };
@@ -518,7 +515,7 @@ fn a_searchable_container_in_the_hidden_vault_is_sent_to_no_page_until_a_wall_br
 #[test]
 fn a_container_searched_in_a_dungeon_pays_a_dungeons_search_and_one_on_the_open_land_its_own() {
     assert_eq!(open_land().0.finds.search_find(), Find::Search);
-    let dungeon = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let dungeon = crate::test_dungeons::shared("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     assert_eq!(dungeon.finds.search_find(), Find::DungeonSearch);
 }
 
@@ -533,7 +530,7 @@ fn an_account_whose_opened_finds_are_all_gone_is_forgotten() {
 #[test]
 fn where_a_dungeons_chests_stand_comes_from_the_rooms_loot_seed_so_no_player_foresees_it() {
     let places_of = |loot: u64| {
-        let mut room = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+        let mut room = crate::test_dungeons::shared("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
         room.reseed(loot, 1);
         room.tick();
         room.finds.chests.iter().map(|chest| chest.place).collect::<Vec<_>>()

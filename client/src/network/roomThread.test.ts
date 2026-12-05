@@ -153,24 +153,6 @@ test("a mission played alone stands its garrison at the voyage's seas, as the se
   thread.close();
 });
 
-test("a patrol's dungeon played alone stands at the voyage's seas too, as the server's room does", async () => {
-  joinedPort();
-  const [normal, elite]: Snapshot[][] = [[], []];
-  const plain = LocalRoom.openDungeon(compiled, patrol(), 0, (snapshot) => normal.push(snapshot));
-  const raised = await RoomThread.openDungeon(compiled, patrol(), 0, (snapshot) => elite.push(snapshot), undefined, 1);
-  for (let frame = 0; frame < 4; frame++) {
-    plain.pump(0.05);
-    raised.pump(0.05);
-    await settled();
-  }
-  await until(() => levels(elite).length > 0);
-  const plainLevels = levels(normal);
-  assert.ok(plainLevels.length > 0, "the dungeon's garrison stands");
-  const raisedEach = levels(elite).every((level, index) => level > (plainLevels[index] ?? level));
-  assert.ok(raisedEach && levels(elite).length === plainLevels.length, 'each foe raised at the elite seas');
-  raised.close();
-});
-
 test('a room that cannot open says why, and the game hears it as a failed opening', async () => {
   joinedPort();
   await assert.rejects(

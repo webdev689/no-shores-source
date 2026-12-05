@@ -177,10 +177,10 @@ fn a_chapter_laid_at_a_node_or_a_place_the_world_does_not_hold_is_said_to_lie_no
     let laid = LAID.get_or_init(|| {
         serde_json::from_str(
             r#"{ "categories": [{ "id": "c" }], "books": [{ "id": "b", "category": "c", "chapters": [
-                { "id": "barns", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Tithe Barns" } },
-                { "id": "typo", "found": { "kind": "place", "node": "saltgrass-down", "place": "The Tithe Barns" } },
+                { "id": "barns", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Old Beacon" } },
+                { "id": "typo", "found": { "kind": "place", "node": "saltgrass-down", "place": "The Old Beacon" } },
                 { "id": "lost", "found": { "kind": "place", "node": "saltgrass-downs", "place": "No Such Place" } },
-                { "id": "far", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Tithe Barns", "at": 9000 } }
+                { "id": "far", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Old Beacon", "at": 9000 } }
             ] }] }"#,
         )
         .expect("the sample reads")

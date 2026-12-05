@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds a scratch room.wasm for picturing dungeons headless (dungeon-plan.ts and encounter-plan.ts write the plans):
+# Builds a scratch room.wasm for picturing dungeons headless (encounter-plan.ts writes the plans):
 # never committed, it adds `room_qa_entrance(n)`, so a land room's next join stands before entrance n,
 # `room_qa_move(x, y)`, which stands every player of the open room there, `room_qa_freeze(on)`, which holds the
 # encounters' clock while the room ticks on (a moment held for a picture), and `room_qa_encounter(what, a, b)`, which

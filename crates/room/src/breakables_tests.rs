@@ -1,4 +1,4 @@
-//! The hidden vault's cracked walls in a patrol's dungeon room: solid to a body, a shot and a look while they stand,
+//! The hidden vault's cracked walls in a dungeon's room: solid to a body, a shot and a look while they stand,
 //! broken by a player's swing, arrow or ball and never by a foe's blow, the vault's chest shut until one is broken
 //! and paying the hidden vault's grade, and the walls standing again as the chests are drawn again, once no one
 //! stands in the vault or in a wall's place. Each Art that strikes breaks one too, on the Test Ground.
@@ -12,12 +12,12 @@ use combat::sight::{bearing, clear_line};
 use dungeon::{CELL_M, Dungeon, JAMB_DEPTH_M};
 use movement::Terrain;
 
-const PATROL: &str = "saltgrass-downs";
+const KEY: &str = "saltgrass-downs";
 
-/// A patrol's first dungeon's room with a player in it, its foes all fallen; its laid dungeon.
+/// A test key's first dungeon's room with a player in it, its foes all fallen; its laid dungeon.
 fn dungeon_room() -> (Room, Dungeon, PlayerId) {
-    let mut room = Room::dungeon(PATROL, 0, Some((5, 9))).expect("a dungeon");
-    let (seed, style) = dungeon::of_patrol(PATROL, 0);
+    let mut room = crate::test_dungeons::shared(KEY, 0, Some((5, 9))).expect("a dungeon");
+    let (seed, style) = crate::test_dungeons::drawn(KEY, 0);
     let player = room.join().expect("space");
     room.tick();
     for found in room.foes.values_mut() {
@@ -377,9 +377,9 @@ fn a_smashed_prop_stands_again_with_the_chests_but_never_round_a_foe_standing_in
 #[test]
 fn pots_urns_and_barrels_stand_in_corners_by_style_clear_of_the_way_doorways_kept_rooms_spaces_and_paths() {
     let (mut pots, mut barrels) = (0, 0);
-    for number in 0..dungeon::PER_PATROL {
-        let room = Room::dungeon(PATROL, number, Some((5, 9))).expect("a dungeon");
-        let (seed, style) = dungeon::of_patrol(PATROL, number);
+    for number in 0..crate::test_dungeons::DRAWN {
+        let room = crate::test_dungeons::shared(KEY, number, Some((5, 9))).expect("a dungeon");
+        let (seed, style) = crate::test_dungeons::drawn(KEY, number);
         let laid = Dungeon::forge(seed, style);
         let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
         for (kind, at, _) in ground.breakables().filter(|(kind, _, _)| matches!(kind, Kind::Clay | Kind::Barrel)) {
@@ -416,9 +416,9 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_clear_of_the_way_doorways_kep
 #[test]
 fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble() {
     let (mut bearing_smashable, mut kept) = (0, 0);
-    for patrol in ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"] {
-        for number in 0..dungeon::PER_PATROL {
-            let (seed, style) = dungeon::of_patrol(patrol, number);
+    for key in ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"] {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
             let laid = Dungeon::forge(seed, style);
             let ground = crate::dungeon_ground::DungeonGround::of_room(&laid, &[]).expect("its ground");
             let wood = ground.breakables().filter(|(kind, _, _)| *kind == Kind::Wood);
@@ -435,7 +435,7 @@ fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble()
                 });
                 let Some(under) = under else { continue };
                 bearing_smashable += usize::from(dungeon::models::wooden(laid.props[under].model));
-                assert!(!breaks.contains(&under), "{patrol} {number}: the piece under candles breaks");
+                assert!(!breaks.contains(&under), "{key} {number}: the piece under candles breaks");
                 kept += 1;
             }
         }

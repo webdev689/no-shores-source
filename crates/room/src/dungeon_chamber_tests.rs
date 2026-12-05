@@ -2,12 +2,14 @@
 //! movement crate climbs, runs into its pews, walks into a sunken ship's hold through its breach; no pot stands in one.
 
 use super::*;
+use ::foes::Rank::Miniboss;
+use ::foes::roster::REEVE;
 use dungeon::{ChamberKind, ChamberPiece, ChamberStands, STYLES, Side, storey_floor};
 use movement::{Body, Controls, Mode, TICK_SECONDS, TUNING, standing, step_body};
 
 const LEVELS: Option<(u8, u8)> = Some((10, 14));
 
-/// The first patrol's dungeon of the seeds whose chamber is of `kind`, and its room.
+/// The first dungeon of the seeds whose chamber is of `kind`, and its room.
 fn chambered(kind: ChamberKind) -> (Dungeon, Room) {
     let laid = (0..400_u32)
         .map(|seed| Dungeon::forge(seed, STYLES[seed as usize % STYLES.len()]))

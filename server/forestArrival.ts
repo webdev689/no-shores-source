@@ -38,10 +38,10 @@ export function tripOf(body: string | null): Trip | null {
   }
 }
 
-/** Whether `room` is the hub town `hub`'s own room: its node's, not a dungeon's, a run's or a guild's. */
+/** Whether `room` is the hub town `hub`'s own room: its node's, not a run's or a guild's. */
 function isHub(room: string | null, hub: string): boolean {
   const node = room?.startsWith('node-') ? nodeRoom(room.slice('node-'.length)) : null;
-  return node?.id === hub && node.dungeon === null && node.run === null && node.guild === null && node.seas === 0;
+  return node?.id === hub && node.run === null && node.guild === null && node.seas === 0;
 }
 
 /** Whether a kept character with the body `body` may come into the block's room `room` from `from` in the clock's

@@ -41,7 +41,7 @@ export const ROWS_A_PAGE = 14;
 /** The fewest a page shows, where the screen is too short for fourteen. */
 export const ROWS_LEAST = 6;
 
-/** Where a player is, in words: a node's name, a patrol's dungeon, and its difficulty past Normal; a region's
+/** Where a player is, in words: a node's name and its difficulty past Normal, an Elite Dungeon's run; a region's
  *  dungeon by its island and its tier past Normal; a Breach's run and its tier; at sea; or away. */
 export function placeWords(place: string | null): string {
   if (place === null) return 'Away';
@@ -55,7 +55,7 @@ export function placeWords(place: string | null): string {
   }
   const node = nodeOfRoom(place);
   if (!node) return 'Playing';
-  const { id, seas, dungeon, run, guild, breach } = node;
+  const { id, seas, run, guild, breach } = node;
   const city = id.endsWith('-social') ? id.slice(0, -'-social'.length) : id;
   const name = city.replace(
     /(^|-)([a-z])/g,
@@ -67,11 +67,10 @@ export function placeWords(place: string | null): string {
   if (run !== null && guild !== null)
     return [name, 'Guild dungeon', ...(seas === 'normal' ? [] : [tierName])].join(' · ');
   // An Elite Dungeon's run says which it is, the week's by its own tier.
-  if (run !== null && dungeon === null)
-    return [name, seas === 'normal' ? 'Elite Dungeon' : `${tierName} Dungeon of the week`].join(' · ');
+  if (run !== null) return [name, seas === 'normal' ? 'Elite Dungeon' : `${tierName} Dungeon of the week`].join(' · ');
   // "difficulty" keeps an Elite voyage apart from an Elite foe.
   const tier = seas === 'normal' ? [] : [`${tierName} difficulty`];
-  return [name, ...(dungeon === null ? [] : ['Dungeon']), ...tier].join(' · ');
+  return [name, ...tier].join(' · ');
 }
 
 /** A name with its guild's tag, as Destiny shows one: `Ada [SWK]`. */

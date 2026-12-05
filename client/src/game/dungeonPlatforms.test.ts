@@ -13,7 +13,7 @@ import { startCombatRules } from '../rules/combatRules.ts';
 import type { Body, MovementRules } from '../rules/movementRules.ts';
 import { ROOM_TICK_S } from '../sky/worldClock.ts';
 import { meshBuilder } from '../models/model.ts';
-import { askLayout, type Box, type DungeonLayout, seenBlocks } from './dungeonLayout.ts';
+import { askLayout, type Box, type DungeonLayout, seenBlocks, type StyleKey } from './dungeonLayout.ts';
 import { platformsMesh } from './dungeonJoins.ts';
 import type { PlatformLaid, SpaceLayout } from './dungeonPieces.ts';
 import {
@@ -37,22 +37,23 @@ const SKIP = 'room.wasm is not built: run `npm run wasm`';
 const NEAR = 1e-6;
 
 type Chasm = {
-  readonly ask: { readonly patrol: string; readonly name: string; readonly number: number };
+  readonly ask: { readonly seed: number; readonly style: StyleKey; readonly name: string };
   readonly layout: DungeonLayout;
   readonly space: SpaceLayout;
   readonly platform: PlatformLaid;
 };
 
-/** The first patrol's dungeon laid with a Chasm. */
+const STYLES = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines'] as const;
+
+/** The first seeded dungeon laid with a Chasm, each style in turn. */
 function chasmOf(): Chasm {
-  for (let nth = 0; nth < 40; nth += 1)
-    for (let number = 0; number < 6; number += 1) {
-      const ask = { patrol: `patrol-${nth}`, name: 'The Patrol', number };
-      const layout = askLayout(roomModule!, ask);
-      const space = (layout.spaces ?? []).find((each) => each.platform);
-      if (space?.platform) return { ask, layout, space, platform: space.platform };
-    }
-  throw new Error('no patrol dungeon with a Chasm');
+  for (let nth = 0; nth < 240; nth += 1) {
+    const ask = { seed: Math.imul(nth + 1, 2_654_435_761) >>> 0, style: STYLES[nth % STYLES.length]!, name: 'Test' };
+    const layout = askLayout(roomModule!, ask);
+    const space = (layout.spaces ?? []).find((each) => each.platform);
+    if (space?.platform) return { ask, layout, space, platform: space.platform };
+  }
+  throw new Error('no seeded dungeon with a Chasm');
 }
 
 const middleOf = ([minX, minY, maxX, maxY]: Box): [number, number] => [(minX + maxX) / 2, (minY + maxY) / 2];
@@ -198,39 +199,14 @@ test("a Chasm's platform grinds faintly as each glide starts and on through it, 
   assert.deepEqual(platformCues(layout, 0, ticksOf(2 * cycle)), [], 'none over a pause');
 });
 
-/** A patrol's node file, `id`'s, for a room to open its dungeons from. */
-function patrolNode(id: string): string {
-  const grid = (value: number) => ({
-    ...{ width: 4, height: 4, left_m: -2000, top_m: -2000, cell_m: 1000, first_column: 0, first_row: 0 },
-    data: Array<number>(16).fill(value),
-  });
-  const layers = { land: grid(10), lake_level: Array<number>(16).fill(0), rivers: [], roads: [], towns: [] };
-  const ground = { ...layers, coast: grid(5000), across: grid(-50), pads: [], seed: 7 };
-  const ring = [
-    [-200, -200],
-    [200, -200],
-    [200, 200],
-    [-200, 200],
-  ];
-  const head = {
-    id,
-    kind: 'patrol',
-    continent: 'continent-1',
-    ring,
-    spawns: [[0, 180]],
-    bounds: [-250, -250, 250, 250],
-  };
-  return JSON.stringify({ ...head, boxes: [], ground });
-}
-
 test('a player crosses a Chasm on its platform, the page predicting each tick as the room carries them', (context) => {
   if (!roomModule) return context.skip(SKIP);
   const { ask, space, platform } = chasmOf();
   const [near, far] = [space.ledges[platform.after]!, space.ledges[platform.after + 1]!];
   let fight: Fighting | null = null;
-  const room = LocalRoom.openDungeon(roomModule, patrolNode(ask.patrol), ask.number, (snapshot: Snapshot) =>
-    fight?.receive(snapshot),
-  );
+  // Its run's room at Normal, as a sea island's dungeon of the seed and style opens.
+  const run = { dungeon: { seed: ask.seed, style: ask.style, continent: 'continent-1' }, tier: 0, minute: 0 };
+  const room = LocalRoom.openRun(roomModule, JSON.stringify(run), '', (snapshot: Snapshot) => fight?.receive(snapshot));
   const rules = startCombatRules(roomModule);
   assert.ok(rules.setDungeon(ask), 'the page predicts on its dungeon');
   const fighting = new Fighting(rules, room);

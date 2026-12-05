@@ -3,7 +3,6 @@ type: system
 status: live
 code:
   - crates/room/src/forest_mission.rs#forest_mission_run
-  - crates/dungeon/src/lib.rs#of_patrol
   - crates/dungeon/src/hidden.rs#hidden_walls
   - crates/room/src/breakables.rs#Breakables
   - crates/dungeon/src/collapses.rs#bring_down
@@ -58,7 +57,6 @@ code:
   - client/src/game/dungeonLayout.ts#spansAt
   - crates/room-wasm/src/fighter_door.rs#set_dungeon
   - client/src/rules/dungeonRules.test.ts
-  - crates/room/src/dungeon_room.rs#dungeon
   - crates/room/src/run_room.rs#dungeon_run
   - crates/room/src/dungeon_room.rs#band_rooms
   - crates/room/src/dungeon_room.rs#keep_cache
@@ -69,10 +67,8 @@ code:
   - crates/room/src/entrances.rs#join_at
   - crates/room/src/entrances.rs#lay_elite_entrance
   - crates/navmesh/src/lib.rs#bake_anchored
-  - crates/room-wasm/src/dungeon_door.rs#open_dungeon
   - crates/room-wasm/src/dungeon_door.rs#room_join_at
   - server/roomNames.ts#nodeRoom
-  - client/src/game/dungeonLayout.ts#askDungeon
   - client/src/game/dungeonLayout.ts#askLayout
   - client/src/game/dungeonMesh.ts#dungeonMesh
   - client/src/game/dungeonView.ts#DungeonView
@@ -122,7 +118,6 @@ code:
   - client/src/game/entranceView.ts#entrancesModel
   - client/src/game/dungeonDig.ts#digOf
   - client/src/game/dungeonDigMesh.ts#layDig
-  - client/src/game/titheWorks.ts#layWorks
   - client/src/game/bossMoments.ts#BossMoments
   - client/src/game/postMoments.ts#PostMoments
   - crates/dungeon/src/warren.rs#carve_warren

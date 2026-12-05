@@ -3,13 +3,13 @@
 
 use crate::activities::Weekly;
 use crate::band::{
-    Hour, LEVELS, LOOT_BAND, PAY_BAND, deepest, depths, open_land, passage, patrol_dungeon, playlist, sea, week_dungeon,
+    Hour, LEVELS, LOOT_BAND, PAY_BAND, deepest, depths, open_land, passage, playlist, sea, week_dungeon,
 };
 use crate::playlist::Playlist;
 
 /// Every activity open at `level`, by name, its hour.
 fn activities(level: u8) -> Vec<(String, Hour)> {
-    let mut all = vec![("Patrol dungeon".to_owned(), patrol_dungeon(level)), ("Sea".to_owned(), sea(level))];
+    let mut all = vec![("Sea".to_owned(), sea(level))];
     for which in Playlist::ALL {
         all.extend(playlist(which, level).map(|hour| (which.name().to_owned(), hour)));
     }
@@ -44,23 +44,6 @@ fn every_activitys_hour_falls_in_the_band_against_the_open_lands_at_its_level() 
         }
     }
     assert!(outside.is_empty(), "outside the band {PAY_BAND:?}, {LOOT_BAND:?}:\n{}", outside.join("\n"));
-}
-
-#[test]
-fn the_passages_are_never_the_bands_top_at_every_level() {
-    // The passages never drop the most loot at any level, and at some level another activity pays more XP than their
-    // best depth, so they are never the go-to.
-    let mut topped = 0;
-    for level in LEVELS {
-        let all = activities(level);
-        let best = |passages: bool, pick: fn(&Hour) -> f64| {
-            let picked = all.iter().filter(|(name, _)| name.starts_with("Passages") == passages);
-            picked.map(|(_, hour)| pick(hour)).fold(if passages { 0.0 } else { pick(&open_land(level)) }, f64::max)
-        };
-        assert!(best(true, Hour::loot) < best(false, Hour::loot), "level {level}: the passages drop the most loot");
-        topped += usize::from(best(true, |hour| hour.xp) > best(false, |hour| hour.xp));
-    }
-    assert!(topped < LEVELS.len(), "the passages pay the most XP at every level");
 }
 
 #[test]

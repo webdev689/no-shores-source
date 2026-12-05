@@ -15,7 +15,7 @@ const LAND: [&str; 9] = [
 ];
 
 #[test]
-fn the_places_are_each_islands_patrols_and_elite_dungeons_as_its_land_file_holds_them() {
+fn the_places_are_each_islands_elite_dungeons_as_its_land_file_holds_them() {
     for (island, text) in ISLAND_PLACES.iter().zip(LAND) {
         let file: serde_json::Value = serde_json::from_str(text).expect("a land file");
         let ids = |kind: &str| -> Vec<String> {
@@ -23,14 +23,13 @@ fn the_places_are_each_islands_patrols_and_elite_dungeons_as_its_land_file_holds
             let of_kind = nodes.iter().filter(|node| node["kind"] == kind);
             of_kind.map(|node| node["id"].as_str().expect("an id").to_owned()).collect()
         };
-        assert_eq!(ids("patrol"), island.patrols, "{}", island.continent);
         assert_eq!(ids("dungeon"), island.elite.iter().map(|elite| elite.id).collect::<Vec<_>>());
     }
     assert_eq!(ISLAND_PLACES.map(|island| island.continent), crate::world::ISLANDS.map(|(id, ..)| id));
     assert_eq!(elite_dungeons().count(), 18);
     assert_eq!(island_of("saltworm-warrens").map(|island| island.continent), Some("continent-7"));
-    assert_eq!(island_of("saltgrass-downs").map(|island| island.continent), Some("continent-1"));
-    assert_eq!(elite_dungeon("saltgrass-downs"), None, "a patrol is no Elite Dungeon");
+    assert_eq!(island_of("overlook"), None, "a town is on no island the draws know");
+    assert_eq!(elite_dungeon("overlook"), None, "a town is no Elite Dungeon");
 }
 
 #[test]

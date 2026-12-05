@@ -11,8 +11,8 @@ type Move = ((f64, f64), (f64, f64), f64);
 
 #[test]
 fn the_prediction_walls_the_hidden_vaults_doorways_as_the_room_does_until_the_bits_say_they_broke() {
-    assert!(set_dungeon(br#"{"patrol":"saltgrass-downs","name":"The Saltgrass Downs","number":0}"#));
-    let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
+    assert!(set_dungeon(br#"{"seed":1626091779,"style":"sanctum","name":"The Sanctum"}"#));
+    let (seed, style) = (1_626_091_779, dungeon::style_of("sanctum").expect("a style"));
     let laid = Dungeon::forge(seed, style);
     let Some(Floor::Dungeon(mut room)) = Floor::of_dungeon_room(&laid, &[]) else { panic!("a dungeon's floor") };
     let hidden = laid.hidden.expect("a hidden vault");

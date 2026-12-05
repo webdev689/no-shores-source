@@ -6,12 +6,12 @@
 use super::*;
 use crate::encounters::encounters_tests::{elite_room, unseal};
 use crate::garrison::STAND_AGAIN;
-use crate::{EventKind, Floor, NodeKind, PlayerId, Room, RunOf, Section};
+use crate::{EventKind, Floor, NodeKind, PlayerId, Room, Section};
 use combat::Action;
 use combat::sight::{apart, bearing};
 use combat::tuning::RESPAWN;
 
-const PATROL: &str = "saltgrass-downs";
+const KEY: &str = "saltgrass-downs";
 const LEVELS: Option<(u8, u8)> = Some((10, 14));
 
 /// Kills every foe of a post's group still there.
@@ -42,9 +42,9 @@ fn told(room: &mut Room) -> Vec<f64> {
 
 #[test]
 fn a_dungeon_lays_a_checkpoint_in_the_doorway_each_band_s_room_is_entered_by_facing_into_it() {
-    let (seed, style) = dungeon::of_patrol(PATROL, 0);
+    let (seed, style) = crate::test_dungeons::drawn(KEY, 0);
     let laid = dungeon::Dungeon::forge(seed, style);
-    let room = Room::dungeon(PATROL, 0, LEVELS).expect("a patrol's dungeon");
+    let room = crate::test_dungeons::shared(KEY, 0, LEVELS).expect("a dungeon");
     let bands = room.garrison.len() - 1;
     assert!(bands > 0, "bands stand");
     let rooms: Vec<&Checkpoint> =
@@ -65,9 +65,9 @@ fn a_dungeon_lays_a_checkpoint_in_the_doorway_each_band_s_room_is_entered_by_fac
 
 #[test]
 fn each_great_space_lays_a_checkpoint_at_each_landing_won_once_a_living_player_stands_there() {
-    let (seed, style) = dungeon::of_patrol(PATROL, 0);
+    let (seed, style) = crate::test_dungeons::drawn(KEY, 0);
     let laid = dungeon::Dungeon::forge(seed, style);
-    let mut room = Room::dungeon(PATROL, 0, LEVELS).expect("a patrol's dungeon");
+    let mut room = crate::test_dungeons::shared(KEY, 0, LEVELS).expect("a dungeon");
     let landings: Vec<(usize, Checkpoint)> = room
         .respawning
         .checkpoints
@@ -118,7 +118,7 @@ fn way_in_of(laid: &dungeon::Dungeon) -> [f64; 3] {
 
 #[test]
 fn the_fallen_stand_at_the_band_fallen_farthest_along_and_every_player_is_told_as_it_moves_on() {
-    let mut room = Room::dungeon(PATROL, 0, LEVELS).expect("a patrol's dungeon");
+    let mut room = crate::test_dungeons::shared(KEY, 0, LEVELS).expect("a dungeon");
     let player = room.join().expect("in");
     let way_in = room.players[&player].fighter.body;
     room.take_events();
@@ -147,7 +147,7 @@ fn the_fallen_stand_at_the_band_fallen_farthest_along_and_every_player_is_told_a
         assert!(told(&mut room).is_empty(), "a room nearer the way in moves nothing on");
         assert_eq!(respawned(&mut room, player), [at[0], at[1]]);
     }
-    let mut fresh = Room::dungeon(PATROL, 0, LEVELS).expect("a patrol's dungeon");
+    let mut fresh = crate::test_dungeons::shared(KEY, 0, LEVELS).expect("a dungeon");
     let alone = fresh.join().expect("in");
     let start = respawned(&mut fresh, alone);
     assert_eq!(start, [way_in.x, way_in.y], "before any, the way in");
@@ -155,7 +155,7 @@ fn the_fallen_stand_at_the_band_fallen_farthest_along_and_every_player_is_told_a
 
 #[test]
 fn in_a_run_a_band_holds_the_ground_its_fall_won_while_anyone_is_in_it_and_stands_again_once_it_empties() {
-    let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 0 };
+    let of = crate::test_dungeons::run("saltgrass-downs", 0);
     let mut room = Room::dungeon_run(&of, gear::Difficulty::Elite, 29_919_420).expect("an Elite run");
     let player = room.join().expect("in");
     let post = 1;
@@ -243,7 +243,7 @@ fn a_mission_lays_a_checkpoint_at_each_post_and_its_fallen_stand_at_the_cleared_
 
 #[test]
 fn an_abyss_wipe_stands_every_band_again_so_its_fallen_begin_again_at_the_way_in() {
-    let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 0 };
+    let of = crate::test_dungeons::run("saltgrass-downs", 0);
     let mut room = Room::dungeon_run(&of, gear::Difficulty::Abyss, 29_919_420).expect("an Abyss run");
     let players = [room.join().expect("in"), room.join().expect("in")];
     clear(&mut room, 1);
@@ -259,14 +259,14 @@ fn an_abyss_wipe_stands_every_band_again_so_its_fallen_begin_again_at_the_way_in
 
 #[test]
 fn in_a_shared_dungeon_a_band_stands_again_as_any_group_does_and_its_checkpoint_falls_back() {
-    // A band beyond the 40 m a group waits for no one to be within, in the first of the patrol's dungeons with one.
+    // A band beyond the 40 m a group waits for no one to be within, in the first of the key's dungeons with one.
     let far = |room: &Room, post: usize| {
         let feet = room.spawn_points[0];
         apart([room.garrison[post].at[0], room.garrison[post].at[1]], [feet.0, feet.1]) > 45.0
     };
-    let (mut room, post) = (0..dungeon::PER_PATROL)
+    let (mut room, post) = (0..crate::test_dungeons::DRAWN)
         .find_map(|number| {
-            let room = Room::dungeon(PATROL, number, LEVELS).expect("a patrol's shared dungeon");
+            let room = crate::test_dungeons::shared(KEY, number, LEVELS).expect("a shared dungeon");
             let post = (1..room.garrison.len()).find(|&post| far(&room, post))?;
             Some((room, post))
         })
@@ -278,7 +278,7 @@ fn in_a_shared_dungeon_a_band_stands_again_as_any_group_does_and_its_checkpoint_
     let cleared = room.garrison[post].cleared_at.expect("cleared");
     room.clock = cleared + STAND_AGAIN + 1;
     room.tick();
-    assert!(room.garrison[post].cleared_at.is_none(), "stood again with the player far off, as the patrol's others do");
+    assert!(room.garrison[post].cleared_at.is_none(), "stood again with the player far off, as other groups do");
     assert_eq!(room.checkpoint(), None, "its ground retaken");
     assert!(room.players.contains_key(&player));
 }
@@ -306,9 +306,9 @@ fn stand_on(room: &mut Room, player: PlayerId, at: [f64; 3]) {
 #[test]
 fn in_a_shared_dungeon_a_landing_won_falls_back_as_a_band_before_it_stands_again_and_not_for_one_past_it() {
     // A band 45 m or more from the landing farthest along, before it, so it stands again round a player lying there.
-    let (mut room, landing, before, past) = (0..dungeon::PER_PATROL)
+    let (mut room, landing, before, past) = (0..crate::test_dungeons::DRAWN)
         .find_map(|number| {
-            let room = Room::dungeon(PATROL, number, LEVELS).expect("a patrol's shared dungeon");
+            let room = crate::test_dungeons::shared(KEY, number, LEVELS).expect("a shared dungeon");
             let (landing, before, past) = landing_and_posts(&room);
             let at = |post: usize| [room.garrison[post].at[0], room.garrison[post].at[1]];
             let post = before.into_iter().find(|&post| apart(at(post), [landing.at[0], landing.at[1]]) > 45.0)?;
@@ -337,7 +337,7 @@ fn in_a_shared_dungeon_a_landing_won_falls_back_as_a_band_before_it_stands_again
 
 #[test]
 fn an_abyss_wipe_gives_up_every_landing_won_past_a_band_so_its_fallen_begin_again_at_the_way_in() {
-    let of = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 0 };
+    let of = crate::test_dungeons::run("saltgrass-downs", 0);
     let mut room = Room::dungeon_run(&of, gear::Difficulty::Abyss, 29_919_420).expect("an Abyss run");
     let (landing, before, _) = landing_and_posts(&room);
     assert!(!before.is_empty(), "a band before the landing");
@@ -353,22 +353,18 @@ fn an_abyss_wipe_gives_up_every_landing_won_past_a_band_so_its_fallen_begin_agai
     assert_eq!(room.checkpoint(), None, "back to the way in");
 }
 
-/// Every patrol's id, from the land's node files.
-fn patrols() -> Vec<String> {
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/world/land");
-    let mut ids = Vec::new();
-    for entry in std::fs::read_dir(folder).expect("the land") {
-        let land: serde_json::Value =
-            serde_json::from_str(&std::fs::read_to_string(entry.expect("a file").path()).expect("read")).expect("json");
-        for node in land["nodes"].as_array().into_iter().flatten() {
-            if node["kind"] == "patrol" {
-                ids.push(node["id"].as_str().expect("an id").to_owned());
-            }
-        }
-    }
-    ids.sort();
-    ids
-}
+/// The keys whose drawn dungeons the great spaces are sought in.
+const KEYS: [&str; 9] = [
+    "bogmire-sloughs",
+    "elder-thicket",
+    "emerald-tangle",
+    "highwater-fells",
+    "kurgan-plateau",
+    "lion-grasslands",
+    "ochre-wastes",
+    "saltgrass-downs",
+    "whitewind-tundra",
+];
 
 /// The cells a walk from the way in reaches without stepping onto `shut`.
 fn reached_without(laid: &dungeon::Dungeon, shut: usize) -> Vec<bool> {
@@ -388,11 +384,11 @@ fn reached_without(laid: &dungeon::Dungeon, shut: usize) -> Vec<bool> {
 
 #[test]
 fn a_great_space_crossed_outranks_every_checkpoint_won_before_it_in_every_dungeon_laid() {
-    let patrols = patrols().into_iter().flat_map(|patrol| {
-        (0..dungeon::PER_PATROL).map(move |number| {
-            let (seed, style) = dungeon::of_patrol(&patrol, number);
-            let room = Room::dungeon(&patrol, number, LEVELS).expect("a patrol's dungeon");
-            (format!("{patrol} {number}"), room, dungeon::Dungeon::forge(seed, style))
+    let drawn = KEYS.into_iter().flat_map(|key| {
+        (0..crate::test_dungeons::DRAWN).map(move |number| {
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
+            let room = crate::test_dungeons::shared(key, number, LEVELS).expect("a dungeon");
+            (format!("{key} {number}"), room, dungeon::Dungeon::forge(seed, style))
         })
     });
     let elites = gear::activities::elite_dungeons().map(|elite| {
@@ -400,7 +396,7 @@ fn a_great_space_crossed_outranks_every_checkpoint_won_before_it_in_every_dungeo
         (elite.id.to_owned(), elite_room(elite.id), laid)
     });
     let (mut spaces, mut before) = (0, 0);
-    for (name, room, laid) in patrols.chain(elites) {
+    for (name, room, laid) in drawn.chain(elites) {
         let checkpoints = &room.respawning.checkpoints;
         let landing = |cell: usize| checkpoints.iter().find(|found| found.won == Won::Landing(cell)).expect("laid");
         for space in &laid.spaces {

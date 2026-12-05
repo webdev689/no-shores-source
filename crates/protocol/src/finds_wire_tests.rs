@@ -4,9 +4,15 @@
 use crate::gear_wire::gear_bytes;
 use crate::messages;
 
-/// A patrol's first dungeon, a player standing at its way in.
+/// A sea island's sanctum laid by a seed, its run at Normal.
+fn sanctum() -> room::Room {
+    let of = room::RunOf::Sea { seed: 1_626_091_779, style: "sanctum".into(), continent: "continent-1".into() };
+    room::Room::dungeon_run(&of, gear::Difficulty::Normal, 0).expect("a dungeon")
+}
+
+/// The sanctum, a player standing at its way in.
 fn room_with_finds() -> (room::Room, room::PlayerId) {
-    let mut room = room::Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let mut room = sanctum();
     let player = room.join().expect("a room with space");
     room.tick();
     (room, player)
@@ -63,7 +69,7 @@ fn a_chest_opened_is_left_out_of_its_players_gear() {
 
 #[test]
 fn a_dungeons_gear_carries_its_vaults_chest_and_how_many_of_its_chests_the_player_has_opened() {
-    let mut room = room::Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+    let mut room = sanctum();
     let player = room.join().expect("space");
     room.tick();
     let bytes = gear_bytes(&room, player).expect("a player of the room");

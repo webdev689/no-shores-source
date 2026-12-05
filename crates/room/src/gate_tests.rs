@@ -1,4 +1,4 @@
-//! The gates in the room: a patrol and its dungeons keep out a character short of the prologue, the seas one below
+//! The gates in the room: a patrol and a story mission keep out a character short of the prologue, the seas one below
 //! their level, a house's mission one pledged elsewhere, and a social space and a course shut to no one.
 
 use super::*;
@@ -13,7 +13,7 @@ fn node_of(kind: NodeKind, seas: gear::Difficulty) -> (Room, PlayerId) {
 }
 
 #[test]
-fn a_patrol_keeps_out_a_character_short_of_the_prologue_and_gives_one_past_it() {
+fn a_patrol_and_a_story_mission_keep_out_a_character_short_of_the_prologue() {
     let (mut room, player) = node_of(NodeKind::Patrol, gear::Difficulty::Normal);
     let new = gear::Character::starting();
     assert_eq!(room.shut(&new), Some(gear::gate::Shut::Prologue));
@@ -21,8 +21,11 @@ fn a_patrol_keeps_out_a_character_short_of_the_prologue_and_gives_one_past_it() 
     let mut past = gear::Character::starting();
     past.story.prologue = true;
     assert!(room.restore_character(player, &past.to_json()));
-    let dungeon = Room::dungeon("saltgrass-downs", 0, None).expect("a patrol's dungeon");
-    assert_eq!(dungeon.shut(&gear::Character::starting()), Some(gear::gate::Shut::Prologue));
+    let mission = Room::dungeon_run(&RunOf::Mission { id: "mission-1".to_owned() }, gear::Difficulty::Normal, 0);
+    assert_eq!(
+        mission.expect("the story's mission opens").shut(&gear::Character::starting()),
+        Some(gear::gate::Shut::Prologue)
+    );
 }
 
 #[test]

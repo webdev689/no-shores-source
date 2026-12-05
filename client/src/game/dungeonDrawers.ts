@@ -130,7 +130,7 @@ export class DungeonDrawers {
       this.shownEntrances = entrances.entrances;
       this.shownLooks = entrances.looked;
       const lookOf = (number: number) => entrances.lookOf(number);
-      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf, foot.land);
+      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf);
     }
     return this.entranceView;
   }

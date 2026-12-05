@@ -27,9 +27,9 @@ import { EVENT } from '../combat/cues.ts';
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
 
-/** A patrol's first dungeon as the room-wasm door lays it, its breakables with it. */
+/** A seeded dungeon as the room-wasm door lays it, its breakables with it. */
 const layout = JSON.parse(
-  startRoomDoor(compiled).dungeon('saltgrass-downs', 'The Saltgrass Downs', 0),
+  startRoomDoor(compiled).layout(JSON.stringify({ seed: 1_626_091_779, style: 'sanctum', name: 'The Cloisters' })),
 ) as DungeonLayout;
 /** The hidden vault's walls, the breakables' first; the alcoves' follow the pots. */
 const walls = (layout.breakables ?? []).slice(

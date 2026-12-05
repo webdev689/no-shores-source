@@ -2,8 +2,8 @@ use crate::dungeon::{DOORWAY_HALF_M, JAMB_DEPTH_M};
 use crate::shapes::Ceiling;
 use crate::torches::TORCH_M;
 use crate::{
-    BLOCK_CELLS, BLOCKS, CELL_M, Cell, Dungeon, ELITE_BLOCKS, EVERY_STYLE, PER_PATROL, Room, SIDES, STYLES, Shape,
-    Side, WallDoor, named, of_patrol,
+    BLOCK_CELLS, BLOCKS, CELL_M, Cell, Dungeon, ELITE_BLOCKS, EVERY_STYLE, Room, SIDES, STYLES, Shape, Side, WallDoor,
+    named,
 };
 
 #[test]
@@ -355,22 +355,6 @@ fn the_end_is_the_farthest_room_of_the_last_blocks_deepest_storey_and_never_the_
 }
 
 #[test]
-fn a_patrols_dungeons_take_three_different_styles_of_the_six() {
-    let mut taken = Vec::new();
-    for patrol in (0..200).map(|nth| format!("patrol-{nth}")) {
-        let dungeons: Vec<_> = (0..PER_PATROL).map(|number| of_patrol(&patrol, number)).collect();
-        for (number, (seed, style)) in dungeons.iter().enumerate() {
-            assert_eq!(of_patrol(&patrol, number), (*seed, *style));
-            assert!(dungeons[number + 1..].iter().all(|other| other.1.key != style.key && other.0 != *seed));
-            if !taken.contains(&style.key) {
-                taken.push(style.key);
-            }
-        }
-    }
-    assert_eq!(taken.len(), STYLES.len(), "every style is some patrol's: {taken:?}");
-}
-
-#[test]
 fn a_dungeon_is_named_by_its_seed_and_style_alike_every_time_and_seldom_twice() {
     let mut names = Vec::new();
     for seed in 0..600_u32 {
@@ -419,19 +403,14 @@ fn the_six_styles_keys_breaks_pictures_and_entrances() {
 }
 
 #[test]
-fn the_passages_two_styles_are_found_by_key_and_never_drawn_for_a_patrol() {
+fn the_passages_two_styles_are_found_by_key_and_are_none_of_the_six() {
     use crate::PASSAGE_STYLES;
     assert_eq!(PASSAGE_STYLES.map(|style| style.key), ["chalk", "barrow"]);
     assert_eq!(PASSAGE_STYLES.map(|style| style.style_below().key), ["barrow", "caverns"]);
     assert_eq!(PASSAGE_STYLES.map(|style| style.pictures), [[123, 120], [124, 122]]);
     assert_eq!(PASSAGE_STYLES[0].entrances, &[43603, 43604]);
     assert_eq!(PASSAGE_STYLES[1].entrances, &[43601, 43602]);
-    for patrol in (0..300).map(|nth| format!("patrol-{nth}")) {
-        for number in 0..PER_PATROL {
-            let (_, style) = of_patrol(&patrol, number);
-            assert!(STYLES.iter().any(|kept| kept.key == style.key), "{} is drawn for {patrol}", style.key);
-        }
-    }
+    assert!(STYLES.iter().all(|kept| PASSAGE_STYLES.iter().all(|passage| passage.key != kept.key)));
     for style in PASSAGE_STYLES {
         let dungeon = Dungeon::forge(7, style);
         assert_eq!(dungeon.style.key, style.key);

@@ -226,11 +226,8 @@ pub struct Room {
     pub(crate) gathered: std::collections::BTreeMap<String, Vec<(u8, u64)>>,
     /// Its chests and searchable containers (`finds.rs`).
     pub(crate) finds: finds::Finds,
-    /// An Elite Dungeon's node's entrance, or a patrol zone's missions' mouths (`entrances.rs`).
+    /// An Elite Dungeon's node's entrance (`entrances.rs`).
     pub(crate) entrances: Vec<entrances::Entrance>,
-    /// The mouths of story missions not yet live, laid but held back, each with its door's place,
-    /// until the room is made a test room (`test_room.rs`).
-    pub(crate) unshipped: Vec<(entrances::Entrance, gear::quests::Place)>,
     /// The task of the file's story a test room's test character begins at, by its number (`test_room.rs`).
     pub(crate) test_story: Option<usize>,
     /// What the gates know it as (`gear::gate`): none for a course, which no gate shuts.
@@ -342,7 +339,6 @@ impl Room {
             gathered: std::collections::BTreeMap::new(),
             finds: finds::Finds::default(),
             entrances: Vec::new(),
-            unshipped: Vec::new(),
             test_story: None,
             place: None,
             source: gear::Source::World,
@@ -572,3 +568,5 @@ mod ring_tests;
 mod room_tests;
 #[cfg(test)]
 mod spread_tests;
+#[cfg(test)]
+pub(crate) mod test_dungeons;

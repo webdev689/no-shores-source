@@ -1,5 +1,5 @@
 //! Every foe a player strikes answers them: in each dungeon laid as the room lays it (every style, a
-//! patrol's, a sea island's, an Elite Dungeon's and a playlist's run of one) and in the Breach run's first encounter,
+//! sea island's, an Elite Dungeon's and a playlist's run of one) and in the Breach run's first encounter,
 //! each foe struck by a player standing where a player can stand near it (in reach, a shot away on its own floor, or
 //! on another floor in sight of it: a flight, a gallery, a ledge) takes the striker as its target within a few seconds
 //! and closes on them, strikes or shoots back. A sweep: a sample on a pull request, every case nightly.
@@ -206,8 +206,8 @@ fn sweep_room(found: &mut Found, room: &mut Room, name: &str, player: PlayerId, 
     }
 }
 
-/// The dungeons the sweep lays: each style by two seeds as a sea island lays it, each Elite Dungeon at Normal and as
-/// a playlist runs it, and a patrol's.
+/// The dungeons the sweep lays: each style by two seeds as a sea island lays it, and each Elite Dungeon at Normal and
+/// as a playlist runs it.
 fn dungeons() -> Vec<(String, Room)> {
     let minute = 29_000_000;
     let mut cases: Vec<(String, RunOf)> = Vec::new();
@@ -222,7 +222,6 @@ fn dungeons() -> Vec<(String, Room)> {
         cases.push((elite.id.to_owned(), RunOf::Elite { place: elite.id.to_owned() }));
         cases.push((format!("{}-playlist", elite.id), RunOf::Playlist { place: elite.id.to_owned(), foes_at: 20 }));
     }
-    cases.push(("saltgrass-downs-0".to_owned(), RunOf::Patrol { patrol: "saltgrass-downs".to_owned(), number: 0 }));
     sweep::sample(cases, 6)
         .into_iter()
         .filter_map(|(name, of)| Some((name.clone(), Room::dungeon_run(&of, gear::Difficulty::Normal, minute)?)))

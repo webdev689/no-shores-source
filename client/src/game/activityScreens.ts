@@ -187,16 +187,11 @@ export function startActivityScreens(
   };
   const view = new EntranceCardView({
     enter: () => {
-      const [entrance, atSea, region, seas] = [
-        opened?.entrance,
-        opened?.atSea ?? false,
-        opened?.region,
-        opened?.card.seas,
-      ];
+      const [entrance, atSea, region] = [opened?.entrance, opened?.atSea ?? false, opened?.region];
       close();
       if (region) trips.fromRegion?.(region.dungeon, region.tier);
       else if (entrance && atSea) trips.fromSea?.(entrance.node);
-      else if (entrance) trips.enter(entrance.number, entrance.name, undefined, seas);
+      else if (entrance) trips.enter(entrance.number, entrance.name);
     },
     close,
     find,

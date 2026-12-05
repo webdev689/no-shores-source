@@ -339,7 +339,7 @@ export class RoomHost extends DurableObject<Env> {
       if (name.startsWith('sea-dungeon-')) this.island = await behindDoor(name, (sea) => this.env.ROOMS.getByName(sea));
       if (name.startsWith('sea-dungeon-') && !this.island) return false;
       if (this.island) this.shore.stand(placeOf(this.name, null, this.island));
-      // A patrol's dungeon's run keeps its lock.
+      // A story mission's run on land reads its land node's file.
       const read = node === undefined ? null : runFileOf(node);
       const text = read === null ? '' : await nodeText(this.env.NODES, read);
       return ask !== null && text !== null && this.room.openRun(ask, text) && this.room.reseed(seeds);
@@ -354,12 +354,11 @@ export class RoomHost extends DurableObject<Env> {
     const named = nodeRoom(node);
     if (!named) return false;
     const text = await nodeText(this.env.NODES, named.id);
-    this.places = joinPlacesOf(text, named.dungeon === null && named.run === null);
+    this.places = joinPlacesOf(text, named.run === null);
     // A guild's outpost opens only on a node whose file has an outpost's ground; the bare node is the wild site.
     const ground = named.guild !== null && text !== null ? outpostGround(text) : null;
     if (named.guild !== null && !ground) return false;
-    const ready =
-      text !== null && (named.dungeon === null ? this.room.openNode(text) : this.room.openDungeon(text, named.dungeon));
+    const ready = text !== null && this.room.openNode(text);
     if (ready && ground && named.guild !== null && this.room.outpost(named.guild, ground.muster, name)) {
       const saved = (player: number) => this.keeper?.saveNow(player) ?? Promise.resolve(false);
       this.outpost = new OutpostHost(this.room, this.env.ACCOUNTS, name, ground, guard, saved);

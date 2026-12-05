@@ -1,4 +1,4 @@
-//! The patrol areas' dungeons, laid as DFO's Forge lays them: blocks of 16 by 16 cells of 3.2 m, each block's rooms
+//! The dungeons, laid as DFO's Forge lays them: blocks of 16 by 16 cells of 3.2 m, each block's rooms
 //! carved by a seeded split and joined through the rock by the cheapest ways, the blocks grown from the way in's and
 //! joined at their shared edges, in six styles. Each room has a purpose that furnishes and lights it, and one or two
 //! rooms a landmark. Storeys stand STOREY_M apart downward from the way in's at 0 m, joined by flights of stairs
@@ -104,8 +104,6 @@ pub const CELL_M: f64 = 3.2;
 pub const BLOCK_M: f64 = CELL_M * BLOCK_CELLS as f64;
 /// A corridor's ceiling.
 pub const CORRIDOR_HEIGHT_M: f64 = 3.2;
-/// How many dungeons a patrol area holds.
-pub const PER_PATROL: usize = 6;
 
 /// What a cell is: rock, a room's (by its number in the dungeon), a corridor, a flight of stairs' (by its number, on
 /// both its storeys), or open air over a room on the storey under it, where nothing stands.
@@ -183,22 +181,10 @@ impl Side {
 }
 
 /// The style a key names (crypt, halls, cells, sanctum, caverns or mines, or the passages' chalk or barrow), for a
-/// dungeon laid by a seed where there is no patrol, as on a sea island or in a passage.
+/// dungeon laid by a seed, as on a sea island, in a forest block or in a passage.
 #[must_use]
 pub fn style_of(key: &str) -> Option<Style> {
     STYLES.into_iter().chain(PASSAGE_STYLES).find(|style| style.key == key)
-}
-
-/// A patrol's dungeon by its number: its seed, from the patrol's id, and its style. A patrol's six dungeons take the
-/// six styles, one each, in an order shuffled by the patrol's id.
-#[must_use]
-pub fn of_patrol(patrol: &str, number: usize) -> (u32, Style) {
-    let mut order: [usize; STYLES.len()] = core::array::from_fn(|index| index);
-    let mut lane = lane::Lane::named(&format!("styles:{patrol}"));
-    for last in (1..order.len()).rev() {
-        order.swap(last, lane.below(last + 1));
-    }
-    (lane::named(&format!("dungeon:{patrol}:{number}")), STYLES[order[number % order.len()]])
 }
 
 #[cfg(test)]

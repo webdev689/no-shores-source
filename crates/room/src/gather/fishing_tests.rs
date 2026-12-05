@@ -331,8 +331,8 @@ fn a_pile_spent_for_the_angler_leaves_the_cast_to_the_sea_ahead() {
 
 #[test]
 fn a_dungeons_pool_is_fished_once_each_run_by_each_account() {
-    let dungeon = (0..dungeon::PER_PATROL)
-        .map(|number| Room::dungeon("saltgrass-downs", number, Some((1, 4))).expect("a patrol's dungeon"))
+    let dungeon = (0..crate::test_dungeons::DRAWN)
+        .map(|number| crate::test_dungeons::shared("saltgrass-downs", number, Some((1, 4))).expect("a dungeon"))
         .find(|room| room.nodes().iter().any(|node| node.skill == Skill::Fishing));
     let mut room = dungeon.expect("a dungeon with a pool");
     let player = room.join().expect("a room with space");

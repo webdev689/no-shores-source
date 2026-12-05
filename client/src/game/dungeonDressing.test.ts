@@ -10,7 +10,7 @@ import { rockOn } from './dungeonCells.ts';
 import { joinedOn } from './dungeonJoins.ts';
 import { STOREYED } from './dungeonStoreyMesh.test.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
-import { askDungeon, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
+import { askLayout, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
 import { COLOUR, dungeonMesh, IRON, lookAt, ROLE } from './dungeonMesh.ts';
 import { type ModulePack, PARTS, readModulePack } from './dungeonModules.ts';
 import { storeyPlanes } from './dungeonStoreyPlanes.ts';
@@ -22,10 +22,14 @@ import { UNTOUCHED } from './passages/passagePieces.ts';
 
 const module = await WebAssembly.compile(new Uint8Array(readFileSync(builtFile('client/public/room.wasm'))));
 /** Real dungeons of every style, each storey that stands landmarks as the dressing draws it: one storey's dungeon. */
-const PLANES = Array.from({ length: 12 }, (_unused, patrol) =>
-  [0, 1, 2].map((number) => askDungeon(module, `patrol-${patrol}`, 'The Patrol', number)),
+const STYLES = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines'] as const;
+const PLANES = Array.from({ length: 36 }, (_unused, nth) =>
+  askLayout(module, {
+    seed: Math.imul(nth + 1, 2_654_435_761) >>> 0,
+    style: STYLES[nth % STYLES.length],
+    name: 'Test',
+  }),
 )
-  .flat()
   .flatMap((layout) => storeyPlanes(layout))
   .filter((plane) => plane.layout.landmarks.length > 0);
 const LAYOUTS: readonly DungeonLayout[] = PLANES.map((plane) => plane.layout);

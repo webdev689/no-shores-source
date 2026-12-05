@@ -15,12 +15,10 @@ pub struct EliteDungeon {
     pub boss: u8,
 }
 
-/// An island's places as the draws know them: its continent, its patrol zone (the one by its port city) and its two
-/// Elite Dungeons, each in its land file's order.
+/// An island's places as the draws know them: its continent and its two Elite Dungeons, in its land file's order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Island {
     pub continent: &'static str,
-    pub patrols: &'static [&'static str],
     pub elite: [EliteDungeon; 2],
 }
 
@@ -32,57 +30,43 @@ const fn elite(id: &'static str, style: &'static str, boss: u8) -> EliteDungeon 
 pub const ISLAND_PLACES: [Island; 9] = [
     Island {
         continent: "continent-1",
-        patrols: &["saltgrass-downs"],
         elite: [elite("krakens-grotto", "caverns", 21), elite("pearl-tomb", "crypt", 22)],
     },
-    Island {
-        continent: "continent-2",
-        patrols: &["highwater-fells"],
-        elite: [elite("cinder-deep", "mines", 23), elite("hollow-crypt", "crypt", 24)],
-    },
+    Island { continent: "continent-2", elite: [elite("cinder-deep", "mines", 23), elite("hollow-crypt", "crypt", 24)] },
     Island {
         continent: "continent-3",
-        patrols: &["elder-thicket"],
         elite: [elite("black-tide-caverns", "caverns", 25), elite("pale-undercroft", "sanctum", 26)],
     },
     Island {
         continent: "continent-4",
-        patrols: &["ochre-wastes"],
         elite: [elite("forsaken-cistern", "halls", 27), elite("sandworn-vault", "halls", 28)],
     },
     Island {
         continent: "continent-5",
-        patrols: &["lion-grasslands"],
         elite: [elite("smugglers-labyrinth", "cells", 29), elite("silt-barrows", "crypt", 30)],
     },
     Island {
         continent: "continent-6",
-        patrols: &["emerald-tangle"],
         elite: [elite("deepwater-vault", "halls", 31), elite("coral-halls", "halls", 32)],
     },
     Island {
         continent: "continent-7",
-        patrols: &["kurgan-plateau"],
         elite: [elite("barrow-halls", "crypt", 33), elite("saltworm-warrens", "mines", 34)],
     },
     Island {
         continent: "continent-8",
-        patrols: &["bogmire-sloughs"],
         elite: [elite("mire-hollows", "caverns", 35), elite("rotwater-sewers", "cells", 36)],
     },
     Island {
         continent: "continent-9",
-        patrols: &["whitewind-tundra"],
         elite: [elite("frozen-sepulchre", "sanctum", 37), elite("brine-catacombs", "crypt", 38)],
     },
 ];
 
-/// The island a patrol or an Elite Dungeon is on; none for any other place.
+/// The island an Elite Dungeon is on; none for any other place.
 #[must_use]
 pub fn island_of(place: &str) -> Option<&'static Island> {
-    ISLAND_PLACES
-        .iter()
-        .find(|island| island.patrols.contains(&place) || island.elite.iter().any(|elite| elite.id == place))
+    ISLAND_PLACES.iter().find(|island| island.elite.iter().any(|elite| elite.id == place))
 }
 
 /// An Elite Dungeon by its node's id; none for any other place.

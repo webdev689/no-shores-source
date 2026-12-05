@@ -1,6 +1,6 @@
 //! The pace of play on foot measured for the band (`gear::band`): a level 1 player with the starting sword, held
 //! whole, walking to the nearest foe standing and swinging every half second, clears a patrol zone's garrison, a
-//! patrol's dungeon and an Elite Dungeon (its seals broken), but their Minibosses and Bosses, every foe set to the
+//! dungeon and an Elite Dungeon (its seals broken), but their Minibosses and Bosses, every foe set to the
 //! player's level. A dungeon is walked as a passage zone under ground is (`passage::Walk`), the garrison's open ground
 //! by the navmesh. What it prints is what `gear::band`'s times name. Run by hand, in release:
 //! `cargo test -p room --release measure_the_pace -- --ignored --nocapture`.
@@ -188,18 +188,17 @@ fn row(name: &str, (felled, given_up, seconds): (usize, usize, f64)) {
 #[ignore = "a measurement, printed by hand in release"]
 fn measure_the_pace() {
     eprintln!("| Clear | Foes felled | Given up | Seconds | Seconds a foe |");
-    for patrol in ["saltgrass-downs", "highwater-fells", "whitewind-tundra"] {
-        assert!(gear::activities::island_of(patrol).is_some(), "{patrol} is a patrol zone that stands");
-        for number in 0..dungeon::PER_PATROL {
-            let Some(mut room) = Room::dungeon(patrol, number, Some((1, 1))) else { continue };
-            let (seed, style) = dungeon::of_patrol(patrol, number);
+    for key in ["saltgrass-downs", "highwater-fells", "whitewind-tundra"] {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let Some(mut room) = crate::test_dungeons::shared(key, number, Some((1, 1))) else { continue };
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
             let laid = dungeon::Dungeon::forge(seed, style);
             // A walk under ground maps one storey: a deeper dungeon is left out of the measure.
             if laid.storeys > 1 {
                 continue;
             }
             let walk = dungeon_walk(&laid, &room);
-            row(&format!("Patrol dungeon ({patrol} {number})"), clear_all(&mut room, Some(walk)));
+            row(&format!("Dungeon ({key} {number})"), clear_all(&mut room, Some(walk)));
         }
     }
     for elite in gear::activities::elite_dungeons().take(6) {

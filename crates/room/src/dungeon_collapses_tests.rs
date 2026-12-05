@@ -1,4 +1,4 @@
-//! What comes down, what clears and what opens in a patrol's dungeon room: a pillar a player's swing brings down
+//! What comes down, what clears and what opens in a dungeon's room: a pillar a player's swing brings down
 //! kills the foes on the floor it falls on, for them, and takes a quarter of a great foe's health, harming no player;
 //! a chandelier comes down only to a shot, which stops at its ring; rubble clears and stands again; an alcove's wall
 //! waits while a player stands in it; each mends only once no body stands where it fell; each is laid in the order
@@ -15,22 +15,21 @@ use combat::{Happening, Status};
 use dungeon::{CELL_M, Collapse, Dungeon, Falls};
 use movement::{TUNING, Terrain};
 
-const PATROLS: [&str; 5] =
-    ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
+const KEYS: [&str; 5] = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"];
 
-/// Every patrol dungeon these tests look through, by its patrol and number, and laid.
-fn patrol_dungeons() -> impl Iterator<Item = (&'static str, usize, Dungeon)> {
-    PATROLS.into_iter().flat_map(|patrol| {
-        (0..dungeon::PER_PATROL).map(move |number| {
-            let (seed, style) = dungeon::of_patrol(patrol, number);
-            (patrol, number, Dungeon::forge(seed, style))
+/// Every dungeon these tests look through, by its test key and number, and laid.
+fn drawn_dungeons() -> impl Iterator<Item = (&'static str, usize, Dungeon)> {
+    KEYS.into_iter().flat_map(|key| {
+        (0..crate::test_dungeons::DRAWN).map(move |number| {
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
+            (key, number, Dungeon::forge(seed, style))
         })
     })
 }
 
-/// A patrol's dungeon room with a player in it.
-fn room_of(patrol: &str, number: usize) -> (Room, PlayerId) {
-    let mut room = Room::dungeon(patrol, number, Some((5, 9))).expect("a dungeon");
+/// A test key's dungeon's room with a player in it.
+fn room_of(key: &str, number: usize) -> (Room, PlayerId) {
+    let mut room = crate::test_dungeons::shared(key, number, Some((5, 9))).expect("a dungeon");
     let player = room.join().expect("space");
     room.tick();
     (room, player)
@@ -84,10 +83,10 @@ fn beside(room: &Room, at: &[f64; 6], crushed: &[f64; 6]) -> Option<([f64; 3], [
 
 #[test]
 fn a_players_swing_brings_a_pillar_down_killing_the_foes_it_falls_on_for_them_and_harming_no_player() {
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let pillars = laid.collapses.iter().filter(|collapse| collapse.falls == Falls::Pillar).copied();
         let pillars: Vec<Collapse> = pillars.collect();
-        let (room, player) = room_of(patrol, number);
+        let (room, player) = room_of(key, number);
         let spot = pillars.iter().find_map(|pillar| Some((*pillar, beside(&room, &pillar.struck, &pillar.crushed)?)));
         spot.map(|(pillar, spot)| (room, player, pillar, spot))
     });
@@ -156,13 +155,13 @@ fn a_players_swing_brings_a_pillar_down_killing_the_foes_it_falls_on_for_them_an
 
 #[test]
 fn a_chandelier_comes_down_to_a_shot_stopped_at_its_ring_and_never_to_a_swing_from_under_it() {
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let rings = laid.collapses.iter().filter(|collapse| collapse.falls == Falls::Chandelier).copied();
         let rings: Vec<Collapse> = rings.collect();
         if rings.is_empty() {
             return None;
         }
-        let (room, player) = room_of(patrol, number);
+        let (room, player) = room_of(key, number);
         // A cell's middle beside the ring's, in its room, the ring in sight from a player's chest there.
         let seen = rings.iter().find_map(|ring| {
             let cell = laid.cell_at(ring.struck_middle());
@@ -230,15 +229,15 @@ fn a_chandelier_comes_down_to_a_shot_stopped_at_its_ring_and_never_to_a_swing_fr
 
 #[test]
 fn rubble_clears_to_a_players_swing_and_stands_again_with_the_chests_but_never_on_a_body() {
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let &cell = laid.rubble.first()?;
         let [x, y] = laid.centre(cell);
         let corridor = |next: usize| laid.cells[next] == dungeon::Cell::Corridor && !laid.rubble.contains(&next);
         let side = dungeon::SIDES.into_iter().find(|&side| laid.beside(cell, side).is_some_and(corridor))?;
-        Some((patrol, number, laid.rubble_box(cell), [x, y], side.unit()))
+        Some((key, number, laid.rubble_box(cell), [x, y], side.unit()))
     });
-    let (patrol, number, heap, [x, y], [dx, dy]) = found.expect("a dungeon with rubble");
-    let (mut room, player) = room_of(patrol, number);
+    let (key, number, heap, [x, y], [dx, dy]) = found.expect("a dungeon with rubble");
+    let (mut room, player) = room_of(key, number);
     let floor = heap[4];
     let spot = [x + dx * (CELL_M / 2.0 + 0.5 + TUNING.radius), y + dy * (CELL_M / 2.0 + 0.5 + TUNING.radius), floor];
     let heap_at = room.finds.breakables.list.iter().position(|each| each.kind == Kind::Rubble && each.at == heap);
@@ -261,13 +260,13 @@ fn rubble_clears_to_a_players_swing_and_stands_again_with_the_chests_but_never_o
 
 #[test]
 fn an_alcoves_wall_breaks_leaving_the_hidden_vault_shut_and_stands_again_only_once_no_player_is_in_it() {
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let (wall, alcove) = laid.alcove_walls().first().copied()?;
         laid.hidden?;
-        Some((patrol, number, wall, laid.centre(laid.rooms[alcove].cells[0]), alcove))
+        Some((key, number, wall, laid.centre(laid.rooms[alcove].cells[0]), alcove))
     });
-    let (patrol, number, wall, [x, y], alcove) = found.expect("an alcove beside a hidden vault");
-    let (mut room, player) = room_of(patrol, number);
+    let (key, number, wall, [x, y], alcove) = found.expect("an alcove beside a hidden vault");
+    let (mut room, player) = room_of(key, number);
     let list = &room.finds.breakables.list;
     let number = list.iter().position(|each| each.kind == Kind::Wall && each.behind == Some(alcove)).expect("its wall");
     assert_eq!(room.finds.breakables.list[number].at, wall);
@@ -297,16 +296,16 @@ fn a_collapse_smashes_every_wooden_piece_pot_and_barrel_on_the_floor_it_crushes_
             && crushed[1] < at[3]
             && (at[4] - crushed[4]).abs() < TUNING.step
     };
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let ground = DungeonGround::of_room(&laid, &[]).expect("its ground");
         let collapse = laid
             .collapses
             .iter()
             .find(|collapse| ground.breakable.iter().any(|each| meets(&collapse.crushed, each)))?;
-        Some((patrol, number, *collapse))
+        Some((key, number, *collapse))
     });
-    let (patrol, number, collapse) = found.expect("a collapse falling on what smashes");
-    let (mut room, player) = room_of(patrol, number);
+    let (key, number, collapse) = found.expect("a collapse falling on what smashes");
+    let (mut room, player) = room_of(key, number);
     let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
     let pieces: Vec<usize> =
         (0..ground.breakable.len()).filter(|&nth| meets(&collapse.crushed, &ground.breakable[nth])).collect();
@@ -324,7 +323,7 @@ fn a_collapse_smashes_every_wooden_piece_pot_and_barrel_on_the_floor_it_crushes_
 #[test]
 fn every_collapse_heap_and_alcove_wall_breaks_laid_after_the_pots_in_the_order_the_bits_name_them() {
     let (mut collapses, mut heaps, mut alcoves, mut kinds) = (0, 0, 0, [0; 4]);
-    for (patrol, number, laid) in patrol_dungeons() {
+    for (key, number, laid) in drawn_dungeons() {
         let ground = DungeonGround::of_room(&laid, &[]).expect("its ground");
         let list = &ground.breakable;
         let rank = |each: &Breaks| match each.kind {
@@ -336,10 +335,10 @@ fn every_collapse_heap_and_alcove_wall_breaks_laid_after_the_pots_in_the_order_t
             Kind::Pillar | Kind::Chandelier | Kind::Masonry | Kind::Scaffold => 5,
             Kind::Lever | Kind::Wheel | Kind::Flood => 6,
         };
-        assert!(list.windows(2).all(|pair| rank(&pair[0]) <= rank(&pair[1])), "{patrol} {number}: in order");
+        assert!(list.windows(2).all(|pair| rank(&pair[0]) <= rank(&pair[1])), "{key} {number}: in order");
         let walls: Vec<&Breaks> = list.iter().filter(|each| rank(each) == 3).collect();
         let laid_walls = laid.alcove_walls();
-        assert_eq!(walls.len(), laid_walls.len(), "{patrol} {number}: a wall each");
+        assert_eq!(walls.len(), laid_walls.len(), "{key} {number}: a wall each");
         for (wall, (at, alcove)) in walls.iter().zip(&laid_walls) {
             assert_eq!(
                 (wall.at, wall.behind, wall.solid.map(|solid| ground.solids[solid])),
@@ -347,13 +346,13 @@ fn every_collapse_heap_and_alcove_wall_breaks_laid_after_the_pots_in_the_order_t
             );
         }
         let rubble: Vec<&Breaks> = list.iter().filter(|each| each.kind == Kind::Rubble).collect();
-        assert_eq!(rubble.len(), laid.rubble.len(), "{patrol} {number}: a heap each");
+        assert_eq!(rubble.len(), laid.rubble.len(), "{key} {number}: a heap each");
         for (heap, &cell) in rubble.iter().zip(&laid.rubble) {
             assert_eq!(heap.at, laid.rubble_box(cell));
             assert_eq!(heap.solid.map(|solid| ground.solids[solid]), Some(heap.at), "a solid");
         }
         let falls: Vec<&Breaks> = list.iter().filter(|each| rank(each) == 5).collect();
-        assert_eq!(falls.len(), laid.collapses.len(), "{patrol} {number}: a breakable each");
+        assert_eq!(falls.len(), laid.collapses.len(), "{key} {number}: a breakable each");
         for (nth, (each, collapse)) in falls.iter().zip(&laid.collapses).enumerate() {
             assert_eq!(
                 (each.kind, each.at, each.of, each.crushed),
@@ -373,7 +372,7 @@ fn every_collapse_heap_and_alcove_wall_breaks_laid_after_the_pots_in_the_order_t
                 .iter()
                 .filter(|each| matches!(each.kind, Kind::Clay | Kind::Barrel))
                 .filter(|each| laid.cell_at(middle(&each.at)) == cell);
-            assert!((2..=3).contains(&pots.count()), "{patrol} {number}: an alcove's pots");
+            assert!((2..=3).contains(&pots.count()), "{key} {number}: an alcove's pots");
         }
         (collapses, heaps, alcoves) = (collapses + falls.len(), heaps + rubble.len(), alcoves + walls.len());
     }
@@ -445,8 +444,8 @@ fn an_art_reaches_rubble_an_alcoves_wall_or_what_comes_down_only_along_a_clear_l
     };
     // Each piece behind rock from one spot and in the clear from another, and each pot behind rock.
     let (mut through, mut pots) = (0, 0);
-    for (patrol, number, laid) in patrol_dungeons().take(12) {
-        let (mut room, player) = room_of(patrol, number);
+    for (key, number, laid) in drawn_dungeons().take(12) {
+        let (mut room, player) = room_of(key, number);
         let (list, hidden) = (room.finds.breakables.list.clone(), room.finds.breakables.hidden);
         for (nth, each) in list.iter().enumerate() {
             let added = match each.kind {
@@ -458,11 +457,11 @@ fn an_art_reaches_rubble_an_alcoves_wall_or_what_comes_down_only_along_a_clear_l
             let Some(&(behind, _)) = spots.iter().find(|(_, clear)| !clear) else { continue };
             let open = spots.iter().find(|(_, clear)| *clear).map(|&(spot, _)| spot);
             if each.kind.smashes() {
-                assert!(!cast(&mut room, player, behind, nth), "{patrol} {number}: a pot breaks as ever");
+                assert!(!cast(&mut room, player, behind, nth), "{key} {number}: a pot breaks as ever");
                 pots += 1;
             } else if let Some(open) = open.filter(|_| added) {
-                assert!(cast(&mut room, player, behind, nth), "{patrol} {number}: {:?} stands behind rock", each.kind);
-                assert!(!cast(&mut room, player, open, nth), "{patrol} {number}: {:?} breaks in the clear", each.kind);
+                assert!(cast(&mut room, player, behind, nth), "{key} {number}: {:?} stands behind rock", each.kind);
+                assert!(!cast(&mut room, player, open, nth), "{key} {number}: {:?} breaks in the clear", each.kind);
                 through += 1;
             }
         }
@@ -472,9 +471,9 @@ fn an_art_reaches_rubble_an_alcoves_wall_or_what_comes_down_only_along_a_clear_l
 
 #[test]
 fn no_art_reaches_a_chandelier_not_even_one_cast_from_a_leap_under_its_ring() {
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let ring = laid.collapses.iter().find(|collapse| collapse.falls == Falls::Chandelier).copied()?;
-        Some((room_of(patrol, number), ring))
+        Some((room_of(key, number), ring))
     });
     let ((mut room, player), ring) = found.expect("a chandelier");
     let number = fallen(&room, &ring);
@@ -486,9 +485,9 @@ fn no_art_reaches_a_chandelier_not_even_one_cast_from_a_leap_under_its_ring() {
 
 #[test]
 fn a_crush_takes_a_quarter_of_a_great_foes_health_whatever_statuses_it_or_its_crusher_carry() {
-    let found = patrol_dungeons().find_map(|(patrol, number, laid)| {
+    let found = drawn_dungeons().find_map(|(key, number, laid)| {
         let pillar = laid.collapses.iter().find(|collapse| collapse.falls == Falls::Pillar).copied()?;
-        let (room, player) = room_of(patrol, number);
+        let (room, player) = room_of(key, number);
         let spot = beside(&room, &pillar.struck, &pillar.crushed)?;
         Some((room, player, pillar, spot))
     });

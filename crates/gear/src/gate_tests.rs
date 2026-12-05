@@ -1,4 +1,4 @@
-//! The gates: a patrol and its dungeons after the prologue, and the seas by level; a social space never shut.
+//! The gates: a patrol and the missions after the prologue, and the seas by level; a social space never shut.
 
 use crate::activities::Weekly;
 use crate::character::Character;
@@ -13,10 +13,10 @@ fn at_level(level: u8, prologue: bool) -> Character {
 }
 
 #[test]
-fn patrols_and_their_dungeons_open_after_the_prologue() {
+fn patrols_and_missions_open_after_the_prologue() {
     let new = at_level(1, false);
     assert_eq!(shut(&new, Place::Patrol, Difficulty::Normal), Some(Shut::Prologue));
-    assert_eq!(shut(&new, Place::PatrolDungeon, Difficulty::Normal), Some(Shut::Prologue));
+    assert_eq!(shut(&new, Place::Mission, Difficulty::Normal), Some(Shut::Prologue));
     assert_eq!(shut(&new, Place::Patrol, Difficulty::Abyss), Some(Shut::Prologue), "the prologue first");
     assert_eq!(shut(&at_level(1, true), Place::Patrol, Difficulty::Normal), None);
     assert_eq!(shut(&new, Place::Node, Difficulty::Normal), None, "another node: the seas alone");
@@ -24,7 +24,7 @@ fn patrols_and_their_dungeons_open_after_the_prologue() {
 
 #[test]
 fn elite_seas_open_at_level_ten_and_abyss_seas_at_twenty() {
-    for place in [Place::Patrol, Place::PatrolDungeon, Place::Node] {
+    for place in [Place::Patrol, Place::Mission, Place::Node] {
         assert_eq!(shut(&at_level(9, true), place, Difficulty::Elite), Some(Shut::Seas(Difficulty::Elite)));
         assert_eq!(shut(&at_level(10, true), place, Difficulty::Elite), None);
         assert_eq!(shut(&at_level(19, true), place, Difficulty::Abyss), Some(Shut::Seas(Difficulty::Abyss)));

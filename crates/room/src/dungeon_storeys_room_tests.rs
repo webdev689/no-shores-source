@@ -1,7 +1,8 @@
 //! A room laid on the hand-made dungeon of two storeys: what stands in it stands on its own storey's floor.
 
 use super::*;
-use ::foes::Rank::Boss;
+use ::foes::Rank::{Boss, Miniboss};
+use ::foes::roster::REEVE;
 use dungeon::hand_made::two_storeys;
 
 const LEVELS: Option<(u8, u8)> = Some((10, 14));

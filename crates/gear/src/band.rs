@@ -52,12 +52,6 @@ pub const EVENT_SECONDS: f64 = 210.0;
 /// evenly, for no code fixes how often a bonus or a heroic is met.
 pub const CHEST_TIER_SHARES: [f64; 4] = [0.25, 0.25, 0.25, 0.25];
 
-/// A patrol's dungeon: its foes but its Reeve, and the seconds a scripted player takes for each, its rooms walked
-/// (`measure_the_pace`, nine dungeons: 7 to 22 foes, 17 on average; 21 to 38 s a foe, 28 over them all); with its
-/// Reeve's 51 s (`measure_blows`), and the walk back out to the next of the patrol's three: a minute.
-pub const DUNGEON_FOES: f64 = 17.0;
-pub const DUNGEON_SECONDS: f64 = 17.0 * 28.0 + 51.0;
-pub const DUNGEON_WALK_SECONDS: f64 = 60.0;
 /// An Elite Dungeon's run at its foes' level: its foes but its Boss, and the seconds a scripted player takes for each
 /// (`measure_the_pace`, six dungeons, their seals broken: 18 to 23 foes, 22 on average; 23 to 34 s a foe, 27 over
 /// them all), and its Boss's 106 s (`measure_blows`); a run found waits a minute at most (`Activities`, "Runs and
@@ -297,16 +291,6 @@ pub fn open_land(level: u8) -> Hour {
     let heroic = CHEST_TIER_SHARES[2] + CHEST_TIER_SHARES[3] > 0.0;
     let essence = if heroic { 2.0 * f64::from(FIRST_HEROIC_ESSENCE) } else { 0.0 };
     chest.times(EVENTS_AN_HOUR).plus(round.times(fighting / cycle)).plus(daily(Hour { essence, ..Hour::default() }))
-}
-
-/// An hour in a patrol's dungeons at `level`, at Normal: each cleared in turn, and the dungeon of the day's first
-/// clear.
-#[must_use]
-pub fn patrol_dungeon(level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let reeve = kill(Foe::Captain, 4, level, tier);
-    let clear = dungeon_kill(level, tier).times(DUNGEON_FOES).plus(reeve).plus(dungeon_clear(level, tier));
-    clear.times(3_600.0 / (DUNGEON_SECONDS + DUNGEON_WALK_SECONDS)).plus(daily(day_clear(level, tier)))
 }
 
 /// What one run of an Elite Dungeon pays at its foes' level and tier: its bands, its Boss and its cache.

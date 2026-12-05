@@ -1,4 +1,4 @@
-//! A patrol's dungeon as a room: it opens for each of a patrol's three, its garrison standing where the Forge puts
+//! A dungeon as a room: it opens for each test key's drawn dungeons, its garrison standing where the Forge puts
 //! foes and no more than the room holds, its paths joining the way in to the Reeve, its rock and jambs stopping a body,
 //! its rock hiding a player from a band that sees one in its own room, its cache opening for everyone in it when the
 //! Reeve falls, and the dead standing again at the way in.
@@ -6,16 +6,18 @@
 use super::*;
 use crate::garrison::GREAT_STAND_AGAIN;
 use crate::{Input, standing_on};
+use ::foes::Rank::Miniboss;
+use ::foes::roster::REEVE;
 use combat::fighter::Action;
 use combat::sight::{apart, off};
 use combat::{FighterId, Intent};
 use dungeon::{Cell, DOORWAY_HALF_M, SIDES, Side};
 use movement::{Controls, Mode, TUNING};
 
-const PATROLS: [&str; 3] = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra"];
+const KEYS: [&str; 3] = ["saltgrass-downs", "lion-grasslands", "whitewind-tundra"];
 const LEVELS: Option<(u8, u8)> = Some((10, 14));
 
-/// The room of a dungeon laid by a seed and a style where no patrol lays it, as a sea island's run lays it.
+/// The room of a dungeon laid by a seed and a style under a name, as a sea island's run lays it.
 fn laid_by_seed(name: &str, seed: u32, style: dungeon::Style, levels: Option<(u8, u8)>) -> Option<Room> {
     Room::laid_dungeon(name, &Dungeon::forge(seed, style), levels, (REEVE, Miniboss), None)
 }
@@ -41,8 +43,8 @@ fn stand_player(room: &mut Room, player: PlayerId, at: [f64; 2]) {
     room.players.get_mut(&player).expect("in the room").fighter.body = body;
 }
 
-fn forged(patrol: &str, number: usize) -> Dungeon {
-    let (seed, style) = dungeon::of_patrol(patrol, number);
+fn forged(key: &str, number: usize) -> Dungeon {
+    let (seed, style) = crate::test_dungeons::drawn(key, number);
     Dungeon::forge(seed, style)
 }
 
@@ -52,8 +54,8 @@ fn room_at(dungeon: &Dungeon, at: [f64; 3]) -> Option<usize> {
 }
 
 #[test]
-fn a_dungeon_laid_by_a_seed_and_a_style_stands_as_a_patrols_does() {
-    // A sea island's: no patrol, a seed and a style by its key.
+fn a_dungeon_laid_by_a_seed_and_a_style_stands_as_a_shared_one_does() {
+    // A sea island's: a seed and a style by its key.
     for (seed, key) in [(4242, "caverns"), (77, "crypt"), (9001, "mines")] {
         let style = dungeon::style_of(key).expect("a style");
         let room = laid_by_seed("isle-test--dungeon", seed, style, LEVELS).expect("an island's dungeon");
@@ -62,37 +64,33 @@ fn a_dungeon_laid_by_a_seed_and_a_style_stands_as_a_patrols_does() {
         assert!(room.garrison.len() > 1 && room.cache().is_some(), "{key}: its bands and its cache");
         assert_eq!(room.garrison[0].members[0].1, Miniboss, "{key}: its Reeve");
     }
-    let (seed, style) = dungeon::of_patrol(PATROLS[0], 0);
-    let by_patrol = Room::dungeon(PATROLS[0], 0, LEVELS).expect("a patrol's dungeon");
-    let by_seed = laid_by_seed(&format!("{}--dungeon-0", PATROLS[0]), seed, style, LEVELS).expect("the same");
-    assert_eq!(by_patrol.living_foes(), by_seed.living_foes(), "the same dungeon, the same garrison");
+    let (seed, style) = crate::test_dungeons::drawn(KEYS[0], 0);
+    let shared = crate::test_dungeons::shared(KEYS[0], 0, LEVELS).expect("a dungeon");
+    let by_seed = laid_by_seed(&format!("{}--dungeon-0", KEYS[0]), seed, style, LEVELS).expect("the same");
+    assert_eq!(shared.living_foes(), by_seed.living_foes(), "the same dungeon, the same garrison");
 }
 
 #[test]
 fn a_dungeons_room_stands_its_reeve_alone_in_the_end_room_and_its_bands_past_the_way_in() {
-    for patrol in PATROLS {
-        for number in 0..dungeon::PER_PATROL {
-            let room = Room::dungeon(patrol, number, LEVELS).expect("a patrol's dungeon");
-            let dungeon = forged(patrol, number);
+    for key in KEYS {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let room = crate::test_dungeons::shared(key, number, LEVELS).expect("a dungeon");
+            let dungeon = forged(key, number);
             let (arrival, _) = dungeon.arrival();
             assert_eq!(room.section.as_ref().map(|section| section.spawns.clone()), Some(vec![arrival]));
-            assert!(room.living_foes() <= NODE_FOES_MOST, "{patrol} {number}: {} foes", room.living_foes());
-            assert!(room.garrison.len() > 1, "{patrol} {number} stands bands");
-            assert!(room.cache().is_some(), "{patrol} {number} has its cache");
+            assert!(room.living_foes() <= NODE_FOES_MOST, "{key} {number}: {} foes", room.living_foes());
+            assert!(room.garrison.len() > 1, "{key} {number} stands bands");
+            assert!(room.cache().is_some(), "{key} {number} has its cache");
             let reeve = &room.garrison[0];
             assert_eq!(
                 reeve.members.iter().map(|member| (member.0, member.1)).collect::<Vec<_>>(),
                 [(REEVE, Miniboss)]
             );
-            assert_eq!(
-                room_at(&dungeon, reeve.at),
-                Some(dungeon.end()),
-                "{patrol} {number}: the Reeve in the end room"
-            );
+            assert_eq!(room_at(&dungeon, reeve.at), Some(dungeon.end()), "{key} {number}: the Reeve in the end room");
             let mut rooms = Vec::new();
             for post in &room.garrison[1..] {
                 let band = room_at(&dungeon, post.members[0].2).expect("a band stands in a room");
-                assert!(band != dungeon.way_in.room && band != dungeon.end(), "{patrol} {number}: room {band}");
+                assert!(band != dungeon.way_in.room && band != dungeon.end(), "{key} {number}: room {band}");
                 assert!(post.members.iter().all(|member| room_at(&dungeon, member.2) == Some(band)));
                 assert!((2..=4).contains(&post.members.len()));
                 let animal = |number: u8| ::foes::foe_type(number).is_some_and(|found| found.faction == 4);
@@ -104,29 +102,28 @@ fn a_dungeons_room_stands_its_reeve_alone_in_the_end_room_and_its_bands_past_the
             assert!(levels.iter().all(|level| (10..=14).contains(level)), "{levels:?}");
         }
     }
-    assert!(Room::dungeon(PATROLS[0], dungeon::PER_PATROL, LEVELS).is_none(), "a patrol has six");
 }
 
 #[test]
 fn no_foe_the_cache_or_the_arrival_stands_on_a_landmark() {
     let mut landmarks = 0;
     for nth in 0..30 {
-        let patrol = format!("patrol-{nth}");
-        for number in 0..dungeon::PER_PATROL {
-            let room = Room::dungeon(&patrol, number, LEVELS).expect("a patrol's dungeon");
-            let dungeon = forged(&patrol, number);
+        let key = format!("patrol-{nth}");
+        for number in 0..crate::test_dungeons::DRAWN {
+            let room = crate::test_dungeons::shared(&key, number, LEVELS).expect("a dungeon");
+            let dungeon = forged(&key, number);
             let under = |at: [f64; 3]| dungeon.under_landmark(dungeon.cell_at(at));
             for member in room.garrison.iter().flat_map(|post| post.members.iter()) {
-                assert!(!under(member.2), "{patrol} {number}: a foe's post on a landmark");
+                assert!(!under(member.2), "{key} {number}: a foe's post on a landmark");
             }
             for foe in room.foes.values() {
                 let body = foe.fighter.body;
-                assert!(!under([body.x, body.y, body.z]), "{patrol} {number}: a foe on a landmark");
+                assert!(!under([body.x, body.y, body.z]), "{key} {number}: a foe on a landmark");
             }
             let [x, y, z, ..] = room.cache().expect("its cache");
             let [arrival_x, arrival_y] = dungeon.arrival().0;
             let arrival = [arrival_x, arrival_y, 0.0];
-            assert!(!under([x, y, z]) && !under(arrival), "{patrol} {number}: the cache or the arrival");
+            assert!(!under([x, y, z]) && !under(arrival), "{key} {number}: the cache or the arrival");
             landmarks += dungeon.landmarks.len();
         }
     }
@@ -136,10 +133,10 @@ fn no_foe_the_cache_or_the_arrival_stands_on_a_landmark() {
 #[test]
 fn the_navmesh_leads_round_a_landmark_never_through_its_solids() {
     let mut routes = 0;
-    for patrol in PATROLS {
-        for number in 0..dungeon::PER_PATROL {
-            let room = Room::dungeon(patrol, number, LEVELS).expect("a patrol's dungeon");
-            let dungeon = &forged(patrol, number);
+    for key in KEYS {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let room = crate::test_dungeons::shared(key, number, LEVELS).expect("a dungeon");
+            let dungeon = &forged(key, number);
             for placed in &dungeon.landmarks {
                 // The free cells of its room beside the footprint: a route from the first to the farthest.
                 let beside: Vec<[f64; 3]> = placed
@@ -168,7 +165,7 @@ fn the_navmesh_leads_round_a_landmark_never_through_its_solids() {
                         let inside = placed.solids.iter().any(|&[min_x, min_y, max_x, max_y, _]| {
                             x > min_x + 1e-6 && x < max_x - 1e-6 && y > min_y + 1e-6 && y < max_y - 1e-6
                         });
-                        assert!(!inside, "{patrol} {number}: the route through {}", placed.landmark.module);
+                        assert!(!inside, "{key} {number}: the route through {}", placed.landmark.module);
                     }
                 }
                 routes += 1;
@@ -180,9 +177,9 @@ fn the_navmesh_leads_round_a_landmark_never_through_its_solids() {
 
 #[test]
 fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
-    for patrol in PATROLS {
-        for number in 0..dungeon::PER_PATROL {
-            let dungeon = forged(patrol, number);
+    for key in KEYS {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let dungeon = forged(key, number);
             let all = band_rooms(&dungeon, usize::MAX);
             let hidden = usize::from(dungeon.hidden.is_some());
             let (spaces, alcoves) = (dungeon.spaces.len(), dungeon.alcoves.len());
@@ -207,17 +204,14 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
                         (0..count).map(|nth| size(&way[(2 * nth + 1) * way.len() / (2 * count)])).sum()
                     };
                     let more = chosen.len() + 1..=way.len();
-                    assert!(
-                        more.into_iter().all(|count| spread(count) >= most),
-                        "{patrol} {number}: the main way first"
-                    );
+                    assert!(more.into_iter().all(|count| spread(count) >= most), "{key} {number}: the main way first");
                 }
                 // Each chosen room's place along the main way: equal stretches apart, give or take one room.
                 let places: Vec<usize> =
                     chosen.iter().map(|room| way.iter().position(|found| found == room).unwrap()).collect();
                 let gaps: Vec<usize> = places.windows(2).map(|pair| pair[1] - pair[0]).collect();
                 let (low, high) = (gaps.iter().min().copied().unwrap_or(0), gaps.iter().max().copied().unwrap_or(0));
-                assert!(high - low <= 1, "{patrol} {number}: spread evenly, {places:?} of {}", way.len());
+                assert!(high - low <= 1, "{key} {number}: spread evenly, {places:?} of {}", way.len());
             }
         }
     }
@@ -225,10 +219,10 @@ fn bands_past_the_rooms_most_stand_along_the_main_way_first_spread_evenly() {
 
 #[test]
 fn a_path_joins_the_way_in_and_the_reeves_post() {
-    for number in 0..dungeon::PER_PATROL {
-        let room = Room::dungeon(PATROLS[1], number, LEVELS).expect("a patrol's dungeon");
+    for number in 0..crate::test_dungeons::DRAWN {
+        let room = crate::test_dungeons::shared(KEYS[1], number, LEVELS).expect("a dungeon");
         // From the way in, or past the last great space, which no walk crosses.
-        let from = *walk_starts(&room, &forged(PATROLS[1], number)).last().expect("the way in");
+        let from = *walk_starts(&room, &forged(KEYS[1], number)).last().expect("the way in");
         let route = room.nav.find_path(from, room.garrison[0].at);
         let route = route.unwrap_or_else(|| panic!("dungeon {number}: down every storey between them"));
         // Every point of it on a floor or a flight's slope of its own storey, and none inside a solid.
@@ -265,8 +259,8 @@ fn past(dungeon: &Dungeon, cell: usize, side: Side, at: [f64; 2]) -> f64 {
 
 #[test]
 fn a_body_pressed_into_the_rock_or_a_jamb_stops_its_half_width_off_it_and_never_climbs() {
-    let mut room = Room::dungeon(PATROLS[0], 1, LEVELS).expect("a patrol's dungeon");
-    let dungeon = forged(PATROLS[0], 1);
+    let mut room = crate::test_dungeons::shared(KEYS[0], 1, LEVELS).expect("a dungeon");
+    let dungeon = forged(KEYS[0], 1);
     let player = room.join().expect("room for a player");
     let way_in = dungeon.way_in;
     let body = room.players[&player].fighter.body;
@@ -294,7 +288,7 @@ fn a_body_pressed_into_the_rock_or_a_jamb_stops_its_half_width_off_it_and_never_
 
 #[test]
 fn the_cache_opens_with_a_dungeons_clear_for_each_player_in_when_the_reeve_falls_and_shuts_when_he_stands_again() {
-    let mut room = Room::dungeon(PATROLS[2], 0, LEVELS).expect("a patrol's dungeon");
+    let mut room = crate::test_dungeons::shared(KEYS[2], 0, LEVELS).expect("a dungeon");
     let [x, y, _, facing, open] = room.cache().expect("a dungeon's room has its cache");
     let post = room.garrison[0].at;
     assert!((apart([x, y], [post[0], post[1]]) - CACHE_FROM_POST_M).abs() < 1e-9 && open == 0.0, "shut by the Reeve");
@@ -385,8 +379,8 @@ fn every_dungeons_cache_stands_by_its_reeve_its_open_chest_off_rock_every_solid_
 
 #[test]
 fn the_dead_who_ask_stand_again_at_the_way_in_facing_into_the_room_before_any_checkpoint() {
-    let mut room = Room::dungeon(PATROLS[0], 2, LEVELS).expect("a patrol's dungeon");
-    let (arrival, toward) = forged(PATROLS[0], 2).arrival();
+    let mut room = crate::test_dungeons::shared(KEYS[0], 2, LEVELS).expect("a dungeon");
+    let (arrival, toward) = forged(KEYS[0], 2).arrival();
     let player = room.join().expect("room");
     let end = room.garrison[0].at;
     stand_player(&mut room, player, [end[0], end[1]]);
@@ -444,10 +438,10 @@ fn band_foe_and_two_places(room: &Room, dungeon: &Dungeon) -> Option<(FighterId,
 #[test]
 fn a_band_foe_never_sees_a_player_beyond_the_rock_but_sees_one_in_its_own_room() {
     let mut cases = 0;
-    for patrol in PATROLS {
-        for number in 0..dungeon::PER_PATROL {
-            let mut room = Room::dungeon(patrol, number, LEVELS).expect("a patrol's dungeon");
-            let dungeon = forged(patrol, number);
+    for key in KEYS {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let mut room = crate::test_dungeons::shared(key, number, LEVELS).expect("a dungeon");
+            let dungeon = forged(key, number);
             let Some((foe, beyond, near)) = band_foe_and_two_places(&room, &dungeon) else { continue };
             cases += 1;
             room.foes.retain(|id, _| *id == foe);
@@ -456,14 +450,14 @@ fn a_band_foe_never_sees_a_player_beyond_the_rock_but_sees_one_in_its_own_room()
                 stand_player(&mut room, player, beyond);
                 room.tick();
                 let alertness = room.foes[&foe].brain.alertness();
-                assert_eq!(alertness, ::foes::Alertness::Idle, "{patrol} {number}: {beyond:?} is beyond the rock");
+                assert_eq!(alertness, ::foes::Alertness::Idle, "{key} {number}: {beyond:?} is beyond the rock");
             }
             let sees = (0..120).any(|_| {
                 stand_player(&mut room, player, near);
                 room.tick();
                 room.foes[&foe].brain.alertness() == ::foes::Alertness::Alert
             });
-            assert!(sees, "{patrol} {number}: {near:?} stands in its own room");
+            assert!(sees, "{key} {number}: {near:?} stands in its own room");
         }
     }
     assert!(cases >= 3, "{cases} dungeons with a band foe that faces the rock");
@@ -510,7 +504,7 @@ fn a_cache_on_the_reeves_post_throws_its_vestige_onto_clear_floor() {
 
 #[test]
 fn a_player_leaving_a_dungeon_by_its_exit_door_or_its_open_portal_is_kept_as_come_out_and_none_leaving_elsewhere() {
-    let mut room = Room::dungeon("saltgrass-downs", 0, None).expect("its first dungeon");
+    let mut room = crate::test_dungeons::shared("saltgrass-downs", 0, None).expect("its first dungeon");
     let player = room.join().expect("a room with space");
     let (door, portal) = room.ways_out.expect("a dungeon's ways out");
     let out = |room: &mut Room, [x, y, z]: [f64; 3]| {
@@ -563,9 +557,9 @@ pub(crate) fn walked_to(room: &Room, dungeon: &Dungeon, to: [f64; 3]) -> bool {
 
 #[test]
 fn no_walk_on_the_navmesh_crosses_a_great_space_and_the_floors_past_each_are_kept() {
-    for number in 0..dungeon::PER_PATROL {
-        let room = Room::dungeon(PATROLS[0], number, LEVELS).expect("a patrol's dungeon");
-        let dungeon = forged(PATROLS[0], number);
+    for number in 0..crate::test_dungeons::DRAWN {
+        let room = crate::test_dungeons::shared(KEYS[0], number, LEVELS).expect("a dungeon");
+        let dungeon = forged(KEYS[0], number);
         let starts = walk_starts(&room, &dungeon);
         for (nth, space) in dungeon.spaces.iter().enumerate() {
             let (before, past) = (starts[nth], starts[nth + 1]);
@@ -643,10 +637,10 @@ fn a_point_the_navmesh_gives_beside_a_solid_is_moved_where_a_body_stands_clear_o
 #[test]
 fn foes_find_a_way_to_the_floor_beside_a_dungeons_rocks_pillars_and_jambs() {
     let mut rooms: Vec<(String, Room, Dungeon)> = Vec::new();
-    for patrol in PATROLS {
-        for number in 0..dungeon::PER_PATROL {
-            let room = Room::dungeon(patrol, number, LEVELS).expect("a patrol's dungeon");
-            rooms.push((format!("{patrol} {number}"), room, forged(patrol, number)));
+    for key in KEYS {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let room = crate::test_dungeons::shared(key, number, LEVELS).expect("a dungeon");
+            rooms.push((format!("{key} {number}"), room, forged(key, number)));
         }
     }
     for elite in gear::activities::elite_dungeons() {
@@ -710,7 +704,7 @@ fn lion_grasslands_corridor_on_its_deepest_storey_is_one_floor_on_the_navmesh() 
     // On the fifth storey (floor -32 m), corridor cell (2, 22) has rock over it on every storey and cell (3, 22) beside
     // it has the floors of the third and fourth storeys over it: the two are one flat floor, and so the way in reaches
     // the cell beside the stacked floors and rooms 18 to 20 past it (from past a great space, if one lies between).
-    let room = Room::dungeon("lion-grasslands", 1, LEVELS).expect("a patrol's dungeon");
+    let room = crate::test_dungeons::shared("lion-grasslands", 1, LEVELS).expect("a dungeon");
     let dungeon = forged("lion-grasslands", 1);
     let at = |x: usize, y: usize| {
         let [east, south] = dungeon.centre(4 * dungeon.plane() + y * dungeon.columns + x);

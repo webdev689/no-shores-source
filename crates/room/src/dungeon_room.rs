@@ -1,4 +1,4 @@
-//! A patrol's dungeon as a room: the Forge's floor in the dungeon's own frame (x east, y south from its north-west
+//! A dungeon as a room: the Forge's floor in the dungeon's own frame (x east, y south from its north-west
 //! corner, its floor at 0 m), one spawn at the way in, and a navmesh over the whole dungeon kept to the floor joined to
 //! the way in. Its garrison is the Grey Tithe's dungeon garrison standing where the Forge puts foes: its end foe (the
 //! Reeve, a Miniboss, or an Elite Dungeon's own Boss) alone in the end room, and a band in each other room past the
@@ -11,8 +11,7 @@ use crate::dungeon_lines::clear_of;
 use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed, pack_rooms};
 use crate::run::Run;
 use crate::{Floor, NODE_FOES_MOST, PlayerId, Room};
-use ::foes::Rank::{self, Miniboss};
-use ::foes::roster::REEVE;
+use ::foes::Rank;
 use combat::sight::bearing;
 use dungeon::{CELL_M, Dungeon};
 use movement::{Block, Terrain};
@@ -189,22 +188,6 @@ fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
 }
 
 impl Room {
-    /// A patrol's dungeon by its number as its patrol's shared room, its garrison standing at the patrol's island band
-    /// of `levels`: none for a number past the patrol's dungeons.
-    #[must_use]
-    pub fn dungeon(patrol: &str, number: usize, levels: Option<(u8, u8)>) -> Option<Self> {
-        if number >= dungeon::PER_PATROL {
-            return None;
-        }
-        let (seed, style) = dungeon::of_patrol(patrol, number);
-        let (name, laid) = (format!("{patrol}--dungeon-{number}"), Dungeon::forge(seed, style));
-        let mut room = Self::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(Run::default()))?;
-        room.place = Some(gear::gate::Place::PatrolDungeon);
-        room.source = gear::Source::Dungeon;
-        room.island = gear::activities::island_of(patrol).map(|island| island.continent);
-        Some(room)
-    }
-
     /// The room of a laid dungeon: `name` seeds its world, `levels` is its foes' band, `end` the type and rank that
     /// stands alone in its end room, and `run` what its run carries, known before its garrison stands. A Boss's end is
     /// an Elite Dungeon's, which lays its encounters (`encounters.rs`). Gated by its tier alone until its maker says
@@ -266,7 +249,7 @@ impl Room {
         let ([door_x, door_y], [portal_x, portal_y]) = (dungeon.exit_door(), dungeon.portal_door());
         let (door_z, portal_z) = (dungeon.floor_of(dungeon.way_in.cell), dungeon.floor_of(dungeon.portal.cell));
         room.ways_out = Some(([door_x, door_y, door_z], [portal_x, portal_y, portal_z]));
-        // Shut by its seas alone, as a node with no patrol is; a patrol's own dungeon is gated as its patrol.
+        // Shut by its seas alone, as a node is, until its maker says what place it is.
         room.place = Some(gear::gate::Place::Node);
         room.world_seed = node_seed(name);
         room.foes_most = NODE_FOES_MOST;

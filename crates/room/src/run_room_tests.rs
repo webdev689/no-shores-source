@@ -116,22 +116,20 @@ fn a_run_carries_its_days_or_weeks_modifiers_and_at_abyss_its_revives() {
     let rules = |of: RunOf, tier| {
         Room::dungeon_run(&of, tier, FRIDAY_NINE).and_then(|room| room.run.map(|run| (run.modifiers, run.revives)))
     };
-    let patrol = |patrol: &str, number| RunOf::Patrol { patrol: patrol.into(), number };
     use gear::Difficulty::{Abyss, Elite, Normal};
     let days = |tier| days_run(tier, DAY_NINE).run.map(|run| (run.modifiers, run.revives));
     let modifier = gear::activities::modifier_of_the_day(gear::clock::day_of(DAY_NINE));
     assert_eq!(days(Elite), Some((vec![modifier], None)));
     assert_eq!(days(Abyss), Some((vec![modifier], Some(5))));
     assert_eq!(days(Normal), Some((vec![], None)));
-    assert_eq!(rules(patrol("saltgrass-downs", 2), Abyss), Some((vec![], Some(5))), "a patrol's is never the day's");
+    let drawn = crate::test_dungeons::run("saltgrass-downs", 2);
+    assert_eq!(rules(drawn, Abyss), Some((vec![], Some(5))), "a sea island's is never the day's");
     assert_eq!(
         rules(RunOf::Elite { place: "saltworm-warrens".into() }, Abyss),
         Some((vec![Modifier::Lightswitch, Modifier::Burn(2), Modifier::Juggler], Some(5)))
     );
     assert_eq!(rules(RunOf::Elite { place: "forsaken-cistern".into() }, Elite), Some((vec![Modifier::Brawler], None)));
     assert_eq!(rules(RunOf::Elite { place: "krakens-grotto".into() }, Normal), Some((vec![], None)));
-    assert_eq!(rules(patrol("glade", 0), Normal), None, "no island's");
-    assert_eq!(rules(patrol("saltgrass-downs", dungeon::PER_PATROL), Normal), None, "past its dungeons");
     let sea =
         |style: &str, continent: &str| RunOf::Sea { seed: 4_242, style: style.into(), continent: continent.into() };
     assert_eq!(rules(sea("caverns", "continent-4"), Abyss), Some((vec![], Some(5))));

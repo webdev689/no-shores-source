@@ -381,17 +381,17 @@ test('a character comes into another place with its ammunition full, but not by 
     await leaving;
   };
   for (const name of [
-    'node-saltgrass-downs',
-    'node-saltgrass-downs--dungeon-1',
-    'node-saltgrass-downs',
-    'node-saltgrass-downs',
+    'node-krakens-grotto',
+    'node-krakens-grotto--run-k3j4h5g6',
+    'node-krakens-grotto',
+    'node-krakens-grotto',
     'sea',
   ])
     await keptIn(name);
   // Logging back in, wherever it puts the character.
   await keptIn('node-overlook-social', true);
-  // The first is a new account's, the room's own given back; then the dungeon and out of it, a rejoin, the sea, a
-  // log-in.
+  // The first is a new account's, the room's own given back; then the Elite Dungeon's run and out of it, a rejoin, the
+  // sea, a log-in.
   assert.deepEqual(fills, [undefined, false, false, false, true, false]);
 });
 

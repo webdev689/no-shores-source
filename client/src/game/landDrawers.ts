@@ -24,7 +24,6 @@ import type { Drawer, GameScene } from './scene.ts';
 import { withWrecks } from './wrecks.ts';
 import { cityPlantings } from './cityPlants.ts';
 import { grassShare } from './graphicsChoices.ts';
-import { clearedForWorks, forgetWorksCleared, onWorksCleared } from './titheWorks.ts';
 
 /** The town's plans and the forged props' tables, shared by every landmass's city and layouts. */
 export interface CityAssets {
@@ -198,14 +197,9 @@ export function landDrawers(
         )
       : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.
-  // A crown reaching `reach` keeps off the city's and the layouts' ground by it; the pads and the works by their own.
+  // A crown reaching `reach` keeps off the city's and the layouts' ground by it; the pads by their own.
   const cleared = (x: number, y: number, reach = 0) =>
-    landmass.cleared(x, y) ||
-    (city?.cleared(x, y, reach) ?? false) ||
-    (laid?.view.cleared(x, y, reach) ?? false) ||
-    clearedForWorks(x, y);
-  // A story mission's works clear their ground as their mouth is laid, and nature grows again round them.
-  const unhearWorks = onWorksCleared((area) => changes.change([area]));
+    landmass.cleared(x, y) || (city?.cleared(x, y, reach) ?? false) || (laid?.view.cleared(x, y, reach) ?? false);
   const nature = biome ? new NatureView(gpu) : null;
   const meadow = biome && MEADOW_BIOMES.has(biome) ? new MeadowView(gpu, undefined, grassShare) : null;
   // The city's trees and bushes, and every explore hub's town's, its great oak's crown among them.
@@ -232,10 +226,7 @@ export function landDrawers(
       unchanged: changes.unchanged,
       sample,
       cleared,
-      planted: (tileX: number, tileY: number) =>
-        [...(laid?.planted(tileX, tileY) ?? []), ...cityPlanted(tileX, tileY)].filter(
-          ({ at }) => !clearedForWorks(at[0], at[1]),
-        ),
+      planted: (tileX: number, tileY: number) => [...(laid?.planted(tileX, tileY) ?? []), ...cityPlanted(tileX, tileY)],
       groundColour: land.ground,
     };
     view.update({ fromEye, eye: shot.eye, exaggeration: 1, time }, ground, shadow);
@@ -259,8 +250,6 @@ export function landDrawers(
     ready: () => cityStands,
     release: () => {
       released = true;
-      unhearWorks();
-      forgetWorksCleared();
       city?.clear();
       laid?.release();
       nature?.destroy();

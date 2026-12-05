@@ -71,7 +71,7 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
     let brineglass = &gear::catalogue::catalogue().resources[0].id;
     let key = format!("material:resource:{brineglass}");
     assert!(room.players[&gatherer].character.collected.contains(&key), "in the Compendium as it is gathered");
-    let mut dungeon = Room::dungeon("saltgrass-downs", 0, Some((1, 4))).expect("a patrol's dungeon");
+    let mut dungeon = crate::test_dungeons::shared("saltgrass-downs", 0, Some((1, 4))).expect("a dungeon");
     assert_eq!(dungeon.island, Some("continent-1"));
     dungeon.set_minute(thursday);
     let (delver, unkept) = (holding(&mut dungeon, &[4, 5]), holding(&mut dungeon, &[4]));
@@ -106,7 +106,7 @@ fn a_full_stock_is_gathered_while_a_bounty_still_asks_for_it() {
 #[test]
 fn a_shared_dungeon_counts_its_clear_once_a_day_for_each_account_however_often_its_cache_opens() {
     // Day 20,778's place 5 is "Clear 3 dungeons.", and day 20,779's is a clear too.
-    let mut dungeon = Room::dungeon("saltgrass-downs", 0, Some((1, 4))).expect("a patrol's dungeon");
+    let mut dungeon = crate::test_dungeons::shared("saltgrass-downs", 0, Some((1, 4))).expect("a dungeon");
     dungeon.set_minute(FRIDAY_NINE);
     let delver = holding(&mut dungeon, &[5]);
     assert!(dungeon.own(delver, "ada"));
@@ -128,7 +128,7 @@ fn a_shared_dungeon_counts_its_clear_once_a_day_for_each_account_however_often_i
 
 #[test]
 fn each_run_of_a_dungeon_counts_its_clear_again() {
-    let of = crate::RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 0 };
+    let of = crate::test_dungeons::run("saltgrass-downs", 0);
     let mut carried: Option<gear::Character> = None;
     for counted in [1, 2] {
         let mut run = Room::dungeon_run(&of, gear::Difficulty::Elite, FRIDAY_NINE).expect("an Elite run");
@@ -149,10 +149,9 @@ fn a_run_counts_on_its_own_island_and_a_sea_islands_on_its_continent() {
     use crate::RunOf;
     let elite = RunOf::Elite { place: "pearl-tomb".into() };
     let sea = RunOf::Sea { seed: 7, style: "crypt".into(), continent: "continent-4".into() };
-    let patrol = RunOf::Patrol { patrol: "highwater-fells".into(), number: 1 };
-    let islands = [elite, sea, patrol]
+    let islands = [elite, sea]
         .map(|of| Room::dungeon_run(&of, gear::Difficulty::Normal, FRIDAY_NINE).expect("a run's room").island);
-    assert_eq!(islands, [Some("continent-1"), Some("continent-4"), Some("continent-2")]);
+    assert_eq!(islands, [Some("continent-1"), Some("continent-4")]);
 }
 
 #[test]

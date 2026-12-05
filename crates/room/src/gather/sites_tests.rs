@@ -56,14 +56,14 @@ fn an_islands_nodes_are_its_trees_felled_rocks_quarried_and_shrubs_reaped_each_w
     }
 }
 
-/// A patrol's dungeon by its number, laid.
+/// A test key's dungeon by its number, laid.
 fn dungeon(number: usize) -> Room {
-    Room::dungeon("saltgrass-downs", number, Some((1, 4))).expect("a patrol's dungeon")
+    crate::test_dungeons::shared("saltgrass-downs", number, Some((1, 4))).expect("a dungeon")
 }
 
 #[test]
 fn a_dungeon_stands_one_to_three_veins_and_at_most_a_pool_apart_against_its_walls_and_the_same_each_time() {
-    for number in 0..dungeon::PER_PATROL {
+    for number in 0..crate::test_dungeons::DRAWN {
         let room = dungeon(number);
         let nodes = room.nodes();
         let count = |skill: Skill| nodes.iter().filter(|node| node.skill == skill).count();
@@ -86,11 +86,11 @@ fn a_dungeon_stands_one_to_three_veins_and_at_most_a_pool_apart_against_its_wall
 
 #[test]
 fn a_dungeons_nodes_keep_off_its_great_spaces_seal_halls_and_pits_hollow_and_each_is_reached_from_beside_it() {
-    let patrols = ["saltgrass-downs", "lion-grasslands", "bogmire-sloughs"].into_iter().flat_map(|patrol| {
-        (0..dungeon::PER_PATROL).map(move |number| {
-            let (seed, style) = dungeon::of_patrol(patrol, number);
+    let keys = ["saltgrass-downs", "lion-grasslands", "bogmire-sloughs"].into_iter().flat_map(|key| {
+        (0..crate::test_dungeons::DRAWN).map(move |number| {
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
             (
-                Room::dungeon(patrol, number, Some((1, 4))).expect("a patrol's dungeon"),
+                crate::test_dungeons::shared(key, number, Some((1, 4))).expect("a dungeon"),
                 dungeon::Dungeon::forge(seed, style),
             )
         })
@@ -100,7 +100,7 @@ fn a_dungeons_nodes_keep_off_its_great_spaces_seal_halls_and_pits_hollow_and_eac
         (crate::encounters::encounters_tests::elite_room(elite.id), laid)
     });
     let (mut nodes, mut spaces, mut halls) = (0, 0, 0);
-    for (room, laid) in patrols.chain(elites) {
+    for (room, laid) in keys.chain(elites) {
         spaces += laid.spaces.len();
         halls += laid.arenas.len();
         for node in room.nodes() {

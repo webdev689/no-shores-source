@@ -14,13 +14,10 @@ export interface RoomDoor {
   open(spawn: { readonly x: number; readonly y: number }, blocks: readonly CourseBlock[], overSea?: boolean): boolean;
   /** Opens a node's room from its file's text, as the bake writes it; false if the text is not a node. */
   openNode(nodeText: string): boolean;
-  /** Opens the room of a patrol's dungeon by its number (0 to 2), from the patrol's node file's text; false if the
-   *  text is not a patrol's or it has no such dungeon. */
-  openDungeon(nodeText: string, dungeon: number): boolean;
   /** Opens a dungeon's run from its ask (JSON: its dungeon, its tier 0 to 2 and the Unix minute it opens, as
-   *  crates/room-wasm/src/run_door.rs reads it), and a patrol's dungeon's from its patrol's node file's text, whose
-   *  lock it keeps; false for an ask that does not read, a dungeon no rule lays, or a patrol's without its file. */
-  openRun(ask: string, patrolText?: string): boolean;
+   *  crates/room-wasm/src/run_door.rs reads it), and a story mission's laid on land from its land node's file's text;
+   *  false for an ask that does not read or a dungeon no rule lays. */
+  openRun(ask: string, nodeText?: string): boolean;
   /** Opens a block of a hub town's forest's room from its ask (JSON: its hub town, week, depth, route and the Unix
    *  minute it opens, as crates/room-wasm/src/forest_room_door.rs reads it); false for a hub with no forest. */
   openForest(ask: string): boolean;
@@ -208,10 +205,7 @@ export interface RoomDoor {
    *  one's number (`type`), name, faction (`faction` and `faction_name`), domain (land or deck), role (`role` and
    *  `role_name`), ranks (their numbers, the plainest first), and its right and left forge layers. */
   roster(): string;
-  /** A patrol's dungeon by its patrol's id and name and its number, as JSON (crates/room-wasm/src/dungeon_door.rs),
-   *  or "null" for an ask that does not read. */
-  dungeon(patrol: string, name: string, number: number): string;
-  /** A dungeon by any ask `room_dungeon` reads (a patrol's, an Elite Dungeon's place, or a seed and a style), as JSON;
+  /** A dungeon by any ask `room_dungeon` reads (an Elite Dungeon's place, or a seed and a style), as JSON;
    *  "null" for one that does not read. */
   layout(ask: string): string;
   /** The port cities' ids, as JSON: every other city is a ruin. */
@@ -331,12 +325,10 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
       return lend(bytes, (address) => entry(address, bytes.length)) === 1;
     },
     openNode: (nodeText) => openWith(exports.room_open_node, nodeText),
-    openDungeon: (nodeText, dungeon) =>
-      openWith((address, length) => exports.room_open_dungeon(address, length, dungeon >>> 0), nodeText),
-    openRun: (ask, patrolText = '') => {
-      const patrol = new TextEncoder().encode(patrolText);
+    openRun: (ask, nodeText = '') => {
+      const node = new TextEncoder().encode(nodeText);
       const opens = (address: number, length: number) =>
-        lend(patrol, (patrolAt) => exports.room_open_run(address, length, patrolAt, patrol.length));
+        lend(node, (nodeAt) => exports.room_open_run(address, length, nodeAt, node.length));
       return openWith(opens, ask);
     },
     openForest: (ask) => openWith(exports.room_open_forest, ask),
@@ -469,10 +461,6 @@ export function startRoomDoor(module: WebAssembly.Module | WebAssembly.Instance)
     noneKept: (player) => exports.room_none_kept(player),
     hulls: () => new TextDecoder().decode(take(exports.room_hulls())),
     roster: () => new TextDecoder().decode(take(exports.room_roster())),
-    dungeon: (patrol, name, number) => {
-      const bytes = new TextEncoder().encode(JSON.stringify({ patrol, name, number }));
-      return new TextDecoder().decode(take(lend(bytes, (address) => exports.room_dungeon(address, bytes.length))));
-    },
     layout: (ask) => {
       const bytes = new TextEncoder().encode(ask);
       return new TextDecoder().decode(take(lend(bytes, (address) => exports.room_dungeon(address, bytes.length))));

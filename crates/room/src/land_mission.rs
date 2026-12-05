@@ -37,7 +37,7 @@ impl Room {
         room.quests.node = Some(def.run_node());
         room.quests.levels = gear::world::island_levels(continent);
         room.set_island(continent);
-        room.place = Some(gear::gate::Place::PatrolDungeon);
+        room.place = Some(gear::gate::Place::Mission);
         room.quests.square = room.own_square();
         let named: Vec<&Place> =
             def.places().map(|name| places.iter().find(|place| place.name == name)).collect::<Option<_>>()?;

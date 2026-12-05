@@ -449,35 +449,23 @@ fn a_browser_predicts_a_fighter_on_a_nodes_ground_as_its_room_steps_it() {
 }
 
 #[test]
-fn a_patrols_dungeon_opens_from_its_node_file_with_its_cache_shut_and_a_player_at_its_way_in() {
-    let patrol = node_file().to_string();
-    let mut mission = node_file();
-    mission["kind"] = json!("mission");
-    assert!(!open_dungeon(mission.to_string().as_bytes(), 0), "a mission has no dungeons");
-    let dungeons = dungeon::PER_PATROL;
-    assert!(!open_dungeon(patrol.as_bytes(), dungeons), "a patrol has PER_PATROL");
-    assert!(!open_dungeon(b"not a node", 0));
-    for number in 0..dungeons {
-        assert!(open_dungeon(patrol.as_bytes(), number));
+fn a_dungeons_run_opens_with_its_cache_shut_and_a_player_at_its_way_in() {
+    for style in dungeon::STYLES {
+        let seed = 4_242;
+        let dungeon = json!({ "seed": seed, "style": style.key, "continent": "continent-1" });
+        let ask = json!({ "dungeon": dungeon, "tier": 0, "minute": 29_919_420_u64 });
+        assert!(open_run(ask.to_string().as_bytes(), b""), "{}", style.key);
         let player = room_join();
         room_tick();
         let bytes = snapshot(player);
         let message = messages::root_as_from_room(&bytes).unwrap().snapshot().unwrap();
         let cache: Vec<f64> = message.cache().expect("a dungeon's cache").iter().collect();
         assert_eq!((cache.len(), cache[4]), (5, 0.0), "shut while the Reeve stands");
-        let (seed, style) = dungeon::of_patrol("glade", number);
         let ([x, y], _) = dungeon::Dungeon::forge(seed, style).arrival();
         let body = players_in(&bytes).into_iter().find(|(id, ..)| *id == player).expect("in").2;
         assert_eq!([body.x, body.y], [x, y], "at the way in");
         assert_eq!(dungeon_door::room_join_at(0), 0, "a dungeon has no entrances");
     }
-    let mut locked = node_file();
-    locked["locked"] = json!(true);
-    assert!(open_dungeon(locked.to_string().as_bytes(), 0));
-    assert_eq!(room_join(), 0, "a locked patrol's dungeon takes no player");
-    assert_eq!(refusal().as_deref(), Some("The Glade is locked"));
-    assert!(open_node(locked.to_string().as_bytes()));
-    assert_eq!(dungeon_door::room_join_at(0), 0, "nor does its entrance");
 }
 
 #[test]
