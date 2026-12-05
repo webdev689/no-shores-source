@@ -86,7 +86,7 @@ export function seaFramer(parts: FrameParts, playing: Playing, shared: Shared) {
     playing.shipScale = shown.shipScale;
     // The rod off the deck: its prompt and reel meter (a boarded deck's foot shows its own), every deck line and every
     // school told.
-    const fished = here.aboard.fishingWorld(shown.shot.eye, shared.clock());
+    const fished = here.aboard.fishingWorld(shown.shot, shared.clock(), size.width / Math.max(1, size.height));
     if (!here.boarding.onDeck) hud.usePrompt.showUse(here.aboard.angled, here.aboard.angled?.held ?? null);
     hud.reel = fished.meter;
     parts.eventProps.set(fished.props);

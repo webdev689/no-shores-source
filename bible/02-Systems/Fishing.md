@@ -194,8 +194,9 @@ climate band, its hours, its weather and whether it bites only in a school:
   Fish**: every kind, how many held, the biggest and where it bites ([[Menu]]).
 - **In the world**, every line in the room is drawn as ribbons: the line from the rod's tip, sagging while it waits,
   and the float, white under a crimson cap, dangling, flying, bobbing, dipping and running with the fish. In first
-  person the player's own line is tied where the hand draws the rod's tip, as a shot leaves the muzzle drawn; else at
-  the figure's. Cast into a node of water, it goes to the water before the room's word as after.
+  person the player's own line is tied where the hand draws the rod's tip, as a shot leaves the muzzle drawn, on foot
+  and on a deck alike; else at the figure's. Cast into a node of water, it goes to the water before the room's word as
+  after.
 - **In the hand.** In first person the rod stands in the right hand, the weapon put away: the forge's picture of it
   for the line's state (at rest, drawn back, flying, waiting, the bite, the haul), each frame placed where its grip
   meets the hand. Seen from outside, the figure plays the forge's `angle` move, a frame for each state
@@ -211,8 +212,7 @@ climate band, its hours, its weather and whether it bites only in a school:
 - The rod held in the hand, in first person and on the figure, is the forge's picture of the plain rod: a skin on it
   needs a forge render, which waits on the owner's yes. A rod skin worn shows only on the float's cap, and is told to
   others only on a line out.
-- Off a deck the player's own line runs from the figure's hand, not the first person's drawn rod tip, and no line off a
-  deck is heard: the sea plays none of the line's sounds.
+- No line off a deck is heard: the sea plays none of the line's sounds.
 - Off a deck, a full stock is paid what it can hold as any find is: no material an ask wants is kept aside, as the
   full bag's rule does ashore.
 - A line another casts into a water spent for the player since before they came floats on the ground there, under

@@ -3,11 +3,13 @@
 // `looks_off_deck`), each step of the walk carrying the rod's buttons. The sea judges the rest, the ship at rest
 // among it, and tells a cast it refuses (`seaWord.ts`). Every deck line the sea tells of is laid into the world from
 // its ship's deck as that ship lies.
+import { screenMuzzle } from '../../combat/tracers.ts';
 import type { LinesHeard } from '../../network/anglerMessages.ts';
 import type { SeenShip } from '../../network/messages.ts';
 import type { FishingRules } from '../../rules/fishingRules.ts';
-import { deckToWorld, type Lying } from '../../ships/deck.ts';
+import { deckToWorld, type Lying, worldToDeck } from '../../ships/deck.ts';
 import type { ShipPlace } from '../../ships/shipView.ts';
+import type { Shot } from '../camera.ts';
 import type { Use } from '../footGear.ts';
 import { FootFishing } from './footFishing.ts';
 
@@ -41,6 +43,17 @@ const lyingOf = ({ x, y, z, heading, pitch, roll, scale = 1 }: ShipPlace): Lying
   heave: z,
 });
 
+/** In the first person, where the hand draws the rod's tip (a point on the design screen) lies in the deck's frame as
+ *  it `lying` lies: carried out from the eye of `shot` (world metres) as a muzzle is (`screenMuzzle`), then into the
+ *  deck's frame, which the line's points are laid out of. */
+export const deckTip =
+  (shot: Pick<Shot, 'eye' | 'yaw' | 'pitch'>, lying: Lying, aspect: number) =>
+  (design: readonly [number, number]): Point => {
+    const [targetX, targetY, targetZ] = shot.eye;
+    const orbit = { targetX, targetY, targetZ, yaw: shot.yaw, pitch: shot.pitch, distance: 0 };
+    return worldToDeck(lying, ...screenMuzzle(orbit, aspect, design));
+  };
+
 export class DeckFishing {
   /** The line, as ashore, its sea the water off the deck of the hull last walked. */
   readonly fishing: FootFishing;
@@ -70,13 +83,15 @@ export class DeckFishing {
   }
 
   /** Every deck line near as marks seen from `eye` (world metres) at `now`: the player's own on their deck as it
-   *  `lying` lies, another's on that player's ship as `drawnOf` last drew it, none where it is not drawn. */
+   *  `lying` lies, from the rod's tip `tipAt` gives in its frame in the first person (`deckTip`), else the figure's;
+   *  another's on that player's ship as `drawnOf` last drew it, none where it is not drawn. */
   marks(
     room: DeckFishingRoom,
     eye: Point,
     now: number,
     lying: Lying,
     drawnOf: (player: number) => ShipPlace | null,
+    tipAt: ((design: readonly [number, number]) => Point) | null = null,
   ): number[] {
     const lyingAt = (player: number): Lying | null => {
       const drawn = player === room.own ? lying : drawnOf(player);
@@ -93,8 +108,6 @@ export class DeckFishing {
         return ship ? -ship.heave / ship.scale : 0;
       },
     };
-    // shortcut: the player's own line runs from the figure's hand, not the first person's drawn rod tip; tie it there
-    // (`FootSkills.marks`) once the deck's first person has a hands view to carry the tip into the world.
-    return this.fishing.marks(eye, now, () => null, null, placed);
+    return this.fishing.marks(eye, now, () => null, tipAt, placed);
   }
 }

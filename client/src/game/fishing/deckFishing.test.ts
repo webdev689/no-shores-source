@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { MARK_FLOATS } from '../../combat/marks.ts';
+import { MUZZLE_OUT } from '../../combat/tracers.ts';
 import type { LinesHeard } from '../../network/anglerMessages.ts';
 import { TOLD } from '../../network/seaHarbour.ts';
 import { startCombatRules } from '../../rules/combatRules.ts';
 import { ACT_NUMBERS, type FishingRules } from '../../rules/fishingRules.ts';
 import { SLOOP_DECK, deckToWorld } from '../../ships/deck.ts';
 import { linesOf } from '../seaWord.ts';
-import { DeckFishing, type DeckFishingRoom } from './deckFishing.ts';
+import { DeckFishing, type DeckFishingRoom, deckTip } from './deckFishing.ts';
 import { CAST } from './fishWords.ts';
 import { FootFishing, ROD_HELD } from './footFishing.ts';
 import { schoolProps, schoolWords } from './schoolLook.ts';
@@ -114,6 +115,40 @@ test("each deck line is laid into the world on its own ship as drawn, the player
     fishing.marks(theirs, [0, 0, 5], 0, lying, () => null),
     [],
   );
+});
+
+test("in the first person the player's own deck line starts at the rod's tip the hand draws, as on foot", () => {
+  // A ship heading east, rolled and pitched; the eye looks east, level, from 2.6 m over its deck.
+  const lying = { x: 100, y: 200, heading: Math.PI / 2, scale: 1, heave: 0.4, pitch: 0.05, roll: 0.1 };
+  const shot = { eye: deckToWorld(lying, 1, 2, 2.6), yaw: Math.PI / 2, pitch: 0 };
+  const tipAt = deckTip(shot, lying, 16 / 9);
+  // The middle of the design screen is the look itself, carried out as a muzzle is.
+  const middle = deckToWorld(lying, ...tipAt([160, 100]));
+  const ahead = [shot.eye[0] + MUZZLE_OUT, shot.eye[1], shot.eye[2]];
+  middle.forEach((value, axis) => assert.ok(Math.abs(value - (ahead[axis] ?? 0)) < 1e-9, `axis ${axis}`));
+  // The line is the one the line ashore draws from that tip, laid into the world from the deck's frame (a ship lying
+  // level on a calm sea, as the line ashore knows no swell).
+  const level = { ...lying, pitch: 0, roll: 0, heave: 0 };
+  const levelTip = deckTip({ ...shot, eye: deckToWorld(level, 1, 2, 2.6) }, level, 16 / 9);
+  const act = new Float64Array(ACT_NUMBERS);
+  [act[0], act[5], act[6]] = [2, 6, 90];
+  const line = { act, from: [1, 2, 1] as const, node: null, caught: null, sizeCm: 0, trophy: false, record: false };
+  const lines = { anglers: [{ ...line, player: 1, skin: 0 }], acknowledged: 0 };
+  const plain = new FootFishing(STILL as never);
+  plain.heard(lines, 1, 0);
+  const expected = plain.marks([1, 2, 2.6], 0, () => null, levelTip);
+  const fishing = new DeckFishing(STILL);
+  fishing.frame(room(lines), here(), 0);
+  const eye = deckToWorld(level, 1, 2, 2.6);
+  const shown = fishing.marks(room(lines), eye, 0, level, () => null, levelTip);
+  assert.equal(shown.length, expected.length);
+  for (let start = 0; start < expected.length; start += MARK_FLOATS) {
+    const [x = 0, y = 0, z = 0] = expected.slice(start, start + 3);
+    const laid = deckToWorld(level, x, y, z);
+    laid.forEach((value, axis) => assert.ok(Math.abs((shown[start + axis] ?? 0) - value) < 1e-9, `mark ${start}`));
+  }
+  const figure = fishing.marks(room(lines), eye, 0, level, () => null);
+  assert.notDeepEqual(figure.slice(0, 3), shown.slice(0, 3), "not the figure's hand");
 });
 
 test("a school is drawn where the sea tells it, its broken water, leaping fish and birds; and its word's way", () => {
