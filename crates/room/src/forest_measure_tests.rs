@@ -64,28 +64,28 @@ fn walk_to(room: &mut Room, walker: &mut Walker, [x, y]: [f64; 2], (stop, hold):
 /// walker gives up on taken out so the next wave comes, and its seconds not counted.
 fn fell_waves(room: &mut Room, walker: &mut Walker) -> (usize, f64) {
     let (mut felled, mut seconds) = (0, 0.0);
-    loop {
-        let waves = room.forest_block().and_then(|block| block.waves.clone());
-        let Some(waves) = waves.filter(|waves| !waves.cleared) else { break };
+    let standing = |room: &Room| {
+        let waves = room.forest_block().and_then(|block| block.waves.as_ref());
+        let ids = waves.filter(|waves| !waves.cleared).map(|waves| waves.standing.clone()).unwrap_or_default();
+        ids.into_iter().filter(|id| room.foes.get(id).is_some_and(|foe| !foe.fighter.dead())).collect::<Vec<_>>()
+    };
+    let cleared = |room: &Room| room.forest_block().and_then(|block| block.waves.as_ref()).is_none_or(|w| w.cleared);
+    while !cleared(room) {
         let waited = walker.ticks;
-        let brought = |room: &Room| {
-            room.forest_block()
-                .and_then(|block| block.waves.as_ref())
-                .is_none_or(|now| now.cleared || now.called != waves.called)
-        };
-        while !brought(room) && walker.ticks - waited < WAIT_TICKS {
+        while standing(room).is_empty() && !cleared(room) && walker.ticks - waited < WAIT_TICKS {
             let me = room.fighter(walker.player).expect("in").body;
             walker.step(room, [me.x, me.y, me.z], 0.0, false);
         }
-        if !brought(room) {
+        let wave = standing(room);
+        if wave.is_empty() {
             break;
         }
         seconds += f64::from(walker.ticks - waited) / 60.0;
-        let (count, _, fought) = clear_with(room, walker);
-        (felled, seconds) = (felled + count, seconds + fought);
-        let standing = room.forest_block().and_then(|block| block.waves.as_ref()).map(|now| now.standing.clone());
-        for id in standing.unwrap_or_default() {
-            room.foes.remove(&id);
+        let (_, _, fought) = clear_with(room, walker);
+        let up: Vec<_> = wave.iter().filter(|id| room.foes.get(id).is_some_and(|foe| !foe.fighter.dead())).collect();
+        (felled, seconds) = (felled + wave.len() - up.len(), seconds + fought);
+        for id in up {
+            room.foes.remove(id);
         }
     }
     (felled, seconds)
