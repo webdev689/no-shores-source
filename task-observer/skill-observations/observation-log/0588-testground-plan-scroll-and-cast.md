@@ -1,6 +1,6 @@
 ---
 id: 588
-title: "A Test Ground picture plan flakes: the Arts panel needs a guarded scroll to show, Fill needs the panel settled, and R casts the Anima only on a retry"
+title: "A Test Ground picture plan flakes: the Arts panel needs a guarded scroll to show, Fill needs the panel settled, R casts the Anima only on a retry, and first-person pictures can still be composing 3 s after the switch"
 status: open
 type: kit-friction
 skill: []
@@ -36,3 +36,5 @@ Up to 50 steps of `{ "wheel": [12, 150, 120, 1], "if": "!(self.__ui?.() ?? []).s
 
 Add these three to Browser QA's Test Ground line, or give the driver a `pressScrolled` step that scrolls a panel until
 its node shows.
+
+Another instance (same session, the lash disconnection check): a first-person plan that waited 3 s after switching to first person drew no fists in two runs out of three (pictures still composing in the headless browser), so the lashes fell back to stand-in hands below the view and looked broken; a 5 s wait drew them. A 10 s wait outlasted the Anima (about 10 s from the cast). A plan should wait on the fists being drawn, not a fixed time.
