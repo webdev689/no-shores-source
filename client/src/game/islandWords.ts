@@ -184,8 +184,12 @@ const DETAIL_ICONS: Readonly<Record<string, IconName>> = {
 const detailGlyphs = (rows: readonly (readonly [string, string])[], dim: readonly string[] = []): IslandGlyph[] =>
   rows.flatMap(([label, value]) => {
     const icon = DETAIL_ICONS[label];
-    return icon ? [{ icon, says: `${label}: ${value}`, ...(dim.includes(label) && { dim: true }) }] : [];
+    return icon ? [{ icon, says: rowWords([label, value]), ...(dim.includes(label) && { dim: true }) }] : [];
   });
+
+/** A row as the card says it: "Today: Burn (Shadow)", or a row of several lines each on its own under its name. */
+export const rowWords = ([label, value]: readonly [string, string]): string =>
+  value.includes('\n') ? `${label}\n${value}` : `${label}: ${value}`;
 
 /** The modifiers' names by their keys, as the draws name them. */
 const modifierNames = (facts: IslandFacts, keys: readonly string[]): string =>
@@ -293,14 +297,15 @@ function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | nu
 }
 
 /** A town's Explore tile: the region's hub, landed at from the sea. A town is no fight, so it names no levels. Its
- *  forest's dungeons of the day stand on it, each by the block and depth to ride to, with the day's modifier. */
+ *  forest's dungeons of the day stand on it, each on a line of its own by the block, depth and tier to ride to, with
+ *  the day's modifier. */
 function exploreEntry(town: NodeInfo, facts: IslandFacts): IslandEntry {
   const shut = shutOf(town);
   const words = { id: town.id, kind: 'explore', name: town.name, line: shut ?? KIND_WORDS.explore } as const;
   const drawn = facts.activities;
   const today = (drawn?.ofTheDay ?? []).filter((one) => one.hub === town.id);
   const named = today.map((one) => `${veilWords(one.block, one.depth)}, ${dayDungeonTier(one.tier)}`);
-  const rows: [string, string][] = today.length ? [['Dungeons of the day', named.join('; ')]] : [];
+  const rows: [string, string][] = today.length ? [['Dungeons of the day', named.join('\n')]] : [];
   // The day's modifier is carried at Elite and Abyss: it stands only beside a dungeon of either.
   const modified = drawn && today.some((one) => one.tier !== 'normal');
   const glyphs: IslandGlyph[] = [

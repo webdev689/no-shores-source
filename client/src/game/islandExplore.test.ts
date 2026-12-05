@@ -94,9 +94,16 @@ test("the Explore tile names its forest's dungeons of the day, the block and dep
     (entry) => entry.id === 'underbough',
   );
   assert.deepEqual(explore?.rows, [
-    ['Dungeons of the day', 'Hartswood · Depth 4, Normal dungeon; The Stand · Depth 13, Elite dungeon'],
+    ['Dungeons of the day', 'Hartswood · Depth 4, Normal dungeon\nThe Stand · Depth 13, Elite dungeon'],
     ['Today', 'Burn (Shadow)'],
   ]);
+  // Its card says each on a line of its own, under the row's name.
+  assert.deepEqual(explore?.glyphs[0]?.says.split('\n'), [
+    'Dungeons of the day',
+    'Hartswood · Depth 4, Normal dungeon',
+    'The Stand · Depth 13, Elite dungeon',
+  ]);
+  assert.equal(explore?.glyphs[1]?.says, 'Today: Burn (Shadow)', 'a row of one line as it was');
   assert.deepEqual(
     explore?.glyphs.map((glyph) => glyph.icon),
     ['dungeon', 'burn'],

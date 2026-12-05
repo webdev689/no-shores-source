@@ -24,6 +24,7 @@ import {
   entriesOf,
   islandPanelOf,
   kindOf,
+  rowWords,
   tagOf,
 } from './islandWords.ts';
 import { drawFrame, frameKey } from './islandFrame.ts';
@@ -234,10 +235,7 @@ function entryTile(
   // An Elite Dungeon wears the Elite's gold, the week's Abyss one the Abyss's violet, frame and emblem alike.
   const tier = entry.tier ?? (entry.abyss === true ? 2 : entry.kind === 'dungeon' ? 1 : null);
   const tag = tagOf(entry.name, entry.levels, kindOf(entry));
-  const details = [
-    ...entry.glyphs.map((glyph) => glyph.says),
-    ...entry.rows.map(([label, value]) => `${label}: ${value}`),
-  ];
+  const details = [...entry.glyphs.map((glyph) => glyph.says), ...entry.rows.map(rowWords)];
   return {
     id,
     press: true,
