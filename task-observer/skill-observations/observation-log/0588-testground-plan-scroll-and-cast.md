@@ -1,5 +1,5 @@
 ---
-id: 586
+id: 588
 title: "A Test Ground picture plan flakes: the Arts panel needs a guarded scroll to show, Fill needs the panel settled, and R casts the Anima only on a retry"
 status: open
 type: kit-friction
