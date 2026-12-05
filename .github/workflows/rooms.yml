@@ -57,7 +57,7 @@ jobs:
             crates/land crates/layout crates/movement crates/naval crates/navmesh crates/protocol
             crates/reach crates/room crates/room-wasm crates/sailing crates/sky crates/town crates/wilds crates/world
             server
-            :!server/bot tools/schema.mjs tools/numbered.json content/world content/passages content/explore
+            :!server/bot tools/schema.mjs tools/numbered.json content/world content/explore
             content/islands/kits.json content/testground content/gear content/arts content/modules content/dungeon
             content/lore content/quests content/lifeskills content/fishing
             content/story/cast.json content/ships/ships.json content/forged client/src/game/worldData.ts

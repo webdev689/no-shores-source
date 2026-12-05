@@ -88,9 +88,9 @@ export interface GroundLook {
   readonly inland: readonly [number, number, number];
   readonly high: readonly [number, number, number];
   readonly snowM: number;
-  /** Whether its ground is paved: it wears the paving tile (a passage's court). */
+  /** Whether its ground is paved: it wears the paving tile. */
   readonly paved?: boolean;
-  /** The rock of its walls and cliffs in place of its kit's (a passage's chalk hollow). */
+  /** The rock of its walls and cliffs in place of its kit's. */
   readonly rock?: readonly [number, number, number];
 }
 

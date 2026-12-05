@@ -61,7 +61,7 @@ fn the_grounds_bits_are_the_ones_the_page_pins() {
     assert_eq!(format!("{hash:016x}"), pinned("isle.ground_41_desert"));
 }
 
-const GOLDEN: [u64; 3] = [13_206_015_137_118_056_141, 4_763_375_895_929_818_477, 2_147_428_493_504_869_264];
+const GOLDEN: [u64; 3] = [13_206_015_137_118_056_141, 4_763_375_895_929_818_477, 4_816_516_164_977_178_038];
 
 #[test]
 fn seeds_and_climates_make_different_islands() {

@@ -7,7 +7,7 @@ export type Point2 = readonly [number, number];
 
 /** One module set on the island: its number in the contract (the catalog's name order), where its base's middle
  *  stands, the bearing its front faces (clockwise from north, radians), its size against the module's, how much
- *  taller again, and whether its ember stands cold (1: a passage's lamp unlit; none or 0, it glows). */
+ *  taller again, and whether its ember stands cold (1: a lamp unlit; none or 0, it glows). */
 export type IslePlacement = readonly [
   module: number,
   x: number,
@@ -58,7 +58,7 @@ export interface IsleShown {
   readonly climate: string;
   readonly plan: IslePlan;
   readonly heights: Float64Array;
-  /** Its ground's look in place of its climate's (a passage's hollow, by its form). */
+  /** Its ground's look in place of its climate's, by its form. */
   readonly ground?: GroundLook;
 }
 

@@ -2,7 +2,6 @@
 type: system
 status: retired
 code:
-  - content/passages/saltmere.json
   - crates/gear/src/old_dive.rs#take
   - crates/bake/src/sites.rs#doors_of
   - client/src/game/passages/passageWay.ts#wayAt
@@ -28,4 +27,3 @@ These stand until the rest of the passages' code goes:
 - **Page**: the way between places (`passages/wayBetween.ts`), which the crossings between patrol zones play.
 - **Characters**: a character kept mid-dive is paid its haul once as it is read, as a haul taken home from a lit lamp
   is paid, and holds no dive after (`gear/src/old_dive.rs`).
-- **Content and tools**: `content/passages/saltmere.json` and the islands' kits' `passage` pack.
