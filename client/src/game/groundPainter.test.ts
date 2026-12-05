@@ -5,7 +5,7 @@ import type { GroundPaint } from '../terrain/groundColour.ts';
 import type { GroundPaintAnswer, GroundPaintAsk } from './groundPainter.ts';
 import { groundPainter } from './groundPainter.ts';
 
-const setting = { planText: null, reach: 2500, corner: [0, 0] as const };
+const setting = { town: null, reach: 2500, corner: [0, 0] as const };
 const ring = [
   [-50, -50],
   [50, -50],
@@ -88,7 +88,7 @@ test('with no worker, a window is painted at once', () => {
   assert.equal(painter.painted(), true);
 });
 
-test('a window asked while another is painted waits for it, and of those waiting only the last is painted', () => {
+test('a window asked while another is painted waits for it, of those waiting only the last is painted, and the ground stands in until the last asked is', () => {
   withWorker(() => {
     const painted: (GroundPaint | null)[] = [];
     const painter = groundPainter(setting, (paint) => painted.push(paint));
@@ -105,7 +105,7 @@ test('a window asked while another is painted waits for it, and of those waiting
       painted.map((paint) => paint?.west),
       [1],
     );
-    assert.equal(painter.painted(), true);
+    assert.equal(painter.painted(), false, 'the window last asked is still being painted');
     const next = worker.sent[2];
     assert.ok(
       next && 'eye' in next && next.eye[0] === 3000,
@@ -117,6 +117,12 @@ test('a window asked while another is painted waits for it, and of those waiting
       painted.map((paint) => paint?.west),
       [1, 2],
     );
+    assert.equal(painter.painted(), true);
+    // A place gone to far off on the same land: its ground stands in until its window comes.
+    painter.paint([lane], [20_000, 0]);
+    assert.equal(painter.painted(), false);
+    worker.answer({ ticket: 3, paint: paintOf(3) });
+    assert.equal(painter.painted(), true);
     painter.release();
     assert.ok(worker.terminated, 'its worker is let go with it');
   });

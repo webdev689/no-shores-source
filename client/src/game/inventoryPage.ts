@@ -59,7 +59,7 @@ function cellCard(context: MenuContext, cell: Cell): Node {
     rarityTone(rarity),
     [cardName(cell.name, rarity), words(meta, sizes.label, INK.word)],
     [{ width: 'grow', text: { words: cell.words, size: sizes.label, colour: INK.faint } }],
-    hintsOf(cell),
+    context.inspected ? [] : hintsOf(cell),
   );
 }
 
@@ -78,9 +78,10 @@ export function cellNode(context: MenuContext, cell: Cell): Node {
   const item = cell.item;
   const rarity = cell.glyph === 'vestige' || item ? cell.rarity : null;
   const rgb = rarityRgb(rarity);
-  // A piece carried is dismantled by holding F over it, wherever its tile stands; never a horse.
-  const carried = !!item && dismantlable(item);
-  const press = cell.press;
+  // A piece carried is dismantled by holding F over it, wherever its tile stands; never a horse. Gear seen and not
+  // held (`inspected`, at sea) takes no press.
+  const carried = !context.inspected && !!item && dismantlable(item);
+  const press = context.inspected ? null : cell.press;
   let charged = 0;
   if (item && carried)
     charged = held.dismantle(ui, id, item.rarity, rgb, () => context.ask({ kind: ASKS.dismantle, item: item.id }));
@@ -97,7 +98,7 @@ export function cellNode(context: MenuContext, cell: Cell): Node {
   if (item) context.details(id, item);
   const hints: Hint[] = [
     ...(press ? [[press.held ? 'Hold' : 'Click', press.label] as const] : []),
-    ['Right-click / details', 'Details'],
+    ...(context.inspected ? [] : [['Right-click / details', 'Details'] as const]),
     ...(carried ? [[DISMANTLE_KEY, 'Hold to dismantle'] as const] : []),
   ];
   context.card(id, () =>

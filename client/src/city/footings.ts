@@ -58,9 +58,9 @@ export function isFootingOf(solid: Solid, place: Placement, walls: Walls): boole
   );
 }
 
-/** How far a metre's key reaches each way, metres: 2^20, past any landmass; and how many solids or places are
- *  read a step. */
-const METRE_KEY_SPAN = 1 << 20;
+/** How far apart two southings must be for their metres to share a key: 2^22 m, past any city; and how many solids
+ *  or places are read a step. */
+const METRE_KEY_SPAN = 1 << 22;
 const FOOTING_STEP = 512;
 
 /** The footings among `solids` under the buildings placed, each building's by its place in `places`: a solid is one
@@ -70,9 +70,9 @@ export function* footingSteps(
   solids: readonly Solid[],
   places: readonly { readonly place: Placement; readonly walls: Walls | null }[],
 ): Generator<void, Map<number, number>> {
-  // A metre's key: its easting and southing in one number, within a thousand kilometres each way of the world's
-  // corner, so a city's tens of thousands of solids make no key of text.
-  const keyOf = (east: number, south: number) => (east + METRE_KEY_SPAN) * METRE_KEY_SPAN * 2 + south + METRE_KEY_SPAN;
+  // A metre's key: its easting and southing in one whole number (under 2^53 for any world metre), so a city's tens of
+  // thousands of solids make no key of text.
+  const keyOf = (east: number, south: number) => east * METRE_KEY_SPAN + south;
   const byMetre = new Map<number, number[]>();
   for (const [k, solid] of solids.entries()) {
     const key = keyOf(Math.round(solid.at[0]), Math.round(solid.at[1]));

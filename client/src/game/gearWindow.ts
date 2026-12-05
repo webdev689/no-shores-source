@@ -106,7 +106,7 @@ export function startGearWindow(
   const feed = new AcquiredFeed(fed, picturesOf);
   const company = new CompanyHud(link);
   const holds = new Holds();
-  /** The holds of a page that takes none: no key reaches them, so none charges (the gear seen at sea). */
+  /** The holds of the gear seen at sea, whose pages lay no press: nothing on them charges. */
   const unheld = new Holds();
   const journal = new Journal(source);
   const compendium = new Compendium(source, lore);

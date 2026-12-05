@@ -349,6 +349,26 @@ test('at sea the Character and Inventory pages show the gear the sea sends, read
   assert.equal(asked.length, 0, 'nothing is asked of the gear');
 });
 
+test('at sea an Inventory tile charges nothing held on it, and its card names no press', () => {
+  const { ui, open, frame } = menu(sampleGear(), () => false, null, VIEW, true);
+  open('inventory');
+  frame();
+  const tiles = (ui as unknown as { laid: readonly Laid[] }).laid.filter(({ node }) => node.id?.startsWith('cell-'));
+  assert.ok(tiles.length > 0, 'the shelf lays its tiles');
+  for (const { box } of tiles.slice(0, 6)) {
+    const [x, y] = [box.x + 4, box.y + 4];
+    frame([
+      { kind: 'pointer', x, y },
+      { kind: 'down', x, y, button: 0 },
+    ]);
+    frame();
+    frame();
+    const words = laidWords(ui);
+    assert.ok(!words.some((each) => /^(Hold|Click)$|dismantle/i.test(each)), `no press named: ${words.join(' ')}`);
+    frame([{ kind: 'up', x, y, button: 0 }]);
+  }
+});
+
 test('a tab pressed shows its page in the frame it was pressed in, and a menu opened lays its page at once', () => {
   const { ui, frame, open } = menu();
   open('character');

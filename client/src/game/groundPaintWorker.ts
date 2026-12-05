@@ -1,7 +1,7 @@
 // Paints the ground under the layouts and a city's town off the game's frame, as groundPainter.ts asks: first what it
 // paints, then each window round the eye.
 import { paintOfLayouts } from './groundPaint.ts';
-import { type GroundPaintAnswer, type GroundPaintAsk, laidTown } from './groundPainter.ts';
+import type { GroundPaintAnswer, GroundPaintAsk, GroundPaintSetting } from './groundPainter.ts';
 
 /** The worker's own scope: the DOM library types the page's, so the two calls it needs are named here. */
 const scope = globalThis as unknown as {
@@ -9,13 +9,12 @@ const scope = globalThis as unknown as {
   postMessage(message: GroundPaintAnswer, transfer: Transferable[]): void;
 };
 
-let painting: { reach: number; corner: readonly [number, number]; town: ReturnType<typeof laidTown> } | null = null;
+let painting: GroundPaintSetting | null = null;
 
 scope.addEventListener('message', (event) => {
   const ask = event.data;
   if ('setting' in ask) {
-    const { reach, corner, planText } = ask.setting;
-    painting = { reach, corner, town: laidTown(planText) };
+    painting = ask.setting;
     return;
   }
   try {

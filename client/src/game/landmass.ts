@@ -15,9 +15,8 @@ export interface Landmass {
   readonly id: string;
   readonly view: LandView;
   readonly plan: CityPlan | null;
-  /** The same plan as the city layer reads it, to draw, and as the land's worker wrote it, for another worker. */
+  /** The same plan as the city layer reads it, to draw. */
   readonly drawnPlan: DrawnPlan | null;
-  readonly planText: string | null;
   readonly nodes: readonly NodeInfo[];
   /** Its drawn nodes' layouts, whose sections and spawns the nodes take. */
   readonly layouts: readonly NodeLayout[];
@@ -53,7 +52,6 @@ export async function openLandmass(
     view,
     plan,
     drawnPlan: planText === null ? null : (JSON.parse(planText) as DrawnPlan),
-    planText,
     nodes: plan ? [socialNode(plan, id), ...drawn] : drawn,
     layouts,
     outline: continent.outline,

@@ -1,15 +1,13 @@
 // The ground under the layouts and a city's town painted off the game's frame (groundPaint.ts): a city's window takes
 // a second or more to paint, and is painted again each time the eye moves on.
-import type { CityPlan } from '../city/plan.ts';
-import { townGround } from '../city/townGround.ts';
 import type { NodeLayout } from '../layout/layouts.ts';
 import type { GroundPaint } from '../terrain/groundColour.ts';
 import { type LaidTown, paintOfLayouts } from './groundPaint.ts';
 
-/** What a painter paints round the eye: its city's plan as the land's worker gave it (none for a landmass with no
- *  city), how far round the eye, metres, and the window's corner (world). */
+/** What a painter paints round the eye: its city's town (none for a landmass with no city), how far round the eye,
+ *  metres, and the window's corner (world). */
 export type GroundPaintSetting = {
-  readonly planText: string | null;
+  readonly town: LaidTown | null;
   readonly reach: number;
   readonly corner: readonly [number, number];
 };
@@ -23,25 +21,16 @@ export type GroundPaintAsk =
 export type GroundPaintAnswer =
   { readonly ticket: number; readonly paint: GroundPaint | null } | { readonly ticket: number; readonly error: string };
 
-/** A city's town as its paint lays it, read from its plan's text. */
-export function laidTown(planText: string | null): LaidTown | null {
-  if (planText === null) return null;
-  const plan = JSON.parse(planText) as CityPlan;
-  return { ways: plan.ways ?? [], squares: plan.squares ?? [], ground: townGround(plan) };
-}
-
 /** Paints the windows asked as `paintOfLayouts` does, in a worker of its own where there are workers, and hands each
  *  painting to `done`: one asked while another is painted waits for it, and of those waiting only the last is
- *  painted. With no worker, or once the worker has failed, a window is painted at once. `painted` says whether a
- *  window has been painted yet. */
+ *  painted. With no worker, or once the worker has failed, a window is painted at once. `painted` says whether the
+ *  window last asked has been painted, so a place gone to is not shown before its ground is. */
 export function groundPainter(
   setting: GroundPaintSetting,
   done: (paint: GroundPaint | null) => void,
 ): { paint(near: readonly NodeLayout[], eye: readonly [number, number]): void; painted(): boolean; release(): void } {
   type Window = { readonly near: readonly NodeLayout[]; readonly eye: readonly [number, number] };
-  let town: { readonly laid: LaidTown | null } | null = null;
-  const paintHere = ({ near, eye }: Window) =>
-    paintOfLayouts(near, eye, setting.reach, setting.corner, (town ??= { laid: laidTown(setting.planText) }).laid);
+  const paintHere = ({ near, eye }: Window) => paintOfLayouts(near, eye, setting.reach, setting.corner, setting.town);
   let worker: Worker | null =
     typeof Worker === 'undefined'
       ? null
@@ -87,7 +76,7 @@ export function groundPainter(
       else if (painting) waiting = latest;
       else send(latest);
     },
-    painted: () => painted,
+    painted: () => painted && !painting,
     release: () => {
       released = true;
       worker?.terminate();

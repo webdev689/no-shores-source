@@ -5,6 +5,7 @@ import { CityView } from '../city/cityView.ts';
 import { loadModules, loadModulesFirst, modulesStood } from '../city/modules.ts';
 import { type CityClimate, cityClimate } from '../city/plan.ts';
 import { NEAR_M } from '../city/tiers.ts';
+import { townGround } from '../city/townGround.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
 import { groundPainter } from './groundPainter.ts';
@@ -193,11 +194,11 @@ export function landDrawers(
       });
   }
   // The layouts near the eye, and the city's ways, painted on the land round the eye off the frame.
+  const town = plan ? { ways: plan.ways ?? [], squares: plan.squares ?? [], ground: townGround(plan) } : null;
   const painter =
-    landmass.layouts.length || plan
-      ? groundPainter(
-          { planText: landmass.planText, reach: PAINT_REACH_M, corner: [landmass.view.leftM, landmass.view.topM] },
-          (paint) => scene.paintGround(paint),
+    landmass.layouts.length || town
+      ? groundPainter({ town, reach: PAINT_REACH_M, corner: [landmass.view.leftM, landmass.view.topM] }, (paint) =>
+          scene.paintGround(paint),
         )
       : null;
   const laid = painter
