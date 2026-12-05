@@ -450,6 +450,19 @@ test('the fists are read off the hands as shown: while a new frame composes, the
   assert.ok(jolted && Math.abs(jolted[1] - (resting[1]?.[1] ?? 0) - 4) < 1e-9, 'jolted down with the hands');
 });
 
+test('the fists asked for between a step and its draw are where that draw shows them, so a lash keeps to its fist', async () => {
+  const { frame, person } = firstPerson(wholeFrames);
+  const lashes = { ...standing, drawn: false, anima: { kind: 'lashes', crack: null } } as const;
+  await frame(0.016, lashes);
+  const resting = person.fists?.map((fist) => fist && [...fist]);
+  person.update(0.016, still, { ...lashes, anima: { kind: 'lashes', crack: { left: false, frame: 3 } } });
+  await new Promise((resolve) => setImmediate(resolve));
+  const asked = person.fists?.map((fist) => fist && [...fist]);
+  person.draw({} as GPUCommandEncoder, {} as GPUTextureView, { width: 640, height: 400, light: [1, 1, 1] });
+  assert.notDeepEqual(asked, resting, 'the cracking fist thrown out');
+  assert.deepEqual(person.fists, asked, 'where the draw shows them');
+});
+
 test('an Anima charging asks for its first-person hands ahead: the hand aloft, and the fists at rest and cracking', async () => {
   const { frame, asked } = firstPerson(wholeFrames);
   const bare = { ...standing, right: null, drawn: false, casting: true };

@@ -473,10 +473,11 @@ export class FirstPerson {
 
   /** Where an Anima's hands are on the design screen, left then right, zoomed and jolted as the hands are drawn: the
    *  fists the Shadow Lashes leave, and the hand a Tempest's storm crackles in, as the pictures on the screen show them
-   *  (the last whole set while a new one composes); each null while not drawn, none while neither is. Laid in place:
-   *  good until the next ask. */
+   *  (the last whole set while a new one composes), as the next draw will show them; each null while not drawn, none
+   *  while neither is. Laid in place: good until the next ask. */
   get fists(): readonly [readonly [number, number] | null, readonly [number, number] | null] | null {
-    const [left, right] = this.knuckles;
+    const ready = this.wanted.every((wanted) => this.kept.get(wanted.key) !== undefined);
+    const [left, right] = ready ? [this.knuckleOf('left'), this.knuckleOf('right')] : this.knuckles;
     if (!left && !right) return null;
     const jolt = performance.now() / 1000 - this.jolt.at < JOLT.seconds ? this.jolt.pixels : 0;
     const laid = (knuckle: readonly [number, number] | null, into: [number, number]) => {

@@ -38,8 +38,7 @@ import {
   gripAt,
   inWorld,
 } from '../player/animaPoses.ts';
-import { PX_PER_M } from '../player/figures.ts';
-import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
+import { CORE_PIXELS, PRONG, STRETCHES, crack, heldCrack } from './lashDrawers.ts';
 import { type Where, landed } from './spellDrawers.ts';
 import { Lands } from './spellLands.ts';
 import { Laid } from './spellPixels.ts';
@@ -525,9 +524,47 @@ test("the own lash's predicted foe is the room's: none it passes by, and on a ti
     assert.ok(nearestTo(marks, [x, y, CHEST]) > 0.3, `not to the foe at ${x}, ${y}`);
 });
 
-test('a lash is two figure pixels across and its core one, as decided', () => {
-  assert.equal(Math.round(LASH_WIDE * PX_PER_M * 1e9) / 1e9, 2);
-  assert.equal(Math.round(LASH_CORE * PX_PER_M * 1e9) / 1e9, 1);
+test('a lash tapers in steps from the hand to its prongs, its running light a figure pixel across', () => {
+  let [glow, body] = [Infinity, Infinity];
+  for (const stretch of [...STRETCHES, PRONG]) {
+    assert.ok(stretch.glow <= glow && stretch.body <= body, 'never wider further from the hand');
+    assert.ok(stretch.glow > stretch.body && stretch.body >= 1, 'its glow wider than its body of dusk');
+    [glow, body] = [stretch.glow, stretch.body];
+  }
+  assert.ok(STRETCHES[0].body > PRONG.body, 'wider at the hand than at the prongs');
+  assert.equal(CORE_PIXELS, 1);
+});
+
+test("a crack's poses are held as a figure's frames: four winding up, the blow until it follows through, three back", () => {
+  for (const [strike, end] of [CRACK_TICKS, [7, 18]]) {
+    const lands = strike / end;
+    const poses: number[] = [];
+    for (let tick = 0; tick <= end * 8; tick++) {
+      const { now, before } = heldCrack({ left: false, share: tick / (end * 8), lands });
+      if (poses.at(-1) !== now.share) {
+        assert.ok(now.share >= (poses.at(-1) ?? 0), 'never back to an earlier pose');
+        assert.equal(before === null, poses.length === 0, 'a pose before it from the second on');
+        poses.push(now.share);
+      }
+    }
+    assert.equal(poses.length, 8, `poses of a ${strike}/${end} crack: ${poses.join(', ')}`);
+    assert.equal(poses[4], lands, 'the blow held');
+  }
+});
+
+test("the Shadow Lashes' look holds a twelfth of a second at a time, in Cosmic, cracking or not", () => {
+  const swing = { kind: 'attack', stroke: 1, elapsed: 5, strike: 9, end: 24, swing: 'plain', leftHand: false } as const;
+  for (const action of [{ kind: 'idle' } as const, swing]) {
+    const marksAt = (clock: number) => {
+      const lashes = spellOf(SPELLS.shadowLashes, 3, { at: [0, 0, 1.1], age: 60, life: 600 });
+      const fight = fightOf({ spells: withSpells(lashes), own: { ...NONE, lashes: 500 }, action });
+      return new SpellLooks(new Sparks(() => 0.5), () => 0.5).marks(fight, [6, 3, 2], 0, clock);
+    };
+    const held = marksAt(3 + 0.1 / 12);
+    assert.deepEqual(marksAt(3 + 0.9 / 12), held, 'the same within a twelfth of a second');
+    assert.notDeepEqual(marksAt(3 + 1.1 / 12), held, 'stepped the twelfth after');
+    for (const colour of coloursIn(held)) assert.ok(stopsOf(3).has(colour), `in Cosmic: ${colour}`);
+  }
 });
 
 test('through the caster’s own eyes a lash flung back over the shoulder never passes behind the eye', () => {
