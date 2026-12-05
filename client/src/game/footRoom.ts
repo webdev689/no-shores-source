@@ -16,7 +16,7 @@ import { type CombatRules, startCombatRules } from '../rules/combatRules.ts';
 import { type FoeType, rosterOf } from '../rules/roster.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
 import { standOnGrid } from './footGround.ts';
-import type { Held, Opened, Uses } from './footPlace.ts';
+import type { Held, InLandRun, Opened, Uses } from './footPlace.ts';
 import { hearRoom, unheard } from './footTrips.ts';
 import { heardBreaks, joinedRoom } from './patrolBreaksHeard.ts';
 import { type SkillShown, skillMove } from './skillMoves.ts';
@@ -179,6 +179,8 @@ export interface DeckPlace {
   readonly uses?: Uses;
   readonly gear?: { gear: GearState | null };
   readonly isle?: IsleShown;
+  /** A mission's run stood in, its places the node's (a forest mission's block, `forestMission.ts`). */
+  readonly landRun?: InLandRun;
 }
 
 /** The player stood on `grid`, heights with no ground of the land (`standOnGrid`), on `place`, and the room `open`
@@ -202,7 +204,8 @@ export async function onGrid(
   const fight = new Fighting(rules.combat, link);
   heard.fight = fight;
   players.take(link);
-  const opened: Opened = { link, boxes, text: '', dungeon: null, seas: 'normal' };
+  const landRun = place.landRun ? { landRun: place.landRun } : {};
+  const opened: Opened = { link, boxes, text: '', dungeon: null, seas: 'normal', ...landRun };
   const people = { otherPlayers: players, held, folk: [], module: await context.roomModule };
   return { opened, parts: { link, fight, ...rules }, people };
 }

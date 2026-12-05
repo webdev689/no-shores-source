@@ -79,6 +79,9 @@ export interface TripGame {
   readonly intoBreach?: (into: InBreach) => Promise<void>;
   /** Into a story mission's run laid on land, on its node as its landmass lays it. */
   readonly intoLandRun: (into: InLandRun) => Promise<void>;
+  /** Into a house's mission's run out in the forest, its room `room`, gone into from `zone`'s gate, on its block
+   *  (`explore/forestMission.ts`). */
+  readonly intoForestRun: (mission: Mission, room: string, zone: NodeInfo) => Promise<void>;
   /** The nodes of the landmass shown as it lays them, with their places: a mission's run on land stands on one. */
   readonly landNodes: () => readonly NodeInfo[];
   /** Runs `work` on the landmass `continent`, opened first where another is shown, the one left put back should the
@@ -171,7 +174,7 @@ export function dungeonTrips(
    *  out of a mission's run begun there. */
   const toNode =
     (node: NodeInfo, seas: Difficulty, number: number, entrance?: Entrance) =>
-    (layout: DungeonLayout, fell: boolean) => {
+    (layout: Pick<DungeonLayout, 'name'>, fell: boolean) => {
       const props = game.drawers.props;
       const before = entrance && props ? beforeDoor(entrance, props) : underGate(node, number);
       const arriving = before ? { number, ...before } : undefined;
@@ -238,6 +241,21 @@ export function dungeonTrips(
       game.onLand(zone.continent, work),
     );
   };
+  /** Into a house's mission's run out in the forest (`Mission.forest`), gone into from `zone`'s gate by its mouth
+   *  `number`: on its block; out of it under the gate's arch at Normal, as out of a mission's run under ground. */
+  const intoForest = (
+    kind: 'enter' | 'join',
+    into: { readonly zone: NodeInfo; readonly mission: Mission; readonly number: number },
+    room: () => Promise<string>,
+  ) => {
+    const { zone, mission, number } = into;
+    const work = async () => {
+      const named = await room();
+      await game.intoForestRun(mission, named, zone);
+      out = { room: named, way: (fell) => toNode(zone, 'normal', number)(mission, fell) };
+    };
+    game.travel({ kind, node: `${zone.id}--${mission.id}`, name: mission.name }, work);
+  };
   /** Into a region's dungeon at `tier` by its run, from the sea or by a company member's place; out back onto the
    *  sea. */
   const intoRegion = (dungeon: RegionDungeon, tier: number, room: () => Promise<string>, kind: 'enter' | 'join') => {
@@ -272,6 +290,7 @@ export function dungeonTrips(
         const walked = walkRun(base);
         const room = walked ? async () => (enteringCopy(), walked) : roomFor(base, 'normal', true);
         if (mission.land) return intoLand('enter', { zone: node, mission }, room);
+        if (mission.forest) return intoForest('enter', { zone: node, mission, number }, room);
         const work = into(outside, { number, ask }, 'normal', room, away, entrance);
         game.travel({ kind: 'enter', node: `${node.id}--${mission.id}`, name }, work);
         return;
@@ -357,6 +376,7 @@ export function dungeonTrips(
       if (mission && mouth !== null) {
         // On land its zone's landmass is opened as the join's own (`opened`) would be.
         if (mission.land) return intoLand('join', { zone: node, mission }, async () => place);
+        if (mission.forest) return intoForest('join', { zone: node, mission, number: mouth }, async () => place);
         const ask = { mission: mission.id, name: mission.name };
         const work = opened((laid) =>
           into(
@@ -398,6 +418,7 @@ export function dungeonTrips(
       const mouth = mission ? mouthOf(node.id, mission.id) : null;
       if (mission && mouth !== null) {
         if (mission.land) return intoLand('enter', { zone: node, mission }, async () => run);
+        if (mission.forest) return intoForest('enter', { zone: node, mission, number: mouth }, async () => run);
         const ask = { mission: mission.id, name: mission.name };
         const text = JSON.stringify({ id: node.id, kind: node.kind, name: node.name });
         const work = into(

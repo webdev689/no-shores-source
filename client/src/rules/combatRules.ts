@@ -92,9 +92,9 @@ export interface CombatRules extends FishingRules {
    *  place, a seed and a style) as the ground every later prediction stands on, its jambs and pillars its own walls
    *  and the course empty, as the dungeon's room judges bodies; false if there is none. */
   setDungeon(ask: Readonly<Record<string, string | number>>): boolean;
-  /** Keeps the block of a hub town's forest an ask names (`forestAsk`'s JSON: its hub town, week and depth) as the
-   *  ground every later prediction stands on, its tract's heights and blocks, as its room stands bodies; false if the
-   *  ask names no block. */
+  /** Keeps the block of a hub town's forest an ask names (`forestAsk`'s JSON: its hub town, week and depth; or a forest
+   *  mission's, `{ mission }` its id) as the ground every later prediction stands on, its tract's heights and blocks,
+   *  as its room stands bodies; false if the ask names no block. */
   setForest(ask: string): boolean;
   /** Keeps a ship's deck, as its grid's numbers (`deckFloats`), for every later prediction to stand on in place of any
    *  ground; false if the numbers are not a grid. */

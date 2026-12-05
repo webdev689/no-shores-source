@@ -416,12 +416,15 @@ export function missionUnderWay(story: QuestState | null | undefined): Mission |
   );
 }
 
-/** The story's mission under way as its tile: its name, its levels, its kind (its caves, or the harbour it is laid on),
- *  its company, and its press landing where its file names (`missionLanding`). */
+/** The story's mission under way as its tile: its name, its levels, its kind (its caves, the harbour it is laid on, or
+ *  its block of the forest), its company, and its press landing where its file names (`missionLanding`). */
 function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): IslandEntry {
+  const style = mission.style ?? '';
   const kind = mission.land
     ? 'A harbour the Grey Tithe hold, then its quay'
-    : `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`;
+    : mission.forest
+      ? 'A block of the forest past the gate'
+      : `${STYLE_WORDS[style] ?? style}, then a dig still being worked`;
   const rows: [string, string][] = [
     ['Kind', kind],
     ['Company', 'Alone or with your company'],

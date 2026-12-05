@@ -1,7 +1,7 @@
-// Explore's forest's two doors in the room module (crates/room-wasm/src/forest_door.rs): the tract a hub town's week's
-// trip stands at a depth, laid whole, and its ground, each read whole and checked before anything is drawn from it,
-// laid by the same rules the room lays it by, so the page draws and predicts on the room's own ground. Every point of
-// a tract is in its own frame: metres, x east, y south, z up.
+// Explore's forest's doors in the room module (crates/room-wasm/src/forest_door.rs, `forest_mission_door.rs`): the
+// tract a hub town's week's trip stands at a depth, or a forest mission's block, laid whole, and its ground, each read
+// whole and checked before anything is drawn from it, laid by the same rules the room lays it by, so the page draws and
+// predicts on the room's own ground. Every point of a tract is in its own frame: metres, x east, y south, z up.
 import { exportsOf } from '../../../server/roomExports.ts';
 import {
   answerChecks,
@@ -161,8 +161,38 @@ const dungeonDoorOf = (value: unknown): ForestDungeonDoor | null => {
   };
 };
 
-/** A tract as the room module answers it; null where the hub has no forest. */
-export function readForestTract(answer: string): ForestTract | null {
+/** A quest place of a forest mission's block: its name, its middle and how far round it it reaches. */
+export interface ForestPlace {
+  readonly name: string;
+  readonly at: Point2;
+  readonly radius: number;
+}
+
+/** A forest mission's block (crates/room `forest_mission.rs`): its tract, at depth 0, and its places in the way's
+ *  order, its boss's last. */
+export interface MissionBlock {
+  readonly tract: ForestTract;
+  readonly places: readonly ForestPlace[];
+}
+
+const placeOf = (value: unknown): ForestPlace => {
+  const raw = objectOf(value, 'a place');
+  const radius = finite(raw.radius, "a place's reach");
+  if (!(radius > 0)) fail(`a place's reach ${radius} holds nothing`);
+  return { name: text(raw.name, "a place's name"), at: point(raw.at, "a place's middle"), radius };
+};
+
+/** A forest mission's block as the room module answers it; null for a mission not out in the forest. */
+export function readMissionBlock(answer: string): MissionBlock | null {
+  const tract = readForestTract(answer, 0);
+  if (!tract) return null;
+  const places = list(parsed(answer, 'tract').places, 'places', placeOf);
+  return places.length > 0 ? { tract, places } : fail('a mission block has no places');
+}
+
+/** A tract as the room module answers it, a block of a trip at a depth from 1, or a mission's at depth 0 (`mission`
+ *  0); null where the hub has no forest. */
+export function readForestTract(answer: string, mission?: 0): ForestTract | null {
   if (answer === '') return null;
   const raw = parsed(answer, 'tract');
   const stop = objectOf(raw.stop, "tract's stop");
@@ -170,7 +200,8 @@ export function readForestTract(answer: string): ForestTract | null {
   const sites = objectOf(raw.sites, "tract's sites");
   const marks = objectOf(raw.marks, "tract's marks");
   const depth = finite(stop.depth, "stop's depth");
-  if (!Number.isInteger(depth) || depth < 1) fail(`stop's depth ${depth} is no depth of a trip`);
+  if (mission === 0 ? depth !== 0 : !Number.isInteger(depth) || depth < 1)
+    fail(`stop's depth ${depth} is no depth of a ${mission === 0 ? "mission's block" : 'trip'}`);
   const trail = list(raw.trail, 'trail', (each) => point(each, 'a turn of the trail'));
   if (trail.length < 2) fail('trail has no way through');
   const trailHalf = finite(raw.trailHalf, "trail's half breadth");
@@ -226,19 +257,24 @@ interface ForestExports {
   release(address: number, length: number): void;
   room_forest_tract(week: number, depth: number, address: number, length: number): bigint;
   room_forest_heights(week: number, depth: number, address: number, length: number): bigint;
+  room_mission_tract(address: number, length: number): bigint;
+  room_mission_heights(address: number, length: number): bigint;
 }
 
-/** The forest's doors on an instance of the room module: a tract laid whole and its ground, each read whole. A
- *  module older than the forest has neither, and this throws saying so. */
+/** The forest's doors on an instance of the room module: a tract laid whole and its ground, each read whole, a
+ *  block of a trip's by its hub town, week and depth, a forest mission's block's by its mission's id. A module older
+ *  than the forest has none, and this throws saying so. */
 export interface ForestDoors {
   tract(hub: string, week: number, depth: number): ForestTract | null;
   heights(hub: string, week: number, depth: number): Float64Array | null;
+  mission(id: string): MissionBlock | null;
+  missionHeights(id: string): Float64Array | null;
 }
 
 export function startForestDoors(module: WebAssembly.Module | WebAssembly.Instance): ForestDoors {
   const exports = exportsOf(module) as unknown as ForestExports;
-  if (typeof exports.room_forest_tract !== 'function' || typeof exports.room_forest_heights !== 'function')
-    throw new Error('this room module has no forest');
+  const doors = ['room_forest_tract', 'room_forest_heights', 'room_mission_tract', 'room_mission_heights'] as const;
+  if (doors.some((door) => typeof exports[door] !== 'function')) throw new Error('this room module has no forest');
   // A depth of the trip counts from 1.
   const stop = (week: number, depth: number): [number, number] =>
     depth >= 1 ? [u32(week, 'week'), u32(depth, 'depth')] : fail(`depth ${depth} is no depth of a trip`);
@@ -260,5 +296,16 @@ export function startForestDoors(module: WebAssembly.Module | WebAssembly.Instan
         fail,
       );
     },
+    mission: (id) =>
+      readMissionBlock(
+        new TextDecoder().decode(
+          askRoom(exports, id, (address, length) => exports.room_mission_tract(address, length)),
+        ),
+      ),
+    missionHeights: (id) =>
+      readHeights(
+        askRoom(exports, id, (address, length) => exports.room_mission_heights(address, length)),
+        fail,
+      ),
   };
 }

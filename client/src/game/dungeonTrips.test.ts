@@ -8,7 +8,7 @@ import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { NodeInfo } from './worldData.ts';
 import { BEFORE_DOOR_M } from './entrances.ts';
 import { askLayout } from './dungeonLayout.ts';
-import { PER_PATROL } from './missions.ts';
+import { mouthOf, PER_PATROL } from './missions.ts';
 import { activitiesAt } from './activities.ts';
 import { WORLD_CLOCK, roomNow } from '../sky/worldClock.ts';
 import type { AccountLink } from '../network/accounts.ts';
@@ -29,8 +29,9 @@ const patrol = { id: 'saltgrass-downs', name: 'The Saltgrass Downs', kind: 'patr
 type Lands = { shown: string; readonly laid: Readonly<Record<string, readonly NodeInfo[]>> };
 
 /** No landmass's nodes, for a game that goes into no mission's run on land. */
-const NO_LAND: Pick<TripGame, 'intoLandRun' | 'landNodes' | 'onLand'> = {
+const NO_LAND: Pick<TripGame, 'intoLandRun' | 'intoForestRun' | 'landNodes' | 'onLand'> = {
   intoLandRun: async () => undefined,
+  intoForestRun: async () => undefined,
   landNodes: () => [],
   onLand: (_continent, work) => work(),
 };
@@ -59,6 +60,10 @@ function recorded(
     intoLandRun: async (into) => {
       ways.push(['land run', into.land, into.room, into.zone.id]);
       here.foot = { ...here.foot, landRun: into };
+    },
+    intoForestRun: async (mission, room, zone) => {
+      ways.push(['forest run', mission.id, room, zone.id]);
+      here.foot = { ...here.foot, landRun: { mission: mission.id, room, zone } };
     },
     landNodes: () => (here.lands ? (here.lands.laid[here.lands.shown] ?? []) : []),
     onLand: async (continent, work) => {
@@ -666,6 +671,33 @@ test('a harbour run joined from another island, or asked by its name, opens Salt
     ['land run', HARBOUR, member, 'underbough'],
   ]);
   const asked = recorded({ foot: null, lands: away() });
+  asked.trips.intoRun(UNDERBOUGH, member);
+  await asked.settled();
+  assert.deepEqual(asked.ways, joining.ways, 'the Test Room’s entry and `&run=` alike');
+});
+
+test('a house’s mission out in the forest goes into its run on its block, joined by its name too, and out under the gate', async () => {
+  const mouth = mouthOf('underbough', 'stormcallers-2') ?? NaN;
+  const { trips, happenings, ways, settled } = recorded({ foot: inTown() });
+  trips.enter(mouth, 'The Tally Riders');
+  await settled();
+  trips.fell();
+  await settled();
+  const room = 'node-underbough--stormcallers-2--run-k3j4h5g6';
+  assert.deepEqual(ways[0], ['forest run', 'stormcallers-2', room, 'underbough'], 'on its block, never a cave');
+  const [kind, id, , seas, arriving] = ways[1] ?? [];
+  assert.deepEqual([kind, id, seas], ['onto', 'underbough', 'normal']);
+  assert.equal((arriving as { number: number } | undefined)?.number, mouth, 'out under the gate, by its mouth');
+  assert.deepEqual(happenings, [
+    { kind: 'enter', node: 'underbough--stormcallers-2', name: 'The Tally Riders' },
+    { kind: 'wiped', node: 'underbough', name: 'The Tally Riders' },
+  ]);
+  const member = 'node-underbough--stormcallers-2--run-m9n8b7v6';
+  const joining = recorded({ foot: null });
+  joining.trips.join(UNDERBOUGH, member);
+  await joining.settled();
+  assert.deepEqual(joining.ways, [['forest run', 'stormcallers-2', member, 'underbough']]);
+  const asked = recorded({ foot: null });
   asked.trips.intoRun(UNDERBOUGH, member);
   await asked.settled();
   assert.deepEqual(asked.ways, joining.ways, 'the Test Room’s entry and `&run=` alike');

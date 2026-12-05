@@ -83,6 +83,11 @@ pub struct MissionDef {
     /// their names, and it lays no dungeon (no last style or storeys); its style dresses its run.
     #[serde(default)]
     pub land: Option<String>,
+    /// The kind of tract of its node's forest its run is laid on, by key, where it is out in the forest: one block
+    /// laid from its kind and its `seed`, the same every week, its fights standing along its trail; it lays no
+    /// dungeon and names no land.
+    #[serde(default)]
+    pub forest: Option<String>,
     #[serde(default)]
     pub seed: u32,
     #[serde(default)]
@@ -143,7 +148,9 @@ fn house_problem(mission: &MissionDef, house: &str, before: &[MissionDef]) -> Op
     if crate::factions::factions().factions.iter().all(|faction| faction.key != house) || numbered(mission).is_none() {
         return Some(format!("{id}: its house is none, or its id is not the house's key and a number"));
     }
-    let laid = |other: &MissionDef| (other.seed, other.style.clone(), other.last.clone(), other.storeys.clone());
+    let laid = |other: &MissionDef| {
+        (other.seed, other.style.clone(), other.last.clone(), other.storeys.clone(), other.forest.clone())
+    };
     let unlike = before
         .iter()
         .find(|other| other.house.is_some() && numbered(other) == numbered(mission))
@@ -161,7 +168,8 @@ pub struct MissionsDef {
 impl MissionsDef {
     /// What in the file the rules cannot keep, each said in a line; none when all is well. A mission under ground lays
     /// a block for each fight and one for its boss, each of one storey or more; one on land names its land and its
-    /// mouth's style, and lays none.
+    /// mouth's style, and lays none; one out in the forest names its tract's kind, and lays none, names no land and no
+    /// style.
     #[must_use]
     pub fn problems(&self) -> Vec<String> {
         let mut problems = Vec::new();
@@ -170,13 +178,22 @@ impl MissionsDef {
             if id.is_empty() || self.missions[..at].iter().any(|other| other.id == *id) {
                 problems.push(format!("mission {at}'s id is empty or another's"));
             }
-            let under_ground = mission.land.is_none();
+            let under_ground = mission.land.is_none() && mission.forest.is_none();
             if under_ground && (mission.storeys.len() != mission.fights.len() + 1 || mission.storeys.contains(&0)) {
                 problems.push(format!("{id}: a block for each fight and the boss, each a storey or more"));
             }
             let unlaid = |land: &String| land.is_empty() || !mission.storeys.is_empty() || mission.style.is_empty();
             if mission.land.as_ref().is_some_and(unlaid) {
                 problems.push(format!("{id}: its land is unnamed, its mouth has no style, or it lays storeys too"));
+            }
+            let astray = |kind: &String| {
+                kind.is_empty()
+                    || mission.land.is_some()
+                    || !mission.storeys.is_empty()
+                    || !(mission.style.is_empty() && mission.last.is_empty())
+            };
+            if mission.forest.as_ref().is_some_and(astray) {
+                problems.push(format!("{id}: its tract is unnamed, or it names land, storeys or a style too"));
             }
             let places: Vec<&str> = mission.places().collect();
             if places.iter().enumerate().any(|(at, place)| place.is_empty() || places[..at].contains(place)) {

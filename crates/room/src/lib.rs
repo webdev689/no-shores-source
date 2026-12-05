@@ -45,6 +45,7 @@ mod foes;
 mod forest_day;
 pub mod forest_dead;
 mod forest_dungeon;
+pub mod forest_mission;
 mod forest_room;
 mod forest_waves;
 pub mod friendlies;

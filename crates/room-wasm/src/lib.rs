@@ -34,6 +34,7 @@ mod finds_door;
 mod fishing_door;
 mod fleet_door;
 mod forest_door;
+mod forest_mission_door;
 mod forest_room_door;
 mod gear_door;
 mod guild_door;

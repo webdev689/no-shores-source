@@ -87,10 +87,8 @@ test("the mission's tile says its caves are a dig still being worked, and is shu
   const [entry] = tiles(onTask('the-way-down'));
   const [mission] = MISSIONS;
   assert.ok(mission && entry?.kind === 'mission');
-  assert.deepEqual(entry.rows[0], [
-    'Kind',
-    `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`,
-  ]);
+  const style = mission.style ?? '';
+  assert.deepEqual(entry.rows[0], ['Kind', `${STYLE_WORDS[style] ?? style}, then a dig still being worked`]);
   assert.equal(entry.shut, null, 'open while its zone is');
   const locked = { ...SALTMERE, nodes: SALTMERE.nodes.map((each) => ({ ...each, locked: true })) };
   const panel = islandPanelOf(
