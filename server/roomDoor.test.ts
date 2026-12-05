@@ -593,8 +593,8 @@ test('the sea’s gate turns a character with no ship away in the page’s own w
 
 test('the gates read as the rules judge them for a level and a story', () => {
   const room = startRoomDoor(compiled);
-  const gates = JSON.parse(room.gates(9, true)) as { day: unknown[]; weekElite: unknown };
-  assert.deepEqual(gates.day, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
+  const gates = JSON.parse(room.gates(9, true)) as { seas: unknown[]; weekElite: unknown };
+  assert.deepEqual(gates.seas, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
   assert.equal(gates.weekElite, 'Opens at level 24.');
 });
 

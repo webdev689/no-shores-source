@@ -144,7 +144,7 @@ export function thisWeekOf(
   level: number | null = null,
 ): ThisWeek {
   const tiers = TIERS.map((difficulty, tier) => {
-    const shut = gates?.day[tier] ?? null;
+    const shut = gates?.seas[tier] ?? null;
     const taken = takenToday(drawn, record, tier);
     const [state, standing] = [stateOf(shut, record, taken), standingOf(shut, record, taken)];
     return {
@@ -160,7 +160,7 @@ export function thisWeekOf(
   // Each forest's at each tier, named as the forest's blocks are shown with its tier, the hub town it lies past and its
   // depth's levels; a shut one says why in its gate's words.
   const dungeons = drawn.ofTheDay.map(({ hub, tier, depth, block, levels: band }): WeekRow => {
-    const reason = gates?.day[TIERS.indexOf(tier)] ?? null;
+    const reason = gates?.seas[TIERS.indexOf(tier)] ?? null;
     const shut = reason !== null;
     const about = `${named.place(hub)}’s forest${band ? ` · ${levelWords(band)}` : ''}`;
     const yours = !shut && band !== null && level !== null && level >= band[0] && level <= band[1];

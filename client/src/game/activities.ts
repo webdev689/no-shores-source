@@ -70,10 +70,10 @@ export interface Activities {
   readonly elites: readonly string[];
 }
 
-/** Why each place is shut to a character (null where it is open): the dungeon of the day at each tier, an Elite
- *  Dungeon, the week's two, the seas at each tier, and each playlist's run for the character's band. */
+/** Why each place is shut to a character (null where it is open): an Elite Dungeon, the week's two, the seas at each
+ *  tier (and so the dungeon of the day at each, whose run asks its seas alone), and each playlist's run for the
+ *  character's band. */
 export interface Gates {
-  readonly day: readonly (string | null)[];
   readonly eliteDungeon: string | null;
   readonly weekElite: string | null;
   readonly weekAbyss: string | null;

@@ -76,7 +76,6 @@ const DRAWN = {
 } as unknown as Activities;
 /** A character's gates with every place open. */
 const OPEN: Gates = {
-  day: [null, null, null],
   eliteDungeon: null,
   weekElite: null,
   weekAbyss: null,
