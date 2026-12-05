@@ -13,6 +13,7 @@ import { TURNED } from './forestWays.ts';
 import { ForestGame, type ForestHost } from './forestGame.ts';
 import { missionBlock } from './forestMission.ts';
 import { MISSIONS } from '../missions.ts';
+import { Stack } from '../../ui/stack.ts';
 
 const compiled = new WebAssembly.Module(
   await readFile(new URL('../../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url)).catch(
@@ -73,11 +74,6 @@ const trek = (depth: number, from: number, week = weekOf(Date.now())): TrekState
   week,
   depth,
   from,
-});
-
-test('the forest’s layer answers when the interface’s stack calls it on its own, as game.ts hands it over', () => {
-  const { layer } = forest().game;
-  assert.equal(layer({} as never), null, 'outside a block it lays nothing');
 });
 
 test('a Go on or Back whose next block fails stands the player back where the room does: inside the way asked of', async () => {
@@ -289,4 +285,11 @@ test('in a house’s mission’s block its way in offers Leave, out under the ga
   assert.deepEqual(game.wayOut(), [x, y], 'the waypoint’s way out');
   state.foot = { node: { id: forestRoomName(HUB.id, weekOf(state.now), 2) }, held: {} };
   assert.equal(game.wayOut(), null, 'outside the mission’s block, none');
+});
+
+test("the forest's layer, added to the interface's stack as the game adds it, draws nothing outside a block", () => {
+  const { game } = forest();
+  const stack = new Stack();
+  stack.add(game.layer);
+  assert.deepEqual(stack.node({} as never).children, [null]);
 });

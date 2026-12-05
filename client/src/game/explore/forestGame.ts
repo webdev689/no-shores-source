@@ -304,7 +304,7 @@ export class ForestGame {
     this.dead.frame(foot.folk, deadBlock(block), gearOf(foot)?.forestQuest, [x, y], groundAt);
   }
 
-  /** The note read in the block stood in, in its panel: an arrow, as the interface's stack calls it on its own. */
+  /** The note read in the block stood in, in its panel: bound, as the interface's stack calls it bare. */
   readonly layer = (ui: Interface): Node | null => {
     const block = this.inBlock();
     return block && this.dead.layer(ui, deadBlock(block));
