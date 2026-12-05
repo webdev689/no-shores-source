@@ -448,11 +448,12 @@ The numbers are an Art's at level 5.
   flame with an impact star and embers; at its flight's end the bird bursts in flame and embers, a ring of fire swelling
   on the ground beneath it.
 - **Shadow Lashes.** Two lashes of dusk, each from the drawn figure's own hand (`player/forgeHands.ts`): the forge's
-  measured points for the move, view and frame the figure shows, mirrored with its card, the fist a hand's length
-  (0.1 m) on from the wrist along the forearm, seen where the picture shows it. The forge's keys
-  (`player/animaPoses.ts`) stand in only until the points have come, or where they lack the move. Through the caster's
-  own eyes they leave the first person's fists, at the knuckles read off each fist's own picture. They are pixel art in
-  held frames ([[The Shadow Lashes Are Cosmic Pixel-Art Wisps With a Frame Animation Feel]]): their whole look steps
+  measured points for the move, view and frame the figure shows, mirrored with its card, the fist's middle half a
+  hand (5 cm) on from the wrist along the forearm, so a crack's cocked wrist still keeps it in the fist, seen where the
+  picture shows it. The forge's keys (`player/animaPoses.ts`) stand in only until the points have come, or where they
+  lack the move. Through the caster's own eyes they leave the first person's fists, at the knuckles read off each
+  fist's own picture. They are pixel art in held frames
+  ([[The Shadow Lashes Are Cosmic Pixel-Art Wisps With a Frame Animation Feel]]): their whole look steps
   12 times a second and holds between. Each is a body of Cosmic's dusk in a see-through glow of its body colour,
   tapering in steps from the hand (the glow 5, 4 and 3 figure pixels across, the body 3, 2 and 2), the last third split
   into two prongs spreading 0.4 m, thinner still (2 and 1), each flicking aside, their far halves breaking into dots of

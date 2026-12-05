@@ -77,7 +77,7 @@ change. How it all works now is in [[Arts]], [[First Person]] and [[Sprite Forge
 
 | Call | Choice |
 |---|---|
-| The drawn hands | The storm and each lash are drawn from the drawn figure's own hand, read from the forge's points for the move, view and frame the figure shows (mirrored with its card), the palm or fist a hand's length on from the wrist along the forearm; the keys stand in only until the points have come or where they lack the move. Other players' figures the same |
+| The drawn hands | The storm and each lash are drawn from the drawn figure's own hand, read from the forge's points for the move, view and frame the figure shows (mirrored with its card), the palm or fist half a hand on from the wrist along the forearm, its middle, so a cocked wrist still keeps it in the hand; the keys stand in only until the points have come or where they lack the move. Other players' figures the same |
 | The crosshair | Under Tempest and the Lashes the crosshair shows, the plain one shown when no weapon sets its own, in third and first person and in the prologue |
 | Facing aloft | Aloft, every page draws the caster facing the aim, as the rules hold it, so the storm sits at the drawn hand whichever way it faces |
 | Lifted with the hover | Whatever the page draws on or from a hovering player is lifted with them: their plate, Quicken's bolts, Arc Lash, a Linked beam |

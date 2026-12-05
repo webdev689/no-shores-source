@@ -1,6 +1,6 @@
 // A drawn figure's hands, read from the forge's own measured points (its `points-<body>` tables, forgepoints.py): per
 // move, per view and keyed frame, each point's place in the cell (pixels, y down), its depth along the eye's line (cm
-// from the feet, nearer less) and whether the body hides it. A hand stands a hand's length on from its wrist along
+// from the feet, nearer less) and whether the body hides it. A hand stands half a hand on from its wrist along
 // the forearm. The figure's card is flat and turned along the eye's right, so a point is laid on the card where the
 // picture shows it, then pushed along the line from the eye to its depth: it stands where the drawn hand is seen.
 import { PX_PER_M, cardStand, viewOf } from './figures.ts';
@@ -49,8 +49,9 @@ export function figureShown(
   return { body, anim, view, frame, flip, feet, stand: [stand.x, stand.y] };
 }
 
-/** A hand's length, from the wrist to the fist's knuckles (metres). */
-export const HAND_M = 0.1;
+/** How far on from the wrist along the forearm a hand stands (metres): the fist's middle, half a hand, so it stays in
+ *  the fist however far the wrist bends it off the forearm's line, as a crack's cocked wrist does. */
+export const HAND_M = 0.05;
 
 /** A place in the world laid in place, each frame, rather than made anew. */
 type Place = [number, number, number];
@@ -105,7 +106,7 @@ export function shownHands(
   for (const side of [0, 1] as const) {
     const hand = into[side];
     if (!place(frame[joints[side * 2] ?? -1], ELBOW) || !place(frame[joints[side * 2 + 1] ?? -1], hand)) return null;
-    // The hand stands a hand's length on from the wrist along the forearm.
+    // The hand stands half a hand on from the wrist along the forearm.
     const along = [hand[0] - ELBOW[0], hand[1] - ELBOW[1], hand[2] - ELBOW[2]] as const;
     const length = Math.hypot(...along) || 1;
     for (const axis of [0, 1, 2] as const) hand[axis] += (along[axis] / length) * HAND_M;
