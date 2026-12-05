@@ -29,7 +29,7 @@ import {
 } from './roomTimes.ts';
 import { OutpostHost, outpostGround } from './outpostHost.ts';
 import { openForestRoom } from './forestHost.ts';
-import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../client/src/game/weekClock.ts';
 import {
   breachAsk,
   breachRun,

@@ -4,7 +4,7 @@ import { NO_WAY_HERE } from './arrival.ts';
 import { GUILD_EVERY_MS, Keeper, leftByWayOut, SAVE_AFTER_CHANGE_MS, SAVE_UNCHANGED_MS } from './keeping.ts';
 import { partFrom, partWhenSettled } from './partFrom.ts';
 import { roomOf, world } from './keepingForTests.ts';
-import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../client/src/game/weekClock.ts';
 
 test('a signed-in player plays their kept character, saved after a change and kept while they play', async () => {
   const { clock, kept, token } = await world();

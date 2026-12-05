@@ -12,8 +12,8 @@ import { CLEAR_OF_ARRIVAL_M, drawnHeights, growMeadow, openIsle } from './openGr
 /** A grove's floor, leaf litter however high it lies, and its meadow's grass and shrubs a square metre, thickest of
  *  any open ground's. */
 const LEAF_LITTER = [0.36, 0.28, 0.18] as const;
-export const GROVE_GROUND: GroundLook = { inland: LEAF_LITTER, high: LEAF_LITTER, snowM: 1e4 };
-export const GROVE_GROWTH = { grass: 0.2, shrubs: 0.03 } as const;
+const GROVE_GROUND: GroundLook = { inland: LEAF_LITTER, high: LEAF_LITTER, snowM: 1e4 };
+const GROVE_GROWTH = { grass: 0.2, shrubs: 0.03 } as const;
 
 /** How steep ground may be for the meadow to grow on it, its rise over its run: where the islands' ground begins
  *  to turn to rock (`isleShader.ts`, its ground by its slope). */

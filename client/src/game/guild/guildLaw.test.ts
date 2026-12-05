@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GUILD_BOUNTIES, LEVELS, TOP_LEVEL, bountiesOf, levelOf, nextLevelXp, weekOf, weekStart } from './guildLaw.ts';
+import { GUILD_BOUNTIES, LEVELS, TOP_LEVEL, bountiesOf, levelOf, nextLevelXp } from './guildLaw.ts';
+import { weekOf, weekStart } from '../weekClock.ts';
 
 test("a guild's level rises with its XP to the highest, and the next level's XP is named until then", () => {
   assert.equal(levelOf(0), 1);

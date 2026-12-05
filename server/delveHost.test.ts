@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { delveBase, delveLaid } from '../client/src/game/guild/delveRoom.ts';
-import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../client/src/game/weekClock.ts';
 import { runOf } from '../client/src/game/rooms.ts';
 import { delveAsk } from './delveHost.ts';
 import { delveInstance } from './roomNames.ts';

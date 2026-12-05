@@ -33,7 +33,7 @@ export interface ForestDungeonDoor extends ForestDoor {
 }
 
 /** Where nothing grows: a middle and how far round it, metres. */
-export interface ForestBare {
+interface ForestBare {
   readonly at: Point2;
   readonly reach: number;
 }

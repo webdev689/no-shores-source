@@ -16,7 +16,7 @@ import { delveInstance } from '../../../server/roomNames.ts';
 import { regionDungeons } from '../../../server/regionDungeons.ts';
 import { delveLaid } from './guild/delveRoom.ts';
 import { keepGuild } from './guild/guildHeld.ts';
-import { weekOf } from './guild/guildLaw.ts';
+import { weekOf } from './weekClock.ts';
 import { groundOf, outOfGate } from './guild/outpostHere.ts';
 
 const bytes = await readFile(

@@ -5,7 +5,7 @@
 // on the character.
 import type { Db } from './database.ts';
 import { passageRoom, passageRoomName } from '../roomNames.ts';
-import { weekOf } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../../client/src/game/weekClock.ts';
 
 /** Where a character logs back in: at sea, on foot in a social space (its node, feet in metres, facing in radians),
  *  or in its dive's passage zone (its room: the zone's first public room, or its company's route's); null for one

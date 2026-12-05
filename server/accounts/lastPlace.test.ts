@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { characters } from './characters.ts';
 import { accounts } from './accountsForTests.ts';
 import { lastPlaceOf } from './lastPlace.ts';
-import { weekOf } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../../client/src/game/weekClock.ts';
 
 test('a kept body names where its character logs back in, and anything else names none', () => {
   const social = { kind: 'social', node: 'overlook-social', at: [1250, -325, 400], facing: 1500 };

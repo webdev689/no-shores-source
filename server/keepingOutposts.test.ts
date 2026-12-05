@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Claimed } from './accounts/characters.ts';
 import { ACCOUNTS_TROUBLE, ANOTHER_GUILD, GUILD_EVERY_MS, Keeper, SAVE_AFTER_CHANGE_MS } from './keeping.ts';
 import { roomOf } from './keepingForTests.ts';
-import { weekOf, weekStart } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf, weekStart } from '../client/src/game/weekClock.ts';
 
 const GUILD = '0a1b2c3d-4e5f-6071-8293-a4b5c6d7e8f9';
 const ROOM = 'node-oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';

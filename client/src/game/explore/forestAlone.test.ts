@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { LocalRoom } from '../../network/localRoom.ts';
 import { startForestDoors } from '../../rules/forestRules.ts';
-import { weekOf } from '../guild/guildLaw.ts';
+import { weekOf } from '../weekClock.ts';
 import { blockAsk, blockPlace } from './forestWays.ts';
 
 const compiled = new WebAssembly.Module(
