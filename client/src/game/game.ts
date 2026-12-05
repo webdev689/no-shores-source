@@ -303,6 +303,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     ...placeHost,
     ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow, isles: islesView },
     ...{ land: () => playing.landmass, behindVeil, forestDungeon: trips.forestDungeon, forestDepth: boot.forestDepth },
+    leave: () => trips.leave(),
   });
   /** The way played over the island crossing between patrol zones (`passages/wayBetween.ts`). */
   const wayBetween = new WayBetween({

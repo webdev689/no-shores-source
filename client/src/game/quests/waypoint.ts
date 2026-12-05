@@ -41,6 +41,8 @@ export type Standing =
       readonly entrances?: readonly Point[];
       /** The hub town whose forest's block the player stands in, by its node's id; none outside one. */
       readonly forest?: string | null;
+      /** In a house's mission's block out in the forest, its way out under the gate's arch; none elsewhere. */
+      readonly wayOut?: Point | null;
     }
   | {
       readonly on: 'sea';
@@ -240,6 +242,11 @@ function legOf(asked: Goal, standing: Standing, chart: Chart): Leg | null {
   // the room's own mark), the rest waiting until the player is out. A story mission's run is no zone of the chart: its
   // goals are there inside it.
   if (standing.on === 'land' && standing.inside) {
+    // Out of a house's mission's block, a goal not of a mission's run is done past its way out: pointed at it.
+    if (standing.wayOut && !missionOfGoal(goal)) {
+      const words = IN_FOREST.has(goal.kind) && zone !== null && zone !== 'sea' ? LEGS.forest(zone.name) : null;
+      return { at: standing.wayOut, note: words, here: true };
+    }
     const there = zone === 'sea' || zone?.id === standing.node.id || missionOfGoal(goal)?.node === standing.node.id;
     return { at: there ? (foeOf(goal, standing) ?? standing.marked) : null, note: null, here: true };
   }

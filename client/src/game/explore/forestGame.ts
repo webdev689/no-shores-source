@@ -77,6 +77,9 @@ export interface ForestHost {
   readonly behindVeil: (words: string, work: () => Promise<void>) => void;
   /** The work of going into a block's dungeon by its door (`dungeonTrips.ts`). */
   readonly forestDungeon: (into: ForestDungeonInto) => Promise<void>;
+  /** Out of the run stood in by its way out, as a dungeon's exit door goes (`dungeonTrips.ts`): a house's mission's
+   *  block, under its gate's arch. */
+  readonly leave: () => void;
   /** The depth of the block the page's address asks to stand in, playing alone (`forestLink.ts`); none for none. */
   readonly forestDepth?: number | null;
 }
@@ -224,9 +227,16 @@ export class ForestGame {
     await warmed;
   }
 
-  /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
+  /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways, a house's
+   *  mission's block's way in, its way out under the gate's arch. */
   readonly uses = (): Uses | null => {
     const foot = this.host.foot();
+    const mission = this.inMission();
+    if (mission) {
+      const out = mission.tract.sites.wayIn.at;
+      const leave = { words: 'Leave', run: () => this.host.leave(), at: [out[0], out[1]] as const };
+      return (x, y) => (wayAt(mission.tract.sites, x, y) === 'in' ? leave : null);
+    }
     if (!foot || !this.doors) return null;
     const block = this.inBlock();
     if (block)
@@ -298,6 +308,12 @@ export class ForestGame {
   layer(ui: Interface): Node | null {
     const block = this.inBlock();
     return block && this.dead.layer(ui, deadBlock(block));
+  }
+
+  /** The way out of a house's mission's block stood in, its way in; none outside one. */
+  wayOut(): readonly [number, number] | null {
+    const out = this.inMission()?.tract.sites.wayIn.at;
+    return out ? [out[0], out[1]] : null;
   }
 
   /** The hub town whose forest's block is stood in, by its node's id; none outside one. */
