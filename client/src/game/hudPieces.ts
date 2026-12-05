@@ -420,7 +420,8 @@ export function noticesNode(
 /** A question asked over the view, a little above its middle and clear of the ship's console under it, as the dock's
  *  landing asks it (`landingAskNode`) and a hub town's Pathway Gate its mission (`pathwayGate.ts`): the question in
  *  brass, what yes does in dim ink, and its two presses, `no` with Escape and `yes` with Enter, ids `<id>-no` and
- *  `<id>-yes`; with `also`, a third press between them, id `<id>-also`, answered by `chose`. */
+ *  `<id>-yes`; with `also`, more presses between them, ids `<id>-also-0` on, each answered by `chose` with its
+ *  place. */
 export function askNode(
   ui: Interface,
   id: string,
@@ -429,10 +430,10 @@ export function askNode(
     readonly line: string;
     readonly no: string;
     readonly yes: string;
-    readonly also?: string;
+    readonly also?: readonly string[];
   },
   answer: (yes: boolean) => void,
-  chose: () => void = () => undefined,
+  chose: (which: number) => void = () => undefined,
 ): Node {
   return {
     id,
@@ -457,13 +458,13 @@ export function askNode(
         width: 'grow',
         gap: 10,
         alignX: 'end',
-        // A third press runs on into a second line where the window is too narrow for all three.
+        // Presses run on into a second line where the window is too narrow for them all.
         wrap: true,
         padding: [10, 18, 12, 18],
         ...footer(),
         children: [
           hudPress(ui, `${id}-no`, `${words.no}  ${noKey()}`, () => answer(false)),
-          ...(words.also === undefined ? [] : [hudPress(ui, `${id}-also`, words.also, chose)]),
+          ...(words.also ?? []).map((also, which) => hudPress(ui, `${id}-also-${which}`, also, () => chose(which))),
           hudPress(ui, `${id}-yes`, withKey(words.yes, 'confirm'), () => answer(true), { role: 'primary' }),
         ],
       },

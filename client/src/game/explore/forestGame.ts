@@ -368,10 +368,11 @@ export class ForestGame {
    *  while another awaits its answer, not yet late, the player is told so and nothing is sent. */
   private ask(foot: Foot, kind: GearAsk['kind'], hub: NodeInfo, from: InBlock | null, send: (asked: GearAsk) => void) {
     const gear = gearOf(foot);
-    if (this.asked && !this.asked.late) return this.host.tell(AWAITING);
-    if (!gear) return;
+    if (this.asked && !this.asked.late) return (this.host.tell(AWAITING), false);
+    if (!gear) return false;
     this.asked = { foot, answered: gear.answered, trek: gear.trek ?? null, since: this.host.now() / 1000, hub, from };
     send({ kind });
+    return true;
   }
 
   /** Where the room moved the trip from `hub`'s town or its block `from`: into the block's dungeon, home, or into the
@@ -382,12 +383,19 @@ export class ForestGame {
     if (trek.depth > 0) this.into(trek, hub, from);
   }
 
-  private setOut(foot: Foot, send: (asked: GearAsk) => void): void {
+  private setOut(foot: Foot, send: (asked: GearAsk) => void): boolean {
     const hub = this.host.land().nodes.find((node) => node.id === foot.node.id) ?? foot.node;
     // A way is asked of the room only once the block it goes to is laid, so a yes never leaves the player behind.
-    if (!this.laid(hub.id, weekOf(this.host.now()), 1)) return;
-    this.ask(foot, ASKS.setOut, hub, null, send);
+    if (!this.laid(hub.id, weekOf(this.host.now()), 1)) return false;
+    return this.ask(foot, ASKS.setOut, hub, null, send);
   }
+
+  /** Sets out into the forest from the hub town's Pathway Gate, its question's Explore taken (`pathwayGate.ts`), as
+   *  from the ride's end; answers whether it was asked of the room. */
+  readonly explore = (send: (asked: GearAsk) => void): boolean => {
+    const foot = this.host.foot();
+    return !!foot && !!this.doors && !foot.dungeon && this.setOut(foot, send);
+  };
 
   /** Into the block the page's address asks for, the first time the player stands on foot, their gear heard: in a hub
    *  town, as if ridden there from the block before; anywhere else, nowhere. Asked only playing alone, as a server's
@@ -403,7 +411,7 @@ export class ForestGame {
 
   /** Takes the block's way `going`, once the block it goes to is laid and the room says yes. */
   private take(foot: Foot, block: InBlock, going: Going, send: (asked: GearAsk) => void): void {
-    if (going === 'home') return this.ask(foot, ASKS.forestHome, block.hub, block, send);
+    if (going === 'home') return void this.ask(foot, ASKS.forestHome, block.hub, block, send);
     if (!this.laid(block.hub.id, block.week, going === 'on' ? block.depth + 1 : block.depth - 1)) return;
     const kind = going === 'on' ? ASKS.forestOn : ASKS.forestBack;
     this.ask(foot, kind, block.hub, block, send);

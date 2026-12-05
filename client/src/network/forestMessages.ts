@@ -2,9 +2,9 @@
 // their gear their trip and the questline under way there.
 import type { Gear } from '../../../generated/messages/ts/overlook/wire/gear.ts';
 
-/** The forest's asks: set out from the hub town's ride's end; go on by a block's way on; go back by its way in; go
- *  home by it; go into its dungeon by its door; read the note beside a block's body, by its place among the block's
- *  dead in `node`. */
+/** The forest's asks: set out from the hub town's ride's end or its Pathway Gate; go on by a block's way on; go back
+ *  by its way in; go home by it; go into its dungeon by its door; read the note beside a block's body, by its place
+ *  among the block's dead in `node`; turn back at the Pathway Gate. */
 export const FOREST_ASKS = {
   setOut: 106,
   forestOn: 107,
@@ -12,6 +12,7 @@ export const FOREST_ASKS = {
   forestHome: 109,
   forestDungeon: 111,
   forestRead: 113,
+  turnBack: 114,
 } as const;
 
 /** A trip into a hub town's forest: its hub town's node id and the week of its forest, the depth of the block it is

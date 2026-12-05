@@ -122,3 +122,28 @@ fn each_missions_foes_at_the_gate_stand_past_its_arch_on_the_rides_side_none_ins
         }
     }
 }
+
+#[test]
+fn one_who_declines_the_gates_question_is_turned_back_under_its_arch_and_one_who_takes_it_sets_out_from_there() {
+    use crate::ForestAsk;
+    let mut room = town();
+    assert!(room.open_ride("underbough", [390.0, GATE[1]]), "Underbough's ride");
+    let not_at_way = gear::Refusal::NotAtWay as u8 + 1;
+    let out = joined(&mut room, &Character::starting(), [GATE[0] + 6.0, GATE[1] + 2.0]);
+    assert_eq!(room.ask_forest(out, ForestAsk::TurnBack), 0);
+    let body = room.fighter(out).expect("in").body;
+    let inside = crate::entrances::BEFORE_DOOR_M;
+    assert!((body.x - (GATE[0] - inside)).abs() < 1e-9 && (body.y - GATE[1]).abs() < 1e-9, "under the arch");
+    assert!((body.facing - GATE[2]).abs() < 1e-9, "facing into the town");
+    let far = joined(&mut room, &Character::starting(), [GATE[0] + 60.0, GATE[1]]);
+    assert_eq!(room.ask_forest(far, ForestAsk::TurnBack), not_at_way, "out on the ride, past the gate's reach");
+    assert_eq!(room.ask_forest(far, ForestAsk::SetOut), not_at_way, "nor set out there, short of the ride's end");
+    let going = joined(&mut room, &Character::starting(), [GATE[0] + 6.0, GATE[1]]);
+    assert_eq!(room.ask_forest(going, ForestAsk::SetOut), 0, "set out from the gate");
+    let trip = room.player(going).expect("in").character.trek.clone().expect("under way");
+    assert_eq!((trip.hub.as_str(), trip.depth), ("underbough", 1), "into the forest's first block");
+    let mut gateless = town();
+    gateless.pathway = None;
+    let lost = joined(&mut gateless, &Character::starting(), [GATE[0] + 6.0, GATE[1]]);
+    assert_eq!(gateless.ask_forest(lost, ForestAsk::TurnBack), not_at_way, "no gate to turn back at");
+}

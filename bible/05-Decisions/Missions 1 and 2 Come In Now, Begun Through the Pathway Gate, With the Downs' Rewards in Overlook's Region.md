@@ -46,7 +46,10 @@ The owner's answers to the questions that followed:
 - **Missions 1 and 2 and the three new house quests are played by everyone once Underbough's change merges**;
   the houses' quests replace the roads.
 - **A mission is begun by walking through Underbough's pathway gate**, which offers the choice: begin a mission
-  waiting, or ride on into the forest.
+  waiting, or ride on into the forest. Replaced in part by
+  [[Walking Out Through the Pathway Gate Asks to Explore the Forest or Begin a Mission, and Declining Turns You Back]]:
+  walking out through it always asks, explore the forest or begin a mission waiting, and declining turns the player
+  back; no one rides on.
 - **The dungeon of the day is picked each day from the forest's dungeons.**
 - **The rewards earned only in the Downs or the passages are earned in the new system, in Overlook's region.**
 - **A Lamplighter has Dawnflare before the houses' quest's fifth step.**
