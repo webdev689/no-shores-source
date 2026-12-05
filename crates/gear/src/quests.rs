@@ -12,7 +12,7 @@ use crate::gifts::{GIFT_VESTIGE, MAGES_SLOT, POSTMASTERS_SLOT};
 use crate::kinds::Slot;
 pub use crate::quest_defs::{
     KEEPERS, OfferDef, PieceDef, QuestDef, QuestsDef, RANKS, RewardDef, STRANGER, TaskDef, keeper_key, keeper_number,
-    quests, quests_with, speaker_place,
+    quests, quests_with,
 };
 pub use crate::quest_goals::{
     Arrival, Beaten, Foes, Goal, GoalDef, GoalKind, InSlot, KILL_PAST, Landing, Plain, Reach, SPAWN_NEAR, Slay, Spell,

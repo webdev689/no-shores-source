@@ -142,10 +142,7 @@ fn a_goal_holding_a_value_none_of_its_own_is_a_problem_naming_the_field() {
         (r#"{ "kind": "sea", "side": "tithe", "how": "ram", "text": "t" }"#, "how"),
         (r#"{ "kind": "sea", "side": "hostiles", "text": "t" }"#, "side"),
         (r#"{ "kind": "land", "island": "rock", "text": "t" }"#, "island"),
-        (
-            r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "who": "wren", "foe": "Runner", "far": 10, "near": 40, "text": "t" }"#,
-            "who",
-        ),
+        (r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "far": 10, "near": 40, "text": "t" }"#, "foe"),
         (
             r#"{ "kind": "tail", "node": "n", "from": "a", "to": "b", "foe": "Runner", "far": 40, "near": 10, "text": "t" }"#,
             "near",

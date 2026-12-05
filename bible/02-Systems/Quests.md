@@ -34,14 +34,13 @@ code:
   - crates/room/src/sea_lessons.rs#lay_hulk
   - crates/room/src/sea_lessons.rs#charted
   - client/src/game/quests/lessons.ts#lessonKeys
-  - crates/gear/src/quest_defs.rs#speaker_place
   - crates/room/src/steps.rs#Step
   - crates/room/src/steps.rs#way_between
   - crates/room/src/forest_waves.rs#unbounded
   - crates/room/src/steps_kinds.rs#step_seen
   - client/src/network/questMessages.ts#questOf
   - client/src/game/quests/questFigures.ts#questActors
-  - client/src/game/quests/questLooks.ts#FACES
+  - client/src/game/quests/questLooks.ts#faceOf
   - client/src/game/quests/questNews.ts#momentsBetween
   - client/src/game/quests/questNews.ts#metBetween
   - client/src/game/quests/questNews.ts#giftsBetween
@@ -135,7 +134,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `dead_searched` | A body searched in a block of Explore's forest, a questline's marked body among them ([[Explore's Forest]]) | |
 | `dungeon` | A dungeon begun from the region panel run to its end with the player in it, as its cache opens (no other dungeon, mission, passage or Breach) | |
 | `enter` | Arriving in a node | `node` |
-| `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `who` or `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
+| `tail` | Following a figure from place to place at a distance: never nearer than `far`, never past `near`; nearer, it notices and walks back to start again | `node`, `from`, `to`, `foe` (a roster type's look), `far`, `near`, `noticed` (its line), `greet` (said as its figure first walks) |
 | `buy` | A smith's ware bought, of the day's or the starter stock: the character keeps each slot a smith has sold it a piece for (`bought`), so one bought before its task counts as the task begins; a piece looted or given never does; the slots are let go once a task with a buy goal is met, so a later one counts only its own purchases | `slot`: `melee`, `ranged`, `head`, `torso`, `arms` or `legs` |
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |

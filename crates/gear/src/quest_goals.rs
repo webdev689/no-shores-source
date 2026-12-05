@@ -151,8 +151,8 @@ pub struct Arrival {
     pub node: String,
 }
 
-/// A figure followed from place to place, never nearer than `far` nor past `near`: a speaker's look or a roster
-/// type's, the scene said as they meet, and the line it says noticing the player. With an `alarm`, a figure that
+/// A figure followed from place to place, never nearer than `far` nor past `near`: a roster type's look, the scene
+/// said as they meet, and the line it says noticing the player. With an `alarm`, a figure that
 /// notices the player raises it: those foes stand and come at the player, it waits while they stand, and then walks
 /// on, noticing no more; without one, it walks back to start again.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
@@ -161,7 +161,6 @@ pub struct Tail {
     pub node: String,
     pub from: String,
     pub to: String,
-    pub who: Option<String>,
     pub foe: Option<String>,
     pub far: f64,
     pub near: f64,

@@ -14,7 +14,8 @@ import type { StationInfo } from '../nodes.ts';
 import { hush, screenOpened } from '../npc/npcSpeech.ts';
 import type { Notice } from '../obtained.ts';
 import { COUNTERS, type Goal, QUESTS } from './questBook.ts';
-import { SPEAKERS } from './questLooks.ts';
+import type { FoeType } from '../../rules/roster.ts';
+import { ROSTER_LOOKS } from './questLooks.ts';
 import { Quests } from './quests.ts';
 import { BEGUN_KEY } from './questWatch.ts';
 
@@ -390,12 +391,26 @@ test("a road's gift is noticed at the foot of the screen", async () => {
   );
 });
 
+/** The porter's roster type, his figure's look. */
+const PORTER: FoeType = {
+  type: 7,
+  name: 'Collector',
+  faction: 1,
+  factionName: 'The Grey Tithe',
+  domain: 'land',
+  role: 0,
+  ranks: [1],
+  right: null,
+  left: null,
+};
+
 test("a step's figure glides between the room's words, warmed to walk; an arrived one stands where it is", async () => {
   const { quests, frame, clock, warmed } = roads();
   const { task } = stepOf(TOLLHAVEN, 'tail');
-  const wren = SPEAKERS.indexOf('wren') + 1;
+  quests.roster = [PORTER];
+  const look = ROSTER_LOOKS + PORTER.type;
   const walkingAt = (x: number, figureState: number) =>
-    gear(TOLLHAVEN, task, { pledge: 3, figures: [{ look: wren, x, y: 4, z: 1, facing: 0.5, state: figureState }] });
+    gear(TOLLHAVEN, task, { pledge: 3, figures: [{ look, x, y: 4, z: 1, facing: 0.5, state: figureState }] });
   clock(0);
   quests.hear(walkingAt(0, 1));
   await frame();
