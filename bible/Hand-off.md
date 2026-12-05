@@ -644,18 +644,19 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   for followers' places; the page's bots failing about 10 of 12 heroic raids.
 - **Left by #391**, tested offline only (headless, no GPU submits, R2's meshes refused in the sandbox): a ride
   across a city landmass, where the ground is now painted again in a worker, was not measured; nor were mesh uploads
-  or a real GPU. Play's longest frames left are garbage collection (40 to 200 ms): the hub allocates some 1.2 GB in
-  20 s across many sites (fire particles about a tenth, the menu's layout, the folk's cards). Loading the hub
-  behind its veil still has a 1.27 s frame (the town's folk finding paths, the blood atlas, nature's levels). At sea
-  no frame was measured: the probe has no `?at=` for the sea. Running and turning in the hub, nature's scatter still
-  overruns its 6 ms a frame by one tile's scatter and one list step (40 to 70 ms frames in the sandbox,
-  `nature/field.ts`).
-- **A sea dungeon answers "room not found"** (the owner's report): not reproduced. Tested offline on the real map
-  (a scratch run, not kept): three islands rolled near a ship, each door named as the page names it; the sea answered
-  each door, and its island's room and dungeon opened at Normal, Elite and Abyss. So the worker's 404 comes only when
-  the sea no longer holds the island. Unchecked lead: the sea's room lost its memory (a deploy, a reset, an
-  eviction), as it keeps its islands in memory alone; a room's WebAssembly holds 10 to 24 MiB (sea 24, island 16 to
-  20, dungeon 10 to 12). Keeping the sea's islands across a restart is a change of its own, not begun.
+  or a real GPU. Play's longest frames left are garbage collection (up to about 190 ms): the hub allocates some
+  2.1 GB in 30 s (4.1 GB before #391), across fire particles, the menu's layout, the folk's cards, the ground
+  sampler's answers and `Math.hypot` (which allocates inside V8; a square root in its place would move results at
+  edges, so it was left). Loading the hub behind its veil still has a 1.27 s frame (the town's folk finding paths,
+  the blood atlas, nature's levels). At sea no frame was measured: the probe has no `?at=` for the sea. Nature's
+  scatter keeps its 6 ms in a Node bench (worst 8 to 10 ms, was 14 to 26); in the browser probe one frame still spent
+  26 ms making its list, unchecked whether behind the veil, where its budget is 30 ms (`nature/field.ts`).
+- **A sea dungeon answers "room not found"** (the owner's report): not reproduced live. Offline on the real map,
+  every island near a ship answered its door and its dungeon opened at Normal, Elite and Abyss, so the worker's 404
+  comes only when the sea no longer holds the island. The likely cause, unchecked: the sea's room lost its memory
+  (a deploy, a reset, an eviction) as it kept its islands in memory alone. #391 stores them and raises them as the
+  sea opens, and the island's words open the sea first ([[Server]], "The sea's islands"); tested offline (native,
+  WebAssembly and host tests), not in the Durable Object runtime nor live.
 - **Hitching in the prologue**: the shore's return to Saltmere rebuilds its city, unmeasured. A fleet room's lagging
   player has their held lay begun again by the room's standing orders while their page keeps counting.
 - **Hitching, after DFO's performance work** ([[DFO's Performance Work Comes Over, Measured First]]): a landmass
