@@ -297,7 +297,7 @@ never while a press is held. Each press is an ask the room answers.
   is claimed. Ammunition an Ammo box gives back shows as "Ammo" and its shots. Letters newly in the mail show as one
   row, "Sent to the mail" and how many, under the Postmaster's mark; a letter taken is not a gain, though what it held
   is. A Normal piece a kill, a chest or a clear gives in a Vestige's place shows as its item's row, as any item new to
-  them does ([[Gear]], "Commons drop as themselves"). A chest opened in a patrol or a dungeon shows as "Chest", a
+  them does ([[Gear]], "Commons drop as themselves"). A chest opened in the forest or a dungeon shows as "Chest", a
   dungeon's vault's as "Vault chest", and a container searched as "Searched the" and its kind, under its mark and with
   no count, over the Aurem and the resource it gave (`gainsOf`;
   [[Chests and Searchable Containers as Claude Builds Them]]): told once the room names it as the last find it paid the
@@ -421,7 +421,7 @@ never while a press is held. Each press is an ask the room answers.
     - **Atherics** (`athericsTab.ts`): Melee, Ranged, Armour and Ship, each every Atheric of the catalogue of that kind,
       found once held (`named:<id>`, or one held now); each Atheric stands here alone, in no other tab. Its card says
       where it comes from in short words, from the catalogue: its home ("Drops in the Elite Dungeons.", "Drops in the
-      Abyss Dungeons.", "Drops outside the dungeons: patrols, the sea, missions and public events.", "Drops in sea
+      Abyss Dungeons.", "Drops outside the dungeons: the forest and the sea.", "Drops in sea
       salvage."), "Shape may sell it." where he may; a quest's where it begins, from the quests' file (`questStart`:
       "Its own Atheric quest: the Storm-Split Stave, found as the Spire fills in the Waking, once a week, from level
       25.", "Its own Atheric quest, from the Armorsmith from level 22."), Lanternfall's its bounty's find, a hidden

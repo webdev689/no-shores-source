@@ -845,9 +845,9 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   cells from every other; a vault's chest in each of its generator's vaults (no seal's room is a vault), against the
   wall its furnishing kept clear (`stand_vault`), and no plain chest there; the hidden vault's chest is the best a
   dungeon holds, refused and sent to no page while every wall of its room stands, as is any container searchable in it.
-  Each draw rolls on a lane of its own, wider than the most chests a dungeon stands. A dungeon's chest pays more than a
-  patrol's and a vault's the most (`gear::finds`); each holds the island's resource one time in ten, a dungeon's chest
-  and a vault's less of it than a patrol's ([[Gear]], "A find";
+  Each draw rolls on a lane of its own, wider than the most chests a dungeon stands. A dungeon's chest pays more than
+  the open land's and a vault's the most (`gear::finds`); each holds the island's resource one time in ten, a dungeon's
+  chest and a vault's less of it than the open land's ([[Gear]], "A find";
   [[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). Each player's gear counts
   the chests they have opened of all it stands, and the screen names them under the place's name ("Chests 2 of 5"). It
   makes one of its props of the holding families in four searchable, 16 at most, none in a seal's room nor one that rock

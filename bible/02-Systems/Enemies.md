@@ -258,7 +258,6 @@ through WebAssembly, so names, factions and weapons are read in one place.
 
 | Kind | Groups |
 |---|---|
-| Patrol area | none |
 | Mission | three or four groups of two to four, each foe a Runner, Collector or Crossbowman, Minor or Major; and a group of an Elite Enforcer and an Elite Reeve |
 | Dungeon | three or four groups of two to four Majors and Elites (a Runner, Collector, Crossbowman or Enforcer Major; an Enforcer or Marksman Elite), and a Reeve as a Miniboss alone at the farthest post |
 | World boss | High Assessor Corvane at the farthest post, with four Majors about him (Runners, Collectors, Crossbowmen or Enforcers) |

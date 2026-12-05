@@ -22,9 +22,9 @@ export const PLACES = [
     source: 0,
     key: 'world',
     heading: 'The world',
-    from: "Opened from the Vestiges found across the islands: patrols, missions and the sea's fights.",
+    from: "Opened from the Vestiges found across the islands: the forest and the sea's fights.",
   },
-  { source: 2, key: 'dungeon', heading: 'Dungeons', from: "Dropped in a patrol's dungeons, at any tier." },
+  { source: 2, key: 'dungeon', heading: 'Dungeons', from: "Dropped in the story missions and the Worm's Throat." },
   {
     source: 3,
     key: 'elite',
@@ -37,7 +37,12 @@ export const PLACES = [
     heading: 'The Abyss',
     from: 'Dropped in Elite Dungeons at Abyss: the Abyss Dungeon of the week and the Abyss Playlist.',
   },
-  { source: 5, key: 'sea', heading: 'Sea dungeons', from: "Dropped in a sea island's dungeons, at any tier." },
+  {
+    source: 5,
+    key: 'sea',
+    heading: 'Sea dungeons',
+    from: "Dropped in the dungeons of the sea's islands and the forest, at any tier.",
+  },
   {
     source: 6,
     key: 'breach',

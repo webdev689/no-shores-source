@@ -68,7 +68,7 @@ is Claude's ([[Fishing as Claude Builds It]]).
 | A forest block's pond | A Fishing node at the middle of the pond about half of Explore's blocks hold, at its water's height, from its shore or wading in | The block's table, spent until the day turns |
 | A dungeon's water | A Fishing node at each water landmark it stands, at the nearest point of the water a body beside it reaches | The node's table, spent for the run |
 | A dungeon's pool | A dungeon with no water landmark stands none or one a run at a wall | The node's table, spent for the run |
-| A pile of Bog Pearl | A Fishing node an island already stood | The node's table, spent as any node is |
+| The Test Ground's pond | A pile of Bog Pearl its course stands ([[Test Ground]]) | The node's table, spent until its panel's "Stand the nodes again" |
 | The sea off the deck | The player's own ship's deck at sea, the ship stopped, the look over the rail | The table of the island whose water the ship lies in |
 
 The sea is under the look when the cast's point (3 m ahead at the look's height, within 4.5 m of the eye) lies over
