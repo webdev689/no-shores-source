@@ -75,7 +75,7 @@ code:
   - crates/gear/src/breach.rs#keep_errata
   - tools/forge/tools/sprite-forge/guns3p.py
   - crates/gear/src/world.rs#Difficulty
-  - crates/room/src/patrol.rs#keep_patrol
+  - crates/room/src/gather/mod.rs#keep_spent
   - crates/room/src/power.rs#empower
   - crates/room/src/power.rs#pay_kill
   - crates/room/src/drops.rs#drop_spoils
@@ -166,13 +166,11 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass Is Claude's, After Destiny 1 Vanilla]],
   [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
   gathered at its island's nodes, each drawn as the forge's picture of the resource
-  ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
-  one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). A character
+  ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). A character
   carries at most 999 of each resource, as of every material
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]); full, they gather no
   more of it, unless a gather still counts toward a quest's
-  goal, a bounty, a guild bounty or a patrol task they hold, when the node is worked and counted and what the stock
+  goal, a bounty or a guild bounty they hold, when the node is worked and counted and what the stock
   cannot hold is lost. The room says which resources they are full of (`Room::full_of`), and the page offers and marks
   no node of those ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **A kill's pay.** XP and Aurem are the foe's kind's as a Major at level 5 (Skirmisher 80 and 7, Archer 85 and 7,
@@ -307,18 +305,18 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   A patrol never ends, so it pays none. A laid dungeon's room pays the same clear as its cache opens ([[Dungeons]], "The
   cache").
 - **A find** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], `gear::finds`): a chest
-  opened in a patrol pays 30 Aurem at level 5, grown with the level as a kill's worth is, 2 to 4 of the island's
-  resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 1 to 3 of the
-  resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's vault's chest 150
-  Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
-  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure Vestige
-  coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
-  smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
-  a Minor's Vestige; a container searched 8 Aurem, one of the resource, and a Vestige one time in twenty coloured as a
-  Minor's. Every chest and search holds its resource only one time in ten (`MATERIAL_CHANCE`), the life skills being
+  opened on the open land (a forest block's cache) pays 30 Aurem at level 5, grown with the level as a kill's worth is,
+  2 to 4 of the island's resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest
+  60 Aurem, 1 to 3 of the resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's
+  vault's chest 150 Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one
+  time in four (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure
+  Vestige coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a
+  prop smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink
+  or a Minor's Vestige; a container searched 8 Aurem, one of the resource, and a Vestige one time in twenty coloured as
+  a Minor's. Every chest and search holds its resource only one time in ten (`MATERIAL_CHANCE`), the life skills being
   where materials come from
   ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]); a
-  dungeon's chest and its vault's hold less of it than a patrol's, so a dungeon run again is no easy farm of it
+  dungeon's chest and its vault's hold less of it than the open land's, so a dungeon run again is no easy farm of it
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
   the Aurem and the chances of a Vestige and an item by its reward, as a kill's. None pays XP or Essence. It is of the
   island's band's middle, raised by the room's seas, and a full stock takes none of the resource while the rest is paid
@@ -657,12 +655,10 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   section's ring, so a piece never rests out of its player's reach. A piece is taken only once it has had time to
   settle, the longest it can bounce: a Vestige 94 ticks (about 1.6 s) after it is thrown, ammunition 60 (1 s).
 - **Poured out of a chest** ([[Every Chest Is DFO's Chest, and Its Vestige Pours Out as project-final's Cache Pours]]).
-  A chest's Vestige, a patrol's or a dungeon's chest to find or a dungeon's cache, is poured out of it as
+  A chest's Vestige, the open land's or a dungeon's chest to find or a dungeon's cache, is poured out of it as
   project-final's cache pours its loot (`Room::pour`): thrown from the chest's foot, fanned toward the player who opened
   it as a kill's are, or onto the floor the cache keeps clear before it. It may be taken 122 ticks after (about 2 s: the
-  lid's 0.22 s to open its mouth, and the longest the pour's higher pop bounces), and is otherwise as any drop. An
-  event's chest that lapses unopened, or is opened as its player leaves, puts its Vestige in the ten, else the vault,
-  else on the ground.
+  lid's 0.22 s to open its mouth, and the longest the pour's higher pop bounces), and is otherwise as any drop.
 - **Taken.** Walking within 1.5 m of a piece at rest, reaching it ("What a player reaches"), takes it: a Vestige while
   fewer than ten are carried, an item while its slot's nine or the vault has room, a box while the ammunition is not
   full, counted for the player's page to play the ammo pickup by (`Character::boxes_taken`, [[Interface]], "World
@@ -732,7 +728,7 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 
 The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a player takes, opens, searches, gathers,
 reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
-across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a
+across each thing asks: a drop walked over, the open land's or a dungeon's chest or container, a
 resource node, a chapter of the lore, a wreck, the Breach's Lodestone and its
 hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
 are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
@@ -748,7 +744,7 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Its own solids.** A wreck's hull stands over its heap, and a passage's lamp, dead lamp or reliquary over its
   foot, as solids of their own: every block over the foot is the thing's and is left out of its line
   (`reaches_solid`).
-- **Its foot.** A thing with no height of its own (a node on a sea island or a patrol, a chapter of the lore, a
+- **Its foot.** A thing with no height of its own (a node on a sea island or in a forest block, a chapter of the lore, a
   wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it; a
   passage's node and its pieces keep the height they are laid at.
 - **On the page.** The page offers E only where the room would take it (`client/src/game/reach.ts`): it asks the same

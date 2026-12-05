@@ -10,7 +10,7 @@ use crate::Input;
 use ::foes::tuning::LEASH;
 use movement::{TICK_SECONDS, TUNING};
 
-const KINDS: [NodeKind; 4] = [NodeKind::Patrol, NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
+const KINDS: [NodeKind; 3] = [NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
 
 fn flat(point: [f64; 3]) -> [f64; 2] {
     [point[0], point[1]]
@@ -21,16 +21,12 @@ fn beats(room: &Room) -> Vec<Vec<[f64; 3]>> {
 }
 
 #[test]
-fn every_group_but_a_great_foe_s_a_sentry_or_a_watch_walks_a_beat_over_the_navmesh_drawn_from_its_node_s_seed() {
+fn every_group_but_a_great_foe_s_walks_a_beat_over_the_navmesh_drawn_from_its_node_s_seed() {
     for kind in KINDS {
         let room = node(kind, "glade");
         for post in &room.garrison {
-            // A patrol's sentry and its watch hold their posts too (`smaller.rs`).
-            let drawn: Vec<(u8, ::foes::Rank)> =
-                post.members.iter().map(|&(number, rank, ..)| (number, rank)).collect();
-            let watch = super::smaller::SMALLER.iter().any(|(members, holds)| *holds && drawn == *members);
-            let holds = post.members[0].1 >= Miniboss || watch;
-            assert_eq!(post.beat.is_none(), holds, "{kind:?}: only a great foe's group, a sentry and a watch hold");
+            let holds = post.members[0].1 >= Miniboss;
+            assert_eq!(post.beat.is_none(), holds, "{kind:?}: only a great foe's group holds");
             let Some(beat) = &post.beat else { continue };
             let points = beat.points();
             assert!((2..=POINTS).contains(&points.len()) && points[0] == post.at, "{kind:?}: from its post");
@@ -48,15 +44,15 @@ fn every_group_but_a_great_foe_s_a_sentry_or_a_watch_walks_a_beat_over_the_navme
             }
         }
     }
-    let walked = beats(&node(NodeKind::Patrol, "glade"));
+    let walked = beats(&node(NodeKind::Mission, "glade"));
     assert!(walked.iter().any(|points| points.len() == POINTS), "{walked:?}");
-    assert_eq!(walked, beats(&node(NodeKind::Patrol, "glade")), "the same node walks the same beats");
-    assert_ne!(walked, beats(&node(NodeKind::Patrol, "meadow")), "and another node its own");
+    assert_eq!(walked, beats(&node(NodeKind::Mission, "glade")), "the same node walks the same beats");
+    assert_ne!(walked, beats(&node(NodeKind::Mission, "meadow")), "and another node its own");
 }
 
 #[test]
 fn a_group_walks_its_beat_round_at_a_stroll_round_its_leader_pausing_at_each_point_and_clear_of_every_spawn() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let points = room.garrison[0].beat.as_ref().unwrap().points();
     let (leader, followers) = (room.garrison[0].standing[0], room.garrison[0].standing[1..].to_vec());
     // The points the leader came to, in turn, and how long it was at each.
@@ -113,9 +109,9 @@ fn a_group_walks_its_beat_round_at_a_stroll_round_its_leader_pausing_at_each_poi
     }
 }
 
-/// A patrol's first group, walked on until its leader is `out` metres from its post, still walking.
+/// A mission's first group, walked on until its leader is `out` metres from its post, still walking.
 fn walked_out(out: f64) -> Room {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let leader = room.garrison[0].standing[0];
     let post = room.garrison[0].at;
     while apart(feet(&room, leader), flat(post)) < out {
@@ -211,7 +207,7 @@ fn a_follower_beside_its_leader_on_a_raised_floor_keeps_a_place_of_its_own_on_it
 
 #[test]
 fn a_group_brought_by_airship_walks_no_beat_until_it_has_landed() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let post = (0..room.garrison.len()).find(|&post| room.garrison[post].beat.is_some()).expect("a group with a beat");
     for id in room.garrison[post].standing.clone() {
         let found = room.foes.get_mut(&id).unwrap();

@@ -1,6 +1,7 @@
-//! A patrol's entrances: laid the same every time, keeping their distances, on dry and level ground, off its ways and
-//! beside them, their doors facing their ways or else the patrol's middle; the models agree with the forged props and
-//! the blocks; a player joins before an entrance's door.
+//! A node's entrances as `laid` lays them, here the Saltgrass Downs' dungeons' and missions' mouths: laid the same
+//! every time, keeping their distances, on dry and level ground, off its ways and beside them, their doors facing their
+//! ways or else the node's middle; the models agree with the forged props and the blocks; a player joins before an
+//! entrance's door.
 
 use super::*;
 use crate::Section;
@@ -30,13 +31,26 @@ const PLACES: [[f64; 2]; 12] = [
     [420.62568000957094, -510.0390770115986],
 ];
 
+/// Lays the Downs' dungeons' entrances as `laid` lays any node's, from the room's ring, spawns, ways and PLACES, then
+/// its missions' mouths.
+fn lay_downs(room: &mut Room) {
+    let section = room.section.clone().expect("a section");
+    let dungeons: Vec<(u32, dungeon::Style)> =
+        (0..dungeon::PER_PATROL).map(|number| dungeon::of_patrol("saltgrass-downs", number)).collect();
+    let dry = |x: f64, y: f64| dry(&room.floor, x, y);
+    let keeps = room.keeps(&section.ring, &section.spawns, &PLACES);
+    let entrances = laid("saltgrass-downs", &dungeons, &room.floor, &dry, &keeps);
+    room.entrances = entrances;
+    room.lay_mission_mouths("saltgrass-downs", &PLACES);
+}
+
 fn patrol(floor: Floor) -> Room {
     let mut room = Room::node(
         floor,
         Vec::new(),
         Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
     );
-    room.start_patrol("saltgrass-downs", 2, &PLACES);
+    lay_downs(&mut room);
     room.make_test();
     room
 }
@@ -255,11 +269,8 @@ fn each_entrance_models_door_is_the_forged_props_own_as_the_page_reads_it() {
 fn ways() -> Vec<Vec<[f64; 2]>> {
     vec![vec![[-700.0, -300.0], [700.0, -300.0]], vec![[-700.0, 300.0], [0.0, 350.0], [700.0, 300.0]]]
 }
-/// Its one landing zone past its spawns, and its one patrol beacon.
-const ZONE: [f64; 2] = [0.0, 0.0];
-const BEACON: [f64; 2] = [300.0, 250.0];
 
-/// The patrol with `ways`, a landing zone and a beacon, set before its patrol starts as a node's file sets them.
+/// The node with `ways`, set before its entrances are laid as a node's file sets them.
 fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
     let mut room = Room::node(
         Floor::Flat,
@@ -267,9 +278,7 @@ fn patrol_by(ways: Vec<Vec<[f64; 2]>>) -> Room {
         Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() },
     );
     room.set_paths(ways);
-    room.set_landings(&[ZONE]);
-    room.set_beacons(vec![BEACON]);
-    room.start_patrol("saltgrass-downs", 2, &PLACES);
+    lay_downs(&mut room);
     room.make_test();
     room
 }
@@ -286,7 +295,6 @@ fn a_patrol_with_ways_stands_each_entrance_beside_one_off_it_its_door_facing_it(
         assert!((15.0..=60.0).contains(&away), "{at:?} stands {away} m off its way");
         assert!(nearest_way(&ways(), door).expect("a way").1 >= 15.0, "{at:?}'s door is off the ways");
         assert!(off(facing, bearing(at, point)) < 1e-9, "{at:?}'s door faces its way");
-        assert!(apart(at, ZONE) >= 60.0 && apart(at, BEACON) >= 40.0, "{at:?} is clear of the zone and the beacon");
     }
 }
 
@@ -315,7 +323,7 @@ fn an_entrances_facade_stands_clear_of_every_box_round_its_door_up_to_its_height
         let section = Section { ring: ring(), spawns: SPAWNS.to_vec(), falls_kill: false, fall_zones: Vec::new() };
         let mut room = Room::node(Floor::Flat, walls.clone(), section);
         room.set_paths(ways());
-        room.start_patrol("saltgrass-downs", 2, &PLACES);
+        lay_downs(&mut room);
         room.make_test();
         assert!(!room.entrances().is_empty());
         for entrance in room.entrances() {

@@ -62,7 +62,7 @@ impl Room {
                 if *number >= dungeon::PER_PATROL {
                     return None;
                 }
-                let run = Run { revives, zone: Some(patrol.clone()), ..Run::default() };
+                let run = Run { revives, ..Run::default() };
                 let (seed, style) = dungeon::of_patrol(patrol, *number);
                 let name = format!("{patrol}--dungeon-{number}");
                 let levels = island_levels(island.continent);

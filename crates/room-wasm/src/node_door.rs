@@ -1,7 +1,7 @@
 //! A node's room opened from its file as the bake writes it (`bake::NodeFile`): its section, window and boxes, its
-//! garrison, counters, places, paths, resources, finds, landing zones and Breach's gate.
+//! garrison, counters, places, paths and Breach's gate.
 
-use crate::{Opened, breach_door, dungeon_door, finds_door, gear_door, keep, sent::Sent};
+use crate::{Opened, breach_door, dungeon_door, gear_door, keep, sent::Sent};
 use land::ground::Ground;
 use movement::Block;
 use movement::floats::BLOCK_FLOATS;
@@ -9,8 +9,8 @@ use room::asks::{Counter, CounterKind};
 use room::{Floor, NodeKind, Room, Section};
 use serde::Deserialize;
 
-/// A node's file as the bake writes it: its id, kind, name, section, window, rect, boxes, whether it is locked, a
-/// patrol's resource places, and the roads' places and paths; a page alone writes its own, open.
+/// A node's file as the bake writes it: its id, kind, name, section, window, rect, boxes, whether it is locked, and the
+/// roads' places and paths; a page alone writes its own, open.
 #[derive(Debug, Deserialize)]
 pub(crate) struct NodeFile {
     pub(crate) id: String,
@@ -34,30 +34,15 @@ pub(crate) struct NodeFile {
     #[serde(default)]
     pub(crate) shape_spots: Vec<[f64; 2]>,
     #[serde(default)]
-    pub(crate) resources: Vec<[f64; 2]>,
-    #[serde(flatten)]
-    pub(crate) finds: finds_door::Finds,
-    #[serde(default)]
-    pub(crate) foes: Vec<[f64; 2]>,
-    #[serde(default)]
     pub(crate) places: Vec<gear::quests::Place>,
     #[serde(default)]
     pub(crate) paths: Vec<Vec<[f64; 2]>>,
     /// In a harbour, where its ships lie, the first at its quay: a story mission's run there sends its boss to her.
     #[serde(default)]
     pub(crate) moorings: Vec<[f64; 3]>,
-    /// In a patrol area with landing zones, each where a body lands, fast travelled to.
-    #[serde(default)]
-    pub(crate) landings: Vec<gear::quests::Place>,
-    /// In a patrol area whose brief asks for patrol tasks, each patrol beacon a player takes one at.
-    #[serde(default)]
-    pub(crate) beacons: Vec<[f64; 2]>,
     /// Where a layout stood a Breach's gate's module and its quarter turns; its room stands the gate in its zone alone.
     #[serde(default)]
     pub(crate) breach: Option<([f64; 3], u8)>,
-    /// In a patrol area, what a player's hit breaks, as its layout lists them.
-    #[serde(default)]
-    pub(crate) breakables: Vec<Breakable>,
     /// In a hub town, its ride's end into its forest, where a trip sets out and comes home.
     #[serde(default)]
     pub(crate) forest: Option<[f64; 2]>,
@@ -66,18 +51,9 @@ pub(crate) struct NodeFile {
     pub(crate) pathway: Option<[f64; 3]>,
 }
 
-/// A patrol's breakable as the layout writes it (`layout::breakables::Breakable`): what it is, its box, and the boxes
-/// of the course it is.
-#[derive(Debug, Deserialize, Clone)]
-pub(crate) struct Breakable {
-    kind: u8,
-    at: [f64; 6],
-    boxes: Vec<[f64; BLOCK_FLOATS]>,
-}
-
 /// Opens a new node's room from its file's text: its bodies stand on its window of the ground among its boxes, its
-/// kind's garrison stands (a patrol's territories' and runs' groups as players come near), and it judges against its
-/// section. Answers whether the text was a node with a section and a spawn.
+/// kind's garrison stands, and it judges against its section. Answers whether the text was a node with a section and a
+/// spawn.
 pub fn open_node(text: &[u8]) -> bool {
     let Ok(node) = serde_json::from_slice::<NodeFile>(text) else { return false };
     if node.ring.len() < 3 || node.spawns.is_empty() {
@@ -91,7 +67,7 @@ pub fn open_node(text: &[u8]) -> bool {
         fall_zones: Vec::new(),
     };
     // Its garrison stands at its island's levels; a city's social space serves a player's gear at its counters; a
-    // patrol keeps its island's resource nodes and lays its dungeons' entrances; an Elite Dungeon's node lays its one.
+    // patrol zone lays its missions' mouths; an Elite Dungeon's node lays its entrance.
     let levels = gear::world::island_levels(&node.continent);
     let floor = Floor::land(node.ground);
     let arena = room::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
@@ -103,24 +79,10 @@ pub fn open_node(text: &[u8]) -> bool {
     });
     room.shape_spots = node.shape_spots;
     room.set_places(node.places);
-    room.set_foe_sites(&node.foes);
     room.set_paths(node.paths);
-    room.set_landings(&node.landings.iter().map(|landing| landing.at).collect::<Vec<_>>());
-    room.set_beacons(node.beacons);
-    let patrol = node.kind == NodeKind::Patrol;
-    let resource = gear::catalogue::catalogue().resources.iter().position(|found| found.continent == node.continent);
-    if let Some(resource) = resource.filter(|_| patrol) {
-        room.start_patrol(&node.id, u8::try_from(resource).unwrap_or_default(), &node.resources);
-        finds_door::lay(&mut room, node.finds);
+    if node.kind == NodeKind::Patrol {
+        room.lay_mission_mouths(&node.id, &[]);
     }
-    if patrol {
-        let laid: Vec<room::dungeon_ground::breakables::Laid> =
-            node.breakables.into_iter().map(|each| (each.kind, each.at, each.boxes)).collect();
-        room.lay_breakables(&laid);
-    }
-    // Its dens lie clear of its sites, places and landings, so they are laid once all are set; and
-    // after its dungeons' entrances, which keep clear of its sites, so the dens move none of them.
-    room.lay_dens();
     if node.kind == NodeKind::Dungeon {
         room.lay_elite_entrance(&node.id);
     }
@@ -136,10 +98,6 @@ pub fn open_node(text: &[u8]) -> bool {
     keep(Opened::Land { room: Box::new(room), node: Some((node.id, node.bounds)), refusal, sent });
     true
 }
-
-#[cfg(test)]
-#[path = "node_breakables_tests.rs"]
-mod node_breakables_tests;
 
 #[cfg(test)]
 #[path = "node_counters_tests.rs"]

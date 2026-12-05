@@ -1,4 +1,4 @@
-//! What the room's tests share: blows landed as the room settles them, and ticks run.
+//! What the room's tests share: blows landed as the room settles them.
 
 use crate::judging::How;
 use crate::{PlayerId, Room};
@@ -28,10 +28,4 @@ pub(crate) fn strike(room: &mut Room, player: PlayerId, foe: FighterId, damage: 
         crit: false,
     };
     room.settle(&blow, How::Swing, foe, Verdict::Hit { damage, grace: 10.0 }, Some(gear::Slot::Melee));
-}
-
-pub(crate) fn ticks(room: &mut Room, count: u64) {
-    for _ in 0..count {
-        room.tick();
-    }
 }

@@ -298,15 +298,15 @@ from the sea, fresh water and the claim's edge), then:
 9. **The sites** the activities that come later will stand on: the landing, each gate and what it leads to, each
    wilds or arena as an event's ground, each hamlet's three stores, its raiders' approach and their two banners, where
    each wilds' fissure opens beside its obelisk and its growth spot ([[Public Events]]), two patrol beacons at each
-   place's rim (listed as the layout's `patrol_beacons` where the brief asks for `patrol_tasks`, each giving a patrol
-   task: [[Activities]], "Patrol tasks"), up to sixteen resource nodes off the paths, each holding its island's resource
+   place's rim (listed as the layout's `patrol_beacons` where the brief asks for `patrol_tasks`; the room gives no
+   task at one), up to sixteen resource nodes off the paths, each holding its island's resource
    (content/gear/resources.json, by the landmass's continent;
    [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), each beacon and resource 5 m clear of every
    way's edge and a metre clear of every building and of every module's foot, whose floors level the land under it once
    the sites are marked, each resource 12 m from every other and from each beacon, and where foes hold ground: a foes'
    site at the middle of every area but a landing, a gate, an entrance, a hamlet, a farm, a mill, a wilds, a Breach's
    hollow and a guild's plot, its patrol's territories
-   ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]; [[Enemies]], "Territories and runs");
+   ([[Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer]]), at which the room stands nothing;
    where the brief asks for `way_patrols` (the Saltgrass Downs), a way's patrol's foes' site, holding `patrol`, at a
    point of a way every 200 m along it, 60 m or more off every place's reach, 150 m off every other foes' site and 80 m
    off the landing and its landing zones, eight at most (`sites::way_patrols`); and a folk site at the middle of each
@@ -314,7 +314,7 @@ from the sea, fresh water and the claim's edge), then:
    Each resource lies in a pocket the carving leaves off its path, a side way 18 m wide in from the path's nearest
    point. Each resource's node stands 5 m before its dressing toward its path, clear of it (`node`; none where that lies
    outside the section's ring, on water, within a metre of a solid taller than a step or within 1.5 m of a planting,
-   once all is laid), and a patrol stands its material nodes there, every one at once ([[Server]]). Each beacon and
+   once all is laid), where the room stands no material node. Each beacon and
    resource is a place (`marks`): a beacon's brazier glowing on a stone plinth in a ring of standing stones; and at each
    resource node the place its resource comes from, built of the solids' own materials: Brineglass's tide pool ringed
    with wet stones and salt shards, Cairn Iron's stacked cairn seamed with iron, Heartwood Resin's broad old stump with
@@ -333,8 +333,7 @@ from the sea, fresh water and the claim's edge), then:
    place, its node and a beacon, 3 m past a public event's fissure, growth, store, banner or approach, and 15 m from a
    spawn: two a place at most and 24 a layout. Once everything stands, the ruins along the cliffs' tops and the stores
    among it, the settle drops a place whose swing any box or prop then reaches, or that no longer stands before
-   something tall (`keep_clear`). How many the Saltgrass Downs lays over its fourteen areas is unchecked; a test holds
-   continent 1's patrol to four or more (`crates/room/tests/chests_planned.rs`).
+   something tall (`keep_clear`). How many the Saltgrass Downs lays over its fourteen areas is unchecked.
 10. **The section** is the land the carving left as floor, a few metres onto its cliffs' feet, no cell of it touching
     the sea, and the bridges over water a cell wider either side, in the claim, as one piece with its holes filled,
     traced into a ring: the layout's bounds are its cliffs and walls. It holds the open ground beside its trails too
@@ -390,7 +389,7 @@ stands round the gallery 3.95 m out, in 32 lengths, open 1.15 m either side of w
 outside the tower, clockwise from its north-west corner: timber flights 1.4 m wide square to the world round a square
 8.6 m across (clear of the gallery's edge), in risers of 0.2 m, never steeper than 0.65, a landing at each corner, a
 timber post in each landing's outer corner from the ground to the gallery (clear of the door's way), a carriage under
-each flight laid on from its landing that its steps rest on, so nothing of it hangs in the air (test `held_planned`),
+each flight laid on from its landing that its steps rest on, so nothing of it hangs in the air,
 and the last flight half a side long, ending on a landing that reaches in over the gallery's edge. A stone arch at its
 foot is the door, its opening 1.76 m wide and 2.47 m to its crown; the page hangs its leaf there (open, it stands out
 west along the north jamb), and its box shut, 0.1 m thick across the whole opening 0.2 m up the way, is one of the
@@ -458,8 +457,8 @@ keep, past its edge.
   within its half-width of the place's middle, where what the place holds stands, is not laid there. A climbing run ends
   at 0.55 so the face behind its door rises in ledges too steep to climb. A run past the edge has a wing that carries
   the claim out round it, and the section takes the run in. Its way is walked as a footpath, painted on the ground but
-  not bedded as a road. Its beats are marked as foes' sites, where its room stands a group as a player first comes near
-  ([[Enemies]], "Territories and runs"); its end arena is an objective's site and its door a door's.
+  not bedded as a road. Its beats are marked as foes' sites, at which the room stands nothing; its end arena is an
+  objective's site and its door a door's.
 - **What stands in it** (`run_kits`, `run_halls`, `halls`): its mouth marked so the zone sees where it goes (a fallen
   arch of rock, two standing stones, a broken gateway of towers, a gatehouse, a head-frame and its spoil, a ruined
   chapel); cover on every beat no more than 10 m from any point of its floor (rock, broken masonry, crates, stone
@@ -499,11 +498,7 @@ keep, past its edge.
 - **Kept clear**: a run's way is its line and on from its end beat's middle to its door. No box of a run's pieces
   stands within 1.2 m of its way under head height (the way's least distance from the box, corners as far as they lie),
   but for what a body climbs on it, and the rock and walls laid after it keep off it; every ceiling over a building
-  run's way stands 2.6 m or more over its floor. A body walks every run from its mouth to within 3 m of its door, and no
-  further; up each keep's stair to its turret's top; and over each undercroft's chapel floor and down its stair
-  (`crates/room/tests/runs_walked.rs`). Every patrol zone of every continent is given a run of each of four kinds too,
-  one test a continent (`runs_everywhere.rs`), none known to fail, so a new failure fails CI
-  ([[The Audit's Leftovers Are Fixed as Claude Suggested]]); only the Saltgrass Downs has runs of its own yet.
+  run's way stands 2.6 m or more over its floor. Only the Saltgrass Downs has runs of its own; no room test walks them.
 
 ## Laid on the land
 
@@ -559,8 +554,7 @@ wide dome 1.7 m, and the beached ships' strips 0.6 to 1.2 m; the cities' leaning
 in ten of their tilted columns unloosened. Continent 1's zones hold 86,909 boxes, every landmass's zones and cities
 1,433,893, a city boxed natively in 0.05 to 0.3 s (tested offline). Boxes are written to the centimetre, grown out so
 none shrinks. No box of a solid, prop or building stands across a way's walked width under head height on continent
-1 (`crates/room/tests/layouts_laid.rs`). A body walks in at every ground-floor door of the Saltgrass Downs' buildings,
-and up to every upper floor, as the bake lays them (`crates/room/tests/rooms_walked.rs`).
+1 (`crates/room/tests/layouts_laid.rs`).
 
 ## Breakables
 
@@ -577,12 +571,12 @@ door of its plan opens out through that wall), on dry ground falling
 no more than 0.15 m under them, inside the ring, clear of every way's edge by 0.8 m and of every site, spawn and landing
 by 3 m, 1.2 m clear of anything else a body meets, and apart from every other cluster. Each is listed with the boxes of
 the layout a body meets of it, a vessel's added to them. Over the nine patrol areas: 106 to 246 light props and 64 to
-201 vessels each, 26 to 60 bytes a snapshot, at most 64 ([[Every Patrol Area Keeps All Its Things to Smash]];
-`crates/room/tests/patrol_breakables.rs`, on a full sweep; continent 1 alone by default). The navmesh round each cluster
-loses no ground but its own: no patch a body could stand on, within 3 m of it, is cut off. The page draws them out of
-the layouts' city (`planOfLayouts`), standing or smashed, the pieces lying on the land where they fall
-(`game/patrolBreakables.ts`), and both its predictions step on the course without the boxes of what lies broken
-(`rules/brokenCourse.ts`).
+201 vessels each, 26 to 60 bytes a snapshot, at most 64 ([[Every Patrol Area Keeps All Its Things to Smash]]); the room
+lays none and breaks none. The
+navmesh round each cluster loses no ground but its own: no patch a body could stand on, within 3 m of it, is cut off.
+The page draws them out of the layouts' city (`planOfLayouts`), standing or smashed by the snapshot's bits (no room
+sets them), the pieces lying on the land where they fall (`game/patrolBreakables.ts`), and both its predictions step on
+the course without the boxes of what lies broken (`rules/brokenCourse.ts`).
 
 ## Heights
 
@@ -671,8 +665,8 @@ stands round its edges, so no roof stands over the massif (1 m thick at the leas
 the tunnel's roof starts 4 m in, where the cliff the
 tunnel opens in stands whole, and a tunnel mouth of rock frames the opening at the floor. The
 map takes the cavern as a roofed space joined to its area by a tunnel. In the Downs the Hollow Coven opens into one.
-Every coven's and cave's area marks a foes' site at its middle, as every territory does, where its room stands a
-group ([[Enemies]], "Territories and runs").
+Every coven's and cave's area marks a foes' site at its middle, as every territory does, at which the room stands
+nothing.
 
 ## The map
 

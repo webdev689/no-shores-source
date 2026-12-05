@@ -1,11 +1,11 @@
 //! The life skills' nodes in a room and the act that works one (`gear::skills`). A player begins the act at a node
 //! within reach (`Asked::Gather`), their page plays it, and says it done, clean or not (`Asked::GatherDone`): the room
 //! pays it once the act's least time has passed and the body still reaches the node, from the table of the room's
-//! place, and the node is spent for the player until it returns (`patrol.rs`): on a sea island and in a block of
-//! Explore's forest, kept on their character until the day turns, so it holds in every room of the place. Let go of
-//! (`Asked::StopGather`), the act ends and nothing is lost. Water is fished with the rod instead, from the player's own
-//! inputs (`fishing.rs`). Where each room's nodes stand is `sites.rs`; what a full stock leaves out of a node's draw,
-//! `full.rs`.
+//! place, and the node is spent for the player: on a sea island and in a block of Explore's forest, kept on their
+//! character until the day turns, so it holds in every room of the place (`keep_spent`); elsewhere while the room
+//! stands. Let go of (`Asked::StopGather`), the act ends and nothing is lost. Water is fished with the rod instead,
+//! from the player's own inputs (`fishing.rs`). Where each room's nodes stand is `sites.rs`; what a full stock leaves
+//! out of a node's draw, `full.rs`.
 
 pub mod catches;
 pub mod fishing;
@@ -251,6 +251,26 @@ impl Room {
         if let Some(found) = self.players.get_mut(&player) {
             found.gathering = None;
         }
+    }
+
+    /// Keeps a sea island's or a forest block's gathered nodes for a tick: each a player gathered returns for them once
+    /// the day turns at 09:00 UTC, and they are sent the nodes they may gather now.
+    pub(crate) fn keep_spent(&mut self) {
+        if self.isle.is_none() && self.forest_block().is_none() {
+            return;
+        }
+        let today = self.day();
+        let returned = |&(_, at): &(u8, u64)| gear::clock::day_of(at) < today;
+        for found in self.players.values_mut() {
+            if found.spent.iter().any(returned) {
+                found.spent.retain(|spent| !returned(spent));
+                found.gear_changed = true;
+            }
+        }
+        self.gathered.retain(|_, nodes| {
+            nodes.retain(|spent| !returned(spent));
+            !nodes.is_empty()
+        });
     }
 
     /// Keeps each act under way for a tick: one broken (`act_broken`) ends with nothing paid. Then keeps the lines out

@@ -14,11 +14,10 @@ isle.ground_41_desert 5372bca559dd7c59
 isle.plans c92319cb91cd948f
 dungeon.agreed 1beb28572b3f5555
 sky.weather 9ad102e7d7c276ec
-node.run 878bdd7762afe74d
+node.run fab963ab3fa0351c
 movement.run 6d3ce21a59b90f7e
 combat.fight 14175a211900cb69
 climb.run 7c691d1e
 garrison.run f15c48f6
-garrison.patrol_site e32c3761
 garrison.pair 4381c680
 wilds.underbough_2900_1 fecf5e6b4e87b99f

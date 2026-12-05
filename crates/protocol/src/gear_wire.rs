@@ -140,7 +140,7 @@ pub const OUTPOST_CHANGED: u8 = 80;
 pub const TAKE_LODESTONE: u8 = 82;
 pub const DROP_LODESTONE: u8 = 83;
 pub const ENTER_BREACH: u8 = 84;
-pub use crate::field_wire::{FAST_TRAVEL, TAKE_PATROL};
+// 97 and 98 are held back: no ask takes them.
 /// Shape's place on the gear message while he is away.
 pub const SHAPE_AWAY: u8 = 255;
 
@@ -262,10 +262,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TAKE_LODESTONE => Asked::TakeLodestone,
         DROP_LODESTONE => Asked::DropLodestone,
         ENTER_BREACH => Asked::EnterBreach,
-        _ => {
-            let field = crate::field_wire::asked_of(ask.kind(), node);
-            return field.or_else(|| crate::forest_wire::asked_of(ask));
-        }
+        _ => return crate::forest_wire::asked_of(ask),
     })
 }
 
@@ -393,7 +390,6 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::TakeLodestone => args = messages::AskArgs { kind: TAKE_LODESTONE, ..args },
         Asked::DropLodestone => args = messages::AskArgs { kind: DROP_LODESTONE, ..args },
         Asked::EnterBreach => args = messages::AskArgs { kind: ENTER_BREACH, ..args },
-        Asked::FastTravel { .. } | Asked::TakePatrol { .. } => args = crate::field_wire::ask_args(asked, args),
         Asked::Grant(Grant::Vestige { rarity, slot, level }) => {
             args = messages::AskArgs {
                 kind: GRANT_VESTIGE,

@@ -220,7 +220,6 @@ fn each_dye_found_in_play_drops_only_from_its_own_place_by_its_chance_and_once()
     assert_eq!(plain, ["saltmere_sand"], "a plain dungeon's run drops neither the Elite's nor the Abyss's dye");
     assert!((0..2_000).all(|seed| found.waves_beaten("tollhaven", &dice(seed)).is_none()), "no other forest's waves");
     assert!((0..2_000).all(|seed| found.felled_in_forest("tollhaven", 5, &dice(seed)).is_none()), "nor its foes");
-    assert!((0..2_000).all(|seed| found.felled_in("saltgrass-downs", 5, &dice(seed)).is_none()), "nor their foes");
 }
 
 /// The dye a run dropped among those it dropped, by its id.

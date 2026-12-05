@@ -87,19 +87,17 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
 }
 
 #[test]
-fn a_full_stock_is_gathered_while_a_bounty_or_a_patrol_task_still_asks_for_it() {
+fn a_full_stock_is_gathered_while_a_bounty_still_asks_for_it() {
     // Thursday 09:00: place 0 is Gather 6.
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
     room.set_minute(FRIDAY_NINE - 1_440);
-    let [asked, tasked, idle] = [holding(&mut room, &[0]), holding(&mut room, &[]), holding(&mut room, &[])];
-    room.players.get_mut(&tasked).expect("in").patrol.task = Some((2, 0));
+    let [asked, idle] = [holding(&mut room, &[0]), holding(&mut room, &[])];
     let most = gear::character::STOCK_MOST;
-    for player in [asked, tasked, idle] {
+    for player in [asked, idle] {
         room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
     }
     let brineglass = gear::errand::Material::Island(0);
     assert!(room.left_out(asked).is_empty(), "the bounty asks");
-    assert!(room.left_out(tasked).is_empty(), "the patrol task asks");
     assert_eq!(room.left_out(idle), [brineglass], "nothing asks");
     room.players.get_mut(&asked).expect("in").character.activity.today.bounties.insert(0, 6);
     assert_eq!(room.left_out(asked), [brineglass], "the bounty done");

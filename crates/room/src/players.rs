@@ -182,8 +182,8 @@ pub struct Player {
     pub identified: u32,
     pub answered: u32,
     /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them in this
-    /// room: on a patrol until it returns (`patrol::RETURN_MINUTES`), else while the room stands. A sea island's and a
-    /// forest block's are kept on the character too, and are spent again in any room of the place until the day turns.
+    /// room while it stands. A sea island's and a forest block's are kept on the character too, and are spent again in
+    /// any room of the place until the day turns.
     pub spent: Vec<(u8, u64)>,
     /// The act they work at a node, if one is under way (`gather/`); whether their last input rode a horse; and where
     /// their horse is and their whistle for it (`horses.rs`).
@@ -222,8 +222,6 @@ pub struct Player {
     /// (`judged.rs`).
     pub(crate) judged: u64,
     pub(crate) judged_moved: bool,
-    /// Their patrol task, while they stay in the room (`patrol_tasks.rs`).
-    pub patrol: crate::patrol_tasks::Patrol,
 }
 
 impl Player {
@@ -283,7 +281,6 @@ impl Player {
             left_at: None,
             judged: crate::judged::mark(&character),
             judged_moved: false,
-            patrol: crate::patrol_tasks::Patrol::default(),
             character,
         }
     }
@@ -486,8 +483,8 @@ impl Room {
         self.players.get_mut(&player).map(|found| found.held = held).is_some()
     }
 
-    /// Notes the account that keeps a player's character: the nodes that account gathered in this room (in a patrol,
-    /// until each returns; on a sea island, this landing until the day turns) are spent for them again, however often
+    /// Notes the account that keeps a player's character: the nodes that account gathered in this room (on a sea
+    /// island, this landing until the day turns) are spent for them again, however often
     /// they rejoin, and they are told they landed if the sea said that account did; the Arts' charge the room kept for
     /// it is theirs again; and in a run that counts revives, the body it left with; at an outpost, what its errands'
     /// answers gave after it left. A sea island's wrecks are kept on the character itself. False, noting nothing, for

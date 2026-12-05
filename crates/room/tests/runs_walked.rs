@@ -1,29 +1,21 @@
-//! Continent 1's nodes as the bake lays them, walked by the movement rules: a body walks each of Saltmere's runs from
-//! its mouth along its line to its door, and pressing on past the door gets it nowhere; up every keep's stair, and
-//! down every undercroft's from its chapel floor (the cut zones' laid back in, support/cut_zones.rs); up every ramp,
-//! the instances' too, onto the terrace it serves; along every ruin's spoke from its plaza onto its tier; up every
+//! Continent 1's nodes as the bake lays them, walked by the movement rules: a body walks up every ramp, the
+//! instances' too, onto the terrace it serves; along every ruin's spoke from its plaza onto its tier; up every
 //! climb to its lookout on the massif's top; and over every bridge, a path's or a gorge's, both ways.
-
-#[path = "support/cut_zones.rs"]
-mod cut_zones;
 
 use layout::field::distance;
 use layout::paths::off_line;
-use layout::runs::Run;
 use movement::terrain::Terrain;
 use movement::{Block, Blocks, Controls, TICK_SECONDS, step_body};
 use room::{Floor, standing_on};
 use std::path::Path;
 
-/// How near a waypoint a body counts as there, and the door as reached, metres.
+/// How near a waypoint a body counts as there, metres.
 const THERE_M: f64 = 1.5;
-const AT_DOOR_M: f64 = 3.0;
 
 struct Zone {
     id: String,
     floor: Floor,
     blocks: Blocks,
-    runs: Vec<Run>,
     terraces: Vec<[f64; 7]>,
     /// The ramps up each tiered ruin's spokes from its plaza to a tier (`[x1, y1, x2, y2, half, from, to]`).
     spokes: Vec<[f64; 7]>,
@@ -113,21 +105,17 @@ fn spokes_of(laid: &layout::Layout) -> Vec<[f64; 7]> {
 }
 
 fn zones() -> Vec<Zone> {
-    zones_of("continent-1", false)
+    zones_of("continent-1")
 }
 
-/// A continent's nodes as laid and baked, continent 1's with the zones cut from it laid back in or not.
-fn zones_of(id: &str, cut: bool) -> Vec<Zone> {
+/// A continent's nodes as laid and baked.
+fn zones_of(id: &str) -> Vec<Zone> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
     let continent = layout.continents.into_iter().find(|continent| continent.id == id).expect("the continent");
-    let mut text = read(&format!("content/world/land/{id}.json"));
-    let mut builders = bake::builders(&root).expect("the builders read");
-    if cut {
-        text = cut_zones::edits(&text);
-        cut_zones::briefs(&mut builders.briefs);
-    }
+    let text = read(&format!("content/world/land/{id}.json"));
+    let builders = bake::builders(&root).expect("the builders read");
     let edits = land::edits::parse(&text).expect("the edits parse");
     let mut landmass = land::landmass::generate(&continent, edits.clone()).expect("the continent generates");
     city::settle(&mut landmass).expect("its city settles");
@@ -141,7 +129,6 @@ fn zones_of(id: &str, cut: bool) -> Vec<Zone> {
                 id: laid.id.clone(),
                 floor: Floor::land(node.ground.clone()),
                 blocks: Blocks::new(node.boxes.iter().map(Block::from_floats).collect()),
-                runs: laid.runs.clone(),
                 terraces: laid.basins.iter().flat_map(|basin| basin.terraces.iter().copied()).collect(),
                 spokes: spokes_of(laid),
                 climbs: laid.sculpt.climbs.clone(),
@@ -176,135 +163,6 @@ fn walked_on(zone: &Zone, body: movement::Body, waypoints: &[[f64; 2]], ticks: u
         }
     }
     (body, next)
-}
-
-/// Whether a body walked as `walked` climbed, hung or mantled on the way: walking, it never should.
-fn walked_climbing(zone: &Zone, from: [f64; 2], waypoints: &[[f64; 2]], ticks: usize) -> (movement::Body, usize, bool) {
-    let mut body = standing_on(&zone.floor, &zone.blocks, from[0], from[1]);
-    let (mut next, mut climbed) = (0, false);
-    for _ in 0..ticks {
-        let Some(target) = waypoints.get(next) else { break };
-        let (east, south) = (target[0] - body.x, target[1] - body.y);
-        if (east * east + south * south).sqrt() < THERE_M {
-            next += 1;
-            continue;
-        }
-        let controls = Controls { forward: 1.0, yaw: libm::atan2(east, -south), ..Controls::default() };
-        body = step_body(&body, &controls, &zone.blocks, &zone.floor, TICK_SECONDS);
-        climbed |= matches!(body.mode, movement::Mode::Climb | movement::Mode::Hang | movement::Mode::Mantle);
-    }
-    (body, next, climbed)
-}
-
-#[test]
-fn every_run_is_walked_into_from_its_area_and_back_out() {
-    let zones = zones();
-    let (mut runs, mut failed) = (0, Vec::new());
-    for zone in &zones {
-        for run in &zone.runs {
-            runs += 1;
-            // From 8 m inside its area's floor, out through its mouth into its first beat, and back.
-            let length = distance(run.line[0], run.line[1]).max(1e-9);
-            let way = [(run.line[1][0] - run.line[0][0]) / length, (run.line[1][1] - run.line[0][1]) / length];
-            let inside = [run.mouth[0] - way[0] * 8.0, run.mouth[1] - way[1] * 8.0];
-            let there_and_back = [run.mouth, run.line[1], run.line[2], run.line[1], run.mouth, inside];
-            let (body, passed, climbed) =
-                walked_climbing(zone, inside, &there_and_back, (120.0 / TICK_SECONDS) as usize);
-            if passed < there_and_back.len() || climbed {
-                failed.push(format!(
-                    "{}: {} stops at {:.0},{:.0} past {passed} of its waypoints{}",
-                    zone.id,
-                    run.name,
-                    body.x,
-                    body.y,
-                    if climbed { ", climbing" } else { "" }
-                ));
-            }
-        }
-    }
-    assert!(runs > 0, "continent 1 has runs");
-    assert!(failed.is_empty(), "{failed:#?}");
-}
-
-#[test]
-fn every_run_is_walked_to_its_door_and_no_further() {
-    let zones = zones();
-    let mut failed = Vec::new();
-    for zone in &zones {
-        for run in &zone.runs {
-            let waypoints: Vec<[f64; 2]> = run.line.iter().skip(1).copied().chain(std::iter::once(run.door)).collect();
-            let ticks = (600.0 / TICK_SECONDS) as usize;
-            let (body, passed) = walked(zone, run.mouth, &waypoints, ticks);
-            let to_door = layout::field::distance([body.x, body.y], run.door);
-            if to_door > AT_DOOR_M {
-                let stuck = run.line.get(passed + 1).copied().unwrap_or(run.door);
-                failed.push(format!("{}: {} stops at {:.0},{:.0} before {stuck:?}", zone.id, run.name, body.x, body.y));
-                continue;
-            }
-            let beyond = [run.door[0] + run.facing[0] * 10.0, run.door[1] + run.facing[1] * 10.0];
-            let (pressed, _) = walked(zone, [body.x, body.y], &[beyond], (20.0 / TICK_SECONDS) as usize);
-            let past = (pressed.x - run.door[0]) * run.facing[0] + (pressed.y - run.door[1]) * run.facing[1];
-            if past > 1.0 {
-                failed.push(format!("{}: {} lets a body {past:.1} m past its door", zone.id, run.name));
-            }
-        }
-    }
-    assert!(failed.is_empty(), "{failed:#?}");
-}
-
-#[test]
-fn every_keep_is_climbed_to_its_turret_top_and_every_undercroft_walked_down_from_its_chapel_floor() {
-    // The Downs' keep, and the cut zones' keep and undercroft.
-    let mut zones = zones();
-    let cut = zones_of("continent-1", true).into_iter();
-    zones.extend(cut.filter(|zone| ["gullwing-vale", "driftwood-moors"].contains(&zone.id.as_str())));
-    let (mut keeps, mut undercrofts, mut failed) = (0, 0, Vec::new());
-    for zone in &zones {
-        for run in zone.runs.iter().filter(|run| run.kind.building()) {
-            let Some(climb) = layout::run_climbs::climb(run) else {
-                if run.kind != layout::brief::RunKind::Mine {
-                    failed.push(format!("{}: {} has nothing to climb", zone.id, run.name));
-                }
-                continue;
-            };
-            let up = |body: &movement::Body| body.z - zone.floor.height_at(body.x, body.y);
-            let ticks = (60.0 / TICK_SECONDS) as usize;
-            let (end, last) = (climb.walk.len() - 1, climb.walk[climb.walk.len() - 1]);
-            if run.kind == layout::brief::RunKind::Keep {
-                keeps += 1;
-                // Up the stair, along the wall-walk and up onto the turret, 11 m over the ward's floor.
-                let (body, _) = walked(zone, climb.walk[0], &climb.walk[1..], ticks);
-                if distance([body.x, body.y], last) > THERE_M || up(&body) < 10.5 {
-                    failed.push(format!(
-                        "{}: up {}'s stair the body stops at {:.1},{:.1}, {:.1} m up",
-                        zone.id,
-                        run.name,
-                        body.x,
-                        body.y,
-                        up(&body)
-                    ));
-                }
-            } else {
-                undercrofts += 1;
-                // Up onto the chapel's floor from the zone, then down its stair into the undercroft.
-                let (top, _) = walked(zone, climb.walk[0], &climb.walk[1..end], ticks);
-                let (body, _) = walked_on(zone, top, &[last], ticks);
-                if up(&top) < 2.2 || distance([body.x, body.y], last) > THERE_M || up(&body).abs() > 0.1 {
-                    failed.push(format!(
-                        "{}: {}'s chapel floor is {:.1} m up, and down its stair the body stops at {:.1},{:.1}, {:.1} m up",
-                        zone.id,
-                        run.name,
-                        up(&top),
-                        body.x,
-                        body.y,
-                        up(&body)
-                    ));
-                }
-            }
-        }
-    }
-    assert!(keeps >= 2 && undercrofts >= 1, "the keeps and the undercroft: {keeps}, {undercrofts}");
-    assert!(failed.is_empty(), "{failed:#?}");
 }
 
 #[test]
@@ -441,7 +299,7 @@ fn every_climb_is_walked_to_its_lookout() {
 #[test]
 fn every_bridge_is_walked_over_both_ways() {
     // Continent 9 holds the world's one path crossing a river, in the Whitewind Tundra.
-    let zones: Vec<Zone> = ["continent-1", "continent-9"].into_iter().flat_map(|id| zones_of(id, false)).collect();
+    let zones: Vec<Zone> = ["continent-1", "continent-9"].into_iter().flat_map(zones_of).collect();
     let (mut bridges, mut failed) = (0, Vec::new());
     for zone in &zones {
         for &Bridge { deck, ends, .. } in &zone.bridges {
@@ -479,7 +337,7 @@ fn every_bridge_is_walked_over_both_ways() {
 
 #[test]
 fn no_bridge_rail_stands_on_its_walked_width_or_leaves_a_gap() {
-    let zones: Vec<Zone> = ["continent-1", "continent-9"].into_iter().flat_map(|id| zones_of(id, false)).collect();
+    let zones: Vec<Zone> = ["continent-1", "continent-9"].into_iter().flat_map(zones_of).collect();
     let (mut rails, mut failed) = (0, Vec::new());
     for zone in &zones {
         for bridge in &zone.bridges {

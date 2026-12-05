@@ -118,7 +118,7 @@ impl NamedDef {
     }
 }
 
-/// An island's resource, gathered in its patrol areas.
+/// An island's resource.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct Resource {
     pub id: String,

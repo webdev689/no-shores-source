@@ -2,10 +2,10 @@
 //! furniture, pots, urns and barrels a room stands, the rubble across a corridor, and the pillars, chandeliers, leaning
 //! walls and scaffolds that come down (`dungeon_collapses.rs`), and the Crossings' levers and wheels, worked as they
 //! are broken (`dungeon_crossings.rs`). Each is a solid of a dungeon's ground (a chandelier hangs clear of every body,
-//! a lever stands clear), or blocks of a patrol's course, while it stands; any player's hit that reaches it, a swing,
-//! a shot or an Art, breaks it at once, and nothing meets it then. All stand again as the room's chests are drawn
-//! again (a patrol's as its containers are), each only once no living body stands where it stands, or on the floor a
-//! collapse crushed, or over the space a Crossing's piece opens. Foes' blows never break one.
+//! a lever stands clear), while it stands; any player's hit that reaches it, a swing, a shot or an Art, breaks it at
+//! once, and nothing meets it then. All stand again as the room's chests are drawn again, each only once no living body
+//! stands where it stands, or on the floor a collapse crushed, or over the space a Crossing's piece opens. Foes' blows
+//! never break one.
 
 use crate::drops::Dropped;
 use crate::judging::EventKind;
@@ -15,7 +15,7 @@ use combat::sight::{bearing, clear_line, off};
 use combat::tuning::CHEST;
 use combat::{Fighter, strike};
 use gear::finds::Smashed;
-use movement::{Block, Near, TUNING};
+use movement::{Block, TUNING};
 
 /// How near a shot's stop a breakable is broken by it, metres: an arrow stops at its face.
 pub const SHOT_REACH_M: f64 = 0.15;
@@ -76,7 +76,7 @@ pub struct Breaks {
 }
 
 /// A breakable: what it is, its box (min x, min y, max x, max y, bottom, top), its solid's number among its ground's
-/// (a dungeon's, none for a chandelier; none in a patrol, whose breakables are blocks), whether it stands, whether it
+/// (none for a chandelier), whether it stands, whether it
 /// waits to stand again, the room a cracked wall shuts, and the floor a collapse crushes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Breakable {
@@ -89,23 +89,16 @@ pub struct Breakable {
     pub crushed: Option<[f64; 6]>,
 }
 
-/// A room's breakables, its hidden vault's walls first, and the room whose walls they are; in a patrol, the blocks of
-/// its course each one is, in the list's order, and its course as laid, every one standing; in a dungeon, the blocks
-/// each Crossing's piece lays once worked, by its number, and each flood rising: its number, the tick it has risen
+/// A room's breakables, its hidden vault's walls first, and the room whose walls they are; the blocks each Crossing's
+/// piece lays once worked, by its number, and each flood rising: its number, the tick it has risen
 /// by, and who turned its wheel.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Breakables {
     pub list: Vec<Breakable>,
     pub hidden: Option<usize>,
-    pub blocks: Vec<Vec<Block>>,
-    pub course: Vec<Block>,
     pub opens: Vec<(usize, Block)>,
     pub rising: Vec<(usize, u64, FighterId)>,
 }
-
-/// A patrol's breakable as its node file names it: what it is (`Kind`'s number), its box, and the boxes of the course
-/// it is, six numbers each (west, north, east, south, top, bottom).
-pub type Laid = (u8, [f64; 6], Vec<[f64; 6]>);
 
 impl Breakables {
     /// A dungeon room's: the solids its ground breaks, the hidden vault's walls first.
@@ -126,29 +119,6 @@ impl Breakables {
             opens: crossings::crossing_opens(dungeon, ground),
             ..Breakables::default()
         }
-    }
-
-    /// A patrol's, as its layout lists them (`layout::breakables`): each a prop or a vessel, its blocks among the
-    /// course's.
-    #[must_use]
-    pub fn of_patrol(laid: &[Laid]) -> Self {
-        let kind = |number: u8| match number {
-            2 => Kind::Clay,
-            3 => Kind::Barrel,
-            _ => Kind::Wood,
-        };
-        let standing = |&(number, at, _): &Laid| Breakable {
-            kind: kind(number),
-            at,
-            solid: None,
-            standing: true,
-            waits: false,
-            behind: None,
-            crushed: None,
-        };
-        let list = laid.iter().map(standing).collect();
-        let blocks = laid.iter().map(|(_, _, boxes)| boxes.iter().map(Block::from_floats).collect()).collect();
-        Breakables { list, blocks, ..Breakables::default() }
     }
 
     /// Whether the hidden vault is shut: it has walls, and every one stands.
@@ -379,9 +349,7 @@ impl Room {
         self.set_breakables_down(&stood, false);
     }
 
-    /// Lays breakables down or stands them again on the room's ground: a dungeon's solids; in a patrol, its course as
-    /// laid without the blocks of every one not standing, then whatever has stood since (`stand_block`), its grid
-    /// laid again once, as the page lays its own (client/src/rules/brokenCourse.ts).
+    /// Lays breakables down or stands them again on a dungeon's ground: its solids, and its Crossings' pieces.
     pub(crate) fn set_breakables_down(&mut self, numbers: &[usize], down: bool) {
         if let Floor::Dungeon(ground) = &mut self.floor {
             let solids = numbers.iter().filter_map(|&number| self.finds.breakables.list.get(number)?.solid);
@@ -389,47 +357,7 @@ impl Room {
                 ground.set_down(solid, down);
             }
             self.open_crossings(numbers, down);
-            return;
         }
-        let breakables = &self.finds.breakables;
-        if numbers.is_empty() || breakables.course.is_empty() {
-            return;
-        }
-        let key = |block: &Block| {
-            [block.min_x, block.min_y, block.max_x, block.max_y, block.top, block.bottom].map(f64::to_bits)
-        };
-        let gone: std::collections::HashSet<[u64; 6]> = breakables
-            .list
-            .iter()
-            .zip(&breakables.blocks)
-            .filter(|(each, _)| !each.standing)
-            .flat_map(|(_, blocks)| blocks.iter().map(key))
-            .collect();
-        let mut laid: std::collections::HashMap<[u64; 6], usize> = std::collections::HashMap::new();
-        for block in &breakables.course {
-            *laid.entry(key(block)).or_default() += 1;
-        }
-        let since: Vec<Block> = self
-            .blocks
-            .all()
-            .iter()
-            .filter(|block| match laid.get_mut(&key(block)) {
-                Some(count) if *count > 0 => {
-                    *count -= 1;
-                    false
-                }
-                _ => !gone.contains(&key(block)),
-            })
-            .copied()
-            .collect();
-        let standing = breakables.course.iter().filter(|block| !gone.contains(&key(block))).copied();
-        self.blocks = movement::Blocks::new(standing.chain(since).collect());
-    }
-
-    /// Lays a patrol's breakables (`Breakables::of_patrol`), every one standing, each numbered as its layout lists it,
-    /// as the page numbers the snapshot's bits (the layout keeps them inside its ring).
-    pub fn lay_breakables(&mut self, laid: &[Laid]) {
-        self.finds.breakables = Breakables { course: self.blocks.all().to_vec(), ..Breakables::of_patrol(laid) };
     }
 
     /// A breakable broken or stood again: every player's gear is sent again, the hidden vault's chest and containers
@@ -458,7 +386,3 @@ pub mod crossings;
 #[cfg(test)]
 #[path = "breakables_tests.rs"]
 mod breakables_tests;
-
-#[cfg(test)]
-#[path = "patrol_breakables_tests.rs"]
-mod patrol_breakables_tests;

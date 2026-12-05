@@ -33,8 +33,8 @@ impl Room {
                 self.break_by_swing(id, fighter, &attack);
                 let further = self.agile_reach(id);
                 self.sweep = struck((id, fighter), &attack, further, view, &self.blocks, &self.floor);
-                // A player the foes leave be is struck by no sweep aimed at another.
-                let swept: Vec<FighterId> = self.sweep.iter().copied().filter(|on| !self.spares(id, *on)).collect();
+                // A player stood again, in their grace, is struck by no sweep.
+                let swept: Vec<FighterId> = self.sweep.iter().copied().filter(|on| !self.graced(*on)).collect();
                 // Cleave counts the foes the swing can touch: none still arriving, nor one fallen since.
                 let reached = swept.iter().filter(|on| !self.sets_aside(id, **on)).count();
                 let mut landed = false;

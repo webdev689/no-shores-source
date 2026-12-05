@@ -5,7 +5,7 @@ use combat::sight::wrap;
 use movement::Block;
 use serde_json::json;
 
-const KINDS: [NodeKind; 4] = [NodeKind::Patrol, NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
+const KINDS: [NodeKind; 3] = [NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
 
 /// Land rising 300 m a kilometre east and south, over 4 km square round the origin.
 pub(crate) fn sloped() -> Floor {
@@ -42,13 +42,9 @@ pub(super) fn levelled(kind: NodeKind, id: &str, levels: (u8, u8)) -> Room {
     Room::garrisoned(sloped(), Vec::new(), section(), kind, (id, Some(levels)))
 }
 
-/// Each group's foes as the seed draws them, in the order they stand: a patrol's bands, then the smaller groups
-/// beside them.
+/// Each group's foes as the seed draws them, in the order they stand.
 fn drawn(kind: NodeKind, id: &str) -> Vec<Vec<(u8, Rank)>> {
-    let bands = groups(kind, &mut draws_of(node_seed(id)));
-    let stood = bands.iter().map(|band| band.members.len()).sum();
-    let smaller = smaller::beside_bands(kind, node_seed(id), stood);
-    bands.into_iter().chain(smaller).map(|group| group.members).collect()
+    groups(kind, &mut draws_of(node_seed(id))).into_iter().map(|group| group.members).collect()
 }
 
 fn feet(foe: &FoeSeen) -> [f64; 2] {
@@ -71,14 +67,6 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
                 && groups.iter().all(|members| (2..=4).contains(&members.len()) && tithe_land(members, ranks))
         };
         match kind {
-            NodeKind::Patrol => {
-                let smaller = |members: &Vec<(u8, Rank)>| smaller::SMALLER.iter().any(|(drawn, _)| drawn == members);
-                let at = groups.iter().position(smaller).expect("smaller groups beside its bands");
-                assert!(bands(&groups[..at], &[Minor, Major]), "{groups:?}");
-                assert!(groups[at..].iter().all(smaller) && (1..=3).contains(&(groups.len() - at)), "{groups:?}");
-                let square = groups.iter().map(Vec::len).sum::<usize>();
-                assert!(square <= smaller::SQUARE_MOST, "its square stands {square}");
-            }
             NodeKind::Mission => {
                 assert_eq!(groups.last().unwrap(), &[(ENFORCER, Elite), (REEVE, Elite)]);
                 assert!(bands(&groups[..groups.len() - 1], &[Minor, Major]), "{groups:?}");
@@ -105,11 +93,8 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
             assert!(room.nav.nearest_point([x, y, foe.fighter.body.z]).is_some(), "on the navmesh");
         }
         for post in &room.garrison {
-            // A patrol's sentry and its watch hold their posts too (`smaller.rs`).
-            let drawn: Vec<(u8, Rank)> = post.members.iter().map(|&(number, rank, ..)| (number, rank)).collect();
-            let watch = smaller::SMALLER.iter().any(|(members, holds)| *holds && drawn == *members);
-            let holds = post.members[0].1 >= Miniboss || watch;
-            assert_eq!(post.beat.is_none(), holds, "{kind:?}: a great foe's group, a sentry and a watch hold");
+            let holds = post.members[0].1 >= Miniboss;
+            assert_eq!(post.beat.is_none(), holds, "{kind:?}: a great foe's group holds");
             for (index, &(_, _, place, facing)) in post.members.iter().enumerate() {
                 let toward = match (&post.beat, index) {
                     (None, 0) => {
@@ -129,6 +114,7 @@ fn each_kind_stands_its_drawn_groups_idle_on_the_ground_facing_out_and_clear_of_
         }
     }
     assert!(node(NodeKind::Social, "glade").foes_seen().next().is_none(), "a social space holds no garrison");
+    assert!(node(NodeKind::Patrol, "glade").foes_seen().next().is_none(), "nor a patrol");
 }
 
 #[test]
@@ -202,34 +188,7 @@ pub(crate) fn baked_ground(room: &mut Room, place: &gear::quests::Place, reach: 
 }
 
 #[test]
-fn a_cleared_group_stands_again_two_minutes_after_its_last_fell_around_a_player_at_its_post() {
-    let mut room = node(NodeKind::Patrol, "glade");
-    let player = room.join().unwrap();
-    stand_player(&mut room, player, [-150.0, -150.0]);
-    let before: Vec<FoeSeen> = room.foes_seen().filter(|foe| room.garrison[0].standing.contains(&foe.foe)).collect();
-    clear(&mut room, 0);
-    run(&mut room, 1);
-    let fell = room.clock();
-    assert_eq!(room.garrison[0].cleared_at, Some(fell));
-    let at = room.garrison[0].at;
-    stand_player(&mut room, player, [at[0] + CLEAR_AROUND - 1.0, at[1]]);
-    run(&mut room, STAND_AGAIN - 1);
-    assert!(room.garrison[0].cleared_at.is_some(), "not before two minutes");
-    run(&mut room, 1);
-    assert_eq!(room.garrison[0].cleared_at, None, "on time, around the player still at its post: the owner's");
-    let again: Vec<FoeSeen> = room.foes_seen().filter(|foe| room.garrison[0].standing.contains(&foe.foe)).collect();
-    assert_eq!(again.len(), before.len());
-    for (new, old) in again.iter().zip(&before) {
-        assert!(new.foe != old.foe && new.alert == 0 && !new.fighter.dead());
-        assert_eq!(
-            (new.foe_type, new.rank, feet(new), new.fighter.body.facing),
-            (old.foe_type, old.rank, feet(old), old.fighter.body.facing)
-        );
-    }
-}
-
-#[test]
-fn outside_a_patrol_zone_a_cleared_group_waits_for_no_player_within_40_m_before_it_stands_again() {
+fn a_cleared_group_waits_for_no_player_within_40_m_before_it_stands_again() {
     let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     stand_player(&mut room, player, [-150.0, -150.0]);
@@ -248,9 +207,7 @@ fn outside_a_patrol_zone_a_cleared_group_waits_for_no_player_within_40_m_before_
 fn a_node_s_room_holds_more_foes_than_a_course_s_counting_only_the_living_when_a_group_stands_again() {
     assert_eq!(Room::new(Vec::new(), (0.0, 0.0)).foes_most, FOES_MOST);
     assert_eq!((node(NodeKind::Mission, "glade").foes_most, FOES_MOST, NODE_FOES_MOST), (NODE_FOES_MOST, 12, 24));
-    // A patrol keeps room besides for its territories' groups.
-    let mut room = node(NodeKind::Patrol, "glade");
-    assert_eq!((room.foes_most, crate::PATROL_FOES_MOST), (crate::PATROL_FOES_MOST, 32));
+    let mut room = node(NodeKind::Mission, "glade");
     clear(&mut room, 0);
     let group = room.garrison[0].members.len();
     let far = [-150.0, -150.0, room.floor.height_at(-150.0, -150.0)];
@@ -440,147 +397,6 @@ fn a_node_s_mesh_keeps_its_layout_s_wall_a_body_s_radius_off_and_bakes_no_box_pa
     });
     assert!(route.len() > 2 && clear, "round the wall's end: {route:?}");
     assert_eq!(nav, baked(&floor, &[wall], first, Some(&section)), "a box off the square bakes nothing");
-}
-
-#[test]
-fn a_patrol_zone_s_foes_leave_a_player_be_in_its_landing_until_they_strike_from_it() {
-    // A sword's swing: a player strikes only with a weapon in hand.
-    let swing = |room: &Room, sequence: u32| {
-        let combat = combat::CombatInput { attack: Some(combat::Stroke::Down), ..combat::CombatInput::default() };
-        let intent = combat::Intent { controls: movement::Controls::default(), combat };
-        Input { sequence, intent, seen: room.clock(), arms: 2, ..Input::default() }
-    };
-    let mut room = node(NodeKind::Patrol, "downs");
-    let player = room.join().unwrap();
-    crate::power::hold(&mut room, player, gear::Kind::Sword);
-    stand_player(&mut room, player, [0.0, 180.0]);
-    run(&mut room, 1);
-    assert!(room.left_be(player), "where they land");
-    let input = swing(&room, 1);
-    room.input(player, input).unwrap();
-    run(&mut room, 2);
-    assert!(!room.left_be(player), "struck from the landing");
-    stand_player(&mut room, player, [0.0, 120.0]);
-    run(&mut room, 1);
-    assert!(!room.left_be(player), "out of the landing");
-    stand_player(&mut room, player, [0.0, 175.0]);
-    run(&mut room, 1);
-    assert!(room.left_be(player), "back in the landing, the landing's leave again");
-    // The landing reaches 15 m round each spawn, the second's too.
-    stand_player(&mut room, player, [15.0 + 14.9, 185.0]);
-    run(&mut room, 1);
-    assert!(room.left_be(player), "14.9 m from the second spawn");
-    stand_player(&mut room, player, [15.0 + 15.1, 185.0]);
-    run(&mut room, 1);
-    assert!(!room.left_be(player), "15.1 m from it, past the landing");
-    stand_player(&mut room, player, [0.0, 175.0]);
-    run(&mut room, 1);
-    // A fight brought into the landing goes on: the landing is somewhere to arrive, not to hide.
-    let (_, _, place, facing) = room.garrison[0].members[0];
-    stand_player(&mut room, player, [place[0] + libm::sin(facing) * 6.0, place[1] - libm::cos(facing) * 6.0]);
-    for _ in 0..600 {
-        if room.foes.values().any(|foe| foe.brain.target() == Some(player)) {
-            break;
-        }
-        run(&mut room, 1);
-    }
-    stand_player(&mut room, player, [0.0, 175.0]);
-    run(&mut room, 1);
-    assert!(!room.left_be(player), "fought, then come back into the landing");
-    // Struck from the landing and stood again there, as a fallen player is: the landing's leave is theirs again.
-    let mut again = node(NodeKind::Patrol, "downs");
-    let fallen = again.join().unwrap();
-    crate::power::hold(&mut again, fallen, gear::Kind::Sword);
-    stand_player(&mut again, fallen, [0.0, 180.0]);
-    let input = swing(&again, 1);
-    again.input(fallen, input).unwrap();
-    run(&mut again, 2);
-    assert!(!again.left_be(fallen), "struck from the landing");
-    again.players.get_mut(&fallen).unwrap().graced = again.clock() + crate::players::GRACE;
-    run(&mut again, crate::players::GRACE + 1);
-    assert!(again.left_be(fallen), "stood again at the landing, left be once their grace ends");
-    // A spell cast from the landing is a strike from it, as a blow is.
-    let mut caster_room = node(NodeKind::Patrol, "downs");
-    let caster = caster_room.join().unwrap();
-    stand_player(&mut caster_room, caster, [0.0, 180.0]);
-    caster_room.players.get_mut(&caster).unwrap().character.arts.earned = None;
-    crate::arts::arts_tests::wearing(&mut caster_room, caster, 1, &[]);
-    run(&mut caster_room, 1);
-    assert!(caster_room.left_be(caster), "where they land, their Art worn");
-    crate::arts::arts_tests::cast(&mut caster_room, caster, 2, None, 1);
-    assert!(caster_room.player(caster).unwrap().casting.tenets[0] < 0.01, "the Tenet cast");
-    assert!(!caster_room.left_be(caster), "cast from the landing");
-    let mut mission = node(NodeKind::Mission, "keep");
-    let player = mission.join().unwrap();
-    stand_player(&mut mission, player, [0.0, 180.0]);
-    run(&mut mission, 1);
-    assert!(!mission.left_be(player), "a mission has no landing");
-}
-
-#[test]
-fn only_a_living_thinking_foe_that_fights_a_landed_player_takes_the_landing_s_leave() {
-    let mut room = node(NodeKind::Patrol, "downs");
-    let player = room.join().unwrap();
-    stand_player(&mut room, player, [0.0, 180.0]);
-    run(&mut room, 1);
-    let hunter = crate::arts::arts_tests::stand_foe(&mut room, 0.0, 120.0, 100.0);
-    let at = [0.0, 180.0, 0.0];
-    let hunt = |room: &mut Room| {
-        let clock = room.clock();
-        room.foes.get_mut(&hunter).unwrap().brain.hunt(player, at, clock);
-    };
-    // An event's growth or tithe-taker stands inert: it never thinks, so it fights no one.
-    hunt(&mut room);
-    room.inert.insert(hunter);
-    assert!(room.left_be(player), "held by an inert foe");
-    room.inert.remove(&hunter);
-    assert!(!room.left_be(player), "fought by a foe that thinks, a fight brought in");
-    // A fallen foe lies a while with its target kept: it fights no more.
-    room.foes.get_mut(&hunter).unwrap().fighter.action = Action::Dead { elapsed: 0 };
-    assert!(room.left_be(player), "held by a fallen foe");
-}
-
-#[test]
-fn in_the_landing_only_a_foe_already_fighting_a_player_fights_them_and_no_other_joins() {
-    let mut room = node(NodeKind::Patrol, "downs");
-    let player = room.join().unwrap();
-    stand_player(&mut room, player, [0.0, 180.0]);
-    run(&mut room, 1);
-    // One foe brought its fight into the landing; another, 8 m off and facing the player, has none.
-    let brought = crate::arts::arts_tests::stand_foe(&mut room, 0.0, 174.0, 100.0);
-    let clock = room.clock();
-    room.foes.get_mut(&brought).unwrap().brain.hunt(player, [0.0, 180.0, 0.0], clock);
-    let other = crate::arts::arts_tests::stand_foe(&mut room, 3.0, 188.0, 100.0);
-    for _ in 0..180 {
-        run(&mut room, 1);
-        assert_ne!(room.foes[&other].brain.fights(), Some(player), "no other foe joins a fight brought in");
-    }
-    assert_eq!(room.foes[&brought].brain.fights(), Some(player), "the fight brought in goes on");
-}
-
-#[test]
-fn an_officer_standing_in_the_landing_is_left_be_and_starts_no_fight_from_it() {
-    let mut room = node(NodeKind::Patrol, "downs");
-    let player = room.join().unwrap();
-    let character = &mut room.players.get_mut(&player).unwrap().character;
-    let mut officer = gear::crew::Officer::new(0, gear::crew::Post::FirstMate, gear::Rarity::Magic, 6);
-    (officer.given, officer.family) = (3, 7);
-    let id = character.sign_on(officer).expect("room in the crew");
-    character.crew.officers.get_mut(&id).unwrap().duty = gear::crew::Duty::Ashore;
-    stand_player(&mut room, player, [0.0, 180.0]);
-    run(&mut room, 30);
-    let ashore = room.foes.keys().copied().find(|foe| room.companion(*foe).is_some()).expect("the officer ashore");
-    // A foe of the Tithe's 9 m off, facing the landing, sees the officer standing in it.
-    let foe = crate::arts::arts_tests::stand_foe(&mut room, 0.0, 165.0, 100.0);
-    let mut faced = room.foes[&foe].fighter;
-    (faced.aim, faced.body.facing) = (core::f64::consts::PI, core::f64::consts::PI);
-    room.foes.get_mut(&foe).unwrap().fighter = faced;
-    for _ in 0..600 {
-        run(&mut room, 1);
-        stand_player(&mut room, player, [0.0, 180.0]);
-        assert_ne!(room.foes[&foe].brain.fights(), Some(ashore), "the officer in the landing is left be");
-        assert_ne!(room.foes[&ashore].brain.fights(), Some(foe), "and starts no fight from it");
-    }
 }
 
 #[test]

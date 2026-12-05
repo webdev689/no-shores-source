@@ -39,9 +39,9 @@ fn guards(draws: &mut naval::random::Mulberry32) -> [Group; 3] {
     let camp = [(RUNNER, Minor), (COLLECTOR, Minor), (CROSSBOWMAN, Minor), (ENFORCER, Major)];
     let at_camp = 2 + index(draws, 3);
     [
-        Group { members: leader.to_vec(), leads: true, farthest: false, holds: false },
-        Group { members: band.to_vec(), leads: false, farthest: false, holds: false },
-        Group { members: camp[..at_camp].to_vec(), leads: false, farthest: false, holds: false },
+        Group { members: leader.to_vec(), leads: true, farthest: false },
+        Group { members: band.to_vec(), leads: false, farthest: false },
+        Group { members: camp[..at_camp].to_vec(), leads: false, farthest: false },
     ]
 }
 
@@ -126,9 +126,7 @@ impl Room {
         // An isle's guards hold their posts: with no lattice to draw a beat from, none walks one.
         let mut beats = draws_of(self.world_seed);
         for (group, post) in guards(&mut draws).iter().zip(posts) {
-            if let Some(found) =
-                self.post_at(group, (post[0], post[1]), (&section, &[], None), (&mut draws, &mut beats))
-            {
+            if let Some(found) = self.post_at(group, (post[0], post[1]), (&section, &[]), (&mut draws, &mut beats)) {
                 self.garrison.push(found);
             }
         }

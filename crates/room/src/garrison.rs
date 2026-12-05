@@ -3,7 +3,7 @@
 //! Miniboss's, which holds its post. The room's world seed, mixed from the node's id, draws who stands where, each
 //! foe's level from its island's band and its shield, and each beat, so every machine stands the same; the seas raise
 //! the levels once the host sets them. A cleared group stands again STAND_AGAIN later (a Miniboss's or a Boss's,
-//! GREAT_STAND_AGAIN) once the living foes leave it room; outside a patrol zone's open land, once no player is near.
+//! GREAT_STAND_AGAIN) once the living foes leave it room and no player is near.
 //! The baked square reaches inland from the spawn rather than round it, so it holds the garrison past the spawn's
 //! clear ground without growing: a bake's cost grows far faster than its area.
 
@@ -27,8 +27,8 @@ pub(crate) const NODE_AROUND: f64 = 35.0;
 const SPAWN_INSET: f64 = 15.0;
 /// No garrison foe stands nearer a player's spawn than this.
 pub(crate) const SPAWN_CLEAR: f64 = 25.0;
-/// A cleared group stands again this many ticks (120 s) after its last foe fell; but outside a patrol zone's open land,
-/// once no player stands within CLEAR_AROUND metres of its post.
+/// A cleared group stands again this many ticks (120 s) after its last foe fell, once no player stands within
+/// CLEAR_AROUND metres of its post.
 pub(crate) const STAND_AGAIN: u64 = 120 * 60;
 /// A group with a Miniboss or a Boss stands again only 10 minutes after it fell, so neither is farmed.
 pub(crate) const GREAT_STAND_AGAIN: u64 = 600 * 60;
@@ -51,8 +51,6 @@ pub(crate) struct Group {
     pub leads: bool,
     /// It takes the post farthest from the spawns and holds it, walking no beat: a Boss's or a Miniboss's.
     pub farthest: bool,
-    /// It holds whatever post it takes, walking no beat: a patrol's sentry or watch (`smaller.rs`).
-    pub holds: bool,
 }
 
 /// One of a garrison's groups at its post: where the post is, each foe's type, rank, place and facing there, and its
@@ -90,12 +88,13 @@ pub(crate) fn gird_of(
     let dice = Dice { seed, tick: 0, player: nth };
     let level = levels.map_or(0, |(low, high)| {
         let band = usize::from(high.saturating_sub(low)) + 1;
-        low.saturating_add(u8::try_from(dice.pick(Purpose::Patrol, 0, band)).unwrap_or(0))
+        low.saturating_add(u8::try_from(dice.pick(Purpose::Node, 0, band)).unwrap_or(0))
     });
     (level, gear::element::Shield::rolled(&dice, 0, 1.0, shield_chance).map(|shield| shield.element))
 }
 
-const PATROL: [(u8, Rank); 6] = [
+/// A band's foes: the Tithe's Minors and Majors a mission's bands and a fight's waves are drawn from.
+pub(crate) const BAND: [(u8, Rank); 6] = [
     (RUNNER, Minor),
     (RUNNER, Major),
     (COLLECTOR, Minor),
@@ -137,18 +136,18 @@ fn bands(draws: &mut Mulberry32, from: &[(u8, Rank)]) -> Vec<Group> {
     (0..3 + usize::from(draws.draw() < 0.5)).map(|_| stands::band(draws, from)).collect()
 }
 
-/// A node's groups by its kind, as its seed draws them: a patrol area's bands of Minors and Majors; a mission's, with
-/// an Elite Enforcer and an Elite Reeve; a dungeon's bands of Majors and Elites, and a Reeve as a Miniboss alone at the
-/// farthest post; a world boss's High Assessor Corvane with four Majors about him. Social spaces, outposts hold none.
+/// A node's groups by its kind, as its seed draws them: a mission's bands of Minors and Majors, with an Elite
+/// Enforcer and an Elite Reeve; a dungeon's bands of Majors and Elites, and a Reeve as a Miniboss alone at the
+/// farthest post; a world boss's High Assessor Corvane with four Majors about him. Social spaces, outposts and patrols
+/// hold none.
 fn groups(kind: NodeKind, draws: &mut Mulberry32) -> Vec<Group> {
-    let alone = |members: Vec<(u8, Rank)>| Group { members, leads: true, farthest: true, holds: false };
+    let alone = |members: Vec<(u8, Rank)>| Group { members, leads: true, farthest: true };
     match kind {
-        NodeKind::Social | NodeKind::Outpost => Vec::new(),
-        NodeKind::Patrol => bands(draws, &PATROL),
+        NodeKind::Social | NodeKind::Outpost | NodeKind::Patrol => Vec::new(),
         NodeKind::Mission => {
-            let mut groups = bands(draws, &PATROL);
+            let mut groups = bands(draws, &BAND);
             let pair = vec![(ENFORCER, Elite), (REEVE, Elite)];
-            groups.push(Group { members: pair, leads: false, farthest: false, holds: false });
+            groups.push(Group { members: pair, leads: false, farthest: false });
             groups
         }
         NodeKind::Dungeon => {
@@ -333,8 +332,7 @@ impl Room {
     ) -> Self {
         let mut room = Self::node(floor, blocks, section);
         (room.quests.node, room.quests.levels) = (Some(id.to_owned()), levels);
-        let most = if matches!(kind, NodeKind::Patrol) { crate::PATROL_FOES_MOST } else { NODE_FOES_MOST };
-        (room.world_seed, room.foes_most) = (node_seed(id), most);
+        (room.world_seed, room.foes_most) = (node_seed(id), NODE_FOES_MOST);
         room.place = Some(place_of(kind));
         if let Some(arena) = arena.filter(|_| kind == NodeKind::Boss) {
             room.bake_arena(arena);
@@ -353,11 +351,9 @@ impl Room {
         let first = self.spawn_points.first().copied().unwrap_or((0.0, 0.0));
         let mut open = open_points(&section, ground_middle(&section, first));
         let lattice = open.clone();
-        let laid: beat::Laid = (&section, &lattice, None);
+        let laid: beat::Laid = (&section, &lattice);
         let mut beats = draws_of(self.world_seed ^ BEAT_STREAM);
-        let bands = groups(kind, &mut draws);
-        let smaller = smaller::beside_bands(kind, self.world_seed, bands.iter().map(|band| band.members.len()).sum());
-        for group in bands.into_iter().chain(smaller) {
+        for group in groups(kind, &mut draws) {
             // A ringed boss's group holds the middle of its arena.
             let ring = self.ring.filter(|_| group.farthest);
             let arena = ring.map(|ring| (ring.centre[0], ring.centre[1]));
@@ -409,7 +405,7 @@ impl Room {
         &self,
         group: &Group,
         (x, y): (f64, f64),
-        (section, lattice, keep): beat::Laid,
+        (section, lattice): beat::Laid,
         (draws, beats): (&mut Mulberry32, &mut Mulberry32),
     ) -> Option<Post> {
         let mesh = self.mesh_at([x, y, 0.0]);
@@ -430,8 +426,7 @@ impl Room {
             members.push((number, rank, self.floor.standing_clear(mesh.nearest_point(place)?), outward));
         }
         // A Boss's or a Miniboss's group, at the farthest post, holds it: the one fight a player seeks out there.
-        let walks = !group.farthest && !group.holds;
-        let beat = walks.then(|| Beat::drawn((mesh, &self.floor), at, lattice, (section, keep), beats)).flatten();
+        let beat = (!group.farthest).then(|| Beat::drawn((mesh, &self.floor), at, lattice, section, beats)).flatten();
         if let Some(beat) = &beat {
             let places = beat.places((mesh, &self.floor), members.len(), false);
             for (member, (place, facing)) in members.iter_mut().zip(places) {
@@ -468,9 +463,6 @@ impl Room {
 
     /// A post's group as it stands anew, `standing`: led afresh, unbroken, not defending, its beat begun again.
     fn renew_post(&mut self, post: usize, standing: Vec<FighterId>) {
-        if let Some(first) = self.garrison[post].standing.first() {
-            self.unvisited.remove(first);
-        }
         self.garrison[post].leader = leader_of(self, &standing);
         (self.garrison[post].standing, self.garrison[post].cleared_at) = (standing, None);
         (self.garrison[post].broken, self.garrison[post].defending) = (false, false);
@@ -508,25 +500,17 @@ impl Room {
         }
     }
 
-    /// Each tick a patrol's foes' sites a player has come near stand their groups, each group walks its beat, and a
-    /// half-fallen patrol group left alone is made whole (`stands.rs`); a group whose last foe has fallen is cleared
-    /// from that tick, and stands again once STAND_AGAIN has passed and the living foes leave room for it: in a patrol
-    /// zone's open land around any players there, elsewhere once none stands within CLEAR_AROUND of its post.
+    /// Each tick each group walks its beat; a group whose last foe has fallen is cleared from that tick, and stands
+    /// again once STAND_AGAIN has passed, the living foes leave room for it and none stands within CLEAR_AROUND of its
+    /// post.
     pub(crate) fn keep_garrison(&mut self) {
-        self.stand_sites();
-        self.lift_sites();
         self.lead_groups();
         self.walk_beats();
         // A wave that has fallen is gone, but in a mission's run, whose fights hold their posts by number.
         let (foes, kept) = (&self.foes, self.mission().is_some());
         let fallen = |id: &FighterId| foes.get(id).is_none_or(|foe| foe.fighter.dead());
         self.garrison.retain(|post| kept || !post.arrival || !post.standing.iter().all(fallen));
-        let let_go = self.let_go_posts();
         for post in 0..self.garrison.len() {
-            if let_go.contains(&self.garrison[post].at) {
-                continue;
-            }
-            self.make_whole(post);
             let found = &self.garrison[post];
             let fallen = |id: &FighterId| self.foes.get(id).is_none_or(|foe| foe.fighter.dead());
             let Some(cleared) = found.cleared_at else {
@@ -535,11 +519,9 @@ impl Room {
                 }
                 continue;
             };
-            let open_land = self.place == Some(gear::gate::Place::Patrol);
-            let near = !open_land
-                && self.players.values().any(|player| {
-                    apart([player.fighter.body.x, player.fighter.body.y], [found.at[0], found.at[1]]) <= CLEAR_AROUND
-                });
+            let near = self.players.values().any(|player| {
+                apart([player.fighter.body.x, player.fighter.body.y], [found.at[0], found.at[1]]) <= CLEAR_AROUND
+            });
             let room_for = self.living_foes() + found.members.len() <= self.foes_most;
             let great = found.members.iter().any(|(_, rank, _, _)| matches!(rank, Rank::Miniboss | Rank::Boss));
             let again = if great { GREAT_STAND_AGAIN } else { STAND_AGAIN };
@@ -558,10 +540,7 @@ mod beat;
 mod stands;
 use stands::farthest;
 
-#[path = "smaller.rs"]
-mod smaller;
-
-pub(crate) use stands::{Site, pack_rooms};
+pub(crate) use stands::pack_rooms;
 
 #[path = "groups.rs"]
 mod groups;

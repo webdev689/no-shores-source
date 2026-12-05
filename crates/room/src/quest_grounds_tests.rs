@@ -37,7 +37,7 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     room.set_places(node.places.iter().map(place).collect());
     room.set_paths(node.paths.clone());
     if node.kind == crate::NodeKind::Patrol {
-        room.start_patrol(&node.id, 0, &node.resources);
+        room.lay_mission_mouths(&node.id, &[]);
     }
     if let Some(gate) = node.pathway {
         room.open_pathway(gate);

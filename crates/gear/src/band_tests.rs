@@ -1,13 +1,13 @@
-//! Every activity's hour kept in the band against a patrol zone's at the same level, and the table printed by hand:
-//! `cargo test -p gear --release measure_the_band -- --ignored --nocapture`.
+//! Every activity's hour kept in the band against an hour of open-land fighting at the same level, and the table
+//! printed by hand: `cargo test -p gear --release measure_the_band -- --ignored --nocapture`.
 
 use crate::activities::Weekly;
 use crate::band::{
-    Hour, LEVELS, LOOT_BAND, PAY_BAND, deepest, depths, passage, patrol, patrol_dungeon, playlist, sea, week_dungeon,
+    Hour, LEVELS, LOOT_BAND, PAY_BAND, deepest, depths, open_land, passage, patrol_dungeon, playlist, sea, week_dungeon,
 };
 use crate::playlist::Playlist;
 
-/// Every activity open at `level` but the patrol zone, by name, its hour.
+/// Every activity open at `level`, by name, its hour.
 fn activities(level: u8) -> Vec<(String, Hour)> {
     let mut all = vec![("Patrol dungeon".to_owned(), patrol_dungeon(level)), ("Sea".to_owned(), sea(level))];
     for which in Playlist::ALL {
@@ -22,16 +22,16 @@ fn activities(level: u8) -> Vec<(String, Hour)> {
     all
 }
 
-/// XP, Aurem and loot against the patrol zone's.
+/// XP, Aurem and loot against the open land's.
 fn against(hour: &Hour, floor: &Hour) -> [f64; 3] {
     [hour.xp / floor.xp, hour.aurem / floor.aurem, hour.loot() / floor.loot()]
 }
 
 #[test]
-fn every_activitys_hour_falls_in_the_band_against_a_patrol_zones_at_its_level() {
+fn every_activitys_hour_falls_in_the_band_against_the_open_lands_at_its_level() {
     let mut outside = Vec::new();
     for level in LEVELS {
-        let floor = patrol(level);
+        let floor = open_land(level);
         for (name, hour) in activities(level) {
             let shares = against(&hour, &floor);
             let within = |share: f64, (least, most): (f64, f64)| (least..=most).contains(&share);
@@ -55,7 +55,7 @@ fn the_passages_are_never_the_bands_top_at_every_level() {
         let all = activities(level);
         let best = |passages: bool, pick: fn(&Hour) -> f64| {
             let picked = all.iter().filter(|(name, _)| name.starts_with("Passages") == passages);
-            picked.map(|(_, hour)| pick(hour)).fold(if passages { 0.0 } else { pick(&patrol(level)) }, f64::max)
+            picked.map(|(_, hour)| pick(hour)).fold(if passages { 0.0 } else { pick(&open_land(level)) }, f64::max)
         };
         assert!(best(true, Hour::loot) < best(false, Hour::loot), "level {level}: the passages drop the most loot");
         topped += usize::from(best(true, |hour| hour.xp) > best(false, |hour| hour.xp));
@@ -75,10 +75,10 @@ fn a_player_reaches_deeper_as_they_rise_and_the_whole_web_at_thirty() {
 #[ignore = "a measurement, printed by hand in release"]
 fn measure_the_band() {
     eprintln!(
-        "| Level | Activity | XP | Aurem | Vestiges N/M/R/L/A | Items N/M/R/L/A | Materials | Essence | Against the patrol |"
+        "| Level | Activity | XP | Aurem | Vestiges N/M/R/L/A | Items N/M/R/L/A | Materials | Essence | Against the open land |"
     );
     for level in LEVELS {
-        let floor = patrol(level);
+        let floor = open_land(level);
         let mut rows = vec![("Patrol zone".to_owned(), floor)];
         rows.extend(activities(level));
         for (name, hour) in rows {

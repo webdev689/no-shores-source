@@ -214,12 +214,11 @@ impl Room {
     }
 
     /// Whether a fallen garrison post may stand again: never an Elite Dungeon's Boss, whose Court is fought once a run,
-    /// nor a group holding the ground its fall won while anyone is in the room (`checkpoints.rs`), nor a pack, which
-    /// moves to another den (`packs.rs`), nor a wave, which comes once.
+    /// nor a group holding the ground its fall won while anyone is in the room (`checkpoints.rs`), nor a wave, which
+    /// comes once.
     pub(crate) fn stands_again(&self, post: usize) -> bool {
         (post != 0 || self.encounters.is_none())
             && !self.holds_ground(post)
-            && !self.wild_post(post)
             && !self.mission_post(post)
             && !self.garrison.get(post).is_some_and(|found| found.arrival)
     }

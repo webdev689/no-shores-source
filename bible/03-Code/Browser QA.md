@@ -174,8 +174,7 @@ nothing on a production page, which says so: one console error each, "`&minute=`
 - **Many views in one load.** Arrive in the zone with `?at=<zone>`, and `waitFor` the HUD (`All controls`) before the
   views step. `{ "views": "target/shots/saltmere.json", "zone": "<id>", "into": "<folder>",
   "settle": 15 }` arrives the body at each `[east, south, bearing, "first" | "third,<m>", "name"]` and writes
-  `<into>/<name>.png`; a view outside the loaded node is refused. `cargo test -p room --test shots_listed shot_list
-  -- --ignored` writes the list from the layouts as laid (rerun it before taking pictures).
+  `<into>/<name>.png`; a view outside the loaded node is refused; the list is written by hand.
 - **Content not yet on R2.** Map each new mesh (`modules/<hash>.mesh` from the manifest) to the local bake with the
   plan's `routes`, hold the world at a clear hour with `&hour=`, and `waitFor` the HUD (`All controls`) before the
   first picture: the first frames are black.

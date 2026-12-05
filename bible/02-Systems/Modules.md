@@ -300,13 +300,7 @@ publishes the first bake's meshes with the repository's `CLOUDFLARE_TOKEN`.
   natural rock is.
 
 The Saltgrass Downs stands the Old Stones, the citadel at Moorhold, the chamber in the Hollow Coven's cavern and the
-Sunken Gate, each
-walked by `crates/room/tests/modules_walked.rs`, a walk stopping where the body would climb: up the Old Stones'
-flights to the upper tier; up the citadel's ramp, through its gate and up to its ward and its wall-walk; from the
-coven in under the tunnel's mouth to the chamber, and up its steps onto its shelf; up every ledge's stair from the low
-floor onto the high one; over every stone bridge both ways, on its deck at its middle; from the Sunken Gate's way to
-each mooring, onto its dais and up each ledge to its perch, there and in Underbough's hollow. The Old Stones and the
-citadel stand on the ground at every edge, and no cliff stair stands taller than it was baked.
+Sunken Gate; no room test walks them.
 
 ## Limits
 

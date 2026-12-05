@@ -294,12 +294,10 @@ table Gear {
   // elsewhere.
   chests_opened: ushort;
   chests_total: ushort;
-  // In a patrol zone whose brief asks for patrol tasks, its patrol beacons, two numbers each (x, y); the patrol task
-  // they hold, three numbers (its number among the room's tasks, its count and how many it asks), empty for none;
-  // and how many patrol tasks they have done in the room.
-  beacons: [double];
-  patrol: [ushort];
-  patrols_done: ushort;
+  // Three fields kept deprecated only so the table's field numbers hold.
+  beacons: [double] (deprecated);
+  patrol: [ushort] (deprecated);
+  patrols_done: ushort (deprecated);
   // The titles they have earned, by their place in content/gear/triumphs.json's titles; the one they wear, its place
   // plus one (0 none); each triumph's progress up to its target, every title's triumphs in the file's order; and the
   // Compendium's record of what they have held (`gear::triumphs`).

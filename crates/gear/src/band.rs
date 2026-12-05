@@ -1,7 +1,7 @@
 //! The band: an hour of each activity at a level, reckoned on average from the rules' own pay and the measured times
-//! below, against a patrol zone's at the same level, the game's floor of play, so no activity is the one place worth
-//! playing ("I dont want it to be the goto where other content doesnt matter"). XP and Aurem stand within 0.7 and
-//! twice a patrol zone's; loot within three quarters and five times, since harder content is to drop
+//! below, against an hour of open-land fighting at the same level (`open_land`), the game's floor of play, so no
+//! activity is the one place worth playing ("I dont want it to be the goto where other content doesnt matter"). XP and
+//! Aurem stand within 0.7 and twice its; loot within three quarters and five times, since harder content is to drop
 //! more and better. Loot weighs each colour twice the one below, as each drops half as often or less. What is counted
 //! and the table are in `Activities` ("The band").
 
@@ -24,7 +24,7 @@ use crate::world::Difficulty;
 pub const LEVELS: [u8; 6] = [5, 10, 15, 20, 25, 30];
 /// What a Vestige or an item weighs in loot by its colour, Normal to Atheric.
 pub const COLOUR_WEIGHT: [f64; 5] = [1.0, 2.0, 4.0, 8.0, 16.0];
-/// The least and the most of a patrol zone's hour every activity's XP and Aurem an hour may be, and its loot.
+/// The least and the most of an hour of open-land fighting every activity's XP and Aurem an hour may be, and its loot.
 pub const PAY_BAND: (f64, f64) = (0.7, 2.0);
 pub const LOOT_BAND: (f64, f64) = (0.75, 5.0);
 
@@ -33,14 +33,13 @@ pub const LOOT_BAND: (f64, f64) = (0.75, 5.0);
 pub const PLAY_HOURS_A_WEEK: f64 = 14.0;
 const DAYS_A_WEEK: f64 = 7.0;
 
-/// The seconds a scripted player takes for each foe of a patrol zone's garrison, walking between its groups, and
-/// the foes the garrison stands: `room::band_measure_tests::measure_the_pace`, 11.7 to 12.4 s and 9 to 15 over three
-/// zones (three or four groups of two to four, `room::garrison`).
-pub const PATROL_SECONDS_A_FOE: f64 = 12.0;
-pub const PATROL_FOES: f64 = 12.0;
+/// The seconds a scripted player takes for each foe on the open land, walking between its groups, and the foes it
+/// stands at once: 11.7 to 12.4 s and 9 to 15 as measured over three zones of three or four groups of two to four.
+pub const OPEN_LAND_SECONDS_A_FOE: f64 = 12.0;
+pub const OPEN_LAND_FOES: f64 = 12.0;
 /// A cleared group stands again 120 s after it fell (`room::garrison::STAND_AGAIN`); the player gathers meanwhile.
 pub const STAND_AGAIN_SECONDS: f64 = 120.0;
-/// Resource places lie 180 m apart along a zone's paths (`layout::sites::RESOURCE_EVERY_M`), run at 7.59 m/s
+/// Resource places lie 180 m apart along the land's paths (`layout::sites::RESOURCE_EVERY_M`), run at 7.59 m/s
 /// (`movement::TUNING.run`), each worked about 2 s: an act takes 0.9 to 2.1 s at least (`room::gather`).
 pub const NODE_APART_M: f64 = 180.0;
 pub const RUN_M_A_SECOND: f64 = 7.59;
@@ -90,8 +89,8 @@ pub const SEA_PIECES: [f64; 4] = [3.0, 4.0, 5.0, 6.0];
 
 /// A passage zone: its foes felled and the seconds a scripted player takes over its deal to done, on foot
 /// (`room::deal_measure_tests::measure_the_deals`, six weeks' zones, three of each deal and lamp, the 43 of 45 it did:
-/// 6.4 foes and 202 s a zone, each deal weighed as the web deals it, 38 s a foe against a patrol's 12), and the passage
-/// between zones, 1.5 s up, 2 s across and 1.5 s down and in.
+/// 6.4 foes and 202 s a zone, each deal weighed as the web deals it, 38 s a foe against the open land's 12), and the
+/// passage between zones, 1.5 s up, 2 s across and 1.5 s down and in.
 pub const PASSAGE_FOES: f64 = 6.4;
 pub const PASSAGE_SECONDS: f64 = 202.0;
 pub const PASSAGE_BETWEEN_SECONDS: f64 = 5.0;
@@ -216,8 +215,9 @@ fn kill_of(kinds: &[Foe], rank: u8, level: u8, tier: Difficulty) -> Hour {
     kinds.iter().fold(Hour::default(), |sum, &foe| sum.plus(kill(foe, rank, level, tier).times(each)))
 }
 
-/// A patrol's Minors and Majors, its Runner, Collector and Crossbowman, each rank as likely (`room::garrison`).
-fn patrol_kill(level: u8, tier: Difficulty) -> Hour {
+/// The open land's Minors and Majors, the Runner, Collector and Crossbowman, each rank as likely (`room::garrison`'s
+/// `BAND`).
+fn open_land_kill(level: u8, tier: Difficulty) -> Hour {
     let kinds = [Foe::Skirmisher, Foe::Swordsman, Foe::Archer];
     kill_of(&kinds, 1, level, tier).times(0.5).plus(kill_of(&kinds, 2, level, tier).times(0.5))
 }
@@ -264,9 +264,9 @@ fn node_yield(skill: Skill) -> f64 {
     each.sum::<f64>() / f64::from(most - least + 1)
 }
 
-/// What a patrol's node gives on average over the islands' patrols, each as likely: a pile of its island's resource,
+/// What a resource node gives on average over the islands, each as likely: a pile of its island's resource,
 /// worked by the skill whose material it is, else quarried, as `room::gather::MaterialNode::of_resource` stands it.
-fn patrol_node_yield() -> f64 {
+fn resource_node_yield() -> f64 {
     let resources = &crate::catalogue::catalogue().resources;
     let skills = resources.iter().map(|resource| Skill::of_material(&resource.id).unwrap_or(Skill::Quarrying));
     skills.map(node_yield).sum::<f64>() / resources.len() as f64
@@ -277,10 +277,10 @@ fn slowed(level: u8, foes_at: u8) -> f64 {
     1.0 / gap(level, foes_at).max(0.01)
 }
 
-/// An hour in a patrol zone at `level`, at Normal: its public events, then its garrison fought and its nodes gathered
-/// while each group waits to stand again; and the day's first heroic chest's Essence.
+/// An hour of open-land fighting at `level`, at Normal: public events, then bands of the Tithe fought and resource
+/// nodes gathered while each group waits to stand again; and the day's first heroic chest's Essence.
 #[must_use]
-pub fn patrol(level: u8) -> Hour {
+pub fn open_land(level: u8) -> Hour {
     let tier = Difficulty::Normal;
     let chest = (0..4).fold(Hour::default(), |sum, at| {
         let rank = if at >= 2 { 5 } else { 2 };
@@ -290,10 +290,10 @@ pub fn patrol(level: u8) -> Hour {
         sum.plus(Hour { materials, ..opened }.times(CHEST_TIER_SHARES[at]))
     });
     let fighting = 3_600.0 - EVENTS_AN_HOUR * EVENT_SECONDS;
-    let cycle = PATROL_FOES * PATROL_SECONDS_A_FOE + STAND_AGAIN_SECONDS;
+    let cycle = OPEN_LAND_FOES * OPEN_LAND_SECONDS_A_FOE + STAND_AGAIN_SECONDS;
     let gathers = STAND_AGAIN_SECONDS / (NODE_APART_M / RUN_M_A_SECOND + GATHER_SECONDS);
-    let round = patrol_kill(level, tier).times(PATROL_FOES);
-    let round = Hour { materials: gathers * patrol_node_yield(), ..round };
+    let round = open_land_kill(level, tier).times(OPEN_LAND_FOES);
+    let round = Hour { materials: gathers * resource_node_yield(), ..round };
     let heroic = CHEST_TIER_SHARES[2] + CHEST_TIER_SHARES[3] > 0.0;
     let essence = if heroic { 2.0 * f64::from(FIRST_HEROIC_ESSENCE) } else { 0.0 };
     chest.times(EVENTS_AN_HOUR).plus(round.times(fighting / cycle)).plus(daily(Hour { essence, ..Hour::default() }))
@@ -424,9 +424,9 @@ fn cache(depth: u8, level: u8) -> Hour {
 }
 
 /// A passage zone's bands at a depth as they pay, each member as likely, by kind and rank, and the kinds of the
-/// Elites that lead them (`room::passage_foes`'s rosters off a strand): the patrol's Minors and Majors to depth 5, the
-/// Enforcer among them to 10, Majors alone past it; the Enforcer and the Marksman leading, the Tithe-Taker past 10 and
-/// the Reeve past 15. A strand's deck crew pays as near as makes no odds.
+/// Elites that lead them (`room::passage_foes`'s rosters off a strand): the open land's Minors and Majors to depth
+/// 5, the Enforcer among them to 10, Majors alone past it; the Enforcer and the Marksman leading, the Tithe-Taker past
+/// 10 and the Reeve past 15. A strand's deck crew pays as near as makes no odds.
 #[must_use]
 pub fn passage_roster(depth: u8) -> (&'static [(Foe, u8)], &'static [Foe]) {
     use Foe::{Archer, Brute, Captain, Skirmisher, Swordsman};

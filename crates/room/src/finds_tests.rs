@@ -1,6 +1,6 @@
-//! A patrol stands a few chests at once at places drawn among its own, each moving on in turn, and a share of its
-//! containers searchable; every dungeon stands a chest in a room of each block and a share of its containers
-//! searchable, drawn again as its garrison stands again. Each player opens each once, E held, and is paid for it.
+//! The open land's chests and containers (a forest block's) and every dungeon's: every dungeon stands a chest in a room
+//! of each block and a share of its containers searchable, drawn again as its garrison stands again. Each player opens
+//! each once, E held, and is paid for it.
 
 use super::*;
 use crate::asks::{Asked, MOUNTED, OUT_OF_REACH};
@@ -8,8 +8,9 @@ use crate::dungeon_ground::breakables::Kind;
 use crate::find_holds::{CHEST_REACH, OPEN_TICKS, SEARCH_REACH, SEARCH_TICKS};
 use crate::{Floor, Section};
 use combat::sight::apart;
+use movement::Terrain;
 
-/// Twenty chest places round a patrol's ring, each facing north, and twelve crates' boxes.
+/// Twenty chest places round a node's ring, each facing north, and twelve crates' boxes.
 fn places() -> Vec<[f64; 3]> {
     (0..20).map(|at| [f64::from(at % 5) * 60.0 - 120.0, f64::from(at / 5) * 60.0 - 90.0, 0.0]).collect()
 }
@@ -18,7 +19,9 @@ fn holders() -> Vec<Holder> {
     (0..12).map(|at| [f64::from(at) * 10.0, 100.0, f64::from(at) * 10.0 + 0.8, 100.8, 0.0, 0.8, 41_816.0]).collect()
 }
 
-fn patrol() -> (Room, PlayerId) {
+/// A node's room on the Saltgrass Downs' island whose finds are the open land's, as a forest block lays its own: a
+/// chest at each of the first four places and two containers searchable.
+fn open_land() -> (Room, PlayerId) {
     let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
     let mut room = Room::node(
         Floor::Flat,
@@ -26,8 +29,20 @@ fn patrol() -> (Room, PlayerId) {
         Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() },
     );
     room.set_island("continent-1");
-    room.start_patrol("saltgrass-downs", 0, &[[250.0, 250.0]]);
-    room.lay_finds(&places(), holders());
+    let places: Vec<ChestPlace> = places().iter().map(|&[x, y, facing]| [x, y, 0.0, facing]).collect();
+    let chests = (0..4).map(|place| Chest { place, number: place as u32 + 1, vault: false, hidden: false }).collect();
+    room.finds = Finds {
+        groups: (0..places.len()).collect(),
+        places,
+        holders: holders(),
+        open_land: true,
+        count: 4,
+        chests,
+        searchable: vec![(0, 5), (6, 6)],
+        drawn: true,
+        next: 6,
+        ..Finds::default()
+    };
     let player = room.join().expect("a room with space");
     room.tick();
     (room, player)
@@ -67,64 +82,8 @@ fn aurem(room: &Room, player: PlayerId) -> u32 {
 }
 
 #[test]
-fn a_patrol_stands_a_chest_for_every_five_places_each_at_a_place_of_its_own_and_its_holders_one_in_six() {
-    let (room, player) = patrol();
-    let chests = room.chests_for(player);
-    assert_eq!(chests.len(), 4, "twenty places stand four");
-    let mut at: Vec<usize> = room.finds.chests.iter().map(|chest| chest.place).collect();
-    at.sort_unstable();
-    at.dedup();
-    assert_eq!(at.len(), 4, "never two at one place");
-    for (_, [x, y, z, facing]) in &chests {
-        assert!(places().iter().any(|place| place[0] == *x && place[1] == *y), "at a layout's place");
-        assert!(z.abs() < 1e-9 && facing.abs() < 1e-9, "on its ground, facing as laid");
-    }
-    assert_eq!(room.searchables_for(player).len(), 2, "one of twelve containers in six");
-    let mut numbers: Vec<u32> = chests.iter().map(|(number, _)| *number).collect();
-    numbers.extend(room.searchables_for(player).into_iter().map(|(number, _)| number));
-    let count = numbers.len();
-    numbers.sort_unstable();
-    numbers.dedup();
-    assert_eq!(numbers.len(), count, "each its own number");
-    // Two places stand two, the least, and one stands one.
-    let mut few = Room::node(
-        Floor::Flat,
-        Vec::new(),
-        Section {
-            ring: room.section.clone().expect("a section").ring,
-            spawns: vec![[0.0, 0.0]],
-            falls_kill: false,
-            fall_zones: Vec::new(),
-        },
-    );
-    few.lay_finds(&places()[..1], Vec::new());
-    few.tick();
-    assert_eq!(few.finds.chests.len(), 1);
-}
-
-#[test]
-fn each_patrol_chest_moves_on_to_another_place_in_turn_as_a_new_chest() {
-    let (mut room, player) = patrol();
-    let first: Vec<(u32, usize)> = room.finds.chests.iter().map(|chest| (chest.number, chest.place)).collect();
-    // One moves on every turn over their count, the first first.
-    run(&mut room, CHEST_TURN_TICKS / 4);
-    let moved: Vec<(u32, usize)> = room.finds.chests.iter().map(|chest| (chest.number, chest.place)).collect();
-    assert_ne!(moved[0], first[0], "the first moved on");
-    assert_ne!(moved[0].1, first[0].1, "to another place");
-    assert_eq!(&moved[1..], &first[1..], "the rest stand");
-    run(&mut room, CHEST_TURN_TICKS);
-    let later: Vec<(u32, usize)> = room.finds.chests.iter().map(|chest| (chest.number, chest.place)).collect();
-    assert!(later.iter().zip(&first).all(|(now, then)| now.0 != then.0), "every chest new");
-    let mut held: Vec<usize> = later.iter().map(|(_, place)| *place).collect();
-    held.sort_unstable();
-    held.dedup();
-    assert_eq!(held.len(), 4, "still never two at one place");
-    assert!(room.chests_for(player).len() == 4, "each new one stands for the player");
-}
-
-#[test]
 fn a_chest_held_open_a_second_within_reach_pays_its_player_and_stays_for_another() {
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     let other = room.join().expect("space");
     let (number, [x, y, ..]) = room.chests_for(player)[0];
     stand(&mut room, player, [x + CHEST_REACH - 0.1, y]);
@@ -143,7 +102,7 @@ fn a_chest_held_open_a_second_within_reach_pays_its_player_and_stays_for_another
 
 #[test]
 fn a_chest_out_of_reach_on_horseback_or_while_down_is_not_begun() {
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     let (number, [x, y, ..]) = room.chests_for(player)[0];
     stand(&mut room, player, [x + CHEST_REACH + 0.2, y]);
     assert_eq!(hold(&mut room, player, number, 0), OUT_OF_REACH, "too far");
@@ -161,7 +120,7 @@ fn a_chest_out_of_reach_on_horseback_or_while_down_is_not_begun() {
 
 #[test]
 fn a_rider_whose_page_gets_them_down_in_the_input_that_asks_opens_the_chest() {
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     let (number, [x, y, ..]) = room.chests_for(player)[0];
     stand(&mut room, player, [x + 1.0, y]);
     crate::gear_tests::horsed(&mut room, player);
@@ -185,7 +144,7 @@ fn a_rider_whose_page_gets_them_down_in_the_input_that_asks_opens_the_chest() {
 
 #[test]
 fn letting_go_stirring_or_being_hurt_stops_an_opening_and_letting_go_at_its_end_opens_it() {
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     let (number, [x, y, ..]) = room.chests_for(player)[0];
     let opening = |room: &Room| room.finds.opening.contains_key(&player);
     stand(&mut room, player, [x + 1.0, y]);
@@ -212,7 +171,7 @@ fn letting_go_stirring_or_being_hurt_stops_an_opening_and_letting_go_at_its_end_
 
 #[test]
 fn a_chest_opened_stays_opened_for_its_account_however_often_its_player_rejoins() {
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     assert!(room.own(player, "account-a"));
     let (number, [x, y, ..]) = room.chests_for(player)[0];
     stand(&mut room, player, [x + 1.0, y]);
@@ -226,7 +185,7 @@ fn a_chest_opened_stays_opened_for_its_account_however_often_its_player_rejoins(
 
 #[test]
 fn a_chests_vestige_is_poured_out_of_it_toward_its_opener_as_its_lid_opens() {
-    let (mut room, first) = patrol();
+    let (mut room, first) = open_land();
     let mut poured = None;
     // A chest holds a Vestige one time in four: each player opens every chest until one does.
     for player in std::iter::once(first).chain(std::iter::from_fn(|| room.join()).take(5).collect::<Vec<_>>()) {
@@ -250,7 +209,7 @@ fn a_chests_vestige_is_poured_out_of_it_toward_its_opener_as_its_lid_opens() {
 
 #[test]
 fn a_container_searched_a_second_and_a_half_beside_it_pays_less_than_a_chest_and_its_vestige_lies_at_the_feet() {
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     let (number, [west, north, east, ..]) = room.searchables_for(player)[0];
     stand(&mut room, player, [(west + east) / 2.0, north - SEARCH_REACH - 0.2]);
     assert_eq!(hold(&mut room, player, number, 0), OUT_OF_REACH, "too far from its side");
@@ -266,44 +225,6 @@ fn a_container_searched_a_second_and_a_half_beside_it_pays_less_than_a_chest_and
         let body = room.fighter(player).expect("in").body;
         assert!(apart([drop.at[0], drop.at[1]], [body.x, body.y]) < 1e-9, "at their feet");
     }
-}
-
-#[test]
-fn a_patrols_containers_are_drawn_again_in_their_turn_and_one_searched_stays_searched() {
-    let (mut room, player) = patrol();
-    let first: Vec<u32> = room.searchables_for(player).into_iter().map(|(number, _)| number).collect();
-    run(&mut room, SEARCH_TURN_TICKS);
-    let next: Vec<u32> = room.searchables_for(player).into_iter().map(|(number, _)| number).collect();
-    assert_eq!(next.len(), first.len());
-    // With one container, every turn draws it again: searched, it stays searched for its player, as its number stays.
-    room.lay_finds(&places(), holders().into_iter().take(1).collect());
-    room.tick();
-    let [(number, [west, north, east, ..])] = room.searchables_for(player)[..] else { panic!("one container") };
-    stand(&mut room, player, [(west + east) / 2.0, north - SEARCH_REACH + 0.1]);
-    assert_eq!(hold(&mut room, player, number, SEARCH_TICKS + 1), 0);
-    run(&mut room, SEARCH_TURN_TICKS);
-    assert!(room.searchables_for(player).is_empty(), "drawn again, still searched");
-    let other = room.join().expect("space");
-    assert_eq!(room.searchables_for(other).len(), 1, "and searchable for anyone else");
-}
-
-#[test]
-fn where_the_chests_stand_comes_from_the_rooms_loot_seed_so_no_player_foresees_it() {
-    let places_of = |loot: u64| {
-        let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-        let mut room = Room::node(
-            Floor::Flat,
-            Vec::new(),
-            Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() },
-        );
-        room.lay_finds(&places(), holders());
-        room.reseed(loot, 1);
-        room.tick();
-        room.finds.chests.iter().map(|chest| chest.place).collect::<Vec<_>>()
-    };
-    assert_eq!(places_of(5), places_of(5), "the same seed, the same places");
-    let drawn: Vec<Vec<usize>> = (0..8).map(places_of).collect();
-    assert!(drawn.iter().any(|places| *places != drawn[0]), "other seeds, other places");
 }
 
 #[test]
@@ -404,7 +325,7 @@ fn a_dungeons_chests_and_containers_are_drawn_again_as_its_garrison_stands_again
     let player = room.join().expect("space");
     room.tick();
     let first: Vec<u32> = room.chests_for(player).into_iter().map(|(number, _)| number).collect();
-    run(&mut room, CHEST_TURN_TICKS * 2);
+    run(&mut room, 60 * 600);
     let still: Vec<u32> = room.chests_for(player).into_iter().map(|(number, _)| number).collect();
     assert_eq!(still, first, "a dungeon's chests stand until its garrison stands again");
     for id in room.garrison[0].standing.clone() {
@@ -420,19 +341,6 @@ fn a_dungeons_chests_and_containers_are_drawn_again_as_its_garrison_stands_again
     room.tick();
     let drawn: Vec<u32> = room.chests_for(again).into_iter().map(|(number, _)| number).collect();
     assert!(!drawn.is_empty() && drawn.iter().all(|number| !first.contains(number)), "drawn anew");
-}
-
-#[test]
-fn a_container_no_body_can_stand_beside_as_one_inside_a_tent_is_never_searchable() {
-    let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];
-    // A tent's box, 4 m across and 2 m tall, over a crate inside it; and a crate in the open.
-    let tent = movement::Block { min_x: -2.0, min_y: -2.0, max_x: 2.0, max_y: 2.0, top: 2.0, bottom: 0.0 };
-    let section = Section { ring, spawns: vec![[50.0, 50.0]], falls_kill: false, fall_zones: Vec::new() };
-    let mut room = Room::node(Floor::Flat, vec![tent], section);
-    let inside = [-0.4, -0.4, 0.4, 0.4, 0.0, 0.8, 41_816.0];
-    let open = [20.0, 20.0, 20.8, 20.8, 0.0, 0.8, 41_816.0];
-    room.lay_finds(&[], vec![inside, open]);
-    assert_eq!(room.finds.holders, vec![open], "the crate in the tent is left out");
 }
 
 /// A patrol's first dungeon with a vault's chest stood in a room that holds a place against a wall, its foes all
@@ -481,7 +389,7 @@ fn a_vaults_chest_stands_in_its_room_beside_a_chest_for_each_block_and_pays_the_
     assert!(room.finds.vaults.contains(&vault));
     let plain = chests.iter().map(|&(number, _)| number).find(|&number| number != vaults_chest).expect("a plain one");
     let (plain_paid, vault_paid) = (open(&mut room, player, plain), open(&mut room, player, vaults_chest));
-    assert!(plain_paid > gear::finds::CHEST.aurem, "a dungeon's chest pays more than a patrol's: {plain_paid}");
+    assert!(plain_paid > gear::finds::CHEST.aurem, "a dungeon's chest pays more than the open land's: {plain_paid}");
     // 60 and 150 Aurem at level 5, grown alike with the level, each rounded.
     // A hidden vault's chest pays twice a vault's.
     let want = if room.hidden_chest(vaults_chest) { 300 } else { 150 };
@@ -489,7 +397,7 @@ fn a_vaults_chest_stands_in_its_room_beside_a_chest_for_each_block_and_pays_the_
 }
 
 #[test]
-fn a_dungeon_counts_the_chests_each_player_has_opened_of_all_it_stands_and_a_patrol_none() {
+fn a_dungeon_counts_the_chests_each_player_has_opened_of_all_it_stands_and_the_open_land_none() {
     let (mut room, _, player) = vaulted();
     let total = room.finds.chests.len();
     assert_eq!(room.chests_counted(player), (0, total));
@@ -501,8 +409,8 @@ fn a_dungeon_counts_the_chests_each_player_has_opened_of_all_it_stands_and_a_pat
     assert_eq!(room.chests_counted(other), (0, total), "each player their own");
     room.draw_finds();
     assert_eq!(room.chests_counted(player), (0, total), "drawn again, counted afresh");
-    let (patrol, player) = patrol();
-    assert_eq!(patrol.chests_counted(player), (0, 0), "a patrol's chests move on, uncounted");
+    let (open, player) = open_land();
+    assert_eq!(open.chests_counted(player), (0, 0), "the open land's chests uncounted");
 }
 
 #[test]
@@ -523,7 +431,7 @@ fn a_dungeons_chest_draws_keep_lanes_of_their_own_for_every_chest_an_elite_dunge
 #[test]
 fn a_chest_or_a_container_is_never_opened_through_a_post_nor_a_storey_up() {
     use crate::drops::drops_tests::post_between;
-    let (mut room, player) = patrol();
+    let (mut room, player) = open_land();
     let (chest, [x, y, z, _]) = room.chests_for(player)[0];
     let (held, [west, north, _, south, ..]) = room.searchables_for(player)[0];
     let beside_held = [west - 1.0, f64::midpoint(north, south)];
@@ -608,16 +516,29 @@ fn a_searchable_container_in_the_hidden_vault_is_sent_to_no_page_until_a_wall_br
 }
 
 #[test]
-fn a_container_searched_in_a_dungeon_pays_a_dungeons_search_and_one_in_a_patrol_a_patrols() {
-    assert_eq!(patrol().0.finds.search_find(), Find::Search);
+fn a_container_searched_in_a_dungeon_pays_a_dungeons_search_and_one_on_the_open_land_its_own() {
+    assert_eq!(open_land().0.finds.search_find(), Find::Search);
     let dungeon = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
     assert_eq!(dungeon.finds.search_find(), Find::DungeonSearch);
 }
 
 #[test]
 fn an_account_whose_opened_finds_are_all_gone_is_forgotten() {
-    let (mut room, _) = patrol();
+    let (mut room, _) = open_land();
     room.finds.opened.insert("gone-for-good".to_owned(), vec![u32::MAX]);
     room.forget_gone_finds();
     assert!(!room.finds.opened.contains_key("gone-for-good"), "no account kept for nothing");
+}
+
+#[test]
+fn where_a_dungeons_chests_stand_comes_from_the_rooms_loot_seed_so_no_player_foresees_it() {
+    let places_of = |loot: u64| {
+        let mut room = Room::dungeon("saltgrass-downs", 0, Some((5, 9))).expect("a dungeon");
+        room.reseed(loot, 1);
+        room.tick();
+        room.finds.chests.iter().map(|chest| chest.place).collect::<Vec<_>>()
+    };
+    assert_eq!(places_of(5), places_of(5), "the same seed, the same places");
+    let drawn: Vec<Vec<usize>> = (0..8).map(places_of).collect();
+    assert!(drawn.iter().any(|places| *places != drawn[0]), "other seeds, other places");
 }

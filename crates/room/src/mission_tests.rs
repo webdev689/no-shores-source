@@ -410,9 +410,9 @@ fn a_patrol_zone_lays_no_missions_mouth_each_mission_being_begun_at_its_towns_ga
     let section =
         Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
-    room.start_patrol("saltgrass-downs", 2, &[]);
+    room.lay_mission_mouths("saltgrass-downs", &[]);
     room.make_test();
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its dungeons' entrances alone");
+    assert!(room.entrances().is_empty(), "no mouth on the Downs");
     for def in gear::missions::missions().missions.iter() {
         assert_eq!(def.node, "underbough", "{} is begun at Underbough's gate", def.id);
         assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "{}: no mouth on the Downs", def.id);
@@ -564,7 +564,7 @@ fn a_test_room_s_test_character_begins_at_its_story_task_pledged_whatever_the_mi
     let section =
         Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
-    room.start_patrol("saltgrass-downs", 2, &[]);
+    room.lay_mission_mouths("saltgrass-downs", &[]);
     room.make_test();
     room.set_test_story(1);
     let tester = room.join().expect("in");

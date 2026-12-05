@@ -394,50 +394,6 @@ fn a_course_is_furnished_and_each_players_gear_is_theirs_alone() {
 }
 
 #[test]
-fn a_patrol_on_overlooks_island_stands_its_foes_at_the_voyages_seas_and_sends_its_nodes() {
-    let mut patrol = node_file();
-    patrol["continent"] = json!("continent-1");
-    patrol["ring"] = json!([[-400.0, -400.0], [400.0, -400.0], [400.0, 400.0], [-400.0, 400.0]]);
-    patrol["bounds"] = json!([-500.0, -500.0, 500.0, 500.0]);
-    // Its layout's twelve resource places, as the bake writes them.
-    let places: Vec<[f64; 2]> =
-        (0..12).map(|at| [f64::from(at % 4) * 80.0 - 120.0, f64::from(at / 4) * 80.0 - 80.0]).collect();
-    patrol["resources"] = json!(places);
-    // And its ten chest places and six crates, as the bake writes them; and seven crates and a rock among the props a
-    // page playing alone sends, of which the room takes the crates.
-    patrol["chests"] = json!((0..10).map(|at| [f64::from(at) * 30.0 - 150.0, 300.0, 0.0]).collect::<Vec<_>>());
-    patrol["holders"] =
-        json!((0..6).map(|at| [f64::from(at), 0.0, f64::from(at) + 0.8, 0.8, 0.0, 0.8, 41_816.0]).collect::<Vec<_>>());
-    patrol["props"] =
-        json!((0..8).map(|at| [if at < 7 { 41_816.0 } else { 41_704.0 }, 0.0, 9.0, 0.8, 9.8, 0.0]).collect::<Vec<_>>());
-    assert!(open_node(patrol.to_string().as_bytes()));
-    assert!(set_difficulty(2), "Abyss");
-    assert!(!set_difficulty(3), "no such seas");
-    let player = room_join();
-    room_tick();
-    let bytes = snapshot(player);
-    let foes = messages::root_as_from_room(&bytes).unwrap().snapshot().unwrap().foes().unwrap();
-    assert!(foes.len() >= 2, "its camps stand at once");
-    for foe in foes {
-        let numbers = protocol::pack::unpack(foe.packed().unwrap().bytes(), protocol::land::FOE_NUMBERS, [0.0; 2]);
-        let level = numbers.unwrap()[combat::floats::GLANCE_FLOATS + 6];
-        assert!((4.0..=7.0).contains(&level), "the island's 1 to 4, three higher at Abyss: {level}");
-    }
-    let sent = gear(player);
-    let nodes: Vec<f64> = messages::root_as_from_room(&sent).unwrap().gear().unwrap().nodes().unwrap().iter().collect();
-    assert_eq!(nodes.len(), 12 * 7, "every one of its twelve places, seven numbers each");
-    let quarried = |node: &[f64]| node[3] == 0.0 && node[4] == 1.0 && node[5] == -1.0;
-    assert!(nodes.chunks(7).all(quarried), "piles of Brineglass, the island's own, quarried");
-    let gear = messages::root_as_from_room(&sent).unwrap().gear().unwrap();
-    assert_eq!(gear.chests().unwrap().len(), 2 * 6, "a chest for each five places, six numbers each");
-    assert_eq!(
-        gear.searchables().unwrap().len(),
-        3 * 8,
-        "one of thirteen crates in six searchable, eight numbers each"
-    );
-}
-
-#[test]
 fn a_social_space_shows_the_days_wares_and_sells_them_for_aurem_at_the_vendors_counter() {
     let mut social = node_file();
     social["id"] = json!("harbour-social");
@@ -525,22 +481,22 @@ fn a_patrols_dungeon_opens_from_its_node_file_with_its_cache_shut_and_a_player_a
 }
 
 #[test]
-fn a_patrols_room_is_joined_before_an_entrance_and_sends_its_entrances() {
-    let mut patrol = node_file();
-    patrol["continent"] = json!("continent-1");
-    patrol["ring"] = json!([[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]);
-    patrol["bounds"] = json!([-900.0, -900.0, 900.0, 900.0]);
-    assert!(open_node(patrol.to_string().as_bytes()));
-    let player = dungeon_door::room_join_at(1);
+fn an_elite_dungeons_node_is_joined_before_its_entrance_and_sends_it() {
+    let mut elite = node_file();
+    (elite["id"], elite["kind"]) = (json!("krakens-grotto"), json!("dungeon"));
+    elite["ring"] = json!([[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]]);
+    elite["bounds"] = json!([-900.0, -900.0, 900.0, 900.0]);
+    assert!(open_node(elite.to_string().as_bytes()));
+    let player = dungeon_door::room_join_at(0);
     assert_ne!(player, 0);
-    assert_eq!(dungeon_door::room_join_at(u32::try_from(dungeon::PER_PATROL).unwrap()), 0, "no such entrance");
+    assert_eq!(dungeon_door::room_join_at(1), 0, "no such entrance");
     room_tick();
     let sent = gear(player);
     let entrances: Vec<f64> =
-        messages::root_as_from_room(&sent).unwrap().gear().unwrap().dungeons().expect("its entrances").iter().collect();
-    assert_eq!(entrances.len(), 5 * dungeon::PER_PATROL, "each dungeon its entrance, five numbers each");
+        messages::root_as_from_room(&sent).unwrap().gear().unwrap().dungeons().expect("its entrance").iter().collect();
+    assert_eq!(entrances.len(), 5, "its one entrance, five numbers");
     let body = players_in(&snapshot(player)).into_iter().find(|(id, ..)| *id == player).expect("in").2;
-    assert!(apart([body.x, body.y], [entrances[5], entrances[6]]) < 15.0, "by the second entrance: {body:?}");
+    assert!(apart([body.x, body.y], [entrances[0], entrances[1]]) < 15.0, "by its entrance: {body:?}");
     let mut mission = node_file();
     mission["kind"] = json!("mission");
     assert!(open_node(mission.to_string().as_bytes()));

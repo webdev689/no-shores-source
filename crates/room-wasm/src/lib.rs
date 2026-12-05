@@ -30,7 +30,6 @@ mod aboard_door;
 mod dress_door;
 mod dwelling_door;
 mod fighter_door;
-mod finds_door;
 mod fishing_door;
 mod fleet_door;
 mod forest_door;
@@ -189,8 +188,7 @@ pub fn set_epoch(unix_ms: f64) {
     with_open(|opened| match opened {
         Opened::Sea(sea) => sea.set_world_start(unix_ms / 1000.0),
         Opened::Fleet(fleet) => fleet.set_epoch(unix_ms),
-        // A node's night at Widow's Walk's light is the one its page's sky draws from the same epoch.
-        Opened::Land { room, .. } => room.set_world_start_ms(unix_ms),
+        Opened::Land { .. } => {}
     });
     fleet_door::set_world_start(unix_ms / 1000.0);
 }

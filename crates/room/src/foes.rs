@@ -25,9 +25,6 @@ use std::collections::BTreeMap;
 /// for those called behind; and the ask that sends every foe away.
 pub const FOES_MOST: usize = 12;
 pub const NODE_FOES_MOST: usize = 24;
-/// A patrol's room holds this many: a node's, and room for its territories' groups standing near its players
-/// (`stands.rs`).
-pub const PATROL_FOES_MOST: usize = NODE_FOES_MOST + 8;
 /// An ask for a foe on the wire names its role in its low four bits, and in the bits above them the element of a
 /// shield it stands with, 0 for none.
 pub const SHIELD_SHIFT: u8 = 4;
@@ -417,7 +414,6 @@ impl Room {
     pub(crate) fn step_foes(&mut self) {
         self.director.step();
         let fighters = self.fighters();
-        self.leave_landings();
         // A player the section killed lies dead though their fighter keeps its health: the foes let them go.
         let fallen = |id: &FighterId| self.players.get(id).is_some_and(|found| !found.living());
         let noticed: Vec<(FighterId, Fighter)> =
@@ -522,9 +518,7 @@ impl Room {
         let near: Vec<FighterId> = self
             .players
             .iter()
-            .filter(|(player, found)| {
-                found.fighter.side != foe.side && !found.fighter.dead() && !self.spares(id, **player)
-            })
+            .filter(|(player, found)| found.fighter.side != foe.side && !found.fighter.dead() && !self.graced(**player))
             .filter(|(_, player)| {
                 combat::sight::apart(
                     [player.fighter.body.x, player.fighter.body.y],

@@ -198,8 +198,7 @@ impl Room {
         }
         let (seed, style) = dungeon::of_patrol(patrol, number);
         let (name, laid) = (format!("{patrol}--dungeon-{number}"), Dungeon::forge(seed, style));
-        let run = Run { zone: Some(patrol.to_owned()), ..Run::default() };
-        let mut room = Self::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(run))?;
+        let mut room = Self::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(Run::default()))?;
         room.place = Some(gear::gate::Place::PatrolDungeon);
         room.source = gear::Source::Dungeon;
         room.island = gear::activities::island_of(patrol).map(|island| island.continent);

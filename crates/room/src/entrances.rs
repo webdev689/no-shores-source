@@ -1,8 +1,8 @@
-//! A patrol's dungeon entrances: one for each of its dungeons, laid out from the node's id the same every time, clear
-//! of its ways, where bodies land, what stands at its spots and every box; and an Elite Dungeon's node's one, drawn
-//! the same way. Each is one of its dungeon style's among our six entrance models (`MODELS`), drawn from its
-//! dungeon's seed, turned so its door faces the way it stands beside, or the node's middle where it stands by none. A
-//! player may join the node's room before an entrance's door, as they come out of its dungeon.
+//! An Elite Dungeon's node's entrance and a patrol zone's missions' mouths: each laid out from the node's id the same
+//! every time, clear of its ways, where bodies land, what stands at its spots and every box. Each is one of its dungeon
+//! style's among our six entrance models (`MODELS`), drawn from its dungeon's seed, turned so its door faces the way it
+//! stands beside, or the node's middle where it stands by none. A player may join the node's room before an entrance's
+//! door, as they come out of its dungeon.
 
 use crate::{Floor, PlayerId, Room, standing_on};
 use combat::sight::{apart, bearing};
@@ -207,9 +207,9 @@ fn across_box(block: &Block, from: [f64; 2], to: [f64; 2]) -> Option<(f64, f64)>
     (enter <= leave).then_some((enter, leave))
 }
 
-/// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns and
-/// landing zones), the spots things stand at (its resources, its foes' sites, its patrol beacons), its ways, and the
-/// entrances laid before them; and the way they lie toward (east, south, of length 1), if any.
+/// What a node's entrances keep clear of besides the ground: its boxes, its ring, where bodies land (its spawns), the
+/// spots things stand at (its resources), its ways, and the entrances laid before them; and the way
+/// they lie toward (east, south, of length 1), if any.
 pub(crate) struct Keeps<'a> {
     pub blocks: &'a [Block],
     pub ring: &'a [[f64; 2]],
@@ -350,11 +350,11 @@ pub(crate) fn laid(
         by_way.or_else(|| Some(turned(middle)).filter(door_clear))
     };
     let in_bounds = |nth: u32| {
-        let x = west + dice.roll(Purpose::Patrol, nth * 2) * (east - west);
-        Some([x, north + dice.roll(Purpose::Patrol, nth * 2 + 1) * (south - north)])
+        let x = west + dice.roll(Purpose::Node, nth * 2) * (east - west);
+        Some([x, north + dice.roll(Purpose::Node, nth * 2 + 1) * (south - north)])
     };
     let by_ways = |nth: u32| {
-        let roll = |part: u32| dice.roll(Purpose::Patrol, BESIDE_ROLLS + nth * 3 + part);
+        let roll = |part: u32| dice.roll(Purpose::Node, BESIDE_ROLLS + nth * 3 + part);
         beside_ways(keeps.ways, [roll(0), roll(1), roll(2)])
     };
     let draw = |points: &dyn Fn(u32) -> Option<[f64; 2]>, [first, tries]: [u32; 2], beside, found: &mut Vec<_>| {
@@ -389,15 +389,14 @@ pub(crate) fn laid(
 }
 
 impl Room {
-    /// What this room's entrances keep clear of: its boxes, `ring`, `spawns` and its landing zones, `spots` and its
-    /// foes' sites and patrol beacons, and its ways, as its node's file set them before its entrances.
+    /// What this room's entrances keep clear of: its boxes, `ring`, `spawns`, `spots` and its ways, as its node's file
+    /// set them before its entrances.
     pub(crate) fn keeps<'a>(&'a self, ring: &'a [[f64; 2]], spawns: &[[f64; 2]], spots: &[[f64; 2]]) -> Keeps<'a> {
-        let sites = self.foe_sites.iter().map(|site| site.at);
         Keeps {
             blocks: &self.blocks,
             ring,
-            landings: spawns.iter().chain(&self.landings).copied().collect(),
-            spots: spots.iter().copied().chain(sites).chain(self.beacons.iter().copied()).collect(),
+            landings: spawns.to_vec(),
+            spots: spots.to_vec(),
             ways: &self.quests.paths,
             // A mouth held back still stands where it would, so the next keeps clear of it as well.
             laid: self
@@ -410,19 +409,19 @@ impl Room {
         }
     }
 
-    /// A patrol's entrances, its dungeons' in their order, or an Elite Dungeon's node's one; none in any other room.
+    /// An Elite Dungeon's node's entrance, or a patrol zone's missions' mouths; none in any other room.
     #[must_use]
     pub fn entrances(&self) -> &[Entrance] {
         &self.entrances
     }
 
-    /// Lays the mouths of the story missions under this patrol zone after its dungeons' entrances, each drawn as theirs
-    /// are from its mission's id, clear of them all: each a cave mouth (its style's), its door a quest place by the
+    /// Lays the mouths of the story missions under this patrol zone, each drawn from its mission's id, clear of each
+    /// other: each a cave mouth (its style's), its door a quest place by the
     /// mission's `mouth`, which a guard's kill goal stands at; one whose run is on another region's land stands by the
     /// ring's edge facing that region. A mouth the ground leaves no room for is never laid, and
     /// neither is one after it, so each mouth keeps its number; and one of a mission not yet live, and every one after
     /// it, is held back until the room is a test room (`unshipped`).
-    pub(crate) fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
+    pub fn lay_mission_mouths(&mut self, node: &str, spots: &[[f64; 2]]) {
         let Some(section) = self.section.clone() else { return };
         let mut held = false;
         for mission in gear::missions::of_node(node) {
@@ -448,7 +447,7 @@ impl Room {
         }
     }
 
-    /// Lays an Elite Dungeon's node's one entrance, drawn as a patrol's are from its id; none for a node that is none.
+    /// Lays an Elite Dungeon's node's one entrance, drawn from its id; none for a node that is none.
     pub fn lay_elite_entrance(&mut self, node: &str) {
         let (Some(section), Some(elite)) = (&self.section, crate::elite_laid(node)) else { return };
         let dry = |x: f64, y: f64| dry(&self.floor, x, y);

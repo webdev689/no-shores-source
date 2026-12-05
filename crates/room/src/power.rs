@@ -130,13 +130,6 @@ pub(crate) fn worth_of(kind: u8) -> Option<Worth> {
 }
 
 impl Room {
-    /// The patrol zone whose dyes a foe felled here may drop, by its node's id: the zone a patrol's dungeon belongs to;
-    /// none anywhere else.
-    #[must_use]
-    pub fn felled_zone(&self) -> Option<&str> {
-        self.run.as_ref().and_then(|run| run.zone.as_deref())
-    }
-
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout
     /// it struck with (`striking`), a foe's on a player by their Defense; both by their levels. The Grace it takes and
     /// the Grace it costs a guard are the weapon's own.
@@ -295,7 +288,6 @@ impl Room {
         let world_foe = tithe_or_lattice && self.source.is_world() && !deck && !spoilless && !waking;
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
         fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
-        let zone = self.felled_zone().map(str::to_owned);
         let forest = self.forest_hub().map(str::to_owned);
         fields.extend(forest.as_deref().map(|forest| ("forest", forest)));
         for (player, (tick, hand)) in struck_by {
@@ -310,9 +302,6 @@ impl Room {
             character.count(&Moment::new("felled", &fields));
             if let Some(island) = island {
                 character.felled_on(island, rank, &dice);
-            }
-            if let Some(zone) = &zone {
-                character.felled_in(zone, rank, &dice);
             }
             if let Some(forest) = &forest {
                 character.felled_in_forest(forest, rank, &dice);

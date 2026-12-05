@@ -103,7 +103,7 @@ pub fn dead_of(tract: &Tract, block: (&str, u64, u32)) -> (Vec<Dead>, Marks) {
 fn bands_of(kind: &str, posts: usize, depth: u8, draws: &mut Mulberry32) -> Vec<Group> {
     let (members, elites) = roster_of(depth);
     let member = |draws: &mut Mulberry32| members[index(draws, members.len())];
-    let walking = |members| Group { members, leads: false, farthest: false, holds: false };
+    let walking = |members| Group { members, leads: false, farthest: false };
     match kind {
         "village" => (0..posts)
             .map(|nth| {
@@ -175,7 +175,7 @@ impl Room {
             let count = tract.posts.len();
             for post in (0..count).map(|turn| (nth + turn) % count).filter(|&post| !taken[post]) {
                 let [x, y] = tract.posts[post];
-                let laid = (&section, lattice.as_slice(), None);
+                let laid = (&section, lattice.as_slice());
                 if let Some(stood) = self.post_at(band, (x, y), laid, (&mut draws, &mut beats)) {
                     self.garrison.push(stood);
                     taken[post] = true;
@@ -202,16 +202,15 @@ impl Room {
         searchable.push((holders.len() - 1, MARKED_NUMBER));
         let [x, y] = marks.cache;
         let place = [x, y, self.floor.height_at(x, y), 0.0];
-        let chest = Chest { place: 0, number: CACHE_NUMBER, until: u64::MAX, vault: false, hidden: false };
+        let chest = Chest { place: 0, number: CACHE_NUMBER, vault: false, hidden: false };
         self.finds = Finds {
             places: vec![place],
             groups: vec![0],
             holders,
-            patrol: true,
+            open_land: true,
             count: 1,
             chests: vec![chest],
             searchable,
-            searchable_until: u64::MAX,
             drawn: true,
             ..Finds::default()
         };

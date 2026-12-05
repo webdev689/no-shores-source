@@ -203,12 +203,10 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   gate (its Waking's foes stand and think on it, and its Ravagers climb down off their perches by it, baked from the
   room's first ticks), each with only the
   boxes that reach into it. Elsewhere a node has no mesh, so a foe leashed there gives up a fight with one more than
-  14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's, a tail's
-  alarm, a foes' site's, a territory's among them: [[Enemies]],
-  "Territories and runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms
-  of work in all natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own
-  square holds all the step stands things in, it is used instead. A larger square
-  would hold more of a node, at a bake's cost.
+  14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's or a tail's
+  alarm) is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms of work in all
+  natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own square holds all
+  the step stands things in, it is used instead. A larger square would hold more of a node, at a bake's cost.
 - An underside between 1.75 and 1.8 m over a floor rounds up to 2 m, so the mesh may run a path under it that a body
   stoops for; within a voxel.
 - A path's corners can sit a little off the shortest way where the lattice cuts a poly thin.

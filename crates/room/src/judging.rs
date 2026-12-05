@@ -495,10 +495,10 @@ impl Room {
             .then(|| self.shot_course(self.clock).into_owned());
         for (shot, loosed) in shots {
             let Some(side) = self.fighter(shot.owner).map(|owner| owner.side) else { continue };
-            // A player the foes leave be is passed by: the shot was loosed at another.
+            // A player stood again, in their grace, is passed by.
             let bodies: Vec<(FighterId, [f64; 3])> = everyone
                 .iter()
-                .filter(|(id, fighter)| fighter.side != side && !fighter.dead() && !self.spares(shot.owner, *id))
+                .filter(|(id, fighter)| fighter.side != side && !fighter.dead() && !self.graced(*id))
                 .map(|(id, fighter)| (*id, [fighter.body.x, fighter.body.y, fighter.body.z]))
                 .collect();
             let course = platformed.as_deref().unwrap_or(&self.blocks);

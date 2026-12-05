@@ -12,7 +12,7 @@ use ::foes::roles::Role;
 use ::foes::{Mood, Seen, notice};
 use combat::fighter::Action;
 
-const KINDS: [NodeKind; 4] = [NodeKind::Patrol, NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
+const KINDS: [NodeKind; 3] = [NodeKind::Mission, NodeKind::Dungeon, NodeKind::Boss];
 const NODES: [&str; 4] = ["glade", "pass", "keep", "ford"];
 
 fn kill(room: &mut Room, id: FighterId) {
@@ -81,8 +81,8 @@ fn every_group_is_led_by_its_highest_rank_a_captain_first_among_equals() {
 
 #[test]
 fn a_leaders_fall_breaks_the_rest_of_its_group_one_of_them_raging() {
-    // Patrol "glade": its first group, a Runner Major leading two Collectors and a Crossbowman.
-    let mut room = node(NodeKind::Patrol, "glade");
+    // Mission "glade": its first group, a Runner Major leading two Collectors and a Crossbowman.
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, 0, player);
     let leader = room.garrison[0].leader.unwrap();
@@ -127,8 +127,8 @@ fn a_brute_rages_first_and_a_group_idle_as_its_leader_falls_does_not_break() {
 
 #[test]
 fn half_a_group_fallen_it_defends_its_ground_round_its_post_until_it_stands_again() {
-    // Patrol "pass": its second group, a Crossbowman Major leading a Collector, a Runner and a Collector.
-    let mut room = node(NodeKind::Patrol, "pass");
+    // Mission "pass": its second group, a Crossbowman Major leading a Collector, a Runner and a Collector.
+    let mut room = node(NodeKind::Mission, "pass");
     let player = room.join().unwrap();
     provoke(&mut room, 1, player);
     let followers: Vec<FighterId> =
@@ -155,8 +155,8 @@ fn half_a_group_fallen_it_defends_its_ground_round_its_post_until_it_stands_agai
 
 #[test]
 fn a_grey_tithe_leader_waits_behind_its_lower_ranks_shield_bearer_and_goes_in_once_none_stands_unbroken() {
-    // Patrol "ford": its second group, a Collector Major leading a Runner Major and a Collector Minor.
-    let mut room = node(NodeKind::Patrol, "ford");
+    // Mission "ford": its second group, a Collector Major leading a Runner Major and a Collector Minor.
+    let mut room = node(NodeKind::Mission, "ford");
     let player = room.join().unwrap();
     provoke(&mut room, 1, player);
     let leader = room.garrison[1].leader.unwrap();
@@ -623,49 +623,8 @@ fn a_last_stand_walled_into_a_corridor_still_gives_every_foe_a_place_of_its_own(
 }
 
 #[test]
-fn a_half_fallen_patrol_group_is_made_whole_once_no_player_has_come_within_40_m_of_its_post_for_two_minutes() {
-    // Patrol "glade": its first group, four foes walking a beat.
-    let mut room = node(NodeKind::Patrol, "glade");
-    let player = room.join().unwrap();
-    provoke(&mut room, 0, player);
-    let followers: Vec<FighterId> =
-        living(&room, 0).into_iter().filter(|id| Some(*id) != room.garrison[0].leader).collect();
-    kill(&mut room, followers[0]);
-    kill(&mut room, followers[1]);
-    run(&mut room, 1);
-    assert!(room.garrison[0].defending, "two of four fallen, it defends");
-    stand_player(&mut room, player, [-190.0, -190.0]);
-    run(&mut room, STAND_AGAIN - 60);
-    let at = room.garrison[0].at;
-    stand_player(&mut room, player, [at[0] + CLEAR_AROUND - 1.0, at[1]]);
-    run(&mut room, 1);
-    stand_player(&mut room, player, [-190.0, -190.0]);
-    run(&mut room, STAND_AGAIN - 1);
-    assert_eq!(living(&room, 0).len(), 2, "a player within 40 m begins its wait again");
-    run(&mut room, 3);
-    let post = &room.garrison[0];
-    assert!(!post.defending && post.anchor.is_none(), "whole again, it defends no more");
-    assert_eq!(living(&room, 0).len(), 4, "its fallen stand at their places again");
-    let brought: Vec<FighterId> =
-        living(&room, 0).into_iter().filter(|id| !followers[2..].contains(id) && Some(*id) != post.leader).collect();
-    assert_eq!(brought.len(), 2, "two come back");
-    assert!(brought.iter().all(|id| room.arriving(*id)), "its fallen come back by airship");
-    for id in living(&room, 0) {
-        assert!(!room.foes[&id].brain.orders().defend);
-    }
-    let homes: Vec<[f64; 3]> = living(&room, 0).iter().map(|id| room.foes[id].brain.home().unwrap().at).collect();
-    assert!(room.garrison[0].beat.is_some(), "it walks a beat");
-    run(&mut room, 900);
-    let moved = living(&room, 0).iter().zip(&homes).any(|(id, was)| {
-        let now = room.foes[id].brain.home().unwrap().at;
-        apart([now[0], now[1]], [was[0], was[1]]) > 1.0
-    });
-    assert!(moved, "and walks its beat again");
-}
-
-#[test]
 fn followers_still_arriving_do_not_break_as_their_leader_falls() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, 0, player);
     let leader = room.garrison[0].leader.unwrap();

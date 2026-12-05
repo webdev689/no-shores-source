@@ -62,15 +62,12 @@ mod inert;
 pub mod island;
 mod judged;
 mod judging;
-mod landing;
 mod left;
 mod lessons;
 pub mod lore;
 mod outpost;
 mod outpost_boss;
 mod pathway;
-pub mod patrol;
-pub mod patrol_tasks;
 mod perks;
 mod plates;
 mod players;
@@ -109,7 +106,7 @@ pub use entrances::Entrance;
 pub use find_holds::{CHEST_REACH, FIND_HEIGHT, OPEN_TICKS, SEARCH_REACH, SEARCH_TICKS};
 pub use finds::{ChestPlace, Holder};
 pub use floor::{Floor, standing_on};
-pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, PATROL_FOES_MOST, SHIELD_SHIFT};
+pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, SHIELD_SHIFT};
 pub use forest_day::{DayDungeon, dungeons_of_the_day, is_of_the_day};
 pub use forest_dungeon::{BEFORE_DOOR_M, BlockDoor, door_of, door_placement, dungeon_tier, holds_dungeon};
 pub use forest_room::{ForestAsk, ForestBlock, RIDE_REACH_M, WAY_REACH_M, forest_ground};
@@ -154,10 +151,6 @@ pub struct Room {
     pub(crate) blocks: movement::Blocks,
     pub(crate) floor: Floor,
     spawn_points: Vec<(f64, f64)>,
-    /// Where a body stands at each of a patrol area's landing zones, fast travelled to (`asks.rs`); and its patrol
-    /// beacons, a patrol task taken at each (`patrol_tasks.rs`).
-    landings: Vec<[f64; 2]>,
-    beacons: Vec<[f64; 2]>,
     section: Option<Section>,
     /// Whether players' asks for foes are taken: a course's room takes them, a node's only once told to.
     takes_foe_asks: bool,
@@ -225,23 +218,17 @@ pub struct Room {
     pub counters: Option<Vec<asks::Counter>>,
     pub(crate) stall: Option<[f64; 2]>,
     pub(crate) gather: gather::Nodes,
-    /// A patrol's foes' sites, each with whether its group has stood there yet (`stands.rs`).
-    pub(crate) foe_sites: Vec<garrison::Site>,
-    /// Since when no player has come near each half-fallen patrol group, by its first foe as it stood (`stands.rs`).
-    pub(crate) unvisited: BTreeMap<FighterId, u64>,
     pub(crate) drops: Vec<Drop>,
     pub(crate) spells: spells::Spells,
-    /// The difficulty its voyage set out at; whether it is a patrol, whose gathered nodes return (`patrol.rs`); and
-    /// the nodes each account's character gathered here, each with its minute (in a patrol, until it returns), kept
-    /// past a player's leaving.
+    /// The difficulty its voyage set out at; and the nodes each account's character gathered here, each with its
+    /// minute, kept past a player's leaving.
     pub(crate) difficulty: gear::Difficulty,
-    pub(crate) patrol: bool,
     pub(crate) gathered: std::collections::BTreeMap<String, Vec<(u8, u64)>>,
     /// Its chests and searchable containers (`finds.rs`).
     pub(crate) finds: finds::Finds,
-    /// A patrol's dungeons' entrances, or an Elite Dungeon's node's one (`entrances.rs`).
+    /// An Elite Dungeon's node's entrance, or a patrol zone's missions' mouths (`entrances.rs`).
     pub(crate) entrances: Vec<entrances::Entrance>,
-    /// The mouths of story missions not yet live, laid as a patrol starts but held back, each with its door's place,
+    /// The mouths of story missions not yet live, laid but held back, each with its door's place,
     /// until the room is made a test room (`test_room.rs`).
     pub(crate) unshipped: Vec<(entrances::Entrance, gear::quests::Place)>,
     /// The task of the file's story a test room's test character begins at, by its number (`test_room.rs`).
@@ -250,9 +237,6 @@ pub struct Room {
     pub(crate) place: Option<gear::gate::Place>,
     /// A dungeon's run (`run.rs`): what its clear pays, its modifiers and its revives; none in any other room.
     pub(crate) run: Option<run::Run>,
-    /// The players who struck (a blow, a shot or a cast) and have not since stood out of a patrol zone's landing or
-    /// stood again: the landing's leave is not theirs (`landing.rs`).
-    pub(crate) landing_struck: BTreeSet<FighterId>,
     /// The island it stands on, by its continent's id, for the feats it counts (`bounties.rs`); none at sea.
     pub(crate) island: Option<&'static str>,
     /// The content its drops come from, which their looks follow: a dungeon's, an Elite or Abyss Dungeon's or a sea
@@ -312,8 +296,6 @@ impl Room {
             blocks: blocks.into(),
             floor,
             spawn_points,
-            landings: Vec::new(),
-            beacons: Vec::new(),
             takes_foe_asks: section.is_none(),
             arts: true,
             story: false,
@@ -354,12 +336,9 @@ impl Room {
             counters: None,
             stall: None,
             gather: gather::Nodes::default(),
-            foe_sites: Vec::new(),
-            unvisited: BTreeMap::new(),
             drops: Vec::new(),
             spells: spells::Spells::default(),
             difficulty: gear::Difficulty::Normal,
-            patrol: false,
             gathered: std::collections::BTreeMap::new(),
             finds: finds::Finds::default(),
             entrances: Vec::new(),
@@ -368,7 +347,6 @@ impl Room {
             place: None,
             source: gear::Source::World,
             run: None,
-            landing_struck: BTreeSet::new(),
             island: None,
             ashore: companions::Ashore::default(),
             goals: None,
@@ -506,7 +484,7 @@ impl Room {
         self.keep_spots();
         self.spawn_asked();
         self.keep_arrivals();
-        self.keep_patrol();
+        self.keep_spent();
         self.keep_gathering();
         self.keep_horses();
         self.keep_finds();

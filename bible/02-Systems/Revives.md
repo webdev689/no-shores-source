@@ -20,8 +20,8 @@ code:
 # Revives
 
 A player who falls in a fight lies where they fell until another player revives them or they respawn, as in Destiny
-([[Fallen Players Are Revived as in Destiny]]). A respawn stands them near where they fell in a patrol zone and at
-the last checkpoint in a dungeon or a mission
+([[Fallen Players Are Revived as in Destiny]]). A respawn stands them near where they fell in a world boss's node
+and at the last checkpoint in a dungeon or a mission
 ([[Activities Keep Checkpoints, and Patrol Zones Respawn the Player Near Where They Fell]]). The numbers and words are
 Claude's ([[Revives, Respawns and Relogs as Claude Shapes Them]]). The room judges all of it ([[Server]]); the page
 shows what the room says.
@@ -41,7 +41,7 @@ shows what the room says.
   Respawn is pressed; nothing stands them up unasked, but in a room with no section (the Test Ground, the prologue's
   wreck), whose page never asks. Where they stand (`stand_again`):
   - At their activity's checkpoint, once one is won (below).
-  - In a patrol zone or a world boss's node, near where they fell (`near_where_fell`): of the section's spawns and the
+  - In a world boss's node, near where they fell (`near_where_fell`): of the section's spawns and the
     points every 25 m along the node's ways (`ALONG_M`), each 8 m or more inside the section with room for a body, the
     one nearest the fall with no living foe within 25 m, facing where they fell; where a foe stands by every one, the
     spawn nearest them.
@@ -117,6 +117,6 @@ shows what the room says.
 
 - A fallen player who leaves and comes back within two minutes stays down (`left.rs`), and asks again; onto a deck
   they come whole, and in an Abyss run their body is kept by the run.
-- The points near a patrol's fall are laid only from the ways the node's file names; a page playing alone writes them
-  into its own node file from the layout, as the bake does.
+- The points near a world boss's fall are laid only from the ways the node's file names; a page playing alone writes
+  them into its own node file from the layout, as the bake does.
 - Nothing yet speeds a revive or raises a fallen player alone (Destiny 1's Fireborn had no match here).
