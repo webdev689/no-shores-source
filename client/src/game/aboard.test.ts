@@ -71,3 +71,26 @@ test('from setting sail out of Tollhaven Kerra is her helmsman, at the wheel whi
   const after = drawnAboard({ ...storyAt('set-sail'), quest: 0, done });
   assert.ok(after.walking.includes(STRANGER_DRESS), 'and on after the quest is done');
 });
+
+test("the sea's word on the nearest school is said only with the ship at rest and the player busy with nothing", () => {
+  const walker = { player: { view: 'third' }, you: { id: 1, dress: plainDress('human', 0.3) } } as unknown as Walker;
+  const forge = { frames: () => 1, card: () => ({}) } as unknown as Cards;
+  const aboard = new Aboard({ movement: rules, walker, forge }, SLOOP_DECK);
+  const roomAt = (pace: number) =>
+    ({
+      words: 0,
+      walk: () => undefined,
+      leaveHelm: () => undefined,
+      takeHelm: () => undefined,
+      gearSent: null,
+      lines: { anglers: [], acknowledged: 0 },
+      own: 1,
+      ownShip: { hull: 0, x: 0, y: 0, pace },
+      schools: [[0, -1_000]],
+    }) as unknown as HelmRoom;
+  aboard.step(1 / 60, 0, IDLE, false, roomAt(0));
+  assert.equal(aboard.schoolWords(false), 'A school rises to the north');
+  assert.equal(aboard.schoolWords(true), null, 'in a fight, or boarding another deck');
+  aboard.step(1 / 60, 0, IDLE, false, roomAt(2));
+  assert.equal(aboard.schoolWords(false), null, 'under way');
+});
