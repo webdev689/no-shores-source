@@ -3,7 +3,8 @@
 // going with their casters, are `animaDrawers.ts`'s.
 import type { GlowElement } from '../elementGlow.ts';
 import { SPELLS } from '../network/artMessages.ts';
-import { animaEnded, crack, orb, shadowLashes, storm, sunwell } from './animaDrawers.ts';
+import { animaEnded, orb, storm, sunwell } from './animaDrawers.ts';
+import { crack, shadowLashes } from './lashDrawers.ts';
 import type { KeptSpell } from './spellEffects.ts';
 import type { Lands } from './spellLands.ts';
 import { boltLine, colourOf, groundRing, groundStrip, groundWidth, jagged, runeRing, trailLine } from './spellLines.ts';

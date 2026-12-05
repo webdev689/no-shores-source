@@ -164,3 +164,14 @@ export const windingOf = (frame: Frame, spell: KeptSpell) =>
   spell.life > WINDING_TICKS ? Math.max(0, Math.min(1, 1 - leftOf(frame, spell) / WINDING_TICKS)) : 0;
 /** The player who cast `spell`, as the frame sees them. */
 export const casterOf = (frame: Frame, spell: KeptSpell) => frame.players.find((player) => player.id === spell.caster);
+/** Whether the eye looks out through `caster`'s own eyes: the player's own, in first person. */
+export const ownEyes = (frame: Frame, caster: SeenPlayer) => caster.id === frame.own && frame.firstPerson;
+/** A point a drawer lays afresh each frame, kept from frame to frame so none is made anew. */
+export type Joint = [number, number, number];
+/** `count` joints to lay a line in. */
+export const joints = (count: number): Joint[] => Array.from({ length: count }, (): Joint => [0, 0, 0]);
+/** Lays `joint` at `x`, `y`, `z`. */
+export const set = (joint: Joint, x: number, y: number, z: number): Joint => {
+  [joint[0], joint[1], joint[2]] = [x, y, z];
+  return joint;
+};

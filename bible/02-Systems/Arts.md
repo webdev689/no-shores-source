@@ -55,7 +55,7 @@ code:
   - crates/room/src/animas.rs#Aimed
   - crates/room/src/animas.rs#hand_of
   - client/src/player/animaPoses.ts#gripAt
-  - client/src/combat/animaDrawers.ts#shadowLashes
+  - client/src/combat/lashDrawers.ts#shadowLashes
   - client/src/combat/animaDrawers.ts#storm
   - client/src/combat/hover.ts#liftIn
   - client/src/player/animaShown.ts#animaMove

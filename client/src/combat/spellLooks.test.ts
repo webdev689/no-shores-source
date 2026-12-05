@@ -39,7 +39,7 @@ import {
   inWorld,
 } from '../player/animaPoses.ts';
 import { PX_PER_M } from '../player/figures.ts';
-import { LASH_CORE, LASH_WIDE, crack } from './animaDrawers.ts';
+import { LASH_CORE, LASH_WIDE, crack } from './lashDrawers.ts';
 import { type Where, landed } from './spellDrawers.ts';
 import { Lands } from './spellLands.ts';
 import { Laid } from './spellPixels.ts';
