@@ -364,6 +364,20 @@ test('a crack rolls out from the hand as a wave, its tip snapping onto the line 
   );
 });
 
+test('the cracking lash leaves the fist itself on every tick of its wind-up, in third person and first', () => {
+  const near = (points: readonly Point[], place: Point) =>
+    nearestTo(
+      points.flatMap((point) => [...point, 0, 0, 0, 0]),
+      place,
+    );
+  for (let tick = 0; tick < 9; tick++) {
+    const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: tick / 24, lands: 9 / 24 }));
+    assert.ok(near(lashOnly(crackAt(tick)), grip) < 0.05, `at the fist on tick ${tick}`);
+    const own = lashMarks(crackAt(tick), OWN_EYE, { hands: FISTS, firstPerson: true });
+    assert.ok(near(own, FISTS[1]) < 0.05, `at the first person's fist on tick ${tick}`);
+  }
+});
+
 test('a crack recoils in an S over its follow-through, either side of its line', () => {
   // Its stem, short of the fork, whose prongs spread either side of their own; measured off the chord from the hand.
   const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: 19 / 24, lands: 9 / 24 }));

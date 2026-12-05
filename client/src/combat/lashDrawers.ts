@@ -125,11 +125,13 @@ const LASH_LEAST = 0.0024;
 const DRAPE_M = 3;
 const UNCOIL_TICKS = 18;
 /** A crack: it rolls out onto its line from this share of the way to its blow, the hand's end first and the tip this
- *  much later, a wave this high running along it; it recoils in an S this wide over its follow-through; and an arc of
+ *  much later, a wave this high running along it, rising from nothing at the hand over this share of the lash so the
+ *  lash never leaves the fist; it recoils in an S this wide over its follow-through; and an arc of
  *  dusk flashes across its cone at its full reach for its first ticks from the blow, laid in this many joints. */
 const ROLL_FROM = 0.5;
 const ROLL_LAG = 1.5;
 const WAVE_M = 0.25;
+const WAVE_RISES = 0.25;
 const RECOIL_M = 0.45;
 const FLASH_TICKS = 4;
 const FLASH_JOINTS = 16;
@@ -253,7 +255,7 @@ function lashCracking(
       [x, y, z] = [grip[0] + aheadX * forth, grip[1] + aheadY * forth, grip[2] + Math.sin(lag) * reach];
     }
     const roll = Math.min(1, Math.max(0, rolled * (1 + ROLL_LAG) - along * ROLL_LAG));
-    const wave = WAVE_M * Math.sin(Math.PI * roll);
+    const wave = WAVE_M * Math.sin(Math.PI * roll) * Math.min(1, along / WAVE_RISES);
     set(point, x + (outX - x) * roll, y + (outY - y) * roll, z + (outZ - z) * roll + wave);
   });
   return into;
