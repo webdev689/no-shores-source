@@ -26,12 +26,14 @@ const MARK_RISE_M = 2;
  *  so (a patrol area or mission until a pass is done on it, or a social space still locked), and its port over its
  *  harbour. */
 export function islandMarksOf(landmass: Pick<Landmass, 'nodes' | 'plan' | 'heightAt'>): Mark[] {
-  const marks: Mark[] = landmass.nodes.map((node) => {
-    const city = isCitySocial(node) && landmass.plan;
+  // A place the page stands of its own (`field`: a sea isle, a ship's deck, a forest block) is no node of the world.
+  const marks: Mark[] = landmass.nodes.flatMap(({ kind, ...node }) => {
+    if (kind === 'field') return [];
+    const city = isCitySocial({ kind, ...node }) && landmass.plan;
     const ground = city ? landmass.plan.social.level : landmass.heightAt(...node.centre);
     const place: Vec3 = [node.centre[0], node.centre[1], Math.max(0, ground) + MARK_RISE_M];
     const locked = node.locked === true || socialLocked(node.id);
-    return { id: node.id, kind: node.kind, name: node.name, at: place, edge: true, locked };
+    return [{ id: node.id, kind, name: node.name, at: place, edge: true, locked }];
   });
   const harbour = portOf(landmass.plan)?.harbour;
   if (landmass.plan && harbour) {

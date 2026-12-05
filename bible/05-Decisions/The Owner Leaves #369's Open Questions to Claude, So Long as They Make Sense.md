@@ -36,3 +36,4 @@ Claude's, for the questions open in #369; the owner's to change.
 | The house's mission offered during the story's guard step | Kept: both are offered at the gate, the story's first | The story leads, and its guard fight still waits for the player |
 | A name that begins "The" inside a sentence | "the" in lower case there ("Back to the Greatpine Stand", "Begin the Reckoner's Vault"), "The" at a line's start and as a title | As English writes a place's name mid-sentence |
 | The Explore tile's dungeons of the day | One line each, its block, depth and tier | Three in one wrapped line read as one; each is a ride of its own |
+| The line under a place's name where no patrol stands | A forest block its depth and its town's forest, a sea isle its island alone, a ship's deck nothing, a home "Home" and the cabin "Ship's cabin" | No patrol stands; each keeps a word the game already gives that place, and a sea isle's kind is its name ("A cove") |

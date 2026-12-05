@@ -32,13 +32,13 @@ test('only the listed cities’ social spaces open: Overlook’s; the rest of ev
 test('a locked social space says "Opens later" in the island’s panel and cannot be landed at', () => {
   const side: Mark[] = [
     { id: 'sunspire-social', kind: 'social', name: 'Sunspire', at: [0, -100, 5], edge: true, locked: true },
-    { id: 'sunspire-patrol', kind: 'field', name: 'Dunes', at: [40, -100, 5], edge: true },
+    { id: 'sunspire-dunes', kind: 'mission', name: 'Dunes', at: [40, -100, 5], edge: true },
   ];
   const panel = islandPanelOf(cityIsland('sunspire', 'Sunspire', false), true, NO_FACTS);
   assert.deepEqual([panel.port?.shut, panel.port?.line], [LOCKED_WORDS, `Port city · ${LOCKED_WORDS}`]);
   assert.equal(panel.groups[0]?.entries[0]?.shut, null, 'the rest of its island open');
   assert.equal(landable(side, 'sunspire-social'), null);
-  assert.equal(landable(side, 'sunspire-patrol')?.name, 'Dunes');
+  assert.equal(landable(side, 'sunspire-dunes')?.name, 'Dunes');
 });
 
 test('a page asked to start in a locked social space starts in Overlook instead', () => {
@@ -86,7 +86,7 @@ test('a social space still locked is a locked mark, never landed at', () => {
   const where = { continent: 'continent-4', ring: [], spawns: [], centre: [0, 0] as const };
   const nodes = [
     { id: 'sunspire-social', kind: 'social', name: 'Sunspire', ...where },
-    { id: 'sunspire-patrol', kind: 'field', name: 'Dunes', ...where },
+    { id: 'sunspire-dunes', kind: 'mission', name: 'Dunes', ...where },
   ] as const;
   const marks = islandMarksOf({ nodes, plan: null, heightAt: () => 0 });
   assert.deepEqual(
