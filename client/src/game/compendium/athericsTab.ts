@@ -11,7 +11,7 @@ import { rarityNumber } from '../appearance/appearanceModel.ts';
 import { glyphNode } from '../gearNodes.ts';
 import type { CompendiumContext, Entry, Section } from './collection.ts';
 import { type Named, kindOf, namedEntry, namedSource } from './gearTabs.ts';
-import { questStart } from '../passages/athericBounty.ts';
+import { questStart } from '../athericBounty.ts';
 
 /** The Atheric rarity's number. */
 const ATHERIC = rarityNumber('atheric');
@@ -36,7 +36,7 @@ export const TAKE_OUT = 'Take one out';
 const HOMES: Readonly<Record<string, string>> = {
   elite: 'Drops in the Elite Dungeons.',
   abyss: 'Drops in the Abyss Dungeons.',
-  world: 'Drops outside the dungeons: patrols, the sea, missions and public events.',
+  world: 'Drops outside the dungeons: the forest and the sea.',
 };
 const SALVAGE = 'Drops in sea salvage.';
 const SHAPE = 'Shape may sell it.';

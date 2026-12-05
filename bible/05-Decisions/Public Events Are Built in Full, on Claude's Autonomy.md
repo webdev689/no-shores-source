@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-21
-status: in force
+status: replaced
 ---
 # Public Events Are Built in Full, on Claude's Autonomy
 
@@ -23,3 +23,5 @@ status: in force
 - **Props**: the ones already made are used, and new ones are made with the Blender pipeline.
 - **The bar is very high**: insanely detailed, to wow people; not done until it is 100%.
 - **A comprehensive audit and a deep detail pass**, to make them perfect.
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the public events go.

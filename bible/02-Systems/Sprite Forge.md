@@ -13,6 +13,11 @@ code:
   - tools/forge/tools/sprite-forge/quaff.py
   - tools/forge/tools/sprite-forge/whistle.py
   - tools/forge/tools/sprite-forge/animas.py
+  - tools/forge/tools/sprite-forge/felling.py
+  - tools/forge/tools/sprite-forge/quarrying.py
+  - tools/forge/tools/sprite-forge/reaping.py
+  - tools/forge/tools/sprite-forge/angling.py
+  - client/src/game/skillMoves.ts
   - tools/forge_dyes.mjs
   - tools/beasts/render.py
   - tools/beasts/moves.py
@@ -40,12 +45,12 @@ The [[Test Ground]] shows them.
   their outline off the shaped head. Stubble lies on its colour's darker steps, a shadow. A Khajiit's are cut from its
   own face, in the beast set (`beard_full_khajiit`, `brows_khajiit`). Each is in the hair's grey, coloured as the hair
   is.
-- **Moves**: 135 on each adult body, the Animas' seven (below) among them. They include walking, running, fighting with
-  each weapon, the owner's blows (an overhead, a side cut and a thrust in each of five holds: one hand, a haft, a long
-  hilt, a pair, and a staff in both hands a forearm apart), the bow's own hold, walk and sprint, casting, dying,
-  climbing, riding, driving a wagon's bench and playing each instrument. Some moves turn the body by CC0 motion:
-  Quaternius's libraries and KayKit's clips. In the walk the free left arm hangs as near the side as the right fist's
-  carry.
+- **Moves**: 139 on each adult body, the Animas' seven and the life skills' four (below) among them. They include
+  walking, running, fighting with each weapon, the owner's blows (an overhead, a side cut and a thrust in each of five
+  holds: one hand, a haft, a long hilt, a pair, and a staff in both hands a forearm apart), the bow's own hold, walk and
+  sprint, casting, dying, climbing, riding, driving a wagon's bench and playing each instrument. Some moves turn the
+  body by CC0 motion: Quaternius's libraries and KayKit's clips. In the walk the free left arm hangs as near the side
+  as the right fist's carry.
 - **The healing drink** (`quaff.py`, [[The Healing Drink Is a Red Flask, Drunk in Both Views, and Heals in Red Light]]):
   four frames over the drink's second, the weapon put away. The right fist takes a small round flask of glowing red
   draught from the belt, raises it to the chin, tips it up at the lips with the head thrown back, and lowers it before
@@ -56,6 +61,19 @@ The [[Test Ground]] shows them.
   the curled index finger and the thumb at the lips and the elbow out and down; it blows with the head tipped back a
   little and the chest risen, and lowers. The left arm hangs, and there is no prop. Moving stops the whistle, so it has
   no twin on the move and no first-person frames. It is published for every body and outfit, and the page plays it.
+- **The life skills' work**: a move for each skill's tool, the weapon put away and worn weapons sheathed through it.
+  Each tool is a prop layer of its own (props3p.py), the first person's own model (lifetools.py) at its own size, its
+  iron a bright steel. `fell` (`felling.py`, Forestry): the Wood-Axe (`prop_woodaxe`) in both fists, the left at its
+  butt, drawn back over the right shoulder, swung round level, struck into a trunk ahead at chest-to-waist height with
+  the body turned into it, and recoiled. `quarry` (`quarrying.py`, Quarrying): the Pick-Axe (`prop_pickaxe`) raised
+  overhead, brought over and struck down on a rock face low ahead with the body bent into it, its point biting, and
+  rebounding. `reap` (`reaping.py`, Gathering): crouched on the heels, the left hand reaching to the plants and closing
+  on a bunch, the Sickle (`prop_sickle`) thrust past them and drawn back through them, and the bunch lifted. Each is
+  four frames, a loop played while the work goes on. `angle` (`angling.py`, Fishing): six frames, one for each state of
+  the line (held out, wound back, cast, waiting, the bite, the haul), the Fishing Rod (`prop_rod`) in the right fist,
+  bowed toward the fish at the bite and the haul (`prop_rod_bent`). The page's `skillMoves.ts` gives the move and frame
+  for a skill's work where the figure draws the move whole; other players' figures at work (`footRoom.ts`)
+  and fishing (`footFishing.ts`) call it.
 - **The Animas** (`animas.py`, [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]): each Art's Anima a
   move of its own, four frames, the weapon put away and worn weapons sheathed or slung through it. Each hand is placed
   from the ground under the body, as the page and the room place it, wherever the stance sets the root. `hover`,
@@ -101,14 +119,14 @@ The first-person frames are pictures of their own: each weapon's idle and its si
 fists and kicks, held things, and the hands that cast, climb, run, ride and work. DFO kept them outside the studio
 folder as its site's art; they are published with the rest. So are the instruments' first-person frames, and the
 pictures of things the forge renders from models of its own: items, props and the light set's pieces
-([[The Audit Branch's Forge Renders Come Over]]), and the material nodes a patrol gathers
-(`items/nodes.py`, `items/nodeplants.py`, `specs/pictures/nodes.json`), one for each island's resource and drawn as
-it: brineglass as salt cubes in a tide pool, cairn iron as rust-dark seams in a stone cairn, heartwood resin as amber
-beads on an old stump, sunstone as glowing stones on sand, goldgrass seed as a clump of tall grass in seed, mistbloom as
-pale flowers over low green, windthistle as purple thistles going to down, bog pearl as mussels and pearls in black
-water, and rimecrystal as frost crystals on rock. Each is laid from the forge's own models of stone, ore, crystal,
-amber and leaves where one fits, and each also as it looks spent, the same spot picked over and drawn at the same scale
-([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]).
+([[The Audit Branch's Forge Renders Come Over]]), and the material nodes gathered in Explore's forest and on the
+sea's islands (`items/nodes.py`, `items/nodeplants.py`, `specs/pictures/nodes.json`), one for each island's resource
+and drawn as it: brineglass as salt cubes in a tide pool, cairn iron as rust-dark seams in a stone cairn, heartwood
+resin as amber beads on an old stump, sunstone as glowing stones on sand, goldgrass seed as a clump of tall grass in
+seed, mistbloom as pale flowers over low green, windthistle as purple thistles going to down, bog pearl as mussels and
+pearls in black water, and rimecrystal as frost crystals on rock. Each is laid from the forge's own models of stone,
+ore, crystal, amber and leaves where one fits, and each also as it looks spent, the same spot picked over and drawn at
+the same scale ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]).
 
 The healing flask is a held thing of the forge's own (`fpflask.py`, `specs/FLASK.json`): the figure's flask
 (`props3p.py` `flask`) at the first-person hand's size, in the right fist round the neck's foot, the neck and the cork

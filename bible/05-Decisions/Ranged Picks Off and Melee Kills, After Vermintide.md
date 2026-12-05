@@ -55,6 +55,11 @@ a crate refund that would take a player past the most Aurem held:
   still keep pace with a blade.
 - **An aimed shot strikes twice as hard as a quick one.**
 - **The most Aurem held is 50,000.**
+
+  Replaced in part by
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]: a character
+  may hold 100,000 Aurem.
+
 - **An Ammo box taken plays the ammo pickup** the crate played ([[Interface]], "World sounds").
 - **A swap cuts a landed swing short:** once a melee blow has landed, swapping to the other loadout ends the rest of
   the swing ([[Combat]], "The swap").

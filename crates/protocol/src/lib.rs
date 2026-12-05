@@ -33,13 +33,14 @@ use wire::overlook::wire as messages;
 /// The protocol's version: the schema's hash, which a room's welcome carries.
 pub const PROTOCOL: u32 = include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../generated/messages/rust/version.rs"));
 
+mod atheric_wire;
 mod bounty_wire;
 pub mod breach_wire;
 mod drops_wire;
 pub mod encounter_wire;
-mod field_wire;
 mod finds_wire;
 pub mod fleet;
+pub mod forest_wire;
 mod gear_state_wire;
 pub mod gear_wire;
 mod item_wire;
@@ -52,8 +53,7 @@ mod quest_wire;
 mod sea_snapshot;
 pub mod ship_wire;
 pub use sea_snapshot::{DeckGoalsSeen, IsleSeen, SeaHarbour, sea_snapshot_bytes};
-pub mod passage_wire;
-mod public_wire;
+// Asks 91 to 96, the passages', are retired: never asked again.
 mod standing_wire;
 
 pub use land::{Snapshot, snapshot_bytes};
@@ -87,9 +87,9 @@ where
 
 /// The input an input's bytes hold: its number, its intent, what the player's figure shows, their dress when it
 /// changed, what their hands hold, the tick their screen showed, a foe asked for (a type and a rank) or every foe sent
-/// away, whether they ask to respawn, and whether they hold Use to revive an ally; or why they do not read. The bytes
-/// come from a player's machine, so the
-/// verifier passes them first. An input with no fight's numbers asks for nothing in the fight.
+/// away, whether they ask to respawn, whether they hold Use to revive an ally, and the rod's buttons; or why they do
+/// not read. The bytes come from a player's machine, so the verifier passes them first. An input with no fight's
+/// numbers asks for nothing in the fight.
 pub fn read_input(bytes: &[u8]) -> Result<Input, String> {
     input_of(&from_a_browser::<messages::Input>(bytes)?)
 }
@@ -127,8 +127,8 @@ fn input_of(input: &messages::Input<'_>) -> Result<Input, String> {
     let (sequence, arms, seen, respawn) = (input.sequence(), input.arms(), input.seen(), input.respawn());
     let ask = input.ask().and_then(|ask| gear_wire::asked_of(&ask));
     let spawn_level = input.spawn_level();
-    let (cast, menu, revive) = (cast_of(input), input.menu(), input.revive());
-    Ok(Input { sequence, intent, shown, dress, arms, seen, spawn, respawn, ask, spawn_level, cast, menu, revive })
+    let (cast, menu, revive, rod) = (cast_of(input), input.menu(), input.revive(), input.rod());
+    Ok(Input { sequence, intent, shown, dress, arms, seen, spawn, respawn, ask, spawn_level, cast, menu, revive, rod })
 }
 
 /// The cast an input carries, if it carries one: its aim only when it is three numbers, every one a number.
@@ -203,6 +203,7 @@ fn input_offset<'built>(
         earlier,
         menu: input.menu,
         revive: input.revive,
+        rod: input.rod,
     };
     messages::Input::create(builder, &args)
 }
@@ -219,7 +220,7 @@ pub fn read_course(bytes: &[u8]) -> Result<(Vec<[f64; 2]>, u16), String> {
 }
 
 /// What a ship's message asks of the sea room: a course; in a fight, its orders; off the helm, a numbered step of the
-/// player's walk on its deck; or the helm left or taken again; or the hostile ship it chases.
+/// player's walk on its deck with the rod's buttons; or the helm left or taken again; or the hostile ship it chases.
 #[derive(Clone, Debug, PartialEq)]
 pub enum SeaInput {
     Course(Vec<[f64; 2]>, u16),
@@ -228,7 +229,7 @@ pub enum SeaInput {
     /// No points and one heading: the ship comes to rest turned to it.
     Face(f64),
     Orders(Orders),
-    Walk(u32, Controls),
+    Walk(u32, Controls, u8),
     LeaveHelm,
     /// The helm left as the player comes back up from their cabin, standing at its doors.
     LeaveHelmAtCabin,
@@ -280,7 +281,7 @@ pub fn read_sea_input(bytes: &[u8]) -> Result<SeaInput, String> {
             .as_slice()
             .try_into()
             .map_err(|_| format!("a step's controls are {CONTROLS_FLOATS} numbers, not {}", numbers.len()))?;
-        return Ok(SeaInput::Walk(course.walk_sequence(), Controls::from_floats(&controls)));
+        return Ok(SeaInput::Walk(course.walk_sequence(), Controls::from_floats(&controls), course.rod()));
     }
     if let Some(orders) = course.orders() {
         return orders_from(&orders.iter().collect::<Vec<_>>()).map(SeaInput::Orders);
@@ -309,12 +310,13 @@ pub fn orders_bytes(orders: &Orders) -> Vec<u8> {
     builder.finished_data().to_vec()
 }
 
-/// A step of a walk on deck as its bytes: what a browser sends the sea room off the helm, written from Rust for tests.
+/// A step of a walk on deck with the rod's buttons as its bytes: what a browser sends the sea room off the helm,
+/// written from Rust for tests.
 #[must_use]
-pub fn walk_bytes(sequence: u32, controls: &Controls) -> Vec<u8> {
+pub fn walk_bytes(sequence: u32, controls: &Controls, rod: u8) -> Vec<u8> {
     let mut builder = flatbuffers::FlatBufferBuilder::new();
     let walk = Some(builder.create_vector(&controls.to_floats()));
-    let args = messages::CourseArgs { walk, walk_sequence: sequence, ..messages::CourseArgs::default() };
+    let args = messages::CourseArgs { walk, walk_sequence: sequence, rod, ..messages::CourseArgs::default() };
     let course = messages::Course::create(&mut builder, &args);
     builder.finish(course, None);
     builder.finished_data().to_vec()
@@ -460,6 +462,12 @@ pub fn standing_parts(standing: Standing) -> (u8, u32) {
     }
 }
 
+/// The life skill whose act a player works as the snapshot carries it: 0 none, else the skill's number and one.
+#[must_use]
+pub fn work_of(work: Option<gear::skills::Skill>) -> u8 {
+    work.map_or(0, |skill| skill as u8 + 1)
+}
+
 /// A standing from its number and ticks; a number the messages do not give reads as inside.
 #[must_use]
 pub fn standing_of(kind: u8, ticks: u32) -> Standing {
@@ -491,6 +499,9 @@ pub fn body_of(numbers: &[f64]) -> Option<Body> {
 }
 
 #[cfg(test)]
+#[path = "angler_wire_tests.rs"]
+mod angler_wire_tests;
+#[cfg(test)]
 #[path = "arrival_wire_tests.rs"]
 mod arrival_wire_tests;
 #[cfg(test)]
@@ -511,6 +522,3 @@ mod horse_wire_tests;
 #[cfg(test)]
 #[path = "protocol_tests.rs"]
 mod protocol_tests;
-#[cfg(test)]
-#[path = "public_wire_tests.rs"]
-mod public_wire_tests;

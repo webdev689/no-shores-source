@@ -1,6 +1,5 @@
 """The envelopes a module keeps, so nothing a body could walk into stands unblocked: each kit piece's room in its own
-frame, a landmark's footprint, height, walk zone and floor, and a passage piece's size and walk zone. Plain Python,
-without Blender.
+frame, and a landmark's footprint, height, walk zone and floor. Plain Python, without Blender.
 
 `problems(module, triangles, water)` takes a module's triangles, three (x, y, z) corners each in the dungeon's frame
 (x east, y south, z up, metres), and those of them that are water, and gives every rule it breaks as a readable line;
@@ -451,42 +450,76 @@ def kit_problems(module, piece, triangles):
     return found
 
 
-# A passage piece stands on a room's floor or an island's ground, and its foot may sink this far under it, metres.
-PASSAGE_SINK_M = 0.3
-# A zone stands one lamp, seen from far off across it, and only a few of the rest, each a door's worth at most.
-PASSAGE_TRIANGLES = {'passage.lamp': 9000}
-PASSAGE_TRIANGLES_ELSE = 3000
+# How far a CC0 piece's side may be from its contract's size, a share of it: no side longer, and one as long.
+CC0_SIZE_SHARE = 0.02
+# How much a loose piece of a CC0 piece may wind inward, a share of its box's volume: a flat sheet's sign is noise.
+CC0_INWARD_SHARE = 0.01
 
 
-def _over_passage(point, contract):
-    """Whether a point lies over one of a passage piece's solids grown by WALK_GROW_M, seen from above."""
-    x, y = point[0], point[1]
-    grow = WALK_GROW_M + TOUCH_M
-    return (any(x0 - grow <= x <= x1 + grow and y0 - grow <= y <= y1 + grow for x0, y0, x1, y1, _ in contract['boxes'])
-            or any(math.hypot(x - cx, y - cy) <= radius + grow for cx, cy, radius, _ in contract['discs']))
-
-
-def passage_problems(module, contract, triangles):
-    """Every rule a passage piece's triangles break: its size from its middle at its foot (x and y either way of 0, z
-    from PASSAGE_SINK_M under it), its budget, and nothing in the walk zone over no solid, at a corner or a
-    triangle's middle."""
-    width, depth, height = contract['size']
+def cc0_problems(module, contract, triangles, parts):
+    """Every rule a CC0 piece breaks: its size (no side over its contract's by more than CC0_SIZE_SHARE, one side
+    that long within it), seated (its foot on z 0, its middle on x 0, y 0), its triangle budget, its parts (each it
+    names worn, no face in another: `parts` is each triangle's part number), and its faces outward: no loose piece
+    winds less than nothing about its own middle, past CC0_INWARD_SHARE of its box."""
+    if not triangles:
+        return [f'{module}: no triangles']
     found = []
-    budget = PASSAGE_TRIANGLES.get(module, PASSAGE_TRIANGLES_ELSE)
-    if len(triangles) > budget:
-        found.append(f'{module}: {len(triangles)} triangles, over the {budget} a passage piece may have')
-    found += _broken(module, triangles, _within(f'its size is {width:g} × {depth:g} × {height:g}',
-                                                x=(-width / 2, width / 2), y=(-depth / 2, depth / 2),
-                                                z=(-PASSAGE_SINK_M, height)))
-    loose = []
-    for corners in triangles:
-        middle = tuple(sum(corner[axis] for corner in corners) / 3 for axis in range(3))
-        loose += [point for point in (*corners, middle)
-                  if WALK_LOW_M < point[2] < WALK_HIGH_M and not _over_passage(point, contract)]
-    if loose:
-        found.append(f'{module}: {len(loose)} point(s) in the walk zone (z 0.05..2.2) over no solid grown 0.05, '
-                     f'e.g. {_quote(loose[:EXAMPLES])}')
+    low = [min(corner[axis] for corners in triangles for corner in corners) for axis in range(3)]
+    high = [max(corner[axis] for corners in triangles for corner in corners) for axis in range(3)]
+    sides = [high[axis] - low[axis] for axis in range(3)]
+    size = contract['size']
+    if any(side > want * (1 + CC0_SIZE_SHARE) for side, want in zip(sides, size)) or \
+            all(side < want * (1 - CC0_SIZE_SHARE) for side, want in zip(sides, size)):
+        found.append(f'{module}: {" × ".join(f"{side:.2f}" for side in sides)}, not within its size '
+                     f'{" × ".join(f"{want:g}" for want in size)}')
+    middle = ((low[0] + high[0]) / 2, (low[1] + high[1]) / 2, low[2])
+    if any(abs(value) > TOUCH_M for value in middle):
+        found.append(f'{module}: its foot\'s middle at {_quote([middle])}, not at 0, 0, 0')
+    if len(triangles) > contract['budget']:
+        found.append(f"{module}: {len(triangles)} triangles, over its budget of {contract['budget']}")
+    worn = {catalog.PARTS[part] if part < len(catalog.PARTS) else part for part in parts}
+    found += [f'{module}: no face in {part}, a part it names' for part in contract['parts'] if part not in worn]
+    found += [f'{module}: a face in {part}, a part it does not name' for part in sorted(map(str, worn))
+              if part not in contract['parts']]
+    inward = [held for held, box in map(_held, _pieces(triangles)) if held < -CC0_INWARD_SHARE * box - 1e-9]
+    if inward:
+        found.append(f'{module}: {len(inward)} of its loose pieces wind inward (one a volume of {min(inward):.4f} m³ '
+                     'about its middle)')
     return found
+
+
+def _pieces(triangles):
+    """The triangles' loose pieces, each its triangles: two sharing an edge are of one piece, as in Blender."""
+    parent = list(range(len(triangles)))
+
+    def root(index):
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    first = {}
+    for index, corners in enumerate(triangles):
+        for one, other in zip(corners, corners[1:] + corners[:1]):
+            parent[root(index)] = root(first.setdefault(frozenset((tuple(one), tuple(other))), index))
+    pieces = {}
+    for index, corners in enumerate(triangles):
+        pieces.setdefault(root(index), []).append(corners)
+    return list(pieces.values())
+
+
+def _held(triangles):
+    """The volume a piece's faces wind about its own middle, and its box's: the pack's y runs south, Blender's north,
+    so mirrored back a face that winds outward adds to it (exact closed, the sign alone open, none for a flat sheet)."""
+    low = [min(corner[axis] for corners in triangles for corner in corners) for axis in range(3)]
+    high = [max(corner[axis] for corners in triangles for corner in corners) for axis in range(3)]
+    centre = [(low[axis] + high[axis]) / 2 for axis in range(3)]
+    held = 0.0
+    for corners in triangles:
+        a, b, c = ((x - centre[0], centre[1] - y, z - centre[2]) for x, y, z in corners)
+        held += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                 + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6
+    return held, math.prod(high[axis] - low[axis] for axis in range(3))
 
 
 def problems(module, triangles, water=()):
@@ -501,10 +534,8 @@ def problems(module, triangles, water=()):
     piece = catalog.piece_of(module)
     if piece is not None:
         return kit_problems(module, piece, triangles)
-    if module in catalog.PASSAGE_MODULES:
-        return passage_problems(module, catalog.PASSAGE_MODULES[module], triangles)
     landmark = catalog.landmark(module)
     if landmark is None:
-        return [f'{module}: neither a kit piece, a landmark nor a passage piece in content/dungeon']
+        return [f'{module}: neither a kit piece nor a landmark in content/dungeon']
     edges = water_edges(triangles, water)
     return landmark_problems(landmark, triangles) + ([_water_problem(module, edges)] if edges else [])

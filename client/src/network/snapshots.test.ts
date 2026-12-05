@@ -92,12 +92,13 @@ test('the player’s own fighter sent as what changed is laid over the one held,
   const own = { player: 9, acknowledged: 1, fighter: held } as unknown as SeenPlayer;
   kept.whole(snapshot(10n, { players: [own] }));
   const changes = { bits: Uint8Array.from([0b0000_0011, 0, 0, 0b0010_0000]), numbers: Float64Array.from([5, 6, 7]) };
-  const sent = { player: 9, acknowledged: 2, fighter: null, changes } as unknown as SeenPlayer;
+  const sent = { player: 9, acknowledged: 2, fighter: null, changes, work: 2 } as unknown as SeenPlayer;
   const whole = kept.whole(snapshot(11n, { base: 10n, players: [sent] }));
   const fighter = whole?.players[0]?.fighter;
   assert.deepEqual([fighter?.[0], fighter?.[1], fighter?.[2], fighter?.[29]], [5, 6, 2, 7]);
   assert.equal(whole?.players[0]?.body.x, 5, 'its body read again from it');
   assert.equal('changes' in (whole?.players[0] ?? {}), false);
+  assert.equal(whole?.players[0]?.work, 2, 'the act they are at kept');
   const fresh = new SnapshotKeeper();
   fresh.whole(snapshot(10n));
   assert.equal(fresh.whole(snapshot(11n, { base: 10n, players: [sent] })), null, 'no fighter held to lay them over');
@@ -128,48 +129,15 @@ test('a foe sent as what changed is laid over the numbers held, a companion stil
 test('a foe sent as what changed keeps the name it stands under, which crosses each time it does', () => {
   const kept = new SnapshotKeeper();
   const numbers = new Float64Array(GLANCE_FLOATS + 21);
-  kept.whole(snapshot(10n, { foes: [{ ...foeOf(6, numbers), name: 'The Warden of the Fissure' }] }));
+  kept.whole(snapshot(10n, { foes: [{ ...foeOf(6, numbers), name: 'The Tithe Reeve' }] }));
   const bits = new Uint8Array(Math.ceil(numbers.length / 8));
   bits[0] = 1;
   const changes = { bits, numbers: Float64Array.from([3]) };
-  const sent = { ...foeOf(6, new Float64Array(numbers.length)), changes, name: 'The Warden of the Fissure' };
+  const sent = { ...foeOf(6, new Float64Array(numbers.length)), changes, name: 'The Tithe Reeve' };
   const whole = kept.whole(snapshot(11n, { base: 10n, foes: [sent] }));
-  assert.equal(whole?.foes[0]?.name, 'The Warden of the Fissure');
+  assert.equal(whole?.foes[0]?.name, 'The Tithe Reeve');
   const still = kept.whole(snapshot(12n, { base: 11n }));
-  assert.equal(still?.foes[0]?.name, 'The Warden of the Fissure', 'and one not sent stands as it stood');
-});
-
-test("a snapshot that leaves out the zone's events has them as its base had them, counted on", () => {
-  const kept = new SnapshotKeeper();
-  const raid = {
-    kind: 2,
-    phase: 1,
-    ground: [100, 0, 10],
-    radius: 30,
-    ticksLeft: 600,
-    nextKind: 1,
-    nextGround: [0, -100, 10],
-    nextTicks: 7200,
-    stage: 1,
-    stages: 3,
-    progress: 1000,
-    needed: 1000,
-    heroic: 1,
-    heroicTicks: 5,
-    bonus: true,
-    marks: [{ kind: 3, id: 1, at: [92, -4, 10], health: 1, state: 1 }],
-    nextWaveTicks: 0,
-  } as const;
-  kept.whole(snapshot(10n, { public: raid }));
-  const whole = kept.whole(snapshot(20n, { base: 10n, public: null }));
-  assert.deepEqual(
-    whole?.public,
-    { ...raid, ticksLeft: 590, heroicTicks: 0 },
-    'its countdowns run down, the rest held',
-  );
-  const sent = { ...raid, phase: 2 };
-  assert.deepEqual(kept.whole(snapshot(21n, { base: 20n, public: sent }))?.public, sent, 'sent: as sent');
-  assert.equal(kept.whole(snapshot(22n, { public: null }))?.public, null, 'built on none: none');
+  assert.equal(still?.foes[0]?.name, 'The Tithe Reeve', 'and one not sent stands as it stood');
 });
 
 test('the ships parked by a land room’s island are the base’s while a snapshot built on it sends none, and none once a whole one does', () => {

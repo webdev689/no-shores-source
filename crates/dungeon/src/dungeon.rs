@@ -15,8 +15,8 @@ use crate::{CELL_M, Cell, SIDES, Side};
 
 /// Blocks a dungeon grows to, fewest and most, each count as likely; and the share of dungeons whose last block is
 /// laid in the style below.
-pub const BLOCKS: (usize, usize) = (2, 5);
-/// Blocks an Elite Dungeon grows to: four or five, longer than a patrol's.
+pub const BLOCKS: (usize, usize) = (3, 5);
+/// Blocks an Elite Dungeon grows to: four or five, never the fewest a dungeon may grow to.
 pub const ELITE_BLOCKS: (usize, usize) = (4, 5);
 /// A doorway's frame: the opening's half width, the jambs' depth into the corridor, and the lintel's underside (m).
 pub const DOORWAY_HALF_M: f64 = 0.8;
@@ -126,6 +126,21 @@ pub struct Dungeon {
     pub warrens: Vec<(usize, usize)>,
     /// A mission's pit in its end room (`pit.rs`): only a linear way digs one.
     pub pit: Option<crate::Pit>,
+    /// The great spaces in the middle of its chain (`spaces.rs`), each crossed on its ledges.
+    pub spaces: Vec<crate::Space>,
+    /// An Elite Dungeon's seal arenas (`arenas.rs`), by their rooms, along the walk.
+    pub arenas: Vec<usize>,
+    /// What a hit brings down (`collapses.rs`), the corridor cells rubble blocks (`rubble.rs`), and the secret alcoves
+    /// behind cracked walls, by their rooms (`alcoves.rs`).
+    pub collapses: Vec<crate::Collapse>,
+    pub rubble: Vec<usize>,
+    pub alcoves: Vec<usize>,
+    /// What its rooms hold worth stopping at (`dress.rs`): its murals, statues and relics.
+    pub murals: Vec<crate::Mural>,
+    pub statues: Vec<crate::Statue>,
+    pub relics: Vec<crate::Relic>,
+    /// Its hand-built chamber (`chamber.rs`), where one fits.
+    pub chamber: Option<crate::Chamber>,
 }
 
 impl Dungeon {
@@ -229,12 +244,13 @@ impl Dungeon {
         }
     }
 
-    /// The corners a room's pillars stand on: every second inner corner of a hewn room (no cave) at least
+    /// The corners a room's pillars stand on: every second inner corner of a hewn room (no cave, no arena) at least
     /// PILLAR_ROOM_CELLS each way, all four cells round it the room's own and no open air over them, since a gallery's
     /// hall rises there; each corner and the room's ceiling.
     pub(crate) fn pillars_of(&self, number: usize) -> Vec<[f64; 3]> {
         let room = &self.rooms[number];
-        if room.width < PILLAR_ROOM_CELLS || room.depth < PILLAR_ROOM_CELLS || room.shape == Shape::Cave {
+        let small = room.width < PILLAR_ROOM_CELLS || room.depth < PILLAR_ROOM_CELLS;
+        if small || room.shape == Shape::Cave || self.arenas.contains(&number) || self.in_chamber(number) {
             return Vec::new();
         }
         let first = room.storey * self.plane();
@@ -376,8 +392,9 @@ impl Dungeon {
     /// The wall a worm bored hollow, drawn on the lane `hollow:<seed>` so it is the same for the same seed: a room
     /// cell's side on rock, in a room off the main way where one has such a side (else in any room but the way in's
     /// and the end), never the hidden vault, that is neither the exit door nor the return portal, nor a stone's, nor
-    /// holds a torch, in a cell no prop, fixture or set piece stands in, so nothing hangs before it. It changes nothing
-    /// of the dungeon. None for a dungeon with no such wall.
+    /// holds a torch, in a cell no prop, fixture, set piece or collapse stands in, so nothing hangs before it; never an
+    /// alcove's, a room set apart (a great space's floor, an arena, a chamber) or one no walk reaches. It changes
+    /// nothing of the dungeon. None for a dungeon with no such wall.
     #[must_use]
     pub fn hollow_wall(&self, seed: u32) -> Option<WallDoor> {
         let doors = [(self.way_in.cell, self.way_in.side), (self.portal.cell, self.portal.side)];
@@ -396,6 +413,8 @@ impl Dungeon {
             self.props.iter().any(|prop| self.cell_at(prop.at) == cell)
                 || self.fixtures.iter().any(|fixture| self.cell_at(fixture.at) == cell)
                 || self.landmarks.iter().any(|placed| placed.cells.contains(&cell))
+                || self.collapses.iter().any(|collapse| self.cell_at(collapse.struck_middle()) == cell)
+                || self.holds_solid(cell)
         };
         let walls = |room: usize| {
             let found = &self.rooms[room];
@@ -410,6 +429,7 @@ impl Dungeon {
         };
         let rooms: Vec<usize> = (0..self.rooms.len())
             .filter(|&room| room != self.way_in.room && room != self.end && Some(room) != self.hidden)
+            .filter(|&room| !self.alcoves.contains(&room) && !self.set_apart(room) && self.rooms[room].walk != u32::MAX)
             .collect();
         let off_way = |room: &usize| !self.rooms[*room].cells.iter().any(|cell| self.main_way.contains(cell));
         let off: Vec<WallDoor> = rooms.iter().filter(|room| off_way(room)).flat_map(|&room| walls(room)).collect();
@@ -429,8 +449,9 @@ impl Dungeon {
 
     /// What a body runs into beside the rock, each (min x, min y, max x, max y, bottom, top), absolute: every
     /// doorway's two jambs, up to its ceiling, then every pillar, then every prop's solid (a hanging has none), then
-    /// every fixture's, then every landmark's, then a mission pit's. Each stands on the floor of the storey its top is
-    /// over.
+    /// every fixture's, then every great space's sights' (`sights.rs`), then every mural's, statue's and relic's
+    /// (`dress.rs`), then a chamber's, then every landmark's, then a mission pit's. A sights' or a chamber's solid
+    /// stands from its own bottom in one storey, every other on the floor of the storey under its top.
     #[must_use]
     pub fn boxes(&self) -> Vec<[f64; 6]> {
         let mut boxes = Vec::with_capacity(self.frames.len() * 2 + self.pillars.len());
@@ -439,18 +460,19 @@ impl Dungeon {
                 boxes.push(self.frame_box(frame, along));
             }
         }
-        let mut solids: Vec<[f64; 5]> = self
-            .pillars
-            .iter()
-            .map(|&[x, y, top]| [x - PILLAR_HALF_M, y - PILLAR_HALF_M, x + PILLAR_HALF_M, y + PILLAR_HALF_M, top])
-            .collect();
-        solids.extend(self.props.iter().filter_map(|prop| prop.solid));
-        solids.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid));
-        solids.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()));
-        solids.extend(self.pit.iter().map(crate::Pit::solid));
-        boxes.extend(solids.into_iter().map(|[min_x, min_y, max_x, max_y, top]| {
+        let standing = |[min_x, min_y, max_x, max_y, top]: [f64; 5]| {
             [min_x, min_y, max_x, max_y, crate::storey_floor(self.storey_under(top)), top]
-        }));
+        };
+        let pillar =
+            |&[x, y, top]: &[f64; 3]| [x - PILLAR_HALF_M, y - PILLAR_HALF_M, x + PILLAR_HALF_M, y + PILLAR_HALF_M, top];
+        boxes.extend(self.pillars.iter().map(pillar).map(standing));
+        boxes.extend(self.props.iter().filter_map(|prop| prop.solid).map(standing));
+        boxes.extend(self.fixtures.iter().filter_map(|fixture| fixture.solid).map(standing));
+        boxes.extend(self.spaces.iter().flat_map(|space| space.sights.solids.iter().copied()));
+        boxes.extend(self.dress_solids().map(standing));
+        boxes.extend(self.chamber.iter().flat_map(|chamber| chamber.boxes(crate::ChamberStands::Solid)));
+        boxes.extend(self.landmarks.iter().flat_map(|placed| placed.solids.iter().copied()).map(standing));
+        boxes.extend(self.pit.iter().map(crate::Pit::solid).map(standing));
         boxes
     }
 
@@ -462,6 +484,13 @@ impl Dungeon {
         let props = self.props.iter().filter(|prop| prop.solid.is_some()).count();
         let fixtures = self.fixtures.iter().filter(|fixture| fixture.solid.is_some()).count();
         (0..jambs, first..first + props + fixtures)
+    }
+
+    /// Which of `boxes` are the great spaces' sights', which stand from their own bottoms (`sights.rs`).
+    #[must_use]
+    pub fn sights_boxes(&self) -> core::ops::Range<usize> {
+        let first = self.jamb_and_loose_boxes().1.end;
+        first..first + self.spaces.iter().map(|space| space.sights.solids.len()).sum::<usize>()
     }
 
     /// The storey a point at a height is in, or a solid with that top stands on: the highest floor at or under it.

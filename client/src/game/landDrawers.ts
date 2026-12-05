@@ -9,10 +9,8 @@ import { townGround } from '../city/townGround.ts';
 import { layoutFollower, type NodeLayout } from '../layout/layouts.ts';
 import { planOfLayouts, plantedOf } from '../layout/layoutPlan.ts';
 import { groundPainter } from './groundPainter.ts';
-import { PatrolBreakablesView } from './patrolBreakables.ts';
 import { landSampler, patchArea } from '../nature/ground.ts';
 import { GroundChanges } from '../nature/groundChanges.ts';
-import type { HeightAt } from '../overworld/ground.ts';
 import { MeadowView } from '../nature/meadowView.ts';
 import { MEADOW_BIOMES } from '../nature/meadowField.ts';
 import { NatureView } from '../nature/natureView.ts';
@@ -26,7 +24,6 @@ import type { Drawer, GameScene } from './scene.ts';
 import { withWrecks } from './wrecks.ts';
 import { cityPlantings } from './cityPlants.ts';
 import { grassShare } from './graphicsChoices.ts';
-import { clearedForWorks, forgetWorksCleared, onWorksCleared } from './titheWorks.ts';
 
 /** The town's plans and the forged props' tables, shared by every landmass's city and layouts. */
 export interface CityAssets {
@@ -45,7 +42,7 @@ export interface LandDrawers {
 }
 
 /** How many times a port city's tier distances the layouts' city changes tiers at: its props and buildings stand
- *  whole to 1.4 km, not a city's `NEAR_M`, as a patrol zone's few pieces stand far apart across open land, where a
+ *  whole to 1.4 km, not a city's `NEAR_M`, as a layout's few pieces stand far apart across open land, where a
  *  hulk or a ruin fading in at 600 m is seen to. */
 const LAYOUT_TIER_SCALE = 1400 / NEAR_M;
 /** How far round the eye layouts are drawn, metres, and how far the eye moves before they are gathered again. */
@@ -66,7 +63,6 @@ function layoutDrawer(
   assets: Promise<CityAssets | null>,
   painter: ReturnType<typeof groundPainter>,
   rebuilt: () => void,
-  ground?: HeightAt,
 ): {
   drawer: Drawer;
   view: CityView;
@@ -74,7 +70,6 @@ function layoutDrawer(
   release(): void;
 } {
   const view = new CityView(gpu, undefined, LAYOUT_TIER_SCALE);
-  const breaks = new PatrolBreakablesView(gpu, ground);
   let [tables, coming] = [null as CityTables | null, true];
   let planted = plantedOf([], TILE_M);
   void assets.then((loaded) => (tables = loaded?.tables ?? null)).finally(() => (coming = false));
@@ -82,9 +77,7 @@ function layoutDrawer(
   // once the modules it stands have come (or failed), and only the latest asked.
   let [asked, fetching, released] = [0, false, false];
   const follow = layoutFollower(layouts, LAYOUT_REACH_M, LAYOUT_REGATHER_M, painter.paint, (near) => {
-    const plan = planOfLayouts(near, true);
-    if (tables) breaks.set(near, tables, climate);
-    else breaks.clear();
+    const plan = planOfLayouts(near);
     const whole = () => {
       planted = plantedOf(near, TILE_M);
       rebuilt();
@@ -93,7 +86,7 @@ function layoutDrawer(
     const asking = ++asked;
     if (plan && built) {
       fetching = true;
-      loadModulesFirst(modulesStood(plan.works))
+      loadModulesFirst(modulesStood([...plan.works, ...plan.social.solids]))
         .then(() => {
           if (asking !== asked || released) return;
           fetching = false;
@@ -114,7 +107,6 @@ function layoutDrawer(
       prepare: (shot) => {
         follow([shot.eye[0], shot.eye[1]], tables !== null);
         view.prepare();
-        breaks.prepare(shot);
         // Its tables or its modules still coming, or the city of the layouts near the eye still being built: not
         // drawn yet; nor the ground under them before it is first painted.
         if (coming || fetching || view.underWay) standIn('city');
@@ -122,18 +114,15 @@ function layoutDrawer(
       },
       castInto: (pass, fromEye, shot, time, shadow) => {
         view.castInto(pass, fromEye, shot, time, shadow);
-        breaks.castInto(pass, fromEye, shot, time, shadow);
       },
       drawInto: (pass, fromEye, shot, time, shadow) => {
         view.drawInto(pass, fromEye, shot, time, shadow);
-        breaks.drawInto(pass, fromEye, shot, time, shadow);
       },
     },
     release: () => {
       released = true;
       painter.release();
       view.clear();
-      breaks.clear();
     },
   };
 }
@@ -202,29 +191,19 @@ export function landDrawers(
         )
       : null;
   const laid = painter
-    ? layoutDrawer(
-        gpu,
-        landmass.layouts,
-        climate,
-        assets,
-        painter,
-        () => changes.change(null),
-        // The ground as drawn, its close patch exact; the landmass's coarse grid past it.
-        (x, y) => scene.groundAt(x, y) ?? landmass.heightAt(x, y),
-      )
+    ? layoutDrawer(gpu, landmass.layouts, climate, assets, painter, () => changes.change(null))
     : null;
   // The pads are kept clear from the first frame; the city's and the layouts' solids and yards too once built.
-  // A crown reaching `reach` keeps off the city's and the layouts' ground by it; the pads and the works by their own.
+  // A crown reaching `reach` keeps off the city's and the layouts' ground by it; the pads by their own.
   const cleared = (x: number, y: number, reach = 0) =>
-    landmass.cleared(x, y) ||
-    (city?.cleared(x, y, reach) ?? false) ||
-    (laid?.view.cleared(x, y, reach) ?? false) ||
-    clearedForWorks(x, y);
-  // A story mission's works clear their ground as their mouth is laid, and nature grows again round them.
-  const unhearWorks = onWorksCleared((area) => changes.change([area]));
+    landmass.cleared(x, y) || (city?.cleared(x, y, reach) ?? false) || (laid?.view.cleared(x, y, reach) ?? false);
   const nature = biome ? new NatureView(gpu) : null;
   const meadow = biome && MEADOW_BIOMES.has(biome) ? new MeadowView(gpu, undefined, grassShare) : null;
-  const cityPlanted = cityPlantings(plan?.social.plants ?? [], biome ?? '');
+  // The city's trees and bushes, and every explore hub's town's, its great oak's crown among them.
+  const cityPlanted = cityPlantings(
+    [...(plan?.social.plants ?? []), ...landmass.layouts.flatMap((layout) => layout.hub?.plants ?? [])],
+    biome ?? '',
+  );
   // Nature is updated once a frame, for its shadow's pass and its own alike.
   let updatedFor: Float32Array | null = null;
   const keepNature = (view: NatureView, fromEye: Float32Array, shot: Shot, time: number, shadow: ShadowMap) => {
@@ -244,10 +223,7 @@ export function landDrawers(
       unchanged: changes.unchanged,
       sample,
       cleared,
-      planted: (tileX: number, tileY: number) =>
-        [...(laid?.planted(tileX, tileY) ?? []), ...cityPlanted(tileX, tileY)].filter(
-          ({ at }) => !clearedForWorks(at[0], at[1]),
-        ),
+      planted: (tileX: number, tileY: number) => [...(laid?.planted(tileX, tileY) ?? []), ...cityPlanted(tileX, tileY)],
       groundColour: land.ground,
     };
     view.update({ fromEye, eye: shot.eye, exaggeration: 1, time }, ground, shadow);
@@ -271,8 +247,6 @@ export function landDrawers(
     ready: () => cityStands,
     release: () => {
       released = true;
-      unhearWorks();
-      forgetWorksCleared();
       city?.clear();
       laid?.release();
       nature?.destroy();

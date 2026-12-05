@@ -10,6 +10,8 @@ import {
   EMBER_S,
   MOTIONS,
   MOVING_DYES,
+  SHIMMER_PERIOD,
+  SHIMMER_SPEED,
   STRIKE_LIT,
   STRIKE_S,
   SUN_S,
@@ -73,26 +75,31 @@ function sparkAt(column: number, lane: number, wide: number, high: number, time:
   } as const;
 }
 
-test('each of the four dyes the owner set moving moves as the owner chose, and no other dye moves', () => {
-  assert.deepEqual(MOVING_DYES, ['stormcaller_blue', 'lamplighter_gold', 'veiled_dusk', 'drowned-embers']);
+test('each of the dyes set moving moves as chosen, and no other dye moves', () => {
+  assert.deepEqual(MOVING_DYES, ['stormcaller_blue', 'lamplighter_gold', 'veiled_dusk', 'drowned-embers', 'moonscale']);
   assert.deepEqual(
     MOVING_DYES.map((id) => MOTIONS[motionOf(id) - 1]),
-    ['lightning', 'sun', 'shadow', 'embers'],
+    ['lightning', 'sun', 'shadow', 'embers', 'shimmer'],
   );
   for (const each of COSMETICS) assert.equal(motionOf(each.id) > 0, MOVING_DYES.includes(each.id), each.id);
   for (const none of [null, undefined, 'no such dye']) assert.equal(motionOf(none), 0);
 });
 
+test('every motion the content names for a dye is one the page draws', () => {
+  for (const each of COSMETICS)
+    if (each.moves) assert.ok((MOTIONS as readonly string[]).includes(each.moves), `${each.id} ${each.moves}`);
+});
+
 test('a mark keeps its motion and step, is drawn and is never a still texel, and clears to a whole texel', () => {
   const seen = new Set<number>();
-  for (let motion = 1; motion <= 4; motion++)
+  for (let motion = 1; motion <= MOTIONS.length; motion++)
     for (let step = 0; step < 16; step++) {
       const alpha = markAlpha(motion, step);
       assert.ok(alpha >= 128 && alpha < 255, `${motion} ${step} is drawn and not still`);
       assert.deepEqual(markOf(alpha), [motion, step]);
       seen.add(alpha);
     }
-  assert.equal(seen.size, 64);
+  assert.equal(seen.size, MOTIONS.length * 16);
   for (const plain of [0, 127, 254, 255]) assert.equal(markOf(plain), null);
   const pixels = Uint8Array.from([1, 2, 3, markAlpha(2, 7), 4, 5, 6, 255, 0, 0, 0, 0]);
   assert.equal(marksOf(pixels), 2, 'the sun alone');
@@ -158,6 +165,13 @@ test('the shadow drifts slowly but plainly: some six texels in a second and a ha
   assert.deepEqual(shadowDrift(0), [0, 0]);
   assert.deepEqual(shadowDrift(1.5), [6, 3]);
   assert.deepEqual(shadowDrift(DYE_WRAP_S - 1e-6), [959, 479]);
+});
+
+test('the shimmer sweeps a texel at a time, twelve a second, coming round every 96, whole over the wrap', () => {
+  const band = (time: number) => TIMING.shimmerAt({ time });
+  assert.deepEqual([band(0), band(1), band(1.05), band(7.99), band(8)], [0, 12, 12, 95, 0]);
+  assert.equal(band(DYE_WRAP_S - 1e-6), SHIMMER_PERIOD - 1);
+  assert.equal((DYE_WRAP_S * SHIMMER_SPEED) % SHIMMER_PERIOD, 0, 'whole over the wrap');
 });
 
 test("every motion is whole over the clock's wrap: a spark in flight as the clock wraps stays where it was", () => {

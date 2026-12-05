@@ -144,7 +144,7 @@ fn market(frame: &Frame, laid: &mut Laid, north: [f64; 2]) {
 
 /// A sign at every stall, fixed at the stall's `sign` socket (on the post at its counter's end, standing out across
 /// its front so it reads from along the court), its device the keeper's (`shop-sign-<keeper>`).
-pub(super) fn signs(laid: &mut Laid) {
+pub(crate) fn signs(laid: &mut Laid) {
     let stalls = [
         ("stall-mage", "shop-sign-mage"),
         ("stall-vault", "shop-sign-vault"),

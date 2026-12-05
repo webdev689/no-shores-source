@@ -1,5 +1,5 @@
 //! A navmesh baked a slice at a time, for a room that must not spend a whole bake in one tick (some 150 ms over a
-//! patrol's ground): a band of the ground's rows sampled a slice, then the solid voxelised, its open field, that
+//! node's ground): a band of the ground's rows sampled a slice, then the solid voxelised, its open field, that
 //! eroded, the links tried a few at a slice, the regions, the firing spots, the outlines, and the polys: each slice
 //! some 15 ms at most natively. Every slice does the same work in the same order as a bake at once, so the mesh is
 //! the same to the bit, however many ticks it is spread over.
@@ -23,7 +23,7 @@ pub struct Baking {
     colliders: Vec<Collider>,
     bounds: Bounds,
     agent: Agent,
-    anchor: Option<[f64; 3]>,
+    anchors: Vec<[f64; 3]>,
     climbed: bool,
     over_sea: bool,
     stage: Stage,
@@ -82,40 +82,40 @@ impl Baking {
     /// `NavMesh::bake_on`'s bake, a slice at a time: the ground is the terrain each `step` is handed.
     #[must_use]
     pub fn on(blocks: &[Block], bounds: Bounds, agent: &Agent) -> Self {
-        Self::of(colliders(blocks), bounds, agent, (None, true), false, sampling())
+        Self::of(colliders(blocks), bounds, agent, (Vec::new(), true), false, sampling())
     }
 
     /// `NavMesh::bake`'s, on open ground at 0.
     #[must_use]
     pub fn flat(blocks: &[Block], bounds: Bounds, agent: &Agent) -> Self {
-        Self::of(colliders(blocks), bounds, agent, (None, true), false, Stage::Voxelising { ground: None })
+        Self::of(colliders(blocks), bounds, agent, (Vec::new(), true), false, Stage::Voxelising { ground: None })
     }
 
     /// `NavMesh::bake_over_sea`'s.
     #[must_use]
     pub fn over_sea(blocks: &[Block], bounds: Bounds, agent: &Agent) -> Self {
-        Self::of(colliders(blocks), bounds, agent, (None, true), true, Stage::Voxelising { ground: None })
+        Self::of(colliders(blocks), bounds, agent, (Vec::new(), true), true, Stage::Voxelising { ground: None })
     }
 
     /// `NavMesh::bake_anchored`'s.
-    pub(crate) fn anchored(blocks: &[Block], bounds: Bounds, agent: &Agent, anchor: [f64; 3]) -> Self {
-        Self::of(colliders(blocks), bounds, agent, (Some(anchor), false), false, sampling())
+    pub(crate) fn anchored(blocks: &[Block], bounds: Bounds, agent: &Agent, anchors: &[[f64; 3]]) -> Self {
+        Self::of(colliders(blocks), bounds, agent, (anchors.to_vec(), false), false, sampling())
     }
 
     /// `NavMesh::bake_colliders`'s.
     pub(crate) fn colliders(colliders: &[Collider], bounds: Bounds, agent: &Agent) -> Self {
-        Self::of(colliders.to_vec(), bounds, agent, (None, true), false, Stage::Voxelising { ground: None })
+        Self::of(colliders.to_vec(), bounds, agent, (Vec::new(), true), false, Stage::Voxelising { ground: None })
     }
 
     fn of(
         colliders: Vec<Collider>,
         bounds: Bounds,
         agent: &Agent,
-        (anchor, climbed): (Option<[f64; 3]>, bool),
+        (anchors, climbed): (Vec<[f64; 3]>, bool),
         over_sea: bool,
         stage: Stage,
     ) -> Self {
-        Self { colliders, bounds, agent: *agent, anchor, climbed, over_sea, stage }
+        Self { colliders, bounds, agent: *agent, anchors, climbed, over_sea, stage }
     }
 
     /// Does the next slice of the bake, the ground read from `ground` while it is sampled; the mesh once it is whole,
@@ -156,7 +156,7 @@ impl Baking {
             }
             Stage::Partitioning { ground, mut field, links } => {
                 let joins = links::joins(&field, &links);
-                regions::partition(&mut field, &joins, self.anchor, self.over_sea);
+                regions::partition(&mut field, &joins, &self.anchors, self.over_sea);
                 Stage::Spotting { ground, field, links }
             }
             Stage::Spotting { ground, field, links } => {

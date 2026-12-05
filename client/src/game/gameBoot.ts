@@ -17,6 +17,7 @@ import { EventPropsDraw } from './eventPropsDraw.ts';
 import { FigureView } from './figureView.ts';
 import { gearScreenOpen } from './gearScreen.ts';
 import { arriving, type Flow } from './flow.ts';
+import { forestAsked } from '../network/forestLink.ts';
 import { StoryHost } from './prologue/host.ts';
 import { warmStoryShips } from './prologue/storyStart.ts';
 import { wakeOnGesture } from './uiSounds.ts';
@@ -52,7 +53,9 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   wakeOnGesture();
   devOnlyIgnored(location.search);
   const asked = new URLSearchParams(location.search).get('at');
-  // With `?at=` the page goes straight to a node; otherwise the story opens the game behind a tap to start.
+  // With `?at=` the page goes straight to a node; otherwise the story opens the game behind a tap to start. Playing
+  // alone, `&forest=` goes on from a hub town into the block of its forest at that depth (`forestLink.ts`).
+  const forestDepth = forestAsked(location.search);
   let flow: Flow = asked === null ? { mode: 'story' } : arriving(FIRST_NODE, 'Overlook');
   // The HUD starts veiled for loading; the story's tap to start stands in front of its loading instead.
   hud.veil(flow.mode === 'loading' ? flow.words : null);
@@ -70,7 +73,7 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
   // The interface the game draws itself, once its face is read, alone until the game's frames begin.
   const ui = new DrawnInterface(gpu, canvas, stack);
   const figureView = new FigureView(gpu);
-  /** The public events' props, drawn from the list the event's view sets each frame. */
+  /** The event props, drawn from the list the place's view sets each frame. */
   const eventProps = new EventPropsDraw(gpu);
   const shipModels = new ShipModels(openHull(gpu, SEA_SHIPS));
   const shipLights = new ShipLights(gpu);
@@ -135,6 +138,7 @@ export async function bootGame(gpu: Gpu, canvas: HTMLCanvasElement, shipScale: (
     stack,
     ui,
     flow,
+    forestDepth,
     story,
     rooms,
     link,

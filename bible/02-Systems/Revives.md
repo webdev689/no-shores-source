@@ -10,6 +10,8 @@ code:
   - crates/room/src/checkpoints.rs#Checkpoint
   - crates/room/src/checkpoints.rs#doorway_of
   - crates/room/src/checkpoints.rs#holds_ground
+  - crates/room/src/checkpoints.rs#landing_of
+  - crates/room/src/checkpoints.rs#give_up_landings
   - crates/room/src/encounters.rs#court_start_over
   - client/src/game/footRevive.ts#reviveHere
   - client/src/game/footRevive.ts#fallenOf
@@ -18,8 +20,8 @@ code:
 # Revives
 
 A player who falls in a fight lies where they fell until another player revives them or they respawn, as in Destiny
-([[Fallen Players Are Revived as in Destiny]]). A respawn stands them near where they fell in a patrol zone and at
-the last checkpoint in a dungeon or a mission
+([[Fallen Players Are Revived as in Destiny]]). A respawn stands them near where they fell in a world boss's node
+and at the last checkpoint in a dungeon or a mission
 ([[Activities Keep Checkpoints, and Patrol Zones Respawn the Player Near Where They Fell]]). The numbers and words are
 Claude's ([[Revives, Respawns and Relogs as Claude Shapes Them]]). The room judges all of it ([[Server]]); the page
 shows what the room says.
@@ -39,7 +41,7 @@ shows what the room says.
   Respawn is pressed; nothing stands them up unasked, but in a room with no section (the Test Ground, the prologue's
   wreck), whose page never asks. Where they stand (`stand_again`):
   - At their activity's checkpoint, once one is won (below).
-  - In a patrol zone or a world boss's node, near where they fell (`near_where_fell`): of the section's spawns and the
+  - In a world boss's node, near where they fell (`near_where_fell`): of the section's spawns and the
     points every 25 m along the node's ways (`ALONG_M`), each 8 m or more inside the section with room for a body, the
     one nearest the fall with no living foe within 25 m, facing where they fell; where a foe stands by every one, the
     spawn nearest them.
@@ -57,6 +59,13 @@ shows what the room says.
   (`holds_ground`) a band or group whose fall won a checkpoint holds its ground: it does not stand again while anyone is
   in the room. In a shared room it stands again as any group does, and its checkpoint falls back to the one won before
   it ([[Enemies]], "Standing again").
+- **A great space's landings** (`landing_of`; Claude's calls in [[The Vast Dungeons as Claude Builds Them]]). A
+  dungeon lays a checkpoint at each of a great space's two landings, facing into the space at its way in and out of
+  it at its way out. Each is won for good once a living player's feet stand on the ground within half a cell (1.6 m)
+  across and 1 m up or down of it, so a missed leap costs the space, not the run. A dungeon's checkpoints rank by the
+  step of the main way a walk to their ground leaves it at (`progress`), so none won before a space outranks its far
+  landing. A band standing again, in a shared room or at an Abyss wipe, gives up every landing won farther along than
+  its own checkpoint (`give_up_landings`), so no fallen player stands past it.
 - **Darkness zones** (`darkness_for`). A body lying on a cell of an Elite Dungeon's Court while its Boss stands, at
   Elite or Abyss (`court_dark`; at Normal the Court is no darkness zone: a company down there stands again by its own
   asks at the Court's checkpoint, and the Court runs on as it stood), or anywhere in an Abyss run with no revive left,
@@ -101,13 +110,13 @@ shows what the room says.
   revived Ada", "Checkpoint reached", and "Your company fell. Back to the checkpoint".
 - **Standing again**, revived or respawned, the player's figure arrives as a respawn does
   ([[Players Arrive as Destiny's Transmat Does, Unexplained]]).
-- **Scripted players** (the public events' bots, `&bots=`, and the rules' agreement runs) ask to respawn every tick,
+- **Scripted players** (the rules' agreement runs) ask to respawn every tick,
   so they stand again as soon as they may.
 
 ## Limits
 
 - A fallen player who leaves and comes back within two minutes stays down (`left.rs`), and asks again; onto a deck
   they come whole, and in an Abyss run their body is kept by the run.
-- The points near a patrol's fall are laid only from the ways the node's file names; a page playing alone writes them
-  into its own node file from the layout, as the bake does.
+- The points near a world boss's fall are laid only from the ways the node's file names; a page playing alone writes
+  them into its own node file from the layout, as the bake does.
 - Nothing yet speeds a revive or raises a fallen player alone (Destiny 1's Fireborn had no match here).

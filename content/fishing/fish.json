@@ -1,0 +1,391 @@
+{
+  "about": "The fish, in the order they cross the wire: each one's waters (shore, deck or any; a climate band of cold, mild, warm or any), its hours (any or night), its weather (any or storm), whether it bites only in a school, its rarity, how hard it fights (0 to 1), its rests between darts (seconds) and their speed, and its size in centimetres.",
+  "rarity": {
+    "common": 100,
+    "uncommon": 35,
+    "rare": 10,
+    "legendary": 3
+  },
+  "fish": [
+    {
+      "id": "grey_char",
+      "name": "Grey Char",
+      "place": "shore",
+      "band": "cold",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.3,
+      "rest": [
+        1.4,
+        2.6
+      ],
+      "speed": 1.0,
+      "size": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "frostjaw_cod",
+      "name": "Frostjaw Cod",
+      "place": "shore",
+      "band": "cold",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.15,
+      "rest": [
+        1.6,
+        2.8
+      ],
+      "speed": 0.8,
+      "size": [
+        35,
+        80
+      ]
+    },
+    {
+      "id": "ice_pike",
+      "name": "Ice Pike",
+      "place": "shore",
+      "band": "cold",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "uncommon",
+      "fight": 0.55,
+      "rest": [
+        1.0,
+        2.0
+      ],
+      "speed": 1.3,
+      "size": [
+        50,
+        110
+      ]
+    },
+    {
+      "id": "pale_sturgeon",
+      "name": "Pale Sturgeon",
+      "place": "shore",
+      "band": "cold",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "rare",
+      "fight": 0.8,
+      "rest": [
+        2.0,
+        3.4
+      ],
+      "speed": 0.7,
+      "size": [
+        100,
+        220
+      ]
+    },
+    {
+      "id": "saltmere_herring",
+      "name": "Saltmere Herring",
+      "place": "shore",
+      "band": "mild",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.1,
+      "rest": [
+        1.4,
+        2.6
+      ],
+      "speed": 1.2,
+      "size": [
+        18,
+        30
+      ]
+    },
+    {
+      "id": "copper_bream",
+      "name": "Copper Bream",
+      "place": "shore",
+      "band": "mild",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.3,
+      "rest": [
+        1.4,
+        2.4
+      ],
+      "speed": 1.0,
+      "size": [
+        25,
+        50
+      ]
+    },
+    {
+      "id": "mud_eel",
+      "name": "Mud Eel",
+      "place": "shore",
+      "band": "mild",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "uncommon",
+      "fight": 0.5,
+      "rest": [
+        0.8,
+        1.6
+      ],
+      "speed": 1.4,
+      "size": [
+        40,
+        90
+      ]
+    },
+    {
+      "id": "ghost_carp",
+      "name": "Ghost Carp",
+      "place": "shore",
+      "band": "mild",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "rare",
+      "fight": 0.65,
+      "rest": [
+        1.8,
+        3.0
+      ],
+      "speed": 0.9,
+      "size": [
+        50,
+        100
+      ]
+    },
+    {
+      "id": "sandfin_mullet",
+      "name": "Sandfin Mullet",
+      "place": "shore",
+      "band": "warm",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.15,
+      "rest": [
+        1.4,
+        2.6
+      ],
+      "speed": 1.1,
+      "size": [
+        25,
+        45
+      ]
+    },
+    {
+      "id": "reef_snapper",
+      "name": "Reef Snapper",
+      "place": "shore",
+      "band": "warm",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.35,
+      "rest": [
+        1.2,
+        2.4
+      ],
+      "speed": 1.0,
+      "size": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "parrot_wrasse",
+      "name": "Parrot Wrasse",
+      "place": "shore",
+      "band": "warm",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "uncommon",
+      "fight": 0.45,
+      "rest": [
+        1.0,
+        2.2
+      ],
+      "speed": 1.2,
+      "size": [
+        30,
+        70
+      ]
+    },
+    {
+      "id": "sunscale_grouper",
+      "name": "Sunscale Grouper",
+      "place": "shore",
+      "band": "warm",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "rare",
+      "fight": 0.75,
+      "rest": [
+        2.0,
+        3.2
+      ],
+      "speed": 0.8,
+      "size": [
+        60,
+        140
+      ]
+    },
+    {
+      "id": "silver_mackerel",
+      "name": "Silver Mackerel",
+      "place": "deck",
+      "band": "any",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.2,
+      "rest": [
+        1.0,
+        2.0
+      ],
+      "speed": 1.4,
+      "size": [
+        25,
+        45
+      ]
+    },
+    {
+      "id": "bluefin_bonito",
+      "name": "Bluefin Bonito",
+      "place": "deck",
+      "band": "any",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "common",
+      "fight": 0.4,
+      "rest": [
+        0.9,
+        1.8
+      ],
+      "speed": 1.5,
+      "size": [
+        40,
+        80
+      ]
+    },
+    {
+      "id": "lantern_squid",
+      "name": "Lantern Squid",
+      "place": "deck",
+      "band": "any",
+      "hours": "night",
+      "weather": "any",
+      "school": false,
+      "rarity": "uncommon",
+      "fight": 0.35,
+      "rest": [
+        1.2,
+        2.2
+      ],
+      "speed": 1.1,
+      "size": [
+        30,
+        60
+      ]
+    },
+    {
+      "id": "pale_swordfish",
+      "name": "Pale Swordfish",
+      "place": "deck",
+      "band": "any",
+      "hours": "any",
+      "weather": "any",
+      "school": false,
+      "rarity": "rare",
+      "fight": 0.85,
+      "rest": [
+        1.0,
+        2.0
+      ],
+      "speed": 1.6,
+      "size": [
+        150,
+        300
+      ]
+    },
+    {
+      "id": "gilded_albacore",
+      "name": "Gilded Albacore",
+      "place": "deck",
+      "band": "any",
+      "hours": "any",
+      "weather": "any",
+      "school": true,
+      "rarity": "rare",
+      "fight": 0.7,
+      "rest": [
+        0.9,
+        1.8
+      ],
+      "speed": 1.5,
+      "size": [
+        70,
+        130
+      ]
+    },
+    {
+      "id": "moonscale_eel",
+      "name": "Moonscale Eel",
+      "place": "any",
+      "band": "any",
+      "hours": "night",
+      "weather": "any",
+      "school": false,
+      "rarity": "rare",
+      "fight": 0.6,
+      "rest": [
+        0.8,
+        1.6
+      ],
+      "speed": 1.4,
+      "size": [
+        60,
+        140
+      ]
+    },
+    {
+      "id": "storm_marlin",
+      "name": "Storm Marlin",
+      "place": "deck",
+      "band": "any",
+      "hours": "any",
+      "weather": "storm",
+      "school": false,
+      "rarity": "legendary",
+      "fight": 0.95,
+      "rest": [
+        0.8,
+        1.6
+      ],
+      "speed": 1.8,
+      "size": [
+        200,
+        400
+      ]
+    }
+  ]
+}

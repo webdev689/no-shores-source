@@ -38,11 +38,9 @@ export interface Controlled {
   readonly manage: () => void;
   readonly leaveHelm: () => void;
   readonly takeHelm: () => void;
-  readonly goThrough: () => void;
   /** Does what the island's panel's chosen entry does (`islandPanel.ts`), its first's with none chosen. */
   readonly landAt: (id: string | null) => void;
-  /** Closes a panel standing in the island's tiles' place (a patrol zone's map of its landing zones); whether one
-   *  stood. */
+  /** Closes a panel standing in the island's tiles' place; whether one stood. */
   readonly islandBack: () => boolean;
 }
 
@@ -119,7 +117,6 @@ export function listenForControls(game: Controlled): void {
     // No key breaks a travel's fade: the player has the ship again once it has arrived.
     if (sea?.travelling) return;
     // The legend's key is the map's wherever it is up, at the helm too, where the map takes every key; Set sail first.
-    // On foot, with the land's map up, the confirm and the turning keys pick a landing zone and travel there.
     const mapUp = playing.helmMap.shown;
     const mapKey = escape
       ? 'escape'
@@ -168,7 +165,6 @@ export function listenForControls(game: Controlled): void {
       sea.sighted?.ask('repair');
     else if (acts('use') && flow.mode === 'sea' && sea?.fight && fightAsk(sea) === 'board') input.lock();
     else if (acts('use') && sea?.aboard.walking) game.takeHelm();
-    else if (acts('use') && flow.mode === 'foot' && playing.through) game.goThrough();
     else if (acts('use') && flow.mode === 'foot') playing.foot?.use();
     // Over the island's tiles, as no window above them hears it; a tile the keys or the pad focused is pressed by the
     // interface itself, so Enter acts once.

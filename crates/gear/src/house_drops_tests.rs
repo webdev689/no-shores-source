@@ -1,5 +1,5 @@
-//! A house's pieces in the loot: one in ten of the Magic and Rare pieces a Vestige of the world or a dungeon (a
-//! patrol's, the Elite and Abyss Dungeons', the sea's and the Breaches') opens to is a piece of the player's pledged
+//! A house's pieces in the loot: one in ten of the Magic and Rare pieces a Vestige of the world or a dungeon (the
+//! Elite and Abyss Dungeons', the sea's and the Breaches') opens to is a piece of the player's pledged
 //! house, its four armour pieces and its weapons, at the rarity and level opened, the rest of a dungeon's its own sets;
 //! none for a player not pledged, and never a ware.
 

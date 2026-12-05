@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-12-02
-status: in force
+status: replaced
 ---
 # The Saltgrass Downs Gets a Design Pass Toward Destiny 2's EDZ Look
 
@@ -27,3 +27,5 @@ The owner's word after [[The Patrol Zone's Drawing Faults Are Fixed]], and the a
 - How is Claude's to call, each call the owner's to change.
 
 Links: [[Game]], [[Land]], [[Sky]], [[Cities]], [[Forged Models]], [[Nature]], [[Layouts]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Saltgrass Downs goes.

@@ -3,6 +3,7 @@
     python3 -I tools/rewrap/test_rewrap.py
 """
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -113,6 +114,15 @@ class Comments(unittest.TestCase):
         after = wrapped(text, 0, False).split('\n')
         self.assertTrue(after[-2].endswith('short'))
         self.assertEqual(after[-1], 'wind = 3')
+
+
+class Command(unittest.TestCase):
+    def test_file_names_get_the_usage_rather_than_a_wait_on_input(self):
+        script = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rewrap.py')
+        run = subprocess.run([sys.executable, '-I', script, 'bible/Home.md'], stdin=subprocess.PIPE,
+                             capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn('cargo xtask repo | python3 -I tools/rewrap/rewrap.py', run.stderr)
 
 
 if __name__ == '__main__':

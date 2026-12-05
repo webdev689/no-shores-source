@@ -130,13 +130,6 @@ pub(crate) fn worth_of(kind: u8) -> Option<Worth> {
 }
 
 impl Room {
-    /// The patrol zone whose dyes a foe felled here may drop, by its node's id: the zone's own room's (the one whose
-    /// public events are its zone's), or the zone a patrol's dungeon belongs to; none anywhere else.
-    #[must_use]
-    pub fn felled_zone(&self) -> Option<&str> {
-        self.public.as_ref().map(|public| public.zone).or(self.run.as_ref().and_then(|run| run.zone.as_deref()))
-    }
-
     /// A blow as gear's power makes it against its defender: a player's swing on a foe by the Attack of the loadout
     /// it struck with (`striking`), a foe's on a player by their Defense; both by their levels. The Grace it takes and
     /// the Grace it costs a guard are the weapon's own.
@@ -252,29 +245,31 @@ impl Room {
         }
     }
 
+    /// Pays a foe's kill as `pay_kill_by` does, felled by no Art's spell.
+    #[cfg(test)]
+    pub(crate) fn pay_kill(&mut self, defender: FighterId) {
+        self.pay_kill_by(defender, None);
+    }
+
     /// Pays a foe's kill to every player who struck it within its last ten seconds, or whose companion did, throwing
     /// out what it drops for each, and tells each one's quest log and triumphs, with the chance at the island's emblem
     /// off a ship's deck and out of a sea dungeon, and at the world's unique furniture for a foe of the Grey Tithe or
-    /// the Lattice felled in the world; off a ship's deck its XP also pays their officers
-    /// ashore and the Abyss boon's share, and the kill counts toward their bounties. On a boarded deck, or from a
-    /// defence tried again, a kill drops no Vestige or item: the hold, or the first try, is the loot. A foe of the
-    /// room's own garrison, not a wave's or a quest's, counts each player paid as having fought it, for its clear
-    /// (`clears.rs`).
-    pub(crate) fn pay_kill(&mut self, defender: FighterId) {
+    /// the Lattice felled in the world; off a ship's deck its XP also pays their officers ashore and the Abyss boon's
+    /// share, and the kill counts toward their bounties. On a boarded deck, or from a tail's alarm stood again, a kill
+    /// drops no Vestige or item. A foe of the room's own garrison, not a wave's or a quest's, counts each player paid
+    /// as having fought it, for its clear (`clears.rs`). `art` is the player whose Art's spell felled it and that Art's
+    /// number, if one did, whose quests hear so.
+    pub(crate) fn pay_kill_by(&mut self, defender: FighterId, art: Option<(PlayerId, u8)>) {
         let Some(Foe { fighter, brain, level, struck_by, .. }) = self.foes.get(&defender).cloned() else { return };
         let Some(worth) = worth_of(brain.role() as u8) else { return };
         let at = [fighter.body.x, fighter.body.y, fighter.body.z];
         let week = gear::clock::week_of(self.minute);
         let felled = Feat::Felled { faction: brain.foe_type.faction, rank: brain.rank as u8, island: self.island };
         let deck = matches!(self.floor, crate::Floor::Deck(_));
-        // A defence tried again stands foes that drop nothing (`steps.rs`).
+        // A tail's alarm stood again stands foes that drop nothing (`steps_kinds.rs`).
         let spoilless = self.quests.spoilless.contains(&defender);
         let rank = brain.rank as u8;
         let garrison = self.garrison.iter().any(|post| !post.arrival && post.standing.contains(&defender));
-        // Bountiful's share more Vestiges, in a passage zone that runs it.
-        let bountiful = self.current(passage::Current::Bountiful).map(|strength| passage::zone::BOUNTIFUL * strength);
-        // A passage zone's foe pays its share of a kill: the passages pay through their caches.
-        let share = if self.zone().is_some() { gear::lamps::KILL_SHARE } else { 1.0 };
         // The week's dungeon run again pays its share to one who has had its first clear this week.
         let weekly = self.run.as_ref().and_then(|run| match run.pays {
             crate::run::Pays::Week { weekly, .. } => Some(weekly),
@@ -287,13 +282,14 @@ impl Room {
         fields.extend(island.map(|island| ("island", island)));
         let waking = self.breach_gate.as_ref().is_some_and(|gate| gate.foes.contains(&defender));
         // The world's unique furniture: a foe of the Grey Tithe or the Lattice felled out of every dungeon, Breach and
-        // its gate, off a ship's deck and not in a defence tried again.
+        // its gate, off a ship's deck and not of a tail's alarm stood again.
         let tithe_or_lattice =
             matches!(brain.foe_type.faction, ::foes::factions::GREY_TITHE | ::foes::factions::LATTICE);
         let world_foe = tithe_or_lattice && self.source.is_world() && !deck && !spoilless && !waking;
         // shortcut: the one Breach's id; name the run's own once a second Breach is built.
         fields.extend((self.breach.is_some() || waking).then_some(("breach", gear::breach::DROWNED_VALE.id)));
-        let zone = self.felled_zone().map(str::to_owned);
+        let forest = self.forest_hub().map(str::to_owned);
+        fields.extend(forest.as_deref().map(|forest| ("forest", forest)));
         for (player, (tick, hand)) in struck_by {
             if self.clock.saturating_sub(tick) > SHARE_TICKS {
                 continue;
@@ -301,14 +297,14 @@ impl Room {
             let dice = self.dice(player);
             let Some(found) = self.players.get_mut(&player) else { continue };
             let character = &mut found.character;
-            let share = weekly.map_or(share, |weekly| character.week_share(week, weekly));
+            let share = weekly.map_or(1.0, |weekly| character.week_share(week, weekly));
             let reward = character.reward_share(worth, (rank, level), Some(hand), (self.difficulty, share));
             character.count(&Moment::new("felled", &fields));
             if let Some(island) = island {
                 character.felled_on(island, rank, &dice);
             }
-            if let Some(zone) = &zone {
-                character.felled_in(zone, rank, &dice);
+            if let Some(forest) = &forest {
+                character.felled_in_forest(forest, rank, &dice);
             }
             if world_foe {
                 let (lesser, great) = gear::furniture::WORLD_UNIQUE;
@@ -318,15 +314,11 @@ impl Room {
             let looted = deck || spoilless;
             let source = self.source;
             let spoils = crate::drops::laid(character, |character| {
-                let mut vestiges = if looted {
+                if looted {
                     Vec::new()
                 } else {
                     character.loot_share((rank, level), (self.difficulty, share), source, &dice)
-                };
-                if let Some(share) = bountiful.filter(|_| !looted) {
-                    vestiges.extend(character.loot_more(share, rank, level, source, &dice));
                 }
-                vestiges
             });
             // A ship's deck is no island: what is felled there counts toward no land bounty and earns no boon.
             if !deck {
@@ -340,11 +332,11 @@ impl Room {
             if !spoilless {
                 self.drop_spoils(player, spoils, rank, at, &dice);
             }
-            self.tell_kill(player, brain.foe_type.name, rank, [at[0], at[1]]);
+            let art = art.filter(|(by, _)| *by == player).map(|(_, art)| art);
+            self.tell_kill(player, brain.foe_type.name, rank, [at[0], at[1]], art);
             if !deck {
                 self.saw(player, &felled);
             }
-            self.passage_kill(player, hand);
             self.quest_kill(player, brain.foe_type.number);
         }
     }

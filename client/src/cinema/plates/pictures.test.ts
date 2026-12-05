@@ -10,9 +10,7 @@ import { OVERSCAN, reelsOf, viewRect } from './reel.ts';
 const [WIDTH, HEIGHT] = [384, 216];
 
 test('every plate the story names has a drawer, and the introduction names all nine', async () => {
-  const story = JSON.parse(
-    await readFile(new URL('../../../../content/story/underDowns.json', import.meta.url), 'utf8'),
-  );
+  const story = JSON.parse(await readFile(new URL('../../../../content/story/actOne.json', import.meta.url), 'utf8'));
   const reels = reelsOf(story, PICTURE_KEYS);
   const named = Object.values(reels).flatMap((reel) => reel.plates.map((plate) => plate.picture));
   assert.ok(named.length > 0, 'the story holds a reel');
@@ -59,9 +57,7 @@ for (const [key, { draw }] of Object.entries(PICTURES))
   });
 
 test("Thule's broken seal lies wholly between the reel's bars all through the orders' pan", async () => {
-  const story = JSON.parse(
-    await readFile(new URL('../../../../content/story/underDowns.json', import.meta.url), 'utf8'),
-  );
+  const story = JSON.parse(await readFile(new URL('../../../../content/story/actOne.json', import.meta.url), 'utf8'));
   const plate = reelsOf(story, PICTURE_KEYS).orders?.plates[0];
   assert.ok(plate, 'the orders reel has its plate');
   const [width, height] = [1920, 1080];

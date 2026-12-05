@@ -22,7 +22,7 @@ pub(crate) fn planned() -> &'static (land::ground::Ground, Plan) {
 }
 
 /// The plan's ground as the movement rules read it.
-struct Ground<'plan>(&'plan land::ground::Ground);
+pub(crate) struct Ground<'plan>(pub(crate) &'plan land::ground::Ground);
 
 impl movement::Terrain for Ground<'_> {
     fn height_at(&self, x: f64, y: f64) -> f64 {
@@ -30,11 +30,7 @@ impl movement::Terrain for Ground<'_> {
     }
 }
 
-pub(super) fn ring_bounds(ring: &[[f64; 2]]) -> [f64; 4] {
-    ring.iter().fold([f64::MAX, f64::MAX, f64::MIN, f64::MIN], |[west, north, east, south], &[x, y]| {
-        [west.min(x), north.min(y), east.max(x), south.max(y)]
-    })
-}
+pub(crate) use crate::explore_hub::ring_bounds;
 
 #[test]
 fn every_keeper_has_a_stall_of_their_own_and_shape_eight_places() {
@@ -540,5 +536,19 @@ fn the_cabinetmaker_keeps_a_counter_beside_the_tailors_the_catalogues_pieces_sto
     for name in ["planter", "bench", "potted-tree"] {
         let near = stood_named(plan, name).iter().any(|solid| apart([solid.at[0], solid.at[1]], station.keeper) < 5.0);
         assert!(near, "a {name} of the catalogue behind the keeper");
+    }
+}
+
+#[test]
+fn the_angler_keeps_one_counter_served_before_it_and_clear_of_every_other() {
+    let (_, plan) = planned();
+    let anglers: Vec<_> = plan.social.stations.iter().filter(|station| station.kind == StationKind::Angler).collect();
+    assert_eq!(anglers.len(), 1, "one Angler, in Overlook's hub");
+    let station = anglers[0];
+    let apart = |one: [f64; 2], two: [f64; 2]| libm::hypot(one[0] - two[0], one[1] - two[1]);
+    assert!((2.0..3.0).contains(&apart(station.keeper, station.counter)), "behind the counter, served before it");
+    // Every other counter stands well clear, so E at hers asks only of her.
+    for other in plan.social.stations.iter().filter(|other| other.kind != StationKind::Angler) {
+        assert!(apart(other.counter, station.counter) > 8.0, "{:?} too near", other.kind);
     }
 }

@@ -77,6 +77,7 @@ fn a_drop_stays_where_it_was_thrown_from_behind_a_thin_wall_off_a_drop_or_past_t
         ring: vec![[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]],
         spawns: vec![],
         falls_kill: false,
+        fall_zones: Vec::new(),
     });
     assert_eq!(room.rest_at(from, north), from, "not past the section's ring");
 }
@@ -86,22 +87,23 @@ fn a_drop_thrown_onto_a_low_landmark_rests_within_its_players_reach() {
     // Each a dungeon holding a lake, a pool, a dais or an altar's steps: solids nobody may stand on, low enough that a
     // throw passes over them.
     let mut tried = 0;
-    for (patrol, number) in [("whitewind-tundra", 1), ("lion-grasslands", 2), ("bogmire-sloughs", 2)] {
-        let (seed, style) = dungeon::of_patrol(patrol, number);
+    for (key, number) in [("whitewind-tundra", 1), ("lion-grasslands", 2), ("bogmire-sloughs", 2)] {
+        let (seed, style) = crate::test_dungeons::drawn(key, number);
         let dungeon = Dungeon::forge(seed, style);
-        let room = Room::dungeon(patrol, number, Some((10, 14))).expect("a patrol's dungeon");
+        let room = crate::test_dungeons::shared(key, number, Some((10, 14))).expect("a dungeon");
         for placed in &dungeon.landmarks {
             for &[min_x, min_y, max_x, max_y, top] in &placed.solids {
-                if top > TUNING.step || max_x - min_x < 2.0 {
+                let floor = dungeon::storey_floor(dungeon.storey_under(top));
+                if top - floor > TUNING.step || max_x - min_x < 2.0 {
                     continue;
                 }
-                // Felled a half-width off its west edge, the drop thrown straight across it, east.
-                let from = [min_x - TUNING.radius - 0.01, (min_y + max_y) / 2.0, 0.0];
+                // Felled a half-width off its west edge on its floor, the drop thrown straight across it, east.
+                let from = [min_x - TUNING.radius - 0.01, (min_y + max_y) / 2.0, floor];
                 let at = room.rest_at(from, core::f64::consts::FRAC_PI_2);
                 let depth = room.floor.depth_in_solid(at[0], at[1], at[2]);
                 assert!(
                     depth <= PICK_UP_REACH - TUNING.radius,
-                    "{patrol} {}: {at:?} lies {depth} m in",
+                    "{key} {}: {at:?} lies {depth} m in",
                     placed.landmark.module
                 );
                 tried += 1;
@@ -130,9 +132,9 @@ fn beside_a_north_wall(room: &Room, dungeon: &Dungeon) -> Option<([f64; 3], [f64
 
 #[test]
 fn a_reeve_felled_beside_a_wall_leaves_his_drops_on_the_floor_where_his_slayer_takes_them() {
-    let (seed, style) = dungeon::of_patrol("saltgrass-downs", 0);
+    let (seed, style) = crate::test_dungeons::drawn("saltgrass-downs", 0);
     let dungeon = Dungeon::forge(seed, style);
-    let mut room = Room::dungeon("saltgrass-downs", 0, Some((10, 14))).expect("a patrol's dungeon");
+    let mut room = crate::test_dungeons::shared("saltgrass-downs", 0, Some((10, 14))).expect("a dungeon");
     let (fallen, slayer) = beside_a_north_wall(&room, &dungeon).expect("open floor along a north wall");
     let player = room.join().expect("room for a player");
     let stand = |room: &mut Room, at: [f64; 2]| {

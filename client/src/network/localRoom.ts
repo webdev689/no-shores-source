@@ -11,16 +11,6 @@ export interface Furnishing {
   readonly nodes: readonly CourseNode[];
 }
 
-/** A dev page's play of its own room (`publicBots.ts` `BotPlay`, behind `&speed=` and `&bots=`), never a built
- *  page's: how many ticks a frame (0 for the page's clock), the players it joins as the room opens, their inputs
- *  before each tick, and its reading of each tick's snapshot, which answers whether the frame's ticks stop there. */
-export interface RoomPlay {
-  readonly speed: number;
-  open(door: RoomDoor, player: number): void;
-  inputs(door: RoomDoor): void;
-  heard(snapshot: Snapshot): boolean;
-}
-
 /** A room in the page itself, for playing alone: the same room crate the servers run, in its own WebAssembly, ticked
  *  by the page's clock, its snapshots handed on as a server's would be. */
 export class LocalRoom implements RoomLink {
@@ -32,8 +22,8 @@ export class LocalRoom implements RoomLink {
   private carry = 0;
   /** The world's minute the room was last told, which turns the day's wares and brings Shape and takes him away. */
   private minute = -1;
-  /** Minutes the room's clock stands ahead of the world's: none but for the dev address that starts a public event at
-   *  once (`&public=`) or stands the clock at a minute (`&minute=`). */
+  /** Minutes the room's clock stands ahead of the world's: none but for the dev address that stands the clock at a
+   *  minute (`&minute=`). */
   private readonly minuteShift: number;
   /** The moment (ms since 1970) a development page holds the room's world time still at (`&hour=`); null lets it
    *  run. */
@@ -53,20 +43,15 @@ export class LocalRoom implements RoomLink {
   arms: readonly number[] | null = null;
   arts: ArtState | null = null;
   artLevels: readonly number[] | null = null;
-  private readonly play: RoomPlay | null;
 
   private constructor(
     door: RoomDoor,
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void,
     player = door.join(),
-    {
-      minuteShift = 0,
-      play = null,
-      held = null,
-    }: { minuteShift?: number; play?: RoomPlay | null; held?: number | null } = {},
+    { minuteShift = 0, held = null }: { minuteShift?: number; held?: number | null } = {},
   ) {
-    // A room that takes no player (a passage shifted, a locked node's, a full one) opens to none, as a server's
+    // A room that takes no player (a forest's block turned, a locked node's, a full one) opens to none, as a server's
     // closes on them.
     if (player === 0) throw new Error(door.refusal() ?? 'the room is full');
     this.door = door;
@@ -78,8 +63,6 @@ export class LocalRoom implements RoomLink {
     this.player = player;
     const welcome = readFromRoom(door.joined(this.player));
     this.epoch = welcome?.kind === 'joined' ? welcome.epoch : 0;
-    this.play = play;
-    play?.open(door, this.player);
   }
 
   /** Tells the room the world's minute whenever it has turned, as the servers' rooms are told it. */
@@ -108,6 +91,24 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
+  /** A home's or a cabin's room, opened as `open` on its walled floor and made a dwelling (`Room::make_dwelling`): its
+   *  players keep their own characters, and one coming in stands on its floor, under any storey over it. */
+  static openDwelling(
+    module: WebAssembly.Module | WebAssembly.Instance,
+    spawn: { readonly x: number; readonly y: number },
+    blocks: readonly CourseBlock[],
+    snapshot: (snapshot: Snapshot) => void,
+    gear: (gear: GearMessage) => void,
+  ): LocalRoom {
+    // Made a dwelling before its player joins, as a server's is before anyone comes in, or they stand on its top.
+    const door = startRoomDoor(module);
+    if (!door.open(spawn, blocks)) throw new Error('the course is not one a room can stand on');
+    if (!door.makeDwelling()) throw new Error('the room is not one a dwelling can be');
+    door.epoch(Date.now());
+    door.furnish(null, []);
+    return new LocalRoom(door, snapshot, gear);
+  }
+
   /** Opens a room on a course laid over the open sea, as a wreck's decks are (`LocalRoom.open`, with no stall or
    *  nodes): its foes walk the blocks alone, as the sea under them is no ground. */
   static openOverSea(
@@ -123,12 +124,11 @@ export class LocalRoom implements RoomLink {
   }
 
   /** Opens a node's room from its file's text (as the bake writes it) from the compiled `room-wasm` module, its player
-   *  joined at its first spawn, or before entrance `entrance`'s door, or at `at` (a landing zone chosen), as the
+   *  joined at its first spawn, or before entrance `entrance`'s door, or at `at` (a spot asked, a home's door), as the
    *  servers put a player who asked for one; the player's own gear goes to `gear`. Its
    *  garrison stands at the voyage's `seas` (0 Normal, 1 Elite, 2 Abyss), as the server's room does. With `foeAsks`
    *  the player may ask it for foes, to try a fight on the node's land; with `minuteShift` its clock stands that many
-   *  minutes ahead, with `held` (ms since 1970) its world time and minute stand still there, and `play` plays it (a
-   *  dev page's alone). */
+   *  minutes ahead, and with `held` (ms since 1970) its world time and minute stand still there. */
   static openNode(
     module: WebAssembly.Module,
     nodeText: string,
@@ -140,7 +140,6 @@ export class LocalRoom implements RoomLink {
       at,
       seas = 0,
       minuteShift = 0,
-      play = null,
       held = null,
     }: {
       gear?: (gear: GearMessage) => void;
@@ -148,7 +147,6 @@ export class LocalRoom implements RoomLink {
       at?: readonly [number, number];
       seas?: number;
       minuteShift?: number;
-      play?: RoomPlay | null;
       held?: number | null;
     } = {},
   ): LocalRoom {
@@ -161,57 +159,40 @@ export class LocalRoom implements RoomLink {
     // An entrance the room does not have is an ordinary join, as the servers take it.
     const player = (entrance === undefined ? 0 : door.joinAt(entrance)) || door.join();
     if (at && entrance === undefined) door.putPlayer(player, at[0], at[1]);
-    return new LocalRoom(door, snapshot, gear, player, { minuteShift, play, held });
+    return new LocalRoom(door, snapshot, gear, player, { minuteShift, held });
   }
 
-  /** Opens dungeon `number` of a patrol from the patrol's node file's text, from the compiled `room-wasm` module, its
-   *  player joined at its way in, its garrison at the voyage's `seas` as the patrol's; the player's own gear goes to
-   *  `gear`. */
-  static openDungeon(
-    module: WebAssembly.Module,
-    patrolText: string,
-    number: number,
-    snapshot: (snapshot: Snapshot) => void,
-    gear: (gear: GearMessage) => void = () => undefined,
-    seas = 0,
-  ): LocalRoom {
-    const door = startRoomDoor(module);
-    const opened = door.openDungeon(patrolText, number) && door.difficulty(seas);
-    if (!opened) throw new Error('the dungeon is not one a room can stand in');
-    return new LocalRoom(door, snapshot, gear);
-  }
-
-  /** Opens a dungeon's run from its ask and a patrol's dungeon's from its patrol's node file's text too (as
+  /** Opens a dungeon's run from its ask, and a story mission's on land from its land node's file's text too (as
    *  `RoomDoor.openRun` reads them) from the compiled `room-wasm` module, its player joined at its way in; the player's
    *  own gear goes to `gear`. */
   static openRun(
     module: WebAssembly.Module,
     ask: string,
-    patrolText: string,
+    nodeText: string,
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void = () => undefined,
   ): LocalRoom {
     const door = startRoomDoor(module);
-    if (!door.openRun(ask, patrolText)) throw new Error('the run is not one a room can stand in');
+    if (!door.openRun(ask, nodeText)) throw new Error('the run is not one a room can stand in');
     return new LocalRoom(door, snapshot, gear);
   }
 
-  /** Opens a passage zone's room from its ask (`open_passage`'s JSON: the island, the week of its web, the zone, the
-   *  route and the minute) from the compiled `room-wasm` module, its player joined at its arrival; the player's own
-   *  gear goes to `gear`. */
-  static openPassage(
+  /** Opens a block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week of its
+   *  forest, the depth and the minute) from the compiled `room-wasm` module, its player joined at its arrival; the
+   *  player's own gear goes to `gear`. */
+  static openForest(
     module: WebAssembly.Module,
     ask: string,
     snapshot: (snapshot: Snapshot) => void,
     gear: (gear: GearMessage) => void = () => undefined,
   ): LocalRoom {
     const door = startRoomDoor(module);
-    if (!door.openPassage(ask)) throw new Error('the passage is not one a room can stand in');
+    if (!door.openForest(ask)) throw new Error('the forest is not one a room can stand in');
     door.epoch(Date.now());
     return new LocalRoom(door, snapshot, gear);
   }
 
-  /** Opens a Breach's run from its ask (`open_breach`'s JSON: its gate's patrol zone, its tier and the Unix minute it
+  /** Opens a Breach's run from its ask (`open_breach`'s JSON: its gate's zone, its tier and the Unix minute it
    *  opens) from the compiled `room-wasm` module, its player joined at its arrival; a development page's alone. */
   static openBreach(
     module: WebAssembly.Module,
@@ -262,15 +243,15 @@ export class LocalRoom implements RoomLink {
     return new LocalRoom(door, snapshot, gear);
   }
 
-  /** The player's character as the room would keep it (JSON), carried alone into the next passage zone's room. */
+  /** The player's character as the room would keep it (JSON), carried alone into the next forest's block's room. */
   keptCharacter(): string | null {
     return this.door.character(this.player);
   }
 
   /** Gives the player the character `kept` that the room left before was keeping, its ammunition full with `fill`, as
-   *  each passage zone arrived in fills it (`fillsAmmo`): whether it took. */
+   *  each block arrived in fills it (`fillsAmmo`): whether it took. */
   restore(kept: string, fill = true): boolean {
-    return this.door.restoreJoined(this.player, kept, null, null, fill);
+    return this.door.restoreJoined(this.player, kept, null, fill);
   }
 
   /** The word on its island `id` of the sea this room is, as an island's room opens on it; empty if none stands. */
@@ -358,16 +339,12 @@ export class LocalRoom implements RoomLink {
     this.door.takeBlock(block);
   }
 
-  /** Ticks the room as many whole ticks as `seconds` and what was carried make (or its play's `speed`), handing on
-   *  each tick's snapshot. */
+  /** Ticks the room as many whole ticks as `seconds` and what was carried make, handing on each tick's snapshot. */
   pump(seconds: number): void {
     this.keepMinute();
-    const speed = this.play?.speed ?? 0;
-    // Half a tick over, so rounding never takes one of `speed`'s ticks away.
-    this.carry = speed > 0 ? (speed + 0.5) * this.door.tickSeconds : this.carry + seconds;
+    this.carry += seconds;
     while (this.carry >= this.door.tickSeconds) {
       this.carry -= this.door.tickSeconds;
-      this.play?.inputs(this.door);
       this.door.tick();
       // A held room's world time is stood back by the tick it ran on, so its night and its light never move.
       this.ticks += 1;
@@ -380,12 +357,7 @@ export class LocalRoom implements RoomLink {
       }
       const message = readFromRoom(this.door.snapshot(this.player));
       const whole = message?.kind === 'snapshot' ? this.kept.whole(message) : null;
-      if (!whole) continue;
-      this.snapshot(whole);
-      if (this.play?.heard(whole)) {
-        this.carry = 0;
-        break;
-      }
+      if (whole) this.snapshot(whole);
     }
   }
 }

@@ -1,4 +1,4 @@
-//! The Waking: a Breach's opening, fought at its gate in the patrol zone, in view of everyone there.
+//! The Waking: a Breach's opening, fought at its gate in its zone, in view of everyone there.
 //! The host tells the room which players
 //! came launched for which run, at which tier: their company. One company at a time holds the gate: the first whose
 //! living player steps onto a mooring stone while it is free. Its moorings held at once fill the Spire; fewer let it
@@ -69,7 +69,7 @@ pub struct Inside {
     pub heard: u64,
 }
 
-/// A Breach's gate in its patrol zone, and its Waking.
+/// A Breach's gate in its zone, and its Waking.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Gate {
     /// Where the gate's module stands and its quarter turns.
@@ -146,7 +146,7 @@ impl Gate {
 }
 
 impl Room {
-    /// The patrol room stands a Breach's gate: its module where the layout stood it.
+    /// The zone's room stands a Breach's gate: its module where the layout stood it.
     pub fn open_breach_gate(&mut self, at: [f64; 3], quarters: u8) {
         self.breach_gate = Some(Box::new(Gate { at, quarters, ..Gate::default() }));
     }
@@ -468,10 +468,9 @@ impl Room {
     }
 
     /// One of the Waking's foes: at the company's tier's level, shielded as any foe may be (`breach_shield`), dropping
-    /// nothing, hunting the nearest living player; none while the room stands as many as it may beside a running
-    /// public event's (`others_most`).
+    /// nothing, hunting the nearest living player; none while the room stands as many as it may.
     fn stand_gate_foe(&mut self, gate: &mut Gate, (number, rank): (u8, Rank), at: [f64; 3]) -> Option<FighterId> {
-        if self.living_foes() >= self.others_most() {
+        if self.living_foes() >= self.foes_most {
             return None;
         }
         let tier = gate.held_by.as_ref().and_then(|run| gate.companies.get(run)).and_then(|company| company.tier);

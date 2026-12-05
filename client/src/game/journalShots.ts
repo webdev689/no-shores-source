@@ -3,12 +3,22 @@
 // week's word and an entrance's card. The game never imports it.
 import type { GearBounty, GearState } from '../network/gearMessages.ts';
 import { item, standing, state } from '../network/gearForTests.ts';
-import { PHONE } from '../player/phone.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import type { Node } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
 import type { Interface } from '../ui/ui.ts';
-import { type EntranceCard, type KeyedModifier, QUEUED, type ThisWeek, type WeekRow } from './activityWords.ts';
+import type { Difficulty } from '../heldmap/heldMap.ts';
+import {
+  dayDungeonTier,
+  type EntranceCard,
+  type KeyedModifier,
+  levelWords,
+  QUEUED,
+  type ThisWeek,
+  type WeekRow,
+} from './activityWords.ts';
+import { onPhone } from './explore/exploreShots.ts';
+import { veilWords } from './explore/forestWays.ts';
 import { EntranceCardView } from './entranceCard.ts';
 import { openGearWindow, type View } from './gearScreen.ts';
 import { sampleGear } from './gearShots.ts';
@@ -99,7 +109,7 @@ const LAMPLIGHTERS: readonly GearBounty[] = [
 /** The Lamplighters' cape, worn. */
 const CAPE = item({ id: 40, kind: 17, bucket: 6, at: 8, rarity: 3, named: 'lamplighters_cape' });
 
-/** A level 12 character pledged to the Lamplighters, their cape worn, two roads done (the house's and the
+/** A level 12 character pledged to the Lamplighters, their cape worn, two quests done (the house's and the
  *  Stormcallers') and walking the Lamplighters' at its fifth task, with the day's board. */
 export const GEAR: GearState = state({
   level: 12,
@@ -135,43 +145,47 @@ const BURN = modifier(
 const LIGHTSWITCH = modifier('lightswitch', 'Lightswitch', 'Foes’ melee deals double damage.');
 const JUGGLER = modifier('juggler', 'Juggler', 'No ammunition drops.');
 const BRAWLER = modifier('brawler', 'Brawler', 'Melee deals 50% more damage.');
-const ISLES: readonly [string, number, number][] = [
-  ['saltgrass-downs 1', 1, 4],
-  ['highwater-fells 0', 4, 7],
-  ['elder-thicket 0', 7, 10],
-  ['ochre-wastes 0', 10, 13],
-  ['lion-grasslands 0', 13, 16],
-  ['emerald-tangle 0', 16, 19],
-  ['kurgan-plateau 2', 19, 22],
-  ['bogmire-sloughs 0', 22, 26],
-  ['whitewind-tundra 0', 26, 30],
+/** The day's three in Underbough's forest, the one forest with dungeons, as the room module draws them: the Elite's
+ *  block's name the longest a block has, and the Abyss shut to a level 12. */
+const DAY_DUNGEONS: readonly (readonly [string, number, Difficulty, readonly [number, number]])[] = [
+  ['Hartswood', 2, 'normal', [1, 4]],
+  ['The Greatpine Stand', 18, 'elite', [3, 6]],
+  ['The Fallen Hamlet', 22, 'abyss', [4, 7]],
 ];
+/** The Abyss's gate for a level 12, in the gate's own words. */
+const ABYSS_SHUT = 'Abyss seas open at level 20.';
 
 /** The day's and the week's word as the rules give it, its resets `untilDay` and `untilWeek` from now. */
 function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 * DAY + 20 * HOUR): ThisWeek {
   const taken = { state: 'Taken', standing: 'taken' } as const;
-  const shut = { state: 'Reach level 20 to enter.', shut: true, standing: 'shut' } as const;
+  const shut = (state: string) => ({ state, shut: true, standing: 'shut' }) as const;
   return {
     today: {
       day: BOARD_DAY,
       endsAt: now + untilDay,
-      pays: 'Daily at each tier, on any island: a Vestige and a richer cache.',
+      pays: 'Daily at each tier, in any forest: a Vestige and a richer cache.',
       rewards: ['vestige', 'cache'],
       modifier: BURN,
       tiers: [
-        row('Normal seas', { state: 'Not taken', standing: 'open' }),
-        row('Elite seas', taken),
-        row('Abyss seas', shut),
+        row('Normal dungeon', { state: 'Not taken', standing: 'open' }),
+        row('Elite dungeon', taken),
+        row('Abyss dungeon', shut(ABYSS_SHUT)),
       ],
-      dungeons: ISLES.map(([name, low, high]) =>
-        row(name, { about: `Levels ${low} to ${high}`, band: [low, high], yours: low <= 12 && 12 <= high }),
-      ),
+      dungeons: DAY_DUNGEONS.map(([block, depth, tier, band]) => {
+        const abyss = tier === 'abyss';
+        return row(`${veilWords(block, depth)}, ${dayDungeonTier(tier)}`, {
+          about: `Underbough’s forest · ${levelWords(band)}`,
+          band,
+          yours: !abyss && band[0] <= 12 && 12 <= band[1],
+          ...(abyss && shut(ABYSS_SHUT)),
+        });
+      }),
     },
     week: {
       endsAt: now + untilWeek,
       dungeons: [
         {
-          ...row('forsaken-cistern', { about: 'Elite Dungeon of the week · Level 26', ...shut }),
+          ...row('Forsaken Cistern', { about: 'Elite Dungeon of the week · Level 26', ...shut('Opens at level 24.') }),
           kind: 'elite',
           level: 26,
           revives: null,
@@ -182,7 +196,7 @@ function weekOf(now: number, untilDay = 20 * HOUR + 55 * 60_000, untilWeek = 2 *
           queued: QUEUED,
         },
         {
-          ...row('saltworm-warrens', { about: 'Abyss Dungeon of the week · Level 30', ...shut }),
+          ...row('Saltworm Warrens', { about: 'Abyss Dungeon of the week · Level 30', ...shut('Opens at level 28.') }),
           kind: 'abyss',
           level: 30,
           revives: 5,
@@ -226,12 +240,18 @@ export function menuShot(view: View, then: () => void = () => undefined, gear = 
   };
 }
 
-/** The Journal: three roads' cards (two done, one walked at its task) and four bounties taken beside them. */
+/** The Journal: three quests' cards (two done, one walked at its task) and four bounties taken beside them. */
 export const journalShot = menuShot('journal');
 /** The Journal with its timers dropped, as T drops them. */
 export const journalTimersShot = menuShot('journal', () => dispatchEvent(new KeyboardEvent('keydown', { key: 't' })));
 /** The Character tab at level 24, Prestige 84. */
 export const characterShot = menuShot('character', undefined, { ...sampleGear(), level: 24, prestige: 84 });
+/** The Inventory at its Skills shelf, over sample gear's four skills. */
+export const skillsShot = menuShot(
+  'inventory',
+  () => openGearWindow({ view: 'inventory', shelf: 'skills' }),
+  sampleGear(),
+);
 /** The bounty board's screen: the town's six and the Lamplighters' three in their states. */
 export const boardShot = menuShot('board');
 /** The board for one pledged to none: the factions' row locked. */
@@ -246,16 +266,11 @@ export const boardShutShot = menuShot('board', undefined, { ...GEAR, prologueDon
 /** Settings at its first tab, Graphics; its other tabs are pressed by a shot's events. */
 export const settingsShot = menuShot('settings');
 /** Settings as a phone shows it, its Gameplay tab pressed by a shot's events showing the phone's own choices. */
-const phoneSettings = menuShot('settings');
-export const phoneSettingsShot = (ui: Interface): Node => {
-  [PHONE.on, PHONE.width, PHONE.height, PHONE.upright] = [
-    true,
-    ui.size.width,
-    ui.size.height,
-    ui.size.height >= ui.size.width,
-  ];
-  return phoneSettings(ui);
-};
+export const phoneSettingsShot = onPhone(menuShot('settings'));
+/** The Journal's timers as a phone shows them, the day's dungeons in one column. */
+export const phoneTimersShot = onPhone(
+  menuShot('journal', () => dispatchEvent(new KeyboardEvent('keydown', { key: 't' }))),
+);
 
 /** Three letters at the Postmaster's: a Rare Vestige left lying, a Legendary hull salvaged into a full mailbox, and a
  *  piece with no name sent on. */

@@ -54,9 +54,9 @@ export interface BreachInside {
 /**
  * A Breach as each snapshot carries it whole (crates/room/src/breach/seen.rs says what each field means): in its run
  * (`gate` false) each encounter's phase, the stage reached, the seals open (a bit each), the revives left (-1 none
- * counted), the Lodestone, the Rewritten, the hidden chests open and the encounter under way; at its gate in the
- * patrol zone (`gate` true) the Waking, who the gate is open to and the companies inside. Ticks count down to a
- * moment, 0 for none coming; shares run 0 to 1.
+ * counted), the Lodestone, the Rewritten, the hidden chests open and the encounter under way; at its gate in its
+ * zone (`gate` true) the Waking, who the gate is open to and the companies inside. Ticks count down to a moment, 0
+ * for none coming; shares run 0 to 1.
  */
 export interface BreachSeen {
   readonly gate: boolean;

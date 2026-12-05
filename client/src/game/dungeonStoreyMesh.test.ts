@@ -275,3 +275,121 @@ test('open air over rock beside a hall is walled from the floor under to the top
   const heights = walled.flatMap((each) => each.corners.map((corner) => corner[2] ?? 0));
   assert.deepEqual([Math.min(...heights), Math.max(...heights)], [-8, 4]);
 });
+
+/** A great space on three storeys, four columns by three rows: its floor room at (1, 1) and (2, 1) on the bottom storey
+ *  under open air on both storeys over it, the top's 7.2 m high; its entry's landing at (0, 1) on the top storey and
+ *  its exit's at (3, 1) on the bottom; and two ledges, one out from the entry and one over the floor. */
+const SPACE_LEDGES = [
+  [3.2, 3.2, 4.4, 6.4, -2, 0],
+  [7.4, 3.2, 9.6, 4.4, -13, -11],
+] as const;
+const spaceCells = [
+  ...[ROCK, ROCK, ROCK, ROCK, -1, AIR, AIR, ROCK, ROCK, ROCK, ROCK, ROCK],
+  ...[ROCK, ROCK, ROCK, ROCK, ROCK, AIR, AIR, ROCK, ROCK, ROCK, ROCK, ROCK],
+  ...[ROCK, ROCK, ROCK, ROCK, ROCK, 0, 0, -1, ROCK, ROCK, ROCK, ROCK],
+];
+const SPACED: DungeonLayout = {
+  ...STOREYED,
+  cellLooks: spaceCells.map((kind) => (kind === ROCK ? -1 : 0)),
+  columns: 4,
+  rows: 3,
+  storeys: 3,
+  floors: [0, -8, -16],
+  stairs: [],
+  cells: spaceCells,
+  ceilings: spaceCells.map((kind, cell) =>
+    kind === ROCK ? 0 : kind === -1 ? 3.2 : cell < 12 && kind === AIR ? 7.2 : 8,
+  ),
+  rooms: [{ ...room(1, 1, 2, 1, 2), height: 8 }],
+  end: 0,
+  wayIn: { cell: 4, side: 2, room: 0 },
+  arrival: { x: 1.6, y: 4.8, z: 0, bearing: Math.PI / 2 },
+  exitDoor: { x: 0.02, y: 4.8, z: 0, width: 1.4, height: 2.4 },
+  portal: { x: 12.78, y: 4.8, z: -16, side: 0, width: 1.4, height: 2.4 },
+  torches: [],
+  fixtures: [],
+  props: [],
+  boxes: [],
+  spaces: [{ kind: 1, block: 0, entry: 4, exit: 31, floor: 0, ledges: SPACE_LEDGES }],
+};
+const spaced = trianglesOf(dungeonMesh(SPACED, [56, 2]));
+const within = (each: Triangle, [west, north, east, south]: readonly number[]) => {
+  const [x = 0, y = 0] = middleOf(each);
+  return x > (west ?? 0) + 1e-3 && x < (east ?? 0) - 1e-3 && y > (north ?? 0) + 1e-3 && y < (south ?? 0) - 1e-3;
+};
+// Rounded to the millimetre: the mesh holds its corners as 32-bit floats.
+const heightsOf = (found: readonly Triangle[]) =>
+  found.flatMap((each) => each.corners.map((corner) => Math.round((corner[2] ?? 0) * 1000) / 1000));
+const spans = (found: readonly Triangle[], z: number) =>
+  found.some((each) => Math.min(...heightsOf([each])) <= z && Math.max(...heightsOf([each])) >= z);
+
+test("a great space's walls rise from its floor to its roof, open to its landing, and nothing spans its air between", () => {
+  const north = spaced.filter(
+    (each) =>
+      (each.normal[1] ?? 0) > 0.99 &&
+      each.corners.every((corner) => Math.abs((corner[1] ?? 0) - 3.2) < 1e-4) &&
+      within(each, [3.2, 0, 9.6, 6.4]),
+  );
+  assert.deepEqual([Math.min(...heightsOf(north)), Math.max(...heightsOf(north))], [-16, 7.2]);
+  assert.ok(
+    [-12, -8, -4, 0, 3, 7].every((z) => spans(north, z)),
+    'on every storey',
+  );
+  const west = spaced.filter(
+    (each) =>
+      (each.normal[0] ?? 0) > 0.99 &&
+      each.corners.every((corner) => Math.abs((corner[0] ?? 0) - 3.2) < 1e-4) &&
+      within(each, [0, 3.2, 6.4, 6.4]),
+  );
+  assert.deepEqual([Math.min(...heightsOf(west)), Math.max(...heightsOf(west))], [-16, 7.2]);
+  assert.ok(spans(west, -8) && spans(west, 5) && !spans(west, 1.6), 'walled under and over the landing, open to it');
+  assert.ok(
+    !spaced.some((each) => each.corners.some((corner) => Math.abs((corner[0] ?? 0) - 2.95) < 1e-4)),
+    'no balustrade at the landing',
+  );
+  const levels = spaced
+    .filter((each) => Math.abs(each.normal[2] ?? 0) > 0.99 && within(each, [3.2, 3.2, 9.6, 6.4]))
+    .map((each) => Math.round((middleOf(each)[2] ?? 0) * 1000) / 1000);
+  assert.deepEqual(
+    [...new Set(levels)].sort((a, b) => a - b),
+    [-16, -13, -11, -2, 0, 7.2],
+    'floor, ledges, roof',
+  );
+});
+
+test("a great space's ledges lie in the storey holding their bottoms, from its floor, drawn in dressed stone", () => {
+  const planes = storeyPlanes(SPACED);
+  assert.deepEqual(
+    planes.map((plane) => plane.layout.spaces?.[0]?.ledges),
+    [[], [[3.2, 3.2, 4.4, 6.4, 6, 8]], [[7.4, 3.2, 9.6, 4.4, 3, 5]]],
+  );
+  assert.deepEqual(
+    planes.map((plane) => [plane.layout.spaces?.[0]?.entry, plane.layout.spaces?.[0]?.exit]),
+    [
+      [4, -1],
+      [-1, -1],
+      [-1, 7],
+    ],
+    'its landings on their own storeys, by their plane cells',
+  );
+  const tops = spaced.filter((each) => each.picture === picture(ROLE.floor) && (each.normal[2] ?? 0) > 0.99);
+  assert.ok(
+    tops.some((each) => flat(each, 0, 1) && within(each, [3.2, 3.2, 4.4, 6.4])),
+    "the first ledge's top",
+  );
+  assert.ok(
+    tops.some((each) => flat(each, -11, 1) && within(each, [7.4, 3.2, 9.6, 4.4])),
+    "the second's",
+  );
+  const under = spaced.filter((each) => each.picture === picture(ROLE.wall) && flat(each, -13, -1));
+  assert.ok(
+    under.some((each) => within(each, [7.4, 3.2, 9.6, 4.4])),
+    'its underside, seen from the floor',
+  );
+  const band = (corner: readonly number[]) => {
+    const [x = 0, y = 0, z = 0] = corner;
+    return x >= 7.4 - 1e-4 && x <= 9.6 + 1e-4 && y >= 3.2 - 1e-4 && y <= 4.4 + 1e-4 && z >= -11.08 - 1e-4 && z <= -11;
+  };
+  const trim = spaced.filter((each) => each.picture === picture(ROLE.trim) && each.corners.every(band));
+  assert.equal(trim.length, 8, 'a band of trim round its top, two triangles a side');
+});

@@ -276,14 +276,12 @@ fn a_higher_rank_always_pays_more_than_the_rank_below_whatever_their_kinds_level
 }
 
 #[test]
-fn a_player_carries_ten_vestiges_and_gathers_three_of_a_resource() {
+fn a_player_carries_ten_vestiges() {
     let mut character = Character::starting();
     for id in 0..VESTIGES_MOST as u32 {
         assert!(character.pick_up(Vestige::new(id, Rarity::Normal, Slot::Legs, 1)));
     }
     assert!(!character.pick_up(Vestige::new(99, Rarity::Rare, Slot::Legs, 1)));
-    assert_eq!(character.gather(0), 3);
-    assert_eq!(character.materials.resource(0), 3);
 }
 
 #[test]

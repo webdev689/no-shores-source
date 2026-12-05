@@ -189,16 +189,16 @@ test('the veil stands over all and takes the pointer until it is lifted', () => 
 
 test('a trip’s veil is the loading screen: the logo, LOADING and its words; failed, its words alone', () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
-  hud.veil('Landing at The Saltgrass Downs');
+  hud.veil('Landing at The Hollow');
   let laid = frame(ui, hud);
   const logo = laid.some((each) => each.node.picture?.key === 'logo');
   assert.ok(logo, 'the logo');
   assert.ok(words(laid).includes('LOADING'));
-  assert.ok(words(laid).includes('LANDING AT THE SALTGRASS DOWNS'));
-  hud.veil('Landing at The Saltgrass Downs failed: the room is full. Press Enter to try again.', false);
+  assert.ok(words(laid).includes('LANDING AT THE HOLLOW'));
+  hud.veil('Landing at The Hollow failed: the room is full. Press Enter to try again.', false);
   laid = frame(ui, hud);
   assert.ok(!words(laid).includes('LOADING'), 'nothing loads while the trip waits on the player');
-  assert.ok(words(laid).some((each) => each.startsWith('LANDING AT THE SALTGRASS DOWNS FAILED')));
+  assert.ok(words(laid).some((each) => each.startsWith('LANDING AT THE HOLLOW FAILED')));
 });
 
 test('a trip’s veil is said to a screen reader as it comes up, once, and again for a later trip in the same words', () => {
@@ -335,11 +335,10 @@ test('the key strip fits under the tracker and the feed of gains: its head goes 
   }
 });
 
-test('the key strip stands over the offers and the Arts and weapons where they would meet', () => {
+test("the key strip stands over the deck's offer and the Arts and weapons where they would meet", () => {
   const [ui, hud] = [new Interface(renderer()), new Hud()];
   hud.veil(null);
   hud.strip(footStrip(REST));
-  hud.passageOffer('Enter the Burned Mill  E');
   hud.wheelOffer('Take the helm');
   for (const [width, height] of [
     [1280, 720],
@@ -349,7 +348,7 @@ test('the key strip stands over the offers and the Arts and weapons where they w
     const laid = laidAt(ui, hud, width, height);
     const strip = boxOf(laid, 'hud:hints');
     assert.ok(strip);
-    for (const id of ['hud:wheel', 'hud:passage']) {
+    for (const id of ['hud:wheel']) {
       const offer = boxOf(laid, id);
       assert.ok(offer, id);
       const apart = strip.x >= offer.x + offer.width || strip.y + strip.height <= offer.y;
@@ -566,12 +565,12 @@ test('a hostile ship’s mark wears its rank’s colour, its faction’s emblem 
   assert.ok(badge && badge.box.y < 286, 'over the ring');
 });
 
-test("at a phone's width the place's name gives way to a public event's banner, but not to the next event's line", () => {
+test("at a phone's width the place's name gives way to a banner, but not to a banner's one line", () => {
   const view = { width: 500, height: 900, big: false, doubled: false, fight: true, bossed: false };
   const rest = { plates: false, seaFight: false, speaking: false, map: false };
-  assert.equal(placeNode({ ...view, ...rest, banner: 'running' }, 'Saltgrass Downs', 'Wilds'), null);
-  assert.ok(placeNode({ ...view, ...rest, banner: 'next' }, 'Saltgrass Downs', 'Wilds'));
-  assert.ok(placeNode({ ...view, ...rest, width: 800, banner: 'heroic' }, 'Saltgrass Downs', 'Wilds'));
+  assert.equal(placeNode({ ...view, ...rest, banner: 'running' }, 'The Hollow', 'Wilds'), null);
+  assert.ok(placeNode({ ...view, ...rest, banner: 'next' }, 'The Hollow', 'Wilds'));
+  assert.ok(placeNode({ ...view, ...rest, width: 800, banner: 'heroic' }, 'The Hollow', 'Wilds'));
 });
 
 test('under 1024 px the tracker gives way to a running event’s banner, but not to the next event’s line', () => {
@@ -579,10 +578,7 @@ test('under 1024 px the tracker gives way to a running event’s banner, but not
   const shown = (banner: 'running' | 'next') => {
     const [ui, hud] = [new Interface(renderer()), new Hud()];
     hud.onBesides(() => ({ fight: false, bossed: false, speaking: false, map: false, banner }));
-    hud.tasks.show(
-      { name: 'The Fissure', task: 'Saltgrass Downs', steps: [{ text: 'Open your chest', clock: 108 }] },
-      0,
-    );
+    hud.tasks.show({ name: 'The Long Haul', task: 'The Hollow', steps: [{ text: 'Open your chest', clock: 108 }] }, 0);
     ui.frame(narrow, [], 1 / 60, true);
     const root = hud.node(ui);
     return words(layout(root, { x: 0, y: 0, width: narrow.width, height: narrow.height }, { face }));
@@ -746,7 +742,7 @@ test("on a phone the place's name keeps to its column's edge, the map up or not,
       for (const fight of [true, false]) {
         Object.assign(PHONE, { width, height, upright: height >= width, left: false });
         const view = { width, height, big: false, doubled: false, fight, map: !fight, bossed: false, speaking: false };
-        const place = placeNode(view as Parameters<typeof placeNode>[0], 'The Saltgrass Downs', 'Patrol · Saltmere');
+        const place = placeNode(view as Parameters<typeof placeNode>[0], 'The Hollow', 'Saltmere');
         const texts = (node: Node): Node[] => [
           ...(node.text ? [node] : []),
           ...(node.children ?? []).flatMap((child) => (child && typeof child === 'object' ? texts(child) : [])),

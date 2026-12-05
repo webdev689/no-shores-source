@@ -1,9 +1,9 @@
 // What the land's worker settles a landmass with besides its edits, read once from the pages' `world/` folder: the
-// forged props' tables, the nodes' briefs and the islands' regions for its layouts, joined as the open request's
-// members so the worker parses them once. The town's plans are made in the worker itself.
+// forged props' tables and the nodes' briefs for its layouts, joined as the open request's members so the worker
+// parses them once. The town's plans are made in the worker itself.
 
-/** The layouts' builders as JSON members (`"forged":{...},"briefs": {...},"regions":[...]`), or null where the pages
- *  do not serve them. */
+/** The layouts' builders as JSON members (`"forged":{...},"briefs": {...}`), or null where the pages do not serve
+ *  them. */
 export interface LandTexts {
   readonly buildersText: string | null;
 }
@@ -29,13 +29,12 @@ export function worldText(base: string, path: string): Promise<string> {
 export async function loadLandTexts(base: string): Promise<LandTexts> {
   const read = (path: string) => worldText(base, path);
   try {
-    const [props, parts, briefs, regions] = await Promise.all([
+    const [props, parts, briefs] = await Promise.all([
       read('forged/props.json'),
       read('forged/parts.json'),
       read('briefs.json'),
-      read('regions.json'),
     ]);
-    return { buildersText: `"forged":{"props":${props},"parts":${parts}},"briefs":${briefs},"regions":${regions}` };
+    return { buildersText: `"forged":{"props":${props},"parts":${parts}},"briefs":${briefs}` };
   } catch (error) {
     console.error('the layouts cannot be built:', error);
     return { buildersText: null };

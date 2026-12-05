@@ -7,10 +7,10 @@
 //!
 //! Places are given in the hub's frame: metres seaward of the plaza's middle and metres across it (`Frame::at`).
 
-mod adorn;
+pub(crate) mod adorn;
 mod courts;
-mod dress;
-mod folk;
+pub(crate) mod dress;
+pub(crate) mod folk;
 mod ground;
 mod hall;
 mod harbour;
@@ -28,6 +28,7 @@ use crate::stations::{Station, StationKind};
 pub use courts::BOARD_LANDING_M;
 pub use harbour::{Harboured, harbour};
 use land::ground::Ground;
+pub(crate) use placing::stand_by_socket;
 pub use placing::{Stood, stand_against, stand_at};
 
 /// The city whose social space is this hub.

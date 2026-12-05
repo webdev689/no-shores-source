@@ -19,15 +19,8 @@ export const EVENT = {
   healed: 14,
   /** Every player in an Abyss run fell at once: told to each, the run starting over. */
   wiped: 15,
-  publicBegun: 16,
-  publicStage: 17,
-  shardTaken: 18,
-  shardSet: 19,
-  heroicMet: 20,
-  heroicMissed: 21,
-  publicWon: 22,
-  publicFailed: 23,
-  storePlundered: 24,
+  // 16 to 24 stand for no event, never to be given another.
+  /** A player opened one of the Breach's hidden chests. */
   chestOpened: 25,
   /** An Elite Dungeon's moments, each told to every player (crates/room/src/encounters.rs). */
   sealBroken: 26,
@@ -47,6 +40,10 @@ export const EVENT = {
   fellBack: 37,
   /** A player's hit broke something (crates/room/src/breakables.rs), the amount its number among the room's. */
   broke: 70,
+  /** A player's act at a node half done, the tree creaking, and an act done and paid, the amount the act's skill's
+   *  number (crates/room/src/gather/mod.rs). */
+  creaked: 71,
+  worked: 72,
 } as const;
 export const HOW = {
   swing: 1,
@@ -58,6 +55,8 @@ export const HOW = {
   burst: 9,
   bite: 10,
   again: 11,
+  /** A collapse's fall on a foe under it (crates/room/src/dungeon_collapses.rs). */
+  crush: 12,
 } as const;
 
 /** The events a hit is felt by, its flash, sound and hold: the player's own hits `foreseen` as they landed, and every
@@ -81,11 +80,11 @@ export const cameFrom = (event: FightEvent): number =>
  *  sound and is no drink the prologue teaches. */
 export const isDrink = (event: FightEvent): boolean => event.kind === EVENT.healed && event.how !== HOW.spell;
 
-/** Whether a blow is no weapon's own swing or shot on its foe: a shot, a blow that lands as a spell's, or an Atheric's
- *  bite back on a block, which flashes on the foe bitten but neither kicks the view, holds the fight nor flares the
- *  arc. The player's own crack foreseen is felt as their own blow. */
+/** Whether a blow is no weapon's own swing or shot on its foe: a shot, a blow that lands as a spell's, an Atheric's
+ *  bite back on a block or a collapse's crush, which flashes on the foe struck but neither kicks the view, holds the
+ *  fight nor flares the arc. The player's own crack foreseen is felt as their own blow. */
 export const notABlow = (event: FightEvent): boolean =>
-  !event.crack && (event.how === HOW.shot || event.how === HOW.bite || landsAsSpell(event));
+  !event.crack && (event.how === HOW.shot || event.how === HOW.bite || event.how === HOW.crush || landsAsSpell(event));
 
 /** The element a blow burns in where it lands: a spell's in its caster's Art's, an Atheric's leap or burst in its
  *  perk's own, the player's own blow or shot in their weapon's glow as their page shows it, and any other in what the

@@ -1,6 +1,6 @@
-// What one word on a player's character says that the one before it did not, for the houses' roads: where they walk
+// What one word on a player's character says that the one before it did not, for the houses' quests: where they walk
 // and what each step holds (`Kept`), the lines a step says as it goes (a goal met, a failure, an ambush), and the
-// notices of what the player obtains (obtained.ts): a keeper's gift, a road's reward, a quest acquired, a step done.
+// notices of what the player obtains (obtained.ts): a keeper's gift, a quest's reward, a quest acquired, a step done.
 // The watch (questWatch.ts) decides when they are said.
 import arts from '../../../../content/arts/arts.json' with { type: 'json' };
 import factions from '../../../../content/gear/factions.json' with { type: 'json' };
@@ -14,7 +14,7 @@ import { type Goal, QUESTS, type QuestLine, type Reward, type Task, type Walked,
 import { bossAt } from '../missions.ts';
 
 /** What the page keeps of a character to tell what is new: where they walk, the task's counts and each goal's
- *  failures, the states of the figures walking for it, their pledge and Aurem, what each Art's road has earned and
+ *  failures, the states of the figures walking for it, their pledge and Aurem, what each Art's quest has earned and
  *  each Art's fragment choices waiting, in the Arts' order, the keeper offering the quest walked while it waits, and
  *  the houses whose own piece they hold as its leader gives it (Magic), a bit each by the house's number less one. */
 export interface Kept extends Walked {
@@ -29,23 +29,25 @@ export interface Kept extends Walked {
   readonly houseGifts: number;
 }
 
-/** What a gear message holds of the roads, or of the story beside them (`story`); none from a room that sends none,
+/** What a gear message holds of the quests, or of the story beside them (`story`); none from a room that sends none,
  *  or from a word not on the player's own character. The story's holds nothing of the Arts or a house's gift, which
- *  the road's tells, so neither is told twice. */
+ *  the house's quest tells, so neither is told twice. */
 export function keptOf(gear: GearState | null, story = false): Kept | null {
   const quest = story ? gear?.story : gear?.quest;
   if (!gear || !quest || quest.claimed === false) return null;
   if (story) {
-    const read = keptOf({ ...gear, quest });
+    const read = keptOf({ ...gear, quest, story: undefined });
     return read && { ...read, earned: [], choices: [], houseGifts: 0 };
   }
   const { done, choices, counts, fails = [], figures = [] } = quest;
+  // The figure walking is the story's while its step runs (`storyOf`), never the house's quest's then.
+  const storyStepping = (gear.story?.fails?.length ?? 0) > 0;
   return {
     quest: quest.quest,
     task: quest.task,
     counts,
     fails,
-    figures: figures.map((figure) => figure.state),
+    figures: storyStepping ? [] : figures.map((figure) => figure.state),
     done,
     pledge: gear.standing?.pledge ?? 0,
     aurem: gear.aurem,
@@ -123,25 +125,20 @@ export function ordersBetween(before: Kept, after: Kept, quests: readonly QuestL
   return fallen.flatMap((mission) => (mission ? [{ ...mission.orders, icon: null }] : []));
 }
 
-/** The lines of a moment in the task walked between `before` and `after`: each goal's own line as its failures rise,
- *  an escort's shout as an ambush stops its figure, and its mount line as its figure begins to wait for the player to
- *  get on their horse. */
+/** The lines of a moment in the task walked between `before` and `after`: each goal's own line as its failures rise. */
 export function momentsBetween(before: Kept, after: Kept): string[] {
   const task = QUESTS[after.quest - 1]?.tasks[after.task];
   if (!task || before.quest !== after.quest || before.task !== after.task) return [];
   const failed = task.goals.filter((_goal, index) => (after.fails[index] ?? 0) > (before.fails[index] ?? 0));
-  const began = (state: number) => after.figures.includes(state) && !before.figures.includes(state);
-  const shout = began(FIGURE_STATES.ambushed) ? task.goals.find((goal) => goal.shout)?.shout : undefined;
-  const mount = began(FIGURE_STATES.mounting) ? task.goals.find((goal) => goal.mount)?.mount : undefined;
-  return [...failed.map(failLine), shout, mount].filter((scene) => scene !== undefined);
+  return failed.map(failLine).filter((scene) => scene !== undefined);
 }
 
-/** An escort's or a tail's greeting, as its figure first walks in the task walked: waiting before (for the player to
- *  come near, or to mount), walking after. */
+/** A tail's greeting, as its figure first walks in the task walked: waiting before (for the player to come near),
+ *  walking after. */
 export function greetBetween(before: Kept, after: Kept): string | undefined {
   const task = QUESTS[after.quest - 1]?.tasks[after.task];
   if (!task || before.quest !== after.quest || before.task !== after.task) return undefined;
-  const waited = [FIGURE_STATES.waiting, FIGURE_STATES.mounting].some((state) => before.figures.includes(state));
+  const waited = before.figures.includes(FIGURE_STATES.waiting);
   const starts = waited && after.figures.includes(FIGURE_STATES.walking);
   return starts ? task.goals.find((goal) => goal.greet)?.greet : undefined;
 }
@@ -156,7 +153,7 @@ const keeperIcon = (keeper: string) => {
 /** The key that opens the character screen, where the Arts and the gear worn are, and what it opens. */
 const CHARACTER = { key: 'character', opens: 'Open Character' } as const;
 
-/** The notices of what a road gave between `before` and `after`: each keeper's gift on the opening's round
+/** The notices of what a quest gave between `before` and `after`: each keeper's gift on the opening's round
  *  (`giftNotice`); each Art, Tenet and fragment choice; and a choice its Art had no fragment left for, paid in Aurem
  *  at the counter's price. */
 export function giftsBetween(before: Kept, after: Kept): Notice[] {
@@ -292,7 +289,7 @@ export function giftNotice(gift: string): Notice {
   return { ...notice, icon: keeperIcon(keeper) };
 }
 
-/** The names of the keepers' gifts a word saw given, in the road's order: each goal met since `before` that gives one,
+/** The names of the keepers' gifts a word saw given, in the quest's order: each goal met since `before` that gives one,
  *  each task done that gives the ship; and as the opening is left by a first pledge, every gift its tasks from the one
  *  walked still held, as the rules give them then (`give_gifts_ahead`). */
 export function keepersGiftsBetween(before: Kept, after: Kept): string[] {

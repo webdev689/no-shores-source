@@ -60,6 +60,8 @@ table Input {
   menu: bool;
   // Whether the player holds Use to revive a fallen ally beside them.
   revive: bool;
+  // The rod's buttons (crates/room/src/gather/fishing.rs): 1 while Use is held for it, 2 to put the line away.
+  rod: ubyte;
 }
 
 // A ship's course in the sea room: the world points it sails through in turn, x then y in metres, and its pace, one of
@@ -83,6 +85,9 @@ table Course {
   chase: uint;
   ask: ubyte;
   travel: bool;
+  // With a step of the walk on deck, the rod's buttons (crates/room/src/sea_angling.rs): 1 while Use is held for it,
+  // 2 to put the line away.
+  rod: ubyte;
 }
 
 // A piece of what floats at sea, kept for one player: theirs, its number, where it floats (x, y in metres) and what it
@@ -209,7 +214,8 @@ table Joined {
 // stand with a node's section: 0 inside it or on its edge, 1 outside and warned to go back, with the ticks left, 2
 // dead by straying, 3 dead by a fall in a social space, each with the ticks since. A number, not a schema enum, so the
 // TypeScript flatc makes stays erasable. The player the snapshot is for has their fighter whole (`fighter`); everyone
-// else's is `packed` (crates/protocol/src/pack.rs).
+// else's is `packed` (crates/protocol/src/pack.rs). Last, the life skill whose act they work at a node, or Fishing
+// while their line is out: 0 none, else the skill's number and one (1 Forestry, 2 Quarrying, 3 Gathering, 4 Fishing).
 table Seen {
   player: uint;
   acknowledged: uint;
@@ -225,6 +231,7 @@ table Seen {
   // each (the first number's the lowest bit of the first byte): whole in `fighter` for the player it is for, packed
   // in `packed` for everyone else.
   changed: [ubyte];
+  work: ubyte;
 }
 
 // A foe as the room last stepped it: its number, its role (1 skirmisher, 2 swordsman, 3 brute, 4 archer, 5 captain), a
@@ -239,8 +246,8 @@ table Seen {
 // number of the Arrival that brings it (0 for a call), the tick it is let down and the tick it lands (0 each once
 // landed). All of it but the name below crosses `packed`, after its glance and in this order (crates/protocol/src/land.rs,
 // `foe_numbers`); the fields between `id` and `packed` are kept deprecated only so the table's field numbers hold.
-// Last, the name it stands under in place of its type's (absent for none), sent each time the foe is: a public
-// event's Warden or Marrow, or the Fissure's growth.
+// Last, the name it stands under in place of its type's (absent for none), sent each time the foe is: a Breach
+// wave's named foe, or the Warrens' hollow wall.
 table Foe {
   id: uint;
   kind: ubyte (deprecated);
@@ -481,12 +488,8 @@ table Spell {
   radius: double;
 }
 
-// Something of a zone's public event the page draws: what (1 the fissure, 2 its growth, 3 a store, 4 a shard on the
-// ground, 5 a shard carried, its id its carrier's, 6 the tithe-taker, its id his foe's, 7 a banner, 8 the raiders'
-// approach), its number, where it is (x, y, z), its health 0 to 1 (the growth's and a store's; the fissure's how far
-// open; a shard's life left; the tithe-taker's), and its state (the growth: 1 rising, 2 standing, 3 sinking, 4
-// broken; a store: 1 whole, 2 plundered; the tithe-taker: 1 arriving, 2 counting, 3 leaving). A struct, laid in its
-// list as it is, each in 24 bytes: a snapshot carries dozens of them sixty times a second.
+// PublicMark and PublicEvent stand only as the type of the snapshot's deprecated `public_event`, so its field numbers
+// hold; nothing writes or reads them.
 struct PublicMark {
   x: float;
   y: float;
@@ -497,13 +500,6 @@ struct PublicMark {
   state: ubyte;
 }
 
-// A zone's public events: the one running or showing its result (1 the Fissure, 2 the Grey Tithe's raid, 0 none),
-// its phase (0 waiting, 1 running, 2 won, 3 failed), its ground's middle (x, y, z) and radius, and its countdown (its
-// result's time left once won or failed), in ticks; the next's kind, ground and the ticks until it starts, good to
-// the minute; its stage of how many (the Fissure: 1 sealing, 2 the Warden; the raid: its wave); its progress toward
-// what it needs (the Fissure: shards set of shards needed; the raid: the stores' health left per mille of 1000); its
-// heroic task (0 not yet offered, 1 offered, 2 met, 3 missed) and the ticks left of its window; whether its bonus
-// still holds or was met; its marks; and the ticks until a raid's next wave comes in (0 while none is on its way).
 table PublicEvent {
   kind: ubyte;
   phase: ubyte;
@@ -563,7 +559,7 @@ table EncounterSeen {
   slam_ticks: uint;
 }
 
-// A company inside a Breach's run, as its gate in the patrol zone shows the zone: the name of its first player in,
+// A company inside a Breach's run, as its gate shows the node it stands in: the name of its first player in,
 // its tier (0 Normal, 1 Hard) and the encounter it is on.
 table BreachInside {
   name: string;
@@ -636,9 +632,8 @@ table BreachSeen {
 // balls aloft, what happened in its fight since the last snapshot, and the fight's clock. Then every spell in a room on
 // land; and at sea what floats for each player, each player's ship's kept hurts, what each player is told this tick,
 // and each deck boarded; and in a fleet room the world time its clock started at, seconds since the Unix epoch, which
-// sets its weather. Then, at sea, the islands the player sees or has found. Then, in a zone that holds them, its
-// public events, sent whole in each snapshot; in an Elite Dungeon, its encounters; on land, the darkness where the
-// player lies and each revive under way; then, on land, what is bringing foes; and last, a boss's ring standing.
+// sets its weather. Then, at sea, the islands the player sees or has found. Then, in an Elite Dungeon, its
+// encounters; on land, the darkness where the player lies and each revive under way; then, on land, what is bringing foes; and last, a boss's ring standing.
 table Snapshot {
   tick: ulong;
   players: [Seen];
@@ -673,7 +668,7 @@ table Snapshot {
   cache: [double];
   // In an Abyss run, the revives its company has left; -1 in any other room.
   revives: byte = -1;
-  public_event: PublicEvent;
+  public_event: PublicEvent (deprecated);
   // On land, the plates that changed since the snapshot the screen showed, as dresses are sent; at sea, the plate
   // of each other player's ship sent, every snapshot.
   plates: [Plate];
@@ -690,15 +685,15 @@ table Snapshot {
   // At a guild's outpost, how many plots its room has stood: the page reads the outpost again when it changes. 0 in
   // any other room.
   outpost: uint;
-  // In a Breach's run or a patrol room with a Breach's gate, the Breach (BreachSeen); none in any other room.
+  // In a Breach's run or a node's room with a Breach's gate, the Breach (BreachSeen); none in any other room.
   breach: BreachSeen;
   // At sea, every ship in the room, the player's own among them, about once a second, for the held map: none in the
   // snapshots between, nor in any other room.
   charted: [Charted];
   // On land, every airship and crown bringing foes (Arrival), whole in each snapshot while it lasts.
   arrivals: [Arrival];
-  // In a passage zone, its deal as it stands for the player; none in any other room.
-  passage: PassageSeen;
+  // Kept deprecated only so the table's field numbers hold.
+  passage: PassageSeen (deprecated);
   // At sea, with the chart: every hostile ship and standing island in the water the player's ship lies in, for the
   // held map.
   chart_marks: [ChartMark];
@@ -716,6 +711,33 @@ table Snapshot {
   hollow: [double];
   // In a fleet room, each fire barrel afloat: its number, then where it floats (x, y, z), four numbers a barrel.
   barrels: [double];
+  // In a block of a hub town's forest, whether its way on is shut while the Grey Tithe's waves stand over it
+  // (crates/room/src/forest_waves.rs); false in any other room.
+  forest_shut: bool;
+  // On land, every line out or just ended (Angler), whole in each snapshot. At sea, every line off a deck out or just
+  // ended near the player's ship, in its deck's own frame (x to its starboard, y to its stern), the angler's number
+  // telling whose ship it is cast from.
+  anglers: [Angler];
+  // At sea, the schools of fish the player's ship is told of (crates/fishing/src/schools.rs): each's middle, x then y
+  // in metres. Empty in any other room.
+  schools: [double];
+}
+
+// A line out or just ended (crates/room/src/gather/fishing.rs): its angler, the rod's act as its numbers
+// (crates/fishing/src/act_numbers.rs), where the angler stood as they cast (x, y, z), and the node of water it was cast
+// into by its number among the room's, or -1 for the sea. Once landed, what came up (crates/room/src/gather/catches.rs):
+// a fish's number in content/fishing/fish.json, 255 a weapon, -1 nothing yet; its size in centimetres, whether it was a
+// trophy and the biggest of its kind yet. And the rod's skin it is cast with (0 the plain rod).
+table Angler {
+  player: uint;
+  act: [double];
+  from: [double];
+  node: short = -1;
+  caught: short = -1;
+  size_cm: ushort;
+  trophy: bool;
+  record: bool;
+  skin: ushort;
 }
 
 // A player's horse in a room on land (crates/room/src/horses.rs): whose it is, its feet (x, y, z, metres), the way it
@@ -730,11 +752,7 @@ table Horse {
   called: bool;
 }
 
-// A passage zone's deal for one player: its key (crates/passage's `Deal::key`), whether it is done, its dead lamps
-// lit and its targets down (a bit each, in their order), the share of a Hold's ring held, the seconds left (a Hold's,
-// a Gauntlet's, or until a public deal begins again), the waves called, whether the zone's mouths are open for the
-// player and its lamp lit for them, and the hold of E under way (its target, a dead lamp's number or 255 the lamp,
-// and its share; 254 and 0 with none).
+// The deprecated snapshot field's type: nothing writes or reads it.
 table PassageSeen {
   deal: string;
   done: bool;

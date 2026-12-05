@@ -25,9 +25,14 @@ fn on_mesh(room: &Room, at: [f64; 3], far: f64) -> [f64; 2] {
         .expect("the mesh holds a point that far")
 }
 
-/// A patrol's first group, brought by airship, and a player standing 20 m from it on the mesh, away from the landing.
+/// A mission's first group, brought by airship, and a player standing 20 m from it on the mesh; its Elite pair, which
+/// would come for the player meanwhile, sent away.
 fn brought() -> (Room, PlayerId, Vec<FighterId>) {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
+    let pair = room.garrison.pop().expect("its Elite pair");
+    for id in pair.standing {
+        room.gone(id);
+    }
     let foes = room.garrison[0].standing.clone();
     let at = on_mesh(&room, room.garrison[0].at, 20.0);
     let player = player_at(&mut room, at);
@@ -149,7 +154,7 @@ fn what_brought_foes_is_gone_once_it_has_flown_off_and_a_ship_coming_to_another_
 
 #[test]
 fn a_ship_carries_six_and_the_rest_go_in_a_second() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let foes: Vec<FighterId> = room.garrison.iter().flat_map(|post| post.standing.clone()).take(8).collect();
     assert_eq!(foes.len(), 8, "the fixture's garrison holds eight");
     room.by_airship(&foes);

@@ -8,7 +8,7 @@ use crate::lore::{CategoryDef, Found, LoreDef, key_of, lore};
 fn gear_category(id: &str) -> CategoryDef {
     CategoryDef { id: id.to_owned() }
 }
-use crate::quests::Road;
+use crate::quests::QuestPlace;
 
 /// Lore of two books, as a file might hold it: a chapter of the story's, one of a task's, one at a place.
 fn sample() -> LoreDef {
@@ -18,10 +18,10 @@ fn sample() -> LoreDef {
             "books": [
                 { "id": "first", "category": "storm", "name": "The First", "chapters": [
                     { "id": "wake", "title": "Waking", "found": { "kind": "story" } },
-                    { "id": "beacon", "title": "The Beacon", "found": { "kind": "quest", "quest": "stormcallers", "task": "climb-old-beacon" } }
+                    { "id": "beacon", "title": "The Beacon", "found": { "kind": "quest", "quest": "stormcallers-quest", "task": "search-the-dead" } }
                 ] },
                 { "id": "second", "category": "storm", "chapters": [
-                    { "id": "barns", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Tithe Barns", "bearing": 90, "at": 4 } }
+                    { "id": "barns", "found": { "kind": "place", "node": "hollow", "place": "The Old Barns", "bearing": 90, "at": 4 } }
                 ] }
             ]
         }"#,
@@ -43,8 +43,7 @@ fn chapters_are_numbered_book_by_book_in_the_files_order_and_keyed_by_book_and_c
     assert_eq!(sample.number_of("second/barns"), Some(2));
     assert_eq!(sample.key_at(1).as_deref(), Some("first/beacon"));
     assert_eq!((sample.number_of("first/none"), sample.key_at(3)), (None, None));
-    let place =
-        Found::Place { node: "saltgrass-downs".into(), place: "The Tithe Barns".into(), bearing: 90.0, at: 4.0 };
+    let place = Found::Place { node: "hollow".into(), place: "The Old Barns".into(), bearing: 90.0, at: 4.0 };
     assert_eq!(sample.chapters().nth(2).map(|(_, found)| found.clone()), Some(place));
 }
 
@@ -52,7 +51,7 @@ fn chapters_are_numbered_book_by_book_in_the_files_order_and_keyed_by_book_and_c
 fn a_file_that_names_what_is_not_there_says_so_line_by_line() {
     let mut file = sample();
     file.books[1].category = "none".into();
-    file.books[0].chapters[1].found = Found::Quest { quest: "stormcallers".into(), task: "no-such-task".into() };
+    file.books[0].chapters[1].found = Found::Quest { quest: "stormcallers-quest".into(), task: "no-such-task".into() };
     let twice = file.books[0].chapters[0].clone();
     file.books[0].chapters.push(twice);
     let again = file.books[1].clone();
@@ -69,7 +68,7 @@ fn a_file_that_names_what_is_not_there_says_so_line_by_line() {
     assert!(problems.iter().any(|said| said.contains("has no chapter")), "{problems:?}");
     let mut placed = sample();
     placed.books[1].chapters[0].found =
-        Found::Place { node: "saltgrass-downs".into(), place: String::new(), bearing: 0.0, at: 1.0 };
+        Found::Place { node: "hollow".into(), place: String::new(), bearing: 0.0, at: 1.0 };
     assert_eq!(placed.problems().len(), 1, "a place with no name");
     let mut empty = sample();
     empty.categories.push(gear_category("bare"));
@@ -89,23 +88,23 @@ fn the_storys_chapters_are_found_once_it_is_played_and_a_tasks_once_it_is_done_n
     character.story.prologue = true;
     character.find_lore_due(&sample);
     assert_eq!(character.lore, ["first/wake"]);
-    let road = |task: &str, done| Road {
+    let place = |task: &str, done| QuestPlace {
         task: task.into(),
         counts: Vec::new(),
         done,
         fought: Vec::new(),
         unknown: Default::default(),
     };
-    character.quests.roads.insert("stormcallers".into(), road("climb-old-beacon", false));
+    character.quests.places.insert("stormcallers-quest".into(), place("search-the-dead", false));
     character.find_lore_due(&sample);
     assert_eq!(character.lore, ["first/wake"], "on the task, not past it");
-    character.quests.roads.insert("stormcallers".into(), road("take-back-storm", false));
+    character.quests.places.insert("stormcallers-quest".into(), place("wake-the-art", false));
     character.find_lore_due(&sample);
     assert_eq!(character.lore, ["first/wake", "first/beacon"], "walked past it");
-    character.quests.roads.insert("stormcallers".into(), road("climb-old-beacon", true));
+    character.quests.places.insert("stormcallers-quest".into(), place("search-the-dead", true));
     character.lore.truncate(1);
     character.find_lore_due(&sample);
-    assert_eq!(character.lore, ["first/wake", "first/beacon"], "its road done");
+    assert_eq!(character.lore, ["first/wake", "first/beacon"], "its quest done");
     character.find_lore_due(&sample);
     assert_eq!(character.lore.len(), 2, "each once");
     assert!(!character.finds_lore(&key_of("second", "barns")), "a place's is found where it lies");
@@ -123,27 +122,30 @@ fn a_chapter_is_kept_once_and_kept_as_read_even_one_the_file_no_longer_holds() {
 }
 
 #[test]
-fn each_houses_book_gives_a_chapter_for_every_task_of_its_road_in_order_the_last_as_the_road_is_done() {
+fn each_houses_book_is_found_along_its_quest_two_chapters_at_its_first_step_and_two_at_its_last() {
     let lore = lore();
     for faction in crate::factions::factions().factions.iter().map(|faction| faction.id) {
-        let road = crate::quests::quests().quests.iter().find(|quest| quest.faction == faction).expect("a road");
+        let quest = crate::quests::quests().quests.iter().find(|quest| quest.faction == faction).expect("a quest");
         let book = lore
             .books
             .iter()
             .find(|book| {
-                book.chapters.iter().any(|it| matches!(&it.found, Found::Quest { quest, .. } if *quest == road.id))
+                book.chapters.iter().any(|it| matches!(&it.found, Found::Quest { quest: id, .. } if *id == quest.id))
             })
-            .unwrap_or_else(|| panic!("{}'s road gives no book", road.id));
-        let tasks: Vec<&str> = book
+            .unwrap_or_else(|| panic!("{}'s quest gives no book", quest.id));
+        let at: Vec<usize> = book
             .chapters
             .iter()
             .map(|chapter| match &chapter.found {
-                Found::Quest { quest, task } if *quest == road.id => task.as_str(),
+                Found::Quest { quest: id, task } if *id == quest.id => {
+                    quest.tasks.iter().position(|it| it.id == *task).expect("a task of its quest")
+                }
                 other => panic!("{}: a chapter found as {other:?}", book.id),
             })
             .collect();
-        let road_tasks: Vec<&str> = road.tasks.iter().map(|task| task.id.as_str()).collect();
-        assert_eq!(tasks, road_tasks, "{}: a chapter a task, in the road's order", book.id);
+        let count = |task: usize| at.iter().filter(|it| **it == task).count();
+        assert_eq!((count(0), count(quest.tasks.len() - 1)), (2, 2), "{}: two first, two at the end", book.id);
+        assert_eq!(at.len(), 12, "{}: every chapter", book.id);
     }
 }
 

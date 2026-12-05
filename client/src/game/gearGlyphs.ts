@@ -177,7 +177,7 @@ export const GLYPH_LETTERS = 'abcdefghijkl';
 
 /** Rows of letters as an SVG picture as large as its map (12 cells, a ship glyph's 24, a crystal's 18): each run of
  *  one letter along a row a strip in its colour, crisp at any size. */
-function pictureSvg(rows: readonly string[], colours: readonly string[]): string {
+export function pictureSvg(rows: readonly string[], colours: readonly string[]): string {
   const strips: string[] = [];
   rows.forEach((row, line) => {
     for (let column = 0; column < row.length;) {

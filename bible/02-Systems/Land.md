@@ -72,7 +72,7 @@ The same file holds the places the owner draws, each with an id that never chang
 | A town | Its area, a ring of points | A ring that never crosses itself, on the land, overlapping no other town |
 | A port | One point | On the land within 3 km of the coast |
 | The port city, one at most | Its name, the middle its landmark stands at, and its motif | Its middle on the land within 2.5 km of the coast; a name of 1 to 48 characters; a motif of lowercase letters and hyphens |
-| A node | Its kind (social, patrol, mission, dungeon, boss or outpost), its name, its section (a ring of points) and its spawns | A ring that never crosses itself, on the land along every edge, holding 0.01 to 9 km²; a name of 1 to 48 characters; at least one spawn, every one inside its section; an id that does not end `-social` |
+| A node | Its kind (social, mission, dungeon, boss or outpost), its name, its section (a ring of points) and its spawns | A ring that never crosses itself, on the land along every edge, holding 0.01 to 9 km²; a name of 1 to 48 characters; at least one spawn, every one inside its section; an id that does not end `-social` |
 
 The city and the nodes are the places a player reaches ([[World Map]]): a node is one section of the land, and its
 spawns are where a player lands and respawns. A city's own social space takes the city's id and `-social`, which is
@@ -107,7 +107,7 @@ the metre, and `water_at` what water stands there: sea, a lake, a river, or none
   as roads after the land is made (`add_roads`), each point of a course 8 m from the next, but for its runs' ways
   and the stretches of its ways over a basin's terrace or ramp and its edge, whose floors are carved to their levels
   already.
-- A layout's sculpt carves the land round its patrol area or instance ([[Layouts]]): its network's floor (basins and
+- A layout's sculpt carves the land round its node ([[Layouts]]): its network's floor (basins and
   canyons) is left as it is and everything else in its claim is raised into a massif with stepped cliffs, fading back
   to the land over 140 m past the claim. It is applied to the land before the towns, rivers and roads, never raises
   the sea or the 35 m of strand inland from the coast, and only raises: the coast stays where it was painted. Where

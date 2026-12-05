@@ -54,7 +54,7 @@ pub const LAYERS: &[Layer] = &[
     Layer { name: "player", may_import: &["rules", "network", "forge", "editor", "firstperson"] },
     Layer {
         name: "testground",
-        may_import: &["rules", "network", "forge", "editor", "firstperson", "player", "combat", "ui"],
+        may_import: &["rules", "network", "forge", "editor", "firstperson", "player", "combat", "ui", "game"],
     },
     Layer { name: "combat", may_import: &["rules", "network", "plus", "player", "editor", "sky", "ui"] },
     Layer { name: "firstperson", may_import: &["forge"] },

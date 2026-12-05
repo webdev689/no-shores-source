@@ -15,12 +15,12 @@ pub fn furnish(bytes: &[u8]) -> bool {
         return false;
     }
     let stall = stall.iter().all(|number| number.is_finite()).then_some(*stall);
-    let nodes = nodes.chunks_exact(3).map(|node| room::ResourceNode {
-        x: node[0],
-        y: node[1],
-        // A course stands on open ground at 0 m.
-        z: 0.0,
-        resource: u8::try_from(node[2] as u32).unwrap_or_default(),
+    // A course stands on open ground at 0 m; each node is worked by the skill whose material its resource is.
+    let nodes = nodes.chunks_exact(3).map(|node| {
+        room::gather::MaterialNode::of_resource(
+            [node[0], node[1], 0.0],
+            u8::try_from(node[2] as u32).unwrap_or_default(),
+        )
     });
     let nodes = nodes.collect();
     with_open(|opened| match opened {
@@ -109,8 +109,8 @@ pub extern "C" fn room_none_kept(player: PlayerId) {
     });
 }
 
-/// Whether what a player's arrival in the next room is judged by (their dive and the lamps they lit) moved since this
-/// was last asked, on land (`Room::take_judged_move`): 1 if it did. Asking clears it. No dive moves at sea.
+/// Whether what a player's arrival in the next room is judged by (their trip's hub town, week and depths) moved since
+/// this was last asked, on land (`Room::take_judged_move`): 1 if it did. Asking clears it. None moves at sea.
 #[unsafe(no_mangle)]
 pub extern "C" fn room_judged_moved(player: PlayerId) -> u32 {
     let moved = with_open(|opened| match opened {
@@ -165,14 +165,12 @@ struct Joined {
     body: String,
     vault: Option<String>,
     #[serde(default)]
-    from: Option<String>,
-    #[serde(default)]
     fill: bool,
 }
 
 /// Gives a player their kept character with the account's shared part joined into it, from JSON's bytes as `kept`
-/// answers them (`vault` null for none kept yet); false if either is not one, or as `restore_character` is. At sea the
-/// room it came from (`from`) places the ship off that node's region (`Sea::came_from`). With `fill` its ammunition
+/// answers them (`vault` null for none kept yet); false if either is not one, or as `restore_character` is. With `fill`
+/// its ammunition
 /// comes in full (`Character::fill_ammo`), else as kept.
 pub fn restore_joined(player: PlayerId, bytes: &[u8]) -> bool {
     let Ok(joined) = serde_json::from_slice::<Joined>(bytes) else { return false };
@@ -183,13 +181,6 @@ pub fn restore_joined(player: PlayerId, bytes: &[u8]) -> bool {
     if let Some(vault) = joined.vault {
         let Some(shared) = gear::shared::Shared::from_json(&vault) else { return false };
         character.join_shared(shared);
-    }
-    if let Some(from) = joined.from {
-        with_open(|opened| {
-            if let Opened::Sea(sea) = opened {
-                sea.came_from(player, &from);
-            }
-        });
     }
     restore_character(player, character.to_json().as_bytes())
 }
@@ -420,6 +411,7 @@ pub(crate) fn counter_of(found: &NodeCounter) -> Option<Counter> {
         "tack" => CounterKind::Tack,
         "mail" => CounterKind::Mail,
         "cabinetmaker" => CounterKind::Cabinetmaker,
+        "angler" => CounterKind::Angler,
         _ => CounterKind::Faction(faction()?.id),
     };
     Some(Counter { kind, at: found.at })

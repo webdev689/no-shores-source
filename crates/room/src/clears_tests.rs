@@ -22,7 +22,7 @@ fn fell_all(room: &mut Room, player: PlayerId) {
 }
 
 #[test]
-fn a_dungeon_cleared_pays_who_fought_it_once_with_an_item_and_a_patrol_pays_none() {
+fn a_dungeon_cleared_pays_who_fought_it_once_with_an_item_and_an_outpost_site_pays_none() {
     let (mut room, player) = cleared_room(NodeKind::Dungeon);
     fell_all(&mut room, player);
     let after_kills = room.players[&player].character.xp;
@@ -33,11 +33,11 @@ fn a_dungeon_cleared_pays_who_fought_it_once_with_an_item_and_a_patrol_pays_none
     assert!(lying >= 1, "the clear's item, laid for the player: {lying}");
     room.tick();
     assert_eq!(room.players[&player].character.xp - after_kills, paid, "paid once until a group stands again");
-    let (mut patrol, walker) = cleared_room(NodeKind::Patrol);
-    fell_all(&mut patrol, walker);
-    let before = patrol.players[&walker].character.xp;
-    patrol.tick();
-    assert_eq!(patrol.players[&walker].character.xp, before, "a patrol never ends");
+    let (mut outpost, walker) = cleared_room(NodeKind::Outpost);
+    fell_all(&mut outpost, walker);
+    let before = outpost.players[&walker].character.xp;
+    outpost.tick();
+    assert_eq!(outpost.players[&walker].character.xp, before, "an outpost site never ends");
 }
 
 #[test]

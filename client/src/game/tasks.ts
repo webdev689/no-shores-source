@@ -12,11 +12,9 @@ import type { Node } from '../ui/node.ts';
 import type { Box } from '../ui/quads.ts';
 import { objectiveBox } from './quests/questCard.ts';
 import { header, keycap } from './hudParts.ts';
-import { percentWords } from '../ui/percent.ts';
 
 /** One step of a task: its words, the keys that do it (each on a keycap), what is left of it (a count, or in words:
- *  points lit of all), the seconds left on its clock, the share of something it keeps whole (a ward's health, 0 to
- *  1), and whether it is met. */
+ *  a horde's foes left of all), the seconds left on its clock, and whether it is met. */
 export interface Step {
   readonly text: string;
   /** A word under its words: the way to where it is done, or that it is done anywhere. */
@@ -26,7 +24,6 @@ export interface Step {
   readonly asks?: BindId;
   readonly count?: number | string;
   readonly clock?: number;
-  readonly share?: number;
   readonly done?: boolean;
 }
 
@@ -36,32 +33,24 @@ export const clockWords = (seconds: number): string => {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
 
-/** What a step shows beside its words: its clock, its share as a percentage, or its count. */
+/** What a step shows beside its words: its clock, or its count. */
 const leftOf = (step: Step): string | undefined =>
-  step.clock !== undefined
-    ? clockWords(step.clock)
-    : step.share !== undefined
-      ? percentWords(step.share)
-      : step.count === undefined
-        ? undefined
-        : String(step.count);
+  step.clock !== undefined ? clockWords(step.clock) : step.count === undefined ? undefined : String(step.count);
 
-/** How often a clock is told aloud as it runs, seconds, and the last seconds it is told each one; a share is told at
- *  each quarter it passes. A screen reader hearing every second would hear nothing else. */
+/** How often a clock is told aloud as it runs, seconds, and the last seconds it is told each one. A screen reader
+ *  hearing every second would hear nothing else. */
 const CLOCK_TOLD_S = 30;
 const CLOCK_LAST_S = 10;
-const SHARE_STEPS = 4;
 
-/** Whether a step's change from `was` is told aloud: met, its count changed, its clock come or reaching a told
- *  second, or its share passing a quarter. */
+/** Whether a step's change from `was` is told aloud: met, its count changed, or its clock come or reaching a told
+ *  second. */
 export function toldChange(was: Step, step: Step): boolean {
   const [before, after] = [was.clock, step.clock];
   const shown = after === undefined ? undefined : Math.ceil(after);
   const clocked =
     shown !== undefined &&
     (before === undefined || (shown !== Math.ceil(before) && (shown % CLOCK_TOLD_S === 0 || shown <= CLOCK_LAST_S)));
-  const quarter = (share: number | undefined) => (share === undefined ? -1 : Math.ceil(share * SHARE_STEPS));
-  return was.done !== step.done || was.count !== step.count || clocked || quarter(was.share) !== quarter(step.share);
+  return was.done !== step.done || was.count !== step.count || clocked;
 }
 
 /** A quest as the tracker shows it: its name, the task now, and that task's steps. */
@@ -81,8 +70,7 @@ export function justMet(before: Quest | null, after: Quest | null): number[] {
   });
 }
 
-/** Whether a step's change from `was` brings the tracker back: met, or its count changed. A clock or a ward's health
- *  is no progress. */
+/** Whether a step's change from `was` brings the tracker back: met, or its count changed. A clock is no progress. */
 const progressed = (was: Step | undefined, step: Step): boolean =>
   !was || Boolean(was.done) !== Boolean(step.done) || was.count !== step.count;
 
@@ -102,7 +90,6 @@ export function sameQuest(one: Quest | null, other: Quest | null): boolean {
       step.asks === that.asks &&
       step.count === that.count &&
       step.clock === that.clock &&
-      step.share === that.share &&
       Boolean(step.done) === Boolean(that.done) &&
       keys.length === thoseKeys.length &&
       keys.every((key, place) => key === thoseKeys[place])

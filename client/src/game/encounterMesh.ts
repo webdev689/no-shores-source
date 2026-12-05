@@ -19,6 +19,7 @@ import {
   storeyOf,
 } from './dungeonLayout.ts';
 import { box, COLOUR, face, IRON, lookOf, ROLE } from './dungeonMesh.ts';
+import { lathe } from './dungeonShapes.ts';
 
 /** A pad's trim band under its top, the seal stone's inset and height over the last pad, an anchor's slab, and the
  *  relic's crystal over its ring's middle (m). */
@@ -29,6 +30,15 @@ export const ANCHOR_SLAB = { half: 0.75, height: 0.08, rim: 0.12 } as const;
 /** A Weighing's plate: a slab as wide as a body standing on it is held, raised under a step. */
 export const PLATE = { half: 0.8, height: 0.06, rim: 0.1 } as const;
 const RELIC = { half: 0.18, low: 1.9, high: 2.6 } as const;
+/** The relic's cut crystal, six-sided, as (radius, height) up from its point: broadest a third of the way up, and at
+ *  its top as broad as its chains hang apart (`LINK.apart`), so they hang from it. */
+const RELIC_CUT: readonly (readonly [number, number])[] = [
+  [0, RELIC.low],
+  [RELIC.half, RELIC.low + 0.25],
+  [RELIC.half, RELIC.high - 0.12],
+  [0.15, RELIC.high],
+  [0, RELIC.high],
+];
 /** How far over the floor the drowned floor's water lies (m): over the floor's own face, under a body's step. */
 const WATER_M = 0.04;
 
@@ -74,13 +84,8 @@ export function layEncounters(mesh: MeshBuilder, layout: DungeonLayout): void {
       }
     const [relic] = seal.pieces;
     if (seal.kind === SEAL_KIND.holdfast && relic) {
-      const [x, y] = relic;
-      box(
-        mesh,
-        [COLOUR.crystal, 0],
-        [x - RELIC.half, y - RELIC.half, RELIC.low],
-        [x + RELIC.half, y + RELIC.half, RELIC.high],
-      );
+      const [x = 0, y = 0] = relic;
+      lathe(mesh, [COLOUR.crystal, 0], [x, y], RELIC_CUT, 6);
     }
   }
   for (const seal of plan.seals) rite(mesh, layout, seal, plan.reach);

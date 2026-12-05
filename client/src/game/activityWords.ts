@@ -2,11 +2,10 @@
 // shut (`gatesAt`) and the character's record as their gear last carried it. Nothing here judges a rule: it only words
 // what the rules gave, and reads "taken" against the drawn day and week.
 import { type Activities, type Gates, type ModifierShown, eliteRun } from './activities.ts';
-import type { IslandLamps } from '../network/passageMessages.ts';
 import type { ActivityRecord } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { nodeRoom } from './rooms.ts';
-import { dayOf, drawnTier, openTiers } from '../../../server/regionDungeons.ts';
+import { veilWords } from './explore/forestWays.ts';
 import type { NodeInfo } from './worldData.ts';
 
 /** The tiers in the rules' order, as the gear's record numbers them. */
@@ -14,7 +13,7 @@ export const TIERS: readonly Difficulty[] = ['normal', 'elite', 'abyss'];
 /** Each tier's seas, so a screen says which Elite it means. */
 const SEAS = ['Normal seas', 'Elite seas', 'Abyss seas'];
 
-const DAY_PAYS = 'Daily at each tier, on any island: a Vestige and a richer cache.';
+const DAY_PAYS = 'Daily at each tier, in any forest: a Vestige and a richer cache.';
 const PLAIN_PAYS = 'Pays its kills and cache.';
 export const ELITE_PAYS = 'Weekly: a Legendary Vestige and Essence.';
 export const ABYSS_PAYS = 'Weekly: a Legendary or Atheric Vestige, Essence, and the Abyss boon.';
@@ -84,13 +83,10 @@ export interface ThisWeek {
     readonly dungeons: readonly WeekDungeon[];
     readonly boon: string | null;
   };
-  /** Each island's passages' lamps lit this week and whether its day's lamp paid today, as the gear has them. */
-  readonly lamps?: readonly IslandLamps[];
 }
 
-/** The names the page knows places by: a patrol's dungeon's, and a node's. */
+/** The names the page knows places by: a node's. */
 export interface Named {
-  dungeon(patrol: string, number: number): string;
   place(id: string): string;
 }
 
@@ -132,6 +128,12 @@ function standingOf(shut: string | null, record: ActivityRecord | null, taken: b
   return taken ? 'taken' : 'open';
 }
 
+/** A tier's state in a week whose forests hold no dungeon at its depths. */
+export const NONE_THIS_WEEK = 'None this week';
+
+/** A dungeon of the day's tier in words, a dungeon's and not the seas'. */
+export const dayDungeonTier = (tier: Difficulty): string => `${tier.charAt(0).toUpperCase()}${tier.slice(1)} dungeon`;
+
 /** An island's band at a tier, as its foes are raised; none for a continent with no island. */
 const bandAt = (drawn: Activities, continent: string, tier: number) => drawn.bands[continent]?.[tier] ?? null;
 
@@ -144,17 +146,33 @@ export function thisWeekOf(
   named: Named,
   level: number | null = null,
 ): ThisWeek {
-  const tiers = SEAS.map((name, tier) => {
-    const shut = gates?.day[tier] ?? null;
+  const tiers = TIERS.map((difficulty, tier): WeekRow => {
+    const name = dayDungeonTier(difficulty);
+    if (!drawn.ofTheDay.some((one) => one.tier === difficulty)) {
+      return { name, about: '', state: NONE_THIS_WEEK, shut: false, standing: null, band: null, yours: false };
+    }
+    const shut = gates?.seas[tier] ?? null;
     const taken = takenToday(drawn, record, tier);
     const [state, standing] = [stateOf(shut, record, taken), standingOf(shut, record, taken)];
-    return { name, about: '', state, shut: shut !== null, standing, band: null, yours: false };
+    return {
+      name,
+      about: '',
+      state,
+      shut: shut !== null,
+      standing,
+      band: null,
+      yours: false,
+    };
   });
-  const dungeons = drawn.ofTheDay.map(({ continent, patrol, number }) => {
-    const band = bandAt(drawn, continent, 0);
-    const about = band ? levelWords(band) : '';
-    const yours = band !== null && level !== null && level >= band[0] && level <= band[1];
-    return { name: named.dungeon(patrol, number), about, state: null, shut: false, standing: null, band, yours };
+  // Each forest's at each tier, named as the forest's blocks are shown with its tier, the hub town it lies past and its
+  // depth's levels; a shut one says why in its gate's words.
+  const dungeons = drawn.ofTheDay.map(({ hub, tier, depth, block, levels: band }): WeekRow => {
+    const reason = gates?.seas[TIERS.indexOf(tier)] ?? null;
+    const shut = reason !== null;
+    const about = `${named.place(hub)}’s forest${band ? ` · ${levelWords(band)}` : ''}`;
+    const yours = !shut && band !== null && level !== null && level >= band[0] && level <= band[1];
+    const name = `${veilWords(block, depth)}, ${dayDungeonTier(tier)}`;
+    return { name, about, state: reason, shut, standing: shut ? 'shut' : null, band, yours };
   });
   const weekly = (which: 'elite' | 'abyss'): WeekDungeon => {
     const weekOn = which === 'elite' ? drawn.weekElite : drawn.weekAbyss;
@@ -218,41 +236,20 @@ export interface EntranceCard {
   readonly shut: string | null;
   /** The run's base Find a Company matches (`nodeRoom`), or null where it matches none or is shut. */
   readonly finds: string | null;
-  /** The tier Enter goes in at, where it is not the room's own seas: a patrol's dungeon's, drawn for the character. */
-  readonly seas?: Difficulty;
 }
 
-/** An entrance's card: a patrol's dungeon at its seas, or an Elite Dungeon's run as `eliteRun` picks it. */
+/** An entrance's card: an Elite Dungeon's run as `eliteRun` picks it. */
 export function entranceCardOf(
   entrance: AtEntrance,
   drawn: Activities,
   gates: Gates | null,
   record: ActivityRecord | null,
 ): EntranceCard {
-  const { node, seas, number, name } = entrance;
+  const { node, seas, name } = entrance;
   const tierWords = (words: string, tier: number) => {
     const band = bandAt(drawn, node.continent, tier);
     return band ? `${words} · ${levelWords(band)}` : words;
   };
-  if (node.kind !== 'dungeon') {
-    // Met at a tier drawn among those the character's level opens, each as likely, never under the patrol's seas.
-    const least = Math.max(0, TIERS.indexOf(seas));
-    const tier = drawnTier(`${node.id}--dungeon-${number}`, dayOf(drawn.minute), openTiers(gates?.seas), least);
-    const metAt = TIERS[tier] ?? seas;
-    const ofTheDay = drawn.ofTheDay.some((one) => one.patrol === node.id && one.number === number);
-    const dayPays = takenToday(drawn, record, tier) ? `Taken today. ${PLAIN_PAYS}` : DAY_PAYS;
-    return {
-      name,
-      tier: tierWords(SEAS[tier] ?? '', tier),
-      rank: tier,
-      rules: metAt === 'abyss' ? [revivesWords(drawn)] : [],
-      modifiers: ofTheDay && tier > 0 ? shown(drawn, [drawn.dayModifier]) : [],
-      pays: ofTheDay ? dayPays : PLAIN_PAYS,
-      shut: gates?.day[tier] ?? null,
-      finds: null,
-      seas: metAt,
-    };
-  }
   const run = eliteRun(node.id, seas, drawn);
   if (run.seas === 'normal') {
     const shut = gates?.eliteDungeon ?? null;

@@ -1,7 +1,7 @@
 // How kit pieces fit what else stands in a dungeon: the props hung on its walls and the rock of its caves.
 import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { type ForgedModel, meshBuilder } from '../models/model.ts';
 import { propModel } from '../models/props.ts';
@@ -11,7 +11,7 @@ import { isCave } from './dungeonCeilings.ts';
 import { cellAt, type Rect } from './dungeonCells.ts';
 import { planeKits } from './dungeonDressing.ts';
 import { HEAD_M, type KitPlacement } from './dungeonKits.ts';
-import { askDungeon, type DungeonLayout, openAt, SIDE_STEPS, type StyleKey } from './dungeonLayout.ts';
+import { askLayout, type DungeonLayout, openAt, SIDE_STEPS, type StyleKey } from './dungeonLayout.ts';
 import { dungeonMesh, lookAt } from './dungeonMesh.ts';
 import {
   layModule,
@@ -25,29 +25,26 @@ import { FULL_PACKS } from './dungeonPacks.test.ts';
 import { layModel } from './entrances.ts';
 
 const module = await WebAssembly.compile(new Uint8Array(readFileSync(builtFile('client/public/room.wasm'))));
-const land = 'content/world/land';
-const NODES: readonly { id: string; name: string }[] = readdirSync(land).flatMap(
-  (file) =>
-    (JSON.parse(readFileSync(`${land}/${file}`, 'utf8')) as { nodes?: { id: string; name: string }[] }).nodes ?? [],
-);
-/** A real patrol's dungeon, by its node's id. */
-function patrolDungeon(id: string, number: number): DungeonLayout {
-  const node = NODES.find((each) => each.id === id);
-  assert.ok(node, id);
-  return askDungeon(module, id, node.name, number);
-}
 /** Real dungeons of every style, and the ones the game was seen in with a pilaster through a picture or a piece and
- *  an arch in a cave's rock (the Gullwing Vale's and the Greystone Tors', since cut from their island, laid by their id
- *  and name); each storey of them as the page lays its kits, as a dungeon of one storey. */
+ *  an arch in a cave's rock, by their seeds and styles; each storey of them as the page lays its kits, as a dungeon of
+ *  one storey. */
+const STYLES = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines'] as const;
+const SEEN: readonly (readonly [number, StyleKey])[] = [
+  [1_609_314_160, 'halls'],
+  [894_436_922, 'sanctum'],
+  [911_214_541, 'cells'],
+  [3_050_204_478, 'mines'],
+  [3_016_649_240, 'caverns'],
+];
 const DUNGEONS: readonly DungeonLayout[] = [
-  patrolDungeon('saltgrass-downs', 1),
-  askDungeon(module, 'gullwing-vale', 'The Gullwing Vale', 1),
-  askDungeon(module, 'gullwing-vale', 'The Gullwing Vale', 0),
-  askDungeon(module, 'greystone-tors', 'The Greystone Tors', 0),
-  askDungeon(module, 'greystone-tors', 'The Greystone Tors', 2),
-  ...Array.from({ length: 30 }, (_unused, patrol) =>
-    [0, 1, 2].map((number) => askDungeon(module, `patrol-${patrol}`, 'The Patrol', number)),
-  ).flat(),
+  ...SEEN.map(([seed, style]) => askLayout(module, { seed, style, name: 'Seen' })),
+  ...Array.from({ length: 90 }, (_unused, nth) =>
+    askLayout(module, {
+      seed: Math.imul(nth + 1, 2_654_435_761) >>> 0,
+      style: STYLES[nth % STYLES.length],
+      name: 'Test',
+    }),
+  ),
 ];
 /** The published packs, where DUNGEON_MODULES names a build's folder, else every style's whole envelope. */
 const PACKS: ReadonlyMap<StyleKey, ModulePack> = (() => {

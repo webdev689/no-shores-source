@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import angler from '../../../../content/fishing/angler.json' with { type: 'json' };
 import { COSMETICS } from '../../forge/cosmetics.ts';
 import type { GearState } from '../../network/gearMessages.ts';
 import { plainDress } from '../../player/dressing.ts';
@@ -9,15 +10,28 @@ import { appearanceRows, cosmeticTiles, howHad, previewDress, previewedTile } fr
 const number = (id: string) => COSMETICS.findIndex((each) => each.id === id);
 const gear = (fields: Partial<GearState>) => fields as GearState;
 
-test('two rows under their headings: every emblem, then every dye of the catalogue', () => {
+test('three rows under their headings: every emblem, every dye of the catalogue, then every skin of the rod', () => {
   const rows = appearanceRows(gear({}));
   assert.deepEqual(
     rows.map((row) => row.heading),
-    ['Emblem', 'Dye'],
+    ['Emblem', 'Dye', 'Rod skins'],
   );
   assert.equal(rows[0]?.tiles.length, EMBLEMS.length);
-  for (const row of rows.slice(1))
-    assert.equal(row.tiles.length, COSMETICS.filter((each) => each.kind === row.kind).length, row.heading);
+  assert.equal(rows[1]?.tiles.length, COSMETICS.filter((each) => each.kind === 'dye').length);
+  assert.equal(rows[2]?.tiles.length, angler.skins.length + 1, 'the plain rod and every skin');
+});
+
+test('the plain rod is always kept, a skin once bought; the one worn is marked and a click asks to wear it', () => {
+  const [, , rods] = appearanceRows(gear({ rodSkins: [2], rodSkin: 2 })).map((row) => row.tiles);
+  assert.deepEqual(
+    rods?.filter((tile) => tile.kept).map((tile) => tile.number),
+    [0, 2],
+  );
+  assert.equal(rods?.find((tile) => tile.worn)?.id, angler.skins[1]?.id);
+  assert.deepEqual(
+    [rods?.[0]?.name, rods?.[0]?.how, rods?.[1]?.how],
+    ['Plain Rod', 'Every player casts with it.', 'Traded for fish by the Angler in Overlook.'],
+  );
 });
 
 test('kept pieces are lit and the one worn of each kind is marked; the rest are dim', () => {
@@ -60,6 +74,7 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
   );
   assert.equal(howHad({ kind: 'sold', aurem: 9000, level: 20 }, 'barding'), 'Sold by the Tack from level 20.');
   assert.equal(howHad({ kind: 'package', faction: 1 }, 'dye'), "Found very rarely in the Stormcallers' packages.");
+  assert.equal(howHad({ kind: 'angler' }, 'dye'), 'Traded for fish by the Angler in Overlook.');
   assert.equal(
     howHad({ kind: 'breach', tier: 'hard' }, 'dye'),
     "A chance with the Steward's first clear each week, on Hard.",
@@ -70,12 +85,16 @@ test("each card says how its piece is had: the Tailor's, the Tack's, a faction's
     "Found very rarely as an Abyss Dungeon's run is finished.",
   );
   assert.equal(
-    howHad({ kind: 'event', zone: 'saltgrass-downs' }, 'dye'),
-    'Found very rarely as a public event is won in the Saltgrass Downs.',
-  );
-  assert.equal(
     howHad({ kind: 'felled', zone: 'saltgrass-downs' }, 'dye'),
     'Found very rarely on a foe felled in the Saltgrass Downs.',
+  );
+  assert.equal(
+    howHad({ kind: 'waves', forest: 'underbough' }, 'dye'),
+    "Found very rarely as the airship's waves are beaten in Underbough's forest.",
+  );
+  assert.equal(
+    howHad({ kind: 'forest_felled', forest: 'underbough' }, 'dye'),
+    "Found very rarely on a foe felled in Underbough's forest.",
   );
   assert.equal(howHad({ kind: 'faction', faction: 2, rank: 2 }, 'dye'), "Reach the Lamplighters' second rank.");
   assert.equal(howHad({ kind: 'faction', faction: 3, rank: 2 }, 'dye'), "Reach the Veiled's second rank.");

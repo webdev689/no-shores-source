@@ -29,7 +29,6 @@ code:
   - client/src/combat/worldSounds.ts#WorldSounds
   - client/src/game/foesAsked.ts#foesAsked
   - client/src/game/footGear.ts#useAt
-  - client/src/game/footGear.ts#questRings
   - client/src/game/overheadMarks.ts#markedHere
   - client/src/game/overheadMarks.ts#glassOver
   - client/src/game/footHorses.ts#FootHorses
@@ -37,7 +36,6 @@ code:
   - client/src/combat/marksOver.ts#marksSeen
   - client/src/game/footGround.ts#standOn
   - client/src/game/plazaLife.ts#PlazaLife
-  - client/src/game/zoneFolk.ts#ZoneFolk
   - client/src/game/usePrompt.ts#UsePrompt
   - client/src/game/footTrips.ts#tripAt
   - client/src/game/dungeonTrips.ts#dungeonTrips
@@ -160,15 +158,8 @@ is its own module.
 | Over the island | A tile clicked, or Enter on the tile lit ([[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]]) | The veil, "Landing at" the node, then on foot there; an Elite Dungeon's card; or the Playlist |
 | Over the island | Escape, or the island's tile's Back | At sea |
 | In a run gone into from the sea | Out by its door, its portal or a wipe | The veil, "Leaving" the run, then over the island, its tiles up, where the ship waits within reach of a landing on that island; else, or off a sea island, at sea |
-| On foot in a patrol | E at an entrance's door, offered as "Enter" and the dungeon's name | The veil, "Entering" the dungeon, then on foot at its way in |
+| On foot at an Elite Dungeon's node | E at its entrance's door, offered as "Enter" and the dungeon's name | The veil, "Entering" the dungeon, then on foot at its way in |
 | In a dungeon | E at its exit door, offered as "Leave" | The veil, "Leaving" the dungeon, then before its entrance's door, facing out |
-| On foot | E in a gate's basin, or at an instance's way in | The veil, "Entering" the instance or "Returning to" the patrol area, then on foot at the other's way in or gate ([[Layouts]], "Gates") |
-| On foot in a patrol zone with passages | E at a run's sealed door, a route and a start chosen on the mouths' card, and the room's yes | Passing to the zone behind the mouth, or to the lamp begun at ([[Passages]], "Played") |
-| On foot in a passage zone | Through an open onward mouth | Passing: the way between zones in place of the veil ([[Passages]], "The way between zones"), then on foot at the next zone's way in |
-| On foot in a patrol zone | E in the basin of a gate toward another patrol zone of its island (none stands while each island holds one), offered as "Go to" and its name | Passing: the way between zones, its leg drawn in gold from one zone's place to the other's, then on foot at its gate toward the one left ([[Layouts]], "Gates") |
-| On foot at a lit lamp | Home | Passing, the way running back to the patrol zone, then on foot there |
-| Passing | The way played and the place come | On foot there |
-| Passing | The room's gate shuts to the character | The veil, the room's reason and "Returning to your ship", then at sea |
 
 A locked node ([[World Map]], "Seen whole, reached by nodes") is never landed at or entered: its mark and its gate
 only say it is locked.
@@ -197,7 +188,7 @@ that fail too, or should the trip be one that sent them out of where they stood 
 fallen), they are taken to the hub, Overlook's social space, its landmass opened first where another is. A trip that
 fails on another landmass opens the one left again, in the land's worker as well as drawn, before the way back
 starts, and its own failure is the one told. The veil says
-why while they go ("Could not reach The Saltgrass Downs:" and the reason), and once it lifts the same words stand as
+why while they go ("Could not reach Underbough:" and the reason), and once it lifts the same words stand as
 a toast for 8 s. Only when the hub fails too does the trip stay on the veil, saying why, and Enter tries it again; so
 does the first arrival, which has nowhere to go back to. A room past its sockets takes the join only to close it, saying
 the room is full, as a browser's WebSocket never reads a refused join's status.
@@ -217,14 +208,13 @@ developer's Test Room launch goes on from that arrival into its test room. A ret
 story played before, goes back where they last left the overworld or a
 social space ([[A Player Logs Back In Where They Left the Overworld or a Social Space]], `relog.ts`): the veil says
 "Returning to your ship" and they are aboard, the ship where the sea room kept it (offline, where the page kept it);
-or "Arriving at" the social space, standing where they left it; online, a dive's passage zone that held them last
-takes them back on that dive. Online the accounts say which (`/v1/me`'s `place`),
+or "Arriving at" the social space, standing where they left it. Online the accounts say which (`/v1/me`'s `place`),
 offline the browser's `noshores.place`; with none, or a social space not open, they arrive at Overlook ([[Accounts]],
 "Where a player logs back in").
 
 With `?at=<node id>` in the address the player arrives at that node instead, on its continent (a city's social space
 is `<city id>-social`): a way to look round the world. An id the world does not hold arrives at Overlook, and so
-does a patrol or mission still locked, played alone too, as the server refuses it
+does a mission still locked, played alone too, as the server refuses it
 ([[The Patrol Audit's Leftovers Are Fixed as the Owner Chose]]), and a social space still locked: only Overlook's opens
 for now ([[Cities]], "Open and locked"), so a ruined city's is never arrived at. Should one open, it is named "Ruins of"
 and the city's name ([[Cities]], "Ruins"), on the veil too (the game waits for the rules' module to say which cities are
@@ -246,13 +236,12 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   every ship, by its own sun, and cast no shadow.
 - **Ships lying by the island** (`moorings.ts`;
   [[A Ship Docks in Sight, Undocks as Its Player Leaves, and Lies Parked Where Others See It]]). On every node of the
-  island the player's ship is docked at (for a sea island, its beach alone; never its passage zones, which stand apart
-  from its coast) the ship is drawn where it lies, and every ship parked there as the land room's snapshot tells (its
-  `ships`, the player's own among them, left out where it lies within 5 m of their own as the page draws it, and drawn
-  from the snapshot once the page no longer knows it docked, after a reload; none in a passage zone), each in its own
-  hull, its sails furled, riding the swell, its footprint still on the water. A dungeon and a Breach's run draw no ship
-  lying by them. At a social space the city's sloops lie at its pier, in the places of its plan's moorings no player's
-  ship lies within 15 m of.
+  island the player's ship is docked at (for a sea island, its beach alone) the ship is drawn where it lies, and every
+  ship parked there as the land room's snapshot tells (its `ships`, the player's own among them, left out where it lies
+  within 5 m of their own as the page draws it, and drawn from the snapshot once the page no longer knows it docked,
+  after a reload), each in its own hull, its sails furled, riding the swell, its footprint still on the water. A dungeon
+  and a Breach's run draw no ship lying by them. At a social space the city's sloops lie at its pier, in the places of
+  its plan's moorings no player's ship lies within 15 m of.
 - **The ground.** The node's window of the land, over its ring's bounds and 100 m past them, and its city's boxes
   there, cut by the land's worker and handed to the movement door and the fight's rules, the same ground to the bit
   as the node's room ([[Movement]], [[Server]]). The scene draws the exact ground round the player, sampled every 4 m.
@@ -338,17 +327,6 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   keeps a whole number of the walkers' 600 s loops, staying at the round's first post until it is up, and the walkers
   are drawn clear of the sweeper's walks, so none walks in another however long the clock runs. The fight never takes
   them for targets.
-- **A patrol zone's folk** (`zoneFolk.ts`, placed as a social space's people are): no foe holds a hamlet, a farm or a
-  mill ([[Bosses Stand Larger, Shields Regrow on More Foes, and Land Hides Plates]]); its layout marks a folk site
-  there instead ([[Layouts]]), and Overlook's guards and townsfolk go about their own business on the zone's paths
-  within it. The paths through each, 8 m and more from its middle, where they meet, are cut into stretches of 24 m
-  with 8 m between; the six nearest its middle are walked, each by one person there and back at the townsfolk's
-  stroll, stopping a while at each end facing on along the way, looking about, sweeping or carrying. The farthest out
-  is a guard of Overlook, an iron helm and chain over the townsfolk's clothes and a sword at the hip, who stops only to
-  look out. Each is dressed and laid on the world clock from the site's middle, so every browser and visit has the
-  same folk in the same places. The page alone draws them: the room knows nothing of them, they take no blows and the
-  fight never takes them for targets, and they keep their rounds while the Tithe raids their hamlet. None is drawn in
-  a dungeon or a Breach's run.
 - **Over what a player can use** (`overheadMarks`, `marksOver`; [[What a Player Can Use Wears Its Mark Over It]]),
   drawn among the fight's marks, after DFO's marks over the people who do something: over each keeper who deals with
   the player their own mark as their screen shows it, their sign in its brass diamond (the Harbourmaster's an anchor)
@@ -358,69 +336,77 @@ third person, the forge's figure and the first person's hands, and the Test Grou
   0.9 m over where it lies ([[Lore]]); over each chest standing for the player a chest, wood under an arched lid banded
   in iron with a brass lock, over its lid, and over each container they may search a glass in a brass rim on a wooden
   handle, over its top ([[Chests and Searchable Containers as Claude Builds Them]]); and, as the room names them online
-  or alone, over each of a patrol's dungeon entrances a door, an arched door of planks banded in iron with a brass ring,
+  or alone, over an Elite Dungeon's entrance a door, an arched door of planks banded in iron with a brass ring,
   0.2 m over its door's lintel and a mark's width out from its face, once the forged props say where its door is.
   Every use with no mark of its own wears the searchable container's glass
   ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]; `glassOver`, and each place's own
   through its uses' `marks`): each resource node standing for the player of a resource the room does not say they are
-  full of, 1.2 m over its ground, its picture standing under it; each patrol beacon, over its brazier; each quest puzzle
-  point not yet lit, at a crown's height; a dungeon's portal once it opens; a found island's wrecks not spent for them
-  and, over its dungeon's door, the door a patrol's entrance wears ([[Islands]]); a passage zone's lamp, each dead lamp
-  unlit, its reliquary while the deal is undone and its mouths on once open, and a patrol zone's mouths into the
-  passages ([[Passages]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate to a
-  guest too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at a
-  crown's height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's
+  full of, 1.2 m over its ground; a dungeon's
+  portal once it opens; a found island's wrecks not spent for them and, over its dungeon's door, the door a dungeon's
+  entrance wears ([[Islands]]); an outpost's post to one who may raise it, its structures to its guild (the Delve Gate
+  to a guest too) and its decoration to one who runs it ([[Outposts]]); a boarded deck's mast while its colours fly, at
+  a crown's height; in a Breach the Lodestone while it lies to be taken up, the gate while it is open to the player's
   company, and in the run its way in and, once every encounter is won, the court's portal; and the player's own horse
-  standing while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over
-  its lintel. A public event's chest keeps its gold pillar. As
-  DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned to the eye, never narrower on the screen than
-  0.017 radians either side so a keeper across the plaza still shows one; it bobs 6 cm once a second on a phase of its
-  own, holding still under reduced motion, and fades out over the last fifth of its 30 m, the nearest twelve laid (each
-  mark weighed once against the twelve kept, `Nearest`, none sorted). A keeper's mark is lit while the keeper has
-  something for the player (`keeperLit`; [[A Keeper With Something for You Pulses and Is Seen From Everywhere]]): a step
-  of the quest walked asks to speak with them or to buy one of their wares, once the story and the welcome are past
-  (`Quests.wants`), or, the Postmaster's sealed letter, letters wait. A lit mark is laid apart (`litMarksSeen`): at any
-  distance, every one of them, whole, beating (a fifth wider and back every 1.3 s), farthest first, and drawn over the
-  finished picture after the water with no depth (`MarkDraw.drawAbove`), so it is seen from everywhere in the space,
-  through walls and crowds; only the weather's fall and the blows' light are laid over it. Never narrower than
-  0.017 radians, it keeps its size on the screen however far. It holds still under reduced motion, goes out once the
-  player has spoken with the keeper or taken their letters, and is not lit while its keeper is away from the counter. A
-  whole mark gives the fight's light layer no light, so a sign's brass never lights its own diamond. Its colours are
-  laid in layers as a drop's are, the widest first, each a little nearer the eye, so a mark is a few dozen quads; a
-  fading one is laid flat, so no layer shows through another. Where something stands before a mark, a keeper's stall,
-  the Hall's walls or a hill, it is drawn through it, faded to 0.45 and laid flat 3 cm nearer the eye than any layer of
-  the mark, after the scene and only where the scene stands a thousandth of its distance nearer still (`marksHidden`,
-  `MarkDraw.drawHiddenOver`; [[A Mark Over What a Player Can Use Is Seen Through Walls]]).
-- **On the ground**: each resource node stands as the forge's picture of its island's resource (`nodeCards`,
-  [[Sprite Forge]], [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]), every resource at one scale,
-  before the place its resource comes from, while the room stands it for the player, and as it looks spent once they
-  gathered it, until it returns for them; a place the room stands no node at shows only its dressing. No ring or beam
-  marks a node: the glass stands over its picture (above). Each chest standing for them in a patrol stands as a public
-  event's plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]], `foundChestProps`), its
-  front looking the way its place faces; one the room says it paid them for swings its lid open over 0.6 s
-  ([[Dungeons]], "The cache"), its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open 4 seconds
-  before it goes, the interface's open sound and the chest's clunk heard as an event chest's; one that moves on goes at
-  once (`finds.ts`). Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its rarity's
-  line (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
+  standing while they are on foot ([[#The horse on foot]]). A dungeon's way out wears the door, over its lintel. As
+  DFO's, a mark's foot stands 0.2 m over the crown, 0.32 m across, turned
+  to the eye, never narrower on the screen than 0.017 radians either side so a keeper across the plaza still shows one;
+  it bobs 6 cm once a second on a phase of its own, holding still under reduced motion, and fades out over the last
+  fifth of its 30 m, the nearest twelve laid (each mark weighed once against the twelve kept, `Nearest`, none sorted). A
+  keeper's mark is lit while the keeper has something for the player (`keeperLit`;
+  [[A Keeper With Something for You Pulses and Is Seen From Everywhere]]): a step of the quest walked asks to speak with
+  them or to buy one of their wares, once the story and the welcome are past (`Quests.wants`), or, the Postmaster's
+  sealed letter, letters wait. A lit mark is laid apart (`litMarksSeen`): at any distance, every one of them, whole,
+  beating (a fifth wider and back every 1.3 s), farthest first, and drawn over the finished picture after the water with
+  no depth (`MarkDraw.drawAbove`), so it is seen from everywhere in the space, through walls and crowds; only the
+  weather's fall and the blows' light are laid over it. Never narrower than 0.017 radians, it keeps its size on the
+  screen however far. It holds still under reduced motion, goes out once the player has spoken with the keeper or taken
+  their letters, and is not lit while its keeper is away from the counter. A whole mark gives the fight's light layer no
+  light, so a sign's brass never lights its own diamond. Its colours are laid in layers as a drop's are, the widest
+  first, each a little nearer the eye, so a mark is a few dozen quads; a fading one is laid flat, so no layer shows
+  through another. Where something stands before a mark, a keeper's stall, the Hall's walls or a hill, it is drawn
+  through it, faded to 0.45 and laid flat 3 cm nearer the eye than any layer of the mark, after the scene and only where
+  the scene stands a thousandth of its distance nearer still (`marksHidden`, `MarkDraw.drawHiddenOver`;
+  [[A Mark Over What a Player Can Use Is Seen Through Walls]]).
+- **On the ground**: no ring or beam marks a node: the glass stands over it (above). Each chest standing for them
+  stands as a plain chest and its lid, the owner's chest from DFO built in code ([[Pick - Chest]],
+  `foundChestProps`), its front looking the way its place faces; one the room says it paid them for swings its lid open
+  over 0.6 s ([[Dungeons]], "The cache"), its Vestige poured out as its mouth opens ([[Gear]], "Drops"), and stands open
+  4 seconds before it goes, the interface's open sound and the chest's clunk heard where it stands; one that moves
+  on goes at once (`finds.ts`). Each drop lying for them, online or alone, hovers, a Vestige as its crystal, under its
+  rarity's line (`combat/drops.ts`; [[Gear]], "Drops"), taken by walking over it.
 - **E** uses what is within reach and reached as the room judges it, nothing through a wall or from another floor
   ([[Gear]], "What a player reaches"), shown as Destiny shows it, a keycap and the deed low in the middle of the view
   (`UsePrompt`): at a counter, or within 3 m of Shape while he is here, it opens the keeper's screen in the menu
   ([[Counters]]), and at the bounty board its bounties, offered as "The Bounty Board:
   the day’s bounties"; within 2.5 m of a chapter of the lore lying there for the player it reads "Read" and its
-  book's name, and asks the room to find it ([[Lore]]); within 2.5 m of a node it reads "Hold to gather" and its
-  resource, and held it asks the room to gather it (`GatherHold`): a ring traced round the keycap's edge fills over the
-  two seconds with the menus' build-up sound; that is all, no tool and no move of the figure's. A sea island's nodes
-  are offered and drawn as a patrol's ([[Islands]]). Within 2.5 m of a chest it reads "Hold to open the chest", within
+  book's name, and asks the room to find it ([[Lore]]); within 2.5 m of a node it reads its act, its skill and the
+  player's level in it ("Fell · Forestry 12"), and E begins that act (`footAct.ts`, the acts in `game/skills/`;
+  [[Life Skills Come, Forestry, Quarrying, Gathering and Fishing, Each 0 to 100 With Its Own Tool]]). The room is asked
+  to gather it; once it says yes the weapon is put away, the skill's tool is in the right hand in first person, and the
+  attack swings it where the camera's look meets the work, the act's meter and its hint standing over the crosshair in
+  its place, a landed blow dipping the view a little. A tree is worked by its trunk as drawn, a rock by its module's
+  size, a shrub as a patch of five plants laid round it; a pile or a dungeon's vein, which has only its picture, as a
+  rock or a patch that size where it stands. The tree shudders at each blow and its cut deepens; felled, it turns about
+  its root away from the player, breaks where it strikes into logs, leafy clumps, branches and dust, and its stump
+  stands, the logs lying until walked over or a while has passed; a rock cracks from the heart facing whoever strikes
+  it, one found worked out facing the island's middle; a patch's plants go under one by one; each blow throws chips and
+  is heard where it lands. Done, the room is told so, clean or not; if it says too soon, it is told again once the act's
+  least time has passed, and a second time the act is let go. Escape, a window opened, a blow taken, the saddle or
+  walking off stops it, and the room is told to stop. A refusal stands beneath the deed a moment. A node of water is
+  fished with the rod ([[Fishing]]). A spent node stands worked out for the player alone until the room stands it again
+  at the day's turn ([[Islands]], [[Explore's Forest]]), and another player working shows the skill's move where the
+  forge draws it for them; what their work does to the node is not in the snapshot, so it is not shown. Within 2.5 m of
+  a chest it reads "Hold to
+  open the chest", within
   1.5 m of a container's sides "Hold to search the" and its kind (crate, cabinet, cupboard, dresser, shelves,
   wardrobe, sarcophagus or tomb, by its model's family); held a second, or a
-  second and a half, on the same ring and sound, it asks the room to open it, before any other use but a public
-  event's chest (`findUse`). The finds are read from the room's word on the gear online or alone, as a public event's
-  chests are, so a page playing alone stands, marks and opens them too. Letting go of E before the ring is full asks the
-  room to stop, as does leaving or the page losing its focus; a step or a blow stops it there, and a refusal ends it. A
-  node is not offered while the room says its resource is full (`full`). Every use is offered on horseback too, a revive
-  among them, and E there gets the rider down first, so it is done on foot (`Foot.use`;
-  [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). On a
-  patrol or an Elite Dungeon's node within 2.5 m of an entrance's door E goes into its dungeon, and in a dungeon within
+  second and a half, on the same ring and sound, it asks the room to open it, before any other use (`findUse`). The
+  finds are read from the room's word on the gear online or alone, so a page playing alone stands, marks and opens them
+  too. Letting go of E before the ring is full asks the room to stop, as does leaving or the page losing its focus; a
+  step or a blow stops it there, and a refusal ends it. A node is not offered while the room says its resource is full
+  (`full`). Every use is offered on horseback too, a revive among them, and E there gets the rider down first, so it is
+  done on foot (`Foot.use`; [[A Rider Keeps the Weapon Away, Gets Down to Use, and the Horse Comes to a Whistle]]). On
+  an Elite Dungeon's node within 2.5 m of its entrance's door E goes into its dungeon, and in a dungeon within
   2.5 m of its exit door it goes out ([[#A dungeon]]). None is offered while a menu is up or the player lies dead, past
   the edge or felled by a foe.
 
@@ -451,32 +437,27 @@ The room keeps each rider's horse ([[Server]], "Horses";
 
 ## A dungeon
 
-A patrol's six dungeons and each Elite Dungeon ([[Dungeons]], [[Activities]]) are entered on foot from their
-node's entrances, and a sea island's from its door at sea, each through the Game's veil (`footTrips.ts`,
-`dungeonTrips`).
+Each Elite Dungeon ([[Dungeons]], [[Activities]]) is entered on foot from its node's entrance, and a sea island's from
+its door at sea, each through the Game's veil (`footTrips.ts`, `dungeonTrips`).
 
-- **The entrances.** The patrol's room says where each stands, among the player's gear (`Gear.dungeons`; alone too,
-  where the page's room tells nothing else of the gear). Each is drawn among the patrol's drawers as its forged
+- **The entrances.** The node's room says where each stands, among the player's gear (`Gear.dungeons`; alone too,
+  where the page's room tells nothing else of the gear). Each is drawn among the node's drawers as its forged
   entrance model (`EntranceView`), lifted by its model's own height ([[Dungeons]]) and turned as a town building's
   yaw turns a model, in the island's climate's pictures through the city's own pipelines, so the sun lights
   it and it casts its shadow. Its door is its door quad's middle, turned and lifted, and wears a door's mark over it
   (above, "Over what a player can use").
 - **Going in.** Within 2.5 m of a door E offers "Enter" and the dungeon's name, the room module's own `room_dungeon`
-  asked with the patrol's id, its name and the entrance's number, or an Elite Dungeon's node's own name. Taken, it
+  asked with the Elite Dungeon's node's own name. Taken, it
   opens the entrance's card ([[Interface]], "At a dungeon's entrance"), whose Enter, or E again, goes in; before the
   room module is read it goes straight in. A run Find a Company found is gone into by its own name, and only where it
   is one of that entrance's run's at its tier now. The veil says "Entering" the dungeon; the page leaves the node's room
-  and joins the dungeon's. A patrol's dungeon at Normal is its one shared room, `node-<patrol id>--dungeon-<number>`. At
-  Elite or Abyss it is a run: the run of a company member already in that dungeon at that tier, found in a fresh Roster,
-  or a new one (`node-<patrol id>--abyss--dungeon-<number>--run-<instance>`). An Elite Dungeon's entrance opens the
+  and joins the dungeon's. An Elite Dungeon's entrance opens the
   week's Elite or Abyss Dungeon's run where its node was reached at that tier and it is this week's (`eliteRun`, by what
   is on at the minute), the veil saying "Entering Saltworm Warrens, the Abyss Dungeon of the week"; otherwise the Elite
-  Dungeon's run at Normal. Alone, the shared room opens in the page from the patrol's node file with
-  `room_open_dungeon`, and any other from its name with `room_open_run`, a patrol's run with the patrol's node file too.
-  The player stands at its way in, facing into its room. A trip in keeps the seas of the room the player stands in, but
-  for a patrol's dungeon, met at the tier drawn for the player at or past the patrol's seas ([[Activities]], "A
-  region's dungeons"), and every way out of a dungeon comes out at its room's own seas, a patrol's dungeon's at the
-  patrol's seas it was gone into from, so a company stays together at its seas: an Elite Dungeon's run at Normal, gone
+  Dungeon's run at Normal; either is a run, the run of a company member already in it at that tier, found in a fresh
+  Roster, or a new one. Alone, it opens in the page from its name with `room_open_run`. The player stands at its way
+  in, facing into its room. A trip in keeps the seas of the room the player stands in, and every way out of a dungeon
+  comes out at its room's own seas, so a company stays together at its seas: an Elite Dungeon's run at Normal, gone
   into from Elite seas, comes out at Normal, as a member who came in by the Roster does.
   "Go to them" for a member in a dungeon goes into the very room they are in, at their seas, the veil saying "Joining
   your company at" its name. "Go to them" for a member at sea, online, boards their ship: the page joins the sea asking
@@ -491,8 +472,8 @@ node's entrances, and a sea island's from its door at sea, each through the Game
   It is laid by its seed and style and named "The <Style> of the Sea", the veil saying "Entering The Caverns of the
   Sea". Leaving it the veil says "Leaving" it and the player goes back to the sea, at their ship. An island standing a
   player at its door would stand them 1.5 m before it along its bearing out, facing that way (`back`, the door's point
-  and the bearing out, as a patrol's entrance stands a player out of it). A company member in one is not joined from the
-  Roster: "They are across the sea.".
+  and the bearing out, as an Elite Dungeon's entrance stands a player out of it). A company member in one is not joined
+  from the Roster: "They are across the sea.".
 - **On foot inside.** The player is predicted on the dungeon's own ground, as its room judges bodies: the fight's door
   is handed the dungeon's ask (`fighter_dungeon`), which keeps its rock, jambs and pillars as walls a body stays
   0.35 m off and cannot climb, and for a course an Elite Dungeon's Ascents' pads (none in any other); the movement
@@ -768,13 +749,8 @@ the room has placed the ship (its settled word on the ship lying within 2 m of w
 `MOORED` word has been taken) and the player has the helm with nothing else holding them, a ship lying within 30 m of
 its berth sails out at ×60 straight to the berth's offing (a port's roadstead, 600 m off a coast, a sea island's
 offing), seen pulling away, and is the player's to sail from there. A course the player sets first, or the room placing
-the ship away from its berth, leaves it as it is; either way it is docked no more. Back at sea from a patrol zone's own
-land (at any tier; never its dungeon, a run, a Breach's gate copy, an Elite Dungeon or a run started at sea), however it
-was come to, with the ship off another region of the zone's island (the region of that island whose
-centre is nearest the ship; [[World Map]], "Regions"), the ship lies at the zone's region's anchorage, 3 km off its
-coast, facing as it did, and the view stands over it there (`regionLeft.ts`); the room places it there too
-([[Server]], "The sea"), and the player sails from there, in reach to land on that zone again. From a zone of the
-region it lies off, from anywhere else, or with the ship off another island, it lies where it was left.
+the ship away from its berth, leaves it as it is; either way it is docked no more. Back at sea from land, the ship lies
+where it was left.
 
 Landing flies the view up over the island the ship lies docked off (`sideNodes`, `frameSide`, `flyRig`), over 2.5 s,
 framed on the places of the region it lies off, the one whose centre is nearest it (on an island with no regions, the
@@ -783,31 +759,18 @@ nodes of its side), the city's social space among them when docking, so each reg
 island's tiles hold them ([[Interface]], "The island's tiles", `islandPanel.ts`, `islandWords.ts`;
 [[An Island's Places Stand as Even Tiles in a Grid, and the Playlist's Opens Its Screen]]), even rectangles in a grid
 with space between them. First the island's own, with its chart and Back to the sea; docked, the port's snapshot and the
-Playlist's banner (only where the region holds the port); then every patrol zone and Elite Dungeon of that region, with
-any place no region lists, and the region's three dungeons of the day ([[Activities]], "A region's dungeons"); gone
-ashore, the places alone. The missions, the world boss and the outposts have no tile until they are integrated
-([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). The room a place lands in holds to the
-same rule: from the sea it takes only a player whose ship lies off the region that lists the place ([[Server]],
-"Arrivals"). A click on a tile does what it does: a place lands there (the player stands at its first spawn, facing
-inland from the ship, or at a social space out from its landmark over the city, as on arriving), choosing its node
-first; an Elite Dungeon opens its card to go in from the sea ([[Activities]], "The Elite Dungeons"); a region's dungeon
-opens its card to go in from the sea; the Playlist's opens the Playlist; a patrol zone with landing zones (the
-Saltgrass Downs) opens its map in the tiles' place (`landingZones.ts`), its section, ways and places with a beacon fire
-at each landing zone, the landing's lit first: a click on a fire, Enter on the one lit, or its Land press lands there,
-the room standing the player at it (`?landing=`, [[Server]], "Arrivals"). Tab, the arrows
-and the pad's cross walk the tiles, and Enter or the pad's A presses the one they reach; else Enter does what the lit
-tile does (the one under the pointer, else the first place's). Escape, the pad's B, or Back to the sea, flies back
-down; over a zone's map, they close it first, back to the tiles.
-
-On foot in a patrol zone with landing zones, each is fast travelled to from the land's held map ([[Held Map]], "On
-land"), as Destiny 2's are: the veil falls with "Travelling to" its name, the room is asked (`fastTravel.ts`, the
-ask 97 with the zone's number), and on its yes the room stands the player there as a join there stands them, on the
-highest top under them, facing as they faced, and the veil lifts once the ground round them is drawn, 0.6 s on at
-least and as a trip's veil waits at most; a trip begun meanwhile (a gate walked through) keeps its own veil. The room
-refuses it as it refuses a return to the ship, while fallen or within ten seconds of a foe's blow, and before the
-accounts have given it the character, and the veil lifts at once, the HUD saying why; its answers are its own, so
-another ask's refusal (a chest out of reach) is never taken for the travel's. A room played alone in the page stands
-its first join at the landing zone chosen as the servers' do, its spawns as baked.
+Playlist's banner (only where the region holds the port); then the region's town under Explore ([[Explore Hubs]]), every
+Elite Dungeon of that region, with any place no region lists, and the region's three dungeons of the day
+([[Activities]], "A region's dungeons"); gone ashore, the places alone. The missions, the world boss and the outposts
+have no tile until they are integrated ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]).
+The room a place lands in holds to the same rule: from the sea it takes only a player whose ship lies off the region
+that lists the place ([[Server]], "Arrivals"). A click on a tile does what it does: a place lands there (the player
+stands at its first spawn, facing inland from the ship, at a city's social space out from its landmark over the city, or
+in a town from its spawns toward its middle, as on arriving), choosing its node first; an Elite Dungeon opens its card
+to go in from the sea ([[Activities]], "The Elite Dungeons"); a region's dungeon opens its card to go in from the sea;
+the Playlist's opens the Playlist. Tab, the arrows and the pad's cross walk the tiles, and Enter or the pad's A
+presses the one they reach; else Enter does what the lit tile does (the one under the pointer, else the first place's).
+Escape, the pad's B, or Back to the sea, flies back down.
 
 A sea island's landing docks in sight at once, from wherever the ship lies: it sails for the island's offing, out on
 the bearing it is landed on, planned on water as any route and bent round every island in sight, then in to its
@@ -845,8 +808,8 @@ the pictures and probes of the [[Toolkit]] do.
 - **A run's room** ([[Activities]]) is its dungeon's room's name and an instance (`runOf`): eight letters or digits
   the page draws at random (`runInstance`). A company member's run of the same dungeon at the same tier is found
   among the places a fresh Roster gives the company's members (`companyPlaces`, `sharedRun`), so a company enters
-  one run. The Roster says where a member plays (`placeWords`): a patrol's dungeon with its difficulty, or "Elite
-  Dungeon", "Elite Dungeon of the week" or "Abyss Dungeon of the week".
+  one run. The Roster says where a member plays (`placeWords`): "Elite Dungeon", "Elite Dungeon of the week" or "Abyss
+  Dungeon of the week".
 - **At sea** the player joins the `sea` room, their ship put to sea where it lies, turned as it lies; each voyage's
   course and pace go to it, and every other player's ship is drawn where the room moved it. The room's word on the ship
   is taken 60 ticks after its course is sent, a round trip's allowance of a second: until then the game sails it at the
@@ -948,7 +911,7 @@ and the town paving's grain.
 
 **The middle ground.** Between the exact ground round the player (2 km, every 4 m, sampled again once the player
 moves 400 m) and the 1 km land, the scene keeps the ground sampled every 16 m over 8 km round the player
-(`keepMiddle`), sampled again once the player moves 1.5 km, so a patrol area's canyons, cliffs and mesas stand under
+(`keepMiddle`), sampled again once the player moves 1.5 km, so a layout's canyons, cliffs and mesas stand under
 its great works and rock as far off as they are drawn. Both lie on whole steps of the world (`latticeCorner`), so
 ground sampled again is read at the points it was before and drawn the same, never shifted a few metres. It is
 eased in from 150 to 400 m inland of the painted coast, so at the shore the land keeps to the 1 km land the water is

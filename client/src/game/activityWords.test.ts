@@ -13,8 +13,8 @@ const bytes = await readFile(
 const module = WebAssembly.compile(bytes);
 
 const FRIDAY_NINE = 29_919_420;
-const named: Named = { dungeon: (patrol, number) => `${patrol} ${number}`, place: (id) => id };
-const record = { day: 20_778, cleared: [1], week: 2_968, elite: true, abyss: false, boon: true };
+const named: Named = { place: (id) => (id === 'underbough' ? 'Underbough' : id) };
+const record = { day: 20_778, cleared: [2], week: 2_968, elite: true, abyss: false, boon: true };
 const burn = {
   key: 'burn-shadow',
   name: 'Burn (Shadow)',
@@ -31,38 +31,69 @@ test('This Week says what is on, what each pays, and what this character has tak
   const board = thisWeekOf(drawn, gatesAt(await module, 26, true), record, named);
   const ends = [(FRIDAY_NINE + 1_440) * 60_000, (FRIDAY_NINE + 5_760) * 60_000];
   assert.deepEqual([board.today.day, board.today.endsAt, board.week.endsAt], [20_778, ...ends], 'when each resets');
-  assert.equal(board.today.pays, 'Daily at each tier, on any island: a Vestige and a richer cache.');
+  assert.equal(board.today.pays, 'Daily at each tier, in any forest: a Vestige and a richer cache.');
   assert.deepEqual(board.today.modifier, burn);
   assert.deepEqual(
     board.today.tiers.map((row) => [row.name, row.state]),
     [
-      ['Normal seas', 'Not taken'],
-      ['Elite seas', 'Taken'],
-      ['Abyss seas', 'Not taken'],
+      ['Normal dungeon', 'Not taken'],
+      ['Elite dungeon', 'None this week'],
+      ['Abyss dungeon', 'Taken'],
     ],
   );
+  // Friday's in Underbough's forest of week 2,968: its Normal at depth 2 and its Abyss at 22, no block at Elite's
+  // depths holding a dungeon that week.
   assert.deepEqual(board.today.dungeons[0], {
-    name: 'saltgrass-downs 2',
-    about: 'Levels 1 to 4',
+    name: 'The Greatpine Stand · Depth 2, Normal dungeon',
+    about: 'Underbough’s forest · Levels 1 to 4',
     state: null,
     shut: false,
     standing: null,
     band: [1, 4],
     yours: false,
   });
-  const at12 = thisWeekOf(drawn, null, record, named, 12).today.dungeons.filter((row) => row.yours);
+  const yoursAt = async (level: number) =>
+    thisWeekOf(drawn, gatesAt(await module, level, true), record, named, level)
+      .today.dungeons.filter((row) => row.yours)
+      .map((row) => row.name);
+  assert.deepEqual(await yoursAt(3), ['The Greatpine Stand · Depth 2, Normal dungeon'], 'the one a level 3 stands in');
+  // A block's dungeon stands at its depth's levels, as the block's own foes: Abyss's at depth 22, not its island's.
+  assert.equal(board.today.dungeons[1]?.about, 'Underbough’s forest · Levels 27 to 30');
+  assert.deepEqual(await yoursAt(28), ['Hartswood · Depth 22, Abyss dungeon'], 'the one a level 28 stands in');
+  assert.deepEqual(await yoursAt(5), [], 'none past Normal’s band');
+  const shut = thisWeekOf(drawn, gatesAt(await module, 5, true), record, named, 5).today.dungeons;
   assert.deepEqual(
-    at12.map((row) => row.about),
-    ['Levels 10 to 13'],
-    'the island whose band a level 12 stands in',
+    shut.map((row) => [row.shut, row.standing, row.state]),
+    [
+      [false, null, null],
+      [true, 'shut', 'Abyss seas open at level 20.'],
+    ],
+    "a shut one says why in its gate's words",
+  );
+  // Before the prologue the day's dungeons stand as their run rooms let the character in: by their seas alone.
+  const young = thisWeekOf(drawn, gatesAt(await module, 3, false), record, named, 3);
+  assert.deepEqual(
+    young.today.dungeons.map((row) => [row.shut, row.yours]),
+    [
+      [false, true],
+      [true, false],
+    ],
+  );
+  assert.deepEqual(
+    young.today.tiers.map((row) => row.state),
+    ['Not taken', 'None this week', 'Abyss seas open at level 20.'],
+    'a tier with none this week says so, shut or not',
   );
   assert.deepEqual(
     board.today.tiers.map((row) => row.standing),
-    ['open', 'taken', 'open'],
-    'each tier’s mark as its state says it',
+    ['open', null, 'taken'],
+    'each tier’s mark as its state says it; none to take where the week holds none',
   );
   assert.deepEqual(board.today.rewards, ['vestige', 'cache']);
-  assert.deepEqual([board.today.dungeons.length, board.today.dungeons[8]?.about], [9, 'Levels 26 to 30']);
+  assert.deepEqual(
+    board.today.dungeons.map((row) => row.name),
+    ['The Greatpine Stand · Depth 2, Normal dungeon', 'Hartswood · Depth 22, Abyss dungeon'],
+  );
   const [elite, abyss] = board.week.dungeons;
   assert.deepEqual(
     [elite?.name, elite?.about, elite?.state, elite?.modifiers.map((one) => one.name), elite?.pays],
@@ -106,75 +137,37 @@ test('an earlier day’s or week’s record is not taken now, and a character no
   const stale = thisWeekOf(drawn, gatesAt(await module, 26, true), { ...record, day: 20_777, week: 2_967 }, named);
   assert.deepEqual(
     stale.today.tiers.map((row) => row.state),
-    ['Not taken', 'Not taken', 'Not taken'],
+    ['Not taken', 'None this week', 'Not taken'],
   );
   assert.deepEqual([stale.week.dungeons[0]?.state, stale.week.boon], ['Not taken', null]);
+  // Before the prologue the day's dungeons ask their seas alone, as their run rooms do.
   const before = thisWeekOf(drawn, gatesAt(await module, 9, false), null, named);
   assert.deepEqual(
     before.today.tiers.map((row) => row.state),
-    Array(3).fill('Opens after the prologue.'),
+    [null, 'None this week', 'Abyss seas open at level 20.'],
   );
   assert.deepEqual(
     thisWeekOf(drawn, null, null, named).today.tiers.map((row) => row.state),
-    [null, null, null],
+    [null, 'None this week', null],
   );
 });
 
 test('an entrance’s card says its run’s tier, level, modifiers and pay, and what Find a Company matches', async () => {
   const drawn = activitiesAt(await module, FRIDAY_NINE);
   const gates = gatesAt(await module, 24, true);
-  const entranceAt = (id: string, kind: 'patrol' | 'dungeon', continent: string, seas: Difficulty, number = 0) => ({
-    node: { id, kind, continent, name: id } as NodeInfo,
+  const entranceAt = (id: string, continent: string, seas: Difficulty) => ({
+    node: { id, kind: 'dungeon', continent, name: id } as NodeInfo,
     seas,
-    number,
+    number: 0,
     name: `the way into ${id}`,
   });
   const today = { ...record, elite: false, boon: false };
-  // On Friday at nine the Downs' third dungeon is Saltmere's of the day, at Burn.
-  const downs = entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'elite', 2);
-  // At level 12 Elite is the hardest tier open, so a patrol's dungeon on Elite seas is met at Elite.
-  const twelve = gatesAt(await module, 12, true);
-  assert.deepEqual(entranceCardOf(downs, drawn, twelve, today), {
-    name: 'the way into saltgrass-downs',
-    tier: 'Elite seas · Levels 3 to 6',
-    rank: 1,
-    rules: [],
-    modifiers: [burn],
-    pays: 'Taken today. Pays its kills and cache.',
-    shut: null,
-    finds: null,
-    seas: 'elite',
-  });
-  // Every tier open, it is drawn among them, never under the patrol's seas.
-  const tiers = new Set<string | undefined>();
-  for (let day = 0; day < 12; day++) {
-    const later = { ...drawn, minute: drawn.minute + day * 1440 };
-    for (const number of [0, 1, 2]) {
-      const metAt = entranceCardOf({ ...downs, seas: 'normal', number }, later, gates, today).seas;
-      tiers.add(metAt);
-      assert.notEqual(entranceCardOf({ ...downs, number }, later, gates, today).seas, 'normal');
-    }
-  }
-  assert.deepEqual([...tiers].sort(), ['abyss', 'elite', 'normal']);
-  const sameDay = entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas;
-  assert.equal(entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas, sameDay, 'kept all day');
-  assert.equal(
-    entranceCardOf(downs, drawn, twelve, { ...today, day: 20_777 }).pays,
-    'Daily at each tier, on any island: a Vestige and a richer cache.',
-    'yesterday’s clear is not today’s',
-  );
-  const halls = entranceCardOf(entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'abyss'), drawn, gates, today);
-  assert.equal(halls.seas, 'abyss', 'on Abyss seas, Abyss');
-  assert.deepEqual(
-    [halls.tier, halls.rules, halls.modifiers, halls.pays],
-    ['Abyss seas · Levels 4 to 7', [revives], [], 'Pays its kills and cache.'],
-  );
-  const grotto = entranceCardOf(entranceAt('krakens-grotto', 'dungeon', 'continent-1', 'normal'), drawn, gates, today);
+  const grotto = entranceCardOf(entranceAt('krakens-grotto', 'continent-1', 'normal'), drawn, gates, today);
   assert.deepEqual(
     [grotto.tier, grotto.pays, grotto.finds],
     ['Elite Dungeon · Levels 1 to 4', 'Pays its kills and cache.', 'node-krakens-grotto'],
   );
-  const cisternAt = entranceAt('forsaken-cistern', 'dungeon', 'continent-4', 'elite');
+  const cisternAt = entranceAt('forsaken-cistern', 'continent-4', 'elite');
   const cistern = entranceCardOf(cisternAt, drawn, gates, today);
   assert.deepEqual(
     [cistern.tier, cistern.modifiers.map((one) => one.name), cistern.pays, cistern.finds],
@@ -188,12 +181,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
   assert.equal(entranceCardOf(cisternAt, drawn, gates, record).pays, 'Taken this week. Pays its kills and cache.');
   const early = entranceCardOf(cisternAt, drawn, gatesAt(await module, 23, true), today);
   assert.deepEqual([early.shut, early.finds], ['Opens at level 24.', null]);
-  const warrens = entranceCardOf(
-    entranceAt('saltworm-warrens', 'dungeon', 'continent-7', 'abyss'),
-    drawn,
-    gates,
-    today,
-  );
+  const warrens = entranceCardOf(entranceAt('saltworm-warrens', 'continent-7', 'abyss'), drawn, gates, today);
   assert.deepEqual(
     [warrens.rank, warrens.tier, warrens.rules, warrens.shut, warrens.finds],
     [
@@ -205,7 +193,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
     ],
   );
   assert.equal(
-    entranceCardOf(entranceAt('forsaken-cistern', 'dungeon', 'continent-4', 'abyss'), drawn, gates, today).tier,
+    entranceCardOf(entranceAt('forsaken-cistern', 'continent-4', 'abyss'), drawn, gates, today).tier,
     'Elite Dungeon · Levels 10 to 13',
     'the Elite’s, reached at Abyss seas: its Normal run',
   );

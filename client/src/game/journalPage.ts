@@ -1,4 +1,4 @@
-// The menu's Journal, drawn by the game: the houses' roads as cards in its middle, the bounties taken as tiles at its
+// The menu's Journal, drawn by the game: the houses' quests as cards in its middle, the bounties taken as tiles at its
 // right, and the timers dropping from its top when DFO's hourglass (in the account mark's place) or T is pressed. It
 // reads the rules' draws and the last word of the character any room sent, so it reads the same at sea; it judges no
 // rule.
@@ -11,7 +11,7 @@ import { PHONE } from '../player/phone.ts';
 import { MARK_SIDE, markWell } from './accountMark.ts';
 import type { ThisWeek } from './activityWords.ts';
 import { payOf, serves } from './bountyBoard.ts';
-import { athericCardNode, athericCards } from './passages/athericBounty.ts';
+import { athericCardNode, athericCards } from './athericBounty.ts';
 import { bountyCardNode, bountyTileNode, stateWords, tileSide } from './bountyTiles.ts';
 import { FOCUS, INK, words } from './gearNodes.ts';
 import { iconNode, pixelNode } from './journalIcons.ts';
@@ -41,7 +41,7 @@ const TIMERS_Z = 25;
 /** The gap between the bounties' tiles, and what a bounty pays before any room's word. */
 const TILE_GAP = 6;
 const NO_PAY = { xp: 0, aurem: 0, reputation: 0 } as const;
-/** What the page says with no card: before any room's word, or with none of the roads walked or done. */
+/** What the page says with no card: before any room's word, or with none of the quests walked or done. */
 const NO_QUESTS = 'No quests yet.';
 
 /** A quest's card: its banner, its name, a line of its tale, and its task's number in a brass badge and its words,
@@ -283,7 +283,7 @@ export class Journal {
       };
     const shown = cards.slice(this.pageAt * CARDS_A_PAGE, (this.pageAt + 1) * CARDS_A_PAGE);
     for (const card of shown) if (!card.done && ui.clicked(`quest-${card.id}`)) makeActive(card.id);
-    // The road's card comes first, wherever the file puts the story, so the tracker and the Journal agree.
+    // The quest's card comes first, wherever the file puts the story, so the tracker and the Journal agree.
     const story = (id: string) => Number(QUESTS.find((quest) => quest.id === id)?.story === true);
     const ids = cards.filter((card) => !card.done).map((card) => card.id);
     const active = activeOf(ids.sort((one, two) => story(one) - story(two)));

@@ -135,8 +135,8 @@ fn with_open(change: impl FnOnce(&mut Landmass) -> Result<(), String>) -> Vec<u8
 }
 
 /// Opens one continent of a layout: `{ "layout": <layout file>, "id": <continent id>, "edits": <edits file or null>,
-/// "keep": bool, "forged": { "props", "parts" }, "briefs": <the briefs>, "regions": <the regions> }`, the last three
-/// optional (the town's plans are made alike everywhere, so no request carries them).
+/// "keep": bool, "forged": { "props", "parts" }, "briefs": <the briefs> }`, the last two optional (the town's plans
+/// are made alike everywhere, so no request carries them).
 /// Generates its land with the edits on it and answers its view, or a header holding only `error`. Only a kept
 /// landmass stays open for strokes, its city settled on it, and its nodes' layouts with what they are built with; one
 /// not kept is a preview and leaves the open one alone.

@@ -21,9 +21,9 @@ export interface KeptRoom {
   judgedMoved(player: number): boolean;
   /** Opens a leaving player's chests and posts what lies for them to their mail (`partFrom`). */
   mailLying(player: number): void;
-  /** Gives a player their character with the account's vault and Aurem joined in (`RoomDoor.restoreJoined`), the
-   *  room it came from, and whether its ammunition comes in full (`fillsAmmo`). */
-  restoreJoined(player: number, body: string, vault: string | null, from?: string | null, fill?: boolean): boolean;
+  /** Gives a player their character with the account's vault and Aurem joined in (`RoomDoor.restoreJoined`), and
+   *  whether its ammunition comes in full (`fillsAmmo`). */
+  restoreJoined(player: number, body: string, vault: string | null, fill?: boolean): boolean;
   /** Notes the account that keeps a player's character. */
   own(player: number, account: string): boolean;
   /** Names a player by their account's username, which others read over their head. */

@@ -19,8 +19,9 @@ export interface FootHeard {
   readonly own: FighterView | null;
   readonly events: readonly FightEvent[];
   readonly foes: readonly MarkedFoe[];
-  /** The zone's public event as shown: the least mood it holds the player to, on its ground while it runs. */
-  readonly public?: {
+  /** The place as shown (an Elite Dungeon, a Breach): the least mood it holds the player to, its Court's part, and the
+   *  Breach as the music hears it. */
+  readonly place?: {
     readonly mood?: Mood | null;
     readonly part?: number;
     readonly breach?: HeardBreach | null;
@@ -80,9 +81,9 @@ export function hearFoot(place: Place, fight: FootHeard): Hearing {
     foes,
     sea: null,
     sky: null,
-    ...(fight.public?.mood && { least: fight.public.mood }),
-    ...(fight.public?.part && { part: fight.public.part }),
-    ...(fight.public?.breach && { breach: fight.public.breach }),
+    ...(fight.place?.mood && { least: fight.place.mood }),
+    ...(fight.place?.part && { part: fight.place.part }),
+    ...(fight.place?.breach && { breach: fight.place.breach }),
   };
 }
 

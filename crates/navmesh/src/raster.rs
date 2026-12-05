@@ -4,12 +4,13 @@ use crate::collider::Collider;
 use crate::{Agent, Bounds};
 use movement::{Heights, Terrain};
 
-/// Solid voxels in one column, from `bottom` up to `top` (voxels over the grid's floor), and whether the surface on
-/// top is gentle enough to be floor.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Solid voxels in one column, from `bottom` up to `top` (voxels over the grid's floor); the top surface's own height,
+/// unrounded; and whether that surface is gentle enough to be floor.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct SolidSpan {
     pub bottom: i64,
     pub top: i64,
+    pub height: f64,
     pub walkable: bool,
 }
 
@@ -56,7 +57,7 @@ impl Heightfield {
             return;
         }
         let list = &mut self.columns[column];
-        let mut joined = SolidSpan { bottom, top, walkable };
+        let mut joined = SolidSpan { bottom, top, height: high, walkable };
         let mut index = 0;
         while index < list.len() {
             let span = list[index];
@@ -70,6 +71,9 @@ impl Heightfield {
             if span.top > joined.top {
                 joined.top = span.top;
                 joined.walkable = span.walkable;
+            }
+            if span.top == joined.top {
+                joined.height = joined.height.max(span.height);
             }
             joined.bottom = joined.bottom.min(span.bottom);
             list.remove(index);

@@ -3,25 +3,304 @@
     {
       "id": "mission-1",
       "name": "Under the Downs",
-      "live": false,
-      "node": "saltgrass-downs",
+      "live": true,
+      "node": "underbough",
       "mouth": "The cave mouth",
-      "landing": "Shingle Landing",
-      "seed": 1,
+      "seed": 83,
       "style": "caverns",
       "last": "mines",
-      "storeys": [1, 2, 2, 2, 2],
+      "storeys": [1, 2, 3, 4, 5],
       "fights": [
         {
           "place": "The first post",
+          "heard": "heardFirst",
           "foes": [
             ["Collector", "Major"],
+            ["Runner", "Minor"],
+            ["Crossbowman", "Minor"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Runner", "Minor"],
+                ["Runner", "Minor"],
+                ["Collector", "Minor"]
+              ],
+              "calls": "firstPostCalls"
+            }
+          ]
+        },
+        {
+          "place": "The second post",
+          "heard": "heardSecond",
+          "foes": [
+            ["Collector", "Major"],
+            ["Crossbowman", "Major"],
+            ["Runner", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Enforcer", "Major"],
+                ["Runner", "Minor"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "secondPostCalls"
+            }
+          ]
+        },
+        {
+          "place": "The third post",
+          "heard": "heardThird",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Collector", "Major"],
+            ["Crossbowman", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Runner", "Major"],
+                ["Collector", "Major"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "thirdPostCalls"
+            }
+          ]
+        },
+        {
+          "place": "The fourth post",
+          "heard": "heardFourth",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Collector", "Major"],
+            ["Crossbowman", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Marksman", "Elite"],
+                ["Runner", "Major"],
+                ["Runner", "Major"]
+              ],
+              "calls": "fourthPostCalls"
+            },
+            {
+              "foes": [
+                ["Reeve", "Elite"],
+                ["Enforcer", "Major"]
+              ],
+              "calls": "reeveComes"
+            }
+          ]
+        }
+      ],
+      "boss": { "place": "The Bailiff's dig", "type": "Bailiff Hask", "wakes": "haskWakes", "calls": "haskCalls" },
+      "orders": { "title": "Thule's orders", "line": "Taken from Bailiff Hask" }
+    },
+    {
+      "id": "mission-2",
+      "name": "Tollhaven",
+      "live": true,
+      "node": "underbough",
+      "mouth": "The way over",
+      "land": "tollhaven",
+      "seed": 2,
+      "style": "chalk",
+      "fights": [
+        {
+          "place": "The Tally Yard",
+          "heard": "heardTallyYard",
+          "foes": [
+            ["Collector", "Major"],
+            ["Runner", "Minor"],
+            ["Crossbowman", "Minor"],
+            ["Runner", "Minor"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Collector", "Minor"],
+                ["Collector", "Minor"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "tallyYardCalls"
+            }
+          ]
+        },
+        {
+          "place": "The Bonded Stores",
+          "heard": "heardBondedStores",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Collector", "Minor"],
+            ["Crossbowman", "Minor"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Runner", "Major"],
+                ["Runner", "Minor"],
+                ["Collector", "Major"]
+              ],
+              "calls": "bondedStoresCalls"
+            }
+          ]
+        },
+        {
+          "place": "The Crane Wharf",
+          "heard": "heardCraneWharf",
+          "foes": [
+            ["Collector", "Major"],
+            ["Crossbowman", "Minor"],
+            ["Crossbowman", "Minor"],
+            ["Runner", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Enforcer", "Major"],
+                ["Runner", "Minor"],
+                ["Runner", "Minor"]
+              ],
+              "calls": "craneWharfCalls"
+            }
+          ]
+        },
+        {
+          "place": "The Battery",
+          "heard": "heardBattery",
+          "foes": [
+            ["Marksman", "Elite"],
+            ["Crossbowman", "Major"],
+            ["Collector", "Major"]
+          ],
+          "waves": [
+            {
+              "foes": [
+                ["Enforcer", "Major"],
+                ["Crossbowman", "Minor"],
+                ["Crossbowman", "Minor"]
+              ],
+              "calls": "batteryCalls"
+            },
+            {
+              "foes": [
+                ["Reeve", "Elite"],
+                ["Collector", "Major"]
+              ],
+              "calls": "batteryReeve"
+            }
+          ]
+        }
+      ],
+      "boss": { "place": "The Long Quay", "type": "Portreeve Calder", "wakes": "calderWakes", "escapes": true },
+      "orders": { "title": "Bound for Cragmoor", "line": "Portreeve Calder got aboard" }
+    },
+    {
+      "id": "stormcallers-1",
+      "name": "The Foreman's Dig",
+      "live": true,
+      "house": "stormcallers",
+      "node": "underbough",
+      "mouth": "The Foreman's Dig",
+      "seed": 4,
+      "style": "caverns",
+      "last": "cells",
+      "storeys": [1, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The diggers' camp",
+          "foes": [
+            ["Runner", "Minor"],
+            ["Collector", "Major"],
+            ["Crossbowman", "Minor"]
+          ]
+        },
+        {
+          "place": "The sledge way",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Collector", "Major"],
+            ["Crossbowman", "Minor"]
+          ]
+        },
+        {
+          "place": "The rod store",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Crossbowman", "Major"],
+            ["Runner", "Major"],
+            ["Reeve", "Elite"]
+          ]
+        }
+      ],
+      "boss": { "place": "The foreman's gallery", "type": "Digmaster Ulf Hargreave" },
+      "orders": { "title": "The foreman's tally", "line": "Taken from Digmaster Ulf Hargreave" }
+    },
+    {
+      "id": "lamplighters-1",
+      "name": "The Wreckers' Den",
+      "live": true,
+      "house": "lamplighters",
+      "node": "underbough",
+      "mouth": "The Wreckers' Den",
+      "seed": 4,
+      "style": "caverns",
+      "last": "cells",
+      "storeys": [1, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The lantern cave",
+          "foes": [
+            ["Runner", "Minor"],
+            ["Collector", "Minor"],
+            ["Crossbowman", "Minor"]
+          ]
+        },
+        {
+          "place": "The salvage pile",
+          "foes": [
+            ["Collector", "Major"],
+            ["Enforcer", "Major"],
+            ["Runner", "Major"]
+          ]
+        },
+        {
+          "place": "The false lights",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Crossbowman", "Major"],
+            ["Collector", "Major"],
+            ["Reeve", "Elite"]
+          ]
+        }
+      ],
+      "boss": { "place": "The wreckers' hearth", "type": "Wrecker Dunstan Black" },
+      "orders": { "title": "The wreckers' purse", "line": "Taken from Wrecker Dunstan Black" }
+    },
+    {
+      "id": "veiled-1",
+      "name": "The Counting Room",
+      "live": true,
+      "house": "veiled",
+      "node": "underbough",
+      "mouth": "The Counting Room",
+      "seed": 4,
+      "style": "caverns",
+      "last": "cells",
+      "storeys": [1, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The collectors' door",
+          "foes": [
+            ["Collector", "Minor"],
             ["Runner", "Minor"],
             ["Crossbowman", "Minor"]
           ]
         },
         {
-          "place": "The second post",
+          "place": "The tally racks",
           "foes": [
             ["Collector", "Major"],
             ["Crossbowman", "Major"],
@@ -29,15 +308,165 @@
           ]
         },
         {
-          "place": "The third post",
+          "place": "The counting tables",
+          "foes": [
+            ["Tithe-Taker", "Elite"],
+            ["Collector", "Major"],
+            ["Enforcer", "Major"],
+            ["Crossbowman", "Major"]
+          ]
+        }
+      ],
+      "boss": { "place": "The reckoner's desk", "type": "Treasurer Lucan Deeps" },
+      "orders": { "title": "The reckoner's ledger", "line": "Taken from Treasurer Lucan Deeps" }
+    },
+    {
+      "id": "stormcallers-2",
+      "name": "The Tally Riders",
+      "live": true,
+      "house": "stormcallers",
+      "node": "underbough",
+      "mouth": "The Tally Riders",
+      "forest": "stand",
+      "seed": 5,
+      "fights": [
+        {
+          "place": "The riders' camp",
+          "foes": [
+            ["Runner", "Major"],
+            ["Crossbowman", "Minor"],
+            ["Collector", "Major"]
+          ]
+        },
+        {
+          "place": "The tally carts",
+          "foes": [
+            ["Marksman", "Elite"],
+            ["Runner", "Major"],
+            ["Collector", "Major"]
+          ]
+        },
+        {
+          "place": "The riders' rear guard",
+          "foes": [
+            ["Enforcer", "Major"],
+            ["Marksman", "Elite"],
+            ["Crossbowman", "Major"],
+            ["Reeve", "Elite"]
+          ]
+        }
+      ],
+      "boss": { "place": "The riders' halt", "type": "Tithe-Warden Mabry Hollis" },
+      "orders": { "title": "The riders' tallies", "line": "Taken from Tithe-Warden Mabry Hollis" }
+    },
+    {
+      "id": "lamplighters-2",
+      "name": "The Lens Buyer",
+      "live": true,
+      "house": "lamplighters",
+      "node": "underbough",
+      "mouth": "The Lens Buyer",
+      "forest": "stand",
+      "seed": 5,
+      "fights": [
+        {
+          "place": "The buyer's road",
+          "foes": [
+            ["Runner", "Major"],
+            ["Collector", "Major"],
+            ["Crossbowman", "Minor"]
+          ]
+        },
+        {
+          "place": "The toll post",
           "foes": [
             ["Enforcer", "Major"],
             ["Collector", "Major"],
+            ["Marksman", "Elite"]
+          ]
+        },
+        {
+          "place": "The Reeve's guard",
+          "foes": [
+            ["Reeve", "Elite"],
+            ["Enforcer", "Major"],
+            ["Crossbowman", "Major"],
+            ["Runner", "Major"]
+          ]
+        }
+      ],
+      "boss": { "place": "The Reeve's camp", "type": "Wreck-Reeve Oswin Tarr" },
+      "orders": { "title": "The bill of sale", "line": "Taken from Wreck-Reeve Oswin Tarr" }
+    },
+    {
+      "id": "veiled-2",
+      "name": "The Ledger Run",
+      "live": true,
+      "house": "veiled",
+      "node": "underbough",
+      "mouth": "The Ledger Run",
+      "forest": "stand",
+      "seed": 5,
+      "fights": [
+        {
+          "place": "The couriers' track",
+          "foes": [
+            ["Runner", "Major"],
+            ["Runner", "Minor"],
+            ["Crossbowman", "Minor"]
+          ]
+        },
+        {
+          "place": "The watch post",
+          "foes": [
+            ["Marksman", "Elite"],
+            ["Collector", "Major"],
+            ["Runner", "Major"]
+          ]
+        },
+        {
+          "place": "The assessors' guard",
+          "foes": [
+            ["Reeve", "Elite"],
+            ["Enforcer", "Major"],
+            ["Marksman", "Elite"],
+            ["Collector", "Major"]
+          ]
+        }
+      ],
+      "boss": { "place": "The runners' crossing", "type": "Sister-Assessor Aldith" },
+      "orders": { "title": "The vault's key", "line": "Taken from Sister-Assessor Aldith" }
+    },
+    {
+      "id": "stormcallers-3",
+      "name": "Corvane's Hold",
+      "live": true,
+      "house": "stormcallers",
+      "node": "underbough",
+      "mouth": "Corvane's Hold",
+      "seed": 6,
+      "style": "halls",
+      "last": "halls",
+      "storeys": [1, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The hold's gate",
+          "foes": [
+            ["Collector", "Major"],
+            ["Enforcer", "Major"],
             ["Crossbowman", "Major"]
           ]
         },
         {
-          "place": "The fourth post",
+          "place": "The tally hall",
+          "foes": [
+            ["Tithe-Taker", "Elite"],
+            ["Collector", "Major"],
+            ["Marksman", "Elite"]
+          ]
+        },
+        {
+          "place": "The storm vault",
           "foes": [
             ["Reeve", "Elite"],
             ["Enforcer", "Major"],
@@ -46,8 +475,90 @@
           ]
         }
       ],
-      "boss": { "place": "The Bailiff's dig", "type": "Bailiff Hask", "wakes": "haskWakes", "calls": "haskCalls" },
-      "orders": { "title": "Thule's orders", "line": "Taken from Bailiff Hask" }
+      "boss": { "place": "The Assessor's seat", "type": "High Assessor Corvane" },
+      "orders": { "title": "Corvane's ledger", "line": "Taken from High Assessor Corvane" }
+    },
+    {
+      "id": "lamplighters-3",
+      "name": "The Lens Hold",
+      "live": true,
+      "house": "lamplighters",
+      "node": "underbough",
+      "mouth": "The Lens Hold",
+      "seed": 6,
+      "style": "halls",
+      "last": "halls",
+      "storeys": [1, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The hold's stair",
+          "foes": [
+            ["Collector", "Major"],
+            ["Crossbowman", "Major"],
+            ["Runner", "Major"]
+          ]
+        },
+        {
+          "place": "The ledger rooms",
+          "foes": [
+            ["Tithe-Taker", "Elite"],
+            ["Enforcer", "Major"],
+            ["Collector", "Major"]
+          ]
+        },
+        {
+          "place": "The lens guard",
+          "foes": [
+            ["Reeve", "Elite"],
+            ["Marksman", "Elite"],
+            ["Enforcer", "Major"],
+            ["Collector", "Major"]
+          ]
+        }
+      ],
+      "boss": { "place": "The lens chamber", "type": "Lord-Assessor Edric Barrow" },
+      "orders": { "title": "The Beacon's lens", "line": "Taken from Lord-Assessor Edric Barrow" }
+    },
+    {
+      "id": "veiled-3",
+      "name": "The Reckoner's Vault",
+      "live": true,
+      "house": "veiled",
+      "node": "underbough",
+      "mouth": "The Reckoner's Vault",
+      "seed": 6,
+      "style": "halls",
+      "last": "halls",
+      "storeys": [1, 2, 2, 2],
+      "fights": [
+        {
+          "place": "The vault's stair",
+          "foes": [
+            ["Collector", "Major"],
+            ["Enforcer", "Major"],
+            ["Crossbowman", "Major"]
+          ]
+        },
+        {
+          "place": "The sealed stacks",
+          "foes": [
+            ["Tithe-Taker", "Elite"],
+            ["Crossbowman", "Major"],
+            ["Collector", "Major"]
+          ]
+        },
+        {
+          "place": "The vault's door",
+          "foes": [
+            ["Reeve", "Elite"],
+            ["Enforcer", "Major"],
+            ["Marksman", "Elite"],
+            ["Collector", "Major"]
+          ]
+        }
+      ],
+      "boss": { "place": "The vault's heart", "type": "Vaultwarden Hesk Amaro" },
+      "orders": { "title": "The Tithe's book", "line": "Taken from Vaultwarden Hesk Amaro" }
     }
   ]
 }

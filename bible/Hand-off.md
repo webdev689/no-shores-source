@@ -21,12 +21,11 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #352 The sea, the islands and fishing (paused): the owner's listings of 1 December
 - #355 Hand-off: #353 merged and deployed; the nightly's Rust sweep fails on main since #351
 - #358 Mission 1 goes deeper, and mission 2 takes the player to Tollhaven
-- #365 Record the owner's decision: Explore sets out from each region's hub town
 - #367 Hand-off: #335 merged
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
-- #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
 - #391 Smoother intro and city travel; menu tabs at once, gear at sea
+- #394 Kit: a cargo under a caller's flock of the build lock runs at once
 
 ## Built
 
@@ -72,6 +71,10 @@ Sessions test offline and picture headless. Headless Chromium can lose the game'
 the cores, and SwiftShader is too slow to show the world, so these wait on a real GPU, an ear or a hand. Nothing is
 yet played by hand or with other players in a deployed room.
 
+- **The vast dungeons (#368)**: tested offline and pictured headless only (about 170 pictures of seven dungeons' great
+  spaces, chambers, collapses, rubble, murals, relics and seal arenas). Unplayed: the leaps, climbs and moving slab by
+  hand, a Crossing opened by a company in a live room, a collapse's crush and sound, a waterfall heard, and the CC0
+  pack's look on a real GPU.
 - **The Tenets revisited (#389)**: merged and deployed; tested offline. Unplayed: Arc Lash held on `G` and on a phone's
   button, its cone turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash,
   the Dawnflare and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground); the owner's two Dusk
@@ -80,6 +83,8 @@ yet played by hand or with other players in a deployed room.
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
   loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
+- **The life skills' sounds (#380, in #369)**: tested offline only; no pick yet heard in play, their levels against the
+  fight's and the ambience's, the reel's three seconds over a short haul, nor another player's work heard in a room.
 - **The grown towns (#335)**: pictured headless at noon only (Overlook from the sea, from above, a street, a market,
   its inland gate near and far). Left for a real GPU and a hand: walking in through a gate, a hamlet's stepped streets,
   the dense middle's frontage from the street, a snowed roof. Unchecked: whether a deep footing reads darker near than
@@ -179,6 +184,14 @@ yet played by hand or with other players in a deployed room.
     Saltfang's bore since its last change (a darker far end, a rounder outline).
   - #316, Mission 1: Kerra's call, the introduction's ink and wash and its choir, the way down and its guards, the
     Tithe's dig, Hask's phases, Thule's orders, the Test Room's three walks.
+  - #358, Mission 1 deeper: the five storeys' way walked end to end, each post's later stages coming up the way and
+    their barks, the Tithe's talk overheard before each post, the Reeve last at the fourth, the new dig's look round
+    its pit (a dead end, its portal on the west wall); tested offline only.
+  - #358, Mission 2: Tollhaven's harbour on a real GPU (its mole and fort, the dredged water, its decks over the
+    ground), Kerra's word on the next visit to Overlook, the way over the Downs, the four fights at the harbour's
+    places, the porter followed with his crate (and seen, his alarm), Calder's duel on the quay and his run for the
+    ship, the Tithe's ships and the frigate's turn out to sea, Kerra at the helm, the way out back aboard, the Test
+    Room's two Tollhaven entries; tested offline only, and the land run's test copy on the server unchecked.
   - #319: the dialogue, lore and flavour read in the game, the Compendium and on a hover card.
   - #306: a pickup refused through a wall, the Tithe Barns' points in the gatehouse, the ride finished on foot, the
     wreck's notices, the shot step, the knots, smoke rising up the hub's walls, the wall lights' drawn flames, a
@@ -239,6 +252,24 @@ yet played by hand or with other players in a deployed room.
 
 The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
+- **#369, the one pull request** (Underbough, Explore's forest, missions 1 and 2, the houses' quests, the removal of
+  the patrol zones, passages and public events, life skills and fishing, and #365, #368, #372 and #380 in it): read its
+  description's "Before merging" and "Not done, and needing the owner", then say yes or no to the merge. Asked with
+  it: a named yes for `server/weekClock.ts` in the rooms' deploy list (`rooms.yml`); the rooms deploying even when the
+  accounts' deploy fails after their migration (`rooms.yml`); new forest pay with XP, as the band shows its blocks
+  paying 0.50 to 0.73 of the open land's; whether a clean act is judged blow by blow in the room. Claude's calls to read
+  and change: `The Owner Leaves #369's Open Questions to Claude, So Long as They Make Sense` (in [[Decisions]]),
+  [[Life Skills and Explore as Claude Builds Them]], [[Fishing as Claude Builds It]],
+  [[The Houses' Quests as Claude Shapes Them]], [[Mission 2 as Claude Builds It]],
+  [[The Downs' Rewards in Overlook's Region as Claude Builds Them]]. The vast dungeons' audit's questions stand: the
+  toppled CC0 giant reads as banded stone barrels; 18 of the 47 model picks and the 3 textures are worn nowhere; a story
+  mission's way down gets no great space; the mirror publishes before the build is checked. Once it merges, this note's
+  lines on the Saltgrass Downs, the patrol zones, the passages and the public events leave with them, and #358 and #368
+  close, whole in it.
+- **The vast dungeons (#368)**: the merge waits on the owner's yes. Asked with it: a standing colossus worn as the CC0
+  giant, which needs wider parts in the rules; brighter chambers and arenas; and a push to a branch running the
+  publishing workflows with the bucket's token (a rule for keys and deploys). Not yet asked: the CC0 authors in the
+  credits.
 - **Making the repository private**, asked and not decided: the repository is public. GitHub Actions is free only for
   public repositories, and a private one's monthly allowance ($12 of compute on Free, $18 on Pro, about 2,000 to 3,000
   minutes) is some half a day of this repository's runs (1,511 runs in the week to 30 November); the GitHub Pages copy
@@ -256,9 +287,6 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   ([[On a Phone the Camera Stands as the Computer's, Follows the Ship at Sea, and the Quest List Folds at a Tap]]):
   the camera not yet pictured on the GPU, and a phone's plants' 512 px pictures, chosen for the high camera, unchecked
   under the nearer one.
-- **Mission 1 live**: walk it in the Test Room (its three entries: the whole mission, the introduction alone, the
-  caves), then say whether it ships live; shipping it is `"live": true` in `content/quests/missions.json`
-  ([[Mission 1 Plays in the Test Room Before It Ships Live]]).
 - **Keys**: rotate the Cloudflare token given in a chat (the Actions secret `CLOUDFLARE_TOKEN`) and the Porkbun key
   posted in an earlier chat (never stored or used).
 - **The Discord**: set the application's interactions endpoint to the bot's `/v1/discord/interactions` and its two
@@ -336,6 +364,36 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 
 ## Next
 
+- **Left by Underbough (#365)**: no tree blocks a body anywhere in the game, so a body walks through the town's trees
+  as through the world's; past the ride's section a body is warned back, as at any section's edge, and a rider on the
+  horse's boost can still come in over the dell's banks from the ride before the warning runs out (on foot none can).
+  Untested glue, each over a tested function: the hub's arrival not looking over a parapet, its plants reaching the
+  city's plantings. Pictured headless only (SwiftShader), never on a real GPU or a phone. The houses are tested offline
+  only: a furnished upstairs is unseen, and two owners behind one door are unplayed in a deployed room. The migration
+  that gives each home owned its id runs on the live accounts with the merge. Found by its fourth audit and left (the
+  pull request holds each): the land's own trees keep their feet off planted trees in their own tile alone, so one may
+  stand in a planted tree just across a tile's edge; the oak's great crown widens every nature tile's cull and shadow
+  margin while its tile is kept, and the held map arcs the hub's every planting, most of them off its sheet, at each pan
+  (both unmeasured); the woods test each candidate tree against every footprint in the land's worker (unmeasured);
+  whether fog hides the ride's end, 300 m past the section's, is unchecked; the walk tests copy five of the city crate's
+  constants by hand; a crafted room name of another house's home refuses a buy with "You own a home already"; the
+  movement's headroom checks (no top without room to stand, no mantle without room for the head) hold for every body,
+  not only in homes, tested in walled rooms alone. An explore hub's code also says "town" (`TOWN_CROWN_M`) and names it
+  twice (`ExploreHub`, `Hub`).
+- **Left by life skills and Explore's forest (#369)**, tested offline only, pictured headless (SwiftShader): no
+  block is played in a deployed room, nor a gather or a cast; a company rides the public copies, its own copy not built;
+  the cave has no
+  underground stream, and its tunnel shows from above as a ridge of rock; the free models for its rocks, cliffs, floor
+  pieces and set pieces wait on the owner's picks; a horse is not yet ridden on a trail; nothing is drawn past a
+  block's edge. The page draws a kit's tree as a grown one whose trunk (an oak's 0.6 m round at size 1) is wider than
+  the kit's solid (0.3 to 0.45 m), so a body may stand a little inside a great tree's drawn trunk, as on the islands.
+  The tools' moves (felling, quarrying, reaping, angling) are drawn and published for both bodies and every layer, and
+  named in `content/forge/renders.json`. A figures runner can draw a strip solid black and the workflow publishes it
+  (observation 0498 proposes a check, which needs the owner's agreement).
+- **Left by the vast dungeons' audit (#368)**, found and not fixed, each in the pull request's "Left open": the
+  levers and wheel not solid, a still foe holding a collapse, the page's aim passing what the room's shots meet, the
+  pit as a tall guard, Zelda's moved blocks and lowered water, and weak collapse tests. The reach door's `setSection`
+  (a section's ring, spawns and fall zones) has no caller on the page.
 - **The cities' look** ([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]]), as the last
   pictures of #335 show it: no road runs on outside a gate, so the wild grows to its arch; most roofs read grey; past
   the dense middle the houses stand on bare grass with few trees; the foreshore by Overlook's harbour holds no houses
@@ -346,10 +404,17 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   thread. Seen in the probe's requests and unchecked: the boot asks the accounts who the player is (`/v1/me`) three
   times. knip now lists 438 TypeScript exports read only in their own file. The probe (a page that marks when the
   slots and their figures first draw) was scratch and is not kept: keeping it is a toolkit change to agree.
-- **Left by the passages' audit (#360)**, found and unchecked: a room that takes over 10 s to judge a way on sends
-  the player to the ship; an answer after "No answer" is dropped; the pointer lock after the mouths' card. The way
-  between zones and the panels were seen offline only (`tools/uiShot.mjs`, 1280×720 and 844×390): on a real GPU and
-  a phone, and the arrival's grace in a live room, unseen.
+- **Left by mission 2's audit (#358)**: the frigate's turn out to sea clears the quay's stone by its computed
+  clearance only, unseen.
+- **Left by #369's last audit and sweep** (each in its description): unused paths kept on purpose, the Fissure's
+  "opening" shader path and four event modules in `tools/modules/` (cutting them changes the published module pack, a
+  forge run), the land sheet's keyed paths, the editor's legend for sites that are gone, a dye, an icon, the flow's
+  `'pass'` with `into: false`, `loreBook`'s lamp, `AreaKind::Wilds`, the Atheric steps `Downed` and `Storm`, and
+  `Left::out`; about 45 room tests keep old zone names as seed keys (re-keying changes every draw). The band's
+  yardstick keeps the name "Patrol zone" in `band_tests.rs` and the ship's notes. Missions 1 and 2 at the Pathway Gate,
+  the houses' nine missions, the forest's rewards and the removals are tested offline only, never walked in a browser.
+  Found and not from #369 (on `main` too): a guild's outpost room name passes the router's 64 characters for 80 of the
+  81 outposts, so those rooms are refused.
 - **Left by the dungeon map's fix (#360)**: pictured headless only (SwiftShader, the Coldmouth Cloisters, at a
   device scale of 1 and 1.25, the arrival room alone): a walk across several rooms, the company's marks under the
   light, and a real GPU are unseen. `webgpu-shot.cjs` pictures at a device scale of 1 alone; a scale in the plan

@@ -1,9 +1,9 @@
 // The Appearance screen, after Destiny's: the display at the left (the player's figure turning in the dye worn, no
 // horse: a horse and its barding are the Mount slot's), and at the right rows under engraved headings: EMBLEM five a
-// row, then DYE, every piece of each, those kept lit and worn with a click, the rest dim, the one worn set in
-// brass. A piece's tile is the Mount slot's barding tiles' too (`tileOf`). Hovering a piece, or reaching it with the
-// keys, shows its card and previews it on the display. The arrows move between the pieces, Enter wears one, Escape goes
-// back to the Character page with the focus on its button.
+// row, then DYE and the fishing ROD's skins, every piece of each, those kept lit and worn with a click, the rest dim,
+// the one worn set in brass. A piece's tile is the Mount slot's barding tiles' too (`tileOf`). Hovering a piece, or
+// reaching it with the keys, shows its card and previews it on the display. The arrows move between the pieces, Enter
+// wears one, Escape goes back to the Character page with the focus on its button.
 
 import { cosmeticRamp } from '../../forge/cosmetics.ts';
 import { ASKS } from '../../network/gearMessages.ts';
@@ -19,6 +19,7 @@ import { dyeSvg } from './appearanceMarks.ts';
 import { type AppearanceTile, appearanceRows, previewDress, previewedTile } from './appearanceModel.ts';
 import { bardingPicture } from './bardingTile.ts';
 import { GAME_PALETTE } from './gamePalette.ts';
+import { rodSkinSvg } from '../fishing/rodSkins.ts';
 
 /** What the footer says the screen's presses and keys do. */
 export const APPEARANCE_HINTS: readonly Hint[] = [
@@ -39,10 +40,11 @@ const DISPLAY_AROUND = 24;
 /** Each dye's picture, written once: the screen is drawn every frame. */
 const swatches = new Map<string, string>();
 
-/** A tile's picture: an emblem's sign, a dye over a cuirass, or the horse worn in a barding. */
+/** A tile's picture: an emblem's sign, a dye over a cuirass, the rod in a skin, or the horse worn in a barding. */
 export function markOf(context: Pick<MenuContext, 'forge' | 'dress'>, tile: AppearanceTile): Node {
   const emblem = EMBLEMS[tile.number];
   if (tile.kind === 'emblem' && emblem) return emblemNode(emblem, 'sign', 24, TILE_PX, TILE_PX);
+  if (tile.kind === 'rod') return svgNode(`rod ${tile.number} ${TILE_PX}`, rodSkinSvg(tile.number), TILE_PX);
   if (tile.kind === 'dye') {
     const key = `${tile.kind} ${tile.id}`;
     let svg = swatches.get(key);
@@ -91,7 +93,11 @@ export function tileOf(context: MenuContext, tile: AppearanceTile, size: number)
   const { ui, sizes } = context;
   const id = idOf(tile);
   if (ui.clicked(id) && tile.kept && !tile.worn)
-    context.ask({ kind: tile.kind === 'emblem' ? ASKS.wearEmblem : ASKS.wearCosmetic, item: tile.number });
+    context.ask(
+      tile.kind === 'rod'
+        ? { kind: ASKS.wearRodSkin, column: tile.number }
+        : { kind: tile.kind === 'emblem' ? ASKS.wearEmblem : ASKS.wearCosmetic, item: tile.number },
+    );
   const emblem = EMBLEMS[tile.number];
   context.card(id, () =>
     tile.kind === 'emblem' && emblem ? emblemCard(emblem, tile.kept, tile.worn, sizes) : cosmeticCard(context, tile),

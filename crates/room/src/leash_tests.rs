@@ -76,7 +76,7 @@ pub(super) fn alert(room: &Room, id: FighterId) -> u8 {
 
 #[test]
 fn a_garrison_foe_chased_50_m_from_its_post_walks_back_healing_heeds_no_one_and_stands_idle_there_again() {
-    for kind in [NodeKind::Patrol, NodeKind::Boss] {
+    for kind in [NodeKind::Mission, NodeKind::Boss] {
         // At an island's highest levels at Abyss, every foe of the group shielded, it keeps its leash as any does.
         let mut room = levelled(kind, "glade", (26, 30));
         room.set_difficulty(gear::Difficulty::Abyss);
@@ -180,7 +180,7 @@ fn stands_home(room: &Room, posted: &[Posted], kind: NodeKind) {
 
 #[test]
 fn a_garrison_foe_keeps_its_target_within_50_m_of_its_place_and_gives_it_up_past_that_or_off_the_navmesh() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, player);
     let first = group(&room)[0].0;
@@ -194,7 +194,7 @@ fn a_garrison_foe_keeps_its_target_within_50_m_of_its_place_and_gives_it_up_past
     run(&mut room, 1);
     assert!(room.foes[&first].brain.returning() && room.foes[&first].brain.target().is_none(), "51 m off");
 
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, player);
     let first = group(&room)[0].0;
@@ -216,7 +216,7 @@ fn a_garrison_foe_keeps_its_target_within_50_m_of_its_place_and_gives_it_up_past
 
 #[test]
 fn a_blow_on_a_garrison_foe_walking_back_brings_it_back_to_the_fight() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, player);
     let first = group(&room)[0].0;
@@ -236,7 +236,7 @@ fn a_blow_on_a_garrison_foe_walking_back_brings_it_back_to_the_fight() {
 
 #[test]
 fn a_garrison_foe_shot_from_off_its_navmesh_as_it_walks_home_fills_no_healing_meter() {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, player);
     let first = group(&room)[0].0;
@@ -293,9 +293,9 @@ fn a_boss_or_a_miniboss_that_leashes_goes_back_to_its_first_phase_its_called_foe
     }
 }
 
-/// A patrol's first group, hurt and led 20 m from its post by a player who then leaves: its foes lose them and search.
+/// A mission's first group, hurt and led 20 m from its post by a player who then leaves: its foes lose them and search.
 fn searching() -> (Room, Vec<Posted>) {
-    let mut room = node(NodeKind::Patrol, "glade");
+    let mut room = node(NodeKind::Mission, "glade");
     let player = room.join().unwrap();
     provoke(&mut room, player);
     let posted = group(&room);
@@ -334,7 +334,7 @@ fn a_garrison_foe_whose_search_finds_no_one_walks_home_healing_and_stands_idle_t
     assert!(farthest > 10.0, "it walked home from where it searched: {farthest} m");
     assert!(healths.windows(2).all(|pair| pair[1] >= pair[0]) && healths[0] < healths[healths.len() / 2]);
     run(&mut room, 300);
-    back_in_group(&mut room, &posted, NodeKind::Patrol);
+    back_in_group(&mut room, &posted, NodeKind::Mission);
 }
 
 #[test]
@@ -382,7 +382,7 @@ fn a_garrison_foe_keeps_its_target_hanging_climbing_mantling_or_leaping_well_abo
     for mode in [movement::Mode::Hang, movement::Mode::Climb, movement::Mode::Mantle, movement::Mode::Air] {
         // Level land, so the navmesh's polys lie flat and a body 1.8 m up stands well off every one.
         let level = super::garrison_tests::land(vec![10.0; 16]);
-        let mut room = Room::garrisoned(level, Vec::new(), section(), NodeKind::Patrol, ("glade", None));
+        let mut room = Room::garrisoned(level, Vec::new(), section(), NodeKind::Mission, ("glade", None));
         let player = room.join().unwrap();
         provoke(&mut room, player);
         let first = group(&room)[0].0;
@@ -481,7 +481,7 @@ fn a_posted_shooter_takes_no_target_past_its_leash_though_within_its_range() {
 #[test]
 fn a_foe_off_the_navmesh_with_no_way_from_where_it_stands_makes_back_for_the_mesh_not_straight_for_its_goal() {
     use ::foes::Routes;
-    let room = node(NodeKind::Patrol, "glade");
+    let room = node(NodeKind::Mission, "glade");
     let first = group(&room)[0].0;
     let place = place_of(&room, first);
     let [x, y] = point_at(&room, place, LEASH - 10.0, false);

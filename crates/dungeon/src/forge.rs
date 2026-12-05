@@ -1,11 +1,12 @@
-//! A whole dungeon laid from its seed: two to five blocks in a chain from the way in's, each one to five storeys deep
-//! (`descent.rs`), each block storey laid to its plan (`block.rs`) and copied into the grid, its flights and its
-//! gallery with it; then the way in, the end on the deepest storey of the last block, the main way between them, the
-//! vaults off it, and everything the rooms stand.
+//! A whole dungeon laid from its seed: a chain of blocks from the way in's (three to five as `forge` draws them), each
+//! one to five storeys deep (`descent.rs`), each block storey laid to its plan (`block.rs`) and copied into the grid,
+//! its flights and its gallery with it; then the way in, the end on the deepest storey of the last block, the main way
+//! between them, the vaults off it, and everything the rooms stand.
 
 use crate::block::{BLOCK_CELLS, BlockLayout};
 use crate::descent::{BlockPlan, Gallery, plan_blocks, storey_counts};
 use crate::lane::Lane;
+use crate::spaces::{SpacePlan, plan_spaces, space_layout};
 use crate::styles::Style;
 use crate::{
     BLOCKS, CELL_M, CORRIDOR_HEIGHT_M, Cell, Dungeon, FLIGHT_CEILING_M, SIDES, STOREYS_MOST, Side, Stair, WallDoor,
@@ -37,17 +38,21 @@ fn grow(lane: &mut Lane, count: usize) -> Vec<(isize, isize)> {
 }
 
 /// How a dungeon's blocks are laid before their rooms: its looks, the first its own; each block's look among them;
-/// each block's storeys; and whether a block is joined only to the one before it and the one after.
+/// each block's storeys; whether a block is joined only to the one before it and the one after; its spaces; how
+/// many seals' arenas it lays; and whether it lays a hand-built chamber.
 struct Laying {
     looks: Vec<Style>,
     block_looks: Vec<usize>,
     block_storeys: Vec<usize>,
     linear: bool,
+    spaces: Vec<SpacePlan>,
+    arenas: usize,
+    chamber: bool,
 }
 
 impl Dungeon {
-    /// The dungeon a seed lays in a style: how many blocks drawn on its own lane, two to five alike, and whether its
-    /// last is laid in the style below on another.
+    /// The dungeon a seed lays in a style: how many blocks drawn on its own lane, BLOCKS' three to five alike, and
+    /// whether its last is laid in the style below on another.
     #[must_use]
     pub fn forge(seed: u32, style: Style) -> Self {
         Self::forge_within(seed, style, BLOCKS)
@@ -61,16 +66,37 @@ impl Dungeon {
     }
 
     /// The dungeon a seed lays in a style within `blocks`, no block deeper than `most` storeys (1 to STOREYS_MOST):
-    /// at 1, every block one storey.
+    /// at 1, every block one storey; at SPACE_STOREYS_LEAST or more, with its spaces (`spaces.rs`).
     #[must_use]
     pub fn forge_storeys(seed: u32, style: Style, blocks: (usize, usize), most: usize) -> Self {
+        Self::forge_drawn(seed, style, (blocks, most), false)
+    }
+
+    /// An Elite Dungeon a seed lays in a style: within ELITE_BLOCKS, as deep as STOREYS_MOST, with an arena for each
+    /// of its seals (`arenas.rs`).
+    #[must_use]
+    pub fn forge_elite(seed: u32, style: Style) -> Self {
+        Self::forge_drawn(seed, style, (crate::ELITE_BLOCKS, STOREYS_MOST), true)
+    }
+
+    /// The dungeon `forge_storeys` lays, with its seals' arenas where it is `elite`.
+    fn forge_drawn(seed: u32, style: Style, (blocks, most): ((usize, usize), usize), elite: bool) -> Self {
         let count = Lane::named(&format!("size:{seed}")).int(blocks.0, blocks.1);
         // One block alone is the first, laid in the dungeon's own style.
         let deeper = Lane::named(&format!("deeper:{seed}")).chance(DEEPER_SHARE) && count > 1;
         let looks = if deeper { vec![style, style.style_below()] } else { vec![style] };
         let block_looks = (0..count).map(|number| usize::from(deeper && number + 1 == count)).collect();
-        let block_storeys = storey_counts(seed, count, most.clamp(1, STOREYS_MOST));
-        Self::forge_laid(seed, Laying { looks, block_looks, block_storeys, linear: false })
+        let most = most.clamp(1, STOREYS_MOST);
+        let mut block_storeys = storey_counts(seed, count, most);
+        let spaces = plan_spaces(seed, &mut block_storeys, most, false);
+        let arenas = if elite { crate::arenas_for(count) } else { 0 };
+        // The sea's and an Elite Dungeon's way down lays a chamber; a shallow one none, nor one of fewer blocks than
+        // `BLOCKS` gives at least, whose few rooms keep a storey of their own.
+        let chamber = most >= crate::SPACE_STOREYS_LEAST && count >= crate::BLOCKS.0;
+        let laying = Laying { looks, block_looks, block_storeys, linear: false, spaces, arenas, chamber };
+        let mut dungeon = Self::forge_laid(seed, laying);
+        dungeon.dress(seed);
+        dungeon
     }
 
     /// A mission's way down: a block for each of `storeys` (each its storeys, 1 to STOREYS_MOST), one after another,
@@ -82,11 +108,16 @@ impl Dungeon {
         let block_looks = (0..count).map(|number| usize::from(number + 1 == count)).collect();
         let block_storeys =
             (0..count).map(|number| storeys.get(number).map_or(1, |&storeys| storeys.clamp(1, STOREYS_MOST))).collect();
-        Self::forge_laid(seed, Laying { looks: vec![style, last], block_looks, block_storeys, linear: true })
+        let (looks, spaces) = (vec![style, last], Vec::new());
+        let laying = Laying { looks, block_looks, block_storeys, linear: true, spaces, arenas: 0, chamber: false };
+        Self::forge_laid(seed, laying)
     }
 
     /// The dungeon a seed lays as `laying` shapes it.
-    fn forge_laid(seed: u32, Laying { looks, block_looks, block_storeys, linear }: Laying) -> Self {
+    fn forge_laid(
+        seed: u32,
+        Laying { looks, block_looks, block_storeys, linear, spaces, arenas, chamber }: Laying,
+    ) -> Self {
         let (style, count) = (looks[0], block_looks.len());
         let grown = grow(&mut Lane::named(&format!("squares:{seed}")), count);
         let (west, north) =
@@ -96,7 +127,7 @@ impl Dungeon {
         let columns = (squares.iter().map(|square| square.0).max().unwrap_or(0) + 1) * BLOCK_CELLS;
         let rows = (squares.iter().map(|square| square.1).max().unwrap_or(0) + 1) * BLOCK_CELLS;
         let styles: Vec<Style> = block_looks.iter().map(|&look| looks[look]).collect();
-        let plans = plan_blocks(seed, &squares, &block_storeys, &styles, linear);
+        let plans = plan_blocks(seed, &squares, &block_storeys, &styles, (linear, &spaces), (arenas, chamber));
         let storeys = block_storeys.iter().copied().max().unwrap_or(1);
         let plane = columns * rows;
         let door = WallDoor { cell: 0, side: Side::North, room: 0 };
@@ -129,13 +160,27 @@ impl Dungeon {
             landmarks: Vec::new(),
             warrens: Vec::new(),
             pit: None,
+            spaces: Vec::new(),
+            arenas: Vec::new(),
+            collapses: Vec::new(),
+            rubble: Vec::new(),
+            alcoves: Vec::new(),
+            murals: Vec::new(),
+            statues: Vec::new(),
+            relics: Vec::new(),
+            chamber: None,
         };
         let layouts: Vec<Vec<BlockLayout>> = plans
             .iter()
             .enumerate()
             .map(|(number, plan)| {
+                let bottom = plan.storeys.len() - 1;
+                let spaced = spaces.iter().any(|space| space.block == number);
                 (0..plan.storeys.len())
                     .map(|storey| {
+                        if spaced {
+                            return space_layout(&plan.storeys[storey], storey, bottom);
+                        }
                         let name = if storey == 0 {
                             format!("block:{seed}:{number}")
                         } else {
@@ -166,12 +211,34 @@ impl Dungeon {
                 storeys.iter().enumerate().filter(|(_, layout)| layout.warren).map(move |(storey, _)| (number, storey))
             })
             .collect();
+        dungeon.spaces = spaces
+            .iter()
+            .map(|space| dungeon.lay_space(seed, space, &plans[space.block], &owned[space.block]))
+            .collect();
+        // An arena is its storey's first room, where its layout kept it as planned.
+        dungeon.arenas = plans
+            .iter()
+            .zip(&layouts)
+            .zip(&owned)
+            .flat_map(|((plan, storeys), own)| {
+                plan.storeys.iter().zip(storeys).zip(own).filter_map(|((planned, layout), rooms)| {
+                    let great = planned.great.filter(|_| planned.arena)?;
+                    let first = layout.rooms.first()?;
+                    let kept =
+                        (first.x, first.y, first.width, first.depth) == (great.x, great.y, great.width, great.depth);
+                    kept.then_some(rooms.start)
+                })
+            })
+            .collect();
+        dungeon.chamber = dungeon.chamber_kept(&plans, &layouts, &owned);
         dungeon.pillars = (0..dungeon.rooms.len()).flat_map(|room| dungeon.pillars_of(room)).collect();
         if let Some((x, y, side)) = layouts[0][0].exit_spot() {
             let cell = dungeon.cell_of(squares[0], 0, x, y);
             dungeon.way_in = WallDoor { cell, side, room: dungeon.room_at(cell).unwrap_or(0) };
         }
         let mut steps = dungeon.walk();
+        dungeon.lay_chamber(seed, &steps);
+        dungeon.arenas.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
         // The end: the last block's farthest walked room on its deepest storey a walk reaches.
         let last_block = owned.last().map_or(&[][..], Vec::as_slice);
         dungeon.end = last_block
@@ -215,7 +282,11 @@ impl Dungeon {
         }
         dungeon.chest_rooms = owned.iter().flatten().filter_map(|rooms| dungeon.dead_end_needing(rooms)).collect();
         dungeon.furnish(seed, &steps);
+        dungeon.carve_alcoves(seed);
+        dungeon.lay_sights(seed);
         dungeon.frame();
+        dungeon.bring_down(seed);
+        dungeon.heap_rubble();
         dungeon
     }
 
@@ -323,10 +394,11 @@ impl Dungeon {
     }
 
     /// A block storey's dead end that holds nothing else, which its chest stands in: none where its one dead end is
-    /// the way in's room, the end, a vault or a landmark's room.
+    /// the way in's room, the end, a vault or a landmark's room; a chamber's may.
     fn dead_end_needing(&self, rooms: &core::ops::Range<usize>) -> Option<usize> {
         rooms.clone().find(|&room| {
             self.dead_end(room)
+                && (!self.set_apart(room) || self.in_chamber(room))
                 && room != self.way_in.room
                 && room != self.end
                 && !self.vaults.contains(&room)

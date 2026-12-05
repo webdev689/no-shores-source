@@ -9,6 +9,7 @@ pub mod board;
 pub mod collision;
 pub mod courtyard;
 pub mod districts;
+pub mod explore_hub;
 pub mod footprint;
 pub mod grid;
 pub mod grown;

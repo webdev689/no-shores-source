@@ -109,8 +109,8 @@ test("a node's room in the worker keeps the player's gear as the same room in th
   worker.close();
 });
 
-/** A patrol zone on Saltmere's island, 400 m square round its spawns, on level land 10 m up. */
-function patrol(): string {
+/** A node of `kind` on Saltmere's island, 400 m square round its spawns, on level land 10 m up. */
+function saltmereNode(kind: string): string {
   const node = JSON.parse(glade()) as Record<string, unknown>;
   const ring = [
     [-200, -200],
@@ -122,19 +122,20 @@ function patrol(): string {
     [0, 180],
     [15, 185],
   ];
-  return JSON.stringify({ ...node, id: 'downs', kind: 'patrol', continent: 'continent-1', ring, spawns });
+  return JSON.stringify({ ...node, id: 'hollow', kind, continent: 'continent-1', ring, spawns });
 }
 
 /** The levels of the foes in the first snapshot that holds any. */
 const levels = (snapshots: readonly Snapshot[]) =>
   (snapshots.find((snapshot) => snapshot.foes.length > 0)?.foes ?? []).map((foe) => foe.level);
 
-test("a patrol played alone stands its garrison at the voyage's seas, as the server's room does", async () => {
+test("a mission played alone stands its garrison at the voyage's seas, as the server's room does", async () => {
   joinedPort();
   const [normal, elite, worker]: Snapshot[][] = [[], [], []];
-  const plain = LocalRoom.openNode(compiled, patrol(), (snapshot) => normal.push(snapshot));
-  const raised = LocalRoom.openNode(compiled, patrol(), (snapshot) => elite.push(snapshot), false, { seas: 1 });
-  const thread = await RoomThread.openNode(compiled, patrol(), (snapshot) => worker.push(snapshot), false, {
+  const mission = saltmereNode('mission');
+  const plain = LocalRoom.openNode(compiled, mission, (snapshot) => normal.push(snapshot));
+  const raised = LocalRoom.openNode(compiled, mission, (snapshot) => elite.push(snapshot), false, { seas: 1 });
+  const thread = await RoomThread.openNode(compiled, mission, (snapshot) => worker.push(snapshot), false, {
     seas: 1,
   });
   for (let frame = 0; frame < 4; frame++) {
@@ -150,24 +151,6 @@ test("a patrol played alone stands its garrison at the voyage's seas, as the ser
   assert.ok(raisedEach && levels(elite).length === plainLevels.length, 'each foe raised at the elite seas');
   assert.deepEqual(levels(worker), levels(elite), "the worker's room as the page's");
   thread.close();
-});
-
-test("a patrol's dungeon played alone stands at the voyage's seas too, as the server's room does", async () => {
-  joinedPort();
-  const [normal, elite]: Snapshot[][] = [[], []];
-  const plain = LocalRoom.openDungeon(compiled, patrol(), 0, (snapshot) => normal.push(snapshot));
-  const raised = await RoomThread.openDungeon(compiled, patrol(), 0, (snapshot) => elite.push(snapshot), undefined, 1);
-  for (let frame = 0; frame < 4; frame++) {
-    plain.pump(0.05);
-    raised.pump(0.05);
-    await settled();
-  }
-  await until(() => levels(elite).length > 0);
-  const plainLevels = levels(normal);
-  assert.ok(plainLevels.length > 0, "the dungeon's garrison stands");
-  const raisedEach = levels(elite).every((level, index) => level > (plainLevels[index] ?? level));
-  assert.ok(raisedEach && levels(elite).length === plainLevels.length, 'each foe raised at the elite seas');
-  raised.close();
 });
 
 test('a room that cannot open says why, and the game hears it as a failed opening', async () => {
@@ -234,26 +217,26 @@ test('a room asked after its worker failed is answered none at once, never left 
   assert.equal(await Promise.race([sea.isleWord(1), hung]), '');
 });
 
-test('a passage zone played alone is carried into with the ammunition full, but not the zone left and joined again', (context) => {
+test('a forest’s block played alone is carried into with the ammunition full, but not the block left and joined again', (context) => {
   const fills: boolean[] = [];
-  const zone = {
+  const block = {
     player: 1,
     epoch: 0,
     keptCharacter: () => '{}',
     restore: (kept: string, fill: boolean) => fills.push(fill),
   };
-  context.mock.method(LocalRoom, 'openPassage', () => zone);
+  context.mock.method(LocalRoom, 'openForest', () => block);
   const serve = serveRooms(() => undefined);
-  const ask = (number: number, minute: number) =>
-    JSON.stringify({ island: 'continent-1', week: 2900, zone: number, route: 'public', minute });
-  // In from the patrol zone, which carries nothing played alone; on to zone 12, back into 4 as a way out failed, on.
-  for (const [id, number, minute] of [
-    [1, 4, 1],
-    [2, 12, 2],
-    [3, 12, 3],
-    [4, 4, 4],
+  const ask = (depth: number, minute: number) =>
+    JSON.stringify({ hub: 'underbough', week: 2900, depth, route: 'public', minute });
+  // In from the hub town, which carries nothing played alone; on to depth 2, back into 1 as a way out failed, on.
+  for (const [id, depth, minute] of [
+    [1, 1, 1],
+    [2, 2, 2],
+    [3, 2, 3],
+    [4, 1, 4],
   ]) {
-    serve({ kind: 'open', id, module: compiled, opening: { how: 'passage', ask: ask(number, minute) } });
+    serve({ kind: 'open', id, module: compiled, opening: { how: 'forest', ask: ask(depth, minute) } });
     serve({ kind: 'close', id });
   }
   assert.deepEqual(fills, [true, false, true]);

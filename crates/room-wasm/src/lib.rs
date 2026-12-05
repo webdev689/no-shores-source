@@ -30,17 +30,17 @@ mod aboard_door;
 mod dress_door;
 mod dwelling_door;
 mod fighter_door;
-mod finds_door;
+mod fishing_door;
 mod fleet_door;
+mod forest_door;
+mod forest_mission_door;
+mod forest_room_door;
 mod gear_door;
 mod guild_door;
 mod isle_door;
 mod outpost_door;
 mod parked_door;
-mod passage_door;
-mod passage_room_door;
 mod plate_door;
-mod public_door;
 #[cfg(any(test, feature = "qa"))]
 mod qa_door;
 mod roster_door;
@@ -50,14 +50,11 @@ mod sent;
 mod tables_door;
 mod waters_door;
 
-pub use dungeon_door::open_dungeon;
 pub use fighter_door::{arms_code, predict, set_course, set_ground, set_heights, set_ring};
+pub use forest_room_door::open_forest;
 pub use gear_door::{character, furnish, gear, restore_character, set_difficulty, set_minute, shut};
-use node_door::NodeFile;
 pub use node_door::open_node;
 pub use orb_door::steer as steer_orb;
-pub use passage_room_door::open_passage;
-pub use public_door::parting;
 pub use run_door::{activities_json, gates_json, open_run};
 
 /// The room an instance keeps: on land, with its node's id and window rect when it is a node's, and why it takes no
@@ -138,10 +135,11 @@ fn open_course(bytes: &[u8], room_on: fn(Vec<Block>, (f64, f64)) -> Room) -> boo
     true
 }
 
-/// Why the open room takes no player: a locked node's says so, a passage zone's once its week turned; else None.
+/// Why the open room takes no player: a locked node's says so, a forest's block's once its week turned, judged as each
+/// join comes; else None.
 pub fn refusal() -> Option<String> {
     with_open(|opened| match opened {
-        Opened::Land { room, refusal, .. } => passage_room_door::refusal_of(room, refusal.as_deref()),
+        Opened::Land { room, refusal, .. } => refusal.clone().or_else(|| forest_room_door::turned(room)),
         Opened::Sea(_) | Opened::Fleet(_) => None,
     })
     .flatten()
@@ -188,8 +186,7 @@ pub fn set_epoch(unix_ms: f64) {
     with_open(|opened| match opened {
         Opened::Sea(sea) => sea.set_world_start(unix_ms / 1000.0),
         Opened::Fleet(fleet) => fleet.set_epoch(unix_ms),
-        // A node's night at Widow's Walk's light is the one its page's sky draws from the same epoch.
-        Opened::Land { room, .. } => room.set_world_start_ms(unix_ms),
+        Opened::Land { .. } => {}
     });
     fleet_door::set_world_start(unix_ms / 1000.0);
 }
@@ -268,8 +265,8 @@ pub fn input(player: PlayerId, bytes: &[u8]) -> i32 {
                     sea.chase(player, ship);
                     return TAKEN;
                 }
-                Ok(SeaInput::Walk(sequence, controls)) => {
-                    return match sea.walk(player, sequence, controls) {
+                Ok(SeaInput::Walk(sequence, controls, rod)) => {
+                    return match sea.walk(player, sequence, controls, rod) {
                         Ok(()) => TAKEN,
                         Err(WalkRefused::OutOfOrder { .. }) => OUT_OF_ORDER,
                         Err(WalkRefused::BadControls) => NOT_AN_INPUT,
@@ -340,6 +337,15 @@ fn hand_over(bytes: Vec<u8>) -> u64 {
     let length = u32::try_from(bytes.len()).expect("an answer fits in 4 GB");
     let address = u32::try_from(Box::into_raw(bytes).cast::<u8>() as usize).expect("WebAssembly addresses are 32 bits");
     (u64::from(address) << 32) | u64::from(length)
+}
+
+/// The text written at `address`.
+///
+/// # Safety
+/// `address` must point at `length` readable bytes.
+pub(crate) unsafe fn text_at(address: *const u8, length: usize) -> String {
+    // SAFETY: the caller promises `length` readable bytes at `address`.
+    String::from_utf8_lossy(unsafe { std::slice::from_raw_parts(address, length) }).into_owned()
 }
 
 /// Reserves `length` bytes for JavaScript to write into.
@@ -429,7 +435,7 @@ pub extern "C" fn room_epoch(unix_ms: f64) {
 #[unsafe(no_mangle)]
 pub extern "C" fn room_join() -> PlayerId {
     with_open(|opened| match opened {
-        Opened::Land { room, refusal: None, .. } if !room.shifted() => room.join(),
+        Opened::Land { room, refusal: None, .. } if !room.forest_turned() => room.join(),
         Opened::Land { .. } => None,
         Opened::Sea(sea) => Some(sea.join()),
         Opened::Fleet(fleet) => fleet.join(),
@@ -515,7 +521,5 @@ mod fleet_door_tests;
 mod garrison_door_tests;
 #[cfg(test)]
 mod load_tests;
-#[cfg(test)]
-mod public_door_tests;
 #[cfg(test)]
 mod qa_door_tests;

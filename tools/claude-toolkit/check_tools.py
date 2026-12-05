@@ -919,6 +919,12 @@ def _():
     out('PASS' if rc == 0 else 'FAIL', 'task-observer patch', o.strip()[-300:] + ('' if rc == 0 else ' (install-all.sh patches it)'))
 
 
+@check('task-observer hook')
+def _():
+    rc, o = sh(['bash', KIT + '/task-observer/task-observer-start-test.sh', KIT + '/task-observer/task-observer-start.py'], timeout=60)
+    out('PASS' if rc == 0 else 'FAIL', 'task-observer hook', o.strip()[-300:])
+
+
 @check('pr-state')
 def _():
     rc, o = sh(['bash', KIT + '/pr-state-test.sh'], timeout=120)

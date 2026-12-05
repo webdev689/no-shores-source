@@ -22,7 +22,7 @@ import {
   seaSongFor,
 } from './directorLaw.ts';
 
-const ISLAND: Hearing['place'] = { kind: 'island', climate: 'swamp', node: 'patrol' };
+const ISLAND: Hearing['place'] = { kind: 'island', climate: 'swamp', node: 'field' };
 const calm: Hearing = {
   place: ISLAND,
   dead: false,
@@ -71,7 +71,7 @@ test('arriving is silent, and a foe near turning alert brings in the tension of 
   assert.deepEqual(near.cue, { kind: 'family', family: 'wet', tune: 0 });
 });
 
-test('on arriving in a patrol zone or a dungeon, danger alone brings no music a moment; a blow brings the fight at once', () => {
+test("on arriving on an island's land or in a dungeon, danger alone brings no music a moment; a blow brings the fight at once", () => {
   const alert = { ...calm, foes: [foe({ alert: 3 })] };
   assert.equal(run([alert]).mood, 'silent', 'loaded among foes already alert');
   assert.equal(run(times(ARRIVAL_HUSH_S * 10 - 2, alert)).mood, 'silent');
@@ -113,7 +113,7 @@ test("a dungeon plays no calm piece: its ambience takes music's place out of a f
   const long = run(times(20 * 60 * 2, down), QUIET, 0.5);
   assert.deepEqual(long.memory.lastPieces, {}, 'twenty minutes underground and no piece');
   const playing = run(times(RESTS.island.least * 2 + 4, calm), QUIET, 0.5);
-  assert.ok(playing.memory.roaming, 'on the patrol a piece comes once its rest is over');
+  assert.ok(playing.memory.roaming, 'on the land a piece comes once its rest is over');
   assert.equal(run([down], playing.memory).memory.roaming, null, 'and ends going down');
 });
 
@@ -373,13 +373,7 @@ test("the wreck's fights play the Boarding's first part, tense at least, until T
   assert.deepEqual(atSea.cue, { kind: 'sea', song: 'storm' }, "the fight at sea is the sea's own");
 });
 
-test("a public event's climax plays the boss score while it stands", () => {
-  const warden = foe({ rank: 4, name: 'The Warden of the Fissure', alert: 2, engaged: true });
-  assert.equal(run([{ ...calm, foes: [warden] }]).cue.kind, 'boss');
-  assert.equal(run([{ ...calm, foes: [{ ...warden, name: 'Grimwald' }] }]).cue.kind, 'family', 'a plain Miniboss');
-});
-
-test('on the ground of a running event the mood holds at least as the event asks', () => {
+test('in a place that holds the mood at least as it asks, it holds there', () => {
   assert.equal(run([{ ...calm, least: 'tension' }]).mood, 'tension');
   assert.equal(run([{ ...calm, least: 'peak' }]).mood, 'peak');
   assert.equal(run([{ ...calm, foes: [foe({ engaged: true, alert: 2 })], least: 'tension' }]).mood, 'combat');

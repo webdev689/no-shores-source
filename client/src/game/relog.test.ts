@@ -27,8 +27,9 @@ const node = (id: string, kind: NodeInfo['kind'], locked = false): NodeInfo => (
 });
 const NODES = [
   node('overlook-social', 'social'),
-  node('saltgrass-downs', 'patrol'),
+  node('hollow', 'field'),
   node('sunspire-social', 'social', true),
+  node('underbough', 'social'),
 ];
 
 test('a kept place reads back as it was written, and anything else as none', () => {
@@ -37,7 +38,7 @@ test('a kept place reads back as it was written, and anything else as none', () 
   const social = { kind: 'social', node: 'overlook-social', at: [3, 4], facing: 2 } as const;
   assert.deepEqual(placeOf(JSON.stringify(social)), social);
   assert.deepEqual(placeOf('{"kind":"sea","at":[1]}'), { kind: 'sea' }, 'a spot that is no spot is left out');
-  for (const text of [null, 'not JSON', '{"kind":"patrol"}', '{"kind":"social"}', '5'])
+  for (const text of [null, 'not JSON', '{"kind":"field"}', '{"kind":"social"}', '5'])
     assert.equal(placeOf(text), null, String(text));
   assert.equal(PLACE_KEY, 'noshores.place');
 });
@@ -60,7 +61,7 @@ test('a social place arrives in its node, at its spot where the page kept one, a
     'online: its own spawns, the room stands them',
   );
   assert.equal(socialArrival({ kind: 'social', node: 'sunspire-social' }, NODES), null, 'locked');
-  assert.equal(socialArrival({ kind: 'social', node: 'saltgrass-downs' }, NODES), null, 'no social space');
+  assert.equal(socialArrival({ kind: 'social', node: 'hollow' }, NODES), null, 'no social space');
   assert.equal(socialArrival({ kind: 'social', node: 'rimeholt-social' }, NODES), null, 'not on this landmass');
 });
 
@@ -77,7 +78,6 @@ function game(online: boolean, heard: Awaited<ReturnType<Resuming['heard']>>, ke
     ashore: (into, facing) =>
       Promise.resolve(void went.push(`ashore ${into.id} ${JSON.stringify(into.spawns)} ${facing}`)),
     overlook: () => Promise.resolve(void went.push('overlook')),
-    passage: (room) => Promise.resolve(room.endsWith('z12') && Boolean(went.push(`into ${room}`))),
     flow: (flow) => void flows.push(flow),
   };
   return { resuming, went, flows };
@@ -141,30 +141,36 @@ test('where the player is now is kept aboard and on their feet in a social space
   assert.equal(placeNow({ flow: { mode: 'story' }, sea, foot: null }, body), null, 'in the story');
 });
 
+test("the Breach's town is kept as a social space and its run never, so a relog from the run is back in the town", async () => {
+  const body = { x: 5, y: 6, facing: 1 };
+  const foot = { mode: 'foot', node: 'underbough' } as const;
+  const town = { node: NODES[3] as NodeInfo, fallen: false, dungeon: null };
+  assert.deepEqual(placeNow({ flow: foot, sea: null, foot: town }, body), {
+    kind: 'social',
+    node: 'underbough',
+    at: [5, 6],
+    facing: 1,
+  });
+  // The run is a place of its own, kind dungeon (`runPlace`): the town, by its gate, stays the place last kept.
+  const run = { ...town, node: { ...node('underbough--breach', 'dungeon') } };
+  assert.equal(placeNow({ flow: foot, sea: null, foot: run }, body), null, 'in the run');
+  const back = game(true, { kind: 'social', node: 'underbough', at: [1, 2, 3], facing: 0.5 });
+  await resume(back.resuming);
+  assert.deepEqual(back.went, ['ashore underbough [[10,20]] 0.5'], 'the room stands them where they last stood');
+});
+
 test('a join asks its room to stand the player before an entrance, or where they left a social space, or nothing', () => {
   assert.equal(joinAsk('relog'), '?relog=1');
   assert.equal(joinAsk({ number: 2, x: 0, y: 0, facing: 0 }), '?entrance=2');
   assert.equal(joinAsk(), '');
-  assert.equal(joinAsk(undefined, 'grove'), '?from=grove', 'across from a patrol zone, at its gate');
-  assert.equal(joinAsk(undefined, undefined, 2), '?landing=2', 'at the landing zone chosen on its map');
-  assert.equal(joinAsk(undefined, undefined, 0), '?landing=0');
-  // Through a crossing gate the node gone to says where it came from (`gates.ts`), and its room is asked so.
+  // A node's room is asked at its seas, with nothing more asked of it.
   const context = { rooms: (name: string) => `wss://rooms/room/${name}` } as unknown as FootContext;
-  const grove = { id: 'grove', kind: 'patrol', across: 'glade' } as unknown as NodeInfo;
-  assert.equal(nodeAddress(context, grove, 'elite', undefined, null), 'wss://rooms/room/node-grove--elite?from=glade');
+  const grove = { id: 'grove', kind: 'field' } as unknown as NodeInfo;
+  assert.equal(nodeAddress(context, grove, 'elite', undefined, null), 'wss://rooms/room/node-grove--elite');
   assert.equal(
     nodeAddress({ ...context, rooms: null } as unknown as FootContext, grove, 'normal', undefined, null),
     null,
   );
-});
-
-test('back from the title online, a player whose dive’s zone held them last goes back into it', async () => {
-  const diving = game(true, { kind: 'passage', room: 'passage-continent-1-w2900-z12' });
-  await resume(diving.resuming);
-  assert.deepEqual(diving.went, ['into passage-continent-1-w2900-z12']);
-  const gone = game(true, { kind: 'passage', room: 'passage-continent-1-w2900-z11' });
-  await resume(gone.resuming);
-  assert.deepEqual(gone.went, ['overlook'], 'a zone the page cannot lay or join: Overlook');
 });
 
 test('the place is kept within a second of changing, and not again while it holds, as a closing page may not keep it', () => {

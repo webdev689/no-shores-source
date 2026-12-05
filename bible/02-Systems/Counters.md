@@ -12,6 +12,7 @@ code:
   - client/src/game/npc/npcFigure.ts#keeperFigure
   - client/src/game/npc/npcSpeech.ts#speechBand
   - client/src/game/npc/factionRows.ts#factionRows
+  - client/src/game/npc/anglerWares.ts#anglerRows
   - content/story/keepers.json
   - client/src/game/bountyBoard.ts#boardPage
   - client/src/game/bountyStage.ts#boardFigure
@@ -62,15 +63,16 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   saying. At the top right their crest: a faction's emblem in its diamond with the player's reputation as a bar
   running from it, "REPUTATION" and the rank over its far end, the details in a card on the emblem's hover or focus;
   a keeper of no faction their own mark and a plain rule. Under it the currencies they deal in, each its glyph and
-  count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes), named by a card. The menu's
+  count (Aurem; Shapes at Shape's; at a faction's the materials an Art's rise takes; at the Angler's each kind of fish
+  the player holds, its own picture), named by a card. The menu's
   banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the Atheric
   quest they offer at the scroll's head (the Armorsmith the Reefwall from level 22, the Mage Deepwatch from 24, to one
-  who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card with every step to
+  who neither holds it nor has finished it: `athericOfferNode`), laid as a quest's offer is: its card with every step to
   come and Take at its foot (ask 105, which the room answers by giving it; a word alone gives none; a focus on Take
   goes to the ware beside it once it is taken), and beside it the Atheric's name over a rule, the keeper's words of it
   in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
-  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
-  does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
+  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a quest's talk
+  does, even while their house's quest waits to be acquired; and their wares in rows under engraved headings, each a
   gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the
@@ -81,8 +83,9 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   Character), Esc (Dismiss); while a core
   is chosen it says Esc (Back) and offers Back, which steps back as Escape does. Arrow keys move among the tiles, Enter
   presses, Escape steps back, and the focus goes back where it came from. In a room narrower than 600 px, as on a phone,
-  the keeper stands over the rest, a third of its height, head and shoulders, their name a step smaller, the line they
-  say at the head of the rest, which takes its whole width.
+  the keeper stands over the rest, a third of its height, head and shoulders, their name under them a step smaller
+  (held sideways too; none where it only says their title, which the window's top line holds), the line they say at the
+  head of the rest, which takes its whole width.
 - **The quest a keeper offers** (`questCard.ts`): the quest walked, from the task its offer names, while the keeper at
   that counter offers it, as an item: its card, the reference's (a band in its rarity's colour holding its name in bold
   capitals and its kind under it, the rarity faint at the right; its words in italics; its task's objectives, each a
@@ -107,18 +110,25 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   would ([[Quests]], "The opening"). Eighteen pieces fill the screen, so once the gift is taken the day's wares lead.
   The Tailor: DYES, the day's four, each a swatch of its ramp, then EMBLEMS, his six. The Tack: MOUNT, the Bay Horse
   first, then the day's four horses and bardings, a horse as any item ware is, its picture, its card and "Normal Horse",
-  kept once a horse in its coat is held. A piece kept says so.
+  kept once a horse in its coat is held. A piece kept says so. The Angler (`anglerWares.ts`, [[Fishing]]): FOR A
+  HOME, FOR THE SHIP, DYES, EMBLEM and ROD SKINS, her wares from `content/fishing/angler.json`, each its own picture (a
+  piece's model, a ship's dress as the Harbourmaster's swatch, a dye's ramp, her emblem, the rod in its skin), its
+  price under it on one line as each fish's picture and how many, a count red where fewer are held; its card says
+  "Takes 10 Grey Char, 5 Ice Pike." Held to buy (ask 118); one held says "Held". Too few fish is "Not enough fish."
+  and her own line for it. Her wares run past a short screen: a fade at the scroll's foot (and head, once scrolled)
+  says so (`scrollFades`).
 - **A faction's rows** (`factionRows`), the faction's own services first and its wares after, so a short screen scrolls
   to its armour: REPUTATION (the rank, the meter, what the next ranks keep, and each package waiting held to collect),
   PLEDGE (a press, priced when it is a switch, or "Pledged"), CAPE (the faction's cape, a Legendary cloak worn at any
   level, sold only to the pledged and not while nine cloaks are carried; kept says so), ART (the faction's Art: its
-  level as five pips, its bar, and when the bar is full a Rise press with the rise's price that opens a choice of the
-  cores not owned, each said as it works at the level the rise makes; with all six owned it rises at once, "No
-  core left to choose"), CORES (the Art's six, owned lit, the rest with their price, dim only before the first
-  rank, from which they are sold), then ARMOUR and WEAPONS (the faction's four armour pieces and two weapons as the room
-  makes them, each card naming the colour it is drawn in; dim with "From rank 2" or "From rank 3" until the rank, then
-  "From level 20" below the level they are made at, "Slot full" while its slot is full). The rows scroll
-  under a thin bar of the menu's.
+  level as five pips, its bar, its words under them where the column is too narrow to hold all three on one line (the
+  Art's row takes the column's width, never standing beside another), and when the bar is full a Rise press with the
+  rise's price that opens a choice of the cores not owned, each said as it works at the level the rise makes; with all
+  six owned it rises at once, "No core left to choose"), CORES (the Art's six, owned lit, the rest with their price, dim
+  only before the first rank, from which they are sold), then ARMOUR and WEAPONS (the faction's four armour pieces and
+  two weapons as the room makes them, each card naming the colour it is drawn in; dim with "From rank 2" or "From rank
+  3" until the rank, then "From level 20" below the level they are made at, "Slot full" while its slot is full). The
+  rows scroll under a thin bar of the menu's.
 - **Shape's**: WARES, his six of the week priced in Shapes, held to buy; while he is away, "Away until Friday."
 - **The Postmaster's** (`mailPage`), in Overlook's plaza alone ([[Gear]], "The mail"): no currencies, as he sells
   nothing; LETTERS with how many of the 50 wait at the heading's right, then Take all (a primary press) while any
@@ -135,7 +145,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   of the price they say so ("Not yet, dear. Come back when you can. I'll be here."). Each line is a scene of
   `content/story/keepers.json`, said in turn, held to [[Dialogue]]. Where a quest asks a word of them, the screen asks
   it of the room as it opens in place of the greeting, and the goal's scene is said there; where they offer a quest
-  waiting to be acquired, they say its longer words (unless they are the quest's begin, which the roads say as it
+  waiting to be acquired, they say its longer words (unless they are the quest's begin, which the quests say as it
   begins). A scene the keeper says alone is said in their screen while it is open; any other waits for the dialogue
   box. Once typed whole, each line is read to a screen reader from a polite live copy, as every line of the dialogue
   box is; the currencies are read with their names.
@@ -152,7 +162,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   - **Beside it**: under the crest the player's Aurem and, pledged, their faction's rank by its emblem, each named by
     its card; then in a scroll of their
     own, so every row stays in reach on a short screen, "Available bounties" ruled under (a step smaller on a phone);
-    the town's eight in a row (the passages' two after its six) and the pledged faction's three under them, then any
+    the town's six in a row and the pledged faction's three under them, then any
     other faction's held that day, or three locked wells with a padlock while pledged to none; and right under the
     tiles, as the Tracker lays its refresh, a sunk well with "New bounties" and the time to the next board.
   - **A tile** has no words. Its face says who posts it (`bountyFaces.ts`), a sign 24 cells square grounded and
@@ -164,8 +174,8 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
     the keys it is ringed white just outside its edge. A screen reader hears its name, kind, task and state, what it
     pays, for a faction's whether it counts now, and what pressing it does, or why the board is shut.
   - **The card** of the tile pointed at or holding the keys floats beside it (`bountyCardNode`): its name in capitals
-    and its kind ("Land bounty" by the mark of where it counts, two peaks, a wave, an arched door, or for the
-    passages' "Passage bounty" a lamp; or "Lamplighters bounty" by its faction's emblem) on a
+    and its kind ("Land bounty" by the mark of where it counts, two peaks, a wave, an arched door; or "Lamplighters
+    bounty" by its faction's emblem) on a
     band in its poster's colour; its words, and under them the line of its tale in faint italics ([[Activities]],
     "Bounties"); its count once taken, green once done; "Rewards" with what it pays the player now by its tier (`payOf`:
     XP by its letters, and the town's Aurem by its coin or the faction's reputation by its emblem), resting once turned

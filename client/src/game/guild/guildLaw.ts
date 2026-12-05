@@ -2,9 +2,9 @@ import numbers from '../../../../content/guilds/guilds.json' with { type: 'json'
 
 /**
  * A guild's levels and weeks, which the accounts keep and the page shows: its level from the XP its members have
- * earned it, the week by the game's one clock (a week from Tuesday 09:00 UTC, as the rules' `gear::clock` counts it),
- * and the four guild bounties drawn for that week, the same for every guild. The rules draw the same four with
- * `gear::guild::bounties_of`, and a test on each side holds both to the same weeks.
+ * earned it, and, for the week the game's one clock counts (`weekClock.ts`), the four guild bounties drawn for that
+ * week, the same for every guild. The rules draw the same four with `gear::guild::bounties_of`, and a test on each side
+ * holds both to the same weeks.
  */
 
 /** A guild bounty as `content/guilds/guilds.json` holds it. */
@@ -35,22 +35,6 @@ export function levelOf(earned: number): number {
 /** The XP that brings a guild of this XP to its next level, or null at the highest. */
 export function nextLevelXp(earned: number): number | null {
   return LEVELS.find((needed) => needed > earned) ?? null;
-}
-
-const DAY_MINUTES = 1_440;
-const WEEK_MINUTES = 7 * DAY_MINUTES;
-/** Tuesday 6 January 1970 09:00 UTC, the first week's turn, in minutes since Unix time began. */
-const FIRST_WEEK_MINUTE = 5 * DAY_MINUTES + 9 * 60;
-
-/** The week it is at this time in milliseconds: how many Tuesday resets have passed since Unix time began. */
-export function weekOf(milliseconds: number): number {
-  const minutes = Math.floor(milliseconds / 60_000);
-  return Math.floor((minutes + WEEK_MINUTES - FIRST_WEEK_MINUTE) / WEEK_MINUTES);
-}
-
-/** When a week begins, in milliseconds. */
-export function weekStart(week: number): number {
-  return (week * WEEK_MINUTES + FIRST_WEEK_MINUTE - WEEK_MINUTES) * 60_000;
 }
 
 /** One step of a 32-bit xorshift, the same in every language. */

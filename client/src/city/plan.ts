@@ -40,6 +40,7 @@ export type SolidMaterial =
   | 'turf'
   | 'canvas'
   | 'crystal'
+  | 'bark'
   | ClothMaterial;
 
 /** Cloth's plain dyed colours (the city crate's `Material`): linen, crimson, verdant, black, straw, and each

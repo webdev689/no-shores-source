@@ -56,8 +56,9 @@ fn a_body_run_at_a_wall_stops_its_half_width_off_it_on_the_floor() {
                         && (min_y + max_y) / 2.0 - y < CELL_M / 2.0
                         && y - (min_y + max_y) / 2.0 < CELL_M / 2.0
                 });
-                // A prop, a fixture or a landmark may stand over the cell's middle: their own tests run at them.
-                if furnished || dungeon.under_landmark(cell) {
+                // A prop, a fixture, a landmark or a mural may stand there: their own tests run at them.
+                let mural = dungeon.murals.iter().any(|mural| mural.cells.contains(&cell));
+                if furnished || mural || dungeon.under_landmark(cell) {
                     continue;
                 }
                 // A doorway's jamb stops it sooner.
@@ -134,7 +135,9 @@ fn a_body_run_slantwise_into_a_wall_slides_along_it() {
 /// The props' and the fixtures' solids.
 fn solids_of(dungeon: &Dungeon) -> Vec<[f64; 5]> {
     let props = dungeon.props.iter().filter_map(|prop| prop.solid);
-    props.chain(dungeon.fixtures.iter().filter_map(|fixture| fixture.solid)).collect()
+    let fixtures = props.chain(dungeon.fixtures.iter().filter_map(|fixture| fixture.solid));
+    let statues = fixtures.chain(dungeon.statues.iter().map(|statue| statue.solid));
+    statues.chain(dungeon.relics.iter().map(|relic| relic.solid)).collect()
 }
 
 /// A dungeon's solids as its ground holds them, without their bottoms: each stands on its storey's floor, the highest
@@ -231,8 +234,10 @@ fn a_line_is_walled_by_the_rock_and_every_solid_but_crosses_bare_floor() {
     for seed in 0..40 {
         let (dungeon, ground) = forged(seed);
         let solids = tops_of(&ground);
-        for &[min_x, min_y, max_x, max_y, top] in &solids {
-            let (middle_y, low) = ((min_y + max_y) / 2.0, storey_floor(dungeon.storey_under(top)) + 0.1);
+        // A solid raised off its floor (a chapel's altar on its dais) is walled over its own bottom.
+        for &[min_x, min_y, max_x, max_y, bottom, top] in ground.solids() {
+            let low = bottom.max(storey_floor(dungeon.storey_under(top))) + 0.1;
+            let middle_y = (min_y + max_y) / 2.0;
             assert!(
                 ground.line_walled([min_x - 0.1, middle_y, low], [max_x + 0.1, middle_y, low]),
                 "seed {seed}: a solid"
@@ -357,10 +362,13 @@ fn a_bolt_stops_at_the_face_of_rock_or_a_tall_solid_and_strikes_a_foe_pressed_to
                     continue;
                 }
                 let [dx, dy] = side.unit();
-                // Loosed 0.6 m back from the cell's middle, with no solid between it and the rock's face.
+                // Loosed 0.6 m back from the cell's middle, with no solid between it and the rock's face, nor one whose
+                // top the bolt grazes as it sags.
                 let back = [x - dx * 0.6, y - dy * 0.6, floor + 1.3];
                 let face = [x + dx * (CELL_M / 2.0 - 0.01), y + dy * (CELL_M / 2.0 - 0.01), floor + 1.3];
-                if ground.line_walled(back, face) || ground.clearance(back[0], back[1], storey) <= 0.0 {
+                let sagged = |[x, y, z]: [f64; 3]| [x, y, z - 0.1];
+                let between = ground.line_walled(back, face) || ground.line_walled(sagged(back), sagged(face));
+                if between || ground.clearance(back[0], back[1], storey, floor) <= 0.0 {
                     continue;
                 }
                 let (at, _) = bolt(&ground, back, side.bearing(), &[]);
@@ -381,7 +389,7 @@ fn a_bolt_stops_at_the_face_of_rock_or_a_tall_solid_and_strikes_a_foe_pressed_to
             });
             if top - storey_floor(storey) <= 1.6
                 || !open
-                || ground.clearance(from[0], from[1], storey) <= 0.0
+                || ground.clearance(from[0], from[1], storey, storey_floor(storey)) <= 0.0
                 || ground.line_walled(from, [min_x - 0.01, middle_y, chest])
             {
                 continue;

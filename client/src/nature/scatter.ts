@@ -13,6 +13,10 @@ export const SLOT_M: Readonly<Record<Layer, number>> = { tall: 8, low: 4 };
  *  at its foot. */
 export const PLANTED_FLOATS = 12;
 
+/** How many times its kind's size a planted plant is grown to stand as a landmark, never thinned out far off: past
+ *  any island's growth (1.3 at most) and a town's lane trees and great trees. */
+export const LANDMARK_SCALE = 2;
+
 /** A plant a caller planted: its kind's name in the cast and where it stands, metres east and south; and where the
  *  caller knows them, its foot's height (the ground is then not read under it, so it stands on ground of the caller's
  *  own, such as a sea island's), its turn, and how much its drawn size is scaled. */
@@ -199,6 +203,27 @@ export function scatterTile(
   const total = kinds[kinds.length - 1]?.to ?? 0;
   const planted: number[][] = [];
   const salt = layer === 'tall' ? 1 : 2;
+  // What the caller planted stands where it was planted, whatever the ground's growth and clearings say. One grown
+  // `LANDMARK_SCALE` times its kind or more (a great oak's crown) is one a place was laid round: never thinned out.
+  // The ground's own keep their feet off all of it, thinned out or not, so a far tile's are the whole tile's.
+  const [own, feet]: number[][][] = [[], []];
+  for (const { kind: name, at, z, turn, scale } of ground.planted?.(tileX, tileY) ?? []) {
+    const index = cast.kinds.findIndex((each) => each.name === name && each.layer === layer);
+    const kind = cast.kinds[index];
+    if (!kind) continue;
+    const seed = plantedSeed(at, layer);
+    const great = (scale ?? 1) >= LANDMARK_SCALE;
+    const here: GroundAt =
+      z === undefined ? ground.sample(at[0], at[1]) : { height: z, slope: 0, water: 'dry', mark: 0 };
+    if (here.water !== 'dry') continue;
+    const place = [at[0] - tileX * TILE_M, at[1] - tileY * TILE_M] as const;
+    const plant = plantOf(kind, forms[index] ?? 0, seed, place, here, scale);
+    if (turn !== undefined) plant[4] = turn;
+    if (great) plant[8] = 0;
+    feet.push(plant);
+    if (!far || (kind.reachM > far.beyondM && (great || drawn(seed, 8) < far.keepBelow))) own.push(plant);
+  }
+  const plantedFeet = Float32Array.from(feet.flat());
   const slots = ground.grows === false ? 0 : across * across;
   for (let index = 0; index < slots; index++) {
     const seed = hashOfFour(tileX, tileY, salt, index);
@@ -219,39 +244,43 @@ export function scatterTile(
     if (((pick - share.from) / (share.to - share.from)) * mostGrowth(kind) >= growth) continue;
     const width = kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3);
     if (tall && crowded(cast, kindOf, tall, east, south, kind.footM * width)) continue;
+    if (crowded(cast, kindOf, plantedFeet, east, south, kind.footM * width)) continue;
     if (ground.cleared(x, y, (reach[share.kind] ?? 0) * width)) continue;
     planted.push(plantOf(kind, forms[share.kind] ?? 0, seed, [east, south], here));
   }
-  // What the caller planted stands where it was planted, whatever the ground's growth and clearings say.
-  for (const { kind: name, at, z, turn, scale } of ground.planted?.(tileX, tileY) ?? []) {
-    const index = cast.kinds.findIndex((each) => each.name === name && each.layer === layer);
-    const kind = cast.kinds[index];
-    if (!kind) continue;
-    const seed = hashOf(Math.round(at[0] * 100), Math.round(at[1] * 100), salt + 2);
-    if (far && (kind.reachM <= far.beyondM || drawn(seed, 8) >= far.keepBelow)) continue;
-    const here: GroundAt =
-      z === undefined ? ground.sample(at[0], at[1]) : { height: z, slope: 0, water: 'dry', mark: 0 };
-    if (here.water !== 'dry') continue;
-    const plant = plantOf(kind, forms[index] ?? 0, seed, [at[0] - tileX * TILE_M, at[1] - tileY * TILE_M], here);
-    if (turn !== undefined) plant[4] = turn;
-    if (scale !== undefined) [plant[5], plant[6]] = [(plant[5] ?? 0) * scale, (plant[6] ?? 0) * scale];
-    planted.push(plant);
-  }
+  planted.push(...own);
   planted.sort((a, b) => (a[0] ?? 0) - (b[0] ?? 0) || (a[8] ?? 0) - (b[8] ?? 0));
   return Float32Array.from(planted.flat());
 }
 
-/** A plant of a kind standing at a place in its tile (east, south) on the ground there, drawn from its seed: its
- *  form (from the kind's first), place, foot, turn, size, tint, rank and the ground under it, as PLANTED_FLOATS. */
-function plantOf(kind: Kind, first: number, seed: number, place: readonly [number, number], here: GroundAt): number[] {
-  const width = kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3);
-  const form = first + Math.min(kind.forms - 1, Math.floor(drawn(seed, 4) * kind.forms));
+/** The seed a caller's plant standing at `spot` (world metres) in `layer` is drawn from. */
+export const plantedSeed = (spot: readonly [number, number], layer: Layer): number =>
+  hashOf(Math.round(spot[0] * 100), Math.round(spot[1] * 100), (layer === 'tall' ? 1 : 2) + 2);
+
+/** A plant's width and height scales and its form among its kind's, drawn from its seed and grown `scale` times: most
+ *  stand a little shorter than their width says and a few half again as tall, a wood's ragged skyline. */
+export function plantedLook(kind: Kind, seed: number, scale = 1): { width: number; height: number; form: number } {
+  const width = (kind.sizes[0] + (kind.sizes[1] - kind.sizes[0]) * drawn(seed, 3)) * scale;
+  const form = Math.min(kind.forms - 1, Math.floor(drawn(seed, 4) * kind.forms));
+  return { width, height: width * (0.65 + 0.7 * drawn(seed, 5) ** 2), form };
+}
+
+/** A plant of a kind standing at a place in its tile (east, south) on the ground there, drawn from its seed and grown
+ *  `scale` times: its form (from the kind's first), place, foot, turn, size, tint, rank and the ground under it, as
+ *  PLANTED_FLOATS. */
+function plantOf(
+  kind: Kind,
+  first: number,
+  seed: number,
+  place: readonly [number, number],
+  here: GroundAt,
+  scale = 1,
+): number[] {
+  const { width, height, form } = plantedLook(kind, seed, scale);
   // Sunk by its foot's rise across the slope, so its downhill side never stands clear of the ground.
   const foot = here.height - here.slope * kind.footM * width - 0.1;
-  // Most stand a little shorter than their width says and a few half again as tall: a wood's ragged skyline.
-  const height = width * (0.65 + 0.7 * drawn(seed, 5) ** 2);
   return [
-    form,
+    first + form,
     place[0],
     place[1],
     foot,

@@ -15,6 +15,8 @@ code:
   - crates/movement-wasm/src/lib.rs#movement_step
   - crates/movement-wasm/src/lib.rs#set_ground
   - crates/room/src/floor.rs#standing_on
+  - crates/movement/src/platforms.rs#PlatformCourse
+  - crates/movement/src/platforms.rs#platform_ride
   - client/src/rules/movementRules.ts#startMovementRules
   - client/src/player/player.ts#updatePlayer
   - client/src/game/lateTicks.ts#lateSeconds
@@ -62,24 +64,35 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   order, every block whose footprint grown by the body's radius reaches into it, so a rule asks only the blocks of the
   cell under the point it tests. Every rule still tests each of them itself, and those left out could not have held
   the point, so the answers are the whole list's to the bit, first block found included. A cell is at least 2 m a
-  side, and a course has at most about 16,000 of them; building the Saltgrass Downs' grid takes a quarter of a
-  millisecond. A plain list still serves for a small course (the Test Ground's, a deck's). A straight line between
-  two points, a look's or a noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads
-  every block a cell cannot hold (inside out, or not finite) besides, so a line is clear over the grid exactly as
-  over the whole list (`crates/combat/tests/sight.rs`).
+  side, and a course has at most about 16,000 of them; how long building a node's grid takes is unchecked. A plain list
+  still serves for a small course (the Test Ground's, a deck's). A straight line between two points, a look's or a
+  noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads every block a cell cannot hold
+  (inside out, or not finite) besides, so a line is clear over the grid exactly as over the whole list
+  (`crates/combat/tests/sight.rs`).
+- **Moving platforms** (`platforms.rs`). A moving platform is a block that stands among a course's blocks, after
+  them, where it is this tick (`PlatformCourse`). A body on the ground standing on its top, its middle over it, is
+  carried with it before its own step, as far as the platform moved level that tick (`platform_ride`), sliding as a
+  walk does, so a wall stops a body the platform would carry into it. The carry moves the body's place alone: a body
+  that leaves the platform keeps only its own velocity. A Chasm's platform in a dungeon is one ([[Dungeons]], "A
+  Chasm's platform").
 - **Head room.** The body is 1.8 m tall. Rising, by a jump, a climb or going over a lip, its head stops at the lowest
   underside over it: its feet stay that far below and its upward speed ends. A lip is a block's top, and a slab
   overhead is never in the way, so it is never caught as a lip; a lip with no room to stand over it, under a floor
-  above, is not gone over.
+  above, is not gone over, nor mantled where what is over the body leaves its head no room to rise to the lip, as
+  under a stair's high end. In the air a body never comes onto a top with no room to stand on it, as a table under a
+  low ceiling: it keeps to where it was, so it is never pushed out from under the ceiling, through the walls round it
+  (`crates/movement/tests/overhead.rs`).
 - **Terrain.** The blocks stand on a terrain: any ground known by its height at a point (`Terrain`), so the rules
   need nothing of the crate that makes it. A node's room stands its bodies on the [[Land]]'s window round its node,
   and its city's boxes as blocks ([[Server]]); the [[Test Ground]] and its rooms use open ground at 0 m. A dungeon's
-  room stands its bodies on the dungeon's own ground, its only blocks an Elite Dungeon's Ascents' pads, climbed as
-  any block is ([[Dungeons]], "Encounters"). Where a terrain stands floors over one another, as a dungeon's storeys,
-  it answers by the feet's height as well: the ground under them (`height_under`), its walls across a move
-  (`walled_at`) and the floor under a shot (`floor_under`); a terrain of one floor answers these as it answers by
-  (x, y). The rules ask them at every read of the ground under a body and every wall across its move. A body that
-  joins or respawns in a node's room stands on the ground at its spawn, or on a block's top within a step of it.
+  room stands its bodies on the dungeon's own ground, its blocks a gallery's balustrades, a great space's ledges, a
+  Crossing's sections and floats once opened, a chamber's climbed pieces and an Elite Dungeon's Ascents' pads, climbed
+  as any block is ([[Dungeons]]). Where a
+  terrain stands floors over one another, as a dungeon's storeys, it answers by the feet's height as well: the ground
+  under them (`height_under`), its walls across a move (`walled_at`) and the floor under a shot (`floor_under`); a
+  terrain of one floor answers these as it answers by (x, y). The rules ask them at every read of the ground under a
+  body and every wall across its move. A body that joins or respawns in a node's room stands on the ground at its
+  spawn, or on a block's top within a step of it.
   The ground under the feet is the higher of the
   terrain and the highest block top within a step. The feet follow the terrain up and down while a tick's drop is
   no more than a step; past that the body falls, and a fall lands on the terrain. A move whose path rises more
@@ -149,17 +162,16 @@ every tick. `crates/movement/tests/agree.rs` takes it natively and `client/src/r
 WebAssembly, and both hold the same value.
 
 Two runs over real nodes' windows are fingerprinted the same way: across Mistfall's social space on the rainforest
-continent, into its parapet, over it and along the terrace beyond, then over a patrol area's open land. The room's
-side (`crates/room/tests/agree_node.rs`) takes the windows and boxes the bake cuts and steps them natively; the
-browser's (`client/src/rules/nodeWindow.test.ts`) generates the continent and settles its city in the land's door,
-cuts the same windows there, and steps them through the movement door. Both hold the same value.
+continent, into its parapet, over it and along the terrace beyond, then over a mission's node's open land (Smuggler's
+Stair). The room's side (`crates/room/tests/agree_node.rs`) takes the windows and boxes the bake cuts and steps them
+natively; the browser's (`client/src/rules/nodeWindow.test.ts`) generates the continent and settles its city in the
+land's door, cuts the same windows there, and steps them through the movement door. Both hold the same value.
 
-A tick's cost among a patrol area's boxes: bodies run 600 ticks each from the Saltgrass Downs' spawns and from
-every fiftieth of its 21,971 boxes, turning, running, jumping and letting go among its buildings. Natively
-(`cargo test --release -p room --test near_blocks -- --ignored --nocapture`) a tick takes 238 µs over the whole list
-and 8.0 µs through the grid; its boxes keep to what is drawn ([[Layouts]],
-"Boxes", [[What a Body Meets Keeps to What Is Drawn]]). The same test steps every run over the list and over the grid
-and holds them equal at every tick.
+A tick's cost among a node's boxes: bodies run 600 ticks each from the spawns of continent 1's most built node, and from
+every fiftieth of its boxes, turning, running, jumping and letting go among its buildings, natively
+(`cargo test --release -p room --test near_blocks -- --ignored --nocapture`; its timings unchecked on it); its boxes
+keep to what is drawn ([[Layouts]], "Boxes", [[What a Body Meets Keeps to What Is Drawn]]). The same test steps every
+run over the list and over the grid and holds them equal at every tick.
 
 ## Limits
 
@@ -169,8 +181,8 @@ and holds them equal at every tick.
   gain height up a slope too steep to walk.
 - A body slides along a rise too steep for its path an axis at a time, as along a block, not along the rise's own
   contour.
-- Stepping up onto a block, the head is not checked against a ceiling: a step can take it up to 0.5 m into an
-  underside just over it.
+- Stepping up onto a block on foot, the head is not checked against a ceiling: a step can take it up to 0.5 m into
+  an underside just over it, as up a lighthouse's stair under its door's arch.
 - Pushed out of a block it fell beside, a body moves up to 0.35 m sideways in one tick.
 - Whether the body is mounted is the client's to say; the rules take it as a control.
 - A frame counts for at most 0.1 s, so below 10 frames a second the body moves slower than real time. On foot

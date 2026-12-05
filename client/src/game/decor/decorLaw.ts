@@ -36,12 +36,30 @@ export const PIECE_ID = /^[a-z0-9]{8}$/;
 /** A rect on a floor: west, north, east, south, metres. */
 export type Rect = readonly [number, number, number, number];
 
-/** A space decorated: its floor, how high its ceiling stands, how many pieces it holds, and where it is kept clear. */
+/** A space decorated: its floor, how high its ceiling stands, how many pieces it holds, where it is kept clear, and
+ *  any storey over it. */
 export interface Space {
   readonly floor: Rect;
   readonly height: number;
   readonly cap: number;
   readonly clear: readonly Rect[];
+  readonly upper?: Storey;
+}
+
+/** A storey over a space's own: how high its floor stands over the space's, its floor, how high its ceiling stands
+ *  over it, and where it is kept clear (its stairwell). */
+export interface Storey {
+  readonly level: number;
+  readonly floor: Rect;
+  readonly height: number;
+  readonly clear: readonly Rect[];
+}
+
+/** The storey a piece lifted to `z` stands on: the upper one from the space's own ceiling up, so a piece sinks no
+ *  further into the floor between them, else the space's own. */
+export function storeyOf(space: Space, z: number): Storey {
+  const { upper } = space;
+  return upper && z >= space.height - 1e-9 ? upper : { level: 0, ...space };
 }
 
 /** A piece as placed: its id, its piece of the catalogue or unique one, the middle of its foot (x east, y south, z
@@ -128,14 +146,16 @@ export function placedRefusal(space: Space, placed: Asked): string | null {
   if (!hundredths(placed.size) || placed.size < SIZE_LEAST - 1e-9 || placed.size > SIZE_MOST + 1e-9)
     return 'It may be half its size to twice it.';
   if (![placed.x, placed.y, placed.z].every(hundredths)) return 'Place it to the centimetre.';
-  if (placed.z < LIFT_LEAST - 1e-9 || placed.z > LIFT_MOST + 1e-9) return 'That is too high or too low.';
-  if (placed.z + piece.size[2] * placed.size > space.height + WALL_CLIP_M) return 'It would go through the ceiling.';
+  const storey = storeyOf(space, placed.z);
+  const lift = placed.z - storey.level;
+  if (lift < LIFT_LEAST - 1e-9 || lift > LIFT_MOST + 1e-9) return 'That is too high or too low.';
+  if (lift + piece.size[2] * placed.size > storey.height + WALL_CLIP_M) return 'It would go through the ceiling.';
   const [west, north, east, south] = footprintOf(placed);
-  const [floorWest, floorNorth, floorEast, floorSouth] = space.floor;
+  const [floorWest, floorNorth, floorEast, floorSouth] = storey.floor;
   const clip = WALL_CLIP_M + 1e-9;
   if (west < floorWest - clip || north < floorNorth - clip || east > floorEast + clip || south > floorSouth + clip)
     return 'It would go through the wall.';
-  if (space.clear.some((rect) => overlaps(rect, [west, north, east, south]))) return 'Keep the way clear.';
+  if (storey.clear.some((rect) => overlaps(rect, [west, north, east, south]))) return 'Keep the way clear.';
   return null;
 }
 
@@ -186,8 +206,9 @@ export function placedOf(asked: Asked): Placed {
   return { id, piece, x, y, z, turn, size };
 }
 
-/** How many pieces a space of this floor holds: one and a half a square metre, and never under the outposts' least. */
-export function capOf(floor: Rect): number {
-  const area = (floor[2] - floor[0]) * (floor[3] - floor[1]);
+/** How many pieces a space of these floors holds: one and a half a square metre, and never under the outposts'
+ *  least. */
+export function capOf(...floors: readonly Rect[]): number {
+  const area = floors.reduce((sum, floor) => sum + (floor[2] - floor[0]) * (floor[3] - floor[1]), 0);
   return Math.max(40, Math.floor(area * 1.5));
 }

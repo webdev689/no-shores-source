@@ -12,7 +12,6 @@ code:
   - tools/claude-toolkit/webgpu-perf.cjs
   - tools/uiShot.mjs
   - tools/claude-toolkit/shot-guards.cjs
-  - tools/claude-toolkit/dungeon-plan.ts
   - client/src/game/devAddress.ts
   - client/src/game/qaRoom.ts
   - crates/room-wasm/src/qa_door.rs
@@ -105,7 +104,7 @@ game runs every frame at full speed, its interface still laid and read; it takes
 A page playing alone (`&offline`) with `&spawn=` in its address lends the driver its hooks; a development build
 (`NODE_ENV=development npx vite build`) lends the rest. A player's page has none. Each answers whether it did, and
 one that did nothing says why on the console, which the driver prints. The address's development-only parameters
-(`&minute=`, `&hour=`, `&public=`, `&speed=`, `&bots=`, `&heroic=`, `&run=`, `&prologue=`, `&arrival=`, `&foes=`) do
+(`&minute=`, `&hour=`, `&run=`, `&prologue=`, `&arrival=`, `&foes=`) do
 nothing on a production page, which says so: one console error each, "`&minute=` needs a development build".
 
 - `&spawn=<east>,<south>[,<bearing in degrees>]` says where the arrival stands; `&view=first` or `&view=third,<m>`
@@ -144,27 +143,23 @@ nothing on a production page, which says so: one console error each, "`&minute=`
 - `__qaHealth(share)` sets the player's own health in the room played alone to that share of their most, 0 felling
   them (development), through the room's own rules, as a character's kept body is given back: low health's grey
   edges and death's drain are then pictured in a real frame. A room whose gate shuts to the character as kept (a
-  patrol before the prologue is done) refuses it.
+  mission's run before the prologue is done) refuses it.
 - `__qaFight(metres)` starts a sea fight offline (development): a captain stood that many metres (300 unless said)
   east of the player's ship, which meets it. Only the scratch room module has that door: build it with `cargo build
   -p room-wasm --features qa --target wasm32-unknown-unknown --release --target-dir target/qa-room`, route the page's
   `room.wasm` to `target/qa-room/wasm32-unknown-unknown/release/room_wasm.wasm` with the plan's `routes`, and call it
   once `flow.mode === 'sea'`; the shipped module answers that it has no picture door.
-- `__qaDoors()` gives each of a patrol's entrances' doors as its room gave them: the door's middle, the way it looks
-  out and its sill (development; `dungeon-plan.ts`'s `entrances` pictures each from its front).
+- `__qaDoors()` gives each of a node's entrances' doors as its room gave them: the door's middle, the way it looks
+  out and its sill (development).
 - `__qaRank({ level, toNext, fruitGrowing, prologueDone, ship: { level, toNext } }, seconds)` stands in for the gear
   the rank-ups and the XP bar read, each call a message of its own, and stands their clock at `seconds`, as headless
   frames are too slow for a notice's own ([[Rank-Ups]]); `null` gives the room's back.
 - `__qaGame` is the game's state (`flow`, `sea`, `helmMap`) for an `eval` to read and drive.
 - `&minute=<Unix minute>` stands the clock of a node's room played alone, and the page's, at that minute
   (development); it runs on from there. The world's day lasts a wall hour, so the hour of minute `m` is
-  `((m - 29891520) mod 60) × 0.4`. Public events run on that clock ([[Public Events]]): with `&public=raid` the raid
-  starts at once from it (development).
+  `((m - 29891520) mod 60) × 0.4`.
 - `&hour=<0 to 24>` holds the world still at that hour of the day, the room's clock and the page's alike
-  (development): pictures taken minutes apart share one light, so a before-and-after pair needs no timing. With
-  `&public=` it holds at that event's start.
-- `&speed=` and `&bots=` play a node's room through with bots (development, [[Public Events]]); `__play.read` stays
-  null with no bots unless `until` is set.
+  (development): pictures taken minutes apart share one light, so a before-and-after pair needs no timing.
 - `&run=<room>` goes into that run once on foot (development): an Elite Dungeon's, or a Breach's alone
   (`node-<zone>--breach-normal--run-<8 letters>`).
 - Playing alone, `Foot.gear` is null: what the room alone says of the player's gear is `held.alone`. A state handed
@@ -178,8 +173,7 @@ nothing on a production page, which says so: one console error each, "`&minute=`
 - **Many views in one load.** Arrive in the zone with `?at=<zone>`, and `waitFor` the HUD (`All controls`) before the
   views step. `{ "views": "target/shots/saltmere.json", "zone": "<id>", "into": "<folder>",
   "settle": 15 }` arrives the body at each `[east, south, bearing, "first" | "third,<m>", "name"]` and writes
-  `<into>/<name>.png`; a view outside the loaded node is refused. `cargo test -p room --test shots_listed shot_list
-  -- --ignored` writes the list from the layouts as laid (rerun it before taking pictures).
+  `<into>/<name>.png`; a view outside the loaded node is refused; the list is written by hand.
 - **Content not yet on R2.** Map each new mesh (`modules/<hash>.mesh` from the manifest) to the local bake with the
   plan's `routes`, hold the world at a clear hour with `&hour=`, and `waitFor` the HUD (`All controls`) before the
   first picture: the first frames are black.
@@ -196,23 +190,19 @@ nothing on a production page, which says so: one console error each, "`&minute=`
   modules named so and rewrites only their manifest entries; CI's whole bake stays the check. Its folder then holds
   only those meshes, so `publish.py` cannot publish from it.
 - **A dungeon.** `dungeon-qa-build.sh` builds a scratch room module that joins before an entrance and moves the
-  player, and `dungeon-plan.ts` writes the plan that pictures a patrol's dungeon storey by storey: it goes in by the
-  address's `&run=` (a page of this checkout's Vite, `npm run dev`), stands each view on its storey's floor with
-  `__qaEye`, and pictures each room, each flight from its head and foot, each great space from its landing and its
-  hall, and the map on each storey, each map key waiting for the map's own words. A view whose body never stands is
-  skipped, said on the console, and the run goes on. Its `entrances` mode pictures each of a patrol's entrances from
-  its door's front, in the patrol itself. Its encounters' moments are in "Encounter pictures".
+  player; an Elite Dungeon's encounters' moments are pictured as "Encounter pictures" says.
 
 ## Encounter pictures
 
 Every moment of an Elite Dungeon's seals and Court a player meets, headless. Build the scratch room module
 (`QA_NOFOES=1 bash tools/claude-toolkit/dungeon-qa-build.sh <dir>`; `roomModuleShipped.test.ts` holds the shipped
 module to no QA hook), serve a development page from a worktree of its own (`npx vite --port <free port>`, so edits
-elsewhere do not reload it), write the plan with `tools/claude-toolkit/encounter-plan.ts` and run it with the picture
-driver. `dungeon-qa-build.sh`'s header says the hooks, `encounter-plan.ts`'s the moments and the arguments. The plan
-goes into the run with `&run=` and opens the QA hooks with `&spawn=`; it asks each stand again until `__qaWhere` stands
-there, failing if it never does, and turns the camera with `__qaLook`. A worker measured a frame at 2.5 s on an idle
-machine and about 5 s beside a build (its report, not measured again here).
+elsewhere do not reload it), write the plan with `tools/claude-toolkit/encounter-plan.ts` and run it with that
+worktree's picture driver, which refuses a server of another checkout. `dungeon-qa-build.sh`'s header says the hooks,
+`encounter-plan.ts`'s the moments and the arguments. The plan goes into the run with `&run=` and opens the QA hooks with
+`&spawn=`; it asks each stand again until `__qaWhere` stands there, failing if it never does, and turns the camera with
+`__qaLook`. A worker measured a frame at 2.5 s on an idle machine and about 5 s beside a build (its report, not measured
+again here).
 
 ## Interface pictures
 

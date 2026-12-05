@@ -145,6 +145,13 @@ test('a dress kept is clicked to lay it, one sold is held to buy, and the worn o
   assert.equal(paint.get('lacquer_crimson')?.state, 'locked', 'from ship level 20');
   const flags = new Map(rows[3]?.tiles.map((tile) => [tile.entry.id, tile]));
   assert.equal(flags.get('storm_flag')?.state, 'faction');
+  // The Angler's four are traded for fish at her counter, never bought here.
+  const angler = ['deepwater', 'scale_band', 'netmender_canvas', 'leaping_fish'];
+  const tiles = rows.flatMap((row) => row.tiles).filter((tile) => angler.includes(tile.entry.id));
+  assert.deepEqual(
+    tiles.map((tile) => [tile.state, tile.ask]),
+    angler.map(() => ['angler', null]),
+  );
   const guns = new Map(rows[4]?.tiles.map((tile) => [tile.entry.id, tile]));
   assert.equal(guns.get('ships_iron')?.state, 'worn', 'as built');
   assert.deepEqual(guns.get('bronze')?.ask, { kind: 88, item: number('bronze') });

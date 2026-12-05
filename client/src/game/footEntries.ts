@@ -2,9 +2,8 @@
 // Each stands the page's movement and fight on the place's own ground as its room stands its bodies, then joins it.
 import { loadRunModules, loadSealModule } from '../city/modules.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
-import { breachAsk } from '../../../server/roomNames.ts';
+import { breachAsk, runAsk } from '../../../server/roomNames.ts';
 import { RoomConnection, type Snapshot } from '../network/roomConnection.ts';
-import { doorKeeper } from './widowsWalk.ts';
 import { RoomThread } from '../network/roomThread.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import { blocksGround, runPlace, socketBearing, spaceSocket, standingBlocks } from './breachPlan.ts';
@@ -14,39 +13,34 @@ import { Foot, type FootContext } from './foot.ts';
 import { stand } from './footPlace.ts';
 import { nodeText, standOn } from './footGround.ts';
 import { openNodeAlone } from './footNode.ts';
-import { type AtEntrance, closedIfThrown, nodeAddress, outpostJoined } from './footPlace.ts';
-import { windowRect } from './nodes.ts';
+import { type AtEntrance, type InLandRun, closedIfThrown, nodeAddress, outpostJoined } from './footPlace.ts';
+import { isCitySocial, windowRect } from './nodes.ts';
 import { gateArrival } from './breachTrips.ts';
 import { rulesOf } from './footRoom.ts';
-import { dungeonPlace, openAlone, standInDungeon, standInPassage } from './footTrips.ts';
+import { dungeonPlace, openAlone, standInDungeon } from './footTrips.ts';
 import { type NodeInfo, landedOn } from './worldData.ts';
 
 /** Takes the player into the dungeon `into` names (its number among the entrances of the place `outside`, whose node
  *  file's text a room alone opens it from, the ask it is laid by and its room's name), at its way in, and joins its
- *  room: online the server's, alone one in the rooms' worker; or into a passage zone under ground, on its own ground
- *  and through its own link (`passage`). */
+ *  room: online the server's, alone one in the rooms' worker. */
 export async function enterDungeon(
   context: FootContext,
   outside: { readonly node: NodeInfo; readonly text: string },
   into: { readonly number: number; readonly ask: DungeonAsk; readonly room: string },
   layout: DungeonLayout,
   seas: Difficulty = 'normal',
-  passage?: Parameters<typeof standInPassage>[2],
 ): Promise<Foot> {
   const rules = await rulesOf(context);
   const module = await context.roomModule;
-  if (passage) standInPassage(context.movement, rules.combat, passage);
-  else standInDungeon(context.movement, rules.combat, into.ask);
+  standInDungeon(context.movement, rules.combat, into.ask);
   stand(context, layout.arrival.x, layout.arrival.y, layout.arrival.bearing, false);
   const address = context.rooms?.(into.room);
-  const dungeon = { patrol: outside.node, ...into, layout, passage: !!passage };
+  const dungeon = { outside: outside.node, ...into, layout };
   return Foot.start(context, dungeonPlace(outside.node, layout), rules, async (heard, session) => ({
-    link: passage
-      ? await passage.link(heard, session)
-      : address
-        ? await RoomConnection.open(address, heard.snapshot, heard.gear, session)
-        : await openAlone(module, outside.text, into, heard, seas),
-    boxes: passage?.blocks ?? seenBlocks(layout),
+    link: address
+      ? await RoomConnection.open(address, heard.snapshot, heard.gear, session)
+      : await openAlone(module, outside.text, into, heard),
+    boxes: seenBlocks(layout),
     text: outside.text,
     dungeon,
     seas,
@@ -91,6 +85,33 @@ export async function enterBreachRun(context: FootContext, into: InBreach): Prom
   });
 }
 
+/** Takes the player into a story mission's run laid on land (`InLandRun`): onto its node's ground at its first spawn,
+ *  facing its first place, in the run's room: online the server's by its name, alone one opened from the node's file
+ *  in the rooms' worker, as the server opens it (`runAsk`). */
+export async function enterLandRun(context: FootContext, into: InLandRun): Promise<Foot> {
+  const { land } = into;
+  const rules = await rulesOf(context);
+  const module = await context.roomModule;
+  const rect = windowRect(land.ring);
+  const { boxes, ground } = await standOn(context, rules.combat, rect);
+  const [x, y] = land.spawns[0] ?? land.centre;
+  const [toX, toY] = land.places?.[0]?.at ?? [x, y - 1];
+  stand(context, x, y, Math.atan2(toX - x, -(toY - y)), false);
+  return Foot.start(context, land, rules, async (heard, session) => {
+    const text = nodeText(land, rect, ground, boxes);
+    const link = context.rooms
+      ? await RoomConnection.open(context.rooms(into.room), heard.snapshot, heard.gear, session)
+      : await RoomThread.openRun(
+          module,
+          runAsk(into.room, Math.floor(roomNow() / 60_000)) ?? '',
+          text,
+          heard.snapshot,
+          heard.gear,
+        );
+    return { link, boxes, text, dungeon: null, seas: 'normal', landRun: into };
+  });
+}
+
 /** Lands the player in a node at its first spawn, facing `facing`, or before the door of the entrance `arriving`
  *  names, keeping how they hold the camera, and joins its room: online the server's at the voyage's `seas`, signed
  *  in with the session's token; alone one in the rooms' worker that may stand the foes asked for. At an outpost
@@ -106,38 +127,26 @@ export async function enterNode(
   const rules = await rulesOf(context);
   const module = await context.roomModule;
   let rect = windowRect(node.ring);
-  let { boxes, ground } = await standOn(context, rules.combat, rect, node.breakables);
+  let { boxes, ground } = await standOn(context, rules.combat, rect);
   const arriving = asked === 'relog' ? undefined : asked;
   // Launched for a Breach's run, the player stands at its gate, where the zone's room stands them.
   const placed = arriving?.breach === undefined ? arriving : await gateArrival(context.land, node, arriving.breach);
   const [x, y] = placed ? [placed.x, placed.y] : (landedOn(node) ?? node.spawns[0] ?? node.centre);
-  stand(context, x, y, placed?.facing ?? facing, node.kind === 'social');
+  stand(context, x, y, placed?.facing ?? facing, isCitySocial(node));
   const outpost = await outpostJoined(node, guild);
   const address = nodeAddress(context, node, seas, asked, outpost?.guild ?? null);
-  return Foot.start(context, node, rules, async (said, session) => {
-    // Widow's Walk's door at Grey Point Light opens and shuts in the prediction as the room's snapshots say.
-    let door: ReturnType<typeof doorKeeper> | null = null;
-    const heard = {
-      ...said,
-      snapshot: (snapshot: Snapshot) => {
-        said.snapshot(snapshot);
-        door?.keep(snapshot.public?.marks ?? []);
-      },
-    };
+  return Foot.start(context, node, rules, async (heard, session) => {
     const connection = address ? await RoomConnection.open(address, heard.snapshot, heard.gear, session) : null;
     // The room names the rect its window was cut to; a room baked from older edits is stood on as it stands.
     const bounds = connection?.node?.bounds;
     const work = async () => {
       if (bounds && bounds.some((value, index) => Math.abs(value - (rect[index] ?? 0)) > 0.5)) {
         rect = [bounds[0] ?? 0, bounds[1] ?? 0, bounds[2] ?? 0, bounds[3] ?? 0];
-        ({ boxes, ground } = await standOn(context, rules.combat, rect, node.breakables));
+        ({ boxes, ground } = await standOn(context, rules.combat, rect));
       }
-      const text = nodeText(node, rect, ground, boxes, await context.land.grounds(node.id));
-      // The door changes these blocks in place; the zone's course (`SpireCourse`) lays them again, with any
-      // Fissure's spires, the frame after: one place builds the course.
-      door = doorKeeper(boxes);
+      const text = nodeText(node, rect, ground, boxes);
       const link = connection ?? (await openNodeAlone(module, node, text, heard, arriving?.number, seas));
-      return { link, boxes: door.blocks, text, dungeon: null, seas, outpost, launchedFor: arriving?.breach };
+      return { link, boxes, text, dungeon: null, seas, outpost, launchedFor: arriving?.breach };
     };
     return connection ? closedIfThrown(connection, work) : work();
   });

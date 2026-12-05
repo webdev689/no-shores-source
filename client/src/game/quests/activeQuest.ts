@@ -1,5 +1,5 @@
 // The quest the player made active in the Journal, which the tracker shows: the one last clicked while it is under
-// way, else the first under way. The rules walk the house's road and the story beside it; the road comes first, so it
+// way, else the first under way. The rules walk the house's quest and the story beside it; the quest comes first, so it
 // stays tracked until the player makes the story the active quest.
 
 let made: string | null = null;

@@ -78,27 +78,26 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   again. Fallen, no toast said before the fall stands over death's words; their ornaments keep 12 px inside the safe
   area (dropped where the word leaves them no length), and the word and Grace Felled's letters stand in the view's
   middle. A tap on the use prompt (its cap "Tap", or "Hold" for a deed done by holding, as the use itself says,
-  `Use.holds`: a gather, a chest or a search, a revive, cutting the flag, lighting or kindling a lamp, the reliquary,
-  taking up a piece) or within 70 px of what it offers uses it, and a hold there gathers or opens. The use prompt, a
-  gate's or the deck's offer (standing where the use prompt stands, over it while both show) and every worded action are
-  plates of the discs' family, 44 px tall. Every use names where its thing stands (`Use.at`): a keeper, a door, a horse,
-  a chest, a Breach's gate or way out, the Lodestone, an outpost's structure or piece, a held piece's ghost, a passage's
-  lamp or mouth, a mast. Only what stands nowhere (Decorate, setting the borne Lodestone down) is used by its prompt
-  alone, never by the player's figure. No key strip, crosshair or melee reticle stands, and no word names a key: the
-  lessons, hints, footers and prompts name the touch or the deed. Upright the vitals stand top left and the buttons top
-  right, the right column (place, status, notices, the tracker, giving way from its top; a tap on the tracker while it
-  shows and no Acquired card stands over it folds it to its quest's name, 44 px tall, and another opens it, kept by
-  the page) under the compass and toasts
-  in the left half above the stick; sideways the place name under the vitals and toasts between the stick and the
-  column. The place's name keeps to its column's edge however its words wrap, on a soft backing, and gives way while a
-  target is up. Toasts, gains, the Acquired feed and finds share one notice card, the kind told by a pip or a picture at
-  its left, and let a tap through. The company stands as compact plates under the vitals, as many as fit, taking no
-  fingers (none sideways). The chat is a band at the safe area's foot, over the game's keys while typing, with its
-  channel and Close by a thumb; shut, its lines are not drawn and Chat wears a pip for others' unread lines. The game's
-  keys fit the safe area's width, never shorter than 44 px. At sea the compass stands under the top's buttons upright,
-  and sideways narrows so its knots end short of them; in a sea fight the right column stands under the hostile ship's
-  card and the guns' row, and sideways, where the card stands over it, gives way. The XP bar runs along the top.
-  The controls step aside under a window, the chat, the veil, a cutscene, and while a line of the dialogue box waits.
+  `Use.holds`: a gather, a chest or a search, a revive, cutting the flag, taking up a piece) or within 70 px of what it
+  offers uses it, and a hold there gathers or opens. The use prompt, a gate's or the deck's offer (standing where the
+  use prompt stands, over it while both show) and every worded action are plates of the discs' family, 44 px tall. Every
+  use names where its thing stands (`Use.at`): a keeper, a door, a horse, a chest, a Breach's gate or way out, the
+  Lodestone, an outpost's structure or piece, a held piece's ghost, a mast. Only what stands nowhere (Decorate, setting
+  the borne Lodestone down) is used by its prompt alone, never by the player's figure. No key strip, crosshair or melee
+  reticle stands, and no word names a key: the lessons, hints, footers and prompts name the touch or the deed. Upright
+  the vitals stand top left and the buttons top right, the right column (place, status, notices, the tracker, giving way
+  from its top; a tap on the tracker while it shows and no Acquired card stands over it folds it to its quest's name,
+  44 px tall, and another opens it, kept by the page) under the compass and toasts in the left half above the stick;
+  sideways the place name under the vitals and toasts between the stick and the column. The place's name keeps to its
+  column's edge however its words wrap, on a soft backing, and gives way while a target is up. Toasts, gains, the
+  Acquired feed and finds share one notice card, the kind told by a pip or a picture at its left, and let a tap through.
+  The company stands as compact plates under the vitals, as many as fit, taking no fingers (none sideways). The chat is
+  a band at the safe area's foot, over the game's keys while typing, with its channel and Close by a thumb; shut, its
+  lines are not drawn and Chat wears a pip for others' unread lines. The game's keys fit the safe area's width, never
+  shorter than 44 px. At sea the compass stands under the top's buttons upright, and sideways narrows so its knots end
+  short of them; in a sea fight the right column stands under the hostile ship's card and the guns' row, and sideways,
+  where the card stands over it, gives way. The XP bar runs along the top. The controls step aside under a window, the
+  chat, the veil, a cutscene, and while a line of the dialogue box waits.
 - **The helm and the sea fight** (`phoneSea.ts`, `seaPointer.ts`, `seaScreen.ts`). At the helm and in a sea fight a
   stick's way presses only leant past the pad's half lean, heard as an amount below it, so steering a little off level
   never sets sail. A tap on the sea sails there in either view, as the PC's click plans its voyage; a brass ring and
@@ -166,7 +165,8 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   card shown, and a lifted finger keeps it for nothing else, so a window a tap opens shows no card under where the
   finger was. On a phone the menu's frame stands 8 CSS px in from the safe area (`PHONE_INSET`, the held map's too),
   its header, tabs, banner and page on one edge 12 px in (`PHONE_SIDE`); its tabs are one strip a finger scrolls
-  across, every tab one width, the tab chosen turned into view (`turnStrip`); the banner stands over the Character tab
+  across, every tab one width, ending on a whole tab in the room the top line leaves it, so no name is cut under the
+  BETA mark, the tab chosen turned into view (`turnStrip`); the banner stands over the Character tab
   alone, without the plaques' numbers (none held sideways); held sideways a footer holding Close alone gives it to the
   top line. Where a page or a strip runs on, a fade at that edge says so (`scrollFades.ts`). Settings' own tabs are one
   strip the same way, its panel the rest, its lists one width with a drawn caret, and Exit to Menu and the other exits
@@ -214,7 +214,7 @@ rooms and the numbers are the PC's, so a phone and a PC play in the same rooms.
   and sends them with its view to the game's worker (`PHONE.safe`; `&insets=top,right,bottom,left` stands in for
   them). On a phone every drawn control, word, card, window and edge mark stands inside them, the sides by the wider
   of the two so either hand's layout clears a notch: the HUD, the menu, the dialogue, the story's cards and prompts,
-  death's words, Grace Felled, the Breach and passage cards, the chat and the sea's panels float against the safe area
+  death's words, Grace Felled, the Breach cards, the chat and the sea's panels float against the safe area
   (`Float.to: 'safe'`, `Interface.safe`, set each frame by `phoneInterface`). The stick's zone ends above the home
   bar, so a swipe up from the foot stays the phone's. The world, a window's scrim and the dark behind death fill the
   whole screen.

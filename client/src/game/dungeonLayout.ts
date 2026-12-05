@@ -1,29 +1,39 @@
 // A dungeon as the page reads it: room-wasm's `room_dungeon` answer, and what the movement rules and the camera stand
 // on in it.
+import { chamberClimbed, type ChamberLayout } from './dungeonChamberLaid.ts';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import type { LaidBox } from '../rules/brokenCourse.ts';
 import type { Block } from '../rules/movementRules.ts';
+import type { CollapseLaid, MuralLayout, RelicLayout, SpaceLayout, StatueLayout } from './dungeonPieces.ts';
+import { platformBlocks } from './dungeonPlatforms.ts';
 
 type Triple = readonly [number, number, number];
 
-/** A dungeon style's key: the Forge's crypt, hall, cells and temple, its cave and mine, and the passages' chalk and
- *  barrow. */
-export type StyleKey = 'crypt' | 'halls' | 'cells' | 'sanctum' | 'caverns' | 'mines' | 'chalk' | 'barrow';
+/** A dungeon style's key: the Forge's crypt, hall, cells and temple, its cave and mine, and the chalk. */
+export type StyleKey = 'crypt' | 'halls' | 'cells' | 'sanctum' | 'caverns' | 'mines' | 'chalk';
 
 /** What a room's ceiling is drawn as: flat, a barrel vault along its longer side, a dome, or rough rock. */
 export type CeilingForm = 'flat' | 'vault' | 'dome' | 'cave';
 
 /** A light that is not a wall's torch, by its kind's number: what it is drawn as and how it lights. */
-export const FIXTURE = { brazier: 0, candles: 1, crystals: 2, lantern: 3, hearth: 4, fungus: 5 } as const;
+export const FIXTURE = {
+  brazier: 0,
+  candles: 1,
+  crystals: 2,
+  lantern: 3,
+  hearth: 4,
+  fungus: 5,
+  greatBrazier: 6,
+} as const;
 
-/** A patrol's dungeon as `room_dungeon` answers it (crates/room-wasm/src/dungeon_door.rs): x east and y south from
+/** A node's dungeon as `room_dungeon` answers it (crates/room-wasm/src/dungeon_door.rs): x east and y south from
  *  its north-west corner, z up from its top storey's floor, every z absolute. `cells`, `ceilings` and `cellLooks`
  *  hold a plane of `columns` by `rows` for each storey, storey by storey. A cell is -2 rock, -1 corridor, -3 a
  *  flight's, -4 open air over the storey under it, or its room's number; a side is 0 east, 1 south, 2 west, 3 north; a
  *  torch is x, y, z and its wall's side; a fixture x, y, z and its kind (`FIXTURE`); a frame is its room's cell, the
  *  side its corridor lies on and its height over its floor; a pillar its corner and its top; a box min x, min y, max x,
- *  max y, bottom and top: the jambs, then the pillars, then the props' solids, then the fixtures', then the
- *  landmarks'. */
+ *  max y, bottom and top, as `Dungeon::boxes` orders them: the jambs, pillars, props', fixtures', great spaces'
+ *  sights', dressing's (murals', statues', relics'), a chamber's, the landmarks' and last a mission pit's. */
 export interface DungeonLayout {
   readonly name: string;
   /** The first block's style, which names the dungeon. */
@@ -95,18 +105,33 @@ export interface DungeonLayout {
   /** Each gallery's balustrades along its edges over the open air, as boxes; none from a module older than
    *  galleries. */
   readonly balustrades?: readonly Box[];
+  /** Its great spaces (crates/dungeon/src/spaces.rs); none from a module older than them. */
+  readonly spaces?: readonly SpaceLayout[];
+  /** Where a fall of 6 m or more kills: over each great space's block inside its rim, min x, min y, max x and max y;
+   *  none from a module older than the spaces. */
+  readonly fallZones?: readonly (readonly [number, number, number, number])[];
   /** The set pieces its rooms are remembered by (content/dungeon/landmarks.json): each its module, the north-west
    *  corner of its turned footprint (x, y) and its quarter turns clockwise. */
   readonly landmarks: readonly (readonly [string, number, number, number])[];
-  /** The landmarks' lights: each x, y, z and its kind, the fixtures' kinds and then 6 spirit, 7 daylight, 8 water and
-   *  9 rune. */
+  /** Its hand-built chamber (crates/dungeon/src/chamber.rs), or none where none fits or from an older module. */
+  readonly chamber?: ChamberLayout | null;
+  /** The landmarks' lights, the great spaces' sights' and then the chamber's: each x, y, z and its kind, the fixtures'
+   *  kinds and then 6 spirit, 7 daylight, 8 water, 9 rune, 10 a great fire, 11 a shaft of sunlight, 12 falling water,
+   *  13 an engine's seams and 14 a lit window. */
   readonly glows: readonly (readonly [number, number, number, number])[];
+  /** What its rooms hold worth stopping at (crates/dungeon/src/dress.rs); none from a module older than them. */
+  readonly murals?: readonly MuralLayout[];
+  readonly statues?: readonly StatueLayout[];
+  readonly relics?: readonly RelicLayout[];
   /** An Elite Dungeon's encounters, as its room lays them; none in any other dungeon. */
   readonly encounters?: EncounterLayout;
   /** What a hit breaks, as its room stands it: each its kind (0 a cracked wall, 1 a wooden prop, 2 a pot or an urn, 3 a
-   *  barrel), its box and a prop's number among `props`, in the order the snapshot's bits name them; none in a passage
-   *  zone. */
+   *  barrel, 4 rubble, 5 to 8 a collapse's, 9 a Crossing's lever, 10 its wheel and 11 its flood risen), its box, and a
+   *  prop's number among `props`, a collapse's among `collapses` or a Crossing's space's among `spaces`, in the order
+   *  the snapshot's bits name them. */
   readonly breakables?: readonly (readonly [number, Box] | readonly [number, Box, number])[];
+  /** What comes down when struck (crates/dungeon/src/collapses.rs); none from a module older than collapses. */
+  readonly collapses?: readonly CollapseLaid[];
   /** A story mission's run: what its dressing hangs on (`dungeonDig.ts`); none in any other dungeon. */
   readonly mission?: MissionLaid;
   /** The Worm's Throat behind an Elite Dungeon's hollow wall, by that dungeon's place; none in any other dungeon. */
@@ -205,7 +230,7 @@ const ROCK_TOP_M = 12;
 type RoomModule = WebAssembly.Module | WebAssembly.Instance;
 
 /** Each room module's door, kept, and the dungeons it has laid: the prompt names a dungeon before the trip lays it,
- *  and a patrol has three, so each is laid once by each module, whose rules may lay it otherwise. */
+ *  so each is laid once by each module, whose rules may lay it otherwise. */
 const doors = new WeakMap<RoomModule, ReturnType<typeof startRoomDoor>>();
 const laidBy = new WeakMap<RoomModule, Map<string, DungeonLayout>>();
 
@@ -216,10 +241,10 @@ function laidOf(module: RoomModule): Map<string, DungeonLayout> {
   return laid;
 }
 
-/** Which dungeon, as the room module's `room_dungeon` and `fighter_dungeon` read it: a patrol's by its number, an
- *  Elite Dungeon by its place, or one laid by a seed and a style (a sea island's); each with its place's name. */
+/** Which dungeon, as the room module's `room_dungeon` and `fighter_dungeon` read it: an Elite Dungeon by its place,
+ *  one laid by a seed and a style (a sea island's, a forest block's), a story mission's or the Worm's Throat; each
+ *  with its place's name. */
 export type DungeonAsk =
-  | { readonly patrol: string; readonly name: string; readonly number: number }
   | { readonly place: string; readonly name: string }
   | { readonly seed: number; readonly style: StyleKey; readonly name: string }
   | { readonly mission: string; readonly name: string }
@@ -258,12 +283,6 @@ export function dungeonName(module: RoomModule, seed: number, style: StyleKey): 
   const name = typeof answer?.name === 'string' ? answer.name : `The ${style[0]?.toUpperCase() ?? ''}${style.slice(1)}`;
   names.set(key, name);
   return name;
-}
-
-/** The dungeon `number` of the patrol `patrol` (its id) named `name`, laid by the room module's own rules; an ask it
- *  does not answer throws. */
-export function askDungeon(module: WebAssembly.Module, patrol: string, name: string, number: number): DungeonLayout {
-  return askLayout(module, { patrol, name, number });
 }
 
 /** A dungeon as the room module answers it, null for none. A module older than the landmarks answers none of them
@@ -344,11 +363,13 @@ export interface Span {
 
 /** The open spans of a column, lowest first, as the rules hold them (crates/dungeon storeys.rs `spans`): each
  *  storey's open cell from its floor to its ceiling, a flight's one span over its slope, and a Void lifting the span
- *  under it to its own ceiling. Rock and the grid's outside give none. */
+ *  under it to its own ceiling, and a Void over a Void on up. Rock and the grid's outside give none. */
 export function spansAt(layout: DungeonLayout, column: number, row: number): Span[] {
   const spans: Span[] = [];
   if (column < 0 || row < 0 || column >= layout.columns || row >= layout.rows) return spans;
   const [west, north] = [column * layout.cell, row * layout.cell];
+  // The storey the last span's open air reaches up to, while nothing has closed it over.
+  let reaches: number | null = null;
   for (let storey = storeysOf(layout) - 1; storey >= 0; storey--) {
     const cell = (storey * layout.rows + row) * layout.columns + column;
     const [kind, floor, ceiling] = [layout.cells[cell] ?? ROCK, floorOf(layout, storey), layout.ceilings[cell] ?? 0];
@@ -356,17 +377,28 @@ export function spansAt(layout: DungeonLayout, column: number, row: number): Spa
       const stair = (layout.stairs ?? []).find(
         (each) => each.upper === storey && each.cells.includes(cell % (layout.columns * layout.rows)),
       );
-      if (!stair) continue;
+      if (!stair) {
+        reaches = null;
+        continue;
+      }
       const [one, other] = [
         slopeAt(layout, stair, west, north),
         slopeAt(layout, stair, west + layout.cell, north + layout.cell),
       ];
       spans.push({ storey, floor: Math.min(one, other), ceiling: Math.max(one, other) + FLIGHT_CEILING_M, stair });
+      reaches = storey;
     } else if (kind === VOID) {
-      // Only over the storey just under it: a Void over rock opens nothing.
+      // Only over open air reaching the storey just under it: a Void over rock opens nothing.
       const under = spans.at(-1);
-      if (under && under.storey === storey + 1) spans[spans.length - 1] = { ...under, ceiling: floor + ceiling };
-    } else if (kind !== ROCK) spans.push({ storey, floor, ceiling: floor + ceiling, stair: null });
+      if (under && reaches === storey + 1) {
+        spans[spans.length - 1] = { ...under, ceiling: floor + ceiling };
+        reaches = storey;
+      } else reaches = null;
+    } else if (kind === ROCK) reaches = null;
+    else {
+      spans.push({ storey, floor, ceiling: floor + ceiling, stair: null });
+      reaches = storey;
+    }
   }
   return spans;
 }
@@ -403,63 +435,75 @@ export function feltAt(layout: DungeonLayout, feet: () => number) {
   };
 }
 
-/** The doorways' jambs, the pillars and the solids, the galleries' balustrades, and an Elite Dungeon's Ascents' pads,
- *  as blocks, each standing on its own floor. */
+/** The doorways' jambs, the pillars and the solids, the galleries' balustrades, the great spaces' ledges, a chamber's
+ *  dais, and an Elite Dungeon's Ascents' pads, as blocks, each standing on its own floor. */
 export function courseOf(layout: DungeonLayout): Block[] {
   const pads = (layout.encounters?.seals ?? []).flatMap((seal) => seal.pads);
-  const solids = [...layout.boxes, ...(layout.balustrades ?? [])].map(([minX, minY, maxX, maxY, bottom, top]) => ({
-    minX,
-    minY,
-    maxX,
-    maxY,
-    top,
-    bottom,
-  }));
+  const ledges = (layout.spaces ?? []).flatMap((space) => space.ledges);
+  const boxes = [...layout.boxes, ...(layout.balustrades ?? []), ...ledges, ...chamberClimbed(layout)];
+  const solids = boxes.map(([minX, minY, maxX, maxY, bottom, top]) => ({ minX, minY, maxX, maxY, top, bottom }));
   return [
     ...solids,
     ...pads.map(([minX, minY, maxX, maxY, top, bottom = 0]) => ({ minX, minY, maxX, maxY, top, bottom })),
   ];
 }
 
-/** Each layout's hidden vault's walls as blocks, one object each, kept so a break lays its own flat. */
-const WALL_BLOCKS = new WeakMap<DungeonLayout, { -readonly [Key in keyof Block]: Block[Key] }[]>();
+/** Each layout's cracked walls as blocks, one object each, kept so a break lays its own flat: each with its number
+ *  among the breakables and its top standing. */
+type WallBlock = { -readonly [Key in keyof Block]: Block[Key] } & { readonly index: number; readonly stands: number };
+const WALL_BLOCKS = new WeakMap<DungeonLayout, WallBlock[]>();
 
-/** The hidden vault's walls as blocks (the layout's breakables of kind 0), the same objects every time it is asked. */
-function wallBlocksOf(layout: DungeonLayout) {
+/** The cracked walls as blocks (the layout's breakables of kind 0), each with its number among the breakables, the
+ *  same objects every time it is asked. */
+function wallBlocksOf(layout: DungeonLayout): WallBlock[] {
   const kept = WALL_BLOCKS.get(layout);
   if (kept) return kept;
-  const walls = (layout.breakables ?? []).filter(([kind]) => kind === 0);
-  const made = walls.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
+  const walls = (layout.breakables ?? []).flatMap(([kind, box], index) => (kind === 0 ? [{ box, index }] : []));
+  const made = walls.map(({ box: [minX, minY, maxX, maxY, bottom, top], index }) => ({
+    minX,
+    minY,
+    maxX,
+    maxY,
+    top,
+    bottom,
+    index,
+    stands: top,
+  }));
   WALL_BLOCKS.set(layout, made);
   return made;
 }
 
-/** Stands each of the hidden vault's walls as the snapshot's bits say (a bit each, the walls first): a broken one laid
- *  flat at its foot, so the camera and the shots pass where its stones fell. */
+/** Stands each cracked wall, the hidden vault's and the alcoves', as the snapshot's bits say (a bit each, in the
+ *  breakables' order): a broken one laid flat at its foot, so the camera and the shots pass where its stones fell. */
 export function standWallBlocks(layout: DungeonLayout, bits: readonly number[]): void {
-  const walls = (layout.breakables ?? []).filter(([kind]) => kind === 0);
-  wallBlocksOf(layout).forEach((block, index) => {
-    const broken = (((bits[index >> 3] ?? 0) >> (index & 7)) & 1) === 1;
-    block.top = broken ? block.bottom : (walls[index]?.[1][5] ?? block.top);
-  });
+  for (const block of wallBlocksOf(layout)) {
+    const broken = (((bits[block.index >> 3] ?? 0) >> (block.index & 7)) & 1) === 1;
+    block.top = broken ? block.bottom : block.stands;
+  }
 }
 
 /** Each breakable's box as `seenBlocks` holds it, in the order the snapshot's bits name them, for a `BrokenCourse` to
- *  drop once smashed: none for a wall, laid flat in place (`standWallBlocks`). */
+ *  drop once broken: none for a wall, laid flat in place (`standWallBlocks`), nor for a chandelier, which stands in
+ *  nobody's way; a pillar's is its own among the layout's boxes. */
 export function seenBreakables(layout: DungeonLayout): LaidBox[][] {
   return (layout.breakables ?? []).map(([kind, [minX, minY, maxX, maxY, bottom, top]]) =>
-    kind === 0 ? [] : [[minX, minY, maxX, maxY, top, bottom] as const],
+    kind === 0 || kind === CHANDELIER ? [] : [[minX, minY, maxX, maxY, top, bottom] as const],
   );
 }
 
+/** A chandelier's kind among the breakables, and the kinds that stand as the room's own solids, not the layout's
+ *  boxes: a pot or an urn, a barrel, rubble, a leaning wall and a scaffold. */
+const CHANDELIER = 6;
+const OWN_SOLIDS: ReadonlySet<number> = new Set([2, 3, 4, 7, 8]);
+
 /** The course, every cell of rock beside an open one on its storey (on the top storey standing over the ceilings,
- *  on any other up to the floor over it), the slabs between storeys, the hidden vault's walls while they stand, and
- *  the pots, urns and barrels: what the camera keeps short of and the shots stop on. */
+ *  on any other up to the floor over it), the slabs between storeys, the cracked walls while they stand, the pots,
+ *  urns, barrels, rubble, leaning walls and scaffolds, and the Chasms' platforms where they stand
+ *  (`standPlatforms`): what the camera keeps short of and the shots stop on. */
 export function seenBlocks(layout: DungeonLayout): Block[] {
-  // Pots, urns and barrels are the room's own solids, not the layout's boxes.
-  const vessels = (layout.breakables ?? []).filter(([kind]) => kind >= 2);
-  const stood = vessels.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
-  const blocks = [...courseOf(layout), ...wallBlocksOf(layout), ...stood];
+  const own = (layout.breakables ?? []).filter(([kind]) => OWN_SOLIDS.has(kind));
+  const stood = own.map(([, [minX, minY, maxX, maxY, bottom, top]]) => ({ minX, minY, maxX, maxY, top, bottom }));
+  const blocks = [...courseOf(layout), ...wallBlocksOf(layout), ...stood, ...platformBlocks(layout)];
   for (let storey = 0; storey < storeysOf(layout); storey++) {
     const bottom = floorOf(layout, storey);
     const top = storey === 0 ? ROCK_TOP_M : floorOf(layout, storey - 1);

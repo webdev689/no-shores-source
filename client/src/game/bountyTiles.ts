@@ -13,8 +13,8 @@ import { type Hint, INK, type Sizes, emblemNode, glyphNode, label, words } from 
 import { type IconName, iconNode } from './journalIcons.ts';
 
 /** Each pool's kind, as a town's card names it under the bounty's name, with its mark. */
-export const BOUNTY_KINDS: readonly string[] = ['Land bounty', 'Sea bounty', 'Dungeon bounty', 'Passage bounty'];
-const KIND_MARKS: readonly IconName[] = ['land', 'sea', 'dungeon', 'lamp'];
+export const BOUNTY_KINDS: readonly string[] = ['Land bounty', 'Sea bounty', 'Dungeon bounty'];
+const KIND_MARKS: readonly IconName[] = ['land', 'sea', 'dungeon'];
 /** A tile's edge, in pixels, around its face. */
 const EDGE = 2;
 /** A tile's edge at rest, taken, and done: the kit's stone, its brass, and green. */

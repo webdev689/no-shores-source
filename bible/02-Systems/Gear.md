@@ -75,7 +75,7 @@ code:
   - crates/gear/src/breach.rs#keep_errata
   - tools/forge/tools/sprite-forge/guns3p.py
   - crates/gear/src/world.rs#Difficulty
-  - crates/room/src/patrol.rs#keep_patrol
+  - crates/room/src/gather/mod.rs#keep_spent
   - crates/room/src/power.rs#empower
   - crates/room/src/power.rs#pay_kill
   - crates/room/src/drops.rs#drop_spoils
@@ -166,13 +166,11 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   ([[Gear as Claude Shapes It]], [[The Balance and Economy Pass Is Claude's, After Destiny 1 Vanilla]],
   [[The Balance and Economy Pass as Claude Shapes It]]). A resource is
   gathered at its island's nodes, each drawn as the forge's picture of the resource
-  ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). In a patrol every node stands for everyone;
-  one a player gathers is spent for them alone and returns for them nine minutes of wall-clock time later ([[Server]];
-  [[The Harbourmaster Stands in the Market, Rain Spares the Trees, and Patrol Nodes Always Stand]]). A character
+  ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). A character
   carries at most 999 of each resource, as of every material
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]); full, they gather no
   more of it, unless a gather still counts toward a quest's
-  goal, a bounty, a guild bounty or a patrol task they hold, when the node is worked and counted and what the stock
+  goal, a bounty or a guild bounty they hold, when the node is worked and counted and what the stock
   cannot hold is lost. The room says which resources they are full of (`Room::full_of`), and the page offers and marks
   no node of those ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]]).
 - **A kill's pay.** XP and Aurem are the foe's kind's as a Major at level 5 (Skirmisher 80 and 7, Archer 85 and 7,
@@ -181,14 +179,14 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   span less than one rank's step, so a higher rank always pays more, whatever the kinds, at every level and tier.
 - **XP.** A kill's XP goes to every player who struck the foe in its last 10 s, a tenth more with Scholar worn; for
   each, to the loadout whose blow last landed and to every armour piece worn. Every deed's XP (a kill, a clear, a
-  chest, a sinking, a bounty, the day's and the week's clears, a road's task) also grows the worn Art and, while its
+  chest, a sinking, a bounty, the day's and the week's clears, a quest's task) also grows the worn Art and, while its
   cape is worn, the faction pledged, before Scholar's share (`earn_play_xp`). An item stops earning at its
   last column. Past level 20, each 20,000 XP grows a Fruit of Dagon, used from the inventory: one gives every piece
   worn (the loadouts, the armour and the cloak, never a ship's module or a horse) 5,000 XP each, up to its last column,
   and is refused while none of them can grow
   ([[A Fruit of Dagon Is Used From the Inventory and Grows Everything Worn]]).
 - **The climb to level 20.** A character's level asks 1,000 times the level for each to 5 (10,000 XP), then more
-  each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the patrol zone's XP
+  each level (27% more for each past 4), 654,000 in all, some 17.5 hours of the open land's XP as the band measures it
   ([[The Climb to Level 20 Takes 15 to 20 Hours, Slower Past the First Levels]]; `power::xp_for_level`). A ship's and
   an officer's levels ask 1,000 times the level each, 190,000 to 20 (`crew_xp_for_level`). A save without the slower
   climb's mark (`slower_climb`) is moved onto it as it is read, at its level and as far toward the next
@@ -235,10 +233,10 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   dice, `Purpose::HouseDrop`) is a piece of the house the player is pledged to, drawn evenly among its four armour
   pieces and its two weapons, never its cape: its entry's kind, look and name, at the rarity and level opened, its
   content the factions', its traits rolled as any piece of that rarity's and a weapon's element as any weapon's
-  (`vestige::house_piece`). The dungeons are a patrol's, the Elite and Abyss Dungeons, the sea's and the Breaches,
-  whose Vestiges open to their own sets otherwise. A player not pledged finds none. The catalogue's entries stay the
-  Legendary pieces the house sells ([[Factions]], "The faction's wares"); the leader's gift is made the same way, at
-  Magic.
+  (`vestige::house_piece`). The dungeons are a story mission's run, the Elite and Abyss Dungeons, the sea's and the
+  Breaches, whose Vestiges open to their own sets otherwise. A player not pledged finds none. The catalogue's entries
+  stay the Legendary pieces the house sells ([[Factions]], "The faction's wares"); the leader's gift is made the same
+  way, at Magic.
 - **Commons drop as themselves** ([[Commons Drop as Themselves, Never as Vestiges]]). A Vestige is Magic or finer:
   wherever a Vestige rolls Normal (a kill's, a Boss's or a Miniboss's, at sea too, a chest's, a first clear's, a
   playlist's, the [[Test Ground]]'s), the Normal item comes instead, made as that Vestige would have opened, at
@@ -304,24 +302,27 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   so one who rejoined keeps it) is paid, at the garrison's highest level as a kill is: at level 5 a mission 400 XP and
   30 Aurem, a dungeon 800 and 60, a world boss 1,600 and 120 (`rewards::Clear`). A dungeon's clear also leaves an item,
   coloured as its Miniboss's, and a Vestige 35 times in 100 (`CLEAR_VESTIGE`). It pays once until a group stands again.
-  A patrol never ends, so it pays none. A laid dungeon's room pays the same clear as its cache opens ([[Dungeons]], "The
+  A laid dungeon's room pays the same clear as its cache opens ([[Dungeons]], "The
   cache").
 - **A find** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], `gear::finds`): a chest
-  opened in a patrol pays 30 Aurem at level 5, grown with the level as a kill's worth is, 2 to 4 of the island's
-  resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 1 to 3 of the
-  resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's vault's chest 150
-  Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
-  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure Vestige
-  coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
-  smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
-  a Minor's Vestige; a container searched 8 Aurem, one of the resource one time in two (one time in
-  four in a dungeon, `DUNGEON_SEARCH`) and a Vestige one time in twenty, coloured as a Minor's. A dungeon's finds hold
-  half the island's resource they held, so a dungeon run again is no easy farm of it
+  opened on the open land (a forest block's cache) pays 30 Aurem at level 5, grown with the level as a kill's worth is,
+  2 to 4 of the island's resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest
+  60 Aurem, 1 to 3 of the resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's
+  vault's chest 150 Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one
+  time in four (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure
+  Vestige coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a
+  prop smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink
+  or a Minor's Vestige; a container searched 8 Aurem, one of the resource, and a Vestige one time in twenty coloured as
+  a Minor's. Every chest and search holds its resource only one time in ten (`MATERIAL_CHANCE`), the life skills being
+  where materials come from
+  ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]); a
+  dungeon's chest and its vault's hold less of it than the open land's, so a dungeon run again is no easy farm of it
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
   the Aurem and the chances of a Vestige and an item by its reward, as a kill's. None pays XP or Essence. It is of the
-  island's band's middle, raised by the room's seas, and a full stock takes none of the resource while the rest is paid
-  ([[Chests and Searchable Containers as Claude Builds Them]]). A chest's Vestige is poured out of it ("Drops",
-  below); a container's is thrown to the searcher's feet.
+  place's levels' middle (a forest block's or its dungeon's depth's, a sea isle's own, else the island's band), raised
+  by the room's seas, and a full stock takes none of the resource while the rest is paid
+  ([[Chests and Searchable Containers as Claude Builds Them]]). A chest's Vestige is poured out of it ("Drops", below);
+  a container's is thrown to the searcher's feet.
 - **Asks.** Wearing, taking off, buying and choosing nodes, dismantling, identifying, feeding Fruit, and the vault;
   a ship's modules are fitted, upgraded and infused by the same asks ([[Ship Power]]), and its officers have theirs
   ([[Crew]]).
@@ -344,8 +345,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
 
 - **A new character** arrives with no weapon and no armour, only their ship's first modules
   ([[The Stranger Welcomes the Player, and a Quest Walks Them Round Overlook]]), dressed by the prologue's end in
-  plain clothes (below); the Test Ground's player, and the
-  scripted players that try the public events, wear a level 1 Normal sword and level 1 Normal armour
+  plain clothes (below); the Test Ground's player wears a level 1 Normal sword and level 1 Normal armour
   (`Character::kitted`). A kept character keeps its gear.
 - **Each player's gear** is held by the room they are in ([[Server]]), a new character's as they join, and sent to
   them alone whenever it changes, every column of every item spelled out so the browser draws it without the rules.
@@ -569,7 +569,7 @@ shape.
   - the Elite Dungeons (the 18, the Elite Dungeon of the week, the Elite Playlist): The Last Bell, Wreckhide;
   - the Abyss Dungeons (the Abyss Dungeon of the week, the Abyss Playlist): The Drowned Oath, The Ninth Wave, Crown of
     the Drowned, Tidecaller's Grips;
-  - outside the dungeons (patrols, the sea, missions, public events): Brass Chorus;
+  - outside the dungeons (the forest, the sea): Brass Chorus;
   - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and
@@ -594,7 +594,7 @@ shape.
     strikes the foes within 4 m of the slain for a third of the blow, in Cosmic, and Exposes each it lands on.
   - Lanternfall, a thunderlock. Last Light: a kill reloads it at once and gives back 25 Grace. Lantern's Wake: a
     kill bursts in Blaze, half the shot on the foes within 4 m of the slain. No Vestige or Shape gives it: it comes
-    from its Atheric bounty alone ([[Passages]]).
+    from its Atheric bounty alone ([[Quests]], "Atheric quests").
   - The Last Bell, a warhammer. Tolling: a foe it fells stays Felled half again as long. Knell: a blow that fells a
     foe strikes the foes within 5 m of it for a quarter of the blow, in Volt.
   - The Reefwall, a Sword & Shield. Coral Guard: a blow it blocks gives back 15 Grace and bites its striker for a
@@ -658,12 +658,10 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
   section's ring, so a piece never rests out of its player's reach. A piece is taken only once it has had time to
   settle, the longest it can bounce: a Vestige 94 ticks (about 1.6 s) after it is thrown, ammunition 60 (1 s).
 - **Poured out of a chest** ([[Every Chest Is DFO's Chest, and Its Vestige Pours Out as project-final's Cache Pours]]).
-  A chest's Vestige, a patrol's or a dungeon's chest to find, a dungeon's cache, or a public event's chest its player
-  opens, is poured out of it as project-final's cache pours its loot (`Room::pour`): thrown from the chest's foot,
-  fanned toward the player who opened it as a kill's are, or onto the floor the cache keeps clear before it. It may be
-  taken 122 ticks after (about 2 s: the lid's 0.22 s to open its mouth, and the longest the pour's higher pop
-  bounces), and is otherwise as any drop. An event's chest that lapses unopened, or is opened as its player leaves,
-  puts its Vestige in the ten, else the vault, else on the ground.
+  A chest's Vestige, the open land's or a dungeon's chest to find or a dungeon's cache, is poured out of it as
+  project-final's cache pours its loot (`Room::pour`): thrown from the chest's foot, fanned toward the player who opened
+  it as a kill's are, or onto the floor the cache keeps clear before it. It may be taken 122 ticks after (about 2 s: the
+  lid's 0.22 s to open its mouth, and the longest the pour's higher pop bounces), and is otherwise as any drop.
 - **Taken.** Walking within 1.5 m of a piece at rest, reaching it ("What a player reaches"), takes it: a Vestige while
   fewer than ten are carried, an item while its slot's nine or the vault has room, a box while the ammunition is not
   full, counted for the player's page to play the ammo pickup by (`Character::boxes_taken`, [[Interface]], "World
@@ -733,26 +731,23 @@ DFO's spoils ([[Pick - Loot Drops]]), with no Ammo crate ([[Ranged Picks Off and
 
 The calls are in [[A Player's Feedback as Claude Acts On It]]. Everything a player takes, opens, searches, gathers,
 reads or uses lying or standing in the world asks the same reach of the room (`combat::sight::reaches`), beside how near
-across each thing asks: a drop walked over, a patrol's or a dungeon's chest or container, a public event's chest, a
-Fissure's shard, a resource node, a chapter of the lore, a wreck, a quest's puzzle point, the Breach's Lodestone and its
-hidden chests, and a passage's dead lamps, reliquary and lamp. A keeper's counter, the bounty board and a dungeon's door
+across each thing asks: a drop walked over, the open land's or a dungeon's chest or container, a
+resource node, a chapter of the lore, a wreck, the Breach's Lodestone and its
+hidden chests. A keeper's counter, the bounty board and a dungeon's door
 are not among them: a keeper is reached across their counter, and the marks over them are seen through walls.
 
 - **On its level.** The thing's foot lies within 2 m of the player's feet, up or down, so nothing is taken from a
   storey above or below.
 - **Nothing solid between.** A straight line from the player's chest (1.1 m over the feet) to 0.3 m over the thing's
   foot passes clear of every block and of the ground's own walls. The line ends 0.3 m short of the thing toward the
-  player, so the wall a lamp hangs on or a reliquary stands set into never refuses it from the room's side, while the
-  same wall refuses a player on its far side.
+  player, so the wall a thing stands set into never refuses it from the room's side, while the same wall refuses a
+  player on its far side.
 - **A box.** A container stands as a box (its sides, its foot and its top), and may stand as a solid itself: its line
   ends just short of the point of the box nearest the player's chest (`reaches_box`).
-- **Its own solids.** A wreck's hull stands over its heap, and a passage's lamp, dead lamp or reliquary over its
-  foot, as solids of their own: every block over the foot is the thing's and is left out of its line
-  (`reaches_solid`).
-- **Its foot.** A thing with no height of its own (a node on a sea island or a patrol, a chapter of the lore, a
-  wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it; a
-  passage's node and its pieces keep the height they are laid at, and a puzzle's point the height of the floor it
-  stands on.
+- **Its own solids.** A wreck's hull stands over its heap, as solids of its own: every block over the foot is the
+  thing's and is left out of its line (`reaches_solid`).
+- **Its foot.** A thing with no height of its own (a node on a sea island or in a forest block, a chapter of the lore, a
+  wreck's heap) lies on the ground under it, the ground's height there and never the top of a block over it.
 - **On the page.** The page offers E only where the room would take it (`client/src/game/reach.ts`): it asks the same
   rule of the room's rules running in the browser (`fighter_reaches`, `fighter_reaches_box`, `fighter_reaches_solid`),
   on the course and ground the player's prediction stands on, set as each room on foot is entered.
@@ -801,12 +796,11 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
 - **Full on arriving.** A kept character comes into any room but the one it left with its ammunition full
-  (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a patrol's
-  dungeons at any tier, a story mission's cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and
-  the Breach by the Sunken Gate; nor into a sea island's dungeon from that island, or out of it to the sea; nor
-  another copy of the passage zone it was in. A log-in keeps it as it was, wherever it puts the player: the page joins
-  its first room after the title with `?login=1`. The rooms' host judges it by the room the character came from
-  (`fillsAmmo`), and the page, playing alone, as it carries the character into each passage zone
+  (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a story mission's
+  cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and the Breach by the Sunken Gate; nor into a
+  sea island's dungeon from that island, or out of it to the sea; nor another copy of the forest block it was in. A
+  log-in keeps it as it was, wherever it puts the player: the page joins its first room after the title with
+  `?login=1`. The rooms' host judges it by the room the character came from (`fillsAmmo`)
   ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
 - **Back.** Besides, an Ammo box gives back a quarter of the capacity, at least one shot of any kind, and the Brass
   Chorus's Encore two shots on a kill ("Atherics"). There is no Ammo crate: a kept character still holding some is paid
@@ -915,21 +909,24 @@ is a horse's hide, kept as its horse ("Horses").
   encounter's weekly clear ([[Breaches]]); and dyes found in play, each roll once, until kept (`cosmetics.rs`):
   Saltmere Sand one run in 20 of any dungeon as its cache first opens for the account, Brine White one run in 30 of
   any Elite Dungeon (at Normal or Elite, the week's, the playlist) and Ink Black of any Abyss run (the week's, the
-  playlist), both by the room's content (`gear::Source`, `Room::find_run_dyes`), Storm Slate one public event won in
-  the Saltgrass Downs in 40, Pale Gold one foe felled there or in its six dungeons in 2,000 (a Miniboss or Boss in
-  200; `Room::felled_zone`), and each faction's dye one of its packages in 40 ([[Factions]]). Each roll has a number of
-  its own (`Purpose::CosmeticDrop`); the cache's and the chest's are taken beside the room's other rolls
-  (`Room::dice_aside`), so none moves a roll the room made before.
+  playlist), both by the room's content (`gear::Source`, `Room::find_run_dyes`), Storm Slate one in 40 of a barren
+  block's waves beaten in Underbough's forest (`Character::waves_beaten`), Pale Gold one foe felled there, in a block or
+  its dungeon, in 2,000 (a Miniboss or Boss in 200; `Character::felled_in_forest`, `Room::forest_hub`), and each
+  faction's dye one of its packages in 40 ([[Factions]]). Each roll has a number of its own (`Purpose::CosmeticDrop`);
+  the cache's and the chest's are taken beside the room's other rolls (`Room::dice_aside`), so none moves a roll the
+  room made before.
 - **Asks**: wearing a dye or barding kept, anywhere (55, its number in `item`); buying one of the day's at its
   seller's counter (56), a coat's number buying its horse. The gear message carries those kept, the dye and barding
   worn and the worn horse's coat, and in a social space those sold today.
-- **Four dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
+- **Five dyes move** ([[The Armour Shaders Are Gone Through One by One]]), each named by its `moves`: Stormcaller Blue
   `lightning` (now and then a bolt in six jagged legs flickers across it, a texel of white with a dim edge, the rest a
   step lighter while lit), Lamplighter Gold `sun` (its gold steps rise a step past their own and set four below, over
   six seconds), Veiled Dusk `shadow` (large smoke patches, near black and dithered at their edge, drift across it some
   four texels a second) and Drowned Embers `embers` (sparks born over the upper body rise 28 texels off it and out to
   the sides, white-gold to red, and die; its pictures are grown clear above and beside, `padForEmbers`, so they rise
-  past the outline uncut). They move wherever
+  past the outline uncut) and Moonscale `shimmer` (a pale band sweeps across it on the slant, twelve texels a second,
+  coming round every 96, its middle three texels raised four steps of the ramp and a step either side). They move
+  wherever
   the dye lies: on the armour and garments it covers, on a faction's cape drawn in its faction's dye, on other players,
   in first person on the gauntlets and boots, and on the Appearance screen's figure. A frame is composed once, as for
   any dye; each texel the moving dye lies on keeps its motion and ramp step in its alpha (160 plus 16 a motion past
@@ -1005,15 +1002,14 @@ the Tack in
   from the fists; a shot keeps the one it was loosed with.
 - **A foe's shield.** One foe in five that a garrison stands carries a shield of an element chosen evenly, holding half
   its health, drawn from its node's id, so its group stands with the same shields each time; a Boss or a Miniboss never
-  does. Garrisons stand in a patrol zone, a patrol's dungeon, an Elite or Abyss Dungeon (whose encounters' waves are
+  does. Garrisons stand on a node's land, in a laid dungeon, an Elite or Abyss Dungeon (whose encounters' waves are
   drawn alike) and a sea island's dungeon. A Breach's foes are drawn so too, its encounters' and its Waking's, each from
-  its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none, as does a
-  public event's. While it holds, a blow wears the shield and not the foe's health: three times as hard with the
-  shield's own element, half as hard with another, as hard as on health with none. A blow the shield holds whole takes
-  no Grace; what a guard pays in Grace is paid as ever. What a breaking shield cannot hold reaches health. A broken
-  shield grows back whole once no blow has landed on its foe for ten seconds, as long as a blow still shares a kill
-  (`SHIELD_REGROWS`); one worn but not broken stays as it is, and one the Lodestone strips does not come back
-  ([[Breaches]]).
+  its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none. While it
+  holds, a blow wears the shield and not the foe's health: three times as hard with the shield's own element, half as
+  hard with another, as hard as on health with none. A blow the shield holds whole takes no Grace; what a guard pays in
+  Grace is paid as ever. What a breaking shield cannot hold reaches health. A broken shield grows back whole once no
+  blow has landed on its foe for ten seconds, as long as a blow still shares a kill (`SHIELD_REGROWS`); one worn but not
+  broken stays as it is, and one the Lodestone strips does not come back ([[Breaches]]).
 - **What is told.** The room tells each blow a shield takes, with what it took, and its breaking; the browser draws a
   shielded foe's shield over its health in its element's colour, says what the shield took in that colour for the
   player's own blows, and stacks the words told of one foe at once. Its glyphs show the elements on the screens
@@ -1030,7 +1026,8 @@ the Tack in
 - **A garrison's foes** ([[Garrisons Take the Gear Loop's Levels and Shields]], [[Enemies]]) each stand at a level
   drawn evenly from their island's band, from the node's id, raised by the room's difficulty; a Boss's called foes at
   its level. The level sets a foe's power against a player's gear, as above; its rank multiplies its health, Grace,
-  might and defence on top ([[Foes]]). A node with no island stands its foes at level 0.
+  might and defence on top ([[Foes]]). A node with no island stands its foes at level 0. A forest block's dungeon
+  stands its foes at its depth's levels, as the block's own, never raised by its tier ([[Explore's Forest]]).
 
 ## Where it came from
 
@@ -1041,13 +1038,13 @@ Dungeon, a sea dungeon or a Breach. Its looks follow it ("Looks", below), and it
 capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a ship's
 module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss Dungeon.").
 
-- **The room's content** (`Room.source`): a patrol's dungeon, shared or a run at any tier, is a dungeon's; an Elite
+- **The room's content** (`Room.source`): a story mission's run, or the Worm's Throat, is a dungeon's; an Elite
   Dungeon's run at Normal or Elite an Elite Dungeon's, and at Abyss an Abyss Dungeon's; a sea island's dungeon a sea
   dungeon's; every other room the world's, the sea's flotsam among them.
 - **What carries it**: a kill's Vestiges and items, a clear's and a cache's (`loot_kill`, `reward_clear`), from the
   room's content; the dungeon of the day's first clear a dungeon's, the week's two an Elite's and an Abyss's
   (`gear::clears`), and each playlist's daily and weekly its tier's (`gear::playlist`); the smiths' wares, a faction's
-  packages, the public events' chests and the Test Ground's the world's; a faction's ware the faction's; Shape's
+  packages and the Test Ground's the world's; a faction's ware the faction's; Shape's
   Legendaries the content the week drew for each, his Atherics each its own.
 - **A Vestige opened** makes its item from its own content: a rolled one, Legendary included, keeps it; an Atheric is
   drawn among its content's Atherics of its slot (`source` in `content/gear/items.json`, by the content its look
@@ -1169,9 +1166,9 @@ Officers ashore fight beside their player, as DFO's crew companions did
 ([[The Ship's Power, Crew and Islands as Claude Shapes Them]]).
 
 - **Who.** Each officer on duty ashore (two at most) stands as a fighter on the players' side beside a player in a
-  land room (a continent's node, a patrol, the Test Ground), thinking with a foe's own brain, as the crew's own types
-  ([[Enemies]]): the First Mate the Swordsman, the Gunner and the Lookout the Archer, the Bosun the Brute, the Carpenter
-  the Skirmisher, each at Major, dressed by their post (below). A boarded deck has none yet.
+  land room (a continent's node, a block of Explore's forest, the Test Ground), thinking with a foe's own brain, as the
+  crew's own types ([[Enemies]]): the First Mate the Swordsman, the Gunner and the Lookout the Archer, the Bosun the
+  Brute, the Carpenter the Skirmisher, each at Major, dressed by their post (below). A boarded deck has none yet.
 - **Following.** Their place is 1.8 m behind the leader, 1.1 m either side when two are ashore; their post moves there
   each tick, and with no one to fight they walk back once 2.5 m from it (3.7 m for the second). One 40 m from the
   leader, or 6 m below a leader on the ground, is put back at their place at once.
@@ -1194,8 +1191,9 @@ Officers ashore fight beside their player, as DFO's crew companions did
 
 ## Limits
 
-- A character holds at most 50,000 Aurem (`AUREM_MOST`, [[Ranged Picks Off and Melee Kills, After Vermintide]]): what
-  would take it past is lost, a crate refund among it.
+- A character holds at most 100,000 Aurem (`AUREM_MOST`,
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]): what would
+  take it past is lost, a crate refund among it.
 - A loadout's traits work whichever of its hands strikes, and every trait worn counts once however many pieces give
   it. Until a drawn loadout's new trim reaches the browser, the player's own screen predicts them by the old one.
 - A swing's kill gives the Grace of the loadout drawn as it lands. A shot keeps what it was loosed with: its Attack,

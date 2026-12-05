@@ -32,7 +32,7 @@ mod dungeon_gaps;
 pub mod dungeon_ground;
 mod dungeon_lines;
 mod dungeon_room;
-pub use dungeon_room::{balustrade_blocks, unbroken_rooms};
+pub use dungeon_room::{climbed_blocks, fall_zones, unbroken_rooms};
 pub mod encounter_plan;
 pub mod encounters;
 mod entrances;
@@ -42,8 +42,15 @@ pub mod fleet;
 mod floor;
 pub mod flotsam;
 mod foes;
+mod forest_day;
+pub mod forest_dead;
+mod forest_dungeon;
+pub mod forest_mission;
+mod forest_room;
+mod forest_waves;
 pub mod friendlies;
 mod garrison;
+pub mod gather;
 mod grants;
 mod guild_book;
 mod guild_room;
@@ -51,23 +58,20 @@ mod happening;
 pub mod harbour;
 pub mod horses;
 pub mod hostiles;
+mod inert;
 pub mod island;
 mod judged;
 mod judging;
-mod landing;
 mod left;
 mod lessons;
 pub mod lore;
 mod outpost;
 mod outpost_boss;
-mod passages;
-pub mod patrol;
-pub mod patrol_tasks;
+mod pathway;
 mod perks;
 mod plates;
 mod players;
 mod power;
-pub mod public;
 mod quests;
 mod recharge;
 mod respawns;
@@ -79,6 +83,7 @@ mod run;
 pub mod sea;
 pub mod sea_weather;
 mod seeing;
+pub use seeing::Seen;
 pub mod ship_power;
 pub mod sighting;
 mod spells;
@@ -94,18 +99,21 @@ pub mod winds;
 
 pub use arrivals::{ArrivalSeen, Bringer, FoeArrival};
 pub use arts::{Cast, Casting};
-pub use asks::{Asked, Grant, ResourceNode};
+pub use asks::{Asked, Grant};
 pub use companions::Companion;
 pub use drops::{AMMO_REST_TICKS, DROP_TICKS, Drop, Dropped, POURED_REST_TICKS, VESTIGE_REST_TICKS};
 pub use entrances::Entrance;
 pub use find_holds::{CHEST_REACH, FIND_HEIGHT, OPEN_TICKS, SEARCH_REACH, SEARCH_TICKS};
 pub use finds::{ChestPlace, Holder};
 pub use floor::{Floor, standing_on};
-pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, PATROL_FOES_MOST, SHIELD_SHIFT};
+pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, SHIELD_SHIFT};
+pub use forest_day::{DayDungeon, dungeons_of_the_day, is_of_the_day};
+pub use forest_dungeon::{BEFORE_DOOR_M, BlockDoor, door_of, door_placement, dungeon_tier, holds_dungeon};
+pub use forest_room::{ForestAsk, ForestBlock, RIDE_REACH_M, WAY_REACH_M, forest_ground};
+pub use forest_waves::{Waves, barren, waves_at};
 pub use guild_book::{GuildSeen, Guilds};
 pub use judging::{Event, EventKind, How};
 pub use outpost::{Errand, Material, OutpostAsk, PENDING, What, guild_key};
-pub use passages::{PassageAsk, PassageSeen, passage_ground};
 pub use perks::trim_of;
 pub use plates::Plate;
 pub use players::{
@@ -134,17 +142,6 @@ use players::Player;
 pub use reach::{Section, Standing};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-/// A player as the room last stepped them: their fighter, where it stands with the room's section, what their figure
-/// showed with it, and the number of their last input it took.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Seen {
-    pub player: PlayerId,
-    pub fighter: Fighter,
-    pub standing: Standing,
-    pub shown: Shown,
-    pub acknowledged: u32,
-}
-
 /// One shared space: its floor and course, where players stand, its section if it is a node's, its clock in ticks, its
 /// players and foes in the order of their numbers, shots in flight, the blows waiting on their defenders' views, and
 /// what happened since it was last asked.
@@ -154,10 +151,6 @@ pub struct Room {
     pub(crate) blocks: movement::Blocks,
     pub(crate) floor: Floor,
     spawn_points: Vec<(f64, f64)>,
-    /// Where a body stands at each of a patrol area's landing zones, fast travelled to (`asks.rs`); and its patrol
-    /// beacons, a patrol task taken at each (`patrol_tasks.rs`).
-    landings: Vec<[f64; 2]>,
-    beacons: Vec<[f64; 2]>,
     section: Option<Section>,
     /// Whether players' asks for foes are taken: a course's room takes them, a node's only once told to.
     takes_foe_asks: bool,
@@ -221,38 +214,26 @@ pub struct Room {
     /// Every fighter after each of the last ticks, to judge a player's blows as the player saw them.
     past: VecDeque<(u64, Vec<(FighterId, Fighter)>)>,
     /// A social space's counters, each serving its asks within reach (none for a room that is not one); the Test
-    /// Ground's stall, which serves them all within reach; its resource nodes; and the Vestiges lying for its players.
+    /// Ground's stall, which serves them all within reach; its nodes; and the Vestiges lying for its players.
     pub counters: Option<Vec<asks::Counter>>,
     pub(crate) stall: Option<[f64; 2]>,
-    pub(crate) resource_nodes: Vec<ResourceNode>,
-    /// A patrol's foes' sites, each with whether its group has stood there yet (`stands.rs`).
-    pub(crate) foe_sites: Vec<garrison::Site>,
-    /// Since when no player has come near each half-fallen patrol group, by its first foe as it stood (`stands.rs`).
-    pub(crate) unvisited: BTreeMap<FighterId, u64>,
+    pub(crate) gather: gather::Nodes,
     pub(crate) drops: Vec<Drop>,
     pub(crate) spells: spells::Spells,
-    /// The difficulty its voyage set out at; whether it is a patrol, whose gathered nodes return (`patrol.rs`); and
-    /// the nodes each account's character gathered here, each with its minute (in a patrol, until it returns), kept
-    /// past a player's leaving.
+    /// The difficulty its voyage set out at; and the nodes each account's character gathered here, each with its
+    /// minute, kept past a player's leaving.
     pub(crate) difficulty: gear::Difficulty,
-    pub(crate) patrol: bool,
     pub(crate) gathered: std::collections::BTreeMap<String, Vec<(u8, u64)>>,
     /// Its chests and searchable containers (`finds.rs`).
     pub(crate) finds: finds::Finds,
-    /// A patrol's dungeons' entrances, or an Elite Dungeon's node's one (`entrances.rs`).
+    /// An Elite Dungeon's node's entrance (`entrances.rs`).
     pub(crate) entrances: Vec<entrances::Entrance>,
-    /// The mouths of story missions not yet live, laid as a patrol starts but held back, each with its door's place,
-    /// until the room is made a test room (`test_room.rs`).
-    pub(crate) unshipped: Vec<(entrances::Entrance, gear::quests::Place)>,
     /// The task of the file's story a test room's test character begins at, by its number (`test_room.rs`).
     pub(crate) test_story: Option<usize>,
     /// What the gates know it as (`gear::gate`): none for a course, which no gate shuts.
     pub(crate) place: Option<gear::gate::Place>,
     /// A dungeon's run (`run.rs`): what its clear pays, its modifiers and its revives; none in any other room.
     pub(crate) run: Option<run::Run>,
-    /// The players who struck (a blow, a shot or a cast) and have not since stood out of a patrol zone's landing or
-    /// stood again: the landing's leave is not theirs (`landing.rs`).
-    pub(crate) landing_struck: BTreeSet<FighterId>,
     /// The island it stands on, by its continent's id, for the feats it counts (`bounties.rs`); none at sea.
     pub(crate) island: Option<&'static str>,
     /// The content its drops come from, which their looks follow: a dungeon's, an Elite or Abyss Dungeon's or a sea
@@ -272,28 +253,29 @@ pub struct Room {
     /// The minute it is, counted from the epoch (`set_minute`), whose day's wares and week's Shape it shows.
     pub minute: u64,
     pub shape_spots: Vec<[f64; 2]>,
-    /// A zone's public events (`public/`); the foes the room moves itself, whose brains it leaves be; and the names
-    /// some foes stand under in place of their type's.
-    pub(crate) public: Option<public::Public>,
+    /// The foes the room moves itself, whose brains it leaves be (`inert.rs`); and the names some foes stand under in
+    /// place of their type's.
     pub(crate) inert: BTreeSet<FighterId>,
     pub(crate) names: BTreeMap<FighterId, &'static str>,
     /// The way each foe the room moves itself walks, kept from tick to tick.
     pub(crate) inert_ways: BTreeMap<FighterId, navmesh::Way>,
-    /// Its node and places, and the groups the houses' roads stood here (`quests.rs`).
+    /// Its node and places, and the groups the houses' quests stood here (`quests.rs`).
     pub(crate) quests: quests::QuestGround,
     /// An Elite Dungeon's seals and Court (`encounters.rs`); none in any other room.
     pub(crate) encounters: Option<Box<encounters::Encounters>>,
     /// A guild's outpost's errands, plot and War Horn's foe (`outpost.rs`); none in any other room.
     pub(crate) outpost: Option<Box<outpost::Outpost>>,
-    /// A Breach's run (`breach/`), or a Breach's gate in its patrol zone (`breach/gate.rs`); none in any other room.
+    /// A Breach's run (`breach/`), or a Breach's gate in its zone (`breach/gate.rs`); none in any other room.
     pub(crate) breach: Option<Box<breach::Breach>>,
     pub(crate) breach_gate: Option<Box<breach::gate::Gate>>,
     /// Its fallen being revived, and where they respawn (`revive.rs`).
     pub(crate) respawning: revive::Respawning,
     /// What brings foes now, the Tithe's airships and the Lattice's crowns, and the foes arriving (`arrivals.rs`).
     pub(crate) arrivals: arrivals::Arrivals,
-    /// A passage zone's deal and its dive's word, or a patrol zone's mouths into its passages (`passages.rs`).
-    pub(crate) passage: Option<passages::Passage>,
+    /// A block of a hub town's forest, or its hub town's ride's end into it (`forest_room.rs`).
+    pub(crate) forest: Option<forest_room::Forest>,
+    /// A hub town's Pathway Gate, where its missions are begun: the arch's middle and the bearing in (`pathway.rs`).
+    pub(crate) pathway: Option<[f64; 3]>,
     /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
     pub(crate) ring: Option<boss_ring::Ring>,
 }
@@ -311,8 +293,6 @@ impl Room {
             blocks: blocks.into(),
             floor,
             spawn_points,
-            landings: Vec::new(),
-            beacons: Vec::new(),
             takes_foe_asks: section.is_none(),
             arts: true,
             story: false,
@@ -352,22 +332,17 @@ impl Room {
             past: VecDeque::new(),
             counters: None,
             stall: None,
-            resource_nodes: Vec::new(),
-            foe_sites: Vec::new(),
-            unvisited: BTreeMap::new(),
+            gather: gather::Nodes::default(),
             drops: Vec::new(),
             spells: spells::Spells::default(),
             difficulty: gear::Difficulty::Normal,
-            patrol: false,
             gathered: std::collections::BTreeMap::new(),
             finds: finds::Finds::default(),
             entrances: Vec::new(),
-            unshipped: Vec::new(),
             test_story: None,
             place: None,
             source: gear::Source::World,
             run: None,
-            landing_struck: BTreeSet::new(),
             island: None,
             ashore: companions::Ashore::default(),
             goals: None,
@@ -378,7 +353,6 @@ impl Room {
             ways_out: None,
             minute: 0,
             shape_spots: Vec::new(),
-            public: None,
             inert: BTreeSet::new(),
             inert_ways: BTreeMap::new(),
             names: BTreeMap::new(),
@@ -390,7 +364,8 @@ impl Room {
             breach_gate: None,
             respawning: revive::Respawning::default(),
             arrivals: arrivals::Arrivals::default(),
-            passage: None,
+            forest: None,
+            pathway: None,
             ring: None,
         }
     }
@@ -401,14 +376,15 @@ impl Room {
         id
     }
 
-    /// A body standing at a spawn: on the ground in a node's room, on the top of the block under it on a course.
+    /// A body standing at a spawn: on the ground in a node's room or a dwelling (under any storey over it), on the top
+    /// of the block under it on a course.
     fn stand(&self, (x, y): (f64, f64)) -> Body {
         let body = if let Some(breach) = self.breach.as_ref() {
             // Over the dark, from the top of the space it is in: the floor at 0 lies far below every space.
             let ceiling = breach.plan.ceiling_at(x, y).unwrap_or_else(|| self.stage_at(breach).0[2] + 1.0);
             let z = movement::blocks::ground_at(&self.blocks, &self.floor, x, y, ceiling);
             Body { z, ..movement::standing(x, y) }
-        } else if self.section.is_some() {
+        } else if self.section.is_some() || self.dwelling {
             standing_on(&self.floor, &self.blocks, x, y)
         } else {
             self.on_top(x, y)
@@ -448,7 +424,6 @@ impl Room {
 
     /// The player leaves: blows waiting on them are dropped, each telegraphed one counted as judged so it still ends.
     pub fn leave(&mut self, player: PlayerId) {
-        self.open_chests_of(player);
         self.steps_left(player);
         self.part(player);
         self.drops.retain(|drop| drop.player != player);
@@ -476,7 +451,6 @@ impl Room {
             found.waiting.pop_front();
             found.acknowledged = found.acknowledged.wrapping_add(1);
         }
-        let first = found.received == 0;
         found.received = input.sequence;
         found.plate.menu = input.menu;
         found.shown_tick = found.shown_tick.max(input.seen.min(self.clock));
@@ -493,8 +467,6 @@ impl Room {
         // A player never begins a telegraphed blow.
         input.intent.combat.telegraph = None;
         found.waiting.push_back(input);
-        // A first input here: one the passages stood on an arrival has seen it now (`landing.rs`).
-        self.arrival_seen(player, first);
         Ok(())
     }
 
@@ -508,7 +480,7 @@ impl Room {
         self.keep_spots();
         self.spawn_asked();
         self.keep_arrivals();
-        self.keep_patrol();
+        self.keep_spent();
         self.keep_gathering();
         self.keep_horses();
         self.keep_finds();
@@ -533,9 +505,8 @@ impl Room {
         self.keep_breach();
         self.keep_breach_gate();
         self.keep_checkpoints(checkpoint);
-        self.keep_public();
         self.keep_cache();
-        self.keep_passage();
+        self.keep_forest_waves();
         self.keep_quests();
         self.keep_lessons();
         self.give_guilds();
@@ -562,15 +533,17 @@ mod commons_tests;
 #[cfg(test)]
 mod course_tests;
 #[cfg(test)]
-mod deal_measure_tests;
-#[cfg(test)]
 mod faction_tests;
 #[cfg(test)]
 mod fair_tests;
 #[cfg(test)]
 mod fight_tests;
 #[cfg(test)]
+mod fixture;
+#[cfg(test)]
 mod foe_tests;
+#[cfg(test)]
+mod forest_measure_tests;
 #[cfg(test)]
 mod gate_tests;
 #[cfg(test)]
@@ -586,7 +559,7 @@ mod node_tests;
 #[cfg(test)]
 mod pace_tests;
 #[cfg(test)]
-mod patrol_tests;
+mod page_numbers_tests;
 #[cfg(test)]
 mod perks_tests;
 #[cfg(test)]
@@ -597,3 +570,5 @@ mod ring_tests;
 mod room_tests;
 #[cfg(test)]
 mod spread_tests;
+#[cfg(test)]
+pub(crate) mod test_dungeons;

@@ -62,7 +62,7 @@ test("a dungeon's own pictures, a mission's dig among them, stay under the dunge
   const roomModule = new WebAssembly.Module(readFileSync(builtFile('client/public/room.wasm')));
   const props = JSON.parse(readFileSync('content/forged/props.json', 'utf8')) as PropTable;
   const first = Math.min(...Object.values(DUNGEON_LAYERS));
-  const styles: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk', 'barrow'];
+  const styles: readonly StyleKey[] = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines', 'chalk'];
   const layouts = [
     askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' }),
     ...styles.map((style) => askLayout(roomModule, { seed: 3, style, name: '' })),

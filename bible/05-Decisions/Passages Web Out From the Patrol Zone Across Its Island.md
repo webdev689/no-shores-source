@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-24
-status: in force
+status: replaced
 ---
 # Passages Web Out From the Patrol Zone Across Its Island
 
@@ -88,3 +88,5 @@ measuring every activity's rewards an hour. The owner:
 It builds on [[Each Island Keeps One Patrol Zone, the One by Its Port City]],
 [[Dailies and Weeklies Follow Destiny 1, With One Abyss Dungeon a Week]], [[A Group of Players Is a Company]] and
 [[Atheric Gear Plays Like Destiny's Exotics, and Every Model Is Worn]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the passages go.

@@ -1,14 +1,12 @@
 //! What `content/quests/quests.json` says, built into the rules so the rooms and every browser read one file: each
 //! quest and task by its id (a task's old ids beside it), the quests each comes after, each task's goals
-//! (`quest_goals.rs`) and reward, checked whole as it is read; and the cast's speakers in their file's order, by which
-//! a figure's look is numbered on the wire.
+//! (`quest_goals.rs`) and reward, checked whole as it is read.
 
 use crate::arts::arts;
 use crate::factions::factions;
 use crate::kinds::Slot;
-use crate::quest_goals::{Defend, Escort, Foes, Goal, GoalDef, HORDE_WAVE_MOST, Puzzle, Race, Slay, Tail};
+use crate::quest_goals::{Goal, GoalDef, Slay, Tail};
 use serde::Deserialize;
-use serde::de::{Deserializer, IgnoredAny, MapAccess, Visitor};
 use std::sync::OnceLock;
 
 /// The ranks a goal names, lowest first: a foe's rank by its number (the foes crate's, 1 to 5) is its place plus one.
@@ -27,9 +25,6 @@ pub const KEEPERS: [(u8, &str); 9] = [
 ];
 /// The stranger's number in ask 64: she keeps no counter, and is heard anywhere in a social space.
 pub const STRANGER: u8 = 18;
-/// How far each way from its middle a place's navmesh square reaches, metres: the room's own (its test holds them
-/// equal), within which a puzzle's points stand.
-pub const PLACE_SQUARE: f64 = 35.0;
 const ISLANDS: [&str; 2] = ["cove", "isle"];
 const SIDES: [&str; 1] = ["tithe"];
 const HOWS: [&str; 3] = ["sink", "strike", "board"];
@@ -78,7 +73,7 @@ pub struct TaskDef {
 
 /// One quest: its id, name, faction (0 the opening), the quests done before it is walked (by id), the scene played as
 /// it is first walked, its tasks, and the task a character kept before it held any place in it reads at (`kept`, its
-/// first when left out). A `story` quest is walked beside the house's road, from the pledge (`Lane::Story`).
+/// first when left out). A `story` quest is walked beside the house's quest, from the pledge (`Lane::Story`).
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct QuestDef {
@@ -238,9 +233,10 @@ impl QuestsDef {
             .collect()
     }
 
-    /// A house's quests, their tasks in the file's order: its Art given before its first Tenet, that before its second,
-    /// each once; and every spell a task asks cast its Art's, earned before that task (the Anima with the Art, each
-    /// Tenet its own).
+    /// A house's quests, their tasks in the file's order: its Art given before either Tenet, each once (a house gives
+    /// its Tenets in its own order, the Lamplighters' second, Dawnflare, first); every spell a task asks cast its
+    /// Art's, earned before that task (the Anima with the Art, each Tenet its own); foes asked felled with the Art
+    /// only after the Art is given; and every mission a goal names its house's own (the story's none's).
     fn house_problems(&self, faction: u8) -> Vec<String> {
         let tasks: Vec<&crate::quest_defs::TaskDef> =
             self.quests.iter().filter(|quest| quest.faction == faction).flat_map(|quest| &quest.tasks).collect();
@@ -252,12 +248,23 @@ impl QuestsDef {
             later.is_none_or(|later| earlier.is_some_and(|it| it < later))
         };
         let gives_once = once(&|it| it.art) && once(&|it| it.tenet == 1) && once(&|it| it.tenet == 2);
-        if !gives_once || !ordered(art, one) || !ordered(one, two) {
-            problems.push(format!("faction {faction}: its Art, first Tenet and second come once each, in that order"));
+        if !gives_once || !ordered(art, one) || !ordered(art, two) {
+            problems.push(format!("faction {faction}: its Art and its two Tenets come once each, the Art first"));
         }
         let spells = factions().faction(faction).and_then(|house| arts().art(house.art));
+        let key = factions().faction(faction).map(|house| house.key.as_str());
         for (at, task) in tasks.iter().enumerate() {
             for goal in &task.goals {
+                let mission = crate::missions::missions().missions.iter().find(|mission| mission.holds(&goal.goal));
+                if let Some(mission) = mission.filter(|mission| mission.house.as_deref() != key) {
+                    problems.push(format!("{}: mission {} is another house's", task.task, mission.id));
+                }
+                if let Goal::Kill(slay) = &goal.goal
+                    && slay.art
+                    && art.is_none_or(|given| given >= at)
+                {
+                    problems.push(format!("{}: foes felled with an Art its house has not given by then", task.task));
+                }
                 let Goal::Cast(cast) = &goal.goal else { continue };
                 let ability = spells.and_then(|art| {
                     [&art.anima, &art.tenets[0], &art.tenets[1]].iter().position(|it| it.name == cast.spell)
@@ -278,29 +285,27 @@ impl QuestsDef {
 }
 
 /// What a story quest may not hold, said in a line: it is every house's (faction 0), offered by no keeper, and holds no
-/// varied step, no lesson and no keeper's gift, the first horse or the ship, which stay the roads'.
+/// lesson of riding or using and no keeper's gift, the first horse or the ship, which stay the houses' quests'. A
+/// varied step and setting sail it may hold, as the second mission follows a porter and ends setting sail.
 fn story_problem(quest: &QuestDef) -> Option<String> {
-    let road_only =
-        |goal: &GoalDef| goal.kind().stepped() || matches!(goal.goal, Goal::Ride(_) | Goal::Sail(_) | Goal::Use(_));
+    let house_only = |goal: &GoalDef| matches!(goal.goal, Goal::Ride(_) | Goal::Use(_));
     let keepers = |reward: &RewardDef| reward.gift.is_some() || reward.horse || reward.ship;
     let tasks = || quest.tasks.iter();
     let wrong = quest.faction != 0
         || quest.offer.is_some()
         || tasks().any(|task| keepers(&task.reward))
-        || tasks().flat_map(|task| &task.goals).any(|goal| road_only(goal) || keepers(&goal.reward));
+        || tasks().flat_map(|task| &task.goals).any(|goal| house_only(goal) || keepers(&goal.reward));
     (quest.story && wrong).then(|| {
-        format!("{}: a story quest is every house's, offered by none, with no varied step, lesson or gift", quest.id)
+        format!(
+            "{}: a story quest is every house's, offered by none, with no lesson of riding or using, or gift",
+            quest.id
+        )
     })
 }
 
 /// Whether a value is none, or one of those named.
 fn among(value: Option<&str>, names: &[&str]) -> bool {
     value.is_none_or(|value| names.contains(&value))
-}
-
-/// Whether a speaker of the cast has this key.
-fn speaks(who: Option<&str>) -> bool {
-    who.is_none_or(|who| speaker_place(who).is_some())
 }
 
 impl GoalDef {
@@ -314,7 +319,13 @@ impl GoalDef {
             Goal::Talk(talk) => {
                 (!(1..=u8::MAX).any(|keeper| keeper_key(keeper) == Some(talk.to.as_str()))).then_some("to")
             }
-            Goal::Pledge(_) | Goal::Reach(_) | Goal::Scavenge(_) | Goal::Enter(_) => None,
+            Goal::Pledge(_)
+            | Goal::Reach(_)
+            | Goal::Scavenge(_)
+            | Goal::Waves(_)
+            | Goal::DeadSearched(_)
+            | Goal::Dungeon(_)
+            | Goal::Enter(_) => None,
             Goal::Gather(gather) => {
                 let known = |id: &String| crate::catalogue::catalogue().resources.iter().any(|found| &found.id == id);
                 (!gather.resource.as_ref().is_none_or(known)).then_some("resource")
@@ -334,12 +345,7 @@ impl GoalDef {
                 }
             }
             Goal::Land(land) => (!among(Some(&land.island), &ISLANDS)).then_some("island"),
-            Goal::Escort(escort) => escorted(escort),
             Goal::Tail(tail) => tailed(tail),
-            Goal::Defend(defend) => defended(defend),
-            Goal::Puzzle(puzzle) => puzzled(puzzle),
-            Goal::Unseen(unseen) => (!(unseen.within > 0.0 && unseen.within <= PLACE_SQUARE)).then_some("within"),
-            Goal::Race(race) => raced(race),
             Goal::Clear(clear) => {
                 let missions = &crate::missions::missions().missions;
                 // A run tells each clear again with every clear after it, so a clear is met once, never counted up.
@@ -395,53 +401,13 @@ fn slain(slay: &Slay) -> Option<&'static str> {
     }
 }
 
-fn escorted(escort: &Escort) -> Option<&'static str> {
-    if !speaks(Some(&escort.who)) {
-        Some("who")
-    } else if crate::horses::horse(0, &escort.horse).is_none() {
-        Some("horse")
-    } else {
-        (escort.near <= 0.0).then_some("near")
-    }
-}
-
 fn tailed(tail: &Tail) -> Option<&'static str> {
-    if tail.who.is_some() == tail.foe.is_some() || !speaks(tail.who.as_deref()) {
-        Some("who")
+    if tail.foe.is_none() {
+        Some("foe")
     } else if tail.far <= 0.0 {
         Some("far")
     } else {
         (tail.near <= tail.far).then_some("near")
-    }
-}
-
-fn defended(defend: &Defend) -> Option<&'static str> {
-    let warded = defend.ward.is_some() || defend.who.is_some();
-    let wave_most = if defend.horde { HORDE_WAVE_MOST } else { usize::MAX };
-    if defend.horde == warded || defend.ward.is_some() && defend.who.is_some() || !speaks(defend.who.as_deref()) {
-        Some("ward")
-    } else {
-        let wrong = |wave: &Foes| wave.is_empty() || wave.len() > wave_most;
-        (defend.waves.is_empty() || defend.waves.iter().any(wrong)).then_some("waves")
-    }
-}
-
-fn puzzled(puzzle: &Puzzle) -> Option<&'static str> {
-    // Within the square at any bearing: at a run the room turns its points by the run's way in (crates/room steps.rs).
-    let within = |point: &crate::quest_goals::PointDef| point.at > 0.0 && point.at <= PLACE_SQUARE;
-    if puzzle.points.is_empty() || !puzzle.points.iter().all(within) {
-        return Some("points");
-    }
-    let mut order = puzzle.order.clone().unwrap_or_default();
-    order.sort_unstable();
-    (puzzle.order.is_some() && !order.iter().copied().eq(0..puzzle.points.len())).then_some("order")
-}
-
-fn raced(race: &Race) -> Option<&'static str> {
-    if race.checkpoints.len() < 2 {
-        Some("checkpoints")
-    } else {
-        (race.seconds <= 0.0 || !race.seconds.is_finite()).then_some("seconds")
     }
 }
 
@@ -471,50 +437,4 @@ pub fn quests_with(more: &[String]) -> &'static QuestsDef {
     let mut defs = quests().clone();
     defs.quests.extend(more.iter().map(|quest| serde_json::from_str(quest).expect("a quest of the test's")));
     Box::leak(Box::new(defs))
-}
-
-/// A JSON object's keys in the order its text writes them, its values passed over.
-struct KeysInOrder(Vec<String>);
-
-impl<'de> Deserialize<'de> for KeysInOrder {
-    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        struct Keys;
-        impl<'de> Visitor<'de> for Keys {
-            type Value = KeysInOrder;
-            fn expecting(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
-                formatter.write_str("an object")
-            }
-            fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<KeysInOrder, A::Error> {
-                let mut keys = Vec::new();
-                while let Some((key, IgnoredAny)) = map.next_entry::<String, IgnoredAny>()? {
-                    keys.push(key);
-                }
-                Ok(KeysInOrder(keys))
-            }
-        }
-        deserializer.deserialize_map(Keys)
-    }
-}
-
-/// The cast's speakers, as `content/story/cast.json` writes them.
-#[derive(Deserialize)]
-struct Cast {
-    speakers: KeysInOrder,
-}
-
-/// A speaker's place among the cast's speakers, in its file's order (the page's order too), by its key.
-///
-/// # Panics
-///
-/// Never for the file in the repository, which
-/// `the_quests_file_reads_whole_and_names_only_scenes_nodes_places_and_spells_that_are` reads.
-#[must_use]
-pub fn speaker_place(key: &str) -> Option<usize> {
-    static READ: OnceLock<Vec<String>> = OnceLock::new();
-    let speakers = READ.get_or_init(|| {
-        let cast: Cast = serde_json::from_str(include_str!("../../../content/story/cast.json"))
-            .expect("content/story/cast.json reads: its test says so");
-        cast.speakers.0
-    });
-    speakers.iter().position(|speaker| speaker == key)
 }

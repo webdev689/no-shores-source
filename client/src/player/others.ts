@@ -7,10 +7,19 @@ import type { Cards } from './cards.ts';
 import { type Dress, dressFrom, plainDress } from './dressing.ts';
 import type { Placed } from './figures.ts';
 
-/** How a page keeps other players' figures: it places one for a player who comes, and takes away one who leaves. */
+/** A move a figure shows and its frame. */
+export interface MoveShown {
+  readonly move: string;
+  readonly frame: number;
+}
+
+/** How a page keeps other players' figures: it places one for a player who comes, and takes away one who leaves; and
+ *  the move one shows working the life skill the room numbers `work`, `seconds` into it, in `dress` (none where the
+ *  figure stands as it is: the life skills are the game's, `game/skillMoves.ts`). */
 export interface Others {
   place(dress: Dress, x: number, y: number, facing: number): Placed;
   remove(placed: Placed): void;
+  working?(work: number, seconds: number, dress: Dress): MoveShown | null;
 }
 
 /** Faster than a walk on foot is running. */
@@ -65,15 +74,16 @@ export const bareOf = (dress: Dress, bare: boolean): Dress =>
   bare === !!dress.outfit.bare ? dress : { ...dress, outfit: { ...dress.outfit, bare } };
 
 /** Another player's dress as their figure wears it now: the weapon put away while the room's snapshot shows them
- *  drinking, riding (`anim`, a horse's move), whistling, or held by an Anima (in its move, or Tempest or the Lashes on
- *  them, which leave the worn weapons off the figure too), at once, though the dress their page sends, at most once a
- *  second, says so only later; nothing draws a weapon from the saddle. */
-export function dressNow(dress: Dress, fighter: ArrayLike<number> | null, anim = ''): Dress {
+ *  drinking, riding (`anim`, a horse's move), whistling, `working` a life skill, or held by an Anima (in its move, or
+ *  Tempest or the Lashes on them, which leave the worn weapons off the figure too), at once, though the dress their
+ *  page sends, at most once a second, says so only later; nothing draws a weapon from the saddle. */
+export function dressNow(dress: Dress, fighter: ArrayLike<number> | null, anim = '', working = false): Dress {
   const known = fighter !== null && fighter.length > 0;
   const drinking = known && glanceView(glanceFrom(fighter)).action.kind === 'drink';
   const statuses = known ? statusesOf(fighter) : null;
   const holding = statuses !== null && (statuses.tempest > 0 || statuses.lashes > 0);
-  const away = drinking || holding || ANIMA_MOVES.has(anim) || anim.startsWith('horse') || anim === 'whistle';
+  const away =
+    working || drinking || holding || ANIMA_MOVES.has(anim) || anim.startsWith('horse') || anim === 'whistle';
   const shown = bareOf(dress, holding);
   return away && shown.outfit.drawn ? { ...shown, outfit: { ...shown.outfit, drawn: false } } : shown;
 }
@@ -86,6 +96,8 @@ export class OtherPlayers {
   private readonly figures = new Map<number, Placed>();
   private readonly dresses = new Map<number, Dress>();
   private readonly plates = new Map<number, PlayerPlate>();
+  /** When each other player working a life skill began, seconds on the page's clock. */
+  private readonly working = new Map<number, number>();
   private readonly page: Others;
 
   constructor(page: Others) {
@@ -117,8 +129,10 @@ export class OtherPlayers {
       const dress = this.dresses.get(number) ?? plainDress('human', 0.6);
       const placed = this.figures.get(number) ?? this.page.place(dress, body.x, body.y, body.facing);
       this.figures.set(number, placed);
-      placed.dress = dressNow(dress, seen.fighter, seen.anim);
+      const work = this.workOf(number, seen, dress);
+      placed.dress = dressNow(dress, seen.fighter, seen.anim, work !== null);
       showOther(placed, seen, (anim) => forge.draws(placed.dress.body, anim, null));
+      if (work) Object.assign(placed, { anim: work.move, frame: work.frame });
     }
     // One no longer seen has left the room, whose every snapshot holds all its players: nothing of them is kept.
     for (const [number, placed] of this.figures) {
@@ -127,7 +141,28 @@ export class OtherPlayers {
       this.figures.delete(number);
       this.dresses.delete(number);
       this.plates.delete(number);
+      this.working.delete(number);
     }
+  }
+
+  /** The life skill's move another player's figure shows working, as long into it as their work has gone on; null
+   *  while they work none, or the page shows none for it (`Others.working`). */
+  private workOf(number: number, seen: SeenPlayer, dress: Dress): MoveShown | null {
+    if (seen.work === undefined || !this.page.working) {
+      this.working.delete(number);
+      return null;
+    }
+    const now = performance.now() / 1000;
+    const since = this.working.get(number) ?? now;
+    this.working.set(number, since);
+    return this.page.working(seen.work, now - since, dress);
+  }
+
+  /** How long another player has worked a life skill at `now`, seconds on the page's clock, as their figure shows it;
+   *  null while they work none. */
+  workedFor(number: number, now = performance.now() / 1000): number | null {
+    const since = this.working.get(number);
+    return since === undefined ? null : now - since;
   }
 
   /** Another player's dress as their figure wears it now; null for one not placed. */

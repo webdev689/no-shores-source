@@ -32,27 +32,22 @@ const labels = (from: Roster, name: string, place: string | null = 'node-overloo
 
 test('where a player is reads as its place: a node by name and its difficulty, the sea, or away', () => {
   assert.equal(placeWords('node-overlook-social'), 'Overlook');
-  assert.equal(placeWords('passage-continent-1-w2900-z7--run-a1b2c3d4'), 'In the passages · Saltmere');
   assert.equal(
     placeWords('region-dungeon-continent-1-r2-d20420-n1--elite--run-zzzzzzzz'),
     'Saltmere · Dungeon · Elite',
   );
   assert.equal(placeWords('region-dungeon-continent-1-r2-d20420-n1--run-zzzzzzzz'), 'Saltmere · Dungeon');
-  assert.equal(placeWords('node-saltgrass-downs--elite'), 'Saltgrass Downs · Elite difficulty');
-  assert.equal(placeWords('node-saltgrass-downs--abyss'), 'Saltgrass Downs · Abyss difficulty');
-  assert.equal(placeWords('node-saltgrass-downs--rough'), 'Saltgrass Downs · Elite difficulty', 'an old name read');
-  assert.equal(placeWords('node-saltgrass-downs--storm'), 'Saltgrass Downs · Abyss difficulty');
-  assert.equal(placeWords('node-saltgrass-downs--dungeon-0'), 'Saltgrass Downs · Dungeon');
-  assert.equal(placeWords('node-saltgrass-downs--abyss--dungeon-2'), 'Saltgrass Downs · Dungeon · Abyss difficulty');
-  assert.equal(
-    placeWords('node-saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6'),
-    'Saltgrass Downs · Dungeon · Abyss difficulty',
-  );
+  assert.equal(placeWords('node-hollow--elite'), 'Hollow · Elite difficulty');
+  assert.equal(placeWords('node-hollow--abyss'), 'Hollow · Abyss difficulty');
+  assert.equal(placeWords('node-hollow--rough'), 'Hollow · Elite difficulty', 'an old name read');
+  assert.equal(placeWords('node-hollow--storm'), 'Hollow · Abyss difficulty');
+  assert.equal(placeWords('node-hollow--dungeon-0'), 'Playing', 'no dungeon is numbered after a node');
   assert.equal(placeWords('node-krakens-grotto--run-k3j4h5g6'), 'Krakens Grotto · Elite Dungeon');
   const guild = 'node-tern-strand-outpost--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
   assert.equal(placeWords(`${guild}--run-k3j4h5g6`), 'Tern Strand Outpost · Guild dungeon', "a guild's room's run");
   assert.equal(placeWords(`${guild}--abyss--run-k3j4h5g6`), 'Tern Strand Outpost · Guild dungeon · Abyss');
-  assert.equal(placeWords('node-saltgrass-downs--breach-hard--run-k3j4h5g6'), 'Saltgrass Downs · Breach · Hard');
+  assert.equal(placeWords('node-underbough--breach-hard--run-k3j4h5g6'), 'Underbough · Breach · Hard');
+  assert.equal(placeWords('node-underbough'), 'Underbough', 'the town its gate stands in');
   assert.equal(
     placeWords('node-saltworm-warrens--abyss--run-k3j4h5g6'),
     'Saltworm Warrens · Abyss Dungeon of the week',
@@ -140,7 +135,7 @@ test('each player offers what their place in the lists allows, and what cannot b
   assert.ok(!labels(full, 'Ivy').includes('Invite to company'), 'a full company of eight invites no one');
   assert.ok(labels(full, 'Ben').includes('Remove from company'), 'its leader removes');
   assert.ok(!labels(full, 'Ben').includes('Go to them'), 'in the same room');
-  assert.ok(labels(full, 'Cal', 'node-saltgrass-downs').includes('Go to them'), 'a member playing elsewhere');
+  assert.ok(labels(full, 'Cal', 'node-hollow').includes('Go to them'), 'a member playing elsewhere');
   assert.ok(!labels(full, 'Cal', null).includes('Go to them'), 'a member away');
   const atSea = roster({ me: person('Ada', 'sea'), company: { leader: 'Ada', members } });
   assert.ok(labels(atSea, 'Cal', 'sea').includes('Go to them'), 'a member at sea is boarded from the sea too');

@@ -13,7 +13,6 @@ import type { IsleHeld } from './isles.ts';
 import type { NodeInfo } from './worldData.ts';
 import { reachesSolid } from './reach.ts';
 import type { IslePlan } from '../islands/islePlan.ts';
-import resources from '../../../content/gear/resources.json' with { type: 'json' };
 
 /** How far past its coast's reach a ship is offered to go ashore on an island, metres. */
 export const ISLE_OFFER_M = 700;
@@ -152,24 +151,21 @@ export function isleWords(seen: SeenIsle): string {
 }
 
 /** An island as a place on foot, in world metres: its section's ring and its beach's spawns, its middle where the sea
- *  rolled it. */
+ *  rolled it. Its nodes are its own trees, rocks and shrubs, which the room stands with the player's gear. */
 export function isleNode(
   seen: SeenIsle,
-  { ring, spawns, nodes, wrecks }: Pick<IslePlan, 'ring' | 'spawns' | 'nodes' | 'wrecks'>,
+  { ring, spawns, wrecks }: Pick<IslePlan, 'ring' | 'spawns' | 'wrecks'>,
   { continent, seas }: { readonly continent: string; readonly seas: Difficulty },
 ): NodeInfo {
   const place = ([x, y]: Point2): Point2 => [x + seen.at[0], y + seen.at[1]];
-  // Its nodes give the resource of the island whose waters it lies in.
-  const holds = resources.resources.find((each) => each.continent === continent)?.id;
   return {
     id: isleRoomName(seen, seas),
-    kind: 'patrol',
+    kind: 'field',
     name: isleWords(seen).replace(/^a /, 'A '),
     continent,
     ring: ring.map(place),
     spawns: spawns.map(place),
     centre: seen.at,
-    resources: holds ? nodes.map((spot) => ({ at: place(spot), holds })) : [],
     isle: seen.kind,
     wrecks: wrecks.map(([x, y]) => place([x, y])),
   };
@@ -198,7 +194,7 @@ export function dungeonRoomName(seed: string, style: string, continent: string, 
 }
 
 /** The words for the dungeon's door by its style. */
-const DOOR_WORDS: Readonly<Record<string, string>> = {
+export const DOOR_WORDS: Readonly<Record<string, string>> = {
   caverns: 'Enter the caverns',
   crypt: 'Descend into the crypt',
   mines: 'Enter the mine',

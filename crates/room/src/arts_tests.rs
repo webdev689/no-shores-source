@@ -403,16 +403,15 @@ fn wearing_another_art_starts_it_empty_so_no_recharge_runs_at_another_art_s_pace
 fn an_arts_refusal_shares_its_number_with_no_other_answer_the_room_sends() {
     use crate::asks::{
         FALLEN, FIGHTING, INTO_BREACH, MOUNTED, NO_SHIP, NOT_THE_TEST_GROUND, NOT_YET, OUT_OF_REACH, STOCK_FULL,
-        TO_SHIP, TRAVELLED,
+        TO_SHIP,
     };
     use gear::arts::ArtRefusal;
     let answers = [OUT_OF_REACH, NOT_THE_TEST_GROUND, STOCK_FULL, NOT_YET, MOUNTED, FALLEN, FIGHTING, TO_SHIP];
     let answers = answers.into_iter().chain([
         INTO_BREACH,
         NO_SHIP,
-        TRAVELLED,
-        crate::patrol_tasks::PATROL_TAKEN,
         crate::breach::gate::GATE_SHUT,
+        crate::gather::fishing::NO_WATER,
     ]);
     let refused = [
         ArtRefusal::NoSuchArt,

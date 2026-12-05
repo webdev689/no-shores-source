@@ -50,19 +50,20 @@ pub const CRATES: &[CrateRule] = &[
     CrateRule { name: "foes", workspace: &["combat", "movement"], outside: &["libm"], door: false },
     CrateRule { name: "reach", workspace: &[], outside: &[], door: false },
     CrateRule { name: "dungeon", workspace: &[], outside: &[], door: false },
+    CrateRule { name: "fishing", workspace: &[], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule { name: "isle", workspace: &["movement"], outside: &["serde", "serde_json", "libm"], door: false },
-    CrateRule { name: "gear", workspace: &[], outside: &["serde", "serde_json", "libm"], door: false },
+    CrateRule { name: "gear", workspace: &["fishing"], outside: &["serde", "serde_json", "libm"], door: false },
     CrateRule {
-        name: "passage",
-        workspace: &["dungeon", "gear", "isle", "movement"],
+        name: "wilds",
+        workspace: &["isle", "movement"],
         outside: &["serde", "serde_json", "libm"],
         door: false,
     },
     CrateRule {
         name: "room",
         workspace: &[
-            "combat", "dungeon", "foes", "gear", "isle", "land", "movement", "naval", "navmesh", "passage", "reach",
-            "sailing", "sky", "world",
+            "combat", "dungeon", "fishing", "foes", "gear", "isle", "land", "movement", "naval", "navmesh", "reach",
+            "sailing", "sky", "wilds", "world",
         ],
         outside: &["libm"],
         door: false,
@@ -76,14 +77,14 @@ pub const CRATES: &[CrateRule] = &[
     CrateRule {
         name: "room-wasm",
         workspace: &[
-            "combat", "dungeon", "foes", "gear", "isle", "land", "movement", "naval", "passage", "protocol", "room",
-            "sailing", "sky", "world",
+            "combat", "dungeon", "fishing", "foes", "gear", "isle", "land", "movement", "naval", "protocol", "room",
+            "sailing", "sky", "wilds", "world",
         ],
         outside: &["serde", "serde_json"],
         door: true,
     },
     // A tool run at build time: it bakes what the rooms read, so it may use the rules that make the land, and the
-    // dungeons' families of props, which say which of a patrol's props hold things.
+    // dungeons' families of props, which say which props hold things.
     CrateRule {
         name: "bake",
         workspace: &["city", "dungeon", "land", "layout", "world"],

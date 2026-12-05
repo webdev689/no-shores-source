@@ -53,7 +53,7 @@ fn a_boarder_comes_onto_a_hostile_deck_whole_whatever_body_their_character_last_
 /// Overlook's social space as a room on open ground, a section 400 m square round its spawn, and a ledge to stand on.
 fn social() -> Room {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = crate::Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: true };
+    let section = crate::Section { ring, spawns: vec![[0.0, 150.0]], falls_kill: true, fall_zones: Vec::new() };
     let ledge = movement::Block { min_x: 40.0, min_y: 40.0, max_x: 50.0, max_y: 50.0, top: 3.0, bottom: 0.0 };
     let pillar = movement::Block { min_x: -20.0, min_y: -20.0, max_x: -10.0, max_y: -10.0, top: 6.0, bottom: 0.0 };
     let kind = crate::NodeKind::Social;
@@ -124,10 +124,10 @@ fn no_spot_is_kept_from_a_jump_a_fall_or_another_room_and_one_a_body_no_longer_f
     left.players.get_mut(&player).expect("in").fighter.body.mode = movement::Mode::Ground;
     left.players.get_mut(&player).expect("in").standing = crate::Standing::Dead { ticks: 0, fell: true };
     assert_eq!(last(&left), Some(gear::last::Last::Sea), "dead by a fall: as it was");
-    let mut patrol = Room::new(Vec::new(), (0.0, 0.0));
-    let walker = patrol.join().expect("in");
-    assert!(patrol.restore_character(walker, &earlier));
-    let kept = patrol.kept_character(walker).expect("kept");
+    let mut elsewhere = Room::new(Vec::new(), (0.0, 0.0));
+    let walker = elsewhere.join().expect("in");
+    assert!(elsewhere.restore_character(walker, &earlier));
+    let kept = elsewhere.kept_character(walker).expect("kept");
     assert_eq!(
         gear::Character::from_json(&kept).and_then(|character| character.last),
         Some(gear::last::Last::Sea),

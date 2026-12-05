@@ -146,7 +146,7 @@ pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
         AreaKind::Dock => crate::pieces_coast::dock(kit, area, seaward),
         AreaKind::Wreck => crate::pieces_coast::wreck(kit, area, seaward),
         AreaKind::Lighthouse => crate::pieces_coast::lighthouse(kit, area),
-        AreaKind::Gate | AreaKind::Entrance => gate(kit, area, toward),
+        AreaKind::Entrance => gate(kit, area, toward),
         AreaKind::Tower => tower(kit, area),
         AreaKind::Camp => camp(kit, area, toward),
         AreaKind::Wilds | AreaKind::Arena => ground_of_battle(kit, area, area.kind == AreaKind::Arena),
@@ -157,12 +157,16 @@ pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
         AreaKind::Cave => crate::pieces_land::cave(kit, area, toward),
         AreaKind::Hulks => crate::pieces_coast::hulks(kit, area, toward),
         AreaKind::Plot => plot(kit, area),
+        AreaKind::Quay => crate::pieces_harbour::quay(kit, area, seaward),
+        AreaKind::Wharf => crate::pieces_harbour::wharf(kit, area, seaward),
+        AreaKind::Stores => crate::pieces_harbour::stores(kit, area, seaward),
+        AreaKind::Battery => crate::pieces_harbour::battery(kit, area, seaward),
         _ => {}
     }
 }
 
 /// A gate: an arch of stone across the way, a timber palisade either side of it, lanterns at its posts and a
-/// signpost before it, where a patrol area meets an instance (and the instance's own way in).
+/// signpost before it: an instance's way in.
 fn gate(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     let middle = area.at;
     let yaw = yaw_toward(toward);
@@ -184,36 +188,17 @@ fn gate(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     kit.prop(sign, ahead(middle, toward, -7.0, 0.35), yaw + 180.0);
 }
 
-/// A gate's palisade run on from its last stakes until each side meets the rock (`carved`), a stake every 1.1 m while
-/// the floor lasts, 40 m out at the most, so it closes the cleft it stands in.
-pub fn gate_to_rock(kit: &mut Kit, middle: [f64; 2], toward: [f64; 2], carved: &land::sculpts::Sculpts) {
-    let across = [-toward[1], toward[0]];
-    let turn = turn_along(across);
-    for side in [-1.0, 1.0] {
-        let mut along = 3.4 + 9.0 * 1.1;
-        while along < 40.0 {
-            let at = [middle[0] + across[0] * along * side, middle[1] + across[1] * along * side];
-            if carved.floor_distance(at[0], at[1]) > 0.0 {
-                break;
-            }
-            let height = 3.0 + kit.draw() * 0.9;
-            let base = crate::skyline::carved_at(kit, carved, at) - 0.4;
-            let stake = Solid::upright(
-                Shape::Column { sides: 6, top: 0.55 },
-                [at[0], at[1], base],
-                [0.55, 0.55, height],
-                Material::Timber,
-            );
-            kit.solid(stake.turned(turn));
-            along += 1.1;
-        }
-    }
-}
-
 /// A lantern on a post: a timber post, an iron foot, a small flame-lit glass and an iron cap over it.
 pub fn lantern(kit: &mut Kit, at: [f64; 2], height: f64) {
-    kit.stand(Shape::Column { sides: 6, top: 1.0 }, at, [0.16, 0.16, height], 0.0, Material::Timber, 0.3);
-    let top = kit.height(at) - 0.3 + height;
+    let foot = kit.height(at) - 0.3;
+    lantern_on(kit, [at[0], at[1], foot], height);
+}
+
+/// A lantern on a post whose foot stands at `at`'s height: a deck's top.
+pub fn lantern_on(kit: &mut Kit, at: [f64; 3], height: f64) {
+    let post = Solid::upright(Shape::Column { sides: 6, top: 1.0 }, at, [0.16, 0.16, height], Material::Timber);
+    kit.solid(post.turned(0.0));
+    let top = at[2] + height;
     kit.solid(Solid::upright(Shape::Block, [at[0], at[1], top], [0.3, 0.3, 0.05], Material::Iron));
     kit.solid(Solid::upright(
         Shape::Column { sides: 6, top: 0.9 },
@@ -340,7 +325,7 @@ pub fn fire(kit: &mut Kit, at: [f64; 2], across: f64) {
 /// How far apart the wilds' cover is set round its ring, and an arena's, metres.
 const COVER_APART_M: [f64; 2] = [10.0, 8.0];
 
-/// Open ground where public events are fought, or the arena an instance ends in: outcrops and broken walls in a
+/// Open ground with rocks for cover, or the arena an instance ends in: outcrops and broken walls in a
 /// loose ring for cover, set ten metres apart round it (eight in an arena) and a share left out, round a standing
 /// stone that marks the middle. An arena's ring is closer and more whole.
 fn ground_of_battle(kit: &mut Kit, area: &Area, arena: bool) {

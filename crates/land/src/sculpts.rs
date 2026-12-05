@@ -1,4 +1,4 @@
-//! The land a layout carves: round each patrol area's and instance's walkable network (its basins and the canyons
+//! The land a layout carves: round each node's walkable network (its basins and the canyons
 //! between them) the ground is raised into a massif whose faces fall in stepped cliffs to the network's floor, so the
 //! layout's bounds are rock and its ways run through gorges; outcrops (outcrops.rs) stand up inside its basins. A
 //! sculpt only raises the land, never on the sea or within a strand's width of the coast, and fades back into the

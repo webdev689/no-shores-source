@@ -1,8 +1,7 @@
 //! Where each area of a brief stands: every kind scores the land by what it wants (flat ground for a hamlet, a
 //! summit for a tower, the shore for a dock, a river bank for a mill), the areas keep their distance from one another
-//! and spread over the claim, so a patrol area holds a point of interest every couple of hundred metres.
+//! and spread over the claim.
 
-use crate::Link;
 use crate::brief::{AreaKind, Brief};
 use crate::field::{CELL_M, Field, Water, distance};
 use land::exact::rand01;
@@ -16,13 +15,6 @@ pub struct Area {
     pub name: String,
     pub at: [f64; 2],
     pub radius: f64,
-    /// For a gate, the id of the node it leads to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub leads_to: Option<String>,
-    /// For a gate, whether it crosses to another patrol area of the island (`crossings::add`); written only when it
-    /// does.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub crosses: bool,
 }
 
 /// The least open ground between two areas' reaches, metres.
@@ -59,9 +51,11 @@ pub fn radius_of(kind: AreaKind, blocks: u8) -> f64 {
         AreaKind::Graveyard | AreaKind::Coven | AreaKind::Wilds | AreaKind::Arena => 65.0,
         AreaKind::Quarry | AreaKind::Bones | AreaKind::Causeway => 55.0,
         AreaKind::Camp | AreaKind::Mill | AreaKind::Landing | AreaKind::Breach => 48.0,
-        AreaKind::Dock | AreaKind::Wreck | AreaKind::Shrine | AreaKind::Entrance | AreaKind::Gate => 40.0,
+        AreaKind::Dock | AreaKind::Wreck | AreaKind::Shrine | AreaKind::Entrance => 40.0,
         AreaKind::Tower | AreaKind::Lighthouse | AreaKind::Cave => 30.0,
         AreaKind::Plot => PLOT_REACH_M,
+        AreaKind::Quay | AreaKind::Wharf | AreaKind::Stores => 34.0,
+        AreaKind::Battery => 30.0,
     }
 }
 
@@ -94,7 +88,8 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
     let flat = |most: f64| (1.0 - land.relief / most).max(0.0);
     let high = (land.prominence / 25.0).clamp(-1.0, 1.0);
     let edge_ok = land.inside >= radius * 0.85;
-    let wet_kind = matches!(kind, AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway);
+    let wet_kind =
+        matches!(kind, AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway | AreaKind::Quay | AreaKind::Wharf);
     if !edge_ok || !(land.dry || wet_kind) {
         return None;
     }
@@ -118,10 +113,14 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
         AreaKind::Quarry | AreaKind::Cave => {
             bell(land.slope, 0.35, 0.9, 0.3) * 0.7 + (land.relief / 20.0).min(1.0) * 0.3
         }
-        AreaKind::Entrance | AreaKind::Gate => flat(8.0),
+        AreaKind::Entrance => flat(8.0),
         AreaKind::Plot => flat(4.0) * 0.8 + 0.2 * (1.0 - land.slope * 4.0).max(0.0),
         // A hollow: flat, and kept off ground higher than the land round it.
         AreaKind::Breach => flat(8.0) * 0.6 + (0.4 - high.max(0.0) * 0.4),
+        AreaKind::Quay | AreaKind::Wharf | AreaKind::Battery => {
+            bell(land.to_sea, 0.0, 40.0, 40.0) * 0.7 + flat(6.0) * 0.3
+        }
+        AreaKind::Stores => flat(8.0) * 0.7 + bell(land.to_sea, 40.0, 200.0, 200.0) * 0.3,
     };
     (score > 0.0).then_some(score)
 }
@@ -130,7 +129,7 @@ fn wants(kind: AreaKind, land: &Reading, radius: f64) -> Option<f64> {
 fn seats(kind: AreaKind, land: &Reading) -> bool {
     match kind {
         AreaKind::Quarry | AreaKind::Cave => land.slope < 1.4,
-        AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway => true,
+        AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway | AreaKind::Quay | AreaKind::Wharf => true,
         _ => land.slope < 0.35,
     }
 }
@@ -223,10 +222,7 @@ pub fn place(
 /// Whether an area of a kind stands only where a way reaches it from the first: all but those at the claim's edge or
 /// in the water, whose ways come in from outside it or are bridged.
 fn needs_a_way(kind: AreaKind) -> bool {
-    !matches!(
-        kind,
-        AreaKind::Landing | AreaKind::Gate | AreaKind::Entrance | AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway
-    )
+    !matches!(kind, AreaKind::Landing | AreaKind::Entrance | AreaKind::Dock | AreaKind::Wreck | AreaKind::Causeway)
 }
 
 /// The cells a way is laid to from `from` (`paths::find`'s ground): dry land or a river, no steeper than a stepped way
@@ -266,21 +262,15 @@ fn reached_from(field: &Field, from: [f64; 2]) -> Vec<bool> {
     reached
 }
 
-/// Places a brief's areas (a hamlet's reach by the blocks its brief names). A patrol area's landing comes
-/// first, on the seaward side, then a gate at the edge toward each instance it leads to, then the brief's other areas;
-/// an outpost site's landing too, then its plot near it.
-/// An instance's entrance comes first, at the edge toward its patrol area, and each later area lies further on.
-pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Link], seed: u32) -> Vec<Area> {
+/// Places a brief's areas (a hamlet's reach by the blocks its brief names). An outpost site's landing comes first, on
+/// the seaward side, then its plot near it and the brief's other areas. An instance's entrance comes first, at its
+/// seaward edge, and each later area lies further on; a harbour's areas stand in its frame (`harbour_frame`).
+pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, seed: u32) -> Vec<Area> {
     let mut areas: Vec<Area> = Vec::new();
-    let put = |areas: &mut Vec<Area>,
-               kind: AreaKind,
-               name: &str,
-               blocks: u8,
-               leads_to: Option<String>,
-               pull: &dyn Fn([f64; 2]) -> f64| {
+    let put = |areas: &mut Vec<Area>, kind: AreaKind, name: &str, blocks: u8, pull: &dyn Fn([f64; 2]) -> f64| {
         let radius = radius_of(kind, blocks);
         if let Some(at) = place(field, kind, radius, areas, seed ^ areas.len() as u32, pull) {
-            areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to, crosses: false });
+            areas.push(Area { kind, name: name.to_owned(), at, radius });
         }
     };
     let span = field.columns.max(field.rows) as f64 * CELL_M;
@@ -290,7 +280,7 @@ pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Li
             1.5 * (1.0 - distance(at, towards) / span).max(0.0) - inside / 150.0
         }
     };
-    if matches!(node.kind, NodeKind::Patrol | NodeKind::Outpost) {
+    if node.kind == NodeKind::Outpost {
         if let Some(landing) = brief.areas.iter().find(|area| area.kind == AreaKind::Landing) {
             // Players come ashore from the sea, so the landing lies on the claim's seaward side.
             let (middle, seaward) = (crate::middle_of(node), field.seaward);
@@ -298,10 +288,7 @@ pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Li
                 let ahead = (at[0] - middle[0]) * seaward[0] + (at[1] - middle[1]) * seaward[1];
                 (ahead / (span * 0.35)).clamp(-1.0, 1.0)
             };
-            put(&mut areas, AreaKind::Landing, &landing.name, 0, None, &shoreward);
-        }
-        for link in links.iter().filter(|link| !link.patrol) {
-            put(&mut areas, AreaKind::Gate, "", 0, Some(link.id.clone()), &edge_pull(link.towards));
+            put(&mut areas, AreaKind::Landing, &landing.name, 0, &shoreward);
         }
         // A plot lies near the landing, the ground a guild builds on in reach of its ships.
         let landing = areas.first().filter(|area| area.kind == AreaKind::Landing).map(|area| area.at);
@@ -311,26 +298,109 @@ pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Li
         for brief_area in brief.areas.iter().filter(|area| area.kind != AreaKind::Landing) {
             let pull: &dyn Fn([f64; 2]) -> f64 =
                 if brief_area.kind == AreaKind::Plot { &near_landing } else { &|_| 0.0 };
-            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, pull);
+            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), pull);
         }
+    } else if let Some(framed) = harbour_frame(node, field, brief) {
+        return framed;
     } else {
         let entrance = brief.areas.iter().find(|area| area.kind == AreaKind::Entrance);
-        // One its region gives no patrol area is landed at from the sea, so its way in lies on its seaward side.
+        // It is landed at from the sea, so its way in lies on its seaward side.
         let seaward =
             [crate::middle_of(node)[0] + field.seaward[0] * span, crate::middle_of(node)[1] + field.seaward[1] * span];
-        let towards = links.first().map_or(seaward, |link| link.towards);
         let name = entrance.map_or("The Way In", |area| area.name.as_str());
-        put(&mut areas, AreaKind::Entrance, name, 0, links.first().map(|link| link.id.clone()), &edge_pull(towards));
+        put(&mut areas, AreaKind::Entrance, name, 0, &edge_pull(seaward));
         let later: Vec<_> = brief.areas.iter().filter(|area| area.kind != AreaKind::Entrance).collect();
         for (order, brief_area) in later.iter().enumerate() {
             let Some(start) = areas.first().map(|area| area.at) else { break };
             // Each area of an instance lies further on than the last, so the way through it runs one way.
             let share = (order + 1) as f64 / later.len() as f64;
             let ahead = move |at: [f64; 2]| 1.2 * (1.0 - (distance(at, start) / (span * 0.55) - share).abs()).max(0.0);
-            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), None, &ahead);
+            put(&mut areas, brief_area.kind, &brief_area.name, brief_area.blocks.unwrap_or(1), &ahead);
         }
     }
     areas
+}
+
+/// Where each of a harbour's areas stands in its frame: how far along the shore from the quay, as a share of the
+/// shore's width (to the right of it positive, looking out to sea), and how far in from the waterline, metres (out past
+/// it, negative) and a share of the claim's depth inland. Its quay, wharf and fort stand at the water, as far in or out
+/// as their pieces are built to (`pieces_harbour`); its stores, yard and gate behind them, so the way through it runs
+/// down to the water from the gate, by the wharf to the quay and along the strand on to the fort.
+fn frame_of(kind: AreaKind) -> Option<(f64, f64, f64)> {
+    use crate::pieces_harbour::{FORT_IN_M, QUAY_IN_M, STRAND_IN_M};
+    match kind {
+        AreaKind::Quay => Some((0.0, QUAY_IN_M, 0.0)),
+        AreaKind::Wharf => Some((-0.3, STRAND_IN_M, 0.0)),
+        AreaKind::Battery => Some((0.3, FORT_IN_M, 0.0)),
+        AreaKind::Stores => Some((-0.18, 0.0, 0.3)),
+        AreaKind::Camp => Some((0.08, 0.0, 0.52)),
+        AreaKind::Entrance => Some((0.0, 0.0, 0.9)),
+        _ => None,
+    }
+}
+
+/// A harbour instance's areas, laid in its frame (`frame_of`) square to the world (`pieces_harbour::square`), not
+/// scored: measured from the waterline straight out to sea from the claim's middle, along the strand behind it, and
+/// inland to the claim's far edge. None for a brief with no quay, a claim with no way to the sea or no sea in the
+/// field, or an area its frame puts where it cannot stand: a piece at the water whose way in lies outside the claim, or
+/// one inland too near its edge. That leaves the areas to be scored.
+fn harbour_frame(node: &Node, field: &Field, brief: &Brief) -> Option<Vec<Area>> {
+    if !brief.areas.iter().any(|area| area.kind == AreaKind::Quay) || field.seaward == [0.0, 0.0] {
+        return None;
+    }
+    let seaward = crate::pieces_harbour::square(field.seaward);
+    let (inland, along) = ([-seaward[0], -seaward[1]], [-seaward[1], seaward[0]]);
+    let inside = |at: [f64; 2]| field.inside[field.nearest(at[0], at[1])];
+    let ahead = |from: [f64; 2], way: [f64; 2], by: f64| [from[0] + way[0] * by, from[1] + way[1] * by];
+    let march = |from: [f64; 2], way: [f64; 2]| {
+        let steps = (1..400).map(|step| ahead(from, way, f64::from(step) * 4.0));
+        steps.take_while(|&at| inside(at) > 0.0).last().unwrap_or(from)
+    };
+    // The waterline, cell by cell out from the claim's middle, then between the last dry cell and the first at sea as
+    // their heights fall through the sea's level.
+    let (column, row) = field.cell_of(crate::middle_of(node)[0], crate::middle_of(node)[1])?;
+    let start = field.centre(column, row);
+    let mut dry = (start, field.height[field.index(column, row)]);
+    let waterline = (1..400).find_map(|step| {
+        let at = ahead(start, seaward, f64::from(step) * CELL_M);
+        let Some((column, row)) = field.cell_of(at[0], at[1]) else { return Some(None) };
+        let (index, (from, high)) = (field.index(column, row), dry);
+        if field.water[index] != Water::Sea {
+            dry = (at, field.height[index]);
+            return None;
+        }
+        let low = field.height[index];
+        let share = if high > low { (high / (high - low)).clamp(0.0, 1.0) } else { 0.5 };
+        Some(Some(ahead(from, seaward, share * CELL_M)))
+    })??;
+    // The strand's width measured along the row the quay's way in comes along, well inside the claim.
+    let behind = crate::pieces_harbour::QUAY_IN_M + 10.0;
+    let row = ahead(waterline, inland, behind);
+    let (west, east) = (march(row, [-along[0], -along[1]]), march(row, along));
+    let width = distance(west, east);
+    let middle = [(west[0] + east[0]) / 2.0, (west[1] + east[1]) / 2.0];
+    let base = ahead(middle, seaward, behind);
+    let depth = distance(base, march(middle, inland));
+    let mut areas = Vec::new();
+    for brief_area in &brief.areas {
+        let (share, metres, deep) = frame_of(brief_area.kind)?;
+        let at = ahead(ahead(base, along, share * width), inland, metres + deep * depth);
+        let radius = radius_of(brief_area.kind, 0);
+        let kind = brief_area.kind;
+        let area = Area { kind, name: brief_area.name.clone(), at, radius };
+        // A piece at the water reaches past the claim's seaward edge, its way in on the strand within it; inland an
+        // area stands well within it.
+        let stands = if deep == 0.0 {
+            inside(crate::pieces_harbour::way_in(&area, seaward).unwrap_or(at)) > 0.0
+        } else {
+            inside(at) >= radius * 0.5
+        };
+        if !stands {
+            return None;
+        }
+        areas.push(area);
+    }
+    Some(areas)
 }
 
 #[cfg(test)]
@@ -355,14 +425,7 @@ mod tests {
                 field.water[at] = Water::Sea;
             }
         }
-        let landing = Area {
-            kind: AreaKind::Landing,
-            name: "The Landing".into(),
-            at: [-120.0, 0.0],
-            radius: 48.0,
-            leads_to: None,
-            crosses: false,
-        };
+        let landing = Area { kind: AreaKind::Landing, name: "The Landing".into(), at: [-120.0, 0.0], radius: 48.0 };
         let east = |at: [f64; 2]| at[0] / 100.0;
         let hulks = place(&field, AreaKind::Hulks, 30.0, std::slice::from_ref(&landing), 3, &east).expect("a place");
         assert!(hulks[0] < -16.0, "on the landing's side of the sea, at {hulks:?}");

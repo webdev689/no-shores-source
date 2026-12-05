@@ -75,7 +75,10 @@ fn the_dresses_read_whole_with_one_start_a_part_and_a_price_on_every_one_sold() 
     assert_eq!(ids.len(), dresses().len(), "no id twice");
     for found in dresses() {
         assert!(
-            matches!(found.source, Source::Start | Source::Sold { aurem: 1.., .. } | Source::Faction { .. }),
+            matches!(
+                found.source,
+                Source::Start | Source::Sold { aurem: 1.., .. } | Source::Faction { .. } | Source::Angler
+            ),
             "{}: {:?}",
             found.id,
             found.source
@@ -89,7 +92,11 @@ fn the_guns_finish_comes_last_in_the_file_as_built_then_sold_by_rarity_as_the_ot
     let ids: Vec<&str> = guns.iter().map(|found| found.id.as_str()).collect();
     assert_eq!(ids, ["ships_iron", "blackened_iron", "bronze", "brass", "gunmetal", "gilt"]);
     let first = dress_number("ships_iron").map(usize::from).expect("a dress");
-    assert_eq!(first + guns.len(), dresses().len(), "after every other dress, so no number moves");
+    let after = &dresses()[first + guns.len()..];
+    assert!(
+        after.iter().all(|found| found.source == Source::Angler),
+        "after every dress before them, so no number moves"
+    );
     assert_eq!(built(Part::Guns), "ships_iron");
     let sold: Vec<(Rarity, u32, u8)> = guns[1..]
         .iter()
@@ -316,7 +323,7 @@ fn one_who_pledged_before_the_harbourmasters_task_takes_the_sloop_at_the_counter
     let mut character = Character::starting();
     assert_eq!(ask(&mut character, ShipAsk::Buy { hull: SLOOP }), Err(Refusal::NotSold), "the welcome hands it over");
     assert!(character.ask(Ask::Pledge { faction: 1 }, AT_COUNTER, &DICE).is_ok(), "a house pledged early");
-    assert!(!character.has_ship(), "the opening's task is off their road, and no ship came with the pledge");
+    assert!(!character.has_ship(), "the opening's task is off their quest, and no ship came with the pledge");
     assert!(ask(&mut character, ShipAsk::Buy { hull: SLOOP }).is_ok());
     assert_eq!(character.sailed_hull(), Some(SLOOP));
     assert_eq!(character.all_fitted().count(), 4, "fitted as the welcome's Sloop is");

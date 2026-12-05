@@ -20,18 +20,31 @@ const STOCKS: readonly { readonly glyph: Exclude<Glyph, 'item'>; readonly rule: 
   {
     glyph: 'weapon-essence',
     rule: 'weapon_essence',
-    from: "Dismantling a fine weapon, the week's first Elite and Abyss clears and the Breach's chests give it.",
+    from:
+      "Dismantling a fine weapon, the week's first Elite and Abyss clears, a Playlist's third clear each week, " +
+      "the day's first waves beaten in Underbough's forest and the Breach's chests give it.",
   },
   {
     glyph: 'armor-essence',
     rule: 'armor_essence',
-    from: "Dismantling fine armour, the week's first Elite and Abyss clears and the Breach's chests give it.",
+    from:
+      "Dismantling fine armour, the week's first Elite and Abyss clears, a Playlist's third clear each week, " +
+      "the day's first waves beaten in Underbough's forest and the Breach's chests give it.",
   },
   {
     glyph: 'fruit',
     rule: 'fruit',
     from: 'Grows as you play past level 20; eaten, it grows every piece you wear.',
   },
+];
+
+/** Where each of the ship's materials comes from, in `SHIP_MATERIALS`' order: the three common ones are also the
+ *  most common draw of an island's trees, plants and rocks (`content/lifeskills/tables.json`). */
+const SHIP_FROM = [
+  'Felled from trees ashore and found at sea; dismantling a module gives some back.',
+  'Reaped from plants ashore and found at sea; dismantling a module gives some back.',
+  'Quarried from rock ashore and found at sea; dismantling a module gives some back.',
+  'Found at sea; dismantling a module gives some back.',
 ];
 
 /** One material as a thing held or not; `rule` is its name in the rules' `material:<name>` key. */
@@ -76,7 +89,7 @@ export function materialSections(context: CompendiumContext): Section[] {
           'aurem',
           'Aurem',
           gear?.aurem ?? 0,
-          'Paid by bounties, missions, public events and every sale; spent at every counter.',
+          'Paid by kills, gathers, chests and searches, bounties, missions and every sale; spent at every counter.',
           glyph('aurem'),
         ),
         material(
@@ -113,7 +126,7 @@ export function materialSections(context: CompendiumContext): Section[] {
           `resource:${resources.resources[index]?.id ?? ''}`,
           resourceName(index),
           gear?.resources[index] ?? 0,
-          `${resourceWords(index)} Gathered in its island's patrol areas.`,
+          `${resourceWords(index)} Gathered with the life skills, most on its own island; chests and searches hold it too.`,
           glyph('resource', index),
         ),
       ),
@@ -127,7 +140,7 @@ export function materialSections(context: CompendiumContext): Section[] {
           `ship:${name.toLowerCase()}`,
           name,
           gear?.ship?.stocks[index] ?? 0,
-          'Found at sea; dismantling a module gives some back.',
+          SHIP_FROM[index] ?? '',
           glyph(which),
         ),
       ),

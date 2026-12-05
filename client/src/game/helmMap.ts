@@ -39,8 +39,6 @@ export interface HelmMapContext {
   /** Why each difficulty's seas are shut to the player by their level, by tier (null where open). */
   readonly shut: () => readonly (string | null)[];
   readonly sail: (to: Point2, travel: MapWater | null) => void;
-  /** On foot, fast travels to the landing zone the land's map picked, by its number. */
-  readonly travel?: (zone: number) => void;
   readonly made: (map: HeldMap) => void;
   readonly quest?: () => readonly string[];
 }
@@ -88,7 +86,6 @@ export class HelmMap {
     made.sailKey = () => boundWord('confirm');
     made.noKey = () => (PHONE.on ? '' : BINDS.device === 'pad' ? 'B' : 'Escape');
     made.regions.names = ISLANDS;
-    made.landTravel.travelled = (zone) => this.context.travel?.(zone);
     made.onLowered((sail, travel) => {
       if (this.onLand) return;
       this.sea()?.view.fromHelm();
@@ -145,7 +142,7 @@ export class HelmMap {
   }
 
   /** A key pressed: the map's own while it is up (on land its own key, `n` here, lowers it as Escape does; `legend`
-   *  hides or shows its legend; `next` and `previous` pick a landing zone); Escape turns back on the way down to the
+   *  hides or shows its legend); Escape turns back on the way down to the
    *  helm before it is raised, and on land Escape or its key before it rises, every other key held meanwhile; answers
    *  whether the key was taken. */
   key(key: string): boolean {
@@ -153,7 +150,6 @@ export class HelmMap {
       if (key === 'escape' || (key === 'n' && this.onLand)) this.map.escape();
       else if (key === 'enter') this.map.setSail();
       else if (key === 'legend') this.map.legend.toggle();
-      else if (key === 'next' || key === 'previous') this.map.landTravel.step(key === 'next' ? 1 : -1);
       return true;
     }
     if (this.landWanted) {

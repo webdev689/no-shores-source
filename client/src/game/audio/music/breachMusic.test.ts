@@ -13,9 +13,9 @@ import {
 import { BREACH_EVENT } from '../../../network/breachMessages.ts';
 import { hearBreach, momentOf } from './breachHearing.ts';
 
-/** A Breach's run as the page hears it: the Saltgrass Downs' climate, no sky underground. */
+/** A Breach's run as the page hears it: its gate's zone's climate, no sky underground. */
 const RUN: Hearing = {
-  place: { kind: 'island', climate: 'temperate-coast', node: 'patrol' },
+  place: { kind: 'island', climate: 'temperate-coast', node: 'field' },
   dead: false,
   health: 1,
   struck: false,
@@ -108,11 +108,15 @@ test("an encounter's foes bring its own song's layers, not the island family's, 
     'vale-mending-cadence',
   );
   assert.equal(songOf(scores, { kind: 'breach', song: 'ways' })?.name, 'vale-ways');
-  const gate = { ...RUN, place: { kind: 'island', climate: 'temperate-coast', node: 'patrol' } } as const;
+  const gate = { ...RUN, place: { kind: 'social', climate: 'temperate-coast' } } as const;
   const waking = run(
     times(5, { ...gate, breach: { run: false, song: 'waking', boss: null, piece: 2 }, least: 'tension' }),
   );
-  assert.deepEqual(waking.cue, { kind: 'breach', song: 'waking' }, 'the Waking at the gate');
+  assert.deepEqual(
+    waking.cue,
+    { kind: 'breach', song: 'waking' },
+    "the Waking at the gate, in its town's social space",
+  );
 });
 
 test('the Scrivener and the Steward play their own scores, the Steward even before it is engaged', () => {
@@ -158,7 +162,7 @@ test("a Breach's moment plays the sting of the encounter it is of, not of where 
   assert.equal(momentOf([told(BREACH_EVENT.cleared, 0)]), null, "the zone's word of another company's clear");
   assert.equal(momentOf([told(BREACH_EVENT.begun, 5)]), 5);
   assert.equal(momentOf([told(BREACH_EVENT.rewritten, 2)]), null, 'no encounter in it');
-  const gate = { ...RUN, place: { kind: 'island', climate: 'temperate-coast', node: 'patrol' } } as const;
+  const gate = { ...RUN, place: { kind: 'island', climate: 'temperate-coast', node: 'field' } } as const;
   // The Spire woken, or the holders gone, on the very frame the room tells the Waking won or wiped.
   const won = hearBreach({ ...SEEN, gate: true, heldBy: true, woken: true }, PLAN, null, true, [
     told(BREACH_EVENT.won, 0),
@@ -190,7 +194,7 @@ test("a Breach's moment plays the sting of the encounter it is of, not of where 
   const cleared = hearBreach(SEEN, PLAN, 'court', true, [told(BREACH_EVENT.won, 5)]);
   assert.deepEqual(askedSting('victory', inRun({}, { breach: cleared })), { kind: 'fallen', boss: 'steward' });
   assert.equal(stingOf(overlookScores(), { kind: 'fallen', boss: 'steward' })?.name, 'vale-steward-cleared');
-  // A public event's moment in the hollow, while the company holds the Waking, is the island's.
+  // A moment in the hollow, while the company holds the Waking, is the island's.
   const holding = hearBreach({ ...SEEN, gate: true, heldBy: true }, PLAN, null, true);
   assert.deepEqual(askedSting('victory', { ...gate, breach: holding }), {
     kind: 'victory',

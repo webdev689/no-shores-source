@@ -78,9 +78,9 @@ test('each change to a task is told aloud, as the page’s status region told it
 });
 
 const carry = (count: number, done = false): Quest => ({
-  name: 'The Fissure',
-  task: 'The High Downs',
-  steps: [{ text: 'Carry shards to the fissure', count, done, keys: ['E'] }],
+  name: 'The Long Haul',
+  task: 'The High Field',
+  steps: [{ text: 'Carry shards to the cart', count, done, keys: ['E'] }],
 });
 
 test('two quests read alike only when every word, count, key and tick is the same', () => {
@@ -91,7 +91,7 @@ test('two quests read alike only when every word, count, key and tick is the sam
   assert.ok(!sameQuest(carry(3), carry(3, true)), 'a step met');
   assert.ok(!sameQuest(carry(3), { ...carry(3), steps: [] }), 'a step gone');
   assert.ok(
-    !sameQuest(carry(3), { ...carry(3), steps: [{ text: 'Carry shards to the fissure', count: 3 }] }),
+    !sameQuest(carry(3), { ...carry(3), steps: [{ text: 'Carry shards to the cart', count: 3 }] }),
     'a key gone',
   );
 });
@@ -100,8 +100,8 @@ test('a chest’s ticking clock is drawn afresh each second, and said only at th
   const said: string[] = [];
   const page = globalThis as unknown as Record<string, unknown>;
   const chest = (clock: number): Quest => ({
-    name: 'The Fissure',
-    task: 'The High Downs',
+    name: 'The Long Haul',
+    task: 'The High Field',
     steps: [{ text: 'Open your chest', clock }],
   });
   try {
@@ -110,7 +110,7 @@ test('a chest’s ticking clock is drawn afresh each second, and said only at th
     tracker.show(chest(109), 0);
     tracker.show(chest(108), 1);
     tracker.show(chest(107), 2);
-    assert.deepEqual(said, ['The Fissure: The High Downs']);
+    assert.deepEqual(said, ['The Long Haul: The High Field']);
     assert.ok(!sameQuest(chest(109), chest(108)), 'redrawn as it ticks');
     const words = JSON.stringify(tracker.node({ width: 1280, height: 720 }, 3, true));
     assert.ok(words.includes('Open your chest') && words.includes('1:47'), words);
@@ -142,33 +142,23 @@ test('a clock is told as it starts, each 30 s, and each of its last 10 s; a ward
     'Run the road 0:30',
     ...[10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map((seconds) => `Run the road 0:${String(seconds).padStart(2, '0')}`),
   ]);
-  const ward = (share: number): Quest => ({ name: 'Road', task: 'Hold', steps: [{ text: 'The glass', share }] });
-  const told: string[] = [];
-  page['document'] = { ariaNotify: (words: string) => told.push(words) };
-  const holding = new TaskTracker();
-  for (const share of [1, 0.98, 0.9, 0.74, 0.7, 0.5, 0.49]) holding.show(ward(share), 0);
-  delete page['document'];
-  assert.deepEqual(told, ['Road: Hold', 'The glass 74%', 'The glass 50%']);
   assert.equal(toldChange({ text: 'A', count: '1/4' }, { text: 'A', count: '2/4' }), true, 'a count is told');
 });
 
-test('a step shows its clock as m:ss and its share as a percentage where a count stands', () => {
+test('a step shows its clock as m:ss where a count stands', () => {
   const tracker = new TaskTracker();
   tracker.show(
     {
       name: 'Road',
       task: 'Run',
-      steps: [
-        { text: 'Run', clock: 84.2 },
-        { text: 'Hold', share: 0.641 },
-      ],
+      steps: [{ text: 'Run', clock: 84.2 }],
     },
     0,
   );
   const words = lay(tracker.node({ width: 1280, height: 720 }, 0, true)).flatMap((laid) =>
     laid.node.text ? [String(laid.node.text.words)] : [],
   );
-  assert.ok(words.includes('1:25') && words.includes('64%'), words.join(' | '));
+  assert.ok(words.includes('1:25'), words.join(' | '));
 });
 
 test('a step’s way stands under its words while it is not met, and a new way redraws the tracker', () => {
@@ -184,10 +174,10 @@ test('a step’s way stands under its words while it is not met, and a new way r
     tracker.show(tailing('Hold M to return to your ship'), 0);
     const words = JSON.stringify(tracker.node({ width: 1280, height: 720 }, 1, true));
     assert.ok(words.includes('Hold M to return to your ship'), words);
-    assert.ok(!sameQuest(tailing('Hold M to return to your ship'), tailing('Sail to Saltgrass Downs')));
-    tracker.show(tailing('Sail to Saltgrass Downs', true), 2);
+    assert.ok(!sameQuest(tailing('Hold M to return to your ship'), tailing('Sail to the Hollow')));
+    tracker.show(tailing('Sail to the Hollow', true), 2);
     const met = JSON.stringify(tracker.node({ width: 1280, height: 720 }, 3, true));
-    assert.ok(!met.includes('Sail to Saltgrass Downs'), 'no way under a step met');
+    assert.ok(!met.includes('Sail to the Hollow'), 'no way under a step met');
   } finally {
     delete page['document'];
   }

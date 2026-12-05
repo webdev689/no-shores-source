@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { GUILD_BOUNTIES, bountiesOf, weekOf, weekStart } from '../../client/src/game/guild/guildLaw.ts';
+import { GUILD_BOUNTIES, bountiesOf } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf, weekStart } from '../../client/src/game/weekClock.ts';
 import { accounts } from './accountsForTests.ts';
 import { characters } from './characters.ts';
 import { guildTold } from './guildWeeks.ts';

@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-26
-status: in force
+status: replaced
 ---
 # The Passages' New Interface Says Less and Reads Better
 
@@ -14,3 +14,5 @@ panel, the lamp's prompt, the tracker's words and Lanternfall's card.
 
 - **The passages' interface carries less text**, and **is improved overall** ([[Passages]], [[Interface]]); how is
   Claude's, under the passages' autonomy ([[Passages as Claude Builds Them]]).
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the passages go.

@@ -38,8 +38,8 @@
           "text": "The Old Beacon stands on the highest ground of the Saltgrass Downs, where the turf thins and the chalk shows through like bone. No fire has burned in it in living memory. The shepherds say their grandmothers never saw it lit, and that their grandmothers' grandmothers said the same, and that nobody up there ever thought to ask what it was built to burn.\n\nWe keep our rolls in the dry room under its stair, and our storm-glass in the racks at the top, where the wind comes in from every side at once and the whole tower hums like a struck pot. A roll is a strip of oiled linen as long as a tall man. Every caller who climbs the Beacon for the first time writes on it the weather that day and what the storm did, and then what it cost them. Then the roll goes back into the chest, and the next caller writes below. Nobody remembers the chest empty, and for all the linen in it, it has never been full.\n\nNobody agrees who raised the Beacon. The Downs folk say giants built it to see over the sea. The salt-wives at Shingle Landing say it was a lighthouse for a sea that once came this far inland, and they will show you shells pressed into the chalk to prove it. Our oldest roll begins with this.\n\n> The stone was here before the storm, and the storm was here before us.\n\nEvery caller learns the first rule on these stairs. *Climb before you walk.* Lightning loves a height. A caller who sits on low ground waiting for the storm to come to them can wait their whole life.\n\n~\n\n*Below, in Arlo's hand.*\n\nYou found the racks empty and the chest standing open. They took the glass, and a good many of the rolls with it. Pell's knife was stuck in the floorboards by the door. He does not take that knife off his belt to eat or to sleep, so he left it there for somebody to find.\n\nFind what they took, and get the glass back before you trouble about the rolls.\n\n*Arlo Kestrel, keeper of the rolls*",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "climb-old-beacon"
+            "quest": "stormcallers-quest",
+            "task": "search-the-dead"
           }
         },
         {
@@ -48,8 +48,8 @@
           "text": "After a great storm the tide pools under the cliffs grow glass. It comes up out of the brine overnight, clear and square-edged as salt, and it is warm when you lift it out, warmer than any sun could make it. Some pieces hum against your palm like a bee held in a fist. The salt-wives call it *storm-tears* and sell it to travellers as charms against drowning. We call it *brineglass*, and we do not sell it.\n\nMost of it dies within a day. The warmth goes, then the hum, and you are holding a pebble. A few pieces keep it. Those we carry up to the Beacon and set in the racks, and a held piece will keep its storm for a season or more. Turn it in your hand and you can tell which way the weather is coming by which face of it is warm.\n\nNo one has ever seen brineglass made. It is there after the storm, the way the tide leaves wrack. Some years there is none at all, though the storms blow as hard as ever. One roll, very old, says that after a storm with red in its lightning the pools were full of brineglass that was black, and cold, and the caller who found it carried every piece out past the rocks and gave it to the sea. She does not say why. She says it was the right thing to do, and that she did not sleep for three nights after, and that on the third night she heard it, out past the rocks, settling.\n\nOur storm-glass, the great one, is as long as a forearm and as thick as a wrist. Every roll that mentions it names a different finder. None says it has ever gone cold.\n\n~\n\nThe Tithe weighed it on a grain scale. We found the scale in their barns with the glass still sitting in the pan, and a chalk mark on the beam: *one tenth, owed.* Our rolls were there too, stuffed in a feed sack, unread. They had taken a tenth of everything that came out of the pools that season.\n\nThat is our glass. Feel it hum. Now climb, as high as you can.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "take-back-storm"
+            "quest": "stormcallers-quest",
+            "task": "search-the-dead"
           }
         },
         {
@@ -58,8 +58,8 @@
           "text": "Three rolls tell how the Storm came to the first of us. They are kept together, tied with the same cord, and nobody unties it but the keeper.\n\n**The first roll** says her name was Wenna Kestrel, and that she was a shepherd on the Downs. A storm caught her flock on the high ground, and she climbed the Old Beacon to see where the sheep had run. The lightning struck the stone while she stood on it. It went into her, and it stayed. She walked down the stairs with sparks crawling in her hair, and the sheep came back to her out of the rain, every one, because they could see her from the far side of the Downs.\n\n**The second roll** says her name was Merrow Vane, a salt-wife whose husband had drowned off the Landing. She took a piece of brineglass up onto the High Downs in the worst storm of the year and held it up to curse the sky for taking him. Instead of striking her, the storm answered her. She came down with the glass still in her fist and the storm still in the glass, and she never cursed it again.\n\n**The third roll** gives no names at all. It says two sisters stood back to back on the High Downs with one glass held up between them. The storm came down and chose one of them. The other walked to Shingle Landing the next morning, took a boat, and was not seen on Saltmere again.\n\nThe three rolls are in the same hand. The ink is the same age. The Kestrels say it is Wenna's own hand, and that she wrote the story three ways to see which the storm liked best. Others in the house say it is not Wenna's hand at all, and will not say whose it is. I have held all three up to the window, one over another, and the letters lie on each other like the same footprint walked three times.\n\nLaid side by side, they agree on this much.\n\n*A storm, and a height, and glass held up into it, and the storm deciding, while someone stood very still and let it.*\n\n~\n\nThat is what you did on the High Downs. No house owns the Storm, ours included. It goes to whoever climbs up to meet it and holds still while it makes up its mind, and it has made up its mind about you. It will answer now, whenever you call.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "hold-glass-high"
+            "quest": "stormcallers-quest",
+            "task": "wake-the-art"
           }
         },
         {
@@ -68,8 +68,8 @@
           "text": "Every roll that tells of a new caller tells of the first day after, and every one of them tells it the same way, which is rare enough in the rolls that the keeper underlines it.\n\nFor one day the Storm does not wait to be called. It has only just come down out of the sky, and it has not yet learned the size of the person it came into. It pours. A caller on her first day can throw lightning the way a child throws stones, one after another, as fast as her arm will go, and the sky behind her never runs dry. The old word for it is *the Spilling*. The Kestrels say it is the Storm looking round its new house, opening every door at once.\n\nBy nightfall it has found the walls. It settles, it gathers, and from then on it comes when it is called and not before, and it must gather again between one calling and the next. No caller has ever had the Spilling twice. Some of the rolls say that is a mercy, and some say nothing at all.\n\nThe keeper's note in the margin says only this: *a caller should spend her first day on something worth spending it on.*\n\n~\n\nThe Tithe came back up the High Downs for their glass and found you holding the Storm instead. That was your Spilling, and there will not be another. From now on you wait for it to gather, the same as the rest of us.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "break-tithe-downs"
+            "quest": "stormcallers-quest",
+            "task": "the-horde"
           }
         },
         {
@@ -78,8 +78,8 @@
           "text": "The rolls say that on the night the Storm came to the first caller, ships were seen off Shingle Landing with no lights showing. Whichever of her it was, she knew what dark ships meant. She ran.\n\nFrom the Old Beacon to the Landing is most of a day's walk for a shepherd. The rolls say she got there ahead of the storm that followed her down off the Downs, and that storm was walking fast. She went through every village on the way, and at every door she knocked, whoever came out found their own feet quick under them, and ran with her. By the time the dark ships put their boats in, there was no one on the shingle to take and nothing in the houses worth carrying. The boats rowed back with their holds empty, and somebody up on the cliff laughed loud enough to be heard on the water.\n\nWe call it **Quicken**. Our grandmothers called it *the Running*. It is the Storm let into the legs instead of the hand, and it does not care whose legs they are. Call it with friends beside you and they feel it too, which was the whole use of it that night on the shingle.\n\nThe old callers used Grey Point Light to carry word along the coast. A caller on the point would set the lamp-glass burning with lightning, a white so hard it hurt to look at, and the callers on the Downs would see it and run. That is how the Stormcallers held this coast before there was a town here worth holding.\n\nSo when Grey Point burns with lightning, a Stormcaller lit it, because nobody else can. If the house sent nobody out there, then one of us has been bought.\n\n~\n\nPell's voice came on the wind tonight, the old way we speak across the Downs. He said *it's done*, and that I shouldn't come looking for him. Pell never could tell me no to my face. He knows I am already looking.\n\nLet the storm into your legs. His tracks are going cold, and you will need to be quick.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "pell-trail"
+            "quest": "stormcallers-quest",
+            "task": "first-boss"
           }
         },
         {
@@ -88,8 +88,8 @@
           "text": "*Found folded in a Tithe strongbox at the camp on the Downs. Copied here as it was written, every word, so that every caller after me can read how they think.*\n\n> **Assessment of the Saltgrass Downs, the Driftwood Moors and the waters off them, weather held.**\n>\n> **Item.** Rain, falling on the Downs. Not held. Not assessed.\n>\n> **Item.** Wind off the sea. Not held. Not assessed.\n>\n> **Item.** Lightning, struck upon the high stone called the Old Beacon. Held, in glass. Assessed at one tenth of all lightning so held, from the first holding to the present, with debt and interest owed upon the arrears.\n>\n> **Item.** Lightning, carried in the persons of those called Stormcallers. Held. Assessed. The persons to be counted.\n>\n> **Item.** Persons, Stormcallers, their number. Uncounted. To be counted.\n>\n> **Item.** The headland called Grey Point. Longer than the chart. Under review.\n>\n> **Item.** The storm itself. Under review. The High Assessor writes that a thing which answers when called is a thing which is held, and a thing which is held is a thing which can be owed.\n>\n> *Owed since before assessment.*\n\nThat is the end of it. There is no seal and no name, only a grey wax smear where a seal should be. The hand is very neat. Whoever wrote it had written a great many of these, and had never once been made to wait for an answer.\n\nI read the line about Grey Point three times. I have walked out to the end of that point since I was a boy. I could not tell you whether it is longer than it was, and I would not swear it isn't.\n\nI want to burn the thing. I will not, because every caller ought to read how they see us. We come on their list after the rain and the wind.\n\nTheir tally from the same camp names a ship carrying our lightning rods out to sea. They never wanted our glass to sell. They mean to plant the rods. A rod staked in the ground calls lightning down to it whether a caller is there or not, and with enough of them in the right places nobody would need a caller at all.\n\nThey mean to take a tenth of the sky, and I do not believe they will stop at a tenth.\n\n*Arlo Kestrel*",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "run-down-tithe-camp"
+            "quest": "stormcallers-quest",
+            "task": "fell-with-the-art"
           }
         },
         {
@@ -98,8 +98,8 @@
           "text": "The house has an old rule. *A caller does not call the Storm from the deck of a ship.*\n\nA ship's mast is the tallest thing for miles of open water, and lightning loves a height. Call the Storm at sea and it will come to you gladly, and it will come down the mast, and it will not stop at you. The rolls list eleven callers who broke the rule in the early days. Nine of them burned their ships to the waterline. The other two are only names. Nobody wrote down what became of them.\n\nSome callers sail anyway. They learn to call low, from the rail, with the mast at their back and a wet rope in their fist to carry the strike over the side. It takes years, and the ones who learn it do not like to talk about how they learned. If you mean to fight at sea, find one of them and buy them a drink. Don't ask about their hands.\n\nThe old callers who went out against Tithe ships wrote something stranger, that the lightning would not take the Tithe's grey sails. The bolts struck the canvas and ran off it like rain off a gull's back, down into the sea, and the sail did not so much as smoke, though the deck burned under it and the crew with it. One caller cut a strip from a captured sail and brought it home. The roll says it was dry when she pulled it out of the sea, and dry every morning after, however long she left it out in the rain. Nobody in the house knows what the cloth is made from. The Tithe do not sell it, and they do not leave it behind.\n\n~\n\nThe Tithe ship you took carried our rods wrapped in that cloth, one bundle in every hold. They knew what they were carrying and how to keep it quiet. Their crew talked, after, once they understood we were not going to ask the sea to keep them. The rods went ashore on an isle the Tithe guard.\n\nTake a ship north, find that isle, and bring our rods home.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "catch-tithe-sea"
+            "quest": "stormcallers-quest",
+            "task": "second-dungeon"
           }
         },
         {
@@ -108,8 +108,8 @@
           "text": "When the first caller came down from the high stone, the rolls say, lights came down the stairs with her. They were the size of apples and the blue at the root of a candle flame, and they drifted at her shoulders as if they were waiting to be told something.\n\nOn the shingle, when the dark ships' boats came in, she did not run at them. She rose. Her feet left the stones and she stood on the air an arm's length over the surf, with her hand held out, and the lights went from her palm one after another, faster than a gull diving, to wherever she looked. When the first man out of the surf fell, the next light was already on its way to the man behind him.\n\nWe call them *the hounds*, and we still loose them from the hand. They go where you look, and they hunt whoever stands nearest where you look, and they keep coming until the Storm in you is spent and sets you down. The great calling, the one you wait longest to have again, the rolls call the **Tempest**. Every caller remembers the first time they loosed it. Most remember it the way you remember the first time a horse threw you.\n\nSometimes a hound comes looking for a caller before the caller has called it. It drifts in off the sea, low over the water, circles the tallest thing it can find, and waits. The rolls do not say what it means. The callers who have seen it say the Storm has already decided.\n\nSome callers loose them faster than the rest of us can count. The rolls name that **Pursuit**, and say it cannot be taught, only found. It is one of the six ways.\n\nThe six ways are how a caller shapes the Storm to their own hand.\n\n**Pursuit**, for hounds loosed faster.\n**Conduction**, to make the Lash hold longer.\n**Momentum**, so that Quicken sharpens your blows as well as your feet.\n**Recharge**, which lets every enemy the lightning takes give a little of the Storm back.\n**Overload**, which leaves the ones you Lash open to everyone else's steel.\n**Gale**, which throws Quicken wider and keeps it longer.\n\nNo caller is given all six at once. You find them one by one.\n\n~\n\nHalf our rods were here, wrapped in Tithe cloth, buried under a heap of everything else they had stolen from everyone else. Take one. Hold it while you think how you mean to shape the Storm in you.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "search-hoard-isle"
+            "quest": "stormcallers-quest",
+            "task": "search-the-dead-again"
           }
         },
         {
@@ -118,8 +118,8 @@
           "text": "When the rolls were still short enough to read in a night, raiders came up the river road through Gullwing Vale. One caller held the narrow bridge at Weir Mill against them. Her name is smudged past reading. Every caller who has tried to make it out has read it differently, and every one of them was sure.\n\nShe did not call the Storm down from the sky. There was no time, and no height to climb. She held out her open hand and the Storm came out of it sideways, close and fast, and struck the whole front rank at once. They did not fall. They stood where they were, locked and shaking, swords still raised, while the mill wheel turned behind her and the raiders at their backs tried to shove past their own stiffened men on a bridge built for one cart.\n\nWe call it **Arc Lash**. It is the Storm with its hand open. It does not reach far, but everything in front of you feels it, and what it touches cannot move for a moment.\n\nThere is an entry further down the same roll, in a boy's careful letters.\n\n> I want to learn the Lash. Arlo says I am too slow. I will be quick.\n\nUnder it, in the same hand but older:\n\n> My family owes the Tithe for the boat and the boat sank. They say the tenth is due anyway.\n\nUnder that, nothing.\n\nThat boy was Pell.\n\nI should have read that roll years ago. I keep the rolls. I never read that one so far down. I thought I knew what it said.\n\nHe lit Grey Point for the Tithe because they told him it would pay his family's tenth. He told us so at the Old Stones, with his hands open and nothing in them. Corvane, the High Assessor, is counting the storm. Pell says he means to sell it back to us.\n\nCome home, Pell. And you, take this. Hold out your hand, and let the Storm out sideways.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "race-downs-road"
+            "quest": "stormcallers-quest",
+            "task": "second-boss"
           }
         },
         {
@@ -128,8 +128,8 @@
           "text": "On the Saltgrass Downs, above a hollow in the chalk, there is a ring of standing stones the Downs folk call the Old Stones. Nobody on the Downs will graze sheep inside it, and nobody will say why, except that their grandmothers did not. The grass inside the ring grows a hand shorter than the grass outside it, and always has.\n\nThe house uses the ring to ground storms. When a storm comes in too close to the villages, a caller goes to the stones and strikes them in their order as the storm walks in, and the storm spends itself into the earth instead of into somebody's roof. *A storm grounded is spent. A storm held is owed.*\n\nThe order is **west, then north, then east, then south**. The rolls say the storm walks in from the sea, then turns about the land the way the sun does, and you must meet it where it is going next. Strike them out of order and you call it in without grounding it, and the Downs have a bad night.\n\nThe Tithe staked our rods round the Old Stones, one at every quarter, to pull the storm down into the ring and keep it there for Corvane. A storm that cannot spend itself does not go away. It sits over the ring and grows. Hold one long enough and you could sell the Downs a season of lightning, or charge them to keep it off.\n\n~\n\nOne more thing, and it is the thing that keeps me awake. Pell found it. The Old Stones are the same stone as the Old Beacon. It has the same grain and the same grey with green in it, and it is as heavy in the hand. There is no quarry on Saltmere that gives that stone. There is no quarry anywhere any of us has heard of. Somebody brought it here, or somebody built both from something that was already here, and the rolls do not say which. As far as I can find, nobody who wrote in them ever wondered.\n\nPell laid his palm flat on the tallest stone while the rods cooled, and took it away quickly. He said it was warm. I put mine where his had been. It was as cold as the floor of the dry room in winter. We have not talked about it since.\n\nThe rods are cold now. Corvane has nothing left to count.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "ground-stolen-storm"
+            "quest": "stormcallers-quest",
+            "task": "fell-more"
           }
         },
         {
@@ -138,8 +138,8 @@
           "text": "This is the page I would rather not have written. Every keeper of the rolls has felt the same, I think, because it has been written over many times, and none of them signed it.\n\n*Some storms do not answer.*\n\nYou will know one when it comes. From far off it looks like any other: dark cloud, heavy sea. Under it, the lightning is red. The sky turns, slowly, around a point, as if it had found an axis it should not have. The cloud is lit from inside. Sometimes the rain hangs in the air for a breath before it falls. Sometimes the swell runs against the wind. Gulls sit down on the water and will not get up.\n\nUnder that sky the storm-glass goes dark in the rack. The rods hum with nothing in them. Call the Storm and nothing comes. Or something comes, and it is not the Storm, and the rolls are very short about the callers who tried to find out what.\n\nSo the rule is the oldest we have, older than climbing. *Under red weather, we come down.* Nobody calls, nobody so much as counts the strikes, and we wait in the dry room under the stair with the glass wrapped in its cloth until the sky is the right colour again.\n\n~\n\nCorvane went down into the Maw of the Shallows because he believed a thing that answers no one can still be counted, and that whatever can be counted can be owed. The Vale fishermen say the Maw goes dry on the night of a red storm, the whole cove of it, down to the black rock at the bottom, and fills again at dawn as if nothing had happened. They say a great many things, the Vale fishermen. They do not fish the Maw.\n\nHe said it as he fell.\n\n*Everything is owed. Even the storm. Even me.*\n\nWe do not know what he meant by the last of it. We have stopped asking. I have written it here because a caller should know that the Tithe have a High Assessor, and that he went looking for red weather.\n\nBring the storm home.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "face-high-assessor"
+            "quest": "stormcallers-quest",
+            "task": "last-boss"
           }
         },
         {
@@ -148,8 +148,8 @@
           "text": "*Written by Pell, at Arlo's asking, so that it is on the roll in my own hand.*\n\nI lit Grey Point for the Tithe. I set the lamp-glass burning with lightning on a clear night, which only a caller can do, and every caller on the Downs saw it and knew one of us had done it. I opened the Old Beacon to the collectors. I carried the glass down to their barns myself. They said it would pay my family's tenth. It paid one season of it. The rest is still owed, with interest, and a fee for counting it.\n\nI thought I could sell them a little of the sky and keep the rest back. Corvane was never going to be satisfied with a little.\n\nI will not sell the sky again. Not for anything.\n\n*Pell*\n\n~\n\n*Below, in Arlo's hand.*\n\nThe racks are full again. Pell is mending them himself, and he will not let anybody help him, and nobody has tried very hard.\n\nThe house keeps its Storm by one rule before all the rest. *Climb before you walk.* You came to us with salt still in your hair and no Art to your name, and you went up the Old Beacon before you had learned a single calling. You climbed before you walked. That is a Stormcaller.\n\nThere is one more thing in the rolls you should know, now that you are one of us.\n\nOn the last strip of the third roll, below its telling of the first caller and in a different ink, somebody wrote one line.\n\n> The Storm will come back to the high stone when it is called by its name.\n\nWe have called it Storm since before anyone wrote anything down. Every keeper of the rolls has known, the way you know a thing in your teeth, that it is not its name.\n\nNobody has ever written its name down. Nobody in the house has ever been sure they should want to.",
           "found": {
             "kind": "quest",
-            "quest": "stormcallers",
-            "task": "bring-storm-home"
+            "quest": "stormcallers-quest",
+            "task": "last-boss"
           }
         }
       ]
@@ -169,8 +169,8 @@
           "text": "*Second hour of the morning. Wind west, falling. Sea heavy.*\n\nEvery keeper of the Beacon writes in the Hours. We write the hour, the wind and the sea, and then what the light saw. Most nights the light sees nothing, and we write that too. Those are the good nights.\n\nA ship broke on the rocks at Shingle Landing in the first hour. A coaster out of the south, by her timbers, with a crew of eight. One came ashore alive, a boy of about twelve called Tobin. The other seven are lost.\n\nThe castaway I sent along the shingle found him. The first thing he asked was whether they were real. Then he said there had been lights ashore, and they had steered for them. Then rocks.\n\nThere is no light on Shingle Landing. There has not been since the old lamp there fell. A crew that knew this coast would have stood off until dawn. A crew that did not would have seen lights low on the shore, taken them for the Landing's harbour lamps, and come in.\n\nThis is how a keeper tells a false light from a true one.\n\n**A true light** is set high and steady, and it does not move with the swell, because it stands on stone.\n\n**A false light** is set low, on the beach or on a cart, so that from the sea it sits where a harbour ought to be. Sometimes it is swung slowly, to look like the lamp of a moored ship riding the waves. It is lit by people who want ships to come in where there is no harbour, and they wait on the beach with hooks and handcarts for whatever comes ashore.\n\nOur Beacon should have shown that crew the rocks from miles out. It did not, because its lens was stolen nine nights ago, and without the lens its light reaches half as far as it should. The ship came in under the edge of it. I watched her come. I could not make the light go further.\n\nThat boy is the only one left who saw those lights. Keep him safe.\n\n*Maren Hale, keeper*",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "walk-strand"
+            "quest": "lamplighters-quest",
+            "task": "search-the-dead"
           }
         },
         {
@@ -179,8 +179,8 @@
           "text": "*Fifth hour of the morning. Wind west. Rain.*\n\nAbove Shingle Landing, where the Downs come down to the cliffs, there is a field of low mounds the Downs folk call the Barrow Field. Each mound is the grave of someone the sea gave back without a name. The keepers buried them there, back to the first keeper, each with a small lamp set on the mound so that whoever they were, they would not lie in the dark.\n\nThe wreckers light their false lights on our barrows. They take our lamps, the ones we set for the drowned, and use them to drown more. Then they wait on the shingle below for the ship to break, and they laugh. Tobin heard them laughing. He told me so when the castaway brought him to Ewe Fold, and then he did not say anything else for a long while.\n\nEwe Fold is a shepherds' steading on the high Downs, and the shepherds there have taken in children off the wrecks for as long as there have been Hours to record it. They ask no questions, and they keep the gate shut at night. Tobin has a bed by their fire now, and a dog that will not leave him.\n\nThe families at the Fold are human, felid and anole, and each will tell you their own were the first on the Downs. The oldest pages of the Hours have all three at the Fold already, and nobody arriving.\n\n~\n\nThere is a thing about the Barrow Field that every new keeper is shown, and none of us can explain.\n\nThere are forty-one barrows. The Hours record thirty-eight burials. We have counted the mounds many times, in daylight and with string, and we have read the Hours back to the first page, and it comes out the same every time. Three of the barrows have no burial in the Hours at all, and no keeper has ever dug to find out who lies in them.\n\nThe oldest pages say we should not. They do not say why. The keeper who wrote it underlined it twice, so hard the pen went through.\n\nThose three are not the oldest mounds, either. Every spring the grass on them comes up short and new, as if they had been closed the winter before.\n\nGo back up to the Barrow Field tonight and put out every false light on it.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "bring-tobin-fold"
+            "quest": "lamplighters-quest",
+            "task": "search-the-dead"
           }
         },
         {
@@ -189,8 +189,8 @@
           "text": "This is the beginning of the Divine, as the oldest Hours tell it. Three keepers wrote it down, and they do not agree on the year.\n\nHer name was Aud, and she lived on the shingle below where the Barrow Field is now. Her husband had a boat, and one winter night he came in towards lights on the shore that should not have been there, and the boat broke on the rocks, and he did not come in at all.\n\nAud took a lamp down to the end of the Landing that same night and lit it, high on a post, where a true light should be. She meant to keep it burning until no boat on that coast ever steered for a false one again. She kept it lit the whole winter. She traded her nets for oil, then the furniture. By the end she had traded her husband's coat.\n\nOn the last night of the winter she had nothing left to burn. She trimmed the wick down to nothing, and the oil ran out, and she sat under the post in the dark and kept watch anyway, because she had said she would.\n\nThe lamp did not go out. It burned on nothing, with no oil and no wick, as steady as a candle in a shut room, though the wind was blowing hard enough to lift the shingle. Aud sat under it until dawn. She never wrote down what she thought about in those hours. One telling says she sang. Another says she was talking to someone, and fell quiet whenever the light flickered, as if to listen.\n\nAt dawn a ship came in on the rocks all the same, and the drowned and the half-drowned came ashore in the surf, cold to the bone. Aud took the lamp down off its post, held it up as high as her arms would reach, and called. The light came out of it. It rose from the glass into the grey, a small sun, and it came down again round her as a ring of light on the shingle, and wherever she walked among them it went with her. Everyone inside it breathed again. The cold went out of them. The water went out of their chests.\n\nThat is the **Sunwell**. Call the sun down and walk with it, and everyone inside its ring heals, and fights harder for it. It burns on nothing but your keeping it lit.\n\n~\n\nThe false lights on the Barrow Field are dark now. In the wreckers' purses there was Tithe silver, paid out in Saltgrass.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "douse-false-lights"
+            "quest": "lamplighters-quest",
+            "task": "wake-the-art"
           }
         },
         {
@@ -199,8 +199,8 @@
           "text": "Aud's lamp, the tellings say, burned too bright the first night it was hers. She had held it up over the drowned on the shingle and the light had come out of it, and then it would not go back in. It poured out of her hands all that night, sun after sun, over the surf and over the shingle and over the wreckers who came down the beach with their hooks to take what the sea had left.\n\nThe wreckers did not take anything that night. The Hours do not say what became of them. They say only that in the morning the shingle was clean, and Aud was asleep against the lamp-post with the lamp gone cold in her lap, and that when she woke she could not light it again until noon.\n\nEvery keeper has a first night like Aud's. The light comes into her and does not yet know how much of her there is, and it pours out without counting. It never does that again. After the first night it burns only on her keeping it lit.\n\n~\n\nThe wreckers came back to the Barrow Field with their hooks, and you were standing in the light on its first night. The barrows are quiet now. Keep the light lit.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "burn-barrow-wreckers"
+            "quest": "lamplighters-quest",
+            "task": "the-horde"
           }
         },
         {
@@ -209,8 +209,8 @@
           "text": "*Seventh hour of the night. Wind north, cold. Clear.*\n\nWhen Aud carried her lamp up from the shingle, the Hours say, the glass of it was hot enough to burn, though there was nothing in it burning. She would not put it down. By the time she reached the first cottage her hands were blistered to the wrist.\n\nShe set the lamp on a table and, without thinking, the way you would hold your hands to a fire, held them in its light. The blisters closed. The skin came back. The Hours say it came back from the inside out, as if the light remembered the shape her hands ought to be and put them back that way.\n\nEvery keeper is taught to say it the same way. *The light remembers you whole.* Some keepers say it remembers better than we do. They do not say it loudly.\n\nWe call it **Mend**. It is the Divine turned inward, on the keeper and not on the ones she keeps, and it comes quick. There are keepers who think it selfish and never use it, and the Hours say they are wrong. A keeper who will not mend herself is dead by her third winter, and nobody tends her lamps after.\n\nAud had a word for when the light spills over, when a keeper mends herself and those standing near her mend a little too. She called it **Mercy**. It is one of the six graces.\n\n~\n\nThe Tithe beat the people of Saltgrass for seeing the wreckers paid there. They beat a shepherd's son with a cart-whip in front of his mother, and told the village that the next time it saw anything, it would see nothing ever again. The Downs folk are frightened, and they are angry, and they have sent word that the Tithe are coming back.\n\nThey will be back. Hold Saltgrass, and keep the wounded alive while you do it. Mend yourself when you need to.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "carry-light-saltgrass"
+            "quest": "lamplighters-quest",
+            "task": "second-boss"
           }
         },
         {
@@ -219,8 +219,8 @@
           "text": "*Third hour of the afternoon. Wind south. Smoke from Saltgrass.*\n\nIn Gullwing they will tell you the village is named for the gulls that nest in its barn roofs, though Gullwing is a long way from the sea and the gulls should not be there. The keepers tell it differently. I will come to that.\n\nOver the door of Gullwing's oldest barn hangs a keeper's lamp-hook, worn thin as a reed. The first page of the Hours that names Gullwing at all calls it a new village.\n\nGullwing has kept our wounded since before Overlook had a wall. When the wreckers' wars were at their worst, on this coast and down the Vale, the keepers brought the hurt up the river road to Gullwing, and the Vale folk took them into their barns and their beds and did not ask whose side they had been on. Some of those wounded were wreckers. Gullwing nursed them too. When they were well they were walked to the Vale's edge and told never to come back, and most of them never did.\n\nEvery keeper learns from Gullwing to stand in front of the wounded, where the light reaches furthest. Carry the Sunwell to the ones who need it most, and stand in its ring with them.\n\nYou held Saltgrass. The shepherd's son lived. His mother asked me to write that down in the Hours, so that every keeper after me would read it. I have written it. *He lived.*\n\n~\n\nThe wreckers' ship waits offshore for its pay. The Tithe pay their wreckers in grey coin. Since Saltgrass saw, they pay them at sea, where nobody can watch it change hands. Sail north and find that ship.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "hold-saltgrass"
+            "quest": "lamplighters-quest",
+            "task": "fell-with-the-art"
           }
         },
         {
@@ -229,8 +229,8 @@
           "text": "*Ninth hour of the night. Wind west, rising. Sea rough.*\n\nFound aboard the wreckers' ship, a purse of Tithe silver. I set down what the Hours know of it.\n\nThe Tithe pay in their own coin, a thin grey disc a little wider than a thumb. It is called silver, though it is not silver, and it is not lead, and no smith in Overlook will say what it is. There is no face on it. There is no mark of any port or any king. One side is smooth, and the other is cut with a single straight line, edge to edge, like a sum that has been ruled off. Merchants in Overlook will not take it, and the Tithe do not care, because the Tithe do not spend it in Overlook. They spend it out on the shingle and the Moors, and in the cabins of ships like this one, paying for lights in the wrong places.\n\nThe wreckers' captain told our castaway, after the fight, that the Tithe pay a tenth of every wreck they cause. A tenth of the cargo. The Tithe keep the rest. He did not seem to find this strange. *Everybody pays the Tithe a tenth*, he said. *We're the only ones they pay it back to.*\n\nHe also said there was a cove where his crew buried what they could not sell. He said it to save his neck, and it did.\n\n~\n\nThe keepers have an old rule about wreckers. *We put out their lights, every one, and we leave them in the dark.* We do not hang them, and we do not burn their boats, though we could. A wrecker in the dark is only a man on a cold beach, waiting for a ship that is not going to come. Most of them find other work within the year. Those who do not mostly drown.\n\nThis captain will be put ashore at the Vale's edge, the way Gullwing does it, and told not to come back. Whether he comes back is his own business.\n\nHe bought his neck with a cove. Whatever they took is buried there.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "find-wreckers-ship"
+            "quest": "lamplighters-quest",
+            "task": "second-dungeon"
           }
         },
         {
@@ -239,8 +239,8 @@
           "text": "*Fourth hour of the morning. Wind light. Fog in the cove.*\n\nThe keepers keep a list. It is the longest thing in the Hours. Every wreck we have ever seen, every name we were able to learn, and against each one, what came ashore and where it went. A keeper does not keep what the sea gives back. A keeper finds out whose it was and gives it to their kin, and if there are no kin, it goes into the Beacon's store for the next family that loses a boat. That is the rule. It has always been the rule.\n\nThe wreckers' cove held twenty years of other people's things. Sea chests, wedding rings, a child's wooden horse with the paint worn off, a ship's bell. Every one of them will go on the list, and the list will go to the kin. It will take me all winter. I am glad of the work.\n\nThe bell troubles me. It is cast with a ship's name, and that name is on our list. The list says she went down off Grey Point with all hands, in a winter it gives as eleven years before the first keeper was born. The bell is bright. There is not a speck of green on it.\n\nThe lens was not in the cove. I should write here what the Hours say about it, because the castaway will want to know, and because I would rather they read it from me than hear it in the plaza.\n\nNobody made the Beacon's lens, or ground it. It was brought up, and the Hours give three tellings of how.\n\n**In the first**, a fisherman dragged it up from the deep water off Grey Point in his net, and it was so heavy it nearly sank him.\n\n**In the second**, a keeper carried it out of a tomb in the cliffs whose door she never found again.\n\n**In the third**, it washed up on Shingle Landing the morning after the worst storm in the Hours, lying on the stones in the sunrise, bright and dry, as if it had been set down there.\n\nIn all three it is the only glass on this coast a lamp burning on nothing will shine through properly. Every other glass dims the Divine. That one makes it reach.\n\n~\n\nTheir hoard, but not our lens. Choose what the light becomes in your hands. There are six graces, each named by the keeper who first found it: **Radiance**, **Mercy**, **Wings**, **Zeal**, **Searing** and **Resolve**.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "search-wreckers-cove"
+            "quest": "lamplighters-quest",
+            "task": "search-the-dead-again"
           }
         },
         {
@@ -249,8 +249,8 @@
           "text": "*First hour of the morning. Wind east. The Hulks burning.*\n\nThis is the last of Aud's story, as the Hours tell it, and the strangest part.\n\nOn the dawn after the night Aud's lamp burned on nothing, when the drowned had breathed again under her small sun, the wreckers came down the shingle with their hooks and handcarts, the way they always had. They had not expected to find anyone alive.\n\nShe stood up with the lamp in her hands, and something rose out of it. The Hours say it was a gull, or the shape of one, made all of fire, as bright as the sun coming up behind it. It flew low and fast along the shingle, and everywhere its shadow passed, the wreckers' boats drawn up on the beach caught and burned. Then it turned at the end of the Landing, came back along the same line, and went into the lamp again as if into a nest.\n\nThe fishermen of the Vale saw it from twenty miles off, a bird of fire going over the shoulder of the Downs at dawn. They named the place they stood in for it. That is how Gullwing has its name, and why the gulls still nest in its barns so far from the sea.\n\nWe call it **Dawnflare**. It burns the dark away, and everything standing in the dark with it. Some keepers can send it back along its line for a second pass, as Aud's gull came back to her. The Hours call that **Wings**.\n\n~\n\nThe Saltbreaker Hulks are old ships dragged up onto the strand long ago and made into houses. Nobody remembers who dragged them there, or how, for they lie far above the tide line, and their keels are crusted with barnacles that only grow below the tide. The Reeve who kept them bought our lens from the wreckers and sold it on. He told our castaway the Tithe had bought it fairly, and to go home.\n\n*Nothing stolen is bought fair.*",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "find-lens-buyer"
+            "quest": "lamplighters-quest",
+            "task": "first-boss"
           }
         },
         {
@@ -259,8 +259,8 @@
           "text": "*Tenth hour of the night. Wind north-west. Grey Point lit wrong.*\n\nEvery lamp on this coast that a keeper tends shows one of four lights, and every sailor who knows these waters knows them by heart: **red, white, green and gold**.\n\n**Red** is for rocks. Where you see red there is something under the water that will open your hull, and you keep it on your left hand and stand off.\n\n**White** is for the way. It shows the deep channel, the line a ship can follow safely in the dark.\n\n**Green** is for harbour. It means there are people ashore who will take your lines and give you a fire.\n\n**Gold** is for home. On this coast gold means only one thing. It means the Beacon at Overlook, and that you are almost there.\n\n~\n\nGrey Point Light stands at the end of the point that runs out from the Saltgrass Downs. It is older than the Beacon by most tellings, and it alone shows all four, through a turning shade, in their order: red, then white, then green, then gold. The Tithe have been showing them in the wrong order, white over the rocks and gold over nothing, calling ships onto the point and taking them there.\n\nOn the night Grey Point first burned for the Tithe, the keeper on watch here wrote that its light was not lamp-light at all. It was the colour of a storm. She wrote that she had never seen a light like it. Then she wrote, underneath, that she had, once, as a girl, out on the Downs, and that she would ask the Stormcallers about it in the morning.\n\nShe asked. Arlo Kestrel told her that before that night, Grey Point had not burned with lightning in his lifetime, nor in his mother's. She is sure of what she saw as a girl. So, I think, is he. Neither of them is a liar, and I have stopped trying to make the Hours agree with themselves.\n\nThe castaway set the shade turning in its right order tonight, and Grey Point burns true. When its gold came round, it reached far out to the west and fell on a door under the dunes that no keeper living has ever found.\n\n*The door is the colour of the inside of a shell.*",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "set-grey-point"
+            "quest": "lamplighters-quest",
+            "task": "fell-more"
           }
         },
         {
@@ -269,8 +269,8 @@
           "text": "*The hour unknown. No wind. The light does not change.*\n\nThe castaway spoke this to me through the lamps, from the door of the Pearl Tomb, and I have written it down as near as I can to how they told it.\n\nThe walls are lined with something like the inside of a shell, pale and shining, smooth as glass, and they go back into the cliff much further than they should. They paced the cliff above it afterwards. The Tomb is longer than the headland it is cut into.\n\nThere are lamps everywhere. On every ledge, in every niche, hanging from the roof on chains that run up into the dark. Hundreds of them. All of them are lit.\n\nNone of them is burning anything. There is no oil in them, and no wicks. They put a hand to one, very carefully, and the glass was cool. It is Aud's light, the light that burns on nothing but its keeping, in more lamps than every keeper in the Hours has ever tended together. Somebody kept them. Somebody is still keeping them, or was until very recently. There is no dust on the ledges.\n\nThere is no body in the Pearl Tomb. They searched. It is called a tomb because the old tellings call it one, and because the shape of it is a tomb's: a long room, and at the end of it a raised stone slab, empty. Our lens was standing on the slab, wrapped in grey Tithe cloth, as if somebody had laid it out to be mourned.\n\nThe Reeve answered to someone in there. Our castaway found them and fought them, and never saw their face. Before they fell they said one thing.\n\n*The Tithe will light its own lamps.*\n\nI think they meant it as a threat. I am not sure, now, that it was one.\n\n~\n\nThere is a page missing from the oldest Hours. I have always known it was gone, because the stub is still sewn into the binding, and the next page begins in the middle of a sentence about a door in the cliffs. The tear is very old. I had always thought someone tore it out by accident.\n\nI no longer think so. I looked at the stub again tonight, under a lamp that burns on nothing. It was cut, clean along a ruled line, edge to edge, as straight as the line on a grey coin.\n\nThen they will burn without us. Bring the lens home.",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "into-pearl-tomb"
+            "quest": "lamplighters-quest",
+            "task": "last-boss"
           }
         },
         {
@@ -279,8 +279,8 @@
           "text": "*First hour of the night. Wind west. Clear. The Beacon lit.*\n\nThe lens is back in the Beacon. The light goes out over the Pale Expanse as far as it ever did, and further, the watch thinks, though a watch always thinks that on the first night. Every ship at sea will see it. Tobin watched it light from the top of the Downs at Ewe Fold, with the dog beside him. He waved. From the Beacon I could not see him wave, but I am told that he did, and I believe it.\n\nYou will have heard it said in Overlook that if you ask three people who built the Beacon, you will hear four names. That comes from the Hours. The first page of the Beacon's own Hours names four keepers who lit it first, and it does not say which of them came first, or why there are four.\n\nThe first is **Aud of the Shingle**, which cannot be right, because Aud lived and died at the Landing before there was a Beacon to light.\n\nThe second is **Corran Hale**. He is my grandmother's grandmother's grandfather, if the family is to be believed, and the family is not to be believed about much.\n\nThe third is written only as **the brothers Penhallow**, which is two names, but the page counts it as one.\n\nThe fourth is written as **the stranger who came ashore**.\n\nThat is all it says. There is no name. Every keeper who has read that line has wondered about it, and some have gone looking, and none of us has found anything more. The ink of that line is darker than the rest of the page. For forty years I have told myself it was gone over later, by some keeper with a heavy hand. I have never been able to see where.\n\nAud did not make the light. She kept it burning when there was nothing left to burn, and it stayed. It was never ours, and we have never been more than the people who would not let it go out.\n\n~\n\nYou walked the shingle and kept a boy alive. You put out the false lights, carried the true one to Saltgrass and held it over the wounded while the Tithe came at you. You set Grey Point true. You went into the Pearl Tomb, and you came out again.\n\nYou light the way now. Write it in the Hours: the hour, the wind and the sea, and then what the light saw.\n\n*Maren Hale, keeper*",
           "found": {
             "kind": "quest",
-            "quest": "lamplighters",
-            "task": "light-way-home"
+            "quest": "lamplighters-quest",
+            "task": "last-boss"
           }
         }
       ]
@@ -300,8 +300,8 @@
           "text": "*Every page of this book is written in the margins of a page we took from the Tithe, their sums down the middle and ours round the edge. Nobody signs a page. If you are reading it, you are meant to.*\n\n**How to follow a collector.**\n\n**Never close.** Keep him at the distance where you could lose him, and do not lose him. If you are near enough to hear him breathe, you are a fool, and he is hearing you.\n\n**Do not watch him.** Watch what he watches. A collector looks at doors, at livestock, at the depth of a cart's ruts, at whether a chimney is smoking. He is counting. Watch what he counts and you will always know where he is going next, and you can be there before him with your back turned.\n\n**Walk as if you have somewhere to be.** Nobody on the Downs is ever only walking. Carry something, a basket, or a dead hare if you can get one.\n\n**When he stops and turns, do not stop.** Do not turn. Walk past him, wish him good day, and go round the next wall. He will forget you before he has finished turning back.\n\n**He will feel you, sometimes.** Collectors have a sense for being followed, the way a ewe has a sense for weather. When he feels you, let him settle, then begin again. Do not duck behind a wall or quicken your step, because that is what he is waiting to see.\n\n~\n\nThe collectors are mostly people from the Downs. They collect from their neighbours, and their neighbours know them, and pour them a cup of something when they call, and pay. The flag and the ships come later. First the Tithe is the man from the next farm, with a tally in his coat.\n\nEvery collector we have asked says he started this year. His neighbours say he has collected from them since they were children. As far as we can tell, both believe it.\n\nThis one left his tallies in the ruin at the Chalkpit while he went to eat. Lift every one before he comes back.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "tail-collector"
+            "quest": "veiled-quest",
+            "task": "search-the-dead"
           }
         },
         {
@@ -310,8 +310,8 @@
           "text": "A Tithe tally is a strip of something thin and pale, a hand long, that is not bone and is not wood. It burns badly and does not rot. Down one edge are notches, and the notches are a sum. Down the other a name is burned, small and neat, in the Tithe's hand.\n\nThe sum on a tally is what the book says you owe. Most people take that to be what they owe. Every Veiled learns the difference before anything else.\n\nYou can pay what you owe, and many on the Downs do. They pay the tenth of their wool and their grain and their lambs, and the collector cuts a notch from the tally, and the sum is less. But the tally is only a copy of the book, and the book does not get smaller when you pay.\n\nThere were nineteen tallies in the ruin, in three bundles, each with a different sum. You washed ashore on Saltmere with nothing but the clothes the sea left you, and the Tithe had already written your name on all nineteen. They knew you would come ashore on Saltmere. Your page was written before your ship broke.\n\nWe have seen this before, though not often.\n\nThat is why I want your page. You will be glad of it, but I want it for the house. A page written before its person comes came from somewhere, and we would very much like to know where.\n\nThree bundles, nineteen tallies, and your name on every one. The book is close.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "lift-collectors-tallies"
+            "quest": "veiled-quest",
+            "task": "search-the-dead"
           }
         },
         {
@@ -320,8 +320,8 @@
           "text": "The oldest margin in this book tells how the Shadow came to the first of us. It is written round the edge of a Tithe page so old its sums have faded to nothing. The margin has not faded at all.\n\nThe first of us has no name in this book, and was never meant to. Some margins call her a woman and some call him a man. Both were written by people who loved them, and we keep both. This margin says she.\n\nHer name was in their book, the margin says, and the sum against it was more than a life could pay. So she went alone in the dark to the reckoner who kept that book, with nothing in her hands, and nobody saw her go in, as nobody saw you in the Chalk Adit today. She found her page and tore it out without reading it, and held it in a candle until it was ash.\n\nThe smoke from the page did not rise. It ran down the candle like water and lay on the table, darker than the room was dark, and when she held out her hands it came up into them as two cords, each as long as a man is tall and split at its end like a snake's tongue. She held them, the margin says, as if she had always held them.\n\nWhen the reckoner's guards came through the door, she let the cords go out. They cracked across the room, and every man they touched went down, and every wound they gave closed one of hers. She walked out past them with the dark coiled in her hands, and nobody laid a hand on her.\n\nThe reckoner never looked up from his table. He was still copying when she reached the door, and when she looked back, the margin says, his pen was writing her name again, very slowly, as if he could not remember how it was spelled.\n\nWe call them the **Shadow Lashes**. Every Veiled learns to call them, and they are never quite the same length twice. They eat what was written about you, the margins say, and give it back to you as breath. Those they wound take more harm from everything after. Every wound they give heals the hands that hold them.\n\n~\n\nYou came unseen. Good. The reckoner has gone to Moorhold. Take the dark with you. Its lashes wound them, and heal you.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "adit-unseen"
+            "quest": "veiled-quest",
+            "task": "wake-the-art"
           }
         },
         {
@@ -330,8 +330,8 @@
           "text": "The margins say the dark is hungry when it is first let out, and that a Veiled on her first night should not be anywhere she minds being remembered.\n\nIt is not the lashes' fault, nor the daggers'. The dark has been folded up inside the book a long time, the margins say, and it comes out of you all at once, cords and blades and the gap between the stars, as fast as you can think of them, until whatever it was let out to meet is gone. No one who has seen it has written down how it looks from outside. The margins say only that those who stood against it do not remember the night afterwards, and that the one who let it out always does.\n\nAfter the first night it is quiet. It comes when it is called, and goes back into the fold between callings, and it takes its time. No Veiled has ever let the whole of it out twice.\n\n~\n\nThe reckoner's men found the Chalk Adit empty and came looking for whoever had emptied it. They found you, and you let it out.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "loose-dark-adit"
+            "quest": "veiled-quest",
+            "task": "the-horde"
           }
         },
         {
@@ -340,8 +340,8 @@
           "text": "A sailor on the Pale Expanse steers by the stars at night. The old ones, who have been out past where the charts agree with each other, will sometimes talk about the dark between them instead.\n\nThey say it is not empty. It is cold out there, and sharp the way the edge of new ice is sharp, and on very clear nights far out you can feel it looking back at you. If you hold still enough, it stops.\n\nThe margin that tells how the Veiled learned to throw it is short. It says only that the second of us went out onto the Moors on a clear night with no moon, lay down in the heather, and looked up until the stars went out one by one and only the dark between them was left. When she came back to Overlook in the morning there was frost on her hands, though it was high summer, and she could throw it.\n\nThe margin does not say how many of the stars came back. Our sailors have counted, on clear nights off the Moors, and come back with different numbers.\n\nWe call them **Dusk Daggers**. Aim them and let them go, and they fall where you look and whirl there, cold as the gap they came from, cutting everything that stands in them. What they cut is marked, the way the book marks a name, and every blade that strikes it after, yours and your friends', strikes deeper.\n\nThey come with one warning. *When you throw them, look at where they will fall and not at the dark they are made of. It minds being looked at.*\n\n~\n\nHis guards hold Moorhold, too many to walk past. So do not walk. Throw.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "follow-reckoner"
+            "quest": "veiled-quest",
+            "task": "first-boss"
           }
         },
         {
@@ -350,8 +350,8 @@
           "text": "Moorhold stands high on the Saltgrass Downs, a square stone keep with a ditch round it that is always full of black water, even in a dry year. It is older than the Tithe. Nobody on the Downs knows who built it, or for what, and those who say they know all say something different.\n\nThe Tithe made it a counting-house. This is what we found inside, for the book.\n\n**Twelve rooms.** In every room a table and a chair, and every chair is turned to the wall, its back to the door. On the tables, paper, ink and sand, and nothing else. We found no food or cups, and no bed anywhere in the keep, though the guards say the reckoners sometimes stay a month.\n\n**In the deepest room**, a shelf of tallies, thousands of them, each notched and named. We had no time to read them all. The ones we read were for people on the Downs, in Gullwing and Overlook, in Sunspire and Rimeholt, and in ports that are ruins now, whose people are gone. Their sums are still going up.\n\n**On the wall** facing one of the chairs, somebody had scratched a single line with a fingernail, over and over, until the plaster was worn through to the stone. It runs straight across, edge to edge. The same line is cut into every grey coin the Tithe pays out, and a reckoner draws it under a sum when the sum is finished.\n\nWe do not know whose chair that was, or what they had finished.\n\n~\n\nThe reckoner was not here. He put to sea with the book, aboard a Tithe ship, an hour before you came. He knew you were coming.\n\n~\n\nSome nights a lamp nobody lit burns at Grey Point, and the door at its foot stands open until morning.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "empty-moorhold"
+            "quest": "veiled-quest",
+            "task": "fell-with-the-art"
           }
         },
         {
@@ -360,8 +360,8 @@
           "text": "Most Tithe ships carry cannon and crews and the tenth of somebody's cargo. Some carry nothing but paper. We call those the *tally ships*, and they are the ones worth taking.\n\nA tally ship is never in a hurry. It goes from counting-house to counting-house along the coasts of the Pale Expanse, slowly, and at every one it takes on paper and puts off paper. It never stays in a port overnight. It flies the balance at its masthead like any Tithe ship, grey on grey, and the Stormcallers will tell you, if you ask, that lightning will not take its sails.\n\nThe crews of tally ships do not speak to one another. We have watched them through glasses for days at a time, and they work the ship well and fast and in silence, the way a hand works without talking to its fingers. Boarded, they fight without a word, and they do not beg when they are beaten.\n\nThere was no book aboard the ship you took. There was a log, written in an ordinary hand, which is rare enough that we kept it. It records weather, and headings, and the names of the counting-houses where the ship called. We know all but three of the names. Those three are written as plainly as the rest, with bearings and distances from known headlands, and when we lay the bearings on our charts, they point at open sea.\n\nWren says they are mistakes, and she is usually right. She also took our oldest chart down from the wall that night and sat up with it until morning, and she has not said why.\n\n~\n\nThe log names the reckoner's isle. He went ashore there with his ledger and his guards, and he will be waiting for you, because he has read your page. Go anyway.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "board-tally-ship"
+            "quest": "veiled-quest",
+            "task": "second-dungeon"
           }
         },
         {
@@ -370,8 +370,8 @@
           "text": "*No book on the isle. Only his ledger, in a cipher.*\n\nThe reckoner's ledger is a small thing, black-bound, the size of a hand. Every page inside is ruled into four columns, and every column is full of a cipher that is not letters and is not numbers. It is the same cipher the Tithe use in every counting-house from here to Rimeholt, and almost no one alive can read it. Wren can, and she will not say how she learned.\n\nBefore you go to her, I will tell you about the six habits, because you will need them, and because the dark in your hands is waiting for you to choose what it becomes.\n\nEvery Veiled shapes the Shadow by habits. Nobody teaches them. You pick them up the way you pick up someone's walk when you have followed them long enough. There are six.\n\n**Hunger**, in which the lashes give back all they take, and not half.\n**Night**, which lets the margin keep you longer.\n**Blades**, which throws the daggers wider and lets them whirl longer.\n**Hunt**, in which a blade struck from the margin gives back half the waiting.\n**Dread**, in which every kill the dark makes on a marked enemy keeps the lashes longer in your hands.\nAnd **Cruelty**, which cuts deepest where the dark has marked, and which the Veiled who have it do not talk about.\n\nNo one catches all six at once.\n\nChoose what the dark becomes in your hands.\n\n~\n\nTake the ledger to Wren at Shingle Landing and go where she takes you. She will tell you what it says when she has finished reading it, and not before. I have never known her do otherwise.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "reckoner-isle"
+            "quest": "veiled-quest",
+            "task": "search-the-dead-again"
           }
         },
         {
@@ -380,8 +380,8 @@
           "text": "Wren has read the ledger.\n\nHere is your entry, as she gave it to me. I have put it into plain words, and I have left nothing out.\n\n> **Washed ashore, Saltmere.** One life, assessed.\n> **Owed:** the tenth of it, with debt, interest and the fee.\n> **Paid:** half. Paid by a hand in Overlook.\n> **Remainder owing.**\n\nSomebody in Overlook has paid half of what the Tithe say you owe, and paid it before you came ashore, because that is when the entry was written. They told neither you nor us. I would have said we knew where every grey coin in Overlook goes.\n\n*Interesting.*\n\n~\n\nNow, the margin.\n\nEvery page of the Tithe's book has a margin, and nothing is ever written in it. The book writes the names and the sums and the ports and the ships and the weather, and never a word in the margins. We do not know why. Perhaps it cannot.\n\nThe first of us learned to step into the margin and stay there for a breath or two, in the one place on the page where nothing is written. A Veiled who steps into the margin drops and rolls and is gone between one heartbeat and the next. No eye finds them, because there is nothing there to find. Strike from the margin and you come back onto the page at once, with your blade already in something, and a blade struck from the margin always finds the part that matters.\n\nWe call it **Vanish**. You walked the barrows with Wren like mourners, heads down, while the collectors went among the mounds, and not one of them looked up. That was the first lesson. The coven gave you the rest.\n\n*You're the one Thule couldn't drown*, Wren says. Captain Brannoc Thule threw you off a burning deck into the sea in a storm, and the sea gave you back. Beside your entry in the ledger is a column she cannot read, the only one in the whole ledger she has never been able to read. She says it is nearly the Tithe's cipher, the way a child's copy of a letter is nearly the letter.\n\nVanish now, and follow the book.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "follow-wren-coven"
+            "quest": "veiled-quest",
+            "task": "second-boss"
           }
         },
         {
@@ -390,8 +390,8 @@
           "text": "*Written round a page of the reckoner's own sums, found beside his chest at Moorhold.*\n\nThe Tithe count in four, and always in the same order.\n\n**First, the tithe.** A tenth of everything: of the cargo, the harvest, the lambs, the catch, the lightning in a Stormcaller's glass. A tenth of a life, when it comes to that.\n\n**Second, the debt.** The debt is what you owe for not having paid the tithe. It is charged the moment the tithe is due, whether you have had the chance to pay or not. Nobody on the Pale Expanse has ever been out of debt to the Tithe, because the debt is counted before the tithe is collected.\n\n**Third, the interest.** The interest is what the debt grows by while you are paying it. It is always a little more than anyone can pay.\n\n**Fourth, the fee.** The fee is what it costs to be written down. It is charged for the ink. You pay the Tithe for the honour of having your name in their book, and the fee is added to the debt, and the debt grows its interest, and the tithe is taken again next season from whatever is left.\n\nThe reckoner's chest opened to those four marks, touched in that order, because that is the order he counts in, and a reckoner counts in no other.\n\n~\n\nYou are close to being one of us now, so you should know that the Veiled do not pay the fee. We cannot be charged for what is not written. Once your page is burned there is nothing for the fee to fall on or the debt to grow from, and when the tithe comes looking, it finds a margin.\n\nThe chest was empty but for a slip of Tithe paper in the reckoner's hand, the pen pressed so hard it had torn the paper. One word:\n\n> Grotto.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "reckoner-chest"
+            "quest": "veiled-quest",
+            "task": "fell-more"
           }
         },
         {
@@ -400,8 +400,8 @@
           "text": "Kraken's Grotto opens at the bottom of the cliffs, where the sea goes in and does not come back out. The fishermen say it eats boats, and the Tithe say it keeps the book.\n\nThe book's keeper never leaves the Grotto. We have watched the entrance for longer than anyone in the house has been alive, in turns, from the rocks, and we have never once seen the keeper come out. Food goes in, sometimes, on Tithe boats. Now and then a reckoner comes for the book and carries it off for a season, to copy from, and always brings it back. The reckoner you followed was taking it home.\n\nWhat we know of the book, we know from the margins of its copies, and from what reckoners say when they think nobody is listening. This is all of it.\n\n**No reckoner writes in the book.** They only copy from it. Every tally and ledger and assessment on every counting-house table is copied out of it by a reckoner sitting with his back to the door, and still the book is never short of pages.\n\n**The ink in the book is always wet.** A reckoner who touches a page comes away with ink on his fingers, however old the page.\n\n**The book has pages for places that are not on any chart.** It has pages for ports that were burning long before the Tithe had ships to burn them with. It has names in it for people who have not yet washed ashore.\n\n**The book is not sure who came first.** Its oldest page for the Downs names felid and anole households and no human one. The page before it names only human households, in the same year.\n\nBefore the keeper fell, he said one thing to you.\n\n*Your name stays written. The book remembers.*\n\n~\n\nWren says she found your page and your name on it, and read no further. I believe her.\n\nShe says the book, or the part of it the keeper kept, which may not be the same thing, is heavier than a book should be. It is warm. Every time she set it down on the rock it fell open at your page. She shut it and put a stone on it, and turned to the water to wash the ink off her hands. When she turned back, it lay open at your page, and the stone was in the sea.\n\nBring it to me.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "keeper-grotto"
+            "quest": "veiled-quest",
+            "task": "last-boss"
           }
         },
         {
@@ -410,8 +410,8 @@
           "text": "*Written in the last margin, round a page that is no longer there.*\n\nI burned your page unread. I want you to know that. I did not read your name, or the sum against it, or anything else the book had to say about you. Wren read your name and stopped there. Nobody else in this house has seen it.\n\nThe smoke did not rise. It gathered, as it always does, and sat on my wrist for a breath, and looked at me as if it knew me, and then it went where it goes.\n\n*The Tithe will have to remember you unwritten.*\n\nYou will hear it said in Overlook that the Veiled hide, that we are the Shadow because we like the night. We have never troubled to correct it. *We are not hidden. We are unwritten.* The Shadow is wherever the book cannot reach: the margin, the dark between stars, the place where a burned page used to be. Nobody in the whole of the Pale Expanse keeps a tally for it.\n\nEvery Veiled has had a page burned. Most burned their own. A few, the ones the house remembers longest, have burned somebody else's, for nothing, and never told them.\n\nSomebody in Overlook paid half your debt before you came ashore. The book had your name written and waiting for you, and the sea gave you back to us when Thule meant it to keep you.\n\nWho paid half? That question keeps.\n\n~\n\n*Below, in Wren's hand.*\n\nWe never say welcome. You'll know it anyway.",
           "found": {
             "kind": "quest",
-            "quest": "veiled",
-            "task": "burn-page"
+            "quest": "veiled-quest",
+            "task": "last-boss"
           }
         }
       ]
@@ -428,7 +428,7 @@
         {
           "id": "mooring-stones",
           "title": "The Mooring Stones",
-          "text": "There are mooring stones on the Saltgrass Downs. Three of them, squat and ringed in iron, in the hollow under the knolls below the Old Stones, each with a ring on a post where a boat would tie. The sea lies far below the hollow. No water has lain there in anyone's memory.\n\nI asked a shepherd on the Downs. She said her grandmother tied her boat there of a morning, and she said it the way you would say the sun came up. I asked her where her grandmother rowed to. She looked at me as if I had asked which way was down.\n\nValeguard sent me with a line, a lead and the old stone from the keep's chapel, the one the reeves swear on. In the keep it turns to the north, as a lodestone should. In the hollow it turns to the cliff, to the doorway cut in it that nobody remembers cutting.\n\nThe crystal came out of the ground beside the mooring stones a season ago. It is taller each time I look at it, and I have stopped measuring.\n\n~\n\n> Stand on all three. Do not let the red ones take a stone. When it wakes, the door will know you.\n\nThat is not my hand. It was scratched on the mooring stone nearest the cliff, and the scratches were fresh.\n\n*Ossery Vane, surveyor to Valeguard*",
+          "text": "There are mooring stones in Underbough. Three of them, squat and ringed in iron, in the hollow under the cliff at the end of Gate Lane, each with a ring on a post where a boat would tie. The sea lies miles off through the trees. No water has lain there in anyone's memory.\n\nI asked an old woman at her door on Gate Lane. She said her grandmother tied her boat there of a morning, and she said it the way you would say the sun came up. I asked her where her grandmother rowed to. She looked at me as if I had asked which way was down.\n\nValeguard sent me with a line, a lead and the old stone from the keep's chapel, the one the reeves swear on. In the keep it turns to the north, as a lodestone should. In the hollow it turns to the cliff, to the doorway cut in it that nobody remembers cutting.\n\nThe crystal came out of the ground beside the mooring stones a season ago. It is taller each time I look at it, and I have stopped measuring.\n\n~\n\n> Stand on all three. Do not let the red ones take a stone. When it wakes, the door will know you.\n\nThat is not my hand. It was scratched on the mooring stone nearest the cliff, and the scratches were fresh.\n\n*Ossery Vane, surveyor to Valeguard*",
           "found": {
             "kind": "breach",
             "breach": "drowned-vale",
@@ -541,7 +541,8 @@
           "title": "The First Lamp",
           "text": "*Found pressed under the plinth of a lamp, its pages swollen with damp.*\n\n> GREY TITHE. RECKONING OF THE WAYS.\n> Saltmere, under the Saltgrass Downs.\n> Door at the end of the run: opened. Door found again: no.\n> Ways counted this week: forty one.\n> Ways counted last week: forty one.\n> The same ways: none.\n\nThe ground under Saltmere is longer than the chart. The Tithe have known it a long time, and they have written it down the way they write everything down, in columns, and never said it aloud. Their book has pages for places that are not on any chart. Every week someone tears the old pages out, because the places on them are no longer where the pages say.\n\nThe Tithe did not make the ways. The reckoner says so twice, plainly, as though someone had asked. They walk them, and count them, and stand guard wherever the counting is worth guarding. Who made them the book does not say. The column for it is ruled and left empty.\n\nAbout every fifth way down, the book says, there is a lamp on a plinth of grey-green stone, in a ring of five standing stones. No quarry on Saltmere gives that stone. The lamps burn on nothing, with no oil or wick and no smell of either. Cold, they are grey. Touched, they go gold, and gold is for home.\n\n> Lamp lit at the fifth way. Not by us.\n> Reckoner stood in the ring. Reckoner was home.\n> Home is two hours' walk from the ring. Reckoner was home at once.\n> Twentieth way: lamp found cold. Not lit since the lanterns went out over the bay.\n> Under review.\n\nIn the margin, in a hand that is not the Tithe's, someone has written one line and pressed hard enough to tear the page.\n\n*Somebody is still keeping them.*\n\nYou lit one. The gold went down into the stone and stayed there, and for a moment the ground under the ground was quiet.",
           "found": {
-            "kind": "lamp"
+            "kind": "forest_dead",
+            "forest": "underbough"
           }
         }
       ]

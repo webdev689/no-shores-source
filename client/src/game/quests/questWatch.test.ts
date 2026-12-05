@@ -8,7 +8,7 @@ import { giftNotice, houseGiftNotice } from './questNews.ts';
 import { BEGUN_KEY, type News, QuestWatch } from './questWatch.ts';
 
 /** A character's gear on quest `quest` at task `task`: that task's counts, pledged to `pledge`, each quest done by
- *  `done`, each Art's road earned by `earned` and its fragment choices waiting by `choices`, each goal's failures, the
+ *  `done`, each Art's quest earned by `earned` and its fragment choices waiting by `choices`, each goal's failures, the
  *  states of the figures walking for it, their Aurem, and whether the word is on their own character. */
 function gear(
   quest: number,
@@ -54,8 +54,8 @@ function heard(first: GearState): QuestWatch {
 
 /** The place of a quest by its id, counted from 1. */
 const questOf = (id: string): number => QUESTS.findIndex((quest) => quest.id === id) + 1;
-const [STORM, LAMP] = [questOf('stormcallers'), questOf('lamplighters')];
-/** The scenes a task of a road says as it ends and as it begins. */
+const [STORM, LAMP] = [questOf('stormcallers-quest'), questOf('lamplighters-quest')];
+/** The scenes a task of a quest says as it ends and as it begins. */
 const ending = (quest: number, task: number) => QUESTS[quest - 1]?.tasks[task]?.end;
 const starting = (quest: number, task: number) => QUESTS[quest - 1]?.tasks[task]?.start;
 const said = (...scenes: (string | undefined)[]) => scenes.filter((scene) => scene !== undefined);
@@ -79,7 +79,7 @@ test('a task done says its end, then the next task’s start, in order; each onc
 });
 
 test('a word not on the player’s own character is nothing: neither where they stand nor news', () => {
-  // A page loading mid-road hears the room's starting character first, then their own: neither says anything.
+  // A page loading mid-quest hears the room's starting character first, then their own: neither says anything.
   const watch = new QuestWatch();
   assert.deepEqual(watch.look(gear(1, 0, { claimed: false }), true), { scenes: [], moments: [], notices: [] });
   const own = gear(LAMP, 6, { pledge: 2, done: [1, 0, 0, 0], earned: [0, 3, 0] });
@@ -100,7 +100,7 @@ test('a word that goes back is never news', () => {
   assert.deepEqual(watch.look(own, true), { scenes: [], moments: [], notices: [] });
 });
 
-test('a road begins as it is pledged to, once; a switch back to a road on its first task says nothing again', () => {
+test('a quest begins as it is pledged to, once; a switch back to a quest on its first task says nothing again', () => {
   const watch = heard(gear(1, 1));
   const pledged = (pledge: number, quest: number) => gear(quest, 0, { pledge, done: [1, 0, 0, 0] });
   assert.deepEqual(watch.look(pledged(1, STORM), true).scenes, said(QUESTS[STORM - 1]?.begin, starting(STORM, 0)));
@@ -115,7 +115,7 @@ test('the opening begins once the welcome passes; never while the story or the w
   assert.deepEqual(watch.look(gear(1, 0), true).scenes, [], 'once');
   const pledged = new QuestWatch();
   pledged.look(gear(STORM, 2, { pledge: 1 }), false);
-  assert.deepEqual(pledged.look(gear(STORM, 2, { pledge: 1 }), true).scenes, [], 'on a road already');
+  assert.deepEqual(pledged.look(gear(STORM, 2, { pledge: 1 }), true).scenes, [], 'on a quest already');
 });
 
 test('a pledge made during the welcome is said once it passes, and the opening it left never is', () => {
@@ -134,19 +134,19 @@ test('a pledge made during the welcome is said once it passes, and the opening i
   );
 });
 
-test('a character from before the roads hears its road begin once for its account, on task 0 with nothing counted', () => {
+test('a character from before the quests hears its quest begin once for its account, on task 0 with nothing counted', () => {
   const { kept, keeping } = browser();
   let account: string | null = 'arlo-fan';
   const first = (look: GearState) => new QuestWatch(keeping, () => account).look(look, true).scenes;
   const pledged = gear(STORM, 0, { pledge: 1 });
   const stormBegin = said(QUESTS[STORM - 1]?.begin, starting(STORM, 0));
-  assert.deepEqual(first(pledged), stormBegin, 'pledged before the roads, on their first task');
-  assert.equal(kept.get(`${BEGUN_KEY}.arlo-fan`), 'stormcallers', 'kept for the account');
+  assert.deepEqual(first(pledged), stormBegin, 'pledged before the quests, on their first task');
+  assert.equal(kept.get(`${BEGUN_KEY}.arlo-fan`), 'stormcallers-quest', 'kept for the account');
   assert.deepEqual(first(pledged), [], 'a page loaded again says it no more');
   account = 'another';
   assert.deepEqual(first(pledged), stormBegin, 'another account in the same browser hears its own');
   assert.deepEqual(first(gear(1, 0)), said(QUESTS[0]?.begin), 'unpledged, the opening');
-  assert.equal(kept.get(`${BEGUN_KEY}.another`), 'stormcallers,house');
+  assert.equal(kept.get(`${BEGUN_KEY}.another`), 'stormcallers-quest,house');
   account = 'third';
   assert.deepEqual(first(gear(STORM, 0, { pledge: 1, counts: [1] })), [], 'something counted: begun already');
   assert.deepEqual(first(gear(STORM, 1, { pledge: 1 })), [], 'past its first task');
@@ -167,7 +167,7 @@ test('a browser that keeps nothing says a begin once in the page', () => {
 /** A look's notices, each its title and line. */
 const noticed = (news: News): string[] => news.notices.map((notice) => `${notice.title}: ${notice.line}`);
 
-test('what a road gives is noticed: its Art, each Tenet, a fragment to choose, and one paid in Aurem instead', () => {
+test('what a quest gives is noticed: its Art, each Tenet, a fragment to choose, and one paid in Aurem instead', () => {
   const watch = heard(gear(STORM, 2, { pledge: 1 }));
   const steps = QUESTS[STORM - 1]?.tasks ?? [];
   assert.deepEqual(noticed(watch.look(gear(STORM, 3, { pledge: 1, earned: [1, 0, 0] }), true)), [
@@ -209,9 +209,10 @@ test('a quest acquired, a step done and a quest done are noticed', () => {
 });
 
 test("a goal's own line is said as its failures rise, once while it waits or is said; dropped while the welcome holds", () => {
-  const defence = QUESTS[STORM - 1]?.tasks.findIndex((task) => task.goals.some((goal) => goal.lost)) ?? -1;
-  const holding = (fails: number[]) => gear(STORM, defence, { pledge: 1, fails });
-  const lost = QUESTS[STORM - 1]?.tasks[defence]?.goals.find((goal) => goal.lost)?.lost;
+  const story = questOf('tollhaven');
+  const tail = QUESTS[story - 1]?.tasks.findIndex((task) => task.goals.some((goal) => goal.noticed)) ?? -1;
+  const holding = (fails: number[]) => gear(story, tail, { pledge: 1, fails });
+  const lost = QUESTS[story - 1]?.tasks[tail]?.goals.find((goal) => goal.noticed)?.noticed;
   const watch = new QuestWatch();
   assert.deepEqual(watch.look(holding([2]), true).moments, [], 'not on the first word');
   assert.deepEqual(watch.look(holding([3]), true).moments, said(lost), 'broken again');
@@ -220,53 +221,39 @@ test("a goal's own line is said as its failures rise, once while it waits or is 
   assert.deepEqual(watch.look(holding([4]), true).scenes, [], 'and not held for after');
 });
 
-/** Two tasks made at the end of the Lamplighters' road for a test: a walk with an escort that greets and shouts and a
- *  place whose goal says a scene as it is met, then a task after it; taken away again as `run` ends. */
+/** Two tasks made at the end of the Lamplighters' quest for a test: a walk with a tail that greets and a place whose
+ *  goal says a scene as it is met, then a task after it; taken away again as `run` ends. */
 function madeWalk(run: (walk: number) => void): void {
-  const road = QUESTS[LAMP - 1] as unknown as { tasks: unknown[] };
-  const walk = road.tasks.length;
+  const lamp = QUESTS[LAMP - 1] as unknown as { tasks: unknown[] };
+  const walk = lamp.tasks.length;
   const goals = [
     {
-      ...{ kind: 'escort', text: 'Walk', node: 'moors', from: 'a', to: 'b' },
-      ...{ greet: 'madeGreet', shout: 'madeShout', mount: 'madeMount' },
+      ...{ kind: 'tail', text: 'Walk', node: 'moors', from: 'a', to: 'b' },
+      ...{ greet: 'madeGreet' },
     },
     { kind: 'reach', text: 'There', node: 'moors', place: 'b', scene: 'madeThere' },
   ];
-  road.tasks.push({ id: 'made-walk', task: 'Walk', goals, end: 'madeEnd' });
-  road.tasks.push({ id: 'made-after', task: 'After', start: 'madeStart', goals: [] });
+  lamp.tasks.push({ id: 'made-walk', task: 'Walk', goals, end: 'madeEnd' });
+  lamp.tasks.push({ id: 'made-after', task: 'After', start: 'madeStart', goals: [] });
   try {
     run(walk);
   } finally {
-    road.tasks.splice(walk, 2);
+    lamp.tasks.splice(walk, 2);
   }
 }
 
-test("an escort's greeting as it first walks, once a task; its shout as an ambush holds it", () => {
+test("a tail's greeting as its figure first walks, once a task", () => {
   madeWalk((walk) => {
     const walking = (figure: number) => gear(LAMP, walk, { pledge: 2, figures: [figure] });
     const watch = heard(walking(0));
     assert.deepEqual(watch.look(walking(1), true).scenes, ['madeGreet'], 'met: they set off');
-    assert.deepEqual(watch.look(walking(4), true).moments, ['madeShout']);
-    assert.deepEqual(watch.look(walking(4), true).moments, [], 'still held');
-    watch.look(walking(1), true);
-    assert.deepEqual(watch.look(walking(4), true).moments, ['madeShout'], 'held again');
+    assert.deepEqual(watch.look(walking(4), true).moments, [], 'held by its alarm: nothing said');
     watch.look(walking(0), true);
     assert.deepEqual(watch.look(walking(1), true).scenes, [], 'greeted once a task');
     assert.deepEqual(heard(walking(1)).look(walking(1), true).scenes, [], 'a page loaded mid-walk greets no one');
     const held = heard(walking(0));
     held.look(walking(1), false);
     assert.deepEqual(held.look(walking(1), true).scenes, ['madeGreet'], 'held through the welcome');
-  });
-});
-
-test('an escort waiting for its player to mount says so as it begins to wait; it greets them as it sets off', () => {
-  madeWalk((walk) => {
-    const walking = (figure: number) => gear(LAMP, walk, { pledge: 2, figures: [figure] });
-    const watch = heard(walking(0));
-    assert.deepEqual(watch.look(walking(5), true).moments, ['madeMount'], 'near, on foot');
-    assert.deepEqual(watch.look(walking(5), true).moments, [], 'once while it waits');
-    assert.deepEqual(watch.look(walking(1), true).scenes, ['madeGreet'], 'mounted: they set off');
-    assert.deepEqual(watch.look(walking(5), true).moments, ['madeMount'], 'off the horse again');
   });
 });
 
@@ -332,16 +319,16 @@ test('a first pledge before the round is done announces the gifts the round stil
   );
 });
 
-test("the house pledged to gives its own piece once, its leader's line said unless its road's begin says it", () => {
+test("the house pledged to gives its own piece once, its leader's line said unless its quest's begin says it", () => {
   const torsos = ['stormcallers_hauberk', 'lamplighters_vestments', 'veiled_coat'];
   const piece = (house: number) => item({ id: 90 + house, named: torsos[house - 1] ?? '', rarity: 1 });
   const given = (news: News) => news.notices.filter((notice) => notice.line.includes('Hauberk'));
   const watch = heard(gear(1, 1));
-  // A first pledge: the piece given, and the road's begin said in place of its own line.
+  // A first pledge: the piece given, and the quest's begin said in place of its own line.
   const storm = watch.look(gear(STORM, 0, { pledge: 1, done: [1, 0, 0, 0], items: [piece(1)] }), true);
   assert.deepEqual(given(storm), [houseGiftNotice(1)]);
   assert.deepEqual(storm.scenes, said(QUESTS[STORM - 1]?.begin, starting(STORM, 0)));
-  // A switch to a road walked before: the piece given, its leader's own line said.
+  // A switch to a quest walked before: the piece given, its leader's own line said.
   const lamp = watch.look(gear(LAMP, 2, { pledge: 2, done: [1, 0, 0, 0], items: [piece(1), piece(2)] }), true);
   assert.deepEqual(given(lamp), [houseGiftNotice(2)]);
   assert.deepEqual(lamp.scenes, ['giftLamp']);

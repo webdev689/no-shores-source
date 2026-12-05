@@ -159,8 +159,9 @@ impl NavMesh {
         Baking::on(blocks, bounds, agent).finish(ground)
     }
 
-    /// Bakes as `bake_on` does, but keeps the part a walk joins to the floor nearest `anchor` rather than the largest:
-    /// a dungeon's rock stands as a terrain wall whose flat tops would otherwise be the largest part. It lays no links:
+    /// Bakes as `bake_on` does, but keeps each part a walk joins to the floor nearest one of `anchors` rather than the
+    /// largest: a dungeon's rock stands as a terrain wall whose flat tops would otherwise be the largest part, and its
+    /// great spaces part its floors where no walk joins them. It lays no links:
     /// a dungeon's blocks are its ground's own walls, which the movement rules never climb nor drop from.
     #[must_use]
     pub fn bake_anchored(
@@ -168,9 +169,9 @@ impl NavMesh {
         ground: &dyn Terrain,
         bounds: Bounds,
         agent: &Agent,
-        anchor: [f64; 3],
+        anchors: &[[f64; 3]],
     ) -> Self {
-        Baking::anchored(blocks, bounds, agent, anchor).finish(ground)
+        Baking::anchored(blocks, bounds, agent, anchors).finish(ground)
     }
 
     /// Bakes from blocks and ramps on open ground at 0.

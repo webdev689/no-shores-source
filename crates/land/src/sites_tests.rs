@@ -21,7 +21,7 @@ fn city_at(x: i64, y: i64) -> City {
 fn node(id: &str, x: i64, y: i64, side: i64) -> Node {
     Node {
         id: id.into(),
-        kind: NodeKind::Patrol,
+        kind: NodeKind::Mission,
         name: "The Brine Steps".into(),
         ring: vec![point(x, y), point(x + side, y), point(x + side, y + side), point(x, y + side)],
         spawns: vec![point(x + side / 2, y + side / 2)],
@@ -111,7 +111,7 @@ fn a_city_and_its_nodes_come_back_from_their_written_form() {
         ..Edits::default()
     };
     let text = write(&edits).unwrap();
-    assert!(text.contains("\"kind\": \"patrol\""), "{text}");
+    assert!(text.contains("\"kind\": \"mission\""), "{text}");
     assert_eq!(parse(&text).unwrap(), edits);
 }
 
@@ -121,12 +121,11 @@ fn a_file_with_no_city_or_nodes_still_reads() {
 }
 
 #[test]
-fn a_patrol_area_or_mission_is_locked_until_the_open_list_names_it_and_no_other_kind_ever_is() {
-    let open = ["downs".to_owned()];
-    assert!(!locked(NodeKind::Patrol, "downs", &open));
-    assert!(locked(NodeKind::Patrol, "moors", &open));
-    assert!(locked(NodeKind::Mission, "mill", &open));
-    for kind in [NodeKind::Social, NodeKind::Dungeon, NodeKind::Boss] {
+fn a_mission_is_locked_until_the_open_list_names_it_and_no_other_kind_ever_is() {
+    let open = ["mill".to_owned()];
+    assert!(!locked(NodeKind::Mission, "mill", &open));
+    assert!(locked(NodeKind::Mission, "moors", &open));
+    for kind in [NodeKind::Social, NodeKind::Dungeon, NodeKind::Boss, NodeKind::Outpost] {
         assert!(!locked(kind, "grotto", &[]), "{kind:?}");
     }
 }

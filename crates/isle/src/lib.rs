@@ -1,14 +1,15 @@
 //! The sea's procedural islands. The sea room rolls each one as a place and a seed in hostile waters; every machine
 //! near it builds the same island from the seed and its water's climate: its shape and fine ground (a grid of heights
-//! 2 m apart, the continents' 1 km cells being far too coarse), its places (`sites`) and its dressing of modules
-//! made in Blender (`dressing`, content/islands/kits.json). Most are coves about 150 m across; about one in eight is
-//! an isle of 300 to 500 m, a ruin or a quarry, with a landmark and guards. Its frame is its own: metres from its
-//! middle, x east, y south.
+//! 2 m apart, the continents' 1 km cells being far too coarse), its places (`sites`), its dressing of modules
+//! made in Blender (`dressing`, content/islands/kits.json) and the nodes among them its life skills work (`nodes`).
+//! Most are coves about 150 m across; about one in eight is an isle of 300 to 500 m, a ruin or a quarry, with a
+//! landmark and guards. Its frame is its own: metres from its middle, x east, y south.
 
 pub mod catalog;
 pub mod coast;
 pub mod draws;
 pub mod dressing;
+pub mod nodes;
 pub mod shape;
 pub mod sites;
 

@@ -1,16 +1,22 @@
 use super::*;
 use gear::Vestige;
 use gear::mail::{Posted, Source};
-use room::{Dropped, Input, PlayerId, ResourceNode, Room};
+use room::gather::MaterialNode;
+use room::{Dropped, Input, PlayerId, Room};
 
 /// The gear message a player of a node's room is sent, its character the one given.
 fn quest_gear(character: &gear::Character) -> Vec<u8> {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
-    let mut room =
-        Room::garrisoned(room::Floor::Flat, Vec::new(), section, room::NodeKind::Social, ("saltgrass-downs", None));
-    let beacon = gear::quests::Place { name: "The Old Beacon".to_owned(), at: [50.0, -20.0], radius: 30.0 };
-    room.set_places(vec![beacon]);
+    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
+    let mut room = Room::garrisoned(
+        room::Floor::Flat,
+        Vec::new(),
+        section,
+        room::NodeKind::Social,
+        ("underbough--stormcallers-1", None),
+    );
+    let camp = gear::quests::Place { name: "The diggers' camp".to_owned(), at: [50.0, -20.0], radius: 30.0 };
+    room.set_places(vec![camp]);
     let player = room.join().expect("a room with space");
     assert!(room.restore_character(player, &character.to_json()));
     gear_bytes(&room, player).expect("a player of the room")
@@ -56,13 +62,13 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     assert_eq!(gear.quest_at().map(|at| at.len()), Some(0), "no place of the opening's is here");
     assert_eq!(gear.quest_offered(), 0, "the stranger's task waits on no keeper");
     let mut welcomed = gear::Character::starting();
-    welcomed.quests.roads.get_mut("house").unwrap().task = "find-your-way".to_owned();
+    welcomed.quests.places.get_mut("house").unwrap().task = "find-your-way".to_owned();
     let bytes = quest_gear(&welcomed);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     assert_eq!(gear.quest_offered(), 13, "the round waits to be acquired from the Weaponsmith");
     let mut pledged = gear::Character::starting();
     pledged.allegiance.pledge = 1;
-    pledged.quests.roads.get_mut("house").unwrap().done = true;
+    pledged.quests.places.get_mut("house").unwrap().done = true;
     pledged.quests.set_task(1, 3);
     pledged.quests.choices[0] = 2;
     pledged.arts.earned = Some(vec![gear::arts::EARNED_ART, 0, 0]);
@@ -70,13 +76,15 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
     let bytes = quest_gear(&pledged);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     assert_eq!((gear.quest(), gear.quest_task(), gear.art()), (2, 3, 1), "the Stormcallers' fourth task, Storm worn");
-    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(vec![1, 0, 0, 0, 0]), Some(vec![1, 0, 0])));
+    let first_done = (0..quests).map(|nth| u8::from(nth == 0)).collect();
+    assert_eq!((list(gear.quests_done()), list(gear.arts_earned())), (Some(first_done), Some(vec![1, 0, 0])));
     assert_eq!(list(gear.fragment_choices()), Some(vec![2, 0, 0]));
-    pledged.quests.set_task(1, 0);
+    let camp = gear::quests::quests().quests[1].tasks.iter().position(|task| task.id == "first-fight-1");
+    pledged.quests.set_task(1, camp.expect("the first mission's first fight"));
     let bytes = quest_gear(&pledged);
     let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
     let at = gear.quest_at().map(|at| at.iter().collect::<Vec<_>>());
-    assert_eq!(at, Some(vec![50.0, -20.0, 30.0]), "the Old Beacon, here");
+    assert_eq!(at, Some(vec![50.0, -20.0, 30.0]), "the diggers' camp, here");
 }
 
 /// A room whose first player holds a granted Legendary sword worn, a Vestige carried and half their
@@ -85,7 +93,7 @@ fn the_gear_message_carries_the_quest_walked_its_counts_what_is_earned_and_where
 /// salvaged.
 fn furnished() -> (Room, PlayerId) {
     let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.furnish(Some([0.0, 0.0]), vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 4 }]);
+    room.furnish(Some([0.0, 0.0]), vec![MaterialNode::of_resource([0.0, 1.0, 0.0], 4)]);
     let player = room.join().expect("a room with space");
     let ask = |room: &mut Room, sequence: u32, asked: Asked| {
         // As long after the last ask as the room takes them.
@@ -100,18 +108,19 @@ fn furnished() -> (Room, PlayerId) {
     let sword = room.player(player).and_then(|found| found.character.items.keys().max().copied()).expect("granted");
     ask(&mut room, 3, Asked::Gear(Ask::Wear { item: sword, slot: Slot::Melee }));
     ask(&mut room, 4, Asked::Gather { node: 0 });
-    // A gather is held two seconds before it is done.
-    for _ in 0..room::asks::GATHER_TICKS {
+    // Goldgrass Seed is reaped, 2.1 s at least before the act is said done.
+    for _ in 0..room::gather::REAP.least_ticks {
         room.tick();
     }
-    ask(&mut room, 5, Asked::Grant(Grant::Vestige { rarity: Rarity::Atheric, slot: Slot::Head, level: 20 }));
+    ask(&mut room, 5, Asked::GatherDone { node: 0, clean: true });
+    ask(&mut room, 6, Asked::Grant(Grant::Vestige { rarity: Rarity::Atheric, slot: Slot::Head, level: 20 }));
     // Each stock a count of its own, so a reader can tell them apart by their order.
     let mut kept = room.kept_character(player).expect("a player of the room");
     for (key, count) in STOCKS {
         kept = with_count(&kept, key, count);
     }
     assert!(room.restore_character(player, &kept), "the character kept again");
-    ask(&mut room, 6, Asked::Grant(Grant::Ammo(gear::ammo::AMMO_FULL / 2)));
+    ask(&mut room, 7, Asked::Grant(Grant::Ammo(gear::ammo::AMMO_FULL / 2)));
     room.lay_drop(player, Dropped::AmmoBox, [1.0, 2.0, 0.0]);
     let mut kept = gear::Character::from_json(&room.kept_character(player).expect("in")).expect("a character");
     kept.post(Source::LeftLying, Posted::Vestige(Vestige::new(0, Rarity::Rare, Slot::Arms, 9).from(gear::Source::Sea)));
@@ -151,11 +160,16 @@ fn a_players_own_gear_crosses_whole_with_every_column_spelled_out() {
     let message = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message");
     let gear = message.gear().expect("the gear");
     assert!(message.snapshot().is_none() && message.joined().is_none());
-    assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 6, 0, true));
+    assert_eq!((gear.level(), gear.answered(), gear.answer(), gear.at_mage()), (20, 7, 0, true));
     assert_eq!((gear.ammo(), gear.ammo_most(), gear.ammo_share()), (0, 0, 0.5), "no Ranged worn, half kept");
     assert_eq!(gear.boxes_taken(), 0, "a box lying is not one taken");
     assert_eq!(gear.spent().map(|spent| spent.iter().collect::<Vec<_>>()), Some(vec![0]));
-    assert_eq!(gear.resources().map(|resources| resources.get(4)), Some(3), "three gathered");
+    // Reaped clean: its XP crosses with the rest of the skills', whose levels the page reads from it.
+    let character = &room.player(player).expect("in").character;
+    let skills: Vec<u32> = gear.skill_xp().expect("the skills' XP").iter().collect();
+    assert_eq!(skills, character.skills, "Forestry, Quarrying, Gathering and Fishing");
+    let reaped = skills[gear::skills::Skill::Gathering as usize];
+    assert!(reaped > 0 && gear::skills::level(reaped) == character.skill_level(gear::skills::Skill::Gathering));
     let items: Vec<_> = gear.items().expect("items").iter().collect();
     assert_eq!(items.len(), 10, "the starting kit, its four modules and the sword");
     let sword = items.iter().find(|item| item.named() == Some("harbourwarden")).expect("the Legendary");
@@ -212,11 +226,11 @@ fn a_players_mail_crosses_with_where_each_letters_holding_came_from_and_what_it_
 }
 
 #[test]
-fn a_patrols_players_are_sent_its_entrances_and_no_one_else_is() {
+fn an_elite_dungeons_nodes_players_are_sent_its_entrance_and_no_one_else_is() {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 0.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(room::Floor::Flat, Vec::new(), section);
-    room.start_patrol("saltgrass-downs", 0, &[]);
+    room.lay_elite_entrance("krakens-grotto");
     let player = room.join().expect("a room with space");
     let read = |room: &Room| {
         let bytes = gear_bytes(room, player).expect("a player of the room");
@@ -225,7 +239,7 @@ fn a_patrols_players_are_sent_its_entrances_and_no_one_else_is() {
     };
     let sent = read(&room).expect("the entrances");
     let entrances = room.entrances();
-    assert_eq!(sent.len(), entrances.len() * 5);
+    assert_eq!((sent.len(), entrances.len()), (5, 1));
     for (numbers, entrance) in sent.chunks_exact(5).zip(entrances) {
         let [x, y, z] = entrance.at;
         assert_eq!(numbers, [x, y, z, entrance.yaw, entrance.model as f64]);
@@ -247,50 +261,6 @@ fn the_gear_for_the_clients_test_is_written() {
     std::fs::write(format!("{folder}/gear_shape.bin"), gear_bytes(&room, player).expect("written")).expect("written");
 }
 
-/// A patrol zone's beacons and the task taken at one reach the page: written for the client's test (`gear_patrol.bin`),
-/// two beacons and a task held at the first, none done.
-#[test]
-fn the_patrol_beacons_and_the_task_held_are_sent_and_written_for_the_clients_test() {
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    room.set_beacons(vec![[1.5, 0.5], [40.0, 30.0]]);
-    let player = room.join().expect("a room with space");
-    room.none_kept(player);
-    for _ in 0..room::asks::ASK_EVERY_TICKS {
-        room.tick();
-    }
-    let ask = Some(Asked::TakePatrol { beacon: 0 });
-    room.input(player, Input { sequence: 1, ask, ..Input::default() }).expect("taken");
-    room.tick();
-    let bytes = gear_bytes(&room, player).expect("a player of the room");
-    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.beacons().map(|beacons| beacons.iter().collect::<Vec<f64>>()), Some(vec![1.5, 0.5, 40.0, 30.0]));
-    let patrol: Vec<u16> = gear.patrol().map(|held| held.iter().collect()).unwrap_or_default();
-    let (_, target) = room::patrol_tasks::TASKS[usize::from(patrol[0])];
-    assert_eq!(patrol[1..], [0, u16::try_from(target).expect("small")], "the task held, counted from none");
-    assert_eq!(gear.patrols_done(), 0);
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
-    std::fs::create_dir_all(folder).expect("the folder");
-    std::fs::write(format!("{folder}/gear_patrol.bin"), bytes).expect("written");
-}
-
-/// A resource the stock is full of, with nothing asking for a gather, is sent as full: written for the client's test
-/// (`gear_full.bin`), full of the first resource alone.
-#[test]
-fn a_resource_the_stock_is_full_of_is_sent_and_written_for_the_clients_test() {
-    let mut character = gear::Character::starting();
-    character.materials.add(gear::character::Stuff::Resource(0), gear::character::STOCK_MOST);
-    character.materials.add(gear::character::Stuff::Resource(1), gear::character::STOCK_MOST - 1);
-    let mut room = Room::new(Vec::new(), (0.0, 0.0));
-    let player = room.join().expect("a room with space");
-    assert!(room.restore_character(player, &character.to_json()));
-    let bytes = gear_bytes(&room, player).expect("a player of the room");
-    let gear = flatbuffers::root::<messages::FromRoom>(&bytes).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.full().map(|full| full.iter().collect::<Vec<u8>>()), Some(vec![0]));
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/protocol");
-    std::fs::create_dir_all(folder).expect("the folder");
-    std::fs::write(format!("{folder}/gear_full.bin"), bytes).expect("written");
-}
-
 /// Each of the Armorsmith's and the Weaponsmith's wares, the day's then the starter stock, bought in turn at the stall
 /// takes the number the gear message before it said the next item takes. The page's test
 /// (`client/src/player/gearLooks.test.ts`) reads the messages, the first before any is bought and one after each, each
@@ -299,8 +269,8 @@ fn a_resource_the_stock_is_full_of_is_sent_and_written_for_the_clients_test() {
 fn each_smiths_ware_bought_takes_the_number_sent_and_the_gear_for_the_clients_test_is_written() {
     use gear::vendor::{Vendor, WARES};
     let (mut room, player, _) = standing();
-    // `furnished` sent six asks.
-    let mut sequence = 6;
+    // `furnished` sent seven asks.
+    let mut sequence = 7;
     let mut ask = |room: &mut Room, asked: Asked| {
         for _ in 0..room::asks::ASK_EVERY_TICKS {
             room.tick();
@@ -406,6 +376,7 @@ fn standing() -> (Room, PlayerId, u64) {
     character.arts.levels = vec![3, 1, 5];
     character.arts.xp = vec![700, 0, 0];
     character.arts.owned = Some(vec![0b101, 0, 0b11_1111]);
+    character.skills = [10, 4_000, 99_990, 100_000];
     character.keep_cosmetic("ember_plate");
     character.cosmetics.barding = "ember_plate".to_owned();
     character.add_shapes(9);
@@ -429,6 +400,7 @@ fn where_a_player_stands_with_factions_arts_cosmetics_and_shape_crosses_whole() 
     assert_eq!(gear.art_levels().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![3, 1, 5]));
     assert_eq!(gear.art_xp().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![700, 0, 0]));
     assert_eq!(gear.art_owned().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![0b101, 0, 0b11_1111]));
+    assert_eq!(gear.skill_xp().map(|each| each.iter().collect::<Vec<_>>()), Some(vec![10, 4_000, 99_990, 100_000]));
     let barding = gear::cosmetics::number_of("ember_plate").expect("a barding");
     assert_eq!((gear.dye(), gear.barding()), (gear::cosmetics::number_of("own_colours").expect("the start"), barding));
     assert!(gear.cosmetics().is_some_and(|kept| kept.iter().any(|number| number == barding)));
@@ -553,7 +525,7 @@ fn a_players_gear_carries_its_day_and_board_and_no_bounty_held_from_another_day(
         .collect();
     assert_eq!(tiers, gear::bounties::board(20_778).map(|bounty| bounty.tier).to_vec(), "each bounty's tier crosses");
     let (day, rows, xp, aurem) = read(&room);
-    assert_eq!((day, rows.len()), (20_778, 8));
+    assert_eq!((day, rows.len()), (20_778, 6));
     assert_eq!(rows[2], ("Sink or take 3 ships.".to_owned(), 3, 0, true, false));
     assert_eq!(rows.iter().filter(|row| row.3).count(), 1);
     assert_eq!((xp, aurem), (600, 36));
@@ -612,7 +584,7 @@ fn a_players_gear_carries_each_bountys_pool_and_name() {
     let gear = messages::root_as_from_room(&bytes).expect("read").gear().expect("gear");
     let bounties = gear.bounties().expect("the board");
     let pools: Vec<u8> = bounties.iter().map(|bounty| bounty.pool()).collect();
-    assert_eq!(pools, [0, 0, 1, 1, 2, 2, 3, 3], "two on land, two at sea, two in dungeons, two in the passages");
+    assert_eq!(pools, [0, 0, 1, 1, 2, 2], "two on land, two at sea, two in dungeons");
     let names: Vec<&str> = gear::bounties::board(20_778).iter().map(|bounty| bounty.name).collect();
     assert_eq!(bounties.iter().map(|bounty| bounty.name().unwrap_or_default()).collect::<Vec<_>>(), names);
 }
@@ -641,7 +613,7 @@ fn the_ships_part_carries_its_power_stores_hands_and_each_officer_in_their_grid(
     for _ in 0..room::asks::ASK_EVERY_TICKS {
         room.tick();
     }
-    room.input(player, Input { sequence: 7, ask: Some(Asked::Grant(Grant::Officers(6))), ..Input::default() })
+    room.input(player, Input { sequence: 8, ask: Some(Asked::Grant(Grant::Officers(6))), ..Input::default() })
         .expect("taken");
     room.tick();
     let character = room.player(player).map(|found| found.character.clone()).expect("a player of the room");
@@ -675,24 +647,27 @@ fn first_step(kind: gear::quests::GoalKind) -> (usize, usize, &'static gear::que
     let mut found = defs.iter().enumerate().flat_map(|(quest, def)| {
         def.tasks.iter().enumerate().flat_map(move |(task, at)| at.goals.iter().map(move |goal| (quest, task, goal)))
     });
-    found.find(|(_, _, goal)| goal.kind() == kind).expect("a road takes one")
+    found.find(|(_, _, goal)| goal.kind() == kind).expect("a quest takes one")
 }
 
-/// The gear message a player on a step is sent: their road at `task` of quest `quest`, in a room of `node` holding
+/// The gear message a player on a step is sent: on `task` of quest `quest`, in a room of `node` holding
 /// `places`, a second on, by when the mesh its place stands things on is baked (a slice a tick) and they stand.
 fn step_gear(node: &str, places: &[(&str, [f64; 2], f64)], quest: usize, task: usize, at: [f64; 2]) -> Vec<u8> {
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false };
+    let section = room::Section { ring, spawns: vec![[0.0, 180.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::garrisoned(room::Floor::Flat, Vec::new(), section, room::NodeKind::Social, (node, None));
     let place = |&(name, at, radius): &(&str, [f64; 2], f64)| gear::quests::Place { name: name.to_owned(), at, radius };
     room.set_places(places.iter().map(place).collect());
     let mut character = gear::Character::starting();
-    character.allegiance.pledge = gear::quests::quests().quests[quest].faction;
+    // A story quest is walked by one pledged to any house.
+    character.allegiance.pledge = gear::quests::quests().quests[quest].faction.max(1);
     character.quests.set_task(quest, task);
-    // Past its road's Art, it wears the Art, its Tenets not yet earned, as the road leaves it.
-    let road = &gear::quests::quests().quests[quest];
-    if road.tasks.iter().position(|it| it.reward.art).is_some_and(|art| art < task) {
-        let art = gear::factions::factions().faction(road.faction).expect("its house").art;
+    // A story's mission not yet live is walked by the test character alone.
+    character.testing = true;
+    // Past its quest's Art, it wears the Art, its Tenets not yet earned, as the quest leaves it.
+    let def = &gear::quests::quests().quests[quest];
+    if def.tasks.iter().position(|it| it.reward.art).is_some_and(|art| art < task) {
+        let art = gear::factions::factions().faction(def.faction).expect("its house").art;
         let earned = character.arts.earned.get_or_insert_with(Vec::new);
         earned.resize(3, 0);
         earned[usize::from(art) - 1] = gear::arts::EARNED_ART;
@@ -708,56 +683,20 @@ fn step_gear(node: &str, places: &[(&str, [f64; 2], f64)], quest: usize, task: u
 }
 
 #[test]
-fn the_gear_message_carries_a_steps_figure_points_ward_clock_and_failures() {
+fn the_gear_message_carries_a_steps_figure_clock_and_failures() {
     use gear::quests::{Goal, GoalKind};
-    let (quest, task, goal) = first_step(GoalKind::Escort);
-    let Goal::Escort(walk) = &goal.goal else { unreachable!("an escort") };
+    let (quest, task, goal) = first_step(GoalKind::Tail);
+    let Goal::Tail(walk) = &goal.goal else { unreachable!("a tail") };
     let places = [(walk.from.as_str(), [0.0, 100.0], 65.0), (walk.to.as_str(), [0.0, -100.0], 70.0)];
-    let escort = step_gear(&walk.node, &places, quest, task, [0.0, 160.0]);
-    let gear = flatbuffers::root::<messages::FromRoom>(&escort).expect("a message").gear().expect("the gear");
-    let look = gear::quests::speaker_place(&walk.who).expect("it speaks") as f64 + 1.0;
+    let tail = step_gear(&walk.node, &places, quest, task, [0.0, 230.0]);
+    let gear = flatbuffers::root::<messages::FromRoom>(&tail).expect("a message").gear().expect("the gear");
     let figures: Vec<f64> = gear.quest_figures().map(|it| it.iter().collect()).unwrap_or_default();
-    assert_eq!(figures, [look, 0.0, 100.0, 0.0, figures.get(4).copied().unwrap_or(0.0), 0.0], "its figure waiting");
+    let look = figures.first().copied().unwrap_or(0.0);
+    assert!(look > 100.0 && walk.foe.is_some(), "a roster type's look: {look}");
+    assert_eq!(figures[1..], [0.0, 100.0, 0.0, figures.get(4).copied().unwrap_or(0.0), 0.0], "its figure waiting");
     let goals = gear::quests::quests().quests[quest].tasks[task].goals.len();
-    assert_eq!((gear.quest_clock(), gear.quest_fails().map(|it| it.len())), (-1.0, Some(goals)));
-    let (quest, task, goal) = first_step(GoalKind::Puzzle);
-    let Goal::Puzzle(lit) = &goal.goal else { unreachable!("a puzzle") };
-    let puzzle = step_gear(&lit.node, &[(lit.place.as_str(), [0.0, 0.0], 30.0)], quest, task, [0.0, 20.0]);
-    let gear = flatbuffers::root::<messages::FromRoom>(&puzzle).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.quest_points().map(|it| it.len()), Some(lit.points.len() * 3), "its points, each x, y and lit");
-    let (quest, task, goal) = first_step(GoalKind::Defend);
-    let Goal::Defend(held) = &goal.goal else { unreachable!("a defence") };
-    let defence = step_gear(&held.node, &[(held.place.as_str(), [0.0, 0.0], 60.0)], quest, task, [0.0, 10.0]);
-    let gear = flatbuffers::root::<messages::FromRoom>(&defence).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.quest_ward().map(|it| it.iter().collect::<Vec<_>>()), Some(vec![0.0, 0.0, 1.0]), "its ward whole");
-    assert_eq!(gear.quest_horde().map(|it| it.len()), Some(0), "no horde runs");
-}
-
-#[test]
-fn the_gear_message_carries_a_hordes_foes_left_and_the_worn_art_as_earned_while_it_runs() {
-    use gear::quests::Goal;
-    let (quest, task, goal) = gear::quests::quests()
-        .quests
-        .iter()
-        .enumerate()
-        .flat_map(|(quest, def)| def.tasks.iter().enumerate().map(move |(task, at)| (quest, task, &at.goals[0])))
-        .find(|(_, _, goal)| matches!(&goal.goal, Goal::Defend(defend) if defend.horde))
-        .expect("a road takes one");
-    let Goal::Defend(horde) = &goal.goal else { unreachable!("a horde") };
-    let all = u16::try_from(horde.waves.iter().map(Vec::len).sum::<usize>()).unwrap_or(0);
-    let running = step_gear(&horde.node, &[(horde.place.as_str(), [0.0, 0.0], 60.0)], quest, task, [0.0, 10.0]);
-    let gear = flatbuffers::root::<messages::FromRoom>(&running).expect("a message").gear().expect("the gear");
-    let left: Vec<u16> = gear.quest_horde().map(|it| it.iter().collect()).unwrap_or_default();
-    assert_eq!(left, [all, all], "its foes left and all of them");
-    let art = usize::from(gear.art()) - 1;
-    let earned: Vec<u8> = gear.arts_earned().map(|it| it.iter().collect()).unwrap_or_default();
-    assert_eq!(earned[art], gear::arts::EARNED_ART, "the Art as earned: the page lends it whole from quest_horde");
-    assert_eq!((gear.anima(), gear.tenets().map(|it| it.iter().collect::<Vec<_>>())), (1.0, Some(vec![1.0, 1.0])));
-    let away = step_gear(&horde.node, &[(horde.place.as_str(), [0.0, 0.0], 60.0)], quest, task, [0.0, 150.0]);
-    let gear = flatbuffers::root::<messages::FromRoom>(&away).expect("a message").gear().expect("the gear");
-    assert_eq!(gear.quest_horde().map(|it| it.len()), Some(0), "none runs before the player comes");
-    let earned: Vec<u8> = gear.arts_earned().map(|it| it.iter().collect()).unwrap_or_default();
-    assert_eq!(earned[art], gear::arts::EARNED_ART, "the Art alone, as earned");
+    assert_eq!((gear.quest_clock(), gear.story_fails().map(|it| it.len())), (-1.0, Some(goals)), "the story's step");
+    assert_eq!(gear.quest_horde().map(|it| it.len()), Some(0), "no horde lends the Art");
 }
 
 #[test]
@@ -769,13 +708,22 @@ fn the_gear_message_carries_how_much_longer_an_art_recharges_in_the_room() {
     let mut plain = Room::new(Vec::new(), (0.0, 0.0));
     let player = plain.join().expect("a room with space");
     assert!((recharge(&plain, player) - 1.0).abs() < 1e-9, "no run: as tuned");
-    // A day whose modifier is Trickle, its dungeon of the day run at Elite.
-    let day = (0..400).find(|&day| gear::activities::modifier_of_the_day(day) == gear::activities::Modifier::Trickle);
-    let day = day.expect("a Trickle day");
-    let (patrol, number) = gear::activities::dungeon_of_the_day(day, "continent-1").expect("its dungeon");
-    let minute = day * 24 * 60;
-    assert_eq!(gear::clock::day_of(minute), day);
-    let of = room::RunOf::Patrol { patrol: patrol.to_owned(), number };
+    // A day whose modifier is Trickle, its Elite dungeon of the day run at Elite.
+    let elite_on = |day: u64| {
+        let minute = day * gear::clock::DAY_MINUTES;
+        let today = room::dungeons_of_the_day(minute).into_iter().find(|one| one.tier == gear::Difficulty::Elite);
+        (gear::activities::modifier_of_the_day(day) == gear::activities::Modifier::Trickle).then_some((minute, today?))
+    };
+    let (minute, today) = (0..400).find_map(elite_on).expect("a Trickle day");
+    let (hub, week) = (today.hub.to_owned(), gear::clock::week_of(minute));
+    let of = room::RunOf::Forest {
+        seed: 7,
+        style: "caverns".into(),
+        continent: today.continent.into(),
+        hub,
+        week,
+        depth: today.depth,
+    };
     let mut run = Room::dungeon_run(&of, gear::Difficulty::Elite, minute).expect("its run");
     let player = run.join().expect("a room with space");
     assert!((recharge(&run, player) - 1.5).abs() < 1e-9, "Trickle: half as long again");

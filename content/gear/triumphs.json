@@ -352,14 +352,11 @@
         {
           "id": "under-the-downs",
           "name": "Under the Downs",
-          "words": "Clear dungeons in the Saltgrass Downs 15 times.",
+          "words": "Clear dungeons in Underbough's forest 15 times.",
           "moment": "run",
           "when": {
-            "kind": [
-              "patrol"
-            ],
-            "island": [
-              "continent-1"
+            "forest": [
+              "underbough"
             ]
           },
           "target": 15
@@ -367,11 +364,11 @@
         {
           "id": "public-service",
           "name": "Public Service",
-          "words": "Win 10 public events in the Saltgrass Downs.",
-          "moment": "event",
+          "words": "Beat the airship's waves in Underbough's forest 10 times.",
+          "moment": "waves",
           "when": {
-            "zone": [
-              "saltgrass-downs"
+            "forest": [
+              "underbough"
             ]
           },
           "target": 10
@@ -379,14 +376,15 @@
         {
           "id": "above-and-beyond",
           "name": "Above and Beyond",
-          "words": "Win a public event's heroic in the Saltgrass Downs.",
-          "moment": "event",
+          "words": "Beat the airship's waves in Underbough's forest deeper than depth 10.",
+          "moment": "waves",
           "when": {
-            "zone": [
-              "saltgrass-downs"
+            "forest": [
+              "underbough"
             ],
-            "heroic": [
-              "met"
+            "tier": [
+              "elite",
+              "abyss"
             ]
           },
           "target": 1
@@ -418,28 +416,56 @@
         {
           "id": "lamplit-ways",
           "name": "Lamplit Ways",
-          "words": "Light 10 lamps in the Passages under Saltmere.",
-          "moment": "lamp",
+          "words": "Search 10 of the dead in Underbough's forest.",
+          "moment": "searched",
           "when": {
-            "island": [
-              "continent-1"
+            "forest": [
+              "underbough"
             ]
           },
           "target": 10
         },
         {
           "id": "a-houses-road",
-          "name": "A House's Road",
-          "words": "Finish a house's road.",
-          "moment": "road",
+          "name": "A House's Quest",
+          "words": "Finish a house's quest.",
+          "moment": "house_quest",
           "when": {
             "quest": [
-              "stormcallers",
-              "lamplighters",
-              "veiled"
+              "stormcallers-quest",
+              "lamplighters-quest",
+              "veiled-quest"
             ]
           },
           "target": 1
+        }
+      ]
+    },
+    {
+      "id": "angler",
+      "title": "Angler",
+      "seal": "Every Water",
+      "words": "Land one of every kind of fish.",
+      "art": {
+        "ground": [
+          "#1d4250",
+          "#071319"
+        ],
+        "ink": "#eae2c8",
+        "accent": "#d3a64a",
+        "texture": "waves",
+        "icon": "angler",
+        "scene": "every-water"
+      },
+      "triumphs": [
+        {
+          "id": "every-kind",
+          "name": "Every Kind",
+          "words": "Land one of each kind of fish.",
+          "moment": "fish",
+          "when": {},
+          "target": 19,
+          "distinct": "fish"
         }
       ]
     }

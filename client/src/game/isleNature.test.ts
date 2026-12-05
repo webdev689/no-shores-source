@@ -10,12 +10,12 @@ import { castOf } from '../nature/cast.ts';
 import { TILE_M } from '../nature/scatter.ts';
 import { countingGpu } from '../gpuForTests.ts';
 import type { IsleShown } from '../islands/islePlan.ts';
-import { IslesNature, islePlantings } from './isleNature.ts';
+import { IslesNature, PATCH, islePlantings, patchAround } from './isleNature.ts';
 
 /** The room's module as `npm run wasm` copies it for the page. */
 const ROOM = 'client/public/room.wasm';
 
-test("an island's growing modules stand as its climate's plants where they were placed", () => {
+test("an island's growing modules stand as its climate's plants where they were placed, a reaped shrub as a patch", () => {
   const door = startRoomDoor(new WebAssembly.Module(readFileSync(builtFile(ROOM))));
   const middle = [612_345, 287_654] as const;
   const isles = (['tundra', 'rainforest'] as const).map((climate, id) => ({
@@ -30,19 +30,30 @@ test("an island's growing modules stand as its climate's plants where they were 
   for (const isle of isles) {
     const cast = castOf(isle.climate);
     const growing = isle.plan.placements.filter(([module]) => GROWTH_ROLES.has(roleOf(module) ?? ''));
+    const patches = (isle.plan.nodes ?? []).flatMap(([placement, growth], node) =>
+      growth === 2 ? [{ placed: isle.plan.placements[placement], node }] : [],
+    );
+    assert.ok(patches.length > 0, `${isle.climate} has shrubs to reap`);
     const planted = [...(plantings.get(isle.climate)?.entries() ?? [])];
     assert.equal(
       planted.flatMap(([, plants]) => plants).length,
-      growing.length,
-      `every growing module of ${isle.climate}`,
+      growing.length + patches.length * (PATCH.plants - 1),
+      `every growing module of ${isle.climate}, a patch's five plants each`,
     );
     for (const [key, plants] of planted)
       for (const plant of plants) {
         assert.equal(key, `${Math.floor(plant.at[0] / TILE_M)},${Math.floor(plant.at[1] / TILE_M)}`, 'in its tile');
-        const placed = growing.find(([, x, y]) => x + isle.at[0] === plant.at[0] && y + isle.at[1] === plant.at[1]);
-        assert.ok(placed, 'where the island placed it, in the world');
+        const patch = patches.find(({ placed, node }) =>
+          patchAround([(placed?.[1] ?? 0) + isle.at[0], (placed?.[2] ?? 0) + isle.at[1]], node).some(
+            ([x, y]) => x === plant.at[0] && y === plant.at[1],
+          ),
+        );
+        const placed =
+          patch?.placed ?? growing.find(([, x, y]) => x + isle.at[0] === plant.at[0] && y + isle.at[1] === plant.at[1]);
+        assert.ok(placed, 'where the island placed it, in the world, or round a patch');
         const [module, , , z, turn, scale] = placed;
-        assert.deepEqual([plant.z, plant.turn, plant.scale], [z, turn, scale]);
+        if (patch) assert.equal(plant.scale, scale * PATCH.scale, "a patch's plant, smaller than the shrub");
+        else assert.deepEqual([plant.z, plant.turn, plant.scale], [z, turn, scale]);
         const kind = cast.kinds.find((each) => each.name === plant.kind);
         assert.ok(kind, `${plant.kind} is of the ${isle.climate} cast`);
         if (roleOf(module) === 'tree')

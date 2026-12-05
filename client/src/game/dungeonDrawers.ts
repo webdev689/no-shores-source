@@ -1,4 +1,4 @@
-// What the game draws of the patrols' dungeons: a patrol's entrances among its land's drawers, and a dungeon as its own
+// What the game draws of the nodes' dungeons: a node's entrances among its land's drawers, and a dungeon as its own
 // scene, its figures lit by its torches; and a Breach's run, its spaces over the dark as the event props draw them,
 // under its own sky and lamps.
 import { mapBand } from '../player/phoneLayout.ts';
@@ -10,19 +10,21 @@ import { runLightAt, runSky, undergroundSky } from './breachLook.ts';
 import { ENTRANCE_MODELS, type Entrance } from './entrances.ts';
 import { EntranceView } from './entranceView.ts';
 import { type DungeonLayout, standWallBlocks } from './dungeonLayout.ts';
-import { passagePieceLights, passagePiecesLaid, stylePacks } from './dungeonDressing.ts';
-import { loadStylePack, type ModulePack, PASSAGE_PACK } from './dungeonModules.ts';
-import type { PassagePlan } from '../rules/passageRules.ts';
-import type { PieceState } from './passages/passagePieces.ts';
-import type { Climate } from '../textures/climate.ts';
+import { platformsMesh } from './dungeonJoins.ts';
+import { floodWaters } from './dungeonCrossings.ts';
+import { platformCues, platformsOf, shareAt, standPlatforms } from './dungeonPlatforms.ts';
+import { stylePacks } from './dungeonDressing.ts';
+import { CC0_PACK, loadStylePack } from './dungeonModules.ts';
 import { type Drained, DungeonScene } from './dungeonScene.ts';
 import { breathersOf, breathMarks, DungeonBreath, NO_BREATH } from './dungeonBreath.ts';
-import { DungeonView } from './dungeonView.ts';
+import { DUNGEON_SPECTACLES, DungeonView } from './dungeonView.ts';
 import { BreaksSeen } from './dungeonBreakables.ts';
+import { dustOf, tremorAt } from './dungeonCollapses.ts';
 import { BREAK_DUST } from '../combat/breakDust.ts';
 import { playCues } from '../ships/fightSounds.ts';
 import { worldOutput } from './uiSounds.ts';
 import type { Gpu } from '../gpu.ts';
+import { ROOM_TICK_S } from '../sky/worldClock.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { FigureView } from './figureView.ts';
 import type { Foot, FootFrame } from './foot.ts';
@@ -37,6 +39,7 @@ import { listenToMap } from './dungeonMap/mapPointer.ts';
 import { chestsCounted } from './finds.ts';
 import { interfaceScale } from '../ui/interfaceSize.ts';
 import { platedPlayers } from './social/social.ts';
+import { reelHoldsView } from './reels/reelPlayer.ts';
 
 /** Where the held parchment's map lies (CSS px on the screen), and the gauntlets' cover over it (CSS px from its top
  *  left). */
@@ -44,15 +47,6 @@ type Sheet = { readonly ink: Rect; readonly covers: readonly Rect[] };
 
 /** The door picture of Daggerfall's dungeon doors, where the props' table has not come. */
 const PLAIN_DOOR = [56, 2] as const;
-
-/** A passage zone's pieces as they stand for the player now: its plan, the deal's state, whether it is done, and the
- *  key they are laid again by when that changes; null out of a zone. */
-export type PiecesNow = () => {
-  readonly plan: PassagePlan;
-  readonly state: PieceState;
-  readonly done: boolean;
-  readonly key: string;
-} | null;
 
 export class DungeonDrawers {
   private readonly scene: DungeonScene;
@@ -70,6 +64,8 @@ export class DungeonDrawers {
   private readonly canvas: HTMLCanvasElement | null;
   private readonly biomeOf: (continent: string) => string | null;
   private shownEntrances: readonly Entrance[] | null = null;
+  /** The room's tick the platforms were last drawn at, their grinding heard since; null out of a Chasm's dungeon. */
+  private ground: number | null = null;
   private shownLooks = 0;
   /** The city's assets, whose props' table a dungeon waits for so no solid prop goes undrawn. */
   private readonly assets: Promise<CityAssets | null>;
@@ -82,13 +78,6 @@ export class DungeonDrawers {
     fires: [],
     ids: new Map(),
   };
-  /** The passage zone shown under ground, its pieces laid from the passages' pack while it has come. */
-  private passage: {
-    readonly now: PiecesNow;
-    readonly pack: ModulePack;
-    readonly layout: DungeonLayout;
-    readonly climate: Climate;
-  } | null = null;
 
   constructor(
     gpu: Gpu,
@@ -112,17 +101,17 @@ export class DungeonDrawers {
     void assets.then((loaded) => (this.props = loaded?.tables.props ?? null));
   }
 
-  /** A patrol's or an Elite Dungeon's node's entrances as a drawer among its land's, set again whenever its room gives
+  /** An Elite Dungeon's node's entrances as a drawer among its land's, set again whenever its room gives
    *  them anew; null anywhere else or before the props' table has come. */
   entrancesOf(foot: Foot): Drawer | null {
-    if ((foot.node.kind !== 'patrol' && foot.node.kind !== 'dungeon') || !this.props) return null;
+    if (foot.node.kind !== 'dungeon' || !this.props) return null;
     const { entrances } = foot.held;
     // Laid again as the entrances change, or as more of their dungeons' looks are known for their facades.
     if (entrances.entrances !== this.shownEntrances || entrances.looked !== this.shownLooks) {
       this.shownEntrances = entrances.entrances;
       this.shownLooks = entrances.looked;
       const lookOf = (number: number) => entrances.lookOf(number);
-      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf, foot.land);
+      this.entranceView.set(entrances.entrances, this.props, this.climateOf(foot.node), lookOf);
     }
     return this.entranceView;
   }
@@ -132,38 +121,15 @@ export class DungeonDrawers {
     return cityClimate(this.biomeOf(node.continent) ?? undefined);
   }
 
-  /** Draws this dungeon of `patrol` from now on, its exit door wearing the door picture its entrance's model wears,
+  /** Draws this dungeon of `outside` from now on, its exit door wearing the door picture its entrance's model wears,
    *  once the packs of the styles it wears and the props' table have come: the room stands its props as solids, so
    *  none may be left undrawn. */
-  async show(
-    layout: DungeonLayout,
-    patrol: NodeInfo,
-    entrance: Entrance | undefined,
-    pieces?: PiecesNow,
-  ): Promise<void> {
-    const passages = pieces ? loadStylePack(PASSAGE_PACK) : Promise.resolve(null);
-    const [packs, loaded, pack] = await Promise.all([stylePacks(layout), this.assets, passages]);
+  async show(layout: DungeonLayout, outside: NodeInfo, entrance: Entrance | undefined): Promise<void> {
+    const [packs, loaded, cc0] = await Promise.all([stylePacks(layout), this.assets, loadStylePack(CC0_PACK)]);
     const props = loaded?.tables.props ?? this.props ?? {};
     const look = entrance && props[ENTRANCE_MODELS[entrance.model] ?? -1]?.doorLook;
-    const climate = this.climateOf(patrol);
-    this.passage = pieces && pack ? { now: pieces, pack, layout, climate: climate.climate } : null;
-    const first = this.piecesLaid();
-    this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, first?.lay);
-  }
-
-  /** The passage zone's pieces from their pack as they stand now, the lights they burn, and what they stand as; null
-   *  with no pack. */
-  private piecesLaid() {
-    const now = this.passage?.now();
-    if (!this.passage || !now) return null;
-    const { pack, layout, climate } = this.passage;
-    const lay = passagePiecesLaid(layout, pack, climate, now.plan.pieces, now.state, now.done);
-    return { lay, lights: passagePieceLights(now.plan.pieces, now.state), key: now.key };
-  }
-
-  /** Whether the passages' pack has come holding `module`, so the piece is drawn from it and not as boxes. */
-  hasPassageModule(module: string): boolean {
-    return this.passage?.pack.modules.has(module) ?? false;
+    const climate = this.climateOf(outside);
+    this.view.set(layout, climate, look ? [look[0], look[1]] : PLAIN_DOOR, props, packs, cc0);
   }
 
   /** Lets go of the dungeon last drawn and the scene's targets, once the player is somewhere that is no dungeon. */
@@ -174,7 +140,6 @@ export class DungeonDrawers {
     [PAPER.node, this.inked] = [null, null];
     this.ink?.release();
     this.view.clear();
-    this.passage = null;
     this.scene.release();
     this.entranceView.clear();
     this.shownEntrances = null;
@@ -208,13 +173,30 @@ export class DungeonDrawers {
     this.view.setFinds(foot.finds.drawn);
     const breaks = this.breaks.frame(foot.dungeon?.layout.breakables ?? [], foot.held.broken, time);
     this.view.setBreakables(breaks.shown);
-    BREAK_DUST.shown = breaks.shown;
-    if (foot.dungeon) standWallBlocks(foot.dungeon.layout, foot.held.broken);
-    playCues(worldOutput(), breaks.broke, shown.shot.eye, [0, 0]);
-    const laid = this.piecesLaid();
+    const dungeon = foot.dungeon?.layout;
+    DUNGEON_SPECTACLES.current?.flood(dungeon ? floodWaters(dungeon, breaks.shown) : []);
+    BREAK_DUST.shown = dungeon ? dustOf(dungeon, breaks.shown) : breaks.shown;
+    if (dungeon) {
+      standWallBlocks(dungeon, foot.held.broken);
+      // What comes down shakes the ground under the player's feet as it lands near them, wherever the camera hangs.
+      const tremor = carried ? tremorAt(dungeon, breaks.shown, carried.feet) : 0;
+      if (tremor > 0) foot.tremor(tremor);
+    }
+    // The Chasms' platforms where the room's clock puts them for the player's own step, grinding as they glide.
+    const [platformed, tick] = [dungeon && platformsOf(dungeon).length > 0 ? dungeon : null, foot.platformTick ?? 0];
+    if (platformed) standPlatforms(platformed, tick);
+    const stood = platformed
+      ? platformsOf(platformed)
+          .map((each) => shareAt(each, tick * ROOM_TICK_S))
+          .join()
+      : '';
+    this.view.setPlatforms(platformed && ((mesh) => platformsMesh(mesh, platformed, tick)), stood);
+    const grinds = platformed && this.ground !== null ? platformCues(platformed, this.ground, tick) : [];
+    this.ground = platformed && tick;
+    playCues(worldOutput(), [...breaks.broke, ...grinds], shown.shot.eye, [0, 0]);
     // The Warrens' hollow wall, once it has given way, broken open where it stood (`hollowMesh.ts`).
     const hollow = foot.held.hollow?.open && foot.dungeon ? layHollow(foot.dungeon.layout, foot.held.hollow) : null;
-    this.view.setPieces(laid?.lay ?? hollow, laid?.key ?? (hollow ? 'hollow' : ''), laid?.lights);
+    this.view.setPieces(hollow, hollow ? 'hollow' : '');
     this.view.setEncounter(foot.held.encounter);
     const { figures } = shown;
     const light = (point: readonly [number, number, number]) => this.view.lightAt(point, time);
@@ -271,8 +253,9 @@ export class DungeonDrawers {
     const dungeon = foot.dungeon;
     if (!dungeon) return;
     DUNGEON_MAP.enter(JSON.stringify(dungeon.ask), dungeon.layout);
-    // A fallen player sees the death screen, which the map would cover.
-    if (foot.fallen && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
+    // A fallen player sees the death screen, which the map would cover; and a reel's black would stand behind it, held
+    // there, its skip unheard (no menu opens under a reel either, `gearWindow.ts`).
+    if ((foot.fallen || reelHoldsView()) && DUNGEON_MAP.open) DUNGEON_MAP.toggle();
     DUNGEON_MAP.tick(you, you.seconds);
     const sheet = you.sheet ?? null;
     const [width, height] = [this.canvas?.clientWidth || size.width, this.canvas?.clientHeight || size.height];

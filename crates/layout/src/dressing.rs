@@ -39,6 +39,9 @@ const fn settled(kind: AreaKind) -> bool {
             | AreaKind::Camp
             | AreaKind::Dock
             | AreaKind::Mill
+            | AreaKind::Quay
+            | AreaKind::Wharf
+            | AreaKind::Stores
     )
 }
 
@@ -67,7 +70,8 @@ pub(crate) fn beside(at: [f64; 2], way: [f64; 2], out: f64) -> [f64; 2] {
     [at[0] - way[1] * out, at[1] + way[0] * out]
 }
 
-/// Whether a point stands clear of the other ways by `margin` past their edges, and of everything seated by it.
+/// Whether a point stands clear of the other ways by `margin` past their edges, and of everything seated and every
+/// deck by it.
 fn clear(kit: &Kit, others: &[&Path], at: [f64; 2], margin: f64) -> bool {
     let off_ways = others.iter().all(|other| {
         let reach = other.tier.width() / 2.0 + margin;
@@ -77,7 +81,9 @@ fn clear(kit: &Kit, others: &[&Path], at: [f64; 2], margin: f64) -> bool {
     let off_seats = seats.map(|seated| seated.footprint).all(|[west, north, east, south]| {
         at[0] < west - margin || at[0] > east + margin || at[1] < north - margin || at[1] > south + margin
     });
-    off_ways && off_seats && kit.dry(at)
+    let off_decks =
+        kit.into.decks.iter().all(|&[x1, y1, x2, y2, half]| off_line(at, [x1, y1], [x2, y2]) > half + margin);
+    off_ways && off_seats && off_decks && kit.dry(at)
 }
 
 /// Whether a point keeps at least `at_least` metres off a way's middle line, all along it: a post set beside one
@@ -87,12 +93,11 @@ fn off_way(path: &Path, at: [f64; 2], at_least: f64) -> bool {
 }
 
 /// Dresses every way of a layout, and rings each shrine with its stones, where no module (`moduled`) stands in its
-/// place. The ways after the first `dressed`, the footpaths round a piece (`clearing::round_rim`), are dressed with
-/// nothing, and kept clear like the rest.
-pub fn dress(kit: &mut Kit, areas: &[Area], (paths, dressed): (&[Path], usize), moduled: &[bool]) {
+/// place.
+pub fn dress(kit: &mut Kit, areas: &[Area], paths: &[Path], moduled: &[bool]) {
     // A village's streets and lanes are kept clear as the layout's own ways are.
     let streets = crate::seat::streets(kit.into);
-    for (number, path) in paths.iter().enumerate().take(dressed) {
+    for (number, path) in paths.iter().enumerate() {
         let others: Vec<&Path> = paths
             .iter()
             .enumerate()

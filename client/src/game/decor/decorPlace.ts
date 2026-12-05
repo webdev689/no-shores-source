@@ -52,14 +52,14 @@ function nearestWall(space: Space, [x, y]: readonly [number, number]): Wall {
   return WALLS.reduce((best, wall) => (away[wall.side] < away[best.side] ? wall : best));
 }
 
-/** Where a piece stands for an aim at (`x`, `y`) on the floor, held so: its spot, as a batch asks for it, but its
- *  id. */
-export function standAt(space: Space, id: string, aim: readonly [number, number], held: Holding): Asked {
+/** Where a piece stands for an aim at (`x`, `y`) on the floor, held so, on a storey whose floor is at `level`: its
+ *  spot, as a batch asks for it, but its id. */
+export function standAt(space: Space, id: string, aim: readonly [number, number], held: Holding, level = 0): Asked {
   const piece = cataloguePiece(id);
   const [west, north, east, south] = space.floor;
   let [x, y] = [aim[0] + held.nudge[0], aim[1] + held.nudge[1]];
   if (held.grid) [x, y] = [snapped(x, DECOR_GRID_M), snapped(y, DECOR_GRID_M)];
-  const base = { id: '', piece: id, z: centimetre(held.lift), size: held.size };
+  const base = { id: '', piece: id, z: centimetre(level + held.lift), size: held.size };
   if (piece?.hangs) {
     const wall = nearestWall(space, [x, y]);
     // Along its wall, kept clear of the walls either side by half its width.

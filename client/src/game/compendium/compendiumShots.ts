@@ -16,7 +16,7 @@ import { Hud } from '../hud.ts';
 
 /** The menu as the game starts it, opened at the Compendium, the player having found `found` of `lore`: built afresh
  *  for each interface a shot draws with. */
-function compendiumShot(
+export function compendiumShot(
   found: readonly number[],
   lore: LoreFile,
   more: Partial<GearState> = {},
@@ -56,7 +56,7 @@ function compendiumShot(
 export const compendiumSampleShot = compendiumShot([0, 2, 4], SAMPLE_LORE);
 /** The lore in the repository, none found. */
 export const compendiumRepoShot = compendiumShot([], LORE);
-/** The houses' books, the first four chapters of each road found: the front, and each book as its category opens on it
+/** The houses' books, the first four chapters of each quest found: the front, and each book as its category opens on it
  *  (`at` a click on the tile), one house found at a time so the category opens at that house's book. */
 const range = (from: number, count: number) => Array.from({ length: count }, (unused, step) => from + step);
 export const housesShot = compendiumShot([...range(0, 4), ...range(11, 4), ...range(22, 4)], LORE);
@@ -131,3 +131,10 @@ export function foundShot(ui: Interface): Node {
   }
   return found.node(ui);
 }
+
+/** The Compendium over a character who has landed some of the kinds of fish, for a picture of its Fish tab. */
+export const fishShot = compendiumShot([], LORE, {
+  ...ALONG,
+  fish: [12, 4, 0, 7, 1, 0, 0, 2, 0, 0, 0, 0, 0, 3, 0, 0, 1, 0, 0],
+  fishBiggest: [31, 58, 0, 44, 96, 0, 0, 72, 0, 0, 0, 0, 0, 120, 0, 0, 210, 0, 0],
+});

@@ -5,6 +5,9 @@ use crate::messages;
 use flatbuffers::FlatBufferBuilder;
 use room::{PlayerId, Room};
 
+/// A node's picture on the gear message where it is a piece of an island's dressing, not a pile.
+pub const NO_PICTURE: u8 = 255;
+
 /// A player's own gear, as the room sends it to them alone; none for a player the room does not hold.
 #[must_use]
 pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
@@ -35,10 +38,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let vestiges = Some(builder.create_vector(&vestiges));
     let drops = Some(crate::drops_wire::drops_offset(&mut builder, room, player));
     let stocks = [held.weapon_fragments, held.armor_fragments, held.weapon_essence, held.armor_essence, held.fruit];
-    let nodes: Vec<f64> = room
-        .nodes_for(player)
-        .flat_map(|(index, node)| [f64::from(index), node.x, node.y, f64::from(node.resource)])
-        .collect();
+    let nodes: Vec<f64> = room.nodes_for(player).flat_map(|(index, node)| node_numbers(index, node)).collect();
     let (to_next, to_next_needs) = character.to_next();
     let arms: Vec<u32> = room::arms_allowed(character).into_iter().map(combat::Arms::code).collect();
     let arts = gear::arts::arts().arts.iter();
@@ -52,7 +52,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let found_uniques = unique_places.filter(|(_, unique)| character.uniques.contains(&unique.id));
     let uniques: Vec<u16> = found_uniques.filter_map(|(place, _)| u16::try_from(place).ok()).collect();
     let uniques = Some(builder.create_vector(&uniques));
-    // In a patrol, its entrances: x, y, the ground's height, the yaw and the model, each.
+    // At an Elite Dungeon's node, its entrances: x, y, the ground's height, the yaw and the model, each.
     let dungeons: Vec<f64> = room
         .entrances()
         .iter()
@@ -70,8 +70,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let cleared = Some(builder.create_vector(&cleared));
     let bounties = crate::bounty_wire::bounties_of(&mut builder, character, room.day());
     let (bounty_xp, bounty_aurem) = gear::bounties::bounty_pay(character.level(), 1);
-    let (dive, island_lamps, atheric_bounties) =
-        crate::passage_wire::passages_of(&mut builder, character, (room.day(), gear::clock::week_of(room.minute)));
+    let atheric_bounties = crate::atheric_wire::atheric_bounties_of(&mut builder, character);
     let (chests_opened, chests_total) = room.chests_counted(player);
     let titles: Vec<u8> = character.titles.iter().filter_map(|id| gear::triumphs::number_of(id)).collect();
     let titles = Some(builder.create_vector(&titles));
@@ -80,6 +79,11 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
     let collected: Vec<_> = character.collected.iter().map(|key| builder.create_string(key)).collect();
     let collected = Some(builder.create_vector(&collected));
     let full = builder.create_vector(&room.full_of(player));
+    let skill_xp = builder.create_vector(&character.skills);
+    let catches = &character.catches;
+    let (fish, fish_biggest) = (builder.create_vector(&catches.counts), builder.create_vector(&catches.biggest));
+    let rod_skins: Vec<u16> = catches.skins.iter().filter_map(|id| gear::angler::skin_number(id)).collect();
+    let rod_skins = builder.create_vector(&rod_skins);
     let args = messages::GearArgs {
         xp: character.xp,
         level: character.level(),
@@ -141,9 +145,7 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         quest_at: Some(quests.at),
         quest_clock: quests.clock,
         quest_fails: Some(quests.fails),
-        quest_points: Some(quests.points),
         quest_figures: Some(quests.figures),
-        quest_ward: Some(quests.ward),
         quest_horde: Some(quests.horde),
         claimed: found.claimed,
         scavenged: Some(scavenged),
@@ -170,8 +172,6 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         chests: Some(crate::finds_wire::chests_of(&mut builder, room, player)),
         searchables: Some(crate::finds_wire::searchables_of(&mut builder, room, player)),
         opened: room.last_opened(player),
-        dive,
-        island_lamps,
         atheric_bounties,
         chests_opened: u16::try_from(chests_opened).unwrap_or(u16::MAX),
         chests_total: u16::try_from(chests_total).unwrap_or(u16::MAX),
@@ -180,12 +180,18 @@ pub fn gear_bytes(room: &Room, player: PlayerId) -> Option<Vec<u8>> {
         triumphs,
         collected,
         boxes_taken: character.boxes_taken,
-        full: Some(full),
         furniture,
         uniques,
+        full: Some(full),
+        skill_xp: Some(skill_xp),
+        trek: crate::forest_wire::trek_of(&mut builder, character),
+        forest_quest: crate::forest_wire::forest_quest_of(&mut builder, character),
+        fish: Some(fish),
+        fish_biggest: Some(fish_biggest),
+        rod_skin: catches.rod_skin,
+        rod_skins: Some(rod_skins),
         ..Default::default()
     };
-    let args = crate::field_wire::with_patrol(&mut builder, room, found.patrol, args);
     let args = crate::quest_wire::with_story(&mut builder, room, player, args);
     let gear = messages::Gear::create(&mut builder, &args);
     let message =
@@ -201,3 +207,15 @@ mod title_wire_tests;
 #[cfg(test)]
 #[path = "furniture_wire_tests.rs"]
 mod furniture_wire_tests;
+
+/// A node standing for its player as the gear message carries it: its number, x, y, the resource its pile pictures
+/// (`NO_PICTURE` for none), its skill's number, its placement in its island's plan (-1 for none), and its foot's height
+/// (a pond's or a pool's its water's), which a reach is judged to and a float lies on.
+fn node_numbers(index: u8, node: &room::gather::MaterialNode) -> [f64; 7] {
+    let (picture, placement) = match node.look {
+        room::gather::Look::Picture(resource) => (f64::from(resource), -1.0),
+        room::gather::Look::Placement(placement) => (f64::from(NO_PICTURE), f64::from(placement)),
+        room::gather::Look::Water(_) => (f64::from(NO_PICTURE), -1.0),
+    };
+    [f64::from(index), node.x, node.y, picture, f64::from(node.skill as u8), placement, node.z]
+}

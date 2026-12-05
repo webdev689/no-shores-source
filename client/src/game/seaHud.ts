@@ -41,7 +41,7 @@ export interface SeaHudState {
   readonly notices: readonly string[];
   /** Whether the mouse is free, for a click on the deck to take it. */
   readonly free: boolean;
-  /** The roads, the world their waypoint is found over, and whether the story and the welcome are past. */
+  /** The quests, the world their waypoint is found over, and whether the story and the welcome are past. */
   readonly quests: Quests;
   readonly chart: Chart;
   readonly past: boolean;
@@ -172,7 +172,7 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
         }),
   );
   hud.notices([...state.notices, ...(fight && !deck ? fight.messages(state.clock) : [])]);
-  // The roads at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight (from home
+  // The quests at sea: their waypoint on the compass, from the ship, at the isles and hostile ships in sight (from home
   // waters, where none sails, the nearest open sea) or the landing of the zone a goal is in, or the sea's own mark; in
   // the tracker, a fight's task while one runs, else the quest walked.
   const isles = (here.isles?.all() ?? []).map(({ seen }) => ({ kind: seen.kind, at: seen.at }));
@@ -219,8 +219,8 @@ export function showSeaHud(hud: Hud, here: Sea, shown: SeaFrame, state: SeaHudSt
 }
 
 /** Takes down what the sea alone shows, once the player is on land: the ships' plates, the marks over other players'
- *  ships and the sight, the fight's readout, Manage's panel and the wheel's offer. The ship's console is the sea's own
- *  layer (`seaScreen.ts`). The tracker is the land's own to show. */
+ *  ships and the sight, the fight's readout, Manage's panel, the wheel's offer and the reel meter. The ship's console
+ *  is the sea's own layer (`seaScreen.ts`). The tracker is the land's own to show. */
 export function hideSeaHud(hud: Hud): void {
   // With no plate to place, the pose is never read.
   hud.shipBars([], poseOf({ eye: [0, 0, 0], forward: forwardOf(0, 0) }, 1));
@@ -229,4 +229,5 @@ export function hideSeaHud(hud: Hud): void {
   hud.shipPanel(null);
   hud.wheelOffer(null);
   hud.sight(false, null);
+  hud.reel = null;
 }

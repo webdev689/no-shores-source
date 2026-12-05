@@ -5,16 +5,17 @@ import { test } from 'node:test';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
 
-/** The room-wasm crate's dungeon door holds the same asks and hash (crates/room-wasm/src/dungeon_door.rs): four
- *  patrols' dungeons, the last of five blocks with its last a style deeper, then one laid by a seed and a style. */
+/** The room-wasm crate's dungeon door holds the same asks and hash (crates/room-wasm/src/dungeon_door.rs): dungeons
+ *  laid by a seed and a style, the first holding a great space, the fourth of five blocks with its last a style
+ *  deeper. */
 const AGREED_HASH = pinned('dungeon.agreed');
-const AGREED_ASKS: readonly (readonly [string, string, number])[] = [
-  ['saltgrass-downs', 'The Saltgrass Downs', 0],
-  ['highwater-fells', 'The Highwater Fells', 1],
-  ['whitewind-tundra', 'The Whitewind Tundra', 2],
-  ['gullwing-vale', 'The Gullwing Vale', 0],
+const AGREED_ASKS: readonly (readonly [number, string, string])[] = [
+  [1_626_091_779, 'sanctum', 'The Sanctum'],
+  [2_379_951_686, 'caverns', 'The Caverns'],
+  [2_290_165_107, 'crypt', 'The Crypt'],
+  [911_214_541, 'cells', 'The Cells'],
+  [4242, 'caverns', 'The Gull Cove'],
 ];
-const AGREED_SEEDED = [4242, 'caverns', 'The Gull Cove'] as const;
 
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
@@ -26,19 +27,25 @@ function fnv1a(bytes: Uint8Array): string {
   return hash.toString(16).padStart(16, '0');
 }
 
+/** A seeded dungeon's ask, as the crate writes it. */
+const askOf = ([seed, style, name]: readonly [number, string, string]) => JSON.stringify({ seed, style, name });
+
 test('a dungeon laid through WebAssembly is the bytes the crate lays natively', () => {
   const door = startRoomDoor(compiled);
-  const text =
-    AGREED_ASKS.map(([patrol, name, number]) => door.dungeon(patrol, name, number)).join('') +
-    door.layout(JSON.stringify({ seed: AGREED_SEEDED[0], style: AGREED_SEEDED[1], name: AGREED_SEEDED[2] }));
+  const text = AGREED_ASKS.map((ask) => door.layout(askOf(ask))).join('');
   assert.equal(fnv1a(new TextEncoder().encode(text)), AGREED_HASH);
+  const first = JSON.parse(door.layout(askOf(AGREED_ASKS[0] ?? [0, '', '']))) as {
+    spaces: unknown[];
+    fallZones: unknown[];
+  };
+  assert.ok(first.spaces.length > 0 && first.fallZones.length === first.spaces.length, 'a great space is agreed too');
 });
 
 test('a dungeon is named by its seed and style, as the rules name it, and an ask the door cannot read is null', () => {
   const door = startRoomDoor(compiled);
-  const laid = JSON.parse(door.dungeon('saltgrass-downs', 'The Saltgrass Downs', 0)) as { name: string };
+  const laid = JSON.parse(door.layout(askOf([1_626_091_779, 'sanctum', 'The Hollow']))) as { name: string };
   assert.equal(laid.name, 'Coldmouth Cloisters');
-  assert.equal(door.dungeon('saltgrass-downs', 'The Saltgrass Downs', 1.5), 'null');
+  assert.equal(door.layout(JSON.stringify({ seed: 1.5, style: 'sanctum', name: 'The Sanctum' })), 'null');
 });
 
 /** The 18 Elite Dungeons, island by island, as the room-wasm crate asks them natively

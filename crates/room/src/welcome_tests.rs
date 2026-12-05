@@ -1,11 +1,11 @@
-//! The welcome to Overlook in a room: the stranger is heard anywhere in a social space and nowhere else, once, giving
-//! nothing; the Bay given by the Tack at her counter, the Postmaster spoken with at the mail counter, his letter
-//! posted as he is, and the Harbourmaster at theirs, who hands over the Sloop a new player has none of until then and
-//! answers every ask for the player's ships.
+//! The welcome to Overlook in a room: the stranger is heard anywhere in a city's social space and nowhere else (a
+//! town's neither), once, giving nothing; the Bay given by the Tack at her counter, the Postmaster spoken with at the
+//! mail counter, his letter posted as he is, and the Harbourmaster at theirs, who hands over the Sloop a new player
+//! has none of until then and answers every ask for the player's ships.
 
 use crate::Room;
 use crate::asks::{Asked, Counter, CounterKind, answer_code};
-use crate::quests::quests_tests::{joined, node_room, now, on_road, run, stand_at};
+use crate::quests::quests_tests::{joined, node_room, now, on_quest, stand_at};
 use gear::Ask;
 use gear::Character;
 use gear::asks::Refusal;
@@ -31,7 +31,7 @@ fn aurem(room: &Room, player: crate::PlayerId) -> u32 {
 }
 
 #[test]
-fn the_stranger_is_heard_anywhere_in_a_social_space_once_and_gives_no_aurem() {
+fn the_stranger_is_heard_anywhere_in_a_citys_social_space_once_and_gives_no_aurem() {
     let mut room = node_room("harbour-social", &[]);
     room.counters = Some(vec![Counter { kind: CounterKind::Mage, at: [100.0, 0.0] }]);
     let player = joined(&mut room, &Character::starting(), [0.0, 0.0]);
@@ -41,10 +41,15 @@ fn the_stranger_is_heard_anywhere_in_a_social_space_once_and_gives_no_aurem() {
     assert!(!room.player(player).expect("in").character.may_ride(), "no horse from her: the Tack gives it");
     assert_eq!(speak(&mut room, player, STRANGER), answer_code(Err(Refusal::NothingToSay)), "a second hearing");
     assert_eq!(aurem(&room, player), 0);
-    let mut afield = node_room("a-patrol", &[]);
+    let mut afield = node_room("afield", &[]);
     afield.counters = None;
     let player = joined(&mut afield, &Character::starting(), [0.0, 0.0]);
     assert_eq!(speak(&mut afield, player, STRANGER), answer_code(Err(Refusal::NotHere)), "afield");
+    // A town's social space with its keepers' counters is where a Breach's company comes back, never her welcome.
+    let mut town = node_room("underbough", &[]);
+    town.counters = Some(vec![Counter { kind: CounterKind::Mage, at: [100.0, 0.0] }]);
+    let player = joined(&mut town, &Character::starting(), [0.0, 0.0]);
+    assert_eq!(speak(&mut town, player, STRANGER), answer_code(Err(Refusal::NotHere)), "in a town");
 }
 
 #[test]
@@ -174,40 +179,22 @@ fn the_harbourmasters_asks_are_answered_at_the_harbourmasters_counter_alone() {
 }
 
 #[test]
-fn a_house_road_not_yet_acquired_begins_no_step_marks_nothing_and_counts_nothing_until_its_leader_is_asked() {
+fn a_houses_quest_not_yet_acquired_counts_nothing_until_its_leader_is_asked() {
     for faction in [1, 3] {
-        let quest = quests().quests.iter().position(|quest| quest.faction == faction).expect("its road");
-        let mut character = on_road(quest, 0);
+        let quest = quests().quests.iter().position(|quest| quest.faction == faction).expect("its quest");
+        let mut character = on_quest(quest, 0);
         character.quests.acquired.retain(|id| *id != quests().quests[quest].id);
-        let goal = &quests().quests[quest].tasks[0].goals[0];
-        let (node, place) = match &goal.goal {
-            gear::quests::Goal::Tail(tail) => (tail.node.as_str(), tail.from.as_str()),
-            gear::quests::Goal::Reach(reach) => (reach.node.as_str(), reach.place.as_str()),
-            other => panic!("{faction}: a first step the test lays no place for: {other:?}"),
-        };
-        let mut room = node_room(node, &[(place, [0.0, 0.0], 40.0), ("Chalkpit Ruin", [0.0, -150.0], 40.0)]);
+        let mut room = node_room("underbough", &[]);
         let leader = Counter { kind: CounterKind::Faction(faction), at: [60.0, 0.0] };
         room.counters = Some(vec![leader]);
         let player = joined(&mut room, &character, [0.0, 10.0]);
         assert_eq!(room.player(player).expect("in").character.quest_offered(), Some(faction), "{faction}: offered");
-        run(&mut room, 3);
-        assert!(!room.quests.steps.contains_key(&player), "{faction}: no step begun");
-        assert_eq!(room.quest_at(player), None, "{faction}: nothing marked");
-        assert_eq!(
-            now(&room, player),
-            (Some((quest, 0)), vec![0]),
-            "{faction}: nothing counted, standing on its place"
-        );
+        room.tell_quest(player, &gear::quests::Event::DeadSearched);
+        assert_eq!(now(&room, player), (Some((quest, 0)), vec![0]), "{faction}: nothing counted");
         stand_at(&mut room, player, [60.0, 1.0]);
         room.answer(player, Asked::Gear(Ask::Acquire { keeper: faction }));
         assert_eq!(room.player(player).expect("in").answer, 0, "{faction}: acquired at the leader's counter");
-        assert!(room.quest_at(player).is_some(), "{faction}: its goal marked once acquired");
-        stand_at(&mut room, player, [0.0, 10.0]);
-        run(&mut room, 3);
-        if goal.kind().stepped() {
-            assert!(room.quests.steps.contains_key(&player), "{faction}: its step begun once acquired");
-        } else {
-            assert_ne!(now(&room, player).0, Some((quest, 0)), "{faction}: its place reached once acquired");
-        }
+        room.tell_quest(player, &gear::quests::Event::DeadSearched);
+        assert_eq!(now(&room, player), (Some((quest, 0)), vec![1]), "{faction}: counted once acquired");
     }
 }

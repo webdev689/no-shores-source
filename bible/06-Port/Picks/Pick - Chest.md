@@ -37,8 +37,8 @@ chest should be ported from DFO") for every chest
 
 ## Our version
 
-`client/src/models/chest.ts` holds the shape and lays it in the game's frame, its lid at any angle. The public events'
-and a patrol's chests are props built from it in code (`client/src/city/chestModules.ts`), a plain chest of timber with
+`client/src/models/chest.ts` holds the shape and lays it in the game's frame, its lid at any angle. A patrol's chests
+are props built from it in code (`client/src/city/chestModules.ts`), a plain chest of timber with
 an iron hinge and a gold latch and a larger heroic one all in gold, each lid a module of its own swung about its hinge.
 A dungeon's cache and its chests to find are built from it in the dungeon's wood and iron
 (`client/src/game/dungeonChest.ts`). See [[Modules]], [[Dungeons]] and [[Game]].

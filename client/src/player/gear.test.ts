@@ -137,7 +137,7 @@ test('an item is named as the catalogue names it', () => {
   assert.equal(answerText(82), 'No longer on the board.');
   // A keeper the asks name, nothing to say, and no fragment choice waiting: the gear crate's 135 to 137, sent plus one.
   for (let code = 136; code <= 138; code++)
-    assert.ok(!answerText(code).startsWith('Refused'), `the roads' refusal ${code} has words`);
+    assert.ok(!answerText(code).startsWith('Refused'), `the quests' refusal ${code} has words`);
   // The guilds' and outposts' refusals, the gear crate's 150 to 165, sent plus one.
   for (let code = 151; code <= 166; code++)
     assert.ok(!answerText(code).startsWith('Refused'), `the guilds' refusal ${code} has words`);

@@ -1,13 +1,12 @@
-//! A layout's map: the spaces a body stands in (its areas, the lookouts its climbs reach, its runs' beats, its
-//! caverns) and the connections between them (its ways, its climbs, its ledges' stairs, its runs' passages, its
-//! tunnels). Each space's level and roof are read off the land and the solids as laid, so the map says what a body
-//! finds there. Missions, events and raids place their fights, checkpoints and bosses on it.
+//! A layout's map: the spaces a body stands in (its areas, the lookouts its climbs reach, its caverns) and the
+//! connections between them (its ways, its climbs, its ledges' stairs, its tunnels). Each space's level and roof are
+//! read off the land and the solids as laid, so the map says what a body finds there. Missions and raids place their
+//! fights, checkpoints and bosses on it.
 
 use crate::areas::Area;
 use crate::brief::AreaKind;
 use crate::field::distance;
 use crate::paths::Path;
-use crate::runs::{Run, half_of};
 use city::solids::Solid;
 use serde::Serialize;
 
@@ -22,8 +21,6 @@ pub enum SpaceKind {
     Area(AreaKind),
     /// The flat at a climb's top.
     Lookout,
-    /// A fight of a run, the last its end arena.
-    Beat,
     /// A hollow under the rock beside a coven or a cave.
     Cavern,
 }
@@ -38,9 +35,6 @@ pub struct Space {
     pub reach: f64,
     pub level: f64,
     pub roofed: bool,
-    /// For a gate, the node it leads to.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub leads_to: Option<String>,
 }
 
 /// How a connection is walked.
@@ -53,8 +47,6 @@ pub enum Joined {
     Climb,
     /// A ledge's cliff stair, cut through the rock from a low place up to a high one (`ledges`).
     Stair,
-    /// A run's passage into its first beat or on to the next.
-    Run,
     /// A roofed tunnel through the rock, into a cavern.
     Tunnel,
 }
@@ -90,14 +82,13 @@ impl std::fmt::Debug for Land<'_> {
 }
 
 /// What a map is drawn from: the areas, each way with the two areas it joins, the climbs to lookouts (each a capsule
-/// `[x1, y1, x2, y2, half, ..]` with its lookout's) and the area each climbs out of, the runs and the solids.
+/// `[x1, y1, x2, y2, half, ..]` with its lookout's) and the area each climbs out of, and the solids.
 #[derive(Debug)]
 pub struct Drawn<'a> {
     pub areas: &'a [Area],
     pub ways: &'a [(Path, [usize; 2])],
     pub climbs: &'a [&'a [[f64; 7]]],
     pub climbed_from: &'a [usize],
-    pub runs: &'a [Run],
     pub caverns: &'a [crate::caverns::Cavern],
     pub ledges: &'a [crate::ledges::Ledge],
     pub solids: &'a [Solid],
@@ -129,16 +120,26 @@ pub fn map(drawn: &Drawn, land: &Land) -> Map {
         reach,
         level: (land.level)(at),
         roofed: roofed(at, reach),
-        leads_to: None,
     };
     let mut map = Map::default();
     for area in drawn.areas {
-        let mut each = space(SpaceKind::Area(area.kind), &area.name, area.at, area.radius);
-        each.leads_to.clone_from(&area.leads_to);
-        map.spaces.push(each);
+        map.spaces.push(space(SpaceKind::Area(area.kind), &area.name, area.at, area.radius));
     }
+    // A way comes to a piece at the water off the strand (`pieces_harbour::way_in`), past its reach where it stands out
+    // over the water, as a fort does; the map runs it on along the piece's deck to its middle.
+    let onto = |area: &Area, end: [f64; 2]| {
+        let at_water = matches!(area.kind, AreaKind::Quay | AreaKind::Battery);
+        (at_water && distance(end, area.at) > area.radius).then_some(area.at)
+    };
     for (path, [from, to]) in drawn.ways {
-        let (from, to, points) = (*from, *to, path.points.clone());
+        let (from, to) = (*from, *to);
+        let (first, last) = (path.points.first(), path.points.last());
+        let points = first
+            .and_then(|&end| onto(&drawn.areas[from], end))
+            .into_iter()
+            .chain(path.points.iter().copied())
+            .chain(last.and_then(|&end| onto(&drawn.areas[to], end)))
+            .collect();
         map.connections.push(Connection { from, to, joined: Joined::Way, width: path.tier.width(), points });
     }
     for (number, pair) in drawn.climbs.iter().enumerate() {
@@ -157,19 +158,6 @@ pub fn map(drawn: &Drawn, land: &Land) -> Map {
     for ledge in drawn.ledges {
         let points = vec![ledge.start, ledge.edge];
         map.connections.push(Connection { from: ledge.from, to: ledge.to, joined: Joined::Stair, width: 4.0, points });
-    }
-    // A run's passages: from the area it breaks off into its first beat, then beat to beat, each along its line.
-    for run in drawn.runs {
-        let width = 2.0 * half_of(run.kind);
-        let (mut from, mut start) = (run.area, 0);
-        for beat in &run.beats {
-            map.spaces.push(space(SpaceKind::Beat, &run.name, beat.at, beat.radius));
-            let to = map.spaces.len() - 1;
-            let end = run.line.iter().skip(start).position(|at| *at == beat.at).map_or(start, |at| start + at);
-            let points = run.line[start..=end].to_vec();
-            map.connections.push(Connection { from, to, joined: Joined::Run, width, points });
-            (from, start) = (to, end);
-        }
     }
     for cavern in drawn.caverns {
         map.spaces.push(space(SpaceKind::Cavern, &drawn.areas[cavern.area].name, cavern.middle, cavern.reach));

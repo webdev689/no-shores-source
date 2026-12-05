@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import cast from '../../../../content/story/cast.json' with { type: 'json' };
-import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import story from '../../../../content/story/actOne.json' with { type: 'json' };
 import { standing, state } from '../../network/gearForTests.ts';
 import type { GearAsk } from '../../network/gearMessages.ts';
 import type { QuestState } from '../../network/questMessages.ts';
@@ -137,6 +137,27 @@ test('she comes only in Overlook’s social space, with nothing else said, held 
   assert.equal(frame().length, 1, 'come again on return, the room not yet having heard her');
 });
 
+test('her word heard while the room is out of reach is asked of it once the room is back, and she comes no more for it', async () => {
+  const { said, frame, finish } = staged();
+  let online = true;
+  const sent: string[] = [];
+  // The room's word on the gear is none while the socket rejoins, and an ask then reaches no one (`gameFrame.ts`).
+  const reach = (): Partial<CallHere> => ({
+    ...(online ? {} : { gear: null }),
+    ask: (asked: GearAsk) => void (online && sent.push(`${asked.kind}:${asked.column ?? ''}`)),
+  });
+  for (let frames = 0; said.length === 0 && frames < 300; frames++) frame(reach());
+  online = false;
+  finish();
+  await settled();
+  for (let frames = 0; frames < 600; frames++) frame(reach());
+  assert.deepEqual(sent, [], 'nothing reaches the room while it is out of reach');
+  online = true;
+  for (let frames = 0; frames < 30; frames++) frame(reach());
+  assert.deepEqual(sent, ['64:18'], 'asked once the room is back, once');
+  assert.deepEqual(said, ['kerraCheck'], 'and she does not come to say it again');
+});
+
 test('come while something else began to be said, she waits before them; a menu or map holds her words where they are', () => {
   const { said, voiced, frame, away, reel } = staged();
   reel(true);
@@ -167,7 +188,7 @@ test('she never sets out from water: her way is dry ground to its very start', (
   assert.ok(turn !== null && Math.abs(turn) > 0.1, `not the way over the water: ${turn}`);
 });
 
-test('a scene of the roads begun as she walks in is said, and she waits before the player until it ends', async () => {
+test('a scene of the quests begun as she walks in is said, and she waits before the player until it ends', async () => {
   const { call, said, frame } = staged();
   const read = castOf(cast);
   const ends: (() => void)[] = [];
@@ -178,7 +199,7 @@ test('a scene of the roads begun as she walks in is said, and she waits before t
     fightBegins: () => undefined,
   };
   const quests = new Quests({ cast: read, scenes: scenesOf(story, read) }, () => voice);
-  /** A frame of the game's: the roads' scenes held as `gameFrame.ts` holds them, then her frame. */
+  /** A frame of the game's: the quests' scenes held as `gameFrame.ts` holds them, then her frame. */
   const both = () => {
     quests.frame(STEP_S, true, call.roadsHeld);
     return frame({ quiet: !quests.busy });
@@ -298,7 +319,7 @@ test("Thule's orders: their plate follows Hask's fall where it is said in the ru
   };
   const call = new KerraCall(voice, () => []);
   call.afterScene('haskFalls', false);
-  assert.deepEqual(followed, [], 'said after the dig was left (on the Downs, in Overlook), it plays nowhere');
+  assert.deepEqual(followed, [], 'said after the dig was left (in Overlook), it plays nowhere');
   call.afterScene('haskFalls', true);
   assert.deepEqual(followed, ['haskFalls'], 'said where the player stands in the run');
   assert.equal(call.holding, true, "the player's keys held while the reel holds the view");
@@ -313,9 +334,9 @@ test("Thule's orders: their plate follows Hask's fall where it is said in the ru
 test('the introduction alone, from the Test Room: its reel at once wherever the player stands, no call, and the walk done as it ends', async () => {
   beginWalk('ab12cd34', 0, true);
   const { call, said, frame, voice } = staged();
-  // Arrived where the character last stood, a patrol zone: nothing travels to Overlook first.
-  frame({ node: { kind: 'patrol', id: 'saltgrass-downs' } });
-  frame({ node: { kind: 'patrol', id: 'saltgrass-downs' } });
+  // Arrived where the character last stood, out on the land: nothing travels to Overlook first.
+  frame({ node: { kind: 'field', id: 'hollow' } });
+  frame({ node: { kind: 'field', id: 'hollow' } });
   assert.deepEqual(voice.played, [INTRODUCTION], 'the introduction played once, at once');
   assert.deepEqual(said, [], 'she says nothing');
   assert.equal(call.holding, false, 'and never sets out: the reel holds the view itself');
@@ -323,4 +344,19 @@ test('the introduction alone, from the Test Room: its reel at once wherever the 
   await settled();
   assert.equal(walking(), null, 'the walk done, back to the Test Room');
   endWalk();
+});
+
+test('her word for a later story waits for the player’s next visit once an earlier story’s was said in this one', async () => {
+  const { call, said, frame, finish } = staged(state({ standing: standing({ pledge: 1 }), story: lane(8) }));
+  for (let frames = 0; said.length === 0 && frames < 300; frames++) frame();
+  assert.deepEqual(said, ['kerraOrders'], 'the first story’s last word: get some rest, she will come find them');
+  finish();
+  await settled();
+  const harbour = { ...lane(0), quest: QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1 };
+  const next = state({ standing: standing({ pledge: 1 }), story: harbour });
+  for (let frames = 0; frames < 240 / STEP_S; frames++) frame({ gear: next });
+  assert.deepEqual(said, ['kerraOrders'], 'not back with the second story while they are still here');
+  call.leave();
+  for (let frames = 0; said.length === 1 && frames < 300; frames++) frame({ gear: next });
+  assert.deepEqual(said, ['kerraOrders', 'kerraHarbour'], 'the next time they come to Overlook');
 });

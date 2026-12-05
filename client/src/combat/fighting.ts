@@ -5,9 +5,9 @@ import type { GearAsk } from '../network/gearMessages.ts';
 import { inputBytes } from '../network/messages.ts';
 import { Prediction } from '../network/prediction.ts';
 import type { ArrivalSeen } from '../network/arrivalMessages.ts';
-import type { PublicEvent } from '../network/publicMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { CombatRules, Fired, Glanced } from '../rules/combatRules.ts';
+import type { Angling } from '../rules/fishingRules.ts';
 import { BODY_FLOATS, type Body, type Controls, type MovementRules, bodyOf } from '../rules/movementRules.ts';
 import {
   type Action,
@@ -18,13 +18,12 @@ import {
   intentOf,
   trimmed,
 } from '../rules/fighters.ts';
-import { TAKES_HOLD, crackDamage, crackLands, heldBy } from './animaHold.ts';
+import { crackDamage, crackLands, heldBy } from './animaHold.ts';
 import { crackFoes } from './crackReach.ts';
-import { OwnAnima } from './ownAnima.ts';
+import { OwnAnima, abilitiesShown, ownAnimaOf } from './ownAnima.ts';
 import { ACTION_AT, ARMS_AT, BLOWS_AT, MISSED_PARRY_AT } from '../rules/fighters.ts';
 import type { AbilityState } from './abilityBar.ts';
-import { animaOf } from './animaMoment.ts';
-import { type AimCone, type AimRing, abilitiesAt } from './casting.ts';
+import type { AimCone, AimRing } from './casting.ts';
 import { EVENT } from './cues.ts';
 import { Foresight } from './foresight.ts';
 import {
@@ -39,7 +38,7 @@ import {
   QUEUED_MOST,
   RANGED_SHIFT,
 } from './fightParts.ts';
-import { type KeptSpell, SpellEffects } from './spellEffects.ts';
+import { SpellEffects } from './spellEffects.ts';
 import { CHAIN, CHAIN_RESTS, Latch, STROKES, chained, strokesReaching } from './fightChain.ts';
 
 /**
@@ -65,6 +64,8 @@ export class Fighting {
    *  player bears the Lodestone, which the room makes bare handed. */
   private ahead = 0;
   private breachSeals: number | null = null;
+  /** The room ticks the last input was stepped between: its input before's and its own (`Asked.before`). */
+  private stepped: readonly [number, number] | null = null;
   /** Whether a Breach's fight is on, as the room last sent it. */
   get inBreach(): boolean {
     return this.breachSeals !== null;
@@ -92,6 +93,10 @@ export class Fighting {
   private respawnAsked = false;
   /** Whether Use is held over a fallen ally beside the player, sent with each tick's input (`footRevive.ts`). */
   reviving = false;
+  /** The rod at the water (`footFishing.ts`), each input's buttons for it. */
+  angling: Angling | null = null;
+  /** Whether an act is worked at a node (`footSkills.ts`): the room holds the weapon away for its tool meanwhile. */
+  working = false;
   /** Whether a menu is open on the player's screen, sent with each input for others to see over their head. */
   menuOpen = false;
   /** The seconds a slow frame ran past the page's cap, set each frame on foot: the player's own ticks and a room in
@@ -126,12 +131,11 @@ export class Fighting {
   events: FightEvent[] = [];
   /** The player's own hits foreseen, as the room would tell them. */
   private foresight = new Foresight();
-  /** The zone's public events as the room last sent them, and their events (begun, a shard set, won...) since the
-   *  page last asked: kept apart from the fight's, which read every event as a blow. */
-  private publicWord: PublicEvent | null = null;
   /** Every airship and crown bringing foes, as the room last sent them (`arrivalMessages.ts`). */
   arrivals: readonly ArrivalSeen[] = [];
-  publicEvents: FightEvent[] = [];
+  /** The place's events (an Elite Dungeon's moments, a Breach's) since the page last asked: kept apart from the
+   *  fight's, which read every event as a blow. */
+  placeEvents: FightEvent[] = [];
   shots: readonly FlyingShot[] = [];
   /** Every spell in the room, as its snapshots send them, for a drawer to draw. */
   readonly spells = new SpellEffects();
@@ -160,7 +164,7 @@ export class Fighting {
     if (this.link.joins === this.joined) return;
     this.joined = this.link.joins;
     [this.prediction, this.fighter, this.seen, this.view, this.sentDress] = [new Prediction(), null, 0n, [], ''];
-    this.sentLately = [];
+    [this.sentLately, this.stepped] = [[], null];
     [this.castQueued, this.castSent, this.artsTaken, this.artsAt] = [null, null, null, 0];
     this.anima = new OwnAnima();
     this.foes.clear();
@@ -184,6 +188,12 @@ export class Fighting {
   /** The room tick of the last snapshot taken. */
   get roomTick(): number {
     return Number(this.seen);
+  }
+
+  /** The room ticks the player's last input was stepped between, a Chasm's platform drawn between them as the frame
+   *  comes from one to the other (`Foot.platformTick`); the last word's before any. */
+  get platformTicks(): readonly [number, number] {
+    return this.stepped ?? [this.roomTick, this.roomTick];
   }
 
   /** How many ticks the player's predicted fighter runs ahead of the room's last word: the inputs it has not taken. */
@@ -239,31 +249,13 @@ export class Fighting {
     return this.link.arts ?? null;
   }
 
-  /** The Arts as the ability bar shows them now: the room's last word, each share run on to the room's clock, and the
-   *  time left of the player's own Anima while it goes with them. */
+  /** The Arts as the ability bar shows them now (`abilitiesShown`). */
   get abilities(): AbilityState | null {
-    const spell = this.ownAnima();
-    // Out as the room's snapshots hold it, or from the release the page foresees before their word comes. One that
-    // holds the hands counts down by its status on the predicted fighter, which runs a round trip ahead of the
-    // snapshot's spell: the snapshot's would jump back up as it takes over.
-    const held = Math.max(this.own?.statuses?.tempest ?? 0, this.own?.statuses?.lashes ?? 0);
-    const counted = spell && (TAKES_HOLD.has(spell.kind) ? held : spell.life - spell.age);
-    const seen = spell && { left: counted ?? 0, life: spell.life };
-    const out = seen ?? this.anima.foreseenOut(this.roomTick + this.ahead, this.ticksAhead);
-    // The room charges no Anima while one is out: it runs on from the last one's end.
-    const state = abilitiesAt(this.artsTaken, this.artsAt, this.roomTick, this.anima.ended);
-    if (!state || out === null) return state;
-    // Released, the Anima is spent; a horde's lent Art is full again at once.
-    const left = Math.max(0, out.left);
-    const animaShare = state.unbounded ? state.animaShare : 0;
-    return { ...state, animaShare, out: Math.min(1, left / Math.max(1, out.life)), outLeftS: left / 60 };
-  }
-
-  /** The player's own Anima as the room's snapshots hold it, if one is out. */
-  private ownAnima(): KeptSpell | undefined {
-    for (const spell of this.spells.spells.values())
-      if (spell.caster === this.player && animaOf(spell.kind) !== null) return spell;
-    return undefined;
+    const room = { arts: this.artsTaken, artsAt: this.artsAt, tick: this.roomTick, ahead: this.ahead };
+    return abilitiesShown(ownAnimaOf(this.spells.spells, this.player), this.own, this.anima, {
+      ...room,
+      behind: this.ticksAhead,
+    });
   }
 
   /** Asks the room, with the next tick's input, to stand the player again once fallen: where a respawn stands them
@@ -359,12 +351,20 @@ export class Fighting {
     // Arms the room would not let the player take up are bare hands, as the room makes them.
     const allowed = this.link.arms;
     const held = !allowed || allowed.length === 0 || allowed.includes(this.arms) ? this.arms : 0;
-    const arms = this.bearing ? 0 : held;
+    let arms = this.bearing || this.working || this.angling?.out ? 0 : held;
     this.ahead += 1;
     const stepAt = Number(this.seen) + this.ahead;
     const holds = this.anima.holdsAt(stepAt, this.fighter, controls.mounted);
-    const asked: Asked = { intent, view, arms, tick: stepAt, fired: null, foresaw: false, holds, after: null };
+    this.stepped = [this.stepped?.[1] ?? stepAt - 1, stepAt];
+    const [before] = this.stepped;
+    const asked: Asked = { intent, view, arms, tick: stepAt, before, fired: null, foresaw: false, holds, after: null };
     const sequence = this.prediction.next(asked);
+    const rod = this.angling?.tick(sequence, controls.yaw, pitch, swing) ?? { rod: 0, out: false };
+    // The input that casts puts the weapon away, as the room does before it steps the fighter.
+    if (rod.out) arms = asked.arms = 0;
+    // While a line is out the room takes the attack as the rod's strike and swings nothing: none is predicted.
+    if (rod.out) intent.set(intentOf(controls, { pitch }));
+    const sentIntent = rod.out && swing ? intentOf(controls, { pitch, stroke: this.stroke }) : intent;
     // Rejoining, the link sends nothing: what is asked then waits for the first input the new room takes.
     const holding = this.link.rejoining === true;
     const spawned = holding ? undefined : this.spawnsQueued.shift();
@@ -378,7 +378,7 @@ export class Fighting {
       this.anima.sent(cast.spell, from);
     }
     const parts = {
-      intent,
+      intent: sentIntent,
       look: this.look,
       arms,
       seen: this.seen,
@@ -386,6 +386,7 @@ export class Fighting {
       spawnLevel: spawned?.level ?? 0,
       respawn: this.respawnAsked && !holding,
       revive: this.reviving && !holding,
+      rod: rod.rod,
       menu: this.menuOpen,
       ...(gear === undefined ? {} : { ask: gear }),
       ...(cast === null ? {} : { cast }),
@@ -397,13 +398,14 @@ export class Fighting {
     // Kept to go again with the next, on a link that may lose one; a WebSocket keeps none.
     const resend = this.link.resend ?? 0;
     this.sentLately = resend > 0 ? [...this.sentLately, sent].slice(-resend) : [];
+    this.rules.setPlatformTicks(asked.before, asked.tick);
     // Dead, the room steps the fighter as it lies, whatever is asked: nothing is swung or shot, and it falls on.
     if (this.standing.kind === 'dead') {
       this.struck = null;
       this.fighter = asked.after = this.lying(this.fighter, view);
       return bodyOf(Array.from(this.fighter.subarray(0, BODY_FLOATS)));
     }
-    const before = this.fighter[BLOWS_AT] ?? 0;
+    const blows = this.fighter[BLOWS_AT] ?? 0;
     const drawing = this.fighter[ACTION_AT] === DRAW;
     this.standBreach(asked.tick);
     const was = this.own?.action;
@@ -418,7 +420,7 @@ export class Fighting {
       this.shotsLoosed += 1;
     }
     if (drawing && this.fighter[ACTION_AT] === IDLE) this.drawsDropped += 1;
-    if ((this.fighter[BLOWS_AT] ?? 0) !== before) this.swingsBegun += 1;
+    if ((this.fighter[BLOWS_AT] ?? 0) !== blows) this.swingsBegun += 1;
     // The swing under way, the page's or one the room's word began, is the chain's last.
     const swinging = this.fighter[ACTION_AT] === ATTACK;
     if (swinging) this.struck = this.fighter[ACTION_AT + 1] ?? this.struck;
@@ -479,6 +481,7 @@ export class Fighting {
         const holding = this.anima.heard(Number(snapshot.tick), seen.acknowledged, whole);
         const dead = seen.standing.kind === 'dead';
         this.fighter = this.prediction.corrected(whole, seen.acknowledged, (fighter, asked) => {
+          this.rules.setPlatformTicks(asked.before, asked.tick);
           // The room took every input after a death as the body lying, whatever the input asked.
           if (dead) return (asked.after = this.lying(fighter, asked.view));
           this.standBreach(asked.tick);
@@ -518,24 +521,22 @@ export class Fighting {
     for (const id of this.foes.keys()) if (!present.has(id)) this.foes.delete(id);
     this.view = view;
     this.spells.take(snapshot.spells);
-    this.anima.seenOut(this.ownAnima() !== undefined, this.roomTick);
+    this.anima.seenOut(ownAnimaOf(this.spells.spells, this.player) !== undefined, this.roomTick);
     // The room's word on the Arts holds from the snapshot it came with: a share runs on from that tick.
     if (this.link.arts && this.link.arts !== this.artsTaken)
       [this.artsTaken, this.artsAt] = [this.link.arts, this.roomTick];
     this.shots = snapshot.shots;
     // Kept only so many: a hidden tab draws no frame to take them, and on its return the newest are enough.
     this.shotsReceived = [...this.shotsReceived, ...snapshot.shots].slice(-QUEUED_MOST);
-    // A public event's, an encounter's and a Breach's beats are the zone's; a revive, a checkpoint and a fall back are
-    // the fight's.
+    // An encounter's and a Breach's beats are the place's; a revive, a checkpoint and a fall back are the fight's.
     const fights = (kind: number) => kind >= EVENT.revived && kind <= EVENT.fellBack;
-    const isPublic = (event: FightEvent) => event.kind >= EVENT.publicBegun && !fights(event.kind);
+    const isPlace = (event: FightEvent) => event.kind >= EVENT.chestOpened && !fights(event.kind);
     this.foresight.expire(this.roomTick);
     const told = snapshot.events
-      .filter((event) => !isPublic(event))
+      .filter((event) => !isPlace(event))
       .map((event) => this.foresight.felt(event, this.player, snapshot));
     this.events = [...this.events, ...told].slice(-QUEUED_MOST);
-    this.publicEvents = [...this.publicEvents, ...snapshot.events.filter(isPublic)].slice(-QUEUED_MOST);
-    this.publicWord = snapshot.public ?? null;
+    this.placeEvents = [...this.placeEvents, ...snapshot.events.filter(isPlace)].slice(-QUEUED_MOST);
     this.arrivals = snapshot.arrivals ?? [];
   }
 
@@ -552,25 +553,15 @@ export class Fighting {
     return shots;
   }
 
-  /** Whether the room holds: one lost, or rejoining, leaves nothing of its public event on the screen. */
+  /** Whether the room holds: one lost, or rejoining, leaves nothing of the place's events on the screen. */
   private get holds(): boolean {
     return !this.link.rejoining && this.link.lost === null;
   }
 
-  /** The zone's public event as the room last sent it, held or not: what it says of its foes still stands. */
-  get publicHeld(): PublicEvent | null {
-    return this.publicWord;
-  }
-
-  /** The zone's public event as the room last sent it, while the room holds. */
-  get public(): PublicEvent | null {
-    return this.holds ? this.publicWord : null;
-  }
-
-  /** The public events' events since the page last asked, handed over once; none while the room does not hold. */
-  takePublicEvents(): FightEvent[] {
-    const events = this.publicEvents;
-    this.publicEvents = [];
+  /** The place's events since the page last asked, handed over once; none while the room does not hold. */
+  takePlaceEvents(): FightEvent[] {
+    const events = this.placeEvents;
+    this.placeEvents = [];
     return this.holds ? events : [];
   }
 

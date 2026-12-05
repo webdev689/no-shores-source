@@ -1,11 +1,9 @@
-import { builtFile } from '../../../server/builtForTests.ts';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { FILLS, TONES } from '../plus/tones.ts';
 import type { FighterView } from '../rules/fighters.ts';
 import type { Node } from '../ui/node.ts';
-import { PUBLIC_CLIMAX, rankBand, rankMark } from '../rules/roster.ts';
+import { rankBand, rankMark } from '../rules/roster.ts';
 import {
   ALERT_MARK_SECONDS,
   FoeBars,
@@ -340,20 +338,4 @@ test('the crosshair on a near foe takes the plate from one behind it on the line
   bars.update([aside, far], null, spotOf, LOOKING_NORTH, 1 / 60);
   const farPlate = drawnAs(bars, 'Far');
   assert.deepEqual([farPlate?.x, farPlate?.y], [400, 300], 'not lifted over the plate going');
-});
-
-test("a public event's climax, the Warden or Marrow, takes the boss bar, with no phase line", () => {
-  const player = { x: 0, y: 0 };
-  const warden = thule(6, 3, { rank: 4, name: 'The Warden of the Fissure' });
-  const miniboss = thule(7, 1, { rank: 4, name: 'Grimwald the Stout' });
-  assert.equal(bossInFight([warden, miniboss], player)?.id, 6);
-  assert.equal(bossBarOf(warden).phase, '');
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs): the Warden's and Marrow's names.
-  const written = readFileSync(
-    builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
-    'utf8',
-  );
-  const { climaxes } = JSON.parse(written) as { climaxes: string[] };
-  assert.equal(climaxes.length, 2);
-  for (const name of climaxes) assert.ok(PUBLIC_CLIMAX.has(name), `${name} is a climax`);
 });

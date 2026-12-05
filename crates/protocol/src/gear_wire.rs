@@ -41,8 +41,7 @@ pub const DISMISS: u8 = 60;
 pub const TRAIN: u8 = 61;
 pub const CHOOSE_OFFICER: u8 = 62;
 pub const GATHER: u8 = 20;
-/// One's chest from a public event opened, by its number among one's drops in `item`.
-pub const OPEN_CHEST: u8 = 21;
+// 21 stands for no ask, never to be given another.
 pub const GRANT_VESTIGE: u8 = 30;
 pub const GRANT_NAMED: u8 = 31;
 pub const GRANT_ITEM: u8 = 32;
@@ -78,6 +77,9 @@ pub const TAKE_LETTER: u8 = 71;
 pub const TAKE_ALL_LETTERS: u8 = 72;
 /// An Art, its number in `column`, set at `level` owning all its fragments: the Test Ground's grant.
 pub const GRANT_ART_LEVEL: u8 = 42;
+/// A life skill, its number in `column`, set at `level`; and every node worked stood again: the Test Ground's grants.
+pub const GRANT_SKILL_LEVEL: u8 = 44;
+pub const GRANT_NODES_BACK: u8 = 45;
 /// A Core slot with no fragment, as the gear message carries it.
 pub const NO_FRAGMENT: u8 = 255;
 /// A faction's asks, the faction's number in `column`: to pledge to it, to buy one of its wares (its place among
@@ -98,10 +100,9 @@ pub const BUY_FURNITURE: u8 = 103;
 pub const BUY_FROM_SHAPE: u8 = 57;
 /// A keeper spoken with, by their number in `column` (`gear::quests::keeper_key`), at their counter.
 pub const SPEAK: u8 = 64;
-/// A fragment chosen for a choice a house's road gave: the Art in `column`, the fragment's place in `node`.
+/// A fragment chosen for a choice a house's quest gave: the Art in `column`, the fragment's place in `node`.
 pub const CHOOSE_FRAGMENT: u8 = 65;
-/// A puzzle's point used, by its place among its goal's points in `column`.
-pub const USE_POINT: u8 = 66;
+// 66 is unassigned: never reuse it.
 /// Acquires the quest walked from the keeper who offers it (`column`: the keeper's number, as `SPEAK`'s).
 pub const ACQUIRE: u8 = 85;
 /// A return to the player's ship asked, which the room answers before the page leaves for the sea.
@@ -116,6 +117,15 @@ pub const WHISTLE: u8 = 102;
 pub const TAKE_OUT: u8 = 104;
 /// The Atheric quest a keeper offers taken (`column`: the keeper's number, as `SPEAK`'s): at their counter.
 pub const TAKE_QUEST: u8 = 105;
+/// One of the Angler's wares bought for fish, by its place in content/fishing/angler.json's `wares` in `column`.
+pub const BUY_FROM_ANGLER: u8 = 118;
+/// A rod's skin worn, by its number in `column` (its place in content/fishing/angler.json's `skins` plus one; 0 the
+/// plain rod).
+pub const WEAR_ROD_SKIN: u8 = 119;
+/// A node's act said done (`GATHER` began it), its number in `node` and `slot` 1 for a clean act, else 0.
+pub const GATHER_DONE: u8 = 110;
+/// A node's act half done, the tree creaking, which the room hears at once and answers with no word (`gather/`).
+pub const CREAK: u8 = 112;
 /// A guild bounty claimed, by its slot among the week's four in `column`.
 pub const CLAIM_GUILD_BOUNTY: u8 = 75;
 /// At a guild's outpost: Aurem deposited (`count`), a material delivered to a structure being built (`item` the
@@ -130,7 +140,7 @@ pub const OUTPOST_CHANGED: u8 = 80;
 pub const TAKE_LODESTONE: u8 = 82;
 pub const DROP_LODESTONE: u8 = 83;
 pub const ENTER_BREACH: u8 = 84;
-pub use crate::field_wire::{FAST_TRAVEL, TAKE_PATROL};
+// 97 and 98 are held back: no ask takes them.
 /// Shape's place on the gear message while he is away.
 pub const SHAPE_AWAY: u8 = 255;
 
@@ -185,7 +195,8 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TRAIN => Asked::Gear(Ask::Train { officer: item, column, node }),
         CHOOSE_OFFICER => Asked::Gear(Ask::ChooseOfficer { officer: item, column, node }),
         GATHER => Asked::Gather { node },
-        OPEN_CHEST => Asked::OpenChest { chest: item },
+        GATHER_DONE => Asked::GatherDone { node, clean: ask.slot() == 1 },
+        CREAK => Asked::Creak,
         STOP_GATHER => Asked::StopGather,
         SCAVENGE => Asked::Scavenge { wreck: node },
         GRANT_VESTIGE => Asked::Grant(Grant::Vestige {
@@ -213,6 +224,11 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         GRANT_OFFICERS => Asked::Grant(Grant::Officers(ask.level())),
         GRANT_WORN => Asked::Grant(Grant::Worn(Kind::from_number(ask.item_kind())?)),
         GRANT_ART_LEVEL => Asked::Grant(Grant::ArtLevel { art: column, level: ask.level() }),
+        GRANT_SKILL_LEVEL => Asked::Grant(Grant::SkillLevel {
+            skill: *gear::skills::Skill::ALL.get(usize::from(column))?,
+            level: ask.level(),
+        }),
+        GRANT_NODES_BACK => Asked::Grant(Grant::NodesBack),
         PLEDGE => Asked::Gear(Ask::Pledge { faction: column }),
         BUY_FACTION_WARE => Asked::Gear(Ask::BuyFactionWare { faction: column, ware: node }),
         COLLECT_PACKAGE => Asked::Gear(Ask::CollectPackage { faction: column }),
@@ -226,8 +242,9 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         SPEAK => Asked::Gear(Ask::Speak { keeper: column }),
         ACQUIRE => Asked::Gear(Ask::Acquire { keeper: column }),
         TAKE_QUEST => Asked::Gear(Ask::TakeQuest { keeper: column }),
+        BUY_FROM_ANGLER => Asked::Gear(Ask::BuyFromAngler { ware: column }),
+        WEAR_ROD_SKIN => Asked::Gear(Ask::WearRodSkin { skin: column }),
         CHOOSE_FRAGMENT => Asked::Gear(Ask::ChooseFragment { art: column, fragment: node }),
-        USE_POINT => Asked::UsePoint { point: column },
         FIND_LORE => Asked::FindLore { chapter: u16::try_from(item).ok()? },
         OPEN_FIND => Asked::Find { number: item },
         TO_SHIP => Asked::ToShip,
@@ -245,7 +262,7 @@ pub fn asked_of(ask: &messages::Ask<'_>) -> Option<Asked> {
         TAKE_LODESTONE => Asked::TakeLodestone,
         DROP_LODESTONE => Asked::DropLodestone,
         ENTER_BREACH => Asked::EnterBreach,
-        _ => return crate::field_wire::asked_of(ask.kind(), node).or_else(|| crate::passage_wire::asked_of(ask)),
+        _ => return crate::forest_wire::asked_of(ask),
     })
 }
 
@@ -330,6 +347,8 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             Ask::Speak { keeper } => args = messages::AskArgs { kind: SPEAK, column: keeper, ..args },
             Ask::Acquire { keeper } => args = messages::AskArgs { kind: ACQUIRE, column: keeper, ..args },
             Ask::TakeQuest { keeper } => args = messages::AskArgs { kind: TAKE_QUEST, column: keeper, ..args },
+            Ask::BuyFromAngler { ware } => args = messages::AskArgs { kind: BUY_FROM_ANGLER, column: ware, ..args },
+            Ask::WearRodSkin { skin } => args = messages::AskArgs { kind: WEAR_ROD_SKIN, column: skin, ..args },
             Ask::ChooseFragment { art, fragment } => {
                 args = messages::AskArgs { kind: CHOOSE_FRAGMENT, column: art, node: fragment, ..args };
             }
@@ -351,22 +370,26 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
             }
         },
         Asked::Gather { node } => args = messages::AskArgs { kind: GATHER, node: *node, ..args },
-        Asked::OpenChest { chest } => args = messages::AskArgs { kind: OPEN_CHEST, item: *chest, ..args },
+        Asked::GatherDone { node, clean } => {
+            args = messages::AskArgs { kind: GATHER_DONE, node: *node, slot: u8::from(*clean), ..args };
+        }
         Asked::Scavenge { wreck } => args = messages::AskArgs { kind: SCAVENGE, node: *wreck, ..args },
         Asked::StopGather => args = messages::AskArgs { kind: STOP_GATHER, ..args },
-        Asked::UsePoint { point } => args = messages::AskArgs { kind: USE_POINT, column: *point, ..args },
         Asked::FindLore { chapter } => args = messages::AskArgs { kind: FIND_LORE, item: u32::from(*chapter), ..args },
         Asked::ToShip => args = messages::AskArgs { kind: TO_SHIP, ..args },
         Asked::CutColours => args = messages::AskArgs { kind: CUT_COLOURS, ..args },
         Asked::Whistle => args = messages::AskArgs { kind: WHISTLE, ..args },
+        Asked::Creak => args = messages::AskArgs { kind: CREAK, ..args },
         Asked::Find { number } => args = messages::AskArgs { kind: OPEN_FIND, item: *number, ..args },
         Asked::ClaimGuild { slot } => args = messages::AskArgs { kind: CLAIM_GUILD_BOUNTY, column: *slot, ..args },
         Asked::Outpost(outpost) => args = outpost_args(*outpost, args),
-        Asked::Passage(ask) => args = crate::passage_wire::ask_args(*ask, args),
+        Asked::Forest(ask) => args = crate::forest_wire::ask_args(*ask, args),
+        Asked::ReadNote { dead } => {
+            args = messages::AskArgs { kind: crate::forest_wire::FOREST_READ, node: *dead, ..args }
+        }
         Asked::TakeLodestone => args = messages::AskArgs { kind: TAKE_LODESTONE, ..args },
         Asked::DropLodestone => args = messages::AskArgs { kind: DROP_LODESTONE, ..args },
         Asked::EnterBreach => args = messages::AskArgs { kind: ENTER_BREACH, ..args },
-        Asked::FastTravel { .. } | Asked::TakePatrol { .. } => args = crate::field_wire::ask_args(asked, args),
         Asked::Grant(Grant::Vestige { rarity, slot, level }) => {
             args = messages::AskArgs {
                 kind: GRANT_VESTIGE,
@@ -410,6 +433,10 @@ pub fn ask_offset<'built>(builder: &mut FlatBufferBuilder<'built>, asked: &Asked
         Asked::Grant(Grant::ArtLevel { art, level }) => {
             args = messages::AskArgs { kind: GRANT_ART_LEVEL, column: *art, level: *level, ..args };
         }
+        Asked::Grant(Grant::SkillLevel { skill, level }) => {
+            args = messages::AskArgs { kind: GRANT_SKILL_LEVEL, column: *skill as u8, level: *level, ..args };
+        }
+        Asked::Grant(Grant::NodesBack) => args = messages::AskArgs { kind: GRANT_NODES_BACK, ..args },
     }
     messages::Ask::create(builder, &args)
 }
@@ -428,6 +455,10 @@ pub fn at_number(at: At) -> u8 {
 #[cfg(test)]
 #[path = "gear_wire_tests.rs"]
 mod gear_wire_tests;
+
+#[cfg(test)]
+#[path = "gear_nodes_wire_tests.rs"]
+mod gear_nodes_wire_tests;
 
 #[cfg(test)]
 #[path = "ask_wire_tests.rs"]

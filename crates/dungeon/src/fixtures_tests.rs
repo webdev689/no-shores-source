@@ -30,7 +30,7 @@ fn every_room_is_lit_by_a_torch_or_a_fixture() {
 
 #[test]
 fn each_fixture_burns_where_its_kind_does() {
-    let mut kinds = [0; 6];
+    let mut kinds = [0; 7];
     for dungeon in every_dungeon(1200) {
         let torch_walls: Vec<(usize, crate::Side)> = dungeon
             .torches
@@ -93,7 +93,12 @@ fn each_fixture_burns_where_its_kind_does() {
                             && ((min_y + max_y) / 2.0 - y).abs() < 1e-9
                             && (top + CANDLES_OVER_M - z).abs() < 1e-9
                     });
-                    assert!(on, "candles stand on a table, a lectern, an altar or a coffin");
+                    // Or on a mural's sconce, over head height on its wall.
+                    let sconce = dungeon
+                        .murals
+                        .iter()
+                        .any(|mural| mural.cells.contains(&cell) && (z - floor - crate::SCONCE_M).abs() < 1e-9);
+                    assert!(on || sconce, "candles stand on a table, a lectern, an altar, a coffin or a sconce");
                 }
                 Kind::Crystals | Kind::Fungus => {
                     assert_eq!(look, "caverns", "crystals and fungus glow in the caverns");
@@ -110,6 +115,7 @@ fn each_fixture_burns_where_its_kind_does() {
                     let side = wall_off(0.3).expect("against a rock wall");
                     assert!(!torch_walls.contains(&(cell, side)), "never on a torch's wall");
                 }
+                Kind::GreatBrazier => assert!(dungeon.arenas.contains(&room), "a great brazier in an arena"),
                 Kind::Lantern => {
                     assert!(["mines", "chalk"].contains(&look), "lanterns hang in the mines and the chalk");
                     assert!(fixture.solid.is_none() && (z - floor - LANTERN_M).abs() < 1e-12);
@@ -133,7 +139,8 @@ fn each_fixture_burns_where_its_kind_does() {
             }
         }
     }
-    assert!(kinds.iter().all(|&count| count > 100), "every kind burns: {kinds:?}");
+    // A great brazier burns only in a seal's arena, which no dungeon of these seeds holds (`dress_tests.rs`).
+    assert!(kinds[..6].iter().all(|&count| count > 100) && kinds[6] == 0, "every kind burns: {kinds:?}");
 }
 
 /// A brazier outside a doorway: its bowl's box and top, wholly in its corridor cell so clear of the rock, clear of

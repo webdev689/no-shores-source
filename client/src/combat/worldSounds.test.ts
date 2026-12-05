@@ -316,7 +316,7 @@ test("a cue heard where something else happened plays at its own pitch where it 
   );
 });
 
-test("a public event's cue holds its voice a few seconds at most, fading out; a fight's plays out", () => {
+test("a cue heard where something else happened holds its voice a few seconds at most, fading out; a fight's plays out", () => {
   const { output, play, played, faded } = fakeSound();
   const sounds = new WorldSounds(() => output, play);
   sounds.frame({ ...frameOf({ events: [hit()] }), heard: [{ cue: 'story.crash', at: [1, 3, 2] }] });
@@ -599,7 +599,7 @@ test('heard from the head, steps sound as the third-person camera heard them and
   }
   assert.ok(heardAt('hit.blade', head(3, 1.2)) / camera(3, 1.2) > 3, 'a foe struck 3 m ahead, about 10 dB louder');
   assert.ok(heardAt('swing.blade', head(0.6, 1.2)) / camera(0.6, 1.2) > 1.5, 'and the player swinging');
-  assert.deepEqual(heardAs('event.horn', true), { near: 2, level: 1 }, "a public event's cue as it was");
+  assert.deepEqual(heardAs('event.horn', true), { near: 2, level: 1 }, 'a cue heard elsewhere as it was');
   assert.deepEqual(heardAs('horse.snort', false), heardAs('hit.blade', false), 'a horse snorting is no step');
 });
 

@@ -13,17 +13,16 @@ import {
 } from './reliefTiles.ts';
 
 const layout = (ring: [number, number][]): LayoutMarks => ({
-  id: 'downs',
-  kind: 'patrol',
-  name: 'Downs',
+  id: 'hollow',
+  kind: 'mission',
+  name: 'Hollow',
   ring,
   areas: [],
   paths: [],
   ways: [],
   sites: [],
-  runs: [],
 });
-const DOWNS = layout([
+const HOLLOW = layout([
   [10_000, 10_000],
   [11_000, 10_000],
   [11_000, 11_000],
@@ -38,13 +37,13 @@ test('the step is a power of two no finer than a pixel, from 2 m to 16 m, and no
 
 test("tiles are wanted only in the view and within reach of a claim, nearest the view's middle first", () => {
   const camera = { centreX: 10_500, centreY: 10_500, metresPerPixel: 4 };
-  const wanted = tilesWanted(camera, 1000, 1000, [DOWNS]);
+  const wanted = tilesWanted(camera, 1000, 1000, [HOLLOW]);
   // 512 m tiles over the claim and 200 m round it: 9,800 to 11,200 m both ways is columns and rows 19 to 21.
   assert.equal(wanted.length, 9);
   assert.ok(wanted.every(({ step }) => step === 4));
   assert.deepEqual(wanted[0], { key: '4:20:20', left: 10_240, top: 10_240, step: 4 });
-  assert.deepEqual(tilesWanted({ ...camera, centreX: 50_000 }, 1000, 1000, [DOWNS]), [], 'none off the view');
-  assert.deepEqual(tilesWanted({ ...camera, metresPerPixel: 40 }, 1000, 1000, [DOWNS]), [], 'none too far out');
+  assert.deepEqual(tilesWanted({ ...camera, centreX: 50_000 }, 1000, 1000, [HOLLOW]), [], 'none off the view');
+  assert.deepEqual(tilesWanted({ ...camera, metresPerPixel: 40 }, 1000, 1000, [HOLLOW]), [], 'none too far out');
 });
 
 const patch = (left: number, top: number, step: number): GroundPatch => ({

@@ -25,6 +25,7 @@ code:
   - crates/room/src/breach/seen.rs#BreachSeen
   - crates/protocol/src/breach_wire.rs#breach_offset
   - crates/room-wasm/src/breach_door.rs#breach_json
+  - crates/room-wasm/src/breach_door.rs#stand_gate
   - server/breach.ts#Breach
   - server/roomNames.ts#breachAsk
   - crates/room/src/test_room.rs#TEST_HARM
@@ -38,9 +39,10 @@ code:
 
 The Breaches are the game's hardest content: a company of up to eight through a raid of encounters and traversals, at
 Normal and Hard ([[The First Breach Follows the Vault of Glass, at Normal and Hard]]). The first is **the Drowned
-Vale**, the Gullwing Vale as it was, drowned and written over, opened at the Sunken Gate in the Saltgrass Downs
-([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]); its opening is fought in the patrol zone
-and the rest in its own run ([[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]]). What the
+Vale**, the Gullwing Vale as it was, drowned and written over, opened at the Sunken Gate in its zone, Underbough, the
+Beacon Shore's town ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]],
+[[Explore Hubs]]); its opening is fought there and the rest in its own run
+([[The Breach Opens in the Patrol Zone, and the Rest Is Its Own Instance]]). What the
 owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude's Autonomy]],
 [[The Drowned Vale as Claude Builds It]]).
 
@@ -72,8 +74,8 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   Steward six and a half, the Mender and the Warden one and a half.
 - **The company.** Companies hold eight, as a Breach is taken on by up to eight
   ([[Breaches Drop the Best, at Sea Too, for a Fleet of Eight]]); a Breach's run holds eight and every other run four.
-  It is launched from the Playlist: the finder (`/v1/find/node-saltgrass-downs--breach-<tier>?launch`) starts the run
-  for the launcher's company at once, at its tier's level. Its room is `node-saltgrass-downs--breach-<tier>--run-<8>`. A
+  It is launched from the Playlist: the finder (`/v1/find/node-underbough--breach-<tier>?launch`) starts the run
+  for the launcher's company at once, at its tier's level. Its room is `node-underbough--breach-<tier>--run-<8>`. A
   run follows the company as the accounts hold it now, not as it was launched: one who joins the company later is held
   at its gate and let into its run as its members are (`launchedFor`). Launched again within its gate's day, the
   company's run is the one it launched (`BREACH_RELAUNCH_MS`), so it comes back through its gate, still open to it, to
@@ -82,28 +84,32 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   do not answer), and the next Launch starts a new one. A member who leaves the company leaves the run with it. Reset
   checkpoints on the Playlist, asked by the company's leader or a player alone (`company/reset`), forgets the company's
   runs of that Breach at that tier, so its next Launch starts the Breach fresh, from the Waking.
-- **The opening, in the patrol zone.** The bake writes where the layout stood the Sunken Gate (the `breach-gate`
-  module, area kind `breach`) into the Saltgrass Downs' node file, and its room stands the gate there. A launched player
-  joins the zone with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's company.
-  One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may give
-  Gullwing's find, the Storm-Split Stave ([[Quests]], "Atheric quests"). Its three moorings held at once by its living
-  players fill the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a Bulwark sent
-  out claims a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four growths, two
-  and one more for every two of the company's living holders, six at most, each growth's foes forming under a crown of
-  the Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a crown over its
-  mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a navmesh
-  baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it ([[Navmesh]]), so
-  each comes from its growth to any mooring and the Ravagers climb down off their perches to the company, and each
-  fights anyone anywhere in the hollow, its leash reaching from its growth to the hollow's far side, as each encounter's
-  foes fight over their whole space in the run ([[Foes]], "The leash"). The Spire woken, the gate opens to that
-  company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the gate again (a
-  run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut outlive an
-  eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened opens the
-  zone's room where no one has joined it since, so the gate answers as it stood; lost
+- **The opening, in its zone.** The bake writes where a layout stood the Sunken Gate (the `breach-gate` module) into
+  that node's file, its banner naming the area of kind `breach` round it or, in a town, the town's place nearest it
+  (`gateOf`), and the room stands the gate only in the zone its Breach names, Underbough
+  (`stand_gate`), whose town stands it in a hollow of its own off Gate Lane, its cliff set into the bank
+  ([[Explore Hubs]], "The Breach's hollow"). Underbough is a social
+  space, so a fall of 6 m or more kills there, the Waking's company standing again as the Breach's rules say. A launched
+  player joins the zone with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's
+  company. One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may
+  give Gullwing's find, the Storm-Split Stave ([[Quests]], "Atheric quests"). Its three moorings held at once by its
+  living players fill the Spire (150 s); fewer let it ebb (at a quarter the pace at Normal, a half at Hard), and a
+  Bulwark sent out claims a mooring left empty, which holds nothing while it stands. Waves come from the hollow's four
+  growths, two and one more for every two of the company's living holders, six at most, each growth's foes forming under
+  a crown of the Lattice's crystal over it, and its perch's Ravager under its own; a Bulwark sent out forms under a
+  crown over its mouth ([[Enemies]], "Arrivals"; [[Foe Arrivals as Claude Builds Them]]). Its foes find their way on a
+  navmesh baked over the whole hollow, 47 m each way of the gate's middle, as the zone's room first keeps it
+  ([[Navmesh]]), so each comes from its growth to any mooring and the Ravagers climb down off their perches to the
+  company, and each fights anyone anywhere in the hollow, its leash reaching from its growth to the hollow's far side,
+  as each encounter's foes fight over their whole space in the run ([[Foes]], "The leash"). The Spire woken, the gate
+  opens to that company alone until its Breach is cleared or a day has passed, and no company whose run opened takes the
+  gate again (a run it shut is remembered two days from its opening, `SPENT_MINUTES`). The runs it opened and shut
+  outlive an eviction, a restart or a deploy in the zone's object's storage, and a run asking whether its gate opened
+  opens the zone's room where no one has joined it since, so the gate answers as it stood; lost
   (a wipe, or the Spire standing empty a whole minute), the company stands whole at the gate's arrival and the gate is
   free. The zone hears only the runs it opened, so a run no one was let into shows no company inside. The gate's
   company holds eight at most, and only those the Breach would let in (its tier's level, and Hard's Normal win); one
-  refused is told why (`ShutOut`). The gate stands only in the Saltgrass Downs' room at Normal seas, its doorway shut by
+  refused is told why (`ShutOut`). The gate stands only in Underbough's room at Normal seas, its doorway shut by
   rock behind its seal. Everyone in the zone sees the Waking, and the companies inside the run by the name of their
   run's first player, tier and encounter.
 - **Into the run.** The run's room lets a character in only once the zone's room says its company's gate opened
@@ -128,8 +134,8 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
 ## The Breach's test
 
 A developer tests the Breach from the Test Room ([[Activities]], "Test runs"): its run is
-`node-saltgrass-downs--breach-<normal|hard>--test-<instance>`, and its gate stands in a copy of the Saltgrass Downs of
-its own, `node-saltgrass-downs--test-<instance>`, opened as the zone's node is and made a test room. A developer who
+`node-underbough--breach-<normal|hard>--test-<instance>`, and its gate stands in a copy of Underbough of its own,
+`node-underbough--test-<instance>`, opened as the zone's node is and made a test room. A developer who
 joins the copy with `?breach=` and the test run's name is held in that run's company at once, with nothing asked of the
 accounts, and arrives at the gate as a launched company does; the Waking and the gate open as they do. The test run
 asks its zone copy whether its gate opened, as a real run asks its zone (`breachRun` names the copy). In a test room
@@ -191,8 +197,8 @@ alone:
   its tier ("Launch", never "Go alone"), with Reset checkpoints (R) beside it, pressed twice, the accounts' refusal
   said in their words ("Only your company's leader can reset its checkpoints."); its card says it is played online
   with a company, the Prestige each tier
-  reaches and the standing-again times. The run found, the page travels to the Saltgrass Downs joined with the run,
-  standing at the gate. A refusal shows its words: the gate's own (118), "Too far from the gate." (100), that the gate
+  reaches and the standing-again times. The run found, the page travels to Underbough joined with the run, standing
+  at the gate. A refusal shows its words: the gate's own (118), "Too far from the gate." (100), that the gate
   did not answer, or why the gate's company shut a player out (`ShutOut`: full, under the level, Hard before Normal).
 - **The gate in the zone** (`breachView.ts`, `breachWords.ts`): within 60 m of the gate its banner takes the zone's
   banner's place (the Spire's fill, each mooring held, claimed or free by the holding company's living players, the

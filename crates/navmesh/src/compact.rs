@@ -9,12 +9,13 @@ use crate::raster::{Grid, Heightfield};
 pub(crate) const STEP_X: [i64; 4] = [1, 0, -1, 0];
 pub(crate) const STEP_Y: [i64; 4] = [0, 1, 0, -1];
 
-/// The open space on one solid top: its floor and headroom in voxels, whether it is walkable, its distance from the
-/// walkable area's edge (2 a cell across, 3 a cell diagonally), its region (0 for none), and the span it links to in
-/// each direction's neighbouring column.
+/// The open space on one solid top: its floor and headroom in voxels, the floor's own height, whether it is walkable,
+/// its distance from the walkable area's edge (2 a cell across, 3 a cell diagonally), its region (0 for none), and the
+/// span it links to in each direction's neighbouring column.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct OpenSpan {
     pub floor: i64,
+    pub height: f64,
     pub clear: i64,
     pub walkable: bool,
     pub dist: i32,
@@ -61,13 +62,14 @@ pub(crate) fn open(solid: &Heightfield, agent: &Agent) -> CompactField {
                     let ceiling = column.get(index + 1).map_or(grid.voxels + headroom, |above| above.bottom);
                     let clear = ceiling - floor;
                     let walkable = clear >= headroom && column[index].walkable;
-                    OpenSpan { floor, clear, walkable, dist: 0, region: 0, links: [None; 4] }
+                    let height = column[index].height;
+                    OpenSpan { floor, height, clear, walkable, dist: 0, region: 0, links: [None; 4] }
                 })
                 .collect()
         })
         .collect();
     let mut field = CompactField { grid, columns };
-    link(&mut field, climb_of(agent, &grid), headroom);
+    link(&mut field, agent, headroom);
     measure(&mut field);
     field
 }
@@ -81,7 +83,7 @@ pub(crate) fn erode(field: &mut CompactField, agent: &Agent) {
             span.walkable = false;
         }
     }
-    link(field, climb_of(agent, &grid), (agent.height / grid.voxel).ceil() as i64);
+    link(field, agent, (agent.height / grid.voxel).ceil() as i64);
     measure(field);
 }
 
@@ -91,8 +93,10 @@ fn climb_of(agent: &Agent, grid: &Grid) -> i64 {
 }
 
 /// Links each walkable span to the first walkable span beside it within a climbable step whose shared headroom still
-/// fits the body.
-fn link(field: &mut CompactField, climb: i64, headroom: i64) {
+/// fits the body. A step is within the agent's climb in voxels and in its floors' own heights: rounded up to voxels,
+/// floors a hair over a step apart may lie two voxels apart, as a step's do, though no body walks up between them.
+fn link(field: &mut CompactField, agent: &Agent, headroom: i64) {
+    let climb = climb_of(agent, &field.grid);
     for iy in 0..field.grid.cells_y {
         for ix in 0..field.grid.cells_x {
             let column = ix + iy * field.grid.cells_x;
@@ -106,7 +110,10 @@ fn link(field: &mut CompactField, climb: i64, headroom: i64) {
                         *link = next.iter().position(|other| {
                             let shared =
                                 (span.floor + span.clear).min(other.floor + other.clear) - span.floor.max(other.floor);
-                            other.walkable && (other.floor - span.floor).abs() <= climb && shared >= headroom
+                            other.walkable
+                                && (other.floor - span.floor).abs() <= climb
+                                && other.height.max(span.height) <= other.height.min(span.height) + agent.climb
+                                && shared >= headroom
                         });
                     }
                 }

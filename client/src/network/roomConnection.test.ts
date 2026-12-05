@@ -27,7 +27,7 @@ function fromRoom(message: Said): ArrayBuffer {
     Plate.createPlate(builder, player, 0, level, false, 0, 0),
   );
   const plates = message.plates ? Joined.createPlatesVector(builder, each) : 0;
-  // A snapshot holds a table of its own (its public events), so flatc writes it no one-call maker.
+  // A snapshot holds tables of its own (its encounters, its Breach), so flatc writes it no one-call maker.
   const snapshot = (tick: bigint) => {
     Snapshot.startSnapshot(builder);
     Snapshot.addTick(builder, tick);
@@ -355,7 +355,7 @@ test('a room out of reach is told in words, its address kept for the console', a
   context.mock.method(console, 'warn', () => undefined);
   const socket = new FakeSocket();
   const connect = () => socket as unknown as WebSocket;
-  const opening = RoomConnection.open('wss://rooms.example/room/passage-z7', () => undefined, undefined, null, connect);
+  const opening = RoomConnection.open('wss://rooms.example/room/node-z7', () => undefined, undefined, null, connect);
   socket.dispatchEvent(new Event('error'));
   await assert.rejects(opening, { message: 'the room could not be reached' });
 });

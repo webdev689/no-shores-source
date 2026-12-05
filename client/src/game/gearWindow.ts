@@ -35,6 +35,7 @@ import {
   type Tab,
   type View,
   setGearScreenOpen,
+  setMenuOpen,
 } from './gearScreen.ts';
 import { cardFloat } from './gearCardFloat.ts';
 import { PHONE_VIEW, TAB_PRESSES, bannerNode, bannerOn, footerNode, pageBody, screenNode, tabId } from './gearShell.ts';
@@ -59,6 +60,7 @@ import { shipTab } from './shipPages.ts';
 import type { HullBuild, ShipPanel } from './shipPanel.ts';
 import { stationPage, stationTitle } from './stationView.ts';
 import { decoratePage } from './decor/decoratePage.ts';
+import { homeDoorPage } from './decor/homeDoors.ts';
 import { play } from './uiSounds.ts';
 import { reelHoldsView } from './reels/reelPlayer.ts';
 
@@ -72,7 +74,10 @@ const LAYER = 'gear-layer';
 const isTab = (view: View): view is Tab => (TABS as readonly string[]).includes(view);
 /** The views drawn from the player's gear; the rest need none. */
 const ofGear = (view: View) =>
-  view === 'character' || view === 'inventory' || view === 'ship' || (!isTab(view) && view !== 'decorate');
+  view === 'character' ||
+  view === 'inventory' ||
+  view === 'ship' ||
+  (!isTab(view) && view !== 'decorate' && view !== 'door');
 /** The views of the gear shown where no room takes its asks (at sea), read only. */
 const SEEN_AT_SEA: ReadonlySet<View> = new Set(['character', 'inventory']);
 
@@ -166,6 +171,7 @@ export function startGearWindow(
     hush();
     play('close');
     setGearScreenOpen(false);
+    setMenuOpen(false);
     // The pages go with the menu, so nothing on them, a list asked for again among them, runs while it is shut.
     [roster, accountPanel] = [null, null];
     settings.show(settings.tab);
@@ -211,6 +217,7 @@ export function startGearWindow(
     npcOpened(wanted);
     play(opening ? 'open' : 'tab');
     setGearScreenOpen(true);
+    setMenuOpen(true);
     document.exitPointerLock();
     // Opened, or moved to a station: the tab, or the station's first press.
     focusNext = isTab(wanted) ? tabId(wanted) : null;
@@ -241,6 +248,7 @@ export function startGearWindow(
     if (shown === 'journal') return journal.page(plain);
     if (shown === 'compendium') return compendium.page(plain, more);
     if (shown === 'decorate') return decoratePage(plain);
+    if (shown === 'door') return homeDoorPage(plain);
     const later = isTab(shown) ? TAB_PRESSES[shown].later : undefined;
     if (later !== undefined) return laterPage(TAB_PRESSES[shown as Tab].label, later);
     if (shown === 'social')
@@ -272,8 +280,7 @@ export function startGearWindow(
   const menu = (frame: Interface, shown: View, layer: { width: number; height: number }): Child[] => {
     const sizes = sizesOf(layer.width, layer.height, interfaceScale(devicePixelRatio));
     const live = here();
-    // At sea no room takes an ask of the gear: the Character and Inventory pages show the sea's word on it, read only,
-    // as Inspect shows another player's.
+    // At sea no room takes the gear's asks: Character and Inventory show the sea's word, read only, as Inspect does.
     const now = live ?? (SEEN_AT_SEA.has(shown) ? fed() : null);
     const readOnly = live === null && now !== null;
     const gear = now?.gear ?? null;
@@ -287,8 +294,7 @@ export function startGearWindow(
     if (frame.clicked('press-close')) shut();
     if (frame.clicked('press-step')) stepOnce();
     if (view !== shown) return [];
-    // Where the body was last laid stands in for it on a frame that has none yet (the menu just opened), so no page is
-    // laid at no width for a frame.
+    // The body as last laid stands in on a frame that has none yet (the menu just opened): no page laid at no width.
     const body = frame.boxOf('gear-body') ?? lastBody;
     lastBody = body;
     // The Art's, the Appearance and every station's screen stand to the body's edges; the rest inside its padding.

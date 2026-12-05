@@ -1,5 +1,5 @@
 //! What a room tells the Atheric quests (`gear::atheric_bounty`): a player's blow blocked, a riposte or a counter
-//! landed, a patrol node's foe brought down, a drop where something a quest wants falls, and a player standing in a
+//! landed, a node's foe brought down, a drop where something a quest wants falls, and a player standing in a
 //! place while a thunderstorm stands over it. The hooks themselves stand where each thing happens.
 
 use crate::judging::{EventKind, How};
@@ -11,7 +11,7 @@ use gear::Slot;
 use gear::atheric_bounty::{At, StepKind, Toward, bounties};
 
 /// How hard a thunderstorm must stand over a place for a step asking one (`sky::weather::storm_at`, 0 to 1): any storm
-/// at all, which darkens the browser's sky and may throw lightning there. The Downs' temperate coast storms seldom.
+/// at all, which darkens the browser's sky and may throw lightning there. A temperate coast storms seldom.
 pub const STORM_LEAST: f64 = 0.0;
 
 impl Room {
@@ -46,7 +46,7 @@ impl Room {
     }
 
     /// After a blow is settled: a player's block counts with their drawn weapon, and a player's blow landed on a foe
-    /// counts as a counter, a riposte, or (its kill) a foe downed in the patrol node, with an aimed shot or not. A
+    /// counts as a counter, a riposte, or (its kill) a foe downed in the room's node, with an aimed shot or not. A
     /// player who falls on a deck is kept as fallen there.
     pub(crate) fn quests_after(&mut self, blow: &Blow, how: How, defender: FighterId, verdict: &Verdict, dead: bool) {
         if dead && let Some(goals) = self.goals.as_mut().filter(|_| self.players.contains_key(&defender)) {
@@ -70,9 +70,12 @@ impl Room {
             How::Riposte => self.toward_quests(player, Toward::Riposted { weapon }),
             _ => {}
         }
+        let aimed = shot && self.shot_loosed.is_some_and(|loosed| loosed.aimed);
         if dead && let Some(node) = self.quests.node.clone() {
-            let aimed = shot && self.shot_loosed.is_some_and(|loosed| loosed.aimed);
             self.toward_quests(player, Toward::Downed { node: &node, weapon, aimed });
+        }
+        if dead && let Some(forest) = self.forest_hub().map(str::to_owned) {
+            self.toward_quests(player, Toward::ForestDowned { forest: &forest, weapon, aimed });
         }
     }
 
@@ -85,7 +88,7 @@ impl Room {
         told.count() <= 1
     }
 
-    /// Each tick of a patrol node: a living player at a quest's storm step, standing in its place of this node while
+    /// Each tick of a node's room: a living player at a quest's storm step, standing in its place of this node while
     /// a thunderstorm stands over them, as the browser's sky draws it there (the land's climate, the world's clock),
     /// has it done; one fallen there strings nothing.
     pub(crate) fn keep_storm_steps(&mut self) {

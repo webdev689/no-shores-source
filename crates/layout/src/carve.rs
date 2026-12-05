@@ -134,14 +134,13 @@ pub(crate) fn gorge(field: &Field, from: [f64; 2], way: [f64; 2], half: f64) -> 
 }
 
 /// What a layout's floor is carved round: its areas, its paths, the gorges out of it (each a start and a way), the
-/// pockets off its paths where its resources lie, the water meadows along a river its brief names, each area's level
+/// water meadows along a river its brief names, each area's level
 /// (`heights`, all the land's own where the brief asks for none), and the two areas each path was laid between.
 #[derive(Debug, Clone, Copy)]
 pub struct Network<'layout> {
     pub areas: &'layout [Area],
     pub paths: &'layout [Path],
     pub exits: &'layout [([f64; 2], [f64; 2])],
-    pub pockets: &'layout [[f64; 2]],
     pub meadows: &'layout [[f64; 5]],
     pub levels: &'layout [f64],
     pub joined: &'layout [[usize; 2]],
@@ -154,28 +153,6 @@ const MERGE_GAP_M: f64 = 120.0;
 /// How far apart a way's points lie at most as it is graded, metres: well inside `heights::BESIDE_M`, so a way crossing
 /// another has a point near one of the other's.
 const GRADED_STEP_M: f64 = 5.0;
-/// A gate's cleft's reach where the brief asks for heights, metres: its arch and palisade's, with a little to spare.
-const GATE_CLEFT_M: f64 = 14.0;
-/// A pocket's half-width, metres: room round a resource and a way into it from the path.
-const POCKET_HALF_M: f64 = 9.0;
-
-/// The point of the paths nearest a point.
-fn nearest_on(paths: &[Path], at: [f64; 2]) -> Option<[f64; 2]> {
-    paths
-        .iter()
-        .flat_map(|path| path.points.windows(2))
-        .map(|pair| {
-            let (span_x, span_y) = (pair[1][0] - pair[0][0], pair[1][1] - pair[0][1]);
-            let length = span_x * span_x + span_y * span_y;
-            let along = if length > 0.0 {
-                (((at[0] - pair[0][0]) * span_x + (at[1] - pair[0][1]) * span_y) / length).clamp(0.0, 1.0)
-            } else {
-                0.0
-            };
-            [pair[0][0] + span_x * along, pair[0][1] + span_y * along]
-        })
-        .min_by(|first, second| distance(*first, at).total_cmp(&distance(*second, at)))
-}
 
 /// The way the water runs past a point: square to the way the fresh water's distance falls, or None where no water
 /// is near enough to lean it.
@@ -224,7 +201,7 @@ pub fn carve(
     rise: f64,
     seed: u32,
 ) -> (Sculpt, Vec<Basin>, Vec<crate::caverns::Cavern>, Vec<usize>) {
-    let Network { areas, paths, exits, pockets, meadows, levels, joined, moduled } = network;
+    let Network { areas, paths, exits, meadows, levels, joined, moduled } = network;
     let mut drawn = 0_i64;
     let mut draw = || {
         drawn += 1;
@@ -234,13 +211,6 @@ pub fn carve(
     let basins: Vec<Basin> = areas
         .iter()
         .map(|area| {
-            // With heights, a gate stands in a cleft of the rock its palisade runs across, not a bowl it stands in.
-            if heights && area.kind == AreaKind::Gate {
-                return Basin {
-                    floors: vec![[area.at[0], area.at[1], area.at[0], area.at[1], GATE_CLEFT_M]],
-                    terraces: Vec::new(),
-                };
-            }
             let water = (area.kind == AreaKind::Mill).then(|| along_water(field, area.at)).flatten();
             let basin = basin(area, seating, paths, water, &mut draw);
             // With heights, a hamlet's lanes step up its hillside on terraces of their own.
@@ -278,10 +248,6 @@ pub fn carve(
     } else {
         Vec::new()
     };
-    let graded = |number: usize, point: [f64; 2]| {
-        let found = ways[number].points.iter().position(|&each| each == point);
-        found.and_then(|index| grades.get(number).map(|levels| levels[index])).unwrap_or(0.0)
-    };
     let mut ramps: Vec<[f64; 7]> = Vec::new();
     for (number, path) in ways.iter().enumerate() {
         // Its points kept wherever it bends on the ground or in height, so each capsule runs one stretch of its grade.
@@ -312,27 +278,12 @@ pub fn carve(
         }
     }
     floors.extend_from_slice(meadows);
-    // The passages the outcrops keep off as they keep off the ways: a ruin's spokes, the gorges out, the pockets, the
-    // caverns.
+    // The passages the outcrops keep off as they keep off the ways: a ruin's spokes, the gorges out, the caverns.
     let mut passages: Vec<[f64; 5]> = crate::heights::spokes(&basins, areas, heights);
     for &(from, way) in exits {
         let cut = gorge(field, from, way, FOOTPATH_HALF_M + 3.0);
         floors.push(cut);
         passages.push(cut);
-    }
-    // A pocket opens off its way at the way's level there.
-    for &pocket in pockets {
-        let mouth = nearest_on(paths, pocket).unwrap_or(pocket);
-        let level = (0..paths.len())
-            .flat_map(|number| ways[number].points.iter().map(move |&point| (number, point)))
-            .min_by(|first, second| distance(first.1, mouth).total_cmp(&distance(second.1, mouth)))
-            .map_or(0.0, |(number, point)| graded(number, point));
-        if level > 0.0 {
-            raised.push([mouth[0], mouth[1], pocket[0], pocket[1], POCKET_HALF_M, level, level]);
-        } else {
-            floors.push([mouth[0], mouth[1], pocket[0], pocket[1], POCKET_HALF_M]);
-        }
-        passages.push([mouth[0], mouth[1], pocket[0], pocket[1], POCKET_HALF_M]);
     }
     // Each terrace stands its area's level higher; a ramp's foot (a terrace's level 0 end) meets the land under it,
     // which may be a way graded to another level.
@@ -417,9 +368,7 @@ fn outcrops(areas: &[Area], ways: Ways, seating: &Seating, (shape, rise): (Shape
     for area in areas {
         let (count, inner, outer) = match area.kind {
             AreaKind::Wilds | AreaKind::Arena => (5, 0.35, 0.85),
-            AreaKind::Gate | AreaKind::Entrance | AreaKind::Landing | AreaKind::Tower | AreaKind::Lighthouse => {
-                (0, 0.0, 0.0)
-            }
+            AreaKind::Entrance | AreaKind::Landing | AreaKind::Tower | AreaKind::Lighthouse => (0, 0.0, 0.0),
             _ if area.radius >= 60.0 => (2, 1.05, 1.25),
             _ => (0, 0.0, 0.0),
         };
@@ -478,20 +427,8 @@ fn outcrops(areas: &[Area], ways: Ways, seating: &Seating, (shape, rise): (Shape
 mod tests {
     use super::*;
 
-    #[test]
-    fn a_resource_off_a_path_is_reached_from_the_path_point_nearest_it() {
-        let path = Path {
-            tier: Tier::Track,
-            points: vec![[0.0, 0.0], [100.0, 0.0], [100.0, 100.0]],
-            crossings: Vec::new(),
-            heights: Vec::new(),
-        };
-        assert_eq!(nearest_on(std::slice::from_ref(&path), [40.0, 35.0]), Some([40.0, 0.0]));
-        assert_eq!(nearest_on(&[path], [130.0, 80.0]), Some([100.0, 80.0]));
-    }
-
     fn area_at(at: [f64; 2]) -> Area {
-        Area { kind: AreaKind::Wilds, name: String::new(), at, radius: 30.0, leads_to: None, crosses: false }
+        Area { kind: AreaKind::Wilds, name: String::new(), at, radius: 30.0 }
     }
 
     fn way(tier: Tier, points: Vec<[f64; 2]>) -> Path {
@@ -527,13 +464,13 @@ mod tests {
     #[test]
     fn the_brief_names_a_zones_rock_and_the_climate_the_rest() {
         let briefs = crate::brief::Briefs::parse(
-            r#"{ "downs": { "theme": "", "areas": [], "rock": "whaleback", "stone": "chalk" },
+            r#"{ "hollow": { "theme": "", "areas": [], "rock": "whaleback", "stone": "chalk" },
                  "vale": { "theme": "", "areas": [], "river": true } }"#,
         )
         .unwrap();
-        let (downs, vale) = (&briefs.0["downs"], &briefs.0["vale"]);
-        assert_eq!((downs.stone.as_deref(), downs.river, vale.river), (Some("chalk"), false, true));
-        assert_eq!(shape_of(downs, Some("desert")), Shape::Whaleback, "the brief's rock over its climate's");
+        let (hollow, vale) = (&briefs.0["hollow"], &briefs.0["vale"]);
+        assert_eq!((hollow.stone.as_deref(), hollow.river, vale.river), (Some("chalk"), false, true));
+        assert_eq!(shape_of(hollow, Some("desert")), Shape::Whaleback, "the brief's rock over its climate's");
         let climates = [
             ("desert", Shape::Mesa),
             ("steppe", Shape::Mesa),

@@ -1,13 +1,13 @@
-// The ways into a home or a ship's cabin and back out, behind the veil as a dungeon's are: a home from its door in
-// Overlook, back out before that door (the social space's room stands the player where they last stood in it,
-// `?relog=1`); a cabin from its ship's deck, back aboard her.
+// The ways into a home or a ship's cabin and back out, behind the veil as a dungeon's are: a home from its door in its
+// town, Overlook or Underbough, back out before that door (the social space's room stands the player where they last
+// stood in it, `?relog=1`); a cabin from its ship's deck, back aboard her.
 import type { Happening } from '../flow.ts';
 import type { AtEntrance } from '../footPlace.ts';
 import type { Use } from '../footGear.ts';
 import type { Difficulty } from '../../heldmap/heldMap.ts';
 import type { HomeDoor, NodeInfo } from '../worldData.ts';
 import { type DwellingInto, dwellingNow } from './dwellingHere.ts';
-import { cabinRoom, homeRoom } from './dwellings.ts';
+import { cabinRoom, homeRoom, mintHome } from './dwellings.ts';
 import { homeUseAt, homesChanged } from './homeDoors.ts';
 import { accountsHeld } from '../guild/guildHeld.ts';
 import { openGearWindow } from '../gearScreen.ts';
@@ -16,8 +16,8 @@ import { openGearWindow } from '../gearScreen.ts';
 export interface DwellingGame {
   readonly travel: (happening: Happening, work: () => Promise<void>) => void;
   readonly intoDwelling?: (into: DwellingInto) => Promise<void>;
-  readonly ontoPatrol: (
-    patrol: NodeInfo,
+  readonly ontoNode: (
+    node: NodeInfo,
     facing: number,
     seas: Difficulty,
     arriving?: AtEntrance | 'relog',
@@ -46,11 +46,11 @@ export function dwellingTrips(game: DwellingGame) {
     const enter = game.intoDwelling;
     if (enter) game.travel({ kind: 'enter', node: going.room, name: going.name }, () => enter(going));
   };
-  const enterHome = (node: NodeInfo, door: HomeDoor, buy: boolean, name: string) =>
+  const enterHome = (node: NodeInfo, door: HomeDoor, home: string, buy: boolean, name: string) =>
     into({
       kind: 'home',
       key: door.key,
-      room: homeRoom(door.key),
+      room: homeRoom(door.key, home),
       name,
       back: { node, stand: door.stand, facing: door.facing + Math.PI },
       buy,
@@ -66,12 +66,12 @@ export function dwellingTrips(game: DwellingGame) {
   ownCabin = () => enterCabin(accountsHeld()?.account?.id ?? ALONE_ACCOUNT);
   qaHome = (node, key) => {
     const door = node.homes?.find((each) => each.key === key);
-    if (door) enterHome(node, door, true, 'your new home');
+    if (door) enterHome(node, door, mintHome(), true, 'your new home');
   };
   return {
     /** What E does at a home's door in a social space. */
     homeUse: (node: NodeInfo, x: number, y: number): Use | null =>
-      homeUseAt(node, x, y, (door, buy, name) => enterHome(node, door, buy, name)),
+      homeUseAt(node, x, y, (door, home, buy, name) => enterHome(node, door, home, buy, name)),
     /** Into the player's own ship's cabin, from her deck. */
     enterCabin,
     /** Out of the dwelling the player stands in, by its door. */
@@ -87,10 +87,10 @@ export function dwellingTrips(game: DwellingGame) {
         });
       const before = { name: 'the door', at: back.stand, radius: 1 };
       const node = { ...back.node, landings: [before], landedAt: 0 };
-      game.travel({ kind: 'leave', node: node.id, name }, () => game.ontoPatrol(node, back.facing, 'normal', 'relog'));
+      game.travel({ kind: 'leave', node: node.id, name }, () => game.ontoNode(node, back.facing, 'normal', 'relog'));
     },
-    /** What E does inside a dwelling. */
-    dwellingUse: (x: number, y: number): Use | null => dwellingNow()?.use(x, y) ?? null,
+    /** What E does inside a dwelling, the player's feet at `z`. */
+    dwellingUse: (x: number, y: number, z = 0): Use | null => dwellingNow()?.use(x, y, undefined, z) ?? null,
   };
 }
 

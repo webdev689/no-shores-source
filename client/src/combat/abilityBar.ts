@@ -2,14 +2,14 @@
 // lit from the bottom as it charges and glowing once full; the two Tenets' icons in rings, a dark wedge over each
 // sweeping clockwise away as it recharges, its last seconds counted in it, the ring lit once ready. Each has its key on
 // a keycap under it. A spell just cast flashes its frame white; while the player cannot cast (staggered, down, dead),
-// every icon greys under a hatch; one its road has not earned stands dark under a padlock, saying which road earns it.
+// every icon greys under a hatch; one its quest has not earned stands dark under a padlock, saying which earns it.
 // While the room holds the Art unbounded (a house's horde running), each ability glows in the Art's colour, swelling
 // slowly (still where less motion is asked), under an infinity mark that says it costs nothing.
 // What it shows is worked out from the room's numbers alone; its rings and slots are `ringSlot.ts`'s.
 import arts from '../../../content/arts/arts.json' with { type: 'json' };
 import { motionReduced } from '../plus/kit.ts';
 import { LOCK_MAP, mapSvg, UNBOUNDED_MAP } from '../player/artGlyphs.ts';
-import { roadOf } from '../player/factionNames.ts';
+import { houseQuestOf } from '../player/factionNames.ts';
 import { ELEMENTS } from '../player/gear.ts';
 import type { Child, Node } from '../ui/node.ts';
 import { ARMS_SIZES, DIAMOND_CELLS } from './hudLayout.ts';
@@ -45,7 +45,7 @@ const PULSE_HZ = 3;
 const LENGTHENED_S = 0.5;
 
 /** What the bar is shown from: the Art worn (its id in the Arts' file, 0 for none), how far the Anima has charged,
- *  and how far each Tenet has recharged, each a share from 0 (just cast) to 1 (ready); what its road has earned
+ *  and how far each Tenet has recharged, each a share from 0 (just cast) to 1 (ready); what its quest has earned
  *  (1 the Art, 2 its first Tenet, 4 its second), every bit where none is said; and how many times as long a
  *  recharge takes in the run (a run's Trickle), once where none is said. */
 export interface AbilityState {
@@ -65,7 +65,7 @@ export interface AbilityState {
 
 /** What the bar shows: the Art, how many of the Anima's rows are lit from the bottom, whether it is full or out (its
  *  rows then its time left, draining as a Super's does), each Tenet's recharge, which of the Anima and the Tenets its
- *  road has not yet earned, and whether the room holds the Art unbounded. */
+ *  quest has not yet earned, and whether the room holds the Art unbounded. */
 export interface AbilityShown {
   readonly art: number;
   readonly animaRows: number;
@@ -171,14 +171,15 @@ export class AbilityBar {
   }
 
   /** What a screen reader says of each ability: its name, then ready, charging with its share, or its seconds, said
-   *  unbounded while the room holds the Art so; or, not yet earned, which road earns it. */
+   *  unbounded while the room holds the Art so; or, not yet earned, which quest earns it. */
   words(): readonly string[] {
     const shown = this.shown;
     const art = shown && arts.arts.find((each) => each.id === shown.art);
     if (!art || !shown || !this.state) return [];
     const unable = this.unable;
     const free = shown.unbounded && !unable ? 'unbounded, ' : '';
-    const lock = (index: number, how: string) => (shown.locked[index] ? `earned on ${roadOf(art.id)}` : free + how);
+    const lock = (index: number, how: string) =>
+      shown.locked[index] ? `earned on ${houseQuestOf(art.id)}` : free + how;
     // A key in brackets after the name, none where there is no key (a phone's).
     const key = (index: number) => {
       const cap = capWords(this.keys[index] ?? '');
@@ -261,7 +262,7 @@ export class AbilityBar {
             float: { at: [0.5, 0], anchor: [0.5, 1], z: 2 },
           }
         : null;
-    /** A padlock over an ability its road has not earned. */
+    /** A padlock over an ability its quest has not earned. */
     const lockOver = (index: number): Child =>
       shown.locked[index]
         ? {

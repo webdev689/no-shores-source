@@ -4,6 +4,7 @@
 import type { ArtState } from './artMessages.ts';
 import { type GearMessage, type RoomLink, type Snapshot, keepGear } from './roomConnection.ts';
 import type { CourseBlock } from '../../../server/roomDoor.ts';
+import type { TrekState } from './forestMessages.ts';
 import type { FromRooms, Opening, StoryAsk, ToRooms } from './roomServe.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
 
@@ -142,37 +143,27 @@ export class RoomThread implements RoomLink {
     return RoomThread.open(module, { how: 'node', nodeText, foeAsks, entrance, at, seas }, snapshot, gear);
   }
 
-  /** Dungeon `number` of a patrol from the patrol's node file's text, as `LocalRoom.openDungeon`. */
-  static openDungeon(
-    module: WebAssembly.Module,
-    patrolText: string,
-    number: number,
-    snapshot: (snapshot: Snapshot) => void,
-    gear?: (gear: GearMessage) => void,
-    seas = 0,
-  ): Promise<RoomThread> {
-    return RoomThread.open(module, { how: 'dungeon', patrolText, number, seas }, snapshot, gear);
-  }
-
-  /** A dungeon's run from its ask, on a patrol's node file's text, as `LocalRoom.openRun`. */
+  /** A dungeon's run from its ask, with a land node's file's text, as `LocalRoom.openRun`. */
   static openRun(
     module: WebAssembly.Module,
     ask: string,
-    patrolText: string,
+    nodeText: string,
     snapshot: (snapshot: Snapshot) => void,
     gear?: (gear: GearMessage) => void,
   ): Promise<RoomThread> {
-    return RoomThread.open(module, { how: 'run', ask, patrolText }, snapshot, gear);
+    return RoomThread.open(module, { how: 'run', ask, nodeText }, snapshot, gear);
   }
 
-  /** A passage zone's room from its ask, as `LocalRoom.openPassage`. */
-  static openPassage(
+  /** A block of a hub town's forest's room from its ask, as `LocalRoom.openForest`; with `trek`, the character comes
+   *  into it on that trip. */
+  static openForest(
     module: WebAssembly.Module,
     ask: string,
     snapshot: (snapshot: Snapshot) => void,
     gear?: (gear: GearMessage) => void,
+    trek?: TrekState,
   ): Promise<RoomThread> {
-    return RoomThread.open(module, { how: 'passage', ask }, snapshot, gear);
+    return RoomThread.open(module, { how: 'forest', ask, trek }, snapshot, gear);
   }
 
   /** A Breach's run from its ask, as `LocalRoom.openBreach`. */

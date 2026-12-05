@@ -98,6 +98,12 @@ impl Flotsam {
         Flotsam { pieces: Vec::new(), next_id: 1, seed: u64::from(seed), difficulty: gear::Difficulty::Normal }
     }
 
+    /// The seed the contents are rolled from, which the sea's catches are rolled from too, on streams of their own.
+    #[must_use]
+    pub fn seed(&self) -> u64 {
+        self.seed
+    }
+
     /// Rolls the contents from the host's own loot seed, which the sea's seed, shown in its islands', never shows.
     pub fn reseed(&mut self, loot: u64) {
         self.seed = loot;

@@ -3,7 +3,7 @@ import test from 'node:test';
 import { boxesNear } from './boxesNear.ts';
 import type { Block } from './rules/movementRules.ts';
 
-/** A seeded spread of boxes over a square `size` metres across, as a patrol area's stand among its buildings. */
+/** A seeded spread of boxes over a square `size` metres across, as a town's stand among its buildings. */
 function boxesOver(count: number, size: number, seed = 7): Block[] {
   let state = seed;
   const next = () => (state = (state * 1103515245 + 12345) % 2147483648) / 2147483648;

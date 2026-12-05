@@ -67,23 +67,6 @@ fn what_is_no_character_or_no_shared_part_is_refused() {
 }
 
 #[test]
-fn at_sea_the_patrol_zone_a_kept_character_came_from_puts_its_ship_off_that_zones_region() {
-    assert!(crate::open_sea(include_bytes!("../../../content/world/layout.json"), 7));
-    let player = room_join();
-    let mut body = gear::Character::starting();
-    assert!(body.give_first_ship(), "a ship the sea lets in");
-    // Kept off the Weirlands' anchorage, back from the Saltgrass Downs on the Beacon Shore.
-    body.ship_at = Some([2_334_343, 1_824_977]);
-    let given = json!({ "body": body.to_json(), "vault": null, "from": "node-saltgrass-downs" });
-    assert!(restore_joined(player, given.to_string().as_bytes()));
-    let at = crate::with_open(|opened| {
-        let crate::Opened::Sea(sea) = opened else { panic!("a sea is open") };
-        sea.ships().find(|(each, _)| *each == player).map(|(_, ship)| (ship.x, ship.y))
-    });
-    assert_eq!(at, Some(Some((2_805_282.0, 1_196_621.0))), "at the Beacon Shore's anchorage, off the Saltgrass Downs");
-}
-
-#[test]
 fn a_character_given_with_fill_arrives_with_its_bow_full_and_one_given_without_as_kept() {
     for (fill, shots) in [(Some(true), 30), (Some(false), 15), (None, 15)] {
         let player = joined();

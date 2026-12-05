@@ -11,7 +11,6 @@ import { entrancesOf } from './entrances.ts';
 import { DOOR_PICTURE, SEARCH_PICTURE, glassOver, keeperLit, markOfKind, markedHere } from './overheadMarks.ts';
 import { OVER_NODE_M } from '../combat/marksOver.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
-import { QUESTS } from './quests/questBook.ts';
 import { countersOf } from './plazaLife.ts';
 import { STATIONS } from './welcome/plazaForTests.ts';
 
@@ -98,7 +97,7 @@ test("a faction keeper's mark is its emblem in the diamond, edged in its Art's c
 test("Shape wears his mark on his week's spot; a node to gather wears none, its own picture standing on the ground", () => {
   const gear = {
     shape: { place: 0, wares: [] },
-    nodes: [{ index: 1, x: 5, y: 5, resource: 0 }],
+    nodes: [{ index: 1, x: 5, y: 5, skill: 1, picture: 0 }],
   } as unknown as GearState;
   const marked = markedHere(gear, { stations: [], visitorSpots: [[40, 40]] }, () => 1);
   assert.equal(marked[0]?.picture, keeperPicture('shape'));
@@ -106,7 +105,7 @@ test("Shape wears his mark on his week's spot; a node to gather wears none, its 
   assert.equal(marked.length, 1, 'no mark over the node');
 });
 
-test("alone, where the page holds no gear, a patrol's entrances the room told still wear their doors", () => {
+test("alone, where the page holds no gear, a node's entrances the room told still wear their doors", () => {
   const door = { type: 2, a: [-0.634, 0.045, -1.692], b: [-0.634, -2.205, -1.692], c: [0.616, -2.205, -1.692] };
   const props = { 42000: { doors: [{ ...door, n: [0, 0, -1] }] } } as unknown as PropTable;
   const told = entrancesOf([100, 200, 10, 0, 0, -50, 80, 4, Math.PI / 2, 0]);
@@ -122,14 +121,14 @@ test("alone, where the page holds no gear, a patrol's entrances the room told st
   assert.ok(marked.every((mark) => mark.picture === DOOR_PICTURE));
 });
 
-test("each of a patrol's dungeon entrances wears a door over its door; none where its gear names none", () => {
+test("each of a node's dungeon entrances wears a door over its door; none where its gear names none", () => {
   // Entrance model 0 (42000) with its door as the forged props measure it.
   const door = { type: 2, a: [-0.634, 0.045, -1.692], b: [-0.634, -2.205, -1.692], c: [0.616, -2.205, -1.692] };
   const props = { 42000: { doors: [{ ...door, n: [0, 0, -1] }] } } as unknown as PropTable;
   // Three entrances, five numbers each: x, y, the ground, the yaw and the model.
   const dungeons = [100, 200, 10, 0, 0, -50, 80, 4, Math.PI / 2, 0, 300, -20, 0, Math.PI, 0];
-  const patrol = { dungeons } as unknown as GearState;
-  const marked = markedHere(patrol, { stations: [] }, () => 0, props);
+  const atNode = { dungeons } as unknown as GearState;
+  const marked = markedHere(atNode, { stations: [] }, () => 0, props);
   assert.equal(marked.length, 3, 'one mark an entrance');
   assert.ok(marked.every((mark) => mark.picture === DOOR_PICTURE));
   const [x = 0, y = 0, z = 0] = marked[0]?.at ?? [];
@@ -147,7 +146,7 @@ test("each of a patrol's dungeon entrances wears a door over its door; none wher
     'none with no gear',
   );
   assert.deepEqual(
-    markedHere(patrol, { stations: [] }, () => 0),
+    markedHere(atNode, { stations: [] }, () => 0),
     [],
     'none before the props say where doors are',
   );
@@ -188,12 +187,12 @@ test('the Postmaster is lit while letters wait for the player, whether or not a 
 test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€™s way out wears its door', () => {
   const gear = {
     nodes: [
-      { index: 0, x: 4, y: 0, resource: 0 },
-      { index: 1, x: 8, y: 0, resource: 1 },
+      { index: 0, x: 4, y: 0, z: 2, skill: 1, picture: 0 },
+      { index: 1, x: 8, y: 0, z: 2, skill: 0, placement: 7 },
+      { index: 2, x: 6, y: 3, z: 1.5, skill: 3 },
     ],
     resources: [999, 999],
     full: [1],
-    beacons: [{ number: 0, x: 0, y: 20 }],
     quest: null,
   } as unknown as GearState;
   const marked = glassOver(gear, () => 2);
@@ -202,19 +201,14 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     marked.map((mark) => mark.at),
     [
       [4, 0, 2 + OVER_NODE_M + OVER_HEAD_M],
-      [0, 20, 2 + 2.1 + OVER_HEAD_M],
+      [6, 3, 1.5 + OVER_NODE_M + OVER_HEAD_M],
     ],
-    'the node over its picture and the beacon over its brazier; none over a node of a resource the room says is full, though both are at the most',
+    'the node over its picture, a pond over its water; none over a node full refuses',
   );
   const layout = {
     exitDoor: { x: 1, y: 2, z: 0, width: 1.4, height: 2.4 },
     portal: { x: 9, y: 9, z: 0, side: 0, width: 2, height: 3 },
   } as unknown as DungeonLayout;
-  assert.deepEqual(
-    glassOver(null, () => 0, { layout, passage: true }),
-    [],
-    'a passage zone under ground: no way out',
-  );
   const shut = glassOver(null, () => 0, { layout });
   assert.deepEqual(
     shut,
@@ -225,22 +219,5 @@ test('the glass stands over each unmarked use the gear tells of, and a dungeonâ€
     glassOver(null, () => 0, { layout }, true).at(-1)?.picture,
     SEARCH_PICTURE,
     'the portal open, its glass',
-  );
-});
-
-test('the glass stands over each puzzle point not yet lit, at a crownâ€™s height over its ring', () => {
-  const quest = QUESTS.findIndex((line) =>
-    line.tasks.some((task) => task.goals.some((goal) => goal.kind === 'puzzle')),
-  );
-  const task = QUESTS[quest]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'puzzle')) ?? -1;
-  const points = [
-    { x: 1, y: 2, lit: false },
-    { x: 3, y: 4, lit: true },
-  ];
-  const state = { quest: quest + 1, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null, points };
-  const gear = { nodes: [], resources: [], beacons: [], quest: state } as unknown as GearState;
-  assert.deepEqual(
-    glassOver(gear, () => 1).map((mark) => mark.at),
-    [[1, 2, 1 + BODY_HEIGHT + OVER_HEAD_M]],
   );
 });

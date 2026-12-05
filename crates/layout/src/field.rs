@@ -4,8 +4,8 @@
 
 use land::ground::{Ground, WaterAt};
 
-/// A cell's side, metres: fine enough for a path's bends and a building's seat, coarse enough to read a patrol area's
-/// land in a few hundred thousand samples.
+/// A cell's side, metres: fine enough for a path's bends and a building's seat, coarse enough to read a node's land
+/// in a few hundred thousand samples.
 pub const CELL_M: f64 = 8.0;
 /// A distance no cell is from anything, for a field with none of what is measured.
 pub const FAR_M: f64 = 1.0e6;
@@ -228,12 +228,6 @@ impl Field {
     pub fn nearest(&self, x: f64, y: f64) -> usize {
         let clamp = |value: f64, cells: usize| (value / CELL_M).floor().clamp(0.0, (cells - 1) as f64) as usize;
         self.index(clamp(x - self.west, self.columns), clamp(y - self.north, self.rows))
-    }
-
-    /// The height at a world point, read from the nearest cell.
-    #[must_use]
-    pub fn height_near(&self, x: f64, y: f64) -> f64 {
-        self.height[self.nearest(x, y)]
     }
 
     /// Whether a body could stand on the cell: dry land no steeper than a walked slope.

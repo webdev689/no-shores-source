@@ -63,6 +63,17 @@ test('each moored ship is drawn as its own hull, its sails furled, with a still 
   });
 });
 
+test('a ship lying in a look, rig, way and crew of her own is drawn in them, her footprint showing her way', () => {
+  const rig = new SailRig(hullSails(FRIGATE));
+  const crew = { key: 'harbour-0', faction: 1, rank: 2, share: 1, state: 'afloat' } as const;
+  const lying = [{ x: 1, y: 2, heading: 0, hull: FRIGATE, look: { side: 'tithe' }, rig, way: 6, crew } as const];
+  const { ships, hulls } = mooredShips(lying, 0, { swell: undefined, depthAt: deep }, LINES);
+  assert.deepEqual(ships[0]?.look, { side: 'tithe' });
+  assert.equal(ships[0]?.rig, rig, 'her own rig, not one furled');
+  assert.deepEqual(ships[0]?.crew, crew);
+  assert.equal(hulls[0]?.way, 6);
+});
+
 /** Overlook's pier, its two places, as its city's plan gives them. */
 const PLAN = {
   social: {
@@ -73,8 +84,8 @@ const PLAN = {
   },
 } as never;
 const SOCIAL = { id: 'overlook-social', kind: 'social', continent: 'continent-1' } as const;
-const DOWNS = { id: 'saltgrass-downs', kind: 'patrol', continent: 'continent-1' } as const;
-const COVE = { id: 'isle-3-00000000000000ff', kind: 'patrol', continent: 'continent-1' } as const;
+const HOLLOW = { id: 'hollow', kind: 'field', continent: 'continent-1' } as const;
+const COVE = { id: 'isle-3-00000000000000ff', kind: 'field', continent: 'continent-1' } as const;
 const docked = (aim: LandingAim): Berthed => ({
   aim,
   berth: { at: [100, 200], offing: [100, -400] },
@@ -94,7 +105,9 @@ test("ashore, the player's ship lies where it docked and others' where they park
     [101, 199, FRIGATE],
     [131, 211, 2],
   ]);
-  assert.deepEqual(where(shipsLying(DOWNS, PLAN, OWN, [])), [[101, 199, FRIGATE]], 'no pier off a social space');
+  assert.deepEqual(where(shipsLying(HOLLOW, PLAN, OWN, [])), [[101, 199, FRIGATE]], 'no pier off a social space');
+  const town = { ...SOCIAL, id: 'underbough' };
+  assert.deepEqual(where(shipsLying(town, PLAN, OWN, [])), [[101, 199, FRIGATE]], "a town's is no city's pier");
   assert.deepEqual(where(shipsLying(SOCIAL, PLAN, { ...OWN, docked: null }, [])), [
     [100, 200, SLOOP_HULL],
     [130, 210, SLOOP_HULL],
@@ -102,15 +115,12 @@ test("ashore, the player's ship lies where it docked and others' where they park
 });
 
 test("off the island it docked at the player's ship is not drawn; docked at a sea island, on that island alone", () => {
-  assert.deepEqual(shipsLying({ ...DOWNS, continent: 'continent-4' }, null, OWN, []), []);
+  assert.deepEqual(shipsLying({ ...HOLLOW, continent: 'continent-4' }, null, OWN, []), []);
   assert.deepEqual(shipsLying(COVE, null, OWN, []), [], "a sea island in the landmass's waters is not the landmass");
   const atCove = { ...OWN, docked: docked({ kind: 'isle', id: 3, words: 'a cove' }) };
   assert.deepEqual(where(shipsLying(COVE, null, atCove, [])), [[101, 199, FRIGATE]]);
   assert.deepEqual(shipsLying({ ...COVE, id: 'isle-30-00000000000000ff' }, null, atCove, []), []);
-  assert.deepEqual(shipsLying(DOWNS, null, atCove, []), []);
-  const zone = { ...DOWNS, id: 'passage-continent-1-w2900-z4' };
-  assert.deepEqual(shipsLying(zone, null, OWN, []), [], 'a passage zone of the island stands apart from its coast');
-  assert.deepEqual(shipsLying(zone, null, OWN, [PARKED]), [], 'and so do the ships parked there');
+  assert.deepEqual(shipsLying(HOLLOW, null, atCove, []), []);
 });
 
 test("the player's own ship parked here is drawn from the land room's word once, where the page has no docking", () => {

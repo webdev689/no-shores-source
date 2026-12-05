@@ -17,14 +17,7 @@ fn level_ground() -> Ground {
 fn lanterns_and_signposts_keep_off_a_village_s_street_a_track_runs_along() {
     let ground = level_ground();
     let book = Book::default();
-    let hamlet = Area {
-        kind: AreaKind::Hamlet,
-        name: "Hamlet".into(),
-        at: [0.0, 0.0],
-        radius: 60.0,
-        leads_to: None,
-        crosses: false,
-    };
+    let hamlet = Area { kind: AreaKind::Hamlet, name: "Hamlet".into(), at: [0.0, 0.0], radius: 60.0 };
     // The village's street runs from its middle west along the track that comes in to it.
     let street = town::grown::Way {
         kind: town::grown::WayKind::Street,
@@ -35,7 +28,7 @@ fn lanterns_and_signposts_keep_off_a_village_s_street_a_track_runs_along() {
         Path { tier: Tier::Track, points: vec![[-500.0, 0.0], [0.0, 0.0]], crossings: Vec::new(), heights: Vec::new() };
     let mut seating = Seating { ways: vec![street.clone()], ..Seating::default() };
     let mut kit = Kit { ground: &ground, book: &book, seed: 3, draws: 0, into: &mut seating };
-    dress(&mut kit, &[hamlet], (&[track], 1), &[]);
+    dress(&mut kit, &[hamlet], &[track], &[]);
     let standing: Vec<[f64; 2]> = seating
         .props
         .iter()

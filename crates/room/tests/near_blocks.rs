@@ -1,16 +1,14 @@
-//! The movement rules find a body's blocks through a grid (`movement::Blocks`) so a patrol area's thousands of boxes
-//! cost a tick no more than a few: these runs over the Saltgrass Downs' boxes, as the bake lays them, step bodies
-//! once over the plain list of every box a run can reach and once over the grid of them all, and every tick must
+//! The movement rules find a body's blocks through a grid (`movement::Blocks`) so a node's thousands of boxes cost a
+//! tick no more than a few: these runs over the boxes of continent 1's most built node, as the bake lays them, step
+//! bodies once over the plain list of every box a run can reach and once over the grid of them all, and every tick must
 //! agree to the bit.
 
 use movement::{Block, Blocks, Body, Controls, Mode, Near, TICK_SECONDS, Terrain, step_body};
 use room::{Floor, Room, standing_on};
 use std::path::Path;
 
-/// A patrol area laid out with walk-in buildings, rock, walls and great works.
-const NODE: &str = "saltgrass-downs";
-
-fn saltgrass() -> bake::NodeFile {
+/// Continent 1's node holding the most boxes, as the bake lays them.
+fn built_up() -> bake::NodeFile {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");
     let layout = world::layout::parse(&read("content/world/layout.json")).expect("the layout parses");
@@ -18,7 +16,7 @@ fn saltgrass() -> bake::NodeFile {
     let edits = land::edits::parse(&read("content/world/land/continent-1.json")).expect("the edits parse");
     let builders = bake::builders(&root).expect("the builders read");
     let nodes = bake::nodes_of(continent.expect("continent-1"), edits, &builders);
-    nodes.expect("continent-1 bakes").into_iter().find(|node| node.id == NODE).expect("the Saltgrass Downs bake")
+    nodes.expect("continent-1 bakes").into_iter().max_by_key(|node| node.boxes.len()).expect("continent 1 holds nodes")
 }
 
 /// The furthest a run strays from its start (it runs 10 s at 7.6 m/s at most), and how much further a box may stand and
@@ -56,11 +54,11 @@ fn run<B: Near + ?Sized>(blocks: &B, floor: &Floor, start: Body, ticks: usize) -
 }
 
 #[test]
-fn bodies_among_a_patrol_areas_boxes_step_alike_with_and_without_the_grid() {
-    let node = saltgrass();
+fn bodies_among_a_nodes_boxes_step_alike_with_and_without_the_grid() {
+    let node = built_up();
     let floor = Floor::land(node.ground.clone());
     let list: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
-    assert!(list.len() > 1_000, "the Saltgrass Downs hold {} boxes", list.len());
+    assert!(list.len() > 1_000, "{} holds {} boxes", node.id, list.len());
     let grid = Blocks::new(list.clone());
     let mut modes = Vec::new();
     let mut on_blocks = 0;
@@ -92,13 +90,13 @@ fn bodies_among_a_patrol_areas_boxes_step_alike_with_and_without_the_grid() {
     }
 }
 
-/// A tick's cost over the Saltgrass Downs' boxes, plain and through the grid: `cargo test --release -p room --test
+/// A tick's cost over the node's boxes, plain and through the grid: `cargo test --release -p room --test
 /// near_blocks -- --ignored --nocapture`.
 #[test]
 #[ignore = "a measurement, not a check"]
 #[allow(clippy::disallowed_methods, clippy::print_stdout, reason = "it times the ticks and reports them")]
-fn a_ticks_cost_among_a_patrol_areas_boxes() {
-    let node = saltgrass();
+fn a_ticks_cost_among_a_nodes_boxes() {
+    let node = built_up();
     let floor = Floor::land(node.ground.clone());
     let list: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
     let started = std::time::Instant::now();
@@ -119,21 +117,26 @@ fn a_ticks_cost_among_a_patrol_areas_boxes() {
     );
 }
 
-/// A node room's bake, with the Saltgrass Downs' boxes and without them, the quickest of three each, its first spawn
+/// A node room's bake, with the node's boxes and without them, the quickest of three each, its first spawn
 /// moved to where the boxes stand thickest so its square holds the most of them: `cargo test --release -p room --test
 /// near_blocks -- --ignored --nocapture`. Its boxes may cost the bake no more than as much again.
 #[test]
 #[ignore = "a measurement, not a check"]
 #[allow(clippy::disallowed_methods, clippy::print_stdout, reason = "it times the bakes and reports them")]
 fn a_node_rooms_bake_among_its_boxes_costs_at_most_twice_its_bake_without() {
-    let node = saltgrass();
+    let node = built_up();
     let floor = Floor::land(node.ground.clone());
     let list: Vec<Block> = node.boxes.iter().map(Block::from_floats).collect();
     let near = |(x, y): (f64, f64)| {
         list.iter().filter(|block| (block.min_x - x).abs() < 35.0 && (block.min_y - y).abs() < 35.0).count()
     };
     let thickest = starts(&node).into_iter().max_by_key(|&start| near(start)).expect("the node has starts");
-    let section = reach::Section { ring: node.ring.clone(), spawns: vec![[thickest.0, thickest.1]], falls_kill: false };
+    let section = reach::Section {
+        ring: node.ring.clone(),
+        spawns: vec![[thickest.0, thickest.1]],
+        falls_kill: false,
+        fall_zones: Vec::new(),
+    };
     let time = |blocks: &[Block]| {
         (0..3)
             .map(|_| {

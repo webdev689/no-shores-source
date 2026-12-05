@@ -1,6 +1,6 @@
 //! Which navmesh the room's foes find their way on, its routes and its firing spots (`foes.rs`). A node's room has its
 //! own mesh by its first spawn and one more round each place a quest's step stands foes at that its own square does
-//! not hold: a road's group, a defence's waves, a puzzle's or an ambush's (`quests.rs`); each
+//! not hold: a quest's group, a defence's waves, a puzzle's or an ambush's (`quests.rs`); each
 //! foe thinks on the mesh that holds its post, or else the one whose square holds where it stands, and on the node's
 //! own otherwise.
 
@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 
 impl Room {
     /// Which of the room's meshes holds a point: 0 the node's own, whose square comes first; else 1 and on, the
-    /// squares of the roads' places in turn; the node's own where none does.
+    /// squares of the quests' places in turn; the node's own where none does.
     pub(crate) fn mesh_index(&self, [x, y]: [f64; 2]) -> usize {
         let holds = |bounds: &navmesh::Bounds| {
             (bounds.min_x..=bounds.max_x).contains(&x) && (bounds.min_y..=bounds.max_y).contains(&y)
@@ -65,25 +65,9 @@ impl Room {
             .collect();
         let spots: Vec<MeshSpots<'_>> = meshes.iter().map(|mesh| MeshSpots { mesh }).collect();
         let mut intents = Vec::with_capacity(on.len());
-        // Each foe sees those landed in a patrol zone's landing as `seen_by` says; with none landed, all see alike.
-        let landed = self.in_landings();
         for &(id, mesh) in &on {
             let Some(foe) = self.foes.get(&id) else { continue };
-            // A ward thinks nothing: it stands where it was stood.
-            if self.quests.wards.contains(&id) {
-                // Nor keeps what it was told to think about.
-                let mut brain = foe.brain.clone();
-                brain.forget_heard();
-                intents.push((id, (brain, combat::Intent::default())));
-                continue;
-            }
-            let own;
-            let fighters = if landed.is_empty() {
-                noticed
-            } else {
-                own = self.seen_by(id, noticed, &landed);
-                &own[..]
-            };
+            let fighters = noticed;
             let world = World {
                 tick: self.clock,
                 seed: self.world_seed,

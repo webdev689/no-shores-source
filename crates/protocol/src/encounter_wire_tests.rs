@@ -49,7 +49,6 @@ fn bare() -> Snapshot<'static> {
         spells: &[],
         cache: &[],
         revives: None,
-        public: None,
         plates: &[],
         encounter: None,
         outpost: 0,
@@ -59,11 +58,12 @@ fn bare() -> Snapshot<'static> {
         arrivals: &[],
         ships: &[],
         taken: &[],
-        passage: None,
         boss_ring: None,
         horses: &[],
         hollow: None,
         broken: &[],
+        forest_shut: false,
+        anglers: &[],
     }
 }
 

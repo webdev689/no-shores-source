@@ -1,7 +1,7 @@
 // The Art's screen's rows (artsPage.ts): its ANIMA and its two TENETS on one line, each spell's tile with its key on a
-// keycap under it, the Anima breathing, one its road has not earned locked; its CORE under them, three slots, the open
+// keycap under it, the Anima breathing, one its quest has not earned locked; its CORE under them, three slots, the open
 // one's flyout of the Art's six fragments beside them (one set in another slot, or not owned, refused before any ask),
-// and the fragments set written out under the slots; and while its road's fragment choice waits, the fragments not
+// and the fragments set written out under the slots; and while its quest's fragment choice waits, the fragments not
 // owned to choose from. A slot the room has just set flares. The screen's look in the worn Art's element is here too.
 
 import { PHONE } from '../player/phone.ts';
@@ -200,8 +200,8 @@ const lockMark = (art: Art): Node => ({
 });
 
 /** A spell's tile: its icon and its key on a keycap under it. It is pressed for nothing; its card shows beside the
- *  spells' line on hover or focus. The Anima's breathes in its element; one its road has not earned stands dim under
- *  a padlock, its card saying which road earns it. */
+ *  spells' line on hover or focus. The Anima's breathes in its element; one its quest has not earned stands dim under
+ *  a padlock, its card saying which quest earns it. */
 function spellTile(context: MenuContext, art: Art, spell: Spell, look: ArtLook): Node {
   const { ui, sizes, gear } = context;
   const anima = spell === art.anima;
@@ -493,7 +493,7 @@ function flyoutNode(
   };
 }
 
-/** The fragments its road's choice may take, while one waits for the Art: each not owned, chosen by a click (an ask
+/** The fragments its quest's choice may take, while one waits for the Art: each not owned, chosen by a click (an ask
  *  the room answers, owning it); none while no choice waits, or once every fragment is owned. */
 function choiceRow(context: MenuContext, art: Art, look: ArtLook, state: ArtsState, rise: number): Node | null {
   const { ui, gear, sizes } = context;

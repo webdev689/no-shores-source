@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import kits from '../../../content/dungeon/kits.json' with { type: 'json' };
 import { MATERIALS } from '../city/pictures.ts';
 import { meshBuilder } from '../models/model.ts';
 import { dot, minus } from '../models/vector.ts';
@@ -9,6 +10,7 @@ import { smallBook, WATER_FLAG } from './dungeonBook.ts';
 import { SIDE_STEPS } from './dungeonLayout.ts';
 import { COLOUR, IRON, ROLE } from './dungeonMesh.ts';
 import {
+  CC0_PACK,
   layModule,
   loadStylePack,
   type ModuleMesh,
@@ -106,8 +108,35 @@ test("a pack whose parts are not the kits' own, in their order, is refused", () 
   assert.throws(() => readModulePack(packOf([FOOT], { style: 'barrows' })), /style/);
 });
 
-test('the passages’ own pack reads as a style’s, worn in any of them', () => {
-  assert.equal(readModulePack(packOf([FOOT], { style: 'passage' })).style, 'passage');
+test('a pack for the passages or the barrow is for no style the kits know', () => {
+  for (const style of ['passage', 'barrow']) assert.throws(() => readModulePack(packOf([FOOT], { style })), /style/);
+});
+
+test('the CC0 picks’ pack reads as a style’s, and comes from its own key in the manifest', async (context) => {
+  assert.equal(readModulePack(packOf([FOOT], { style: CC0_PACK })).style, CC0_PACK);
+  const asked: string[] = [];
+  context.mock.method(globalThis, 'fetch', (url: string) => {
+    asked.push(url);
+    return Promise.resolve(new Response(packOf([{ ...FOOT, name: 'cc0.crate.1' }], { style: CC0_PACK })));
+  });
+  const base = 'https://packs.test/';
+  assert.equal(await loadStylePack(CC0_PACK, { base, styles: {} }), null, 'none while none is published');
+  const pack = await loadStylePack(CC0_PACK, {
+    base,
+    styles: { crypt: 'dungeon/c.modules' },
+    cc0: 'dungeon/cc0.modules',
+  });
+  assert.deepEqual([...(pack?.modules.keys() ?? [])], ['cc0.crate.1']);
+  assert.deepEqual(asked, ['https://packs.test/dungeon/cc0.modules']);
+});
+
+test('a built CC0 pack holds the modules kits.json names for it, in its order', (context) => {
+  const folder = process.env.DUNGEON_MODULES;
+  if (!folder) return context.skip("set DUNGEON_MODULES to a build's --out folder");
+  const bytes = readFileSync(`${folder}/cc0.modules`);
+  const pack = readModulePack(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+  assert.equal(pack.style, CC0_PACK);
+  assert.deepEqual([...pack.modules.keys()], Object.keys(kits.cc0.modules));
 });
 
 test("a corner outside its own module, a part past the kits' parts or a wrong length is refused", () => {

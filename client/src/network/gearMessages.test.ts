@@ -27,29 +27,28 @@ const askNumber = async () => {
   return (name: string) => asks[name];
 };
 
-test('a patrol zone’s beacons and the task taken at one read back as the room wrote them', async () => {
-  // gear_wire_tests.rs writes it: two beacons, a task taken at the first, none done.
-  const gear = readFromRoom(await written('gear_patrol.bin'));
-  if (gear?.kind !== 'gear') return assert.fail('a gear message');
-  assert.deepEqual(gear.beacons, [
-    { number: 0, x: 1.5, y: 0.5 },
-    { number: 1, x: 40, y: 30 },
-  ]);
-  assert.equal(gear.patrol?.count, 0, 'counted from none');
-  assert.ok(gear.patrol && gear.patrol.target > 0 && gear.patrol.task < 3, JSON.stringify(gear.patrol));
-  assert.equal(gear.patrolsDone, 0);
-});
-
-test('a resource the room says the stock is full of reads back as full', async () => {
-  // gear_wire_tests.rs writes it: full of the first resource, one short of full of the second, nothing asking.
+test('a node the room says a full stock refuses reads back as full, by its number', async () => {
+  // gear_wire_tests.rs writes it: every material a pile of Cairn Iron draws full, nothing asking; Goldgrass Seed's not.
   const gear = readFromRoom(await written('gear_full.bin'));
   if (gear?.kind !== 'gear') return assert.fail('a gear message');
   assert.deepEqual(gear.full, [0]);
 });
 
+test('each node reads back with its skill, its look and its height: a pile by its picture, a tree by its placement, a pond by neither', async () => {
+  // gear_nodes_wire_tests.rs writes it: a pile of Goldgrass Seed to reap, the tree of a plan's seventh placement to
+  // fell, and a pond to fish, its water 9.5 m up.
+  const gear = readFromRoom(await written('gear_nodes.bin'));
+  if (gear?.kind !== 'gear') return assert.fail('a gear message');
+  assert.deepEqual(gear.nodes, [
+    { index: 0, x: 1.5, y: 2, z: 0.25, skill: 2, picture: 4 },
+    { index: 1, x: -3.5, y: 4.25, z: 0, skill: 0, placement: 7 },
+    { index: 2, x: 6, y: -2, z: 9.5, skill: 3 },
+  ]);
+});
+
 test('a players own gear the server wrote reads back whole, every column spelled out', async () => {
-  // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed gathered at the stall's node, an
-  // Atheric Vestige for the head carried, half the ammunition, six asks answered, and an Ammo box lying.
+  // gear_wire_tests.rs writes it: level 20 by XP, Harbourwarden worn, Goldgrass Seed reaped at the stall's node, an
+  // Atheric Vestige for the head carried, half the ammunition, seven asks answered, and an Ammo box lying.
   const gear = readFromRoom(await written('gear.bin'));
   assert.equal(gear?.kind, 'gear');
   if (gear?.kind !== 'gear') return;
@@ -59,7 +58,7 @@ test('a players own gear the server wrote reads back whole, every column spelled
     ...{ playlistTaken: [false, false], playlistClears: [0, 0] },
   };
   assert.deepEqual(gear.activity, nothing, 'a character that has done nothing yet');
-  assert.equal(gear.bounties?.length, 8, 'the day’s board');
+  assert.equal(gear.bounties?.length, 6, 'the day’s board');
   assert.equal(
     gear.bounties?.some((bounty) => bounty.held),
     false,
@@ -67,7 +66,7 @@ test('a players own gear the server wrote reads back whole, every column spelled
   );
   assert.deepEqual(
     gear.bounties?.map((bounty) => bounty.pool),
-    [0, 0, 1, 1, 2, 2, 3, 3],
+    [0, 0, 1, 1, 2, 2],
     'where each counts',
   );
   assert.ok(
@@ -76,12 +75,12 @@ test('a players own gear the server wrote reads back whole, every column spelled
   );
   assert.deepEqual(
     gear.bounties?.map((bounty) => [bounty.place, bounty.faction]),
-    [0, 1, 2, 3, 4, 5, 15, 16].map((place) => [place, 0]),
-    'the town’s eight, by their places (the passages’ two after the factions’), pledged to none',
+    [0, 1, 2, 3, 4, 5].map((place) => [place, 0]),
+    'the town’s six, by their places, pledged to none',
   );
   assert.equal(gear.bountyXp, 2_500, 'at level 20');
   assert.equal(typeof gear.day, 'number');
-  assert.deepEqual([gear.level, gear.answered, gear.answer, gear.atMage, gear.spent], [20, 6, 0, true, [0]]);
+  assert.deepEqual([gear.level, gear.answered, gear.answer, gear.atMage, gear.spent], [20, 7, 0, true, [0]]);
   assert.deepEqual([gear.ammo, gear.ammoMost, gear.ammoShare], [0, 0, 0.5]);
   assert.deepEqual(
     gear.drops.map((drop) => [drop.kind, drop.at, drop.from, drop.flying]),
@@ -98,7 +97,7 @@ test('a players own gear the server wrote reads back whole, every column spelled
     'a Normal bow found as itself lies as the item, and nothing else holds one',
   );
   assert.equal(gear.xp, 654_000n, "level 20's XP, which the rules' test grants");
-  assert.equal(gear.resources[4], 3, 'three of the node’s resource');
+  assert.ok((gear.standing?.skillXp[2] ?? 0) > 0, 'Gathering raised by the reaping at the node');
   // Each stock its own count there: Weapon and Armor Fragments, Weapon and Armor Essence, then Fruit of Dagon, the
   // order the inventory names them in (STOCK_NAMES).
   assert.deepEqual(gear.stocks, [11, 12, 13, 14, 2]);
@@ -143,14 +142,24 @@ test('a players own gear the server wrote reads back whole, every column spelled
 });
 
 test('where a player stands crosses as the server wrote it, away from Shape and while he is here', async () => {
-  // gear_wire_tests.rs writes both: the furnished player at the Test Ground's stall, its Arts mastered, and then
-  // pledged to the Lamplighters at rank 3, Arts at levels 3, 1 and 5, the Ember Plate barding worn and 9 Shapes on a
-  // Friday noon.
+  // gear_wire_tests.rs writes both: the furnished player at the Test Ground's stall, its Arts mastered and Goldgrass
+  // Seed reaped, and then pledged to the Lamplighters at rank 3, Arts at levels 3, 1 and 5, each life skill's XP, the
+  // Ember Plate barding worn and 9 Shapes on a Friday noon.
   const away = readFromRoom(await written('gear.bin'));
   const here = readFromRoom(await written('gear_shape.bin'));
   assert.ok(away?.kind === 'gear' && here?.kind === 'gear');
-  const fresh = { pledge: 0, reputation: [0, 0, 0], packages: [0, 0, 0], artLevels: [5, 5, 5], artXp: [0, 0, 0] };
-  assert.deepEqual(away.standing, { ...fresh, artOwned: [0b11_1111, 0b11_1111, 0b11_1111] }, 'every fragment owned');
+  const fresh = {
+    pledge: 0,
+    reputation: [0, 0, 0],
+    packages: [0, 0, 0],
+    artLevels: [5, 5, 5],
+    artXp: [0, 0, 0],
+    skillXp: [0, 0, 0, 0],
+  };
+  const reaped = away.standing?.skillXp[2] ?? 0;
+  assert.ok(reaped > 0, 'Gathering raised by the reaping');
+  const owned = { artOwned: [0b11_1111, 0b11_1111, 0b11_1111], skillXp: [0, 0, reaped, 0] };
+  assert.deepEqual(away.standing, { ...fresh, ...owned }, 'every fragment owned');
   assert.deepEqual(away.cosmetics, [23, 0], 'the start pieces: bare, own colours');
   assert.deepEqual(away.worn, { dye: 0, coat: 0, barding: 23 }, 'no horse worn, so no coat');
   assert.deepEqual([away.shapes, away.shape], [0, null], 'he is away');
@@ -161,11 +170,12 @@ test('where a player stands crosses as the server wrote it, away from Shape and 
     artLevels: [3, 1, 5],
     artXp: [700, 0, 0],
     artOwned: [0b101, 0, 0b11_1111],
+    skillXp: [10, 4_000, 99_990, 100_000],
   });
   assert.deepEqual(
     here.bounties?.map((bounty) => [bounty.place, bounty.faction]),
-    [...[0, 1, 2, 3, 4, 5, 15, 16].map((place) => [place, 0]), [9, 2], [10, 2], [11, 2]],
-    'the town’s eight, then the Lamplighters’ three at their own places',
+    [...[0, 1, 2, 3, 4, 5].map((place) => [place, 0]), [9, 2], [10, 2], [11, 2]],
+    'the town’s six, then the Lamplighters’ three at their own places',
   );
   assert.deepEqual(here.cosmetics, [23, 24, 0], 'Ember Plate bought; the Lamplighters’ gold is their packages’ now');
   assert.deepEqual(here.worn, { dye: 0, coat: 0, barding: 24 });
@@ -344,6 +354,8 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
       ASKS.grantOfficers,
       ASKS.scavenge,
       ASKS.stopGather,
+      ASKS.gatherDone,
+      ASKS.creak,
       ASKS.finishPrologue,
       ASKS.takeBounty,
       ASKS.turnInBounty,
@@ -354,7 +366,8 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
     ],
     [
       ...['INFUSE', 'RECRUIT', 'STATION', 'DISMISS', 'TRAIN', 'CHOOSE_OFFICER', 'GRANT_OFFICERS', 'SCAVENGE'],
-      ...['STOP_GATHER', 'FINISH_PROLOGUE', 'TAKE_BOUNTY', 'TURN_IN_BOUNTY', 'TAKE_LETTER', 'TAKE_ALL_LETTERS'],
+      ...['STOP_GATHER', 'GATHER_DONE', 'CREAK', 'FINISH_PROLOGUE', 'TAKE_BOUNTY', 'TURN_IN_BOUNTY', 'TAKE_LETTER'],
+      'TAKE_ALL_LETTERS',
       'FIND_LORE',
       'OPEN_FIND',
     ].map(number),
@@ -363,7 +376,7 @@ test("the ship's, crew's, story's and bounties' asks carry the numbers the proto
   assert.equal(new Set(numbers).size, numbers.length, 'no two asks share a number');
 });
 
-test("the roads' part of the gear message reads back: the quest walked, its counts, what is done, earned and waiting, and where its goal stands", () => {
+test("the quests' part of the gear message reads back: the quest walked, its counts, what is done, earned and waiting, and where its goal stands", () => {
   const builder = new flatbuffers.Builder(256);
   const counts = Gear.createQuestCountsVector(builder, [2, 0]);
   const done = Gear.createQuestsDoneVector(builder, [1, 0, 0, 0]);
@@ -389,7 +402,7 @@ test("the roads' part of the gear message reads back: the quest walked, its coun
     done: [1, 0, 0, 0],
     choices: [1, 0, 0],
     at: [120.5, -40, 30],
-    ...{ clock: null, fails: [], points: [], figures: [], ward: null, horde: null, offered: 13, claimed: true },
+    ...{ clock: null, fails: [], figures: [], horde: null, offered: 13, claimed: true },
   });
   assert.deepEqual(read.arts?.earned, [0b011, 0, 0]);
   assert.deepEqual(
@@ -412,9 +425,7 @@ test("the roads' part of the gear message reads back: the quest walked, its coun
       at: null,
       clock: null,
       fails: [],
-      points: [],
       figures: [],
-      ward: null,
       horde: null,
       offered: 0,
       claimed: false,
@@ -424,49 +435,36 @@ test("the roads' part of the gear message reads back: the quest walked, its coun
   assert.equal(earnedOf(none.arts, 3), 0b111, 'a room that says nothing of it locks nothing');
 });
 
-test("a varied step reads back: its clock, each goal's failures, a puzzle's points, the figures walking, the ward and a horde", () => {
+test("a step reads back: its clock, each goal's failures, the figures walking and a horde", () => {
   const builder = new flatbuffers.Builder(256);
   const fails = Gear.createQuestFailsVector(builder, [0, 2]);
-  const points = Gear.createQuestPointsVector(builder, [10, 0, 1, 0, -10, 0, 99]);
   const figures = Gear.createQuestFiguresVector(builder, [22, 5, 6, 7, 1.5, 4, 107, 1, 2, 3, 0, 1]);
-  const ward = Gear.createQuestWardVector(builder, [40, -2, 0.25]);
   const horde = Gear.createQuestHordeVector(builder, [12, 29]);
   Gear.startGear(builder);
   Gear.addQuest(builder, 3);
   Gear.addQuestClock(builder, 83.5);
   Gear.addQuestFails(builder, fails);
-  Gear.addQuestPoints(builder, points);
   Gear.addQuestFigures(builder, figures);
-  Gear.addQuestWard(builder, ward);
   Gear.addQuestHorde(builder, horde);
   builder.finish(Gear.endGear(builder));
   const read = gearOf(Gear.getRootAsGear(new flatbuffers.ByteBuffer(builder.asUint8Array()))).quest;
   assert.equal(read?.clock, 83.5);
   assert.deepEqual(read?.fails, [0, 2]);
-  assert.deepEqual(
-    read?.points,
-    [
-      { x: 10, y: 0, lit: true },
-      { x: 0, y: -10, lit: false },
-    ],
-    'whole points only, a stray number left',
-  );
   assert.deepEqual(read?.figures, [
     { look: 22, x: 5, y: 6, z: 7, facing: 1.5, state: FIGURE_STATES.ambushed },
     { look: 107, x: 1, y: 2, z: 3, facing: 0, state: FIGURE_STATES.walking },
   ]);
-  assert.deepEqual(read?.ward, { x: 40, y: -2, health: 0.25 });
   assert.deepEqual(read?.horde, { left: 12, all: 29 }, "a horde's foes left and all of them");
 });
 
-test("the roads' asks carry the numbers the protocol reads them by, with the keeper and the fragment they name", async () => {
+test("the quests' asks carry the numbers the protocol reads them by, with the keeper and the fragment they name", async () => {
   const number = await askNumber();
   assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [number('SPEAK'), number('CHOOSE_FRAGMENT')]);
   assert.equal(ASKS.acquire, number('ACQUIRE'));
   assert.equal(ASKS.whistle, number('WHISTLE'), 'the whistle for the horse');
   assert.equal(ASKS.takeOut, number('TAKE_OUT'), 'an Atheric taken back out of the Compendium');
   assert.equal(ASKS.takeQuest, number('TAKE_QUEST'), 'an Atheric quest taken from its keeper');
-  assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment, ASKS.usePoint], [64, 65, 66]);
+  assert.deepEqual([ASKS.speakWith, ASKS.chooseFragment], [64, 65]);
   const bytes = inputBytes(6, {
     intent: new Float64Array(INTENT_FLOATS),
     look: { anim: 'idle', frame: 0, facing: 0 },

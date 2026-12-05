@@ -2562,6 +2562,186 @@
       "page": "https://freesound.org/people/nilbul/sounds/404829/",
       "changes": "Unchanged."
     },
+    "skill.chop": {
+      "key": "sounds/49e35b4f02e23595c6236d0c2e4bade4e90c213c69f3c542c7c099e6c9a8a804.mp3",
+      "freesound": 593860,
+      "name": "chop5.mp3",
+      "author": "igroglaz",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/igroglaz/sounds/593860/",
+      "changes": "Unchanged."
+    },
+    "skill.chop.clean": {
+      "key": "sounds/1d05297c2eca4199d4d7414af013d164496673469154edb254f669039ff00ecf.mp3",
+      "freesound": 514279,
+      "name": "woodchop3.wav",
+      "author": "jtn191",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/jtn191/sounds/514279/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.bite": {
+      "key": "sounds/c7a6d9a74a572329f0a6782fb2f3c56731a2a16047a3494fa8cc5e939ba2b132.mp3",
+      "freesound": 626465,
+      "name": "Pop or plop",
+      "author": "fthgurdy",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/fthgurdy/sounds/626465/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.cast": {
+      "key": "sounds/7030e6c8ade3348c288f07fdddf158e34e826908c963da560f3b14f7c140117c.mp3",
+      "freesound": 855729,
+      "name": "Whoosh - Thin wand Bamboo stick - OS ST",
+      "author": "Sadiquecat",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Sadiquecat/sounds/855729/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.landed": {
+      "key": "sounds/a3d03aca8e7c9647545cde1344d46c8f5e4cdb60b57035ffeba97ff7b085220f.mp3",
+      "freesound": 649003,
+      "name": "FishFlappingTail.wav",
+      "author": "ramattahatta",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/ramattahatta/sounds/649003/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.nibble": {
+      "key": "sounds/6d3a77eaa7e29d20934945a0c506d84380adc6de4b6504c5759d0fa4c2e8e6da.mp3",
+      "freesound": 607803,
+      "name": "water_flicks_splash_057.flac",
+      "author": "Department64",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/Department64/sounds/607803/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.plop": {
+      "key": "sounds/8c64e0e99adae45561dd5f18f310073405661ca26ec6a84b8b2315cb3a19e4cb.mp3",
+      "freesound": 223806,
+      "name": "Splash 4",
+      "author": "CTCollab",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "page": "https://freesound.org/people/CTCollab/sounds/223806/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.reel": {
+      "key": "sounds/1f4bde281cab7a5bbf6f8011ae2c9dafe4e4f32b168af0d015e3ded7f18e3b00.mp3",
+      "freesound": 831928,
+      "name": "Fishing reel winding",
+      "author": "1bob",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/1bob/sounds/831928/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.snap": {
+      "key": "sounds/75c65eff776f69dabbf308ba9fc9c1af4b98a4aaf642ece72869488145a0de76.mp3",
+      "freesound": 506305,
+      "name": "wangleplasty base.wav",
+      "author": "Saltbearer",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Saltbearer/sounds/506305/",
+      "changes": "Unchanged."
+    },
+    "skill.fish.splash": {
+      "key": "sounds/99392c9e0471b9a5c0d5d49c5390089ce37492b1f05c7282c9cd3536ebcc31a3.mp3",
+      "freesound": 445875,
+      "name": "58-chapuz\u00f3n2.wav",
+      "author": "lauracarolina09",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/lauracarolina09/sounds/445875/",
+      "changes": "Unchanged."
+    },
+    "skill.pick": {
+      "key": "sounds/e9156635d5315cdfe3c6297760b9efffc8bbf46b93cf3f1a5581ee43f9478454.mp3",
+      "freesound": 674385,
+      "name": "IcePick_StoneHit02.wav",
+      "author": "marb7e",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/marb7e/sounds/674385/",
+      "changes": "Unchanged."
+    },
+    "skill.pick.clean": {
+      "key": "sounds/56f34c9a3d830d83aca0cc7fc563047de2a88fc707691f872327f715d10f2d48.mp3",
+      "freesound": 674389,
+      "name": "IcePick_StonePenetration03.wav",
+      "author": "marb7e",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/marb7e/sounds/674389/",
+      "changes": "Unchanged."
+    },
+    "skill.reap.cut": {
+      "key": "sounds/d5c1af34fa033c45563f7d95a2610098a5d0bbc1bd581f1aeff9845e51a2c47a.mp3",
+      "freesound": 327894,
+      "name": "Bush Cut.wav",
+      "author": "Kreastricon62",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Kreastricon62/sounds/327894/",
+      "changes": "Unchanged."
+    },
+    "skill.reap.swing": {
+      "key": "sounds/139400a14b62ba2dc238edfd7c8eed5e7710861cdbe8b1288670d8fb0b93a6b8.mp3",
+      "freesound": 878248,
+      "name": "UI Hover Micro Swish",
+      "author": "Qvantor",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Qvantor/sounds/878248/",
+      "changes": "Unchanged."
+    },
+    "skill.reap.trample": {
+      "key": "sounds/a06007a533bd968c002ae32c724e5f161f3daa175ef6aa300a4f8d2b255ce9e7.mp3",
+      "freesound": 489940,
+      "name": "LeavesRustlingFast06",
+      "author": "falcospizaetus",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/falcospizaetus/sounds/489940/",
+      "changes": "Unchanged."
+    },
+    "skill.rock.break": {
+      "key": "sounds/0f81d23e1376bff306215b5afefc89fc6a87d295e87e0ca795de9bcec033069e.mp3",
+      "freesound": 49624,
+      "name": "rockfall 09.flac",
+      "author": "tim.kahn",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/tim.kahn/sounds/49624/",
+      "changes": "Unchanged."
+    },
+    "skill.tree.creak": {
+      "key": "sounds/678c06f3b0abfd9f8e8c5e87c11b8bd2c8867ba67b98ff8aacb2dea96c00258f.mp3",
+      "freesound": 125955,
+      "name": "Door creak 1.wav",
+      "author": "Ryding",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page": "https://freesound.org/people/Ryding/sounds/125955/",
+      "changes": "Unchanged."
+    },
+    "skill.tree.fall": {
+      "key": "sounds/d6aea1d41648bbaa0b95254d03fbf5f6d03dae79beaf568db486dcac4bd0a005.mp3",
+      "freesound": 853904,
+      "name": "Boards Fall 4",
+      "author": "AleXZavesa",
+      "licence": "CC-BY",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "page": "https://freesound.org/people/AleXZavesa/sounds/853904/",
+      "changes": "Unchanged."
+    },
     "spell.arclash": {
       "key": "sounds/3e483a315dfdfc7e7f10d19caca9476a3857b8ae0686c9f1fb1d437333761235.mp3",
       "freesound": 649360,

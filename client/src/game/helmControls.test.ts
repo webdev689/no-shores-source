@@ -6,24 +6,43 @@ import type { LandSheet } from '../heldmap/landSheet.ts';
 
 Object.assign(globalThis, { document: { exitPointerLock: () => undefined } });
 
-/** Controls over a player on foot in a dungeon, the map raised written down, the web's map `passage` where given. */
-function underGround(passage: LandSheet | null) {
+test('under ground the map opens on no land: a dungeon opens its own', () => {
   const opened: LandSheet[] = [];
   const playing = {
-    flow: { mode: 'foot', node: 'passage-continent-1-w1-z3' },
+    flow: { mode: 'foot', node: 'node-reef-1' },
     foot: { fallen: false, dungeon: {}, mapless: true, node: {} },
     helmMap: { openLand: (sheet: LandSheet) => void opened.push(sheet) },
   } as unknown as Playing;
-  const game = { mark: () => undefined, groundAt: () => null, passages: { map: () => passage, mouths: () => [] } };
-  return { opened, controls: helmControls(playing, { lock: () => undefined }, game) };
-}
+  helmControls(
+    playing,
+    { lock: () => undefined },
+    { mark: () => undefined, groundAt: () => null, blockDoor: () => null },
+  ).openMap();
+  assert.deepEqual(opened, []);
+});
 
-test('under ground the map opens on a passage zone’s web, and on no other dungeon', () => {
-  const web = { name: 'The passages' } as LandSheet;
-  const zone = underGround(web);
-  zone.controls.openMap();
-  assert.deepEqual(zone.opened, [web]);
-  const dungeon = underGround(null);
-  dungeon.controls.openMap();
-  assert.deepEqual(dungeon.opened, []);
+test('in a forest block the land’s map marks its dungeon’s door as a dungeon, by its name', () => {
+  const opened: LandSheet[] = [];
+  const node = { id: 'forest-underbough-2968-2', name: 'The Greatpine Stand', ring: [], centre: [0, 0], spawns: [] };
+  const playing = {
+    flow: { mode: 'foot', node: node.id },
+    foot: { fallen: false, dungeon: null, mapless: false, node, held: { entrances: { named: [] } } },
+    landmass: { plan: null, drawnPlan: null, layouts: [], view: { rivers: [] } },
+    helmMap: { openLand: (sheet: LandSheet) => void opened.push(sheet) },
+  } as unknown as Playing;
+  const blockDoor = () => ({ at: [10, 20] as const, name: 'The Greatpine Stand' });
+  helmControls(
+    playing,
+    { lock: () => undefined },
+    { mark: () => undefined, groundAt: () => null, blockDoor },
+  ).openMap();
+  const sheet = opened[0];
+  assert.deepEqual(
+    sheet?.marks.map((mark) => [mark.glyph, mark.word]),
+    [['dungeon', 'Dungeon']],
+  );
+  assert.deepEqual(
+    sheet?.places.map((place) => place.name),
+    ['The Greatpine Stand'],
+  );
 });

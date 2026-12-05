@@ -68,23 +68,23 @@ function offered(aboard: Aboard, sailing: boolean) {
     sighted: null,
   } as unknown as Sea;
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
-  const roads = {
+  const questing = {
     quests: { guide: () => ({ at: null, notes: [] }), tracked: null },
-    chart: { nodes: [], layouts: [] },
+    chart: { nodes: [] },
     past: true,
     build: () => null,
   };
-  const state = { ...roads, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  const state = { ...questing, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   showSeaHud(hud as unknown as Hud, sea, shown as unknown as SeaFrame, state as unknown as SeaHudState);
   const into: string[] = [];
   dwellingTrips({
     travel: (happening) => void into.push(happening.kind),
     intoDwelling: () => Promise.resolve(),
-    ontoPatrol: () => Promise.resolve(),
+    ontoNode: () => Promise.resolve(),
     ontoSea: () => Promise.resolve(),
   });
   const playing = { flow: { mode: 'sea' }, sea: { ...sea, takeHelm: () => into.push('helm') } } as unknown as Playing;
-  const game = { mark: () => undefined, groundAt: () => null, passages: { map: () => null, mouths: () => [] } };
+  const game = { mark: () => undefined, groundAt: () => null, blockDoor: () => null };
   helmControls(playing, { lock: () => undefined }, game).takeHelm();
   return { offer, into };
 }

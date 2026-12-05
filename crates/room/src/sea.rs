@@ -123,6 +123,8 @@ pub struct Sea {
     chart: Charted,
     deck: Deck,
     aboard: BTreeMap<PlayerId, Aboard>,
+    /// Each player's line off their deck, out or just ended, kept apart from their walk so it lingers once they leave.
+    deck_lines: BTreeMap<PlayerId, crate::gather::fishing::Angling>,
     weather: SeaWeather,
     clock: u64,
     next_player: PlayerId,
@@ -137,6 +139,8 @@ pub struct Sea {
     parked: parked::ParkedShips,
     passengers: passengers::Passengers,
     lessons: lessons::Lessons,
+    /// The quests read at sea and on its decks: the file's, unless a test gives its own.
+    pub(crate) quest_defs: Option<&'static gear::quests::QuestsDef>,
     /// The minute it is, counted from the Unix epoch, as the host sets it.
     pub minute: u64,
 }
@@ -158,6 +162,7 @@ impl Sea {
             chart: Charted::new(layout, ports),
             deck,
             aboard: BTreeMap::new(),
+            deck_lines: BTreeMap::new(),
             weather: SeaWeather::new(layout, &harbours),
             clock: 0,
             next_player: 1,
@@ -176,6 +181,7 @@ impl Sea {
             parked: parked::ParkedShips::new(layout),
             passengers: passengers::Passengers::default(),
             lessons: lessons::Lessons::default(),
+            quest_defs: None,
             minute: 0,
         }
     }
@@ -200,6 +206,7 @@ impl Sea {
         self.berths.remove(&player);
         self.fights.leave(player);
         self.aboard.remove(&player);
+        self.deck_lines.remove(&player);
     }
 
     /// The player chases the hostile ship numbered `ship`, or none: within 750 m of it the ship is met, whatever its
@@ -239,9 +246,9 @@ impl Sea {
         Ok(())
     }
 
-    /// A step of the player's walk on deck, numbered, for the ticks to come.
-    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls) -> Result<(), WalkRefused> {
-        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls)
+    /// A step of the player's walk on deck, numbered, with the rod's buttons, for the ticks to come.
+    pub fn walk(&mut self, player: PlayerId, sequence: u32, controls: Controls, rod: u8) -> Result<(), WalkRefused> {
+        self.aboard.get_mut(&player).ok_or(WalkRefused::NotAboard)?.walk(sequence, controls, rod)
     }
 
     /// Each player off the helm, in the order of their number.
@@ -370,6 +377,7 @@ impl Sea {
             let hull = ports::hull_sailed(&self.harbour.characters, *player);
             aboard.tick(self.decks.hulls.get(usize::from(hull.number())).unwrap_or(&self.deck), self.clock);
         }
+        self.keep_deck_lines();
         let time = self.clock as f64 * TICK_SECONDS;
         let (hostiles, sailing_count) = (self.hostiles(), self.hostiles.sailing.len());
         // Where each ship lay, then each turn of its course it passes this tick: the way flotsam is gathered along.
@@ -546,6 +554,8 @@ fn heave_to(
     Some((player, ship_at(sailing.ship.x, sailing.ship.y, sailing.ship.heading, 0), kept, hull))
 }
 
+#[path = "sea_angling.rs"]
+pub mod angling;
 #[path = "sea_decks.rs"]
 pub mod decks;
 #[cfg(test)]

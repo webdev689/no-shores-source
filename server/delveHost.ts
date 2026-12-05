@@ -6,7 +6,7 @@
  */
 
 import { delveLaid, gateTier } from '../client/src/game/guild/delveRoom.ts';
-import { weekOf } from '../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../client/src/game/weekClock.ts';
 import type { Plot } from '../client/src/game/guild/outpostLaw.ts';
 import { outpostGround } from './outpostHost.ts';
 import { delveWeek, nodeRoom } from './roomNames.ts';

@@ -49,5 +49,5 @@ beds and calls its own synthesiser made off the main thread. The owner chose it 
 
 ## Our version
 
-[[Ambience]]: eleven ambiences of our own, each with its own beds, voices, room and time of day, its calls placed in
+[[Ambience]]: twelve ambiences of our own, each with its own beds, voices, room and time of day, its calls placed in
 3D round the listener, and Freesound for the calls the synthesiser cannot make convincing.

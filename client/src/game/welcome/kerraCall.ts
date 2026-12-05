@@ -6,7 +6,7 @@
 // she turns and walks back into the town. The player's keys are held from the moment she sets off until the view is
 // theirs again, so no key walks them while her replies wait. Leaving the place ends it all at once.
 import castJson from '../../../../content/story/cast.json' with { type: 'json' };
-import story from '../../../../content/story/underDowns.json' with { type: 'json' };
+import story from '../../../../content/story/actOne.json' with { type: 'json' };
 import { PICTURE_KEYS } from '../../cinema/plates/pictures/pictures.ts';
 import { type Reel, reelsOf } from '../../cinema/plates/reel.ts';
 import { Screen } from '../../cinema/screen.ts';
@@ -107,6 +107,10 @@ export class KerraCall {
   private welcome: StrangerWelcome | null = null;
   /** The words asked heard in this page, by quest and task, so each is said once. */
   private readonly asked = new Set<string>();
+  /** A word said while the room was out of reach (no gear of its word), asked of it once a frame has its gear again. */
+  private owed: string | null = null;
+  /** The story whose word she said on this visit: a later story's first waits for the player's next visit. */
+  private saidOf: string | null = null;
   /** The bearing to turn the player to, until the frame takes it. */
   private turn: number | null = null;
   /** Seconds since she set off back into the town. */
@@ -136,6 +140,7 @@ export class KerraCall {
     here: CallHere,
   ): CardAt[] {
     this.you = you;
+    this.pay(here);
     // A menu or map over the view holds her words and her reel where they stand.
     this.voice.frame(here.held ? 0 : seconds, !here.held && (here.skip ?? false));
     if (this.phase === 'idle' && !veiled) this.begin(you, here);
@@ -169,7 +174,9 @@ export class KerraCall {
     const due = callDue(here.gear);
     // A reel holding the view (Thule's orders, after Hask's fall said here) is something said too.
     const quiet = here.quiet !== false && !here.held && !this.voice.reeling;
-    if (!due || !quiet || this.asked.has(due.key) || here.node.id !== FIRST_NODE || here.node.kind !== 'social') return;
+    const rested = this.saidOf === null || this.saidOf === due?.quest;
+    const said = this.asked.has(due?.key ?? '') || this.owed === due?.key || !rested;
+    if (!due || !quiet || said || here.node.id !== FIRST_NODE || here.node.kind !== 'social') return;
     const way = this.wayIn(you, here);
     if (!way) return;
     const z = this.standOn(way.from[0], way.from[1], here) ?? you.z;
@@ -180,8 +187,7 @@ export class KerraCall {
       {
         play: (scene) => this.voice.say(scene),
         heard: () => {
-          this.asked.add(due.key);
-          here.ask({ kind: ASKS.speakWith, column: COUNTERS[CALLER] ?? 0 });
+          [this.owed, this.saidOf] = [due.key, due.quest];
           [this.phase, this.going] = ['going', 0];
         },
         faces: () => {
@@ -193,6 +199,15 @@ export class KerraCall {
       },
       [{ scene: due.scene }],
     );
+  }
+
+  /** Her word, once said, asked heard of the room through this frame's link to it: only while the room's word on the
+   *  gear is here, as an ask sent while the socket rejoins reaches no one. */
+  private pay(here: CallHere): void {
+    if (this.owed === null || !here.gear) return;
+    this.asked.add(this.owed);
+    this.owed = null;
+    here.ask({ kind: ASKS.speakWith, column: COUNTERS[CALLER] ?? 0 });
   }
 
   /** A step of her way to the spot before the player; there, she faces them and her words begin. */
@@ -294,13 +309,13 @@ export class KerraCall {
     return this.phase === 'coming' || (this.welcome?.holding ?? false) || this.voice.reeling;
   }
 
-  /** Whether the roads' scenes wait their turn: while her words or a reel hold the view, but never as she walks in,
+  /** Whether the quests' scenes wait their turn: while her words or a reel hold the view, but never as she walks in,
    *  so a scene begun then is said and she waits before the player until it ends (`come`). */
   get roadsHeld(): boolean {
     return this.voice.reeling || (this.phase !== 'coming' && this.holding);
   }
 
-  /** A scene of the roads was said where the player stands, `inRun` whether that is a story mission's run: there the
+  /** A scene of the quests was said where the player stands, `inRun` whether that is a story mission's run: there the
    *  reel that follows it plays, if one does (Thule's orders, as they are taken from Bailiff Hask). A scene the run was
    *  left before it was said (its queue goes with the player) brings no reel where they stand now. */
   afterScene(scene: string, inRun: boolean): void {
@@ -349,6 +364,7 @@ export class KerraCall {
     if (this.phase !== 'idle' || this.voice.reeling) this.voice.hush();
     this.letGo();
     this.asked.clear();
+    [this.owed, this.saidOf] = [null, null];
   }
 }
 

@@ -20,9 +20,10 @@ pub const SOLD_A_DAY: usize = 4;
 pub const DUNGEON_CHANCE: f64 = 1.0 / 20.0;
 /// as an Elite or an Abyss Dungeon's run is finished, whichever its kind (`crate::source::Source`);
 pub const ELITE_CHANCE: f64 = 1.0 / 30.0;
-/// as a public event is won;
-pub const EVENT_CHANCE: f64 = 1.0 / 40.0;
-/// on a foe felled, and on a Miniboss or a Boss (four times as rare as an island's emblem, `emblems::ISLAND_CHANCE`);
+/// as a barren block's waves are beaten in a hub town's forest;
+pub const WAVES_CHANCE: f64 = 1.0 / 40.0;
+/// on a foe felled in a hub town's forest, and on a Miniboss or a Boss (four times as rare as an island's
+/// emblem, `emblems::ISLAND_CHANCE`);
 pub const FELLED_CHANCE: (f64, f64) = (1.0 / 2_000.0, 1.0 / 200.0);
 /// in a faction's package collected.
 pub const PACKAGE_CHANCE: f64 = 1.0 / 40.0;
@@ -361,7 +362,7 @@ impl Character {
     }
 
     /// Buys a cosmetic its seller shows today, at its price in Aurem, from the level it is sold at: a coat as its
-    /// horse, to the pack, one of each. The first horse is given, never sold, to one whose road no longer leads to the
+    /// horse, to the pack, one of each. The first horse is given, never sold, to one whose quest no longer leads to the
     /// Tack's goal that gives it (`horse_goal_left`), worn where no horse is, as the Sloop is (`buy_ship`).
     pub(crate) fn buy_cosmetic(&mut self, number: u16, here: Here) -> Result<Option<Done>, Refusal> {
         let found = cosmetics().get(usize::from(number)).ok_or(Refusal::NoSuchCosmetic)?;
@@ -427,16 +428,17 @@ impl Character {
         kept.into_iter().chain(tiers).collect()
     }
 
-    /// A zone's dye's chance as a public event is won in `zone` (its node's id), rolled on `dice`.
-    pub fn event_won(&mut self, zone: &str, dice: &Dice) -> Option<String> {
-        let of = |source: &Source| matches!(source, Source::Event { zone: at } if at == zone);
-        self.find_by_chance(of, EVENT_CHANCE, dice.roll(Purpose::CosmeticDrop, 2))
+    /// A forest's dye's chance as a barren block's waves are beaten in `forest`'s (its hub town's node id), rolled on
+    /// `dice`.
+    pub fn waves_beaten(&mut self, forest: &str, dice: &Dice) -> Option<String> {
+        let of = |source: &Source| matches!(source, Source::Waves { forest: at } if at == forest);
+        self.find_by_chance(of, WAVES_CHANCE, dice.roll(Purpose::CosmeticDrop, 2))
     }
 
-    /// A zone's dye's chance for a foe of `rank` (1 Minor to 5 Boss) felled in `zone` (its node's id).
-    pub fn felled_in(&mut self, zone: &str, rank: u8, dice: &Dice) -> Option<String> {
+    /// A forest's dye's chance for a foe of `rank` (1 Minor to 5 Boss) felled in `forest`'s (its hub town's node id).
+    pub fn felled_in_forest(&mut self, forest: &str, rank: u8, dice: &Dice) -> Option<String> {
         let chance = if rank >= 4 { FELLED_CHANCE.1 } else { FELLED_CHANCE.0 };
-        let of = |source: &Source| matches!(source, Source::Felled { zone: at } if at == zone);
+        let of = |source: &Source| matches!(source, Source::ForestFelled { forest: at } if at == forest);
         self.find_by_chance(of, chance, dice.roll(Purpose::CosmeticDrop, 3))
     }
 

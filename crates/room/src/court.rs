@@ -1,5 +1,5 @@
 //! The Court, an Elite Dungeon's Boss once its seals are broken. As it wakes its health is made a match for the living
-//! players, as a public event's great foes are. At two thirds and one third of its health the Boss is warded, its
+//! players (`toughen`). At two thirds and one third of its health the Boss is warded, its
 //! health held there, until each of its three anchors has been stood on ANCHOR_TICKS: a wave at each ward and another
 //! WARD_WAVE_AGAIN on, and the Boss stands at its post and slams round it every SLAM_EVERY. From the first ward broken,
 //! every RECKONING_EVERY ticks a Reckoning is shown for RECKONING_WARNING ticks, a ring of light at one anchor, then
@@ -301,6 +301,22 @@ impl Room {
     }
 }
 
+/// The boss stands this much more health for each player beyond the first.
+const HEALTH_PER_PLAYER: f64 = 0.5;
+
+impl Room {
+    /// The Court's boss made a match for `players` in the room: more health for each beyond the first.
+    pub(crate) fn toughen(&mut self, id: FighterId, players: usize) {
+        let Some(foe) = self.foes.get_mut(&id) else { return };
+        let times = 1.0 + HEALTH_PER_PLAYER * players.saturating_sub(1) as f64;
+        foe.fighter.health *= times;
+        foe.fighter.health_max *= times;
+        if let Some(shield) = foe.shield.as_mut() {
+            (shield.left, shield.most) = (shield.left * times, shield.most * times);
+        }
+    }
+}
+
 #[cfg(test)]
 #[path = "court_tests.rs"]
-mod court_tests;
+pub(crate) mod court_tests;

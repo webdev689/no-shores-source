@@ -7,11 +7,12 @@
 //! of the company's revives (`abyss.rs`). A room with no section (the Test Ground, the prologue's wreck), whose page
 //! never asks, stands its fallen again as soon as they may, and a Breach as its rules say (`breach/fallen.rs`).
 
+use crate::dungeon_ground::platforms::platform_tick;
 use crate::players::GRACE;
 use crate::{EventKind, Input, PlayerId, Room};
+use combat::Fighter;
 use combat::fighter::{Action, FighterId, player};
 use combat::tuning::{FOE_GONE, RESPAWN};
-use combat::{Fighter, player_tick};
 use movement::{Body, Terrain};
 use reach::Standing;
 use std::collections::BTreeMap;
@@ -23,13 +24,15 @@ pub const REVIVE_REACH_M: f64 = 2.5;
 pub const REVIVE_RISE_M: f64 = 2.0;
 
 /// What a room keeps of its players standing again: each fallen player an ally is reviving, with the ally and the
-/// ticks they have held; in a patrol zone or a world boss's node the points near where a player fell that they may
-/// stand again at (`respawns.rs`); and an activity's checkpoints (`checkpoints.rs`), held in a run's room.
+/// ticks they have held; in a world boss's node the points near where a player fell that they may stand again at
+/// (`respawns.rs`); and an activity's checkpoints (`checkpoints.rs`), held in a run's room.
 #[derive(Debug, Default)]
 pub(crate) struct Respawning {
     pub revivals: BTreeMap<PlayerId, (PlayerId, u32)>,
     pub near: Vec<[f64; 2]>,
     pub checkpoints: Vec<crate::checkpoints::Checkpoint>,
+    /// The great spaces' landings, by cell, a living player has stood on: each a checkpoint won for good.
+    pub landed: std::collections::BTreeSet<usize>,
     /// Whether a fallen group holds the ground its fall won: a run's room's, kept to one company.
     pub holds_ground: bool,
 }
@@ -108,7 +111,7 @@ impl Room {
         let in_court = self.encounters.as_ref().is_some_and(|encounters| {
             encounters.plan.cell_at(at).is_some_and(|cell| encounters.court_cells.contains(&cell))
         });
-        self.revives() == Some(0) || (in_court && self.court_dark()) || self.gloomy()
+        self.revives() == Some(0) || (in_court && self.court_dark())
     }
 
     /// Whether an Elite Dungeon's Court is a darkness zone: while its Boss stands, at Elite or Abyss; at Normal its
@@ -119,7 +122,7 @@ impl Room {
 
     /// Whether every player the room judges (those it keeps, where it keeps anyone) is down while the Court is dark,
     /// the last of them for RESPAWN, so the company sees itself fall before it falls back; one the section
-    /// killed counts once it may respawn, so a Gloom that refuses it that does not leave it lying.
+    /// killed counts once it may respawn.
     fn fallen_in_darkness(&self) -> bool {
         let keeps = self.players.values().any(|found| found.owner.is_some());
         let mut judged = self.players.values().filter(|found| !keeps || found.owner.is_some());
@@ -127,7 +130,7 @@ impl Room {
             matches!(found.fighter.action, Action::Dead { elapsed } if elapsed >= RESPAWN)
                 || found.standing.may_respawn()
         };
-        (self.court_dark() || self.gloomy()) && !self.players.is_empty() && judged.all(lain)
+        self.court_dark() && !self.players.is_empty() && judged.all(lain)
     }
 
     /// A company fallen together while the Court's Boss stands: each player is told, shots, blows waiting and spells
@@ -146,8 +149,6 @@ impl Room {
             let Some(lain) = self.players.get(&id).map(|found| found.fighter.body) else { continue };
             let body = self.stand_again(id, lain.x, lain.y);
             self.stand_up(id, body, None);
-            // A company all down in a passage zone's dark is as good as respawned: its haul is lost.
-            self.lose_haul(id);
         }
         self.court_start_over();
     }
@@ -257,8 +258,8 @@ impl Room {
         found.chain = crate::chain::Chain::default();
         found.shown = input.shown;
         found.remember(seen);
-        let (lying, dead) = (crate::players::lying_still(&found.fighter), found.armed(found.fighter));
-        found.fighter = player_tick(id, &dead, &lying, view, &self.blocks, &self.floor).0;
+        let (lying, dead) = (lying_still(&found.fighter), found.armed(found.fighter));
+        found.fighter = platform_tick(id, &dead, &lying, view, (&self.blocks, &self.floor), found.riding.input()).0;
         if input.respawn && found.standing.may_respawn() && may_respawn {
             let lain = found.fighter.body;
             self.respawn(id, lain);
@@ -266,15 +267,44 @@ impl Room {
     }
 
     /// A fallen player stands again by their own respawn, however they fell: not in a darkness, taking a run's
-    /// revive where it counts them, and in a passage zone with its haul lost.
+    /// revive where it counts them.
     fn respawn(&mut self, id: PlayerId, lain: Body) {
         if self.dark_at([lain.x, lain.y, lain.z]) || !self.revive() {
             return;
         }
         let body = self.stand_again(id, lain.x, lain.y);
         self.stand_up(id, body, None);
-        self.lose_haul(id);
     }
+
+    /// Whether the foes leave a fighter be: a player stood again, until their grace ends or they strike, and a deck's
+    /// crewman who gave up.
+    pub(crate) fn left_be(&self, id: FighterId) -> bool {
+        self.graced(id) || self.gave_up(id)
+    }
+
+    /// Whether a player stood again is still in their grace, when no foe's blow or shot strikes them.
+    pub(crate) fn graced(&self, id: FighterId) -> bool {
+        self.players.get(&id).is_some_and(|found| found.graced > self.clock)
+    }
+
+    /// A player's blow or shot ends the grace they stood again with.
+    pub(crate) fn struck(&mut self, id: FighterId, happening: Option<&combat::Happening>) {
+        if matches!(happening, Some(combat::Happening::Swung(_) | combat::Happening::Loosed(_)))
+            && let Some(found) = self.players.get_mut(&id)
+        {
+            found.graced = 0;
+        }
+    }
+}
+
+/// What a body the section killed is stepped by each tick: no push and its facing kept, letting go of any wall or lip
+/// it held, so it falls under its own weight and lies where it lands, as a fight's dead do. The page steps its own
+/// dead body by the same (`combat/fighting.ts`).
+#[must_use]
+pub(crate) fn lying_still(fighter: &combat::Fighter) -> combat::Intent {
+    let holding = matches!(fighter.body.mode, movement::Mode::Hang | movement::Mode::Climb);
+    let controls = movement::Controls { yaw: fighter.body.facing, let_go: holding, ..movement::Controls::default() };
+    combat::Intent { controls, combat: combat::CombatInput::default() }
 }
 
 #[cfg(test)]

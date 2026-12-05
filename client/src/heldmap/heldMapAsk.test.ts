@@ -63,7 +63,7 @@ test('the hover names the water, its holder and its level band', () => {
 
 test('the prompt asks to travel to the water, with its holder and level band, and its answers', () => {
   const lines = askLines(waters.waters[1]!, 'Enter');
-  assert.deepEqual(lines, ['Travel to The Elmwater?', 'The Grey Tithe · levels 8-14', 'Yes  Enter      No  Escape']);
+  assert.deepEqual(lines, ['Travel to the Elmwater?', 'The Grey Tithe · levels 8-14', 'Yes  Enter      No  Escape']);
   const { painter, texts } = recorder();
   paintTravelAsk(painter, { width: 400, height: 300 }, 1, lines);
   assert.deepEqual(texts(), lines);

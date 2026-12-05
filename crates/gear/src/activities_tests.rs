@@ -15,7 +15,7 @@ const LAND: [&str; 9] = [
 ];
 
 #[test]
-fn the_places_are_each_islands_patrols_and_elite_dungeons_as_its_land_file_holds_them() {
+fn the_places_are_each_islands_elite_dungeons_as_its_land_file_holds_them() {
     for (island, text) in ISLAND_PLACES.iter().zip(LAND) {
         let file: serde_json::Value = serde_json::from_str(text).expect("a land file");
         let ids = |kind: &str| -> Vec<String> {
@@ -23,45 +23,29 @@ fn the_places_are_each_islands_patrols_and_elite_dungeons_as_its_land_file_holds
             let of_kind = nodes.iter().filter(|node| node["kind"] == kind);
             of_kind.map(|node| node["id"].as_str().expect("an id").to_owned()).collect()
         };
-        assert_eq!(ids("patrol"), island.patrols, "{}", island.continent);
         assert_eq!(ids("dungeon"), island.elite.iter().map(|elite| elite.id).collect::<Vec<_>>());
     }
     assert_eq!(ISLAND_PLACES.map(|island| island.continent), crate::world::ISLANDS.map(|(id, ..)| id));
     assert_eq!(elite_dungeons().count(), 18);
     assert_eq!(island_of("saltworm-warrens").map(|island| island.continent), Some("continent-7"));
-    assert_eq!(island_of("saltgrass-downs").map(|island| island.continent), Some("continent-1"));
-    assert_eq!(elite_dungeon("saltgrass-downs"), None, "a patrol is no Elite Dungeon");
+    assert_eq!(island_of("overlook"), None, "a town is on no island the draws know");
+    assert_eq!(elite_dungeon("overlook"), None, "a town is no Elite Dungeon");
 }
 
 #[test]
-fn each_island_draws_one_of_its_patrols_dungeons_each_day_the_same_for_everyone() {
-    let drawn: Vec<(&str, usize)> =
-        ISLAND_PLACES.iter().map(|island| dungeon_of_the_day(20_778, island.continent).expect("an island")).collect();
-    assert_eq!(
-        drawn,
-        [
-            ("saltgrass-downs", 2),
-            ("highwater-fells", 1),
-            ("elder-thicket", 1),
-            ("ochre-wastes", 3),
-            ("lion-grasslands", 5),
-            ("emerald-tangle", 1),
-            ("kurgan-plateau", 5),
-            ("bogmire-sloughs", 1),
-            ("whitewind-tundra", 0),
-        ]
-    );
-    assert_eq!(dungeon_of_the_day(20_775, "continent-1"), Some(("saltgrass-downs", 1)), "Tuesday's");
-    assert_eq!(dungeon_of_the_day(20_778, "continent-0"), None);
-    for island in &ISLAND_PLACES {
-        let seen: BTreeSet<_> = (0..365).map(|day| dungeon_of_the_day(20_000 + day, island.continent)).collect();
-        assert_eq!(
-            seen.len(),
-            island.patrols.len() * DUNGEONS_A_PATROL,
-            "{}: all its patrols' dungeons in a year",
-            island.continent
-        );
+fn the_day_draws_each_of_its_dungeons_evenly_the_same_for_everyone() {
+    assert_eq!(dungeon_of_the_day(20_778, 0, 6), 2, "the same draw on every machine");
+    assert_eq!(dungeon_of_the_day(20_778, 0, 6), dungeon_of_the_day(20_778, 0, 6));
+    for nth in 0..6 {
+        let mut seen = [0_u32; 4];
+        for day in 20_000..21_200 {
+            seen[dungeon_of_the_day(day, nth, seen.len())] += 1;
+        }
+        assert!(seen.iter().all(|&count| (240..=360).contains(&count)), "draw {nth}, evenly: {seen:?}");
     }
+    let apart = (20_000..20_100).filter(|&day| dungeon_of_the_day(day, 0, 10) != dungeon_of_the_day(day, 1, 10));
+    assert!(apart.count() > 70, "each place among the day's draws its own");
+    assert_eq!(dungeon_of_the_day(20_778, 0, 1), 0, "one to draw among");
 }
 
 #[test]

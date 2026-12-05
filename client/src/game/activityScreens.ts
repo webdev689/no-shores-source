@@ -20,7 +20,7 @@ import {
 } from './activityWords.ts';
 import type { Opened } from './companyJoin.ts';
 import { type FinderSocket, type Finding, findCompany, findingWords } from './companyFinder.ts';
-import { askDungeon, dungeonName, type StyleKey } from './dungeonLayout.ts';
+import { dungeonName, type StyleKey } from './dungeonLayout.ts';
 import { countBy } from './npc/npcClock.ts';
 import { type TripFoot, type TripGame, dungeonTrips } from './dungeonTrips.ts';
 import { breachTrips } from './breachTrips.ts';
@@ -187,16 +187,11 @@ export function startActivityScreens(
   };
   const view = new EntranceCardView({
     enter: () => {
-      const [entrance, atSea, region, seas] = [
-        opened?.entrance,
-        opened?.atSea ?? false,
-        opened?.region,
-        opened?.card.seas,
-      ];
+      const [entrance, atSea, region] = [opened?.entrance, opened?.atSea ?? false, opened?.region];
       close();
       if (region) trips.fromRegion?.(region.dungeon, region.tier);
       else if (entrance && atSea) trips.fromSea?.(entrance.node);
-      else if (entrance) trips.enter(entrance.number, entrance.name, undefined, seas);
+      else if (entrance) trips.enter(entrance.number, entrance.name);
     },
     close,
     find,
@@ -282,18 +277,12 @@ export function startActivityScreens(
       const minute = Math.floor(clock.now() / 60_000);
       if (built?.minute === minute && built.gear === kept) return built.board;
       const named: Named = {
-        // A dungeon's own name says nothing of where it lies: the Journal names its patrol after it.
-        dungeon: (patrol, number) =>
-          `${askDungeon(laying, patrol, placeName(patrol), number).name} in ${placeName(patrol).replace(/^The /, 'the ')}`,
         place: placeName,
       };
       // A save with no story counts as past the prologue, as the rules read it.
       const gates = kept ? gatesAt(laying, kept.level, kept.prologueDone ?? true) : null;
       const drawn = activitiesAt(laying, minute);
-      const board = {
-        ...thisWeekOf(drawn, gates, kept?.activity ?? null, named, kept?.level ?? null),
-        lamps: kept?.islandLamps,
-      };
+      const board = thisWeekOf(drawn, gates, kept?.activity ?? null, named, kept?.level ?? null);
       built = { minute, gear: kept, board };
       return board;
     },
@@ -324,8 +313,6 @@ export function startActivities(
     readonly atSea?: () => GearState | null | undefined;
     /** Says why the player is not where they went, or a Breach's word to them. */
     readonly tell?: (words: string) => void;
-    /** The landmass shown's places, its city's social space among them, which the world's `nodes` never hold. */
-    readonly landNodes?: () => readonly NodeInfo[];
   },
 ): {
   readonly trips: ReturnType<typeof dungeonTrips> & ReturnType<typeof breachTrips>;
@@ -358,26 +345,26 @@ export function startActivities(
   countBy(game.module);
   if (import.meta.env.DEV) {
     // A Breach's run (`&run=node-<zone>--breach-normal--run-<8 letters>`) is gone into as a company member's is.
-    const inside = () => (game.foot() ? Boolean(game.foot()?.dungeon || game.foot()?.run) : null);
     enterAskedRun(
       location.search,
       nodes,
-      inside,
+      game.foot,
       (node, run) => void (breaches.joinRun(run) || trips.intoRun(node, run)),
     );
   }
   // A test room launched from the Test Room: the rooms the player stands in on foot, none at sea, null under way.
   const standing = () => {
     const foot = game.foot();
-    if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor];
+    if (foot) return [foot.dungeon?.room, foot.run?.run, foot.launchedFor, foot.landRun?.room];
     return atSea?.() === undefined ? null : [];
   };
   // A walk of the story steps onto each place on its way, which it joins as its test copy (`storyWalk.ts`), from the
   // task the room last told.
   const toPlace = (id: string) => {
-    const node = [...(game.landNodes?.() ?? []), ...nodes].find((each) => each.id === id);
+    // The landmass shown's places first: its city's social space among them, which the world's `nodes` never hold.
+    const node = [...game.landNodes(), ...nodes].find((each) => each.id === id);
     // Entered as a dungeon is, on foot or at sea: a landing's step is the island's tiles' alone, from the sea.
-    if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoPatrol(node, 0, 'normal'));
+    if (node) game.travel({ kind: 'enter', node: node.id, name: node.name }, () => game.ontoNode(node, 0, 'normal'));
   };
   const story = () => game.foot()?.gear?.gear?.story ?? null;
   enterTestRun(sessionStorage, nodes, standing, { ...trips, toPlace, story }, () => leaveToCharacters('test'));

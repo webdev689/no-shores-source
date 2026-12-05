@@ -287,7 +287,7 @@ test('instances sort by module, a run each, the trees and cliffs marked for the 
 });
 
 test('a placement stood cold carries it in its instance’s last float; one with no word of it stands lit', () => {
-  const lamp = MODULE_NAMES.indexOf('passage.lamp');
+  const lamp = MODULE_NAMES.indexOf('common.door.mines');
   const { floats } = instancesOf([
     [lamp, 0, 0, 0, 0, 1, 1, 1],
     [lamp + 1, 0, 0, 0, 0, 1, 1],

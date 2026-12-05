@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-29
-status: in force
+status: replaced
 ---
 # A Lamp Is Lit After Its Fight, and a Failed Way On Stays in the Zone
 
@@ -39,3 +39,5 @@ room 4:
 
 How the Gauntlet's runners are timed, which the owner left to Claude ("Whatever makes sense"), is in
 [[Passages as Claude Builds Them]]. Built in [[Passages]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the passages go.

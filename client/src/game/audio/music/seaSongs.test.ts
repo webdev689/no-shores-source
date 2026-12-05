@@ -25,7 +25,7 @@ const sailing: Hearing = {
   sea: quietSea,
   sky: fair,
 };
-const ashore: Hearing = { ...sailing, place: { kind: 'island', climate: 'swamp', node: 'patrol' }, sea: null };
+const ashore: Hearing = { ...sailing, place: { kind: 'island', climate: 'swamp', node: 'field' }, sea: null };
 /** Every song a hundred seconds long; every rest the middle of its range; the sea's songs alone written. */
 const songs: SongClock = { lengthOf: () => 100, pieces: () => 0, random: () => 0.5 };
 const MIDDLE_REST_S = (REST_S[0] + REST_S[1]) / 2;

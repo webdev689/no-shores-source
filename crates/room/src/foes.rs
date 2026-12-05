@@ -25,9 +25,6 @@ use std::collections::BTreeMap;
 /// for those called behind; and the ask that sends every foe away.
 pub const FOES_MOST: usize = 12;
 pub const NODE_FOES_MOST: usize = 24;
-/// A patrol's room holds this many: a node's, and room for its territories' groups standing near its players
-/// (`stands.rs`).
-pub const PATROL_FOES_MOST: usize = NODE_FOES_MOST + 8;
 /// An ask for a foe on the wire names its role in its low four bits, and in the bits above them the element of a
 /// shield it stands with, 0 for none.
 pub const SHIELD_SHIFT: u8 = 4;
@@ -340,10 +337,9 @@ impl Room {
     }
 
     /// The foes standing alive: a garrison stands again and a Boss calls only while these leave room under the limit,
-    /// so the fallen, lying their ten seconds, never hold them back. Companions and wards are not foes.
+    /// so the fallen, lying their ten seconds, never hold them back. Companions are not foes.
     pub(crate) fn living_foes(&self) -> usize {
-        let counted = |id: &FighterId| !self.is_companion(*id) && !self.quests.wards.contains(id);
-        self.foes.iter().filter(|(id, foe)| !foe.fighter.dead() && counted(id)).count()
+        self.foes.iter().filter(|(id, foe)| !foe.fighter.dead() && !self.is_companion(**id)).count()
     }
 
     /// The foes a caller's phase names, called to it while the room has room for them, each alert to where the
@@ -361,7 +357,7 @@ impl Room {
         let behind = if call.place == Place::Behind { CALLED_BEHIND } else { 0.0 };
         let (from_x, from_y) = (at.body.x + back_sin * behind, at.body.y - back_cos * behind);
         for index in 0..call.count {
-            if self.living_foes() >= self.others_most() {
+            if self.living_foes() >= self.foes_most {
                 return;
             }
             let side = if index % 2 == 0 { -1.0 } else { 1.0 };
@@ -418,7 +414,6 @@ impl Room {
     pub(crate) fn step_foes(&mut self) {
         self.director.step();
         let fighters = self.fighters();
-        self.leave_landings();
         // A player the section killed lies dead though their fighter keeps its health: the foes let them go.
         let fallen = |id: &FighterId| self.players.get(id).is_some_and(|found| !found.living());
         let noticed: Vec<(FighterId, Fighter)> =
@@ -523,9 +518,7 @@ impl Room {
         let near: Vec<FighterId> = self
             .players
             .iter()
-            .filter(|(player, found)| {
-                found.fighter.side != foe.side && !found.fighter.dead() && !self.spares(id, **player)
-            })
+            .filter(|(player, found)| found.fighter.side != foe.side && !found.fighter.dead() && !self.graced(**player))
             .filter(|(_, player)| {
                 combat::sight::apart(
                     [player.fighter.body.x, player.fighter.body.y],
@@ -563,9 +556,7 @@ impl Room {
 
     /// Every foe as the room last stepped it, in the order of their numbers.
     pub fn foes_seen(&self) -> impl Iterator<Item = FoeSeen> + '_ {
-        // A ward is its player's alone, sent them with their gear (`steps.rs`).
-        let shown = self.foes.iter().filter(|(foe, _)| !self.quests.wards.contains(foe));
-        shown.map(|(&foe, found)| {
+        self.foes.iter().map(|(&foe, found)| {
             let brain = &found.brain;
             FoeSeen {
                 foe,

@@ -92,6 +92,9 @@ impl Sea {
                 // Its crew stand at the level the sea's tier raised its ship to; their kills pay by that tier too.
                 room.difficulty = self.hostiles.difficulty;
                 room.set_minute(self.minute);
+                if let Some(defs) = self.quest_defs {
+                    room.set_quest_defs(defs);
+                }
                 if let Some((loot, world)) = self.decks.seeds {
                     let mix = |seed: u64| seed ^ u64::from(hostile.id).wrapping_mul(0x9E37_79B9_7F4A_7C15);
                     room.reseed(mix(loot), mix(world));
@@ -382,15 +385,13 @@ pub(crate) fn foe_rank(rank: naval::ranks::Rank) -> ::foes::Rank {
 
 /// A boarder's character as their deck's room holds it, with what only the sea changes while they fight on foot: their
 /// ship, where it lies, its experience, materials, crew and modules, the ships sunk in a fight they sailed in, counted
-/// toward their bounties (a deck counts none), and a dive the sea keeps, which no deck ends; their Atheric quests are
-/// both copies' together, the deck's counts and the sea's flotsam alike (`Bounties::merge`). An officer who joined at
-/// sea while they fought took the sea's next id, which an item picked up on the deck may hold too: they sign on again,
-/// under an id of this character's.
+/// toward their bounties (a deck counts none); their Atheric quests are both copies' together, the deck's counts and
+/// the sea's flotsam alike (`Bounties::merge`). An officer who joined at sea while they fought took the sea's next id,
+/// which an item picked up on the deck may hold too: they sign on again, under an id of this character's.
 pub(crate) fn with_sea_kept(mut character: gear::Character, held: &gear::Character) -> gear::Character {
     (character.ship, character.ship_at) = (held.ship, held.ship_at);
     (character.ship_xp, character.materials.ship) = (held.ship_xp, held.materials.ship);
     character.activity.clone_from(&held.activity);
-    character.passage.clone_from(&held.passage);
     character.atheric_bounties.merge(&held.atheric_bounties);
     let joined: Vec<_> =
         held.crew.officers.values().filter(|each| !character.crew.officers.contains_key(&each.id)).cloned().collect();

@@ -95,8 +95,8 @@ the water's backdrop draws the sky from them, and the water reflects it.
 
 A Breach's run has a sky of its own, unlike the world's and with none of its sun, moon or weather
 ([[The Breach Has a Sky of Its Own, After DFO's Dagon Breach]], [[The Breach's Sky as Claude Builds It]], [[Breaches]]).
-The dungeons' scene draws it first in its pass, behind everything, only while the run's reach is set; a dungeon and a
-passage are drawn under the plain dark, with none of the run's colours or reach (`undergroundSky`). It is one
+The dungeons' scene draws it first in its pass, behind everything, only while the run's reach is set; a dungeon is
+drawn under the plain dark, with none of the run's colours or reach (`undergroundSky`). It is one
 full-screen triangle in WGSL with no texture (`BreachSky`), its pipeline built off the frame, nothing drawn until it is
 ready, and half a level of dither so the dark smoke shows no bands.
 
@@ -127,9 +127,9 @@ ready, and half a level of dither so the dark smoke shows no bands.
 Night is in between: the open reads under the moon, while under trees and in alleys it is dark, and the lights are
 what show the ground there.
 
-- **Lamps.** The land's lights are its lamps ([[Cities]], [[Islands]], [[Passages]], [[Modules]]): a lantern's warm
+- **Lamps.** The land's lights are its lamps ([[Cities]], [[Islands]], [[Modules]]): a lantern's warm
   light at its glass, reaching some ten metres, a great one's up to sixty; a fire's as the fire casts it; a crystal's
-  and a sunstone's red or warm light. Each view of the land (a city, its layouts, the islands, a passage's hollow)
+  and a sunstone's red or warm light. Each view of the land (a city, its layouts, the islands)
   lights its own lamps and fires (`CITY_LAMPS`) as it is shown and lets them go as it is cleared. They are lit only as
   the daylight fades, coming up through the dusk. The glowing surfaces themselves burn brighter at night than by day.
 - **One flicker, one breath.** Every light in the game moves by the same two (`client/src/sky/flicker.ts`, each with

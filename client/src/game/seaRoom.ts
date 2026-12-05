@@ -11,6 +11,7 @@ import {
   walkBytes,
 } from '../network/courseMessages.ts';
 import { readFromRoom, type SeenHostile, type SeenShip } from '../network/messages.ts';
+import type { LinesHeard } from '../network/anglerMessages.ts';
 import type { GearState } from '../network/gearMessages.ts';
 import type { PlayerPlate } from '../network/plateMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
@@ -68,6 +69,10 @@ export class SeaRoom {
    *  null while they hold it; and how many words it has sent, so each is taken once. */
   onDeck: { readonly acknowledged: number; readonly body: Body } | null = null;
   words = 0;
+  /** Every line off a deck, each in its deck's frame, with the number of the player's last step taken, and the
+   *  schools their ship is told of, as the room last said. */
+  lines: LinesHeard = { anglers: [], acknowledged: 0 };
+  schools: readonly (readonly [number, number])[] = [];
   /** The player's gear as the sea last sent it: the character it keeps for them, or their deck room's while they
    *  fight aboard another ship. */
   gearSent: GearState | null = null;
@@ -172,6 +177,8 @@ export class SeaRoom {
     if (snapshot.charted.length > 0) [this.charted, this.chartMarks] = [snapshot.charted, snapshot.chartMarks];
     const walking = snapshot.players.find((seen) => seen.player === this.own);
     this.onDeck = walking ? { acknowledged: walking.acknowledged, body: walking.body } : null;
+    this.lines = { anglers: snapshot.anglers ?? [], acknowledged: walking?.acknowledged ?? 0 };
+    this.schools = snapshot.schools ?? [];
     this.words += 1;
     this.kept = snapshot.kept.find((kept) => kept.player === this.own) ?? null;
     this.flotsam = snapshot.flotsam.filter((piece) => piece.player === this.own);
@@ -385,9 +392,10 @@ export class SeaRoom {
     return this.link.quiet === true;
   }
 
-  /** A step of the player's walk on deck: its number and its controls in the movement crate's order. */
-  walk(sequence: number, controls: readonly number[]): void {
-    this.link.send(walkBytes(sequence, controls));
+  /** A step of the player's walk on deck: its number, its controls in the movement crate's order and the rod's
+   *  buttons. */
+  walk(sequence: number, controls: readonly number[], rod = 0): void {
+    this.link.send(walkBytes(sequence, controls, rod));
   }
 
   /** The player's orders in their fight. */

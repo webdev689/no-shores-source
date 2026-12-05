@@ -1,7 +1,7 @@
 // Saltfang's hidden mission on the page (crates/room/src/saltfang.rs): the Worm's Throat behind the Saltworm Warrens'
 // hollow wall, its clock in the banner as m:ss, as a race's is. The wall and the worm in a fight are
 // `combat/saltworm.ts`'s.
-import type { Banner } from '../combat/publicBanner.ts';
+import type { Banner } from '../combat/banner.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import { TICKS_A_SECOND } from './hudLaw.ts';
 import { clockWords } from './tasks.ts';

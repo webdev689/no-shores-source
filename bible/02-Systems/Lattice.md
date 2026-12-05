@@ -34,7 +34,6 @@ code:
   - client/src/combat/lattice.ts#latticeHidden
   - client/src/combat/latticeLooks.ts#LatticeWaves
   - client/src/combat/latticeLooks.ts#layLatticeLooks
-  - client/src/combat/latticeLooks.ts#sealWave
   - client/src/combat/latticeStrikes.ts#layLatticeStrike
   - client/src/combat/tracers.ts#LatticeOf
   - client/src/game/latticeShade.ts#latticeLit
@@ -48,7 +47,7 @@ The Lattice's six foes drawn by the [[Sprite Forge]], each with its look and its
 compose as it composes any figure ([[The Lattice Are the Ruined Ports' People, Overtaken]],
 [[The Lattice Is Drawn Whole Before It Comes Into the Game]],
 [[The Lattice as Claude Shapes It]]). The game draws them from their published pictures: the `lattice` workflow has
-rendered and published the five foes the [[Public Events]] use and the death wave; the Heart waits
+rendered and published five of its foes and the death wave; the Heart waits
 ([[The Lattice Comes Into the Game Meaningfully, Talked Through First]], [[Public Events as Claude Builds Them]]).
 
 ## How it works
@@ -140,8 +139,6 @@ rendered and published the five foes the [[Public Events]] use and the death wav
   rock, a crate, a barrel, a cart, a wall, a lamppost, a boat); its own structures (a nest, a pylon, a shrine); and
   what an event leaves (a fissure, a crater). `python -I ../lattice/props.py --out <folder> [--props spire,crate]
   [--strain red]` draws a picture of each.
-- **Its public event**, the Fissure ([[Public Events Run on a Clock, After Destiny 1]], [[Public Events]]): the
-  Lattice pours out of a crack in the Saltgrass Downs' High Downs on the clock.
 - **Sizes.** The Bulwark is drawn at 1.2 times a man and the Heart at 3 times, each on a larger work frame. Every
   move has rows under the ground for what it brings down before its feet (a maul's head, an anchor's crown).
 
@@ -155,7 +152,7 @@ workflow renders every move of every foe and the wave this way, a job a move, an
 ## In the game
 
 - **Types and dress.** `foeDress.ts` dresses types 39 Husk, 40 Flicker, 41 Idol, 42 Ravager, 43 Bulwark and 44 the
-  Heart, the numbers the public events give them for the rules' roster, each on its own body in the cloth it still
+  Heart, their numbers in the rules' roster, each on its own body in the cloth it still
   wears, dyed, then its crystal, gore, veins and own parts. Their skin is published with their bodies, the man's in the
   ashen grey-green of the dead, whatever tone is asked. 45 the Tithe-Taker, a Grey Tithe officer, wears the forge's own
   pieces.
@@ -186,8 +183,7 @@ workflow renders every move of every foe and the wave this way, a job a move, an
   trail twice an arrow's in its crystal's body and white-hot, its head a glint (`FightEffects` asks each shooter's
   type).
 - **The death wave.** A Lattice foe killed bursts at once in its wave, tinted in its crystal (red graded purple, or
-  the purple) and scaled to its size, as its figure fades; `sealWave` bursts the same wave four times a man's size
-  for the Fissure to call where it is sealed.
+  the purple) and scaled to its size, as its figure fades.
 - **Shaded darker** ([[The Lattice Is Shaded Darker, With Detailed Attacks and Projectile Tracers]]): a Lattice
   figure takes 0.78 of the light a man's picture takes, day and night, its skin, cloth, gore and mantle sitting in the
   light round them; only its crystal's bright points (a texel brighter than 0.72 and more than 0.4 between its
@@ -207,15 +203,15 @@ workflow renders every move of every foe and the wave this way, a job a move, an
 
 ## Limits
 
-- The Heart's pictures are not published: only the five foes the events use are rendered. A push to a branch other
+- The Heart's pictures are not published: only five foes are rendered. A push to a branch other
   than `main` that names it in `tools/lattice/render-request.txt` renders it.
-- Where its foes appear (the Fissure) and their numbers are the rules' ([[Public Events as Claude Builds Them]]).
+- Where its foes appear and their numbers are the rules' ([[Enemies]], [[Breaches]]).
 - The Lattice's weapons are drawn in the moves of the full render only: in a gun's stance, a shield's guard, a pair's
   moves, the roll and the crossbow's run, a Lattice weapon held falls back to its own moves and one worn at the hip or
   on the back is not drawn. Its suit is drawn in every move.
-- The props are pictures only, not placed in the world, except what the public events draw ([[Modules]]): the
-  Fissure, its scar, the growth and the shard are meshes built from the props' own shards, clusters, crusts and
-  boulders.
+- The props are pictures only, not placed in the world. The Fissure, its scar, the growth and the shard are also
+  meshes built from the props' own shards, clusters, crusts and boulders, which nothing in the game draws
+  ([[Modules]]).
 - The Tithe-Taker holds no ledger: the forge has no ledger to give him.
 - The Idol's beam and the Ravager's shards are drawn along the foe's facing when it aims at no fighter the page
   knows; the Heart's moves are drawn but it is in no event.

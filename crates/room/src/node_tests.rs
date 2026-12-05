@@ -25,6 +25,7 @@ fn section() -> Section {
         ring: vec![[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0], [-50.0, 50.0]],
         spawns: vec![[0.0, 0.0], [30.0, -40.0]],
         falls_kill: false,
+        fall_zones: Vec::new(),
     }
 }
 
@@ -281,7 +282,7 @@ fn raised(high: f64) -> Floor {
 }
 
 /// A social space's room on a platform `high` metres up (`raised`) whose spawn is in its middle; or, for `social`
-/// false, a patrol's.
+/// false, another node's.
 fn ledge(high: f64, social: bool) -> Room {
     Room::node(raised(high), Vec::new(), Section { spawns: vec![[0.0, 0.0]], falls_kill: social, ..section() })
 }

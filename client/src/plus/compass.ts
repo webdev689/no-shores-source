@@ -87,12 +87,12 @@ export function markPlace(
   return Math.min(1, Math.max(0, apart / span + 0.5));
 }
 
-/** A place the compass marks beside the ships: a public event's ground, or its heroic task's mark (the growth, the
- *  tithe-taker), at its bearing as a ship's is, held at the end nearer it while off the strip. */
+/** A place the compass marks beside the ships: an encounter's ground, a heroic mark (a Breach's Lodestone), a chest, a
+ *  Breach's gate, at its bearing as a ship's is, held at the end nearer it while off the strip. */
 export interface PlaceMark {
   readonly x: number;
   readonly y: number;
-  readonly kind: 'event' | 'heroic' | 'chest' | 'store' | 'breach';
+  readonly kind: 'event' | 'heroic' | 'chest' | 'breach';
 }
 
 /** The ships the compass marks of `ships` round a player at `from`: those within their range, as far as the sky

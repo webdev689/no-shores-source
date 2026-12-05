@@ -1,6 +1,6 @@
-// When the houses' roads speak, as the room's word on a player's character changes (questNews.ts says what is new):
+// When the houses' quests speak, as the room's word on a player's character changes (questNews.ts says what is new):
 // the first word a page hears on the player's own character is where it stands, said nothing, so a page that loads
-// mid-road says nothing it has said before; a word that goes back is never news. A quest's begin is said once for an
+// mid-quest says nothing it has said before; a word that goes back is never news. A quest's begin is said once for an
 // account in a browser, which keeps it said, as the welcome keeps its scenes; a step's greeting once a task. What a
 // step says while the story or the welcome holds the screen waits for it to pass, but a moment's line (a failure, an
 // ambush) is said only as it happens or not at all.
@@ -32,7 +32,7 @@ export interface News {
   readonly notices: readonly Notice[];
 }
 
-/** What the browser keeps of the roads. */
+/** What the browser keeps of the quests. */
 type Keeping = Pick<Storage, 'getItem' | 'setItem'>;
 
 export class QuestWatch {
@@ -48,7 +48,7 @@ export class QuestWatch {
   private readonly story: boolean;
 
   /** A watch keeping its begins said in `keeping` for the account `account` names; none keeps them in the page. One
-   *  watch hears the road, a second (`story`) the story beside it. */
+   *  watch hears the house's quest, a second (`story`) the story beside it. */
   constructor(keeping: Keeping | null = null, account: () => string | null = () => null, story = false) {
     [this.keeping, this.account, this.story] = [keeping, account, story];
   }
@@ -59,8 +59,8 @@ export class QuestWatch {
     const [before, after] = [this.kept, keptOf(gear, this.story)];
     let [notices, moments]: [Notice[], string[]] = [[], []];
     if (after && !before) {
-      // The first word: where the player stands. One from before the roads, on a first task with nothing counted,
-      // hears its road begin if this browser has not said it for the account.
+      // The first word: where the player stands. One from before the quests, on a first task with nothing counted,
+      // hears its quest begin if this browser has not said it for the account.
       this.kept = after;
       if (after.task === 0 && after.counts.every((count) => count === 0)) this.begin(after.quest);
     } else if (after && before && !behind(before, after)) {
@@ -69,7 +69,7 @@ export class QuestWatch {
       moments = past ? momentsBetween(before, after) : [];
       this.hold([...this.greet(before, after), ...metBetween(before, after), ...linesBetween(before, after)], 0);
       const begins = after.task === 0 && before.quest !== after.quest && this.begin(after.quest);
-      // The house's own piece: its leader's line, unless the road's begin, which tells of it, is said instead.
+      // The house's own piece: its leader's line, unless the quest's begin, which tells of it, is said instead.
       const house = houseGiftGiven(before, after);
       const line = house && !begins ? houseGiftScene(house) : undefined;
       if (line) this.hold([line], 0);
@@ -129,7 +129,7 @@ export class QuestWatch {
       const kept = (this.keeping?.getItem(this.key) ?? '').split(',').filter(Boolean);
       this.keeping?.setItem(this.key, [...kept, id].join(','));
     } catch {
-      // A browser that keeps nothing may say a road's begin again in another page.
+      // A browser that keeps nothing may say a quest's begin again in another page.
     }
   }
 }

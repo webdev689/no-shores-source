@@ -37,3 +37,6 @@ status: in force
 - Everything else is Claude's, the owner's to change: [[The Houses' Roads as Claude Shapes Them]].
 
 Supersedes the open part of [[The Player Has No Art in the Prologue]]: "the new faction system" is this.
+
+Replaced in part by [[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]]:
+each house's quest shares one shape of three missions begun at Underbough's pathway, the Art before the first.

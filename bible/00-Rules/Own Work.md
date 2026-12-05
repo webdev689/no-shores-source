@@ -21,7 +21,11 @@ blood with DaggerBlood's numbers and Daggerfall's blood red ([[Struck Figures Fl
 face Pixelify Sans, under the SIL Open Font Licence ([[Pixelify Sans Is Overlook's Font]]); and sounds and music from
 Freesound under CC0 or CC-BY, each CC-BY one credited in the game
 ([[Sounds Come From Freesound, Judged on a Test Sheet]]); and DFO's own sounds, made by its synthesiser, with the CC0
-and public-domain recordings the owner chose for its steps ([[DFO's Own Sounds Join the Sound Sheet]]).
+and public-domain recordings the owner chose for its steps ([[DFO's Own Sounds Join the Sound Sheet]]); and CC0
+and CC-BY models in Explore's forest, its rocks, cliffs, floor pieces and large set pieces, each one the owner picks,
+each CC-BY one credited ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]); and
+free CC0 models and textures on the dungeons' new spaces, structures and sights, CC0 only and only those the owner
+picks from a picture sheet ([[The Dungeons May Wear Free CC0 Models and Textures, Each the Owner's Pick]]).
 
 **Why.** DFO Online ported other authors' mods and later spent months replacing them with its own work, and one ship
 system came from a decompiled mod with no licence. No Shores starts where DFO ended up ([[Overlook Is Our Own Game]]).

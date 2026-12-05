@@ -1,5 +1,5 @@
 //! The places a player reaches on a landmass: its port city, and its nodes, each one section of the land a player
-//! lands in (a social space, a patrol area, a mission, a dungeon, a world boss or an outpost site). Everything else on
+//! lands in (a social space, a mission, a dungeon, a world boss or an outpost site). Everything else on
 //! the island is seen and never reached. Kept in the landmass's edits file with its other places, each with an id that
 //! never changes, so rooms, saves and quests can name it.
 
@@ -32,7 +32,6 @@ pub struct City {
 #[serde(rename_all = "lowercase")]
 pub enum NodeKind {
     Social,
-    Patrol,
     Mission,
     Dungeon,
     Boss,
@@ -41,9 +40,9 @@ pub enum NodeKind {
 }
 
 /// The kinds of node locked until a pass is done on them: each opens once the open list names it.
-pub const LOCKABLE: [NodeKind; 2] = [NodeKind::Patrol, NodeKind::Mission];
+pub const LOCKABLE: [NodeKind; 1] = [NodeKind::Mission];
 
-/// Whether no player may enter a node until a pass is done on it: a patrol area or mission that `open`, the ids in
+/// Whether no player may enter a node until a pass is done on it: a mission that `open`, the ids in
 /// `content/world/open.json`, does not name.
 #[must_use]
 pub fn locked(kind: NodeKind, id: &str, open: &[String]) -> bool {

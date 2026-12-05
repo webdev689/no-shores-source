@@ -40,18 +40,22 @@ pub enum Source {
         #[serde(default)]
         tier: Option<String>,
     },
-    /// Found very rarely as a public event is won in a zone, by its node's id (`cosmetics::EVENT_CHANCE`).
-    Event {
-        zone: String,
+    /// Found very rarely as a barren block's waves are beaten in a hub town's forest, by the hub town's node id
+    /// (`cosmetics::WAVES_CHANCE`).
+    Waves {
+        forest: String,
     },
-    /// Found very rarely on a foe felled in a zone, by its node's id (`cosmetics::FELLED_CHANCE`).
-    Felled {
-        zone: String,
+    /// Found very rarely on a foe felled in a hub town's forest, a block's or its dungeon's, by the hub town's node id
+    /// (`cosmetics::FELLED_CHANCE`).
+    ForestFelled {
+        forest: String,
     },
     /// Found very rarely in a faction's package, by its number (`cosmetics::PACKAGE_CHANCE`).
     Package {
         faction: u8,
     },
+    /// Traded for fish by the Angler at her counter (`angler.rs`).
+    Angler,
 }
 
 /// Where an emblem comes from.
@@ -92,6 +96,8 @@ pub enum EmblemSource {
         aurem: u32,
         level: u8,
     },
+    /// Traded for fish by the Angler at her counter (`angler.rs`).
+    Angler,
 }
 
 /// An island's emblem's chance for each foe felled there, and for a Miniboss or a Boss.

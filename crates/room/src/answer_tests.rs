@@ -1,5 +1,5 @@
 //! Every foe a player strikes answers them: in each dungeon laid as the room lays it (every style, a
-//! patrol's, a sea island's, an Elite Dungeon's and a playlist's run of one) and in the Breach run's first encounter,
+//! sea island's, an Elite Dungeon's and a playlist's run of one) and in the Breach run's first encounter,
 //! each foe struck by a player standing where a player can stand near it (in reach, a shot away on its own floor, or
 //! on another floor in sight of it: a flight, a gallery, a ledge) takes the striker as its target within a few seconds
 //! and closes on them, strikes or shoots back. A sweep: a sample on a pull request, every case nightly.
@@ -206,8 +206,8 @@ fn sweep_room(found: &mut Found, room: &mut Room, name: &str, player: PlayerId, 
     }
 }
 
-/// The dungeons the sweep lays: each style by two seeds as a sea island lays it, each Elite Dungeon at Normal and as
-/// a playlist runs it, and a patrol's.
+/// The dungeons the sweep lays: each style by two seeds as a sea island lays it, and each Elite Dungeon at Normal and
+/// as a playlist runs it.
 fn dungeons() -> Vec<(String, Room)> {
     let minute = 29_000_000;
     let mut cases: Vec<(String, RunOf)> = Vec::new();
@@ -222,7 +222,6 @@ fn dungeons() -> Vec<(String, Room)> {
         cases.push((elite.id.to_owned(), RunOf::Elite { place: elite.id.to_owned() }));
         cases.push((format!("{}-playlist", elite.id), RunOf::Playlist { place: elite.id.to_owned(), foes_at: 20 }));
     }
-    cases.push(("saltgrass-downs-0".to_owned(), RunOf::Patrol { patrol: "saltgrass-downs".to_owned(), number: 0 }));
     sweep::sample(cases, 6)
         .into_iter()
         .filter_map(|(name, of)| Some((name.clone(), Room::dungeon_run(&of, gear::Difficulty::Normal, minute)?)))
@@ -269,11 +268,12 @@ fn every_foe_of_the_breach_runs_first_encounter_a_player_strikes_answers_them() 
     assert!(found.unanswered.is_empty(), "of {} struck: {:#?}", found.struck, found.unanswered);
 }
 
-/// The Waking, the first of the Breach's encounters, at its gate in its patrol zone as the bake lays it, its company's
-/// one player on a mooring; and its first wave, landed.
+/// The Waking, the first of the Breach's encounters, at the gate its zone's baked layout stands, its company's one
+/// player on a mooring; and its first wave, landed.
 fn waking(mooring: &str) -> (Room, PlayerId) {
     let nodes = crate::quests::quest_grounds_tests::first_landmass();
-    let node = nodes.iter().find(|node| node.breach.is_some()).expect("a patrol zone stands a Breach's gate");
+    let zone = gear::breach::DROWNED_VALE.zone;
+    let node = nodes.iter().find(|node| node.id == zone).expect("the Breach's zone is baked");
     let mut room = crate::quests::quest_grounds_tests::opened(node);
     let (at, quarters) = node.breach.expect("its gate");
     room.open_breach_gate(at, quarters);
@@ -318,7 +318,7 @@ fn the_wakings_foes_find_a_way_from_where_they_land_to_every_mooring() {
     let (room, _) = waking("mooring-south");
     let gate = room.breach_gate.as_ref().expect("its gate");
     let moorings: Vec<[f64; 3]> = gate::MOORINGS.iter().filter_map(|name| gate.socket(name)).collect();
-    // The Saltgrass Downs' gate stands past the node's own square: its foes think on the ground baked round its hollow.
+    // The gate stands past the node's own square: its foes think on the ground baked round its hollow.
     let ground = gate.ground.expect("the hollow's ground baked");
     assert!(ground > 0, "a ground of its own, not the node's");
     for id in gate_foes(&room) {

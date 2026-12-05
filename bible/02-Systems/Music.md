@@ -203,12 +203,12 @@ on, and the sky over it.
   go fades over two beats while its notes ring out. A new song begins on the old one's bar line as the old fades
   over a beat, so two tempos never sound together for long; a song still fading out is brought back where it stands.
   A boss's fall ends its fight: only a foe still engaged keeps the music going.
-- **Room for silence on an island** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]): in a
-  patrol zone or a dungeon, danger alone brings no music for 8 s after arriving or going down, while the place loads
-  round the player (`ARRIVAL_HUSH_S`); plays at most 45 s (`TENSION_MOST_S`); and once the music has fallen silent,
-  wakes it again only after a rest of 45 to 90 s (`FIGHT_REST_S`). A fight, a blow or a foe engaging the player,
-  brings it at once whatever the rest, and a fight's tail plays out. A fight's song begun from silence fades in, never
-  cutting in whole: on danger over two bars, on a blow over one (`FADE_IN_BARS`).
+- **Room for silence on an island** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]]): on
+  an island's land or in a dungeon, danger alone brings no music for 8 s after arriving or going down, while the
+  place loads round the player (`ARRIVAL_HUSH_S`); plays at most 45 s (`TENSION_MOST_S`); and once the music has
+  fallen silent, wakes it again only after a rest of 45 to 90 s (`FIGHT_REST_S`). A fight, a blow or a foe engaging
+  the player, brings it at once whatever the rest, and a fight's tail plays out. A fight's song begun from silence
+  fades in, never cutting in whole: on danger over two bars, on a blow over one (`FADE_IN_BARS`).
 - **Fight scores.** Each island's climate is in a family: green (temperate coast, highland, woodland), dry (desert,
   savanna, steppe), wet (rainforest, swamp) and cold (tundra). Each family's fight score is two songs in layers, its
   two tunes, each written as takes over the family's one band, grooves and fills, with two cadences, two victories and

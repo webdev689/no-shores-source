@@ -154,6 +154,22 @@ fn a_walk_alone_reaches_ground_up_steps_but_never_a_top_only_a_link_reaches() {
 }
 
 #[test]
+fn a_walk_never_goes_up_a_side_a_hair_over_a_step_however_its_voxels_fall() {
+    // On a dais 0.1 m high, a top 0.51 m over it is two voxels up, as a step's top is: only its true height shows a
+    // body cannot walk up onto it. A top a step over the dais is walked onto as before.
+    let dais = block(-9.0, -9.0, 9.0, 9.0, 0.1);
+    let (on_dais, top) = ([-5.0, 0.0, 0.1], [4.0, 0.0, 0.61]);
+    let navmesh = bake(&[dais, block(2.0, -2.0, 6.0, 2.0, 0.61)]);
+    assert_eq!(navmesh.walk_length(on_dais, top), None, "a hair over a step is never walked");
+    let navmesh = bake(&[dais, block(2.0, -2.0, 6.0, 2.0, 0.6)]);
+    assert!(navmesh.walk_length(on_dais, [4.0, 0.0, 0.6]).is_some(), "a step's height is");
+    // A step's height between heights that are no whole steps of the float's, as 1.1 - 0.6 is a hair over 0.5.
+    let dais = block(-9.0, -9.0, 9.0, 9.0, 0.6);
+    let navmesh = bake(&[dais, block(2.0, -2.0, 6.0, 2.0, 1.1)]);
+    assert!(navmesh.walk_length([-5.0, 0.0, 0.6], [4.0, 0.0, 1.1]).is_some(), "a step's height off the floor's");
+}
+
+#[test]
 fn every_link_starts_square_to_a_side_and_costs_the_walk_of_its_crossing_time() {
     let navmesh = bake(&[block(2.0, -2.0, 6.0, 2.0, 2.0)]);
     let links: Vec<_> = navmesh.links().collect();

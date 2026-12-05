@@ -1,21 +1,17 @@
 //! The band: an hour of each activity at a level, reckoned on average from the rules' own pay and the measured times
-//! below, against a patrol zone's at the same level, the game's floor of play, so no activity is the one place worth
-//! playing ("I dont want it to be the goto where other content doesnt matter"). XP and Aurem stand within 0.7 and
-//! twice a patrol zone's; loot within three quarters and five times, since harder content is to drop
+//! below, against an hour of open-land fighting at the same level (`open_land`), the game's floor of play, so no
+//! activity is the one place worth playing ("I dont want it to be the goto where other content doesnt matter"). XP and
+//! Aurem stand within 0.7 and twice its; loot within three quarters and five times, since harder content is to drop
 //! more and better. Loot weighs each colour twice the one below, as each drops half as often or less. What is counted
 //! and the table are in `Activities` ("The band").
 
-use crate::chests::{CHEST_AUREM, CHEST_FRAGMENTS, CHEST_RESOURCE, CHEST_XP, FIRST_HEROIC_ESSENCE};
-use crate::lamps::{
-    KILL_SHARE, LAMP_PAY, LAMP_VESTIGE, MISSION_PAY, MISSION_VESTIGE, RELIQUARY_FRAGMENTS, RELIQUARY_PAY,
-    RELIQUARY_VESTIGE, SKIRMISH_PAY, SKIRMISH_VESTIGE, VAULT_ITEM, VAULT_PAY, VEIN_FRAGMENTS, VEIN_PAY, find_times,
-    pay_times,
-};
+use crate::forest_rewards::WAVES_ESSENCE;
 use crate::playlist::Playlist;
 use crate::power::gap;
-use crate::rewards::{Clear, Foe, NODE_YIELD, at_level, worth};
+use crate::rewards::{Clear, Foe, at_level, worth};
 use crate::ship::SINKING_KILLS;
 use crate::ship::found::{Source, holds};
+use crate::skills::{Skill, yielded};
 use crate::vestige::{OPENS, chance, colours, gated, item_chance};
 use crate::world::Difficulty;
 
@@ -23,7 +19,7 @@ use crate::world::Difficulty;
 pub const LEVELS: [u8; 6] = [5, 10, 15, 20, 25, 30];
 /// What a Vestige or an item weighs in loot by its colour, Normal to Atheric.
 pub const COLOUR_WEIGHT: [f64; 5] = [1.0, 2.0, 4.0, 8.0, 16.0];
-/// The least and the most of a patrol zone's hour every activity's XP and Aurem an hour may be, and its loot.
+/// The least and the most of an hour of open-land fighting every activity's XP and Aurem an hour may be, and its loot.
 pub const PAY_BAND: (f64, f64) = (0.7, 2.0);
 pub const LOOT_BAND: (f64, f64) = (0.75, 5.0);
 
@@ -32,32 +28,31 @@ pub const LOOT_BAND: (f64, f64) = (0.75, 5.0);
 pub const PLAY_HOURS_A_WEEK: f64 = 14.0;
 const DAYS_A_WEEK: f64 = 7.0;
 
-/// The seconds a scripted player takes for each foe of a patrol zone's garrison, walking between its groups, and
-/// the foes the garrison stands: `room::band_measure_tests::measure_the_pace`, 11.7 to 12.4 s and 9 to 15 over three
-/// zones (three or four groups of two to four, `room::garrison`).
-pub const PATROL_SECONDS_A_FOE: f64 = 12.0;
-pub const PATROL_FOES: f64 = 12.0;
+/// The seconds a scripted player takes for each foe on the open land, walking between its groups, and the foes it
+/// stands at once: 11.7 to 12.4 s and 9 to 15 as measured over three zones of three or four groups of two to four.
+pub const OPEN_LAND_SECONDS_A_FOE: f64 = 12.0;
+pub const OPEN_LAND_FOES: f64 = 12.0;
 /// A cleared group stands again 120 s after it fell (`room::garrison::STAND_AGAIN`); the player gathers meanwhile.
 pub const STAND_AGAIN_SECONDS: f64 = 120.0;
-/// Resource places lie 180 m apart along a zone's paths (`layout::sites::RESOURCE_EVERY_M`), run at 7.59 m/s
-/// (`movement::TUNING.run`), each held 2 s (`room::asks::GATHER_TICKS`).
+/// Resource places lie 180 m apart along the land's paths (`layout::sites::RESOURCE_EVERY_M`), run at 7.59 m/s
+/// (`movement::TUNING.run`), each worked about 2 s: an act takes 0.9 to 2.1 s at least (`room::gather`).
 pub const NODE_APART_M: f64 = 180.0;
 pub const RUN_M_A_SECOND: f64 = 7.59;
 pub const GATHER_SECONDS: f64 = 2.0;
-/// A public event comes every 15 minutes in each zone that runs them (`room::public::PERIOD_MINUTES`), and takes 2.5
-/// to 5.5 minutes as scripted: 3.5 on average.
+/// A public event comes every 15 minutes in each zone that runs them, and takes 2.5 to 5.5 minutes as scripted: 3.5
+/// on average.
 pub const EVENTS_AN_HOUR: f64 = 4.0;
 pub const EVENT_SECONDS: f64 = 210.0;
 /// How often an event's chest is of each tier (won, with its bonus, heroic, heroic with its bonus):
 /// evenly, for no code fixes how often a bonus or a heroic is met.
 pub const CHEST_TIER_SHARES: [f64; 4] = [0.25, 0.25, 0.25, 0.25];
+/// What an event's chest of each tier holds: XP and Aurem at level 5, growing with the level as a kill's worth does;
+/// Fragments of each stock and the island's resource as they stand. The band's floor is measured with them.
+pub const CHEST_XP: [u32; 4] = [1_500, 2_200, 3_200, 4_500];
+pub const CHEST_AUREM: [u32; 4] = [120, 180, 260, 360];
+pub const CHEST_FRAGMENTS: [u16; 4] = [2, 3, 5, 7];
+pub const CHEST_RESOURCE: [u16; 4] = [3, 4, 6, 8];
 
-/// A patrol's dungeon: its foes but its Reeve, and the seconds a scripted player takes for each, its rooms walked
-/// (`measure_the_pace`, nine dungeons: 7 to 22 foes, 17 on average; 21 to 38 s a foe, 28 over them all); with its
-/// Reeve's 51 s (`measure_blows`), and the walk back out to the next of the patrol's three: a minute.
-pub const DUNGEON_FOES: f64 = 17.0;
-pub const DUNGEON_SECONDS: f64 = 17.0 * 28.0 + 51.0;
-pub const DUNGEON_WALK_SECONDS: f64 = 60.0;
 /// An Elite Dungeon's run at its foes' level: its foes but its Boss, and the seconds a scripted player takes for each
 /// (`measure_the_pace`, six dungeons, their seals broken: 18 to 23 foes, 22 on average; 23 to 34 s a foe, 27 over
 /// them all), and its Boss's 106 s (`measure_blows`); a run found waits a minute at most (`Activities`, "Runs and
@@ -87,22 +82,8 @@ pub const SEA_FOES: [Foe; 4] = [Foe::Skirmisher, Foe::Swordsman, Foe::Brute, Foe
 /// The pieces a sunk ship leaves each player, Minor to Miniboss (`room::flotsam::pieces_of`).
 pub const SEA_PIECES: [f64; 4] = [3.0, 4.0, 5.0, 6.0];
 
-/// A passage zone: its foes felled and the seconds a scripted player takes over its deal to done, on foot
-/// (`room::deal_measure_tests::measure_the_deals`, six weeks' zones, three of each deal and lamp, the 43 of 45 it did:
-/// 6.4 foes and 202 s a zone, each deal weighed as the web deals it, 38 s a foe against a patrol's 12), and the passage
-/// between zones, 1.5 s up, 2 s across and 1.5 s down and in.
-pub const PASSAGE_FOES: f64 = 6.4;
-pub const PASSAGE_SECONDS: f64 = 202.0;
-pub const PASSAGE_BETWEEN_SECONDS: f64 = 5.0;
-/// The passages' island, Saltmere's band, and its depths.
-pub const PASSAGE_BAND: (u8, u8) = (1, 4);
+/// The depth whose foes stand at the top of the players' levels (`depth_levels`).
 pub const DEPTHS: u8 = 20;
-/// The share of a haul lost to death between lamps: one dive in twenty at the first depth, one
-/// in four at the twentieth, rising evenly.
-#[must_use]
-pub fn haul_lost(depth: u8) -> f64 {
-    0.05 + 0.20 * f64::from(depth.clamp(1, DEPTHS) - 1) / f64::from(DEPTHS - 1)
-}
 
 /// An hour's pay, on average.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -148,12 +129,6 @@ impl Hour {
             materials: self.materials * by,
             essence: self.essence * by,
         }
-    }
-
-    /// What a death's share takes: the finds a haul holds (Vestiges, items, materials and Essence), never XP or Aurem.
-    fn less_finds(self, lost: f64) -> Hour {
-        let kept = self.times(1.0 - lost);
-        Hour { xp: self.xp, aurem: self.aurem, ..kept }
     }
 }
 
@@ -214,8 +189,9 @@ fn kill_of(kinds: &[Foe], rank: u8, level: u8, tier: Difficulty) -> Hour {
     kinds.iter().fold(Hour::default(), |sum, &foe| sum.plus(kill(foe, rank, level, tier).times(each)))
 }
 
-/// A patrol's Minors and Majors, its Runner, Collector and Crossbowman, each rank as likely (`room::garrison`).
-fn patrol_kill(level: u8, tier: Difficulty) -> Hour {
+/// The open land's Minors and Majors, the Runner, Collector and Crossbowman, each rank as likely (`room::garrison`'s
+/// `BAND`).
+fn open_land_kill(level: u8, tier: Difficulty) -> Hour {
     let kinds = [Foe::Skirmisher, Foe::Swordsman, Foe::Archer];
     kill_of(&kinds, 1, level, tier).times(0.5).plus(kill_of(&kinds, 2, level, tier).times(0.5))
 }
@@ -250,15 +226,35 @@ fn weekly(hour: Hour) -> Hour {
     hour.times(1.0 / PLAY_HOURS_A_WEEK)
 }
 
+/// What a node of `skill` gives on average, by its own yield (`Worked::yields`, each as likely, through
+/// `skills::yielded`) at skill level 0, as no skill's level follows a player's; clean only for a fish landed, which is
+/// always paid as a clean act (`room::gather::fishing`). Forager's one more is not counted.
+fn node_yield(skill: Skill) -> f64 {
+    let [least, most] = skill.works().yields();
+    let each = (least..=most).map(|base| {
+        let (whole, more) = yielded(base, 0, skill == Skill::Fishing);
+        f64::from(whole) + more
+    });
+    each.sum::<f64>() / f64::from(most - least + 1)
+}
+
+/// What a resource node gives on average over the islands, each as likely: a pile of its island's resource,
+/// worked by the skill whose material it is, else quarried, as `room::gather::MaterialNode::of_resource` stands it.
+fn resource_node_yield() -> f64 {
+    let resources = &crate::catalogue::catalogue().resources;
+    let skills = resources.iter().map(|resource| Skill::of_material(&resource.id).unwrap_or(Skill::Quarrying));
+    skills.map(node_yield).sum::<f64>() / resources.len() as f64
+}
+
 /// The share of a clear's time a level gap below its foes lengthens it by: a blow strikes `gap` of itself.
 fn slowed(level: u8, foes_at: u8) -> f64 {
     1.0 / gap(level, foes_at).max(0.01)
 }
 
-/// An hour in a patrol zone at `level`, at Normal: its public events, then its garrison fought and its nodes gathered
-/// while each group waits to stand again; and the day's first heroic chest's Essence.
+/// An hour of open-land fighting at `level`, at Normal: public events, then bands of the Tithe fought and resource
+/// nodes gathered while each group waits to stand again; and the day's first waves' Essence.
 #[must_use]
-pub fn patrol(level: u8) -> Hour {
+pub fn open_land(level: u8) -> Hour {
     let tier = Difficulty::Normal;
     let chest = (0..4).fold(Hour::default(), |sum, at| {
         let rank = if at >= 2 { 5 } else { 2 };
@@ -268,23 +264,12 @@ pub fn patrol(level: u8) -> Hour {
         sum.plus(Hour { materials, ..opened }.times(CHEST_TIER_SHARES[at]))
     });
     let fighting = 3_600.0 - EVENTS_AN_HOUR * EVENT_SECONDS;
-    let cycle = PATROL_FOES * PATROL_SECONDS_A_FOE + STAND_AGAIN_SECONDS;
+    let cycle = OPEN_LAND_FOES * OPEN_LAND_SECONDS_A_FOE + STAND_AGAIN_SECONDS;
     let gathers = STAND_AGAIN_SECONDS / (NODE_APART_M / RUN_M_A_SECOND + GATHER_SECONDS);
-    let round = patrol_kill(level, tier).times(PATROL_FOES);
-    let round = Hour { materials: gathers * f64::from(NODE_YIELD), ..round };
-    let heroic = CHEST_TIER_SHARES[2] + CHEST_TIER_SHARES[3] > 0.0;
-    let essence = if heroic { 2.0 * f64::from(FIRST_HEROIC_ESSENCE) } else { 0.0 };
+    let round = open_land_kill(level, tier).times(OPEN_LAND_FOES);
+    let round = Hour { materials: gathers * resource_node_yield(), ..round };
+    let essence = 2.0 * f64::from(WAVES_ESSENCE);
     chest.times(EVENTS_AN_HOUR).plus(round.times(fighting / cycle)).plus(daily(Hour { essence, ..Hour::default() }))
-}
-
-/// An hour in a patrol's dungeons at `level`, at Normal: each cleared in turn, and the dungeon of the day's first
-/// clear.
-#[must_use]
-pub fn patrol_dungeon(level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let reeve = kill(Foe::Captain, 4, level, tier);
-    let clear = dungeon_kill(level, tier).times(DUNGEON_FOES).plus(reeve).plus(dungeon_clear(level, tier));
-    clear.times(3_600.0 / (DUNGEON_SECONDS + DUNGEON_WALK_SECONDS)).plus(daily(day_clear(level, tier)))
 }
 
 /// What one run of an Elite Dungeon pays at its foes' level and tier: its bands, its Boss and its cache.
@@ -352,156 +337,17 @@ pub fn sea(level: u8) -> Hour {
     sinking.times(3_600.0 / (SIGHTING_SECONDS + SEA_FIGHT_SECONDS))
 }
 
-/// A passage zone's band of foe levels at a depth, as `passage::levels` raises the island's.
+/// The band of foe levels at a depth, the island's raised toward the top of the players' levels by DEPTHS: a block of
+/// a hub town's forest's (`room::forest_dead::forest_levels`).
 #[must_use]
-pub fn passage_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
+pub fn depth_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
     let share = f64::from(depth.clamp(1, DEPTHS) - 1) / f64::from(DEPTHS - 1);
     let rise = libm::round(f64::from(30_u8.saturating_sub(high)) * share * share) as u8;
     (low.saturating_add(rise).min(32), high.saturating_add(rise).min(32))
 }
 
-/// The deepest a player of `level` reaches: where no foe stands four levels over them, whose blows would do nothing.
-#[must_use]
-pub fn deepest(level: u8) -> u8 {
-    (1..=DEPTHS).take_while(|&depth| passage_levels(PASSAGE_BAND, depth).1 < level + 4).last().unwrap_or(0)
-}
-
-/// The depths a player of `level` plays for their pay: from the first whose highest foe stands at their level or over
-/// it to the deepest they reach. A shallower zone is walked through, as an island below a player's is, and pays at its
-/// foes' level.
-#[must_use]
-pub fn depths(level: u8) -> std::ops::RangeInclusive<u8> {
-    let first = (1..=DEPTHS).find(|&depth| passage_levels(PASSAGE_BAND, depth).1 >= level).unwrap_or(DEPTHS);
-    first.min(deepest(level))..=deepest(level)
-}
-
-/// What one zone's deal pays as its cache at a depth and level, each deal as often as the web deals it (skirmish 30,
-/// mission 35, vault 10, vein 12, reliquary 13 in a hundred, `passage::web::DEALS`, a vault under ground alone, half
-/// the zones, else a skirmish), its finds raised by depth.
-fn cache(depth: u8, level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let (pays, finds) = (pay_times(depth), find_times(depth));
-    let raised = |(xp, aurem): (u32, u32)| paid((xp, aurem), level, tier).times(pays);
-    let elite = shares(colours(3), level);
-    let found = |chance: f64, colour| vestiges(if chance >= 1.0 { 1.0 } else { (chance * finds).min(1.0) }, colour);
-    let skirmish = raised(SKIRMISH_PAY).plus(found(SKIRMISH_VESTIGE, elite));
-    let mission = raised(MISSION_PAY).plus(found(MISSION_VESTIGE, elite));
-    let miniboss = shares(colours(4), level);
-    let reeve = kill(Foe::Captain, 4, level, tier).times(KILL_SHARE);
-    let vault = raised(VAULT_PAY).plus(found(chance(4), miniboss)).plus(items(VAULT_ITEM, miniboss, level)).plus(reeve);
-    let vein = Hour { materials: 6.0 * f64::from(NODE_YIELD) + f64::from(VEIN_FRAGMENTS), ..raised(VEIN_PAY) };
-    let (least, most) = RELIQUARY_FRAGMENTS;
-    let reliquary = Hour {
-        materials: f64::from(least + most) / 2.0,
-        ..raised(RELIQUARY_PAY).plus(found(RELIQUARY_VESTIGE, elite))
-    };
-    [(skirmish, 0.35), (mission, 0.35), (vault, 0.05), (vein, 0.12), (reliquary, 0.13)]
-        .into_iter()
-        .fold(Hour::default(), |sum, (hour, share)| sum.plus(hour.times(share)))
-}
-
-/// A passage zone's bands at a depth as they pay, each member as likely, by kind and rank, and the kinds of the
-/// Elites that lead them (`room::passage_foes`'s rosters off a strand): the patrol's Minors and Majors to depth 5, the
-/// Enforcer among them to 10, Majors alone past it; the Enforcer and the Marksman leading, the Tithe-Taker past 10 and
-/// the Reeve past 15. A strand's deck crew pays as near as makes no odds.
-#[must_use]
-pub fn passage_roster(depth: u8) -> (&'static [(Foe, u8)], &'static [Foe]) {
-    use Foe::{Archer, Brute, Captain, Skirmisher, Swordsman};
-    const SHALLOW: [(Foe, u8); 6] =
-        [(Skirmisher, 1), (Skirmisher, 2), (Swordsman, 1), (Swordsman, 2), (Archer, 1), (Archer, 2)];
-    const MIDDLE: [(Foe, u8); 6] =
-        [(Skirmisher, 1), (Skirmisher, 2), (Swordsman, 2), (Archer, 1), (Archer, 2), (Brute, 2)];
-    const DEEP: [(Foe, u8); 5] = [(Skirmisher, 2), (Swordsman, 2), (Archer, 2), (Brute, 2), (Swordsman, 2)];
-    match depth {
-        0..=5 => (&SHALLOW, &[Brute, Archer]),
-        6..=10 => (&MIDDLE, &[Brute, Archer]),
-        11..=15 => (&DEEP, &[Brute, Archer, Captain]),
-        _ => (&DEEP, &[Brute, Archer, Captain, Captain]),
-    }
-}
-
-/// A passage zone's foes at a depth: its roster's, an Elite leading every third band from depth 6 and every band
-/// from 11, three foes a band (`room::passage_foes`).
-fn passage_kill(depth: u8, level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let elites = match depth {
-        0..=5 => 0.0,
-        6..=10 => 1.0 / 9.0,
-        _ => 1.0 / 3.0,
-    };
-    let (members, kinds) = passage_roster(depth);
-    let each = 1.0 / members.len() as f64;
-    let band =
-        members.iter().fold(Hour::default(), |sum, &(foe, rank)| sum.plus(kill(foe, rank, level, tier).times(each)));
-    band.times(1.0 - elites).plus(kill_of(kinds, 3, level, tier).times(elites))
-}
-
-/// A lamp's zone at its number: its cache, a sure Vestige, and its guard of its depth's Elites (an Elite band at the
-/// first, a Miniboss and an Elite band at the second and third, an Elite Dungeon's Boss and two Elite bands at the
-/// fourth).
-fn lamp_zone(number: u8, depth: u8, level: u8) -> Hour {
-    let tier = Difficulty::Normal;
-    let chance = if LAMP_VESTIGE >= 1.0 { 1.0 } else { (LAMP_VESTIGE * find_times(depth)).min(1.0) };
-    let paid_cache =
-        paid(LAMP_PAY, level, tier).times(pay_times(depth)).plus(vestiges(chance, shares(colours(3), level)));
-    let elites = if number >= 4 { 6.0 } else { 3.0 };
-    let guard = kill_of(passage_roster(depth).1, 3, level, tier).times(elites * KILL_SHARE);
-    let leader = match number {
-        0 | 1 => Hour::default(),
-        2 | 3 => kill(Foe::Captain, 4, level, tier),
-        _ => kill(Foe::Captain, 5, level, tier),
-    };
-    paid_cache.plus(guard).plus(leader.times(KILL_SHARE))
-}
-
-/// The lamps a player of `level` lights in a day and a week: the day's first (a dungeon of the day's clear and a sure
-/// Vestige in a Boss's colours) and each of the week's they reach (a Boss's Vestige, Essence from the second, the
-/// fourth's roll as the game rolls it, `lamps::FOURTH_LAMP_ROLL`).
-fn lamps_paid(level: u8) -> Hour {
-    let lamps = deepest(level) / 5;
-    if lamps == 0 {
-        return Hour::default();
-    }
-    let at = |number: u8| {
-        let (low, high) = passage_levels(PASSAGE_BAND, number * 5);
-        ((u16::from(low) + u16::from(high)) / 2) as u8
-    };
-    let day = daily(day_clear(at(1), Difficulty::Normal));
-    let week = (1..=lamps).fold(Hour::default(), |sum, number| {
-        let essence = 2.0
-            * f64::from(match number {
-                1 => 0_u8,
-                2 => 1,
-                _ => 2,
-            });
-        let boss = Hour { essence, ..vestiges(1.0, shares(colours(5), at(number))) };
-        let roll = if number >= 4 {
-            vestiges(1.0, shares(crate::lamps::FOURTH_LAMP_ROLL.colours(), at(number)))
-        } else {
-            Hour::default()
-        };
-        sum.plus(boss).plus(roll)
-    });
-    day.plus(weekly(week))
-}
-
-/// An hour in the passages at `depth` for a player of `level`: its zones in turn, a lamp's one in five standing its
-/// guard alone, their kills and caches, the haul's finds less the share a death takes at that depth, and the day's and
-/// the week's lamps; none at a depth they do not play for its pay (`depths`).
-#[must_use]
-pub fn passage(depth: u8, level: u8) -> Option<Hour> {
-    if !depths(level).contains(&depth) {
-        return None;
-    }
-    let (low, high) = passage_levels(PASSAGE_BAND, depth);
-    let foes_at = ((u16::from(low) + u16::from(high)) / 2) as u8;
-    let zone_seconds = PASSAGE_SECONDS * slowed(level, foes_at) + PASSAGE_BETWEEN_SECONDS;
-    let lamp = lamp_zone(depth.div_ceil(5), depth, foes_at);
-    let dealt = passage_kill(depth, foes_at).times(PASSAGE_FOES * KILL_SHARE).plus(cache(depth, foes_at));
-    let zone = dealt.times(0.8).plus(lamp.times(0.2));
-    let zones = zone.times(3_600.0 / zone_seconds).less_finds(haul_lost(depth));
-    Some(zones.plus(lamps_paid(level)))
-}
+#[path = "band_forest.rs"]
+pub mod forest;
 
 #[cfg(test)]
 #[path = "band_tests.rs"]

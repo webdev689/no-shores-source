@@ -6,11 +6,17 @@ import { skyUniformFor } from '../sky/skyUniform.ts';
 import { DungeonDrawers } from './dungeonDrawers.ts';
 import { DARK_RGB } from './dungeonScene.ts';
 import { DrainView } from './drain.ts';
-import type { DungeonLayout } from './dungeonLayout.ts';
+import { landsAfter } from './dungeonCollapses.ts';
+import type { Box, DungeonLayout } from './dungeonLayout.ts';
+import type { CollapseLaid } from './dungeonPieces.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { STOREYED } from './dungeonMap/mapStoreys.test.ts';
 import type { FigureView } from './figureView.ts';
 import type { Foot, FootFrame } from './foot.ts';
+import { countingGpu } from '../gpuForTests.ts';
+import { Stack } from '../ui/stack.ts';
+import { ReelPlayer } from './reels/reelPlayer.ts';
+import { drawnAtOnce } from './reels/reelsForTests.ts';
 
 test('each frame writes the sky it is drawn under: a dungeon entered straight from a run draws under none of the run', () => {
   // A device whose every call answers another such stand-in, but a pipeline built off the frame, which never comes.
@@ -88,7 +94,7 @@ test("low health's grey edge drains a run's frame and a dungeon's as it drains t
   }
 });
 
-test('a player who falls with the map open has it shut, so the death screen shows', () => {
+test('a player who falls with the map open has it shut, so the death screen shows; so has one as a reel takes the view', async () => {
   const stand: object = new Proxy(function stub() {}, {
     get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => 0 : stand),
     apply: () => stand,
@@ -119,9 +125,77 @@ test('a player who falls with the map open has it shut, so the death screen show
     const fallen = { ...standing, fallen: true, otherPlayers } as unknown as Foot;
     drawers.draw(fallen, shown, { width: 64, height: 36 }, 1, fight, undefined, {}, null, you);
     assert.equal(DUNGEON_MAP.open, false);
+    // Thule's orders, as Hask falls with the map up: its black would stand behind the map, held there.
+    DUNGEON_MAP.toggle();
+    const reels = new ReelPlayer({
+      ...{ gpu: countingGpu().gpu, stack: new Stack(), reels: { only: { who: 'teller', plates: [] } } },
+      screen: {
+        ...{ fade: () => {}, bars: () => {}, showLoading: () => {}, showSkip: () => {} },
+        ...{ skipClear: () => ({ width: 0, height: 0 }), holdTouches: () => {} },
+      },
+      cast: { speakers: {}, voices: {} },
+      soundOut: () => null,
+      viewSize: () => ({ width: 64, height: 36 }),
+      draw: drawnAtOnce,
+      view: () => ({ draw: () => undefined, destroy: () => undefined }),
+    });
+    const played = reels.playReel('only');
+    const alive = { ...standing, fallen: false, otherPlayers } as unknown as Foot;
+    drawers.draw(alive, shown, { width: 64, height: 36 }, 1, fight, undefined, {}, null, you);
+    assert.equal(DUNGEON_MAP.open, false, 'shut as the reel takes the view');
+    reels.stop();
+    await played;
   } finally {
     DUNGEON_MAP.leave();
   }
+});
+
+test('what comes down shakes the view of a player whose feet stand near it, wherever the camera hangs over them', () => {
+  const stand: object = new Proxy(function stub() {}, {
+    get: (_target, key) => (key === 'then' ? undefined : key === Symbol.toPrimitive ? () => 0 : stand),
+    apply: () => stand,
+  });
+  const gpu = { device: stand, context: stand, format: 'bgra8unorm' } as unknown as Gpu;
+  const figures = { drawInto: () => undefined } as unknown as FigureView;
+  const drawers = new DungeonDrawers(gpu, figures, new Promise(() => undefined), () => null);
+  // A chandelier hung 3.2 m over a cell of a room 4.4 m tall, the cell it crushes.
+  const ring: Box = [4.1, 4.1, 5.5, 5.5, 3.2, 3.65];
+  const collapse: CollapseLaid = {
+    kind: 6,
+    room: 0,
+    box: ring,
+    fall: null,
+    crushed: [3.2, 3.2, 6.4, 6.4, 0, 4.4],
+    pillar: null,
+  };
+  const layout = {
+    ...STOREYED,
+    name: 'The Test Halls',
+    arrival: { x: 1.6, y: 1.6, bearing: 0 },
+    portal: { x: 18, y: 1.6, side: 0, width: 2, height: 3 },
+    rooms: [{ storey: 0 }, { storey: 1 }],
+    end: 1,
+    breakables: [[6, ring, 0]],
+    collapses: [collapse],
+  } as unknown as DungeonLayout;
+  const shaken: number[] = [];
+  const foot = (broken: number[]) =>
+    ({
+      held: { cache: null, encounter: null, broken },
+      finds: { drawn: [] },
+      dungeon: { ask: { dungeon: 'test halls' }, layout },
+      tremor: (trauma: number) => void shaken.push(trauma),
+    }) as unknown as Foot;
+  // The player 2 m from the ring's floor; the camera 30 m over their feet, far above the room's ceiling.
+  const carried = { left: null, feet: [4.8, 6.8, 0] as const };
+  const shot = { eye: [4.8, 6.8, 30], yaw: 0, pitch: 0, fov: 1, near: 0.1, far: 500 } as const;
+  const shown = { figures: [], shot } as unknown as FootFrame;
+  const fight = { under: { drawInto: () => undefined }, over: { drawInto: () => undefined } };
+  const size = { width: 64, height: 36 };
+  drawers.draw(foot([]), shown, size, 1, fight, undefined, {}, carried);
+  drawers.draw(foot([1]), shown, size, 2, fight, undefined, {}, carried);
+  drawers.draw(foot([1]), shown, size, 2 + landsAfter(collapse) + 0.02, fight, undefined, {}, carried);
+  assert.ok(shaken.length > 0 && shaken.every((trauma) => trauma > 0.1), `shaken as it lands: ${shaken.join(', ')}`);
 });
 
 test("a candle piece placed in a home burns the game's fire indoors in the home's scene, theirs alone; a held one none", async () => {
@@ -169,7 +243,11 @@ test("a candle piece placed in a home burns the game's fire indoors in the home'
     const placed = { piece: 'votive-rack', x: 2, y: 3, z: 0, turn: 0, size: 1 };
     // As the game draws a home each frame: the room's props set, then drawn by the run's drawers, which draw them.
     const frame = () => {
-      props.set([shellProp('home'), pieceProp(placed), pieceProp({ ...placed, x: 4 }, [0.2, 0.9, 0.3])]);
+      props.set([
+        shellProp({ kind: 'home', key: 'west-1' }),
+        pieceProp(placed),
+        pieceProp({ ...placed, x: 4 }, [0.2, 0.9, 0.3]),
+      ]);
       drawers.drawRun(shown, size, 1, fight, props);
       const last = handed.at(-1) ?? [];
       for (const drawer of last)

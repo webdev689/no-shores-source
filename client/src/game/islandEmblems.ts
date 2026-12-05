@@ -4,10 +4,10 @@
 // fades toward its foot, so it sinks into the ground under the tile's words.
 import { disc, dot, line, makeSheet, patternOn, shape, type Sheet } from '../art/sheet.ts';
 
-/** The kinds of emblem: the port's anchor, the Playlist's crest, a patrol zone's snowy peaks and pennant, an Elite
+/** The kinds of emblem: the port's anchor, the Playlist's crest, the Explore tile's snowy peaks and pennant, an Elite
  *  Dungeon's door under its chevron between braziers, a region's dungeon's door, the outposts' banner over a palisade,
  *  and the story's open book. */
-export type Emblem = 'port' | 'playlist' | 'patrol' | 'elite' | 'dungeon' | 'outpost' | 'story';
+export type Emblem = 'port' | 'playlist' | 'peaks' | 'elite' | 'dungeon' | 'outpost' | 'story';
 
 /** A metal's ramp: its outline, shade, body, lit face and highlight. */
 type Ramp = readonly [string, string, string, string, string];
@@ -140,8 +140,8 @@ function crest(pen: Pen): void {
   round(pen, 0.5, 0.17, 0.045, LIGHT);
 }
 
-/** A patrol zone's peaks: a great one and a lesser before it, under snow, a pennant on the lesser summit, on a line of
- *  ground. */
+/** The Explore tile's peaks: a great one and a lesser before it, under snow, a pennant on the lesser summit, on a line
+ *  of ground. */
 function peaks(pen: Pen): void {
   poly(
     pen,
@@ -441,7 +441,7 @@ function book(wide: Pen): void {
 const DRAWN: Readonly<Record<Emblem, (pen: Pen) => void>> = {
   port: anchor,
   playlist: crest,
-  patrol: peaks,
+  peaks,
   elite: eliteDoor,
   dungeon: door,
   outpost: banner,

@@ -1,7 +1,7 @@
 ---
 type: claude-calls
 date: 2026-12-02
-status: in force
+status: replaced
 ---
 # The Saltgrass Downs' EDZ Pass as Claude Builds It
 
@@ -31,3 +31,5 @@ what changes here changes on every island alike.
 | What is unchanged | What a body meets (the props' parts read DFO's open shape), the meadow's density ([[The Meadow Grows Half as Thick]]), the trees each biome grows, and the hamlet's windows at night | The owner's own decisions, the server's rules, and a new tree for chalk downland would need a flora bake |
 
 Links: [[Game]], [[Cities]], [[Forged Models]], [[Nature]], [[Layouts]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Saltgrass Downs goes.

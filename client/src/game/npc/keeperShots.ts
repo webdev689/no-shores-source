@@ -6,7 +6,7 @@ import type { GearState } from '../../network/gearMessages.ts';
 import { ARRIVED, GEAR, LETTERS } from '../journalShots.ts';
 import { menuShot } from '../mountShots.ts';
 import { COUNTERS, QUESTS } from '../quests/questBook.ts';
-import { giftNotice, houseGiftNotice } from '../quests/questNews.ts';
+import { giftNotice, giftsBetween, houseGiftNotice, type Kept } from '../quests/questNews.ts';
 import { bookCard, questCardNode } from '../quests/questCard.ts';
 import { type Notice, Obtained, obtainedLayer } from '../obtained.ts';
 import type { Node } from '../../ui/node.ts';
@@ -34,11 +34,11 @@ const OFFERED: GearState = {
 };
 /** The round acquired, the Weaponsmith and the Armorsmith heard. */
 const ACQUIRED: GearState = { ...OFFERED, quest: { ...OFFERED.quest!, counts: [1, 1, 0, 0, 0, 0, 0], offered: 0 } };
-/** Pledged to the Lamplighters a moment ago: Maren Hale offers their road. */
-const ROAD: GearState = {
+/** Pledged to the Lamplighters a moment ago: Maren Hale offers their quest. */
+const HOUSE_QUEST: GearState = {
   ...GEAR,
   quest: {
-    quest: place('lamplighters'),
+    quest: place('lamplighters-quest'),
     task: 0,
     counts: [],
     done: [1, 0, 0, 0],
@@ -50,7 +50,7 @@ const ROAD: GearState = {
 
 export const weaponsmithOffer = menuShot('weaponsmith', OFFERED);
 export const weaponsmithAcquired = menuShot('weaponsmith', ACQUIRED);
-export const lamplightersOffer = menuShot('lamplighters', ROAD);
+export const lamplightersOffer = menuShot('lamplighters', HOUSE_QUEST);
 export const lamplightersPlain = menuShot('lamplighters', GEAR);
 export const armorsmithShot = menuShot('armorsmith', ARRIVED);
 export const mageShot = menuShot('mage', GEAR);
@@ -95,7 +95,19 @@ export const journalCard = (): Node => {
 const ATHERIC_READY: GearState = { ...GEAR, level: 24, athericBounties: [] };
 export const armorsmithAtheric = menuShot('armorsmith', ATHERIC_READY);
 export const mageAtheric = menuShot('mage', ATHERIC_READY);
-/** The Storm-Split Stave found as the Spire filled, told at the foot as the cold lantern is in its passages. */
+/** The Storm-Split Stave found as the Spire filled, told at the foot. */
 const STAVE = { id: 'gullwing', step: 0, count: 0, finished: false };
 const [STAVE_NOTICE] = lootNotices(gainsOf(ATHERIC_READY, { ...ATHERIC_READY, athericBounties: [STAVE] }));
 export const staveNotice = withNotice('journal', { ...ATHERIC_READY, athericBounties: [STAVE] }, STAVE_NOTICE!);
+
+/** Pledged to the Stormcallers on their quest, what the Storm's quest earned as `earned` holds it. */
+const STORM_QUEST = (earned: number): Kept => ({
+  ...{ quest: place('stormcallers-quest'), task: taskOf('stormcallers-quest', 'the-horde'), done: [1, 0, 0, 0] },
+  ...{ counts: [], fails: [], figures: [], offered: 0, pledge: 1, aurem: 0, choices: [], houseGifts: 0 },
+  earned: [earned, 0, 0],
+});
+const [ART_NOTICE] = giftsBetween(STORM_QUEST(0), STORM_QUEST(0b001));
+const [TENET_NOTICE] = giftsBetween(STORM_QUEST(0b001), STORM_QUEST(0b011));
+/** The Storm's Art given as its glass wakes, and its first Tenet as its first boss falls, told at the foot. */
+export const artGivenNotice = withNotice('journal', GEAR, ART_NOTICE!);
+export const tenetGivenNotice = withNotice('journal', GEAR, TENET_NOTICE!);

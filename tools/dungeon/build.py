@@ -1,16 +1,17 @@
-"""Builds every dungeon style's modules in Blender, checks each against its envelope, and writes the packs.
+"""Builds every dungeon style's modules in Blender, and the CC0 picks', checks each against its envelope, and writes
+the packs.
 
-    <python with bpy> -I tools/dungeon/build.py --out DIR [--style S ...] [--preview [flat]] [--pictures DIR]
+    <python with bpy> -I tools/dungeon/build.py --out DIR [--style S ...] [--cc0 DIR] [--preview [flat]] [--pictures D]
 
-For each style (all of kits.json's, and its passage pack, by default) it runs styles/<style>.py's build(kit),
-refuses a missing or extra name, and checks every module (envelope.py). It writes DIR/<style>.modules for each style
-that passes, DIR/modules.blend with every style in a collection of its own, and with --preview
-DIR/previews/<style>.png: in the game's pictures by torchlight (from --pictures, else painted by previewPictures.ts
-into DIR/pictures), or flat parts. It fails listing every problem. Point --out outside the repository: packs, models and
-renders are kept out of git.
+Each style (all of kits.json's and cc0, by default) is built (styles/<style>.py, or cc0_build.py over
+the picks as the mirror holds them, kept in --cc0's folder for the next build) and checked (envelope.py). It writes
+DIR/<style>.modules for each that passes, DIR/modules.blend, and with --preview DIR/previews/<sheet>.png by torchlight
+in the pictures from --pictures (else painted by previewPictures.ts) or in flat parts. It fails listing every problem.
+Point --out outside the repository: packs, models and renders are kept out of git.
 """
 import argparse
 import importlib
+import math
 import os
 import subprocess
 import sys
@@ -23,6 +24,8 @@ sys.path.insert(0, HERE)
 import bpy  # noqa: E402
 
 import catalog  # noqa: E402
+import cc0_build  # noqa: E402
+import cc0_files  # noqa: E402
 import envelope  # noqa: E402
 import export  # noqa: E402
 import kit  # noqa: E402
@@ -86,18 +89,48 @@ def build_style(style):
     return modules, triangles, problems
 
 
+def build_cc0(folder):
+    """The CC0 picks' modules (cc0_build.py), their triangles, and the problems with them."""
+    modules, problems = cc0_build.build(folder)
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    triangles = {}
+    for module, item in modules.items():
+        try:
+            triangles[module] = export.gather(item, depsgraph)
+        except ValueError as refusal:
+            problems.append(str(refusal))
+            continue
+        problems += envelope.cc0_problems(module, catalog.CC0_MODULES[module],
+                                          [[corner[0] for corner in corners] for corners in triangles[module]],
+                                          [corners[0][3] for corners in triangles[module]])
+    return modules, triangles, problems
+
+
+def sheets_of(style, modules, kind):
+    """The contact sheets a pack makes, each (its name, the style whose pictures it wears or None for flat parts, its
+    modules): a CC0 piece has a sheet in each style its pick fits."""
+    if style != catalog.CC0 or kind == 'flat':
+        return [(style, style if kind == 'pictures' else None, modules)]
+    picks = cc0_files.picks()
+    fits = {module: picks[catalog.CC0_MODULES[module]['pick']]['styles'] for module in modules}
+    return [(f'{style}.{each}', each, {module: item for module, item in modules.items() if each in fits[module]})
+            for each in catalog.STYLES if any(each in found for found in fits.values())]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--out', required=True, help='the folder to write into, outside the repository')
-    parser.add_argument('--style', action='append', choices=list(catalog.PACKS),
-                        help='a style, or passage (repeat for more)')
+    parser.add_argument('--style', action='append', choices=[*catalog.PACKS, catalog.CC0],
+                        help='a style or cc0 (repeat for more)')
+    parser.add_argument('--cc0', help='a folder of the CC0 picks as the mirror names them; one missing is fetched '
+                        'and kept there')
     parser.add_argument('--preview', nargs='?', const='pictures', choices=['pictures', 'flat'],
                         help="render a contact sheet a style, in the game's pictures (the default) or flat parts")
     parser.add_argument('--pictures', help="previewPictures.ts's folder, for pictures of another climate or season")
     args = parser.parse_args()
     out = os.path.abspath(args.out)
     os.makedirs(out, exist_ok=True)
-    styles = args.style or list(catalog.PACKS)
+    styles = args.style or [*catalog.PACKS, catalog.CC0]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     problems, built = [], {}
     for style in styles:
@@ -106,7 +139,7 @@ def main():
         stale = os.path.join(out, f'{style}.modules')
         if os.path.exists(stale):
             os.remove(stale)
-        modules, triangles, found = build_style(style)
+        modules, triangles, found = build_cc0(args.cc0) if style == catalog.CC0 else build_style(style)
         problems += found
         built[style] = (modules, triangles)
         if not found:
@@ -121,18 +154,19 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(out, 'modules.blend'), compress=True)
     if args.preview:
         folder = args.pictures or os.path.join(out, 'pictures')
+        sheets = [sheet for style, (modules, _) in built.items() for sheet in sheets_of(style, modules, args.preview)]
         if args.preview == 'pictures' and not args.pictures:
             painter = ['node', os.path.join(HERE, 'previewPictures.ts'), folder]
-            painted = dict.fromkeys(catalog.PASSAGE_PICTURES if style == catalog.PASSAGE else style for style in styles)
-            subprocess.run(painter + [word for style in painted for word in ('--style', style)], check=True)
-        for style, (modules, triangles) in built.items():
-            counts = {module: len(triangles.get(module, ())) for module in modules}
-            pictures = None
-            if args.preview == 'pictures':
-                worn = catalog.PASSAGE_PICTURES if style == catalog.PASSAGE else style
-                pictures = preview.read_pictures(os.path.join(folder, f'{worn}.pictures'))
-            path = preview.sheet(style, modules, counts, os.path.join(out, 'previews'), pictures)
-            print(f'{style}: {path}', flush=True)
+            painted = dict.fromkeys(worn for _, worn, _ in sheets)
+            subprocess.run(painter + [word for worn in painted for word in ('--style', worn)], check=True)
+        # A CC0 piece's front is to the north and the sheets' camera stands south-east: each turns to show it.
+        for item in built.get(catalog.CC0, ({}, {}))[0].values():
+            item.rotation_euler.z = math.pi
+        counts = {module: len(found) for _, triangles in built.values() for module, found in triangles.items()}
+        for name, worn, modules in sheets:
+            pictures = preview.read_pictures(os.path.join(folder, f'{worn}.pictures')) if worn else None
+            path = preview.sheet(name, modules, counts, os.path.join(out, 'previews'), pictures)
+            print(f'{name}: {path}', flush=True)
     if problems:
         sys.exit('\n'.join([f'{len(problems)} problem(s):'] + problems))
 

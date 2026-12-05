@@ -118,7 +118,7 @@ test('the Roster lists those in the same room beside the company, each with wher
   const { player, play, kept, tokens, ask } = await world('Ada', 'Ben', 'Cal');
   await play('Ada', 'node-overlook-social', 12);
   await play('Ben', 'node-overlook-social', 9, 'saltwarden');
-  await play('Cal', 'node-saltgrass--elite');
+  await play('Cal', 'node-hollow--elite');
   const guest = (await ask('POST', '/v1/guest')).body['token'] as string;
   const held = await kept.claim(guest, 'node-overlook-social:guest');
   await kept.save(held?.account ?? '', 'node-overlook-social:guest', '{}', '{}');
@@ -135,8 +135,8 @@ test('the Roster lists those in the same room beside the company, each with wher
   assert.equal(roster.nearby[0]?.title, 'saltwarden', 'the title Ben wears');
   assert.equal(roster.guests, 1, 'a guest is counted, not named');
   assert.equal(await kept.present(tokens['Cal'] ?? '', 'sea'), true);
-  const cal = await kept.claim(tokens['Cal'] ?? '', 'node-saltgrass--elite:Cal');
-  await kept.release(cal?.account ?? '', 'node-saltgrass--elite:Cal', null, null);
+  const cal = await kept.claim(tokens['Cal'] ?? '', 'node-hollow--elite:Cal');
+  await kept.release(cal?.account ?? '', 'node-hollow--elite:Cal', null, null);
   await player('Ada').ask('friend/ask', { name: 'Cal' });
   await player('Cal').ask('friend/accept', { name: 'Ada' });
   assert.deepEqual((await player('Ada').roster()).friends[0]?.place, 'sea', 'at sea, as the sea room says');
@@ -366,7 +366,7 @@ test('a player who leaves the sea stays in the company until away ten minutes', 
 
 test('where a player is shows to no one they did not let: not to whom they asked, nor to a guild inviting them', async () => {
   const { player, play } = await world('Ada', 'Ben', 'Cal');
-  await play('Ben', 'node-saltgrass');
+  await play('Ben', 'node-hollow');
   await player('Ada').ask('friend/ask', { name: 'Ben' });
   assert.deepEqual(names((await player('Ada').roster()).asked), ['Ben']);
   assert.equal((await player('Ada').roster()).asked[0]?.place, null);
@@ -377,11 +377,11 @@ test('where a player is shows to no one they did not let: not to whom they asked
 
 test('one blocked sees the blocker as a stranger does, so the block shows nowhere', async () => {
   const { player, play } = await world('Ada', 'Ben', 'Cal');
-  await play('Ada', 'node-saltgrass');
+  await play('Ada', 'node-hollow');
   await player('Ada').ask('guild/found', { name: 'The Saltwake', tag: 'SWK' });
   await player('Ada').ask('guild/invite', { name: 'Ben' });
   await player('Ben').ask('guild/accept', { tag: 'SWK' });
-  assert.equal((await player('Ben').details('Ada')).body.place, 'node-saltgrass', 'a guildmate sees where');
+  assert.equal((await player('Ben').details('Ada')).body.place, 'node-hollow', 'a guildmate sees where');
   await player('Ada').ask('block', { name: 'Ben' });
   const [blocked, stranger] = [await player('Ben').details('Ada'), await player('Cal').details('Ada')];
   assert.equal(blocked.status, 200);

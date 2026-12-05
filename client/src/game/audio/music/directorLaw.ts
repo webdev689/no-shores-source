@@ -6,8 +6,7 @@
 // boss's fall or waking and a fight won are stings. The story tells it what to play. Pure: the game's state, the memory
 // and a die in, the mood, the score and any sting out; the director plays them on bar lines.
 
-import { PUBLIC_CLIMAX } from '../../../rules/roster.ts';
-import type { BreachSong, HeardBreach } from '../../../combat/publicBanner.ts';
+import type { BreachSong, HeardBreach } from '../../../combat/banner.ts';
 import type { Climate, Place } from '../place.ts';
 import type { Role } from './score.ts';
 import type { SeaSong } from './seaScore.ts';
@@ -39,8 +38,8 @@ export const BOSS_SCORES: Readonly<Record<string, Boss>> = {
   'The Steward': 'steward',
 };
 
-/** A Breach's song and how the music hears it, as the page shows it (publicBanner.ts). */
-export type { BreachSong, HeardBreach } from '../../../combat/publicBanner.ts';
+/** A Breach's song and how the music hears it, as the page shows it (banner.ts). */
+export type { BreachSong, HeardBreach } from '../../../combat/banner.ts';
 
 /** A boss score's part: a phase by the boss's health, or its last stand. */
 export type BossPart = 1 | 2 | 3 | 'last';
@@ -124,7 +123,8 @@ export interface Hearing {
   readonly sky: HeardSky | null;
   /** What the story asks, while it plays; never outside it. */
   readonly story?: StoryHeard;
-  /** The least mood a public event holds the player to, on its ground while it runs. */
+  /** The least mood the place holds the player to: an Elite Dungeon's while a seal runs or its Court is woken, a
+   *  Breach's Ways once a Watcher has seen the company. */
   readonly least?: Mood;
   /** An Elite Dungeon's Court: the part its Boss's score plays, by its wards broken, short of its last stand. */
   readonly part?: number;
@@ -420,10 +420,7 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
   const kept = memory.boss;
   const alive = (foe: HeardFoe) => foe.health > 0;
   const bossFoe = foes.find(
-    (foe) =>
-      (foe.rank >= BOSS || PUBLIC_CLIMAX.has(foe.name)) &&
-      alive(foe) &&
-      (foe.engaged || (foe.id === kept?.id && foe.alert >= ALERT)),
+    (foe) => foe.rank >= BOSS && alive(foe) && (foe.engaged || (foe.id === kept?.id && foe.alert >= ALERT)),
   );
   let boss = kept;
   if (bossFoe) {
@@ -462,7 +459,7 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
       : clock - lastDanger < TENSION_HOLD_S
         ? 'tension'
         : 'silent';
-  // On an island (a patrol zone, a dungeon), danger alone leaves room for silence (`ARRIVAL_HUSH_S`).
+  // On an island (its land, a dungeon), danger alone leaves room for silence (`ARRIVAL_HUSH_S`).
   const island = place.kind === 'island' && !breach;
   const ground = `${place.kind}:${'climate' in place ? place.climate : ''}:${hearing.below === true}`;
   const arrivedAt = ground === memory.ground ? memory.arrivedAt : clock;

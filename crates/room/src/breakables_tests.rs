@@ -1,4 +1,4 @@
-//! The hidden vault's cracked walls in a patrol's dungeon room: solid to a body, a shot and a look while they stand,
+//! The hidden vault's cracked walls in a dungeon's room: solid to a body, a shot and a look while they stand,
 //! broken by a player's swing, arrow or ball and never by a foe's blow, the vault's chest shut until one is broken
 //! and paying the hidden vault's grade, and the walls standing again as the chests are drawn again, once no one
 //! stands in the vault or in a wall's place. Each Art that strikes breaks one too, on the Test Ground.
@@ -12,12 +12,12 @@ use combat::sight::{bearing, clear_line};
 use dungeon::{CELL_M, Dungeon, JAMB_DEPTH_M};
 use movement::Terrain;
 
-const PATROL: &str = "saltgrass-downs";
+const KEY: &str = "saltgrass-downs";
 
-/// A patrol's first dungeon's room with a player in it, its foes all fallen; its laid dungeon.
+/// A test key's first dungeon's room with a player in it, its foes all fallen; its laid dungeon.
 fn dungeon_room() -> (Room, Dungeon, PlayerId) {
-    let mut room = Room::dungeon(PATROL, 0, Some((5, 9))).expect("a dungeon");
-    let (seed, style) = dungeon::of_patrol(PATROL, 0);
+    let mut room = crate::test_dungeons::shared(KEY, 0, Some((5, 9))).expect("a dungeon");
+    let (seed, style) = crate::test_dungeons::drawn(KEY, 0);
     let player = room.join().expect("space");
     room.tick();
     for found in room.foes.values_mut() {
@@ -74,7 +74,7 @@ fn a_cracked_wall_walls_a_body_a_shot_and_a_look_until_a_players_swing_breaks_it
     let (mut room, laid, player) = dungeon_room();
     let (wall, before, behind) = before_and_behind(&laid);
     let walls = room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wall).count();
-    assert_eq!(walls, laid.hidden_walls().len(), "a breakable for each wall");
+    assert_eq!(walls, laid.hidden_walls().len() + laid.alcove_walls().len(), "a breakable for each wall");
     assert!(room.finds.breakables.hidden_shut());
     assert!(!clear_line(&room.blocks, &room.floor, chest(before), chest(behind)), "no look through it");
     assert!(room.floor.walled_at((before[0], before[1]), (wall[0], wall[1]), before[2]), "no body into it");
@@ -152,7 +152,7 @@ fn walls_stand_again_as_the_chests_are_drawn_again_but_never_on_a_body_nor_while
     let (wall, before, behind) = before_and_behind(&laid);
     room.finds.breakables.list[0].standing = false;
     if let Floor::Dungeon(ground) = &mut room.floor {
-        ground.set_down(room.finds.breakables.list[0].solid, true);
+        ground.set_down(room.finds.breakables.list[0].solid.expect("a wall's solid"), true);
     }
     for (at, stands) in [(wall, false), (behind, false), (before, true)] {
         stand(&mut room, player, at, wall);
@@ -217,9 +217,11 @@ fn every_art_that_strikes_breaks_what_it_reaches_and_one_that_heals_does_not() {
         room.finds.breakables.list.push(Breakable {
             kind: Kind::Wood,
             at,
-            solid: usize::MAX,
+            solid: None,
             standing: true,
             waits: false,
+            behind: None,
+            crushed: None,
         });
         wearing(&mut room, player, art, &[]);
         cast(&mut room, player, spell, aim, 240);
@@ -257,17 +259,26 @@ fn opening_the_hidden_vaults_chest_pays_its_grade_and_the_walls_books_first_chap
 }
 
 #[test]
-fn a_dungeons_light_props_smash_never_in_an_elite_dungeons_seals_or_court_and_its_heavy_ones_never() {
+fn a_dungeons_wooden_props_smash_whatever_their_size_never_in_an_elite_dungeons_seals_or_court_and_stone_never() {
     let (room, laid, _) = dungeon_room();
     let props: Vec<&Breakable> = room.finds.breakables.list.iter().filter(|each| each.kind == Kind::Wood).collect();
     assert!(!props.is_empty(), "crates, chairs and tables smash");
     assert_eq!(room.finds.breakables.list[0].kind, Kind::Wall, "the hidden vault's walls first");
     let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
-    for (_, _, prop) in ground.breakables().filter(|(kind, _, _)| *kind == Kind::Wood) {
-        let model = laid.props[prop.expect("a prop's")].model;
-        assert!(dungeon::models::smashed(model), "{model} is light");
-        assert!(dungeon::models::holder(model).is_none_or(|_| dungeon::models::smashed(model)));
+    let wood: Vec<usize> = ground
+        .breakables()
+        .filter(|(kind, _, _)| *kind == Kind::Wood)
+        .map(|(_, _, prop)| prop.expect("a prop's"))
+        .collect();
+    for &prop in &wood {
+        let model = laid.props[prop].model;
+        assert!(dungeon::models::wooden(model), "{model} is wooden");
     }
+    // Every wooden piece standing a solid smashes, a heavy one as a light one, but one bearing its light.
+    let every: Vec<usize> = (0..laid.props.len()).filter(|&prop| laid.smashes(&laid.props[prop])).collect();
+    assert_eq!(wood, every, "each wooden piece breaks, and only those");
+    let heavy = wood.iter().filter(|&&prop| !dungeon::models::smashed(laid.props[prop].model)).count();
+    assert!(heavy > 0, "{heavy} heavy pieces smash: tables, wardrobes and beds");
     let elite = gear::activities::elite_dungeons().next().expect("an Elite Dungeon");
     let room = crate::encounters::encounters_tests::elite_room(elite.id);
     let laid = crate::encounters::encounters_tests::laid_dungeon(elite.id);
@@ -283,18 +294,23 @@ fn a_dungeons_light_props_smash_never_in_an_elite_dungeons_seals_or_court_and_it
 #[test]
 fn a_players_swing_smashes_a_crate_which_walls_no_one_after_and_a_searchable_one_pays_its_search_once() {
     let (mut room, _, player) = dungeon_room();
+    // Beside a prop, 0.5 m past its west side, facing it: the first whose west side stands open, walked up to.
+    let beside_of = |at: &[f64; 6]| [at[0] - 0.5 - movement::TUNING.radius, f64::midpoint(at[1], at[3]), at[4]];
+    let open = |at: &[f64; 6]| {
+        let [x, y, z] = beside_of(at);
+        !room.floor.walled_at((x - 1.0, y), (x, y), z)
+    };
     let (number, crate_box) = room
         .finds
         .breakables
         .list
         .iter()
         .enumerate()
-        .find(|(_, each)| each.kind == Kind::Wood)
+        .find(|(_, each)| each.kind == Kind::Wood && open(&each.at))
         .map(|(number, each)| (number, each.at))
         .expect("a prop that smashes");
     let middle = [f64::midpoint(crate_box[0], crate_box[2]), f64::midpoint(crate_box[1], crate_box[3]), crate_box[4]];
-    // Beside it, 0.5 m past its west side, facing it.
-    let beside = [crate_box[0] - 0.5 - movement::TUNING.radius, middle[1], crate_box[4]];
+    let beside = beside_of(&crate_box);
     assert!(room.floor.walled_at((beside[0], beside[1]), (middle[0], middle[1]), beside[2]), "solid while it stands");
     stand(&mut room, player, beside, middle);
     let striker = *room.fighter(player).expect("in");
@@ -359,35 +375,37 @@ fn a_smashed_prop_stands_again_with_the_chests_but_never_round_a_foe_standing_in
 }
 
 #[test]
-fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or_a_kept_room_nor_closing_a_path() {
+fn pots_urns_and_barrels_stand_in_corners_by_style_clear_of_the_way_doorways_kept_rooms_spaces_and_paths() {
     let (mut pots, mut barrels) = (0, 0);
-    for number in 0..dungeon::PER_PATROL {
-        let room = Room::dungeon(PATROL, number, Some((5, 9))).expect("a dungeon");
-        let (seed, style) = dungeon::of_patrol(PATROL, number);
+    for number in 0..crate::test_dungeons::DRAWN {
+        let room = crate::test_dungeons::shared(KEY, number, Some((5, 9))).expect("a dungeon");
+        let (seed, style) = crate::test_dungeons::drawn(KEY, number);
         let laid = Dungeon::forge(seed, style);
         let Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
-        let (arrival, _) = laid.arrival();
-        let from = [arrival[0], arrival[1], room.floor.height_at(arrival[0], arrival[1])];
         for (kind, at, _) in ground.breakables().filter(|(kind, _, _)| matches!(kind, Kind::Clay | Kind::Barrel)) {
             let middle = [f64::midpoint(at[0], at[2]), f64::midpoint(at[1], at[3]), at[4]];
             let cell = laid.cell_at(middle);
             let owner = laid.room_at(cell).expect("in a room");
             assert!(owner != laid.way_in.room && owner != laid.end() && !laid.vaults.contains(&owner), "{owner}");
-            assert!(!laid.main_way.contains(&cell) && laid.frames.iter().all(|frame| frame.cell != cell));
+            assert!(!laid.set_apart(owner), "none on a great space's floor or in an arena: {owner}");
+            // An alcove's one cell is its doorway's.
+            let alcove = laid.alcoves.contains(&owner);
+            assert!(!laid.main_way.contains(&cell) && (alcove || laid.frames.iter().all(|frame| frame.cell != cell)));
             let style = laid.looks[laid.rooms[owner].look].key;
             if style == "mines" {
                 assert!(kind == Kind::Barrel || at[5] - at[4] < 0.6, "the mines' are mostly barrels");
             }
-            if ["crypt", "sanctum", "barrow"].contains(&style) {
+            if ["crypt", "sanctum"].contains(&style) {
                 assert_eq!(kind, Kind::Clay, "{style}: clay");
             }
             if kind == Kind::Barrel { barrels += 1 } else { pots += 1 }
         }
-        // Every room the walk reaches is still reached on the navmesh from the way in.
-        for (number, found) in laid.rooms.iter().enumerate().filter(|(number, _)| Some(*number) != laid.hidden) {
+        // Every room the walk reaches is still reached on the navmesh from the way in, or from past a great space.
+        let walked = |(number, found): &(usize, &dungeon::Room)| Some(*number) != laid.hidden && found.walk != u32::MAX;
+        for (number, found) in laid.rooms.iter().enumerate().filter(walked) {
             let reached = found.cells.iter().any(|&cell| {
-                let [x, y, z] = laid.standing_point(cell);
-                room.nav.nearest_point([x, y, z]).is_some_and(|near| room.nav.find_path(from, near).is_some())
+                let near = room.nav.nearest_point(laid.standing_point(cell));
+                near.is_some_and(|near| crate::dungeon_room::dungeon_room_tests::walked_to(&room, &laid, near))
             });
             assert!(reached, "room {number} reached past its pots");
         }
@@ -398,12 +416,13 @@ fn pots_urns_and_barrels_stand_in_corners_by_style_never_on_the_way_a_doorway_or
 #[test]
 fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble() {
     let (mut bearing_smashable, mut kept) = (0, 0);
-    for patrol in ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"] {
-        for number in 0..dungeon::PER_PATROL {
-            let (seed, style) = dungeon::of_patrol(patrol, number);
+    for key in ["saltgrass-downs", "lion-grasslands", "whitewind-tundra", "bogmire-sloughs", "ochre-wastes"] {
+        for number in 0..crate::test_dungeons::DRAWN {
+            let (seed, style) = crate::test_dungeons::drawn(key, number);
             let laid = Dungeon::forge(seed, style);
             let ground = crate::dungeon_ground::DungeonGround::of_room(&laid, &[]).expect("its ground");
-            let breaks: Vec<usize> = ground.breakables().filter_map(|(_, _, prop)| prop).collect();
+            let wood = ground.breakables().filter(|(kind, _, _)| *kind == Kind::Wood);
+            let breaks: Vec<usize> = wood.filter_map(|(_, _, prop)| prop).collect();
             let candles = laid.fixtures.iter().filter(|fixture| fixture.kind == dungeon::Kind::Candles);
             for fixture in candles {
                 let [x, y, z] = fixture.at;
@@ -415,8 +434,8 @@ fn a_table_bearing_candles_never_smashes_so_its_candles_never_burn_over_rubble()
                     })
                 });
                 let Some(under) = under else { continue };
-                bearing_smashable += usize::from(dungeon::models::smashed(laid.props[under].model));
-                assert!(!breaks.contains(&under), "{patrol} {number}: the piece under candles breaks");
+                bearing_smashable += usize::from(dungeon::models::wooden(laid.props[under].model));
+                assert!(!breaks.contains(&under), "{key} {number}: the piece under candles breaks");
                 kept += 1;
             }
         }

@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { arrivalFacing, bearingTo, type CityPlan, clearedBy, portOf, socialNode, windowRect } from './nodes.ts';
+import {
+  arrivalFacing,
+  bearingTo,
+  type CityPlan,
+  clearedBy,
+  isCitySocial,
+  isExploreHub,
+  portOf,
+  socialNode,
+  windowRect,
+} from './nodes.ts';
 
 const plan: CityPlan = {
   id: 'overlook',
@@ -65,9 +75,22 @@ test('arriving in the social space faces out from the landmark; elsewhere inland
   };
   const facing = arrivalFacing(reaching, plan, null);
   assert.ok(Math.abs(Math.abs(facing) - Math.PI) < 1e-12, 'a ring reaching east still faces out over the spawns');
-  const downs = { ...social, id: 'downs', kind: 'patrol' as const, spawns: [[5000, 5000]] as const };
-  assert.ok(Math.abs(arrivalFacing(downs, plan, [4000, 5000]) - Math.PI / 2) < 1e-12, 'ashore from the west');
-  assert.equal(arrivalFacing(downs, null, null), 0);
+  const hollow = { ...social, id: 'hollow', kind: 'field' as const, spawns: [[5000, 5000]] as const };
+  assert.ok(Math.abs(arrivalFacing(hollow, plan, [4000, 5000]) - Math.PI / 2) < 1e-12, 'ashore from the west');
+  assert.equal(arrivalFacing(hollow, null, null), 0);
+});
+
+test('a town is a social space drawn on the land, and arriving in one faces in from its spawns to its middle', () => {
+  const social = socialNode(plan, 'continent-1');
+  const town = { ...social, id: 'underbough', spawns: [[4800, 5000]] as const, centre: [5000, 5000] as const };
+  assert.deepEqual(
+    [isExploreHub(town), isExploreHub(social), isExploreHub({ ...town, kind: 'field' })],
+    [true, false, false],
+  );
+  const kinds = [town, social, { ...social, kind: 'outpost' }];
+  assert.deepEqual(kinds.map(isCitySocial), [false, true, false], "a city's social space alone");
+  const facing = arrivalFacing(town, plan, [9000, 5000]);
+  assert.ok(Math.abs(facing - Math.PI / 2) < 1e-12, 'east, into the town, whatever the ship or the city');
 });
 
 test("the city's pads are cleared ground; the land beyond them is not", () => {

@@ -97,7 +97,7 @@ test('a point is found along the voyage where the nearest leg passes it, looking
 });
 
 test("the page's paces are the sea room's ladder, step for step, so no eased step is refused", () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = readFileSync(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

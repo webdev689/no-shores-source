@@ -10,11 +10,9 @@ export type Segment = readonly [Point2, Point2];
 
 /** A mark on the land: its glyph (landGlyphs.ts), where it stands, and what the map's table calls it. */
 /** What moves on the land's map, in the world: each other player in the room where they stand, and whether in the
- *  viewer's company (their nameplate's green, else its blue); and the zone's public event while it runs, at its ground,
- *  with its name and the time it has left. */
+ *  viewer's company (their nameplate's green, else its blue). */
 export interface MapMarks {
   readonly others: readonly { readonly at: Point2; readonly company: boolean }[];
-  readonly events: readonly { readonly at: Point2; readonly name: string; readonly clock: string }[];
   /** At sea, the hostile ships in the water the ship lies in. */
   readonly hostiles?: readonly { readonly at: Point2 }[];
 }
@@ -75,11 +73,6 @@ export interface LandSheet extends Relief {
     readonly loss?: boolean;
   }[];
   readonly marks: readonly LandMark[];
-  /** A patrol zone's landing zones where it has several, each named for the place nearest it, fast travelled to from
-   *  the map; the landing's first. */
-  readonly landings?: readonly { readonly name: string; readonly at: Point2 }[];
-  /** How much of it the map opens across, metres: 400 round the player unless said (the passages' web, whole). */
-  readonly span?: number;
 }
 
 /** The rise between two lines of the ground's relief, and between two index lines, metres. */

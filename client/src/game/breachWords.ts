@@ -1,15 +1,16 @@
 // What a Breach says on the page, from what its room says of it (`BreachSeen`), its plan and what the page counts of
-// it (`RunCounts`): its gate's banner in the patrol zone, for everyone there, with the companies inside; the encounter
+// it (`RunCounts`): its gate's banner in its zone, for everyone there, with the companies inside; the encounter
 // under way's banner in its run, with the Lodestone and the revives left; its place line; the call over the view
 // while the player must act; and its moments in words. Nothing here judges a rule: the words only say what the room
 // said.
-import type { Banner } from '../combat/publicBanner.ts';
+import type { Banner } from '../combat/banner.ts';
 import { BREACH_EVENT, BREACH_PHASE, type BreachSeen, RIFT, STONE } from '../network/breachMessages.ts';
 import type { FightEvent } from '../network/messages.ts';
 import type { BreachPlan } from './breachPlan.ts';
 import { TICKS_A_SECOND } from './hudLaw.ts';
 import { clockWords } from './tasks.ts';
 import { percentWords } from '../ui/percent.ts';
+import { inSentence } from '../inSentence.ts';
 
 type Point = readonly [number, number, number];
 
@@ -58,9 +59,6 @@ export function revivesWords(revives: number): string {
   if (revives < 0) return '';
   return revives === 0 ? 'No revives left' : `${revives} revive${revives === 1 ? '' : 's'} left`;
 }
-
-/** A name as a sentence carries it after a verb: "Enter the Drowned Vale". */
-export const inSentence = (name: string): string => name.replace(/^The /, 'the ');
 
 /** An encounter's name by its number; empty for none. */
 export const encounterName = (plan: BreachPlan, encounter: number): string => plan.encounters[encounter]?.name ?? '';

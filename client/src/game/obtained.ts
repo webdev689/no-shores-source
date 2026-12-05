@@ -1,7 +1,7 @@
 // What the player obtains, announced as Destiny 2's notice at the foot of the screen: a band
 // across the foot edged at its top by a thin cyan line, a round icon in a cyan ring, a title and a line (the key to
 // press on a keycap where there is one), and, dim at the far right, the key and what it opens. A keeper's gift, a
-// road's reward, a quest acquired, a step done, an Art, a Tenet or a fragment to choose, loot of the finest rarities
+// quest's reward, a quest acquired, a step done, an Art, a Tenet or a fragment to choose, loot of the finest rarities
 // and a tip each come here (quests/questNews.ts, acquiredFeed.ts); DFO's messages stay toasts. One stands at a time,
 // in the order they came, a repeat merged with the one waiting; none stands while a named speaker's words are up, its
 // while held until they end. It stands over every layer, the menu's among them, and lets the pointer through.

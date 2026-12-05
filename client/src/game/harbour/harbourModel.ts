@@ -96,8 +96,8 @@ export function hullOffers(gear: GearState): HullOffer[] {
 }
 
 /** How a dress stands for a ship: worn on it, kept and ready to lay, to be had, short of its price, not sold yet at
- *  the ship's level, or a faction's, kept only at its rank. */
-export type DressState = 'worn' | 'kept' | 'buy' | 'short' | 'locked' | 'faction';
+ *  the ship's level, a faction's, kept only at its rank, or the Angler's, traded for fish at her counter. */
+export type DressState = 'worn' | 'kept' | 'buy' | 'short' | 'locked' | 'faction' | 'angler';
 
 /** A dress at the counter: its number and entry, how it stands for the ship chosen, and the ask that buys it or
  *  lays it (none while none would be answered). */
@@ -127,11 +127,13 @@ export function dressRows(gear: GearState, hull: number): { readonly part: Dress
             ? 'kept'
             : entry.source.kind === 'faction'
               ? 'faction'
-              : level < (entry.source.level ?? 1)
-                ? 'locked'
-                : gear.aurem < price
-                  ? 'short'
-                  : 'buy';
+              : entry.source.kind === 'angler'
+                ? 'angler'
+                : level < (entry.source.level ?? 1)
+                  ? 'locked'
+                  : gear.aurem < price
+                    ? 'short'
+                    : 'buy';
       const ask: GearAsk | null =
         state === 'kept'
           ? { kind: ASKS.dressShip, column: hull, item: number }

@@ -18,6 +18,18 @@ export interface WeekOn {
   readonly opens: number;
 }
 
+/** A dungeon of the day (`room::forest_day`): one at each tier in each hub town's forest, a block's dungeon, by its
+ *  hub town's node, its island, its tier, the block's depth, the name the block is shown by, and the levels its foes
+ *  stand at, its depth's as the block's own foes' (none for a hub town on no island). */
+export interface DayDungeon {
+  readonly continent: string;
+  readonly hub: string;
+  readonly tier: Difficulty;
+  readonly depth: number;
+  readonly block: string;
+  readonly levels: readonly [number, number] | null;
+}
+
 /** A playlist as the rules give it (`gear::playlist`): its key, name and tier (1 Elite, 2 Abyss), the level it opens
  *  at, each band's first and last level and its foes' level, its modifiers' keys today, and what its weekly reward
  *  pays at its `weekClears`th clear. */
@@ -34,7 +46,7 @@ export interface PlaylistOn {
 }
 
 /** What is on at a minute: the day's and the week's numbers, the minutes to the next of each and to Shape's leaving
- *  (none while he is away), each island's dungeon of the day, the day's modifier, and the week's two. */
+ *  (none while he is away), the dungeons of the day, the day's modifier, and the week's two. */
 export interface Activities {
   /** The Unix minute it was drawn at. */
   readonly minute: number;
@@ -43,7 +55,7 @@ export interface Activities {
   readonly untilDay: number;
   readonly untilWeek: number;
   readonly untilShapeGoes: number;
-  readonly ofTheDay: readonly { readonly continent: string; readonly patrol: string; readonly number: number }[];
+  readonly ofTheDay: readonly DayDungeon[];
   readonly dayModifier: string;
   readonly weekElite: WeekOn;
   readonly weekAbyss: WeekOn;
@@ -58,10 +70,10 @@ export interface Activities {
   readonly elites: readonly string[];
 }
 
-/** Why each place is shut to a character (null where it is open): the dungeon of the day at each tier, an Elite
- *  Dungeon, the week's two, the seas at each tier, and each playlist's run for the character's band. */
+/** Why each place is shut to a character (null where it is open): an Elite Dungeon, the week's two, the seas at each
+ *  tier (and so the dungeon of the day at each, whose run asks its seas alone), and each playlist's run for the
+ *  character's band. */
 export interface Gates {
-  readonly day: readonly (string | null)[];
   readonly eliteDungeon: string | null;
   readonly weekElite: string | null;
   readonly weekAbyss: string | null;

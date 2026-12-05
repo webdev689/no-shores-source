@@ -1,4 +1,4 @@
-// The public events' props' shaders (eventPropsDraw.ts draws with them): each material's colour worked by code over
+// The event props' shaders (eventPropsDraw.ts draws with them): each material's colour worked by code over
 // the module's own frame, lit by the sky, the sun's shadows and the lamps; the Lattice's crystal as crystal.ts draws
 // it; a fire and stained glass their own light; still water rippling and catching the lights; a way opened drawn dark;
 // and underground (a Breach's run) all fading into the dark with distance.

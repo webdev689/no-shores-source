@@ -1,5 +1,5 @@
 // What Kerra's call says, read from the quests' file: the story's words with the stranger (`talk` goals to her), each
-// said face to face as she comes to the player in Overlook (`kerraCall.ts`), never by the roads' watch in the dialogue
+// said face to face as she comes to the player in Overlook (`kerraCall.ts`), never by the quests' watch in the dialogue
 // box (`quests.ts`), which leaves out every scene named here.
 import type { GearState } from '../../network/gearMessages.ts';
 import { type Goal, QUESTS, type QuestLine, walked } from '../quests/questBook.ts';
@@ -21,11 +21,11 @@ export function calledScenes(quests: readonly QuestLine[] = QUESTS): ReadonlySet
 export function callDue(
   gear: GearState | null,
   quests: readonly QuestLine[] = QUESTS,
-): { readonly key: string; readonly scene: string } | null {
+): { readonly key: string; readonly scene: string; readonly quest: string } | null {
   const now = walked(gear?.story, quests);
   const open = (goal: Goal, index: number) =>
     goal.kind === 'talk' && goal.to === CALLER && (now?.counts[index] ?? 0) < (goal.count ?? 1);
   const goal = now?.task.goals.find(open);
   if (!now?.quest.story || !goal?.scene) return null;
-  return { key: `${now.quest.id} ${now.task.id}`, scene: goal.scene };
+  return { key: `${now.quest.id} ${now.task.id}`, scene: goal.scene, quest: now.quest.id };
 }

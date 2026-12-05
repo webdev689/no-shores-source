@@ -116,12 +116,29 @@ pub const SMASHED: &[&[PropModel]] =
     &[BENCHES, CHAIRS, TABLES, SIDE_TABLES, CABINETS, SHELVES, STEP_SHELVES, WALL_RACKS, RACKS, CRATES, SMALL_CRATES];
 pub const SMASHED_MOST: [f64; 2] = [2.0, 1.6];
 
-/// Whether a piece by its model id smashes when hit.
+/// Whether a piece by its model id is one of `SMASHED`'s light pieces, which smash when hit.
 #[must_use]
 pub fn smashed(id: u32) -> bool {
     let light =
         |model: &&PropModel| model.width().max(model.depth()) <= SMASHED_MOST[0] && model.height() <= SMASHED_MOST[1];
     SMASHED.iter().flat_map(|family| family.iter()).filter(light).any(|model| model.id == id)
+}
+
+/// The families of timber a dungeon's room wrecks, every piece whatever its size, as Diablo's rooms splinter (their
+/// pictures are the timber's); stone, bone and iron never smash: hearths, altars, rocks, columns, statues, tombs, a log
+/// (its picture is rock's), and the iron racks of `IRON`.
+pub const WOODEN: [&[&[PropModel]]; 4] = [
+    &[BENCHES, CHAIRS, THRONES, LECTERNS, BEDS, NARROW_BEDS, CANOPY_BEDS],
+    &[TABLES, LONG_TABLES, SIDE_TABLES, COUNTERS, CABINETS, CUPBOARDS, WARDROBES, DRESSERS],
+    &[SHELVES, LONG_SHELVES, STEP_SHELVES, WALL_RACKS, RACKS, CRATES, SMALL_CRATES, GREAT_CRATES],
+    &[TROUGHS, LADDERS, BEAMS, POSTS],
+];
+pub const IRON: [u32; 2] = [41300, 41302];
+/// Whether a piece by its model id is timber, which a dungeon's room smashes when hit (`WOODEN`).
+#[must_use]
+pub fn wooden(id: u32) -> bool {
+    !IRON.contains(&id)
+        && WOODEN.iter().flat_map(|group| group.iter()).flat_map(|family| family.iter()).any(|model| model.id == id)
 }
 
 /// The model with this id, if a family that holds things holds it.

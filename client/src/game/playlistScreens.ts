@@ -22,7 +22,7 @@ export interface PlaylistDeps {
   readonly nodes: readonly NodeInfo[];
   readonly kept: () => GearState | null;
   readonly intoRun: (node: NodeInfo, run: string) => void;
-  /** Into a Breach's run launched or found: to its gate's patrol zone, standing at the gate in the run's company. */
+  /** Into a Breach's run launched or found: to its gate's zone, standing at the gate in the run's company. */
   readonly toBreach?: (run: string) => void;
   readonly link: (Pick<AccountLink, 'token' | 'finderAt'> & Partial<Pick<AccountLink, 'roster' | 'social'>>) | null;
   readonly atSea?: () => boolean;
@@ -98,7 +98,7 @@ export function startPlaylists(deps: PlaylistDeps): Playlists {
     return true;
   };
   /** Into a run of `place`, closing the screen: none where the place is unknown. A Breach's run is gone into by its
-   *  gate's patrol zone. */
+   *  gate's zone. */
   const into = (run: string) => {
     const where = nodeOfRoom(run);
     const node = deps.nodes.find((each) => each.id === where?.id);

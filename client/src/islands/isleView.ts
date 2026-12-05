@@ -9,6 +9,7 @@ import type { ShadowMap } from '../shadow.ts';
 import { CITY_LAMPS } from '../sky/lamps.ts';
 import { skyUniformFor } from '../sky/skyUniform.ts';
 import { TILE_LAYERS } from '../groundGrain.ts';
+import { type CrackedRock, FRAME_TAIL_FLOATS, layCracks } from './isleCrack.ts';
 import { FAR_STRIDE, type GroundMesh, groundHeight, groundLook, groundMesh, groundTilesOf } from './isleGround.ts';
 import {
   type IsleManifest,
@@ -173,8 +174,10 @@ export class IslesView {
   /** Each kit's pack asked for, and when one that failed may be asked for again (`performance.now()`). */
   private readonly asked = new Map<string, number>();
   private readonly offset = new Float32Array(4);
-  /** The scene's seconds as the frame's uniform takes them, after its matrix. */
-  private readonly seconds = new Float32Array(4);
+  /** The scene's seconds and the cracked rocks as the frame's uniform takes them, after its matrix. */
+  private readonly tail = new Float32Array(FRAME_TAIL_FLOATS);
+  /** The rocks being worked or worked out, as the life skills' acts and the spent nodes have them now. */
+  cracked: readonly CrackedRock[] = [];
   /** The roles another drawer draws in this one's place (`GROWTH_ROLES`, the game's plants). */
   private readonly leaves: ReadonlySet<string>;
   /** Each climate's ground tiles, painted once and kept until the view is let go of. */
@@ -205,7 +208,7 @@ export class IslesView {
     this.prefix = prefix;
     this.onLoaded = onLoaded;
     this.frameUniform = gpu.device.createBuffer({
-      size: 80,
+      size: 64 + FRAME_TAIL_FLOATS * 4,
       usage: BUFFER_USAGE.uniform | BUFFER_USAGE.copyDestination,
     });
     this.tileSampler = gpu.device.createSampler({
@@ -304,8 +307,8 @@ export class IslesView {
 
   drawInto(pass: GPURenderPassEncoder, fromEye: Float32Array, shot: IsleShot, time: number, shadow: ShadowMap): void {
     this.gpu.device.queue.writeBuffer(this.frameUniform, 0, fromEye);
-    this.seconds[0] = time;
-    this.gpu.device.queue.writeBuffer(this.frameUniform, 64, this.seconds);
+    layCracks(this.tail, time, this.cracked, shot.eye);
+    this.gpu.device.queue.writeBuffer(this.frameUniform, 64, this.tail);
     this.prepareShot(shot);
     const frame = this.frame;
     [frame.triangles, frame.draws, frame.near, frame.middle, frame.far] = [0, 0, 0, 0, 0];

@@ -6,7 +6,6 @@ import {
   testZoneOf,
   accountOf,
   accountsFrom,
-  dungeonRoom,
   nodeOfRoom,
   nodeRoom,
   roomAsked,
@@ -58,14 +57,14 @@ test('the deployed rooms keep characters on the deployed accounts; a local serve
   assert.equal(accountsFrom('ws://localhost:8787', 'http://localhost:8788/'), 'http://localhost:8788/');
 });
 
-test('a harder voyage to a patrol is a room of its own; a social space is one for all', () => {
-  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'normal'), 'node-saltgrass-downs');
-  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'elite'), 'node-saltgrass-downs--elite');
-  assert.equal(nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'abyss'), 'node-saltgrass-downs--abyss');
+test('a harder voyage to a node is a room of its own; a social space is one for all', () => {
+  assert.equal(nodeRoom({ id: 'hollow', kind: 'mission' }, 'normal'), 'node-hollow');
+  assert.equal(nodeRoom({ id: 'hollow', kind: 'mission' }, 'elite'), 'node-hollow--elite');
+  assert.equal(nodeRoom({ id: 'hollow', kind: 'mission' }, 'abyss'), 'node-hollow--abyss');
   assert.equal(nodeRoom({ id: 'overlook-social', kind: 'social' }, 'abyss'), 'node-overlook-social');
-  // Alone too: a social space stands at Normal on any voyage, a patrol at the voyage's own.
+  // Alone too: a social space stands at Normal on any voyage, any other node at the voyage's own.
   assert.equal(roomSeas({ kind: 'social' }, 'abyss'), 'normal');
-  assert.equal(roomSeas({ kind: 'patrol' }, 'elite'), 'elite');
+  assert.equal(roomSeas({ kind: 'mission' }, 'elite'), 'elite');
 });
 
 test("an outpost site is its guild's own room for a member, the wild site for anyone else, at any difficulty", () => {
@@ -76,13 +75,12 @@ test("an outpost site is its guild's own room for a member, the wild site for an
   );
   assert.equal(nodeRoom(site, 'abyss', null), 'node-brine-reach-outpost');
   assert.equal(
-    nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, 'normal', '0a1b2c3d4e5f60718293a4b5c6d7e8f9'),
-    'node-saltgrass-downs',
+    nodeRoom({ id: 'hollow', kind: 'mission' }, 'normal', '0a1b2c3d4e5f60718293a4b5c6d7e8f9'),
+    'node-hollow',
   );
   const kept = {
     id: 'brine-reach-outpost',
     seas: 'normal',
-    dungeon: null,
     run: null,
     playlist: null,
     guild: KEY,
@@ -103,11 +101,10 @@ test("an outpost site is its guild's own room for a member, the wild site for an
 
 test('a node’s room name reads back as its node and difficulty, the old names as the new tiers', () => {
   for (const seas of ['normal', 'elite', 'abyss'] as const) {
-    const room = nodeRoom({ id: 'saltgrass-downs', kind: 'patrol' }, seas);
+    const room = nodeRoom({ id: 'hollow', kind: 'mission' }, seas);
     assert.deepEqual(nodeOfRoom(room), {
-      id: 'saltgrass-downs',
+      id: 'hollow',
       seas,
-      dungeon: null,
       run: null,
       playlist: null,
       guild: null,
@@ -116,20 +113,18 @@ test('a node’s room name reads back as its node and difficulty, the old names 
     });
   }
   // A place the accounts kept under the other names (a presence or a held character) still reads.
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--rough'), {
-    id: 'saltgrass-downs',
+  assert.deepEqual(nodeOfRoom('node-hollow--rough'), {
+    id: 'hollow',
     seas: 'elite',
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
     breach: null,
     mission: null,
   });
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--storm'), {
-    id: 'saltgrass-downs',
+  assert.deepEqual(nodeOfRoom('node-hollow--storm'), {
+    id: 'hollow',
     seas: 'abyss',
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -139,51 +134,21 @@ test('a node’s room name reads back as its node and difficulty, the old names 
   assert.equal(nodeOfRoom('sea'), null);
 });
 
-test("a patrol's dungeon has one room at each difficulty, named for its patrol and its number", () => {
-  const patrol = { id: 'saltgrass-downs' };
-  assert.equal(dungeonRoom(patrol, 'normal', 0), 'node-saltgrass-downs--dungeon-0');
-  assert.equal(dungeonRoom(patrol, 'elite', 2), 'node-saltgrass-downs--elite--dungeon-2');
-  assert.equal(dungeonRoom(patrol, 'abyss', 1), 'node-saltgrass-downs--abyss--dungeon-1');
-  for (const dungeon of [3, 4, 5])
-    assert.equal(nodeOfRoom(dungeonRoom(patrol, 'elite', dungeon))?.dungeon, dungeon, 'each of its six reads back');
-  assert.equal(nodeOfRoom('node-saltgrass-downs--dungeon-6'), null, 'past its six');
-});
-
-test("a room's name reads back as its node, its difficulty and its dungeon; a dungeon only after `--`", () => {
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs'), {
-    id: 'saltgrass-downs',
+test("a room's name reads back as its node and its difficulty, and no dungeon is numbered after it", () => {
+  assert.deepEqual(nodeOfRoom('node-hollow'), {
+    id: 'hollow',
     seas: 'normal',
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
     breach: null,
     mission: null,
   });
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--abyss--dungeon-2'), {
-    id: 'saltgrass-downs',
-    seas: 'abyss',
-    dungeon: 2,
-    run: null,
-    playlist: null,
-    guild: null,
-    breach: null,
-    mission: null,
-  });
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--rough--dungeon-1'), {
-    id: 'saltgrass-downs',
-    seas: 'elite',
-    dungeon: 1,
-    run: null,
-    playlist: null,
-    guild: null,
-    breach: null,
-    mission: null,
-  });
+  assert.equal(nodeOfRoom('node-hollow--abyss--dungeon-2'), null, 'no dungeon is numbered after a node');
+  assert.equal(nodeOfRoom('node-hollow--rough--dungeon-1'), null, 'no dungeon is numbered after a node');
   assert.deepEqual(nodeOfRoom('node-dungeon-0'), {
     id: 'dungeon-0',
     seas: 'normal',
-    dungeon: null,
     run: null,
     playlist: null,
     guild: null,
@@ -220,14 +185,13 @@ test('the rooms take the session as it stands when they connect, so a sign-in af
 });
 
 test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where the company already is', () => {
-  const base = dungeonRoom({ id: 'saltgrass-downs' }, 'abyss', 2);
-  assert.equal(runOf(base, 'k3j4h5g6'), 'node-saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6');
+  const base = nodeRoom({ id: 'krakens-grotto', kind: 'dungeon' }, 'abyss');
+  assert.equal(runOf(base, 'k3j4h5g6'), 'node-krakens-grotto--abyss--run-k3j4h5g6');
   const grotto = nodeRoom({ id: 'krakens-grotto', kind: 'dungeon' }, 'normal');
   assert.equal(runOf(grotto, 'k3j4h5g6'), 'node-krakens-grotto--run-k3j4h5g6');
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--abyss--dungeon-2--run-k3j4h5g6'), {
-    id: 'saltgrass-downs',
+  assert.deepEqual(nodeOfRoom('node-krakens-grotto--abyss--run-k3j4h5g6'), {
+    id: 'krakens-grotto',
     seas: 'abyss',
-    dungeon: 2,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
@@ -237,7 +201,6 @@ test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where
   assert.deepEqual(nodeOfRoom('node-krakens-grotto--abyss--playlist-28--run-k3j4h5g6'), {
     id: 'krakens-grotto',
     seas: 'abyss',
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: 28,
     guild: null,
@@ -255,31 +218,25 @@ test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where
   for (const name of [
     'node-krakens-grotto--playlist-12--run-k3j4h5g6',
     'node-krakens-grotto--elite--playlist-12',
-    'node-saltgrass-downs--elite--dungeon-1--playlist-12--run-k3j4h5g6',
+    'node-hollow--elite--dungeon-1--playlist-12--run-k3j4h5g6',
     'node-krakens-grotto--abyss--sea',
-    'node-saltgrass-downs--elite--dungeon-1--sea--run-k3j4h5g6',
+    'node-hollow--elite--dungeon-1--sea--run-k3j4h5g6',
     'node-krakens-grotto--abyss--playlist-28--sea--run-k3j4h5g6',
   ])
     assert.equal(nodeOfRoom(name), null, name);
   assert.deepEqual(nodeOfRoom('node-krakens-grotto--run-k3j4h5g6'), {
     id: 'krakens-grotto',
     seas: 'normal',
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
     breach: null,
     mission: null,
   });
-  const places = [
-    null,
-    'node-saltgrass-downs',
-    `${base}--run-m9n8b7v6`,
-    'node-saltgrass-downs--abyss--dungeon-1--run-a1b2c3d4',
-  ];
+  const places = [null, 'node-hollow', `${base}--run-m9n8b7v6`, 'node-pearl-tomb--abyss--run-a1b2c3d4'];
   assert.equal(sharedRun(base, places), `${base}--run-m9n8b7v6`);
   assert.equal(
-    sharedRun(dungeonRoom({ id: 'saltgrass-downs' }, 'elite', 2), places),
+    sharedRun(nodeRoom({ id: 'krakens-grotto', kind: 'dungeon' }, 'elite'), places),
     null,
     'another tier is another run',
   );
@@ -294,23 +251,22 @@ test('a dungeon at Elite or Abyss and every Elite Dungeon is a run, joined where
   );
 });
 
-test("a Breach's run reads as its gate's patrol zone and its tier, as the rooms read it, and only as a run", () => {
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--breach-hard--run-k3j4h5g6'), {
-    id: 'saltgrass-downs',
+test("a Breach's run reads as its gate's zone and its tier, as the rooms read it, and only as a run", () => {
+  assert.deepEqual(nodeOfRoom('node-underbough--breach-hard--run-k3j4h5g6'), {
+    id: 'underbough',
     seas: 'normal',
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
     breach: 1,
     mission: null,
   });
-  assert.equal(nodeOfRoom('node-saltgrass-downs--breach-normal--run-k3j4h5g6')?.breach, 0);
+  assert.equal(nodeOfRoom('node-underbough--breach-normal--run-k3j4h5g6')?.breach, 0);
   for (const name of [
-    'node-saltgrass-downs--breach-normal',
-    'node-saltgrass-downs--elite--breach-normal--run-k3j4h5g6',
-    'node-saltgrass-downs--dungeon-1--breach-hard--run-k3j4h5g6',
-    'node-saltgrass-downs--breach-easy--run-k3j4h5g6',
+    'node-underbough--breach-normal',
+    'node-underbough--elite--breach-normal--run-k3j4h5g6',
+    'node-underbough--dungeon-1--breach-hard--run-k3j4h5g6',
+    'node-underbough--breach-easy--run-k3j4h5g6',
   ])
     assert.equal(nodeOfRoom(name)?.breach ?? null, null, name);
 });
@@ -319,7 +275,6 @@ test('a test room reads as the run it stands for, marked a test; a Breach test o
   assert.deepEqual(nodeOfRoom('node-pearl-tomb--abyss--playlist-32--test-ab12cd34'), {
     id: 'pearl-tomb',
     seas: 'abyss',
-    dungeon: null,
     run: 'ab12cd34',
     playlist: 32,
     guild: null,
@@ -329,26 +284,26 @@ test('a test room reads as the run it stands for, marked a test; a Breach test o
   });
   assert.equal(nodeOfRoom('node-cinder-deep--elite--test-ab12cd34')?.test, true);
   assert.equal(nodeOfRoom('node-cinder-deep--elite--run-ab12cd34')?.test, undefined, 'a run is no test');
-  const breach = 'node-saltgrass-downs--breach-hard--test-ab12cd34';
+  const breach = 'node-underbough--breach-hard--test-ab12cd34';
   assert.equal(nodeOfRoom(breach)?.breach, 1);
-  assert.equal(testZoneOf(breach), 'node-saltgrass-downs--test-ab12cd34');
-  assert.equal(testZoneOf('node-saltgrass-downs--breach-hard--run-ab12cd34'), null, 'a real run opens from the zone');
+  assert.equal(testZoneOf(breach), 'node-underbough--test-ab12cd34');
+  assert.equal(testZoneOf('node-underbough--breach-hard--run-ab12cd34'), null, 'a real run opens from the zone');
   // As the rooms read them: the zone copy is no run, and what they open no test of is no room.
-  assert.equal(nodeOfRoom('node-saltgrass-downs--test-ab12cd34')?.run, null, 'the zone copy');
+  assert.equal(nodeOfRoom('node-underbough--test-ab12cd34')?.run, null, 'the zone copy');
   for (const none of [
     'node-krakens-grotto--test-ab12cd34',
     'node-saltmere-wilds--elite--dungeon-1--test-ab12cd34',
     'node-cinder-deep--elite--sea--test-ab12cd34',
     'node-overlook-social--test-ab12cd34',
+    'node-hollow--test-ab12cd34',
   ])
     assert.equal(nodeOfRoom(none), null, none);
 });
 
-test('a story mission’s run reads back as its zone and its id at Normal, and every other spelling of it as none', () => {
-  assert.deepEqual(nodeOfRoom('node-saltgrass-downs--mission-1--run-k3j4h5g6'), {
-    id: 'saltgrass-downs',
+test('a mission’s run, a story’s or a house’s, reads back as its town and its id at Normal, and every other spelling of it as none', () => {
+  assert.deepEqual(nodeOfRoom('node-underbough--mission-1--run-k3j4h5g6'), {
+    id: 'underbough',
     seas: 'normal',
-    dungeon: null,
     run: 'k3j4h5g6',
     playlist: null,
     guild: null,
@@ -356,16 +311,25 @@ test('a story mission’s run reads back as its zone and its id at Normal, and e
     mission: 'mission-1',
   });
   for (const other of [
-    'node-saltgrass-downs--mission-1',
-    'node-saltgrass-downs--elite--mission-1--run-k3j4h5g6',
-    'node-highwater-fells--mission-1--run-k3j4h5g6',
-    'node-saltgrass-downs--dungeon-0--mission-1--run-k3j4h5g6',
+    'node-underbough--mission-1',
+    'node-underbough--elite--mission-1--run-k3j4h5g6',
+    'node-hollow--mission-1--run-k3j4h5g6',
+    'node-underbough--dungeon-0--mission-1--run-k3j4h5g6',
+    'node-underbough--veiled-4--test-k3j4h5g6',
+    'node-hollow--veiled-3--test-k3j4h5g6',
   ])
     assert.equal(nodeOfRoom(other), null, other);
+  const none = { seas: 'normal', playlist: null, guild: null, breach: null };
+  assert.deepEqual(nodeOfRoom('node-underbough--veiled-3--test-k3j4h5g6'), {
+    ...{ id: 'underbough', run: 'k3j4h5g6', mission: 'veiled-3', test: true, ...none },
+  });
+  assert.deepEqual(nodeOfRoom('node-underbough--story-1--test-k3j4h5g6'), {
+    ...{ id: 'underbough', run: null, mission: null, story: 1, test: true, ...none },
+  });
 });
 
 test('the Worm’s Throat reads as a run of the Saltworm Warrens at Elite, and behind no other place', () => {
-  const none = { dungeon: null, playlist: null, guild: null, breach: null, mission: null };
+  const none = { playlist: null, guild: null, breach: null, mission: null };
   assert.deepEqual(nodeOfRoom('node-saltworm-warrens--worms-throat--run-k3j4h5g6'), {
     id: 'saltworm-warrens',
     seas: 'elite',

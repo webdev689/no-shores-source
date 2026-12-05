@@ -59,9 +59,11 @@ fn overlook_is_planned_as_it_was() {
     let cabinet =
         plan.social.stations.iter().filter(|station| station.kind == city::stations::StationKind::Cabinetmaker);
     assert_eq!(cabinet.count(), 1, "and the Cabinetmaker's");
-    // The plan with its hub's bounty board, mail counter, Cabinetmaker's counter and homes, pinned: a port city's plan
-    // must not change with the ruins.
-    assert_eq!(fingerprint(&plan), "61345d6cd5ac5285");
+    let angler = plan.social.stations.iter().filter(|station| station.kind == city::stations::StationKind::Angler);
+    assert_eq!(angler.count(), 1, "and the Angler's");
+    // The plan with its hub's bounty board, mail counter, Cabinetmaker's and Angler's counters and homes, pinned: a
+    // port city's plan must not change with the ruins.
+    assert_eq!(fingerprint(&plan), "67ed7d826d29cea6");
 }
 
 #[test]

@@ -162,7 +162,7 @@ pub enum Ask {
     Acquire {
         keeper: u8,
     },
-    /// Owns one of an Art's fragments by its place, for a choice a house's road gave: anywhere.
+    /// Owns one of an Art's fragments by its place, for a choice a house's quest gave: anywhere.
     ChooseFragment {
         art: u8,
         fragment: u8,
@@ -186,6 +186,14 @@ pub enum Ask {
     /// Takes the Atheric quest a keeper offers (`atheric_bounty`), by the number `Speak` sends: at their counter.
     TakeQuest {
         keeper: u8,
+    },
+    /// Buys one of the Angler's wares for fish, by its place among them (`angler.rs`): at her counter.
+    BuyFromAngler {
+        ware: u8,
+    },
+    /// Wears a rod's skin bought, by its number, 0 the plain rod (`angler.rs`): anywhere.
+    WearRodSkin {
+        skin: u8,
     },
 }
 
@@ -263,6 +271,8 @@ impl Character {
             Ask::Ship(ask) => self.ship_ask(ask, here),
             Ask::TakeOut { named } => self.take_out(named),
             Ask::TakeQuest { keeper } => self.take_quest(keeper, here),
+            Ask::BuyFromAngler { ware } => self.buy_from_angler(ware, here),
+            Ask::WearRodSkin { skin } => self.wear_rod_skin(skin),
         }
         .map(|done| {
             self.collected.extend(held);

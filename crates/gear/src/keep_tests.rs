@@ -323,8 +323,8 @@ fn a_kept_activity_holds_only_the_boards_bounties() {
     character.activity.today.faction_bounties.extend([(1, 7), (6, 3), (14, 5), (15, 6)]);
     let mut read = Character::from_json(&character.to_json()).expect("a character");
     let today = read.activity.today(20_778);
-    let town = std::collections::BTreeMap::from([(0, 1), (5, 2), (15, 7), (16, 8)]);
-    assert_eq!(today.bounties, town, "the town's six and the passages' two");
+    let town = std::collections::BTreeMap::from([(0, 1), (5, 2)]);
+    assert_eq!(today.bounties, town, "the town's six");
     assert_eq!(today.faction_bounties, std::collections::BTreeMap::from([(6, 3), (14, 5)]), "the factions' nine");
 }
 
@@ -368,4 +368,25 @@ fn a_save_holding_more_shapes_than_a_stock_keeps_reads_with_a_full_stock() {
     character.materials.shapes = crate::character::STOCK_MOST;
     let back = Character::from_json(&character.to_json()).expect("a character");
     assert_eq!(back.materials.shapes, crate::character::SHAPES_MOST);
+}
+
+#[test]
+fn each_life_skills_xp_is_kept_once_earned_and_read_within_its_most_whatever_was_kept() {
+    let starting = Character::starting();
+    let written: serde_json::Value = serde_json::from_str(&starting.to_json()).expect("written");
+    assert!(written.get("skills").is_none(), "none earned, none written");
+    let old = Character::from_json(include_str!("old_saves/sword_and_shield.json")).expect("a character");
+    assert_eq!(old.skills, [0; 4], "kept before the skills were");
+    let mut character = Character::starting();
+    character.skills = [10, 4_000, 99_990, crate::skills::XP_MOST];
+    assert_eq!(Character::from_json(&character.to_json()), Some(character.clone()), "each skill's XP comes back");
+    let mut kept: serde_json::Value = serde_json::from_str(&character.to_json()).expect("written");
+    kept["skills"] = serde_json::json!([250_000, 5, -1, "much", 7]);
+    kept["later"] = serde_json::json!({ "from": "a later room" });
+    let read = Character::from_json(&kept.to_string()).expect("a spoiled skill never fails the read");
+    assert_eq!(read.skills, [crate::skills::XP_MOST, 5, 0, 0], "within its most, the unreadable none, a fifth unread");
+    let written: serde_json::Value = serde_json::from_str(&read.to_json()).expect("written");
+    assert_eq!(written["later"], kept["later"], "a later room's key kept beside them");
+    kept["skills"] = serde_json::json!("lots");
+    assert_eq!(Character::from_json(&kept.to_string()).map(|read| read.skills), Some([0; 4]));
 }

@@ -44,8 +44,8 @@ const FINDING =
 /** A Breach's base, and the level each of its tiers opens at (`gear::breach::Tier::opens_at`), in the gate's words. */
 const BREACH_BASE = /--breach-(normal|hard)$/;
 export const BREACH_OPENS = { normal: 25, hard: 29 } as const;
-/** Each Breach by the patrol zone its gate stands in (`gear::breach::BREACHES`): no other zone launches one. */
-export const BREACH_ZONES: Readonly<Record<string, string>> = { 'saltgrass-downs': 'drowned-vale' };
+/** Each Breach by the zone its gate stands in (`gear::breach::BREACHES`): no other zone launches one. */
+export const BREACH_ZONES: Readonly<Record<string, string>> = { underbough: 'drowned-vale' };
 /** Why Hard is shut to one who has not won the Breach at Normal (`gear::gate::Shut::BreachHard`). */
 export const BREACH_HARD_SHUT = 'Win it at Normal to open Hard.';
 /** The Breach a base launches, by its zone; null for a base that is no Breach's. */
@@ -70,7 +70,7 @@ export function bandOf(level: number): number {
 /** The run's base a Find a Company request is for, `/v1/find/<base>` by WebSocket: an Elite Dungeon at Normal
  *  (`node-<id>`, or `node-<id>--sea` started at sea), the week's at Elite (`node-<id>--elite`, or
  *  `node-<id>--elite--sea` from the Playlist) or a playlist (`playlist-elite`, `playlist-abyss`), short enough that its
- *  run's name fits 64; never the Abyss Dungeon of the week, a patrol's dungeon or a run. Null for any other request. */
+ *  run's name fits 64; never the Abyss Dungeon of the week or a run. Null for any other request. */
 export function findingAt(request: Request): string | null {
   if (request.headers.get('Upgrade') !== 'websocket') return null;
   const base = FINDING.exec(new URL(request.url).pathname)?.[1];

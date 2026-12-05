@@ -34,9 +34,12 @@ const NAMES: Readonly<Record<string, string>> = {
   wardrobe: 'wardrobe',
 };
 
-/** What a container is called by its model: its family's name, else a container. */
+/** A body's model among a room's holders: a forest block's dead (crates/room `forest_dead.rs` BODY_MODEL). */
+export const BODY_MODEL = -1;
+
+/** What a container is called by its model: a body, its family's name, else a container. */
 export function holderName(model: number): string {
-  return NAMES[PROP_ROLES.get(model) ?? ''] ?? 'container';
+  return model === BODY_MODEL ? 'body' : (NAMES[PROP_ROLES.get(model) ?? ''] ?? 'container');
 }
 
 /** How far a point lies from a box across, 0 inside it. */
@@ -109,7 +112,7 @@ export interface ChestDrawn {
 }
 
 /** How many of a dungeon's chests the player has opened of all it stands, as the place's words say it:
- *  "Chests 2 of 5"; null where none are counted (a patrol, the sea). */
+ *  "Chests 2 of 5"; null where none are counted (open ground, the sea). */
 export function chestsCounted(gear: Pick<GearState, 'chestsOpened' | 'chestsTotal'> | null | undefined): string | null {
   const total = gear?.chestsTotal ?? 0;
   return total > 0 ? `Chests ${gear?.chestsOpened ?? 0} of ${total}` : null;
@@ -140,8 +143,8 @@ export class ChestsSeen {
   }
 }
 
-/** How high a patrol's chest stands over its foot, metres (the plain chest's 0.64, city/chestModules.ts, and a
- *  little), its mark over it; and how far over a container's top its mark stands. */
+/** How high a chest on open ground (a forest block's) stands over its foot, metres (the plain chest's
+ *  0.64, city/chestModules.ts, and a little), its mark over it; and how far over a container's top its mark stands. */
 const CHEST_TOP_M = 0.66;
 const OVER_TOP_M = 0.15;
 
@@ -160,8 +163,8 @@ export function findMarks(gear: GearState | null): Marked[] {
   return [...chests, ...held];
 }
 
-/** What the finds give a frame on foot: the chests as a patrol's props, the marks over every find, and the sounds of
- *  one just opened, its lid's clunk heard where it stands as a public event's chest's is. */
+/** What the finds give a frame on foot: the chests on open ground as props, the marks over every find, and the sounds
+ *  of one just opened, its lid's clunk heard where it stands. */
 export interface FindsShown {
   readonly props: EventProp[];
   readonly marks: Marked[];
@@ -169,7 +172,7 @@ export interface FindsShown {
 }
 
 /** The finds as a frame on foot shows them: which chests are drawn (`drawn`, which a dungeon's view takes, its own
- *  chest drawn for each), each opened one's sound, and in a patrol each as a prop. */
+ *  chest drawn for each), each opened one's sound, and on open ground each as a prop. */
 export class FootFinds {
   private readonly seen = new ChestsSeen();
   drawn: ChestDrawn[] = [];

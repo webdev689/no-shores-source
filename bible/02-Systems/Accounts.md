@@ -198,15 +198,12 @@ they play in holds it while they are there.
   written by the sea room as it keeps a ship at sea, or a social space's node with where the player stood, to the
   centimetre, and the way they faced, kept on the character by that room each tick while they stand there on their
   feet, alive (`keep_spots`), so a save made mid-jump or after a fall keeps the last spot they stood at. No other
-  room writes it, so one who logs out in a patrol zone, a dungeon or on an island comes back to whichever of
-  the two they were in last, but a character on a dive whose last room was a room of its dive's zone, not homeward,
-  logs back into that zone, as does a public dive whose last room was the zone it went on from (reloaded on the way
-  between; a company's route there is its company's to find, so it comes back as above) ([[Passages]], "A dive").
+  room writes it, so one who logs out in Explore's forest, a dungeon or on an island comes back to whichever of
+  the two they were in last.
   `GET /v1/me` answers it beside the account (`place`: `{ "kind": "sea" }`,
-  `{ "kind": "social", "node", "at", "facing" }` in metres and radians, `{ "kind": "passage", "room" }` the zone's first
-  public room or its company's route's own, or null; `lastPlace.ts`). After the title the page goes there (`relog.ts`):
-  aboard, where the sea room puts the ship it kept; into the dive's zone, which takes the dive back as its rejoin
-  (`PassageGame.resumeIn`; a zone the page cannot lay or join leaves them at Overlook); or into that social space,
+  `{ "kind": "social", "node", "at", "facing" }` in metres and radians, or null; `lastPlace.ts`). After the title the
+  page goes there (`relog.ts`): aboard, where the sea room puts the ship it kept; or into
+  that social space,
   joining its room with `?relog=1`, and the room stands a player whose character last stood in it where they left it, on
   the floor they stood on (`stand_where_left`; where a body no longer fits there, at a spawn). Only logging back in asks
   it: travelling there, taking a gate or coming back from an activity arrives at the arrival. A link dropped and
@@ -286,18 +283,23 @@ username, as a player is found by theirs; a guest is told to add one in Settings
   character carries the errand, `forgetAnswers`), read before anything that may have changed since; past the limit each
   says so (a deposit `limited`, the rest -3). A take holds within the day's 20 across the guild's outposts inside its
   write.
-- **Homes** ([[Decorating]]): the `homes` table keeps each of Overlook's homes bought by its key (`west-1` to
-  `east-9`), its one owner (an account owns one home at most, `UNIQUE`), who else may come in (`private`, `company`,
-  `guild` or `open`), what it cost and when; deleting the account lets its home go. `GET /v1/homes` gives anyone signed
-  in every home owned, each with its owner's username, its entry and whether it is theirs. The `dwellings` table keeps
-  each home's and cabin's pieces by its room's name, a cabin's entry, and the id of the change kept last. A home's or a
-  cabin's room asks over its binding: `home`, `dwelling`, and `settleDwelling`, which keeps a change in one batch with
-  its asker's character and vault as they stand after paying for it. The batch's first statement marks the dwelling
-  with the change's id only while all of it holds: the room's holder still holds the character, the dwelling is as the
-  room read it, and the home is free to buy (an account owns one) or the asker's own. Every statement after it (the
-  home's row bought, sold or its entry set, the vault, the character) waits on that mark, so all land or none does. It
-  answers `kept`, `refused` (nothing saved) or `lost` (another holds the character); a room whose answer was lost reads
-  the mark to learn whether its change was kept.
+- **Homes** ([[Decorating]],
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]): the
+  `homes_owned` table keeps each home bought by its own id, the house whose door it is behind (`west-1` to `east-9` in
+  Overlook, `villa-1` to `villa-31` in Underbough), its one owner (an account owns one home at most, `UNIQUE`), who else
+  may come in (`private`, `company`, `guild` or `open`), what it cost and when; deleting the account lets its home go.
+  `GET /v1/homes/<house>` gives anyone signed in what that house's door offers them: their own home, wherever it is, and
+  the homes behind it whose owners let them in (open, their company's let to its company, their guild's let to its
+  guild), each by its id and its owner's username: eight at most (`DOOR_HOMES_MOST`), their company's first, then their
+  friends', then their guild's, then the rest by name. The `dwellings` table keeps each home's and cabin's pieces by its
+  room's name, a cabin's entry, and the id of the change kept last. A home's or a cabin's room asks over its binding:
+  `home`, `dwelling`, and `settleDwelling`, which keeps a change in one batch with its asker's character and vault as
+  they stand after paying for it. The batch's first statement marks the dwelling with the change's id only while all of
+  it holds: the room's holder still holds the character, the dwelling is as the room read it, and the home is free to
+  buy (no one owns it, the asker owns none, and its room is that house's) or the asker's own. Every statement after it
+  (the home's row bought, sold or its entry set, the vault, the character) waits on that mark, so all land or none does.
+  It answers `kept`, `refused` (nothing saved) or `lost` (another holds the character); a room whose answer was lost
+  reads the mark to learn whether its change was kept.
 
 ## Find a Company
 
@@ -309,8 +311,8 @@ each playlist, never the Abyss Dungeon of the week, whose company forms it.
   `node-<id>--sea` from the sea, `node-<id>--elite` for the week's from its door and `node-<id>--elite--sea` from the
   Playlist (each `--sea` base's run named `--sea`, gone into from the sea),
   `playlist-elite` and `playlist-abyss` for the playlists, one queue each for the whole game, whichever
-  port the Playlist was opened beside, and `node-saltgrass-downs--breach-normal` and `--breach-hard` for the Drowned
-  Vale, the Saltgrass Downs being the one zone a Breach's gate stands in (`BREACH_ZONES`). A socket's first message is
+  port the Playlist was opened beside, and `node-underbough--breach-normal` and `--breach-hard` for the Drowned
+  Vale, Underbough being the one zone a Breach's gate stands in (`BREACH_ZONES`). A socket's first message is
   its session's token; one that is no session, or that sends none within five seconds (`TOKEN_WAIT_MS`, as a run's room
   waits), is closed with 4003 and "Sign in to find a company.". At most 64 sockets with a token wait in one (a search
   past them is answered 503; a Launch is taken past searches, as it is gone at the next look, but past 64 Launches with

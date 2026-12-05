@@ -27,7 +27,7 @@ const BOARD = [
   bounty('Clear 2 dungeons.', 2, 0, false, false, 2),
   bounty('Clear 3 dungeons.', 3, 0, false, false, 2),
 ].map((one, place) => ({ ...one, place }));
-/** A sample road of two tasks, its opening scene one of the story's own. */
+/** A sample quest of two tasks, its opening scene one of the story's own. */
 const sample = (id: string): QuestLine => ({
   id,
   name: `Sample quest ${id}`,
@@ -38,7 +38,7 @@ const sample = (id: string): QuestLine => ({
     { id: 'second', task: 'Sample second task', goals: [] },
   ],
 });
-/** Where a character stands on the roads: walking quest `quest` (from 1) at `task`, each in `done` done. */
+/** Where a character stands on the quests: walking quest `quest` (from 1) at `task`, each in `done` done. */
 const walking = (quest: number, task: number, done: readonly number[], claimed = true): QuestState => ({
   ...{ quest, task, counts: [], done, choices: [], at: null, claimed },
 });
@@ -55,9 +55,9 @@ test('a moment reads in the player’s own clock: the time today, the weekday wi
   assert.equal(whenWords(new Date(2026, 9, 18, 18, 0).getTime(), today), 'Sun 18 Oct 18:00');
 });
 
-test('the roads are cards: the one walked at its task from one, each done at its last, all story missions in order', () => {
-  const roads = [sample('opening'), sample('first-house'), sample('second-house')];
-  const cards = questCardsOf(walking(3, 0, [1, 0, 0]), roads);
+test('the quests are cards: the one walked at its task from one, each done at its last, all story missions in order', () => {
+  const lines = [sample('opening'), sample('first-house'), sample('second-house')];
+  const cards = questCardsOf(walking(3, 0, [1, 0, 0]), lines);
   assert.deepEqual(
     cards.map((card) => [card.id, card.kind, card.banner.startsWith('story-'), card.step, card.stepName, card.done]),
     [
@@ -68,13 +68,13 @@ test('the roads are cards: the one walked at its task from one, each done at its
   );
   assert.equal(cards[0]?.tale, "You'll hear all three of us. Start with the loudest. Me.", 'its opening line');
   assert.deepEqual(
-    questCardsOf(walking(1, 0, [0, 0, 0]), roads).map((card) => card.id),
+    questCardsOf(walking(1, 0, [0, 0, 0]), lines).map((card) => card.id),
     ['opening'],
     'a new one',
   );
-  assert.deepEqual(questCardsOf(walking(1, 0, [], false), roads), [], 'nothing from a word not on their character');
-  assert.deepEqual(questCardsOf(null, roads), [], 'nothing before any room’s word');
-  assert.deepEqual(questCardsOf(walking(0, 0, [0, 0, 0]), roads), [], 'none walked and none done');
+  assert.deepEqual(questCardsOf(walking(1, 0, [], false), lines), [], 'nothing from a word not on their character');
+  assert.deepEqual(questCardsOf(null, lines), [], 'nothing before any room’s word');
+  assert.deepEqual(questCardsOf(walking(0, 0, [0, 0, 0]), lines), [], 'none walked and none done');
 });
 
 test('the story’s card quotes no line of the stranger’s talk before it is heard, which names her', () => {
@@ -108,19 +108,19 @@ test('the bounties taken stand in the board’s order, each with its count, done
   );
 });
 
-test('every road the rules keep has a card to show: a banner of its own drawn, a line of its tale and a task', () => {
+test('every quest the rules keep has a card to show: a banner of its own drawn, a line of its tale and a task', () => {
   const cards = questCardsOf(walking(0, 0, [1, 1, 1, 1]));
-  assert.equal(cards.length, 4, 'the opening and the three houses’ roads');
+  assert.equal(cards.length, 4, 'the opening and the three houses’ quests');
   for (const card of cards) {
     assert.ok(BANNER_KEYS.includes(card.banner), `${card.id}’s banner is drawn`);
     assert.ok(card.tale !== '' && card.stepName !== '', `${card.id} has a tale and a task`);
   }
-  assert.equal(new Set(cards.map((card) => card.banner)).size, 4, 'no two roads wear the same banner');
+  assert.equal(new Set(cards.map((card) => card.banner)).size, 4, 'no two quests wear the same banner');
 });
 
-test('the story walked beside the road has its card, with a line of its own tale from its own story file', () => {
+test('the story walked beside the quest has its card, with a line of its own tale from its own story file', () => {
   const story = QUESTS.findIndex((quest) => quest.story);
-  assert.ok(story >= 0, 'the roads’ file holds a story');
+  assert.ok(story >= 0, 'the quests’ file holds a story');
   const cards = questCardsOf(walking(0, 0, [1, 1, 1, 1]), QUESTS, walking(story + 1, 1, []));
   const card = cards.find((each) => each.id === QUESTS[story]?.id);
   assert.ok(card && card.tale !== '' && card.stepName !== '', 'the story’s card, past her talk, has a tale and a task');

@@ -194,7 +194,7 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     { style: 'crop', colour: 'black', beard: 'moustache' },
   ),
   // The Drowned Vale's Bosses wear the Lattice's own bodies until their own art is drawn: the Scrivener shoots, as
-  // the Idol does; the Steward is the Breach's last Boss, as the Heart is the Fissure's. A Bell (46) is no figure:
+  // the Idol does; the Steward, the Breach's last Boss, wears the Heart's. A Bell (46) is no figure:
   // its crystal is drawn where it stands (`breachView.ts`).
   47: lattice('idol', { breeches: 'Grey' }, ['emitter']),
   48: lattice('heart', {}, ['fused', 'core', 'anchor', 'torn']),
@@ -217,6 +217,15 @@ const CLOTHES: Readonly<Record<number, Clothes>> = {
     tone: 0,
     outfit: { armour: {}, garments: ['saltworm_coils', 'saltworm_jaw'], dyes: {}, hair: null },
   },
+  // Portreeve Calder, the Tithe's officer over Tollhaven, dressed for the quay and not the field: iron at the
+  // shoulders over leather, a short cloak, bareheaded, so he is never taken for Hask or the High Assessor.
+  55: clothes(
+    'male',
+    0.45,
+    { pauldrons: 'iron', cuirass: 'leather', gauntlets: 'leather', boots: 'leather' },
+    { shirt_long_v: 'Grey', breeches: 'DarkBrown', formal_tunic: 'Grey', casual_cloak_short: 'Grey' },
+    { style: 'crop', colour: 'brown', beard: 'full' },
+  ),
 };
 
 /** A type's dress: its own clothes, with the weapons the rules' roster puts in its hands drawn. Null for a type with

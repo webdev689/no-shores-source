@@ -2,12 +2,10 @@
 // the snapshot its `base` names (one this page showed, and so holds), and those gone since; the rest stand as they
 // stood then. What happened (the fight's events, the balls stopped) comes again in each snapshot until a later one is
 // shown, so each is handed on once: only what is newer than the last snapshot handed on. A snapshot older than that,
-// or built on one no longer held, is passed over; the room sends the next whole. The zone's events come only when they
-// stand otherwise than the base's counted on (`countedOn`, as crates/room/src/public/seen.rs `counted_on`); left out,
-// they are the base's, counted on. The ships parked and the horses come only as they change: none is the base's.
+// or built on one no longer held, is passed over; the room sends the next whole. The ships parked and the horses come
+// only as they change: none is the base's.
 import { BODY_FLOATS, bodyOf } from '../rules/movementRules.ts';
 import { type Changes, type FromRoomMessage, type SeenFoe, type SeenPlayer, foeOf } from './messages.ts';
-import type { PublicEvent } from './publicMessages.ts';
 
 type Snapshot = Extract<FromRoomMessage, { kind: 'snapshot' }>;
 
@@ -17,18 +15,8 @@ const HELD_TICKS = 240n;
 interface Held {
   readonly players: ReadonlyMap<number, SeenPlayer>;
   readonly foes: ReadonlyMap<number, SeenFoe>;
-  readonly public: PublicEvent | null;
   readonly ships: Snapshot['ships'];
   readonly horses: Snapshot['horses'];
-}
-
-/** The zone's events `elapsed` ticks on, told nothing new: the countdown, the heroic window's and the next wave's run
- *  down to 0; the rest held, the next event's ticks among them (to the minute). */
-function countedOn(event: PublicEvent | null, elapsed: bigint): PublicEvent | null {
-  if (!event) return null;
-  const down = (count: number) => Math.max(0, count - Number(elapsed));
-  const { ticksLeft, heroicTicks, nextWaveTicks } = event;
-  return { ...event, ticksLeft: down(ticksLeft), heroicTicks: down(heroicTicks), nextWaveTicks: down(nextWaveTicks) };
 }
 
 /** `numbers` with `changes` laid over them, a copy. */
@@ -44,9 +32,10 @@ function changed(numbers: Float64Array, changes: Changes): Float64Array {
 function laidOver(seen: SeenPlayer, held: SeenPlayer | undefined): SeenPlayer | null {
   if (!seen.changes || !held?.fighter) return null;
   const fighter = changed(held.fighter, seen.changes);
-  const { player, acknowledged, standing, anim, frame, facing } = seen;
+  const { player, acknowledged, standing, anim, frame, facing, work } = seen;
   const body = bodyOf(Array.from(fighter.subarray(0, BODY_FLOATS)));
-  return { player, acknowledged, standing, anim, frame, facing, fighter, body };
+  const working = work === undefined ? {} : { work };
+  return { player, acknowledged, standing, anim, frame, facing, ...working, fighter, body };
 }
 
 const byNumber = <T>(kept: ReadonlyMap<number, T>): T[] =>
@@ -77,11 +66,10 @@ export class SnapshotKeeper {
       const named = foe.name ? { name: foe.name } : {};
       foes.set(foe.id, foe.changes && held ? { ...foeOf(foe.id, changed(held, foe.changes)), ...named } : foe);
     }
-    const shown = snapshot.public ?? countedOn(base?.public ?? null, snapshot.tick - snapshot.base);
     // A land room sends the ships parked by its island only as they change: none on a built snapshot is the base's.
     const ships = base && snapshot.ships.length === 0 ? base.ships : snapshot.ships;
     const horses = base && !snapshot.horses?.length ? base.horses : snapshot.horses;
-    this.held.set(snapshot.tick, { players, foes, public: shown, ships, horses });
+    this.held.set(snapshot.tick, { players, foes, ships, horses });
     for (const tick of this.held.keys()) if (tick + HELD_TICKS < snapshot.tick) this.held.delete(tick);
     const since = this.last;
     this.last = snapshot.tick;
@@ -92,7 +80,6 @@ export class SnapshotKeeper {
       goneFoes: [],
       players: byNumber(players),
       foes: byNumber(foes),
-      public: shown,
       ships,
       horses,
       events: snapshot.events.filter((event) => event.tick > since),

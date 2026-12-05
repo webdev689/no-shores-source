@@ -17,22 +17,22 @@ function errorsOf(run: () => void): string[] {
 
 test('a production page asked for a development-only parameter says, once each, that it ignores it', () => {
   const said = errorsOf(() =>
-    assert.deepEqual(devOnlyIgnored('?at=overlook-social&spawn=&offline&minute=29891530&bots=4&run=x', false), [
+    assert.deepEqual(devOnlyIgnored('?at=overlook-social&spawn=&offline&minute=29891530&hour=6&run=x', false), [
       'minute',
-      'bots',
+      'hour',
       'run',
     ]),
   );
   assert.deepEqual(said, [
     '&minute= needs a development build (npm run dev, or NODE_ENV=development): this page ignores it',
-    '&bots= needs a development build (npm run dev, or NODE_ENV=development): this page ignores it',
+    '&hour= needs a development build (npm run dev, or NODE_ENV=development): this page ignores it',
     '&run= needs a development build (npm run dev, or NODE_ENV=development): this page ignores it',
   ]);
 });
 
 test('a development page, and an address with none of them, say nothing', () => {
   assert.deepEqual(
-    errorsOf(() => devOnlyIgnored('?minute=1&hour=6&public=raid', true)),
+    errorsOf(() => devOnlyIgnored('?minute=1&hour=6&run=x', true)),
     [],
   );
   assert.deepEqual(

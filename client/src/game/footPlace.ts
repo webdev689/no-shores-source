@@ -1,7 +1,6 @@
 // Where a player stands on foot and the room they join there: the node's ground, its file for a room playing alone, and
 // what the page hears of the room. The fight's rules on the room's module are made in `footRoom.ts`.
 import { enteringCopy, walkRoom } from './characters/storyWalk.ts';
-import type { PassageSeenState } from '../network/passageMessages.ts';
 import type { EncounterSeen } from '../network/encounterMessages.ts';
 import type { BreachSeen } from '../network/breachMessages.ts';
 import type { Cache } from './dungeonChest.ts';
@@ -10,12 +9,12 @@ import type { GearAsk, GearState } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { FoeAsk, Reviving, SeenShip } from '../network/messages.ts';
 import type { SeenHorse } from '../network/horseMessages.ts';
+import type { LinesHeard } from '../network/anglerMessages.ts';
 import type { Hollow } from '../network/bossRingMessages.ts';
 import type { RoomLink, Snapshot } from '../network/roomConnection.ts';
 import type { Cards } from '../player/cards.ts';
 import { newPlayer } from '../player/player.ts';
 import type { Walker } from '../player/walker.ts';
-import type { InputFrame } from '../player/input.ts';
 import type { Block, MovementRules } from '../rules/movementRules.ts';
 import { deckToWorld, type Lying } from '../ships/deck.ts';
 import type { LandWorker } from '../terrain/landClient.ts';
@@ -32,18 +31,16 @@ import type { Shot } from './camera.ts';
 import type { Use } from './footGear.ts';
 import type { Strip } from './hints.ts';
 import type { Standing } from './hudLaw.ts';
-import type { Quest } from './tasks.ts';
 import { guildRead } from './guild/guildHeld.ts';
 import { GUILD_CHANGED } from './gearScreen.ts';
 import { nodeRoom, testZoneOf } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';
 import type { MapMarks } from '../heldmap/landSheet.ts';
-import type { WorldFrame } from '../combat/worldSounds.ts';
 
 /** What a node on foot needs of the game: the movement rules, the land's worker, the player, the forge's cards, the
  *  rooms (null offline), the room's compiled module, the ground as drawn (to hold the camera over it), the foes to
  *  ask a room playing alone for (none but under `npm run dev`), the session's token the rooms keep the player's
- *  character by (null for none), read as each room connects, and the ways into a patrol's dungeons and out. */
+ *  character by (null for none), read as each room connects, and the ways into a node's dungeons and out. */
 export interface FootContext {
   readonly movement: MovementRules;
   readonly land: LandWorker;
@@ -61,8 +58,8 @@ export interface FootContext {
   readonly speak?: Speak;
   /** What the third-person camera keeps a clear line past, beside the place's boxes: a ship's masts and spars. */
   readonly cameraBlocks?: readonly Block[];
-  /** What E does at the passages where the player stands: a patrol zone's mouths, a zone's ways on and lamps. */
-  readonly passageUses?: () => Uses | null;
+  /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
+  readonly forestUses?: () => Uses | null;
   /** Where the place's own frame lies in the world, where it has one (a boarded ship's deck): heard there. */
   readonly laidIn?: () => Lying | null;
 }
@@ -71,8 +68,8 @@ export interface FootContext {
  *  arrival looks out over the City. */
 const OVER_THE_PARAPET = 0.3;
 
-/** Stands the player's body at (x, y) facing `facing`, keeping how they hold the camera; in a social space looking
- *  over the parapet. */
+/** Stands the player's body at (x, y) facing `facing`, keeping how they hold the camera; in a city's social space
+ *  looking over the parapet. */
 export function stand(context: FootContext, x: number, y: number, facing: number, social: boolean): void {
   const { walker, movement } = context;
   const arrived = { ...newPlayer(movement, x, y), view: walker.player.view, yaw: facing, facing };
@@ -111,8 +108,8 @@ export function rejoinOnGuild(here: () => AtOutpost | null, rejoin: (standing: A
   });
 }
 
-/** The address of the room a player arriving at a node joins (null offline), at the entrance they come out of, at
- *  the gate toward the patrol area they cross from, or logging back in (`joinAsk`): at an outpost site, the room of the
+/** The address of the room a player arriving at a node joins (null offline), at the entrance they come out of, or
+ *  logging back in (`joinAsk`): at an outpost site, the room of the
  *  outpost of `guild`, or the wild site for none. */
 export function nodeAddress(
   context: FootContext,
@@ -128,10 +125,10 @@ export function nodeAddress(
   const walked = walkRoom(node.id);
   if (walked) enteringCopy();
   const room = (breach !== undefined && testZoneOf(breach)) || walked || nodeRoom(node, seas, guild);
-  return `${context.rooms(room)}${joinAsk(asked, node.across, node.landedAt)}`;
+  return `${context.rooms(room)}${joinAsk(asked)}`;
 }
 
-/** Where a player arrives on a patrol leaving one of its dungeons: before entrance `number`'s door, facing out; or
+/** Where a player arrives on a node leaving one of its dungeons: before entrance `number`'s door, facing out; or
  *  launched for a Breach's run (`breach`), at its gate, where the zone's room stands them in the run's company. */
 export interface AtEntrance {
   readonly number: number;
@@ -139,6 +136,15 @@ export interface AtEntrance {
   readonly y: number;
   readonly facing: number;
   readonly breach?: string;
+}
+
+/** A story mission's run laid on land (`Mission.land`): its mission, the node it is laid on, its room's name, and the
+ *  place it was gone into from. */
+export interface InLandRun {
+  readonly mission: string;
+  readonly land: NodeInfo;
+  readonly room: string;
+  readonly zone: NodeInfo;
 }
 
 /** What a room's address asks of it for a player arriving as `arriving` says: the entrance they stand before, or the
@@ -153,7 +159,7 @@ export interface Heard {
   readonly asks: boolean;
 }
 
-/** A room joined: its link, what is seen to stand in the place, the patrol's node file's text, the dungeon, the
+/** A room joined: its link, what is seen to stand in the place, the node file's text, the dungeon, the
  *  seas the room stands at, and at an outpost site whose outpost's room it is; in a Breach's run, the run, and the
  *  ground its blocks give in place of the land's; at a Breach's gate, the run its zone was joined for. */
 export interface Opened {
@@ -165,17 +171,18 @@ export interface Opened {
   readonly outpost?: OutpostJoined | null;
   readonly run?: InBreach;
   readonly launchedFor?: string;
+  readonly landRun?: InLandRun;
   readonly groundAt?: (x: number, y: number) => number | null;
   /** The ceiling the camera keeps under, where the place has one of its own (a home's, a cabin's). */
   readonly roof?: (x: number, y: number) => number | null;
 }
 
-/** What the room last said of the player's gear (online), of a patrol's entrances, and of a dungeon's cache and
+/** What the room last said of the player's gear (online), of a node's entrances, and of a dungeon's cache and
  *  encounters. */
 export interface Held {
   gear: GearState | null;
-  /** Alone, the room's word on the player's gear, read only for their public events' chests and the passages' dive
-   *  (which a room alone keeps and gives on): the page dresses and serves nothing else from a character not kept. */
+  /** Alone, the room's word on the player's gear, read only for their finds and drops: the page dresses and
+   *  serves nothing else from a character not kept. */
   alone: GearState | null;
   readonly entrances: Entrances;
   cache: Cache | null;
@@ -192,9 +199,7 @@ export interface Held {
   /** At a guild's outpost, how many plots its room has stood (0 in any other room): its plot is read again on a
    *  change. */
   plots: number;
-  /** In a passage zone, its deal as it stands for the player (none in any other room). */
-  passage: PassageSeenState | null;
-  /** A Breach as its run or its gate's patrol zone last said; null in any other room. */
+  /** A Breach as its run or its gate's zone last said; null in any other room. */
   breach: BreachSeen | null;
   /** The other players' ships lying parked by the island the room stands on, and the traffic ships its seas have taken
    *  off their routes, as it last said. */
@@ -204,17 +209,16 @@ export interface Held {
   horses: readonly SeenHorse[];
   /** The Saltworm Warrens' hollow wall in its run at Elite, as the room last said; null in any other room. */
   hollow: Hollow | null;
+  /** Every line out or just ended, as the room last said (`footFishing.ts`). */
+  lines: LinesHeard;
 }
 
 /** What a join into a node's room asks of it besides: to stand before an entrance's door, coming out of its dungeon,
- *  or at the gate of the Breach's run the player was launched for (`arrivalQuery`), or at the gate toward the patrol
- *  zone `across` they came from, or at the landing zone `landedAt` chosen on its map; or to stand where the kept
+ *  or at the gate of the Breach's run the player was launched for (`arrivalQuery`); or to stand where the kept
  *  character left this social space, logging back in (`relog.ts`). */
-export const joinAsk = (asked?: AtEntrance | 'relog', across?: string, landedAt?: number): string => {
+export const joinAsk = (asked?: AtEntrance | 'relog'): string => {
   if (asked === 'relog') return '?relog=1';
-  if (asked) return arrivalQuery(asked);
-  if (across) return `?from=${encodeURIComponent(across)}`;
-  return landedAt === undefined ? '' : `?landing=${landedAt}`;
+  return asked ? arrivalQuery(asked) : '';
 };
 
 /** What E does where a player stands on a place of its own, if anything: with the way to ask of their gear, and the
@@ -230,27 +234,20 @@ export type FootFight = Omit<HudFrame, 'matrix' | 'width' | 'height' | 'lost' | 
 
 /** What a frame on foot is asked: whether play is paused or the map is looked at, whether the hands are free, the
  *  view's aspect, and the eye of a cutscene's shot shown in place of the player's own (the stranger's welcome), which
- *  the figures are then drawn for, and a walk stepped while paused. */
+ *  the figures are then drawn for. */
 export interface FootAsk {
   readonly paused: boolean;
   readonly looking?: boolean;
   readonly hands: boolean;
   readonly aspect: number;
   readonly eye?: readonly [number, number, number] | null;
-  /** The road's escort on its horse as last drawn, heard as a rider is (quests.ts `riders`). */
-  readonly riders?: NonNullable<WorldFrame['riders']>;
-  /** A walk the body is stepped by while play is paused, the way between places walking it (`wayBetween.ts`). */
-  readonly walk?: InputFrame | null;
-  /** The room's clock held, nothing sent to it: the way still over the island, the place drawn unseen under it, so
-   *  the room's arrival waits for the player to see it (crates/room `landing.rs`). */
-  readonly roomHeld?: boolean;
 }
 
 /** What one frame on foot shows: the shot, every figure, where the player stands with the section's edge, the
  *  fight (its marks on the ground and in the air, measured from the eye, with the marks over what the player can use
  *  and the nodes' beams; the lit keepers' marks, measured alike, drawn over everything; the arcs of its blows, in
- *  world metres; and what its display shows), the keys listed, and the zone's public event: its props, the tracker's
- *  quest and the music's moment for a beat this frame. */
+ *  world metres; and what its display shows), the keys listed, and the place's props and the music's moment for a beat
+ *  this frame. */
 export interface FootFrame {
   readonly shot: Shot;
   /** Where the world is heard from: the head of the player viewed, in either view. */
@@ -266,10 +263,11 @@ export interface FootFrame {
   readonly hints: Strip;
   readonly dark: number;
   readonly props?: readonly EventProp[];
-  readonly quest?: Quest | null;
   readonly sting?: 'cadence' | 'victory' | 'defeat' | null;
   /** What moves on the land's held map, worked out only while it is up. */
   readonly map?: () => MapMarks;
+  /** What the player is told now of their own doing, toasted: how a line lost ended (`footFishing.ts`). */
+  readonly said?: readonly string[];
 }
 
 /** Runs `work` on a room just joined by `link`; should it throw, the link is let go first, so a trip that failed after

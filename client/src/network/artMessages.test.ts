@@ -86,7 +86,7 @@ test('a cast crosses in an input with its aim, and an Art’s asks with the fiel
   assert.deepEqual([spellNumber(1, 0), spellNumber(2, 2), spellNumber(3, 1)], [1, 6, 8]);
 });
 
-test("a horde running lends the worn Art whole for the bar and the keys, the road's earned bits read as earned", () => {
+test("a horde running lends the worn Art whole for the bar and the keys, the quest's earned bits read as earned", () => {
   const word = (horde: number[]) => {
     const builder = new flatbuffers.Builder(64);
     const earned = Gear.createArtsEarnedVector(builder, [0b001, 0, 0]);

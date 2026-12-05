@@ -21,7 +21,6 @@ import { shapeSpot } from './townsfolk.ts';
 import type { NodeInfo } from './worldData.ts';
 import { LORE_PICTURE } from './compendium/loreArt.ts';
 import type { DungeonLayout } from './dungeonLayout.ts';
-import { puzzlePoints } from './quests/questBook.ts';
 
 type Point = readonly [number, number, number];
 
@@ -30,8 +29,7 @@ type Point = readonly [number, number, number];
 const BOARD_TOP_M = 3.7;
 /** How high over the ground a chapter of the lore lying there floats, metres, under its mark's foot. */
 const LORE_TOP_M = 0.9;
-/** How high a patrol beacon's brazier stands, metres, as the layout builds it (crates/layout `marks.rs`). */
-const BEACON_TOP_M = 2.1;
+
 /** Every mark's outline, and the brass of a faction diamond with no Art's colour. */
 const OUTLINE = '#2a1b08';
 const BRASS = '#f3cf86';
@@ -153,7 +151,7 @@ export const keeperLit = (gear: GearState | null, kind: string, waits: (counter:
  *  over its keeper's crown while the keeper stands there (the bounty board over its gable), lit while `speak` says a
  *  quest step asks to speak with its keeper or, the Postmaster's, while letters wait; Shape over his while he is here;
  *  each chapter of the lore lying here for them (its gear's `loreHere`) as a book floating over where it lies; and
- *  each of a patrol's dungeon entrances over its door's lintel, once `props` gives its model's
+ *  each of a node's dungeon entrances over its door's lintel, once `props` gives its model's
  *  door: `entrances`, the room's word on them, which comes alone too, where the page holds no gear; else its gear's
  *  `dungeons`. */
 export function markedHere(
@@ -195,26 +193,22 @@ export const glassAt = (x: number, y: number, ground: number, up: number): Marke
 });
 
 /** The marks over the uses the gear and a dungeon tell of that wear none of their own (the owner's "Unmarked ones"):
- *  the glass over each resource node standing for the player of a resource they are not full of, each patrol beacon,
- *  each quest puzzle point not yet lit, and a dungeon's portal once it opens, and the Warrens' hollow wall once it
- *  has given way (never before: nothing marks it); and over a dungeon's way out its door, over its lintel, but in a
- *  passage zone under ground, whose way in is no way out. */
+ *  the glass over each node standing for the player that their full stock does not refuse, and a dungeon's portal once
+ *  it opens, and the Warrens' hollow wall once it has given
+ *  way (never before: nothing marks it); and over a dungeon's way out its door, over its lintel. */
 export function glassOver(
   gear: GearState | null,
   floor: (x: number, y: number) => number,
-  dungeon: { readonly layout: DungeonLayout; readonly passage?: boolean } | null = null,
+  dungeon: { readonly layout: DungeonLayout } | null = null,
   portalOpen = false,
   hollow: { readonly at: readonly [number, number, number]; readonly open: boolean } | null = null,
 ): Marked[] {
-  const nodes = (gear?.nodes ?? []).filter((node) => !gear?.full?.includes(node.resource));
   const marked = [
-    ...nodes.map(({ x, y }) => glassAt(x, y, floor(x, y), OVER_NODE_M)),
-    ...(gear?.beacons ?? []).map(({ x, y }) => glassAt(x, y, floor(x, y), BEACON_TOP_M)),
-    ...puzzlePoints(gear?.quest)
-      .filter((point) => !point.lit)
-      .map(({ x, y }) => glassAt(x, y, floor(x, y), BODY_HEIGHT)),
+    ...(gear?.nodes ?? [])
+      .filter((node) => !gear?.full?.includes(node.index))
+      .map(({ x, y, z }) => glassAt(x, y, z, OVER_NODE_M)),
   ];
-  if (!dungeon || dungeon.passage) return marked;
+  if (!dungeon) return marked;
   const { exitDoor, portal } = dungeon.layout;
   const lintel = (exitDoor.z ?? 0) + exitDoor.height + OVER_HEAD_M;
   marked.push({ picture: DOOR_PICTURE, at: [exitDoor.x, exitDoor.y, lintel] });

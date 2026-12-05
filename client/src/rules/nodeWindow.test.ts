@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import { type LandRules, startLand } from './landRules.ts';
 import { type Body, type Controls, floatsOf, type MovementRules, startMovementRules } from './movementRules.ts';
 import { pinned } from '../../../server/pinnedForTests.ts';
-import { builders } from '../../../server/landForTests.ts';
 
 /** A rect of the world: west, north, east and south, metres. */
 type Rect = readonly [number, number, number, number];
@@ -28,15 +27,11 @@ const NODE_RUN_HASH = pinned('node.run');
 /** Ticks, then forward, sideways, yaw, run, and jump on the first tick only. */
 type Phase = readonly [number, number, number, number, boolean, boolean];
 
-/** Where the run over a whaleback of the Saltgrass Downs starts, and the bearing it runs on, across the whaleback. */
-const OVER_A_WHALEBACK = { from: [2_806_699, 1_207_530], bearing: 3.11 } as const;
-
-/** Each run starts at `from`, or at its node's first spawn where none is given. */
+/** Each run starts at its node's first spawn. */
 const RUNS: readonly {
   continent: string;
   node: string;
   bounds: Rect;
-  from?: readonly [number, number];
   script: readonly Phase[];
 }[] = [
   {
@@ -53,32 +48,14 @@ const RUNS: readonly {
   },
   {
     continent: 'continent-6',
-    node: 'emerald-tangle',
-    bounds: [489_113.5, 2_279_153, 490_911, 2_280_865],
+    node: 'smugglers-stair',
+    bounds: [490_807, 2_279_221, 491_287, 2_279_965],
     script: [
       [600, 1, 0, 0, true, false],
       [600, 1, 0, Math.PI / 2, true, false],
       [60, 1, 0, Math.PI / 2, false, true],
       [600, 1, 0.3, Math.PI * 1.25, false, false],
     ],
-  },
-  {
-    continent: 'continent-1',
-    node: 'saltgrass-downs',
-    bounds: [2_806_233, 1_206_592, 2_807_993, 1_208_304],
-    script: [
-      [900, 1, 0, Math.PI * 1.5, true, false],
-      [600, 1, 0, 0, true, false],
-      [60, 1, 0, 0, false, true],
-      [900, 1, 0.2, Math.PI / 2, true, false],
-    ],
-  },
-  {
-    continent: 'continent-1',
-    node: 'saltgrass-downs',
-    bounds: [2_806_233, 1_206_592, 2_807_993, 1_208_304],
-    from: OVER_A_WHALEBACK.from,
-    script: [[600, 1, 0, OVER_A_WHALEBACK.bearing, true, false]],
   },
 ];
 
@@ -94,19 +71,17 @@ function fingerprint(bodies: readonly Body[]): string {
   return hash.toString(16).padStart(16, '0');
 }
 
-test('the runs over three nodes’ windows, cut by the land’s door, move to the room’s fingerprint', async () => {
+test('the runs over two nodes’ windows, cut by the land’s door, move to the room’s fingerprint', async () => {
   const [land, movement] = await Promise.all([
     built('land_wasm').then(startLand),
     built('movement_wasm').then(startMovementRules),
   ]);
-  const texts = await builders();
   let opened = '';
   let spawnOf = (_node: string): [number, number] | undefined => undefined;
   // A drawn node's spawns are its layout's, as the room's file and the game take them.
   const open = async (continent: string) => {
     const editsText = await content(`land/${continent}.json`);
-    const laidOut = continent === 'continent-1';
-    land.open(await content('layout.json'), continent, editsText, true, laidOut ? texts.buildersText : null);
+    land.open(await content('layout.json'), continent, editsText, true, null);
     const laid = JSON.parse(land.layouts()) as { id: string; spawns: [number, number][] }[];
     const plan = JSON.parse(land.cityPlan() ?? 'null') as { id: string; social: { spawns: [number, number][] } } | null;
     spawnOf = (node) =>
@@ -114,10 +89,10 @@ test('the runs over three nodes’ windows, cut by the land’s door, move to th
     opened = continent;
   };
   const bodies: Body[] = [];
-  for (const { continent, node, bounds, from, script } of RUNS) {
+  for (const { continent, node, bounds, script } of RUNS) {
     if (continent !== opened) await open(continent);
     assert.equal(standOnNode(land, movement, bounds), true, `${node}'s window`);
-    const [x, y] = from ?? spawnOf(node) ?? [0, 0];
+    const [x, y] = spawnOf(node) ?? [0, 0];
     let body = movement.standing(x, y);
     bodies.push(body);
     for (const [ticks, forward, sideways, yaw, run, jump] of script)

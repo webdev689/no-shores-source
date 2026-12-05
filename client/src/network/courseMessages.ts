@@ -15,7 +15,7 @@ export function courseBytes(
   const builder = new flatbuffers.Builder(256);
   const numbers = Course.createPointsVector(builder, points.flat());
   const paced = wholeIn(pace, 0, 0xffff, 'the pace');
-  builder.finish(Course.createCourse(builder, numbers, paced, 0, 0, 0, 0, 0, 0, 0, travel));
+  builder.finish(Course.createCourse(builder, numbers, paced, 0, 0, 0, 0, 0, 0, 0, travel, 0));
   return builder.asUint8Array().slice();
 }
 
@@ -24,31 +24,33 @@ export function courseBytes(
 export function faceBytes(heading: number): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(64);
   const facing = Course.createFacingVector(builder, [heading]);
-  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 0, facing, 0, 0, false));
+  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 0, facing, 0, 0, false, 0));
   return builder.asUint8Array().slice();
 }
 
-/** A step of the walk on deck, off the helm, as its bytes: its number and its controls in the movement crate's order,
- *  in a course's message. */
-export function walkBytes(sequence: number, controls: readonly number[]): Uint8Array<ArrayBuffer> {
+/** A step of the walk on deck, off the helm, as its bytes: its number, its controls in the movement crate's order and
+ *  the rod's buttons (crates/room/src/gather/fishing.rs `ROD_HELD`, `ROD_PUT_AWAY`; 0 for none), in a course's
+ *  message. */
+export function walkBytes(sequence: number, controls: readonly number[], rod = 0): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(128);
   const numbers = Course.createWalkVector(builder, [...controls]);
   const numbered = wholeIn(sequence, 0, 0xffff_ffff, "the step's number");
-  builder.finish(Course.createCourse(builder, 0, 0, 0, numbers, numbered, 0, 0, 0, 0, false));
+  const buttons = wholeIn(rod, 0, 3, "the rod's buttons");
+  builder.finish(Course.createCourse(builder, 0, 0, 0, numbers, numbered, 0, 0, 0, 0, false, buttons));
   return builder.asUint8Array().slice();
 }
 
 /** A chase of the hostile ship numbered `ship` (null for none), as its bytes, in a course's message. */
 export function chaseBytes(ship: number | null): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(32);
-  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 3, 0, ship ?? 0, 0, false));
+  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 3, 0, ship ?? 0, 0, false, 0));
   return builder.asUint8Array().slice();
 }
 
 /** Leaving the helm (`leave`), or taking it again at the wheel, as its bytes, in a course's message. */
 export function helmBytes(leave: boolean, atCabin = false): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(32);
-  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, leave ? (atCabin ? 4 : 1) : 2, 0, 0, 0, false));
+  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, leave ? (atCabin ? 4 : 1) : 2, 0, 0, 0, false, 0));
   return builder.asUint8Array().slice();
 }
 
@@ -57,7 +59,7 @@ export function helmBytes(leave: boolean, atCabin = false): Uint8Array<ArrayBuff
 export function askBytes(ask: 'repair' | 'board' | 'leave-deck' | 'chart'): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(32);
   const number = { repair: 1, board: 2, 'leave-deck': 3, chart: 4 }[ask];
-  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 0, 0, 0, number, false));
+  builder.finish(Course.createCourse(builder, 0, 0, 0, 0, 0, 0, 0, 0, number, false, 0));
   return builder.asUint8Array().slice();
 }
 
@@ -65,6 +67,6 @@ export function askBytes(ask: 'repair' | 'board' | 'leave-deck' | 'chart'): Uint
 export function ordersBytes(orders: readonly number[]): Uint8Array<ArrayBuffer> {
   const builder = new flatbuffers.Builder(128);
   const numbers = Course.createOrdersVector(builder, [...orders]);
-  builder.finish(Course.createCourse(builder, 0, 0, numbers, 0, 0, 0, 0, 0, 0, false));
+  builder.finish(Course.createCourse(builder, 0, 0, numbers, 0, 0, 0, 0, 0, 0, false, 0));
   return builder.asUint8Array().slice();
 }

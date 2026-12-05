@@ -5,7 +5,7 @@ use crate::lane::Lane;
 use crate::styles::Style;
 
 /// What each style calls a dungeon of its own.
-const NOUNS: [(&str, &[&str]); 8] = [
+const NOUNS: [(&str, &[&str]); 7] = [
     ("crypt", &["Crypt", "Ossuary", "Catacombs", "Sepulchre", "Tombs", "Charnel House", "Mausoleum", "Bone Vaults"]),
     ("halls", &["Halls", "Keep", "Undercroft", "Bastion", "Hold", "Vaults", "Stronghold", "Barracks"]),
     ("cells", &["Cells", "Gaol", "Oubliette", "Pens", "Dungeon", "Prison", "Bridewell", "Pit"]),
@@ -13,7 +13,6 @@ const NOUNS: [(&str, &[&str]); 8] = [
     ("caverns", &["Caverns", "Grotto", "Hollows", "Deeps", "Warrens", "Caves", "Sinkholes", "Throat"]),
     ("mines", &["Mines", "Delvings", "Workings", "Shafts", "Pits", "Diggings", "Seams", "Lode"]),
     ("chalk", &["Chalk Pits", "Diggings", "Workings"]),
-    ("barrow", &["Barrow", "Howe", "Mound"]),
 ];
 const WORDS: [&str; 30] = [
     "Weeping",

@@ -16,15 +16,22 @@ const gear = (lane: QuestState) => state({ standing: standing({ pledge: 1 }), st
 
 test('the call says the story’s begin and its words with the stranger: Kerra’s check first, her orders last', () => {
   assert.ok(place > 0, 'the file holds the story');
-  assert.deepEqual([...calledScenes()].sort(), ['kerraCheck', 'kerraOrders']);
-  assert.deepEqual(callDue(gear(story(0))), { key: 'under-the-downs hear-the-stranger-again', scene: 'kerraCheck' });
+  assert.deepEqual([...calledScenes()].sort(), ['kerraCheck', 'kerraHarbour', 'kerraOrders']);
+  assert.deepEqual(callDue(gear(story(0))), {
+    key: 'under-the-downs hear-the-stranger-again',
+    scene: 'kerraCheck',
+    quest: 'under-the-downs',
+  });
   assert.equal(callDue(gear(story(1))), null, 'the way down asks no word with her');
   assert.deepEqual(callDue(gear(story(8)))?.scene, 'kerraOrders', 'Thule’s orders, read back in Overlook');
   assert.equal(callDue(gear(story(8, [1]))), null, 'a word heard asks no call');
   assert.equal(callDue(gear(story(0, [0], false))), null, 'none on a word not the player’s own');
+  const harbour = { ...story(0), quest: QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1 };
+  const due = { key: 'tollhaven hear-kerra-out', scene: 'kerraHarbour', quest: 'tollhaven' };
+  assert.deepEqual(callDue(gear(harbour)), due, 'the second story begins with her word in Overlook');
 });
 
-test('the roads’ lines say the story’s scenes from its own file but leave the call’s to it', () => {
+test('the quests’ lines say the story’s scenes from its own file but leave the call’s to it', () => {
   const said: (readonly Line[])[] = [];
   const voice = { play: (lines: readonly Line[]) => (said.push(lines), Promise.resolve()), frame: () => undefined };
   const scenes = questScenes(castOf(cast));

@@ -27,7 +27,12 @@ import {
 import type { MenuContext } from '../menuPage.ts';
 import { shapesSvg } from './npcMarks.ts';
 import { pieceNode } from '../decor/piecePicture.ts';
-import { type Price, type Row, type Ware, type WarePicture, priceWord, wareCard } from './npcWares.ts';
+import { fishSvg } from '../fishing/fishGlyph.ts';
+import { FISH } from '../fishing/fishWords.ts';
+import { rodSkinSvg } from '../fishing/rodSkins.ts';
+import { swatchOf } from '../harbour/dressPart.ts';
+import { SHIP_DRESSES } from '../../ships/fleetDress.ts';
+import { type FishCost, type Price, type Row, type Ware, type WarePicture, priceWord, wareCard } from './npcWares.ts';
 import { verbSpans } from '../verbs.ts';
 
 /** A tile's picture box, in pixels: the menu's cell's; and its tile and holder, a step larger where the menu is
@@ -95,7 +100,36 @@ function pictureOf(context: MenuContext, picture: WarePicture, name: string, loo
     }
     case 'piece':
       return pieceNode(picture.id, TILE_PX);
+    case 'rod':
+      return svgNode(`rod ${picture.skin} ${size}`, rodSkinSvg(picture.skin), size);
+    case 'dress': {
+      const entry = SHIP_DRESSES[picture.dress];
+      return entry ? swatchOf({ entry, number: picture.dress }, context.gear.emblem ?? 0) : initials();
+    }
   }
+}
+
+/** A fish's picture in a price or the purse, pixels. */
+export const FISH_GLYPH_PX = 16;
+
+/** A fish price's words: "10 Grey Char, 5 Ice Pike". */
+export const fishWords = (cost: readonly FishCost[]): string =>
+  cost.map((each) => `${each.count} ${FISH[each.fish]?.name ?? 'fish'}`).join(', ');
+
+/** A fish price on one line: each fish's picture and how many it takes, red where fewer are held. */
+function fishPriceNode(cost: readonly FishCost[], look: KeeperLook): Node {
+  return {
+    gap: 4,
+    alignY: 'center',
+    children: cost.map((each): Node => ({
+      gap: 1,
+      alignY: 'center',
+      children: [
+        svgNode(`fish ${each.fish} ${FISH_GLYPH_PX}`, fishSvg(each.fish), FISH_GLYPH_PX),
+        words(String(each.count), look.text, each.held < each.count ? INK.loss : INK.brassLit),
+      ],
+    })),
+  };
 }
 
 /** A price's glyph: Aurem's, or Shapes'. */
@@ -115,10 +149,13 @@ function priceLine(ware: Ware, look: KeeperLook): Node {
     children: [
       ware.price && coinGlyph(ware.price.currency),
       ware.price && words(ware.price.amount.toLocaleString('en'), look.text, short ? INK.loss : INK.brassLit),
-      said !== '' && {
-        maxWidth: look.wide ? 121 : 77,
-        text: { words: said, size: look.text, colour: short ? INK.loss : INK.faint, align: 'center', balance: true },
-      },
+      ware.fish && fishPriceNode(ware.fish, look),
+      // A fish price shows what is short in its red counts, its card in words.
+      said !== '' &&
+        !ware.fish && {
+          maxWidth: look.wide ? 121 : 77,
+          text: { words: said, size: look.text, colour: short ? INK.loss : INK.faint, align: 'center', balance: true },
+        },
     ],
   };
 }
@@ -134,9 +171,11 @@ function plainCard(context: MenuContext, ware: Ware, hints: readonly Hint[]): No
     sizes,
     rarityTone(ware.rarity),
     [cardName(ware.name, ware.rarity), words(ware.about, sizes.label, INK.word)],
-    [ware.words !== '' && said(ware.words), ware.price?.more !== undefined && said(`Also ${ware.price.more}.`)].filter(
-      (each): each is Node => Boolean(each),
-    ),
+    [
+      ware.words !== '' && said(ware.words),
+      ware.price?.more !== undefined && said(`Also ${ware.price.more}.`),
+      ware.fish !== undefined && said(`Takes ${fishWords(ware.fish)}.`),
+    ].filter((each): each is Node => Boolean(each)),
     hints,
   );
 }
@@ -167,7 +206,9 @@ export function wareTile(
   } else context.card(id, () => plainCard(context, ware, hints));
   const cost = ware.price
     ? `${ware.price.amount.toLocaleString('en')} ${ware.price.currency === 'shapes' ? 'Shapes' : 'Aurem'}`
-    : '';
+    : ware.fish
+      ? fishWords(ware.fish)
+      : '';
   const said = priceWord(ware);
   const state = said.short ? 'not enough' : said.words || (ware.opens ? 'press to choose' : pressed ? 'hold' : '');
   const size = look.wide ? TILE_WIDE : TILE;
@@ -197,7 +238,8 @@ export function wareTile(
     ],
   });
   return {
-    width: look.wide ? 121 : 77,
+    // A fish price stands on one line: its tile's column grows to hold it.
+    ...(ware.fish ? { minWidth: look.wide ? 121 : 77 } : { width: look.wide ? 121 : 77 }),
     direction: 'column',
     alignX: 'center',
     gap: 4,
@@ -245,11 +287,12 @@ function artLine(art: NonNullable<Row['art']>, look: KeeperLook): Node {
     gap: 11,
     alignY: 'center',
     padding: [0, 0, 8, 0],
-    // On a phone's narrow body the bar's words go under the pips and bar.
+    // Where the column is narrow (a phone's body, or beside an offered quest) the bar's words go under the pips and
+    // bar.
     wrap: true,
     children: [
       { ...svgNode(`npc pips ${art.level} ${look.glow}`, svg, 75, 15), label: `Level ${art.level} of 5` },
-      meter(art.toNext, art.words, look.glow, look),
+      ...(meter(art.toNext, art.words, look.glow, look).children ?? []),
     ],
   };
 }
@@ -293,7 +336,7 @@ function rowNode(
 }
 
 /** The rows of wares: a row of a few stands beside the next such, as the references' short rows would with room to
- *  spare; any other takes the column's width. */
+ *  spare; any other takes the column's width, as the Art's does, so its bar's words wrap under its pips within it. */
 export function rowsNode(
   context: MenuContext,
   rows: readonly Row[],
@@ -308,7 +351,7 @@ export function rowsNode(
     beside = [];
   };
   for (const row of rows) {
-    if (row.wares.length <= SHORT_ROW) beside.push(rowNode(context, row, look, act, open, true));
+    if (row.wares.length <= SHORT_ROW && !row.art) beside.push(rowNode(context, row, look, act, open, true));
     else {
       flush();
       out.push(rowNode(context, row, look, act, open, false));

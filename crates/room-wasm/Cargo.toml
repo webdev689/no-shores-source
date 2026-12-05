@@ -14,11 +14,12 @@ gear = { path = "../gear" }
 isle = { path = "../isle" }
 combat = { path = "../combat" }
 dungeon = { path = "../dungeon" }
+fishing = { path = "../fishing" }
 foes = { path = "../foes" }
 land = { path = "../land" }
 movement = { path = "../movement" }
 naval = { path = "../naval" }
-passage = { path = "../passage" }
+wilds = { path = "../wilds" }
 protocol = { path = "../protocol" }
 room = { path = "../room" }
 sailing = { path = "../sailing" }
