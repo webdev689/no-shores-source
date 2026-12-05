@@ -16,7 +16,7 @@ const bytes = await readFile(
 const module = WebAssembly.compile(bytes);
 const FRIDAY_NINE = 29_919_420;
 const FRIDAY_AT = FRIDAY_NINE * 60_000;
-const named = { dungeon: (patrol: string, number: number) => `${patrol} ${number}`, place: (id: string) => id };
+const named = { place: (id: string) => id };
 const SIZES = sizesOf(1280, 900, 1);
 
 /** The timers drawn for `week`, at most `most` wide, frame by frame: the last tree built, and a step of frames hearing
@@ -31,9 +31,11 @@ function timers(week: () => ThisWeek | null, now: () => number, most = 720) {
   return { ui, frame, tree: () => built };
 }
 
-async function opened(most = 720) {
+async function opened(most = 720, more = (week: ThisWeek) => week) {
   const record = { day: 20_778, cleared: [1], week: 2_968, elite: false, abyss: false, boon: true };
-  const week = thisWeekOf(activitiesAt(await module, FRIDAY_NINE), gatesAt(await module, 26, true), record, named);
+  const week = more(
+    thisWeekOf(activitiesAt(await module, FRIDAY_NINE), gatesAt(await module, 26, true), record, named),
+  );
   return timers(
     () => week,
     () => FRIDAY_AT + 1_000,
@@ -142,9 +144,9 @@ test('as the reset passes with the timers open the count stops at nothing, then 
   );
 });
 
-test('the island of the character’s level says so, and stands lit among the day’s islands', async () => {
+test('the dungeon of the day of the character’s level says so, and stands lit among the day’s', async () => {
   const record = { day: 20_778, cleared: [1, 2], week: 2_968, elite: true, abyss: false, boon: true };
-  const week = thisWeekOf(activitiesAt(await module, FRIDAY_NINE), gatesAt(await module, 12, true), record, named, 12);
+  const week = thisWeekOf(activitiesAt(await module, FRIDAY_NINE), gatesAt(await module, 2, true), record, named, 2);
   const { ui, frame, tree } = timers(
     () => week,
     () => FRIDAY_AT,
@@ -157,8 +159,15 @@ test('the island of the character’s level says so, and stands lit among the da
   assert.match(wordsIn(byId(tree(), 'timers-said')).join(''), /Your level is in its band\.$/);
 });
 
-test('the day’s islands read down three columns, one on a phone, and each head’s countdown stays in the panel', async () => {
-  const wide = await opened();
+test('the day’s dungeons read down three columns, one on a phone, and each head’s countdown stays in the panel', async () => {
+  // Seven of them, as hub towns' forests would hold, to fill the columns.
+  const seven = (week: ThisWeek): ThisWeek => {
+    const first = week.today.dungeons[0];
+    assert.ok(first, 'a dungeon of the day');
+    const dungeons = [0, 1, 2, 3, 4, 5, 6].map((nth) => ({ ...first, name: `Block ${nth}` }));
+    return { ...week, today: { ...week.today, dungeons } };
+  };
+  const wide = await opened(720, seven);
   const boxOf = (ui: Interface, id: string) => ui.boxOf(id) ?? { x: -1, y: -1, width: 0, height: 0 };
   const count = nodesOf(wide.tree()).filter((node) => node.id?.startsWith('isle-')).length;
   const tall = Math.ceil(count / 3);
@@ -167,7 +176,7 @@ test('the day’s islands read down three columns, one on a phone, and each head
   assert.ok(boxOf(wide.ui, 'isle-1').y > boxOf(wide.ui, 'isle-0').y);
   assert.equal(boxOf(wide.ui, `isle-${tall}`).y, boxOf(wide.ui, 'isle-0').y, 'the next column beside it');
   assert.ok(boxOf(wide.ui, `isle-${tall}`).x > boxOf(wide.ui, 'isle-0').x);
-  const phone = await opened(300);
+  const phone = await opened(300, seven);
   const panel = boxOf(phone.ui, 'journal-timers');
   assert.equal(boxOf(phone.ui, `isle-${count - 1}`).x, boxOf(phone.ui, 'isle-0').x, 'one column');
   for (const id of ['timer-day-reset', 'timer-week-reset', `isle-${count - 1}`]) {

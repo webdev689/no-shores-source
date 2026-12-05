@@ -119,7 +119,7 @@ const SALTMERE = {
   ],
 } as unknown as Parameters<typeof islandPanelOf>[0];
 const DRAWN = {
-  ofTheDay: [{ continent: 'continent-1', patrol: 'saltgrass-downs', number: 1 }],
+  ofTheDay: [{ continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' }],
   dayModifier: 'burn-shadow',
   weekElite: { place: 'krakens-grotto', modifiers: ['brawler'], level: 26, opens: 24 },
   weekAbyss: { place: 'coral-halls', modifiers: ['trickle'], level: 30, opens: 28 },

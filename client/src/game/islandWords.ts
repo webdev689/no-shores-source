@@ -10,7 +10,8 @@ import { nearestRegion, regionHolds, regionWords } from '../overworld/regions.ts
 import { dayOf, drawnTier, openTiers, type RegionDungeon, regionDungeons } from '../../../server/regionDungeons.ts';
 import type { Activities, Gates } from './activities.ts';
 import { type IconName, modifierIcon } from './journalIcons.ts';
-import { levelWords } from './activityWords.ts';
+import { dayDungeonTier, levelWords } from './activityWords.ts';
+import { veilWords } from './explore/forestWays.ts';
 import { ISLANDS } from './hudLaw.ts';
 import type { Landmass } from './landmass.ts';
 import { isCitySocial, isExploreHub, LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
@@ -188,17 +189,15 @@ const detailGlyphs = (rows: readonly (readonly [string, string])[], dim: readonl
 const modifierNames = (facts: IslandFacts, keys: readonly string[]): string =>
   keys.map((key) => facts.activities?.modifiers[key]?.name ?? key).join(', ');
 
-/** A patrol zone's entry: its levels, its three dungeons and whether one is today's, its resources, its foes' sites,
- *  and the harder seas. */
+/** A patrol zone's entry: its levels, its three dungeons, its resources, its foes' sites, and the harder seas. */
 function patrolEntry(node: NodeInfo, facts: IslandFacts, shut: string | null): IslandEntry {
-  const today = facts.activities?.ofTheDay.find((one) => one.patrol === node.id) ?? null;
   const holds = [...new Set((node.resources ?? []).flatMap((place) => (place.holds ? [place.holds] : [])))];
   const resources = node.resources?.length
     ? `${node.resources.length} places${holds.length ? `: ${holds.join(', ')}` : ''}`
     : 'None';
   const harder = (tier: number) => facts.gates?.seas[tier] ?? bandOf(facts, node.continent, tier) ?? '—';
   const rows: [string, string][] = [
-    ['Dungeons', today ? `Three; today's is ${ordinal(today.number)}` : 'Three'],
+    ['Dungeons', 'Three'],
     ['Resources', resources],
     ['Foes', node.foes?.length ? `${node.foes.length} Grey Tithe sites` : 'The Grey Tithe'],
     ['Elite seas', harder(1)],
@@ -208,15 +207,8 @@ function patrolEntry(node: NodeInfo, facts: IslandFacts, shut: string | null): I
   const shutSeas = ['Elite seas', 'Abyss seas'].filter(
     (_label, tier) => (facts.gates?.seas[tier + 1] ?? null) !== null,
   );
-  const glyphs: IslandGlyph[] = [
-    ...detailGlyphs(rows, shutSeas),
-    ...(today && facts.activities ? modifierGlyphs(facts, [facts.activities.dayModifier], 'Today') : []),
-  ];
-  if (today && facts.activities) rows.push(['Today', modifierNames(facts, [facts.activities.dayModifier])]);
-  return { ...base(node, 'Patrol zone', facts, shut), rows, glyphs, act: LAND };
+  return { ...base(node, 'Patrol zone', facts, shut), rows, glyphs: detailGlyphs(rows, shutSeas), act: LAND };
 }
-
-const ordinal = (number: number): string => ['first', 'second', 'third'][number] ?? `${number + 1}th`;
 
 /** An Elite Dungeon's entry: its run, its levels, whether it is one of the week's two, and its gate; its press opens
  *  its card to go in from the sea. */
@@ -298,11 +290,27 @@ function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | nu
   };
 }
 
-/** A town's Explore tile: the region's hub, landed at from the sea. A town is no fight, so it names no levels. */
-function exploreEntry(town: NodeInfo): IslandEntry {
+/** A town's Explore tile: the region's hub, landed at from the sea. A town is no fight, so it names no levels. Its
+ *  forest's dungeons of the day stand on it, each by the block and depth to ride to, with the day's modifier. */
+function exploreEntry(town: NodeInfo, facts: IslandFacts): IslandEntry {
   const shut = shutOf(town);
   const words = { id: town.id, kind: 'explore', name: town.name, line: shut ?? KIND_WORDS.explore } as const;
-  return { ...words, levels: null, rows: [], glyphs: [], shut, act: { words: KIND_WORDS.explore, does: 'land' } };
+  const drawn = facts.activities;
+  const today = (drawn?.ofTheDay ?? []).filter((one) => one.hub === town.id);
+  const rows: [string, string][] = today.length
+    ? [
+        [
+          'Dungeons',
+          `Today's: ${today.map((one) => `${veilWords(one.block, one.depth)}, ${dayDungeonTier(one.tier)}`).join('; ')}`,
+        ],
+      ]
+    : [];
+  const glyphs: IslandGlyph[] = [
+    ...detailGlyphs(rows),
+    ...(today.length && drawn ? modifierGlyphs(facts, [drawn.dayModifier], 'Today') : []),
+  ];
+  if (today.length && drawn) rows.push(['Today', modifierNames(facts, [drawn.dayModifier])]);
+  return { ...words, levels: null, rows, glyphs, shut, act: { words: KIND_WORDS.explore, does: 'land' } };
 }
 
 /** The Outposts tile over a region's outpost sites, each landed at as a guild's outpost there, or the wild site. An
@@ -463,7 +471,8 @@ export function islandPanelOf(
   const towns = landmass.nodes.filter(
     (node) => isExploreHub(node) && (!region || regionHolds(regions, region, node.id)),
   );
-  if (towns.length) groups.unshift({ title: KIND_WORDS.explore, entries: towns.map(exploreEntry) });
+  if (towns.length)
+    groups.unshift({ title: KIND_WORDS.explore, entries: towns.map((town) => exploreEntry(town, facts)) });
   // The story's mission under way stands first, in the region of its land, else of its patrol zone.
   const mission = missionUnderWay(facts.story);
   const zone = mission && landmass.nodes.find((node) => node.id === mission.node);

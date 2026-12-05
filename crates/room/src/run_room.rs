@@ -1,7 +1,7 @@
 //! A dungeon's room for a run: a patrol's dungeon at any tier, an Elite Dungeon (four or five blocks to its own Boss)
-//! at Normal or as the week's Elite or Abyss Dungeon, and a sea island's. The run is fixed as the room opens: what its
-//! first clear pays and in which day or week, the day's or the week's modifiers, five revives at Abyss and the week's
-//! fixed level. Its first
+//! at Normal or as the week's Elite or Abyss Dungeon, a sea island's, and a forest block's. The run is fixed as the
+//! room opens: what its first clear pays and in which day or week, the day's or the week's modifiers, five revives at
+//! Abyss and the week's fixed level. Its first
 //! clear in its period pays as the cache opens (`pay_clear`), by the record each character keeps (`gear::clears`).
 
 use super::{Pays, REVIVES, Run};
@@ -10,9 +10,7 @@ use ::foes::Rank;
 use ::foes::roster::REEVE;
 use dungeon::Dungeon;
 use gear::Difficulty;
-use gear::activities::{
-    Weekly, dungeon_of_the_day, elite_dungeon, island_of, modifier_of_the_day, of_the_week, week_modifiers,
-};
+use gear::activities::{Weekly, elite_dungeon, island_of, modifier_of_the_day, of_the_week, week_modifiers};
 use gear::clock::{day_of, week_of};
 use gear::gate::Place;
 use gear::world::island_levels;
@@ -28,6 +26,9 @@ pub enum RunOf {
     Playlist { place: String, foes_at: u8 },
     /// A sea island's, by its seed, its style's key and its continent.
     Sea { seed: u32, style: String, continent: String },
+    /// A forest block's, laid as a sea island's, and the block it is behind (its hub town, week and depth), whose
+    /// dungeon may be a dungeon of the day (`forest_day.rs`).
+    Forest { seed: u32, style: String, continent: String, hub: String, week: u64, depth: u32 },
     /// A story mission's, by its id in `content/quests/missions.json`, at Normal alone (`mission.rs`).
     Mission { id: String },
     /// The Worm's Throat behind an Elite Dungeon's hollow wall, by its node's id, at Elite alone (`saltfang.rs`).
@@ -61,12 +62,7 @@ impl Room {
                 if *number >= dungeon::PER_PATROL {
                     return None;
                 }
-                // The day's pay and its modifier are fixed together as the run opens, as the week's are.
-                let today = dungeon_of_the_day(day, island.continent) == Some((patrol.as_str(), *number));
-                let modifiers =
-                    if tier != Difficulty::Normal && today { vec![modifier_of_the_day(day)] } else { vec![] };
-                let pays = if today { Pays::Day { day } } else { Pays::Nothing };
-                let run = Run { pays, modifiers, revives, zone: Some(patrol.clone()), ..Run::default() };
+                let run = Run { revives, zone: Some(patrol.clone()), ..Run::default() };
                 let (seed, style) = dungeon::of_patrol(patrol, *number);
                 let name = format!("{patrol}--dungeon-{number}");
                 let levels = island_levels(island.continent);
@@ -117,10 +113,20 @@ impl Room {
                 room.island = Some(island.continent);
                 room
             }
-            RunOf::Sea { seed, style, continent } => {
+            RunOf::Sea { seed, style, continent } | RunOf::Forest { seed, style, continent, .. } => {
                 let (levels, style) = (island_levels(continent)?, dungeon::style_of(style)?);
                 let name = format!("sea-dungeon-{continent}-{}-{seed:08x}", style.key);
-                let run = Run { revives, ..Run::default() };
+                // The day's pay and its modifier are fixed together as the run opens, as the week's are.
+                let today = match of {
+                    RunOf::Forest { hub, week, depth, .. } => {
+                        crate::forest_day::is_of_the_day(hub, *week, *depth, minute)
+                    }
+                    _ => false,
+                };
+                let modifiers =
+                    if tier != Difficulty::Normal && today { vec![modifier_of_the_day(day)] } else { vec![] };
+                let pays = if today { Pays::Day { day } } else { Pays::Nothing };
+                let run = Run { pays, modifiers, revives, ..Run::default() };
                 let mut room =
                     Self::laid_dungeon(&name, &Dungeon::forge(*seed, style), Some(levels), end_reeve, Some(run))?;
                 room.set_island(continent);
@@ -130,7 +136,7 @@ impl Room {
         room.source = match of {
             RunOf::Patrol { .. } => gear::Source::Dungeon,
             RunOf::Elite { .. } | RunOf::Playlist { .. } => gear::Source::elite_at(tier),
-            RunOf::Sea { .. } => gear::Source::Sea,
+            RunOf::Sea { .. } | RunOf::Forest { .. } => gear::Source::Sea,
             RunOf::Mission { .. } | RunOf::Throat { .. } => gear::Source::Dungeon,
         };
         if let (RunOf::Elite { place } | RunOf::Playlist { place, .. }, Some(run)) = (of, room.run.as_mut()) {
@@ -143,8 +149,8 @@ impl Room {
         Some(room)
     }
 
-    /// Pays a player the room keeps as the cache opens: the day's clear in the day the run was opened for, or at Normal
-    /// in the shared room of today's dungeon of the day, and the week's in the week the run was opened for. Its Vestige
+    /// Pays a player the room keeps as the cache opens: the day's clear in the day the run was opened for, and the
+    /// week's in the week the run was opened for. Its Vestige
     /// is kept with the record that pays it, in the carried ten, else the vault, else the mail, so it is never lost
     /// once paid. Nothing once taken.
     pub(crate) fn pay_clear(&mut self, player: PlayerId, level: u8) {
@@ -162,12 +168,6 @@ impl Room {
         let character = &mut found.character;
         let vestige = match pays {
             Pays::Nothing | Pays::Playlist { .. } | Pays::Guild { .. } => None,
-            Pays::Today { patrol, number } => {
-                let today = island_of(&patrol).and_then(|island| dungeon_of_the_day(day, island.continent));
-                (tier == Difficulty::Normal && today == Some((patrol.as_str(), number)))
-                    .then(|| character.clear_of_the_day(day, tier, level, &dice))
-                    .flatten()
-            }
             Pays::Day { day: opened } => {
                 (opened == day).then(|| character.clear_of_the_day(day, tier, level, &dice)).flatten()
             }

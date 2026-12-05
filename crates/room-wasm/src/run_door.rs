@@ -6,7 +6,7 @@
 
 use crate::{Opened, hand_over, keep};
 use gear::Difficulty;
-use gear::activities::{Modifier, Weekly, dungeon_of_the_day, modifier_of_the_day, of_the_week, week_modifiers};
+use gear::activities::{Modifier, Weekly, modifier_of_the_day, of_the_week, week_modifiers};
 use gear::clock::{day_of, minutes_to_next_day, minutes_to_next_week, week_of};
 use gear::gate::{Place, shut_at};
 use gear::playlist::{Playlist, WEEK_CLEARS};
@@ -130,11 +130,17 @@ fn of_week(week: u64, weekly: Weekly) -> Value {
     json!({ "place": place, "modifiers": modifiers, "level": weekly.foes_at(), "opens": weekly.opens_at() })
 }
 
+/// A dungeon of the day as the page reads it: its island, hub town, tier, depth and block's name.
+fn day_dungeon_json(today: room::DayDungeon) -> Value {
+    let room::DayDungeon { hub, continent, tier, depth, block } = today;
+    json!({ "continent": continent, "hub": hub, "tier": tier.name(), "depth": depth, "block": block })
+}
+
 /// What is on at a Unix minute, as JSON: the day's and the week's numbers, the minutes to the next of each and to
-/// Shape's leaving (none while he is away), each island's dungeon of the day, the day's modifier, the week's two with
-/// their modifiers and levels, each island's band at each tier as its foes are raised, the revives an Abyss run's
-/// company shares, the name and words of each modifier on, the two playlists (`playlist_json`) and the 18 Elite
-/// Dungeons a playlist's run is drawn from.
+/// Shape's leaving (none while he is away), each hub town's forest's dungeons of the day, the day's modifier, the
+/// week's two with their modifiers and levels, each island's band at each tier as its foes are raised, the revives an
+/// Abyss run's company shares, the name and words of each modifier on, the two playlists (`playlist_json`) and the
+/// 18 Elite Dungeons a playlist's run is drawn from.
 #[must_use]
 pub fn activities_json(minute: u64) -> String {
     let (day, week) = (day_of(minute), week_of(minute));
@@ -151,13 +157,7 @@ pub fn activities_json(minute: u64) -> String {
         .chain(Playlist::Abyss.modifiers(day));
     let modifiers: serde_json::Map<String, Value> =
         on.map(|modifier| (modifier.key(), json!({ "name": modifier.name(), "words": modifier.words() }))).collect();
-    let of_the_day: Vec<Value> = gear::activities::ISLAND_PLACES
-        .iter()
-        .filter_map(|island| {
-            let (patrol, number) = dungeon_of_the_day(day, island.continent)?;
-            Some(json!({ "continent": island.continent, "patrol": patrol, "number": number }))
-        })
-        .collect();
+    let of_the_day: Vec<Value> = room::dungeons_of_the_day(minute).into_iter().map(day_dungeon_json).collect();
     json!({
         "day": day,
         "week": week,
@@ -335,8 +335,14 @@ mod tests {
         let on: Value = serde_json::from_str(&activities_json(29_919_420)).expect("JSON");
         assert_eq!([&on["day"], &on["week"], &on["untilDay"], &on["untilWeek"]], [20_778, 2_968, 1_440, 5_760]);
         assert_eq!(on["untilShapeGoes"], 3_600, "Friday 09:00: Shape has come, till Sunday 21:00");
-        assert_eq!(on["ofTheDay"].as_array().map(Vec::len), Some(9));
-        assert_eq!(on["ofTheDay"][0], json!({ "continent": "continent-1", "patrol": "saltgrass-downs", "number": 2 }));
+        let rooms = room::dungeons_of_the_day(29_919_420);
+        assert_eq!(on["ofTheDay"].as_array().map(Vec::len), Some(rooms.len()), "the room's own picks");
+        for (sent, today) in on["ofTheDay"].as_array().into_iter().flatten().zip(rooms) {
+            assert_eq!([&sent["hub"], &sent["continent"], &sent["block"]], [today.hub, today.continent, &today.block]);
+            assert_eq!([sent["tier"].clone(), sent["depth"].clone()], [json!(today.tier.name()), json!(today.depth)]);
+        }
+        assert_eq!(on["ofTheDay"][0]["hub"], "underbough", "Underbough's forest, its Normal first");
+        assert_eq!(on["ofTheDay"][0]["tier"], "normal");
         assert_eq!(on["dayModifier"], "burn-shadow");
         let elite = json!({ "place": "forsaken-cistern", "modifiers": ["brawler"], "level": 26, "opens": 24 });
         assert_eq!(on["weekElite"], elite);

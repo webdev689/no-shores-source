@@ -13,7 +13,7 @@ const bytes = await readFile(
 const module = WebAssembly.compile(bytes);
 
 const FRIDAY_NINE = 29_919_420;
-const named: Named = { dungeon: (patrol, number) => `${patrol} ${number}`, place: (id) => id };
+const named: Named = { place: (id) => (id === 'underbough' ? 'Underbough' : id) };
 const record = { day: 20_778, cleared: [1], week: 2_968, elite: true, abyss: false, boon: true };
 const burn = {
   key: 'burn-shadow',
@@ -41,20 +41,27 @@ test('This Week says what is on, what each pays, and what this character has tak
       ['Abyss seas', 'Not taken'],
     ],
   );
+  // Friday's in Underbough's forest of week 2,968: its Normal at depth 2 and its Abyss at 22, no block at Elite's
+  // depths holding a dungeon that week.
   assert.deepEqual(board.today.dungeons[0], {
-    name: 'saltgrass-downs 2',
-    about: 'Levels 1 to 4',
+    name: 'The Greatpine Stand · Depth 2, Normal dungeon',
+    about: 'Underbough’s forest · Levels 1 to 4',
     state: null,
     shut: false,
     standing: null,
     band: [1, 4],
     yours: false,
   });
-  const at12 = thisWeekOf(drawn, null, record, named, 12).today.dungeons.filter((row) => row.yours);
+  const yoursAt = async (level: number) =>
+    thisWeekOf(drawn, gatesAt(await module, level, true), record, named, level)
+      .today.dungeons.filter((row) => row.yours)
+      .map((row) => row.name);
+  assert.deepEqual(await yoursAt(3), ['The Greatpine Stand · Depth 2, Normal dungeon'], 'the one a level 3 stands in');
+  assert.deepEqual(await yoursAt(5), [], 'Abyss’s band holds a level 5, but Abyss is shut to it');
+  const shut = thisWeekOf(drawn, gatesAt(await module, 5, true), record, named, 5).today.dungeons;
   assert.deepEqual(
-    at12.map((row) => row.about),
-    ['Levels 10 to 13'],
-    'the island whose band a level 12 stands in',
+    shut.map((row) => row.shut),
+    [false, true],
   );
   assert.deepEqual(
     board.today.tiers.map((row) => row.standing),
@@ -62,7 +69,10 @@ test('This Week says what is on, what each pays, and what this character has tak
     'each tier’s mark as its state says it',
   );
   assert.deepEqual(board.today.rewards, ['vestige', 'cache']);
-  assert.deepEqual([board.today.dungeons.length, board.today.dungeons[8]?.about], [9, 'Levels 26 to 30']);
+  assert.deepEqual(
+    board.today.dungeons.map((row) => row.name),
+    ['The Greatpine Stand · Depth 2, Normal dungeon', 'Hartswood · Depth 22, Abyss dungeon'],
+  );
   const [elite, abyss] = board.week.dungeons;
   assert.deepEqual(
     [elite?.name, elite?.about, elite?.state, elite?.modifiers.map((one) => one.name), elite?.pays],
@@ -130,7 +140,7 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
     name: `the way into ${id}`,
   });
   const today = { ...record, elite: false, boon: false };
-  // On Friday at nine the Downs' third dungeon is Saltmere's of the day, at Burn.
+  // A patrol's dungeon is never a dungeon of the day: no day's modifier, nor its pay.
   const downs = entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'elite', 2);
   // At level 12 Elite is the hardest tier open, so a patrol's dungeon on Elite seas is met at Elite.
   const twelve = gatesAt(await module, 12, true);
@@ -139,8 +149,8 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
     tier: 'Elite seas · Levels 3 to 6',
     rank: 1,
     rules: [],
-    modifiers: [burn],
-    pays: 'Taken today. Pays its kills and cache.',
+    modifiers: [],
+    pays: 'Pays its kills and cache.',
     shut: null,
     finds: null,
     seas: 'elite',
@@ -158,11 +168,6 @@ test('an entrance’s card says its run’s tier, level, modifiers and pay, and 
   assert.deepEqual([...tiers].sort(), ['abyss', 'elite', 'normal']);
   const sameDay = entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas;
   assert.equal(entranceCardOf({ ...downs, seas: 'normal' }, drawn, gates, today).seas, sameDay, 'kept all day');
-  assert.equal(
-    entranceCardOf(downs, drawn, twelve, { ...today, day: 20_777 }).pays,
-    'Daily at each tier, on any island: a Vestige and a richer cache.',
-    'yesterday’s clear is not today’s',
-  );
   const halls = entranceCardOf(entranceAt('saltgrass-downs', 'patrol', 'continent-1', 'abyss'), drawn, gates, today);
   assert.equal(halls.seas, 'abyss', 'on Abyss seas, Abyss');
   assert.deepEqual(

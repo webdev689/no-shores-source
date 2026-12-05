@@ -42,6 +42,7 @@ pub mod fleet;
 mod floor;
 pub mod flotsam;
 mod foes;
+mod forest_day;
 pub mod forest_dead;
 mod forest_dungeon;
 mod forest_room;
@@ -107,6 +108,7 @@ pub use find_holds::{CHEST_REACH, FIND_HEIGHT, OPEN_TICKS, SEARCH_REACH, SEARCH_
 pub use finds::{ChestPlace, Holder};
 pub use floor::{Floor, standing_on};
 pub use foes::{CLEAR_FOES, FOES_MOST, FoeSeen, NODE_FOES_MOST, PATROL_FOES_MOST, SHIELD_SHIFT};
+pub use forest_day::{DayDungeon, dungeons_of_the_day, is_of_the_day};
 pub use forest_dungeon::{BEFORE_DOOR_M, BlockDoor, door_of, door_placement, dungeon_tier, holds_dungeon};
 pub use forest_room::{ForestAsk, ForestBlock, RIDE_REACH_M, WAY_REACH_M, forest_ground};
 pub use forest_waves::{Waves, barren, waves_at};

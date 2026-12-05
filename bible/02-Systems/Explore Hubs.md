@@ -125,7 +125,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   town's places by name, its trees and bushes, its landing and its keepers ([[Held Map]]).
 - **Reaching it.** Docked or ashore off its region, the island's tiles show an Explore tile for each hub the region
   holds, first among its places after a story mission under way ([[Interface]], "The island's tiles"): the town's name,
-  its kind "Explore", no levels, and its press, "Explore", lands there. A landfall frames the region's places with the
+  its kind "Explore", no levels, its forest's dungeons of the day, each by the block and depth to ride to and its
+  tier ("Hartswood · Depth 4, Normal dungeon"), with the day's modifier they carry at Elite and Abyss, and its
+  press, "Explore", lands there. A landfall frames the region's places with the
   town among them; a player arrives at its first spawn facing from its spawns toward its town's middle. Its room takes a
   player from the sea only with the ship off its region (`offRegionOf`, [[Server]], "The host"); no gate leads into it.
 - **The Breach's gate.** Underbough is the Drowned Vale's zone ([[Breaches]]): its room stands the gate where its

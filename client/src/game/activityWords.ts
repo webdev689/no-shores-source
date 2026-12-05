@@ -6,6 +6,7 @@ import type { IslandLamps } from '../network/passageMessages.ts';
 import type { ActivityRecord } from '../network/gearMessages.ts';
 import type { Difficulty } from '../heldmap/heldMap.ts';
 import { nodeRoom } from './rooms.ts';
+import { veilWords } from './explore/forestWays.ts';
 import { dayOf, drawnTier, openTiers } from '../../../server/regionDungeons.ts';
 import type { NodeInfo } from './worldData.ts';
 
@@ -88,9 +89,8 @@ export interface ThisWeek {
   readonly lamps?: readonly IslandLamps[];
 }
 
-/** The names the page knows places by: a patrol's dungeon's, and a node's. */
+/** The names the page knows places by: a node's. */
 export interface Named {
-  dungeon(patrol: string, number: number): string;
   place(id: string): string;
 }
 
@@ -132,6 +132,9 @@ function standingOf(shut: string | null, record: ActivityRecord | null, taken: b
   return taken ? 'taken' : 'open';
 }
 
+/** A dungeon of the day's tier in words, a dungeon's and not the seas'. */
+export const dayDungeonTier = (tier: Difficulty): string => `${tier.charAt(0).toUpperCase()}${tier.slice(1)} dungeon`;
+
 /** An island's band at a tier, as its foes are raised; none for a continent with no island. */
 const bandAt = (drawn: Activities, continent: string, tier: number) => drawn.bands[continent]?.[tier] ?? null;
 
@@ -150,11 +153,14 @@ export function thisWeekOf(
     const [state, standing] = [stateOf(shut, record, taken), standingOf(shut, record, taken)];
     return { name, about: '', state, shut: shut !== null, standing, band: null, yours: false };
   });
-  const dungeons = drawn.ofTheDay.map(({ continent, patrol, number }) => {
-    const band = bandAt(drawn, continent, 0);
-    const about = band ? levelWords(band) : '';
-    const yours = band !== null && level !== null && level >= band[0] && level <= band[1];
-    return { name: named.dungeon(patrol, number), about, state: null, shut: false, standing: null, band, yours };
+  // Each forest's at each tier, named as the forest's blocks are shown with its tier, and the hub town it lies past.
+  const dungeons = drawn.ofTheDay.map(({ continent, hub, tier, depth, block }) => {
+    const band = bandAt(drawn, continent, TIERS.indexOf(tier));
+    const shut = (gates?.day[TIERS.indexOf(tier)] ?? null) !== null;
+    const about = `${named.place(hub)}’s forest${band ? ` · ${levelWords(band)}` : ''}`;
+    const yours = !shut && band !== null && level !== null && level >= band[0] && level <= band[1];
+    const name = `${veilWords(block, depth)}, ${dayDungeonTier(tier)}`;
+    return { name, about, state: null, shut, standing: null, band, yours };
   });
   const weekly = (which: 'elite' | 'abyss'): WeekDungeon => {
     const weekOn = which === 'elite' ? drawn.weekElite : drawn.weekAbyss;
@@ -239,15 +245,13 @@ export function entranceCardOf(
     const least = Math.max(0, TIERS.indexOf(seas));
     const tier = drawnTier(`${node.id}--dungeon-${number}`, dayOf(drawn.minute), openTiers(gates?.seas), least);
     const metAt = TIERS[tier] ?? seas;
-    const ofTheDay = drawn.ofTheDay.some((one) => one.patrol === node.id && one.number === number);
-    const dayPays = takenToday(drawn, record, tier) ? `Taken today. ${PLAIN_PAYS}` : DAY_PAYS;
     return {
       name,
       tier: tierWords(SEAS[tier] ?? '', tier),
       rank: tier,
       rules: metAt === 'abyss' ? [revivesWords(drawn)] : [],
-      modifiers: ofTheDay && tier > 0 ? shown(drawn, [drawn.dayModifier]) : [],
-      pays: ofTheDay ? dayPays : PLAIN_PAYS,
+      modifiers: [],
+      pays: PLAIN_PAYS,
       shut: gates?.day[tier] ?? null,
       finds: null,
       seas: metAt,

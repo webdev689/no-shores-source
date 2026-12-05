@@ -20,7 +20,7 @@ import {
 } from './activityWords.ts';
 import type { Opened } from './companyJoin.ts';
 import { type FinderSocket, type Finding, findCompany, findingWords } from './companyFinder.ts';
-import { askDungeon, dungeonName, type StyleKey } from './dungeonLayout.ts';
+import { dungeonName, type StyleKey } from './dungeonLayout.ts';
 import { countBy } from './npc/npcClock.ts';
 import { type TripFoot, type TripGame, dungeonTrips } from './dungeonTrips.ts';
 import { breachTrips } from './breachTrips.ts';
@@ -282,9 +282,6 @@ export function startActivityScreens(
       const minute = Math.floor(clock.now() / 60_000);
       if (built?.minute === minute && built.gear === kept) return built.board;
       const named: Named = {
-        // A dungeon's own name says nothing of where it lies: the Journal names its patrol after it.
-        dungeon: (patrol, number) =>
-          `${askDungeon(laying, patrol, placeName(patrol), number).name} in ${placeName(patrol).replace(/^The /, 'the ')}`,
         place: placeName,
       };
       // A save with no story counts as past the prologue, as the rules read it.

@@ -79,7 +79,7 @@ test('This Week reads the last word a room sent of the character, kept at sea, a
     screens.week()?.today.tiers.map((row) => row.state),
     ['Not taken', 'Taken', 'Abyss seas open at level 20.'],
   );
-  assert.match(screens.week()?.today.dungeons[0]?.name ?? '', /Saltgrass Downs$/);
+  assert.equal(screens.week()?.today.dungeons[0]?.name, 'The Greatpine Stand · Depth 2, Normal dungeon');
   here = null;
   look();
   assert.equal(screens.kept()?.level, 12, 'the last word of the character, kept at sea');
@@ -125,14 +125,9 @@ test('E at an entrance opens its card: tier, level, modifiers and pay; Enter goe
   const screens = startActivityScreens(module, [downs], () => here, trips, null, still);
   const root = drawn(screens);
   await module;
-  // On Friday at nine the Downs' third dungeon is Saltmere's of the day, at Burn.
+  // A patrol's dungeon is never a dungeon of the day: no day's modifier, nor its pay.
   screens.card(2, 'The Mines of the Saltgrass Downs');
-  for (const words of [
-    'THE MINES OF THE SALTGRASS DOWNS',
-    'Elite seas · Levels 3 to 6',
-    'Burn (Shadow)',
-    'Daily at each tier, on any island: a Vestige and a richer cache.',
-  ])
+  for (const words of ['THE MINES OF THE SALTGRASS DOWNS', 'Elite seas · Levels 3 to 6', 'Pays its kills and cache.'])
     assert.ok(root.find(words), words);
   assert.equal(gearScreenOpen(), true, 'the game’s keys rest under it');
   root.press('card-enter')?.click();
@@ -150,18 +145,20 @@ test('E at an entrance opens its card: tier, level, modifiers and pay; Enter goe
 
 test('the card leads each modifier with its icon, its words as large as the menu’s on the same screen', async () => {
   fakeWindow();
-  const here = standing(gearAt(12, nothing));
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, still);
+  // Friday's Elite Dungeon of the week, the Forsaken Cistern, at Brawler.
+  const cistern = { id: 'forsaken-cistern', name: 'The Forsaken Cistern', kind: 'dungeon', continent: 'continent-4' };
+  const here = { ...standing(gearAt(26, nothing)), node: cistern as NodeInfo };
+  const screens = startActivityScreens(module, [cistern as NodeInfo], () => here, nowhere, null, still);
   await module;
-  screens.card(2, 'The Mines of the Saltgrass Downs');
-  const burn = (tree: Child) =>
-    nodesOf(tree).find((node) => node.children?.some((child) => child && child.text?.words === 'Burn (Shadow)'));
+  screens.card(0, 'The Forsaken Cistern');
+  const brawler = (tree: Child) =>
+    nodesOf(tree).find((node) => node.children?.some((child) => child && child.text?.words === 'Brawler'));
   const narrow = drawn(screens);
   assert.ok(
-    nodesOf(burn(narrow.tree())).some((node) => node.picture),
-    'Burn’s flame beside its name',
+    nodesOf(brawler(narrow.tree())).some((node) => node.picture),
+    'Brawler’s icon beside its name',
   );
-  const sizeOf = (tree: Child) => nodesOf(tree).find((node) => node.text?.words === 'Burn (Shadow)')?.text?.size ?? 1;
+  const sizeOf = (tree: Child) => nodesOf(tree).find((node) => node.text?.words === 'Brawler')?.text?.size ?? 1;
   assert.ok(sizeOf(drawn(screens, 1920, 1080).tree()) > sizeOf(narrow.tree()), 'larger on a wide screen');
 });
 

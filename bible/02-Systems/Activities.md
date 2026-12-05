@@ -7,6 +7,7 @@ code:
   - crates/gear/src/story.rs#Story
   - crates/gear/src/gate.rs#shut
   - crates/gear/src/activities.rs#week_dungeons
+  - crates/room/src/forest_day.rs#dungeons_of_the_day
   - crates/gear/src/clears.rs#clear_of_the_day
   - crates/gear/src/objectives.rs#saw
   - crates/room/src/sea_ports.rs#count_down
@@ -89,7 +90,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 
 | Activity | What | Tier and level | Opens |
 |---|---|---|---|
-| Dungeon of the day | One patrol dungeon on each island, drawn each day | The seas', at its island's band | Normal at any level; Elite seas from 10, Abyss seas from 20 |
+| Dungeon of the day | One block's dungeon at each tier in each hub town's forest, drawn each day | Its block's depth's, at its hub town's island's band | Normal at any level; Elite from 10, Abyss from 20 |
 | Bounties | The town's eight (the passages' two among them) and the pledged faction's three, from the board, drawn each day | | After the prologue; a faction's once pledged to it |
 | Elite Dungeons | The 18 named dungeons | Normal, at their island's band | After the prologue |
 | Elite Dungeon of the week | One of the 18, with one modifier | Elite, foes at 26 | Campaign's end, level 24 |
@@ -99,8 +100,11 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 | Breaches | The Drowned Vale, launched to the Sunken Gate ([[Breaches]]) | Normal, foes at 26; Hard, at 30 | Campaign's end, level 25; Hard at 29, once Normal is won |
 
 - **Draws** are `gear::activities`, seeded by the clock's day or week number alone, so every room and page sees the
-  same. Each island's dungeon of the day is one of its patrol zone's six dungeons (on Saltmere the Saltgrass
-  Downs'), evenly; the day's modifier is one of the eight,
+  same. The dungeon of the day is picked from the dungeons in Explore's forest
+  ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]):
+  in each hub town's forest of the week, one at each tier, evenly among the blocks holding a dungeon at that tier's
+  depths (Normal's 1 to 10, Elite's 11 to 20, Abyss's 21 to 30; [[Explore's Forest]], "A block's dungeon"), so an
+  island with no forest has none (`room::forest_day`); the day's modifier is one of the eight,
   and Burn's Art one of the three. The week's two are two of the 18 Elite Dungeons, never the same one; the Elite's
   has one modifier, the Abyss's three of different kinds.
 - **The dungeon of the day** carries one modifier of the day at Elite and Abyss.
@@ -275,7 +279,7 @@ the owner approved ([[Where You Go and the Seas You Choose Set the Difficulty]])
   them, so a rollback to this build loses none.
 - **What a first clear pays** is `gear::clears`. Each writes the record, and none pays for a day or a week behind the
   one the record holds, so a room a few seconds behind 09:00 cannot write yesterday's clear into today.
-- **The dungeon of the day**, the first clear at each tier each day, on any island's: beside the cache's own pay
+- **The dungeon of the day**, the first clear at each tier each day, in any forest: beside the cache's own pay
   ([[Dungeons]], "The cache"), a Boss Captain's kill at the run's level, raised by the tier (XP 840 and Aurem 56 at
   level 5, times (5 + level) ÷ 10, times the tier's 1, 1.5 or 2), and a sure Vestige in a Boss's colours at the run's
   level ([[Gear]], "Vestiges"), a Normal one coming as its item ([[Gear]], "Commons drop as themselves").
@@ -294,11 +298,10 @@ the owner approved ([[Where You Go and the Seas You Choose Set the Difficulty]])
   Vestige once paid is never lost (`pay_clear`, `keep_paid`); a Normal one's item is kept as it is made, in its slot's
   nine, else the vault, else the mail. A player playing unkept finds the
   cache's own pay alone. A run's first clear pays only in the day or the week it was opened for, as its modifiers
-  are fixed then. The day's pays in a run opened while its dungeon was its island's dungeon of the day, with that day's
-  modifier at Elite and Abyss, and cleared that day; and at Normal in a patrol's shared room while it is its island's
-  dungeon of the day by the room's clock then. The week's pays only in the week its run was opened for. So a run opened
-  before a reset and cleared after it pays as a clear again. An Elite Dungeon at Normal and a sea island's pay their
-  kills and cache alone.
+  are fixed then. The day's pays in a run opened while its dungeon was a dungeon of the day, with that day's
+  modifier at Elite and Abyss, and cleared that day. The week's pays only in the week its run was opened for. So a run
+  opened before a reset and cleared after it pays as a clear again. An Elite Dungeon at Normal and a sea island's pay
+  their kills and cache alone.
 - **A clear again** in the same period pays its kills and its cache as any run, no more.
 
 ## The band
@@ -497,17 +500,18 @@ count beside it, where no public event's or passage's steps stand; a toast says 
 ## The screen
 
 - **The Journal** is the menu's ([[Menu]]). Its timers hold the dungeon of the day and its pay, the
-  day's modifier with what it does, each tier's seas taken or not today, each island's dungeon of the day with its
-  levels, then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while
-  held, each counting to its reset. A shut line says why in its gate's words. "Taken" is the character's record as
-  their gear last carried it, judged against the page's own day and week, so yesterday's clear reads as not taken
-  today. Its right column holds the day's bounties taken, as the gear last carried them, as the board's tiles with no
-  press, a slot for each bounty the board shows the player (the town's eight, the pledged faction's three and any other
-  faction's held that day), each tile's card floated beside it
-  while it is pointed at or holds the keys; or before the prologue the board's shut line alone. Gear of another day
-  than the page's (a word heard before the reset, as at sea, where the character is sent only as it changes) shows no
-  bounty, only "Posted each day on the board in Overlook’s plaza.", as before any room sent one. Its middle holds the
-  houses' roads as story missions: the one the player walks at its task, and each done.
+  day's modifier with what it does, each tier's seas taken or not today, each dungeon of the day named as the forest's
+  blocks are shown with its tier ("Hartswood · Depth 4, Normal dungeon"), with its hub town's forest and its levels,
+  then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss boon while held, each
+  counting to its reset. A shut line says why in its gate's words. "Taken" is the character's record as their gear last
+  carried it, judged against the page's own day and week, so yesterday's clear reads as not taken today. Its right
+  column holds the day's bounties taken, as the gear last carried them, as the board's tiles with no press, a slot for
+  each bounty the board shows the player (the town's eight, the pledged faction's three and any other faction's held
+  that day), each tile's card floated beside it while it is pointed at or holds the keys; or before the prologue the
+  board's shut line alone. Gear of another day than the page's (a word heard before the reset, as at sea, where the
+  character is sent only as it changes) shows no bounty, only "Posted each day on the board in Overlook’s plaza.", as
+  before any room sent one. Its middle holds the houses' roads as story missions: the one the player walks at its task,
+  and each done.
 - **At the bounty board**, E opens its screen in the menu ([[Counters]]), after
   Destiny's Bounty Tracker and laid as a keeper's: the board drawn on its lit stage under its mark and title; "Bounties
   from Overlook and its factions.", the player's Aurem and their faction's rank; "Available bounties" with the town's
@@ -518,8 +522,7 @@ count beside it, where no public event's or passage's steps stand; a toast says 
   counts now, and its press, Take or Turn in, with E). Arrows move between tiles; a click, Enter or E takes or turns one
   in. Before the prologue the tiles are grey and their cards say why.
 - **At a dungeon's entrance**, E opens a card ([[Interface]], "At a dungeon's entrance"): the run's tier and level,
-  its rules and modifiers, what it pays or that it is taken, and why it is shut if it is, with Enter. A patrol's
-  dungeon carries the day's modifier at Elite and Abyss seas while it is its island's dungeon of the day. An Elite
+  its rules and modifiers, what it pays or that it is taken, and why it is shut if it is, with Enter. An Elite
   Dungeon's card is its week's run where `eliteRun` picks it, else its run at Normal, and offers Find a Company
   while it is open.
 
@@ -582,12 +585,13 @@ each Elite Dungeon's Boss are among Claude's calls.
 
 ## Claude's calls
 
-Each is Claude's, open to the owner's change: the resets at 09:00 UTC and Tuesday; a dungeon of the day on each island
-rather than one, with three rewards a day across them; Elite and Abyss seas opening at levels 10 and 20; the week's two
-with foes at 26 and 30, opening at 24 and 28; private runs at Elite and Abyss; a run starting short after a minute, Find
-a Company's bands of ten levels, and a group found sharing one run without becoming a company; the Playlist's shape,
-its bands, modifiers, rewards and screen ([[The Playlist and Its Dungeons as Claude Shapes Them]]); five shared revives,
-restored by a wipe; the modifier set; the rewards above and the quarter-more boon; a foe felled on a ship's deck
-counting toward no bounty and earning no Abyss boon; eight bounties a day paying XP and Aurem, the passages' two
-among them; the factions' bounties and the board's screen ([[The Bounty Board as Claude Shapes It]]); and the
-screen's names, Find a Company and the Journal's Timers.
+Each is Claude's, open to the owner's change: the resets at 09:00 UTC and Tuesday; the dungeon of the day one at
+each tier in each forest, drawn from each tier's first ten depths, with three rewards a day across them; Elite and Abyss
+seas opening at levels 10 and 20; the week's two with foes at 26 and 30, opening at 24 and 28; private runs at Elite and
+Abyss; a run starting short after a minute, Find a Company's bands of ten levels, and a group found sharing one run
+without becoming a company; the Playlist's shape, its bands, modifiers, rewards and screen
+([[The Playlist and Its Dungeons as Claude Shapes Them]]); five shared revives, restored by a wipe; the modifier set;
+the rewards above and the quarter-more boon; a foe felled on a ship's deck counting toward no bounty and earning no
+Abyss boon; eight bounties a day paying XP and Aurem, the passages' two among them; the factions' bounties and the
+board's screen ([[The Bounty Board as Claude Shapes It]]); and the screen's names, Find a Company and the Journal's
+Timers.

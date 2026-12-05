@@ -623,8 +623,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 
 - **One shared room at Normal, and runs above it.** A patrol's dungeon at Normal is one shared room,
   `node-<patrol id>--dungeon-<number>` ([[Server]]). It opens from its patrol's node file, refused for a node that is
-  no patrol, and its garrison stands at the patrol's island band. Its first clear pays the day's while it is its
-  island's dungeon of the day; set to a harder tier it would pay none, since it carries no day's modifier. At Elite
+  no patrol, and its garrison stands at the patrol's island band. At Elite
   or Abyss a patrol's dungeon is only a run, `node-<patrol id>--elite--dungeon-<number>--run-<instance>` or
   `--abyss--`, as every Elite Dungeon is; a sea island's dungeon is shared at Normal and a run at Elite or Abyss
   (`sea-dungeon-...--elite--run-<instance>`), at the tier its island was landed at ([[Islands]], "The door"). A run
@@ -639,11 +638,12 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 
 | Run of | Its world seeds from | Levels | End foe | First clear pays | Modifiers | Gated as |
 |---|---|---|---|---|---|---|
-| A patrol's dungeon (an island's patrol, numbers 0 to 5) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | the day's, that day, when it opened as the day's | the day's, at Elite or Abyss when it opened as the day's | a patrol's dungeon |
+| A patrol's dungeon (an island's patrol, numbers 0 to 5) | `<patrol>--dungeon-<n>` | its island's band | the Reeve, a Miniboss | nothing more | none | a patrol's dungeon |
 | An Elite Dungeon at Normal | `<place>--elite-dungeon` | its island's band | its Boss | nothing more | none | an Elite Dungeon |
 | An Elite Dungeon at Elite or Abyss, only this week's of that tier | the same | every foe at 26 or 30 | its Boss | the week's | the week's | the week's dungeon |
 | A playlist's run of any Elite Dungeon, at Elite or Abyss | the same | every foe at one of its bands' levels | its Boss | the playlist's daily, and a clear toward its weekly, once a run | the day's (and at Abyss one more) | the playlist's band |
 | A sea island's (its style known, its continent of a band) | `sea-dungeon-<continent>-<style>-<seed 8 hex>` | its continent's band | the Reeve, a Miniboss | nothing more | none | by its tier alone |
+| A forest block's ([[Explore's Forest]], "A block's dungeon") | as a sea island's, its seed and style its door's | its hub town's island's band | the Reeve, a Miniboss | the day's, that day, when it opened as a dungeon of the day ([[Activities]]) | the day's, at Elite or Abyss when it opened as one | by its tier alone |
 | A guild dungeon, behind an outpost's Delve Gate | as a sea island's, its seed and style the guild's week's | its continent's band | the Reeve, a Miniboss | a guild package to each member, once a week | none | by its tier, up to the gate's |
 | A story mission's, at Normal alone (below) | `<zone>--<mission id>` | its zone's island's band | its boss, alone | nothing more: the story quest pays at its end ([[Quests]]) | none | by its tier alone |
 
