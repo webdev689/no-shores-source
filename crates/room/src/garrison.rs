@@ -88,7 +88,7 @@ pub(crate) fn gird_of(
     let dice = Dice { seed, tick: 0, player: nth };
     let level = levels.map_or(0, |(low, high)| {
         let band = usize::from(high.saturating_sub(low)) + 1;
-        low.saturating_add(u8::try_from(dice.pick(Purpose::Patrol, 0, band)).unwrap_or(0))
+        low.saturating_add(u8::try_from(dice.pick(Purpose::Node, 0, band)).unwrap_or(0))
     });
     (level, gear::element::Shield::rolled(&dice, 0, 1.0, shield_chance).map(|shield| shield.element))
 }

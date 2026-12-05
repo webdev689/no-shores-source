@@ -305,18 +305,18 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   A patrol never ends, so it pays none. A laid dungeon's room pays the same clear as its cache opens ([[Dungeons]], "The
   cache").
 - **A find** ([[Patrols and Dungeons Hold Chests, and Their Containers May Be Searched]], `gear::finds`): a chest
-  opened in a patrol pays 30 Aurem at level 5, grown with the level as a kill's worth is, 2 to 4 of the island's
-  resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest 60 Aurem, 1 to 3 of the
-  resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's vault's chest 150
-  Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one time in four
-  (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure Vestige
-  coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a prop
-  smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink or
-  a Minor's Vestige; a container searched 8 Aurem, one of the resource, and a Vestige one time in twenty coloured as a
-  Minor's. Every chest and search holds its resource only one time in ten (`MATERIAL_CHANCE`), the life skills being
+  opened on the open land (a forest block's cache) pays 30 Aurem at level 5, grown with the level as a kill's worth is,
+  2 to 4 of the island's resource and a Vestige one time in four, coloured as a Major's (`CHEST`); a dungeon's chest
+  60 Aurem, 1 to 3 of the resource and a Vestige 40 times in 100, coloured as an Elite's (`DUNGEON_CHEST`); a dungeon's
+  vault's chest 150 Aurem, 2 or 3 of the resource, a sure Vestige coloured as a Miniboss's and an item as itself one
+  time in four (`VAULT_CHEST`), under a Boss's drop; the hidden vault's chest 300 Aurem, 3 or 4 of the resource, a sure
+  Vestige coloured as a Boss's and an item as itself one time in two (`HIDDEN_CHEST`), still under a Boss's sure item; a
+  prop smashed turns something up one time in five (`Character::smash`): a search's Aurem, an Ammo box, a healing drink
+  or a Minor's Vestige; a container searched 8 Aurem, one of the resource, and a Vestige one time in twenty coloured as
+  a Minor's. Every chest and search holds its resource only one time in ten (`MATERIAL_CHANCE`), the life skills being
   where materials come from
   ([[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]); a
-  dungeon's chest and its vault's hold less of it than a patrol's, so a dungeon run again is no easy farm of it
+  dungeon's chest and its vault's hold less of it than the open land's, so a dungeon run again is no easy farm of it
   ([[A Character Carries 999 of Each Material, and Dungeons Give Half the Island's Resource]]). A harder voyage raises
   the Aurem and the chances of a Vestige and an item by its reward, as a kill's. None pays XP or Essence. It is of the
   island's band's middle, raised by the room's seas, and a full stock takes none of the resource while the rest is paid

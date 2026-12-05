@@ -350,11 +350,11 @@ pub(crate) fn laid(
         by_way.or_else(|| Some(turned(middle)).filter(door_clear))
     };
     let in_bounds = |nth: u32| {
-        let x = west + dice.roll(Purpose::Patrol, nth * 2) * (east - west);
-        Some([x, north + dice.roll(Purpose::Patrol, nth * 2 + 1) * (south - north)])
+        let x = west + dice.roll(Purpose::Node, nth * 2) * (east - west);
+        Some([x, north + dice.roll(Purpose::Node, nth * 2 + 1) * (south - north)])
     };
     let by_ways = |nth: u32| {
-        let roll = |part: u32| dice.roll(Purpose::Patrol, BESIDE_ROLLS + nth * 3 + part);
+        let roll = |part: u32| dice.roll(Purpose::Node, BESIDE_ROLLS + nth * 3 + part);
         beside_ways(keeps.ways, [roll(0), roll(1), roll(2)])
     };
     let draw = |points: &dyn Fn(u32) -> Option<[f64; 2]>, [first, tries]: [u32; 2], beside, found: &mut Vec<_>| {

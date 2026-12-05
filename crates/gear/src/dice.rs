@@ -36,8 +36,9 @@ pub enum Purpose {
     GuildPackage = 48,
     /// Where Shape stands in a week, and the order his wares are shuffled in.
     Shape = 44,
-    /// Where a patrol stands a foe, what kind and its level (the try added to the purpose's number).
-    Patrol = 64,
+    /// A node's draws: a garrison foe's level (`room::garrison`), and where its entrances stand (the try added to the
+    /// purpose's number, `room::entrances`).
+    Node = 64,
     /// Whether a source of the ship's salvage holds a module, its colour and its slot (the question added).
     ShipModule = 1_000,
     /// How much of each ship material salvage holds (the material added).
@@ -51,7 +52,7 @@ pub enum Purpose {
     /// A Breach's clear: its Vestiges' slots, and its last encounter's chances at the dye and the horse.
     Breach = 2_000,
     /// How much of the island's resource a chest or a search holds, and whether it holds any, an event's chest's at
-    /// 20 (the question added); and, apart, which places a patrol's chests and which containers are searchable stand at
+    /// 20 (the question added); and, apart, where a dungeon's chests stand and which containers are searchable
     /// (`room::finds`).
     Find = 2_100,
     /// Whether a world's or a dungeon's Vestige opens to a piece of the house pledged to, and which

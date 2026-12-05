@@ -25,7 +25,7 @@ code:
   - server/accounts/finding.ts#Queue
   - client/src/game/companyFinder.ts#findCompany
   - crates/gear/src/playlist.rs#Playlist
-  - crates/gear/src/band.rs#patrol
+  - crates/gear/src/band.rs#open_land
   - crates/room/src/playlist_run.rs#playlist_run
   - server/accounts/playlists.ts#playlistRun
   - client/src/game/playlistWords.ts#playlistScreenOf
@@ -306,20 +306,21 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
 
 - **What is measured** (`gear::band`): an hour of each activity at every fifth level from 5 to 30 where it is open,
   for one player, as XP, Aurem, Vestiges and items as themselves by colour, materials (fragments, the island's
-  resources, the ship's materials) and Essence: a patrol zone (its garrison fought and its nodes gathered while each
-  group waits to stand again, its four public events an hour and their chests, the day's first heroic chest), a
-  patrol's dungeons, the Elite and Abyss Playlists, the week's Elite and Abyss Dungeons run again, the sea (its ships
-  sighted, fought and sunk, their salvage) and the passages at each depth whose foes stand at a player's level or over
-  it (their kills, caches and lamps, the haul's finds less a death's share, one in twenty at the first depth to one in
-  four at the twentieth). Each is reckoned from the rules' own pay, on average, never by dice; the day's and the
-  week's rewards are spread over fourteen hours of play a week.
+  resources, the ship's materials) and Essence: an hour of open-land fighting (`open_land`, the floor every other is
+  held to: bands of the Tithe fought and resource nodes gathered while each group waits to stand again, four public
+  events an hour and their chests, the day's first heroic chest; its numbers those a patrol zone's hour was measured
+  at, kept as the measure), a patrol's dungeons, the Elite and Abyss Playlists, the week's Elite and Abyss Dungeons run
+  again, the sea (its ships sighted, fought and sunk, their salvage) and the passages at each depth whose foes stand at
+  a player's level or over it (their kills, caches and lamps, the haul's finds less a death's share, one in twenty at
+  the first depth to one in four at the twentieth). Each is reckoned from the rules' own pay, on average, never by dice;
+  the day's and the week's rewards are spread over fourteen hours of play a week.
 - **A node gathered** gives its skill's yield ([[Life Skills]], "How many") at skill level 0, as no skill's level
-  follows a player's, with no clean act but a fish's, always landed clean: a patrol's node over the nine islands'
+  follows a player's, with no clean act but a fish's, always landed clean: a resource node over the nine islands'
   resources, each as likely, 2.43; a passage vein's six nodes at ore's 2.5. Forager's and a Rich Seam's one more are
   not counted.
 - **The times** are named constants, each saying where it was measured: one scripted player in the room crate
   (`room::band_measure_tests::measure_the_pace`, held whole, walking to the nearest foe, a dungeon by the same walk a
-  passage zone under ground takes, and swinging every half second) took 12 s a foe in a patrol zone's garrison, 28 s
+  passage zone under ground takes, and swinging every half second) took 12 s a foe on the open land, 28 s
   in a patrol's dungeon over 17 foes and 27 s in an Elite Dungeon over 22; playing a passage zone's deal to done
   (`room::deal_measure_tests::measure_the_deals`) it took 202 s a zone over about six foes, 38 s a foe, in 43 of 45
   zones, the two left each a foe that climbed a hollow's cliff ([[Passages]], "Limits"); a passage zone's foe pays
@@ -328,16 +329,16 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
   of a blow the gap leaves (`power::gap`). A lamp's zone, one in five of a dive, stands its guard alone; a vault is
   dealt only under ground, half the zones.
 - **Loot** is weighed by colour, each twice the one below, as each colour drops half or less as often.
-- **The band**, against a patrol zone's hour at the same level: XP and Aurem 0.7 to 2, loot 0.75 to 5
+- **The band**, against an hour of open-land fighting at the same level: XP and Aurem 0.7 to 2, loot 0.75 to 5
   (`PAY_BAND`, `LOOT_BAND`), the owner's order asking harder content to drop more. A test fails for any activity
   outside it, and another if the passages drop the most loot at any level or pay the most XP at every level. Every
   activity stands inside it, as the owner chose ([[The Sea and the Abyss Run Again Are Retuned Into the Band]]): the
-  sea's low bands send few Minor ships and more Elites ([[Naval Combat]]), so the sea at level 5 pays 0.78 of the patrol
-  zone's XP; and the week's dungeon run again by a player who has taken its first clear that week pays a share of its
+  sea's low bands send few Minor ships and more Elites ([[Naval Combat]]), so the sea at level 5 pays 0.78 of the open
+  land's XP; and the week's dungeon run again by a player who has taken its first clear that week pays a share of its
   kills' and its cache's XP, Aurem and chances (`Weekly::run_again_share`): the Abyss's four fifths, the Elite's whole,
-  so the Abyss's at level 30 pays 1.72 of the XP. Beside a patrol zone's kills
+  so the Abyss's at level 30 pays 1.72 of the XP. Beside the open land's kills
   ([[Kills Drop Four Times as Often, and a Miniboss Half the Time]]), a ship's piece holds a module often enough
-  (`ship::found::holds`) that the sea's loot stands at 0.88 to 1.31 of the patrol zone's. The passages stand at 0.79
+  (`ship::found::holds`) that the sea's loot stands at 0.88 to 1.31 of the open land's. The passages stand at 0.79
   to 1.55 of its XP, 0.73 to 1.43 of its Aurem and 0.79 to 1.61 of its loot.
 - **Not counted**: bounties and the Abyss boon, which pay alike whatever is played, and the cold lantern, a bounty's.
   Shapes come from the week's Abyss alone and are not loot here.
