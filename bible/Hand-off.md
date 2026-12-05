@@ -648,11 +648,12 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   20 s across many sites (fire particles about a tenth, the menu's layout, the folk's cards). Loading the hub
   behind its veil still has a 1.27 s frame (the town's folk finding paths, the blood atlas, nature's levels). At sea
   no frame was measured: the probe has no `?at=` for the sea.
-- **A sea dungeon answers "room not found"** (the owner's report): not reproduced offline; the room's name agrees
-  from the island's door to the server's pattern. Unchecked lead: the sea's room forgets the islands it opened (a
-  restart or eviction of its Durable Object), so its word on the door is empty and the worker answers 404. Asked
-  of the owner: when it happened (just after landing, after time ashore, after going in and out) and whether every
-  island's door or some.
+- **A sea dungeon answers "room not found"** (the owner's report): not reproduced. Tested offline on the real map
+  (a scratch run, not kept): three islands rolled near a ship, each door named as the page names it; the sea answered
+  each door, and its island's room and dungeon opened at Normal, Elite and Abyss. So the worker's 404 comes only when
+  the sea no longer holds the island. Unchecked lead: the sea's room lost its memory (a deploy, a reset, an
+  eviction), as it keeps its islands in memory alone; a room's WebAssembly holds 10 to 24 MiB (sea 24, island 16 to
+  20, dungeon 10 to 12). Keeping the sea's islands across a restart is a change of its own, not begun.
 - **Hitching in the prologue**: the shore's return to Saltmere rebuilds its city, unmeasured. A fleet room's lagging
   player has their held lay begun again by the room's standing orders while their page keeps counting.
 - **Hitching, after DFO's performance work** ([[DFO's Performance Work Comes Over, Measured First]]): a landmass
