@@ -11,7 +11,7 @@ const CLIFF_FOOT_M: f64 = 4.0;
 /// How far a cell of the section keeps from the sea, metres: past a cell's width (the field measures the sea's
 /// distance in whole cells, 8 m the nearest), so no cell touching the sea is taken and its edge stands back from it.
 const SHORE_KEEP_M: f64 = CELL_M + 0.5;
-/// How far round a walked point (a run's line, a beat, a climb, a lookout, a stair, a tunnel, a way) the section's
+/// How far round a walked point (a climb, a lookout, a stair, a tunnel, a way) the section's
 /// cells reach at the least, metres: past the ring's cut corners, so a body walking or fighting there stands inside it.
 const WALKED_M: f64 = 4.0;
 /// How far round a walked point outside the ring its corners are kept as they are, metres: past where the ring's
@@ -20,17 +20,15 @@ const PINNED_M: f64 = 3.0 * CELL_M;
 
 /// The cells inside a section: on the land its sculpt leaves as floor (`floor_distance`, a few metres onto its cliffs'
 /// feet), on land or on a bridge (`bridges`, a capsule each) over the water, in the claim, as one piece with no holes,
-/// so the section's edge is the foot of its bounds. The floor of a run on the rock's top (`top_distance`) is taken
-/// without the rock beside it, every cell holding ground a body walks to from the floor over the land as `carved`
-/// (its height and how far the carving raises it, `walked_cells`; none with no land given) is taken, so the edge comes
-/// where walking ground ends, and every cell within `WALKED_M` of a walked point on land in the claim is taken too.
-/// And which cells hold ground walked to.
+/// so the section's edge is the foot of its bounds. Every cell holding ground a body walks to from the floor over the
+/// land as `carved` (its height and how far the carving raises it, `walked_cells`; none with no land given) is taken,
+/// so the edge comes where walking ground ends, and every cell within `WALKED_M` of a walked point on land in the claim
+/// is taken too. And which cells hold ground walked to.
 #[must_use]
 pub fn section_cells(
     field: &Field,
     carved: Option<crate::walked_ground::Land>,
     floor_distance: &dyn Fn(f64, f64) -> f64,
-    top_distance: &dyn Fn(f64, f64) -> f64,
     anchor: [f64; 2],
     bridges: &[[f64; 5]],
     walked: &[[f64; 2]],
@@ -51,16 +49,15 @@ pub fn section_cells(
         let [x, y] = field.centre(at % columns, at / columns);
         distance(x, y) <= CLIFF_FOOT_M
     };
-    // Open to walking: land in the claim, and none of the rock beside a run on the rock's top.
-    let open = |at: usize| land(at) && field.claimed[at] && !near(at, top_distance);
+    // Open to walking: land in the claim.
+    let open = |at: usize| land(at) && field.claimed[at];
     let walked_to = carved.map(|carved| crate::walked_ground::walked_cells(field, carved, floor_distance, &open));
     let walked_to = walked_to.unwrap_or_else(|| vec![false; count]);
     let mut kept: Vec<bool> = (0..count).map(|at| open(at) && (near(at, floor_distance) || walked_to[at])).collect();
     kept = closed(&kept, columns, rows, 2);
-    // A run on the rock's top is taken as far as its floor reaches and no further: the rock beside it is never closed
-    // into the section, so a body that climbs off it is out of bounds.
+    // Closing takes no cell off the land or out of the claim.
     for (at, keep) in kept.iter_mut().enumerate() {
-        *keep = (*keep || near(at, top_distance)) && land(at) && field.claimed[at];
+        *keep = *keep && land(at) && field.claimed[at];
     }
     // Every cell within `WALKED_M` of a walked point, on land in the claim.
     for &[x, y] in walked {
@@ -260,14 +257,13 @@ pub fn traced(field: &Field, cells: &[bool], walked: &[[f64; 2]]) -> Vec<[f64; 2
 /// What a section walks round: its walked points, from what a body walks and fights in (`walked_lines`).
 pub(crate) struct Walked<'a> {
     pub paths: &'a [crate::paths::Path],
-    pub runs: &'a [crate::runs::Run],
     pub climbs: &'a [[f64; 7]],
     pub ledges: &'a [crate::ledges::Ledge],
     pub caverns: &'a [crate::caverns::Cavern],
 }
 
 /// A layout's section, its ring traced on `field` round the land its `carved` floor on the `ground`, its bridges and
-/// what a body walks and fights in make walkable, and none of the rock beside a run on the rock's top; `anchor` is in
+/// what a body walks and fights in make walkable; `anchor` is in
 /// its piece. And the ring round its floor alone, without the open ground walked to past it: the foot of its cliffs,
 /// which the talus and the cliff tops' ruins follow.
 pub(crate) fn section(
@@ -277,25 +273,12 @@ pub(crate) fn section(
     anchor: [f64; 2],
     bridges: &[[f64; 5]],
 ) -> (Vec<[f64; 2]>, Vec<[f64; 2]>) {
-    let points = self::walked(&walked_lines(walked.paths, walked.runs, walked.climbs, walked.ledges, walked.caverns));
-    let tops: Vec<[f64; 7]> = walked
-        .runs
-        .iter()
-        .filter(|run| crate::runs::on_top(run.kind))
-        .flat_map(|run| crate::runs::capsules(run, crate::runs::half_of(run.kind)))
-        .collect();
-    let top_distance = |x: f64, y: f64| {
-        tops.iter()
-            .map(|capsule| {
-                crate::paths::off_line([x, y], [capsule[0], capsule[1]], [capsule[2], capsule[3]]) - capsule[4]
-            })
-            .fold(f64::INFINITY, f64::min)
-    };
+    let points = self::walked(&walked_lines(walked.paths, walked.climbs, walked.ledges, walked.caverns));
     let floor_distance = |x: f64, y: f64| carved.floor_distance(x, y);
     let raised = |x: f64, y: f64| carved.raise(x, y, ground.coast.at(x, y));
     let height = |x: f64, y: f64| ground.height_at(x, y) + raised(x, y);
     let ring = |land: Option<crate::walked_ground::Land>| {
-        let (cells, walked_to) = section_cells(field, land, &floor_distance, &top_distance, anchor, bridges, &points);
+        let (cells, walked_to) = section_cells(field, land, &floor_distance, anchor, bridges, &points);
         // The ring holds the middle of each cell walked to as it holds a walked point, so its simplifying never cuts
         // off open ground.
         let middles =
@@ -356,27 +339,15 @@ pub fn walked(lines: &[Vec<[f64; 2]>]) -> Vec<[f64; 2]> {
     points
 }
 
-/// What a body walks and fights in, as lines: every way, each run's line to 3 m short of its door and the round of each
-/// of its beats, each climb to a lookout and the lookout's round, each ledge's stair, and each cavern's tunnel and
-/// hollow's round, every round a metre in from its edge.
+/// What a body walks and fights in, as lines: every way, each climb to a lookout and the lookout's round, each ledge's
+/// stair, and each cavern's tunnel and hollow's round, every round a metre in from its edge.
 pub(crate) fn walked_lines(
     paths: &[crate::paths::Path],
-    runs: &[crate::runs::Run],
     climbs: &[[f64; 7]],
     ledges: &[crate::ledges::Ledge],
     caverns: &[crate::caverns::Cavern],
 ) -> Vec<Vec<[f64; 2]>> {
     let mut lines: Vec<Vec<[f64; 2]>> = paths.iter().map(|path| path.points.clone()).collect();
-    for run in runs {
-        let mut way = run.way();
-        if let [.., before, door] = way[..] {
-            let short = (1.0 - 3.0 / crate::field::distance(before, door).max(3.0)).max(0.0);
-            let last = way.len() - 1;
-            way[last] = [before[0] + (door[0] - before[0]) * short, before[1] + (door[1] - before[1]) * short];
-        }
-        lines.push(way);
-        lines.extend(run.beats.iter().map(|beat| round(beat.at, beat.radius - 1.0)));
-    }
     for pair in crate::carve::lookouts(climbs) {
         let ([x1, y1, x2, y2, ..], lookout) = (pair[0], pair[1]);
         lines.push(vec![[x1, y1], [x2, y2]]);

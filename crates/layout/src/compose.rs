@@ -200,7 +200,6 @@ mod tests {
             at,
             radius: 100.0,
             leads_to: None,
-            crosses: false,
         };
         let areas = [area([0.0, 0.0]), area([400.0, 0.0]), area([0.0, -300.0])];
         let links = [(0, 1, Tier::Track), (2, 0, Tier::Footpath)];

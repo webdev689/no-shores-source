@@ -28,7 +28,6 @@ code:
   - crates/gear/src/bounties.rs#PASSAGES
   - crates/gear/src/gate.rs#Place
   - content/gear/atheric_bounties.json
-  - crates/bake/src/sites.rs#doors_of
   - crates/protocol/src/passage_wire.rs#passages_of
   - client/src/game/dungeonDressing.ts#passagePiecesLaid
   - client/src/network/passageMessages.ts#passagesOf

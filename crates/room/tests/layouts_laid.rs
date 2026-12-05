@@ -88,8 +88,7 @@ fn every_set_piece_at_an_areas_middle_stands() {
                     | AreaKind::Cave
             )
         });
-        // A crossing gate on the landing toward another patrol zone stands no set piece (layout's crossings.rs).
-        for area in centred.filter(|area| !layout::crossings::is_crossing(area)) {
+        for area in centred {
             if !layout.seating.props.iter().any(|prop| distance([prop.at[0], prop.at[1]], area.at) < 0.5) {
                 let nearest = layout
                     .paths
@@ -145,7 +144,7 @@ fn no_box_stands_across_a_ways_walked_width_under_head_height() {
     let laid = laid();
     let mut failed = Vec::new();
     for layout in &laid.layouts {
-        for path in layout.paths.iter().filter(|path| !layout.runs.iter().any(|run| run.line == path.points)) {
+        for path in &layout.paths {
             // Boxes are written grown out to the centimetre, so a box grazing the edge by that much is not in the way.
             let reach = path.tier.width() / 2.0 - 0.02;
             for pair in path.points.windows(2) {

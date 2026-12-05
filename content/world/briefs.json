@@ -4,9 +4,6 @@
   "rock": "whaleback",
   "stone": "chalk",
   "heights": true,
-  "landing_zones": true,
-  "way_patrols": true,
-  "patrol_tasks": true,
   "areas": [
    {
     "kind": "landing",
@@ -66,7 +63,7 @@
     "name": "The Sunken Gate",
     "level": 20
    }
-  ], "runs": [{"name": "The Chalk Adit", "kind": "mine", "place": "rock"}, {"name": "The Beacon Stair", "kind": "ledge", "place": "rock"}, {"name": "The Tithe Barns", "kind": "keep", "place": "beyond"}]
+  ]
  },
  "burned-mill": {
   "theme": "A mill and its farm burned by the Grey Tithe, the millrace still turning a charred wheel.",

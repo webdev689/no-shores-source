@@ -225,8 +225,7 @@ fn unlaid(
 fn blocks_a_way(layout: &layout::Layout, ground: &land::ground::Ground) -> bool {
     const HEAD_M: f64 = 1.8;
     const STEPPED_OVER_M: f64 = 0.45;
-    let walked = layout.paths.iter().filter(|path| !layout.runs.iter().any(|run| run.line == path.points));
-    walked.into_iter().any(|path| {
+    layout.paths.iter().any(|path| {
         // Boxes are written grown out to the centimetre, so a box grazing the edge by that much is not in the way.
         let reach = path.tier.width() / 2.0 - 0.02;
         path.points.windows(2).any(|pair| {

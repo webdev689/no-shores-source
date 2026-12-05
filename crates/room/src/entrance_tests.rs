@@ -373,7 +373,6 @@ fn a_layout_s_cave_mouth_opens_toward_its_way() {
         at: [0.0, 0.0],
         radius: 30.0,
         leads_to: None,
-        crosses: false,
     };
     let mut seen = std::collections::BTreeSet::new();
     for seed in 0..40_u32 {

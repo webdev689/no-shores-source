@@ -3,7 +3,6 @@ type: system
 status: live
 code:
   - crates/layout/src/pieces_coast.rs#lighthouse
-  - crates/layout/src/pieces_coast.rs#light_door
   - crates/layout/src/areas.rs#harbour_frame
   - crates/layout/src/pieces_harbour.rs#quay
   - crates/layout/src/lib.rs#plan
@@ -27,8 +26,6 @@ code:
   - crates/layout/src/dressing.rs#dress
   - crates/layout/src/interiors.rs#build
   - crates/layout/src/sites.rs#mark
-  - crates/layout/src/chests.rs#mark
-  - crates/layout/src/marks.rs#build
   - crates/layout/src/ring.rs#traced
   - crates/layout/src/walked_ground.rs#walked_cells
   - crates/layout/src/collide.rs#boxes_of

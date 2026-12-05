@@ -124,14 +124,7 @@ fn laid_by(capsules: &[[f64; 5]], hubs: [[f64; 2]; 2], seed: u32) -> Vec<Path> {
         })
         .collect();
     let blocked = Blocked(vec![false; count], walled, capsules.to_vec());
-    let area = |at: [f64; 2]| Area {
-        kind: AreaKind::Hamlet,
-        name: String::new(),
-        at,
-        radius: 20.0,
-        leads_to: None,
-        crosses: false,
-    };
+    let area = |at: [f64; 2]| Area { kind: AreaKind::Hamlet, name: String::new(), at, radius: 20.0, leads_to: None };
     let areas = [area(hubs[0]), area(hubs[1])];
     let (paths, joined) =
         lay(&field, (&areas, &hubs), &[(0, 1, Tier::Track)], &blocked, &[Vec::new(), Vec::new()], seed);

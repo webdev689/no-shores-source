@@ -9,7 +9,7 @@ use crate::book::Book;
 use crate::brief::Briefs;
 use crate::collide::boxes_of;
 use crate::seat::Seating;
-use crate::{Layout, Link, middle_of, plan, ways_of};
+use crate::{Layout, Link, middle_of, plan};
 use land::landmass::Landmass;
 use land::pads::{Pad, Pads};
 use land::sculpts::Sculpts;
@@ -100,8 +100,8 @@ struct Planned {
 }
 
 /// Which nodes each node's layout links to: a patrol area to the instances nearer it than any other patrol area of
-/// their region (`region_of`, none for a node no region lists, which any patrol area may take) and to every other
-/// patrol area, an instance to its patrol area. An instance whose region holds no patrol area links to nothing, and is
+/// their region (`region_of`, none for a node no region lists, which any patrol area may take), an instance to its
+/// patrol area. An instance whose region holds no patrol area links to nothing, and is
 /// landed at from the sea; an outpost site links to nothing.
 #[must_use]
 pub fn links_of(nodes: &[Node], region_of: &dyn Fn(&str) -> Option<String>) -> BTreeMap<String, Vec<Link>> {
@@ -122,18 +122,8 @@ pub fn links_of(nodes: &[Node], region_of: &dyn Fn(&str) -> Option<String>) -> B
         });
         if let Some(patrol) = nearest {
             let (id, towards) = (patrol.id.clone(), middle_of(patrol));
-            links.entry(node.id.clone()).or_default().push(Link { id, towards, patrol: false });
-            links.entry(patrol.id.clone()).or_default().push(Link {
-                id: node.id.clone(),
-                towards: middle,
-                patrol: false,
-            });
-        }
-    }
-    for patrol in &patrols {
-        for other in patrols.iter().filter(|other| other.id != patrol.id) {
-            let (id, towards) = (other.id.clone(), middle_of(other));
-            links.entry(patrol.id.clone()).or_default().push(Link { id, towards, patrol: true });
+            links.entry(node.id.clone()).or_default().push(Link { id, towards });
+            links.entry(patrol.id.clone()).or_default().push(Link { id: node.id.clone(), towards: middle });
         }
     }
     links
@@ -162,7 +152,6 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
         landmass.edits.nodes.iter().cloned().partition(|node| node.kind == NodeKind::Social);
     let links = links_of(&nodes, &|id| briefs.region_of(id).map(str::to_owned));
     let biome = landmass.biome.map(|biome| biome.key);
-    let resource = crate::resources::of(&landmass.id);
     // The hubs' claims follow every other node's, so drawing a hub leaves the others' order as it is.
     let claims: Vec<Vec<[f64; 2]>> = nodes
         .iter()
@@ -181,7 +170,7 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
                 .map(|(_, claim)| claim.clone())
                 .collect();
             let brief = briefs.of(&node.id, node.kind);
-            plan(node, &landmass.surface, &brief, linked, book, biome, resource, &avoid)
+            plan(node, &landmass.surface, &brief, linked, book, biome, &avoid)
         })
         .collect();
     layouts.extend(hubs.iter().map(|hub| crate::explore_hub::laid(hub, &landmass.surface, biome)));
@@ -191,10 +180,9 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
     // ground carries the carving now, so nothing more is added to it.
     let carved_already = Sculpts::from(Vec::new());
     for layout in &mut layouts {
-        let ways = ways_of(&layout.paths, &layout.runs);
         let seed = land::exact::seed_of(0x1A70, &layout.id) ^ 0x3A11;
         let mut kit = crate::pieces::Kit { ground: &landmass.surface, book, seed, draws: 0, into: &mut layout.seating };
-        crate::skyline::rim(&mut kit, &layout.cliffs, (&ways, &layout.sculpt.outcrops), &carved_already);
+        crate::skyline::rim(&mut kit, &layout.cliffs, (&layout.paths, &layout.sculpt.outcrops), &carved_already);
     }
     // A plot's platform swells with the land's own level under it by up to some tens of centimetres, so where it
     // stands its square (and a little past it, its corner stones with it) is padded level at its middle's height.
@@ -236,17 +224,14 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
     let roads: Vec<(Vec<(f64, f64)>, f64)> = layouts
         .iter()
         .flat_map(|layout| {
-            // A run's floor is carved to its level along its line, so its way needs no bed: a bed averaged over
-            // its points would step where its beats' flat floors meet its ramps.
-            let carved = |path: &&crate::paths::Path| layout.runs.iter().any(|run| run.line == path.points);
-            // So is a terrace's or a ramp's: a bed smoothed over points beside it would cut a bench into its side.
+            // A terrace's or a ramp's: a bed smoothed over points beside it would cut a bench into its side.
             let on_terrace = |&(x, y): &(f64, f64)| {
                 layout.basins.iter().flat_map(|basin| basin.terraces.iter()).any(|terrace| {
                     let [x1, y1, x2, y2, half, ..] = *terrace;
                     crate::paths::off_line([x, y], [x1, y1], [x2, y2]) <= half + crate::basins::TERRACE_EDGE_M
                 })
             };
-            layout.paths.iter().filter(move |path| !carved(path)).flat_map(move |path| {
+            layout.paths.iter().flat_map(move |path| {
                 let points = dense(&path.points, PATH_STEP_M);
                 let off: Vec<Vec<(f64, f64)>> =
                     points.split(on_terrace).filter(|stretch| stretch.len() > 1).map(<[_]>::to_vec).collect();
@@ -267,12 +252,6 @@ pub fn settle(landmass: &mut Landmass, book: &Book, briefs: &Briefs) -> Vec<Layo
             }
         }
         layout.boxes = boxes_of(layout, book);
-        layout.boxes.extend(crate::grounds::store_boxes(&layout.sites, &|x, y| ground.height_at(x, y)));
-        if layout.kind == NodeKind::Patrol {
-            crate::breakables::mark(layout, book, ground);
-        }
-        let floor = |x: f64, y: f64| ground.height_at(x, y);
-        crate::chests::keep_clear(&mut layout.sites, &layout.boxes, &layout.seating.props, &floor);
     }
     layouts
 }
@@ -289,7 +268,7 @@ mod tests {
     }
 
     #[test]
-    fn instances_link_to_their_nearest_patrol_area_and_it_to_them() {
+    fn instances_link_to_their_nearest_patrol_area_and_it_to_them_alone() {
         let nodes = [
             node("west", NodeKind::Patrol, 0),
             node("east", NodeKind::Patrol, 10_000),
@@ -299,11 +278,11 @@ mod tests {
         let links = links_of(&nodes, &|_| None);
         assert_eq!(links["mill"][0].id, "west");
         assert_eq!(links["tomb"][0].id, "east");
-        assert_eq!(links["west"].iter().map(|link| link.id.as_str()).collect::<Vec<_>>(), ["mill", "east"]);
+        assert_eq!(links["west"].iter().map(|link| link.id.as_str()).collect::<Vec<_>>(), ["mill"]);
     }
 
     #[test]
-    fn an_instance_links_only_to_a_patrol_area_of_its_region_and_every_patrol_area_to_the_others() {
+    fn an_instance_links_only_to_a_patrol_area_of_its_region() {
         let nodes = [
             node("west", NodeKind::Patrol, 0),
             node("east", NodeKind::Patrol, 10_000),
@@ -325,9 +304,9 @@ mod tests {
         let links = links_of(&nodes, &region);
         let ids = |id: &str| links[id].iter().map(|link| link.id.as_str()).collect::<Vec<_>>();
         assert_eq!(ids("tomb"), ["east"], "no gate across a region");
-        assert_eq!(ids("west"), ["mill", "east", "north"]);
-        assert_eq!(ids("east"), ["tomb", "west", "north"]);
-        assert_eq!(ids("north"), ["west", "east"]);
+        assert_eq!(ids("west"), ["mill"]);
+        assert_eq!(ids("east"), ["tomb"]);
+        assert!(!links.contains_key("north"), "a patrol area with no instance links to nothing");
         assert!(!links.contains_key("cairn"), "landed at from the sea");
     }
 

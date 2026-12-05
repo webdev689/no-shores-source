@@ -17,14 +17,7 @@ fn level_ground() -> Ground {
 fn lanterns_and_signposts_keep_off_a_village_s_street_a_track_runs_along() {
     let ground = level_ground();
     let book = Book::default();
-    let hamlet = Area {
-        kind: AreaKind::Hamlet,
-        name: "Hamlet".into(),
-        at: [0.0, 0.0],
-        radius: 60.0,
-        leads_to: None,
-        crosses: false,
-    };
+    let hamlet = Area { kind: AreaKind::Hamlet, name: "Hamlet".into(), at: [0.0, 0.0], radius: 60.0, leads_to: None };
     // The village's street runs from its middle west along the track that comes in to it.
     let street = town::grown::Way {
         kind: town::grown::WayKind::Street,

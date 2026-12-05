@@ -7,28 +7,22 @@
 pub mod areas;
 pub mod basins;
 pub mod book;
-pub mod breakables;
 pub mod brief;
 pub mod carve;
 pub mod caverns;
-pub mod chests;
 mod clearing;
 mod climbs;
 pub mod collide;
 pub mod compose;
-pub mod crossings;
 pub mod dressing;
 pub mod explore_hub;
 pub mod field;
 pub mod forest;
-pub mod grounds;
 pub mod halls;
 mod hamlets;
 pub mod heights;
 pub mod interiors;
-pub mod landings;
 pub mod ledges;
-pub mod marks;
 pub mod masses;
 pub mod modules;
 pub mod paths;
@@ -37,13 +31,8 @@ pub mod pieces_coast;
 pub mod pieces_harbour;
 pub mod pieces_land;
 pub mod plantings;
-pub mod resources;
 pub mod ring;
 pub mod rocks;
-pub mod run_climbs;
-pub mod run_halls;
-pub mod run_kits;
-pub mod runs;
 pub mod seat;
 pub mod settle;
 pub mod sites;
@@ -64,18 +53,16 @@ use land::ground::Ground;
 use land::sites::{Node, NodeKind};
 use serde::Serialize;
 
-/// How far past its claim a layout reads the land, metres, and how far for its runs past the edge: as far as a run
-/// reaches out, a whole number of cells further, so the two grids' cells lie alike.
+/// How far past its claim a layout reads the land, metres, and how far for its river and its decks past the edge, a
+/// whole number of cells further, so the two grids' cells lie alike.
 const MARGIN_M: f64 = 40.0;
-const RUNS_MARGIN_M: f64 = MARGIN_M + 52.0 * CELL_M;
+const WIDE_MARGIN_M: f64 = MARGIN_M + 52.0 * CELL_M;
 
-/// Another node a layout leads to or comes from: its id, the middle of its claim, and whether it is another patrol
-/// area (one of the zones a patrol area links to besides its instances).
+/// Another node a layout leads to or comes from: its id and the middle of its claim.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Link {
     pub id: String,
     pub towards: [f64; 2],
-    pub patrol: bool,
 }
 
 /// A node's layout.
@@ -92,19 +79,9 @@ pub struct Layout {
     #[serde(skip)]
     pub cliffs: Vec<[f64; 2]>,
     pub spawns: Vec<[f64; 2]>,
-    /// Where a body stands at each of its landing zones, where its brief asks for them: its landing's first spawn,
-    /// then each zone found, the north's before the south's (`landings`; none in a half where no way serves).
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub landings: Vec<[f64; 2]>,
-    /// Where its brief asks for patrol tasks, each patrol beacon a player takes one at: the beacons' sites.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub patrol_beacons: Vec<[f64; 2]>,
     pub areas: Vec<Area>,
     pub paths: Vec<Path>,
     pub sites: Vec<sites::Site>,
-    /// The linear combat areas breaking off a patrol area.
-    #[serde(skip_serializing_if = "Vec::is_empty")]
-    pub runs: Vec<runs::Run>,
     /// The stone its cliffs and rubble wear where it is not its climate's.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub stone: Option<String>,
@@ -117,9 +94,6 @@ pub struct Layout {
     pub basins: Vec<basins::Basin>,
     /// What a body runs into, once the layout is laid on the ground: west, north, east, south, top and bottom.
     pub boxes: Vec<collide::Box3>,
-    /// In a patrol area, what a player's hit breaks: its light props and the pots and barrels it stands.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub breakables: Vec<breakables::Breakable>,
     /// The kinds of its climate's nature it plants, and where.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub plantings: Vec<plantings::Planting>,
@@ -144,21 +118,11 @@ pub fn middle_of(node: &Node) -> [f64; 2] {
     [x / count, y / count]
 }
 
-/// A layout's ways: its paths, and each run's on past its end beat's middle to its door.
-fn ways_of(paths: &[Path], runs: &[runs::Run]) -> Vec<Path> {
-    let doors = runs.iter().filter_map(|run| {
-        let points = vec![*run.line.last()?, run.door];
-        Some(Path { tier: Tier::Footpath, points, crossings: Vec::new(), heights: Vec::new() })
-    });
-    paths.iter().cloned().chain(doors).collect()
-}
-
 /// Plans a node's layout on the ground from its brief: for a patrol area, `links` are the instances its gates lead
 /// to; for an instance, the patrol area it is entered from. `biome` is its landmass's, which sets how high its massif
-/// stands and the shape of its outcrops where its brief names none; `resource` its island's resource, which its
-/// resource sites hold. `avoid` are the other nodes' claims, which its runs past its edge keep clear of.
+/// stands and the shape of its outcrops where its brief names none. `avoid` are the other nodes' claims, which its
+/// river past its edge keeps clear of.
 #[must_use]
-#[expect(clippy::too_many_arguments, reason = "a node's brief, its land and its neighbours, each read once")]
 pub fn plan(
     node: &Node,
     ground: &Ground,
@@ -166,14 +130,13 @@ pub fn plan(
     links: &[Link],
     book: &Book,
     biome: Option<&str>,
-    resource: Option<&str>,
     avoid: &[Vec<[f64; 2]>],
 ) -> Layout {
     let (rise, shape) = (carve::rise_of(biome), carve::shape_of(brief, biome));
     let seed = seed_of(0x1A70, &node.id);
     let field = Field::read(ground, &claim_of(node), MARGIN_M);
     let patrol = node.kind == NodeKind::Patrol;
-    let mut areas = areas::place_areas(node, &field, brief, links, seed);
+    let areas = areas::place_areas(node, &field, brief, links, seed);
     let moduled = modules::standing(&areas, brief.heights);
     let joins = paths::links(&areas, patrol);
     let look = biome.and_then(town::looks::Look::of_biome).unwrap_or(town::looks::Look::Temperate);
@@ -236,10 +199,6 @@ pub fn plan(
     clearing::round_rooms(&mut paths, &seating);
     clearing::keep_off_paths(&mut seating, &paths, &|x, y| ground.height_at(x, y));
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0xB41D, draws: 0, into: &mut seating };
-    // Widow's Walk's light is made over once its ways are laid, which it then leaves as they are.
-    for area in areas.iter().filter(|area| area.kind == AreaKind::Lighthouse && area.name == pieces_coast::ROOMS_LAMP) {
-        pieces_coast::widows_light(&mut kit, area);
-    }
     for path in &paths {
         for &banks in &path.crossings {
             if brief.heights {
@@ -250,26 +209,7 @@ pub fn plan(
         }
     }
     dressing::dress(&mut kit, &areas, (&paths, ways), &moduled);
-    let mut sites = sites::mark(&field, &areas, &paths, &seating, seed, resource);
-    sites.extend(grounds::mark(&node.id, &field, &areas, &paths, &seating));
-    grounds::mark_events(&node.id, &areas, &mut sites);
-    let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x51E5, draws: 0, into: &mut seating };
-    marks::build(&mut kit, &sites);
-    let zones = if patrol && brief.landing_zones {
-        let landing = areas.first().map_or_else(|| middle_of(node), |area| area.at);
-        landings::zones(&field, (&claim_of(node), &areas, &paths), kit.into, landing)
-    } else {
-        Vec::new()
-    };
-    for zone in &zones {
-        marks::landing_fire(&mut kit, zone.fire);
-    }
-    if patrol && brief.way_patrols {
-        let landings: Vec<[f64; 2]> =
-            areas.first().map(|area| area.at).into_iter().chain(zones.iter().map(|zone| zone.at)).collect();
-        let patrols = sites::way_patrols(&areas, &paths[..ways], &sites, &landings);
-        sites.extend(patrols);
-    }
+    let sites = sites::mark(&areas);
     let anchor = areas.first().map_or_else(|| middle_of(node), |area| area.at);
     let exits: Vec<([f64; 2], [f64; 2])> = areas
         .iter()
@@ -284,22 +224,17 @@ pub fn plan(
             }
         })
         .collect();
-    let pockets: Vec<[f64; 2]> =
-        sites.iter().filter(|site| site.kind == sites::SiteKind::Resource).map(|site| site.at).collect();
-    // A run past the edge is read on a wider field, the claim carried out round it by its wing, and so is a river the
-    // brief names: its wings carry the claim along its course and its banks are floor; and so is a deck out over the
-    // water, the claim carried out along it.
+    // A river the brief names is read on a wider field: its wings carry the claim along its course and its banks are
+    // floor; and so is a deck out over the water, the claim carried out along it.
     let claim = claim_of(node);
-    let beyond = brief.runs.iter().any(|run| run.place == brief::RunPlace::Beyond);
-    let wider = patrol && (beyond || brief.river) || !seating.decks.is_empty();
-    let mut wide = wider.then(|| field.widened(ground, &claim, RUNS_MARGIN_M));
+    let wider = patrol && brief.river || !seating.decks.is_empty();
+    let mut wide = wider.then(|| field.widened(ground, &claim, WIDE_MARGIN_M));
     let river = wide.as_ref().filter(|_| brief.river).and_then(|wide| field::river_wing(wide, &claim, avoid));
     let meadows = river.as_ref().map_or(&[][..], |river| river.floors.as_slice());
     let network = carve::Network {
         areas: &areas,
         paths: &paths,
         exits: &exits,
-        pockets: &pockets,
         meadows,
         levels: &levels,
         joined: &joined,
@@ -307,28 +242,15 @@ pub fn plan(
     };
     let (mut sculpt, basins, caverns, climbed_from) =
         carve::carve(&field, claim_of(node), network, &seating, shape, rise, seed);
-    // Rock in the middle of the claim that no floor or climb reaches is given a climb or a valley, before the runs are
-    // found in what is left.
+    // Rock in the middle of the claim that no floor or climb reaches is given a climb or a valley.
     let mass_climbs = masses::reach_masses(&field, &mut sculpt);
-    // The runs are cut into the rock the carving left.
-    let runs = if patrol && !brief.runs.is_empty() {
-        let bare = land::sculpts::Sculpts::from(vec![sculpt.clone()]);
-        let field = wide.as_ref().unwrap_or(&field);
-        let setting =
-            runs::Setting { field, claim: &claim, areas: &areas, bare: &bare, taken: &sculpt.climbs, avoid, rise };
-        runs::find(&setting, &brief.runs, seed)
-    } else {
-        Vec::new()
-    };
-    sculpt.runs = runs.iter().flat_map(|run| runs::capsules(run, runs::half_of(run.kind))).collect();
-    sculpt.wings = runs.iter().filter_map(|run| runs::wing(run, &claim)).collect();
     sculpt.wings.extend(river.iter().flat_map(|river| river.wings.iter().copied()));
     if let Some(wide) = &mut wide {
         for &wing in sculpt.wings.iter().chain(&seating.decks) {
             wide.claim_more(wing);
         }
     }
-    // Cliff stairs between heights, cut last into the rock the runs and climbs leave.
+    // Cliff stairs between heights, cut last into the rock the climbs leave.
     let ledges = if brief.heights { ledges::cut(&field, (&areas, ground), &mut sculpt) } else { Vec::new() };
     let reach = wide.as_ref().unwrap_or(&field);
     let carved = land::sculpts::Sculpts::from(vec![sculpt.clone()]);
@@ -345,9 +267,8 @@ pub fn plan(
     // A module levels the ground under its floors, where it now stands.
     let module_pads: Vec<land::pads::Pad> = seating.solids.iter().flat_map(city::modules::pads).collect();
     seating.pads.extend(module_pads);
-    // The section holds what a body walks and fights in, and none of the rock beside a run on the rock's top.
-    let walked =
-        ring::Walked { paths: &paths, runs: &runs, climbs: &sculpt.climbs, ledges: &ledges, caverns: &caverns };
+    // The section holds what a body walks and fights in.
+    let walked = ring::Walked { paths: &paths, climbs: &sculpt.climbs, ledges: &ledges, caverns: &caverns };
     let carried: Vec<[f64; 5]> = seating.bridges.iter().chain(&seating.decks).copied().collect();
     let (ring, cliffs) = ring::section(reach, (ground, &carved), &walked, anchor, &carried);
     let mut kit = pieces::Kit { ground, book, seed: seed ^ 0x3A11, draws: 0, into: &mut seating };
@@ -355,20 +276,8 @@ pub fn plan(
     // off the villages' ways.
     let kept: Vec<paths::Path> =
         paths.iter().cloned().chain(carve::climb_ways(&sculpt.climbs)).chain(seat::streets(kit.into)).collect();
-    // And each landing zone's fire, which stands before them.
-    let fires: Vec<[f64; 5]> = zones
-        .iter()
-        .map(|zone| [zone.fire[0], zone.fire[1], zone.fire[0], zone.fire[1], landings::FIRE_REACH_M])
-        .collect();
-    // And the runs' cut floors, so no pier stands in a run's way.
-    let run_cuts = sculpt.runs.iter().map(|&[x1, y1, x2, y2, half, ..]| [x1, y1, x2, y2, half]);
-    let cuts: Vec<[f64; 5]> = caverns
-        .iter()
-        .flat_map(caverns::Cavern::floors)
-        .chain(ledges.iter().map(ledges::Ledge::cut))
-        .chain(fires.iter().copied())
-        .chain(run_cuts)
-        .collect();
+    let cuts: Vec<[f64; 5]> =
+        caverns.iter().flat_map(caverns::Cavern::floors).chain(ledges.iter().map(ledges::Ledge::cut)).collect();
     works::build(&mut kit, &areas, (&paths, works::Kept { ways: &kept, cuts: &cuts }), &sculpt.outcrops, &carved);
     for cavern in &caverns {
         caverns::build(&mut kit, cavern, &carved);
@@ -394,48 +303,7 @@ pub fn plan(
         masses::ruin(&mut kit, climb, &carved, &sculpt.outcrops);
     }
     let walked = paths.len();
-    // Each run is walked as a footpath, foes hold its beats, and its end and door are marked for the missions to come.
-    for run in &runs {
-        paths.push(paths::Path {
-            tier: Tier::Footpath,
-            points: run.line.clone(),
-            crossings: Vec::new(),
-            heights: Vec::new(),
-        });
-        let named = Some(run.name.clone());
-        let (end, held) = run.beats.split_last().map_or((None, &[][..]), |(end, held)| (Some(end), held));
-        sites.extend(held.iter().map(|beat| sites::Site {
-            kind: sites::SiteKind::Foes,
-            at: beat.at,
-            radius: beat.radius,
-            holds: None,
-            node: None,
-            facing: None,
-        }));
-        sites.extend(end.map(|end| sites::Site {
-            kind: sites::SiteKind::Objective,
-            at: end.at,
-            radius: end.radius,
-            holds: named.clone(),
-            node: None,
-            facing: None,
-        }));
-        let door = sites::Site {
-            kind: sites::SiteKind::Door,
-            at: run.door,
-            radius: 3.0,
-            holds: named,
-            node: None,
-            facing: None,
-        };
-        sites.push(door);
-    }
-    // What comes after keeps off the ways, a run's on past its end beat's middle to its door too.
-    let ways = ways_of(&paths, &runs);
-    works::retaining_walls(&mut kit, &areas, (&ways, &fires), &sculpt.outcrops, &carved);
-    for run in &runs {
-        run_kits::build(&mut kit, run, &carved);
-    }
+    works::retaining_walls(&mut kit, &areas, &paths, &sculpt.outcrops, &carved);
     // Where a gorge out of the claim meets a river, a footbridge carries its way over.
     for &(from, way) in &exits {
         pieces_land::footbridges(&mut kit, reach, (carve::gorge(&field, from, way, 0.0), brief.heights), &ring);
@@ -450,54 +318,35 @@ pub fn plan(
         })
         .collect();
     let fallen = kit.into.solids.len();
-    // Fallen rock lies in no stone built before it, a run's or any other, nor on a run's climb or its way.
+    // Fallen rock lies in no stone built before it.
     let built: Vec<city::solids::Solid> =
         kit.into.solids.iter().filter(|solid| !rocks::loose(solid)).copied().collect();
-    let mut stone = rocks::kept_clear(&built, &runs);
+    let mut stone = rocks::kept_clear(&built);
     // Nor on a deck the section is carried out along, whose pad raises the ground under it only once the rock lies.
     stone.boxes.extend(kit.into.decks.iter().map(|&[x1, y1, x2, y2, half]| {
         [x1.min(x2) - half, y1.min(y2) - half, x1.max(x2) + half, y1.max(y2) + half, f64::NEG_INFINITY, f64::INFINITY]
     }));
-    rocks::talus(&mut kit, &cliffs, (&ways, &gorges), &carved);
-    rocks::clad(&mut kit, &sculpt.outcrops, &ways, &carved);
+    rocks::talus(&mut kit, &cliffs, (&paths, &gorges), &carved);
+    rocks::clad(&mut kit, &sculpt.outcrops, &paths, &carved);
     rocks::keep_off(kit.into, fallen, &stone);
     // Last of what stands, so a shelf's headstones keep out of all the rest.
     basins::graves(&mut kit, &terraces, &carved);
     // The climbs, the works, the marks and the rock came after what stands was first kept off the ways: keep it off
-    // them all again. A run keeps its own pieces off its line (run_kits.rs).
+    // them all again.
     // Each piece now stands on the land as carved, lifted onto its raised floor.
     let carved_height = |x: f64, y: f64| ground.height_at(x, y) + carved.raise(x, y, ground.coast.at(x, y));
     clearing::keep_off_paths(&mut seating, &paths[..walked], &carved_height);
     // Last, so what is planted keeps off all that stands.
     let takes = |at: [f64; 2], reach: f64| plantings::takes(ground, &sculpt, &carved, &ring, at, reach);
     let zone = plantings::Zone { biome, seed, takes: &takes };
-    let plantings = plantings::plantings(&areas, &basins, &paths, &seating, &runs, &zone);
-    for site in sites.iter_mut().filter(|site| site.kind == sites::SiteKind::Resource) {
-        site.node = site.node.filter(|&node| sites::node_stands(node, &ring, &field, (&seating.solids, &plantings)));
-    }
+    let plantings = plantings::plantings(&areas, &basins, &paths, &seating, &zone);
     let seated = collide::seated_boxes(&seating, &ring, book);
     let stands = |[x, y]: [f64; 2]| {
         let walkable = field.cell_of(x, y).is_some_and(|(column, row)| field.walkable(field.index(column, row)));
         walkable && field::ring_holds(&ring, x, y) && collide::stands_clear(&seated, [x, y], carved_height(x, y))
     };
     let spawns = spawns::round(anchor, &stands);
-    let landings: Vec<[f64; 2]> = if zones.is_empty() {
-        Vec::new()
-    } else {
-        spawns.iter().take(1).copied().chain(zones.iter().map(|zone| spawns::round(zone.at, &stands)[0])).collect()
-    };
-    // Last of the sites, once all stands where it will, so its chests keep clear of everything.
-    if patrol {
-        let rounds = chests::rounds_of(&areas, &sculpt.climbs, &runs);
-        let (boxes, buildings, props) = (&seated, &seating.buildings, &seating.props);
-        let ways: Vec<Path> = ways.iter().cloned().chain(seat::streets(&seating)).collect();
-        let standing =
-            chests::Standing { boxes, buildings, props, plantings: &plantings, paths: &ways, spawns: &spawns };
-        sites.extend(chests::mark(&rounds, &field, &ring, standing, (&sites, &carved_height), seed));
-    }
-    let mut ways: Vec<(Path, [usize; 2])> = paths.iter().cloned().zip(joined.iter().copied()).collect();
-    let mut basins = basins;
-    crossings::add(links, (&mut areas, &mut basins), (&mut sites, &mut ways));
+    let ways: Vec<(Path, [usize; 2])> = paths.iter().cloned().zip(joined.iter().copied()).collect();
     let raise = |[x, y]: [f64; 2]| carved.raise(x, y, ground.coast.at(x, y));
     let land = spaces::Land {
         floor: &|at| ground.height_at(at[0], at[1]) + raise(at),
@@ -509,17 +358,11 @@ pub fn plan(
         ways: &ways,
         climbs: &climbs,
         climbed_from: &climbed_from,
-        runs: &runs,
         caverns: &caverns,
         ledges: &ledges,
         solids: &seating.solids,
     };
     let map = spaces::map(&drawn, &land);
-    let patrol_beacons = if patrol && brief.patrol_tasks {
-        sites.iter().filter(|site| site.kind == sites::SiteKind::Beacon).map(|site| site.at).collect()
-    } else {
-        Vec::new()
-    };
     Layout {
         id: node.id.clone(),
         kind: node.kind,
@@ -528,18 +371,14 @@ pub fn plan(
         ring,
         cliffs,
         spawns,
-        landings,
-        patrol_beacons,
         areas,
         paths,
         sites,
-        runs,
         stone: brief.stone.clone(),
         seating,
         sculpt,
         basins,
         boxes: Vec::new(),
-        breakables: Vec::new(),
         plantings,
         map,
         hub: None,

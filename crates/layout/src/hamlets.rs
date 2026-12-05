@@ -358,7 +358,6 @@ mod tests {
             at: [0.0, 0.0],
             radius: 150.0,
             leads_to: None,
-            crosses: false,
         };
         let way = |kind, width, points: &[[f64; 2]]| Way {
             kind,

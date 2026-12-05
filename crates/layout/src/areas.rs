@@ -19,10 +19,6 @@ pub struct Area {
     /// For a gate, the id of the node it leads to.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub leads_to: Option<String>,
-    /// For a gate, whether it crosses to another patrol area of the island (`crossings::add`); written only when it
-    /// does.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub crosses: bool,
 }
 
 /// The least open ground between two areas' reaches, metres.
@@ -288,7 +284,7 @@ pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Li
                pull: &dyn Fn([f64; 2]) -> f64| {
         let radius = radius_of(kind, blocks);
         if let Some(at) = place(field, kind, radius, areas, seed ^ areas.len() as u32, pull) {
-            areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to, crosses: false });
+            areas.push(Area { kind, name: name.to_owned(), at, radius, leads_to });
         }
     };
     let span = field.columns.max(field.rows) as f64 * CELL_M;
@@ -308,7 +304,7 @@ pub(crate) fn place_areas(node: &Node, field: &Field, brief: &Brief, links: &[Li
             };
             put(&mut areas, AreaKind::Landing, &landing.name, 0, None, &shoreward);
         }
-        for link in links.iter().filter(|link| !link.patrol) {
+        for link in links {
             put(&mut areas, AreaKind::Gate, "", 0, Some(link.id.clone()), &edge_pull(link.towards));
         }
         // A plot lies near the landing, the ground a guild builds on in reach of its ships.
@@ -409,7 +405,7 @@ fn harbour_frame(node: &Node, field: &Field, brief: &Brief) -> Option<Vec<Area>>
         let at = ahead(ahead(base, along, share * width), inland, metres + deep * depth);
         let radius = radius_of(brief_area.kind, 0);
         let kind = brief_area.kind;
-        let area = Area { kind, name: brief_area.name.clone(), at, radius, leads_to: None, crosses: false };
+        let area = Area { kind, name: brief_area.name.clone(), at, radius, leads_to: None };
         // A piece at the water reaches past the claim's seaward edge, its way in on the strand within it; inland an
         // area stands well within it.
         let stands = if deep == 0.0 {
@@ -453,7 +449,6 @@ mod tests {
             at: [-120.0, 0.0],
             radius: 48.0,
             leads_to: None,
-            crosses: false,
         };
         let east = |at: [f64; 2]| at[0] / 100.0;
         let hulks = place(&field, AreaKind::Hulks, 30.0, std::slice::from_ref(&landing), 3, &east).expect("a place");

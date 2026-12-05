@@ -85,44 +85,6 @@ pub struct AreaBrief {
     pub level: Option<u8>,
 }
 
-/// What a run is: one in the open (a gorge, a ledge up a face, a rampart along the top) or through a large building
-/// (a keep, a mine, an undercroft).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, serde::Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum RunKind {
-    Gorge,
-    Ledge,
-    Rampart,
-    Keep,
-    Mine,
-    Undercroft,
-}
-
-impl RunKind {
-    /// Whether the run passes through a large building rather than open ground.
-    #[must_use]
-    pub const fn building(self) -> bool {
-        matches!(self, Self::Keep | Self::Mine | Self::Undercroft)
-    }
-}
-
-/// Where a run goes: into the zone's own rock, or out past its edge into the land beyond.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum RunPlace {
-    Rock,
-    Beyond,
-}
-
-/// One linear combat area a brief asks for, breaking off its zone.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
-#[serde(deny_unknown_fields)]
-pub struct RunBrief {
-    pub name: String,
-    pub kind: RunKind,
-    pub place: RunPlace,
-}
-
 /// A node's brief.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -130,8 +92,6 @@ pub struct Brief {
     /// One line on the place's character, for whoever shapes it next.
     pub theme: String,
     pub areas: Vec<AreaBrief>,
-    #[serde(default)]
-    pub runs: Vec<RunBrief>,
     /// The shape its outcrops stand in, where its climate's would not suit it (`carve::shape_of`).
     #[serde(default)]
     pub rock: Option<land::sculpts::Shape>,
@@ -144,15 +104,6 @@ pub struct Brief {
     /// Whether its places stand at heights by their kind, its ways graded between them (`heights`).
     #[serde(default)]
     pub heights: bool,
-    /// Whether a patrol area has two landing zones past its landing, north and south (`landings`).
-    #[serde(default)]
-    pub landing_zones: bool,
-    /// Whether a patrol area's foes patrol its ways as well as hold its places (`sites::way_patrols`).
-    #[serde(default)]
-    pub way_patrols: bool,
-    /// Whether a patrol area's patrol beacons give its players patrol tasks (`Layout::patrol_beacons`).
-    #[serde(default)]
-    pub patrol_tasks: bool,
     /// The region of its island it lies in (`content/world/regions.json`, read by `Briefs::regions`): an instance
     /// links only to a patrol area of its own region.
     #[serde(default)]
@@ -217,19 +168,7 @@ fn plain(kind: land::sites::NodeKind) -> Brief {
         ],
         _ => vec![area(AreaKind::Entrance, "The Way In"), area(AreaKind::Arena, "The Heart")],
     };
-    Brief {
-        theme: String::new(),
-        areas,
-        runs: Vec::new(),
-        rock: None,
-        stone: None,
-        river: false,
-        heights: false,
-        landing_zones: false,
-        way_patrols: false,
-        patrol_tasks: false,
-        region: None,
-    }
+    Brief { theme: String::new(), areas, rock: None, stone: None, river: false, heights: false, region: None }
 }
 
 #[cfg(test)]
@@ -248,17 +187,6 @@ mod tests {
         assert_eq!(downs.areas[1].kind, AreaKind::Hamlet);
         assert_eq!(downs.areas[1].blocks, Some(3));
         assert_eq!(briefs.of("elsewhere", NodeKind::Mission).areas[0].kind, AreaKind::Entrance);
-    }
-
-    #[test]
-    fn saltmeres_zone_has_three_runs_of_both_kinds_and_places() {
-        let text = include_str!("../../../content/world/briefs.json");
-        let briefs = Briefs::parse(text).unwrap_or_default();
-        let runs = briefs.of("saltgrass-downs", NodeKind::Patrol).runs;
-        assert_eq!(runs.len(), 3);
-        assert!(runs.iter().any(|run| run.kind.building()) && runs.iter().any(|run| !run.kind.building()));
-        assert!(runs.iter().any(|run| run.place == RunPlace::Rock));
-        assert!(runs.iter().any(|run| run.place == RunPlace::Beyond));
     }
 
     #[test]

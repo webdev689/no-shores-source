@@ -142,25 +142,3 @@ fn each_anchorage_is_3_km_past_the_coast_on_the_bearing_that_leaves_land_soonest
     }
     assert_eq!(checked, 27, "nine islands of three regions");
 }
-
-#[test]
-fn each_island_s_passages_open_at_its_patrol_zone_s_runs() {
-    let briefs = read("content/world/briefs.json");
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/passages");
-    let mut files: Vec<_> = std::fs::read_dir(&root)
-        .expect("the passages' folder")
-        .map(|entry| entry.expect("an entry").path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "json"))
-        .collect();
-    files.sort();
-    assert!(!files.is_empty(), "the passages' files");
-    for file in files {
-        let passages: Value =
-            serde_json::from_str(&std::fs::read_to_string(&file).expect("a passages file")).expect("it parses");
-        let patrol = passages["patrol"].as_str().expect("its patrol zone");
-        let runs: Vec<&Value> =
-            briefs[patrol]["runs"].as_array().expect("the patrol zone's runs").iter().map(|run| &run["name"]).collect();
-        let mouths: Vec<&Value> = passages["mouths"].as_array().expect("its mouths").iter().collect();
-        assert_eq!(mouths, runs, "{}: a mouth the room finds no door for opens none", file.display());
-    }
-}

@@ -1,6 +1,5 @@
 //! Each layout's map as the bake plans continent 1: its first spaces are its areas and every way joins two of them,
-//! every space is reached from the first, each lookout stands on its massif's top at its climb's end, and each beat
-//! follows the one before it.
+//! every space is reached from the first, and each lookout stands on its massif's top at its climb's end.
 
 use layout::Layout;
 use layout::field::distance;
@@ -84,31 +83,4 @@ fn each_lookout_stands_on_its_massifs_top_at_its_climbs_end() {
         }
     }
     assert!(seen > 0, "continent 1 has lookouts");
-}
-
-#[test]
-fn each_beat_follows_the_one_before_it() {
-    for laid in continent_one() {
-        for run in &laid.runs {
-            let beats: Vec<usize> = (0..laid.map.spaces.len())
-                .filter(|&space| {
-                    laid.map.spaces[space].kind == SpaceKind::Beat && laid.map.spaces[space].name == run.name
-                })
-                .collect();
-            assert_eq!(beats.len(), run.beats.len(), "{}: {} has its beats", laid.id, run.name);
-            for pair in beats.windows(2) {
-                let follows = laid
-                    .map
-                    .connections
-                    .iter()
-                    .any(|joined| joined.joined == Joined::Run && joined.from == pair[0] && joined.to == pair[1]);
-                assert!(follows, "{}: {}'s beats follow one another", laid.id, run.name);
-            }
-            let into =
-                laid.map.connections.iter().any(|joined| {
-                    joined.joined == Joined::Run && joined.to == beats[0] && joined.from < laid.areas.len()
-                });
-            assert!(into, "{}: {} is entered from an area", laid.id, run.name);
-        }
-    }
 }
