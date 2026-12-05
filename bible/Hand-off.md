@@ -26,10 +26,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #368 Every dungeon gains vast climbs and crossings, hand-built rooms, sights and collapses
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
-- #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
 - #391 Smoother intro and city travel; menu tabs at once, gear at sea
-- #392 The Shadow Lashes are drawn as cosmic pixel-art wisps in held frames
-- #393 Verbs and buffs bold, each with a tip over the word
 
 ## Built
 
