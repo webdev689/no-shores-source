@@ -543,6 +543,8 @@ mod fixture;
 #[cfg(test)]
 mod foe_tests;
 #[cfg(test)]
+mod forest_measure_tests;
+#[cfg(test)]
 mod gate_tests;
 #[cfg(test)]
 mod gear_tests;
