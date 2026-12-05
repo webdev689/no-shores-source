@@ -26,8 +26,8 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #369 Underbough and Explore's forest: the first explore hub with its houses and the Breach's gate, life skills,
   fishing and blocks without end
 - #373 Hand-off: #370 merged and deployed
-- #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
-- #390 Hand-off: #389 merged and deployed
+- #391 Smoother intro and city travel; menu tabs at once, gear at sea
+- #394 Kit: a cargo under a caller's flock of the build lock runs at once
 
 ## Built
 
