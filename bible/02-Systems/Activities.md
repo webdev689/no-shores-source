@@ -342,10 +342,10 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
   found as its notes begin them, and its nodes worked; and an hour running a block's dungeon at each tier those depths
   give, with its first clear of the day. What a block stands is the room's rules, mirrored and held to them by
   `room::forest_measure_tests`; its times are measured there (`measure_the_forest`, `count_the_forest`): 16 s a band's
-  foe, 5.3 s a wave's, 46 s a block's trail and 3.4 s a node or body off it but its act; a fish 20.2 s by the rod's
-  times; a dungeon an Elite Dungeon's 27 s a foe over 22, its Miniboss 50.8 s. Its blocks pay 0.53 to 0.78 of the open
-  land's XP and 0.63 to 0.83 of its Aurem, outside the band below level 20, the open land's events' chests having no
-  match there; a dungeon pays 1.23 to 1.81 of the XP, and the Abyss's at level 30 2.26, above it
+  foe, 9 s a wave's, 46 s a block's trail and 3.4 s a node or body off it but its act; a fish 20.2 s by the rod's
+  times; a dungeon an Elite Dungeon's 27 s a foe over 22, its Miniboss 50.8 s. Its blocks pay 0.50 to 0.73 of the open
+  land's XP and 0.65 to 0.79 of its Aurem, outside the band at levels 5, 10, 15 and 30, the open land's events'
+  chests having no match there; a dungeon pays 1.23 to 1.81 of the XP, and the Abyss's at level 30 2.26, above it
   (Claude's calls, the owner's to change: the decision that the owner leaves #369's open questions to Claude).
 - **Not counted**: bounties and the Abyss boon, which pay alike whatever is played, and the cold lantern, a bounty's.
   Shapes come from the week's Abyss alone and are not loot here.
@@ -370,17 +370,17 @@ holds every level from 5 to 30 in fives:
 | 30 | Abyss Playlist | 95990 | 7099 | 24.38/8.28/2.92/1.09/0.42 | 6.41/2.62/1.18/0.54/0.24 | 0 | 0.4 | 1.37, 1.27, 2.80 |
 | 30 | Elite Dungeon of the week | 100603 | 7449 | 31.08/10.48/3.67/1.43/0.52 | 8.29/3.38/1.53/0.70/0.31 | 0 | 0.4 | 1.43, 1.33, 3.57 |
 | 30 | Abyss Dungeon of the week | 121175 | 9052 | 33.16/11.18/3.91/1.50/0.57 | 8.84/3.61/1.63/0.74/0.33 | 0 | 0.7 | 1.72, 1.62, 3.81 |
-| 5 | Forest, depth 7 | 10578 | 1016 | 13.00/3.73/1.07/0.00/0.00 | 0.06/0.01/0.00/0.00/0.00 | 313 | 1.0 | 0.53, 0.63, 0.90 |
+| 5 | Forest, depth 7 | 10077 | 1042 | 12.39/3.55/1.02/0.00/0.00 | 0.06/0.01/0.00/0.00/0.00 | 298 | 1.0 | 0.50, 0.65, 0.86 |
 | 5 | Forest dungeon, depth 7, normal | 24745 | 1831 | 24.16/7.83/2.58/0.00/0.00 | 4.96/1.84/0.70/0.00/0.00 | 0 | 0.0 | 1.23, 1.14, 2.23 |
-| 10 | Forest, depth 11 | 20569 | 1823 | 17.89/5.31/1.58/0.00/0.00 | 0.06/0.01/0.00/0.00/0.00 | 306 | 1.0 | 0.68, 0.76, 1.26 |
+| 10 | Forest, depth 11 | 19320 | 1784 | 16.80/4.99/1.48/0.00/0.00 | 0.05/0.01/0.00/0.00/0.00 | 287 | 1.0 | 0.64, 0.75, 1.19 |
 | 10 | Forest dungeon, depth 11, elite | 51407 | 3825 | 36.10/11.68/3.83/0.00/0.00 | 7.43/2.77/1.06/0.00/0.00 | 0 | 0.0 | 1.71, 1.60, 3.33 |
-| 15 | Forest, depth 14 | 27669 | 2422 | 17.89/5.31/1.58/0.00/0.00 | 0.06/0.01/0.00/0.00/0.00 | 306 | 1.0 | 0.69, 0.75, 1.26 |
+| 15 | Forest, depth 14 | 25989 | 2347 | 16.80/4.99/1.48/0.00/0.00 | 0.05/0.01/0.00/0.00/0.00 | 287 | 1.0 | 0.65, 0.73, 1.19 |
 | 15 | Forest dungeon, depth 14, elite | 69273 | 5178 | 36.10/11.68/3.83/0.00/0.00 | 7.43/2.77/1.06/0.00/0.00 | 0 | 0.0 | 1.72, 1.61, 3.33 |
-| 20 | Forest, depth 17 | 39353 | 3324 | 18.84/5.57/1.65/0.50/0.11 | 0.06/0.01/0.00/0.00/0.00 | 299 | 1.0 | 0.78, 0.83, 1.29 |
+| 20 | Forest, depth 17 | 36471 | 3150 | 17.46/5.16/1.53/0.47/0.11 | 0.05/0.01/0.00/0.00/0.00 | 277 | 1.0 | 0.73, 0.79, 1.19 |
 | 20 | Forest dungeon, depth 17, elite | 90708 | 6780 | 35.01/11.31/3.70/1.25/0.33 | 7.03/2.61/1.04/0.42/0.16 | 0 | 0.0 | 1.81, 1.70, 3.33 |
-| 25 | Forest, depth 19 | 47075 | 3974 | 18.81/5.56/1.65/0.50/0.15 | 0.06/0.01/0.00/0.00/0.00 | 299 | 1.0 | 0.78, 0.82, 1.30 |
+| 25 | Forest, depth 19 | 43628 | 3751 | 17.43/5.15/1.53/0.47/0.14 | 0.05/0.01/0.00/0.00/0.00 | 277 | 1.0 | 0.72, 0.78, 1.21 |
 | 25 | Forest dungeon, depth 19, elite | 108582 | 8155 | 34.95/11.29/3.70/1.25/0.42 | 7.03/2.60/1.04/0.42/0.17 | 0 | 0.0 | 1.80, 1.69, 3.37 |
-| 30 | Forest, depth 20 | 51707 | 4338 | 18.81/5.56/1.65/0.50/0.15 | 0.06/0.01/0.00/0.00/0.00 | 299 | 1.0 | 0.74, 0.77, 1.30 |
+| 30 | Forest, depth 20 | 47921 | 4090 | 17.43/5.15/1.53/0.47/0.14 | 0.05/0.01/0.00/0.00/0.00 | 277 | 1.0 | 0.68, 0.73, 1.21 |
 | 30 | Forest dungeon, depth 20, elite | 119295 | 8962 | 34.95/11.29/3.70/1.25/0.42 | 7.03/2.60/1.04/0.42/0.17 | 0 | 0.0 | 1.70, 1.60, 3.37 |
 | 30 | Forest dungeon, depth 21, abyss | 159060 | 11950 | 46.52/15.01/4.91/1.66/0.56 | 9.37/3.47/1.39/0.56/0.22 | 0 | 0.0 | 2.26, 2.13, 4.49 |
 

@@ -1,7 +1,8 @@
 //! Explore's forest in the band: an hour riding Underbough's forest's blocks at the depth a player of a level plays,
 //! and an hour running its blocks' dungeons there, each reckoned from the rules' own pay, on average, as the band
 //! reckons the rest. The forest's rules live in the room crate, which this crate cannot read: what a block stands is
-//! mirrored here, each by the rule it is, and `room::forest_measure_tests` holds the mirror to the rooms' own.
+//! mirrored here, each by the rule it is; `room::forest_measure_tests` holds its roster, waves, tiers, levels, table
+//! and search to the room's own, and the counts below name the rule each is.
 
 use super::{GATHER_SECONDS, Hour, daily, day_clear, dungeon_clear, dungeon_kill, kill, node_yield, slowed, vestiges};
 use crate::finds::MATERIAL_CHANCE;
@@ -66,10 +67,10 @@ pub const PONDS: f64 = 0.39;
 
 /// Measured by `room::forest_measure_tests::measure_the_forest` over a round, depths 15 to 21, by the scripted player
 /// of the band's pace: the seconds a band's foe takes, walking to it from the arrival among them (17 foes, 272 s); a
-/// wave's, brought by the airship to the player (14 foes, 74 s); a block's trail, 19 to 73 s; and the seconds a node
-/// or a body off it adds but its act (30 nodes, 102 s).
+/// wave's, brought by the airship to the player, its waits counted (14 foes, 126 s); a block's trail, 19 to 73 s; and
+/// the seconds a node or a body off it adds but its act (30 nodes, 102 s).
 pub const BAND_SECONDS_A_FOE: f64 = 16.0;
-pub const WAVE_SECONDS_A_FOE: f64 = 5.3;
+pub const WAVE_SECONDS_A_FOE: f64 = 9.0;
 pub const TRAIL_SECONDS: f64 = 46.0;
 pub const DETOUR_SECONDS: f64 = 3.4;
 /// Going on into the next block: the veil drawn and lifted, 0.7 s each (the page's `hud.ts` `VEIL_S`); the load
@@ -85,9 +86,9 @@ pub const FISH_SECONDS: f64 = (fishing::tuning::WIND_MIN_S + fishing::tuning::WI
     + fishing::tuning::REEL_S;
 
 /// A block's dungeon, a sea island's laid from its seed, its end a Miniboss Reeve: its foes but the Miniboss, 22 in
-/// each of a week's first three doors (`room::forest_measure_tests::measure_the_forest`); the seconds a foe, an Elite
-/// Dungeon's (`super::ELITE_SECONDS`), the scripted player reaching too few of a sea island's dungeon's to time them;
-/// and the Miniboss's fight, 50.8 s (`measure_blows`).
+/// each of the three doors of a week's first 28 depths (`room::forest_measure_tests::measure_the_forest`); the seconds
+/// a foe, an Elite Dungeon's (`super::ELITE_SECONDS`), the scripted player reaching too few of a sea island's dungeon's
+/// to time them; and the Miniboss's fight, 50.8 s (`measure_blows`).
 pub const DUNGEON_FOES: f64 = 22.0;
 pub const DUNGEON_SECONDS_A_FOE: f64 = 27.0;
 pub const MINIBOSS_SECONDS: f64 = 50.8;
@@ -211,7 +212,7 @@ pub fn forest(level: u8, depth: u8) -> Hour {
     let begun = DEAD * (1.0 - 2.0 * SEARCH_SHARE) * QUEST_SHARE;
     let questlines = begun / (1.0 + f64::from(CACHE_DEEPER) * begun / BLOCKS);
     let cache = Hour {
-        aurem: f64::from(CACHE_AUREM_A_DEPTH) * f64::from(depth),
+        aurem: f64::from(CACHE_AUREM_A_DEPTH) * (f64::from(depth) + f64::from(CACHE_DEEPER)),
         materials: MATERIAL_CHANCE * material_drawn(),
         ..Hour::default()
     };
