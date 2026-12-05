@@ -59,6 +59,8 @@ pub struct Run {
     pub saltfang: Option<saltfang::Saltfang>,
     /// Begun from the region panel (`regionDungeons.ts`): its end counts toward a quest's dungeon goal (`keep_cache`).
     pub region: bool,
+    /// Its foes stand at the levels it was laid at, not raised by its tier: a forest block's dungeon, at its depth's.
+    pub as_laid: bool,
 }
 
 impl Run {

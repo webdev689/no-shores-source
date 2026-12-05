@@ -476,7 +476,8 @@ impl Room {
     /// A garrison level raised by the room's seas, or the week's run's own level whatever the seas; 0, none, stays
     /// none.
     pub(crate) fn at_seas(&self, level: u8) -> u8 {
-        let fixed = self.run.as_ref().and_then(|run| run.foes_at);
+        let run = self.run.as_ref();
+        let fixed = run.and_then(|run| run.foes_at).or_else(|| run.filter(|run| run.as_laid).map(|_| level));
         if level == 0 { 0 } else { fixed.unwrap_or_else(|| self.difficulty.raise(level)) }
     }
 

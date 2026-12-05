@@ -89,7 +89,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 
 | Activity | What | Tier and level | Opens |
 |---|---|---|---|
-| Dungeon of the day | One block's dungeon at each tier in each hub town's forest, drawn each day | Its block's depth's, at its hub town's island's band | Normal at any level; Elite from 10, Abyss from 20 |
+| Dungeon of the day | One block's dungeon at each tier in each hub town's forest, drawn each day | Its block's depth's, its foes at that depth's levels | Normal at any level; Elite from 10, Abyss from 20 |
 | Bounties | The town's six and the pledged faction's three, from the board, drawn each day | | After the prologue; a faction's once pledged to it |
 | Elite Dungeons | The 18 named dungeons | Normal, at their island's band | After the prologue |
 | Elite Dungeon of the week | One of the 18, with one modifier | Elite, foes at 26 | Campaign's end, level 24 |

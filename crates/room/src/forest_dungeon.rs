@@ -1,9 +1,10 @@
 //! A block's dungeon: one block in four by its seed holds one, never a village nor a glade. Its door stands at one of
 //! the block's spots off the trail, drawn from its seed, facing the trail: one of a sea island's three doors, whose
 //! style the dungeon behind it is laid in. Through it a player goes into a regular dungeon's run, laid and opened as a
-//! sea island's is (`RunOf::Forest`), from the block's seed at its hub town's island's levels, its tier rising with
-//! depth: Normal to depth 10, Elite to 20, Abyss deeper; a dungeon of the day's run pays as one (`forest_day.rs`). The
-//! trip is kept in it (`gear::trek`), and coming out of it the player stands before the door in the block.
+//! sea island's is (`RunOf::Forest`), from the block's seed at its depth's levels, as the block's own foes stand
+//! (`forest_dead::forest_levels`), never raised by its tier, which rises with depth: Normal to depth 10, Elite to 20,
+//! Abyss deeper; a dungeon of the day's run pays as one (`forest_day.rs`). The trip is kept in it (`gear::trek`), and
+//! coming out of it the player stands before the door in the block.
 
 use crate::forest_room::{Forest, refused};
 use crate::garrison::{draws_of, index};

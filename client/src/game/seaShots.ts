@@ -123,9 +123,23 @@ const SALTMERE = {
 const DRAWN = {
   // Underbough's forest's three, as the room module draws a day's (`dungeons_of_the_day`).
   ofTheDay: [
-    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 2, block: 'Hartswood' },
-    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 18, block: 'The Greatpine Stand' },
-    { continent: 'continent-1', hub: 'underbough', tier: 'abyss', depth: 22, block: 'The Fallen Hamlet' },
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 2, block: 'Hartswood', levels: [1, 4] },
+    {
+      continent: 'continent-1',
+      hub: 'underbough',
+      tier: 'elite',
+      depth: 18,
+      block: 'The Greatpine Stand',
+      levels: [22, 25],
+    },
+    {
+      continent: 'continent-1',
+      hub: 'underbough',
+      tier: 'abyss',
+      depth: 22,
+      block: 'The Fallen Hamlet',
+      levels: [27, 30],
+    },
   ],
   dayModifier: 'burn-shadow',
   weekElite: { place: 'krakens-grotto', modifiers: ['brawler'], level: 26, opens: 24 },

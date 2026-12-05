@@ -83,9 +83,9 @@ test('the Explore tile lands at its town', () => {
 
 test("the Explore tile names its forest's dungeons of the day, the block and depth to ride to, and the day's modifier", () => {
   const ofTheDay = [
-    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' },
-    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 13, block: 'The Stand' },
-    { continent: 'continent-1', hub: 'elsewhere', tier: 'abyss', depth: 22, block: 'Gorge' },
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood', levels: [2, 5] },
+    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 13, block: 'The Stand', levels: [11, 14] },
+    { continent: 'continent-1', hub: 'elsewhere', tier: 'abyss', depth: 22, block: 'Gorge', levels: [27, 30] },
   ];
   const modifiers = { 'burn-shadow': { name: 'Burn (Shadow)', words: '' } };
   const activities = { ofTheDay, dayModifier: 'burn-shadow', modifiers, bands: {} };

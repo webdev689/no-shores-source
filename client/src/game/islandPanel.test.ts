@@ -64,7 +64,9 @@ const ISLAND = {
 
 /** The day's and week's draws as the panel reads them. */
 const DRAWN = {
-  ofTheDay: [{ continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' }],
+  ofTheDay: [
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood', levels: [2, 5] },
+  ],
   dayModifier: 'burn-shadow',
   weekElite: { place: 'krakens-grotto', modifiers: ['brawler'], level: 26, opens: 24 },
   weekAbyss: { place: 'coral-halls', modifiers: [], level: 30, opens: 28 },

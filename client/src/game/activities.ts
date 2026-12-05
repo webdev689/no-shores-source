@@ -19,13 +19,15 @@ export interface WeekOn {
 }
 
 /** A dungeon of the day (`room::forest_day`): one at each tier in each hub town's forest, a block's dungeon, by its
- *  hub town's node, its island, its tier, the block's depth and the name the block is shown by. */
+ *  hub town's node, its island, its tier, the block's depth, the name the block is shown by, and the levels its foes
+ *  stand at, its depth's as the block's own foes' (none for a hub town on no island). */
 export interface DayDungeon {
   readonly continent: string;
   readonly hub: string;
   readonly tier: Difficulty;
   readonly depth: number;
   readonly block: string;
+  readonly levels: readonly [number, number] | null;
 }
 
 /** A playlist as the rules give it (`gear::playlist`): its key, name and tier (1 Elite, 2 Abyss), the level it opens
