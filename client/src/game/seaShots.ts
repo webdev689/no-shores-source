@@ -113,13 +113,20 @@ const SALTMERE = {
     node('shrine-of-tides', 'mission', 'Shrine of Tides'),
     node('maw', 'boss', 'The Maw of the Shallows'),
     node('tern-strand', 'outpost', 'Tern Strand'),
+    // The Beacon Shore's hub town, whose gate the story's missions are begun from.
+    node('underbough', 'social', 'Underbough'),
   ],
   regions: [
     { island: 'continent-1', name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, 0], nodes: [], outline: [] },
   ],
 } as unknown as Parameters<typeof islandPanelOf>[0];
 const DRAWN = {
-  ofTheDay: [{ continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 4, block: 'Hartswood' }],
+  // Underbough's forest's three, as the room module draws a day's (`dungeons_of_the_day`).
+  ofTheDay: [
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 2, block: 'Hartswood' },
+    { continent: 'continent-1', hub: 'underbough', tier: 'elite', depth: 18, block: 'The Greatpine Stand' },
+    { continent: 'continent-1', hub: 'underbough', tier: 'abyss', depth: 22, block: 'The Fallen Hamlet' },
+  ],
   dayModifier: 'burn-shadow',
   weekElite: { place: 'krakens-grotto', modifiers: ['brawler'], level: 26, opens: 24 },
   weekAbyss: { place: 'coral-halls', modifiers: ['trickle'], level: 30, opens: 28 },
@@ -193,4 +200,11 @@ export const islandOutpostsShot = panelShot('overlook-outposts');
 const STORY = QUESTS.findIndex((quest) => quest.id === 'under-the-downs') + 1;
 export const islandMissionShot = panelShot('mission-1', {
   ...{ quest: STORY, task: 1, counts: [0], done: [1, 1, 1, 1, 0], choices: [], at: null },
+});
+/** Underbough's Explore tile: its forest's dungeons of the day and the day's modifier. */
+export const islandExploreShot = panelShot('underbough');
+/** The story's second mission under way, its harbour laid on land. */
+const TOLLHAVEN = QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1;
+export const islandTollhavenShot = panelShot('mission-2', {
+  ...{ quest: TOLLHAVEN, task: 1, counts: [0], done: [1, 1, 1, 1, 0], choices: [], at: null },
 });
