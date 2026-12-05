@@ -33,6 +33,7 @@ import { rodSkinSvg } from '../fishing/rodSkins.ts';
 import { swatchOf } from '../harbour/dressPart.ts';
 import { SHIP_DRESSES } from '../../ships/fleetDress.ts';
 import { type FishCost, type Price, type Row, type Ware, type WarePicture, priceWord, wareCard } from './npcWares.ts';
+import { verbSpans } from '../verbs.ts';
 
 /** A tile's picture box, in pixels: the menu's cell's; and its tile and holder, a step larger where the menu is
  *  wide. */
@@ -162,7 +163,10 @@ function priceLine(ware: Ware, look: KeeperLook): Node {
 /** A ware's plain card: its name in its rarity, what it is, its words, what it costs and what holding it does. */
 function plainCard(context: MenuContext, ware: Ware, hints: readonly Hint[]): Node {
   const { sizes } = context;
-  const said = (text: string): Node => ({ width: 'grow', text: { words: text, size: sizes.label, colour: INK.faint } });
+  const said = (text: string): Node => ({
+    width: 'grow',
+    text: { words: verbSpans(text), size: sizes.label, colour: INK.faint },
+  });
   return cardFrame(
     sizes,
     rarityTone(ware.rarity),

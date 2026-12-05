@@ -47,6 +47,7 @@ import {
 } from './gearNodes.ts';
 import type { MenuContext } from './menuPage.ts';
 import { chime, play } from './uiSounds.ts';
+import { spansOf } from './verbs.ts';
 
 /** What the footer says the screen's presses and keys do. */
 export const ARTS_HINTS: readonly Hint[] = [
@@ -384,9 +385,10 @@ function coreRow(context: MenuContext, art: Art, look: ArtLook, state: ArtsState
           text: {
             words: [
               { words: `${fragment.name}  `, colour: look.tone.lit },
-              { words: fragmentWords(fragment, standing.level), colour: INK.faint },
+              ...spansOf(fragmentWords(fragment, standing.level)),
             ],
             size: look.text,
+            colour: INK.faint,
           },
         })),
       },

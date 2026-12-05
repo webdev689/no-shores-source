@@ -3,6 +3,8 @@ type: system
 status: live
 code:
   - client/src/ui/paint.ts#PaintedRole
+  - client/src/ui/tips.ts#tipAt
+  - client/src/game/verbs.ts#verbSpans
   - client/src/game/companyHud.ts#CompanyHud
   - client/src/game/playlistScreen.ts#PlaylistView
   - client/src/game/playlistCrest.ts#drawCrest
@@ -210,6 +212,12 @@ below).
 - **Announced.** A toast's words, a notice's, each press's label as focus reaches it (by the keys or the pad, or given
   by a screen), and a slider's value as the keys step it go to a screen reader through `document.ariaNotify` where the
   browser has it.
+- **Tips.** A span of words may carry a tip (`Span.tip`): while the pointer or the pad's cursor stands on it, a small
+  panel under it says the tip, and a screen reader hears it as it opens (`tipAt`, `tipNode`). A phone's tap keeps it
+  once the finger lifts; a tablet's finger, pressing as the mouse does, shows it only while held. Words on a page take
+  it, the item page's fade over them letting the pointer through; a hover card lets the pointer through too, so its
+  words show bold but open no tip. The verbs and buffs carry theirs
+  ([[Verbs and Buffs Are Bold, Each With a Tip Over the Word, as in Destiny]]).
 - **A tree of the game's own.** Each frame the interface is built afresh as plain nodes (`Node`): a box that is a
   fixed size, fits its content, grows into the room left or takes a share of its parent; lays its children in a row,
   a column or wrapping lines, with padding, gaps and alignment; and shows a role's paint, a fill, an outline, words

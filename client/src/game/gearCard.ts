@@ -26,6 +26,7 @@ import {
   rgba,
   words,
 } from './gearNodes.ts';
+import { verbSpans } from './verbs.ts';
 
 /** What colours a card: its frame's lit and shaded edges, and the channels its band is washed in. */
 export interface Tone {
@@ -152,7 +153,11 @@ export function traitNode(trait: Trait, size: number, short = false, glyph = 24)
           children: [
             {
               width: 'grow',
-              text: { words: trait.short ?? trait.name, size, colour: trait.off ? INK.faint : INK.word },
+              text: {
+                words: trait.short ? verbSpans(trait.short) : trait.name,
+                size,
+                colour: trait.off ? INK.faint : INK.word,
+              },
             },
             trait.shortTakes ? { width: 'grow', text: { words: trait.shortTakes, size, colour: INK.loss } } : null,
           ],
@@ -172,7 +177,11 @@ export function traitNode(trait: Trait, size: number, short = false, glyph = 24)
           words(trait.name, size, trait.off ? INK.faint : lit),
           {
             width: 'grow',
-            text: { words: trait.takes ? (trait.gives ?? trait.words) : trait.words, size, colour: INK.faint },
+            text: {
+              words: verbSpans(trait.takes ? (trait.gives ?? trait.words) : trait.words),
+              size,
+              colour: INK.faint,
+            },
           },
           trait.takes ? { width: 'grow', text: { words: trait.takes, size, colour: INK.loss } } : null,
           trait.note ? label(trait.note, size) : null,
@@ -315,7 +324,7 @@ export function cardNode(
           card.words !== '' && {
             width: 'grow',
             padding: [4, 0],
-            text: { words: card.words, size, colour: INK.faint },
+            text: { words: verbSpans(card.words), size, colour: INK.faint },
           },
           ...(more.after ?? []),
         ];

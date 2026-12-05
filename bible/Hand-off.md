@@ -27,7 +27,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
   fishing and blocks without end
 - #373 Hand-off: #370 merged and deployed
 - #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
-- #389 Haste speeds attacks, Arc Lash is aimed, Dusk Daggers hit harder; three Tenets' new looks
+- #390 Hand-off: #389 merged and deployed
 
 ## Built
 
@@ -77,16 +77,20 @@ yet played by hand or with other players in a deployed room.
   spaces, chambers, collapses, rubble, murals, relics and seal arenas). Unplayed: the leaps, climbs and moving slab by
   hand, a Crossing opened by a company in a live room, a collapse's crush and sound, a waterfall heard, and the CC0
   pack's look on a real GPU.
-- **The Tenets revisited (#389)**: tested offline. Unplayed: Arc Lash held on `G` and on a phone's button, its cone
-  turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash, the Dawnflare
-  and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground); the owner's two Dusk Daggers
-  picks, published to R2, not yet heard in play (the sound host refused this machine).
+- **The Tenets revisited (#389)**: merged and deployed; tested offline. Unplayed: Arc Lash held on `G` and on a phone's
+  button, its cone turning with the look; a Hasted swing, draw and reload felt in play; the reworked looks of Arc Lash,
+  the Dawnflare and Dusk Daggers on a real GPU (seen only in headless pictures on the Test Ground); the owner's two Dusk
+  Daggers picks, published to R2, not yet heard in play (the sound host refused this machine).
 
 - **Crouch removed (#374)**: deployed, tested offline only. Unplayed: C and the pad's B held letting go of a ledge and a
   wall in a real browser, the phone's Let go, and a key once rebound to the crouch letting go after a reload. A page
   loaded before the merge reads the old numbers until it reloads (unchecked how it shows).
 - **The life skills' sounds (#380, in #369)**: tested offline only; no pick yet heard in play, their levels against the
   fight's and the ambience's, the reel's three seconds over a short haul, nor another player's work heard in a room.
+- **The grown towns (#335)**: pictured headless at noon only (Overlook from the sea, from above, a street, a market,
+  its inland gate near and far). Left for a real GPU and a hand: walking in through a gate, a hamlet's stepped streets,
+  the dense middle's frontage from the street, a snowed roof. Unchecked: whether a deep footing reads darker near than
+  its far mass between 208 and 260 m, where the near tier's footing grime meets the masses.
 - **The roaming Animas** (#348): pictured headless on the Test Ground with the forge's published moves, in third and
   first person (91 pictures over the AAA pass; eight pairs on its before-and-after page). Left for a real GPU, an ear
   and a hand: the five sounds the owner picked heard in play, the player's own orbs and crack on a 100 to 150 ms link,
@@ -367,7 +371,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   window motion was read from `webdev689/dfo-online-reference` (`f0a0d06d`). Which one the procedure should name is the
   owner's.
 - **Old pull requests**: #93, #114 and #159 share no history with `main`, which was rewritten since, so none can merge
-  as it stands; #292 only says #285 merged, which `main`'s hand-off already holds. Closing them is the owner's.
+  as it stands. The hand-offs #292, #355 and #373 hold nothing this note lacks; #367 holds only its edits of the three
+  Next items that waited on #335 and #348. Closing them is the owner's.
 - **The assets check and its rule**: [[Generated Files Stay Out of Git]] lets only the [[Sprite Forge]] hold a file over
   1 MB, but the check also passes `tools/claude-toolkit/` (`checks/mod.rs`): the rule's words or the check, the owner's
   to say.
@@ -418,6 +423,10 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
   levers and wheel not solid, a still foe holding a collapse, the page's aim passing what the room's shots meet, the
   pit as a tall guard, Zelda's moved blocks and lowered water, and weak collapse tests. The reach door's `setSection`
   (a section's ring, spawns and fall zones) has no caller on the page.
+- **The cities' look** ([[The Cities Look Detailed and Like an Actual City, as Claude Builds Them]]), as the last
+  pictures of #335 show it: no road runs on outside a gate, so the wild grows to its arch; most roofs read grey; past
+  the dense middle the houses stand on bare grass with few trees; the foreshore by Overlook's harbour holds no houses
+  and no street reaches it.
 - **Left by the load-time pass (#371)**, tested offline only (headless, SwiftShader): the gain on a real GPU and on
   a phone is unmeasured. Most of the wait left before the character screen is the building of the landmass itself (a
   question in [[Open Questions]]); once the four figures arrive, the headless page waits on drawing, not on the game's
@@ -497,10 +506,8 @@ The owner's decisions are in [[Open Questions]]. These are the owner's to do:
 - **After Grace (#332)**: the waiting foes' line wanders round its target over a minute (on main too), so
   `crates/foes/tests/groups.rs` checks the first half minute: anchoring it is foe AI work; a rank's yellow health and
   Grace's pale gold sit close on a foe's plate.
-- **Near the 600-line cap** (590 or more, under `client/src/`): `heldmap/heldMap.ts`, `game/sea.ts`,
-  `game/seaCombat.ts` and `editor/landEditor.ts` at 600; `game/game.ts` and `prologue/wreckRun.ts` at 599;
-  `prologue/wreckFight.ts`, `ships/fightFeel.ts`, `ships/effects.ts`, `city/cityView.ts`, `prologue/creation.ts` and
-  `combat/fighting.ts`. Elsewhere: `crates/room/src/lib.rs` and `players.rs` at 600 (#365), `server/worker.ts` at 595.
+- **Near the 600-line cap** (590 or more, under `client/src/`): `heldmap/heldMap.ts`, `game/game.ts` and
+  `editor/landEditor.ts` at 600; `game/sea.ts` at 599; `game/seaCombat.ts` at 596; `editor/landScene.ts` at 592.
   Split one before growing it.
 - **The forge's records** (#328): the fitted lists file only the cloaks and the Lattice's suit under the roll, though
   every set's roll is published. A cloak in a moving move still meets the legs where the rig's leg shapes are thinner
