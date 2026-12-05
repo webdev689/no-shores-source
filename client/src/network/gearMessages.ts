@@ -52,6 +52,7 @@ export const ASKS = {
   /** The act under way half done, the tree creaking: the room hears it at once, answers no word and tells every
    *  player. */
   creak: 112,
+  // 21 stands for no ask, never to be given another.
   /** A node's act let go of before it is done: E released, and nothing gathered. */
   stopGather: 67,
   grantVestige: 30,
@@ -240,6 +241,7 @@ export interface GearVestige {
 export const AMMO_FULL = 720;
 
 /** What lies on the ground, by the gear message's numbers. */
+// 2 and 3 stand for no drop, never to be given another.
 export const DROPPED = { vestige: 0, ammoBox: 1, item: 4 } as const;
 
 /** A drop lying for the player: their number for it, a Vestige's or an item's rarity and slot, where it rests, what it

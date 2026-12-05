@@ -137,7 +137,7 @@ export class Foot {
   using: Use | null = null;
   /** The player's own figure as last drawn; null while it is not. */
   ownFigure: CardAt | null = null;
-  /** The zone's public events as the page plays them. */
+  /** The place as the page plays it: an Elite Dungeon, a Breach, what brings foes, a boss's ring. */
   private readonly placeView: PlaceView;
   /** Fallen in a Breach, whom the camera follows, and while anyone living may be followed, the name of the one it does
    *  (null while none may be). */

@@ -35,7 +35,7 @@ export interface HeldMapScene {
   readonly course: readonly Point2[];
   readonly quest?: readonly string[];
   readonly lit?: (glyph: string) => boolean;
-  /** What moves on it (`MapMarks`), in the world: on land, the other players and the public event running; at sea,
+  /** What moves on it (`MapMarks`), in the world: on land, the other players; at sea,
    *  the other players' ships and the hostile ships in the water the ship lies in. */
   readonly moving?: MapMarks;
 }

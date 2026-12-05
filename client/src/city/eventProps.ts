@@ -14,13 +14,7 @@ type Point = readonly [number, number, number];
  *  Breach's. */
 export const PROP_MODULES = [
   'lattice-fissure',
-  'lattice-fissure-sealed',
-  'lattice-growth',
   'lattice-shard',
-  'tithe-stores-a',
-  'tithe-stores-b',
-  'tithe-stores-c',
-  'tithe-stores-plundered',
   'tithe-banner',
   'chest',
   'chest-lid',

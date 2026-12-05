@@ -60,6 +60,7 @@ impl Room {
         self.foes.remove(&id);
         self.board.forget(id);
         self.inert.remove(&id);
+        self.inert_ways.remove(&id);
         self.names.remove(&id);
         self.quests.spoilless.remove(&id);
         self.shots.retain(|(shot, _)| shot.owner != id);

@@ -173,7 +173,7 @@ export interface Moment {
   readonly large?: boolean;
   /** The use prompt for a deed done by holding (a chest opened), held part of the way. */
   readonly hold?: boolean;
-  /** The Court's fight: its public event's banner and its Boss's bar over the fight's display. */
+  /** The Court's fight: its banner and its Boss's bar over the fight's display. */
   readonly court?: boolean;
   /** A lesson as a phone sees it: the wreck's tutorial at `stage` in the tracker, the button it asks for ringed, the
    *  screen's `prompt` over it, and at `sea` the story's sea fight's stick in place of the arc. */

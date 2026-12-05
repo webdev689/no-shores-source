@@ -46,7 +46,6 @@ const SHRUBS: ReadonlySet<string> = new Set([
 const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | MissionGlyph | 'resource'>, string>> = {
   board: 'The Bounty Board',
   landing: 'Landing',
-  event: 'Public event',
   gate: 'Gate',
   door: 'Sealed door',
   passage: 'Way into the passages',
@@ -257,6 +256,8 @@ export function landSheetOf(
         if (site.kind === 'foes' && site.holds === 'patrol') return [];
         // A run's end is where it ends, beside its door: its door's mark and its name say it.
         if (site.kind === 'objective') return [];
+        // A layout's event ground holds nothing that runs there: no mark.
+        if (site.kind === 'event') return [];
         // A beacon is marked where it gives patrol tasks; elsewhere it is a landmark the map keeps quiet.
         if (site.kind === 'beacon' && !node.beacons?.length) return [];
         // A run's sealed door the passages lead down from is their mouth.

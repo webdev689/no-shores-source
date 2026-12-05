@@ -99,7 +99,7 @@ export class FootView {
     return this.showing ? this.hud.phoneArms : null;
   }
 
-  /** Whether the fight's display shows (on foot), whether a Boss's bar or a public event's banner (its tone) stands
+  /** Whether the fight's display shows (on foot), whether a Boss's bar or a banner (its tone) stands
    *  under its compass, which the game's own pieces at the top give way to. */
   get shown(): { readonly fight: boolean; readonly bossed: boolean; readonly banner: BannerTone | null } {
     return {

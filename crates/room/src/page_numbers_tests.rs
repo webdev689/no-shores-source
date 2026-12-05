@@ -91,6 +91,7 @@ fn the_rooms_numbers_are_written_for_the_page() {
         "runInDeg": naval::captain::aim::RUN_IN_DEG,
         "hullEnds": hull_ends,
         "broke": EventKind::Broke as u8,
+        "chestOpened": EventKind::ChestOpened as u8,
         "shotBreaksM": crate::dungeon_ground::breakables::SHOT_REACH_M,
         "smashing": smashing,
         "crackTicks": [combat::anima::LASH_TICKS.0, combat::anima::LASH_TICKS.1],

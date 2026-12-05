@@ -194,7 +194,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     const shown = { ...own, shot: bossMoments.shot(passed, clock) };
     // A phone's next tap is aimed through the shot it sees.
     PHONE.shot = shown.shot;
-    // A public event's beat is the music's moment, its props the drawer's, its steps the tracker's.
+    // The place's beat is the music's moment, its props the drawer's.
     if (shown.sting) parts.music.moment(shown.sting);
     const listener = [walker.player.body.x, walker.player.body.y] as const;
     const underground = !!here.dungeon || !!here.run || here.node.dwelling !== undefined;

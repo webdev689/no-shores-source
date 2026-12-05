@@ -183,7 +183,7 @@ export interface Opened {
  *  encounters. */
 export interface Held {
   gear: GearState | null;
-  /** Alone, the room's word on the player's gear, read only for their public events' chests: the page dresses and
+  /** Alone, the room's word on the player's gear, read only for their finds and drops: the page dresses and
    *  serves nothing else from a character not kept. */
   alone: GearState | null;
   readonly entrances: Entrances;

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "lowercase")]
 #[repr(u8)]
 pub enum Source {
-    /// Patrols, missions, public events, the sea's fights, the smiths, a faction's packages: everything outside a
+    /// Patrols, missions, the sea's fights, the smiths, a faction's packages: everything outside a
     /// dungeon.
     #[default]
     World = 0,

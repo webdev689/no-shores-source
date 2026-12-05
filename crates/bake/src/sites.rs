@@ -138,8 +138,7 @@ pub struct Place {
 pub const RUN_REACH_M: f64 = 25.0;
 
 /// A layout's foes' sites a room stands groups at, its territories across the zone: every one it lays, a camp's, a
-/// ruin's, a keep's, a wreck's, an arena's, a coven's and a cave's area and its runs' beats (the room passes over
-/// one by a public event's ground, `stands.rs`).
+/// ruin's, a keep's, a wreck's, an arena's, a coven's and a cave's area and its runs' beats.
 #[must_use]
 pub fn foes_of(layout: &layout::Layout) -> Vec<[f64; 2]> {
     let held = layout.sites.iter().filter(|site| site.kind == layout::sites::SiteKind::Foes);

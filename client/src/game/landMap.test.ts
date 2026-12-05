@@ -231,10 +231,9 @@ test("a patrol area's sheet is its layout: paths, village ways, buildings, plant
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
       ['landing', 'Landing'],
-      ['event', 'Public event'],
       ['resource', 'Brineglass'],
     ],
-    "a resource node named for the island's resource; one of no island's, or with no node, left off",
+    "a resource node named for the island's resource; one of no island's, or with no node, left off; an event ground none",
   );
 });
 
