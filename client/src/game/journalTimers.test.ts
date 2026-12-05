@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { Node } from '../ui/node.ts';
-import { byId, fakeInterface, nodesOf, wordsIn } from '../ui/uiForTests.ts';
+import { byId, fakeInterface, laidOf, nodesOf, wordsIn } from '../ui/uiForTests.ts';
 import type { Interface, UiEvent } from '../ui/ui.ts';
 import { activitiesAt, gatesAt } from './activities.ts';
 import { type ThisWeek, thisWeekOf } from './activityWords.ts';
@@ -106,7 +106,7 @@ test('the foot says in words whatever is pointed at or focused, and is empty at 
   frame();
   assert.equal(
     foot(),
-    'Elite seas: Taken. At Elite and Abyss seas, Burn (Shadow): Shadow spells deal double damage. Wearing Shadow, you take double.',
+    'Elite dungeon: Taken. At Elite and Abyss seas, Burn (Shadow): Shadow spells deal double damage. Wearing Shadow, you take double.',
   );
   frame([{ kind: 'pointer', ...middleOf(ui, 'timer-day-reset') }]);
   frame();
@@ -204,4 +204,46 @@ test('Saltmere’s lamps: today whether its day’s lamp has paid, this week eac
   assert.equal(marks[2], marks[3]);
   assert.notEqual(marks[1], marks[2]);
   assert.equal(pictures('timer-row-day-lamp-continent-1').slice(1)[0], marks[0], 'the day’s lamp lit, as gold');
+});
+
+test('a day dungeon’s whole name is read at three columns and on a phone: its depth and tier are never cut', async () => {
+  // The forests' longest block name (content/explore), at the Abyss's deepest depth (forest_day.rs).
+  const longest = 'The Greatpine Stand · Depth 30, Abyss dungeon';
+  const six = (week: ThisWeek): ThisWeek => {
+    const first = week.today.dungeons[0];
+    assert.ok(first, 'a dungeon of the day');
+    return {
+      ...week,
+      today: { ...week.today, dungeons: Array.from({ length: 6 }, () => ({ ...first, name: longest })) },
+    };
+  };
+  for (const most of [480, 720, 300]) {
+    const laid = laidOf((await opened(most, six)).tree(), 1280, 900);
+    const names = laid.filter((each) => each.node.text?.words === longest);
+    assert.equal(names.length, 6);
+    for (const name of names) {
+      const read = name.lines.map((line) => line.map((span) => span.words.trim()).join(' ')).join(' ');
+      assert.equal(read.replace(/\s+/g, ' '), longest, `whole at ${most} px`);
+      const row = name.parent?.box;
+      assert.ok(row && name.box.x + name.box.width <= row.x + row.width, `within its row at ${most} px`);
+    }
+  }
+});
+
+test('a dungeon of the day shut to the character draws its lock and says why in its gate’s words', async () => {
+  const record = { day: 20_778, cleared: [], week: 2_968, elite: false, abyss: false, boon: false };
+  const week = thisWeekOf(activitiesAt(await module, FRIDAY_NINE), gatesAt(await module, 5, true), record, named, 5);
+  const { ui, frame, tree } = timers(
+    () => week,
+    () => FRIDAY_AT,
+  );
+  const shut = week.today.dungeons.findIndex((row) => row.shut);
+  assert.ok(shut >= 0);
+  const pictures = (id: string) =>
+    nodesOf(byId(tree(), id)).flatMap((node) => (node.picture ? [node.picture.key] : []));
+  assert.ok(pictures(`day-dungeon-${shut}`)[0]?.startsWith('journal icon locked'), 'its lock');
+  assert.deepEqual(pictures(`day-dungeon-${shut === 0 ? 1 : 0}`), [], 'none on an open one');
+  frame([{ kind: 'pointer', ...middleOf(ui, `day-dungeon-${shut}`) }]);
+  frame();
+  assert.match(wordsIn(byId(tree(), 'timers-said')).join(''), /: Abyss seas open at level 20\. /);
 });
