@@ -421,7 +421,7 @@ never while a press is held. Each press is an ask the room answers.
     - **Atherics** (`athericsTab.ts`): Melee, Ranged, Armour and Ship, each every Atheric of the catalogue of that kind,
       found once held (`named:<id>`, or one held now); each Atheric stands here alone, in no other tab. Its card says
       where it comes from in short words, from the catalogue: its home ("Drops in the Elite Dungeons.", "Drops in the
-      Abyss Dungeons.", "Drops outside the dungeons: the forest, the sea and missions.", "Drops in sea
+      Abyss Dungeons.", "Drops outside the dungeons: the forest and the sea.", "Drops in sea
       salvage."), "Shape may sell it." where he may; a quest's where it begins, from the quests' file (`questStart`:
       "Its own Atheric quest: the Storm-Split Stave, found as the Spire fills in the Waking, once a week, from level
       25.", "Its own Atheric quest, from the Armorsmith from level 22."), Lanternfall's its bounty's find, a hidden

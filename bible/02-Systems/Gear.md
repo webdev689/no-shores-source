@@ -568,7 +568,7 @@ shape.
   - the Elite Dungeons (the 18, the Elite Dungeon of the week, the Elite Playlist): The Last Bell, Wreckhide;
   - the Abyss Dungeons (the Abyss Dungeon of the week, the Abyss Playlist): The Drowned Oath, The Ninth Wave, Crown of
     the Drowned, Tidecaller's Grips;
-  - outside the dungeons (the forest, the sea, missions): Brass Chorus;
+  - outside the dungeons (the forest, the sea): Brass Chorus;
   - sea salvage (sunk ships, wreckage on islands, a sea Breach's hold): Kraken's Roar, Leviathan's Rib, Stormcaller's
     Sheet, The Spider's Web ([[Ship Power]]);
   - its own quest (`"given": "quest"`): Lanternfall, The Reefwall, Saltfang, Deepwatch, Gullwing, Widow's Walk and

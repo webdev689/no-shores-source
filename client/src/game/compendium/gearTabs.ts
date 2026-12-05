@@ -22,9 +22,9 @@ export const PLACES = [
     source: 0,
     key: 'world',
     heading: 'The world',
-    from: "Opened from the Vestiges found across the islands: the forest, missions and the sea's fights.",
+    from: "Opened from the Vestiges found across the islands: the forest and the sea's fights.",
   },
-  { source: 2, key: 'dungeon', heading: 'Dungeons', from: "Dropped in the missions' dungeons and the Worm's Throat." },
+  { source: 2, key: 'dungeon', heading: 'Dungeons', from: "Dropped in the story missions and the Worm's Throat." },
   {
     source: 3,
     key: 'elite',

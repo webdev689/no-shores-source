@@ -563,8 +563,7 @@ place past it, or a count at it, reads as acquired. The acquired are kept by que
   `client/src/game/quests/waypoint.ts`). It points at the task's first unmet goal with somewhere to point, step by step
   from where the player stands:
   - in the goal's zone, at the goal: the room's `quest_at` (its place, or the figure walked with), else its place, a
-    keeper's counter (any chapel for a pledge, the smith for a buy), the nearest foe of its types in sight, or the
-    nearest materials to gather (of its resource where it names one);
+    keeper's counter (any chapel for a pledge, the smith for a buy), or the nearest foe of its types in sight;
   - on any other land, at the landing of the zone it is landed at, across the water, its step saying "Hold N to return
     to your ship"; at sea, at that landing, its step saying "Sail to" the zone;
   - a goal with no zone of its own at the nearest place to do it: a talk, a pledge or a buy at the nearest social space

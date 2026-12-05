@@ -424,7 +424,7 @@ test('the Atherics stand in four sections, every one of the catalogue, each card
   const words = (id: string) => cardOf(`compendium-named-${id}`).join(' | ');
   assert.match(words('wreckhide'), /Drops in the Elite Dungeons\. Shape may sell it\./);
   assert.match(words('the_ninth_wave'), /Drops in the Abyss Dungeons\./);
-  assert.match(words('brass_chorus'), /outside the dungeons: the forest, the sea and missions/);
+  assert.match(words('brass_chorus'), /outside the dungeons: the forest and the sea/);
   assert.match(words('krakens_roar'), /Drops in sea salvage\./);
   assert.doesNotMatch(words('krakens_roar'), /Shape/, 'Shape sells no ship module');
   assert.match(

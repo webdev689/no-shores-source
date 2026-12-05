@@ -108,7 +108,7 @@ const HOME = {
   'home.gearVestiges': 'Vestiges',
   'home.doHead': 'Dungeons, the forest and guilds',
   'home.doText':
-    'Past the Pathway Gate a forest of towering old trees runs on block after block, new each week, its dungeons in six styles, from crypts and halls to caverns and mines, with a dungeon of the day, Elite Dungeons and one Abyss Dungeon a week when you want a harder fight. Find a Company matches you with other players for Elite Dungeons, and guilds gather under a banner of their own.',
+    'Past the Pathway Gate a forest of towering old trees runs on block after block, new each week, its dungeons in six styles, from crypts and halls to caverns and mines, a dungeon of the day among them. Elite Dungeons and one Abyss Dungeon a week wait when you want a harder fight. Find a Company matches you with other players for Elite Dungeons, and guilds gather under a banner of their own.',
   'home.doDaily': 'Daily dungeons',
   'home.doForest': 'The forest',
   'home.doCompany': 'Find a Company',
