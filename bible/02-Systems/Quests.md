@@ -5,7 +5,7 @@ code:
   - content/quests/quests.json
   - content/story/houses.json
   - crates/gear/src/quest_defs.rs#QuestsDef
-  - crates/gear/src/quests.rs#QuestLog
+  - crates/gear/src/quest_log.rs#QuestLog
   - crates/gear/src/quests.rs#Event
   - crates/gear/src/quests.rs#Lane
   - crates/gear/src/quest_defs.rs#PieceDef

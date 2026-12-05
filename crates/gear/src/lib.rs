@@ -59,6 +59,7 @@ pub mod power;
 mod quest_defs;
 mod quest_goals;
 mod quest_lessons;
+pub mod quest_log;
 mod quest_meet;
 mod quest_rewards;
 pub mod quests;
