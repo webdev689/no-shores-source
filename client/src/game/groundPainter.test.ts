@@ -68,7 +68,7 @@ const withWorker = (body: () => void) => {
   }
 };
 
-const paintOf = (west: number) => ({
+const paintOf = (west: number): GroundPaint => ({
   west,
   north: 0,
   texelM: 1,
