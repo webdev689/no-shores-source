@@ -3,7 +3,16 @@ import { test } from 'node:test';
 import { ASKS, type GearItem, type GearState } from '../network/gearMessages.ts';
 import { standing } from '../network/gearForTests.ts';
 import { readFile } from 'node:fs/promises';
-import { GATHER_CHANCES, cardOf, flyoutOf, inventoryPageOf, vaultOf, wearIn, wornFor } from './gearCards.ts';
+import {
+  CATCH_ZONE_DEG,
+  GATHER_CHANCES,
+  cardOf,
+  flyoutOf,
+  inventoryPageOf,
+  vaultOf,
+  wearIn,
+  wornFor,
+} from './gearCards.ts';
 import words from '../../../content/gear/words.json' with { type: 'json' };
 
 const item = (fields: Partial<GearItem>): GearItem => ({
@@ -345,7 +354,19 @@ test('a skill’s card says what it works, where, what it gives, and what its le
     ['Water, with the fishing rod.', "Found in the ocean, Explore's ponds and dungeons' water.", 'Gives Bog Pearl.'],
     'one material, so no rarer finds',
   );
-  assert.deepEqual(fishing?.helps, ['Gives 100% more.', 'Each gather: Aurem 20.0%, a Vestige 5.0% and gear 2.0%.']);
+  assert.deepEqual(fishing?.helps, [
+    'Gives 100% more.',
+    'Widens the catch zone to 8.0 degrees either side of the look.',
+    'Each gather: Aurem 20.0%, a Vestige 5.0% and gear 2.0%.',
+  ]);
+  assert.equal(forestry?.helps.length, 3, 'only Fishing has a catch zone');
+});
+
+test("the Fishing card's catch zone is the rules' own, at level 0 and 100", async () => {
+  const written = await readFile(new URL('../../../target/protocol/skill_chances.json', import.meta.url), 'utf8');
+  assert.deepEqual(CATCH_ZONE_DEG, (JSON.parse(written) as { catchZone: number[] }).catchZone);
+  const [, , , fishing] = inventoryPageOf(state({ standing: standing({ skillXp: [0, 0, 0, 0] }) })).skills;
+  assert.equal(fishing?.helps[1], 'Widens the catch zone to 5.0 degrees either side of the look.');
 });
 
 test("a skill card's chances of Aurem, a Vestige and gear are the rules' own", async () => {
