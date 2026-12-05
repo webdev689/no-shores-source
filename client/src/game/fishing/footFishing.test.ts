@@ -91,6 +91,28 @@ test('a press casts with its input, the rod held; the line flies once let go and
   assert.equal(fishing.frame(HERE, { words: 'Gather', run: () => undefined })?.words, '', 'the line keeps E');
 });
 
+test("a cast the room refuses says why in its answer's words: a full stock, a line on dry ground", () => {
+  const fishing = new FootFishing(RULES);
+  const gear = (answered: number, answer: number) => ({ ...DRY, gear: { nodes: [], answered, answer } });
+  fishing.frame(gear(4, 0), null);
+  fishing.tick(1, 0, 0, false);
+  fishing.frame({ ...gear(4, 0), held: true }, null);
+  fishing.tick(2, 0, 0, false);
+  fishing.heard({ anglers: [], acknowledged: 2 }, 1, 10);
+  fishing.frame(gear(5, 102), null);
+  assert.deepEqual(fishing.said(11), ['No room for more.'], 'a full stock');
+  assert.deepEqual(fishing.said(14), [], 'told for three seconds');
+  fishing.tick(3, 0, 0, false);
+  fishing.frame({ ...gear(5, 102), held: true }, null);
+  fishing.tick(4, 0, 0, false);
+  // The line on dry ground is put away as it lands: the room's put-away line comes before its answer.
+  fishing.heard(lines(actAt(5, { 1: 4, 45: 1 }), 4), 1, 20);
+  fishing.frame(gear(6, 120), null);
+  assert.deepEqual(fishing.said(20), ['Cast at the water.'], 'a line on dry ground');
+  fishing.frame(gear(7, 102), null);
+  assert.deepEqual(fishing.said(21), ['Cast at the water.'], 'an answer after the cast was told is not its');
+});
+
 test("the room's word sets the line: the bite says Strike, the fight Reel with its ring, and the meter shows", () => {
   const fishing = new FootFishing(RULES);
   fishing.frame({ ...HERE, held: true }, null);
