@@ -354,9 +354,9 @@ const STOCK_WORDS = [
 
 /** What each of the ship's materials is for, in `SHIP_MATERIALS`' order (`materials::made_of`, `price_of`). */
 const SHIP_WORDS = [
-  "Upgrades your ship's guns, hull and sails. Found at sea; dismantling a hull module gives some back.",
-  "Upgrades your ship's sails and rigging. Found at sea; dismantling a sails or rigging module gives some back.",
-  "Upgrades your ship's guns, hull and rigging. Found at sea; dismantling a guns module gives some back.",
+  "Upgrades your ship's guns, hull and sails. Felled from trees ashore and found at sea; dismantling a hull module gives some back.",
+  "Upgrades your ship's sails and rigging. Reaped from plants ashore and found at sea; dismantling a sails or rigging module gives some back.",
+  "Upgrades your ship's guns, hull and rigging. Quarried from rock ashore and found at sea; dismantling a guns module gives some back.",
   "Rare. Buys a Legendary or Atheric module's upgrades and a Veteran officer's last ones. Found at sea; dismantling " +
     'a Legendary or Atheric module gives some back.',
 ];
