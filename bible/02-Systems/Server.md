@@ -702,7 +702,7 @@ so every decision is Rust and the shell only carries bytes and time.
   Worker's own bundle does not grow with the world. Every request goes to the Worker first, which serves no file to a
   browser.
 - A WebSocket joins the room and is welcomed with the player's number
-  ([[WebSocket, Then WebTransport]]); in a node's room, `?entrance=<number>` on
+  ([[WebSocket, Then WebTransport]]); in a node's room, `?entrance=<number>` (one or two digits) on
   its address stands them before that entrance's door (an Elite Dungeon's, or a hub town's Pathway Gate as a
   mission's mouth), and an entrance it does not have is an ordinary join. They
   stay there only once the room keeps their character as come out of that entrance's dungeon or its run: one whose

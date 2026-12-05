@@ -58,9 +58,9 @@ test('the Worker answers a room asked for without a WebSocket 426, and a name no
   assert.ok(health instanceof Response && health.status === 200, await (health as Response).text());
 });
 
-test('a join stands at the entrance it asks for, one digit, or at none', () => {
-  assert.equal(entranceOf(asked('room/x?entrance=2')), 2);
-  for (const query of ['', '?entrance=', '?entrance=12', '?entrance=a', '?entrance=-1'])
+test('a join stands at the entrance it asks for, one or two digits, or at none', () => {
+  for (const entrance of [2, 10, 12]) assert.equal(entranceOf(asked(`room/x?entrance=${entrance}`)), entrance);
+  for (const query of ['', '?entrance=', '?entrance=100', '?entrance=a', '?entrance=-1'])
     assert.equal(entranceOf(asked(`room/x${query}`)), null, query);
 });
 

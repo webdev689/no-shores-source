@@ -50,8 +50,8 @@ export function joinedRoom(request: Request): string | Response {
 }
 
 /** The entrance a join into a node's room asks to stand at, `?entrance=<number>`: as a player comes out of that
- *  entrance's dungeon. Null for none, or a number that is not one. */
+ *  entrance's dungeon. Null for none, or anything but a number of one or two digits. */
 export function entranceOf(request: Request): number | null {
   const asked = new URL(request.url).searchParams.get('entrance');
-  return asked !== null && /^[0-9]$/.test(asked) ? Number(asked) : null;
+  return asked !== null && /^[0-9]{1,2}$/.test(asked) ? Number(asked) : null;
 }
