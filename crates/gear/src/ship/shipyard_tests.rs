@@ -323,7 +323,7 @@ fn one_who_pledged_before_the_harbourmasters_task_takes_the_sloop_at_the_counter
     let mut character = Character::starting();
     assert_eq!(ask(&mut character, ShipAsk::Buy { hull: SLOOP }), Err(Refusal::NotSold), "the welcome hands it over");
     assert!(character.ask(Ask::Pledge { faction: 1 }, AT_COUNTER, &DICE).is_ok(), "a house pledged early");
-    assert!(!character.has_ship(), "the opening's task is off their road, and no ship came with the pledge");
+    assert!(!character.has_ship(), "the opening's task is off their quest, and no ship came with the pledge");
     assert!(ask(&mut character, ShipAsk::Buy { hull: SLOOP }).is_ok());
     assert_eq!(character.sailed_hull(), Some(SLOOP));
     assert_eq!(character.all_fitted().count(), 4, "fitted as the welcome's Sloop is");

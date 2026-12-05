@@ -62,7 +62,7 @@ export interface HudFrame {
   /** The place's banner, its compass marks, its call and its foul water as the display shows them; none where the
    *  place shows none. */
   readonly place?: PlaceShown | null;
-  /** Where the houses' roads' next goal stands in the room (x, y), which the compass marks; none for none. */
+  /** Where the houses' quests' next goal stands in the room (x, y), which the compass marks; none for none. */
   readonly questAt?: readonly [number, number] | null;
   /** Every other player as their plate over their head is drawn; none for none. */
   readonly players?: readonly PlatedPlayer[];

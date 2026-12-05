@@ -269,11 +269,11 @@ function pipsSvg(level: number, element: number): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 8">${pips.join('')}</svg>`;
 }
 
-/** What the Art's row says while none is worn: the houses' roads give them. */
+/** What the Art's row says while none is worn: the houses' quests give them. */
 export const NO_ART_WORDS = 'Pledge to a house; its quest gives its Art.';
 
 /** The Art's row while none is worn: an empty diamond under a padlock, which opens the Arts' screen (each Art locked
- *  there, saying which road earns it), and words saying how one is had. */
+ *  there, saying which quest earns it), and words saying how one is had. */
 function noArtNode(context: MenuContext, open: () => void): Node {
   const { ui, sizes } = context;
   const first = ARTS[0];

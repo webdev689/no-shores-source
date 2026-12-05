@@ -1,4 +1,4 @@
-//! What meets each of a road's goals (`quest_goals.rs`): the event a goal waits on, and for a foe's fall, which falls.
+//! What meets each of a quest's goals (`quest_goals.rs`): the event a goal waits on, and for a foe's fall, which falls.
 
 use crate::quest_goals::{Goal, GoalKind, KILL_PAST, Slay};
 use crate::quests::{Event, Kill};

@@ -219,7 +219,7 @@ impl Default for WornArts {
 }
 
 impl WornArts {
-    /// A new player's: no Art earned, and none worn until a house's road gives one.
+    /// A new player's: no Art earned, and none worn until a house's quest gives one.
     #[must_use]
     pub fn unearned() -> Self {
         let empty = Self::default();
@@ -309,7 +309,7 @@ pub enum ArtRefusal {
     FragmentSet = 113,
     /// The fragment is not the player's: it is had by rising the Art, or bought, at its faction's counter.
     NotOwned = 114,
-    /// The Art is not the player's to wear: its house's road gives it.
+    /// The Art is not the player's to wear: its house's quest gives it.
     NotEarned = 115,
 }
 
@@ -357,7 +357,7 @@ impl Character {
         found.or_else(|| arts().arts.first()).expect("content/arts holds Arts: its test says so")
     }
 
-    /// The Art the player wears; none before a house's road gives one.
+    /// The Art the player wears; none before a house's quest gives one.
     #[must_use]
     pub fn worn_art(&self) -> Option<&'static ArtDef> {
         arts().art(self.arts.worn)

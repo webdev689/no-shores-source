@@ -46,7 +46,7 @@ export const ARTS: readonly Art[] = arts.arts;
 export const CORE_SLOTS = 3;
 
 /** What the Arts' screen asks of the room: to wear an Art, to set one of an Art's fragments (its place in the Art's
- *  list) in one of its Core's slots, or to choose one not owned while its road's choice waits. */
+ *  list) in one of its Core's slots, or to choose one not owned while its quest's choice waits. */
 export type ArtsAsk =
   | { readonly kind: 'wearArt'; readonly art: number }
   | { readonly kind: 'setCore'; readonly art: number; readonly slot: number; readonly fragment: number }

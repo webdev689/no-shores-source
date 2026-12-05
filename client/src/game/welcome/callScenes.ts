@@ -1,5 +1,5 @@
 // What Kerra's call says, read from the quests' file: the story's words with the stranger (`talk` goals to her), each
-// said face to face as she comes to the player in Overlook (`kerraCall.ts`), never by the roads' watch in the dialogue
+// said face to face as she comes to the player in Overlook (`kerraCall.ts`), never by the quests' watch in the dialogue
 // box (`quests.ts`), which leaves out every scene named here.
 import type { GearState } from '../../network/gearMessages.ts';
 import { type Goal, QUESTS, type QuestLine, walked } from '../quests/questBook.ts';

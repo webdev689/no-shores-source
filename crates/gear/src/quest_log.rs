@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 /// done.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default)]
-pub struct Road {
+pub struct QuestPlace {
     pub task: String,
     pub counts: Vec<u16>,
     pub done: bool,
@@ -30,7 +30,8 @@ pub struct Road {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default)]
 pub struct QuestLog {
-    pub roads: BTreeMap<String, Road>,
+    #[serde(rename = "roads")]
+    pub places: BTreeMap<String, QuestPlace>,
     pub choices: Vec<u8>,
     /// The slots a smith has sold the player a piece for, each once, since the last task that asked for purchases was
     /// met: a `buy` goal is met by one, however long before its task the piece was bought.
@@ -68,12 +69,12 @@ pub fn lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Ques
 impl QuestLog {
     /// Whether the character has stood wave `wave` of goal `goal` of a quest's task before, noting that it has now.
     pub fn fought_wave(&mut self, quest: &str, goal: usize, wave: usize) -> bool {
-        let Some(road) = self.roads.get_mut(quest) else { return false };
-        if road.fought.len() <= goal {
-            road.fought.resize(goal + 1, 0);
+        let Some(place) = self.places.get_mut(quest) else { return false };
+        if place.fought.len() <= goal {
+            place.fought.resize(goal + 1, 0);
         }
-        let stood = usize::from(road.fought[goal]);
-        road.fought[goal] = u16::try_from(stood.max(wave + 1)).unwrap_or(u16::MAX);
+        let stood = usize::from(place.fought[goal]);
+        place.fought[goal] = u16::try_from(stood.max(wave + 1)).unwrap_or(u16::MAX);
         wave < stood
     }
 
@@ -90,26 +91,26 @@ impl QuestLog {
     pub fn kept_in(mut self, defs: &QuestsDef) -> Self {
         for quest in &defs.quests {
             // A quest a character holds no place in was laid out after it was kept: it reads at the quest's `kept`.
-            let road = self
-                .roads
-                .entry(quest.id.clone())
-                .or_insert_with(|| Road { task: quest.kept.clone().unwrap_or_default(), ..Road::default() });
+            let place = self.places.entry(quest.id.clone()).or_insert_with(|| QuestPlace {
+                task: quest.kept.clone().unwrap_or_default(),
+                ..QuestPlace::default()
+            });
             // A task kept by an old id starts afresh: its goals need not be the old task's.
-            if let Some(now) = quest.tasks.iter().find(|task| task.was.contains(&road.task)) {
-                (road.task, road.counts, road.fought) = (now.id.clone(), Vec::new(), Vec::new());
+            if let Some(now) = quest.tasks.iter().find(|task| task.was.contains(&place.task)) {
+                (place.task, place.counts, place.fought) = (now.id.clone(), Vec::new(), Vec::new());
             }
             // A task this file does not hold (another build's) reads as a character kept before the quest's tasks
             // did: a reward before `kept`, such as a keeper's gift on the round, may already be paid.
-            if !quest.tasks.iter().any(|task| task.id == road.task) {
+            if !quest.tasks.iter().any(|task| task.id == place.task) {
                 let first = quest.tasks.first().map(|task| task.id.clone()).unwrap_or_default();
-                road.task = quest.kept.clone().unwrap_or(first);
-                road.counts.clear();
-                road.fought.clear();
+                place.task = quest.kept.clone().unwrap_or(first);
+                place.counts.clear();
+                place.fought.clear();
             }
-            let task = quest.tasks.iter().find(|task| task.id == road.task);
+            let task = quest.tasks.iter().find(|task| task.id == place.task);
             let goals = task.map_or(&[][..], |task| task.goals.as_slice());
-            road.counts.resize(goals.len(), 0);
-            road.counts.iter_mut().zip(goals).for_each(|(count, goal)| *count = (*count).min(goal.count));
+            place.counts.resize(goals.len(), 0);
+            place.counts.iter_mut().zip(goals).for_each(|(count, goal)| *count = (*count).min(goal.count));
         }
         self.choices.resize(arts().arts.len(), 0);
         self
@@ -121,7 +122,7 @@ impl QuestLog {
         let mut log = Self::default();
         for quest in &quests().quests {
             let task = quest.tasks.first().map(|task| task.id.clone()).unwrap_or_default();
-            log.roads.insert(quest.id.clone(), Road { task, ..Road::default() });
+            log.places.insert(quest.id.clone(), QuestPlace { task, ..QuestPlace::default() });
         }
         log.kept()
     }
@@ -140,14 +141,15 @@ impl QuestLog {
         let house = defs[..quest].iter().filter(|before| before.faction == def.faction && before.story == def.story);
         let mut before: Vec<&String> = def.after.iter().chain(house.map(|before| &before.id)).collect();
         while let Some(id) = before.pop() {
-            let road = self.roads.entry(id.clone()).or_default();
-            if !road.done {
-                road.done = true;
+            let place = self.places.entry(id.clone()).or_default();
+            if !place.done {
+                place.done = true;
                 before.extend(defs.iter().filter(|it| it.id == *id).flat_map(|it| &it.after));
             }
         }
-        let road = self.roads.entry(def.id.clone()).or_default();
-        (road.task, road.counts, road.done, road.fought) = (at.id.clone(), vec![0; at.goals.len()], false, Vec::new());
+        let place = self.places.entry(def.id.clone()).or_default();
+        (place.task, place.counts, place.done, place.fought) =
+            (at.id.clone(), vec![0; at.goals.len()], false, Vec::new());
         // A place set is a place walked to: the quest is held as acquired, as one walked there was.
         if !self.acquired.contains(&def.id) {
             self.acquired.push(def.id.clone());
@@ -156,7 +158,7 @@ impl QuestLog {
 
     /// A quest's place, by the quest's place in the file.
     #[must_use]
-    pub fn road(&self, quest: usize) -> Option<&Road> {
-        self.roads.get(&quests().quests.get(quest)?.id)
+    pub fn place(&self, quest: usize) -> Option<&QuestPlace> {
+        self.places.get(&quests().quests.get(quest)?.id)
     }
 }

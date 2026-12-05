@@ -40,8 +40,8 @@ const THEIRS = [
   { ...bounty('Clear 2 dungeons.', 2, 0, false, false, 2), name: 'Light the Way', place: 10, faction: 2 },
   { ...bounty('Sink or take 3 ships.', 3, 0, false, false, 1), name: 'Calm Waters', place: 11, faction: 2 },
 ];
-/** Where a character stands on the houses' roads: walking quest `quest` (from 1, 0 none) at `task`, `done` by place. */
-const roads = (quest: number, task: number, done: readonly number[] = [0, 0, 0, 0]): QuestState => ({
+/** Where a character stands on the houses' quests: walking `quest` (from 1, 0 none) at `task`, `done` by place. */
+const walking = (quest: number, task: number, done: readonly number[] = [0, 0, 0, 0]): QuestState => ({
   ...{ quest, task, counts: [], done, choices: [], at: null },
 });
 const geared = (quest: QuestState | null, bounties = BOARD) =>
@@ -110,9 +110,9 @@ function journalOf(source: JournalSource, now = () => FRIDAY_AT, width = 1280, t
 const wordsOf = (tree: Node, id: string) => wordsIn(byId(tree, id));
 const keyed = (ui: Interface, id: string) => ui.boxOf(id) !== null;
 
-test('with no road walked the Journal says so plainly, the bounties at its side, and its timers wait above', () => {
+test('with no quest walked the Journal says so plainly, the bounties at its side, and its timers wait above', () => {
   const open = BOARD.map((one) => ({ ...one, held: false, paid: false, count: 0 }));
-  const { ui, tree } = journalOf({ week: () => null, kept: () => geared(roads(0, 0), open) });
+  const { ui, tree } = journalOf({ week: () => null, kept: () => geared(walking(0, 0), open) });
   const said = wordsIn(tree());
   assert.ok(said.includes('No quests yet.'));
   assert.ok(!keyed(ui, 'quests-back') && !keyed(ui, 'quests-next'), 'no pages to turn');
@@ -124,10 +124,10 @@ test('with no road walked the Journal says so plainly, the bounties at its side,
   assert.ok(!said.includes('This Week'));
 });
 
-test('the Journal shows the houses’ roads: the opening at its task before the pledge, each road begun and each done', () => {
+test('the Journal shows the houses’ quests: the opening at its task before the pledge, each quest begun and each done', () => {
   const [opening, storm] = [QUESTS[0], QUESTS[1]];
   assert.ok(opening && storm);
-  const before = journalOf({ week: () => null, kept: () => geared(roads(1, 0)) });
+  const before = journalOf({ week: () => null, kept: () => geared(walking(1, 0)) });
   assert.ok(keyed(before.ui, `quest-${opening.id}`), 'the opening, walked before any pledge');
   const card = wordsIn(byId(before.tree(), `quest-${opening.id}`));
   for (const words of [opening.name, '1', opening.tasks[0]?.task ?? ''])
@@ -142,23 +142,23 @@ test('the Journal shows the houses’ roads: the opening at its task before the 
     pennants.some((svg) => isDeepStrictEqual(banner?.source, { svg })),
     'a story mission’s banner',
   );
-  const pledged = journalOf({ week: () => null, kept: () => geared(roads(2, 3, [1, 0, 0, 0])) });
+  const pledged = journalOf({ week: () => null, kept: () => geared(walking(2, 3, [1, 0, 0, 0])) });
   const cards = nodesOf(pledged.tree()).filter((node) => node.id?.startsWith('quest-'));
   assert.deepEqual(
     cards.map((one) => one.id),
     [`quest-${opening.id}`, `quest-${storm.id}`],
-    'the opening done, the house’s road at its task',
+    'the opening done, the house’s quest at its task',
   );
   const done = nodesOf(byId(pledged.tree(), `quest-${opening.id}`));
   assert.equal(done.filter((node) => node.picture).length, 2, 'its banner, and a tick once done');
   assert.ok(wordsIn(byId(pledged.tree(), `quest-${storm.id}`)).includes(storm.tasks[3]?.task ?? ''), 'its task now');
   assert.ok(wordsIn(pledged.tree()).includes('2'), 'how many show, by the title');
-  const unclaimed = journalOf({ week: () => null, kept: () => geared({ ...roads(1, 0), claimed: false }) });
+  const unclaimed = journalOf({ week: () => null, kept: () => geared({ ...walking(1, 0), claimed: false }) });
   assert.ok(!keyed(unclaimed.ui, `quest-${opening.id}`), 'nothing from a word not on the player’s own character');
 });
 
 test('each bounty taken is a tile, its state its look; the rest empty frames; its card beside it, with no press', () => {
-  const { ui, point, tree } = journalOf({ week: () => null, kept: () => geared(roads(0, 0)) });
+  const { ui, point, tree } = journalOf({ week: () => null, kept: () => geared(walking(0, 0)) });
   assert.deepEqual(
     [0, 1, 2, 3, 4, 5].map((place) => keyed(ui, `bounty-${place}`)),
     [false, true, true, true, false, false],
@@ -180,7 +180,7 @@ test('each bounty taken is a tile, its state its look; the rest empty frames; it
 });
 
 test('one pledged to a faction has a slot for each of its three, its bounty taken worn on its own face', () => {
-  const pledged = { ...geared(roads(0, 0), [...BOARD, ...THEIRS]), standing: standing({ pledge: 2 }), items: [] };
+  const pledged = { ...geared(walking(0, 0), [...BOARD, ...THEIRS]), standing: standing({ pledge: 2 }), items: [] };
   const { ui, point, tree } = journalOf({ week: () => null, kept: () => pledged });
   assert.ok(wordsIn(tree()).includes('4/9'), 'the town’s six and the faction’s three');
   const face = (id: string) => nodesOf(byId(tree(), id)).find((node) => node.picture)?.picture?.key;
@@ -237,8 +237,8 @@ test('the timers stay down as the minute, the day and the gear change under them
 });
 
 test('two columns of cards where the page is wide, one where it is not; a card alone in its row keeps its width', () => {
-  const wide = journalOf({ week: () => null, kept: () => geared(roads(3, 0, [1, 1, 0, 0])) });
-  const narrow = journalOf({ week: () => null, kept: () => geared(roads(2, 0, [1, 0, 0, 0])) }, () => FRIDAY_AT, 800);
+  const wide = journalOf({ week: () => null, kept: () => geared(walking(3, 0, [1, 1, 0, 0])) });
+  const narrow = journalOf({ week: () => null, kept: () => geared(walking(2, 0, [1, 0, 0, 0])) }, () => FRIDAY_AT, 800);
   const [first, second, third] = QUESTS.map((quest) => `quest-${quest.id}`);
   assert.ok(first && second && third);
   assert.equal(wide.ui.boxOf(first)?.y, wide.ui.boxOf(second)?.y, 'side by side');
@@ -274,7 +274,7 @@ test('a bounty’s card keeps its name within its edge, cut short where it is to
 });
 
 test('the keys’ focus on a quest’s card edges it white, and no other card', () => {
-  const { ui, frame, tree } = journalOf({ week: () => null, kept: () => geared(roads(2, 0, [1, 0, 0, 0])) });
+  const { ui, frame, tree } = journalOf({ week: () => null, kept: () => geared(walking(2, 0, [1, 0, 0, 0])) });
   const [first, second] = QUESTS.map((quest) => `quest-${quest.id}`);
   assert.ok(first && second);
   assert.equal(byId(tree(), first)?.outline, undefined, 'none before the keys come to it');
@@ -287,7 +287,7 @@ test('the keys’ focus on a quest’s card edges it white, and no other card', 
 });
 
 test('the quest under way is the active quest, edged in brass; a press on it keeps it so, a quest done takes none', () => {
-  const { click, tree } = journalOf({ week: () => null, kept: () => geared(roads(2, 0, [1, 0, 0, 0])) });
+  const { click, tree } = journalOf({ week: () => null, kept: () => geared(walking(2, 0, [1, 0, 0, 0])) });
   const [done, walked] = QUESTS.map((quest) => byId(tree(), `quest-${quest.id}`));
   assert.equal(done?.press, undefined, 'a quest done is no press');
   assert.equal(walked?.press, true);

@@ -8,7 +8,7 @@ use crate::lore::{CategoryDef, Found, LoreDef, key_of, lore};
 fn gear_category(id: &str) -> CategoryDef {
     CategoryDef { id: id.to_owned() }
 }
-use crate::quests::Road;
+use crate::quests::QuestPlace;
 
 /// Lore of two books, as a file might hold it: a chapter of the story's, one of a task's, one at a place.
 fn sample() -> LoreDef {
@@ -89,23 +89,23 @@ fn the_storys_chapters_are_found_once_it_is_played_and_a_tasks_once_it_is_done_n
     character.story.prologue = true;
     character.find_lore_due(&sample);
     assert_eq!(character.lore, ["first/wake"]);
-    let road = |task: &str, done| Road {
+    let place = |task: &str, done| QuestPlace {
         task: task.into(),
         counts: Vec::new(),
         done,
         fought: Vec::new(),
         unknown: Default::default(),
     };
-    character.quests.roads.insert("stormcallers-quest".into(), road("search-the-dead", false));
+    character.quests.places.insert("stormcallers-quest".into(), place("search-the-dead", false));
     character.find_lore_due(&sample);
     assert_eq!(character.lore, ["first/wake"], "on the task, not past it");
-    character.quests.roads.insert("stormcallers-quest".into(), road("wake-the-art", false));
+    character.quests.places.insert("stormcallers-quest".into(), place("wake-the-art", false));
     character.find_lore_due(&sample);
     assert_eq!(character.lore, ["first/wake", "first/beacon"], "walked past it");
-    character.quests.roads.insert("stormcallers-quest".into(), road("search-the-dead", true));
+    character.quests.places.insert("stormcallers-quest".into(), place("search-the-dead", true));
     character.lore.truncate(1);
     character.find_lore_due(&sample);
-    assert_eq!(character.lore, ["first/wake", "first/beacon"], "its road done");
+    assert_eq!(character.lore, ["first/wake", "first/beacon"], "its quest done");
     character.find_lore_due(&sample);
     assert_eq!(character.lore.len(), 2, "each once");
     assert!(!character.finds_lore(&key_of("second", "barns")), "a place's is found where it lies");

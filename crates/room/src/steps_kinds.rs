@@ -125,8 +125,8 @@ impl Room {
     /// that arrived stays), and the horde lending them its Art (`horde_seen`).
     #[must_use]
     pub fn step_seen(&self, player: PlayerId) -> StepSeen {
-        let road = |found: &crate::Player| found.character.counts_in(self.quest_defs(), Lane::Road).len();
-        let counts = self.players.get(&player).map_or(0, road);
+        let place = |found: &crate::Player| found.character.counts_in(self.quest_defs(), Lane::House).len();
+        let counts = self.players.get(&player).map_or(0, place);
         let horde = self.horde_seen(player);
         let mut seen = StepSeen { clock: -1.0, fails: vec![0; counts], horde, ..StepSeen::default() };
         let figure = |figure: &super::Figure| {

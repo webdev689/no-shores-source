@@ -228,11 +228,11 @@ impl Character {
         Some(next)
     }
 
-    /// Whether a quest's task, by their ids, is done: its road is done, or walked past it.
+    /// Whether a quest's task, by their ids, is done: the quest is done, or walked past it.
     fn task_done(&self, quest: &str, task: &str) -> bool {
-        let Some(road) = self.quests.roads.get(quest) else { return false };
+        let Some(place) = self.quests.places.get(quest) else { return false };
         let Some(def) = quests().quests.iter().find(|def| def.id == quest) else { return false };
         let at = |id: &str| def.tasks.iter().position(|it| it.id == id || it.was.iter().any(|was| was == id));
-        road.done || at(task).zip(at(&road.task)).is_some_and(|(task, walked)| task < walked)
+        place.done || at(task).zip(at(&place.task)).is_some_and(|(task, walked)| task < walked)
     }
 }

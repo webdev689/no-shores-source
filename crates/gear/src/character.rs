@@ -157,7 +157,7 @@ pub struct Character {
     /// The dyes and bardings kept, and the one of each worn (`cosmetics.rs`).
     #[serde(default)]
     pub cosmetics: crate::cosmetics::Cosmetics,
-    /// Their place in every quest, and the fragment choices their roads gave (`quests.rs`).
+    /// Their place in every quest, and the fragment choices their quests gave (`quests.rs`).
     #[serde(default, deserialize_with = "crate::quests::lenient")]
     pub quests: crate::quests::QuestLog,
     /// The game's letters waiting at the mail counter, oldest first (`mail.rs`).
@@ -284,8 +284,8 @@ impl Character {
         character.arts = crate::arts::WornArts::mastered();
         for quest in crate::quests::quests().quests.iter() {
             if let Some(kept) = &quest.kept {
-                let road = crate::quests::Road { task: kept.clone(), ..crate::quests::Road::default() };
-                character.quests.roads.insert(quest.id.clone(), road);
+                let place = crate::quests::QuestPlace { task: kept.clone(), ..crate::quests::QuestPlace::default() };
+                character.quests.places.insert(quest.id.clone(), place);
             }
         }
         character.quests = std::mem::take(&mut character.quests).kept();

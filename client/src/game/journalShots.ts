@@ -109,7 +109,7 @@ const LAMPLIGHTERS: readonly GearBounty[] = [
 /** The Lamplighters' cape, worn. */
 const CAPE = item({ id: 40, kind: 17, bucket: 6, at: 8, rarity: 3, named: 'lamplighters_cape' });
 
-/** A level 12 character pledged to the Lamplighters, their cape worn, two roads done (the house's and the
+/** A level 12 character pledged to the Lamplighters, their cape worn, two quests done (the house's and the
  *  Stormcallers') and walking the Lamplighters' at its fifth task, with the day's board. */
 export const GEAR: GearState = state({
   level: 12,
@@ -240,7 +240,7 @@ export function menuShot(view: View, then: () => void = () => undefined, gear = 
   };
 }
 
-/** The Journal: three roads' cards (two done, one walked at its task) and four bounties taken beside them. */
+/** The Journal: three quests' cards (two done, one walked at its task) and four bounties taken beside them. */
 export const journalShot = menuShot('journal');
 /** The Journal with its timers dropped, as T drops them. */
 export const journalTimersShot = menuShot('journal', () => dispatchEvent(new KeyboardEvent('keydown', { key: 't' })));

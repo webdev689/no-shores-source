@@ -188,7 +188,7 @@ test('she never sets out from water: her way is dry ground to its very start', (
   assert.ok(turn !== null && Math.abs(turn) > 0.1, `not the way over the water: ${turn}`);
 });
 
-test('a scene of the roads begun as she walks in is said, and she waits before the player until it ends', async () => {
+test('a scene of the quests begun as she walks in is said, and she waits before the player until it ends', async () => {
   const { call, said, frame } = staged();
   const read = castOf(cast);
   const ends: (() => void)[] = [];
@@ -199,7 +199,7 @@ test('a scene of the roads begun as she walks in is said, and she waits before t
     fightBegins: () => undefined,
   };
   const quests = new Quests({ cast: read, scenes: scenesOf(story, read) }, () => voice);
-  /** A frame of the game's: the roads' scenes held as `gameFrame.ts` holds them, then her frame. */
+  /** A frame of the game's: the quests' scenes held as `gameFrame.ts` holds them, then her frame. */
   const both = () => {
     quests.frame(STEP_S, true, call.roadsHeld);
     return frame({ quiet: !quests.busy });

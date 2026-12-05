@@ -1,4 +1,4 @@
-// Casting from the keyboard: the Anima on R, the Tenets on Q and G, each cast only once its road has earned it, the
+// Casting from the keyboard: the Anima on R, the Tenets on Q and G, each cast only once its quest has earned it, the
 // room's word says it is ready and the player may act; Dusk Daggers aimed while its key is held, a ring on the ground
 // where it will whirl, and Arc Lash, the cone it will strike lit on the ground ahead, each cast as its key is let go.
 // The room decides: a cast it refuses costs nothing, and the bar shows its word.
@@ -61,7 +61,7 @@ export function coreHolds(state: ArtState, key: string): boolean {
 
 /** The Arts as the bar shows them at room tick `tick`: the room's word `taken` at `takenAt`, each share run on by its
  *  recharge since, as the room charges it (the Anima's only since `animaFrom`, the last Anima's end), with what the
- *  worn Art's road has earned; null before the room's first word. */
+ *  worn Art's quest has earned; null before the room's first word. */
 export function abilitiesAt(
   taken: ArtState | null | undefined,
   takenAt: number,
@@ -191,7 +191,7 @@ export class CastKeys {
     if (this.aiming === SPELLS.arcLash) return this.lash(controls, aimed);
     if (this.aiming !== null) return this.aim(controls, aimed);
     const shares = [abilities.animaShare, ...abilities.tenets];
-    // An ability its road has not earned is neither sent nor aimed: the room would refuse it.
+    // An ability its quest has not earned is neither sent nor aimed: the room would refuse it.
     const earned = (index: number) => ((abilities.earned ?? 0b111) & (1 << index)) !== 0;
     const ability = ABILITY_ACTIONS.findIndex(
       (action, index) => controls.pressed(action) && (shares[index] ?? 0) >= 1 && earned(index),

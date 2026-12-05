@@ -89,7 +89,7 @@ test('the Core counts and locks the fragments not owned, and refuses them before
   assert.equal(card.kind, 'Storm core, not owned');
   assert.match(
     card.words,
-    /Choose it on the Stormcallers' road, raise the Art at the Stormcallers' counter, or buy it there from their first rank\.$/,
+    /Choose it on the Stormcallers' quest, raise the Art at the Stormcallers' counter, or buy it there from their first rank\.$/,
   );
 });
 

@@ -1,4 +1,4 @@
-//! The houses' roads and the opening that leads to them, as `content/quests/quests.json` has them (`quest_defs.rs`,
+//! The houses' quests and the opening that leads to them, as `content/quests/quests.json` has them (`quest_defs.rs`,
 //! `quest_goals.rs`); each player's place in every quest, kept in their character by the quest's id and the task's,
 //! read leniently (`quest_log.rs`); the quest they walk; the events the rooms tell it, each goal met by them; and the
 //! rewards its tasks give (`quest_rewards.rs`): the house's Art worn at once, its Tenets, and fragments to choose, paid
@@ -19,7 +19,7 @@ pub use crate::quest_goals::{
     Tail, Talk,
 };
 pub use crate::quest_lessons::{Ride, RideAct, Sail, SailAct, Use, UseAct};
-pub use crate::quest_log::{QuestLog, Road, lenient};
+pub use crate::quest_log::{QuestLog, QuestPlace, lenient};
 use serde::{Deserialize, Serialize};
 
 /// A place of a node, as its file names it: an area or a run of its layout, its middle and its reach, metres.
@@ -116,16 +116,16 @@ pub enum Event<'told> {
     },
 }
 
-/// The two quests a player walks at once: the house's road (the opening's, pledged to none), and from the pledge the
+/// The two quests a player walks at once: the house's quest (the opening's, pledged to none), and from the pledge the
 /// story's beside it, each counting what the player does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lane {
-    Road,
+    House,
     Story,
 }
 
-/// Both lanes, the road's first.
-pub const LANES: [Lane; 2] = [Lane::Road, Lane::Story];
+/// Both lanes, the house's first.
+pub const LANES: [Lane; 2] = [Lane::House, Lane::Story];
 
 impl Character {
     /// The quest the player walks, by its place in the file: the first of their house's (the opening's, pledged to
@@ -138,17 +138,17 @@ impl Character {
     /// The quest the player walks among a file's (`quest_walked`).
     #[must_use]
     pub fn quest_walked_in(&self, defs: &QuestsDef) -> Option<usize> {
-        self.walked_in(defs, Lane::Road)
+        self.walked_in(defs, Lane::House)
     }
 
-    /// The quest the player walks in a lane among a file's: the first of the lane's (the house's road, or the story's
+    /// The quest the player walks in a lane among a file's: the first of the lane's (the house's quest, or the story's
     /// once pledged) not done whose quests before it are all done.
     #[must_use]
     pub fn walked_in(&self, defs: &QuestsDef, lane: Lane) -> Option<usize> {
         let faction = self.allegiance.pledge;
-        let done = |id: &String| self.quests.roads.get(id).is_some_and(|road| road.done);
+        let done = |id: &String| self.quests.places.get(id).is_some_and(|place| place.done);
         let ours = |quest: &QuestDef| match lane {
-            Lane::Road => quest.faction == faction && !quest.story,
+            Lane::House => quest.faction == faction && !quest.story,
             Lane::Story => faction != 0 && quest.story && (self.testing || crate::missions::live_for(quest)),
         };
         let quests = &defs.quests;
@@ -158,7 +158,7 @@ impl Character {
     /// The quest walked and the task the player is on in it, by their places.
     #[must_use]
     pub fn quest_now(&self) -> Option<(usize, usize)> {
-        self.now_in(quests(), Lane::Road)
+        self.now_in(quests(), Lane::House)
     }
 
     /// The quest walked in a lane among a file's and the task the player is on in it (`quest_now`).
@@ -166,7 +166,7 @@ impl Character {
     pub fn now_in(&self, defs: &QuestsDef, lane: Lane) -> Option<(usize, usize)> {
         let quest = self.walked_in(defs, lane)?;
         let def = &defs.quests[quest];
-        let held = self.quests.roads.get(&def.id).map_or(def.kept.as_deref(), |road| Some(road.task.as_str()));
+        let held = self.quests.places.get(&def.id).map_or(def.kept.as_deref(), |place| Some(place.task.as_str()));
         let task = held.and_then(|held| def.tasks.iter().position(|task| task.id == held));
         Some((quest, task.unwrap_or(0)))
     }
@@ -176,7 +176,7 @@ impl Character {
     /// acquired. None otherwise.
     #[must_use]
     pub fn quest_offered(&self) -> Option<u8> {
-        self.offered_in(quests(), Lane::Road)
+        self.offered_in(quests(), Lane::House)
     }
 
     /// The keeper offering the quest walked in a lane among a file's (`quest_offered`); a story quest is offered by
@@ -192,7 +192,7 @@ impl Character {
     /// The counts of the task the player is on, one for each of its goals.
     #[must_use]
     pub fn quest_counts(&self) -> Vec<u16> {
-        self.counts_in(quests(), Lane::Road)
+        self.counts_in(quests(), Lane::House)
     }
 
     /// The counts of the task the player is on in a lane among a file's (`quest_counts`).
@@ -201,14 +201,14 @@ impl Character {
         let Some((quest, task)) = self.now_in(defs, lane) else { return Vec::new() };
         let def = &defs.quests[quest];
         let goals = def.tasks.get(task).map_or(0, |task| task.goals.len());
-        let road = self.quests.roads.get(&def.id).map_or(&[][..], |road| road.counts.as_slice());
-        (0..goals).map(|goal| road.get(goal).copied().unwrap_or(0)).collect()
+        let place = self.quests.places.get(&def.id).map_or(&[][..], |place| place.counts.as_slice());
+        (0..goals).map(|goal| place.get(goal).copied().unwrap_or(0)).collect()
     }
 
     /// The goals of the task the player is on not yet met, each with its place in the task; none while the quest waits
     /// to be acquired, so the room neither walks nor marks a goal that cannot count yet.
     pub fn goals_unmet(&self) -> impl Iterator<Item = (usize, &'static GoalDef)> {
-        self.unmet_in(quests(), Lane::Road)
+        self.unmet_in(quests(), Lane::House)
     }
 
     /// The goals not yet met of the task the player is on in a lane among a file's (`goals_unmet`).
@@ -220,7 +220,7 @@ impl Character {
         goals.iter().enumerate().filter(move |(at, goal)| counts.get(*at).is_some_and(|count| *count < goal.count))
     }
 
-    /// Tells the quests walked of something the player did, the house's road and the story beside it: each goal of
+    /// Tells the quests walked of something the player did, the house's quest and the story beside it: each goal of
     /// their tasks not yet met that the event meets counts once more, a goal's reward given as it is met; every goal
     /// met, the task's reward is given and the next begins at once, its counts at nothing, or the quest is done.
     /// Whether anything counted.
@@ -230,8 +230,8 @@ impl Character {
 
     /// Tells both lanes among a file's quests (`tell`).
     pub fn tell_in(&mut self, defs: &'static QuestsDef, event: &Event<'_>) -> bool {
-        let road = self.tell_lane(defs, Lane::Road, event);
-        self.tell_lane(defs, Lane::Story, event) | road
+        let place = self.tell_lane(defs, Lane::House, event);
+        self.tell_lane(defs, Lane::Story, event) | place
     }
 
     /// Tells one lane's quest walked (`tell`).
@@ -254,10 +254,10 @@ impl Character {
             _ => event,
         };
         self.quests = std::mem::take(&mut self.quests).kept_in(defs);
-        let Some(road) = self.quests.roads.get_mut(&def.id) else { return false };
+        let Some(place) = self.quests.places.get_mut(&def.id) else { return false };
         let mut counted = false;
         let mut met = Vec::new();
-        for (count, goal) in road.counts.iter_mut().zip(goals) {
+        for (count, goal) in place.counts.iter_mut().zip(goals) {
             if *count < goal.count && goal.met_by(event) {
                 *count = if matches!(event, Event::WentDown { .. }) { goal.count } else { *count + 1 };
                 counted = true;
@@ -266,7 +266,7 @@ impl Character {
                 }
             }
         }
-        let unmet = road.counts.iter().zip(goals).any(|(count, goal)| *count < goal.count);
+        let unmet = place.counts.iter().zip(goals).any(|(count, goal)| *count < goal.count);
         // A goal's own reward is given as it is met, before its task's.
         for reward in met {
             self.reward(def.faction, reward);
@@ -275,25 +275,25 @@ impl Character {
         if unmet {
             return counted;
         }
-        let Some(road) = self.quests.roads.get_mut(&def.id) else { return counted };
+        let Some(place) = self.quests.places.get_mut(&def.id) else { return counted };
         let last = def.tasks.get(task + 1).is_none();
         match def.tasks.get(task + 1) {
             Some(next) => {
-                (road.task, road.counts, road.fought) = (next.id.clone(), vec![0; next.goals.len()], Vec::new())
+                (place.task, place.counts, place.fought) = (next.id.clone(), vec![0; next.goals.len()], Vec::new())
             }
-            None => road.done = true,
+            None => place.done = true,
         }
         // The purchases a buy task counted are its own: a later buy goal counts only those made after it.
         if goals.iter().any(|goal| goal.kind() == GoalKind::Buy) {
             self.quests.bought.clear();
         }
-        // A road's task that sent the player out, not one of words, purchases or dress at a keeper's, pays as a
+        // A quest's task that sent the player out, not one of words, purchases or dress at a keeper's, pays as a
         // mission's clear does, at their level: Destiny 1 paid each mission done. A story quest is one mission, paid
         // once, at its end.
         let errand =
             |kind| matches!(kind, GoalKind::Talk | GoalKind::Pledge | GoalKind::Buy | GoalKind::Wear | GoalKind::Use);
         let clears = match lane {
-            Lane::Road => !goals.iter().all(|goal| errand(goal.kind())),
+            Lane::House => !goals.iter().all(|goal| errand(goal.kind())),
             Lane::Story => last,
         };
         if clears {
@@ -305,8 +305,8 @@ impl Character {
         if let Some(piece) = done.reward.piece {
             self.give_quest_piece(format!("{}/{}", def.id, done.id), piece);
         }
-        if lane == Lane::Road && last {
-            self.count(&crate::triumphs::Moment::new("road", &[("quest", def.id.as_str())]));
+        if lane == Lane::House && last {
+            self.count(&crate::triumphs::Moment::new("house_quest", &[("quest", def.id.as_str())]));
         }
         self.find_lore_due(crate::lore::lore());
         // The next task counts the pieces held as it begins, whatever met this one: a docking as much as an ask.
@@ -405,7 +405,7 @@ impl Character {
         Ok(None)
     }
 
-    /// Owns one of an Art's fragments by its place, spending one of the choices its road gave: anywhere.
+    /// Owns one of an Art's fragments by its place, spending one of the choices its quest gave: anywhere.
     pub(crate) fn choose_fragment(&mut self, art: u8, fragment: u8) -> Result<Option<Done>, Refusal> {
         let at = arts().arts.iter().position(|found| found.id == art).ok_or(Refusal::NoSuchFaction)?;
         if self.quests.choices.get(at).copied().unwrap_or(0) == 0 {
@@ -433,7 +433,7 @@ impl Character {
     /// Each quest done, in the file's order.
     #[must_use]
     pub fn quests_done(&self) -> Vec<bool> {
-        let done = |at: usize| self.quests.road(at).is_some_and(|road| road.done);
+        let done = |at: usize| self.quests.place(at).is_some_and(|place| place.done);
         (0..quests().quests.len()).map(done).collect()
     }
 

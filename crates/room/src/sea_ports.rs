@@ -45,7 +45,7 @@ impl Sea {
         for ship in sank {
             // A boarded ship sunk under its boarders sends them back to their own ships.
             self.end_deck(ship.hostile.id);
-            // The Harbourmaster's hulk lays nothing, pays nothing and counts for no road or bounty as it goes down.
+            // The Harbourmaster's hulk lays nothing, pays nothing and counts for no quest or bounty as it goes down.
             if super::lessons::hulks_captain(ship.hostile.id).is_some() {
                 continue;
             }

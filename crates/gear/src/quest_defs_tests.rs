@@ -231,7 +231,7 @@ fn quests_come_after_others_and_a_house_walks_the_first_of_its_own_not_done_whos
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(&file);
     let done = |character: &mut crate::character::Character, id: &str| {
-        character.quests.roads.get_mut(id).expect("a road").done = true;
+        character.quests.places.get_mut(id).expect("a quest").done = true;
     };
     assert_eq!(character.quest_walked_in(&file), Some(1), "the house's first");
     done(&mut character, "storm");
@@ -266,12 +266,12 @@ fn a_task_kept_by_an_id_it_had_before_reads_as_the_task_it_became() {
     let file = read(file);
     assert_eq!(file.problems(), Vec::<String>::new());
     let mut log = crate::quests::QuestLog::default();
-    log.roads.insert(
+    log.places.insert(
         "storm".to_owned(),
         serde_json::from_value(serde_json::json!({ "task": "one", "counts": [1] })).unwrap(),
     );
-    let road = &log.kept_in(&file).roads["storm"];
-    assert_eq!((road.task.as_str(), road.counts.as_slice()), ("first-tenet", &[0][..]), "its place kept, afresh");
+    let place = &log.kept_in(&file).places["storm"];
+    assert_eq!((place.task.as_str(), place.counts.as_slice()), ("first-tenet", &[0][..]), "its place kept, afresh");
     let mut clash = small();
     clash["quests"][1]["tasks"][1]["was"] = serde_json::json!(["two"]);
     assert_eq!(read(clash).problems().len(), 1, "an old id another task has");

@@ -31,7 +31,7 @@ test('the call says the story’s begin and its words with the stranger: Kerra�
   assert.deepEqual(callDue(gear(harbour)), due, 'the second story begins with her word in Overlook');
 });
 
-test('the roads’ lines say the story’s scenes from its own file but leave the call’s to it', () => {
+test('the quests’ lines say the story’s scenes from its own file but leave the call’s to it', () => {
   const said: (readonly Line[])[] = [];
   const voice = { play: (lines: readonly Line[]) => (said.push(lines), Promise.resolve()), frame: () => undefined };
   const scenes = questScenes(castOf(cast));

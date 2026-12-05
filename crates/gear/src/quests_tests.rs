@@ -1,4 +1,4 @@
-//! The houses' roads in the rules: every goal's kind met by its event alone; the opening walked to a pledge; a road
+//! The houses' quests in the rules: every goal's kind met by its event alone; the opening walked to a pledge; a quest
 //! walked to its end with each reward given as its task is done; the Arts earned and the locks they open; fragment
 //! choices, and their price once none is left to own; and the log kept between sessions, by id and read leniently.
 
@@ -19,14 +19,14 @@ fn goal(text: &str) -> GoalDef {
 }
 
 /// The first quest a house walks (the opening's, house 0), by its place in the file.
-fn road_of(faction: u8) -> usize {
+fn quest_of(faction: u8) -> usize {
     let found = quests().quests.iter().position(|quest| quest.faction == faction && quest.after.is_empty());
     found.expect("every house has a quest")
 }
 
 /// The task a character kept before a house's first quest held any place in it reads at, by its place.
 fn kept_task(faction: u8) -> usize {
-    let quest = &quests().quests[road_of(faction)];
+    let quest = &quests().quests[quest_of(faction)];
     let kept = quest.kept.as_ref().and_then(|kept| quest.tasks.iter().position(|task| task.id == *kept));
     kept.unwrap_or(0)
 }
@@ -197,8 +197,8 @@ fn keeper(key: &str) -> u8 {
 }
 
 #[test]
-fn the_opening_is_walked_by_speaking_with_each_keeper_it_names_and_ends_in_a_pledge_that_begins_the_road() {
-    let opening = road_of(0);
+fn the_opening_is_walked_by_speaking_with_each_keeper_it_names_and_ends_in_a_pledge_that_begins_the_quest() {
+    let opening = quest_of(0);
     let mut character = Character::starting();
     assert_eq!(character.quest_now(), Some((opening, 0)), "a new player walks the opening");
     let first = &quests().quests[opening].tasks[0];
@@ -222,12 +222,12 @@ fn the_opening_is_walked_by_speaking_with_each_keeper_it_names_and_ends_in_a_ple
         meet_task(&mut character, &places);
     }
     assert!(character.quests_done()[opening], "the opening done");
-    assert_eq!(character.quest_now(), Some((road_of(1), 0)), "the pledged house's road begins");
+    assert_eq!(character.quest_now(), Some((quest_of(1), 0)), "the pledged house's quest begins");
 }
 
 #[test]
 fn a_quest_offered_by_a_keeper_counts_nothing_until_acquired_from_them_at_their_counter() {
-    let opening = road_of(0);
+    let opening = quest_of(0);
     let mut character = Character::starting();
     // The stranger's task walks before anything is offered.
     assert_eq!(character.quest_offered(), None, "the stranger's word is heard before the opening is offered");
@@ -250,9 +250,9 @@ fn a_quest_offered_by_a_keeper_counts_nothing_until_acquired_from_them_at_their_
     assert!(character.quests.gifts.contains(&"weapons".to_owned()), "and her gift given");
     assert_eq!(character.ask(Ask::Acquire { keeper: weaponsmith }, AT_COUNTER, &DICE), Err(Refusal::NothingOffered));
     assert!(character.quests.acquired.contains(&quests().quests[opening].id));
-    // A house's road waits to be acquired from its leader at the pledge.
+    // A house's quest waits to be acquired from its leader at the pledge.
     assert!(character.ask(Ask::Pledge { faction: 2 }, AT_COUNTER, &DICE).is_ok());
-    assert_eq!(character.quest_offered(), Some(2), "Maren Hale offers the Lamplighters' road");
+    assert_eq!(character.quest_offered(), Some(2), "Maren Hale offers the Lamplighters' quest");
     assert!(character.ask(Ask::Acquire { keeper: 2 }, AT_COUNTER, &DICE).is_ok());
     assert_eq!(character.quest_offered(), None);
 }
@@ -263,7 +263,7 @@ fn a_save_with_a_place_past_an_offer_or_a_count_at_it_reads_as_acquired() {
     assert!(character.ask(Ask::Speak { keeper: keeper("stranger") }, AT_COUNTER, &DICE).is_ok());
     let (quest, task) = character.quest_now().expect("the opening");
     // A save kept before quests were offered, partway round the counters.
-    character.quests.roads.get_mut(&quests().quests[quest].id).expect("its road").counts[1] = 1;
+    character.quests.places.get_mut(&quests().quests[quest].id).expect("its quest").counts[1] = 1;
     assert_eq!(character.quest_offered(), None, "a count at the task: it was walked before offers");
     let mut later = Character::starting();
     later.quests.set_task(quest, task + 1);
@@ -274,14 +274,14 @@ fn a_save_with_a_place_past_an_offer_or_a_count_at_it_reads_as_acquired() {
 }
 
 #[test]
-fn a_pledge_before_the_keepers_are_heard_leaves_the_opening_and_walks_the_road() {
+fn a_pledge_before_the_keepers_are_heard_leaves_the_opening_and_walks_the_quest() {
     let mut character = Character::starting();
     assert!(character.ask(Ask::Pledge { faction: 2 }, AT_COUNTER, &DICE).is_ok());
-    assert_eq!((character.quest_now(), character.quests_done()[road_of(0)]), (Some((road_of(2), 0)), false));
+    assert_eq!((character.quest_now(), character.quests_done()[quest_of(0)]), (Some((quest_of(2), 0)), false));
 }
 
 #[test]
-fn a_road_walked_to_its_end_gives_its_art_worn_at_once_then_each_tenet_and_its_fragment_choices() {
+fn a_quest_walked_to_its_end_gives_its_art_worn_at_once_then_each_tenet_and_its_fragment_choices() {
     let places = every_place();
     let mut character = Character::starting();
     assert!(character.ask(Ask::Pledge { faction: 1 }, AT_COUNTER, &DICE).is_ok());
@@ -300,22 +300,22 @@ fn a_road_walked_to_its_end_gives_its_art_worn_at_once_then_each_tenet_and_its_f
     assert_eq!(earned, ALL_EARNED, "the Art and both its Tenets");
     let house = quests().quests.iter().enumerate().filter(|(_, quest)| quest.faction == 1);
     assert!(house.into_iter().all(|(at, _)| character.quests_done()[at]), "every quest of the house done");
-    assert!(!character.tell(&Event::Gather("brineglass")), "a road done takes nothing");
+    assert!(!character.tell(&Event::Gather("brineglass")), "a quest done takes nothing");
     assert_eq!((character.earned(2), character.earned(3)), (0, 0), "the other houses' Arts");
 }
 
 #[test]
-fn a_switch_walks_the_new_road_from_where_it_was_left_and_every_road_keeps_its_place() {
+fn a_switch_walks_the_new_quest_from_where_it_was_left_and_every_quest_keeps_its_place() {
     let places = every_place();
     let mut character = Character::starting();
     character.materials.aurem = 100_000;
     assert!(character.ask(Ask::Pledge { faction: 1 }, AT_COUNTER, &DICE).is_ok());
     meet_task(&mut character, &places);
     assert!(character.ask(Ask::Pledge { faction: 2 }, AT_COUNTER, &DICE).is_ok());
-    assert_eq!(character.quest_now(), Some((road_of(2), 0)));
+    assert_eq!(character.quest_now(), Some((quest_of(2), 0)));
     meet_task(&mut character, &places);
     assert!(character.ask(Ask::Pledge { faction: 1 }, AT_COUNTER, &DICE).is_ok());
-    assert_eq!(character.quest_now(), Some((road_of(1), 1)), "the Stormcallers' road where it was left");
+    assert_eq!(character.quest_now(), Some((quest_of(1), 1)), "the Stormcallers' quest where it was left");
 }
 
 #[test]
@@ -340,8 +340,8 @@ fn a_character_kept_before_quests_reads_each_at_its_kept_task_and_every_art_earn
     object["arts"].as_object_mut().unwrap().remove("earned");
     object["arts"]["worn"] = 3.into();
     let back = Character::from_json(&kept.to_string()).unwrap();
-    assert_eq!(back.quest_now(), Some((road_of(0), kept_task(0))), "the opening where a kept character stood");
-    assert_eq!(back.quests.roads.len(), quests().quests.len());
+    assert_eq!(back.quest_now(), Some((quest_of(0), kept_task(0))), "the opening where a kept character stood");
+    assert_eq!(back.quests.places.len(), quests().quests.len());
     assert_eq!((back.arts.worn, back.earned(1), back.earned(3)), (3, ALL_EARNED, ALL_EARNED));
     let mut unearned = serde_json::from_str::<serde_json::Value>(&Character::starting().to_json()).unwrap();
     unearned["arts"]["worn"] = 2.into();
@@ -350,24 +350,24 @@ fn a_character_kept_before_quests_reads_each_at_its_kept_task_and_every_art_earn
 
 #[test]
 fn the_quest_log_keeps_keys_it_does_not_know_and_is_made_whole_as_read() {
-    let storm = &quests().quests[road_of(1)];
+    let storm = &quests().quests[quest_of(1)];
     let second = &storm.tasks[1];
     let mut kept: serde_json::Value = serde_json::from_str(&Character::starting().to_json()).unwrap();
     kept["quests"]["later"] = "kept".into();
     kept["quests"]["roads"][&storm.id] = serde_json::json!({ "task": "gone", "counts": [9, 9], "seen": 1 });
-    kept["quests"]["roads"]["a-later-road"] = serde_json::json!({ "task": "its-first", "counts": [2] });
+    kept["quests"]["roads"]["a-later-quest"] = serde_json::json!({ "task": "its-first", "counts": [2] });
     let back = Character::from_json(&kept.to_string()).unwrap();
     let written: serde_json::Value = serde_json::from_str(&back.to_json()).unwrap();
-    let roads = &written["quests"]["roads"];
-    let unknown = (roads[&storm.id]["seen"].as_u64(), roads["a-later-road"]["counts"][0].as_u64());
+    let places = &written["quests"]["roads"];
+    let unknown = (places[&storm.id]["seen"].as_u64(), places["a-later-quest"]["counts"][0].as_u64());
     assert_eq!((written["quests"]["later"].as_str(), unknown), (Some("kept"), (Some(1), Some(2))), "kept as read");
-    let road = &back.quests.roads[&storm.id];
-    assert_eq!((road.task.as_str(), road.counts.len()), (storm.tasks[0].id.as_str(), storm.tasks[0].goals.len()));
+    let place = &back.quests.places[&storm.id];
+    assert_eq!((place.task.as_str(), place.counts.len()), (storm.tasks[0].id.as_str(), storm.tasks[0].goals.len()));
     let mut by_id = kept.clone();
     by_id["quests"]["roads"][&storm.id] = serde_json::json!({ "task": second.id, "counts": vec![9; 8] });
-    let road = Character::from_json(&by_id.to_string()).unwrap().quests.roads[&storm.id].clone();
+    let place = Character::from_json(&by_id.to_string()).unwrap().quests.places[&storm.id].clone();
     let capped: Vec<u16> = second.goals.iter().map(|goal| goal.count).collect();
-    assert_eq!((road.task, road.counts), (second.id.clone(), capped), "by id, each count within its goal's");
+    assert_eq!((place.task, place.counts), (second.id.clone(), capped), "by id, each count within its goal's");
 }
 
 #[test]
@@ -380,7 +380,7 @@ fn a_quest_log_of_a_shape_this_room_cannot_read_reads_as_kept_before_and_is_writ
         let mut kept: serde_json::Value = serde_json::from_str(&Character::starting().to_json()).unwrap();
         kept["quests"] = unread.clone();
         let back = Character::from_json(&kept.to_string()).expect("the character reads all the same");
-        assert_eq!(back.quest_now(), Some((road_of(0), kept_task(0))), "{unread}: as one kept before");
+        assert_eq!(back.quest_now(), Some((quest_of(0), kept_task(0))), "{unread}: as one kept before");
         let written: serde_json::Value = serde_json::from_str(&back.to_json()).unwrap();
         assert_eq!(written["quests"]["unread"], unread, "kept as it was");
     }
@@ -418,7 +418,7 @@ fn a_fragment_the_art_has_none_left_to_give_is_its_counters_price_in_aurem() {
         }
         meet_task(&mut character, &places);
     }
-    assert!(given >= 2, "the road gives two fragments or more");
+    assert!(given >= 2, "the quest gives two fragments or more");
     let paid = u32::from(given - 1) * price + missions;
     assert_eq!((character.fragment_choices(1), character.materials.aurem), (1, paid), "one left to own: a choice");
 }
@@ -433,8 +433,8 @@ fn a_choice_waiting_for_an_art_whose_fragments_are_all_owned_is_paid_as_any_ask_
 }
 
 #[test]
-fn a_save_keeps_each_road_and_task_by_id_wherever_the_file_puts_them() {
-    let veiled = road_of(3);
+fn a_save_keeps_each_quest_and_task_by_id_wherever_the_file_puts_them() {
+    let veiled = quest_of(3);
     let third = &quests().quests[veiled].tasks[2];
     let mut kept: serde_json::Value = serde_json::from_str(&Character::starting().to_json()).unwrap();
     kept["allegiance"]["pledge"] = 3.into();
@@ -452,7 +452,7 @@ fn each_houses_quest_gives_its_lore_books_chapters_as_their_steps_are_done_the_w
     for faction in [1, 2, 3] {
         let mut character = Character::starting();
         assert!(character.ask(Ask::Pledge { faction }, AT_COUNTER, &DICE).is_ok());
-        let quest = &quests().quests[road_of(faction)];
+        let quest = &quests().quests[quest_of(faction)];
         let book = crate::lore::lore().books.iter().find(|book| {
             book.chapters
                 .iter()
@@ -460,7 +460,7 @@ fn each_houses_quest_gives_its_lore_books_chapters_as_their_steps_are_done_the_w
         });
         let book = book.unwrap_or_else(|| panic!("{} gives no book", quest.id));
         let mut done = 0;
-        while character.quest_now().is_some_and(|(at, _)| at == road_of(faction)) {
+        while character.quest_now().is_some_and(|(at, _)| at == quest_of(faction)) {
             meet_task(&mut character, &places);
             done += 1;
             let due = |task: &str| quest.tasks[..done].iter().any(|it| it.id == task);

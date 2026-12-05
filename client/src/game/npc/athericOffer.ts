@@ -28,14 +28,14 @@ export function athericOfferNode(
   if (!offered || column === undefined) return null;
   const take = button(ui, TAKE, 'Take', () => ask?.({ kind: ASKS.takeQuest, column }), {
     role: 'primary',
-    // Asked once until the room answers, as a road's Acquire is.
+    // Asked once until the room answers, as a house's quest's Acquire is.
     disabled: ask === null || view.waiting,
   });
-  // Laid as a road's offer is (`npcScreen` `offerNode`): the card leads, Take at its foot; beside it the Atheric's name
-  // over a rule and what the keeper says of it, then its tile framed in gold.
+  // Laid as a house's quest offer is (`npcScreen` `offerNode`): the card leads, Take at its foot; beside it the
+  // Atheric's name over a rule and what the keeper says of it, then its tile framed in gold.
   const text = view.size;
   const gap = text > 1 ? 28 : 18;
-  // On a phone the card takes the whole width and the story stands under it, as a road's offer does.
+  // On a phone the card takes the whole width and the story stands under it, as a house's quest offer does.
   const cardWidth = view.narrow ? view.width : Math.min(text > 1 ? 600 : 440, Math.floor(view.width * 0.55));
   const card: Node = { width: cardWidth, children: [athericCardNode(offered, text, [take])] };
   const side = text > 1 ? 104 : 76;

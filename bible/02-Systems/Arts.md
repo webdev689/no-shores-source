@@ -67,7 +67,7 @@ Anima that roams with its caster ([[Each Anima Gets Its Own Forge Move and Roams
 [[The Roaming Animas as Claude Builds Them]]), two Tenets and a Core of cores
 ([[Arts and Loadouts as Claude Shapes Them]], [[The Arts' Fragments Are Called Cores]]). Every name, word and number
 the client shows comes from `content/arts/arts.json`, the file the rules read too, the cores' numbers with it.
-An Art, its Anima and each Tenet are earned on its house's road ([[Quests]]): a new character wears none until
+An Art, its Anima and each Tenet are earned on its house's quest ([[Quests]]): a new character wears none until
 then, and a character made before earns them all. This note covers what the player sees (the Art's screen in the menu,
 the Art's diamond on the Character page, the ability bar on the HUD), how the rules cast each spell, how the browser
 asks for a cast, and how each spell looks.

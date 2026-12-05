@@ -35,7 +35,7 @@ const PLACE_LOOKS: Readonly<Record<PlaceMark['kind'], { colour: string; size: nu
   breach: { colour: '#b48cf0', size: 13, blink: null },
 };
 
-/** The houses' roads' mark: a brass diamond with a dark edge, where the task's next goal stands. */
+/** The houses' quests' mark: a brass diamond with a dark edge, where the task's next goal stands. */
 export const QUEST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 10 10"><path d="M4 0 8 4 4 8 0 4Z" fill="${TONES.brassHi}" stroke="rgba(0,0,0,0.9)" stroke-width="0.8"/></svg>`;
 
 /** The quest's waypoint at `quest` on a compass turned to `heading` round a player at `from` at `zoom`: the diamond on

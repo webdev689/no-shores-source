@@ -64,9 +64,9 @@ pub struct NodeFile {
     /// In a patrol area, its layout's foes' sites in its caverns (a coven's or a cave's area) and on its runs' beats
     /// short of their end arenas, in the layout's order: where its room stands a group as a player first comes near.
     pub foes: Vec<[f64; 2]>,
-    /// The places the houses' roads name: each of its layout's areas, and each run at its mouth.
+    /// The places the houses' quests name: each of its layout's areas, and each run at its mouth.
     pub places: Vec<Place>,
-    /// Its layout's paths, each its points, that a road's figure walks between places.
+    /// Its layout's paths, each its points, that a quest's figure walks between places.
     pub paths: Vec<Vec<[f64; 2]>>,
     /// In a harbour, where its ships lie (`layout::seat::Seating::moorings`): each her middle and the bearing her bow
     /// points, the first at its quay, the rest at anchor.
@@ -460,7 +460,7 @@ mod tests {
     }
 
     #[test]
-    fn a_laid_node_names_its_areas_and_its_runs_as_places_for_the_houses_roads() {
+    fn a_laid_node_names_its_areas_and_its_runs_as_places_for_the_houses_quests() {
         let layout = world::layout::parse(SQUARE).unwrap();
         let brief = r#"{ "glade": { "theme": "", "areas": [{ "kind": "camp", "name": "The Camp" }] } }"#;
         let builders = Builders { briefs: Briefs::parse(brief).unwrap(), ..Builders::default() };

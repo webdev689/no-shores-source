@@ -47,6 +47,6 @@ test('a story lane’s task counts along every story quest’s one after another
   const before = QUESTS[first - 1]?.tasks.length ?? 0;
   assert.equal(storyIndex(lane(first, 3)), 3);
   assert.equal(storyIndex(lane(place('tollhaven'), 1)), before + 1, 'the way over, after the first story');
-  assert.equal(storyIndex(lane(place('house'), 0)), undefined, 'a road is no story');
+  assert.equal(storyIndex(lane(place('house'), 0)), undefined, 'the opening is no story');
   assert.equal(storyIndex(null), undefined);
 });

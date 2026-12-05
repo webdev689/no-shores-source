@@ -253,7 +253,7 @@ fn a_character_kept_before_the_quest_log_reads_on_the_houses_with_no_gift_and_a_
 }
 
 fn object_keys(character: &Character) -> Vec<String> {
-    character.quests.roads.keys().cloned().collect()
+    character.quests.places.keys().cloned().collect()
 }
 
 #[test]
@@ -346,7 +346,7 @@ fn the_lessons_hold_no_save_back_and_stop_no_pledge() {
     assert_eq!(task(&character), Some("your-ship"));
     assert!(character.ask(word(&character, "harbourmaster"), SOCIAL, &DICE).is_ok());
     assert_eq!(task(&character), Some("learn-the-helm"));
-    // A pledge midway through a lesson is taken: the houses' roads are walked from then on.
+    // A pledge midway through a lesson is taken: the houses' quests are walked from then on.
     assert!(character.ask(Ask::Pledge { faction: 1 }, SOCIAL, &DICE).is_ok());
     assert!(character.quest_now().is_some_and(|(quest, _)| quest != opening));
 }

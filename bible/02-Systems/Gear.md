@@ -179,7 +179,7 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   span less than one rank's step, so a higher rank always pays more, whatever the kinds, at every level and tier.
 - **XP.** A kill's XP goes to every player who struck the foe in its last 10 s, a tenth more with Scholar worn; for
   each, to the loadout whose blow last landed and to every armour piece worn. Every deed's XP (a kill, a clear, a
-  chest, a sinking, a bounty, the day's and the week's clears, a road's task) also grows the worn Art and, while its
+  chest, a sinking, a bounty, the day's and the week's clears, a quest's task) also grows the worn Art and, while its
   cape is worn, the faction pledged, before Scholar's share (`earn_play_xp`). An item stops earning at its
   last column. Past level 20, each 20,000 XP grows a Fruit of Dagon, used from the inventory: one gives every piece
   worn (the loadouts, the armour and the cloak, never a ship's module or a horse) 5,000 XP each, up to its last column,

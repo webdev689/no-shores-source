@@ -182,7 +182,7 @@ export function questCardNode(
   };
 }
 
-/** The quest's tile, `size` pixels a side, framed in gold: a house's road shows its house's emblem, any other quest
+/** The quest's tile, `size` pixels a side, framed in gold: a house's quest shows its house's emblem, any other quest
  *  the mark of the keeper who offers it. */
 export function questTileNode(quest: QuestLine, offer: Offer, size: number): Node {
   const house = factions.factions.find((faction) => faction.id === quest.faction);

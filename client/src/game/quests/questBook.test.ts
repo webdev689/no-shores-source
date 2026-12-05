@@ -24,7 +24,7 @@ import {
 } from './questBook.ts';
 import { bookCard } from './questCard.ts';
 
-// The roads are written by their story's own hand and change: these tests read what they expect from the file.
+// The quests are written by their story's own hand and change: these tests read what they expect from the file.
 
 /** The place of a quest by its id, counted from 1; of a task in it by its id; and that task's goals. */
 const questOf = (id: string): number => QUESTS.findIndex((quest) => quest.id === id) + 1;
@@ -47,10 +47,10 @@ const onTask = (quest: number, task: number, counts: number[] = [], more: Partia
   ...more,
 });
 
-/** The first task of a road whose goals hold one of `kind`, and that goal's place among them. */
+/** The first task of a quest whose goals hold one of `kind`, and that goal's place among them. */
 function stepOf(quest: number, kind: string): { task: number; goal: number } {
   const task = QUESTS[quest - 1]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === kind)) ?? -1;
-  assert.ok(task >= 0, `a ${kind} step on road ${quest}`);
+  assert.ok(task >= 0, `a ${kind} step on quest ${quest}`);
   return { task, goal: goalsOf(quest, task).findIndex((goal) => goal.kind === kind) };
 }
 
@@ -145,18 +145,18 @@ test("the held map marks each node the task's goals name", () => {
     { kind: 'reach', node: 'gullwing-vale', place: 'Weir Mill', text: 'Weir Mill' },
     { kind: 'reach', node: 'saltgrass-downs', place: 'Saltgrass', text: 'Saltgrass' },
   ];
-  const road = QUESTS[STORM - 1] as unknown as { tasks: unknown[] };
-  road.tasks.push({ id: 'two-nodes', task: 'Two nodes', goals });
+  const storm = QUESTS[STORM - 1] as unknown as { tasks: unknown[] };
+  storm.tasks.push({ id: 'two-nodes', task: 'Two nodes', goals });
   try {
     const both = onTask(STORM, taskOf(STORM, 'two-nodes'));
     assert.deepEqual(goalNodes(both), ['gullwing-vale', 'saltgrass-downs']);
   } finally {
-    road.tasks.pop();
+    storm.tasks.pop();
   }
   assert.deepEqual(goalNodes(onTask(1, 0)), [], 'the opening names none');
 });
 
-test('a step says its scenes in order: each task done, then the task now begun; a road finished; never a begin', () => {
+test('a step says its scenes in order: each task done, then the task now begun; a quest finished; never a begin', () => {
   const walk = (quest: number, task: number, done: number[] = [0, 0, 0, 0]) => ({ quest, task, done });
   const tasks = QUESTS[STORM - 1]?.tasks ?? [];
   const sceneList = (...scenes: (string | undefined)[]) => scenes.filter((scene) => scene !== undefined);
@@ -170,9 +170,9 @@ test('a step says its scenes in order: each task done, then the task now begun; 
   assert.deepEqual(linesBetween(walk(1, 1), walk(STORM, 0, [1, 0, 0, 0])), [], 'pledged: the begin is the watch’s');
   const home = tasks.length - 1;
   assert.deepEqual(linesBetween(walk(STORM, home), walk(0, 0, [1, 1, 0, 0])), sceneList(tasks[home]?.end), 'done');
-  assert.deepEqual(linesBetween(walk(LAMP, 2), walk(STORM, 5)), [], 'a switch back to a road part walked');
+  assert.deepEqual(linesBetween(walk(LAMP, 2), walk(STORM, 5)), [], 'a switch back to a quest part walked');
   const back = linesBetween(walk(LAMP, 1, [1, 0, 0, 0]), walk(STORM, 0, [1, 0, 0, 0]));
-  assert.deepEqual(back, [], 'a switch back to a road still on its first task');
+  assert.deepEqual(back, [], 'a switch back to a quest still on its first task');
   assert.deepEqual(beginOf(QUESTS[STORM - 1]!), sceneList(QUESTS[STORM - 1]?.begin, tasks[0]?.start));
 });
 
@@ -262,8 +262,8 @@ test('a quest offered by a keeper shows its offer at their counter, and the trac
   const acquired = onTask(opening, round, [1]);
   assert.equal(offeredAt(acquired, 'weaponsmith')?.acquired, true, 'shown acquired while it is walked');
   assert.equal(trackedOf(acquired)?.steps[0]?.done, true);
-  const road = onTask(STORM, 0, [], { offered: COUNTERS.stormcallers });
-  assert.equal(offeredAt(road, 'stormcallers')?.offer.story, 'stormBegin', 'a road from its leader, in their words');
+  const storm = onTask(STORM, 0, [], { offered: COUNTERS.stormcallers });
+  assert.equal(offeredAt(storm, 'stormcallers')?.offer.story, 'stormBegin', 'a quest from its leader, in their words');
 });
 
 test("the Journal's hover card is the keeper's card: the task's objectives ticked, a done quest's all, a waiting one where to acquire it", () => {

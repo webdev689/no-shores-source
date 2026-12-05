@@ -25,16 +25,16 @@ fn on_it(defs: &QuestsDef) -> Character {
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
-    for (id, road) in &mut character.quests.roads {
-        road.done = id != "fixture-steps";
+    for (id, place) in &mut character.quests.places {
+        place.done = id != "fixture-steps";
     }
     character
 }
 
 fn counted(room: &Room, defs: &QuestsDef, player: PlayerId) -> u16 {
     let character = &room.player(player).expect("in").character;
-    assert!(character.now_in(defs, Lane::Road).is_some(), "still on the step");
-    character.counts_in(defs, Lane::Road)[0]
+    assert!(character.now_in(defs, Lane::House).is_some(), "still on the step");
+    character.counts_in(defs, Lane::House)[0]
 }
 
 /// A killing blow by the player at a fresh foe: an Art's spell, the Atheric chain, or a sword; after `helper`'s

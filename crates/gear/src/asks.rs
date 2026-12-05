@@ -162,7 +162,7 @@ pub enum Ask {
     Acquire {
         keeper: u8,
     },
-    /// Owns one of an Art's fragments by its place, for a choice a house's road gave: anywhere.
+    /// Owns one of an Art's fragments by its place, for a choice a house's quest gave: anywhere.
     ChooseFragment {
         art: u8,
         fragment: u8,

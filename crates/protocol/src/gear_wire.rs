@@ -100,7 +100,7 @@ pub const BUY_FURNITURE: u8 = 103;
 pub const BUY_FROM_SHAPE: u8 = 57;
 /// A keeper spoken with, by their number in `column` (`gear::quests::keeper_key`), at their counter.
 pub const SPEAK: u8 = 64;
-/// A fragment chosen for a choice a house's road gave: the Art in `column`, the fragment's place in `node`.
+/// A fragment chosen for a choice a house's quest gave: the Art in `column`, the fragment's place in `node`.
 pub const CHOOSE_FRAGMENT: u8 = 65;
 // 66 is unassigned: never reuse it.
 /// Acquires the quest walked from the keeper who offers it (`column`: the keeper's number, as `SPEAK`'s).

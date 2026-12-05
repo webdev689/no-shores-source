@@ -5,7 +5,7 @@
 
 use crate::Room;
 use crate::asks::{Asked, Counter, CounterKind, answer_code};
-use crate::quests::quests_tests::{joined, node_room, now, on_road, stand_at};
+use crate::quests::quests_tests::{joined, node_room, now, on_quest, stand_at};
 use gear::Ask;
 use gear::Character;
 use gear::asks::Refusal;
@@ -182,7 +182,7 @@ fn the_harbourmasters_asks_are_answered_at_the_harbourmasters_counter_alone() {
 fn a_houses_quest_not_yet_acquired_counts_nothing_until_its_leader_is_asked() {
     for faction in [1, 3] {
         let quest = quests().quests.iter().position(|quest| quest.faction == faction).expect("its quest");
-        let mut character = on_road(quest, 0);
+        let mut character = on_quest(quest, 0);
         character.quests.acquired.retain(|id| *id != quests().quests[quest].id);
         let mut room = node_room("underbough", &[]);
         let leader = Counter { kind: CounterKind::Faction(faction), at: [60.0, 0.0] };

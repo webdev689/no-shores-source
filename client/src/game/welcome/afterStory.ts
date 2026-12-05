@@ -169,7 +169,7 @@ export class AfterStory {
     return (this.welcome?.holding ?? false) || (this.call?.holding ?? false);
   }
 
-  /** Whether the roads' scenes wait their turn: while she speaks her welcome, and while Kerra's words or reel hold
+  /** Whether the quests' scenes wait their turn: while she speaks her welcome, and while Kerra's words or reel hold
    *  the view, though not as Kerra walks in (`KerraCall.roadsHeld`). */
   get roadsHeld(): boolean {
     return (this.welcome?.holding ?? false) || (this.call?.roadsHeld ?? false);
@@ -190,7 +190,7 @@ export class AfterStory {
     return this.call?.after;
   }
 
-  /** A scene of the roads was said: the reel that follows it plays, if one does, said in a story mission's run
+  /** A scene of the quests was said: the reel that follows it plays, if one does, said in a story mission's run
    *  (`inRun`). */
   afterScene(scene: string, inRun: boolean): void {
     this.call?.afterScene(scene, inRun);

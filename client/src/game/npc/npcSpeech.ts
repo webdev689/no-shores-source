@@ -1,6 +1,6 @@
 // What a keeper says on their screen, as Destiny's vendors speak on theirs: their name over a line typed and voiced as
 // Speech types and voices every line (speech/typing.ts, speech/voice.ts). A line is their greeting, thanks or word for
-// a price not met (`keeperSays`), or a line of a scene the roads hand the screen (`sayInScreen`): a scene the keeper
+// a price not met (`keeperSays`), or a line of a scene the quests hand the screen (`sayInScreen`): a scene the keeper
 // says alone while their screen is open is said here, a line at a time, each held a while once typed. The line outlives
 // the frames drawn under it: each frame's band shows it where it stands, until the screen closes (`hush`). A screen
 // reader hears each line once, whole.

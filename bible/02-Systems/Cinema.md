@@ -218,7 +218,7 @@ A reel is content, in a story file's `reels`: who tells it, and its plates in or
 seconds, the framing it pans from and to (`[x, y, zoom]`: the view's middle as shares of the plate across and down,
 zoom 1 the whole plate but its overscan) and the lines said over it ([[Mission 1 as Claude Builds It]], "The
 introduction"). A talk plays one before its first line through its reel hook (`ReelPlayer.playReel`, [[Speech]]). A
-reel may also name the scene it follows (`after`: played once that scene of the roads is said where the player stands,
+reel may also name the scene it follows (`after`: played once that scene of the quests is said where the player stands,
 as Thule's orders follow Bailiff Hask's fall) and the scene said over it (`over`: that scene's lines typed and heard
 under its first plate in place of the plate's own, as Kerra reads the orders over their plate), so a reel of one plate
 with no lines of its own is a picture held under someone's words.

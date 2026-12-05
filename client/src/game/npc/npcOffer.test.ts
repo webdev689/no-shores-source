@@ -177,9 +177,9 @@ test("an acquired quest's tile keeps the focus from being lost when it is done, 
   frame();
   assert.ok(ui.boxOf('npc-quest-card'), 'opened');
   ui.focusOn('npc-quest');
-  // The opening done: the player walks a house's road, which she does not offer.
-  const ROAD = QUESTS.findIndex((quest) => quest.id === 'lamplighters') + 1;
-  regear({ quest: { ...QUEST, quest: ROAD, task: 0, counts: [] } });
+  // The opening done: the player walks a house's quest, which she does not offer.
+  const HOUSE_QUEST = QUESTS.findIndex((quest) => quest.id === 'lamplighters') + 1;
+  regear({ quest: { ...QUEST, quest: HOUSE_QUEST, task: 0, counts: [] } });
   frame();
   frame();
   assert.equal(ui.boxOf('npc-quest'), null, 'the tile gone with its quest');

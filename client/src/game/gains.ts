@@ -211,9 +211,9 @@ function takenGains(before: GearState, after: GearState): Gain[] {
   const [was, now] = [before.quest, after.quest];
   // The keeper offering the quest walked no longer waits, as `stepsBetween` tells its notice.
   const acquired = was && now && was.claimed !== false && now.claimed !== false && was.quest === now.quest;
-  const road = acquired && (was.offered ?? 0) > 0 && (now.offered ?? 0) === 0 ? now.quest - 1 : -1;
-  const quest = QUESTS[road];
-  const quests = quest ? [gain(`quest-${quest.id}`, quest.name, 1, { banner: pennantOf(road), bare: true })] : [];
+  const taken = acquired && (was.offered ?? 0) > 0 && (now.offered ?? 0) === 0 ? now.quest - 1 : -1;
+  const quest = QUESTS[taken];
+  const quests = quest ? [gain(`quest-${quest.id}`, quest.name, 1, { banner: pennantOf(taken), bare: true })] : [];
   const kept = new Set((before.athericBounties ?? []).map((bounty) => bounty.id));
   const atheric = athericCards(after.athericBounties)
     .filter((card) => !kept.has(card.id))

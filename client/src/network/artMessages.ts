@@ -11,7 +11,7 @@ type Point = readonly [number, number, number];
 /** The player's own Arts as the room last sent them: the Art worn (1 Storm, 2 Divine, 3 Shadow, 0 none), each Art's
  *  Core in the Arts' order (three slots, each a fragment's place in its Art's list or null), how far the Anima has
  *  charged and each Tenet recharged, 0 to 1 (1 ready), as the room's tick that sent them had it; and what each Art's
- *  road has earned in the Arts' order (1 the Art, 2 its first Tenet, 4 its second), none from a room that sends
+ *  quest has earned in the Arts' order (1 the Art, 2 its first Tenet, 4 its second), none from a room that sends
  *  none. */
 export interface ArtState {
   readonly art: number;
@@ -20,16 +20,16 @@ export interface ArtState {
   readonly tenets: readonly [number, number];
   readonly earned?: readonly number[];
   /** Whether a house's horde runs for the player (`quest_horde`), the room holding the worn Art unbounded: every
-   *  ability of it is cast, none locked, beside what its road has earned. */
+   *  ability of it is cast, none locked, beside what its quest has earned. */
   readonly lent?: boolean;
   /** How much longer the room takes to recharge each share (1.5 under a run's Trickle); 1 where unsaid. */
   readonly recharge?: number;
 }
 
-/** Every bit an Art's road earns: the Art and both its Tenets. */
+/** Every bit an Art's quest earns: the Art and both its Tenets. */
 export const ALL_EARNED = 0b111;
 
-/** What the road of the Art numbered `art` has earned, by `ArtState.earned`'s bits; all of it where the room has
+/** What the quest of the Art numbered `art` has earned, by `ArtState.earned`'s bits; all of it where the room has
  *  said nothing of it, so nothing is locked the room may allow. */
 export const earnedOf = (state: ArtState | null | undefined, art: number): number =>
   state?.earned?.[art - 1] ?? ALL_EARNED;

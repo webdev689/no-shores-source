@@ -10,8 +10,8 @@ import { hideSeaHud, openSeaOf, seaPlace, type SeaHudState, seaShipMarks, showSe
 import type { WaterNamed } from './seaHostiles.ts';
 import type { Point2 } from '../overworld/ground.ts';
 
-/** The roads as a sea display with no quest walked reads them. */
-const ROADS = {
+/** The quests as a sea display with no quest walked reads them. */
+const QUESTING = {
   quests: { guide: () => ({ at: null, notes: [] }), tracked: null },
   chart: { nodes: [], layouts: [] },
   past: true,
@@ -123,7 +123,7 @@ test("in a fight the readout stands over the sea: the ship's plate, rose, card a
       sighted: null,
     }) as unknown as Sea;
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
-  const state = { ...ROADS, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  const state = { ...QUESTING, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   const show = (deck: unknown) =>
     showSeaHud(hud as unknown as Hud, sea(deck), shown as unknown as SeaFrame, state as unknown as SeaHudState);
   show(null);
@@ -165,7 +165,7 @@ test("in a fight the hints are the fight's keys alone, as on foot, and the sea's
   } as unknown as Sea;
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
   const notices = ['The Tithe Schooner joined the fight.'];
-  const state = { ...ROADS, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices };
+  const state = { ...QUESTING, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices };
   showSeaHud(hud as unknown as Hud, sea, shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.deepEqual(said['strip'], [stripOf('fight')]);
   assert.deepEqual(said['notices'], [['The Tithe Schooner joined the fight.', 'The Tithe Brig surrenders!']]);
@@ -185,7 +185,7 @@ test("on land the sea's own pieces go: the ships' plates, the sight, the readout
     },
   );
   hideSeaHud(hud as unknown as Hud);
-  assert.equal(said['tasks'], undefined, "the tracker is left to the land, which shows the roads' quest there");
+  assert.equal(said['tasks'], undefined, 'the tracker is left to the land, which shows the quest there');
   assert.deepEqual(said['shipBars']?.[0], [], "no ship's plate stands over the land");
   assert.deepEqual(said['seaPlayers']?.[0], [], "no other player's ship's mark either");
   assert.equal(said['seaFight']?.[0], null);
@@ -218,7 +218,7 @@ test('a travel the room ends at once, as a fight met does, lifts its veil the ne
       passage: { sailing: false, speed: 0 },
     }) as unknown as Sea;
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
-  const state = { ...ROADS, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  const state = { ...QUESTING, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   for (const travelling of [{ fade: { veil: 'Sailing for The Elmwater' } }, null, null])
     showSeaHud(hud as unknown as Hud, sea(travelling), shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.deepEqual(veils, ['Sailing for The Elmwater', null]);
@@ -264,7 +264,7 @@ test("the compass gives the ship's way in knots: a voyage's as it sails, none at
     focus: [x, 0],
   });
   const state = (clock: number) => ({
-    ...ROADS,
+    ...QUESTING,
     landing: false,
     onSea: true,
     region: 'The sea',
@@ -337,7 +337,7 @@ test("other players' ships wear their marks out of a fight, and none while the v
     }) as unknown as Sea;
   const players = [{ id: 2 }];
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], players, focus: [0, 0] };
-  const state = { ...ROADS, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  const state = { ...QUESTING, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   for (const helmView of [false, true])
     showSeaHud(hud as unknown as Hud, sea(helmView), shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.deepEqual(shownPlayers, [players, []]);
@@ -368,9 +368,9 @@ test("in the Harbourmaster's hulk's fight the tracker keeps the quest; in any ot
       sighted: { others: [], hostiles: [], hulk },
     }) as unknown as Sea;
   const lesson = { title: 'A House of Your Own', task: 'Learn the helm', steps: [] };
-  const roads = { ...ROADS, quests: { ...ROADS.quests, tracked: lesson } };
+  const tracking = { ...QUESTING, quests: { ...QUESTING.quests, tracked: lesson } };
   const shown = { shot: { eye: [0, 0, 10], yaw: 0, pitch: 0.3, fov: 1 }, marks: [], bars: [], focus: [0, 0], note: '' };
-  const state = { ...roads, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
+  const state = { ...tracking, landing: false, onSea: true, region: 'The sea', clock: 0, friendly: [], notices: [] };
   for (const hulk of [true, false])
     showSeaHud(hud as unknown as Hud, sea(hulk), shown as unknown as SeaFrame, state as unknown as SeaHudState);
   assert.equal(shownTasks[0], lesson, 'the lesson in the hulk’s fight');

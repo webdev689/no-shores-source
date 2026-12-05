@@ -1,5 +1,5 @@
-//! Every road's group, stood in full in its node as the bake lays it, even where its place's middle stands off the
-//! mesh. The bake runs here over the first landmass, whose patrol areas hold every road's groups, so this needs no
+//! Every quest's group, stood in full in its node as the bake lays it, even where its place's middle stands off the
+//! mesh. The bake runs here over the first landmass, whose patrol areas hold every quest's groups, so this needs no
 //! files the bake wrote.
 
 use super::*;
@@ -46,7 +46,7 @@ pub(crate) fn opened(node: &bake::NodeFile) -> Room {
 }
 
 #[test]
-fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
+fn every_quests_group_stands_in_full_within_its_place_in_its_node_as_baked() {
     let nodes = first_landmass();
     let mut stood = 0;
     for (key, goal) in crate::quests::quests_tests::every_goal() {
@@ -88,5 +88,5 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         );
         stood += 1;
     }
-    assert!(stood > 0, "the roads' groups");
+    assert!(stood > 0, "the quests' groups");
 }

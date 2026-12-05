@@ -252,7 +252,7 @@ function footNode(kind: KeeperKind, gear: GearState, look: KeeperLook, width: nu
 }
 
 /** What the keeper says as their screen first shows the player's gear: for a quest they offer waiting to be acquired,
- *  its story (but a quest's begin, which the roads say as it begins); for a word a quest asks of them, the ask, its
+ *  its story (but a quest's begin, which the quests say as it begins); for a word a quest asks of them, the ask, its
  *  lines said here as the room meets it; else their greeting. */
 function greet(context: MenuContext, kind: FigureKind): void {
   greeted = true;
@@ -260,7 +260,7 @@ function greet(context: MenuContext, kind: FigureKind): void {
   const offered = offeredAt(state, kind);
   const speaker = keeperOf(kind)?.speaker ?? '';
   const column = COUNTERS[kind];
-  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is, even while their road
+  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is, even while their own
   // quest still waits to be acquired.
   const atheric = athericTalkAt(context.gear.athericBounties, kind);
   if (offered && !offered.acquired) {
@@ -407,7 +407,7 @@ export function keeperScreen(
     motionReduced(),
     FIGURE_KEPT,
   );
-  // The Atheric quest they offer stands at the scroll's head, the whole body's width, a road's offer under it.
+  // The Atheric quest they offer stands at the scroll's head, the whole body's width, a house's quest offer under it.
   const view = { width, size: text, narrow: stage.narrow, waiting: pending !== null };
   const atheric = athericOfferNode(context.ui, context.gear, kind, COUNTERS[kind], ask, view);
   const offer = offerNode(context, kind, width, stage.narrow, ask, body);

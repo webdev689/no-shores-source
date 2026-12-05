@@ -54,13 +54,13 @@ fn waiting_at(place: &str) -> &'static QuestsDef {
     quests_with(&[quest.to_string()])
 }
 
-/// A character pledged with every road but the test's done, on the test's story.
+/// A character pledged with every quest but the test's done, on the test's story.
 fn on_it(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
     (character.story.prologue, character.allegiance.pledge) = (true, 1);
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
-    for (id, road) in &mut character.quests.roads {
-        road.done = id != "fixture-gate";
+    for (id, place) in &mut character.quests.places {
+        place.done = id != "fixture-gate";
     }
     character
 }
@@ -86,11 +86,11 @@ fn the_files_story_finds_its_way_down_coming_up_to_the_gate_and_the_mouths_guard
     let mut character = Character::starting();
     (character.story.prologue, character.allegiance.pledge) = (true, 1);
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
-    for (id, road) in &mut character.quests.roads {
-        road.done = id != "under-the-downs";
+    for (id, place) in &mut character.quests.places {
+        place.done = id != "under-the-downs";
     }
-    let road = character.quests.roads.get_mut("under-the-downs").expect("the story kept");
-    (road.task, road.counts) = ("the-way-down".to_owned(), vec![0]);
+    let place = character.quests.places.get_mut("under-the-downs").expect("the story kept");
+    (place.task, place.counts) = ("the-way-down".to_owned(), vec![0]);
     let mut room = town();
     let player = joined(&mut room, &character, [GATE[0] - 15.0, GATE[1]]);
     let task = |room: &Room| room.player(player).expect("in").character.now_in(defs, Lane::Story);

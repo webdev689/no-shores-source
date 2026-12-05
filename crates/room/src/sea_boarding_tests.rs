@@ -233,18 +233,18 @@ fn a_boarded_deck_room_takes_the_seas_tier() {
     }
 }
 
-/// The test's road's task whose goal is a ship beaten at sea, how as `how` says (any where none), by its places.
+/// The test's quest's task whose goal is a ship beaten at sea, how as `how` says (any where none), by its places.
 fn sea_task(how: Option<&str>) -> (usize, usize) {
     let defs = crate::quests::quests_tests::defs();
     let quest = defs.quests.len() - 1;
     let task = defs.quests[quest].tasks.iter().position(|task| {
         task.goals.iter().any(|goal| matches!(&goal.goal, gear::quests::Goal::Sea(sea) if sea.how.as_deref() == how))
     });
-    (quest, task.expect("a sea task on the test's road"))
+    (quest, task.expect("a sea task on the test's quest"))
 }
 
-/// A character on the test's road at a sea task, kept by the sea for `player`, the sea reading the test's road.
-fn on_road(sea: &mut Sea, player: PlayerId, how: Option<&str>) {
+/// A character on the test's quest at a sea task, kept by the sea for `player`, the sea reading the test's quest.
+fn on_quest(sea: &mut Sea, player: PlayerId, how: Option<&str>) {
     let mut character = gear::Character::starting();
     character.allegiance.pledge = 1;
     let (quest, task) = sea_task(how);
@@ -253,8 +253,8 @@ fn on_road(sea: &mut Sea, player: PlayerId, how: Option<&str>) {
     sea.harbour.characters.insert(player, gear::Character::from_json(&character.to_json()).unwrap());
 }
 
-fn road(sea: &Sea, player: PlayerId) -> Option<(usize, usize)> {
-    sea.harbour.characters[&player].now_in(crate::quests::quests_tests::defs(), gear::quests::Lane::Road)
+fn walked(sea: &Sea, player: PlayerId) -> Option<(usize, usize)> {
+    sea.harbour.characters[&player].now_in(crate::quests::quests_tests::defs(), gear::quests::Lane::House)
 }
 
 #[test]
@@ -263,18 +263,18 @@ fn a_ship_that_went_down_tells_each_who_fought_it_its_side_and_whether_it_struck
     let players: Vec<PlayerId> = (0..3).map(|_| sea.join()).collect();
     // A Tithe ship beaten any way, one boarded, and a Tithe ship beaten any way again.
     for (player, how) in players.iter().zip([None, Some("board"), None]) {
-        on_road(&mut sea, *player, how);
+        on_quest(&mut sea, *player, how);
     }
     let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
     let tithe = crate::hostiles::Hostile::standing(1, 7, commission, [0.0, 0.0], 0.0, false);
     let sank = |hostile, struck| Sank { hostile, at: [0.0, 0.0], players: players.clone(), wind: [0.0; 2], struck };
     sea.after_fights(Vec::new(), &[sank(tithe, true)]);
-    let roads: Vec<_> = players.iter().map(|player| road(&sea, *player)).collect();
+    let walked: Vec<_> = players.iter().map(|player| walked(&sea, *player)).collect();
     let past = |how: Option<&str>, by: usize| {
         let (quest, task) = sea_task(how);
         Some((quest, task + by))
     };
-    assert_eq!(roads, [past(None, 1), past(Some("board"), 0), past(None, 1)], "struck: not boarded");
+    assert_eq!(walked, [past(None, 1), past(Some("board"), 0), past(None, 1)], "struck: not boarded");
     assert!(sea.harbour.changed.contains(&players[0]), "its gear goes out");
 }
 
@@ -282,7 +282,7 @@ fn a_ship_that_went_down_tells_each_who_fought_it_its_side_and_whether_it_struck
 fn a_tithe_ships_deck_taken_tells_its_boarder_it_was_boarded() {
     let mut sea = super::tests::sea();
     let player = sea.join();
-    on_road(&mut sea, player, Some("board"));
+    on_quest(&mut sea, player, Some("board"));
     sea.course_anywhere(player, &[[50_000.0, 50_000.0]], 10).unwrap();
     let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
     let standing = crate::hostiles::Hostile::standing(1, 7, commission, [50_000.0, 49_980.0], 0.0, true);
@@ -304,7 +304,7 @@ fn a_tithe_ships_deck_taken_tells_its_boarder_it_was_boarded() {
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
     let (quest, task) = sea_task(Some("board"));
-    assert_eq!(road(&sea, player), Some((quest, task + 1)), "the Tithe ship boarded and taken");
+    assert_eq!(walked(&sea, player), Some((quest, task + 1)), "the Tithe ship boarded and taken");
 }
 
 #[test]

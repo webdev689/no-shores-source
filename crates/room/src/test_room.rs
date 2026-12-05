@@ -48,12 +48,12 @@ impl Room {
         }
         character.quests = std::mem::take(&mut character.quests).kept_in(defs);
         for id in before {
-            if let Some(road) = character.quests.roads.get_mut(id) {
-                road.done = true;
+            if let Some(place) = character.quests.places.get_mut(id) {
+                place.done = true;
             }
         }
-        if let Some(road) = character.quests.roads.get_mut(&story.id) {
-            (road.task, road.counts, road.done) = (at.id.clone(), vec![0; at.goals.len()], false);
+        if let Some(place) = character.quests.places.get_mut(&story.id) {
+            (place.task, place.counts, place.done) = (at.id.clone(), vec![0; at.goals.len()], false);
         }
         character
     }

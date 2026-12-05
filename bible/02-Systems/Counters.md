@@ -67,12 +67,12 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   the player holds, its own picture), named by a card. The menu's
   banner is left out and the screen stands to the window's edges. Under the crest, in a scroll of its own, the Atheric
   quest they offer at the scroll's head (the Armorsmith the Reefwall from level 22, the Mage Deepwatch from 24, to one
-  who neither holds it nor has finished it: `athericOfferNode`), laid as a road's offer is: its card with every step to
+  who neither holds it nor has finished it: `athericOfferNode`), laid as a quest's offer is: its card with every step to
   come and Take at its foot (ask 105, which the room answers by giving it; a word alone gives none; a focus on Take
   goes to the ware beside it once it is taken), and beside it the Atheric's name over a rule, the keeper's words of it
   in italics, and its tile framed in gold ([[Quests]], "Atheric quests"); then the quest they offer (below); the screen
-  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a road's talk
-  does, even while their road quest waits to be acquired; and their wares in rows under engraved headings, each a
+  of a keeper a held Atheric quest's talk or bring is said to tells the room the word as it opens, as a quest's talk
+  does, even while their house's quest waits to be acquired; and their wares in rows under engraved headings, each a
   gear tile held to buy, its price under it, red with "Not enough" when short, a card on hover or focus; a ware that
   cannot be asked for says why under its price (a level not reached, a pack full), and "Not enough" is only for one the
   room would sell. At the foot "Stock refresh" and the time to the next daily reset, 09:00 UTC, for the smiths, the
@@ -143,7 +143,7 @@ Mage", "Shape"). The room serves each ask only at its own counter ([[Gear]], "In
   of the price they say so ("Not yet, dear. Come back when you can. I'll be here."). Each line is a scene of
   `content/story/keepers.json`, said in turn, held to [[Dialogue]]. Where a quest asks a word of them, the screen asks
   it of the room as it opens in place of the greeting, and the goal's scene is said there; where they offer a quest
-  waiting to be acquired, they say its longer words (unless they are the quest's begin, which the roads say as it
+  waiting to be acquired, they say its longer words (unless they are the quest's begin, which the quests say as it
   begins). A scene the keeper says alone is said in their screen while it is open; any other waits for the dialogue
   box. Once typed whole, each line is read to a screen reader from a polite live copy, as every line of the dialogue
   box is; the currencies are read with their names.
