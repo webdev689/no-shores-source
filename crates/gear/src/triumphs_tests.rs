@@ -47,9 +47,8 @@ fn the_file_reads_with_ids_of_their_own_and_only_moments_the_rules_count() {
     );
     let ids: BTreeSet<&str> = triumphs().map(|triumph| triumph.id.as_str()).collect();
     assert_eq!(ids.len(), triumphs().count(), "no two triumphs share an id");
-    let kinds = [
-        "felled", "run", "seal", "breach", "garrison", "gathered", "road", "lore", "fish", "waves", "searched",
-    ];
+    let kinds =
+        ["felled", "run", "seal", "breach", "garrison", "gathered", "road", "lore", "fish", "waves", "searched"];
     for triumph in triumphs() {
         assert!(kinds.contains(&triumph.moment.as_str()), "{}: {}", triumph.id, triumph.moment);
         assert!(triumph.target > 0, "{}", triumph.id);
