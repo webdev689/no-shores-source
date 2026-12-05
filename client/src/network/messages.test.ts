@@ -12,7 +12,6 @@ import { floatsOf, startMovementRules } from '../rules/movementRules.ts';
 import { courseBytes, ordersBytes, walkBytes } from './courseMessages.ts';
 import { inputBytes, readFromRoom } from './messages.ts';
 import { fightViewOf, ordersNumbers } from './seaFight.ts';
-import { HEROIC, MARK, PUBLIC_KIND, PUBLIC_PHASE } from './publicMessages.ts';
 
 const target = (path: string) => builtFile(new URL(`../../../target/${path}`, import.meta.url));
 const built = (path: string) => readFile(target(path));
@@ -51,16 +50,17 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   const walk = { forward: 1, sideways: 0, yaw: 0.3, run: false, jump: false, letGo: false, mounted: false };
   for (let tick = 0; tick < 30; tick++) walked = rules.step(walked, walk);
   assert.equal(snapshot.tick, 1234n);
-  const read = snapshot.players.map(({ player, acknowledged, body, anim, frame, facing, standing }) => ({
-    seen: [player, acknowledged, anim, frame, facing, standing],
+  const read = snapshot.players.map(({ player, acknowledged, body, anim, frame, facing, standing, work }) => ({
+    seen: [player, acknowledged, anim, frame, facing, standing, work],
     body: floatsOf(body),
   }));
   assert.deepEqual(
     read.map((each) => each.seen),
     [
-      [7, 0, '', 0, 0, { kind: 'inside' }],
-      [9, 30, 'attack_sword', 4, 0.75, { kind: 'warned', ticks: 432 }],
+      [7, 0, '', 0, 0, { kind: 'inside' }, undefined],
+      [9, 30, 'attack_sword', 4, 0.75, { kind: 'warned', ticks: 432 }, 1],
     ],
+    'player 9 at a quarrying',
   );
   // The snapshot is player 9's: theirs crosses whole, and player 7's packed, each number within half a thousandth.
   assert.deepEqual(read[1]?.body, floatsOf(walked));
@@ -86,18 +86,7 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
   assert.deepEqual(brute.action, { kind: 'staggered', left: 30, cause: 'parried' });
   // The brute Exposed for 200 ticks and immune to a Charge for 90; the second player Veiled for 150 and Hasted for 30.
   assert.deepEqual(foe?.statuses, { expose: 200, charge: 0, chargeImmune: 90 });
-  assert.equal(foe?.name, 'The Warden of the Fissure', 'the name it stands under');
-  // A heroic Fissure in its second stage, eleven of fourteen shards set, the fissure and a shard carried by player 9.
-  const event = snapshot.public;
-  assert.deepEqual(
-    [event?.kind, event?.phase, event?.ticksLeft, event?.nextKind, event?.nextTicks, event?.ground],
-    [PUBLIC_KIND.fissure, PUBLIC_PHASE.running, 12_000, PUBLIC_KIND.raid, 25_200, [10, -20.5, 3.25]],
-  );
-  assert.deepEqual(
-    [event?.stage, event?.stages, event?.progress, event?.needed, event?.heroic, event?.bonus, event?.nextWaveTicks],
-    [2, 2, 11, 14, HEROIC.met, true, 1_500],
-  );
-  assert.deepEqual([event?.radius, event?.nextGround, event?.heroicTicks], [27.5, [140, 60, 4.5], 1_234]);
+  assert.equal(foe?.name, 'The Tithe Reeve', 'the name it stands under');
   // An Elite Dungeon's encounters (crates/protocol/src/encounter_wire_tests.rs ENCOUNTER): its Litany broken, its
   // Weighing running with the first of two plates held, its Ascent waiting; its Boss warded at one third.
   assert.deepEqual(snapshot.encounter, {
@@ -118,10 +107,6 @@ test('a welcome and a snapshot the server wrote read back to the bit', async () 
     furyTicks: 3_600,
     slamTicks: 90,
   });
-  assert.deepEqual(event?.marks, [
-    { kind: MARK.fissure, id: 0, at: [10, -20.5, 3.25], health: 0.25, state: 0 },
-    { kind: MARK.carried, id: 9, at: [12, -18, 3.5], health: 1, state: 0 },
-  ]);
   // A foe is no one's companion; the officer ashore beside player 9 is, named by their names' places.
   assert.equal(foe?.companion, null);
   assert.deepEqual(snapshot.foes[1]?.companion, { leader: 9, given: 2, family: 5, post: 4 });

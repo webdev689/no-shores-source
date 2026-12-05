@@ -25,8 +25,8 @@ function drawnBy(picture: Picture): string[] {
 test("a locked node's mark is a padlock drawn in its grey, no glyph a system's face would colour", () => {
   const ui = { clicked: () => false, hovered: () => false, focusOn: () => undefined } as unknown as Interface;
   const mark = {
-    id: 'tidewall-patrol',
-    kind: 'patrol',
+    id: 'tidewall-mission',
+    kind: 'mission',
     name: 'Tidewall',
     note: 'locked',
     x: 100,

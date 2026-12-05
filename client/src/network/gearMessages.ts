@@ -5,10 +5,11 @@ import { type ArtState, artsOf } from './artMessages.ts';
 import { type GearLetter, mailOf } from './mailMessages.ts';
 import { type QuestState, questOf, storyOf } from './questMessages.ts';
 import { FIND_ASKS, type FindState, findsOf } from './findMessages.ts';
+import { FOREST_ASKS, type ForestGearState, trekOf } from './forestMessages.ts';
+import { FISH_ASKS, type FishState, fishOf } from './fishMessages.ts';
 import { FURNITURE_ASKS, type FurnitureState, furnitureOf } from './furnitureMessages.ts';
-import { type PatrolState, patrolOf } from './patrolMessages.ts';
 import { LORE_ASKS, type LoreState, loreOf } from './loreMessages.ts';
-import { PASSAGE_ASKS, type PassageGearState, passagesOf } from './passageMessages.ts';
+import { type AthericGearState, athericBountiesOf } from './athericMessages.ts';
 import { type GearShip, shipOf } from './shipMessages.ts';
 import { columnsOf, itemOf } from './gearItems.ts';
 
@@ -42,10 +43,15 @@ export const ASKS = {
   dismiss: 60,
   train: 61,
   chooseOfficer: 62,
+  /** A node's act begun, by its number in `node`. */
   gather: 20,
-  /** One's chest from a public event opened, by its number among one's drops in `item`. */
-  openChest: 21,
-  /** A gather let go of before it is done: E released. */
+  /** A node's act said done (`node`), clean in `slot` 1, rough in 0: at its least time or after. */
+  gatherDone: 110,
+  /** The act under way half done, the tree creaking: the room hears it at once, answers no word and tells every
+   *  player. */
+  creak: 112,
+  // 21 stands for no ask, never to be given another.
+  /** A node's act let go of before it is done: E released, and nothing gathered. */
   stopGather: 67,
   grantVestige: 30,
   grantNamed: 31,
@@ -70,6 +76,10 @@ export const ASKS = {
   scavenge: 63,
   /** An Art, its number in `column`, set at `level` (1 to 5) owning all its fragments: the Test Ground's grant. */
   grantArtLevel: 42,
+  /** A life skill, its number in `column`, set at `level` (0 to 100); and every node worked stood again: the Test
+   *  Ground's grants. */
+  grantSkillLevel: 44,
+  grantNodesBack: 45,
   /** A faction's asks, its number in `column`: pledging, one of its wares (its place among them in `node`),
    *  collecting a package. */
   pledge: 50,
@@ -85,13 +95,12 @@ export const ASKS = {
   buyCosmetic: 56,
   /** One of Shape's wares of the week, by its place in `node` and in `item` the number the room sent as its `id`. */
   buyFromShape: 57,
-  /** The houses' roads: a keeper spoken with (`column` a house's number, or 10 the Mage, 11 the vault, 12 the
+  /** The houses' quests: a keeper spoken with (`column` a house's number, or 10 the Mage, 11 the vault, 12 the
    *  Armorsmith, 13 the Weaponsmith, 14 the Tailor, 15 the Tack, 16 the Harbourmaster), and a fragment chosen
    *  (`column` the Art, `node` the fragment's place in its Art's list). */
   speakWith: 64,
   chooseFragment: 65,
-  /** A puzzle's point used, by its place among its goal's points in `column`. */
-  usePoint: 66,
+  // 66 is unassigned: never reuse it.
   /** The quest walked acquired from the keeper who offers it, by their number in `column` as `speakWith`'s: at their
    *  counter. */
   acquire: 85,
@@ -105,9 +114,10 @@ export const ASKS = {
   takeLetter: 71,
   takeAllLetters: 72,
   ...LORE_ASKS,
-  ...PASSAGE_ASKS,
+  ...FOREST_ASKS,
   ...FIND_ASKS,
   ...FURNITURE_ASKS,
+  ...FISH_ASKS,
   /** A return to the player's ship, which the room answers (107 yes, or 103 its character not yet given it, 105
    *  fallen, 106 struck in the last ten seconds, 109 no ship kept yet) before the page leaves for the sea. */
   toShip: 73,
@@ -128,10 +138,7 @@ export const ASKS = {
   takeLodestone: 82,
   dropLodestone: 83,
   enterBreach: 84,
-  /** A fast travel to one of the node's landing zones, by its number in `node`, which the room answers (116 yes, or
-   *  as a return to the ship is refused, and 100 for a zone the node has not). */
-  fastTravel: 97,
-  takePatrol: 98,
+  // 97 and 98 are retired: never reused.
   /** A whistle for the player's horse, which the room hears at once and answers with no word (`horses.rs`). */
   whistle: 102,
   /** An Atheric ever held taken back out of the Compendium, by its catalogue id in `named`: anywhere. */
@@ -227,12 +234,12 @@ export interface GearVestige {
 export const AMMO_FULL = 720;
 
 /** What lies on the ground, by the gear message's numbers. */
-export const DROPPED = { vestige: 0, ammoBox: 1, chest: 3, item: 4 } as const;
+// 2 and 3 stand for no drop, never to be given another.
+export const DROPPED = { vestige: 0, ammoBox: 1, item: 4 } as const;
 
 /** A drop lying for the player: their number for it, a Vestige's or an item's rarity and slot, where it rests, what it
- *  is, where it was thrown from, the room's ticks it has still to fly, a chest's tier (1 won, 2 won with the bonus,
- *  3 heroic, 4 heroic with the bonus; 0 for anything else), whether it was poured out of a chest, and an item found as
- *  itself, the item. */
+ *  is, where it was thrown from, the room's ticks it has still to fly, whether it was poured out of a chest, and an
+ *  item found as itself, the item. */
 export interface GearDrop {
   readonly id: number;
   readonly rarity: number;
@@ -241,23 +248,28 @@ export interface GearDrop {
   readonly kind: number;
   readonly from: readonly [number, number, number];
   readonly flying: number;
-  readonly tier: number;
   readonly poured: boolean;
   readonly item?: GearItem;
 }
 
-/** A resource node standing that the player may still gather: its number in the room, where, and its resource. */
+/** A node standing that the player may still work: its number in the room, where (`z` its foot's height, a pond's or
+ *  a pool's its water's), the skill that works it (0 Forestry, 1 Quarrying, 2 Gathering, 3 Fishing), and its look:
+ *  the resource its pile pictures, or the tree, rock or shrub of its island's plan by its placement; neither for
+ *  water, drawn as nothing but the water it is. */
 export interface GearNode {
   readonly index: number;
   readonly x: number;
   readonly y: number;
-  readonly resource: number;
+  readonly z: number;
+  readonly skill: number;
+  readonly picture?: number;
+  readonly placement?: number;
 }
 
 /** A player's own gear, as the room sends it to them alone when it changes. `stocks` holds their Weapon and Armor
  *  Fragments, Weapon and Armor Essence and Fruit of Dagon; `answer` is their last ask's (0 done), `identified` the
  *  item a Vestige last opened to, `answered` how many asks have been answered. */
-export interface GearState extends LoreState, PassageGearState<GearItem>, FindState, PatrolState, FurnitureState {
+export interface GearState extends LoreState, AthericGearState, ForestGearState, FindState, FurnitureState, FishState {
   readonly xp: bigint;
   readonly level: number;
   readonly prestige: number;
@@ -305,7 +317,8 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   readonly collected?: readonly string[];
   /** The Ammo boxes they have walked over and taken in this room: a rise plays the ammo pickup. */
   readonly boxesTaken?: number;
-  /** The resources whose nodes they gather no more of, their stock full and no gather asked of them. */
+  /** The nodes standing for them, by number, that their full stock refuses: every material the node draws full, and
+   *  no gather of it asked of them. */
   readonly full?: readonly number[];
   /** Their Arts: the Art worn, each Art's Core, and the Anima's and Tenets' charge. */
   readonly arts?: ArtState;
@@ -333,11 +346,11 @@ export interface GearState extends LoreState, PassageGearState<GearItem>, FindSt
   /** The clock's day the room's word is of, each beginning at 09:00 UTC (`gear::clock::day_of`): the smiths' wares
    *  are its, and a smith's ware and a bounty's ask are asked by it, so the room refuses one shown before it turned. */
   readonly day?: number;
-  /** Where they stand on the houses' roads; none from a room that sends none. */
+  /** Where they stand on the houses' quests; none from a room that sends none. */
   readonly quest?: QuestState;
-  /** Where they stand on the story walked beside the road, read as the road is; none from a room that sends none. */
+  /** Where they stand on the story walked beside the house's quest, read alike; none from a room that sends none. */
   readonly story?: QuestState;
-  /** In a patrol, its dungeons' entrances, five numbers each: x, y, the ground's height, the model's yaw and which
+  /** At an Elite Dungeon's node, its entrances, five numbers each: x, y, the ground's height, the model's yaw and which
    *  of the six entrance models it is (0 to 5). */
   readonly dungeons?: readonly number[];
   /** Whether they have finished the prologue, as kept with their character. */
@@ -360,14 +373,13 @@ export interface GearBounty {
   readonly count: number;
   readonly held: boolean;
   readonly paid: boolean;
-  /** Where it counts: 0 on land, 1 at sea, 2 in dungeons, 3 in the passages. */
+  /** Where it counts: 0 on land, 1 at sea, 2 in dungeons. */
   readonly pool: number;
   /** Its short name, as its card heads it. */
   readonly name: string;
   /** Its tier, 1 to 3: it pays a first tier's pay, half again or twice that, rounded down. */
   readonly tier: number;
-  /** Its place on the board, which its take and turn-in ask by: the town's 0 to 5, then each faction's three, then
-   *  the passages' two (the town's) at 15 and 16. */
+  /** Its place on the board, which its take and turn-in ask by: the town's 0 to 5, then each faction's three. */
   readonly place: number;
   /** The faction that posts it, by its number, paying its reputation for the town's Aurem; 0 the town's. */
   readonly faction: number;
@@ -377,10 +389,10 @@ export interface GearBounty {
 
 export type { ActivityRecord } from './activityRecord.ts';
 
-/** Where a player stands with the factions and their Arts: the faction pledged (0 none); for each faction in
- *  content/gear/factions.json's order, the reputation earned and the packages it holds; for each Art in
+/** Where a player stands with the factions, their Arts and their life skills: the faction pledged (0 none); for each
+ *  faction in content/gear/factions.json's order, the reputation earned and the packages it holds; for each Art in
  *  content/arts/arts.json's order, its level (1 to 5), its XP toward the next and the fragments it owns, one bit each
- *  by place. */
+ *  by place; and each life skill's XP in all, Forestry, Quarrying, Gathering then Fishing (`game/skills.ts`). */
 export interface GearStanding {
   readonly pledge: number;
   readonly reputation: readonly number[];
@@ -388,6 +400,7 @@ export interface GearStanding {
   readonly artLevels: readonly number[];
   readonly artXp: readonly number[];
   readonly artOwned: readonly number[];
+  readonly skillXp: readonly number[];
 }
 
 /** No node chosen in a column, and no resource. */
@@ -434,7 +447,6 @@ export function gearOf(gear: Gear): GearState {
       kind: drop.kind(),
       from: [fromX, fromY, fromZ] as const,
       flying: drop.flying(),
-      tier: drop.tier(),
       poured: drop.poured(),
       ...(item ? { item: itemOf(item) } : {}),
     };
@@ -486,6 +498,7 @@ export function gearOf(gear: Gear): GearState {
       artLevels: Array.from(gear.artLevelsArray() ?? []),
       artXp: Array.from(gear.artXpArray() ?? []),
       artOwned: Array.from(gear.artOwnedArray() ?? []),
+      skillXp: Array.from(gear.skillXpArray() ?? []),
     },
     cosmetics: Array.from(gear.cosmeticsArray() ?? []),
     worn: { dye: gear.dye(), coat: gear.coat(), barding: gear.barding() },
@@ -519,19 +532,35 @@ export function gearOf(gear: Gear): GearState {
     bountyAurem: gear.bountyAurem(),
     mail: mailOf(gear, itemOf),
     ...loreOf(gear),
-    ...passagesOf(gear, itemOf),
+    ...athericBountiesOf(gear),
+    ...trekOf(gear),
     ...findsOf(gear),
     ...furnitureOf(gear),
-    ...patrolOf(gear),
+    ...fishOf(gear),
   };
 }
 
-/** The resource nodes standing for the player, from the message's four numbers each. */
+/** The pile picturing no resource, in a node's fourth number. */
+const NO_PICTURE = 255;
+
+/** The nodes standing for the player, from the message's seven numbers each: number, x, y, picture (255 for none),
+ *  skill, placement (-1 for none) and the height it stands at. */
 function nodesOf(numbers: readonly number[]): GearNode[] {
   const nodes: GearNode[] = [];
-  for (let start = 0; start + 3 < numbers.length; start += 4) {
-    const [index = 0, x = 0, y = 0, resource = 0] = numbers.slice(start, start + 4);
-    nodes.push({ index, x, y, resource });
+  for (let start = 0; start + 6 < numbers.length; start += 7) {
+    const [index = 0, x = 0, y = 0, picture = NO_PICTURE, skill = 0, placement = -1, z = 0] = numbers.slice(
+      start,
+      start + 7,
+    );
+    nodes.push({
+      index,
+      x,
+      y,
+      z,
+      skill,
+      ...(picture === NO_PICTURE ? {} : { picture }),
+      ...(placement < 0 ? {} : { placement }),
+    });
   }
   return nodes;
 }

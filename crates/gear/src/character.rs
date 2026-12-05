@@ -19,7 +19,7 @@ pub const VESTIGES_MOST: usize = 10;
 /// How many weapons, armour (cloaks with it) and Vestiges the vault holds.
 pub const VAULT_MOST: usize = 20;
 /// The most Aurem held.
-pub const AUREM_MOST: u32 = 50_000;
+pub const AUREM_MOST: u32 = 100_000;
 /// The most of any other material held.
 pub const STOCK_MOST: u16 = 999;
 /// The most Shapes held: a currency, as Aurem is, not a material.
@@ -157,7 +157,7 @@ pub struct Character {
     /// The dyes and bardings kept, and the one of each worn (`cosmetics.rs`).
     #[serde(default)]
     pub cosmetics: crate::cosmetics::Cosmetics,
-    /// Their place in every quest, and the fragment choices their roads gave (`quests.rs`).
+    /// Their place in every quest, and the fragment choices their quests gave (`quests.rs`).
     #[serde(default, deserialize_with = "crate::quests::lenient")]
     pub quests: crate::quests::QuestLog,
     /// The game's letters waiting at the mail counter, oldest first (`mail.rs`).
@@ -191,12 +191,18 @@ pub struct Character {
     /// Where they last left the overworld or a social space, to log back in there (`last.rs`); none before either.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last: Option<crate::last::Last>,
-    /// The dive under way in an island's passages, with its haul (`dive.rs`); none outside one.
+    /// The trip under way in a hub town's forest (`trek.rs`); none outside one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub passage: Option<crate::dive::Dive>,
+    pub trek: Option<crate::trek::Trek>,
+    /// What they keep of a hub town forest's week beside the trip: the dead searched, the questline (`forest_week.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub forest: Option<crate::forest_week::ForestWeek>,
     /// The Atheric bounties held and finished (`atheric_bounty.rs`).
     #[serde(default, skip_serializing_if = "crate::atheric_bounty::Bounties::is_empty")]
     pub atheric_bounties: crate::atheric_bounty::Bounties,
+    /// Each life skill's XP in all, in `skills::Skill::ALL`'s order (`skills.rs`).
+    #[serde(default, skip_serializing_if = "crate::skills::none_earned", deserialize_with = "crate::skills::kept_xp")]
+    pub skills: [u32; 4],
     /// The items found as themselves while the room lays what is found on the ground (`laying`), each with its foe's
     /// level: laid for their player, never kept here nor saved.
     #[serde(skip)]
@@ -207,6 +213,9 @@ pub struct Character {
     /// The unique pieces of furniture they have found, by id (`content/decor/unique.json`), never a count.
     #[serde(default, skip_serializing_if = "std::collections::BTreeSet::is_empty")]
     pub uniques: std::collections::BTreeSet<String>,
+    /// Their fish, each kind's biggest, and the rod's skins (`catches.rs`): none in a save from before them.
+    #[serde(default, skip_serializing_if = "crate::catches::Catches::is_empty")]
+    pub catches: crate::catches::Catches,
     /// The Ammo boxes walked over and taken in this room, which the page plays the ammo pickup by, never saved: the
     /// ammunition cannot tell, as a shot spent in the same tick hides what a box gave back.
     #[serde(skip)]
@@ -275,8 +284,8 @@ impl Character {
         character.arts = crate::arts::WornArts::mastered();
         for quest in crate::quests::quests().quests.iter() {
             if let Some(kept) = &quest.kept {
-                let road = crate::quests::Road { task: kept.clone(), ..crate::quests::Road::default() };
-                character.quests.roads.insert(quest.id.clone(), road);
+                let place = crate::quests::QuestPlace { task: kept.clone(), ..crate::quests::QuestPlace::default() };
+                character.quests.places.insert(quest.id.clone(), place);
             }
         }
         character.quests = std::mem::take(&mut character.quests).kept();
@@ -322,10 +331,13 @@ impl Character {
             left: None,
             errand: None,
             last: None,
-            passage: None,
+            trek: None,
+            forest: None,
             atheric_bounties: crate::atheric_bounty::Bounties::default(),
+            skills: [0; 4],
             furniture: std::collections::BTreeMap::new(),
             uniques: std::collections::BTreeSet::new(),
+            catches: crate::catches::Catches::default(),
             laid: None,
             boxes_taken: 0,
             testing: false,

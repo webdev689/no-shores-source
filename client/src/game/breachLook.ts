@@ -42,7 +42,7 @@ export function runSky(seconds: number): SkyLook {
   };
 }
 
-/** Under ground outside a run (a dungeon, a passage): the run's light with none of its sky, its colours the dark
+/** Under ground outside a run (a dungeon): the run's light with none of its sky, its colours the dark
  *  the scene is cleared to and no reach to fade into, so no reader of the sky glows red there. */
 export function undergroundSky(seconds: number): SkyLook {
   return { ...runSky(seconds), zenith: DARK_RGB, horizon: DARK_RGB, fogColour: DARK_RGB, darkM: 0 };

@@ -106,10 +106,8 @@ export interface WorldFrame {
   /** The room's count of the Ammo boxes the player has taken (null before their gear comes): a rise plays the
    *  pickup. */
   readonly boxesTaken: number | null;
-  /** Cues heard where something else happened (game/publicView.ts): a public event's beats, a Breach's moments. */
+  /** Cues heard where something else happened (game/placeView.ts): an Elite Dungeon's and a Breach's moments. */
   readonly heard?: readonly HeardSound[];
-  /** Riders who are no player: a road's escort on its horse (quests.ts `riders`). */
-  readonly riders?: readonly Rider[];
   /** Where its frame lies in the world, where the fight is on a deck of its own (a boarded ship's): every sound and
    *  the ear are placed through it, in the world the sea's sounds are heard in. */
   readonly laid?: Laid | null;
@@ -136,7 +134,7 @@ type Play = (audio: AudioContext, out: AudioNode, id: string, rate: number) => A
 const NEAR_M = 4;
 const FIGHT_LEVEL = 1.5;
 const MOST_M = 40;
-/** A public event's cues as they were: whole within 2 m, as recorded. */
+/** Cues heard where something else happened, as they were: whole within 2 m, as recorded. */
 const HEARD_NEAR_M = 2;
 /** Steps, a horse's too, as the third-person camera heard them, 2 m behind and 0.5 m over the head: whole within 2 m,
  *  and two-thirds as loud as recorded, as the feet were 3 m from it. */
@@ -145,7 +143,7 @@ const STEP_LEVEL = 2 / 3;
 const STEPS = /^(step|horse\.[a-z]+)\./;
 /** A cue heard whole is heard this far, metres: a toll or a bell across a Breach's space. */
 export const WHOLE_MOST_M = 160;
-/** A cue heard where something else happened (a public event's) holds its voice this long at most (seconds), fading
+/** A cue heard where something else happened (a Breach's moment) holds its voice this long at most (seconds), fading
  *  out over the last of it, so no long recording keeps a voice from the fight. */
 export const HEARD_MOST_S = 5;
 const HEARD_FADE_S = 0.5;
@@ -519,22 +517,22 @@ export class WorldSounds {
 }
 
 /** How near a cue is heard whole (metres) and how loud then, a share of its recording: a step as the third-person
- *  camera heard it, a public event's cue (`heard`) as it was, and a fight's louder and whole within a blow's reach. */
+ *  camera heard it, a cue heard where something else happened (`heard`) as it was, and a fight's louder and whole
+ *  within a blow's reach. */
 export function heardAs(cue: string, heard: boolean): { readonly near: number; readonly level: number } {
   if (STEPS.test(cue)) return { near: STEP_NEAR_M, level: STEP_LEVEL };
   return heard ? { near: HEARD_NEAR_M, level: 1 } : { near: NEAR_M, level: FIGHT_LEVEL };
 }
 
-/** A sound heard this frame, with whose it is (a fighter's number, null for none) and whether it is held short (a
- *  public event's). */
+/** A sound heard this frame, with whose it is (a fighter's number, null for none) and whether it is held short (one
+ *  heard where something else happened). */
 interface Heard extends HeardSound {
   readonly key: number | null;
   readonly short?: true;
 }
 
-/** Everyone as their horse is heard: the player by their walker, every other player as they are drawn, and every
- *  other rider as given. */
-function heardRiders({ fight, walker, others, riders = [] }: WorldFrame): Rider[] {
+/** Everyone as their horse is heard: the player by their walker, and every other player as they are drawn. */
+function heardRiders({ fight, walker, others }: WorldFrame): Rider[] {
   const own = { id: fight.player, feet: walker.feet, mounted: walker.mounted, boosting: walker.boosting ?? 0 };
-  return [own, ...ridersOf(others, fight.others), ...riders];
+  return [own, ...ridersOf(others, fight.others)];
 }

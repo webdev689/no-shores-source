@@ -112,7 +112,7 @@ export function deckNode(deck: Deck, name: string, side: number): NodeInfo {
   const spawn = railSpot(deck, side);
   return {
     id: 'deck',
-    kind: 'patrol',
+    kind: 'field',
     name,
     continent: '',
     ring: [

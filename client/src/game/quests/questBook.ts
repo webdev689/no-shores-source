@@ -1,20 +1,18 @@
-// The houses' roads and the story beside them as the page reads them (content/quests/quests.json), each lane's word
-// read alike: what the tracker shows of the quest walked (with a running clock, and a puzzle's points lit), the talk
-// goal a counter answers, the nodes the held map marks, a varied step's goal (a puzzle's, a ward's, an ambush's), and
-// the scenes each step of a road says. The rules judge every goal and give every reward; the page only shows.
+// The houses' quests and the story beside them as the page reads them (content/quests/quests.json), each lane's word
+// read alike: what the tracker shows of the quest walked (with a running clock, and a horde's foes left), the talk
+// goal a counter answers, the nodes the held map marks, a tail's goal, and the scenes each step of a quest says. The
+// rules judge every goal and give every reward; the page only shows.
 import book from '../../../../content/quests/quests.json' with { type: 'json' };
-import { FIGURE_STATES, type QuestState } from '../../network/questMessages.ts';
+import type { QuestState } from '../../network/questMessages.ts';
 import { missionOfGoal } from '../missions.ts';
 import type { Quest as Tracked, Step } from '../tasks.ts';
 
 /** A goal as the file writes it: its tracker words, its count (1 when left out), its kind, and what its kind names:
  *  the counter a `talk` goal speaks at (`to`), the scene said as it is met, the node and place a goal stands at, the
- *  places an `escort` or a `tail` walks between (`from`, `to`) and its figure (`who` a speaker, `foe` a roster type)
- *  with the line said as it first walks (`greet`), a `defend` goal's ward or its `horde`, a `puzzle`'s points and
- *  their `order`, a `race`'s checkpoints, the line said as it fails (`lost`, `late`, `seen`, `noticed`, `wrong`), an
- *  escort's `shout` as an ambush springs, its `mount` as it waits for the player to get on their horse and the coat of
- *  the horse it rides (`horse`), the slot a `buy` or a `wear` goal names, the act a `ride` or a `sail` lesson asks
- *  (`act`, a riding arrival's counter its `to`), and what it gives as it is met. The rest the rules read alone. */
+ *  places a `tail` walks between (`from`, `to`) and its figure (`who` a speaker, `foe` a roster type) with the line
+ *  said as it first walks (`greet`) and as it notices the player (`noticed`), the slot a `buy` or a `wear` goal
+ *  names, the act a `ride` or a `sail` lesson asks (`act`, a riding arrival's counter its `to`), and what it gives as
+ *  it is met. The rest the rules read alone. */
 export interface Goal {
   readonly kind: string;
   readonly text: string;
@@ -24,25 +22,14 @@ export interface Goal {
   readonly scene?: string;
   readonly node?: string;
   readonly place?: string;
-  readonly who?: string;
   readonly foe?: string;
-  readonly ward?: string;
-  readonly horde?: boolean;
-  readonly points?: readonly { readonly name: string }[];
-  readonly checkpoints?: readonly string[];
-  readonly lost?: string;
-  readonly late?: string;
-  readonly seen?: string;
   readonly noticed?: string;
-  readonly wrong?: string;
-  readonly shout?: string;
   readonly greet?: string;
-  readonly mount?: string;
-  readonly horse?: string;
-  readonly order?: readonly number[];
   readonly slot?: string;
   readonly types?: readonly string[];
   readonly rank?: string;
+  /** A kill goal's foes stood at its place as its task begins, each a roster type and its rank. */
+  readonly spawn?: readonly (readonly string[])[];
   readonly island?: string;
   /** A gather goal's resource, by its id (content/gear/resources.json); any where none is named. */
   readonly resource?: string;
@@ -84,8 +71,8 @@ export interface Offer {
   readonly story: string;
 }
 
-/** A quest: its name, its house (0 the opening), whether it is the story's, walked beside the road from the pledge,
- *  the scene said as it begins, its tasks in order, and the keeper who offers it, if one does. */
+/** A quest: its name, its house (0 the opening), whether it is the story's, walked beside a house's quest from
+ *  the pledge, the scene said as it begins, its tasks in order, and the keeper who offers it, if one does. */
 export interface QuestLine {
   readonly id: string;
   readonly name: string;
@@ -142,7 +129,7 @@ function waiting(quest: QuestLine, keeper: string): Task {
 /** The quest walked and its task now, with that task's goals' counts; while it waits to be acquired, a word with its
  *  keeper in its task's place (`waiting`), so the tracker, the marks and the keeper's pulse lead there. None for no
  *  quest or one the file (`quests`) lacks, and none from a word not on the player's own character (a room's starting
- *  character, before theirs is given). The road's word or the story's alike. */
+ *  character, before theirs is given). The house's quest's word or the story's alike. */
 export function walked(
   state: QuestState | null | undefined,
   quests: readonly QuestLine[] = QUESTS,
@@ -154,14 +141,23 @@ export function walked(
   return { quest, task, counts: task.goals.map((_goal, index) => (offered ? 0 : (state.counts[index] ?? 0))) };
 }
 
-/** The quests under way, by id: the road's walked, then the story's beside it, as the Journal shows them at their
- *  tasks. */
+/** The quests under way, by id: the house's quest walked, then the story's beside it, as the Journal shows them at
+ *  their tasks. */
 export function underWay(
   state: QuestState | null | undefined,
   story?: QuestState | null,
   quests: readonly QuestLine[] = QUESTS,
 ): string[] {
   return [walked(state, quests), walked(story, quests)].flatMap((now) => (now ? [now.quest.id] : []));
+}
+
+/** Whether a lane on the player's own character has reached the task `task` of the quest `quest`: at it or past it in
+ *  that quest, or the quest done. */
+export function storyReached(state: QuestState | null | undefined, quest: string, task: string): boolean {
+  const place = QUESTS.findIndex((each) => each.id === quest);
+  const taskAt = QUESTS[place]?.tasks.findIndex((each) => each.id === task) ?? -1;
+  if (!state || state.claimed === false || taskAt < 0) return false;
+  return state.done[place] === 1 || (state.quest === place + 1 && state.task >= taskAt);
 }
 
 /** Whether the goal at `index` of the task now is met. */
@@ -175,26 +171,17 @@ export function openGoals(state: QuestState | null | undefined): { readonly goal
   );
 }
 
-/** The kinds whose goal runs the task's clock: a race's time left, or the wait before a failed step (a ward lost, a
- *  quarry that noticed, the player seen) is tried again. An escort waits on no clock: it waits for the player. */
-const CLOCKED: ReadonlySet<string> = new Set(['race', 'defend', 'tail', 'unseen']);
-
-/** What an escort's step says under it while its figure waits for the player, near it, to get on their horse: that,
- *  or, `horsed` false (none worn in the Mount slot), where one is had. */
-export const MOUNT_NOTES = {
-  horsed: 'Get on your horse',
-  none: 'No horse worn: the Tack in Overlook gives one',
-} as const;
+/** The kinds whose goal runs the task's clock: the wait before a tail whose quarry noticed the player is tried
+ *  again. */
+const CLOCKED: ReadonlySet<string> = new Set(['tail']);
 
 /** What the tracker shows of the quest walked: its name, its task, and each goal's words with what is left of its
- *  count, ticked once met; the clock running beside the first unmet goal that runs it, a ward's health beside its
- *  defence while it stands, a horde's foes left of all of them beside it while it runs, a puzzle's points lit of all
- *  of them, and under an escort waiting for the player to mount what to do (`MOUNT_NOTES`). None while no quest is
- *  walked. The clock runs down `ran` seconds from the room's last word on it, never below none. */
+ *  count, ticked once met; the clock running beside the first unmet goal that runs it, and a horde's wave's foes left
+ *  of all of them beside it while it lends the Art. None while no quest is walked. The clock runs down `ran` seconds
+ *  from the room's last word on it, never below none. */
 export function trackedOf(
   state: QuestState | null | undefined,
   ran = 0,
-  horsed = true,
   quests: readonly QuestLine[] = QUESTS,
 ): Tracked | null {
   const now = walked(state, quests);
@@ -202,52 +189,21 @@ export function trackedOf(
   const clocked = now.task.goals.findIndex(
     (goal, index) => CLOCKED.has(goal.kind) && !met(goal, now.counts[index] ?? 0),
   );
-  const { points = [], clock, ward, horde, figures = [] } = state;
-  const mounting = figures.some((figure) => figure.state === FIGURE_STATES.mounting);
+  const { clock, horde } = state;
   const steps = now.task.goals.map((goal, index): Step => {
     const left = Math.max(0, most(goal) - (now.counts[index] ?? 0));
     const shown = { text: goal.text, done: left === 0 };
     if (left === 0) return shown;
     if (index === clocked && clock !== undefined && clock !== null)
       return { ...shown, clock: Math.max(0, clock - ran) };
-    if (goal.kind === 'defend' && ward) return { ...shown, share: ward.health };
-    if (goal.kind === 'escort' && mounting) return { ...shown, note: horsed ? MOUNT_NOTES.horsed : MOUNT_NOTES.none };
-    if (goal.kind === 'defend' && goal.horde && horde) return { ...shown, count: `${horde.left}/${horde.all}` };
-    if (goal.kind === 'puzzle' && points.length > 0)
-      return { ...shown, count: `${points.filter((point) => point.lit).length}/${points.length}` };
+    if (goal.kind === 'waves' && horde) return { ...shown, count: `${horde.left}/${horde.all}` };
     return most(goal) > 1 ? { ...shown, count: left } : shown;
   });
   return { name: now.quest.name, task: now.task.task, steps };
 }
 
-/** The task's first goal of `kind`, if it has one. */
-export function goalOf(state: QuestState | null | undefined, kind: string): Goal | null {
-  return walked(state)?.task.goals.find((goal) => goal.kind === kind) ?? null;
-}
-
-/** A puzzle's point as the page shows it: its name, its place among its goal's points, where it stands and whether
- *  it is lit. */
-export interface PuzzlePoint {
-  readonly name: string;
-  readonly index: number;
-  readonly x: number;
-  readonly y: number;
-  readonly lit: boolean;
-}
-
-/** The task's puzzle's points where the room stands them, each named by its goal; none where none stand, or from a
- *  word not on the player's own character. */
-export function puzzlePoints(state: QuestState | null | undefined): PuzzlePoint[] {
-  const goal = goalOf(state, 'puzzle');
-  const named = goal?.points ?? [];
-  return goal
-    ? (state?.points ?? []).map((point, index) => ({ name: named[index]?.name ?? 'the point', index, ...point }))
-    : [];
-}
-
-/** The line a goal says as it fails: a ward lost, a race late, seen, noticed, a wrong point. */
-export const failLine = (goal: Goal): string | undefined =>
-  goal.lost ?? goal.late ?? goal.seen ?? goal.noticed ?? goal.wrong;
+/** The line a goal says as it fails: a tail's quarry noticing the player. */
+export const failLine = (goal: Goal): string | undefined => goal.noticed;
 
 /** The quest the keeper at `counter` (a station's kind) offers, as their screen shows it: the quest walked, from the
  *  task its offer names, and whether it is acquired yet; its objectives are the tracker's. None while they offer none
@@ -280,7 +236,7 @@ export function buyAt(state: QuestState | null | undefined, counter: string): bo
   return now?.task.goals.some(open) ?? false;
 }
 
-/** The nodes the task's goals name, each once, which the held map marks: a story mission's run as the patrol zone its
+/** The nodes the task's goals name, each once, which the held map marks: a story mission's run as the town its
  *  mouth stands in. */
 export function goalNodes(state: QuestState | null | undefined): string[] {
   const nodeOf = (goal: Goal) => missionOfGoal(goal)?.node ?? goal.node;
@@ -288,7 +244,7 @@ export function goalNodes(state: QuestState | null | undefined): string[] {
   return [...new Set(named)];
 }
 
-/** Where a character stands on the roads, as far as their lines go: the quest walked and its task, and each quest
+/** Where a character stands on the quests, as far as their lines go: the quest walked and its task, and each quest
  *  done by place. */
 export interface Walked {
   readonly quest: number;

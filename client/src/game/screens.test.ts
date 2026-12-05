@@ -205,6 +205,21 @@ test('Appearance wears a piece kept with a click, refuses one not kept, and Esca
   assert.equal(ui.focusedId, 'appearance');
 });
 
+test('Appearance wears a rod skin bought, or the plain rod again, with a click on its row', () => {
+  const gear = { ...sampleGear(), rodSkins: [2], rodSkin: 2 };
+  const { click, open, asked } = menu(gear);
+  open('character');
+  click('appearance');
+  const rods = appearanceRows(gear).find((row) => row.kind === 'rod')?.tiles ?? [];
+  const [plain, bought, missing] = [rods[0], rods[2], rods[3]];
+  assert.ok(plain && bought && missing);
+  click(`${bought.kind}-${bought.id}`);
+  click(`${missing.kind}-${missing.id}`);
+  assert.equal(asked.length, 0, 'the skin worn, and one not bought, ask nothing');
+  click(`${plain.kind}-${plain.id}`);
+  assert.deepEqual(asked, [{ kind: ASKS.wearRodSkin, column: 0 }]);
+});
+
 test("the vault's cells move a piece across with a click", () => {
   const gear = sampleGear();
   const { click, open, asked } = menu(gear);
@@ -262,6 +277,7 @@ test("a faction's rise opens its choice of fragments, and Escape steps out of it
       artLevels: [1, 1, 1],
       artXp: [8000, 0, 0],
       artOwned: [0, 0, 0],
+      skillXp: [0, 0, 0, 0],
     },
   };
   const rise = rowsOf('stormcallers', gear)
@@ -284,7 +300,7 @@ test("a faction's rise opens its choice of fragments, and Escape steps out of it
   assert.equal(ui.boxOf('npc-rows'), null, 'then the screen closes');
 });
 
-test("an Art or a Tenet its road has not earned stands locked on the Art's screen, saying which road earns it", () => {
+test("an Art or a Tenet its quest has not earned stands locked on the Art's screen, saying which quest earns it", () => {
   const sample = sampleGear();
   const gear = { ...sample, arts: { ...sample.arts!, earned: [0b011, 0, 0] } };
   const { click, open, asked, labelOf } = menu(gear);
@@ -292,9 +308,9 @@ test("an Art or a Tenet its road has not earned stands locked on the Art's scree
   click('art-diamond');
   click('art-2');
   assert.deepEqual(asked, [], 'an Art not earned is refused before any ask');
-  assert.match(labelOf('art-2') ?? '', /not earned\. Earned on the Lamplighters' road\.$/);
+  assert.match(labelOf('art-2') ?? '', /not earned\. Earned on the Lamplighters' quest\.$/);
   assert.doesNotMatch(labelOf('art-1') ?? '', /not earned/);
-  assert.match(labelOf('spell-arcLash') ?? '', /not earned\. Earned on the Stormcallers' road\.$/, 'its second Tenet');
+  assert.match(labelOf('spell-arcLash') ?? '', /not earned\. Earned on the Stormcallers' quest\.$/, 'its second Tenet');
   assert.doesNotMatch(labelOf('spell-quicken') ?? '', /not earned/, 'its first, earned');
   assert.doesNotMatch(labelOf('spell-tempest') ?? '', /not earned/);
 });
@@ -324,17 +340,17 @@ test("a fragment choice waiting is offered on the Art's screen: its fragments no
   assert.equal(every.ui.boxOf('arts-choice'), null, 'every fragment owned: the room pays the choice in Aurem');
 });
 
-test("with no Art worn, the Character page says a house's road gives one, and the Arts' screen shows all three locked", () => {
+test("with no Art worn, the Character page says a house's quest gives one, and the Arts' screen shows all three locked", () => {
   const sample = sampleGear();
   const gear = { ...sample, arts: { ...sample.arts!, art: 0, earned: [0, 0, 0] } };
   const { ui, click, open, asked, labelOf } = menu(gear);
   open('character');
   assert.equal(labelOf('art-diamond'), `Art: none. ${NO_ART_WORDS}`);
-  assert.equal(NO_ART_WORDS, 'Pledge to a house; its road gives its Art.');
+  assert.equal(NO_ART_WORDS, 'Pledge to a house; its quest gives its Art.');
   click('art-diamond');
   assert.ok(ui.boxOf('arts-page'), "the Arts' screen opens");
   for (const art of ARTS) {
-    assert.match(labelOf(`art-${art.id}`) ?? '', /not earned\. Earned on the .+ road\.$/, `${art.name} locked`);
+    assert.match(labelOf(`art-${art.id}`) ?? '', /not earned\. Earned on the .+ quest\.$/, `${art.name} locked`);
     assert.doesNotMatch(labelOf(`art-${art.id}`) ?? '', /worn/, 'none worn');
   }
   click('art-1');

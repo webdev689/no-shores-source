@@ -5,7 +5,9 @@ import { button } from '../ui/controls.ts';
 import type { Drawing, Node } from '../ui/node.ts';
 import { colourOf } from '../ui/quads.ts';
 import type { Interface } from '../ui/ui.ts';
+import { inSentence } from '../inSentence.ts';
 import type { Difficulty } from './heldMap.ts';
+import type { Course } from './heldMapScene.ts';
 import { seasChoices } from './heldMapLaw.ts';
 
 const DIFFICULTY_WORDS: readonly (readonly [Difficulty, string, string])[] = [
@@ -31,6 +33,11 @@ const cardGround: Drawing = (renderer, box, scale, clip, fade) => {
   ])
     renderer.quads.add(edge, gold, clip);
 };
+
+/** The card's words for a course to the place named `name`: "Set a course for" it, the place's name as it stands
+ *  mid-sentence, where it can be sailed; else why not. */
+export const courseWords = (name: string, course: Course): string =>
+  course.ok ? `Set a course for ${inSentence(name)}` : course.why;
 
 /** What the card shows: its words, whether the course can be sailed, the seas picked and why each is shut (by tier,
  *  null where open), how far up the map stands, where the card's foot stands on the screen, and the sail's words. */
@@ -84,27 +91,6 @@ export function heldCardNode(ui: Interface, card: HeldCard, pick: (seas: Difficu
         ],
       },
       why !== null && { maxWidth: 520, text: { words: why, colour: TONES.ink }, through: true },
-    ],
-  };
-}
-
-/** On foot, the card for a landing zone picked on the land's map: its words and the press to fast travel there. */
-export function travelCardNode(
-  ui: Interface,
-  card: Pick<HeldCard, 'words' | 'lift' | 'at' | 'sail'>,
-  travel: () => void,
-): Node {
-  return {
-    id: 'held-travel-card',
-    gap: 14,
-    alignY: 'center',
-    padding: [8, 14],
-    opacity: card.lift,
-    draw: cardGround,
-    float: { to: 'screen', anchor: [0.5, 1], x: Math.round(card.at[0]), y: Math.round(card.at[1]) },
-    children: [
-      { text: { words: card.words, colour: TONES.ink, wrap: false }, through: true },
-      button(ui, 'held-travel', card.sail, travel, { role: 'primary', padding: [7, 14] }),
     ],
   };
 }

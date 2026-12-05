@@ -1,0 +1,772 @@
+{
+  "scenes": {
+    "kerraCheck": [
+      {
+        "who": "kerra",
+        "say": "There you are. I never told you my name, did I? Kerra Penrose."
+      },
+      {
+        "who": "kerra",
+        "say": "Before I ask anything of you, you ought to know what you've washed into."
+      }
+    ],
+    "kerraAsks": [
+      {
+        "who": "kerra",
+        "say": "So. The Tithe have men out on the Saltgrass Downs, digging."
+      },
+      {
+        "who": "kerra",
+        "say": "Day and night, with guards on it. That isn't like them."
+      }
+    ],
+    "kerraDig": [
+      {
+        "who": "kerra",
+        "say": "I don't know. Nobody does. They've opened up the old caves under the Downs."
+      },
+      {
+        "who": "kerra",
+        "say": "The Tithe take from ships. I've never known them to dig for anything."
+      }
+    ],
+    "kerraHask": [
+      {
+        "who": "kerra",
+        "say": "A bailiff called Hask. He's seized more ships than anyone in the Tithe."
+      },
+      {
+        "who": "kerra",
+        "say": "He's small, as the Tithe go. But his orders come from higher up."
+      }
+    ],
+    "kerraWhy": [
+      {
+        "who": "kerra",
+        "say": "Thule sank your ship. I didn't think you'd want to let that go."
+      },
+      {
+        "who": "kerra",
+        "say": "Whoever gives Hask his orders knows where Thule is."
+      }
+    ],
+    "kerraSends": [
+      {
+        "who": "kerra",
+        "say": "Go down there and find Hask. He's the bailiff running the dig."
+      },
+      {
+        "who": "kerra",
+        "say": "Bring me anything he's carrying. Papers especially. I'll be here."
+      }
+    ],
+    "downsTop": [
+      {
+        "who": "kerra",
+        "say": "That'll be their way in. Don't let the guards get word down below."
+      }
+    ],
+    "downsClear": [
+      {
+        "who": "kerra",
+        "say": "Good. Nobody got away to warn the ones below."
+      }
+    ],
+    "caveFirst": [
+      {
+        "who": "kerra",
+        "say": "Go down slowly. There's no telling how far those caves run."
+      }
+    ],
+    "heardFirst": [
+      {
+        "who": "digger",
+        "say": "That's another bucket full."
+      },
+      {
+        "who": "guard",
+        "say": "Send it up. He wants this cut through by morning."
+      },
+      {
+        "who": "digger",
+        "say": "Through to what?"
+      },
+      {
+        "who": "guard",
+        "say": "Don't ask me. It's in his orders, not mine."
+      }
+    ],
+    "firstPostCalls": [
+      {
+        "who": "guard",
+        "say": "Who's that up there?",
+        "kind": "bark"
+      }
+    ],
+    "caveFirstWon": [
+      {
+        "who": "kerra",
+        "say": "You hear that? Picks. They're still working further in."
+      }
+    ],
+    "heardSecond": [
+      {
+        "who": "guard",
+        "say": "Did he write you in the book?"
+      },
+      {
+        "who": "digger",
+        "say": "For the lamp I broke. A day's pay."
+      },
+      {
+        "who": "guard",
+        "say": "Keep your voice down, then. He hears everything."
+      },
+      {
+        "who": "digger",
+        "say": "Not from up here he doesn't."
+      }
+    ],
+    "secondPostCalls": [
+      {
+        "who": "guard",
+        "say": "Get their names!",
+        "kind": "bark"
+      }
+    ],
+    "caveSecondWon": [
+      {
+        "who": "kerra",
+        "say": "Ship's ribs holding the roof up? Then I'd like to know whose ship."
+      }
+    ],
+    "caveThird": [
+      {
+        "who": "kerra",
+        "say": "They've been at this a long time. Longer than I thought."
+      }
+    ],
+    "heardThird": [
+      {
+        "who": "digger",
+        "say": "Did you see the night lot come up?"
+      },
+      {
+        "who": "guard",
+        "say": "I saw. It's the cold, that's all."
+      },
+      {
+        "who": "digger",
+        "say": "Cold doesn't make a man shake like that."
+      },
+      {
+        "who": "guard",
+        "say": "It does down here. Eat something. You'll be fine."
+      }
+    ],
+    "thirdPostCalls": [
+      {
+        "who": "guard",
+        "say": "Bring a lamp! Here!",
+        "kind": "bark"
+      }
+    ],
+    "caveThirdWon": [
+      {
+        "who": "kerra",
+        "say": "Whatever they're after, they haven't got it out yet. That's something."
+      }
+    ],
+    "caveFourth": [
+      {
+        "who": "kerra",
+        "say": "They say it gets cold further down. It shouldn't, that deep."
+      }
+    ],
+    "heardFourth": [
+      {
+        "who": "guard",
+        "say": "The Reeve says nobody goes near the canvas."
+      },
+      {
+        "who": "digger",
+        "say": "I wasn't near it."
+      },
+      {
+        "who": "guard",
+        "say": "You were looking at it."
+      },
+      {
+        "who": "digger",
+        "say": "It's humming again. You must hear it."
+      },
+      {
+        "who": "guard",
+        "say": "I hear it. Eyes on the rock."
+      }
+    ],
+    "fourthPostCalls": [
+      {
+        "who": "guard",
+        "say": "Crossbows up front!",
+        "kind": "bark"
+      }
+    ],
+    "reeveComes": [
+      {
+        "who": "reeve",
+        "say": "Every one of you is docked a week for this."
+      }
+    ],
+    "caveFourthWon": [
+      {
+        "who": "kerra",
+        "say": "Hask won't be far now. Remember, anything he's carrying, I want it."
+      }
+    ],
+    "haskWakes": [
+      {
+        "who": "hask",
+        "say": "You're not one of mine. Who let you down here?"
+      },
+      {
+        "who": "hask",
+        "say": "Doesn't matter. Name, then. I'll want it for the book."
+      }
+    ],
+    "haskCalls": [
+      {
+        "who": "hask",
+        "say": "On me! Move!",
+        "kind": "bark"
+      }
+    ],
+    "haskFalls": [
+      {
+        "who": "hask",
+        "say": "We were nearly through."
+      },
+      {
+        "who": "kerra",
+        "say": "Is he down? Check his coat. There'll be papers."
+      }
+    ],
+    "kerraOrders": [
+      {
+        "who": "kerra",
+        "say": "Thule's own hand. The line he went over twice is where we go next."
+      },
+      {
+        "who": "kerra",
+        "say": "It doesn't say what they're digging for. Get some rest. I'll come find you."
+      }
+    ],
+    "kerraHarbour": [
+      {
+        "who": "kerra",
+        "say": "There you are. The line Thule went over twice names a harbour. Tollhaven."
+      }
+    ],
+    "kerraHarbourAsks": [
+      {
+        "who": "kerra",
+        "say": "Everything they dig out is crated there. I want to know where it goes."
+      }
+    ],
+    "kerraCrates": [
+      {
+        "who": "kerra",
+        "say": "Nobody's seen inside one. Nobody who's said, anyway."
+      },
+      {
+        "who": "kerra",
+        "say": "The Tithe count every nail through their hands. These they don't write down."
+      }
+    ],
+    "kerraWayOver": [
+      {
+        "who": "kerra",
+        "say": "Over the Downs. On the Weirland side there's a cut through the chalk."
+      },
+      {
+        "who": "kerra",
+        "say": "It comes out above the harbour. They watch it, so expect company."
+      }
+    ],
+    "kerraCalder": [
+      {
+        "who": "kerra",
+        "say": "A portreeve called Calder. He keeps the harbour's books and the harbour's guns."
+      },
+      {
+        "who": "kerra",
+        "say": "They say he fights his own fights. He won't call for help."
+      }
+    ],
+    "kerraSendsHarbour": [
+      {
+        "who": "kerra",
+        "say": "Follow the crates. See which ship takes them, and where she's bound."
+      },
+      {
+        "who": "kerra",
+        "say": "Don't wait for me. I'll find you when it's done."
+      }
+    ],
+    "downsOver": [
+      {
+        "who": "kerra",
+        "say": "That's the cut. The harbour's on the other side of it."
+      }
+    ],
+    "overClear": [
+      {
+        "who": "kerra",
+        "say": "None of them got away. Go on through, before they're missed."
+      }
+    ],
+    "harbourFirst": [
+      {
+        "who": "kerra",
+        "say": "Their tally yard comes first. Everything that comes in is counted there."
+      }
+    ],
+    "heardTallyYard": [
+      {
+        "who": "guard",
+        "say": "How many's that today?"
+      },
+      {
+        "who": "porter",
+        "say": "Forty-one. Forty-two with the one on the cart."
+      },
+      {
+        "who": "guard",
+        "say": "And none of them in the book."
+      },
+      {
+        "who": "porter",
+        "say": "Portreeve's orders. Count them, don't write them."
+      }
+    ],
+    "tallyYardCalls": [
+      {
+        "who": "guard",
+        "say": "Someone's in the yard!",
+        "kind": "bark"
+      }
+    ],
+    "tallyYardWon": [
+      {
+        "who": "kerra",
+        "say": "Counted and never written down. Someone wants no record of these. Keep going."
+      }
+    ],
+    "heardBondedStores": [
+      {
+        "who": "porter",
+        "say": "Mind that one. It's heavier than it looks."
+      },
+      {
+        "who": "guard",
+        "say": "They're all heavier than they look."
+      },
+      {
+        "who": "porter",
+        "say": "Cold, though. Put your hand on the lid."
+      },
+      {
+        "who": "guard",
+        "say": "I'm not putting my hand on anything. Seal it and stack it."
+      }
+    ],
+    "bondedStoresCalls": [
+      {
+        "who": "guard",
+        "say": "Shut the stores!",
+        "kind": "bark"
+      }
+    ],
+    "bondedStoresWon": [
+      {
+        "who": "kerra",
+        "say": "Tithe wax on every one. Leave them. We want to see where they go."
+      }
+    ],
+    "heardCraneWharf": [
+      {
+        "who": "calder",
+        "say": "Someone's loose in the yard. Double the stores and keep loading."
+      },
+      {
+        "who": "porter",
+        "say": "Aye, Portreeve."
+      },
+      {
+        "who": "calder",
+        "say": "Two more loads, then the last from the stores. She sails on the tide."
+      }
+    ],
+    "craneWharfCalls": [
+      {
+        "who": "guard",
+        "say": "On the wharf!",
+        "kind": "bark"
+      }
+    ],
+    "craneWharfWon": [
+      {
+        "who": "kerra",
+        "say": "That was Calder you heard. One more crate is coming out of the stores."
+      },
+      {
+        "who": "kerra",
+        "say": "Follow whoever carries it. Don't get close."
+      }
+    ],
+    "porterSets": [
+      {
+        "who": "porter",
+        "say": "Last one for the Cragmoor run. Mind the seal, he says."
+      }
+    ],
+    "porterAlarm": [
+      {
+        "who": "porter",
+        "say": "Thief! Someone's after the cargo!"
+      },
+      {
+        "who": "guard",
+        "say": "After them!"
+      }
+    ],
+    "porterAboard": [
+      {
+        "who": "calder",
+        "say": "That's the last of it. Stow it below and make ready to cast off."
+      },
+      {
+        "who": "kerra",
+        "say": "The battery's guns cover that quay. Silence them before you go near her."
+      }
+    ],
+    "heardBattery": [
+      {
+        "who": "guard",
+        "say": "Ship's making ready. Run them out?"
+      },
+      {
+        "who": "calder",
+        "say": "Run them out and keep them out. Nothing comes near her until she's clear."
+      }
+    ],
+    "batteryCalls": [
+      {
+        "who": "guard",
+        "say": "Up on the guns!",
+        "kind": "bark"
+      }
+    ],
+    "batteryReeve": [
+      {
+        "who": "reeve",
+        "say": "Hold them here. The Portreeve will want this one himself."
+      }
+    ],
+    "batteryWon": [
+      {
+        "who": "kerra",
+        "say": "The guns are quiet. Go. She's casting off."
+      }
+    ],
+    "calderWakes": [
+      {
+        "who": "calder",
+        "say": "No. Stand away, all of you. Nobody else is to touch this one."
+      },
+      {
+        "who": "calder",
+        "say": "The tide won't wait for either of us."
+      }
+    ],
+    "calderAboard": [
+      {
+        "who": "calder",
+        "say": "Enough. Cast off! Cast off!"
+      },
+      {
+        "who": "kerra",
+        "say": "He's aboard. Let him go."
+      },
+      {
+        "who": "calder",
+        "say": "Make sail for Cragmoor, and don't spare her!"
+      }
+    ],
+    "kerraAboard": [
+      {
+        "who": "kerra",
+        "say": "I've brought your ship round. I'll take the helm."
+      },
+      {
+        "who": "kerra",
+        "say": "Get aboard. We're not done with Calder yet."
+      }
+    ]
+  },
+  "talks": {
+    "kerraCheck": {
+      "reel": "expanse",
+      "ask": "kerraAsks",
+      "replies": [
+        {
+          "kind": "details",
+          "say": "Digging for what?",
+          "scene": "kerraDig"
+        },
+        {
+          "kind": "seek",
+          "say": "Who's in charge out there?",
+          "scene": "kerraHask"
+        },
+        {
+          "kind": "seek",
+          "say": "Why come to me?",
+          "scene": "kerraWhy"
+        },
+        {
+          "kind": "carry",
+          "say": "What do you want me to do?",
+          "scene": "kerraSends",
+          "ends": true
+        }
+      ]
+    },
+    "kerraHarbour": {
+      "ask": "kerraHarbourAsks",
+      "replies": [
+        {
+          "kind": "details",
+          "say": "What's in the crates?",
+          "scene": "kerraCrates"
+        },
+        {
+          "kind": "seek",
+          "say": "How do I get there?",
+          "scene": "kerraWayOver"
+        },
+        {
+          "kind": "seek",
+          "say": "Who runs Tollhaven?",
+          "scene": "kerraCalder"
+        },
+        {
+          "kind": "carry",
+          "say": "I'll go.",
+          "scene": "kerraSendsHarbour",
+          "ends": true
+        }
+      ]
+    }
+  },
+  "reels": {
+    "expanse": {
+      "who": "kerra",
+      "plates": [
+        {
+          "picture": "expanse",
+          "seed": 1,
+          "seconds": 11,
+          "from": [
+            0.5,
+            0.5,
+            0.84
+          ],
+          "to": [
+            0.47,
+            0.5,
+            1.14
+          ],
+          "lines": [
+            "You'll hear it called the Pale Expanse. Nine continents, and this sea between them.",
+            "Nobody I know remembers it being any other way."
+          ]
+        },
+        {
+          "picture": "coast",
+          "seed": 2,
+          "seconds": 10,
+          "from": [
+            0.42,
+            0.5,
+            1.12
+          ],
+          "to": [
+            0.58,
+            0.5,
+            1.12
+          ],
+          "lines": [
+            "People have always kept to the coast. Every land had its great port.",
+            "Ships went between them all the time. Trade, mostly. War, when it wasn't."
+          ]
+        },
+        {
+          "picture": "burned",
+          "seed": 3,
+          "seconds": 9,
+          "from": [
+            0.5,
+            0.54,
+            1.12
+          ],
+          "to": [
+            0.5,
+            0.5,
+            1.0
+          ],
+          "lines": [
+            "Now there's three left.",
+            "The others burned, or folk walked away from them and never came back."
+          ]
+        },
+        {
+          "picture": "changed",
+          "seed": 4,
+          "seconds": 11,
+          "from": [
+            0.5,
+            0.55,
+            1.0
+          ],
+          "to": [
+            0.52,
+            0.48,
+            1.22
+          ],
+          "lines": [
+            "And some didn't burn. Something happened to them. The streets, the people.",
+            "Sailors call what walks there now the Lattice. Keep well away from it."
+          ]
+        },
+        {
+          "picture": "charts",
+          "seed": 5,
+          "seconds": 11,
+          "from": [
+            0.46,
+            0.5,
+            1.1
+          ],
+          "to": [
+            0.54,
+            0.52,
+            1.02
+          ],
+          "lines": [
+            "Don't trust old charts, either. Sail by one and you'll find the coast's wrong.",
+            "Ask what happened and everyone tells it different. All of them swear to it."
+          ]
+        },
+        {
+          "picture": "tithe",
+          "seed": 6,
+          "seconds": 12,
+          "from": [
+            0.56,
+            0.45,
+            1.0
+          ],
+          "to": [
+            0.5,
+            0.44,
+            1.12
+          ],
+          "lines": [
+            "Then there's the Grey Tithe. You've already met them.",
+            "They stop any ship they please and take a tenth of what's aboard.",
+            "Say no, and they take the ship instead."
+          ]
+        },
+        {
+          "picture": "ledger",
+          "seed": 7,
+          "seconds": 8,
+          "from": [
+            0.5,
+            0.5,
+            1.2
+          ],
+          "to": [
+            0.5,
+            0.54,
+            1.05
+          ],
+          "lines": [
+            "They write it all down, too. Your name's probably in there already."
+          ]
+        },
+        {
+          "picture": "ports",
+          "seed": 8,
+          "seconds": 10,
+          "from": [
+            0.4,
+            0.5,
+            1.08
+          ],
+          "to": [
+            0.6,
+            0.5,
+            1.08
+          ],
+          "lines": [
+            "Sunspire's still standing, out past the sands. Rimeholt too, up in the cold.",
+            "The Tithe hold the water round both of them, though."
+          ]
+        },
+        {
+          "picture": "overlook",
+          "seed": 9,
+          "seconds": 12,
+          "from": [
+            0.5,
+            0.4,
+            1.0
+          ],
+          "to": [
+            0.56,
+            0.38,
+            1.12
+          ],
+          "lines": [
+            "And then there's here. Overlook won't give them a single coin.",
+            "You were headed here. That's why they sank you."
+          ]
+        }
+      ]
+    },
+    "orders": {
+      "who": "kerra",
+      "after": "haskFalls",
+      "over": "kerraOrders",
+      "plates": [
+        {
+          "picture": "orders",
+          "seed": 10,
+          "seconds": 9,
+          "from": [
+            0.5,
+            0.52,
+            0.84
+          ],
+          "to": [
+            0.52,
+            0.48,
+            0.98
+          ]
+        }
+      ]
+    }
+  }
+}

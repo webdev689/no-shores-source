@@ -3,6 +3,7 @@ import { FIGHTER_FLOATS, GLANCE_FLOATS, INTENT_FLOATS } from './fighters.ts';
 import { type Block, blockFloats } from './movementRules.ts';
 import { BrokenCourse, type LaidBox } from './brokenCourse.ts';
 import { exportsOf } from '../../../server/roomExports.ts';
+import { type FishingExports, type FishingRules, fishingOf } from './fishingRules.ts';
 
 /** The address of the room's rules a page serves under `base`. It names the protocol, which hashes the fight's
  *  layouts, so a cache never hands a new page an old `room.wasm`. */
@@ -75,11 +76,11 @@ const ORB_LEAD = 17;
 const ORB_FOE = 4;
 
 /** The combat crate's player tick and arms, running in WebAssembly: the same tick, to the bit, the room takes. */
-export interface CombatRules {
+export interface CombatRules extends FishingRules {
   readonly sizes: CombatSizes;
   /** Keeps these blocks as the course every later prediction moves on, less what lies broken (`setBroken`). */
   setCourse(blocks: readonly Block[]): void;
-  /** Keeps a patrol's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
+  /** Keeps a place's breakables, each the boxes of the course it is, every one standing (brokenCourse.ts). */
   setBreakables?(sets: readonly (readonly LaidBox[])[]): void;
   /** Keeps a node's window of the ground (its JSON, as the land's worker cuts it) for every later prediction to stand
    *  on, or open ground with none; false if the text is not ground. */
@@ -87,22 +88,25 @@ export interface CombatRules {
   /** Raises a boss's ring (its middle's x and y and its radius) on the node's ground predicted on, as the room's
    *  snapshot says it stands, or lets it fall with none; false where that ground is not a node's land. */
   setRing(ring: readonly [number, number, number] | null): boolean;
-  /** Keeps the dungeon an ask names (any ask `room_dungeon` reads: a patrol's by its number, an Elite Dungeon by its
+  /** Keeps the dungeon an ask names (any ask `room_dungeon` reads: an Elite Dungeon by its
    *  place, a seed and a style) as the ground every later prediction stands on, its jambs and pillars its own walls
    *  and the course empty, as the dungeon's room judges bodies; false if there is none. */
   setDungeon(ask: Readonly<Record<string, string | number>>): boolean;
-  /** Keeps the passage zone an ask names (`passageAsk`'s JSON: its island, week and zone) as the ground every later
-   *  prediction stands on, as its room stands bodies: under ground the Forge's floor and the pieces' solids, above
-   *  ground the hollow's heights and its blocks; false if the ask names no zone. */
-  setPassage(ask: string): boolean;
+  /** Keeps the block of a hub town's forest an ask names (`forestAsk`'s JSON: its hub town, week and depth; or a forest
+   *  mission's, `{ mission }` its id) as the ground every later prediction stands on, its tract's heights and blocks,
+   *  as its room stands bodies; false if the ask names no block. */
+  setForest(ask: string): boolean;
   /** Keeps a ship's deck, as its grid's numbers (`deckFloats`), for every later prediction to stand on in place of any
    *  ground; false if the numbers are not a grid. */
   setHeights(grid: readonly number[]): boolean;
   /** Keeps a Breach's run for every later prediction: open ground under its blocks as its room stands them at room tick
    *  `tick` with the seals `open` (a bit each), made anew only as a seal or a slab changes; true if it was. */
   setBreach(open: number, tick: number): boolean;
+  /** Keeps the room ticks every later prediction rides a dungeon's platforms between: the input before's and its own,
+   *  as the room reckons them (crates/room/src/dungeon_platforms.rs). */
+  setPlatformTicks(before: number, tick: number): void;
   /** Breaks down in the dungeon predicted on what the snapshot's bits say a hit broke there, and stands the rest
-   *  again (crates/room/src/breakables.rs), and in a patrol takes their boxes out of the course; false where the
+   *  again (crates/room/src/breakables.rs), and on other ground takes their boxes out of the course; false where the
    *  ground is no dungeon's. */
   setBroken(bits: readonly number[]): boolean;
   /** Stands every later prediction on the rim round a course laid over the sea, as the sea room holds its bodies
@@ -146,7 +150,7 @@ export interface CombatRules {
 /** A point in the world: x east, y south, z up, metres. */
 type Point3 = readonly [number, number, number];
 
-interface FightExports {
+interface FightExports extends FishingExports {
   readonly memory: WebAssembly.Memory;
   reserve(length: number): number;
   release(address: number, length: number): void;
@@ -154,9 +158,10 @@ interface FightExports {
   fighter_ground(address: number, length: number): number;
   fighter_ring(x: number, y: number, radius: number): number;
   fighter_dungeon(address: number, length: number): number;
-  fighter_passage(address: number, length: number): number;
+  fighter_forest(address: number, length: number): number;
   fighter_heights(address: number, length: number): number;
   fighter_breach(open: number, tick: number): number;
+  fighter_platforms(before: number, tick: number): void;
   fighter_broken(address: number, length: number): number;
   fighter_rim(address: number, length: number): number;
   fighter_predict(address: number, length: number): bigint;
@@ -212,6 +217,7 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
     lend(floatBytes(floats), (address) => exports.fighter_course(address, floats.byteLength));
   });
   return {
+    ...fishingOf(exports, lend, take),
     sizes,
     setCourse: (blocks) => course.setCourse(blocks),
     setBreakables: (sets) => course.setBreakables(sets),
@@ -230,10 +236,10 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
       const text = new TextEncoder().encode(JSON.stringify(ask));
       return lend(text, (address) => exports.fighter_dungeon(address, text.length)) === 1;
     },
-    setPassage: (ask) => {
+    setForest: (ask) => {
       course.forget();
       const text = new TextEncoder().encode(ask);
-      return lend(text, (address) => exports.fighter_passage(address, text.length)) === 1;
+      return lend(text, (address) => exports.fighter_forest(address, text.length)) === 1;
     },
     setHeights: (grid) => {
       course.forget();
@@ -244,6 +250,8 @@ export function startCombatRules(module: WebAssembly.Module | WebAssembly.Instan
       course.forget();
       return exports.fighter_breach(open >>> 0, Math.max(0, Math.floor(tick)) >>> 0) === 1;
     },
+    setPlatformTicks: (before, tick) =>
+      exports.fighter_platforms(Math.max(0, Math.floor(before)) >>> 0, Math.max(0, Math.floor(tick)) >>> 0),
     setBroken: (bits) => {
       course.setBroken(bits);
       const bytes = Uint8Array.from(bits);

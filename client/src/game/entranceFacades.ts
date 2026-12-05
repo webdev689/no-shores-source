@@ -20,15 +20,13 @@ export interface FacadeDoor {
   readonly seed: number;
 }
 
-/** What a facade wears: its style's wall, trim and floor pictures, and the climate's timber; and whether the Grey
- *  Tithe's works stand round it, as round a story mission's mouth (`titheWorks.ts`, laid by `entrancesModel`). */
+/** What a facade wears: its style's wall, trim and floor pictures, and the climate's timber. */
 export interface FacadeLook {
   readonly style: StyleKey;
   readonly wall: Picture;
   readonly trim: Picture;
   readonly floor: Picture;
   readonly timber: Picture;
-  readonly works?: boolean;
 }
 
 /** A facade's own frame: points given across the door (`across`, to its right as one faces it), out from it (`out`)
@@ -345,7 +343,6 @@ const FACADES: Readonly<Record<StyleKey, (frame: Frame, look: FacadeLook) => voi
   caverns: caveMouth,
   mines: adit,
   chalk: caveMouth,
-  barrow: mausoleum,
 };
 
 /** The frame a facade is laid in round `door`, into `mesh`, from `origin` (x, y): its points and its draws. */

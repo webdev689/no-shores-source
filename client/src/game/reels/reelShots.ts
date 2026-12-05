@@ -74,7 +74,7 @@ export async function reelShot(
   // A page played by touch, as a phone's says it is.
   if (hint?.touch) Object.assign(globalThis, { matchMedia: () => ({ matches: true }) });
   const screen = new Screen(stack, surface, () => now);
-  const story = (await import('../../../../content/story/underDowns.json')).default;
+  const story = (await import('../../../../content/story/actOne.json')).default;
   const cast = castOf((await import('../../../../content/story/cast.json')).default);
   const reels = reelsOf(story, PICTURE_KEYS);
   const kept = reels[key];

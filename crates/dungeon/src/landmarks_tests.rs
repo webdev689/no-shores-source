@@ -1,38 +1,14 @@
 use crate::{
-    CELL_M, Cell, Dungeon, EVERY_STYLE, LANDMARKS, PER_PATROL, PILLAR_HALF_M, Placed, SIDES, Side, of_patrol,
-    posts_for, turned, turned_box,
+    CELL_M, Cell, Dungeon, EVERY_STYLE, LANDMARKS, PILLAR_HALF_M, Placed, SIDES, Side, posts_for, turned, turned_box,
 };
 use std::sync::LazyLock;
 
-/// Every patrol's id, from the land's node files.
-fn patrols() -> Vec<String> {
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/../../content/world/land");
-    let mut ids = Vec::new();
-    for entry in std::fs::read_dir(folder).unwrap() {
-        let land: serde_json::Value =
-            serde_json::from_str(&std::fs::read_to_string(entry.unwrap().path()).unwrap()).unwrap();
-        for node in land["nodes"].as_array().into_iter().flatten() {
-            if node["kind"] == "patrol" {
-                ids.push(node["id"].as_str().unwrap().to_owned());
-            }
-        }
-    }
-    ids.sort();
-    ids
-}
-
-/// The dungeons the placement tests read: 2,000 seeds over the six styles, then every patrol's three.
+/// The dungeons the placement tests read: 2,000 seeds over the six styles.
 static DUNGEONS: LazyLock<Vec<Dungeon>> = LazyLock::new(|| {
     let seeds = (0..2000).map(|seed: u32| {
         Dungeon::forge(seed.wrapping_mul(2_654_435_761), EVERY_STYLE[seed as usize % EVERY_STYLE.len()])
     });
-    let patrols = patrols().into_iter().flat_map(|patrol| {
-        (0..PER_PATROL).map(move |number| {
-            let (seed, style) = of_patrol(&patrol, number);
-            Dungeon::forge(seed, style)
-        })
-    });
-    seeds.chain(patrols).collect()
+    seeds.collect()
 });
 
 /// How many landmarks a dungeon's blocks ask for.

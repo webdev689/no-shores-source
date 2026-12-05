@@ -80,9 +80,14 @@ kind's own layer, on dry ground whatever its growth or clearings say; its form, 
 from its point as a slot's are from its place. A planting may carry its own foot's height, turn and scale: it then
 stands on that foot, whatever the land under it, turned so and its drawn size scaled so; a sea island's trees,
 shrubs and grass are planted so, each where the island grew it ([[Islands]]), and so are a city's trees and bushes
-(Overlook's hub's beds, pots and planters, [[Cities]], [[The Hub's Plants Are the World's Low-Poly Ones]]): a tree as
-its climate's commonest tree, a bush as its
-commonest shrub (`client/src/game/cityPlants.ts`). A ground that does not grow
+(Overlook's hub's beds, pots and planters, [[Cities]], [[The Hub's Plants Are the World's Low-Poly Ones]]), and an
+explore hub's town's ([[Explore Hubs]]): a tree as its climate's commonest tree, a bush as its
+commonest shrub (`client/src/game/cityPlants.ts`). A planting grown twice its kind or more (a great oak's crown,
+3.3 times over) is a landmark, never thinned out with distance, ranked first among its form's; and any grown past its
+kind's largest makes the tile it stands in reach as many times higher over its plants' feet, and every tile held
+round the eye as much further past its edge, so no cull drops its crown while it shows. The ground's own plants of
+a layer keep their feet off those planted in it, in their tile, as low plants keep off tall ones' (a far tile's
+thinned-out plantings too, so it holds only plants the whole tile grows). A ground that does not grow
 (`grows: false`) stands only what is planted.
 
 ## The ground

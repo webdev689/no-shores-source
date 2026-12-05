@@ -199,7 +199,7 @@ test("a quest's node's mark over a ruin's moves out along the line between them,
   const lettering = layOut({
     ...ASK,
     places: [
-      { text: 'Saltpan Ruins', x: 303, y: 204, kind: 'patrol', chosen: false },
+      { text: 'Saltpan Ruins', x: 303, y: 204, kind: 'field', chosen: false },
       { text: 'Ruins of Windmere', x: 300, y: 200, kind: 'ruin', chosen: false },
     ],
   });
@@ -211,7 +211,7 @@ test("a quest's node's mark over a ruin's moves out along the line between them,
   assert.deepEqual([ruin.x, ruin.y], [300, 200], 'the ruin stands where it lies');
   const [away, down] = [node.x - 300, node.y - 200];
   assert.ok(Math.abs(away * 4 - down * 3) < 1e-6, `along the line from the ruin (${away}, ${down})`);
-  const [ruinBox, nodeBox] = [markBox('ruin', ruin.x, ruin.y, 1), markBox('patrol', node.x, node.y, 1)];
+  const [ruinBox, nodeBox] = [markBox('ruin', ruin.x, ruin.y, 1), markBox('field', node.x, node.y, 1)];
   assert.ok(!overlaps(ruinBox, nodeBox), 'clear of the ruin');
   assert.ok(Math.max(Math.abs(away), Math.abs(down)) >= 10 + 1.5, 'with a clear gap between them');
   assert.ok(Math.max(Math.abs(away), Math.abs(down)) < 10 + 1.5 + 0.5, 'by no more than the overlap and a clear gap');
@@ -223,8 +223,8 @@ test('a node between two marks clears both, and one on another mark takes a clea
     places: [
       { text: 'Sunspire', x: 100, y: 200, kind: 'port', chosen: false },
       { text: 'Ruins of Cairnwatch', x: 114, y: 200, kind: 'ruin', chosen: false },
-      { text: 'The Highwater Fells', x: 107, y: 200, kind: 'patrol', chosen: false },
-      { text: 'The Ochre Wastes', x: 300, y: 100, kind: 'patrol', chosen: false },
+      { text: 'The Highwater Fells', x: 107, y: 200, kind: 'field', chosen: false },
+      { text: 'The Ochre Wastes', x: 300, y: 100, kind: 'field', chosen: false },
       { text: 'Shrine of Tides', x: 300, y: 100, kind: 'shrine', chosen: false },
     ],
   });
@@ -243,7 +243,7 @@ test('a node between two marks clears both, and one on another mark takes a clea
 });
 
 test('a place the quest names keeps its ring through the layout', () => {
-  const place = { text: 'Saltgrass Downs', x: 100, y: 100, kind: 'patrol', chosen: false };
+  const place = { text: 'The Hollow', x: 100, y: 100, kind: 'field', chosen: false };
   const lettering = layOut({
     ...ASK,
     places: [
@@ -254,7 +254,7 @@ test('a place the quest names keeps its ring through the layout', () => {
   assert.deepEqual(
     lettering.letters.map((letter) => [letter.text, letter.quest === true]),
     [
-      ['Saltgrass Downs', true],
+      ['The Hollow', true],
       ['Elsewhere', false],
     ],
   );

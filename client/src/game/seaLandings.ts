@@ -7,14 +7,12 @@
 // ship docked sails out from its berth. And the confirmation's card, in the middle of the view.
 import type { Point2 } from '../overworld/ground.ts';
 import { coastPoint } from '../overworld/islandView.ts';
-import { nearestRegion, regionWords } from '../overworld/regions.ts';
-import { PHONE } from '../player/phone.ts';
+import { nearestRegion } from '../overworld/regions.ts';
+import { inSentence } from '../inSentence.ts';
 import type { Pick as Picked } from '../overworld/overworldPick.ts';
 import type { Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
-import { noKey, withKey } from './controls.ts';
-import { DIM } from './hudPieces.ts';
-import { footer, header, hudPress, said } from './hudParts.ts';
+import { askNode } from './hudPieces.ts';
 import { ISLANDS } from './hudLaw.ts';
 import { berthOf } from './berths.ts';
 import { type Berthed, Docking } from './docking.ts';
@@ -77,7 +75,7 @@ export function clickContext(
     // Judged where the ship would come in, the coast nearest the point, as the landing it asks is made there.
     regionOf: (point) => {
       const region = regions.length ? nearestRegion(regions, coastPoint(point, landmass.outline)) : null;
-      return region && { coast: regionWords(region.name), port: region === portRegion };
+      return region && { coast: inSentence(region.name), port: region === portRegion };
     },
   };
 }
@@ -215,40 +213,7 @@ export class SeaLandings {
   }
 }
 
-/** The confirmation a little above the middle of the view, clear of the ship's console under it: its question in brass,
- *  what yes does, and its two presses, yes with Enter and no with Escape. */
+/** The landing's confirmation (`askNode`): its question, what yes does, Cancel and its yes. */
 export function landingAskNode(ui: Interface, asking: Asking, answer: (yes: boolean) => void): Node {
-  const words = askWords(asking.aim, asking.near);
-  return {
-    id: 'sea:ask',
-    role: 'window',
-    unfolds: true,
-    direction: 'column',
-    // A phone narrower than the question has it across the view, inset as its buttons are.
-    width: PHONE.on ? Math.min(420, ui.size.width - 24) : 420,
-    padding: 2,
-    solid: true,
-    label: `${words.title} ${words.line}`,
-    float: { to: 'safe', at: [0.5, 0.42], anchor: [0.5, 0.5] },
-    children: [
-      {
-        width: 'grow',
-        padding: [12, 18, 10, 18],
-        ...header(),
-        children: [said(words.title, { size: 2, colour: '#f3cf86' })],
-      },
-      { width: 'grow', padding: [12, 18], children: [said(words.line, { colour: DIM })] },
-      {
-        width: 'grow',
-        gap: 10,
-        alignX: 'end',
-        padding: [10, 18, 12, 18],
-        ...footer(),
-        children: [
-          hudPress(ui, 'sea:ask-no', `Cancel  ${noKey()}`, () => answer(false)),
-          hudPress(ui, 'sea:ask-yes', withKey(words.yes, 'confirm'), () => answer(true), { role: 'primary' }),
-        ],
-      },
-    ],
-  };
+  return askNode(ui, 'sea:ask', { ...askWords(asking.aim, asking.near), no: 'Cancel' }, answer);
 }

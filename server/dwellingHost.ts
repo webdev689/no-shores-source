@@ -1,8 +1,8 @@
 /**
- * The host's side of a home's room (`home-<key>`) or a ship's cabin's (`cabin-<owner>`): it reads the dwelling from
- * the accounts (its pieces, who owns a home, who may come in; a cabin's owner is in its name), stands each piece as a
- * block, and answers its players' asks in JSON words over their sockets (`dwellingKeep.ts`), every ask answered. An
- * ask is settled on the asker's character by the room, all of it or none, then kept at the accounts in one batch
+ * The host's side of a home's room (`home-<house>-<id>`) or a ship's cabin's (`cabin-<owner>`): it reads the dwelling
+ * from the accounts (its pieces, who owns a home, who may come in; a cabin's owner is in its name), stands each piece
+ * as a block, and answers its players' asks in JSON words over their sockets (`dwellingKeep.ts`), every ask answered.
+ * An ask is settled on the asker's character by the room, all of it or none, then kept at the accounts in one batch
  * with the character as it stands after paying (`homes.ts`): the home's row, the pieces and the Aurem are kept
  * together or not at all, and only a batch not kept is given back in the room. Two players buying one home at once
  * never both have it, and no crash or lost answer pays for a change twice or keeps one unpaid.
@@ -74,7 +74,9 @@ const SHUT_WORDS: Readonly<Record<Exclude<Entry, 'open'>, string>> = {
 export class DwellingHost {
   private readonly parts: DwellingParts;
   readonly kind: 'home' | 'cabin';
+  /** A home's house and its own id behind that house's door ('' for a cabin), or a cabin's owner's key. */
   private readonly key: string;
+  private readonly home: string;
   private kept: Kept = { owner: null, ownerName: null, entry: 'private', paid: 0, pieces: [] };
   /** The id of the change the dwelling was kept with last, and whether it must be read again before the next ask:
    *  a change whose answer never came may have been kept. */
@@ -92,7 +94,7 @@ export class DwellingHost {
     const named = dwellingOf(parts.name);
     if (!named) throw new Error(`${parts.name} is no dwelling's room`);
     this.parts = parts;
-    [this.kind, this.key] = [named.kind, named.key];
+    [this.kind, this.key, this.home] = [named.kind, named.key, named.home ?? ''];
   }
 
   /** Reads the dwelling as the accounts keep it: a home's owner, entry and price, a cabin's entry, and its pieces. A
@@ -101,12 +103,13 @@ export class DwellingHost {
     const { accounts, name } = this.parts;
     const [kept, home] = await Promise.all([
       accounts.dwelling(name),
-      this.kind === 'home' ? accounts.home(this.key) : Promise.resolve(null),
+      this.kind === 'home' ? accounts.home(this.home) : Promise.resolve(null),
     ]);
     const pieces = kept ? (JSON.parse(kept.pieces) as Placed[]) : [];
     if (this.kind === 'cabin')
       this.kept = { owner: accountOfKey(this.key), ownerName: null, entry: kept?.entry ?? 'private', paid: 0, pieces };
-    else if (home)
+    // A home is its house's alone: its id in another house's room is none, or one home would furnish every house.
+    else if (home?.key === this.key)
       this.kept = { owner: home.account, ownerName: home.owner, entry: home.entry, paid: home.paid, pieces };
     else this.kept = { owner: null, ownerName: null, entry: 'private', paid: 0, pieces: [] };
     [this.txn, this.stale] = [kept?.txn ?? '', false];
@@ -170,7 +173,7 @@ export class DwellingHost {
     const purse = room.dwellingPurse(player);
     if (!purse) return this.say(player, { said: TRY_AGAIN });
     // A cabin's owner is known by their account, not until they come in by their name.
-    const judged = judge(dwellingIn(this.kind), this.kind, this.kept, { account, name: null, purse }, ask);
+    const judged = judge(dwellingIn(this.kind, this.key), this.kind, this.kept, { account, name: null, purse }, ask);
     if ('refusal' in judged) return this.say(player, { said: judged.refusal });
     const settled = judged.settling ? room.dwellingSettle(player, judged.settling) : 0;
     if (settled !== 0) return this.say(player, { said: unsettledWords(settled) });
@@ -194,7 +197,7 @@ export class DwellingHost {
       return this.say(player, { said: words });
     }
     const named =
-      judged.done === 'buy' ? ((await accounts.home(this.key).catch(() => null))?.owner ?? null) : this.kept.ownerName;
+      judged.done === 'buy' ? ((await accounts.home(this.home).catch(() => null))?.owner ?? null) : this.kept.ownerName;
     [this.txn, this.kept] = [rid, { ...judged.after, ownerName: judged.after.owner === null ? null : named }];
     this.stand();
     this.say(player, { done: judged.done });
@@ -215,7 +218,7 @@ export class DwellingHost {
     const change: DwellingChange = {
       ...{ account, holder, body, vault, space: name, rid, was },
       ...{ pieces: JSON.stringify(after.pieces), entry: after.entry },
-      home: this.kind === 'home' ? { key: this.key, deal, paid: after.paid } : null,
+      home: this.kind === 'home' ? { key: this.key, id: this.home, deal, paid: after.paid } : null,
     };
     const answered = await accounts.settleDwelling(change).catch(() => null);
     if (answered !== null) return answered === 'kept' ? true : answered === 'lost' ? false : 'refused';
@@ -254,10 +257,11 @@ export class DwellingHost {
 /** Opens a home's or a cabin's room: its floor walled in, standing one who comes in at its way in, and its host, its
  *  pieces read and stood; null for a room that did not open. */
 export async function openDwelling(parts: DwellingParts): Promise<DwellingHost | null> {
-  const kind = dwellingOf(parts.name)?.kind;
-  if (!kind) return null;
-  const [x, y] = dwellingIn(kind).arrive;
-  if (!parts.room.open({ x, y }, wallsOf(dwellingIn(kind))) || !parts.room.makeDwelling()) return null;
+  const found = dwellingOf(parts.name);
+  if (!found) return null;
+  const dwelling = dwellingIn(found.kind, found.key);
+  const [x, y] = dwelling.arrive;
+  if (!parts.room.open({ x, y }, wallsOf(dwelling)) || !parts.room.makeDwelling()) return null;
   const host = new DwellingHost(parts);
   await host.read();
   return host;

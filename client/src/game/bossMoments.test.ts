@@ -8,7 +8,16 @@ import { BRINGER } from '../network/arrivalMessages.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
 import { type Line, castOf } from '../speech/cast.ts';
 import type { Shot } from './camera.ts';
-import { acrossThePit, BARK_APART_S, BossMoments, type FoeSeen, LOOK, QA_BOSS } from './bossMoments.ts';
+import {
+  acrossThePit,
+  BARK_APART_S,
+  BossMoments,
+  clearedFights,
+  type FoeSeen,
+  laneOfRun,
+  LOOK,
+  QA_BOSS,
+} from './bossMoments.ts';
 import { digOf, SHEAR_HEAD_M, shearFeet } from './dungeonDig.ts';
 import { askLayout, type DungeonLayout, floorOf } from './dungeonLayout.ts';
 import { clothOf, crosses, type Point } from './digSightRig.ts';
@@ -97,7 +106,7 @@ test('a latecomer whose story is short of his fight hears nothing, and hears him
   assert.deepEqual(after.frame({ layout, story: done, feet: dig, foes: [], now: 0 }), [], 'none once he has fallen');
 });
 
-test('each bout of foes he calls barks his call once, through the roads into the dialogue', async () => {
+test('each bout of foes he calls barks his call once, through the quests into the dialogue', async () => {
   const layout = askLayout(roomModule, { mission: 'mission-1', name: 'Under the Downs' });
   const { dig } = points(layout);
   const moments = new BossMoments();
@@ -112,7 +121,7 @@ test('each bout of foes he calls barks his call once, through the roads into the
   assert.deepEqual(frame(1 + BARK_APART_S, [called(4)]), [MISSION?.boss.calls], 'his next call');
   const airship = { ...called(5), arrival: { kind: BRINGER.airship, from: 1, drops: 0, lands: 9 } };
   assert.deepEqual(frame(30, [airship]), [], 'no other arrival is his call');
-  // Said through the roads: the bark's line in the dialogue box, as a moment, once.
+  // Said through the quests: the bark's line in the dialogue box, as a moment, once.
   const said: (readonly Line[])[] = [];
   const voice = {
     play: (lines: readonly Line[]) => (said.push(lines), new Promise<void>(() => undefined)),
@@ -229,7 +238,7 @@ test('a bout called while a scene is said goes unbarked and starts no wait; a ca
     moments.frame({ layout, story, feet: dig, foes, now, saying });
   assert.deepEqual(frame(0, [called(1)], 'someScene'), [], 'unbarked behind a scene');
   assert.deepEqual(frame(1, [called(1), called(2)], null), [MISSION?.boss.calls], 'the next bout barks at once');
-  // Through the roads: held behind a screen on the frame it is asked, it is never said after.
+  // Through the quests: held behind a screen on the frame it is asked, it is never said after.
   const said: string[] = [];
   const voice = {
     play: (lines: readonly Line[]) => (said.push(lines[0]?.say ?? ''), new Promise<void>(() => undefined)),
@@ -286,7 +295,8 @@ test('the look frames him from the belt up across the pit, over the far kerb and
     return kerb || cloth.some((triangle) => crosses(one, two, triangle));
   };
   // Where the rules post him (crates/room/src/mission.rs `beyond_the_pit`): a metre past the kerb on the line from
-  // the doorway the company comes in by through the pit's middle; any of the chamber's doorways may be that one.
+  // the doorway the company comes in by through the pit's middle; any of the chamber's doorways may be that one, and
+  // a dead end's only doorway is.
   const room = layout.rooms[layout.end]!;
   const doors: (readonly [number, number])[] = [];
   for (let row = room.y; row < room.y + room.depth; row++)
@@ -302,7 +312,7 @@ test('the look frames him from the belt up across the pit, over the far kerb and
         if ((layout.cells[beside] ?? -2) >= -1 && layout.cells[beside] !== layout.end)
           doors.push([(column + 0.5 + east / 2) * layout.cell, (row + 0.5 + south / 2) * layout.cell]);
       }
-  assert.ok(doors.length >= 2, 'the chamber has its doorways');
+  assert.ok(doors.length >= 1, 'the chamber has its doorway');
   for (const door of doors) {
     const [awayX, awayY] = [pit.at[0] - door[0], pit.at[1] - door[1]];
     const length = Math.hypot(awayX, awayY);
@@ -412,4 +422,34 @@ test('his moments are kept by the run, not its layout: back from a reconnect, no
   assert.deepEqual(moments.frame({ layout: again, run: 'node-1--mission-1~2', story, feet, foes, now: 9 }), [
     MISSION?.boss.wakes,
   ]);
+});
+
+test('on a run laid on land the posts are overheard at their places and Calder wakes on the quay, no pit looked across', () => {
+  const mission = MISSIONS.find((each) => each.land !== undefined);
+  assert.ok(mission, 'a mission laid on land');
+  const names = [...mission.fights.map((fight) => fight.place), mission.boss.place];
+  const places = names.map((name, nth) => ({ name, at: [nth * 100, 0] as const, radius: 20 }));
+  const land = { mission: mission.id, land: { places } };
+  const moments = new BossMoments();
+  const here = (task: string, x: number) => ({
+    ...{ layout: null, land, run: 'node-underbough--mission-2--run-1', story: storyAt(task) },
+    ...{ feet: [x, 0, 0] as const, foes: [], now: 0 },
+  });
+  assert.deepEqual(moments.frame(here('the-tally-yard', 50)), [], 'between its places, nothing');
+  assert.deepEqual(moments.frame(here('the-tally-yard', 5)), [mission.fights[0]?.heard], 'at the yard, its talk');
+  assert.deepEqual(moments.frame(here('portreeve-calder', 300)), [], 'short of the quay, he waits');
+  assert.deepEqual(moments.frame(here('portreeve-calder', 405)), [mission.boss.wakes], 'on the quay, he wakes');
+  assert.equal(moments.looking, false, 'and the view stays the player’s own');
+});
+
+test("a house's mission's run reads the house's quest, its fights cleared the quest's; the story's runs, the story", () => {
+  const quest = QUESTS.findIndex((each) => each.id === 'stormcallers-quest');
+  const task = QUESTS[quest]?.tasks.findIndex((each) => each.id === 'first-fight-2') ?? -1;
+  const house: QuestState = { quest: quest + 1, task, counts: [0], done: [], choices: [], at: null };
+  const lanes = { story: storyAt('the-first-post'), quest: house };
+  assert.equal(laneOfRun(lanes, 'stormcallers-1'), house);
+  assert.deepEqual([...clearedFights(laneOfRun(lanes, 'stormcallers-1'))], ["The diggers' camp"]);
+  assert.equal(laneOfRun(lanes, 'mission-1'), lanes.story);
+  assert.equal(laneOfRun(lanes, 'veiled-1'), lanes.story, "another house's mission is no lane's");
+  assert.equal(laneOfRun(lanes, undefined), lanes.story);
 });

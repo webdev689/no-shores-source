@@ -233,44 +233,48 @@ fn a_boarded_deck_room_takes_the_seas_tier() {
     }
 }
 
-/// A character pledged to `faction`, its road at `task`, kept by the sea for `player`.
-/// The task of a house's road whose goal is a ship beaten at sea.
-fn sea_task(faction: u8) -> usize {
-    let road = &gear::quests::quests().quests[usize::from(faction)];
-    road.tasks
-        .iter()
-        .position(|task| task.goals.iter().any(|goal| matches!(goal.goal, gear::quests::Goal::Sea(_))))
-        .expect("a sea task on its road")
+/// The test's quest's task whose goal is a ship beaten at sea, how as `how` says (any where none), by its places.
+fn sea_task(how: Option<&str>) -> (usize, usize) {
+    let defs = crate::quests::quests_tests::defs();
+    let quest = defs.quests.len() - 1;
+    let task = defs.quests[quest].tasks.iter().position(|task| {
+        task.goals.iter().any(|goal| matches!(&goal.goal, gear::quests::Goal::Sea(sea) if sea.how.as_deref() == how))
+    });
+    (quest, task.expect("a sea task on the test's quest"))
 }
 
-/// A character on a house's road at its sea task.
-fn on_road(sea: &mut Sea, player: PlayerId, faction: u8) {
+/// A character on the test's quest at a sea task, kept by the sea for `player`, the sea reading the test's quest.
+fn on_quest(sea: &mut Sea, player: PlayerId, how: Option<&str>) {
     let mut character = gear::Character::starting();
-    character.allegiance.pledge = faction;
-    character.quests.set_task(usize::from(faction), sea_task(faction));
+    character.allegiance.pledge = 1;
+    let (quest, task) = sea_task(how);
+    character.quests.set_task_in(crate::quests::quests_tests::defs(), quest, task);
+    sea.quest_defs = Some(crate::quests::quests_tests::defs());
     sea.harbour.characters.insert(player, gear::Character::from_json(&character.to_json()).unwrap());
 }
 
-fn road(sea: &Sea, player: PlayerId) -> Option<(usize, usize)> {
-    sea.harbour.characters[&player].quest_now()
+fn walked(sea: &Sea, player: PlayerId) -> Option<(usize, usize)> {
+    sea.harbour.characters[&player].now_in(crate::quests::quests_tests::defs(), gear::quests::Lane::House)
 }
 
 #[test]
 fn a_ship_that_went_down_tells_each_who_fought_it_its_side_and_whether_it_struck_or_was_sunk() {
     let mut sea = super::tests::sea();
     let players: Vec<PlayerId> = (0..3).map(|_| sea.join()).collect();
-    // A Tithe ship beaten any way, one boarded, and the wreckers' ship: the Stormcallers', the Veiled's and the
-    // Lamplighters'.
-    for (player, faction) in players.iter().zip([1, 3, 2]) {
-        on_road(&mut sea, *player, faction);
+    // A Tithe ship beaten any way, one boarded, and a Tithe ship beaten any way again.
+    for (player, how) in players.iter().zip([None, Some("board"), None]) {
+        on_quest(&mut sea, *player, how);
     }
     let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
     let tithe = crate::hostiles::Hostile::standing(1, 7, commission, [0.0, 0.0], 0.0, false);
     let sank = |hostile, struck| Sank { hostile, at: [0.0, 0.0], players: players.clone(), wind: [0.0; 2], struck };
     sea.after_fights(Vec::new(), &[sank(tithe, true)]);
-    let roads: Vec<_> = players.iter().map(|player| road(&sea, *player)).collect();
-    let past = |faction: u8, by: usize| Some((usize::from(faction), sea_task(faction) + by));
-    assert_eq!(roads, [past(1, 1), past(3, 0), past(2, 1)], "struck: not boarded");
+    let walked: Vec<_> = players.iter().map(|player| walked(&sea, *player)).collect();
+    let past = |how: Option<&str>, by: usize| {
+        let (quest, task) = sea_task(how);
+        Some((quest, task + by))
+    };
+    assert_eq!(walked, [past(None, 1), past(Some("board"), 0), past(None, 1)], "struck: not boarded");
     assert!(sea.harbour.changed.contains(&players[0]), "its gear goes out");
 }
 
@@ -278,7 +282,7 @@ fn a_ship_that_went_down_tells_each_who_fought_it_its_side_and_whether_it_struck
 fn a_tithe_ships_deck_taken_tells_its_boarder_it_was_boarded() {
     let mut sea = super::tests::sea();
     let player = sea.join();
-    on_road(&mut sea, player, 3);
+    on_quest(&mut sea, player, Some("board"));
     sea.course_anywhere(player, &[[50_000.0, 50_000.0]], 10).unwrap();
     let commission = Commission { faction: GREY_TITHE, rank: Rank::Minor };
     let standing = crate::hostiles::Hostile::standing(1, 7, commission, [50_000.0, 49_980.0], 0.0, true);
@@ -299,7 +303,8 @@ fn a_tithe_ships_deck_taken_tells_its_boarder_it_was_boarded() {
     sea.tick();
     ticks(&mut sea, HOLD_TICKS as usize + 1);
     assert!(!sea.on_deck(player), "stepped off");
-    assert_eq!(road(&sea, player), Some((3, sea_task(3) + 1)), "the tally ship boarded and taken");
+    let (quest, task) = sea_task(Some("board"));
+    assert_eq!(walked(&sea, player), Some((quest, task + 1)), "the Tithe ship boarded and taken");
 }
 
 #[test]

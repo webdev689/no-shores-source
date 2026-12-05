@@ -118,7 +118,7 @@ test('the load shows the shot the guns take, by its own picture', () => {
 });
 
 test("the burst's seconds are the rules' own", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',

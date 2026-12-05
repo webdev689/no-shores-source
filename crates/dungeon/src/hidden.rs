@@ -40,7 +40,7 @@ impl Dungeon {
     pub(crate) fn off_way_rooms(&self) -> Vec<usize> {
         let on_way = |room: usize| self.rooms[room].cells.iter().any(|cell| self.main_way.contains(cell));
         let mut off: Vec<usize> = (0..self.rooms.len())
-            .filter(|&room| room != self.way_in.room && room != self.end && !on_way(room))
+            .filter(|&room| room != self.way_in.room && room != self.end && !on_way(room) && !self.set_apart(room))
             .filter(|&room| self.rooms[room].walk != u32::MAX)
             .collect();
         off.sort_by_key(|&room| {
@@ -74,8 +74,9 @@ impl Dungeon {
             return None;
         }
         // A dungeon of two rooms alone carves it beside the way in's, else the end's.
-        let mut hosts: Vec<usize> =
-            (0..self.rooms.len()).filter(|&room| room != self.way_in.room && room != self.end).collect();
+        let mut hosts: Vec<usize> = (0..self.rooms.len())
+            .filter(|&room| room != self.way_in.room && room != self.end && !self.set_apart(room))
+            .collect();
         hosts.extend([self.way_in.room, self.end]);
         for size in CARVED {
             for &host in &hosts {
@@ -93,7 +94,7 @@ impl Dungeon {
 
     /// The vault's cells, row by row, where one of `size` fits past the corridor cell on `side` of a room's cell: its
     /// cells, the corridor's and a ring of rock round them all rock, inside the room's block and storey.
-    fn carve_fits(&self, cell: usize, side: Side, (width, depth): (usize, usize)) -> Option<Vec<usize>> {
+    pub(crate) fn carve_fits(&self, cell: usize, side: Side, (width, depth): (usize, usize)) -> Option<Vec<usize>> {
         let corridor = self.beside(cell, side)?;
         let door = self.beside(corridor, side)?;
         let plane = self.plane();
@@ -149,7 +150,8 @@ impl Dungeon {
                 }
                 let found = index(x, y);
                 let own = x >= west && y >= north && x < west + width as isize && y < north + depth as isize;
-                if self.cells[found] != Cell::Rock {
+                // A great pit's hollow falls through the rock under it (`chamber.rs`).
+                if self.cells[found] != Cell::Rock || self.in_chamber_shaft(found) {
                     return None;
                 }
                 if own {
@@ -172,7 +174,7 @@ impl Dungeon {
     }
 
     /// Lays a carved vault and its corridor, in its host's look and storey, and answers its number.
-    fn carve(
+    pub(crate) fn carve(
         &mut self,
         host: usize,
         from: usize,
@@ -225,12 +227,17 @@ impl Dungeon {
         }
     }
 
-    /// The hidden vault's walls, one in each of its doorways (`frames`): filling the gap between its jambs, as deep as
-    /// they are on the corridor's side, from its floor to its frame's height; none where no vault is hidden.
+    /// The hidden vault's walls (`walls_of`); none where no vault is hidden.
     #[must_use]
     pub fn hidden_walls(&self) -> Vec<[f64; 6]> {
-        let Some(hidden) = self.hidden else { return Vec::new() };
-        let own = |frame: &&Frame| self.room_at(frame.cell) == Some(hidden);
+        self.hidden.map_or_else(Vec::new, |hidden| self.walls_of(hidden))
+    }
+
+    /// A shut room's cracked walls, one in each of its doorways (`frames`): filling the gap between its jambs, as deep
+    /// as they are on the corridor's side, from its floor to its frame's height.
+    #[must_use]
+    pub fn walls_of(&self, room: usize) -> Vec<[f64; 6]> {
+        let own = |frame: &&Frame| self.room_at(frame.cell) == Some(room);
         self.frames.iter().filter(own).map(|frame| self.frame_box(frame, (-DOORWAY_HALF_M, DOORWAY_HALF_M))).collect()
     }
 

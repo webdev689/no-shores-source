@@ -1,5 +1,5 @@
 // Sample gear for checking the menu's pages in tests: a player wearing a piece in every slot, carrying more, with
-// Vestiges, stocks and resources. The game never imports it.
+// Vestiges, stocks, resources and life skills. The game never imports it.
 import type { GearItem, GearState } from '../network/gearMessages.ts';
 
 const perk = (kind: number, growth: number) => ({
@@ -120,6 +120,15 @@ export function sampleGear(): GearState {
     shapes: 31,
     emblem: 2,
     arts: { art: 1, cores: [[null, null, null]], anima: 1, tenets: [1, 1] },
-    standing: { pledge: 0, reputation: [], packages: [], artLevels: [3], artXp: [0], artOwned: [0] },
+    // Forestry 34, Quarrying 15, Gathering 76 and Fishing at the highest, so the Skills shelf shows each kind of row.
+    standing: {
+      pledge: 0,
+      reputation: [],
+      packages: [],
+      artLevels: [3],
+      artXp: [0],
+      artOwned: [0],
+      skillXp: [11_800, 2_470, 58_000, 100_000],
+    },
   };
 }

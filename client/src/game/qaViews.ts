@@ -167,7 +167,7 @@ export function installQaViews(
     if (answer === null) return refused('__qaHealth', 'the room is no room played alone');
     return answer === 1 || refused('__qaHealth', `the room did not take ${share} as a share of the player's health`);
   };
-  // Each of a patrol's entrances' doors as its room last gave them: the door's middle, the way its face looks out and
+  // Each of a node's entrances' doors as its room last gave them: the door's middle, the way its face looks out and
   // its sill (null for a model with no door), for a plan to picture each from its front.
   const doors = () => {
     const foot = host.game?.foot;

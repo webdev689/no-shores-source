@@ -104,7 +104,7 @@ mod tests {
                     const read = (path: string) => readFile(new URL(`../../../${path}`, import.meta.url), 'utf8');\n\
                     const asks = await read('crates/room/src/asks.rs');\n\
                     const wire = await read('gear_wire.rs');\n\
-                    const raid = readFileSync(new URL(`../../../crates/room/src/public/${file}`, import.meta.url));\n";
+                    const run = readFileSync(new URL(`../../../crates/room/src/breach/${file}`, import.meta.url));\n";
         assert_eq!(lines_refused("client/src/game/voyage.test.ts", text), [Some(1), Some(3), Some(4), Some(5)]);
     }
 
@@ -128,9 +128,9 @@ mod tests {
 
     #[test]
     fn a_test_ci_runs_reading_more_than_the_messages_from_generated_is_refused() {
-        let text = "const node = readFileSync(new URL('../../../generated/nodes/saltgrass-downs.json', import.meta.url));\n\
+        let text = "const node = readFileSync(new URL('../../../generated/nodes/hollow.json', import.meta.url));\n\
                     const kit = await readFile(`${root}/generated/modules/vale.json`, 'utf8');\n\
-                    const baked = join(ROOT, 'generated', 'nodes', 'saltgrass-downs.json');\n\
+                    const baked = join(ROOT, 'generated', 'nodes', 'hollow.json');\n\
                     const wire = \"generated/ports.json\";\n\
                     const glued = readFileSync('generated/' + 'nodes/a.json');\n";
         let every = [Some(1), Some(2), Some(3), Some(4), Some(5)];

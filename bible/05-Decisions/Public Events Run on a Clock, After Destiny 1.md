@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-20
-status: in force
+status: replaced
 ---
 # Public Events Run on a Clock, After Destiny 1
 
@@ -50,3 +50,5 @@ status: in force
 - **Heroic.** Each event has an optional task that, done during it, makes it heroic.
 - **The numbers are Claude's**: how often each event comes round, the countdown's length and how much tougher heroic
   is ([[Public Events as Claude Builds Them]]); the owner may change any. How they run: [[Public Events]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the public events go.

@@ -26,14 +26,14 @@ const DRAWN = {
   weekElite: { place: 'cinder-deep', modifiers: [], level: 30, opens: 24 },
   weekAbyss: { place: 'silt-barrows', modifiers: [], level: 32, opens: 26 },
 } as unknown as Activities;
-const PLAN = { name: 'The Drowned Vale', zone: 'saltgrass-downs' } as BreachPlan;
+const PLAN = { name: 'The Drowned Vale', zone: 'underbough' } as BreachPlan;
 const names: Record<string, string> = {
   'cinder-deep': 'The Cinder Deep',
   'silt-barrows': 'The Silt Barrows',
-  'saltgrass-downs': 'Saltgrass Downs',
+  underbough: 'Underbough',
 };
 
-test('the six entries in the Playlist order, then each story mission’s three, named by the rules, each launching its own test room', () => {
+test('the six entries in the Playlist order, then each story mission’s, named by the rules, each launching its own test room', () => {
   const entries = testEntries(
     DRAWN,
     PLAN,
@@ -70,19 +70,19 @@ test('the six entries in the Playlist order, then each story mission’s three, 
       [
         'breach-normal',
         'The Drowned Vale · Normal',
-        'From the gate in a copy of Saltgrass Downs of its own',
-        'node-saltgrass-downs--breach-normal--test-ab12cd34',
+        'From the gate in a copy of Underbough of its own',
+        'node-underbough--breach-normal--test-ab12cd34',
       ],
       [
         'breach-hard',
         'The Drowned Vale · Hard',
-        'From the gate in a copy of Saltgrass Downs of its own',
-        'node-saltgrass-downs--breach-hard--test-ab12cd34',
+        'From the gate in a copy of Underbough of its own',
+        'node-underbough--breach-hard--test-ab12cd34',
       ],
       [
         'story',
         'Under the Downs · The whole mission',
-        "From Kerra's call in Overlook to Thule's orders · Not yet live",
+        "From Kerra's call in Overlook to Thule's orders",
         'node-overlook-social--story-0--test-ab12cd34',
       ],
       [
@@ -94,8 +94,20 @@ test('the six entries in the Playlist order, then each story mission’s three, 
       [
         'story',
         'Under the Downs · The caves',
-        "From the way down to Bailiff Hask's fall · Not yet live",
-        'node-saltgrass-downs--mission-1--story-1--test-ab12cd34',
+        "From the way down to Bailiff Hask's fall",
+        'node-underbough--mission-1--story-1--test-ab12cd34',
+      ],
+      [
+        'story',
+        'Tollhaven · The whole mission',
+        "From Kerra's call in Overlook to setting sail",
+        'node-overlook-social--story-9--test-ab12cd34',
+      ],
+      [
+        'story',
+        'Tollhaven · The harbour',
+        "From the way over to Portreeve Calder's duel",
+        'node-underbough--mission-2--story-10--test-ab12cd34',
       ],
     ],
   );
@@ -113,6 +125,6 @@ test('without the Breach read, its two are left out', () => {
       (id) => id,
       () => 0,
     ).map((entry) => entry.kind),
-    ['elite', 'abyss', 'week-elite', 'week-abyss', 'story', 'story', 'story'],
+    ['elite', 'abyss', 'week-elite', 'week-abyss', 'story', 'story', 'story', 'story', 'story'],
   );
 });

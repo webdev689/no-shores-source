@@ -8,6 +8,7 @@ import { skyUniformFor } from '../sky/skyUniform.ts';
 import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { SAMPLES } from '../water/waterView.ts';
 import { TILE_GRAIN_WGSL } from '../groundGrain.ts';
+import { CRACK_WGSL, CRACKED_MOST } from './isleCrack.ts';
 import { GROUND_FLOATS } from './isleGround.ts';
 import { kitOfClimate, PARTS, VERTEX_BYTES } from './isleModules.ts';
 import { type SurfaceName, surfaceLayer, surfaceWgsl } from '../textures/surfaceList.ts';
@@ -101,8 +102,9 @@ export function partColours(climate: string): Colour[] {
 }
 
 const COMMON = /* wgsl */ `
-// time.x: the scene's seconds, which a glowing ember flickers by.
-struct Frame { from_eye: mat4x4f, time: vec4f };
+// time.x: the scene's seconds, which a glowing ember flickers by; time.y: how many rocks are cracked (isleCrack.ts).
+struct Frame { from_eye: mat4x4f, time: vec4f, cracked: array<Cracked, ${CRACKED_MOST}> };
+${CRACK_WGSL}
 struct Isle {
   offset: vec4f,
   inland: vec4f,
@@ -281,6 +283,9 @@ fn module_fragment(surface: Lit, @builtin(front_facing) front: bool) -> @locatio
   let rock_grain = isle_rock(surface.local, normal);
   let rocky = surface.part == ${PARTS.indexOf('rock')}u || surface.part == ${PARTS.indexOf('rockAlt')}u;
   var colour = wears.rgb * (0.9 + 0.2 * grain) * select(vec3f(1.0), rock_grain, rocky);
+  if rocky {
+    colour *= cracked_shade(surface.from_eye);
+  }
   // A cold ember wears the stone it stands in for.
   let layer = select(SURFACE_OF[min(surface.part, ${PARTS.length - 1}u)], SURFACE_OF[${PARTS.indexOf('stone')}], cold);
   if layer != NO_SURFACE {

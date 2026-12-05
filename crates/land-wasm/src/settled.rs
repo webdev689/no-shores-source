@@ -29,7 +29,7 @@ thread_local! {
 
 /// What a request gives the layouts to build with, beside the town's plans each machine makes alike
 /// (`town::plans_library`): `forged`, the forged props' tables (`props` and their `parts`); `briefs`, every node's
-/// brief; `regions`, the regions' table that names each brief's region. Each missing part is empty.
+/// brief. Each missing part is empty.
 pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     let mut book = Book::default();
     let measures = |table: &Value| -> Result<BTreeMap<u32, Measure>, String> {
@@ -46,7 +46,7 @@ pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
     if !request["forged"]["parts"].is_null() {
         book.parts = Book::parts(&request["forged"]["parts"].to_string())?;
     }
-    let mut briefs = if request["briefs"].is_null() {
+    let briefs = if request["briefs"].is_null() {
         Briefs::default()
     } else {
         Briefs(
@@ -54,9 +54,6 @@ pub fn book_from(request: &Value) -> Result<(Book, Briefs), String> {
                 .map_err(|error| format!("the briefs: {error}"))?,
         )
     };
-    if !request["regions"].is_null() {
-        briefs.regions(&request["regions"].to_string())?;
-    }
     Ok((book, briefs))
 }
 
@@ -148,28 +145,6 @@ pub extern "C" fn land_layouts() -> u64 {
     hand_over(layouts_json().into_bytes())
 }
 
-/// Where the open landmass's node `id` fights its public events, as JSON (the bake's `grounds`, from the same layout
-/// code, so a room in the page runs the events the server's does), or `null` for a node that holds none.
-#[must_use]
-pub fn grounds_json(id: &str) -> String {
-    CITY.with(|city| {
-        let city = city.borrow();
-        let laid = city.layouts.iter().find(|layout| layout.id == id && layout.ring.len() >= 3);
-        serde_json::to_string(&laid.and_then(layout::grounds::grounds_of)).unwrap_or_else(|_| "null".to_owned())
-    })
-}
-
-/// The grounds of the node whose id is the request at `address`, `length` bytes long.
-///
-/// # Safety
-/// `address` must point at `length` readable bytes, as `reserve` gives.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn land_grounds(address: *const u8, length: usize) -> u64 {
-    // SAFETY: the caller wrote `length` bytes at `address`, in memory `reserve` handed out.
-    let request = unsafe { std::slice::from_raw_parts(address, length) };
-    hand_over(grounds_json(&String::from_utf8_lossy(request)).into_bytes())
-}
-
 /// The open landmass's ground over the rect the request at `address`, `length` bytes long, names, as a window.
 ///
 /// # Safety
@@ -232,47 +207,16 @@ mod tests {
         assert_eq!(refused["error"], "a rect needs its north");
     }
 
-    /// Saltmere's zones as the page opens continent 1: each node's grounds are the bake's, from the same layouts, and
-    /// a node that holds no events (or no such node) has none.
-    #[test]
-    fn a_zones_grounds_are_the_bakes() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
-        let world = world::layout::parse(&read("content/world/layout.json")).unwrap();
-        let continent = world.continents.into_iter().find(|continent| continent.id == "continent-1").unwrap();
-        let edits = land::edits::parse(&read("content/world/land/continent-1.json")).unwrap();
-        let builders = bake::builders(&root).unwrap();
-        let mut landmass = land::landmass::generate(&continent, edits).unwrap();
-        keep_builders(builders.book.clone(), builders.briefs.clone());
-        settle(&mut landmass);
-        let mut baked = land::landmass::generate(
-            &continent,
-            land::edits::parse(&read("content/world/land/continent-1.json")).unwrap(),
-        )
-        .unwrap();
-        city::settle(&mut baked).unwrap();
-        let layouts = layout::settle::settle(&mut baked, &builders.book, &builders.briefs);
-        for id in bake::EVENT_ZONES {
-            let laid = layouts.iter().find(|layout| layout.id == id).unwrap();
-            let grounds = bake::grounds_of(laid).expect("an event zone has grounds");
-            assert_eq!(grounds_json(id), serde_json::to_string(&grounds).unwrap(), "{id}");
-        }
-        assert_eq!(grounds_json("overlook-social"), "null");
-        assert_eq!(grounds_json("nowhere"), "null");
-    }
-
-    /// The builders as the page joins them (`landTexts.ts`) give continent 2 the layouts the bake gives it: the same
-    /// regions, so each instance's gate leads from the patrol zone the room has.
+    /// The builders as the page joins them (`landTexts.ts`) give continent 2 the layouts the bake gives it.
     #[test]
     fn the_page_s_builders_lay_continent_2_as_the_bake_does() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
         let members = format!(
-            r#"{{"forged":{{"props":{},"parts":{}}},"briefs":{},"regions":{}}}"#,
+            r#"{{"forged":{{"props":{},"parts":{}}},"briefs":{}}}"#,
             read("content/forged/props.json"),
             read("content/forged/parts.json"),
             read("content/world/briefs.json"),
-            read("content/world/regions.json"),
         );
         let (book, briefs) = book_from(&serde_json::from_str(&members).unwrap()).unwrap();
         let builders = bake::builders(&root).unwrap();

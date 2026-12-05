@@ -9,6 +9,7 @@
 
 use crate::{Opened, with_open};
 use combat::shots::Line;
+use room::gather::fishing::AnglerSeen;
 use room::{FoeSeen, PlayerId, Room, Seen};
 use std::cell::{Cell, RefCell};
 
@@ -65,6 +66,8 @@ struct SeaParts {
     chart_marks: Vec<(PlayerId, Vec<ChartMark>)>,
     /// Each passenger and the captain whose ship they travel aboard (`room::sea::passengers`).
     captains: Vec<(PlayerId, PlayerId)>,
+    /// The schools each player's ship is told of (`room::sea::angling`).
+    schools: Vec<(PlayerId, Vec<[f64; 2]>)>,
 }
 
 impl SeaParts {
@@ -211,12 +214,15 @@ pub fn prepare() {
                     chart_marks: Vec::new(),
                     plates,
                     looks,
+                    anglers: sea.deck_anglers(),
+                    schools: Vec::new(),
                 },
                 deck_views,
                 islands,
                 lookouts: sea.ships().map(|(player, _)| (player, sea.lookout(player))).collect(),
                 chart_marks,
                 captains: sea.passengers().collect(),
+                schools: sea.ships().map(|(player, _)| (player, sea.schools_told(player))).collect(),
             }))
         }
         Opened::Fleet(fleet) => {
@@ -278,6 +284,13 @@ pub fn snapshot_for(player: PlayerId) -> Vec<u8> {
                     .find(|(each, _)| *each == viewer)
                     .map(|(_, marks)| marks.clone())
                     .unwrap_or_default(),
+                anglers: lines_seen(&all.anglers, player, captain, sent),
+                schools: parts
+                    .schools
+                    .iter()
+                    .find(|(each, _)| *each == viewer)
+                    .map(|(_, at)| at.clone())
+                    .unwrap_or_default(),
             };
             // Each player's fight view is theirs alone too.
             let fights: Vec<_> = parts.fights.iter().filter(|fight| fight.player == player).cloned().collect();
@@ -321,8 +334,8 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
     let foes: Vec<FoeSeen> = room.foes_seen().collect();
     let shots: Vec<combat::Shot> = room.shots().copied().collect();
     let spells: Vec<room::SpellSeen> = room.spells_seen().collect();
-    let public = room.public_seen();
     let reviving = room.reviving_seen();
+    let anglers = room.anglers_seen();
     aboard
         .iter()
         .map(|&(at_sea, viewer)| {
@@ -347,7 +360,6 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
                 spells: &spells,
                 cache: &[],
                 revives: None,
-                public: public.as_ref(),
                 encounter: None,
                 outpost: 0,
                 breach: None,
@@ -357,11 +369,12 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
                 arrivals: &[],
                 ships: &[],
                 taken: &[],
-                passage: None,
                 boss_ring: None,
                 horses: &[],
                 hollow: None,
                 broken: &[],
+                forest_shut: false,
+                anglers: &anglers,
             };
             (at_sea, protocol::snapshot_bytes(&snapshot))
         })
@@ -372,6 +385,18 @@ fn whole_for_each(room: &mut Room, aboard: &[(PlayerId, PlayerId)]) -> Vec<(Play
 /// before it is at sea.
 fn friendlies_seen(own: Option<[f64; 2]>, all: &[room::friendlies::Friendly]) -> Vec<room::friendlies::Friendly> {
     all.iter().filter(|friend| own.is_some_and(|at| friend.kept_by(at))).copied().collect()
+}
+
+/// The lines off the decks a viewer is sent, as their plates are: their own, their captain's, and each one off a ship
+/// `sent` them.
+fn lines_seen(
+    all: &[AnglerSeen],
+    player: PlayerId,
+    captain: Option<PlayerId>,
+    sent: impl Fn(&PlayerId) -> bool,
+) -> Vec<AnglerSeen> {
+    let seen = |line: &&AnglerSeen| line.player == player || Some(line.player) == captain || sent(&line.player);
+    all.iter().filter(seen).cloned().collect()
 }
 
 /// The room's word on how many messages it has taken from a player's socket (`protocol::taken_bytes`), packed as
@@ -404,5 +429,27 @@ mod tests {
         let seen = |own| friendlies_seen(own, &all).iter().map(|ship| ship.traffic).collect::<Vec<_>>();
         assert_eq!(seen(Some([0.0, 0.0])), [1], "within 1.1 times its sight");
         assert!(seen(None).is_empty(), "none before their ship is at sea");
+    }
+
+    #[test]
+    fn a_player_is_sent_only_the_lines_off_their_own_their_captains_and_the_ships_near() {
+        let line = |player| AnglerSeen {
+            player,
+            act: Vec::new(),
+            from: [0.0; 3],
+            node: None,
+            caught: -1,
+            size_cm: 0,
+            trophy: false,
+            record: false,
+            skin: 0,
+        };
+        let all = [line(1), line(2), line(3), line(4)];
+        let near = |other: &PlayerId| *other == 3;
+        let seen = |player, captain| {
+            lines_seen(&all, player, captain, near).iter().map(|seen| seen.player).collect::<Vec<_>>()
+        };
+        assert_eq!(seen(1, None), [1, 3], "their own and the ship near");
+        assert_eq!(seen(5, Some(2)), [2, 3], "a passenger's captain's, as their own ship");
     }
 }

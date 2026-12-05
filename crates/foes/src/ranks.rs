@@ -142,6 +142,23 @@ pub const CORVANE: [Phase; 3] = [
     },
 ];
 
+/// Portreeve Calder's three, a duel's, calling no one: the blade (sweep and lunge), the press at two thirds (the charge
+/// added, quicker, chains of two), and the last stand at one third (the leap and the ring added, quicker still,
+/// harder).
+pub const CALDER: [Phase; 3] = [
+    Phase { adds: &[Shape::Sweep, Shape::Lunge], ..FIRST },
+    Phase { from: 2.0 / 3.0, windup: 0.85, cooldown: 0.8, chains: 2, adds: &[Shape::Charge], ..FIRST },
+    Phase {
+        from: 1.0 / 3.0,
+        windup: 0.75,
+        cooldown: 0.6,
+        might: 1.25,
+        chains: 2,
+        adds: &[Shape::Leap, Shape::Ring],
+        calls: None,
+    },
+];
+
 /// The Steward's three, the Drowned Vale's last: the sweep and the lunge, the iron slam added at two thirds with two
 /// Major Husks called to its sides, and the ring added at one third.
 pub const STEWARD_PHASES: [Phase; 3] = [

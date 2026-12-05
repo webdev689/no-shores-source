@@ -18,7 +18,7 @@ import {
 } from './cityModels.ts';
 import { footedModel, FOOTING_ARCHIVE, footingsOf, type Walls, wallsOf as buildingWalls } from './footings.ts';
 import { emptyMesh, laidMeshSteps } from './mesh.ts';
-import { pictureBook, type PictureBook, type PictureWant } from './pictures.ts';
+import { PANE_LAYER, pictureBook, type PictureBook, type PictureWant } from './pictures.ts';
 import { CELL_M, cellCorner, type CityClimate, type CityPlan, type Solid, solidReach, type Wreck } from './plan.ts';
 import type { LampPlace } from '../sky/lamps.ts';
 import { FORMATION_HEIGHT, FORMATION_REACH, FORMATIONS, formationMeshes } from './crystalFormations.ts';
@@ -32,7 +32,7 @@ import {
   worksGrowth,
   wreckCrust,
 } from './overtaken.ts';
-import { meshSolid } from './solidMesh.ts';
+import { isPane, meshSolid } from './solidMesh.ts';
 import { finished } from './steps.ts';
 import { type Reach, reachesWhole, reachFrom } from './tiers.ts';
 import { cutAtWindows } from './windowCuts.ts';
@@ -235,14 +235,15 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
   } as unknown as ForgedTables;
   const uses = pictureUses(forged);
   yield;
-  const chalky = [...plan.landmark, ...plan.works, ...plan.social.solids].some((solid) => solid.material === 'chalk');
+  const planned = [...plan.landmark, ...plan.works, ...plan.social.solids];
   // grass and stone: the plates' ground, the lawns' turf
   const book = pictureBook(
     climate,
     wants.values(),
     new Set([2, 3]),
     (archive, record) => [...(uses.get(`${archive}.${record}`) ?? [])],
-    chalky,
+    planned.some((solid) => solid.material === 'chalk'),
+    planned.some((solid) => solid.material === 'bark'),
   );
   // A building on its footing wears the city's stone under its walls, as the footing's solid would.
   const stone = book.pictures[book.materials.stone] ?? { width: 64, height: 64 };
@@ -362,7 +363,8 @@ export function* cityBuildSteps(plan: CityPlan, climate: CityClimate, tables: Ci
       Math.floor((solid.at[0] - plan.grid.west) / CELL_M),
       Math.floor((solid.at[1] - plan.grid.north) / CELL_M),
     );
-    const layer = retaining(solid) || onRamp(solid) ? book.terrace : book.materials[solid.material];
+    const layer =
+      retaining(solid) || onRamp(solid) ? book.terrace : isPane(solid) ? PANE_LAYER : book.materials[solid.material];
     const picture = book.pictures[layer] ?? { width: 64, height: 64 };
     const grounded = GROUNDS.has(solid.material);
     const surface = { layer, width: picture.width, height: picture.height, grounded, grain: grains.get(solid) };

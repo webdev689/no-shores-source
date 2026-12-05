@@ -143,7 +143,7 @@ test('the roster reads from the rules: every type it drives with its name, facti
     ranks: number[];
     right: string;
   }[];
-  assert.equal(roster.length, 54);
+  assert.equal(roster.length, 55);
   const worm = roster.find((entry) => entry.type === 54);
   assert.deepEqual([worm?.name, worm?.faction_name, worm?.ranks], ['The Old Saltworm', 'The Grey Tithe', [4]]);
   const taker = roster.find((entry) => entry.type === 45);
@@ -201,7 +201,7 @@ function nodeFile(): { text: string; ground: string } {
       [30, -40],
     ],
   };
-  const named = { id: 'glade', kind: 'patrol', name: 'The Glade', continent: 'square', ...section };
+  const named = { id: 'glade', kind: 'outpost', name: 'The Glade', continent: 'square', ...section };
   const file = { ...named, bounds: [-150, -150, 150, 150], ground, boxes: [[-5, -8, 5, -7, 13, 12]] };
   return { text: JSON.stringify(file), ground: JSON.stringify(ground) };
 }
@@ -266,9 +266,8 @@ test('a node’s room warns a player past its edge, kills them 60 m out, and res
   assert.ok(lies.x >= before.x && lies.x < before.x + 3 && lies.vx === 0, `at rest near where it died: ${lies.x}`);
   seen = play(room, second, ++sequence, east, true);
   assert.deepEqual(seen.standing, { kind: 'inside' });
-  // Back at the spawn nearest its death: in a patrol zone, facing where it fell, due east
-  // (crates/room/src/respawns.rs).
-  const back = { ...movement.standing(30, -40), facing: Math.PI / 2 };
+  // Back at the spawn nearest its death, facing as a body stands at a spawn.
+  const back = { ...movement.standing(30, -40), facing: Math.PI };
   assert.equal(lies.y, -40, 'it fell due east of the spawn');
   assert.deepEqual(floatsOf(seen.body), floatsOf(back), 'back at the spawn nearest its death');
 });
@@ -287,7 +286,8 @@ test('a locked node’s room takes no player and says why, so the host turns eve
 test('a node’s room stands the foes a player asks for only once a page playing alone tells it to', () => {
   const foesAfterAsking = (told: boolean) => {
     const room = startRoomDoor(compiled);
-    assert.equal(room.openNode(nodeFile().text), true);
+    const mission = { ...(JSON.parse(nodeFile().text) as Record<string, unknown>), kind: 'mission' };
+    assert.equal(room.openNode(JSON.stringify(mission)), true);
     if (told) room.takeFoeAsks();
     const player = room.join();
     const spawn = { type: 2, rank: 1 };
@@ -296,7 +296,7 @@ test('a node’s room stands the foes a player asks for only once a page playing
     const snapshot = readFromRoom(room.snapshot(player));
     return snapshot?.kind === 'snapshot' ? snapshot.foes.map((foe) => foe.type) : [];
   };
-  // The patrol node's own garrison stands either way; the ask adds a Collector only when the room is told to take it.
+  // The mission node's own garrison stands either way; the ask adds a Collector only when the room is told to take it.
   const garrison = foesAfterAsking(false);
   assert.ok(garrison.length > 0, 'its garrison');
   assert.deepEqual(foesAfterAsking(true), [...garrison, 2]);
@@ -511,30 +511,24 @@ test('the Test Ground’s room lays out its stall and nodes, and sends each play
   assert.equal(sea.furnish(course.stall, course.resources), false, 'a fleet keeps no gear');
 });
 
-test('a patrol’s dungeon opens from its patrol’s file; a patrol’s room joins a player before an entrance, or not', () => {
+test('an Elite Dungeon’s node opens from its file, and its runs from their asks', () => {
   const room = startRoomDoor(compiled);
-  const patrol = JSON.parse(nodeFile().text) as Record<string, unknown>;
-  assert.equal(room.openDungeon(JSON.stringify({ ...patrol, kind: 'mission' }), 0), false, 'a mission has none');
-  assert.equal(room.openDungeon(nodeFile().text, 6), false, 'a patrol has six');
-  assert.equal(room.openDungeon(nodeFile().text, 2), true);
-  assert.equal(room.difficulty(1), true, 'at the room name’s seas');
-  assert.equal(room.joinAt(0), 0, 'a dungeon has no entrances');
-  assert.notEqual(room.join(), 0);
+  const base = JSON.parse(nodeFile().text) as Record<string, unknown>;
   const ring = [
     [-800, -800],
     [800, -800],
     [800, 800],
     [-800, 800],
   ];
-  const wide = { ...patrol, continent: 'continent-1', ring, bounds: [-900, -900, 900, 900] };
-  assert.equal(room.openNode(JSON.stringify(wide)), true);
-  assert.equal(room.joinAt(6), 0, 'no such entrance');
+  const elite = { ...base, id: 'krakens-grotto', kind: 'dungeon', ring, bounds: [-900, -900, 900, 900] };
+  assert.equal(room.openNode(JSON.stringify(elite)), true);
+  assert.equal(room.joinAt(1), 0, 'no such entrance');
   const player = room.joinAt(0);
   assert.notEqual(player, 0);
   room.tick();
   const snapshot = readFromRoom(room.snapshot(player));
   const seen = snapshot?.kind === 'snapshot' ? snapshot.players.find((each) => each.player === player) : undefined;
-  assert.ok(seen, 'standing in the patrol');
+  assert.ok(seen, 'standing in the node');
   assert.equal(room.standAtSpawn(player), true, 'not come out of that dungeon after all');
   room.tick();
   const stood = readFromRoom(room.snapshot(player));
@@ -546,7 +540,8 @@ test('a patrol’s dungeon opens from its patrol’s file; a patrol’s room joi
 test('a node’s room says why its gate shuts to a character, and to a new one', () => {
   const room = startRoomDoor(compiled);
   assert.equal(room.shut(0, null), '', 'no room open shuts nothing');
-  assert.equal(room.openNode(nodeFile().text), true);
+  // An Elite Dungeon's node, which opens after the prologue.
+  assert.equal(room.openNode(nodeFile().text.replace('"kind":"outpost"', '"kind":"dungeon"')), true);
   assert.equal(room.difficulty(2), true);
   assert.equal(room.shut(0, null), 'Opens after the prologue.');
   const player = room.join();
@@ -584,18 +579,6 @@ test('a run’s room opens from its ask with its revives, and what is on reads a
   assert.deepEqual([laid.name, laid.style], ['Kraken’s Grotto', 'caverns']);
 });
 
-test('a patrol’s dungeon’s run opens only with its patrol’s file, and takes no player while the patrol is locked', () => {
-  const ask = JSON.stringify({ dungeon: { patrol: 'saltgrass-downs', number: 0 }, tier: 1, minute: 29_919_420 });
-  const patrol = (locked: boolean) =>
-    JSON.stringify({ id: 'saltgrass-downs', kind: 'patrol', name: 'The Saltgrass Downs', locked });
-  const room = startRoomDoor(compiled);
-  assert.equal(room.openRun(ask), false, 'without its patrol’s file');
-  assert.equal(room.openRun(ask, patrol(true)), true);
-  assert.deepEqual([room.join(), room.refusal()], [0, 'The Saltgrass Downs is locked']);
-  assert.equal(room.openRun(ask, patrol(false)), true);
-  assert.notEqual(room.join(), 0);
-});
-
 test('the sea’s gate turns a character with no ship away in the page’s own words', () => {
   const room = startRoomDoor(compiled);
   const square = [
@@ -610,8 +593,8 @@ test('the sea’s gate turns a character with no ship away in the page’s own w
 
 test('the gates read as the rules judge them for a level and a story', () => {
   const room = startRoomDoor(compiled);
-  const gates = JSON.parse(room.gates(9, true)) as { day: unknown[]; weekElite: unknown };
-  assert.deepEqual(gates.day, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
+  const gates = JSON.parse(room.gates(9, true)) as { seas: unknown[]; weekElite: unknown };
+  assert.deepEqual(gates.seas, [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.']);
   assert.equal(gates.weekElite, 'Opens at level 24.');
 });
 

@@ -22,9 +22,6 @@ const CHANNELS = 4;
 const FLAGS = 3;
 /** How far a distance reaches each way in a byte, metres: 128 at the edge, 32 a metre. */
 const REACH_M = 4;
-/** The runs through a building, whose floors are laid, and how far either side of their way, metres. */
-const RUN_FLOORS = new Set(['keep', 'mine', 'undercroft']);
-const RUN_FLOOR_HALF_M = 3;
 /** The channel each square is laid in: a market paved, a field's ploughed earth as dirt; a green and a clearing keep
  *  the land's own ground. */
 const SQUARE_CHANNELS: Readonly<Partial<Record<Square['kind'], number>>> = { Market: 1, Field: 0 };
@@ -55,7 +52,12 @@ export function paintOfLayouts(
     }),
   );
   const near = layouts.filter(
-    (layout) => layout.paths.length || layout.ways.length || layout.squares.length || chalkBoxes.has(layout),
+    (layout) =>
+      layout.paths.length ||
+      layout.ways.length ||
+      layout.squares.length ||
+      layout.hub?.verges.length ||
+      chalkBoxes.has(layout),
   );
   // of a city's town, only its ways and squares that reach into the window
   type Box = readonly [number, number, number, number];
@@ -88,9 +90,11 @@ export function paintOfLayouts(
   if (!near.length && !towned && !walled) return null;
   const spare = REACH_M + 2;
   const bounds = [
+    // a layout's section, and its ways and paths where they run on past it (an explore hub's ride)
     ...near.map((layout): Box => {
       const [west, north, east, south] = chalkBoxes.get(layout) ?? layoutBounds(layout);
-      return [west, north, east, south];
+      const run = [...layout.ways.flatMap((way) => way.points), ...layout.paths.flatMap((path) => path.points)];
+      return run.length ? boxOf([[west, north], [east, south], ...run], 0) : [west, north, east, south];
     }),
     ...[...townWays, ...townSquares].map(({ box }) => box),
     ...(walled && groundBox ? [groundBox] : []),
@@ -163,17 +167,13 @@ export function paintOfLayouts(
     }
   }
   for (const layout of near) {
+    // its paths, and an explore hub's trodden earth along its flagstones, under them, fraying out into the grass
     for (const path of layout.paths)
       for (let k = 0; k + 1 < path.points.length; k++)
         layLine(0, path.points[k], path.points[k + 1], PATH_WIDTH_M[path.tier] / 2);
-    // A building run's floor: a keep's and an undercroft's paved, a mine's trodden earth, over its beats and along
-    // its passages as wide as its rooms and galleries.
-    for (const run of layout.runs ?? []) {
-      if (!RUN_FLOORS.has(run.kind)) continue;
-      const channel = run.kind === 'mine' ? 0 : 1;
-      for (const beat of run.beats) layLine(channel, beat.at, beat.at, beat.radius * 0.9);
-      for (let k = 0; k + 1 < run.line.length; k++) layLine(channel, run.line[k], run.line[k + 1], RUN_FLOOR_HALF_M);
-    }
+    for (const verge of layout.hub?.verges ?? [])
+      for (let k = 0; k + 1 < verge.points.length; k++)
+        layLine(0, verge.points[k], verge.points[k + 1], verge.width / 2);
   }
   for (const [layout, box] of chalkBoxes)
     paintChalk(layout, box, layouts, { west, north, texelM, width, height }, [texels, channels]);

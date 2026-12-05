@@ -221,7 +221,7 @@ fn surface_fragment(surface: Surface, @builtin(front_facing) facing: bool) -> @l
   // water and the waves on it) meets the ground there, faded across a pixel's rise, however coarse the mesh.
   let here = wide_at(surface.offset);
   let close = close_at(surface.offset);
-  let share = close_share(patch_heights, close, frame.patch_area.w > 0.5);
+  let share = patch_share(close);
   let ground = ground_at(coarse_heights, here, frame.coarse_area.x, patch_heights, close, frame.patch_area.z, share).ground;
   let still = still_at(coarse_lakes, here, patch_levels, close, share);
   let level = still.x;
@@ -352,6 +352,8 @@ fn surface_fragment(surface: Surface, @builtin(front_facing) facing: bool) -> @l
   let foam_light = FOAM * (0.62 * sky_level() + 0.38 * max(dot(normal, key_toward()), 0.0) * sky_state.key.w * sun) + sky_state.zenith.rgb * 0.06;
   colour = mix(colour, foam_light, foam);
   colour += lamps_on_water(surface.drawn, normal, to_eye, foam);
+  // A place drawn alone holds no water but its close-up's, and only where that stands.
+  if (alone() && (cover <= 0.0 || inside_patch(surface.offset) < 0.0)) { discard; }
   // Past its edge the water gives way to what the backdrop drew there; open water hides it wholly.
   let water = aerial(colour, -to_eye, distance_to);
   if (cover >= 1.0) { return vec4f(graded(water, pixel), 1.0); }

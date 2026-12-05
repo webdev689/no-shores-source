@@ -8,50 +8,22 @@ fn elite_plans() -> Vec<(String, Dungeon, EncounterPlan)> {
     gear::activities::elite_dungeons()
         .map(|elite| {
             let (seed, style) = crate::elite_laid(elite.id).expect("an Elite Dungeon's seed and style");
-            let laid = Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+            let laid = Dungeon::forge_elite(seed, style);
             let plan = plan_encounters(&laid);
             (elite.id.to_owned(), laid, plan)
         })
         .collect()
 }
 
-/// The rooms of a dungeon a seal may stand in, in walk order: never the way in's, the end, a landmark's or a vault's.
-fn seal_rooms(laid: &Dungeon) -> Vec<usize> {
-    let shut: Vec<usize> = laid.landmarks.iter().map(|placed| placed.room).chain(laid.vaults.clone()).collect();
-    let mut rooms: Vec<usize> = (0..laid.rooms.len())
-        .filter(|room| *room != laid.end() && *room != laid.way_in.room && !shut.contains(room))
-        .collect();
-    rooms.sort_by_key(|&room| (laid.rooms[room].walk, room));
-    rooms
-}
-
-/// Whether a seal of `kind` fits a room of `laid` that holds no seal of `plan`, among `rooms`: a Litany's fit hangs on
-/// its runes' draw, so each room is tried on several lanes, any fit counting.
-fn fits_elsewhere(dungeon: &Dungeon, plan: &EncounterPlan, kind: SealKind, rooms: &[usize]) -> bool {
-    let reading = Reading::of(dungeon);
-    let free = rooms.iter().filter(|room| plan.seals.iter().all(|seal| seal.room != **room));
-    free.collect::<Vec<_>>().into_iter().any(|&room| {
-        (0..8).any(|draw| laid(&reading, &mut Lane::named(&format!("probe {draw}")), kind, room).is_some())
-    })
-}
-
 #[test]
-fn every_elite_dungeon_holds_its_seals_each_in_a_room_of_its_own_and_never_two_alike() {
+fn every_elite_dungeon_holds_its_seals_each_in_an_arena_of_its_own_and_never_two_alike() {
     let plans = elite_plans();
     assert_eq!(plans.len(), 18);
     let mut kinds_seen = std::collections::BTreeSet::new();
-    let mut short = Vec::new();
     for (place, laid, plan) in &plans {
-        if plan.seals.len() < seals_for(laid.squares.len()) {
-            // Fewer only where no room left fits a kind not yet laid: a Holdfast wants a great room, an Ascent a tall
-            // one.
-            let missing = KINDS.into_iter().filter(|kind| plan.seals.iter().all(|seal| seal.kind != *kind));
-            for kind in missing {
-                assert!(!fits_elsewhere(laid, plan, kind, &seal_rooms(laid)), "{place}: a {kind:?} fits a room left");
-            }
-            short.push(place.clone());
-        }
-        assert!(plan.seals.len() >= 2, "{place}: two seals at the least");
+        assert_eq!(plan.seals.len(), seals_for(laid.squares.len()), "{place}: a seal for each of its arenas");
+        let rooms: Vec<usize> = plan.seals.iter().map(|seal| seal.room).collect();
+        assert_eq!(rooms, laid.arenas, "{place}: each seal in its arena, along the walk");
         let landmarked: Vec<usize> = laid.landmarks.iter().map(|placed| placed.room).collect();
         for (at, seal) in plan.seals.iter().enumerate() {
             kinds_seen.insert(seal.kind as u8);
@@ -99,7 +71,6 @@ fn every_elite_dungeon_holds_its_seals_each_in_a_room_of_its_own_and_never_two_a
         }
     }
     assert_eq!(kinds_seen.len(), 4, "every kind is laid somewhere among the 18");
-    assert!(short.len() <= 2, "dungeons a seal short: {short:?}");
 }
 
 #[test]
@@ -108,17 +79,13 @@ fn a_dungeon_of_four_blocks_holds_two_seals_and_one_of_five_three() {
 }
 
 #[test]
-fn the_walks_first_room_stands_no_climb_and_another_seal_only_where_nothing_further_on_fits_it() {
+fn the_walks_first_room_past_the_way_in_stands_no_climb() {
     for (place, laid, plan) in elite_plans() {
-        let rooms = seal_rooms(&laid);
-        let Some(seal) = plan.seals.iter().find(|seal| rooms.len() >= 4 && seal.room == rooms[0]) else { continue };
-        // The first room on the walk stands no climb, and another seal only where no other room fits it.
-        assert_ne!(seal.kind, SealKind::Ascent, "{place}: a climb straight from the way in");
-        assert!(
-            !fits_elsewhere(&laid, &plan, seal.kind, &rooms[1..]),
-            "{place}: a {:?} that fits further on",
-            seal.kind
-        );
+        let first = (0..laid.rooms.len())
+            .filter(|&room| room != laid.way_in.room)
+            .min_by_key(|&room| (laid.rooms[room].walk, room));
+        let climbed = plan.seals.iter().any(|seal| seal.kind == SealKind::Ascent && Some(seal.room) == first);
+        assert!(!climbed, "{place}: a climb straight from the way in");
     }
 }
 

@@ -8,15 +8,14 @@ import { type SeenSpell, spellsOf } from './artMessages.ts';
 import { BODY_FLOATS, type Body, bodyOf } from '../rules/movementRules.ts';
 import { unpack } from './pack.ts';
 import { withOthers } from './seaFight.ts';
-import { type PublicEvent, publicOf } from './publicMessages.ts';
 import { type EncounterSeen, encounterOf } from './encounterMessages.ts';
 import { type BreachSeen, breachOf } from './breachMessages.ts';
 import { type HarbourPart, harbourOf } from './seaHarbour.ts';
 import { type PlayerPlate, platesOf } from './plateMessages.ts';
 import { type ArrivalSeen, type FoeArrival, arrivalsOf, foeArrivalOf } from './arrivalMessages.ts';
-import { type PassageSeenState, passageSeenOf } from './passageMessages.ts';
 import { type RingPart, ringPartOf } from './bossRingMessages.ts';
 import { type HorsesPart, horsesOf } from './horseMessages.ts';
+import { type AnglersPart, anglersOf } from './anglerMessages.ts';
 
 /** What a player's figure shows on their own screen: the forge's move, its frame, and the way it faces. */
 export interface Look {
@@ -45,6 +44,9 @@ export interface SeenPlayer extends Look {
   readonly body: Body;
   readonly fighter: Float64Array | null;
   readonly standing: Standing;
+  /** The life skill whose act they are at, by its number (0 Forestry, 1 Quarrying, 2 Gathering, 3 Fishing); absent at
+   *  none. */
+  readonly work?: number;
   /** In a snapshot built on another, the player's own fighter as only its numbers that changed since, a bit set for
    *  each (`snapshots.ts` lays them over the fighter it holds); then `fighter` is null and `body` stands for
    *  nothing. */
@@ -132,7 +134,7 @@ export interface SeenFoe {
   readonly shield: FoeShield | null;
   /** Its debuffs; none for a foe made by hand. */
   readonly statuses?: FoeStatuses;
-  /** The name it stands under in place of its type's: a public event's Warden or Marrow, or the Fissure's growth. */
+  /** The name it stands under in place of its type's: a Breach wave's named foe, or the Warrens' hollow wall. */
   readonly name?: string;
   /** The companion it is, an officer ashore fighting beside their leader; none for a foe. */
   readonly companion?: Companion | null;
@@ -273,11 +275,9 @@ export type FromRoomMessage =
       readonly fights: readonly SeenSeaFight[];
       /** Every spell in a room on land, which every player sees. */
       readonly spells: readonly SeenSpell[];
-      /** A zone's public events; null in a room whose zone holds none. */
-      readonly public: PublicEvent | null;
       /** An Elite Dungeon's encounters; null in any other room. */
       readonly encounter: EncounterSeen | null;
-      /** A Breach, in its run or at its gate in the patrol zone; null in any other room. */
+      /** A Breach, in its run or at its gate in its zone; null in any other room. */
       readonly breach: BreachSeen | null;
       /** On land, the tick of the snapshot this one builds on (0 for none), and the players and foes gone since it:
        *  the players and foes it holds are those that changed since (`snapshots.ts` makes it whole again). */
@@ -296,14 +296,16 @@ export type FromRoomMessage =
       readonly reviving: readonly Reviving[];
       /** On land, every airship and crown bringing foes. */
       readonly arrivals: readonly ArrivalSeen[];
-      /** In a passage zone, its deal as it stands for the player; none in any other room. */
-      readonly passage?: PassageSeenState | null;
       /** In a dungeon's room, what a hit breaks there broken: a bit each in the room's order, eight to a byte, lowest
        *  bit first (crates/room/src/breakables.rs); empty in any other. */
       readonly broken?: readonly number[];
+      /** In a block of a hub town's forest, whether its way on is shut while the Grey Tithe's waves stand
+       *  (crates/room/src/forest_waves.rs); false in any other room. */
+      readonly forestShut?: boolean;
     } & FleetPart &
       HarbourPart &
       HorsesPart &
+      AnglersPart &
       RingPart)
   | ({ readonly kind: 'gear' } & GearState)
   /** How many messages the room has taken from this socket, told every 30th (`roomConnection.ts`, `quiet`). */
@@ -386,7 +388,16 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       const body = bodyOf(Array.from((fighter ?? Float64Array.from(numbers ?? [])).subarray(0, BODY_FLOATS)));
       const look = { anim: seen.anim() ?? '', frame: seen.frame(), facing: seen.facing() };
       const standing = standingOf(seen.standing(), seen.standingTicks());
-      const read = { player: seen.player(), acknowledged: seen.acknowledged(), body, fighter, standing, ...look };
+      const working = seen.work() > 0 ? { work: seen.work() - 1 } : {};
+      const read = {
+        player: seen.player(),
+        acknowledged: seen.acknowledged(),
+        body,
+        fighter,
+        standing,
+        ...look,
+        ...working,
+      };
       return changes ? { ...read, changes } : read;
     });
     const foes = Array.from({ length: snapshot.foesLength() }, (unused, index) => {
@@ -475,7 +486,6 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
       hostiles,
       fights,
       spells: spellsOf(snapshot),
-      public: publicOf(snapshot),
       encounter: encounterOf(snapshot),
       breach: breachOf(snapshot),
       base: snapshot.base(),
@@ -489,12 +499,13 @@ export function readFromRoom(bytes: Uint8Array): FromRoomMessage | null {
         revivingOf(snapshot.reviving(index)),
       ),
       arrivals: arrivalsOf(snapshot),
-      passage: passageSeenOf(snapshot),
       ...ringPartOf(snapshot),
       broken: Array.from(snapshot.brokenArray() ?? []),
+      forestShut: snapshot.forestShut(),
       ...fleetOf(snapshot),
       ...harbourOf(snapshot),
       ...horsesOf(snapshot),
+      ...anglersOf(snapshot),
     };
   } catch {
     return null;

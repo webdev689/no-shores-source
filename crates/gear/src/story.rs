@@ -1,5 +1,5 @@
 //! How far a character is through the story, kept with the account so every room can see it: the prologue's end. The
-//! houses' roads keep their own place (`crate::quests`). The prologue lends its own items and the Storm, which its end
+//! houses' quests keep their own place (`crate::quests`). The prologue lends its own items and the Storm, which its end
 //! takes back, and dresses the player in plain clothes in their place.
 
 use crate::arts::STORM;
@@ -23,7 +23,7 @@ pub struct Story {
 }
 
 impl Story {
-    /// One kept before the story was: past the prologue, so no one who played before it is shut out of the patrols.
+    /// One kept before the story was: past the prologue, so no one who played before it is shut out of what it opens.
     #[must_use]
     pub fn kept_before() -> Self {
         Self { prologue: true, ..Self::default() }

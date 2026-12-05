@@ -44,7 +44,7 @@ async function staged(width: number, height: number, sound: Pick<ReelParts, 'sou
   // No page to hold touches on: the screen's surface is a stand-in.
   const surface = { style: { touchAction: '' } } as unknown as HTMLCanvasElement;
   const screen = new Screen(stack, surface, () => clock.now);
-  const story = (await import('../../../../content/story/underDowns.json')).default;
+  const story = (await import('../../../../content/story/actOne.json')).default;
   const cast = castOf((await import('../../../../content/story/cast.json')).default);
   const reels = reelsOf(story, PICTURE_KEYS);
   const player = new ReelPlayer({ gpu, stack, screen, cast, reels, viewSize: () => ({ width, height }), ...sound });

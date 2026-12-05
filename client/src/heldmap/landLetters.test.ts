@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { type Rect, stageOf } from './heldMapLaw.ts';
 import { handsCover } from './mapLayout.ts';
 import { LandLettering, paintLand, type LandPainting } from './landLetters.ts';
-import { DOT, ROUTE } from './mapLetters.ts';
+import { DOT } from './mapLetters.ts';
 import type { LandSheet } from './landSheet.ts';
 import { recorder } from './painterForTests.ts';
 import { LEGEND_PLAYED } from './mapLegend.ts';
@@ -173,7 +173,7 @@ test("the player's arrow points the way they look: east, a quarter turn from nor
 });
 
 test("a place's name by the map's edge stands whole inside it, not cut by the edge", () => {
-  const name = 'The first lamp, lit';
+  const name = 'The old mill, burned';
   const sheet = { ...SHEET, places: [{ name, at: [2, 3] as const }], marks: [] };
   const { calls } = paint({ sheet });
   const written = calls.findIndex((call) => call.name === 'fillText' && call.args[0] === name);
@@ -236,18 +236,18 @@ test('two names on one line keep a gap: the second does not run on from the firs
 });
 
 test("a name kept by its mark stands only where it is nearer its own mark than any other's, else is left off", () => {
-  // Kindle's mark at (200, 200) on the map; its name under it would stand nearer the Hold's mark below and right.
+  // Bridge's mark at (200, 200) on the map; its name under it would stand nearer the Fold's mark below and right.
   const near = (other: readonly [number, number]): LandSheet => ({
     ...SHEET,
-    places: [{ name: 'Kindle', at: [100, 100], near: true }],
+    places: [{ name: 'Bridge', at: [100, 100], near: true }],
     marks: [
-      { glyph: 'kindle', at: [100, 100], word: 'Kindle' },
-      { glyph: 'hold', at: other, word: 'Hold' },
+      { glyph: 'landing', at: [100, 100], word: 'Bridge' },
+      { glyph: 'dungeon', at: other, word: 'Fold' },
     ],
   });
   const placed = (sheet: LandSheet) => {
     const { calls } = paint({ sheet });
-    const named = calls.findIndex((call) => call.name === 'fillText' && call.args[0] === 'Kindle');
+    const named = calls.findIndex((call) => call.name === 'fillText' && call.args[0] === 'Bridge');
     return named < 0
       ? null
       : calls
@@ -256,16 +256,14 @@ test("a name kept by its mark stands only where it is nearer its own mark than a
           .at(-1)?.args;
   };
   assert.deepEqual(placed(near([150, 100])), [200, 218], 'alone, under its mark');
-  // Its glyph clear of the name under Kindle's, but 8.2 from it where Kindle's mark stands 9 off.
+  // Its glyph clear of the name under Bridge's, but 8.2 from it where Bridge's mark stands 9 off.
   const crowded = placed(near([113.1, 109]));
   assert.ok(crowded, 'lettered elsewhere by its own mark');
-  assert.notDeepEqual(crowded, [200, 218], 'not under it, nearer the Hold’s mark than its own');
+  assert.notDeepEqual(crowded, [200, 218], 'not under it, nearer the Fold’s mark than its own');
 });
 
-/** Other players and the event in the world: the sheet's origin is (1000, 2000), and the view 2 pixels a metre. */
-const moving = (others: readonly { at: readonly [number, number]; company: boolean }[], clock = '2:59') => ({
-  moving: { others, events: [{ at: [1150, 2100] as const, name: 'The Grey Tithe Raid', clock }] },
-});
+/** Other players in the world: the sheet's origin is (1000, 2000), and the view 2 pixels a metre. */
+const moving = (others: readonly { at: readonly [number, number]; company: boolean }[]) => ({ moving: { others } });
 
 test('what moves is painted over a copy of the sheet, which is painted again only when the map or its table changes', () => {
   const { letter, calls, sheet } = lettered();
@@ -274,11 +272,10 @@ test('what moves is painted over a copy of the sheet, which is painted again onl
   assert.equal(sheetPaintings(), 1);
   assert.equal(letter(moving([{ at: [1100.1, 2050.1], company: false }])), false, 'moved within a pixel: nothing');
   assert.equal(letter(moving([{ at: [1103, 2050], company: false }])), true, 'moved 6 pixels: the marks again');
-  assert.equal(letter(moving([{ at: [1103, 2050], company: false }], '2:58')), true, 'the clock on: the marks again');
   assert.equal(sheetPaintings(), 1, 'the sheet itself only once');
-  assert.equal(letter(moving([{ at: [1103, 2050], company: false }], '2:58'), 'panned'), true);
+  assert.equal(letter(moving([{ at: [1103, 2050], company: false }]), 'panned'), true);
   assert.equal(sheetPaintings(), 2, 'the map panned: the sheet again');
-  assert.equal(letter(moving([{ at: [1103, 2050], company: true }], '2:58'), 'panned'), true);
+  assert.equal(letter(moving([{ at: [1103, 2050], company: true }]), 'panned'), true);
   assert.equal(sheetPaintings(), 3, 'a company dot now, so a row more in the table: the sheet again');
   assert.ok(calls.filter((call) => call.name === 'drawImage').length >= 4, 'each painting copies the sheet in');
 });
@@ -298,13 +295,9 @@ test('each other player on the map is a dot in their colour, one off it neither 
   assert.ok(words.includes('Other players') && !words.includes('Your company'), JSON.stringify(words));
 });
 
-test('the event running is ringed at its ground with its name and time left, and nothing moving covers the table', () => {
+test('nothing moving covers the table', () => {
   const { letter, calls, depth } = lettered();
   letter({ ...moving([{ at: [1100, 2050], company: true }]), player: { at: [150, 40], heading: 0 } });
-  const placed = calls.find((call) => call.name === 'translate' && call.args[0] === 300 && call.args[1] === 200);
-  assert.ok(placed, 'at its ground, (150, 100) on the sheet, 2 pixels a metre');
-  const said = calls.find((call) => call.name === 'fillText' && call.args[0] === 'The Grey Tithe Raid 2:59');
-  assert.equal(said?.fillStyle, ROUTE);
   const clip = calls.findIndex((call) => call.name === 'clip');
   assert.deepEqual(calls[clip]?.args, ['evenodd']);
   const rects = calls.slice(0, clip).filter((call) => call.name === 'rect');
@@ -314,16 +307,14 @@ test('the event running is ringed at its ground with its name and time left, and
 });
 
 test("on a phone the table's words stand at 11 px, no bar under them, the table a quarter of an upright parchment", () => {
-  // The Saltgrass Downs' table, as the atlas pictures it.
+  // A table of six rows.
   const keyed = [
-    ['landing', 'Landing zone'],
-    ['gate', 'Gate'],
-    ['passage', 'Way into the passages'],
+    ['landing', 'Landing'],
+    ['board', 'The Bounty Board'],
     ['dungeon', 'Dungeon'],
-    ['event', 'Public event'],
-    ['beacon', 'Patrol beacon'],
+    ['mage', 'The Mage'],
     ['foes', 'Foes'],
-    ['resource', 'Brineglass'],
+    ['harbourmaster', 'The Harbourmaster'],
   ] as const;
   const marks = keyed.map(([glyph, word], index) => ({ glyph, at: [40 + index * 40, 200] as Point2, word }));
   // An upright phone's parchment, as `stageOf` stands it on a 390x844 view with an iPhone's insets.
@@ -349,14 +340,12 @@ test("on a phone the table's words stand at 11 px, no bar under them, the table 
 
 test("held sideways on a phone the table stands clear of the gauntlets' fingers", () => {
   const keyed = [
-    ['landing', 'Landing zone'],
-    ['gate', 'Gate'],
-    ['passage', 'Way into the passages'],
+    ['landing', 'Landing'],
+    ['board', 'The Bounty Board'],
     ['dungeon', 'Dungeon'],
-    ['event', 'Public event'],
-    ['beacon', 'Patrol beacon'],
+    ['mage', 'The Mage'],
     ['foes', 'Foes'],
-    ['resource', 'Brineglass'],
+    ['harbourmaster', 'The Harbourmaster'],
   ] as const;
   const marks = keyed.map(([glyph, word], index) => ({ glyph, at: [40 + index * 40, 200] as Point2, word }));
   // A phone held sideways, 844x390 with an iPhone's insets, as `stageOf` stands its parchment.

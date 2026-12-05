@@ -29,6 +29,7 @@ test('each fixture is drawn in its own colours: iron, wax, crystal, lantern glas
   assert.ok(has(FIXTURE.lantern, IRON) && has(FIXTURE.lantern, [COLOUR.lanternGlass, 0]));
   assert.ok(has(FIXTURE.hearth, [COLOUR.ember, 0]));
   assert.ok(has(FIXTURE.fungus, [COLOUR.fungus, 0]) && has(FIXTURE.fungus, [COLOUR.wax, 0]));
+  assert.ok(has(FIXTURE.greatBrazier, IRON) && has(FIXTURE.greatBrazier, [COLOUR.ember, 0]));
   for (const kind of Object.values(FIXTURE))
     assert.ok(!has(kind, [COLOUR.glow, 0]), `${kind} draws its flames as fires`);
 });
@@ -46,6 +47,11 @@ test('a fixture burns its flames as fires: over a brazier, on each candle, along
   assert.ok(hearth?.along && hearth.along[0] > 0.3);
   assert.deepEqual(fixtureFlames([...where, FIXTURE.crystals]), []);
   assert.deepEqual(fixtureFlames([...where, FIXTURE.fungus]), []);
+  // A great brazier's flame twice a brazier's, over its rim: its bowl as wide as its solid and its rim at its top.
+  const [great] = fixtureFlames([0, 0, 1.45, FIXTURE.greatBrazier]);
+  assert.ok(great && brazier && great.sizeM >= brazier.sizeM * 2 - 1e-9);
+  const bowl = drawnOf(FIXTURE.greatBrazier, [0, 0, 1.45]);
+  assert.ok(Math.abs(bowl.high - 1.2) < 1e-5 && bowl.low === 0, `${bowl.low} to ${bowl.high}`);
 });
 
 test('crystals and fungus grow wholly inside their solid, from the floor to under its top, leaning out from the wall', () => {

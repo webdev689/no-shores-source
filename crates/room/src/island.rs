@@ -39,9 +39,9 @@ fn guards(draws: &mut naval::random::Mulberry32) -> [Group; 3] {
     let camp = [(RUNNER, Minor), (COLLECTOR, Minor), (CROSSBOWMAN, Minor), (ENFORCER, Major)];
     let at_camp = 2 + index(draws, 3);
     [
-        Group { members: leader.to_vec(), leads: true, farthest: false, holds: false },
-        Group { members: band.to_vec(), leads: false, farthest: false, holds: false },
-        Group { members: camp[..at_camp].to_vec(), leads: false, farthest: false, holds: false },
+        Group { members: leader.to_vec(), leads: true, farthest: false },
+        Group { members: band.to_vec(), leads: false, farthest: false },
+        Group { members: camp[..at_camp].to_vec(), leads: false, farthest: false },
     ]
 }
 
@@ -69,9 +69,9 @@ fn posts_navmesh(blocks: &[movement::Block], floor: &Floor, posts: &[[f64; 2]]) 
 impl Room {
     /// A sea island's room from its plan, its middle at `at` in the world, where every body, block and post of it
     /// stands, as a node's do. An isle's guards are the Grey Tithe's, standing where `guards` names a faction, at its
-    /// water's `levels`; with none, or on a cove, none stand. Its nodes are of `resource`, the island's whose water it
-    /// lies in, all standing, each gathered once by each account until the day turns, kept with its character; with
-    /// none, none stand.
+    /// water's `levels`; with none, or on a cove, none stand. Its nodes are its own trees, rocks and shrubs, drawing
+    /// from the table of `resource`'s island, in whose water it lies, all standing, each gathered once by each account
+    /// until the day turns, kept with its character; with none, none stand.
     #[must_use]
     pub fn island(
         plan: &Plan,
@@ -81,7 +81,12 @@ impl Room {
         resource: Option<u8>,
     ) -> Self {
         let place = |points: &[[f64; 2]]| points.iter().map(|&point| isle::placed(point, at)).collect::<Vec<_>>();
-        let section = Section { ring: place(&plan.ring), spawns: place(&plan.sites.spawns), falls_kill: false };
+        let section = Section {
+            ring: place(&plan.ring),
+            spawns: place(&plan.sites.spawns),
+            falls_kill: false,
+            fall_zones: Vec::new(),
+        };
         let floor = Floor::Island(Box::new(plan.ground_at(at)));
         let blocks = plan.blocks_at(at);
         let spawns: Vec<(f64, f64)> = section.spawns.iter().map(|&[x, y]| (x, y)).collect();
@@ -95,7 +100,7 @@ impl Room {
         let mut room = Room::on(floor, blocks, spawns, Some(section), nav);
         room.world_seed = SEED ^ isle::draws::mix(plan.seed, 7);
         room.foes_most = crate::NODE_FOES_MOST;
-        // An island is gated by the tier it is landed at, as a node with no patrol is.
+        // An island is gated by the tier it is landed at, as a node is.
         room.place = Some(gear::gate::Place::Node);
         room.isle = Some(Isle {
             seed: plan.seed,
@@ -109,10 +114,7 @@ impl Room {
             room.stand_guards(&posts, levels);
         }
         if let Some(resource) = resource {
-            let floor = &room.floor;
-            let nodes = place(&plan.sites.nodes).into_iter();
-            room.resource_nodes =
-                nodes.map(|[x, y]| crate::ResourceNode { x, y, z: floor.height_at(x, y), resource }).collect();
+            room.gather = crate::gather::Nodes::of_isle(plan, at, resource, &room.floor);
         }
         room
     }
@@ -124,9 +126,7 @@ impl Room {
         // An isle's guards hold their posts: with no lattice to draw a beat from, none walks one.
         let mut beats = draws_of(self.world_seed);
         for (group, post) in guards(&mut draws).iter().zip(posts) {
-            if let Some(found) =
-                self.post_at(group, (post[0], post[1]), (&section, &[], None), (&mut draws, &mut beats))
-            {
+            if let Some(found) = self.post_at(group, (post[0], post[1]), (&section, &[]), (&mut draws, &mut beats)) {
                 self.garrison.push(found);
             }
         }
@@ -150,14 +150,18 @@ impl Room {
         true
     }
 
-    /// The island's nodes a player's character gathered today, spent for them again in this room, landing or not, until
-    /// the day turns.
+    /// The nodes a player's character gathered today on this island, or in this block of a forest in any copy of it,
+    /// spent for them again in this room, landing or not, until the day turns.
     pub(crate) fn spent_today(&mut self, player: PlayerId) {
-        let (Some(seed), day, minute) = (self.isle.as_ref().map(|isle| isle.seed), self.day(), self.minute) else {
-            return;
-        };
+        let (isle, day, minute) = (self.isle.as_ref().map(|isle| isle.seed), self.day(), self.minute);
+        let block = self.forest_block().map(|block| (block.hub.clone(), block.week, block.depth));
         let Some(found) = self.players.get_mut(&player) else { return };
-        for node in found.character.activity.gathered_on(day, seed).to_vec() {
+        let gathered = match (isle, block) {
+            (Some(seed), _) => found.character.activity.gathered_on(day, seed).to_vec(),
+            (None, Some((hub, week, depth))) => found.character.forest_gathered((&hub, week, depth), day),
+            (None, None) => return,
+        };
+        for node in gathered {
             if !found.spent.iter().any(|&(spent, _)| spent == node) {
                 found.spent.push((node, minute));
                 found.gear_changed = true;
@@ -216,12 +220,13 @@ impl Room {
             self.difficulty.reward(),
             &dice,
         );
+        let defs = self.quest_defs();
         let Some(scavenger) = self.players.get_mut(&player) else { return crate::asks::OUT_OF_REACH };
         // Spent for them on this island for good: their page offers it no more, nor any room of this island again.
         scavenger.character.scavenge(seed, wreck);
         scavenger.character.take_salvage(found);
         scavenger.character.toward_bounties(gear::atheric_bounty::Toward::Scavenged { isle: seed });
-        scavenger.character.tell(&gear::quests::Event::Scavenge);
+        scavenger.character.tell_in(defs, &gear::quests::Event::Scavenge);
         scavenger.gear_changed = true;
         0
     }

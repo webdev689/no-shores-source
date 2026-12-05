@@ -7,7 +7,8 @@
  * bounties a member's guild has done, and whether they joined before the week turned.
  */
 
-import { BOUNTY_XP, GUILD_BOUNTIES, bountiesOf, weekOf, weekStart } from '../../client/src/game/guild/guildLaw.ts';
+import { BOUNTY_XP, GUILD_BOUNTIES, bountiesOf } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf, weekStart } from '../../client/src/game/weekClock.ts';
 import { boonsOf } from '../../client/src/game/guild/outpostLaw.ts';
 import type { Db } from './database.ts';
 import { plotOf } from './outpostStores.ts';

@@ -63,10 +63,9 @@ table GearVestige {
 }
 
 // A drop lying on the ground for this player alone: their number for it, a Vestige's or an item's colour and slot,
-// and where it lies (x, y, z); then what it is (0 a Vestige, 1 an Ammo box, 3 a public event's chest,
-// 4 an item found as itself), where it was thrown from (x, y, z) and how many ticks it has still to fly before it
-// rests; then a chest's tier (1 won, 2 won with the bonus, 3 heroic, 4 heroic with the bonus; 0 for anything else);
-// whether it was poured out of a chest; and the item, for an item.
+// and where it lies (x, y, z); then what it is (0 a Vestige, 1 an Ammo box, 4 an item found as itself; 2 and 3 stand
+// for none), where it was thrown from (x, y, z) and how many ticks it has still to fly before it rests; whether it was
+// poured out of a chest; and the item, for an item.
 table GearDrop {
   id: uint;
   rarity: ubyte;
@@ -75,7 +74,7 @@ table GearDrop {
   kind: ubyte;
   from: [double];
   flying: ubyte;
-  tier: ubyte;
+  tier: ubyte (deprecated);
   poured: bool;
   item: GearItem;
 }
@@ -100,14 +99,13 @@ table GearBounty {
   count: uint;
   held: bool;
   paid: bool;
-  // Where it counts, by the board's pools: 0 on land, 1 at sea, 2 in dungeons, 3 in the passages.
+  // Where it counts, by the board's pools: 0 on land, 1 at sea, 2 in dungeons.
   pool: ubyte;
   // Its short name, as its card heads it.
   name: string;
   // Its tier, 1 to 3: it pays the gear's bounty pay (its first tier's), half again or twice that, rounded down.
   tier: ubyte;
-  // Its place on the board, which its take and turn-in ask by: the town's 0 to 5, then each faction's three, then
-  // the passages' two (the town's) at 15 and 16.
+  // Its place on the board, which its take and turn-in ask by: the town's 0 to 5, then each faction's three.
   place: ubyte;
   // The faction that posts it, by its number: it pays that faction's reputation for the town's Aurem; 0 the town's.
   faction: ubyte;
@@ -119,8 +117,10 @@ table GearBounty {
 // then their Weapon and Armor Fragments, Weapon and Armor Essence and Fruit of Dagon, and each island's resource in
 // the catalogue's order; their items, Vestiges and those lying for them; the room's resource nodes they have spent; whether they stand where a Vestige opens (the Mage's counter, or the
 // stall); and the answer to their last ask (0 done, then the gear crate's refusals by number) with the item a Vestige last opened to (0 none) and how many asks have been
-// answered; and the resource nodes standing that they may still gather, four numbers each: its number, x, y and its
-// island's resource; and in a social space, the vendors' wares of the day, the Armorsmith's, the Weaponsmith's then
+// answered; and the nodes standing that they may still gather, seven numbers each: its number, x, y, the island's
+// resource its pile pictures (255 for none), its life skill (0 Forestry, 1 Quarrying, 2 Gathering, 3 Fishing), its
+// placement in a sea island's plan, the piece of its dressing it is (-1 for none), and its foot's height (a pond's or a
+// pool's its water's); and in a social space, the vendors' wares of the day, the Armorsmith's, the Weaponsmith's then
 // the Shipwright's, each numbered by its place among its vendor's and priced in Aurem.
 table Gear {
   xp: ulong;
@@ -212,26 +212,25 @@ table Gear {
   arts_earned: [ubyte];
   fragment_choices: [ubyte];
   quest_at: [double];
-  // The task's running goal's clock: seconds left on a race, or until a failed goal may be tried again (below 0 for
-  // none). Each goal's failures this task, in its order, so the page says a goal's line as it fails. A puzzle's points
-  // in their room, each x, y and 1 lit or 0. Their quest figures in their room (an escort, a tail's quarry), each its
-  // look (1 and up a speaker's place in content/story/cast.json's speakers, 101 and up a roster type's number plus
-  // 100), x, y, z, facing, and its state (0 waiting, 1 walking, 2 noticed the player, 3 arrived, 4 held by an ambush,
-  // its shout said as it begins, 5 an escort waiting for its player to get on their horse). A defended ward in
-  // their room: x, y, and its health's share (empty with none).
+  // The task's running goal's clock: seconds until a tail that noticed the player may be tried again (below 0 for
+  // none). Each goal's failures this task, in its order, so the page says a goal's line as it fails. Their quest
+  // figure in their room (a tail's quarry): its look (1 and up a speaker's place in content/story/cast.json's
+  // speakers, 101 and up a roster type's number plus 100), x, y, z, facing, and its state (0 waiting, 1 walking,
+  // 2 noticed the player, 3 arrived, 4 held by its alarm). The field between the failures and the figure, and the one
+  // after the figure, are kept deprecated.
   quest_clock: double = -1;
   quest_fails: [ushort];
-  quest_points: [double];
+  quest_points: [double] (deprecated);
   quest_figures: [double];
-  quest_ward: [double];
+  quest_ward: [double] (deprecated);
   // Whether this word is on the player's own character, as their account keeps it: false for the starting character a
   // room holds until the account's is given, which the page shows nothing of.
   claimed: bool;
   // On a sea island, the wrecks they have scavenged there, by their numbers among its wrecks.
   scavenged: [ubyte];
-  // In a patrol, the entrances of its dungeons, five numbers each in the dungeons' order: x, y, the ground's height
-  // there, the model's yaw (radians clockwise from north, turning its +z as a town building's yaw does), and which of
-  // the six entrance models it is (0 to 5).
+  // At an Elite Dungeon's node, the entrances of its dungeons, five numbers each in the dungeons' order: x, y, the
+  // ground's height there, the model's yaw (radians clockwise from north, turning its +z as a town building's yaw
+  // does), and which of the six entrance models it is (0 to 5).
   dungeons: [double];
   // Whether they have finished the prologue, as kept with their character. A room that writes no word of it (one built
   // before it was said) reads as past it, as a save with no story does.
@@ -245,10 +244,10 @@ table Gear {
   week_elite: bool;
   week_abyss: bool;
   boon: bool;
-  // The day's bounties on the board as they stand for them (none held from another day): the town's eight in its
-  // order (its six, then the passages' two at places 15 and 16), then the three of the faction they are pledged to,
-  // then any of another faction's they hold today; and what a first tier's pays them in XP and the town's in Aurem
-  // when turned in, at their level (each bounty's tier raises it).
+  // The day's bounties on the board as they stand for them (none held from another day): the town's six in its
+  // order, then the three of the faction they are pledged to, then any of another faction's they hold today; and
+  // what a first tier's pays them in XP and the town's in Aurem when turned in, at their level (each bounty's tier
+  // raises it).
   bounties: [GearBounty];
   bounty_xp: uint;
   bounty_aurem: uint;
@@ -278,10 +277,10 @@ table Gear {
   searchables: [double];
   // The number of the last chest or container the room paid them for, 0 for none: their page tells of it once.
   opened: uint;
-  // Their dive in an island's passages, none outside one; the lamps lit this week on each island's passages and
-  // whether its day's lamp paid today; and their Atheric bounties, each held or finished.
-  dive: GearDive;
-  island_lamps: [GearIslandLamps];
+  // The two fields before the Atheric bounties are kept deprecated only so the table's field numbers hold. Their
+  // Atheric bounties, each held or finished.
+  dive: GearDive (deprecated);
+  island_lamps: [GearIslandLamps] (deprecated);
   atheric_bounties: [GearAthericBounty];
   // Their house's horde while it runs in their room: its foes left and all of them (empty while none runs). While it
   // runs the worn Art is theirs unbounded: its Anima and Tenets kept full, every ability cast; the page lends it whole
@@ -294,12 +293,10 @@ table Gear {
   // elsewhere.
   chests_opened: ushort;
   chests_total: ushort;
-  // In a patrol zone whose brief asks for patrol tasks, its patrol beacons, two numbers each (x, y); the patrol task
-  // they hold, three numbers (its number among the room's tasks, its count and how many it asks), empty for none;
-  // and how many patrol tasks they have done in the room.
-  beacons: [double];
-  patrol: [ushort];
-  patrols_done: ushort;
+  // Three fields kept deprecated only so the table's field numbers hold.
+  beacons: [double] (deprecated);
+  patrol: [ushort] (deprecated);
+  patrols_done: ushort (deprecated);
   // The titles they have earned, by their place in content/gear/triumphs.json's titles; the one they wear, its place
   // plus one (0 none); each triumph's progress up to its target, every title's triumphs in the file's order; and the
   // Compendium's record of what they have held (`gear::triumphs`).
@@ -309,24 +306,40 @@ table Gear {
   collected: [string];
   // The Ammo boxes they have walked over and taken in this room, which their page plays the ammo pickup by.
   boxes_taken: uint;
-  // The story quest they walk beside the house's road once pledged, by its place in content/quests/quests.json counted
+  // The story quest they walk beside the house's quest once pledged, by its place in content/quests/quests.json counted
   // from 1 (0 for none), its task, that task's goals' counts in its order, and where its first unmet goal with a place
   // stands in their room (x, y and its reach; empty when none is here). Each quest done is in quests_done.
   story: ubyte;
   story_task: ubyte;
   story_counts: [ushort];
   story_at: [double];
-  // The resources whose nodes they gather no more of, their stock full and no gather asked of them (`Room::full_of`).
+  // The nodes standing for them, by number, that their full stock refuses: every material the node draws full, and
+  // no gather of it asked of them (`Room::full_of`).
   full: [ubyte];
   // The furniture they hold to decorate with: how many of each of content/decor/catalogue.json's pieces in its order,
   // and the unique pieces they have found, by their places in content/decor/unique.json.
   furniture: [ushort];
   uniques: [ushort];
+  // Each life skill's XP in all, Forestry, Quarrying, Gathering then Fishing (`gear::skills`), which their page says
+  // each level, rank and the XP to the next by.
+  skill_xp: [uint];
+  // Their trip into a hub town's forest, none outside one.
+  trek: GearTrek;
+  // The questline under way in a hub town's forest, none without one.
+  forest_quest: GearForestQuest;
+  // Their fish (crates/gear/src/catches.rs): how many of each kind of content/fishing/fish.json in its order, and the
+  // biggest of each caught in centimetres (0 for none); the rod's skin worn (0 the plain rod) and the skins held, each
+  // by its number (its place in content/fishing/angler.json's skins plus one).
+  fish: [ushort];
+  fish_biggest: [ushort];
+  rod_skin: ushort;
+  rod_skins: [ushort];
+  // While a step of the story walked runs in their room (its second mission's follow), each of its task's goals'
+  // failures this task, as quest_fails holds the house's quest's; empty while none runs.
+  story_fails: [ushort];
 }
 
-// What a dive has found and not yet kept: its Vestiges and items (as the gear's, numbered 0), its Weapon and Armor
-// Fragments and Essence, each island's resource in the catalogue's order, and the Atheric bounty whose find it holds
-// (empty for none).
+// GearHaul, GearDive and GearIslandLamps stand only as the deprecated fields' types: nothing writes or reads them.
 table GearHaul {
   vestiges: [GearVestige];
   items: [GearItem];
@@ -335,10 +348,6 @@ table GearHaul {
   lantern: string;
 }
 
-// A dive under way: its island (a continent's id) and the week of its web, the zone it is in and that zone's depth,
-// the deepest lamp lit (0 none), its route (0 public, 1 a company's), the patrol zone's mouth it began at, whether the
-// zone's deal was done while they were in it (its mouths open for them), its haul, whether it is homeward (a lamp's
-// Home taken, no way on), and the seas of the patrol zone it began at, which Home goes to (0 Normal, 1 Elite, 2 Abyss).
 table GearDive {
   island: string;
   week: uint;
@@ -353,8 +362,26 @@ table GearDive {
   seas: ubyte;
 }
 
-// An island's passages' lamps for a player: the island, the lamps lit this week by number (1 to 4), and whether the
-// day's lamp paid today.
+// A trip into a hub town's forest: its hub town's node id and the week of its forest, the depth of the block it is in
+// (1 the first past the hub town, 0 once it goes home), the depth of the block it came into that one from, and whether
+// it has gone into that block's dungeon by its door.
+table GearTrek {
+  hub: string;
+  week: uint;
+  depth: uint;
+  from: uint;
+  dungeon: bool;
+}
+
+// A questline under way in a hub town's forest: its hub town's node id and the week of its forest, the depth of the
+// block whose note began it, and its step: 0 the marked body to search, 1 the cache to open.
+table GearForestQuest {
+  hub: string;
+  week: uint;
+  from: uint;
+  step: ubyte;
+}
+
 table GearIslandLamps {
   island: string;
   lamps: [ubyte];

@@ -24,16 +24,27 @@ fn with_plan<T>(seed: u64, climate: &str, use_plan: impl FnOnce(&Plan) -> T) -> 
     })
 }
 
+/// Nodes as a page reads them: every one in the room's order, spent or not, so the page draws a spent one as worked
+/// until the day turns, each as [the placement it is, 0 a tree, 1 a rock or 2 a shrub].
+pub(crate) fn nodes_json(nodes: &[isle::nodes::Node]) -> Vec<[usize; 2]> {
+    let growth = |node: &isle::nodes::Node| match node.growth {
+        isle::nodes::Growth::Tree => 0,
+        isle::nodes::Growth::Rock => 1,
+        isle::nodes::Growth::Shrub => 2,
+    };
+    nodes.iter().map(|node| [node.placement, growth(node)]).collect()
+}
+
 /// A seed from its two halves, as JavaScript's numbers hand it.
 fn seed_of(low: u32, high: u32) -> u64 {
     (u64::from(high) << 32) | u64::from(low)
 }
 
 /// An island's plan as JSON: its kind and its dungeon's style, its radius and reach, where it is landed and anchored
-/// off, its spawns and the bearing a player landed faces, its door, landmark, guards' posts, camp, wrecks and resource
-/// nodes, its section's ring, every module set on it as [its number in the contract, x, y, z, turn, scale, lift], and
-/// the blocks its modules' solids stand as [west, north, east, south, top]. Empty for a climate the contract does not
-/// dress.
+/// off, its spawns and the bearing a player landed faces, its door, landmark, guards' posts, camp and wrecks, its
+/// section's ring, every module set on it as [its number in the contract, x, y, z, turn, scale, lift], its life skills'
+/// nodes in the room's order as [the placement it is, 0 a tree, 1 a rock or 2 a shrub], and the blocks its modules'
+/// solids stand as [west, north, east, south, top]. Empty for a climate the contract does not dress.
 #[must_use]
 pub fn plan_json(seed: u64, climate: &str) -> String {
     let json = |plan: &Plan| {
@@ -63,9 +74,9 @@ pub fn plan_json(seed: u64, climate: &str) -> String {
             "guards": sites.guards,
             "camp": sites.camp,
             "wrecks": wrecks,
-            "nodes": sites.nodes,
             "ring": plan.ring,
             "placements": placements,
+            "nodes": nodes_json(&plan.nodes()),
             "blocks": blocks,
         })
         .to_string()

@@ -69,7 +69,7 @@ fn a_feat_counts_toward_the_bounty_it_serves_and_stops_at_its_target() {
     let target = numbers().bounties[bounties_of(week)[slot]].target;
     let mut character = Character::starting();
     for _ in 0..target + 5 {
-        character.guild_saw(week, &Feat::Gathered { resource: 2 }, false);
+        character.guild_saw(week, &Feat::Gathered { resource: Some(2) }, false);
     }
     assert_eq!(character.guild.counts[slot], target);
     character.guild_saw(week, &Feat::Sunk { water: None, rank: 1 }, false);

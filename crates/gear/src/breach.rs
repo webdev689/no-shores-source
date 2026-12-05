@@ -1,7 +1,7 @@
 //! The Breaches, the raids: the hardest content, for a company of up to eight.
 //! Each is fought at Normal or Hard: Hard stands
 //! its foes higher, takes the fallen's own standing again away and leaves the company a few revives, and only its
-//! armour climbs to the most Prestige. Its opening is fought in its patrol zone and the rest in its own run.
+//! armour climbs to the most Prestige. Its opening is fought at its gate in its zone and the rest in its own run.
 //! Each encounter's first clear in a week,
 //! at each tier, pays each character once; the Breach's own rewards (its dye and its horse) come from its last, and
 //! each tier's emblem from the last's first clear at it.
@@ -101,7 +101,7 @@ impl Tier {
     }
 }
 
-/// One of a Breach's encounters: its key, its name, and whether it is fought in the patrol zone.
+/// One of a Breach's encounters: its key, its name, and whether it is fought outside, at the gate in its zone.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Encounter {
     pub key: &'static str,
@@ -109,8 +109,8 @@ pub struct Encounter {
     pub outside: bool,
 }
 
-/// A Breach: its id and name, the patrol zone and area its gate stands in, its encounters in order and its hidden
-/// chests, each by key.
+/// A Breach: its id and name, the zone and area its gate stands in, its encounters in order and its hidden chests,
+/// each by key.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Breach {
     pub id: &'static str,
@@ -125,11 +125,11 @@ pub struct Breach {
     pub horse: &'static str,
 }
 
-/// The first Breach: the Drowned Vale, the Gullwing Vale as it was, its gate in the Saltgrass Downs.
+/// The first Breach: the Drowned Vale, the Gullwing Vale as it was, its gate in Underbough.
 pub const DROWNED_VALE: Breach = Breach {
     id: "drowned-vale",
     name: "The Drowned Vale",
-    zone: "saltgrass-downs",
+    zone: "underbough",
     area: "The Sunken Gate",
     encounters: &[
         Encounter { key: "waking", name: "The Waking", outside: true },

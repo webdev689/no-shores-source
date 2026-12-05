@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-12-02
-status: in force
+status: replaced
 ---
 # The Passages Are Audited, and Their Interface and the Way Between Zones Made AAA
 
@@ -20,3 +20,5 @@ from the patrol zone's run doors, "another tier" a zone gone on to.
 - **The passages' interface and the way between zones are overhauled, more detailed, to a AAA grade**
   ([[Passages]], "The way between zones", "Played"); how is Claude's, under the passages' autonomy
   ([[Passages as Claude Builds Them]]), within [[The Passages' New Interface Says Less and Reads Better]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the passages go.

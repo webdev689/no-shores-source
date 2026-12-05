@@ -113,6 +113,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "fishing"
+version = "0.0.0"
+dependencies = [
+ "libm",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "flatbuffers"
 version = "25.12.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -142,6 +151,7 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 name = "gear"
 version = "0.0.0"
 dependencies = [
+ "fishing",
  "libm",
  "serde",
  "serde_json",
@@ -339,20 +349,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
-name = "passage"
-version = "0.0.0"
-dependencies = [
- "dungeon",
- "gear",
- "isle",
- "libm",
- "movement",
- "serde",
- "serde_json",
- "sweep",
-]
-
-[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -399,6 +395,7 @@ dependencies = [
  "city",
  "combat",
  "dungeon",
+ "fishing",
  "foes",
  "gear",
  "isle",
@@ -408,12 +405,12 @@ dependencies = [
  "movement",
  "naval",
  "navmesh",
- "passage",
  "reach",
  "sailing",
  "serde_json",
  "sky",
  "sweep",
+ "wilds",
  "world",
 ]
 
@@ -425,19 +422,20 @@ dependencies = [
  "city",
  "combat",
  "dungeon",
+ "fishing",
  "foes",
  "gear",
  "isle",
  "land",
  "movement",
  "naval",
- "passage",
  "protocol",
  "room",
  "sailing",
  "serde",
  "serde_json",
  "sky",
+ "wilds",
  "world",
 ]
 
@@ -589,6 +587,19 @@ name = "unicode-width"
 version = "0.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"
+
+[[package]]
+name = "wilds"
+version = "0.0.0"
+dependencies = [
+ "isle",
+ "libm",
+ "movement",
+ "reach",
+ "serde",
+ "serde_json",
+ "world",
+]
 
 [[package]]
 name = "world"

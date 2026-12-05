@@ -115,8 +115,8 @@ one plays it in a room of its own, `node-<site>--guild-<key>`, apart from every 
   under its column heads, and lets a member at an outpost put Aurem in, saying why when the treasury cannot hold it
   ([[Interface]]).
 - **Reaching a site.** Among the island's tiles in Overlook's region (the Beacon Shore) an Outposts tile, a guild's
-  banner over a palisade, opens that region's sites as tiles of their own in the tiles' place, each landed at as a
-  patrol zone is, and Back closes them again ([[Interface]], "The island's tiles";
+  banner over a palisade, opens that region's sites as tiles of their own in the tiles' place, each landed at as any
+  place's tile is, and Back closes them again ([[Interface]], "The island's tiles";
   [[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). No other region shows one until
   outposts are integrated in a meaningful way
   ([[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]).

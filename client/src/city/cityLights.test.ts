@@ -4,7 +4,9 @@ import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { startLand } from '../rules/landRules.ts';
 import { glowLights } from './cityLights.ts';
+import { MODEL_SHADER } from './cityShaders.ts';
 import { loadModules, moduleHeight, moduleNumber, moduleShape } from './modules.ts';
+import { COLOUR_LAYERS, PANE_LAYER, PICTURE_LAYERS } from './pictures.ts';
 import type { CityPlan, Solid, SolidShape } from './plan.ts';
 import { solidFaces } from './solidMesh.ts';
 
@@ -72,6 +74,21 @@ test("a brazier's, a hoop's and a camp's coals are not drawn: the game's fire fi
   for (const coals of [brazier, camp, tower])
     assert.equal(solidFaces(coals, surface).length, 0, 'the coals are not drawn');
   assert.ok(solidFaces(glass, surface).length > 0, "a lantern's glass still is");
+});
+
+test("a window's pane, a glow thin as glass, burns no fire and lights no lamp: dark glass by day, lit at night", () => {
+  // As wide as a brazier's coals, but 7.5 cm thick: Underbough's houses' windows.
+  const pane = solid('glow', [0, 0, 1], [1, 0.075, 1.2]);
+  const turned = { ...solid('glow', [10, 0, 1], [0.075, 0.9, 1.05]), turn: Math.PI / 2 };
+  assert.deepEqual(glowLights(plan([], [pane, turned], [])), { lamps: [], fires: [] });
+  const surface = { width: 1, height: 1 } as Parameters<typeof solidFaces>[1];
+  assert.ok(solidFaces(pane, surface).length > 0, 'its glass is drawn');
+  // its own plain colour, glass the shader lights as the lamps come on
+  assert.ok(PANE_LAYER >= PICTURE_LAYERS && !Object.values(COLOUR_LAYERS).includes(PANE_LAYER as never));
+  assert.match(
+    MODEL_SHADER,
+    /if layer == PANE \{\s+return mix\(shown, WINDOW_LIGHT, lamps_lit\(sky_state\.sun\.w\)\);/,
+  );
 });
 
 test("the Beacon's fire burns round the foot of its glass, its light one great lamp; a sunstone breathes", () => {

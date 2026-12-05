@@ -6,10 +6,10 @@ import kits from '../../../content/dungeon/kits.json' with { type: 'json' };
 import { ceilingHeights, isCave } from './dungeonCeilings.ts';
 import { centreOf } from './dungeonCells.ts';
 import { planeKits } from './dungeonDressing.ts';
+import { joinedOn } from './dungeonJoins.ts';
 import { HEAD_M, kitHash, type KitPlacement, kitPlacements } from './dungeonKits.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
 import {
-  askDungeon,
   askLayout,
   CORRIDOR,
   type DungeonLayout,
@@ -24,11 +24,19 @@ import { FULL_PACKS, fullPack, propPlansOf } from './dungeonPacks.test.ts';
 const wasm = readFileSync(builtFile('client/public/room.wasm'));
 const module = await WebAssembly.compile(new Uint8Array(wasm));
 /** Real dungeons of every style, from the room module's own rules, storey by storey as the page lays their kits. */
-const PLANES = Array.from({ length: 40 }, (_unused, patrol) =>
-  [0, 1, 2].map((number) => askDungeon(module, `patrol-${patrol}`, 'The Patrol', number)),
-)
-  .flat()
-  .flatMap((layout) => planeKits(layout, FULL_PACKS, (plane) => propPlansOf(plane.layout)));
+const STYLES = ['crypt', 'halls', 'cells', 'sanctum', 'caverns', 'mines'] as const;
+const PLANES = Array.from({ length: 120 }, (_unused, nth) =>
+  askLayout(module, {
+    seed: Math.imul(nth + 1, 2_654_435_761) >>> 0,
+    style: STYLES[nth % STYLES.length],
+    name: 'Test',
+  }),
+).flatMap((layout) =>
+  planeKits(layout, FULL_PACKS, (plane) => propPlansOf(plane.layout)).map((each) => ({
+    ...each,
+    opened: joinedOn(layout)(each.plane.storey).opened,
+  })),
+);
 const LAYOUTS: readonly DungeonLayout[] = PLANES.map(({ plane }) => plane.layout);
 // Each storey's pieces by its plane as its kits read it, a flight's cells rock but across its landings.
 const PLACED = new Map(PLANES.map(({ read, placed }) => [read, placed] as const));
@@ -108,7 +116,7 @@ test('kitHash is FNV-1a over the dungeon’s name, the cell and the salt, then f
 test('a cell’s variant, its turn and its draw are each its own: no salt’s low bits follow another’s', () => {
   let [drawn, variantA] = [0, 0];
   const turns = [0, 0, 0, 0];
-  for (const name of ['The Crypt of the Saltgrass Downs', 'The Halls of the Sunken Fen'])
+  for (const name of ['The Crypt of the Hollow', 'The Halls of the Sunken Fen'])
     for (let cell = 0; cell < 4000; cell++) {
       if (kitHash(name, cell, 'floor.draw') % 4 !== 0) continue;
       drawn++;
@@ -309,6 +317,20 @@ test('features: at most the style’s number a room, each on a quiet cell’s wa
     laid += features.length;
   });
   assert.ok(laid > 100);
+});
+
+test('no ceiling piece hangs under open air, where the ceiling is a great space’s or a gallery’s far over it', () => {
+  let opened = 0;
+  for (const { placed, opened: open } of PLANES) {
+    opened += open.size;
+    const hung = kind(placed, /^ceiling\./).filter((piece) => open.has(piece.cell));
+    assert.deepEqual(
+      hung.map((piece) => piece.module),
+      [],
+      'none in a cell opened to the storey over it',
+    );
+  }
+  assert.ok(opened > 100, `${opened} cells under open air`);
 });
 
 test('ceilings: a boss at each dome’s top and along a vault’s ridge, beams across the narrower way, stalactites only under rock', () => {

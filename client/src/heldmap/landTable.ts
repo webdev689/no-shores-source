@@ -1,6 +1,6 @@
 // The land map's table: one framed panel, as the sea's key is (mapKey.ts), headed by the land's name, guiding the
-// player through what is met there: each glyph on the sheet beside what it is, the passages' ways where the sheet names
-// them, the player's own arrow, and a bar of the ground's length at the map's zoom. The roads, walls and edges the
+// player through what is met there: each glyph on the sheet beside what it is, each way the sheet names, the
+// player's own arrow, and a bar of the ground's length at the map's zoom. The roads, walls and edges the
 // sheet draws are not keyed.
 import type { Rect, View } from './heldMapLaw.ts';
 import { GLYPH_GROUPS, GLYPH_HALF, GLYPHS, type LandGlyph, paintGlyph } from './landGlyphs.ts';
@@ -37,8 +37,8 @@ export const PHONE_ROWS = 4;
 const BAR_LENGTHS = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
 
 /** The table's rows, group by group: each glyph the sheet holds, once, in `GLYPHS`' order, with what its first mark is
- *  called; the loss's red where a place is lettered in it; each way the sheet names (the passages' web names its
- *  ways), by its word; then the player's arrow and the other players. A way with no word of its own is not keyed. */
+ *  called; the loss's red where a place is lettered in it; each way the sheet names, by its
+ *  word; then the player's arrow and the other players. A way with no word of its own is not keyed. */
 export function tableRows(
   sheet: Pick<LandSheet, 'marks'> & Partial<Pick<LandSheet, 'paths' | 'places'>>,
   others: MapMarks['others'] = [],

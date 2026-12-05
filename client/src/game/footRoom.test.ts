@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import type { FootContext } from './foot.ts';
-import { nextOtherId, rulesOf } from './footRoom.ts';
+import { nextOtherId, otherWorking, rulesOf } from './footRoom.ts';
+import type { Cards } from '../player/cards.ts';
+import { plainDress } from '../player/dressing.ts';
+import { SWING_S } from './skills/swing.ts';
 
 test('another player’s figure number is never given twice in the page’s life, and stays clear of the player’s own', () => {
   const numbers = Array.from({ length: 500 }, () => nextOtherId());
@@ -22,4 +25,15 @@ test('the fight’s rules are made once for a room module, however many places a
   assert.ok(first.roster.length > 0);
   const other = { roomModule: Promise.resolve(new WebAssembly.Module(bytes)) } as unknown as FootContext;
   assert.notEqual(await rulesOf(other), first, 'another module has its own');
+});
+
+test("another player's work is shown by its skill's move where the forge draws it, swung as long as it goes on", () => {
+  const drawn = new Set(['fell', 'angle']);
+  const forge = { drawsWhole: (_dress: unknown, anim: string) => drawn.has(anim), frames: () => 8 } as unknown as Cards;
+  const dress = plainDress('human', 0.6);
+  assert.deepEqual(otherWorking(0, 0, dress, forge), { move: 'fell', frame: 0 }, 'felling');
+  assert.equal(otherWorking(0, SWING_S / 2, dress, forge)?.frame, 4, 'half a swing on');
+  assert.equal(otherWorking(0, SWING_S + 0.1, dress, forge)?.frame, 0, 'at rest till the next blow');
+  assert.equal(otherWorking(1, 0, dress, forge), null, 'a move the forge does not draw yet: none');
+  assert.equal(otherWorking(3, 0, dress, forge), null, "a fishing is left to the rod's own");
 });

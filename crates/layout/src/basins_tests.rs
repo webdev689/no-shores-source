@@ -11,7 +11,7 @@ use land::pads::Pad;
 const AT: [f64; 2] = [5000.0, 3000.0];
 
 fn area(kind: AreaKind, radius: f64) -> Area {
-    Area { kind, name: String::new(), at: AT, radius, leads_to: None, crosses: false }
+    Area { kind, name: String::new(), at: AT, radius }
 }
 
 fn building(middle: [f64; 2], half: f64) -> Seated {
@@ -225,7 +225,7 @@ fn every_basin_holds_its_area_and_its_pieces() {
     use AreaKind::*;
     let kinds = [
         Landing, Hamlet, Farm, Hulks, Ruin, Keep, Graveyard, Coven, Shrine, Bones, Camp, Wilds, Arena, Tower,
-        Lighthouse, Dock, Wreck, Mill, Causeway, Quarry, Cave, Entrance, Gate, Plot,
+        Lighthouse, Dock, Wreck, Mill, Causeway, Quarry, Cave, Entrance, Plot,
     ];
     let path = way(vec![offset(-300.0, 20.0), offset(0.0, 0.0)]);
     for kind in kinds {

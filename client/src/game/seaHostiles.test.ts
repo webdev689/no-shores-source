@@ -112,7 +112,7 @@ test('the voyage’s line says when a hostile ship is first sighted, and when th
   watch.step(0.1, [], ship, water('The Windward Levy', 'grey-tithe', [19, 22]));
   assert.equal(watch.words, null, 'the first water is the one it is in, not one entered');
   watch.step(0.1, [], ship, deeps);
-  assert.equal(watch.words, 'Entering The Fen Deeps, levels 22-26, The Grey Tithe.');
+  assert.equal(watch.words, 'Entering the Fen Deeps, levels 22-26, The Grey Tithe.');
   assert.equal(watch.waterWords, 'The Fen Deeps, levels 22-26, The Grey Tithe');
   watch.step(0.1, [hostile(5, 12_000, { hull: 2 }), hostile(6, 20_000)], ship, deeps);
   assert.equal(watch.words, 'A Tithe Brig sighted, 12.0 km off.', 'the nearest first');

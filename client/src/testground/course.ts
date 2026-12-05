@@ -30,6 +30,11 @@ export const WOODEN: readonly Block[] = course.blocks.filter((block) => block.wh
  *  the room answers those asks within reach of it. */
 export const STALL: { readonly x: number; readonly y: number } = course.stall;
 
-/** The resource nodes west of the start, each an island's resource by its place in the gear's list. */
-export const RESOURCE_NODES: readonly { readonly x: number; readonly y: number; readonly resource: number }[] =
-  course.resources;
+/** The life skills' nodes west of the start: each an island's resource by its place in the gear's list, and the skill
+ *  that works it (the room's own, by the resource: `grants_tests.rs`). */
+export const RESOURCE_NODES: readonly {
+  readonly x: number;
+  readonly y: number;
+  readonly resource: number;
+  readonly skill: string;
+}[] = course.resources;

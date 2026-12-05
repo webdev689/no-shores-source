@@ -111,22 +111,32 @@
   },
   "resources": [
     {
-      "what": "a node of Saltmere's Brineglass",
+      "what": "a tree, felled for Heartwood Resin",
+      "x": -8,
+      "y": 7,
+      "resource": 2,
+      "skill": "forestry"
+    },
+    {
+      "what": "a rock, quarried for Cairn Iron",
       "x": -6,
+      "y": 16,
+      "resource": 1,
+      "skill": "quarrying"
+    },
+    {
+      "what": "a patch of plants, reaped for Mistbloom",
+      "x": -12,
       "y": 14,
-      "resource": 0
+      "resource": 5,
+      "skill": "gathering"
     },
     {
-      "what": "a node of Saltmere's Brineglass",
-      "x": -9,
-      "y": 17,
-      "resource": 0
-    },
-    {
-      "what": "a node of Cairnwatch's Cairn Iron",
-      "x": -4,
-      "y": 19,
-      "resource": 1
+      "what": "a pond, fished for Bog Pearl",
+      "x": -17,
+      "y": 20,
+      "resource": 7,
+      "skill": "fishing"
     }
   ]
 }

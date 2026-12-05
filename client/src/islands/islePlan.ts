@@ -7,7 +7,7 @@ export type Point2 = readonly [number, number];
 
 /** One module set on the island: its number in the contract (the catalog's name order), where its base's middle
  *  stands, the bearing its front faces (clockwise from north, radians), its size against the module's, how much
- *  taller again, and whether its ember stands cold (1: a passage's lamp unlit; none or 0, it glows). */
+ *  taller again, and whether its ember stands cold (1: a lamp unlit; none or 0, it glows). */
 export type IslePlacement = readonly [
   module: number,
   x: number,
@@ -40,10 +40,11 @@ export interface IslePlan {
   /** Its guards' camp, on an isle; null on a cove. */
   readonly camp: Point2 | null;
   readonly wrecks: readonly (readonly [x: number, y: number, lies: number])[];
-  /** Where its resource nodes stand: the resource of the island whose waters it lies in. */
-  readonly nodes: readonly Point2[];
   readonly ring: readonly Point2[];
   readonly placements: readonly IslePlacement[];
+  /** Its life skills' nodes in the room's order, spent or not: the placement each is, and 0 a tree, 1 a rock, 2 a
+   *  shrub. None from a plan that does not send them. */
+  readonly nodes?: readonly (readonly [placement: number, growth: number])[];
   /** The blocks the room stands the modules' solids as; empty from a room that does not send them. */
   readonly blocks: readonly IsleBlock[];
 }
@@ -57,7 +58,7 @@ export interface IsleShown {
   readonly climate: string;
   readonly plan: IslePlan;
   readonly heights: Float64Array;
-  /** Its ground's look in place of its climate's (a passage's hollow, by its form). */
+  /** Its ground's look in place of its climate's, by its form. */
   readonly ground?: GroundLook;
 }
 
@@ -127,9 +128,12 @@ export function readIslePlan(text: string): IslePlan {
       'wrecks',
       (each) => numbers(each, 3, 'a wreck') as unknown as readonly [number, number, number],
     ),
-    nodes: plan.nodes === undefined ? [] : list(plan.nodes, 'nodes', (each) => point(each, "a node's place")),
     ring: list(plan.ring, 'ring points', (each) => point(each, 'a ring point')),
     placements,
+    nodes:
+      plan.nodes === undefined
+        ? []
+        : list(plan.nodes, 'nodes', (each) => numbers(each, 2, 'a node') as unknown as readonly [number, number]),
     blocks:
       plan.blocks === undefined
         ? []

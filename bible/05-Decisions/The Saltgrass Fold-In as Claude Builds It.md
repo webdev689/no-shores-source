@@ -1,13 +1,16 @@
 ---
 type: claude-calls
 date: 2026-11-27
-status: in force
+status: replaced
 ---
 # The Saltgrass Fold-In as Claude Builds It
 
 The owner chose which places come into the Saltgrass Downs as Claude's call: "Grow with the best few"
 ([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]). Everything below is Claude's, and the
 owner may change any of it.
+
+Replaced in part by [[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]: the Downs go
+for Explore, and the Sunken Gate stands in Underbough, in a hollow cut into a cliff off Gate Lane ([[Explore Hubs]]).
 
 ## The places
 
@@ -50,3 +53,5 @@ Drowned Vale's book below the gate, keep the Vale and the Moors as land far off 
 
 Replaces in part [[The Houses' Roads as Claude Shapes Them]]: the tasks set in the Gullwing Vale and on the
 Driftwood Moors stand on the Saltgrass Downs, their lines reworded for its places.
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Saltgrass Downs goes.

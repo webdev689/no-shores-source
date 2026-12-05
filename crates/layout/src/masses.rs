@@ -171,60 +171,6 @@ fn answer(field: &Field, (sculpt, carved): (&Sculpt, &Sculpts), mass: &Mass) -> 
     }
 }
 
-/// The rock a layout's floors close round, which its section takes in as a hole filled: the grid's cells (16 m) that
-/// lie more than 20 m from every floor, climb and run (past what the section takes or bridges) and that no way across
-/// such cells joins to the grid's edge.
-#[derive(Debug)]
-pub(crate) struct Islands<'field> {
-    field: &'field Field,
-    columns: usize,
-    enclosed: Vec<bool>,
-}
-
-/// How near a floor the section takes in the land or bridges the gap to another's, metres.
-const SEALED_M: f64 = 20.0;
-
-impl<'field> Islands<'field> {
-    pub(crate) fn of(field: &'field Field, carved: &Sculpts) -> Self {
-        let (columns, rows) = (field.columns.div_ceil(STRIDE), field.rows.div_ceil(STRIDE));
-        let centre = |at: usize| field.centre((at % columns) * STRIDE, (at / columns) * STRIDE);
-        let open: Vec<bool> = (0..columns * rows)
-            .map(|at| {
-                let [x, y] = centre(at);
-                carved.floor_distance(x, y) > SEALED_M
-            })
-            .collect();
-        let edge = |at: usize| {
-            at.is_multiple_of(columns) || at / columns == 0 || at % columns + 1 == columns || at / columns + 1 == rows
-        };
-        let mut outside = vec![false; open.len()];
-        let mut stack: Vec<usize> = (0..open.len()).filter(|&at| open[at] && edge(at)).collect();
-        for &at in &stack {
-            outside[at] = true;
-        }
-        while let Some(at) = stack.pop() {
-            let (column, row) = (at % columns, at / columns);
-            let across = [(column > 0).then(|| at - 1), (column + 1 < columns).then(|| at + 1)];
-            let down = [(row > 0).then(|| at - columns), (row + 1 < rows).then(|| at + columns)];
-            for next in across.into_iter().chain(down).flatten() {
-                if open[next] && !outside[next] {
-                    outside[next] = true;
-                    stack.push(next);
-                }
-            }
-        }
-        let enclosed = open.iter().zip(&outside).map(|(&open, &outside)| open && !outside).collect();
-        Self { field, columns, enclosed }
-    }
-
-    /// Whether a point lies on rock the floors close round.
-    pub(crate) fn hold(&self, point: [f64; 2]) -> bool {
-        self.field
-            .cell_of(point[0], point[1])
-            .is_some_and(|(column, row)| self.enclosed[(row / STRIDE) * self.columns + column / STRIDE])
-    }
-}
-
 /// A ruined tower on the top beside a mass's lookout, past its parapet, off every floor and climb, on a top level
 /// enough and clear of the outcrops as the rim's ruins are: what a body finds up there. None where no side fits.
 pub fn ruin(kit: &mut Kit, climb: &[[f64; 7]; 2], carved: &Sculpts, outcrops: &[land::sculpts::Outcrop]) {
@@ -450,14 +396,5 @@ mod tests {
                 assert!(carved.floor_distance(end[0], end[1]) <= 0.0, "each end on a floor: {end:?}");
             }
         }
-    }
-
-    #[test]
-    fn the_rock_inside_a_loop_is_an_island_and_the_rock_outside_it_is_not() {
-        let field = made_field(320.0);
-        let islands = Islands::of(&field, &a_loop(320.0, 380.0, Vec::new(), &[]));
-        assert!(islands.hold([0.0, 0.0]) && islands.hold([120.0, -100.0]), "inside the loop");
-        assert!(!islands.hold([0.0, 260.0]) && !islands.hold([-280.0, 0.0]), "between the loop and the edge");
-        assert!(!islands.hold([0.0, 190.0]), "on the loop's floor");
     }
 }

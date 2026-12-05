@@ -1,11 +1,11 @@
 #!/bin/bash
 # The explicit numbers main holds and each pull request's head adds over it, registry by registry: asks (`pub const`
 # in crates/protocol/src/*wire*.rs), refusals (crates/gear/src/refusal.rs), foe types (crates/foes/src/roster.rs), dice
-# purposes (crates/gear/src/dice.rs), fleet events (crates/protocol/src/fleet.rs), event kinds and the marks the page
-# draws of them (crates/room/src/public). Run it before taking a new number: two branches that take one at once merge
-# with no conflict, and a registry's distinct-values test fires only once both share a tree. Git alone: it fetches
-# refs/pull/*/head, which GitHub serves. Git cannot tell an open pull request from a closed one, so a closed head never
-# merged shows too; a head already in main does not. Name pull requests to read only those.
+# purposes (crates/gear/src/dice.rs) and fleet events (crates/protocol/src/fleet.rs). Run it before taking a new
+# number: two branches that take one at once merge with no conflict, and a registry's distinct-values test fires only
+# once both share a tree. Git alone: it fetches refs/pull/*/head, which GitHub serves. Git cannot tell an open pull
+# request from a closed one, so a closed head never merged shows too; a head already in main does not. Name pull
+# requests to read only those.
 # usage: bash numbers-in-flight.sh [number...]
 set -euo pipefail
 cd "${REPO_DIR:-$(git rev-parse --show-toplevel)}"
@@ -22,8 +22,6 @@ registries=(
   "foe types|crates/foes/src/roster.rs|||$const"
   "dice purposes|crates/gear/src/dice.rs|^pub enum Purpose|^}|$variant"
   "fleet events|crates/protocol/src/fleet.rs|kinds of a fleet's events|^$|$const"
-  "event kinds|crates/room/src/public/mod.rs|^pub enum Kind|^}|$variant"
-  "marks|crates/room/src/public/seen.rs|What a mark is of|^///|$const"
 )
 # values <commit> <registry>: the registry's numbers at the commit, one a line, sorted.
 values() {

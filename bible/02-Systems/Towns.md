@@ -27,7 +27,7 @@ code:
 ---
 # Towns
 
-Every town in the game grows along its own ground: the three port cities, the six ruined ones, and the patrol areas'
+Every town in the game grows along its own ground: the three port cities, the six ruined ones, and the layouts'
 hamlets, farms, keeps, graveyards, covens, shrines and ruins
 ([[World 2.0 Grows Every Town With Its Own Buildings, and Daggerfall's Town Blocks Go]],
 [[The Towns Grow Along Their Ground Before Their Pull Request Merges]]). `crates/town` grows each one when its landmass
@@ -122,7 +122,7 @@ once in memory (`plan_library.rs`) and written for the page ([[Town Library]]).
   number of houses the owner asked for
   ([[Village Houses Face Their Street, the Port Cities Keep Today's Number, and Roofs Snow on Snowy Heights]]).
   A ruined city grows its town the same way and is then laid in ruins.
-- **A patrol area's village** ([[Layouts]]) grows from a site of its own: its middle, its reach, a way in toward each
+- **A layout's village** ([[Layouts]]) grows from a site of its own: its middle, its reach, a way in toward each
   area its paths will join it to, and a seed of its name; the land off the section's dry claimed ground counts as wet.
   Each building is then seated on the land, turned to face its street with its rooms turned inside it. A hamlet on
   heights climbs its hill street by street ([[A Hamlet on Heights Climbs Its Hill Street by Street]]): its lowest

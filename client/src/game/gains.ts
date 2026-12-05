@@ -2,21 +2,23 @@
 // reputation, each Art's progress and fragments, fragments, essence and Fruit of Dagon, each island's resource, the
 // ship's materials and XP, ammunition from an Ammo box, every item, Vestige, emblem and cosmetic new to them, each
 // title earned and triumph done, every ship and ship's dress new to them, the letters sent to their mail, each bounty
-// taken and the quest acquired. What they spent or moved is not a gain. Currency, XP, reputation and an Art's progress
-// are short lines, as Destiny shows them over the items' rows. Prestige is not a gain: it is what the armour worn is
-// worth. The feed at the right of the screen shows these as Destiny shows what is picked up.
+// taken, the quest acquired, and each life skill's XP and level. What they spent or moved is not a gain. Currency, XP,
+// reputation and an Art's or a skill's progress are short lines, as Destiny shows them over the items' rows. Prestige
+// is not a gain: it is what the armour worn is worth. The feed at the right of the screen shows these as Destiny shows
+// what is picked up.
 
 import { TITLES, TRIUMPHS } from '../plus/titles.ts';
 import cosmetics from '../../../content/gear/cosmetics.json' with { type: 'json' };
 import factions from '../../../content/gear/factions.json' with { type: 'json' };
-import { DROPPED, type GearItem, type GearState } from '../network/gearMessages.ts';
+import type { GearItem, GearState } from '../network/gearMessages.ts';
 import { RARITIES, STOCK_NAMES, resourceName } from '../player/gear.ts';
 import { ARTS, emblemSvg } from './artsCards.ts';
 import { gearName, moduleGlyph, SHIP_MATERIALS } from './shipGear.ts';
 import { cosmeticRamp } from '../forge/cosmetics.ts';
 import { GAME_PALETTE } from './appearance/gamePalette.ts';
 import { EMBLEMS } from '../plus/emblemArt.ts';
-import type { Glyph } from './gearCards.ts';
+import { type Glyph, SKILLS } from './gearCards.ts';
+import { levelAt, rankAt } from './skills.ts';
 import { glyphSvg } from './gearGlyphs.ts';
 import type { Notice } from './obtained.ts';
 import { bardingSvg, keeperMarkSvg, markSvg, shapesSvg } from './npc/npcMarks.ts';
@@ -27,7 +29,7 @@ import { SHIP_DRESSES } from '../ships/fleetDress.ts';
 import { rarityNamed } from './npc/npcWares.ts';
 import { QUESTS } from './quests/questBook.ts';
 import { pennantOf } from './journalWords.ts';
-import { athericCards, athericFinds } from './passages/athericBounty.ts';
+import { athericCards, athericFinds } from './athericBounty.ts';
 import { iconSvg } from './journalIcons.ts';
 
 /** One gain: what merges with the same gain shown already, its name, how many, and how it is drawn. */
@@ -46,8 +48,6 @@ export interface Gain {
   /** The picture of what has no glyph of the menu's, as SVG markup: Shapes' mark, a cosmetic's colours or its
    *  barding's mark, an Art's or its faction's emblem. */
   readonly icon: string | null;
-  /** A chest's tier, 1 to 4, shown as pips in place of a count. */
-  readonly pips?: number;
   /** Whether it names what was opened or taken, with no count: a chest or a container searched, a bounty, a quest. */
   readonly bare?: boolean;
   /** A bounty's poster, as the Journal's tile wears it: the faction posting it by its number, 0 the town's. */
@@ -99,7 +99,8 @@ const line = (key: string, name: string, count: number, fields: Partial<Gain> = 
 const grown = (before: readonly number[] = [], after: readonly number[] = []) =>
   after.map((count, place) => count - (before[place] ?? 0));
 
-/** XP, each faction's reputation, each Art's progress and fragments, and the ship's materials and XP. */
+/** XP, each faction's reputation, each Art's progress and fragments, each life skill's XP and level, and the ship's
+ *  materials and XP. */
 function standingGains(before: GearState, after: GearState): Gain[] {
   const gains: Gain[] = [];
   const earned = Number(after.xp - before.xp);
@@ -124,6 +125,16 @@ function standingGains(before: GearState, after: GearState): Gain[] {
     const fresh = art.core.filter((unused, bit) => (owned & (1 << bit)) !== 0 && (ownedBefore & (1 << bit)) === 0);
     for (const fragment of fresh)
       gains.push(gain(`fragment-${place}-${fragment.name}`, fragment.name, 1, { icon: emblemSvg(art) }));
+  });
+  // A life skill's XP is a line; a level gained is a row, its rank's word with it where the rank changed.
+  SKILLS.forEach(({ name }, place) => {
+    const [earned, earnedBefore] = [now?.skillXp[place] ?? 0, was?.skillXp[place] ?? 0];
+    if (earned > earnedBefore)
+      gains.push(line(`skill-${place}`, `${name} XP`, earned - earnedBefore, { glyph: 'xp', word: `${name} XP` }));
+    const [level, levelBefore] = [levelAt(earned), levelAt(earnedBefore)];
+    const rank = rankAt(level);
+    const said = rank === rankAt(levelBefore) ? `${name} ${level}` : `${name} ${level} · ${rank}`;
+    if (level > levelBefore) gains.push(gain(`skill-level-${place}-${level}`, said, 1, { glyph: 'xp', bare: true }));
   });
   // A word on the gear with no ship, then one with it, gained none of its stock.
   if (before.ship)
@@ -174,15 +185,6 @@ function fleetGains(before: GearState, after: GearState): Gain[] {
   return [...ships, ...dresses];
 }
 
-/** A public event's chest opened between two words (lying in `before`, gone in `after`), its tier as pips; the XP
- *  and reputation it gave are told as any are. */
-function chestGains(before: GearState, after: GearState): Gain[] {
-  const chest = before.drops.find(
-    (drop) => drop.kind === DROPPED.chest && !after.drops.some((left) => left.id === drop.id),
-  );
-  return chest ? [gain(`chest-${chest.id}`, chest.tier >= 3 ? 'Heroic chest' : 'Chest', 1, { pips: chest.tier })] : [];
-}
-
 /** A chest or a container the room paid the player for between two words (`opened`, standing for them in
  *  `before`), named as its mark shows it; what it gave is told as any gain is. */
 function findGains(before: GearState, after: GearState): Gain[] {
@@ -197,7 +199,7 @@ function findGains(before: GearState, after: GearState): Gain[] {
 }
 
 /** Each bounty taken from the day's board between two words of it, under its poster; each Atheric bounty newly held,
- *  under the passages' lamp, in its rarity; and the quest walked acquired from its keeper, under its banner: they go
+ *  under the lamp's icon, in its rarity; and the quest walked acquired from its keeper, under its banner: they go
  *  to the Journal as a piece goes to the inventory. */
 function takenGains(before: GearState, after: GearState): Gain[] {
   const held = new Set((before.bounties ?? []).filter((bounty) => bounty.held).map((bounty) => bounty.place));
@@ -209,21 +211,21 @@ function takenGains(before: GearState, after: GearState): Gain[] {
   const [was, now] = [before.quest, after.quest];
   // The keeper offering the quest walked no longer waits, as `stepsBetween` tells its notice.
   const acquired = was && now && was.claimed !== false && now.claimed !== false && was.quest === now.quest;
-  const road = acquired && (was.offered ?? 0) > 0 && (now.offered ?? 0) === 0 ? now.quest - 1 : -1;
-  const quest = QUESTS[road];
-  const quests = quest ? [gain(`quest-${quest.id}`, quest.name, 1, { banner: pennantOf(road), bare: true })] : [];
+  const taken = acquired && (was.offered ?? 0) > 0 && (now.offered ?? 0) === 0 ? now.quest - 1 : -1;
+  const quest = QUESTS[taken];
+  const quests = quest ? [gain(`quest-${quest.id}`, quest.name, 1, { banner: pennantOf(taken), bare: true })] : [];
   const kept = new Set((before.athericBounties ?? []).map((bounty) => bounty.id));
   const atheric = athericCards(after.athericBounties)
     .filter((card) => !kept.has(card.id))
     .map((card) => gain(`atheric-${card.id}`, card.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true }));
-  // A quest's find and each piece of one, told as they come, as the cold lantern is in its passages.
+  // A quest's find and each piece of one, told as they come.
   const finds = athericFinds(before.athericBounties, after.athericBounties).map((found) =>
     gain(found.key, found.name, 1, { rarity: ATHERIC, icon: LAMP_SVG, bare: true, words: found.words }),
   );
   return [...quests, ...bounties, ...atheric, ...finds];
 }
 
-/** The Atheric rarity, and the passages' lamp an Atheric bounty is kept at. */
+/** The Atheric rarity, and the lamp's icon an Atheric bounty is told under. */
 const ATHERIC = 4;
 const LAMP_SVG = iconSvg('lamp');
 const CHEST_SVG = markSvg(CHEST_PICTURE.rows, CHEST_PICTURE.colours);
@@ -256,7 +258,7 @@ function triumphGains(before: GearState, after: GearState): Gain[] {
 /** What `after` holds that `before` did not: counts grown, and items, Vestiges and emblems new; a chest opened, or a
  *  container searched; a bounty taken, or a quest acquired. */
 export function gainsOf(before: GearState, after: GearState): Gain[] {
-  const gains: Gain[] = [...chestGains(before, after), ...findGains(before, after), ...takenGains(before, after)];
+  const gains: Gain[] = [...findGains(before, after), ...takenGains(before, after)];
   if (after.aurem > before.aurem) gains.push(line('aurem', 'Aurem', after.aurem - before.aurem, { glyph: 'aurem' }));
   const [shapes, shapesBefore] = [after.shapes ?? 0, before.shapes ?? 0];
   if (shapes > shapesBefore) gains.push(line('shapes', 'Shapes', shapes - shapesBefore, { icon: shapesSvg() }));

@@ -115,3 +115,16 @@ test('a chalk picture is in the book only for a city that plans chalk solids', (
   assert.equal(without.materials.chalk, without.materials.rubble, 'with none planned it falls back to rubble');
   assert.notEqual(chalky.materials.chalk, chalky.materials.rubble);
 });
+
+test("a great oak's bark wears the props' bark picture in every climate and season, and only where one stands", () => {
+  for (const climate of ['temperate', 'desert', 'mountain', 'swamp'] as const) {
+    for (const season of ['summer', 'winter'] as const) {
+      const book = pictureBook({ climate, season }, [], [2], noUses, false, true);
+      const picture = book.pictures[book.materials.bark];
+      assert.deepEqual([picture.archive, picture.record], [1025, 5], `${climate} in ${season}`);
+    }
+  }
+  const without = pictureBook(TEMPERATE, [], [2], noUses);
+  assert.ok(!without.pictures.some((picture) => picture.archive === 1025 && picture.record === 5));
+  assert.equal(without.materials.bark, without.materials.timber, 'with none planned it wears the timber');
+});

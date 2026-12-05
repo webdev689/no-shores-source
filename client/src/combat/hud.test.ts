@@ -342,7 +342,7 @@ test('the compass turns its points with the view, its marks at each ship’s bea
   assert.match(String((marks[0]?.picture?.source as { svg: string }).svg), new RegExp(SHIP_MARK_COLOURS.hostile));
 });
 
-test("the compass marks where the roads' next goal stands, at its bearing or held at the end nearer it", () => {
+test("the compass marks where the quests' next goal stands, at its bearing or held at the end nearer it", () => {
   const questMark = (node: Node) => allOf(node).find((each) => each.picture?.key === 'compass quest');
   assert.equal(questMark(compassNode(520, 0, 1, [0, 0], [], [0, -300]))?.float?.at?.[0], 0.5, 'dead ahead, north');
   assert.equal(questMark(compassNode(520, 0, 1, [0, 0], [], [300, 0]))?.float?.at?.[0], 1, 'east, off the strip');
@@ -528,41 +528,41 @@ test('in a short, narrow view (844 by 390) a running banner stands clear of the 
   const [width, height] = [844, 390];
   const banner = {
     tone: 'heroic' as const,
-    kicker: 'Heroic public event',
-    title: 'The Fissure',
-    place: 'Saltgrass Downs',
+    kicker: 'Heroic encounter',
+    title: 'The Weighing',
+    place: 'The Drowned Vale',
     clock: '4:12',
-    objective: 'Store under attack · Carry shards to the fissure',
-    bar: { share: 0.25, label: '3 / 12 shards' },
-    heroic: { text: 'Break the growth', clock: '0:10', met: false },
-    bonus: { text: 'Bonus: seal it before 4:00', state: 'holds' as const },
+    objective: 'Hold the plates · Keep the scale level',
+    bar: { share: 0.25, label: '3 / 12 weights' },
+    heroic: { text: 'Break the ward', clock: '0:10', met: false },
+    bonus: { text: 'Bonus: hold it before 4:00', state: 'holds' as const },
   };
   const matrix = viewProjection(
     { targetX: 0, targetY: 0, targetZ: 1.7, yaw: 0, pitch: 0, distance: 0.5 },
     width / height,
   );
   const hud = new Hud();
-  const frame = bare({ width, height, matrix, public: { banner, beat: null, places: [], stores: [] } });
+  const frame = bare({ width, height, matrix, place: { banner, beat: null, places: [] } });
   hud.update(frame, 1);
   hud.update(frame, 1);
   const laid = laidOf(drawn(hud, width, height), width, height);
-  const band = laid.find((each) => each.node.picture?.key === 'public banner band')?.box;
+  const band = laid.find((each) => each.node.picture?.key === 'banner band')?.box;
   assert.ok(band, 'the banner is laid');
   assert.ok(
     band.y + band.height < height / 2 - 8,
     `its foot at ${band.y + band.height}, the crosshair at ${height / 2}`,
   );
   const said = laid.flatMap((each) => (each.node.text ? [each.node.text.words] : []));
-  for (const words of ['The Fissure', '4:12', 'Break the growth 0:10', '3 / 12 shards'])
+  for (const words of ['The Weighing', '4:12', 'Break the ward 0:10', '3 / 12 weights'])
     assert.ok(said.includes(words), words);
-  assert.ok(!said.includes('Bonus: seal it before 4:00'), 'no bonus line in a short view');
-  const ended = { ...banner, tone: 'failed' as const, kicker: 'Event failed', heroic: null, bar: null };
+  assert.ok(!said.includes('Bonus: hold it before 4:00'), 'no bonus line in a short view');
+  const ended = { ...banner, tone: 'failed' as const, kicker: 'Encounter failed', heroic: null, bar: null };
   const over = new Hud();
-  over.update({ ...frame, public: { banner: ended, beat: null, places: [], stores: [] } }, 1);
+  over.update({ ...frame, place: { banner: ended, beat: null, places: [] } }, 1);
   const overSaid = laidOf(drawn(over, width, height), width, height).flatMap((each) =>
     each.node.text ? [each.node.text.words] : [],
   );
-  assert.ok(overSaid.includes('EVENT FAILED'), 'the result in words, not by colour alone');
+  assert.ok(overSaid.includes('ENCOUNTER FAILED'), 'the result in words, not by colour alone');
 });
 
 test('a parry ring stands round the head of the foe swinging at the player, kept on the screen where the head is not', () => {

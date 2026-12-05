@@ -201,7 +201,7 @@ test('Escape opens Settings with nothing else over the game, and steps back from
   const { window } = fakeWindow();
   const [changes, opened]: [unknown[], unknown[]] = [[], []];
   let backed = 0;
-  let zoneMapOpen = false;
+  let sitesOpen = false;
   const playing = {
     flow: { mode: 'foot' } as object,
     sea: { ...afloat(), view: { backToSea: () => void (backed += 1) } },
@@ -220,7 +220,7 @@ test('Escape opens Settings with nothing else over the game, and steps back from
     retry: () => null,
     landings: { asking: null },
     change: (asked: unknown) => changes.push(asked),
-    islandBack: () => (zoneMapOpen ? !(zoneMapOpen = false) : false),
+    islandBack: () => (sitesOpen ? !(sitesOpen = false) : false),
   } as unknown as Controlled);
   window.addEventListener(OPEN_AT, (event) => opened.push((event as unknown as CustomEvent).detail));
   const escape = () => window.dispatchEvent(new FakeEvent('keydown', { key: 'Escape', code: 'Escape' }));
@@ -231,13 +231,9 @@ test('Escape opens Settings with nothing else over the game, and steps back from
   assert.equal(opened.length, 1, 'the held map takes it first');
   playing.mapUp = false;
   playing.flow = { mode: 'landing', chosen: null };
-  zoneMapOpen = true;
+  sitesOpen = true;
   escape();
-  assert.deepEqual(
-    [backed, changes],
-    [0, []],
-    'a patrol zone’s map of its landing zones closes first, back to the tiles',
-  );
+  assert.deepEqual([backed, changes], [0, []], 'the Outposts tile’s sites close first, back to the tiles');
   escape();
   assert.deepEqual([opened.length, backed, changes], [1, 1, [{ kind: 'back' }]], 'back to the sea from a landing');
   playing.flow = { mode: 'sea' };

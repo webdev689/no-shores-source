@@ -1,4 +1,4 @@
-// The world's eleven ambiences (a Breach's are breachScapes.ts's), each its own: what beds lie under it, where they
+// The world's twelve ambiences (a Breach's are breachScapes.ts's), each its own: what beds lie under it, where they
 // stand, and the voices heard over them, how often by the time of day, where each is placed round the listener and
 // what drives it. Data only; the laws are law.ts's, the recordings recordings.ts's, the playing ambience.ts's.
 
@@ -31,8 +31,8 @@ export type Spot =
 /** What scales a bed or a voice besides the hour: a ship's way, its stillness, the coast's nearness, the deck's
  *  nearness to the ear, the wind's strength, how hard rain falls, how hard sand blows, and how full a Breach's Spire
  *  stands for the listener's company; under ground, how deep, a room of dread, a torch burning near; and in a story
- *  mission's dig its mouth's nearness, its diggers at work ahead, the pit's hum near and the dig itself
- *  (`dungeonHeard.ts`). */
+ *  mission's dig its mouth's nearness, its diggers at work ahead, the pit's hum near and the dig itself; a great
+ *  space's waterfall near (`dungeonHeard.ts`). */
 export type Drive =
   | 'way'
   | 'still'
@@ -48,7 +48,8 @@ export type Drive =
   | 'mouth'
   | 'picks'
   | 'hum'
-  | 'tithe';
+  | 'tithe'
+  | 'falls';
 
 /** A bed: wide about the listener, or standing at a point (the sea's edge, the harbour, the nearest river, the city
  *  below, a Breach's gate or its Spire) through a panner. */
@@ -58,7 +59,7 @@ export interface BedLayer {
   readonly when: ByPhase;
   /** How deep its slow breathing goes, 0 to 1. */
   readonly breath: number;
-  readonly at: 'wide' | 'shore' | 'harbour' | 'river' | 'city' | 'gate' | 'spire' | 'pit';
+  readonly at: 'wide' | 'shore' | 'harbour' | 'river' | 'city' | 'gate' | 'spire' | 'pit' | 'falls';
   /** What scales it; several scale it together. */
   readonly drive?: Drive | readonly Drive[];
   /** Its gain rides the sea's swell. */
@@ -284,6 +285,46 @@ export const SCAPES: Readonly<Record<WorldKey, Scape>> = {
       voice('pigeon', 'plaza', byDay(1.6), { bout: [1, 3], spacing: [1.4, 2], gain: [0.3, 0.5] }),
       voice('song.sparrow', 'plaza', byDay(2.2), { gain: [0.2, 0.4] }),
       voice('owl.tawny', 'city', byNight(0.5), { distance: [40, 140], lift: [8, 20], near: 30, gain: [0.4, 0.6] }),
+    ],
+  },
+  // A bustling villa shrouded in woods: its hum and its crowd over leaves and breeze, its birds in the trees round it
+  // by day and an owl by night, and someone's hammer or a cart somewhere along its lanes. No sea is heard from its
+  // dell.
+  'hub': {
+    title: 'Underbough: a villa under the trees',
+    level: 1.15,
+    room: { seconds: 1.8, corner: 3700, echoes: [0.09, 0.17], send: 0.12 },
+    beds: [
+      bed('town.hum', 0.45, { breath: 0.3 }),
+      bed('leaves', 0.55, { gust: 0.5, breath: 0.3 }),
+      bed('wind.breeze', 0.3, { gust: 0.5, breath: 0.3 }),
+      bed('town.crowd', 1.6, {
+        when: { dawn: 0.3, day: 1, dusk: 0.6, night: 0.08 },
+        breath: 0.35,
+        recorded: 'amb.social.crowd',
+      }),
+      bed('insects.crickets', 0.45, { when: evening(1) }),
+      ...RAIN,
+      bed('rain.gutters', 0.8, { drive: 'rain', breath: 0.2, recorded: 'amb.rain.gutters' }),
+    ],
+    voices: [
+      voice('song.thrush', 'canopy', { dawn: 2, day: 1, dusk: 2.5 }, { gain: [0.3, 0.6] }),
+      voice('song.finch', 'canopy', dawnChorus(1.4), { gain: [0.3, 0.55] }),
+      voice('song.wren', 'canopy', dawnChorus(1), { lift: [0.3, 3], gain: [0.3, 0.5] }),
+      voice('song.sparrow', 'canopy', byDay(1.8), { gain: [0.2, 0.4] }),
+      voice('woodpecker', 'canopy', byDay(0.5), { distance: [30, 110], gain: [0.4, 0.7] }),
+      voice('dove', 'canopy', byDay(0.8), { gain: [0.3, 0.5] }),
+      voice('branch.creak', 'canopy', always(0.8), { gain: [0.3, 0.55] }),
+      voice('leaf.gust', 'canopy', always(1.2), { drive: 'wind', distance: [10, 40], gain: [0.3, 0.6] }),
+      voice('hammer', 'around', byDay(0.6), {
+        bout: [3, 8],
+        spacing: [0.42, 0.6],
+        distance: [20, 70],
+        near: 40,
+        gain: [0.4, 0.7],
+      }),
+      voice('cart', 'around', byDay(0.4), { distance: [15, 60], near: 40, gain: [0.5, 0.8] }),
+      voice('owl.tawny', 'canopy', byNight(1), { distance: [20, 80], gain: [0.4, 0.6] }),
     ],
   },
   'temperate-coast': {

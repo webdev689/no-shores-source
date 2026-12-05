@@ -35,6 +35,9 @@ pub enum StationKind {
     Mail,
     /// Furniture to decorate with, in Overlook's West Court alone, its counter against the parapet (`hub::courts`).
     Cabinetmaker,
+    /// Fish traded for her wares, on Overlook's seaward walk alone, her counter at the parapet over the harbour
+    /// (`hub::courts`).
+    Angler,
 }
 
 /// A station: what it is, where its keeper stands and which way they face (radians clockwise from north), and its
@@ -167,8 +170,8 @@ fn goods(frame: &Frame, kind: StationKind, front: f64, across: f64) -> Vec<Solid
             }
             solids.push(frame.round(counter, across, top, [0.35, 0.4, 0.6], Material::Glow));
         }
-        // The mail's counter and the Cabinetmaker's lay their own (`mail.rs`, `hub::courts`).
-        StationKind::Mail | StationKind::Cabinetmaker => {}
+        // The mail's counter, the Cabinetmaker's and the Angler's lay their own (`mail.rs`, `hub::courts`).
+        StationKind::Mail | StationKind::Cabinetmaker | StationKind::Angler => {}
     }
     solids
 }

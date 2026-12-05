@@ -2,6 +2,7 @@
 // fade begins; waits black while the room moves the ship and the page loads the new waters round it; and fades in on
 // the usual view over the ship. The view changes only at black.
 import { smooth } from './rail.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** Each step's seconds: the fade out, the least the black waits and the most it waits on the waters, the fade in, and
  *  the last of the fade out the veil's words stand in (the veil's own fade, hud.ts `VEIL_S`). */
@@ -35,7 +36,7 @@ export class TravelFade {
 
   /** Travels to the water named `water`, `ask` asking the room for the travel as the fade begins. */
   constructor(water: string, ask: () => void) {
-    this.words = `Sailing for ${water}`;
+    this.words = `Sailing for ${inSentence(water)}`;
     this.ask = ask;
   }
 

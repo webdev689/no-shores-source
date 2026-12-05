@@ -1,4 +1,4 @@
-//! The houses' roads in a room: its node and the places its file names, and each player's quest log told what they do
+//! The houses' quests in a room: its node and the places its file names, and each player's quest log told what they do
 //! here (`gear::quests`): a place reached, checked each tick only for a player whose task waits on one in this node;
 //! a foe's fall they struck; a spell cast; the node arrived in, and the sea island landed on. A kill goal's group
 //! stands at its place for a player on it coming near, as a wave arrives, on the node's own navmesh where its square
@@ -17,22 +17,15 @@ use movement::Terrain;
 use navmesh::NavMesh;
 use std::collections::BTreeMap;
 
-#[path = "widows_walk.rs"]
-pub mod widows_walk;
-
-/// The stream a road's groups draw their levels and shields from, apart from the garrison's.
+/// The stream a quest's groups draw their levels and shields from, apart from the garrison's.
 const QUEST_STREAM: u64 = 0x7175_6573_7473;
 /// How far apart the rings are that a group's place is looked for in when its middle is off the mesh, metres: within
 /// the reach of the mesh's nearest point, so no ground the mesh holds is passed over.
 const RING_STEP: f64 = 2.0;
-/// How far above or below its place's middle's ground a search's point may stand, metres: a storey's step up, short of
-/// a roof or a wall's top.
-pub(crate) const POINT_RISE: f64 = 3.0;
-
 /// A place's square and its navmesh, by the place's name.
 pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
 
-/// A room's own for the roads: its node's id, the places its file names, its island's band of levels, each kill goal's
+/// A room's own for the quests: its node's id, the places its file names, its island's band of levels, each kill goal's
 /// group standing here by the goal's quest, task and place in the task, with its foes, and the tick each one's last
 /// group fell. The node's own square, once its places are known, and the square and navmesh round each place a group
 /// has stood at, the one being baked and the tick a slice of one was last baked; and the mesh each foe's way was last
@@ -41,19 +34,13 @@ pub(crate) type QuestMesh = (String, navmesh::Bounds, NavMesh);
 pub(crate) struct QuestGround {
     pub node: Option<String>,
     pub places: Vec<Place>,
-    /// Each run's place by its name and the way straight in at its mouth, radians clockwise from north, that a
-    /// search's points there are turned by (`steps.rs`); an area has none, its points read from north.
-    pub headings: BTreeMap<String, f64>,
     /// The paths its layout lays, that a figure walks (`steps.rs`), and the way between each pair of places found on
-    /// them; each player's step running here, and the figure each saw arrive; the wards standing, which no snapshot
-    /// shows; and the foes that drop nothing, a failed defence's.
+    /// them; each player's step running here, and the figure each saw arrive; and the foes that drop nothing, a tail's
+    /// alarm stood again.
     pub paths: Vec<Vec<[f64; 2]>>,
-    /// The dens along those paths that Wildlife's packs move between (`packs.rs`).
-    pub dens: Vec<[f64; 2]>,
     pub ways: BTreeMap<(String, String), Vec<[f64; 2]>>,
     pub steps: BTreeMap<PlayerId, crate::steps::Step>,
     pub arrived: BTreeMap<PlayerId, crate::steps::Figure>,
-    pub wards: std::collections::BTreeSet<FighterId>,
     pub spoilless: std::collections::BTreeSet<FighterId>,
     pub baked_at: Option<u64>,
     pub levels: Option<(u8, u8)>,
@@ -69,8 +56,6 @@ pub(crate) struct QuestGround {
     pub lore: Option<&'static gear::lore::LoreDef>,
     /// The quests read for both lanes (`gear::quests`): the file's, unless a test gives its own.
     pub defs: Option<&'static QuestsDef>,
-    /// Widow's Walk, the hidden mission at Grey Point Light (`widows_walk.rs`).
-    pub walk: widows_walk::Walk,
 }
 
 /// The side of the sea a hostile ship sails for, by its faction (the foes crate's), as a goal names it.
@@ -102,51 +87,8 @@ fn round(bounds: &navmesh::Bounds, at: [f64; 2]) -> bool {
 
 /// The point the mesh holds nearest a point on the ground: there, else the nearest found looking outward in rings
 /// `RING_STEP` apart, as far as `reach`.
-pub(crate) fn held_near(mesh: &NavMesh, floor: &Floor, at: [f64; 2], reach: f64) -> Option<[f64; 3]> {
-    held_where(mesh, floor, at, reach, |_| true)
-}
-
-/// The point nearest a point on the ground that a path on the mesh reaches from `from`, looked for as `held_near`
-/// looks: a puzzle's point may lie by ground the mesh holds but no walk reaches, up a bank or over a roof.
-pub(crate) fn reached_near(
-    mesh: &NavMesh,
-    floor: &Floor,
-    from: [f64; 3],
-    at: [f64; 2],
-    reach: f64,
-) -> Option<[f64; 3]> {
-    held_where(mesh, floor, at, reach, |point| mesh.find_path(from, *point).is_some())
-}
-
-/// The point nearest a point on the ground that a search's player walks to from `from`, looked for as `held_near`
-/// looks: by a walk alone, over no climb, vault, mantle or drop; inside `ring`, the section's, where there is one; and
-/// within `POINT_RISE` of `from`'s height, so never on a roof, a wall's top or up a bank.
-pub(crate) fn walked_near(
-    mesh: &NavMesh,
-    floor: &Floor,
-    (from, ring): ([f64; 3], Option<&[[f64; 2]]>),
-    at: [f64; 2],
-    reach: f64,
-) -> Option<[f64; 3]> {
-    // shortcut: a walk searched per ring point, hundreds where nothing near qualifies; once per step begun, so cheap
-    // enough now; flood the walk from `from` once instead if a step's first tick ever stalls.
-    held_where(mesh, floor, at, reach, |point| {
-        (point[2] - from[2]).abs() <= POINT_RISE
-            && ring.is_none_or(|ring| reach::inside(ring, point[0], point[1]))
-            && mesh.walk_length(from, *point).is_some()
-    })
-}
-
-fn held_where(
-    mesh: &NavMesh,
-    floor: &Floor,
-    [x, y]: [f64; 2],
-    reach: f64,
-    keeps: impl Fn(&[f64; 3]) -> bool,
-) -> Option<[f64; 3]> {
-    let on = |east: f64, south: f64| {
-        mesh.nearest_point([east, south, floor.height_at(east, south)]).filter(|point| keeps(point))
-    };
+pub(crate) fn held_near(mesh: &NavMesh, floor: &Floor, [x, y]: [f64; 2], reach: f64) -> Option<[f64; 3]> {
+    let on = |east: f64, south: f64| mesh.nearest_point([east, south, floor.height_at(east, south)]);
     let apart = |point: &[f64; 3]| libm::hypot(point[0] - x, point[1] - y);
     let rings = (1..).map(|ring| f64::from(ring) * RING_STEP).take_while(|out| *out <= reach);
     on(x, y).or_else(|| {
@@ -188,11 +130,6 @@ impl Room {
     pub fn set_places(&mut self, places: Vec<Place>) {
         self.quests.places = places;
         self.quests.square = self.own_square().or(self.quests.square);
-    }
-
-    /// The way straight in at each of the node's runs' places, as its file names them.
-    pub fn set_headings(&mut self, headings: BTreeMap<String, f64>) {
-        self.quests.headings = headings;
     }
 
     /// The node's own square round its section's middle, which the meshes baked round places are told from.
@@ -299,20 +236,20 @@ impl Room {
             tell_one(&mut self.players, self.quests.defs, player, &Event::Enter(node));
         }
         self.tell_landed(player);
-        self.passage_arrived(player);
+        self.forest_arrived(player);
         self.mission_arrived(player);
     }
 
-    /// A foe's fall a player struck: its roster's name and rank's number, where it fell; on a sea island only for one
-    /// who landed.
-    pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2]) {
+    /// A foe's fall a player struck: its roster's name and rank's number, where it fell, and the Art whose spell felled
+    /// it; on a sea island only for one who landed.
+    pub(crate) fn tell_kill(&mut self, player: PlayerId, foe: &str, rank: u8, at: [f64; 2], art: Option<u8>) {
         let island = self.island_kind().filter(|_| self.landed(player));
         let (node, places) = (self.quests.node.as_deref(), self.quests.places.as_slice());
         tell_one(
             &mut self.players,
             self.quests.defs,
             player,
-            &Event::Kill(Kill { node, at, places, foe, rank, island }),
+            &Event::Kill(Kill { node, at, places, foe, rank, island, art }),
         );
     }
 
@@ -321,7 +258,7 @@ impl Room {
     /// within `STAND_AGAIN`; and a group no player here pursues, fighting no one, is sent away.
     pub(crate) fn keep_quests(&mut self) {
         self.keep_storm_steps();
-        self.keep_widows_walk();
+        self.keep_forest_storms();
         let Some(node) = self.quests.node.as_deref() else { return };
         let (mut reached, mut near, mut pursued) = (Vec::new(), Vec::new(), Vec::new());
         let defs = self.quest_defs();
@@ -352,18 +289,16 @@ impl Room {
                     | Goal::Sea(_)
                     | Goal::Land(_)
                     | Goal::Scavenge(_)
+                    | Goal::Waves(_)
+                    | Goal::DeadSearched(_)
+                    | Goal::Dungeon(_)
                     | Goal::Enter(_)
                     | Goal::Buy(_)
                     | Goal::Wear(_)
                     | Goal::Ride(_)
                     | Goal::Sail(_)
                     | Goal::Use(_)
-                    | Goal::Escort(_)
                     | Goal::Tail(_)
-                    | Goal::Defend(_)
-                    | Goal::Puzzle(_)
-                    | Goal::Unseen(_)
-                    | Goal::Race(_)
                     | Goal::Clear(_) => {}
                 }
             }
@@ -401,12 +336,13 @@ impl Room {
     /// place's reach the mesh holds. None while the room's living foes leave no room, or the mesh holds no point there.
     fn stand_group(&mut self, key: [usize; 3], goal: &'static GoalDef, place: &Place) {
         let members = foes_of(goal.goal.foes());
-        if members.is_empty() || self.living_foes() + members.len() > self.others_most() {
+        if members.is_empty() || self.living_foes() + members.len() > self.foes_most {
             return;
         }
         let Some(ground) = self.ground_of(place, place.radius) else { return };
         let seed = self.world_seed ^ QUEST_STREAM ^ (key[0] << 16 | key[1] << 8 | key[2]) as u64;
-        if let Some(stood) = self.stand_arriving(ground, place.at, place.radius, &members, SPREAD, seed) {
+        let round = self.stands_round(place);
+        if let Some(stood) = self.stand_arriving(ground, round, place.radius, &members, SPREAD, seed) {
             self.quests.groups.push((key, stood));
         }
     }
@@ -460,11 +396,11 @@ impl Room {
         Some(self.garrison[stood].standing.clone())
     }
 
-    /// Where the first goal not yet met of a player's task on the road with a place in this room stands: its middle
+    /// Where the first goal not yet met of a player's task on the quest with a place in this room stands: its middle
     /// and its reach, or a step's own spot (`step_spot`); none when no such goal is here.
     #[must_use]
     pub fn quest_at(&self, player: PlayerId) -> Option<[f64; 3]> {
-        self.lane_at(player, Lane::Road)
+        self.lane_at(player, Lane::House)
     }
 
     /// Where the first goal not yet met of a player's story task with a place in this room stands, as `quest_at`.
@@ -493,6 +429,9 @@ impl Room {
 #[path = "atheric_quests.rs"]
 pub(crate) mod atheric;
 
+#[cfg(test)]
+#[path = "house_steps_tests.rs"]
+mod house_steps_tests;
 #[cfg(test)]
 #[path = "quests_tests.rs"]
 pub(crate) mod quests_tests;

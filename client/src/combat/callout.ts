@@ -1,5 +1,5 @@
 // A raid's call over the middle of the view: a few words, large, on the red the fight's own warnings ("Dodge!") stand
-// on, sliding in as the public banner does at a beat, held a moment and faded. Each new call shows afresh and is read
+// on, sliding in as the banner does at a beat, held a moment and faded. Each new call shows afresh and is read
 // out; the same call held on (the slam still shown) shows once, and one whose mechanic ends fades at once.
 import { motionReduced } from '../plus/kit.ts';
 import { announce } from '../ui/announce.ts';

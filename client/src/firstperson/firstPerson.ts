@@ -45,6 +45,7 @@ import {
   shieldPicture,
 } from './heldPictures.ts';
 import { type Gait, type RideShot, RIDE_AHEAD, RideMotion } from './riding.ts';
+import { toolAhead, toolWanted } from './toolPictures.ts';
 import {
   MUZZLE,
   SWORD_DROP,
@@ -126,6 +127,8 @@ export class FirstPerson {
   private horse: { readonly coat: string | null; readonly barding: string | null } = { coat: null, barding: null };
   /** The other loadout's hands whose pictures were last asked for ahead of a swap. */
   private spareLook = '';
+  /** The tool in hand whose frames were last asked for ahead, with the pictures let go since: asked again after. */
+  private toolLook = '';
   /** The factions' colours the drawn loadout's weapons wear, which each of their pictures is kept by. */
   private armed: Armed = {};
   private wanted: Wanted[] = [];
@@ -261,6 +264,10 @@ export class FirstPerson {
     this.wanted = this.wantedNow(state, worn, drop, sway, shot);
     // What is wanted now is asked for first, ahead of the rest of a new look's pictures.
     for (const wanted of this.wanted) this.request(wanted);
+    const toolLook = state.tool ? `${state.tool.tool}|${this.lettings}` : '';
+    if (state.tool && toolLook !== this.toolLook)
+      for (const ahead of toolAhead(this.source, state.tool.tool)) this.request(ahead);
+    this.toolLook = toolLook;
     if (lookKey !== this.look) {
       this.look = lookKey;
       this.prefetch(worn, !!state.mounted);
@@ -313,6 +320,8 @@ export class FirstPerson {
     const views = this.hands.views().filter((view) => !shot || holds(view.holding));
     if (this.lower < LOWERED_GONE) {
       if (drinking !== null) wanted.push(flaskWanted(this.source, worn, flaskFrame(drinking), drop));
+      else if (state.tool)
+        wanted.push(toolWanted(this.source, state.tool, drop, { fov: state.fov ?? 0, aspect: this.aspect }));
       else if (state.running && !shot && (!this.plan || this.hands.bareAtRest)) {
         for (const left of [false, true])
           wanted.push(runWanted(this.source, worn, runFrameAt(state.stride, left), left, drop));

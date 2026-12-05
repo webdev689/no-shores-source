@@ -240,6 +240,14 @@ function gable(half: [number, number], height: number, surface: Surface): Face[]
   ];
 }
 
+/** How thin, metres, a glowing block stands one way at the most to be a window's pane: lit glass, no fire nor lamp. */
+export const PANE_MOST_M = 0.1;
+
+/** Whether a glowing solid is a window's pane: a block no thicker than PANE_MOST_M across one way. */
+export function isPane(solid: Solid): boolean {
+  return solid.material === 'glow' && solid.shape === 'block' && Math.min(solid.size[0], solid.size[1]) <= PANE_MOST_M;
+}
+
 /** How wide, metres, a glowing solid that is no lantern stands at the least: coals a fire burns on (a brazier's, a
  *  hoop's, a watchtower's). A pyramid is always a camp fire's. */
 export const COALS_LEAST_M = 0.65;
@@ -249,7 +257,7 @@ export const LANTERN_ROOM_LEAST_M = 2;
 /** Whether a glowing solid is coals a fire burns on (a plaza's brazier's, a hoop's, a camp's, a watchtower's): it is
  *  not drawn, the game's fire burning down into its bowl in its place (`bowlFire`). */
 export function isCoals(solid: Solid): boolean {
-  if (solid.material !== 'glow' || solid.shape === 'module' || solid.shape === 'dome') return false;
+  if (solid.material !== 'glow' || solid.shape === 'module' || solid.shape === 'dome' || isPane(solid)) return false;
   const wide = Math.max(solid.size[0], solid.size[1]);
   return solid.shape === 'pyramid' || (wide >= COALS_LEAST_M && wide < LANTERN_ROOM_LEAST_M);
 }

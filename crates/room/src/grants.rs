@@ -1,5 +1,6 @@
 //! The Test Ground's grants: gear handed out to try (a Vestige, a named piece, an item of any kind and rarity it may
-//! roll, a loadout worn), statuses laid on a player or the foes, and the Arts made ready.
+//! roll, a loadout worn), statuses laid on a player or the foes, the Arts made ready, a life skill set at a level and
+//! the nodes worked stood again.
 
 use crate::asks::answer_code;
 use crate::{Grant, PlayerId, Room};
@@ -14,6 +15,10 @@ impl Room {
         }
         if grant == Grant::ArtsReady {
             self.ready_arts(player);
+            return 0;
+        }
+        if grant == Grant::NodesBack {
+            self.nodes_back(player);
             return 0;
         }
         let dice = self.dice(player);
@@ -92,9 +97,19 @@ impl Room {
                     owned[at] = (1 << FRAGMENTS) - 1;
                 }
             }
-            Grant::Status { .. } | Grant::ArtsReady => {}
+            Grant::SkillLevel { skill, level } => character.skills[skill as usize] = gear::skills::xp_for(level),
+            Grant::Status { .. } | Grant::ArtsReady | Grant::NodesBack => {}
         }
         0
+    }
+
+    /// Every node `player` worked stands for them again (`Grant::NodesBack`).
+    fn nodes_back(&mut self, player: PlayerId) {
+        let Some(found) = self.players.get_mut(&player) else { return };
+        found.spent.clear();
+        if let Some(owner) = &found.owner {
+            self.gathered.remove(owner);
+        }
     }
 }
 
@@ -137,3 +152,7 @@ fn carry(character: &mut gear::Character, item: Item) -> u8 {
     character.items.insert(item.id, (item, gear::At::Carried));
     0
 }
+
+#[cfg(test)]
+#[path = "grants_tests.rs"]
+mod grants_tests;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ARTS } from './artsCards.ts';
 import { DROPPED, type GearItem, type GearShip, type GearState, gearOf } from '../network/gearMessages.ts';
+import { standing } from '../network/gearForTests.ts';
 import { gainsOf, lootNotices } from './gains.ts';
 import { TRIUMPHS } from '../plus/titles.ts';
 import * as flatbuffers from 'flatbuffers';
@@ -120,36 +121,6 @@ test('Shapes gained and a cosmetic newly kept are gains, each with a picture of 
   assert.deepEqual(gainsOf(state({ shapes: 6 }), state({ shapes: 1 })), [], 'Shapes spent are no gain');
 });
 
-test('a chest opened shows its tier in four pips, the XP it gave and the reputation', () => {
-  const chest = {
-    id: 9,
-    rarity: 0,
-    slot: 0,
-    at: [0, 0, 0] as const,
-    kind: 3,
-    from: [0, 0, 0] as const,
-    flying: 0,
-    tier: 3,
-    poured: false,
-  };
-  const before = state({
-    xp: 1_000n,
-    drops: [chest],
-    standing: { pledge: 2, reputation: [0, 400, 0], packages: [], artLevels: [], artXp: [], artOwned: [] },
-  });
-  const after = state({
-    xp: 4_200n,
-    drops: [],
-    standing: { pledge: 2, reputation: [0, 3_600, 0], packages: [], artLevels: [], artXp: [], artOwned: [] },
-  });
-  const shown = gainsOf(before, after).map((gain) => [gain.name, gain.count, gain.pips ?? null]);
-  assert.deepEqual(shown, [
-    ['Heroic chest', 1, 3],
-    ['XP', 3_200, null],
-    ['Lamplighters reputation', 3_200, null],
-  ]);
-});
-
 test('letters newly in the mail are told as sent there, counted together; those already waiting are not', () => {
   const letter = (id: number) => ({ id, from: 0, crowded: false, vestige: null, item: null });
   const before = state({ mail: [letter(1)] });
@@ -173,6 +144,7 @@ test('XP, reputation and an Art’s progress are short lines; a level, a fragmen
       artLevels: [1, 1, 1],
       artXp: [5, 0, 0],
       artOwned: [0, 0, 0],
+      skillXp: [0, 0, 0, 0],
     },
     ship: { xp: 50n, stocks: [1, 1, 1, 1], fleet: [], dresses: [] } as unknown as GearState['ship'],
   });
@@ -185,6 +157,7 @@ test('XP, reputation and an Art’s progress are short lines; a level, a fragmen
       artLevels: [1, 2, 1],
       artXp: [45, 0, 0],
       artOwned: [0, 0, 1],
+      skillXp: [0, 0, 0, 0],
     },
     ship: { xp: 80n, stocks: [3, 1, 1, 1], fleet: [], dresses: [] } as unknown as GearState['ship'],
   });
@@ -198,6 +171,32 @@ test('XP, reputation and an Art’s progress are short lines; a level, a fragmen
     ['Timber', 2, false],
     ['Ship XP', 30, true],
   ]);
+});
+
+test('a life skill’s XP is a line; a level gained is a row, with its rank’s word where the rank changed', () => {
+  const skilled = (skillXp: number[]) => state({ standing: standing({ skillXp }) });
+  const gained = (before: number[], after: number[]) =>
+    gainsOf(skilled(before), skilled(after)).map((gain) => [gain.name, gain.count, gain.compact, gain.word]);
+  assert.deepEqual(
+    gained([11_600, 0, 0, 0], [11_645, 0, 0, 0]),
+    [['Forestry XP', 45, true, 'Forestry XP']],
+    '"+45 Forestry XP", short of the next level',
+  );
+  assert.deepEqual(gained([12_200, 0, 0, 0], [12_260, 0, 0, 0]), [
+    ['Forestry XP', 60, true, 'Forestry XP'],
+    ['Forestry 35', 1, false, null],
+  ]);
+  // 25, 50, 75 and 100 begin Apprentice, Journeyman, Expert and Master.
+  const levels = (before: number[], after: number[]) =>
+    gained(before, after).flatMap(([name, , compact]) => (compact ? [] : [name]));
+  assert.deepEqual(levels([6_240, 24_990, 56_200, 99_990], [6_260, 25_010, 56_260, 100_000]), [
+    'Forestry 25 · Apprentice',
+    'Quarrying 50 · Journeyman',
+    'Gathering 75 · Expert',
+    'Fishing 100 · Master',
+  ]);
+  assert.deepEqual(levels([24_000, 0, 0, 0], [26_100, 0, 0, 0]), ['Forestry 51 · Journeyman'], 'past a rank at once');
+  assert.deepEqual(levels([0, 0, 0, 100_000], [0, 0, 0, 100_000]), [], 'nothing grown, nothing told');
 });
 
 test('a ship handed over or bought and a ship’s dress bought are gains; a ship sailed again is not', () => {
@@ -348,9 +347,13 @@ test('a bounty taken and a quest acquired are gains, named and under their pictu
     faction,
     tale: '',
   });
-  const road = (offered: number) => ({ quest: 1, task: 0, counts: [0], done: [0], choices: [], at: null, offered });
-  const before = state({ day: 4, bounties: [bounty(0, false), bounty(1, true), bounty(6, false, 2)], quest: road(3) });
-  const after = state({ day: 4, bounties: [bounty(0, true), bounty(1, true), bounty(6, true, 2)], quest: road(0) });
+  const walking = (offered: number) => ({ quest: 1, task: 0, counts: [0], done: [0], choices: [], at: null, offered });
+  const before = state({
+    day: 4,
+    bounties: [bounty(0, false), bounty(1, true), bounty(6, false, 2)],
+    quest: walking(3),
+  });
+  const after = state({ day: 4, bounties: [bounty(0, true), bounty(1, true), bounty(6, true, 2)], quest: walking(0) });
   const gains = gainsOf(before, after);
   assert.deepEqual(
     gains.map((each) => [each.key, each.count, each.bare, each.bounty ?? each.banner]),
@@ -369,7 +372,7 @@ test('a bounty taken and a quest acquired are gains, named and under their pictu
   assert.deepEqual(newDay, [], "a new day's board is no bounty taken");
   const boardHeard = gainsOf(state({ day: 4 }), state({ day: 4, bounties: [bounty(0, true)] }));
   assert.deepEqual(boardHeard, [], 'nor the first word with a board');
-  const stillOffered = gainsOf(state({ quest: road(3) }), state({ quest: { ...road(3), task: 1 } }));
+  const stillOffered = gainsOf(state({ quest: walking(3) }), state({ quest: { ...walking(3), task: 1 } }));
   assert.deepEqual(stillOffered, [], 'a quest still waiting on its keeper is not acquired');
 });
 
@@ -384,9 +387,12 @@ test('a word with an empty board, then the board, takes no bounty; an Atheric bo
   const found = gainsOf(state({ athericBounties: [] }), state({ athericBounties: [lantern] }));
   assert.deepEqual(
     found.map((each) => [each.key, each.name, each.rarity, each.bare]),
-    [['atheric-lanternfall', 'Lanternfall', 4, true]],
+    [
+      ['atheric-lanternfall', 'Lanternfall', 4, true],
+      ['atheric-find-lanternfall', 'Cold Lantern', 4, true],
+    ],
   );
-  assert.ok(found[0]?.icon?.includes('<svg'), "the passages' lamp");
+  assert.ok(found[0]?.icon?.includes('<svg'), "the lamp's icon");
   const counted = gainsOf(
     state({ athericBounties: [lantern] }),
     state({ athericBounties: [{ ...lantern, count: 3 }] }),

@@ -116,26 +116,24 @@ pub enum Refusal {
     Sailed = 170,
     Called = 171,
     Named = 172,
-    /// The passages' asks (`dive.rs`): no dive under way, or one of another island or week; no onward mouth of that
-    /// number; the zone's deal not done while the player was in it; no lamp to light here, or none lit this week to
-    /// begin at; the lamp not lit for the player; the lamp's guard still standing; out of reach of the lamp or a
-    /// mouth; asked outside a passage zone or its patrol zone (the room's); asked of a zone whose week's web has
-    /// turned, but Home at a lamp already lit; a dead lamp or the lamp lit already; asked while fallen; a hold begun
-    /// while a foe stands near its piece.
-    NoDive = 173,
-    NoSuchMouth = 174,
-    DealNotDone = 175,
-    NoLamp = 176,
-    LampNotLit = 177,
-    LampGuarded = 178,
-    NotAtMouth = 179,
-    NotInPassage = 180,
-    Shifted = 181,
-    AlreadyLit = 182,
+    // 173 to 182 and 184, the passages' asks, are retired: never given again.
+    /// Asked while fallen.
     Fallen = 183,
-    FoesNear = 184,
     /// The Cabinetmaker's: the most of a piece of furniture is held already (`furniture.rs`).
     FurnitureFull = 185,
     /// An Atheric the character has never held, which the Compendium cannot give back.
     NeverHeld = 186,
+    /// The forest's asks (`trek.rs`): no trip under way, or one of another hub, week or block, or back from its first
+    /// block, which leads only home; out of reach of the way asked; asked outside a block of the forest or its hub
+    /// town's way into it; asked of a block whose week has turned, but home (the room's).
+    NoTrek = 187,
+    NotAtWay = 188,
+    NotInForest = 189,
+    ForestChanged = 190,
+    /// A forest block's way on, shut while the Grey Tithe's waves stand over it (`forest_waves.rs`, the room's).
+    WavesStanding = 191,
+    /// A cast off the deck while the ship is under way (`room::sea::angling`).
+    ShipNotAtRest = 194,
+    /// The Angler's: fewer of a kind of fish held than a ware costs (`angler.rs`).
+    FishShort = 203,
 }

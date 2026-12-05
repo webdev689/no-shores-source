@@ -6,4 +6,4 @@
 
 ## Patch notes
 
-<!-- For players: a list item ("- ...") in plain words for each change they would notice, and a title after "Patch notes:" where the pull request's own will not do. Only the list items are shown; left empty, the launcher shows nothing for it. -->
+<!-- For players: a list item ("- ...") in plain words for each change they would notice, each on one line, never wrapped. A title, where the pull request's own will not do, goes on the heading line itself, as "## Patch notes: The sea opens"; a title on a line of its own is not read. Only the list items are shown; left empty, the launcher shows nothing for it. -->

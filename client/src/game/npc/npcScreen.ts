@@ -6,9 +6,9 @@
 // Postmaster's letters in theirs), and at the foot the time to the next stock, or to Shape's leaving. Speaking with
 // them happens here: a word a quest asks of them is asked as the screen opens, and its lines said in it. The menu
 // (gearWindow.ts) frames it with its header and footer.
-import { PHONE } from '../../player/phone.ts';
 import { ASKS, type GearAsk, type GearState } from '../../network/gearMessages.ts';
 import { ELEMENTS } from '../../player/gear.ts';
+import { PHONE } from '../../player/phone.ts';
 import { motionReduced } from '../../plus/kit.ts';
 import type { Child, Node } from '../../ui/node.ts';
 import { FINE_CELLS, SIGN_CELLS, emblemOf, emblemPixels } from '../../plus/emblemArt.ts';
@@ -27,11 +27,13 @@ import { type FigureKind, keeperFigure } from './npcFigure.ts';
 import { letterPresses, mailOpened, mailPage } from './mailPage.ts';
 import { keeperMarkSvg } from './npcMarks.ts';
 import { TAKE, athericOfferNode } from './athericOffer.ts';
-import { athericOffered, athericTalkAt } from '../passages/athericBounty.ts';
+import { athericOffered, athericTalkAt } from '../athericBounty.ts';
 import { type Asked, answeredWith, nameOf } from './npcLines.ts';
 import { hush, keeperSays, sayInScreen, screenOpened, speechBand } from './npcSpeech.ts';
 import { type KeeperLook, coinGlyph, rowsNode } from './npcTiles.ts';
-import { type Ware, purseOf, rowsOf } from './npcWares.ts';
+import { type Coin, type Ware, purseOf, rowsOf } from './npcWares.ts';
+import { fishSvg } from '../fishing/fishGlyph.ts';
+import { scrollFades } from '../scrollFades.ts';
 
 /** The keepers whose wares change at each daily reset. */
 const DAILY: readonly KeeperKind[] = ['armorsmith', 'weaponsmith', 'tailor', 'tack'];
@@ -50,8 +52,9 @@ export const npcHints = (view: View): readonly Hint[] => [
 ];
 /** Whether the screen shows the Art's choice of fragments, a step the footer steps back out of. */
 export const npcChoosing = (): boolean => choosing;
-/** The rows' own id, which scrolls where a screen is too short for them all; and Acquire's. */
+/** The rows' own id, which scrolls where a screen is too short for them all, and what it holds; and Acquire's. */
 const ROWS = 'npc-rows';
+const HELD = 'npc-held';
 const ACQUIRE = 'npc-acquire';
 /** The acquired quest's tile, and whether a tap or a press has opened its card in the rows. */
 const QUEST_TILE = 'npc-quest';
@@ -162,6 +165,13 @@ function markOf(kind: FigureKind, size: number, glow: string): Node {
   };
 }
 
+/** A currency's glyph: Shapes', a fish's own picture, or the gear's glyph. */
+function coinNode(coin: Coin): Node {
+  if (coin.glyph === 'shapes') return coinGlyph('shapes');
+  if (coin.glyph === 'fish') return svgNode(`fish ${coin.fish} 24`, fishSvg(coin.fish ?? 0), 24);
+  return glyphNode(coin.glyph, 22);
+}
+
 /** The currencies the keeper deals in, each its glyph and the player's count, named by a card on hover or focus. */
 function coinsNode(context: MenuContext, kind: FigureKind, text: number): Node {
   const { sizes, gear } = context;
@@ -182,10 +192,7 @@ function coinsNode(context: MenuContext, kind: FigureKind, text: number): Node {
         alignY: 'center',
         // The glyph says nothing to a screen reader, so the currency's name is read with its number.
         label: `${coin.amount.toLocaleString('en')} ${coin.name}`,
-        children: [
-          coin.glyph === 'shapes' ? coinGlyph('shapes') : glyphNode(coin.glyph, 22),
-          words(coin.amount.toLocaleString('en'), 2, INK.word),
-        ],
+        children: [coinNode(coin), words(coin.amount.toLocaleString('en'), 2, INK.word)],
       };
     }),
   };
@@ -245,7 +252,7 @@ function footNode(kind: KeeperKind, gear: GearState, look: KeeperLook, width: nu
 }
 
 /** What the keeper says as their screen first shows the player's gear: for a quest they offer waiting to be acquired,
- *  its story (but a quest's begin, which the roads say as it begins); for a word a quest asks of them, the ask, its
+ *  its story (but a quest's begin, which the quests say as it begins); for a word a quest asks of them, the ask, its
  *  lines said here as the room meets it; else their greeting. */
 function greet(context: MenuContext, kind: FigureKind): void {
   greeted = true;
@@ -253,7 +260,7 @@ function greet(context: MenuContext, kind: FigureKind): void {
   const offered = offeredAt(state, kind);
   const speaker = keeperOf(kind)?.speaker ?? '';
   const column = COUNTERS[kind];
-  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is, even while their road
+  // An Atheric quest's word with them, or the pieces brought, is said as a quest's talk is, even while their own
   // quest still waits to be acquired.
   const atheric = athericTalkAt(context.gear.athericBounties, kind);
   if (offered && !offered.acquired) {
@@ -400,7 +407,7 @@ export function keeperScreen(
     motionReduced(),
     FIGURE_KEPT,
   );
-  // The Atheric quest they offer stands at the scroll's head, the whole body's width, a road's offer under it.
+  // The Atheric quest they offer stands at the scroll's head, the whole body's width, a house's quest offer under it.
   const view = { width, size: text, narrow: stage.narrow, waiting: pending !== null };
   const atheric = athericOfferNode(context.ui, context.gear, kind, COUNTERS[kind], ask, view);
   const offer = offerNode(context, kind, width, stage.narrow, ask, body);
@@ -412,8 +419,7 @@ export function keeperScreen(
     glow,
     figure,
     role: keeper?.role ?? '',
-    // A phone names the keeper once, on the window's top line.
-    name: PHONE.on ? '' : nameOf(keeper?.speaker ?? ''),
+    name: phoneName(keeper),
     about: keeper?.words ?? '',
     speech: speechBand(kind, glow, stage.narrow ? 1 : text, stage.width - (stage.narrow ? 32 : text > 1 ? 96 : 64)),
     // Narrower beside an acquired quest's tile, so the two share the row.
@@ -427,16 +433,34 @@ export function keeperScreen(
         height: 'grow',
         scroll: true,
         direction: 'column',
-        gap: text > 1 ? 22 : 14,
-        children: atheric ? [atheric, ...offer.rows] : offer.rows,
+        // What it holds stands in one column, so at the Angler's a fade says where it runs on past the screen
+        // (`scrollFades`).
+        children: [
+          {
+            id: HELD,
+            width: 'grow',
+            direction: 'column',
+            gap: text > 1 ? 22 : 14,
+            children: atheric ? [atheric, ...offer.rows] : offer.rows,
+          },
+          ...(kind === 'angler' ? scrollFades(context.ui, ROWS, [HELD]) : []),
+        ],
       },
       foot,
     ],
   });
 }
 
+/** A keeper's name as their side shows it. On a phone the window's top line already shows their title, so a name
+ *  that is only that title (the Weaponsmith's) is left out there. */
+function phoneName(keeper: { readonly speaker: string; readonly title: string } | null): string {
+  const name = nameOf(keeper?.speaker ?? '');
+  return PHONE.on && name.toUpperCase() === keeper?.title.toUpperCase() ? '' : name;
+}
+
 /** A keeper's screen, drawn each frame from the gear the room last sent; `more` stands under the wares (a faction's
  *  muster of officers, `shipPages.ts`). */
+
 export function npcPage(context: MenuContext, kind: KeeperKind, more: readonly Child[] = []): Node {
   const { ui, gear, room, sizes } = context;
   // The room's answer to the asks made here: thanks for a ware bought, a word for a price not met.

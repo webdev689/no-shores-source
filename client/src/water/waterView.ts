@@ -61,6 +61,7 @@ export interface WaterScene {
     readonly cellM: number;
     readonly highestM?: number;
   };
+  /** The close-up's water; for a place drawn alone, its still water, the only water drawn there. */
   readonly patch: PatchWater | null;
   /** The water at the eye's point now: its surface in metres and whether it is fresh; null where there is none. */
   readonly eyeWater: { readonly surface: number; readonly fresh: boolean } | null;
@@ -81,7 +82,8 @@ export interface WaterScene {
     readonly multidepth: GPUTexture;
   };
   readonly target: GPUTextureView;
-  /** False for a place drawn alone (a passage's hollow): the sky behind it, and no sea's surface round it. */
+  /** False for a place drawn alone (a forest block): the sky behind it, no sea's surface round
+   *  it, and of water only its close-up's still water (a block's pond), where that stands. */
   readonly sea?: boolean;
 }
 
@@ -275,7 +277,7 @@ export class WaterView {
     pass.draw(3);
     pass.setPipeline(this.surface);
     // The arcs of the disc the view may see, a ring a row; none where the view holds no water.
-    const draws = scene.sea === false ? [] : this.surfaceDraws(scene);
+    const draws = scene.sea === false && !scene.patch ? [] : this.surfaceDraws(scene);
     for (let draw = 0; draw < draws.length; draw += 4) {
       const [first = 0, segments = 0, row = 0, rows = 0] = draws.slice(draw, draw + 4);
       pass.draw(segments * 6, rows, first * 6, row);
@@ -316,10 +318,11 @@ export class WaterView {
   }
 
   /** The surface's draws (`discDraws`): the whole disc when the lakes' height is not known, else what the view may
-   *  see of it, its water from just under the sea's level to the highest lake's, raised and carried by the waves. */
+   *  see of it, its water from just under the sea's level to the highest lake's (a place drawn alone's, its own
+   *  still water's), raised and carried by the waves. */
   private surfaceDraws(scene: WaterScene): number[] {
     const { camera, exaggeration } = scene;
-    const highest = scene.coarse.highestM;
+    const highest = scene.sea === false ? scene.patch?.highestM : scene.coarse.highestM;
     if (highest === undefined) return [0, SEGMENTS, 0, RINGS];
     const waves = scene.swell?.waves.slice(0, MOST_WAVES) ?? [];
     const share = Math.max(1, this.shelter?.most ?? 1);
@@ -367,6 +370,7 @@ export class WaterView {
       // No weather: a moderate sea, its swell whole everywhere.
       values.set([1, 0, 0, 1, 0, 0, 0, 0], 64);
     }
+    values[70] = scene.sea === false ? 1 : 0;
     const waves = scene.swell?.waves.slice(0, MOST_WAVES) ?? [];
     const breakerClock = scene.time % SHORE.periodS;
     values.set([scene.swell?.fullDepthM ?? 15, scene.swell?.goneDepthM ?? 1, waves.length, breakerClock], 56);

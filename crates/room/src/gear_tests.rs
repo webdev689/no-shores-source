@@ -238,7 +238,7 @@ fn a_vestige_left_lying_goes_to_the_mail_after_two_minutes() {
 #[test]
 fn asks_are_answered_where_the_player_stands() {
     let mut room = room();
-    room.furnish(Some([20.0, 0.0]), vec![ResourceNode { x: 0.0, y: 10.0, z: 0.0, resource: 0 }]);
+    room.furnish(Some([20.0, 0.0]), vec![crate::gather::MaterialNode::of_resource([0.0, 10.0, 0.0], 0)]);
     let player = room.join().expect("a room with space");
     let vestige = Vestige::new(500, Rarity::Magic, Slot::Legs, 3);
     let character = &mut room.players.get_mut(&player).expect("in").character;
@@ -256,13 +256,14 @@ fn asks_are_answered_where_the_player_stands() {
     assert_eq!(ask(&mut room, player, 3, Asked::Gather { node: 0 }), OUT_OF_REACH, "the node is 20 m off");
     move_to(&mut room, player, 1.0, 9.0);
     assert_eq!(ask(&mut room, player, 4, Asked::Gather { node: 0 }), 0);
-    // Held two seconds, it is gathered.
-    for _ in 0..crate::asks::GATHER_TICKS {
+    // Quarried its least time, and said done, it is gathered.
+    for _ in 0..crate::gather::MINE.least_ticks {
         room.tick();
     }
-    assert_eq!(room.player(player).expect("in").character.materials.resource(0), 3);
-    assert_eq!(ask(&mut room, player, 5, Asked::Gather { node: 0 }), OUT_OF_REACH, "spent until they leave");
-    assert_eq!(room.player(player).expect("in").answered, 5);
+    assert_eq!(ask(&mut room, player, 5, Asked::GatherDone { node: 0, clean: false }), 0);
+    assert!(room.player(player).expect("in").character.skills[gear::skills::Skill::Quarrying as usize] > 0);
+    assert_eq!(ask(&mut room, player, 6, Asked::Gather { node: 0 }), OUT_OF_REACH, "spent until they leave");
+    assert_eq!(room.player(player).expect("in").answered, 6);
 }
 
 #[test]
@@ -361,6 +362,7 @@ fn the_test_ground_alone_grants_gear() {
         ring: vec![[-50.0, -50.0], [50.0, -50.0], [50.0, 50.0]],
         spawns: vec![[0.0, 0.0]],
         falls_kill: false,
+        fall_zones: Vec::new(),
     });
     assert_eq!(ask(&mut room, player, 3, grant), NOT_THE_TEST_GROUND, "a node's room hands nothing out");
 }
@@ -422,17 +424,6 @@ fn a_blow_that_cannot_harm_its_foe_shares_nothing_of_its_kill() {
     assert_eq!(blow.damage, 0.0, "eight levels below");
     room.settle(&blow, How::Swing, foe, Verdict::Hit { damage: 0.0, grace: 0.0 }, Some(Slot::Melee));
     assert!(room.foes[&foe].struck_by.is_empty(), "no share of a kill it could not help");
-}
-
-#[test]
-fn a_node_whose_resource_is_full_is_left_standing() {
-    let mut room = room();
-    room.furnish(None, vec![ResourceNode { x: 0.0, y: 1.0, z: 0.0, resource: 0 }]);
-    let player = room.join().expect("a room with space");
-    let most = gear::character::STOCK_MOST;
-    room.players.get_mut(&player).expect("in").character.materials.add(gear::character::Stuff::Resource(0), most);
-    assert_eq!(ask(&mut room, player, 1, Asked::Gather { node: 0 }), crate::asks::STOCK_FULL);
-    assert!(room.player(player).expect("in").spent.is_empty(), "not spent");
 }
 
 #[test]
@@ -688,54 +679,6 @@ fn returning_to_the_ship_waits_ten_seconds_past_a_foes_blow_and_is_refused_while
     fallen.action = combat::Action::Dead { elapsed: 0 };
     room.set_fighter(player, fallen);
     assert_eq!(to_ship(&mut room), FALLEN, "fallen, they wait to stand again");
-}
-
-#[test]
-fn a_fast_travel_stands_the_player_at_the_landing_zone_asked_and_is_refused_as_returning_to_the_ship_is() {
-    use crate::asks::{Asked, FALLEN, FIGHTING, NOT_YET, OUT_OF_REACH, TRAVELLED};
-    let mut room = room();
-    room.set_landings(&[[0.0, 0.0], [40.0, -30.0], [-25.0, 60.0]]);
-    let player = room.join().expect("a room with space");
-    let mut sequence = 0;
-    let mut travel = |room: &mut Room, zone: u8| {
-        for _ in 0..crate::asks::ASK_EVERY_TICKS {
-            room.tick();
-        }
-        sequence += 1;
-        let ask = Some(Asked::FastTravel { zone });
-        room.input(player, crate::Input { sequence, ask, seen: room.clock(), ..crate::Input::default() }).unwrap();
-        room.tick();
-        room.player(player).expect("in").answer
-    };
-    let at = |room: &Room| {
-        let body = room.fighter(player).expect("in").body;
-        [body.x, body.y]
-    };
-    assert_eq!(travel(&mut room, 1), NOT_YET, "the room does not yet know whose character it holds");
-    room.none_kept(player);
-    assert_eq!(travel(&mut room, 1), TRAVELLED);
-    assert!((at(&room)[0] - 40.0).abs() < 0.5 && (at(&room)[1] + 30.0).abs() < 0.5, "at the north's: {:?}", at(&room));
-    assert_eq!(travel(&mut room, 3), OUT_OF_REACH, "a zone the node has not");
-    assert_eq!(travel(&mut room, 0), TRAVELLED, "back to the landing's");
-    let foe = stand_type(
-        &mut room,
-        ::foes::foe_type(::foes::roster::COLLECTOR).expect("a type"),
-        ::foes::Rank::Minor,
-        1,
-        -1.5,
-    );
-    let whole = room.fighter(player).expect("in").health;
-    while room.fighter(player).expect("in").health >= whole {
-        room.tick();
-        assert!(room.clock() < 60 * 60, "the foe strikes within a minute");
-    }
-    room.foes.remove(&foe);
-    assert_eq!(travel(&mut room, 2), FIGHTING, "struck a moment ago, it stays");
-    assert!(at(&room)[0].abs() < 3.0 && at(&room)[1].abs() < 3.0, "not moved: {:?}", at(&room));
-    let mut fallen = *room.fighter(player).expect("in");
-    fallen.action = combat::Action::Dead { elapsed: 0 };
-    room.set_fighter(player, fallen);
-    assert_eq!(travel(&mut room, 2), FALLEN);
 }
 
 #[test]

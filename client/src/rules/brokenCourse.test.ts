@@ -18,8 +18,8 @@ test('a course is handed on without what lies broken, in its own order, and forg
   assert.equal(sent.length, 2, 'nothing handed on again for the same bits');
   course.setBroken([0b00]);
   assert.deepEqual(sent.at(-1), [one, two, three], 'stood again where it was');
-  // Into a dungeon: its own course, its own bits, which never lay the patrol's over it.
+  // Into a dungeon: its own course, its own bits, which never lay the course before over it.
   course.forget();
   course.setBroken([0b11]);
-  assert.equal(sent.length, 3, 'a dungeon snapshot hands on no patrol course');
+  assert.equal(sent.length, 3, 'a dungeon snapshot hands on no course from before');
 });

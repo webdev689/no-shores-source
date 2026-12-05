@@ -1,6 +1,6 @@
 //! The gates: what a character may enter, judged by the rooms, so no kept character passes a gate it has not opened.
 //! A player the accounts do not hand over plays unkept, as a new character, and keeps nothing. A social space is open
-//! to everyone; a patrol, its dungeons and the Elite Dungeons open after the prologue; the week's two open at their own
+//! to everyone; the missions and the Elite Dungeons open after the prologue; the week's two open at their own
 //! levels, 24 and 28; a playlist's run at its own, 10 or 20, to a character of its band; and the seas open by level,
 //! Elite from 10 and Abyss from 20. Each shut says why, in a line the page shows the player.
 
@@ -14,20 +14,20 @@ use crate::world::Difficulty;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Place {
     Social,
-    Patrol,
-    PatrolDungeon,
+    /// A story mission's run, begun through a hub town's Pathway Gate: open after the prologue, then by its seas.
+    Mission,
     /// An Elite Dungeon: its node, its approach and its run at Normal.
     EliteDungeon,
     /// The week's Elite or Abyss Dungeon's run.
     Week(Weekly),
     /// A playlist's run for the band whose foes stand at this level.
     Playlist(Playlist, u8),
-    /// A Breach's run, or its gate in its patrol zone, at a tier (`crate::breach`).
+    /// A Breach's run, or its gate in its zone, at a tier (`crate::breach`).
     Breach(Tier),
     /// A mission's or a boss's node, the sea, a sea island, or a sea island's dungeon: shut by its seas alone.
     Node,
-    /// A zone of an island's passages: gated as its patrol zone is.
-    Passage,
+    /// A block of a hub town's forest: open to any who reach the hub town, shut by its seas alone as a node is.
+    Forest,
 }
 
 /// Why a gate shuts.
@@ -47,6 +47,8 @@ pub enum Shut {
     BreachLevel(Tier),
     /// A Breach's Hard before its Normal is won.
     BreachHard,
+    /// A house's mission's run, to one pledged elsewhere, by the house's number.
+    House(u8),
 }
 
 impl Shut {
@@ -70,6 +72,11 @@ impl Shut {
             Shut::NoShip => NO_SHIP.to_owned(),
             Shut::BreachLevel(tier) => format!("A Breach at {} opens at level {}.", tier.name(), tier.opens_at()),
             Shut::BreachHard => "Win it at Normal to open Hard.".to_owned(),
+            Shut::House(house) => {
+                let named = crate::factions::factions().factions.iter().find(|faction| faction.id == house);
+                let name = named.map_or("house", |faction| faction.name.trim_start_matches("The "));
+                format!("Only the {name} go in.")
+            }
         }
     }
 }
@@ -87,8 +94,8 @@ pub fn shut(character: &Character, place: Place, tier: Difficulty) -> Option<Shu
     shut
 }
 
-/// As `shut` judges, from a level and whether the prologue was played: a social space never shuts; a patrol, its
-/// dungeons, an Elite Dungeon, the week's two and the playlists need the prologue first, which stands in for the
+/// As `shut` judges, from a level and whether the prologue was played: a social space never shuts; a mission, an
+/// Elite Dungeon, the week's two and the playlists need the prologue first, which stands in for the
 /// campaign's end until the missions exist; then the week's two need their own level, and a playlist's run its level
 /// and the character in its band; then the seas need theirs.
 #[must_use]
@@ -96,7 +103,7 @@ pub fn shut_at(level: u8, prologue: bool, place: Place, tier: Difficulty) -> Opt
     if place == Place::Social {
         return None;
     }
-    let after_prologue = !matches!(place, Place::Node);
+    let after_prologue = !matches!(place, Place::Node | Place::Forest);
     if after_prologue && !prologue {
         return Some(Shut::Prologue);
     }

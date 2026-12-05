@@ -55,6 +55,9 @@ export interface CodedBox {
   readonly skip?: readonly ('west' | 'east' | 'north' | 'south' | 'bottom' | 'top')[];
   /** Whether its faces look in, as a room's walls do from within. */
   readonly inward?: boolean;
+  /** How far it rises a metre along x, as a stair's string and rail do: each corner lifted so from its low x, its top
+   *  and bottom tilted with it, its ends upright. */
+  readonly slope?: number;
 }
 
 /** The six faces of a box: the axis it faces along, which way, and its corners' axes. */
@@ -73,12 +76,18 @@ export function boxesModule(boxes: readonly CodedBox[], size?: readonly [number,
   const indices: number[] = [];
   for (const box of boxes) {
     const material = Math.max(0, DRAWN_MATERIALS.indexOf(box.material));
+    const slope = box.slope ?? 0;
     for (const face of FACES) {
       if (box.skip?.includes(face.name)) continue;
       const outward = box.inward ? -face.sign : face.sign;
       const [first, second] = [0, 1, 2].filter((axis) => axis !== face.axis) as [number, number];
       const plane = face.sign < 0 ? box.low[face.axis] : box.high[face.axis];
-      const base = corners.length / 5;
+      const base = corners.length / 7;
+      // A tilted top or bottom faces up the slope's normal; every other face is upright and faces along its axis.
+      const normal = [0, 0, 0];
+      normal[face.axis] = outward;
+      if (face.axis === 2) [normal[0], normal[2]] = [-slope * outward, outward];
+      const length = Math.hypot(...normal);
       for (const [one, two] of [
         [box.low[first], box.low[second]],
         [box.high[first], box.low[second]],
@@ -87,13 +96,12 @@ export function boxesModule(boxes: readonly CodedBox[], size?: readonly [number,
       ] as const) {
         const point = [0, 0, 0];
         [point[face.axis], point[first], point[second]] = [plane ?? 0, one ?? 0, two ?? 0];
-        const normal = [0, 0, 0];
-        normal[face.axis] = outward;
+        point[2] = (point[2] ?? 0) + ((point[0] ?? 0) - box.low[0]) * slope;
         corners.push(
           point[0] ?? 0,
           point[1] ?? 0,
           point[2] ?? 0,
-          normal.indexOf(outward) + (outward < 0 ? 3 : 0),
+          ...normal.map((part) => Math.round(((part ?? 0) / length) * 127)),
           material,
         );
       }
@@ -102,29 +110,20 @@ export function boxesModule(boxes: readonly CodedBox[], size?: readonly [number,
       indices.push(...(flip ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]).map((corner) => base + corner));
     }
   }
-  const count = corners.length / 5;
+  const count = corners.length / 7;
   const vertices = new ArrayBuffer(count * STRIDE);
   const view = new DataView(vertices);
-  const NORMALS = [
-    [127, 0, 0],
-    [0, 127, 0],
-    [0, 0, 127],
-    [-127, 0, 0],
-    [0, -127, 0],
-    [0, 0, -127],
-  ];
   for (let corner = 0; corner < count; corner++) {
     const start = corner * STRIDE;
-    for (let axis = 0; axis < 3; axis++) view.setFloat32(start + axis * 4, corners[corner * 5 + axis] ?? 0, true);
-    const normal = NORMALS[corners[corner * 5 + 3] ?? 2] ?? [0, 0, 127];
-    for (let axis = 0; axis < 3; axis++) view.setInt8(start + 12 + axis, normal[axis] ?? 0);
-    view.setUint8(start + 16, corners[corner * 5 + 4] ?? 0);
+    for (let axis = 0; axis < 3; axis++) view.setFloat32(start + axis * 4, corners[corner * 7 + axis] ?? 0, true);
+    for (let axis = 0; axis < 3; axis++) view.setInt8(start + 12 + axis, corners[corner * 7 + 3 + axis] ?? 0);
+    view.setUint8(start + 16, corners[corner * 7 + 6] ?? 0);
   }
   const reach = boxes.reduce(
     ([across, deep, high], box) => [
       Math.max(across, Math.abs(box.low[0]) * 2, Math.abs(box.high[0]) * 2),
       Math.max(deep, Math.abs(box.low[1]) * 2, Math.abs(box.high[1]) * 2),
-      Math.max(high, box.high[2]),
+      Math.max(high, box.high[2] + Math.max(0, (box.slope ?? 0) * (box.high[0] - box.low[0]))),
     ],
     [0, 0, 0],
   );

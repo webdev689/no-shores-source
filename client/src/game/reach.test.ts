@@ -8,16 +8,11 @@ import type { Block } from '../rules/movementRules.ts';
 import { findUse } from './finds.ts';
 import { useAt } from './footGear.ts';
 import { isleUses } from './isleLaw.ts';
-import { holdAt } from './passages/passageReach.ts';
-import type { PassagePlan } from '../rules/passageRules.ts';
 import type { IsleHeld } from './isles.ts';
 import { judgeReachBy, reaches } from './reach.ts';
-import { QUESTS } from './quests/questBook.ts';
-import { PublicView } from './publicView.ts';
 import { BreachView } from './breachView.ts';
 import { STONE } from '../network/breachMessages.ts';
-import { DROPPED, type GearAsk, type GearDrop, type GearState } from '../network/gearMessages.ts';
-import type { QuestState } from '../network/questMessages.ts';
+import type { GearAsk, GearState } from '../network/gearMessages.ts';
 
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
@@ -80,7 +75,7 @@ test('a chest or a container behind a post is not offered, and in the open it is
 
 test('a node or a chapter of lore behind a post, or a storey down, is not offered, and in the open it is', () => {
   const gear = {
-    nodes: [{ index: 3, x: 10, y: 0, resource: 0 }],
+    nodes: [{ index: 3, x: 10, y: 0, skill: 0 }],
     resources: [0],
     loreHere: [{ chapter: 7, at: [0, 10] as const }],
   } as unknown as GearState;
@@ -89,22 +84,9 @@ test('a node or a chapter of lore behind a post, or a storey down, is not offere
     assert.equal(useAt(0, 8, {}, gear, ask, undefined, 0), null, 'the lore behind the post');
   });
   judgedBy([], () => {
-    assert.match(useAt(8, 0, {}, gear, ask, undefined, 0)?.words ?? '', /^Hold to gather/);
+    assert.match(useAt(8, 0, {}, gear, ask, undefined, 0)?.words ?? '', /^Fell · Forestry/);
     assert.match(useAt(0, 8, {}, gear, ask, undefined, 0)?.words ?? '', /^Read /);
     assert.equal(useAt(8, 0, {}, gear, ask, undefined, 3.2), null, 'from a storey up');
-  });
-});
-
-test("a quest's search point behind a post, or a storey down, is not offered, and in the open it is", () => {
-  const quest = QUESTS.findIndex((each) => each.id === 'stormcallers') + 1;
-  const task = QUESTS[quest - 1]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'puzzle')) ?? -1;
-  const step: QuestState = { quest, task, counts: [], done: [0, 0, 0, 0], choices: [0, 0, 0], at: null };
-  const gear = { nodes: [], resources: [], loreHere: [], quest: { ...step, points: [{ x: 10, y: 0, lit: false }] } };
-  const held = gear as unknown as GearState;
-  judgedBy([post(9, 0)], () => assert.equal(useAt(8, 0, {}, held, ask, undefined, 0), null, 'behind the post'));
-  judgedBy([], () => {
-    assert.match(useAt(8, 0, {}, held, ask, undefined, 0)?.words ?? '', /^Use the /);
-    assert.equal(useAt(8, 0, {}, held, ask, undefined, 3.2), null, 'from a storey up');
   });
 });
 
@@ -120,28 +102,13 @@ test('a wreck behind a post is not offered; its own hull over its heap never hid
   judgedBy([hull], () => assert.equal(uses(7.5, 0, ask, 0)?.words, 'Scavenge the wreck'));
 });
 
-test("a passage's dead lamp behind a post is not held at; its own plinth never hides it", () => {
-  const plan = {
-    pieces: [{ module: 'kindle', kind: 'kindle', number: 0, at: [10, 0, 0], facing: 0 }],
-  } as unknown as PassagePlan;
-  const plinth = { minX: 9.5, minY: -0.5, maxX: 10.5, maxY: 0.5, top: 1.4, bottom: -0.5 };
-  judgedBy([plinth, post(8.5, 0)], () => assert.equal(holdAt(plan, 7.5, 0, 0), null, 'behind the post'));
-  judgedBy([plinth], () => assert.deepEqual(holdAt(plan, 7.5, 0, 0), { kindle: 0, at: [10, 0] }));
-  judgedBy([plinth], () => assert.equal(holdAt(plan, 7.5, 0, 3.2), null, 'from a storey up'));
-});
-
-test("a public event's chest and the Breach's Lodestone behind a post are not offered, and in the open they are", () => {
-  const events = Object.create(PublicView.prototype) as PublicView;
-  Object.assign(events, { present: true, opened: new Map(), breach: null });
-  const chest = { kind: DROPPED.chest, id: 4, at: [10, 0, 0], flying: 0, tier: 1 } as unknown as GearDrop;
+test("the Breach's Lodestone behind a post is not offered, and in the open it is", () => {
   const breach = Object.create(BreachView.prototype) as BreachView;
   Object.assign(breach, { plan: {}, word: { seen: { stone: STONE.lying, stoneAt: [0, 10, 0], lyingTicks: 60 } } });
-  judgedBy([post(9, 0), post(0, 9)], () => {
-    assert.equal(events.use([chest], [8, 0, 0], ask, 0), null, 'the chest behind the post');
+  judgedBy([post(0, 9)], () => {
     assert.equal(breach.urgent([0, 8, 0], ask), null, 'the Lodestone behind the post');
   });
   judgedBy([], () => {
-    assert.equal(events.use([chest], [8, 0, 0], ask, 0)?.words, 'Open the chest');
     assert.equal(breach.urgent([0, 8, 0], ask)?.words, 'Take up the Lodestone');
   });
 });

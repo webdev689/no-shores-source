@@ -150,7 +150,7 @@ test("a social space's keepers are marked by their glyphs at their counters, its
   assert.deepEqual(sheet.marks[1]?.at, [90, 62]);
 });
 
-test("a patrol area's sheet is its layout: paths, village ways, buildings, plantings, areas by name and every site's glyph", () => {
+test("a laid node's sheet is its layout: paths, village ways, buildings, plantings, areas by name and every site's glyph", () => {
   const layout = {
     id: 'reach-1',
     ring: RING,
@@ -193,14 +193,11 @@ test("a patrol area's sheet is its layout: paths, village ways, buildings, plant
     areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
     sites: [
       { kind: 'landing', at: [1100, 2090], radius: 20 },
-      { kind: 'event', at: [1150, 2030], radius: 30, holds: 'The Clearing' },
-      { kind: 'resource', at: [1160, 2030], radius: 2, holds: 'brineglass', node: [1160, 2035] },
-      { kind: 'resource', at: [1170, 2030], radius: 2, holds: 'amber', node: [1170, 2035] },
-      { kind: 'resource', at: [1180, 2030], radius: 2, holds: 'brineglass' },
+      { kind: 'foes', at: [1160, 2030], radius: 20 },
     ],
   } as unknown as NodeLayout;
-  const patrol: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'patrol', name: 'The Reach', stations: [] };
-  const sheet = landSheetOf(patrol, landmass([layout]), flat);
+  const laidNode: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'mission', name: 'The Reach', stations: [] };
+  const sheet = landSheetOf(laidNode, landmass([layout]), flat);
   assert.deepEqual(
     sheet.paths.map((path) => [path.track, path.width]),
     [
@@ -231,58 +228,12 @@ test("a patrol area's sheet is its layout: paths, village ways, buildings, plant
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
       ['landing', 'Landing'],
-      ['event', 'Public event'],
-      ['resource', 'Brineglass'],
+      ['foes', 'Foes'],
     ],
-    "a resource node named for the island's resource; one of no island's, or with no node, left off",
   );
 });
 
-test("a patrol area's sheet leaves off its ways' patrols, marks each landing zone, and names its patrol beacons", () => {
-  const layout = {
-    id: 'reach-1',
-    ring: RING,
-    ways: [],
-    paths: [],
-    buildings: [],
-    solids: [],
-    landings: [
-      [1100, 2090],
-      [1020, 2010],
-    ],
-    areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
-    sites: [
-      { kind: 'landing', at: [1100, 2090], radius: 20 },
-      { kind: 'foes', at: [1120, 2030], radius: 0, holds: 'patrol' },
-      { kind: 'beacon', at: [1060, 2050], radius: 3 },
-    ],
-  } as unknown as NodeLayout;
-  const patrol: NodeInfo = {
-    ...SOCIAL,
-    id: 'reach-1',
-    kind: 'patrol',
-    name: 'The Reach',
-    stations: [],
-    landings: [
-      { name: 'The Landing', at: [1100, 2090], radius: 0 },
-      { name: 'The Landing', at: [1020, 2010], radius: 0 },
-    ],
-    beacons: [[1060, 2050]],
-  };
-  const sheet = landSheetOf(patrol, landmass([layout]), flat);
-  assert.deepEqual(
-    sheet.marks.map((mark) => [mark.glyph, mark.at, mark.word]),
-    [
-      ['landing', [60, 50], 'Landing zone'],
-      ['landing', [140, 130], 'Landing zone'],
-      ['beacon', [100, 90], 'Patrol beacon'],
-    ],
-    "each landing zone marked as the landing is, a beacon giving patrols named so; no mark for a way's patrol",
-  );
-  assert.equal(sheet.landings?.length, 2, 'fast travelled to from the map');
-});
-
-test("a patrol area's sheet marks its dungeons by name and its passages' mouths, its runs named at their doors", () => {
+test("a laid node's sheet marks its dungeons by name", () => {
   const layout = {
     id: 'reach-1',
     ring: RING,
@@ -291,39 +242,26 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
     buildings: [],
     solids: [],
     areas: [],
-    sites: [
-      { kind: 'door', at: [1060, 2050], radius: 3, holds: 'The Chalk Adit' },
-      { kind: 'door', at: [1080, 2050], radius: 3, holds: 'The Old Mill' },
-      { kind: 'objective', at: [1070, 2040], radius: 6, holds: 'The Chalk Adit' },
-      { kind: 'beacon', at: [1090, 2060], radius: 3 },
-    ],
+    sites: [],
   } as unknown as NodeLayout;
-  const patrol: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'patrol', name: 'The Reach', stations: [] };
+  const laidNode: NodeInfo = { ...SOCIAL, id: 'reach-1', kind: 'mission', name: 'The Reach', stations: [] };
   const held = {
     entrances: [{ at: [1100, 2000] as const, name: 'The Weeping Ossuary' }, { at: [1000, 2000] as const }],
-    mouths: ['The Chalk Adit'],
   };
-  const sheet = landSheetOf(patrol, landmass([layout]), flat, held);
+  const sheet = landSheetOf(laidNode, landmass([layout]), flat, held);
   assert.deepEqual(
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
       ['dungeon', 'Dungeon'],
       ['dungeon', 'Dungeon'],
-      ['passage', 'Way into the passages'],
-      ['door', 'Sealed door'],
     ],
-    "a door the passages lead down from is their way in; a run's end and a beacon giving no patrol tasks unmarked",
   );
   assert.deepEqual(
     sheet.places.map((place) => [place.name, place.near]),
-    [
-      ['The Chalk Adit', true],
-      ['The Old Mill', true],
-      ['The Weeping Ossuary', true],
-    ],
-    'each run named at its door, each dungeon beside its mark once named',
+    [['The Weeping Ossuary', true]],
+    'each dungeon beside its mark once named',
   );
-  const elite = landSheetOf(patrol, landmass([layout]), flat, {
+  const elite = landSheetOf(laidNode, landmass([layout]), flat, {
     entrances: [
       { at: [1100, 2000], name: 'The Brine Catacombs' },
       { at: [1000, 2000], name: 'The Brine Catacombs' },
@@ -339,8 +277,88 @@ test("a patrol area's sheet marks its dungeons by name and its passages' mouths,
   assert.equal(town.marks.at(-1)?.word, 'The Bounty Board');
 });
 
+test("a town's sheet is its own land, never its city's plan", () => {
+  const town: NodeInfo = { ...SOCIAL, id: 'underbough', name: 'Underbough', stations: [] };
+  const sheet = landSheetOf(town, landmass(), flat);
+  assert.deepEqual([sheet.places, sheet.standing, sheet.plants], [[], [], []]);
+  assert.deepEqual(
+    sheet.marks.map((mark) => mark.glyph),
+    ['landing'],
+  );
+});
+
+test("an explore hub's sheet is framed on its town, though its section runs on along a ride", () => {
+  const ring = [
+    [1000, 2000],
+    [1200, 2000],
+    [1200, 2040],
+    [3000, 2040],
+    [3000, 2060],
+    [1200, 2060],
+    [1200, 2100],
+    [1000, 2100],
+  ] as const;
+  const town: NodeInfo = {
+    ...SOCIAL,
+    id: 'underbough',
+    name: 'Underbough',
+    ring,
+    plazaBounds: [1000, 2000, 1200, 2100],
+  };
+  const sheet = landSheetOf(town, landmass(), flat);
+  assert.deepEqual([sheet.origin, sheet.width, sheet.height], [[960, 1960], 280, 180]);
+});
+
+test("an explore hub's sheet is its layout's: its town standing, its keepers, its places and its woods", () => {
+  const layout = {
+    id: 'underbough',
+    ring: RING,
+    ways: [],
+    paths: [],
+    buildings: [],
+    solids: [solid('timber', 6)],
+    plantings: [{ kind: 'oak', points: [[1010, 2010]] }],
+    areas: [],
+    sites: [],
+    hub: {
+      plants: [
+        { growth: 'tree', at: [1100, 2050, 36], turn: 0.4, scale: 3.3 },
+        { growth: 'bush', at: [1120, 2050, 30], turn: 0, scale: 1 },
+      ],
+      areas: [{ name: 'Oak Square', at: [1100, 2050] }],
+    },
+  } as unknown as NodeLayout;
+  const stations = [
+    { kind: 'mage', keeper: [1050, 2020], counter: [1050, 2022] },
+    { kind: 'vault', keeper: [1150, 2020], counter: [1150, 2022] },
+    { kind: 'mail', keeper: [1150, 2080], counter: [1150, 2078] },
+  ] as const;
+  const town: NodeInfo = { ...SOCIAL, id: 'underbough', name: 'Underbough', stations };
+  const sheet = landSheetOf(town, landmass([layout]), flat);
+  assert.equal(sheet.standing.length, 1, 'its house');
+  assert.deepEqual(sheet.places, [{ name: 'Oak Square', at: [140, 90] }], "named, and not its city's places");
+  assert.deepEqual(
+    sheet.plants.map((plant) => [plant.tree, plant.at]),
+    [
+      [true, [50, 50]],
+      [true, [140, 90]],
+      [false, [160, 90]],
+    ],
+    "its woods, then its town's oak and bush",
+  );
+  assert.deepEqual(
+    sheet.marks.map((mark) => [mark.glyph, mark.at]),
+    [
+      ['landing', [145, 130]],
+      ['mage', [90, 62]],
+      ['vault', [190, 62]],
+      ['mail', [190, 118]],
+    ],
+  );
+});
+
 test('land with no layout, an island, shows its ground, its edge and where players land', () => {
-  const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'patrol', name: 'A cove', stations: [] };
+  const isle: NodeInfo = { ...SOCIAL, id: 'isle-cove-1', kind: 'field', name: 'A cove', stations: [] };
   const sheet = landSheetOf(isle, landmass(), (x) => (x < 1000 ? -1 : 3));
   assert.ok(sheet.coast.length > 0, 'its shore');
   assert.equal(sheet.standing.length, 0);

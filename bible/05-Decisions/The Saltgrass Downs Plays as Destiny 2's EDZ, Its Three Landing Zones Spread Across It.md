@@ -1,9 +1,13 @@
 ---
 type: decision
 date: 2026-11-28
-status: in force
+status: replaced
+replaced_by: "[[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]"
 ---
 # The Saltgrass Downs Plays as Destiny 2's EDZ, Its Three Landing Zones Spread Across It
+
+Replaced: the Saltgrass Downs goes, for Explore
+([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]).
 
 The owner's answers to the questions on the Downs' design pass, its enemies, and its three landing zones
 ([[Saltmere Keeps Only the Saltgrass Downs, and Everything Folds Into It]]):

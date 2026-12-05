@@ -1,5 +1,5 @@
-// A patrol's dungeon entrances: where each stands from its room's word (`Gear.dungeons`), its forged model lifted and
-// turned as its room stands it (crates/room's entrances.rs), and its door, where E offers to enter.
+// An Elite Dungeon's node's entrances: where each stands from its room's word (`Gear.dungeons`), its forged model
+// lifted and turned as its room stands it (crates/room's entrances.rs), and its door, where E offers to enter.
 import type { ForgedModel, MeshBuilder } from '../models/model.ts';
 import type { PropTable } from '../models/tables.ts';
 import type { StyleKey } from './dungeonLayout.ts';
@@ -11,7 +11,7 @@ export const ENTRANCE_MODELS: readonly number[] = [42000, 42001, 43601, 43602, 4
 export const ENTRANCE_LIFTS_M: readonly number[] = [2.5, 4.8, 0.775, 0.475, 1.2, 1.225];
 /** How near a door's middle E reaches it, metres across the ground. */
 export const DOOR_REACH_M = 2.5;
-/** How far before an entrance's door a player leaving its dungeon stands, metres, as the patrol's room stands them. */
+/** How far before an entrance's door a player leaving its dungeon stands, metres, as the node's room stands them. */
 export const BEFORE_DOOR_M = 1.5;
 
 type Point = readonly [number, number, number];
@@ -31,11 +31,9 @@ export interface Entrance {
 export interface EntranceLook {
   readonly style: StyleKey;
   readonly pictures: readonly [number, number];
-  /** A story mission's mouth, round which the Grey Tithe's works stand (`titheWorks.ts`). */
-  readonly works?: boolean;
 }
 
-/** The entrances in a patrol's `Gear.dungeons`, five numbers each, in the dungeons' order. */
+/** The entrances in a node's `Gear.dungeons`, five numbers each, in the dungeons' order. */
 export function entrancesOf(numbers: readonly number[]): Entrance[] {
   const entrances: Entrance[] = [];
   for (let first = 0; first + 5 <= numbers.length; first += 5) {

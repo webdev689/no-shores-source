@@ -252,7 +252,7 @@ test("a story lesson's prompt over the world stands on the soft backing, inside 
     }
   }));
 
-test("a gate's and the deck's offers are plates where the use prompt stands, off the stick and the arc, over the prompt", () =>
+test("the deck's offer is a plate where the use prompt stands, off the stick and the arc, over the prompt", () =>
   onPhone(() => {
     for (const left of [false, true])
       for (const [width, height] of [
@@ -262,10 +262,7 @@ test("a gate's and the deck's offers are plates where the use prompt stands, off
         [667, 375],
       ] as const) {
         PHONE.left = left;
-        for (const [id, offer] of [
-          ['hud:passage', (hud: Hud) => hud.passageOffer('Return to Saltmere Docks')],
-          ['hud:wheel', (hud: Hud) => hud.wheelOffer('Take the helm')],
-        ] as const)
+        for (const [id, offer] of [['hud:wheel', (hud: Hud) => hud.wheelOffer('Take the helm')]] as const)
           for (const using of [false, true]) {
             const hud = new Hud();
             hud.veil(null);

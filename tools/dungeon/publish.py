@@ -2,8 +2,9 @@
 
     python3 -I tools/dungeon/publish.py DIR
 
-DIR is tools/dungeon/build.py's --out, holding a pack for every style in kits.json, the passages' pack and
-modules.blend; a pack missing, or not of this repository's format and parts, is refused before anything is uploaded.
+DIR is tools/dungeon/build.py's --out, holding a pack for every style in kits.json, the CC0 picks' pack and
+modules.blend; a pack missing, or not of this repository's format and parts, is refused before
+anything is uploaded. The CC0 pack is named under a key of its own, so the styles' are as they were.
 Each file goes up under its hash through tools/r2.py, comes back checked, and the manifest's one line of JSON ends
 the log for a commit to take.
 """
@@ -26,7 +27,7 @@ MANIFEST = os.path.join(catalog.CONTENT, 'modules.json')
 def read_build(folder):
     """Each style's pack and the .blend's bytes, refusing a missing file or a pack not of its style and parts."""
     packs = {}
-    for style in catalog.PACKS:
+    for style in (*catalog.PACKS, catalog.CC0):
         path = os.path.join(folder, f'{style}.modules')
         if not os.path.isfile(path):
             sys.exit(f'{path} is missing: build every style first (tools/dungeon/build.py --out {folder})')
@@ -55,17 +56,20 @@ def main():
     args = parser.parse_args()
     packs, blend = read_build(os.path.abspath(args.folder))
     styles = {style: put(data, 'dungeon', 'modules', 'application/octet-stream') for style, data in packs.items()}
+    cc0 = styles.pop(catalog.CC0)
     # Blender stamps each mesh with a seed of its own, so the .blend differs every build: while every pack is the
     # one the manifest names, its model is the one already published.
     committed = json.load(open(MANIFEST)) if os.path.isfile(MANIFEST) else {}
-    same = committed.get('styles') == styles and committed.get('base') == PUBLIC and committed.get('source')
+    same = (committed.get('styles') == styles and committed.get('cc0') == cc0 and committed.get('base') == PUBLIC
+            and committed.get('source'))
     manifest = {
         'base': PUBLIC,
         'parts': list(catalog.PARTS),
         'styles': styles,
+        'cc0': cc0,
         'source': committed['source'] if same else put(blend, 'dungeon', 'blend', 'application/octet-stream'),
     }
-    for key in [*manifest['styles'].values(), manifest['source']]:
+    for key in [*manifest['styles'].values(), manifest['cc0'], manifest['source']]:
         published(manifest, key)
     with open(MANIFEST, 'w') as file:
         file.write(json.dumps(manifest, indent=2) + '\n')

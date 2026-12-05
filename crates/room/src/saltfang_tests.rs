@@ -1,12 +1,12 @@
 //! Saltfang's hidden mission driven through the rooms that play it: the Warrens' hollow wall at Elite alone, broken by
 //! thirty swings in a row of twin daggers; the Worm's Throat behind it, its clock, its waves, its den and the Old
-//! Saltworm going under and rising, downed for Saltfang; and the clock run out, the company sent back and the wall
-//! standing again in a new run.
+//! Saltworm going under and rising, downed for Saltfang; the clock run out, the company sent back and the wall
+//! standing again in a new run; and what breaks in the Throat breaking as in every dungeon.
 
 use super::{
     BURROW_EVERY, BURROWED_TICKS, HOLLOW_WALL, QUEST, ROW_BREAKS, Saltfang, THROAT_TICKS, WARRENS, throat_laid,
 };
-use crate::public::fixture::strike;
+use crate::fixture::strike;
 use crate::{Dropped, EventKind, PlayerId, Room, RunOf};
 use combat::fighter::FighterId;
 use gear::activities::{Weekly, of_the_week};
@@ -87,7 +87,7 @@ fn the_hollow_wall_stands_only_in_the_warrens_run_at_elite_on_a_wall_its_layout_
     assert!(room.inert.contains(&foe) && room.quests.spoilless.contains(&foe), "still, and drops nothing");
     // On the wall the run's own layout has: its foot a body's width off the face the dungeon draws from its seed.
     let (seed, style) = crate::elite_laid(WARRENS).expect("the Warrens");
-    let laid = dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS);
+    let laid = dungeon::Dungeon::forge_elite(seed, style);
     let door = laid.hollow_wall(seed).expect("a hollow wall");
     let [x, y] = laid.on_wall(door);
     assert!(libm::hypot(hollow[0] - x, hollow[1] - y) < dungeon::CELL_M / 2.0, "against its wall");
@@ -316,6 +316,24 @@ fn the_throats_clock_waits_for_a_player_the_room_plays() {
     room.hold(player, false);
     room.tick();
     assert!(room.throat().expect("the Throat").started.is_some(), "one let in starts it");
+}
+
+#[test]
+fn the_throats_pots_walls_rubble_and_collapses_break_as_every_dungeons_do() {
+    let laid = throat_laid(WARRENS).expect("its way");
+    let minute = week_of(WARRENS, Weekly::Elite).expect("its week");
+    let mut room = Room::dungeon_run(&RunOf::Throat { place: WARRENS.into() }, Difficulty::Elite, minute).expect("in");
+    let player = room.join().expect("a socket");
+    let crate::Floor::Dungeon(ground) = &room.floor else { panic!("a dungeon's floor") };
+    let laid_out: Vec<_> = ground.breakable.iter().map(|each| (each.kind, each.at, each.solid)).collect();
+    let listed: Vec<_> = room.finds.breakables.list.iter().map(|each| (each.kind, each.at, each.solid)).collect();
+    assert_eq!(listed, laid_out, "what its ground breaks, the room breaks");
+    let collapse = laid.collapses.first().expect("something comes down in the Throat");
+    let list = &room.finds.breakables.list;
+    let number = list.iter().position(|each| each.crushed == Some(collapse.crushed)).expect("its breakable");
+    let [west, north, east, south, bottom, _] = collapse.struck;
+    assert!(room.break_at(player, [f64::midpoint(west, east), f64::midpoint(north, south), bottom], 0.15));
+    assert!(!room.finds.breakables.list[number].standing, "brought down");
 }
 
 #[test]

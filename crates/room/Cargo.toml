@@ -11,7 +11,7 @@ gear = { path = "../gear" }
 isle = { path = "../isle" }
 combat = { path = "../combat" }
 dungeon = { path = "../dungeon" }
-passage = { path = "../passage" }
+fishing = { path = "../fishing" }
 foes = { path = "../foes" }
 land = { path = "../land" }
 libm.workspace = true
@@ -21,6 +21,7 @@ navmesh = { path = "../navmesh" }
 reach = { path = "../reach" }
 sailing = { path = "../sailing" }
 sky = { path = "../sky" }
+wilds = { path = "../wilds" }
 world = { path = "../world" }
 
 # Only to read the Breaches' plans and the modules they stand as the crate builds (build.rs).
@@ -31,6 +32,7 @@ serde_json.workspace = true
 bake = { path = "../bake" }
 layout = { path = "../layout" }
 city = { path = "../city" }
+# Only for its walk of a dungeon as a body takes it (`band_measure_tests.rs`).
 serde_json.workspace = true
 sweep = { path = "../sweep" }
 

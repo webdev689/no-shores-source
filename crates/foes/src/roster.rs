@@ -5,7 +5,7 @@
 
 use crate::brain::Brain;
 use crate::factions::{CREW, GREY_TITHE, LATTICE, WILDLIFE, faction};
-use crate::ranks::{CORVANE, Phase, Rank, SCRIVENER_PHASES, STEWARD_PHASES, THULE, phase, phases, ranked};
+use crate::ranks::{CALDER, CORVANE, Phase, Rank, SCRIVENER_PHASES, STEWARD_PHASES, THULE, phase, phases, ranked};
 use crate::roles::{Numbers, Role, Shapes, numbers};
 use Domain::{Deck, Land};
 use Role::{Archer, Brute, Captain, Skirmisher, Swordsman};
@@ -112,14 +112,17 @@ pub const GIANT_SPIDER: u8 = 52;
 pub const GIANT_SCORPION: u8 = 53;
 /// The great worm in the den at the foot of the Saltworm Warrens' Worm's Throat (`room::run::saltfang`).
 pub const OLD_SALTWORM: u8 = 54;
+/// The second story mission's boss, the Grey Tithe's officer over its harbour, who fights a duel.
+pub const PORTREEVE: u8 = 55;
 /// Every type. The marksman stands off half as far again as an archer; each Boss fights in its own phases. The Brig's
 /// crew fight by a swordsman's and a skirmisher's numbers, as the boarders they fight do. Types 21 to 38 are the Elite
 /// Dungeons' Bosses, one each, in `gear::activities`' order. The Lattice fight by their roles' numbers in arms of the
 /// same reach; the Heart is a Boss with no phases of its own yet, the Scrivener and the Steward each have theirs, and
 /// Bailiff Hask fights in Corvane's. Wildlife bite, claw and sting bare, as fists, by their roles' numbers. The Old
 /// Saltworm is a beast with nothing in its hands: a brute that lunges and sweeps, and as a Miniboss charges and leaps
-/// too, of the Grey Tithe's side so the Warrens' own never fight it.
-pub const ROSTER: [FoeType; 54] = [
+/// too, of the Grey Tithe's side so the Warrens' own never fight it. Portreeve Calder duels in his own phases, calling
+/// no one.
+pub const ROSTER: [FoeType; 55] = [
     row(RUNNER, GREY_TITHE, Land, "Runner", Skirmisher, "dagger_iron", "dagger_iron_l", LOW),
     row(COLLECTOR, GREY_TITHE, Land, "Collector", Swordsman, "sword_iron", "shield_kite_iron", LOW),
     row(CROSSBOWMAN, GREY_TITHE, Land, "Crossbowman", Archer, "crossbow_iron", "", LOW),
@@ -198,6 +201,10 @@ pub const ROSTER: [FoeType; 54] = [
     FoeType {
         shapes: &[Shape::Lunge, Shape::Sweep],
         ..row(OLD_SALTWORM, GREY_TITHE, Land, "The Old Saltworm", Brute, "", "", &[Rank::Miniboss])
+    },
+    FoeType {
+        boss_phases: &CALDER,
+        ..row(PORTREEVE, GREY_TITHE, Land, "Portreeve Calder", Captain, "sword_steel", "", &[Rank::Boss])
     },
 ];
 

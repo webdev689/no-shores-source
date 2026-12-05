@@ -53,7 +53,7 @@ test('the townsfolk keep their routines on the ways after the keepers, dressed t
 test('each keeper who deals with a player wears their own dress at their counter; the harbourmaster as before', () => {
   const stations = [
     ...PLAZA.stations,
-    ...(['lamplighters', 'stormcallers', 'chandler'] as const).map((kind, index) => ({
+    ...(['lamplighters', 'stormcallers', 'chandler', 'angler'] as const).map((kind, index) => ({
       kind,
       keeper: [1060 + index * 14, 1946.6] as const,
       counter: [1060 + index * 14, 1948.4] as const,
@@ -68,6 +68,7 @@ test('each keeper who deals with a player wears their own dress at their counter
   assert.deepEqual(keeperAt('stormcallers')?.dress, KEEPERS.stormcallers.dress);
   assert.equal(keeperAt('harbourmaster')?.dress.outfit.dyes.formal_cloak, 'Blue');
   assert.ok(keeperAt('chandler')?.dress, 'the chandler is dressed as townsfolk are');
+  assert.deepEqual(keeperAt('angler')?.dress, KEEPERS.angler.dress, 'Wenna Brack keeps her counter');
 });
 
 test('Shape stands at his spot facing the middle, then goes', () => {

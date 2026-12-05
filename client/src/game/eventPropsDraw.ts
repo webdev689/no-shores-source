@@ -1,8 +1,8 @@
-// The public events' props on the GPU: each module's surfaces in one buffer, every prop a draw of its module with its
+// The event props on the GPU: each module's surfaces in one buffer, every prop a draw of its module with its
 // place, turn, scale, rise, lid and glow read from a table by its instance. Lit as the city is (the sky, the sun's
 // shadows, the lamps), each material its own colour worked by code over the module's own frame, the Lattice's crystal
-// as crystal.ts draws it, and its brightest crystal given into the light layer. A module that opens (the fissure) has
-// its chasm under the ground seen through its mouth: each such point takes the depth of where the eye's line crosses
+// as crystal.ts draws it, and its brightest crystal given into the light layer. A module that opens has its
+// chasm under the ground seen through its mouth: each such point takes the depth of where the eye's line crosses
 // the land at its foot, a little toward the eye, so the land round the mouth gives way and anything nearer keeps it.
 import { REVERSED_DEPTH } from '../editor/orbit.ts';
 import type { Drawer } from './scene.ts';
@@ -72,7 +72,7 @@ export function propFarPlace(prop: EventProp, reach: number, height: number): nu
   return farPlace([...prop.at, across, height * prop.scale * prop.rise], [prop.turn, prop.lid, prop.roll ?? 0], across);
 }
 
-/** The public events' props, drawn as one of the scene's drawers from the list `set` hands it each frame. */
+/** The event props, drawn as one of the scene's drawers from the list `set` hands it each frame. */
 export class EventPropsDraw implements Drawer {
   private readonly gpu: Gpu;
   /** The pipelines, made the first frame there are props to draw: most of the game's places have none. */

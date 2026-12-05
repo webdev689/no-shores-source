@@ -51,7 +51,7 @@ const framed = (casting: CastKeys, arts: ArtState, controls = keys(), mark: [num
     floorAt,
   });
 
-test('a horde’s loan unlocks every ability on the bar and the keys; its road’s own bits otherwise', () => {
+test('a horde’s loan unlocks every ability on the bar and the keys; its quest’s own bits otherwise', () => {
   const earned = { ...state(1), earned: [0b001, 0, 0] };
   assert.deepEqual([abilitiesAt(earned, 0, 0)?.earned, abilitiesAt(earned, 0, 0)?.unbounded], [0b001, false]);
   const lent = abilitiesAt({ ...earned, lent: true }, 0, 0);
@@ -115,8 +115,8 @@ test('after a cast the keys wait for the room’s word that it was spent, howeve
   assert.ok(framed(casting, word, keys(['tenetOne'])).cast, 'a room joined afresh starts them afresh');
 });
 
-test('a key whose ability its road has not earned sends nothing, so the earned ones are never held shut by it', () => {
-  // Storm worn, only the Art earned: the Stormcallers' road before its fourth task's end. Every share full.
+test('a key whose ability its quest has not earned sends nothing, so the earned ones are never held shut by it', () => {
+  // Storm worn, only the Art earned: the Stormcallers' quest before its fourth task's end. Every share full.
   const storm = { ...state(1), earned: [0b001, 0, 0] };
   assert.equal(abilitiesAt(storm, 0, 0)?.earned, 0b001);
   const casting = new CastKeys();

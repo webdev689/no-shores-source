@@ -12,7 +12,6 @@ code:
   - client/src/game/seaScreen.ts#seaLayer
   - client/src/game/seaLandings.ts#landingAskNode
   - client/src/game/islandPanel.ts#islandPanelNode
-  - client/src/game/landingZones.ts#landingsNode
   - client/src/game/islandFrame.ts#drawFrame
   - client/src/game/playlistParts.ts#crestOf
   - client/src/cinema/screen.ts#Screen
@@ -198,7 +197,7 @@ below).
   band's row with an empty match at the left, so the middle stays centred where both fit and moves left of it, never
   under it, where they do not, at the band's top, clear of a window's footer presses in the screen's bottom 77 px (the
   menu's Close); under 900 px it is left out, the line naming the key already. They come for a keeper's
-  gift, a road's reward (an Art, a Tenet, a core to choose, or its Aurem), a quest acquired, a step done (a
+  gift, a quest's reward (an Art, a Tenet, a core to choose, or its Aurem), a quest acquired, a step done (a
   lesson's steps tick in the tracker alone: [[A Lesson's Steps Tick in the Tracker Alone, Not at the Foot]]), a quest
   done, and a Legendary or Atheric piece or Vestige found (the rest, a Legendary dye, barding or ship's dress bought
   among them, stand in the Acquired feed); the armour's gift tells the Character key, the horse's the Mount key. One
@@ -379,9 +378,9 @@ below).
   `game/hudShots.ts` draws the key strip over dusk (on foot with the leave held, a melee weapon drawn, sailing in the
   Oversea view, and the pad's buttons), each shot's display kept across its frames. `game/seaShots.ts` draws the ship's
   console in the Oversea view, under way for Overlook's harbour at ×200, and at sea level; the landing's confirmation
-  over it at anchor; and the island's tiles docked at Overlook, none lit, a patrol zone lit and an Elite Dungeon lit,
+  over it at anchor; and the island's tiles docked at Overlook, none lit and an Elite Dungeon lit,
   each at the size its shot asks; `game/hordeShots.ts` draws a house's horde on the HUD, running (the tracker counting
-  its foes left of all, the ability bar whole and glowing under its infinity marks) and fallen (the road on its next
+  its foes left of all, the ability bar whole and glowing under its infinity marks) and fallen (the quest on its next
   task, its unearned Tenets locked). `game/itemShots.ts` opens the menu
   over sample gear carrying a Legendary sword with its whole grid, an Atheric bow and a Legendary helm, its stats asked
   of the room's rules, so a shot's events open a flyout, hover a card or a node, open a page or press Compare; and
@@ -395,6 +394,11 @@ below).
   Ground's panels) are listed by `__ui()`, on the page or in the game's worker (`ui/seen.ts`): each node shown with an
   id, words or a label, its box clipped to what shows, in the page's CSS pixels, and whether it presses, is disabled or
   has focus. The picture driver finds words and ids through it ([[Toolkit]]).
+- **A name inside a sentence.** A place's, a region's, a water's, a block's, a dungeon's, a mission's or a keeper's
+  name that begins "The" reads "the" inside a line ("Back to the Greatpine Stand", "Begin the Reckoner's Vault") and
+  keeps "The" at a line's start and as a title (`inSentence.ts`): in the forest's ways, the Pathway Gate's question, an
+  entrance's press, the veils and the words of travel, the tracker's ways, the island panel's lines, the held map's
+  travel, a water entered at sea, a quest's keeper and a Breach's words.
 
 ## How it works
 
@@ -459,21 +463,24 @@ below).
   - the World Editor's fight: the same readout and plates over its picture, its lines in the editor's own panel.
 - **Nothing covers another.** The place's name keeps left of the compass, its words wrapping before they reach it.
   A boss's bar under the compass, and ships' plates in a sea fight, take the top from the place's name, which gives
-  way while they show; so does a public event's banner at a phone's width (600 px or less), but for the one line an
-  Elite Dungeon or a Breach shows between its encounters. On foot the vitals hold the top left, so the place's name and
-  the status line under it stand at the top right, the line under a boss's bar while one shows; at sea the status line
-  stands under the compass, and in a sea fight in the top right corner, off the sky the aim looks at. On foot the
+  way while they show; so does the banner under the compass at a phone's width (600 px or less), but for the one line
+  an Elite Dungeon or a Breach shows between its encounters. On foot the vitals hold the top left, so the place's name
+  and the status line under it stand at the top right, the line under a boss's bar while one shows; at sea the status
+  line stands under the compass, and in a sea fight in the top right corner, off the sky the aim looks at. On foot the
   company stands under the vitals, and the prompt for E stands over the Arts and weapons. The key strip stands at the
   bottom right, under the dialogue box's foot, 8 px over whatever stood under it at the view's foot the frame before
   (the Arts and weapons, the ship's console, the landing's confirmation, the offers to take the helm, enter the cabin
   or go through a gate, the ship's bar in a sea fight, the prompt for E or the leave held),
   which on a wide view is nothing. The task tracker stands
   at the right under the place's name, above the Acquired feed, and under the compass's column in a view 900 px wide
-  or less, and gives way to a public event's banner in a view under 1024 px wide; the toasts in the middle over the
+  or less, and gives way to the banner under the compass in a view under 1024 px wide; the toasts in the middle over the
   dialogue box's top. The key
   strip gives way while someone speaks in the dialogue box. The edge's warning stands under the compass's column.
   The place line's small words stand at the face's 11 px, as the key strip's do, and at 22 over the held map at the
-  larger step ([[Game]]), so the water's name and holder are never the smallest words on the screen.
+  larger step ([[Game]]), so the water's name and holder are never the smallest words on the screen. Its words name
+  the place's kind and its island (`placeWords`); a place the page stands of its own names no kind: a forest block
+  its depth and its town's forest, a sea isle its island alone, a ship's deck nothing, a home "Home" and the cabin
+  "Ship's cabin".
 - **The fight's display** ([[Enemies]], [[Test Ground]]) is drawn by the game, a layer of its interface under the
   game's own windows that lets the pointer through to the world (`combat/hud.ts`); in the [[Game]] the company
   at the top makes way for it while it shows. It stands the compass at
@@ -489,32 +496,24 @@ below).
   px rule, showing a quarter of the circle. Its eight points (N, NE, E, SE, S, SW, W, NW, the four cardinals at 22 px
   and the others at 11, on the face's grid) stand by the bearing the view looks at, the shortest way round; one off the
   strip is hidden, never held at an end. A brass needle marks its middle. Its column stands what comes under it 10 px
-  under its rule, 56 px down: a public event's banner ([[Public Events]]); within 45 m of Grey Point Light while its
-  Long Wait is fought, won or lost, Widow's Walk's in its place, "The Long Wait" at Grey Point Light, its bar the fires
-  lit of three, filling red (a bar's `danger`) and its line what comes, sliding in afresh as it begins, the Reeve comes,
-  and it is won or lost ([[Quests]], "Hidden missions"); or in an Elite Dungeon its encounters'
-  ([[Dungeons]], "Encounters"), or in the Worm's Throat its name over its clock as m:ss, red in its last minute, and
-  "Reach the den" or "Defeat the Old Saltworm" ([[Dungeons]], "The Worm's Throat"), then a boss's bar 26 px under the
-  banner, then the target's plate. A view too narrow for health's bar to stand 150 px long beside the compass stands the
-  whole column under the vitals instead. On foot past 1440p the whole column (the compass, the banner, the boss bar and
-  the target's plate) stands at twice its size, as the corners do. At sea it marks each hostile
-  ship within its own sight (5 km at the helm, farther with the voyage's pace, [[Naval Combat]], "At sea") and every
-  other ship within 900 m on its top edge, a bow pointing up, at its bearing on the same quarter turn, so one
-  north-east stands under NE; one off the strip is held at the end on the side to turn toward. A mark is red while its
-  ship would take the player (a hostile ship, or a hostile captain in the fight), lit pale red (`#ffc2b8`) while a
-  captain has a battery run out at the player, as the broadside warning names it, bone for another player's or a
-  captain who is not hostile, Overlook's blue (`#2f5d9a`) for a friendly ship of the traffic, and grey once its colours
-  are down; one going down has no mark. On foot in a zone that holds public events it marks the event's ground on its
-  foot with a gold diamond (the next one's between events), held at the nearer end while off the strip as a ship is,
-  and the growth or the tithe-taker with an orange one, blinking, while the heroic window is open; a chest of the
-  player's waiting there with a smaller gold one, and a store under attack with a red one, blinking faster. In the
-  Saltgrass Downs it marks the Sunken Gate; in a Breach's run, the stage reached, the way on, the way out and the
-  Lodestone while it lies or stands on its plinth ([[Breaches]], "On the page"). At sea, in a fight too, the ship's
-  way stands 10 px past the strip's right end in whole knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at
-  the world's own time (its class's and canvas's, never the voyage's pace), at rest 0, and in a fight measured off where
-  the fight lays it on the fight's own clock, however its steps bunch between frames, eased over a third of a second, a
-  jump of more than 60 m/s left out ([[A Player's Feedback as Claude Acts On It]]). The compass hides
-  with the view while the held map is up at the helm.
+  under its rule, 56 px down: in an Elite Dungeon its encounters' banner ([[Dungeons]], "Encounters"), or in the Worm's
+  Throat its name over its clock as m:ss, red in its last minute, and "Reach the den" or "Defeat the Old Saltworm"
+  ([[Dungeons]], "The Worm's Throat"), then a boss's bar 26 px under the banner, then the target's plate. A view too
+  narrow for health's bar to stand 150 px long beside the compass stands the whole column under the vitals instead. On
+  foot past 1440p the whole column (the compass, the banner, the boss bar and the target's plate) stands at twice its
+  size, as the corners do. At sea it marks each hostile ship within its own sight (5 km at the helm, farther with the
+  voyage's pace, [[Naval Combat]], "At sea") and every other ship within 900 m on its top edge, a bow pointing up, at
+  its bearing on the same quarter turn, so one north-east stands under NE; one off the strip is held at the end on the
+  side to turn toward. A mark is red while its ship would take the player (a hostile ship, or a hostile captain in the
+  fight), lit pale red (`#ffc2b8`) while a captain has a battery run out at the player, as the broadside warning names
+  it, bone for another player's or a captain who is not hostile, Overlook's blue (`#2f5d9a`) for a friendly ship of the
+  traffic, and grey once its colours are down; one going down has no mark. In Underbough it marks the Sunken Gate; in a
+  Breach's run, the stage reached, the way on, the way out and the Lodestone while it lies or stands on its plinth
+  ([[Breaches]], "On the page"). At sea, in a fight too, the ship's way stands 10 px past the strip's right end in whole
+  knots at 22 px ("12 kn", `shipLog.ts`): on a voyage its way at the world's own time (its class's and canvas's, never
+  the voyage's pace), at rest 0, and in a fight measured off where the fight lays it on the fight's own clock, however
+  its steps bunch between frames, eased over a third of a second, a jump of more than 60 m/s left out
+  ([[A Player's Feedback as Claude Acts On It]]). The compass hides with the view while the held map is up at the helm.
 - **The vitals** stand at the top left, 28 px in and 14 down, after a souls-like display: two long thin bars, health
   over Grace ([[Stamina and Poise Become Grace, After Sekiro's Posture]]; Claude's calls in
   [[Grace as Claude Builds It]]), each in a fine stone frame whose ends come to a point at a brass tip
@@ -707,15 +706,10 @@ below).
   alike, and it writes the page only when its words change. At the larger step its words stand at 22 and it is 396 px
   wide (264 below). It stays 10 s and fades over a second (at once with motion reduced), keeping its place, and comes
   back for its 10 s as a step is met or its count changes, a new task or quest comes, or the menu is left. A running
-  clock or a ward's health does not bring it back. Brought back, it fades in from what showed; the time it stands under
+  clock does not bring it back. Brought back, it fades in from what showed; the time it stands under
   the loading veil or a dungeon's map is given back, so its 10 s are seen. The lessons' task and next step in the menu's
   foot do not fade
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]).
-- **In a passage zone** ([[Passages]], "Played"): the zone's deal stands in the task tracker, a public event's steps
-  before it; an onward mouth's sign stands high in the view on coming near it; the haul is framed on the right while
-  anything is carried; and the leave held adds "What you carry is lost" under its place. At a run's sealed door the
-  mouths' card is drawn as an entrance's card is. Each says only what a choice or an act needs, in short words
-  ([[The Passages' New Interface Says Less and Reads Better]]).
 - **A sea fight's task**: the fight's task in the tracker says to defeat their crews, counts the ships fighting the
   player still afloat and their men, and says they need not be sunk, as the rules strike a ship whose men are gone
   or whose hull is beaten low. The ship's own state is the fight's readout ([[The Sea's Screens Wear Enhanced Plus]]).
@@ -768,7 +762,7 @@ below).
   leave's goes, then the map's, then the Arts' ([[The Key Strip Follows the Moment, and K Opens Every Control]]). It
   stands 28 px in and 22 up, over whatever stood at the view's foot beneath it ("Nothing covers another").
 - **The leave held** (`leaveHold.ts`, [[The Key Strip Is a Compact Panel, a Held Key Leaves, and Settings Has Tabs]]):
-  on foot, wherever the player stands (a social space, a patrol area, a dungeon, an island's beach), holding the leave
+  on foot, wherever the player stands (a social space, a mission, a dungeon, an island's beach), holding the leave
   key (N, or the pad's View held) for 1.5 s returns them to their ship, as Destiny's Ghost does. While it is held the
   use prompt's place shows its key ringed as far as it is held beside "Return to ship" and, under it in faint words,
   "Leave" and the place, as holding E rings E, and the menu holds' rising sound plays; let go early, the ring drains
@@ -939,7 +933,7 @@ Each is heard through a panner (equal power, none past 40 m; a cue heard whole, 
 Breach's toll and bells or an encounter's gong, to 160 m and never cut short), the listener at the player's head in
 either view, facing the camera's way ([[Both Views Hear Alike, the Fights Are Louder and the Rain Repeats Less]]). A
 fight's sounds are whole within 4 m, fading past it, at one and a half times their recording; steps, a horse's too,
-whole within 2 m at two-thirds, as the third-person camera heard them; a public event's cues whole within 2 m. The World
+whole within 2 m at two-thirds, as the third-person camera heard them. The World
 volume passes through a limiter that holds peaks at about half of full scale. At most 16 play at once: the farthest
 gives way to a nearer one. One fighter's cue plays once in 0.1 s, and every one-shot but a tonal or a scene's own (the
 ambience's, a drop's chime among them, a Breach's notes and tolls, the story's, the interface's, a respawn) strays up to
@@ -1074,7 +1068,10 @@ stands clear of.
 A click that asks to land (a port's icon, its island, a coast with no port, a sea island's water; [[Game]], "Landings")
 stands a window 420 px across a little above the middle of the view, clear of the console under it (`landingAskNode`):
 its question in brass at the face's larger size ("Dock at Overlook?"), what yes does under it in dim ink, and Cancel
-(Esc) and its yes (a primary, with Enter's key) on its footer; Cancel names the pad's B while the pad is in use.
+(Esc) and its yes (a primary, with Enter's key) on its footer; Cancel names the pad's B while the pad is in use. A hub
+town's Pathway Gate asks its mission waiting in the same window (`askNode`, `foot:gate`), its no "Ride on"; with two
+waiting, a third press (`foot:gate-also`) stands between its two, the row running on into a second line where the
+window is too narrow ([[Explore Hubs]], "The Pathway Gate's choice").
 
 ## The island's tiles
 
@@ -1086,18 +1083,18 @@ Over an island docked at or gone ashore on, no node is marked on the map; the is
 [[Each Region Shows Its Own Tiles, and the Ship Waits Off the Region Left From]],
 [[Each Region Has Its Own Dungeons, and the Dungeons Go Deeper and Darker]]). On an island cut into regions
 ([[World Map]], "Regions") they are the places of the region the ship lies off, the one whose centre is nearest it:
-those its nodes list, any place no region lists, and the region's three dungeons of the day; the port and the Playlist
-only where that region holds the living port; and first of all, while the story's task leads to a mission (its way
-down, its guards, its fights and its boss, [[Quests]]), that mission's tile in the region holding its patrol zone; in
-Overlook's region alone, last, an Outposts tile over the region's outpost sites
-([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world boss has no tile until it
-is integrated. They are rectangles of one size in a grid with 16 px between them, across the view under the place's name
-(104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a view too narrow for one of
-280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides in 4-pixel steps so each
-is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row (`gridOf`); more than fit scroll
-as the Playlist's card does (`scrolledNode`), with no fade over the island at their foot. They rise into place one
-after another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px below (none under reduced
-motion).
+those its nodes list, its town first under Explore ([[Explore Hubs]]), any place no region lists, and the region's three
+dungeons of the day; the port and the Playlist only where that region holds the living port; and first of all, while the
+story's task leads to a mission (its way down, its guards, its fights and its boss, [[Quests]]), that mission's tile in
+the region holding the town it is begun from; in Overlook's region alone, last, an Outposts tile over
+the region's outpost sites ([[The Outposts Tile Comes Back for Overlook, Bearing a Banner Over a Palisade]]). The world
+boss has no tile until it is integrated. They are rectangles of one size in a grid with 16 px between them, across the
+view under the place's name (104 px down, 24 in from each side), centred: each 280 to 340 px wide (narrower only on a
+view too narrow for one of 280), as many a row as fit up to five, as tall as three rows fit (176 to 220 px), their sides
+in 4-pixel steps so each is even and a resize paints a few sizes, 292 by 184 on a 1280 by 720 view, four a row
+(`gridOf`); more than fit scroll as the Playlist's card does (`scrolledNode`), with no fade over the island at their
+foot. They rise into place one after another as the view opens, each 0.04 s after the one before, over 0.35 s from 14 px
+below (none under reduced motion).
 
 Each is painted as the website's pictures are (`client/src/art/`, [[Website]]), on a sheet half the tile's size, each
 texel two pixels across, dithered, drawn 90% opaque so the island shows through a little; its foot darkens where its
@@ -1119,7 +1116,8 @@ words stand, dithered from 60% of its height to solid at 95%:
   ground 72% opaque at its head fading to 22% at its foot, under the words, its lights (a gem, a chevron, a
   pennant) 72% wherever they stand, and fire and braziers solid. The port bears an anchor (a click lands in
   its plaza); the Playlist a shield bearing two chevrons under a gem (a click opens the Playlist, [[Interface]], "The
-  Playlist"); a patrol zone two peaks under snow of its own white, a pennant on the lesser summit (a click lands there);
+  Playlist"); a town's Explore tile two peaks under snow of its own white, a pennant on the lesser summit, in the
+  bronze of a place of no tier, its kind and its press "Explore" (a click lands in the town);
   an Elite Dungeon a stone door under a chevron between two braziers held out from its sides on brackets,
   clear of the words, their fire in its own colours (a click opens its
   card to go in from the sea, [[Activities]], "The Elite Dungeons"); a region's dungeon of the day a stone arch, its
@@ -1128,54 +1126,44 @@ words stand, dithered from 60% of its height to solid at 95%:
   dungeons"); and the story's mission under way ([[Mission 1 as Claude Builds It]], "The tile") a book lying open, its
   pages bowed to the spine and written in lines, a ribbon marker across the right-hand page and the story's light over
   it, in the bronze of a place of no tier, its name the mission's ("Under the Downs"), its kind "Story mission", its
-  details its caves (Caverns of raw rock, then a dig still being worked), its company and its landing (a click lands at
-  the Downs' landing zone nearest the cave mouth as the room lays it, which the mission's file names,
-  `content/quests/missions.json` `landing` and `missionLanding`, with no map to choose on); the Outposts tile and each
+  details its kind (its caves, as "Caverns of raw rock, then a dig still being worked", the harbour it is laid on or
+  its block of the forest) and its company, and its press "Land at Underbough", the town it is begun from (a click
+  lands there as its own tile does, the mission's `node` in `content/quests/missions.json` and `missionLanding`, with
+  no map to choose on); the Outposts tile and each
   outpost site a guild's banner hung from a pole's crossbar, a gem at its heart and its foot a swallowtail, the pole
   planted behind eight sharpened stakes lashed twice across, tallest in the middle (the Outposts tile's card names its
   sites, and a click stands their tiles in the tiles' place, "Outpost" under each name and no levels, a click on one
   landing there; Escape, the pad's B or the island's Back goes back to the tiles).
 
 A tile's words are its name in brass at the larger size, outlined, and under it its levels in short and its kind ("Lv
-1–5 · Patrol zone"; the island's own "Island", then Port, Playlist, Patrol zone, Elite Dungeon, a region's dungeon's
-tier, Outposts and Outpost), the kind left out where the name says it already, as the Playlist's and the Outposts tile's
-do; the Outposts tile's one glyph, a landing, names its sites, and while they stand open the island's own tile reads
-"Outposts" before where the ship lies. Beside a region's dungeon's name stand
-its tier's skulls (`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name
-wraps, its skulls kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every
-other detail is a glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's
-head, each saying its words in the tile's label; with the pointer or the focus on a tile one
-card stands beside it (toward the grid's middle: to its right in the grid's left half, else to its left), never
-clipped by the list: its name and skulls, its levels and kind, each glyph beside what it means at 24 px (a padlock
-"Shut:" and why; [[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A"
-while the pad is in use, else "Click or Enter". The glyphs are the
-Journal's icons (`journalIcons.ts`) and the tiles' own in their style (`islandIconMaps.ts`): the port's counters (a
-stall under its awning) and its moorings (an anchor); a patrol zone's dungeons (its door), its resources (a rock veined
-with ore), its foes (two blades crossed), its Elite and Abyss seas (dim while shut) and today's modifier; an Elite
-Dungeon's blocks (courses of stone), seals (a wax seal), company (two of it), pay (the cache's chest), its week, the
-Elite's or the Abyss's, and its modifiers; the Playlist's today, its week's two and its rewards; a region's dungeon's
-kind, company, pay and day, and at Abyss its revives (its tier is its skulls, its tone and its kind, and no glyph); a
-padlock on a place that is shut. Nine fit a tile at its narrowest; more wrap onto a second row. Its label reads all of
-it out: its name, its line, every glyph's meaning and its details. Each tile stands in a carved frame
-(`islandFrame.ts`): a dark outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at
-each corner and a jewel at the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a
-point, and clipped by the list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger
-hairline at rest (steel for Normal, gold for Elite and every Elite Dungeon, violet for Abyss, the week's Abyss Elite
-Dungeon too), any other its darker brass. The tile the keys or the pad have focused is lit, else the one under the
-pointer, else the first place's: its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its
-chevron is bright. Over the tiles the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk
-them, and Enter or A presses the one focused, the game's own Enter then yielding to it; with none focused, Enter does
-what the lit tile does. A tile still rising takes no click. A shut tile's name is dim and a click on it does nothing. A
-landing chooses its node before it lands, as the flow lands only at the node chosen. A desolate city's social space is
-listed nowhere.
-
-A patrol zone with landing zones (the Saltgrass Downs) opens its map in the tiles' place as the Outposts tile opens
-its sites (`landingsNode` in `landingZones.ts`): a panel 104 px down, its name in brass and "Choose where to land", the
-held map's own map of the zone on its parchment as large as fits up to 960 px wide ([[Held Map]], "The landing zones'
-map"), and under it Land and Back. The landing's zone is lit first, then the one the keys or the pad have focused,
-else the one under the pointer, and the map is painted again with it ringed. A click within 15 px of a zone's mark,
-Enter or A, or Land lands there; Back, Escape or the pad's B close it. The zone's sheet is read once each time the map
-opens and again once the exact ground under it has come (`zoneMapOf`).
+26 · Elite Dungeon"; the island's own "Island", then Port, Playlist, Explore, Elite Dungeon, a region's
+dungeon's tier, Outposts and Outpost), the kind left out where the name says it already, as the Playlist's and the
+Outposts tile's do; the Outposts tile's one glyph, a landing, names its sites, and while they stand open the island's
+own tile reads "Outposts" before where the ship lies. Beside a region's dungeon's name stand its tier's skulls
+(`skullsNode`): one at Normal, two at Elite, three at Abyss, the Journal's skull in bone; a long name wraps, its skulls
+kept beside it. An Elite Dungeon's card offers more than one tier, so its tile wears no skulls. Every other detail is a
+glyph at its head, the row on a dark ground of its own (72% opaque) so it reads over the emblem's head, each saying its
+words in the tile's label; with the pointer or the focus on a tile one card stands beside it (toward the grid's middle:
+to its right in the grid's left half, else to its left), never clipped by the list: its name and skulls, its levels and
+kind, each glyph beside what it means at 24 px (a padlock "Shut:" and why;
+[[M Is the Map, N the Leave, and the Players' First Asks Are Built]]), and what a press does, "A" while the pad is in
+use, else "Click or Enter". The glyphs are the Journal's icons (`journalIcons.ts`) and the tiles' own in their style
+(`islandIconMaps.ts`): the port's counters (a stall under its awning) and its moorings (an anchor); an Elite Dungeon's
+blocks (courses of stone), seals (a wax seal), company (two of it), pay (the cache's chest), its week, the Elite's or
+the Abyss's, and its modifiers; the Playlist's today, its week's two and its rewards; a region's dungeon's kind,
+company, pay and day, and at Abyss its revives (its tier is its skulls, its tone and its kind, and no glyph); a padlock
+on a place that is shut. Nine fit a tile at its narrowest; more wrap onto a second row. Its label reads all of it out:
+its name, its line, every glyph's meaning and its details. Each tile stands in a carved frame (`islandFrame.ts`): a dark
+outer line, a bevel lit from the top left, a hairline inset, brass brackets with a rivet at each corner and a jewel at
+the head of its top edge, drawn at the screen's own scale so it is as thick at two pixels a point, and clipped by the
+list as its tile is; a tile met at a tier wears that tier's tone in its jewel and a stronger hairline at rest (steel for
+Normal, gold for Elite and every Elite Dungeon, violet for Abyss, the week's Abyss Elite Dungeon too), any other its
+darker brass. The tile the keys or the pad have focused is lit, else the one under the pointer, else the first place's:
+its frame's brass and jewel burn brighter, its hairline glows, it rises 2 px and its chevron is bright. Over the tiles
+the interface takes the keys and the pad: Tab, the arrows and the pad's cross walk them, and Enter or A presses the one
+focused, the game's own Enter then yielding to it; with none focused, Enter does what the lit tile does. A tile still
+rising takes no click. A shut tile's name is dim and a click on it does nothing. A landing chooses its node before it
+lands, as the flow lands only at the node chosen. A desolate city's social space is listed nowhere.
 
 ## The character screen
 
@@ -1243,15 +1231,17 @@ the test character summarised in a well (Level 30, Prestige 120, Max gear, and "
 falls, one counts as a company"), and its banners, each its name, its line and Launch: the Elite Playlist and the Abyss
 Playlist ("An Elite Dungeon drawn as it starts · Foes at level 32"), the Elite and the Abyss Dungeon of the week (its
 place and its foes' level), and the Breach at Normal and at Hard ("From the gate in a copy of <zone> of its own",
-the Saltgrass Downs' name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
+Underbough's name as the world gives it), named from the rules (`testRuns.ts`, from `activities_json` and
 `room_breach`); then, for each story mission, live or not ([[Mission 1 Plays in the Test Room Before It Ships Live]]),
-three: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", "· Not yet live" while it is
-not), "<mission> · The introduction" ("Her telling of the world, alone") and "<mission> · The caves" ("From the way down
-to <its boss>'s fall"). Each of the three is a walk of the story (`storyWalk.ts`): from Overlook's test copy at the
-story's first task, the same marked `#reel`, or the mission's test run at its way down. While a walk runs, every place
+its own: "<mission> · The whole mission" ("From Kerra's call in Overlook to Thule's orders", or "to setting sail" for
+one laid on land, "· Not yet live" while it is not), the first's "<mission> · The introduction" ("Her telling of the
+world, alone"), and "<mission> · The caves" ("From the way down to <its boss>'s fall"), or for one laid on land "·
+The harbour" ("From the way over to <its boss>'s duel"). Each is a walk of the story (`storyWalk.ts`): from Overlook's
+test copy at its story quest's first task, the same marked `#reel`, or the mission's test run at its way in, a task
+counted along every story quest's (`storyIndex`). While a walk runs, every place
 on the story's way the page goes to is its test copy at the task the room last told (`nodeAddress`, the mission's mouth
-in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the mission's patrol zone at its landing, the
-zone back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk
+in `dungeonTrips`), and leaving goes on along the story's way (Overlook to the town the mission is begun from, that
+town back to Overlook), never out to sea; the walk ends where the story is done, and back in the Test Room. A walk
 begins at the Launch itself (`walkKept`), so the arrival after the title already goes into its copy, and a walk's way
 to its next place enters it as a dungeon is entered, on foot. The introduction alone plays its reel at once wherever
 the player stands, with no way to Overlook first, no call, and ends as it ends (`KerraCall`, `INTRODUCTION`).
@@ -1508,5 +1498,5 @@ Kerra coming to the player for a word of the story: [[Quests]], "Kerra's call".
   reaches (the sea's marks, the map's places).
 - At sea the ship's console stays at the screen's foot, and a Boss ship's plate is drawn at a set place under the
   compass, not measured each frame.
-- The compass marks ships, the public events and the quest's waypoint, a brass diamond on the strip's top edge with
+- The compass marks ships and the quest's waypoint, a brass diamond on the strip's top edge with
   its distance under it in brass, on foot and at sea ([[Quests]], "Marks"), and nothing else.

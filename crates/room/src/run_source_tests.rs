@@ -1,4 +1,4 @@
-//! Each dungeon's room gives its drops from its own content, which their looks follow: a patrol's dungeon a dungeon's,
+//! Each dungeon's room gives its drops from its own content, which their looks follow: a story mission a dungeon's,
 //! an Elite Dungeon an Elite Dungeon's at Normal and Elite and an Abyss Dungeon's at Abyss, a sea island's a sea
 //! dungeon's; and every other room the world's.
 
@@ -14,10 +14,9 @@ const FRIDAY_NINE: u64 = 29_919_420;
 fn each_dungeons_room_gives_from_its_own_content() {
     let run = |of: RunOf, tier| Room::dungeon_run(&of, tier, FRIDAY_NINE).expect("a run").source;
     let elite = |place: &str| RunOf::Elite { place: place.into() };
-    let patrol = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 1 };
+    let mission = RunOf::Mission { id: "mission-1".into() };
     let sea = RunOf::Sea { seed: 7, style: "crypt".into(), continent: "continent-4".into() };
-    assert_eq!(run(patrol.clone(), Difficulty::Normal), Source::Dungeon);
-    assert_eq!(run(patrol, Difficulty::Abyss), Source::Dungeon, "a patrol's dungeon at any tier");
+    assert_eq!(run(mission, Difficulty::Normal), Source::Dungeon, "a story mission's");
     assert_eq!(run(elite("krakens-grotto"), Difficulty::Normal), Source::Elite);
     assert_eq!(run(elite("saltworm-warrens"), Difficulty::Abyss), Source::Abyss, "the week's Abyss Dungeon");
     let playlist = |foes_at| RunOf::Playlist { place: "pearl-tomb".into(), foes_at };
@@ -25,22 +24,6 @@ fn each_dungeons_room_gives_from_its_own_content() {
     assert_eq!(run(playlist(23), Difficulty::Abyss), Source::Abyss, "the Abyss Playlist");
     assert_eq!(run(sea.clone(), Difficulty::Normal), Source::Sea);
     assert_eq!(run(sea, Difficulty::Elite), Source::Sea);
-    assert_eq!(Room::dungeon("saltgrass-downs", 0, None).expect("shared").source, Source::Dungeon);
-}
-
-#[test]
-fn a_patrols_dungeons_foes_drop_their_zones_dyes_as_its_own_do_and_no_other_dungeons() {
-    // The owner, asked whether foes inside the Saltgrass Downs' six dungeons count for Pale Gold: "Its dungeons too".
-    let patrol = |number| RunOf::Patrol { patrol: "saltgrass-downs".into(), number };
-    let run = |of: RunOf| Room::dungeon_run(&of, Difficulty::Normal, FRIDAY_NINE).expect("a run");
-    assert_eq!(run(patrol(1)).felled_zone(), Some("saltgrass-downs"), "a run of the Downs' dungeon");
-    let shared = Room::dungeon("saltgrass-downs", 0, None).expect("shared");
-    assert_eq!(shared.felled_zone(), Some("saltgrass-downs"), "the Downs' dungeon's shared room");
-    assert_eq!(
-        run(RunOf::Elite { place: "krakens-grotto".into() }).felled_zone(),
-        None,
-        "an Elite Dungeon is no zone's"
-    );
 }
 
 #[test]
@@ -100,8 +83,8 @@ fn a_runs_cache_finds_its_contents_dyes_by_the_rooms_own_rolls() {
         }
         found
     };
-    let patrol = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 1 };
-    assert_eq!(found(patrol, Difficulty::Normal), dyes(&["saltmere_sand"]), "a patrol's dungeon");
+    let mission = RunOf::Mission { id: "mission-1".into() };
+    assert_eq!(found(mission, Difficulty::Normal), dyes(&["saltmere_sand"]), "a story mission's");
     let elite = |place: &str| RunOf::Elite { place: place.into() };
     let at_normal = found(elite("krakens-grotto"), Difficulty::Normal);
     assert_eq!(at_normal, dyes(&["brine_white", "saltmere_sand"]), "an Elite Dungeon at Normal");

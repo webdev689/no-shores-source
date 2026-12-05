@@ -1,25 +1,28 @@
 // What the island's tiles say, docked at its port or gone ashore on its coast, in place of marks on the map: its port
-// (a snapshot of the city, its counters and its moorings), the Playlist beside it, its patrol zones and Elite
-// Dungeons, the region's own dungeons of the day, and in Overlook's region its guild outposts, each with its levels,
-// its state and what a click on it does, in words short enough for a tile. The day's and week's draws (`activities.ts`)
-// add what is on there today and this week; before they are read it says what the island holds alone.
+// (a snapshot of the city, its counters and its moorings), the Playlist beside it, the region's town to explore from,
+// its Elite Dungeons, the region's own dungeons of the day, and in Overlook's region its guild
+// outposts, each with its levels, its state and what a click on it does, in words short enough for a tile. The day's
+// and week's draws (`activities.ts`) add what is on there today and this week; before they are read it says what the
+// island holds alone.
 import type { QuestState } from '../network/questMessages.ts';
 import type { Point2 } from '../overworld/ground.ts';
-import { nearestRegion, regionHolds, regionWords } from '../overworld/regions.ts';
+import { nearestRegion, regionHolds } from '../overworld/regions.ts';
 import { dayOf, drawnTier, openTiers, type RegionDungeon, regionDungeons } from '../../../server/regionDungeons.ts';
 import type { Activities, Gates } from './activities.ts';
 import { type IconName, modifierIcon } from './journalIcons.ts';
-import { levelWords } from './activityWords.ts';
+import { dayDungeonTier, levelWords } from './activityWords.ts';
+import { veilWords } from './explore/forestWays.ts';
 import { ISLANDS } from './hudLaw.ts';
 import type { Landmass } from './landmass.ts';
-import { LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
+import { isCitySocial, isExploreHub, LOCKED_WORDS, portOf, socialLater, socialLocked } from './nodes.ts';
 import { type Mission, missionOfGoal } from './missions.ts';
 import { openGoals } from './quests/questBook.ts';
 import { lockedWords, type NodeKind, type NodeInfo } from './worldData.ts';
+import { inSentence } from '../inSentence.ts';
 
-/** What choosing an entry does: lands at its node, opens its Elite Dungeon's card or a region's dungeon's to go in
- *  from the sea, opens the Playlist beside the port, opens the region's outpost sites to choose from, or lands at the
- *  landing zone nearest a story mission's mouth. */
+/** What choosing an entry does: lands at its node (a town's too), opens its Elite Dungeon's card or a region's
+ *  dungeon's to go in from the sea, opens the Playlist beside the port, opens the region's outpost sites to choose
+ *  from, or lands at the town a story mission is begun from. */
 export type IslandDoes = 'land' | 'dungeon' | 'depths' | 'playlist' | 'outposts' | 'mission';
 
 /** A detail a tile shows as a small icon in place of words: its icon, its colours where the icon takes others, what
@@ -31,12 +34,12 @@ export interface IslandGlyph {
   readonly dim?: boolean;
 }
 
-/** One entry of the panel: its id (a node's, or the Playlist's `<city>-playlist`), its kind, its name and the line
- *  under it, its levels in short ("Lv 1–5"), its details as label and value and as glyphs, why it cannot be chosen if
- *  it cannot, and its press. An Elite Dungeon that is the week's Abyss is `abyss`. */
+/** One entry of the panel: its id (a node's, a town's under Explore, or the Playlist's `<city>-playlist`), its kind,
+ *  its name and the line under it, its levels in short ("Lv 1–5"), its details as label and value and as glyphs, why
+ *  it cannot be chosen if it cannot, and its press. An Elite Dungeon that is the week's Abyss is `abyss`. */
 export interface IslandEntry {
   readonly id: string;
-  readonly kind: NodeKind | 'playlist' | 'depths' | 'outposts';
+  readonly kind: Exclude<NodeKind, 'field'> | 'playlist' | 'depths' | 'outposts' | 'explore';
   readonly name: string;
   readonly line: string;
   readonly levels: string | null;
@@ -63,17 +66,17 @@ export interface OutpostsEntry extends IslandEntry {
 /** The city whose region alone shows the Outposts tile. */
 const OUTPOSTS_AT = 'overlook';
 
-/** Each kind of tile in a word or two, said after its levels ("Lv 1–5 · Patrol zone"). */
+/** Each kind of tile in a word or two, said after its levels ("Lv 26 · Elite Dungeon"). */
 export const KIND_WORDS: Readonly<Record<IslandEntry['kind'], string>> = {
   social: 'Port',
   playlist: 'Playlist',
-  patrol: 'Patrol zone',
   dungeon: 'Elite Dungeon',
   depths: 'Dungeon',
   mission: 'Mission',
   boss: 'World boss',
   outpost: 'Outpost',
   outposts: 'Outposts',
+  explore: 'Explore',
 };
 
 /** What kind of place an entry is, in a word or two: a region's dungeon by the tier it is met at. */
@@ -123,13 +126,8 @@ const COUNTERS: Readonly<Record<string, string>> = {
   chandler: 'Chandler',
   mail: 'Postmaster',
   cabinetmaker: 'Cabinetmaker',
+  angler: 'Angler',
 };
-
-/** The places by kind, in the order the panel lists them after the port and the Playlist. */
-const GROUPS: readonly { readonly kind: NodeKind; readonly title: string }[] = [
-  { kind: 'patrol', title: 'Patrol zones' },
-  { kind: 'dungeon', title: 'Elite Dungeons' },
-];
 
 const LAND = { words: 'Land here', does: 'land' } as const;
 
@@ -157,10 +155,7 @@ const DETAIL_ICONS: Readonly<Record<string, IconName>> = {
   Counters: 'counters',
   Moorings: 'moorings',
   Dungeons: 'dungeon',
-  Resources: 'resources',
-  Foes: 'foes',
-  'Elite seas': 'seas-elite',
-  'Abyss seas': 'seas-abyss',
+  'Dungeons of the day': 'dungeon',
   Blocks: 'blocks',
   Seals: 'seals',
   Company: 'company',
@@ -173,47 +168,20 @@ const DETAIL_ICONS: Readonly<Record<string, IconName>> = {
   Sites: 'land',
 };
 
-/** The details as glyphs, each saying its label and value as the tile's label reads them; those labelled `dim`
- *  stand dim. */
-const detailGlyphs = (rows: readonly (readonly [string, string])[], dim: readonly string[] = []): IslandGlyph[] =>
+/** The details as glyphs, each saying its label and value as the tile's label reads them. */
+const detailGlyphs = (rows: readonly (readonly [string, string])[]): IslandGlyph[] =>
   rows.flatMap(([label, value]) => {
     const icon = DETAIL_ICONS[label];
-    return icon ? [{ icon, says: `${label}: ${value}`, ...(dim.includes(label) && { dim: true }) }] : [];
+    return icon ? [{ icon, says: rowWords([label, value]) }] : [];
   });
+
+/** A row as the card says it: "Today: Burn (Shadow)", or a row of several lines each on its own under its name. */
+export const rowWords = ([label, value]: readonly [string, string]): string =>
+  value.includes('\n') ? `${label}\n${value}` : `${label}: ${value}`;
 
 /** The modifiers' names by their keys, as the draws name them. */
 const modifierNames = (facts: IslandFacts, keys: readonly string[]): string =>
   keys.map((key) => facts.activities?.modifiers[key]?.name ?? key).join(', ');
-
-/** A patrol zone's entry: its levels, its three dungeons and whether one is today's, its resources, its foes' sites,
- *  and the harder seas. */
-function patrolEntry(node: NodeInfo, facts: IslandFacts, shut: string | null): IslandEntry {
-  const today = facts.activities?.ofTheDay.find((one) => one.patrol === node.id) ?? null;
-  const holds = [...new Set((node.resources ?? []).flatMap((place) => (place.holds ? [place.holds] : [])))];
-  const resources = node.resources?.length
-    ? `${node.resources.length} places${holds.length ? `: ${holds.join(', ')}` : ''}`
-    : 'None';
-  const harder = (tier: number) => facts.gates?.seas[tier] ?? bandOf(facts, node.continent, tier) ?? '—';
-  const rows: [string, string][] = [
-    ['Dungeons', today ? `Three; today's is ${ordinal(today.number)}` : 'Three'],
-    ['Resources', resources],
-    ['Foes', node.foes?.length ? `${node.foes.length} Grey Tithe sites` : 'The Grey Tithe'],
-    ['Elite seas', harder(1)],
-    ['Abyss seas', harder(2)],
-  ];
-  // A harder sea's glyph stands dim while the character may not sail it.
-  const shutSeas = ['Elite seas', 'Abyss seas'].filter(
-    (_label, tier) => (facts.gates?.seas[tier + 1] ?? null) !== null,
-  );
-  const glyphs: IslandGlyph[] = [
-    ...detailGlyphs(rows, shutSeas),
-    ...(today && facts.activities ? modifierGlyphs(facts, [facts.activities.dayModifier], 'Today') : []),
-  ];
-  if (today && facts.activities) rows.push(['Today', modifierNames(facts, [facts.activities.dayModifier])]);
-  return { ...base(node, 'Patrol zone', facts, shut), rows, glyphs, act: LAND };
-}
-
-const ordinal = (number: number): string => ['first', 'second', 'third'][number] ?? `${number + 1}th`;
 
 /** An Elite Dungeon's entry: its run, its levels, whether it is one of the week's two, and its gate; its press opens
  *  its card to go in from the sea. */
@@ -244,6 +212,7 @@ function dungeonEntry(node: NodeInfo, facts: IslandFacts, shut: string | null): 
   const gate = facts.gates?.eliteDungeon ?? null;
   return {
     ...base(node, 'Elite Dungeon', facts, shut ?? gate),
+    kind: 'dungeon',
     rows,
     glyphs,
     act: { words: 'Go in from the sea', does: 'dungeon' },
@@ -251,16 +220,16 @@ function dungeonEntry(node: NodeInfo, facts: IslandFacts, shut: string | null): 
   };
 }
 
-/** What every entry of a node starts from: its id, kind and name, its line (its kind and levels, or why it is shut),
- *  and why it is shut. */
+/** What every entry of a node starts from: its id and name, its line (its kind and levels, or why it is shut), and
+ *  why it is shut. */
 function base(node: NodeInfo, kind: string, facts: IslandFacts, shut: string | null) {
   const band = bandOf(facts, node.continent, 0);
   const levels = facts.activities?.bands[node.continent]?.[0];
   const line = shut ?? (band ? `${kind} · ${band}` : kind);
-  return { id: node.id, kind: node.kind, name: node.name, line, levels: levels ? shortBand(levels) : null, shut };
+  return { id: node.id, name: node.name, line, levels: levels ? shortBand(levels) : null, shut };
 }
 
-/** Why a node cannot be landed at: a patrol zone no one may enter yet, or a social space still locked. */
+/** Why a node cannot be landed at: a place no one may enter yet, or a social space still locked. */
 const shutOf = (node: NodeInfo): string | null =>
   node.locked === true
     ? lockedWords(node.name)
@@ -273,7 +242,7 @@ const shutOf = (node: NodeInfo): string | null =>
 /** The port's snapshot: the city, whether its social space is open, its counters and its moorings. */
 function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | null {
   const port = portOf(landmass.plan);
-  const social = landmass.nodes.find((node) => node.kind === 'social');
+  const social = landmass.nodes.find(isCitySocial);
   if (!port || !landmass.plan || !social) return null;
   const counters = [...new Set((social.stations ?? []).map((station) => COUNTERS[station.kind] ?? station.kind))];
   const shut = shutOf(social);
@@ -295,11 +264,31 @@ function portEntry(landmass: Pick<Landmass, 'plan' | 'nodes'>): IslandEntry | nu
   };
 }
 
+/** A town's Explore tile: the region's hub, landed at from the sea. A town is no fight, so it names no levels. Its
+ *  forest's dungeons of the day stand on it, each on a line of its own by the block, depth and tier to ride to, with
+ *  the day's modifier. */
+function exploreEntry(town: NodeInfo, facts: IslandFacts): IslandEntry {
+  const shut = shutOf(town);
+  const words = { id: town.id, kind: 'explore', name: town.name, line: shut ?? KIND_WORDS.explore } as const;
+  const drawn = facts.activities;
+  const today = (drawn?.ofTheDay ?? []).filter((one) => one.hub === town.id);
+  const named = today.map((one) => `${veilWords(one.block, one.depth)}, ${dayDungeonTier(one.tier)}`);
+  const rows: [string, string][] = today.length ? [['Dungeons of the day', named.join('\n')]] : [];
+  // The day's modifier is carried at Elite and Abyss: it stands only beside a dungeon of either.
+  const modified = drawn && today.some((one) => one.tier !== 'normal');
+  const glyphs: IslandGlyph[] = [
+    ...detailGlyphs(rows),
+    ...(modified ? modifierGlyphs(facts, [drawn.dayModifier], 'Today') : []),
+  ];
+  if (modified) rows.push(['Today', modifierNames(facts, [drawn.dayModifier])]);
+  return { ...words, levels: null, rows, glyphs, shut, act: { words: KIND_WORDS.explore, does: 'land' } };
+}
+
 /** The Outposts tile over a region's outpost sites, each landed at as a guild's outpost there, or the wild site. An
  *  outpost is no fight, so neither it nor a site names levels. */
 function outpostsEntry(id: string, sites: readonly NodeInfo[]): OutpostsEntry {
   const siteOf = (site: NodeInfo, shut: string | null): IslandEntry => ({
-    ...{ id: site.id, kind: site.kind, name: site.name, line: shut ?? 'Outpost', levels: null, rows: [], glyphs: [] },
+    ...{ id: site.id, kind: 'outpost', name: site.name, line: shut ?? 'Outpost', levels: null, rows: [], glyphs: [] },
     ...{ shut, act: LAND },
   });
   const rows: [string, string][] = [['Sites', sites.map((site) => site.name).join(', ')]];
@@ -398,31 +387,37 @@ export function missionUnderWay(story: QuestState | null | undefined): Mission |
   );
 }
 
-/** The story's mission under way as its tile: its name, its levels, its caves and its company, and its press landing
- *  at the landing zone nearest its mouth. */
+/** The story's mission under way as its tile: its name, its levels, its kind (its caves, the harbour it is laid on, or
+ *  its block of the forest), its company, and its press landing at the town it is begun from (`missionLanding`). */
 function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): IslandEntry {
+  const style = mission.style ?? '';
+  const kind = mission.land
+    ? 'A harbour the Grey Tithe hold, then its quay'
+    : mission.forest
+      ? 'A block of the forest past the gate'
+      : `${STYLE_WORDS[style] ?? style}, then a dig still being worked`;
   const rows: [string, string][] = [
-    ['Kind', `${STYLE_WORDS[mission.style] ?? mission.style}, then a dig still being worked`],
+    ['Kind', kind],
     ['Company', 'Alone or with your company'],
-    ['Landing', mission.landing],
   ];
   return {
-    // Under a zone no one may enter yet, shut as the zone's own tile is.
+    // Under a town no one may enter yet, shut as the town's own tile is.
     ...base(node, 'Story mission', facts, shutOf(node)),
     id: mission.id,
     kind: 'mission',
     name: mission.name,
     rows,
     glyphs: detailGlyphs(rows),
-    act: { words: `Land at ${mission.landing}`, does: 'mission' },
+    act: { words: `Land at ${inSentence(node.name)}`, does: 'mission' },
   };
 }
 
 /** The panel over `landmass`, `docked` at its port or gone ashore on its coast. With the `ship`'s place, an island
- *  cut into regions shows the region it lies off (whose centre is nearest): its places and its dungeons of the day,
- *  and the port and the Playlist only where it holds the port; the story's mission under way first, in its patrol
- *  zone's region; the Outposts tile over its outpost sites only where it holds Overlook. A desolate city's social space
- *  is no landing and is listed nowhere; the world boss is listed nowhere yet. */
+ *  cut into regions shows the region it lies off (whose centre is nearest): its town to explore from, its places and
+ *  its dungeons of the day, and the port and the Playlist only where it holds the port; the story's mission under way
+ *  first, in the region of the town it is begun from; the Outposts tile over its outpost sites
+ *  only where it holds Overlook. A desolate city's social space is no landing and is listed nowhere; the world boss is
+ *  listed nowhere yet. */
 export function islandPanelOf(
   landmass: Pick<Landmass, 'id' | 'plan' | 'nodes' | 'regions'>,
   docked: boolean,
@@ -437,21 +432,24 @@ export function islandPanelOf(
   const port = docked && portHere ? portEntry(landmass) : null;
   const city = docked && port && landmass.plan ? landmass.plan.id : null;
   const normal = facts.activities?.bands[landmass.nodes[0]?.continent ?? landmass.id]?.[0];
-  const groups = GROUPS.flatMap(({ kind, title }) => {
-    const entries = landmass.nodes
-      .filter((node) => node.kind === kind && (!region || regionHolds(regions, region, node.id)))
-      .map((node): IslandEntry => {
-        const shut = shutOf(node);
-        return kind === 'patrol' ? patrolEntry(node, facts, shut) : dungeonEntry(node, facts, shut);
-      });
-    return entries.length ? [{ title, entries }] : [];
-  });
-  // The story's mission under way stands first, in the region holding its patrol zone.
+  const dungeons = landmass.nodes
+    .filter((node) => node.kind === 'dungeon' && (!region || regionHolds(regions, region, node.id)))
+    .map((node) => dungeonEntry(node, facts, shutOf(node)));
+  const groups: { readonly title: string; readonly entries: readonly IslandEntry[] }[] = dungeons.length
+    ? [{ title: 'Elite Dungeons', entries: dungeons }]
+    : [];
+
+  const towns = landmass.nodes.filter(
+    (node) => isExploreHub(node) && (!region || regionHolds(regions, region, node.id)),
+  );
+  if (towns.length)
+    groups.unshift({ title: KIND_WORDS.explore, entries: towns.map((town) => exploreEntry(town, facts)) });
+  // The story's mission under way stands first, in the region of the town it is begun from, where its press lands.
   const mission = missionUnderWay(facts.story);
-  const zone = mission && landmass.nodes.find((node) => node.id === mission.node);
-  if (mission && zone && (!region || regionHolds(regions, region, zone.id)))
-    groups.unshift({ title: 'Story', entries: [missionEntry(mission, zone, facts)] });
-  const named = region ? regionWords(region.name) : null;
+  const town = mission && landmass.nodes.find((node) => node.id === mission.node);
+  if (mission && town && (!region || regionHolds(regions, region, town.id)))
+    groups.unshift({ title: 'Story', entries: [missionEntry(mission, town, facts)] });
+  const named = region ? region.name : null;
   const depths = region ? depthsEntries(landmass.id, regions.indexOf(region), facts) : [];
   if (depths.length) groups.push({ title: 'Dungeons', entries: depths });
   const sites = landmass.nodes.filter(
@@ -459,10 +457,10 @@ export function islandPanelOf(
   );
   if (portHere && landmass.plan?.id === OUTPOSTS_AT && sites.length)
     groups.push({ title: 'Outposts', entries: [outpostsEntry(`${OUTPOSTS_AT}-outposts`, sites)] });
-  const ashore = named ? `Ashore on ${named}` : `Ashore on the coast of ${island}`;
+  const ashore = named ? `Ashore on ${inSentence(named)}` : `Ashore on the coast of ${inSentence(island)}`;
   return {
     title: island,
-    where: port ? `Docked at ${port.name}${named ? `, on ${named}` : ''}` : ashore,
+    where: port ? `Docked at ${inSentence(port.name)}${named ? `, on ${inSentence(named)}` : ''}` : ashore,
     levels: normal ? shortBand(normal) : null,
     port,
     playlist: city ? playlistBanner(city, facts) : null,

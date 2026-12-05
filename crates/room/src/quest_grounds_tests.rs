@@ -1,10 +1,10 @@
-//! Every road's group, stood in full in its node as the bake lays it, even where its place's middle stands off the
-//! mesh. The bake runs here over the first landmass, whose patrol areas hold every road's groups, so this needs no
-//! files the bake wrote.
+//! Every quest's group, stood in full in its node as the bake lays it, even where its place's middle stands off the
+//! mesh. The bake runs here over the first landmass, whose nodes hold every quest's groups, so this needs no files
+//! the bake wrote.
 
 use super::*;
 use crate::{Floor, Section};
-use gear::quests::{Goal, KILL_PAST, Slay, quests};
+use gear::quests::{Goal, KILL_PAST, Slay};
 use std::path::Path;
 
 /// The first landmass's nodes, as `npm run bake` writes them, baked once for every test here.
@@ -23,26 +23,27 @@ fn baked() -> Vec<bake::NodeFile> {
     bake::nodes_of(&continent, edits, &builders).expect("its nodes bake")
 }
 
-/// A node's room as its file opens it, its places, its runs' ways in and its paths named, and a patrol zone's
-/// entrances and its missions' mouths laid, each mouth's door one of its places.
+/// A node's room as its file opens it, its places, its runs' ways in and its paths named, and a hub town's missions'
+/// mouths laid at its Pathway Gate, each mouth one of its places; a fall kills in a social space, as the rooms' worker
+/// opens one (`room-wasm`'s `node_door`).
 pub(crate) fn opened(node: &bake::NodeFile) -> Room {
     let blocks = node.boxes.iter().map(movement::Block::from_floats).collect();
-    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill: false };
+    let falls_kill = node.kind == crate::NodeKind::Social;
+    let section = Section { ring: node.ring.clone(), spawns: node.spawns.clone(), falls_kill, fall_zones: Vec::new() };
     let (floor, levels) = (Floor::land(node.ground.clone()), gear::world::island_levels(&node.continent));
     let arena = crate::boss_ring::arena_of(&node.id, node.places.iter().map(|place| (place.name.as_str(), place.at)));
     let mut room = Room::garrisoned_round(floor, blocks, section, node.kind, (&node.id, levels), arena);
     let place = |place: &bake::Place| Place { name: place.name.clone(), at: place.at, radius: place.radius };
     room.set_places(node.places.iter().map(place).collect());
-    room.set_headings(node.headings.clone());
     room.set_paths(node.paths.clone());
-    if node.kind == crate::NodeKind::Patrol {
-        room.start_patrol(&node.id, 0, &node.resources);
+    if let Some(gate) = node.pathway {
+        room.open_pathway(gate);
     }
     room
 }
 
 #[test]
-fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
+fn every_quests_group_stands_in_full_within_its_place_in_its_node_as_baked() {
     let nodes = first_landmass();
     let mut stood = 0;
     for (key, goal) in crate::quests::quests_tests::every_goal() {
@@ -50,7 +51,7 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         if spawn.is_empty() {
             continue;
         }
-        let def = &quests().quests[key[0]];
+        let def = &crate::quests::quests_tests::defs().quests[key[0]];
         let file = nodes.iter().find(|file| file.id == *node).unwrap_or_else(|| panic!("{node} is baked"));
         let mut room = opened(file);
         // A story whose mission is not yet live stands in a test room alone, walked by its test character.
@@ -60,6 +61,7 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         }
         let place = room.quests.places.iter().find(|place| place.name == *name).cloned();
         let place = place.unwrap_or_else(|| panic!("{name} is a place of {node}"));
+        room.set_quest_defs(crate::quests::quests_tests::defs());
         let player = room.join().expect("a room with space");
         assert!(room.restore_character(player, &crate::quests::quests_tests::on_goal(key).to_json()));
         let before: Vec<FighterId> = room.foes.keys().copied().collect();
@@ -83,5 +85,5 @@ fn every_roads_group_stands_in_full_within_its_place_in_its_node_as_baked() {
         );
         stood += 1;
     }
-    assert!(stood > 0, "the roads' groups");
+    assert!(stood > 0, "the quests' groups");
 }

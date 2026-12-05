@@ -6,9 +6,10 @@ import type { Random } from './dsp.ts';
 import type { Place } from '../place.ts';
 import { CLIMATES, type Climate } from '../place.ts';
 
-/** Each of the eleven ambiences of the world: the sea, the social space, and an island's by its climate. */
-export type WorldKey = 'sea' | 'social' | Climate;
-export const AMBIENCES: readonly WorldKey[] = ['sea', 'social', ...CLIMATES];
+/** Each of the twelve ambiences of the world: the sea, the social space, an explore hub's town, and an island's by its
+ *  climate. */
+export type WorldKey = 'sea' | 'social' | 'hub' | Climate;
+export const AMBIENCES: readonly WorldKey[] = ['sea', 'social', 'hub', ...CLIMATES];
 /** A Breach's run's ambiences, one for each kind of its spaces (its Two Shores' four shores sound alike). */
 export const BREACH_AMBIENCES = [
   'breach.descent',
@@ -37,11 +38,11 @@ export type DungeonKey = (typeof DUNGEON_AMBIENCES)[number];
  *  dungeon's. */
 export type AmbienceKey = WorldKey | BreachKey | 'breach.gate' | DungeonKey;
 
-/** The ambience a dungeon's style sounds as: the passages' chalk as the caverns, their barrow as the crypt, as their
- *  facades are built; an unknown style as the crypt. In a story mission's `dig`, its style's dig, where it has one, so
- *  no other dungeon lays (and fetches) the dig's beds. */
+/** The ambience a dungeon's style sounds as: the chalk as the caverns, as its facade is built; an unknown style as
+ *  the crypt. In a story mission's `dig`, its style's dig, where it has one, so no other dungeon lays (and fetches)
+ *  the dig's beds. */
 export function dungeonAmbienceOf(style: string, dig = false): DungeonKey {
-  const heardAs = style === 'chalk' ? 'caverns' : style === 'barrow' ? 'crypt' : style;
+  const heardAs = style === 'chalk' ? 'caverns' : style;
   const key = DUNGEON_AMBIENCES.find((each) => each === `dungeon.${heardAs}`) ?? 'dungeon.crypt';
   return (dig && DUNGEON_AMBIENCES.find((each) => each === `${key}.dig`)) || key;
 }
@@ -62,7 +63,9 @@ export const ambienceOf = (place: Place): AmbienceKey =>
   place.kind === 'sea'
     ? 'sea'
     : place.kind === 'social'
-      ? 'social'
+      ? place.hub
+        ? 'hub'
+        : 'social'
       : place.kind === 'breach'
         ? breachAmbienceOf(place.space)
         : place.kind === 'dungeon'

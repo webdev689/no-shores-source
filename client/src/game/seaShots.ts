@@ -75,7 +75,7 @@ export const phoneLandingAskShot = (ui: Interface): Node => {
 const WHERE = { continent: 'continent-1', ring: [], spawns: [], centre: [0, 0] as const };
 const node = (id: string, kind: NodeInfo['kind'], name: string, more: object = {}) =>
   ({ ...WHERE, id, kind, name, ...more }) as unknown as NodeInfo;
-/** Saltmere as docked at Overlook: its city, its patrol zone and two Elite Dungeons in one region, and the
+/** Saltmere as docked at Overlook: its city and two Elite Dungeons in one region, and the
  *  missions, boss and outpost no tile lists yet. */
 const SALTMERE = {
   id: 'continent-1',
@@ -98,28 +98,40 @@ const SALTMERE = {
         kind,
       })),
     }),
-    node('saltgrass-downs', 'patrol', 'The Saltgrass Downs', {
-      resources: [{ holds: 'iron' }, { holds: 'herbs' }, { holds: 'iron' }, {}],
-      foes: [
-        [0, 0],
-        [1, 1],
-        [2, 2],
-        [3, 3],
-      ],
-    }),
     node('krakens-grotto', 'dungeon', "Kraken's Grotto"),
     node('pearl-tomb', 'dungeon', 'The Pearl Tomb'),
     node('burned-mill', 'mission', 'The Burned Mill', { locked: true }),
     node('shrine-of-tides', 'mission', 'Shrine of Tides'),
     node('maw', 'boss', 'The Maw of the Shallows'),
     node('tern-strand', 'outpost', 'Tern Strand'),
+    // The Beacon Shore's hub town, whose gate the story's missions are begun from.
+    node('underbough', 'social', 'Underbough'),
   ],
   regions: [
     { island: 'continent-1', name: 'The Beacon Shore', centre: [0, 0], anchorage: [0, 0], nodes: [], outline: [] },
   ],
 } as unknown as Parameters<typeof islandPanelOf>[0];
 const DRAWN = {
-  ofTheDay: [{ continent: 'continent-1', patrol: 'saltgrass-downs', number: 1 }],
+  // Underbough's forest's three, as the room module draws a day's (`dungeons_of_the_day`).
+  ofTheDay: [
+    { continent: 'continent-1', hub: 'underbough', tier: 'normal', depth: 2, block: 'Hartswood', levels: [1, 4] },
+    {
+      continent: 'continent-1',
+      hub: 'underbough',
+      tier: 'elite',
+      depth: 18,
+      block: 'The Greatpine Stand',
+      levels: [22, 25],
+    },
+    {
+      continent: 'continent-1',
+      hub: 'underbough',
+      tier: 'abyss',
+      depth: 22,
+      block: 'The Fallen Hamlet',
+      levels: [27, 30],
+    },
+  ],
   dayModifier: 'burn-shadow',
   weekElite: { place: 'krakens-grotto', modifiers: ['brawler'], level: 26, opens: 24 },
   weekAbyss: { place: 'coral-halls', modifiers: ['trickle'], level: 30, opens: 28 },
@@ -139,7 +151,6 @@ const DRAWN = {
 } as unknown as Activities;
 /** Every tier open, so the region's dungeons are met at each. */
 const OPEN = {
-  day: [null, null, null],
   eliteDungeon: null,
   weekElite: null,
   weekAbyss: null,
@@ -185,7 +196,6 @@ const panelShot =
   };
 
 export const islandPortShot = panelShot(null);
-export const islandPatrolShot = panelShot('saltgrass-downs');
 export const islandDungeonShot = panelShot('krakens-grotto');
 export const islandDepthsShot = panelShot('depths-continent-1-r0-n2');
 export const islandOutpostsShot = panelShot('overlook-outposts');
@@ -193,4 +203,11 @@ export const islandOutpostsShot = panelShot('overlook-outposts');
 const STORY = QUESTS.findIndex((quest) => quest.id === 'under-the-downs') + 1;
 export const islandMissionShot = panelShot('mission-1', {
   ...{ quest: STORY, task: 1, counts: [0], done: [1, 1, 1, 1, 0], choices: [], at: null },
+});
+/** Underbough's Explore tile: its forest's dungeons of the day and the day's modifier. */
+export const islandExploreShot = panelShot('underbough');
+/** The story's second mission under way, its harbour laid on land. */
+const TOLLHAVEN = QUESTS.findIndex((quest) => quest.id === 'tollhaven') + 1;
+export const islandTollhavenShot = panelShot('mission-2', {
+  ...{ quest: TOLLHAVEN, task: 1, counts: [0], done: [1, 1, 1, 1, 0], choices: [], at: null },
 });

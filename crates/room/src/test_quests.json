@@ -1,0 +1,99 @@
+{
+  "id": "test-quest",
+  "name": "A Test Quest",
+  "faction": 1,
+  "begin": "stormBegin",
+  "tasks": [
+    {
+      "id": "reach-alone",
+      "task": "Reach a place",
+      "goals": [{ "kind": "reach", "node": "tollhaven", "place": "The Battery", "text": "The Battery" }]
+    },
+    {
+      "id": "gather-and-fight",
+      "task": "Gather and fight",
+      "goals": [
+        {
+          "kind": "kill",
+          "node": "tollhaven",
+          "place": "The Tally Yard",
+          "count": 5,
+          "spawn": [["Collector", "Minor"], ["Collector", "Minor"], ["Crossbowman", "Minor"], ["Runner", "Minor"], ["Enforcer", "Major"]],
+          "text": "Tithe at the Tally Yard"
+        },
+        { "kind": "gather", "resource": "brineglass", "count": 3, "text": "Brineglass to gather" }
+      ]
+    },
+    {
+      "id": "cast-and-reach",
+      "task": "Cast and reach",
+      "goals": [
+        { "kind": "cast", "spell": "Tempest", "text": "Call the storm" },
+        { "kind": "reach", "node": "tollhaven", "place": "The Crane Wharf", "text": "The Crane Wharf" }
+      ]
+    },
+    {
+      "id": "reach-then-fell",
+      "task": "Reach, then fell",
+      "goals": [
+        { "kind": "reach", "node": "tollhaven", "place": "The Long Quay", "text": "The Long Quay" },
+        {
+          "kind": "kill",
+          "node": "tollhaven",
+          "place": "The Long Quay",
+          "count": 3,
+          "spawn": [["Reeve", "Elite"], ["Enforcer", "Major"], ["Crossbowman", "Minor"]],
+          "text": "The Reeve and his guard"
+        }
+      ]
+    },
+    { "id": "at-sea", "task": "At sea", "goals": [{ "kind": "sea", "side": "tithe", "text": "A Tithe ship beaten" }] },
+    {
+      "id": "board",
+      "task": "Board",
+      "goals": [{ "kind": "sea", "side": "tithe", "how": "board", "text": "A Tithe ship boarded and taken" }]
+    },
+    {
+      "id": "cove",
+      "task": "A cove",
+      "goals": [
+        { "kind": "land", "island": "cove", "text": "Land in a cove" },
+        { "kind": "scavenge", "count": 2, "text": "Wrecks to search" }
+      ],
+      "reward": { "fragments": 1 }
+    },
+    {
+      "id": "isle",
+      "task": "A guarded isle",
+      "goals": [
+        { "kind": "land", "island": "isle", "text": "Land on a guarded isle" },
+        { "kind": "kill", "types": ["Reeve"], "rank": "Elite", "island": "isle", "text": "The isle's leader" }
+      ],
+      "reward": { "fragments": 1 }
+    },
+    {
+      "id": "tail",
+      "task": "Tail",
+      "goals": [
+        {
+          "kind": "tail",
+          "node": "tollhaven",
+          "from": "The Landward Gate",
+          "to": "The Bonded Stores",
+          "foe": "Runner",
+          "far": 10,
+          "near": 40,
+          "text": "Follow the collector, not too close"
+        }
+      ]
+    },
+    {
+      "id": "enter",
+      "task": "Enter",
+      "goals": [
+        { "kind": "enter", "node": "maw-shallows", "text": "The Maw of the Shallows" },
+        { "kind": "kill", "node": "maw-shallows", "types": ["High Assessor Corvane"], "text": "High Assessor Corvane" }
+      ]
+    }
+  ]
+}

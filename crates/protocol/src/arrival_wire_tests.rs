@@ -6,8 +6,7 @@ use crate::wire::overlook::wire as messages;
 
 #[test]
 fn every_airship_and_crown_crosses_whole_in_its_snapshot_and_none_costs_nothing() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = snapshot(&[], &[], (&[], &[], &[]));
     let ship = room::ArrivalSeen {
         id: 3,
         kind: room::Bringer::Airship,

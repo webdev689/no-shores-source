@@ -10,7 +10,7 @@ import { openGearWindow } from '../gearScreen.ts';
 import { CATALOGUE, type CataloguePiece, UNIQUE } from './catalogue.ts';
 import { keepOnHotbar } from './decorHotbar.ts';
 import { type DwellingHere, dwellingNow } from './dwellingHere.ts';
-import { ENTRIES, ENTRY_WORDS, dwellingIn, saleBack } from './dwellings.ts';
+import { ENTRIES, ENTRY_WORDS, saleBack } from './dwellings.ts';
 
 /** The presses' ids. */
 export const DECORATE_IDS = {
@@ -79,7 +79,7 @@ export function decoratePage(context: Pick<MenuContext, 'ui' | 'sizes' | 'card'>
       gap: 8,
       children: [words(view.owner ? `This is ${view.owner}'s home.` : 'No one owns this home yet.', size)],
     };
-  const space = dwellingIn(here.into.kind).space;
+  const { space } = here.dwelling;
   const settled = here.draft.settled(space);
   const refused = settled && 'refusal' in settled ? settled.refusal : null;
   if (ui.clicked(DECORATE_IDS.confirm) && settled && !refused) here.confirm();

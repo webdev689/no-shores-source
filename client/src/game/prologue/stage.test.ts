@@ -186,7 +186,7 @@ test("the stage tells the game's sky the story's weather at its hour, each bolt 
 
 test("a frame heard at sea or ashore plays the world's own soundscape there, the story's beds handing it the sea", () => {
   const heard: string[] = [];
-  const landmass = { nodes: [{ kind: 'social' }, { kind: 'patrol', id: 'cove' }] };
+  const landmass = { nodes: [{ kind: 'social' }, { kind: 'field', id: 'cove' }] };
   const parts = {
     scene: { draw: () => undefined },
     figures: {},

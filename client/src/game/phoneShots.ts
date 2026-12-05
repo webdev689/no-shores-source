@@ -4,7 +4,7 @@
 // the shot is drawn at (390 by 844 upright, 360 by 640, 844 by 390 sideways). The game never imports it.
 import { viewProjection } from '../editor/orbit.ts';
 import type { MarkedFoe } from '../combat/foeBars.ts';
-import type { PublicShown } from '../combat/publicBanner.ts';
+import type { PlaceShown } from '../combat/banner.ts';
 import { BOSS_RANK } from '../rules/roster.ts';
 import { Hud as FightHud, type HudFrame } from '../combat/hud.ts';
 import type { GearItem, GearState } from '../network/gearMessages.ts';
@@ -157,7 +157,7 @@ function fightFrame(
     groundAt: null,
     abilities: { art: 1, animaShare: 0.6, tenets: [0.35, 1] },
     arms: { gear: GEAR, loadout: 0, drawn: true, dress: null },
-    public: court ? COURT : null,
+    place: court ? COURT : null,
   };
 }
 
@@ -173,7 +173,7 @@ export interface Moment {
   readonly large?: boolean;
   /** The use prompt for a deed done by holding (a chest opened), held part of the way. */
   readonly hold?: boolean;
-  /** The Court's fight: its public event's banner and its Boss's bar over the fight's display. */
+  /** The Court's fight: its banner and its Boss's bar over the fight's display. */
   readonly court?: boolean;
   /** A lesson as a phone sees it: the wreck's tutorial at `stage` in the tracker, the button it asks for ringed, the
    *  screen's `prompt` over it, and at `sea` the story's sea fight's stick in place of the arc. */
@@ -324,13 +324,13 @@ function gesturesMade(phone: PhoneControls, width: number, height: number): void
 }
 
 /** The Court's banner as the warded Boss's slam is shown, its Fury begun (as `hudCourt.test.ts` has it). */
-const COURT: PublicShown = {
+const COURT: PlaceShown = {
   banner: {
     ...{ tone: 'running', kicker: 'Seals broken 3 of 3', title: 'The Court', place: '', clock: '', urgent: false },
     ...{ objective: 'Get clear of the Boss', bar: { share: 1 / 3, label: '1 of 3' }, heroic: null },
     bonus: { text: 'Fury ×1.2', state: 'warns' },
   },
-  ...{ beat: null, places: [], stores: [], call: 'Get clear!' },
+  ...{ beat: null, places: [], call: 'Get clear!' },
 };
 
 /** The story's sea fight as its buttons show it, the guns not yet aimed. */

@@ -79,3 +79,18 @@ fn a_dwelling_is_no_test_ground_it_grants_nothing_and_stands_no_foe_asked_for() 
     room.answer(player, Asked::Grant(Grant::Xp(1_000_000)));
     assert_eq!(room.players[&player].character.to_json(), before, "nothing granted");
 }
+
+#[test]
+fn one_joining_a_dwelling_stands_on_its_floor_under_any_storey_over_it() {
+    use movement::Block;
+    let block = |top: f64, bottom: f64| Block { min_x: -4.0, min_y: -4.0, max_x: 4.0, max_y: 4.0, top, bottom };
+    // A house's floor, and its upper storey's floor over the way in.
+    let course = vec![block(0.0, -1.0), block(2.95, 2.7)];
+    let mut ground = Room::new(course.clone(), (0.0, 0.0));
+    let player = ground.join().expect("a room with space");
+    assert!((ground.players[&player].fighter.body.z - 2.95).abs() < 1e-9, "the Test Ground stands one on the top");
+    let mut house = Room::new(course, (0.0, 0.0));
+    house.make_dwelling();
+    let player = house.join().expect("a room with space");
+    assert!(house.players[&player].fighter.body.z.abs() < 1e-9, "a house stands one coming in on its floor");
+}

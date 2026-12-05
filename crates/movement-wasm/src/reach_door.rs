@@ -11,8 +11,9 @@ thread_local! {
     static STOOD: RefCell<f64> = const { RefCell::new(f64::NEG_INFINITY) };
 }
 
-/// Keeps a section from its JSON (`{ "ring": [[x, y]…], "spawns": [[x, y]…], "falls_kill": b, "standing": n }`,
-/// `falls_kill` false when left out) and stands the body
+/// Keeps a section from its JSON (`{ "ring": [[x, y]…], "spawns": [[x, y]…], "falls_kill": b,
+/// "fall_zones": [[min x, min y, max x, max y]…], "standing": n }`, `falls_kill` false and `fall_zones` none when left
+/// out) and stands the body
 /// as `standing` packs it (`packed`), taking up where a room's word left it, or inside; text that is not one clears
 /// it. Answers whether it was one.
 pub fn set_section(text: &[u8]) -> bool {
@@ -29,7 +30,14 @@ pub fn set_section(text: &[u8]) -> bool {
         .as_ref()
         .and_then(|value| {
             let falls_kill = value.get("falls_kill").and_then(serde_json::Value::as_bool).unwrap_or(false);
-            Some(Section { ring: read(value, "ring")?, spawns: read(value, "spawns")?, falls_kill })
+            let zone = |zone: &serde_json::Value| -> Option<[f64; 4]> {
+                Some([zone.get(0)?.as_f64()?, zone.get(1)?.as_f64()?, zone.get(2)?.as_f64()?, zone.get(3)?.as_f64()?])
+            };
+            let fall_zones = match value.get("fall_zones") {
+                None => Vec::new(),
+                Some(zones) => zones.as_array()?.iter().map(zone).collect::<Option<_>>()?,
+            };
+            Some(Section { ring: read(value, "ring")?, spawns: read(value, "spawns")?, falls_kill, fall_zones })
         })
         .filter(|section| section.ring.len() >= 3);
     let kept = section.is_some();
@@ -146,6 +154,15 @@ mod tests {
         assert!(set_section(SQUARE.as_bytes()));
         assert_eq!(tick(Place { aloft: false, ..aloft(87.0) }), 0);
         assert_eq!(tick(aloft(40.0)), 0, "away from a social space, a fall does no harm");
+    }
+
+    #[test]
+    fn a_fall_zone_kills_a_fall_of_six_metres_over_it_as_the_room_does() {
+        let zoned = SQUARE.replace('}', r#","fall_zones":[[40,40,60,60]]}"#);
+        assert!(set_section(zoned.as_bytes()));
+        assert_eq!(tick(Place { aloft: false, ..aloft(87.0) }), 0);
+        assert_eq!(tick(aloft(81.0)), packed(Standing::Dead { ticks: 0, fell: true }), "6 m down over the zone");
+        assert!(!set_section(SQUARE.replace('}', r#","fall_zones":[[40,40]]}"#).as_bytes()), "a zone of two numbers");
     }
 
     #[test]

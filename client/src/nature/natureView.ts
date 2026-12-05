@@ -11,7 +11,14 @@ import { floraArray } from './floraPictures.ts';
 import { FORM_BLOCK_BYTES, FORM_FLOATS, type FormBuffers, formBuffers, type Part } from './forms.ts';
 import { Kept } from './kept.ts';
 import { type Cast, TREE } from './kinds.ts';
-import { FRAME_FLOATS, GUST_PER_M, NATURE_CAST_SHADER, NATURE_SHADER, SHADE_SEGMENTS } from './natureShader.ts';
+import {
+  FRAME_FLOATS,
+  GUST_PER_M,
+  NATURE_CAST_SHADER,
+  NATURE_SHADER,
+  SHADE_SEGMENTS,
+  WORKED_MOST,
+} from './natureShader.ts';
 import { standIn } from '../standIns.ts';
 
 /** The camera a frame is drawn from. */
@@ -26,6 +33,30 @@ export interface NatureFrame {
   readonly time: number;
   /** The way the wind blows (east, south), a unit vector, as a steady breeze; the weather's wind without one. */
   readonly wind?: readonly [number, number];
+  /** The plants worked now, WORKED_MOST at most. */
+  readonly worked?: readonly WorkedPlant[];
+}
+
+/** A plant worked by a life skill's act: where its foot stands (world metres east and south), the way along the
+ *  ground it leans and how far from upright (radians), the height it is cut to, metres (a stump; null uncut), and how
+ *  far it is sunk under the ground, metres. */
+export interface WorkedPlant {
+  readonly at: readonly [number, number];
+  readonly way: readonly [number, number];
+  readonly lean: number;
+  readonly stump: number | null;
+  readonly sunk: number;
+}
+
+/** Lays the worked plants into a frame's floats, each foot measured from the plants' `anchor`. */
+export function layWorked(floats: Float32Array, worked: readonly WorkedPlant[], anchor: readonly number[]): void {
+  const count = Math.min(WORKED_MOST, worked.length);
+  floats[27] = count;
+  for (let index = 0; index < count; index++) {
+    const { at, way, lean, stump, sunk } = worked[index] as WorkedPlant;
+    const [east, south] = [at[0] - (anchor[0] ?? 0), at[1] - (anchor[1] ?? 0)];
+    floats.set([east, south, lean, stump ?? -1, way[0], way[1], sunk, 0], 32 + index * 8);
+  }
 }
 
 /** The plants' wind: the way it blows (east, south, a unit vector), how hard it bends them (1 a fresh breeze) and how
@@ -333,6 +364,7 @@ export class NatureView {
     const colour = ground.groundColour;
     for (let channel = 0; channel < 3; channel++) floats[28 + channel] = colour?.[channel] ?? 0;
     floats[31] = colour ? 1 : 0;
+    layWorked(floats, frame.worked ?? [], packed.anchor);
     this.gpu.device.queue.writeBuffer(this.frameBuffer, 0, floats);
     const anchorFromEye = [eastFromAnchor, southFromAnchor, -frame.eye[2]] as const;
     if (this.visible.length !== packed.tiles.length / 4) this.visible = new Uint8Array(packed.tiles.length / 4);

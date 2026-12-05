@@ -38,11 +38,10 @@ test("an ember's box is the box round every vertex wearing it, none for a module
 });
 
 test("a camp fire's coals burn a fire that casts; a lantern's glass its lamp, no flame; a cold one nothing", () => {
-  const [camp, lamp] = [MODULE_NAMES.indexOf('common.camp.fire'), MODULE_NAMES.indexOf('passage.lamp')];
+  const [camp, lamp] = [MODULE_NAMES.indexOf('common.camp.fire'), MODULE_NAMES.indexOf('common.door.mines')];
   const boxes: Record<string, readonly [number, number, number, number, number, number]> = {
     'common.camp.fire': [-0.3, -0.3, 0, 0.3, 0.3, 0.18],
-    'passage.lamp': [-0.16, -0.16, 2.95, 0.16, 0.16, 3.46],
-    'passage.mouth.open': [-1, -0.2, 0, 1, 0.2, 2],
+    'common.door.mines': [-0.16, -0.16, 2.95, 0.16, 0.16, 3.46],
   };
   const lights = isleLights(
     [
@@ -50,12 +49,11 @@ test("a camp fire's coals burn a fire that casts; a lantern's glass its lamp, no
         [camp, 10, 20, 5, 0, 1, 1],
         [lamp, 0, 0, 1, 0, 1, 1, 0],
         [lamp, 30, 0, 1, 0, 1, 1, 1],
-        [MODULE_NAMES.indexOf('passage.mouth.open'), 5, 5, 0, 0, 1, 1],
       ]),
     ],
     (module) => boxes[module] ?? null,
   );
-  assert.equal(lights.fires.length, 1, 'the camp; the lit lamp is enclosed, the cold lamp and the mouth none');
+  assert.equal(lights.fires.length, 1, 'the camp; the lit lamp is enclosed, the cold lamp none');
   const [fire] = lights.fires;
   assert.ok(fire?.casts && (fire?.sizeM ?? 0) >= 0.5);
   assert.deepEqual(fire?.at.slice(0, 2), [1010, 2020]);

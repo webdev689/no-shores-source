@@ -13,6 +13,13 @@ import { deckFloats, SLOOP_DECK } from '../ships/deck.ts';
 import { Aboard, type HelmRoom } from './aboard.ts';
 import { DeckWalk } from './deckWalk.ts';
 import { STANDING_EYE_M } from './seaLaw.ts';
+import { startCombatRules } from '../rules/combatRules.ts';
+import { TOLD } from '../network/seaHarbour.ts';
+import { actView } from './fishing/fishAct.ts';
+import { DeckFishing } from './fishing/deckFishing.ts';
+import { CAST } from './fishing/fishWords.ts';
+import { ROD_HELD } from './fishing/footFishing.ts';
+import { linesOf } from './seaWord.ts';
 
 const built = (name: string) =>
   readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}`, import.meta.url)));
@@ -204,4 +211,122 @@ test('walking its deck, the mount key whistles for no horse', () => {
   const mount = { ...IDLE, locked: true, pressed: (action: string) => action === 'mount' };
   for (let frame = 0; frame < 5; frame++) aboard.step(1 / 60, frame / 60, mount, false, deck);
   assert.ok(mounting.length > 0 && mounting.every((pressed) => !pressed), `pressed: ${mounting.join()}`);
+});
+
+/** The player off the helm of their ship at sea, at rest or set on a course north first (`underWay`), and the page's
+ *  rod off its deck: each step looking aft off its stern, Use held or not, played through the page and the sea. */
+function fishingAft(underWay: boolean) {
+  const { room, last } = atSea();
+  const ship = () => last()?.ships.find((each) => each.player === room.player) ?? assert.fail('its ship');
+  // A course is taken no sooner than 30 ticks after the last (crates/room/src/sea.rs `COURSE_EVERY_TICKS`).
+  if (underWay) for (let tick = 0; tick <= 30; tick++) room.pump(rules.tickSeconds);
+  if (underWay) room.send(courseBytes([[ship().x, ship().y - 5_000]], 10));
+  room.send(helmBytes(true));
+  room.pump(rules.tickSeconds);
+  const fishing = new DeckFishing(startCombatRules(roomModule));
+  // Behind the wheel the look aft meets the sea off the stern.
+  const aft = { forward: 0, sideways: 0, yaw: Math.PI, run: false, jump: false, letGo: false, mounted: false };
+  let sequence = 0;
+  const step = (held: boolean) => {
+    const snapshot = last();
+    const seen = snapshot?.players.find((player) => player.player === room.player);
+    assert.ok(snapshot && seen, 'on deck');
+    const lines = { anglers: snapshot.anglers ?? [], acknowledged: seen.acknowledged };
+    const heard = { lines, own: room.player, ownShip: ship(), gearSent: null };
+    const feet = [seen.body.x, seen.body.y, seen.body.z] as const;
+    const offered = fishing.frame(heard, { feet, held, menu: false, other: false }, sequence / 60);
+    sequence += 1;
+    room.send(walkBytes(sequence, floatsOfControls(aft), fishing.tick(sequence, aft.yaw)));
+    room.pump(rules.tickSeconds);
+    return { offered, snapshot: last() };
+  };
+  return { room, fishing, step };
+}
+
+test("off its deck under way the sea refuses the page's cast and says why in its words", () => {
+  const { room, step } = fishingAft(true);
+  step(false);
+  assert.equal(step(false).offered?.words, CAST, 'the cast offered looking off the stern');
+  const { snapshot } = step(true);
+  const told = snapshot?.told.filter((each) => each.player === room.player && each.numbers[0] === TOLD.CAST_REFUSED);
+  const words = { kinds: new Map(), ports: [], nameOf: () => null, boardable: () => false };
+  assert.deepEqual(linesOf(told?.map((each) => each.numbers) ?? [], [], words), ['Bring the ship to rest.']);
+  assert.deepEqual(snapshot?.anglers, [], 'no line');
+});
+
+test("off its deck at rest the page's cast is the sea's: its line comes back as the page plays it", () => {
+  const { room, fishing, step } = fishingAft(false);
+  step(false);
+  for (let held = 0; held < 60; held++) step(true);
+  let last = step(false).snapshot;
+  for (let flying = 0; flying < 30; flying++) last = step(false).snapshot;
+  const line = last?.anglers?.find((each) => each.player === room.player);
+  assert.ok(line, "the sea tells the player's line back");
+  assert.ok(fishing.fishing.out, 'and the page plays it');
+  assert.equal(actView(fishing.fishing.line.act ?? new Float64Array()).phase, actView(line.act).phase);
+});
+
+test('walking its deck at the rail, E offers the cast and each step carries the rod', async () => {
+  const rods: number[] = [];
+  const rail = rules.standing(2, 0);
+  let standing = rail;
+  const starboard = {
+    forward: 0,
+    sideways: 0,
+    yaw: Math.PI / 2,
+    run: false,
+    jump: false,
+    letGo: false,
+    mounted: false,
+  };
+  const walker = { player: { view: 'third' } } as unknown as Walker;
+  // The player stands at the starboard rail, looking out over it.
+  const frame = (_controls: unknown, walk: { step(body: Body, controls: Controls): Body }) =>
+    (walker.player = { ...walker.player, body: walk.step(standing, starboard) });
+  Object.assign(walker, { frame });
+  const room = {
+    ...{ onDeck: { acknowledged: 0, body: rail }, words: 0, gearSent: null },
+    walk: (_sequence: number, _controls: readonly number[], rod = 0) => void rods.push(rod),
+    ...{ leaveHelm: () => undefined, takeHelm: () => undefined },
+    ...{ lines: { anglers: [], acknowledged: 0 }, own: 1, ownShip: { hull: 0, x: 0, y: 0, pace: 0 } },
+  };
+  // A forge that draws no move whole: the rod comes out of the hands alone.
+  const forge = { drawsWhole: () => false, frames: () => 0 } as unknown as Cards;
+  const context = { movement: rules, walker, forge, roomModule: Promise.resolve(roomModule) };
+  const aboard = new Aboard(context, SLOOP_DECK);
+  await new Promise((done) => setTimeout(done, 0));
+  aboard.leaveHelm(room);
+  const step = (held: boolean) =>
+    aboard.step(1, 1, { ...IDLE, held: (action) => held && action === 'use' }, false, room);
+  const offered = () => aboard.angled;
+  step(false);
+  assert.equal(offered(), null, 'none before a step has looked out over the rail');
+  step(false);
+  step(false);
+  assert.equal(offered()?.words, CAST, 'at the rail, the cast');
+  step(true);
+  assert.equal(rods.at(-1), ROD_HELD, 'Use held for the rod with the step');
+  // Its line out, a step to the wheel leaves E the line's: the helm is not offered, nor taken.
+  standing = rules.standing(...SLOOP_DECK.helm);
+  step(true);
+  step(true);
+  assert.equal(aboard.atWheel, false);
+});
+
+test("at the helm the sea's word on the deck lines is still taken: a line lost off the deck is told", async () => {
+  const lost = new Float64Array(47);
+  [lost[0], lost[1], lost[45], lost[46]] = [5, 1, 3, 4];
+  const line = { player: 1, act: lost, from: [0, 0, 0] as const, node: null, caught: null, sizeCm: 0 };
+  const room = {
+    ...{ onDeck: null, words: 0, gearSent: null, walk: () => undefined },
+    ...{ leaveHelm: () => undefined, takeHelm: () => undefined },
+    lines: { anglers: [{ ...line, trophy: false, record: false, skin: 0 }], acknowledged: 0 },
+    ...{ own: 1, ownShip: { hull: 0, x: 0, y: 0, pace: 0 } },
+  };
+  const walker = { player: { view: 'third' } } as unknown as Walker;
+  const context = { movement: rules, walker, forge: {} as Cards, roomModule: Promise.resolve(roomModule) };
+  const aboard = new Aboard(context, SLOOP_DECK);
+  await new Promise((done) => setTimeout(done, 0));
+  aboard.step(1 / 60, 10, IDLE, false, room);
+  assert.deepEqual(aboard.fishingSaid(10.5), ['It got away']);
 });

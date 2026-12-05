@@ -1,21 +1,15 @@
 import { ruinedName } from '../ruinedName.ts';
 import { type MapRegion, regionsOf } from '../overworld/regions.ts';
 import { type Post, type StationInfo, type Ways, socialLocked } from './nodes.ts';
-import type { LaidBreakable } from '../laidBreakable.ts';
+import type { HomeDoor } from '../city/townsfolk.ts';
 
-/** A node's kind, as the edits files and the plans name it. */
-export type NodeKind = 'social' | 'patrol' | 'mission' | 'dungeon' | 'boss' | 'outpost';
+/** A node's kind, as the edits files and the plans name it; or `field`, a place on foot no edits file names (a forest's
+ *  block, a sea island, a ship's deck, a dwelling). */
+export type NodeKind = 'social' | 'field' | 'mission' | 'dungeon' | 'boss' | 'outpost';
 
 type Point = readonly [number, number];
 
-/** A home's door in Overlook: its key, the middle of its door's foot, where one stands before it, and the way they
- *  face to it (radians clockwise from north). */
-export interface HomeDoor {
-  readonly key: string;
-  readonly door: Point;
-  readonly stand: Point;
-  readonly facing: number;
-}
+export type { HomeDoor } from '../city/townsfolk.ts';
 
 /** A node: one section of a continent's land a player lands in, and its spawns. */
 export interface NodeInfo {
@@ -35,51 +29,36 @@ export interface NodeInfo {
    *  crate's `board`). */
   readonly board?: Point | null;
   readonly boardAt?: Point | null;
-  /** Overlook's homes, each by its door under its ranges' arcades (the city crate's `hub::homes`). */
+  /** Its houses' shared doors, a home bought behind each: Overlook's under its ranges' arcades (the city crate's
+   *  `hub::homes`), Underbough's in its houses' fronts. */
   readonly homes?: readonly HomeDoor[];
   /** A home's or a cabin's room played as a node: which it is (`decor/dwellingTrip.ts`). */
   readonly dwelling?: 'home' | 'cabin';
   /** A social space's ways its townsfolk walk, and the posts they keep and visit (`life/`). */
   readonly ways?: Ways;
   readonly posts?: readonly Post[];
-  /** A patrol area or mission no one may enter until a pass is done on it (`sitesOf`). */
+  /** A mission no one may enter until a pass is done on it (`sitesOf`). */
   readonly locked?: boolean;
-  /** A patrol area's resource places (where, and the island's resource they hold), where its room's nodes stand, in
-   *  its layout's order. */
-  readonly resources?: readonly { readonly at: Point; readonly holds?: string }[];
   /** A sea's island: its kind (cove, ruin, quarry), and its wrecks where they lie, in its plan's order. */
   readonly isle?: string;
   readonly wrecks?: readonly Point[];
-  /** A patrol area's foes' sites, its territories, where its room stands groups (`laidNodes`). */
-  readonly foes?: readonly Point[];
-  /** A patrol area's folk sites, where no foe holds the ground and its guards and townsfolk walk (`zoneFolk`). */
-  readonly folk?: readonly { readonly at: Point; readonly radius: number }[];
   /** The places its layout names, which a quest's goals stand at (layouts.ts `placesOf`); none for a node not laid. */
   readonly places?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
-  /** Each run's place and the way straight in at its mouth (layouts.ts `headingsOf`), radians clockwise from north. */
-  readonly headings?: Readonly<Record<string, number>>;
-  /** Its runs' sealed doors by name (layouts.ts `doorsOf`), where its room lays the passages' mouths. */
-  readonly doors?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
   /** Its layout's paths, each its points, along which its room lays where the fallen stand again (respawns.rs). */
   readonly paths?: readonly (readonly Point[])[];
-  /** A patrol area's chest places and its props, of which a room playing alone keeps those that hold things
-   *  (layouts.ts `findsOf`). */
-  readonly chests?: readonly (readonly [number, number, number])[];
-  readonly holderProps?: readonly (readonly [number, number, number, number, number, number])[];
-  /** A patrol area's breakables, which its room and the page's prediction lay (`LaidBreakable`). */
-  readonly breakables?: readonly LaidBreakable[];
-  /** Gone to across a crossing gate, the patrol area crossed from: its room stands the player at its gate toward it. */
-  readonly across?: string;
-  /** A patrol area's landing zones, each named for the place nearest it, where a body lands: its landing's first
-   *  (layouts.ts `landingsOf`). */
+  /** Where a player may be stood on arriving, each named, and which of them `landedAt` stands them at in a room
+   *  played in the page: a home's door, come out of the home (`decor/dwellingTrips.ts`). */
   readonly landings?: readonly { readonly name: string; readonly at: Point; readonly radius: number }[];
-  /** Landed at from the sea, the landing zone chosen on its map, by its number: its room stands the player there. */
   readonly landedAt?: number;
-  /** A patrol area's patrol beacons where its brief asks for patrol tasks, for a room played alone in the page. */
-  readonly beacons?: readonly Point[];
+  /** An explore hub's ride's end into its forest, where a trip sets out and comes home. */
+  readonly forest?: Point;
+  /** An explore hub's Pathway Gate, where its missions are begun: the arch's middle and the bearing into the town
+   *  (radians clockwise from north). */
+  readonly pathway?: readonly [number, number, number];
 }
 
-/** Where a node landed at from the sea stands the player: at the landing zone chosen on its map; none for none. */
+/** Where a node arrived at stands the player in a room played in the page: at the place `landedAt` names; none for
+ *  none. */
 export const landedOn = (node: Pick<NodeInfo, 'landings' | 'landedAt'>): Point | undefined =>
   node.landedAt === undefined ? undefined : node.landings?.[node.landedAt]?.at;
 
@@ -128,14 +107,14 @@ export function ringMiddle(ring: readonly Point[]): Point {
 }
 
 /** The kinds of node locked until a pass is done on them: each opens once the open list names it. */
-const LOCKABLE: readonly NodeKind[] = ['patrol', 'mission'];
+const LOCKABLE: readonly NodeKind[] = ['mission'];
 
 /** What a locked node says when it is chosen or its gate is tried. */
 export function lockedWords(name: string): string {
   return `${name} is locked`;
 }
 
-/** Reads a continent's city and nodes from its edits file's text; a patrol area or mission is locked unless `open`
+/** Reads a continent's city and nodes from its edits file's text; a mission is locked unless `open`
  *  (the open list, `content/world/open.json`) names it. */
 export function sitesOf(
   continent: string,

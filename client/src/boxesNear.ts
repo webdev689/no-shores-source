@@ -1,6 +1,6 @@
 // The boxes of a place binned on a grid of squares by where they stand, so a question about a small part of it (a
 // drop of blood's ray, a plate's sight, the camera's boom, a footstep, a shot's mark) reads the few boxes there and
-// not each of a patrol area's thirty thousand, as the movement's own grid does in the rules.
+// not each of a place's thousands, as the movement's own grid does in the rules.
 import type { Block } from './rules/movementRules.ts';
 
 /** A square's side, metres: a drop's ray or a footstep meets one to four of them. */
@@ -116,10 +116,13 @@ class BoxGrid {
   }
 }
 
-/** Whether a box is binned on the grid: one not finite, or inside out, is kept apart. */
+/** The boxes that move where they stand once binned (a Chasm's platform, `dungeonPlatforms.ts`), kept apart. */
+export const MOVING = new WeakSet<Block>();
+
+/** Whether a box is binned on the grid: one not finite, inside out or moving is kept apart. */
 function binnable(block: Block): boolean {
   const { minX, minY, maxX, maxY } = block;
-  return Number.isFinite(minX + minY + maxX + maxY) && minX <= maxX && minY <= maxY;
+  return Number.isFinite(minX + minY + maxX + maxY) && minX <= maxX && minY <= maxY && !MOVING.has(block);
 }
 
 /** Each list's grid, with the list's length and ends as it was binned: a list made anew in place (a Breach's, as its

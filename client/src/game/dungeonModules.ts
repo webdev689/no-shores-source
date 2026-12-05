@@ -41,10 +41,11 @@ export type ModuleMesh = {
   readonly bounds: Bounds;
 };
 
-/** The passages' own pieces' pack (tools/dungeon/styles/passage), built beside the styles' and worn in any of them. */
-export const PASSAGE_PACK = 'passage';
-/** A pack's key in the manifest: a style's, or the passages'. */
-export type PackKey = StyleKey | typeof PASSAGE_PACK;
+/** The owner's CC0 picks' pack (tools/dungeon/cc0_build.py), built beside the styles' and worn in any of them:
+ *  each piece is drawn in the dungeon's own pictures by its parts, never the picks' own textures. */
+export const CC0_PACK = 'cc0';
+/** A pack's key: a style's or the CC0 picks'. */
+export type PackKey = StyleKey | typeof CC0_PACK;
 /** A style's pieces by name: `<style>.<piece>` for its kit, and each of its landmarks by its `module`. */
 export type ModulePack = {
   readonly style: PackKey;
@@ -133,7 +134,7 @@ export function readModulePack(bytes: ArrayBuffer): ModulePack {
   const { parts, style } = header;
   if (!Array.isArray(parts) || parts.length !== PARTS.length || parts.some((part, index) => part !== PARTS[index]))
     throw new Error("a module pack's parts are not the kits' parts, in their order");
-  if (typeof style !== 'string' || (style !== PASSAGE_PACK && !Object.hasOwn(kits.styles, style)))
+  if (typeof style !== 'string' || (style !== CC0_PACK && !Object.hasOwn(kits.styles, style)))
     throw new Error(`a module pack is for ${String(style)}, a style the kits do not know`);
   if (!Array.isArray(header.modules)) throw new Error('a module pack lists no modules');
   const entries = header.modules.map(entryOf);
@@ -152,8 +153,12 @@ export function readModulePack(bytes: ArrayBuffer): ModulePack {
   return { style: style as PackKey, modules };
 }
 
-/** Where each style's pack is published: `base` and the key under it. */
-type Manifest = { readonly base: string; readonly styles: Readonly<Partial<Record<PackKey, string>>> };
+/** Where each pack is published: `base` and the key under it, the CC0 picks' under a key of its own. */
+type Manifest = {
+  readonly base: string;
+  readonly styles: Readonly<Partial<Record<PackKey, string>>>;
+  readonly cc0?: string;
+};
 
 const packs = new Map<string, Promise<ModulePack | null>>();
 /** How long a pack may take to come before it is given up, so a stalled fetch never holds the veil up for good. */
@@ -167,12 +172,12 @@ async function fetchPack(url: string, style: PackKey): Promise<ModulePack> {
   return pack;
 }
 
-/** A style's pack or the passages' (`PASSAGE_PACK`), fetched from where `published` says (the repository's
- *  manifest unless a test gives another) and kept once it comes: none while no pack is published for it, and none,
- *  with one warning, if it fails to come in time or to read, so its dungeons are drawn as they are without one. A
- *  failure is not kept: the next ask, the next dungeon entered, tries again. */
+/** A style's pack or the CC0 picks' (`CC0_PACK`), fetched from where `published`
+ *  says (the repository's manifest unless a test gives another) and kept once it comes: none while no pack is
+ *  published for it, and none, with one warning, if it fails to come in time or to read, so its dungeons are drawn
+ *  as they are without one. A failure is not kept: the next ask, the next dungeon entered, tries again. */
 export function loadStylePack(style: PackKey, published: Manifest = manifest): Promise<ModulePack | null> {
-  const key = published.styles[style];
+  const key = style === CC0_PACK ? published.cc0 : published.styles[style];
   if (!key) return Promise.resolve(null);
   const url = published.base + key;
   const known = packs.get(url);

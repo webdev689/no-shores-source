@@ -15,7 +15,7 @@ import {
 import { motionReduced } from '../plus/kit.ts';
 import { TONES } from '../plus/tones.ts';
 import { PHONE } from '../player/phone.ts';
-import { blinkDark, diamondNode } from './publicBanner.ts';
+import { blinkDark, diamondNode } from './banner.ts';
 
 /** A point at an end fades out over this share of the strip rather than being cut in half, where half of NE would
  *  read as N. */
@@ -25,18 +25,17 @@ const END_FADE = 0.08;
 const shipSvg = (colour: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 10 7"><path d="M4 0 8 5 0 5Z" fill="${colour}" stroke="rgba(0,0,0,0.9)" stroke-width="0.6"/></svg>`;
 
-/** How a public event's place is marked on the strip's foot: its colour, its size (CSS pixels), and how long its
- *  blink takes (seconds; none for none). The ground gold, its heroic task orange and blinking, a chest waiting a
- *  smaller gold, a store under attack red and blinking faster, a Breach's gate in the deep's violet. */
+/** How a place is marked on the strip's foot: its colour, its size (CSS pixels), and how long its blink takes
+ *  (seconds; none for none). An encounter's ground gold, a heroic mark orange and blinking, a chest waiting a smaller
+ *  gold, a Breach's gate in the deep's violet. */
 const PLACE_LOOKS: Readonly<Record<PlaceMark['kind'], { colour: string; size: number; blink: number | null }>> = {
   event: { colour: '#e9b44c', size: 13, blink: null },
   heroic: { colour: '#ff7a3d', size: 13, blink: 0.8 },
   chest: { colour: '#e9b44c', size: 10, blink: null },
-  store: { colour: '#e0483c', size: 13, blink: 0.5 },
   breach: { colour: '#b48cf0', size: 13, blink: null },
 };
 
-/** The houses' roads' mark: a brass diamond with a dark edge, where the task's next goal stands. */
+/** The houses' quests' mark: a brass diamond with a dark edge, where the task's next goal stands. */
 export const QUEST_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -1 10 10"><path d="M4 0 8 4 4 8 0 4Z" fill="${TONES.brassHi}" stroke="rgba(0,0,0,0.9)" stroke-width="0.8"/></svg>`;
 
 /** The quest's waypoint at `quest` on a compass turned to `heading` round a player at `from` at `zoom`: the diamond on
@@ -65,7 +64,7 @@ export function questMark(
 }
 
 /** The compass `width` CSS pixels wide at `zoom`, turned to `heading` (turns from north), marking `ships` and the
- *  quest's next goal at `quest` round a player at `from`, and a public event's `places` on its foot, those that blink
+ *  quest's next goal at `quest` round a player at `from`, and the place's `places` on its foot, those that blink
  *  by `time` (seconds) unless motion is reduced. Nothing else on it moves but by the view. */
 export function compassNode(
   width: number,

@@ -4,7 +4,7 @@ import type { FighterView } from '../rules/fighters.ts';
 import type { Block, Body } from '../rules/movementRules.ts';
 import { ABILITY_KEYS, type AbilityState } from './abilityBar.ts';
 import type { MarkedFoe } from './foeBars.ts';
-import type { PublicShown } from './publicBanner.ts';
+import type { PlaceShown } from './banner.ts';
 import type { CrosshairFrame } from './reticle.ts';
 import type { PlatedPlayer } from './playerPlates.ts';
 import { type ArmsShown, LOADOUT_KEYS, type WeaponRows } from './weapons.ts';
@@ -32,6 +32,11 @@ export interface HudFrame {
   /** The crosshair: a ranged one while it aims or is out in first person, the melee one while a melee weapon is
    *  drawn. */
   readonly crosshair?: CrosshairFrame | null;
+  /** A life skill's act under way: its meter, which stands over the crosshair in its place
+   *  (`game/skills/actMeter.ts`). */
+  readonly actMeter?: Node | null;
+  /** What stands over the crosshair besides it, drawn by its own maker: a line's reel meter (`reelMeter.ts`). */
+  readonly overCrosshair?: Node | null;
   /** The shots left, beside the crosshair, while the Ranged loadout is drawn; null while they are not shown. */
   readonly ammo?: number | null;
   /** The Ranged loadout's capacity, by which few shots left read as low; null unknown. */
@@ -54,9 +59,10 @@ export interface HudFrame {
   readonly ammoFull?: boolean;
   /** The loadouts as the weapons' rows show them; none hides them. */
   readonly arms?: ArmsShown | null;
-  /** The zone's public event as the display shows it; none where the zone holds none. */
-  readonly public?: PublicShown | null;
-  /** Where the houses' roads' next goal stands in the room (x, y), which the compass marks; none for none. */
+  /** The place's banner, its compass marks, its call and its foul water as the display shows them; none where the
+   *  place shows none. */
+  readonly place?: PlaceShown | null;
+  /** Where the houses' quests' next goal stands in the room (x, y), which the compass marks; none for none. */
   readonly questAt?: readonly [number, number] | null;
   /** Every other player as their plate over their head is drawn; none for none. */
   readonly players?: readonly PlatedPlayer[];

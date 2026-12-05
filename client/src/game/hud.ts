@@ -4,7 +4,7 @@ import { COMPASS } from '../plus/compass.ts';
 import { columnBottom, railNode } from './phoneRail.ts';
 import { PHONE } from '../player/phone.ts';
 import { PAPER } from './dungeonMap/mapPaper.ts';
-import type { BannerTone } from '../combat/publicBanner.ts';
+import type { BannerTone } from '../combat/banner.ts';
 import { SeaFightReadout } from '../combat/seaReadout.ts';
 import { type CameraPose, projectPoint } from '../overworld/overworldCamera.ts';
 import { loadingNode } from '../cinema/logo.ts';
@@ -59,7 +59,7 @@ export type { ScreenMark } from './hudMarks.ts';
 export interface Besides {
   readonly fight: boolean;
   readonly bossed: boolean;
-  /** The tone a public event's banner shows in under the compass, none while it shows none. */
+  /** The tone the banner shows in under the compass, none while it shows none. */
   readonly banner?: BannerTone | null;
   readonly speaking: boolean;
   readonly map: boolean;
@@ -75,7 +75,7 @@ const atMost = (rows: readonly StripRow[], most: number): readonly StripRow[] =>
   rows.length > most ? [...rows.slice(0, most - 1), ...rows.slice(-1)] : rows;
 /** What stands at the view's foot that the key strip stands over where it would cover it, by id: the prompt in the
  *  middle only on a view narrow enough for the two to meet. */
-const UNDER_STRIP = ['fight-arms', 'sea:bar', 'sea:ask', 'hud:wheel', 'hud:passage', PROMPT_ID];
+const UNDER_STRIP = ['fight-arms', 'sea:bar', 'sea:ask', 'foot:gate', 'hud:wheel', PROMPT_ID];
 
 /** The screen's edge darkened toward black, as a radial gradient over the whole view clear to 35% of the way out: drawn
  *  small and stretched, its steps too fine to see. */
@@ -105,6 +105,9 @@ export class Hud {
   readonly tasks = new TaskTracker();
   /** What E does where the player stands, low in the middle of the view. */
   readonly usePrompt = new UsePrompt();
+  /** At sea, the reel meter over the view's middle for the player's line off their deck (`fishing/reelMeter.ts`); on
+   *  foot the fight's display shows it. */
+  reel: Node | null = null;
   /** The leave held on foot, back to the ship, where the use prompt stands. */
   readonly leaving = new LeaveHold();
   /** Every control, opened with K over everything else. */
@@ -118,8 +121,6 @@ export class Hud {
   /** What happened, as DFO's toasts say it, at the top right. */
   private readonly noticeStack = new NoticeStack();
   private title = '';
-  /** What the leave held warns of where it costs something: a passage's haul lost. */
-  leaveWarning: string | null = null;
   private kind = '';
   private standing: Standing = { kind: 'inside' };
   /** The player's fall in the fight, as the death screen tells it (`footRevive.ts`); null while they stand. */
@@ -147,7 +148,6 @@ export class Hud {
   private seaPlatesAt = now();
   private marksShown: readonly ScreenMark[] = [];
   private panel: ShipPanel | null = null;
-  private passage: string | null = null;
   /** While a cutscene holds the view: the use prompt, the toasts and a gate's offer stand aside. */
   quiet = false;
   private wheel: string | null = null;
@@ -156,7 +156,6 @@ export class Hud {
   private markChosen: (id: string) => void = () => undefined;
   private manageWanted: () => void = () => undefined;
   private wheelWanted: () => void = () => undefined;
-  private passageWanted: () => void = () => undefined;
 
   /** Names the place the player is in. */
   place(title: string, kind: string): void {
@@ -285,16 +284,6 @@ export class Hud {
     this.panel = panel;
   }
 
-  /** Offers the way through the gate the player stands in (its words), or takes the offer away (null). */
-  passageOffer(words: string | null): void {
-    this.passage = words;
-  }
-
-  /** What the offer of a way through a gate does. */
-  onPassage(take: () => void): void {
-    this.passageWanted = take;
-  }
-
   /** Offers the helm at its wheel, or a cabin's doors, in their words, or takes the offer away. */
   wheelOffer(shown: string | null): void {
     this.wheel = shown;
@@ -355,8 +344,8 @@ export class Hud {
     const dying = (this.standing.kind === 'dead' && this.standing.told) || this.fallen !== null;
     // A phone's gives way while a fight's target is up, as it was laid last frame: its plate holds the eye there.
     const place = phone && ui.boxOf('fight-target') ? null : placeNode(view, this.title, this.kind);
-    // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to a public event's
-    // banner, which holds the same objective; the next event's line holds none, so the tracker stands beside it.
+    // In a view too narrow for the tracker to stand clear of the compass's column, it gives way to the banner,
+    // which holds the same objective; a banner's one line holds none, so the tracker stands beside it.
     // A tap on a phone's tracker folds it to its quest's name, or opens it; but while an Acquired card stands over it,
     // as laid last frame, a tap there is the world's, as the card's is.
     if (phone && ui.clicked(TRACKER_ID)) this.tasks.fold();
@@ -433,9 +422,6 @@ export class Hud {
           },
       !phone && statusNode(view, this.status),
       this.wheel !== null && offerNode(ui, 'hud:wheel', withKey(this.wheel, 'use'), () => this.wheelWanted(), rise),
-      !this.quiet &&
-        this.passage !== null &&
-        offerNode(ui, 'hud:passage', this.passage, () => this.passageWanted(), rise),
       this.panel && shipPanelNode(ui, this.panel, () => this.manageWanted()),
       // Under the menu, death's words and the veil, which cover them.
       fight,
@@ -445,7 +431,8 @@ export class Hud {
         deathNode(ui, standingDeath(standing), () => this.respawnWanted(), still),
       standing.kind !== 'dead' && this.fallen && fallenNode(ui, this.fallen, () => this.respawnWanted(), still),
       this.veilNode(width, clock, still),
-      !this.quiet && (this.leaving.node(view, this.title, this.leaveWarning) ?? this.usePrompt.node(view)),
+      !this.quiet && (this.leaving.node(view, this.title) ?? this.usePrompt.node(view)),
+      !this.quiet && this.reel,
       this.seaSight.node(),
       // The page raised each mark over the rest of the display, so they stand over it here too.
       ...markNodes(ui, this.marksShown, (id) => this.markChosen(id)),

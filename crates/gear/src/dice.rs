@@ -36,8 +36,9 @@ pub enum Purpose {
     GuildPackage = 48,
     /// Where Shape stands in a week, and the order his wares are shuffled in.
     Shape = 44,
-    /// Where a patrol stands a foe, what kind and its level (the try added to the purpose's number).
-    Patrol = 64,
+    /// A node's draws: a garrison foe's level (`room::garrison`), and where its entrances stand (the try added to the
+    /// purpose's number, `room::entrances`).
+    Node = 64,
     /// Whether a source of the ship's salvage holds a module, its colour and its slot (the question added).
     ShipModule = 1_000,
     /// How much of each ship material salvage holds (the material added).
@@ -46,19 +47,17 @@ pub enum Purpose {
     Recruit = 1_100,
     /// Whether a boarded deck's officer joins the winner, and who it is.
     Taken = 1_900,
-    /// A passage's cache: its fragments' stock and count, and whether a cold lantern is found (the question added).
-    Passage = 1_200,
+    // 1_200, the passages' caches, is retired: never rolled again.
     /// A Breach's clear: its Vestiges' slots, and its last encounter's chances at the dye and the horse.
     Breach = 2_000,
-    /// How much of the island's resource a chest or a search holds, and whether a search holds any (the question
-    /// added); and, apart, which places a patrol's chests and which containers are searchable stand at
+    /// How much of the island's resource a chest or a search holds, and whether it holds any, an event's chest's at
+    /// 20 (the question added); and, apart, where a dungeon's chests stand and which containers are searchable
     /// (`room::finds`).
     Find = 2_100,
     /// Whether a world's or a dungeon's Vestige opens to a piece of the house pledged to, and which
     /// (`vestige::house_drop`).
     HouseDrop = 3_000,
-    /// Which task a patrol beacon gives (`room::patrol_tasks`).
-    PatrolTask = 3_100,
+    // 3_100 is held back: no purpose takes it.
     /// Whether a rare emblem drops: an island's for a kill, a playlist's for a run, a faction's from a package (the
     /// kind added).
     EmblemDrop = 3_200,
@@ -70,6 +69,15 @@ pub enum Purpose {
     AthericQuest = 3_500,
     /// Whether a player's Craft crits: Crescendo's blow (the foe's number added) or Full Draw's arrow.
     Craft = 3_600,
+    /// A life skill's gather: the material drawn, its yield and the chance of one more, and whether Aurem is found
+    /// and how much (the question added).
+    Gather = 3_700,
+    /// A dead body searched in a block of a hub town's forest, or a questline's cache opened (`forest_week.rs`): the
+    /// material drawn, its yield, how much Aurem a body pays, and whether a material is (the question added).
+    Dead = 3_800,
+    /// A fishing line's catch as the fish bites (`fishing::catch`), its draws in turn added; and a weapon from the
+    /// water's colour and slot are the world's own purposes.
+    Fishing = 3_900,
 }
 
 /// One player's dice for one tick of one room.

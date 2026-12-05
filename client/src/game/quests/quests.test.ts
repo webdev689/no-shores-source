@@ -13,23 +13,26 @@ import { OPEN_AT } from '../gearScreen.ts';
 import type { StationInfo } from '../nodes.ts';
 import { hush, screenOpened } from '../npc/npcSpeech.ts';
 import type { Notice } from '../obtained.ts';
-import { COUNTERS, QUESTS } from './questBook.ts';
-import { SPEAKERS } from './questLooks.ts';
+import { COUNTERS, type Goal, QUESTS } from './questBook.ts';
+import type { FoeType } from '../../rules/roster.ts';
+import { ROSTER_LOOKS } from './questLooks.ts';
 import { Quests } from './quests.ts';
 import { BEGUN_KEY } from './questWatch.ts';
 
 const CAST = castOf(cast);
 const SCENES = scenesOf(houses, CAST);
 const questOf = (id: string): number => QUESTS.findIndex((quest) => quest.id === id) + 1;
-const [STORM, LAMP, VEIL] = [questOf('stormcallers'), questOf('lamplighters'), questOf('veiled')];
+const [STORM, LAMP] = [questOf('stormcallers-quest'), questOf('lamplighters-quest')];
+/** The story's second mission, whose porter is followed unseen. */
+const TOLLHAVEN = questOf('tollhaven');
 /** The opening's tasks by id: the houses heard. */
 const taskOf = (id: string): number => QUESTS[0]?.tasks.findIndex((task) => task.id === id) ?? -1;
 const HEAR = taskOf('hear-three-houses');
-/** The first task of a road whose goals hold one of `kind`, and that goal. */
+/** The first task of a quest whose goals hold one of `kind`, and that goal. */
 function stepOf(quest: number, kind: string) {
   const task = QUESTS[quest - 1]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === kind)) ?? -1;
   const goal = QUESTS[quest - 1]?.tasks[task]?.goals.find((each) => each.kind === kind);
-  assert.ok(task >= 0 && goal, `a ${kind} step on road ${quest}`);
+  assert.ok(task >= 0 && goal, `a ${kind} step on quest ${quest}`);
   return { task, goal };
 }
 
@@ -47,9 +50,9 @@ function gear(
   });
 }
 
-/** The roads with a dialogue box that says each scene's first line and holds it until `finish`, on a clock `now`, and
+/** The quests with a dialogue box that says each scene's first line and holds it until `finish`, on a clock `now`, and
  *  a forge whose every figure has a card named for its move, warming each dress it is asked to. */
-function roads() {
+function onPage() {
   const said: string[] = [];
   /** Whether each scene said moves on by itself. */
   const paced: boolean[] = [];
@@ -110,15 +113,13 @@ const opening = (scene: string | undefined): string => SCENES[scene ?? '']?.[0]?
 /** What each card drawn shows its figure doing, and how far east it stands: seen from far to the south, so a card's
  *  step toward the eye moves it north and south alone. */
 const drawn = (quests: Quests) =>
-  quests
-    .cards([0, 100_000, 2], 0, () => 0)
-    .map((each) => {
-      const { anim } = each.card as unknown as { anim: string };
-      return [anim, Math.round(each.x * 10) / 10];
-    });
+  quests.cards([0, 100_000, 2], 0).map((each) => {
+    const { anim } = each.card as unknown as { anim: string };
+    return [anim, Math.round(each.x * 10) / 10];
+  });
 
 test("within reach of a counter a talk goal names, E opens its keeper's screen; the scene is said there as it is met", async () => {
-  const { quests, said, frame } = roads();
+  const { quests, said, frame } = onPage();
   const goals = QUESTS[0]?.tasks[HEAR]?.goals ?? [];
   quests.hear(gear(1, HEAR, { counts: [0, 1, 0] }));
   await frame();
@@ -151,7 +152,7 @@ test("within reach of a counter a talk goal names, E opens its keeper's screen; 
 });
 
 test('a keeper a talk goal names has something for the player, once the story and the welcome are past', async () => {
-  const { quests, frame } = roads();
+  const { quests, frame } = onPage();
   quests.hear(gear(1, HEAR, { counts: [0, 1, 0] }));
   await frame(false);
   assert.equal(quests.wants('stormcallers'), false, 'not before the welcome is past');
@@ -182,7 +183,7 @@ test('a smith whose ware is to be bought is lit', async () => {
 });
 
 async function smithLit() {
-  const { quests, frame } = roads();
+  const { quests, frame } = onPage();
   quests.hear(gear(1, taskOf('buy-here')));
   await frame();
   assert.deepEqual(
@@ -194,7 +195,7 @@ async function smithLit() {
 }
 
 test('the talk offer stands where the counter would open; elsewhere the counter opens as before', () => {
-  const { quests } = roads();
+  const { quests } = onPage();
   quests.hear(gear(1, HEAR));
   quests.frame(0, true, false);
   const HALL: StationInfo[] = [
@@ -218,7 +219,7 @@ test('the talk offer stands where the counter would open; elsewhere the counter 
 });
 
 test('a keeper offering the quest walked is spoken with to acquire it, and lit until it is', async () => {
-  const { quests, frame } = roads();
+  const { quests, frame } = onPage();
   quests.hear(gear(1, 1, { offered: COUNTERS.weaponsmith ?? 0 }));
   await frame();
   assert.equal(quests.speak('weaponsmith')?.words, 'Speak with The Weaponsmith');
@@ -228,7 +229,7 @@ test('a keeper offering the quest walked is spoken with to acquire it, and lit u
 });
 
 test("lines are said one scene after another: a keeper's scene, then what the room's word begins", async () => {
-  const { quests, said, frame, finish } = roads();
+  const { quests, said, frame, finish } = onPage();
   assert.equal(quests.busy, false, 'nothing said or waiting');
   const goals = QUESTS[0]?.tasks[HEAR]?.goals ?? [];
   quests.hear(gear(1, HEAR, { counts: [1, 1, 0] }));
@@ -237,7 +238,7 @@ test("lines are said one scene after another: a keeper's scene, then what the ro
   await frame();
   quests.hear(gear(STORM, 0, { pledge: 1, done: [1, 0, 0, 0] }));
   await frame();
-  assert.deepEqual(said, [opening(goals[2]?.scene)], 'the road waits for her words');
+  assert.deepEqual(said, [opening(goals[2]?.scene)], 'the quest waits for her words');
   finish();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(quests.busy, true, 'between two scenes the next waits its turn, so Kerra’s call waits for it too');
@@ -246,42 +247,60 @@ test("lines are said one scene after another: a keeper's scene, then what the ro
   assert.deepEqual(said, [opening(goals[2]?.scene), opening(QUESTS[STORM - 1]?.begin)]);
 });
 
+/** A task of `goals` made at the end of the Lamplighters' quest for a test, by its place; taken away as `run` ends. */
+async function madeTask(goals: readonly Goal[], run: (task: number) => Promise<void>): Promise<void> {
+  const quest = QUESTS[LAMP - 1] as unknown as { tasks: unknown[] };
+  const task = quest.tasks.length;
+  quest.tasks.push({ id: 'made', task: 'Made', goals });
+  try {
+    await run(task);
+  } finally {
+    quest.tasks.pop();
+  }
+}
+
+/** A tail whose quarry says a house's scene as it notices the player. */
+const NOTICING: Goal = { kind: 'tail', text: 'Follow', node: 'moors', from: 'a', to: 'b', noticed: 'lampLens' };
+
 test("a moment's line is said once while it waits or is said: a step failed twice in a breath", async () => {
-  const { quests, said, frame, finish } = roads();
-  const { task, goal } = stepOf(VEIL, 'unseen');
-  const seen = (fails: number) => quests.hear(gear(VEIL, task, { pledge: 3, fails: [fails] }));
-  seen(0);
-  await frame();
-  seen(1);
-  await frame();
-  seen(2);
-  await frame();
-  assert.deepEqual(said, [opening(goal.seen)]);
-  finish();
-  await frame();
-  await frame();
-  assert.deepEqual(said, [opening(goal.seen)], 'not said again for the second, which came while it was said');
-  seen(3);
-  await frame();
-  assert.deepEqual(said, [opening(goal.seen), opening(goal.seen)], 'a third, later, is its own moment');
+  const { quests, said, frame, finish } = onPage();
+  await madeTask([NOTICING], async (task) => {
+    const seen = (fails: number) => quests.hear(gear(LAMP, task, { pledge: 2, fails: [fails] }));
+    seen(0);
+    await frame();
+    seen(1);
+    await frame();
+    seen(2);
+    await frame();
+    const line = opening(NOTICING.noticed);
+    assert.deepEqual(said, [line]);
+    finish();
+    await frame();
+    await frame();
+    assert.deepEqual(said, [line], 'not said again for the second, which came while it was said');
+    seen(3);
+    await frame();
+    assert.deepEqual(said, [line, line], 'a third, later, is its own moment');
+  });
 });
 
-test("a road's scene waits for a press in the box, but one said while the player is in a fight moves on by itself", async () => {
-  const { quests, paced, frame, finish } = roads();
-  const { task } = stepOf(VEIL, 'unseen');
-  quests.hear(gear(VEIL, task, { pledge: 3, fails: [0] }));
-  await frame();
-  quests.hear(gear(VEIL, task, { pledge: 3, fails: [1] }));
-  await frame();
-  finish();
-  await frame();
-  quests.hear(gear(VEIL, task, { pledge: 3, fails: [2] }));
-  await frame(true, false, true);
-  assert.deepEqual(paced, [false, true]);
+test("a quest's scene waits for a press in the box, but one said while the player is in a fight moves on by itself", async () => {
+  const { quests, paced, frame, finish } = onPage();
+  await madeTask([NOTICING], async (task) => {
+    quests.hear(gear(LAMP, task, { pledge: 2, fails: [0] }));
+    await frame();
+    quests.hear(gear(LAMP, task, { pledge: 2, fails: [1] }));
+    await frame();
+    finish();
+    await frame();
+    quests.hear(gear(LAMP, task, { pledge: 2, fails: [2] }));
+    await frame(true, false, true);
+    assert.deepEqual(paced, [false, true]);
+  });
 });
 
-test("a road's scene begun out of a fight moves on by itself once one begins, so the player's presses are the fight's", async () => {
-  const { quests, frame, fightsBegun } = roads();
+test("a quest's scene begun out of a fight moves on by itself once one begins, so the player's presses are the fight's", async () => {
+  const { quests, frame, fightsBegun } = onPage();
   quests.hear(gear(1, 0));
   await frame();
   assert.equal(fightsBegun(), 0, 'out of a fight its lines wait');
@@ -290,7 +309,7 @@ test("a road's scene begun out of a fight moves on by itself once one begins, so
 });
 
 test('no scene starts while a screen holds the view; a begin said is kept in the browser for the account', async () => {
-  const { quests, said, frame, kept } = roads();
+  const { quests, said, frame, kept } = onPage();
   quests.hear(gear(1, 0));
   await frame(false);
   await frame(true, true);
@@ -301,7 +320,7 @@ test('no scene starts while a screen holds the view; a begin said is kept in the
 });
 
 test("nothing shows, says or marks from a room's starting character, nor until the story and the welcome are past", async () => {
-  const { quests, said, frame } = roads();
+  const { quests, said, frame } = onPage();
   const where = [100, 0, 30] as [number, number, number];
   quests.hear(gear(LAMP, 3, { pledge: 2, at: where }));
   await frame(false);
@@ -315,22 +334,25 @@ test("nothing shows, says or marks from a room's starting character, nor until t
   // A room joined later holds its starting character first: none of it shows.
   quests.hear(gear(1, 0, { claimed: false, at: [5, 5, 10] }));
   await frame();
-  assert.equal(tracked()?.task, QUESTS[LAMP - 1]?.tasks[3]?.task, 'the player’s own road all the same');
+  assert.equal(tracked()?.task, QUESTS[LAMP - 1]?.tasks[3]?.task, 'the player’s own quest all the same');
   assert.equal(quests.goalAt, null, 'nothing marked');
   assert.deepEqual(said, [], 'nothing said');
 });
 
 test("the HUD marks where the task's next goal stands in the node the player is in, named for it with its distance", async () => {
-  const { quests, frame } = roads();
-  const { task, goal } = stepOf(LAMP, 'escort');
+  const { quests, frame } = onPage();
+  const goal: Goal = { kind: 'reach', text: 'The place', node: 'moors', place: 'p' };
+  const quest = QUESTS[LAMP - 1] as unknown as { tasks: unknown[] };
+  const task = quest.tasks.length;
+  quest.tasks.push({ id: 'made', task: 'Made', goals: [goal] });
   quests.hear(gear(LAMP, task, { pledge: 2, at: [100, 0, 30] }));
   await frame();
   const east: Shot = { eye: [0, 0, 2], yaw: Math.PI / 2, pitch: 0, fov: 1, near: 0.1, far: 900 };
   const view = { width: 1280, height: 720 };
   const zone = (id: string, landing: readonly [number, number]) =>
-    ({ id, kind: 'patrol', name: id, continent: 'continent-1', ring: [], spawns: [landing], centre: landing }) as const;
+    ({ id, kind: 'field', name: id, continent: 'continent-1', ring: [], spawns: [landing], centre: landing }) as const;
   const there = zone(goal.node ?? '', [0, 900]);
-  const chart = { nodes: [there, zone('elsewhere', [0, 0])], layouts: [] };
+  const chart = { nodes: [there, zone('elsewhere', [0, 0])] };
   const afoot = (node: typeof there) => ({ on: 'land', node, at: [0, 0], marked: null, foes: [] }) as const;
   quests.guide(afoot(there), chart);
   const [mark] = quests.marks(east, view, [0, 0], () => 0);
@@ -349,10 +371,11 @@ test("the HUD marks where the task's next goal stands in the node the player is 
     [],
     'a room just joined, and no place of its own known',
   );
+  quest.tasks.pop();
 });
 
-test("a road's gift is noticed at the foot of the screen", async () => {
-  const { quests, frame, noticed } = roads();
+test("a quest's gift is noticed at the foot of the screen", async () => {
+  const { quests, frame, noticed } = onPage();
   const earned = (bits: number) =>
     state({
       ...gear(STORM, 2, { pledge: 1 }),
@@ -368,57 +391,52 @@ test("a road's gift is noticed at the foot of the screen", async () => {
   );
 });
 
-test("a step's figures glide between the room's words, warmed to ride and stand; an arrived one stands where it is", async () => {
-  const { quests, frame, clock, warmed } = roads();
-  const { task } = stepOf(VEIL, 'escort');
-  const wren = SPEAKERS.indexOf('wren') + 1;
+/** The porter's roster type, his figure's look. */
+const PORTER: FoeType = {
+  type: 7,
+  name: 'Collector',
+  faction: 1,
+  factionName: 'The Grey Tithe',
+  domain: 'land',
+  role: 0,
+  ranks: [1],
+  right: null,
+  left: null,
+};
+
+test("a step's figure glides between the room's words, warmed to walk; an arrived one stands where it is", async () => {
+  const { quests, frame, clock, warmed } = onPage();
+  const { task } = stepOf(TOLLHAVEN, 'tail');
+  quests.roster = [PORTER];
+  const look = ROSTER_LOOKS + PORTER.type;
   const walkingAt = (x: number, figureState: number) =>
-    gear(VEIL, task, { pledge: 3, figures: [{ look: wren, x, y: 4, z: 1, facing: 0.5, state: figureState }] });
+    gear(TOLLHAVEN, task, { pledge: 3, figures: [{ look, x, y: 4, z: 1, facing: 0.5, state: figureState }] });
   clock(0);
   quests.hear(walkingAt(0, 1));
   await frame();
-  assert.deepEqual(drawn(quests), [['horsegallop', 0]]);
+  assert.deepEqual(drawn(quests), [['walk', 0]]);
   clock(100);
   quests.hear(walkingAt(2, 1));
-  assert.deepEqual(drawn(quests), [['horsegallop', 0]], 'the newest word comes: it sets off toward it');
+  assert.deepEqual(drawn(quests), [['walk', 0]], 'the newest word comes: it sets off toward it');
   clock(150);
-  assert.deepEqual(drawn(quests), [['horsegallop', 1]], 'half the time the last two words took');
-  assert.deepEqual(
-    quests.riders.map((rider) => [rider.feet[0], rider.mounted]),
-    [[1, true]],
-    'its hooves heard where it is drawn',
-  );
+  assert.deepEqual(drawn(quests), [['walk', 1]], 'half the time the last two words took');
   clock(200);
-  assert.deepEqual(drawn(quests), [['horsegallop', 2]], 'there');
+  assert.deepEqual(drawn(quests), [['walk', 2]], 'there');
   clock(250);
-  assert.deepEqual(drawn(quests), [['horsegallop', 2]], 'and waits for the next word there');
+  assert.deepEqual(drawn(quests), [['walk', 2]], 'and waits for the next word there');
   clock(300);
   quests.hear(walkingAt(40, 3));
-  assert.deepEqual(drawn(quests), [['horseidle', 40]], 'one set down far off is not walked there; arrived, it stands');
-  assert.ok(warmed.every((moves) => moves.includes('horsegallop') && moves.includes('horseidle')) && warmed.length > 0);
+  assert.deepEqual(drawn(quests), [['idle', 40]], 'one set down far off is not walked there; arrived, it stands');
+  assert.ok(warmed.every((moves) => moves.includes('walk') && moves.includes('idle')) && warmed.length > 0);
   quests.hear(null);
   assert.deepEqual(drawn(quests), [], 'a room just joined');
   quests.hear(state({ ...walkingAt(0, 1), quest: { ...walkingAt(0, 1).quest!, claimed: false } }));
   assert.deepEqual(drawn(quests), [], "a room's starting character's");
 });
 
-test("a step's ward stands in the room the player is in, its plate held in view", async () => {
-  const { quests, frame } = roads();
-  const { task, goal } = stepOf(STORM, 'defend');
-  quests.hear(gear(STORM, task, { pledge: 1, ward: { x: 1, y: 2, health: 0.5 } }));
-  await frame();
-  const plate = quests.wardPlate(() => 0);
-  assert.deepEqual([plate?.name, plate?.held], [goal.ward, true]);
-  quests.hear(null);
-  assert.equal(
-    quests.wardPlate(() => 0),
-    null,
-  );
-});
-
 test("a horde's Art is noticed unbounded as it begins, and bound again as it falls or is left", async () => {
-  const { quests, frame, noticed } = roads();
-  const task = QUESTS[STORM - 1]?.tasks.findIndex((each) => each.goals.some((goal) => goal.horde)) ?? -1;
+  const { quests, frame, noticed } = onPage();
+  const task = QUESTS[STORM - 1]?.tasks.findIndex((each) => each.goals.some((goal) => goal.kind === 'waves')) ?? -1;
   const running = (horde: QuestState['horde']) => {
     const word = gear(STORM, task, { pledge: STORM, horde });
     return { ...word, arts: { art: 1, cores: [], anima: 1, tenets: [1, 1] as const } };
@@ -444,17 +462,17 @@ test("a horde's Art is noticed unbounded as it begins, and bound again as it fal
 });
 
 test('the tracker runs a step’s clock down between the room’s words, and each word sets it again', async () => {
-  const { quests, frame, clock } = roads();
-  const { task, goal } = stepOf(STORM, 'race');
-  const index = QUESTS[STORM - 1]?.tasks[task]?.goals.findIndex((each) => each === goal) ?? -1;
+  const { quests, frame, clock } = onPage();
+  const { task, goal } = stepOf(TOLLHAVEN, 'tail');
+  const index = QUESTS[TOLLHAVEN - 1]?.tasks[task]?.goals.findIndex((each) => each === goal) ?? -1;
   const shown = () => quests.tracked?.steps[index]?.clock;
   clock(1_000);
-  quests.hear(gear(STORM, task, { pledge: STORM, clock: 270 }));
+  quests.hear(gear(TOLLHAVEN, task, { pledge: 1, clock: 270 }));
   await frame();
   assert.equal(shown(), 270);
   clock(61_000);
   assert.equal(shown(), 210, 'a minute on, a minute less, with no word between');
-  quests.hear(gear(STORM, task, { pledge: STORM, clock: 205 }));
+  quests.hear(gear(TOLLHAVEN, task, { pledge: 1, clock: 205 }));
   assert.equal(shown(), 205, 'the room’s word sets it');
   clock(1_000_000);
   assert.equal(shown(), 0, 'never below none');

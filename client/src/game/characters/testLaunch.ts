@@ -7,7 +7,7 @@ import type { QuestState } from '../../network/questMessages.ts';
 import { nodeOfRoom } from '../rooms.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { markCharacters, takeTestRun } from './characterMark.ts';
-import { beginWalk, heardTask, walking } from './storyWalk.ts';
+import { beginWalk, heardTask, storyIndex, walking } from './storyWalk.ts';
 
 /** How often the page looks, ms. */
 const LOOK_EVERY_MS = 1_000;
@@ -81,7 +81,7 @@ export function enterTestRun(
     const { room, named, node } = kept;
     const walk = named.story !== undefined;
     if (rooms === null) return;
-    if (walk) heardTask(ways.story?.()?.task);
+    if (walk) heardTask(storyIndex(ways.story?.()));
     // The introduction alone plays wherever the player stands (`KerraCall`), so it is the test as soon as they do.
     const testing = walk
       ? walking() !== null && (walking()?.reelOnly || walking()?.entered || rooms.some(testRoomName))

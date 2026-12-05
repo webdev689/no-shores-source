@@ -141,3 +141,52 @@ fn a_ceiling_never_holds_a_falling_body_up() {
     assert_eq!(under_ceiling(&[high], 0.0, 0.0, 1.0, 0.9, TUNING.height), 0.9);
     assert_eq!(under_ceiling(&[high], 0.0, 0.0, 0.0, 1.0, TUNING.height), high.bottom - TUNING.height);
 }
+
+#[test]
+fn in_a_walled_room_under_a_ceiling_no_jump_or_walk_onto_a_piece_too_high_to_stand_under_it_carries_the_body_out() {
+    // A room 6 m across, walled to 3 m, its ceiling at 2.6 m spread over the walls too, and a table 0.9 m high in it: a
+    // body standing on the table would have its head in the ceiling.
+    let wall = |min_x, min_y, max_x, max_y| Block { min_x, min_y, max_x, max_y, top: 3.0, bottom: -1.0 };
+    let blocks = [
+        wall(-3.2, -3.2, 3.2, -3.0),
+        wall(-3.2, 3.0, 3.2, 3.2),
+        wall(-3.2, -3.0, -3.0, 3.0),
+        wall(3.0, -3.0, 3.2, 3.0),
+        Block { min_x: -3.2, min_y: -3.2, max_x: 3.2, max_y: 3.2, top: 3.6, bottom: 2.6 },
+        Block { min_x: -0.6, min_y: -1.6, max_x: 0.6, max_y: -1.0, top: 0.9, bottom: 0.0 },
+    ];
+    let inside = |body: &Body| body.x.abs() < 3.0 && body.y.abs() < 3.0;
+    for start in [[0.0, 0.0], [-1.0, 0.0], [1.0, 0.5], [0.0, -2.4]] {
+        for turn in 0..8 {
+            for run_on in [false, true] {
+                let yaw = f64::from(turn) * std::f64::consts::FRAC_PI_4;
+                let mut body = standing(start[0], start[1]);
+                for tick in 0..240 {
+                    let controls = Controls { forward: 1.0, yaw, run: run_on, jump: tick % 30 == 5, ..STILL };
+                    body = step_body(&body, &controls, &blocks, &Flat, TICK_SECONDS);
+                    assert!(inside(&body), "from {start:?} at yaw {yaw:.2}, tick {tick}: out at {body:?}");
+                    assert!(body.z + TUNING.height <= 2.6 + 1e-9, "its head in the ceiling: {body:?}");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn under_a_stair_no_mantle_or_hang_lifts_the_body_through_the_tread_over_its_head() {
+    // Under a stair's high end: over the body a tread with its underside at 2.1 m, and just north a lower one, its top
+    // 1.8 m up, in reach. Its top has room to stand, but the way up to it runs through the tread overhead.
+    let over = Block { min_x: -2.0, min_y: -0.4, max_x: 2.0, max_y: 0.6, top: 2.15, bottom: 2.1 };
+    let tread = Block { min_x: -2.0, min_y: -1.0, max_x: 2.0, max_y: -0.4, top: 1.8, bottom: 1.75 };
+    for controls in [NORTH, JUMP_NORTH, Controls { run: true, ..JUMP_NORTH }] {
+        let bodies = run(standing(0.0, 0.0), controls, 120, &[tread, over]);
+        assert!(bodies.iter().all(|body| body.z < 0.6), "it rose through the tread: {:?}", last(&bodies));
+        assert!(
+            bodies
+                .iter()
+                .all(|body| body.z + TUNING.height <= over.bottom + 1e-9 || body.y < over.min_y - TUNING.radius),
+            "its head in the tread: {:?}",
+            last(&bodies)
+        );
+    }
+}

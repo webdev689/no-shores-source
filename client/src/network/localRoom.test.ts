@@ -5,14 +5,13 @@ import { test } from 'node:test';
 import course from '../../../content/testground/course.json' with { type: 'json' };
 import type { GearState } from './gearMessages.ts';
 import { LocalRoom } from './localRoom.ts';
-import { passageAsk } from './passageRoomDoor.ts';
 import { startRoomDoor } from '../../../server/roomDoor.ts';
 import { ROOM_TICK_S } from '../sky/worldClock.ts';
 
 const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release/room_wasm.wasm', import.meta.url));
 const compiled = new WebAssembly.Module(await readFile(MODULE));
 
-test('a character carried into a room in the page, as a passage zone is, comes in with its ammunition full', () => {
+test('a character carried into a room in the page, as a forest’s block is, comes in with its ammunition full', () => {
   const room = LocalRoom.open(compiled, course.start, course.blocks, () => undefined);
   const kept = JSON.parse(room.keptCharacter() ?? 'null') as { ammo: number };
   assert.ok(room.restore(JSON.stringify({ ...kept, ammo: 360 })), 'given back');
@@ -47,8 +46,8 @@ test('a room in the page is told the world’s minute as it steps, so its day tu
 });
 
 /** A node's file as the bake writes it, as small as a room opens: a section 100 m square of flat land 10 m up, its
- *  one spawn at its middle; a patrol unless `kind` says (a social space's gate takes a new character). */
-function glade(kind = 'patrol'): string {
+ *  one spawn at its middle; an outpost site unless `kind` says. */
+function glade(kind = 'outpost'): string {
   const grid = (value: number) => ({
     ...{ width: 4, height: 4, left_m: -2000, top_m: -2000, cell_m: 1000, first_column: 0, first_row: 0 },
     data: Array<number>(16).fill(value),
@@ -67,8 +66,8 @@ function glade(kind = 'patrol'): string {
   });
 }
 
-test("a node's room in the page stands its player at the landing zone chosen, as the servers do", () => {
-  const zone = [30, -20] as const;
+test("a node's room in the page stands its player at the spot asked, as the servers do", () => {
+  const spot = [30, -20] as const;
   const seen: { x: number; y: number }[] = [];
   const room = LocalRoom.openNode(
     compiled,
@@ -78,19 +77,18 @@ test("a node's room in the page stands its player at the landing zone chosen, as
       if (own) seen.push({ x: own.body.x, y: own.body.y });
     },
     false,
-    { at: [zone[0], zone[1]] },
+    { at: [spot[0], spot[1]] },
   );
   room.pump(2);
   const stood = seen.at(-1);
-  assert.ok(stood && Math.hypot(stood.x - zone[0], stood.y - zone[1]) < 2, `at the zone: ${JSON.stringify(stood)}`);
+  assert.ok(stood && Math.hypot(stood.x - spot[0], stood.y - spot[1]) < 2, `at the spot: ${JSON.stringify(stood)}`);
 });
 
 test('a room in the page that turns its player away does not open, as the servers’ room closes on them', () => {
-  // A week long gone (the rules' own tests' first), with the clock at now: its passages have shifted.
-  const week = 2_900;
-  const web = JSON.parse(startRoomDoor(compiled).passageWeb('continent-1', week)) as { zones: { number: number }[] };
-  const ask = passageAsk('continent-1', week, web.zones[0]?.number ?? 0, false, Math.floor(Date.now() / 60_000));
-  assert.throws(() => LocalRoom.openPassage(compiled, ask, () => undefined), /The passage has shifted/);
+  // A week long gone, with the clock at now: its forest has changed.
+  const minute = Math.floor(Date.now() / 60_000);
+  const ask = JSON.stringify({ hub: 'underbough', week: 2_900, depth: 1, route: 'public', minute });
+  assert.throws(() => LocalRoom.openForest(compiled, ask, () => undefined), /The forest has changed/);
 });
 
 test("a development page's picture hook sets the player's own health in the room, and none fells them", () => {

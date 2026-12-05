@@ -91,7 +91,7 @@ the layout as drafted generates in the background, the chosen one first; each ro
 | Port (`9`) | Click on the land by the coast |
 | Remove (`0`) | Click a river, road, town, port, node or spawn to remove it: a spawn within reach first, then the nearest line or port within reach, then the smallest area under the click, a node before a town |
 | Node (`N`) | Click round a node's section point by point; double-click or `Enter` closes it, `Backspace` takes back a point, `Esc` cancels. It is named `node-N` and takes a spawn at its middle |
-| Kind, Name | With Node: the next node's kind (social, patrol, mission, dungeon, boss or outpost) and name, blank for its id. Once drawn, or chosen in the list, the node is chosen and they change it |
+| Kind, Name | With Node: the next node's kind (social, mission, dungeon, boss or outpost) and name, blank for its id. Once drawn, or chosen in the list, the node is chosen and they change it |
 | Spawn (`X`) | Click inside a node to add a spawn; `Backspace` takes the last spawn of the node under the cursor |
 | City (`H`) | Click to move the port city's site there. Its Name and Motif (one of the nine) change it. A landmass's file names its city: the editor moves it, never adds or removes one |
 | Port city and nodes | The landmass's city and nodes. A row shows that one whole in both views and chooses it for the City or Node tool |
@@ -145,9 +145,9 @@ list gives every rule the landmass's edits break, its city's and nodes' among th
 node's too, is one undo step.
 
 The port city and the nodes are drawn over both views as lines, not on the cells. The city is a marker with its name
-and its wall, a dashed circle 3,456 m out. A node is its section's outline in its kind's colour (social gold, patrol
-green, mission blue, dungeon purple, boss red, outpost teal) with its name; its spawns show as white dots once it is
-40 pixels across, and under 10 pixels it shows as a dot. Names are laid city first, then the nodes largest on screen
+and its wall, a dashed circle 3,456 m out. A node is its section's outline in its kind's colour (social gold, mission
+blue, dungeon purple, boss red, outpost teal) with its name; its spawns show as white dots once it is 40 pixels
+across, and under 10 pixels it shows as a dot. Names are laid city first, then the nodes largest on screen
 first; a name that would cover another is left out. In 3D they lie on the land as it is drawn, and a line that passes
 behind the camera is broken there.
 
@@ -162,19 +162,18 @@ the layouts as they were.
 Each layout is drawn over both views once its section is 40 pixels across: its areas as circles in their group's
 colour (arrival, gate, settlement, works, haunt, wilds, arena) named "name · kind", a gate "Gate to" its instance;
 its tracks and footpaths at their widths, never thinner than 2.5 and 1.5 pixels; its section dashed in white; and,
-once it is 120 pixels across, its sites: the landing, gates, beacons and resources as dots, an event's ground and
-where foes hold it as rings at their reach, with the resources', events' and foes' names once it is 600 pixels
-across. Their names are laid after the city's and the nodes', none over another. In 3D a path stands at the heights
-it was laid at and the rest on the ground as drawn, the exact ground where the close-up reaches; a point screens
-off the view is left out, so no line runs out to it.
+once it is 120 pixels across, its sites: the landing and gates as dots, and where foes hold it as rings at their reach,
+with the foes' names once it is 600 pixels across. Their names are laid after the city's and the nodes', none over
+another. In 3D a path stands at the heights it was laid at and the rest on the ground as drawn, the exact ground where
+the close-up reaches; a point screens off the view is left out, so no line runs out to it.
 
 The 3D view also draws the layouts' buildings, props and solids (plinths, set pieces, great works, rock) with the
 city layer, as the game draws them: the buildings walked into with their doorways open, near models dithering into
 masses and hulls further out ([[The World Editor Draws the Layouts' Buildings]]).
 Only the layouts within 4 km of the camera are drawn, gathered again once it has moved
 1.5 km or the layouts were planned again (after a stroke, a place change, an undo or a redo). The page asks the land
-worker for those layouts by name and parses only them, about 2 MB for the Saltgrass Downs and its two neighbours
-against about 8 MB for all of continent 1's, and builds them once a frame before any pass is recorded. Buildings (`K`)
+worker for those layouts by name and parses only them, how much against all of continent 1's being
+unchecked, and builds them once a frame before any pass is recorded. Buildings (`K`)
 in the panel, shown in 3D, turns them off and on. The 2D map draws only the plans.
 
 The 1 km land cannot show a canyon 30 m across, so the 2D map lays the exact ground over it round the layouts:
@@ -248,8 +247,8 @@ Land mode shows the game's own readout over the view ([[Interface]], "The sea fi
   3D view's 2 km close-up about 7 s in Node (3 s uncarved), so a node's carving fills in over a few seconds.
 - The layouts' streets and yards are not painted on the editor's ground, and nothing grows there: the game's
   ground paint and nature are the game's.
-- Building the layouts near the camera takes the page's thread about 0.25 to 0.6 s after each change (in Node, for the
-  Saltgrass Downs and its neighbours), on top of the worker's replanning, so the view stalls that long once.
+- Building the layouts near the camera takes the page's thread a while after each change (how long is unchecked), on
+  top of the worker's replanning, so the view stalls that long once.
 - All of a landmass's layouts are planned again after every change, not only those it touches.
 - A paragraph breaks only at spaces, never after a hyphen, and a control's words that reach the panel's edge run on
   under the words before them, not back at the panel's left edge.

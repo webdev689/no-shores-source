@@ -23,3 +23,7 @@ status: in force
 - **Objects have a chance to be searchable.**
 - **Claude decides what the owner has not**, recording each call in
   [[Chests and Searchable Containers as Claude Builds Them]]; detailed, and not done until it is whole.
+
+Replaced in part by
+[[Chests and What Is Searched Give Materials One Time in Ten, the Life Skills Being Where They Come From]]: a chest
+gives materials one time in ten.

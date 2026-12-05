@@ -114,7 +114,7 @@ test("WGSL's run_air and its TypeScript twin runAir share their numbers", () => 
   assert.ok(near(airAt(0.425), eased), 'eased by 0.6');
 });
 
-test("a dungeon or a passage carries none of the run's colours or reach in its sky", () => {
+test("a dungeon carries none of the run's colours or reach in its sky", () => {
   const under = undergroundSky(5);
   for (const colour of [under.zenith, under.horizon, under.fogColour]) assert.deepEqual([...colour], [...DARK_RGB]);
   assert.equal(under.darkM, 0);

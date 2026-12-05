@@ -25,7 +25,7 @@ fn an_ordinary_bake_keeps_the_larger_plateau() {
 
 #[test]
 fn an_anchored_bake_keeps_the_floor_under_the_anchor() {
-    let navmesh = NavMesh::bake_anchored(&[], &Pit, FIELD, &AGENT, [-2.0, 0.0, 0.0]);
+    let navmesh = NavMesh::bake_anchored(&[], &Pit, FIELD, &AGENT, &[[-2.0, 0.0, 0.0]]);
     let route = navmesh.find_path([-2.0, -2.0, 0.0], [2.0, 2.0, 0.0]).expect("a path over the floor");
     assert!(route.iter().all(|point| point[2].abs() < 0.05), "the floor is walked at 0 m: {route:?}");
     assert!(navmesh.find_path([-15.0, -15.0, 10.0], [15.0, 15.0, 10.0]).is_none(), "the plateau is left out");
@@ -37,8 +37,16 @@ fn an_anchored_bake_keeps_the_floor_under_the_anchor() {
 }
 
 #[test]
+fn a_bake_with_two_anchors_keeps_the_part_under_each_and_no_way_between_them() {
+    let navmesh = NavMesh::bake_anchored(&[], &Pit, FIELD, &AGENT, &[[-2.0, 0.0, 0.0], [15.0, 15.0, 10.0]]);
+    assert!(navmesh.find_path([-2.0, -2.0, 0.0], [2.0, 2.0, 0.0]).is_some(), "the floor is walked");
+    assert!(navmesh.find_path([-15.0, -15.0, 10.0], [15.0, 15.0, 10.0]).is_some(), "the plateau is walked");
+    assert!(navmesh.find_path([-2.0, -2.0, 0.0], [15.0, 15.0, 10.0]).is_none(), "no walk joins them");
+}
+
+#[test]
 fn an_anchor_on_the_largest_part_bakes_as_an_ordinary_bake() {
-    let anchored = NavMesh::bake_anchored(&[], &Pit, FIELD, &AGENT, [15.0, 15.0, 10.0]);
+    let anchored = NavMesh::bake_anchored(&[], &Pit, FIELD, &AGENT, &[[15.0, 15.0, 10.0]]);
     assert_eq!(anchored, NavMesh::bake_on(&[], &Pit, FIELD, &AGENT));
 }
 
@@ -48,7 +56,7 @@ fn an_anchored_bake_lays_no_links_where_an_ordinary_one_climbs_a_block() {
     let block = movement::Block { min_x: 2.0, min_y: -1.0, max_x: 4.0, max_y: 1.0, top: 1.0, bottom: 0.0 };
     let ordinary = NavMesh::bake_on(&[block], &movement::Flat, FIELD, &AGENT);
     assert!(ordinary.links().count() > 0, "an ordinary bake links the block's top");
-    let anchored = NavMesh::bake_anchored(&[block], &movement::Flat, FIELD, &AGENT, [-10.0, 0.0, 0.0]);
+    let anchored = NavMesh::bake_anchored(&[block], &movement::Flat, FIELD, &AGENT, &[[-10.0, 0.0, 0.0]]);
     assert_eq!(anchored.links().count(), 0, "an anchored bake, a dungeon's, lays none");
 }
 
@@ -72,10 +80,10 @@ impl Terrain for OverARoom {
 fn a_way_over_a_room_on_a_slab_is_walked_where_its_floor_meets_the_drop_beside_it() {
     let slab = movement::Block { min_x: -1.6, min_y: -1.6, max_x: 1.6, max_y: 1.6, top: 0.0, bottom: -4.0 };
     let (from, to) = ([-10.0, 0.0, 0.0], [10.0, 0.0, 0.0]);
-    let cliffs = NavMesh::bake_anchored(&[slab], &OverARoom, FIELD, &AGENT, from);
+    let cliffs = NavMesh::bake_anchored(&[slab], &OverARoom, FIELD, &AGENT, &[from]);
     assert!(cliffs.find_path(from, to).is_none(), "an edge over a drop is no floor to an ordinary bake");
     let agent = navmesh::Agent { walks_to_drops: true, ..AGENT };
-    let walked = NavMesh::bake_anchored(&[slab], &OverARoom, FIELD, &agent, from);
+    let walked = NavMesh::bake_anchored(&[slab], &OverARoom, FIELD, &agent, &[from]);
     let route = walked.find_path(from, to).expect("across the slab");
     assert!(route.iter().all(|point| point[2].abs() < 0.3), "on the way's floor: {route:?}");
 }
@@ -111,7 +119,7 @@ fn a_way_that_winds_up_a_ramp_and_back_over_itself_is_walked_end_to_end() {
     let field = Bounds { min_x: -12.0, min_y: -24.0, max_x: 16.0, max_y: 16.0 };
     let agent = navmesh::Agent { cell_size: 0.4, walks_to_drops: true, ..AGENT };
     let from = [0.0, 10.0, -8.0];
-    let navmesh = NavMesh::bake_anchored(&[slab], &OverItself, field, &agent, from);
+    let navmesh = NavMesh::bake_anchored(&[slab], &OverItself, field, &agent, &[from]);
     let (under, over) = ([0.0, 4.8, -8.0], [0.0, 4.8, 0.0]);
     let along =
         [under, [0.0, -4.0, -8.0], [4.0, -14.4, -8.0], [8.0, -4.8, -4.0], [8.0, 4.8, 0.0], over, [-5.0, 4.8, 0.0]];

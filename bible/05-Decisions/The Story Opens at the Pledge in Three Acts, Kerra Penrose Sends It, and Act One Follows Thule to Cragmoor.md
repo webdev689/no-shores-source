@@ -319,5 +319,7 @@ The owner's to change:
 
 - **Each answer is its own scene** under the [[Dialogue]] rule, of 8 lines at most, so asking more hears more.
 
-Still open: the first act's second mission beyond its island, its third mission, the second and third acts, and the
+The second mission is laid out in
+[[Mission 2 Runs Through a Tithe Harbour, Duels Portreeve Calder, and Ends as the Ship Gets Away]]. Still open: the
+first act's third mission, the second and third acts, and the
 questions on the Heart, the Axis, the Covenant and the call in the deep ([[Open Questions]]).

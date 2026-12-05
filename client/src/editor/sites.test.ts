@@ -24,7 +24,7 @@ const square = (west: number, north: number, side: number): Spot[] => [
 ];
 
 const nodes: Node[] = [
-  { id: 'big', kind: 'patrol', name: 'Big', ring: square(0, 0, 1000), spawns: [[100, 100]] },
+  { id: 'big', kind: 'mission', name: 'Big', ring: square(0, 0, 1000), spawns: [[100, 100]] },
   { id: 'small', kind: 'boss', name: 'Small', ring: square(400, 400, 200), spawns: [] },
 ];
 

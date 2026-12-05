@@ -19,11 +19,11 @@ test('from a node the player returns to their ship, views an island side and lan
   flow = next(flow, { kind: 'loaded' });
   assert.deepEqual(flow, { mode: 'sea' });
   flow = next(flow, { kind: 'view-landings' });
-  flow = next(flow, { kind: 'choose', node: 'saltgrass-downs' });
-  assert.deepEqual(flow, { mode: 'landing', chosen: 'saltgrass-downs' });
-  flow = next(flow, { kind: 'land', node: 'saltgrass-downs', name: 'The Saltgrass Downs' });
-  assert.equal(flow.mode === 'loading' && flow.words, 'Landing at The Saltgrass Downs');
-  assert.deepEqual(next(flow, { kind: 'loaded' }), { mode: 'foot', node: 'saltgrass-downs' });
+  flow = next(flow, { kind: 'choose', node: 'hollow' });
+  assert.deepEqual(flow, { mode: 'landing', chosen: 'hollow' });
+  flow = next(flow, { kind: 'land', node: 'hollow', name: 'The Hollow' });
+  assert.equal(flow.mode === 'loading' && flow.words, 'Landing at the Hollow');
+  assert.deepEqual(next(flow, { kind: 'loaded' }), { mode: 'foot', node: 'hollow' });
 });
 
 test('landing needs the node chosen first, and back leaves the landings for the sea', () => {
@@ -62,48 +62,48 @@ test('what does not fit the mode changes nothing', () => {
 });
 
 test('on foot the player goes through a gate into an instance and back out', () => {
-  const foot: Flow = { mode: 'foot', node: 'saltgrass-downs' };
+  const foot: Flow = { mode: 'foot', node: 'hollow' };
   const into = next(foot, { kind: 'pass', node: 'burned-mill', name: 'The Burned Mill', into: true });
-  assert.equal(into.mode === 'loading' && into.words, 'Entering The Burned Mill');
+  assert.equal(into.mode === 'loading' && into.words, 'Entering the Burned Mill');
   assert.deepEqual(next(into, { kind: 'loaded' }), { mode: 'foot', node: 'burned-mill' });
   const back = next(
     { mode: 'foot', node: 'burned-mill' },
     {
       kind: 'pass',
-      node: 'saltgrass-downs',
-      name: 'The Saltgrass Downs',
+      node: 'hollow',
+      name: 'The Hollow',
       into: false,
     },
   );
-  assert.equal(back.mode === 'loading' && back.words, 'Returning to The Saltgrass Downs');
+  assert.equal(back.mode === 'loading' && back.words, 'Returning to the Hollow');
   const sea: Flow = { mode: 'sea' };
   assert.equal(next(sea, { kind: 'pass', node: 'burned-mill', name: 'The Burned Mill', into: true }), sea, 'on foot');
 });
 
 test('a company member is joined from on foot or at sea, never while landing or loading', () => {
-  const join = { kind: 'join', node: 'saltgrass-downs', name: 'The Saltgrass Downs' } as const;
+  const join = { kind: 'join', node: 'hollow', name: 'The Hollow' } as const;
   const joined = next({ mode: 'sea' }, join);
   assert.deepEqual(joined, {
     mode: 'loading',
-    words: 'Joining your company at The Saltgrass Downs',
-    then: { mode: 'foot', node: 'saltgrass-downs' },
+    words: 'Joining your company at the Hollow',
+    then: { mode: 'foot', node: 'hollow' },
   });
   assert.equal(next(joined, join), joined, 'not while loading');
   const landing: Flow = { mode: 'landing', chosen: null };
   assert.equal(next(landing, join), landing);
 });
 
-test("on foot the player goes into a patrol's dungeon and out again, each behind the veil", () => {
-  const patrol: Flow = { mode: 'foot', node: 'saltgrass-downs' };
-  const into = { kind: 'enter', node: 'saltgrass-downs--dungeon-0', name: 'The Cells of the Saltgrass Downs' } as const;
-  const entering = next(patrol, into);
-  assert.equal(entering.mode === 'loading' && entering.words, 'Entering The Cells of the Saltgrass Downs');
+test("on foot the player goes into a node's dungeon and out again, each behind the veil", () => {
+  const outside: Flow = { mode: 'foot', node: 'hollow' };
+  const into = { kind: 'enter', node: 'hollow--dungeon', name: 'The Cells of the Hollow' } as const;
+  const entering = next(outside, into);
+  assert.equal(entering.mode === 'loading' && entering.words, 'Entering the Cells of the Hollow');
   const inside = next(entering, { kind: 'loaded' });
-  assert.deepEqual(inside, { mode: 'foot', node: 'saltgrass-downs--dungeon-0' });
-  const out = { kind: 'leave', node: 'saltgrass-downs', name: 'The Cells of the Saltgrass Downs' } as const;
+  assert.deepEqual(inside, { mode: 'foot', node: 'hollow--dungeon' });
+  const out = { kind: 'leave', node: 'hollow', name: 'The Cells of the Hollow' } as const;
   const leaving = next(inside, out);
-  assert.equal(leaving.mode === 'loading' && leaving.words, 'Leaving The Cells of the Saltgrass Downs');
-  assert.deepEqual(next(leaving, { kind: 'loaded' }), patrol);
+  assert.equal(leaving.mode === 'loading' && leaving.words, 'Leaving the Cells of the Hollow');
+  assert.deepEqual(next(leaving, { kind: 'loaded' }), outside);
   assert.equal(next({ mode: 'sea' }, out).mode, 'sea', 'only on foot');
 });
 
@@ -176,31 +176,31 @@ test('a sea island’s dungeon is entered from the sea and left back to it, the 
   const inside = { mode: 'foot', node: enter.node } as const;
   assert.deepEqual(next({ mode: 'sea' }, enter), {
     mode: 'loading',
-    words: 'Entering The Caverns of the Sea',
+    words: 'Entering the Caverns of the Sea',
     then: inside,
   });
   const overTheSide = next({ mode: 'landing', chosen: null }, enter);
   assert.deepEqual(
     overTheSide,
-    { mode: 'loading', words: 'Entering The Caverns of the Sea', then: inside },
+    { mode: 'loading', words: 'Entering the Caverns of the Sea', then: inside },
     'the Playlist',
   );
   const surface = { kind: 'surface', name: 'The Caverns of the Sea', fell: false } as const;
   const atSea = { mode: 'sea' } as const;
-  assert.deepEqual(next(inside, surface), { mode: 'loading', words: 'Leaving The Caverns of the Sea', then: atSea });
+  assert.deepEqual(next(inside, surface), { mode: 'loading', words: 'Leaving the Caverns of the Sea', then: atSea });
   assert.deepEqual(next(inside, { ...surface, fell: true }), {
     mode: 'loading',
-    words: 'Your company fell. Leaving The Caverns of the Sea',
+    words: 'Your company fell. Leaving the Caverns of the Sea',
     then: atSea,
   });
   assert.deepEqual(next(atSea, surface), atSea);
 });
 
 test('a company that falls in an Abyss run is taken out to its entrance, the veil saying so', () => {
-  const words = 'Your company fell. Leaving The Halls of the Saltgrass Downs';
-  const out = { mode: 'loading', words, then: { mode: 'foot', node: 'saltgrass-downs' } };
-  const happening = { kind: 'wiped', node: 'saltgrass-downs', name: 'The Halls of the Saltgrass Downs' } as const;
-  assert.deepEqual(next({ mode: 'foot', node: 'saltgrass-downs--dungeon-1' }, happening), out);
+  const words = 'Your company fell. Leaving the Halls of the Hollow';
+  const out = { mode: 'loading', words, then: { mode: 'foot', node: 'hollow' } };
+  const happening = { kind: 'wiped', node: 'hollow', name: 'The Halls of the Hollow' } as const;
+  assert.deepEqual(next({ mode: 'foot', node: 'hollow--dungeon' }, happening), out);
   assert.deepEqual(next({ mode: 'sea' }, happening), { mode: 'sea' });
 });
 
@@ -209,29 +209,7 @@ test('the player is on the sea while sailing or choosing where to land, never on
   assert.equal(onTheSea(sea), true);
   assert.equal(onTheSea({ mode: 'landing', chosen: null }), true);
   assert.equal(onTheSea({ mode: 'foot', node: 'overlook-social' }), false);
-  assert.equal(onTheSea(arriving('saltgrass-downs', 'The Saltgrass Downs')), false, 'a trip from land to land');
+  assert.equal(onTheSea(arriving('hollow', 'The Hollow')), false, 'a trip from land to land');
   assert.equal(onTheSea(next({ mode: 'foot', node: 'overlook-social' }, { kind: 'return-to-ship' })), false);
   assert.equal(onTheSea({ mode: 'story' }), false);
-});
-
-test('through a passage’s mouth, or by a lamp’s Home, the way between zones plays in place of the veil', () => {
-  const zone: Flow = { mode: 'foot', node: 'passage-zone-3' };
-  const passing = next(zone, { kind: 'onward', node: 'passage-zone-7' });
-  assert.deepEqual(passing, { mode: 'passing', then: { mode: 'foot', node: 'passage-zone-7' } });
-  assert.deepEqual(next(passing, { kind: 'loaded' }), { mode: 'foot', node: 'passage-zone-7' });
-  const home = next(zone, { kind: 'home', node: 'saltgrass-downs' });
-  assert.deepEqual(next(home, { kind: 'loaded' }), { mode: 'foot', node: 'saltgrass-downs' });
-  assert.deepEqual(next({ mode: 'sea' }, { kind: 'onward', node: 'passage-zone-7' }), { mode: 'sea' }, 'only on foot');
-  assert.equal(next(passing, { kind: 'shut', why: 'Shut.' }).mode, 'loading', 'a room shut on the way sends them back');
-  assert.equal(onTheSea(passing), false);
-});
-
-test("across from one of an island's patrol zones to another, the way between them passing as a passage's does", () => {
-  // Two patrol zones of one island, the glade and the grove, as the bake writes a crossing between them.
-  const crossing = next({ mode: 'foot', node: 'glade' }, { kind: 'cross', node: 'grove', name: 'The Grove' });
-  assert.deepEqual(crossing, { mode: 'passing', then: { mode: 'foot', node: 'grove' } });
-  assert.deepEqual(next(crossing, { kind: 'loaded' }), { mode: 'foot', node: 'grove' });
-  assert.deepEqual(next({ mode: 'sea' }, { kind: 'cross', node: 'grove', name: 'The Grove' }), {
-    mode: 'sea',
-  });
 });

@@ -3,21 +3,15 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import course from '../../../content/testground/course.json' with { type: 'json' };
-import { LocalRoom } from '../network/localRoom.ts';
 import { ASKS } from '../network/gearMessages.ts';
-import type { GearMessage, Snapshot } from '../network/roomConnection.ts';
-import type { Cards } from '../player/cards.ts';
-import { type Dress, plainDress } from '../player/dressing.ts';
 import { KINDS } from '../player/gear.ts';
-import { type Action, BINDS, type InputFrame } from '../player/input.ts';
-import { newPlayer } from '../player/player.ts';
-import { Walker } from '../player/walker.ts';
+import { BINDS } from '../player/input.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { startMovementRules } from '../rules/movementRules.ts';
 import { SPELLS } from '../network/artMessages.ts';
-import { Fighting } from './fighting.ts';
-import { PlayerFight } from './playerFight.ts';
 import { fingersOn, onPhone } from '../player/fingersForTests.ts';
+import type { Fighting } from './fighting.ts';
+import { controls, playerFights } from './playerFightForTests.ts';
 
 const built = (name: string) =>
   readFile(builtFile(new URL(`../../../target/wasm32-unknown-unknown/release/${name}.wasm`, import.meta.url)));
@@ -25,110 +19,7 @@ const compiled = new WebAssembly.Module(await built('room_wasm'));
 const movement = await startMovementRules(await built('movement_wasm'));
 movement.setCourse(course.blocks);
 const TICK = movement.tickSeconds;
-
-/** A frame with these actions held, and those pressed this frame, the pointer held. */
-function controls(held: Action[] = [], pressed: Action[] = []): InputFrame {
-  return {
-    held: (action) => held.includes(action) || pressed.includes(action),
-    pressed: (action) => pressed.includes(action),
-    released: () => false,
-    lookX: 0,
-    lookY: 0,
-    wheel: 0,
-    locked: true,
-  };
-}
-
-/** The player with a sword drawn (or `right`, once the room's gear wears it) in a fight in a room in the page, standing
- *  at `start` (the course's own), the first person's hands standing in: each frame's button, pose, pace and spare are
- *  kept, what the forge warms, and the room's last word on the gear. */
-function fightingPlayer(
-  right: string | null = 'sword_iron',
-  start: { readonly x: number; readonly y: number } = course.start,
-) {
-  type State = { right?: string | null; pose?: unknown; pace?: unknown; spare?: unknown };
-  type Shown = {
-    attackPressed: boolean;
-    aimHeld: boolean;
-    right: unknown;
-    pose: unknown;
-    pace: unknown;
-    spare: unknown;
-    way: number | null;
-  };
-  const shown: Shown[] = [];
-  const said: { gear: GearMessage | null } = { gear: null };
-  const loads = { count: 0 };
-  const hands = {
-    strokes: () => 0,
-    swing: null,
-    muzzle: null,
-    cancel: () => undefined,
-    loaded: () => (loads.count += 1),
-    update: (_seconds: number, button: { attackPressed: boolean; aimHeld?: boolean }, state: State) => {
-      const { right = null, pose = null, pace = null, spare = null } = state;
-      // The way, 1 to 6, the hands draw a swing begun now: their share of DFO's six, as the walker sets it.
-      const way = button.attackPressed ? Math.floor(hands.strokes() * 6) + 1 : null;
-      shown.push({
-        attackPressed: button.attackPressed,
-        aimHeld: button.aimHeld ?? false,
-        right,
-        pose,
-        pace,
-        spare,
-        way,
-      });
-    },
-  } as unknown as ConstructorParameters<typeof Walker>[2];
-  const warmed: { right: string | null; glow: unknown; owner: unknown }[] = [];
-  const forge = {
-    frames: () => 4,
-    draws: () => true,
-    warm: (dress: Dress, _anims: unknown, glow: unknown, owner: unknown) =>
-      warmed.push({ right: dress.outfit.right, glow, owner }),
-    walking: () => null,
-    pump: () => undefined,
-    card: () => null,
-  } as unknown as Cards;
-  const dress = plainDress('human', 0.3);
-  const you = { id: 1, x: 0, y: 0, z: 0, facing: 0, dress, anim: 'idle', frame: null, spin: false };
-  you.dress = { ...dress, outfit: { ...dress.outfit, right, drawn: true } };
-  const walker = new Walker(newPlayer(movement, start.x, start.y), you, hands, forge);
-  let fight: Fighting | null = null;
-  const room = LocalRoom.open(
-    compiled,
-    start,
-    course.blocks,
-    (snapshot: Snapshot) => fight?.receive(snapshot),
-    (gear) => (said.gear = gear),
-  );
-  // Every input the page sends the room, counted.
-  const sent = { count: 0 };
-  const send = room.send.bind(room);
-  room.send = (bytes) => {
-    sent.count += 1;
-    send(bytes);
-  };
-  const rules = startCombatRules(compiled);
-  rules.setCourse(course.blocks);
-  const fighting = new Fighting(rules, room);
-  fight = fighting;
-  room.pump(TICK);
-  const player = new PlayerFight(fighting, rules, walker);
-  const steps = fighting.steps(movement);
-  let clock = 0;
-  const frame = (
-    input: InputFrame,
-    bearer: { readonly charged: boolean } | null = null,
-    running = true,
-    seconds = TICK,
-  ) => {
-    clock += seconds;
-    const asked = { running, hands: true, markOf: () => null, zoomOf: () => 1, bearer };
-    return player.frame(input, steps, seconds, clock, asked);
-  };
-  return { fighting, walker, shown, frame, said, warmed, loads, sent };
-}
+const fightingPlayer = playerFights(compiled, movement);
 
 test("the other loadout's weapon is composed ahead of a swap, for the figure and for the hands", () => {
   const { walker, shown, frame, warmed } = fightingPlayer();
@@ -447,6 +338,16 @@ test('the click that draws the weapon swings it too: one click with it put away,
     shown.some((each) => each.attackPressed),
     'the first person swings',
   );
+});
+
+test('a swing pressed while a life skill is worked draws no weapon: put away, it stays away after', () => {
+  const { walker, frame } = fightingPlayer();
+  walker.you.dress = { ...walker.you.dress, outfit: { ...walker.you.dress.outfit, drawn: false } };
+  frame(controls());
+  frame(controls(['swing'], ['swing']), null, true, TICK, false, true);
+  for (let ticks = 0; ticks < 5; ticks += 1) frame(controls(['swing']), null, true, TICK, false, true);
+  frame(controls());
+  assert.equal(walker.you.dress.outfit.drawn, false, 'still put away once the act ends');
 });
 
 test('on a phone a finger held draws a bow, aimed, and its lift looses it; a tap looses at once', () =>

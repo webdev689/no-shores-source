@@ -128,6 +128,7 @@ impl Dungeon {
     fn landmark_rooms(&self) -> Vec<usize> {
         let mut along: Vec<usize> = (0..self.rooms.len())
             .filter(|&room| room != self.way_in.room && room != self.end && !self.vaults.contains(&room))
+            .filter(|&room| !self.set_apart(room))
             .collect();
         along.sort_by_key(|&room| (self.rooms[room].walk, room));
         let last = along.len().saturating_sub(1);
@@ -277,11 +278,12 @@ impl Dungeon {
         Placed { landmark, room, cells: self.covered(spot), origin, turns: spot.turns, solids, glows }
     }
 
-    /// Whether a cell lies under a landmark, or in a mission's pit (`pit.rs`).
+    /// Whether a cell lies under a landmark, in a mission's pit (`pit.rs`) or under a chamber's piece (`chamber.rs`).
     #[must_use]
     pub fn under_landmark(&self, cell: usize) -> bool {
         self.landmarks.iter().any(|placed| placed.cells.contains(&cell))
             || self.pit.as_ref().is_some_and(|pit| pit.cells.contains(&cell))
+            || self.chamber.as_ref().is_some_and(|chamber| chamber.cells.contains(&cell))
     }
 
     /// The pillars a landmark's footprint stands in place of: every one whose box meets it.

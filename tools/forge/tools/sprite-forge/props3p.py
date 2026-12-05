@@ -1,28 +1,36 @@
 """The placed people's props (people.py): what a pose sets out or holds that is no garment and no weapon, each built in
 its own frame and laid by the matrix its pose gives (`props`): a stool or a chest to sit on, a cane, a tray of cups,
 a yoke with its pails, a juggler's balls, an anvil and a smith's hammer, a broom, a snake charmer's basket, a bowl, a
-bottle and a book; and the player's healing flask (quaff.py).
+bottle and a book; the player's healing flask (quaff.py); and the life skills' tools in the player's hands, each the
+first person's own model (lifetools.py) at its own size: the Wood-Axe (felling.py), the Pick-Axe (quarrying.py), the
+Sickle (reaping.py) and the Fishing Rod, straight and bowed under a fish (angling.py).
 
 Each frame's origin and up: the stool, the chest, the anvil and the basket stand on the ground at their origin; the
 cane and the broom rise from their foot along +Z; the tray lies on its palm; the yoke sits on the nape, along X; the
 hammer is held at its grip, its haft up +Z; the balls wheel about their middle in the XZ plane; the bowl and the
-bottle stand on their foot, +Z up; the book lies open on its spine's foot, its pages up +Z and their tops along +Y."""
+bottle stand on their foot, +Z up; the book lies open on its spine's foot, its pages up +Z and their tops along +Y; a
+tool is held at its origin, rising up +Z, its working side (the axe's edge, the pick's point, the sickle's hook, the
+rod's bow) +X."""
+import json
 import math
+import os
 
 from mathutils import Matrix
 
+import lifetools
 import materials
 from shapes import ellipsoid, loft, plate, tube_path
 
+SPECS = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'specs')
 LAYERS = ('stool', 'chest', 'cane', 'tray', 'yoke', 'balls', 'anvil', 'hammer', 'broom', 'snake_basket', 'bowl',
-          'bottle', 'book', 'flask')
+          'bottle', 'book', 'flask', 'woodaxe', 'pickaxe', 'sickle', 'rod', 'rod_bent')
 
 
 def materials_():
     """The props' own materials, by name (each graded in its own light, as an instrument is)."""
     return ('prop_wood', 'prop_darkwood', 'prop_iron', 'prop_pewter', 'prop_wicker', 'prop_straw', 'prop_snake',
             'prop_red', 'prop_yellow', 'prop_blue', 'prop_rope', 'prop_glass', 'prop_leather', 'prop_paper',
-            'prop_flaskglass', 'prop_draught')
+            'prop_flaskglass', 'prop_draught', 'prop_steel', 'prop_cane', 'prop_cord')
 
 
 def palette():
@@ -42,6 +50,9 @@ def palette():
             'prop_leather': p('prop_leather', (0.28, 0.08, 0.05), rough=0.7, spec=0.2),
             'prop_paper': p('prop_paper', (0.72, 0.66, 0.5), rough=0.95, spec=0.05),
             'prop_flaskglass': p('prop_flaskglass', (0.55, 0.6, 0.62), rough=0.1, spec=0.8),
+            'prop_steel': p('prop_steel', (0.42, 0.42, 0.44), metal=0.8, rough=0.3),
+            'prop_cane': p('prop_cane', (0.36, 0.24, 0.11), rough=0.6, spec=0.3),
+            'prop_cord': p('prop_cord', (0.09, 0.05, 0.03), rough=0.95, spec=0.05),
             'prop_draught': _lit(p('prop_draught', (0.6, 0.03, 0.02), rough=0.3), (0.9, 0.08, 0.04), 1.5)}
 
 
@@ -165,6 +176,65 @@ def flask(M):
     cork = loft('flask_cork', (0, 0, 0.145), (0, 0, 0.165), [(0, 0.012, 0.012), (1, 0.013, 0.013)], M['prop_wood'],
                 subsurf=0)
     return [belly, neck, cork]
+
+
+# each tool's materials by lifetools.py's numbers: its iron, bright as the first person's is graded onto a blade's
+# steel, so a small head still reads, and its wood; the rod's iron, cane, cord and the line on its spool, dark as the
+# cord
+IRON_WOOD = ('prop_steel', 'prop_wood')
+ROD_MATS = ('prop_steel', 'prop_cane', 'prop_cord', 'prop_cord')
+ROD_BOW = 0.5   # the rod's bend under a fish (lifetools.py `bend`), as the first person's bows at the bite and the haul
+
+
+def _fitted(archive):
+    """An archive's fitted shape (specs/<archive>-shape.json), its records' own left out: the numbers the first person
+    draws its tool over."""
+    table = json.load(open(os.path.join(SPECS, f'{archive}-shape.json')))
+    table.pop('records', None)
+    return table
+
+
+def _tool(name, made, M, mats):
+    """A tool as lifetools.py makes it (vertices, triangles, each triangle's material by number), one object in its own
+    frame, each number's material named in `mats`."""
+    import bpy
+    from body import rest_attr
+    v, t, m = made
+    used = sorted(set(m.tolist()))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(v.tolist(), [], t.tolist())
+    for k in used:
+        me.materials.append(M[mats[k]])
+    me.polygons.foreach_set('material_index', [used.index(k) for k in m.tolist()])
+    me.update()
+    rest_attr(me)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return [ob]
+
+
+def woodaxe(M):
+    """The Wood-Axe: its felling head on the battleaxe's fitted haft, as the first person draws it (fptools.py)."""
+    return _tool('woodaxe', lifetools.wood_axe(_fitted('WEAPON08')), M, IRON_WOOD)
+
+
+def pickaxe(M):
+    """The Pick-Axe over the warhammer's fitted haft, as the first person draws it (fptools.py)."""
+    return _tool('pickaxe', lifetools.pick_axe(lifetools.pick_from_hammer({**lifetools.HAMMER, **_fitted('PICKAXE')})),
+                 M, IRON_WOOD)
+
+
+def sickle(M):
+    return _tool('sickle', lifetools.sickle(lifetools.SICKLE), M, IRON_WOOD)
+
+
+def rod(M):
+    """The Fishing Rod held at its grip, with no line: the game runs the line from its tip to the float."""
+    return _tool('rod', lifetools.rod(lifetools.ROD), M, ROD_MATS)
+
+
+def rod_bent(M):
+    return _tool('rod_bent', lifetools.rod({**lifetools.ROD, 'bend': ROD_BOW}), M, ROD_MATS)
 
 
 BOOK = (0.13, 0.19, 12)   # a leaf's width and height, and how far each half rises from flat (degrees)

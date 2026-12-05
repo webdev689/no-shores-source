@@ -10,8 +10,7 @@ use room::horses::HorseSeen;
 
 #[test]
 fn horses_cross_in_their_snapshot_whole_and_none_is_sent_while_none_stands() {
-    let none = crate::public_wire_tests::public();
-    let plain = Snapshot { public: None, ..crate::protocol_tests::snapshot(&[], &[], (&[], &[], &[]), &none) };
+    let plain = crate::protocol_tests::snapshot(&[], &[], (&[], &[], &[]));
     let standing =
         HorseSeen { player: 7, at: [2_332_758.5, 1_815_885.25, 28.5], facing: 1.25, galloping: false, called: true };
     let coming =

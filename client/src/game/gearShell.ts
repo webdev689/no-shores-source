@@ -52,6 +52,10 @@ export const PHONE_VIEW = { width: 600, height: 480 } as const;
 /** Under this wide, as on a phone, the banner's Aurem stands under its words, not beside them. */
 const NARROW_BANNER = 560;
 
+/** The room the phone's strip of tabs is given, and the gap between its tabs. */
+export const STRIP_ROOM = 'gear-tabs-room';
+const STRIP_GAP = 4;
+
 /** The id of a tab's press. */
 export const tabId = (tab: Tab): string => `tab-${tab}`;
 
@@ -157,11 +161,15 @@ function stripNode(ui: Interface, chosen: string, marked: (tab: Tab) => boolean)
     ...TABS.map((tab) => Math.ceil(ui.renderer.measure(TAB_PRESSES[tab].label.toUpperCase(), 1)) + 2 * PHONE_SIDE),
   );
   turnStrip(ui, 'gear-tabs', TABS.includes(chosen as Tab) ? tabId(chosen as Tab) : null);
-  return {
+  // The strip ends on a whole tab within the room the top line leaves it (as last laid), so no tab's name is cut at
+  // its end, under the BETA mark or the account's.
+  const room = ui.boxOf(STRIP_ROOM)?.width;
+  const whole = room === undefined ? TABS.length : Math.max(1, Math.floor((room + STRIP_GAP) / (each + STRIP_GAP)));
+  const strip: Node = {
     id: 'gear-tabs',
-    width: 'grow',
+    width: whole >= TABS.length ? 'grow' : whole * (each + STRIP_GAP) - STRIP_GAP,
     scroll: 'across',
-    gap: 4,
+    gap: STRIP_GAP,
     children: [
       ...TABS.map((tab): Node => {
         const { label, later } = TAB_PRESSES[tab];
@@ -194,6 +202,7 @@ function stripNode(ui: Interface, chosen: string, marked: (tab: Tab) => boolean)
       ...scrollFades(ui, 'gear-tabs', [tabId(TABS[0] as Tab), tabId(TABS[TABS.length - 1] as Tab)], true),
     ],
   };
+  return { id: STRIP_ROOM, width: 'grow', children: [strip] };
 }
 
 /** The player's banner, after Destiny's: their emblem drawn to its width at four times its small cells, their name, the

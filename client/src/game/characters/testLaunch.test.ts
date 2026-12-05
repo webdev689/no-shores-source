@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { QUESTS } from '../quests/questBook.ts';
 import type { NodeInfo } from '../worldData.ts';
 import { characterMarked, keepTestRun } from './characterMark.ts';
 import { endWalk, enteringCopy, walkRoom, walking } from './storyWalk.ts';
 import { type StandingIn, enterTestRun, walkKept } from './testLaunch.ts';
+
+/** The first story quest's place among the quests, as the room counts them (from 1). */
+const STORY = QUESTS.findIndex((quest) => quest.id === 'under-the-downs') + 1;
 
 const storeOf = (kept: Record<string, string> = {}) => ({
   kept,
@@ -13,8 +17,8 @@ const storeOf = (kept: Record<string, string> = {}) => ({
 });
 // The world's nodes as the game holds them: a city's social space is its landmass's alone (`socialNode`), never here.
 const NODES = [
-  { id: 'pearl-tomb', kind: 'patrol' },
-  { id: 'saltgrass-downs', kind: 'patrol' },
+  { id: 'pearl-tomb', kind: 'field' },
+  { id: 'underbough', kind: 'social' },
 ] as NodeInfo[];
 
 /** The watch over a tab kept for `room`, the player standing as `standing` says, a second a look. */
@@ -33,7 +37,7 @@ function watching(room: string | null) {
       intoRun: (node, run) => asked.push(`run ${node.id} ${run}`),
       toBreach: (run) => asked.push(`breach ${run}`),
       toPlace: (node) => asked.push(`place ${node}`),
-      story: () => ({ quest: 1, task: 3, counts: [], done: [], choices: [], at: null }),
+      story: () => ({ quest: STORY, task: 3, counts: [], done: [], choices: [], at: null }),
     },
     () => left++,
     { every: (work) => ((look = work), () => (stopped = true)), now: () => now },
@@ -68,7 +72,7 @@ test('a playlist test run is gone into once on foot, asked again while refused, 
 });
 
 test('a Breach test goes to its gate, its zone copy counting as the test; nothing without a test kept', () => {
-  const run = 'node-saltgrass-downs--breach-hard--test-ab12cd34';
+  const run = 'node-underbough--breach-hard--test-ab12cd34';
   const watch = watching(run);
   watch.tick([]);
   assert.deepEqual(watch.asked, [`breach ${run}`], 'at sea too, the way to the gate is asked');

@@ -41,8 +41,8 @@ it for paths, many times a second. It is DFO's own navmesh, Recast and Detour in
 steps and numbers, which were project-final's ([[Pick - project-final AI]]). A course's room bakes one over its
 course and 30 m of ground about it (a course laid over open sea, its blocks' tops alone); a node's room over a 70 m
 square of its own land by its first spawn, where its garrison stands ([[Enemies]]), one more 70 m square round each
-place a house's road stands a group at ([[Quests]]), and one round a Breach's gate's hollow, 47 m each way of its
-middle, where its patrol zone stands one ([[Breaches]]), each among the boxes of its layout inside it, which its node
+place a house's quest stands a group at ([[Quests]]), and one round a Breach's gate's hollow, 47 m each way of its
+middle, where its zone stands one ([[Breaches]]), each among the boxes of its layout inside it, which its node
 file holds; a dungeon's room over the whole dungeon ([[Dungeons]]). Each foe finds its way on the mesh that holds its
 post, or with none the one whose square holds where it stands, and on the node's own otherwise; a gate's foe on its
 gate's, once it is baked. Its [[Foes]] find their way and their firing spots by it, and climb and drop where its links
@@ -64,8 +64,10 @@ say.
 2. **Walkable floor.** The top of each solid span is floor where a body has 1.8 m of headroom and the slope (on the
    ground, measured from the cells either side) is 0.7 or less: the ground under a roof and a deck's top over it
    alike, so floors stand over each other, joined by stairs and ramps. Floor links to the floor beside it within a step
-   (0.5 m, two voxels). The floor is then eroded by the body's radius (0.35 m), so a path's centre keeps clear of
-   every wall and drop.
+   (0.5 m), in voxels (two) and in the two floors' own heights, which each span keeps unrounded: rounded up to
+   voxels, floors 0.51 m apart can lie two voxels apart, as a step's do, though the [[Movement]] rules walk no body up
+   between them. The floor is then eroded by the body's radius (0.35 m), so a path's centre keeps clear of every wall
+   and drop.
 3. **Regions.** A watershed over each cell's distance from the floor's edge splits the floor into rooms and runs
    of corridor. Slivers under 2 m² join their largest neighbour. No region takes, by growing or merging, a cell
    over, under, beside or diagonally beside one of its own that no walk joins it to (a diagonal one is joined only
@@ -74,8 +76,9 @@ say.
    outline stays a plain loop and the two floors meet by an edge (`regions.rs`). Only the largest part a walk or a link
    joins is kept: a block's top that neither a step nor a link reaches is dropped. Over open sea (`bake_over_sea`) the
    water is no floor, so no ground joins the blocks' tops: every part of 4 m² or more is kept, as a ship's decks are. An
-   anchored bake keeps instead the part joined to the floor nearest a point it is given, the way in of a dungeon, whose
-   rock stands as walls 10 m tall with flat tops larger than its floor. A dungeon bakes in cells of 0.4 m, an eighth
+   anchored bake keeps instead the parts joined to the floor nearest each point it is given, the way in of a dungeon
+   and the way out of each of its great spaces, whose rock stands as walls 10 m tall with flat tops larger than its
+   floor; no way joins the parts, so no foe crosses a great space. A dungeon bakes in cells of 0.4 m, an eighth
    of its own, so every wall of it lies on a cell's edge and the bake holds a third of the columns 0.25 m would. Its
    terrain is each column's lowest floor, a flight's slope (0.625, under the 0.7 walked) where it is one; the rock
    between a storey's ceiling and the floor over it stands as a block with a bottom, so the storey under is walked
@@ -200,21 +203,15 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   gate (its Waking's foes stand and think on it, and its Ravagers climb down off their perches by it, baked from the
   room's first ticks), each with only the
   boxes that reach into it. Elsewhere a node has no mesh, so a foe leashed there gives up a fight with one more than
-  14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's, a defence's,
-  a puzzle's, an unseen step's watch, an escort's ambush, a foes' site's, a territory's among them: [[Enemies]],
-  "Territories and runs") is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms
-  of work in all natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own
-  square holds all the step stands things in, it is used instead. A larger square
-  would hold more of a node, at a bake's cost. A zone that holds public events also bakes a rectangle round each of its
-  grounds and joins it to the node's square as a part of one mesh: a path runs within one part, never from one to
-  another, and a point is placed on whichever part has it nearest ([[Public Events]], with what it adds to the room's
-  open).
+  14 m from it ([[A Foe Gives Up Only When the Player Is Far Away]]). Each place's square (a kill group's or a tail's
+  alarm) is baked the first time it is needed and kept, a slice a tick and one at a time (some 150 ms of work in all
+  natively, over some 45 ticks), what waits on it standing the tick it is whole; where the node's own square holds all
+  the step stands things in, it is used instead. A larger square would hold more of a node, at a bake's cost.
 - An underside between 1.75 and 1.8 m over a floor rounds up to 2 m, so the mesh may run a path under it that a body
   stoops for; within a voxel.
 - A path's corners can sit a little off the shortest way where the lattice cuts a poly thin.
 - Of the floor a body stands on within a metre of a dungeon's solids, the mesh finds a way to 98% or more in each
-  dungeon (the patrols' nine, the 18 Elite Dungeons and four passage dungeons of chalk and barrow,
-  `dungeon_room_tests`): what is left are
+  dungeon (eighteen laid by seeds in the six styles and the 18 Elite Dungeons, `dungeon_room_tests`): what is left are
   rock-to-wall gaps of 0.7 to 0.95 m, which the 0.4 m cell cannot open, and pockets more than 0.8 m off the mesh,
   where a foe walks the last stretch straight.
 - The nearest point does not check a line of sight, so behind a thin wall it may answer the far side.
@@ -223,10 +220,10 @@ climbing after them, is fingerprinted natively (`crates/room-wasm/src/climb_door
   90 and 100 ms, its links some 6 ms of that natively; a node's 70 m square in 85 to 95 ms natively, and 115 ms in
   WebAssembly; an open field 200 m across in about 0.9 and 1.2 s, needing some 170 MB while it bakes.
 - A node's room bakes every box inside its square, links and all: its layout's, and its city's where any reach in
-  (a social space's). Its links' tries step bodies through the movement rules' grid of blocks. On the
-  Saltgrass Downs, its square moved to where its boxes stand thickest (1,093 of them), the room opens natively in
-  about 168 ms bare and 202 ms among its boxes
-  (`cargo test --release -p room --test near_blocks -- --ignored --nocapture` prints it).
+  (a social space's). Its links' tries step bodies through the movement rules' grid of blocks. On continent
+  1's most built node, its square moved to where its boxes stand thickest, how long the room takes to open natively,
+  bare and among its boxes, is unchecked (`cargo test --release -p room --test near_blocks -- --ignored --nocapture`
+  prints it).
 - A link is tried only from the highest floor beside a block's side, and off a block's top only where nothing stands
   over its edge. So a floor under a deck or a roof gets no link onto a block beside it, and its foes go round.
 - A link crosses one side. A wall too thin to stand on is crossed only where it is vaulted (1.2 m high and 0.8 m

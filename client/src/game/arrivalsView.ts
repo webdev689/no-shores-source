@@ -363,7 +363,12 @@ export class ArrivalsView {
       if (arrival && !coming && tick >= arrival.drops) {
         coming = { kind: arrival.kind, lands: arrival.lands, landed: null };
         this.coming.set(id, coming);
-        const cue = { [BRINGER.crown]: 'amb.ice.crack', [BRINGER.below]: 'step.wood' }[arrival.kind] ?? 'story.whoosh';
+        const cues: Record<number, string> = {
+          [BRINGER.crown]: 'amb.ice.crack',
+          [BRINGER.below]: 'step.wood',
+          [BRINGER.way]: 'step.stone',
+        };
+        const cue = cues[arrival.kind] ?? 'story.whoosh';
         sounds.push({ cue, at: feet });
       }
       // Where it landed: it may run off at once, and its dust stays.

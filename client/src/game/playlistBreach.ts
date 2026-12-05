@@ -3,7 +3,7 @@
 // after how long, its revives, what it drops (its armour's Prestige at the tier) and pays, and the base its Launch asks
 // of the finder. Nothing here judges a rule: the finder and the run's gate do.
 import type { BreachPlan } from './breachPlan.ts';
-import { inSentence } from './breachWords.ts';
+import { inSentence } from '../inSentence.ts';
 import { type PlaylistEntry, dropsWords, lockWords } from './playlistWords.ts';
 
 /** Why the finder refuses a character below a tier's level, in its own words (server/accounts/finding.ts). */

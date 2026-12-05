@@ -3,6 +3,7 @@
 // the Shipwright's modules (harbour/harbourPage.ts) in his keeper's frame; and the bounty board's title, whose screen
 // the menu builds with the board's clock (bountyBoard.ts).
 import { DECORATE_TITLE } from './decor/decoratePage.ts';
+import { DOOR_TITLE } from './decor/homeDoors.ts';
 import type { Node } from '../ui/node.ts';
 import { BOARD_TITLE } from './bountyBoard.ts';
 import type { Station } from './gearScreen.ts';
@@ -18,7 +19,7 @@ import type { HullBuild } from './shipPanel.ts';
  *  ship chosen (`chosen`, moved by `choose`) and each hull's build (`builds`). */
 export function stationPage(
   context: MenuContext,
-  view: Exclude<Station, 'board' | 'decorate'>,
+  view: Exclude<Station, 'board' | 'decorate' | 'door'>,
   builds: readonly HullBuild[] | null = null,
   chosen: readonly [string, number | null] = ['shipyard', null],
   choose: (part: string, hull: number | null) => void = () => undefined,
@@ -39,4 +40,6 @@ export const stationTitle = (view: Station): string =>
       ? HARBOURMASTER
       : view === 'decorate'
         ? DECORATE_TITLE
-        : KEEPERS[view].title;
+        : view === 'door'
+          ? DOOR_TITLE
+          : KEEPERS[view].title;

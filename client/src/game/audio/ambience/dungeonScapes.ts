@@ -15,6 +15,9 @@ const UNDER: readonly BedLayer[] = [
   bed('dungeon.torch', 0.3, { breath: 0.15, drive: 'lit' }),
 ];
 
+/** A great space's waterfall, standing where its water falls nearest, the nearer the louder. */
+const FALLS = bed('dungeon.stream', 1.1, { breath: 0.2, at: 'falls', drive: 'falls' });
+
 /** The rock and the water: a drop falling near, stones trickling, rubble and the rock groaning far off. */
 const DRIP = (perMinute: number) => rock('amb.breach.drip', perMinute, [2, 14], [-1.6, 5], [0.15, 0.4], { near: 2 });
 const STONES = (perMinute: number) => rock('amb.breach.stones', perMinute, [6, 30], [-1, 6]);
@@ -89,13 +92,13 @@ const DREAD: readonly Voice[] = [WHISPER(1.2), BONES(0.8), DREAD_MOAN(0.3)];
 const CAVERNS = space(
   'The caverns: the cave air, water running out of sight',
   { seconds: 2.6, corner: 2500, echoes: [0.15, 0.28], send: 0.2 },
-  [bed('breach.cave', 1, { breath: 0.3 }), bed('dungeon.stream', 0.5, { breath: 0.3 }), ...UNDER],
+  [bed('breach.cave', 1, { breath: 0.3 }), bed('dungeon.stream', 0.5, { breath: 0.3 }), ...UNDER, FALLS],
   [DRIP(5), STONES(1.2), RUBBLE(0.5), RATS(0.5), GROAN(0.4), STEPS(0.2), MOAN(0.2), ...DREAD],
 );
 const MINES = space(
   'The mines: close rock, its timbers settling',
   { seconds: 1.3, corner: 3200, echoes: [0.06, 0.12], send: 0.12 },
-  [bed('dungeon.mine', 1, { breath: 0.35 }), bed('breach.cave', 0.3, { breath: 0.3 }), ...UNDER],
+  [bed('dungeon.mine', 1, { breath: 0.35 }), bed('breach.cave', 0.3, { breath: 0.3 }), ...UNDER, FALLS],
   [CREAK(1.8), DUST(1.2), DRIP(2), STONES(1), RUBBLE(0.6), METAL(0.4), RATS(0.6), GROAN(0.4), ...DREAD],
 );
 

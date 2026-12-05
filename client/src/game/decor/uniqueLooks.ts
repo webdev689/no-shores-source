@@ -7,6 +7,7 @@ import unique from '../../../../content/decor/unique.json' with { type: 'json' }
 import { Built, packBuilt, type Point } from '../builtModule.ts';
 import type { Coded } from '../codedModules.ts';
 import type { Material } from '../eventPropsPack.ts';
+import { ANGLER_BUILDS, ANGLER_LAMPS } from './uniqueLooksAngler.ts';
 
 /** A unique piece as its list gives it: its id, name, where it is found, its look in words and its size. */
 export interface UniqueLook {
@@ -553,6 +554,7 @@ const BUILDS: Readonly<Record<string, (built: Built) => void>> = {
     built.ball('iron', [0, 0, 1.07], 0.03, 0);
     for (const side of [-1, 1]) built.run('iron', [side * 0.17, 0, 1.0], [side * 0.26, 0, 0.64], 0.015, 0.015);
   },
+  ...ANGLER_BUILDS,
 };
 
 /** Where a piece's lamps burn, in its own frame: those whose fire lights the room as a lantern's does. */
@@ -560,6 +562,7 @@ export const UNIQUE_LAMPS: Readonly<Record<string, readonly Point[]>> = {
   'votive-rack': [[0, 0, 0.9]],
   'dawn-lantern': [[0, 0, 1.36]],
   'lamplighters-lectern': [[0.27, -0.25, 1.22]],
+  ...ANGLER_LAMPS,
 };
 
 /** A unique piece's own model, packed for the props' drawer at its listed size; none for an id not on the list. */

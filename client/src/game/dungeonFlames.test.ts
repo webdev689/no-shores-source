@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { type Dressing, dressingOf } from './dungeonDressing.ts';
 import { pieceFlames } from './dungeonFlames.ts';
 import { placedLandmarks } from './dungeonLandmarks.ts';
-import { askDungeon, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
+import { askLayout, type DungeonLayout, type StyleKey } from './dungeonLayout.ts';
 import { COLOUR, dungeonMesh } from './dungeonMesh.ts';
 import { type ModuleMesh, type ModulePack, PARTS, placedPoint, readModulePack } from './dungeonModules.ts';
 import { boxModule, FULL_PACKS, packOf, propPlansOf, type Vertex, type Written } from './dungeonPacks.test.ts';
@@ -109,11 +109,13 @@ test("a dungeon's landmark burns the game's fire at each of its flames, where it
       .parts.filter((part) => part.archive === COLOUR.glow)
       .reduce((sum, part) => sum + part.count / 3, 0);
   // Real dungeons whose landmarks stand on the top storey and 16 and 24 m under it.
-  const layouts = [
-    [2, 1],
-    [2, 2],
-    [3, 1],
-  ].map(([patrol, number]) => askDungeon(wasm, `patrol-${patrol}`, 'The Patrol', number ?? 0));
+  const layouts = (
+    [
+      [91_090_765, 'mines'],
+      [40_757_908, 'halls'],
+      [3_925_567_662, 'caverns'],
+    ] as const
+  ).map(([seed, style]) => askLayout(wasm, { seed, style, name: 'Lit' }));
   let landmarks = 0;
   for (const layout of layouts) {
     const dressing = dressingOf(layout, packs, 'temperate', propPlansOf(layout));

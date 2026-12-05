@@ -1,4 +1,4 @@
-//! A patrol's dungeon as a room: the Forge's floor in the dungeon's own frame (x east, y south from its north-west
+//! A dungeon as a room: the Forge's floor in the dungeon's own frame (x east, y south from its north-west
 //! corner, its floor at 0 m), one spawn at the way in, and a navmesh over the whole dungeon kept to the floor joined to
 //! the way in. Its garrison is the Grey Tithe's dungeon garrison standing where the Forge puts foes: its end foe (the
 //! Reeve, a Miniboss, or an Elite Dungeon's own Boss) alone in the end room, and a band in each other room past the
@@ -11,8 +11,7 @@ use crate::dungeon_lines::clear_of;
 use crate::garrison::{DUNGEON, Post, draws_of, index, node_seed, pack_rooms};
 use crate::run::Run;
 use crate::{Floor, NODE_FOES_MOST, PlayerId, Room};
-use ::foes::Rank::{self, Miniboss};
-use ::foes::roster::REEVE;
+use ::foes::Rank;
 use combat::sight::bearing;
 use dungeon::{CELL_M, Dungeon};
 use movement::{Block, Terrain};
@@ -57,7 +56,8 @@ const SOLID_KEPT_M: f64 = 0.02;
 const FREE_MOST_M: f64 = CELL_M / 2.0;
 
 /// A dungeon room's navmesh: over the whole dungeon, its ground's lowest floors, the slabs between its storeys, its
-/// solids and its blocks (an Ascent's pads), kept to the floor the way in stands on, in cells of NAV_CELL_M.
+/// solids and its blocks (an Ascent's pads, the balustrades and the ledges), kept to the floors the way in and each
+/// great space's way out stand on, in cells of NAV_CELL_M: no foe crosses a great space.
 pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section: &Section) -> NavMesh {
     let fold = |pick: fn(f64, f64) -> f64, start: f64, axis: usize| {
         section.ring.iter().fold(start, |kept, corner| pick(kept, corner[axis]))
@@ -102,10 +102,11 @@ pub(crate) fn baked(floor: &Floor, blocks: &[Block], first: (f64, f64), section:
             let first = solids.len() - blocks.len() - ground.solids().len();
             let grid = (NAV_CELL_M, [bounds.min_x, bounds.min_y]);
             crate::dungeon_gaps::open(&mut solids[first..first + ground.solids().len()], ground.solids(), grid);
-            NavMesh::bake_anchored(&solids, &crate::dungeon_bake::Lowest(ground), bounds, &agent, anchor)
+            let anchors: Vec<[f64; 3]> = core::iter::once(anchor).chain(ground.beyond.iter().copied()).collect();
+            NavMesh::bake_anchored(&solids, &crate::dungeon_bake::Lowest(ground), bounds, &agent, &anchors)
         }
         Floor::Flat | Floor::Dark | Floor::Sea(_) | Floor::Land(..) | Floor::Deck(_) | Floor::Island(_) => {
-            NavMesh::bake_anchored(&[], floor, bounds, &agent, anchor)
+            NavMesh::bake_anchored(&[], floor, bounds, &agent, &[anchor])
         }
     }
 }
@@ -122,12 +123,25 @@ fn band_size(cells: usize) -> usize {
     dungeon::posts_for(cells)
 }
 
-/// A gallery's balustrades as blocks, which a body climbs and drops from, as its pads are.
+/// A gallery's balustrades, a great space's ledges and a chamber's climbed pieces (a chapel's dais) as blocks, which a
+/// body climbs and drops from, as its pads are.
 #[must_use]
-pub fn balustrade_blocks(dungeon: &Dungeon) -> Vec<Block> {
-    let block =
-        |&[min_x, min_y, max_x, max_y, bottom, top]: &[f64; 6]| Block { min_x, min_y, max_x, max_y, top, bottom };
-    dungeon.balustrades.iter().map(block).collect()
+pub fn climbed_blocks(dungeon: &Dungeon) -> Vec<Block> {
+    let block = |[min_x, min_y, max_x, max_y, bottom, top]: [f64; 6]| Block { min_x, min_y, max_x, max_y, top, bottom };
+    let ledges = dungeon.spaces.iter().flat_map(|space| &space.ledges);
+    let climbed = dungeon.chamber.iter().flat_map(|chamber| chamber.boxes(dungeon::ChamberStands::Climbed));
+    dungeon.balustrades.iter().chain(ledges).copied().chain(climbed).map(block).collect()
+}
+
+/// Where a fall kills in a dungeon: over each great space, inside its rim of rock, (min x, min y, max x, max y).
+#[must_use]
+pub fn fall_zones(dungeon: &Dungeon) -> Vec<[f64; 4]> {
+    let zone = |space: &dungeon::Space| {
+        let (column, row) = dungeon.squares[space.block];
+        let (west, north) = (column as f64 * dungeon::BLOCK_M, row as f64 * dungeon::BLOCK_M);
+        [west + CELL_M, north + CELL_M, west + dungeon::BLOCK_M - CELL_M, north + dungeon::BLOCK_M - CELL_M]
+    };
+    dungeon.spaces.iter().map(zone).collect()
 }
 
 /// The most of `rooms` (in walk order) whose bands come under `most`, spread evenly along them: the middle of each of
@@ -143,15 +157,17 @@ fn spread(dungeon: &Dungeon, rooms: &[usize], most: usize) -> Vec<usize> {
     Vec::new()
 }
 
-/// The rooms that stand a band, by walk from the way in: every room past the way in's but the end and the hidden vault.
+/// The rooms that stand a band, by walk from the way in: every room past the way in's but the end, the hidden vault and
+/// a great space's.
 /// When their bands and the Reeve would pass `most`, the rooms of the main way first, the most that fit spread evenly
 /// along it; then each vault while foes remain, so its room is guarded; then the others, spread evenly along the walk.
 fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
     let end = dungeon.end();
     let mut rooms: Vec<usize> =
         (0..dungeon.rooms.len()).filter(|&room| room != end && room != dungeon.way_in.room).collect();
-    // Nothing waits in the hidden vault: its walls keep every foe out.
-    rooms.retain(|&room| Some(room) != dungeon.hidden);
+    // Nothing waits in the hidden vault nor in an alcove: their walls keep every foe out; nor in a great space,
+    // crossed on its ledges.
+    rooms.retain(|&room| Some(room) != dungeon.hidden && !dungeon.alcoves.contains(&room) && !dungeon.in_space(room));
     rooms.sort_by_key(|&room| (dungeon.rooms[room].walk, room));
     let size = |room: &usize| band_size(dungeon.rooms[*room].cells.len());
     let on_way = |room: &usize| dungeon.rooms[*room].cells.iter().any(|cell| dungeon.main_way.contains(cell));
@@ -172,23 +188,6 @@ fn band_rooms(dungeon: &Dungeon, most: usize) -> Vec<usize> {
 }
 
 impl Room {
-    /// A patrol's dungeon by its number as its patrol's shared room, its garrison standing at the patrol's island band
-    /// of `levels`, its first clear at Normal paying the day's while it is its island's dungeon of the day: none for a
-    /// number past the patrol's dungeons.
-    #[must_use]
-    pub fn dungeon(patrol: &str, number: usize, levels: Option<(u8, u8)>) -> Option<Self> {
-        if number >= dungeon::PER_PATROL {
-            return None;
-        }
-        let (seed, style) = dungeon::of_patrol(patrol, number);
-        let (name, laid) = (format!("{patrol}--dungeon-{number}"), Dungeon::forge(seed, style));
-        let mut room = Self::laid_dungeon(&name, &laid, levels, (REEVE, Miniboss), Some(Run::today(patrol, number)))?;
-        room.place = Some(gear::gate::Place::PatrolDungeon);
-        room.source = gear::Source::Dungeon;
-        room.island = gear::activities::island_of(patrol).map(|island| island.continent);
-        Some(room)
-    }
-
     /// The room of a laid dungeon: `name` seeds its world, `levels` is its foes' band, `end` the type and rank that
     /// stands alone in its end room, and `run` what its run carries, known before its garrison stands. A Boss's end is
     /// an Elite Dungeon's, which lays its encounters (`encounters.rs`). Gated by its tier alone until its maker says
@@ -211,6 +210,8 @@ impl Room {
         if let Floor::Dungeon(ground) = &room.floor {
             room.finds = crate::finds::Finds::of_dungeon(dungeon, ground, &kept);
             room.finds.breakables = crate::dungeon_ground::breakables::Breakables::of_dungeon(dungeon, ground);
+            let waters = room.dungeon_waters(dungeon);
+            room.gather = crate::gather::Nodes::of_dungeon(&mut room.finds, room.world_seed, &waters);
         }
         if let Some(plan) = plan {
             room.lay_encounters(plan, levels);
@@ -225,8 +226,9 @@ impl Room {
     }
 
     /// A laid dungeon's room before anything stands in it: its floor, the hidden vault's walls standing and what a hit
-    /// breaks known but in the rooms of `unbroken`; `pads` and its balustrades the blocks a body climbs, one spawn at
-    /// the way in facing in, its ways out, its world seeded by `name`, and `run`. None where its floor cannot be made.
+    /// breaks known but in the rooms of `unbroken`; `pads`, its balustrades and ledges the blocks a body climbs, one
+    /// spawn at the way in facing in, its ways out, falls killing over its great spaces, its world seeded by `name`,
+    /// and `run`. None where its floor cannot be made.
     pub(crate) fn dungeon_ground(
         name: &str,
         dungeon: &Dungeon,
@@ -235,18 +237,19 @@ impl Room {
         run: Option<Run>,
     ) -> Option<Self> {
         let floor = Floor::of_dungeon_room(dungeon, unbroken)?;
-        pads.extend(balustrade_blocks(dungeon));
+        pads.extend(climbed_blocks(dungeon));
         let (width, depth) = (dungeon.columns as f64 * CELL_M, dungeon.rows as f64 * CELL_M);
         let ([x, y], [toward_x, toward_y]) = dungeon.arrival();
         let ring = vec![[0.0, 0.0], [width, 0.0], [width, depth], [0.0, depth]];
-        // Its jambs and pillars are its ground's own walls, not blocks a body could climb; its pads and balustrades
-        // are blocks.
-        let mut room = Self::node(floor, pads, Section { ring, spawns: vec![[x, y]], falls_kill: false });
+        // Its jambs and pillars are its ground's own walls, not blocks a body could climb; its pads, balustrades and
+        // ledges are blocks. A long fall kills over its great spaces alone.
+        let section = Section { ring, spawns: vec![[x, y]], falls_kill: false, fall_zones: fall_zones(dungeon) };
+        let mut room = Self::node(floor, pads, section);
         room.facing = bearing([x, y], [x + toward_x, y + toward_y]);
         let ([door_x, door_y], [portal_x, portal_y]) = (dungeon.exit_door(), dungeon.portal_door());
         let (door_z, portal_z) = (dungeon.floor_of(dungeon.way_in.cell), dungeon.floor_of(dungeon.portal.cell));
         room.ways_out = Some(([door_x, door_y, door_z], [portal_x, portal_y, portal_z]));
-        // Shut by its seas alone, as a node with no patrol is; a patrol's own dungeon is gated as its patrol.
+        // Shut by its seas alone, as a node is, until its maker says what place it is.
         room.place = Some(gear::gate::Place::Node);
         room.world_seed = node_seed(name);
         room.foes_most = NODE_FOES_MOST;
@@ -333,15 +336,14 @@ impl Room {
     /// Where `count` foes stand in a room: its free cells nearest its middle on its own storey's floor, each on the
     /// navmesh and a body's radius clear of its rock and solids.
     pub(crate) fn placed(&self, dungeon: &Dungeon, room: usize, count: usize) -> Vec<[f64; 3]> {
-        dungeon
-            .nearest_middle(room, count)
-            .into_iter()
-            .map(|cell| {
-                let [x, y, z] = dungeon.standing_point(cell);
-                let place = [x, y, self.floor.height_under(x, y, z)];
-                self.floor.standing_clear(self.nav.nearest_point(place).unwrap_or(place))
-            })
-            .collect()
+        dungeon.nearest_middle(room, count).into_iter().map(|cell| self.standing_in_cell(dungeon, cell)).collect()
+    }
+
+    /// Where a body stands in a dungeon's `cell`: its middle on the floor under it, the nearest point the mesh holds.
+    pub(crate) fn standing_in_cell(&self, dungeon: &Dungeon, cell: usize) -> [f64; 3] {
+        let [x, y, z] = dungeon.standing_point(cell);
+        let place = [x, y, self.floor.height_under(x, y, z)];
+        self.floor.standing_clear(self.nav.nearest_point(place).unwrap_or(place))
     }
 
     /// A player's chance at the dyes a dungeon's run of this room's content drops as its cache opens, rolled beside
@@ -355,10 +357,11 @@ impl Room {
         kept
     }
 
-    /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear,
-    /// and shuts as the Reeve stands again; a mission's run keeps its fights, and its cache by the boss's post is its
-    /// portal home alone, paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`); and so
-    /// is the Worm's Throat's, whose reward is Saltfang (`saltfang.rs`).
+    /// Each tick: the cache opens as its Reeve's post is cleared, paying every player in the room a dungeon's clear
+    /// and, in a run begun from the region panel, telling their quests a dungeon finished, and shuts as the Reeve
+    /// stands again; a mission's run keeps its fights, and its cache by the boss's post is its portal home alone,
+    /// paying nothing: the mission's reward is paid at its end, with Kerra (`quests.json`); and so is the Worm's
+    /// Throat's, whose reward is Saltfang (`saltfang.rs`).
     pub(crate) fn keep_cache(&mut self) {
         self.keep_mission();
         self.keep_saltfang();
@@ -366,9 +369,9 @@ impl Room {
         let Some(post) = self.garrison.get(cache.post) else { return };
         let open = post.cleared_at.is_some();
         if open && !cache.open {
-            if let Some(run) = self.run.as_mut() {
-                run.won = true;
-            }
+            // A run's first win alone finishes it for a quest: its end post stands again later, and its cache opens
+            // again when it falls.
+            let first_win = self.run.as_mut().is_some_and(|run| !std::mem::replace(&mut run.won, true));
             if self.mission().is_some() || self.throat().is_some() {
                 self.cache = Some(Cache { open, ..cache });
                 return;
@@ -380,12 +383,17 @@ impl Room {
             for player in players {
                 self.pay_cache(player, &cache, level);
                 self.pay_clear(player, level);
+                if first_win && self.run.as_ref().is_some_and(|run| run.region) {
+                    self.tell_quest(player, &gear::quests::Event::Finished);
+                }
                 // Toward the triumphs once a room for each account, however often its cache opens again; after the
                 // pay, so the run's roll at a unique piece leaves the cache's and the clear's rolls as they were.
                 let owner = self.players.get(&player).and_then(|found| found.owner.clone());
                 let counted = self.run.as_mut().map(|run| &mut run.triumphs_counted);
                 if owner.clone().is_some_and(|owner| counted.is_some_and(|counted| counted.insert(owner))) {
                     self.count_run(player);
+                    // A forest dungeon's cache is a quest's drop once a room each, as its run counts.
+                    self.forest_cache_drop(player, false);
                     // A dungeon's dyes' chance, once a room for each account, as its triumphs count.
                     self.find_run_dyes(player);
                 }
@@ -404,7 +412,8 @@ impl Room {
         self.cache = Some(Cache { open, ..cache });
     }
 
-    /// A run won, toward a player's triumphs: its kind, tier, island and Elite Dungeon; and now and then a unique piece
+    /// A run won, toward a player's triumphs: its kind (a playlist's, an Elite Dungeon's, a sea island's, any other
+    /// dungeon's), tier, island and Elite Dungeon; and now and then a unique piece
     /// of furniture, an Abyss one for any dungeon won at Abyss, else an Elite Dungeon's for one won.
     fn count_run(&mut self, player: PlayerId) {
         let Some(run) = self.run.as_ref() else { return };
@@ -412,12 +421,14 @@ impl Room {
             (crate::run::Pays::Playlist { .. }, _) => "playlist",
             (_, gear::Source::Elite | gear::Source::Abyss) => "elite",
             (_, gear::Source::Sea) => "sea",
-            _ => "patrol",
+            _ => "dungeon",
         };
         let place = run.place.clone();
         let mut fields = vec![("kind", kind), ("tier", self.difficulty.name())];
         fields.extend(self.island.map(|island| ("island", island)));
         fields.extend(place.as_deref().map(|place| ("place", place)));
+        let forest = self.forest_hub().map(str::to_owned);
+        fields.extend(forest.as_deref().map(|forest| ("forest", forest)));
         let unique = match (self.difficulty, kind) {
             (gear::Difficulty::Abyss, _) => Some((gear::furniture::UniqueSource::Abyss, gear::furniture::ABYSS_UNIQUE)),
             (_, "elite" | "playlist") => Some((gear::furniture::UniqueSource::Elite, gear::furniture::ELITE_UNIQUE)),
@@ -517,10 +528,17 @@ pub(crate) fn cache_by(floor: &Floor, dungeon: &Dungeon, post: [f64; 3]) -> Opti
 mod answer_tests;
 #[cfg(test)]
 #[path = "dungeon_room_tests.rs"]
-mod dungeon_room_tests;
+pub(crate) mod dungeon_room_tests;
+
+#[cfg(test)]
+#[path = "dungeon_chamber_tests.rs"]
+mod dungeon_chamber_tests;
 #[cfg(test)]
 #[path = "dungeon_storeys_room_tests.rs"]
 mod dungeon_storeys_room_tests;
+#[cfg(test)]
+#[path = "spaces_crossed_tests.rs"]
+mod spaces_crossed_tests;
 
 #[cfg(test)]
 #[path = "unique_sources_tests.rs"]

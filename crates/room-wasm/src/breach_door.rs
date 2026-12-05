@@ -1,5 +1,5 @@
 //! A Breach for its host and its page: a run's room opened from its ask (the Breach, its tier and the minute it
-//! opens), its plan as the page draws it, how far its company has come, the host's words to a patrol's room that
+//! opens), its plan as the page draws it, how far its company has come, the host's words to the zone's room that
 //! stands a Breach's gate (a player launched for a run, a run's company inside, and whether a run's gate has opened),
 //! and what either room's Breach keeps past its life, for its host's storage.
 
@@ -12,8 +12,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
-/// A run's ask: the Breach by the patrol zone its gate stands in, its tier (0 Normal, 1 Hard) and the Unix minute it
-/// opens.
+/// A run's ask: the Breach by the zone its gate stands in, its tier (0 Normal, 1 Hard) and the Unix minute it opens.
 #[derive(Deserialize)]
 struct RunAsked {
     zone: String,
@@ -48,9 +47,10 @@ enum KeptWord {
     },
 }
 
-/// A patrol's Breach's gate stood in its node's room where the bake says the layout stood its module.
-pub(crate) fn stand_gate(room: &mut Room, kind: room::NodeKind, seat: Option<([f64; 3], u8)>) {
-    if let Some((at, quarters)) = seat.filter(|_| kind == room::NodeKind::Patrol) {
+/// A Breach's gate stood in its zone's room where the bake says the layout stood its module: only in the zone a
+/// Breach names, so a module left in another node's layout stands there as scenery alone.
+pub(crate) fn stand_gate(room: &mut Room, id: &str, seat: Option<([f64; 3], u8)>) {
+    if let Some((at, quarters)) = seat.filter(|_| BREACHES.iter().any(|breach| breach.zone == id)) {
         room.open_breach_gate(at, quarters);
     }
 }
@@ -130,7 +130,7 @@ pub fn progress_json() -> String {
     progress.unwrap_or(Value::Null).to_string()
 }
 
-/// The host's word to a patrol's room with a Breach's gate: `player` came launched for a run at its tier. Answers
+/// The host's word to the zone's room with a Breach's gate: `player` came launched for a run at its tier. Answers
 /// whether the room has a gate to hold them.
 pub fn breach_company(player: PlayerId, text: &[u8]) -> bool {
     let Ok(word) = serde_json::from_slice::<RunWord>(text) else { return false };

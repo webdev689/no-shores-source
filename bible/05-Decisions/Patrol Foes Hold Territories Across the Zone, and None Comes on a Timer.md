@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-25
-status: in force
+status: replaced
 ---
 # Patrol Foes Hold Territories Across the Zone, and None Comes on a Timer
 
@@ -28,3 +28,5 @@ Links: [[Enemies]], [[Layouts]], [[Foe Arrivals as Claude Builds Them]].
 The owner's answers on it:
 
 - [[Bosses Stand Larger, Shields Regrow on More Foes, and Land Hides Plates]]
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.

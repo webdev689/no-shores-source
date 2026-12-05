@@ -29,8 +29,10 @@ fn dice(seed: u64) -> Dice {
 #[test]
 fn the_looks_table_lists_every_source_in_its_order() {
     let keys: Vec<String> = looks().iter().map(|source| source["key"].as_str().expect("a key").to_owned()).collect();
+    // A weapon from the water looks as the world's (`looks.rs` reads a source past the table's last as the world's).
     let wanted: Vec<String> = Source::ALL
         .iter()
+        .filter(|source| **source != Source::Fishing)
         .map(|source| serde_json::to_value(source).expect("a key").as_str().unwrap().to_owned())
         .collect();
     assert_eq!(keys, wanted);

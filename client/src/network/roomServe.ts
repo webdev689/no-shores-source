@@ -1,6 +1,7 @@
 // The rooms' worker's side of playing alone (`roomWorker.ts`): each room opened, told and ticked as the game's thread
 // says (`roomThread.ts`), what it sends said back.
 import type { CourseBlock } from '../../../server/roomDoor.ts';
+import type { TrekState } from './forestMessages.ts';
 import { LocalRoom } from './localRoom.ts';
 import type { GearMessage, Snapshot } from './roomConnection.ts';
 import type { PortInfo } from '../rules/watersRules.ts';
@@ -15,11 +16,10 @@ export type Opening =
       readonly at?: readonly [number, number] | undefined;
       readonly seas: number;
     }
-  | { readonly how: 'dungeon'; readonly patrolText: string; readonly number: number; readonly seas: number }
-  | { readonly how: 'run'; readonly ask: string; readonly patrolText: string }
-  /** A passage zone's room from its ask (`open_passage`'s JSON: the island, the week, the zone, the route, the
-   *  minute). */
-  | { readonly how: 'passage'; readonly ask: string }
+  | { readonly how: 'run'; readonly ask: string; readonly nodeText: string }
+  /** A block of a hub town's forest's room from its ask (`open_forest`'s JSON: the hub town, the week, the depth,
+   *  the route, the minute); with `trek`, the character comes into it on that trip, as one ridden there would. */
+  | { readonly how: 'forest'; readonly ask: string; readonly trek?: TrekState | undefined }
   | { readonly how: 'breach'; readonly ask: string }
   | {
       readonly how: 'sea';
@@ -128,20 +128,29 @@ export type FromRooms =
   | { readonly kind: 'word'; readonly id: number; readonly word: string }
   | { readonly kind: 'lost'; readonly id: number; readonly error: string };
 
-/** A passage zone's ask's zone, whichever its route and minute. */
-function zoneOf(ask: string): string {
-  const { island, week, zone } = JSON.parse(ask) as { island?: string; week?: number; zone?: number };
-  return `${island}-w${week}-z${zone}`;
+/** The forest's block an opening's ask names, whichever its route and minute; none for any other room. */
+function zoneOf(opening: Opening): string | null {
+  if (opening.how !== 'forest') return null;
+  const asked = JSON.parse(opening.ask) as { hub?: string; week?: number; depth?: number };
+  return `forest-${asked.hub}-w${asked.week}-d${asked.depth}`;
+}
+
+/** The character (JSON) a forest block's room `room` is given: the one `kept`; where the opening
+ *  carries a trip, that one, else the room's own, on that trip. */
+function carriedInto(opening: Opening, kept: string | null, room: LocalRoom): string | null {
+  if (opening.how !== 'forest' || !opening.trek) return kept;
+  const character = kept ?? room.keptCharacter();
+  return character === null ? null : JSON.stringify({ ...(JSON.parse(character) as object), trek: opening.trek });
 }
 
 /** The rooms' side: each room opened, told and ticked as the game's thread says, what it sends said back by `say`. */
 export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => void {
   const rooms = new Map<number, LocalRoom>();
-  // A dive goes on from room to room with the character, so a passage zone played alone is given the one its last
+  // A trip goes on from room to room with the character, so a forest's block played alone is given the one its last
   // room let go of, as the server's keeper hands it on.
   let kept: string | null = null;
-  // The passage zone the last room opened was, so the zone left and joined again, as a way out that failed takes the
-  // player back, is carried into with the ammunition kept, as the server's host judges (`fillsAmmo`).
+  // The block the last room opened was, so the block left and joined again, as a way out that failed takes the player
+  // back, is carried into with the ammunition kept, as the server's host judges (`fillsAmmo`).
   let zone: string | null = null;
   const open = (id: number, module: WebAssembly.Module, opening: Opening): LocalRoom => {
     const snapshot = (whole: Snapshot) => say({ kind: 'snapshot', id, snapshot: whole });
@@ -151,13 +160,11 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
       const { nodeText, foeAsks, entrance, at, seas } = opening;
       return LocalRoom.openNode(module, nodeText, snapshot, foeAsks, { gear, entrance, at, seas });
     }
-    if (opening.how === 'dungeon')
-      return LocalRoom.openDungeon(module, opening.patrolText, opening.number, snapshot, gear, opening.seas);
-    if (opening.how === 'run') return LocalRoom.openRun(module, opening.ask, opening.patrolText, snapshot, gear);
-    if (opening.how === 'passage') return LocalRoom.openPassage(module, opening.ask, snapshot, gear);
+    if (opening.how === 'run') return LocalRoom.openRun(module, opening.ask, opening.nodeText, snapshot, gear);
+    if (opening.how === 'forest') return LocalRoom.openForest(module, opening.ask, snapshot, gear);
     if (opening.how === 'breach') return LocalRoom.openBreach(module, opening.ask, snapshot, gear);
     if (opening.how === 'island') return LocalRoom.openIsland(module, opening.word, snapshot, opening.seas, gear);
-    if (opening.how === 'flat') return LocalRoom.open(module, opening.spawn, opening.blocks, snapshot, gear);
+    if (opening.how === 'flat') return LocalRoom.openDwelling(module, opening.spawn, opening.blocks, snapshot, gear);
     if (opening.how === 'overSea') return LocalRoom.openOverSea(module, opening.spawn, opening.blocks, snapshot, gear);
     const { layoutText, seed, ports, seas } = opening;
     return LocalRoom.openSea(module, layoutText, snapshot, seed, ports, seas, gear);
@@ -166,8 +173,9 @@ export function serveRooms(say: (told: FromRooms) => void): (told: ToRooms) => v
     if (told.kind === 'open') {
       try {
         const room = open(told.id, told.module, told.opening);
-        const into = told.opening.how === 'passage' ? zoneOf(told.opening.ask) : null;
-        if (into !== null && kept) room.restore(kept, into !== zone);
+        const into = zoneOf(told.opening);
+        const carried = carriedInto(told.opening, kept, room);
+        if (into !== null && carried) room.restore(carried, into !== zone);
         zone = into;
         rooms.set(told.id, room);
         say({ kind: 'opened', id: told.id, player: room.player, epoch: room.epoch });

@@ -1,7 +1,8 @@
 //! One step of a body: the rules for each way it can be held.
 
 use crate::blocks::{
-    Block, WallAhead, feet_after, ground_at, pushed_out, room_at, slide, under_ceiling, wall_ahead, wall_top,
+    Block, WallAhead, ceiling_at, feet_after, ground_at, pushed_out, room_at, slide, under_ceiling, wall_ahead,
+    wall_top,
 };
 use crate::body::{Body, Controls, Mode, Over, TUNING};
 use crate::near::Near;
@@ -34,9 +35,18 @@ fn room_to_stand<B: Near + ?Sized>(blocks: &B, x: f64, y: f64, z: f64) -> bool {
     room_at(blocks, x, y, z, TUNING.height)
 }
 
+/// Where a move through the air from the body's spot to (`x`, `y`) ends: there, unless it brings the feet onto a top
+/// with no room to stand on it, as a table under a low ceiling; then where it was, so the body is never pushed out from
+/// under it. On foot a step up under a lintel still goes, as up a lighthouse's stair under its door's arch.
+fn kept_from_low_tops<B: Near + ?Sized>(blocks: &B, terrain: &dyn Terrain, body: &Body, x: f64, y: f64) -> (f64, f64) {
+    let ground = ground_at(blocks, terrain, x, y, body.z);
+    if ground > body.z && !room_to_stand(blocks, x, y, ground) { (body.x, body.y) } else { (x, y) }
+}
+
 /// Starts a mantle up onto a lip, or a vault over a low, thin block: the body goes over it in time with its rise.
-/// None where there is no room to stand over the lip, or where a vault lands, under a floor above it; or where the
-/// terrain walls the way over, as at a deck's edge: the body is never carried past one.
+/// None where there is no room to stand over the lip, or where a vault lands, under a floor above it; for a mantle,
+/// where what is over the body leaves its head no room to rise to the lip, as under a stair; or where the terrain walls
+/// the way over, as at a deck's edge: the body is never carried past one.
 fn go_over<B: Near + ?Sized>(
     body: &Body,
     ahead: &WallAhead,
@@ -45,6 +55,9 @@ fn go_over<B: Near + ?Sized>(
     blocks: &B,
     terrain: &dyn Terrain,
 ) -> Option<Body> {
+    if !vault && ceiling_at(blocks, body.x, body.y, body.z) < ahead.block.top + TUNING.height {
+        return None;
+    }
     let (direction_x, direction_y) = (libm::sin(bearing), -libm::cos(bearing));
     let rise = ahead.block.top - body.z;
     let onto = TUNING.radius + 0.3;
@@ -270,6 +283,7 @@ fn in_air<B: Near + ?Sized>(
     let mut fall_speed = body.vz - TUNING.gravity * seconds;
     let rising = body.z + body.vz * seconds - 0.5 * TUNING.gravity * seconds * seconds;
     let (x, y) = slide(blocks, terrain, body, body.vx * seconds, body.vy * seconds);
+    let (x, y) = kept_from_low_tops(blocks, terrain, body, x, y);
     // The head meets a ceiling: the rise stops there and its upward speed ends.
     let z = under_ceiling(blocks, x, y, body.z, rising, TUNING.height);
     if z < rising {

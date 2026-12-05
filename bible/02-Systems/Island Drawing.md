@@ -51,13 +51,13 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
   Each wears the land's ground tiles painted for the island's climate ([[Procedural Textures]], `groundTiles`), as the
   land wears them (`TILE_GRAIN_WGSL`, groundwork both import): its colour times its tile's grain, one giving way to
   the next by their grains. The game hands the view its tiles (`isleTiles`, its `tilesOf`); a view given none (the
-  World Editor's, the passages' pictures) draws the ground in its plain colours.
-  The low ground wears the grass tile and the high ground the dirt; a passage's floor of one ground the tile its colour
-  is nearest (grass, dirt, sand or stone), a paved one the paving (`groundTilesOf`); the beach the sand, the snow the
-  winter grass, and the steep rock the climate's caverns' layered rock, cast from the three axes so a face is not
-  stretched ([[Island Textures as Claude Builds Them]]). A place is warmed (`warm`) until its climate's tiles and the
-  props' surfaces its modules wear are painted, at most 5 s; until then the ground is drawn in its plain colours and
-  the modules in their colours alone, each a stand-in.
+  World Editor's) draws the ground in its plain colours.
+  The low ground wears the grass tile and the high ground the dirt; a floor of one ground the tile its colour is nearest
+  (grass, dirt, sand or stone), a paved one the paving (`groundTilesOf`), though no island lays either; the beach the
+  sand, the snow the winter grass, and the steep rock the climate's caverns' layered rock, cast from the three axes so a
+  face is not stretched ([[Island Textures as Claude Builds Them]]). A place is warmed (`warm`) until its climate's
+  tiles and the props' surfaces its modules wear are painted, at most 5 s; until then the ground is drawn in its plain
+  colours and the modules in their colours alone, each a stand-in.
 - **The view.** `IslesView.show(isles)` keeps an island shown before with the same plan; `drawInto` and `castInto`
   have the game scene's drawer's shape. Each island is drawn at its world place, its offset from the eye worked out
   in doubles. The modules are instanced: a kit's pack is one vertex buffer read as the pack holds it, an island's
@@ -76,9 +76,8 @@ modules are made in Blender (`tools/islands`); this note is only the drawing.
 - **The lights.** A module's `ember` glows by itself, moving with its own lamp ([[Sky]], "Lamps"). Each shown
   island's embers give light (`isleLights.ts`, [[Lights as Claude Builds Them]]), laid again as an island is shown or
   gone and as a pack comes: an ember 0.5 m wide or more is coals (a camp fire's), the game's fire burning on them and
-  casting its light; a narrower one is a lantern's glass (a mine adit's, a passage's lamp and a dead lamp lit), no
-  flame seen ([[An Enclosed Light Hides Its Flame]]), its lamp at the glass. An ember stood cold casts nothing, nor does
-  an open mouth's way on.
+  casting its light; a narrower one is a lantern's glass (a mine adit's), no flame seen
+  ([[An Enclosed Light Hides Its Flame]]), its lamp at the glass. An ember stood cold casts nothing.
 - **The plants.** In the game an island's trees, shrubs and grass are not its modules but the land's own plants
   ([[Nature]]): `game/isleNature.ts` plants each where the island placed it, on its own foot, turned and scaled as
   placed, a tree as one of its climate's cast's trees and a shrub or grass as one of its low plants, each kind as often
@@ -100,6 +99,5 @@ software GPU the pictures are taken on, a frame of three islands from above take
 ## Limits
 
 - The parts but the rock wear colours, not the textures layer's pictures.
-- The World Editor's Islands mode and the passages' pictures draw the ground in its plain colours: they are given no
-  tiles.
+- The World Editor's Islands mode draws the ground in its plain colours: it is given no tiles.
 - An island is culled whole or not at all: one whose box reaches the view draws all of its ground and modules.

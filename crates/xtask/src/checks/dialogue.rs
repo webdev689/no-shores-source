@@ -8,8 +8,9 @@ const CAST: &str = "content/story/cast.json";
 /// The quests, whose lines are scenes of the story: every scene they name is checked with the rest, and so is the text
 /// they put on the screen.
 pub const QUESTS: &str = "content/quests/quests.json";
-/// The story missions, whose boss's moments are scenes of the story: the line he wakes with and the bark he calls his
-/// foes with (`boss.wakes`, `boss.calls`).
+/// The story missions, whose moments are scenes of the story: the line its boss wakes with and the bark he calls his
+/// foes with (`boss.wakes`, `boss.calls`), the talk overheard at each fight (`heard`) and the bark each of its later
+/// stages comes in with (`waves`' `calls`).
 pub const MISSIONS: &str = "content/quests/missions.json";
 const MISSION_SCENE_FIELDS: [&str; 2] = ["wakes", "calls"];
 /// The fields of a quest, a task or a goal that name a scene, a speaker, or words shown on the screen.
@@ -380,29 +381,35 @@ pub fn check(files: &[(String, String)]) -> Vec<Problem> {
     found
 }
 
-/// The missions' bosses' moments: every scene a boss names for its waking or its calls is one of the story's.
+/// The missions' moments: every scene a mission names for its boss's waking or calls, a fight's talk overheard or a
+/// stage's coming is one of the story's.
 fn check_missions(value: &Value, scenes: &BTreeMap<String, &Value>) -> Vec<Problem> {
     let missions = value.get("missions").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
     let mut found = Vec::new();
     for mission in missions {
         let id = mission.get("id").and_then(Value::as_str).unwrap_or_default();
+        let mut named: Vec<(String, &Value)> = Vec::new();
         for field in MISSION_SCENE_FIELDS {
-            let named = mission.get("boss").and_then(|boss| boss.get(field));
-            match named.map(Value::as_str) {
-                None => {}
-                Some(Some(scene)) if scenes.contains_key(scene) => {}
-                Some(Some(scene)) => found.push(problem(
+            named.extend(
+                mission.get("boss").and_then(|boss| boss.get(field)).map(|at| (format!("its boss's \"{field}\""), at)),
+            );
+        }
+        let fights = mission.get("fights").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+        for (nth, fight) in fights.iter().enumerate() {
+            named.extend(fight.get("heard").map(|at| (format!("fight {nth}'s \"heard\""), at)));
+            let waves = fight.get("waves").and_then(Value::as_array).map(Vec::as_slice).unwrap_or_default();
+            for (stage, wave) in waves.iter().enumerate() {
+                named.extend(wave.get("calls").map(|at| (format!("fight {nth}'s stage {stage}'s \"calls\""), at)));
+            }
+        }
+        for (what, at) in named {
+            match at.as_str() {
+                Some(scene) if scenes.contains_key(scene) => {}
+                Some(scene) => found.push(problem(
                     MISSIONS,
-                    format!(
-                        "mission \"{id}\": its boss's \"{field}\" names the scene \"{scene}\", which no story holds"
-                    ),
+                    format!("mission \"{id}\": {what} names the scene \"{scene}\", which no story holds"),
                 )),
-                Some(None) => {
-                    found.push(problem(
-                        MISSIONS,
-                        format!("mission \"{id}\": its boss's \"{field}\" is not a scene's name"),
-                    ));
-                }
+                None => found.push(problem(MISSIONS, format!("mission \"{id}\": {what} is not a scene's name"))),
             }
         }
     }

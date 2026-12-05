@@ -1,7 +1,7 @@
 ---
 type: claude-calls
 date: 2026-11-28
-status: in force
+status: replaced
 ---
 # The Saltgrass Downs' Design Pass as Claude Builds It
 
@@ -30,3 +30,5 @@ Claude's choices in building it, each the owner's to change; the landing zones' 
 | Entrances beside the ways | Each sought first within 60 m of a way, its door turned to face the way's nearest point, the straight walk there open (across no box however thin; dry and no steeper than 35 degrees, looked at every 0.25 m); drawn along the ways in up to four orders before the rest are laid anywhere in the ring, still off the ways | A dungeon seen from the road is found as the player crosses the zone; every door once faced the ring's middle, often away from the road |
 | Entrances clear of what stands | 60 m from every landing zone, as from the landing's spawns; 40 m from every foes' site and patrol beacon, as from a resource; the door 10 m from every box within 9.5 m of the ground, so its facade, a headframe's wheel and all, stands in no wall, building, arch or rock | A dungeon by a beacon fire, in a camp's group or half inside a wall reads as misplaced |
 | Entrances among the places | Left free to stand inside a place's reach, clear of its boxes: of 2000 points drawn on the Downs, one stood 15 m out of every place and 60 m inside the edge | The Downs' places cover nearly all of its ground 60 m inside its edge; none stands within a public event's ground (the nearest 45 m off the raid's) |
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Saltgrass Downs goes.

@@ -125,3 +125,21 @@ test('an airship’s engines and hatch and a crown’s forming sound their own o
     assert.ok(!picked.has(cue), `${cue} no more`);
   assert.ok(picked.has('story.fire') && picked.has('shield.break'), 'its fire and the crown’s break as they were');
 });
+
+test('a foe coming up the way from deeper in is heard on foot as it comes, once, and throws up no dust', () => {
+  const view = new ArrivalsView();
+  const arrival = { kind: 5, from: 1, drops: 200, lands: 230 };
+  const heard: string[] = [];
+  let marks: number[] = [];
+  for (let tick = 195; tick <= 240; tick++) {
+    const foes = new Map([[9, { arrival: tick < arrival.lands ? arrival : null, view: { x: 0, y: 0, z: 5 } }]]);
+    marks = [];
+    heard.push(
+      ...view
+        .frame({ roomTick: tick, arrivals: [], foes }, tick / 60, marks, [0, 30, 2], flat)
+        .sounds.map((sound) => sound.cue),
+    );
+  }
+  assert.deepEqual(heard, ['step.stone']);
+  assert.equal(marks.length, 0);
+});

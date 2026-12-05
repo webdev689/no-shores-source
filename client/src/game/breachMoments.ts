@@ -8,7 +8,7 @@
 import { EVENT } from '../combat/cues.ts';
 import { recorded } from '../soundSamples.ts';
 import type { HeardSound as Heard } from '../combat/worldSounds.ts';
-import type { BannerBeat } from '../combat/publicBanner.ts';
+import type { BannerBeat } from '../combat/banner.ts';
 import { BREACH_EVENT, type BreachSeen } from '../network/breachMessages.ts';
 import type { FightEvent } from '../network/messages.ts';
 import { chestOf } from './breachCounts.ts';

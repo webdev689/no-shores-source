@@ -39,6 +39,11 @@ building it ([[Decorating]]); each is the owner's to change.
   by a second press of its door within six seconds; sold back at 85% (10,200) only once bare of furniture, so a sale
   never overflows a purse with pieces' refunds; sold, its room holds nothing. A home no one owns lets anyone in, to buy
   it.
+
+  Replaced in part by
+  [[Houses Are Bought in Underbough as in Overlook, Each Owner Entering Their Own Behind a Shared Door]]: anyone may buy
+  a home behind any house's door, each owner entering their own; one home an account, in Overlook or in Underbough; a
+  character holds 100,000 Aurem.
 - **Who comes in** is one of: only its owner (the first), their company, their guild, anyone; a cabin keeps the same.
 - **The cabin** opens only at rest, no voyage under way: docked, anchored, or stopped at sea; within 1.2 m of
   its companionway's doors (the Sloop's spot set on its main deck before its hatch, 3.5 m aft of its middle). Its
@@ -49,4 +54,4 @@ building it ([[Decorating]]); each is the owner's to change.
 - **A change the accounts never answer** sends its asker away unsaved, "Something went wrong. Try again.": they come
   back as the accounts kept them, the change with its payment or neither.
 - **Played alone** (offline), the home's and cabin's keeper runs in the page with the same law, the player holding
-  20,000 Aurem, a bed and two chairs for the page's session.
+  70,000 Aurem (enough for the dearest house's home, 65,000), a bed and two chairs for the page's session.

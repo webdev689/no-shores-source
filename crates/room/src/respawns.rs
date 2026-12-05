@@ -1,5 +1,5 @@
-//! Where a player fallen in a patrol zone or a world boss's node stands again by their own respawn: near where they
-//! fell, not back at the landing. The points lie along the node's ways every ALONG_M, its spawns among them, each
+//! Where a player fallen in a world boss's node stands again by their own respawn: near where they fell, not back at
+//! the landing. The points lie along the node's ways every ALONG_M, its spawns among them, each
 //! FROM_EDGE_M or more inside the section with room for a body to stand; the fallen stand at the one nearest where
 //! they fell with no living foe within FOES_CLEAR_M, facing where they fell. Where a foe stands near every one, they
 //! stand at the section's spawn nearest them.
@@ -40,8 +40,8 @@ fn along(way: &[[f64; 2]]) -> Vec<[f64; 2]> {
 
 impl Room {
     /// Where a player's body that fell at (x, y) stands again by its own respawn: where a Breach's rules say
-    /// (`breach_stands_at`); at an activity's checkpoint, near where it fell in a patrol zone, else at the section's
-    /// spawn nearest it, or the room's spawn.
+    /// (`breach_stands_at`); at an activity's checkpoint, near where it fell in a world boss's node, else at the
+    /// section's spawn nearest it, or the room's spawn.
     pub(crate) fn stand_again(&self, id: PlayerId, x: f64, y: f64) -> Body {
         let found = self.breach_stands_at(id).or_else(|| self.at_checkpoint());
         if let Some(body) = found.or_else(|| self.near_where_fell(x, y)) {
@@ -52,13 +52,11 @@ impl Room {
         self.stand(near.map_or(first, |[near_x, near_y]| (near_x, near_y)))
     }
 
-    /// Lays the points a patrol zone's or a world boss's fallen stand again at, from its ways; any other room lays
-    /// none.
+    /// Lays the points a world boss's fallen stand again at, from its ways; any other room lays none.
     pub(crate) fn lay_near(&mut self, ways: &[Vec<[f64; 2]>]) {
         let world_boss =
             self.clearing.as_ref().is_some_and(|clearing| clearing.clear == gear::rewards::Clear::WorldBoss);
-        let patrol = self.place == Some(gear::gate::Place::Patrol);
-        let Some(section) = self.section.as_ref().filter(|_| patrol || world_boss) else { return };
+        let Some(section) = self.section.as_ref().filter(|_| world_boss) else { return };
         let ring = &section.ring;
         let laid: Vec<[f64; 2]> =
             section.spawns.iter().copied().chain(ways.iter().flat_map(|way| along(way))).collect();

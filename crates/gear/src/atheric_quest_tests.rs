@@ -4,7 +4,7 @@ use crate::kinds::Kind;
 
 /// A character of level 30, and one of level 20.
 fn high() -> crate::Character {
-    crate::dive::dive_tests::at_the_top()
+    super::atheric_bounty_tests::at_the_top()
 }
 
 fn twenty() -> crate::Character {
@@ -104,8 +104,10 @@ fn a_keepers_quest_is_taken_by_take_at_its_level_never_by_a_word_and_its_pieces_
     assert_eq!(character.atheric_bounties.held.keys().collect::<Vec<_>>(), ["the_reefwall"]);
     assert!(!take(&mut character), "held");
     assert!(character.find_now(At::Boss { foe: 32, elite: false }, 9, &dice(1)).is_empty(), "Elite alone");
-    assert_eq!(character.find_now(At::Marrow, 9, &dice(1)).len(), 1);
-    assert!(character.find_now(At::Marrow, 9, &dice(2)).is_empty(), "each once");
+    let waves = |depth| At::Waves { forest: "underbough", depth };
+    assert!(character.find_now(waves(10), 9, &dice(1)).is_empty(), "deeper than depth 10 alone");
+    assert_eq!(character.find_now(waves(11), 9, &dice(1)).len(), 1);
+    assert!(character.find_now(waves(11), 9, &dice(2)).is_empty(), "each once");
     assert_eq!(character.find_now(At::Sank { rank: 5, lattice: false }, 9, &dice(1)).len(), 1);
     assert_eq!(character.atheric_bounties.held.get("the_reefwall"), Some(&(0, 2)));
     assert!(character.find_now(At::Sank { rank: 4, lattice: false }, 9, &dice(1)).is_empty());
@@ -143,12 +145,15 @@ fn five_different_islands_count_and_one_twice_counts_once() {
 }
 
 #[test]
-fn a_bow_kill_on_the_downs_counts_only_as_an_aimed_shot() {
+fn a_bow_kill_in_underboughs_forest_counts_only_as_an_aimed_shot() {
     let mut character = high();
     character.atheric_bounties.held.insert("gullwing".to_owned(), (1, 0));
-    let downs = "saltgrass-downs";
-    assert!(!character.toward_bounties(Toward::Downed { node: downs, weapon: Some(Kind::Bow), aimed: false }));
-    assert!(!character.toward_bounties(Toward::Downed { node: "elsewhere", weapon: Some(Kind::Bow), aimed: true }));
-    assert!(!character.toward_bounties(Toward::Felled { island: "", weapon: Some(Kind::Bow) }), "not in passages");
-    assert!(character.toward_bounties(Toward::Downed { node: downs, weapon: Some(Kind::Bow), aimed: true }));
+    let bow = Some(Kind::Bow);
+    assert!(!character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: false }));
+    assert!(!character.toward_bounties(Toward::ForestDowned { forest: "tollhaven", weapon: bow, aimed: true }));
+    assert!(
+        !character.toward_bounties(Toward::Downed { node: "hollow", weapon: bow, aimed: true }),
+        "nor in another node"
+    );
+    assert!(character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: true }));
 }

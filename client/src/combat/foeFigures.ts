@@ -31,7 +31,6 @@ import {
 import { type LatticeShown, WAVE, latticeWaves, layLatticeLooks, waveFade } from './latticeLooks.ts';
 import { beastAnims, beastMove, beastStature, isBeast } from './beasts.ts';
 import { overheadMarks } from './overheads.ts';
-import { MARK, PUBLIC_KIND, PUBLIC_PHASE, type PublicEvent } from '../network/publicMessages.ts';
 import { officerName } from './companions.ts';
 import { SALTWORM_BODY, SALTWORM_KIND, SALTWORM_STAND_IN, isHollowWall } from './saltworm.ts';
 
@@ -46,10 +45,6 @@ export interface FoeFeel {
   smear?(id: number): CardAt['smear'];
 }
 
-/** How far past the Fissure's ground a foe coming still climbs out of it, metres. */
-const POUR_REACH_M = 10;
-/** A Sever's tally post's name over it, as the room stands it (crates/room `passage_deal.rs`). */
-const TALLY_POST = 'Tally Post';
 /** A foe that dies dissolves once its fall is over (seconds after it died) when nothing gave its death an element. */
 const PLAIN_DISSOLVE_AFTER_S = (FIGHT_TICKS.death + 6) / 60;
 
@@ -104,9 +99,6 @@ export class FoeFigures {
   private readonly gaveUp = new Set<number>();
   /** When each Lattice foe died (page seconds): its wave burst then, and its figure fades from then. */
   private readonly dying = new Map<number, number>();
-  /** The room (by the fight's joins) whose foes a frame has drawn: those there on the first frame of a room, joined
-   *  or joined again, came before the page did. */
-  private seenIn: number | null = null;
   /** The room (by the fight's joins) the figures kept are of: one joined again may number its foes afresh. */
   private drawnIn: number | null = null;
   /** The room's ticks run on between snapshots, for a foe's arrival to be built smoothly. */
@@ -154,7 +146,6 @@ export class FoeFigures {
     const keptBy = [this.figures, this.loops, this.overs, this.trails, this.dissolves, this.over, this.lattice];
     for (const kept of [...keptBy, this.changes, this.dying, this.blows, this.dressed, this.gaveUp]) kept.clear();
     this.glides.keep(new Set());
-    this.seenIn = null;
   }
 
   /** Dresses the foe the room numbers `id`, of roster type `type`, in `look` with its type's weapons drawn, in place
@@ -198,13 +189,11 @@ export class FoeFigures {
       this.drawnIn = fight.joins;
     }
     const cards: CardAt[] = [];
-    // The Fissure's growth and a Sever's tally post are foes the room strikes like one, but only the crystal or the
-    // post stands there: no figure.
-    const growths = (fight.publicHeld?.marks ?? []).filter((mark) => mark.kind === MARK.growth).map((mark) => mark.id);
     const tick = this.ticks.now(fight.roomTick, clock);
     for (const kept of fight.foes.values()) {
-      // Nor the Warrens' hollow wall: the dungeon's own wall stands there (`saltfang.ts`).
-      if (growths.includes(kept.id) || kept.name === TALLY_POST || isHollowWall(kept)) continue;
+      // The Warrens' hollow wall is a foe the room strikes like one, but the dungeon's own wall stands there
+      // (`saltfang.ts`): no figure.
+      if (isHollowWall(kept)) continue;
       // A foe not yet let down from its airship, nor begun forming under its crown, is not seen (`foeArrivals.ts`).
       const arriving = arrivalLook(kept.arrival, kept.faction, tick);
       if (arriving.hidden) continue;
@@ -221,13 +210,9 @@ export class FoeFigures {
       const dress = plain ? (worm ? SALTWORM_STAND_IN : LATTICE_PLAIN) : typeDress;
       let placed = this.figures.get(kept.id);
       if (!placed) {
-        const { x, y, z } = kept.view;
+        const { x, y } = kept.view;
         placed = { id: nextFoeId--, x, y, z: 0, facing: 0, dress, anim: 'idle', frame: null, spin: false };
         this.figures.set(kept.id, placed);
-        // The Fissure pours its foes out: each that comes while it runs climbs out of its death wave, played back, but
-        // one forming under a crown, which is its coming.
-        if (kind && !kept.arrival && this.seenIn === fight.joins && pouring(fight.public, x, y))
-          latticeWaves.burst([x, y, z], kind.strain, kind.scale * size, clock, true);
       }
       // Its moves as its drawing shows them, held back while a blow landing holds it.
       const view = feel ? feel.held(kept.id, kept.view) : kept.view;
@@ -355,8 +340,6 @@ export class FoeFigures {
     for (const kept of [...keptBy, this.changes, this.dying, this.blows])
       for (const id of kept.keys()) if (!fight.foes.has(id)) kept.delete(id);
     this.glides.keep(new Set(fight.foes.keys()));
-    // Once the room has had its first word (its foes, or the player's own fighter), any foe after is one that came.
-    if (fight.foes.size > 0 || fight.own !== null) this.seenIn = fight.joins;
     return cards;
   }
 
@@ -432,7 +415,7 @@ export class FoeFigures {
     return { changed: true, changing: through < 1 ? through : null };
   }
 
-  /** Each foe as the display marks it: its own name (a public event's Warden, Marrow or growth) or else its type's, and
+  /** Each foe as the display marks it: its own name (a Breach's or a dungeon's named foe) or else its type's, and
    *  its faction from the roster, where its figure is drawn; a companion by their officer's own name, an ally of no
    *  faction; none still arriving. */
   marked(fight: Fighting): MarkedFoe[] {
@@ -456,10 +439,4 @@ export class FoeFigures {
         };
       });
   }
-}
-
-/** Whether a foe coming at (`x`, `y`) pours out of a running Fissure: on its ground or by it. */
-function pouring(event: PublicEvent | null, x: number, y: number): boolean {
-  if (event?.kind !== PUBLIC_KIND.fissure || event.phase !== PUBLIC_PHASE.running) return false;
-  return Math.hypot(x - event.ground[0], y - event.ground[1]) <= event.radius + POUR_REACH_M;
 }

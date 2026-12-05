@@ -424,7 +424,7 @@ pub(crate) const MINES: Bank = Bank {
     ),
 };
 
-/// The chalk the passages are cut through: its cutters' ways, faces and props, and the shells the old sea left in it.
+/// The chalk: its cutters' ways, faces and props, and the shells the old sea left in it.
 pub(crate) const CHALK: Bank = Bank {
     way_in: purpose(
         "cutters-way",
@@ -468,63 +468,5 @@ pub(crate) const CHALK: Bank = Bank {
         "Deep Face",
         &[rubble(4, &[ROCKS, GREAT_ROCKS]), walls(5, &[CRATES, POSTS, LADDERS])],
         &[BRAZIERS_FLANK, lanterns(8)],
-    ),
-};
-
-/// The barrows: ways and chambers lined with the grey-green stone, the dead in their cists and cells, and the goods
-/// laid with them.
-pub(crate) const BARROW: Bank = Bank {
-    way_in: purpose(
-        "entrance-passage",
-        "Entrance Passage",
-        &[walls(6, &[STANDING_STONES]), rubble(12, &[ROCKS])],
-        &[BRAZIERS_FLANK],
-    ),
-    rooms: &[
-        Purpose {
-            shapes: &[Shape::Alcoves],
-            ..purpose(
-                "side-cells",
-                "Side Cells",
-                &[alcoves(&[TOMBS, GRAVE_SLABS]), walls(6, &[HEADSTONES])],
-                &[BRAZIER_MIDDLE],
-            )
-        },
-        purpose(
-            "bone-chamber",
-            "Bone Chamber",
-            &[walls(4, &[SHELVES, TOMBS]), rubble(10, &[GRAVE_SLABS, ROCKS])],
-            &[BRAZIER_MIDDLE],
-        ),
-        purpose(
-            "grave-goods",
-            "Chamber of Grave Goods",
-            &[walls(3, &[PEDESTALS, CRATES, SHELVES]), middle(&[TABLES])],
-            &[tops(2)],
-        ),
-        purpose(
-            "stone-lined-way",
-            "Stone-Lined Way",
-            &[walls(2, &[STANDING_STONES, OBELISKS]), rubble(14, &[ROCKS])],
-            &[BRAZIER_MIDDLE],
-        ),
-        purpose(
-            "cist-chamber",
-            "Cist Chamber",
-            &[rows(Facing::Along, &[SARCOPHAGI, GRAVE_SLABS]), walls(8, &[HEADSTONES])],
-            &[BRAZIERS_FLANK],
-        ),
-        purpose(
-            "offering-chamber",
-            "Offering Chamber",
-            &[middle(&[PEDESTALS, OBELISKS]), flank(&[STANDING_STONES]), walls(6, &[TROUGHS])],
-            &[tops(2), BRAZIER_MIDDLE],
-        ),
-    ],
-    end: purpose(
-        "inner-chamber",
-        "Inner Chamber",
-        &[flank(&[STANDING_STONES, OBELISKS]), walls(5, &[TOMBS, SARCOPHAGI]), alcoves(&[SARCOPHAGI])],
-        &[BRAZIER_MIDDLE, tops(2)],
     ),
 };

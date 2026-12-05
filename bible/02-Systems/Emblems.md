@@ -33,9 +33,10 @@ colours, its ink and accent, a texture, an icon, and a scene where it has one:
   the plain sail, the Founder's laurel and star, crossed oars, a ship's bell, a spyglass, a wheel, a star, a crown,
   each island's landmark ([[Cities]]), the Steward's spire for the Breach's two, a broken wax seal, the deep's
   maelstrom, the three houses' marks (a thunderhead and its bolt, a ship's lantern, the veiled moon) and the Tailor's
-  six (a kraken, a barbed trident, a red sun, a moon on its wake, crossed cutlasses, a skull and crossbones). The
-  small sign folds it two cells to one, keeping every line and glint, except where a fold would thin a line to a
-  cell: the spyglass, the oars, the cutlasses and Cairnwatch's aqueduct each have a small drawing of their own, 16
+  six (a kraken, a barbed trident, a red sun, a moon on its wake, crossed cutlasses, a skull and crossbones), and the
+  Angler's fish leaping at the hook. The small sign folds it two cells to one, keeping every line and glint, except
+  where a fold would thin a line to a cell: the spyglass, the oars, the cutlasses, Cairnwatch's aqueduct and the
+  Angler's fish each have a small drawing of their own, 16
   cells square, every stroke two cells wide (`emblemSmall.ts`). Lit from the upper left: an outline, a rim of warm
   light along its edges toward the light and a cool shade along those away from it, its body falling through three
   tones from a warm light to a cool shade, a shadow cast down and right, and a soft light behind it in dithered steps.
@@ -51,11 +52,12 @@ colours, its ink and accent, a texture, an icon, and a scene where it has one:
   Stewardfall the Drowned Vale's spires under still water, Forged in the Vale the same burning; Sealbreaker an Elite
   Dungeon's sealed doors; Lightless a lightless deep; the houses' storm, lamps on a quay and hanging veils; the
   Tailor's six a kraken rising round a ship, curling waves, red clouds at dusk, a moonlit wake, a fighting deck and a
-  black flag; the three seals' fathoms, the Vale's drained bed and Saltmere's watch fires. It never draws a sun or
-  moon of its own. Its marks only shade the ground toward a cool dark or light it faintly; its few bright ones (a
-  lamp, a beam, a fire) are bright only clear of the words (`clearOfWords`: past the name, title and level by the
-  sign, 72 cells and a margin, and short of the Aurem at the end, 52 and a margin), and faint everywhere else. It
-  comes in from the left through a dithered edge. A sign and a band have none.
+  black flag; the Angler's Mark a quay at dawn, a rod out over the water; the three seals' fathoms, the Vale's drained
+  bed and Saltmere's watch fires, and the Angler's seal, Every Water, a school's broken water far out, fish leaping. It
+  never draws a sun or moon of its own. Its marks only shade the ground toward a cool dark or light it faintly; its few
+  bright ones (a lamp, a beam, a fire) are bright only clear of the words (`clearOfWords`: past the name, title and
+  level by the sign, 72 cells and a margin, and short of the Aurem at the end, 52 and a margin), and faint everywhere
+  else. It comes in from the left through a dithered edge. A sign and a band have none.
 - **The frame**: a cell wide, a second finer one inside it in the fine drawing, lit along its top and left, shaded
   along its foot and right.
 - **The Hard Breach's emblem moves** (Forged in the Vale): red embers rise from its foot and drift right across its

@@ -1,6 +1,6 @@
-//! A chest holds Aurem by its level, two to four of the island's resource and a Vestige one time in four; a search
-//! holds less, a dungeon's chest more and its vault's the most, but half the resource they held; a harder voyage
-//! raises each as it raises a kill.
+//! A chest holds Aurem by its level, a Vestige one time in four and one time in ten two to four of the island's
+//! resource; a search holds less, a dungeon's chest more and its vault's the most, but fewer of the resource; a harder
+//! voyage raises each as it raises a kill.
 
 use crate::character::{Character, STOCK_MOST, Stuff};
 use crate::dice::Dice;
@@ -36,8 +36,9 @@ fn a_chest_pays_aurem_grown_with_its_level_as_a_kill_does_and_no_xp() {
 }
 
 #[test]
-fn a_chest_always_holds_two_to_four_of_the_islands_resource_and_each_count_comes() {
-    let counts: Vec<u16> = opened(Find::Chest, 5, Difficulty::Normal, 300).iter().map(|found| found.resource).collect();
+fn a_chest_holding_the_islands_resource_holds_two_to_four_and_each_count_comes() {
+    let opened = opened(Find::Chest, 5, Difficulty::Normal, 3_000);
+    let counts: Vec<u16> = opened.iter().map(|found| found.resource).filter(|count| *count > 0).collect();
     for count in 2..=4 {
         assert!(counts.contains(&count), "{count} of the resource comes");
     }
@@ -81,7 +82,7 @@ fn a_chest_holds_a_vestige_about_one_time_in_four_and_a_search_about_one_in_twen
 }
 
 #[test]
-fn a_chests_vestige_is_of_its_level_and_its_source_and_a_search_finds_one_of_the_resource_one_time_in_two() {
+fn a_chests_vestige_is_of_its_level_and_its_source_and_a_search_finds_one_of_the_resource_one_time_in_ten() {
     let found = opened(Find::Chest, 12, Difficulty::Normal, 200);
     let vestige = found.iter().flat_map(|each| &each.vestiges).next().expect("one of 200 chests holds a Vestige");
     assert_eq!(vestige.level, 12);
@@ -94,25 +95,24 @@ fn a_chests_vestige_is_of_its_level_and_its_source_and_a_search_finds_one_of_the
         .next()
         .expect("a Vestige");
     assert_eq!(dungeon.source, Source::Dungeon, "of the content it was found in");
+    // How often each holds the resource is measured below, one time in ten alike.
     for (find, holds) in [(Find::Search, SEARCH), (Find::DungeonSearch, DUNGEON_SEARCH)] {
         let searched = opened(find, 5, Difficulty::Normal, 2_000);
-        let with = searched.iter().filter(|each| each.resource > 0).count() as f64 / 2_000.0;
-        assert!((with - holds.resource_chance).abs() < 0.05, "{find:?}: {with}");
-        assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == holds.aurem));
+        assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == holds.aurem), "{find:?}");
     }
-    // A dungeon's finds hold half the resource they held: chests 3 to 5, vaults 4 to 6, a search one time in two.
-    let mean =
-        |holds: crate::finds::Holds| f64::from(holds.resource[0] + holds.resource[1]) / 2.0 * holds.resource_chance;
-    assert_eq!([DUNGEON_CHEST, VAULT_CHEST, DUNGEON_SEARCH].map(mean), [4.0 / 2.0, 5.0 / 2.0, 0.5 / 2.0]);
+    // A dungeon's chest and its vault's hold fewer of the resource than the open land's (2 to 4); a dungeon's search
+    // as the open land's.
+    assert_eq!([DUNGEON_CHEST.resource, VAULT_CHEST.resource, DUNGEON_SEARCH.resource], [[1, 3], [2, 3], [1, 1]]);
 }
 
 #[test]
-fn a_dungeons_chest_pays_more_than_a_patrols_and_a_vaults_the_most() {
+fn a_dungeons_chest_pays_more_than_the_open_lands_and_a_vaults_the_most() {
     let aurem =
         |find: Find| Character::starting().find(find, (5, Difficulty::Normal), None, Source::Dungeon, &DICE).aurem;
     assert_eq!([aurem(Find::Chest), aurem(Find::DungeonChest), aurem(Find::VaultChest)], [30, 60, 150]);
     let counts = |find: Find| -> Vec<u16> {
-        opened(find, 5, Difficulty::Normal, 300).iter().map(|found| found.resource).collect()
+        let opened = opened(find, 5, Difficulty::Normal, 3_000);
+        opened.iter().map(|found| found.resource).filter(|count| *count > 0).collect()
     };
     for (find, [least, most]) in [(Find::DungeonChest, [1, 3]), (Find::VaultChest, [2, 3])] {
         let counts = counts(find);
@@ -216,4 +216,15 @@ fn a_smashed_prop_turns_up_something_one_time_in_five_mostly_aurem_or_ammo_never
     assert!((share(ammo) - SMASH_FINDS * SMASH_AMMO).abs() < 0.02);
     assert!((share(drink) - SMASH_FINDS * SMASH_DRINK).abs() < 0.015);
     assert!(vestiges > 0 && vestiges < drink * 2, "a Vestige rarely: {vestiges}");
+}
+
+#[test]
+fn every_chest_and_search_holds_the_islands_resource_about_one_time_in_ten() {
+    for find in
+        [Find::Chest, Find::DungeonChest, Find::VaultChest, Find::HiddenChest, Find::Search, Find::DungeonSearch]
+    {
+        let found = opened(find, 5, Difficulty::Normal, 3_000);
+        let with = found.iter().filter(|each| each.resource > 0).count() as f64 / 3_000.0;
+        assert!((with - 0.1).abs() < 0.02, "{find:?}: {with}");
+    }
 }

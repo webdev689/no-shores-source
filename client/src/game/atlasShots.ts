@@ -9,7 +9,7 @@ import { betaNoteNode } from './phoneBeta.ts';
 import { tapNode } from './prologue/tap.ts';
 import { PLAYED } from '../cinema/screen.ts';
 import { deathShot, dungeonPaperShot, kerraAsksShot, notched, storyPromptShot } from './edgeShots.ts';
-import { menuShot, phoneSettingsShot, weaponsmithShot } from './journalShots.ts';
+import { menuShot, phoneSettingsShot, skillsShot, weaponsmithShot } from './journalShots.ts';
 import { sampleGear } from './gearShots.ts';
 import { compendiumSampleShot } from './compendium/compendiumShots.ts';
 import { guildShot } from './guild/guildShots.ts';
@@ -86,6 +86,7 @@ export const creation = atlased((ui) => {
 // The menu, each tab, and a keeper's and a vendor's windows. Settings' tabs are pressed by the shots' events.
 export const character = atlased(menuShot('character', undefined, { ...sampleGear(), level: 24, prestige: 84 }));
 export const inventory = atlased(menuShot('inventory', undefined, sampleGear()));
+export const skills = atlased(skillsShot);
 export const journal = atlased(menuShot('journal'));
 export const compendium = atlased(compendiumSampleShot);
 export const ship = atlased(menuShot('ship'));

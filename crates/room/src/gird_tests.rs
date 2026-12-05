@@ -131,7 +131,7 @@ fn a_garrisons_shields_hold_half_its_foes_health_on_every_machine_and_stand_agai
 
 #[test]
 fn a_garrison_kill_pays_by_its_level_and_seas_every_player_whose_blow_landed_in_its_last_ten_seconds() {
-    let mut room = levelled(NodeKind::Patrol, "glade", (4, 7));
+    let mut room = levelled(NodeKind::Mission, "glade", (4, 7));
     room.set_difficulty(Difficulty::Elite);
     let (early, late) = (room.join().expect("room"), room.join().expect("room"));
     let foe = room.garrison[0].standing[0];
@@ -185,7 +185,7 @@ fn a_bosss_called_foes_fight_at_its_level_and_stand_with_no_shield() {
 
 #[test]
 fn the_fights_heat_counts_a_blow_as_combat_is_tuned_for_at_any_level_and_harm_and_what_a_shield_took() {
-    let mut room = levelled(NodeKind::Patrol, "glade", (26, 30));
+    let mut room = levelled(NodeKind::Mission, "glade", (26, 30));
     let player = room.join().expect("room");
     let foe = room.garrison[0].standing[0];
     room.foes.get_mut(&foe).expect("standing").shield = None;
@@ -281,7 +281,7 @@ fn a_garrison_foe_raised_to_the_seas_backs_off_from_a_third_of_its_health_lost_i
 #[test]
 fn a_broken_shield_grows_back_whole_once_its_foe_has_gone_a_while_unstruck_and_a_blow_on_its_health_waits_it() {
     use gear::element::{SHIELD_REGROWS, Shield};
-    let mut room = levelled(NodeKind::Patrol, "glade", (4, 7));
+    let mut room = levelled(NodeKind::Mission, "glade", (4, 7));
     let player = room.join().expect("room");
     let foe = room.garrison[0].standing[0];
     let most = room.foes[&foe].fighter.health_max;

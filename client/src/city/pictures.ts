@@ -9,13 +9,16 @@ import type { DetailKind } from '../textures/surfaceList.ts';
 
 /** Layers the array holds for pictures; the four above them are the plain colours. WebGPU's default limit is 256. */
 export const PICTURE_LAYERS = 252;
-/** The solids' plain colours, drawn by code rather than a picture: gold, iron, bone, the glow of a fire, cloth,
- *  still water and the Lattice's crystal.
- *  A plain colour never samples its own layer, so cloth's numbers lie past the array and cost it none. */
+/** A window's pane's layer (`isPane`), a plain colour past the array: dark glass by day, lit warm as the lamps come
+ *  on (cityShaders.ts `lit`). */
+export const PANE_LAYER = 266;
 /** A model vertex's layer bit marking an open building's window panes: the picture's glass texels (its alpha 0,
  *  paintWorker.ts) are drawn as nothing, so the window is seen through. */
 export const CLEAR_GLASS = 0x8000;
 
+/** The solids' plain colours, drawn by code rather than a picture: gold, iron, bone, the glow of a fire, cloth,
+ *  still water and the Lattice's crystal.
+ *  A plain colour never samples its own layer, so cloth's numbers lie past the array and cost it none. */
 export const COLOUR_LAYERS = {
   gold: 252,
   iron: 253,
@@ -58,9 +61,9 @@ export const CLOTH_COLOURS: Readonly<Record<ClothMaterial, Tint>> = {
 /** Every picture is resampled to this square, so one array holds them all. */
 export const LAYER_SIZE = 128;
 
-/** The materials with a picture of their climate's own; rubble wears RUBBLE in every climate, and chalk's CHALK; turf
- *  wears the ground's grass and canvas the plaster's picture. */
-type Pictured = Exclude<SolidMaterial, keyof typeof COLOUR_LAYERS | 'rubble' | 'chalk' | 'turf' | 'canvas'>;
+/** The materials with a picture of their climate's own; rubble wears RUBBLE in every climate, chalk's CHALK and bark
+ *  BARK; turf wears the ground's grass and canvas the plaster's picture. */
+type Pictured = Exclude<SolidMaterial, keyof typeof COLOUR_LAYERS | 'rubble' | 'chalk' | 'turf' | 'canvas' | 'bark'>;
 type Tint = readonly [number, number, number];
 type Choice = readonly [archive: number, record: number, use: PictureUse, tint?: Tint];
 
@@ -139,6 +142,10 @@ const RUBBLE: Readonly<Record<Climate, Choice>> = {
 
 /** The rubble of a chalk zone's cliffs: the temperate stone tile brought to chalk's white (groundColour.ts CHALK). */
 const CHALK: Choice = [302, 3, 'floor', [2.7, 2.65, 2.55]];
+
+/** A great tree's bark (a hub town's oak, its trunk and roots built round the world's own tree): the props' bark, the
+ *  same in every climate, as a tree's is. */
+const BARK: Choice = [1025, 5, 'prop'];
 
 /** The ground record of grass, which a slab of turf wears. */
 const GRASS = 2;
@@ -224,8 +231,8 @@ export type PictureWant = {
 /**
  * The city's pictures, in one array of at most PICTURE_LAYERS layers. `wants` are the models' pictures as their
  * tables file them, with how much the city wears each; `usesOf` says what a turned picture is named for. The ground
- * and the solids' pictures come first (chalk's only where `chalky`: the plan holds chalk solids), then the rest by how
- * much the city wears them.
+ * and the solids' pictures come first (chalk's only where `chalky`: the plan holds chalk solids; bark's only where
+ * `barked`, else bark wears the timber's), then the rest by how much the city wears them.
  */
 export function pictureBook(
   climate: CityClimate,
@@ -233,6 +240,7 @@ export function pictureBook(
   groundRecords: Iterable<number>,
   usesOf: (archive: number, record: number) => readonly PictureUse[],
   chalky = false,
+  barked = false,
 ): PictureBook {
   const terrain = terrainArchive(climate);
   const turned = new Map<string, PictureWant>();
@@ -266,6 +274,7 @@ export function pictureBook(
   const terraceKey = chosen(TERRACES[climate.climate]);
   const rubbleKey = chosen(RUBBLE[climate.climate]);
   const chalkKey = chalky ? chosen(CHALK) : rubbleKey;
+  const barkKey = barked ? chosen(BARK) : materialKeys.get('timber');
   const turnOf = (archive: number, record: number): string =>
     `${climateArchive(archive, record, climate.climate, climate.season)}.${record}`;
   for (const each of wants) {
@@ -300,6 +309,7 @@ export function pictureBook(
   for (const [material, key] of materialKeys) materials[material] = layerAt(key);
   materials.rubble = layerAt(rubbleKey);
   materials.chalk = layerAt(chalkKey);
+  materials.bark = layerAt(barkKey);
   materials.canvas = materials.plaster;
   materials.turf = layerAt(groundKeys.get(GRASS));
   return {

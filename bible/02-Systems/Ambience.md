@@ -26,12 +26,12 @@ code:
 ---
 # Ambience
 
-What the world sounds like where the player is: the open sea, Saltmere's social space and its port, each of the nine
-islands by its climate, and a Breach ([[Breaches]], [[The Drowned Vale Has Its Own Music and Ambience From Freesound]]):
-each space of its run, and its gate's hollow in the Saltgrass Downs. Each is its own: beds of wind, water and leaves
-under it, and the calls of birds, beasts, insects, timbers and a city's work over it, placed round the listener. It is
-DFO's soundscape ([[Pick - Soundscape]]), grown to eleven places ([[Music and Ambience Come From DFO's Synthesiser]]),
-its every sound a Freesound recording the owner picked
+What the world sounds like where the player is: the open sea, Saltmere's social space and its port, an explore hub's
+town ([[Explore Hubs]]), each of the nine islands by its climate, and a Breach ([[Breaches]],
+[[The Drowned Vale Has Its Own Music and Ambience From Freesound]]): each space of its run, and its gate's hollow in
+Underbough. Each is its own: beds of wind, water and leaves under it, and the calls of birds, beasts, insects, timbers
+and a city's work over it, placed round the listener. It is DFO's soundscape ([[Pick - Soundscape]]), grown to twelve
+places ([[Music and Ambience Come From DFO's Synthesiser]]), its every sound a Freesound recording the owner picked
 ([[Every Sound Comes From Freesound, and the Music Rests Between Pieces]]).
 
 ## How it works
@@ -44,18 +44,26 @@ its every sound a Freesound recording the owner picked
   ship. It stands there every frame even with the ambience's volume down, for the fight's and the world's sounds are
   heard from it too. In a dungeon ([[Dungeons]]) none of the open air is heard, not its wind, birds, rain or thunder:
   the island's ambience fades out as behind a veil, and the dungeon's comes in.
+- **An explore hub's town** (`hub`) sounds as a bustling villa in woods, not as the port city: the town's hum and
+  its crowd by day over leaves and a breeze, thrushes, finches, wrens, sparrows, a woodpecker and doves in the trees
+  round it, branches creaking and leaves gusting, a hammer and a cart somewhere along its lanes by day, crickets in
+  the evening and a tawny owl at night; no sea is heard from its dell. `placeOf` marks a social space an explore hub
+  (`isExploreHub`) and its ambience is the hub's; its music is the social space's. Every bed and call is one the
+  owner picked for another place.
 - **A dungeon** ([[Dungeons Sound Like Skyrim's Ruins, and the Fight Music Repeats Less]], `dungeonScapes.ts`) sounds
   as Skyrim's ruins do, in place of music out of a fight: each style its own air (the crypt's still stone, the halls'
   great hall with a cold draught through it, the cells' damp gaol, the sanctum's empty temple, the caverns' cave air
-  with water running out of sight, the mines' close rock and settling timbers), the passages' chalk as the caverns
-  and their barrow as the crypt; under it the drone and the wind from below; and its own room, the temple's tail the
-  longest. Its voices are placed round the listener: drops falling, stones trickling, dust sifting down, rubble far
-  off, the rock groaning, chains, timbers, metal and a heavy door far down the halls, rats, steps of no one seen and
-  a moan far off. Where the listener stands drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the
-  top to 1 five down) the louder the drone and the wind from below and the more often the rubble, the groaning, the
-  steps and the moans; in a room of dread (`dread`) whispers, bones stirring and a moan near; a torch burning near
-  (`lit`, but in a cold room) its fire. No hour and no weather reach it. The Breach's beds and calls serve where they
-  fit; the other thirteen are Freesound's, each the owner's pick on the sound sheet.
+  with water running out of sight, the mines' close rock and settling timbers), the chalk as the caverns; under it the
+  drone and the wind from below; and its own room, the temple's tail the longest. Its voices are placed round the
+  listener: drops falling, stones trickling, dust sifting down, rubble far off, the rock groaning, chains, timbers,
+  metal and a heavy door far down the halls, rats, steps of no one seen and a moan far off. Where the listener stands
+  drives it (`dungeonHeardAt`): the deeper the storey (`deep`, 0.2 at the top to 1 five down) the louder the drone and
+  the wind from below and the more often the rubble, the groaning, the steps and the moans; in a room of dread (`dread`)
+  whispers, bones stirring and a moan near; a torch burning near (`lit`, but in a cold room) its fire. No hour and no
+  weather reach it. The Breach's beds and calls serve where they fit; the other thirteen are Freesound's, each the
+  owner's pick on the sound sheet. In the caverns and the mines a great space's waterfall ([[Dungeons]], "A great
+  space's sights") is heard by it: the running water's bed standing where its water falls nearest the listener, heard
+  whole within 8 m and rising from 45 m out (`falls`).
 - **A story mission's dig** ([[Dungeons]], "A story mission's dig"; [[Mission 1 as Claude Builds It]], "The dig") sounds
   as its caverns and its mines do, with the dig's own beds and voices over them, each driven by where the listener
   stands (`dungeonHeardAt`), as ambiences of its own (`dungeon.caverns.dig`, `dungeon.mines.dig`) so no other dungeon
@@ -64,7 +72,8 @@ its every sound a Freesound recording the owner picked
   of the next post's diggers, iron on rock (the smith's anvil heard low, and metal far off), called at its room's middle
   a step or two about (the `picks` spot), heard within 55 m until the listener comes into that room or a fight is on
   (`picks`), so they are heard ahead before the diggers are seen and stop as the fight begins; a post its company has
-  cleared, as the player's story keeps the fights cleared (`clearedFights`), is heard no more that trip, though the
+  cleared, as the player's story keeps the fights cleared (`clearedFights`; in a house's mission, the house's quest,
+  `laneOfRun`), is heard no more that trip, though the
   listener never came into it; and, near the dig, the hum from the pit standing at it through its panner (the Spire's
   crystal hum, heard whole within 6 m) with the low drone under it, rising from 40 m out to its whole at the pit
   (`hum`), ice ringing and cracking in the cold there, and all of it quiet once the boss has fallen (the portal home

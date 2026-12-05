@@ -1,8 +1,9 @@
 #!/bin/bash
 # Hands a cargo-free worker or read-only reviewer every built output the page's and server's tests read, from a
-# checkout that built them (the main checkout by default), so it can run a test without building: the packages, the
-# generated messages and client/public linked; target/protocol, target/room-wasm and the WebAssembly copied into a
-# target/ of the worktree's own (never a link: a build in the worktree would write into the other checkout's).
+# checkout that built them (the main checkout by default), so it can run a test without building: the packages and
+# client/public linked; the generated messages, target/protocol, target/room-wasm and the WebAssembly copied into the
+# worktree's own (never a link: the worker's `npm run -s schema` or a build would write into the other checkout's and
+# leave its WebAssembly older than its sources).
 # Then every target/ file a test names must be there: it fails naming each one missing (build it in the source
 # checkout with `npm run -s fixtures`, then run this again).
 # usage: bash page-worker-setup.sh <worktree> [<built checkout>]
@@ -12,9 +13,11 @@ FROM=${2:-$(dirname "$(git -C "$WT" rev-parse --path-format=absolute --git-commo
 FROM=$(cd "$FROM" && pwd) || exit 2
 [ "$FROM" != "$WT" ] || { echo "page-worker-setup: $WT is the built checkout itself" >&2; exit 2; }
 [ ! -L "$WT/target" ] || { echo "page-worker-setup: $WT/target is a link; remove it first (rm $WT/target)" >&2; exit 2; }
-for d in node_modules generated client/public; do
+for d in node_modules client/public; do
   [ -e "$WT/$d" ] || [ ! -e "$FROM/$d" ] || ln -s "$FROM/$d" "$WT/$d"
 done
+[ ! -L "$WT/generated" ] || rm "$WT/generated"
+[ -e "$WT/generated" ] || [ ! -d "$FROM/generated" ] || cp -a "$FROM/generated" "$WT/generated"
 mkdir -p "$WT/target/wasm32-unknown-unknown/release"
 for d in protocol room-wasm; do
   [ ! -d "$FROM/target/$d" ] || { rm -rf "$WT/target/$d" && cp -a "$FROM/target/$d" "$WT/target/$d"; }

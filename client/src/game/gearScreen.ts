@@ -27,8 +27,9 @@ import { gearKindName, gearName, moduleNode, modulePresses } from './shipGear.ts
 export const TABS = ['character', 'inventory', 'journal', 'compendium', 'ship', 'social', 'guild', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
 /** The screens a social space's counters open: the vault, each keeper's (npc/npcScreen.ts), the Harbourmaster's and
- *  the bounty board, and a home's or a cabin's Decorate page (`decor/decoratePage.ts`). */
-export type Station = KeeperKind | 'harbourmaster' | 'board' | 'decorate';
+ *  the bounty board, a home's or a cabin's Decorate page (`decor/decoratePage.ts`), and a house's door's page of the
+ *  homes behind it (`decor/homeDoors.ts`). */
+export type Station = KeeperKind | 'harbourmaster' | 'board' | 'decorate' | 'door';
 /** What the menu shows: a tab, or a station's screen. */
 export type View = Tab | Station;
 /** What a counter or a key opens: a view, and the inventory's shelf to open it at. */
@@ -61,6 +62,12 @@ export const gearScreenOpen = (): boolean => screenOpen;
 export const gearTakesKeys = (): boolean => screenOpen;
 export function setGearScreenOpen(open: boolean): void {
   screenOpen = open;
+}
+/** Whether the drawn menu itself is open, apart from the other windows that rest the game's keys. */
+let menuShown = false;
+export const menuOpen = (): boolean => menuShown;
+export function setMenuOpen(open: boolean): void {
+  menuShown = open;
 }
 
 /** Opens the menu at a view, wherever it was started. */

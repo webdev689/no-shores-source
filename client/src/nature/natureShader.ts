@@ -3,8 +3,11 @@ import { SHARED_WGSL } from '../water/waterCommon.ts';
 import { FLORA } from './flora.ts';
 import { SLOW_CLOCK_S } from '../water/shore.ts';
 
-/** The frame's uniform floats: the view-projection, the anchor, the wind, the snow line and the biome's ground. */
-export const FRAME_FLOATS = 32;
+/** How many worked plants a frame leans, cuts or sinks at most (a life skill's act and the nodes spent near). */
+export const WORKED_MOST = 16;
+/** The frame's uniform floats: the view-projection, the anchor, the wind, the snow line, how many plants are worked,
+ *  the biome's ground, and each worked plant's two vectors. */
+export const FRAME_FLOATS = 32 + WORKED_MOST * 8;
 /** The segments of a plant's contact shade, a fan round its middle. */
 export const SHADE_SEGMENTS = 10;
 /** The leaf share the bake gives moss (tools/flora/near.py MOSS_LEAF): it is let go past a stone's throw. */
@@ -30,10 +33,19 @@ struct Frame {
   anchor: vec4f,
   // Seconds, the wind's way (east, south), and the gusts' phase at the anchor.
   wind: vec4f,
-  // The snow line, metres, how hard the wind bends the plants (1 a fresh breeze), and how gusty it is (0 to 1).
+  // The snow line, metres, how hard the wind bends the plants (1 a fresh breeze), how gusty it is (0 to 1), and how
+  // many plants are worked.
   land: vec4f,
   // The biome's low ground, and 1 when it is known.
   ground: vec4f,
+  worked: array<Worked, ${WORKED_MOST}>,
+};
+
+// A plant worked: its foot from the anchor (east, south), how far it leans from upright, radians, and the height it
+// is cut to (none below 0); the way it leans along the ground (east, south) and how far it is sunk, metres.
+struct Worked {
+  place: vec4f,
+  way: vec4f,
 };
 
 struct Form {
@@ -125,7 +137,42 @@ struct Placed {
   turn: vec2f,
   cover: vec2f,
   distance: f32,
+  // Its place among the frame's worked plants; -1 for none.
+  worked: i32,
 };
+
+// The worked plant whose foot stands at 'anchored', -1 for none.
+fn worked_at(anchored: vec2f) -> i32 {
+  let count = min(u32(frame.land.w), ${WORKED_MOST}u);
+  for (var index = 0u; index < count; index += 1u) {
+    if (distance(frame.worked[index].place.xy, anchored) < 0.05) {
+      return i32(index);
+    }
+  }
+  return -1;
+}
+
+// How far below the height a worked plant is cut to a point 'height' over its foot stands (cut away above 0).
+fn under_cut(at: Placed, height: f32) -> f32 {
+  if (at.worked < 0 || frame.worked[at.worked].place.w < 0.0) {
+    return 1.0;
+  }
+  return frame.worked[at.worked].place.w - height;
+}
+
+// A point of a worked plant from its foot, leaned about the foot away along its way (as leanedPoint in
+// game/skills/workShown.ts) and sunk.
+fn worked_point(at: Placed, point: vec3f) -> vec3f {
+  if (at.worked < 0) {
+    return point;
+  }
+  let worked = frame.worked[at.worked];
+  let along = dot(point.xy, worked.way.xy);
+  let lean = worked.place.z;
+  let leaned = along * cos(lean) + point.z * sin(lean);
+  let up = point.z * cos(lean) - along * sin(lean);
+  return vec3f(point.xy + worked.way.xy * (leaned - along), up - worked.way.z);
+}
 
 fn placed_of(which: u32) -> Placed {
   var out: Placed;
@@ -145,6 +192,7 @@ fn placed_of(which: u32) -> Placed {
   let grow = select(1.0, inverseSqrt(max(kept.x, 0.05)), far);
   out.size = vec3f(item.look.x * grow, item.look.x * grow, item.look.y * (1.0 + (grow - 1.0) * 0.3));
   out.turn = vec2f(cos(item.place.w), sin(item.place.w));
+  out.worked = worked_at(foot.anchored);
   return out;
 }
 
@@ -170,7 +218,7 @@ fn standing_of(vertex: Vertex, at: Placed) -> vec3f {
   offset += frame.wind.yz * bend;
   let shiver = frame.wind.x * ${SWAY.tremblePerS.toFixed(6)} + dot(vertex.position, vec3f(3.1, 2.3, 1.7));
   let tremble = vertex.normal.w * 0.03 * sin(shiver);
-  return at.foot.from_eye + vec3f(offset, local.z - abs(bend) * 0.2 + tremble);
+  return at.foot.from_eye + worked_point(at, vec3f(offset, local.z - abs(bend) * 0.2 + tremble));
 }
 
 // Where a near mesh's uv reads its pictures: as it is, or wrapped into the form's bark picture, with the gradients
@@ -289,6 +337,8 @@ struct Shaded {
   // The snow on it, its tint and its distance.
   @location(7) @interpolate(flat) look: vec3f,
   @location(8) from_eye: vec3f,
+  // How far below a worked plant's cut it stands: cut away above it.
+  @location(9) under_cut: f32,
 };
 
 @vertex
@@ -304,6 +354,7 @@ fn plant_vertex(vertex: Vertex, @builtin(instance_index) which: u32) -> Shaded {
   let point = standing_of(vertex, at);
   out.clip = frame.from_eye * vec4f(point, 1.0);
   out.from_eye = point;
+  out.under_cut = under_cut(at, vertex.position.z * at.size.z);
   let scaled = normalize(vertex.normal.xyz / at.size);
   out.normal = vec3f(turned(at.turn, scaled.xy), scaled.z);
   out.tangent = vec4f(turned(at.turn, vertex.tangent.xy), vertex.tangent.z, vertex.tangent.w);
@@ -333,7 +384,7 @@ fn plant_fragment(shaded: Shaded) -> Drawn {
   let pixel = vec2u(shaded.clip.xy);
   let near_mask = coverage(shaded.cover.x, pixel, 0u);
   let mask = near_mask & coverage(shaded.cover.y, pixel, 2u) & coverage(edge, pixel, 1u);
-  if (mask == 0u) {
+  if (mask == 0u || shaded.under_cut < 0.0) {
     discard;
   }
   // The normal is read only for what survives the cut: most of a card's pixels are air.
@@ -370,7 +421,8 @@ fn sprite_vertex(@builtin(vertex_index) index: u32, @builtin(instance_index) whi
   var out: Sprite;
   let at = placed_of(which);
   out.cover = at.cover;
-  if (at.culled) {
+  // A worked plant is drawn near alone: its far picture is of it whole.
+  if (at.culled || at.worked >= 0) {
     out.clip = NOWHERE;
     return out;
   }
@@ -506,6 +558,7 @@ struct Caster {
   @builtin(position) clip: vec4f,
   @location(0) uv: vec2f,
   @location(1) @interpolate(flat) wraps: f32,
+  @location(2) under_cut: f32,
 };
 
 @vertex
@@ -519,13 +572,14 @@ fn plant_cast(vertex: Vertex, @builtin(instance_index) which: u32) -> Caster {
   out.clip = shadow.from_eye * vec4f(standing_of(vertex, at), 1.0);
   out.uv = vertex.uv;
   out.wraps = vertex.extra.y;
+  out.under_cut = under_cut(at, vertex.position.z * at.size.z);
   return out;
 }
 
 @fragment
 fn plant_cast_fragment(caster: Caster) {
   let picture = picture_of(caster.uv, caster.wraps);
-  if (textureSampleGrad(albedo_map, cut_pictures, picture.uv, i32(form.atlas.x), picture.dx, picture.dy).a < 0.5) {
+  if (caster.under_cut < 0.0 || textureSampleGrad(albedo_map, cut_pictures, picture.uv, i32(form.atlas.x), picture.dx, picture.dy).a < 0.5) {
     discard;
   }
 }

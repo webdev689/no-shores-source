@@ -3,9 +3,14 @@
 import type { EventProp } from '../../city/eventProps.ts';
 
 /** A space decorated where the player stands, as the game draws it: its props, given the place's own and the player's
- *  feet and the way they face. */
+ *  feet, the way they face and how high their feet stand. */
 export interface Decorated {
-  props(besides?: readonly EventProp[], feet?: readonly [number, number], facing?: number): readonly EventProp[];
+  props(
+    besides?: readonly EventProp[],
+    feet?: readonly [number, number],
+    facing?: number,
+    z?: number,
+  ): readonly EventProp[];
 }
 
 let lookup: (foot: object) => Decorated | null = () => null;

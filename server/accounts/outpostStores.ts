@@ -9,7 +9,7 @@
  * refusal. Plot reads count apart, as every page in an outpost's room reads its plot each time it stands anew.
  */
 
-import { weekOf } from '../../client/src/game/guild/guildLaw.ts';
+import { weekOf } from '../../client/src/game/weekClock.ts';
 import {
   type Plot,
   STORES_HOLD_DAYS,

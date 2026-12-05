@@ -16,11 +16,13 @@ const bytes = await readFile(
 );
 const module = new WebAssembly.Module(bytes);
 const plan = breachPlanOf(module);
+/** The gate's zone, Underbough, a town's social space; and the Hollow, a node with no gate. */
 const zone = {
-  ...{ id: 'saltgrass-downs', kind: 'patrol', name: 'The Saltgrass Downs', continent: 'continent-1' },
+  ...{ id: 'underbough', kind: 'social', name: 'Underbough', continent: 'continent-1' },
   ...{ ring: [], spawns: [[5, 6]], centre: [0, 0] },
 } as NodeInfo;
-const RUN = 'node-saltgrass-downs--breach-hard--run-k3j4h5g6';
+const hollow = { ...zone, id: 'hollow', kind: 'field', name: 'The Hollow' } as NodeInfo;
+const RUN = 'node-underbough--breach-hard--run-k3j4h5g6';
 
 /** The trips with the player on foot as `foot` says, every trip and ask kept, and the gate's answer as `answer` (none
  *  ever, for null). */
@@ -47,8 +49,7 @@ function tripsOn(foot: { node: NodeInfo; run: InBreach | null }, answer: number 
     },
     module: Promise.resolve(module),
     nodes: [zone],
-    ontoPatrol: async (patrol, _facing, _seas, arriving) =>
-      void went.push(`onto ${patrol.id}${arrivalQuery(arriving!)}`),
+    ontoNode: async (node, _facing, _seas, arriving) => void went.push(`onto ${node.id}${arrivalQuery(arriving!)}`),
     intoBreach: async (into) => void went.push(`into ${into.run}`),
     tell: (words) => void told.push(words),
     wait: () => Promise.resolve(),
@@ -61,13 +62,14 @@ test("a Breach's run reads by its plan as its tier and its gate's zone; any othe
   assert.deepEqual(runOf(plan, [zone], RUN), { run: RUN, tier: 1, plan, zone });
   assert.equal(runOf(plan, [zone], 'node-krakens-grotto--run-k3j4h5g6'), null);
   assert.equal(runOf(plan, [], RUN), null, 'no zone, no run');
+  assert.equal(runOf(plan, [zone, hollow], 'node-hollow--breach-hard--run-k3j4h5g6'), null, 'not the Hollow');
 });
 
 test('a run launched from the Playlist goes to its gate, joined with the run; its gate opens the way in', async () => {
   const { trips, went, asked } = tripsOn({ node: zone, run: null }, INTO_BREACH);
   trips.toGate(RUN);
   await settle();
-  assert.deepEqual(went, ["enter the Drowned Vale's gate", `onto saltgrass-downs?breach=${encodeURIComponent(RUN)}`]);
+  assert.deepEqual(went, ["enter the Drowned Vale's gate", `onto underbough?breach=${encodeURIComponent(RUN)}`]);
   trips.enterBreach();
   await settle();
   assert.deepEqual(asked, [{ kind: ASKS.enterBreach }]);
@@ -104,8 +106,8 @@ test('out of the run the player goes back to its gate in its company; a member i
   const { trips, went } = tripsOn({ node: zone, run: into }, 0);
   trips.leaveBreach();
   await settle();
-  assert.deepEqual(went, ['leave the Drowned Vale', `onto saltgrass-downs?breach=${encodeURIComponent(RUN)}`]);
-  assert.equal(trips.joinRun('node-saltgrass-downs'), false, 'the zone itself is no run');
+  assert.deepEqual(went, ['leave the Drowned Vale', `onto underbough?breach=${encodeURIComponent(RUN)}`]);
+  assert.equal(trips.joinRun('node-underbough'), false, 'the zone itself is no run');
   assert.equal(trips.joinRun(RUN), true);
   await settle();
   assert.deepEqual(went.slice(2), ['join the Drowned Vale', `into ${RUN}`]);
@@ -113,7 +115,7 @@ test('out of the run the player goes back to its gate in its company; a member i
 
 test("launched, the player stands at the gate's own arrival as the zone's layout stands it", async () => {
   const solid = { shape: 'module', module: moduleNumber('breach-gate'), group: 0, at: [100, 200, 5], turn: 0 };
-  const layout = { id: 'saltgrass-downs', solids: [solid], areas: [] };
+  const layout = { id: 'underbough', solids: [solid], areas: [] };
   const land = { layoutsNamed: async () => JSON.stringify([layout]) };
   const arriving = await gateArrival(land, zone, RUN);
   assert.deepEqual([arriving.x, arriving.y, arriving.breach], [100, 228, RUN], 'its arrival socket 28 m south');

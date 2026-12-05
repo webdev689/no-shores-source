@@ -34,7 +34,7 @@ import type { CloseGround } from '../terrain/landClient.ts';
 import type { GroundPaint } from '../terrain/groundColour.ts';
 import { type TerrainData, TerrainView } from '../terrain/terrainView.ts';
 import type { HullMask } from '../water/hullMask.ts';
-import { waterUnder } from '../water/shore.ts';
+import { type ShoreField, waterUnder } from '../water/shore.ts';
 import { dropPatchWater, type PatchWater, SAMPLES, WaterView } from '../water/waterView.ts';
 import { frameOf, fromEyeMatrix, type Shot } from './camera.ts';
 import { BlurView } from './blur.ts';
@@ -76,7 +76,7 @@ interface CloseUp {
 }
 
 /** The middle ground's samples a side and their spacing, 8 km square every 16 m, and how far the eye moves before
- *  it is sampled again, metres: enough to show the patrol areas' canyons as far as their pieces are drawn. */
+ *  it is sampled again, metres: enough to show the land as far as its pieces are drawn. */
 /** How far the clear air's haze thins the light by e at sea level, metres (air.ts `aerial`, where it thins
  *  with height): a hill a few kilometres off stands back in it, as Destiny 2's do. */
 const CLEAR_AIR_M = 16_000;
@@ -102,10 +102,12 @@ function cloudLight(look: SkyLook): readonly [number, number, number] {
   ) as unknown as readonly [number, number, number];
 }
 
-/** A place drawn alone in its own frame: its climate, and where that frame's origin lies in the world (metres). */
+/** A place drawn alone in its own frame: its climate, where that frame's origin lies in the world (metres), and the
+ *  still water it holds in that frame (a forest block's pond), the only water drawn there. */
 export interface Alone {
   readonly climate: string;
   readonly at: readonly [number, number];
+  readonly still?: ShoreField | null;
 }
 
 /** The air a frame is drawn in, and how far the eye's frame lies from the world's, where the sky is read: the open
@@ -159,6 +161,8 @@ export class GameScene {
   /** Where the middle ground was last sampled round, and whether a sampling is on its way. */
   private middle: { readonly centre: readonly [number, number]; pending: boolean } | null = null;
   private shownClose: CloseUp | null = null;
+  /** A place drawn alone's still water, sent to the GPU once for its field. */
+  private still: { readonly field: ShoreField; readonly water: PatchWater } | null = null;
   private pending = false;
   /** The scene's targets at the size it draws at, and the picture it draws into when that is not the canvas's. */
   private targets: {
@@ -198,6 +202,17 @@ export class GameScene {
     this.middle = null;
     dropPatchWater(this.close?.water ?? null);
     [this.close, this.shownClose] = [null, null];
+  }
+
+  /** A place drawn alone's still water laid in the window at `origin`: sent to the GPU when its field is new, let go
+   *  when it has none. */
+  private stillOf(field: ShoreField | null, origin: readonly [number, number]): PatchWater | null {
+    if (this.still?.field !== field) {
+      dropPatchWater(this.still?.water ?? null);
+      this.still = field && { field, water: this.water.patchWater(field, [0, 0]) };
+    }
+    const water = this.still?.water;
+    return water ? { ...water, corner: [water.corner[0] - origin[0], water.corner[1] - origin[1]] } : null;
   }
 
   /** Draws what the layouts lay on the land, as painted, or nothing painted. */
@@ -327,7 +342,7 @@ export class GameScene {
       readonly drain?: number;
       readonly dark?: number;
       readonly edge?: number;
-      /** A place drawn alone (a passage's hollow): none of the open landmass's ground or sea under or round it, and its
+      /** A place drawn alone (a forest block): none of the open landmass's ground or sea under or round it, and its
        *  sky its own climate's over where it lies in the world. */
       readonly bare?: Alone | null;
       /** The place's solids on foot, which its fires' smoke rises up the face of. */
@@ -413,6 +428,8 @@ export class GameScene {
     const canvas = this.gpu.context.getCurrentTexture();
     const target = targets.picture ? viewOf(targets.picture) : canvas.createView();
     const eyeWater = this.waterAt(shot.eye[0], shot.eye[1], time);
+    // A place drawn alone holds only its own still water, and the eye's height is taken over that.
+    const still = more.bare ? this.stillOf(more.bare.still ?? null, origin) : null;
     const { strikes, worldS, reading } = SKY_NOW.current;
     // The weather's rain and mist lie under the deck the Overworld's camera stays under; under thin cover, where half
     // cover's base would be. Over the clear air's haze, they thicken it along the line under that.
@@ -432,9 +449,9 @@ export class GameScene {
       // The sea's own swell, made by its weather, as handed; else the land's, raised by the weather's sea.
       swell: more.swell ?? this.drawnSwell(view),
       coarse: drawn.cells,
-      patch: near?.water ?? null,
+      patch: more.bare ? still : (near?.water ?? null),
       eyeWater,
-      eyeAboveM: Math.abs(shot.eye[2] - (eyeWater?.surface ?? ground)),
+      eyeAboveM: Math.abs(shot.eye[2] - (still?.highestM ?? eyeWater?.surface ?? ground)),
       focus: more.focus ? [more.focus[0] - origin[0], more.focus[1] - origin[1]] : [local.eye[0], local.eye[1]],
       hulls: (more.hulls ?? []).map((hull) => ({ ...hull, x: hull.x - origin[0], y: hull.y - origin[1] })),
       shadow: this.shadow,

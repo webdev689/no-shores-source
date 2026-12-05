@@ -1,4 +1,4 @@
-//! The Waking at a Breach's gate in its patrol zone: one company at a time holds it, never one it opened to; its three
+//! The Waking at a Breach's gate in its zone: one company at a time holds it, never one it opened to; its three
 //! moorings held by the company's living players fill the Spire, fewer let it ebb and a minute empty loses it; a
 //! Bulwark claims a mooring left empty; its waves are sized to its holders; the gate opens to that company alone once
 //! the Spire wakes, for a day or until it clears; a lost Waking stands the company again at the gate, and its fallen
@@ -11,7 +11,7 @@ use super::*;
 use crate::encounters::encounters_tests::{hardy, ticks};
 use crate::{EventKind, PlayerId};
 
-/// A patrol's room on open ground standing the Sunken Gate at its middle, with `count` hardy players.
+/// A zone's room on open ground standing the Sunken Gate at its middle, with `count` hardy players.
 pub(crate) fn gate_room(count: usize) -> (Room, Vec<PlayerId>) {
     let module = super::plan::module("breach-gate").expect("the gate's module");
     let blocks: Vec<Block> = module
@@ -20,7 +20,7 @@ pub(crate) fn gate_room(count: usize) -> (Room, Vec<PlayerId>) {
         .map(|&[x0, y0, z0, x1, y1, z1]| Block { min_x: x0, min_y: y0, max_x: x1, max_y: y1, bottom: z0, top: z1 })
         .collect();
     let ring = vec![[-200.0, -200.0], [200.0, -200.0], [200.0, 200.0], [-200.0, 200.0]];
-    let section = Section { ring, spawns: vec![[0.0, 60.0]], falls_kill: false };
+    let section = Section { ring, spawns: vec![[0.0, 60.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, blocks, section);
     room.open_breach_gate([0.0, 0.0, 0.0], 0);
     let players = (0..count).map(|_| hardy(&mut room)).collect();
@@ -273,18 +273,17 @@ fn one_fallen_in_the_waking_stands_again_at_the_gate_while_their_company_holds_i
 #[test]
 fn the_waking_stands_its_foes_within_what_the_garrison_may_take_and_counts_a_bulwark_once_it_stands() {
     let (mut room, players) = gate_room(3);
-    room.open_public("saltgrass-downs", crate::public::Grounds::default(), None);
     for &player in &players {
         room.breach_company(player, "run-a", Tier::Normal);
     }
     let husk = ::foes::foe_type(::foes::roster::HUSK).expect("a Husk");
-    while room.living_foes() < room.others_most() {
+    while room.living_foes() < room.foes_most {
         room.stand_foe(husk, ::foes::Rank::Minor, [150.0, 150.0, 0.0], 0.0, None);
     }
     hold_moorings(&mut room, &players);
     room.tick();
     let gate = room.breach_gate.as_ref().expect("gate");
-    assert!(gate.held_by.is_some() && gate.claimers.is_empty(), "no Bulwark past the event's places");
+    assert!(gate.held_by.is_some() && gate.claimers.is_empty(), "no Bulwark past the room's places");
     assert_eq!(gate.bulwarks, 0, "and none counted");
     let one = *room.foes.keys().next().expect("a foe");
     room.gone(one);

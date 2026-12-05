@@ -1,6 +1,6 @@
-// What the Appearance screen shows, apart from how it is drawn: its rows (EMBLEM, DYE), each tile kept or not and worn
-// or not, its card's words and how it is had; and the dress a hovered tile previews on the display. The bardings' tiles
-// are the Mount slot's (`mountSlot.ts`); a coat is a horse's hide, worn as its horse.
+// What the Appearance screen shows, apart from how it is drawn: its rows (EMBLEM, DYE, ROD SKINS), each tile kept or
+// not and worn or not, its card's words and how it is had; and the dress a hovered tile previews on the display. The
+// bardings' tiles are the Mount slot's (`mountSlot.ts`); a coat is a horse's hide, worn as its horse.
 
 import factions from '../../../../content/gear/factions.json' with { type: 'json' };
 import { COSMETICS, type CosmeticKind, type CosmeticSource } from '../../forge/cosmetics.ts';
@@ -9,9 +9,10 @@ import type { Dress } from '../../player/dressing.ts';
 import { RARITIES } from '../../player/gear.ts';
 import { EMBLEMS } from '../../plus/emblemArt.ts';
 import { owned } from '../../player/factionNames.ts';
+import { PLAIN_HAD, ROD_SKINS } from '../fishing/rodSkins.ts';
 
-/** A row of the screen: the emblems, or one kind of cosmetic. */
-export type AppearanceKind = 'emblem' | CosmeticKind;
+/** A row of the screen: the emblems, one kind of cosmetic, or the rod's skins. */
+export type AppearanceKind = 'emblem' | CosmeticKind | 'rod';
 
 /** A tile of a row: its number on the wire, its id and name, its rarity by the gear's numbers, its card's kind and
  *  words, how it is had, and whether it is kept and worn. */
@@ -36,9 +37,10 @@ export interface AppearanceRow {
 }
 
 /** Each row's heading and its cards' kind, in the screen's order. */
-const ROWS: readonly { readonly kind: 'emblem' | 'dye'; readonly heading: string; readonly label: string }[] = [
+const ROWS: readonly { readonly kind: 'emblem' | 'dye' | 'rod'; readonly heading: string; readonly label: string }[] = [
   { kind: 'emblem', heading: 'Emblem', label: 'Emblem' },
   { kind: 'dye', heading: 'Dye', label: 'Armour Dye' },
+  { kind: 'rod', heading: 'Rod skins', label: 'Rod Skin' },
 ];
 /** Who sells each kind of cosmetic. */
 const SELLER: Readonly<Record<CosmeticKind, string>> = { dye: 'the Tailor', coat: 'the Tack', barding: 'the Tack' };
@@ -65,6 +67,7 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
     const rank = source.rank ?? 1;
     return `Reach ${factionOwn(source.faction ?? 0)} ${ORDINALS[rank - 1] ?? `${rank}th`} rank.`;
   }
+  if (source.kind === 'angler') return ANGLER_TRADES;
   if (source.kind === 'package') return `Found very rarely in ${factionOwn(source.faction ?? 0)} packages.`;
   // A Breach's dyes come by chance with its last encounter's first clear a week, each at its tier, its horse at either,
   // likelier at Hard (crates/gear/src/breach.rs `rewards_chance`).
@@ -76,15 +79,23 @@ export function howHad(source: CosmeticSource, kind: CosmeticKind): string {
   if (source.kind === 'dungeon' && source.tier)
     return `Found very rarely as ${source.tier === 'abyss' ? 'an Abyss' : 'an Elite'} Dungeon's run is finished.`;
   if (source.kind === 'dungeon') return "Found now and then as a dungeon's run is finished.";
-  if (source.kind === 'event') return `Found very rarely as a public event is won in ${zoneName(source.zone)}.`;
   if (source.kind === 'felled') return `Found very rarely on a foe felled in ${zoneName(source.zone)}.`;
+  if (source.kind === 'waves')
+    return `Found very rarely as the airship's waves are beaten in ${forestName(source.forest)}.`;
+  if (source.kind === 'forest_felled') return `Found very rarely on a foe felled in ${forestName(source.forest)}.`;
   return 'Yours from the start.';
 }
+
+/** How the Angler's wares are had. */
+export const ANGLER_TRADES = 'Traded for fish by the Angler in Overlook.';
 
 const capitalised = (word: string): string => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** A zone named from its node's id: saltgrass-downs, the Saltgrass Downs. */
 const zoneName = (zone = ''): string => `the ${zone.split('-').map(capitalised).join(' ')}`;
+
+/** A hub town's forest named from the hub town's node id: underbough, Underbough's forest. */
+const forestName = (forest = ''): string => `${forest.split('-').map(capitalised).join(' ')}'s forest`;
 
 /** The screen's rows for the gear the room last sent: every emblem and every dye, those kept to be worn and the rest
  *  dim. A start piece is always kept; with no word of what is worn, the start piece is. */
@@ -107,6 +118,7 @@ export function appearanceRows(gear: GearState): AppearanceRow[] {
       }));
       return { kind, heading, tiles };
     }
+    if (kind === 'rod') return { kind, heading, tiles: rodTiles(gear, label) };
     return { kind, heading, tiles: cosmeticTiles(gear, kind, label) };
   });
 }
@@ -127,10 +139,28 @@ export function cosmeticTiles(gear: GearState, kind: CosmeticKind, label: string
   return tiles;
 }
 
+/** Every skin of the rod as a tile, the plain rod's first: the plain rod always kept, the rest once bought from the
+ *  Angler; the one worn marked. */
+export function rodTiles(gear: GearState, label: string): AppearanceTile[] {
+  const held = new Set(gear.rodSkins ?? []);
+  return ROD_SKINS.map((skin, number) => ({
+    kind: 'rod',
+    number,
+    id: skin.id,
+    name: skin.name,
+    rarity: rarityNumber(skin.rarity),
+    label,
+    words: skin.words,
+    how: number === 0 ? PLAIN_HAD : ANGLER_TRADES,
+    kept: number === 0 || held.has(number),
+    worn: (gear.rodSkin ?? 0) === number,
+  }));
+}
+
 /** The dress a tile previews on the display: the player's own with the hovered dye worn in its place (the start
  *  piece its own colours); an emblem previews nothing. */
 export function previewDress(dress: Dress, tile: AppearanceTile | null): Dress {
-  if (!tile || tile.kind === 'emblem') return dress;
+  if (!tile || tile.kind === 'emblem' || tile.kind === 'rod') return dress;
   const start = COSMETICS[tile.number]?.source.kind === 'start';
   return { ...dress, outfit: { ...dress.outfit, [tile.kind]: start ? null : tile.id } };
 }

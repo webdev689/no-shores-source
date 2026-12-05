@@ -2,17 +2,25 @@
 // module, and every other player's figure in it, numbered for the forge, kept from each of its snapshots; and a social
 // space's people drawn, each keeping a step of its own.
 import type { FootContext } from './foot.ts';
-import type { Fighting } from '../combat/fighting.ts';
+import { Fighting } from '../combat/fighting.ts';
+import type { IsleShown } from '../islands/islePlan.ts';
+import type { GearState } from '../network/gearMessages.ts';
 import { lostWords } from '../combat/hudPlace.ts';
 import { type RoomLink, RoomConnection, type Snapshot } from '../network/roomConnection.ts';
 import type { CardAt, Cards } from '../player/cards.ts';
+import type { Dress } from '../player/dressing.ts';
 import { cardStand, type Placed, viewOf } from '../player/figures.ts';
 import { OtherPlayers, type Others } from '../player/others.ts';
 import { PlacedLoop } from '../player/playerMoves.ts';
 import { type CombatRules, startCombatRules } from '../rules/combatRules.ts';
 import { type FoeType, rosterOf } from '../rules/roster.ts';
-import type { MovementRules } from '../rules/movementRules.ts';
-import { heardBreaks, joinedRoom } from './patrolBreaksHeard.ts';
+import type { Block, MovementRules } from '../rules/movementRules.ts';
+import { standOnGrid } from './footGround.ts';
+import type { Held, InLandRun, Opened, Uses } from './footPlace.ts';
+import { hearRoom, unheard } from './footTrips.ts';
+import { type SkillShown, skillMove } from './skillMoves.ts';
+import { SKILLS } from './skills/nodeShapes.ts';
+import type { NodeInfo } from './worldData.ts';
 
 /** Other players' figures loop a move at this many frames a second where their screen gave no frame. */
 export const OTHERS_FPS = 6;
@@ -27,6 +35,22 @@ let otherIds = 100;
 export function nextOtherId(): number {
   otherIds += 1;
   return otherIds - 1;
+}
+
+/** The life skills another player's snapshot may say they work, by its number; none for a fishing, whose move goes
+ *  by the line's state, which the snapshot does not hold: the angler's own page plays it and sends it in their look,
+ *  which their figure shows as any move (`showOther`). */
+const SWUNG = SKILLS.map((skill) => (skill === 'fishing' ? null : skill));
+
+/** The move another player's figure shows working the life skill the room numbers `work`, `seconds` into it, in
+ *  `dress`, as `forge` draws it: none for a fishing, nor where the forge draws its move for the dress not yet. */
+export function otherWorking(work: number, seconds: number, dress: Dress, forge: Cards): SkillShown | null {
+  const skill = SWUNG[work] ?? null;
+  const moves = {
+    drawsWhole: (anim: string) => forge.drawsWhole(dress, anim),
+    frames: (anim: string) => forge.frames(dress.body, anim),
+  };
+  return skill && skillMove({ skill, seconds }, moves);
 }
 
 /** The fight's rules and roster on the room's module, made once. */
@@ -49,12 +73,7 @@ export const rosterFor = async (module: Promise<WebAssembly.Module>): Promise<re
 /** Every other player's figure in a room, and what each of its snapshots shows of them and of the player's fight
  *  once `heard.fight` stands: before it there is no own number to tell the player from the others; and what a hit
  *  broke, to the page's `movement` too. */
-export function hearing(
-  forge: Cards,
-  movement?: Pick<MovementRules, 'setBroken'>,
-  place?: { readonly id: string; readonly kind: string },
-) {
-  joinedRoom();
+export function hearing(forge: Cards, movement?: Pick<MovementRules, 'setBroken'>) {
   const players = new OtherPlayers({
     place: (dress, x, y, facing) => ({
       id: nextOtherId(),
@@ -68,14 +87,15 @@ export function hearing(
       spin: false,
     }),
     remove: (placed) => forge.forget(placed.id),
+    working: (work, seconds, dress) => otherWorking(work, seconds, dress, forge),
   });
   const heard: { fight: Fighting | null } = { fight: null };
   const received = (snapshot: Snapshot) => {
     players.take(snapshot);
-    // What a hit broke in a dungeon or a patrol, so the inputs replayed on the room's word pass where its bodies pass.
+    // What a hit broke in a dungeon or on a node's land, so the inputs replayed on the room's word pass where its
+    // bodies pass.
     heard.fight?.rules.setBroken(snapshot.broken ?? []);
     movement?.setBroken?.(snapshot.broken ?? []);
-    heardBreaks(place, snapshot.broken ?? []);
     heard.fight?.receive(snapshot);
     if (heard.fight) players.seen(snapshot.players, heard.fight.player, forge);
   };
@@ -127,4 +147,60 @@ export function placingFolk(folk: Placed[], forget: (id: number) => void): Other
       forget(one.id);
     },
   };
+}
+
+/** The room's link and its fight a Foot stands on, and the fight's rules. */
+export interface FootParts {
+  readonly link: RoomLink;
+  readonly fight: Fighting;
+  readonly combat: CombatRules;
+  readonly roster: readonly FoeType[];
+}
+
+/** The players a Foot's room holds: the others' figures, the player's own holdings, a social space's folk, and the
+ *  room's module. */
+export interface FootPeople {
+  readonly otherPlayers: OtherPlayers;
+  readonly held: Held;
+  readonly folk: Placed[];
+  readonly module: WebAssembly.Module;
+}
+
+/** What a deck or a sea island holds for the player stood on it (`Foot.onDeck`): its modules' boxes, the way the player
+ *  faces, what E uses near, the holder of the gear its room's word fills, and the island landed on. */
+export interface DeckPlace {
+  readonly boxes?: readonly Block[];
+  readonly facing?: number;
+  readonly uses?: Uses;
+  readonly gear?: { gear: GearState | null };
+  readonly isle?: IsleShown;
+  /** A mission's run stood in, its places the node's (a forest mission's block, `forestMission.ts`). */
+  readonly landRun?: InLandRun;
+}
+
+/** The player stood on `grid`, heights with no ground of the land (`standOnGrid`), on `place`, and the room `open`
+ *  links joined: what a Foot stands on there, its room heard as a node's is. */
+export async function onGrid(
+  context: FootContext,
+  node: NodeInfo,
+  grid: readonly number[],
+  open: (received: (snapshot: Snapshot) => void) => RoomLink,
+  place: DeckPlace,
+): Promise<{ opened: Opened; parts: FootParts; people: FootPeople }> {
+  const rules = await rulesOf(context);
+  const boxes = place.boxes ?? [];
+  standOnGrid(context, rules.combat, node, grid, { boxes, facing: place.facing ?? 0 });
+  const { players, heard, received } = hearing(context.forge, context.movement);
+  // The place's own holder of the gear, which its room's word fills, is the one the figure is dressed from.
+  const held: Held = Object.assign(place.gear ?? { gear: null }, { alone: null }, unheard());
+  // Each snapshot is heard as a node's is, so a deck's fallen and their revives show as on land.
+  const own = () => heard.fight?.player ?? null;
+  const link = open(hearRoom(held, own, received, { online: context.rooms !== null, asks: false }).snapshot);
+  const fight = new Fighting(rules.combat, link);
+  heard.fight = fight;
+  players.take(link);
+  const landRun = place.landRun ? { landRun: place.landRun } : {};
+  const opened: Opened = { link, boxes, text: '', dungeon: null, seas: 'normal', ...landRun };
+  const people = { otherPlayers: players, held, folk: [], module: await context.roomModule };
+  return { opened, parts: { link, fight, ...rules }, people };
 }

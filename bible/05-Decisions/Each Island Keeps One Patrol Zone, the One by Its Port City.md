@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-24
-status: in force
+status: replaced
 ---
 # Each Island Keeps One Patrol Zone, the One by Its Port City
 
@@ -53,3 +53,5 @@ Replaces in part [[The World as Claude Shapes It]]: each island keeps one patrol
 
 It builds on [[Every Island Is Seen Whole and Reached by Nodes]] and
 [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every island's patrol zone goes.

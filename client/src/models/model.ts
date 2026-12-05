@@ -105,6 +105,8 @@ export function meshBuilder(): MeshBuilder {
     dot(cross(minus(corners[1], corners[0]), minus(corners[2], corners[0])), normal) >= 0;
   return {
     quad(picture, corners, normal, mapping) {
+      // Its second triangle takes a fourth corner: three would borrow the next one laid, wherever that lies.
+      if (corners.length !== 4) throw new Error(`a quad has four corners, not ${corners.length}`);
       const base = bucket(picture[0], picture[1]).positions.length / 3;
       const into = lay(picture, corners, normal, mapping);
       if (facesNormal(corners, normal)) into.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);

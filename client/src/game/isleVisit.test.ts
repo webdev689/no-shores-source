@@ -17,7 +17,6 @@ const held = {
     heights: new Float32Array(4),
     facing: 0,
     wrecks: [],
-    nodes: [],
     door: { at: [5, 6], facing: 0, style: 'crypt' },
   },
   heights: new Float32Array(4),

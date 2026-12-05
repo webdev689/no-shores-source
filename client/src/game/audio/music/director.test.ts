@@ -5,7 +5,7 @@ import { ARRIVAL_HUSH_S, type HeardFoe, type Hearing } from './directorLaw.ts';
 import type { BandHeard } from './band.ts';
 import { fmVoice, noteToHz } from './fmBank.ts';
 import { type Song, makeSong, midiNote } from './score.ts';
-import { hushed } from '../../prologue/music.ts';
+import { hushed, sung } from '../../prologue/music.ts';
 
 const scores = overlookScores();
 /** The scores with the green family's fight and Saltmere's theme unwritten. */
@@ -97,7 +97,7 @@ function directed(made: () => Scores = () => scores, random: () => number = Math
 }
 
 const island: Hearing = {
-  place: { kind: 'island', climate: 'highland', node: 'patrol' },
+  place: { kind: 'island', climate: 'highland', node: 'field' },
   dead: false,
   health: 1,
   struck: false,
@@ -216,7 +216,7 @@ test("each family's two cadences and two victories come in their own turns, what
     families: { ...scores.families, green: family('green', 1), dry: family('dry', 2) },
   };
   const { frames, sounded, made: count } = directed(() => made);
-  const desert: Hearing = { ...island, place: { kind: 'island', climate: 'desert', node: 'patrol' } };
+  const desert: Hearing = { ...island, place: { kind: 'island', climate: 'desert', node: 'field' } };
   /** A fight in `place`, won with a kill or only parted; which of the endings told apart by pitch sounded after it. */
   const ending = (place: Hearing, won: boolean) => {
     const from = count();
@@ -358,7 +358,7 @@ test("a boss's wake holds the song it leads into, though that song played before
 test('a fight that cuts a sting short brings in the song waiting behind it as the sting ends, not where it would have', () => {
   const { frames, starts, clock } = directed();
   // In the desert, whose family's score has a defeat of its own.
-  const desert: Hearing = { ...island, place: { kind: 'island', climate: 'desert', node: 'patrol' } };
+  const desert: Hearing = { ...island, place: { kind: 'island', climate: 'desert', node: 'field' } };
   const near = brute({ distance: 10 });
   frames({ ...desert, foes: [brute({ engaged: true })] }, 4);
   // Felled: the family's defeat sounds; risen with a foe alert near, the tension waits behind it.
@@ -448,4 +448,15 @@ test("a reel's silence lets a boss's fall sting fade with the song, and leaves t
   frames({ ...island, foes: [thule] }, 3);
   frames(hushed(), 4);
   assert.equal(ducks.at(-1), 1, "the prologue's silence lets the ambience back");
+});
+
+test('after a reel, which draws the ambience back itself, the story’s theme lowers it again as Kerra’s talk goes on', () => {
+  const { frames, ducks } = directed();
+  frames(sung('theme', 'tension'), 3);
+  assert.deepEqual(ducks, [0.8], 'a little under her theme');
+  // Her reel plays its own score, and gives the world's ambience back whole as the view comes back (`reelSound.ts`).
+  frames(hushed(false, true), 6);
+  assert.deepEqual(ducks, [0.8], 'left where it stood under the reel');
+  frames(sung('theme', 'tension'), 3);
+  assert.deepEqual(ducks, [0.8, 0.8], 'lowered again under her theme, not left whole');
 });

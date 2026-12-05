@@ -27,8 +27,8 @@ const places = {
   nodes: [
     {
       id: 'node-1',
-      kind: 'patrol' as const,
-      name: 'Downs',
+      kind: 'mission' as const,
+      name: 'Hollow',
       ring: [
         [24_000, 4_000],
         [26_000, 4_000],

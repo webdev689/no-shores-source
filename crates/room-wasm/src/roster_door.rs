@@ -35,7 +35,7 @@ mod tests {
     fn the_roster_reads_as_every_type_with_its_faction_ranks_and_hands() {
         let roster: Value = serde_json::from_str(&roster_json()).unwrap();
         let types = roster.as_array().unwrap();
-        assert_eq!(types.len(), 54);
+        assert_eq!(types.len(), 55);
         let worm = &types[53];
         assert_eq!((worm["type"].as_u64(), worm["name"].as_str()), (Some(54), Some("The Old Saltworm")));
         let steward = &types[47];

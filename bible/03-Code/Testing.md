@@ -122,7 +122,7 @@ that folder between runs (`actions/cache`, keyed by `content/ships/ships.json`, 
 - A tuning claim, or a pin moved, sweeps the whole input domain over 10 or more seeds or minutes, measured on the full
   real data.
 - Give an `#[ignore]` measurement a reason that says how it runs and what it needs (`npm run bake` first, for the
-  roads' loads); `grep -rn '#\[ignore' crates` lists them. Give it one cheap test that is not ignored, building its
+  quests' loads); `grep -rn '#\[ignore' crates` lists them. Give it one cheap test that is not ignored, building its
   scenario and asserting it happened (the players met, the fight begun, the probe's actor alive by the code's own
   test), so CI breaks when the rules move. A number the bible quotes names its command and is rerun when the code
   under it moves.

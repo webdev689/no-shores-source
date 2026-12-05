@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { nodeRoom, runAsk } from '../../../../server/roomNames.ts';
 import { runOf } from '../rooms.ts';
 import { DELVE_STYLES, delveBase, delveLaid, gateTier } from './delveRoom.ts';
-import { weekOf } from './guildLaw.ts';
+import { weekOf } from '../weekClock.ts';
 
 const KEY = '0123456789abcdef0123456789abcdef';
 const gate = (tier: number, building = 0) => ({ id: 3, kind: 'gate', tier, building, x: 2, y: 2, turn: 0 });
@@ -18,7 +18,6 @@ test("the guild dungeon's run is named after its outpost, its tier at Elite or A
     assert.deepEqual(named, {
       id: 'crown-isle',
       seas: tier,
-      dungeon: null,
       run: 'abcd1234',
       playlist: null,
       guild: KEY,

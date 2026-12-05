@@ -14,13 +14,11 @@ export interface Account {
   readonly guest: boolean;
 }
 
-/** A home in Overlook as the accounts show its door: its key, its owner's name, who may come in, and whether it is
- *  the player's. */
-export interface HomeSeen {
-  readonly key: string;
-  readonly owner: string | null;
-  readonly entry: 'private' | 'company' | 'guild' | 'open';
-  readonly mine: boolean;
+/** What a house's door offers the player: their own home, wherever it is (the house it is behind and its own id),
+ *  and the homes behind this door whose owners let them in, each by its id and its owner's name. */
+export interface HouseDoor {
+  readonly own: { readonly key: string; readonly id: string } | null;
+  readonly homes: readonly { readonly id: string; readonly owner: string | null }[];
 }
 
 /** A player as the Roster shows them: their name, their guild's tag, the emblem they wear (by id), their level, and
@@ -511,10 +509,11 @@ export class AccountLink {
     return typeof answer === 'string' ? answer : { outpost: (answer['outpost'] ?? null) as OutpostSeen | null };
   }
 
-  /** Overlook's homes owned, each with its owner's name, who may come in and whether it is the player's; or why not. */
-  async homes(): Promise<{ readonly homes: readonly HomeSeen[] } | string> {
-    const answer = await this.call('GET', '/v1/homes');
-    return typeof answer === 'string' ? answer : { homes: (answer['homes'] ?? []) as HomeSeen[] };
+  /** What the door of the house `key` offers the player; or why not. */
+  async homesAt(key: string): Promise<HouseDoor | string> {
+    const answer = await this.call('GET', `/v1/homes/${encodeURIComponent(key)}`);
+    if (typeof answer === 'string') return answer;
+    return { own: (answer['own'] ?? null) as HouseDoor['own'], homes: (answer['homes'] ?? []) as HouseDoor['homes'] };
   }
 
   /** Another player's details, or why not. */

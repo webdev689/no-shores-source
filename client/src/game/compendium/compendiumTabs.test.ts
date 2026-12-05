@@ -99,7 +99,19 @@ test("its tabs run across its top in Destiny's order, each with how many of its 
   const tabs = COMPENDIUM_TABS.map((tab) => byId(tree(), compendiumTabId(tab)));
   assert.deepEqual(
     tabs.map((tab) => tab?.label?.split(':')[0]),
-    ['Titles', 'Lore', 'Emblems', 'Atherics', 'Weapons', 'Armour', 'Ship', 'Cosmetics', 'Furniture', 'Materials'],
+    [
+      'Titles',
+      'Lore',
+      'Emblems',
+      'Atherics',
+      'Weapons',
+      'Armour',
+      'Ship',
+      'Cosmetics',
+      'Furniture',
+      'Fish',
+      'Materials',
+    ],
   );
   assert.equal(tabs[0]?.role, 'primary', 'the Titles open first, lit');
   assert.match(tabs[0]?.label ?? '', new RegExp(`^Titles: 1 of ${TITLES.length} found, new$`));
@@ -237,6 +249,7 @@ test("armour holds each place's four pieces, then the houses' and the named; shi
   open('ship');
   assert.match(byId(tree(), 'compendium-hull-1')?.label ?? '', /found$/);
   assert.match(byId(tree(), 'compendium-hull-2')?.label ?? '', /not found$/);
+  assert.ok(cardOf('compendium-dress-deepwater').includes('Traded for fish by the Angler in Overlook.'));
   open('cosmetics');
   assert.match(byId(tree(), 'compendium-coat-bay')?.label ?? '', /found$/, 'a coat kept');
   assert.match(byId(tree(), 'compendium-dye-own_colours')?.label ?? '', /found$/, 'the start dye');
@@ -411,7 +424,7 @@ test('the Atherics stand in four sections, every one of the catalogue, each card
   const words = (id: string) => cardOf(`compendium-named-${id}`).join(' | ');
   assert.match(words('wreckhide'), /Drops in the Elite Dungeons\. Shape may sell it\./);
   assert.match(words('the_ninth_wave'), /Drops in the Abyss Dungeons\./);
-  assert.match(words('brass_chorus'), /outside the dungeons: patrols, the sea, missions and public events/);
+  assert.match(words('brass_chorus'), /outside the dungeons: the forest and the sea/);
   assert.match(words('krakens_roar'), /Drops in sea salvage\./);
   assert.doesNotMatch(words('krakens_roar'), /Shape/, 'Shape sells no ship module');
   assert.match(
@@ -426,7 +439,10 @@ test('the Atherics stand in four sections, every one of the catalogue, each card
   assert.match(words('deepwatch'), /from the Mage from level 24\./);
   assert.match(words('saltfang'), /Its own Atheric quest\./, 'a hidden mission tells its own');
   assert.doesNotMatch(words('gullwing'), /Shape/, "a quest's Atheric Shape never sells");
-  assert.match(words('lanternfall'), /Cold Lantern in Saltmere/);
+  assert.match(
+    words('lanternfall'),
+    /Its own Atheric quest: the Cold Lantern, found in a questline's cache in Underbough's forest, from level 27\./,
+  );
   for (const named of items.items.filter((each) => (each as { given?: string }).given === 'steward'))
     assert.match(words(named.id), /The Steward, in the Hard Drowned Vale, now and then\./);
   open('weapons');
@@ -495,7 +511,7 @@ test('furniture shows every piece by where it comes from: a unique one dark unti
   assert.match(byId(tree(), 'compendium-furniture-crate')?.label ?? '', /, found$/, 'an ordinary piece, never locked');
   assert.ok(cardOf('compendium-furniture-bed').includes('Found. 3 held.'));
   assert.ok(cardOf('compendium-furniture-bed').includes('Hollis Thorne, the Cabinetmaker'));
-  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 69 found$/);
+  assert.match(byId(tree(), compendiumTabId('furniture'))?.label ?? '', /^Furniture: 46 of 75 found$/);
 });
 
 test("each piece's tile is its own model's picture, a locked one's darkened as every locked entry's is", () => {

@@ -83,6 +83,8 @@ pub enum Material {
     Crystal,
     /// A window's stained glass: the Choir's rose, the shore's lancets.
     Glass,
+    /// An old tree's bark: a great oak's trunk, roots and limbs, built as code solids round the world's own tree.
+    Bark,
 }
 
 /// One solid: its shape, the middle of its base in world metres (z up), its size (width, depth, height), its turn
@@ -219,5 +221,11 @@ mod tests {
         assert_eq!(read("stormcaller_blue"), Some(Material::StormcallerBlue));
         assert_eq!(read("lamplighter_gold"), Some(Material::LamplighterGold));
         assert_eq!(read("veiled_dusk"), Some(Material::VeiledDusk));
+    }
+
+    #[test]
+    fn the_great_oaks_bark_is_named_as_the_page_reads_it() {
+        // client/src/city/plan.ts SolidMaterial: the page draws a solid by this name.
+        assert_eq!(serde_json::to_string(&Material::Bark).ok().as_deref(), Some("\"bark\""));
     }
 }

@@ -1,5 +1,5 @@
-// The Lattice's crystal as every shader draws it: the city's solids where a module wears it, and the public events'
-// props. Red where the sun reaches it, graded to purple in its shadows, a sharp glint off each flat facet the sun
+// The Lattice's crystal as every shader draws it: the city's solids where a module wears it, and the event props.
+// Red where the sun reaches it, graded to purple in its shadows, a sharp glint off each flat facet the sun
 // catches, and its core glowing through it, more where a face is seen straight on (the eye looking into it) and more
 // as the night falls. Where it glows brightest it also gives light into the light layer (`CRYSTAL_HOT`).
 

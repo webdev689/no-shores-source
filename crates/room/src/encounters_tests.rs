@@ -60,7 +60,7 @@ pub(crate) fn middle_of(room: &Room, cell: usize) -> [f64; 3] {
 /// An Elite Dungeon as its run lays it.
 pub(crate) fn laid_dungeon(place: &str) -> dungeon::Dungeon {
     let (seed, style) = crate::elite_laid(place).expect("an Elite Dungeon's seed and style");
-    dungeon::Dungeon::forge_within(seed, style, dungeon::ELITE_BLOCKS)
+    dungeon::Dungeon::forge_elite(seed, style)
 }
 
 pub(crate) fn told(events: &[Event], kind: EventKind) -> usize {
@@ -91,9 +91,9 @@ fn every_elite_dungeon_run_lays_its_encounters_and_no_other_dungeon_does() {
         assert!((2..=3).contains(&seen.seals.len()), "{}", elite.id);
         assert!(!seen.woken && seen.boss == 0, "{}: its Boss held back", elite.id);
     }
-    let patrol = RunOf::Patrol { patrol: "saltgrass-downs".into(), number: 0 };
-    let room = Room::dungeon_run(&patrol, gear::Difficulty::Elite, FRIDAY_NINE).expect("a patrol's run");
-    assert!(room.encounter_seen().is_none(), "a patrol's dungeon has none");
+    let sea = crate::test_dungeons::run("saltgrass-downs", 0);
+    let room = Room::dungeon_run(&sea, gear::Difficulty::Elite, FRIDAY_NINE).expect("a sea island's run");
+    assert!(room.encounter_seen().is_none(), "a sea island's dungeon has none");
 }
 
 #[test]

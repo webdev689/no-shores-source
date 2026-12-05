@@ -28,7 +28,7 @@ const WARDROBE = { number: 9, box: [0, 20, 1, 21] as const, foot: 0, top: 1.8, m
 const gear = state({ chests: [CHEST], searchables: [WARDROBE] });
 
 test("the page's reach and holds are the room's", async () => {
-  // Written by `cargo test -p room` (public/page_numbers_tests.rs).
+  // Written by `cargo test -p room` (page_numbers_tests.rs).
   const written = await readFile(
     builtFile(new URL('../../../target/protocol/room-numbers.json', import.meta.url)),
     'utf8',
@@ -138,7 +138,7 @@ test('a chest that moves on just after an ask the room refused is not drawn open
   );
 });
 
-test("a patrol's chests stand as the event chest and its lid, which swings back as one opens; a dungeon draws its own", () => {
+test('a chest on the land stands as the event chest and its lid, which swings back as one opens; a dungeon draws its own', () => {
   const finds = new FootFinds();
   const shut = finds.frame(gear, 0, false, true);
   assert.deepEqual(
@@ -192,6 +192,6 @@ test('each chest standing for the player wears a chest over its lid, and each co
 
 test("a dungeon's chests are counted as the player's opened of all it stands, and none elsewhere", () => {
   assert.equal(chestsCounted(state({ chestsOpened: 2, chestsTotal: 5 })), 'Chests 2 of 5');
-  assert.equal(chestsCounted(state({ chestsOpened: 0, chestsTotal: 0 })), null, 'a patrol counts none');
+  assert.equal(chestsCounted(state({ chestsOpened: 0, chestsTotal: 0 })), null, 'the land counts none');
   assert.equal(chestsCounted(null), null);
 });

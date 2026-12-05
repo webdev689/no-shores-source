@@ -12,10 +12,10 @@ import { TONES } from '../plus/tones.ts';
 import type { Drawing, Node } from '../ui/node.ts';
 import { scrim } from '../ui/scrim.ts';
 import type { Interface } from '../ui/ui.ts';
-import { withKey } from './controls.ts';
+import { noKey, withKey } from './controls.ts';
 import { edged, paintBox } from '../combat/barDraw.ts';
 import { BAR_TONES } from '../plus/barFrame.ts';
-import type { BannerTone } from '../combat/publicBanner.ts';
+import type { BannerTone } from '../combat/banner.ts';
 import { footer, header, hudPress, ruleUnder, said } from './hudParts.ts';
 import { cardWords, noticeCard, PIPS, pipNode } from './noticeCard.ts';
 import { onPlate, platePicture, plateTall } from './phonePlate.ts';
@@ -414,5 +414,59 @@ export function noticesNode(
         children: [said(row.text, { colour: look.colour, edge: 'halo' })],
       };
     }),
+  };
+}
+
+/** A question asked over the view, a little above its middle and clear of the ship's console under it, as the dock's
+ *  landing asks it (`landingAskNode`) and a hub town's Pathway Gate its mission (`pathwayGate.ts`): the question in
+ *  brass, what yes does in dim ink, and its two presses, `no` with Escape and `yes` with Enter, ids `<id>-no` and
+ *  `<id>-yes`; with `also`, a third press between them, id `<id>-also`, answered by `chose`. */
+export function askNode(
+  ui: Interface,
+  id: string,
+  words: {
+    readonly title: string;
+    readonly line: string;
+    readonly no: string;
+    readonly yes: string;
+    readonly also?: string;
+  },
+  answer: (yes: boolean) => void,
+  chose: () => void = () => undefined,
+): Node {
+  return {
+    id,
+    role: 'window',
+    unfolds: true,
+    direction: 'column',
+    // A phone narrower than the question has it across the view, inset as its buttons are.
+    width: PHONE.on ? Math.min(420, ui.size.width - 24) : 420,
+    padding: 2,
+    solid: true,
+    label: `${words.title} ${words.line}`,
+    float: { to: 'safe', at: [0.5, 0.42], anchor: [0.5, 0.5] },
+    children: [
+      {
+        width: 'grow',
+        padding: [12, 18, 10, 18],
+        ...header(),
+        children: [said(words.title, { size: 2, colour: '#f3cf86' })],
+      },
+      { width: 'grow', padding: [12, 18], children: [said(words.line, { colour: DIM })] },
+      {
+        width: 'grow',
+        gap: 10,
+        alignX: 'end',
+        // A third press runs on into a second line where the window is too narrow for all three.
+        wrap: true,
+        padding: [10, 18, 12, 18],
+        ...footer(),
+        children: [
+          hudPress(ui, `${id}-no`, `${words.no}  ${noKey()}`, () => answer(false)),
+          ...(words.also === undefined ? [] : [hudPress(ui, `${id}-also`, words.also, chose)]),
+          hudPress(ui, `${id}-yes`, withKey(words.yes, 'confirm'), () => answer(true), { role: 'primary' }),
+        ],
+      },
+    ],
   };
 }

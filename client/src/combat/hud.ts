@@ -18,7 +18,7 @@ import { type Box, type Said, Words, wordsOf } from './hitWords.ts';
 import { RING, arrowNode, hurtNode, lockMarkNode, parryNode, veilNode } from './hudCues.ts';
 import { Callout, callTop } from './callout.ts';
 import { contactOf, strokeTravel } from './impacts.ts';
-import { type BannerTone, PublicBanner, type PublicShown, StoreBars } from './publicBanner.ts';
+import { type BannerTone, BannerView, type PlaceShown } from './banner.ts';
 import { cameraOf, HEAD_M, landBlocks, PLATE_OVER_M, PLATE_RANGE_M } from './plateSight.ts';
 import { CARD_NEAREST_M, cardStand } from '../player/figures.ts';
 import type { Cards } from '../player/cards.ts';
@@ -45,7 +45,7 @@ export type { HudFrame, HudKeys, PhoneArms } from './hudFrame.ts';
 const IRON_NEAR_M = 12;
 /** How long the screen's edge flashes for a blow taken. */
 const FLASH_SECONDS = 0.45;
-/** A view shorter than this (CSS pixels at its zoom) takes the public banner short, clear of the crosshair. */
+/** A view shorter than this (CSS pixels at its zoom) takes the banner short, clear of the crosshair. */
 const SHORT_VIEW = 480;
 /** The narrowest compass laid, CSS px: one narrower would hold no more than its N. */
 const COMPASS_LEAST = 64;
@@ -108,11 +108,12 @@ export class Hud {
   private view = { width: 0, height: 0 };
   private veil: ReturnType<typeof veilOf> = null;
   private ammo: { readonly ammo: number | null | undefined; readonly most: number | null } = { ammo: null, most: null };
+  private actMeter: Node | null = null;
+  private overCrosshair: Node | null = null;
   private heading: number | null = null;
-  /** The public event's banner under the compass, its stores' bars, the places the compass marks round the player
-   *  (`from`), and how long the display has run, which the marks blink by. */
-  private readonly banner = new PublicBanner();
-  private readonly stores = new StoreBars();
+  /** The banner under the compass, the places the compass marks round the player (`from`), and how long the display
+   *  has run, which the marks blink by. */
+  private readonly banner = new BannerView();
   private places: { readonly from: readonly [number, number]; readonly marks: readonly PlaceMark[] } = {
     from: [0, 0],
     marks: [],
@@ -172,7 +173,7 @@ export class Hud {
     this.ironTold.clear();
   }
 
-  /** The tone the public event's banner shows in under the compass, none while it shows none. */
+  /** The tone the banner shows in under the compass, none while it shows none. */
   get bannerTone(): BannerTone | null {
     return this.banner.tone;
   }
@@ -190,7 +191,8 @@ export class Hud {
     this.weapons.lay(this.layout.wide, this.layout.zoom, PHONE.on ? weaponCardOf(frame.width, frame.height) : null);
     this.flash(frame, seconds);
     this.veil = veilOf(frame);
-    this.ammo = { ammo: frame.ammo, most: frame.ammoMost ?? null };
+    [this.ammo, this.actMeter] = [{ ammo: frame.ammo, most: frame.ammoMost ?? null }, frame.actMeter ?? null];
+    this.overCrosshair = frame.overCrosshair ?? null;
     const spot = (point: readonly [number, number, number]) => {
       const onScreen = project(frame.matrix, point, frame.width, frame.height);
       return onScreen && { ...onScreen, depth: clipOf(frame.matrix, point)[2] };
@@ -206,17 +208,12 @@ export class Hud {
       locked: lock,
     };
     this.heading = viewing.camera ? headingOf(viewing.camera.forward) : this.heading;
-    const shown = frame.public ?? null;
+    const shown = frame.place ?? null;
     this.time += seconds;
     this.places = { from: [own?.x ?? 0, own?.y ?? 0], marks: shown?.places ?? [] };
     this.banner.update(shown?.banner ?? null, seconds, shown?.beat ?? null);
     this.callout.update(shown?.call ?? null, seconds);
     this.foul(shown?.foul ?? null, seconds);
-    this.stores.update(
-      shown?.stores ?? [],
-      (point) => project(frame.matrix, point, frame.width, frame.height),
-      seconds,
-    );
     this.quest = frame.questAt && own ? { at: frame.questAt, from: [own.x, own.y] } : null;
     const boss = this.foeBars.update(frame.foes, own, overHead, viewing, seconds);
     this.bossSpan = boss && spanOf(frame, boss.view, this.layout.zoom);
@@ -286,7 +283,7 @@ export class Hud {
 
   /** The view's edge turns sick green as foul water harms the player, held from one harm to the next while they
    *  stand in it, and fades the moment they leave it. */
-  private foul(foul: PublicShown['foul'], seconds: number): void {
+  private foul(foul: PlaceShown['foul'], seconds: number): void {
     this.foulHeld = !foul ? 0 : foul === 'harmed' ? FOUL.heldS : Math.max(0, this.foulHeld - seconds);
     this.foulShown =
       this.foulHeld > 0
@@ -473,7 +470,6 @@ export class Hud {
         this.vitals.node(zoom),
         arms,
         this.lockSpot && lockMarkNode(this.lockSpot),
-        ...this.stores.nodes(zoom),
         ...this.playerPlates.nodes(hidden),
         ...this.foeBars.overheadNodes(hidden),
         ...this.rings.map((ring) =>
@@ -483,8 +479,10 @@ export class Hud {
         ...this.marks.map((mark) => (clear ? clear(mark, ARROW_CLEAR) : mark)).map(threatMarkNode),
         ...this.words.nodes(),
         // A phone aims nothing by the view's middle (a bow or a gun aims itself): no crosshair, nor shots beside it.
-        !PHONE.on && this.crosshair.node(),
+        // A life skill's act takes the crosshair's place, on a phone too: its look aims each blow.
+        this.actMeter ?? (!PHONE.on && this.crosshair.node()),
         !PHONE.on && ammoNode(this.ammo.ammo, this.ammo.most),
+        this.overCrosshair,
         top,
         !inColumn &&
           this.callout.node(

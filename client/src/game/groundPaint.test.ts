@@ -14,7 +14,7 @@ const ring = [
   [-50, 50],
 ] as const;
 const layout = (paths: LaidPath[], ways: Way[] = [], squares: Square[] = []): NodeLayout =>
-  ({ id: 'downs', ring, paths, ways, squares }) as unknown as NodeLayout;
+  ({ id: 'hollow', ring, paths, ways, squares }) as unknown as NodeLayout;
 /** A way of a kind and width along the east-west line at `y`, from x -20 to 20: a texel's middle on it. */
 const way = (kind: Way['kind'], width: number, y = 0.5): Way => ({
   kind,
@@ -70,6 +70,29 @@ test("a village's street and lane are painted in earth to their widths, and are 
   assert.ok(Math.abs(reachAt(paint, 0, 31, 0) - 1) < 0.2 && reachAt(paint, 0, 33.5, 0) < 0, 'a lane is 4 m wide');
 });
 
+test("an explore hub's trodden earth along its flagstones is painted in earth to its width, and is not paving", () => {
+  const hub = { ...layout([]), hub: { verges: [way('Lane', 9.8)] } } as unknown as NodeLayout;
+  const paint = paintOfLayouts([hub], [0, 0], 2500, [0, 0]);
+  assert.ok(paint, 'a hub with only its verges is painted');
+  assert.ok(Math.abs(reachAt(paint, 0, 4.5, 0) - 0.9) < 0.2, 'four metres off its middle, 0.9 m inside its 9.8 m');
+  assert.ok(reachAt(paint, 0, 7.5, 0) < -1, 'past its edge it is outside');
+  assert.ok(reachAt(paint, 0, 0.5, 1) <= -3.9, 'it is not paving');
+});
+
+test("a way running on past its layout's ring is painted to its end, as an explore hub's ride runs past its section", () => {
+  const ride: Way = {
+    kind: 'Lane',
+    width: 4,
+    points: [
+      [40, 0.5, 0],
+      [400, 0.5, 0],
+    ],
+  };
+  const paint = paintOfLayouts([layout([], [ride])], [300, 0], 2500, [0, 0]);
+  assert.ok(paint);
+  assert.ok(reachAt(paint, 380, 0.5, 0) > 1, 'its middle well inside, 330 m past the ring');
+});
+
 test("a city's road in is paved and its streets earth, painted round them, and a town out of the window not at all", () => {
   const town = { ways: [way('Road', 16), way('Street', 6, 40.5)], squares: [] };
   const paint = paintOfLayouts([], [0, 0], 100, [0, 0], town);
@@ -105,36 +128,6 @@ test("a market square is paved and a field's earth ploughed, to their rings; a g
   assert.ok(reachAt(paint, 12, 0, 1) < -1, 'past it, not');
   assert.ok(reachAt(paint, 40, 0, 0) > 3 && reachAt(paint, 40, 0, 1) <= -3.9, 'the field is earth');
   assert.ok(reachAt(paint, -40, 0, 0) <= -3.9 && reachAt(paint, -40, 0, 1) <= -3.9, 'the green is neither');
-});
-
-test("a building run's floor is painted, a keep's paved and a mine's in earth, along its way and over its beats", () => {
-  const run = (kind: string) => ({
-    name: kind,
-    kind,
-    place: 'rock',
-    mouth: [-30, 0] as [number, number],
-    line: [
-      [-30, 0],
-      [0, 0],
-    ] as [number, number][],
-    beats: [{ at: [0, 0] as [number, number], radius: 15, level: 0 }],
-    door: [20, 0] as [number, number],
-  });
-  const path: LaidPath = {
-    tier: 'footpath',
-    points: [
-      [-40, 30],
-      [40, 30],
-    ],
-    heights: [0, 0],
-    crossings: [],
-  };
-  const paved = paintOfLayouts([{ ...layout([path]), runs: [run('keep')] }], [0, 0], 2500, [0, 0]);
-  const earthen = paintOfLayouts([{ ...layout([path]), runs: [run('mine')] }], [0, 0], 2500, [0, 0]);
-  assert.ok(paved && earthen);
-  assert.ok(reachAt(paved, 8, 6, 1) > 1, "the keep's beat is paved off its line");
-  assert.ok(reachAt(earthen, 8, 6, 0) > 1, "the mine's beat is earth off its line");
-  assert.ok(reachAt(paved, 8, 6, 0) < 0, 'and the keep is not earth there');
 });
 
 /** A chalk layout whose claim is the square about the origin of half-side `half`, with `wings` carrying it out. */

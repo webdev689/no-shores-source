@@ -31,12 +31,12 @@ const MODULE = builtFile(new URL('../../../target/wasm32-unknown-unknown/release
 const module = new WebAssembly.Module(await readFile(MODULE));
 const plan = breachPlanOf(module);
 const zone = {
-  id: 'saltgrass-downs',
-  kind: 'patrol',
-  name: 'The Saltgrass Downs',
+  id: 'underbough',
+  kind: 'social',
+  name: 'Underbough',
   continent: 'continent-1',
 } as NodeInfo;
-const into = { run: 'node-saltgrass-downs--breach-hard--run-k3j4h5g6', tier: 1, plan, zone };
+const into = { run: 'node-underbough--breach-hard--run-k3j4h5g6', tier: 1, plan, zone };
 const SEEN: BreachSeen = {
   ...{ gate: false, tier: 1, phases: [2, 1, 0, 0, 0, 0], reached: 1, seals: 0b1, revives: 5 },
   ...{ stone: STONE.plinth, bearer: 0, stoneAt: [0, -60, 50], charge: 1, held: 0, lyingTicks: 0 },
@@ -169,13 +169,23 @@ test("a layout's gate is found by its module, turned whole quarters, its area na
   assert.equal(gateOf({ ...layout, solids: [] }), null);
 });
 
+test("a town's gate is named by the town's place it stands in, as an explore hub names its places", () => {
+  const solid = { shape: 'module', module: moduleNumber('breach-gate'), group: 0, at: [150, -150, 3], turn: 0 };
+  const areas = [
+    { name: 'Oak Square', at: [0, 0] },
+    { name: 'The Sunken Gate', at: [150, -150] },
+    { name: 'Gate Lane', at: [80, -70] },
+  ];
+  const layout = { solids: [solid], areas: [], hub: { areas } } as unknown as NodeLayout;
+  assert.equal(gateOf(layout)?.place, 'The Sunken Gate');
+});
+
 test("a gate's banner stands first near it, and elsewhere its line goes under the zone's own", () => {
-  const theirs = { banner: null, beat: null, places: [{ x: 1, y: 2, kind: 'breach' as const }], stores: [] };
+  const theirs = { banner: null, beat: null, places: [{ x: 1, y: 2, kind: 'breach' as const }] };
   const own = {
     banner: { tone: 'next', kicker: '', title: '', place: '', clock: '', objective: '', bar: null, heroic: null },
     beat: null,
     places: [],
-    stores: [],
   } as never;
   const frame = { shown: theirs, line: 'The Drowned Vale: the gate open', first: false, props: [], sounds: [] };
   const merged = withBreach(own, { ...frame, sting: null });

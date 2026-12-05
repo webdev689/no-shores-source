@@ -29,6 +29,7 @@ const standing = (levels: number[], earned: number[], owned: number[]): GearStan
   artLevels: levels,
   artXp: earned,
   artOwned: owned,
+  skillXp: [0, 0, 0, 0],
 });
 const art = (id: number) => {
   const found = artOf(id);
@@ -88,7 +89,7 @@ test('the Core counts and locks the fragments not owned, and refuses them before
   assert.equal(card.kind, 'Storm core, not owned');
   assert.match(
     card.words,
-    /Choose it on the Stormcallers' road, raise the Art at the Stormcallers' counter, or buy it there from their first rank\.$/,
+    /Choose it on the Stormcallers' quest, raise the Art at the Stormcallers' counter, or buy it there from their first rank\.$/,
   );
 });
 

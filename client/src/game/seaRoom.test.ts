@@ -6,6 +6,10 @@ import type { PlayerPlate } from '../network/plateMessages.ts';
 import type { Snapshot } from '../network/roomConnection.ts';
 import type { SeenCharted, SeenMark } from '../network/seaHarbour.ts';
 import { SeaRoom } from './seaRoom.ts';
+import { readFile } from 'node:fs/promises';
+import * as flatbuffers from 'flatbuffers';
+import { Course } from '../../../generated/messages/ts/overlook/wire.ts';
+import { readFromRoom } from '../network/messages.ts';
 
 /** A sea room's link in the test: what the page sends, and its snapshots handed on by tick, with the ships at sea. */
 async function joined() {
@@ -53,7 +57,7 @@ async function joined() {
       chartMarks,
       plates,
     } as unknown as Snapshot);
-  return { room, sent, atTick, link };
+  return { room, sent, atTick, link, hear: (snapshot: Snapshot) => hand(snapshot) };
 }
 
 test('a course set sooner than the sea takes one waits for a later snapshot, the newest in place of the rest', async () => {
@@ -208,4 +212,27 @@ test('a struck Grey Tithe ship may be boarded and its colours fly until cut; nev
   [room.hulk, room.cut] = [true, []];
   assert.deepEqual([room.boardable(tithe), room.coloursFly(tithe)], [false, false], 'the lesson’s hulk is not boarded');
   assert.equal(room.mayBeBoarded(1), false, 'a ship of no fight');
+});
+
+test("the sea's lines off decks and its schools are kept from its last word, and a step on deck sends the rod", async () => {
+  const { room, sent, hear } = await joined();
+  // angler_wire_tests.rs writes it: one line off player 4's deck that brought up a weapon, and two schools.
+  const bytes = await readFile(new URL('../../../target/protocol/sea_anglers.bin', import.meta.url)).catch(() => {
+    throw new Error('run `cargo test -p protocol` first: it writes target/protocol/sea_anglers.bin');
+  });
+  const message = readFromRoom(new Uint8Array(bytes));
+  if (message?.kind !== 'snapshot') return assert.fail('a snapshot');
+  hear(message as unknown as Snapshot);
+  assert.deepEqual(
+    room.lines.anglers.map((line) => line.player),
+    [4],
+  );
+  assert.deepEqual(room.schools, [
+    [1_500.5, 2_250.25],
+    [9_000, 4_000],
+  ]);
+  room.walk(7, [0, 0, 0, 0, 0, 0, 0], 1);
+  const step = sent.at(-1);
+  assert.ok(step);
+  assert.equal(Course.getRootAsCourse(new flatbuffers.ByteBuffer(step)).rod(), 1, 'Use held for the rod');
 });

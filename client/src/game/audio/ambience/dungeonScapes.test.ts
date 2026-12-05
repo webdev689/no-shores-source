@@ -63,10 +63,9 @@ test('the deep, the dread and the torch drive their layers alone: none drives th
   }
 });
 
-test("a style's ambience: the passages' chalk as the caverns, their barrow as the crypt, an unknown style as the crypt", () => {
+test("a style's ambience: the chalk as the caverns, an unknown style as the crypt", () => {
   assert.equal(dungeonAmbienceOf('mines'), 'dungeon.mines');
   assert.equal(dungeonAmbienceOf('chalk'), 'dungeon.caverns');
-  assert.equal(dungeonAmbienceOf('barrow'), 'dungeon.crypt');
   assert.equal(dungeonAmbienceOf('nowhere'), 'dungeon.crypt');
   const place = { kind: 'dungeon', climate: 'swamp', style: 'halls', deep: 0.2, dread: 0, lit: 1 } as const;
   assert.equal(ambienceOf(place), 'dungeon.halls');
@@ -127,6 +126,34 @@ test("a mission's dig: wind at its mouth, the next post's picks until it is come
     assert.ok(scape.beds.some((layer) => layer.at === 'pit' && layer.drive === 'hum'));
     assert.ok(scape.voices.filter((voice) => voice.at === 'picks').every((voice) => voice.drive === 'picks'));
   }
+});
+
+test("a great space's waterfall is heard from the stretch of it nearest, louder nearer, and in no other space", () => {
+  let heard = 0;
+  for (const style of ['caverns', 'mines', 'crypt'] as const) {
+    const layout = askLayout(roomModule, { seed: 1, style, name: '' });
+    const falls = (layout.spaces ?? []).flatMap((space) =>
+      space.sights?.spectacle?.kind === 'falls' ? [space.sights.spectacle] : [],
+    );
+    assert.equal(falls.length > 0, style !== 'crypt', `${style}: a waterfall only in the caverns and the mines`);
+    const far = dungeonHeardAt(layout, [layout.arrival.x, layout.arrival.y, 0]);
+    for (const { pool, top, foot } of falls) {
+      const beside = dungeonHeardAt(layout, [pool[0] + 2, pool[1], foot + 1.7]);
+      assert.ok((beside.falls ?? 0) > 0.9, `${style}: loud by its pool`);
+      assert.deepEqual(beside.fallsAt, [pool[0], pool[1], foot + 1.7], 'its water falling beside the ear');
+      const above = dungeonHeardAt(layout, [pool[0], pool[1] + 10, top + 30]);
+      assert.equal(above.fallsAt?.[2], top, 'from above, its cleft');
+      assert.ok((far.falls ?? 0) < (beside.falls ?? 0), `${style}: quieter far from it`);
+      heard += 1;
+    }
+    if (!falls.length) assert.deepEqual([far.falls, far.fallsAt], [0, null], `${style}: no waterfall heard`);
+  }
+  assert.ok(heard > 0, 'a waterfall was heard');
+  for (const key of ['dungeon.caverns', 'dungeon.mines'] as const)
+    assert.ok(
+      DUNGEON_SCAPES[key].beds.some((layer) => layer.at === 'falls' && layer.drive === 'falls'),
+      key,
+    );
 });
 
 test("only the mission's dig lays the dig's beds: a plain cave or mine fetches and loops none of them", () => {

@@ -57,11 +57,11 @@ test('the Tack sells horses as items to the pack, one of each coat, and bardings
   assert.equal(owned?.wares[0]?.ask, null);
 });
 
-test('the Appearance screen keeps the emblem and the dye alone; a horse is worn in the Mount slot', () => {
+test('the Appearance screen keeps the emblem, the dye and the rod skins; a horse is worn in the Mount slot', () => {
   const rows = appearanceRows(state({}));
   assert.deepEqual(
     rows.map((row) => row.heading),
-    ['Emblem', 'Dye'],
+    ['Emblem', 'Dye', 'Rod skins'],
   );
   const dress = plainDress('human', 0.3);
   const dye = rows[1]?.tiles.find((tile) => tile.id === 'coral') ?? null;

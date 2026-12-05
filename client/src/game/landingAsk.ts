@@ -8,6 +8,7 @@ import { PHONE } from '../player/phone.ts';
 import { HOSTILE_PREFIX } from './seaHostiles.ts';
 import type { Landfall } from './seaLaw.ts';
 import type { SeaLevel } from './seaView.ts';
+import { inSentence } from '../inSentence.ts';
 
 /** A landing the player may make: docking at a port city's harbour, going ashore on a coast with no port (toward the
  *  point clicked), or going ashore on one of the sea's islands. */
@@ -76,10 +77,10 @@ export function askWords(
 ): { readonly title: string; readonly line: string; readonly yes: string } {
   if (aim.kind === 'dock')
     return {
-      title: `Dock at ${aim.port}?`,
+      title: `Dock at ${inSentence(aim.port)}?`,
       line: near
-        ? `Your ship lies off ${aim.port}. It docks at once.`
-        : `Your ship sails into ${aim.port}'s harbour and docks.`,
+        ? `Your ship lies off ${inSentence(aim.port)}. It docks at once.`
+        : `Your ship sails into ${inSentence(aim.port)}'s harbour and docks.`,
       yes: 'Dock',
     };
   if (aim.kind === 'isle')

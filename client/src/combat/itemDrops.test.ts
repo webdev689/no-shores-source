@@ -30,7 +30,6 @@ const lying = (fields: Partial<GearDrop>): GearDrop => ({
   kind: DROPPED.item,
   from: REST,
   flying: 0,
-  tier: 0,
   poured: false,
   item: SWORD,
   ...fields,

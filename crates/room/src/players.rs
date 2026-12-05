@@ -4,6 +4,7 @@
 
 use crate::Room;
 use crate::asks::Asked;
+use crate::dungeon_ground::platforms::platform_tick;
 use combat::Fighter;
 use combat::fighter::FighterId;
 use gear::Character;
@@ -67,7 +68,7 @@ pub struct Shown {
 /// hands hold (`combat::Arms` as its code); the room tick of the last snapshot their screen showed; a foe to stand
 /// before them, or every foe sent away, if they asked (the Test Ground's panel), and the foe's level (0 for none: it
 /// fights by combat's own numbers); whether they ask to respawn, fallen; an ask of their gear; a spell they cast;
-/// whether a menu is open on their screen; and whether they hold Use to revive a fallen ally (`revive.rs`).
+/// whether a menu is open; whether Use is held to revive a fallen ally (`revive.rs`); the rod's buttons (`fishing.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Input {
     pub sequence: u32,
@@ -83,6 +84,7 @@ pub struct Input {
     pub cast: Option<crate::arts::Cast>,
     pub menu: bool,
     pub revive: bool,
+    pub rod: u8,
 }
 
 /// What a player asks of the room's foes: one of a type (the roster's number) at a rank (its number; a rank the type
@@ -179,12 +181,13 @@ pub struct Player {
     pub answer: u8,
     pub identified: u32,
     pub answered: u32,
-    /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them: on a
-    /// patrol until it returns (`patrol::RETURN_MINUTES`), on a sea island this landing.
+    /// The room's resource nodes they have gathered from, each with the minute it was gathered, spent for them in this
+    /// room while it stands. A sea island's and a forest block's are kept on the character too, and are spent again in
+    /// any room of the place until the day turns.
     pub spent: Vec<(u8, u64)>,
-    /// The node they are gathering, E held, if they are; whether their last input rode a horse; and where their horse
-    /// is and their whistle for it (`horses.rs`).
-    pub gathering: Option<crate::asks::Gathering>,
+    /// The act they work at a node, if one is under way (`gather/`); whether their last input rode a horse; and where
+    /// their horse is and their whistle for it (`horses.rs`).
+    pub gathering: Option<crate::gather::Gathering>,
     pub mounted: bool,
     pub steed: crate::horses::Steed,
     /// The account that keeps their character, if one does: what they gathered follows it across a rejoin.
@@ -206,8 +209,9 @@ pub struct Player {
     pub(crate) plate: crate::plates::Plated, // What others read over their head.
     /// The tick a foe's blow last landed on them: they return to their ship only ten seconds past it (`Asked::ToShip`).
     pub(crate) struck_at: Option<u64>,
-    /// Where their swings' chain stands (`chain.rs`).
+    /// Where their swings' chain stands (`chain.rs`), and the ticks their inputs ride a dungeon's platforms by.
     pub(crate) chain: crate::chain::Chain,
+    pub(crate) riding: crate::dungeon_ground::platforms::Riding,
     /// Whether their last input held Use to revive a fallen ally, and whether one this tick asked to respawn.
     pub(crate) reviving: bool,
     pub(crate) respawn_asked: bool,
@@ -218,8 +222,6 @@ pub struct Player {
     /// (`judged.rs`).
     pub(crate) judged: u64,
     pub(crate) judged_moved: bool,
-    /// Their patrol task, while they stay in the room (`patrol_tasks.rs`).
-    pub patrol: crate::patrol_tasks::Patrol,
 }
 
 impl Player {
@@ -273,12 +275,12 @@ impl Player {
             plate: crate::plates::Plated::default(),
             struck_at: None,
             chain: crate::chain::Chain::default(),
+            riding: crate::dungeon_ground::platforms::Riding::default(),
             reviving: false,
             respawn_asked: false,
             left_at: None,
             judged: crate::judged::mark(&character),
             judged_moved: false,
-            patrol: crate::patrol_tasks::Patrol::default(),
             character,
         }
     }
@@ -406,10 +408,8 @@ impl Room {
     #[must_use]
     pub fn shut(&self, character: &gear::Character) -> Option<gear::gate::Shut> {
         // A test room lets its tester in wherever it leads: Hard without Normal, any playlist's band.
-        if self.test {
-            return None;
-        }
-        self.place.and_then(|place| gear::gate::shut(character, place, self.difficulty))
+        let place = || self.place.and_then(|place| gear::gate::shut(character, place, self.difficulty));
+        if self.test { None } else { self.house_shut(character).or_else(place) }
     }
 
     /// Why the room's gate shuts to a player's kept character as it would be given them: with the story they already
@@ -446,7 +446,7 @@ impl Room {
         }
         let Some(found) = self.players.get_mut(&player) else { return false };
         found.left_at = character.last.clone();
-        // Marked as restored, before its arrival here is handled: a dive the join ends shows as moved.
+        // Marked as restored, before its arrival here is handled: a trip the join ends shows as moved.
         found.judged = crate::judged::mark(&character);
         found.character = character;
         (found.gear_changed, found.claimed) = (true, true);
@@ -483,8 +483,8 @@ impl Room {
         self.players.get_mut(&player).map(|found| found.held = held).is_some()
     }
 
-    /// Notes the account that keeps a player's character: the nodes that account gathered in this room (in a patrol,
-    /// until each returns; on a sea island, this landing until the day turns) are spent for them again, however often
+    /// Notes the account that keeps a player's character: the nodes that account gathered in this room (on a sea
+    /// island, this landing until the day turns) are spent for them again, however often
     /// they rejoin, and they are told they landed if the sea said that account did; the Arts' charge the room kept for
     /// it is theirs again; and in a run that counts revives, the body it left with; at an outpost, what its errands'
     /// answers gave after it left. A sea island's wrecks are kept on the character itself. False, noting nothing, for
@@ -504,18 +504,14 @@ impl Room {
         }
         found.gear_changed = true;
         self.give_casting_back(player, owner);
-        self.first_arrival(player);
         self.give_finds_back(player, owner);
         self.give_body_back(player, owner);
         self.tell_landed(player);
-        self.own_part(player);
         true
     }
 
-    /// Takes a player out of the room, keeping their account's Arts, their part in a passage's round, and in a run
-    /// their body, for its return.
+    /// Takes a player out of the room, keeping their account's Arts, and in a run their body, for its return.
     pub(crate) fn part(&mut self, player: PlayerId) {
-        self.keep_round_part(player);
         if let Some(gone) = self.players.remove(&player) {
             self.keep_casting(player, &gone);
             self.forget_hands(player);
@@ -542,7 +538,7 @@ impl Room {
         found.reviving = false;
         let dead = matches!(found.standing, Standing::Dead { .. });
         let standing = if dead {
-            lying_still(&found.fighter)
+            crate::revive::lying_still(&found.fighter)
         } else {
             let controls = movement::Controls { yaw: found.fighter.aim, ..movement::Controls::default() };
             combat::Intent { controls, combat: combat::CombatInput::default() }
@@ -552,7 +548,8 @@ impl Room {
         found.stepped += 1;
         found.stalled = true;
         let fighter = if dead { found.armed(found.fighter) } else { found.fighter };
-        let (next, happening) = combat::player_tick(id, &fighter, &standing, &view, &self.blocks, &self.floor);
+        let course = (&self.blocks, &self.floor);
+        let (next, happening) = platform_tick(id, &fighter, &standing, &view, course, found.riding.stood());
         found.fighter = next;
         // A dead body only falls: nothing it was doing as it died lands now.
         if !dead {
@@ -569,6 +566,7 @@ impl Room {
             return None;
         }
         let input = found.waiting.pop_front()?;
+        found.riding.take(input.seen, clock);
         found.stepped += 1;
         if std::mem::take(&mut found.stalled) {
             found.stepped = resumed(found.stepped, clock - found.joined, found.waiting.len());
@@ -586,14 +584,4 @@ impl Room {
 /// screen never foresees; time is only ever taken from them this way, never banked.
 pub(crate) fn resumed(stepped: u64, ticks: u64, waiting: usize) -> u64 {
     stepped.max(ticks.saturating_sub(waiting as u64 + SLACK_TICKS))
-}
-
-/// What a body the section killed is stepped by each tick: no push and its facing kept, letting go of any wall or lip
-/// it held, so it falls under its own weight and lies where it lands, as a fight's dead do. The page steps its own
-/// dead body by the same (`combat/fighting.ts`).
-#[must_use]
-pub(crate) fn lying_still(fighter: &combat::Fighter) -> combat::Intent {
-    let holding = matches!(fighter.body.mode, movement::Mode::Hang | movement::Mode::Climb);
-    let controls = movement::Controls { yaw: fighter.body.facing, let_go: holding, ..movement::Controls::default() };
-    combat::Intent { controls, combat: combat::CombatInput::default() }
 }

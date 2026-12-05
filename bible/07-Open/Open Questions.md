@@ -6,6 +6,25 @@ type: index
 Decisions waiting on the owner. None is in force until the owner decides it and it moves to [[Decisions]]. Where the
 owner has said "later" or "not now", the owner's words follow the question.
 
+- **Explore**, being talked through with the owner
+  ([[Explore Sets Out From Each Region's Hub Town, Its Wilderness Changing Each Week]]):
+  - How are public events reworked? The owner: "Reworked. Defer for now", and later: "Public events are still
+    defered, but I have an idea for them when this is fully built"
+    ([[Explore's Blocks Hold Patrolled Ruins, Airship Waves, Dungeons and Questlines, and Material Nodes Return]]).
+  - The forest's large set pieces, which free models may make
+    ([[Explore's Forest May Wear Free CC0 and CC-BY Models, Each the Owner's Pick, Credited]]): what do you picture,
+    or which game's?
+  - In Underbough a fall of 6 m or more kills, as in Overlook, and its wooded banks rise about 18 m round the town.
+    Should a fall there kill?
+  - Back at sea from Underbough, which stands inland, the ship lies where the player left it. Should it?
+  - Riding the straight forest ride out of Underbough's gate, where does a player pass into the forest's first block
+    ([[Explore's Forest]])? Built for now at the ride's end, Claude's call under the owner's grant of autonomy
+    ([[Life Skills and Explore as Claude Builds Them]]), the owner's to change.
+  - Some 210 m down Underbough's forest ride the player walks off the held map's sheet of the town, and the map does
+    not show where they are (traced through the code, not pictured). Should the map show the ride as well?
+- **The houses' quests** ([[The Houses' Quests as Claude Shapes Them]]):
+  - Each house's three missions are laid once and wear the same dressing for every house. What should a house's
+    colours look like on the places of its own missions?
 - **Half and full sail in a sea fight**
   ([[The Helm Rows, Stops and Sets Half or Full Sail, and Sails Run Twice as Fast in Sea Fights]]):
   - A Boss or a Miniboss now runs down a Sloop that flees under full sail. Should a fleeing Sloop still get clear of
@@ -30,8 +49,8 @@ owner has said "later" or "not now", the owner's words follow the question.
   - A broadside's flashes read as a row of dots. Is that how they should look?
 - **A clock in the fading tracker**
   ([[Bounties and Quests Taken Show as Pickups, Ship Materials Join the Inventory, and the Tracker Fades]]): the quest
-  box fades 10 s after it comes up and comes back when progress is made, so a race's time left and a public event's
-  chest timer fade and stay gone. Should a running clock keep the box up?
+  box fades 10 s after it comes up and comes back when progress is made, so a race's time left fades and stays gone.
+  Should a running clock keep the box up?
 - **Being the pirate** ([[The Sea Is a Patrol Zone, and the Ship Is Gear]]). The owner: "Skip, decide later".
   - May a player attack merchant ships for their cargo?
   - What notoriety should it bring?
@@ -54,18 +73,11 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Where do its props stand ([[The Lattice Has Props of Its Own, Made in Blender]])?
 - **The story's missions**, being talked through with the owner, not rushed
   ([[The Story Opens at the Pledge in Three Acts, Kerra Penrose Sends It, and Act One Follows Thule to Cragmoor]]):
-  - What is the first act's second mission? It takes place on Saltmere.
-  - What is the first act's third mission?
+  - What is the first act's third mission? It begins as the player sets sail on their own ship with Kerra at the
+    helm ([[Mission 2 Runs Through a Tithe Harbour, Duels Portreeve Calder, and Ends as the Ship Gets Away]]).
   - What happens in the second act?
   - What happens in the third act?
-- **The public events** ([[Public Events as Claude Builds Them]]), each built on Claude's call:
-  - The Lattice's Heart is not drawn yet, and no event holds it. Should it be drawn now?
-  - An event's foes stand at the top of the island's levels (level 4 on Saltmere). Is that the level wanted?
-  - An event grows harder with each player at it beyond the first. Is that how a crowd should change it?
-  - A player who leaves with a full vault has their chest's pieces put in it past its 20, so it shows more than its
-    limit until they take some out. Should it?
-  - Away from an event, the compass still marks its ground from anywhere in the zone. Should it?
-  - Away from an event, the tracker still counts down a chest left lying there. Should it?
+- **The Lattice's Heart** ([[Lattice]]) is not drawn yet, and no fight holds it. Should it be drawn now?
 - **The Lattice at sea** ([[The Ruined Cities' Waters Are the Lattice's, and Their Ruins Are Overtaken]]): Lattice
   ships come later. The owner: "Grey tithe only for now. Lattice ships come later".
   - When do Lattice ships sail the seas, beside the Grey Tithe's?
@@ -90,9 +102,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Once seen in the game, is the crown's claw right? Its 6.4 m height?
   - May a site hold one of the smaller groups too? A smaller group up on a run's ledge, facing away, is not met by a
     player walking the run, so sites hold bands.
-  - Whether the heroic raid is as hard as wanted: the room door's scripted pair loses its last wave (Marrow); the
-    room's own raid test and the page's two bots beside its player win it ([[Public Events]], "Limits"). The owner:
-    "Judge once played".
 - **Claude's calls.** Each is the owner's to change: listed in [[Decisions]] under "Claude's calls", with
   [[The Audit's Calls Are Claude's]] and [[Claude Makes the Four Points' Open Calls]], and in the Claude's calls
   tables of the decisions. The owner: "Review them later". Among them:
@@ -104,13 +113,16 @@ owner has said "later" or "not now", the owner's words follow the question.
     suit the subreddit? None has run on Reddit yet.
   - Each of the 139 perks has a short line on its hover card. Does each read right?
   - The item pictures baked in Blender are a first pass ([[Item Pictures]]). Do they look right?
-  - The houses' three lore books hold a chapter for each task of each road
+  - The houses' three lore books are found along each house's quest
     ([[Each House's Lore Book Tells Its Art's Origin]]). Do they read right?
 - **Character slots and the Test Room** ([[Character Slots and the Test Room as Claude Builds Them]]):
   - Launch takes the player through the place of the character in play first, and waits for one past the prologue.
     Is that the way in wanted?
   - A switch of character counts the guild's week from the chosen character on. Should it?
   - Is the Test Room right with a Discord account linked? The owner has not yet seen it so.
+  - In the Test Room the tester hits far harder than any player can and never falls, so Mission 1's fights end in
+    moments and the mission plays much shorter there than a new player will find it. Should the Test Room's walk of a
+    story mission play at a new player's strength?
 - **The sea fight** ([[Game]], "Limits"):
   - When a fight with a captain's ship begins or ends, the people aboard it are laid out afresh, each from a spot of
     its own. Should they keep their places?
@@ -146,7 +158,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - Should the Spire keep each third?
   - Should a pad have a way to call the Steward's order without voice?
   - Should a new sound warn of danger?
-  - Should the Sunken Gate's area sink into the Saltgrass Downs?
 - **The dungeons** ([[Dungeons as Claude Builds Them]]). The owner: "Later".
   - Are the dungeons' rooms and their encounters as wanted?
   - Should the timers keep the rows DFO's timers window laid?
@@ -172,7 +183,6 @@ owner has said "later" or "not now", the owner's words follow the question.
   - A Miniboss and a Boss are drawn larger than a man, but the rules strike them as a man-sized body, so a shot at a
     drawn Boss's head may pass over it. Should the body the rules strike be the one drawn?
   - Should a Miniboss's and a Boss's reach grow with their size?
-  - Should a public event's foes carry shields, as the patrols' foes do? They carry none.
   - Reporting a chat line cannot be done yet, by the keys, the mouse or the pad. How should a player pick the line?
   - What reasons should a report offer?
   - What should be kept of a report?

@@ -99,6 +99,8 @@ interface Tile {
   /** The lowest and highest foot of the tile's plants, both layers', metres: Infinity and -Infinity for none. */
   lowest: number;
   highest: number;
+  /** How many times past its kind's largest its largest plant is drawn: 1 but for a caller's grown past it. */
+  grown: number;
 }
 
 /** A layer's plants put in the store as the GPU reads them, and where each form's begin. */
@@ -132,6 +134,14 @@ function feet(planted: Float32Array, lowest = Infinity, highest = -Infinity): [n
     highest = Math.max(highest, planted[offset] ?? 0);
   }
   return [lowest, highest];
+}
+
+/** How many times past its kind's largest (`largest`, by form) the largest of some plants is drawn, and the most
+ *  so far: 1 for the land's own, more for a tree its caller grew past its kind (scatter.ts `Planted`). */
+function grownPast(planted: Float32Array, largest: readonly number[], most = 1): number {
+  for (let offset = 0; offset < planted.length; offset += PLANTED_FLOATS)
+    most = Math.max(most, (planted[offset + 5] ?? 0) / (largest[planted[offset] ?? 0] ?? 1));
+  return most;
 }
 
 /** Tile offsets from the eye's tile, nearest first, out to a reach. */
@@ -175,6 +185,8 @@ export class NatureField {
   private biome = '';
   private cast: Cast = castOf('');
   private kindOf: number[] = [];
+  /** Each form's kind's largest size. */
+  private largest: number[] = [];
   private reach = { tall: 0, low: 0, top: 0, spread: 0 };
   private offsets: (readonly [number, number, number])[] = [];
   /** The same offsets in turn round the eye, so the tiles in view run together in the list. */
@@ -296,6 +308,7 @@ export class NatureField {
           sparse,
           lowest,
           highest,
+          grown: grownPast(tall, this.largest),
         };
         this.kept.set(key, kept);
         [this.byNumber[number], this.numberX[number], this.numberY[number]] = [kept, tileX, tileY];
@@ -309,6 +322,7 @@ export class NatureField {
         kept.low = layered(low, this.kindOf.length, this.store, kept.number);
         this.numberLow[kept.number] = 1;
         [kept.lowest, kept.highest] = feet(low, kept.lowest, kept.highest);
+        kept.grown = grownPast(low, this.largest, kept.grown);
         this.scattered += 1;
         this.grown = true;
       }
@@ -349,6 +363,7 @@ export class NatureField {
     this.biome = biome;
     this.cast = castOf(biome);
     this.kindOf = formKinds(this.cast);
+    this.largest = this.kindOf.map((kind) => this.cast.kinds[kind]?.sizes[1] ?? 1);
     const forms = formsOf(this.cast, biome);
     this.hasFar = forms.map((form) => !!form.impostor);
     this.runs.length = 0;
@@ -443,6 +458,8 @@ export class NatureField {
     yield;
     const bounds = new Float32Array(tiles.length * 4);
     const corners = new Float32Array(this.nextNumber * 2);
+    // A crown grown past its kind reaches as much further from its foot, and stands as much taller.
+    let spread = this.reach.spread;
     for (let index = 0; index < tiles.length; index++) {
       const kept = tiles[index]!;
       const [across, down] = ring[listedRing[index]!]!;
@@ -450,7 +467,8 @@ export class NatureField {
       bounds[index * 4] = across * TILE_M + TILE_M / 2;
       bounds[index * 4 + 1] = down * TILE_M + TILE_M / 2;
       bounds[index * 4 + 2] = (none ? 0 : kept.lowest) - 1;
-      bounds[index * 4 + 3] = (none ? 0 : kept.highest) + this.reach.top;
+      bounds[index * 4 + 3] = (none ? 0 : kept.highest) + this.reach.top * kept.grown;
+      spread = Math.max(spread, this.reach.spread * kept.grown);
       corners[kept.number * 2] = kept.tileX * TILE_M - anchor[0];
       corners[kept.number * 2 + 1] = kept.tileY * TILE_M - anchor[1];
       if (index % PACK_STRIDE === PACK_STRIDE - 1) yield;
@@ -517,6 +535,6 @@ export class NatureField {
     this.scratch = out;
     const list = out.slice(0, length);
     yield;
-    return { anchor, list, corners, tiles: bounds, groups, spread: this.reach.spread, blocks: blocksOf(bounds) };
+    return { anchor, list, corners, tiles: bounds, groups, spread, blocks: blocksOf(bounds) };
   }
 }

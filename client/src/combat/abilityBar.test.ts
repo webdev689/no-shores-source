@@ -120,7 +120,7 @@ test('on the display a spell just cast flashes, a Tenet counting its last second
   assert.equal(bar.node(false), null, 'hidden with no state');
 });
 
-test('a Tenet its road has not earned stands dark under a padlock, saying which road earns it', () => {
+test('a Tenet its quest has not earned stands dark under a padlock, saying which quest earns it', () => {
   assert.deepEqual(abilityBarOf({ art: STORM, animaShare: 1, tenets: [1, 1], earned: 0b011 }).locked, [
     false,
     false,
@@ -132,8 +132,8 @@ test('a Tenet its road has not earned stands dark under a padlock, saying which 
   bar.update({ art: STORM, animaShare: 1, tenets: [1, 0.97], earned: 0b001 }, 1 / 60);
   const slots = bar.node(false)?.children ?? [];
   const keys = (slot: number) => allOf(slots[slot]).flatMap((node) => node.picture?.key ?? []);
-  assert.equal(labelOf(slots[1]), "Quicken (Q), earned on the Stormcallers' road");
-  assert.equal(labelOf(slots[2]), "Arc Lash (G), earned on the Stormcallers' road");
+  assert.equal(labelOf(slots[1]), "Quicken (Q), earned on the Stormcallers' quest");
+  assert.equal(labelOf(slots[2]), "Arc Lash (G), earned on the Stormcallers' quest");
   assert.equal(labelOf(slots[0]), 'Tempest (R), ready', 'the Art itself, earned');
   assert.ok(
     keys(2).some((key) => key.startsWith('ability lock')),

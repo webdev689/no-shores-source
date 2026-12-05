@@ -17,23 +17,30 @@ const bytes = await readFile(
 );
 const module = WebAssembly.compile(bytes);
 const FRIDAY_NINE = 29_919_420;
-const downs = {
-  id: 'saltgrass-downs',
-  name: 'The Saltgrass Downs',
-  kind: 'patrol',
+const hollow = {
+  id: 'hollow',
+  name: 'The Hollow',
+  kind: 'field',
   continent: 'continent-1',
 } as NodeInfo;
 const gearAt = (level: number, activity: ActivityRecord) => ({ level, prologueDone: true, activity }) as GearState;
 const nothing = { day: 20_778, cleared: [], week: 2_968, elite: false, abyss: false, boon: false };
-/** A player on foot before the Saltgrass Downs' entrances at Elite seas, their gear as given. */
+/** A player on foot before the Hollow's entrances at Elite seas, their gear as given. */
 const standing = (gear: GearState, fallen = false): ScreensFoot => ({
-  node: downs,
+  node: hollow,
   seas: 'elite',
   dungeon: null,
   fallen,
   gear: { gear },
 });
 const nowhere = { enter: () => undefined };
+/** Kraken's Grotto, an Elite Dungeon whose run at any seas but the week's is its Normal one. */
+const krakens = {
+  id: 'krakens-grotto',
+  name: 'Kraken’s Grotto',
+  kind: 'dungeon',
+  continent: 'continent-1',
+} as NodeInfo;
 /** The card as the game draws its layer on a screen `width` by `height`, read as a page is read: whether its words are
  *  laid, its press by its id, found and clicked, and the tree it was last built as. */
 function drawn(screens: ActivityScreens, width = 1280, height = 900) {
@@ -67,8 +74,8 @@ test('This Week reads the last word a room sent of the character, kept at sea, a
   fakeWindow();
   let clock = FRIDAY_NINE * 60_000;
   let look = () => undefined as void;
-  let here: ScreensFoot | null = standing(gearAt(12, { ...nothing, cleared: [1] }));
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, {
+  let here: ScreensFoot | null = standing(gearAt(12, { ...nothing, cleared: [0] }));
+  const screens = startActivityScreens(module, [hollow], () => here, nowhere, null, {
     now: () => clock,
     every: (run) => (look = run),
   });
@@ -77,13 +84,13 @@ test('This Week reads the last word a room sent of the character, kept at sea, a
   look();
   assert.deepEqual(
     screens.week()?.today.tiers.map((row) => row.state),
-    ['Not taken', 'Taken', 'Abyss seas open at level 20.'],
+    ['Taken', 'None this week', 'Abyss seas open at level 20.'],
   );
-  assert.match(screens.week()?.today.dungeons[0]?.name ?? '', /Saltgrass Downs$/);
+  assert.equal(screens.week()?.today.dungeons[0]?.name, 'The Greatpine Stand · Depth 2, Normal dungeon');
   here = null;
   look();
   assert.equal(screens.kept()?.level, 12, 'the last word of the character, kept at sea');
-  assert.equal(screens.week()?.today.tiers[1]?.state, 'Taken', 'at sea, as last heard');
+  assert.equal(screens.week()?.today.tiers[0]?.state, 'Taken', 'at sea, as last heard');
   clock += 60_000;
   assert.equal(screens.week()?.today.endsAt, (FRIDAY_NINE + 1_440) * 60_000, 'the same reset, a minute on');
 });
@@ -96,7 +103,7 @@ test('at sea the Journal reads the sea’s word of the character as it counts, a
   const clock = { now: () => FRIDAY_NINE * 60_000, every: (run: () => void) => (look = run) };
   const screens = startActivityScreens(
     module,
-    [downs],
+    [hollow],
     () => here,
     nowhere,
     null,
@@ -108,10 +115,10 @@ test('at sea the Journal reads the sea’s word of the character as it counts, a
   here = null;
   look();
   assert.equal(screens.kept()?.level, 12, 'nothing heard at sea yet: the last word kept');
-  sea = gearAt(13, { ...nothing, cleared: [1] });
+  sea = gearAt(13, { ...nothing, cleared: [0] });
   look();
   assert.equal(screens.kept()?.level, 13, "the sea's word, as it counts");
-  assert.equal(screens.week()?.today.tiers[1]?.state, 'Taken');
+  assert.equal(screens.week()?.today.tiers[0]?.state, 'Taken');
   here = standing(gearAt(14, nothing));
   look();
   assert.equal(screens.kept()?.level, 14, "ashore, the room's word");
@@ -120,48 +127,45 @@ test('at sea the Journal reads the sea’s word of the character as it counts, a
 test('E at an entrance opens its card: tier, level, modifiers and pay; Enter goes in, Escape closes it', async () => {
   const { window } = fakeWindow();
   const entered: unknown[][] = [];
-  const here = standing(gearAt(12, nothing));
+  const here = { ...standing(gearAt(12, nothing)), node: krakens };
   const trips = { enter: (...given: unknown[]) => void entered.push(given) };
-  const screens = startActivityScreens(module, [downs], () => here, trips, null, still);
+  const screens = startActivityScreens(module, [krakens], () => here, trips, null, still);
   const root = drawn(screens);
   await module;
-  // On Friday at nine the Downs' third dungeon is Saltmere's of the day, at Burn.
-  screens.card(2, 'The Mines of the Saltgrass Downs');
-  for (const words of [
-    'THE MINES OF THE SALTGRASS DOWNS',
-    'Elite seas · Levels 3 to 6',
-    'Burn (Shadow)',
-    'Daily at each tier, on any island: a Vestige and a richer cache.',
-  ])
+  // Not the week's: its run at Normal, with no week's modifier, nor its pay.
+  screens.card(1, 'Kraken’s Grotto');
+  for (const words of ['KRAKEN’S GROTTO', 'Elite Dungeon · Levels 1 to 4', 'Pays its kills and cache.'])
     assert.ok(root.find(words), words);
   assert.equal(gearScreenOpen(), true, 'the game’s keys rest under it');
   root.press('card-enter')?.click();
-  assert.deepEqual(entered, [[2, 'The Mines of the Saltgrass Downs', undefined, 'elite']], 'at the tier its card drew');
+  assert.deepEqual(entered, [[1, 'Kraken’s Grotto']]);
   assert.equal(gearScreenOpen(), false);
-  screens.card(2, 'The Mines of the Saltgrass Downs');
+  screens.card(1, 'Kraken’s Grotto');
   assert.equal(gearScreenOpen(), true);
   window.dispatchEvent(new FakeEvent('keydown', { key: 'Escape' }));
   assert.equal(gearScreenOpen(), false);
   assert.equal(entered.length, 1, 'closed, not entered');
-  screens.card(0, 'The Caverns of the Saltgrass Downs');
+  screens.card(0, 'Kraken’s Grotto');
   window.dispatchEvent(new FakeEvent('keydown', { key: 'e' }));
-  assert.deepEqual(entered[1], [0, 'The Caverns of the Saltgrass Downs', undefined, 'elite'], 'E again goes in');
+  assert.deepEqual(entered[1], [0, 'Kraken’s Grotto'], 'E again goes in');
 });
 
 test('the card leads each modifier with its icon, its words as large as the menu’s on the same screen', async () => {
   fakeWindow();
-  const here = standing(gearAt(12, nothing));
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, still);
+  // Friday's Elite Dungeon of the week, the Forsaken Cistern, at Brawler.
+  const cistern = { id: 'forsaken-cistern', name: 'The Forsaken Cistern', kind: 'dungeon', continent: 'continent-4' };
+  const here = { ...standing(gearAt(26, nothing)), node: cistern as NodeInfo };
+  const screens = startActivityScreens(module, [cistern as NodeInfo], () => here, nowhere, null, still);
   await module;
-  screens.card(2, 'The Mines of the Saltgrass Downs');
-  const burn = (tree: Child) =>
-    nodesOf(tree).find((node) => node.children?.some((child) => child && child.text?.words === 'Burn (Shadow)'));
+  screens.card(0, 'The Forsaken Cistern');
+  const brawler = (tree: Child) =>
+    nodesOf(tree).find((node) => node.children?.some((child) => child && child.text?.words === 'Brawler'));
   const narrow = drawn(screens);
   assert.ok(
-    nodesOf(burn(narrow.tree())).some((node) => node.picture),
-    'Burn’s flame beside its name',
+    nodesOf(brawler(narrow.tree())).some((node) => node.picture),
+    'Brawler’s icon beside its name',
   );
-  const sizeOf = (tree: Child) => nodesOf(tree).find((node) => node.text?.words === 'Burn (Shadow)')?.text?.size ?? 1;
+  const sizeOf = (tree: Child) => nodesOf(tree).find((node) => node.text?.words === 'Brawler')?.text?.size ?? 1;
   assert.ok(sizeOf(drawn(screens, 1920, 1080).tree()) > sizeOf(narrow.tree()), 'larger on a wide screen');
 });
 
@@ -169,15 +173,16 @@ test('a shut card says why and does not go in, and before the rules are read E g
   const { window } = fakeWindow();
   const entered: unknown[][] = [];
   const trips = { enter: (...given: unknown[]) => void entered.push(given) };
-  const young = standing(gearAt(9, nothing));
-  const screens = startActivityScreens(new Promise(() => undefined), [downs], () => young, trips, null, still);
-  screens.card(0, 'The Caverns of the Saltgrass Downs');
-  assert.deepEqual(entered, [[0, 'The Caverns of the Saltgrass Downs']], 'no rules to show it by');
-  const shut = startActivityScreens(module, [downs], () => young, trips, null, still);
+  // Before the prologue is played, an Elite Dungeon is shut.
+  const young = { ...standing({ ...gearAt(9, nothing), prologueDone: false }), node: krakens };
+  const screens = startActivityScreens(new Promise(() => undefined), [krakens], () => young, trips, null, still);
+  screens.card(0, 'Kraken’s Grotto');
+  assert.deepEqual(entered, [[0, 'Kraken’s Grotto']], 'no rules to show it by');
+  const shut = startActivityScreens(module, [krakens], () => young, trips, null, still);
   const root = drawn(shut);
   await module;
-  shut.card(0, 'The Caverns of the Saltgrass Downs');
-  assert.ok(root.find('Elite seas open at level 10.'));
+  shut.card(0, 'Kraken’s Grotto');
+  assert.ok(root.find('Opens after the prologue.'));
   root.press('card-enter')?.click();
   window.dispatchEvent(new FakeEvent('keydown', { key: 'e' }));
   assert.equal(entered.length, 1, 'shut: not entered');
@@ -189,16 +194,16 @@ test('the card goes when its player falls or leaves the place, and gives the key
   let look = () => undefined as void;
   let here: ScreensFoot | null = standing(gearAt(12, nothing));
   const clock = { now: still.now, every: (run: () => void) => void (look = run) };
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, clock);
+  const screens = startActivityScreens(module, [hollow], () => here, nowhere, null, clock);
   await module;
-  screens.card(0, 'The Caverns of the Saltgrass Downs');
+  screens.card(0, 'The Caverns of the Hollow');
   look();
   assert.equal(gearScreenOpen(), true, 'standing there still');
   here = standing(gearAt(12, nothing), true);
   look();
   assert.equal(gearScreenOpen(), false, 'fallen');
   here = standing(gearAt(12, nothing));
-  screens.card(0, 'The Caverns of the Saltgrass Downs');
+  screens.card(0, 'The Caverns of the Hollow');
   here = null;
   look();
   assert.equal(gearScreenOpen(), false, 'gone from the place');
@@ -209,7 +214,7 @@ test('the seas a level shuts are read from the rules by the last word of the cha
   let look = () => undefined as void;
   let here: ScreensFoot | null = null;
   const clock = { now: still.now, every: (run: () => void) => void (look = run) };
-  const screens = startActivityScreens(module, [downs], () => here, nowhere, null, clock);
+  const screens = startActivityScreens(module, [hollow], () => here, nowhere, null, clock);
   await module;
   assert.deepEqual(screens.seasShut(), [], 'no word yet');
   here = standing(gearAt(9, nothing));
@@ -288,7 +293,7 @@ test('Find a Company at an Elite Dungeon searches by its run, shows the wait, an
   assert.equal(gearScreenOpen(), false);
 });
 
-test('Stop and Escape leave the search; the week’s Abyss Dungeon, a patrol and a page offline offer none', async () => {
+test('Stop and Escape leave the search; the week’s Abyss Dungeon and a page offline offer none', async () => {
   const { root, window, sockets, entered } = await finding(grotto, 'normal', 12);
   root.press('card-find')?.click();
   root.press('card-stop')?.click();
@@ -303,7 +308,6 @@ test('Stop and Escape leave the search; the week’s Abyss Dungeon, a patrol and
   const warrens = await finding(dungeonAt('saltworm-warrens', 'Saltworm Warrens', 'continent-7'), 'abyss', 30);
   assert.ok(!warrens.root.press('card-find'));
   assert.ok(warrens.root.find('Never matched. Bring your company.'));
-  assert.ok(!(await finding(downs, 'elite', 12)).root.press('card-find'), 'a patrol’s dungeon');
   assert.ok(!(await finding(grotto, 'normal', 12, FRIDAY_NINE, null)).root.press('card-find'), 'offline');
 });
 

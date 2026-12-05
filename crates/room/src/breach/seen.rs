@@ -1,6 +1,6 @@
 //! What each snapshot carries of a Breach, whole, to every player in the room: in a run, each encounter's phase, the
 //! stage reached, the seals open, the revives left, the Lodestone, the marks, and the encounter under way; at its
-//! gate in the patrol zone, the Waking, who the gate is open to, and the companies inside.
+//! gate in its zone, the Waking, who the gate is open to, and the companies inside.
 
 use super::lodestone::{GROUND_CHARGE, HOLD_MOST, LYING_MOST, Stone};
 use super::{Breach, CHOIR, MENDING, Phase, SHORES, STEWARD, WAYS};

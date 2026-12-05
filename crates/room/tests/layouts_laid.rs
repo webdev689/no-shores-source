@@ -6,13 +6,10 @@
 use city::solids::{Material, Shape};
 use land::ground::Ground;
 use land::sculpts::Sculpts;
-use land::sites::NodeKind;
 use layout::Layout;
 use layout::brief::AreaKind;
 use layout::field::distance;
 use layout::paths::off_line;
-use movement::{Block, Blocks, Controls, Mode, TICK_SECONDS, step_body};
-use room::{Floor, standing_on};
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -54,11 +51,11 @@ fn every_gate_and_signpost_stands_on_open_ground_at_its_floors_level() {
     let laid = laid();
     let mut failed = Vec::new();
     for layout in &laid.layouts {
-        let gates = layout.areas.iter().filter(|area| matches!(area.kind, AreaKind::Gate | AreaKind::Entrance));
+        let gates = layout.areas.iter().filter(|area| area.kind == AreaKind::Entrance);
         for area in gates {
             let over = buried(laid, layout, area.at);
             if over > 0.25 {
-                failed.push(format!("{}: {:?} to {:?} under {over:.1} m of rock", layout.id, area.kind, area.leads_to));
+                failed.push(format!("{}: {:?} under {over:.1} m of rock", layout.id, area.kind));
             }
         }
         for prop in layout.seating.props.iter().filter(|prop| layout::pieces::model::SIGNPOSTS.contains(&prop.model)) {
@@ -75,66 +72,6 @@ fn every_gate_and_signpost_stands_on_open_ground_at_its_floors_level() {
 }
 
 #[test]
-fn a_body_walks_through_the_saltgrass_downs_gate_and_out_along_its_gorge() {
-    let laid = laid();
-    let layout = laid.layouts.iter().find(|layout| layout.id == "saltgrass-downs").expect("the zone lays out");
-    let gate = layout
-        .areas
-        .iter()
-        .find(|area| area.kind == AreaKind::Gate && area.leads_to.as_deref() == Some("broken-causeway"))
-        .expect("the gate to the broken causeway");
-    // The gorge out of the gate is the floor's capsule that starts at its middle.
-    let gorge = layout
-        .sculpt
-        .floors
-        .iter()
-        .find(|floor| {
-            distance([floor[0], floor[1]], gate.at) < 1e-6 && distance([floor[0], floor[1]], [floor[2], floor[3]]) > 1.0
-        })
-        .expect("a gorge runs out of the gate");
-    let length = distance(gate.at, [gorge[2], gorge[3]]);
-    let way = [(gorge[2] - gate.at[0]) / length, (gorge[3] - gate.at[1]) / length];
-    let path = layout
-        .paths
-        .iter()
-        .find(|path| path.points.last().is_some_and(|&end| distance(end, gate.at) < gate.radius))
-        .expect("a way reaches the gate");
-    // The gate's arch and its palisade close the cleft, so the body walks the way up to the gate, then from past the
-    // arch on out along the gorge, over nothing it would have to climb.
-    let past = [gate.at[0] + way[0] * PAST_ARCH_M, gate.at[1] + way[1] * PAST_ARCH_M];
-    let gorge_out = std::iter::once(past).chain((1..=6).map(|step| {
-        let out = (f64::from(step) * 25.0).min(length - 5.0);
-        [gate.at[0] + way[0] * out, gate.at[1] + way[1] * out]
-    }));
-    let floor = Floor::land(laid.ground.clone());
-    let blocks = Blocks::new(layout.boxes.iter().map(Block::from_floats).collect());
-    for leg in [path.points.clone(), gorge_out.collect()] {
-        let mut body = standing_on(&floor, &blocks, leg[0][0], leg[0][1]);
-        let (mut next, mut highest) = (1, 0.0_f64);
-        for _ in 0..(600.0 / TICK_SECONDS) as usize {
-            let Some(target) = leg.get(next) else { break };
-            let (east, south) = (target[0] - body.x, target[1] - body.y);
-            if (east * east + south * south).sqrt() < 1.5 {
-                // On its own floor, not over another layout's rock.
-                let own = laid.ground.height_at(body.x, body.y) - buried(laid, layout, [body.x, body.y]);
-                highest = highest.max(body.z - own);
-                next += 1;
-                continue;
-            }
-            let controls = Controls { forward: 1.0, yaw: libm::atan2(east, -south), ..Controls::default() };
-            body = step_body(&body, &controls, &blocks, &floor, TICK_SECONDS);
-            let on_a_wall = matches!(body.mode, Mode::Hang | Mode::Climb | Mode::Mantle);
-            assert!(!on_a_wall, "the body takes hold of a wall at {:.0},{:.0}", body.x, body.y);
-        }
-        assert_eq!(next, leg.len(), "the body stops at {:.0},{:.0} before {:?}", body.x, body.y, leg.get(next));
-        assert!(highest < 0.5, "the body walks {highest:.1} m over its own floor");
-    }
-}
-
-/// How far out along the gorge from the gate's middle a body starts clear of its arch, metres.
-const PAST_ARCH_M: f64 = 6.0;
-
-#[test]
 fn every_set_piece_at_an_areas_middle_stands() {
     let laid = laid();
     let mut failed = Vec::new();
@@ -142,8 +79,7 @@ fn every_set_piece_at_an_areas_middle_stands() {
         let centred = layout.areas.iter().filter(|area| {
             matches!(
                 area.kind,
-                AreaKind::Gate
-                    | AreaKind::Entrance
+                AreaKind::Entrance
                     | AreaKind::Wilds
                     | AreaKind::Arena
                     | AreaKind::Wreck
@@ -151,8 +87,7 @@ fn every_set_piece_at_an_areas_middle_stands() {
                     | AreaKind::Cave
             )
         });
-        // A crossing gate on the landing toward another patrol zone stands no set piece (layout's crossings.rs).
-        for area in centred.filter(|area| !layout::crossings::is_crossing(area)) {
+        for area in centred {
             if !layout.seating.props.iter().any(|prop| distance([prop.at[0], prop.at[1]], area.at) < 0.5) {
                 let nearest = layout
                     .paths
@@ -208,7 +143,7 @@ fn no_box_stands_across_a_ways_walked_width_under_head_height() {
     let laid = laid();
     let mut failed = Vec::new();
     for layout in &laid.layouts {
-        for path in layout.paths.iter().filter(|path| !layout.runs.iter().any(|run| run.line == path.points)) {
+        for path in &layout.paths {
             // Boxes are written grown out to the centimetre, so a box grazing the edge by that much is not in the way.
             let reach = path.tier.width() / 2.0 - 0.02;
             for pair in path.points.windows(2) {
@@ -519,45 +454,4 @@ fn no_box_of_a_laid_prop_or_solid_stands_further_off_its_parts_or_its_own_box_th
     }
     failed.dedup();
     assert!(failed.is_empty(), "{} boxes, the first {:#?}", failed.len(), &failed[..failed.len().min(12)]);
-}
-
-#[test]
-fn every_patrol_zone_alone_on_its_island_crosses_to_none_and_the_downs_runs_hold_the_passages_mouths() {
-    for layout in laid().layouts.iter().filter(|layout| layout.kind == NodeKind::Patrol) {
-        assert!(bake::crossings_of(layout).is_empty(), "{} has no other patrol zone to cross to", layout.id);
-        assert!(!layout.areas.iter().any(|area| area.crosses), "{}: no crossing gate stands", layout.id);
-    }
-    let downs = laid().layouts.iter().find(|layout| layout.id == "saltgrass-downs").expect("the Downs");
-    let doors = bake::doors_of(downs);
-    let island = passage::island("continent-1").expect("Saltmere's passages");
-    let named: Vec<&str> = doors.iter().map(|door| door.name.as_str()).collect();
-    assert_eq!(named, island.mouths, "each run's sealed door, in the passages' mouths' order");
-}
-
-#[test]
-fn every_building_walked_into_puts_no_more_of_its_boxes_over_a_cell_than_one_solid_may() {
-    let laid = laid();
-    let mut worst = (0, String::new());
-    for layout in laid.layouts.iter().filter(|layout| layout.kind == NodeKind::Patrol) {
-        for building in layout.seating.buildings.iter().filter(|building| building.open) {
-            let [west, north, east, south] = building.footprint;
-            let own: Vec<[f64; 6]> = layout
-                .boxes
-                .iter()
-                .filter(|found| {
-                    found[0] >= west - 0.5
-                        && found[2] <= east + 0.5
-                        && found[1] >= north - 0.5
-                        && found[3] <= south + 0.5
-                })
-                .copied()
-                .collect();
-            let crowded = city::collision::crowding(&own);
-            if crowded > worst.0 {
-                worst = (crowded, format!("{} {} at {:.0} degrees", layout.id, building.model, building.yaw));
-            }
-        }
-    }
-    eprintln!("the most crowded cell: {} boxes, in {}", worst.0, worst.1);
-    assert!(worst.0 <= city::collision::MOST_OVER_A_CELL, "{} boxes over a cell, in {}", worst.0, worst.1);
 }

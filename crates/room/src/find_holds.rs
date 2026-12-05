@@ -5,7 +5,7 @@
 //! their account however often they rejoin, and pays them what it holds (`gear::finds`): a Vestige poured out of a
 //! chest as its lid opens, or thrown out of a container to their feet as a kill's drops are.
 
-use crate::asks::{GATHER_GRACE_TICKS, GATHER_STIR_M, MOUNTED, OUT_OF_REACH};
+use crate::asks::{GATHER_GRACE_TICKS, HOLD_STIR_M, MOUNTED, OUT_OF_REACH};
 use crate::finds::{Holder, Standing};
 use crate::{PlayerId, Room};
 use gear::finds::Find;
@@ -96,7 +96,7 @@ impl Room {
             let stirred = libm::hypot(fighter.body.x - opening.at[0], fighter.body.y - opening.at[1]);
             let broken = self.find_refused(player, opening.number).is_some() || fighter.health < opening.health;
             let left = (opening.since + held).saturating_sub(self.clock);
-            let ended = opening.let_go || stirred > GATHER_STIR_M;
+            let ended = opening.let_go || stirred > HOLD_STIR_M;
             let done = !broken && (left == 0 || (ended && left <= GATHER_GRACE_TICKS));
             if !(broken || ended || done) {
                 self.finds.opening.insert(player, Opening { health: fighter.health, ..opening });
@@ -114,6 +114,10 @@ impl Room {
 
     /// Opens a find for a player: kept as theirs and their account's, then paid at the room's level for finds.
     pub(crate) fn pay_find(&mut self, player: PlayerId, number: u32) {
+        // A forest block's dead pay by the character's week, not as a chest or a container.
+        if self.pay_forest_find(player, number) {
+            return;
+        }
         let Some(standing) = self.finds.standing(number) else { return };
         let (level, resource, difficulty, source) =
             (self.find_level(), self.resource_here(), self.difficulty, self.source);
@@ -150,21 +154,32 @@ impl Room {
         }
     }
 
-    /// The level a room's finds are of: its island's band's middle, else its garrison's highest, raised by its seas
-    /// as its foes are; at least 1.
+    /// The level a room's finds are of: the middle of a forest block's or its dungeon's depth's levels, else of a sea
+    /// isle's own levels, else of its island's band, else its garrison's highest; raised by its seas as its foes are,
+    /// and by its tier in a run whose foes stand as laid; at least 1.
     pub(crate) fn find_level(&self) -> u8 {
-        let band = self.island.and_then(gear::world::island_levels);
-        let middle = band.map(|(low, high)| low + high.saturating_sub(low) / 2);
+        use crate::forest_room::Forest;
+        let middle = |(low, high): (u8, u8)| low + high.saturating_sub(low) / 2;
+        let forest = match self.forest.as_ref() {
+            Some(Forest::Block(block)) => crate::forest_dead::forest_levels(&block.hub, block.depth),
+            Some(Forest::Dungeon { hub, depth, .. }) => crate::forest_dead::forest_levels(hub, *depth),
+            Some(Forest::Ride { .. }) | None => None,
+        };
+        let band = forest
+            .or_else(|| self.isle.as_ref().and_then(|isle| isle.levels))
+            .or_else(|| self.island.and_then(gear::world::island_levels));
         let garrisoned = self.garrison.iter().filter_map(|post| post.girds.first()).map(|&(level, _)| level).max();
-        self.at_seas(middle.or(garrisoned).unwrap_or(1)).max(1)
+        let level = band.map(middle).or(garrisoned).unwrap_or(1);
+        let as_laid = self.run.as_ref().is_some_and(|run| run.as_laid && run.foes_at.is_none());
+        if as_laid { self.difficulty.raise(level).max(1) } else { self.at_seas(level).max(1) }
     }
 
-    /// The island's resource here, by its place in the catalogue's list: the patrol's nodes', else its island's.
+    /// The island's resource here, by its place in the catalogue's list: that of the island its nodes draw from
+    /// (`gather/`), else of its own island, else the one its first pile pictures.
     pub(crate) fn resource_here(&self) -> Option<usize> {
-        let noded = self.resource_nodes.first().map(|node| usize::from(node.resource));
-        noded.or_else(|| {
-            let island = self.island?;
-            gear::catalogue::catalogue().resources.iter().position(|resource| resource.continent == island)
-        })
+        let place = self.gather.place.or(self.island);
+        let resources = &gear::catalogue::catalogue().resources;
+        let of_place = place.and_then(|place| resources.iter().position(|resource| resource.continent == place));
+        of_place.or_else(|| self.nodes().iter().find_map(crate::gather::MaterialNode::pictured).map(usize::from))
     }
 }

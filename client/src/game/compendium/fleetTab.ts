@@ -4,7 +4,7 @@
 import items from '../../../../content/gear/items.json' with { type: 'json' };
 import { MODULES, RARITIES } from '../../player/gear.ts';
 import { DRESS_PARTS, SHIP_DRESSES } from '../../ships/fleetDress.ts';
-import { rarityNumber } from '../appearance/appearanceModel.ts';
+import { ANGLER_TRADES, rarityNumber } from '../appearance/appearanceModel.ts';
 import { INK, glyphNode, words } from '../gearNodes.ts';
 import { PART_NAMES, swatchOf } from '../harbour/dressPart.ts';
 import { SHIPYARD } from '../harbour/harbourModel.ts';
@@ -100,7 +100,9 @@ export function fleetSections(context: CompendiumContext): Section[] {
                   ? 'Yours from the start.'
                   : entry.source.kind === 'faction'
                     ? `Given by a house at its rank ${entry.source.rank ?? 1}.`
-                    : `Sold at the Harbourmaster's paint yard from ship level ${entry.source.level ?? 1}.`,
+                    : entry.source.kind === 'angler'
+                      ? ANGLER_TRADES
+                      : `Sold at the Harbourmaster's paint yard from ship level ${entry.source.level ?? 1}.`,
               icon: () => swatchOf({ entry, number }, gear?.emblem ?? 0),
             },
           ],

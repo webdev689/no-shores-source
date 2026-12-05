@@ -1,4 +1,4 @@
-// Going into a Breach and out again: launched or found from the Playlist, to its gate's patrol zone, standing at the
+// Going into a Breach and out again: launched or found from the Playlist, to its gate's zone, standing at the
 // gate in the run's company; through the gate into its run once the room says it is open to the player's company;
 // and out of the run back to the gate. The rooms judge each way: the zone's which company a player stands in, the
 // gate's whether it is open, the run's whom it lets in.
@@ -7,7 +7,7 @@ import { ASKS, type GearAsk, type GearState } from '../network/gearMessages.ts';
 import type { AtEntrance } from './footPlace.ts';
 import { type BreachPlan, breachPlanOf, socketAt, socketBearing } from './breachPlan.ts';
 import { type InBreach, gateOf } from './breachView.ts';
-import { inSentence } from './breachWords.ts';
+import { inSentence } from '../inSentence.ts';
 import type { NodeLayout } from '../layout/layouts.ts';
 import { nodeOfRoom } from './rooms.ts';
 import type { NodeInfo } from './worldData.ts';
@@ -40,7 +40,7 @@ export interface BreachGame {
   readonly travel: (happening: Happening, work: () => Promise<void>) => void;
   readonly module: Promise<WebAssembly.Module>;
   readonly nodes: readonly NodeInfo[];
-  readonly ontoPatrol: (patrol: NodeInfo, facing: number, seas: 'normal', arriving?: AtEntrance) => Promise<void>;
+  readonly ontoNode: (node: NodeInfo, facing: number, seas: 'normal', arriving?: AtEntrance) => Promise<void>;
   readonly intoBreach?: (into: InBreach) => Promise<void>;
   /** Says why the player is not where they went; how a wait for the gate's answer is waited. */
   readonly tell?: (words: string) => void;
@@ -89,7 +89,7 @@ export function breachTrips(game: BreachGame) {
     game.travel(happening, async () => {
       launched = into;
       // The zone's room stands the player at the gate; the page stands them there too, as its layout says.
-      await game.ontoPatrol(into.zone, 0, 'normal', launchedArrival(into.run));
+      await game.ontoNode(into.zone, 0, 'normal', launchedArrival(into.run));
     });
   return {
     /** Says a word of the Breach's to the player, as the gate's refusals are said. */

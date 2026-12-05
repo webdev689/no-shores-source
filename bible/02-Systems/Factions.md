@@ -30,7 +30,7 @@ the Stormcallers keep Storm, the Lamplighters Divine and the Veiled Shadow. A pl
 reputation in the world while wearing its cape, and ranks up without end; each sells its cape, armour and weapons in a
 colour of its own ([[Each Faction Sells Gear of Its Own, in Its Own Colour]]); the faction of each Art raises it from
 level 1 to 5 and sells its cores. Claude's numbers: [[Factions and Vendors as Claude Shapes Them]]. Each
-keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives, telling where its Art came from
+keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its quest gives, telling where its Art came from
 ([[Each House's Lore Book Tells Its Art's Origin]], [[Lore]]).
 
 ## How it works
@@ -49,18 +49,22 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its road gives
   house's piece once and a switch back gives none; carried, else laid in the vault, else posted as itself. The
   catalogue's entry stays the Legendary the house sells: the gift is no ware and changes nothing a house sells. Its
   leader says a line of their own as it is given (`giftStorm`, `giftLamp`, `giftVeil` in `content/story/houses.json`),
-  unless the house's road begins in the same moment, when its begin is said as it stands and the notice alone tells of
+  unless the house's quest begins in the same moment, when its begin is said as it stands and the notice alone tells of
   the piece; the page shows it as the
-  leader's gift notice (`houseGiftNotice`). A pledge begins that house's road ([[Quests]]), on which its Art, its two
-  Tenets and three of its cores are earned, the Art first shown off unbounded against a horde. Reputation with every
-  faction is kept across a switch. A saved character with no faction reads pledged to none, and a broken one is
+  leader's gift notice (`houseGiftNotice`). A pledge begins that house's quest ([[Quests]], "The houses' quests"), on
+  which its Art, its two Tenets and three of its cores are earned, the Art first shown off unbounded against a horde;
+  the three quests share one shape, each in its house's dress
+  ([[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]]): the house's
+  leader at its counter in Overlook offers it and sends the player on each of its three missions, begun at Underbough's
+  Pathway Gate, which only that house's pledged walk. Reputation with
+  every faction is kept across a switch. A saved character with no faction reads pledged to none, and a broken one is
   made whole.
 - **The houses introduced.** Before the pledge the opening quest has the player hear all three, each keeper
   introducing their house when spoken to at its counter (`content/story/houses.json`): Arlo Kestrel the Stormcallers,
   Elder Maren Hale the Lamplighters, Sable the Veiled. How the keepers speak:
   [[Every Line Reads as Spoken, and the Lore Is Detailed, Mysterious and Gripping]].
 - **Reputation.** Every deed's XP, as the room pays it after the seas' share (a kill, a clear, a chest, a sinking, a
-  bounty, the day's and the week's clears and a road's task; [[Gear]], "XP"), goes as reputation to the faction
+  bounty, the day's and the week's clears and a house's quest's task; [[Gear]], "XP"), goes as reputation to the faction
   pledged, but only while the player wears that faction's cape (`earn_reputation`), and a kill's a quarter more while
   they hold the Abyss boon ([[Activities]]). A faction's own bounties, taken at the bounty board by those pledged to
   it, pay its reputation besides: 2,500 at the first tier, 3,750 at the second and 5,000 at the third

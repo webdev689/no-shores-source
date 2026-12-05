@@ -61,7 +61,7 @@ fn the_grounds_bits_are_the_ones_the_page_pins() {
     assert_eq!(format!("{hash:016x}"), pinned("isle.ground_41_desert"));
 }
 
-const GOLDEN: [u64; 3] = [11_144_284_493_814_852_190, 2_909_213_143_875_111_928, 8_242_008_013_292_094_504];
+const GOLDEN: [u64; 3] = [13_206_015_137_118_056_141, 4_763_375_895_929_818_477, 4_816_516_164_977_178_038];
 
 #[test]
 fn seeds_and_climates_make_different_islands() {
@@ -178,39 +178,48 @@ fn wrecks_lie_on_the_strand_each_with_its_hull() {
 }
 
 #[test]
-fn every_island_carries_two_to_four_resource_nodes_inland_apart_and_clear_of_its_places() {
+fn each_islands_nodes_are_its_own_trees_rocks_and_shrubs_apart_and_on_open_ground_by_them() {
+    use crate::nodes::{Growth, NODES_APART_M, STAND_OFF_M};
     let far = |one: [f64; 2], other: [f64; 2]| libm::hypot(one[0] - other[0], one[1] - other[1]);
     for climate in CLIMATES {
+        let mut trees = 0;
         for seed in 0..12 {
             let plan = plan(seed, climate);
-            let nodes = &plan.sites.nodes;
-            assert!((2..=4).contains(&nodes.len()), "{seed} {climate}: {} nodes", nodes.len());
-            let sites = &plan.sites;
-            let (landmark, camp) = (sites.landmark.map(|(at, _)| at), sites.camp);
-            let kept: Vec<[f64; 2]> =
-                sites.spawns.iter().copied().chain([sites.door.at]).chain(landmark).chain(camp).collect();
-            for (number, &node) in nodes.iter().enumerate() {
-                assert!(plan.ground.height_at(node[0], node[1]) > 0.0, "{seed} {climate}: a node in the water");
-                assert!(kept.iter().all(|&place| far(place, node) > 15.0), "{seed} {climate}: a node on a place");
-                assert!(
-                    plan.sites.wrecks.iter().all(|wreck| far(wreck.at, node) > 15.0),
-                    "{seed} {climate}: by a wreck"
-                );
-                assert!(nodes[..number].iter().all(|&other| far(other, node) > 20.0), "{seed} {climate}: two together");
-                // Gathered where it stands: no module's solid over it or within a metre.
+            let nodes = plan.nodes();
+            assert_eq!(nodes, plan.nodes(), "{seed} {climate}: drawn the same each time");
+            let count = |growth: Growth| nodes.iter().filter(|node| node.growth == growth).count();
+            assert!(count(Growth::Tree) <= 3 && count(Growth::Rock) <= 2 && count(Growth::Shrub) <= 2, "{seed}");
+            trees += count(Growth::Tree);
+            for (number, node) in nodes.iter().enumerate() {
+                let placement = plan.placements[node.placement];
+                let role = catalog().module(placement.module).role;
+                assert_eq!(Growth::of(role), Some(node.growth), "{seed} {climate}: a node is the piece it says");
+                assert!(far(node.at, [placement.at[0], placement.at[1]]) < 6.0, "{seed} {climate}: at its piece");
+                assert!((far(node.at, node.stand) - STAND_OFF_M).abs() < 1e-9, "{seed} {climate}: worked beside it");
+                assert!(plan.ground.height_at(node.stand[0], node.stand[1]) > 0.0, "{seed} {climate}: in the water");
+                // A body stands there: no module's solid within its width.
                 let blocked = plan.blocks.iter().find(|block| {
-                    node[0] > block.min_x - 1.0
-                        && node[0] < block.max_x + 1.0
-                        && node[1] > block.min_y - 1.0
-                        && node[1] < block.max_y + 1.0
+                    let past = movement::TUNING.radius;
+                    let [x, y] = node.stand;
+                    x > block.min_x - past && x < block.max_x + past && y > block.min_y - past && y < block.max_y + past
                 });
-                assert!(blocked.is_none(), "{seed} {climate}: a node at {node:?} under {blocked:?}");
-                if let Some(quarry) = &plan.shape.quarry {
-                    assert!(far(quarry.at, node) > quarry.radius, "{seed} {climate}: a node in the quarry's pit");
-                }
+                assert!(blocked.is_none(), "{seed} {climate}: a body at {:?} stands in {blocked:?}", node.stand);
+                let before = &nodes[..number];
+                assert!(before.iter().all(|other| far(other.at, node.at) >= NODES_APART_M), "{seed} {climate}: close");
+                assert!(before.iter().all(|other| other.placement != node.placement), "{seed} {climate}: twice");
             }
         }
+        assert!(trees > 0, "{climate}: no tree is ever felled");
     }
+}
+
+#[test]
+fn a_kind_the_dressing_holds_none_of_has_no_node() {
+    let mut plan = plan(3, "woodland");
+    plan.placements.retain(|placement| catalog().module(placement.module).role != Role::Shrub);
+    let nodes = plan.nodes();
+    assert!(nodes.iter().all(|node| node.growth != crate::nodes::Growth::Shrub), "no shrub stands, so none is reaped");
+    assert!(!nodes.is_empty(), "its trees and rocks still stand");
 }
 
 /// How far round its middle a placed module reaches, as the dressing measures it.

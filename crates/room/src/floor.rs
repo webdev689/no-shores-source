@@ -53,6 +53,15 @@ impl Floor {
         }
     }
 
+    /// A dungeon's moving platforms (`dungeon_platforms.rs`); none on any other floor.
+    #[must_use]
+    pub fn platforms(&self) -> &[dungeon::Platform] {
+        match self {
+            Floor::Dungeon(ground) => &ground.platforms,
+            _ => &[],
+        }
+    }
+
     /// How deep a point with feet at `z` lies inside a solid nobody may stand on, metres: a dungeon's, since its
     /// ground walls every solid however low; 0 elsewhere, where a body climbs a low block.
     pub(crate) fn depth_in_solid(&self, x: f64, y: f64, z: f64) -> f64 {
