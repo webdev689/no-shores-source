@@ -9,14 +9,11 @@ export type Flow =
   | { readonly mode: 'story' }
   | { readonly mode: 'loading'; readonly words: string; readonly then: Flow }
   | { readonly mode: 'foot'; readonly node: string }
-  /** The way between two zones (passages/passageWay.ts), played instead of the veil while the room changes. */
-  | { readonly mode: 'passing'; readonly then: Flow }
   | { readonly mode: 'sea' }
   | { readonly mode: 'landing'; readonly chosen: string | null };
 
 /** The veil stays down until everything round the player is ready, or this long; and once it is, for this many frames
- *  more drawn whole under it, so the first frames' own work (pipelines made, pictures sent) is done unseen. The way
- *  across between patrol zones waits as long on the body its room stands. */
+ *  more drawn whole under it, so the first frames' own work (pipelines made, pictures sent) is done unseen. */
 export const READY_WAIT_S = 20;
 
 /** Something that happened, from the player or the world. */
@@ -37,10 +34,6 @@ export type Happening =
   | { readonly kind: 'wash-up'; readonly node: string; readonly words: string }
   | { readonly kind: 'isle'; readonly node: string; readonly words: string }
   | { readonly kind: 'back' }
-  /** Through a passage's mouth to the zone beyond, or by a lamp's Home back to the patrol zone. `loaded` then ends
-   *  the way only once it has played to its end (`wayAt`'s `done`) and the place has come. */
-  | { readonly kind: 'onward'; readonly node: string }
-  | { readonly kind: 'home'; readonly node: string }
   | { readonly kind: 'story-ended'; readonly node: string; readonly name: string }
   | { readonly kind: 'shut'; readonly why: string; readonly ashore?: { readonly node: string; readonly name: string } };
 
@@ -58,11 +51,8 @@ export function onTheSea(flow: Flow): boolean {
 export function next(flow: Flow, happening: Happening): Flow {
   switch (happening.kind) {
     case 'loaded':
-      // Behind the veil the place has come; on the way across, the way has played to its end too.
-      return flow.mode === 'loading' || flow.mode === 'passing' ? flow.then : flow;
-    case 'onward':
-    case 'home':
-      return flow.mode === 'foot' ? { mode: 'passing', then: { mode: 'foot', node: happening.node } } : flow;
+      // Behind the veil the place has come.
+      return flow.mode === 'loading' ? flow.then : flow;
     case 'return-to-ship':
       if (flow.mode !== 'foot') return flow;
       return { mode: 'loading', words: 'Returning to your ship', then: { mode: 'sea' } };
@@ -136,7 +126,7 @@ export function next(flow: Flow, happening: Happening): Flow {
       const { why, ashore } = happening;
       // At sea, one let off a company member's ship who keeps none of their own goes ashore so.
       const atSea = flow.mode === 'sea' && ashore !== undefined;
-      if (flow.mode !== 'foot' && flow.mode !== 'loading' && flow.mode !== 'passing' && !atSea) return flow;
+      if (flow.mode !== 'foot' && flow.mode !== 'loading' && !atSea) return flow;
       if (ashore)
         return {
           mode: 'loading',

@@ -56,7 +56,6 @@ import { listenForControls } from './gameKeys.ts';
 import { keptWaters } from './pageWaters.ts';
 import { companyJoin } from './companyJoin.ts';
 import { ForestGame } from './explore/forestGame.ts';
-import { WayBetween } from './passages/wayBetween.ts';
 import { sailOrTravel } from './seaTravel.ts';
 import { openSea, seaJoin } from './seaJoin.ts';
 import { seaPointer } from './seaPointer.ts';
@@ -285,7 +284,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       { word, continent: continents[held.seen.continent]?.id ?? '', voyage: playing.helmMap },
       trips.enterSeaDungeon,
     );
-  const { travel, behindVeil, retry, tell, wayOut } = startTravel({
+  const { travel, behindVeil, retry, tell } = startTravel({
     ...{ playing, hud, goFoot, goSea, putBack, intoDungeon, intoBreach, intoLandRun, ontoPatrol },
     ...{ ashore: () => ashore, zoneBack: () => forest.rejoin() },
     backAshore: async (held) => {
@@ -303,15 +302,6 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     ...placeHost,
     ...{ module: roomModule, context: footContext, goInto, tell, now: roomNow, isles: islesView },
     ...{ land: () => playing.landmass, behindVeil, forestDungeon: trips.forestDungeon, forestDepth: boot.forestDepth },
-  });
-  /** The way played over the island crossing between patrol zones (`passages/wayBetween.ts`). */
-  const wayBetween = new WayBetween({
-    ...placeHost,
-    setReady: (ready) => void ([playing.ready, playing.waited] = [ready, 0]),
-    player: () => walker.player,
-    face: (facing) => void (walker.player = { ...walker.player, yaw: facing, facing }),
-    groundAt: footContext.groundAt,
-    fallback: wayOut,
   });
   const arrived = playing.landmass.nodes.find((node) => node.id === start.node) ?? playing.landmass.nodes[0];
   if (!arrived) throw new Error(`${start.name} has no place to arrive at`);
@@ -532,11 +522,10 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
   stack.add(rankLayer(rankParts({ playing, hud, story: story ?? null, aboard: () => aboard, module: roomModule })));
   stack.add(startGearWindow(fighting, link, gearHere, shipNow, joinAt, resting, fed, screens, playing.lore, hulls));
   inspectAgainst({ roomModule }, () => fed()?.gear ?? null); // at sea the sea's word on the player's own pieces
-  const placeLayer = (layer: Parameters<typeof forest.layer>[0]) => wayBetween.overlay(layer) || forest.layer(layer);
   // A hub town's Pathway Gate asks after a mission waiting as the player walks out through it.
   const feet = () => [walker.player.body.x, walker.player.body.y] as const;
   const gate = gameGate(() => playing.foot, feet, trips.enter);
-  for (const layer of [gate.layer, screens.layer, placeLayer, obtainedLayer()]) stack.add(layer); // gate, card, way
+  for (const layer of [gate.layer, screens.layer, forest.layer, obtainedLayer()]) stack.add(layer);
   addEventListener('keyup', (event) => void (playing.flow.mode === 'story' && story?.key(keyUpNameOf(event), false)));
   listenForControls({
     ...{ playing, input, ui, hud, story, retry, change, respawn, landings, stopOrResume, openMap },
@@ -568,7 +557,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
       ...{ shown, charting, seaWeather: weather, seaView: boot.seaView, waterline: sailed.waterline },
       ...{ builtShip: sailed.build, closeSource, waterHere, leave, travel, goFoot, isleFrame, groundAt, story, arrive },
       ...{ isles: islesDrawer, eventProps: boot.eventProps, docked: () => landings.docked },
-      ...{ world, music, ambience, dungeons, ways: wayBetween, forest, shipLights: boot.shipLights },
+      ...{ world, music, ambience, dungeons, forest, shipLights: boot.shipLights },
       heed: (here) => heed(here, shutOut, playing.flow.mode === 'foot'),
     },
     playing,

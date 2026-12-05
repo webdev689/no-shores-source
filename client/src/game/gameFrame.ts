@@ -161,16 +161,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     // While she speaks the figures are drawn for the tour's eye (last frame's), not the player's own camera.
     const eye = playing.after.seen?.eye ?? null;
     parts.forest.frame(heard.held('use'));
-    const [walk, freeHands] = [parts.ways.walk(), handsFree(heard, paused)];
-    const own = here.frame(heard, seconds, clock, {
-      paused,
-      looking,
-      hands: freeHands,
-      aspect,
-      eye,
-      walk,
-      roomHeld: parts.ways.overIsland(),
-    });
+    const own = here.frame(heard, seconds, clock, { paused, looking, hands: handsFree(heard, paused), aspect, eye });
     // A mission's boss's moments: his waking said as the dig is first seen, a look at him across the pit, his calls;
     // asked only in a mission's run, or while its look still holds the view. The run reads the lane whose quest names
     // it.
@@ -188,8 +179,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
         now: clock,
       }))
         playing.quests.moment(scene, bossMoments.turnOf(scene));
-    const passed = parts.ways.shot(playing.after.shot(own.shot, seconds));
-    const shown = { ...own, shot: bossMoments.shot(passed, clock) };
+    const shown = { ...own, shot: bossMoments.shot(playing.after.shot(own.shot, seconds), clock) };
     // A phone's next tap is aimed through the shot it sees.
     PHONE.shot = shown.shot;
     // The place's beat is the music's moment, its props the drawer's.
@@ -426,22 +416,6 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
     parts.arrive(left.epilogue === null);
   };
 
-  /** A frame of the way between places, and whether it drew the place whole: the place on foot as the way walks into
-   *  a mouth and from the way down, the island between; once played and the place come, the player arrives on foot. */
-  const passingFrame = (controls: InputFrame, seconds: number, size: { width: number; height: number }) => {
-    const { foot } = playing;
-    // A room gone to that shuts sends the player to their ship, as it would on foot, before its body ever comes.
-    if (foot && parts.heed(foot)) return false;
-    const shot = parts.ways.passing(seconds, playing.ready, drawnWhole());
-    // Over the island the place gone to is drawn unseen once its room has stood the body, the HUD standing down; the
-    // frame the way ends on draws the place too, so its handing over is never a frame of nothing.
-    const drawn = !!foot && (shot === null || shot === 'place' || parts.ways.landed());
-    const settled = drawn && footFrame(foot, controls, seconds, size);
-    if (shot && shot !== 'place') (scene.draw(shot, size, clock, seconds, []), heldHud(hud, footView, true));
-    else if (!shot) playing.foot?.arrive(clock);
-    return settled;
-  };
-
   /** The GPU's work for the frame drawn last. */
   let inFlight = Promise.resolve();
   const guard = new FrameGuard();
@@ -510,7 +484,6 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       if (shown?.mode === 'story' && parts.story) storyFrame(parts.story, controls, seconds, size);
       else if (shown?.mode === 'foot' && foot) settled = footFrame(foot, controls, seconds, size);
       else if ((shown?.mode === 'sea' || shown?.mode === 'landing') && sea) seaFrame(sea, controls, seconds, size);
-      else if (shown?.mode === 'passing') settled = passingFrame(controls, seconds, size);
     });
     settled &&= placed;
     const story = shown?.mode === 'story' && parts.story ? parts.story : null;

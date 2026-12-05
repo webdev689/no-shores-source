@@ -3,10 +3,6 @@ type: system
 status: retired
 code:
   - crates/gear/src/old_dive.rs#take
-  - client/src/game/passages/passageWay.ts#wayAt
-  - client/src/game/passages/wayBetween.ts#WayBetween
-  - client/src/game/passages/wayOverlay.ts#wayNode
-  - client/src/game/passages/passageMarks.ts#depthTrack
 ---
 # Passages
 
@@ -23,6 +19,3 @@ held last logs back in at the place their character keeps (`lastPlace.ts`). Thei
   places (15 and 16) and dice purpose (1,200) are retired and never used again.
 - **Characters**: a character kept mid-dive is paid its haul once as it is read, as a haul taken home from a lit lamp
   is paid, and holds no dive after (`gear/src/old_dive.rs`).
-- **The patrol zones' crossings**, which go with the patrol zones: the way between places (`passages/wayBetween.ts`,
-  `passageWay.ts`) and the flow's `onward` and `home` happenings it names, its overlay and marks (`wayOverlay.ts`,
-  `passageMarks.ts`, which nothing draws), and the bake's sealed doors of a patrol area's runs (`doors_of`).

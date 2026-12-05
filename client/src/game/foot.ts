@@ -300,7 +300,7 @@ export class Foot {
     controls: InputFrame,
     seconds: number,
     clock: number,
-    { paused, looking = false, hands, aspect, eye: cutscene = null, walk = null, roomHeld = false }: FootAsk,
+    { paused, looking = false, hands, aspect, eye: cutscene = null }: FootAsk,
   ): FootFrame {
     const still = paused || looking;
     const { walker, movement, forge } = this.context;
@@ -332,9 +332,9 @@ export class Foot {
     this.followable = down && (company?.length ?? 0) > 0 ? named : null;
     const aimed = () => playerCamera(this.follow.viewed(walker.player), movement, blocks, AIM, cameraGround, roof);
     const camera = () => pushedIn(aimed(), effects.anima.push);
-    const moved = walk ?? (still ? IDLE : { ...controls, locked: true });
+    const moved = still ? IDLE : { ...controls, locked: true };
     const shown = this.player.frame(moved, this.steps, seconds, clock, {
-      running: !roomHeld,
+      running: true,
       hands: hands && !still && !this.skills.working,
       working: this.skills.working,
       markOf: () => crosshairPoint(camera(), aspect, this.boxes, shotBodies(foes.placed, fight.foes), groundAt),
