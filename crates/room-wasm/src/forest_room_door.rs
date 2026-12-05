@@ -26,9 +26,20 @@ pub(crate) fn turned(room: &Room) -> Option<String> {
     room.forest_turned().then(|| TURNED.to_owned())
 }
 
+/// A mission's block named by its id, as a page asks for its ground.
+#[derive(Deserialize)]
+struct MissionAsked {
+    mission: String,
+}
+
 /// A block's ground from its ask's JSON (its hub town, week and depth), as its room stands bodies on it
-/// (`room::forest_ground`). None where the ask names no block.
+/// (`room::forest_ground`); or a forest mission's block's, asked by its mission's id, as its run stands them. None
+/// where the ask names no block.
 pub(crate) fn ground_of(text: &[u8]) -> Option<(room::Floor, Vec<movement::Block>)> {
+    if let Ok(asked) = serde_json::from_slice::<MissionAsked>(text) {
+        let ground = |tract: &wilds::Tract| (room::Floor::Island(Box::new(tract.ground.clone())), tract.blocks.clone());
+        return crate::forest_mission_door::with_mission_tract(&asked.mission, ground);
+    }
     let asked = serde_json::from_slice::<Asked>(text).ok().filter(|asked| asked.depth > 0)?;
     crate::forest_door::with_tract(&asked.hub, asked.week, asked.depth, |_, tract| room::forest_ground(tract))
 }

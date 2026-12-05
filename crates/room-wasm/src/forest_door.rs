@@ -56,26 +56,14 @@ fn dungeon_door_json(tract: &Tract, depth: u32) -> serde_json::Value {
     })
 }
 
-/// The tract a hub's week's trip stands at `depth`, laid whole, as JSON: its stop, the forest's climate, the middle of
-/// the region round its hub (whose sky lights it), its ground (each module as [number, x, y, z, turn, scale, lift], the
-/// blocks they stand as, as [west, north, east, south, top], and its square), where nothing grows (each [x, y, reach]),
-/// its trail and its clearance, its sites (arrival, facing, way in, way on), whether it is barren, its dungeon's door
+/// The tract a hub's week's trip stands at `depth`, laid whole, as JSON: its stop, what a page draws of any tract
+/// (`laid_json`; the region round its hub's middle lights it), whether it is barren, its dungeon's door
 /// (`dungeon_door_json`) or null, its dead (each where it lies, its facing, kind, note and look's number), its
-/// questline's marked body and cache (`room::forest_dead`), its life skills' nodes in the room's order, as an
-/// island's plan lists them (`room::gather::forest_nodes`), and its pond (its middle, its water's level, its bed's and
-/// how far round it nothing grows) or null. Empty for a hub with no forest.
+/// questline's marked body and cache (`room::forest_dead`), and its life skills' nodes in the room's order, as an
+/// island's plan lists them (`room::gather::forest_nodes`). Empty for a hub with no forest.
 #[must_use]
 pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
     let json = |stop: &Stop, tract: &Tract| {
-        let forest = wilds::forest(hub)?;
-        let region = world::regions::of_node(hub)?;
-        let placements: Vec<[f64; 7]> = tract
-            .placements
-            .iter()
-            .map(|each| [f64::from(each.module), each.at[0], each.at[1], each.at[2], each.turn, each.scale, each.lift])
-            .collect();
-        let blocks: Vec<[f64; 5]> =
-            tract.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
         let (dead, marks) = room::forest_dead::dead_of(tract, (hub, week, depth));
         let kind = |kind| match kind {
             DeadKind::Posed => "posed",
@@ -86,34 +74,60 @@ pub fn forest_tract_json(hub: &str, week: u64, depth: u32) -> String {
             .iter()
             .map(|body| json!({ "at": body.at, "facing": body.facing, "kind": kind(body.kind), "note": body.note, "look": body.look }))
             .collect();
-        Some(
-            json!({
-                "stop": { "depth": stop.depth, "kind": tract.key, "name": stop.name },
-                "climate": forest.climate,
-                "regionAt": region.centre,
-                "ground": { "placements": placements, "blocks": blocks, "ring": tract.bounds },
-                "bare": tract.bare.iter().map(|&([x, y], reach)| [x, y, reach]).collect::<Vec<_>>(),
-                "trail": tract.trail,
-                "trailHalf": tract.trail_half,
-                "sites": {
-                    "arrive": tract.arrive,
-                    "facing": tract.facing,
-                    "wayIn": door_json(&tract.way_in),
-                    "wayOn": door_json(&tract.way_on),
-                },
-                "barren": room::barren(&tract.key, tract.seed),
-                "door": dungeon_door_json(tract, stop.depth),
-                "dead": dead,
-                "marks": { "body": marks.body, "cache": marks.cache },
-                "nodes": nodes_json(&room::gather::forest_nodes(tract)),
-                "pond": tract.pond.map(|pond| {
-                    json!({ "at": pond.at, "level": pond.level, "bed": pond.bed, "reach": wilds::POND_CLEAR_M })
-                }),
-            })
-            .to_string(),
-        )
+        let mut laid = laid_json(hub, tract)?;
+        laid.extend(json_map(json!({
+            "stop": { "depth": stop.depth, "kind": tract.key, "name": stop.name },
+            "barren": room::barren(&tract.key, tract.seed),
+            "door": dungeon_door_json(tract, stop.depth),
+            "dead": dead,
+            "marks": { "body": marks.body, "cache": marks.cache },
+            "nodes": nodes_json(&room::gather::forest_nodes(tract)),
+        })));
+        Some(serde_json::Value::Object(laid).to_string())
     };
     with_tract(hub, week, depth, json).flatten().unwrap_or_default()
+}
+
+/// What a page draws of any tract of `hub`'s forest: its forest's climate, the middle of the region round its hub,
+/// its ground (each module as [number, x, y, z, turn, scale, lift], the blocks they stand as, as [west, north, east,
+/// south, top], and its square), where nothing grows (each [x, y, reach]), its trail and its clearance, its sites
+/// (arrival, facing, way in, way on) and its pond (its middle, its water's level, its bed's and how far round it
+/// nothing grows) or null. None for a hub with no forest.
+pub(crate) fn laid_json(hub: &str, tract: &Tract) -> Option<serde_json::Map<String, serde_json::Value>> {
+    let forest = wilds::forest(hub)?;
+    let region = world::regions::of_node(hub)?;
+    let placements: Vec<[f64; 7]> = tract
+        .placements
+        .iter()
+        .map(|each| [f64::from(each.module), each.at[0], each.at[1], each.at[2], each.turn, each.scale, each.lift])
+        .collect();
+    let blocks: Vec<[f64; 5]> =
+        tract.blocks.iter().map(|block| [block.min_x, block.min_y, block.max_x, block.max_y, block.top]).collect();
+    Some(json_map(json!({
+        "climate": forest.climate,
+        "regionAt": region.centre,
+        "ground": { "placements": placements, "blocks": blocks, "ring": tract.bounds },
+        "bare": tract.bare.iter().map(|&([x, y], reach)| [x, y, reach]).collect::<Vec<_>>(),
+        "trail": tract.trail,
+        "trailHalf": tract.trail_half,
+        "sites": {
+            "arrive": tract.arrive,
+            "facing": tract.facing,
+            "wayIn": door_json(&tract.way_in),
+            "wayOn": door_json(&tract.way_on),
+        },
+        "pond": tract.pond.map(|pond| {
+            json!({ "at": pond.at, "level": pond.level, "bed": pond.bed, "reach": wilds::POND_CLEAR_M })
+        }),
+    })))
+}
+
+/// A JSON object's fields.
+pub(crate) fn json_map(value: serde_json::Value) -> serde_json::Map<String, serde_json::Value> {
+    match value {
+        serde_json::Value::Object(map) => map,
+        _ => serde_json::Map::new(),
+    }
 }
 
 /// A tract's ground as `movement::Heights::to_floats` gives it, little-endian, in the tract's own frame: what a page

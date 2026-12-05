@@ -1,15 +1,16 @@
 // The missions' runs as content/quests/missions.json lays them, read by the page and the server alike: each begun
-// through its hub town's Pathway Gate (its run under ground, or on a land node of its own), behind a mouth of its own
-// laid at the gate and numbered past a patrol's dungeons, as a patrol's entrances are (crates/room `pathway.rs`), and
-// its run's room named `node-<node>--<mission id>--run-<instance>` (server/roomNames.ts). Its places, in the order the
-// way meets them, are the quest places a story's `clear` goals name.
+// through its hub town's Pathway Gate (its run under ground, on a land node of its own, or on a block of the town's
+// forest), behind a mouth of its own laid at the gate and numbered past a patrol's dungeons, as a patrol's entrances
+// are (crates/room `pathway.rs`), and its run's room named `node-<node>--<mission id>--run-<instance>`
+// (server/roomNames.ts). Its places, in the order the way meets them, are the quest places a story's `clear` goals
+// name.
 import file from '../../../content/quests/missions.json' with { type: 'json' };
 
 /** A patrol zone's dungeons, past whose numbers a mission's mouth is numbered (`dungeon::PER_PATROL`). */
 export const PER_PATROL = 6;
 
 /** One mission as the file lays it: under ground, its dungeon's last style and storeys; on land, its land node
- *  (`land`), whose places its fights stand at. */
+ *  (`land`), whose places its fights stand at; out in the forest, the kind of its block (`forest`). */
 export type Mission = Omit<(typeof file.missions)[number], 'boss' | 'fights' | 'land' | 'last' | 'storeys'> & {
   readonly boss: { readonly place: string; readonly type: string; readonly wakes?: string; readonly calls?: string };
   readonly fights: readonly MissionFight[];
@@ -43,6 +44,9 @@ export function mouthOf(node: string, id: string): number | null {
   const found = under(node).findIndex((mission) => mission.id === id);
   return found < 0 ? null : PER_PATROL + found;
 }
+
+/** Whether the mission `id` is run out in its town's forest, on one block of it (`forest`). */
+export const inForest = (id: string): boolean => MISSIONS.some((mission) => mission.id === id && mission.forest);
 
 /** A mission's run's room's name before its instance. */
 export function missionRoom(mission: Mission): string {

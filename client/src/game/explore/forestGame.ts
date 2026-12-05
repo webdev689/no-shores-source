@@ -32,6 +32,8 @@ import { type ForestDoors, type ForestTract, startForestDoors, tractBlocks } fro
 import { type Copies, grounded, joinCopies, joiner, onwardBackOrHome, opener, solidBlocks } from './roomJoin.ts';
 import { type DeadBlock, ForestDeadShown } from './forestDead.ts';
 import { tractIsle } from './forestIsle.ts';
+import { enterMissionBlock, type MissionInBlock, missionBlock } from './forestMission.ts';
+import type { Mission } from '../missions.ts';
 import { pondField } from './forestPond.ts';
 import {
   atDoor,
@@ -139,6 +141,8 @@ export class ForestGame {
   private readonly dead: ForestDeadShown;
   private doors: ForestDoors | null = null;
   private block: InBlock | null = null;
+  /** A forest mission's block gone into (`forestMission.ts`). */
+  private mission: MissionInBlock | null = null;
   /** The names of the blocks laid, by hub town, week and depth, so a way back is named without laying it again. */
   private readonly names = new Map<string, string>();
   /** An ask awaiting the room's answer: the foot it was asked on, the room's count of answers and the trip as it went,
@@ -182,12 +186,37 @@ export class ForestGame {
     return this.block && this.host.foot()?.node.id === this.block.room ? this.block : null;
   }
 
+  /** The forest mission's block stood in, while the foot is in its run's room. */
+  private inMission(): MissionInBlock | null {
+    return this.mission && this.host.foot()?.node.id === this.mission.run.room ? this.mission : null;
+  }
+
   /** The block stood in joined again, as a trip out of it that failed takes the player back: its room stands them as
-   *  their trip came into it, back from the next block or by its way in; none outside a block. */
+   *  their trip came into it, back from the next block or by its way in; a forest mission's run at its arrival; none
+   *  outside a block. */
   readonly rejoin = (): (() => Promise<void>) | null => {
+    const mission = this.inMission();
+    if (mission) return () => this.standInMission(mission);
     const [block, trek] = [this.inBlock(), gearOf(this.host.foot())?.trek];
     return block && (() => this.standIn({ ...block, came: cameInto(trek, block.depth) }));
   };
+
+  /** Into the run `room` of `mission`, out in the forest, gone into from `zone`'s gate: its block laid and stood in, at
+   *  its arrival; a block the room module does not lay fails, so the trip says so. */
+  async intoMission(mission: Mission, room: string, zone: NodeInfo): Promise<void> {
+    const doors = this.doors ?? startForestDoors(await this.host.module);
+    const block = missionBlock(doors, mission, room, zone);
+    if (!block) throw new Error(NOT_LAID);
+    await this.standInMission(block);
+  }
+
+  private async standInMission(block: MissionInBlock): Promise<void> {
+    const warmed = this.host.isles.warm(block.isle);
+    const minute = Math.floor(this.host.now() / 60_000);
+    await this.host.goInto(() => enterMissionBlock(this.host.context, block, minute));
+    [this.mission, this.block] = [block, null];
+    await warmed;
+  }
 
   /** What E does at the forest's ways where the player stands: a hub town's ride's end, a block's ways. */
   readonly uses = (): Uses | null => {
@@ -437,7 +466,7 @@ export class ForestGame {
     const warmed = this.host.isles.warm(block.isle);
     const minute = Math.floor(this.host.now() / 60_000);
     await this.host.goInto(() => enterBlock(this.host.context, block, minute, trek));
-    this.block = block;
+    [this.block, this.mission] = [block, null];
     await warmed;
   }
 
@@ -452,16 +481,17 @@ export class ForestGame {
     this.block = null;
   }
 
-  /** The block's tract the islands' layer draws while the player stands in it, alone; none out of one. */
+  /** The block's tract the islands' layer draws while the player stands in it, or in a forest mission's, alone; none
+   *  out of one. */
   isles(): readonly IsleShown[] {
-    const block = this.inBlock();
+    const block = this.inBlock() ?? this.inMission();
     return block ? [block.isle] : [];
   }
 
-  /** The air the block stood in is drawn in: its forest's climate's, where its hub town's region lies; and its pond's
-   *  still water. */
+  /** The air the block stood in, or a forest mission's, is drawn in: its forest's climate's, where its hub town's
+   *  region lies; and its pond's still water. */
   air(): Alone | null {
-    const block = this.inBlock();
+    const block = this.inBlock() ?? this.inMission();
     return block && { climate: block.tract.climate, at: block.tract.regionAt, still: block.still };
   }
 }

@@ -10,6 +10,7 @@ import { mapBand } from '../player/phoneLayout.ts';
 import { continueDialogue, dialogueWaits, speaking } from '../speech/dialogue.ts';
 import { DUNGEON_MAP } from './dungeonMap/dungeonMap.ts';
 import { fingersOnMaps } from './mapFingers.ts';
+import { inForest } from './missions.ts';
 import { dungeonHeardAt } from './audio/ambience/dungeonHeard.ts';
 import { BossMoments, clearedFights } from './bossMoments.ts';
 import { musiciansOf } from './audio/music/band.ts';
@@ -278,13 +279,15 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       rank: foe.rank,
       at: [foe.view.x, foe.view.y] as const,
     }));
+    // A house's mission's run out in the forest is walked as a run under ground is: its goals at its room's marks.
+    const forestRun = here.landRun && inForest(here.landRun.mission) ? here.landRun : null;
     const afoot = {
       on: 'land',
-      node: here.node,
+      node: forestRun?.zone ?? here.node,
       at: [body.x, body.y],
       marked: null,
       foes: seen,
-      inside: here.dungeon !== null,
+      inside: here.dungeon !== null || forestRun !== null,
       spent: here.gear?.gear?.scavenged ?? [],
       entrances: here.held.entrances.entrances.map((entrance) => [entrance.x, entrance.y] as const),
     } as const;
