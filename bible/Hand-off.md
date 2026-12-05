@@ -29,6 +29,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #376 Hand-off: the open hand-offs folded in and the line cap's list as it stands
 - #391 Smoother intro and city travel; menu tabs at once, gear at sea
 - #392 The Shadow Lashes are drawn as cosmic pixel-art wisps in held frames
+- #393 Verbs and buffs bold, each with a tip over the word
 
 ## Built
 
