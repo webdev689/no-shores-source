@@ -441,6 +441,19 @@ export class WorldSounds {
     for (const struck of shots.struck) hear(struckCue(struck.surface, struck.ball), struck.at, null);
   }
 
+  /** Fades out every voice still sounding, as the player leaves the place they were heard in: none outlives it. */
+  leave(): void {
+    const now = this.live()?.audio.currentTime;
+    for (const { source, fade } of this.voices) {
+      if (now === undefined) source.stop();
+      else {
+        fade.gain.setTargetAtTime(0, now, GIVE_WAY_S / 3);
+        source.stop(now + GIVE_WAY_S);
+      }
+    }
+    this.voices = [];
+  }
+
   /** Plays one cue at `place` through its own panner, at `rate` (a blow's strays a little), once its fighter has not
    *  just made it, within reach of the eye (farther for one heard `whole`) and room among the voices; an unpicked cue
    *  plays nothing. Answers whether it began. */

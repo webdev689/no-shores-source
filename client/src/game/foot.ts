@@ -558,6 +558,7 @@ export class Foot {
     this.outpost?.stop();
     this.prompt.show(null);
     this.falling.close();
+    this.sounds.leave();
     // The figure stands again wherever the walker goes next, at sea as on foot.
     this.context.walker.fall = null;
     // An Anima's edge frame or a heal's edge just before leaving must not stay over the next place.
