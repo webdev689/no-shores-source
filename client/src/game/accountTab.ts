@@ -2,7 +2,7 @@
 // or sign in with, typed in the interface's own fields, Discord, and signing out, here or everywhere, each held as
 // Destiny holds what cannot be undone; and under it the players blocked and muted, each with a press to undo it.
 
-import type { Account, AccountLink } from '../network/accounts.ts';
+import type { Account, AccountLink, Roster } from '../network/accounts.ts';
 import { button } from '../ui/controls.ts';
 import type { Child, Node } from '../ui/node.ts';
 import { type KeptSignIn, PAGE, type Page, SIGN_INS } from '../ui/page.ts';
@@ -49,9 +49,16 @@ export class AccountPanel {
   private readonly link: AccountLink;
   private readonly page: Page;
 
-  constructor(link: AccountLink, page: Page = PAGE) {
+  /** `known` is the account and the Roster last heard, shown at once while they are asked for afresh. */
+  constructor(
+    link: AccountLink,
+    page: Page = PAGE,
+    known: { readonly account?: Account | null; readonly roster?: Roster | null } = {},
+  ) {
     this.link = link;
     this.page = page;
+    if (known.account) this.account = known.account;
+    if (known.roster) [this.blocked, this.muted] = [known.roster.blocked, known.roster.muted ?? []];
     void link.session().then((account) => {
       this.account = account;
       this.say(link.said ?? '');

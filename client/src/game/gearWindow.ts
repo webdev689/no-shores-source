@@ -20,7 +20,7 @@ import { ARTS_HINTS, ART_DIAMOND_KEY, artsPage } from './artsPage.ts';
 import { spellKey } from './artsRows.ts';
 import { boardPage } from './bountyBoard.ts';
 import { characterPage } from './characterPage.ts';
-import { CompanyHud } from './companyHud.ts';
+import { CompanyHud, rosterNow } from './companyHud.ts';
 import { nameCard } from './gearCard.ts';
 import { emblemOf } from '../plus/emblemArt.ts';
 import { HINTS, SHELF_HINTS } from './gearHints.ts';
@@ -49,6 +49,7 @@ import type { MenuContext, PlainContext } from './menuPage.ts';
 import { laterPage, shipPage } from './menuPages.ts';
 import { Settings } from './settingsPage.ts';
 import { besideOf, pressesIn } from './menuFocus.ts';
+import { turnTabs } from './menuTabs.ts';
 import { hush } from './npc/npcSpeech.ts';
 import { isKeeperView, npcChoosing, npcHints, npcOpened, npcStepBack } from './npc/npcScreen.ts';
 import { RosterPage, socialPage } from './rosterTab.ts';
@@ -72,6 +73,8 @@ const isTab = (view: View): view is Tab => (TABS as readonly string[]).includes(
 /** The views drawn from the player's gear; the rest need none. */
 const ofGear = (view: View) =>
   view === 'character' || view === 'inventory' || view === 'ship' || (!isTab(view) && view !== 'decorate');
+/** The views of the gear shown where no room takes its asks (at sea), read only. */
+const SEEN_AT_SEA: ReadonlySet<View> = new Set(['character', 'inventory']);
 
 /**
  * The menu, after Destiny's, in the Enhanced Plus kit, drawn by the game: its tabs (Character (I), Inventory (O),
@@ -103,6 +106,8 @@ export function startGearWindow(
   const feed = new AcquiredFeed(fed, picturesOf);
   const company = new CompanyHud(link);
   const holds = new Holds();
+  /** The holds of a page that takes none: no key reaches them, so none charges (the gear seen at sea). */
+  const unheld = new Holds();
   const journal = new Journal(source);
   const compendium = new Compendium(source, lore);
   let view: View | null = null;
@@ -133,7 +138,10 @@ export function startGearWindow(
   /** The Roster and the account, asked of the accounts as Social or Settings opens and kept while it shows. */
   let [roster, guild]: [RosterPage | null, GuildPage | null] = [null, null];
   let accountPanel: AccountPanel | null = null;
-  const settings = new Settings(() => (link ? (accountPanel ??= new AccountPanel(link)) : null));
+  // Social and the account's lists show the Roster the company's display last heard at once, asked for afresh.
+  const settings = new Settings(() =>
+    link ? (accountPanel ??= new AccountPanel(link, undefined, { account, roster: rosterNow() })) : null,
+  );
   let figure: { key: string; picture: Picture | null } = { key: '', picture: null };
   /** The player's name and account, once the accounts give them; and the gear the banner last showed. */
   let named: string | null = null;
@@ -142,6 +150,8 @@ export function startGearWindow(
   /** The interface last drawn with, and the presses X opens the details of, by their ids. */
   let ui: Interface | null = null;
   let details = new Map<string, GearItem>();
+  /** Where the menu's body was last laid. */
+  let lastBody: { readonly width: number; readonly height: number } | null = null;
   /** Asked when a picture comes; the layer is drawn each frame, so it has nothing more to do. */
   const redraw = () => undefined;
 
@@ -196,6 +206,8 @@ export function startGearWindow(
     [arts, artSlot, appearance] = [false, null, false];
     shelf = onShelf ?? FIRST_SHELF;
     if (opening) heard = here()?.gear?.answered ?? null;
+    // The Guild's page is asked of the accounts as the menu first opens, so its tab shows it at once.
+    if (opening && link) guild ??= new GuildPage({ link, here });
     npcOpened(wanted);
     play(opening ? 'open' : 'tab');
     setGearScreenOpen(true);
@@ -231,7 +243,8 @@ export function startGearWindow(
     if (shown === 'decorate') return decoratePage(plain);
     const later = isTab(shown) ? TAB_PRESSES[shown].later : undefined;
     if (later !== undefined) return laterPage(TAB_PRESSES[shown as Tab].label, later);
-    if (shown === 'social') return socialPage(plain, link ? (roster ??= new RosterPage({ link, travel })) : null);
+    if (shown === 'social')
+      return socialPage(plain, link ? (roster ??= new RosterPage({ link, travel, heard: rosterNow() })) : null);
     if (shown === 'guild') return guildPage(plain, link ? (guild ??= new GuildPage({ link, here })) : null);
     const page = settings.node(plain);
     focusNext = settings.takeFocus() ?? focusNext;
@@ -258,7 +271,11 @@ export function startGearWindow(
   /** The menu this frame: the scrim and the window, its page, its footer, and the hover card. */
   const menu = (frame: Interface, shown: View, layer: { width: number; height: number }): Child[] => {
     const sizes = sizesOf(layer.width, layer.height, interfaceScale(devicePixelRatio));
-    const now = here();
+    const live = here();
+    // At sea no room takes an ask of the gear: the Character and Inventory pages show the sea's word on it, read only,
+    // as Inspect shows another player's.
+    const now = live ?? (SEEN_AT_SEA.has(shown) ? fed() : null);
+    const readOnly = live === null && now !== null;
     const gear = now?.gear ?? null;
     const station = isTab(shown) ? null : stationTitle(shown);
     figureOf(now);
@@ -266,30 +283,14 @@ export function startGearWindow(
     // The room's word has come, so no ask of the Art's screen waits any more.
     if (gear && gear !== bannerGear) artPending = null;
     bannerGear = gear ?? bannerGear;
-    // Tabs, their arrows, the pad's bumpers, and the presses of the frame.
-    if (frame.turned !== 0 && isTab(shown)) {
-      const next = TABS[(TABS.indexOf(shown) + frame.turned + TABS.length) % TABS.length];
-      if (next) open(next);
-    }
-    for (const tab of TABS) {
-      const id = tabId(tab);
-      if (frame.clicked(id) && view !== tab) open(tab);
-      // Each arrow steps on from the focused tab, then from the one the last arrow reached; one reaching the tab
-      // shown takes the focus there, as opening it again would shut the menu.
-      let from: Tab = tab;
-      for (const key of frame.keysOn(id)) {
-        const next = TABS[(TABS.indexOf(from) + (key === 'arrowright' ? 1 : -1) + TABS.length) % TABS.length];
-        if (!next) continue;
-        if (next === view) focusNext = tabId(next);
-        else open(next);
-        from = next;
-      }
-    }
-    if (view !== shown) return [];
+    // The presses of the frame.
     if (frame.clicked('press-close')) shut();
     if (frame.clicked('press-step')) stepOnce();
     if (view !== shown) return [];
-    const body = frame.boxOf('gear-body');
+    // Where the body was last laid stands in for it on a frame that has none yet (the menu just opened), so no page is
+    // laid at no width for a frame.
+    const body = frame.boxOf('gear-body') ?? lastBody;
+    lastBody = body;
     // The Art's, the Appearance and every station's screen stand to the body's edges; the rest inside its padding.
     const opened = station !== null ? Boolean(now?.gear) : appearance || (arts && Boolean(now?.gear?.arts));
     const bleed = (station !== null || shown === 'character') && opened && inspecting === null;
@@ -342,6 +343,18 @@ export function startGearWindow(
               padding: [48, 0],
               children: [{ maxWidth: 420, text: { words: why, size: sizes.name, colour: INK.faint, align: 'center' } }],
             };
+    } else if (readOnly) {
+      // Nothing on it asks, opens or is held: no flyout, no item's page, no Art's or Appearance screen.
+      const context: MenuContext = {
+        ...{ ui: frame, gear, ask: () => undefined, picture, figure: figure.picture, room, sizes, card: cardFor },
+        ...{ holds: unheld, inspect: () => undefined, details: () => undefined, atVault: false, inspected: true },
+        ...{ forge: now.forge ?? null, dress },
+      };
+      [inspecting, slot, arts, artSlot, appearance] = [null, null, false, null, false];
+      page =
+        shown === 'character'
+          ? characterPage(context, null, () => undefined)
+          : inventoryPage(context, shelf, (chosen) => (shelf = chosen));
     } else {
       hear(gear);
       const context: MenuContext = {
@@ -415,7 +428,7 @@ export function startGearWindow(
     const shutBoard = shown === 'board' && gear?.prologueDone === false;
     const hints = !ofGear(shown)
       ? (HINTS[shown] ?? [])
-      : !gear || shutBoard
+      : !gear || shutBoard || readOnly
         ? []
         : item
           ? []
@@ -497,6 +510,13 @@ export function startGearWindow(
     const box = frame.boxOf(LAYER) ?? { width: innerWidth, height: innerHeight };
     if (focusNext && view !== null && frame.boxOf(focusNext)) [focusNext] = [null, frame.focusOn(focusNext)];
     const sizes = sizesOf(box.width, box.height, interfaceScale(devicePixelRatio));
+    if (view !== null)
+      turnTabs(
+        frame,
+        () => view,
+        (tab) => open(tab),
+        (tab) => (focusNext = tabId(tab)),
+      );
     const shown = view;
     const children: Child[] = [
       // The company stands under the fight's vitals while they show.

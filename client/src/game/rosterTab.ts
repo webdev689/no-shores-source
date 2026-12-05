@@ -64,6 +64,8 @@ export interface RosterWith {
   readonly now?: () => number;
   /** Whether the page is out of sight (its tab hidden), when the Roster is not asked again. */
   readonly hidden?: () => boolean;
+  /** The Roster last heard, shown at once while it is asked for afresh. */
+  readonly heard?: Roster | null;
 }
 
 /** One row as a press: the player's emblem and its nameplate behind their name and tag, greyed with none when away. */
@@ -187,6 +189,7 @@ export class RosterPage {
     this.travel = given.travel;
     this.now = given.now ?? (() => performance.now());
     this.hidden = given.hidden ?? (() => document.hidden);
+    this.roster = given.heard ?? null;
     this.look();
   }
 
