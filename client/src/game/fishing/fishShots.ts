@@ -5,13 +5,12 @@
 import type { GearState } from '../../network/gearMessages.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
-import { Hud } from '../hud.ts';
 import { GEAR, menuShot } from '../journalShots.ts';
 import { Obtained, obtainedLayer } from '../obtained.ts';
 import { caughtNotice } from './fishNews.ts';
 import { CAST, REEL, STRIKE, WEAPON_WORDS, endWords } from './fishWords.ts';
 import { meterNode } from './reelMeter.ts';
-import { onPhone } from '../explore/exploreShots.ts';
+import { hudOver, onPhone } from '../explore/exploreShots.ts';
 import { actView } from './fishAct.ts';
 
 /** A character some way along with fish: commons by the ten, two uncommons, a rare, and two rod skins held, the
@@ -28,23 +27,6 @@ export const ANGLER_GEAR: GearState = {
 export const anglerShot = menuShot('angler', undefined, ANGLER_GEAR);
 /** The Character tab, whose Appearance press a shot's events press to show the rod skins' row. */
 export const appearanceShot = menuShot('character', undefined, ANGLER_GEAR);
-
-const DUSK = '#4a5662';
-/** Each shot's HUD, kept across its frames. */
-const huds = new Map<string, Hud>();
-
-/** The HUD of shot `name` on foot at a pond over dusk, `set` done to it each frame, `more` over it. */
-function hudOver(ui: Interface, name: string, set: (hud: Hud) => void, more: Node | null = null): Node {
-  let hud = huds.get(name);
-  if (!hud) {
-    hud = new Hud();
-    hud.veil(null);
-    hud.place('Hartswood', 'Depth 4 · Underbough’s forest');
-    huds.set(name, hud);
-  }
-  set(hud);
-  return { width: 'grow', height: 'grow', fill: DUSK, children: [hud.node(ui), more] };
-}
 
 /** An act's numbers with the given ones set, by their place (crates/fishing/src/act_numbers.rs). */
 const act = (set: Readonly<Record<number, number>>) => {

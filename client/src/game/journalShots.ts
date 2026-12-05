@@ -3,7 +3,6 @@
 // week's word and an entrance's card. The game never imports it.
 import type { GearBounty, GearState } from '../network/gearMessages.ts';
 import { item, standing, state } from '../network/gearForTests.ts';
-import { PHONE } from '../player/phone.ts';
 import { roomNow } from '../sky/worldClock.ts';
 import type { Node } from '../ui/node.ts';
 import type { Layer } from '../ui/stack.ts';
@@ -18,6 +17,7 @@ import {
   type ThisWeek,
   type WeekRow,
 } from './activityWords.ts';
+import { onPhone } from './explore/exploreShots.ts';
 import { veilWords } from './explore/forestWays.ts';
 import { EntranceCardView } from './entranceCard.ts';
 import { openGearWindow, type View } from './gearScreen.ts';
@@ -265,18 +265,6 @@ export const boardUnpledgedShot = menuShot('board', undefined, {
 export const boardShutShot = menuShot('board', undefined, { ...GEAR, prologueDone: false });
 /** Settings at its first tab, Graphics; its other tabs are pressed by a shot's events. */
 export const settingsShot = menuShot('settings');
-/** A shot as a phone shows it: the phone's own layout, its view the shot's. */
-const onPhone =
-  (shot: (ui: Interface) => Node) =>
-  (ui: Interface): Node => {
-    [PHONE.on, PHONE.width, PHONE.height, PHONE.upright] = [
-      true,
-      ui.size.width,
-      ui.size.height,
-      ui.size.height >= ui.size.width,
-    ];
-    return shot(ui);
-  };
 /** Settings as a phone shows it, its Gameplay tab pressed by a shot's events showing the phone's own choices. */
 export const phoneSettingsShot = onPhone(menuShot('settings'));
 /** The Journal's timers as a phone shows them, the day's dungeons in one column. */

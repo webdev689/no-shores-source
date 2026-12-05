@@ -22,7 +22,7 @@ const huds = new Map<string, Hud>();
 
 /** The HUD of shot `name` over dusk in a block of Underbough's forest (or the place named), with `set` done to it each
  *  frame, and `more` over it. */
-function hudOver(
+export function hudOver(
   ui: Interface,
   name: string,
   set: (hud: Hud) => void,
