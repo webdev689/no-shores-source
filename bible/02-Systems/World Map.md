@@ -93,8 +93,8 @@ Mission nodes open as a pass is done on each ([[Patrol Zones and Missions Open a
 `content/world/open.json` lists the open ones by id, and lists none, so every mission node is locked; social spaces,
 dungeons, world bosses and outpost sites never are. A locked node still shows where the player picks a landing, greyed
 with a lock ([[Overworld]]), but a click on it takes no one there, and its room turns every player away ([[Server]]). A
-pass opens a node by adding its id to the list; a test holds the list to patrol and mission nodes of the edits files,
-each once. The rooms read the list from the node files, so a change reaches them at the next bake: a merge redeploys
+pass opens a node by adding its id to the list; a test holds the list to mission nodes of the edits files, each
+once. The rooms read the list from the node files, so a change reaches them at the next bake: a merge redeploys
 them, and locally `npm run bake` or `npm run server` bakes first.
 
 A page playing alone opens any node, locked or not: with `?offline`, `?at=<id>` arrives there, and `&spawn=` and
@@ -113,8 +113,7 @@ turning south, on a tie), 3 km past the first point off the land. The bake's tes
 point of an island's land lies in the region of that island whose centre is nearest. Saltmere's three are the Beacon
 Shore (Overlook, its town Underbough, the Burned Mill and the Broken Causeway, [[Explore Hubs]]), the
 Weirlands (the Shrine of Tides, Kraken's Grotto and the Maw of the Shallows) and the Grey Reach (Tidewall and the Pearl
-Tomb). Each region holds three outpost sites, its outpost slots ([[Outposts]], "The slots"). No region holds a patrol
-zone, so every instance is landed at from the sea ([[Layouts]], "How a layout is planned"). At sea the held map lights
+Tomb). Each region holds three outpost sites, its outpost slots ([[Outposts]], "The slots"). At sea the held map lights
 the regions of the island whose waters the ship is in and sails for their anchorages ([[Held Map]], "Choosing"). Each
 region has its own view over the island: docked or ashore, the island's tiles and the view's framing are the places of
 the region the ship lies off, whose centre is nearest it, and a click on a region's land asks to dock only in the port's

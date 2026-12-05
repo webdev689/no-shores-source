@@ -120,7 +120,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `pledge` | A pledge at any house's chapel | |
 | `reach` | Standing within a place's reach in a node | `node`, `place`: a name its layout gives an area or a run |
 | `kill` | Foes falling that the player struck, as a kill's reward is shared | `node`, `place` (within its reach and 40 m past it), `types` (the roster's names), `rank` (this or higher), `island` (`cove` or `isle`), `art` (true: felled by a spell of the quest's own house's Art, its killing blow; another house's Art's spell, a weapon and the Atheric chain count for nothing), `spawn` (below) |
-| `gather` | A resource node gathered, anywhere, of the resource it names or of any; while it is unmet a full stock of that resource still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]], [[The Brineglass Step Counts Brineglass Alone]]) | `resource`: a resource's id (`content/gear/resources.json`), any where left out; the compass points at a patrol of its island |
+| `gather` | A resource node gathered, anywhere, of the resource it names or of any; while it is unmet a full stock of that resource still gathers ([[A Full Bag Still Gathers While Something Asks for It, and What It Cannot Hold Is Lost]], [[The Brineglass Step Counts Brineglass Alone]]) | `resource`: a resource's id (`content/gear/resources.json`), any where left out |
 | `cast` | A spell cast | `spell`: its name in `content/arts/arts.json` |
 | `sea` | A hostile ship beaten at sea: sunk, struck or its deck taken | `side` (`tithe`, the Grey Tithe's), `how` (`sink`, `strike` or `board`) |
 | `land` | Landing on a sea island | `island` (`cove` or `isle`) |

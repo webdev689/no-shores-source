@@ -46,10 +46,10 @@ top beside a rampart or a ledge outside it.
 | Dead | Dead a tick longer, wherever the body is: only a respawn ends it |
 
 - **Respawning.** A respawn is offered once the body has been dead 4 s (240 ticks). It comes back where a respawn
-  stands a player ([[Revives]]): at the activity's checkpoint once one is won, near where it died in a patrol zone or
-  a world boss's node, else at the section's spawn nearest where it died, of two as near the first listed
-  (`respawn_point`). The room tells everyone it respawned, as it does for a
-  death in a fight, and it arrives ([[Game]]). An ally cannot revive a body the section killed.
+  stands a player ([[Revives]]): at the activity's checkpoint once one is won, near where it died in a world boss's
+  node, else at the section's spawn nearest where it died, of two as near the first listed (`respawn_point`). The
+  room tells everyone it respawned, as it does for a death in a fight, and it arrives ([[Game]]). An ally cannot
+  revive a body the section killed.
 - **How far past.** The distance past the edge is to the ring's nearest edge, on the map.
 
 ## Who judges
@@ -67,9 +67,8 @@ rooms' worker, so the same room judges.
 
 A node's room stands its garrison inside its section, its posts at least 25 m from every spawn and 10 m inside its
 edge (its beats' ways 2.5 m inside), on the
-navmesh it bakes by its first spawn; a cleared group stands again on time in a patrol zone's open land, elsewhere
-only once no player is within 40 m of its post ([[Enemies]]). Foes are never judged against the section: one that chases
-a player past the edge follows them.
+navmesh it bakes by its first spawn; a cleared group stands again only once no player is within 40 m of its post
+([[Enemies]]). Foes are never judged against the section: one that chases a player past the edge follows them.
 
 ## Limits
 

@@ -105,8 +105,8 @@ assets check (`kept_as_shipped` in `checks/mod.rs`).
 
 ## The nightly run
 
-The tests that sweep the world's cases (the rooms' foes, seams and patrol zones) check a sample wherever the check runs,
-and every case once a night on `main`
+The tests that sweep the world's cases (the rooms' foes, seams and dungeons' runs) check a sample wherever the check
+runs, and every case once a night on `main`
 ([[Pull Requests Sample the World's Sweeps, the Full Sweep Runs Nightly, and Builds Link Faster]]). The sample is the
 same on every run, so a failure reproduces: a few of each sweep's cases spread evenly from its first to its last
 (`sweep::sample`). The `sweep` crate reads `NO_SHORES_FULL_SWEEP`: set to anything but `0`,

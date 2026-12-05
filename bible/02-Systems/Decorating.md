@@ -54,11 +54,11 @@ calls Claude made are in [[Decorating and Homes as Claude Builds Them]]).
 - **Prices** (`decorPrice`, `gear::furniture::furniture_price`): a piece costs 50 Aurem a metre of its reach at its
   own size (half its footprint's diagonal), 25 at least and 500 at most.
 - **The catalogue** (`content/decor/catalogue.json`): 45 pieces under ids of their own, each its name, how fine a find
-  it is (plain, fine or grand) and its size. 25 are the forged furniture the patrols' rooms are furnished with (beds,
-  wardrobes, cupboards, tables, chairs, hearths, shelves, a lectern, a counter: [[Forged Models]]), turned to face as a
-  module does and drawn in the kit's timber and linen; 20 are No Shores' own modules ([[Modules]]): lanterns, sconces, a
-  brazier, banners, shields and a weapon rack that hang on a wall, planters, stores, benches and statues. A test pins
-  each size to its model's own.
+  it is (plain, fine or grand) and its size. 25 are the forged furniture dungeons' rooms and walk-in buildings are
+  furnished with (beds, wardrobes, cupboards, tables, chairs, hearths, shelves, a lectern, a counter:
+  [[Forged Models]]), turned to face as a module does and drawn in the kit's timber and linen; 20 are No Shores' own
+  modules ([[Modules]]): lanterns, sconces, a brazier, banners, shields and a weapon rack that hang on a wall, planters,
+  stores, benches and statues. A test pins each size to its model's own.
 - **A unique piece** ([[Unique Furniture as Claude Drafts It]], `content/decor/unique.json`) is a model of its own,
   built on the page as its look reads (`uniqueLooks.ts`): a few dozen boxes, frustums, tapered runs and balls
   (`builtModule.ts`, as a boss ring's pylon is built) in the props' own materials, its foot's middle at its origin and

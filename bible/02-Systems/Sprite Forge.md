@@ -119,14 +119,14 @@ The first-person frames are pictures of their own: each weapon's idle and its si
 fists and kicks, held things, and the hands that cast, climb, run, ride and work. DFO kept them outside the studio
 folder as its site's art; they are published with the rest. So are the instruments' first-person frames, and the
 pictures of things the forge renders from models of its own: items, props and the light set's pieces
-([[The Audit Branch's Forge Renders Come Over]]), and the material nodes a patrol gathers
-(`items/nodes.py`, `items/nodeplants.py`, `specs/pictures/nodes.json`), one for each island's resource and drawn as
-it: brineglass as salt cubes in a tide pool, cairn iron as rust-dark seams in a stone cairn, heartwood resin as amber
-beads on an old stump, sunstone as glowing stones on sand, goldgrass seed as a clump of tall grass in seed, mistbloom as
-pale flowers over low green, windthistle as purple thistles going to down, bog pearl as mussels and pearls in black
-water, and rimecrystal as frost crystals on rock. Each is laid from the forge's own models of stone, ore, crystal,
-amber and leaves where one fits, and each also as it looks spent, the same spot picked over and drawn at the same scale
-([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]).
+([[The Audit Branch's Forge Renders Come Over]]), and the material nodes gathered in Explore's forest and on the
+sea's islands (`items/nodes.py`, `items/nodeplants.py`, `specs/pictures/nodes.json`), one for each island's resource
+and drawn as it: brineglass as salt cubes in a tide pool, cairn iron as rust-dark seams in a stone cairn, heartwood
+resin as amber beads on an old stump, sunstone as glowing stones on sand, goldgrass seed as a clump of tall grass in
+seed, mistbloom as pale flowers over low green, windthistle as purple thistles going to down, bog pearl as mussels and
+pearls in black water, and rimecrystal as frost crystals on rock. Each is laid from the forge's own models of stone,
+ore, crystal, amber and leaves where one fits, and each also as it looks spent, the same spot picked over and drawn at
+the same scale ([[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]).
 
 The healing flask is a held thing of the forge's own (`fpflask.py`, `specs/FLASK.json`): the figure's flask
 (`props3p.py` `flask`) at the first-person hand's size, in the right fist round the neck's foot, the neck and the cork

@@ -94,8 +94,8 @@ repeat every 1.6 m and end on the same section, so a run of them reads as one. A
 - **Mines**: timber door sets and adits, posts with knee braces, cap beams with lagging, tool racks, rails; a timber set
   over a flight, a plank stringer under a pole handrail, a post-and-rail fence. The Lift Shaft, the Ore Cart, the
   Collapse.
-- **Chalk** (no patrol's; the second mission's way over is cut in it): oak door-sets wedged into cut chalk and the chalk
-  cut to a low arch, pillars of chalk left standing under oak head-boards, props on sole-blocks under head-planks, flint
+- **Chalk** (only the second mission's way over is cut in it): oak door-sets wedged into cut chalk and the chalk cut
+  to a low arch, pillars of chalk left standing under oak head-boards, props on sole-blocks under head-planks, flint
   nodules in bands through every face, pick marks, shells and urchins set in the walls, head-trees and lagging overhead,
   spoil and trodden dust underfoot, a lamp hook in a chalk boss, a portal of knapped flint and chalk in a chequer. The
   Shell Bed, the Chalk Figure (its figure in `wax`, the game's plain cream, so it shows white on the flint), the Fallen

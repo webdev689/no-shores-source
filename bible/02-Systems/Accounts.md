@@ -198,7 +198,7 @@ they play in holds it while they are there.
   written by the sea room as it keeps a ship at sea, or a social space's node with where the player stood, to the
   centimetre, and the way they faced, kept on the character by that room each tick while they stand there on their
   feet, alive (`keep_spots`), so a save made mid-jump or after a fall keeps the last spot they stood at. No other
-  room writes it, so one who logs out in a patrol zone, a dungeon or on an island comes back to whichever of
+  room writes it, so one who logs out in Explore's forest, a dungeon or on an island comes back to whichever of
   the two they were in last.
   `GET /v1/me` answers it beside the account (`place`: `{ "kind": "sea" }`,
   `{ "kind": "social", "node", "at", "facing" }` in metres and radians, or null; `lastPlace.ts`). After the title the
