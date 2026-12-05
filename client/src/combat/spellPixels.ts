@@ -469,6 +469,30 @@ export function puffSprite(share: number, seed: number, size = 1): Sprite {
   });
 }
 
+/** A wisp curls in one of this many ways; each way at each of its four stages is made once. */
+const WISP_CURLS = 8;
+const WISPS = new Map<number, Sprite>();
+
+/** A wisp of dusk curling up off a Shadow Lash, 7 cells by 11, at `stage` (0 rising, 1 risen, 2 thinning, 3 torn
+ *  off), curled by `curl`: a tendril a cell wide, two at its root as it rises, its head lit while it rises, dark and
+ *  breaking up as it thins. */
+export function wispSprite(stage: number, curl: number): Sprite {
+  const step = Math.min(3, Math.max(0, Math.floor(stage)));
+  const way = ((Math.floor(curl) % WISP_CURLS) + WISP_CURLS) % WISP_CURLS;
+  return kept(WISPS, way * 4 + step, () =>
+    sprite(7, 11, (across, up) => {
+      // From 0 at the bottom row to 10 at the top: risen only halfway at first, its root gone once torn off.
+      const rise = up + 5;
+      if ((step === 0 && rise > 5) || (step === 3 && rise < 4)) return CLEAR;
+      const middle = Math.round(Math.sin(rise * 0.5 + way * 0.8) * 1.6 * Math.min(1, rise / 4));
+      if (Math.abs(across - middle) > (step === 0 && rise < 3 ? 1 : 0)) return CLEAR;
+      if (hashOf(way, across, up, step) < ([0, 0, 0.3, 0.55][step] ?? 0)) return CLEAR;
+      if ((step === 0 && rise === 5) || (step === 1 && rise === 10)) return LIGHT;
+      return step < 2 ? BODY : DARK;
+    }),
+  );
+}
+
 const NOVAS = new Map<number, Sprite>();
 
 /** Mend's burst `share` of its way through, 33 cells across: a white-hot flash with a cross through it, then a ring

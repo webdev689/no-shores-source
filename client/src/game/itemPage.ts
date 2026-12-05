@@ -463,6 +463,8 @@ export function itemPage(
                 height: FADE,
                 // A float stands one over what holds it unless told; a number would be the screen's own.
                 float: { to: 'parent', anchor: [0, 1], at: [0, 1] },
+                // A look over the words, not a thing: the pointer reaches the words, and their tips, under it.
+                through: true,
                 picture: { key: 'item words fade', source: fadeDrawing() },
               },
             ],

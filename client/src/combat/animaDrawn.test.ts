@@ -9,6 +9,8 @@ import { BOSS_RANK, rankSize } from '../rules/roster.ts';
 import { Sparks } from './sparks.ts';
 import { type Drawn, SpellLooks } from './spellLooks.ts';
 import { CHEST_M } from './spellPlaces.ts';
+import { SMEARED } from './lashDrawers.ts';
+import { MARK_FLOATS } from './marks.ts';
 import {
   EYE,
   NONE,
@@ -316,6 +318,16 @@ const lashMarks = (action: Action, eye: Point = [6, 3, 2], view = {}, more: Part
       view,
     ),
   );
+/** The own lashes' marks as `lashMarks` lays them, less the afterimage the pose before leaves. */
+const lashOnly = (action: Action) => {
+  const out = looksOf().marks(
+    fightOf({ spells: withSpells(lashes()), own: { ...NONE, lashes: 500 }, action }),
+    [6, 3, 2],
+    0,
+    3,
+  );
+  return pointsOf(out).filter((_point, vertex) => Math.abs((out[vertex * MARK_FLOATS + 6] ?? 0) - SMEARED) > 1e-6);
+};
 /** How far `point` stands to the right of the upright plane through the origin along the aim north. */
 const across = (point: Point) => point[0];
 
@@ -323,7 +335,7 @@ test('a crack rolls out from the hand as a wave, its tip snapping onto the line 
   const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: 8 / 24, lands: 9 / 24 }));
   const tip: Point = [0, -LASH_REACH_M, CHEST_M];
   // A tick before the blow: the lash near the hand lies on the line out to the tip, the tip not yet.
-  const before = lashMarks(crackAt(8)).filter((point) => point[0] > 0.1);
+  const before = lashOnly(crackAt(8)).filter((point) => point[0] > 0.1);
   const onLine = (point: Point) => {
     const along = Math.max(0, Math.min(1, (grip[1] - point[1]) / (grip[1] - tip[1])));
     const line = [
@@ -350,6 +362,20 @@ test('a crack rolls out from the hand as a wave, its tip snapping onto the line 
     ) < 0.45,
     'snapped out on the blow, its prongs 0.4 m either side',
   );
+});
+
+test('the cracking lash leaves the fist itself on every tick of its wind-up, in third person and first', () => {
+  const near = (points: readonly Point[], place: Point) =>
+    nearestTo(
+      points.flatMap((point) => [...point, 0, 0, 0, 0]),
+      place,
+    );
+  for (let tick = 0; tick < 9; tick++) {
+    const grip = inWorld([0, 0, 0], 0, gripAt(false, { left: false, share: tick / 24, lands: 9 / 24 }));
+    assert.ok(near(lashOnly(crackAt(tick)), grip) < 0.05, `at the fist on tick ${tick}`);
+    const own = lashMarks(crackAt(tick), OWN_EYE, { hands: FISTS, firstPerson: true });
+    assert.ok(near(own, FISTS[1]) < 0.05, `at the first person's fist on tick ${tick}`);
+  }
 });
 
 test('a crack recoils in an S over its follow-through, either side of its line', () => {
@@ -389,6 +415,33 @@ const FISTS: readonly [Point, Point] = [
   [0.2, -0.5, 1.3],
 ];
 const OWN_EYE: Point = [0, 0, 1.6];
+
+test('through the caster’s own eyes a crack leaves no smear, and near the eye a lash is its body and light alone', () => {
+  const laid = (eye: Point, view = {}) =>
+    looksOf().marks(
+      fightOf({ spells: withSpells(lashes()), own: { ...NONE, lashes: 500 }, action: crackAt(6) }),
+      eye,
+      0,
+      3,
+      null,
+      view,
+    );
+  // Each vertex's opacity, and how far it stands from `eye`.
+  const vertices = (out: readonly number[], eye: Point) =>
+    pointsOf(out).map((point, vertex) => ({
+      opacity: out[vertex * MARK_FLOATS + 6] ?? 0,
+      apart: Math.hypot(point[0] - eye[0], point[1] - eye[1], point[2] - eye[2]),
+    }));
+  const smeared = (opacity: number) => Math.abs(opacity - SMEARED) < 1e-6;
+  assert.ok(
+    vertices(laid([6, 3, 2]), [6, 3, 2]).some(({ opacity }) => smeared(opacity)),
+    'seen from aside, the pose before smeared',
+  );
+  const own = vertices(laid(OWN_EYE, { hands: FISTS, firstPerson: true }), OWN_EYE);
+  assert.ok(own.length > 0 && !own.some(({ opacity }) => smeared(opacity)), 'no smear through the own eyes');
+  const near = own.filter(({ apart }) => apart < 1.1);
+  assert.ok(near.length > 0 && near.every(({ opacity }) => opacity >= 1), 'nothing see-through near the eye');
+});
 
 test('through the caster’s own eyes the lashes at rest drape from the knuckles down to the ground 3 to 4 m ahead, in view', () => {
   const lash = lashMarks({ kind: 'idle' }, OWN_EYE, { hands: FISTS, firstPerson: true });

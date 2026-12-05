@@ -10,6 +10,7 @@ import type { Child, Node, Span } from '../ui/node.ts';
 import { QuadList } from '../ui/quads.ts';
 import { type Face, widthOf } from '../ui/text.ts';
 import { layout } from '../ui/layout.ts';
+import { hitAt } from '../ui/hit.ts';
 import { Interface } from '../ui/ui.ts';
 import { startCombatRules } from '../rules/combatRules.ts';
 import { setItemRules } from './itemStats.ts';
@@ -351,4 +352,14 @@ test("a weapon's Craft heads its perks, its glyph twice a perk's and its words w
     roar.filter((node) => node.picture?.key?.startsWith('node 4 ')).every((node) => node.width === 24),
     "a module's intrinsic as a perk",
   );
+});
+
+test("the perks' fade at the foot of their list lets the pointer through to the words under it", () => {
+  const ui = new Interface(renderer);
+  const { page } = itemPage({ ...context, ui }, reefwall, () => {});
+  const laid = layout(page as Node, { x: 0, y: 0, width: 1280, height: 720 }, { face });
+  const fade = laid.find((each) => each.node.picture?.key === 'item words fade');
+  assert.ok(fade, 'the fade is laid');
+  const hit = hitAt(laid, fade.box.x + fade.box.width / 2, fade.box.y + fade.box.height / 2);
+  assert.notEqual(hit?.node, fade.node, 'a tipped word under it opens its tip');
 });

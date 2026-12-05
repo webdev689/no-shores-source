@@ -117,7 +117,9 @@ function cached<Kept>(face: Face, text: Text, width: number | string, make: () =
   if (!kept) textCache.set(face, (kept = new Map()));
   let words = '';
   if (typeof text.words === 'string') words = text.words;
-  else for (const span of text.words) words += `${span.colour ?? ''}\u0001${span.style ?? ''}\u0001${span.words}\u0002`;
+  else
+    for (const span of text.words)
+      words += `${span.colour ?? ''}\u0001${span.style ?? ''}\u0001${span.tip ?? ''}\u0001${span.words}\u0002`;
   const how = `${text.size}|${text.tracking}|${text.wrap}|${text.ellipsis}|${text.balance}|${text.colour}`;
   const key = `${width}|${how}|${words}`;
   if (kept.has(key)) return kept.get(key) as Kept;
@@ -127,7 +129,7 @@ function cached<Kept>(face: Face, text: Text, width: number | string, make: () =
   return made;
 }
 
-/** The text's lines at `width` units (unbroken when `width` is null), each a list of spans by colour. */
+/** The text's lines at `width` units (unbroken when `width` is null), each a list of spans by colour and tip. */
 const linesOf = (face: Face, text: Text, width: number | null): readonly (readonly Span[])[] =>
   cached(face, text, width ?? 'none', () => brokenLines(face, text, width));
 
@@ -138,11 +140,12 @@ function brokenLines(face: Face, text: Text, width: number | null): Span[][] {
     typeof text.words === 'string'
       ? [{ words: text.words }]
       : text.words.map((span) => (span.style ? { ...span, words: styled(span.words, span.style) } : span));
-  // Each character's colour, as the index of its span, by code point.
+  // Each character's colour and tip, as the index of its span, by code point.
   const spanAt = spans.flatMap((span, index) => Array.from(span.words, () => index));
   const all = spans.map((span) => span.words).join('');
   const chars = [...all];
   const colourAt = (index: number) => spans[spanAt[index] ?? -1]?.colour ?? text.colour ?? '';
+  const tipAt = (index: number) => spans[spanAt[index] ?? -1]?.tip;
   const lines: Span[][] = [];
   let next = 0;
   // Words cut short with an ellipsis stand on one line, a newline a space, as a browser's `nowrap` sets them.
@@ -157,10 +160,11 @@ function brokenLines(face: Face, text: Text, width: number | null): Span[][] {
     broken.forEach((line, index) => {
       const spansOf: Span[] = [];
       for (const char of line) {
-        const colour = colourAt(next);
+        const [colour, tip] = [colourAt(next), tipAt(next)];
         const last = spansOf.at(-1);
-        if (last && last.colour === colour) spansOf[spansOf.length - 1] = { words: last.words + char, colour };
-        else spansOf.push({ words: char, colour });
+        if (last && last.colour === colour && last.tip === tip)
+          spansOf[spansOf.length - 1] = { ...last, words: last.words + char };
+        else spansOf.push(tip ? { words: char, colour, tip } : { words: char, colour });
         next += 1;
       }
       lines.push(width !== null && text.ellipsis ? cut(face, spansOf, size, width, tracking) : spansOf);
@@ -190,7 +194,8 @@ function balanced(face: Face, words: string, size: number, width: number, tracki
 
 const ELLIPSIS = '...';
 
-/** `line` cut short with an ellipsis to fit `width` units, its colours kept; whole when it fits. */
+/** `line` cut short with an ellipsis to fit `width` units, its colours kept; whole when it fits.
+ *  shortcut: a line cut short loses its tips (`Span.tip`); keep them here once a tipped word stands in one. */
 function cut(face: Face, line: Span[], size: number, width: number, tracking: number): Span[] {
   if (widthOf(face, lineWords(line), size, tracking) <= width) return line;
   const chars = line.flatMap((span) => Array.from(span.words, (char) => ({ char, colour: span.colour })));
