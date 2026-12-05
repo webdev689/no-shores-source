@@ -66,6 +66,7 @@ mod lessons;
 pub mod lore;
 mod outpost;
 mod outpost_boss;
+mod pathway;
 pub mod patrol;
 pub mod patrol_tasks;
 mod perks;
@@ -292,6 +293,8 @@ pub struct Room {
     pub(crate) arrivals: arrivals::Arrivals,
     /// A block of a hub town's forest, or its hub town's ride's end into it (`forest_room.rs`).
     pub(crate) forest: Option<forest_room::Forest>,
+    /// A hub town's Pathway Gate, where its missions are begun: the arch's middle and the bearing in (`pathway.rs`).
+    pub(crate) pathway: Option<[f64; 3]>,
     /// A ringed world boss's post, where its ring rises round its fight (`boss_ring.rs`).
     pub(crate) ring: Option<boss_ring::Ring>,
 }
@@ -389,6 +392,7 @@ impl Room {
             respawning: revive::Respawning::default(),
             arrivals: arrivals::Arrivals::default(),
             forest: None,
+            pathway: None,
             ring: None,
         }
     }

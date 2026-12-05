@@ -140,7 +140,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
-| `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<zone>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
+| `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<town>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
 it comes in. A player on that goal coming within 150 m of the place stands the group there, at the node's island levels
@@ -172,11 +172,11 @@ story's: the story quest walked is the first in the file of the story's not done
 player has pledged to any house; before the pledge there is none. A story quest with a goal at the mouth or in the run
 of a mission not yet live (`"live": false` in content/quests/missions.json, `missions::live_for`) is walked by the
 test character alone (`Character::testing`, set by `max_test` and written only when set), so players see none of it
-until the mission ships ([[Mission 1 Plays in the Test Room Before It Ships Live]]): no call, no tile, no card; the
-mouth of such a mission is held back from every room but a test room (`unshipped`), and its run opens only as a test
-run (`roomNames.ts`). The house's lane never walks a story quest. Both lanes
-are told of everything the player does, so one kill may count for the house's quest and the story at once, and a
-keeper's word is answered when a talk goal of either asks it.
+until the mission ships ([[Mission 1 Plays in the Test Room Before It Ships Live]]): no call, no tile, no card, and
+its run opens only as a test run (`roomNames.ts`). Missions 1 and 2 and the houses' missions are live, so every player
+walks them. The house's lane never walks a story quest. Both lanes are told of everything the player does, so one kill
+may count for the house's quest and the story at once, and a keeper's word is answered when a talk goal of either asks
+it.
 
 A story quest is every house's (`faction` 0), offered by no keeper, and holds no lesson of riding or using (`ride`,
 `use`) and no keeper's gift, the first horse or the ship: those stay the opening's. The file is refused otherwise. It
@@ -193,12 +193,12 @@ place kept by id as every quest's is. The rules, the room and the wire are each 
 a test's own (`quests_with`, and `Room::set_quest_defs` for a room), and the file's own story is walked whole in the
 rules and down its run in a room.
 
-A story mission's run is reached by its mouth in its patrol zone, a quest place the zone's room adds to its file's
-(`content/quests/missions.json`'s `mouth`), so a `kill` goal with a `spawn` there stands the guard on the way down,
-and a `reach` goal at it marks the mouth. In the run its fights are `clear` goals, and its fights' and boss's places
-are the run's own quest places, which `reach` and the marks read as any node's ([[Dungeons]], "A story mission's run").
-As the boss's `clear` is met, the page notices what the boss gave (`ordersBetween`): Bailiff Hask's, "Thule's orders",
-a notice and no piece carried.
+A story mission's run is reached by its mouth at its town's Pathway Gate, a quest place the town's room lays round the
+gate's arch (`content/quests/missions.json`'s `mouth`; [[Explore Hubs]], "The Pathway Gate's choice"), so a `kill`
+goal with a `spawn` there stands the guard on the way down, and a `reach` goal at it marks the gate. In the run its
+fights are `clear` goals, and its fights' and boss's places are the run's own quest places, which `reach` and the marks
+read as any node's ([[Dungeons]], "A story mission's run"). As the boss's `clear` is met, the page notices what the boss
+gave (`ordersBetween`): Bailiff Hask's, "Thule's orders", a notice and no piece carried.
 
 ### Under the Downs
 
@@ -208,7 +208,8 @@ order:
 
 1. **Hear the stranger out**: a `talk` with the stranger, its scene `kerraCheck`, which is her talk: her greeting, the
    introduction's reel, her ask and the player's replies. Its `begin` names the same scene.
-2. **Find the Tithe's way down**: a `reach` at "The cave mouth" on the Saltgrass Downs; `downsTop` as it is done.
+2. **Find the Tithe's way down**: a `reach` at "The cave mouth" in Underbough, laid at its Pathway Gate, its words "The
+   Pathway Gate, in Underbough"; `downsTop` as it is done.
 3. **Get past the guards**: a `kill` of three with a `spawn` at the mouth; `downsClear` as it is done.
 4. **Take the first post** to **Take the fourth post**: one `clear` each, alone in its task, so a latecomer catching up
    on the fights cleared walks every one; `caveFirst`, `caveThird` and `caveFourth` as theirs begin, and each post's
@@ -230,7 +231,8 @@ calls in [[Mission 2 as Claude Builds It]]), run on land at Tollhaven's own plac
 run"). Its tasks, in order:
 
 1. **Hear Kerra out**: a `talk` with the stranger, its scene `kerraHarbour`, her talk. Its `begin` names the same scene.
-2. **Find the way over**: a `reach` at "The way over" on the Saltgrass Downs; `downsOver` as it is done.
+2. **Find the way over**: a `reach` at "The way over" in Underbough, laid at its Pathway Gate, its words "The Pathway
+   Gate, in Underbough"; `downsOver` as it is done.
 3. **Get past the watch**: a `kill` of three with a `spawn` at the way over; `overClear` as it is done.
 4. **Take the tally yard**, **Take the bonded stores** and **Take the crane wharf**: one `clear` each, alone in its
    task; each place's `...Won` scene as it is done.

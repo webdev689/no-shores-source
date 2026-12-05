@@ -237,7 +237,9 @@ pub(super) fn underbough(ground: &Ground, ring: &[[f64; 2]], spawns: &[[f64; 2]]
     let section = spliced(&claim, &past);
     let wooded = with_arm(ring, origin[1] + GATE_Y, half, origin[0] + RIDE[2]);
     let forest = [origin[0] + reach - RIDE_END_SHORT_M, origin[1] + GATE_Y];
-    ExploreHub { social, floors, rides, claim, wings, section, wooded, ways, verges, forest }
+    // The ride runs due east, so the way into the town through the gate is due west.
+    let pathway = [origin[0] + GATE_X, origin[1] + GATE_Y, -core::f64::consts::FRAC_PI_2];
+    ExploreHub { social, floors, rides, claim, wings, section, wooded, ways, verges, forest, pathway }
 }
 
 /// Every house of the town: West Lane's and the other lanes', those round the square, the Hall, the Bough, the Post

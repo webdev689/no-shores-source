@@ -1,11 +1,11 @@
 //! What `content/quests/missions.json` says, built into the rules so the rooms and every browser read one file: each
-//! story mission's run, laid under a patrol zone behind a cave mouth of its own, or a house's under Underbough, its
-//! mouth not laid yet. A mission names its node, the quest place its mouth's door is, the landing zone nearest that
-//! mouth, the dungeon it lays (its seed, the style of every block but the last, the last one's, and each block's
-//! storeys) or the land node it is laid on, its fights in the order the way meets them (each a quest place and the foes
-//! it stands, by the roster's names and ranks), its boss's place and type, and the notice its boss's fall gives. A
-//! house's mission names its house: only that house's pledged go into its run, and the three houses' missions of one
-//! number, each id the house's key and the number, are laid alike, each dressed in its own foes, boss and words.
+//! mission's run, begun through a hub town's Pathway Gate, its mouth a quest place of its own laid at the gate. A
+//! mission names its node, the quest place its mouth is, the landing its tile on the island lands at, the dungeon it
+//! lays (its seed, the style of every block but the last, the last one's, and each block's storeys) or the land node
+//! it is laid on, its fights in the order the way meets them (each a quest place and the foes it stands, by the
+//! roster's names and ranks), its boss's place and type, and the notice its boss's fall gives. A house's mission names
+//! its house: only that house's pledged go into its run, and the three houses' missions of one number, each id the
+//! house's key and the number, are laid alike, each dressed in its own foes, boss and words.
 
 use serde::Deserialize;
 use std::sync::OnceLock;
@@ -76,11 +76,11 @@ pub struct MissionDef {
     /// The house whose quest it is, by its key in `content/gear/factions.json`; none for the story's.
     #[serde(default)]
     pub house: Option<String>,
-    /// Its node's landing zone nearest its mouth, by name: where its tile on the island lands the player.
+    /// Where its tile on the island lands the player: its node's landing zone of that name, or the node as its own tile
+    /// lands where it has none.
     pub landing: String,
     /// The land node its run is laid on, by id, where it is not under ground: its fights stand at that node's places of
-    /// their names, and it lays no dungeon (no last style or storeys); its seed and style still draw the mouth it is
-    /// entered by on its patrol zone.
+    /// their names, and it lays no dungeon (no last style or storeys); its style dresses its run.
     #[serde(default)]
     pub land: Option<String>,
     #[serde(default)]
@@ -97,13 +97,13 @@ pub struct MissionDef {
 }
 
 impl MissionDef {
-    /// The quest node its run is: its patrol's id, then its own, as its run's room is named before its instance.
+    /// The quest node its run is: its node's id, then its own, as its run's room is named before its instance.
     #[must_use]
     pub fn run_node(&self) -> String {
         format!("{}--{}", self.node, self.id)
     }
 
-    /// Whether a quest's goal is this mission's: at its mouth on its patrol zone, or in its run.
+    /// Whether a quest's goal is this mission's: at its mouth in its node, or in its run.
     #[must_use]
     pub fn holds(&self, goal: &crate::quests::Goal) -> bool {
         let node = goal.node();
@@ -181,6 +181,11 @@ impl MissionsDef {
             if mission.mouth.is_empty() || mission.fights.iter().any(empty) {
                 problems.push(format!("{id}: its mouth is unnamed, or a fight or a stage of one stands no one"));
             }
+            // Mouths laid at one gate are told apart by name alone, so entering one run meets no goal of another's.
+            let mouthed = |other: &MissionDef| other.node == mission.node && other.mouth == mission.mouth;
+            if self.missions[..at].iter().any(mouthed) {
+                problems.push(format!("{id}: its mouth is another mission's of its node"));
+            }
             if let Some(house) = &mission.house {
                 problems.extend(house_problem(mission, house, &self.missions[..at]));
             }
@@ -209,7 +214,7 @@ pub fn mission(id: &str) -> Option<&'static MissionDef> {
     missions().missions.iter().find(|mission| mission.id == id)
 }
 
-/// The missions laid under a node, in the file's order: a patrol zone's mouths are its entrances after its dungeons'.
+/// The missions begun from a node, in the file's order, which numbers their mouths.
 pub fn of_node(node: &str) -> impl Iterator<Item = &'static MissionDef> + '_ {
     missions().missions.iter().filter(move |mission| mission.node == node)
 }
@@ -222,13 +227,14 @@ mod tests {
     fn the_missions_file_reads_and_keeps_to_what_the_rules_lay() {
         assert_eq!(missions().problems(), Vec::<String>::new());
         let first = mission("mission-1").expect("the first mission");
-        assert_eq!(first.run_node(), "saltgrass-downs--mission-1");
+        assert_eq!(first.run_node(), "underbough--mission-1");
         assert_eq!((first.fights.len(), first.storeys.len()), (4, 5), "four fights before the boss, a block each");
         let second = mission("mission-2").expect("the second mission");
         assert_eq!((second.land.as_deref(), second.fights.len()), (Some("tollhaven"), 4), "four fights in a harbour");
         assert!(second.storeys.is_empty(), "laid on land, it lays no storeys");
-        assert_eq!(of_node("saltgrass-downs").count(), 2);
-        assert_eq!(of_node("highwater-fells").count(), 0);
+        assert!(first.live && second.live, "every player walks the story's first two");
+        assert_eq!(of_node("saltgrass-downs").count(), 0);
+        assert_eq!(of_node("underbough").count(), 11, "the story's two and the houses' nine, all begun at its gate");
         assert_eq!(of_node("underbough").filter(|mission| mission.house.is_some()).count(), 9, "three a house");
     }
 
@@ -251,6 +257,26 @@ mod tests {
             misnamed.id = id.to_owned();
             assert_eq!(file(vec![misnamed]), 1, "{id} is not the house's key and a number");
         }
+    }
+
+    #[test]
+    fn a_goal_at_underboughs_own_pathway_gate_is_no_missions_and_a_mouth_twice_is_refused() {
+        use crate::quest_goals::{Goal, Reach};
+        let at = |place: &str| Goal::Reach(Reach { node: "underbough".to_owned(), place: place.to_owned() });
+        let town = at("Pathway Gate");
+        assert!(missions().missions.iter().all(|mission| !mission.holds(&town)), "the town's gate is the town's alone");
+        let mouth = at("The cave mouth");
+        let holding: Vec<&str> =
+            missions().missions.iter().filter(|it| it.holds(&mouth)).map(|it| it.id.as_str()).collect();
+        assert_eq!(holding, ["mission-1"], "a mouth is its own mission's alone");
+        let (storm, mut lamp) =
+            (mission("stormcallers-1").unwrap().clone(), mission("lamplighters-1").unwrap().clone());
+        lamp.mouth.clone_from(&storm.mouth);
+        assert_eq!(
+            super::MissionsDef { missions: vec![storm, lamp] }.problems().len(),
+            1,
+            "one gate, two mouths alike"
+        );
     }
 
     #[test]

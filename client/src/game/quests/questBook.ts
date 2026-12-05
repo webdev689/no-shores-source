@@ -235,7 +235,7 @@ export function buyAt(state: QuestState | null | undefined, counter: string): bo
   return now?.task.goals.some(open) ?? false;
 }
 
-/** The nodes the task's goals name, each once, which the held map marks: a story mission's run as the patrol zone its
+/** The nodes the task's goals name, each once, which the held map marks: a story mission's run as the town its
  *  mouth stands in. */
 export function goalNodes(state: QuestState | null | undefined): string[] {
   const nodeOf = (goal: Goal) => missionOfGoal(goal)?.node ?? goal.node;

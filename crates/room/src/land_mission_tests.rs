@@ -86,7 +86,7 @@ fn the_harbours_run_opens_on_tollhaven_its_fights_at_its_places_in_the_ways_orde
     let names: Vec<&str> = room.quests.places.iter().map(|place| place.name.as_str()).collect();
     assert_eq!(names, def.places().collect::<Vec<_>>(), "its quest places, in the way's order");
     assert_eq!(names.last(), Some(&"The Long Quay"), "the duel on the quay");
-    assert_eq!(room.quests.node.as_deref(), Some("saltgrass-downs--mission-2"));
+    assert_eq!(room.quests.node.as_deref(), Some("underbough--mission-2"));
     assert!(room.foes.is_empty(), "nothing stands");
     let fights = &room.mission().expect("a mission").fights;
     for fight in fights {

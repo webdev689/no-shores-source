@@ -59,7 +59,16 @@ after the merges) and settles two of the houses' quests' open questions
 
 ## Claude's calls
 
+Claude's, for the pathway's choice, missions 1 and 2 at Underbough and the dungeon of the day; the owner's to change.
+
 | Call | Chosen | Why |
 |---|---|---|
+| Walking through | Out through the arch, from the town's side to the ride's, within 4 m of its middle; asked again each time it is walked out through | The owner's "walk through the gate", nothing pressed; the arch's opening is 6.4 m |
+| The choice's look | The dock's landing question, in its window: "Begin Under the Downs?", "Or ride on into the forest.", Ride on (Esc) and Begin (Enter); the game's keys rest under it as under an entrance's card | The game's choice of two that opens by itself; the forest's ways and the Breach's gate are pressed |
+| Two waiting | The story's mission, before the house's quest's | One question at a time; the story leads |
+| A mission's mouth | A quest place of its own name 20 m round the arch: the story's keep "The cave mouth" and "The way over", each house's mission takes its own name ("The Foreman's Dig") | Mouths laid at one gate are told apart by name, so a step at the town's own Pathway Gate is no mission's, and entering one run meets no other's goal |
+| The way down and the way over | Met coming up to the gate (the mission's mouth), their words "The Pathway Gate, in Underbough"; the guards and the watch stand at the gate, their words unchanged | The story's steps keep their order and their lines; only where to go names the pathway |
+| Out of a run | Under the arch, 1.5 m on the town's side, facing into the town; out of the harbour's, back aboard | Back where it was begun, as out of a mouth |
+| The mission's tile | In Underbough's region, its landing "Underbough", landing as the town's own tile does | Its press lands where the mission is begun |
 | Which of the forest's dungeons the dungeon of the day is | One a tier in each hub town's forest of the week, drawn each day evenly among the blocks holding a dungeon at that tier's depths: Normal's 1 to 10, Elite's 11 to 20, Abyss's 21 to 30; a tier whose depths hold none that week has none, and an island with no forest none | A block's dungeon's tier is fixed by its depth, so one a tier keeps the day's first clear at each tier and its modifier at Elite and Abyss, as before; ten depths a tier, as Normal's and Elite's run |
 | Where the page names it | The Journal's dungeon of the day and the town's Explore tile, each by its block and depth as the fade names a block ("Hartswood · Depth 4"), with its tier | Where the day's dungeon and a patrol zone's "today's" stood; the block and depth are where to ride to |

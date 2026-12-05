@@ -33,7 +33,8 @@ const PAD_CELL_M: f64 = 2.0;
 /// (read as a city's plaza's are) and its level, its keepers' stations, the ways its townsfolk walk and the posts they
 /// keep, its trees and bushes, its places by name, the grain its walks' flagstones run in (each indexing the layout's
 /// solids, the town's own), and the trodden earth fraying from its flagstones and its square's rim into the grass,
-/// painted on the ground; and its ride's end into its forest, where a trip sets out and comes home.
+/// painted on the ground; its ride's end into its forest, where a trip sets out and comes home; and its Pathway Gate,
+/// where its missions are begun: the arch's middle and the bearing into the town (radians clockwise from north).
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Hub {
     pub bounds: [f64; 4],
@@ -46,6 +47,7 @@ pub struct Hub {
     pub grains: Vec<Grain>,
     pub verges: Vec<Way>,
     pub forest: [f64; 2],
+    pub pathway: [f64; 3],
     /// Its houses' doors, each a home bought behind it (`city::explore_hub::underbough`).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub homes: Vec<HomeDoor>,
@@ -118,6 +120,7 @@ pub fn laid(node: &Node, ground: &Ground, biome: Option<&str>) -> Layout {
         grains: social.grains,
         verges: town.verges,
         forest: town.forest,
+        pathway: town.pathway,
         homes: social.homes,
     });
     layout

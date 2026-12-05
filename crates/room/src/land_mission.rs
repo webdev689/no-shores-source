@@ -17,7 +17,7 @@ impl Room {
     /// place of its name, its foes round its middle facing out, its later stages up the way on toward the next place,
     /// its checkpoint back toward the last (the spawn for the first); its boss at his, facing the way in, and one who
     /// gets away making for the first mooring, the ship at the quay. A mesh is baked round each place as the run opens.
-    /// None for a mission the file has not, or not on land, whose patrol is on no island, or one of whose places the
+    /// None for a mission the file has not, or not on land, whose town is in no region, or one of whose places the
     /// node has not.
     #[must_use]
     pub fn land_mission_run(
@@ -29,13 +29,14 @@ impl Room {
     ) -> Option<Self> {
         let def = gear::missions::mission(id)?;
         def.land.as_ref()?;
-        let island = gear::activities::island_of(&def.node)?;
+        // Its town's island, as a run under ground takes it (`mission_run`).
+        let continent = world::regions::of_node(&def.node)?.island.as_str();
         let first = section.spawns.first().map(|&[x, y]| [x, y])?;
         let mut room = Self::node(floor, blocks, section);
         room.run = Some(crate::run::Run::default());
         room.quests.node = Some(def.run_node());
-        room.quests.levels = gear::world::island_levels(island.continent);
-        room.set_island(island.continent);
+        room.quests.levels = gear::world::island_levels(continent);
+        room.set_island(continent);
         room.place = Some(gear::gate::Place::PatrolDungeon);
         room.quests.square = room.own_square();
         let named: Vec<&Place> =

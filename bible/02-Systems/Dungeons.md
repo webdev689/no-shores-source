@@ -645,10 +645,11 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
 | A sea island's (its style known, its continent of a band) | `sea-dungeon-<continent>-<style>-<seed 8 hex>` | its continent's band | the Reeve, a Miniboss | nothing more | none | by its tier alone |
 | A forest block's ([[Explore's Forest]], "A block's dungeon") | as a sea island's, its seed and style its door's | its hub town's island's band | the Reeve, a Miniboss | the day's, that day, when it opened as a dungeon of the day ([[Activities]]) | the day's, at Elite or Abyss when it opened as one | by its tier alone |
 | A guild dungeon, behind an outpost's Delve Gate | as a sea island's, its seed and style the guild's week's | its continent's band | the Reeve, a Miniboss | a guild package to each member, once a week | none | by its tier, up to the gate's |
-| A story mission's, at Normal alone (below) | `<zone>--<mission id>` | its zone's island's band | its boss, alone | nothing more: the story quest pays at its end ([[Quests]]) | none | by its tier alone |
+| A story mission's, at Normal alone (below) | `<town>--<mission id>` | its town's island's band | its boss, alone | nothing more: the story quest pays at its end ([[Quests]]) | none | by its tier alone |
 
 - **A story mission's run** (`mission.rs`; [[Mission 1 as Claude Builds It]], "The run"): `content/quests/missions.json`
-  names each mission's patrol zone, the quest place its mouth's door is, its seed, the style of every block but the
+  names the hub town each mission is begun from, at its Pathway Gate ([[Explore Hubs]], "The Pathway Gate's choice"),
+  the quest place its mouth is, the landing its tile lands at, its seed, the style of every block but the
   last and the last one's, each block's storeys, its fights in the way's order (each a quest place, its foes by the
   roster's names and ranks, the scene overheard before it, `heard`, and its later stages, `waves`, each its foes and
   the scene barked as it comes, `calls`) and its boss's place and type. `Dungeon::forge_linear` lays a block for each
@@ -658,7 +659,7 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   the Tithe's dig, from seed 83 (about 530 m of way). A fight stands in each block's deepest room on the main way but
   the way in's (by storey, then walk), the boss in the end room (`fight_rooms`), so each post is a storey under the
   last. The
-  run's quest node is `<zone>--<mission id>` and its places are its fights' rooms, each its room's middle and reach,
+  run's quest node is `<town>--<mission id>` and its places are its fights' rooms, each its room's middle and reach,
   so the page marks the next as a road's goal. Nothing stands as it opens; its cache stands by the boss's post, shut
   to every other, and opens with its portal home as he falls, but pays nothing and is drawn as no chest: the mission's
   reward is paid at its end, by Kerra ([[Quests]], "Under the Downs"), and Thule's orders are what lies there. A fight
@@ -691,12 +692,13 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   houses' quests"): the first in the Caverns with the Cells last, the second in the Mines, the last in the Halls. Its
   run keeps out a character pledged to another house (`Shut::House`, "Only the Lamplighters go in."); a test room lets
   its tester in. It is begun at the pathway gate, whose choice reads the mission from the quest's step (its `clear`
-  goals name the run); a room server opens its run by name too (`server/worker.ts`): locally `npm run server` beside
-  `npm run dev`, the page at `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`. Its
-  dressing wears no house's colours yet: what they look like is the owner's to say ([[Open Questions]]).
+  goals name the run); its mouth, named for the mission, is laid at the gate as the story's are. A room server opens
+  its run by name too (`server/worker.ts`): locally `npm run server` beside `npm run dev`, the page at
+  `?room=ws://127.0.0.1:8787&run=node-underbough--stormcallers-1--test-<instance>`. Its dressing wears no house's
+  colours yet: what they look like is the owner's to say ([[Open Questions]]).
 - **A story mission's run on land** (`land_mission.rs`; [[Mission 2 as Claude Builds It]], "The way there"): a
-  mission whose file names a `land` node is laid on that node's own ground as the bake lays it, never under it, from
-  its mouth's door: its fights at the node's places of their names, a mesh baked round each as the run opens, and its
+  mission whose file names a `land` node is laid on that node's own ground as the bake lays it, never under it, begun
+  at its town's gate: its fights at the node's places of their names, a mesh baked round each as the run opens, and its
   run's places those places. A fight's foes stand round its middle facing out, on rings 5, 8, 11 and 14 m out, 12
   spots a ring, each on the mesh and 1.5 m clear of the next; its later stages 20 m on toward the next place; its
   checkpoint back toward the last, 26 m at most and within its place's reach (the first's toward the spawn); its boss
@@ -915,11 +917,9 @@ Claude's ([[Dungeons as Claude Builds Them]], [[The Dungeon Overhaul as Claude B
   stands at its spots. Each is one of its style's entrances that its dungeon's seed
   draws (`model_of`): a mound with a door, 43601 or 43602, for a built dungeon, and a cave mouth, 43603 or 43604, for
   the Caverns and the Mines. An Elite Dungeon's node keeps its open-air approach and lays one entrance, to the
-  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). After a patrol's six, each
-  story mission under it lays its mouth, a cave mouth of its style drawn from `<zone>:<mission id>`, kept 100 m from
-  the six and clear as they are, its door the quest place its mission names, 20 m round, where its guard's kill goal
-  stands (`lay_mission_mouths`); a mouth the ground leaves no room for is never laid. Our six entrance models keep
-  their numbers on the wire (0 to 5), each raised over its ground by its own height:
+  dungeon `elite_laid` lays, drawn from its id as a patrol's are (`lay_elite_entrance`). A patrol lays no mission's
+  mouth: each is laid at its town's Pathway Gate ([[Explore Hubs]], "The Pathway Gate's choice"). Our six entrance
+  models keep their numbers on the wire (0 to 5), each raised over its ground by its own height:
 
 | Model | What it is | Raised (m) |
 |---|---|---|
@@ -1068,10 +1068,10 @@ as standing none (`readDungeon`).
   the company's where a member is in one; an Elite Dungeon from its node's entrance, as the week's run where it is the
   week's at the node's tier (the week by the rooms' clock, `roomNow`), else its run at Normal; and a sea island's from
   its door on the island, by its name at the island's tier, laid and named by its seed and style as every dungeon is
-  (`named`), left back to the sea. A story mission's mouth (an entrance past the patrol's six, `missionAt`) opens no
-  card: it goes into the company's run of the mission or a new one, `node-<zone>--<mission id>--run-<instance>`, at
-  Normal whatever the zone's seas, laid by `{ "mission": <id> }`, and out to the zone at Normal before the mouth; a
-  member's run is joined by its name.
+  (`named`), left back to the sea. A mission's mouth (numbered past a patrol's six, `missionAt`), begun at its town's
+  Pathway Gate, opens no card: it goes into the company's run of the mission or a new one,
+  `node-<town>--<mission id>--run-<instance>`, at Normal, laid by `{ "mission": <id> }`, and out to the town at Normal
+  under the gate's arch; a member's run is joined by its name.
 
 - **Its look** (`dungeonMesh`) is a port of DFO's Forge mesh for one floor, in the dungeon's own frame: floors,
   ceilings, walls with trim at foot (0.4 m) and head (0.3 m), walls up from a lower ceiling, doorways' frames whose

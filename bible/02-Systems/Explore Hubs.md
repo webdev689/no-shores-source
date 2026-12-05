@@ -23,6 +23,8 @@ code:
   - client/src/game/seaMarks.ts#landfallMarks
   - server/arrival.ts#offRegionOf
   - crates/room-wasm/src/breach_door.rs#stand_gate
+  - crates/room/src/pathway.rs#open_pathway
+  - client/src/game/explore/pathwayGate.ts#PathwayGate
   - server/accounts/finding.ts#BREACH_ZONES
   - client/src/game/audio/place.ts#placeOf
 ---
@@ -137,6 +139,21 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   the gate, wherever the ship lies; one who logs out in the run, or anywhere else that keeps no place, logs back in
   where they last stood in the town, out of the gate's company. Back at sea from the town, the ship lies where it lay:
   only a patrol zone left finds it off the zone's own region (`regionLeft.ts`, [[Game]], "At sea").
+- **The Pathway Gate's choice.** The missions are begun at a hub's Pathway Gate
+  ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]):
+  every mission in `content/quests/missions.json` names Underbough, the story's first two and the houses' nine. Its
+  node file carries the gate (`pathway`: the arch's middle and the bearing into the town), and its room lays each
+  mission's mouth there, a quest place of the mission's own name 20 m round the arch, so a story's step to the mouth
+  is met coming up to the gate and its guards' kill goal stands them there (`open_pathway`). Walking out through the
+  arch, from the town's side to the ride's within 4 m of its middle, with a mission waiting (the story's current step,
+  else the house's quest's, at a mission's mouth or in its run) asks it in the window the dock's landing asks in
+  ([[Interface]], "The landing's confirmation"): "Begin Under the Downs?", "Or ride on into the forest.", and Ride on
+  (Esc) and Begin (Enter); the game's keys rest under it as under an entrance's card (`pathwayGate.ts`). Begin goes
+  into the mission's run as a mouth's press goes ([[Dungeons]], "The ways in"): the company's run of it or a new one,
+  at Normal. Ride on puts it away; walked out through the arch again, it asks again. With no mission waiting the gate
+  asks nothing. One out of a run under ground stands under the arch, 1.5 m on the town's side, facing in
+  (`pathway_mouth`, `underGate`); out of the harbour's, back aboard. The mission's tile on the island lands at
+  Underbough, in its region ([[Interface]], "The island's tiles").
 - **Not a city.** What reads a social space as a city's asks `isExploreHub` first: a town's mark stands over its own
   ground, its sheet on the held map is its own land and never the city's plan, no city's pier sloops lie off it, its
   arrival does not look down over a parapet, the port's tile stays the city's, and the stranger neither meets a
@@ -152,6 +169,8 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   it and come in over their tops before its warning runs out: a body may stand 10 s outside its section, and a
   boosted horse covers about 140 m in that time, more than the climb. On foot no body can.
 - The Saltgrass Downs still stands until its removal, its brief's Sunken Gate area and `breach-gate` module scenery
-  alone, since only Underbough's room stands the gate.
+  alone, since only Underbough's room stands the gate; no mission is begun there.
+- A story's goal at the town's own areas by name (its Pathway Gate's among them) is met by nothing: its node file
+  carries its areas for the held map alone, no quest place of theirs.
 - Every hub sounds as Underbough's woods do, whatever its climate, and its banner names it a social space, as
   Overlook's does.

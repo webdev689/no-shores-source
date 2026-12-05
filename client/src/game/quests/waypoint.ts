@@ -37,7 +37,7 @@ export type Standing =
       readonly foes: readonly SeenFoe[];
       readonly inside?: boolean;
       readonly spent?: readonly number[];
-      /** The patrol zone's entrances as its room stands them, its dungeons' then its missions' mouths. */
+      /** A patrol zone's entrances as its room stands them, its dungeons'. */
       readonly entrances?: readonly Point[];
     }
   | {
@@ -187,10 +187,11 @@ function within(goal: Goal, zone: NodeInfo, standing: Extract<Standing, { on: 'l
   if (named !== undefined && standing.marked) return standing.marked;
   const place = named === undefined ? undefined : zone.places?.find((each) => each.name === named);
   if (place) return place.at;
-  // A story mission's mouth is one of the zone's entrances, after its dungeons'.
+  // A mission's mouth is one of the zone's entrances, after its dungeons', or a hub town's Pathway Gate.
   const mission = missionOfGoal(goal);
   const mouth = mission ? mouthOf(zone.id, mission.id) : null;
   if (mouth !== null && standing.entrances?.[mouth]) return standing.entrances[mouth];
+  if (mouth !== null && zone.pathway) return [zone.pathway[0], zone.pathway[1]];
   if (atCounter(goal)) {
     const counters = countersOf(goal);
     const stations = (zone.stations ?? []).filter((station) => counters.includes(station.kind));

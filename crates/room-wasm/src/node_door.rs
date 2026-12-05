@@ -63,6 +63,9 @@ pub(crate) struct NodeFile {
     /// In a hub town, its ride's end into its forest, where a trip sets out and comes home.
     #[serde(default)]
     pub(crate) forest: Option<[f64; 2]>,
+    /// In a hub town, its Pathway Gate, where its missions are begun: the arch's middle and the bearing into the town.
+    #[serde(default)]
+    pub(crate) pathway: Option<[f64; 3]>,
 }
 
 /// A patrol's breakable as the layout writes it (`layout::breakables::Breakable`): what it is, its box, and the boxes
@@ -129,6 +132,9 @@ pub fn open_node(text: &[u8]) -> bool {
     breach_door::stand_gate(&mut room, &node.id, node.breach);
     if let Some(at) = node.forest {
         room.open_ride(&node.id, at);
+    }
+    if let Some(gate) = node.pathway {
+        room.open_pathway(gate);
     }
     let refusal = dungeon_door::lock_words(node.locked, &node.name);
     let sent = Box::new(Sent::around(protocol::pack::middle_of(Some(node.bounds))));

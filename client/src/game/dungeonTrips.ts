@@ -24,6 +24,7 @@ import type { Difficulty } from '../heldmap/heldMap.ts';
 import type { PropTable } from '../models/tables.ts';
 import { dungeonRoom, nodeOfRoom, nodeRoom, runInstance, runOf, sharedRun, startedAtSea } from './rooms.ts';
 import { MISSIONS, type Mission, missionAt, missionRoom, mouthOf } from './missions.ts';
+import { underGate } from './explore/pathwayGate.ts';
 import { THROAT_NAME } from './saltfang.ts';
 import type { NodeInfo } from './worldData.ts';
 import type { InBreach } from './breachView.ts';
@@ -166,12 +167,13 @@ export function dungeonTrips(
     !always && seas === 'normal'
       ? base
       : (sharedRun(base, await game.companyPlaces()) ?? runOf(base, chance.instance()));
-  /** Out to a node at `seas`, before the entrance gone in by where there was one. */
+  /** Out to a node at `seas`, before the entrance gone in by where there was one, or under a hub town's Pathway Gate
+   *  out of a mission's run begun there. */
   const toNode =
     (node: NodeInfo, seas: Difficulty, number: number, entrance?: Entrance) =>
     (layout: DungeonLayout, fell: boolean) => {
       const props = game.drawers.props;
-      const before = entrance && props ? beforeDoor(entrance, props) : null;
+      const before = entrance && props ? beforeDoor(entrance, props) : underGate(node, number);
       const arriving = before ? { number, ...before } : undefined;
       game.travel({ kind: fell ? 'wiped' : 'leave', node: node.id, name: layout.name }, () =>
         game.ontoPatrol(node, before?.facing ?? 0, seas, arriving),
@@ -259,8 +261,8 @@ export function dungeonTrips(
       const fits = (base: string) => found === undefined || sharedRun(base, [found]) !== null;
       const roomFor = (base: string, tier: Difficulty, always: boolean) =>
         found === undefined ? roomOf(base, tier, always) : async () => found;
-      // A mission's mouth: always a run, the company's or a new one, at Normal, and out again to its zone at Normal.
-      const mission = node.kind === 'patrol' ? missionAt(node.id, number) : null;
+      // A mission's mouth: always a run, the company's or a new one, at Normal, and out again to its node at Normal.
+      const mission = missionAt(node.id, number);
       if (mission) {
         const base = missionRoom(mission);
         if (!fits(base)) return;

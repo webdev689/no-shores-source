@@ -2,8 +2,8 @@
 //! its boss in the mines' look at the end; nothing standing until a living player comes into a fight's room, then as
 //! many foes as the company calls for, and each later stage up the way from deeper in as the one before falls; each
 //! fight cleared told to every player there and again, in order, to one who comes late; Bailiff Hask matched to the
-//! company and fighting in Corvane's phases; and its mouth laid in its patrol zone as one more entrance, its door a
-//! quest place. The story quest is one of the test's own (`quests_with`).
+//! company and fighting in Corvane's phases; and no patrol zone laying its mouth, as each is begun at its town's gate
+//! (`pathway_tests`). The story quest is one of the test's own (`quests_with`).
 
 use super::{fight_rooms, mission_laid};
 use crate::checkpoints::Won;
@@ -39,11 +39,9 @@ fn story_defs() -> &'static QuestsDef {
     quests_with(&[quest.to_string()])
 }
 
-/// A character pledged with every road done, so the test's story alone is walked; walked as the test character walks
-/// it, as the first mission is not yet live.
+/// A character pledged with every road done, so the test's story alone is walked.
 fn on_the_story(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
-    character.testing = true;
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
@@ -117,7 +115,7 @@ fn a_run_opens_at_normal_alone_its_fights_its_places_with_nothing_standing_until
     let def = mission("mission-1").unwrap();
     let names: Vec<&str> = room.quests.places.iter().map(|place| place.name.as_str()).collect();
     assert_eq!(names, def.places().collect::<Vec<_>>(), "its quest places, in the way's order");
-    assert_eq!(room.quests.node.as_deref(), Some("saltgrass-downs--mission-1"));
+    assert_eq!(room.quests.node.as_deref(), Some("underbough--mission-1"));
     assert!(room.foes.is_empty(), "nothing stands");
     assert_eq!(room.cache().map(|cache| cache[4]), Some(0.0), "its cache by the boss's post, shut");
     let first = room.join().expect("in");
@@ -407,37 +405,18 @@ fn bailiff_hask_stands_alone_matched_to_the_company_and_fights_in_corvanes_three
 }
 
 #[test]
-fn a_patrol_zone_lays_its_missions_mouth_as_one_more_entrance_a_cave_mouth_whose_door_is_a_quest_place_held_back_from_players_until_live()
- {
+fn a_patrol_zone_lays_no_missions_mouth_each_mission_being_begun_at_its_towns_gate() {
     let ring = vec![[-800.0, -800.0], [800.0, -800.0], [800.0, 800.0], [-800.0, 800.0]];
     let section =
         Section { ring, spawns: vec![[-700.0, 700.0], [700.0, -700.0]], falls_kill: false, fall_zones: Vec::new() };
     let mut room = Room::node(Floor::Flat, Vec::new(), section);
     room.start_patrol("saltgrass-downs", 2, &[]);
-    let def = mission("mission-1").unwrap();
-    assert!(!def.live, "the first mission is not yet live");
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its mouth held back from players");
-    assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "and its door is no place of theirs");
     room.make_test();
-    assert_eq!(room.entrances().len(), dungeon::PER_PATROL + 2, "each dungeon's entrance, then each mission's mouth");
-    let mouth = room.entrances()[dungeon::PER_PATROL];
-    let caverns = dungeon::style_of("caverns").unwrap();
-    assert_eq!(mouth.model, crate::entrances::model_of(&caverns, def.seed), "a cave mouth");
-    let place = room.quests.places.iter().find(|place| place.name == def.mouth).expect("its door a quest place");
-    assert_eq!(place.at, mouth.door().0);
-    for other in &room.entrances()[..dungeon::PER_PATROL] {
-        assert!(combat::sight::apart([other.at[0], other.at[1]], [mouth.at[0], mouth.at[1]]) >= 100.0);
+    assert_eq!(room.entrances().len(), dungeon::PER_PATROL, "its dungeons' entrances alone");
+    for def in gear::missions::missions().missions.iter() {
+        assert_eq!(def.node, "underbough", "{} is begun at Underbough's gate", def.id);
+        assert!(room.quests.places.iter().all(|place| place.name != def.mouth), "{}: no mouth on the Downs", def.id);
     }
-    // The second mission's, the way over into the Weirlands, cut in the chalk.
-    let (over, second) = (room.entrances()[dungeon::PER_PATROL + 1], mission("mission-2").unwrap());
-    let chalk = dungeon::style_of("chalk").unwrap();
-    assert_eq!(over.model, crate::entrances::model_of(&chalk, second.seed), "a way cut in the chalk");
-    let place = room.quests.places.iter().find(|place| place.name == second.mouth).expect("its door a quest place");
-    assert_eq!(place.at, over.door().0);
-    let mut elsewhere = Room::node(Floor::Flat, Vec::new(), room.section.clone().unwrap());
-    elsewhere.start_patrol("highwater-fells", 2, &[]);
-    elsewhere.make_test();
-    assert_eq!(elsewhere.entrances().len(), dungeon::PER_PATROL, "a zone with no mission lays no mouth");
 }
 
 #[test]
@@ -460,8 +439,6 @@ fn the_files_story_walks_down_the_run_to_hasks_fall_which_pours_no_cache_and_lea
     let defs = gear::quests::quests();
     let story = defs.quests.iter().position(|quest| quest.id == "under-the-downs").expect("the file's story");
     let mut character = Character::starting();
-    // The first mission is not yet live: its story is walked as the test character walks it.
-    character.testing = true;
     character.story.prologue = true;
     character.allegiance.pledge = 1;
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);

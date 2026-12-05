@@ -1179,9 +1179,9 @@
           "goals": [
             {
               "kind": "reach",
-              "node": "saltgrass-downs",
+              "node": "underbough",
               "place": "The cave mouth",
-              "text": "The cave mouth, on the Saltgrass Downs"
+              "text": "The Pathway Gate, in Underbough"
             }
           ],
           "end": "downsTop"
@@ -1192,7 +1192,7 @@
           "goals": [
             {
               "kind": "kill",
-              "node": "saltgrass-downs",
+              "node": "underbough",
               "place": "The cave mouth",
               "count": 3,
               "spawn": [
@@ -1221,7 +1221,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-1",
+              "node": "underbough--mission-1",
               "place": "The first post",
               "text": "The first post"
             }
@@ -1234,7 +1234,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-1",
+              "node": "underbough--mission-1",
               "place": "The second post",
               "text": "The second post"
             }
@@ -1248,7 +1248,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-1",
+              "node": "underbough--mission-1",
               "place": "The third post",
               "text": "The third post"
             }
@@ -1262,7 +1262,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-1",
+              "node": "underbough--mission-1",
               "place": "The fourth post",
               "text": "The fourth post"
             }
@@ -1275,7 +1275,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-1",
+              "node": "underbough--mission-1",
               "place": "The Bailiff's dig",
               "text": "Bailiff Hask, at the dig"
             }
@@ -1328,9 +1328,9 @@
           "goals": [
             {
               "kind": "reach",
-              "node": "saltgrass-downs",
+              "node": "underbough",
               "place": "The way over",
-              "text": "The cut in the chalk, on the Saltgrass Downs"
+              "text": "The Pathway Gate, in Underbough"
             }
           ],
           "end": "downsOver"
@@ -1341,7 +1341,7 @@
           "goals": [
             {
               "kind": "kill",
-              "node": "saltgrass-downs",
+              "node": "underbough",
               "place": "The way over",
               "count": 3,
               "spawn": [
@@ -1370,7 +1370,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-2",
+              "node": "underbough--mission-2",
               "place": "The Tally Yard",
               "text": "The Tally Yard"
             }
@@ -1383,7 +1383,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-2",
+              "node": "underbough--mission-2",
               "place": "The Bonded Stores",
               "text": "The Bonded Stores"
             }
@@ -1396,7 +1396,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-2",
+              "node": "underbough--mission-2",
               "place": "The Crane Wharf",
               "text": "The Crane Wharf"
             }
@@ -1409,7 +1409,7 @@
           "goals": [
             {
               "kind": "tail",
-              "node": "saltgrass-downs--mission-2",
+              "node": "underbough--mission-2",
               "from": "The Bonded Stores",
               "to": "The Long Quay",
               "foe": "Runner",
@@ -1442,7 +1442,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-2",
+              "node": "underbough--mission-2",
               "place": "The Battery",
               "text": "The Battery"
             }
@@ -1455,7 +1455,7 @@
           "goals": [
             {
               "kind": "clear",
-              "node": "saltgrass-downs--mission-2",
+              "node": "underbough--mission-2",
               "place": "The Long Quay",
               "text": "Portreeve Calder, on the quay"
             }

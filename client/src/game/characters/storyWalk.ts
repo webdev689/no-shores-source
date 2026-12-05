@@ -18,8 +18,8 @@ interface Walk {
 }
 let walk: Walk | null = null;
 
-/** The places on the story's way: Overlook's social space, each story mission's patrol zone (`STORY_PLACES`), and
- *  the node a mission's run is laid on where it is laid on land. */
+/** The places on the story's way: Overlook's social space, the town each story mission is begun from (`STORY_PLACES`),
+ *  and the node a mission's run is laid on where it is laid on land. */
 const PLACES = new Set([
   'overlook-social',
   ...MISSIONS.filter((mission) => !('house' in mission)).flatMap((mission) =>
@@ -74,8 +74,8 @@ export function walkRun(base: string): string | null {
   return walk ? `${base}--story-${walk.task}--test-${walk.instance}` : null;
 }
 
-/** Where leaving `here` goes on the walk: the patrol zone of the mission the story's next goals lead to, from
- *  Overlook; Overlook, from a mission's zone; null when the story is done there, or off the walk. */
+/** Where leaving `here` goes on the walk: the town the mission the story's next goals lead to is begun from, from
+ *  Overlook; Overlook, from a mission's town; null when the story is done there, or off the walk. */
 export function walkOn(here: string, goals: readonly { readonly goal: Parameters<typeof missionOfGoal>[0] }[]) {
   if (!walk) return null;
   const mission: Mission | null = goals.map(({ goal }) => missionOfGoal(goal)).find((each) => each !== null) ?? null;

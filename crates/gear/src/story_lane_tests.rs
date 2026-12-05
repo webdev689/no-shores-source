@@ -174,23 +174,20 @@ fn a_piece_worn_before_a_story_task_asks_it_counts_as_the_task_begins() {
 #[test]
 fn a_mission_fight_cleared_in_its_run_meets_its_clear_goal_and_no_other_place_does() {
     let mut quest = story();
-    let clear = serde_json::json!({ "kind": "clear", "text": "Fixture post", "node": "saltgrass-downs--mission-1",
+    let clear = serde_json::json!({ "kind": "clear", "text": "Fixture post", "node": "underbough--mission-1",
         "place": "The first post" });
     quest["tasks"][1]["goals"][0] = clear.clone();
     let defs = quests_with(&[quest.to_string()]);
     assert_eq!(defs.problems(), Vec::<String>::new(), "a clear of a mission's own place reads");
     let mut character = pledged_past_the_roads(defs);
-    // The first mission is not yet live: its story is walked as the test character walks it.
-    character.testing = true;
     character.speak_in(defs, STRANGER, SOCIAL).expect("heard");
-    let elsewhere = Event::Cleared { node: "saltgrass-downs--mission-1", place: "The second post" };
+    let elsewhere = Event::Cleared { node: "underbough--mission-1", place: "The second post" };
     assert!(!character.tell_in(defs, &elsewhere), "another fight's clear counts for nothing");
-    assert!(!character.tell_in(defs, &Event::Reach { node: "saltgrass-downs--mission-1", place: "The first post" }));
-    let cleared = Event::Cleared { node: "saltgrass-downs--mission-1", place: "The first post" };
+    assert!(!character.tell_in(defs, &Event::Reach { node: "underbough--mission-1", place: "The first post" }));
+    let cleared = Event::Cleared { node: "underbough--mission-1", place: "The first post" };
     assert!(character.tell_in(defs, &cleared), "its own fight's clear meets it");
     assert!(character.quests.roads["fixture-story"].done);
-    let wrongs =
-        [("node", "saltgrass-downs--mission-9".into()), ("place", "The fifth post".into()), ("count", 2.into())];
+    let wrongs = [("node", "underbough--mission-9".into()), ("place", "The fifth post".into()), ("count", 2.into())];
     for (field, wrong) in wrongs {
         let mut quest = story();
         quest["tasks"][1]["goals"][0] = clear.clone();
@@ -206,15 +203,13 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
     let mut character = Character::starting();
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
     character.allegiance.pledge = 1;
-    // The first mission is not yet live: its story is walked as the test character walks it.
-    character.testing = true;
     assert_eq!(character.now_in(defs, Lane::Story), Some((story, 0)), "the story's first task from the pledge");
     character.speak_in(defs, STRANGER, SOCIAL).expect("the stranger heard");
-    let downs = "saltgrass-downs";
-    assert!(character.tell_in(defs, &Event::Reach { node: downs, place: "The cave mouth" }), "the way down found");
+    let town = "underbough";
+    assert!(character.tell_in(defs, &Event::Reach { node: town, place: "The cave mouth" }), "the way down found");
     let mouth = [Place { name: "The cave mouth".to_owned(), at: [10.0, 10.0], radius: 20.0 }];
     let guard = Event::Kill(Kill {
-        node: Some(downs),
+        node: Some(town),
         at: [12.0, 9.0],
         places: &mouth,
         foe: "Collector",
@@ -225,7 +220,7 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
     for _ in 0..3 {
         assert!(character.tell_in(defs, &guard), "a guard felled at the mouth");
     }
-    let run = "saltgrass-downs--mission-1";
+    let run = "underbough--mission-1";
     for place in ["The first post", "The second post", "The third post", "The fourth post"] {
         assert!(character.tell_in(defs, &Event::Cleared { node: run, place }), "{place} cleared");
     }
@@ -241,14 +236,21 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
 
 #[test]
 fn a_story_whose_mission_is_not_live_is_walked_by_the_test_character_alone() {
-    let defs = crate::quests::quests();
-    let story = defs.quests.iter().position(|quest| quest.story).expect("the file's story");
-    assert!(!crate::missions::mission("mission-1").expect("the story's first").live, "its mission not yet shipped");
+    // A story of the test's own down a house's mission's run, which is not yet live, in the file's story's place.
+    let mut quest = story();
+    quest["tasks"][1]["goals"][0] = serde_json::json!({ "kind": "clear", "text": "Fixture post",
+        "node": "underbough--stormcallers-1", "place": "The diggers' camp" });
+    let mut defs = quests_with(&[quest.to_string()]).clone();
+    defs.quests.retain(|quest| !quest.story || quest.id == "fixture-story");
+    let defs: &'static QuestsDef = Box::leak(Box::new(defs));
+    let story = defs.quests.len() - 1;
+    assert!(!crate::missions::mission("stormcallers-1").expect("the Stormcallers' first").live, "not yet shipped");
     let mut player = Character::starting();
     player.quests = std::mem::take(&mut player.quests).kept_in(defs);
     player.allegiance.pledge = 1;
     assert_eq!(player.now_in(defs, Lane::Story), None, "a player walks no story whose mission is not live");
-    assert!(!player.tell_in(defs, &Event::Reach { node: "saltgrass-downs", place: "The cave mouth" }), "nor counts it");
+    let camp = Event::Cleared { node: "underbough--stormcallers-1", place: "The diggers' camp" };
+    assert!(!player.tell_in(defs, &camp), "nor counts it");
     let mut tester = Character::max_test();
     tester.quests = std::mem::take(&mut tester.quests).kept_in(defs);
     tester.allegiance.pledge = 1;

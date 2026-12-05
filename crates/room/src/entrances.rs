@@ -47,7 +47,7 @@ const ORDERS: u32 = 4;
 const RING_TRIES: u32 = 6000;
 const BESIDE_ROLLS: u32 = 1 << 20;
 /// How far round a mission's mouth's door its quest place reaches, where its guard stands (m).
-const MOUTH_REACH_M: f64 = 20.0;
+pub(crate) const MOUTH_REACH_M: f64 = 20.0;
 /// How far out a mouth that leads over into another region stands toward it: past this share of the way from the
 /// ring's middle to its farthest reach that way, so it lies by the edge facing there.
 const TOWARD_SHARE: f64 = 0.6;
@@ -457,13 +457,14 @@ impl Room {
     }
 
     /// A new player standing BEFORE_DOOR_M before the door of the entrance numbered `number`, facing away from it, as
-    /// they come out of its dungeon, or at an outpost before its Delve Gate as 0; none when the room has no such
-    /// entrance or is full.
+    /// they come out of its dungeon, under a hub town's Pathway Gate as they come out of a mission's run begun there
+    /// (`pathway.rs`), or at an outpost before its Delve Gate as 0; none when the room has no such entrance or is full.
     pub fn join_at(&mut self, number: usize) -> Option<PlayerId> {
-        let ([x, y], facing) = match self.entrances().get(number) {
-            Some(entrance) => entrance.door(),
-            None if number == 0 => self.outpost.as_ref()?.gate?,
-            None => return None,
+        let ([x, y], facing) = match (self.entrances().get(number), self.pathway_mouth(number)) {
+            (Some(entrance), _) => entrance.door(),
+            (None, Some(gate)) => gate,
+            (None, None) if number == 0 => self.outpost.as_ref()?.gate?,
+            (None, None) => return None,
         };
         if self.players.len() >= crate::PLAYERS_MOST {
             return None;
