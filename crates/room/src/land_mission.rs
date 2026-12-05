@@ -17,8 +17,8 @@ impl Room {
     /// place of its name, its foes round its middle facing out, its later stages up the way on toward the next place,
     /// its checkpoint back toward the last (the spawn for the first); its boss at his, facing the way in, and one who
     /// gets away making for the first mooring, the ship at the quay. A mesh is baked round each place as the run opens.
-    /// None for a mission the file has not, or not on land, whose town is in no region, or one of whose places the
-    /// node has not.
+    /// None for a mission the file has not, or neither on land nor out in the forest (`forest_mission.rs`), whose town
+    /// is in no region, or one of whose places the node has not.
     #[must_use]
     pub fn land_mission_run(
         id: &str,
@@ -28,7 +28,7 @@ impl Room {
         minute: u64,
     ) -> Option<Self> {
         let def = gear::missions::mission(id)?;
-        def.land.as_ref()?;
+        (def.land.is_some() || def.forest.is_some()).then_some(())?;
         // Its town's island, as a run under ground takes it (`mission_run`).
         let continent = world::regions::of_node(&def.node)?.island.as_str();
         let first = section.spawns.first().map(|&[x, y]| [x, y])?;

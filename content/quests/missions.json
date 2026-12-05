@@ -333,10 +333,8 @@
       "node": "underbough",
       "mouth": "The Tally Riders",
       "landing": "Pathway Gate",
+      "forest": "stand",
       "seed": 5,
-      "style": "mines",
-      "last": "mines",
-      "storeys": [1, 2, 2, 2],
       "fights": [
         {
           "place": "The riders' camp",
@@ -375,10 +373,8 @@
       "node": "underbough",
       "mouth": "The Lens Buyer",
       "landing": "Pathway Gate",
+      "forest": "stand",
       "seed": 5,
-      "style": "mines",
-      "last": "mines",
-      "storeys": [1, 2, 2, 2],
       "fights": [
         {
           "place": "The buyer's road",
@@ -417,10 +413,8 @@
       "node": "underbough",
       "mouth": "The Ledger Run",
       "landing": "Pathway Gate",
+      "forest": "stand",
       "seed": 5,
-      "style": "mines",
-      "last": "mines",
-      "storeys": [1, 2, 2, 2],
       "fights": [
         {
           "place": "The couriers' track",

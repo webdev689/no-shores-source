@@ -109,10 +109,14 @@ pub fn fight_rooms(laid: &Dungeon) -> Vec<usize> {
 
 impl Room {
     /// A story mission's run by its id, opened at Unix `minute`: its way laid, its fights' places set, nothing yet
-    /// standing; none for a mission the file has not, or whose zone is in no island's region.
+    /// standing; one out in the forest laid on its block (`forest_mission_run`); none for a mission the file has not,
+    /// or whose zone is in no island's region.
     #[must_use]
     pub fn mission_run(id: &str, minute: u64) -> Option<Self> {
         let def = gear::missions::mission(id)?;
+        if def.forest.is_some() {
+            return Self::forest_mission_run(id, minute);
+        }
         // A patrol zone's island, or a hub town's: Underbough is in a region and in no patrol.
         let continent = world::regions::of_node(&def.node)?.island.as_str();
         let laid = mission_laid(def)?;
