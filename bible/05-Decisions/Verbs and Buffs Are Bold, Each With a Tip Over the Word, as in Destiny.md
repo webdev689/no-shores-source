@@ -12,13 +12,15 @@ The owner wrote:
 Told that a perk's or an Art's words show only on the card beside an item, which went once the pointer left the item,
 and asked where a verb's tip should open, the owner chose "Over the word itself": pointing at the bold word opens its
 tip, the item's card staying open while the pointer moves onto it, and on a phone a tap on the word. Asked which words,
-the owner chose "Also the buffs": Crit, Expose and Charge, and Haste, Linked and Veiled.
+the owner chose "Also the buffs": Crit, Expose and Charge, and Haste, Linked and Veiled. Told that the card kept
+open covered the items beside it, so they could not be hovered or clicked until the pointer left it, and asked how the
+card should behave, the owner answered "Not on the hover card".
 
 ## What it settles
 
 - **Crit, Expose, Charge, Haste, Linked and Veiled are bold** in the words that name them.
 - **Each has a tip over the word**: pointing at it opens a small card saying what it does; on a phone, a tap.
-- **A hover card stays open while the pointer moves onto it**, so its words can be pointed at.
+- **No tip on the hover card**: it closes as before, as the pointer leaves the item; its words show bold.
 
 Links: [[Interface]], [[Gear]], [[Arts]], [[Combat]], [[Arts and Loadouts as Claude Shapes Them]].
 
