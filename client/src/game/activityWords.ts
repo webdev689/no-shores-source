@@ -128,6 +128,9 @@ function standingOf(shut: string | null, record: ActivityRecord | null, taken: b
   return taken ? 'taken' : 'open';
 }
 
+/** A tier's state in a week whose forests hold no dungeon at its depths. */
+export const NONE_THIS_WEEK = 'None this week';
+
 /** A dungeon of the day's tier in words, a dungeon's and not the seas'. */
 export const dayDungeonTier = (tier: Difficulty): string => `${tier.charAt(0).toUpperCase()}${tier.slice(1)} dungeon`;
 
@@ -143,12 +146,16 @@ export function thisWeekOf(
   named: Named,
   level: number | null = null,
 ): ThisWeek {
-  const tiers = TIERS.map((difficulty, tier) => {
+  const tiers = TIERS.map((difficulty, tier): WeekRow => {
+    const name = dayDungeonTier(difficulty);
+    if (!drawn.ofTheDay.some((one) => one.tier === difficulty)) {
+      return { name, about: '', state: NONE_THIS_WEEK, shut: false, standing: null, band: null, yours: false };
+    }
     const shut = gates?.day[tier] ?? null;
     const taken = takenToday(drawn, record, tier);
     const [state, standing] = [stateOf(shut, record, taken), standingOf(shut, record, taken)];
     return {
-      name: dayDungeonTier(difficulty),
+      name,
       about: '',
       state,
       shut: shut !== null,

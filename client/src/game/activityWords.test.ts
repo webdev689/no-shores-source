@@ -14,7 +14,7 @@ const module = WebAssembly.compile(bytes);
 
 const FRIDAY_NINE = 29_919_420;
 const named: Named = { place: (id) => (id === 'underbough' ? 'Underbough' : id) };
-const record = { day: 20_778, cleared: [1], week: 2_968, elite: true, abyss: false, boon: true };
+const record = { day: 20_778, cleared: [2], week: 2_968, elite: true, abyss: false, boon: true };
 const burn = {
   key: 'burn-shadow',
   name: 'Burn (Shadow)',
@@ -37,8 +37,8 @@ test('This Week says what is on, what each pays, and what this character has tak
     board.today.tiers.map((row) => [row.name, row.state]),
     [
       ['Normal dungeon', 'Not taken'],
-      ['Elite dungeon', 'Taken'],
-      ['Abyss dungeon', 'Not taken'],
+      ['Elite dungeon', 'None this week'],
+      ['Abyss dungeon', 'Taken'],
     ],
   );
   // Friday's in Underbough's forest of week 2,968: its Normal at depth 2 and its Abyss at 22, no block at Elite's
@@ -81,12 +81,13 @@ test('This Week says what is on, what each pays, and what this character has tak
   );
   assert.deepEqual(
     young.today.tiers.map((row) => row.state),
-    ['Not taken', 'Elite seas open at level 10.', 'Abyss seas open at level 20.'],
+    ['Not taken', 'None this week', 'Abyss seas open at level 20.'],
+    'a tier with none this week says so, shut or not',
   );
   assert.deepEqual(
     board.today.tiers.map((row) => row.standing),
-    ['open', 'taken', 'open'],
-    'each tier’s mark as its state says it',
+    ['open', null, 'taken'],
+    'each tier’s mark as its state says it; none to take where the week holds none',
   );
   assert.deepEqual(board.today.rewards, ['vestige', 'cache']);
   assert.deepEqual(
@@ -136,18 +137,18 @@ test('an earlier day’s or week’s record is not taken now, and a character no
   const stale = thisWeekOf(drawn, gatesAt(await module, 26, true), { ...record, day: 20_777, week: 2_967 }, named);
   assert.deepEqual(
     stale.today.tiers.map((row) => row.state),
-    ['Not taken', 'Not taken', 'Not taken'],
+    ['Not taken', 'None this week', 'Not taken'],
   );
   assert.deepEqual([stale.week.dungeons[0]?.state, stale.week.boon], ['Not taken', null]);
   // Before the prologue the day's dungeons ask their seas alone, as their run rooms do.
   const before = thisWeekOf(drawn, gatesAt(await module, 9, false), null, named);
   assert.deepEqual(
     before.today.tiers.map((row) => row.state),
-    [null, 'Elite seas open at level 10.', 'Abyss seas open at level 20.'],
+    [null, 'None this week', 'Abyss seas open at level 20.'],
   );
   assert.deepEqual(
     thisWeekOf(drawn, null, null, named).today.tiers.map((row) => row.state),
-    [null, null, null],
+    [null, 'None this week', null],
   );
 });
 

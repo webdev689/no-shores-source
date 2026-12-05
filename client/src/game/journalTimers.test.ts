@@ -97,13 +97,17 @@ test('the foot says in words whatever is pointed at or focused, and is empty at 
   const { ui, frame, tree } = await opened();
   const foot = () => wordsIn(byId(tree(), 'timers-said')).join('');
   assert.equal(foot(), '');
-  // The day's seas at Elite: taken, the day's flame on them, read as one.
-  frame([{ kind: 'pointer', ...middleOf(ui, 'mark-day-0-1') }]);
+  // The day's seas at Abyss: not taken, the day's flame on them, read as one.
+  frame([{ kind: 'pointer', ...middleOf(ui, 'mark-day-0-2') }]);
   frame();
   assert.equal(
     foot(),
-    'Elite dungeon: Taken. At Elite and Abyss seas, Burn (Shadow): Shadow spells deal double damage. Wearing Shadow, you take double.',
+    'Abyss dungeon: Not taken. At Elite and Abyss seas, Burn (Shadow): Shadow spells deal double damage. Wearing Shadow, you take double.',
   );
+  // Week 2,968 holds no Elite dungeon of the day: its seas say so, with nothing to take and no flame on them.
+  frame([{ kind: 'pointer', ...middleOf(ui, 'mark-day-0-1') }]);
+  frame();
+  assert.equal(foot(), 'Elite dungeon: None this week.');
   frame([{ kind: 'pointer', ...middleOf(ui, 'timer-day-reset') }]);
   frame();
   assert.equal(foot(), 'The day turns at this time, in your local time.');

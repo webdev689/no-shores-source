@@ -467,7 +467,8 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
 ## The screen
 
 - **The Journal** is the menu's ([[Menu]]). Its timers hold the dungeon of the day and its pay, the
-  day's modifier with what it does, each tier's dungeon taken or not today ("Normal dungeon"), each dungeon of the day
+  day's modifier with what it does, each tier's dungeon taken or not today ("Normal dungeon"), or "None this week" with
+  no mark to take and no modifier where the week's forests hold none at that tier's depths, each dungeon of the day
   named as the forest's blocks are shown with its tier ("Hartswood · Depth 4, Normal dungeon"), with its hub town's
   forest and its levels, then the week's two with their levels, rules, modifiers and pay, taken or not, and the Abyss
   boon while held, each counting to its reset. A shut line says why in its gate's words, a dungeon of the day's under

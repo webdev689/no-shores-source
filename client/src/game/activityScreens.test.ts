@@ -74,7 +74,7 @@ test('This Week reads the last word a room sent of the character, kept at sea, a
   fakeWindow();
   let clock = FRIDAY_NINE * 60_000;
   let look = () => undefined as void;
-  let here: ScreensFoot | null = standing(gearAt(12, { ...nothing, cleared: [1] }));
+  let here: ScreensFoot | null = standing(gearAt(12, { ...nothing, cleared: [0] }));
   const screens = startActivityScreens(module, [downs], () => here, nowhere, null, {
     now: () => clock,
     every: (run) => (look = run),
@@ -84,13 +84,13 @@ test('This Week reads the last word a room sent of the character, kept at sea, a
   look();
   assert.deepEqual(
     screens.week()?.today.tiers.map((row) => row.state),
-    ['Not taken', 'Taken', 'Abyss seas open at level 20.'],
+    ['Taken', 'None this week', 'Abyss seas open at level 20.'],
   );
   assert.equal(screens.week()?.today.dungeons[0]?.name, 'The Greatpine Stand · Depth 2, Normal dungeon');
   here = null;
   look();
   assert.equal(screens.kept()?.level, 12, 'the last word of the character, kept at sea');
-  assert.equal(screens.week()?.today.tiers[1]?.state, 'Taken', 'at sea, as last heard');
+  assert.equal(screens.week()?.today.tiers[0]?.state, 'Taken', 'at sea, as last heard');
   clock += 60_000;
   assert.equal(screens.week()?.today.endsAt, (FRIDAY_NINE + 1_440) * 60_000, 'the same reset, a minute on');
 });
@@ -115,10 +115,10 @@ test('at sea the Journal reads the sea’s word of the character as it counts, a
   here = null;
   look();
   assert.equal(screens.kept()?.level, 12, 'nothing heard at sea yet: the last word kept');
-  sea = gearAt(13, { ...nothing, cleared: [1] });
+  sea = gearAt(13, { ...nothing, cleared: [0] });
   look();
   assert.equal(screens.kept()?.level, 13, "the sea's word, as it counts");
-  assert.equal(screens.week()?.today.tiers[1]?.state, 'Taken');
+  assert.equal(screens.week()?.today.tiers[0]?.state, 'Taken');
   here = standing(gearAt(14, nothing));
   look();
   assert.equal(screens.kept()?.level, 14, "ashore, the room's word");

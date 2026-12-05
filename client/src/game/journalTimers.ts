@@ -5,7 +5,15 @@
 // the focus, and the panel's foot says them for whatever is pointed at or focused; nothing is written twice.
 import type { Child, Node } from '../ui/node.ts';
 import type { Interface } from '../ui/ui.ts';
-import type { KeyedModifier, Reward, Standing, ThisWeek, WeekDungeon, WeekRow } from './activityWords.ts';
+import {
+  type KeyedModifier,
+  NONE_THIS_WEEK,
+  type Reward,
+  type Standing,
+  type ThisWeek,
+  type WeekDungeon,
+  type WeekRow,
+} from './activityWords.ts';
 import { INK, type Sizes, glyphNode, pressNode, words } from './gearNodes.ts';
 import { type IconName, iconNode, modifierIcon } from './journalIcons.ts';
 import { countdownWords, whenWords } from './journalWords.ts';
@@ -164,7 +172,10 @@ function groupsOf(week: ThisWeek): readonly Group[] {
         },
       ]
     : [];
-  const tiers = today.tiers.flatMap((row, tier) => standingMarks(row, SEAS[tier], tier > 0 ? today.modifier : null));
+  // A tier with none this week is its seas' mark and its words alone: nothing to take, no modifier on it.
+  const tiers = today.tiers.flatMap((row, tier) =>
+    standingMarks(row, SEAS[tier], tier > 0 && row.state !== NONE_THIS_WEEK ? today.modifier : null),
+  );
   const local = 'in your local time.';
   return [
     {
