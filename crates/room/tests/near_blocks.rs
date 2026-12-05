@@ -7,7 +7,7 @@ use movement::{Block, Blocks, Body, Controls, Mode, Near, TICK_SECONDS, Terrain,
 use room::{Floor, Room, standing_on};
 use std::path::Path;
 
-/// Continent 1's node holding the most boxes, as the bake lays them, but a patrol zone's.
+/// Continent 1's node holding the most boxes, as the bake lays them.
 fn built_up() -> bake::NodeFile {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let read = |path: &str| std::fs::read_to_string(root.join(path)).expect("the world's files are in the repository");

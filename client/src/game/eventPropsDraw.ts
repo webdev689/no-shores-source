@@ -1,8 +1,8 @@
 // The event props on the GPU: each module's surfaces in one buffer, every prop a draw of its module with its
 // place, turn, scale, rise, lid and glow read from a table by its instance. Lit as the city is (the sky, the sun's
 // shadows, the lamps), each material its own colour worked by code over the module's own frame, the Lattice's crystal
-// as crystal.ts draws it, and its brightest crystal given into the light layer. A module that opens (the fissure's) has
-// its chasm under the ground seen through its mouth: each such point takes the depth of where the eye's line crosses
+// as crystal.ts draws it, and its brightest crystal given into the light layer. A module that opens has its
+// chasm under the ground seen through its mouth: each such point takes the depth of where the eye's line crosses
 // the land at its foot, a little toward the eye, so the land round the mouth gives way and anything nearer keeps it.
 import { REVERSED_DEPTH } from '../editor/orbit.ts';
 import type { Drawer } from './scene.ts';

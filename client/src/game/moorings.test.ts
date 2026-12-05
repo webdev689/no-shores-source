@@ -84,7 +84,7 @@ const PLAN = {
   },
 } as never;
 const SOCIAL = { id: 'overlook-social', kind: 'social', continent: 'continent-1' } as const;
-const DOWNS = { id: 'saltgrass-downs', kind: 'field', continent: 'continent-1' } as const;
+const HOLLOW = { id: 'hollow', kind: 'field', continent: 'continent-1' } as const;
 const COVE = { id: 'isle-3-00000000000000ff', kind: 'field', continent: 'continent-1' } as const;
 const docked = (aim: LandingAim): Berthed => ({
   aim,
@@ -105,7 +105,7 @@ test("ashore, the player's ship lies where it docked and others' where they park
     [101, 199, FRIGATE],
     [131, 211, 2],
   ]);
-  assert.deepEqual(where(shipsLying(DOWNS, PLAN, OWN, [])), [[101, 199, FRIGATE]], 'no pier off a social space');
+  assert.deepEqual(where(shipsLying(HOLLOW, PLAN, OWN, [])), [[101, 199, FRIGATE]], 'no pier off a social space');
   const town = { ...SOCIAL, id: 'underbough' };
   assert.deepEqual(where(shipsLying(town, PLAN, OWN, [])), [[101, 199, FRIGATE]], "a town's is no city's pier");
   assert.deepEqual(where(shipsLying(SOCIAL, PLAN, { ...OWN, docked: null }, [])), [
@@ -115,12 +115,12 @@ test("ashore, the player's ship lies where it docked and others' where they park
 });
 
 test("off the island it docked at the player's ship is not drawn; docked at a sea island, on that island alone", () => {
-  assert.deepEqual(shipsLying({ ...DOWNS, continent: 'continent-4' }, null, OWN, []), []);
+  assert.deepEqual(shipsLying({ ...HOLLOW, continent: 'continent-4' }, null, OWN, []), []);
   assert.deepEqual(shipsLying(COVE, null, OWN, []), [], "a sea island in the landmass's waters is not the landmass");
   const atCove = { ...OWN, docked: docked({ kind: 'isle', id: 3, words: 'a cove' }) };
   assert.deepEqual(where(shipsLying(COVE, null, atCove, [])), [[101, 199, FRIGATE]]);
   assert.deepEqual(shipsLying({ ...COVE, id: 'isle-30-00000000000000ff' }, null, atCove, []), []);
-  assert.deepEqual(shipsLying(DOWNS, null, atCove, []), []);
+  assert.deepEqual(shipsLying(HOLLOW, null, atCove, []), []);
 });
 
 test("the player's own ship parked here is drawn from the land room's word once, where the page has no docking", () => {

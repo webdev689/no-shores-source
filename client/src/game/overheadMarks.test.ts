@@ -105,7 +105,7 @@ test("Shape wears his mark on his week's spot; a node to gather wears none, its 
   assert.equal(marked.length, 1, 'no mark over the node');
 });
 
-test("alone, where the page holds no gear, a patrol's entrances the room told still wear their doors", () => {
+test("alone, where the page holds no gear, a node's entrances the room told still wear their doors", () => {
   const door = { type: 2, a: [-0.634, 0.045, -1.692], b: [-0.634, -2.205, -1.692], c: [0.616, -2.205, -1.692] };
   const props = { 42000: { doors: [{ ...door, n: [0, 0, -1] }] } } as unknown as PropTable;
   const told = entrancesOf([100, 200, 10, 0, 0, -50, 80, 4, Math.PI / 2, 0]);
@@ -121,14 +121,14 @@ test("alone, where the page holds no gear, a patrol's entrances the room told st
   assert.ok(marked.every((mark) => mark.picture === DOOR_PICTURE));
 });
 
-test("each of a patrol's dungeon entrances wears a door over its door; none where its gear names none", () => {
+test("each of a node's dungeon entrances wears a door over its door; none where its gear names none", () => {
   // Entrance model 0 (42000) with its door as the forged props measure it.
   const door = { type: 2, a: [-0.634, 0.045, -1.692], b: [-0.634, -2.205, -1.692], c: [0.616, -2.205, -1.692] };
   const props = { 42000: { doors: [{ ...door, n: [0, 0, -1] }] } } as unknown as PropTable;
   // Three entrances, five numbers each: x, y, the ground, the yaw and the model.
   const dungeons = [100, 200, 10, 0, 0, -50, 80, 4, Math.PI / 2, 0, 300, -20, 0, Math.PI, 0];
-  const patrol = { dungeons } as unknown as GearState;
-  const marked = markedHere(patrol, { stations: [] }, () => 0, props);
+  const atNode = { dungeons } as unknown as GearState;
+  const marked = markedHere(atNode, { stations: [] }, () => 0, props);
   assert.equal(marked.length, 3, 'one mark an entrance');
   assert.ok(marked.every((mark) => mark.picture === DOOR_PICTURE));
   const [x = 0, y = 0, z = 0] = marked[0]?.at ?? [];
@@ -146,7 +146,7 @@ test("each of a patrol's dungeon entrances wears a door over its door; none wher
     'none with no gear',
   );
   assert.deepEqual(
-    markedHere(patrol, { stations: [] }, () => 0),
+    markedHere(atNode, { stations: [] }, () => 0),
     [],
     'none before the props say where doors are',
   );

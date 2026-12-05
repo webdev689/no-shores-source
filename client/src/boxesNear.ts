@@ -1,6 +1,6 @@
 // The boxes of a place binned on a grid of squares by where they stand, so a question about a small part of it (a
 // drop of blood's ray, a plate's sight, the camera's boom, a footstep, a shot's mark) reads the few boxes there and
-// not each of a patrol area's thirty thousand, as the movement's own grid does in the rules.
+// not each of a place's thousands, as the movement's own grid does in the rules.
 import type { Block } from './rules/movementRules.ts';
 
 /** A square's side, metres: a drop's ray or a footstep meets one to four of them. */

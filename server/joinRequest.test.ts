@@ -5,7 +5,7 @@ import { entranceOf, joinedRoom, roomName, sessionHash } from './joinRequest.ts'
 const asked = (path: string) => new Request(`https://rooms.example/${path}`);
 
 test('a join names its room by its one spelling, and only a room’s name', () => {
-  assert.equal(roomName(asked('room/node-saltgrass-downs')), 'node-saltgrass-downs');
+  assert.equal(roomName(asked('room/node-hollow')), 'node-hollow');
   assert.equal(
     roomName(asked('room/node-underbough--breach-hard--run-k3j4h5g6')),
     'node-underbough--breach-hard--run-k3j4h5g6',

@@ -86,7 +86,7 @@ const EMBLEMS: Readonly<Record<IslandEntry['kind'], Emblem>> = {
   boss: 'dungeon',
   outpost: 'outpost',
   outposts: 'outpost',
-  explore: 'patrol',
+  explore: 'peaks',
 };
 
 /** How far tile `place` has risen into place `opened` seconds after the view opened, 0 to 1, eased to a stop. */

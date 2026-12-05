@@ -10,9 +10,9 @@ const places: Places = {
   city: { id: 'overlook', name: 'Overlook', centre: [10_000, 10_000], motif: 'beacon' },
   nodes: [
     {
-      id: 'downs',
+      id: 'hollow',
       kind: 'mission',
-      name: 'Downs',
+      name: 'Hollow',
       ring: [
         [12_000, 10_000],
         [13_000, 10_000],
@@ -48,7 +48,7 @@ test('close up: the wall, each section in its colour, the spawns and every name'
   const marks = siteMarks(places, flat(2));
   assert.deepEqual(shapes(flat(2)), ['wall', 'section', 'section', 'dot', 'dot', 'dot', 'label', 'label', 'label']);
   assert.ok(marks.some((mark) => mark.shape === 'section' && mark.colour === '#e5484d' && mark.whole));
-  assert.deepEqual(labels(flat(2)), ['Overlook', 'Downs', 'Maw']);
+  assert.deepEqual(labels(flat(2)), ['Overlook', 'Hollow', 'Maw']);
 });
 
 test('far out: nodes too small to see are dots, and names that would cover another are left out', () => {
@@ -59,10 +59,10 @@ test('far out: nodes too small to see are dots, and names that would cover anoth
 test('a ring that runs behind the camera is drawn in pieces and not filled', () => {
   const behindEast: Project = (x, y) => (x > 12_900 ? null : { x: x / 2, y: y / 2 });
   const marks = siteMarks(places, behindEast);
-  const downs = marks.find((mark) => mark.shape === 'section' && mark.colour === '#4d9de0');
-  assert.ok(downs?.shape === 'section' && !downs.whole && !downs.closed);
+  const hollow = marks.find((mark) => mark.shape === 'section' && mark.colour === '#4d9de0');
+  assert.ok(hollow?.shape === 'section' && !hollow.whole && !hollow.closed);
   assert.deepEqual(
-    downs.runs,
+    hollow.runs,
     [
       [
         { x: 6000, y: 5500 },
@@ -89,7 +89,7 @@ test('the marks are drawn in order: each section filled under its edge, each dot
     labels.map((label) => [label.text, label.anchor]),
     [
       ['Overlook', 'middle'],
-      ['Downs', 'middle'],
+      ['Hollow', 'middle'],
       ['Maw', 'middle'],
     ],
   );
@@ -98,7 +98,7 @@ test('the marks are drawn in order: each section filled under its edge, each dot
 test('no name is laid over a box kept clear, such as the 3D scale cues', () => {
   const marks = siteMarks(places, flat(2), [], [{ left: 4900, top: 4900, right: 5100, bottom: 5100 }]);
   const names = marks.flatMap((mark) => (mark.shape === 'label' ? [mark.text] : []));
-  assert.deepEqual(names, ['Downs', 'Maw']);
+  assert.deepEqual(names, ['Hollow', 'Maw']);
 });
 
 test('3D: a point far off the screen is not drawn, so no line runs out to it', () => {

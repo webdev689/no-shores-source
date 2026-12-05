@@ -1,4 +1,4 @@
-//! A hand-built chamber, one in every patrol's, sea's and Elite Dungeon: a block storey's whole room, as an arena is,
+//! A hand-built chamber, one in every sea's and Elite Dungeon: a block storey's whole room, as an arena is,
 //! built by hand by its block's style, a flooded chapel in the crypt, the halls and the sanctum, a mine's
 //! great pit in the mines and the chalk, a sunken ship in the caverns and a drowned gaol in the cells. It is laid on
 //! its own lane, after the arenas, on the block storey nearest the middle of the chain it fits: no great space's, not

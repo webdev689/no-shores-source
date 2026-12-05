@@ -26,7 +26,7 @@ export const FIXTURE = {
   greatBrazier: 6,
 } as const;
 
-/** A patrol's dungeon as `room_dungeon` answers it (crates/room-wasm/src/dungeon_door.rs): x east and y south from
+/** A node's dungeon as `room_dungeon` answers it (crates/room-wasm/src/dungeon_door.rs): x east and y south from
  *  its north-west corner, z up from its top storey's floor, every z absolute. `cells`, `ceilings` and `cellLooks`
  *  hold a plane of `columns` by `rows` for each storey, storey by storey. A cell is -2 rock, -1 corridor, -3 a
  *  flight's, -4 open air over the storey under it, or its room's number; a side is 0 east, 1 south, 2 west, 3 north; a
@@ -230,7 +230,7 @@ const ROCK_TOP_M = 12;
 type RoomModule = WebAssembly.Module | WebAssembly.Instance;
 
 /** Each room module's door, kept, and the dungeons it has laid: the prompt names a dungeon before the trip lays it,
- *  and a patrol has three, so each is laid once by each module, whose rules may lay it otherwise. */
+ *  so each is laid once by each module, whose rules may lay it otherwise. */
 const doors = new WeakMap<RoomModule, ReturnType<typeof startRoomDoor>>();
 const laidBy = new WeakMap<RoomModule, Map<string, DungeonLayout>>();
 

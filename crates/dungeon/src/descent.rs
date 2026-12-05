@@ -495,7 +495,7 @@ pub(crate) fn plan_blocks(
     plans
 }
 
-/// Whether a style is one of the six the patrols, the sea and the Elite Dungeons lay, not the chalk.
+/// Whether a style is one of the six of `STYLES`, not the chalk.
 fn deep(style: &Style) -> bool {
     crate::STYLES.iter().any(|each| each.key == style.key)
 }

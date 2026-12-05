@@ -218,7 +218,7 @@ test('a found cove is inked a small ring and an isle a wider ring with a tower, 
 test('a place the quest names is ringed round its mark, and a node the quest names is its ring alone', () => {
   const arcs = (kind: string, quest: boolean) => {
     const { painter, calls } = recorder();
-    const letters = [{ text: 'Saltgrass Downs', x: 100, y: 100, kind, chosen: false, side: null, quest }];
+    const letters = [{ text: 'The Hollow', x: 100, y: 100, kind, chosen: false, side: null, quest }];
     paintLettering(painter, { width: 800, height: 500 }, { x: 0, y: 0 }, 1, {
       letters,
       ship: null,

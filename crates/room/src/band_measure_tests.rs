@@ -169,7 +169,7 @@ fn row(name: &str, (felled, given_up, seconds): (usize, usize, f64)) {
 #[ignore = "a measurement, printed by hand in release"]
 fn measure_the_pace() {
     eprintln!("| Clear | Foes felled | Given up | Seconds | Seconds a foe |");
-    for key in ["saltgrass-downs", "highwater-fells", "whitewind-tundra"] {
+    for key in ["hollow", "highwater-fells", "whitewind-tundra"] {
         for number in 0..crate::test_dungeons::DRAWN {
             let Some(mut room) = crate::test_dungeons::shared(key, number, Some((1, 1))) else { continue };
             row(&format!("Dungeon ({key} {number})"), clear_all(&mut room));

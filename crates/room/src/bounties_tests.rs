@@ -80,8 +80,6 @@ fn a_node_gathered_and_a_dungeon_cleared_count_on_the_island_the_room_stands_on(
     fell_post(&mut dungeon, post);
     assert_eq!([4, 5].map(|place| count(&dungeon, delver, place)), [Some(1), Some(1)]);
     assert_eq!(count(&dungeon, unkept, 4), Some(0), "a clear counts as it pays, for those the room keeps");
-    let downs = |player| gear::triumphs::progress_of(&dungeon.players[&player].character, "under-the-downs");
-    assert_eq!(downs(delver), 0, "a Saltgrass Downs dungeon counts no more: Underbough's forest's do");
     room.set_island("glade");
     assert_eq!(room.island, None, "no island's continent");
 }

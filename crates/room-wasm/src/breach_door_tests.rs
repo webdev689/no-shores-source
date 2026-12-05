@@ -54,7 +54,6 @@ fn a_run_opens_from_its_ask_at_either_tier_and_sends_each_player_its_breach() {
         assert_eq!(progress, json!({ "tier": tier, "encounter": 1 }));
     }
     assert!(!open_breach(&ask("highwater-fells", 0)), "no Breach's gate there");
-    assert!(!open_breach(&ask("saltgrass-downs", 0)), "nor in the Downs, whose module is scenery");
     assert!(!open_breach(&ask("underbough", 2)), "no third tier");
     assert!(!open_breach(b"not an ask"));
 }

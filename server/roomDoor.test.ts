@@ -513,14 +513,14 @@ test('the Test Ground’s room lays out its stall and nodes, and sends each play
 
 test('an Elite Dungeon’s node opens from its file, and its runs from their asks', () => {
   const room = startRoomDoor(compiled);
-  const patrol = JSON.parse(nodeFile().text) as Record<string, unknown>;
+  const base = JSON.parse(nodeFile().text) as Record<string, unknown>;
   const ring = [
     [-800, -800],
     [800, -800],
     [800, 800],
     [-800, 800],
   ];
-  const elite = { ...patrol, id: 'krakens-grotto', kind: 'dungeon', ring, bounds: [-900, -900, 900, 900] };
+  const elite = { ...base, id: 'krakens-grotto', kind: 'dungeon', ring, bounds: [-900, -900, 900, 900] };
   assert.equal(room.openNode(JSON.stringify(elite)), true);
   assert.equal(room.joinAt(1), 0, 'no such entrance');
   const player = room.joinAt(0);

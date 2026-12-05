@@ -23,7 +23,7 @@ pub struct Story {
 }
 
 impl Story {
-    /// One kept before the story was: past the prologue, so no one who played before it is shut out of the patrols.
+    /// One kept before the story was: past the prologue, so no one who played before it is shut out of what it opens.
     #[must_use]
     pub fn kept_before() -> Self {
         Self { prologue: true, ..Self::default() }

@@ -69,7 +69,7 @@ test('a node is landed at from the sea at any tier the voyage set out at, its sh
   assert.equal(arrives('node-tidewall', 'sea', null, reach()), false, 'no ship the sea kept');
   assert.equal(arrives('node-tidewall', 'sea', OFF_COAST, { ...reach(), locked: true }), false, 'an island not named');
   assert.equal(arrives('node-tidewall', 'sea--abyss', OFF_COAST, reach()), false, 'no sea sails at Abyss');
-  assert.equal(arrives('node-tidewall', 'node-saltgrass-downs', OFF_COAST, reach()), false, 'not from the sea');
+  assert.equal(arrives('node-tidewall', 'node-hollow', OFF_COAST, reach()), false, 'not from the sea');
   assert.equal(arrives('node-tidewall', 'sea', OFF_COAST, null), false, 'a node the index does not list');
   assert.equal(arrives('node-sunspire-social', 'sea', OFF_COAST, reach()), true, 'one room each tier');
   assert.equal(arrives('node-sunspire-social', 'sea', FAR_OFF, reach()), false);
@@ -91,7 +91,7 @@ test('a run is entered from its node’s room, and left back into it at its seas
   assert.equal(arrives('node-krakens-grotto--run-k3j4h5g6', 'node-krakens-grotto--abyss', null, null), true);
   assert.equal(arrives('node-krakens-grotto--abyss--run-k3j4h5g6', 'node-krakens-grotto--abyss', null, null), true);
   assert.equal(arrives('node-krakens-grotto--abyss--run-k3j4h5g6', 'node-krakens-grotto', null, null), true);
-  assert.equal(arrives('node-krakens-grotto--abyss--run-k3j4h5g6', 'node-saltgrass-downs', null, null), false);
+  assert.equal(arrives('node-krakens-grotto--abyss--run-k3j4h5g6', 'node-hollow', null, null), false);
   assert.equal(arrives('node-krakens-grotto--run-k3j4h5g6', 'node-krakens-grotto--run-a1b2c3d4', null, null), false);
   // Out again, at the seas the run was gone into at.
   assert.equal(arrives('node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6', null, reach()), true);
@@ -99,9 +99,9 @@ test('a run is entered from its node’s room, and left back into it at its seas
   assert.equal(arrives('node-saltworm-warrens--abyss', week, null, reach()), true);
   assert.equal(arrives('node-saltworm-warrens', week, null, reach()), false, 'never to other seas');
   assert.equal(arrives('node-tidewall', 'node-krakens-grotto--run-k3j4h5g6', null, reach()), false);
-  // A patrol zone has no dungeon: a numbered dungeon's room is no place at all.
-  assert.equal(arrives('node-saltgrass-downs--dungeon-1', 'node-saltgrass-downs', null, null), false);
-  assert.equal(arrives('node-saltgrass-downs', 'node-saltgrass-downs--dungeon-1', null, reach()), false);
+  // A node has no numbered dungeon: such a room is no place at all.
+  assert.equal(arrives('node-hollow--dungeon-1', 'node-hollow', null, null), false);
+  assert.equal(arrives('node-hollow', 'node-hollow--dungeon-1', null, reach()), false);
 });
 
 test('a playlist’s run is launched from the sea, from beside any port, and left back to it', () => {
@@ -164,10 +164,10 @@ test('a player stands out of an entrance only as they come out of its dungeon or
   assert.equal(cameOutOf('node-saltworm-warrens--abyss', week, 0), true);
   assert.equal(cameOutOf('node-saltworm-warrens--abyss', week, 1), false, 'another door');
   assert.equal(cameOutOf('node-saltworm-warrens', week, 0), false, 'at other seas');
-  assert.equal(cameOutOf('node-saltgrass-downs', 'node-saltgrass-downs--dungeon-0', 0), false, 'a patrol has none');
-  assert.equal(cameOutOf('node-saltgrass-downs', 'node-saltgrass-downs', 0), false, 'a rejoin is an ordinary join');
-  assert.equal(cameOutOf('node-saltgrass-downs', 'sea', 0), false);
-  assert.equal(cameOutOf('node-saltgrass-downs', null, 0), false, 'a player not kept');
+  assert.equal(cameOutOf('node-hollow', 'node-hollow--dungeon-0', 0), false, 'a node has none');
+  assert.equal(cameOutOf('node-hollow', 'node-hollow', 0), false, 'a rejoin is an ordinary join');
+  assert.equal(cameOutOf('node-hollow', 'sea', 0), false);
+  assert.equal(cameOutOf('node-hollow', null, 0), false, 'a player not kept');
   assert.equal(cameOutOf('node-krakens-grotto', 'node-krakens-grotto--run-k3j4h5g6', 0), true, 'its one entrance');
   assert.equal(cameOutOf('node-krakens-grotto--run-k3j4h5g6', 'node-krakens-grotto', 0), false, 'no door inside');
 });
@@ -392,16 +392,16 @@ test('a character comes back on foot to the social space it last stood in, from 
     layout.continents,
     'underbough',
   );
-  // Gone from Underbough to one of its company in the Downs, then logged out there: it logs back in to Underbough.
-  const downs = 'node-saltgrass-downs';
-  assert.equal(arrives('node-underbough', downs, null, town, null, 'underbough'), true, 'where it last stood');
+  // Gone from Underbough to one of its company at another node, then logged out there: it logs back in to Underbough.
+  const away = 'node-hollow';
+  assert.equal(arrives('node-underbough', away, null, town, null, 'underbough'), true, 'where it last stood');
   assert.equal(
-    arrives('node-underbough', downs, null, town, null, 'overlook-social'),
+    arrives('node-underbough', away, null, town, null, 'overlook-social'),
     false,
     'it last stood in Overlook',
   );
-  assert.equal(arrives('node-underbough', downs, null, town), false, 'it never stood in a social space');
-  assert.equal(arrives('node-underbough--elite', downs, null, town, null, 'underbough'), false, 'only its own room');
+  assert.equal(arrives('node-underbough', away, null, town), false, 'it never stood in a social space');
+  assert.equal(arrives('node-underbough--elite', away, null, town, null, 'underbough'), false, 'only its own room');
   // A guild outpost's site is no social space, though its room keeps where a body last stood as one does: it is
   // entered by its own ways alone.
   const outpost = reachOf(
@@ -432,7 +432,7 @@ test("a region's dungeon's run is entered from the sea alone, its ship off that 
   assert.equal(arrives(run, 'sea', beacon, island), true, 'off the Beacon Shore');
   assert.equal(arrives(run, 'sea', weirlands, island), false, 'off another region');
   assert.equal(arrives(run, 'sea', [beacon[0], beacon[1] - 200_000], island), false, 'out of reach of the island');
-  assert.equal(arrives(run, 'node-saltgrass-downs', beacon, island), false, 'from a node');
+  assert.equal(arrives(run, 'node-hollow', beacon, island), false, 'from a node');
   assert.equal(arrives(run, null, beacon, island), false, 'from nowhere');
   assert.equal(arrives(run, run, null, island), true, 'back into it');
   assert.equal(arrives(run, 'sea', beacon, { ...island, locked: true }), false, 'an island not yet named');
@@ -443,15 +443,15 @@ test('a story mission’s run is entered from the town it is begun from and left
   assert.ok(MISSIONS.find((mission) => mission.id === 'mission-1')?.live, 'every player walks it');
   assert.equal(arrives(run, town, null, null), true, 'in from its town');
   assert.equal(arrives(town, run, null, null), true, 'out to it');
-  assert.equal(arrives(run, 'node-saltgrass-downs', null, null), false, 'from no other place');
-  assert.equal(arrives('node-saltgrass-downs--mission-1--run-k3j4h5g6', 'node-saltgrass-downs', null, null), false);
+  assert.equal(arrives(run, 'node-hollow', null, null), false, 'from no other place');
+  assert.equal(arrives('node-hollow--mission-1--run-k3j4h5g6', 'node-hollow', null, null), false);
   const mouth = mouthOf('underbough', 'mission-1') ?? NaN;
   assert.equal(cameOutOf(town, run, mouth), true, 'out under the gate, its mouth');
   assert.equal(cameOutOf(town, run, mouth + 1), false, 'not by the next mission’s');
 });
 
 test('a character comes into each place with its ammunition full, but not by a dungeon’s door nor on a rejoin', () => {
-  const patrol = 'node-saltgrass-downs';
+  const land = 'node-hollow';
   // A mission's run begun at its town's gate (its test run), an Elite Dungeon's door at Normal and at Elite, a guild's
   // Delve Gate, the Breach's gate in its town.
   const guild = 'node-oakfast-landing--guild-0a1b2c3d4e5f60718293a4b5c6d7e8f9';
@@ -473,15 +473,15 @@ test('a character comes into each place with its ammunition full, but not by a d
   assert.equal(fillsAmmo(cave, 'isle-8-0000000000000001'), true, 'in from another island');
   assert.equal(fillsAmmo(isle, 'sea'), true, 'ashore on the island');
   // Every other way is an arrival: a gate to the next zone, the sea, the Throat.
-  assert.equal(fillsAmmo(patrol, 'node-highwater-fells'), true, 'through a gate');
-  assert.equal(fillsAmmo(patrol, 'sea'), true, 'ashore');
-  assert.equal(fillsAmmo('sea', patrol), true, 'to sea');
+  assert.equal(fillsAmmo(land, 'node-highwater-fells'), true, 'through a gate');
+  assert.equal(fillsAmmo(land, 'sea'), true, 'ashore');
+  assert.equal(fillsAmmo('sea', land), true, 'to sea');
   const throat = 'node-saltworm-warrens--worms-throat--run-k3j4h5g6';
   assert.equal(fillsAmmo(throat, 'node-saltworm-warrens--elite--run-k3j4h5g6'), true, 'through the wall');
   assert.equal(fillsAmmo('node-saltworm-warrens--elite--run-k3j4h5g6', 'sea'), true, 'a run begun at sea');
-  assert.equal(fillsAmmo(patrol, null), true, 'a character no room held before');
+  assert.equal(fillsAmmo(land, null), true, 'a character no room held before');
   // A rejoin keeps it as it was.
-  for (const room of [patrol, 'node-krakens-grotto--run-k3j4h5g6', 'sea'])
+  for (const room of [land, 'node-krakens-grotto--run-k3j4h5g6', 'sea'])
     assert.equal(fillsAmmo(room, room), false, room);
 });
 

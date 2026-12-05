@@ -5,7 +5,7 @@ import { layoutMarks } from './layoutDrawing.ts';
 import { Labels, type Project } from './screenMarks.ts';
 
 const FOLD: LayoutMarks = {
-  id: 'downs',
+  id: 'hollow',
   kind: 'mission',
   name: 'Fold',
   ring: [

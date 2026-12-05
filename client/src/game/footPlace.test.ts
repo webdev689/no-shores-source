@@ -31,7 +31,7 @@ test("a guest lands in the room of the outpost of their companion's guild; anyon
   assert.deepEqual(await outpostJoined(site, null), { guild: null, own: false }, "a companion's wild site");
   assert.deepEqual(await outpostJoined(site), { guild: mine, own: true });
   assert.deepEqual(await outpostJoined(site, mine), { guild: mine, own: true });
-  assert.equal(await outpostJoined({ id: 'saltgrass-downs', kind: 'field' } as NodeInfo, theirs), null);
+  assert.equal(await outpostJoined({ id: 'hollow', kind: 'field' } as NodeInfo, theirs), null);
   const context = { rooms: (name: string) => `wss://rooms/${name}` } as unknown as FootContext;
   assert.equal(
     nodeAddress(context, site, 'elite', undefined, theirs),

@@ -152,8 +152,8 @@ fn a_bow_kill_in_underboughs_forest_counts_only_as_an_aimed_shot() {
     assert!(!character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: false }));
     assert!(!character.toward_bounties(Toward::ForestDowned { forest: "tollhaven", weapon: bow, aimed: true }));
     assert!(
-        !character.toward_bounties(Toward::Downed { node: "saltgrass-downs", weapon: bow, aimed: true }),
-        "nor the Downs"
+        !character.toward_bounties(Toward::Downed { node: "hollow", weapon: bow, aimed: true }),
+        "nor in another node"
     );
     assert!(character.toward_bounties(Toward::ForestDowned { forest: "underbough", weapon: bow, aimed: true }));
 }

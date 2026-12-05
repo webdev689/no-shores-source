@@ -21,7 +21,7 @@ fn sample() -> LoreDef {
                     { "id": "beacon", "title": "The Beacon", "found": { "kind": "quest", "quest": "stormcallers-quest", "task": "search-the-dead" } }
                 ] },
                 { "id": "second", "category": "storm", "chapters": [
-                    { "id": "barns", "found": { "kind": "place", "node": "saltgrass-downs", "place": "The Tithe Barns", "bearing": 90, "at": 4 } }
+                    { "id": "barns", "found": { "kind": "place", "node": "hollow", "place": "The Old Barns", "bearing": 90, "at": 4 } }
                 ] }
             ]
         }"#,
@@ -43,8 +43,7 @@ fn chapters_are_numbered_book_by_book_in_the_files_order_and_keyed_by_book_and_c
     assert_eq!(sample.number_of("second/barns"), Some(2));
     assert_eq!(sample.key_at(1).as_deref(), Some("first/beacon"));
     assert_eq!((sample.number_of("first/none"), sample.key_at(3)), (None, None));
-    let place =
-        Found::Place { node: "saltgrass-downs".into(), place: "The Tithe Barns".into(), bearing: 90.0, at: 4.0 };
+    let place = Found::Place { node: "hollow".into(), place: "The Old Barns".into(), bearing: 90.0, at: 4.0 };
     assert_eq!(sample.chapters().nth(2).map(|(_, found)| found.clone()), Some(place));
 }
 
@@ -69,7 +68,7 @@ fn a_file_that_names_what_is_not_there_says_so_line_by_line() {
     assert!(problems.iter().any(|said| said.contains("has no chapter")), "{problems:?}");
     let mut placed = sample();
     placed.books[1].chapters[0].found =
-        Found::Place { node: "saltgrass-downs".into(), place: String::new(), bearing: 0.0, at: 1.0 };
+        Found::Place { node: "hollow".into(), place: String::new(), bearing: 0.0, at: 1.0 };
     assert_eq!(placed.problems().len(), 1, "a place with no name");
     let mut empty = sample();
     empty.categories.push(gear_category("bare"));

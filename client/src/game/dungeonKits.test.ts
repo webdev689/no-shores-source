@@ -116,7 +116,7 @@ test('kitHash is FNV-1a over the dungeon’s name, the cell and the salt, then f
 test('a cell’s variant, its turn and its draw are each its own: no salt’s low bits follow another’s', () => {
   let [drawn, variantA] = [0, 0];
   const turns = [0, 0, 0, 0];
-  for (const name of ['The Crypt of the Saltgrass Downs', 'The Halls of the Sunken Fen'])
+  for (const name of ['The Crypt of the Hollow', 'The Halls of the Sunken Fen'])
     for (let cell = 0; cell < 4000; cell++) {
       if (kitHash(name, cell, 'floor.draw') % 4 !== 0) continue;
       drawn++;

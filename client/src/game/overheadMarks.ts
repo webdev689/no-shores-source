@@ -151,7 +151,7 @@ export const keeperLit = (gear: GearState | null, kind: string, waits: (counter:
  *  over its keeper's crown while the keeper stands there (the bounty board over its gable), lit while `speak` says a
  *  quest step asks to speak with its keeper or, the Postmaster's, while letters wait; Shape over his while he is here;
  *  each chapter of the lore lying here for them (its gear's `loreHere`) as a book floating over where it lies; and
- *  each of a patrol's dungeon entrances over its door's lintel, once `props` gives its model's
+ *  each of a node's dungeon entrances over its door's lintel, once `props` gives its model's
  *  door: `entrances`, the room's word on them, which comes alone too, where the page holds no gear; else its gear's
  *  `dungeons`. */
 export function markedHere(

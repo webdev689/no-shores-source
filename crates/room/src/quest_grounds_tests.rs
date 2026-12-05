@@ -1,6 +1,6 @@
 //! Every quest's group, stood in full in its node as the bake lays it, even where its place's middle stands off the
-//! mesh. The bake runs here over the first landmass, whose patrol areas hold every quest's groups, so this needs no
-//! files the bake wrote.
+//! mesh. The bake runs here over the first landmass, whose nodes hold every quest's groups, so this needs no files
+//! the bake wrote.
 
 use super::*;
 use crate::{Floor, Section};

@@ -4,9 +4,9 @@ import { nodeText } from './footGround.ts';
 import type { NodeInfo } from './worldData.ts';
 
 const NODE: NodeInfo = {
-  id: 'saltgrass-downs',
+  id: 'hollow',
   kind: 'field',
-  name: 'Saltgrass Downs',
+  name: 'The Hollow',
   continent: 'continent-1',
   ring: [
     [0, 0],

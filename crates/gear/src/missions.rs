@@ -252,7 +252,6 @@ mod tests {
         assert_eq!((second.land.as_deref(), second.fights.len()), (Some("tollhaven"), 4), "four fights in a harbour");
         assert!(second.storeys.is_empty(), "laid on land, it lays no storeys");
         assert!(first.live && second.live, "every player walks the story's first two");
-        assert_eq!(of_node("saltgrass-downs").count(), 0);
         assert_eq!(of_node("underbough").count(), 11, "the story's two and the houses' nine, all begun at its gate");
         assert_eq!(of_node("underbough").filter(|mission| mission.house.is_some()).count(), 9, "three a house");
     }

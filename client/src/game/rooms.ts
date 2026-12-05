@@ -59,7 +59,7 @@ export function accountOf(
 }
 
 /** The difficulty a node's room stands at on a voyage's: a social space is one for everyone, and an outpost site its
- *  guild's, at Normal whatever it is; a patrol, mission, dungeon or boss stands at the voyage's own. */
+ *  guild's, at Normal whatever it is; a mission, dungeon, boss or any other node stands at the voyage's own. */
 export function roomSeas(node: { readonly kind: string }, difficulty: Difficulty): Difficulty {
   return node.kind === 'social' || node.kind === 'outpost' ? 'normal' : difficulty;
 }

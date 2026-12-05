@@ -40,7 +40,7 @@ pub struct ForestCache {
     pub past: u32,
 }
 
-/// What a step counts: a foe brought down in a patrol node (with a weapon of that kind, and an aimed shot, if it
+/// What a step counts: a foe brought down in a node (with a weapon of that kind, and an aimed shot, if it
 /// says); a word with a keeper or a house's leader at their counter (`talk`, and `bring` once the pieces are held);
 /// the Waking won; a place of a node reached under a thunderstorm; wreckage scavenged on different sea islands; a
 /// counter landed after a perfect dodge; a boarding won with the colours cut and no fall; the step's pieces gathered;
@@ -94,7 +94,7 @@ pub struct Step {
     pub count: u32,
     #[serde(default)]
     pub weapon: Option<Kind>,
-    /// A fell's patrol node, or the node of a storm's place.
+    /// A fell's node, or the node of a storm's place.
     #[serde(default)]
     pub node: Option<String>,
     #[serde(default)]

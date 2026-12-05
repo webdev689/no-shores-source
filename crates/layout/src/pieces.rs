@@ -325,7 +325,7 @@ pub fn fire(kit: &mut Kit, at: [f64; 2], across: f64) {
 /// How far apart the wilds' cover is set round its ring, and an arena's, metres.
 const COVER_APART_M: [f64; 2] = [10.0, 8.0];
 
-/// Open ground where public events are fought, or the arena an instance ends in: outcrops and broken walls in a
+/// Open ground with rocks for cover, or the arena an instance ends in: outcrops and broken walls in a
 /// loose ring for cover, set ten metres apart round it (eight in an arena) and a share left out, round a standing
 /// stone that marks the middle. An arena's ring is closer and more whole.
 fn ground_of_battle(kit: &mut Kit, area: &Area, arena: bool) {

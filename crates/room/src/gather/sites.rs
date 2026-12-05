@@ -1,7 +1,7 @@
 //! Where each room's nodes stand: a sea island's are its own trees, rocks and shrubs (`isle::nodes`), and a block of
 //! Explore's forest its tract's own trees and ferns, chosen as an island's are, and its pond where it holds one; a
 //! dungeon's are veins of ore against its walls and its water landmarks' water, or a pool against its walls where it
-//! has none; and a patrol's and the Test Ground's are a resource's piles where their layouts stand
+//! has none; and the Test Ground's are a resource's piles where its layout stands
 //! them, each worked by the skill whose material its resource is.
 
 use super::{Look, MaterialNode, Nodes};

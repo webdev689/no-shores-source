@@ -96,7 +96,7 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     const [isle, land] = [islesView.groundAt(x, y), scene.groundAt(x, y)];
     return isle === null ? land : land === null ? isle : Math.max(isle, land);
   };
-  // The ways onto foot into a dungeon, a Breach's run, a mission's run on land and a patrol zone, as `goInto` goes.
+  // The ways onto foot into a dungeon, a Breach's run, a mission's run on land and a node, as `goInto` goes.
   const intoDungeon: TripGame['intoDungeon'] = (...into) => goInto(() => enterDungeon(footContext, ...into));
   const intoBreach = (into: Parameters<typeof enterBreachRun>[1]) => goInto(() => enterBreachRun(footContext, into));
   const intoLandRun = (into: Parameters<typeof enterLandRun>[1]) => goInto(() => enterLandRun(footContext, into));

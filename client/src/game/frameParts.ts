@@ -83,7 +83,7 @@ export interface FrameParts {
   readonly world: Parameters<MusicDirector['onFoot']>[0];
   readonly music: MusicDirector;
   readonly ambience: Ambience;
-  /** A patrol's dungeon entrances among the land's drawers, and a dungeon drawn as its own scene. */
+  /** A node's dungeon entrances among the land's drawers, and a dungeon drawn as its own scene. */
   readonly dungeons: DungeonDrawers;
   /** What a frame on foot heeds first (`startActivities`): true when the room's gate sent the player away, and nothing
    *  more of the place is drawn. */

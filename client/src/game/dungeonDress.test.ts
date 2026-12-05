@@ -139,9 +139,9 @@ test("an Elite Dungeon's arenas hang their seals' banners and inlay their sigils
     assert.ok(Math.min(...heights) - (elite.floors?.[room.storey ?? 0] ?? 0) > 2.5, 'over head height');
   }
   assert.ok(cornersOf(model, [COLOUR.gold, 0]).length > 0, 'the marks worked in gold');
-  const patrol = askLayout(roomModule, { seed: 3, style: 'crypt', name: '' });
-  assert.ok((patrol.murals?.length ?? 0) + (patrol.relics?.length ?? 0) > 0, 'a dungeon dressed');
+  const crypt = askLayout(roomModule, { seed: 3, style: 'crypt', name: '' });
+  assert.ok((crypt.murals?.length ?? 0) + (crypt.relics?.length ?? 0) > 0, 'a dungeon dressed');
   const dressed = meshBuilder();
-  for (const plane of storeyPlanes(patrol)) layDress(dressed, plane);
+  for (const plane of storeyPlanes(crypt)) layDress(dressed, plane);
   assert.ok(dressed.model().positions.length > 0, 'and drawn');
 });

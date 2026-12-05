@@ -1,5 +1,5 @@
 //! Each Atheric quest driven from its start to its Atheric through the rooms that play it (a reliquary's piece by its
-//! drop alone, as no room stands one): the Waking's fill, a keeper's word at their counter, a patrol node's kills by
+//! drop alone, as no room stands one): the Waking's fill, a keeper's word at their counter, a forest's kills by
 //! aimed arrows, a storm over a place, the sea's sinkings and flotsam, islands scavenged, a boarding won, an Elite
 //! run's Boss at Elite, a reliquary's drop and an Abyss Playlist's Tenets. Where a count runs long,
 //! the character starts just short of the step's number and the last ones are driven through the room. The sea's and
@@ -136,7 +136,7 @@ fn waking(character: &Character, seed: u64) -> Character {
     of(&room, player)
 }
 
-/// A foe killed by an arrow loosed from the player's bow, aimed or not, in a patrol node's room.
+/// A foe killed by an arrow loosed from the player's bow, aimed or not, in a node's room.
 fn arrow_kill(room: &mut Room, player: PlayerId, aimed: bool) {
     arrow_kill_at(room, player, aimed, [0.0, 0.0]);
 }

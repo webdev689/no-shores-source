@@ -103,7 +103,7 @@ export function startFrames(parts: FrameParts, playing: Playing): void {
       figures,
       fight,
     );
-    // A patrol's dungeon entrances stand with the land, before the fight's blood and the figures.
+    // A node's dungeon entrances stand with the land, before the fight's blood and the figures.
     return entrances ? [entrances, ...drawn] : drawn;
   };
 

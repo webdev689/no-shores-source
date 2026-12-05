@@ -250,7 +250,7 @@ test('the sea fight hook says why it did nothing: not at sea, or a room module w
   assert.match(shipped.said[0] ?? '', /__qaFight: this room module has no picture door/);
 });
 
-test("the doors hook gives each of a patrol's entrances' doors as the room gave them, through doorOf", () => {
+test("the doors hook gives each of a node's entrances' doors as the room gave them, through doorOf", () => {
   // The mound 43601's door: a quad on its south face, 1 m wide and 2 m tall, looking south.
   const door = { a: [-0.5, 0, 2], b: [-0.5, 2, 2], c: [0.5, 2, 2], n: [0, 0, 1] };
   const props = { 43601: { doors: [door] } } as unknown as PropTable;

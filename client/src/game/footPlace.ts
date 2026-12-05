@@ -40,7 +40,7 @@ import type { MapMarks } from '../heldmap/landSheet.ts';
 /** What a node on foot needs of the game: the movement rules, the land's worker, the player, the forge's cards, the
  *  rooms (null offline), the room's compiled module, the ground as drawn (to hold the camera over it), the foes to
  *  ask a room playing alone for (none but under `npm run dev`), the session's token the rooms keep the player's
- *  character by (null for none), read as each room connects, and the ways into a patrol's dungeons and out. */
+ *  character by (null for none), read as each room connects, and the ways into a node's dungeons and out. */
 export interface FootContext {
   readonly movement: MovementRules;
   readonly land: LandWorker;
@@ -159,7 +159,7 @@ export interface Heard {
   readonly asks: boolean;
 }
 
-/** A room joined: its link, what is seen to stand in the place, the patrol's node file's text, the dungeon, the
+/** A room joined: its link, what is seen to stand in the place, the node file's text, the dungeon, the
  *  seas the room stands at, and at an outpost site whose outpost's room it is; in a Breach's run, the run, and the
  *  ground its blocks give in place of the land's; at a Breach's gate, the run its zone was joined for. */
 export interface Opened {
@@ -177,7 +177,7 @@ export interface Opened {
   readonly roof?: (x: number, y: number) => number | null;
 }
 
-/** What the room last said of the player's gear (online), of a patrol's entrances, and of a dungeon's cache and
+/** What the room last said of the player's gear (online), of a node's entrances, and of a dungeon's cache and
  *  encounters. */
 export interface Held {
   gear: GearState | null;

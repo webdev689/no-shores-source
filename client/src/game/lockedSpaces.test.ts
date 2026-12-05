@@ -26,7 +26,7 @@ test('only the listed cities’ social spaces open: Overlook’s; the rest of ev
   assert.deepEqual([...OPEN_SOCIAL_SPACES], ['overlook']);
   for (const city of OPEN_SOCIAL_SPACES) assert.equal(socialLocked(`${city}-social`), false, city);
   assert.equal(socialLocked('cairnwatch-social'), true);
-  assert.equal(socialLocked('cairnwatch-patrol-1'), false, 'the rest of a locked city’s island is open');
+  assert.equal(socialLocked('cairnwatch-dunes'), false, 'the rest of a locked city’s island is open');
 });
 
 test('a locked social space says "Opens later" in the island’s panel and cannot be landed at', () => {
@@ -57,16 +57,16 @@ test('a page asked to start in a locked social space starts in Overlook instead'
   });
 });
 
-test('a page asked to start in a locked patrol, played alone, is refused it as the server refuses it', () => {
+test('a page asked to start in a locked node, played alone, is refused it as the server refuses it', () => {
   const world = {
     cities: [],
     nodes: [
-      { id: 'tidewall-patrol', kind: 'field', name: 'Tidewall', continent: 'continent-2', locked: true },
-      { id: 'saltgrass-downs', kind: 'field', name: 'Saltgrass Downs', continent: 'continent-1', locked: false },
+      { id: 'tidewall-ruin', kind: 'mission', name: 'Tidewall Ruin', continent: 'continent-2', locked: true },
+      { id: 'hollow', kind: 'mission', name: 'The Hollow', continent: 'continent-1', locked: false },
     ],
   } as unknown as WorldData;
-  assert.equal(arrivalAt(world, 'tidewall-patrol'), null, 'its pass is not done');
-  assert.equal(arrivalAt(world, 'saltgrass-downs')?.node, 'saltgrass-downs', 'an open one');
+  assert.equal(arrivalAt(world, 'tidewall-ruin'), null, 'its pass is not done');
+  assert.equal(arrivalAt(world, 'hollow')?.node, 'hollow', 'an open one');
 });
 
 test('of the locked social spaces only the two other ports’ say "Opens later"; a desolate city’s is listed nowhere', () => {

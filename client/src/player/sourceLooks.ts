@@ -23,7 +23,7 @@ export const SOURCES: readonly SourceLooks[] = looks.sources;
 /** The set name of a Normal piece, the world's clothes or a plain weapon. */
 export const NORMAL_SET: string = looks.normal;
 
-/** The world's: patrols, missions, the sea's fights, the smiths. */
+/** The world's: missions, the sea's fights, the smiths. */
 const WORLD = 0;
 /** Where a rolled Rare piece starts on the world's sets: chain, past its Magic leather and the thieves'. */
 const WORLD_RARE_FROM = 2;

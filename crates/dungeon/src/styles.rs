@@ -159,8 +159,8 @@ pub const STYLES: [Style; 6] = [
     },
 ];
 
-/// The chalk, which the second mission's way over is cut in: kept out of `STYLES` so no patrol's or the sea's draw
-/// takes it and every pinned dungeon stays where it is.
+/// The chalk, which the second mission's way over is cut in: kept out of `STYLES` so no sea's draw takes it and
+/// every pinned dungeon stays where it is.
 pub const CHALK_STYLE: Style = Style {
     key: "chalk",
     noun: "Chalk",

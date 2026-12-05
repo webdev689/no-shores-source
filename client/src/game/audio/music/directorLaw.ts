@@ -459,7 +459,7 @@ export function hear(memory: Memory, hearing: Hearing, seconds: number, songs: S
       : clock - lastDanger < TENSION_HOLD_S
         ? 'tension'
         : 'silent';
-  // On an island (a patrol zone, a dungeon), danger alone leaves room for silence (`ARRIVAL_HUSH_S`).
+  // On an island (its land, a dungeon), danger alone leaves room for silence (`ARRIVAL_HUSH_S`).
   const island = place.kind === 'island' && !breach;
   const ground = `${place.kind}:${'climate' in place ? place.climate : ''}:${hearing.below === true}`;
   const arrivedAt = ground === memory.ground ? memory.arrivedAt : clock;

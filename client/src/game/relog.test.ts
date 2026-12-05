@@ -27,7 +27,7 @@ const node = (id: string, kind: NodeInfo['kind'], locked = false): NodeInfo => (
 });
 const NODES = [
   node('overlook-social', 'social'),
-  node('saltgrass-downs', 'field'),
+  node('hollow', 'field'),
   node('sunspire-social', 'social', true),
   node('underbough', 'social'),
 ];
@@ -61,7 +61,7 @@ test('a social place arrives in its node, at its spot where the page kept one, a
     'online: its own spawns, the room stands them',
   );
   assert.equal(socialArrival({ kind: 'social', node: 'sunspire-social' }, NODES), null, 'locked');
-  assert.equal(socialArrival({ kind: 'social', node: 'saltgrass-downs' }, NODES), null, 'no social space');
+  assert.equal(socialArrival({ kind: 'social', node: 'hollow' }, NODES), null, 'no social space');
   assert.equal(socialArrival({ kind: 'social', node: 'rimeholt-social' }, NODES), null, 'not on this landmass');
 });
 

@@ -92,7 +92,7 @@ pub(crate) fn node_room(id: &str, places: &[(&str, [f64; 2], f64)]) -> Room {
 /// A character on a quest's task: pledged to its house (any, for the story's), every quest before it done.
 pub(crate) fn on_quest(quest: usize, task: usize) -> Character {
     let mut character = Character::starting();
-    // A quest is walked past the prologue, which a patrol's gate asks for.
+    // A quest is walked past the prologue, which an Elite Dungeon's gate asks for.
     character.story.prologue = true;
     // The story is walked from the pledge to any house, beside the house's quest.
     let story = defs().quests[quest].story;

@@ -22,10 +22,10 @@ import { RoomThread } from '../network/roomThread.ts';
 import { WORLD_CLOCK, roomNow } from '../sky/worldClock.ts';
 import type { NodeInfo } from './worldData.ts';
 
-const patrol: NodeInfo = {
-  id: 'saltgrass-downs',
+const hollow: NodeInfo = {
+  id: 'hollow',
   kind: 'field',
-  name: 'The Saltgrass Downs',
+  name: 'The Hollow',
   continent: 'continent-1',
   ring: [],
   spawns: [],
@@ -39,7 +39,7 @@ const props = {
     doors: [{ type: 2, a: [-1, 0, -2], b: [-1, 2, -2], c: [1, 2, -2], n: [0, 0, -1] }],
   },
 } as unknown as PropTable;
-const tomb: NodeInfo = { ...patrol, id: 'pearl-tomb', name: 'The Pearl Tomb', kind: 'dungeon' };
+const tomb: NodeInfo = { ...hollow, id: 'pearl-tomb', name: 'The Pearl Tomb', kind: 'dungeon' };
 
 /** The ways in and out, noting what was asked of them. */
 function noted(): Trips & { asked: string[] } {
@@ -76,7 +76,7 @@ test("inside, E by the exit door offers Leave; at an Elite Dungeon, an entrance'
   assert.equal(trips.asked[0], 'enter 0 The Pearl Tomb');
   assert.equal(tripAt(100, 110, outside, trips), null);
   const mission = { ...outside, node: { ...tomb, kind: 'mission' as const } };
-  assert.equal(tripAt(100, 104, mission, trips), null, 'a patrol or an Elite Dungeon only');
+  assert.equal(tripAt(100, 104, mission, trips), null, 'an Elite Dungeon only');
 });
 
 test("an Elite Dungeon's doors are named as they are heard, and wear its look, laid once for them all", () => {
@@ -98,10 +98,10 @@ test("an Elite Dungeon's doors are named as they are heard, and wear its look, l
 });
 
 test('a dungeon is played as a place named for itself, its one spawn its way in', () => {
-  const layout = { name: 'The Crypt of the Saltgrass Downs', columns: 2, rows: 1, cell: 3.2, arrival: { x: 1, y: 2 } };
-  const place = dungeonPlace(patrol, layout as unknown as DungeonLayout);
+  const layout = { name: 'The Crypt of the Hollow', columns: 2, rows: 1, cell: 3.2, arrival: { x: 1, y: 2 } };
+  const place = dungeonPlace(hollow, layout as unknown as DungeonLayout);
   assert.equal(place.kind, 'dungeon');
-  assert.equal(place.name, 'The Crypt of the Saltgrass Downs');
+  assert.equal(place.name, 'The Crypt of the Hollow');
   assert.deepEqual(place.spawns, [[1, 2]]);
   assert.deepEqual(place.ring[2], [6.4, 3.2]);
 });
@@ -155,7 +155,7 @@ test("a land room's word on the ships parked by its island and the traffic ships
 
 test('a room that is no run opens nothing alone', async () => {
   const heard = {} as Parameters<typeof openAlone>[3];
-  const room = 'node-saltgrass-downs--dungeon-0';
+  const room = 'node-hollow';
   await assert.rejects(openAlone({} as WebAssembly.Module, '', { number: 0, room }, heard), /no run a room opens/);
 });
 

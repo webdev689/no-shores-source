@@ -1,6 +1,6 @@
 //! The sea room under load, measured as the host drives it: each tick, then every player's snapshot cut for them, at
 //! 1, 8 and 16 players at sea among hostile ships, in one fight, and on boarded decks; and each quest's group standing
-//! in its patrol's room for the first time, its place's mesh baked then, from the bake's files; and the 18 Elite
+//! in its node's room for the first time, its place's mesh baked then, from the bake's files; and the 18 Elite
 //! Dungeons forged and opened. Run by hand, in release, to print the numbers (median, p99 and slowest milliseconds a
 //! tick, and bytes a player a tick; milliseconds an opening and a standing; the slowest forge and opening):
 //! `cargo test -p room-wasm --release load -- --ignored --nocapture`.
@@ -255,7 +255,7 @@ fn load_of_a_quests_groups_standing() {
 /// A character on a quest's task: pledged to its house, every quest before it done.
 fn on_quest(quest: usize, task: usize) -> gear::Character {
     let mut character = gear::Character::starting();
-    // A quest is walked past the prologue, which a patrol's gate asks for.
+    // A quest is walked past the prologue, which an Elite Dungeon's gate asks for.
     character.story.prologue = true;
     character.allegiance.pledge = gear::quests::quests().quests[quest].faction;
     character.quests.set_task(quest, task);

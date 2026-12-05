@@ -19,7 +19,7 @@ fn holders() -> Vec<Holder> {
     (0..12).map(|at| [f64::from(at) * 10.0, 100.0, f64::from(at) * 10.0 + 0.8, 100.8, 0.0, 0.8, 41_816.0]).collect()
 }
 
-/// A node's room on the Saltgrass Downs' island whose finds are the open land's, as a forest block lays its own: a
+/// A node's room on continent 1 whose finds are the open land's, as a forest block lays its own: a
 /// chest at each of the first four places and two containers searchable.
 fn open_land() -> (Room, PlayerId) {
     let ring = vec![[-300.0, -300.0], [300.0, -300.0], [300.0, 300.0], [-300.0, 300.0]];

@@ -92,7 +92,7 @@ fn every_elite_dungeon_lays_by_its_style_in_four_or_five_blocks_and_ends_at_a_bo
         assert_eq!(room.garrison[0].members[0].1, ::foes::Rank::Boss);
         assert_eq!(room.place, Some(gear::gate::Place::EliteDungeon));
     }
-    assert_eq!(elite_laid("saltgrass-downs"), None);
+    assert_eq!(elite_laid("hollow"), None);
 }
 
 #[test]

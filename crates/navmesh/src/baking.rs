@@ -1,5 +1,5 @@
 //! A navmesh baked a slice at a time, for a room that must not spend a whole bake in one tick (some 150 ms over a
-//! patrol's ground): a band of the ground's rows sampled a slice, then the solid voxelised, its open field, that
+//! node's ground): a band of the ground's rows sampled a slice, then the solid voxelised, its open field, that
 //! eroded, the links tried a few at a slice, the regions, the firing spots, the outlines, and the polys: each slice
 //! some 15 ms at most natively. Every slice does the same work in the same order as a bake at once, so the mesh is
 //! the same to the bit, however many ticks it is spread over.

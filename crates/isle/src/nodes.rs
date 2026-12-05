@@ -18,7 +18,7 @@ pub enum Growth {
 
 /// How many nodes of each an island holds, least and most, drawn evenly: as many as its dressing has room for.
 const COUNTS: [Count; 3] = [(Growth::Tree, 2, 3), (Growth::Rock, 1, 2), (Growth::Shrub, 1, 2)];
-/// How far apart two nodes stand at least, metres: trees grow in clumps, so not as far as a patrol's.
+/// How far apart two nodes stand at least, metres: trees grow in clumps, so not far.
 pub const NODES_APART_M: f64 = 12.0;
 /// How far from a node a body stands to work it, metres: a body's width off its piece, and a little more.
 pub const STAND_OFF_M: f64 = TUNING.radius + 0.25;

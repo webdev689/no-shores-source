@@ -79,8 +79,8 @@ pub fn set_ring(x: f64, y: f64, radius: f64) -> bool {
     })
 }
 
-/// Keeps a dungeon's ground for predicting a fighter without a room, from the JSON ask `room_dungeon` takes (a
-/// patrol's id and name and its number, an Elite Dungeon's place, a seed and a style, or a story mission's id), and
+/// Keeps a dungeon's ground for predicting a fighter without a room, from the JSON ask `room_dungeon` takes (an
+/// Elite Dungeon's place, a seed and a style, or a story mission's id), and
 /// its course: an Elite Dungeon's Ascents' pads and any gallery's balustrades, as its room stands them; a dungeon's
 /// jambs and pillars are its ground's own. Answers whether the ask was a dungeon.
 pub fn set_dungeon(text: &[u8]) -> bool {

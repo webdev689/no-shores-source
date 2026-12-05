@@ -71,7 +71,7 @@ test('arriving is silent, and a foe near turning alert brings in the tension of 
   assert.deepEqual(near.cue, { kind: 'family', family: 'wet', tune: 0 });
 });
 
-test('on arriving in a patrol zone or a dungeon, danger alone brings no music a moment; a blow brings the fight at once', () => {
+test("on arriving on an island's land or in a dungeon, danger alone brings no music a moment; a blow brings the fight at once", () => {
   const alert = { ...calm, foes: [foe({ alert: 3 })] };
   assert.equal(run([alert]).mood, 'silent', 'loaded among foes already alert');
   assert.equal(run(times(ARRIVAL_HUSH_S * 10 - 2, alert)).mood, 'silent');
@@ -113,7 +113,7 @@ test("a dungeon plays no calm piece: its ambience takes music's place out of a f
   const long = run(times(20 * 60 * 2, down), QUIET, 0.5);
   assert.deepEqual(long.memory.lastPieces, {}, 'twenty minutes underground and no piece');
   const playing = run(times(RESTS.island.least * 2 + 4, calm), QUIET, 0.5);
-  assert.ok(playing.memory.roaming, 'on the patrol a piece comes once its rest is over');
+  assert.ok(playing.memory.roaming, 'on the land a piece comes once its rest is over');
   assert.equal(run([down], playing.memory).memory.roaming, null, 'and ends going down');
 });
 

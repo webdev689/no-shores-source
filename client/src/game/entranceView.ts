@@ -1,5 +1,5 @@
-// A patrol's dungeon entrances drawn with the land: each its forged model, lifted and turned where it stands, in the
-// island's climate's pictures, through the city's own pipelines (lit by the sun, in its shadows and casting them).
+// An Elite Dungeon's node's entrances drawn with the land: each its forged model, lifted and turned where it stands, in
+// the island's climate's pictures, through the city's own pipelines (lit by the sun, in its shadows and casting them).
 import {
   CITY_BUFFER_USAGE,
   CITY_VIEW_BYTES,
@@ -206,7 +206,7 @@ export function releaseBook(drawn: BookDrawn): void {
 
 type Drawn = BookDrawn & { readonly mesh: MeshDrawn; readonly origin: readonly [number, number] };
 
-/** A patrol's entrances, set once its room has said where they stand. */
+/** A node's entrances, set once its room has said where they stand. */
 export class EntranceView implements Drawer {
   private readonly gpu: Gpu;
   private readonly pipelines: CityPipelines;

@@ -66,8 +66,8 @@ function glade(kind = 'outpost'): string {
   });
 }
 
-test("a node's room in the page stands its player at the landing zone chosen, as the servers do", () => {
-  const zone = [30, -20] as const;
+test("a node's room in the page stands its player at the spot asked, as the servers do", () => {
+  const spot = [30, -20] as const;
   const seen: { x: number; y: number }[] = [];
   const room = LocalRoom.openNode(
     compiled,
@@ -77,11 +77,11 @@ test("a node's room in the page stands its player at the landing zone chosen, as
       if (own) seen.push({ x: own.body.x, y: own.body.y });
     },
     false,
-    { at: [zone[0], zone[1]] },
+    { at: [spot[0], spot[1]] },
   );
   room.pump(2);
   const stood = seen.at(-1);
-  assert.ok(stood && Math.hypot(stood.x - zone[0], stood.y - zone[1]) < 2, `at the zone: ${JSON.stringify(stood)}`);
+  assert.ok(stood && Math.hypot(stood.x - spot[0], stood.y - spot[1]) < 2, `at the spot: ${JSON.stringify(stood)}`);
 });
 
 test('a room in the page that turns its player away does not open, as the servers’ room closes on them', () => {

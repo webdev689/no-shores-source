@@ -109,8 +109,8 @@ pub extern "C" fn room_none_kept(player: PlayerId) {
     });
 }
 
-/// Whether what a player's arrival in the next room is judged by (their dive and the lamps they lit) moved since this
-/// was last asked, on land (`Room::take_judged_move`): 1 if it did. Asking clears it. No dive moves at sea.
+/// Whether what a player's arrival in the next room is judged by (their trip's hub town, week and depths) moved since
+/// this was last asked, on land (`Room::take_judged_move`): 1 if it did. Asking clears it. None moves at sea.
 #[unsafe(no_mangle)]
 pub extern "C" fn room_judged_moved(player: PlayerId) -> u32 {
     let moved = with_open(|opened| match opened {

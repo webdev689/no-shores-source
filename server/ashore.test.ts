@@ -23,7 +23,7 @@ test('every room on land names its players to the one sea, at Normal, at its isl
     island: { continent: 'continent-1' },
     draws: true,
   });
-  assert.deepEqual(placeOf('node-saltgrass-downs--elite', reach(), null), {
+  assert.deepEqual(placeOf('node-hollow--elite', reach(), null), {
     seas: SEAS,
     island: { continent: 'continent-1' },
     draws: true,
@@ -47,7 +47,7 @@ test('every room on land names its players to the one sea, at Normal, at its isl
   // ships seen at sea, but is sent none.
   assert.equal(placeOf('node-krakens-grotto--run-a1b2c3d4', reach(), null)?.draws, false);
   assert.equal(placeOf('sea-dungeon-continent-1-crypt-0000002a', null, { id: 7, seed: '42' })?.draws, false);
-  assert.equal(placeOf('node-saltgrass-downs', null, null), null, 'a node whose island is unknown');
+  assert.equal(placeOf('node-hollow', null, null), null, 'a node whose island is unknown');
   assert.equal(placeOf('fleet-trial', null, null), null, 'a room on no island');
 });
 

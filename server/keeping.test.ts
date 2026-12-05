@@ -319,7 +319,7 @@ test('the room a character came from is kept with it', async () => {
   const { clock, kept, token } = await world();
   const zone = roomOf();
   zone.held.set(1, '{"starting":true}');
-  const left = new Keeper(kept, zone, 'node-saltgrass-downs', () => undefined);
+  const left = new Keeper(kept, zone, 'node-hollow', () => undefined);
   assert.equal(
     await left.signIn(
       1,
@@ -347,7 +347,7 @@ test('the room a character came from is kept with it', async () => {
     ),
     true,
   );
-  assert.equal(back.cameFrom(2), 'node-saltgrass-downs');
+  assert.equal(back.cameFrom(2), 'node-hollow');
 });
 
 test('a character comes into another place with its ammunition full, but not by a dungeon’s door, a rejoin nor a log-in', async () => {
@@ -442,7 +442,7 @@ test('a room that turns an arrival away judges before it claims, so the room pla
   const far = roomOf();
   far.held.set(2, '{"starting":true}');
   const sent: [number, string | undefined][] = [];
-  const judging = new Keeper(kept, far, 'node-saltgrass-downs', (player, why) => sent.push([player, why]));
+  const judging = new Keeper(kept, far, 'node-hollow', (player, why) => sent.push([player, why]));
   judging.judgingArrivals(() => false);
   assert.equal(
     await judging.signIn(
@@ -474,7 +474,7 @@ test('a room that judges arrivals, whose look the accounts never answer, leaves 
   const judging = new Keeper(
     silent,
     room,
-    'node-saltgrass-downs',
+    'node-hollow',
     (player, why) => sent.push([player, why]),
     () => Promise.resolve(),
   );

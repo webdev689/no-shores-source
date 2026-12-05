@@ -464,13 +464,13 @@ mod tests {
     #[test]
     fn the_brief_names_a_zones_rock_and_the_climate_the_rest() {
         let briefs = crate::brief::Briefs::parse(
-            r#"{ "downs": { "theme": "", "areas": [], "rock": "whaleback", "stone": "chalk" },
+            r#"{ "hollow": { "theme": "", "areas": [], "rock": "whaleback", "stone": "chalk" },
                  "vale": { "theme": "", "areas": [], "river": true } }"#,
         )
         .unwrap();
-        let (downs, vale) = (&briefs.0["downs"], &briefs.0["vale"]);
-        assert_eq!((downs.stone.as_deref(), downs.river, vale.river), (Some("chalk"), false, true));
-        assert_eq!(shape_of(downs, Some("desert")), Shape::Whaleback, "the brief's rock over its climate's");
+        let (hollow, vale) = (&briefs.0["hollow"], &briefs.0["vale"]);
+        assert_eq!((hollow.stone.as_deref(), hollow.river, vale.river), (Some("chalk"), false, true));
+        assert_eq!(shape_of(hollow, Some("desert")), Shape::Whaleback, "the brief's rock over its climate's");
         let climates = [
             ("desert", Shape::Mesa),
             ("steppe", Shape::Mesa),

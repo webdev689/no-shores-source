@@ -130,7 +130,7 @@ fn a_story_quest_is_every_houses_offered_by_none_with_no_lesson_of_riding_gift_o
         quests_with(&[quest.to_string()]).problems()
     };
     assert_eq!(wrong(&|_| {}), Vec::<String>::new());
-    let step = serde_json::json!({ "kind": "tail", "text": "t", "node": "saltgrass-downs", "from": "a", "to": "b",
+    let step = serde_json::json!({ "kind": "tail", "text": "t", "node": "hollow", "from": "a", "to": "b",
         "foe": "Runner", "far": 10, "near": 40 });
     let ride = serde_json::json!({ "kind": "ride", "act": "mount", "text": "t" });
     let sail = serde_json::json!({ "kind": "sail", "act": "sail", "text": "t" });

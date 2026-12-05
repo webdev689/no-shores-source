@@ -23,7 +23,7 @@ const MARK_GAP_PX = 30;
 const MARK_RISE_M = 2;
 
 /** A landmass's marks: each node over its ground (its city's social space on the city's level), a locked node marked
- *  so (a patrol area or mission until a pass is done on it, or a social space still locked), and its port over its
+ *  so (a mission until a pass is done on it, or a social space still locked), and its port over its
  *  harbour. */
 export function islandMarksOf(landmass: Pick<Landmass, 'nodes' | 'plan' | 'heightAt'>): Mark[] {
   // A place the page stands of its own (`field`: a sea isle, a ship's deck, a forest block) is no node of the world.

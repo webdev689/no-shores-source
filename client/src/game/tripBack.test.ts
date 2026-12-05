@@ -4,7 +4,7 @@ import type { Flow } from './flow.ts';
 import { type Fallback, onOtherLand, placeOf, sentOut, tripOrBack } from './tripBack.ts';
 
 const FULL = new Error('the room is full');
-const stood: Flow = { mode: 'foot', node: 'saltgrass-downs' };
+const stood: Flow = { mode: 'foot', node: 'hollow' };
 const atHub: Flow = { mode: 'foot', node: 'overlook-social' };
 
 /** A fallback whose ways succeed or fail as asked, keeping which were taken. */
@@ -103,7 +103,7 @@ test('only when the hub fails too does the trip fail, with its own error, for th
 
 test('a gate shut on the player, or their company fallen, leaves no way back', () => {
   assert.equal(sentOut({ kind: 'shut', why: 'Abyss seas open at level 20.' }), true);
-  assert.equal(sentOut({ kind: 'wiped', node: 'saltgrass-downs', name: 'The Halls' }), true);
+  assert.equal(sentOut({ kind: 'wiped', node: 'hollow', name: 'The Halls' }), true);
   assert.equal(sentOut({ kind: 'surface', name: 'The Caverns of the Sea', fell: true }), true);
   assert.equal(sentOut({ kind: 'surface', name: 'The Caverns of the Sea', fell: false }), false);
   assert.equal(sentOut({ kind: 'return-to-ship' }), false);
@@ -111,14 +111,14 @@ test('a gate shut on the player, or their company fallen, leaves no way back', (
 });
 
 test('the place a trip is for: the ship, the node by its name, else the name the trip gave', () => {
-  const names: Record<string, string> = { 'saltgrass-downs': 'The Saltgrass Downs' };
+  const names: Record<string, string> = { 'hollow': 'The Hollow' };
   const nameOf = (node: string) => names[node];
   const sea: Flow = { mode: 'sea' };
   assert.equal(placeOf(sea, { kind: 'return-to-ship' }, nameOf), 'your ship');
-  const out = { kind: 'leave', node: 'saltgrass-downs', name: 'The Cells of the Saltgrass Downs' } as const;
-  assert.equal(placeOf(stood, out, nameOf), 'The Saltgrass Downs', 'out of a dungeon, its patrol');
-  const inside: Flow = { mode: 'foot', node: 'saltgrass-downs--dungeon-0' };
-  const into = { kind: 'enter', node: 'saltgrass-downs--dungeon-0', name: 'The Cells' } as const;
+  const out = { kind: 'leave', node: 'hollow', name: 'The Cells of the Hollow' } as const;
+  assert.equal(placeOf(stood, out, nameOf), 'The Hollow', 'out of a dungeon, its node');
+  const inside: Flow = { mode: 'foot', node: 'hollow--dungeon' };
+  const into = { kind: 'enter', node: 'hollow--dungeon', name: 'The Cells' } as const;
   assert.equal(placeOf(inside, into, nameOf), 'The Cells');
 });
 

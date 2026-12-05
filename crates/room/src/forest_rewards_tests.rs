@@ -1,4 +1,4 @@
-//! Underbough's forest gives what the Downs and the passages gave: a village's chapel holds Widow's Walk's crossbow;
+//! What Underbough's forest gives: a village's chapel holds Widow's Walk's crossbow;
 //! its waves beaten count the Saltwarden's triumphs and hold the Old Boss; its dungeons' caches past depth 10 hold
 //! the Keeper's Lens and count Under the Downs; its questlines' caches hold the cold lantern; its foes drop Pale Gold;
 //! a thunderstorm over it strings the Gullwing; and the day's first waves beaten pay Essence.

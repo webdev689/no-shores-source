@@ -196,7 +196,7 @@ export function beforeCard(feet: Point, facing: number, eye: Point): Point {
   ];
 }
 
-/** A chest a patrol stands (game/finds.ts) as a plain chest and its lid, its lid swinging back as the
+/** A chest a player finds on foot (game/finds.ts) as a plain chest and its lid, its lid swinging back as the
  *  player opens it: its front, the module's +y, turned half round from north to look the way its place faces. */
 export function foundChestProps(chest: { at: Point; facing: number; opened: number | null }): EventProp[] {
   return chestPair(PLAIN_CHEST[0], PLAIN_CHEST[1], chest.at, chest.facing + Math.PI, chest.opened);

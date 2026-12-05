@@ -155,17 +155,17 @@ test('a name typed is handed over once, as Enter is pressed, and the field then 
   const build = () => editorRoot({ over: [], panel: landPanel(ui, view, handlers) });
   const laid = frame(ui, build);
   frame(ui, build, click(...middleOf(laid, 'node-name')));
-  frame(ui, build, [{ kind: 'text', text: 'Downs' }]);
+  frame(ui, build, [{ kind: 'text', text: 'Hollow' }]);
   assert.equal(typeof ui.store.get(TYPED), 'function', 'a press on the view would hand it over first');
   frame(ui, build, [{ kind: 'key', key: 'Enter' }]);
-  assert.deepEqual(asked, ['nodeName Downs']);
-  view = { ...land, nodeName: 'Downs' };
+  assert.deepEqual(asked, ['nodeName Hollow']);
+  view = { ...land, nodeName: 'Hollow' };
   frame(ui, build, click(5, 3990));
   frame(ui, build);
-  assert.deepEqual(asked, ['nodeName Downs'], 'leaving the field with nothing new hands nothing over');
-  view = { ...land, nodeName: 'Saltgrass' };
+  assert.deepEqual(asked, ['nodeName Hollow'], 'leaving the field with nothing new hands nothing over');
+  view = { ...land, nodeName: 'Millbrook' };
   frame(ui, build);
-  assert.equal(ui.fieldText('node-name'), 'Saltgrass');
+  assert.equal(ui.fieldText('node-name'), 'Millbrook');
 });
 
 test('a press on the view hands a name typed over at once, and only once, though the view still shows the old', () => {

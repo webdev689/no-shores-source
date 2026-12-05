@@ -39,7 +39,7 @@ test("a harbour's moorings are the Grey Tithe's ships, a frigate at the berth an
     ],
   );
   assert.ok(ships.every((ship) => ship.look?.side === 'tithe' && ship.crew?.faction === 1));
-  assert.deepEqual(new HarbourShips().lying({ id: 'saltgrass-downs' }, LAYOUTS, AT_CALDER, 0, 0, STILL), []);
+  assert.deepEqual(new HarbourShips().lying({ id: 'hollow' }, LAYOUTS, AT_CALDER, 0, 0, STILL), []);
 });
 
 test('once Calder is beaten the ship at the berth sets her sails, sails out to sea and is gone; those at anchor stay', () => {

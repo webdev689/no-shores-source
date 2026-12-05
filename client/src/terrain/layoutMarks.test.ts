@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { layoutMarksOf, layoutsNamed } from './layoutMarks.ts';
 
 const LAID = {
-  id: 'downs',
+  id: 'hollow',
   kind: 'field',
   name: 'The Fold',
   theme: 'chalk',
@@ -49,7 +49,7 @@ const LAID = {
 test("a layout's marks keep what the editor draws and leave its buildings, solids and boxes behind", () => {
   const [marks] = layoutMarksOf(JSON.stringify([LAID]));
   assert.deepEqual(marks, {
-    id: 'downs',
+    id: 'hollow',
     kind: 'field',
     name: 'The Fold',
     ring: LAID.ring,
@@ -89,16 +89,16 @@ test('no layouts, or text that is not a list, has no marks', () => {
 
 test('named layouts come whole in the order named, without their boxes and claims', () => {
   const other = { ...LAID, id: 'mill', name: 'Weir Mill' };
-  const named = JSON.parse(layoutsNamed(JSON.stringify([LAID, other]), ['mill', 'gone', 'downs'])) as {
+  const named = JSON.parse(layoutsNamed(JSON.stringify([LAID, other]), ['mill', 'gone', 'hollow'])) as {
     id: string;
   }[];
   assert.deepEqual(
     named.map((layout) => layout.id),
-    ['mill', 'downs'],
+    ['mill', 'hollow'],
   );
   const kept: Record<string, unknown> = { ...LAID };
   delete kept.boxes;
   delete kept.sculpt;
   assert.deepEqual(named[1], kept);
-  assert.equal(layoutsNamed('{}', ['downs']), '[]');
+  assert.equal(layoutsNamed('{}', ['hollow']), '[]');
 });

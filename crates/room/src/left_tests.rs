@@ -124,10 +124,10 @@ fn no_spot_is_kept_from_a_jump_a_fall_or_another_room_and_one_a_body_no_longer_f
     left.players.get_mut(&player).expect("in").fighter.body.mode = movement::Mode::Ground;
     left.players.get_mut(&player).expect("in").standing = crate::Standing::Dead { ticks: 0, fell: true };
     assert_eq!(last(&left), Some(gear::last::Last::Sea), "dead by a fall: as it was");
-    let mut patrol = Room::new(Vec::new(), (0.0, 0.0));
-    let walker = patrol.join().expect("in");
-    assert!(patrol.restore_character(walker, &earlier));
-    let kept = patrol.kept_character(walker).expect("kept");
+    let mut elsewhere = Room::new(Vec::new(), (0.0, 0.0));
+    let walker = elsewhere.join().expect("in");
+    assert!(elsewhere.restore_character(walker, &earlier));
+    let kept = elsewhere.kept_character(walker).expect("kept");
     assert_eq!(
         gear::Character::from_json(&kept).and_then(|character| character.last),
         Some(gear::last::Last::Sea),

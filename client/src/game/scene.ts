@@ -76,7 +76,7 @@ interface CloseUp {
 }
 
 /** The middle ground's samples a side and their spacing, 8 km square every 16 m, and how far the eye moves before
- *  it is sampled again, metres: enough to show the patrol areas' canyons as far as their pieces are drawn. */
+ *  it is sampled again, metres: enough to show the land as far as its pieces are drawn. */
 /** How far the clear air's haze thins the light by e at sea level, metres (air.ts `aerial`, where it thins
  *  with height): a hill a few kilometres off stands back in it, as Destiny 2's do. */
 const CLEAR_AIR_M = 16_000;

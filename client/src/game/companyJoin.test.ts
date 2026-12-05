@@ -20,12 +20,12 @@ interface Land {
   readonly nodes: readonly NodeInfo[];
 }
 
-/** A join from Saltmere, the world holding a patrol there and one on Cairnwatch, and a city there; what it does
+/** A join from Saltmere, the world holding a node there and one on Cairnwatch, and a city there; what it does
  *  said in order, its travel's work run as the veil would run it. */
 function joining(failing: string | null = null) {
   const said: string[] = [];
   const lands: Record<string, Land> = {
-    saltmere: { id: 'saltmere', nodes: [node('saltgrass-downs', 'saltmere', true)] },
+    saltmere: { id: 'saltmere', nodes: [node('hollow', 'saltmere', true)] },
     cairnwatch: {
       id: 'cairnwatch',
       nodes: [node('frost-reach', 'cairnwatch', true), node('overlook-social', 'x', true)],
@@ -36,7 +36,7 @@ function joining(failing: string | null = null) {
   const game: JoinGame<Land> = {
     landmass: () => landmass,
     world: {
-      nodes: [node('saltgrass-downs', 'saltmere'), node('frost-reach', 'cairnwatch')],
+      nodes: [node('hollow', 'saltmere'), node('frost-reach', 'cairnwatch')],
       cities: [{ id: 'overlook', name: 'Overlook', continent: 'cairnwatch', centre: [0, 0], motif: '' }],
     },
     now: () => ({ free: true, fighting: false, fallen: false }),
@@ -72,9 +72,9 @@ function joining(failing: string | null = null) {
 
 test('a member on foot on this landmass is joined there, at their seas, nothing opened', async () => {
   const { join, said, run } = joining();
-  assert.equal(join('node-saltgrass-downs--elite'), null);
+  assert.equal(join('node-hollow--elite'), null);
   await run();
-  assert.deepEqual(said, ['join saltgrass-downs', 'foot saltgrass-downs saltmere 1 elite']);
+  assert.deepEqual(said, ['join hollow', 'foot hollow saltmere 1 elite']);
 });
 
 test('a member on another landmass is joined there, opened behind the veil, on its node as laid', async () => {

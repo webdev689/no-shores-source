@@ -100,13 +100,13 @@ fn a_chests_vestige_is_of_its_level_and_its_source_and_a_search_finds_one_of_the
         let searched = opened(find, 5, Difficulty::Normal, 2_000);
         assert!(searched.iter().all(|each| each.resource <= 1 && each.aurem == holds.aurem), "{find:?}");
     }
-    // A dungeon's chest and its vault's hold fewer of the resource than a patrol's (2 to 4); a dungeon's search as
-    // a patrol's.
+    // A dungeon's chest and its vault's hold fewer of the resource than the open land's (2 to 4); a dungeon's search
+    // as the open land's.
     assert_eq!([DUNGEON_CHEST.resource, VAULT_CHEST.resource, DUNGEON_SEARCH.resource], [[1, 3], [2, 3], [1, 1]]);
 }
 
 #[test]
-fn a_dungeons_chest_pays_more_than_a_patrols_and_a_vaults_the_most() {
+fn a_dungeons_chest_pays_more_than_the_open_lands_and_a_vaults_the_most() {
     let aurem =
         |find: Find| Character::starting().find(find, (5, Difficulty::Normal), None, Source::Dungeon, &DICE).aurem;
     assert_eq!([aurem(Find::Chest), aurem(Find::DungeonChest), aurem(Find::VaultChest)], [30, 60, 150]);

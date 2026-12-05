@@ -138,7 +138,7 @@ test('a chest that moves on just after an ask the room refused is not drawn open
   );
 });
 
-test("a patrol's chests stand as the event chest and its lid, which swings back as one opens; a dungeon draws its own", () => {
+test('a chest on the land stands as the event chest and its lid, which swings back as one opens; a dungeon draws its own', () => {
   const finds = new FootFinds();
   const shut = finds.frame(gear, 0, false, true);
   assert.deepEqual(
@@ -192,6 +192,6 @@ test('each chest standing for the player wears a chest over its lid, and each co
 
 test("a dungeon's chests are counted as the player's opened of all it stands, and none elsewhere", () => {
   assert.equal(chestsCounted(state({ chestsOpened: 2, chestsTotal: 5 })), 'Chests 2 of 5');
-  assert.equal(chestsCounted(state({ chestsOpened: 0, chestsTotal: 0 })), null, 'a patrol counts none');
+  assert.equal(chestsCounted(state({ chestsOpened: 0, chestsTotal: 0 })), null, 'the land counts none');
   assert.equal(chestsCounted(null), null);
 });

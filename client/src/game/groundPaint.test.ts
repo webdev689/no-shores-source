@@ -14,7 +14,7 @@ const ring = [
   [-50, 50],
 ] as const;
 const layout = (paths: LaidPath[], ways: Way[] = [], squares: Square[] = []): NodeLayout =>
-  ({ id: 'downs', ring, paths, ways, squares }) as unknown as NodeLayout;
+  ({ id: 'hollow', ring, paths, ways, squares }) as unknown as NodeLayout;
 /** A way of a kind and width along the east-west line at `y`, from x -20 to 20: a texel's middle on it. */
 const way = (kind: Way['kind'], width: number, y = 0.5): Way => ({
   kind,

@@ -143,13 +143,13 @@ test("the held map marks each node the task's goals name", () => {
   // A task of two places in two nodes, made here.
   const goals: Goal[] = [
     { kind: 'reach', node: 'gullwing-vale', place: 'Weir Mill', text: 'Weir Mill' },
-    { kind: 'reach', node: 'saltgrass-downs', place: 'Saltgrass', text: 'Saltgrass' },
+    { kind: 'reach', node: 'hollow', place: 'Old Cairn', text: 'Old Cairn' },
   ];
   const storm = QUESTS[STORM - 1] as unknown as { tasks: unknown[] };
   storm.tasks.push({ id: 'two-nodes', task: 'Two nodes', goals });
   try {
     const both = onTask(STORM, taskOf(STORM, 'two-nodes'));
-    assert.deepEqual(goalNodes(both), ['gullwing-vale', 'saltgrass-downs']);
+    assert.deepEqual(goalNodes(both), ['gullwing-vale', 'hollow']);
   } finally {
     storm.tasks.pop();
   }

@@ -173,7 +173,7 @@ test("the player's arrow points the way they look: east, a quarter turn from nor
 });
 
 test("a place's name by the map's edge stands whole inside it, not cut by the edge", () => {
-  const name = 'The first lamp, lit';
+  const name = 'The old mill, burned';
   const sheet = { ...SHEET, places: [{ name, at: [2, 3] as const }], marks: [] };
   const { calls } = paint({ sheet });
   const written = calls.findIndex((call) => call.name === 'fillText' && call.args[0] === name);

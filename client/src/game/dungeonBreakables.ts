@@ -283,7 +283,7 @@ function fallingWall(
 
 /** A smashed prop at `fallen` of its smash (1 settled): its planks (wood) or shards (clay), in its own picture, thrown
  *  a little up and out of its box and falling to lie flat within about a metre of its foot, on the floor (`floorAt`,
- *  a patrol's ground; its box's bottom unless given). A wooden one, as many planks as its size holds, leaves a low
+ *  a node's ground; its box's bottom unless given). A wooden one, as many planks as its size holds, leaves a low
  *  heap of splinters in its footprint too, all turned by where it stood, so two alike never lie alike. */
 export function smashedProp(
   mesh: MeshBuilder,
