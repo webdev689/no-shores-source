@@ -255,3 +255,14 @@ fn a_body_searched_counts_for_a_quest_that_asks_for_one() {
     assert_eq!(character(&room, player).now_in(defs, Lane::Story), None, "counted, and the quest done");
     assert!(character(&room, player).quests.places["fixture-dead"].done);
 }
+
+#[test]
+fn a_blocks_finds_stand_at_the_middle_of_its_depths_levels_with_a_band_or_none() {
+    for kind in ["village", "glade"] {
+        let depth = depth_of(kind);
+        let room = Room::forest(&tract_at(WEEK, depth), (HUB, WEEK, depth));
+        assert_eq!(room.living_foes() > 0, kind == "village", "{kind}: a band or none");
+        let (low, high) = forest_levels(HUB, depth).expect("the depth's levels");
+        assert_eq!(room.find_level(), room.difficulty.raise(low + (high - low) / 2), "{kind}");
+    }
+}

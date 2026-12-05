@@ -36,3 +36,4 @@ Claude's, for the questions open in #369; the owner's to change.
 | The house's mission offered during the story's guard step | Kept: both are offered at the gate, the story's first | The story leads, and its guard fight still waits for the player |
 | A name that begins "The" inside a sentence | "the" in lower case there ("Back to the Greatpine Stand", "Begin the Reckoner's Vault"), "The" at a line's start and as a title | As English writes a place's name mid-sentence |
 | The Explore tile's dungeons of the day | One line each, its block, depth and tier | Three in one wrapped line read as one; each is a ride of its own |
+| The level of a forest dungeon's finds | Its depth's levels' middle, raised by its tier | Its foes stand at the depth's levels; a harder tier pays better |
