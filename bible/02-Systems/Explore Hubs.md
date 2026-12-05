@@ -144,7 +144,9 @@ the first, Underbough, built on Claude's calls ([[Underbough as Claude Builds It
   every mission in `content/quests/missions.json` names Underbough, the story's first two and the houses' nine. Its
   node file carries the gate (`pathway`: the arch's middle and the bearing into the town), and its room lays each
   mission's mouth there, a quest place of the mission's own name 20 m round the arch, so a story's step to the mouth
-  is met coming up to the gate and its guards' kill goal stands them there (`open_pathway`). Walking out through the
+  is met coming up to the gate and its guards' kill goal stands them (the Tithe's guards of mission 1, its watch of
+  mission 2) round a point 10 m past the gate's line on the ride's side, clear of the arch's towers, none inside the
+  town (`open_pathway`, `stands_round`). Walking out through the
   arch, from the town's side to the ride's within 4 m of its middle, with a mission waiting (the story's current step,
   or the house's quest's, at a mission's mouth or in its run) asks it in the window the dock's landing asks in
   ([[Interface]], "The landing's confirmation"): "Begin Under the Downs?", "Or ride on into the forest.", and Ride on
