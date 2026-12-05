@@ -88,8 +88,7 @@ owner did not decide is Claude's ([[The First Breach Is Built in Full, on Claude
   that node's file, its banner naming the area of kind `breach` round it or, in a town, the town's place nearest it
   (`gateOf`), and the room stands the gate only in the zone its Breach names, Underbough
   (`stand_gate`), whose town stands it in a hollow of its own off Gate Lane, its cliff set into the bank
-  ([[Explore Hubs]], "The Breach's hollow"). The Saltgrass Downs' layout stands the module too, as scenery alone: no
-  gate stands there, no run is found or opened for it, and it is inert until the Downs goes. Underbough is a social
+  ([[Explore Hubs]], "The Breach's hollow"). Underbough is a social
   space, so a fall of 6 m or more kills there, the Waking's company standing again as the Breach's rules say. A launched
   player joins the zone with `?breach=<run>`, may arrive there from anywhere, and stands at the gate in their run's
   company. One company holds the gate at a time: **the Waking**. Its win counts toward an Atheric quest's step and may

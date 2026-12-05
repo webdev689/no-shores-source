@@ -164,7 +164,7 @@ bar, dressed as Corvane is.
 Types 46 to 48 are the Drowned Vale's own ([[Breaches]]): its crystal bells, which the room keeps and which have no
 figure, and its two great foes, the Scrivener in the Idol's body and the Steward in the Heart's.
 
-Type 49 is Bailiff Hask, the Grey Tithe officer at the end of the first story mission's run under the Saltgrass Downs
+Type 49 is Bailiff Hask, the Grey Tithe officer at the end of the first story mission's run
 ([[Dungeons]], "A story mission's run"): made as the Elite Dungeons' Bosses are, so he fights in Corvane's three
 phases and calls two Minor Crossbowmen behind him at two thirds and two Major Collectors to his sides at one third. He
 stands alone in the run's end room, with 0.45 more of his health for each player of the company past the first, as a
@@ -307,7 +307,7 @@ through WebAssembly, so names, factions and weapons are read in one place.
   When the bands and the Reeve would pass the room's 24, the rooms of the main way stand theirs first, the most that
   fit spread evenly along it; then each vault while foes remain; then the other rooms, the most that fit spread evenly
   along the walk ([[Dungeons]], "In the rooms"). A dungeon has no lattice to draw beats from, so its bands hold their
-  posts. Its levels, shields, leash and standing again are any garrison's, at its patrol's island band. One band room
+  posts. Its levels, shields, leash and standing again are any garrison's, at its island's band. One band room
   in four, never the end room, holds a pack of Wildlife of as many animals in place of its band, at the same places,
   ranked as any pack, drawn from a stream of the room's own after the bands, so every band stays as it was
   drawn; a dungeon of two band rooms or more where none drew one holds one all the same, its room drawn

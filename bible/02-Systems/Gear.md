@@ -233,10 +233,10 @@ number is one of [[Gear as Claude Shapes It]]; the traits that work on Grace are
   dice, `Purpose::HouseDrop`) is a piece of the house the player is pledged to, drawn evenly among its four armour
   pieces and its two weapons, never its cape: its entry's kind, look and name, at the rarity and level opened, its
   content the factions', its traits rolled as any piece of that rarity's and a weapon's element as any weapon's
-  (`vestige::house_piece`). The dungeons are a patrol's, the Elite and Abyss Dungeons, the sea's and the Breaches,
-  whose Vestiges open to their own sets otherwise. A player not pledged finds none. The catalogue's entries stay the
-  Legendary pieces the house sells ([[Factions]], "The faction's wares"); the leader's gift is made the same way, at
-  Magic.
+  (`vestige::house_piece`). The dungeons are a story mission's run, the Elite and Abyss Dungeons, the sea's and the
+  Breaches, whose Vestiges open to their own sets otherwise. A player not pledged finds none. The catalogue's entries
+  stay the Legendary pieces the house sells ([[Factions]], "The faction's wares"); the leader's gift is made the same
+  way, at Magic.
 - **Commons drop as themselves** ([[Commons Drop as Themselves, Never as Vestiges]]). A Vestige is Magic or finer:
   wherever a Vestige rolls Normal (a kill's, a Boss's or a Miniboss's, at sea too, a chest's, a first clear's, a
   playlist's, the [[Test Ground]]'s), the Normal item comes instead, made as that Vestige would have opened, at
@@ -795,13 +795,12 @@ are not among them: a keeper is reached across their counter, and the marks over
 - **Spent.** Each shot spends one shot's parts; at none the weapon will not fire ([[Combat]], "Shots"). Foes never run
   dry.
 - **Full on arriving.** A kept character comes into any room but the one it left with its ammunition full
-  (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a patrol's
-  dungeons at any tier, a story mission's cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and
-  the Breach by the Sunken Gate; nor into a sea island's dungeon from that island, or out of it to the sea; nor
-  another copy of the passage zone it was in. A log-in keeps it as it was, wherever it puts the player: the page joins
-  its first room after the title with `?login=1`. The rooms' host judges it by the room the character came from
-  (`fillsAmmo`), and the page, playing alone, as it carries the character into each passage zone
-  ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
+  (`fill_ammo`), but into a node's dungeon or run from that node's own room, or back out of one to it: a story mission's
+  cave, an Elite Dungeon by its door, a guild's dungeon by its Delve Gate and the Breach by the Sunken Gate; nor into a
+  sea island's dungeon from that island, or out of it to the sea; nor another copy of the passage zone it was in. A
+  log-in keeps it as it was, wherever it puts the player: the page joins its first room after the title with `?login=1`.
+  The rooms' host judges it by the room the character came from (`fillsAmmo`), and the page, playing alone, as it
+  carries the character into each passage zone ([[Each Place Arrived In Fills the Ammo, but Not a Dungeon's Door]]).
 - **Back.** Besides, an Ammo box gives back a quarter of the capacity, at least one shot of any kind, and the Brass
   Chorus's Encore two shots on a kill ("Atherics"). There is no Ammo crate: a kept character still holding some is paid
   250 Aurem for each, five at most, as it is read (`ammo::refund_crates`).
@@ -1002,7 +1001,7 @@ the Tack in
   from the fists; a shot keeps the one it was loosed with.
 - **A foe's shield.** One foe in five that a garrison stands carries a shield of an element chosen evenly, holding half
   its health, drawn from its node's id, so its group stands with the same shields each time; a Boss or a Miniboss never
-  does. Garrisons stand in a patrol zone, a patrol's dungeon, an Elite or Abyss Dungeon (whose encounters' waves are
+  does. Garrisons stand on a node's land, in a laid dungeon, an Elite or Abyss Dungeon (whose encounters' waves are
   drawn alike) and a sea island's dungeon. A Breach's foes are drawn so too, its encounters' and its Waking's, each from
   its own number (`breach_shield`), but never its bells or Watchers. A foe a Boss calls stands with none. While it
   holds, a blow wears the shield and not the foe's health: three times as hard with the shield's own element, half as
@@ -1037,7 +1036,7 @@ Dungeon, a sea dungeon or a Breach. Its looks follow it ("Looks", below), and it
 capitalised: "The world", "An Elite Dungeon"; a faction's piece its faction, "The Veiled", `earnedFrom`), but a ship's
 module's, which keeps no look of a content. A Vestige's line says it too ("Head, level 20, from an Abyss Dungeon.").
 
-- **The room's content** (`Room.source`): a patrol's dungeon, shared or a run at any tier, is a dungeon's; an Elite
+- **The room's content** (`Room.source`): a story mission's run, or the Worm's Throat, is a dungeon's; an Elite
   Dungeon's run at Normal or Elite an Elite Dungeon's, and at Abyss an Abyss Dungeon's; a sea island's dungeon a sea
   dungeon's; every other room the world's, the sea's flotsam among them.
 - **What carries it**: a kill's Vestiges and items, a clear's and a cache's (`loot_kill`, `reward_clear`), from the

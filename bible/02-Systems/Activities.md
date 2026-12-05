@@ -78,9 +78,9 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 
 - **Normal, Elite and Abyss** are the tiers in code, in the rooms' names (`--elite`, `--abyss`) and on every screen,
   the voyage's card included. The Roster says "Elite difficulty", so a voyage's tier is not read as a foe's rank.
-- **The seas chosen set the tier**, as the owner decided: a voyage set out at Abyss makes the patrols it reaches, and
-  the dungeons in them, Abyss. The sea itself, its ships and its islands sail at Normal whatever tier is chosen
-  ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]). Each tier adds 0, 2 or
+- **The seas chosen set the tier**, as the owner decided: a voyage set out at Abyss makes the sea islands it goes
+  ashore on, and the dungeons in them, Abyss. The sea itself, its ships and its islands sail at Normal whatever tier is
+  chosen ([[Friendly Ships Fly the Three Houses' Colours, and Travel Keeps the Hostile Clock]]). Each tier adds 0, 2 or
   3 levels over the area's band, never past 32, and pays 1, 1.5 or 2 times (`gear::world::Difficulty`).
 - **The week's two dungeons have their own tier and level** (below), whatever the seas.
 
@@ -114,7 +114,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
 ## The Elite Dungeons
 
 - **Each named dungeon place** (two an island, the `kind: "dungeon"` nodes) becomes a dungeon the Forge lays, its
-  seed and style fixed by its place (`room::elite_laid`). It is longer than a patrol's, four or five blocks. Its room
+  seed and style fixed by its place (`room::elite_laid`), four or five blocks long. Its room
   is a run's (`Room::dungeon_run`): at Normal at its island's band, paying its kills and cache; at Elite or Abyss
   only while it is that tier's dungeon of the week, every foe at 26 or 30 with the week's modifiers ([[Dungeons]],
   "In the rooms").
@@ -140,8 +140,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
   sea island's dungeon is ([[Dungeons]], "How it works"), named by its seed and style (`dungeon::named`).
 - **Its tier**: drawn each day, each tier as likely, among those the character's level opens (`drawnTier`): characters
   whose levels open as many tiers meet a dungeon alike that day. A character whose level opens only Normal meets every
-  one at Normal. A patrol's dungeon at its entrance is met the same way among the tiers at or past the patrol's own
-  seas, each as likely, and leaving it returns to the patrol's.
+  one at Normal.
 - **Gone into from the sea** while the ship lies off its region: its tile ([[Interface]], "The island's tiles") opens
   its card (`regionCardOf`): its name and its tier's skulls, its tier and levels in its island's band, that it is drawn
   for today, at Abyss its revives and that it is never matched, and what it pays. Enter starts or joins the company's
@@ -158,7 +157,7 @@ player cannot tell is on, or cannot tell why it is shut; Destiny's own words on 
   ([[Breaches Drop the Best, at Sea Too, for a Fleet of Eight]]); every other run holds four: a fifth is sent away
   saying "Run full.".
 - **A run** is a private room for the company that enters: every dungeon at Elite or Abyss, every Elite Dungeon and
-  both of the week's. A dungeon at Normal in a patrol stays in the patrol's shared room, as does a sea island's.
+  both of the week's. A sea island's dungeon at Normal stays in its shared room.
 - **A run's room** is named by an instance after its dungeon's name (`--run-` and eight lowercase letters or digits,
   [[Server]]). Once its first player is in, only those it let in and their companies join, for as long as it lives
   (`Keeper.forCompany`); a player from another is sent back saying "This run is another company's.", and one it cannot
@@ -311,8 +310,8 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
   for one player, as XP, Aurem, Vestiges and items as themselves by colour, materials (fragments, the island's
   resources, the ship's materials) and Essence: an hour of open-land fighting (`open_land`, the floor every other is
   held to: bands of the Tithe fought and resource nodes gathered while each group waits to stand again, four public
-  events an hour and their chests, the day's first heroic chest; its numbers those a patrol zone's hour was measured
-  at, kept as the measure), a patrol's dungeons, the Elite and Abyss Playlists, the week's Elite and Abyss Dungeons run
+  events an hour and their chests, the day's first heroic chest; its numbers measured on a patrol zone's hour, kept as
+  the measure), the Elite and Abyss Playlists, the week's Elite and Abyss Dungeons run
   again, the sea (its ships sighted, fought and sunk, their salvage) and the passages at each depth whose foes stand at
   a player's level or over it (their kills, caches and lamps, the haul's finds less a death's share, one in twenty at
   the first depth to one in four at the twentieth). Each is reckoned from the rules' own pay, on average, never by dice;
@@ -323,8 +322,8 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
   not counted.
 - **The times** are named constants, each saying where it was measured: one scripted player in the room crate
   (`room::band_measure_tests::measure_the_pace`, held whole, walking to the nearest foe, a dungeon by the same walk a
-  passage zone under ground takes, and swinging every half second) took 12 s a foe on the open land, 28 s
-  in a patrol's dungeon over 17 foes and 27 s in an Elite Dungeon over 22; playing a passage zone's deal to done
+  passage zone under ground takes, and swinging every half second) took 12 s a foe on the open land
+  and 27 s in an Elite Dungeon over 22; playing a passage zone's deal to done
   (`room::deal_measure_tests::measure_the_deals`) it took 202 s a zone over about six foes, 38 s a foe, in 43 of 45
   zones, the two left each a foe that climbed a hollow's cliff ([[Passages]], "Limits"); a passage zone's foe pays
   three quarters of a kill (`lamps::KILL_SHARE`); a Boss's and a Miniboss's fights are `measure_blows`'; the sea's
@@ -334,7 +333,7 @@ need to keep all our content within this band", [[Passages Web Out From the Patr
 - **Loot** is weighed by colour, each twice the one below, as each colour drops half or less as often.
 - **The band**, against an hour of open-land fighting at the same level: XP and Aurem 0.7 to 2, loot 0.75 to 5
   (`PAY_BAND`, `LOOT_BAND`), the owner's order asking harder content to drop more. A test fails for any activity
-  outside it, and another if the passages drop the most loot at any level or pay the most XP at every level. Every
+  outside it. Every
   activity stands inside it, as the owner chose ([[The Sea and the Abyss Run Again Are Retuned Into the Band]]): the
   sea's low bands send few Minor ships and more Elites ([[Naval Combat]]), so the sea at level 5 pays 0.78 of the open
   land's XP; and the week's dungeon run again by a player who has taken its first clear that week pays a share of its
@@ -355,21 +354,18 @@ holds every level from 5 to 30 in fives and every depth measured:
 | 5 | Sea | 15590 | 1176 | 0.89/0.27/0.08/0.00/0.00 | 11.51/3.44/1.05/0.00/0.00 | 64 | 0.0 | 0.78, 0.73, 0.88 |
 | 5 | Passages, depth 4 | 15948 | 1179 | 12.46/3.90/1.25/0.00/0.00 | 0.24/0.09/0.03/0.00/0.00 | 32 | 0.0 | 0.79, 0.73, 0.93 |
 | 10 | Patrol zone | 30105 | 2384 | 13.34/4.30/1.42/0.00/0.00 | 0.00/0.00/0.00/0.00/0.00 | 174 | 1.0 | 1.00, 1.00, 1.00 |
-| 10 | Patrol dungeon | 33205 | 2470 | 21.40/7.00/2.33/0.00/0.00 | 5.47/2.03/0.78/0.00/0.00 | 0 | 0.0 | 1.10, 1.04, 2.08 |
 | 10 | Sea | 24692 | 1853 | 0.94/0.28/0.09/0.00/0.00 | 11.93/3.60/1.11/0.00/0.00 | 66 | 0.0 | 0.82, 0.78, 0.92 |
 | 10 | Elite Playlist | 33059 | 2410 | 19.07/6.52/2.32/0.00/0.00 | 5.20/2.14/0.91/0.00/0.00 | 0 | 0.3 | 1.10, 1.01, 1.97 |
 | 10 | Passages, depth 10 | 30716 | 2296 | 14.35/4.64/1.53/0.00/0.00 | 0.74/0.28/0.11/0.00/0.00 | 30 | 0.1 | 1.02, 0.96, 1.14 |
 | 10 | Passages, depth 11 | 37737 | 2772 | 17.17/5.64/1.87/0.00/0.00 | 0.73/0.27/0.10/0.00/0.00 | 29 | 0.1 | 1.25, 1.16, 1.36 |
 | 10 | Passages, depth 12 | 29394 | 2168 | 11.61/3.83/1.28/0.00/0.00 | 0.49/0.18/0.07/0.00/0.00 | 20 | 0.1 | 0.98, 0.91, 0.93 |
 | 20 | Patrol zone | 50204 | 3994 | 12.96/4.12/1.33/0.47/0.18 | 0.00/0.00/0.00/0.00/0.00 | 174 | 1.0 | 1.00, 1.00, 1.00 |
-| 20 | Patrol dungeon | 55359 | 4139 | 20.69/6.76/2.24/0.77/0.27 | 5.17/1.91/0.77/0.31/0.12 | 0 | 0.0 | 1.10, 1.04, 2.12 |
 | 20 | Sea | 59691 | 4321 | 1.14/0.37/0.12/0.04/0.01 | 13.49/4.41/1.48/0.52/0.19 | 79 | 0.0 | 1.19, 1.08, 1.16 |
 | 20 | Elite Playlist | 52526 | 3867 | 18.33/6.23/2.20/0.82/0.32 | 4.81/1.96/0.89/0.40/0.18 | 0 | 0.3 | 1.05, 0.97, 2.11 |
 | 20 | Abyss Playlist | 61791 | 4575 | 20.66/7.02/2.48/0.93/0.36 | 5.42/2.21/1.00/0.46/0.20 | 0 | 0.4 | 1.23, 1.15, 2.38 |
 | 20 | Passages, depth 16 | 70722 | 5194 | 18.15/6.13/2.12/0.71/0.00 | 1.36/0.60/0.29/0.13/0.00 | 27 | 0.4 | 1.41, 1.30, 1.49 |
 | 20 | Passages, depth 17 | 77261 | 5683 | 17.80/6.00/2.07/0.70/0.25 | 1.30/0.57/0.28/0.14/0.06 | 27 | 0.4 | 1.54, 1.42, 1.61 |
 | 30 | Patrol zone | 70302 | 5604 | 12.96/4.12/1.33/0.47/0.18 | 0.00/0.00/0.00/0.00/0.00 | 174 | 1.0 | 1.00, 1.00, 1.00 |
-| 30 | Patrol dungeon | 77513 | 5809 | 20.69/6.76/2.24/0.77/0.27 | 5.17/1.91/0.77/0.31/0.12 | 0 | 0.0 | 1.10, 1.04, 2.12 |
 | 30 | Sea | 97754 | 7006 | 1.27/0.43/0.14/0.05/0.02 | 14.50/4.90/1.71/0.62/0.23 | 87 | 0.0 | 1.39, 1.25, 1.31 |
 | 30 | Elite Playlist | 71992 | 5324 | 18.33/6.23/2.20/0.82/0.32 | 4.81/1.96/0.89/0.40/0.18 | 0 | 0.3 | 1.02, 0.95, 2.11 |
 | 30 | Abyss Playlist | 95990 | 7099 | 24.38/8.28/2.92/1.09/0.42 | 6.41/2.62/1.18/0.54/0.24 | 0 | 0.4 | 1.37, 1.27, 2.80 |
@@ -396,7 +392,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   dungeon cleared for each player the room keeps as its cache opens, the way the clear pays. A dungeon's room counts
   its clear for an account once a day at most (`Run::count_clear`), though its end post stands again and its cache
   opens again, so one dungeon farms no "Clear 3 dungeons."; a run is a room of its own, so each run counts. A room
-  knows its island from its node's file, or from the patrol, the Elite Dungeon or the sea island its dungeon is of
+  knows its island from its node's file, or from the Elite Dungeon or the sea island its dungeon is of
   (`Room::set_island`); a room on no island counts no place.
 - **The bounty board** stands on the notice board's landing in the Watch Court of Overlook's hub, its face to the
   court ([[Cities]], `city::board`), and opens after the prologue, on the counters' pattern of the
@@ -462,7 +458,7 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   the prologue. The gear message says whether it is done. On foot the story is behind the page, so it asks each room
   on land whose word says not done to mark it (`Ask::FinishPrologue`): no one is kept out by a prologue that did not
   run.
-- **After the prologue:** the board, the patrols, the dungeon of the day and the Elite Dungeons.
+- **After the prologue:** the board, the story missions, the dungeon of the day and the Elite Dungeons.
 - **The campaign** is the nine missions that follow the prologue, which is not one of them; finishing the ninth is its
   end. Which island each mission reaches is written with the missions. Until they exist, the prologue stands in for
   the campaign's end, so the week's dungeons open too, each by its level.
@@ -470,18 +466,18 @@ keep their engine ([[The Journal Holds the Quests, the Bounties at Its Side and 
   it.
 - **The rooms refuse a join a gate shuts**, and say why: no kept character passes a gate it has not opened. A player
   the accounts do not hand over plays unkept, as a new character, and keeps nothing. The gate is `gear::gate::shut`,
-  which reads a character's level and prologue into `shut_at`: a social space never shuts; a patrol, its dungeons
-  and an Elite Dungeon (its node, its approach and its run at Normal) need the prologue; the week's two need it and
-  then their own level, 24 or 28, whatever the seas; a Breach's run and its gate's company need its tier's level, 25
-  or 29, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A room asks it
-  before it gives a player their kept character, with the story they already hold in the room carried forward
-  (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "Opens after the
-  prologue.", "Opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at 29), "Win it at Normal
-  to open Hard.", "Elite seas open at level 10." and "Abyss seas open at level 20.". The sea's room, a sea island's room
-  and a sea island's dungeon are gated by their seas alone (`Sea::shut`, an island's room `Place::Node`), the one sea at
-  Normal, and the voyage's card never sets out at a tier it shuts, whose places a node's room keeps below the tier's
-  level off. The screens show what is shut and why: the Journal's timers, an entrance's card and the voyage's card. The
-  page reads every gate's reason for a level from the rules (`room_gates`), so it never judges a gate itself.
+  which reads a character's level and prologue into `shut_at`: a social space never shuts; a patrol, a story
+  mission's run and an Elite Dungeon (its node, its approach and its run at Normal) need the prologue; the week's two
+  need it and then their own level, 24 or 28, whatever the seas; a Breach's run and its gate's company need its tier's
+  level, 25 or 29, and Hard a win at Normal; then Elite seas need level 10 and Abyss seas level 20, anywhere else. A
+  room asks it before it gives a player their kept character, with the story they already hold in the room carried
+  forward (`Story::merged`, which never goes back), and a new one is judged as it starts. The reasons read "Opens after
+  the prologue.", "Opens at level 24." (or 28), "A Breach at Normal opens at level 25." (or Hard at 29), "Win it at
+  Normal to open Hard.", "Elite seas open at level 10." and "Abyss seas open at level 20.". The sea's room, a sea
+  island's room and a sea island's dungeon are gated by their seas alone (`Sea::shut`, an island's room `Place::Node`),
+  the one sea at Normal, and the voyage's card never sets out at a tier it shuts, whose places a node's room keeps below
+  the tier's level off. The screens show what is shut and why: the Journal's timers, an entrance's card and the voyage's
+  card. The page reads every gate's reason for a level from the rules (`room_gates`), so it never judges a gate itself.
 
 ## The screen
 
@@ -526,16 +522,16 @@ The owner's decision is [[Developers Launch Activities From a Test Room, in Max 
     copy of the zone of its own, `node-underbough--test-<instance>`, the same instance. The page joins the zone
     copy with `?breach=` and the run's whole name, as a launched company joins the zone ([[Breaches]], "The Breach's
     test").
-  - a story mission's: `node-<zone>--<mission id>--test-<instance>` at Normal, its run's test whether the mission is
+  - a story mission's: `node-<town>--<mission id>--test-<instance>` at Normal, its run's test whether the mission is
     live or not;
   - a copy on the story's way, naming the task of the file's story its test character begins at before its instance,
     counted along every story quest's tasks one after another, those before it done
     ([[Mission 1 Plays in the Test Room Before It Ships Live]]): Overlook's,
-    `node-overlook-social--story-<task>--test-<instance>`, a mission's patrol zone's,
-    `node-<zone>--story-<task>--test-<instance>`, or a mission's run,
-    `node-<zone>--<mission id>--story-<task>--test-<instance>` (`STORY`, `STORY_PLACES`); the host has its room start
+    `node-overlook-social--story-<task>--test-<instance>`, a mission's town's,
+    `node-<town>--story-<task>--test-<instance>`, or a mission's run,
+    `node-<town>--<mission id>--story-<task>--test-<instance>` (`STORY`, `STORY_PLACES`); the host has its room start
     each test character there (`room_make_test`, `room::Room::set_test_story`), pledged to a house if not yet.
-  Any other spelling is no room: no test of a patrol's dungeon, of a run at Normal but a mission's, of a guild's, or of
+  Any other spelling is no room: no test of a run at Normal but a mission's, of a guild's, or of
   one marked `--sea`, no zone copy of a zone with no Breach's gate, and no copy on the story's way of another place. A
   test room is never a real run's room or a real zone's.
 - **Who may join**: developers alone ([[Accounts]], "How it works"). Each socket's token is asked of the accounts as it

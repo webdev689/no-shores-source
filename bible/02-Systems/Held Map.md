@@ -262,11 +262,7 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
   The fight's crosshair, plates and compass, and a gate's offer, give way while it is up.
 - **The view** opens centred on the player, 400 m across, held to the land's sheet:
   its ring and 40 m past it (an explore hub's, its town's drawn ring, not the ride its section runs out along). A drag
-  pans and the wheel zooms, to 8 px a metre at most. A click does nothing but in a
-  patrol zone with landing zones: a click within 24 px of one picks it, as the arrow keys (the right stick on a pad)
-  step through them, and the card at the map's foot offers "Fast travel to" its name; its press or Enter (A) lowers the
-  map and fast travels there ([[Game]], "Landings"), the pick let go at once so a second press asks nothing, and Escape
-  lets the pick go first. Its strip says so: "Landing zone" on the turning keys, "Fast travel" on the confirm.
+  pans and the wheel zooms, to 8 px a metre at most. A click does nothing.
 - **What it shows**, painted on the parchment in the map's inks and washes as a surveyor colours a plan, read afresh
   each time it is raised, off the ground as the camera keeps it (exact within 1 km of the player, an island's its
   own):
@@ -277,7 +273,7 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     green, trodden earth ochre, still water blue, walks a shade darker; walls, stalls and buildings 1.8 m and taller
     near solid with a shadow; benches, counters and low walls light; what is walked under (a roof, a lintel, an arch's
     head) only outlined, dashed, so a passage through a range reads open. Its trees and bushes are green crowns.
-  - **A patrol area's plan**: its layout's tracks cased and footpaths dashed, at their widths (4.5 m and 2.6 m), its
+  - **A layout's plan**: its tracks cased and footpaths dashed, at their widths (4.5 m and 2.6 m), its
     buildings and pieces as a social space's, its plantings' trees and shrubs. An explore hub's is its layout's too,
     its earth paths and yards cased as a village's lanes are, with its town's trees and bushes, its places by name, its
     landing and its keepers, as a social space's.
@@ -290,20 +286,14 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
     horseshoe for the Tack, a ship's wheel for the Harbourmaster, candles for the chandler, and the Postmaster, who
     keeps no stall, a sealed letter on a slate coin, the blue of his vest toward the ink; each faction's coin in its
     cloth with its banner's emblem (the Stormcallers' bolt, the Lamplighters' flame over a lamp, the Veiled's crescent
-    and star); the bounty board its sign's own "!" on a gold diamond. Each site: a landing's chevrons, "Landing zone" in
-    the table where the node has several (at each landing zone too); a public event's pennant on the route's red-brown
-    diamond; a gate's open arch and a run's sealed door's barred one; where the passages lead down from a run's door,
-    steps going down on the passages' ringed disc, "Way into the passages"; each dungeon's entrance a bone skull,
-    "Dungeon", its dungeon's name lettered beside it once the room has named it (the room's word on the entrances,
-    `Entrances.named`); foes' crossed blades (none for a way's patrol, which walks); a beacon's tower, "Patrol beacon",
-    only where the beacons give patrol tasks; and a resource node's small ring with a cut stone, named in the table for
-    the island's resource ("Brineglass"; [[Material Nodes Stand Where They Are Dressed, Worked by Holding E]]). Each run
-    is named beside its door; a run's end has no mark of its own
-    ([[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). The player's
+    and star); the bounty board its sign's own "!" on a gold diamond. Each site: a landing's chevrons;
+    a gate's open arch; foes' crossed blades; and each dungeon's entrance a bone skull, "Dungeon", its
+    dungeon's name lettered beside it once the room has named it (the room's word on the entrances, `Entrances.named`;
+    [[Dungeons Are Marked on the Map, Passage Doors Read as Passages, and the Legends Make Sense]]). The player's
     red-brown arrow points where they look.
   - **What moves on it**
     ([[Walk-in Windows Are Seen Through and Larger, Public Events Show on the Map, and So Does Every Player]]): every
-    other player in the room the player stands in, a patrol zone's or a social space's, wherever they are in it, a dot
+    other player in the room the player stands in, wherever they are in it, a dot
     in their nameplate's square's colour, the company's green or the players' blue, edged in the ink, under the player's
     arrow (`mapMarks.ts`); a player off the map is neither dotted nor named in the table. They are
     gathered ten times a second, to the whole pixel, and painted, with the player's arrow, over a copy of the land's
@@ -318,33 +308,16 @@ The map on land speaks in icon glyphs, with little text, and a table on it says 
   - **The table**, framed as the sea's key is, in the corner clear of the gauntlets over the fewest glyphs and names
     (keeping its corner while it can), the names then laid again clear of it: the land's name at its head; then its
     rows in groups (`GLYPH_GROUPS`): the keepers and the bounty board; the factions; the ways in and through (landing,
-    gate, sealed door, way into the passages, dungeon); what is met on the land (public event, patrol beacon, foes, the
-    resource); a passage web's lamps and deals; the loss's red ("Foes too strong for you") where a place is lettered in
-    it; a passage web's ways, each a sample of it beside its own words ("The way you came"); then the player's arrow,
-    "You", and "Your company" and "Other players" while the map shows one. The lines a patrol zone's sheet draws
-    (tracks, paths, walls and buildings, low walls, roofs and the area's edge) are drawn but not keyed
-    ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]).
-    Each glyph is listed once, beside what it is ("The Mage", "Public event"), in columns of at most seven, a group
-    begun in a column of its own where it would not fit whole in the one before. Under them a bar of the ground's
-    length at the map's zoom ("25 m"), but on a sheet opened whole (a passage web's), which has none.
+    gate, sealed door, way into the passages, dungeon); what is met on the land (foes); a passage web's lamps and deals;
+    the loss's red ("Foes too strong for you") where a place is lettered in it; a passage web's ways, each a sample of
+    it beside its own words ("The way you came"); then the player's arrow, "You", and "Your company" and "Other players"
+    while the map shows one. The lines a layout's sheet draws (tracks, paths, walls and buildings, low walls, roofs and
+    the area's edge) are drawn but not keyed
+    ([[The Land Map Keys Only What Is Met, and Every Unmarked Use Wears the Glass]]). Each glyph is listed once, beside
+    what it is ("The Mage", "Public event"), in columns of at most seven, a group begun in a column of its own where it
+    would not fit whole in the one before. Under them a bar of the ground's length at the map's zoom ("25 m"), but on a
+    sheet opened whole (a passage web's), which has none.
   - **Other land** (an island's): its ground, edge and landing.
-
-## The landing zones' map
-
-A patrol zone's tile on the island's screen opens its landing zones' map
-([[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]; [[Interface]], "The island's tiles"):
-the map on land as above, lying flat in the panel rather than held (`zoneMap.ts`).
-
-- **The same sheet**, read by `landSheetOf` (`zoneMapOf`) as the map opens off the ground the game keeps, then again
-  once the land's worker has read the exact ground under the whole sheet, at most 200 heights across (some 8 m apart
-  on the Downs): from the sea the game keeps only the land's 1 km grid, which reads the Downs flat, with no relief and
-  no shore. Painted by `paintLand` in the same inks, its table hidden.
-- **On the same parchment**: the forge's painting cut at its sheet, laid under the ink as the held map lays its words
-  over it; the paper's tone until it has come.
-- **The whole zone**: the view holds the ring whole within the map, a twentieth of the map left round it each way,
-  and the parchment's torn edge bare as the gauntlets' map leaves it.
-- **Only the landing zones**: of the marks only each landing zone's chevrons, and of the names only theirs, each
-  beside its mark; the lit one ringed in the route's red-brown. No arrow: the player is not on the land.
 
 ## Limits
 
@@ -364,5 +337,5 @@ the map on land as above, lying flat in the panel rather than held (`zoneMap.ts`
 - On land a glyph under a gauntlet's thumb stays there, under it, as at sea; a place's name with no clear room is left
   off until the map is zoomed or panned.
 - On land the relief is exact within the 2 km of ground the camera keeps round the player and the land's 1 km grid's
-  past it, so a patrol area's far side may read softer.
+  past it, so a layout's far side may read softer.
 - On land the sheet is the land's own: all of it shows from the first time the map is raised, as the sea's does.

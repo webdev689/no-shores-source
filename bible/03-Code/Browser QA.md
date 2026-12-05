@@ -143,7 +143,7 @@ nothing on a production page, which says so: one console error each, "`&minute=`
 - `__qaHealth(share)` sets the player's own health in the room played alone to that share of their most, 0 felling
   them (development), through the room's own rules, as a character's kept body is given back: low health's grey
   edges and death's drain are then pictured in a real frame. A room whose gate shuts to the character as kept (a
-  patrol before the prologue is done) refuses it.
+  mission's run before the prologue is done) refuses it.
 - `__qaFight(metres)` starts a sea fight offline (development): a captain stood that many metres (300 unless said)
   east of the player's ship, which meets it. Only the scratch room module has that door: build it with `cargo build
   -p room-wasm --features qa --target wasm32-unknown-unknown --release --target-dir target/qa-room`, route the page's

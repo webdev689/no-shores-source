@@ -162,19 +162,18 @@ the layouts as they were.
 Each layout is drawn over both views once its section is 40 pixels across: its areas as circles in their group's
 colour (arrival, gate, settlement, works, haunt, wilds, arena) named "name · kind", a gate "Gate to" its instance;
 its tracks and footpaths at their widths, never thinner than 2.5 and 1.5 pixels; its section dashed in white; and,
-once it is 120 pixels across, its sites: the landing, gates, beacons and resources as dots, an event's ground and
-where foes hold it as rings at their reach, with the resources', events' and foes' names once it is 600 pixels
-across. Their names are laid after the city's and the nodes', none over another. In 3D a path stands at the heights
-it was laid at and the rest on the ground as drawn, the exact ground where the close-up reaches; a point screens
-off the view is left out, so no line runs out to it.
+once it is 120 pixels across, its sites: the landing and gates as dots, and where foes hold it as rings at their reach,
+with the foes' names once it is 600 pixels across. Their names are laid after the city's and the nodes', none over
+another. In 3D a path stands at the heights it was laid at and the rest on the ground as drawn, the exact ground where
+the close-up reaches; a point screens off the view is left out, so no line runs out to it.
 
 The 3D view also draws the layouts' buildings, props and solids (plinths, set pieces, great works, rock) with the
 city layer, as the game draws them: the buildings walked into with their doorways open, near models dithering into
 masses and hulls further out ([[The World Editor Draws the Layouts' Buildings]]).
 Only the layouts within 4 km of the camera are drawn, gathered again once it has moved
 1.5 km or the layouts were planned again (after a stroke, a place change, an undo or a redo). The page asks the land
-worker for those layouts by name and parses only them, about 2 MB for the Saltgrass Downs and its two neighbours
-against about 8 MB for all of continent 1's, and builds them once a frame before any pass is recorded. Buildings (`K`)
+worker for those layouts by name and parses only them, how much against all of continent 1's being
+unchecked, and builds them once a frame before any pass is recorded. Buildings (`K`)
 in the panel, shown in 3D, turns them off and on. The 2D map draws only the plans.
 
 The 1 km land cannot show a canyon 30 m across, so the 2D map lays the exact ground over it round the layouts:
@@ -248,8 +247,8 @@ Land mode shows the game's own readout over the view ([[Interface]], "The sea fi
   3D view's 2 km close-up about 7 s in Node (3 s uncarved), so a node's carving fills in over a few seconds.
 - The layouts' streets and yards are not painted on the editor's ground, and nothing grows there: the game's
   ground paint and nature are the game's.
-- Building the layouts near the camera takes the page's thread about 0.25 to 0.6 s after each change (in Node, for the
-  Saltgrass Downs and its neighbours), on top of the worker's replanning, so the view stalls that long once.
+- Building the layouts near the camera takes the page's thread a while after each change (how long is unchecked), on
+  top of the worker's replanning, so the view stalls that long once.
 - All of a landmass's layouts are planned again after every change, not only those it touches.
 - A paragraph breaks only at spaces, never after a hyphen, and a control's words that reach the panel's edge run on
   under the words before them, not back at the panel's left edge.

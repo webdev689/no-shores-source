@@ -64,11 +64,11 @@ wall too high to grab. The [[Test Ground]] plays it with DFO's controls ([[The P
   order, every block whose footprint grown by the body's radius reaches into it, so a rule asks only the blocks of the
   cell under the point it tests. Every rule still tests each of them itself, and those left out could not have held
   the point, so the answers are the whole list's to the bit, first block found included. A cell is at least 2 m a
-  side, and a course has at most about 16,000 of them; building the Saltgrass Downs' grid takes a quarter of a
-  millisecond. A plain list still serves for a small course (the Test Ground's, a deck's). A straight line between
-  two points, a look's or a noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads
-  every block a cell cannot hold (inside out, or not finite) besides, so a line is clear over the grid exactly as
-  over the whole list (`crates/combat/tests/sight.rs`).
+  side, and a course has at most about 16,000 of them; how long building a node's grid takes is unchecked. A plain list
+  still serves for a small course (the Test Ground's, a deck's). A straight line between two points, a look's or a
+  noise's, asks the cells of the plan it spans (`near_area`), each block once, and reads every block a cell cannot hold
+  (inside out, or not finite) besides, so a line is clear over the grid exactly as over the whole list
+  (`crates/combat/tests/sight.rs`).
 - **Moving platforms** (`platforms.rs`). A moving platform is a block that stands among a course's blocks, after
   them, where it is this tick (`PlatformCourse`). A body on the ground standing on its top, its middle over it, is
   carried with it before its own step, as far as the platform moved level that tick (`platform_ride`), sliding as a
@@ -162,16 +162,16 @@ every tick. `crates/movement/tests/agree.rs` takes it natively and `client/src/r
 WebAssembly, and both hold the same value.
 
 Two runs over real nodes' windows are fingerprinted the same way: across Mistfall's social space on the rainforest
-continent, into its parapet, over it and along the terrace beyond, then over a patrol area's open land. The room's
-side (`crates/room/tests/agree_node.rs`) takes the windows and boxes the bake cuts and steps them natively; the
-browser's (`client/src/rules/nodeWindow.test.ts`) generates the continent and settles its city in the land's door,
-cuts the same windows there, and steps them through the movement door. Both hold the same value.
+continent, into its parapet, over it and along the terrace beyond, then over a mission's node's open land (Smuggler's
+Stair). The room's side (`crates/room/tests/agree_node.rs`) takes the windows and boxes the bake cuts and steps them
+natively; the browser's (`client/src/rules/nodeWindow.test.ts`) generates the continent and settles its city in the
+land's door, cuts the same windows there, and steps them through the movement door. Both hold the same value.
 
-A tick's cost among a node's boxes: bodies run 600 ticks each from the spawns of continent 1's most built node but a
-patrol zone, and from every fiftieth of its boxes, turning, running, jumping and letting go among its buildings,
-natively (`cargo test --release -p room --test near_blocks -- --ignored --nocapture`; its timings unchecked on it); its
-boxes keep to what is drawn ([[Layouts]], "Boxes", [[What a Body Meets Keeps to What Is Drawn]]). The same test steps
-every run over the list and over the grid and holds them equal at every tick.
+A tick's cost among a node's boxes: bodies run 600 ticks each from the spawns of continent 1's most built node, and from
+every fiftieth of its boxes, turning, running, jumping and letting go among its buildings, natively
+(`cargo test --release -p room --test near_blocks -- --ignored --nocapture`; its timings unchecked on it); its boxes
+keep to what is drawn ([[Layouts]], "Boxes", [[What a Body Meets Keeps to What Is Drawn]]). The same test steps every
+run over the list and over the grid and holds them equal at every tick.
 
 ## Limits
 
