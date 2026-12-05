@@ -80,7 +80,7 @@ pub struct MissionDef {
     /// lands where it has none.
     pub landing: String,
     /// The land node its run is laid on, by id, where it is not under ground: its fights stand at that node's places of
-    /// their names, and it lays no dungeon (no last style or storeys); its style still dresses its run.
+    /// their names, and it lays no dungeon (no last style or storeys); its style dresses its run.
     #[serde(default)]
     pub land: Option<String>,
     #[serde(default)]

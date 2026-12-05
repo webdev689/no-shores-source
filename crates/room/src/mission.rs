@@ -1,5 +1,5 @@
-//! A story mission's run under a patrol zone, or a house's under Underbough (`gear::missions`): its way down laid as
-//! one linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end
+//! A mission's run, the story's or a house's, begun at Underbough's Pathway Gate (`gear::missions`): its way down laid
+//! as one linear way (`Dungeon::forge_linear`), a fight in each block's deepest room on the way and its boss in the end
 //! room. Nothing stands until a living player comes into a fight's room: then its foes stand, as many as the living
 //! company calls for, its boss with more health for each player past the first. A fight is fought in stages, each
 //! later one coming up the way as the one before falls. A fight cleared, its last stage fallen, is told to every

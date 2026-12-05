@@ -47,7 +47,7 @@ const ORDERS: u32 = 4;
 const RING_TRIES: u32 = 6000;
 const BESIDE_ROLLS: u32 = 1 << 20;
 /// How far round a mission's mouth's door its quest place reaches, where its guard stands (m).
-const MOUTH_REACH_M: f64 = 20.0;
+pub(crate) const MOUTH_REACH_M: f64 = 20.0;
 /// How far out a mouth that leads over into another region stands toward it: past this share of the way from the
 /// ring's middle to its farthest reach that way, so it lies by the edge facing there.
 const TOWARD_SHARE: f64 = 0.6;

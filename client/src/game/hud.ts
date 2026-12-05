@@ -75,7 +75,7 @@ const atMost = (rows: readonly StripRow[], most: number): readonly StripRow[] =>
   rows.length > most ? [...rows.slice(0, most - 1), ...rows.slice(-1)] : rows;
 /** What stands at the view's foot that the key strip stands over where it would cover it, by id: the prompt in the
  *  middle only on a view narrow enough for the two to meet. */
-const UNDER_STRIP = ['fight-arms', 'sea:bar', 'sea:ask', 'hud:wheel', 'hud:passage', PROMPT_ID];
+const UNDER_STRIP = ['fight-arms', 'sea:bar', 'sea:ask', 'foot:gate', 'hud:wheel', 'hud:passage', PROMPT_ID];
 
 /** The screen's edge darkened toward black, as a radial gradient over the whole view clear to 35% of the way out: drawn
  *  small and stretched, its steps too fine to see. */

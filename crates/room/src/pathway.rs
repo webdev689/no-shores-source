@@ -4,10 +4,8 @@
 //! town. The page offers a mission waiting as the player walks out through the arch (`pathwayGate.ts`).
 
 use crate::Room;
+use crate::entrances::MOUTH_REACH_M;
 use gear::quests::Place;
-
-/// How far round the gate's arch each mouth's quest place reaches, where a guard's kill goal stands its foes (m).
-const MOUTH_REACH_M: f64 = 20.0;
 
 impl Room {
     /// Lays the mouths of the missions begun from this room's node at its Pathway Gate, `gate` the arch's middle and

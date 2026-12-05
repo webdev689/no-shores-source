@@ -37,7 +37,7 @@ export type Standing =
       readonly foes: readonly SeenFoe[];
       readonly inside?: boolean;
       readonly spent?: readonly number[];
-      /** The patrol zone's entrances as its room stands them, its dungeons' then its missions' mouths. */
+      /** A patrol zone's entrances as its room stands them, its dungeons'. */
       readonly entrances?: readonly Point[];
     }
   | {

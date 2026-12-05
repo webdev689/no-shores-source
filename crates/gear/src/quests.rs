@@ -102,7 +102,7 @@ pub enum Event<'told> {
         node: &'told str,
         place: &'told str,
     },
-    /// Come into a mission's run while the task walked waits at its mouth: its patrol zone's node and the mouth's
+    /// Come into a mission's run while the task walked waits at its mouth: its town's node and the mouth's
     /// place. Each goal there (reaching it, felling its guards) is met whole, as the player is already past it.
     WentDown {
         node: &'told str,
