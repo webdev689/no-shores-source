@@ -71,8 +71,8 @@ The [[Test Ground]] shows them.
   on a bunch, the Sickle (`prop_sickle`) thrust past them and drawn back through them, and the bunch lifted. Each is
   four frames, a loop played while the work goes on. `angle` (`angling.py`, Fishing): six frames, one for each state of
   the line (held out, wound back, cast, waiting, the bite, the haul), the Fishing Rod (`prop_rod`) in the right fist,
-  bowed toward the fish at the bite and the haul (`prop_rod_bent`). The page's `skillMoves.ts` gives the move, frame
-  and tool for a skill's work where the figure draws the move whole; other players' figures at work (`footRoom.ts`)
+  bowed toward the fish at the bite and the haul (`prop_rod_bent`). The page's `skillMoves.ts` gives the move and frame
+  for a skill's work where the figure draws the move whole; other players' figures at work (`footRoom.ts`)
   and fishing (`footFishing.ts`) call it.
 - **The Animas** (`animas.py`, [[Each Anima Gets Its Own Forge Move and Roams With Its Caster]]): each Art's Anima a
   move of its own, four frames, the weapon put away and worn weapons sheathed or slung through it. Each hand is placed
