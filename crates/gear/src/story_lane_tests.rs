@@ -235,25 +235,18 @@ fn the_files_story_is_walked_from_the_strangers_word_down_the_caves_to_her_order
 }
 
 #[test]
-fn a_story_whose_mission_is_not_live_is_walked_by_the_test_character_alone() {
-    // A story of the test's own down a house's mission's run, which is not yet live, in the file's story's place.
+fn a_story_down_a_mission_not_yet_live_is_walked_by_no_player() {
+    // A story of the test's own down a house's mission's run, every mission in the file live, then that one not.
     let mut quest = story();
     quest["tasks"][1]["goals"][0] = serde_json::json!({ "kind": "clear", "text": "Fixture post",
         "node": "underbough--stormcallers-1", "place": "The diggers' camp" });
-    let mut defs = quests_with(&[quest.to_string()]).clone();
-    defs.quests.retain(|quest| !quest.story || quest.id == "fixture-story");
-    let defs: &'static QuestsDef = Box::leak(Box::new(defs));
-    let story = defs.quests.len() - 1;
-    assert!(!crate::missions::mission("stormcallers-1").expect("the Stormcallers' first").live, "not yet shipped");
-    let mut player = Character::starting();
-    player.quests = std::mem::take(&mut player.quests).kept_in(defs);
-    player.allegiance.pledge = 1;
-    assert_eq!(player.now_in(defs, Lane::Story), None, "a player walks no story whose mission is not live");
-    let camp = Event::Cleared { node: "underbough--stormcallers-1", place: "The diggers' camp" };
-    assert!(!player.tell_in(defs, &camp), "nor counts it");
-    let mut tester = Character::max_test();
-    tester.quests = std::mem::take(&mut tester.quests).kept_in(defs);
-    tester.allegiance.pledge = 1;
-    assert_eq!(tester.now_in(defs, Lane::Story), Some((story, 0)), "the test character walks it");
-    assert!(!serde_json::to_string(&player).expect("kept").contains("testing"), "a player's save never says testing");
+    let defs = quests_with(&[quest.to_string()]);
+    let def = defs.quests.iter().find(|quest| quest.id == "fixture-story").expect("the test's story");
+    assert!(crate::missions::live_for(def), "every mission in the file is live, so players walk it");
+    let mut missions = crate::missions::missions().missions.clone();
+    missions.iter_mut().filter(|mission| mission.id == "stormcallers-1").for_each(|mission| mission.live = false);
+    assert!(!crate::missions::live_among(&missions, def), "down one not yet live, no player walks it");
+    let mut other = def.clone();
+    other.tasks[1].goals.retain(|goal| goal.goal.node() != Some("underbough--stormcallers-1"));
+    assert!(crate::missions::live_among(&missions, &other), "a story down none of it is walked");
 }

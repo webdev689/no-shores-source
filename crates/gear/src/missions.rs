@@ -120,7 +120,12 @@ impl MissionDef {
 /// Whether players walk a quest: none of its goals is a mission's not yet live (`MissionDef::live`).
 #[must_use]
 pub fn live_for(quest: &crate::quests::QuestDef) -> bool {
-    let unshipped = || missions().missions.iter().filter(|mission| !mission.live);
+    live_among(&missions().missions, quest)
+}
+
+/// Whether players walk a quest among `missions`: none of its goals is one's not yet live.
+pub(crate) fn live_among(missions: &[MissionDef], quest: &crate::quests::QuestDef) -> bool {
+    let unshipped = || missions.iter().filter(|mission| !mission.live);
     let goals = || quest.tasks.iter().flat_map(|task| &task.goals);
     !goals().any(|goal| unshipped().any(|mission| mission.holds(&goal.goal)))
 }

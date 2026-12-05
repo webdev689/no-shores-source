@@ -100,6 +100,12 @@ pub(crate) fn on_road(quest: usize, task: usize) -> Character {
     // A story whose mission is not yet live is walked by the test character alone.
     character.testing = story && !gear::missions::live_for(&defs().quests[quest]);
     character.quests.set_task_in(defs(), quest, task);
+    // One on a house's quest has walked the story to its end, so their house's lane is the one they walk.
+    if !story {
+        for def in defs().quests.iter().filter(|def| def.story) {
+            character.quests.roads.entry(def.id.clone()).or_default().done = true;
+        }
+    }
     let mut character = Character::from_json(&character.to_json()).expect("made whole");
     // The test's road is no quest of the file: its place is kept as read, and made whole by the file and it.
     character.quests = std::mem::take(&mut character.quests).kept_in(defs());
@@ -132,7 +138,7 @@ pub(crate) fn stand_at(room: &mut Room, player: PlayerId, [x, y]: [f64; 2]) {
 
 pub(crate) fn now(room: &Room, player: PlayerId) -> (Option<(usize, usize)>, Vec<u16>) {
     let character = &room.player(player).expect("in").character;
-    // The story's lane where the character walks one (a test character on a mission not yet live), else the road's.
+    // The story's lane where the character walks one, else the house's.
     let story = character.now_in(room.quest_defs(), gear::quests::Lane::Story).is_some();
     let lane = if story { gear::quests::Lane::Story } else { gear::quests::Lane::Road };
     (character.now_in(room.quest_defs(), lane), character.counts_in(room.quest_defs(), lane))
