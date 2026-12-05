@@ -1,7 +1,7 @@
 ---
 type: claude-calls
 date: 2026-11-27
-status: in force
+status: replaced
 ---
 # The Saltgrass Fold-In as Claude Builds It
 
@@ -53,3 +53,5 @@ Drowned Vale's book below the gate, keep the Vale and the Moors as land far off 
 
 Replaces in part [[The Houses' Roads as Claude Shapes Them]]: the tasks set in the Gullwing Vale and on the
 Driftwood Moors stand on the Saltgrass Downs, their lines reworded for its places.
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Saltgrass Downs goes.

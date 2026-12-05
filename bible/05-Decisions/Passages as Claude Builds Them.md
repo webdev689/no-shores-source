@@ -1,7 +1,7 @@
 ---
 type: claude-calls
 date: 2026-11-24
-status: in force
+status: replaced
 ---
 # Passages as Claude Builds Them
 
@@ -281,3 +281,5 @@ Replaces in part [[The Balance and Economy Pass as Claude Shapes It]] and
 
 Replaced in part by [[The Text Pass as Claude Makes It]]: a room reached by no way says "Unreachable from here.", and a
 full one "Passage full."
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the passages go.

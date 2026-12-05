@@ -1,7 +1,7 @@
 ---
 type: claude-calls
 date: 2026-11-28
-status: in force
+status: replaced
 ---
 # The Downs' Landing Zones as Claude Builds Them
 
@@ -18,3 +18,6 @@ Claude's choices in building the Saltgrass Downs' three landing zones, their map
 | The zone's map | Replaced by the owner's [[The Landing Zones' Map Is the Held Map, and No Dungeon Stands on a Road]]: the held map's map of the zone, its landing zones alone marked, each named, the lit one ringed; Claude's calls in building it are in [[The Saltgrass Downs' Design Pass as Claude Builds It]] | The owner's "the same map used in the held hands without any added legends. Just the landing zones" |
 | Fast travel's refusals | As a return to the ship: while fallen, within ten seconds of a foe's blow, and before the accounts have given the room the character | A fast travel is no way out of a fight, as the ship is not |
 | Fast travel's fade | The game's veil with "Travelling to" the zone's name, lifted 0.6 s after the room's yes | The owner's "a short fade from the map" |
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: the Saltgrass Downs goes, its
+landing zones and fast travel with it.

@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-23
-status: in force
+status: replaced
 ---
 # Each Patrol Zone Has a Built Landing Site, Its Guards Beyond It
 
@@ -34,3 +34,5 @@ aimed at another.
 
 Changed in part by [[The Island's Tiles Are Painted Scenes, and Each Patrol Zone Has Three Landing Zones]]: three
 landing zones in each of Saltmere's patrol zones, chosen from the zone's map (not built yet).
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.

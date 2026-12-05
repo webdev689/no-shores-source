@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-18
-status: in force
+status: replaced
 ---
 # Patrol Zones Stay as Built and Gain Linear Combat Areas
 
@@ -57,3 +57,5 @@ Its design kept a zone's areas, paths and gates as built: replaced by
 [[Zones Rise and Fall, Above and Below Ground]].
 
 It builds on [[Patrol Areas Are Laid Out With RMB, and Missions Run Through Them]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.

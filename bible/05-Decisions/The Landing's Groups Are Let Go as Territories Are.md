@@ -1,7 +1,7 @@
 ---
 type: decision
 date: 2026-11-26
-status: in force
+status: replaced
 ---
 # The Landing's Groups Are Let Go as Territories Are
 
@@ -19,3 +19,5 @@ status: in force
   [[Enemies]] ("Territories and runs").
 
 Links: [[Enemies]], [[Foe Arrivals as Claude Builds Them]].
+
+Replaced by [[Every Patrol Zone Goes With All It Holds, and the Passages With It]]: every patrol zone goes.
