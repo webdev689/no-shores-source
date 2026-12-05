@@ -95,10 +95,20 @@ impl From<&NodeFile> for Listed {
     }
 }
 
-/// The longest room name the server's router takes, the prefix of a node's room, and the longest ending one takes.
+/// The longest room name the server's router takes, and the prefix of a node's room.
 pub const ROOM_NAME_LIMIT: usize = 64;
 pub const NODE_ROOM: &str = "node-";
-pub const LONGEST_ENDING: &str = "--abyss--dungeon-2--run-00000000";
+
+/// The longest ending a room of a node of `kind` takes (`server/roomNames.ts`): an Elite Dungeon's, a playlist's test
+/// run at Abyss; a town's, a story mission's test run on the story's way; any other's, a test run at Abyss.
+#[must_use]
+pub const fn longest_ending(kind: NodeKind) -> &'static str {
+    match kind {
+        NodeKind::Dungeon | NodeKind::Boss => "--abyss--playlist-99--test-00000000",
+        NodeKind::Social => "--mission-1--story-99--test-00000000",
+        NodeKind::Mission | NodeKind::Outpost => "--abyss--test-00000000",
+    }
+}
 
 /// Why a world's nodes cannot each have a file and a room of their own: two with one id (an edits file checks its
 /// own ids only), the index's own name, or an id too long for a room's name. None when every node can.
@@ -110,10 +120,11 @@ pub fn ids_problem(nodes: &[NodeFile]) -> Option<String> {
             Some(format!("two nodes are called {}", node.id))
         } else if node.id == "index" {
             Some("no node may be called index, the index's own name".to_owned())
-        } else if NODE_ROOM.len() + node.id.len() + LONGEST_ENDING.len() > ROOM_NAME_LIMIT {
+        } else if NODE_ROOM.len() + node.id.len() + longest_ending(node.kind).len() > ROOM_NAME_LIMIT {
             Some(format!(
-                "{} is too long for its rooms' names, {NODE_ROOM}<id>{LONGEST_ENDING}, of {ROOM_NAME_LIMIT}",
-                node.id
+                "{} is too long for its rooms' names, {NODE_ROOM}<id>{}, of {ROOM_NAME_LIMIT}",
+                node.id,
+                longest_ending(node.kind)
             ))
         } else {
             None
@@ -327,9 +338,12 @@ mod tests {
         assert_eq!(ids_problem(&[called("glade"), called("glen")]), None);
         assert_eq!(ids_problem(&[called("glade"), called("glade")]), Some("two nodes are called glade".to_owned()));
         assert!(ids_problem(&[called("index")]).is_some());
-        let longest = ids_problem(&[called(&"a".repeat(27))]);
-        assert_eq!(longest, None, "node-, 27 and --abyss--dungeon-2--run-00000000 make 64");
-        assert!(ids_problem(&[called(&"a".repeat(28))]).is_some());
+        let longest = ids_problem(&[called(&"a".repeat(37))]);
+        assert_eq!(longest, None, "node-, 37 and a mission's --abyss--test-00000000 make 64");
+        assert!(ids_problem(&[called(&"a".repeat(38))]).is_some());
+        let dungeon = |id: &str| NodeFile { kind: NodeKind::Dungeon, ..called(id) };
+        assert_eq!(ids_problem(&[dungeon(&"a".repeat(24))]), None, "an Elite Dungeon's playlist's test run: 64");
+        assert!(ids_problem(&[dungeon(&"a".repeat(25))]).is_some());
     }
 
     #[test]

@@ -241,8 +241,8 @@ test("a name kept by its mark stands only where it is nearer its own mark than a
     ...SHEET,
     places: [{ name: 'Bridge', at: [100, 100], near: true }],
     marks: [
-      { glyph: 'gate', at: [100, 100], word: 'Bridge' },
-      { glyph: 'door', at: other, word: 'Fold' },
+      { glyph: 'landing', at: [100, 100], word: 'Bridge' },
+      { glyph: 'dungeon', at: other, word: 'Fold' },
     ],
   });
   const placed = (sheet: LandSheet) => {
@@ -307,14 +307,14 @@ test('nothing moving covers the table', () => {
 });
 
 test("on a phone the table's words stand at 11 px, no bar under them, the table a quarter of an upright parchment", () => {
-  // The Saltgrass Downs' table, as the atlas pictures it.
+  // A table of six rows.
   const keyed = [
-    ['landing', 'Landing zone'],
-    ['gate', 'Gate'],
+    ['landing', 'Landing'],
+    ['board', 'The Bounty Board'],
     ['dungeon', 'Dungeon'],
-    ['beacon', 'Patrol beacon'],
+    ['mage', 'The Mage'],
     ['foes', 'Foes'],
-    ['resource', 'Brineglass'],
+    ['harbourmaster', 'The Harbourmaster'],
   ] as const;
   const marks = keyed.map(([glyph, word], index) => ({ glyph, at: [40 + index * 40, 200] as Point2, word }));
   // An upright phone's parchment, as `stageOf` stands it on a 390x844 view with an iPhone's insets.
@@ -340,12 +340,12 @@ test("on a phone the table's words stand at 11 px, no bar under them, the table 
 
 test("held sideways on a phone the table stands clear of the gauntlets' fingers", () => {
   const keyed = [
-    ['landing', 'Landing zone'],
-    ['gate', 'Gate'],
+    ['landing', 'Landing'],
+    ['board', 'The Bounty Board'],
     ['dungeon', 'Dungeon'],
-    ['beacon', 'Patrol beacon'],
+    ['mage', 'The Mage'],
     ['foes', 'Foes'],
-    ['resource', 'Brineglass'],
+    ['harbourmaster', 'The Harbourmaster'],
   ] as const;
   const marks = keyed.map(([glyph, word], index) => ({ glyph, at: [40 + index * 40, 200] as Point2, word }));
   // A phone held sideways, 844x390 with an iPhone's insets, as `stageOf` stands its parchment.

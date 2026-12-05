@@ -51,7 +51,7 @@ fn every_gate_and_signpost_stands_on_open_ground_at_its_floors_level() {
     let laid = laid();
     let mut failed = Vec::new();
     for layout in &laid.layouts {
-        let gates = layout.areas.iter().filter(|area| matches!(area.kind, AreaKind::Gate | AreaKind::Entrance));
+        let gates = layout.areas.iter().filter(|area| area.kind == AreaKind::Entrance);
         for area in gates {
             let over = buried(laid, layout, area.at);
             if over > 0.25 {
@@ -79,8 +79,7 @@ fn every_set_piece_at_an_areas_middle_stands() {
         let centred = layout.areas.iter().filter(|area| {
             matches!(
                 area.kind,
-                AreaKind::Gate
-                    | AreaKind::Entrance
+                AreaKind::Entrance
                     | AreaKind::Wilds
                     | AreaKind::Arena
                     | AreaKind::Wreck

@@ -36,7 +36,7 @@ pub(crate) fn climbs(
         if found.len() >= 2 * MOST_CLIMBS {
             break;
         }
-        let open = !matches!(area.kind, AreaKind::Gate | AreaKind::Landing | AreaKind::Entrance | AreaKind::Dock);
+        let open = !matches!(area.kind, AreaKind::Landing | AreaKind::Entrance | AreaKind::Dock);
         if !open || area.radius < 40.0 {
             continue;
         }

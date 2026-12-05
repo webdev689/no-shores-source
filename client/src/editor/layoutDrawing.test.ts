@@ -4,10 +4,10 @@ import type { LayoutMarks } from '../terrain/layoutMarks.ts';
 import { layoutMarks } from './layoutDrawing.ts';
 import { Labels, type Project } from './screenMarks.ts';
 
-const DOWNS: LayoutMarks = {
+const FOLD: LayoutMarks = {
   id: 'downs',
   kind: 'mission',
-  name: 'Downs',
+  name: 'Fold',
   ring: [
     [0, 0],
     [1000, 0],
@@ -15,8 +15,8 @@ const DOWNS: LayoutMarks = {
     [0, 1000],
   ],
   areas: [
-    { kind: 'hamlet', name: 'Saltgrass', at: [300, 300], radius: 150 },
-    { kind: 'gate', name: '', at: [900, 900], radius: 40 },
+    { kind: 'hamlet', name: 'Brackenfold', at: [300, 300], radius: 150 },
+    { kind: 'entrance', name: '', at: [900, 900], radius: 40 },
   ],
   paths: [
     {
@@ -38,7 +38,7 @@ const DOWNS: LayoutMarks = {
   ],
   ways: [],
   sites: [
-    { kind: 'gate', at: [900, 900], radius: 40, holds: 'burned-mill' },
+    { kind: 'landing', at: [900, 900], radius: 40 },
     { kind: 'foes', at: [300, 300], radius: 60 },
   ],
 };
@@ -50,27 +50,27 @@ const map =
 
 test('a layout too small on screen draws nothing: its node already shows as a dot or an outline', () => {
   const labels = new Labels();
-  const drawn = layoutMarks([DOWNS], map(100), labels);
+  const drawn = layoutMarks([FOLD], map(100), labels);
   assert.deepEqual(drawn, { below: [], dots: [] });
   assert.deepEqual(labels.marks, []);
 });
 
 test('close, a layout draws its section ring, its areas, its paths by width and its sites, with names', () => {
   const labels = new Labels();
-  const drawn = layoutMarks([DOWNS], map(1), labels);
+  const drawn = layoutMarks([FOLD], map(1), labels);
   const lines = drawn.below.filter((mark) => mark.shape === 'line');
   // Two areas, two paths, the ring, and the foes' ring round the hamlet's middle, under its name.
   assert.equal(lines.length, 6);
   const widths = lines.flatMap((mark) => (mark.shape === 'line' && mark.casing ? [mark.width] : []));
   assert.deepEqual(widths, [4.5, 2.6], 'a track is drawn wider than a footpath, at their widths in metres');
-  assert.equal(drawn.dots.length, 1, 'the gate');
+  assert.equal(drawn.dots.length, 1, 'the landing');
   const names = labels.marks.flatMap((mark) => (mark.shape === 'label' ? [mark.text] : []));
-  assert.ok(names.includes('Saltgrass · hamlet'));
-  assert.ok(names.includes('gate'));
+  assert.ok(names.includes('Brackenfold · hamlet'));
+  assert.ok(names.includes('entrance'));
 });
 
 test('from afar a path keeps a width that is seen, a track wider than a footpath', () => {
-  const drawn = layoutMarks([DOWNS], map(8), new Labels());
+  const drawn = layoutMarks([FOLD], map(8), new Labels());
   const widths = drawn.below.flatMap((mark) => (mark.shape === 'line' && mark.casing ? [mark.width] : []));
   assert.deepEqual(widths, [2.5, 1.5]);
 });
@@ -81,7 +81,7 @@ test('3D: a path stands at its laid heights, and the rest on the ground', () => 
     asked.push(height);
     return { x, y };
   };
-  layoutMarks([DOWNS], project, new Labels());
+  layoutMarks([FOLD], project, new Labels());
   assert.ok(asked.includes(5) && asked.includes(7));
   assert.ok(asked.includes(undefined));
 });
@@ -107,8 +107,8 @@ test("a village's streets and lanes are drawn along their line at their widths, 
       heights: [5, 6],
     },
   ] as const;
-  const plain = layoutMarks([DOWNS], map(1), new Labels());
-  const drawn = layoutMarks([{ ...DOWNS, ways }], map(1), new Labels());
+  const plain = layoutMarks([FOLD], map(1), new Labels());
+  const drawn = layoutMarks([{ ...FOLD, ways }], map(1), new Labels());
   assert.equal(drawn.below.length, plain.below.length + 2);
   const widths = drawn.below.flatMap((mark) => (mark.shape === 'line' && mark.casing ? [mark.width] : []));
   assert.deepEqual(widths, [4.5, 2.6, 6, 4]);

@@ -22,7 +22,7 @@ export async function openNodeAlone(
   entrance?: number,
   seas: Difficulty = 'normal',
 ): Promise<RoomLink> {
-  // Stood at the landing zone chosen on the zone's map, as the servers stand a player who asked for one.
+  // Stood at the place `landedAt` names: a home's door, come out of the home.
   const local = {
     gear: heard.gear,
     entrance,

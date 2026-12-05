@@ -27,7 +27,6 @@ pub const fn level_of(kind: AreaKind) -> f64 {
     match kind {
         AreaKind::Landing
         | AreaKind::Entrance
-        | AreaKind::Gate
         | AreaKind::Dock
         | AreaKind::Wreck
         | AreaKind::Hulks

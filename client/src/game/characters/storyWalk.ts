@@ -79,8 +79,8 @@ export function walkRun(base: string): string | null {
 export function walkOn(here: string, goals: readonly { readonly goal: Parameters<typeof missionOfGoal>[0] }[]) {
   if (!walk) return null;
   const mission: Mission | null = goals.map(({ goal }) => missionOfGoal(goal)).find((each) => each !== null) ?? null;
-  if (here === 'overlook-social') return mission ? { node: mission.node, landing: mission.landing } : null;
-  return PLACES.has(here) ? { node: 'overlook-social', landing: null } : null;
+  if (here === 'overlook-social') return mission ? { node: mission.node } : null;
+  return PLACES.has(here) ? { node: 'overlook-social' } : null;
 }
 
 /** Leaving a place on the walk: on along the story's way, by `go` to the next place, or the walk

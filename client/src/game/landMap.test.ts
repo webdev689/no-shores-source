@@ -193,7 +193,6 @@ test("a laid node's sheet is its layout: paths, village ways, buildings, plantin
     areas: [{ kind: 'landing', name: 'The Landing', at: [1100, 2090], radius: 20 }],
     sites: [
       { kind: 'landing', at: [1100, 2090], radius: 20 },
-      { kind: 'gate', at: [1150, 2030], radius: 30 },
       { kind: 'foes', at: [1160, 2030], radius: 20 },
     ],
   } as unknown as NodeLayout;
@@ -229,7 +228,6 @@ test("a laid node's sheet is its layout: paths, village ways, buildings, plantin
     sheet.marks.map((mark) => [mark.glyph, mark.word]),
     [
       ['landing', 'Landing'],
-      ['gate', 'Gate'],
       ['foes', 'Foes'],
     ],
   );

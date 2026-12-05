@@ -212,7 +212,7 @@ export class HeldMap {
   }
 
   /** Raises the map on foot, showing `sheet`, the land the player stands on, centred on them where they stand
-   *  (`standing`, the sheet's metres): panned and zoomed, and a landing zone on it picked to fast travel to. */
+   *  (`standing`, the sheet's metres): panned and zoomed. */
   openLand(
     viewport: { readonly width: number; readonly height: number },
     sheet: LandSheet,
@@ -222,7 +222,7 @@ export class HeldMap {
     if (this.phase.kind !== 'closed') return;
     [this.land, this.extent] = [sheet, { width: sheet.width, height: sheet.height, most: LAND_SCALE_MOST }];
     this.landLettering.forget();
-    this.raise(viewport, gauntlets, (ink) => viewOn(standing, ink, this.extent, sheet.span ?? LAND_SPAN_M));
+    this.raise(viewport, gauntlets, (ink) => viewOn(standing, ink, this.extent, LAND_SPAN_M));
   }
 
   /** Raises the parchment bare in the player's gauntlets: its map is another's to draw (`inside`, where `sheet`). */

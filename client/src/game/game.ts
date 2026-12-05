@@ -337,13 +337,13 @@ export async function startGame(gpu: Gpu, canvas: HTMLCanvasElement): Promise<vo
     sea: () => travel({ kind: 'return-to-ship' }, goSea),
     ...{ walker, dead, game: playing, sky: scene.sky },
   });
-  const landAt = (id: string, zone?: number) => {
+  const landAt = (id: string) => {
     const landing = playing.sea?.view.landingOf(id);
     const node = playing.landmass.nodes.find((each) => each.id === id);
     if (!landing || !node || !playing.sea) return;
     const from = playing.sea.position;
     travel({ kind: 'land', node: id, name: landing.name }, () =>
-      goFoot({ ...node, landedAt: zone }, arrivalFacing(node, playing.landmass.plan, from)),
+      goFoot(node, arrivalFacing(node, playing.landmass.plan, from)),
     );
   };
 

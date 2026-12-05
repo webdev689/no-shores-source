@@ -513,8 +513,9 @@ no player. The bake builds the nine continents' 155 nodes (146 drawn, the town U
 social spaces), a few at a time, its boxes keeping to what is drawn ([[Layouts]], "Boxes"); how long it takes on a CI
 runner and how much it writes is unchecked. `server`,
 `server:bundle` and `server:deploy` run it first. It fails, writing nothing, when two nodes of the world share an id,
-when one is called `index`, or when an id is too long for its rooms' longest name,
-`node-<id>--abyss--dungeon-2--run-00000000`, of at most 64 characters.
+when one is called `index`, or when an id is too long for its rooms' longest name, of at most 64 characters: an Elite
+Dungeon's `node-<id>--abyss--playlist-99--test-00000000`, a town's `node-<id>--mission-1--story-99--test-00000000`,
+any other's `node-<id>--abyss--test-00000000` (`bake` `longest_ending`).
 
 ## Messages
 

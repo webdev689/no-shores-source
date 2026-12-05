@@ -51,8 +51,6 @@ pub enum AreaKind {
     Cave,
     /// The arena an instance ends in.
     Arena,
-    /// A gate across a way: an arch at the claim's edge.
-    Gate,
     /// A graveyard of ships: hulls driven up and left to rot, and the wreckage strewn between them.
     Hulks,
     /// The ground a guild builds its outpost on: a level square, nothing standing on it.

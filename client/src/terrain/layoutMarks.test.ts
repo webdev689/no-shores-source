@@ -5,7 +5,7 @@ import { layoutMarksOf, layoutsNamed } from './layoutMarks.ts';
 const LAID = {
   id: 'downs',
   kind: 'field',
-  name: 'The Downs',
+  name: 'The Fold',
   theme: 'chalk',
   ring: [
     [0, 0],
@@ -15,7 +15,7 @@ const LAID = {
   spawns: [[10, 10]],
   areas: [
     { kind: 'landing', name: 'Shingle Landing', at: [10, 10], radius: 48 },
-    { kind: 'gate', name: '', at: [90, 90], radius: 40 },
+    { kind: 'entrance', name: '', at: [90, 90], radius: 40 },
   ],
   paths: [
     {
@@ -38,7 +38,7 @@ const LAID = {
       ],
     },
   ],
-  sites: [{ kind: 'gate', at: [90, 90], radius: 40, holds: 'mill' }],
+  sites: [{ kind: 'foes', at: [90, 90], radius: 40, holds: 'mill' }],
   buildings: [{ model: 1 }],
   solids: [{}],
   rooms: [{}],
@@ -51,11 +51,11 @@ test("a layout's marks keep what the editor draws and leave its buildings, solid
   assert.deepEqual(marks, {
     id: 'downs',
     kind: 'field',
-    name: 'The Downs',
+    name: 'The Fold',
     ring: LAID.ring,
     areas: [
       { kind: 'landing', name: 'Shingle Landing', at: [10, 10], radius: 48 },
-      { kind: 'gate', name: '', at: [90, 90], radius: 40 },
+      { kind: 'entrance', name: '', at: [90, 90], radius: 40 },
     ],
     paths: [
       {
@@ -78,7 +78,7 @@ test("a layout's marks keep what the editor draws and leave its buildings, solid
         heights: [5, 6],
       },
     ],
-    sites: [{ kind: 'gate', at: [90, 90], radius: 40, holds: 'mill' }],
+    sites: [{ kind: 'foes', at: [90, 90], radius: 40, holds: 'mill' }],
   });
 });
 

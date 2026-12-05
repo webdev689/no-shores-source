@@ -26,8 +26,8 @@ test('leaving a place on the walk goes on along the story’s way: Overlook to t
   beginWalk('k3j4h5g6', 1);
   const wayDown = [{ goal: { node: 'underbough', place: 'The cave mouth' } }];
   const orders = [{ goal: { node: 'overlook-social' } }];
-  assert.deepEqual(walkOn('overlook-social', wayDown), { node: 'underbough', landing: 'Underbough' });
-  assert.deepEqual(walkOn('underbough', orders), { node: 'overlook-social', landing: null });
+  assert.deepEqual(walkOn('overlook-social', wayDown), { node: 'underbough' });
+  assert.deepEqual(walkOn('underbough', orders), { node: 'overlook-social' });
   assert.equal(walkOn('overlook-social', orders), null, 'the story done there: the walk is over');
   endWalk();
   assert.equal(walkOn('overlook-social', wayDown), null, 'off a walk, leaving is leaving');
@@ -36,7 +36,7 @@ test('leaving a place on the walk goes on along the story’s way: Overlook to t
 test('leaving the harbour on the walk goes on along the story’s way, as leaving its mission’s zone does', () => {
   beginWalk('k3j4h5g6', 1);
   const orders = [{ goal: { node: 'overlook-social' } }];
-  assert.deepEqual(walkOn('tollhaven', orders), { node: 'overlook-social', landing: null }, 'the walk goes on');
+  assert.deepEqual(walkOn('tollhaven', orders), { node: 'overlook-social' }, 'the walk goes on');
   endWalk();
 });
 

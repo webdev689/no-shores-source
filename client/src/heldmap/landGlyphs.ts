@@ -3,11 +3,10 @@
 // ship's wheel, candles: tools/modules/adorn.py), the Postmaster's a sealed letter on the slate of his vest, the
 // Cabinetmaker's a chair on timber, each
 // faction's with its banner's emblem, the bounty board's sign, a mark for each site the land's map shows (where players
-// land, gates, doors, dungeons, foes, beacons, resources). Each is painted about the origin in units,
-// `GLYPH_HALF` either side.
+// land, dungeons, foes). Each is painted about the origin in units, `GLYPH_HALF` either side.
 import type { Point2 } from '../overworld/ground.ts';
 import { INK } from './mapKey.ts';
-import { LIGHT_INK, type Painter, PARCHMENT, ROUTE } from './mapLetters.ts';
+import { type Painter, PARCHMENT, ROUTE } from './mapLetters.ts';
 
 export type KeeperGlyph =
   | 'mage'
@@ -23,13 +22,11 @@ export type KeeperGlyph =
   | 'stormcallers'
   | 'lamplighters'
   | 'veiled';
-export type SiteGlyph = 'board' | 'landing' | 'gate' | 'door' | 'dungeon' | 'foes' | 'beacon';
-export type ResourceGlyph = 'resource';
-export type LandGlyph = KeeperGlyph | SiteGlyph | ResourceGlyph;
+export type SiteGlyph = 'board' | 'landing' | 'dungeon' | 'foes';
+export type LandGlyph = KeeperGlyph | SiteGlyph;
 
 /** The glyphs in the groups the table keys them by, each group in its order: the keepers and what else stands in a
- *  town, the factions, the ways in and through (where players land, gates, doors, dungeons), and what is met on the
- *  land. */
+ *  town, the factions, the ways in (where players land, dungeons), and what is met on the land. */
 export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
   [
     'mage',
@@ -45,16 +42,15 @@ export const GLYPH_GROUPS: readonly (readonly LandGlyph[])[] = [
     'board',
   ],
   ['stormcallers', 'lamplighters', 'veiled'],
-  ['landing', 'gate', 'door', 'dungeon'],
-  ['beacon', 'foes', 'resource'],
+  ['landing', 'dungeon'],
+  ['foes'],
 ];
 /** Every glyph in the order the table lists them. */
 export const GLYPHS: readonly LandGlyph[] = GLYPH_GROUPS.flat();
 export const isGlyph = (name: string): name is LandGlyph => (GLYPHS as readonly string[]).includes(name);
 
-/** Units either side of a glyph's middle, and of a resource's smaller one. */
+/** Units either side of a glyph's middle. */
 export const GLYPH_HALF = 8;
-const RESOURCE_HALF = 5.5;
 /** The devices' fill: the signs' gold, and bone. */
 const GOLD = '#ecd389';
 const BONE = '#efe6cf';
@@ -126,11 +122,6 @@ const LAMP: readonly [number, number][] = [
   [-0.26, 0.0], [0.26, 0.0], [0.16, -0.14], [0.05, -0.16], [0.05, -0.3], [0.16, -0.34], [-0.16, -0.34], [-0.05, -0.3],
   [-0.05, -0.16], [-0.16, -0.14],
 ];
-// prettier-ignore
-const BEACON: readonly [number, number][] = [
-  [-0.2, -0.5], [0.2, -0.5], [0.13, 0.12], [0.17, 0.14], [0.17, 0.2], [0.12, 0.2], [0.12, 0.3], [0.16, 0.3],
-  [0.0, 0.42], [-0.16, 0.3], [-0.12, 0.3], [-0.12, 0.2], [-0.17, 0.2], [-0.17, 0.14], [-0.13, 0.12],
-];
 /** A waxing moon: the outer arc one way, an offset inner arc back (adorn.py's `crescent`). */
 const CRESCENT: readonly [number, number][] = [
   ...Array.from({ length: 15 }, (unused, step): [number, number] => {
@@ -153,26 +144,15 @@ export function paintGlyph(painter: Painter, glyph: LandGlyph): void {
     painter.fillStyle = device;
     painter.strokeStyle = device;
     KEEPER_DEVICES[glyph as KeeperGlyph](painter, coin);
-  } else if (glyph === 'resource') {
-    painter.fillStyle = PARCHMENT;
-    painter.strokeStyle = LIGHT_INK;
-    painter.lineWidth = 1.1;
-    painter.beginPath();
-    painter.arc(0, 0, RESOURCE_HALF, 0, 2 * Math.PI);
-    painter.fill();
-    painter.stroke();
-    painter.fillStyle = LIGHT_INK;
-    resourceDevice(painter);
   } else SITE_DEVICES[glyph as SiteGlyph](painter);
   painter.restore();
 }
 
-/** A glyph's ground: a coin, a square plate or a diamond, filled, its rim ringed in the parchment inside. */
-function badge(painter: Painter, shape: 'coin' | 'square' | 'diamond', fill: string): void {
+/** A glyph's ground: a coin or a diamond, filled, its rim ringed in the parchment inside. */
+function badge(painter: Painter, shape: 'coin' | 'diamond', fill: string): void {
   const trace = (half: number) => {
     painter.beginPath();
     if (shape === 'coin') painter.arc(0, 0, half, 0, 2 * Math.PI);
-    else if (shape === 'square') painter.rect(-half * 0.86, -half * 0.86, half * 1.72, half * 1.72);
     else
       polygon(painter, [
         [0, -half],
@@ -312,7 +292,7 @@ const KEEPER_DEVICES: Readonly<Record<KeeperGlyph, (painter: Painter, coin: stri
   },
 };
 
-/** Each site's mark: where players land, a gate and a sealed door, a dungeon's entrance, foes and a beacon. */
+/** Each site's mark: where players land, the bounty board, a dungeon's entrance and foes. */
 const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
   landing: (painter) => {
     painter.fillStyle = PARCHMENT;
@@ -335,31 +315,6 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
       [-0.5, 1.2],
     ]);
     disc(painter, [0, 3.2], 1.0);
-  },
-
-  gate: (painter) => {
-    badge(painter, 'square', INK);
-    painter.strokeStyle = PARCHMENT;
-    painter.lineWidth = 1.3;
-    painter.beginPath();
-    painter.moveTo(-2.8, 4.4);
-    painter.lineTo(-2.8, -0.6);
-    painter.arc(0, -0.6, 2.8, Math.PI, 0);
-    painter.lineTo(2.8, 4.4);
-    painter.stroke();
-  },
-  door: (painter) => {
-    badge(painter, 'square', INK);
-    painter.fillStyle = PARCHMENT;
-    painter.beginPath();
-    painter.moveTo(-2.8, 4.4);
-    painter.lineTo(-2.8, -0.6);
-    painter.arc(0, -0.6, 2.8, Math.PI, 0);
-    painter.lineTo(2.8, 4.4);
-    painter.closePath();
-    painter.fill();
-    painter.fillStyle = INK;
-    painter.fillRect(-3.4, 0.6, 6.8, 1.3);
   },
   // A bone skull, as the dungeons' tiers are counted in skulls.
   dungeon: (painter) => {
@@ -393,33 +348,4 @@ const SITE_DEVICES: Readonly<Record<SiteGlyph, (painter: Painter) => void>> = {
       }
     }
   },
-  beacon: (painter) => {
-    painter.fillStyle = PARCHMENT;
-    filled(
-      painter,
-      outline(BEACON, 15.5, [0, 0.6]).map(([x, y]): Point2 => [x * 1.25, y * 1.1]),
-    );
-    painter.fillStyle = INK;
-    filled(painter, outline(BEACON, 15.5, [0, 0.6]));
-    painter.strokeStyle = ROUTE;
-    for (const side of [-1, 0, 1])
-      line(painter, 1, [side * 1.6, -7.4 + Math.abs(side)], [side * 3, -9 + Math.abs(side)]);
-  },
 };
-
-/** A resource node's device on its small ring: a cut stone, its facets in the parchment, whatever the island gives. */
-function resourceDevice(painter: Painter): void {
-  filled(painter, [
-    [0, -3.4],
-    [3, -1],
-    [1.8, 2.9],
-    [-1.8, 2.9],
-    [-3, -1],
-  ]);
-  painter.strokeStyle = PARCHMENT;
-  line(painter, 0.6, [-3, -1], [3, -1]);
-  line(painter, 0.6, [0, -3.4], [-0.9, -1]);
-  line(painter, 0.6, [0, -3.4], [0.9, -1]);
-  line(painter, 0.6, [-0.9, -1], [0, 2.9]);
-  line(painter, 0.6, [0.9, -1], [0, 2.9]);
-}

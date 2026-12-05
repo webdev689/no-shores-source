@@ -146,7 +146,7 @@ pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
         AreaKind::Dock => crate::pieces_coast::dock(kit, area, seaward),
         AreaKind::Wreck => crate::pieces_coast::wreck(kit, area, seaward),
         AreaKind::Lighthouse => crate::pieces_coast::lighthouse(kit, area),
-        AreaKind::Gate | AreaKind::Entrance => gate(kit, area, toward),
+        AreaKind::Entrance => gate(kit, area, toward),
         AreaKind::Tower => tower(kit, area),
         AreaKind::Camp => camp(kit, area, toward),
         AreaKind::Wilds | AreaKind::Arena => ground_of_battle(kit, area, area.kind == AreaKind::Arena),
@@ -166,7 +166,7 @@ pub fn build(kit: &mut Kit, area: &Area, toward: [f64; 2], seaward: [f64; 2]) {
 }
 
 /// A gate: an arch of stone across the way, a timber palisade either side of it, lanterns at its posts and a
-/// signpost before it: a gate's, and an instance's way in.
+/// signpost before it: an instance's way in.
 fn gate(kit: &mut Kit, area: &Area, toward: [f64; 2]) {
     let middle = area.at;
     let yaw = yaw_toward(toward);

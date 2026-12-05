@@ -42,10 +42,9 @@ const SHRUBS: ReadonlySet<string> = new Set([
   'understory',
 ]);
 /** What the table calls each site's glyph, and a stall's whose keeper deals with no one. */
-const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph | 'resource' | 'door' | 'beacon'>, string>> = {
+const SITE_WORDS: Readonly<Record<Exclude<LandGlyph, KeeperGlyph>, string>> = {
   board: 'The Bounty Board',
   landing: 'Landing',
-  gate: 'Gate',
   dungeon: 'Dungeon',
   foes: 'Foes',
 };
