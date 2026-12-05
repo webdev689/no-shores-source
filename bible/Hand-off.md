@@ -27,6 +27,7 @@ in its system note ([[Systems]]); history stays in git and the pull requests.
 - #369 Explore's forest: contained blocks without end, after Red Dead 2's Tall Trees
 - #373 Hand-off: #370 merged and deployed
 - #391 Smoother intro and city travel; menu tabs at once, gear at sea
+- #394 Kit: a cargo under a caller's flock of the build lock runs at once
 
 ## Built
 
