@@ -2,6 +2,7 @@
 //! printed by hand: `cargo test -p gear --release measure_the_band -- --ignored --nocapture`.
 
 use crate::activities::Weekly;
+use crate::band::forest::{depths_of, dungeon_tier, forest, forest_dungeon};
 use crate::band::{Hour, LEVELS, LOOT_BAND, PAY_BAND, open_land, playlist, sea, week_dungeon};
 use crate::playlist::Playlist;
 
@@ -13,6 +14,24 @@ fn activities(level: u8) -> Vec<(String, Hour)> {
     }
     for (which, name) in [(Weekly::Elite, "Elite Dungeon of the week"), (Weekly::Abyss, "Abyss Dungeon of the week")] {
         all.extend(week_dungeon(which, level).map(|hour| (name.to_owned(), hour)));
+    }
+    all
+}
+
+/// Explore's forest at `level`, by name, its hour: its blocks at the depth a player of the level plays, and its
+/// dungeons at each tier the depths nearest the level give. Printed, not held in the band: its blocks pay too little
+/// XP at the lower levels and its Abyss dungeon too much at 30 (`Activities`, "The band").
+fn forest_rows(level: u8) -> Vec<(String, Hour)> {
+    let mut all = Vec::new();
+    let depths = depths_of(level);
+    all.extend(depths.first().map(|&depth| (format!("Forest, depth {depth}"), forest(level, depth))));
+    let mut tiers = Vec::new();
+    for depth in depths {
+        let tier = dungeon_tier(depth);
+        if !tiers.contains(&tier) && level >= tier.opens_at() {
+            tiers.push(tier);
+            all.push((format!("Forest dungeon, depth {depth}, {}", tier.name()), forest_dungeon(level, depth)));
+        }
     }
     all
 }
@@ -52,6 +71,7 @@ fn measure_the_band() {
         let floor = open_land(level);
         let mut rows = vec![("Patrol zone".to_owned(), floor)];
         rows.extend(activities(level));
+        rows.extend(forest_rows(level));
         for (name, hour) in rows {
             let colours = |counts: [f64; 5]| counts.map(|count| format!("{count:.2}")).join("/");
             let [xp, aurem, loot] = against(&hour, &floor);

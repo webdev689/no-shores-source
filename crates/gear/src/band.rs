@@ -346,6 +346,9 @@ pub fn depth_levels((low, high): (u8, u8), depth: u8) -> (u8, u8) {
     (low.saturating_add(rise).min(32), high.saturating_add(rise).min(32))
 }
 
+#[path = "band_forest.rs"]
+pub mod forest;
+
 #[cfg(test)]
 #[path = "band_tests.rs"]
 mod band_tests;

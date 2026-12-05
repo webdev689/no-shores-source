@@ -118,15 +118,22 @@ impl Walker {
 /// and the seconds counted. A group that stands again is not cleared again, and a Miniboss or a Boss is left, as the
 /// band times its fight by `measure_blows`.
 fn clear_all(room: &mut Room) -> (usize, usize, f64) {
-    level_one(room);
     let mut walker = Walker::into(room);
+    clear_with(room, &mut walker)
+}
+
+/// Clears the foes a room stands as `clear_all` does, by a walker already in it: its ticks counted from where they
+/// stand.
+pub(super) fn clear_with(room: &mut Room, walker: &mut Walker) -> (usize, usize, f64) {
+    level_one(room);
+    let start = walker.ticks;
     let great = |foe: &Foe| matches!(foe.brain.rank, ::foes::Rank::Miniboss | ::foes::Rank::Boss);
     let standing: BTreeSet<FighterId> = room.foes.iter().filter(|(_, foe)| !great(foe)).map(|(id, _)| *id).collect();
     let (mut felled, mut given_up) = (BTreeSet::new(), BTreeSet::new());
     let mut stalled = 0;
     // The foe walked to, the nearest it has been, its least health, and the tick either last fell.
     let mut chased: Option<(FighterId, f64, f64, u32)> = None;
-    while walker.ticks < LONGEST_TICKS {
+    while walker.ticks - start < LONGEST_TICKS {
         level_one(room);
         let ticks = walker.ticks;
         let me = *room.fighter(walker.player).expect("in");
@@ -157,7 +164,7 @@ fn clear_all(room: &mut Room) -> (usize, usize, f64) {
         let dead = room.foes.iter().filter(|(id, foe)| standing.contains(*id) && foe.fighter.dead());
         felled.extend(dead.map(|(id, _)| *id));
     }
-    (felled.len(), given_up.len(), f64::from(walker.ticks.saturating_sub(stalled)) / 60.0)
+    (felled.len(), given_up.len(), f64::from((walker.ticks - start).saturating_sub(stalled)) / 60.0)
 }
 
 fn row(name: &str, (felled, given_up, seconds): (usize, usize, f64)) {
