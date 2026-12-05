@@ -63,6 +63,12 @@ export const gearTakesKeys = (): boolean => screenOpen;
 export function setGearScreenOpen(open: boolean): void {
   screenOpen = open;
 }
+/** Whether the drawn menu itself is open, apart from the other windows that rest the game's keys. */
+let menuShown = false;
+export const menuOpen = (): boolean => menuShown;
+export function setMenuOpen(open: boolean): void {
+  menuShown = open;
+}
 
 /** Opens the menu at a view, wherever it was started. */
 export function openGearWindow(opening: Opening): void {

@@ -29,6 +29,8 @@ export interface Goal {
   readonly slot?: string;
   readonly types?: readonly string[];
   readonly rank?: string;
+  /** A kill goal's foes stood at its place as its task begins, each a roster type and its rank. */
+  readonly spawn?: readonly (readonly string[])[];
   readonly island?: string;
   /** A gather goal's resource, by its id (content/gear/resources.json); any where none is named. */
   readonly resource?: string;

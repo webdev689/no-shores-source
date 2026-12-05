@@ -2,12 +2,13 @@
 // through its arch with a mission waiting (the story's current step, or the house's quest's, one of a mission begun
 // there) opens the choice, asked as the dock asks its landing: begin the mission, its run gone into as a mission's
 // mouth is (`dungeonTrips.enter`), the company's or a new one, or ride on into the forest, the question put away and
-// the ride walked on. With no mission waiting the gate opens nothing. While the question stands the game's keys rest
-// and the pointer is free, as under an entrance's card; Enter begins and Escape rides on.
+// the ride walked on. With no mission waiting, or foes hunting the player, the gate opens nothing. While the question
+// stands the game's keys rest and the pointer is free, as under an entrance's card; Enter begins and Escape rides on.
 import type { GearState } from '../../network/gearMessages.ts';
 import type { Node } from '../../ui/node.ts';
 import type { Interface } from '../../ui/ui.ts';
 import { BEFORE_DOOR_M } from '../entrances.ts';
+import { menuOpen, setGearScreenOpen } from '../gearScreen.ts';
 import { askNode } from '../hudPieces.ts';
 import { type Mission, missionAt, missionOfGoal, mouthOf } from '../missions.ts';
 import { openGoals } from '../quests/questBook.ts';
@@ -45,24 +46,43 @@ export function walkedOut(gate: Gate, from: Point, to: Point): boolean {
   return was < 0 && now >= 0 && off <= ARCH_HALF_M;
 }
 
-/** The mission waiting at `node`'s gate for a character: its story's current step's, else its house's quest's, where
- *  that step is a mission's begun there; null for none. */
-export function missionWaiting(node: string, gear: Pick<GearState, 'story' | 'quest'> | null): Mission | null {
+/** The missions waiting at `node`'s gate for a character: its story's current step's, then its house's quest's, where
+ *  that step is a mission's begun there. A step of foes stood at the mission's mouth (a `kill` with a `spawn`, its
+ *  guards) waits for none: it is fought at the gate before the mission is begun. */
+export function missionsWaiting(node: string, gear: Pick<GearState, 'story' | 'quest'> | null): Mission[] {
+  const waiting: Mission[] = [];
   for (const lane of [gear?.story, gear?.quest]) {
-    const found = openGoals(lane).map(({ goal }) => missionOfGoal(goal));
-    const begun = found.find((mission) => mission?.node === node);
-    if (begun) return begun;
+    const open = openGoals(lane).filter(({ goal }) => !(goal.kind === 'kill' && goal.spawn?.length));
+    const begun = open.map(({ goal }) => missionOfGoal(goal)).find((mission) => mission?.node === node);
+    if (begun && !waiting.includes(begun)) waiting.push(begun);
   }
-  return null;
+  return waiting;
 }
 
-/** What the gate asks of a mission waiting: its question, the line under it, and its two presses. */
-export const gateWords = (mission: Pick<Mission, 'name'>) => ({
-  title: `Begin ${mission.name}?`,
-  line: 'Or ride on into the forest.',
-  no: 'Ride on',
-  yes: 'Begin',
-});
+/** Whether a foe of the fight hunts the player: one not on the players' side, standing, alert and set on them. */
+export function hunted(fight: {
+  readonly player: number;
+  readonly foes: ReadonlyMap<number, { readonly alert: number; readonly view: HuntsView }>;
+}): boolean {
+  for (const { alert, view } of fight.foes.values())
+    if (view.side !== 'players' && view.health > 0 && alert === ALERT && view.target === fight.player) return true;
+  return false;
+}
+type HuntsView = { readonly side: string; readonly health: number; readonly target: number | null };
+/** A foe's alert while it has a target, as the room numbers it. */
+const ALERT = 2;
+
+/** What the gate asks of the missions waiting: its question, the line under it, and its presses; with two, the
+ *  story's begun by Enter and the house's by a press of its own. */
+export const gateWords = (missions: readonly Pick<Mission, 'name'>[]) => {
+  const [first, second] = missions;
+  if (!second)
+    return { title: `Begin ${first?.name ?? ''}?`, line: 'Or ride on into the forest.', no: 'Ride on', yes: 'Begin' };
+  return {
+    ...{ title: 'Begin a mission?', line: 'Or ride on into the forest.', no: 'Ride on' },
+    ...{ yes: `Begin ${first?.name ?? ''}`, also: `Begin ${second.name}` },
+  };
+};
 
 /** What the gate reads of the game: the player on foot (none at sea), where they stand, and the way into a run by a
  *  mouth's number, as E at a mouth goes. */
@@ -74,6 +94,10 @@ export interface GateGame {
     readonly gear: { readonly gear: GearState | null } | null;
   } | null;
   readonly at: () => Point;
+  /** Whether foes hunt the player. */
+  readonly hunted: () => boolean;
+  /** Whether a menu stands over the question: while it does, the keys and Escape are the menu's. */
+  readonly covered: () => boolean;
   readonly enter: (number: number, name: string) => void;
   /** Rests the game's keys and frees the pointer while the question stands, as an entrance's card does. */
   readonly rest: (resting: boolean) => void;
@@ -81,8 +105,11 @@ export interface GateGame {
 
 /** The gate's choice: looked at each frame on foot, answered by its presses or its keys. */
 export class PathwayGate {
-  /** The question standing: the mission, its mouth's number and the node it is begun from. */
-  asking: { readonly mission: Mission; readonly number: number; readonly node: string } | null = null;
+  /** The question standing: the missions waiting, each with its mouth's number, and the node they are begun from. */
+  asking: {
+    readonly missions: readonly { readonly mission: Mission; readonly number: number }[];
+    readonly node: string;
+  } | null = null;
   private last: { readonly node: string; readonly at: Point } | null = null;
   private readonly game: GateGame;
 
@@ -97,49 +124,78 @@ export class PathwayGate {
     const gate = foot && !foot.dungeon && !foot.fallen ? foot.node.pathway : undefined;
     if (!foot || !gate || foot.node.id !== (this.asking?.node ?? foot.node.id)) {
       this.last = null;
-      return this.answer(false);
+      return this.answer(null);
     }
     const feet = this.game.at();
     const from = this.last?.node === foot.node.id ? this.last.at : null;
     this.last = { node: foot.node.id, at: feet };
     // A menu opened and shut over the question gives the keys back to the game; the question takes them again.
-    if (this.asking) return this.game.rest(true);
-    if (!from || !walkedOut(gate, from, feet)) return;
-    const mission = missionWaiting(foot.node.id, foot.gear?.gear ?? null);
-    const number = mission && mouthOf(foot.node.id, mission.id);
-    if (!mission || number === null) return;
-    this.asking = { mission, number, node: foot.node.id };
+    if (this.asking) return void (this.game.covered() || this.game.rest(true));
+    if (!from || !walkedOut(gate, from, feet) || this.game.hunted()) return;
+    const missions = missionsWaiting(foot.node.id, foot.gear?.gear ?? null).flatMap((mission) => {
+      const number = mouthOf(foot.node.id, mission.id);
+      return number === null ? [] : [{ mission, number }];
+    });
+    if (missions.length === 0) return;
+    this.asking = { missions, node: foot.node.id };
     this.game.rest(true);
   }
 
-  /** The question answered: `yes` begins its mission, else the player rides on. */
-  answer(yes: boolean): void {
+  /** The question answered: `which` begins the mission waiting at that place (the first, the story's, for Enter), and
+   *  none rides on. A menu over the question keeps the keys it holds. */
+  answer(which: number | null): void {
     const asked = this.asking;
     if (!asked) return;
     this.asking = null;
-    this.game.rest(false);
-    if (yes) this.game.enter(asked.number, asked.mission.name);
+    if (!this.game.covered()) this.game.rest(false);
+    const begun = which === null ? undefined : asked.missions[which];
+    if (begun) this.game.enter(begun.number, begun.mission.name);
   }
 
-  /** Hears the keys before the game and the menu while the question stands, as an entrance's card does: Enter begins,
-   *  Escape rides on, and no other key acts behind it. */
+  /** Hears the keys before the game while the question stands on top, as an entrance's card does: Enter begins the
+   *  first mission waiting, Escape rides on, and no other key acts behind it. */
   listen(target: Pick<EventTarget, 'addEventListener'> = globalThis): void {
     const heard = (event: KeyboardEvent) => {
-      if (!this.asking) return;
+      if (!this.asking || this.game.covered()) return;
       event.stopImmediatePropagation();
       const key = event.key.toLowerCase();
       if (event.repeat || (key !== 'enter' && key !== 'escape')) return;
       event.preventDefault();
-      this.answer(key === 'enter');
+      this.answer(key === 'enter' ? 0 : null);
     };
     target.addEventListener('keydown', heard as EventListener, { capture: true });
   }
 
-  /** The question as the dock's is drawn, while one stands; the pad's B rides on as Escape does. */
+  /** The question as the dock's is drawn, while one stands and no menu stands over it; the pad's B rides on as Escape
+   *  does. */
   readonly layer = (ui: Interface): Node | null => {
     this.look();
-    if (!this.asking) return null;
-    if (ui.escaped) return (this.answer(false), null);
-    return askNode(ui, 'foot:gate', gateWords(this.asking.mission), (yes) => this.answer(yes));
+    if (!this.asking || this.game.covered()) return null;
+    if (ui.escaped) return (this.answer(null), null);
+    const words = gateWords(this.asking.missions.map(({ mission }) => mission));
+    return askNode(
+      ui,
+      'foot:gate',
+      words,
+      (yes) => this.answer(yes ? 0 : null),
+      () => this.answer(1),
+    );
   };
+}
+
+/** The game's gate, its keys heard: the player on foot `foot`, standing at `feet`, a run gone into by `enter`; the
+ *  game's keys resting and the pointer freed under the question as under the gear screen, the menu covering it. */
+export function gameGate(
+  foot: () => (NonNullable<ReturnType<GateGame['foot']>> & { readonly fight: Parameters<typeof hunted>[0] }) | null,
+  feet: GateGame['at'],
+  enter: GateGame['enter'],
+): PathwayGate {
+  const rest = (resting: boolean) => (setGearScreenOpen(resting), resting && document.exitPointerLock());
+  const hunting = () => {
+    const here = foot();
+    return here ? hunted(here.fight) : false;
+  };
+  const gate = new PathwayGate({ foot, at: feet, enter, rest, hunted: hunting, covered: menuOpen });
+  gate.listen();
+  return gate;
 }
