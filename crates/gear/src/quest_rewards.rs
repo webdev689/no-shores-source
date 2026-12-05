@@ -1,4 +1,4 @@
-//! What the houses' roads and the opening give as their tasks are done (`quests.rs`): Aurem, a keeper's gift, the
+//! What the houses' quests and the opening give as their tasks are done (`quests.rs`): Aurem, a keeper's gift, the
 //! first horse and ship, and of a house's Art the Art, its Tenets and fragments to choose; and the first ship and
 //! horse handed to a save whose road has passed or left the task that gives them; and a task's piece of gear.
 

@@ -54,11 +54,9 @@ fn waiting_at(place: &str) -> &'static QuestsDef {
     quests_with(&[quest.to_string()])
 }
 
-/// A character pledged with every road but the test's done, on the test's story; walked as the test character walks
-/// it, as the houses' missions are not yet live.
+/// A character pledged with every road but the test's done, on the test's story.
 fn on_it(defs: &QuestsDef) -> Character {
     let mut character = Character::starting();
-    character.testing = true;
     (character.story.prologue, character.allegiance.pledge) = (true, 1);
     character.quests = std::mem::take(&mut character.quests).kept_in(defs);
     for (id, road) in &mut character.quests.roads {

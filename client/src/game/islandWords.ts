@@ -442,7 +442,7 @@ function missionEntry(mission: Mission, node: NodeInfo, facts: IslandFacts): Isl
 /** The panel over `landmass`, `docked` at its port or gone ashore on its coast. With the `ship`'s place, an island
  *  cut into regions shows the region it lies off (whose centre is nearest): its town to explore from, its places and
  *  its dungeons of the day, and the port and the Playlist only where it holds the port; the story's mission under way
- *  first, in the region of the land it is laid on, else of its patrol zone; the Outposts tile over its outpost sites
+ *  first, in the region of the town it is begun from; the Outposts tile over its outpost sites
  *  only where it holds Overlook. A desolate city's social space is no landing and is listed nowhere; the world boss is
  *  listed nowhere yet. */
 export function islandPanelOf(

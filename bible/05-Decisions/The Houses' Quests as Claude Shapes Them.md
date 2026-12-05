@@ -92,6 +92,9 @@ chose; each mission is begun at Underbough's pathway and is a fight through its 
   ([[Missions 1 and 2 Come In Now, Begun Through the Pathway Gate, With the Downs' Rewards in Overlook's Region]]);
   the roads and their deprecated tasks are out of the game. Following someone unseen stays a kind of step a quest may
   ask, as the story's second mission follows its porter.
+- **The goal kinds no quest asks** (Claude's call): gathering, casting a spell, a ship beaten at sea, an isle landed
+  on and wrecks searched stay kinds of step a quest may ask, kept by the rules for the quests to come and walked in the
+  room's and the page's tests on a test road of their own.
 
 ## The Stormcallers: The Stolen Storm
 

@@ -139,7 +139,7 @@ as that task, its counts at nothing. A goal has its tracker words (`text`), a `c
 | `wear` | A piece worn in a slot; one worn already counts as its task begins (the room hears every piece worn after each ask) | `slot`, as `buy`'s |
 | `ride` | A rider's act, as the room steps them each tick, however it was pressed: `mount` up on a horse, `walk` 10 m ridden at a walk, `gallop` 30 m ridden faster than 10.5 m/s, `boost` a boost running, `dismount` down from the saddle after riding there, `arrive` within 8 m of a keeper's counter, ridden or on foot | `act`, `to` (an arrival's counter, as `talk`'s, and no other act's) |
 | `sail` | A captain's act, as the sea sails their ship each tick: `board` aboard at sea, `sail` under way, `steer` turned 30 degrees in all while under way (a ship putting to sea turns onto its first leg unsteered), `trim` the pace changed between the ladder's paces while under way (sailing on at ×60, a voyage planned at ×200), `map` the held map raised at the helm (the page's word, ask 4), `fire` a ball of theirs striking the Harbourmaster's hulk ("The lessons") | `act` |
-| `clear` | A story mission's fight cleared in its run, told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<town>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
+| `clear` | A mission's fight cleared in its run (the story's or a house's), told to every player there and again, in order, to one who arrives after ([[Dungeons]], "A story mission's run") | `node`: the run's (`<town>--<mission id>`), `place`: one of the mission's fights' or its boss's, as `content/quests/missions.json` names them; the file is refused otherwise |
 
 A `kill` goal with a `spawn` stands its foes at its place: a list of `[type, rank]`, each the roster's name and a rank
 it comes in. A player on that goal coming within 150 m of the place stands the group there, at the node's island levels
@@ -771,8 +771,8 @@ company of up to four:
   within the place's reach that the mesh holds. **Land** is told only once the sea says the player's ship lies at the
   island, and an isle's kills count for its goals only after that. A core a quest gives past those its Art has left to
   choose is its price at the counter in Aurem (7,500).
-- **Goal kinds no quest asks now** (`gather`, `cast`, `sea`, `land`, `scavenge`, `enter`): the rules keep them for the
-  quests to come; the room's tests walk them on a road of their own (`crates/room/src/test_roads.json`), the page's
-  likewise.
+- **Goal kinds no quest asks** (`gather`, `cast`, `sea`, `land`, `scavenge`): the rules keep them for the quests to
+  come ([[The Houses' Quests as Claude Shapes Them]]); the room's tests walk them on a road of their own
+  (`crates/room/src/test_roads.json`), the page's likewise.
 - **The horde's foes** are a barren block's: two waves of two to four at the first blocks, more the deeper
   ([[Explore's Forest]]).

@@ -55,8 +55,8 @@ keeps a counter in Overlook's plaza ([[Cities]]), and a lore book its quest give
   which its Art, its two Tenets and three of its cores are earned, the Art first shown off unbounded against a horde;
   the three quests share one shape, each in its house's dress
   ([[The Houses' Quests Share One Shape, Each in Its Own Dress, After Destiny 2's Subclass Quests]]): the house's
-  leader at its counter in Overlook offers it and sends the player on each of its three missions under Underbough,
-  which only that house's pledged walk. Reputation with
+  leader at its counter in Overlook offers it and sends the player on each of its three missions, some out in the forest
+  past Underbough and some under it, which only that house's pledged walk. Reputation with
   every faction is kept across a switch. A saved character with no faction reads pledged to none, and a broken one is
   made whole.
 - **The houses introduced.** Before the pledge the opening quest has the player hear all three, each keeper

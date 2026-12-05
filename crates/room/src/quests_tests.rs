@@ -16,8 +16,8 @@ use gear::quests::{Goal, GoalDef, GoalKind, TaskDef, keeper_key, quests};
 use gear::{Ask, Character};
 use isle::{Kind, Plan};
 
-/// The file's quests with a test's own road after them (`test_roads.json`), whose goals are of the kinds the
-/// houses' quests ask none of now: what the rooms here are walked on.
+/// The file's quests with a test's own road after them (`test_roads.json`), whose goals are of kinds the houses'
+/// quests ask none of: what the rooms here are walked on.
 pub(crate) fn defs() -> &'static gear::quests::QuestsDef {
     static READ: std::sync::OnceLock<&'static gear::quests::QuestsDef> = std::sync::OnceLock::new();
     READ.get_or_init(|| gear::quests::quests_with(&[include_str!("test_roads.json").to_owned()]))
